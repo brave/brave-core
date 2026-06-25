@@ -13,3 +13,4 @@ substitutions:
         - kAIChatFailedToLoadMetadata
         - kAIChatFailedToApplyRemoteChange
         - kBraveNewsFailedToParseSpecifics
+        - kAIChatFailedToDeleteAllData
