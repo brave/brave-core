@@ -7,12 +7,15 @@
 #define BRAVE_COMPONENTS_AI_CHAT_CORE_BROWSER_SYNC_AI_CHAT_SYNC_BACKEND_H_
 
 #include <memory>
+#include <optional>
 #include <string>
 
+#include "base/containers/flat_set.h"
 #include "base/memory/ref_counted_delete_on_sequence.h"
 #include "base/memory/weak_ptr.h"
 #include "base/sequence_checker.h"
 #include "base/task/sequenced_task_runner.h"
+#include "url/gurl.h"
 
 namespace syncer {
 class DataTypeControllerDelegate;
@@ -80,6 +83,13 @@ class AIChatSyncBackend
   void OnConversationEntryModified(const std::string& conversation_uuid,
                                    const std::string& entry_uuid);
   void OnConversationEntryDeleted(const std::string& entry_uuid);
+
+  // Deletes every conversation in `database`. While AI Chat sync tracks
+  // records, the bridge does it, and sends a deletion for each record.
+  // Otherwise `database` is wiped. Returns the workspace URLs the deleted data
+  // referenced, as AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls() does, or
+  // std::nullopt if the conversations weren't deleted.
+  std::optional<base::flat_set<GURL>> DeleteAllData(AIChatDatabase* database);
 
  private:
   friend class base::RefCountedDeleteOnSequence<AIChatSyncBackend>;

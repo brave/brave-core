@@ -757,6 +757,32 @@ void AIChatSyncBridge::OnConversationEntryDeleted(
                              metadata_change_list.get());
 }
 
+bool AIChatSyncBridge::IsTrackingRecords() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return database_ && change_processor()->IsTrackingMetadata();
+}
+
+bool AIChatSyncBridge::DeleteAllConversations() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(IsTrackingRecords());
+  // Held in memory, to be saved with the conversations' deletion.
+  std::unique_ptr<syncer::MetadataChangeList> metadata_change_list =
+      CreateMetadataChangeList();
+  for (const std::string& storage_key :
+       change_processor()->GetAllTrackedStorageKeys()) {
+    change_processor()->Delete(storage_key,
+                               syncer::DeletionOrigin::Unspecified(),
+                               metadata_change_list.get());
+  }
+  if (!database_->DeleteAllDataExceptSyncMetadata(*metadata_change_list)) {
+    metadata_change_list->DropAllChanges();
+    ReportError(
+        {FROM_HERE, syncer::ModelError::Type::kAIChatFailedToDeleteAllData});
+    return false;
+  }
+  return true;
+}
+
 std::optional<AIChatSyncBridge::KeptLocalCopies>
 AIChatSyncBridge::ApplyRemoteChanges(
     const syncer::EntityChangeList& changes,
@@ -777,6 +803,7 @@ AIChatSyncBridge::ApplyRemoteChanges(
       database_->GetEditedEntryUuids();
   base::flat_set<std::string> affected_conversation_uuids;
   KeptLocalCopies kept_local_copies;
+  base::flat_set<std::string> deleted_conversation_uuids;
 
   // The first change not written, which is end() once all are. Changes are
   // written in order, stopping at the first that fails.
@@ -789,18 +816,24 @@ AIChatSyncBridge::ApplyRemoteChanges(
           return ApplyRemoteChange(*change, *edited_entry_uuids,
                                    metadata_change_list)
               .transform([&](AppliedChange applied) {
-                std::visit(absl::Overload{
-                               [](std::monostate) {},
-                               [&](ChangedConversation& changed) {
-                                 affected_conversation_uuids.insert(
-                                     std::move(changed.uuid));
-                               },
-                               [&](const KeptLocalCopy& kept) {
-                                 kept_local_copies.emplace(
-                                     change->storage_key(), kept.local_time);
-                               },
-                           },
-                           applied);
+                std::visit(
+                    absl::Overload{
+                        [](std::monostate) {},
+                        [&](ChangedConversation& changed) {
+                          affected_conversation_uuids.insert(
+                              std::move(changed.uuid));
+                        },
+                        [&](DeletedConversation& deleted) {
+                          affected_conversation_uuids.insert(deleted.uuid);
+                          deleted_conversation_uuids.insert(
+                              std::move(deleted.uuid));
+                        },
+                        [&](const KeptLocalCopy& kept) {
+                          kept_local_copies.emplace(change->storage_key(),
+                                                    kept.local_time);
+                        },
+                    },
+                    applied);
                 return true;
               })
               .value_or(false);
@@ -819,7 +852,8 @@ AIChatSyncBridge::ApplyRemoteChanges(
     }
   }
 
-  NotifyRemoteChangesApplied(std::move(affected_conversation_uuids));
+  NotifyRemoteChangesApplied(std::move(affected_conversation_uuids),
+                             std::move(deleted_conversation_uuids));
 
   if (!all_applied) {
     return std::nullopt;
@@ -833,18 +867,8 @@ AIChatSyncBridge::ApplyRemoteChange(
     const base::flat_set<std::string>& edited_entry_uuids,
     syncer::MetadataChangeList& metadata_change_list) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  // The functions a change goes to return an empty uuid when they wrote
-  // nothing.
-  const auto to_applied_change =
-      [](std::string conversation_uuid) -> AppliedChange {
-    if (conversation_uuid.empty()) {
-      return std::monostate();
-    }
-    return ChangedConversation{.uuid = std::move(conversation_uuid)};
-  };
   if (change.type() == syncer::EntityChange::ACTION_DELETE) {
-    return ApplyRemoteTombstone(change.storage_key(), metadata_change_list)
-        .transform(to_applied_change);
+    return ApplyRemoteTombstone(change.storage_key(), metadata_change_list);
   }
   const auto& specifics = change.data().specifics.ai_chat_conversation();
   auto local = ReadLocalModifiedTime(*database_, specifics);
@@ -868,6 +892,15 @@ AIChatSyncBridge::ApplyRemoteChange(
       // Kept, and sent by the caller so the server catches up.
       return KeptLocalCopy{.local_time = local->time()};
   }
+  // The functions a record goes to return an empty uuid when they wrote
+  // nothing.
+  const auto to_applied_change =
+      [](std::string conversation_uuid) -> AppliedChange {
+    if (conversation_uuid.empty()) {
+      return std::monostate();
+    }
+    return ChangedConversation{.uuid = std::move(conversation_uuid)};
+  };
   return (specifics.has_conversation()
               ? ApplyRemoteConversationMetadataRecord(specifics, modified_time)
               : ApplyRemoteEntryRecord(specifics, modified_time,
@@ -987,7 +1020,8 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteEntryRecord(
   return conversation_uuid;
 }
 
-std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
+std::optional<AIChatSyncBridge::AppliedChange>
+AIChatSyncBridge::ApplyRemoteTombstone(
     std::string_view storage_key,
     syncer::MetadataChangeList& metadata_change_list) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -997,7 +1031,7 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
   if (auto uuid =
           base::RemovePrefix(storage_key, kConversationStorageKeyPrefix)) {
     if (uuid->empty()) {
-      return "";
+      return std::monostate();
     }
     // The device that deleted the conversation sent tombstones only for the
     // entries it had. An entry it never received would stay on the server and
@@ -1015,11 +1049,11 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
           base::StrCat({kEntryStorageKeyPrefix, entry_uuid}),
           syncer::DeletionOrigin::Unspecified(), &metadata_change_list);
     }
-    return std::string(*uuid);
+    return DeletedConversation{.uuid = std::string(*uuid)};
   }
   if (auto uuid = base::RemovePrefix(storage_key, kEntryStorageKeyPrefix)) {
     if (uuid->empty()) {
-      return "";
+      return std::monostate();
     }
     // A tombstone carries only the entry's uuid, so look up its conversation
     // while the row is still there.
@@ -1027,17 +1061,22 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
     if (!database_->DeleteConversationEntry(*uuid)) {
       return std::nullopt;
     }
-    return std::move(conversation_uuid).value_or("");
+    if (!conversation_uuid) {
+      return std::monostate();
+    }
+    return ChangedConversation{.uuid = *std::move(conversation_uuid)};
   }
-  return "";
+  return std::monostate();
 }
 
 void AIChatSyncBridge::NotifyRemoteChangesApplied(
-    base::flat_set<std::string> affected_conversation_uuids) {
+    base::flat_set<std::string> affected_conversation_uuids,
+    base::flat_set<std::string> deleted_conversation_uuids) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!affected_conversation_uuids.empty()) {
     on_remote_changes_applied_.Run(
-        std::move(affected_conversation_uuids).extract());
+        std::move(affected_conversation_uuids).extract(),
+        std::move(deleted_conversation_uuids).extract());
   }
 }
 

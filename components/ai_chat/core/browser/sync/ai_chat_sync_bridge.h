@@ -57,9 +57,12 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
  public:
   // Reports the conversations a batch of remote changes touched: each one a
   // record was written to, and each one a tombstone named, even if it was
-  // already gone. The list is never empty.
+  // already gone. That list is never empty. `deleted_conversation_uuids` lists
+  // the ones a conversation tombstone deleted, which `conversation_uuids` also
+  // names.
   using RemoteChangesAppliedCallback = base::RepeatingCallback<void(
-      std::vector<std::string> conversation_uuids)>;
+      std::vector<std::string> conversation_uuids,
+      std::vector<std::string> deleted_conversation_uuids)>;
 
   // |on_remote_changes_applied| runs on this sequence once per batch that
   // touched a conversation, naming only those: a listener that reloaded any
@@ -122,6 +125,17 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
                                    const std::string& entry_uuid);
   void OnConversationEntryDeleted(const std::string& entry_uuid);
 
+  // Whether AI Chat sync tracks records, meaning it has sent or received them
+  // and keeps sync metadata for them.
+  bool IsTrackingRecords() const;
+
+  // While AI Chat sync tracks records, deletes every conversation and sends a
+  // deletion for every record. The deletions wait in the sync metadata until
+  // they're sent, so both are saved in one transaction. If that fails, neither
+  // is, and AI Chat sync stops for the session, since the processor counts the
+  // deletions as made. Returns whether the conversations were deleted.
+  bool DeleteAllConversations();
+
   base::WeakPtr<AIChatSyncBridge> GetWeakPtr() {
     return weak_ptr_factory_.GetWeakPtr();
   }
@@ -131,10 +145,15 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // than the remote one: each storage key, with the local copy's modified time.
   using KeptLocalCopies = absl::flat_hash_map<std::string, base::Time>;
 
-  // A change from a batch wrote to or deleted from the conversation |uuid|, as
-  // |on_remote_changes_applied_| reports it. A conversation's tombstone names
-  // that conversation even when this device doesn't have it.
+  // A change from a batch wrote to the conversation |uuid| or deleted one of
+  // its entries, as |on_remote_changes_applied_| reports it.
   struct ChangedConversation {
+    std::string uuid;
+  };
+  // A conversation's tombstone deleted the conversation |uuid|.
+  // |on_remote_changes_applied_| reports it as changed and as deleted, even
+  // when this device doesn't have it.
+  struct DeletedConversation {
     std::string uuid;
   };
   // This device's copy of a change's record was kept, because it's newer than
@@ -146,8 +165,10 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // What ApplyRemoteChange() did with one change from a batch. std::monostate
   // is a change that wrote nothing: a record that was skipped or is the same
   // version, or a tombstone naming an entry this device doesn't have.
-  using AppliedChange =
-      std::variant<std::monostate, ChangedConversation, KeptLocalCopy>;
+  using AppliedChange = std::variant<std::monostate,
+                                     ChangedConversation,
+                                     DeletedConversation,
+                                     KeptLocalCopy>;
 
   // Forwards a sync model error to the change processor. Bound as a WeakPtr
   // callback for the metadata store's error reporting.
@@ -241,13 +262,15 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
       bool has_local_entry,
       const base::flat_set<std::string>& edited_entry_uuids);
 
-  // Deletes the record |storage_key| names, and returns the uuid of its
-  // conversation. Deleting a conversation also deletes its entries from sync,
-  // through |metadata_change_list|: the device that deleted it sent tombstones
-  // only for the entries it had. Returns an empty string when the conversation
-  // isn't known: the key holds no uuid, or names an entry this device doesn't
-  // have. Returns nullopt only when the database fails to read or delete.
-  [[nodiscard]] std::optional<std::string> ApplyRemoteTombstone(
+  // Deletes the record |storage_key| names. Deleting a conversation also
+  // deletes its entries from sync, through |metadata_change_list|: the device
+  // that deleted it sent tombstones only for the entries it had. Returns a
+  // DeletedConversation for a conversation's record, and a ChangedConversation
+  // naming an entry's conversation. Returns std::monostate when the
+  // conversation isn't known: the key holds no uuid, or names an entry this
+  // device doesn't have. Returns nullopt only when the database fails to read
+  // or delete.
+  [[nodiscard]] std::optional<AppliedChange> ApplyRemoteTombstone(
       std::string_view storage_key,
       syncer::MetadataChangeList& metadata_change_list);
 
@@ -255,7 +278,8 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // empty. Also called when a batch fails part-way, since the records written
   // before the failure stay written.
   void NotifyRemoteChangesApplied(
-      base::flat_set<std::string> affected_conversation_uuids);
+      base::flat_set<std::string> affected_conversation_uuids,
+      base::flat_set<std::string> deleted_conversation_uuids);
 
   // Puts each of |kept_local_copies| still stored with the time it was kept
   // with, so the server catches up. Posted by ApplyIncrementalSyncChanges() to

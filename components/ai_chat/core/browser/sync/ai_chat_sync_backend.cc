@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "brave/components/ai_chat/core/browser/ai_chat_database.h"
 #include "brave/components/ai_chat/core/browser/sync/ai_chat_sync_bridge.h"
 #include "components/sync/model/data_type_local_change_processor.h"
 
@@ -103,6 +104,23 @@ void AIChatSyncBackend::OnConversationEntryDeleted(
   if (bridge_) {
     bridge_->OnConversationEntryDeleted(entry_uuid);
   }
+}
+
+std::optional<base::flat_set<GURL>> AIChatSyncBackend::DeleteAllData(
+    AIChatDatabase* database) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (bridge_ && bridge_->IsTrackingRecords()) {
+    // Collected first, as nothing references them once the data is gone. Those
+    // that can't be read are left for the cleanup at startup, as
+    // AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls() leaves them.
+    std::optional<base::flat_set<GURL>> workspace_urls =
+        database->GetWorkspaceUrls();
+    if (!bridge_->DeleteAllConversations()) {
+      return std::nullopt;
+    }
+    return std::move(workspace_urls).value_or(base::flat_set<GURL>());
+  }
+  return database->DeleteAllDataAndGetWorkspaceUrls();
 }
 
 }  // namespace ai_chat
