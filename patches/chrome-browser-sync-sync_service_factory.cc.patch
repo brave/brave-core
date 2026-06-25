@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/sync/sync_service_factory.cc b/chrome/browser/sync/sync_service_factory.cc
-index 467e8e56491c059ef8bf37c266fb36cc5174587a..8601b46a93309a9ea95fa3741299468082264698 100644
+index 467e8e56491c059ef8bf37c266fb36cc5174587a..7bf07e51c9bbaa1b7937a1442f72d9b0e92bfcd4 100644
 --- a/chrome/browser/sync/sync_service_factory.cc
 +++ b/chrome/browser/sync/sync_service_factory.cc
-@@ -467,7 +467,7 @@ std::unique_ptr<KeyedService> BuildSyncService(
+@@ -381,6 +381,7 @@ syncer::DataTypeController::TypeVector CreateControllers(
+   syncer::DataTypeController::TypeVector controllers =
+       CreateCommonControllers(profile, sync_service);
+   base::Extend(controllers, CreateChromeControllers(profile, sync_service));
++  BRAVE_CREATE_CONTROLLERS
+   return controllers;
+ }
+ 
+@@ -467,7 +468,7 @@ std::unique_ptr<KeyedService> BuildSyncService(
    }
  
    auto sync_service =
