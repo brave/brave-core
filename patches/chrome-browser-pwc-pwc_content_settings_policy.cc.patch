@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/pwc/pwc_content_settings_policy.cc b/chrome/browser/pwc/pwc_content_settings_policy.cc
-index 8d091d093702466c00deced8108f7db3d5a59f36..1f5e5aadc4fbb730b36353a44d21c7cf6afc73bc 100644
+index 8d091d093702466c00deced8108f7db3d5a59f36..21d2e2822f01ab7ea8ffe6183db0c51b89847c44 100644
 --- a/chrome/browser/pwc/pwc_content_settings_policy.cc
 +++ b/chrome/browser/pwc/pwc_content_settings_policy.cc
 @@ -56,6 +56,12 @@ PwcContentSettingPolicy GetPwcContentSettingPolicy(ContentSettingsType type) {
@@ -15,7 +15,7 @@ index 8d091d093702466c00deced8108f7db3d5a59f36..1f5e5aadc4fbb730b36353a44d21c7cf
        return PwcContentSettingPolicy::kDelegated;
  
      // Site settings that are not web permissions and are never queried through
-@@ -155,6 +161,41 @@ PwcContentSettingPolicy GetPwcContentSettingPolicy(ContentSettingsType type) {
+@@ -155,6 +161,42 @@ PwcContentSettingPolicy GetPwcContentSettingPolicy(ContentSettingsType type) {
      case ContentSettingsType::SUSPICIOUS_NOTIFICATION_SHOW_ORIGINAL:
      case ContentSettingsType::SUSPICIOUS_SITE_WARNING_DATA:
      case ContentSettingsType::WEBAUTHN_AMBIENT_SIGNIN_DATA:
@@ -27,6 +27,7 @@ index 8d091d093702466c00deced8108f7db3d5a59f36..1f5e5aadc4fbb730b36353a44d21c7cf
 +    case ContentSettingsType::BRAVE_SHIELDS:
 +    case ContentSettingsType::BRAVE_REFERRERS:
 +    case ContentSettingsType::BRAVE_COOKIES:
++    case ContentSettingsType::BRAVE_JAVASCRIPT:
 +    case ContentSettingsType::BRAVE_SPEEDREADER:
 +    case ContentSettingsType::BRAVE_HTTPS_UPGRADE:
 +    case ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE:

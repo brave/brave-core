@@ -44,6 +44,7 @@ substitutions:
             case ContentSettingsType::BRAVE_SHIELDS:
             case ContentSettingsType::BRAVE_REFERRERS:
             case ContentSettingsType::BRAVE_COOKIES:
+            case ContentSettingsType::BRAVE_JAVASCRIPT:
             case ContentSettingsType::BRAVE_SPEEDREADER:
             case ContentSettingsType::BRAVE_HTTPS_UPGRADE:
             case ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE:
