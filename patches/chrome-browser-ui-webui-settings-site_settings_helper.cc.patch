@@ -55,6 +55,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
 +    {ContentSettingsType::BRAVE_WEBCOMPAT_ALL, nullptr},
 +    {ContentSettingsType::BRAVE_SHIELDS_METADATA, nullptr},
 +    {ContentSettingsType::BRAVE_PSST, nullptr},
++    {ContentSettingsType::BRAVE_JAVASCRIPT, nullptr},
  });
  
  static_assert(
