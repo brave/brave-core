@@ -26,9 +26,9 @@ substitutions:
                 {ContentSettingsType::BRAVE_GOOGLE_SIGN_IN, GetBraveHistogramValue(11)},
                 {ContentSettingsType::BRAVE_HTTPS_UPGRADE, GetBraveHistogramValue(12)},
                 {ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE, GetBraveHistogramValue(13)},
-                {ContentSettingsType::BRAVE_JAVASCRIPT, GetBraveHistogramValue(14)},
                 {ContentSettingsType::BRAVE_OPEN_AI_CHAT, GetBraveHistogramValue(15)},
                 {ContentSettingsType::BRAVE_AUTO_SHRED, GetBraveHistogramValue(16)},
+                {ContentSettingsType::BRAVE_JAVASCRIPT, GetBraveHistogramValue(17)},
                 // Begin webcompat items
                 {ContentSettingsType::BRAVE_WEBCOMPAT_NONE, GetBraveHistogramValue(50)},
                 {ContentSettingsType::BRAVE_WEBCOMPAT_AUDIO, GetBraveHistogramValue(51)},
