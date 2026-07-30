@@ -55,7 +55,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
  
    switch (command_id) {
 +    case CommandRestoreTab:
-+    case CommandBookmarkAllTabs:
++    case CommandBookmarkTab:
 +    case CommandShowVerticalTabs:
 +    case CommandToggleTabMuted:
 +    case CommandBringAllTabsToThisWindow:
@@ -71,7 +71,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
    }
    switch (command_id) {
 +    case CommandRestoreTab:
-+    case CommandBookmarkAllTabs:
++    case CommandBookmarkTab:
 +    case CommandShowVerticalTabs:
 +    case CommandToggleTabMuted:
 +    case CommandBringAllTabsToThisWindow:
