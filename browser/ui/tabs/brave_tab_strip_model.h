@@ -60,6 +60,9 @@ class BraveTabStripModel : public TabStripModel {
       tabs::TabInterface* tab,
       content::WebContents* excluded_contents) const;
 
+  // Returns true if all tabs at the specified indices are muted.
+  bool GetAllTabsMuted(const std::vector<int>& indices) const;
+
   // Closes the tabs at the specified indices.
   void CloseTabs(
       base::span<int> indices,
