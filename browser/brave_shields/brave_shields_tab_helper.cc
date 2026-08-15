@@ -36,6 +36,7 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/features.h"
+#include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "net/base/url_util.h"
 
 using net::AppendQueryParameter;
@@ -76,6 +77,7 @@ BraveShieldsTabHelper::BraveShieldsTabHelper(tabs::TabInterface& tab)
   favicon::ContentFaviconDriver::FromWebContents(tab.GetContents())
       ->AddObserver(this);
   observation_.Observe(&*host_content_settings_map_);
+  brave_shields_settings_observation_.Observe(&*brave_shields_settings_);
   local_state_change_registrar_.Init(g_browser_process->local_state());
   local_state_change_registrar_.Add(
       brave_shields::prefs::kAdBlockOnlyModeEnabled,
@@ -206,6 +208,16 @@ void BraveShieldsTabHelper::OnContentSettingChanged(
   }
 }
 
+void BraveShieldsTabHelper::OnShieldsSettingsChanged(
+    const std::string& etld_plus_one) {
+  if (net::registry_controlled_domains::GetDomainAndRegistry(
+          GetCurrentSiteURL(),
+          net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES) ==
+      etld_plus_one) {
+    ReloadWebContents();
+  }
+}
+
 void BraveShieldsTabHelper::OnFaviconUpdated(
     favicon::FaviconDriver* favicon_driver,
     NotificationIconType notification_icon_type,
@@ -318,8 +330,6 @@ void BraveShieldsTabHelper::SetBraveShieldsEnabled(bool is_enabled) {
         brave_shields::prefs::kShieldsDisabledCount,
         prefs->GetInteger(brave_shields::prefs::kShieldsDisabledCount) + 1);
   }
-
-  ReloadWebContents();
 }
 
 bool BraveShieldsTabHelper::IsBraveShieldsAdBlockOnlyModeEnabled() {
@@ -425,8 +435,6 @@ bool BraveShieldsTabHelper::GetNoScriptEnabled() {
 
 void BraveShieldsTabHelper::SetAdBlockMode(mojom::AdBlockMode mode) {
   brave_shields_settings_->SetAdBlockMode(mode, GetCurrentSiteURL());
-
-  ReloadWebContents();
 }
 
 void BraveShieldsTabHelper::SetCookieBlockMode(mojom::CookieBlockMode mode) {
@@ -473,8 +481,6 @@ void BraveShieldsTabHelper::SetHttpsUpgradeMode(mojom::HttpsUpgradeMode mode) {
 
 void BraveShieldsTabHelper::SetIsNoScriptEnabled(bool is_enabled) {
   brave_shields_settings_->SetNoScriptEnabled(is_enabled, GetCurrentSiteURL());
-
-  ReloadWebContents();
 }
 
 void BraveShieldsTabHelper::BlockAllowedScripts(
