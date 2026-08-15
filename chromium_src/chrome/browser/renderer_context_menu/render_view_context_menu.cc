@@ -17,6 +17,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/autocomplete/brave_autocomplete_scheme_classifier.h"
+#include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/browser/brave_shields/brave_shields_tab_helper.h"
 #include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
@@ -28,6 +29,7 @@
 #include "brave/browser/ui/browser_dialogs.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
@@ -757,8 +759,12 @@ void RenderViewContextMenu::AppendDeveloperItems() {
     return;
   }
 
-  bool add_block_elements = shields_tab_helper->IsBraveShieldsEnabled() &&
-                            shields_tab_helper->GetAdBlockMode() !=
+  auto* shields_settings = BraveShieldsSettingsServiceFactory::GetForProfile(
+      Profile::FromBrowserContext(source_web_contents_->GetBrowserContext()));
+  CHECK(shields_settings);
+  const auto& url = shields_tab_helper->GetCurrentSiteURL();
+  bool add_block_elements = shields_settings->IsBraveShieldsEnabled(url) &&
+                            shields_settings->GetAdBlockMode(url) !=
                                 brave_shields::mojom::AdBlockMode::ALLOW;
   add_block_elements &=
       params_.selection_text.empty() || !params_.link_url.is_empty();
