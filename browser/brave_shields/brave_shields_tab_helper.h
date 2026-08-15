@@ -30,7 +30,7 @@
 
 namespace tabs {
 class TabInterface;
-}  // namespace tabs
+} // namespace tabs
 
 namespace brave_shields {
 
@@ -41,18 +41,18 @@ class BraveShieldsTabHelper : public tabs::ContentsObservingTabFeature,
                               public content_settings::Observer,
                               public BraveShieldsSettingsService::Observer,
                               public favicon::FaviconDriverObserver {
- public:
+public:
   DECLARE_USER_DATA(BraveShieldsTabHelper);
 
-  static BraveShieldsTabHelper* From(tabs::TabInterface* tab);
+  static BraveShieldsTabHelper *From(tabs::TabInterface *tab);
 
-  explicit BraveShieldsTabHelper(tabs::TabInterface& tab);
-  BraveShieldsTabHelper(const BraveShieldsTabHelper&) = delete;
-  BraveShieldsTabHelper& operator=(const BraveShieldsTabHelper&) = delete;
+  explicit BraveShieldsTabHelper(tabs::TabInterface &tab);
+  BraveShieldsTabHelper(const BraveShieldsTabHelper &) = delete;
+  BraveShieldsTabHelper &operator=(const BraveShieldsTabHelper &) = delete;
   ~BraveShieldsTabHelper() override;
 
   class Observer : public base::CheckedObserver {
-   public:
+  public:
     virtual void OnResourcesChanged() = 0;
     virtual void OnFaviconUpdated() {}
     virtual void OnShieldsEnabledChanged() {}
@@ -60,12 +60,12 @@ class BraveShieldsTabHelper : public tabs::ContentsObservingTabFeature,
     virtual void OnRepeatedReloadsDetected() {}
   };
 
-  void HandleItemBlocked(const std::string& block_type,
-                         const std::string& subresource);
-  void HandleItemAllowedOnce(const std::string& allowed_once_type,
-                             const std::string& subresource);
-  void HandleWebcompatFeatureInvoked(
-      ContentSettingsType webcompat_content_settings);
+  void HandleItemBlocked(const std::string &block_type,
+                         const std::string &subresource);
+  void HandleItemAllowedOnce(const std::string &allowed_once_type,
+                             const std::string &subresource);
+  void
+  HandleWebcompatFeatureInvoked(ContentSettingsType webcompat_content_settings);
   void ClearAllResourcesList();
   int GetTotalBlockedCount();
   std::vector<GURL> GetBlockedAdsList();
@@ -82,7 +82,7 @@ class BraveShieldsTabHelper : public tabs::ContentsObservingTabFeature,
   void ReloadWebContents();
   GURL GetCurrentSiteURL() const;
   GURL GetFaviconURL(bool refresh);
-  const base::flat_set<ContentSettingsType>& GetInvokedWebcompatFeatures();
+  const base::flat_set<ContentSettingsType> &GetInvokedWebcompatFeatures();
 
   mojom::AdBlockMode GetAdBlockMode();
   mojom::FingerprintMode GetFingerprintMode();
@@ -93,51 +93,50 @@ class BraveShieldsTabHelper : public tabs::ContentsObservingTabFeature,
   void SetCookieBlockMode(mojom::CookieBlockMode mode);
   void SetHttpsUpgradeMode(mojom::HttpsUpgradeMode mode);
   void SetIsNoScriptEnabled(bool is_enabled);
-  void AllowScriptsOnce(const std::vector<std::string>& origins);
-  void BlockAllowedScripts(const std::vector<std::string>& origins);
+  void AllowScriptsOnce(const std::vector<std::string> &origins);
+  void BlockAllowedScripts(const std::vector<std::string> &origins);
   void SetWebcompatEnabled(ContentSettingsType webcompat_settings_type,
                            bool enabled);
   base::flat_map<ContentSettingsType, bool> GetWebcompatSettings();
   bool GetAllowElementBlockerInPrivateModeEnabled();
 
-  void AddObserver(Observer* obs);
-  void RemoveObserver(Observer* obs);
-  bool HasObserver(Observer* observer);
+  void AddObserver(Observer *obs);
+  void RemoveObserver(Observer *obs);
+  bool HasObserver(Observer *observer);
 
   base::WeakPtr<BraveShieldsTabHelper> GetWeakPtr();
 
- private:
+private:
   struct RepeatedReloadsCounter {
     base::Time initial_reload_at;
     size_t reloads_count = 0;
   };
 
   // content::WebContentsObserver
-  void DidFinishNavigation(
-      content::NavigationHandle* navigation_handle) override;
+  void
+  DidFinishNavigation(content::NavigationHandle *navigation_handle) override;
 
   // tabs::ContentsObservingTabFeature
-  void OnDiscardContents(tabs::TabInterface* tab,
-                         content::WebContents* old_contents,
-                         content::WebContents* new_contents) override;
+  void OnDiscardContents(tabs::TabInterface *tab,
+                         content::WebContents *old_contents,
+                         content::WebContents *new_contents) override;
 
   // content_settings::Observer
-  void OnContentSettingChanged(
-      const ContentSettingsPattern& primary_pattern,
-      const ContentSettingsPattern& secondary_pattern,
-      ContentSettingsTypeSet content_type_set) override;
+  void
+  OnContentSettingChanged(const ContentSettingsPattern &primary_pattern,
+                          const ContentSettingsPattern &secondary_pattern,
+                          ContentSettingsTypeSet content_type_set) override;
 
   // BraveShieldsSettingsService::Observer
-  void OnShieldsSettingsChanged(const std::string& etld_plus_one) override;
+  void OnShieldsSettingsChanged(const GURL &url) override;
 
   // favicon::FaviconDriverObserver
-  void OnFaviconUpdated(favicon::FaviconDriver* favicon_driver,
+  void OnFaviconUpdated(favicon::FaviconDriver *favicon_driver,
                         NotificationIconType notification_icon_type,
-                        const GURL& icon_url,
-                        bool icon_url_changed,
-                        const gfx::Image& image) override;
+                        const GURL &icon_url, bool icon_url_changed,
+                        const gfx::Image &image) override;
 
-  void MaybeNotifyRepeatedReloads(content::NavigationHandle* navigation_handle);
+  void MaybeNotifyRepeatedReloads(content::NavigationHandle *navigation_handle);
 
   void OnShieldsAdBlockOnlyModeEnabledChanged();
 
@@ -166,6 +165,6 @@ class BraveShieldsTabHelper : public tabs::ContentsObservingTabFeature,
   base::WeakPtrFactory<BraveShieldsTabHelper> weak_factory_{this};
 };
 
-}  // namespace brave_shields
+} // namespace brave_shields
 
-#endif  // BRAVE_BROWSER_BRAVE_SHIELDS_BRAVE_SHIELDS_TAB_HELPER_H_
+#endif // BRAVE_BROWSER_BRAVE_SHIELDS_BRAVE_SHIELDS_TAB_HELPER_H_
