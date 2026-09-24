@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import config from './config.ts'
 import util from './util.ts'
 import l10nUtil from './l10nUtil.ts'
-import rootDir from './rootDir.cjs'
+import rootDir from './rootDir.ts'
 
 const srcDir = path.join(rootDir, 'src')
 

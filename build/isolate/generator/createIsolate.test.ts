@@ -17,7 +17,7 @@ import {
   getPixzBinary,
   writeIsolateArchive,
 } from './createIsolate.ts'
-import rootDir from '../../commands/lib/rootDir.cjs'
+import rootDir from '../../commands/lib/rootDir.ts'
 
 const realBraveCoreDir = path.resolve(rootDir, 'src/brave')
 

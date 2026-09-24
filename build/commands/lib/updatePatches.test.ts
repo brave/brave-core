@@ -6,7 +6,7 @@
 import path from 'node:path'
 import os from 'node:os'
 import fs from 'fs-extra'
-import rootDir from './rootDir.cjs'
+import rootDir from './rootDir.ts'
 import updatePatches, { exclusionsFilter } from './updatePatches.ts'
 import util from './util.ts'
 
