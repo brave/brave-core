@@ -50,6 +50,14 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
     }
   }
 
+  if (loadTimeData.getBoolean('isGesturesFeatureEnabled')) {
+    if (r.SYSTEM) {
+      r.GESTURES = r.SYSTEM.createChild('/system/gestures')
+    } else if (!isGuest) {
+      console.error('[Settings] Routes: could not find SYSTEM page')
+    }
+  }
+
   r.EXTENSIONS = r.BASIC.createSection('/extensions', 'extensions',
     loadTimeData.getString('braveDefaultExtensions'), 'browser-extensions')
   r.EXTENSIONS_V2 = r.EXTENSIONS.createChild('/extensions/v2')

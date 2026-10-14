@@ -761,6 +761,10 @@ source_set("ui") {
       deps += [ "//brave/browser/ui/views/renderer_context_menu" ]
     }
 
+    if (is_mac) {
+      deps += [ "//brave/browser/ui/views/renderer_context_menu:mac" ]
+    }
+
     if (is_win) {
       sources += [
         "views/frame/brave_browser_frame_view_win.cc",
@@ -819,7 +823,12 @@ source_set("ui") {
   }
 
   if (is_win || is_mac || is_linux) {
-    deps += [ "//brave/browser/ui/geolocation:geolocation_utils" ]
+    deps += [
+      "//brave/browser/ui/geolocation:geolocation_utils",
+      "//brave/browser/ui/gestures",
+      "//brave/components/gestures/core/common",
+      "//brave/components/gestures/core/common:features",
+    ]
   }
 
   # brave's obsolete infobar is only used on Windows and Mac now.
@@ -1519,6 +1528,10 @@ source_set("unit_tests") {
       "//ui/base:test_support",
       "//ui/gfx",
     ]
+
+    if (is_win || is_mac || is_linux) {
+      deps += [ "//brave/browser/ui/gestures:unit_tests" ]
+    }
 
     if (enable_brave_vpn) {
       sources += [ "views/toolbar/brave_vpn_button_unittest.cc" ]
