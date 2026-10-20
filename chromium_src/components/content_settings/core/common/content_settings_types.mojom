@@ -56,4 +56,6 @@ enum ContentSettingsType {
   BRAVE_PSST,
   BRAVE_POLKADOT,
   BRAVE_WALLET_ACCOUNTS,
+  // iOS: per-site choice for how links opened from other apps are loaded.
+  BRAVE_EXTERNAL_LINK_MODE,
 };

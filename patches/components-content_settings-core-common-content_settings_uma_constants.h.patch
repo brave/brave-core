@@ -2,7 +2,7 @@ diff --git a/components/content_settings/core/common/content_settings_uma_consta
 index 527af003452ed10e0c2b167751885f1868ca35db..5ab8a90699c6e9f82814adfabacf5808c1b247ab 100644
 --- a/components/content_settings/core/common/content_settings_uma_constants.h
 +++ b/components/content_settings/core/common/content_settings_uma_constants.h
-@@ -173,6 +173,53 @@ inline constexpr auto kContentSettingsTypeToHistogramValue =
+@@ -173,6 +173,54 @@ inline constexpr auto kContentSettingsTypeToHistogramValue =
  
          // As mentioned at the top, please don't forget to update ContentType in
          // enums.xml when you add entries here!
@@ -53,6 +53,7 @@ index 527af003452ed10e0c2b167751885f1868ca35db..5ab8a90699c6e9f82814adfabacf5808
 +        {ContentSettingsType::BRAVE_PSST, GetBraveHistogramValue(72)},
 +        {ContentSettingsType::BRAVE_POLKADOT, GetBraveHistogramValue(73)},
 +        {ContentSettingsType::BRAVE_WALLET_ACCOUNTS, GetBraveHistogramValue(74)},
++        {ContentSettingsType::BRAVE_EXTERNAL_LINK_MODE, GetBraveHistogramValue(75)},
      });
  // LINT.ThenChange(//tools/metrics/histograms/enums.xml:ContentType)
  
