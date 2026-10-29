@@ -9,6 +9,7 @@
 #include <memory>
 
 #include "components/web_modal/web_contents_modal_dialog_manager_delegate.h"
+#include "content/public/browser/media_stream_request.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/mojom/window_open_disposition.mojom-forward.h"
 #include "ui/base/page_transition_types.h"
@@ -112,6 +113,11 @@ class AIChatMovableSidePanelWebView
                       const blink::mojom::FileChooserParams& params) override;
   bool HandleKeyboardEvent(content::WebContents* source,
                            const input::NativeWebKeyboardEvent& event) override;
+  // Lets dictation use the microphone.
+  void RequestMediaAccessPermission(
+      content::WebContents* web_contents,
+      const content::MediaStreamRequest& request,
+      content::MediaResponseCallback callback) override;
 
   // content::WebContentsObserver:
   // Records the opener for `AddNewContents`.

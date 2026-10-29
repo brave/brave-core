@@ -515,6 +515,7 @@ source_set("browser_tests") {
       "//chrome/browser",
       "//chrome/browser/glic",
       "//chrome/browser/glic/actor",
+      "//chrome/browser/media/webrtc",
       "//chrome/browser/notifications:test_support",
       "//chrome/browser/pdf:pdf_extension_test_utils",
       "//chrome/browser/screen_ai:screen_ai_install_state",
