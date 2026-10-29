@@ -1810,6 +1810,12 @@
   <message name="IDS_SETTINGS_LEO_ASSISTANT_AUTOCOMPLETE_LINK" desc="A label for a link to settings page to adjust autocomplete suggestion based on Leo">
     Adjust autocomplete suggestions
   </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_DICTATION_LABEL" desc="Label for a link row in Leo settings. The row opens the privacy settings page, where the user chooses the languages of the on-device speech recognition that voice dictation in Leo needs.">
+    Voice dictation
+  </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_DICTATION_DESC" desc="Description below the Voice dictation link row in Leo settings. Voice dictation types the user's speech into Leo's message box. The placeholder is the name of the on-device speech recognition setting on the privacy settings page, which the row opens. In that setting, the user chooses the languages that dictation can use.">
+    Type with your voice. Choose the languages in <ph name="ON_DEVICE_SPEECH_RECOGNITION">$1<ex>On-device speech recognition</ex></ph>.
+  </message>
   <message name="IDS_SETTINGS_AI_CHAT_CLEAR_HISTORY_DATA_LABEL" desc="Label for checkbox to select AI assistant conversations for deletion when deleting browser data">
     Leo AI
   </message>
