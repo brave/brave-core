@@ -1268,6 +1268,16 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
                           local_ai::CanOfferOnDeviceSpeechModel(
                               g_browser_process->local_state(),
                               local_ai::OnDeviceSpeechModel::kMultilingual));
+#if BUILDFLAG(ENABLE_AI_CHAT)
+  // Leo settings link to the setting above. Dictation in Leo needs it.
+  html_source->AddLocalizedString("braveLeoAssistantDictationLabel",
+                                  IDS_SETTINGS_LEO_ASSISTANT_DICTATION_LABEL);
+  html_source->AddString("braveLeoAssistantDictationDesc",
+                         l10n_util::GetStringFUTF16(
+                             IDS_SETTINGS_LEO_ASSISTANT_DICTATION_DESC,
+                             l10n_util::GetStringUTF16(
+                                 IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_LABEL)));
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 
 #if BUILDFLAG(ENABLE_WEB_DISCOVERY)
