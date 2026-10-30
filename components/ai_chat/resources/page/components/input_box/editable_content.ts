@@ -27,13 +27,8 @@ export type ContentNode =
 // Content of the component should be an array which can mix strings and block types.
 export type Content = ContentNode[]
 
-/**
- * Converts the content to a string, trimming leading and trailing whitespace.
- * Once the mojom types are updated we probably won't need to use this much.
- * @param content The content
- * @returns A trimmed, stringified version of the content
- */
-export const stringifyContent = (content: Content): string => {
+// Joins the content into one string, with no trimming.
+const joinContent = (content: Content): string => {
   return content
     .map((c) => {
       if (typeof c === 'string') return c
@@ -43,7 +38,31 @@ export const stringifyContent = (content: Content): string => {
       throw new Error('Unknown content type: ' + JSON.stringify(c))
     })
     .join('')
-    .trim()
+}
+
+/**
+ * Converts the content to a string, trimming leading and trailing whitespace.
+ * Once the mojom types are updated we probably won't need to use this much.
+ * @param content The content
+ * @returns A trimmed, stringified version of the content
+ */
+export const stringifyContent = (content: Content): string => {
+  return joinContent(content).trim()
+}
+
+/**
+ * Puts dictated text after the content. A space goes between them when the
+ * content ends with a character that is not whitespace.
+ * @param base The content before the dictated text
+ * @param transcript The dictated text
+ * @returns The content with the dictated text at the end
+ */
+export const appendTranscript = (
+  base: Content,
+  transcript: string,
+): Content => {
+  const separator = /\S$/.test(joinContent(base)) ? ' ' : ''
+  return [...base, separator + transcript]
 }
 
 /**
@@ -54,6 +73,16 @@ export const stringifyContent = (content: Content): string => {
 export const assignContent = (el: HTMLElement, content: Content) => {
   const nodes = content.map(createDOMNodeRepresentation)
   el.replaceChildren(...nodes)
+}
+
+/**
+ * Focuses the editable element, with the caret after its last character.
+ * @param el The editable element
+ */
+export const focusAtEnd = (el: HTMLElement) => {
+  el.focus()
+  window.getSelection()?.selectAllChildren(el)
+  window.getSelection()?.collapseToEnd()
 }
 
 /**
