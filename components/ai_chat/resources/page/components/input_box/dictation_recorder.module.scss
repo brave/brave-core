@@ -1,0 +1,124 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// you can obtain one at https://mozilla.org/MPL/2.0/.
+
+// The status row lines up with the editable that it replaces. It uses the
+// padding variables of .form in style.module.scss.
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--leo-spacing-m);
+  padding: var(--editable-padding-top) var(--editable-padding-x)
+    var(--editable-padding-bottom);
+}
+
+// A dot in a ring, from the design. The pulse is the one of Ask Brave.
+.recordingDot {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: var(--leo-radius-full);
+  }
+
+  &::before {
+    width: 14px;
+    height: 14px;
+    background-color: var(--leo-color-red-20);
+  }
+
+  &::after {
+    width: 8px;
+    height: 8px;
+    background-color: var(--leo-color-red-40);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      animation: ring-pulse 2s ease-in-out infinite;
+    }
+
+    &::after {
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+  }
+}
+
+// The ring grows from 14px to 22px.
+@keyframes ring-pulse {
+  0%,
+  30%,
+  70%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: scale(calc(22 / 14));
+  }
+}
+
+// The dot changes from 6px to 12px.
+@keyframes dot-pulse {
+  0%,
+  100% {
+    transform: scale(0.75);
+  }
+
+  30%,
+  70% {
+    transform: scale(1.5);
+  }
+}
+
+.timer {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--leo-typography-large-regular-letter-spacing);
+}
+
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  span {
+    width: 3px;
+    border-radius: var(--leo-radius-full);
+    background-color: var(--leo-color-primary-40);
+    transition: height 0.2s linear;
+  }
+}
+
+// The design has 8px from the buttons to the outer edge of .form, and the
+// 1px border of .form is part of the 8px.
+.actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--leo-spacing-m) calc(var(--leo-spacing-m) - 1px);
+}
+
+.cancelButton,
+.doneButton {
+  // The leo-button host grows by default.
+  flex: none;
+  --leo-button-padding: var(--leo-spacing-m);
+}
+
+// The plain-faint kind has no fill and uses the button color for the icon.
+// nala has no border color for the outline kind, so the host draws the
+// border, and the padding is 1px less to keep the button at 36px.
+.cancelButton {
+  --leo-button-color: var(--leo-color-systemfeedback-error-icon);
+  --leo-button-padding: calc(var(--leo-spacing-m) - 1px);
+  border: 1px solid var(--leo-color-schemes-error-container);
+  border-radius: var(--leo-radius-full);
+}
