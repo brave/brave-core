@@ -262,6 +262,9 @@ importers:
       '@types/dom-navigation':
         specifier: 1.0.3
         version: 1.0.3
+      '@types/dom-speech-recognition':
+        specifier: 0.0.12
+        version: 0.0.12
       '@types/hast':
         specifier: 3.0.5
         version: 3.0.5
@@ -2605,6 +2608,9 @@ packages:
 
   '@types/dom-navigation@1.0.3':
     resolution: {integrity: sha512-nbkhQ2o6UUBn1uLwSrA//rFkqs8XRk5d7cE6jzzTl8MAIUs/nFMtFqVESwiYY1HGZxflzbFlXsZ8NNzTaoFs1Q==}
+
+  '@types/dom-speech-recognition@0.0.12':
+    resolution: {integrity: sha512-SmLovKV3e/J71U5CBmKYe03Q75biuw7jiEWGoO1arc47CjtmxCr+W7cPJcAAwySSJFwr+jWkr/fPVuVuL+D6Dw==}
 
   '@types/eslint-scope@3.7.7':
     resolution: {integrity: sha512-MzMFlSLBqNF2gcHWO0G1vP/YQyfvrxZ0bF+u7mzUdZ1/xK4A4sru+nraZz5i3iEIk1l1uyicaDVTB4QbbEkAYg==}
@@ -10842,6 +10848,8 @@ snapshots:
   '@types/doctrine@0.0.9': {}
 
   '@types/dom-navigation@1.0.3': {}
+
+  '@types/dom-speech-recognition@0.0.12': {}
 
   '@types/eslint-scope@3.7.7':
     dependencies:
