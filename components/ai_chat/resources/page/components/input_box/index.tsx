@@ -29,7 +29,9 @@ import ToolsAttachments from './tools_attachments'
 import usePromise from '$web-common/usePromise'
 import { isFullPageScreenshot } from '../../../common/conversation_history_utils'
 import Editable from './editable'
-import { stringifyContent } from './editable_content'
+import { Content, stringifyContent } from './editable_content'
+import { DictationError, useSpeechRecognition } from './use_speech_recognition'
+import DictationRecorder from './dictation_recorder'
 
 const LEARN_MORE_CONTENT_AGENT_URL =
   'https://support.brave.app/hc/en-us/articles/41240379376909'
@@ -135,6 +137,26 @@ function useChipClassName(totalVisible: number, isStandalone: boolean) {
   }, [totalVisible, isStandalone])
 }
 
+// Puts dictated text after the text the composer held when dictation started.
+function appendTranscript(base: Content, transcript: string): Content {
+  const baseText = stringifyContent(base)
+  const separator = baseText && !baseText.endsWith(' ') ? ' ' : ''
+  return [...base, separator + transcript]
+}
+
+function focusAtEnd(element: HTMLElement) {
+  element.focus()
+  window.getSelection()?.selectAllChildren(element)
+  window.getSelection()?.collapseToEnd()
+}
+
+const DICTATION_ERROR_MESSAGES: Record<DictationError, string> = {
+  'unavailable': S.AI_CHAT_DICTATION_UNAVAILABLE,
+  'mic-unavailable': S.AI_CHAT_DICTATION_MIC_UNAVAILABLE,
+  'no-speech': S.AI_CHAT_DICTATION_NO_SPEECH,
+  'failed': S.AI_CHAT_DICTATION_ERROR,
+}
+
 function getVisibleUploadCount(files: Mojom.UploadedFile[]) {
   const hasFullPage = files.some(isFullPageScreenshot)
   const nonFullPageCount = files.filter((f) => !isFullPageScreenshot(f)).length
@@ -227,7 +249,50 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
       props.context.handleVoiceRecognition?.()
     }
 
+    const setInputText = props.context.setInputText
+    // The composer text when the microphone started. Each result replaces
+    // only the dictated text after it.
+    const dictationBaseRef = React.useRef<Content>([])
+    const focusAfterDictationRef = React.useRef(false)
+    const inputTextRef = React.useRef(props.context.inputText)
+    inputTextRef.current = props.context.inputText
+
+    // Desktop only. Android and iOS have their own mic button, which sends
+    // the speech as a message.
+    const dictation = useSpeechRecognition(!props.context.isMobile, {
+      onStart: () => {
+        dictationBaseRef.current = inputTextRef.current
+        focusAfterDictationRef.current = true
+      },
+      onTranscript: (transcript) => {
+        setInputText(appendTranscript(dictationBaseRef.current, transcript))
+      },
+    })
+
+    const handleDictationCancel = () => {
+      dictation.abort()
+      setInputText(dictationBaseRef.current)
+    }
+
+    // Focuses the editable, with the caret at the end, when the recorder goes
+    // away.
+    React.useEffect(() => {
+      const editable = editableElementRef.current
+      if (
+        editable
+        && !dictation.isRecording
+        && focusAfterDictationRef.current
+      ) {
+        focusAfterDictationRef.current = false
+        focusAtEnd(editable)
+      }
+    }, [dictation.isRecording])
+
     const handleOnKeyDown = (e: React.KeyboardEvent) => {
+      // Enter belongs to the focused recorder button.
+      if (dictation.isRecording) {
+        return
+      }
       if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
         if (!e.repeat) {
           props.context.submitInputTextToAPI()
@@ -421,16 +486,36 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
               onPreviewFile={props.context.setPreviewUploadedFile}
             />
           )}
-          <Editable
-            ref={setEditableRef}
-            placeholder={placeholderText}
-            content={props.context.inputText}
-            onContentChange={(e) => {
-              props.context.setInputText(e)
-            }}
-            onPaste={handleOnPaste}
-          />
-          <div className={styles.toolsContainer}>
+          {dictation.isRecording ? (
+            <DictationRecorder
+              isFinishing={dictation.isFinishing}
+              onCancel={handleDictationCancel}
+              onDone={dictation.stop}
+            />
+          ) : (
+            <Editable
+              ref={setEditableRef}
+              placeholder={placeholderText}
+              content={props.context.inputText}
+              onContentChange={(e) => {
+                props.context.setInputText(e)
+              }}
+              onPaste={handleOnPaste}
+            />
+          )}
+          {dictation.error && (
+            <div
+              className={styles.dictationError}
+              role='alert'
+              data-testid='web-speech-dictation-error'
+            >
+              {getLocale(DICTATION_ERROR_MESSAGES[dictation.error])}
+            </div>
+          )}
+          <div
+            className={styles.toolsContainer}
+            hidden={dictation.isRecording}
+          >
             <div className={styles.tools}>
               <Button
                 fab
@@ -452,17 +537,6 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
                   name='slash'
                 />
               </Button>
-              {props.context.isMobile && (
-                <Button
-                  fab
-                  kind='plain-faint'
-                  onClick={handleMic}
-                  disabled={props.context.shouldDisableUserInput}
-                  title={getLocale(S.AI_CHAT_USE_MICROPHONE_BUTTON_LABEL)}
-                >
-                  <Icon name='microphone' />
-                </Button>
-              )}
               <AttachmentButtonMenu
                 attachFiles={props.context.attachFiles}
                 getScreenshots={props.context.getScreenshots}
@@ -495,6 +569,21 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
                     : undefined
                 }
               />
+              {/* Android and iOS send the speech as a message. Desktop
+                  dictates into the input box. */}
+              {(props.context.isMobile || dictation.isAvailable) && (
+                <Button
+                  fab
+                  kind='plain-faint'
+                  onClick={props.context.isMobile ? handleMic : dictation.start}
+                  disabled={props.context.shouldDisableUserInput}
+                  isLoading={dictation.phase === 'starting'}
+                  title={getLocale(S.AI_CHAT_USE_MICROPHONE_BUTTON_LABEL)}
+                  data-testid='mic-button'
+                >
+                  <Icon name='microphone' />
+                </Button>
+              )}
               {showContentAgentButton && (
                 <Button
                   fab

@@ -20,6 +20,7 @@ import {
 } from '../../../common/mojom'
 import { MockContext } from '../../state/mock_context'
 import InputBox, { InputBoxProps, type InputBoxHandle } from '.'
+import { Content } from './editable_content'
 
 // Mock URL.createObjectURL for tests that include image files
 // This is needed because AttachmentUploadItems calls URL.createObjectURL to create blob URLs for images
@@ -654,6 +655,196 @@ describe('input box', () => {
       expect(setContentAgentChosen).not.toHaveBeenCalled()
     },
   )
+
+  describe('dictation', () => {
+    // Stands in for the Web Speech API, which jsdom does not have.
+    class FakeSpeechRecognition {
+      static instances: FakeSpeechRecognition[] = []
+      static available = jest.fn()
+      processLocally = false
+      onaudiostart: (() => void) | null = null
+      onresult: ((event: unknown) => void) | null = null
+      onerror: ((event: unknown) => void) | null = null
+      onend: (() => void) | null = null
+      start = jest.fn()
+      stop = jest.fn()
+      abort = jest.fn()
+
+      constructor() {
+        FakeSpeechRecognition.instances.push(this)
+      }
+
+      say(transcript: string) {
+        this.onresult?.({ results: [[{ transcript }]] })
+      }
+    }
+
+    // Keeps the composer text in state, as the real UI does.
+    function DictationInputBox(props: {
+      submitInputTextToAPI?: () => void
+      isMobile?: boolean
+      handleVoiceRecognition?: () => void
+    }) {
+      const [inputText, setInputText] = React.useState<Content>(['Hello'])
+      return (
+        <InputBox
+          context={{
+            ...testContext,
+            isMobile: props.isMobile ?? false,
+            handleVoiceRecognition:
+              props.handleVoiceRecognition
+              ?? testContext.handleVoiceRecognition,
+            inputText,
+            setInputText,
+            submitInputTextToAPI:
+              props.submitInputTextToAPI ?? testContext.submitInputTextToAPI,
+          }}
+          conversationStarted={false}
+        />
+      )
+    }
+
+    function renderComposer(submitInputTextToAPI?: () => void) {
+      return renderInputBox(
+        <MockContext>
+          <DictationInputBox submitInputTextToAPI={submitInputTextToAPI} />
+        </MockContext>,
+      )
+    }
+
+    async function click(testId: string) {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(testId))
+      })
+    }
+
+    // Returns the session, with the microphone on.
+    async function startDictation() {
+      await click('mic-button')
+      const recognition = FakeSpeechRecognition.instances[0]
+      act(() => recognition.onaudiostart?.())
+      return recognition
+    }
+
+    beforeEach(() => {
+      FakeSpeechRecognition.instances = []
+      FakeSpeechRecognition.available.mockReset().mockResolvedValue('available')
+      ;(window as any).SpeechRecognition = FakeSpeechRecognition
+    })
+
+    afterEach(() => {
+      delete (window as any).SpeechRecognition
+    })
+
+    it.each(['unavailable', 'downloadable'])(
+      'hides the mic when the model is %s',
+      async (status) => {
+        FakeSpeechRecognition.available.mockResolvedValue(status)
+        await renderComposer()
+
+        expect(FakeSpeechRecognition.available).toHaveBeenCalledWith({
+          langs: [navigator.language],
+          processLocally: true,
+          quality: 'dictation',
+        })
+        expect(screen.queryByTestId('mic-button')).not.toBeInTheDocument()
+      },
+    )
+
+    it('sends the speech as a message on Android and iOS', async () => {
+      const handleVoiceRecognition = jest.fn()
+      await renderInputBox(
+        <MockContext>
+          <DictationInputBox
+            isMobile
+            handleVoiceRecognition={handleVoiceRecognition}
+          />
+        </MockContext>,
+      )
+
+      await click('mic-button')
+
+      expect(handleVoiceRecognition).toHaveBeenCalled()
+      expect(FakeSpeechRecognition.available).not.toHaveBeenCalled()
+      expect(FakeSpeechRecognition.instances).toHaveLength(0)
+    })
+
+    it('shows the mic when the page gets focus after the model downloads', async () => {
+      FakeSpeechRecognition.available.mockResolvedValue('downloadable')
+      await renderComposer()
+
+      FakeSpeechRecognition.available.mockResolvedValue('available')
+      await act(async () => {
+        window.dispatchEvent(new Event('focus'))
+      })
+
+      expect(screen.getByTestId('mic-button')).toBeInTheDocument()
+    })
+
+    it('records once the mic starts, then shows the text without sending it', async () => {
+      const submitInputTextToAPI = jest.fn()
+      await renderComposer(submitInputTextToAPI)
+      await click('mic-button')
+      const recognition = FakeSpeechRecognition.instances[0]
+
+      // A spinner shows until the microphone is on.
+      expect(recognition.processLocally).toBe(true)
+      expect((screen.getByTestId('mic-button') as any).isLoading).toBe(true)
+      expect(screen.queryByTestId('dictation-recorder')).not.toBeInTheDocument()
+
+      act(() => recognition.onaudiostart?.())
+      expect(screen.getByTestId('dictation-recorder')).toBeInTheDocument()
+
+      act(() => recognition.say('wor'))
+      await click('dictation-done-button')
+
+      // The recorder waits for the last words.
+      expect(recognition.stop).toHaveBeenCalled()
+      expect(screen.getByTestId('dictation-recorder')).toBeInTheDocument()
+      act(() => recognition.say('world'))
+      await act(async () => recognition.onend?.())
+
+      expect(screen.queryByTestId('dictation-recorder')).not.toBeInTheDocument()
+      expect(screen.getByTestId('leo-input')).toHaveTextContent('Hello world')
+      expect(submitInputTextToAPI).not.toHaveBeenCalled()
+    })
+
+    it('discard puts back the text from before', async () => {
+      await renderComposer()
+      const recognition = await startDictation()
+
+      act(() => recognition.say('world'))
+      await click('dictation-cancel-button')
+
+      expect(recognition.abort).toHaveBeenCalled()
+      expect(screen.getByTestId('leo-input')).toHaveTextContent(/^Hello$/)
+    })
+
+    it.each([
+      ['not-allowed', S.AI_CHAT_DICTATION_MIC_UNAVAILABLE],
+      ['no-speech', S.AI_CHAT_DICTATION_NO_SPEECH],
+      ['network', S.AI_CHAT_DICTATION_ERROR],
+    ])('tells the user why the session failed with %s', async (error, text) => {
+      await renderComposer()
+      const recognition = await startDictation()
+
+      act(() => recognition.onerror?.({ error }))
+      await act(async () => recognition.onend?.())
+
+      expect(
+        screen.getByTestId('web-speech-dictation-error'),
+      ).toHaveTextContent(text)
+    })
+
+    it('turns off the microphone when the composer goes away', async () => {
+      const { unmount } = await renderComposer()
+      const recognition = await startDictation()
+
+      unmount()
+
+      expect(recognition.abort).toHaveBeenCalled()
+    })
+  })
 
   it('focusInput ref focuses the editable', async () => {
     const inputBoxRef = React.createRef<InputBoxHandle>()
