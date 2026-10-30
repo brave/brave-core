@@ -1,0 +1,84 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// you can obtain one at https://mozilla.org/MPL/2.0/.
+
+// The rows line up with the editable and the tools row it replaces, using the
+// padding variables of .form in style.module.scss.
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--leo-spacing-m);
+  box-sizing: border-box;
+  min-height: calc(
+    1lh + var(--editable-padding-top) + var(--editable-padding-bottom)
+  );
+  padding: var(--editable-padding-top) var(--editable-padding-x)
+    var(--editable-padding-bottom);
+}
+
+.recordingDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--leo-radius-full);
+  background-color: var(--leo-color-systemfeedback-error-icon);
+}
+
+.timer {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  span {
+    width: 3px;
+    border-radius: var(--leo-radius-full);
+    background-color: var(--leo-color-icon-interactive);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: waveform 0.9s ease-in-out infinite alternate;
+    }
+
+    // Out of step, so that the bars do not move together.
+    &:nth-child(2n) {
+      animation-delay: -0.3s;
+    }
+
+    &:nth-child(3n) {
+      animation-delay: -0.6s;
+    }
+  }
+}
+
+@keyframes waveform {
+  to {
+    transform: scaleY(0.5);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--leo-spacing-m) var(--leo-spacing-m);
+}
+
+.cancelButton,
+.doneButton {
+  // The leo-button host grows by default.
+  flex: none;
+  --leo-button-radius: var(--leo-radius-full);
+  --leo-button-padding: var(--leo-spacing-m);
+}
+
+.cancelButton {
+  --leo-button-color: var(--leo-color-container-highlight);
+}
+
+.cancelIcon {
+  // The filled kind sets the icon color, so the icon must set its own.
+  --leo-icon-color: var(--leo-color-systemfeedback-error-icon);
+}
