@@ -21,6 +21,7 @@
 #include "base/functional/bind.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "base/types/optional_util.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_database.h"
@@ -28,6 +29,7 @@
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/sync/protocol/ai_chat_specifics.pb.h"
 #include "components/sync/base/deletion_origin.h"
+#include "components/sync/model/conflict_resolution.h"
 #include "components/sync/model/data_type_local_change_processor.h"
 #include "components/sync/model/metadata_batch.h"
 #include "components/sync/model/model_error.h"
@@ -87,9 +89,58 @@ std::optional<sync_pb::AIChatConversationSpecifics> BuildCommittableEntry(
 }
 
 // Returns the modified time to send with a local record. A failed read sends
-// none, which means the oldest, as for a record whose time was never recorded.
-base::Time TimeToSend(std::optional<base::Time> modified_time) {
-  return modified_time.value_or(base::Time());
+// none, so the record counts as the oldest and can't overwrite another device's
+// copy that has a time.
+base::Time TimeToSend(
+    std::optional<AIChatDatabase::ModifiedTime> modified_time) {
+  return modified_time ? modified_time->time : base::Time();
+}
+
+// Reads the modified time of this device's copy of the record |specifics|.
+// Returns nullopt when the read fails.
+std::optional<AIChatDatabase::ModifiedTime> ReadLocalModifiedTime(
+    AIChatDatabase& database,
+    const sync_pb::AIChatConversationSpecifics& specifics) {
+  switch (specifics.kind_case()) {
+    case sync_pb::AIChatConversationSpecifics::kConversation:
+      return database.GetConversationModifiedTime(
+          specifics.conversation().uuid());
+    case sync_pb::AIChatConversationSpecifics::kEntry:
+      return database.GetEntryModifiedTime(specifics.entry().uuid());
+    case sync_pb::AIChatConversationSpecifics::KIND_NOT_SET:
+      return AIChatDatabase::ModifiedTime();
+  }
+}
+
+// Which copy of a record changed last: the one in a remote change, or this
+// device's.
+enum class NewerCopy {
+  kRemote,
+  kSameVersion,
+  kLocal,
+};
+
+// Compares a remote record, which carries |remote_time|, with this device's
+// copy, |local|. With no local copy, including a stub conversation, the remote
+// one is newer. A null time is unknown and counts as the oldest. Two null times
+// count as the same version, because a row saved before the modified_time
+// column existed reads null on every device. The exception is a record whose
+// sender failed to read its time, which TimeToSend() sends with none, so a
+// receiver whose copy is also untimed keeps its own.
+NewerCopy FindNewerCopy(base::Time remote_time,
+                        const AIChatDatabase::ModifiedTime& local) {
+  if (!local.exists || remote_time > local.time) {
+    return NewerCopy::kRemote;
+  }
+  return remote_time == local.time ? NewerCopy::kSameVersion
+                                   : NewerCopy::kLocal;
+}
+
+// Whether |local|, read again when a kept local copy is about to be sent, is
+// still the copy kept with |kept_time|. A failed read counts as not.
+bool IsSameLocalCopy(std::optional<AIChatDatabase::ModifiedTime> local,
+                     base::Time kept_time) {
+  return local && local->exists && local->time == kept_time;
 }
 
 // Whether any of |associated_content| belongs to a conversation other than
@@ -256,19 +307,24 @@ std::optional<syncer::ModelError> AIChatSyncBridge::MergeFullSyncData(
     return std::nullopt;
   }
 
-  if (!ApplyRemoteChanges(entity_data, *metadata_change_list)) {
-    // First sync runs again on the next start and applies the server's records
-    // over this device's, so no local update is sent this session.
+  std::optional<KeptLocalCopies> kept_local_copies =
+      ApplyRemoteChanges(entity_data, *metadata_change_list);
+  if (!kept_local_copies) {
+    // First sync runs again on the next start, so no local update is sent
+    // this session. That merge keeps a local update made since, which is
+    // newer than the server's copy, and sends it then.
     skip_all_local_puts_ = true;
     return syncer::ModelError(
         FROM_HERE, syncer::ModelError::Type::kAIChatFailedToApplyRemoteChange);
   }
 
   // Track which storage keys we already have from remote so we don't
-  // re-upload them.
+  // re-upload them, except where ApplyRemoteChanges() kept this device's
+  // copy because it's newer.
   absl::flat_hash_set<std::string> remote_storage_keys;
   for (const auto& change : entity_data) {
-    if (change->type() != syncer::EntityChange::ACTION_DELETE) {
+    if (change->type() != syncer::EntityChange::ACTION_DELETE &&
+        !kept_local_copies->contains(change->storage_key())) {
       remote_storage_keys.insert(change->storage_key());
     }
   }
@@ -302,12 +358,29 @@ std::optional<syncer::ModelError> AIChatSyncBridge::ApplyIncrementalSyncChanges(
 
   // The processor also calls this with metadata changes alone, for example
   // after every commit. Those are saved like any other batch's.
-  if (!ApplyRemoteChanges(entity_changes, *metadata_change_list)) {
+  std::optional<KeptLocalCopies> kept_local_copies =
+      ApplyRemoteChanges(entity_changes, *metadata_change_list);
+  if (!kept_local_copies) {
     return syncer::ModelError(
         FROM_HERE, syncer::ModelError::Type::kAIChatFailedToApplyRemoteChange);
   }
 
   ApplyMetadataChanges(std::move(metadata_change_list));
+
+  // The processor counts a Put() made while it applies remote changes
+  // (Sync.LocalChangeDuringRemoteUpdate) and means to make it a CHECK, so the
+  // local copies kept are sent from a task that runs once this returns. The
+  // batch's metadata is already saved, so a kept copy that task doesn't send
+  // stays unsent until it changes again. That happens, for example, after a
+  // crash before the task runs, a shutdown queued ahead of it
+  // (AIChatSyncBackend::Shutdown() destroys this bridge), or a failed read
+  // inside it.
+  if (!kept_local_copies->empty()) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(&AIChatSyncBridge::PutKeptLocalCopies,
+                                  weak_ptr_factory_.GetWeakPtr(),
+                                  *std::move(kept_local_copies)));
+  }
   return std::nullopt;
 }
 
@@ -420,6 +493,38 @@ bool AIChatSyncBridge::IsEntityDataValid(
   return false;
 }
 
+syncer::ConflictResolution AIChatSyncBridge::ResolveConflict(
+    const std::string& storage_key,
+    const syncer::EntityData& remote_data) const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // A tombstone carries no time, so the local change wins, as in the default
+  // implementation. With no database, there is no local time to compare.
+  if (remote_data.is_deleted() || !database_) {
+    return DataTypeSyncBridge::ResolveConflict(storage_key, remote_data);
+  }
+
+  // The processor asks only when this device has a change it hasn't committed
+  // yet. kUseRemote drops that commit and passes the record to
+  // ApplyIncrementalSyncChanges(), so the answer follows what that does with
+  // the record. For a newer local copy it would only queue the copy again. For
+  // the same version it would write nothing, and the local change, such as new
+  // token counts, would never be sent.
+  const auto& specifics = remote_data.specifics.ai_chat_conversation();
+  auto local = ReadLocalModifiedTime(*database_, specifics);
+  if (!local) {
+    // ApplyIncrementalSyncChanges() then reads again, and fails the batch if
+    // it can't.
+    return syncer::ConflictResolution::kUseRemote;
+  }
+  switch (FindNewerCopy(GetModifiedTimeFromSpecifics(specifics), *local)) {
+    case NewerCopy::kRemote:
+      return syncer::ConflictResolution::kUseRemote;
+    case NewerCopy::kSameVersion:
+    case NewerCopy::kLocal:
+      return syncer::ConflictResolution::kUseLocal;
+  }
+}
+
 sync_pb::EntitySpecifics
 AIChatSyncBridge::TrimAllSupportedFieldsFromRemoteSpecifics(
     const sync_pb::EntitySpecifics& entity_specifics) const {
@@ -508,25 +613,33 @@ void AIChatSyncBridge::OnConversationEntryDeleted(
                              metadata_change_list.get());
 }
 
-bool AIChatSyncBridge::ApplyRemoteChanges(
+std::optional<AIChatSyncBridge::KeptLocalCopies>
+AIChatSyncBridge::ApplyRemoteChanges(
     const syncer::EntityChangeList& changes,
     syncer::MetadataChangeList& metadata_change_list) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   base::flat_set<std::string> affected_conversation_uuids;
+  KeptLocalCopies kept_local_copies;
 
   // Writes the changes in order, stopping at the first that fails.
   // Not std::ranges::find_if_not(): its predicate must give the same result for
   // the same change, and this one writes to the database.
   const auto first_unapplied =
       std::find_if_not(changes.begin(), changes.end(), [&](const auto& change) {
-        return ApplyRemoteChange(*change, metadata_change_list)
-            .transform([&](std::string uuid) {
-              if (!uuid.empty()) {
-                affected_conversation_uuids.insert(std::move(uuid));
-              }
-              return true;
-            })
-            .value_or(false);
+        std::optional<AppliedChange> applied =
+            ApplyRemoteChange(*change, metadata_change_list);
+        if (!applied) {
+          return false;
+        }
+        if (!applied->conversation_uuid.empty()) {
+          affected_conversation_uuids.insert(
+              std::move(applied->conversation_uuid));
+        }
+        if (applied->kept_local_time) {
+          kept_local_copies.emplace(change->storage_key(),
+                                    *applied->kept_local_time);
+        }
+        return true;
       });
 
   const bool all_applied = first_unapplied == changes.end();
@@ -543,20 +656,50 @@ bool AIChatSyncBridge::ApplyRemoteChanges(
 
   NotifyRemoteChangesApplied(std::move(affected_conversation_uuids));
 
-  return all_applied;
+  if (!all_applied) {
+    return std::nullopt;
+  }
+  return kept_local_copies;
 }
 
-std::optional<std::string> AIChatSyncBridge::ApplyRemoteChange(
+std::optional<AIChatSyncBridge::AppliedChange>
+AIChatSyncBridge::ApplyRemoteChange(
     const syncer::EntityChange& change,
     syncer::MetadataChangeList& metadata_change_list) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  const auto to_applied_change = [](std::string conversation_uuid) {
+    return AppliedChange{.conversation_uuid = std::move(conversation_uuid)};
+  };
   if (change.type() == syncer::EntityChange::ACTION_DELETE) {
-    return ApplyRemoteTombstone(change.storage_key(), metadata_change_list);
+    return ApplyRemoteTombstone(change.storage_key(), metadata_change_list)
+        .transform(to_applied_change);
   }
   const auto& specifics = change.data().specifics.ai_chat_conversation();
-  return specifics.has_conversation()
-             ? ApplyRemoteConversationMetadataRecord(specifics)
-             : ApplyRemoteEntryRecord(specifics);
+  auto local = ReadLocalModifiedTime(*database_, specifics);
+  if (!local) {
+    // Taking the failed read for no local copy would write the record over a
+    // local copy that may be newer.
+    return std::nullopt;
+  }
+  const base::Time modified_time = GetModifiedTimeFromSpecifics(specifics);
+  switch (FindNewerCopy(modified_time, *local)) {
+    case NewerCopy::kRemote:
+      break;
+    case NewerCopy::kSameVersion:
+      // Already stored, as when this device's own records come back in a
+      // first-sync merge. Token counts don't move a conversation's time, so
+      // token counts changed alone on another device end here too. They're
+      // written with that device's next rename or model change, and otherwise
+      // update with this device's next reply.
+      return AppliedChange();
+    case NewerCopy::kLocal:
+      // Kept, and sent by the caller so the server catches up.
+      return AppliedChange{.kept_local_time = local->time};
+  }
+  return (specifics.has_conversation()
+              ? ApplyRemoteConversationMetadataRecord(specifics, modified_time)
+              : ApplyRemoteEntryRecord(specifics, modified_time))
+      .transform(to_applied_change);
 }
 
 bool AIChatSyncBridge::ShouldSkipLocalPut(
@@ -568,7 +711,8 @@ bool AIChatSyncBridge::ShouldSkipLocalPut(
 
 std::optional<std::string>
 AIChatSyncBridge::ApplyRemoteConversationMetadataRecord(
-    const sync_pb::AIChatConversationSpecifics& specifics) {
+    const sync_pb::AIChatConversationSpecifics& specifics,
+    base::Time modified_time) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   auto conversation = SpecificsToConversationMetadata(specifics);
@@ -577,17 +721,16 @@ AIChatSyncBridge::ApplyRemoteConversationMetadataRecord(
   }
 
   std::string uuid = conversation->uuid;
-  // Stored as the record's own time, not the time it arrived. Otherwise this
-  // device's copy would look newer than the server's.
-  if (!database_->ApplyRemoteConversationMetadata(
-          std::move(conversation), GetModifiedTimeFromSpecifics(specifics))) {
+  if (!database_->ApplyRemoteConversationMetadata(std::move(conversation),
+                                                  modified_time)) {
     return std::nullopt;
   }
   return uuid;
 }
 
 std::optional<std::string> AIChatSyncBridge::ApplyRemoteEntryRecord(
-    const sync_pb::AIChatConversationSpecifics& specifics) {
+    const sync_pb::AIChatConversationSpecifics& specifics,
+    base::Time modified_time) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   std::vector<mojom::AssociatedContentPtr> associated_content;
@@ -613,11 +756,8 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteEntryRecord(
                base::FindOrNull(associated_content_texts, content->uuid))
         .value_or("");
   });
-  // Stored as the record's own time, not the time it arrived. Otherwise this
-  // device's copy would look newer than the server's.
   if (!database_->ApplyRemoteEntry(conversation_uuid, std::move(entry),
-                                   GetModifiedTimeFromSpecifics(specifics),
-                                   std::move(associated_content),
+                                   modified_time, std::move(associated_content),
                                    std::move(contents))) {
     return std::nullopt;
   }
@@ -675,6 +815,35 @@ void AIChatSyncBridge::NotifyRemoteChangesApplied(
   if (!affected_conversation_uuids.empty()) {
     on_remote_changes_applied_.Run(
         std::move(affected_conversation_uuids).extract());
+  }
+}
+
+void AIChatSyncBridge::PutKeptLocalCopies(KeptLocalCopies kept_local_copies) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!database_ || !change_processor()->IsTrackingMetadata()) {
+    return;
+  }
+  // A local change or a newer remote record may have replaced a copy since it
+  // was kept. A local change sends itself, and a remote record needn't be sent
+  // back, so only a copy that is still the one kept is sent.
+  for (const auto& [storage_key, modified_time] : kept_local_copies) {
+    if (auto uuid =
+            base::RemovePrefix(storage_key, kConversationStorageKeyPrefix)) {
+      if (IsSameLocalCopy(database_->GetConversationModifiedTime(*uuid),
+                          modified_time)) {
+        PutConversationMetadata(std::string(*uuid));
+      }
+    } else if (auto entry_uuid =
+                   base::RemovePrefix(storage_key, kEntryStorageKeyPrefix)) {
+      if (!IsSameLocalCopy(database_->GetEntryModifiedTime(*entry_uuid),
+                           modified_time)) {
+        continue;
+      }
+      if (auto conversation_uuid =
+              database_->GetConversationUuidForEntry(*entry_uuid)) {
+        PutEntry(*conversation_uuid, std::string(*entry_uuid));
+      }
+    }
   }
 }
 
