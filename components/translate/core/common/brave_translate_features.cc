@@ -19,6 +19,9 @@ const base::FeatureParam<bool> kUpdateLanguageListParam{
 BASE_FEATURE(kBraveEnableAutoTranslate,
              base::FeatureState::FEATURE_DISABLED_BY_DEFAULT);
 
+BASE_FEATURE(kUseMozillaTranslateScript,
+             base::FeatureState::FEATURE_ENABLED_BY_DEFAULT);
+
 bool IsBraveTranslateGoAvailable() {
   return base::FeatureList::IsEnabled(kUseBraveTranslateGo);
 }
@@ -35,6 +38,10 @@ bool UseGoogleTranslateEndpoint() {
 
 bool IsBraveAutoTranslateEnabled() {
   return base::FeatureList::IsEnabled(kBraveEnableAutoTranslate);
+}
+
+bool IsMozillaTranslateScriptEnabled() {
+  return base::FeatureList::IsEnabled(kUseMozillaTranslateScript);
 }
 
 }  // namespace translate
