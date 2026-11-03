@@ -169,10 +169,11 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // Writes |changes|, a batch from the server, to the database, and runs
   // |on_remote_changes_applied_| for the conversations it touched. Adds the
   // records whose local copy it kept to |kept_local_copies|, for the caller to
-  // send. Returns false when a record fails to apply. The batch's metadata
-  // changes are then dropped, so it downloads again on the next start, and
-  // local updates to the records from the failed one on are skipped for the
-  // rest of the session.
+  // send. Returns false when a record fails to apply, or when the entries
+  // that have edit revisions can't be read. The batch's metadata changes are
+  // then dropped, so it downloads again on the next start, and local updates
+  // to the records from the failed one on are skipped for the rest of the
+  // session.
   [[nodiscard]] bool ApplyRemoteChanges(
       const syncer::EntityChangeList& changes,
       syncer::MetadataChangeList& metadata_change_list,
@@ -189,10 +190,12 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   //   the caller to send it.
   // - When both have the same time, or neither has one, they're the same
   //   version, and nothing is written.
-  // Returns nullopt when the local copy's time can't be read, or when the
-  // function the change went to returns nullopt.
+  // |edited_entry_uuids| is the batch's snapshot of the entries that have
+  // edit revisions. Returns nullopt when the local copy's time can't be read,
+  // or when the function the change went to returns nullopt.
   [[nodiscard]] std::optional<AppliedChange> ApplyRemoteChange(
       const syncer::EntityChange& change,
+      const base::flat_set<std::string>& edited_entry_uuids,
       syncer::MetadataChangeList& metadata_change_list);
 
   // Whether a local update to |storage_key| must not reach the processor,
@@ -214,14 +217,18 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // place of the local entry, and returns the entry's conversation uuid. The
   // entry is stored with |modified_time|, the time the record carries, not the
   // time it arrived: otherwise this device's copy would look newer than the
-  // server's. A record this device can't store because of its own content (it
-  // doesn't decode, for example it comes from a newer client, or its
-  // associated content belongs to another conversation) is skipped, writing
-  // nothing: retrying it would fail the same way every time. Returns nullopt
-  // only when the database fails to store a good record.
+  // server's. An entry written over keeps this device's edit revisions, and
+  // the record's content becomes its latest revision. |edited_entry_uuids| is
+  // the batch's snapshot of the entries that have revisions. A record this
+  // device can't store because of its own content (it doesn't decode, for
+  // example it comes from a newer client, or its associated content belongs
+  // to another conversation) is skipped, writing nothing: retrying it would
+  // fail the same way every time. Returns nullopt when the local entry's edit
+  // revisions can't be read, or the database fails to store a good record.
   [[nodiscard]] std::optional<AppliedChange> ApplyRemoteEntryRecord(
       const sync_pb::AIChatConversationSpecifics& specifics,
-      base::Time modified_time);
+      base::Time modified_time,
+      const base::flat_set<std::string>& edited_entry_uuids);
 
   // Deletes the record |storage_key| names, and returns the uuid of its
   // conversation. Deleting a conversation also deletes its entries from sync,
