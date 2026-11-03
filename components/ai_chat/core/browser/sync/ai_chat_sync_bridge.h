@@ -217,17 +217,22 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // place of the local entry, and returns the entry's conversation uuid. The
   // entry is stored with |modified_time|, the time the record carries, not the
   // time it arrived: otherwise this device's copy would look newer than the
-  // server's. An entry written over keeps this device's edit revisions, and
-  // the record's content becomes its latest revision. |edited_entry_uuids| is
-  // the batch's snapshot of the entries that have revisions. A record this
-  // device can't store because of its own content (it doesn't decode, for
-  // example it comes from a newer client, or its associated content belongs
-  // to another conversation) is skipped, writing nothing: retrying it would
-  // fail the same way every time. Returns nullopt when the local entry's edit
-  // revisions can't be read, or the database fails to store a good record.
+  // server's. |has_local_entry| is whether this device has the entry. Before
+  // the record is decoded, each value its sender omitted to fit the size limit
+  // is put back from this device's copy of the entry, when that copy holds a
+  // value with the hash the sender sent. An entry written over keeps this
+  // device's edit revisions, and the record's content becomes its latest
+  // revision. |edited_entry_uuids| is the batch's snapshot of the entries that
+  // have revisions. A record this device can't store because of its own
+  // content (it doesn't decode, for example it comes from a newer client, or
+  // its associated content belongs to another conversation) is skipped,
+  // writing nothing: retrying it would fail the same way every time. Returns
+  // nullopt when the local entry or its page texts can't be read, or the
+  // database fails to store a good record.
   [[nodiscard]] std::optional<AppliedChange> ApplyRemoteEntryRecord(
       const sync_pb::AIChatConversationSpecifics& specifics,
       base::Time modified_time,
+      bool has_local_entry,
       const base::flat_set<std::string>& edited_entry_uuids);
 
   // Deletes the record |storage_key| names, and returns the uuid of its
