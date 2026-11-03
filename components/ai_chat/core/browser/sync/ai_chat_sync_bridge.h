@@ -18,7 +18,9 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/sequence_checker.h"
+#include "base/time/time.h"
 #include "components/sync/model/data_type_sync_bridge.h"
+#include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
 
 namespace sync_pb {
@@ -94,6 +96,10 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   std::string GetStorageKey(
       const syncer::EntityData& entity_data) const override;
   bool IsEntityDataValid(const syncer::EntityData& entity_data) const override;
+  // Keeps whichever copy changed last, as ApplyIncrementalSyncChanges() does.
+  syncer::ConflictResolution ResolveConflict(
+      const std::string& storage_key,
+      const syncer::EntityData& remote_data) const override;
   sync_pb::EntitySpecifics TrimAllSupportedFieldsFromRemoteSpecifics(
       const sync_pb::EntitySpecifics& entity_specifics) const override;
   void ApplyDisableSyncChanges(std::unique_ptr<syncer::MetadataChangeList>
@@ -120,6 +126,21 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   }
 
  private:
+  // The records whose local copy ApplyRemoteChanges() kept because it's newer
+  // than the remote one: each storage key, with the local copy's modified time.
+  using KeptLocalCopies = absl::flat_hash_map<std::string, base::Time>;
+
+  // What applying one change from a batch did.
+  struct AppliedChange {
+    // The conversation the change wrote to or deleted from, as
+    // |on_remote_changes_applied_| reports it. A tombstone's conversation is
+    // named even when it was already gone. Empty when there's none.
+    std::string conversation_uuid;
+    // This device's modified time, when its copy was kept because it's newer
+    // than the remote one.
+    std::optional<base::Time> kept_local_time;
+  };
+
   // Forwards a sync model error to the change processor. Bound as a WeakPtr
   // callback for the metadata store's error reporting.
   void ReportError(const syncer::ModelError& error);
@@ -146,19 +167,31 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
       std::unique_ptr<syncer::MetadataChangeList> metadata_change_list);
 
   // Writes |changes|, a batch from the server, to the database, and runs
-  // |on_remote_changes_applied_| for the conversations it touched. Returns
-  // false when a record fails to write. The batch's metadata changes are then
-  // dropped, so it downloads again on the next start, and local updates to the
-  // records from the failed one on are skipped for the rest of the session.
+  // |on_remote_changes_applied_| for the conversations it touched. Adds the
+  // records whose local copy it kept to |kept_local_copies|, for the caller to
+  // send. Returns false when a record fails to apply. The batch's metadata
+  // changes are then dropped, so it downloads again on the next start, and
+  // local updates to the records from the failed one on are skipped for the
+  // rest of the session.
   [[nodiscard]] bool ApplyRemoteChanges(
       const syncer::EntityChangeList& changes,
-      syncer::MetadataChangeList& metadata_change_list);
+      syncer::MetadataChangeList& metadata_change_list,
+      KeptLocalCopies& kept_local_copies);
 
-  // Writes one change from a batch: a delete with ApplyRemoteTombstone(), a
-  // conversation's metadata record with
-  // ApplyRemoteConversationMetadataRecord(), and any other record with
-  // ApplyRemoteEntryRecord(). Returns what that function returns.
-  [[nodiscard]] std::optional<std::string> ApplyRemoteChange(
+  // Applies one change from a batch. A delete goes to ApplyRemoteTombstone().
+  // A record is compared with this device's copy, to keep whichever changed
+  // last, by the modified time each carries:
+  // - When the record is newer, or there is no local copy (a stub
+  //   conversation counts as none), it goes to
+  //   ApplyRemoteConversationMetadataRecord() for a conversation's metadata,
+  //   and to ApplyRemoteEntryRecord() otherwise.
+  // - When the local copy is newer, it's kept, and its time is returned for
+  //   the caller to send it.
+  // - When both have the same time, or neither has one, they're the same
+  //   version, and nothing is written.
+  // Returns nullopt when the local copy's time can't be read, or when the
+  // function the change went to returns nullopt.
+  [[nodiscard]] std::optional<AppliedChange> ApplyRemoteChange(
       const syncer::EntityChange& change,
       syncer::MetadataChangeList& metadata_change_list);
 
@@ -167,30 +200,36 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   bool ShouldSkipLocalPut(const std::string& storage_key) const;
 
   // Writes |specifics|, a conversation's metadata record from the server, to
-  // the database, and returns the conversation's uuid. A record that doesn't
-  // decode is skipped, returning an empty string. Returns nullopt only when the
-  // database fails to store the record.
-  [[nodiscard]] std::optional<std::string>
+  // the database, and returns the conversation's uuid. The row is stored with
+  // |modified_time|, the time the record carries, not the time it arrived:
+  // otherwise this device's copy would look newer than the server's. A record
+  // that doesn't decode is skipped, writing nothing. Returns nullopt only when
+  // the database fails to store the record.
+  [[nodiscard]] std::optional<AppliedChange>
   ApplyRemoteConversationMetadataRecord(
-      const sync_pb::AIChatConversationSpecifics& specifics);
+      const sync_pb::AIChatConversationSpecifics& specifics,
+      base::Time modified_time);
 
   // Writes |specifics|, an entry record from the server, to the database in
-  // place of the local entry, and returns the entry's conversation uuid. A
-  // record this device can't store because of its own content (it doesn't
-  // decode, for example it comes from a newer client, or its associated
-  // content belongs to another conversation) is skipped, returning an empty
-  // string: retrying it would fail the same way every time. Returns nullopt
+  // place of the local entry, and returns the entry's conversation uuid. The
+  // entry is stored with |modified_time|, the time the record carries, not the
+  // time it arrived: otherwise this device's copy would look newer than the
+  // server's. A record this device can't store because of its own content (it
+  // doesn't decode, for example it comes from a newer client, or its
+  // associated content belongs to another conversation) is skipped, writing
+  // nothing: retrying it would fail the same way every time. Returns nullopt
   // only when the database fails to store a good record.
-  [[nodiscard]] std::optional<std::string> ApplyRemoteEntryRecord(
-      const sync_pb::AIChatConversationSpecifics& specifics);
+  [[nodiscard]] std::optional<AppliedChange> ApplyRemoteEntryRecord(
+      const sync_pb::AIChatConversationSpecifics& specifics,
+      base::Time modified_time);
 
   // Deletes the record |storage_key| names, and returns the uuid of its
   // conversation. Deleting a conversation also deletes its entries from sync,
   // through |metadata_change_list|: the device that deleted it sent tombstones
-  // only for the entries it had. Returns an empty string when the conversation
-  // isn't known: the key holds no uuid, or names an entry this device doesn't
-  // have. Returns nullopt only when the database fails to read or delete.
-  [[nodiscard]] std::optional<std::string> ApplyRemoteTombstone(
+  // only for the entries it had. The conversation is left empty when it isn't
+  // known: the key holds no uuid, or names an entry this device doesn't have.
+  // Returns nullopt only when the database fails to read or delete.
+  [[nodiscard]] std::optional<AppliedChange> ApplyRemoteTombstone(
       std::string_view storage_key,
       syncer::MetadataChangeList& metadata_change_list);
 
@@ -200,13 +239,27 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   void NotifyRemoteChangesApplied(
       base::flat_set<std::string> affected_conversation_uuids);
 
-  // Emits a Put for the conversation metadata of |uuid|. No-op for temporary
-  // or unknown conversations.
-  void PutConversationMetadata(const std::string& uuid);
+  // Puts each of |kept_local_copies| still stored with the time it was kept
+  // with, so the server catches up. Posted by ApplyIncrementalSyncChanges() to
+  // run once it has returned.
+  void PutKeptLocalCopies(KeptLocalCopies kept_local_copies);
+
+  // Emits a Put for the conversation metadata of |uuid|, sending
+  // |modified_time| and recording its sync metadata in |metadata_change_list|.
+  // No-op for temporary or unknown conversations. Requires a database.
+  void PutConversationMetadata(
+      const std::string& uuid,
+      base::Time modified_time,
+      syncer::MetadataChangeList& metadata_change_list);
   // Emits a Put for the single entry |entry_uuid| belonging to
-  // |conversation_uuid|. No-op when the conversation is temporary or unknown.
+  // |conversation_uuid|, sending |modified_time| and recording its sync
+  // metadata in |metadata_change_list|. No-op when the conversation is
+  // temporary or unknown, or the entry can't fit the per-record size limit.
+  // Requires a database.
   void PutEntry(const std::string& conversation_uuid,
-                const std::string& entry_uuid);
+                const std::string& entry_uuid,
+                base::Time modified_time,
+                syncer::MetadataChangeList& metadata_change_list);
 
   // Attached via SetDatabase()/ClearDatabase(); null before the first attach
   // and whenever on-disk storage is disabled.
@@ -223,14 +276,16 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // calling the bridge, and keeps them after the failure. A local update to
   // one of those records would save that version with its own metadata, so the
   // next start would take the remote change as already received and drop it.
-  // Local updates to them are therefore skipped for the rest of the session,
-  // and the next start applies the remote change over them. A local delete
-  // still goes through: saving the tombstone at the batch's version is right,
-  // since the delete came after the remote change.
+  // Local updates to them are therefore skipped for the rest of the session.
+  // The next start downloads the remote change again and keeps the newer
+  // copy, so a skipped local update, made after the remote change, is kept and
+  // sent then. A local delete still goes through: saving the tombstone at the
+  // batch's version is right, since the delete came after the remote change.
   absl::flat_hash_set<std::string> storage_keys_skipping_local_puts_;
 
   // Set when a first-sync merge fails, to skip every local update for the
-  // rest of the session. First sync runs again on the next start.
+  // rest of the session. First sync runs again on the next start, and sends a
+  // local update made since, which is newer than the server's copy.
   bool skip_all_local_puts_ = false;
 
   SEQUENCE_CHECKER(sequence_checker_);
