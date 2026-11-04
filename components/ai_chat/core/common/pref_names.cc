@@ -49,6 +49,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
     registry->RegisterBooleanPref(kBraveAIChatWorkspaceCreationEnabled, true);
     registry->RegisterStringPref(kBraveAIChatConversationShares, "");
     registry->RegisterStringPref(kBraveAIChatDictationLocale, "");
+    registry->RegisterDictionaryPref(kBraveAIChatMCPServers);
     registry->RegisterDictionaryPref(kAIChatObliviousHttpKeyConfigs);
     registry->RegisterTimePref(kRemoteModelsCachedAt, {});
   }

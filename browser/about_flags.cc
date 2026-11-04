@@ -977,6 +977,14 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           kOsWin | kOsMac | kOsLinux,                                          \
           FEATURE_VALUE_TYPE(                                                  \
               ai_chat::features::kAIChatCompletionNotifications),              \
+      },                                                                       \
+      {                                                                        \
+          "brave-ai-chat-mcp",                                                 \
+          "Brave AI Chat MCP Servers",                                         \
+          "Lets you add remote MCP (Model Context Protocol) servers, whose "   \
+          "tools Brave AI Chat can use.",                                      \
+          kOsAll,                                                              \
+          FEATURE_VALUE_TYPE(ai_chat::features::kAIChatMCP),                   \
       })
 #else
 #define BRAVE_AI_CHAT_FEATURE_ENTRIES

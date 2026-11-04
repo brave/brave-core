@@ -133,6 +133,7 @@ static_library("browser") {
 
   deps = [
     ":generated_brave_search_responses",
+    "//brave/components/ai_chat/core/browser/mcp",
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/ai_chat/core/common/mojom",
@@ -230,6 +231,7 @@ source_set("unit_tests") {
     ":test_support",
     "//base/test:test_support",
     "//brave/components/ai_chat/core/browser",
+    "//brave/components/ai_chat/core/browser/mcp:test_support",
     "//brave/components/ai_chat/core/browser/mcp:unit_tests",
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common:test_support",

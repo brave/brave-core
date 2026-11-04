@@ -160,6 +160,9 @@ inline constexpr char kBraveAIChatWorkspaceCreationEnabled[] =
 // decryption key of each shared conversation.
 inline constexpr char kBraveAIChatConversationShares[] =
     "brave.ai_chat.conversation_shares";
+// The user's remote MCP servers. Their access tokens are OSCrypt-encrypted,
+// then base64-encoded.
+inline constexpr char kBraveAIChatMCPServers[] = "brave.ai_chat.mcp_servers";
 // The locale that the user chose for dictation in the composer, such as
 // "de-DE". Empty until the user chooses one.
 inline constexpr char kBraveAIChatDictationLocale[] =
