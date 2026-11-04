@@ -128,6 +128,7 @@ VISIT(brave_fields);
   VISIT_PROTO_FIELDS(const sync_pb::AIChatToolArtifact& proto) {           \
     VISIT(type);                                                           \
     VISIT(content_json);                                                   \
+    VISIT(id);                                                             \
   }
 
 #define BRAVE_VISIT_PROTO_FIELDS_BRAVE_NEWS_SPECIFICS                       \
