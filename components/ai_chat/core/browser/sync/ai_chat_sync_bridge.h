@@ -25,6 +25,7 @@
 
 namespace sync_pb {
 class AIChatConversationSpecifics;
+class AIChatConversationSpecifics_Entry;
 }  // namespace sync_pb
 
 namespace syncer {
@@ -103,6 +104,8 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   syncer::ConflictResolution ResolveConflict(
       const std::string& storage_key,
       const syncer::EntityData& remote_data) const override;
+  // Keeps only the hashes of the values an entry record's sender omitted to
+  // fit the size limit, at the same positions. Empty for any other record.
   sync_pb::EntitySpecifics TrimAllSupportedFieldsFromRemoteSpecifics(
       const sync_pb::EntitySpecifics& entity_specifics) const override;
   void ApplyDisableSyncChanges(std::unique_ptr<syncer::MetadataChangeList>
@@ -182,6 +185,13 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   void ApplyMetadataChanges(
       std::unique_ptr<syncer::MetadataChangeList> metadata_change_list);
 
+  // Returns the hashes the processor keeps for the entry |storage_key|, from
+  // the last record of it this device received or sent (see
+  // TrimAllSupportedFieldsFromRemoteSpecifics()). Empty when there are none,
+  // or the processor isn't tracking records.
+  const sync_pb::AIChatConversationSpecifics_Entry& GetOmissionMarkers(
+      const std::string& storage_key) const;
+
   // Writes |changes|, a batch from the server, to the database, and runs
   // |on_remote_changes_applied_| for the conversations it touched. Adds the
   // records whose local copy it kept to |kept_local_copies|, for the caller to
@@ -235,16 +245,17 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // time it arrived: otherwise this device's copy would look newer than the
   // server's. |has_local_entry| is whether this device has the entry. Before
   // the record is decoded, each value its sender omitted to fit the size limit
-  // is put back from this device's copy of the entry, when that copy holds a
-  // value with the hash the sender sent. An entry written over keeps this
-  // device's edit revisions, and the record's content becomes its latest
-  // revision. |edited_entry_uuids| is the batch's snapshot of the entries that
-  // have revisions. A record this device can't store because of its own
-  // content (it doesn't decode, for example it comes from a newer client, or
-  // its associated content belongs to another conversation) is skipped,
-  // writing nothing: retrying it would fail the same way every time. Returns
-  // nullopt when the local entry or its page texts can't be read, or the
-  // database fails to store a good record.
+  // is put back from this device's copy of the entry, when the entry or any of
+  // its revisions holds a value with the hash the sender sent. One with no
+  // match is written blank. Page text the record doesn't carry keeps this
+  // device's text. An entry written over keeps this device's edit revisions,
+  // and the record's content becomes its latest revision. |edited_entry_uuids|
+  // is the batch's snapshot of the entries that have revisions. A record this
+  // device can't store because of its own content (it doesn't decode, for
+  // example it comes from a newer client, or its associated content belongs
+  // to another conversation) is skipped, writing nothing: retrying it would
+  // fail the same way every time. Returns nullopt when the local entry or its
+  // page texts can't be read, or the database fails to store a good record.
   [[nodiscard]] std::optional<AppliedChange> ApplyRemoteEntryRecord(
       const sync_pb::AIChatConversationSpecifics& specifics,
       base::Time modified_time,
