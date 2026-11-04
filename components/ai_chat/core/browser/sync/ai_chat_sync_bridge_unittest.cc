@@ -590,7 +590,8 @@ TEST_F(AIChatSyncBridgeTest, GetDataForCommitSerializesAssociatedContentText) {
   conv->title = "With content";
   conv->associated_content.push_back(mojom::AssociatedContent::New(
       content_uuid, mojom::ContentType::PageContent, "page title", 1,
-      GURL("https://example.com"), 42, entry_uuid, false));
+      GURL("https://example.com"), 42, entry_uuid, false,
+      /*mcp_server=*/nullptr));
 
   auto entry = mojom::ConversationTurn::New();
   entry->uuid = entry_uuid;
@@ -1254,7 +1255,8 @@ TEST_F(AIChatSyncBridgeTest,
   local->uuid = "local-conv";
   local->associated_content.push_back(mojom::AssociatedContent::New(
       "content", mojom::ContentType::PageContent, "Local page", 1,
-      GURL("https://example.com/local"), 100, "local-entry", false));
+      GURL("https://example.com/local"), 100, "local-entry", false,
+      /*mcp_server=*/nullptr));
   auto local_entry = mojom::ConversationTurn::New();
   local_entry->uuid = "local-entry";
   local_entry->character_type = mojom::CharacterType::HUMAN;

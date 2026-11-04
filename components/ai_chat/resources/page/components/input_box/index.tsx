@@ -44,6 +44,7 @@ import { useDictationLocales } from './use_dictation_locales'
 import DictationRecorder from './dictation_recorder'
 import DictationLocaleMenu from './dictation_locale_menu'
 import DictationSetupMenu from './dictation_setup_menu'
+import { useCanAttachConnectors } from '../../hooks/useAttachableConnectors'
 
 const LEARN_MORE_CONTENT_AGENT_URL =
   'https://support.brave.app/hc/en-us/articles/41240379376909'
@@ -289,8 +290,12 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
     }, [dictation.isRecording])
 
     const handleOnKeyDown = (e: React.KeyboardEvent) => {
-      // Enter belongs to the focused recorder button.
-      if (dictation.isRecording) {
+      // Enter belongs to the focused recorder button, and elsewhere in the
+      // form, such as on a menu item, to what has focus.
+      if (
+        dictation.isRecording
+        || !(e.target as Element).closest('[data-editor]')
+      ) {
         return
       }
       if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -372,6 +377,7 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
     // for the user to see or remove here.
     const modelSupportsTools =
       conversationContext.currentModel?.supportsTools ?? false
+    const canAttachConnectors = useCanAttachConnectors()
     const toolsContent = modelSupportsTools
       ? props.context.associatedContentInfo.filter(
           (c) => c.toolsAttached && !isWorkspaceContent(c),
@@ -576,6 +582,7 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
                       }
                     : undefined
                 }
+                canAttachConnectors={canAttachConnectors}
               />
               {/* Android and iOS send the speech as a message. Desktop
                   dictates into the input box. */}
