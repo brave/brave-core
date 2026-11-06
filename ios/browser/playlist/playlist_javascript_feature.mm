@@ -19,6 +19,8 @@
 #include "components/prefs/pref_service.h"
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/js_messaging/web_frame.h"
 #include "ios/web/public/js_messaging/web_frames_manager.h"
 #include "ios/web/public/web_state.h"
@@ -121,9 +123,7 @@ void PlaylistJavaScriptFeature::ScriptMessageReceived(
     return;
   }
 
-  const base::DictValue* item =
-      message.legacy_body() ? message.legacy_body()->GetIfDict() : nullptr;
-  if (!item) {
+  if (message.body().type() != base::Value::Type::DICT) {
     return;
   }
 
@@ -131,7 +131,7 @@ void PlaylistJavaScriptFeature::ScriptMessageReceived(
   if (!tab_helper) {
     return;
   }
-  tab_helper->OnMediaDetected(*item);
+  tab_helper->OnMediaDetected(message.body().GetDict());
 }
 
 }  // namespace playlist
