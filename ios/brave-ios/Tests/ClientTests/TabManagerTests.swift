@@ -147,6 +147,10 @@ open class MockTabManagerDelegate: TabManagerDelegate {
       braveCore: nil,
       profile: FakeProfile(),
       privateBrowsingManager: privateBrowsingManager,
+      shredManager: ShredManager(
+        braveCore: nil,
+        profile: FakeProfile()
+      ),
       tabCreationFactory: { makeTestTab($0) }
     )
     manager.isTabGroupsEnabled = true
@@ -162,6 +166,10 @@ open class MockTabManagerDelegate: TabManagerDelegate {
       braveCore: nil,
       profile: FakeProfile(),
       privateBrowsingManager: PrivateBrowsingManager(),
+      shredManager: ShredManager(
+        braveCore: nil,
+        profile: FakeProfile()
+      ),
       tabCreationFactory: { makeTestTab($0) }
     )
   }
