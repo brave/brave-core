@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/startup/bad_flags_prompt.cc
-index 292198210c49edacd1d2914689f936bd5f9c2b85..d46e8121362836fa895007069b646980680855de 100644
+index d5f98d5ece2a22cca1a493a85a6560ba24fab923..cf4b70ed09f926d433fdc3145c10094fa9f77fe0 100644
 --- a/chrome/browser/ui/startup/bad_flags_prompt.cc
 +++ b/chrome/browser/ui/startup/bad_flags_prompt.cc
-@@ -78,6 +78,10 @@
+@@ -84,6 +84,10 @@
  #include "extensions/common/switches.h"
  #endif
  
@@ -13,7 +13,7 @@ index 292198210c49edacd1d2914689f936bd5f9c2b85..d46e8121362836fa895007069b646980
  namespace {
  
  #if !BUILDFLAG(IS_ANDROID)
-@@ -303,6 +307,15 @@ void ShowBadFlagsInfoBarHelper(
+@@ -312,6 +316,15 @@ void ShowBadFlagsInfoBarHelper(
  }  // namespace
  
  void ShowBadFlagsPrompt(content::WebContents* web_contents) {

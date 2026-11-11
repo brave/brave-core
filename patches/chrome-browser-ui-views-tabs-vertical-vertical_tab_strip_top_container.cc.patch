@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index a0f701fc3b0adf0d22ee7ca9408bf633b33495c2..373e12d543b5faff71fa26633d23e900a9fbae67 100644
+index 2574e3a457faf5ff3309f4f854013dcf4db0c32c..013bf7a6e2d05caaf1e6018424634f6d7a1f8544 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 @@ -147,7 +147,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
@@ -11,7 +11,7 @@ index a0f701fc3b0adf0d22ee7ca9408bf633b33495c2..373e12d543b5faff71fa26633d23e900
        const gfx::Size pref_size = collapse_button_->GetPreferredSize();
        const int baseline_height = GetBaselineMinHeight();
        current_y = std::max(0, (baseline_height - pref_size.height()) / 2);
-@@ -259,7 +259,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -269,7 +269,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      }
  
      int current_y = 0;
@@ -20,7 +20,7 @@ index a0f701fc3b0adf0d22ee7ca9408bf633b33495c2..373e12d543b5faff71fa26633d23e900
        const gfx::Size pref_size = collapse_button_->GetPreferredSize();
        gfx::Rect bounds(left_alignment,
                         std::max(0, y_baseline - pref_size.height() / 2),
-@@ -467,7 +467,7 @@ gfx::Size VerticalTabStripTopContainer::GetComboButtonPreferredSize() const {
+@@ -475,7 +475,7 @@ gfx::Size VerticalTabStripTopContainer::GetComboButtonPreferredSize() const {
  
  int VerticalTabStripTopContainer::GetPreferredWidth() const {
    int total_width = GetComboButtonPreferredSize().width();
@@ -29,7 +29,7 @@ index a0f701fc3b0adf0d22ee7ca9408bf633b33495c2..373e12d543b5faff71fa26633d23e900
      total_width +=
          collapse_button_->GetPreferredSize().width() +
          GetLayoutConstant(LayoutConstant::kVerticalTabStripTopButtonPadding);
-@@ -477,7 +477,7 @@ int VerticalTabStripTopContainer::GetPreferredWidth() const {
+@@ -485,7 +485,7 @@ int VerticalTabStripTopContainer::GetPreferredWidth() const {
  
  int VerticalTabStripTopContainer::GetBaselineMinHeight() const {
    int min_height = GetComboButtonPreferredSize().height();

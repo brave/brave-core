@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/profiles/profile_menu_coordinator.h b/chrome/browser/ui/views/profiles/profile_menu_coordinator.h
-index 5fa9a016a463ac78e6615c8e5401055a9f0bb42a..46d4d2ad3a251c2903a5f9fac7ac555c03e2e088 100644
+index 146a4d21a1a1ecdd454ff65f41bfb772cd7c1d3f..84fa62730b52bd64b6bfe120077f6d8c6686b80f 100644
 --- a/chrome/browser/ui/views/profiles/profile_menu_coordinator.h
 +++ b/chrome/browser/ui/views/profiles/profile_menu_coordinator.h
-@@ -55,6 +55,7 @@ class ProfileMenuCoordinator {
+@@ -52,6 +52,7 @@ class ProfileMenuCoordinator {
    ProfileMenuViewBase* GetProfileMenuViewBaseForTesting();
  
   private:
