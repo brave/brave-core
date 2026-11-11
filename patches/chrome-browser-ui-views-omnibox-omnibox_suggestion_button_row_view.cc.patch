@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_suggestion_button_row_view.cc b/chrome/browser/ui/views/omnibox/omnibox_suggestion_button_row_view.cc
-index 6d00e9634bec9ffe86f543055979b1cd83715ded..1f9b39ddc315c44210629784ff2fea4178e0a38d 100644
+index 76731eb48ac0c2e6a19bc7b66f218a3e2e4ee38f..3713ed8d6340e6922a5fbac5af81a7423bf5dcab 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_suggestion_button_row_view.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_suggestion_button_row_view.cc
-@@ -299,7 +299,8 @@ class OmniboxSuggestionRowButton : public views::MdTextButton {
+@@ -274,7 +274,8 @@ class OmniboxSuggestionRowButton : public views::MdTextButton {
      SetImageLabelSpacing(8);
      SetCustomPadding(ChromeLayoutProvider::Get()->GetInsetsMetric(
          INSETS_OMNIBOX_PILL_BUTTON));

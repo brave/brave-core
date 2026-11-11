@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/BUILD.gn b/chrome/browser/ui/tabs/BUILD.gn
-index ef685bab09e4f8d58a5fba3470a1a72184e38689..ef66aa4610c5aaeb484cbe29a440c61ef172c970 100644
+index 858b0716678bf3e46546f8f4163c5b456ab32879..22726dba55793c987dbff2facfaaa596f2a5b289 100644
 --- a/chrome/browser/ui/tabs/BUILD.gn
 +++ b/chrome/browser/ui/tabs/BUILD.gn
-@@ -319,6 +319,7 @@ if (!is_android) {
+@@ -322,6 +322,7 @@ if (!is_android) {
        ":tab_model",
        ":tab_strip",
        ":tabs",

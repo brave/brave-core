@@ -1,5 +1,5 @@
 diff --git a/android_webview/browser/aw_permission_manager.cc b/android_webview/browser/aw_permission_manager.cc
-index 5f721a88482564baa95133fe37e1c2f3a594b5d7..8b7abb739b6ee1778cb84823ea0632e51fd68eb8 100644
+index bbf277b77505d035efef1146a7fb6f3eb1f22aac..9fd48e58eb91499e3bb317bbb8432e8ea6a85cea 100644
 --- a/android_webview/browser/aw_permission_manager.cc
 +++ b/android_webview/browser/aw_permission_manager.cc
 @@ -22,6 +22,7 @@
@@ -10,9 +10,9 @@ index 5f721a88482564baa95133fe37e1c2f3a594b5d7..8b7abb739b6ee1778cb84823ea0632e5
  #include "components/content_settings/core/browser/permission_settings_info.h"
  #include "components/content_settings/core/browser/permission_settings_registry.h"
  #include "components/content_settings/core/common/content_settings_utils.h"
-@@ -446,6 +447,22 @@ void AwPermissionManager::RequestPermissionsFromCurrentDocument(
+@@ -454,6 +455,22 @@ void AwPermissionManager::RequestPermissionsFromCurrentDocument(
              permissions[i],
-             content::PermissionResult(PermissionStatus::GRANTED));
+             content::PermissionResult(PermissionStatus::DENIED));
          break;
 +      case PermissionType::BRAVE_ADS:
 +      case PermissionType::BRAVE_TRACKERS:
@@ -33,7 +33,7 @@ index 5f721a88482564baa95133fe37e1c2f3a594b5d7..8b7abb739b6ee1778cb84823ea0632e5
        case PermissionType::NUM:
          NOTREACHED() << "PermissionType::NUM was not expected here.";
      }
-@@ -583,6 +600,22 @@ PermissionStatus AwPermissionManager::GetPermissionStatusInternal(
+@@ -591,6 +608,22 @@ PermissionStatus AwPermissionManager::GetPermissionStatusInternal(
      case blink::PermissionType::LOCAL_FONTS:
      case blink::PermissionType::NFC:
      case blink::PermissionType::NOTIFICATIONS:
@@ -56,7 +56,7 @@ index 5f721a88482564baa95133fe37e1c2f3a594b5d7..8b7abb739b6ee1778cb84823ea0632e5
      case blink::PermissionType::NUM:
      case blink::PermissionType::PAYMENT_HANDLER:
      case blink::PermissionType::PERIODIC_BACKGROUND_SYNC:
-@@ -756,6 +789,22 @@ void AwPermissionManager::CancelPermissionRequest(int request_id) {
+@@ -766,6 +799,22 @@ void AwPermissionManager::CancelPermissionRequest(int request_id) {
        case PermissionType::LOOPBACK_NETWORK:
          // There is nothing to cancel so this is simply ignored.
          break;
@@ -79,7 +79,7 @@ index 5f721a88482564baa95133fe37e1c2f3a594b5d7..8b7abb739b6ee1778cb84823ea0632e5
        case PermissionType::NUM:
          NOTREACHED() << "PermissionType::NUM was not expected here.";
      }
-@@ -784,6 +833,9 @@ void AwPermissionManager::CancelPermissionRequests() {
+@@ -794,6 +843,9 @@ void AwPermissionManager::CancelPermissionRequests() {
  void AwPermissionManager::SetOriginCanReadEnumerateDevicesAudioLabels(
      const url::Origin& origin,
      bool audio) {
@@ -89,7 +89,7 @@ index 5f721a88482564baa95133fe37e1c2f3a594b5d7..8b7abb739b6ee1778cb84823ea0632e5
    auto it = enumerate_devices_labels_cache_.find(origin);
    if (it == enumerate_devices_labels_cache_.end()) {
      enumerate_devices_labels_cache_[origin] = std::make_pair(audio, false);
-@@ -795,6 +847,9 @@ void AwPermissionManager::SetOriginCanReadEnumerateDevicesAudioLabels(
+@@ -805,6 +857,9 @@ void AwPermissionManager::SetOriginCanReadEnumerateDevicesAudioLabels(
  void AwPermissionManager::SetOriginCanReadEnumerateDevicesVideoLabels(
      const url::Origin& origin,
      bool video) {

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/icon_label_bubble_view.h b/chrome/browser/ui/views/location_bar/icon_label_bubble_view.h
-index 050c4018fac29badea1f0701a622dfb46181db12..7fe61956cd6b67ecbb5639cb2a5fccf12d3e7f31 100644
+index ef55dfefc5c4c1d915297c82a333bd16fcbeac78..e5b0e31fed98525d9f1f1dfefb5450abec1dd9dd 100644
 --- a/chrome/browser/ui/views/location_bar/icon_label_bubble_view.h
 +++ b/chrome/browser/ui/views/location_bar/icon_label_bubble_view.h
-@@ -209,6 +209,8 @@ class IconLabelBubbleView : public views::InkDropObserver,
+@@ -212,6 +212,8 @@ class IconLabelBubbleView : public views::InkDropObserver,
      return open_state_fraction_;
    }
  
@@ -11,7 +11,7 @@ index 050c4018fac29badea1f0701a622dfb46181db12..7fe61956cd6b67ecbb5639cb2a5fccf1
   protected:
    static constexpr int kOpenTimeMS = 150;
  
-@@ -280,7 +282,7 @@ class IconLabelBubbleView : public views::InkDropObserver,
+@@ -283,7 +285,7 @@ class IconLabelBubbleView : public views::InkDropObserver,
    using LabelButton::SetImageModel;
    void SetImageModel(const ui::ImageModel& image);
  
@@ -20,7 +20,7 @@ index 050c4018fac29badea1f0701a622dfb46181db12..7fe61956cd6b67ecbb5639cb2a5fccf1
  
    views::ImageView* GetCrossfadeImageView();
    bool IsAnimationShowing() const;
-@@ -345,6 +347,7 @@ class IconLabelBubbleView : public views::InkDropObserver,
+@@ -348,6 +350,7 @@ class IconLabelBubbleView : public views::InkDropObserver,
    gfx::SlideAnimation slide_animation_{this};
  
   private:

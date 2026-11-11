@@ -1,17 +1,17 @@
 diff --git a/chrome/browser/ui/views/autofill/popup/popup_row_factory_utils.cc b/chrome/browser/ui/views/autofill/popup/popup_row_factory_utils.cc
-index 5c1d7721dedf051dabd318a34314efe78aa9d25a..a2a8d79fca7e931ebb188a3e34ddc9c9e534c9a1 100644
+index e3f581a5c0f92d41f27a4daf1c80cdbdcd396050..6132031b6e6775fba72aba4c93bcb7b96e8eff16 100644
 --- a/chrome/browser/ui/views/autofill/popup/popup_row_factory_utils.cc
 +++ b/chrome/browser/ui/views/autofill/popup/popup_row_factory_utils.cc
-@@ -343,7 +343,7 @@ std::vector<std::unique_ptr<views::View>> CreateSubtextViews(
-         // To make sure the popup width will not exceed its maximum value,
-         // divide the maximum label width by the number of labels.
-         FormatLabel(*label, label_text, main_filling_product,
--                    kAutofillSuggestionMaxWidth / label_row.size());
-+                    ((suggestion.brave_new_email_alias_suggestion || suggestion.brave_email_alias_suggestion)? 512: kAutofillSuggestionMaxWidth) / label_row.size());
-       }
+@@ -318,7 +318,7 @@ std::vector<std::unique_ptr<views::View>> CreateSubtextViews(
+       // To make sure the popup width will not exceed its maximum value,
+       // divide the maximum label width by the number of labels.
+       FormatLabel(*label, label_text, main_filling_product,
+-                  kAutofillSuggestionMaxWidth / label_row.size());
++                  ((suggestion.brave_new_email_alias_suggestion || suggestion.brave_email_alias_suggestion)? 512: kAutofillSuggestionMaxWidth) / label_row.size());
      }
      result.push_back(std::move(label_row_container_view));
-@@ -962,7 +962,7 @@ std::unique_ptr<PopupRowContentView> CreatePopupRowContentView(
+   }
+@@ -895,7 +895,7 @@ std::unique_ptr<PopupRowContentView> CreatePopupRowContentView(
                                         filter_match->main_text_match);
    }
  
@@ -20,7 +20,7 @@ index 5c1d7721dedf051dabd318a34314efe78aa9d25a..a2a8d79fca7e931ebb188a3e34ddc9c9
    popup_cell_utils::AddSuggestionContentToView(
        suggestion, std::move(main_text_label), CreateMinorTextLabels(suggestion),
        /*description_label=*/nullptr,
-@@ -1037,7 +1037,7 @@ std::unique_ptr<PopupRowView> CreatePopupRowView(
+@@ -970,7 +970,7 @@ std::unique_ptr<PopupRowView> CreatePopupRowView(
    SuggestionType type = suggestion.type;
    FillingProduct main_filling_product = controller->GetMainFillingProduct();
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
-index fd4a1c2e2008ca3defc993befef944e6106f019c..cab3230ba0541a5bc95025d4f0da1c41b8433cb8 100644
+index 69141d4c13d14f5ce400cf6de4956f7d1eae1c5d..9b99726aeaba4ca0b1b6d64eb8d1ec87eb309e2c 100644
 --- a/chrome/browser/prefs/BUILD.gn
 +++ b/chrome/browser/prefs/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,7 +18,7 @@ index fd4a1c2e2008ca3defc993befef944e6106f019c..cab3230ba0541a5bc95025d4f0da1c41
      "//chrome/browser:browser_process",
      "//chrome/browser:browser_process_impl",
      "//chrome/browser:chrome_content_browser_client",
-@@ -216,6 +218,7 @@ source_set("impl") {
+@@ -217,6 +219,7 @@ source_set("impl") {
      "//services/preferences/tracked:features",
      "//ui/webui:buildflags",
    ]
@@ -26,7 +26,7 @@ index fd4a1c2e2008ca3defc993befef944e6106f019c..cab3230ba0541a5bc95025d4f0da1c41
  
    if (enable_print_preview) {
      deps += [
-@@ -533,6 +536,7 @@ source_set("util_impl") {
+@@ -534,6 +537,7 @@ source_set("util_impl") {
    deps = [
      ":util",
      "//base",

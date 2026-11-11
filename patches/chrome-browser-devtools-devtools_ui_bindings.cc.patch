@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/devtools/devtools_ui_bindings.cc b/chrome/browser/devtools/devtools_ui_bindings.cc
-index eac49f0f414d85504e78d02c909ecf437c98d22c..9a97e84dedc0186ec79cfa9587348e7eb5772bb3 100644
+index f1767c77b5f68f3fc311dbb478350ae4755cd25b..93bfcdc99bf07245847e4ccc394dbb62ea4aec25 100644
 --- a/chrome/browser/devtools/devtools_ui_bindings.cc
 +++ b/chrome/browser/devtools/devtools_ui_bindings.cc
-@@ -2382,6 +2382,12 @@ base::DictValue DevToolsUIBindings::GetHostConfigDictionary(Profile* profile) {
+@@ -2419,6 +2419,12 @@ base::DictValue DevToolsUIBindings::GetHostConfigDictionary(Profile* profile) {
            "enabled", base::FeatureList::IsEnabled(
-                          ::features::kDevToolsAiNaturalLanguageInterface)));
+                          ::features::kDevToolsAiAssistanceFirstPromptConsent)));
  
 +  response_dict.Set(
 +      "braveReportingApi",

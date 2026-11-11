@@ -1,5 +1,5 @@
 diff --git a/ios/web/public/test/fakes/BUILD.gn b/ios/web/public/test/fakes/BUILD.gn
-index 4c16a15f967d1d1175b3c365728f54dae535751c..0f85b27924660586795c5224739aef2b889ea302 100644
+index 80dcd96cfd9b070d2ac2595950dd1700b64b6348..4d68ec7c7f8271145a7ba843b4b1c23bd102ebef 100644
 --- a/ios/web/public/test/fakes/BUILD.gn
 +++ b/ios/web/public/test/fakes/BUILD.gn
 @@ -8,6 +8,7 @@ source_set("fakes") {

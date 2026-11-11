@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/page_info/BUILD.gn b/chrome/browser/ui/views/page_info/BUILD.gn
-index 978a682c5d9ffe5cfaaea21d6620e55f89ada2b5..072ba0b99976afa1fe890d57481c601c8a77d99b 100644
+index 0a123addac3ecf8ac338b32a2068b3215c844afc..4e3dd2cb8c6bff5122863872445d5898d19a8e0a 100644
 --- a/chrome/browser/ui/views/page_info/BUILD.gn
 +++ b/chrome/browser/ui/views/page_info/BUILD.gn
 @@ -84,6 +84,8 @@ source_set("impl") {
