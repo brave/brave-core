@@ -133,10 +133,8 @@ The rules are in [`rules/overlap/`](rules/overlap/), with their candidates in
 `$D/rules/overlap/`. The overlap list is grouped by top-level directory: split
 it across subagents by directory. It leaves out build files, flag metadata,
 histograms and strings; commits that only touch feature lists are better read in
-sweep [b](#b-brave-disablements-and-defaults). It can't see Brave's Polymer
-overrides in `browser/resources/**/br/`, which are keyed by element tag (sweep
-[d](#d-webui)), nor test filters and `build/chromium/resources/` (sweep
-[g](#g-obsolete-brave-code)).
+sweep [b](#b-brave-disablements-and-defaults). It can't see test filters and
+`build/chromium/resources/` (sweep [g](#g-obsolete-brave-code)).
 
 #### b. Brave disablements and defaults
 
@@ -163,8 +161,7 @@ Raw-pointer and other campaign enforcement belongs to sweep
 #### d. WebUI
 
 The rules are in [`rules/webui/`](rules/webui/), with their candidates in
-`$D/rules/webui/`. `polymer_tags.py` indexes Brave's `polymer_overriding` tags,
-which the override index can't see.
+`$D/rules/webui/`.
 
 - **Data sources.** See the WebUI CORS item in sweep
   [c](#c-security-hardening-and-forked-code).
@@ -355,10 +352,11 @@ When the tracker already exists, for a new range or a re-check:
   them. Search `git log` for the item's files instead.
 - An incremental range (a few days of Chromium) still needs the whole set of
   sweeps, since a mid-milestone lift lands migrations that earlier ranges only
-  announced. Also match the tracker's linked hashes and subjects against
-  `reverts` (`grep -E '(Revert|Reland) "'` over `subjects`, unanchored, as some
-  subjects start with an emoji) and the bodies of the reverts: a revert or
-  reland can change an item's premise.
+  announced. Also match the tracker's and the previous milestone's tracker's
+  linked hashes and subjects, and Brave's feature pins, against `reverts`
+  (`grep -E '(Revert|Reland) "'` over `subjects`, unanchored, as some subjects
+  start with an emoji) and the bodies of the reverts: a revert or reland can
+  change an item's premise.
 
 ## When fixing items
 

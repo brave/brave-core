@@ -1,13 +1,6 @@
 # Sweep d: WebUI. See tools/cr/codehealth/scripts/knowledge_base.py for the
 # fields.
 agentic_review {
-  # Every tag Brave registers with `polymer_overriding`, whether or not the
-  # range touched it.
-  capability_groups {
-    tool: "vpython3 tools/cr/codehealth/scripts/polymer_tags.py {old}..{new}"
-    rules: "tools/cr/codehealth/rules/webui/polymer-overrides-on-lit-elements.md"
-    rules: "tools/cr/codehealth/rules/webui/polymer-selectors.md"
-  }
   # Struct fields added to mojom files whose name Brave's sources spell (its TS
   # imports `<name>.mojom-webui.js`).
   capability_groups {
@@ -16,24 +9,6 @@ agentic_review {
     diff_patterns: "^\\+\\s+[\\w.]+(?:<[^>]*>)?\\??\\s+\\w+\\s*(?:=[^;]*)?;"
     brave_mentions: "/(\\w+)\\.mojom$"
     rules: "tools/cr/codehealth/rules/webui/mojom-struct-fields-in-hand-built-ts.md"
-  }
-  # The range's Polymer-to-Lit migrations.
-  capability_groups {
-    path_expression: "(?:chrome/browser/resources|ui/webui/resources)/.*\\.ts"
-    path_expression_exclusion: ".*(?:_test\\.ts|/test/.*)"
-    diff_patterns: "^-.*\\bPolymerElement\\b"
-    required_diff_patterns: "^\\+.*\\bCrLitElement\\b"
-    rules: "tools/cr/codehealth/rules/webui/polymer-overrides-on-lit-elements.md"
-  }
-  # Polymer templates whose name Brave spells (its `br/` modules import them):
-  # drops templates of elements Brave never touches. Names without an
-  # underscore (`app`, `icons`) are words Brave spells anyway, so they never
-  # count.
-  capability_groups {
-    path_expression: "(?:chrome/browser/resources|ui/webui/resources)/.*\\.html"
-    path_expression_exclusion: ".*/test/.*"
-    brave_mentions: "/(\\w+_\\w+)\\.html$"
-    rules: "tools/cr/codehealth/rules/webui/polymer-selectors.md"
   }
   capability_groups {
     path_expression: "chrome/browser/resources/.*\\.(?:ts|html)"

@@ -21,11 +21,12 @@ lost its `DISABLED_` prefix upstream (a "flaky upstream" filter to drop), or
 whose test was copied into a new suite. For an entry gone in the range,
 `git log -S<name> $A..$B` finds the commit; read it, because a renamed test
 needs its filter retargeted, not deleted. Entries matching nothing at either tag
-predate the range: they're counted, and `--debt` lists them.
-`test/filters/generated/` is fixed by rerunning
-`tools/chromium_tests_analysis/update-upstream-flake-filters.py` rather than by
-hand. `tools/cr/prune_test_filters.py` does the existence check with built
-binaries, but it deletes renamed entries.
+predate the range: they're counted, and `--debt` lists them. A task fixes an
+entry with `vpython3 tools/cr/test_filters.py` (`retarget` for a rename,
+`remove` for a deleted test), or for `test/filters/generated/` by rerunning
+`tools/chromium_tests_analysis/update-upstream-flake-filters.py`.
+`tools/cr/prune_test_filters.py` does the existence check with built binaries,
+but it deletes renamed entries.
 
 ## Examples
 
@@ -41,3 +42,7 @@ binaries, but it deletes renamed entries.
 - M159, 8133.1: `GlicApiActorTest`, instantiated with an empty prefix on a split
   `INSTANTIATE_TEST_SUITE_P(` line, took tests out of a `-GlicApiTest*.*`
   filter.
+- M161, 8205.1: `NavCaptureParameterizedBrowserTest` lost its
+  `ClientModeEnabledCaptured` instantiation, leaving
+  `ClientModeEnabledCaptured/…` entries that match nothing while the suite stays
+  `TEST_P`.

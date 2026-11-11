@@ -49,3 +49,5 @@ list them for the privacy review.
 - M160, 8162.1: the `kMigratedGoogleApiKeys` and `kMigratedObsoleteSystem`
   params of `kCentralizedInfoBarFramework` flipped to `true`, routing both
   infobars past Brave's delegate swaps.
+- M161, 8199.1: `kTriggerNetworkDataMigration` enabled on macOS by widening its
+  `#if BUILDFLAG(IS_WIN)`, the default line left unchanged.

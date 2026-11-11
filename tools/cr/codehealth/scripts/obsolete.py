@@ -17,6 +17,8 @@ These are the mechanical checks of code health sweep g:
                      that Brave still uses or overrides
     lift-overrides   the overrides the lift's commits added, and the patches
                      whose added lines they changed, that the range touches
+    shadowed-tests   `chromium_src` tests on an upstream test's path that don't
+                     include it, so upstream's tests there never run
 
 Each prints one finding per line, for `sweep.py`'s `tool:` field. Findings that
 predate the range are counted; `--debt` lists them, for a fresh tracker.
@@ -617,6 +619,8 @@ class TestFilters:
 
     # Test names shorter than this are too common to follow into new suites.
     _COPIED_MIN = 12
+    # Nor are names this many suites already define (`InvokeUi_default`).
+    _COPIED_MAX_SHARED = 5
     # `class Derived [final] : public [ns::]Base`, which can wrap before `:`.
     _SUBCLASS = re.compile(
         r'\bclass\s+(\w+)(?:\s+final)?\s*:\s*public\s+(?:\w+::)*(\w+)'
@@ -647,6 +651,13 @@ class TestFilters:
         if binary.endswith(('unittests', 'unit_tests')):
             return 'unit'
         return None
+
+    @staticmethod
+    def _same_layer(entry: test_filters.Entry, path: str) -> bool:
+        """Whether a source and a filter entry's binary sit on the same side of
+        `//content`, whose tests build only into `content_*` binaries."""
+        binary = Path(entry.where.rsplit(':', 1)[0]).stem
+        return binary.startswith('content_') == path.startswith('content/')
 
     def __init__(
         self,
@@ -727,12 +738,28 @@ class TestFilters:
                 )
         if not entry.prefixed and 'F' in old_kinds and new_kinds == {'P'}:
             found.append('became TEST_P: the filter no longer applies')
+        if entry.prefixed and 'P' in new_kinds:
+            prefix = entry.pattern.split('/', 1)[0]
+
+            def instantiated(index: TestIndex) -> bool:
+                return any(
+                    fnmatch.fnmatchcase(p, prefix)
+                    for p in index.prefixes.get(entry.suite, ())
+                )
+
+            if instantiated(self._old) and not instantiated(self._new):
+                found.append(f'instantiation {prefix} gone in range')
         if '*' not in entry.test and entry.test in new:
             was = {d for _, d in old.get(entry.test, ())}
             now = {d for _, d in new[entry.test]}
             if was == {True} and False in now:
                 found.append('DISABLED_ dropped upstream')
-        if '*' not in entry.test and len(entry.test) >= self._COPIED_MIN:
+        if (
+            '*' not in entry.test
+            and len(entry.test) >= self._COPIED_MIN
+            and sum(entry.test in names for names in self._old.suites.values())
+            < self._COPIED_MAX_SHARED
+        ):
             binary = self._binary_kind(entry)
             copies = sorted(
                 suite
@@ -858,6 +885,7 @@ class TestFilters:
                     binary = self._binary_kind(e)
                     return (
                         (kind is None or binary is None or kind == binary)
+                        and self._same_layer(e, path)
                         and fnmatch.fnmatchcase(suite, e.suite)
                         and any(fnmatch.fnmatchcase(n, e.test) for n in names)
                     )
@@ -1335,10 +1363,55 @@ class LiftOverrides:
         return out.splitlines()[: self._TOUCHING]
 
 
+class ShadowedTests:
+    """`chromium_src` tests on an upstream test's path that don't include it.
+
+    The build compiles a `chromium_src` file in place of its upstream
+    namesake, so one that doesn't include the upstream file drops every
+    upstream test in it."""
+
+    _TEST = re.compile(r'(?:_unittest|_browsertest|_uitest|_test)\.(?:cc|mm)$')
+    _TOUCHING = 5
+
+    def __init__(self, range_: Range):
+        self._range = range_
+
+    def run(self) -> list[str]:
+        """The shadowing tests whose upstream file the range changed, each
+        with those commits; the others are counted, or listed with
+        `--debt`."""
+        brave, chromium = self._range.brave, self._range.chromium
+        changed, debt = [], []
+        for path in brave.files('chromium_src'):
+            if not self._TEST.search(path):
+                continue
+            upstream = path[len('chromium_src/') :]
+            if chromium.show(upstream, self._range.new) is None:
+                continue
+            if f'#include <{upstream}>' in (brave.show(path) or ''):
+                continue
+            line = f'shadowed\t{path}'
+            commits = chromium.run(
+                'log',
+                '--format=%h %s',
+                f'{self._range.old}..{self._range.new}',
+                '--',
+                upstream,
+            ).splitlines()[: self._TOUCHING]
+            if commits:
+                changed.append(line + ''.join(f'\n    {c}' for c in commits))
+            else:
+                debt.append(line)
+        return changed + _debt_lines(
+            self._range, debt, "shadowed upstream tests the range didn't change"
+        )
+
+
 _CHECKS = {
     'cited-bugs': CitedBugs,
     'lift-overrides': LiftOverrides,
     'patch-adoptions': PatchAdoptions,
+    'shadowed-tests': ShadowedTests,
     'test-filters': TestFilters,
     'removed-names': RemovedNames,
 }
