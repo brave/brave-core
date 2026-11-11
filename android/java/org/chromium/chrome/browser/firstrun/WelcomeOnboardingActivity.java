@@ -14,6 +14,7 @@ import static org.chromium.chrome.browser.set_default_browser.BraveSetDefaultBro
 import android.animation.Animator;
 import android.animation.AnimatorInflater;
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.drawable.Animatable2;
 import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
@@ -605,6 +606,11 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     @Override
     public void onDismiss() {
         finalStep();
+    }
+
+    @Override
+    public void onOpenAppearanceCustomizer() {
+        startActivity(new Intent(this, BraveAppearanceCustomizerActivity.class));
     }
 
     @Override

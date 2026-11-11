@@ -36,13 +36,15 @@ public class OnboardingStepAdapter
         extends RecyclerView.Adapter<OnboardingStepAdapter.OnboardingBaseViewHolder> {
 
     /**
-     * Listener used by onboarding step views to dismiss the onboarding and to report preference
-     * changes to the host.
+     * Listener used by onboarding step views to dismiss the onboarding, to open the appearance
+     * customizer and to report preference changes to the host.
      *
      * @see WelcomeOnboardingActivity
      */
     public interface OnboardingNavigationListener {
         void onDismiss();
+
+        void onOpenAppearanceCustomizer();
 
         void onWebDiscoverPreferenceEnabled();
 
@@ -304,9 +306,8 @@ public class OnboardingStepAdapter
 
             customize.setText(R.string.customize_onboarding);
             customize.setClipToOutline(true);
-            // TODO(https://github.com/brave/brave-browser/issues/60480): Open the appearance
-            // customizer flow with address bar position customization.
-            // customize.setOnClickListener(openAppearanceCustomizer);
+            customize.setOnClickListener(view -> listener.onOpenAppearanceCustomizer());
+
 
             useDefaults.setText(R.string.use_defaults_onboarding);
             useDefaults.setClipToOutline(true);
