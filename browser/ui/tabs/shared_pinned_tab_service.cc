@@ -397,17 +397,19 @@ void SharedPinnedTabService::OnTabStripModelChanged(
   }
 }
 
-void SharedPinnedTabService::OnTabPinnedStateChanged(tabs::TabInterface* tab,
-                                                     int raw_index) {
+void SharedPinnedTabService::OnTabPinnedStateChanged(tabs::TabHandle handle) {
   if (change_source_model_) {
     return;
   }
 
+  tabs::TabInterface* tab = handle.Get();
+  CHECK(tab);
   if (SharedPinnedTabExclusionMarker::FromWebContents(tab->GetContents())) {
     return;
   }
 
   auto* tab_strip_model = tab->GetBrowserWindowInterface()->GetTabStripModel();
+  const int raw_index = tab_strip_model->GetIndexOfTab(tab);
   DVLOG(2) << __FUNCTION__ << " raw_index: " << raw_index << " pinned? "
            << tab_strip_model->IsTabPinned(raw_index);
   auto* contents = tab->GetContents();
@@ -1224,7 +1226,7 @@ void SharedPinnedTabService::OnSharedPinnedTabEnabled() {
         // browser.
         continue;
       }
-      OnTabPinnedStateChanged(tab, i);
+      OnTabPinnedStateChanged(tab->GetHandle());
     }
   }
 }
