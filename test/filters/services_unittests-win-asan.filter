@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue if needed.
 ##
 
+# #upstream-race-perfetto
 # Heap-use-after-free in TrackRegistry::ResetForTesting (third_party/perfetto).
 # ResetForTesting clears the tracks_ map without holding the mutex while
 # UpdateTrack on a worker thread accesses it under the mutex. This is a real

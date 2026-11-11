@@ -67,57 +67,27 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -All/MetricsWebContentsObserverTest.MainFrameNavigationInternalAbort/0
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -All/MetricsWebContentsObserverTest.MainFrameNavigationInternalAbort/1
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -All/WatermarkTest.PageRenderedWithWatermark/0
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -All/WatermarkTest.PageRenderedWithWatermark/1
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AppIdentifierTest.FromPrefValueWithZeroExpiration
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressHouseNumberTest.DiscardWhitespaceWhenNormalizingHouseNumber/1
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressHouseNumberTest.DiscardWhitespaceWhenNormalizingHouseNumber/2
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressHouseNumberTest.DiscardWhitespaceWhenNormalizingHouseNumber/3
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressHouseNumberTest.DiscardWhitespaceWhenNormalizingHouseNumber/6
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressHouseNumberTest.DiscardWhitespaceWhenNormalizingHouseNumber/7
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressHouseNumberTest.DiscardWhitespaceWhenNormalizingHouseNumber/8
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressMergeReformatTest.MergeAndReformat/0
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressMergeReformatTest.MergeAndReformat/1
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -AutofillStructuredAddressMergeReformatTest.MergeAndReformat/2
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -FilenameGenerationTest.TestEnsureMimeExtension
+-ManualTestingImportTest.LoadProfilesFromFile_Invalid_NotFullyStructured
+-OnDeviceTailModelExecutorTest.TestGenerateSuggestionsWithBadwordFilter
+-TabGroupSyncCoordinatorTest.CloseUnsavedLocalGroupsOnStartup
+-TabGroupSyncCoordinatorTest.SaveUnsavedLocalGroupsOnStartupForFirstTimeFeatureLaunch
 
 # 6.9% flake rate over 30 days per LUCI Analysis (22772 passed, 0 failed, 1688 flaky).
 -HintsManagerTest.OptimizationFiltersAreOnlyLoadedIfTypeIsRegistered
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--ManualTestingImportTest.LoadProfilesFromFile_Invalid_NotFullyStructured
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--OnDeviceTailModelExecutorTest.TestGenerateSuggestionsWithBadwordFilter
 
 # 3.2% flake rate over 30 days per LUCI Analysis (23667 passed, 5 failed, 790 flaky).
 -SiteEngagementHelperTest.MediaEngagement
@@ -127,12 +97,6 @@
 
 # 2.0% flake rate over 30 days per LUCI Analysis (23979 passed, 0 failed, 484 flaky).
 -StorageAreaImplTest.MapForkingPseudoFuzzer/LevelDB
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--TabGroupSyncCoordinatorTest.CloseUnsavedLocalGroupsOnStartup
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--TabGroupSyncCoordinatorTest.SaveUnsavedLocalGroupsOnStartupForFirstTimeFeatureLaunch
 
 # 88.7% flake rate over 30 days per LUCI Analysis (2754 passed, 5 failed, 21698 flaky).
 -UmaPageLoadMetricsObserverTest.TestTracingDomContentLoadedEventStart

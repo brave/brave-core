@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #partition-connections
 # These tests fail because Brave's kPartitionConnectionsByNetworkIsolationKey
 # feature being on by default.
 -WebSocketEndToEndTest.HstsHttpsToWebSocket
@@ -14,6 +15,7 @@
 -WebSocketMultiNetworkTest.HTTP2SameTargetNetworkSharesConnections
 -WebSocketMultiNetworkTest.HTTP2TargetNetworkIsCorrectlyPropagated
 
+# #brave-hsts-list
 # These tests fail because we override ParseHstsJson to ignore the caller's
 # data in favour of Brave's. See rewrite/net/tools/
 # transport_security_state_generator/input_file_parsers.cc.yaml
@@ -21,19 +23,21 @@
 -InputFileParsersTest.ParsePkpJson
 -InputFileParsersTest.ParsePkpJsonInvalid
 -InputFileParsersTest.ParsePkpJsonInvalidPinset
--TransportSecurityStateTest.PinValidationWithCompiledInPins
--TransportSecurityStateStaticTest.PreloadedProductionStaticPins
 -KeyPinningStateChrome.PinValidationWithCompiledInPins
 -KeyPinningStateChrome.PreloadedProductionStaticPins
 -KeyPinningStateChrome.UpdateKeyPinsEmptyList
 -KeyPinningStateChrome.UpdateKeyPinsListTimestamp
 -KeyPinningStateChrome.UpdateKeyPinsListValidPin
+-TransportSecurityStateStaticTest.PreloadedProductionStaticPins
+-TransportSecurityStateTest.PinValidationWithCompiledInPins
 
+# #partition-hsts
 # This test fails because of kBravePartitionHSTS: AddHSTS() stores the entry in
 # the host's own partition, and the test's request looks it up in its
 # NetworkAnonymizationKey's, so it isn't upgraded.
 -URLRequestHttpJobTest.NonCompliantHosts
 
+# #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -CanPoolTest.CanNotPoolWithBadPins
 -CanonicalCookieTest.CreateWithExpires
@@ -54,6 +58,7 @@
 -ProofVerifierChromiumTest.PKPAndCTBothTested
 -ProofVerifierChromiumTest.PKPBypassFlagSet
 -ProofVerifierChromiumTest.PKPEnforced
+-ProxyChainTest.FromSchemeHostAndPort
 -ProxyChainTest.InvalidHostname
 -ProxyServerTest.FromSchemeHostAndPort
 -ProxyServerTest.InvalidHostname
@@ -74,18 +79,17 @@
 -TransportSecurityStateTest.UpdateKeyPinsListValidPin
 -URLRequestHttpJobTest.HSTSInternalRedirectTest
 -URLRequestHttpJobTest.ShouldBypassHSTS
--URLRequestTestHTTP.PKPBypassRecorded
--URLRequestTestHTTP.ProcessSTS
--URLRequestTestHTTP.ProcessSTSOnce
--URLRequestTestHTTP.STSProcessedOnLocalhostWhenFeatureDisabled
--VersionIncludeStreamDependencySequence/QuicChromiumClientSessionTest.ConnectionNotPooledWithDifferentPin/RFCv1
--VersionIncludeStreamDependencySequence/QuicChromiumClientSessionTest.ConnectionNotPooledWithDifferentPin/RFCv2
--ProxyChainTest.FromSchemeHostAndPort
 -URLRequestMaybeAsyncFirstPartySetsTest.SimpleRequest/0
 -URLRequestMaybeAsyncFirstPartySetsTest.SimpleRequest/1
 -URLRequestMaybeAsyncFirstPartySetsTest.SingleRedirect/0
 -URLRequestMaybeAsyncFirstPartySetsTest.SingleRedirect/1
 -URLRequestSameSiteCookiesTest.SameSiteCookiesSpecialScheme/0
 -URLRequestSameSiteCookiesTest.SameSiteCookiesSpecialScheme/1
+-URLRequestTestHTTP.PKPBypassRecorded
+-URLRequestTestHTTP.ProcessSTS
+-URLRequestTestHTTP.ProcessSTSOnce
+-URLRequestTestHTTP.STSProcessedOnLocalhostWhenFeatureDisabled
+-VersionIncludeStreamDependencySequence/QuicChromiumClientSessionTest.ConnectionNotPooledWithDifferentPin/RFCv1
+-VersionIncludeStreamDependencySequence/QuicChromiumClientSessionTest.ConnectionNotPooledWithDifferentPin/RFCv2
 -VersionIncludeStreamDependencySequence/QuicSessionPoolTest.NoHttpsPoolingWithDifferentPins/RFCv1
 -VersionIncludeStreamDependencySequence/QuicSessionPoolTest.NoHttpsPoolingWithDifferentPins/RFCv2

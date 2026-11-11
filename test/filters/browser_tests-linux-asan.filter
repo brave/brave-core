@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #lsan-ui-devtools-leak
 # Upstream Chromium test. The failure filtered here occurs only under
 # LeakSanitizer, and it is not caused by Brave: there is no chromium_src
 # override and no patch under components/ui_devtools.
