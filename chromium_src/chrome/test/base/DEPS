@@ -8,3 +8,10 @@ include_rules = [
   "+brave/components/brave_wallet/common",
   "+brave/test/base",
 ]
+
+specific_include_rules = {
+  "testing_profile\\.cc": [
+    "+brave/components/constants/pref_names.h",
+    "+components/gcm_driver/gcm_buildflags.h",
+  ],
+}

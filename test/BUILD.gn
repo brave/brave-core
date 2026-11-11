@@ -80,8 +80,6 @@ static_library("brave_test_support_unit") {
   testonly = true
 
   sources = [
-    # Not including brave_testing_profile.{h,cc} here, they need to be pulled
-    # via an override for testing_profile.{h,cc} for upstream tests to build.
     "base/brave_unit_test_suite.cc",
     "base/brave_unit_test_suite.h",
     "base/run_all_unittests.cc",
