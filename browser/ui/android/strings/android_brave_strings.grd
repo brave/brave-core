@@ -889,6 +889,21 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_USE_DEFAULTS_ONBOARDING" desc="Text for Use defaults button onboarding">
         Use defaults
       </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_TITLE" desc="Title of the onboarding screen where the user customizes the appearance of Brave">
+        Customize Brave
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_NEXT_TOOLBAR_SHORTCUT" desc="Button that moves the onboarding appearance customization to the toolbar shortcut step">
+        Next: Toolbar shortcut
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_NEXT_MENU" desc="Button that moves the onboarding appearance customization to the menu step">
+        Next: Customize menu
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_NEXT_THEME" desc="Button that moves the onboarding appearance customization to the theme step">
+        Next: Theme
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_FINISH" desc="Button that completes the onboarding appearance customization">
+        Finish
+      </message>
       <message name="IDS_SURE_ILL_HELP_ONBOARDING" desc="Text for Sure i'll help button onboarding">
         Sure, I'll help
       </message>
