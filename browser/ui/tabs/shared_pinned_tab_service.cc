@@ -483,6 +483,11 @@ void SharedPinnedTabService::OnTabBlockedStateChanged(tabs::TabInterface* tab) {
   OnTabChangedAt(tab, TabChangeType::kAll);
 }
 
+void SharedPinnedTabService::OnTabAudioChanged(tabs::TabInterface* tab) {
+  // Like blocked state, audio used to be reported as a kind of tab change.
+  OnTabChangedAt(tab, TabChangeType::kAll);
+}
+
 void SharedPinnedTabService::OnSplitTabChanged(const SplitTabChange& change) {
   if (change.type != SplitTabChange::Type::kAdded &&
       change.type != SplitTabChange::Type::kContentsChanged) {
