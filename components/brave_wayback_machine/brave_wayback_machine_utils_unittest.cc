@@ -16,25 +16,81 @@
 TEST(BraveWaybackMachineUtilsTest, DisabledURLTest) {
   EXPECT_FALSE(
       IsWaybackMachineEnabledFor(GURL("https://web.archive.org/foobar.html")));
+  EXPECT_FALSE(
+      IsWaybackMachineEnabledFor(GURL("https://web.archive.org./foobar.html")));
   EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://localhost/index.html")));
   EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://abcd.local")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://abcd.local.")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://abcd.internal")));
+  EXPECT_FALSE(
+      IsWaybackMachineEnabledFor(GURL("http://home.arpa/private-path")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://home.arpa.")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://nas.home.arpa")));
   EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://abcd.onion")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://nas.lan")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://nas.lan.")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://wiki.corp")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://router.home")));
+  EXPECT_FALSE(
+      IsWaybackMachineEnabledFor(GURL("http://server.localdomain/index.html")));
+  EXPECT_FALSE(
+      IsWaybackMachineEnabledFor(GURL("http://portal.intranet/index.html")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://app.test")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://host.invalid")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://site.example")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://service.i2p")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://intranet/index.html")));
   EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://127.0.0.1")));
   EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://[::1]")));
   EXPECT_FALSE(
       IsWaybackMachineEnabledFor(GURL("http://127.0045.1.2:8080/index.html")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://10.0.0.1/index.html")));
+  EXPECT_FALSE(
+      IsWaybackMachineEnabledFor(GURL("http://172.16.0.1/index.html")));
+  EXPECT_FALSE(
+      IsWaybackMachineEnabledFor(GURL("http://192.168.1.1/index.html")));
+  EXPECT_FALSE(
+      IsWaybackMachineEnabledFor(GURL("http://169.254.169.254/latest/")));
+  EXPECT_FALSE(
+      IsWaybackMachineEnabledFor(GURL("http://100.64.0.1/index.html")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://[fc00::1]/")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("http://[fe80::1]/")));
   EXPECT_FALSE(
       IsWaybackMachineEnabledFor(GURL("view-source:https://www.brave.com")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("about:blank")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("file:///etc/hosts")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("chrome://settings")));
+  EXPECT_FALSE(IsWaybackMachineEnabledFor(GURL("data:text/html,hi")));
   EXPECT_TRUE(IsWaybackMachineEnabledFor(GURL("http://www.local-news.com")));
   EXPECT_TRUE(IsWaybackMachineEnabledFor(GURL("http://www.onion-news.com")));
   EXPECT_TRUE(IsWaybackMachineEnabledFor(GURL("http://www.brave.com")));
   EXPECT_TRUE(
       IsWaybackMachineEnabledFor(GURL("https://archive.org/foobar.html")));
+  EXPECT_TRUE(IsWaybackMachineEnabledFor(GURL("https://1.1.1.1/")));
+  EXPECT_TRUE(
+      IsWaybackMachineEnabledFor(GURL("https://[2606:4700:4700::1111]/")));
 }
 
 TEST(BraveWaybackMachineUtilsTest, ShouldCheckWaybackMachineTest) {
   EXPECT_FALSE(ShouldCheckWaybackMachine(net::HTTP_OK));
   EXPECT_TRUE(ShouldCheckWaybackMachine(net::HTTP_NOT_FOUND));
+  EXPECT_TRUE(ShouldCheckWaybackMachine(net::HTTP_GONE));
+  EXPECT_TRUE(ShouldCheckWaybackMachine(451));
+  EXPECT_TRUE(ShouldCheckWaybackMachine(net::HTTP_INTERNAL_SERVER_ERROR));
+}
+
+TEST(BraveWaybackMachineUtilsTest, ShouldAutoCheckWaybackMachineTest) {
+  EXPECT_TRUE(ShouldAutoCheckWaybackMachine(net::HTTP_NOT_FOUND));
+  EXPECT_TRUE(ShouldAutoCheckWaybackMachine(net::HTTP_GONE));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(net::HTTP_OK));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(net::HTTP_REQUEST_TIMEOUT));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(451));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(net::HTTP_INTERNAL_SERVER_ERROR));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(net::HTTP_BAD_GATEWAY));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(net::HTTP_SERVICE_UNAVAILABLE));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(net::HTTP_GATEWAY_TIMEOUT));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(509));
+  EXPECT_FALSE(ShouldAutoCheckWaybackMachine(520));
 }
 
 TEST(BraveWaybackMachineUtilsTest, FixupQueryURLTest) {

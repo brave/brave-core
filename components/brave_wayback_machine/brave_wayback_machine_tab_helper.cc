@@ -10,18 +10,27 @@
 #include "base/auto_reset.h"
 #include "base/check.h"
 #include "base/command_line.h"
+#include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "brave/components/brave_wayback_machine/brave_wayback_machine_utils.h"
+#include "brave/components/brave_wayback_machine/features.h"
 #include "brave/components/brave_wayback_machine/pref_names.h"
 #include "brave/components/constants/brave_switches.h"
+#include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
+#include "net/base/ip_address.h"
+#include "net/base/ip_endpoint.h"
 #include "net/http/http_response_headers.h"
+#include "url/gurl.h"
+#include "url/origin.h"
 
 DEFINE_USER_DATA(BraveWaybackMachineTabHelper);
 
@@ -45,6 +54,7 @@ BraveWaybackMachineTabHelper::MaybeCreate(tabs::TabInterface& tab) {
 BraveWaybackMachineTabHelper::BraveWaybackMachineTabHelper(
     tabs::TabInterface& tab)
     : WebContentsObserver(tab.GetContents()),
+      tab_(tab),
       pref_service_(
           *user_prefs::UserPrefs::Get(tab.GetContents()->GetBrowserContext())),
       wayback_machine_url_fetcher_(
@@ -67,11 +77,41 @@ BraveWaybackMachineTabHelper::BraveWaybackMachineTabHelper(
 
 BraveWaybackMachineTabHelper::~BraveWaybackMachineTabHelper() = default;
 
+bool BraveWaybackMachineTabHelper::CanAutoCheck() const {
+  if (wayback_state_ != WaybackState::kNeedToCheck ||
+      !has_public_remote_endpoint_ || !has_auto_check_status_code_) {
+    return false;
+  }
+  if (!base::FeatureList::IsEnabled(
+          brave_wayback_machine::features::kWaybackMachineAutoCheck)) {
+    return false;
+  }
+  if (!wayback_enabled_.GetValue() ||
+      !pref_service_->GetBoolean(kBraveWaybackMachineAutoCheckEnabled)) {
+    return false;
+  }
+  if (!tab_->IsActivated()) {
+    return false;
+  }
+  content::WebContents* contents = web_contents();
+  if (!contents || contents->GetBrowserContext()->IsOffTheRecord()) {
+    return false;
+  }
+  content::NavigationEntry* entry =
+      contents->GetController().GetLastCommittedEntry();
+  if (!entry || !IsWaybackMachineEnabledFor(entry->GetVirtualURL())) {
+    return false;
+  }
+  const GURL& url = contents->GetLastCommittedURL();
+  return IsWaybackMachineEnabledFor(url) && !url.has_query() &&
+         !url.has_username() && !url.has_password();
+}
+
 void BraveWaybackMachineTabHelper::FetchSnapshotInfo() {
   CHECK(wayback_enabled_.GetValue());
   snapshot_info_.reset();
   SetWaybackState(WaybackState::kFetching);
-  wayback_machine_url_fetcher_.Fetch(web_contents()->GetVisibleURL());
+  wayback_machine_url_fetcher_.Fetch(web_contents()->GetLastCommittedURL());
 }
 
 void BraveWaybackMachineTabHelper::MaybeNavigateToSnapshot() {
@@ -82,8 +122,14 @@ void BraveWaybackMachineTabHelper::MaybeNavigateToSnapshot() {
   const GURL url = snapshot_info_->url;
   SetWaybackState(WaybackState::kLoaded);
 
-  if (auto navigation_handle = web_contents()->GetController().LoadURL(
-          url, content::Referrer(), ui::PAGE_TRANSITION_LINK, std::string())) {
+  content::NavigationController::LoadURLParams params(url);
+  params.transition_type = ui::PAGE_TRANSITION_LINK;
+  params.initiator_origin =
+      web_contents()->GetPrimaryMainFrame()->GetLastCommittedOrigin();
+
+  base::AutoReset<bool> loading_wayback_url(&loading_wayback_url_, true);
+  if (auto navigation_handle =
+          web_contents()->GetController().LoadURLWithParams(params)) {
     wayback_url_navigation_id_ = navigation_handle->GetNavigationId();
   }
 }
@@ -92,6 +138,26 @@ base::CallbackListSubscription
 BraveWaybackMachineTabHelper::RegisterWaybackStateChangedCallback(
     WaybackStateChangedCallback callback) {
   return wayback_state_changed_callbacks_.Add(std::move(callback));
+}
+
+void BraveWaybackMachineTabHelper::DidStartNavigation(
+    content::NavigationHandle* navigation_handle) {
+  if (!navigation_handle->IsInPrimaryMainFrame() ||
+      navigation_handle->IsSameDocument()) {
+    return;
+  }
+
+  if (loading_wayback_url_) {
+    wayback_url_navigation_id_ = navigation_handle->GetNavigationId();
+    return;
+  }
+
+  if (wayback_url_navigation_id_ &&
+      wayback_url_navigation_id_ == navigation_handle->GetNavigationId()) {
+    return;
+  }
+
+  ResetState();
 }
 
 void BraveWaybackMachineTabHelper::DidFinishNavigation(
@@ -116,13 +182,19 @@ void BraveWaybackMachineTabHelper::DidFinishNavigation(
 
   ResetState();
 
+  if (!navigation_handle->HasCommitted()) {
+    return;
+  }
+
   if (!IsWaybackMachineEnabledFor(navigation_handle->GetURL())) {
     return;
   }
 
   // Double check with user visible url to check user visible only schemes such
   // as "view-source:"
-  if (!IsWaybackMachineEnabledFor(web_contents()->GetLastCommittedURL())) {
+  content::NavigationEntry* entry =
+      web_contents()->GetController().GetLastCommittedEntry();
+  if (!entry || !IsWaybackMachineEnabledFor(entry->GetVirtualURL())) {
     return;
   }
 
@@ -133,6 +205,12 @@ void BraveWaybackMachineTabHelper::DidFinishNavigation(
   }
 
   if (ShouldCheckWaybackMachine(header->response_code())) {
+    const net::IPAddress remote_address =
+        navigation_handle->GetSocketAddress().address();
+    has_public_remote_endpoint_ =
+        remote_address.IsValid() && remote_address.IsPubliclyRoutable();
+    has_auto_check_status_code_ =
+        ShouldAutoCheckWaybackMachine(header->response_code());
     SetWaybackState(WaybackState::kNeedToCheck);
   }
 }
@@ -187,6 +265,8 @@ void BraveWaybackMachineTabHelper::OnWaybackEnabledChanged(
 void BraveWaybackMachineTabHelper::ResetState() {
   wayback_machine_url_fetcher_.Cancel();
   wayback_url_navigation_id_ = std::nullopt;
+  has_public_remote_endpoint_ = false;
+  has_auto_check_status_code_ = false;
   snapshot_info_.reset();
   SetWaybackState(WaybackState::kInitial);
 }
