@@ -14,4 +14,8 @@ bool IsWaybackMachineEnabled(PrefService* prefs);
 GURL FixupWaybackQueryURL(const GURL& url);
 bool ShouldCheckWaybackMachine(int response_code);
 
+// Returns whether |response_code| is eligible for automatic Wayback Machine
+// lookups.
+bool ShouldAutoCheckWaybackMachine(int response_code);
+
 #endif  // BRAVE_COMPONENTS_BRAVE_WAYBACK_MACHINE_BRAVE_WAYBACK_MACHINE_UTILS_H_

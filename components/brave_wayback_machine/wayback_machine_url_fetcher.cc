@@ -32,10 +32,13 @@ const net::NetworkTrafficAnnotationTag& GetNetworkTrafficAnnotationTag() {
           sender:
             "Brave Wayback Machine"
           description:
-            "Download wayback url"
+            "Checks the Internet Archive (brave-api.archive.org) for an "
+            "archived snapshot of a missing or unavailable page."
           trigger:
-            "When user gets 404 page"
-          data: "current tab's url"
+            "Triggered when the user clicks to check the Wayback Machine on an "
+            "error page, or automatically on 404/410 pages when the automatic "
+            "Wayback Machine check setting is enabled."
+          data: "The current tab's URL (with fragment and credentials removed)."
           destination: WEBSITE
         }
         policy {
