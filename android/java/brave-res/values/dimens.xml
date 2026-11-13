@@ -27,4 +27,10 @@
     <dimen name="brave_extension_menu_margin">8dp</dimen>
     <!-- Upstream's menu_item_text_padding_start, which is internal to the app menu. -->
     <dimen name="brave_app_menu_item_text_padding_start">12dp</dimen>
+    <dimen name="brave_collapsed_url_chip_height">28dp</dimen>
+    <dimen name="brave_collapsed_url_chip_margin_bottom">8dp</dimen>
+    <dimen name="brave_collapsed_url_chip_margin_horizontal">24dp</dimen>
+    <dimen name="brave_collapsed_url_chip_padding_horizontal">14dp</dimen>
+    <dimen name="brave_collapsed_url_chip_max_width">280dp</dimen>
+    <dimen name="brave_collapsed_url_chip_text_size">12sp</dimen>
 </resources>
