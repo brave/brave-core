@@ -12,6 +12,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import android.app.Activity;
 import android.os.Build.VERSION_CODES;
@@ -36,6 +37,8 @@ import org.chromium.base.ApplicationState;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.FeatureOverrides;
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.chrome.browser.device_reauth.BiometricStatus;
+import org.chromium.chrome.browser.device_reauth.DeviceAuthAvailabilityCheckerBridge;
 import org.chromium.chrome.browser.device_reauth.ReauthenticatorBridge;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.incognito.reauth.BraveBrowserLockCoordinator;
@@ -43,10 +46,13 @@ import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager;
 import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthSettingUtils;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.ProfileManagerJni;
 import org.chromium.ui.modaldialog.ModalDialogManager;
 import org.chromium.ui.modaldialog.ModalDialogManagerHolder;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RunWith(BaseRobolectricTestRunner.class)
@@ -57,6 +63,7 @@ public class BraveBrowserLockManagerTest {
     @Mock private Profile mProfile;
     @Mock private ReauthenticatorBridge mReauthenticatorBridge;
     @Mock private BraveBrowserLockCoordinator mMockCoordinator;
+    @Mock private ProfileManager.Natives mProfileManagerJni;
 
     private Activity mActivity;
 
@@ -96,21 +103,34 @@ public class BraveBrowserLockManagerTest {
     public void setUp() {
         mActivity = Robolectric.buildActivity(Activity.class).create().get();
         ReauthenticatorBridge.setInstanceForTesting(mReauthenticatorBridge);
+        // IncognitoReauthManager checks this instead of mReauthenticatorBridge directly when
+        // ChromeFeatureList.DEVICE_REAUTH_REFACTOR is enabled; stub it so reauth actually reaches
+        // mReauthenticatorBridge regardless of that flag's state.
+        DeviceAuthAvailabilityCheckerBridge.setBiometricAvailabilityStatusForTesting(
+                BiometricStatus.BIOMETRICS_AVAILABLE);
         IncognitoReauthManager.setIsIncognitoReauthFeatureAvailableForTesting(true);
         IncognitoReauthSettingUtils.setIsDeviceScreenLockEnabledForTesting(true);
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, false);
+        // showLockIfRequired() only uses this to satisfy BraveIncognitoReauthManager's
+        // constructor, not for anything these tests assert on, so a single loaded profile is
+        // stubbed unconditionally; ProfileManager.setLastUsedProfileForTesting(mProfile) below is
+        // what actually drives each test's "has native initialized yet" narrative.
+        ProfileManagerJni.setInstanceForTesting(mProfileManagerJni);
+        when(mProfileManagerJni.getLoadedProfiles()).thenReturn(List.of(mProfile));
     }
 
     private BraveBrowserLockManager createManager() {
         BraveBrowserLockManager manager = new BraveBrowserLockManager();
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
         return manager;
     }
 
     private TestManager createTestManager() {
         TestManager manager = new TestManager();
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
         return manager;
     }
 
@@ -214,7 +234,8 @@ public class BraveBrowserLockManagerTest {
         TestManager manager = new TestManager();
         assertFalse(manager.isLockArmedForTesting());
 
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
 
         assertTrue(manager.isLockArmedForTesting());
         verify(mMockCoordinator).show();
@@ -225,7 +246,8 @@ public class BraveBrowserLockManagerTest {
         mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
 
         TestManager manager = new TestManager();
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
 
         assertFalse(manager.isLockArmedForTesting());
         verify(mMockCoordinator, never()).show();
@@ -237,13 +259,15 @@ public class BraveBrowserLockManagerTest {
                 .writeBoolean(BravePreferenceKeys.BRAVE_BROWSER_LOCK, true);
 
         TestManager manager = new TestManager();
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
         assertTrue(manager.isLockArmedForTesting());
 
         manager.getReauthCallbackForTesting().onIncognitoReauthSuccess();
         assertFalse(manager.isLockArmedForTesting());
 
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
         assertFalse(manager.isLockArmedForTesting());
         verify(mMockCoordinator, never()).show();
     }
@@ -258,7 +282,8 @@ public class BraveBrowserLockManagerTest {
         manager.setNativeInitializedOnceForTesting(true);
         manager.setLockArmedForTesting(true);
 
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
 
         verify(mMockCoordinator).show();
     }
@@ -315,7 +340,7 @@ public class BraveBrowserLockManagerTest {
     public void preNativeOverlay_lockArmed_overlayShownOnActivityStart() {
         mActivity = Robolectric.buildActivity(Activity.class).create().start().get();
 
-        TestManager manager = new TestManager(); // mProfile == null, no onNativeInitialized
+        TestManager manager = new TestManager(); // Native not yet initialized.
         manager.setLockArmedForTesting(true);
 
         manager.onActivityStateChange(mActivity, ActivityState.STARTED);
@@ -346,7 +371,8 @@ public class BraveBrowserLockManagerTest {
         manager.onActivityStateChange(mActivity, ActivityState.STARTED);
         assertTrue(manager.isPreNativeOverlayShownForTesting(mActivity));
 
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
 
         assertFalse(manager.isPreNativeOverlayShownForTesting(mActivity));
     }
@@ -432,7 +458,7 @@ public class BraveBrowserLockManagerTest {
                         .start()
                         .get();
 
-        TestManager manager = new TestManager(); // mProfile == null, no onNativeInitialized
+        TestManager manager = new TestManager(); // Native not yet initialized.
         manager.setLockArmedForTesting(true);
         manager.onActivityStateChange(activity, ActivityState.STARTED);
 
@@ -448,7 +474,8 @@ public class BraveBrowserLockManagerTest {
         BraveBrowserLockManager manager = new BraveBrowserLockManager();
         manager.setLockArmedForTesting(true); // simulate Phase 1 pref-only arming
 
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
 
         assertFalse(manager.isLockArmedForTesting());
     }
@@ -471,7 +498,8 @@ public class BraveBrowserLockManagerTest {
         Activity secondActivity = Robolectric.buildActivity(Activity.class).create().get();
 
         MultiInstanceTestManager manager = new MultiInstanceTestManager();
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
         manager.setLockArmedForTesting(true);
 
         manager.onActivityStateChange(mActivity, ActivityState.STARTED);
@@ -491,7 +519,8 @@ public class BraveBrowserLockManagerTest {
         Activity secondActivity = Robolectric.buildActivity(Activity.class).create().get();
 
         MultiInstanceTestManager manager = new MultiInstanceTestManager();
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
         manager.setLockArmedForTesting(true);
 
         manager.onActivityStateChange(mActivity, ActivityState.STARTED);
@@ -514,7 +543,8 @@ public class BraveBrowserLockManagerTest {
         Activity secondActivity = Robolectric.buildActivity(Activity.class).create().get();
 
         MultiInstanceTestManager manager = new MultiInstanceTestManager();
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
         manager.setLockArmedForTesting(true);
 
         manager.onActivityStateChange(mActivity, ActivityState.STARTED);
@@ -537,7 +567,8 @@ public class BraveBrowserLockManagerTest {
         Activity secondActivity = Robolectric.buildActivity(Activity.class).create().get();
 
         MultiInstanceTestManager manager = new MultiInstanceTestManager();
-        manager.onNativeInitialized(mProfile);
+        ProfileManager.setLastUsedProfileForTesting(mProfile);
+        manager.onNativeInitialized();
         manager.setLockArmedForTesting(true);
 
         manager.onActivityStateChange(mActivity, ActivityState.STARTED);

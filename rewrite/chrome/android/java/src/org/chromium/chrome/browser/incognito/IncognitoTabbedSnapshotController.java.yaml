@@ -18,3 +18,15 @@ substitutions:
         new (IncognitoTabbedSnapshotController\()
       replace: |-
         new Brave\1
+  - description: |-
+      Mark the class abstract so it can no longer be constructed directly.
+
+      Part of Brave's Browser Lock feature: this file's own factory method is
+      already patched (above) to construct
+      BraveIncognitoTabbedSnapshotController instead, but that only covers
+      today's one call site. Making the class abstract turns any future,
+      unpatched call site into a build failure instead of a silent fallback
+      to upstream's own (weaker) screenshot decision.
+    regex:
+      pattern: 'public class IncognitoTabbedSnapshotController'
+      replace: 'public abstract class IncognitoTabbedSnapshotController'

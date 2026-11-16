@@ -24,6 +24,7 @@ import org.mockito.junit.MockitoRule;
 import org.chromium.base.Callback;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.browser.device_reauth.BiometricStatus;
+import org.chromium.chrome.browser.device_reauth.DeviceAuthAvailabilityCheckerBridge;
 import org.chromium.chrome.browser.device_reauth.ReauthenticatorBridge;
 import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager.IncognitoReauthCallback;
 
@@ -50,6 +51,11 @@ public class BraveIncognitoReauthManagerTest {
         IncognitoReauthManager.setIsIncognitoReauthFeatureAvailableForTesting(true);
         when(mReauthenticatorBridge.getBiometricAvailabilityStatus())
                 .thenReturn(BiometricStatus.BIOMETRICS_AVAILABLE);
+        // IncognitoReauthManager checks whichever of these two is live depending on
+        // ChromeFeatureList.DEVICE_REAUTH_REFACTOR; stub both so these tests hold regardless of
+        // that flag's state.
+        DeviceAuthAvailabilityCheckerBridge.setBiometricAvailabilityStatusForTesting(
+                BiometricStatus.BIOMETRICS_AVAILABLE);
         mManager = new BraveIncognitoReauthManager(mReauthenticatorBridge);
     }
 
@@ -111,6 +117,8 @@ public class BraveIncognitoReauthManagerTest {
     public void startReauthenticationFlow_afterNotPossible_allowsNextCall() {
         when(mReauthenticatorBridge.getBiometricAvailabilityStatus())
                 .thenReturn(BiometricStatus.UNAVAILABLE);
+        DeviceAuthAvailabilityCheckerBridge.setBiometricAvailabilityStatusForTesting(
+                BiometricStatus.UNAVAILABLE);
 
         mManager.startReauthenticationFlow(mFirstCallback);
         verify(mFirstCallback).onIncognitoReauthNotPossible();
