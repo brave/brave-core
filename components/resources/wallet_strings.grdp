@@ -103,6 +103,7 @@
   <message name="IDS_BRAVE_WALLET_ADDRESS_OR_DOMAIN_PLACEHOLDER" desc="Seach address or domain input placeholder" formatter_data="webui=Wallet">Enter public address or domain.</message>
   <message name="IDS_BRAVE_WALLET_SEND_TO" desc="Send screen send to label" formatter_data="webui=Wallet">Send to</message>
   <message name="IDS_BRAVE_WALLET_INVALID_DOMAIN_EXTENSION" desc="Send screen invalid domain extension error" formatter_data="webui=Wallet">Invalid domain extension.</message>
+  <message name="IDS_BRAVE_WALLET_ENS_UNSUPPORTED_NETWORK" desc="Send screen error when the user enters an ENS name (such as alice.eth) on a network, such as a testnet, where ENS names can't be resolved" formatter_data="webui=Wallet">ENS names can't be used on this network.</message>
   <message name="IDS_BRAVE_WALLET_CHOOSE_ACCOUNT" desc="Send and Swap screen account selector label" formatter_data="webui=Wallet">Choose an account to continue</message>
   <message name="IDS_BRAVE_WALLET_MARKET_PRICE" desc="Token details market price label" formatter_data="webui=Wallet">Market price</message>
   <message name="IDS_BRAVE_WALLET_OWNED" desc="Token list owned label" formatter_data="webui=Wallet">Owned</message>
