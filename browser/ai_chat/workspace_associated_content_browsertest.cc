@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -69,6 +70,11 @@ class WorkspaceAssociatedContentBrowserTest : public InProcessBrowserTest {
   ~WorkspaceAssociatedContentBrowserTest() override = default;
 
  protected:
+  // Where a PRE_ test leaves what the test after the restart needs.
+  base::FilePath GetRestoreStatePath(std::string_view name) {
+    return browser()->GetProfile()->GetPath().AppendASCII(name);
+  }
+
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
     base::ScopedAllowBlockingForTesting allow_blocking;
@@ -596,6 +602,48 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   // The host is a workspace (`view.` is its id), so it is served the
   // workspace bundle, not the viewer one.
   EXPECT_EQ(u"Leo Workspace", web_contents->GetTitle());
+}
+
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+                       PRE_RestoredWorkspaceKeepsFolderAccess) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  // The folder must outlive this test, so it can't be in |temp_dir_|, and File
+  // System Access blocks the profile directory.
+  base::FilePath folder;
+  ASSERT_TRUE(
+      base::CreateNewTempDirectory(FILE_PATH_LITERAL("workspace"), &folder));
+  auto* content = CreateContent(folder);
+  ASSERT_TRUE(WaitForStoredHandle(content));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_url"),
+                              content->url().spec()));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_folder"),
+                              folder.AsUTF8Unsafe()));
+}
+
+// After a restart, the restored page reopens its folder from the handle it
+// saved, with the access it was granted when the workspace was created.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+                       RestoredWorkspaceKeepsFolderAccess) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  std::string workspace_url;
+  std::string folder;
+  ASSERT_TRUE(base::ReadFileToString(GetRestoreStatePath("workspace_url"),
+                                     &workspace_url));
+  ASSERT_TRUE(
+      base::ReadFileToString(GetRestoreStatePath("workspace_folder"), &folder));
+
+  auto content = WorkspaceAssociatedContent::CreateFromUrl(
+      GURL(workspace_url), /*content_uuid=*/std::nullopt,
+      browser()->GetProfile(), base::DoNothing());
+  ASSERT_TRUE(content);
+  ASSERT_TRUE(content::WaitForLoadStop(content->GetWebContentsForTesting()));
+  EXPECT_EQ("granted", content::EvalJs(content->GetWebContentsForTesting(),
+                                       base::StrCat({kGetStoredHandleJs, R"JS(
+          .then(handle => handle.queryPermission({mode: 'readwrite'}))
+      )JS"})));
+
+  EXPECT_TRUE(
+      base::DeletePathRecursively(base::FilePath::FromUTF8Unsafe(folder)));
 }
 
 // Fixture for the page-side half of the pipeline, which needs WebMCP so that
