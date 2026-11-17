@@ -5264,9 +5264,17 @@ namespace {
 struct EnsTestRecord {
   EthAddress addr;
   std::vector<uint8_t> contenthash;
+  // addr(bytes32,uint256) records by ENS coin type.
+  std::map<uint32_t, std::vector<uint8_t>> addr_records = {};
 };
 
-// Returns abi-encoded result of `addr(bytes32)` or `contenthash(bytes32)` call.
+// The ABI-encoded uint256 argument of addr(bytes32,uint256) for `coin_type`.
+std::vector<uint8_t> EncodeEnsCoinType(uint32_t coin_type) {
+  return eth_abi::TupleEncoder().AddUint256(coin_type).Encode();
+}
+
+// Returns abi-encoded result of `addr(bytes32)`, `addr(bytes32,uint256)` or
+// `contenthash(bytes32)` call.
 std::vector<uint8_t> ResolveEnsTestRecord(
     eth_abi::Span resolver_call,
     const std::map<std::string, EnsTestRecord>& records) {
@@ -5291,6 +5299,19 @@ std::vector<uint8_t> ResolveEnsTestRecord(
     return eth_abi::TupleEncoder()
         .AddAddress(found ? it->second.addr : EthAddress::ZeroAddress())
         .Encode();
+  }
+  if (std::ranges::equal(selector, kAddrBytes32Uint256Selector)) {
+    auto coin_type = eth_abi::ExtractFixedBytesFromTuple<32>(args, 1);
+    EXPECT_TRUE(coin_type);
+    std::vector<uint8_t> record;
+    if (found && coin_type) {
+      for (const auto& [type, bytes] : it->second.addr_records) {
+        if (std::ranges::equal(*coin_type, EncodeEnsCoinType(type))) {
+          record = bytes;
+        }
+      }
+    }
+    return eth_abi::TupleEncoder().AddBytes(record).Encode();
   }
   EXPECT_TRUE(std::ranges::equal(selector, kContentHashBytes32Selector));
   return eth_abi::TupleEncoder()
@@ -5371,8 +5392,10 @@ class EnsUniversalResolverHandler : public EthCallHandler {
       if (dns_encoded_name == ens::DnsEncode(host)) {
         return MakeJsonRpcTupleResponse(
             eth_abi::TupleEncoder()
-                .AddBytes(
-                    ResolveEnsTestRecord(*resolver_call, onchain_records_))
+                .AddBytes(respond_with_empty_result_
+                              ? std::vector<uint8_t>()
+                              : ResolveEnsTestRecord(*resolver_call,
+                                                     onchain_records_))
                 .AddAddress(resolver_address_));
       }
     }
@@ -5389,6 +5412,18 @@ class EnsUniversalResolverHandler : public EthCallHandler {
     invalid_offchain_lookup_sender_ = true;
   }
 
+  // Makes onchain names resolve to zero bytes instead of an encoded record.
+  void SetRespondWithEmptyResult() { respond_with_empty_result_ = true; }
+
+  // Record returned by addr(bytes32,uint256) for onchain `host`.
+  void SetAddrRecord(const std::string& host,
+                     uint32_t coin_type,
+                     std::vector<uint8_t> record) {
+    auto [it, _] = onchain_records_.try_emplace(
+        host, EnsTestRecord{EthAddress::ZeroAddress(), {}});
+    it->second.addr_records[coin_type] = std::move(record);
+  }
+
  private:
   static eth_abi::Bytes4 CallbackSelector() {
     return GetFunctionHashBytes4("ccipReadCallback(bytes,bytes)");
@@ -5399,6 +5434,7 @@ class EnsUniversalResolverHandler : public EthCallHandler {
   std::map<std::string, EnsTestRecord> onchain_records_;
   std::vector<std::string> offchain_hosts_;
   bool invalid_offchain_lookup_sender_ = false;
+  bool respond_with_empty_result_ = false;
 };
 
 class OffchainGatewayHandler {
@@ -5462,6 +5498,15 @@ class OffchainGatewayHandler {
 
   void SetRespondWith500() { respond_with_500_ = true; }
   void SetRespondWithNoRecord() { respond_with_no_record_ = true; }
+
+  // Record returned by addr(bytes32,uint256) for `host`.
+  void SetAddrRecord(const std::string& host,
+                     uint32_t coin_type,
+                     std::vector<uint8_t> record) {
+    auto [it, _] = records_.try_emplace(
+        host, EnsTestRecord{EthAddress::ZeroAddress(), {}});
+    it->second.addr_records[coin_type] = std::move(record);
+  }
 
  private:
   GURL gateway_url_;
@@ -5545,6 +5590,49 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
     std::vector<uint8_t> bytes;
     base::HexStringToBytes(contenthash, &bytes);
     return bytes;
+  }
+
+  using EnsGetAddrResult =
+      std::tuple<std::string, bool, mojom::ProviderError, std::string>;
+  using EnsGetAddrFuture = base::test::TestFuture<const std::string&,
+                                                  bool,
+                                                  mojom::ProviderError,
+                                                  const std::string&>;
+
+  EnsGetAddrResult EnsGetAddr(const std::string& domain,
+                              mojom::CoinType coin,
+                              const std::string& chain_id) {
+    EnsGetAddrFuture future;
+    json_rpc_service_->EnsGetAddr(domain, coin, chain_id, future.GetCallback());
+    return future.Take();
+  }
+
+  static EnsGetAddrResult EnsAddrFound(const std::string& address) {
+    return {address, false, mojom::ProviderError::kSuccess, ""};
+  }
+
+  static EnsGetAddrResult EnsAddrInvalidParams() {
+    return {"", false, mojom::ProviderError::kInvalidParams,
+            l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)};
+  }
+
+  static EnsGetAddrResult EnsAddrNotFound() {
+    return {"", false, mojom::ProviderError::kResourceNotFound,
+            l10n_util::GetStringUTF8(IDS_WALLET_ENS_NO_ADDRESS_FOR_NETWORK)};
+  }
+
+  // ENSIP-11 coin types.
+  static constexpr uint32_t kBaseCoinType = 2147492101;
+  static constexpr uint32_t kPolygonCoinType = 2147483785;
+
+  static EthAddress BaseAddress() {
+    return *EthAddress::From0xHex("0x314159265dd8dbb310642f98f50c066173c1259b");
+  }
+  static EthAddress PolygonAddress() {
+    return *EthAddress::From0xHex("0x5555763613a12d8f3e73be831dff8598089d3dca");
+  }
+  static std::vector<uint8_t> EvmRecord(const EthAddress& address) {
+    return base::ToVector(address.bytes());
   }
 
  protected:
@@ -5718,6 +5806,178 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Consent) {
     json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
     WaitAndVerify(&callback);
   }
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_Offchain) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+  offchain_gateway_handler_->SetAddrRecord(ens_host(), kBaseCoinType,
+                                           EvmRecord(BaseAddress()));
+
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kBaseMainnetChainId),
+      EnsAddrFound(BaseAddress().ToHex()));
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_Onchain) {
+  universal_resolver_handler_->SetAddrRecord(onchain_host(), kBaseCoinType,
+                                             EvmRecord(BaseAddress()));
+
+  EXPECT_EQ(EnsGetAddr(onchain_host(), mojom::CoinType::ETH,
+                       mojom::kBaseMainnetChainId),
+            EnsAddrFound(BaseAddress().ToHex()));
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_EvmChainUsesItsOwnRecord) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+  offchain_gateway_handler_->SetAddrRecord(ens_host(), kBaseCoinType,
+                                           EvmRecord(BaseAddress()));
+
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kBaseMainnetChainId),
+      EnsAddrFound(BaseAddress().ToHex()));
+  // The gateway answers addr(bytes32) with this address.
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kMainnetChainId),
+      EnsAddrFound(offchain_eth_addr().ToHex()));
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_EthereumL1UsesAddrBytes32) {
+  // The resolver answers addr(bytes32) but has no addr(bytes32,uint256)
+  // record for coin type 60. ENSIP-19 resolves coin type 60 with
+  // addr(bytes32), as EnsGetEthAddr does.
+  EXPECT_EQ(
+      EnsGetAddr(onchain_host(), mojom::CoinType::ETH, mojom::kMainnetChainId),
+      EnsAddrFound(onchain_eth_addr().ToHex()));
+  EXPECT_EQ(
+      EnsGetAddr(onchain_host(), mojom::CoinType::ETH, mojom::kSepoliaChainId),
+      EnsAddrFound(onchain_eth_addr().ToHex()));
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_EvmChainIgnoresMainnetRecord) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+  // The name only has a coin type 60 record. That address may not belong to
+  // the same owner on Base, so it isn't used there.
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kBaseMainnetChainId),
+      EnsAddrNotFound());
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_EvmChainIgnoresDefaultRecord) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+  // A default EVM record (coin type 0x80000000) but no Base record. ENSIP-19
+  // leaves the default-address fallback to the resolver, so the client
+  // doesn't apply it.
+  offchain_gateway_handler_->SetAddrRecord(ens_host(), 0x80000000u,
+                                           EvmRecord(BaseAddress()));
+
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kBaseMainnetChainId),
+      EnsAddrNotFound());
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_NoRecord) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+  // A Polygon record exists, but not a Base one.
+  offchain_gateway_handler_->SetAddrRecord(ens_host(), kPolygonCoinType,
+                                           EvmRecord(PolygonAddress()));
+
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kBaseMainnetChainId),
+      EnsAddrNotFound());
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_MalformedRecord) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+  // 19 bytes isn't an EVM address.
+  auto record = EvmRecord(BaseAddress());
+  record.pop_back();
+  offchain_gateway_handler_->SetAddrRecord(ens_host(), kBaseCoinType, record);
+
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kBaseMainnetChainId),
+      EnsAddrNotFound());
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_EmptyResult) {
+  // The resolver returns zero bytes rather than an encoded empty record.
+  universal_resolver_handler_->SetRespondWithEmptyResult();
+
+  EXPECT_EQ(EnsGetAddr(onchain_host(), mojom::CoinType::ETH,
+                       mojom::kBaseMainnetChainId),
+            EnsAddrNotFound());
+  EXPECT_EQ(
+      EnsGetAddr(onchain_host(), mojom::CoinType::ETH, mojom::kMainnetChainId),
+      EnsAddrNotFound());
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_UnsupportedNetwork) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  // The chain ID doesn't fit in an ENSIP-11 coin type.
+  EXPECT_EQ(EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kPalmChainId),
+            EnsAddrInvalidParams());
+  // Only EVM networks are supported for now.
+  EXPECT_EQ(EnsGetAddr(ens_host(), mojom::CoinType::SOL, mojom::kSolanaMainnet),
+            EnsAddrInvalidParams());
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_InvalidDomain) {
+  EXPECT_EQ(EnsGetAddr("not-an-ens-domain", mojom::CoinType::ETH,
+                       mojom::kBaseMainnetChainId),
+            EnsAddrInvalidParams());
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_ConcurrentLookups) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+  offchain_gateway_handler_->SetAddrRecord(ens_host(), kBaseCoinType,
+                                           EvmRecord(BaseAddress()));
+  offchain_gateway_handler_->SetAddrRecord(ens_host(), kPolygonCoinType,
+                                           EvmRecord(PolygonAddress()));
+
+  // Lookups of one name for different networks must not be merged, and repeated
+  // lookups for the same network share one result.
+  EnsGetAddrFuture base_1;
+  EnsGetAddrFuture base_2;
+  EnsGetAddrFuture polygon;
+  json_rpc_service_->EnsGetAddr(ens_host(), mojom::CoinType::ETH,
+                                mojom::kBaseMainnetChainId,
+                                base_1.GetCallback());
+  json_rpc_service_->EnsGetAddr(ens_host(), mojom::CoinType::ETH,
+                                mojom::kBaseMainnetChainId,
+                                base_2.GetCallback());
+  json_rpc_service_->EnsGetAddr(ens_host(), mojom::CoinType::ETH,
+                                mojom::kPolygonMainnetChainId,
+                                polygon.GetCallback());
+
+  EXPECT_EQ(base_1.Take(), EnsAddrFound(BaseAddress().ToHex()));
+  EXPECT_EQ(base_2.Take(), EnsAddrFound(BaseAddress().ToHex()));
+  EXPECT_EQ(polygon.Take(), EnsAddrFound(PolygonAddress().ToHex()));
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, EnsGetAddr_Consent) {
+  offchain_gateway_handler_->SetAddrRecord(ens_host(), kBaseCoinType,
+                                           EvmRecord(BaseAddress()));
+
+  // Offchain lookups are "ask" by default.
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kBaseMainnetChainId),
+      EnsGetAddrResult("", true, mojom::ProviderError::kSuccess, ""));
+
+  decentralized_dns::SetEnsOffchainResolveMethod(
+      local_state_prefs(),
+      decentralized_dns::EnsOffchainResolveMethod::kDisabled);
+  EXPECT_EQ(
+      EnsGetAddr(ens_host(), mojom::CoinType::ETH, mojom::kBaseMainnetChainId),
+      EnsGetAddrResult("", false, mojom::ProviderError::kInternalError,
+                       l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash) {
