@@ -1,3 +1,5 @@
 include_rules = [
   "+brave/components/brave_referrals/browser",
+  "+brave/components/brave_referrals/common",
+  "+brave/components/constants",
 ]

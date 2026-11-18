@@ -4,7 +4,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import BraveCore
+import BraveShared
 import Foundation
+import Growth
 import Preferences
 import Web
 import XCTest
@@ -36,6 +38,7 @@ class BraveLocalStateMigrationTests: XCTestCase {
       forKey: deprecatedLastLaunchInfoPrefKey
     )
     Preferences.defaultContainer.removeObject(forKey: Preferences.DAU.firstPingParam.key)
+    removeReferralPreferences()
     localState = FakePrefService()
     migration = BraveLocalStateMigration(localState: localState)
   }
@@ -45,7 +48,22 @@ class BraveLocalStateMigrationTests: XCTestCase {
       forKey: deprecatedLastLaunchInfoPrefKey
     )
     Preferences.defaultContainer.removeObject(forKey: Preferences.DAU.firstPingParam.key)
+    removeReferralPreferences()
     super.tearDown()
+  }
+
+  private func removeReferralPreferences() {
+    Preferences.URP.referralCode.reset()
+    Preferences.URP.referralCodeDeleteDate.reset()
+    Preferences.URP.downloadId.reset()
+    Preferences.URP.retryCountdown.reset()
+    Preferences.URP.nextCheckDate.reset()
+    Preferences.URP.referralLookupOutstanding.reset()
+    Preferences.P3A.installationDate.reset()
+    Preferences.DAU.installationDate.reset()
+    Preferences.DAU.weekOfInstallation.reset()
+    Preferences.Migration.referralsLocalStateCompleted.reset()
+    Preferences.General.isFirstLaunch.reset()
   }
 
   // MARK: - migrateDAULastLaunchInfoPreference
@@ -201,5 +219,170 @@ class BraveLocalStateMigrationTests: XCTestCase {
     migration.launchMigrations()
 
     XCTAssertEqual(localState.string(forPath: kLastCheckYMDPrefName), ymdAfterFirstCall)
+  }
+
+  // MARK: - migrateReferralPreferences
+
+  func testMigratingReferralCodeSetsPromoCode() {
+    Preferences.URP.referralCode.value = "ASA1234"
+
+    migration.launchMigrations()
+
+    XCTAssertEqual(localState.string(forPath: kReferralPromoCodePrefName), "ASA1234")
+    XCTAssertNil(Preferences.URP.referralCode.value)
+  }
+
+  func testMigratingReferralCodeBeforeDeleteDateSetsPromoCode() {
+    Preferences.URP.referralCode.value = "ASA1234"
+    Preferences.URP.referralCodeDeleteDate.value = Date().timeIntervalSince1970 + 1.days
+
+    migration.launchMigrations()
+
+    XCTAssertEqual(localState.string(forPath: kReferralPromoCodePrefName), "ASA1234")
+    XCTAssertNil(Preferences.URP.referralCodeDeleteDate.value)
+  }
+
+  func testMigratingReferralCodeAfterDeleteDateDoesNotSetPromoCode() {
+    Preferences.URP.referralCode.value = "ASA1234"
+    Preferences.URP.referralCodeDeleteDate.value = Date().timeIntervalSince1970 - 1.days
+
+    migration.launchMigrations()
+
+    XCTAssertFalse(localState.hasPref(forPath: kReferralPromoCodePrefName))
+    XCTAssertNil(Preferences.URP.referralCode.value)
+    XCTAssertNil(Preferences.URP.referralCodeDeleteDate.value)
+  }
+
+  func testMigratingDownloadIdSetsDownloadId() {
+    Preferences.URP.downloadId.value = "download-id"
+
+    migration.launchMigrations()
+
+    XCTAssertEqual(localState.string(forPath: kReferralDownloadIDPrefName), "download-id")
+    XCTAssertNil(Preferences.URP.downloadId.value)
+  }
+
+  func testMigratingRetryCountdownSetsAttemptCount() {
+    Preferences.URP.retryCountdown.value = 26
+
+    migration.launchMigrations()
+
+    XCTAssertEqual(localState.integer(forPath: kReferralAttemptCountPrefName), 4)
+    XCTAssertNil(Preferences.URP.retryCountdown.value)
+  }
+
+  func testMigratingOutOfRangeRetryCountdownClampsAttemptCount() {
+    Preferences.URP.retryCountdown.value = -5
+    migration.launchMigrations()
+    XCTAssertEqual(localState.integer(forPath: kReferralAttemptCountPrefName), 30)
+
+    removeReferralPreferences()
+    localState = FakePrefService()
+    migration = BraveLocalStateMigration(localState: localState)
+
+    Preferences.URP.retryCountdown.value = 45
+    migration.launchMigrations()
+    XCTAssertEqual(localState.integer(forPath: kReferralAttemptCountPrefName), 0)
+  }
+
+  func testMigratingNextCheckDateSetsAttemptTimestampOneDayEarlier() {
+    let nextCheckDate = Date(timeIntervalSince1970: 1_800_000_000)
+    Preferences.URP.nextCheckDate.value = nextCheckDate.timeIntervalSince1970
+
+    migration.launchMigrations()
+
+    XCTAssertEqual(
+      localState.time(forPath: kReferralAttemptTimestampPrefName),
+      nextCheckDate.addingTimeInterval(-1.days)
+    )
+    XCTAssertNil(Preferences.URP.nextCheckDate.value)
+  }
+
+  func testMigratingCompletedReferralLookupSetsInitialized() {
+    Preferences.URP.referralLookupOutstanding.value = false
+
+    migration.launchMigrations()
+
+    XCTAssertTrue(localState.boolean(forPath: kReferralInitializationPrefName))
+    XCTAssertNil(Preferences.URP.referralLookupOutstanding.value)
+  }
+
+  func testMigratingOutstandingReferralLookupDoesNotSetInitialized() {
+    Preferences.URP.referralLookupOutstanding.value = true
+
+    migration.launchMigrations()
+
+    XCTAssertFalse(localState.hasPref(forPath: kReferralInitializationPrefName))
+    XCTAssertNil(Preferences.URP.referralLookupOutstanding.value)
+  }
+
+  func testMigratingUpgradeWithoutReferralLookupSetsInitialized() {
+    Preferences.General.isFirstLaunch.value = false
+
+    migration.launchMigrations()
+
+    XCTAssertTrue(localState.boolean(forPath: kReferralInitializationPrefName))
+  }
+
+  func testMigratingFirstLaunchWithoutReferralLookupDoesNotSetInitialized() {
+    Preferences.General.isFirstLaunch.value = true
+
+    migration.launchMigrations()
+
+    XCTAssertFalse(localState.hasPref(forPath: kReferralInitializationPrefName))
+  }
+
+  func testMigratingReferralsSeedsFirstRunTimeFromP3AInstallationDate() {
+    let p3aInstallationDate = Date(timeIntervalSince1970: 1_700_000_000)
+    Preferences.P3A.installationDate.value = p3aInstallationDate
+    Preferences.DAU.installationDate.value = Date(timeIntervalSince1970: 1_750_000_000)
+
+    migration.launchMigrations()
+
+    XCTAssertEqual(
+      localState.time(forPath: kReferralFirstRunTimestampPrefName),
+      p3aInstallationDate
+    )
+  }
+
+  func testMigratingReferralsSeedsFirstRunTimeFromDAUInstallationDate() {
+    let dauInstallationDate = Date(timeIntervalSince1970: 1_750_000_000)
+    Preferences.DAU.installationDate.value = dauInstallationDate
+
+    migration.launchMigrations()
+
+    XCTAssertEqual(
+      localState.time(forPath: kReferralFirstRunTimestampPrefName),
+      dauInstallationDate
+    )
+  }
+
+  func testMigratingReferralsWithoutInstallationDateDoesNotSetFirstRunTime() {
+    migration.launchMigrations()
+
+    XCTAssertFalse(localState.hasPref(forPath: kReferralFirstRunTimestampPrefName))
+  }
+
+  func testMigratingReferralsDoesNotOverwriteExistingFirstRunTime() {
+    let existingFirstRunTime = Date(timeIntervalSince1970: 1_600_000_000)
+    localState.set(existingFirstRunTime, forPath: kReferralFirstRunTimestampPrefName)
+    Preferences.P3A.installationDate.value = Date(timeIntervalSince1970: 1_700_000_000)
+
+    migration.launchMigrations()
+
+    XCTAssertEqual(
+      localState.time(forPath: kReferralFirstRunTimestampPrefName),
+      existingFirstRunTime
+    )
+  }
+
+  func testMigratingReferralsOnlyRunsOnce() {
+    migration.launchMigrations()
+
+    Preferences.URP.referralCode.value = "ASA1234"
+    migration.launchMigrations()
+
+    XCTAssertFalse(localState.hasPref(forPath: kReferralPromoCodePrefName))
+    XCTAssertEqual(Preferences.URP.referralCode.value, "ASA1234")
   }
 }

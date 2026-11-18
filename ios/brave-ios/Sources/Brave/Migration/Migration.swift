@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import BraveCore
+import BraveShared
 import BraveShields
 import BraveWallet
 import BraveWidgetsModels
@@ -293,6 +294,7 @@ public class BraveLocalStateMigration {
     migrateDAUPingPreference()
     migrateDAULastLaunchInfoPreference()
     migrateAdsPreferences()
+    migrateReferralPreferences()
   }
 
   private func migrateDAUPingPreference() {
@@ -324,6 +326,71 @@ public class BraveLocalStateMigration {
 
     let firstRunAt = installationDate ?? Date()
     localState.set(firstRunAt, forPath: kBraveAdsFirstRunAtPrefName)
+  }
+
+  /// Number of finalization checks the referrals service performs before giving up.
+  static let referralFinalizationAttemptLimit = 30
+
+  /// Migrates referral state from `Preferences.URP` to the local state prefs used by
+  /// `BraveReferralsService`. Must run before the service is started.
+  private func migrateReferralPreferences() {
+    guard !Preferences.Migration.referralsLocalStateCompleted.value else { return }
+    defer { Preferences.Migration.referralsLocalStateCompleted.value = true }
+
+    // Existing installs need a first run time that predates this migration, otherwise the
+    // service would restart its 30 day finalization and 90 day promo code deletion windows.
+    if !localState.hasPref(forPath: kReferralFirstRunTimestampPrefName),
+      let installationDate = Preferences.P3A.installationDate.value
+        ?? Preferences.DAU.installationDate.value ?? DAU.weekOfInstallDate
+    {
+      localState.set(installationDate, forPath: kReferralFirstRunTimestampPrefName)
+    }
+
+    let isReferralCodeExpired = Preferences.URP.referralCodeDeleteDate.value.map {
+      Date().timeIntervalSince1970 >= $0
+    }
+    if let referralCode = Preferences.URP.referralCode.value, !referralCode.isEmpty,
+      isReferralCodeExpired != true
+    {
+      localState.set(referralCode, forPath: kReferralPromoCodePrefName)
+    }
+
+    if let downloadId = Preferences.URP.downloadId.value, !downloadId.isEmpty {
+      localState.set(downloadId, forPath: kReferralDownloadIDPrefName)
+    }
+
+    // The countdown starts at the attempt limit and is decremented after each check, while the
+    // service counts attempts upwards.
+    if let retryCountdown = Preferences.URP.retryCountdown.value {
+      let limit = BraveLocalStateMigration.referralFinalizationAttemptLimit
+      let attemptCount = limit - min(max(retryCountdown, 0), limit)
+      localState.set(attemptCount, forPath: kReferralAttemptCountPrefName)
+    }
+
+    // The next check date is stored, while the service stores the time of the last check and
+    // waits a day after it.
+    if let nextCheckDate = Preferences.URP.nextCheckDate.value {
+      localState.set(
+        Date(timeIntervalSince1970: nextCheckDate - 1.days),
+        forPath: kReferralAttemptTimestampPrefName
+      )
+    }
+
+    // A completed lookup means the referral was already reported to the server. Installs that
+    // predate the lookup preference never perform one, so only a fresh install or an outstanding
+    // lookup is left for the service to initialize.
+    let isLookupOutstanding =
+      Preferences.URP.referralLookupOutstanding.value ?? Preferences.General.isFirstLaunch.value
+    if !isLookupOutstanding {
+      localState.set(true, forPath: kReferralInitializationPrefName)
+    }
+
+    Preferences.URP.referralCode.reset()
+    Preferences.URP.referralCodeDeleteDate.reset()
+    Preferences.URP.downloadId.reset()
+    Preferences.URP.retryCountdown.reset()
+    Preferences.URP.nextCheckDate.reset()
+    Preferences.URP.referralLookupOutstanding.reset()
   }
 }
 
@@ -705,6 +772,12 @@ extension Preferences {
       key: "migration.playlist-last-played-date-completed",
       default: false
     )
+
+    /// Whether referral state has been moved from `Preferences.URP` to local state.
+    static let referralsLocalStateCompleted = Option<Bool>(
+      key: "migration.referrals-local-state-completed",
+      default: false
+    )
   }
 
   /// Migrate a given key from `Prefs` into a specific option
@@ -780,13 +853,6 @@ extension Preferences {
 
     // DAU
     migrate(key: "week_of_installation", to: Preferences.DAU.weekOfInstallation)
-
-    // URP
-    migrate(key: "urpDateCheckPrefsKey", to: Preferences.URP.nextCheckDate)
-    migrate(key: "urpRetryCountdownPrefsKey", to: Preferences.URP.retryCountdown)
-    migrate(key: "downloadIdPrefsKey", to: Preferences.URP.downloadId)
-    migrate(key: "referralCodePrefsKey", to: Preferences.URP.referralCode)
-    migrate(key: "referralCodeDeleteTimePrefsKey", to: Preferences.URP.referralCodeDeleteDate)
 
     // Block Stats
     migrate(key: "adblock", to: Preferences.BlockStats.adsCount)

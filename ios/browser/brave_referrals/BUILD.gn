@@ -5,6 +5,8 @@
 
 source_set("brave_referrals") {
   sources = [
+    "brave_referrals_pref_names_bridge.h",
+    "brave_referrals_pref_names_bridge.mm",
     "brave_referrals_service_bridge.h",
     "brave_referrals_service_bridge_impl.h",
     "brave_referrals_service_bridge_impl.mm",
@@ -14,6 +16,8 @@ source_set("brave_referrals") {
   deps = [
     "//base",
     "//brave/components/brave_referrals/browser",
+    "//brave/components/brave_referrals/common",
+    "//brave/components/constants",
     "//ios/chrome/browser/shared/model/application_context",
     "//services/network/public/cpp",
   ]
