@@ -1,5 +1,7 @@
 include_rules = [
   "+brave/components/brave_component_updater/browser",
+  "+brave/components/brave_referrals/browser",
+  "+brave/components/brave_stats/browser",
   "+brave/components/brave_sync",
   "+brave/components/debounce/core/browser",
   "+brave/components/brave_wallet/browser",

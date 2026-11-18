@@ -13,12 +13,15 @@
 #include "brave/components/brave_component_updater/browser/brave_component.h"
 #include "brave/components/brave_component_updater/browser/brave_component_updater_delegate.h"
 #include "brave/components/brave_component_updater/browser/local_data_files_service.h"
+#include "brave/components/brave_referrals/browser/brave_referrals_service.h"
+#include "brave/components/brave_stats/browser/brave_stats_updater_util.h"
 #include "brave/components/brave_sync/network_time_helper.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/debounce/core/browser/debounce_component_installer.h"
 #include "brave/components/https_upgrade_exceptions/browser/https_upgrade_exceptions_service.h"
 #include "brave/components/sponsored_content/sponsored_content_service.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_component_installer.h"
+#include "brave/ios/browser/brave_referrals/referrals_service_delegate_ios.h"
 #include "components/application_locale_storage/application_locale_storage.h"
 #include "ios/chrome/browser/application_context/model/application_context_impl.h"
 #include "ios/chrome/browser/shared/model/application_context/application_context.h"
@@ -133,6 +136,18 @@ BraveApplicationContextImpl::sponsored_content_service() {
   return sponsored_content_service_.get();
 }
 
+brave::BraveReferralsService*
+BraveApplicationContextImpl::brave_referrals_service() {
+  if (!brave_referrals_service_) {
+    brave_referrals_service_ = std::make_unique<brave::BraveReferralsService>(
+        GetLocalState(), brave_stats::GetAPIKey(),
+        brave_stats::GetPlatformIdentifier());
+    brave_referrals_service_->set_delegate(
+        std::make_unique<ReferralsServiceDelegateIOS>());
+  }
+  return brave_referrals_service_.get();
+}
+
 void BraveApplicationContextImpl::StartBraveServices() {
   // We need to Initialize the component installers
   // before calling Start on the local_data_files_service
@@ -144,6 +159,8 @@ void BraveApplicationContextImpl::StartBraveServices() {
 
   // Start the local data file service
   local_data_files_service()->Start();
+
+  brave_referrals_service()->Start();
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   brave_wallet::WalletDataFilesInstaller::GetInstance().SetDelegate(

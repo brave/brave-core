@@ -21,6 +21,10 @@ class CommandLine;
 class SequencedTaskRunner;
 }  // namespace base
 
+namespace brave {
+class BraveReferralsService;
+}  // namespace brave
+
 /// This extends the behaviors of the ApplicationContext
 class BraveApplicationContextImpl : public ApplicationContextImpl {
  public:
@@ -53,6 +57,7 @@ class BraveApplicationContextImpl : public ApplicationContextImpl {
   https_upgrade_exceptions::HttpsUpgradeExceptionsService*
   https_upgrade_exceptions_service();
   sponsored_content::SponsoredContentService* sponsored_content_service();
+  brave::BraveReferralsService* brave_referrals_service();
 
   // Start any services that we may need later
   void StartBraveServices();
@@ -74,6 +79,7 @@ class BraveApplicationContextImpl : public ApplicationContextImpl {
       https_upgrade_exceptions_service_;
   std::unique_ptr<sponsored_content::SponsoredContentService>
       sponsored_content_service_;
+  std::unique_ptr<brave::BraveReferralsService> brave_referrals_service_;
 };
 
 #endif  // BRAVE_IOS_BROWSER_APPLICATION_CONTEXT_BRAVE_APPLICATION_CONTEXT_IMPL_H_
