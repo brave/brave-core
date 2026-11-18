@@ -13,6 +13,23 @@ substitutions:
       replace: '  extension_corner_radius = 0;\n\1'
 
   - description: |-
+      Paint the tab separators at Brave's bounds.
+
+      Upstream's static PaintSeparators() computes the bounds itself, so
+      GetBraveSeparatorBounds(), in the chromium_src override, gives Brave's
+      first, for tabs. The static GetSeparatorBounds() stays upstream's, as
+      the tab group headers and upstream's tests compare against it.
+    regex:
+      re_pattern:
+        '(TabStyle::SeparatorBounds separator_bounds
+        =\s*)GetSeparatorBounds\(bounds, scale, stroke_thickness\);'
+      replace: |-
+        \1GetBraveSeparatorBounds(
+                  view, bounds,
+                  ScaleAndAlignBounds(bounds, scale, stroke_thickness), scale)
+                  .value_or(GetSeparatorBounds(bounds, scale, stroke_thickness));
+
+  - description: |-
       Fully round the tab separators in HorizontalTabStyleViews::PaintSeparators
 
       This patch computes a radius of half the separator width.
@@ -31,6 +48,6 @@ substitutions:
   - description: |-
       Use the fully-rounded separator radius for both separator draws.
     regex:
-      re_pattern: 'tab_style\(\)->GetSeparatorCornerRadius\(\) \* scale'
+      re_pattern: 'TabStyle::Get\(\)->GetSeparatorCornerRadius\(\) \* scale'
       replace: 'separator_radius'
     count: 2

@@ -6,6 +6,7 @@
 #include "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "base/check.h"
 #include "base/dcheck_is_on.h"
@@ -21,6 +22,42 @@
 #include "chrome/browser/ui/views/tabs/tab_slot_controller.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/views/view_utils.h"
+
+namespace {
+
+// Brave's separator bounds for a tab with the horizontal tabs update on: the
+// trailing separator sits on the tab's right edge. `aligned_bounds` are
+// `tab_bounds` scaled and aligned to pixels. Returns nullopt, to use
+// upstream's, otherwise, and for views other than tabs, such as the tab group
+// headers that paint separators the same way.
+std::optional<TabStyle::SeparatorBounds> GetBraveSeparatorBounds(
+    const views::View* view,
+    const gfx::Rect& tab_bounds,
+    const gfx::RectF& aligned_bounds,
+    float scale) {
+  if (!tabs::HorizontalTabsUpdateEnabled() || !views::IsViewClass<Tab>(view)) {
+    return std::nullopt;
+  }
+
+  gfx::SizeF size(TabStyle::Get()->GetSeparatorSize());
+  size.Scale(scale);
+
+  // Note: `leading` bounds are used for rect corner radius calculation and so
+  // must be non-empty, even if we don't want to show it.
+  TabStyle::SeparatorBounds bounds;
+  bounds.leading = gfx::RectF(aligned_bounds.right(),
+                              (aligned_bounds.height() - size.height()) / 2,
+                              size.width(), size.height());
+  bounds.trailing = bounds.leading;
+  bounds.trailing.set_x(aligned_bounds.right() - size.width());
+
+  gfx::PointF origin(tab_bounds.origin());
+  origin.Scale(scale);
+  bounds.trailing.Offset(-origin.x(), -origin.y());
+  return bounds;
+}
+
+}  // namespace
 
 #include <chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc>
 
@@ -88,7 +125,6 @@ class BraveVerticalTabStyle : public HorizontalTabStyleViews {
                  const TabPathFlags& flags) const override;
   bool IsHovering() const override;
   gfx::Insets GetContentsInsets() const override;
-  TabStyle::SeparatorBounds GetSeparatorBounds(float scale) const override;
   float GetSeparatorOpacity(bool for_layout, bool leading) const override;
   int GetStrokeThickness() const override;
   void PaintTab(gfx::Canvas* canvas) const override;
@@ -339,32 +375,6 @@ gfx::Insets BraveVerticalTabStyle::GetContentsInsets() const {
   add_left_padding_for_accent_icon(result);
   add_extra_left_padding(result);
   return result;
-}
-
-TabStyle::SeparatorBounds BraveVerticalTabStyle::GetSeparatorBounds(
-    float scale) const {
-  if (!HorizontalTabsUpdateEnabled()) {
-    return HorizontalTabStyleViews::GetSeparatorBounds(scale);
-  }
-
-  gfx::SizeF size(tab_style()->GetSeparatorSize());
-  size.Scale(scale);
-  const gfx::RectF aligned_bounds =
-      ScaleAndAlignBounds(tab()->bounds(), scale, GetStrokeThickness());
-
-  // Note: `leading` bounds are used for rect corner radius calculation and so
-  // must be non-empty, even if we don't want to show it.
-  TabStyle::SeparatorBounds bounds;
-  bounds.leading = gfx::RectF(aligned_bounds.right(),
-                              (aligned_bounds.height() - size.height()) / 2,
-                              size.width(), size.height());
-  bounds.trailing = bounds.leading;
-  bounds.trailing.set_x(aligned_bounds.right() - size.width());
-
-  gfx::PointF origin(tab()->bounds().origin());
-  origin.Scale(scale);
-  bounds.trailing.Offset(-origin.x(), -origin.y());
-  return bounds;
 }
 
 float BraveVerticalTabStyle::GetSeparatorOpacity(bool for_layout,
