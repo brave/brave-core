@@ -51,10 +51,12 @@ class BraveReferralsService {
     virtual ~Delegate() = default;
 
     virtual void OnInitialized() = 0;
+#if !BUILDFLAG(IS_IOS)
     virtual base::FilePath GetUserDataDirectory() = 0;
+#endif
     virtual network::mojom::URLLoaderFactory* GetURLLoaderFactory() = 0;
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
     virtual base::OnceCallback<base::Time()>
     GetFirstRunSentinelCreationTimeCallback() = 0;
 #endif
@@ -74,13 +76,27 @@ class BraveReferralsService {
   void Start();
   void Stop();
 
+  // Returns the referral promo code stored for this install, or an empty
+  // string if none has been stored or it has since been deleted.
+  std::string GetPromoCode() const;
+
+#if BUILDFLAG(IS_IOS)
+  // Supplies the promo code for this install. iOS has no promo code file, so
+  // the embedder provides the code once it has been determined. The code is
+  // ignored if the referral has already been initialized or an initialization
+  // attempt is in progress. Does not require `Start()` to have been called.
+  void SetPromoCode(const std::string& promo_code);
+#endif
+
   using ReferralInitializedCallback =
       base::RepeatingCallback<void(const std::string& download_id)>;
 
   static void SetReferralInitializedCallbackForTesting(
       ReferralInitializedCallback* referral_initialized_callback);
 
+#if !BUILDFLAG(IS_IOS)
   static void SetPromoFilePathForTesting(const base::FilePath& path);
+#endif
 
   static bool IsDefaultReferralCode(const std::string& code);
 
@@ -101,7 +117,11 @@ class BraveReferralsService {
   void GetFirstRunTime();
   void SetFirstRunTime(const base::Time& first_run_timestamp);
   void PerformFinalizationChecks();
+  bool ShouldInitializeReferral() const;
+#if !BUILDFLAG(IS_IOS)
   base::FilePath GetPromoCodeFileName() const;
+#endif
+  void MaybeDeletePromoCodeFile() const;
   void MaybeCheckForReferralFinalization();
   void MaybeDeletePromoCodePref() const;
   void InitReferral();
@@ -168,6 +188,13 @@ class BraveReferralsService {
 
 // Registers the preferences used by BraveReferralsService
 void RegisterPrefsForBraveReferralsService(PrefRegistrySimple* registry);
+
+// Registers obsolete preferences that are still read during migration.
+void RegisterPrefsForBraveReferralsServiceForMigration(
+    PrefRegistrySimple* registry);
+
+// Migrates obsolete preferences to their current equivalents.
+void MigrateObsoletePrefsForBraveReferralsService(PrefService* local_state);
 
 }  // namespace brave
 

@@ -18,8 +18,7 @@ class FirstRunUtilTest : public testing::Test {
   ~FirstRunUtilTest() override = default;
 
   void SetUp() override {
-    local_state_.registry()->RegisterTimePref(kReferralAndroidFirstRunTimestamp,
-                                              {});
+    local_state_.registry()->RegisterTimePref(kReferralFirstRunTimestamp, {});
   }
 
  protected:

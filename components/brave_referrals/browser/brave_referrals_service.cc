@@ -89,11 +89,13 @@ namespace {
 BraveReferralsService::ReferralInitializedCallback*
     g_testing_referral_initialized_callback = nullptr;
 
+#if !BUILDFLAG(IS_IOS)
 // TODO(https://github.com/brave/brave-browser/issues/48713): This is a case of
 // `-Wexit-time-destructors` violation and `[[clang::no_destroy]]` has been
 // added in the meantime to fix the build error. Remove this attribute and
 // provide a proper fix.
 [[clang::no_destroy]] base::FilePath g_promo_file_path;
+#endif  // !BUILDFLAG(IS_IOS)
 
 scoped_refptr<base::SingleThreadTaskRunner> GetUIThreadTaskRunner() {
 #if BUILDFLAG(USE_BLINK)
@@ -111,6 +113,7 @@ void DCheckCurrentlyOnUIThread() {
 #endif  // BUILDFLAG(USE_BLINK)
 }
 
+#if !BUILDFLAG(IS_IOS)
 void DeletePromoCodeFile(const base::FilePath& promo_code_file) {
   if (!base::DeleteFile(promo_code_file)) {
     LOG(ERROR) << "Failed to delete referral promo code file "
@@ -176,6 +179,7 @@ std::string ReadPromoCode(const base::FilePath& promo_code_file) {
 
   return promo_code;
 }
+#endif  // !BUILDFLAG(IS_IOS)
 
 std::string BuildReferralEndpoint(const std::string& path) {
   auto env = base::Environment::Create();
@@ -240,22 +244,23 @@ void BraveReferralsService::Start() {
   DCHECK(finalization_checks_timer_->IsRunning());
 
   // Read the promo code from user-data-dir and initialize the referral,
-  // retrying if necessary.
-  bool has_initialized = pref_service_->GetBoolean(kReferralInitialization);
-  // TODO(keur): This can be removed eventually. This prevents existing
-  // users without download_ids from initializing.
-  bool checked_for_promo_code_file =
-      pref_service_->GetBoolean(kReferralCheckedForPromoCodeFile);
-  const auto& download_id = pref_service_->GetString(kReferralDownloadID);
-  if (!checked_for_promo_code_file && !has_initialized && download_id.empty()) {
-#if !BUILDFLAG(IS_ANDROID)
+  // retrying if necessary. On iOS the promo code is supplied by the embedder
+  // through SetPromoCode() instead, so only resume a previously supplied code
+  // that has not been successfully reported yet.
+  if (ShouldInitializeReferral()) {
+#if BUILDFLAG(IS_IOS)
+    const std::string& stored_promo_code =
+        pref_service_->GetString(kReferralPromoCode);
+    if (promo_code_.empty() && !stored_promo_code.empty()) {
+      OnReadPromoCodeComplete(stored_promo_code);
+    }
+#elif BUILDFLAG(IS_ANDROID)
+    InitAndroidReferrer();
+#else
     task_runner_->PostTaskAndReplyWithResult(
         FROM_HERE, base::BindOnce(&ReadPromoCode, GetPromoCodeFileName()),
         base::BindOnce(&BraveReferralsService::OnReadPromoCodeComplete,
                        weak_factory_.GetWeakPtr()));
-
-#else
-    InitAndroidReferrer();
 #endif
   }
 
@@ -269,6 +274,34 @@ void BraveReferralsService::Stop() {
   initialization_timer_.reset();
   finalization_checks_timer_.reset();
   initialized_ = false;
+}
+
+std::string BraveReferralsService::GetPromoCode() const {
+  return pref_service_->GetString(kReferralPromoCode);
+}
+
+#if BUILDFLAG(IS_IOS)
+void BraveReferralsService::SetPromoCode(const std::string& promo_code) {
+  DCheckCurrentlyOnUIThread();
+  // Only the first promo code supplied for an install is used.
+  if (!promo_code_.empty() || !ShouldInitializeReferral()) {
+    return;
+  }
+  std::string trimmed_promo_code;
+  base::TrimWhitespaceASCII(promo_code, base::TRIM_ALL, &trimmed_promo_code);
+  OnReadPromoCodeComplete(trimmed_promo_code);
+}
+#endif  // BUILDFLAG(IS_IOS)
+
+bool BraveReferralsService::ShouldInitializeReferral() const {
+  bool has_initialized = pref_service_->GetBoolean(kReferralInitialization);
+  // TODO(keur): This can be removed eventually. This prevents existing
+  // users without download_ids from initializing.
+  bool checked_for_promo_code_file =
+      pref_service_->GetBoolean(kReferralCheckedForPromoCodeFile);
+  const auto& download_id = pref_service_->GetString(kReferralDownloadID);
+  return !checked_for_promo_code_file && !has_initialized &&
+         download_id.empty();
 }
 
 // static
@@ -346,8 +379,7 @@ void BraveReferralsService::OnReferralInitLoadComplete(
     g_testing_referral_initialized_callback->Run(*download_id);
   }
 
-  task_runner_->PostTask(
-      FROM_HERE, base::BindOnce(&DeletePromoCodeFile, GetPromoCodeFileName()));
+  MaybeDeletePromoCodeFile();
 }
 
 void BraveReferralsService::OnReferralFinalizationCheckLoadComplete(
@@ -412,15 +444,14 @@ void BraveReferralsService::OnReadPromoCodeComplete(
 }
 
 void BraveReferralsService::GetFirstRunTime() {
-#if BUILDFLAG(IS_ANDROID)
-  // Android doesn't use a sentinel to track first run, so we use a
+#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+  // Android and iOS don't use a sentinel to track first run, so we use a
   // preference instead.
   base::Time first_run_timestamp =
-      pref_service_->GetTime(kReferralAndroidFirstRunTimestamp);
+      pref_service_->GetTime(kReferralFirstRunTimestamp);
   if (first_run_timestamp.is_null()) {
     first_run_timestamp = base::Time::Now();
-    pref_service_->SetTime(kReferralAndroidFirstRunTimestamp,
-                           first_run_timestamp);
+    pref_service_->SetTime(kReferralFirstRunTimestamp, first_run_timestamp);
   }
   SetFirstRunTime(first_run_timestamp);
 #else
@@ -455,6 +486,7 @@ void BraveReferralsService::PerformFinalizationChecks() {
                      weak_factory_.GetWeakPtr()));
 }
 
+#if !BUILDFLAG(IS_IOS)
 // static
 void BraveReferralsService::SetPromoFilePathForTesting(
     const base::FilePath& path) {
@@ -468,6 +500,14 @@ base::FilePath BraveReferralsService::GetPromoCodeFileName() const {
 
   DCHECK(delegate_);
   return delegate_->GetUserDataDirectory().AppendASCII("promoCode");
+}
+#endif  // !BUILDFLAG(IS_IOS)
+
+void BraveReferralsService::MaybeDeletePromoCodeFile() const {
+#if !BUILDFLAG(IS_IOS)
+  task_runner_->PostTask(
+      FROM_HERE, base::BindOnce(&DeletePromoCodeFile, GetPromoCodeFileName()));
+#endif  // !BUILDFLAG(IS_IOS)
 }
 
 void BraveReferralsService::MaybeCheckForReferralFinalization() {
@@ -563,8 +603,7 @@ void BraveReferralsService::InitReferral() {
     if (g_testing_referral_initialized_callback) {
       g_testing_referral_initialized_callback->Run(std::string());
     }
-    task_runner_->PostTask(FROM_HERE, base::BindOnce(&DeletePromoCodeFile,
-                                                     GetPromoCodeFileName()));
+    MaybeDeletePromoCodeFile();
     return;
   }
   net::NetworkTrafficAnnotationTag traffic_annotation =
@@ -833,10 +872,37 @@ void RegisterPrefsForBraveReferralsService(PrefRegistrySimple* registry) {
   registry->RegisterTimePref(kReferralTimestamp, base::Time());
   registry->RegisterTimePref(kReferralAttemptTimestamp, base::Time());
   registry->RegisterIntegerPref(kReferralAttemptCount, 0);
+#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+  registry->RegisterTimePref(kReferralFirstRunTimestamp, base::Time());
+#endif
 #if BUILDFLAG(IS_ANDROID)
-  registry->RegisterTimePref(kReferralAndroidFirstRunTimestamp, base::Time());
   registry->RegisterStringPref(kReferralAndroidGbraid, std::string());
   registry->RegisterTimePref(kReferralAndroidFirstOpenTimestamp, base::Time());
+#endif
+}
+
+void RegisterPrefsForBraveReferralsServiceForMigration(
+    [[maybe_unused]] PrefRegistrySimple* registry) {
+#if BUILDFLAG(IS_ANDROID)
+  // Deprecated 2026-11
+  registry->RegisterTimePref(kReferralAndroidFirstRunTimestampDeprecated,
+                             base::Time());
+#endif
+}
+
+void MigrateObsoletePrefsForBraveReferralsService(
+    [[maybe_unused]] PrefService* local_state) {
+#if BUILDFLAG(IS_ANDROID)
+  // Added 2026-11
+  const PrefService::Preference* deprecated_first_run_timestamp =
+      local_state->FindPreference(kReferralAndroidFirstRunTimestampDeprecated);
+  if (deprecated_first_run_timestamp &&
+      !deprecated_first_run_timestamp->IsDefaultValue()) {
+    local_state->SetTime(
+        kReferralFirstRunTimestamp,
+        local_state->GetTime(kReferralAndroidFirstRunTimestampDeprecated));
+    local_state->ClearPref(kReferralAndroidFirstRunTimestampDeprecated);
+  }
 #endif
 }
 

@@ -153,6 +153,7 @@ void RegisterLocalStatePrefsForMigration(PrefRegistrySimple* registry) {
       registry);
   brave_search_conversion::p3a::RegisterLocalStatePrefsForMigration(registry);
   brave_shields::RegisterPrefsForAdBlockServiceForMigration(registry);
+  RegisterPrefsForBraveReferralsServiceForMigration(registry);
 #if BUILDFLAG(ENABLE_BRAVE_STATS_UPDATER)
   brave_stats::RegisterLocalStatePrefsForMigration(registry);
 #endif

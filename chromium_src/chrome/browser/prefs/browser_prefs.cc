@@ -16,6 +16,7 @@
 #include "brave/components/brave_adaptive_captcha/prefs_util.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
+#include "brave/components/brave_referrals/browser/brave_referrals_service.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_search/browser/backup_results_metrics.h"
 #include "brave/components/brave_search_conversion/p3a.h"
@@ -340,6 +341,7 @@ void MigrateObsoleteBraveLocalStatePrefsAfterChromium(
       local_state);
   brave_search_conversion::p3a::MigrateObsoleteLocalStatePrefs(local_state);
   brave_shields::MigrateObsoletePrefsForAdBlockService(local_state);
+  brave::MigrateObsoletePrefsForBraveReferralsService(local_state);
 #if BUILDFLAG(ENABLE_BRAVE_STATS_UPDATER)
   brave_stats::MigrateObsoleteLocalStatePrefs(local_state);
 #endif

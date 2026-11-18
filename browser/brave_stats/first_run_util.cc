@@ -19,13 +19,13 @@ namespace {
 bool g_is_first_run = false;
 
 base::Time GetAndroidFirstRunTimePrefValue(PrefService* local_state) {
-  return local_state->GetTime(kReferralAndroidFirstRunTimestamp);
+  return local_state->GetTime(kReferralFirstRunTimestamp);
 }
 
 void InitAndroidFirstRunTime(PrefService* local_state) {
   if (GetAndroidFirstRunTimePrefValue(local_state).is_null()) {
     base::Time now = base::Time::Now();
-    local_state->SetTime(kReferralAndroidFirstRunTimestamp, now);
+    local_state->SetTime(kReferralFirstRunTimestamp, now);
     g_is_first_run = true;
   }
 }
@@ -42,7 +42,7 @@ base::Time GetFirstRunTime([[maybe_unused]] PrefService* local_state) {
 #if BUILDFLAG(IS_ANDROID)
   CHECK(local_state);
   // Android doesn't use a sentinel to track first run, so we use a
-  // preference instead. kReferralAndroidFirstRunTimestamp is used because
+  // preference instead. kReferralFirstRunTimestamp is used because
   // previously only referrals needed to know the first run value.
   InitAndroidFirstRunTime(local_state);
   return GetAndroidFirstRunTimePrefValue(local_state);

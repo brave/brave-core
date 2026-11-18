@@ -60,10 +60,12 @@ class BraveReferralsServiceTest : public testing::Test {
     RegisterPrefsForBraveReferralsService(pref_service_.registry());
     pref_service_.registry()->RegisterBooleanPref(kStatsReportingEnabled, true);
 
+#if !BUILDFLAG(IS_IOS)
     // Create a test promo code file
     auto promo_code_file_path = temp_dir_.GetPath().AppendASCII("promoCode");
     ASSERT_TRUE(base::WriteFile(promo_code_file_path, kTestPromoCode));
     BraveReferralsService::SetPromoFilePathForTesting(promo_code_file_path);
+#endif
 
     // Set up URL loader factory interceptor
     url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
@@ -103,7 +105,9 @@ class BraveReferralsServiceTest : public testing::Test {
 
   void TearDown() override {
     referrals_service_.reset();
+#if !BUILDFLAG(IS_IOS)
     BraveReferralsService::SetPromoFilePathForTesting(base::FilePath());
+#endif
     BraveReferralsService::SetReferralInitializedCallbackForTesting(nullptr);
   }
 
@@ -115,13 +119,15 @@ class BraveReferralsServiceTest : public testing::Test {
 
     void OnInitialized() override {}
 
+#if !BUILDFLAG(IS_IOS)
     base::FilePath GetUserDataDirectory() override { return user_data_dir_; }
+#endif
 
     network::mojom::URLLoaderFactory* GetURLLoaderFactory() override {
       return loader_factory;
     }
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
     base::OnceCallback<base::Time()> GetFirstRunSentinelCreationTimeCallback()
         override {
       return base::BindLambdaForTesting([this]() { return first_run_time_; });
@@ -142,6 +148,15 @@ class BraveReferralsServiceTest : public testing::Test {
     referrals_service_ = std::make_unique<BraveReferralsService>(
         &pref_service_, "test", "test-api-key");
     referrals_service_->set_delegate(std::move(test_delegate));
+  }
+
+  // Starts the service and supplies the test promo code. On iOS the embedder
+  // provides the promo code, elsewhere it is read from the promo code file.
+  void StartReferralsService() {
+    referrals_service_->Start();
+#if BUILDFLAG(IS_IOS)
+    referrals_service_->SetPromoCode(kTestPromoCode);
+#endif
   }
 
  protected:
@@ -167,7 +182,7 @@ class BraveReferralsServiceTest : public testing::Test {
 
 TEST_F(BraveReferralsServiceTest, InitAndActivity) {
   CreateReferralsService();
-  referrals_service_->Start();
+  StartReferralsService();
 
   task_environment_.FastForwardBy(base::Minutes(1));
 
@@ -189,7 +204,7 @@ TEST_F(BraveReferralsServiceTest, StatsDisabledAtInit) {
   pref_service_.SetBoolean(kStatsReportingEnabled, false);
 
   CreateReferralsService();
-  referrals_service_->Start();
+  StartReferralsService();
 
   task_environment_.FastForwardBy(base::Minutes(1));
 
@@ -203,7 +218,7 @@ TEST_F(BraveReferralsServiceTest, StatsDisabledAtInit) {
 
 TEST_F(BraveReferralsServiceTest, StatsDisabledAfterInit) {
   CreateReferralsService();
-  referrals_service_->Start();
+  StartReferralsService();
 
   task_environment_.FastForwardBy(base::Minutes(1));
 
@@ -410,6 +425,147 @@ TEST_F(BraveReferralsServiceTest, AndroidConversionDroppedOnRequestFailure) {
   EXPECT_TRUE(pref_service_.GetString(kReferralAndroidGbraid).empty());
 }
 
+#endif  // BUILDFLAG(IS_ANDROID)
+
+TEST_F(BraveReferralsServiceTest, GetPromoCode) {
+  CreateReferralsService();
+  EXPECT_EQ(referrals_service_->GetPromoCode(), std::string());
+
+  pref_service_.SetString(kReferralPromoCode, kTestPromoCode);
+  EXPECT_EQ(referrals_service_->GetPromoCode(), kTestPromoCode);
+
+  pref_service_.ClearPref(kReferralPromoCode);
+  EXPECT_EQ(referrals_service_->GetPromoCode(), std::string());
+}
+
+#if BUILDFLAG(IS_IOS)
+TEST_F(BraveReferralsServiceTest, NoInitWithoutPromoCode) {
+  CreateReferralsService();
+  referrals_service_->Start();
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+
+  EXPECT_FALSE(init_callback_called_);
+  EXPECT_FALSE(pref_service_.GetBoolean(kReferralInitialization));
+  EXPECT_EQ(request_count_, 0u);
+}
+
+TEST_F(BraveReferralsServiceTest, PromoCodeSetBeforeStart) {
+  CreateReferralsService();
+  referrals_service_->SetPromoCode(kTestPromoCode);
+  referrals_service_->Start();
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+
+  EXPECT_TRUE(init_callback_called_);
+  EXPECT_EQ(received_download_id_, kTestDownloadId);
+  EXPECT_EQ(pref_service_.GetString(kReferralPromoCode), kTestPromoCode);
+  EXPECT_EQ(request_count_, 1u);
+}
+
+TEST_F(BraveReferralsServiceTest, PromoCodeIsTrimmed) {
+  CreateReferralsService();
+  referrals_service_->Start();
+  referrals_service_->SetPromoCode(std::string(" ") + kTestPromoCode + "\n");
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+
+  EXPECT_EQ(pref_service_.GetString(kReferralPromoCode), kTestPromoCode);
+}
+
+TEST_F(BraveReferralsServiceTest, DefaultPromoCodeSkipsInit) {
+  CreateReferralsService();
+  referrals_service_->Start();
+  referrals_service_->SetPromoCode("BRV001");
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+
+  EXPECT_TRUE(init_callback_called_);
+  EXPECT_EQ(received_download_id_, std::string());
+  EXPECT_EQ(pref_service_.GetString(kReferralPromoCode), "BRV001");
+  EXPECT_TRUE(pref_service_.GetBoolean(kReferralInitialization));
+  EXPECT_EQ(request_count_, 0u);
+}
+
+TEST_F(BraveReferralsServiceTest, PromoCodeIgnoredAfterInit) {
+  CreateReferralsService();
+  StartReferralsService();
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+  ASSERT_EQ(request_count_, 1u);
+
+  referrals_service_->SetPromoCode("OTHER123");
+  task_environment_.FastForwardBy(base::Minutes(1));
+
+  EXPECT_EQ(pref_service_.GetString(kReferralPromoCode), kTestPromoCode);
+  EXPECT_EQ(request_count_, 1u);
+}
+
+TEST_F(BraveReferralsServiceTest, PendingPromoCodeResumedOnStart) {
+  // A promo code was supplied on a previous run but initialization never
+  // completed.
+  pref_service_.SetString(kReferralPromoCode, kTestPromoCode);
+
+  CreateReferralsService();
+  referrals_service_->Start();
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+
+  EXPECT_TRUE(init_callback_called_);
+  EXPECT_EQ(received_download_id_, kTestDownloadId);
+  EXPECT_EQ(request_count_, 1u);
+}
+#endif  // BUILDFLAG(IS_IOS)
+
+#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+TEST_F(BraveReferralsServiceTest, FirstRunTimestampStored) {
+  ASSERT_TRUE(pref_service_.GetTime(kReferralFirstRunTimestamp).is_null());
+
+  CreateReferralsService();
+  referrals_service_->Start();
+
+  const base::Time first_run_timestamp =
+      pref_service_.GetTime(kReferralFirstRunTimestamp);
+  EXPECT_EQ(first_run_timestamp, base::Time::Now());
+
+  // A later run keeps the original first run timestamp.
+  referrals_service_.reset();
+  task_environment_.FastForwardBy(base::Days(1));
+  CreateReferralsService();
+  referrals_service_->Start();
+
+  EXPECT_EQ(pref_service_.GetTime(kReferralFirstRunTimestamp),
+            first_run_timestamp);
+}
+#endif  // BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+
+#if BUILDFLAG(IS_ANDROID)
+TEST(BraveReferralsServicePrefsMigrationTest, MigratesFirstRunTimestamp) {
+  TestingPrefServiceSimple pref_service;
+  RegisterPrefsForBraveReferralsService(pref_service.registry());
+  RegisterPrefsForBraveReferralsServiceForMigration(pref_service.registry());
+
+  const base::Time first_run_timestamp = base::Time::Now() - base::Days(10);
+  pref_service.SetTime(kReferralAndroidFirstRunTimestampDeprecated,
+                       first_run_timestamp);
+
+  MigrateObsoletePrefsForBraveReferralsService(&pref_service);
+
+  EXPECT_EQ(pref_service.GetTime(kReferralFirstRunTimestamp),
+            first_run_timestamp);
+  EXPECT_FALSE(
+      pref_service.HasPrefPath(kReferralAndroidFirstRunTimestampDeprecated));
+}
+
+TEST(BraveReferralsServicePrefsMigrationTest, NoDeprecatedFirstRunTimestamp) {
+  TestingPrefServiceSimple pref_service;
+  RegisterPrefsForBraveReferralsService(pref_service.registry());
+  RegisterPrefsForBraveReferralsServiceForMigration(pref_service.registry());
+
+  MigrateObsoletePrefsForBraveReferralsService(&pref_service);
+
+  EXPECT_FALSE(pref_service.HasPrefPath(kReferralFirstRunTimestamp));
+}
 #endif  // BUILDFLAG(IS_ANDROID)
 
 // The finalization checks timer interval is drawn from a geometric

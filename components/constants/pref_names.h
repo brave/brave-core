@@ -49,8 +49,13 @@ inline constexpr char kReferralAttemptTimestamp[] =
     "brave.referral.referral_attempt_timestamp";
 inline constexpr char kReferralAttemptCount[] =
     "brave.referral.referral_attempt_count";
-inline constexpr char kReferralAndroidFirstRunTimestamp[] =
+inline constexpr char kReferralFirstRunTimestamp[] =
+    "brave.referral.first_run_timestamp";
+#if BUILDFLAG(IS_ANDROID)
+// Deprecated 2026-11, migrated to `kReferralFirstRunTimestamp`.
+inline constexpr char kReferralAndroidFirstRunTimestampDeprecated[] =
     "brave.referral_android_first_run_timestamp";
+#endif
 inline constexpr char kNoScriptControlType[] = "brave.no_script_default";
 inline constexpr char kShieldsAdvancedViewEnabled[] =
     "brave.shields.advanced_view_enabled";
