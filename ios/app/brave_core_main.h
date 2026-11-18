@@ -16,6 +16,7 @@
 @class BraveUserAgentExceptionsIOS;
 @class BraveProfileController;
 @protocol PrefServiceBridge;
+@protocol BraveReferralsServiceBridge;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -65,6 +66,8 @@ OBJC_EXPORT
 @property(readonly) BraveP3AUtils* p3aUtils;
 
 @property(readonly) id<PrefServiceBridge> localState;
+
+@property(readonly) id<BraveReferralsServiceBridge> braveReferralsService;
 
 @property(readonly, nullable) BraveProfileController* profileController;
 - (void)loadDefaultProfile:(void (^)(BraveProfileController*))completionHandler;

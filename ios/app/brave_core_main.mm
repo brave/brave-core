@@ -38,6 +38,7 @@
 #include "brave/ios/browser/api/p3a/brave_p3a_utils+private.h"
 #include "brave/ios/browser/api/p3a/brave_p3a_utils.h"
 #include "brave/ios/browser/application_context/brave_application_context_impl.h"
+#include "brave/ios/browser/brave_referrals/brave_referrals_service_bridge_impl.h"
 #include "brave/ios/browser/ui/webui/brave_web_ui_controller_factory.h"
 #include "brave/ios/browser/web/brave_web_client.h"
 #include "brave/ios/components/prefs/pref_service_bridge_impl.h"
@@ -387,6 +388,13 @@ static bool CustomLogHandler(int severity,
 - (id<PrefServiceBridge>)localState {
   return [[PrefServiceBridgeImpl alloc]
       initWithPrefService:GetApplicationContext()->GetLocalState()];
+}
+
+- (id<BraveReferralsServiceBridge>)braveReferralsService {
+  auto* context =
+      static_cast<BraveApplicationContextImpl*>(GetApplicationContext());
+  return [[BraveReferralsServiceBridgeImpl alloc]
+      initWithBraveReferralsService:context->brave_referrals_service()];
 }
 
 + (bool)initializeICUForTesting {
