@@ -181,9 +181,10 @@ TEST_F(PageActionViewTest, OverrideHeightIgnoreSizeBounds) {
 
   page_action_view()->OnPageActionModelVisualRefresh(model());
 
-  auto proposed_layout =
-      page_action_view()->CalculateProposedLayout(views::SizeBounds(400, 100));
-  EXPECT_GE(proposed_layout.host_size.height(), kOverrideHeight);
+  EXPECT_EQ(page_action_view()
+                ->CalculatePreferredSize(views::SizeBounds(400, 100))
+                .height(),
+            kOverrideHeight);
 
   // When the height is set, the view's cross-axis alignment should be centered.
   EXPECT_EQ(*page_action_view()->GetProperty(views::kCrossAxisAlignmentKey),
