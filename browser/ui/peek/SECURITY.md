@@ -225,9 +225,9 @@ and the `peek_utils` unit tests.
   active tab, which hides Peek until the source pane is active again. Test:
   `OpensFromSplitViewAsStandaloneTab`. "Open in split view" moves the same
   contents into a tab, like "Open as tab", then splits it with the source tab.
-  It's hidden, and falls back to a standalone tab, when the source tab is
-  already in a split, so it never replaces a tab. Tests:
-  `OpenInSplitViewSplitsWithSourceTab`, `OpenInSplitViewFromSplitOpensTab`.
+  It's hidden when the source tab is already in a split, so it never replaces a
+  tab. Tests: `OpenInSplitViewSplitsWithSourceTab`,
+  `OpenInSplitViewHiddenForSplitSourceTab`.
 - Hidden Peeks: switching tabs hides the Peek, and its page keeps running like a
   background tab's (it's marked hidden). Anything that moves a hidden Peek into
   a tab (a permission request, download, popup, fullscreen, the wallet) adds it
