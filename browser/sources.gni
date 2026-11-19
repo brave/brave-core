@@ -139,6 +139,7 @@ brave_chrome_browser_deps = [
   "//brave/browser/ui:brave_tab_prefs",
   "//brave/browser/ui:ui_features",
   "//brave/browser/ui/bookmark:brave_bookmark_prefs",
+  "//brave/browser/ui/peek/buildflags",
   "//brave/browser/ui/webui/brave_account",
   "//brave/browser/ui/webui/brave_recap",
   "//brave/browser/updater:buildflags",
