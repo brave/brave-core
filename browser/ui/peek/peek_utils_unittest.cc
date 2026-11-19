@@ -36,7 +36,7 @@ TEST(PeekUtilsTest, IsPeekableURL) {
   EXPECT_FALSE(IsPeekableURL(GURL()));
 }
 
-TEST(PeekUtilsTest, IsShiftClickOpen) {
+TEST(PeekUtilsTest, IsAltClickOpen) {
   const GURL url("https://example.org/");
   auto make_params = [&](WindowOpenDisposition disposition,
                          bool renderer_initiated) {
@@ -46,24 +46,27 @@ TEST(PeekUtilsTest, IsShiftClickOpen) {
     return params;
   };
 
-  EXPECT_TRUE(IsShiftClickOpen(make_params(WindowOpenDisposition::kNewWindow,
-                                           /*renderer_initiated=*/true)));
-  // "Open link in new window" from the context menu is browser-initiated.
-  EXPECT_FALSE(IsShiftClickOpen(make_params(WindowOpenDisposition::kNewWindow,
-                                            /*renderer_initiated=*/false)));
+  EXPECT_TRUE(IsAltClickOpen(make_params(WindowOpenDisposition::kSaveToDisk,
+                                         /*renderer_initiated=*/true)));
+  // Browser-initiated saves, such as "Save link as...", don't open Peek.
+  EXPECT_FALSE(IsAltClickOpen(make_params(WindowOpenDisposition::kSaveToDisk,
+                                          /*renderer_initiated=*/false)));
+  // Shift+click opens a new window as usual.
+  EXPECT_FALSE(IsAltClickOpen(make_params(WindowOpenDisposition::kNewWindow,
+                                          /*renderer_initiated=*/true)));
   EXPECT_FALSE(
-      IsShiftClickOpen(make_params(WindowOpenDisposition::kNewForegroundTab,
-                                   /*renderer_initiated=*/true)));
+      IsAltClickOpen(make_params(WindowOpenDisposition::kNewForegroundTab,
+                                 /*renderer_initiated=*/true)));
 
-  auto no_gesture = make_params(WindowOpenDisposition::kNewWindow,
+  auto no_gesture = make_params(WindowOpenDisposition::kSaveToDisk,
                                 /*renderer_initiated=*/true);
   no_gesture.user_gesture = false;
-  EXPECT_FALSE(IsShiftClickOpen(no_gesture));
+  EXPECT_FALSE(IsAltClickOpen(no_gesture));
 
-  auto non_http = make_params(WindowOpenDisposition::kNewWindow,
+  auto non_http = make_params(WindowOpenDisposition::kSaveToDisk,
                               /*renderer_initiated=*/true);
   non_http.url = GURL("chrome://settings");
-  EXPECT_FALSE(IsShiftClickOpen(non_http));
+  EXPECT_FALSE(IsAltClickOpen(non_http));
 }
 
 TEST(PeekUtilsTest, IsPeekableInitiator) {

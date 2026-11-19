@@ -1,0 +1,41 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Use the user agent override on desktop when the main frame is remote.
+    regex:
+      re_pattern:
+        '(if \(web_view->MainFrame\(\)->IsWebRemoteFrame\(\)\) \{)\s+return
+        false;'
+      replace: |-
+        \1
+        #if BUILDFLAG(IS_ANDROID)
+            return false;
+        #else
+            return true;
+        #endif
+
+  - description: |
+      Set the origin used for the clear window name check on the new
+      provisional frame.
+    regex:
+      re_pattern: '(blink::WebLocalFrame::CreateProvisional\([^;]*\);)'
+      replace: |-
+        \1
+            web_frame->SetOriginForClearWindowNameCheck(replicated_state->origin);
+
+  - description: |
+      Hand Alt+click downloads to the browser so that it can open them in Peek.
+    regex:
+      re_pattern:
+        '(if \(info->navigation_policy
+        ==\s*blink::kWebNavigationPolicyDownload\) \{)'
+      replace: |-
+        \1
+            if (ShouldOpenDownloadInPeek(url)) {
+              OpenURL(std::move(info));
+              return;
+            }

@@ -9,12 +9,15 @@
 
 #include "base/check.h"
 #include "base/check_deref.h"
+#include "base/logging.h"
 #include "brave/browser/ui/brave_file_select_utils.h"
 #include "brave/browser/ui/split_view/split_view_link_redirect_utils.h"
 #include "brave/browser/ui/tabs/public/before_unload_ignore_controller.h"
+#include "brave/components/peek/buildflags/buildflags.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/unload_controller.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/page_navigator.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
@@ -22,6 +25,11 @@
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
+
+#if BUILDFLAG(ENABLE_PEEK)
+#include "brave/browser/ui/peek/peek_utils.h"
+#include "brave/browser/ui/peek/public/peek_controller.h"
+#endif
 
 BraveBrowserWebContentsDelegate::BraveBrowserWebContentsDelegate(
     BrowserWindowInterface* browser,
@@ -44,6 +52,26 @@ BraveBrowserWebContentsDelegate::BraveBrowserWebContentsDelegate(
       unload_controller_(unload_controller) {}
 
 BraveBrowserWebContentsDelegate::~BraveBrowserWebContentsDelegate() = default;
+
+content::WebContents* BraveBrowserWebContentsDelegate::OpenURLFromTab(
+    content::WebContents* source,
+    const content::OpenURLParams& params,
+    base::OnceCallback<void(content::NavigationHandle&)>
+        navigation_handle_callback) {
+#if BUILDFLAG(ENABLE_PEEK)
+  auto* peek_controller = PeekController::From(&*browser_);
+  if (peek_controller && source && !navigation_handle_callback &&
+      peek::IsAltClickOpen(params)) {
+    if (peek_controller->Open(*source, params)) {
+      return peek_controller->GetWebContents();
+    }
+    LOG(ERROR) << "Failed to open the Alt+click link in Peek";
+  }
+#endif  // BUILDFLAG(ENABLE_PEEK)
+
+  return BrowserWebContentsDelegate::OpenURLFromTab(
+      source, params, std::move(navigation_handle_callback));
+}
 
 content::WebContents* BraveBrowserWebContentsDelegate::AddNewContents(
     content::WebContents* source,

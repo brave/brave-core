@@ -26,8 +26,8 @@ bool IsPeekableURL(const GURL& url);
 // initiator for SameSite cookies and fetch metadata.
 bool IsPeekableInitiator(const url::Origin& origin);
 
-// Whether `params` come from a Shift+click on a link in a page.
-bool IsShiftClickOpen(const content::OpenURLParams& params);
+// Whether `params` come from a Alt+click on a link in a page.
+bool IsAltClickOpen(const content::OpenURLParams& params);
 
 // Whether `params` can be loaded in Peek: an http(s) URL from an http(s) page,
 // so the load is treated like a link click rather than a browser-initiated

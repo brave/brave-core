@@ -22,8 +22,8 @@ bool IsPeekableInitiator(const url::Origin& origin) {
                               origin.scheme() == url::kHttpsScheme);
 }
 
-bool IsShiftClickOpen(const content::OpenURLParams& params) {
-  return params.disposition == WindowOpenDisposition::kNewWindow &&
+bool IsAltClickOpen(const content::OpenURLParams& params) {
+  return params.disposition == WindowOpenDisposition::kSaveToDisk &&
          params.is_renderer_initiated && params.user_gesture &&
          IsPeekableURL(params.url);
 }

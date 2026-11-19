@@ -7,6 +7,7 @@ import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_rewards/core/buildflags/buildflags.gni")
 import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/email_aliases/buildflags/buildflags.gni")
+import("//brave/components/peek/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 import("//printing/buildflags/buildflags.gni")
@@ -26,6 +27,7 @@ source_set("internal") {
     "//brave/components/brave_rewards/core/buildflags",
     "//brave/components/brave_vpn/common/buildflags",
     "//brave/components/email_aliases/buildflags",
+    "//brave/components/peek/buildflags",
     "//brave/components/playlist/core/common/buildflags",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/tab_group_sync:factories",
@@ -60,7 +62,6 @@ source_set("internal") {
   if (!is_android) {
     deps += [
       "//brave/browser/ui/focus_mode",
-      "//brave/browser/ui/peek",
       "//brave/browser/ui/screenshot",
       "//brave/browser/ui/tabs:tab_menu",
       "//brave/browser/ui/tabs:tabs_public",
@@ -108,5 +109,12 @@ source_set("internal") {
     if (!is_android) {
       deps += [ "//brave/browser/ui/email_aliases" ]
     }
+  }
+
+  if (enable_peek) {
+    deps += [
+      "//brave/browser/ui/peek",
+      "//brave/components/peek/common:features",
+    ]
   }
 }

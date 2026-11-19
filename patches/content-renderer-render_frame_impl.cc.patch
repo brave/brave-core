@@ -1,12 +1,35 @@
 diff --git a/content/renderer/render_frame_impl.cc b/content/renderer/render_frame_impl.cc
-index 05d01edc807390d33b87e47021cd5c4d4dbce364..9bc6193b3446ccc05f497168da7222c09682a356 100644
+index 05d01edc807390d33b87e47021cd5c4d4dbce364..36b772a8e39a3e72df496f10b75e1781c075884a 100644
 --- a/content/renderer/render_frame_impl.cc
 +++ b/content/renderer/render_frame_impl.cc
-@@ -4675,6 +4675,7 @@ bool RenderFrameImpl::ShouldUseUserAgentOverride() const {
+@@ -1810,6 +1810,7 @@ void RenderFrameImpl::CreateFrame(
+         std::move(browser_interface_broker), frame_token, previous_web_frame,
+         replicated_state->frame_policy,
+         WebString::FromUtf8(replicated_state->name), web_view);
++    web_frame->SetOriginForClearWindowNameCheck(replicated_state->origin);
+     // The new |web_frame| is a main frame iff the previous frame was.
+     DCHECK_EQ(!previous_web_frame->Parent(), !web_frame->Parent());
+     // Clone the current unique name so web tests that log frame unique names
+@@ -4675,7 +4676,11 @@ bool RenderFrameImpl::ShouldUseUserAgentOverride() const {
    // Temporarily return early and fix properly as part of
    // https://crbug.com/426555.
    if (web_view->MainFrame()->IsWebRemoteFrame()) {
-+    BRAVE_RENDER_FRAME_IMPL_SHOULD_USE_USER_AGENT_OVERRIDE
++#if BUILDFLAG(IS_ANDROID)
      return false;
++#else
++    return true;
++#endif
    }
    const WebLocalFrame* main_frame = web_view->MainFrame()->ToWebLocalFrame();
+ 
+@@ -5405,6 +5410,10 @@ void RenderFrameImpl::BeginNavigation(
+   // that will end up in a different tab/window, and BeginNavigation handles
+   // everything else.
+   if (info->navigation_policy == blink::kWebNavigationPolicyDownload) {
++    if (ShouldOpenDownloadInPeek(url)) {
++      OpenURL(std::move(info));
++      return;
++    }
+     mojo::PendingRemote<blink::mojom::BlobURLToken> blob_url_token =
+         CloneBlobURLToken(info->blob_url_token);
+ 

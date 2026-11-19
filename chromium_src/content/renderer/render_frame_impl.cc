@@ -3,24 +3,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "build/build_config.h"
-#include "third_party/blink/public/web/web_local_frame.h"
+class GURL;
 
-#if BUILDFLAG(IS_ANDROID)
-#define BRAVE_RENDER_FRAME_IMPL_SHOULD_USE_USER_AGENT_OVERRIDE
-#else
-// clang-format off
-#define BRAVE_RENDER_FRAME_IMPL_SHOULD_USE_USER_AGENT_OVERRIDE \
-    return true;                                               \
-  if (false)                                                   \
-// clang-format on
-#endif
+namespace content {
 
-#define CreateProvisional(...)    \
-  CreateProvisional(__VA_ARGS__); \
-  web_frame->SetOriginForClearWindowNameCheck(replicated_state->origin)
+// Implemented in //brave/components/peek/renderer.
+bool ShouldOpenDownloadInPeek(const GURL& url);
+
+}  // namespace content
 
 #include <content/renderer/render_frame_impl.cc>
-#undef BRAVE_RENDER_FRAME_IMPL_SHOULD_USE_USER_AGENT_OVERRIDE
-
-#undef CreateProvisional

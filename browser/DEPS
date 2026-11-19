@@ -99,6 +99,8 @@ include_rules += [
   "+brave/components/request_otr/common",
   "+brave/components/commander/common",
   "+brave/components/commands/common",
+  "+brave/components/peek/buildflags",
+  "+brave/components/peek/common",
   "+brave/components/brave_sync",
   "+brave/components/brave_talk",
   "+brave/components/ipfs",

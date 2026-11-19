@@ -21,6 +21,7 @@ import("//brave/components/containers/buildflags/buildflags.gni")
 import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/components/local_ai/buildflags/buildflags.gni")
 import("//brave/components/ntp_background_images/buildflags/buildflags.gni")
+import("//brave/components/peek/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
 import("//brave/components/request_otr/common/buildflags/buildflags.gni")
@@ -105,6 +106,7 @@ source_set("ui") {
     "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/brave_domains",
     "//brave/components/local_ai/buildflags",
+    "//brave/components/peek/buildflags",
 
     # Unconditional for gn check as the NTP WebUI always needs the mojom
     # types since typescript cannnot yet conditionally import during typecheck.
@@ -682,8 +684,6 @@ source_set("ui") {
       "//brave/browser/resources/tab_strip:tab_strip_resources",
       "//brave/browser/ui/darker_theme",
       "//brave/browser/ui/focus_mode",
-      "//brave/browser/ui/peek",
-      "//brave/browser/ui/peek:public",
       "//brave/browser/ui/side_panel",
       "//brave/browser/ui/views:layout_provider",
       "//brave/browser/ui/views/frame:frame_impl",
@@ -1376,6 +1376,13 @@ source_set("ui") {
     if (!is_android) {
       deps += [ "//brave/browser/ui/email_aliases" ]
     }
+  }
+
+  if (enable_peek) {
+    deps += [
+      "//brave/browser/ui/peek",
+      "//brave/browser/ui/peek:public",
+    ]
   }
 }
 

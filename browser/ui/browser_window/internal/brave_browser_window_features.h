@@ -13,6 +13,7 @@
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/email_aliases/buildflags/buildflags.h"
+#include "brave/components/peek/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "ui/base/unowned_user_data/user_data_factory.h"
 
@@ -111,7 +112,9 @@ class BraveBrowserWindowFeatures {
 
   std::unique_ptr<WorkspacesBubbleController> workspaces_bubble_controller_;
 
+#if BUILDFLAG(ENABLE_PEEK)
   std::unique_ptr<PeekController> peek_controller_;
+#endif
 
   std::unique_ptr<WindowClosingConfirmController>
       window_closing_confirm_controller_;

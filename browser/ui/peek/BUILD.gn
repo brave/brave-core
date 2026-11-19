@@ -4,9 +4,10 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/containers/buildflags/buildflags.gni")
+import("//brave/components/peek/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 
-assert(!is_android)
+assert(enable_peek)
 
 # The interfaces other targets use to talk to Peek.
 source_set("public") {
@@ -34,8 +35,6 @@ source_set("peek") {
     "peek_contents_features.h",
     "peek_controller_impl.cc",
     "peek_controller_impl.h",
-    "peek_features.cc",
-    "peek_features.h",
     "peek_utils.cc",
     "peek_utils.h",
   ]
@@ -43,6 +42,7 @@ source_set("peek") {
   public_deps = [
     ":public",
     "//base",
+    "//brave/components/peek/common:features",
     "//content/public/browser",
     "//url",
   ]
@@ -141,6 +141,7 @@ source_set("browser_tests") {
     "//base",
     "//base/test:test_support",
     "//brave/components/containers/buildflags",
+    "//brave/components/peek/common:features",
     "//chrome/app:command_ids",
     "//chrome/browser",
     "//chrome/browser/profiles:profile",
@@ -156,6 +157,7 @@ source_set("browser_tests") {
     "//components/split_tabs",
     "//components/tabs:public",
     "//content/public/browser",
+    "//content/public/common",
     "//content/test:test_support",
     "//net",
     "//net:test_support",
@@ -177,4 +179,31 @@ source_set("browser_tests") {
       "//brave/components/containers/core/common:features",
     ]
   }
+}
+
+source_set("interactive_ui_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "peek_interactive_browsertest.cc" ]
+
+  deps = [
+    ":peek",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/peek/common:features",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//chrome/test/interaction",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//third_party/blink/public/common",
+    "//ui/base/interaction:test_support",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
 }

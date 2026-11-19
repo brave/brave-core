@@ -34,6 +34,7 @@
 #include "brave/components/image_metadata_stripper/common/features.h"
 #include "brave/components/local_ai/buildflags/buildflags.h"
 #include "brave/components/ntp_background_images/browser/features.h"
+#include "brave/components/peek/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/request_otr/common/buildflags/buildflags.h"
@@ -102,7 +103,6 @@
 #include "brave/browser/android/youtube_script_injector/features.h"
 #include "chrome/browser/flags/android/chrome_feature_list.h"
 #else
-#include "brave/browser/ui/peek/peek_features.h"
 #include "brave/browser/ui/split_view/split_view_features.h"
 #include "brave/browser/ui/tabs/public/switches.h"
 #include "brave/browser/workspaces/features.h"
@@ -161,6 +161,10 @@
 #include "brave/browser/ui/page_info/features.h"
 #include "brave/browser/ui/screenshot/features.h"
 #include "brave/components/sidebar/common/features.h"
+#endif
+
+#if BUILDFLAG(ENABLE_PEEK)
+#include "brave/components/peek/common/features.h"
 #endif
 
 #define EXPAND_FEATURE_ENTRIES(...) __VA_ARGS__,
@@ -1212,19 +1216,17 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
 #define BRAVE_SPLIT_VIEW_LINK_FEATURE_ENTRY
 #endif
 
-#if defined(TOOLKIT_VIEWS)
 #define BRAVE_PEEK_FEATURE_ENTRY                                              \
-  EXPAND_FEATURE_ENTRIES({                                                    \
-      "brave-peek",                                                           \
-      "Brave Peek",                                                           \
-      "Opens links in a floating preview over the current tab. Triggered by " \
-      "Shift+click and the link context menu.",                               \
-      kOsDesktop,                                                             \
-      FEATURE_VALUE_TYPE(peek::features::kBravePeek),                         \
-  })
-#else
-#define BRAVE_PEEK_FEATURE_ENTRY
-#endif
+  IF_BUILDFLAG(ENABLE_PEEK,                                                   \
+               EXPAND_FEATURE_ENTRIES({                                       \
+                   "brave-peek",                                              \
+                   "Brave Peek",                                              \
+                   "Opens links in a floating preview over the current tab. " \
+                   "Triggered by "                                            \
+                   "Alt+click and the link context menu.",                    \
+                   kOsDesktop,                                                \
+                   FEATURE_VALUE_TYPE(peek::features::kBravePeek),            \
+               }))
 
 // Keep the last item empty.
 #define LAST_BRAVE_FEATURE_ENTRIES_ITEM

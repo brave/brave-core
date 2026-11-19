@@ -3,12 +3,17 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/peek/peek_features.h"
+#ifndef BRAVE_COMPONENTS_PEEK_COMMON_FEATURES_H_
+#define BRAVE_COMPONENTS_PEEK_COMMON_FEATURES_H_
+
+#include "base/component_export.h"
+#include "base/feature_list.h"
 
 namespace peek::features {
 
-// Opens links in a floating "Peek" card over the current tab. Triggered by
-// Shift+click and a context menu item.
-BASE_FEATURE(kBravePeek, base::FEATURE_DISABLED_BY_DEFAULT);
+// Shared by the browser and the renderer.
+COMPONENT_EXPORT(PEEK_FEATURES) BASE_DECLARE_FEATURE(kBravePeek);
 
 }  // namespace peek::features
+
+#endif  // BRAVE_COMPONENTS_PEEK_COMMON_FEATURES_H_

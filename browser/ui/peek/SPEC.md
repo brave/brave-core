@@ -28,8 +28,8 @@ it was.
 
 Triggers:
 
-- Shift+click on a link. This replaces the browser's default "open in new
-  window" for Shift+click.
+- Alt+click on a link. This replaces the browser's default "save link" for
+  Alt+click.
 - "Open Link in Peek" in the link context menu.
 
 ## Relation to company objectives
@@ -49,7 +49,7 @@ right away. It adds no accounts, services, or data collection.
 - Letting Peek pages ask for permissions, open the wallet, go fullscreen, or
   open windows without leaving Peek. Those move the page into a tab.
 - Growing the card from the position of the clicked link. Possible later.
-- Triggers other than Shift+click and the context menu.
+- Triggers other than Alt+click and the context menu.
 - Changing Shields settings without leaving Peek. The Shields button moves the
   page into a tab first.
 
@@ -64,14 +64,14 @@ flag is only listed on desktop (`kOsDesktop`) and the code is under
 `peek::features::kBravePeek`, `FEATURE_DISABLED_BY_DEFAULT`, listed as
 `brave-peek` ("Brave Peek") in `brave://flags`. It lands on all channels with
 the flag off, so it can land in pieces without reaching users. With the flag
-off, no controller is created, the context menu item is not added, and
-Shift+click behaves as it did.
+off, no controller is created, the context menu item is not added, and Alt+click
+behaves as it did.
 
 ## Changes from the current behavior
 
 | Today                                                                 | With Peek                                                                                  |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Shift+click on a link opens it in a new window                        | Opens it in Peek (flag on) when the source is a tab in this window and the link is http(s) |
+| Alt+click on a link saves it                                          | Opens it in Peek (flag on) when the source is a tab in this window and the link is http(s) |
 | Link context menu has no preview item                                 | Adds "Open Link in Peek" for http(s) links on http(s) pages                                |
 | A link can only be previewed by opening it in a tab                   | Peek loads it without adding a tab or changing the active tab                              |
 | The page info bubble shows the combined Shields view for any contents | Contents that are not tabs, such as Peek, get the plain page info bubble                   |
@@ -288,15 +288,15 @@ questions.
 
 ### Strings
 
-| ID                                 | Text                                                                                                        | Use                                                     |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `IDS_PEEK_ACCESSIBLE_NAME`         | Peek                                                                                                        | Accessible name of the card. "Peek" is the feature name |
-| `IDS_PEEK_OPEN_AS_TAB`             | Open as tab                                                                                                 | Tooltip and accessible name of the button               |
-| `IDS_PEEK_OPEN_IN_SPLIT_VIEW`      | Open in split view                                                                                          | Tooltip and accessible name of the button               |
-| `IDS_CONTENT_CONTEXT_OPENLINKPEEK` | Open Link in Peek (title case variant on macOS)                                                             | Context menu item                                       |
-| `IDS_APP_CLOSE`                    | Close                                                                                                       | Existing string, reused for the close button            |
-| Flag name                          | Brave Peek                                                                                                  | `brave://flags`                                         |
-| Flag description                   | Opens links in a floating preview over the current tab. Triggered by Shift+click and the link context menu. | `brave://flags`                                         |
+| ID                                 | Text                                                                                                      | Use                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `IDS_PEEK_ACCESSIBLE_NAME`         | Peek                                                                                                      | Accessible name of the card. "Peek" is the feature name |
+| `IDS_PEEK_OPEN_AS_TAB`             | Open as tab                                                                                               | Tooltip and accessible name of the button               |
+| `IDS_PEEK_OPEN_IN_SPLIT_VIEW`      | Open in split view                                                                                        | Tooltip and accessible name of the button               |
+| `IDS_CONTENT_CONTEXT_OPENLINKPEEK` | Open Link in Peek (title case variant on macOS)                                                           | Context menu item                                       |
+| `IDS_APP_CLOSE`                    | Close                                                                                                     | Existing string, reused for the close button            |
+| Flag name                          | Brave Peek                                                                                                | `brave://flags`                                         |
+| Flag description                   | Opens links in a floating preview over the current tab. Triggered by Alt+click and the link context menu. | `brave://flags`                                         |
 
 Strings need another pass once the feature is in a real build, and must be in by
 the time it reaches the Dev channel.
@@ -332,7 +332,7 @@ Screenshots are added to the PR. Nala tokens above stand in for color values.
   as autofill and the password manager, are only attached then. Peek is
   deliberately not a `TabInterface`: tab features attach browser UI (omnibox
   page actions, tab dialogs) to the tab they belong to.
-- Shift+click goes through `BraveBrowserWebContentsDelegate::OpenURLFromTab`.
+- Alt+click goes through `BraveBrowserWebContentsDelegate::OpenURLFromTab`.
   Callers that ask for the navigation handle get the new window instead, since
   Peek doesn't hand out its navigation; link clicks from the renderer never ask
   for it. The context menu uses `IDC_CONTENT_CONTEXT_OPENLINKPEEK`.
@@ -381,15 +381,15 @@ None added. Whether to measure Peek usage is an open question.
 
 ## Testing and QA
 
-- Unit tests: `peek_utils_unittest.cc` (URL and initiator eligibility,
-  Shift+click rules, page commands).
+- Unit tests: `peek_utils_unittest.cc` (URL and initiator eligibility, Alt+click
+  rules, page commands).
 - Browser tests: `peek_browsertest.cc`. They cover each trigger, dismissal, open
   as tab, the site info and Shields buttons, the card attachment, each security
   case in [SECURITY.md](SECURITY.md), containers, split view, nested Peek, other
   windows and incognito.
 - A QA plan has not been written yet. Manual steps to start from:
   - Enable `brave://flags/#brave-peek`.
-  - Shift+click a link and use "Open Link in Peek", in a normal tab.
+  - Alt+click a link and use "Open Link in Peek", in a normal tab.
   - Dismiss with Escape, the close button and a click outside. Switching tabs
     hides Peek and switching back shows it again.
   - "Open as tab" keeps the page without reloading.
@@ -405,8 +405,8 @@ None added. Whether to measure Peek usage is an open question.
 
 ## Phases
 
-1. Peek with Shift+click, the context menu, the toolbar, Shields and open as
-   tab. This is in the PR.
+1. Peek with Alt+click, the context menu, the toolbar, Shields and open as tab.
+   This is in the PR.
 2. Security hardening: toolbar anchoring, navigation blocking, promotion to tab,
    initiator origin and navigation state, containers. Also in the PR.
 3. Later: a better opening animation (the card is resized each frame today,
