@@ -45,6 +45,9 @@ source_set("peek") {
   public_deps = [
     ":public",
     "//base",
+    "//components/download/public/common:public",
+    "//components/permissions",
+    "//components/web_modal",
     "//content/public/browser",
     "//url",
   ]
@@ -194,6 +197,7 @@ source_set("browser_tests") {
     "//ui/gfx",
     "//ui/gfx:test_support",
     "//ui/gfx/geometry",
+    "//ui/shell_dialogs:test_support",
     "//ui/views",
     "//ui/views:test_support",
     "//url",
