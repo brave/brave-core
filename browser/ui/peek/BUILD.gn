@@ -134,7 +134,10 @@ source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
-  sources = [ "peek_browsertest.cc" ]
+  sources = [
+    "peek_browsertest.cc",
+    "peek_interactive_browsertest.cc",  # TODO: This should have its own target
+  ]
 
   deps = [
     ":peek",
