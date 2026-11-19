@@ -26,6 +26,7 @@
 #include "brave/browser/ui/brave_pages.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/browser_dialogs.h"
+#include "brave/browser/ui/peek/buildflags/buildflags.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_shields/core/common/features.h"
@@ -90,6 +91,21 @@
 #if BUILDFLAG(ENABLE_SPEEDREADER)
 #include "brave/components/speedreader/common/features.h"
 #endif
+
+#if BUILDFLAG(ENABLE_PEEK)
+// Implemented in //brave/browser/ui/peek/peek_utils.cc.
+namespace peek {
+bool CanOpenLinkInPeek(BrowserWindowInterface* browser,
+                       content::WebContents* source,
+                       const GURL& url,
+                       const url::Origin& frame_origin);
+void OpenLinkInPeek(BrowserWindowInterface* browser,
+                    content::WebContents* source,
+                    content::RenderFrameHost* initiator_frame,
+                    const url::Origin& frame_origin,
+                    content::OpenURLParams params);
+}  // namespace peek
+#endif  // BUILDFLAG(ENABLE_PEEK)
 
 namespace {
 
@@ -401,6 +417,11 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
     case IDC_ADBLOCK_CONTEXT_BLOCK_ELEMENTS:
       return true;
+#if BUILDFLAG(ENABLE_PEEK)
+    case IDC_CONTENT_CONTEXT_OPENLINKPEEK:
+      return peek::CanOpenLinkInPeek(GetBrowser(), embedder_web_contents_,
+                                     params_.link_url, params_.frame_origin);
+#endif  // BUILDFLAG(ENABLE_PEEK)
     case IDC_OPEN_IN_CONTAINER:
       return true;
 #if BUILDFLAG(ENABLE_EMAIL_ALIASES)
@@ -430,6 +451,19 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
     case IDC_CONTENT_CONTEXT_FORCE_PASTE: {
       brave::ForcePasteInWebContents(source_web_contents_);
     }; break;
+#if BUILDFLAG(ENABLE_PEEK)
+    case IDC_CONTENT_CONTEXT_OPENLINKPEEK:
+      peek::OpenLinkInPeek(
+          GetBrowser(), embedder_web_contents_, GetRenderFrameHost(),
+          params_.frame_origin,
+          GetOpenURLParamsWithExtraHeaders(
+              params_.link_url, params_.frame_url, params_.frame_origin,
+              WindowOpenDisposition::kNewForegroundTab,
+              ui::PAGE_TRANSITION_LINK,
+              /*extra_headers=*/std::string(),
+              /*started_from_context_menu=*/true));
+      break;
+#endif  // BUILDFLAG(ENABLE_PEEK)
 #if BUILDFLAG(ENABLE_TOR)
     case IDC_CONTENT_CONTEXT_OPENLINKTOR:
       TorProfileManager::SwitchToTorProfile(GetProfile(), params_.link_url,
@@ -889,6 +923,19 @@ void RenderViewContextMenu::InitMenu() {
     menu_model_.InsertItemWithStringIdAt(
         index.value() + 1, IDC_CONTENT_CONTEXT_FORCE_PASTE, IDS_FORCE_PASTE);
   }
+
+#if BUILDFLAG(ENABLE_PEEK)
+  if (content_type_->SupportsGroup(ContextMenuContentType::ITEM_GROUP_LINK) &&
+      peek::CanOpenLinkInPeek(GetBrowser(), embedder_web_contents_,
+                              params_.link_url, params_.frame_origin)) {
+    index = menu_model_.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_OPENLINKNEWTAB);
+    if (index.has_value()) {
+      menu_model_.InsertItemWithStringIdAt(index.value() + 1,
+                                           IDC_CONTENT_CONTEXT_OPENLINKPEEK,
+                                           IDS_CONTENT_CONTEXT_OPENLINKPEEK);
+    }
+  }
+#endif  // BUILDFLAG(ENABLE_PEEK)
 #if BUILDFLAG(ENABLE_TEXT_RECOGNITION)
   const bool media_image = content_type_->SupportsGroup(
       ContextMenuContentType::ITEM_GROUP_MEDIA_IMAGE);

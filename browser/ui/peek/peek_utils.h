@@ -6,10 +6,13 @@
 #ifndef BRAVE_BROWSER_UI_PEEK_PEEK_UTILS_H_
 #define BRAVE_BROWSER_UI_PEEK_PEEK_UTILS_H_
 
+class BrowserWindowInterface;
 class GURL;
 
 namespace content {
 struct OpenURLParams;
+class RenderFrameHost;
+class WebContents;
 }  // namespace content
 
 namespace url {
@@ -37,6 +40,21 @@ bool IsShiftClickOpen(const content::OpenURLParams& params);
 // client security state from it, and is moving to require it for every
 // renderer-initiated navigation.
 bool CanOpenInPeek(const content::OpenURLParams& params);
+
+// Whether the link context menu can offer "Open Link in Peek" for `url` from a
+// frame with `frame_origin`, in a tab of `browser` that is `source`.
+bool CanOpenLinkInPeek(BrowserWindowInterface* browser,
+                       content::WebContents* source,
+                       const GURL& url,
+                       const url::Origin& frame_origin);
+
+// Opens `params` in Peek as if the link was clicked in `initiator_frame`.
+// Does nothing if the frame is no longer the document the menu was opened on.
+void OpenLinkInPeek(BrowserWindowInterface* browser,
+                    content::WebContents* source,
+                    content::RenderFrameHost* initiator_frame,
+                    const url::Origin& frame_origin,
+                    content::OpenURLParams params);
 
 }  // namespace peek
 
