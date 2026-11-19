@@ -117,6 +117,22 @@ source_set("peek") {
   }
 }
 
+# Hooks for the chromium_src override of RenderViewContextMenu. Depended on by
+# //brave/browser/ui so the hooks are linked into the browser.
+source_set("context_menu") {
+  visibility = [ "//brave/browser/ui" ]
+
+  sources = [ "peek_context_menu_hooks.cc" ]
+
+  deps = [
+    ":peek",
+    ":public",
+    "//base",
+    "//content/public/browser",
+    "//url",
+  ]
+}
+
 source_set("unit_tests") {
   testonly = true
 
@@ -145,11 +161,13 @@ source_set("browser_tests") {
     ":peek",
     "//base",
     "//base/test:test_support",
+    "//brave/app:command_ids",
     "//brave/browser/ui/peek",
     "//brave/components/containers/buildflags",
     "//chrome/app:command_ids",
     "//chrome/browser",
     "//chrome/browser/profiles:profile",
+    "//chrome/browser/renderer_context_menu:test_support",
     "//chrome/browser/ssl",
     "//chrome/browser/ui:browser_commands",
     "//chrome/browser/ui/browser_window",
