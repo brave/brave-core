@@ -28,6 +28,8 @@ source_set("public") {
 
 source_set("peek") {
   sources = [
+    "peek_contents.cc",
+    "peek_contents.h",
     "peek_features.cc",
     "peek_features.h",
     "peek_utils.cc",
