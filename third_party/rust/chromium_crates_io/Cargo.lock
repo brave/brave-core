@@ -527,7 +527,7 @@ dependencies = [
 
 [[package]]
 name = "crc32fast"
-version = "1.5.2"
+version = "1.5.5"
 dependencies = [
  "cfg-if",
 ]
@@ -1223,7 +1223,7 @@ dependencies = [
 
 [[package]]
 name = "itoa"
-version = "1.0.18"
+version = "1.0.19"
 
 [[package]]
 name = "json-cxx"
