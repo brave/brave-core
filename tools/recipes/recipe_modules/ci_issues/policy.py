@@ -77,6 +77,10 @@ class Kind(enum.StrEnum):
         """How issues and notifications name the kind, e.g. `ASan`."""
         return _KIND_NAMES[self]
 
+    @property
+    def is_sanitizer(self) -> bool:
+        return self is not Kind.TEST
+
 
 _KIND_NAMES: dict[Kind, str] = {
     Kind.ASAN: 'ASan',
