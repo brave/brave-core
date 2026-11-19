@@ -37,6 +37,9 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
   // durable permission the user was never shown and cannot revoke from that
   // screen.
   content::RenderFrameHost* rfh = web_contents->GetPrimaryMainFrame();
+  if (!rfh) {
+    return false;
+  }
 
   brave_wallet::mojom::CoinType coin =
       static_cast<brave_wallet::mojom::CoinType>(account_id_coin);
