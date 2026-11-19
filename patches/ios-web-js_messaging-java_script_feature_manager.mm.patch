@@ -1,0 +1,20 @@
+diff --git a/ios/web/js_messaging/java_script_feature_manager.mm b/ios/web/js_messaging/java_script_feature_manager.mm
+index cbc0218f3a4c2fc37e4ead79f5bbc43e6bab5f9e..faada1e7ec33317b81bd5c3e65f2a461d0e37a43 100644
+--- a/ios/web/js_messaging/java_script_feature_manager.mm
++++ b/ios/web/js_messaging/java_script_feature_manager.mm
+@@ -63,12 +63,13 @@ JavaScriptFeatureManager::GetContentWorldForBrowserState(
+ }
+ 
+ void JavaScriptFeatureManager::ConfigureFeatures(
++    WKUserContentController* user_content_controller,
+     std::vector<JavaScriptFeature*> features) {
+   page_content_world_ = std::make_unique<JavaScriptContentWorld>(
+-      browser_state_, WKContentWorld.pageWorld);
++      user_content_controller, WKContentWorld.pageWorld);
+ 
+   isolated_world_ = std::make_unique<JavaScriptContentWorld>(
+-      browser_state_,
++      user_content_controller,
+       WKContentWorldForContentWorldIdentifier(ContentWorld::kIsolatedWorld));
+ 
+   for (JavaScriptFeature* feature : features) {
