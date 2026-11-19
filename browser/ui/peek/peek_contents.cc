@@ -216,10 +216,21 @@ void PeekContents::VisibleSecurityStateChanged(content::WebContents* source) {
   delegate_->OnPeekContentsNavigationStateChanged();
 }
 
+bool PeekContents::TakeFocus(content::WebContents* source, bool reverse) {
+  return delegate_->OnPeekTakeFocus(reverse);
+}
+
 content::KeyboardEventProcessingResult PeekContents::PreHandleKeyboardEvent(
     content::WebContents* source,
     const input::NativeWebKeyboardEvent& event) {
   return delegate_->OnPeekContentsPreHandleKeyboardEvent(event);
+}
+
+bool PeekContents::HandleKeyboardEvent(
+    content::WebContents* source,
+    const input::NativeWebKeyboardEvent& event) {
+  // A shortcut can close Peek and destroy `this` before this returns.
+  return delegate_->OnPeekHandleKeyboardEvent(source, event);
 }
 
 void PeekContents::RunFileChooser(
