@@ -32,6 +32,7 @@
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/site_data/page_specific_site_data_dialog_controller.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "components/split_tabs/split_tab_visual_data.h"
 #include "components/tabs/public/tab_interface.h"
@@ -208,7 +209,7 @@ class PeekControllerImpl::Peek : public PeekContents::Delegate,
     widget_->MakeCloseSynchronous(
         base::BindOnce(&Peek::OnWidgetClosed, weak_factory_.GetWeakPtr()));
     view_ = widget_->SetContentsView(std::make_unique<PeekView>(
-        *this, *controller_->browser_->GetProfile()));
+        *this, *controller_->browser_->GetProfile(), *controller_->browser_));
   }
 
   void RunTask(base::OnceCallback<void(Peek&)> task) {
@@ -335,6 +336,14 @@ bool PeekControllerImpl::Open(content::WebContents& source,
 void PeekControllerImpl::OpenAsTab(content::WebContents& peek_contents) {
   if (Peek* peek = FindPeek(peek_contents)) {
     MoveToTab(*peek);
+  }
+}
+
+void PeekControllerImpl::ShowCookiesDialogInTab(
+    content::WebContents& peek_contents) {
+  if (Peek* peek = FindPeek(peek_contents)) {
+    peek->PostControllerTask(
+        &PeekControllerImpl::MoveToTabAndShowCookiesDialog);
   }
 }
 
@@ -500,6 +509,12 @@ void PeekControllerImpl::MoveToTabOrClose(Peek& peek) {
     return;
   }
   MoveToTab(peek);
+}
+
+void PeekControllerImpl::MoveToTabAndShowCookiesDialog(Peek& peek) {
+  // The dialog is tab-modal.
+  PageSpecificSiteDataDialogController::CreateAndShowForWebContents(
+      MoveToTab(peek));
 }
 
 void PeekControllerImpl::MoveToTabAndExecuteCommand(int command_id,

@@ -55,7 +55,12 @@ source_set("peek") {
   deps = [
     "//brave/browser:tab_helpers_header",
     "//chrome/app:command_ids",
+    "//chrome/browser/ssl",
+    "//chrome/browser/ui/views/page_info",
+    "//chrome/browser/ui/views/site_data",
+    "//components/omnibox/browser:location_bar",
     "//components/prefs",
+    "//components/security_state/core",
     "//content/public/common",
     "//ui/base",
   ]
@@ -137,6 +142,19 @@ source_set("context_menu") {
   ]
 }
 
+# Hooks for the chromium_src override of ChromePageInfoDelegate. Depended on by
+# //brave/browser/ui so the hooks are linked into the browser.
+source_set("page_info") {
+  visibility = [ "//brave/browser/ui" ]
+
+  sources = [ "peek_page_info_hooks.cc" ]
+
+  deps = [
+    ":public",
+    "//content/public/browser",
+  ]
+}
+
 source_set("unit_tests") {
   testonly = true
 
@@ -181,9 +199,12 @@ source_set("browser_tests") {
     "//chrome/browser/ui/tabs:tab_enums",
     "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/page_info",
+    "//chrome/browser/ui/views/site_data",
     "//chrome/common:constants",
     "//chrome/test:test_support",
     "//components/input",
+    "//components/page_info",
     "//components/prefs",
     "//components/security_interstitials/content:security_interstitial_page",
     "//components/security_state/core",

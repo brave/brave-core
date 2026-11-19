@@ -17,6 +17,7 @@
 
 class Profile;
 class ViewShadow;
+class BrowserWindowInterface;
 
 namespace content {
 class WebContents;
@@ -39,6 +40,7 @@ class PeekView : public views::View {
 
  public:
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kCardElementId);
+  DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kSiteInfoButtonElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kOpenAsTabButtonElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kSplitViewButtonElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kCloseButtonElementId);
@@ -54,7 +56,9 @@ class PeekView : public views::View {
     virtual ~Delegate() = default;
   };
 
-  PeekView(Delegate& delegate, Profile& profile);
+  PeekView(Delegate& delegate,
+           Profile& profile,  // TODO: No need to pass Profile.
+           BrowserWindowInterface& browser);
   PeekView(const PeekView&) = delete;
   PeekView& operator=(const PeekView&) = delete;
   ~PeekView() override;
@@ -88,6 +92,9 @@ class PeekView : public views::View {
   views::ImageButton* split_view_button_for_testing() {
     return split_view_button_;
   }
+  views::ImageButton* site_info_button_for_testing() {
+    return site_info_button_;
+  }
   views::Label* title_for_testing() { return title_; }
   views::Label* host_for_testing() { return host_; }
 
@@ -98,6 +105,8 @@ class PeekView : public views::View {
   void OnThemeChanged() override;
 
  private:
+  void ShowPageInfo();
+
   // The card's size in `bounds`.
   gfx::Size GetCardSize(const gfx::Rect& bounds) const;
 
@@ -109,11 +118,13 @@ class PeekView : public views::View {
   bool open_animation_pending_ = false;
 
   const raw_ref<Delegate> delegate_;
+  const raw_ref<BrowserWindowInterface> browser_;
 
   std::unique_ptr<ViewShadow> card_shadow_;
 
   raw_ptr<views::View> scrim_ = nullptr;
   raw_ptr<views::View> card_ = nullptr;
+  raw_ptr<views::ImageButton> site_info_button_ = nullptr;
   raw_ptr<views::ImageView> favicon_ = nullptr;
   raw_ptr<views::Label> title_ = nullptr;
   raw_ptr<views::Label> host_ = nullptr;
