@@ -16,8 +16,9 @@
 #include "ui/views/view.h"
 
 class Profile;
-class ViewShadow;
 class BrowserWindowInterface;
+class PeekShieldsButton;
+class ViewShadow;
 
 namespace content {
 class WebContents;
@@ -41,6 +42,7 @@ class PeekView : public views::View {
  public:
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kCardElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kSiteInfoButtonElementId);
+  DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kShieldsButtonElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kOpenAsTabButtonElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kSplitViewButtonElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kCloseButtonElementId);
@@ -51,6 +53,8 @@ class PeekView : public views::View {
     virtual void OnPeekViewOpenAsTabRequested() = 0;
     // Moves the page into a tab shown in split view with the source tab.
     virtual void OnPeekViewOpenInSplitViewRequested() = 0;
+    // Moves the page into a tab and opens the Shields panel for it.
+    virtual void OnPeekViewShieldsRequested() = 0;
 
    protected:
     virtual ~Delegate() = default;
@@ -95,6 +99,7 @@ class PeekView : public views::View {
   views::ImageButton* site_info_button_for_testing() {
     return site_info_button_;
   }
+  PeekShieldsButton* shields_button_for_testing() { return shields_button_; }
   views::Label* title_for_testing() { return title_; }
   views::Label* host_for_testing() { return host_; }
 
@@ -128,6 +133,7 @@ class PeekView : public views::View {
   raw_ptr<views::ImageView> favicon_ = nullptr;
   raw_ptr<views::Label> title_ = nullptr;
   raw_ptr<views::Label> host_ = nullptr;
+  raw_ptr<PeekShieldsButton> shields_button_ = nullptr;
   raw_ptr<views::ImageButton> open_as_tab_button_ = nullptr;
   raw_ptr<views::ImageButton> split_view_button_ = nullptr;
   raw_ptr<views::ImageButton> close_button_ = nullptr;

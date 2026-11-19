@@ -12,7 +12,11 @@
 #include "base/check_deref.h"
 #include "base/feature_list.h"
 #include "base/memory/weak_ptr.h"
+<<<<<<< HEAD
 #include "brave/browser/ui/peek/peek_contents_features.h"
+    =======
+#include "brave/browser/brave_tab_helpers.h"
+    >>>>>>> e2f5132860 (Show Shields and Wallet for Peek pages)
 #include "brave/components/containers/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/tab_contents/tab_util.h"
@@ -39,33 +43,33 @@
 #include "brave/components/containers/core/common/features.h"
 #endif
 
-namespace {
+    namespace {
 
-web_modal::WebContentsModalDialogManagerDelegate* GetModalDialogDelegate(
-    content::WebContents* web_contents) {
-  auto* manager =
-      web_modal::WebContentsModalDialogManager::FromWebContents(web_contents);
-  return manager ? manager->delegate() : nullptr;
-}
+  web_modal::WebContentsModalDialogManagerDelegate* GetModalDialogDelegate(
+      content::WebContents * web_contents) {
+    auto* manager =
+        web_modal::WebContentsModalDialogManager::FromWebContents(web_contents);
+    return manager ? manager->delegate() : nullptr;
+  }
 
-const content::StoragePartitionConfig& GetStoragePartitionConfig(
-    content::WebContents& web_contents) {
-  return web_contents.GetSiteInstance()
-      ->GetSecurityPrincipal()
-      .GetStoragePartitionConfig();
-}
+  const content::StoragePartitionConfig& GetStoragePartitionConfig(
+      content::WebContents & web_contents) {
+    return web_contents.GetSiteInstance()
+        ->GetSecurityPrincipal()
+        .GetStoragePartitionConfig();
+  }
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
-// Peek must load in the source tab's container, like a link opened in a new
-// tab would.
-std::optional<content::StoragePartitionConfig> GetStoragePartitionToInherit(
-    content::WebContents& source) {
-  if (!base::FeatureList::IsEnabled(containers::features::kContainers)) {
-    return std::nullopt;
+  // Peek must load in the source tab's container, like a link opened in a new
+  // tab would.
+  std::optional<content::StoragePartitionConfig> GetStoragePartitionToInherit(
+      content::WebContents & source) {
+    if (!base::FeatureList::IsEnabled(containers::features::kContainers)) {
+      return std::nullopt;
+    }
+    return containers::MaybeInheritStoragePartition(
+        GetStoragePartitionConfig(source));
   }
-  return containers::MaybeInheritStoragePartition(
-      GetStoragePartitionConfig(source));
-}
 #endif  // BUILDFLAG(ENABLE_CONTAINERS)
 
 }  // namespace
