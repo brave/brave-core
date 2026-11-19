@@ -161,7 +161,12 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
     }
 
     private void updateWebsite(Tab tab) {
-        mOriginInfo = Utils.getOriginInfo(tab.getUrl());
+        WebContents webContents = tab.getWebContents();
+        mOriginInfo =
+                Utils.getOriginInfo(
+                        webContents != null
+                                ? webContents.getMainFrame().getLastCommittedOrigin()
+                                : null);
         mWebSite.setText(Utils.geteTldSpanned(mOriginInfo));
     }
 
