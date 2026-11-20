@@ -1,5 +1,5 @@
 diff --git a/ios/web/js_messaging/web_frame_impl.mm b/ios/web/js_messaging/web_frame_impl.mm
-index b10bc70cf5479c3836d956c5235c736de1015855..e98facbb1ba13037c340682fb3ecae3a2c35e8c7 100644
+index b10bc70cf5479c3836d956c5235c736de1015855..92b01422ae794d5d66705d07708888b0cce01fd6 100644
 --- a/ios/web/js_messaging/web_frame_impl.mm
 +++ b/ios/web/js_messaging/web_frame_impl.mm
 @@ -267,6 +267,11 @@ BrowserState* WebFrameImpl::GetBrowserState() {
@@ -7,8 +7,8 @@ index b10bc70cf5479c3836d956c5235c736de1015855..e98facbb1ba13037c340682fb3ecae3a
  }
  
 +JavaScriptContentWorld* WebFrameImpl::ContentWorldForFrame() {
-+  return JavaScriptFeatureManager::GetContentWorldForBrowserState(
-+      content_world_, GetBrowserState());
++  return JavaScriptFeatureManager::GetContentWorldForWebState(
++      content_world_, GetWebState());
 +}
 +
  bool WebFrameImpl::CallJavaScriptFunctionInContentWorld(
