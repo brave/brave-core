@@ -220,7 +220,6 @@ brave_chrome_browser_deps = [
   "//brave/components/p3a_utils",
   "//brave/components/password_strength_meter:mojom",
   "//brave/components/playlist/core/common/buildflags",
-  "//brave/components/privacy_sandbox",
   "//brave/components/query_filter/browser",
   "//brave/components/query_filter/browser:throttle",
   "//brave/components/query_filter/common",
