@@ -391,12 +391,6 @@
 -RelatedWebsiteSetsSourceTest.RWS_Empty
 -RelatedWebsiteSetsSourceTest.SubsetsAreSorted
 
-# #first-party-sets-sandbox
-# These tests fail because we override PrivacySandboxSettings, specifically
-# BravePrivacySandboxSettings::AreRelatedWebsiteSetsEnabled() returns false.
--FirstPartySetsPolicyServiceFactoryTest.OffTheRecordProfile_DistinctAndDisabled
--FirstPartySetsPolicyServiceTest.*
-
 # #storage-access-blocked
 # This test fails because we change the default for STORAGE_ACCESS to
 # CONTENT_SETTING_BLOCK.
