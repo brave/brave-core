@@ -1,0 +1,29 @@
+diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
+index 9a3372e051c53018e6d6ea578c5c260cf3ed9793..ee25344ad9030bd0a28e1109a8a08faa28362a15 100644
+--- a/chrome/browser/chrome_browser_field_trials.cc
++++ b/chrome/browser/chrome_browser_field_trials.cc
+@@ -96,6 +96,7 @@ void ChromeBrowserFieldTrials::SetUpClientSideFieldTrials(
+     bool has_seed,
+     const variations::EntropyProviders& entropy_providers,
+     base::FeatureList* feature_list) {
++  if (true) return;
+   // Only create the fallback trials if there isn't already a variations seed
+   // being applied. This should occur during first run when first-run variations
+   // isn't supported. It's assumed that, if there is a seed, then it either
+@@ -150,6 +151,7 @@ void ChromeBrowserFieldTrials::RegisterSyntheticTrials() {
+ 
+ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+     base::FeatureList* feature_list) {
++  [&]() -> void {
+   variations::FeatureOverrides feature_overrides(*feature_list);
+ 
+ #if BUILDFLAG(IS_ANDROID)
+@@ -423,4 +425,8 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+     feature_overrides.DisableFeature(blink::features::kTranslationAPI);
+   }
+ #endif  // BUILDFLAG(IS_ANDROID)
++  }();
++  #if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
++  BraveRegisterFeatureOverrides(feature_list);
++  #endif  // BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+ }
