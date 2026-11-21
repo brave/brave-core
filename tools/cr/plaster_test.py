@@ -1715,6 +1715,75 @@ class RewriterFormsTest(unittest.TestCase):
                 '      method_name: Foo\n',
             )
 
+    # The overloads upstream's HorizontalTabStyleViews declares (cr160).
+    _STATIC_OVERLOADS = (
+        'class C {\n'
+        ' public:\n'
+        '  static void PaintSeparators(gfx::Canvas* canvas,\n'
+        '                              const gfx::Rect& bounds);\n'
+        ' protected:\n'
+        '  void PaintSeparators(gfx::Canvas* canvas) const;\n'
+        '};\n'
+    )
+
+    def test_make_virtual_skips_static_overloads(self):
+        result = self._apply(
+            'static_overload.h',
+            self._STATIC_OVERLOADS,
+            'substitutions:\n'
+            '  - description: the static overload is no change\n'
+            '    make_virtual:\n'
+            '      class_name: C\n'
+            '      method_name: PaintSeparators\n',
+        )
+        self.assertEqual(
+            result,
+            self._STATIC_OVERLOADS.replace(
+                '  void PaintSeparators(gfx::Canvas* canvas) const;',
+                '  virtual void PaintSeparators(gfx::Canvas* canvas) const;',
+            ),
+        )
+
+    def test_make_virtual_fails_when_the_only_method_is_static(self):
+        # A static method can't be virtual, so it isn't a match: with no other
+        # method of the name there is nothing to change, and the substitution
+        # fails instead of making the static method virtual.
+        source = (
+            'class C {\n'
+            ' public:\n'
+            '  static void PaintSeparators(gfx::Canvas* canvas);\n'
+            '};\n'
+        )
+        for file, count, error in (
+            ('only_static.h', '', 'Unexpected number of matches (0 vs 1)'),
+            (
+                'only_static_any.h',
+                '    count: 0\n',
+                'Expected at least one match but found none',
+            ),
+        ):
+            with self.subTest(file):
+                with self.assertRaises(plaster.PlasterApplyError) as cm:
+                    self._apply(
+                        file,
+                        source,
+                        'substitutions:\n'
+                        '  - description: nothing here can be virtual\n'
+                        + count
+                        + '    make_virtual:\n'
+                        '      class_name: C\n'
+                        '      method_name: PaintSeparators\n',
+                    )
+                self.assertIn(error, str(cm.exception))
+                self.assertEqual(
+                    (
+                        self.fake_chromium_src.chromium
+                        / 'chrome/common/extensions/api'
+                        / file
+                    ).read_text(),
+                    source,
+                )
+
     def test_make_virtual_skips_defined_function_template_overload(self):
         # Real-world overload set: a plain overload plus a function-template
         # overload (constrained with `requires`) that forwards to it. `virtual`
