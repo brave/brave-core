@@ -36,6 +36,8 @@ source_set("browser_tests") {
     sources += [
       "brave_tab_features_discard_browsertest.cc",
       "brave_tab_features_discard_browsertest.h",
+      "pinned_tab_reset_browsertest.cc",
+      "pinned_tab_reset_browsertest.h",
       "shared_pinned_tab_service_browsertest.cc",
       "shared_pinned_tab_service_browsertest.h",
       "tab_data_browsertest.cc",
@@ -50,6 +52,8 @@ source_set("browser_tests") {
       "//brave/components/resources:scaled_resources",
       "//brave/components/sidebar/browser",
       "//brave/components/sidebar/common",
+      "//chrome/browser/prefs:util",
+      "//chrome/browser/sessions",
       "//chrome/browser/ui:browser_tabrestore",
       "//chrome/browser/ui:browser_tabstrip",
       "//chrome/browser/ui:browser_window_header",
@@ -66,6 +70,8 @@ source_set("browser_tests") {
       "//chrome/browser/ui/views/frame:browser_view_header",
       "//chrome/browser/ui/views/frame:contents_container_view",
       "//chrome/browser/ui/views/frame:contents_web_view",
+      "//chrome/browser/ui/views/frame:vertical_tab_strip_region_view",
+      "//chrome/browser/ui/views/tabs/common:impl",
       "//chrome/common",
       "//chrome/test:test_support",
       "//chrome/test/base:in_process_browser_test",
@@ -79,6 +85,8 @@ source_set("browser_tests") {
       "//components/tabs:public",
       "//net:test_support",
       "//ui/base",
+      "//ui/events",
+      "//ui/views",
       "//url",
     ]
   }
@@ -109,7 +117,10 @@ source_set("browser_tests") {
   }
 
   if (is_mac) {
-    sources += [ "shared_pinned_tab_service_browsertest_mac.mm" ]
+    sources += [
+      "pinned_tab_reset_browsertest_mac.mm",
+      "shared_pinned_tab_service_browsertest_mac.mm",
+    ]
     deps += [ "//chrome/browser/ui/views/frame:browser_native_widget_mac" ]
   }
 }
