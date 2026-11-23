@@ -76,6 +76,7 @@ source_set("browser_tests") {
       "//components/split_tabs",
       "//components/tab_groups",
       "//components/tabs:enum",
+      "//components/tabs:public",
       "//net:test_support",
       "//ui/base",
       "//url",
