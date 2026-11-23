@@ -27,7 +27,10 @@ static_library("psst") {
     "psst_ui_desktop_presenter.cc",
   ]
 
-  public_deps = [ "//ui/web_dialogs" ]
+  public_deps = [
+    "//ui/base/unowned_user_data",
+    "//ui/web_dialogs",
+  ]
 
   deps = [
     "//base",
@@ -109,7 +112,6 @@ source_set("browser_tests") {
     "//base",
     "//brave/browser/psst",
     "//brave/browser/ui",
-    "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/infobars",
     "//brave/browser/ui/webui/psst",
     "//brave/components/brave_shields/content/browser",

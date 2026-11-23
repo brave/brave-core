@@ -1044,6 +1044,7 @@ source_set("ui") {
       "//ui/actions",
       "//ui/base/metadata",
     ]
+    public_deps += [ "//ui/base/unowned_user_data" ]
   }
 
   if (enable_brave_talk) {
@@ -1397,6 +1398,7 @@ source_set("ui") {
       "//components/tabs:public",
       "//components/user_prefs",
     ]
+    public_deps += [ "//ui/base/unowned_user_data" ]
   }
 
   if (toolkit_views) {
