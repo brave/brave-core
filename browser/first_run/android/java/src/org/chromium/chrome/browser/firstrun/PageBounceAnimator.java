@@ -78,12 +78,15 @@ public class PageBounceAnimator {
                 });
     }
 
+    /** Returns whether a page transition, including its bounce, is in progress. */
+    public boolean isRunning() {
+        return (mPageAnimator != null && mPageAnimator.isRunning())
+                || (mBounceAnimator != null && mBounceAnimator.isRunning());
+    }
+
     /** Animates to the target adapter position with a bouncy overshoot. */
     public void animateToPosition(final int targetPosition) {
-        if (mPageAnimator != null && mPageAnimator.isRunning()) {
-            return;
-        }
-        if (mBounceAnimator != null && mBounceAnimator.isRunning()) {
+        if (isRunning()) {
             return;
         }
 
