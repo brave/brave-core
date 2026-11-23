@@ -51,6 +51,7 @@ import org.chromium.chrome.browser.tab_ui.TabContentManager;
 import org.chromium.chrome.browser.tab_ui.TabSwitcher;
 import org.chromium.chrome.browser.tabmodel.TabCreatorManager;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
+import org.chromium.chrome.browser.tasks.tab_management.TabSwitcherBackPressHandlerManager;
 import org.chromium.chrome.browser.tasks.tab_management.vertical_tabs.VerticalTabsActionDelegate;
 import org.chromium.chrome.browser.toolbar.ToolbarHairlineView;
 import org.chromium.chrome.browser.toolbar.ToolbarIntentMetadata;
@@ -135,6 +136,7 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
             Callback<Tab> sendToBackground,
             boolean initializeUiWithIncognitoColors,
             BackPressManager backPressManager,
+            TabSwitcherBackPressHandlerManager dragHandlerManager,
             @Nullable Bundle savedInstanceState,
             @Nullable PersistableBundle persistentState,
             @Nullable MultiInstanceManager multiInstanceManager,
@@ -194,6 +196,7 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
                 sendToBackground,
                 initializeUiWithIncognitoColors,
                 backPressManager,
+                dragHandlerManager,
                 savedInstanceState,
                 persistentState,
                 multiInstanceManager,
