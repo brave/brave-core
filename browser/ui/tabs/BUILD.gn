@@ -62,6 +62,7 @@ source_set("tabs_public") {
     sources += [
       "public/before_unload_ignore_controller.h",
       "public/closing_last_tab_controller.h",
+      "public/pinned_tab_reset_controller.h",
       "public/shared_pinned_tab_exclusion_marker.h",
       "public/tab_cycling_controller.h",
     ]
@@ -70,6 +71,7 @@ source_set("tabs_public") {
       "//content/public/browser",
       "//ui/events",
       "//ui/views",
+      "//url",
     ]
   }
 }
@@ -82,6 +84,7 @@ if (!is_android) {
       "before_unload_ignore_controller.cc",
       "brave_tab_features.cc",
       "closing_last_tab_controller.cc",
+      "pinned_tab_reset_controller.cc",
       "shared_pinned_tab_exclusion_marker.cc",
       "shared_pinned_tab_utils.cc",
       "tab_cycling_controller.cc",
@@ -100,6 +103,7 @@ if (!is_android) {
       "//brave/browser/new_tab",
       "//brave/browser/onboarding",
       "//brave/browser/serp_metrics",
+      "//brave/browser/sessions",
       "//brave/browser/ui:brave_tab_prefs",
       "//brave/browser/ui:ui_features",
       "//brave/browser/ui/focus_mode",
@@ -118,6 +122,7 @@ if (!is_android) {
       "//brave/components/web_discovery/buildflags",
       "//chrome/browser/content_settings:content_settings_factory",
       "//chrome/browser/profiles",
+      "//chrome/browser/sessions",
       "//chrome/browser/ui:browser_commands",
       "//chrome/browser/ui:browser_tabstrip",
       "//chrome/browser/ui:ui_features",
@@ -132,7 +137,11 @@ if (!is_android) {
       "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/browser/ui/thumbnails",
       "//components/prefs",
+      "//components/sessions",
+      "//components/tabs:public",
+      "//content/public/browser",
       "//third_party/widevine/cdm:buildflags",
+      "//ui/base",
     ]
 
     if (enable_ai_chat) {
