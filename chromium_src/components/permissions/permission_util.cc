@@ -19,82 +19,8 @@
 
 #define PermissionUtil PermissionUtil_ChromiumImpl
 
-// CHROMIUM_SRC_INTERNAL_USE
-#define BRAVE_WALLET_UMA_CASES      \
-  case RequestType::kBraveEthereum: \
-  case RequestType::kBraveSolana:   \
-  case RequestType::kBraveCardano:  \
-  case RequestType::kBravePolkadot:
-
-// Since we don't do UMA just reuse an existing UMA type instead of adding one.
-#define BRAVE_GET_UMA_VALUE_FOR_REQUEST_TYPE      \
-  case RequestType::kWidevine:                    \
-    BRAVE_WALLET_UMA_CASES                        \
-  case RequestType::kBraveGoogleSignInPermission: \
-  case RequestType::kBraveOnDeviceSpeechModel:    \
-  case RequestType::kBraveOpenAIChat:             \
-    return RequestTypeForUma::PERMISSION_VR;
-
-// These requests may be batched together, so we must handle them explicitly as
-// GetUmaValueForMultipleRequests expects only a few specific request types to
-// be batched.
-#define BRAVE_GET_UMA_VALUE_FOR_REQUESTS              \
-  if (first_request >= RequestType::kBraveMinValue && \
-      first_request <= RequestType::kBraveMaxValue) { \
-    return GetUmaValueForRequestType(first_request);  \
-  }
-
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-// CHROMIUM_SRC_INTERNAL_USE
-#define BRAVE_WALLET_PERMISSION_TYPE_CASES      \
-  case PermissionType::BRAVE_ETHEREUM:          \
-    return ContentSettingsType::BRAVE_ETHEREUM; \
-  case PermissionType::BRAVE_SOLANA:            \
-    return ContentSettingsType::BRAVE_SOLANA;   \
-  case PermissionType::BRAVE_CARDANO:           \
-    return ContentSettingsType::BRAVE_CARDANO;  \
-  case PermissionType::BRAVE_POLKADOT:          \
-    return ContentSettingsType::BRAVE_POLKADOT;
-#else
-// CHROMIUM_SRC_INTERNAL_USE
-#define BRAVE_WALLET_PERMISSION_TYPE_CASES \
-  case PermissionType::BRAVE_ETHEREUM:     \
-  case PermissionType::BRAVE_SOLANA:       \
-  case PermissionType::BRAVE_CARDANO:      \
-  case PermissionType::BRAVE_POLKADOT:     \
-    break;
-#endif
-
-#define PERMISSION_UTIL_PERMISSION_TYPE_TO_CONTENT_SETTINGS_TYPE \
-  case PermissionType::BRAVE_ADS:                                \
-    return ContentSettingsType::BRAVE_ADS;                       \
-  case PermissionType::BRAVE_TRACKERS:                           \
-    return ContentSettingsType::BRAVE_TRACKERS;                  \
-  case PermissionType::BRAVE_HTTP_UPGRADABLE_RESOURCES:          \
-    return ContentSettingsType::BRAVE_HTTP_UPGRADABLE_RESOURCES; \
-  case PermissionType::BRAVE_FINGERPRINTING_V2:                  \
-    return ContentSettingsType::BRAVE_FINGERPRINTING_V2;         \
-  case PermissionType::BRAVE_SHIELDS:                            \
-    return ContentSettingsType::BRAVE_SHIELDS;                   \
-  case PermissionType::BRAVE_REFERRERS:                          \
-    return ContentSettingsType::BRAVE_REFERRERS;                 \
-  case PermissionType::BRAVE_COOKIES:                            \
-    return ContentSettingsType::BRAVE_COOKIES;                   \
-  case PermissionType::BRAVE_SPEEDREADER:                        \
-    return ContentSettingsType::BRAVE_SPEEDREADER;               \
-  case PermissionType::BRAVE_GOOGLE_SIGN_IN:                     \
-    return ContentSettingsType::BRAVE_GOOGLE_SIGN_IN;            \
-  case PermissionType::BRAVE_OPEN_AI_CHAT:                       \
-    return ContentSettingsType::BRAVE_OPEN_AI_CHAT;              \
-    BRAVE_WALLET_PERMISSION_TYPE_CASES
-
 #include <components/permissions/permission_util.cc>
 #undef PermissionUtil
-#undef BRAVE_GET_UMA_VALUE_FOR_REQUEST_TYPE
-#undef BRAVE_WALLET_UMA_CASES
-#undef BRAVE_GET_UMA_VALUE_FOR_REQUESTS
-#undef PERMISSION_UTIL_PERMISSION_TYPE_TO_CONTENT_SETTINGS_TYPE
-#undef BRAVE_WALLET_PERMISSION_TYPE_CASES
 
 namespace permissions {
 
