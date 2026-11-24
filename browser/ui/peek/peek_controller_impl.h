@@ -7,6 +7,7 @@
 #define BRAVE_BROWSER_UI_PEEK_PEEK_CONTROLLER_IMPL_H_
 
 #include <memory>
+#include <vector>
 
 #include "base/memory/raw_ref.h"
 #include "base/scoped_observation.h"
@@ -30,8 +31,8 @@ class Widget;
 // contents area. A separate widget is needed because views can't paint above
 // the native web contents view on every platform.
 //
-// One Peek is open at a time, over the active tab. It goes when another tab
-// is activated.
+// Each tab can have one Peek. Only the active tab's is shown; the others are
+// hidden, with their pages kept, until their tab is active again.
 class PeekControllerImpl : public PeekController,
                            public TabStripModelObserver,
                            public views::ViewObserver,
@@ -46,6 +47,8 @@ class PeekControllerImpl : public PeekController,
   // The active tab's Peek view and widget.
   PeekView* peek_view_for_testing();
   views::Widget* widget_for_testing();
+  // The contents of `tab`'s Peek, shown or hidden.
+  content::WebContents* GetWebContentsForTesting(tabs::TabInterface& tab);
 
   // PeekController:
   bool CanOpenFrom(content::WebContents* source) override;
@@ -72,6 +75,13 @@ class PeekControllerImpl : public PeekController,
  private:
   class Peek;
 
+  Peek* GetActivePeek() const;
+  Peek* FindPeek(const tabs::TabInterface& source_tab) const;
+  Peek* FindPeek(const content::WebContents& peek_contents) const;
+
+  // Shows the active tab's Peek, if it has one, and hides the others.
+  void UpdateVisibility();
+
   // Destroys `peek` and its page.
   void ClosePeek(Peek& peek);
 
@@ -80,7 +90,7 @@ class PeekControllerImpl : public PeekController,
   const raw_ref<BrowserWindowInterface> browser_;
   const raw_ref<BrowserView> browser_view_;
 
-  std::unique_ptr<Peek> peek_;
+  std::vector<std::unique_ptr<Peek>> peeks_;
 
   base::ScopedObservation<views::View, views::ViewObserver>
       contents_area_observation_{this};
