@@ -56,6 +56,7 @@ source_set("internal") {
   if (!is_android) {
     deps += [
       "//brave/browser/ui/focus_mode",
+      "//brave/browser/ui/peek",
       "//brave/browser/ui/screenshot",
       "//brave/browser/ui/tabs:tab_menu",
       "//brave/browser/ui/tabs:tabs_public",
