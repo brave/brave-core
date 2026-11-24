@@ -27,8 +27,9 @@ by the image's builder. The chosen SSH mounts persist for the container's
 lifetime. Probe containers are removed immediately after checking the agent.
 
 The container enables GitHub SSH authentication and SSH commit signing using
-that identity. Supply a Git user name and email before committing, and register
-the selected public key with GitHub as a signing key for verified signatures.
+that identity, and copies the host's Git user.name and user.email, which must be
+set. Register the selected public key with GitHub as a signing key for verified
+signatures.
 The container requires /dev/fuse, SYS_ADMIN, and an unconfined AppArmor profile
 for the Windows SDK hook. It keeps the image's checkout unchanged and does not
 fetch refs, synchronize sources, or run builds. Failed setup retains the
@@ -473,12 +474,43 @@ def verify_ssh_mounts(docker, identifier, ssh_key, *, env=None):
             )
 
 
+def git_identity():
+    """Return the host's Git user name and email for container commits."""
+    identity = []
+    for key in ("user.name", "user.email"):
+        result = subprocess.run(
+            ["git", "config", "--get", key],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            check=False,
+        )
+        value = result.stdout.strip()
+        if result.returncode != 0 or not value:
+            raise RuntimeError(
+                f"Host Git {key} is not set; configure it before creating "
+                "a container"
+            )
+        identity.append(value)
+    return tuple(identity)
+
+
 def configure_ssh(
-    docker, identifier, ssh_key=None, *, env=None, agent_key=None
+    docker,
+    identifier,
+    ssh_key=None,
+    *,
+    env=None,
+    agent_key=None,
+    identity=None,
 ):
-    """Configure authentication and signing without changing SSH mounts."""
+    """Configure authentication, signing, and the host's Git identity.
+
+    SSH mounts are not changed.
+    """
     if ssh_key is not None:
         verify_ssh_mounts(docker, identifier, ssh_key, env=env)
+    name, email = identity or git_identity()
     script = '''set -euo pipefail
 if [ "${SSH_AUTH_SOCK:-}" = "$3" ]; then
   if [ ! -s "$4" ]; then
@@ -495,6 +527,8 @@ fi
 git config --global gpg.format ssh
 git config --global commit.gpgsign true
 git config --global url."ssh://git@github.com".insteadOf https://github.com
+git config --global user.name "$6"
+git config --global user.email "$7"
 '''
     subprocess.run(
         [
@@ -513,6 +547,8 @@ git config --global url."ssh://git@github.com".insteadOf https://github.com
             SSH_AGENT,
             SSH_AGENT_KEY,
             AGENT_SSH_COMMAND,
+            name,
+            email,
         ],
         check=True,
         env=env,
@@ -536,6 +572,7 @@ def create_container(docker, env, name, image_info, ssh_key=None, labels=()):
     passed through without interpreting checkout refs or changing sources.
     """
     certificate, key = credentials()
+    identity = git_identity()
     agent = find_ssh_agent(docker, env, image_info) if ssh_key is None else None
     if agent:
         source, public_key = agent
@@ -592,9 +629,15 @@ def create_container(docker, env, name, image_info, ssh_key=None, labels=()):
     start_container(docker, env, name)
     configure_toolchain([docker], env, name)
     if agent:
-        configure_ssh([docker], name, env=env, agent_key=public_key + "\n")
+        configure_ssh(
+            [docker],
+            name,
+            env=env,
+            agent_key=public_key + "\n",
+            identity=identity,
+        )
     else:
-        configure_ssh([docker], name, ssh_key, env=env)
+        configure_ssh([docker], name, ssh_key, env=env, identity=identity)
     print(
         "SSH mode: " + ("forwarded agent" if agent else "direct key mounts"),
         flush=True,
