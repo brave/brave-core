@@ -140,7 +140,6 @@ source_set("browser_tests") {
     ":peek",
     "//base",
     "//base/test:test_support",
-    "//brave/browser/ui/peek",
     "//brave/components/containers/buildflags",
     "//chrome/app:command_ids",
     "//chrome/browser",

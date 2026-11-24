@@ -7,7 +7,6 @@
 #define BRAVE_BROWSER_UI_PEEK_PEEK_CONTROLLER_IMPL_H_
 
 #include <memory>
-#include <vector>
 
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
@@ -78,10 +77,6 @@ class PeekControllerImpl : public PeekController,
  private:
   class Peek;
 
-  Peek* GetActivePeek() const;
-  Peek* FindPeek(const tabs::TabInterface& source_tab) const;
-  Peek* FindPeek(const content::WebContents& peek_contents) const;
-
   // Destroys `peek` and its page.
   void ClosePeek(Peek& peek);
 
@@ -96,8 +91,6 @@ class PeekControllerImpl : public PeekController,
       contents_area_observation_{this};
   base::ScopedObservation<views::Widget, views::WidgetObserver>
       browser_widget_observation_{this};
-
-  base::WeakPtrFactory<PeekControllerImpl> weak_factory_{this};
 };
 
 #endif  // BRAVE_BROWSER_UI_PEEK_PEEK_CONTROLLER_IMPL_H_

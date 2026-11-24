@@ -107,13 +107,10 @@ class PeekControllerImpl::Peek : public PeekContents::Delegate,
 
   content::KeyboardEventProcessingResult OnPeekContentsPreHandleKeyboardEvent(
       const input::NativeWebKeyboardEvent& event) override {
-    if (event.GetType() == blink::WebInputEvent::Type::kRawKeyDown) {
-      if (view_->AcceleratorPressed(
-              ui::GetAcceleratorFromNativeWebKeyboardEvent(event))) {
-        return content::KeyboardEventProcessingResult::HANDLED;
-      }
-
-      return content::KeyboardEventProcessingResult::NOT_HANDLED;
+    if (event.GetType() == blink::WebInputEvent::Type::kRawKeyDown &&
+        view_->AcceleratorPressed(
+            ui::GetAcceleratorFromNativeWebKeyboardEvent(event))) {
+      return content::KeyboardEventProcessingResult::HANDLED;
     }
 
     return content::KeyboardEventProcessingResult::NOT_HANDLED;
