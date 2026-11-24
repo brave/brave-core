@@ -1546,6 +1546,7 @@ source_set("browser_tests") {
 
     sources = [
       "brave_browser_browsertest.cc",
+      "download_file_picker_title_browsertest.cc",
       "relaunch_to_update_browsertest.cc",
       "views/frame/brave_system_menu_model_builder_browsertest.cc",
       "views/overlay/brave_video_overlay_window_views_bounds_browsertest.cc",
@@ -1577,9 +1578,11 @@ source_set("browser_tests") {
       "//chrome/browser/ui/webui_browser",
       "//chrome/common:chrome_features",
       "//chrome/test:test_support",
+      "//chrome/test/base:chrome_test_utils",
       "//chrome/test/base:in_process_browser_test",
       "//chrome/test/base:platform_browser_test",
       "//chrome/test/base:ui_test_utils",
+      "//components/download/public/common:public",
       "//components/javascript_dialogs",
       "//components/optimization_guide/core:features",
       "//components/optimization_guide/optimization_guide_internals/webui:url_constants",
@@ -1590,6 +1593,9 @@ source_set("browser_tests") {
       "//ui/base/mojom",
       "//ui/display",
       "//ui/gfx/geometry",
+      "//ui/shell_dialogs",
+      "//ui/shell_dialogs:test_support",
+      "//url",
     ]
 
     if (enable_sparkle) {
