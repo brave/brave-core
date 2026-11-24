@@ -108,19 +108,10 @@ mounts and GitHub repository access:
   '
 ```
 
-For commits, supply your Git identity from the host checkout. SSH signing is
-already configured by the helper; register the selected public key with GitHub
-as a signing key for verified signatures:
-
-```bash
-brave_git_name=$(git config user.name)
-brave_git_email=$(git config user.email)
-"${brave_docker[@]}" exec --workdir /workspace/src/brave \
-  "$brave_container" git config --global user.name "$brave_git_name"
-"${brave_docker[@]}" exec --workdir /workspace/src/brave \
-  "$brave_container" git config --global user.email "$brave_git_email"
-
-```
+The helper copies `user.name` and `user.email` from the host checkout's Git
+configuration, and fails before creating the container if either is unset. SSH
+signing is also configured; register the selected public key with GitHub as a
+signing key for verified signatures.
 
 The checkout initially contains the image's ref. If you select a different ref,
 synchronize all the platforms baked into the image so sync keeps their cached
