@@ -8,6 +8,7 @@
 #include "base/feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "chrome/browser/ui/tabs/features.h"
+#include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 
 #include <chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc>
@@ -45,6 +46,12 @@ void VerticalTabStripStateControllerImpl::OnCollapsedStatePrefChanged() {
     return;
   }
   RequestCollapse(collapsed);
+}
+
+bool VerticalTabStripStateControllerImpl::IsToggleButtonHidden() const {
+  return pref_service_->FindPreference(
+             brave_tabs::kVerticalTabsShowToggleButton) &&
+         !pref_service_->GetBoolean(brave_tabs::kVerticalTabsShowToggleButton);
 }
 
 }  // namespace tabs
