@@ -201,6 +201,7 @@ class SSHCredentialTests(unittest.TestCase):
                 agent_key=signing_key.with_suffix(".pub").read_text()
                 if agent
                 else None,
+                identity=("Signing Test", "signing-test"),
             )
         repo = self.root / "repository"
         subprocess.run(
@@ -211,10 +212,6 @@ class SSHCredentialTests(unittest.TestCase):
                 "git",
                 "-C",
                 str(repo),
-                "-c",
-                "user.name=Signing Test",
-                "-c",
-                "user.email=signing-test",
                 "commit",
                 "--allow-empty",
                 "-qm",
@@ -245,12 +242,41 @@ class SSHCredentialTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Good", result.stderr)
+        author = subprocess.run(
+            ["git", "-C", str(repo), "log", "-1", "--format=%an <%ae>"],
+            text=True,
+            stdout=subprocess.PIPE,
+            env=environment,
+            check=True,
+        )
+        self.assertEqual(author.stdout.strip(), "Signing Test <signing-test>")
 
     def test_direct_key_enables_verifiable_commit_signing(self):
         self.check_signing()
 
     def test_forwarded_agent_signs_without_mounted_private_key(self):
         self.check_signing(agent=True)
+
+    def test_git_identity_is_read_from_host(self):
+        environment = dict(
+            os.environ,
+            GIT_CONFIG_GLOBAL=str(self.root / "gitconfig"),
+            GIT_CONFIG_NOSYSTEM="1",
+        )
+        self.enterContext(patch.dict(os.environ, environment, clear=True))
+        self.enterContext(contextlib.chdir(self.root))
+        with self.assertRaisesRegex(RuntimeError, "user.name is not set"):
+            container_tools.git_identity()
+        for key, value in (
+            ("user.name", "Host User"),
+            ("user.email", "host@example.com"),
+        ):
+            subprocess.run(
+                ["git", "config", "--global", key, value], check=True
+            )
+        self.assertEqual(
+            container_tools.git_identity(), ("Host User", "host@example.com")
+        )
 
 
 class AgentDetectionTests(unittest.TestCase):
@@ -415,6 +441,12 @@ class ContainerCreationTests(unittest.TestCase):
         self.configure = self.enterContext(
             patch.object(container_tools, "configure_ssh")
         )
+        self.identity = ("Host User", "host@example.com")
+        self.git_identity = self.enterContext(
+            patch.object(
+                container_tools, "git_identity", return_value=self.identity
+            )
+        )
         self.run = self.enterContext(
             patch.object(
                 container_tools.subprocess,
@@ -463,7 +495,11 @@ class ContainerCreationTests(unittest.TestCase):
             )
         )
         self.configure.assert_called_once_with(
-            ["docker"], "development", self.key, env=self.environment
+            ["docker"],
+            "development",
+            self.key,
+            env=self.environment,
+            identity=self.identity,
         )
         self.agent.assert_not_called()
 
@@ -487,6 +523,7 @@ class ContainerCreationTests(unittest.TestCase):
             "development",
             env=self.environment,
             agent_key="ssh-ed25519 AAAA\n",
+            identity=self.identity,
         )
 
     def test_no_agent_falls_back_to_configured_key(self):
@@ -498,8 +535,21 @@ class ContainerCreationTests(unittest.TestCase):
         )
         self.resolve.assert_called_once_with(None)
         self.configure.assert_called_once_with(
-            ["docker"], "development", self.key, env=self.environment
+            ["docker"],
+            "development",
+            self.key,
+            env=self.environment,
+            identity=self.identity,
         )
+
+    def test_missing_git_identity_stops_before_creation(self):
+        self.git_identity.side_effect = RuntimeError("user.email is not set")
+        with self.assertRaisesRegex(RuntimeError, "user.email"):
+            container_tools.create_container(
+                "docker", self.environment, "development", self.image, self.key
+            )
+        self.run.assert_not_called()
+        self.configure.assert_not_called()
 
     def test_missing_ssh_file_stops_before_creation(self):
         self.files.side_effect = RuntimeError("missing SSH file")
