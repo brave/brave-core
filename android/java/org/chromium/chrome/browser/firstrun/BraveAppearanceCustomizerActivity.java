@@ -5,6 +5,7 @@
 package org.chromium.chrome.browser.firstrun;
 
 import android.content.Intent;
+import android.widget.Button;
 
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -18,11 +19,11 @@ import org.chromium.chrome.browser.profiles.ProfileProvider;
 /**
  * Activity started from the first run onboarding to customize the appearance of Brave, one step per
  * page of {@link AppearanceCustomizerAdapter}. Finishing the last step applies the customization
- * steps, tapping close returns to the onboarding without changes.
+ * steps and moves the onboarding to its next step, tapping close returns to the onboarding without
+ * changes.
  */
 @NullMarked
-public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivity
-        implements AppearanceCustomizerAdapter.AppearanceCustomizerListener {
+public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivity {
 
     @Override
     protected void triggerLayoutInflation() {
@@ -30,16 +31,33 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
 
         findViewById(R.id.appearance_customizer_close).setOnClickListener(view -> finish());
 
+        final AppearanceCustomizerAdapter adapter = new AppearanceCustomizerAdapter();
         final ViewPager2 pager = findViewById(R.id.appearance_customizer_pager);
         pager.setUserInputEnabled(false);
-        pager.setAdapter(new AppearanceCustomizerAdapter(new PageBounceAnimator(pager), this));
+        pager.setAdapter(adapter);
+        final PageBounceAnimator pageBounceAnimator = new PageBounceAnimator(pager);
+
+        final Button next = findViewById(R.id.appearance_customizer_next);
+        next.setClipToOutline(true);
+        next.setText(adapter.getButtonText(0));
+        next.setOnClickListener(
+                view -> {
+                    // Return early if the animation is still running.
+                    if (pageBounceAnimator.isRunning()) {
+                        return;
+                    }
+                    final int nextPosition = pager.getCurrentItem() + 1;
+                    if (nextPosition == adapter.getItemCount()) {
+                        // Tells the onboarding to move past its customize step.
+                        setResult(RESULT_OK);
+                        finish();
+                        return;
+                    }
+                    next.setText(adapter.getButtonText(nextPosition));
+                    pageBounceAnimator.animateToPosition(nextPosition);
+                });
 
         onInitialLayoutInflationComplete();
-    }
-
-    @Override
-    public void onCustomizationFinished() {
-        finish();
     }
 
     @Override

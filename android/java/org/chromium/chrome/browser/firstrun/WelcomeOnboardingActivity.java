@@ -26,9 +26,12 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.Guideline;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.android.installreferrer.api.InstallReferrerClient;
@@ -111,6 +114,15 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     private ViewPager2 mOnboardingPager;
 
     private PageBounceAnimator mPageBounceAnimator;
+
+    private final ActivityResultLauncher<Intent> mAppearanceCustomizerLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK) {
+                            showStepAfterAppearanceCustomizer();
+                        }
+                    });
 
     private SpannableString mWdpLearnMore;
 
@@ -610,7 +622,25 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void onOpenAppearanceCustomizer() {
-        startActivity(new Intent(this, BraveAppearanceCustomizerActivity.class));
+        mAppearanceCustomizerLauncher.launch(
+                new Intent(this, BraveAppearanceCustomizerActivity.class));
+    }
+
+    /** Moves past the customize step without animating, as it is hidden behind the customizer. */
+    private void showStepAfterAppearanceCustomizer() {
+        final RecyclerView.Adapter<?> adapter = mOnboardingPager.getAdapter();
+        if (adapter == null) {
+            // Recreated while the customizer was open and finishNativeInitialization() has not set
+            // the adapter yet, so move the page it is going to restore instead.
+            mRestoredPageIndex++;
+            return;
+        }
+        final int nextPosition = mOnboardingPager.getCurrentItem() + 1;
+        if (nextPosition < adapter.getItemCount()) {
+            mOnboardingPager.setCurrentItem(nextPosition, false);
+        } else {
+            finalStep();
+        }
     }
 
     @Override

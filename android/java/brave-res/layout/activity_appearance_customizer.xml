@@ -41,6 +41,17 @@
         android:layout_height="0dp"
         android:layout_marginTop="4dp"
         app:layout_constraintTop_toBottomOf="@+id/appearance_customizer_title"
+        app:layout_constraintBottom_toTopOf="@+id/appearance_customizer_next"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/appearance_customizer_next"
+        style="@style/LargeFilledButton"
+        android:layout_width="0dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginVertical="@dimen/onboarding_buttons_vertical_margin"
+        app:layout_constraintTop_toBottomOf="@+id/appearance_customizer_pager"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
