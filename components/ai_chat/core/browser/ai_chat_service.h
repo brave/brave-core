@@ -50,6 +50,7 @@
 #include "mojo/public/cpp/bindings/receiver_set.h"
 #include "mojo/public/cpp/bindings/remote_set.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "url/gurl.h"
 
 namespace syncer {
 class DataTypeControllerDelegate;
@@ -72,6 +73,7 @@ class ModelService;
 class TabTrackerService;
 class AIChatMetrics;
 class MemoryStorageTool;
+class WorkspaceDataDeleter;
 
 bool CanAssociateContent(AssociatedContentDelegate* delegate);
 
@@ -350,6 +352,17 @@ class AIChatService : public KeyedService,
     workspace_content_restorer_ = std::move(workspace_content_restorer);
   }
 
+  // Takes ownership of the deleter of workspaces' stored data, which is told
+  // whenever conversations stop referencing workspaces.
+  void SetWorkspaceDataDeleter(std::unique_ptr<WorkspaceDataDeleter> deleter);
+
+  // Runs |callback| with the workspace URLs referenced by any conversation:
+  // those persisted, read after every database write already requested, and
+  // those in memory when the read completes. Without a database, it runs
+  // straight away with the in-memory ones.
+  void GetReferencedWorkspaceUrls(
+      base::OnceCallback<void(base::flat_set<GURL>)> callback);
+
  private:
   // Key is uuid
   using ConversationMap =
@@ -440,7 +453,10 @@ class AIChatService : public KeyedService,
   void OnPremiumStatusReceived(GetPremiumStatusCallback callback,
                                mojom::PremiumStatus status,
                                mojom::PremiumInfoPtr info);
-  void OnDataDeletedForDisabledStorage(bool success);
+  // |deleted_workspace_urls| are those the deleted data referenced, or
+  // std::nullopt if the deletion failed.
+  void OnDataDeletedForDisabledStorage(
+      std::optional<base::flat_set<GURL>> deleted_workspace_urls);
   mojom::ServiceStatePtr BuildState();
   void OnStateChanged();
   void OnSkillsChanged();
@@ -472,8 +488,30 @@ class AIChatService : public KeyedService,
   // else kCompletedNotViewed.
   void MaybeMarkGenerationComplete(const std::string& conversation_uuid);
   // DeleteConversation() without OnConversationListChanged(), for callers that
-  // delete several conversations and then send the list once.
-  void DeleteConversationWithoutNotifyingList(const std::string& id);
+  // delete several conversations and then send the list once. Returns the
+  // workspace URLs the deleted conversation referenced.
+  base::flat_set<GURL> DeleteConversationWithoutNotifyingList(
+      const std::string& id);
+
+  // Returns the workspace URLs referenced by conversation |id|, from both its
+  // metadata and, if loaded, its live associated content.
+  base::flat_set<GURL> GetWorkspaceUrlsForConversation(
+      const std::string& id) const;
+  // Returns the workspace URLs referenced by any in-memory conversation.
+  base::flat_set<GURL> GetInMemoryWorkspaceUrls() const;
+  // Has the WorkspaceDataDeleter, if any, delete the data of every workspace
+  // in |disassociated_workspace_urls| that no conversation references any
+  // more. Call once any database deletion the removal of the conversations
+  // that referenced them needs has been requested.
+  void DeleteWorkspacesIfUnreferenced(
+      base::flat_set<GURL> disassociated_workspace_urls);
+  // Called once every persisted conversation was deleted.
+  // |disassociated_workspace_urls| are those of the in-memory conversations
+  // deleted along with them, and |deleted_workspace_urls| those the deleted
+  // data referenced, or std::nullopt if the deletion failed.
+  void OnAllConversationsDeleted(
+      base::flat_set<GURL> disassociated_workspace_urls,
+      std::optional<base::flat_set<GURL>> deleted_workspace_urls);
   void ShowCompletionNotification(const std::string& uuid, bool needs_approval);
 
   raw_ptr<ModelService> model_service_;
@@ -595,6 +633,8 @@ class AIChatService : public KeyedService,
   std::unique_ptr<NotificationDelegate> notification_delegate_;
   // Conversations we've shown a notification for.
   base::flat_set<std::string> notified_conversations_;
+
+  std::unique_ptr<WorkspaceDataDeleter> workspace_data_deleter_;
 
   base::WeakPtrFactory<AIChatService> weak_ptr_factory_{this};
 };
