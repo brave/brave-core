@@ -1,0 +1,32 @@
+diff --git a/components/android_autofill/browser/android_autofill_manager.h b/components/android_autofill/browser/android_autofill_manager.h
+index 66458efdbb101a166bc079de0510f9e5016a53fc..ab86ee171d431434d0894ed1cd0329bb539c3cef 100644
+--- a/components/android_autofill/browser/android_autofill_manager.h
++++ b/components/android_autofill/browser/android_autofill_manager.h
+@@ -75,14 +75,12 @@ class AndroidAutofillManager : public AutofillManager,
+   CreditCardAccessManager* GetCreditCardAccessManager() override;
+   const CreditCardAccessManager* GetCreditCardAccessManager() const override;
+ 
+-  bool has_server_prediction(FormGlobalId form) const {
+-    return forms_with_server_predictions_.contains(form);
+-  }
++  bool has_server_prediction(FormGlobalId form) const override;
+ 
+   // Records that autofill suggestions were displayed for `field_id` in
+   // `form_id`.
+   void OnDidShowSuggestions(const FormGlobalId& form_id,
+-                            const FieldGlobalId& field_id);
++                            const FieldGlobalId& field_id) override;
+   // Send the |form| to the renderer for the specified |action|.
+   //
+   // |triggered_origin| is the origin of the field from which the autofill is
+@@ -92,6 +90,10 @@ class AndroidAutofillManager : public AutofillManager,
+                          FormData form,
+                          const url::Origin& triggered_origin);
+ 
++  void ApplyPlatformAutofillFill(
++      FormData form,
++      const url::Origin& triggered_origin) override;
++
+  protected:
+   void Reset() override;
+ 

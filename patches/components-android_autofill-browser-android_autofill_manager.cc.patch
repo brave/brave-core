@@ -1,0 +1,21 @@
+diff --git a/components/android_autofill/browser/android_autofill_manager.cc b/components/android_autofill/browser/android_autofill_manager.cc
+index 942bbb639eecebba8c8b9a6e8467eae9ed33105c..1e310967cbaa0b8d16f26184d4fd8fc200a2ec77 100644
+--- a/components/android_autofill/browser/android_autofill_manager.cc
++++ b/components/android_autofill/browser/android_autofill_manager.cc
+@@ -512,4 +512,16 @@ AndroidAutofillManager::FindCachedPasswordForm(
+   return it->second.get();
+ }
+ 
++bool AndroidAutofillManager::has_server_prediction(
++    FormGlobalId form) const {
++  return forms_with_server_predictions_.contains(form);
++}
++
++void AndroidAutofillManager::ApplyPlatformAutofillFill(
++    FormData form,
++    const url::Origin& triggered_origin) {
++  FillOrPreviewForm(mojom::ActionPersistence::kFill, std::move(form),
++                    triggered_origin);
++}
++
+ }  // namespace autofill

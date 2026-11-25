@@ -1,0 +1,16 @@
+diff --git a/components/autofill/core/browser/foundations/browser_autofill_manager.h b/components/autofill/core/browser/foundations/browser_autofill_manager.h
+index 7036585be6cb9a596999346fa41f7a25ad8104ac..8a8f2c4d021ab84cbb9c9387e303a77bfc1988bb 100644
+--- a/components/autofill/core/browser/foundations/browser_autofill_manager.h
++++ b/components/autofill/core/browser/foundations/browser_autofill_manager.h
+@@ -362,6 +362,11 @@ class BrowserAutofillManager : public AutofillManager {
+   autofill_metrics::FormEventLoggerBase* GetEventFormLogger(
+       const AutofillField& field);
+ 
++  #if BUILDFLAG(IS_ANDROID)
++  void ApplyPlatformAutofillFill(FormData form,
++                                 const url::Origin& triggered_origin) override;
++  #endif  // BUILDFLAG(IS_ANDROID)
++
+  protected:
+   // Returns the card image for `credit_card`. If the `credit_card` has a card
+   // art image linked, prefer it. Otherwise fall back to the network icon.

@@ -1,0 +1,59 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Hold a second AutofillProvider used only to query the OS/platform
+      autofill framework as a fallback when Brave's own password manager has
+      no local credential. Kept separate from mAutofillProvider so the
+      exclusive "Autofill settings" (providesAutofillStructure) mode is
+      untouched by this.
+    add_after_line:
+      line: '@Nullable AutofillProvider mAutofillProvider;'
+      code: |2-
+            @Nullable AutofillProvider mBraveOsCredentialAutofillProvider;
+
+  - description: |-
+      Lazily create the fallback AutofillProvider. If platform-autofill mode
+      is already active, its provider is reused instead of creating a second
+      one. Called from native when Brave's password manager has no local
+      credential for the focused form.
+    add_before_line:
+      line: 'private void maybeLogAutofillProviderDoesntUseVirtualStructureMetric() {'
+      code: |2-
+            @CalledByNative
+            private void ensureAutofillProviderForOsCredentialFallback() {
+                // TODO(crbug.com/TODO): Remove once verified working on-device.
+                Log.e(TAG, "BraveOsCredentialFallback: ensureAutofillProviderForOsCredentialFallback called, "
+                        + "mAutofillProvider=" + mAutofillProvider
+                        + " mBraveOsCredentialAutofillProvider=" + mBraveOsCredentialAutofillProvider);
+                if (mAutofillProvider != null || mBraveOsCredentialAutofillProvider != null) {
+                    return;
+                }
+                WebContents webContents = getWebContents();
+                if (webContents == null || mContentView == null || !isInitialized()) {
+                    Log.e(TAG, "BraveOsCredentialFallback: bailing: webContents=" + webContents
+                            + " mContentView=" + mContentView + " isInitialized=" + isInitialized());
+                    return;
+                }
+                mBraveOsCredentialAutofillProvider =
+                        new AutofillProvider(
+                                new WeakReference<>(getContext()),
+                                mContentView,
+                                webContents,
+                                getContext().getString(R.string.app_name));
+                mContentView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
+                Log.e(TAG, "BraveOsCredentialFallback: created new provider");
+            }
+
+
+  - description: Tear down the fallback provider alongside the regular one.
+    add_before_line:
+      line: "// mSelectionActionMenuDelegate needs to be null'ed out because a new web contents will add"
+      code: |2-
+                if (mBraveOsCredentialAutofillProvider != null) {
+                    mBraveOsCredentialAutofillProvider.destroy();
+                    mBraveOsCredentialAutofillProvider = null;
+                }

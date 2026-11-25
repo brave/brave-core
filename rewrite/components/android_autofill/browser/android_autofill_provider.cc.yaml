@@ -1,0 +1,61 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Accept any AutofillManager, matching the widened AutofillProvider
+      interface. See autofill_provider.h.yaml.
+    count: 14
+    regex:
+      pattern: 'AndroidAutofillManager* manager'
+      replace: 'AutofillManager* manager'
+
+  - description: Accept any AutofillManager for the by-reference overrides.
+    count: 2
+    regex:
+      pattern: 'AndroidAutofillManager& manager'
+      replace: 'AutofillManager& manager'
+
+  - description: |-
+      Keep the weak pointer at the base type. AutofillManager::GetWeakPtr is
+      already virtual, so this works for any manager.
+    count: 1
+    regex:
+      pattern: 'manager->GetWeakPtrToLeafClass()'
+      replace: 'manager->GetWeakPtr()'
+
+  - description: |-
+      TEMPORARY DIAGNOSTIC: confirm the OS credential fallback's call into
+      OnAskForValuesToFill reaches StartNewSession and the Java bridge.
+      Remove once verified working on-device.
+    add_include:
+      header:
+        - base/logging.h
+
+  - description: 'TEMPORARY DIAGNOSTIC: log entry into OnAskForValuesToFill.'
+    preempt_function_impl:
+      function_name: AndroidAutofillProvider::OnAskForValuesToFill
+      code: |-
+        LOG(ERROR) << "BraveOsCredentialFallback: AndroidAutofillProvider::OnAskForValuesToFill called";
+
+  - description: |-
+      TEMPORARY DIAGNOSTIC: log whether this call will start a new session
+      (it should, for a freshly-created AutofillProvider with no existing
+      linked form).
+    add_before_line:
+      line: 'if (!IsLinkedForm(form) || is_cross_origin_field) {'
+      code: |-
+        LOG(ERROR) << "BraveOsCredentialFallback: IsLinkedForm="
+                   << IsLinkedForm(form)
+                   << " is_cross_origin_field=" << is_cross_origin_field;
+
+  - description: |-
+      TEMPORARY DIAGNOSTIC: confirm StartNewSession reaches the Java bridge
+      call that should trigger the system-level autofill request.
+    add_before_line:
+      line: 'bridge_->StartAutofillSession('
+      code: |-
+        LOG(ERROR) << "BraveOsCredentialFallback: StartNewSession calling "
+                      "bridge_->StartAutofillSession";
