@@ -50,6 +50,9 @@ domain Network
       optional string rewrittenUrl
       optional AdblockFilterRuleInfo filter
       optional AdblockFilterRuleInfo exception
+      # SHA-256 (hex) of the response body, if it was matched by content hash.
+      # `checkedUrl` is then the list's canonical URL for that content.
+      optional string contentHash
 
   experimental event requestAdblockInfoReceived
     parameters

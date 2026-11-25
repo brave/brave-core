@@ -36,6 +36,10 @@ struct ShieldsSettings {
   // Set for sites on the brave-checks.txt list, which report "Google Chrome"
   // instead of "Brave" in Sec-CH-UA and navigator.userAgentData.
   bool hide_brave_brand;
+  // Whether content hash blocking applies to this frame's scripts (Shields up,
+  // ads blocked, cookies not fully allowed). Lets the renderer skip holding
+  // script bodies when the browser would allow them anyway.
+  bool content_hash_blocking_enabled;
 };
 
 enum AdBlockMode {

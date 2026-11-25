@@ -13,6 +13,8 @@ source_set("brave_shields") {
     "brave_shields_settings_service_factory.h",
     "brave_shields_tab_helper.h",
     "brave_shields_web_contents_observer.h",
+    "content_hash_checker_impl.h",
+    "content_hash_worker_throttle.h",
     "filter_list_service_factory.h",
   ]
 
@@ -43,6 +45,8 @@ source_set("brave_shields_impl") {
     "brave_shields_settings_service_factory.cc",
     "brave_shields_tab_helper.cc",
     "brave_shields_web_contents_observer.cc",
+    "content_hash_checker_impl.cc",
+    "content_hash_worker_throttle.cc",
     "filter_list_service_factory.cc",
   ]
 
@@ -51,9 +55,13 @@ source_set("brave_shields_impl") {
   deps = [
     "//base:i18n",
     "//brave/browser:browser_process",
+    "//brave/components/body_sniffer",
     "//brave/components/brave_perf_predictor/browser",
+    "//brave/components/brave_shields/content/browser",
+    "//brave/components/brave_shields/content/common",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_shields/core/common:mojom",
     "//brave/components/brave_user_agent/browser",
     "//brave/components/constants",
     "//brave/components/ephemeral_storage",
@@ -70,9 +78,12 @@ source_set("brave_shields_impl") {
     "//components/proxy_config",
     "//components/tabs:public",
     "//components/user_prefs",
+    "//crypto",
     "//extensions/buildflags",
     "//net",
     "//net:net_features",
+    "//services/network/public/cpp",
+    "//third_party/blink/public/common",
   ]
 
   deps += [ "//brave/components/containers/buildflags" ]

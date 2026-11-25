@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "base/debug/dump_without_crashing.h"
+#include "base/feature_list.h"
 #include "base/logging.h"
 #include "base/strings/strcat.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
@@ -536,6 +537,23 @@ ControlType GetCookieControlType(
     return ControlType::BLOCK_THIRD_PARTY;
   }
   return ControlType::BLOCK;
+}
+
+bool IsContentHashBlockingEnabled(
+    HostContentSettingsMap* map,
+    content_settings::CookieSettings* cookie_settings,
+    const GURL& top_frame_url) {
+  if (!base::FeatureList::IsEnabled(
+          features::kBraveAdblockContentHashBlocking) ||
+      !map || !cookie_settings) {
+    return false;
+  }
+  // Per the CARB spec: tied to "block trackers & ads", and off when the user
+  // allows all cookies.
+  return IsBraveShieldsEnabled(map, top_frame_url) &&
+         GetAdControlType(map, top_frame_url) != ControlType::ALLOW &&
+         GetCookieControlType(map, cookie_settings, top_frame_url) !=
+             ControlType::ALLOW;
 }
 
 void SetFingerprintingControlType(HostContentSettingsMap* map,

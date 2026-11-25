@@ -9,7 +9,9 @@
 #include <vector>
 
 #include "base/memory/raw_ptr.h"
+#include "base/scoped_observation.h"
 #include "brave/common/brave_renderer_configuration.mojom-forward.h"
+#include "brave/components/brave_shields/core/browser/content_hash_list.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "components/keyed_service/core/keyed_service.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -28,7 +30,8 @@ namespace content {
 class RenderProcessHost;
 }
 
-class BraveRendererUpdater : public KeyedService {
+class BraveRendererUpdater : public KeyedService,
+                             public brave_shields::ContentHashList::Observer {
  public:
   BraveRendererUpdater(Profile* profile,
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
@@ -43,6 +46,9 @@ class BraveRendererUpdater : public KeyedService {
   void InitializeRenderer(content::RenderProcessHost* render_process_host);
 
  private:
+  // brave_shields::ContentHashList::Observer:
+  void OnContentHashListUpdated() override;
+
   std::vector<mojo::AssociatedRemote<brave::mojom::BraveRendererConfiguration>>
   GetRendererConfigurations();
 
@@ -85,6 +91,9 @@ class BraveRendererUpdater : public KeyedService {
   bool is_wallet_allowed_for_context_ = false;
   bool is_wallet_created_ = false;
 #endif
+  base::ScopedObservation<brave_shields::ContentHashList,
+                          brave_shields::ContentHashList::Observer>
+      content_hash_list_observation_{this};
 };
 
 #endif  // BRAVE_BROWSER_PROFILES_BRAVE_RENDERER_UPDATER_H_

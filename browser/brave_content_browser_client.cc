@@ -29,6 +29,8 @@
 #include "brave/browser/brave_search/backup_results_service_factory.h"
 #include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
+#include "brave/browser/brave_shields/content_hash_checker_impl.h"
+#include "brave/browser/brave_shields/content_hash_worker_throttle.h"
 #include "brave/browser/brave_stats/first_run_util.h"
 #include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
 #include "brave/browser/debounce/debounce_service_factory.h"
@@ -1030,7 +1032,8 @@ BraveContentBrowserClient::WorkerGetBraveShieldSettings(
       farbling_level, farbling_token, std::vector<std::string>(),
       brave_shields::IsReduceLanguageEnabledForProfile(pref_service),
       IsJsBlockingEnforced(browser_context, url),
-      brave_user_agent::ShouldHideBraveBrand(url));
+      brave_user_agent::ShouldHideBraveBrand(url),
+      /*content_hash_blocking_enabled=*/false);
 }
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
@@ -1108,6 +1111,8 @@ void BraveContentBrowserClient::RegisterBrowserInterfaceBindersForFrame(
       render_frame_host, map);
   map->Add<cosmetic_filters::mojom::CosmeticFiltersResources>(
       base::BindRepeating(&BindCosmeticFiltersResources));
+  map->Add<brave_shields::mojom::ContentHashChecker>(
+      base::BindRepeating(&brave_shields::ContentHashCheckerImpl::Create));
   map->Add<misc_metrics::mojom::Web3Metrics>(
       base::BindRepeating(&BindWeb3Metrics));
   if (brave_search::IsDefaultAPIEnabled()) {
@@ -1297,6 +1302,12 @@ BraveContentBrowserClient::CreateURLLoaderThrottles(
     result.push_back(std::move(throttle));
   }
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
+
+  // Not in the `contents` check: worker scripts load with no WebContents.
+  if (auto throttle = brave_shields::MaybeCreateContentHashWorkerThrottle(
+          request, browser_context)) {
+    result.push_back(std::move(throttle));
+  }
 
   content::WebContents* contents = wc_getter.Run();
 

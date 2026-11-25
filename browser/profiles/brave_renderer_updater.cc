@@ -115,9 +115,16 @@ BraveRendererUpdater::BraveRendererUpdater(
       base::BindRepeating(&BraveRendererUpdater::UpdateAllRenderers,
                           base::Unretained(this)));
 #endif  // BUILDFLAG(ENABLE_PLAYLIST)
+
+  content_hash_list_observation_.Observe(
+      brave_shields::ContentHashList::GetInstance());
 }
 
 BraveRendererUpdater::~BraveRendererUpdater() = default;
+
+void BraveRendererUpdater::OnContentHashListUpdated() {
+  UpdateAllRenderers();
+}
 
 void BraveRendererUpdater::InitializeRenderer(
     content::RenderProcessHost* render_process_host) {
@@ -305,6 +312,8 @@ void BraveRendererUpdater::UpdateRenderer(
   params->de_amp_enabled = de_amp_enabled;
   params->widevine_enabled = widevine_enabled;
   params->playlist_enabled = playlist_enabled;
+  params->content_hash_list_max_size =
+      brave_shields::ContentHashList::GetInstance()->max_size();
 
   (*renderer_configuration)->SetConfiguration(std::move(params));
 }

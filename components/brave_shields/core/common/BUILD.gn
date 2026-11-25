@@ -44,6 +44,7 @@ mojom_component("mojom") {
   sources = [
     "brave_shields.mojom",
     "brave_shields_panel.mojom",
+    "content_hash_checker.mojom",
     "filter_list.mojom",
     "shields_settings.mojom",
   ]

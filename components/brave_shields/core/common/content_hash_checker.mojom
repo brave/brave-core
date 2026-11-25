@@ -1,0 +1,26 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module brave_shields.mojom;
+
+import "url/mojom/url.mojom";
+
+enum ContentHashAction {
+  kAllow,
+  kBlock,
+  kReplace,
+};
+
+// Frame-scoped. The renderer calls this for a fully-downloaded script whose
+// size matches an entry on the content hash list.
+interface ContentHashChecker {
+  // `sha256` is the SHA-256 of the decoded script body (32 bytes) and `size`
+  // its length. `devtools_request_id` is set while DevTools is inspecting the
+  // frame's network, to attach the result to the request. `replacement` is set
+  // only for kReplace.
+  CheckScript(url.mojom.Url url, array<uint8> sha256, uint64 size,
+              string? devtools_request_id)
+      => (ContentHashAction action, string? replacement);
+};

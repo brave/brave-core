@@ -83,6 +83,9 @@ void SendAdblockInfoInternal(
     adblock_info->SetException(
         ToProtocolAdblockFilterRuleInfo(*info.exception));
   }
+  if (info.content_hash) {
+    adblock_info->SetContentHash(info.content_hash.value());
+  }
 
   for (auto* handler :
        content::protocol::NetworkHandler::ForAgentHost(agent_host)) {

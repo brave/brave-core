@@ -1,6 +1,8 @@
 include_rules = [
+  "+brave/components/brave_shields/content/common",
   "+brave/components/brave_shields/core/browser",
   "+brave/components/ephemeral_storage",
+  "+brave/content/public/browser/devtools",
   "+brave/components/brave_shields/core/test",
   "+services/network/host_resolver.h",
 ]

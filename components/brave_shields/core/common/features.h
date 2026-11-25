@@ -17,6 +17,7 @@ namespace brave_shields {
 namespace features {
 BASE_DECLARE_FEATURE(kAdBlockDefaultResourceUpdateInterval);
 BASE_DECLARE_FEATURE(kBraveAdblockCnameUncloaking);
+BASE_DECLARE_FEATURE(kBraveAdblockContentHashBlocking);
 BASE_DECLARE_FEATURE(kBraveAdblockCollapseBlockedElements);
 BASE_DECLARE_FEATURE(kBraveAdblockCookieListDefault);
 BASE_DECLARE_FEATURE(kBraveAdblockCosmeticFiltering);
@@ -58,6 +59,11 @@ extern const base::FeatureParam<int>
     kAdblockOverrideRegexDiscardPolicyCleanupIntervalSec;
 extern const base::FeatureParam<int>
     kAdblockOverrideRegexDiscardPolicyDiscardUnusedSec;
+
+// Testing only (breakage study): block every CARB match, even where a
+// replacement exists.
+inline constexpr base::FeatureParam<bool> kContentHashForceBlock{
+    &kBraveAdblockContentHashBlocking, "force_block", false};
 
 BASE_DECLARE_FEATURE(kAdblockOnlyMode);
 // The number of times the shields are disabled before showing the Ad Block Only
