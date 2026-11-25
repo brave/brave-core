@@ -82,7 +82,8 @@ brave_shields::mojom::ShieldsSettingsPtr GetBraveShieldsSettingsOnUI(
       farbling_level, farbling_token, std::vector<std::string>(),
       brave_shields::IsReduceLanguageEnabledForProfile(pref_service),
       IsJsBlockingEnforced(browser_context, top_frame_url),
-      brave_user_agent::ShouldHideBraveBrand(top_frame_url));
+      brave_user_agent::ShouldHideBraveBrand(top_frame_url),
+      /*content_hash_blocking_enabled=*/false);
 }
 
 }  // namespace

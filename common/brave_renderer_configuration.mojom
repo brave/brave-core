@@ -24,6 +24,8 @@ struct DynamicParams {
   bool de_amp_enabled = true;
   bool widevine_enabled = false;
   bool playlist_enabled = false;
+  // Largest entry on the content hash list; 0 disables content hash blocking.
+  uint64 content_hash_list_max_size = 0;
 };
 
 // Configures the renderer.

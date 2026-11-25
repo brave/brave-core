@@ -15,6 +15,8 @@ static_library("browser") {
     "blocked_domain_1pes_lifetime.h",
     "brave_shields_util.cc",
     "brave_shields_util.h",
+    "content_hash_checker.cc",
+    "content_hash_checker.h",
     "domain_block_controller_client.cc",
     "domain_block_controller_client.h",
     "domain_block_navigation_throttle.cc",
@@ -53,6 +55,7 @@ static_library("browser") {
     "//components/user_prefs",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
+    "//net",
     "//third_party/blink/public/mojom:mojom_platform_headers",
     "//url",
   ]

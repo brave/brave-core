@@ -196,6 +196,9 @@ class AdBlockService {
   bool IsDebugMode() const;
   void SetDebugMode(bool debug_mode);
 
+  // True once the default engine has rules, from the DAT cache or filter lists.
+  bool IsDefaultEngineLoaded() const;
+
   // Test accessors
   AdBlockFiltersProviderManager* GetFiltersProviderManagerForTesting();
   AdBlockDefaultResourceProvider* GetDefaultResourceProviderForTesting();
@@ -286,6 +289,8 @@ class AdBlockService {
   base::ObserverList<Observer> observers_;
 
   std::unique_ptr<PrefChangeRegistrar> pref_change_registrar_;
+
+  bool default_engine_loaded_ GUARDED_BY_CONTEXT(sequence_checker_) = false;
 
   bool default_dat_loaded_for_testing_ = false;
   bool additional_dat_loaded_for_testing_ = false;

@@ -84,6 +84,13 @@ ControlType GetCookieControlType(
     content_settings::CookieSettings* cookie_settings,
     const GURL& url);
 
+// Whether content-aware resource blocking (CARB) applies to pages on
+// `top_frame_url`.
+bool IsContentHashBlockingEnabled(
+    HostContentSettingsMap* map,
+    content_settings::CookieSettings* cookie_settings,
+    const GURL& top_frame_url);
+
 void SetFingerprintingControlType(HostContentSettingsMap* map,
                                   ControlType type,
                                   const GURL& url,
