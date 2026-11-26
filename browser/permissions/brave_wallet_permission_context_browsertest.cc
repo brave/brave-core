@@ -7,6 +7,8 @@
 
 #include "base/command_line.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -80,24 +82,34 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
       "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B",
       "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8C"};
 
+  // AccountIdPtr is move-only, so build a fresh vector each time it's needed
+  // rather than trying to reuse/clone one across calls.
+  auto build_accounts = [&] {
+    std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+    for (const auto& address : addresses) {
+      accounts.push_back(brave_wallet::MakeAccountId(
+          brave_wallet::mojom::CoinType::ETH,
+          brave_wallet::mojom::KeyringId::kDefault,
+          brave_wallet::mojom::AccountKind::kDerived, address));
+    }
+    return accounts;
+  };
+
   // Fail if rfh is null.
   auto allowed_accounts = BraveWalletPermissionContext::GetAllowedAccounts(
-      blink::PermissionType::BRAVE_ETHEREUM, nullptr /* rfh */, addresses);
-  EXPECT_FALSE(allowed_accounts);
+      nullptr /* rfh */, build_accounts());
+  EXPECT_TRUE(allowed_accounts.empty());
 
   const GURL& url = https_server()->GetURL("a.com", "/empty.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   // No allowed accounts before setting permissions.
   allowed_accounts = BraveWalletPermissionContext::GetAllowedAccounts(
-      blink::PermissionType::BRAVE_ETHEREUM,
-      web_contents()->GetPrimaryMainFrame(), addresses);
-  ASSERT_TRUE(allowed_accounts);
-  EXPECT_TRUE(allowed_accounts->empty());
+      web_contents()->GetPrimaryMainFrame(), build_accounts());
+  EXPECT_TRUE(allowed_accounts.empty());
 
   // Return allowed accounts after permissions are set.
-  std::vector<std::string> expected_allowed_accounts = {addresses[0],
-                                                        addresses[2]};
-  for (const auto& account : expected_allowed_accounts) {
+  std::vector<std::string> expected_addresses = {addresses[0], addresses[2]};
+  for (const auto& account : expected_addresses) {
     auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
         ContentSettingsType::BRAVE_ETHEREUM, GetLastCommitedOrigin(), account);
     ASSERT_TRUE(sub_request_origin);
@@ -107,10 +119,26 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
         ContentSetting::CONTENT_SETTING_ALLOW);
   }
   allowed_accounts = BraveWalletPermissionContext::GetAllowedAccounts(
-      blink::PermissionType::BRAVE_ETHEREUM,
-      web_contents()->GetPrimaryMainFrame(), addresses);
-  ASSERT_TRUE(allowed_accounts);
-  EXPECT_EQ(*allowed_accounts, expected_allowed_accounts);
+      web_contents()->GetPrimaryMainFrame(), build_accounts());
+
+  std::vector<brave_wallet::mojom::AccountIdPtr> expected_allowed_accounts;
+  for (const auto& address : expected_addresses) {
+    expected_allowed_accounts.push_back(brave_wallet::MakeAccountId(
+        brave_wallet::mojom::CoinType::ETH,
+        brave_wallet::mojom::KeyringId::kDefault,
+        brave_wallet::mojom::AccountKind::kDerived, address));
+  }
+  EXPECT_EQ(allowed_accounts, expected_allowed_accounts);
+
+  // No allowed accounts when the permission is blocked for the origin, even
+  // though the accounts were granted individually.
+  host_content_settings_map()->SetContentSettingDefaultScope(
+      GetLastCommitedOrigin().GetURL(), GetLastCommitedOrigin().GetURL(),
+      ContentSettingsType::BRAVE_ETHEREUM,
+      ContentSetting::CONTENT_SETTING_BLOCK);
+  allowed_accounts = BraveWalletPermissionContext::GetAllowedAccounts(
+      web_contents()->GetPrimaryMainFrame(), build_accounts());
+  EXPECT_TRUE(allowed_accounts.empty());
 }
 
 }  // namespace permissions

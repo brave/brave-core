@@ -291,6 +291,17 @@ extension WalletTabHelper: BraveWalletProviderDelegate {
     }
   }
 
+  /// Fetches all allowed accounts for the current origin, across all coin types supported for
+  /// DApps. Filtering of requested accounts is done by the caller.
+  func getAllAllowedAccounts() -> [String] {
+    guard let originURL = tab?.lastCommittedURL?.origin.url else {
+      return []
+    }
+    return WalletConstants.supportedCoinTypes(.dapps).flatMap { coin in
+      Domain.walletPermissions(forUrl: originURL, coin: coin) ?? []
+    }
+  }
+
   func isAccountAllowed(_ type: BraveWallet.CoinType, account: String) -> Bool {
     guard let allowedAccounts = getAllowedAccounts(type, accounts: [account]) else {
       return false

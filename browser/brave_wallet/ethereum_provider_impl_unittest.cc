@@ -402,13 +402,12 @@ class EthereumProviderImplUnitTest : public testing::Test {
 
   std::vector<std::string> GetAllowedAccounts(
       bool include_accounts_when_locked) {
-    const auto allowed_accounts =
-        provider()->GetAllowedAccounts(include_accounts_when_locked);
-    if (!allowed_accounts) {
-      ADD_FAILURE() << "GetAllowedAccounts returned no value";
-      return {};
+    std::vector<std::string> addresses;
+    for (const auto& account :
+         provider()->GetAllowedAccounts(include_accounts_when_locked)) {
+      addresses.push_back(base::ToLowerASCII(account->address));
     }
-    return *allowed_accounts;
+    return addresses;
   }
 
   std::pair<bool, base::Value> CommonRequestOrSendAsync(
@@ -2617,6 +2616,32 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageHardware) {
   EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
   EXPECT_EQ(error_message,
             l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
+}
+
+// A hardware account can share its address with a derived account. The request
+// must resolve to the allowed (selected) one, not the first match by address.
+TEST_F(EthereumProviderImplUnitTest, SignMessageHardwareSharedAddress) {
+  CreateWallet();
+  auto derived_account = GetAccountUtils().EnsureEthAccount(0);
+  auto hw_account = AddHardwareAccount(derived_account->address);
+  ASSERT_TRUE(hw_account);
+  ASSERT_NE(derived_account->account_id, hw_account->account_id);
+  SetSelectedAccount(hw_account->account_id);
+  Navigate(GURL("https://brave.com"));
+  AddEthereumPermission(hw_account->account_id);
+
+  mojom::EthereumSignatureBytesPtr signature;
+  const mojom::EthereumSignatureBytesPtr expected_signature =
+      mojom::EthereumSignatureBytes::New(
+          std::vector<uint8_t>{1, 2, 3, 4, 5, 6});
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  SignMessageHardware(true, derived_account->address, "0x1234",
+                      expected_signature, "", &signature, &error,
+                      &error_message);
+  EXPECT_EQ(signature, expected_signature);
+  EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+  EXPECT_TRUE(error_message.empty());
 }
 
 TEST_F(EthereumProviderImplUnitTest, SwitchEthereumChain) {
