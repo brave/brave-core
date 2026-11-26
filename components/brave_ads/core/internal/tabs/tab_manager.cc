@@ -11,7 +11,8 @@
 #include "brave/components/brave_ads/core/internal/ads_client/ads_client_util.h"
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
 #include "brave/components/brave_ads/core/internal/global_state/global_state.h"
-#include "brave/components/brave_ads/core/public/ads_client/ads_client.h"
+#include "brave/components/brave_ads/core/internal/tabs/tab_util.h"
+#include "brave/components/brave_ads/core/public/ads_client/ads_client.h"  // IWYU pragma: keep
 #include "url/gurl.h"
 
 namespace brave_ads {
@@ -63,6 +64,18 @@ bool TabManager::IsPlayingMedia(int32_t tab_id) const {
   }
 
   return false;
+}
+
+std::vector<TabInfo> TabManager::GetOrderExtractions() const {
+  std::vector<TabInfo> order_extractions;
+
+  for (const auto& [tab_id, tab] : tabs_) {
+    if (HasExtractedOrder(tab)) {
+      order_extractions.push_back(tab);
+    }
+  }
+
+  return order_extractions;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -117,6 +130,13 @@ void TabManager::NotifyTabDidChangeFocus(int32_t tab_id) {
 
 void TabManager::NotifyTabDidChange(const TabInfo& tab) {
   observers_.Notify(&TabManagerObserver::OnTabDidChange, tab);
+}
+
+void TabManager::NotifyTabExtractedOrder(
+    const TabInfo& tab,
+    ExtractedOrderFieldType extracted_order_field_type) {
+  observers_.Notify(&TabManagerObserver::OnTabExtractedOrder, tab,
+                    extracted_order_field_type);
 }
 
 void TabManager::NotifyTextContentDidChange(
@@ -198,6 +218,11 @@ void TabManager::OnNotifyTabDidChange(int32_t tab_id,
   // Check if the tab changed focus.
   const bool did_change_focus = !does_exist || tab.is_visible != is_visible;
 
+  // Applied only after observers are notified, so a conversion deferred for
+  // the page just left can still see its own extracted order.
+  const bool should_clear_extracted_order =
+      ShouldClearExtractedOrder(does_exist, tab, redirect_chain);
+
   // Update the tab.
   tab.is_visible = is_visible;
   tab.redirect_chain = redirect_chain;
@@ -213,6 +238,9 @@ void TabManager::OnNotifyTabDidChange(int32_t tab_id,
   }
 
   if (is_restoring) {
+    if (should_clear_extracted_order) {
+      tab.extracted_order = ExtractedOrderInfo();
+    }
     return BLOG(2, "Restored " << (is_visible ? "focused" : "occluded")
                                << " tab with id " << tab_id);
   }
@@ -232,6 +260,10 @@ void TabManager::OnNotifyTabDidChange(int32_t tab_id,
     BLOG(2, "Tab id " << tab_id << " did become "
                       << (is_visible ? "focused" : "occluded"));
     NotifyTabDidChangeFocus(tab_id);
+  }
+
+  if (should_clear_extracted_order) {
+    tab.extracted_order = ExtractedOrderInfo();
   }
 }
 
@@ -253,6 +285,52 @@ void TabManager::OnNotifyDidCloseTab(int32_t tab_id) {
   RemoveForId(tab_id);
 
   NotifyDidCloseTab(tab_id);
+}
+
+void TabManager::OnNotifyOrderIdResolved(
+    int32_t tab_id,
+    const GURL& extracted_for_url,
+    base::optional_ref<const std::string> id) {
+  if (!DoesExistForId(tab_id)) {
+    return;
+  }
+
+  TabInfo& tab = GetOrCreateForId(tab_id);
+  if (!IsSameDomain(tab, extracted_for_url)) {
+    return;
+  }
+
+  if (id) {
+    // Never downgrade a value an earlier page already found to unknown,
+    // since a later page may simply lack the matching selector.
+    tab.extracted_order.id = id.CopyAsOptional();
+  }
+
+  NotifyTabExtractedOrder(tab, ExtractedOrderFieldType::kId);
+}
+
+void TabManager::OnNotifyOrderValueResolved(
+    int32_t tab_id,
+    const GURL& extracted_for_url,
+    base::optional_ref<const std::string> value,
+    base::optional_ref<const std::string> currency) {
+  if (!DoesExistForId(tab_id)) {
+    return;
+  }
+
+  TabInfo& tab = GetOrCreateForId(tab_id);
+  if (!IsSameDomain(tab, extracted_for_url)) {
+    return;
+  }
+
+  if (value) {
+    // Never downgrade a value an earlier page already found to unknown,
+    // since a later page may simply lack the matching selector.
+    tab.extracted_order.value = value.CopyAsOptional();
+    tab.extracted_order.currency = currency.CopyAsOptional();
+  }
+
+  NotifyTabExtractedOrder(tab, ExtractedOrderFieldType::kValue);
 }
 
 }  // namespace brave_ads
