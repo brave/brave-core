@@ -282,9 +282,20 @@ void TabManager::OnNotifyTabDidFailToLoad(int32_t tab_id) {
 void TabManager::OnNotifyDidCloseTab(int32_t tab_id) {
   BLOG(2, "Tab id " << tab_id << " was closed");
 
-  RemoveForId(tab_id);
-
+  // Observers (e.g. a deferred conversion) may still need this tab's state,
+  // such as its extracted order, so notify before removing it.
   NotifyDidCloseTab(tab_id);
+
+  RemoveForId(tab_id);
+}
+
+void TabManager::NotifyTabOrderExtractionWillNotResolve(int32_t tab_id) {
+  observers_.Notify(&TabManagerObserver::OnTabOrderExtractionWillNotResolve,
+                    tab_id);
+}
+
+void TabManager::OnNotifyOrderExtractionWillNotResolve(int32_t tab_id) {
+  NotifyTabOrderExtractionWillNotResolve(tab_id);
 }
 
 void TabManager::OnNotifyOrderIdResolved(

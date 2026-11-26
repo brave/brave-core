@@ -287,6 +287,11 @@ class AdsService : public KeyedService {
       std::optional<std::string> value,
       std::optional<std::string> currency) = 0;
 
+  // Called when the tab specified by `tab_id` navigates away from, or
+  // closes, a page with an order id/value extraction request that will
+  // now never resolve.
+  virtual void NotifyOrderExtractionWillNotResolve(int32_t tab_id) = 0;
+
   // Called when a page navigation was initiated by a user gesture.
   // `page_transition` containing the page transition type, see enums for
   // `ui::PageTransition`.

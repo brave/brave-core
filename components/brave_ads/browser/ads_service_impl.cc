@@ -1554,6 +1554,13 @@ void AdsServiceImpl::NotifyOrderValueResolved(
   }
 }
 
+void AdsServiceImpl::NotifyOrderExtractionWillNotResolve(int32_t tab_id) {
+  if (bat_ads_client_notifier_remote_.is_bound()) {
+    bat_ads_client_notifier_remote_->NotifyOrderExtractionWillNotResolve(
+        tab_id);
+  }
+}
+
 void AdsServiceImpl::NotifyUserGestureEventTriggered(int32_t page_transition) {
   if (bat_ads_client_notifier_remote_.is_bound()) {
     bat_ads_client_notifier_remote_->NotifyUserGestureEventTriggered(

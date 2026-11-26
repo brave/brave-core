@@ -133,6 +133,11 @@ void BatAdsClientNotifierImpl::NotifyOrderValueResolved(
                                                 value, currency);
 }
 
+void BatAdsClientNotifierImpl::NotifyOrderExtractionWillNotResolve(
+    int32_t tab_id) {
+  ads_client_notifier_.NotifyOrderExtractionWillNotResolve(tab_id);
+}
+
 void BatAdsClientNotifierImpl::NotifyUserGestureEventTriggered(
     int32_t page_transition) {
   if (ui::IsValidPageTransitionType(page_transition)) {
