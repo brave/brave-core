@@ -580,6 +580,7 @@ source_set("brave_ads_unit_tests") {
     "//brave/components/brave_ads/core/internal/settings/test/settings_test_util.cc",
     "//brave/components/brave_ads/core/internal/settings/test/settings_test_util.h",
     "//brave/components/brave_ads/core/internal/tabs/tab_manager_unittest.cc",
+    "//brave/components/brave_ads/core/internal/tabs/tab_util_unittest.cc",
     "//brave/components/brave_ads/core/internal/tabs/test/tab_manager_observer_mock.cc",
     "//brave/components/brave_ads/core/internal/tabs/test/tab_manager_observer_mock.h",
     "//brave/components/brave_ads/core/internal/targeting/behavioral/anti_targeting/anti_targeting_feature_unittest.cc",
