@@ -458,6 +458,10 @@ void AdsServiceImplIOS::NotifyOrderValueResolved(
       tab_id, extracted_for_url, std::move(value), std::move(currency));
 }
 
+void AdsServiceImplIOS::NotifyOrderExtractionWillNotResolve(int32_t tab_id) {
+  ads_client_notifier_->NotifyOrderExtractionWillNotResolve(tab_id);
+}
+
 void AdsServiceImplIOS::NotifyUserGestureEventTriggered(
     int32_t page_transition) {
   ads_client_notifier_->NotifyUserGestureEventTriggered(

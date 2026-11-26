@@ -625,6 +625,14 @@ void AdsTabHelper::DidStartNavigation(
 
   is_new_navigation_ = IsNewNavigation(navigation_handle);
 
+  // For the page being left. Must run before `ResetNavigationState()` clears
+  // the fields the `IsSameDocument()` and `GetLastCommittedURL()` check needs.
+  if (!(navigation_handle->IsSameDocument() &&
+        navigation_handle->GetURL() == web_contents()->GetLastCommittedURL())) {
+    ads_service_->NotifyOrderExtractionWillNotResolve(
+        /*tab_id=*/session_id_.id());
+  }
+
   ResetNavigationState();
 }
 
