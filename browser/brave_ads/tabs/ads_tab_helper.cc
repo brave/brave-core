@@ -7,8 +7,16 @@
 
 #include "base/check.h"
 #include "base/check_is_test.h"
+#include "base/functional/bind.h"
+#include "base/numerics/clamped_math.h"
 #include "brave/browser/brave_ads/ads_service_factory.h"
+#include "brave/browser/brave_ads/tabs/language_detection.h"
+#include "brave/components/brave_ads/content/browser/credit_card_field_focus_observer.h"
+#include "brave/components/brave_ads/content/browser/order_fetcher.h"
+#include "brave/components/brave_ads/content/browser/order_fetcher_feature.h"
+#include "brave/components/brave_ads/content/common/mojom/order_extractor.mojom.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
@@ -164,6 +172,8 @@ void AdsTabHelper::MaybeSetBrowserIsNoLongerActive() {
 
 void AdsTabHelper::ProcessNavigation() {
   MaybeNotifyTabTextContentDidChange();
+  MaybeExtractOrderPatterns();
+  MaybeWatchForPaymentFieldFocus();
 }
 
 void AdsTabHelper::ResetNavigationState() {
@@ -172,10 +182,25 @@ void AdsTabHelper::ResetNavigationState() {
 
   http_status_code_.reset();
 
+  order_patterns_requested_for_url_.reset();
+  order_fetch_retry_count_ = 0;
+  order_fetch_retry_timer_.Stop();
+  ResetExtractedOrder();
+
+  // An in-flight fetch belongs to the page just left; dropping it here stops
+  // its reply from later landing against this navigation's page instead.
+  order_fetcher_.reset();
+
   // Clear player tracking on navigation because all players from the previous
   // document are torn down and their IDs become invalid.
   started_media_players_.clear();
   media_players_with_audio_.clear();
+}
+
+void AdsTabHelper::ResetExtractedOrder() {
+  extracted_order_id_.reset();
+  extracted_order_value_.reset();
+  extracted_order_currency_.reset();
 }
 
 void AdsTabHelper::MaybeNotifyBrowserDidBecomeActive() {
@@ -249,20 +274,24 @@ void AdsTabHelper::MaybeNotifyTabDidFailToLoad() {
   }
 }
 
-bool AdsTabHelper::ShouldNotifyTabContentDidChange() const {
-  // Don't notify about content changes if the ads service is not available, the
-  // tab was restored, was a previously committed navigation, the web contents
-  // are still loading, or an error page was displayed. `http_status_code_` can
-  // be `std::nullopt` if the navigation never finishes, which can occur if the
-  // user constantly refreshes the page, or if the committed navigation was a
-  // network error page.
+bool AdsTabHelper::ShouldProcessNavigation() const {
+  // `http_status_code_` can have no value if the navigation never finishes,
+  // e.g. the user constantly refreshes the page.
   return ads_service_ && !was_restored_ && is_new_navigation_ &&
          !redirect_chain_.empty() && http_status_code_ &&
          !IsHttpErrorStatusCode(*http_status_code_);
 }
 
+bool AdsTabHelper::ShouldProcessOrderExtraction() const {
+  // Unlike `ShouldProcessNavigation`, a restored tab is not skipped since
+  // its order cache is gone, so this is the only chance to re-extract it.
+  return ads_service_ && (is_new_navigation_ || was_restored_) &&
+         !redirect_chain_.empty() && http_status_code_ &&
+         !IsHttpErrorStatusCode(*http_status_code_);
+}
+
 void AdsTabHelper::MaybeNotifyTabTextContentDidChange() {
-  if (!ShouldNotifyTabContentDidChange()) {
+  if (!ShouldProcessNavigation()) {
     return;
   }
 
@@ -285,6 +314,169 @@ void AdsTabHelper::OnMaybeNotifyTabTextContentDidChange(
                                                 redirect_chain,
                                                 /*text=*/value.GetString());
   }
+}
+
+void AdsTabHelper::MaybeExtractOrderPatterns() {
+  if (!ShouldProcessOrderExtraction()) {
+    return;
+  }
+
+  ExtractOrderPatterns();
+}
+
+void AdsTabHelper::ExtractOrderPatterns() {
+  if (redirect_chain_.empty()) {
+    // The tab navigated away while a retry was pending.
+    return;
+  }
+
+  if (!redirect_chain_.back().SchemeIsCryptographic()) {
+    // Never extract from a page an on-path attacker could tamper with, since
+    // the result could carry forward into a later, trusted conversion.
+    return;
+  }
+
+  if (order_patterns_requested_for_url_ == redirect_chain_.back()) {
+    // Already requested for this page; avoid a redundant round trip and DOM
+    // walk for every subsequent credit card field focus.
+    return;
+  }
+  order_patterns_requested_for_url_ = redirect_chain_.back();
+
+  std::optional<std::string> detected_language =
+      DetectedLanguage(*web_contents());
+
+  ads_service_->MaybeGetOrderPatterns(
+      /*tab_id=*/session_id_.id(), redirect_chain_.back(),
+      std::move(detected_language),
+      base::BindOnce(&AdsTabHelper::MaybeGetOrderPatternsCallback,
+                     weak_factory_.GetWeakPtr(), redirect_chain_.back()));
+}
+
+void AdsTabHelper::MaybeWatchForPaymentFieldFocus() {
+  if (!ShouldProcessOrderExtraction()) {
+    return;
+  }
+
+  credit_card_field_focus_observer_ =
+      std::make_unique<CreditCardFieldFocusObserver>(
+          *web_contents(),
+          base::BindRepeating(&AdsTabHelper::MaybeExtractOrderPatterns,
+                              weak_factory_.GetWeakPtr()));
+}
+
+void AdsTabHelper::MaybeGetOrderPatternsCallback(
+    const GURL& order_extraction_url,
+    mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns) {
+  if (!mojom_order_patterns) {
+    // No campaign is awaiting order extraction for this tab.
+    return;
+  }
+
+  if (redirect_chain_.empty() ||
+      redirect_chain_.back() != order_extraction_url) {
+    // The tab navigated away while these patterns were in flight; they were
+    // matched against the old page and must not run against this one.
+    return;
+  }
+
+  if (!order_fetcher_) {
+    order_fetcher_ = std::make_unique<OrderFetcher>(*web_contents());
+  }
+
+  order_fetcher_->FetchOrder(
+      *mojom_order_patterns,
+      base::BindOnce(&AdsTabHelper::FetchOrderCallback,
+                     weak_factory_.GetWeakPtr(), order_extraction_url));
+}
+
+void AdsTabHelper::FetchOrderCallback(
+    const GURL& order_extraction_url,
+    bool should_extract_id,
+    bool should_extract_value,
+    mojom::ExtractedOrderInfoPtr mojom_extracted_order) {
+  CHECK(mojom_extracted_order);
+
+  if (!ads_service_) {
+    return;
+  }
+
+  // Merged rather than overwritten outright, so a later attempt re-extracting
+  // either field can never downgrade one an earlier attempt already found.
+  if (mojom_extracted_order->id) {
+    extracted_order_id_ = std::move(mojom_extracted_order->id);
+  }
+  if (mojom_extracted_order->value) {
+    extracted_order_value_ = std::move(mojom_extracted_order->value);
+    extracted_order_currency_ = std::move(mojom_extracted_order->currency);
+  }
+
+  // False if the user navigated away before this fetch finished, since the
+  // result it comes back with is now stale.
+  const bool is_still_on_extraction_page =
+      !redirect_chain_.empty() &&
+      redirect_chain_.back() == order_extraction_url;
+
+  // Checked only when requested, since a campaign without an id pattern was
+  // never going to have one and that is not a missing result.
+  const bool order_id_still_unresolved =
+      should_extract_id && !extracted_order_id_;
+
+  // Checked only when requested, since a campaign without a value pattern
+  // was never going to have one and that is not a missing result.
+  const bool order_value_still_unresolved =
+      should_extract_value && !extracted_order_value_;
+
+  // The page may not have shown the missing field yet, even though it
+  // already showed the other one, so retry with backoff before giving up.
+  if (is_still_on_extraction_page &&
+      (order_id_still_unresolved || order_value_still_unresolved) &&
+      MaybeRetryFetchOrder()) {
+    return;
+  }
+
+  if (!is_still_on_extraction_page) {
+    // The tab navigated away while this fetch was in flight; its result was
+    // extracted from the old page and must not be attributed to this one.
+    ResetExtractedOrder();
+    return;
+  }
+
+  if (should_extract_id) {
+    ads_service_->NotifyOrderIdResolved(/*tab_id=*/session_id_.id(),
+                                        order_extraction_url,
+                                        std::move(extracted_order_id_));
+  }
+
+  if (should_extract_value) {
+    ads_service_->NotifyOrderValueResolved(
+        /*tab_id=*/session_id_.id(), order_extraction_url,
+        std::move(extracted_order_value_),
+        std::move(extracted_order_currency_));
+  }
+
+  // Cleared now that this page's order has been reported, so the next
+  // extraction attempt starts from a clean slate.
+  ResetExtractedOrder();
+}
+
+bool AdsTabHelper::MaybeRetryFetchOrder() {
+  if (order_fetch_retry_count_ >= kOrderFetchMaxRetries.Get()) {
+    return false;
+  }
+
+  const base::TimeDelta retry_delay =
+      kOrderFetchRetryInitialDelay.Get() *
+      base::ClampLsh(1, order_fetch_retry_count_);
+  ++order_fetch_retry_count_;
+
+  order_patterns_requested_for_url_.reset();
+
+  order_fetch_retry_timer_.Start(
+      FROM_HERE, retry_delay,
+      base::BindOnce(&AdsTabHelper::ExtractOrderPatterns,
+                     weak_factory_.GetWeakPtr()));
+  return true;
 }
 
 bool AdsTabHelper::IsPlayingMediaWithAudio(const content::MediaPlayerId& id) {
@@ -355,9 +547,12 @@ void AdsTabHelper::OnDiscardContents(tabs::TabInterface* tab,
   is_new_navigation_ = false;
   redirect_chain_.clear();
   http_status_code_.reset();
+  order_patterns_requested_for_url_.reset();
   started_media_players_.clear();
   media_players_with_audio_.clear();
   is_browser_active_.reset();
+  // Wraps `old_contents`, about to be destroyed.
+  order_fetcher_.reset();
 
   tabs::ContentsObservingTabFeature::OnDiscardContents(tab, old_contents,
                                                        new_contents);
@@ -441,6 +636,10 @@ void AdsTabHelper::DidFinishNavigation(
     // Set `was_restored_` to `false` so that listeners are notified of tab
     // changes after the tab is restored.
     was_restored_ = false;
+
+    // A single-page app can swap to a checkout/thank-you view without a new
+    // document load, so extraction must also run from this same-document path.
+    MaybeExtractOrderPatterns();
   }
 }
 
