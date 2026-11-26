@@ -57,7 +57,7 @@ TEST_F(BraveAdsCampaignConversionDatabaseTableUtilTest,
   mojom::DBRowInfoPtr mojom_db_row = BuildCampaignConversionRow(
       "campaign-id", "https://example.com/checkout/*",
       "https://example.com/thank-you/*", /*should_extract_id=*/true,
-      /*should_extract_value=*/true, /*observation_window_days=*/7, expire_at);
+      /*should_extract_value=*/false, /*observation_window_days=*/7, expire_at);
 
   // Act
   const CampaignConversionInfo campaign_conversion =
@@ -70,7 +70,7 @@ TEST_F(BraveAdsCampaignConversionDatabaseTableUtilTest,
                   ::testing::Optional(std::string("https://example.com/"
                                                   "checkout/*")),
                   "https://example.com/thank-you/*", /*should_extract_id=*/true,
-                  /*should_extract_value=*/true, base::Days(7), expire_at));
+                  /*should_extract_value=*/false, base::Days(7), expire_at));
 }
 
 TEST_F(BraveAdsCampaignConversionDatabaseTableUtilTest, NoExpireAtWhenNull) {
