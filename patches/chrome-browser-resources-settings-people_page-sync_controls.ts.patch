@@ -1,22 +1,21 @@
 diff --git a/chrome/browser/resources/settings/people_page/sync_controls.ts b/chrome/browser/resources/settings/people_page/sync_controls.ts
-index 44d1a465b4aa4ed69c047d04019d177057c81168..ebc2121cde36db92402fb34e333a32c27bcb2a49 100644
+index bb41fabcdb53507bb375ee5c400875de35f1f898..e6a435d8577a0926b57d75753db2a47221272c11 100644
 --- a/chrome/browser/resources/settings/people_page/sync_controls.ts
 +++ b/chrome/browser/resources/settings/people_page/sync_controls.ts
-@@ -99,6 +99,9 @@ export class SettingsSyncControlsElement extends
+@@ -100,6 +100,8 @@ export class SettingsSyncControlsElement extends
        isAccountSettingsPage_: {type: Boolean},
  
        batchUploadPromoHTML_: {type: String},
 +
-+      isAiChatSyncEnabled_: {type: Boolean},
 +      aiChatCheckboxLabel_: {type: String},
      };
    }
  
-@@ -120,6 +123,14 @@ export class SettingsSyncControlsElement extends
+@@ -122,6 +124,14 @@ export class SettingsSyncControlsElement extends
    protected accessor batchUploadPromoHTML_: TrustedHTML =
        window.trustedTypes!.emptyHTML;
  
-+  protected accessor isAiChatSyncEnabled_: boolean =
++  protected readonly isAiChatSyncEnabled_: boolean =
 +      loadTimeData.valueExists('isBraveSyncAIChatEnabled') &&
 +      loadTimeData.getBoolean('isBraveSyncAIChatEnabled');
 +  protected accessor aiChatCheckboxLabel_: string =
@@ -27,7 +26,7 @@ index 44d1a465b4aa4ed69c047d04019d177057c81168..ebc2121cde36db92402fb34e333a32c2
    override connectedCallback() {
      super.connectedCallback();
  
-@@ -141,7 +152,7 @@ export class SettingsSyncControlsElement extends
+@@ -130,7 +140,7 @@ export class SettingsSyncControlsElement extends
  
      const router = Router.getInstance();
      const currentRoute = router.getCurrentRoute();
@@ -36,7 +35,7 @@ index 44d1a465b4aa4ed69c047d04019d177057c81168..ebc2121cde36db92402fb34e333a32c2
        this.syncBrowserProxy_.didNavigateToSyncPage();
      }
      if (currentRoute === routes.ACCOUNT) {
-@@ -343,6 +354,12 @@ export class SettingsSyncControlsElement extends
+@@ -363,6 +373,12 @@ export class SettingsSyncControlsElement extends
  
    protected disableTypeCheckBox_(dataTypeManaged: boolean|undefined|null):
        boolean {
@@ -49,7 +48,7 @@ index 44d1a465b4aa4ed69c047d04019d177057c81168..ebc2121cde36db92402fb34e333a32c2
      if (!this.syncStatus) {
        return true;
      }
-@@ -352,7 +369,7 @@ export class SettingsSyncControlsElement extends
+@@ -372,7 +388,7 @@ export class SettingsSyncControlsElement extends
      }
  
      if (this.syncStatus.signedInState === SignedInState.SYNCING) {
