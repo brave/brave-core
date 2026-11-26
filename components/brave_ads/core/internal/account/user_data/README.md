@@ -15,6 +15,9 @@ Included as part of the "confirmation" payload. See [non-Brave Rewards user conf
 |---|---|---|
 | buildChannel  | {"buildChannel": "beta"}  | Browser build channel.  |
 | conversion.action[^2]  | {"conversion":[{"action":"click"}]}  | Conversion attribution to determine which advertising efforts led a user to view or click on an ad and subsequently complete a desired action. Also, see [reporting metrics](https://ads-help.brave.com/campaign-performance/reporting/#available-reporting-metrics-in-brave-ads-manager).<br><br> Supported types, for any ad type, regardless of Brave Rewards status:<br><br>- view-through<br>- click-through  |
+| conversion.order.id[^2]  | {"conversion":[{"order":{"id":"ABC123456"}}]}  | Order ID read from the checkout or thank you page. Only included when order ID extraction is enabled for the campaign and an ID was found.  |
+| conversion.order.value[^2]  | {"conversion":[{"order":{"value":"29.85"}}]}  | Order value read from the checkout or thank you page. Only included when order value extraction is enabled for the campaign and a value was found.  |
+| conversion.order.currency[^2]  | {"conversion":[{"order":{"currency":"USD"}}]}  | Currency of the order value read from the checkout or thank you page. Only included when a value was found and a currency was identified.  |
 | countryCode  | {"countryCode":"US"}  | Two-letter [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code representing the user's current country. Uses the variations country code, which is determined by IP geolocation, when available; otherwise, falls back to the device's country code.  |
 | platform  | {"platform":"windows"}  | Operating system.  |
 | versionNumber  | {"versionNumber":"1.2.0.0"}  | Browser version number with fixed values for build and patch.  |
