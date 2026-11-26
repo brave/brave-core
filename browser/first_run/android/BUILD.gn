@@ -31,6 +31,7 @@ android_resources("java_resources") {
   sources = [
     "java/res/animator/ic_brave_splash_scale.xml",
     "java/res/drawable/appearance_customizer_background.xml",
+    "java/res/drawable/appearance_customizer_divider.xml",
     "java/res/drawable/bottom_toolbar_illustration.xml",
     "java/res/drawable/ic_brave_brand.xml",
     "java/res/drawable/ic_brave_splash.xml",
