@@ -1264,24 +1264,6 @@ fn create_testing_orchard_bundle(
     )
 }
 
-// Building a Halo2 proving key is expensive, so keep one per circuit version
-// for the lifetime of the process.
-fn proving_key(
-    circuit_version: orchard::circuit::OrchardCircuitVersion,
-) -> &'static orchard::circuit::ProvingKey {
-    use orchard::circuit::{OrchardCircuitVersion, ProvingKey};
-    use std::sync::OnceLock;
-    static INSECURE_PRE_NU6_2: OnceLock<ProvingKey> = OnceLock::new();
-    static FIXED_POST_NU6_2: OnceLock<ProvingKey> = OnceLock::new();
-    static POST_NU6_3: OnceLock<ProvingKey> = OnceLock::new();
-    let cell = match circuit_version {
-        OrchardCircuitVersion::InsecurePreNu6_2 => &INSECURE_PRE_NU6_2,
-        OrchardCircuitVersion::FixedPostNu6_2 => &FIXED_POST_NU6_2,
-        OrchardCircuitVersion::PostNu6_3 => &POST_NU6_3,
-    };
-    cell.get_or_init(|| ProvingKey::build(circuit_version))
-}
-
 impl CxxOrchardUnauthorizedBundle {
     fn orchard_digest(self: &CxxOrchardUnauthorizedBundle) -> [u8; 32] {
         self.0
@@ -1308,13 +1290,23 @@ impl CxxOrchardUnauthorizedBundle {
                     .0
                     .unauthorized_bundle
                     .clone()
-                    .create_proof(proving_key(circuit_version), &mut rng)
+                    .create_proof(
+                        zcash_primitives::transaction::builder::cached_orchard_proving_key(
+                            circuit_version,
+                        ),
+                        &mut rng,
+                    )
                     .and_then(|b| b.apply_signatures(&mut rng, sighash, &self.0.asks)),
                 OrchardRandomSource::MockRng(mut rng) => self
                     .0
                     .unauthorized_bundle
                     .clone()
-                    .create_proof(proving_key(circuit_version), &mut rng)
+                    .create_proof(
+                        zcash_primitives::transaction::builder::cached_orchard_proving_key(
+                            circuit_version,
+                        ),
+                        &mut rng,
+                    )
                     .and_then(|b| b.apply_signatures(&mut rng, sighash, &self.0.asks)),
             }
             .map_err(Error::from)
