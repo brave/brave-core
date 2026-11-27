@@ -29,11 +29,14 @@ source_set("sync_delegate") {
     "//brave/ios:*",
   ]
   sources = [
+    "brave_tab_group_sync_bridge.h",
+    "brave_tab_group_sync_bridge.mm",
     "brave_tab_group_sync_delegate.h",
     "brave_tab_group_sync_delegate.mm",
     "brave_tab_group_sync_model.h",
     "saved_tab_url.cc",
     "saved_tab_url.h",
+    "tab_group_sync_bridge.h",
     "tab_group_sync_service_hook.mm",
   ]
   deps = [
