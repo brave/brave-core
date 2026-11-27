@@ -14,9 +14,9 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/task/thread_pool.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
-#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
@@ -104,8 +104,9 @@ ZCashTransaction::ShieldedPool* ZCashCompleteTransactionTask::GetPool(
     return pool == OrchardPool::kOrchard ? &transaction_.v5_part().orchard
                                          : nullptr;
   }
-  return pool == OrchardPool::kIronwood ? &transaction_.v6_part().ironwood
-                                        : &transaction_.v6_part().legacy_orchard;
+  return pool == OrchardPool::kIronwood
+             ? &transaction_.v6_part().ironwood
+             : &transaction_.v6_part().legacy_orchard;
 }
 
 void ZCashCompleteTransactionTask::WorkOnTask() {
@@ -312,8 +313,8 @@ ZCashCompleteTransactionTask::CreateBuildRequest() {
     if (!shielded || !pool_states_.contains(pool)) {
       continue;
     }
-    auto& request_pool = pool == OrchardPool::kIronwood ? request.ironwood
-                                                        : request.orchard;
+    auto& request_pool =
+        pool == OrchardPool::kIronwood ? request.ironwood : request.orchard;
     request_pool.tree_state = pool_states_[pool].tree_state.value();
     request_pool.inputs = shielded->inputs;
     request_pool.outputs = shielded->outputs;
