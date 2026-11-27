@@ -1,0 +1,12 @@
+Name: darling_macro
+URL: https://crates.io/crates/darling_macro
+Version: 0.24.1
+Revision: 6b68cbe74cf5a7684c406f09558afc854022f824
+License: MIT
+License File: //brave/third_party/rust/chromium_crates_io/vendor/darling_macro-v0_24/LICENSE
+Shipped: yes
+Security Critical: yes
+
+Description: Internal support for a proc-macro library for reading attributes into structs when
+implementing custom derives. Use https://crates.io/crates/darling in your code.
+

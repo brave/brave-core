@@ -1,0 +1,10 @@
+Name: blake2s_simd
+URL: https://crates.io/crates/blake2s_simd
+Version: 1.0.5
+Revision: 47714dc3c424e82213d7f2eb4a833e3843017be5
+License: MIT
+License File: //brave/third_party/rust/chromium_crates_io/vendor/blake2s_simd-v1/../../../blake2s_simd/v1/LICENSE
+Shipped: yes
+Security Critical: yes
+
+Description: a pure Rust BLAKE2s implementation with dynamic SIMD

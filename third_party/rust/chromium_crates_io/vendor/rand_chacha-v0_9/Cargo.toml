@@ -1,0 +1,31 @@
+# Copyright 2023 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# @generated from `tools/crates/gnrt/removed_Cargo.toml.hbs`
+# by `tools/crates/run_gnrt.py vendor`. Do not edit!
+#
+# This is an empty placeholder that has replaced the
+# `rand_chacha-0.9.0` crate.
+#
+# See `//tools/crates/gnrt/removed_crate.md` to learn more.
+
+[package]
+name = "rand_chacha"
+version = "0.9.0"
+
+[package.metadata.gnrt]
+is_placeholder = true
+
+[features]
+"default" = []
+"os_rng" = []
+"serde" = []
+"std" = []
+
+[dependencies.ppv-lite86]
+version = "^0.2.14"
+default_features = false
+[dependencies.rand_core]
+version = "^0.9.0"
+default_features = false

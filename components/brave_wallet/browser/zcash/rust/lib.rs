@@ -35,7 +35,12 @@ use zcash_protocol::value::ZatBalance as Amount;
 
 use incrementalmerkletree::{Address, Level, Marking, Position, Retention};
 
-use rand::{rngs::OsRng, CryptoRng, Error as OtherError, RngCore};
+use getrandom::SysRng;
+use rand_core::{TryCryptoRng, TryRng, UnwrapErr};
+use std::convert::Infallible;
+
+// `rand_core` 0.10 removed `OsRng`; the OS RNG now lives in `getrandom`.
+type OsRng = UnwrapErr<SysRng>;
 
 chromium::import! {
     "//brave/components/brave_wallet/common:rust_lib" as brave_wallet;
@@ -43,7 +48,7 @@ chromium::import! {
 
 use brave_wallet::impl_error;
 use std::sync::Arc;
-use zcash_note_encryption::{batch, BatchDomain, Domain, ShieldedOutput, COMPACT_NOTE_SIZE};
+use zcash_note_encryption::{batch, BatchDomain, Domain, ShieldedOutput};
 
 use shardtree::{
     store::{Checkpoint, ShardStore, TreeState},
@@ -138,42 +143,41 @@ pub(crate) const TESTING_CHUNK_SIZE: usize = 16;
 #[derive(Clone)]
 pub(crate) struct MockRng(u64);
 
-impl CryptoRng for MockRng {}
+impl TryCryptoRng for MockRng {}
 
 // Used for determenistic zk-proof generation in the
 // brave_wallet unittests.
 // Must not be used in production see create_testing_orchard_bundle
-impl RngCore for MockRng {
-    fn next_u32(&mut self) -> u32 {
-        self.next_u64() as u32
+impl TryRng for MockRng {
+    type Error = Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Infallible> {
+        self.try_next_u64().map(|v| v as u32)
     }
 
-    fn next_u64(&mut self) -> u64 {
+    fn try_next_u64(&mut self) -> Result<u64, Infallible> {
         self.0 += 1;
-        self.0
+        Ok(self.0)
     }
 
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Infallible> {
         // https://github.com/rust-random/rand/blob/master/rand_core/src/impls.rs#L38
         let mut left = dest;
         while left.len() >= 8 {
             let (l, r) = { left }.split_at_mut(8);
             left = r;
-            let chunk: [u8; 8] = self.next_u64().to_le_bytes();
+            let chunk: [u8; 8] = self.try_next_u64()?.to_le_bytes();
             l.copy_from_slice(&chunk);
         }
         let n = left.len();
         if n > 4 {
-            let chunk: [u8; 8] = self.next_u64().to_le_bytes();
+            let chunk: [u8; 8] = self.try_next_u64()?.to_le_bytes();
             left.copy_from_slice(&chunk[..n]);
         } else if n > 0 {
-            let chunk: [u8; 4] = self.next_u32().to_le_bytes();
+            let chunk: [u8; 4] = self.try_next_u32()?.to_le_bytes();
             left.copy_from_slice(&chunk[..n]);
         }
-    }
-
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), OtherError> {
-        Ok(self.fill_bytes(dest))
+        Ok(())
     }
 }
 
@@ -516,6 +520,7 @@ mod ffi {
 
         // Size matches kOrchardCmxSize in zcash_utils
         fn create_mock_commitment(position: u32, seed: u32) -> [u8; 32];
+
         fn create_mock_decode_result(
             prior_tree_state: CxxOrchardShardTreeState,
             commitments: CxxOrchardShardTreeLeafs,
@@ -1093,7 +1098,7 @@ fn create_orchard_bundle(
         fvk,
         spends,
         outputs,
-        OrchardRandomSource::OsRng(OsRng),
+        OrchardRandomSource::OsRng(UnwrapErr(SysRng)),
         ironwood,
         is_v6_transaction,
     )
@@ -1164,37 +1169,6 @@ impl CxxOrchardUnauthorizedBundle {
     }
 }
 
-impl ShieldedOutput<OrchardDomain, COMPACT_NOTE_SIZE> for CxxOrchardCompactAction {
-    fn ephemeral_key(&self) -> EphemeralKeyBytes {
-        EphemeralKeyBytes(self.ephemeral_key)
-    }
-
-    fn cmstar_bytes(&self) -> [u8; 32] {
-        self.cmx
-    }
-
-    fn enc_ciphertext(&self) -> &[u8; COMPACT_NOTE_SIZE] {
-        &self.enc_cipher_text
-    }
-}
-
-// Ironwood compact actions share the exact wire layout of Orchard actions; the
-// only difference is the note-encryption domain (v3 vs v2 plaintext) used to
-// trial-decrypt them. The accessor bodies are therefore identical.
-impl ShieldedOutput<IronwoodDomain, COMPACT_NOTE_SIZE> for CxxOrchardCompactAction {
-    fn ephemeral_key(&self) -> EphemeralKeyBytes {
-        EphemeralKeyBytes(self.ephemeral_key)
-    }
-
-    fn cmstar_bytes(&self) -> [u8; 32] {
-        self.cmx
-    }
-
-    fn enc_ciphertext(&self) -> &[u8; COMPACT_NOTE_SIZE] {
-        &self.enc_cipher_text
-    }
-}
-
 // Decrypts a range of Orchard-shaped compact actions under a single
 // note-encryption domain `D` (either `OrchardDomain` for v2 notes or
 // `IronwoodDomain` for v3 notes). The account's Orchard incoming viewing keys
@@ -1211,7 +1185,7 @@ fn decode_actions<D>(
 where
     D: BatchDomain
         + Domain<Note = orchard::note::Note, IncomingViewingKey = PreparedIncomingViewingKey>,
-    CxxOrchardCompactAction: ShieldedOutput<D, COMPACT_NOTE_SIZE>,
+    CompactAction: ShieldedOutput<D>,
 {
     let fvk = match OrchardFVK::from_bytes(fvk_bytes) {
         Some(fvk) => fvk,
@@ -1223,8 +1197,8 @@ where
         PreparedIncomingViewingKey::new(&fvk.to_ivk(OrchardScope::Internal)),
     ];
 
-    let input_actions: Result<Vec<(D, CxxOrchardCompactAction)>, Error> = actions
-        .into_iter()
+    let input_actions: Result<Vec<(D, CompactAction)>, Error> = actions
+        .iter()
         .map(|v| {
             let nullifier_ctopt = Nullifier::from_bytes(&v.nullifier);
             let nullifier = if nullifier_ctopt.is_none().into() {
@@ -1247,7 +1221,7 @@ where
                 CompactAction::from_parts(nullifier, cmx, ephemeral_key, enc_cipher_text);
             let domain = for_action(&compact_action);
 
-            Ok((domain, v))
+            Ok((domain, compact_action))
         })
         .collect();
 
@@ -1273,9 +1247,7 @@ where
     let mut found_notes: Vec<DecryptedOrchardOutput> = vec![];
     let mut note_commitments: Vec<(MerkleHashOrchard, Retention<BlockHeight>)> = vec![];
 
-    for (output_idx, ((_, output), decrypted_note)) in
-        input_actions.iter().zip(decrypted_opts).enumerate()
-    {
+    for (output_idx, (output, decrypted_note)) in actions.iter().zip(decrypted_opts).enumerate() {
         // If the commitment is the last in the block, ensure that is is
         // retained as a checkpoint
         let is_checkpoint = &output.is_block_last_action;
@@ -2034,7 +2006,9 @@ fn create_orchard_testing_shard_tree(
 }
 
 fn create_mock_commitment(position: u32, seed: u32) -> [u8; 32] {
-    MerkleHashOrchard::from_bytes(&(pallas::Base::random(MockRng((position * seed).into())).into()))
-        .unwrap()
-        .to_bytes()
+    MerkleHashOrchard::from_bytes(
+        &(pallas::Base::random(&mut MockRng((position * seed).into())).into()),
+    )
+    .unwrap()
+    .to_bytes()
 }

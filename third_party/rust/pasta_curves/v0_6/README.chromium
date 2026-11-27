@@ -1,0 +1,10 @@
+Name: pasta_curves
+URL: https://crates.io/crates/pasta_curves
+Version: 0.6.1
+Revision: 674bf82910d19fefdcad323d7dd05e8c77baa0bd
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/pasta_curves-v0_6/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Implementation of the Pallas and Vesta (Pasta) curve cycle

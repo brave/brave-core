@@ -1,0 +1,10 @@
+Name: orchard
+URL: https://crates.io/crates/orchard
+Version: 0.16.0
+Revision: 8190e4d9b7e9c0140964e88b71f95276d2b50470
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/orchard-v0_16/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: The Orchard shielded transaction protocol

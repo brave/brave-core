@@ -1,0 +1,10 @@
+Name: bellman
+URL: https://crates.io/crates/bellman
+Version: 0.15.0
+Revision: 86f89be11971150ac40f885cfd07661c35034597
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/bellman-v0_15/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: zk-SNARK library

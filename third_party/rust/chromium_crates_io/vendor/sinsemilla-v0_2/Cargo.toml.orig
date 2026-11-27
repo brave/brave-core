@@ -1,0 +1,30 @@
+[package]
+name = "sinsemilla"
+version = "0.2.0"
+authors = [
+    "Jack Grigg <jack@zodl.com>",
+    "Kris Nuttycombe <kris@zodl.com>",
+    "Ying Tong Lai",
+]
+edition = "2024"
+rust-version = "1.88"
+description = "A collision-resistant circuit-efficient hash function"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/zcash/sinsemilla"
+categories = ["cryptography"]
+
+[dependencies]
+group = "0.14"
+pasta_curves = { version = "0.6", default-features = false, features = ["alloc"] }
+subtle = { version = "2.3", default-features = false }
+
+[dev-dependencies]
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+rand = "0.10"
+
+[features]
+test-dependencies = []
+
+[[bench]]
+name = "sinsemilla"
+harness = false

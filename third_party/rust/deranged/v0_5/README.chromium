@@ -1,0 +1,10 @@
+Name: deranged
+URL: https://crates.io/crates/deranged
+Version: 0.5.9
+Revision: aeb03a4be17fe287d5fdd509e9ae134d4b9999fc
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/deranged-v0_5/LICENSE-Apache
+Shipped: yes
+Security Critical: yes
+
+Description: Ranged integers

@@ -16,7 +16,6 @@ vendor/omaha/
 /.idea/
 /browser/resources/brave_new_tab_page_refresh/state/background_images/LICENSE
 /components/brave_new_tab_ui/data/LICENSE
-/components/brave_wallet/browser/zcash/rust/librustzcash/src/
 /components/brave_rewards/resources/extension/brave_rewards/out/
 /components/third_party/adblock/LICENSE
 /components/third_party/local_data/LICENSE

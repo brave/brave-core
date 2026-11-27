@@ -1,0 +1,136 @@
+[package]
+name = "sapling-crypto"
+version = "0.9.0"
+authors = [
+    "Sean Bowe <sean@electriccoin.co>",
+    "Jack Grigg <jack@electriccoin.co>",
+    "Kris Nuttycombe <kris@electriccoin.co>",
+]
+edition = "2021"
+rust-version = "1.88"
+resolver = "3"
+description = "Cryptographic library for Zcash Sapling"
+homepage = "https://github.com/zcash/sapling-crypto"
+repository = "https://github.com/zcash/sapling-crypto"
+license = "MIT OR Apache-2.0"
+
+[package.metadata.docs.rs]
+features = ["test-dependencies"]
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+ff = { version = "0.14", default-features = false }
+group = "0.14"
+
+bls12_381 = { version = "0.9", default-features = false, features = ["alloc"] }
+jubjub = { version = "0.11", default-features = false, features = ["alloc"] }
+redjubjub = { version = "0.9", default-features = false }
+zcash_spec = "0.2"
+
+# Boilerplate
+getset = "0.1"
+
+# No-std support
+corez = { version = "0.1.1", default-features = false, features = ["alloc"] }
+
+# Circuits
+bellman = { version = "0.15", default-features = false, optional = true }
+groth16 = { version = "0.2", default-features = false, optional = true }
+
+# CSPRNG
+rand = { version = "0.10", default-features = false }
+rand_core = { version = "0.10", default-features = false }
+
+# Digests
+blake2b_simd = { version = "1", default-features = false }
+blake2s_simd = { version = "1", default-features = false }
+
+# Documentation
+document-features = { version = "0.2", optional = true }
+
+# Encodings
+hex = { version = "0.4", default-features = false, features = ["alloc"] }
+
+# Logging and metrics
+memuse = { version = "0.2.2", default-features = false }
+tracing = { version = "0.1", optional = true, default-features = false }
+
+# Note Commitment Trees
+bitvec = { version = "1", default-features = false }
+incrementalmerkletree = { version = "0.9", default-features = false, features = ["legacy-api"] }
+
+# Note encryption
+zcash_note_encryption = { version = "0.5.1", features = ["pre-zip-212"] }
+
+# Secret management
+subtle = { version = "2.6", default-features = false }
+zeroize = { version = "1", optional = true, default-features = false }
+
+# Static constants
+lazy_static = "1"
+
+# Test dependencies
+proptest = { version = "1", optional = true }
+
+# ZIP 32
+aes = "0.9"
+fpe = { version = "0.7", default-features = false, features = ["alloc"] }
+zip32 = { version = "0.3", default-features = false }
+
+
+[dev-dependencies]
+chacha20poly1305 = "0.11"
+rand = { version = "0.10", features = ["std_rng", "sys_rng"] }
+criterion = "0.5"
+incrementalmerkletree = { version = "0.9", features = ["legacy-api", "test-dependencies"] }
+proptest = "1"
+rand_xorshift = "0.5"
+
+[target.'cfg(unix)'.dev-dependencies]
+pprof = { version = "0.15", features = ["criterion", "flamegraph"] } # MSRV 1.74
+
+[features]
+default = ["multicore", "circuit", "zeroize"]
+std = [
+  "corez/std",
+  "dep:document-features",
+  "group/wnaf-memuse",
+  "redjubjub/std"
+]
+
+## Enables creation of Sapling proofs
+circuit = [
+  "dep:bellman",
+  "dep:tracing",
+  "dep:groth16",
+  "bls12_381/bits",
+  "bls12_381/groups",
+  "bls12_381/pairings",
+  "jubjub/bits",
+  "std"
+]
+
+## Enables multithreading support for creating proofs.
+multicore = ["bellman?/multicore", "groth16?/multicore"]
+
+### A temporary feature flag that exposes granular APIs needed by `zcashd`. These APIs
+### should not be relied upon and will be removed in a future release.
+temporary-zcashd = []
+
+## Zeroizes spending-key material on drop, and exposes `Zeroize` impls.
+zeroize = ["dep:zeroize", "jubjub/zeroize", "redjubjub/zeroize", "zip32/zeroize"]
+
+## Exposes APIs that are useful for testing, such as `proptest` strategies.
+test-dependencies = [
+    "incrementalmerkletree/test-dependencies",
+    "dep:proptest",
+    "rand/std_rng",
+]
+
+[[bench]]
+name = "circuit"
+harness = false
+
+[[bench]]
+name = "pedersen_hash"
+harness = false

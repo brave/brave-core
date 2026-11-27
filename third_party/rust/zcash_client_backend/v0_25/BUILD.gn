@@ -1,0 +1,170 @@
+# Copyright 2023 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# @generated from third_party/rust/chromium_crates_io/BUILD.gn.hbs by
+# tools/crates/gnrt.
+# Do not edit!
+
+import("//build/rust/cargo_crate.gni")
+
+cargo_crate("lib") {
+  crate_name = "zcash_client_backend"
+  epoch = "0.25"
+  crate_type = "rlib"
+  crate_root = "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/lib.rs"
+  sources = [
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/anchor_retention.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/chain.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/chain/error.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/defaults.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/error.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/ll.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/ll/wallet.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/locking.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/scanning.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/scanning/spanning_tree.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/testing.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/testing/orchard.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/testing/pool.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/testing/pool/dsl.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/testing/pool/locking.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/testing/sapling.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/testing/transparent.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/wallet.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/wallet/input_selection.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/data_api/zip318.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/decrypt.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/fees.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/fees/common.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/fees/fixed.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/fees/orchard.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/fees/sapling.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/fees/standard.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/fees/zip317.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/lib.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/proposal.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/proto.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/proto/compact_formats.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/proto/proposal.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/proto/service.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/scan.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/scanning.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/scanning/compact.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/scanning/full.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/serialization.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/serialization/shardtree.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/sync.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/sync/decryptor.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/task.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/grpc.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/binance.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/coin_ex.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/coinbase.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/digi_finex.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/gemini.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/kraken.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/ku_coin.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/mexc.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/tor/http/cryptex/xt.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/util.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/src/wallet.rs",
+  ]
+  inputs = []
+
+  build_native_rust_unit_tests = false
+  edition = "2024"
+  cargo_pkg_authors =
+      "Jack Grigg <jack@z.cash>, Kris Nuttycombe <kris@electriccoin.co>"
+  cargo_pkg_name = "zcash_client_backend"
+  cargo_pkg_description = "APIs for creating shielded Zcash light clients"
+  cargo_pkg_repository = "https://github.com/zcash/librustzcash"
+  cargo_pkg_version = "0.25.0"
+
+  allow_unsafe = false
+
+  deps = [
+    "//brave/third_party/rust/base64/v0_22:lib",
+    "//brave/third_party/rust/bech32/v0_11:lib",
+    "//brave/third_party/rust/bip32/v0_6:lib",
+    "//brave/third_party/rust/bls12_381/v0_9:lib",
+    "//brave/third_party/rust/bs58/v0_5:lib",
+    "//brave/third_party/rust/byteorder/v1:lib",
+    "//brave/third_party/rust/document_features/v0_2:lib",
+    "//brave/third_party/rust/flume/v0_11:lib",
+    "//brave/third_party/rust/getset/v0_1:lib",
+    "//brave/third_party/rust/group/v0_14:lib",
+    "//brave/third_party/rust/hex/v0_4:lib",
+    "//brave/third_party/rust/incrementalmerkletree/v0_9:lib",
+    "//brave/third_party/rust/memuse/v0_2:lib",
+    "//brave/third_party/rust/nonempty/v0_11:lib",
+    "//brave/third_party/rust/orchard/v0_16:lib",
+    "//brave/third_party/rust/pasta_curves/v0_6:lib",
+    "//brave/third_party/rust/percent_encoding/v2:lib",
+    "//brave/third_party/rust/prost/v0_14:lib",
+    "//brave/third_party/rust/rand_core/v0_10:lib",
+    "//brave/third_party/rust/rayon/v1:lib",
+    "//brave/third_party/rust/sapling_crypto/v0_9:lib",
+    "//brave/third_party/rust/secp256k1/v0_33:lib",
+    "//brave/third_party/rust/secrecy/v0_8:lib",
+    "//brave/third_party/rust/shardtree/v0_8:lib",
+    "//brave/third_party/rust/subtle/v2:lib",
+    "//brave/third_party/rust/time/v0_3:lib",
+    "//brave/third_party/rust/tracing/v0_1:lib",
+    "//brave/third_party/rust/zcash_address/v0_14:lib",
+    "//brave/third_party/rust/zcash_encoding/v0_5:lib",
+    "//brave/third_party/rust/zcash_keys/v0_17:lib",
+    "//brave/third_party/rust/zcash_note_encryption/v0_5:lib",
+    "//brave/third_party/rust/zcash_primitives/v0_31:lib",
+    "//brave/third_party/rust/zcash_protocol/v0_11:lib",
+    "//brave/third_party/rust/zcash_script/v0_6:lib",
+    "//brave/third_party/rust/zcash_transparent/v0_11:lib",
+    "//brave/third_party/rust/zip32/v0_3:lib",
+    "//brave/third_party/rust/zip321/v0_10:lib",
+  ]
+  aliased_deps = {
+    sapling = "//brave/third_party/rust/sapling_crypto/v0_9:lib"
+    transparent = "//brave/third_party/rust/zcash_transparent/v0_11:lib"
+  }
+  features = [
+    "orchard",
+    "transparent-inputs",
+    "unstable-serialization",
+  ]
+  rustenv = []
+  rustflags = []
+
+  #####################################################################
+  # Tweaking which GN `config`s apply to this target.
+
+  # Config changes that apply to all `//third_party/rust` crates.
+  _configs_to_remove = [
+    # We don't need code coverage data for any `chromium_crates_io` crates.
+    "//build/config/coverage:default_coverage",
+
+    # This is third-party code, so remove `chromium_code` config.  We are not
+    # at the same time adding `//build/config/compiler:no_chromium_code`,
+    # because 1) we don't want to pull how warnings are handled by that config
+    # and 2) that config doesn't have any non-warnings-related stuff.
+    "//build/config/compiler:chromium_code",
+  ]
+  _configs_to_add = []
+
+  # Changing (if needed) which configs apply to this specific crate (based on
+  # `extra_kv.configs_to_remove` and `extra_kv.configs_to_add` from
+  # `gnrt_config.toml`).
+  _configs_to_remove += []
+  _configs_to_add += []
+
+  # Applying config changes.
+  library_configs -= _configs_to_remove
+  library_configs += _configs_to_add
+  executable_configs -= _configs_to_remove
+  executable_configs += _configs_to_add
+  proc_macro_configs -= _configs_to_remove
+  proc_macro_configs += _configs_to_add
+}

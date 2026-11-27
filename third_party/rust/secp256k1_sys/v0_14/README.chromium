@@ -1,0 +1,10 @@
+Name: secp256k1-sys
+URL: https://crates.io/crates/secp256k1-sys
+Version: 0.14.1
+Revision: 8820a6e310be639d27ded9e3cc9bf3895fde545a
+License: CC0-1.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/secp256k1-sys-v0_14/LICENSE
+Shipped: yes
+Security Critical: yes
+
+Description: FFI for Pieter Wuille's `libsecp256k1` library.

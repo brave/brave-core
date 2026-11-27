@@ -98,7 +98,10 @@ remove_crates = [
   'winapi-i686-pc-windows-gnu',
   'winapi-x86_64-pc-windows-gnu',
   'minimal-lexical',
-  'spin',
+  # Build-time protobuf codegen for zcash_client_backend; generated code is
+  # already shipped in the crate's src/proto.
+  'tonic-prost-build',
+  'which',
   'windows_aarch64_gnullvm',
   'windows_i686_gnu',
   'windows_i686_gnullvm',
@@ -134,6 +137,7 @@ license_files = ['LICENSE']
 extra_kv = { allow_unsafe = false }
 
 [crate.aead]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = false }
 
 [crate.aes]
@@ -148,6 +152,9 @@ extra_kv = { allow_unsafe = true }
 [crate.anonymous-credentials]
 license_files = ['../../../../common/licenses/MPL-2.0']
 extra_kv = { allow_unsafe = false }
+
+[crate.anyhow]
+extra_kv = { allow_unsafe = true }
 
 [crate.arrayref]
 license_files = ['LICENSE']
@@ -172,11 +179,18 @@ extra_kv = { allow_unsafe = false }
 license_files = ['../../../bech32/v0_9/LICENSE']
 extra_kv = { allow_unsafe = false }
 
+[crate.bellman]
+extra_kv = { allow_unsafe = false }
+
 [crate.bigdecimal]
 extra_kv = { allow_unsafe = false }
 
 [crate.bincode]
 extra_kv = { allow_unsafe = true }
+
+[crate.bip32]
+extra_input_roots = [ "../README.md" ]
+extra_kv = { allow_unsafe = false }
 
 [crate.bitflags]
 extra_kv = { allow_unsafe = false }
@@ -190,6 +204,10 @@ extra_kv = { allow_unsafe = true }
 license_files = ['../../../blake2b_simd/v1/LICENSE']
 extra_kv = { allow_unsafe = true }
 
+[crate.blake2s_simd]
+license_files = ['../../../blake2s_simd/v1/LICENSE']
+extra_kv = { allow_unsafe = true }
+
 [crate.block-buffer]
 extra_kv = { allow_unsafe = true }
 
@@ -197,6 +215,9 @@ extra_kv = { allow_unsafe = true }
 extra_kv = { allow_unsafe = true }
 
 [crate.bls12_381]
+extra_kv = { allow_unsafe = false }
+
+[crate.bounded-vec]
 extra_kv = { allow_unsafe = false }
 
 [crate.brave-miracl]
@@ -209,6 +230,9 @@ extra_kv = { allow_unsafe = false }
 [crate.brave_wallet]
 license_files = ['../../../common/licenses/MPL-2.0']
 extra_kv = { allow_unsafe = false }
+
+[crate.bs58]
+extra_kv = { allow_unsafe = true }
 
 [crate.byte-slice-cast]
 extra_kv = { allow_unsafe = true }
@@ -226,6 +250,7 @@ extra_kv = { allow_unsafe = false }
 extra_kv = { allow_unsafe = false }
 
 [crate.chacha20]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { raw_gn = '''
 if (target_cpu == "x64" || target_cpu == "x86") {
       deps += [ "//brave/third_party/rust/cpufeatures/v0_2:lib" ]
@@ -263,7 +288,15 @@ license_files = ['LICENSE']
 extra_kv = { allow_unsafe = false }
 
 [crate.cipher]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = true }
+
+[crate.cmov]
+extra_input_roots = [ "../README.md" ]
+extra_kv = { allow_unsafe = true }
+
+[crate.cobs]
+extra_kv = { allow_unsafe = false }
 
 [crate.const_format]
 extra_kv = { allow_unsafe = true }
@@ -288,7 +321,12 @@ extra_kv = { allow_unsafe = true }
 [crate.corez]
 extra_kv = { allow_unsafe = false }
 
+[crate.cpubits]
+extra_input_roots = [ "../README.md" ]
+extra_kv = { allow_unsafe = false }
+
 [crate.cpufeatures]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { raw_gn = '''
 if (is_apple && target_cpu == "arm64") {
       deps += [ "//brave/third_party/rust/libc/v0_2:lib" ]
@@ -298,6 +336,22 @@ if (is_apple && target_cpu == "arm64") {
 [crate.crc32fast]
 extra_kv = { allow_unsafe = true }
 
+[crate.crossbeam-deque]
+extra_kv = { allow_unsafe = true }
+
+[crate.crossbeam-epoch]
+extra_kv = { allow_unsafe = true }
+
+[crate.crossbeam-utils]
+# build.rs `include!`s sibling files; it only sets `crossbeam_no_atomic` (not
+# needed for supported targets) and `crossbeam_sanitize_thread`.
+remove_build_rs = true
+extra_kv = { raw_gn = '''
+if (is_tsan) {
+    rustflags += [ "--cfg", "crossbeam_sanitize_thread" ]
+  }
+''', allow_unsafe = true }
+
 [crate.crunchy]
 build_script_outputs = [ "lib.rs" ]
 extra_kv = { raw_gn = '''
@@ -306,6 +360,7 @@ features -= [ "limit_128", "default" ]
 ''' , allow_unsafe = false }
 
 [crate.crypto-common]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = false }
 
 [crate.crypto-mac]
@@ -322,6 +377,10 @@ if (epoch == "0.29") {
 
 [crate.cssparser-macros]
 license_files = ['LICENSE']
+extra_kv = { allow_unsafe = false }
+
+[crate.ctutils]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = false }
 
 [crate.curve25519-dalek]
@@ -341,6 +400,15 @@ extra_kv = { allow_unsafe = false }
 [crate.cxxbridge-macro]
 extra_kv = { allow_unsafe = false }
 
+[crate.darling]
+extra_kv = { allow_unsafe = false }
+
+[crate.darling_core]
+extra_kv = { allow_unsafe = false }
+
+[crate.darling_macro]
+extra_kv = { allow_unsafe = false }
+
 [crate.data-encoding]
 extra_kv = { allow_unsafe = true }
 
@@ -350,6 +418,9 @@ extra_kv = { allow_unsafe = false }
 [crate.data-encoding-macro-internal]
 extra_kv = { allow_unsafe = false }
 
+[crate.deranged]
+extra_kv = { allow_unsafe = true }
+
 [crate.derive_more]
 extra_kv = { allow_unsafe = false }
 
@@ -358,10 +429,14 @@ extra_input_roots = ['../doc', '../README.md']
 extra_kv = { allow_unsafe = false }
 
 [crate.digest]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = false }
 
 [crate.document-extractor]
 license_files = ['../../../../common/licenses/MPL-2.0']
+extra_kv = { allow_unsafe = false }
+
+[crate.document-features]
 extra_kv = { allow_unsafe = false }
 
 [crate.dtoa]
@@ -381,7 +456,14 @@ extra_kv = { allow_unsafe = true }
 license_files = ['LICENSE-APACHE', 'LICENSE-WHATWG']
 extra_kv = { allow_unsafe = true }
 
+[crate.equihash]
+license_files = ['../../../../../common/licenses/Apache-2.0']
+extra_kv = { allow_unsafe = true }
+
 [crate.equivalent]
+extra_kv = { allow_unsafe = false }
+
+[crate.f4jumble]
 extra_kv = { allow_unsafe = false }
 
 [crate.feed-rs]
@@ -401,6 +483,9 @@ extra_kv = { allow_unsafe = false }
 [crate.flatbuffers]
 license_files = ['../../../flatbuffers/v25/LICENSE']
 extra_kv = { allow_unsafe = true, allow_unstable_features = ["trusted_len"] }
+
+[crate.flume]
+extra_kv = { allow_unsafe = false }
 
 [crate.fnv]
 extra_kv = { allow_unsafe = false }
@@ -462,14 +547,26 @@ extra_kv = { allow_unsafe = true }
 extra_kv = { allow_unsafe = false }
 
 [crate.getrandom]
+extra_input_roots = [ "../README.md" ]
 license_files = ['LICENSE-APACHE']
-extra_kv = { allow_unsafe = true }
+# getrandom 0.4's build.rs only sets `getrandom_msan`; it collides with the
+# build script target of //third_party/rust/getrandom/v0_4, so set the cfg here.
+remove_build_rs = true
+extra_kv = { raw_gn = '''
+if (is_msan) {
+    rustflags += [ "--cfg", "getrandom_msan" ]
+  }
+''', allow_unsafe = true }
 
 [crate.getrandom_or_panic]
 license_files = ['../../../getrandom_or_panic/v0_0_3/LICENSE']
 extra_kv = { allow_unsafe = false }
 
 [crate.getset]
+extra_kv = { allow_unsafe = false }
+
+[crate.groth16]
+license_files = ['../../../../../common/licenses/Apache-2.0']
 extra_kv = { allow_unsafe = false }
 
 [crate.group]
@@ -503,6 +600,7 @@ extra_kv = { allow_unsafe = false }
 extra_kv = { allow_unsafe = false }
 
 [crate.hmac]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = false }
 
 [crate.html5ever]
@@ -517,6 +615,13 @@ rustflags += [
   "dangerous_implicit_autorefs",
 ]
 ''' , allow_unsafe = true }
+
+[crate.hybrid-array]
+extra_input_roots = [ "../README.md" ]
+extra_kv = { allow_unsafe = true }
+
+[crate.ident_case]
+extra_kv = { allow_unsafe = false }
 
 [crate.idna]
 license_files = ['../../../../../common/licenses/Apache-2.0']
@@ -570,6 +675,9 @@ extra_kv = { rustenv = [ "OPT_LEVEL=0" ], allow_unsafe = true }
 [crate.lifeguard]
 extra_kv = { allow_unsafe = true }
 
+[crate.litrs]
+extra_kv = { allow_unsafe = false }
+
 [crate.lock_api]
 extra_kv = { rustflags = [ "--cfg", "has_const_fn_trait_bound" ] , allow_unsafe = true }
 
@@ -618,10 +726,17 @@ extra_kv = { allow_unsafe = false }
 [crate.multihash]
 extra_kv = { allow_unsafe = true }
 
+[crate.nanorand]
+extra_kv = { allow_unsafe = true }
+
 [crate.new_debug_unreachable]
 extra_kv = { allow_unsafe = false }
 
 [crate.nodrop]
+extra_kv = { allow_unsafe = true }
+
+[crate.nom]
+extra_input_roots = [ "../doc" ]
 extra_kv = { allow_unsafe = true }
 
 [crate.nonempty]
@@ -646,6 +761,9 @@ rustflags += [
   "deprecated",
 ]
 ''', allow_unsafe = true }
+
+[crate.num-conv]
+extra_kv = { allow_unsafe = false }
 
 [crate.num-integer]
 extra_kv = { allow_unsafe = false }
@@ -678,9 +796,13 @@ extra_kv = { allow_unsafe = true }
 extra_kv = { allow_unsafe = true }
 
 [crate.pasta_curves]
-extra_kv = { allow_unsafe = false }
+extra_kv = { allow_unsafe = true }
 
 [crate.paste]
+extra_kv = { allow_unsafe = false }
+
+[crate.pczt]
+license_files = ['../../../../../common/licenses/Apache-2.0']
 extra_kv = { allow_unsafe = false }
 
 [crate.percent-encoding]
@@ -718,11 +840,19 @@ extra_kv = { allow_unsafe = true }
 extra_kv = { allow_unsafe = false }
 
 [crate.poly1305]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { raw_gn = '''
 if (target_cpu == "x64" || target_cpu == "x86") {
       deps += [ "//brave/third_party/rust/cpufeatures/v0_2:lib" ]
 }
 ''' , allow_unsafe = true }
+
+[crate.postcard]
+extra_input_roots = [ "../README.md" ]
+extra_kv = { allow_unsafe = true }
+
+[crate.powerfmt]
+extra_kv = { allow_unsafe = true }
 
 [crate.ppoprf]
 license_files = ['LICENSE']
@@ -746,6 +876,17 @@ extra_kv = { allow_unsafe = false }
 [crate.proc-macro2]
 extra_kv = { allow_unsafe = true }
 
+[crate.prost]
+extra_input_roots = [ "../README.md" ]
+extra_kv = { allow_unsafe = true }
+
+[crate.prost-derive]
+# Avoid colliding with //third_party/rust/prost_derive/v0_14 (testonly there).
+# The name must keep the `prost_derive` prefix so rustc can find it.
+extra_kv = { raw_gn = '''
+output_name = "prost_derive_brave_v0_14"
+''', allow_unsafe = false }
+
 [crate.quick-xml]
 extra_kv = { allow_unsafe = false }
 
@@ -765,11 +906,18 @@ license_files = ['../../../../../common/licenses/Apache-2.0']
 extra_kv = { allow_unsafe = true }
 
 [crate.rand_core]
+extra_input_roots = [ "../README.md" ]
 license_files = ['LICENSE-APACHE']
 extra_kv = { allow_unsafe = true }
 
 [crate.rand_pcg]
 extra_kv = { allow_unsafe = false }
+
+[crate.rayon]
+extra_kv = { allow_unsafe = true }
+
+[crate.rayon-core]
+extra_kv = { allow_unsafe = true }
 
 [crate.readability]
 extra_kv = { allow_unsafe = false }
@@ -779,6 +927,10 @@ extra_input_roots = [ "../README.md" ]
 license_files = ['LICENSE.Apache-2.0']
 extra_kv = { allow_unsafe = false }
 
+[crate.redjubjub]
+extra_input_roots = [ "../README.md" ]
+extra_kv = { allow_unsafe = false }
+
 [crate.regex]
 extra_kv = { allow_unsafe = true }
 
@@ -786,6 +938,10 @@ extra_kv = { allow_unsafe = true }
 extra_kv = { allow_unsafe = true }
 
 [crate.regex-syntax]
+extra_kv = { allow_unsafe = false }
+
+[crate.ripemd]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = false }
 
 [crate.rmp]
@@ -809,6 +965,9 @@ extra_kv = { allow_unsafe = false }
 [crate.ryu]
 extra_kv = { allow_unsafe = true }
 
+[crate.sapling-crypto]
+extra_kv = { allow_unsafe = false }
+
 [crate.schnorrkel]
 extra_kv = { allow_unsafe = false }
 
@@ -821,6 +980,21 @@ extra_kv = { allow_unsafe = false }
 [crate.seahash]
 license_files = ['../../../seahash/v4/LICENSE']
 extra_kv = { allow_unsafe = true }
+
+[crate.secp256k1]
+extra_kv = { allow_unsafe = true }
+
+[crate.secp256k1-sys]
+# build.rs only compiles the bundled libsecp256k1 with `cc`; the C library is
+# built by GN instead.
+remove_build_rs = true
+remove_deps = ['cc']
+extra_kv = { raw_gn = '''
+deps = [ "//brave/third_party/secp256k1_sys:libsecp256k1" ]
+''', allow_unsafe = true }
+
+[crate.secrecy]
+extra_kv = { allow_unsafe = false }
 
 [crate.selectors]
 build_script_outputs = [ "ascii_case_insensitive_html_attributes.rs" ]
@@ -847,11 +1021,21 @@ extra_kv = { allow_unsafe = false }
 [crate.serde_json]
 extra_kv = { allow_unsafe = true }
 
+[crate.serde_with]
+extra_kv = { allow_unsafe = true }
+
+[crate.serde_with_macros]
+extra_kv = { allow_unsafe = false }
+
 [crate.servo_arc]
 license_files = ['../../../../../common/licenses/Apache-2.0']
 extra_kv = { allow_unsafe = true }
 
+[crate.sha1]
+extra_kv = { allow_unsafe = true }
+
 [crate.sha2]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = true }
 
 [crate.shardtree]
@@ -914,6 +1098,9 @@ extra_kv = { allow_unsafe = false }
 extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = false }
 
+[crate.strsim]
+extra_kv = { allow_unsafe = false }
+
 [crate.subtle]
 extra_kv = { allow_unsafe = true }
 
@@ -953,6 +1140,12 @@ if (epoch == "2") {
 }
 ''' , allow_unsafe = false }
 
+[crate.time]
+extra_kv = { allow_unsafe = true }
+
+[crate.time-core]
+extra_kv = { allow_unsafe = false }
+
 [crate.tracing]
 extra_kv = { allow_unsafe = true }
 
@@ -984,6 +1177,7 @@ extra_kv = { allow_unsafe = false }
 extra_kv = { allow_unsafe = false }
 
 [crate.universal-hash]
+extra_input_roots = [ "../README.md" ]
 extra_kv = { allow_unsafe = true }
 
 [crate.unsigned-varint]
@@ -1036,23 +1230,38 @@ extra_kv = { allow_unsafe = true }
 license_files = ['../../../../../common/licenses/MPL-2.0']
 extra_kv = { allow_unsafe = false }
 
+[crate.zcash_address]
+extra_kv = { allow_unsafe = false }
+
 [crate.zcash_client_backend]
+# build.rs only regenerates protobuf bindings that are already shipped in
+# src/proto.
+remove_build_rs = true
 extra_kv = { allow_unsafe = false }
 
 [crate.zcash_encoding]
+extra_kv = { allow_unsafe = false }
+
+[crate.zcash_keys]
 extra_kv = { allow_unsafe = false }
 
 [crate.zcash_note_encryption]
 extra_kv = { allow_unsafe = false }
 
 [crate.zcash_primitives]
-license_files = ['../../../../../../../../common/licenses/Apache-2.0']
 extra_kv = { allow_unsafe = false }
 
 [crate.zcash_protocol]
 extra_kv = { allow_unsafe = false }
 
+[crate.zcash_script]
+license_files = ['../../../../../common/licenses/Apache-2.0']
+extra_kv = { allow_unsafe = true }
+
 [crate.zcash_spec]
+extra_kv = { allow_unsafe = false }
+
+[crate.zcash_transparent]
 extra_kv = { allow_unsafe = false }
 
 [crate.zerocopy]
@@ -1068,5 +1277,12 @@ extra_kv = { allow_unsafe = false }
 [crate.zip32]
 extra_kv = { allow_unsafe = false }
 
+[crate.zip321]
+extra_kv = { allow_unsafe = false }
+
 [crate.zmij]
+extra_kv = { allow_unsafe = true }
+
+[crate.spin]
+# Required by flume (zcash_client_backend).
 extra_kv = { allow_unsafe = true }

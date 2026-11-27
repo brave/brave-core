@@ -1,0 +1,10 @@
+Name: crypto-common
+URL: https://crates.io/crates/crypto-common
+Version: 0.2.2
+Revision: 93dee26c6bde3741a197f1c5f6b7baac277705f3
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/crypto-common-v0_2/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Common traits used by cryptographic algorithms

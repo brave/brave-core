@@ -1,0 +1,86 @@
+# Copyright 2023 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# @generated from third_party/rust/chromium_crates_io/BUILD.gn.hbs by
+# tools/crates/gnrt.
+# Do not edit!
+
+import("//build/rust/cargo_crate.gni")
+
+cargo_crate("lib") {
+  crate_name = "litrs"
+  epoch = "1"
+  crate_type = "rlib"
+  crate_root =
+      "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/lib.rs"
+  sources = [
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/bool/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/bool/tests.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/byte/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/byte/tests.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/bytestr/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/bytestr/tests.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/char/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/char/tests.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/cstr/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/cstr/tests.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/err.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/escape.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/float/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/float/tests.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/impls.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/integer/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/integer/tests.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/lib.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/parse.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/string/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/string/tests.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/test_util.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/src/tests.rs",
+  ]
+  inputs = []
+
+  build_native_rust_unit_tests = false
+  edition = "2021"
+  cargo_pkg_authors = "Lukas Kalbertodt <lukas.kalbertodt@gmail.com>"
+  cargo_pkg_name = "litrs"
+  cargo_pkg_description = "Parse and inspect Rust literals (i.e. tokens in the Rust programming language representing fixed values). Particularly useful for proc macros, but can also be used outside of a proc-macro context."
+  cargo_pkg_repository = "https://github.com/LukasKalbertodt/litrs"
+  cargo_pkg_version = "1.0.1"
+
+  allow_unsafe = false
+
+  rustenv = []
+  rustflags = []
+
+  #####################################################################
+  # Tweaking which GN `config`s apply to this target.
+
+  # Config changes that apply to all `//third_party/rust` crates.
+  _configs_to_remove = [
+    # We don't need code coverage data for any `chromium_crates_io` crates.
+    "//build/config/coverage:default_coverage",
+
+    # This is third-party code, so remove `chromium_code` config.  We are not
+    # at the same time adding `//build/config/compiler:no_chromium_code`,
+    # because 1) we don't want to pull how warnings are handled by that config
+    # and 2) that config doesn't have any non-warnings-related stuff.
+    "//build/config/compiler:chromium_code",
+  ]
+  _configs_to_add = []
+
+  # Changing (if needed) which configs apply to this specific crate (based on
+  # `extra_kv.configs_to_remove` and `extra_kv.configs_to_add` from
+  # `gnrt_config.toml`).
+  _configs_to_remove += []
+  _configs_to_add += []
+
+  # Applying config changes.
+  library_configs -= _configs_to_remove
+  library_configs += _configs_to_add
+  executable_configs -= _configs_to_remove
+  executable_configs += _configs_to_add
+  proc_macro_configs -= _configs_to_remove
+  proc_macro_configs += _configs_to_add
+}

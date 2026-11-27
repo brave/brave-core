@@ -1,0 +1,10 @@
+Name: serde_with
+URL: https://crates.io/crates/serde_with
+Version: 3.24.0
+Revision: 35ac84c8faf34d6822991bbf2397056994c9208b
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/serde_with-v3/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Custom de/serialization functions for Rust's serde

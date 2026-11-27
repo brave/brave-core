@@ -1,0 +1,10 @@
+Name: nanorand
+URL: https://crates.io/crates/nanorand
+Version: 0.7.0
+Revision: f7c67967cb78dde9629f78e4d8ece384089c2446
+License: Zlib
+License File: //brave/third_party/rust/chromium_crates_io/vendor/nanorand-v0_7/LICENSE.md
+Shipped: yes
+Security Critical: yes
+
+Description: A tiny, fast, zero-dep library for random number generation.

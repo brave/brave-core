@@ -1,0 +1,96 @@
+# Copyright 2023 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# @generated from third_party/rust/chromium_crates_io/BUILD.gn.hbs by
+# tools/crates/gnrt.
+# Do not edit!
+
+import("//build/rust/cargo_crate.gni")
+
+cargo_crate("lib") {
+  crate_name = "zcash_script"
+  epoch = "0.6"
+  crate_type = "rlib"
+  crate_root = "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/lib.rs"
+  sources = [
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/descriptor.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/descriptor/encoding.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/external/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/external/pubkey.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/interpreter.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/lib.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/num.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/op.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/opcode/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/opcode/push_value.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/pattern.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/pv.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/script/iter.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/script/mod.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/signature.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/solver.rs",
+    "//brave/third_party/rust/chromium_crates_io/vendor/zcash_script-v0_6/src/test_vectors.rs",
+  ]
+  inputs = []
+
+  build_native_rust_unit_tests = false
+  edition = "2021"
+  cargo_pkg_authors = "Electric Coin Company <info@electriccoin.co>, Greg Pfeil <greg@technomadic.org>, Tamas Blummer <tamas.blummer@gmail.com>, Zcash Foundation <zebra@zfnd.org>"
+  cargo_pkg_name = "zcash_script"
+  cargo_pkg_description = "ffi bindings to zcashd's zcash_script library"
+  cargo_pkg_repository = "https://github.com/ZcashFoundation/zcash_script"
+  cargo_pkg_version = "0.6.0"
+
+  allow_unsafe = true
+
+  deps = [
+    "//brave/third_party/rust/bip32/v0_6:lib",
+    "//brave/third_party/rust/bitflags/v2:lib",
+    "//brave/third_party/rust/bounded_vec/v0_9:lib",
+    "//brave/third_party/rust/hex/v0_4:lib",
+    "//brave/third_party/rust/ripemd/v0_1:lib",
+    "//brave/third_party/rust/secp256k1/v0_33:lib",
+    "//brave/third_party/rust/sha1/v0_10:lib",
+    "//brave/third_party/rust/sha2/v0_10:lib",
+    "//brave/third_party/rust/thiserror/v2:lib",
+  ]
+  features = [
+    "default",
+    "descriptor",
+    "signature-validation",
+    "std",
+  ]
+  rustenv = []
+  rustflags = []
+
+  #####################################################################
+  # Tweaking which GN `config`s apply to this target.
+
+  # Config changes that apply to all `//third_party/rust` crates.
+  _configs_to_remove = [
+    # We don't need code coverage data for any `chromium_crates_io` crates.
+    "//build/config/coverage:default_coverage",
+
+    # This is third-party code, so remove `chromium_code` config.  We are not
+    # at the same time adding `//build/config/compiler:no_chromium_code`,
+    # because 1) we don't want to pull how warnings are handled by that config
+    # and 2) that config doesn't have any non-warnings-related stuff.
+    "//build/config/compiler:chromium_code",
+  ]
+  _configs_to_add = []
+
+  # Changing (if needed) which configs apply to this specific crate (based on
+  # `extra_kv.configs_to_remove` and `extra_kv.configs_to_add` from
+  # `gnrt_config.toml`).
+  _configs_to_remove += []
+  _configs_to_add += []
+
+  # Applying config changes.
+  library_configs -= _configs_to_remove
+  library_configs += _configs_to_add
+  executable_configs -= _configs_to_remove
+  executable_configs += _configs_to_add
+  proc_macro_configs -= _configs_to_remove
+  proc_macro_configs += _configs_to_add
+}

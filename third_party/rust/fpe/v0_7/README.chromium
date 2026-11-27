@@ -1,0 +1,10 @@
+Name: fpe
+URL: https://crates.io/crates/fpe
+Version: 0.7.0
+Revision: e2654af6072f4d83588a29064f97ccbdb04eb34e
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/fpe-v0_7/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Format-preserving encryption

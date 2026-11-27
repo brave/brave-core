@@ -1,0 +1,10 @@
+Name: bs58
+URL: https://crates.io/crates/bs58
+Version: 0.5.1
+Revision: 7d3c9282d2595612e5474df93dd0e017db9b684f
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/bs58-v0_5/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Another Base58 codec implementation.

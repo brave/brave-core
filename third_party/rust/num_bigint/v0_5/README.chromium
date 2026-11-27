@@ -1,0 +1,10 @@
+Name: num-bigint
+URL: https://crates.io/crates/num-bigint
+Version: 0.5.1
+Revision: 33c59ba44b7bdb09975b38a321b1b88c6a444005
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/num-bigint-v0_5/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Big integer implementation for Rust

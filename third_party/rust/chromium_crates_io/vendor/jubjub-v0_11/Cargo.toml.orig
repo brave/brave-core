@@ -1,0 +1,47 @@
+[package]
+authors = [
+    "Sean Bowe <ewillbefull@gmail.com>",
+    "Eirik Ogilvie-Wigley <eowigley@gmail.com>",
+    "Jack Grigg <thestr4d@gmail.com>",
+]
+description = "Implementation of the Jubjub elliptic curve group"
+documentation = "https://docs.rs/jubjub/"
+homepage = "https://github.com/zkcrypto/jubjub"
+license = "MIT/Apache-2.0"
+name = "jubjub"
+repository = "https://github.com/zkcrypto/jubjub"
+version = "0.11.1"
+edition = "2024"
+rust-version = "1.85"
+
+[dependencies]
+bitvec = { version = "1", default-features = false }
+bls12_381 = { version = "0.9", default-features = false }
+ff = { version = "0.14", default-features = false }
+group = { version = "0.14", default-features = false }
+rand_core = { version = "0.10", default-features = false }
+subtle = { version = "^2.2.1", default-features = false }
+zeroize = { version = "1", optional = true, default-features = false }
+
+[dev-dependencies]
+criterion = "0.3"
+csv = ">= 1.0, < 1.2" # csv 1.2 has MSRV 1.60
+rand_xorshift = { version = "0.5", default-features = false }
+
+[features]
+default = ["alloc", "bits"]
+alloc = ["ff/alloc", "group/alloc"]
+bits = ["ff/bits"]
+zeroize = ["dep:zeroize", "bls12_381/zeroize"]
+
+[[bench]]
+name = "fq_bench"
+harness = false
+
+[[bench]]
+name = "fr_bench"
+harness = false
+
+[[bench]]
+name = "point_bench"
+harness = false

@@ -1,0 +1,14 @@
+Name: cmov
+URL: https://crates.io/crates/cmov
+Version: 0.5.4
+Revision: 5c7e4f9bb31af81bf766360e836b6d633b84dbff
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/cmov-v0_5/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Conditional move CPU intrinsics which are guaranteed on major platforms (ARM32/ARM64, x86/x86_64,
+RISC-V) to execute in constant-time and not be rewritten as branches by the compiler. Provides
+wrappers for the CMOV family of instructions on x86/x86_64 and CSEL on AArch64, along with a
+portable "best-effort" pure Rust fallback implementation.
+

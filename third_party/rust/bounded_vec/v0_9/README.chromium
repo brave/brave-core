@@ -1,0 +1,10 @@
+Name: bounded-vec
+URL: https://crates.io/crates/bounded-vec
+Version: 0.9.0
+Revision: 7de9bb4cf9c8cca77a99674a58dbc98d19ab1975
+License: CC0-1.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/bounded-vec-v0_9/LICENSE
+Shipped: yes
+Security Critical: yes
+
+Description: Non-empty rust Vec wrapper with type guarantees on lower and upper bounds for items quantity.

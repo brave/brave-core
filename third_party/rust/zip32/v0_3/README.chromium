@@ -1,0 +1,10 @@
+Name: zip32
+URL: https://crates.io/crates/zip32
+Version: 0.3.0
+Revision: 83f2b2726bb81eede83c9bbfd9875225b6c23bff
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/zip32-v0_3/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Common types for implementing shielded hierarchical deterministic wallets

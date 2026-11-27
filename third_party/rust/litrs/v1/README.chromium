@@ -1,0 +1,13 @@
+Name: litrs
+URL: https://crates.io/crates/litrs
+Version: 1.0.1
+Revision: 510d5d778413d51da7d11f8e498d27bba86739e1
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/litrs-v1/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Parse and inspect Rust literals (i.e. tokens in the Rust programming language
+representing fixed values). Particularly useful for proc macros, but can also
+be used outside of a proc-macro context.
+

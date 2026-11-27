@@ -1,0 +1,63 @@
+name: CI
+
+on: [push]
+
+# These jobs only build and test the checkout; nothing writes back to
+# the repository, so read access to the contents is enough.
+permissions:
+  contents: read
+
+jobs:
+  test_nightly:
+    name: test on nightly
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
+    # Because we use nightly features for building docs,
+    # using --all-features will fail without nightly toolchain.
+    - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master HEAD 2026-08-05
+      with:
+        toolchain: nightly
+    - run: cargo test --all-features
+
+  build-nostd:
+    name: Build target ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target:
+          - wasm32-wasip1
+          - thumbv7em-none-eabihf
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: crate_root
+          persist-credentials: false
+      # We use a synthetic crate to ensure no dev-dependencies are enabled, which can
+      # be incompatible with some of these targets.
+      - name: Create synthetic crate for testing
+        run: cargo init --lib ci-build
+      - name: Copy patch directives into synthetic crate
+        run: |
+          echo "[patch.crates-io]" >> ./ci-build/Cargo.toml
+          cat ./crate_root/Cargo.toml | sed "0,/.\+\(patch.crates.\+\)/d" >> ./ci-build/Cargo.toml
+      - name: Add no_std pragma to lib.rs
+        run: |
+          echo "#![no_std]" > ./ci-build/src/lib.rs
+      - name: Add redjubjub as a dependency of the synthetic crate
+        working-directory: ./ci-build
+        run: cargo add --no-default-features --path ../crate_root
+      - name: Add target
+        working-directory: ./ci-build
+        run: rustup target add ${{ matrix.target }}
+      - name: Build for target
+        working-directory: ./ci-build
+        run: cargo build --verbose --target ${{ matrix.target }}
+      - name: Enable the serde feature
+        working-directory: ./ci-build
+        run: cargo add --no-default-features --features serde --path ../crate_root
+      - name: Build for target with serde
+        working-directory: ./ci-build
+        run: cargo build --verbose --target ${{ matrix.target }}

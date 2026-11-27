@@ -1,0 +1,60 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Builds the libsecp256k1 copy bundled with the `secp256k1-sys` Rust crate.
+# Mirrors the crate's build.rs (which is removed by gnrt). All symbols are
+# prefixed with `rustsecp256k1_v0_14_`, so this doesn't clash with
+# //brave/third_party/bitcoin-core:secp256k1.
+
+_src_root = "//brave/third_party/rust/chromium_crates_io/vendor/secp256k1-sys-v0_14/depend/secp256k1"
+
+config("warnings") {
+  cflags = []
+  if (is_clang) {
+    cflags += [
+      # Third-party C code; not part of the unsafe-buffers migration.
+      "-Wno-unsafe-buffer-usage",
+      "-Wno-unused-function",
+      "-Wno-unused-parameter",
+    ]
+  }
+}
+
+static_library("libsecp256k1") {
+  visibility = [ "//brave/third_party/rust/secp256k1_sys/*" ]
+
+  configs -= [ "//build/config/compiler:chromium_code" ]
+  configs += [
+    "//build/config/compiler:no_chromium_code",
+    ":warnings",
+  ]
+
+  include_dirs = [
+    _src_root,
+    "$_src_root/include",
+    "$_src_root/src",
+  ]
+
+  defines = [
+    "ENABLE_MODULE_ECDH=1",
+    "ENABLE_MODULE_SCHNORRSIG=1",
+    "ENABLE_MODULE_EXTRAKEYS=1",
+    "ENABLE_MODULE_ELLSWIFT=1",
+    "ENABLE_MODULE_MUSIG=1",
+    "ECMULT_WINDOW_SIZE=15",
+    "COMB_BLOCKS=43",
+    "COMB_TEETH=6",
+    "USE_EXTERNAL_DEFAULT_CALLBACKS=1",
+    "printf(...)=",
+  ]
+
+  # Do NOT add any files here without security review
+  sources = [
+    "$_src_root/contrib/lax_der_parsing.c",
+    "$_src_root/src/precomputed_ecmult.c",
+    "$_src_root/src/precomputed_ecmult_gen.c",
+    "$_src_root/src/secp256k1.c",
+  ]
+}

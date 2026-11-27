@@ -1,0 +1,13 @@
+Name: powerfmt
+URL: https://crates.io/crates/powerfmt
+Version: 0.2.1
+Revision: 3dd45162a7e64d6b354675e4282d0550dce8bfc8
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/powerfmt-v0_2/LICENSE-Apache
+Shipped: yes
+Security Critical: yes
+
+Description:     `powerfmt` is a library that provides utilities for formatting values. This crate makes it
+    significantly easier to support filling to a minimum width with alignment, avoid heap
+    allocation, and avoid repetitive calculations.
+

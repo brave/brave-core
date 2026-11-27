@@ -1,0 +1,10 @@
+Name: flume
+URL: https://crates.io/crates/flume
+Version: 0.11.1
+Revision: d185c566060402370d00f0ec7f918fa97f3919b1
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/flume-v0_11/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: A blazingly fast multi-producer channel

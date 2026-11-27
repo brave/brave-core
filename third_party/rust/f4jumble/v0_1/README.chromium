@@ -1,0 +1,10 @@
+Name: f4jumble
+URL: https://crates.io/crates/f4jumble
+Version: 0.1.2
+Revision: 992e84c30e20645309c9c2d7a9eb2a7b7c2388b1
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/f4jumble-v0_1/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Implementation of Zcash's F4Jumble algorithm

@@ -1,0 +1,10 @@
+Name: document-features
+URL: https://crates.io/crates/document-features
+Version: 0.2.12
+Revision: 721e708012254b81760bd2befdae0970e7a2615e
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/document-features-v0_2/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Extract documentation for the feature flags from comments in Cargo.toml

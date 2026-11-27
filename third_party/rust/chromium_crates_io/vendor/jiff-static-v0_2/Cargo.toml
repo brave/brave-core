@@ -1,0 +1,37 @@
+# Copyright 2023 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# @generated from `tools/crates/gnrt/removed_Cargo.toml.hbs`
+# by `tools/crates/run_gnrt.py vendor`. Do not edit!
+#
+# This is an empty placeholder that has replaced the
+# `jiff-static-0.2.43` crate.
+#
+# See `//tools/crates/gnrt/removed_crate.md` to learn more.
+
+[package]
+name = "jiff-static"
+version = "0.2.43"
+
+[package.metadata.gnrt]
+is_placeholder = true
+
+[features]
+"default" = []
+"perf-inline" = []
+"tz-fat" = []
+"tzdb" = []
+
+[dependencies.jiff-core]
+version = "^0.1.5"
+default_features = false
+[dependencies.proc-macro2]
+version = "^1.0.93"
+default_features = false
+[dependencies.quote]
+version = "^1.0.38"
+default_features = false
+[dependencies.syn]
+version = "^2.0.98"
+default_features = false

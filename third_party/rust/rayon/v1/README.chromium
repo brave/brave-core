@@ -1,0 +1,10 @@
+Name: rayon
+URL: https://crates.io/crates/rayon
+Version: 1.12.0
+Revision: c9ced185ae3508246a9eb70c8407a1199bb1b77f
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/rayon-v1/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Simple work-stealing parallelism for Rust

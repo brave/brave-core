@@ -1,0 +1,10 @@
+Name: ripemd
+URL: https://crates.io/crates/ripemd
+Version: 0.2.0
+Revision: b5051e5a5e7dc86a6c27c1ec7a390744ebcfb97a
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/ripemd-v0_2/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Pure Rust implementation of the RIPEMD hash functions

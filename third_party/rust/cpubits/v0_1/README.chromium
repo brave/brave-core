@@ -1,0 +1,13 @@
+Name: cpubits
+URL: https://crates.io/crates/cpubits
+Version: 0.1.1
+Revision: bff92a8c33629ae8e9d1407f3b7fea604992dd0f
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/cpubits-v0_1/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Compile-time detection heuristics for the optimal word size to use for the
+target CPU, which in some cases may differ from its address size a.k.a.
+`target_pointer_width`. Implemented as `macro_rules!`
+

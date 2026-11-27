@@ -1,0 +1,10 @@
+Name: redjubjub
+URL: https://crates.io/crates/redjubjub
+Version: 0.9.0
+Revision: 2fc1a4b9fc62e22e0f527582d4551fa6188504d7
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/redjubjub-v0_9/LICENCE
+Shipped: yes
+Security Critical: yes
+
+Description: A standalone implementation of the RedJubjub signature scheme.

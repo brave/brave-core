@@ -1,0 +1,10 @@
+Name: zip321
+URL: https://crates.io/crates/zip321
+Version: 0.10.0
+Revision: c8b579f0b75a90722162f42af790ae692a57a1ff
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/zip321-v0_10/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Parsing functions and data types for Zcash ZIP 321 Payment Request URIs

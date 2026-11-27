@@ -1,0 +1,13 @@
+Name: ctutils
+URL: https://crates.io/crates/ctutils
+Version: 0.4.8
+Revision: ddefdcacb3414980b5105a967a1413eaaf385541
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/ctutils-v0_4/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Constant-time utility library with selection and equality testing support targeting cryptographic
+applications. Supports `const fn` where appropriate. Built on the `cmov` crate which provides
+architecture-specific predication intrinsics. Heavily inspired by the `subtle` crate.
+

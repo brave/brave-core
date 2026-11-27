@@ -1,0 +1,10 @@
+Name: constant_time_eq
+URL: https://crates.io/crates/constant_time_eq
+Version: 0.4.2
+Revision: 86f38ed9ad4d0500c5472bb8cb2ddc4fe5ac7143
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/constant_time_eq-v0_4/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Compares two equal-sized byte strings in constant time.

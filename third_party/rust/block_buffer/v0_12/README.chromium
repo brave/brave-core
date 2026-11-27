@@ -1,0 +1,10 @@
+Name: block-buffer
+URL: https://crates.io/crates/block-buffer
+Version: 0.12.1
+Revision: cbd0963c685df025c42bed31f78c50d1bada3805
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/block-buffer-v0_12/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Buffer types for block processing of data

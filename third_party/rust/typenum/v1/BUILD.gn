@@ -41,6 +41,7 @@ cargo_crate("lib") {
 
   allow_unsafe = false
 
+  features = [ "const-generics" ]
   rustenv = [
     "TYPENUM_BUILD_CONSTS=" + rebase_path(target_gen_dir, root_build_dir) +
         "/lib/consts.rs",

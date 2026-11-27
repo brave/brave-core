@@ -1,0 +1,10 @@
+Name: inout
+URL: https://crates.io/crates/inout
+Version: 0.2.6
+Revision: d730578e69d68e185d07cb55e32eff1691133a46
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/inout-v0_2/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Custom reference types for code generic over in-place and buffer-to-buffer modes of operation.

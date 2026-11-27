@@ -1,0 +1,10 @@
+Name: zcash_primitives
+URL: https://crates.io/crates/zcash_primitives
+Version: 0.31.1
+Revision: 420736442861b499a465387d75049db0e42d8246
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/zcash_primitives-v0_31/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Rust implementations of the Zcash primitives

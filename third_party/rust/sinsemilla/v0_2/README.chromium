@@ -1,0 +1,10 @@
+Name: sinsemilla
+URL: https://crates.io/crates/sinsemilla
+Version: 0.2.0
+Revision: 63ac2bb65cf71e3781351feef6fa9458eb55178e
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/sinsemilla-v0_2/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: A collision-resistant circuit-efficient hash function

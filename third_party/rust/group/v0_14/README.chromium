@@ -1,0 +1,10 @@
+Name: group
+URL: https://crates.io/crates/group
+Version: 0.14.0
+Revision: f9a84a7587f47fab4ad65a25b58c8a01d1b26d39
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/group-v0_14/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Elliptic curve group traits and utilities

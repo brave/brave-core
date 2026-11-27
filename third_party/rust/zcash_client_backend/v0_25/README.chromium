@@ -1,0 +1,10 @@
+Name: zcash_client_backend
+URL: https://crates.io/crates/zcash_client_backend
+Version: 0.25.0
+Revision: c8b579f0b75a90722162f42af790ae692a57a1ff
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/zcash_client_backend-v0_25/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: APIs for creating shielded Zcash light clients

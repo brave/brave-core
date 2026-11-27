@@ -1,0 +1,10 @@
+Name: prost
+URL: https://crates.io/crates/prost
+Version: 0.14.6
+Revision: 894f4a7f9c41f1afb8455fb6e521c067815f608d
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/prost-v0_14/LICENSE
+Shipped: yes
+Security Critical: yes
+
+Description: A Protocol Buffers implementation for the Rust Language.

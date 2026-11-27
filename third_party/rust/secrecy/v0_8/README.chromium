@@ -1,0 +1,14 @@
+Name: secrecy
+URL: https://crates.io/crates/secrecy
+Version: 0.8.0
+Revision: a34b56b770de12734056456acef370fe3f39e2b6
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/secrecy-v0_8/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Wrapper types and traits for secret management which help ensure
+they aren't accidentally copied, logged, or otherwise exposed
+(as much as possible), and also ensure secrets are securely wiped
+from memory when dropped.
+

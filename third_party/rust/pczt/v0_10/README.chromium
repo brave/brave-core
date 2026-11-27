@@ -1,0 +1,10 @@
+Name: pczt
+URL: https://crates.io/crates/pczt
+Version: 0.10.0
+Revision: c8b579f0b75a90722162f42af790ae692a57a1ff
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/pczt-v0_10/../../../../../common/licenses/Apache-2.0
+Shipped: yes
+Security Critical: yes
+
+Description: Tools for working with partially-created Zcash transactions

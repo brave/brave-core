@@ -1,0 +1,27 @@
+# Copyright 2023 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# @generated from `tools/crates/gnrt/removed_Cargo.toml.hbs`
+# by `tools/crates/run_gnrt.py vendor`. Do not edit!
+#
+# This is an empty placeholder that has replaced the
+# `rand_core-0.9.5` crate.
+#
+# See `//tools/crates/gnrt/removed_crate.md` to learn more.
+
+[package]
+name = "rand_core"
+version = "0.9.5"
+
+[package.metadata.gnrt]
+is_placeholder = true
+
+[features]
+"os_rng" = []
+"serde" = []
+"std" = []
+
+[dependencies.getrandom]
+version = "^0.3.0"
+default_features = false

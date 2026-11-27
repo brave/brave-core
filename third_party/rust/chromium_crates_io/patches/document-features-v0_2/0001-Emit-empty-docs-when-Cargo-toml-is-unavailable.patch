@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Brave <noreply@brave.com>
+Date: Mon, 1 Jan 2024 00:00:00 +0000
+Subject: [PATCH] Emit empty docs when Cargo.toml is unavailable
+
+GN builds set CARGO_MANIFEST_DIR to a directory without the crate's
+Cargo.toml. zcash crates call `document_features!()` for rustdoc only, so
+produce an empty doc string instead of a compile error.
+---
+diff --git a/brave/third_party/rust/chromium_crates_io/vendor/document-features-v0_2/lib.rs b/brave/third_party/rust/chromium_crates_io/vendor/document-features-v0_2/lib.rs
+index 0000000..1111111 100644
+--- a/brave/third_party/rust/chromium_crates_io/vendor/document-features-v0_2/lib.rs
++++ b/brave/third_party/rust/chromium_crates_io/vendor/document-features-v0_2/lib.rs
+@@ -249,9 +249,16 @@
+ }
+ 
+ fn document_features_impl(args: &Args) -> Result<TokenStream, TokenStream> {
+-    let path = std::env::var("CARGO_MANIFEST_DIR").unwrap();
+-    let mut cargo_toml = std::fs::read_to_string(Path::new(&path).join("Cargo.toml"))
+-        .map_err(|e| error(&format!("Can't open Cargo.toml: {:?}", e)))?;
++    let path = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
++    // GN builds don't provide the crate's Cargo.toml at CARGO_MANIFEST_DIR.
++    // The macro only produces documentation, so emit an empty doc string.
++    let mut cargo_toml = match std::fs::read_to_string(Path::new(&path).join("Cargo.toml")) {
++        Ok(cargo_toml) => cargo_toml,
++        Err(_) => {
++            return Ok(std::iter::once(proc_macro::TokenTree::from(proc_macro::Literal::string("")))
++                .collect())
++        }
++    };
+ 
+     if !has_doc_comments(&cargo_toml) {
+         // On crates.io, Cargo.toml is usually "normalized" and stripped of all comments.

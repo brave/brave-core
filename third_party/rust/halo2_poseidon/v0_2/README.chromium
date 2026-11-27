@@ -1,0 +1,10 @@
+Name: halo2_poseidon
+URL: https://crates.io/crates/halo2_poseidon
+Version: 0.2.0
+Revision: 31bae80e65763594e455101911f3fc3f7da4ed21
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/halo2_poseidon-v0_2/../../../../../common/licenses/Apache-2.0
+Shipped: yes
+Security Critical: yes
+
+Description: The Poseidon algebraic hash function for Halo 2

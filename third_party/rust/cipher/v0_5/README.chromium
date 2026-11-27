@@ -1,0 +1,10 @@
+Name: cipher
+URL: https://crates.io/crates/cipher
+Version: 0.5.2
+Revision: f836f71fadb3b975b577a293d57851d044f0a44b
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/cipher-v0_5/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Traits for describing block ciphers and stream ciphers

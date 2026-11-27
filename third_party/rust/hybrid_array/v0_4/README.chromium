@@ -1,0 +1,13 @@
+Name: hybrid-array
+URL: https://crates.io/crates/hybrid-array
+Version: 0.4.15
+Revision: 09310c55b75e2cd408951c7e2e86dba16c63fc68
+License: Apache-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/hybrid-array-v0_4/LICENSE-APACHE
+Shipped: yes
+Security Critical: yes
+
+Description: Hybrid typenum-based and const generic array types designed to provide the
+flexibility of typenum-based expressions while also allowing interoperability
+and a transition path to const generics
+
