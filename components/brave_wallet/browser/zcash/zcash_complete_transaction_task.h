@@ -1,0 +1,116 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+#ifndef BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_COMPLETE_TRANSACTION_TASK_H_
+#define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_COMPLETE_TRANSACTION_TASK_H_
+
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "base/memory/raw_ref.h"
+#include "base/memory/weak_ptr.h"
+#include "base/types/expected.h"
+#include "brave/components/brave_wallet/browser/internal/orchard_storage/orchard_storage.h"
+#include "brave/components/brave_wallet/browser/zcash/rust/zcash_proven_transaction.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_action_context.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_transaction.h"
+
+namespace brave_wallet {
+
+class KeyringService;
+
+// A transaction ready to be broadcast.
+struct ZCashSignedTransaction {
+  ZCashSignedTransaction();
+  ~ZCashSignedTransaction();
+  ZCashSignedTransaction(ZCashSignedTransaction&&);
+  ZCashSignedTransaction& operator=(ZCashSignedTransaction&&);
+
+  // Original transaction with network-derived fields (branch id, lock time,
+  // expiry height) filled in.
+  ZCashTransaction transaction;
+  std::vector<uint8_t> raw_tx;
+  // Transaction id as a hex string in display (big-endian) byte order.
+  std::string tx_id;
+};
+
+// Builds, proves and signs a ZCashTransaction using librustzcash (see
+// zcash_wallet_core). Network and storage access stays here; the transaction
+// itself is constructed in Rust.
+class ZCashCompleteTransactionTask {
+ public:
+  using Callback = base::OnceCallback<void(
+      base::expected<ZCashSignedTransaction, std::string>)>;
+
+  ZCashCompleteTransactionTask(ZCashActionContext context,
+                               KeyringService& keyring_service,
+                               const ZCashTransaction& transaction);
+  ~ZCashCompleteTransactionTask();
+
+  void Start(Callback callback);
+
+  // Makes proofs and signatures deterministic. Tests only.
+  static void OverrideRandomSeedForTesting(std::optional<uint64_t> seed);
+
+ private:
+  struct PoolState {
+    PoolState();
+    ~PoolState();
+    PoolState(PoolState&&);
+    PoolState& operator=(PoolState&&);
+
+    bool witness_done = false;
+    std::optional<std::vector<uint8_t>> tree_state;
+  };
+
+  void ScheduleWorkOnTask();
+  void WorkOnTask();
+  void Fail();
+
+  void GetLightdInfo();
+  void OnGetLightdInfo(
+      base::expected<zcash::mojom::LightdInfoPtr, std::string> result);
+  void GetLatestBlock();
+  void OnGetLatestBlock(
+      base::expected<zcash::mojom::BlockIDPtr, std::string> result);
+  void CalculateWitness(OrchardPool pool);
+  void OnCalculateWitness(
+      OrchardPool pool,
+      base::expected<std::vector<OrchardInput>, OrchardStorage::Error> result);
+  void GetTreeState(OrchardPool pool);
+  void OnGetTreeState(
+      OrchardPool pool,
+      base::expected<zcash::mojom::TreeStatePtr, std::string> result);
+
+  std::optional<orchard::ZCashTxBuildRequest> CreateBuildRequest();
+  void BuildTransaction();
+  void OnTransactionBuilt(
+      base::expected<std::unique_ptr<orchard::ZCashProvenTransaction>,
+                     std::string> result);
+  void OnTransactionFinalized(
+      base::expected<orchard::ZCashExtractedTransaction, std::string> result);
+
+  ZCashTransaction::ShieldedPool* GetPool(OrchardPool pool);
+
+  ZCashActionContext context_;
+  raw_ref<KeyringService> keyring_service_;
+  ZCashTransaction transaction_;
+  Callback callback_;
+
+  bool failed_ = false;
+  bool building_ = false;
+  std::optional<uint32_t> consensus_branch_id_;
+  std::optional<uint32_t> chain_tip_height_;
+  std::map<OrchardPool, PoolState> pool_states_;
+
+  base::WeakPtrFactory<ZCashCompleteTransactionTask> weak_ptr_factory_{this};
+};
+
+}  // namespace brave_wallet
+
+#endif  // BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_COMPLETE_TRANSACTION_TASK_H_

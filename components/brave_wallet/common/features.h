@@ -22,6 +22,8 @@ BASE_DECLARE_FEATURE(kBraveWalletBitcoinImportFeature);
 BASE_DECLARE_FEATURE(kBraveWalletBitcoinLedgerFeature);
 
 BASE_DECLARE_FEATURE(kBraveWalletZCashFeature);
+// Builds ZCash transactions with librustzcash instead of the C++ serializer.
+BASE_DECLARE_FEATURE(kBraveWalletZCashRustTxBuilderFeature);
 // Adds shielded operations support for Z Cash
 extern const base::FeatureParam<bool> kZCashShieldedTransactionsEnabled;
 // Adds Ironwood transaction support for Z Cash

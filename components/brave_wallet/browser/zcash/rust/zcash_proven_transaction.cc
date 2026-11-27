@@ -47,10 +47,9 @@ CxxShieldedPoolRequest ToCxxPool(const ZCashTxBuildRequest::Pool& pool) {
     result.spends.push_back(std::move(spend));
   }
   for (const auto& output : pool.outputs) {
-    result.outputs.push_back(
-        CxxOrchardOutput{output.value, output.addr,
-                         output.memo.value_or(OrchardMemo()),
-                         output.memo.has_value()});
+    result.outputs.push_back(CxxOrchardOutput{
+        output.value, output.addr, output.memo.value_or(OrchardMemo()),
+        output.memo.has_value()});
   }
   return result;
 }
@@ -171,10 +170,9 @@ base::expected<std::unique_ptr<ZCashProvenTransaction>, std::string>
 ZCashProvenTransaction::Create(const ZCashTxBuildRequest& request,
                                std::optional<uint64_t> rng_seed_for_testing) {
   auto cxx_request = ToCxxRequest(request);
-  auto result = rng_seed_for_testing
-                    ? create_testing_proven_transaction(cxx_request,
-                                                        *rng_seed_for_testing)
-                    : create_proven_transaction(cxx_request);
+  auto result = rng_seed_for_testing ? create_testing_proven_transaction(
+                                           cxx_request, *rng_seed_for_testing)
+                                     : create_proven_transaction(cxx_request);
   if (rng_seed_for_testing) {
     CHECK_IS_TEST();
   }

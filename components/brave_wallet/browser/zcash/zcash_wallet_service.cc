@@ -13,6 +13,7 @@
 #include "base/check.h"
 #include "base/check_is_test.h"
 #include "base/containers/span.h"
+#include "base/feature_list.h"
 #include "base/functional/callback_helpers.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
@@ -30,6 +31,7 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_serializer.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_tx_meta.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
+#include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "components/grit/brave_components_strings.h"
@@ -448,6 +450,21 @@ void ZCashWalletService::SignAndPostTransaction(
     const mojom::AccountIdPtr& account_id,
     const ZCashTransaction& zcash_transaction,
     SignAndPostTransactionCallback callback) {
+  if (base::FeatureList::IsEnabled(
+          features::kBraveWalletZCashRustTxBuilderFeature)) {
+    auto [task_it, inserted] = complete_transaction_tasks_.insert(
+        std::make_unique<ZCashCompleteTransactionTask>(
+            CreateActionContext(account_id), keyring_service_.get(),
+            zcash_transaction));
+    CHECK(inserted);
+    auto* task_ptr = task_it->get();
+    task_ptr->Start(base::BindOnce(
+        &ZCashWalletService::OnCompleteTransactionTaskDone,
+        weak_ptr_factory_.GetWeakPtr(), task_ptr, account_id.Clone(),
+        zcash_transaction, std::move(callback)));
+    return;
+  }
+
   if (zcash_transaction.is_v6()) {
     auto [task_it, inserted] = complete_transaction_tasks_v6_.insert(
         std::make_unique<ZCashCompleteTransactionTaskV6>(
@@ -625,6 +642,40 @@ void ZCashWalletService::GetTransactionType(
     std::move(callback).Run(result.value(), mojom::ZCashAddressError::kNoError);
   } else {
     std::move(callback).Run(mojom::ZCashTxType::kUnknown, result.error());
+  }
+}
+
+void ZCashWalletService::OnCompleteTransactionTaskDone(
+    ZCashCompleteTransactionTask* task,
+    mojom::AccountIdPtr account_id,
+    ZCashTransaction original_zcash_transaction,
+    SignAndPostTransactionCallback callback,
+    base::expected<ZCashSignedTransaction, std::string> result) {
+  CHECK(complete_transaction_tasks_.erase(task));
+  if (!result.has_value()) {
+    std::move(callback).Run("", std::move(original_zcash_transaction),
+                            result.error());
+    return;
+  }
+
+  auto raw_tx = std::move(result->raw_tx);
+  zcash_rpc_->SendTransaction(
+      GetNetworkForZCashAccount(account_id), std::move(raw_tx),
+      base::BindOnce(&ZCashWalletService::OnSendSignedTransactionResult,
+                     weak_ptr_factory_.GetWeakPtr(), std::move(callback),
+                     std::move(result->transaction), std::move(result->tx_id)));
+}
+
+void ZCashWalletService::OnSendSignedTransactionResult(
+    SignAndPostTransactionCallback callback,
+    ZCashTransaction zcash_transaction,
+    std::string tx_id,
+    base::expected<zcash::mojom::SendResponsePtr, std::string> result) {
+  if (result.has_value() && result.value() && (*result)->error_code == 0) {
+    std::move(callback).Run(tx_id, std::move(zcash_transaction), "");
+  } else {
+    std::move(callback).Run("", std::move(zcash_transaction),
+                            WalletInternalErrorMessage());
   }
 }
 

@@ -18,6 +18,7 @@
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/keyring_service_observer_base.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_action_context.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_complete_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_complete_transaction_task_v5.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_complete_transaction_task_v6.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
@@ -294,6 +295,18 @@ class ZCashWalletService : public mojom::ZCashWalletService,
       SignAndPostTransactionCallback callback,
       base::expected<ZCashTransaction, std::string> result);
 
+  void OnCompleteTransactionTaskDone(
+      ZCashCompleteTransactionTask* task,
+      mojom::AccountIdPtr account_id,
+      ZCashTransaction original_zcash_transaction,
+      SignAndPostTransactionCallback callback,
+      base::expected<ZCashSignedTransaction, std::string> result);
+  void OnSendSignedTransactionResult(
+      SignAndPostTransactionCallback callback,
+      ZCashTransaction zcash_transaction,
+      std::string tx_id,
+      base::expected<zcash::mojom::SendResponsePtr, std::string> result);
+
   void MaybeInitAutoSyncManagers();
   void StartAutoSyncManagerForAccount(mojom::AccountIdPtr account_id);
   void StartShieldSyncInternal(mojom::AccountIdPtr account_id,
@@ -431,6 +444,7 @@ class ZCashWalletService : public mojom::ZCashWalletService,
 
   TaskContainer<ZCashCompleteTransactionTaskV5> complete_transaction_tasks_v5_;
   TaskContainer<ZCashCompleteTransactionTaskV6> complete_transaction_tasks_v6_;
+  TaskContainer<ZCashCompleteTransactionTask> complete_transaction_tasks_;
   TaskContainer<ZCashCreateTransparentTransactionTask>
       create_transaction_tasks_;
   TaskContainer<ZCashResolveBalanceTask> resolve_balance_tasks_;
