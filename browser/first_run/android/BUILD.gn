@@ -33,6 +33,8 @@ android_resources("java_resources") {
     "java/res/drawable/appearance_customizer_background.xml",
     "java/res/drawable/appearance_customizer_divider.xml",
     "java/res/drawable/bottom_toolbar_illustration.xml",
+    "java/res/drawable/top_toolbar_illustration.xml",
+    "java/res/drawable/top_toolbar_without_bottom_bar_illustration.xml",
     "java/res/drawable/ic_brave_brand.xml",
     "java/res/drawable/ic_brave_splash.xml",
     "java/res/drawable/ic_brave_splash_animated.xml",
