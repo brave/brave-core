@@ -1,0 +1,14 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! Zcash wallet logic built on top of librustzcash crates.
+//!
+//! This crate is intentionally free of FFI concerns: the cxx bridge lives in
+//! the parent `zcash` crate.
+
+pub mod error;
+pub mod tx_builder;
+
+pub use error::Error;

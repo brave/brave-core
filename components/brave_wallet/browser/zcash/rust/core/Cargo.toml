@@ -1,0 +1,22 @@
+[package]
+name = "zcash_wallet_core"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+
+# Platform-independent Zcash wallet logic built on librustzcash. Must not
+# depend on cxx so it can also be built for other targets (e.g. wasm).
+[dependencies]
+orchard = { version = "0.16", default-features = false, features = ["circuit", "std"] }
+pczt = { version = "0.10", default-features = false, features = ["std", "orchard", "transparent", "zcp-builder", "io-finalizer", "prover", "signer", "spend-finalizer", "tx-extractor"] }
+rand_core = "0.10"
+secp256k1 = "0.33"
+zcash_primitives = { version = "0.31.1", default-features = false, features = ["std", "circuits", "transparent-inputs"] }
+zcash_protocol = "0.11"
+zcash_script = "0.6"
+zcash_transparent = { version = "0.11", features = ["transparent-inputs"] }
+
+[lib]
+name = "zcash_wallet_core"
+path = "src/lib.rs"
+crate-type = ["rlib"]

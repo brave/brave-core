@@ -3024,6 +3024,7 @@ dependencies = [
 [[package]]
 name = "strsim"
 version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
 
 [[package]]
 name = "subtle"
@@ -3463,6 +3464,7 @@ dependencies = [
  "zcash_protocol",
  "zcash_script",
  "zcash_transparent",
+ "zcash_wallet_core",
  "zip321",
 ]
 
@@ -3660,6 +3662,20 @@ dependencies = [
  "zcash_script",
  "zcash_spec",
  "zip32",
+]
+
+[[package]]
+name = "zcash_wallet_core"
+version = "0.1.0"
+dependencies = [
+ "orchard",
+ "pczt",
+ "rand_core 0.10.1",
+ "secp256k1",
+ "zcash_primitives",
+ "zcash_protocol",
+ "zcash_script",
+ "zcash_transparent",
 ]
 
 [[package]]

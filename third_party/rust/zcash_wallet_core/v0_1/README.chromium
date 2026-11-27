@@ -1,0 +1,9 @@
+Name: zcash_wallet_core
+URL: https://crates.io/crates/zcash_wallet_core
+Version: 0.1.0
+License: MPL-2.0
+License File: //brave/components/brave_wallet/browser/zcash/rust/core/../../../../../../common/licenses/MPL-2.0
+Shipped: yes
+Security Critical: yes
+
+Description: 

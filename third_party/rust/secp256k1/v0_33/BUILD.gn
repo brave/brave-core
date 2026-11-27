@@ -50,6 +50,7 @@ cargo_crate("lib") {
   deps = [ "//brave/third_party/rust/secp256k1_sys/v0_14:lib" ]
   features = [
     "alloc",
+    "default",
     "std",
   ]
   rustenv = []
