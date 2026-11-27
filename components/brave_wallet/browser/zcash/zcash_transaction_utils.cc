@@ -10,12 +10,12 @@
 #include <utility>
 
 #include "base/numerics/checked_math.h"
+#include "brave/components/brave_wallet/browser/zcash/rust/zcash_proven_transaction.h"
 
 namespace brave_wallet {
 
 namespace {
 
-constexpr uint32_t kMinOrchardActionsCountForFee = 2u;
 
 base::CheckedNumeric<uint64_t> CalculateInputsAmount(
     const std::vector<ZCashTransaction::TxInput>& inputs) {
@@ -35,52 +35,14 @@ base::CheckedNumeric<uint64_t> CalculateInputsAmount(
   return total_value;
 }
 
-// https://github.com/zcash/orchard/blob/9d89b504c52dc69064ca431e8311a4cd1c279b44/src/builder.rs#L120-L148
-// The legacy Orchard pool is only ever spent inside a v6 transaction
-// (post-NU6.3), where cross-address transfers are mandatorily disabled: a
-// spend and an output never share an action — each is padded with a fabricated
-// zero-valued counterpart — so the actual action count is `spends + outputs`,
-// not `max(spends, outputs)`. Undercounting here underpays the ZIP-317 fee and
-// gets the tx rejected as "unpaid actions".
-base::CheckedNumeric<uint32_t> GetLegacyOrchardActionsCount(
-    const base::StrictNumeric<uint32_t> input_notes,
-    const base::StrictNumeric<uint32_t> output_notes) {
-  if (input_notes == 0u && output_notes == 0u) {
-    return 0u;
-  }
-
-  base::CheckedNumeric<uint32_t> requested_actions =
-      base::CheckAdd<uint32_t>(input_notes, output_notes);
-  if (!requested_actions.IsValid()) {
-    return requested_actions;
-  }
-  return base::CheckMax<uint32_t>(requested_actions.ValueOrDie(),
-                                  kMinOrchardActionsCountForFee);
-}
-
-// The Ironwood pool permits cross-address transfers under every protocol
-// version - only the legacy Orchard pool post-NU6.3 mandates the restriction.
-// See `BundleVersion::permits_cross_address_transfers` in
-// third_party/rust/chromium_crates_io/vendor/orchard-v0_15/src/bundle.rs.
-base::CheckedNumeric<uint32_t> GetIronwoodActionsCount(
-    const base::StrictNumeric<uint32_t> input_notes,
-    const base::StrictNumeric<uint32_t> output_notes) {
-  if (input_notes == 0u && output_notes == 0u) {
-    return 0u;
-  }
-
-  return base::CheckMax<uint32_t>(input_notes, output_notes,
-                                  kMinOrchardActionsCountForFee);
-}
-
 }  // namespace
 
 // https://zips.z.cash/zip-0317
-// The transparent, legacy Orchard and Ironwood bundles each count their own
-// actions, and change goes back to the pool the inputs came from. The Ironwood
-// bundle pairs a spend with an output in one action, so it needs
-// `max(spends, outputs)`; the legacy Orchard bundle cannot (see
-// `GetLegacyOrchardActionsCount`) and needs `spends + outputs`. With `i` for
+// The fee itself is computed by librustzcash (zcash_wallet_core::fees), which
+// counts actions the same way the transaction builder pads them. Change goes
+// back to the pool the inputs came from. The Ironwood bundle pairs a spend
+// with an output in one action, so it needs `max(spends, outputs)`; the legacy
+// Orchard bundle cannot after NU6.3 and needs `spends + outputs`. With `i` for
 // inputs and `c` for the change output (1 when `has_change`, otherwise 0):
 // t->t:
 // fee = max(2, max(i, 1 + c)) * 5000
@@ -127,19 +89,30 @@ base::CheckedNumeric<uint64_t> CalculateZCashTxFee(
       NOTREACHED();
   }
 
-  base::CheckedNumeric<uint32_t> orchard_actions_count =
-      GetLegacyOrchardActionsCount(orchard_input_count,
-                                   orchard_output_count.ValueOrDie());
-  base::CheckedNumeric<uint32_t> ironwood_actions_count =
-      GetIronwoodActionsCount(ironwood_input_count,
-                              ironwood_output_count.ValueOrDie());
-  // https://github.com/zcash/librustzcash/blob/8eb78dfae38ca1c91a108a86a4a3b5505766c3f6/zcash_primitives/src/transaction/fees/zip317.rs#L188
-  base::CheckedNumeric<uint32_t> logical_actions_count =
-      base::CheckMax<uint32_t>(transparent_input_count,
-                               transparent_output_count) +
-      orchard_actions_count + ironwood_actions_count;
-  return base::CheckMul<uint64_t>(
-      kMarginalFee, base::CheckMax(kGraceActionsCount, logical_actions_count));
+  // Reject shapes whose action count doesn't fit in 32 bits.
+  base::CheckedNumeric<uint32_t> total_count = transparent_input_count;
+  total_count += orchard_input_count;
+  total_count += ironwood_input_count;
+  total_count +=
+      transparent_output_count + orchard_output_count + ironwood_output_count;
+  if (!total_count.IsValid()) {
+    // An underflowed value marks the result as invalid.
+    return base::CheckedNumeric<uint64_t>(0u) - 1u;
+  }
+
+  orchard::Zip317FeeShape shape;
+  shape.transparent_inputs = transparent_input_count;
+  shape.transparent_outputs = transparent_output_count.ValueOrDie();
+  shape.orchard_spends = orchard_input_count;
+  shape.orchard_outputs = orchard_output_count.ValueOrDie();
+  shape.ironwood_spends = ironwood_input_count;
+  shape.ironwood_outputs = ironwood_output_count.ValueOrDie();
+  auto fee = orchard::CalculateZip317Fee(shape);
+  if (!fee) {
+    // An underflowed value marks the result as invalid.
+    return base::CheckedNumeric<uint64_t>(0u) - 1u;
+  }
+  return *fee;
 }
 
 PickInputsResult::PickInputsResult(

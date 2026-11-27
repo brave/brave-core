@@ -83,6 +83,32 @@ fn to_request(request: &CxxTxRequest) -> TxRequest {
     }
 }
 
+pub fn calculate_zip317_fee(
+    transparent_inputs: u32,
+    transparent_outputs: u32,
+    orchard_spends: u32,
+    orchard_outputs: u32,
+    ironwood_spends: u32,
+    ironwood_outputs: u32,
+    fee: &mut u64,
+) -> bool {
+    let shape = zcash_wallet_core::fees::FeeShape {
+        transparent_inputs: transparent_inputs as usize,
+        transparent_outputs: transparent_outputs as usize,
+        orchard_spends: orchard_spends as usize,
+        orchard_outputs: orchard_outputs as usize,
+        ironwood_spends: ironwood_spends as usize,
+        ironwood_outputs: ironwood_outputs as usize,
+    };
+    match zcash_wallet_core::fees::zip317_fee(&shape) {
+        Ok(value) => {
+            *fee = value;
+            true
+        }
+        Err(_) => false,
+    }
+}
+
 pub fn create_proven_transaction(request: &CxxTxRequest) -> Box<CxxProvenTransactionResult> {
     Box::new(CxxProvenTransactionResult(
         tx_builder::create_proven_transaction(&to_request(request), UnwrapErr(SysRng))

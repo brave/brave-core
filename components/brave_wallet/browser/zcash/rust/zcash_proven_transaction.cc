@@ -165,6 +165,17 @@ ZCashExtractedTransaction::ZCashExtractedTransaction(
 ZCashExtractedTransaction& ZCashExtractedTransaction::operator=(
     const ZCashExtractedTransaction&) = default;
 
+std::optional<uint64_t> CalculateZip317Fee(const Zip317FeeShape& shape) {
+  uint64_t fee = 0;
+  if (!calculate_zip317_fee(shape.transparent_inputs, shape.transparent_outputs,
+                            shape.orchard_spends, shape.orchard_outputs,
+                            shape.ironwood_spends, shape.ironwood_outputs,
+                            fee)) {
+    return std::nullopt;
+  }
+  return fee;
+}
+
 // static
 base::expected<std::unique_ptr<ZCashProvenTransaction>, std::string>
 ZCashProvenTransaction::Create(const ZCashTxBuildRequest& request,

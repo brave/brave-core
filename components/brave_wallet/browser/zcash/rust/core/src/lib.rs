@@ -9,6 +9,7 @@
 //! the parent `zcash` crate.
 
 pub mod error;
+pub mod fees;
 pub mod tx_builder;
 
 pub use error::Error;

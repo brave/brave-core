@@ -70,8 +70,9 @@ use crate::ffi::{
 
 mod pczt_bridge;
 use pczt_bridge::{
-    create_proven_transaction, create_testing_proven_transaction, CxxExtractedTransactionResult,
-    CxxProvenTransaction, CxxProvenTransactionResult, CxxSighashesResult,
+    calculate_zip317_fee, create_proven_transaction, create_testing_proven_transaction,
+    CxxExtractedTransactionResult, CxxProvenTransaction, CxxProvenTransactionResult,
+    CxxSighashesResult,
 };
 
 // The rest of the wallet code should be updated to use this version of unwrap
@@ -407,6 +408,19 @@ mod ffi {
         type CxxProvenTransactionResult;
         type CxxSighashesResult;
         type CxxExtractedTransactionResult;
+
+        // ZIP 317 fee of a v6 transaction with the given P2PKH input/output
+        // counts and Orchard/Ironwood spend/output counts. Returns false on
+        // overflow.
+        fn calculate_zip317_fee(
+            transparent_inputs: u32,
+            transparent_outputs: u32,
+            orchard_spends: u32,
+            orchard_outputs: u32,
+            ironwood_spends: u32,
+            ironwood_outputs: u32,
+            fee: &mut u64,
+        ) -> bool;
 
         // Builds the transaction, creates Orchard/Ironwood proofs. Heavy: call
         // on a background thread. OS RNG is used.

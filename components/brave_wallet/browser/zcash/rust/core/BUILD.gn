@@ -12,6 +12,7 @@ rust_static_library("zcash_wallet_core") {
   edition = "2021"
   sources = [
     "src/error.rs",
+    "src/fees.rs",
     "src/lib.rs",
     "src/tx_builder.rs",
   ]

@@ -30,8 +30,6 @@ inline constexpr uint32_t kZip32Purpose = 32u;
 inline constexpr uint32_t kTestnetCoinType = 1u;
 inline constexpr uint32_t kDefaultZCashBlockHeightDelta = 20;
 inline constexpr uint32_t kDefaultTransparentOutputsCount = 2;
-inline constexpr uint32_t kGraceActionsCount = 2;
-inline constexpr uint64_t kMarginalFee = 5000;
 // Parts of compact orchard compact action
 // https://github.com/zcash/lightwalletd/blob/6e3816b5834583c492c37ce05b0faaf9fe12c87f/walletrpc/compact_formats.proto#L75
 inline constexpr size_t kOrchardNullifierSize = 32u;

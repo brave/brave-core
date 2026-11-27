@@ -89,6 +89,20 @@ struct ZCashExtractedTransaction {
   std::array<uint8_t, kZCashDigestSize> txid{};
 };
 
+// Spend/output counts of a v6 transaction for ZIP 317 fee estimation.
+struct Zip317FeeShape {
+  uint32_t transparent_inputs = 0;
+  uint32_t transparent_outputs = 0;
+  uint32_t orchard_spends = 0;
+  uint32_t orchard_outputs = 0;
+  uint32_t ironwood_spends = 0;
+  uint32_t ironwood_outputs = 0;
+};
+
+// Returns the ZIP 317 conventional fee computed by librustzcash, counting
+// actions the same way the transaction builder pads them.
+std::optional<uint64_t> CalculateZip317Fee(const Zip317FeeShape& shape);
+
 // A built and proven transaction waiting for signatures. Transparent inputs
 // are signed by the caller over `GetTransparentSighashes()`; Orchard spends are
 // signed in `Finalize()`. All methods are synchronous and CPU heavy.
