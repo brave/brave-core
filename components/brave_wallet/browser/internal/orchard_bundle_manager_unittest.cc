@@ -13,6 +13,7 @@
 #include "base/strings/strcat.h"
 #include "brave/components/brave_wallet/browser/internal/hd_key.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_test_utils.h"
+#include "brave/components/brave_wallet/browser/zcash/rust/zcash_proposal.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/zcash_proven_transaction.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/hash_utils.h"
@@ -1801,6 +1802,172 @@ TEST(ZCashProvenTransactionTest, RejectsLowFeeAndWrongBranch) {
   ASSERT_FALSE(result.has_value());
   EXPECT_NE(std::string::npos, result.error().find("branch id"))
       << result.error();
+}
+
+namespace {
+
+using orchard::ZCashProposalPool;
+
+orchard::ZCashProposeRequest MakeProposeRequest(ZCashProposalPool source) {
+  orchard::ZCashProposeRequest request;
+  request.target_height = kNu6_3TargetHeight;
+  request.anchor_height = kNu6_3TargetHeight - 10;
+  request.source_pool = source;
+  EXPECT_TRUE(PrefixedHexStringToFixed(
+      base::StrCat({"0x", kV6OrchardToTransparentFvk}), request.fvk));
+  return request;
+}
+
+orchard::ZCashProposeRequest::Utxo MakeUtxo(uint8_t id, uint64_t value) {
+  orchard::ZCashProposeRequest::Utxo utxo;
+  utxo.txid.fill(id);
+  utxo.value = value;
+  utxo.script_pubkey = P2pkhScript(std::vector<uint8_t>(33, id));
+  utxo.mined_height = kNu6_3TargetHeight - 100;
+  return utxo;
+}
+
+void AddFixtureNotes(orchard::ZCashProposeRequest& request,
+                     ZCashProposalPool pool) {
+  OrchardSpendsBundle spends_bundle;
+  AddCapturedSpend(spends_bundle, kV6OrchardToTransparentSpend0Amount,
+                   kV6OrchardToTransparentSpend0Addr,
+                   kV6OrchardToTransparentSpend0Rho,
+                   kV6OrchardToTransparentSpend0Seed,
+                   kV6OrchardToTransparentSpend0WitnessPosition,
+                   kV6OrchardToTransparentSpend0MerklePath);
+  AddCapturedSpend(spends_bundle, kV6OrchardToTransparentSpend1Amount,
+                   kV6OrchardToTransparentSpend1Addr,
+                   kV6OrchardToTransparentSpend1Rho,
+                   kV6OrchardToTransparentSpend1Seed,
+                   kV6OrchardToTransparentSpend1WitnessPosition,
+                   kV6OrchardToTransparentSpend1MerklePath);
+  uint32_t id = 10;
+  for (auto& input : spends_bundle.inputs) {
+    orchard::ZCashProposeRequest::Note note;
+    note.id = id++;
+    note.pool = pool;
+    note.note = input.note;
+    note.note.block_id = kNu6_3TargetHeight - 100;
+    note.note.orchard_commitment_tree_position = input.witness->position;
+    note.note.note_version = pool == ZCashProposalPool::kIronwood ? 3 : 2;
+    request.notes.push_back(std::move(note));
+  }
+}
+
+uint64_t ChangeValue(const orchard::ZCashProposal& proposal) {
+  uint64_t value = 0;
+  for (const auto& change : proposal.change) {
+    value += change.value;
+  }
+  return value;
+}
+
+}  // namespace
+
+TEST(ZCashProposalTest, TransparentToTransparentWithChange) {
+  auto request = MakeProposeRequest(ZCashProposalPool::kTransparent);
+  request.utxos = {MakeUtxo(1, 10000u), MakeUtxo(2, 50000u),
+                   MakeUtxo(3, 70000u)};
+  request.recipient = P2pkhScript(std::vector<uint8_t>(33, 9));
+  request.amount = 30000u;
+
+  auto proposal = orchard::ProposeZCashTransaction(request);
+  ASSERT_TRUE(proposal.has_value()) << proposal.error();
+  EXPECT_EQ(ZCashProposalPool::kTransparent, proposal->payment_pool);
+  EXPECT_EQ(30000u, proposal->payment_value);
+  // Fully transparent flows keep their change transparent.
+  ASSERT_EQ(1u, proposal->change.size());
+  EXPECT_EQ(ZCashProposalPool::kTransparent, proposal->change[0].pool);
+  EXPECT_TRUE(proposal->note_ids.empty());
+
+  uint64_t inputs = 0;
+  for (auto index : proposal->utxo_indices) {
+    inputs += request.utxos[index].value;
+  }
+  EXPECT_EQ(inputs,
+            proposal->payment_value + ChangeValue(*proposal) + proposal->fee);
+  // ZIP 317: max(inputs, 2 outputs) logical actions.
+  EXPECT_EQ(5000u * std::max<uint64_t>(2u, proposal->utxo_indices.size()),
+            proposal->fee);
+}
+
+TEST(ZCashProposalTest, TransparentSendMax) {
+  auto request = MakeProposeRequest(ZCashProposalPool::kTransparent);
+  request.utxos = {MakeUtxo(1, 10000u), MakeUtxo(2, 50000u)};
+  request.recipient = P2pkhScript(std::vector<uint8_t>(33, 9));
+
+  auto proposal = orchard::ProposeZCashTransaction(request);
+  ASSERT_TRUE(proposal.has_value()) << proposal.error();
+  EXPECT_EQ(2u, proposal->utxo_indices.size());
+  EXPECT_EQ(0u, ChangeValue(*proposal));
+  EXPECT_EQ(10000u, proposal->fee);
+  EXPECT_EQ(50000u, proposal->payment_value);
+}
+
+// After NU6.3 legacy Orchard change stays in the Orchard pool (returned to the
+// wallet's own address), matching the builder.
+TEST(ZCashProposalTest, OrchardToTransparentKeepsChangeInOrchard) {
+  auto request = MakeProposeRequest(ZCashProposalPool::kOrchard);
+  AddFixtureNotes(request, ZCashProposalPool::kOrchard);
+  request.recipient = P2pkhScript(std::vector<uint8_t>(33, 9));
+  request.amount = 100000u;
+
+  auto proposal = orchard::ProposeZCashTransaction(request);
+  ASSERT_TRUE(proposal.has_value()) << proposal.error();
+  EXPECT_EQ(ZCashProposalPool::kTransparent, proposal->payment_pool);
+  EXPECT_FALSE(proposal->note_ids.empty());
+  ASSERT_EQ(1u, proposal->change.size());
+  EXPECT_EQ(ZCashProposalPool::kOrchard, proposal->change[0].pool);
+
+  uint64_t inputs = 0;
+  for (auto id : proposal->note_ids) {
+    for (const auto& note : request.notes) {
+      if (note.id == id) {
+        inputs += note.note.amount;
+      }
+    }
+  }
+  EXPECT_EQ(inputs,
+            proposal->payment_value + ChangeValue(*proposal) + proposal->fee);
+}
+
+TEST(ZCashProposalTest, IronwoodToIronwood) {
+  auto request = MakeProposeRequest(ZCashProposalPool::kIronwood);
+  AddFixtureNotes(request, ZCashProposalPool::kIronwood);
+  OrchardAddrRawPart recipient;
+  ASSERT_TRUE(PrefixedHexStringToFixed(
+      base::StrCat({"0x", kV6OrchardToTransparentOutput0Addr}), recipient));
+  request.recipient = recipient;
+  request.amount = 20000u;
+
+  auto proposal = orchard::ProposeZCashTransaction(request);
+  ASSERT_TRUE(proposal.has_value()) << proposal.error();
+  EXPECT_EQ(ZCashProposalPool::kIronwood, proposal->payment_pool);
+  ASSERT_EQ(1u, proposal->change.size());
+  EXPECT_EQ(ZCashProposalPool::kIronwood, proposal->change[0].pool);
+}
+
+TEST(ZCashProposalTest, IronwoodSendMaxToTransparent) {
+  auto request = MakeProposeRequest(ZCashProposalPool::kIronwood);
+  AddFixtureNotes(request, ZCashProposalPool::kIronwood);
+  request.recipient = P2pkhScript(std::vector<uint8_t>(33, 9));
+
+  auto proposal = orchard::ProposeZCashTransaction(request);
+  ASSERT_TRUE(proposal.has_value()) << proposal.error();
+  EXPECT_EQ(2u, proposal->note_ids.size());
+  EXPECT_EQ(0u, ChangeValue(*proposal));
+  EXPECT_EQ(
+      kV6OrchardToTransparentSpend0Amount + kV6OrchardToTransparentSpend1Amount,
+      proposal->payment_value + proposal->fee);
+}
+
+TEST(ZCashProposalTest, InsufficientFunds) {
+  auto request = MakeProposeRequest(ZCashProposalPool::kTransparent);
+  request.utxos = {MakeUtxo(1, 10000u)};
+  request.recipient = P2pkhScript(std::vector<uint8_t>(33, 9));
+  request.amount = 10000u;
+  EXPECT_FALSE(orchard::ProposeZCashTransaction(request).has_value());
 }
 
 }  // namespace brave_wallet

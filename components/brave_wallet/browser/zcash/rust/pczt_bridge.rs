@@ -8,14 +8,15 @@
 use getrandom::SysRng;
 use rand_core::UnwrapErr;
 use zcash_protocol::consensus::Network;
+use zcash_wallet_core::propose;
 use zcash_wallet_core::tx_builder::{
     self, PoolRequest, ProvenTransaction, ShieldedOutput, ShieldedSpend, TransparentInput,
     TransparentOutput, TxRequest, TxVersionRequest,
 };
 
 use crate::ffi::{
-    CxxExtractedTransaction, CxxMerkleHash, CxxShieldedPoolRequest, CxxTransparentSignature,
-    CxxTxRequest,
+    CxxExtractedTransaction, CxxMerkleHash, CxxProposal, CxxProposeRequest, CxxProposedChange,
+    CxxShieldedPoolRequest, CxxTransparentSignature, CxxTxRequest,
 };
 use crate::MockRng;
 
@@ -80,6 +81,114 @@ fn to_request(request: &CxxTxRequest) -> TxRequest {
             .collect(),
         orchard: to_pool(&request.orchard),
         ironwood: to_pool(&request.ironwood),
+    }
+}
+
+pub struct CxxProposalResult(Result<CxxProposal, String>);
+
+fn to_core_pool(pool: u8) -> Option<propose::Pool> {
+    match pool {
+        0 => Some(propose::Pool::Transparent),
+        1 => Some(propose::Pool::Orchard),
+        2 => Some(propose::Pool::Ironwood),
+        _ => None,
+    }
+}
+
+fn from_core_pool(pool: propose::Pool) -> u8 {
+    match pool {
+        propose::Pool::Transparent => 0,
+        propose::Pool::Orchard => 1,
+        propose::Pool::Ironwood => 2,
+    }
+}
+
+fn to_propose_request(request: &CxxProposeRequest) -> Result<propose::ProposeRequest, String> {
+    let invalid_pool = || "invalid pool".to_string();
+    Ok(propose::ProposeRequest {
+        network: if request.is_testnet { Network::TestNetwork } else { Network::MainNetwork },
+        target_height: request.target_height,
+        anchor_height: request.anchor_height,
+        fvk: request.fvk,
+        source: to_core_pool(request.source_pool).ok_or_else(invalid_pool)?,
+        recipient: if request.recipient_is_transparent {
+            propose::Recipient::Transparent(request.recipient_script.clone())
+        } else {
+            propose::Recipient::Shielded(request.recipient_addr)
+        },
+        amount: request.has_amount.then_some(request.amount),
+        memo: request.has_memo.then_some(request.memo),
+        notes: request
+            .notes
+            .iter()
+            .map(|n| {
+                Ok(propose::SpendableNote {
+                    id: n.id,
+                    pool: to_core_pool(n.pool).ok_or_else(invalid_pool)?,
+                    addr: n.addr,
+                    value: n.value,
+                    rho: n.rho,
+                    rseed: n.rseed,
+                    note_version: n.note_version,
+                    position: n.position,
+                    mined_height: n.mined_height,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?,
+        utxos: request
+            .utxos
+            .iter()
+            .map(|u| propose::SpendableUtxo {
+                txid: u.txid,
+                index: u.index,
+                value: u.value,
+                script_pubkey: u.script_pubkey.clone(),
+                mined_height: u.mined_height,
+            })
+            .collect(),
+    })
+}
+
+pub fn propose_transaction(request: &CxxProposeRequest) -> Box<CxxProposalResult> {
+    let result = to_propose_request(request).and_then(|request| {
+        propose::propose(&request).map_err(|e| e.to_string()).map(|p| CxxProposal {
+            fee: p.fee,
+            note_ids: p.note_ids,
+            utxo_indices: p.utxo_indices,
+            payment_pool: from_core_pool(p.payment_pool),
+            payment_value: p.payment_value,
+            change: p
+                .change
+                .iter()
+                .map(|c| CxxProposedChange { pool: from_core_pool(c.pool), value: c.value })
+                .collect(),
+            has_ironwood_min_actions: p.ironwood_min_actions.is_some(),
+            ironwood_min_actions: p.ironwood_min_actions.unwrap_or(0),
+        })
+    });
+    Box::new(CxxProposalResult(result))
+}
+
+impl CxxProposalResult {
+    pub fn is_ok(&self) -> bool {
+        self.0.is_ok()
+    }
+
+    pub fn error_message(&self) -> String {
+        self.0.as_ref().err().cloned().unwrap_or_default()
+    }
+
+    pub fn value(&self) -> CxxProposal {
+        self.0.as_ref().cloned().unwrap_or_else(|_| CxxProposal {
+            fee: 0,
+            note_ids: vec![],
+            utxo_indices: vec![],
+            payment_pool: 0,
+            payment_value: 0,
+            change: vec![],
+            has_ironwood_min_actions: false,
+            ironwood_min_actions: 0,
+        })
     }
 }
 

@@ -71,8 +71,8 @@ use crate::ffi::{
 mod pczt_bridge;
 use pczt_bridge::{
     calculate_zip317_fee, create_proven_transaction, create_testing_proven_transaction,
-    CxxExtractedTransactionResult, CxxProvenTransaction, CxxProvenTransactionResult,
-    CxxSighashesResult,
+    propose_transaction, CxxExtractedTransactionResult, CxxProposalResult, CxxProvenTransaction,
+    CxxProvenTransactionResult, CxxSighashesResult,
 };
 
 // The rest of the wallet code should be updated to use this version of unwrap
@@ -266,6 +266,65 @@ mod ffi {
         der: Vec<u8>,
     }
 
+    // Input selection via zcash_client_backend. Pools: 0 transparent, 1
+    // Orchard, 2 Ironwood.
+    struct CxxSpendableNote {
+        id: u32,
+        pool: u8,
+        addr: [u8; 43],
+        value: u64,
+        rho: [u8; 32],
+        rseed: [u8; 32],
+        note_version: u8,
+        position: u32,
+        mined_height: u32,
+    }
+
+    struct CxxSpendableUtxo {
+        txid: [u8; 32],
+        index: u32,
+        value: u64,
+        script_pubkey: Vec<u8>,
+        mined_height: u32,
+    }
+
+    struct CxxProposeRequest {
+        is_testnet: bool,
+        target_height: u32,
+        anchor_height: u32,
+        fvk: [u8; 96],
+        source_pool: u8,
+        // Either a transparent script or a raw Orchard receiver.
+        recipient_is_transparent: bool,
+        recipient_script: Vec<u8>,
+        recipient_addr: [u8; 43],
+        // Spends all funds when false.
+        has_amount: bool,
+        amount: u64,
+        has_memo: bool,
+        memo: [u8; 512],
+        notes: Vec<CxxSpendableNote>,
+        utxos: Vec<CxxSpendableUtxo>,
+    }
+
+    #[derive(Clone)]
+    struct CxxProposedChange {
+        pool: u8,
+        value: u64,
+    }
+
+    #[derive(Clone)]
+    struct CxxProposal {
+        fee: u64,
+        note_ids: Vec<u32>,
+        utxo_indices: Vec<u32>,
+        payment_pool: u8,
+        payment_value: u64,
+        change: Vec<CxxProposedChange>,
+        has_ironwood_min_actions: bool,
+        ironwood_min_actions: u8,
+    }
+
     #[derive(Clone)]
     struct CxxExtractedTransaction {
         raw_tx: Vec<u8>,
@@ -404,6 +463,14 @@ mod ffi {
     }
 
     extern "Rust" {
+        type CxxProposalResult;
+        // Selects inputs and computes fee and change with
+        // zcash_client_backend's GreedyInputSelector.
+        fn propose_transaction(request: &CxxProposeRequest) -> Box<CxxProposalResult>;
+        fn is_ok(self: &CxxProposalResult) -> bool;
+        fn error_message(self: &CxxProposalResult) -> String;
+        fn value(self: &CxxProposalResult) -> CxxProposal;
+
         type CxxProvenTransaction;
         type CxxProvenTransactionResult;
         type CxxSighashesResult;

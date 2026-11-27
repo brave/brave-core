@@ -59,6 +59,7 @@ source_set("orchard_headers") {
     "orchard_extended_spending_key.h",
     "orchard_shard_tree.h",
     "orchard_unauthorized_bundle.h",
+    "zcash_proposal.h",
     "zcash_proven_transaction.h",
   ]
 
@@ -88,6 +89,7 @@ source_set("orchard_impl") {
     "orchard_shard_tree.cc",
     "orchard_unauthorized_bundle_impl.cc",
     "orchard_unauthorized_bundle_impl.h",
+    "zcash_proposal.cc",
     "zcash_proven_transaction.cc",
   ]
 
