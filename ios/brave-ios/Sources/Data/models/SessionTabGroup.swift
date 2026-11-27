@@ -137,6 +137,35 @@ extension SessionTabGroup {
     }
   }
 
+  /// Every saved group, windows in display order and groups in display order within a window.
+  public static func groupIDsInDisplayOrder() -> [UUID] {
+    DataController.read { _ in
+      SessionWindow.all().flatMap { window in
+        (window.sessionTabGroups ?? [])
+          .sorted { $0.index < $1.index }
+          .map(\.groupId)
+      }
+    }
+  }
+
+  /// The group's stored title, color, and collapsed state, plus its regular tabs that have a
+  /// sync id, in window order. Nil when the group is not saved.
+  public static func savedSyncState(
+    groupId: UUID
+  ) -> (
+    title: String, color: Int16, collapsed: Bool,
+    tabs: [(syncTabID: Int32, title: String, url: URL?)]
+  )? {
+    DataController.read { context in
+      guard let group = from(groupId: groupId, in: context) else { return nil }
+      let tabs = (group.sessionTabs ?? [])
+        .filter { !$0.isPrivate && $0.syncTabId > 0 }
+        .sorted { $0.index < $1.index }
+        .map { (syncTabID: $0.syncTabId, title: $0.title, url: $0.url) }
+      return (group.title, group.resolvedColor, group.collapsed, tabs)
+    }
+  }
+
   /// Deletes groups, in every window, that no longer contain any tabs. A group can't outlive its
   /// last tab, but deleting a `SessionTab` doesn't remove its group as the relationship's delete
   /// rule only nullifies it, so this is meant to be called once tabs have been deleted.
