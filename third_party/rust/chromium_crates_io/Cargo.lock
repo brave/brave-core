@@ -3668,14 +3668,19 @@ dependencies = [
 name = "zcash_wallet_core"
 version = "0.1.0"
 dependencies = [
+ "incrementalmerkletree",
  "orchard",
  "pczt",
  "rand_core 0.10.1",
  "secp256k1",
+ "zcash_address",
+ "zcash_client_backend",
+ "zcash_keys",
  "zcash_primitives",
  "zcash_protocol",
  "zcash_script",
  "zcash_transparent",
+ "zip321",
 ]
 
 [[package]]

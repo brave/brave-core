@@ -14,17 +14,23 @@ rust_static_library("zcash_wallet_core") {
     "src/error.rs",
     "src/fees.rs",
     "src/lib.rs",
+    "src/propose.rs",
     "src/tx_builder.rs",
   ]
 
   deps = [
+    "//brave/third_party/rust/incrementalmerkletree/v0_9:lib",
     "//brave/third_party/rust/orchard/v0_16:lib",
     "//brave/third_party/rust/pczt/v0_10:lib",
     "//brave/third_party/rust/rand_core/v0_10:lib",
     "//brave/third_party/rust/secp256k1/v0_33:lib",
+    "//brave/third_party/rust/zcash_address/v0_14:lib",
+    "//brave/third_party/rust/zcash_client_backend/v0_25:lib",
+    "//brave/third_party/rust/zcash_keys/v0_17:lib",
     "//brave/third_party/rust/zcash_primitives/v0_31:lib",
     "//brave/third_party/rust/zcash_protocol/v0_11:lib",
     "//brave/third_party/rust/zcash_script/v0_6:lib",
     "//brave/third_party/rust/zcash_transparent/v0_11:lib",
+    "//brave/third_party/rust/zip321/v0_10:lib",
   ]
 }
