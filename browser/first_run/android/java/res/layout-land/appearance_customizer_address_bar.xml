@@ -23,7 +23,6 @@
         android:layout_height="0dp"
         android:layout_marginEnd="8dp"
         android:paddingVertical="8dp"
-        android:src="@drawable/bottom_toolbar_illustration"
         android:background="@drawable/appearance_customizer_background"
         android:contentDescription="@null"
         app:layout_constraintHeight_max="@dimen/appearance_customizer_preview_height"

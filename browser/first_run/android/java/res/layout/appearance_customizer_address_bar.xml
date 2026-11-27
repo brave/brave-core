@@ -15,7 +15,6 @@
         android:layout_width="0dp"
         android:layout_height="@dimen/appearance_customizer_preview_height"
         android:paddingVertical="8dp"
-        android:src="@drawable/bottom_toolbar_illustration"
         android:background="@drawable/appearance_customizer_background"
         android:contentDescription="@null"
         app:layout_constraintTop_toTopOf="parent"
