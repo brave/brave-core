@@ -19,7 +19,9 @@ import org.chromium.chrome.browser.init.AsyncInitializationActivity;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
 import org.chromium.chrome.browser.toolbar.ToolbarPositionController;
+import org.chromium.chrome.browser.toolbar.ToolbarPositionController.ToolbarPositionAndSource;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
+import org.chromium.chrome.browser.toolbar.settings.AddressBarPreference;
 
 /**
  * Activity started from the first run onboarding to customize the appearance of Brave, one step per
@@ -39,6 +41,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     private ViewPager2 mPager;
     private AppearanceCustomizerAdapter mAdapter;
 
+    private boolean mSkipAddressBar;
     private boolean mAddressBarOnTop;
     private boolean mBottomToolbarEnabled;
 
@@ -49,7 +52,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         findViewById(R.id.appearance_customizer_close).setOnClickListener(view -> finish());
 
         // Same check as the address bar row in settings, which isn't available on tablets.
-        final boolean skipAddressBar =
+        mSkipAddressBar =
                 !ToolbarPositionController.isToolbarPositionCustomizationEnabled(this, false);
         mAddressBarOnTop = BottomToolbarConfiguration.isToolbarTopAnchored();
         mBottomToolbarEnabled =
@@ -67,7 +70,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
 
         mAdapter =
                 new AppearanceCustomizerAdapter(
-                        skipAddressBar, mAddressBarOnTop, mBottomToolbarEnabled, this);
+                        mSkipAddressBar, mAddressBarOnTop, mBottomToolbarEnabled, this);
         mPager = findViewById(R.id.appearance_customizer_pager);
         mPager.setUserInputEnabled(false);
         mPager.setAdapter(mAdapter);
@@ -99,7 +102,24 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     }
 
     private void applyCustomizationSteps() {
+        if (mSkipAddressBar) {
+            return;
+        }
 
+        // Same as choosing the position in the address bar settings.
+        AddressBarPreference.setToolbarPositionAndSource(
+                mAddressBarOnTop
+                        ? ToolbarPositionAndSource.TOP_SETTINGS
+                        : ToolbarPositionAndSource.BOTTOM_SETTINGS);
+
+        // Marks the bottom toolbar setting as set, otherwise BottomToolbarConfiguration replaces
+        // it with its default the first time it reads it.
+        ChromeSharedPreferences.getInstance()
+                .writeBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_SET_KEY, true);
+        ChromeSharedPreferences.getInstance()
+                .writeBoolean(
+                        BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY,
+                        mBottomToolbarEnabled);
     }
 
     @Override
