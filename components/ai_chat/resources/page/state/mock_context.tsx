@@ -244,8 +244,9 @@ export function MockContext(props: MockContextProps) {
         createNewConversation={() => {}}
         createNewConversationWithWorkspace={() => {}}
         isMainConversation={false}
+        openThreadUuid={undefined}
         openThread={() => {}}
-        threadUuid={null}
+        closeThread={() => {}}
         {...conversationProps}
         overrides={conversationOverrides}
       >
