@@ -25,6 +25,7 @@
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "base/threading/sequence_bound.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_bundle_manager.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_sync_state.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_test_utils.h"
@@ -781,6 +782,52 @@ TEST_F(ZCashWalletServiceUnitTest, GetBalance_OrchardNotesOverflow) {
 }
 
 // https://zcashblockexplorer.com/transactions/3bc513afc84befb9774f667eb4e63266a7229ab1fdb43476dd7c3a33d16b3101/raw
+// The Rust builder refuses to pay less than the ZIP 317 fee.
+TEST_F(ZCashWalletServiceUnitTest, SignAndPostTransaction_RustRejectsLowFee) {
+  base::test::ScopedFeatureList feature_list(
+      features::kBraveWalletZCashRustTxBuilderFeature);
+  {
+    auto account =
+        GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
+    keyring_service_->UpdateNextUnusedAddressForZCashAccount(
+        account->account_id, 2, 2);
+  }
+
+  ZCashTransaction zcash_transaction;
+  zcash_transaction.init_v5_part();
+  ZCashTransaction::TxInput input;
+  input.utxo_outpoint.txid = GetTxId(
+      "70f1aa91889eee3e5ba60231a2e625e60480dc2e43ddc9439dc4fe8f09a1a278");
+  input.utxo_address = "t1c61yifRMgyhMsBYsFDBa5aEQkgU65CGau";
+  input.utxo_value = 537000;
+  input.script_pub_key =
+      ZCashAddressToScriptPubkey(input.utxo_address, false).value();
+  zcash_transaction.transparent_part().inputs.push_back(std::move(input));
+  ZCashTransaction::TxOutput output;
+  output.address = "t1KrG29yWzoi7Bs2pvsgXozZYPvGG4D3sGi";
+  output.amount = 535000;
+  output.script_pubkey =
+      ZCashAddressToScriptPubkey(output.address, false).value();
+  zcash_transaction.transparent_part().outputs.push_back(std::move(output));
+  zcash_transaction.set_fee(2000u);
+
+  ON_CALL(zcash_rpc(), GetLatestBlock(_, _))
+      .WillByDefault([](const std::string& chain_id,
+                        ZCashRpc::GetLatestBlockCallback callback) {
+        zcash::mojom::BlockIDPtr response = zcash::mojom::BlockID::New();
+        response->height = 2286687;
+        std::move(callback).Run(std::move(response));
+      });
+  EXPECT_CALL(zcash_rpc(), SendTransaction(_, _, _)).Times(0);
+
+  base::test::TestFuture<std::string, ZCashTransaction, std::string>
+      sign_future;
+  zcash_wallet_service_->SignAndPostTransaction(
+      account_id(), std::move(zcash_transaction), sign_future.GetCallback());
+  EXPECT_EQ(sign_future.Get<0>(), "");
+  EXPECT_EQ(sign_future.Get<2>(), WalletInternalErrorMessage());
+}
+
 // Runs a test against both the C++ serializer and the librustzcash-based
 // (zcash_wallet_core) transaction builder.
 class ZCashWalletServiceTxBuilderTest
