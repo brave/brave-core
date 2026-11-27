@@ -44,6 +44,7 @@ type OsRng = UnwrapErr<SysRng>;
 
 chromium::import! {
     "//brave/components/brave_wallet/common:rust_lib" as brave_wallet;
+    "//brave/components/brave_wallet/browser/zcash/rust/core:zcash_wallet_core";
 }
 
 use brave_wallet::impl_error;
@@ -65,6 +66,12 @@ use crate::ffi::{
     CxxOrchardShard, CxxOrchardShardAddress, CxxOrchardShardTreeCap, CxxOrchardShardTreeDelegate,
     CxxOrchardShardTreeLeafs, CxxOrchardShardTreeState, CxxOrchardSpend,
     CxxTransparentPrevoutForTesting,
+};
+
+mod pczt_bridge;
+use pczt_bridge::{
+    create_proven_transaction, create_testing_proven_transaction, CxxExtractedTransactionResult,
+    CxxProvenTransaction, CxxProvenTransactionResult, CxxSighashesResult,
 };
 
 // The rest of the wallet code should be updated to use this version of unwrap
@@ -199,8 +206,70 @@ mod ffi {
         use_memo: bool,
     }
 
+    #[derive(Clone)]
     struct CxxMerkleHash {
         hash: [u8; 32],
+    }
+
+    // Transaction building via zcash_wallet_core (librustzcash Builder + PCZT).
+    struct CxxTransparentInput {
+        txid: [u8; 32],
+        index: u32,
+        value: u64,
+        script_pubkey: Vec<u8>,
+        // Compressed secp256k1 public key.
+        pubkey: Vec<u8>,
+    }
+
+    struct CxxTransparentOutput {
+        script_pubkey: Vec<u8>,
+        value: u64,
+    }
+
+    struct CxxShieldedSpend {
+        addr: [u8; 43],
+        value: u64,
+        rho: [u8; 32],
+        rseed: [u8; 32],
+        // Witness position and authentication path.
+        position: u32,
+        auth_path: Vec<CxxMerkleHash>,
+        // Note plaintext version (2 or 3), 0 for the pool default.
+        note_version: u8,
+    }
+
+    struct CxxShieldedPoolRequest {
+        // Commitment tree frontier at the anchor height.
+        tree_state: Vec<u8>,
+        spends: Vec<CxxShieldedSpend>,
+        outputs: Vec<CxxOrchardOutput>,
+    }
+
+    struct CxxTxRequest {
+        is_testnet: bool,
+        target_height: u32,
+        expiry_height: u32,
+        lock_time: u32,
+        consensus_branch_id: u32,
+        is_v6: bool,
+        fee: u64,
+        fvk: [u8; 96],
+        transparent_inputs: Vec<CxxTransparentInput>,
+        transparent_outputs: Vec<CxxTransparentOutput>,
+        orchard: CxxShieldedPoolRequest,
+        ironwood: CxxShieldedPoolRequest,
+    }
+
+    struct CxxTransparentSignature {
+        // DER-encoded ECDSA signature (without the sighash type byte).
+        der: Vec<u8>,
+    }
+
+    #[derive(Clone)]
+    struct CxxExtractedTransaction {
+        raw_tx: Vec<u8>,
+        // Internal (little-endian) byte order.
+        txid: [u8; 32],
     }
 
     // Merkle path for the leaf in the merkle tree.
@@ -334,6 +403,49 @@ mod ffi {
     }
 
     extern "Rust" {
+        type CxxProvenTransaction;
+        type CxxProvenTransactionResult;
+        type CxxSighashesResult;
+        type CxxExtractedTransactionResult;
+
+        // Builds the transaction, creates Orchard/Ironwood proofs. Heavy: call
+        // on a background thread. OS RNG is used.
+        fn create_proven_transaction(request: &CxxTxRequest) -> Box<CxxProvenTransactionResult>;
+        // Deterministic RNG. Must not be used in production, only in tests.
+        fn create_testing_proven_transaction(
+            request: &CxxTxRequest,
+            rng_seed: u64,
+        ) -> Box<CxxProvenTransactionResult>;
+        fn is_ok(self: &CxxProvenTransactionResult) -> bool;
+        fn error_message(self: &CxxProvenTransactionResult) -> String;
+        fn unwrap(self: &mut CxxProvenTransactionResult) -> Box<CxxProvenTransaction>;
+
+        // Signature hashes of the transparent inputs, in input order.
+        fn transparent_sighashes(self: &CxxProvenTransaction) -> Box<CxxSighashesResult>;
+        fn is_ok(self: &CxxSighashesResult) -> bool;
+        fn error_message(self: &CxxSighashesResult) -> String;
+        fn value(self: &CxxSighashesResult) -> Vec<CxxMerkleHash>;
+
+        // Applies transparent signatures (one per input, in order), signs
+        // Orchard/Ironwood spends with `orchard_sk` and serializes the tx.
+        fn finalize(
+            self: &CxxProvenTransaction,
+            transparent_signatures: Vec<CxxTransparentSignature>,
+            orchard_sk: &[u8; 32],
+            has_orchard_sk: bool,
+        ) -> Box<CxxExtractedTransactionResult>;
+        // Deterministic RNG. Must not be used in production, only in tests.
+        fn finalize_for_testing(
+            self: &CxxProvenTransaction,
+            transparent_signatures: Vec<CxxTransparentSignature>,
+            orchard_sk: &[u8; 32],
+            has_orchard_sk: bool,
+            rng_seed: u64,
+        ) -> Box<CxxExtractedTransactionResult>;
+        fn is_ok(self: &CxxExtractedTransactionResult) -> bool;
+        fn error_message(self: &CxxExtractedTransactionResult) -> String;
+        fn value(self: &CxxExtractedTransactionResult) -> CxxExtractedTransaction;
+
         // Extended spending key is a key used to derive new keys in the Orchard
         // protocol. https://zips.z.cash/zip-0032#orchard-extended-keys
         type CxxOrchardExtendedSpendingKey;

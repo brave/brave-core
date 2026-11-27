@@ -59,6 +59,7 @@ source_set("orchard_headers") {
     "orchard_extended_spending_key.h",
     "orchard_shard_tree.h",
     "orchard_unauthorized_bundle.h",
+    "zcash_proven_transaction.h",
   ]
 
   public_deps = [
@@ -87,6 +88,7 @@ source_set("orchard_impl") {
     "orchard_shard_tree.cc",
     "orchard_unauthorized_bundle_impl.cc",
     "orchard_unauthorized_bundle_impl.h",
+    "zcash_proven_transaction.cc",
   ]
 
   deps = [
@@ -117,10 +119,14 @@ rust_static_library("rust_lib") {
 
   crate_root = "lib.rs"
   allow_unsafe = true
-  sources = [ "lib.rs" ]
+  sources = [
+    "lib.rs",
+    "pczt_bridge.rs",
+  ]
   cxx_bindings = [ "lib.rs" ]
 
   deps = [
+    "core:zcash_wallet_core",
     "//brave/components/brave_wallet/common:rust_lib",
     "//brave/third_party/rust/byteorder/v1:lib",
     "//brave/third_party/rust/getrandom/v0_4:lib",

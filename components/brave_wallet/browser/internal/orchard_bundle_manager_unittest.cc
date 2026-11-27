@@ -11,8 +11,11 @@
 
 #include "base/containers/span.h"
 #include "base/strings/strcat.h"
+#include "brave/components/brave_wallet/browser/internal/hd_key.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_test_utils.h"
+#include "brave/components/brave_wallet/browser/zcash/rust/zcash_proven_transaction.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/brave_wallet/common/hash_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -1630,6 +1633,174 @@ TEST(OrchardBundleManagerTest, V6OrchardToTransparent) {
                     /*is_v6_transaction=*/true));
   EXPECT_EQ(ToHex(*orchard_raw_part),
             base::StrCat({"0x", kV6OrchardToTransparentOrchardRawTx}));
+}
+
+namespace {
+
+constexpr uint32_t kNu6_3BranchId = 0x37a5165b;
+constexpr uint32_t kNu6_3TargetHeight = 3450000u;
+
+std::vector<uint8_t> P2pkhScript(base::span<const uint8_t> pubkey) {
+  std::vector<uint8_t> script = {0x76, 0xa9, 0x14};
+  auto hash = Hash160(pubkey);
+  script.insert(script.end(), hash.begin(), hash.end());
+  script.push_back(0x88);
+  script.push_back(0xac);
+  return script;
+}
+
+orchard::ZCashTxBuildRequest MakeV6Request() {
+  orchard::ZCashTxBuildRequest request;
+  request.target_height = kNu6_3TargetHeight;
+  request.expiry_height = kNu6_3TargetHeight + 20;
+  request.lock_time = kNu6_3TargetHeight - 1;
+  request.consensus_branch_id = kNu6_3BranchId;
+  request.is_v6 = true;
+  EXPECT_TRUE(PrefixedHexStringToFixed(
+      base::StrCat({"0x", kV6OrchardToTransparentFvk}), request.fvk));
+  return request;
+}
+
+}  // namespace
+
+// Spends real mainnet Orchard notes to a transparent output via the Rust
+// (librustzcash Builder + PCZT) path.
+TEST(ZCashProvenTransactionTest, V6OrchardToTransparent) {
+  auto request = MakeV6Request();
+  request.fee = 20000u;
+
+  OrchardSpendsBundle spends_bundle;
+  AddCapturedSpend(spends_bundle, kV6OrchardToTransparentSpend0Amount,
+                   kV6OrchardToTransparentSpend0Addr,
+                   kV6OrchardToTransparentSpend0Rho,
+                   kV6OrchardToTransparentSpend0Seed,
+                   kV6OrchardToTransparentSpend0WitnessPosition,
+                   kV6OrchardToTransparentSpend0MerklePath);
+  AddCapturedSpend(spends_bundle, kV6OrchardToTransparentSpend1Amount,
+                   kV6OrchardToTransparentSpend1Addr,
+                   kV6OrchardToTransparentSpend1Rho,
+                   kV6OrchardToTransparentSpend1Seed,
+                   kV6OrchardToTransparentSpend1WitnessPosition,
+                   kV6OrchardToTransparentSpend1MerklePath);
+  request.orchard.inputs = spends_bundle.inputs;
+  request.orchard.tree_state = *PrefixedHexStringToBytes(
+      base::StrCat({"0x", kV6OrchardToTransparentTreeState}));
+
+  OrchardOutput change;
+  change.value = kV6OrchardToTransparentOutput0Value;
+  ASSERT_TRUE(PrefixedHexStringToFixed(
+      base::StrCat({"0x", kV6OrchardToTransparentOutput0Addr}), change.addr));
+  request.orchard.outputs.push_back(change);
+
+  orchard::ZCashTxBuildRequest::TransparentOutput transparent_output;
+  transparent_output.script_pubkey = P2pkhScript(std::vector<uint8_t>(33, 2));
+  transparent_output.value = kV6OrchardToTransparentSpend0Amount +
+                             kV6OrchardToTransparentSpend1Amount -
+                             kV6OrchardToTransparentOutput0Value - request.fee;
+  request.transparent_outputs.push_back(transparent_output);
+
+  auto proven = orchard::ZCashProvenTransaction::Create(request, 1u);
+  ASSERT_TRUE(proven.has_value()) << proven.error();
+  auto sighashes = (*proven)->GetTransparentSighashes();
+  ASSERT_TRUE(sighashes.has_value()) << sighashes.error();
+  EXPECT_TRUE(sighashes->empty());
+
+  OrchardSpendingKey sk;
+  ASSERT_TRUE(PrefixedHexStringToFixed(
+      base::StrCat({"0x", kV6OrchardToTransparentSk}), sk));
+  auto tx = (*proven)->Finalize({}, sk);
+  ASSERT_TRUE(tx.has_value()) << tx.error();
+  EXPECT_EQ("", orchard::VerifyZCashTransactionForTesting(tx->raw_tx, {}));
+
+  // Spending without the key fails.
+  EXPECT_FALSE((*proven)->Finalize({}, std::nullopt).has_value());
+}
+
+// Shields a transparent coin into the Ironwood pool, signing the transparent
+// input outside of Rust.
+TEST(ZCashProvenTransactionTest, V6TransparentToIronwood) {
+  auto request = MakeV6Request();
+  // ZIP 317: 1 transparent input + 2 (padded) Ironwood actions.
+  request.fee = 15000u;
+
+  std::array<uint8_t, 32> private_key;
+  private_key.fill(7);
+  auto key = HDKey::GenerateFromPrivateKey(private_key);
+  ASSERT_TRUE(key);
+  const auto pubkey = key->GetPublicKeyBytes();
+
+  orchard::ZCashTxBuildRequest::TransparentInput input;
+  input.txid.fill(0xab);
+  input.index = 1;
+  input.value = 100000u;
+  input.pubkey = pubkey;
+  input.script_pubkey = P2pkhScript(pubkey);
+  request.transparent_inputs.push_back(input);
+
+  OrchardOutput output;
+  output.value = input.value - request.fee;
+  ASSERT_TRUE(PrefixedHexStringToFixed(
+      base::StrCat({"0x", kV6OrchardToTransparentOutput0Addr}), output.addr));
+  request.ironwood.outputs.push_back(output);
+  request.ironwood.tree_state = *PrefixedHexStringToBytes(
+      base::StrCat({"0x", kV6OrchardToTransparentTreeState}));
+
+  auto proven = orchard::ZCashProvenTransaction::Create(request, 2u);
+  ASSERT_TRUE(proven.has_value()) << proven.error();
+  auto sighashes = (*proven)->GetTransparentSighashes();
+  ASSERT_TRUE(sighashes.has_value()) << sighashes.error();
+  ASSERT_EQ(1u, sighashes->size());
+
+  auto signature = key->SignDer(sighashes->at(0));
+  ASSERT_TRUE(signature);
+
+  // A signature over the wrong digest is rejected.
+  auto bad_signature = key->SignDer(std::array<uint8_t, 32>());
+  ASSERT_TRUE(bad_signature);
+  EXPECT_FALSE((*proven)->Finalize({*bad_signature}, std::nullopt).has_value());
+
+  auto tx = (*proven)->Finalize({*signature}, std::nullopt);
+  ASSERT_TRUE(tx.has_value()) << tx.error();
+
+  orchard::TransparentPrevoutForTesting prevout;
+  prevout.txid = input.txid;
+  prevout.index = input.index;
+  prevout.amount = input.value;
+  prevout.script_pubkey = input.script_pubkey;
+  EXPECT_EQ("",
+            orchard::VerifyZCashTransactionForTesting(tx->raw_tx, {prevout}));
+}
+
+TEST(ZCashProvenTransactionTest, RejectsLowFeeAndWrongBranch) {
+  auto request = MakeV6Request();
+  OrchardOutput output;
+  output.value = 1000u;
+  ASSERT_TRUE(PrefixedHexStringToFixed(
+      base::StrCat({"0x", kV6OrchardToTransparentOutput0Addr}), output.addr));
+  request.ironwood.outputs.push_back(output);
+  request.ironwood.tree_state = *PrefixedHexStringToBytes(
+      base::StrCat({"0x", kV6OrchardToTransparentTreeState}));
+
+  std::array<uint8_t, 32> private_key;
+  private_key.fill(7);
+  auto key = HDKey::GenerateFromPrivateKey(private_key);
+  ASSERT_TRUE(key);
+  orchard::ZCashTxBuildRequest::TransparentInput input;
+  input.value = 2000u;
+  input.pubkey = key->GetPublicKeyBytes();
+  input.script_pubkey = P2pkhScript(input.pubkey);
+  request.transparent_inputs.push_back(input);
+  request.fee = 1000u;
+  auto result = orchard::ZCashProvenTransaction::Create(request, 3u);
+  ASSERT_FALSE(result.has_value());
+  EXPECT_NE(std::string::npos, result.error().find("lower than required"))
+      << result.error();
+
+  request.consensus_branch_id = 0x4dec4df0;  // NU6.1
+  result = orchard::ZCashProvenTransaction::Create(request, 3u);
+  ASSERT_FALSE(result.has_value());
+  EXPECT_NE(std::string::npos, result.error().find("branch id"))
+      << result.error();
 }
 
 }  // namespace brave_wallet
