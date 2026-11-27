@@ -21,6 +21,7 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_ironwood_to_transparent_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_orchard_to_ironwood_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_orchard_to_transparent_transaction_task.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_create_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_transparent_to_ironwood_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_transparent_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_discover_next_unused_zcash_address_task.h"
@@ -645,6 +646,33 @@ void ZCashWalletService::GetTransactionType(
   }
 }
 
+void ZCashWalletService::StartCreateTransactionTask(
+    mojom::AccountIdPtr account_id,
+    orchard::ZCashProposalPool source_pool,
+    const std::string& address_to,
+    std::variant<std::string, OrchardAddrRawPart> recipient,
+    uint64_t amount,
+    std::optional<OrchardMemo> memo,
+    CreateTransactionCallback callback) {
+  auto [task_it, inserted] =
+      create_tasks_.insert(std::make_unique<ZCashCreateTransactionTask>(
+          *this, CreateActionContext(account_id), source_pool, address_to,
+          std::move(recipient), amount, std::move(memo)));
+  CHECK(inserted);
+  auto* task_ptr = task_it->get();
+  task_ptr->Start(base::BindOnce(
+      &ZCashWalletService::OnCreateTransactionTaskDone,
+      weak_ptr_factory_.GetWeakPtr(), task_ptr, std::move(callback)));
+}
+
+void ZCashWalletService::OnCreateTransactionTaskDone(
+    ZCashCreateTransactionTask* task,
+    CreateTransactionCallback callback,
+    base::expected<ZCashTransaction, std::string> result) {
+  CHECK(create_tasks_.erase(task));
+  std::move(callback).Run(std::move(result));
+}
+
 void ZCashWalletService::OnCompleteTransactionTaskDone(
     ZCashCompleteTransactionTask* task,
     mojom::AccountIdPtr account_id,
@@ -782,6 +810,15 @@ void ZCashWalletService::CreateFullyTransparentTransaction(
       return;
     }
     final_address = transparent.value();
+  }
+
+  if (base::FeatureList::IsEnabled(
+          features::kBraveWalletZCashRustInputSelectionFeature)) {
+    StartCreateTransactionTask(std::move(account_id),
+                               orchard::ZCashProposalPool::kTransparent,
+                               final_address, final_address, amount,
+                               std::nullopt, std::move(callback));
+    return;
   }
 
   auto [task_it, inserted] = create_transaction_tasks_.insert(
@@ -955,6 +992,14 @@ void ZCashWalletService::CreateOrchardToTransparentTransaction(
     return;
   }
 
+  if (base::FeatureList::IsEnabled(
+          features::kBraveWalletZCashRustInputSelectionFeature)) {
+    StartCreateTransactionTask(
+        std::move(account_id), orchard::ZCashProposalPool::kOrchard, address_to,
+        address_to, amount, std::nullopt, std::move(callback));
+    return;
+  }
+
   auto [task_it, inserted] =
       create_orchard_to_transparent_transaction_tasks_.insert(
           std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
@@ -993,6 +1038,15 @@ void ZCashWalletService::CreateTransparentToIronwoodTransaction(
       address_to, IsZCashTestnetKeyring(account_id->keyring_id));
   if (!receiver_addr) {
     std::move(callback).Run(base::unexpected(WalletInternalErrorMessage()));
+    return;
+  }
+
+  if (base::FeatureList::IsEnabled(
+          features::kBraveWalletZCashRustInputSelectionFeature)) {
+    StartCreateTransactionTask(std::move(account_id),
+                               orchard::ZCashProposalPool::kTransparent,
+                               address_to, *receiver_addr, amount,
+                               std::move(memo), std::move(callback));
     return;
   }
 
@@ -1036,6 +1090,15 @@ void ZCashWalletService::CreateIronwoodToIronwoodTransaction(
     return;
   }
 
+  if (base::FeatureList::IsEnabled(
+          features::kBraveWalletZCashRustInputSelectionFeature)) {
+    StartCreateTransactionTask(std::move(account_id),
+                               orchard::ZCashProposalPool::kIronwood,
+                               address_to, *receiver_addr, amount,
+                               std::move(memo), std::move(callback));
+    return;
+  }
+
   auto [task_it, inserted] =
       create_ironwood_to_ironwood_transaction_tasks_.insert(
           std::make_unique<ZCashCreateIronwoodToIronwoodTransactionTask>(
@@ -1073,6 +1136,14 @@ void ZCashWalletService::CreateOrchardToIronwoodTransaction(
       address_to, IsZCashTestnetKeyring(account_id->keyring_id));
   if (!receiver_addr) {
     std::move(callback).Run(base::unexpected(WalletInternalErrorMessage()));
+    return;
+  }
+
+  if (base::FeatureList::IsEnabled(
+          features::kBraveWalletZCashRustInputSelectionFeature)) {
+    StartCreateTransactionTask(
+        std::move(account_id), orchard::ZCashProposalPool::kOrchard, address_to,
+        *receiver_addr, amount, std::move(memo), std::move(callback));
     return;
   }
 
@@ -1114,6 +1185,14 @@ void ZCashWalletService::CreateIronwoodToTransparentTransaction(
       ValidateTransparentRecipientAddress(testnet, address_to);
   if (!validation_result.has_value()) {
     std::move(callback).Run(base::unexpected(WalletInternalErrorMessage()));
+    return;
+  }
+
+  if (base::FeatureList::IsEnabled(
+          features::kBraveWalletZCashRustInputSelectionFeature)) {
+    StartCreateTransactionTask(
+        std::move(account_id), orchard::ZCashProposalPool::kIronwood,
+        address_to, address_to, amount, std::nullopt, std::move(callback));
     return;
   }
 

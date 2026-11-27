@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include "base/functional/callback_forward.h"
@@ -17,6 +18,7 @@
 #include "base/types/expected.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/keyring_service_observer_base.h"
+#include "brave/components/brave_wallet/browser/zcash/rust/zcash_proposal.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_action_context.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_complete_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_complete_transaction_task_v5.h"
@@ -45,6 +47,8 @@ class ZCashGetZCashChainTipStatusTask;
 class ZCashResolveBalanceTask;
 class ZCashResolveTransactionStatusTask;
 class ZCashTxMeta;
+
+class ZCashCreateTransactionTask;
 
 class ZCashWalletService : public mojom::ZCashWalletService,
                            public ZCashShieldSyncService::Observer,
@@ -214,6 +218,7 @@ class ZCashWalletService : public mojom::ZCashWalletService,
 
   friend class ZCashCompleteTransactionTaskV5;
   friend class ZCashCompleteTransactionTaskV6;
+  friend class ZCashCreateTransactionTask;
   friend class ZCashCreateTransparentTransactionTask;
   friend class ZCashDiscoverNextUnusedZCashAddressTask;
   friend class ZCashGetZCashChainTipStatusTask;
@@ -293,6 +298,20 @@ class ZCashWalletService : public mojom::ZCashWalletService,
       mojom::AccountIdPtr account_id,
       ZCashTransaction original_zcash_transaction,
       SignAndPostTransactionCallback callback,
+      base::expected<ZCashTransaction, std::string> result);
+
+  // Creates a transaction with zcash_client_backend input selection.
+  void StartCreateTransactionTask(
+      mojom::AccountIdPtr account_id,
+      orchard::ZCashProposalPool source_pool,
+      const std::string& address_to,
+      std::variant<std::string, OrchardAddrRawPart> recipient,
+      uint64_t amount,
+      std::optional<OrchardMemo> memo,
+      CreateTransactionCallback callback);
+  void OnCreateTransactionTaskDone(
+      ZCashCreateTransactionTask* task,
+      CreateTransactionCallback callback,
       base::expected<ZCashTransaction, std::string> result);
 
   void OnCompleteTransactionTaskDone(
@@ -445,6 +464,7 @@ class ZCashWalletService : public mojom::ZCashWalletService,
   TaskContainer<ZCashCompleteTransactionTaskV5> complete_transaction_tasks_v5_;
   TaskContainer<ZCashCompleteTransactionTaskV6> complete_transaction_tasks_v6_;
   TaskContainer<ZCashCompleteTransactionTask> complete_transaction_tasks_;
+  TaskContainer<ZCashCreateTransactionTask> create_tasks_;
   TaskContainer<ZCashCreateTransparentTransactionTask>
       create_transaction_tasks_;
   TaskContainer<ZCashResolveBalanceTask> resolve_balance_tasks_;

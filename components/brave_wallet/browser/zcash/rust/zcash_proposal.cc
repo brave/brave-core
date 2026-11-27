@@ -58,7 +58,8 @@ base::expected<ZCashProposal, std::string> ProposeZCashTransaction(
     cxx_request.recipient_script = ToRustVec(*script);
   } else {
     cxx_request.recipient_is_transparent = false;
-    cxx_request.recipient_addr = std::get<OrchardAddrRawPart>(request.recipient);
+    cxx_request.recipient_addr =
+        std::get<OrchardAddrRawPart>(request.recipient);
   }
   cxx_request.has_amount = request.amount.has_value();
   cxx_request.amount = request.amount.value_or(0);
