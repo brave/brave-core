@@ -5,16 +5,21 @@
 package org.chromium.chrome.browser.firstrun;
 
 import android.content.Intent;
+import android.os.Bundle;
 import android.widget.Button;
 
 import androidx.viewpager2.widget.ViewPager2;
 
+import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.init.ActivityProfileProvider;
 import org.chromium.chrome.browser.init.AsyncInitializationActivity;
+import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
+import org.chromium.chrome.browser.toolbar.ToolbarPositionController;
+import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 
 /**
  * Activity started from the first run onboarding to customize the appearance of Brave, one step per
@@ -23,7 +28,19 @@ import org.chromium.chrome.browser.profiles.ProfileProvider;
  * changes.
  */
 @NullMarked
-public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivity {
+public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivity
+        implements AppearanceCustomizerAdapter.AppearanceCustomizerListener {
+    private static final String KEY_PAGE_INDEX = "BraveAppearanceCustomizerActivity.PageIndex";
+    private static final String KEY_ADDRESS_BAR_ON_TOP =
+            "BraveAppearanceCustomizerActivity.AddressBarOnTop";
+    private static final String KEY_BOTTOM_TOOLBAR_ENABLED =
+            "BraveAppearanceCustomizerActivity.BottomToolbarEnabled";
+
+    private ViewPager2 mPager;
+    private AppearanceCustomizerAdapter mAdapter;
+
+    private boolean mAddressBarOnTop;
+    private boolean mBottomToolbarEnabled;
 
     @Override
     protected void triggerLayoutInflation() {
@@ -31,33 +48,73 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
 
         findViewById(R.id.appearance_customizer_close).setOnClickListener(view -> finish());
 
-        final AppearanceCustomizerAdapter adapter = new AppearanceCustomizerAdapter();
-        final ViewPager2 pager = findViewById(R.id.appearance_customizer_pager);
-        pager.setUserInputEnabled(false);
-        pager.setAdapter(adapter);
-        final PageBounceAnimator pageBounceAnimator = new PageBounceAnimator(pager);
+        // Same check as the address bar row in settings, which isn't available on tablets.
+        final boolean skipAddressBar =
+                !ToolbarPositionController.isToolbarPositionCustomizationEnabled(this, false);
+        mAddressBarOnTop = BottomToolbarConfiguration.isToolbarTopAnchored();
+        mBottomToolbarEnabled =
+                ChromeSharedPreferences.getInstance()
+                        .readBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, true);
+        int pageIndex = 0;
+        // Restores the choices and the page after a configuration change such as a rotation.
+        final Bundle savedState = getSavedInstanceState();
+        if (savedState != null) {
+            mAddressBarOnTop = savedState.getBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
+            mBottomToolbarEnabled =
+                    savedState.getBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
+            pageIndex = savedState.getInt(KEY_PAGE_INDEX, pageIndex);
+        }
+
+        mAdapter =
+                new AppearanceCustomizerAdapter(
+                        skipAddressBar, mAddressBarOnTop, mBottomToolbarEnabled, this);
+        mPager = findViewById(R.id.appearance_customizer_pager);
+        mPager.setUserInputEnabled(false);
+        mPager.setAdapter(mAdapter);
+        mPager.setCurrentItem(pageIndex, false);
+        final PageBounceAnimator pageBounceAnimator = new PageBounceAnimator(mPager);
 
         final Button next = findViewById(R.id.appearance_customizer_next);
         next.setClipToOutline(true);
-        next.setText(adapter.getButtonText(0));
+        next.setText(mAdapter.getButtonText(mPager.getCurrentItem()));
         next.setOnClickListener(
                 view -> {
                     // Return early if the animation is still running.
                     if (pageBounceAnimator.isRunning()) {
                         return;
                     }
-                    final int nextPosition = pager.getCurrentItem() + 1;
-                    if (nextPosition == adapter.getItemCount()) {
-                        // Tells the onboarding to move past its customize step.
+                    final int nextPosition = mPager.getCurrentItem() + 1;
+                    if (nextPosition == mAdapter.getItemCount()) {
+                        // Notify onboarding activity to move past its customize step.
                         setResult(RESULT_OK);
+                        applyCustomizationSteps();
                         finish();
                         return;
                     }
-                    next.setText(adapter.getButtonText(nextPosition));
+                    next.setText(mAdapter.getButtonText(nextPosition));
                     pageBounceAnimator.animateToPosition(nextPosition);
                 });
 
         onInitialLayoutInflationComplete();
+    }
+
+    private void applyCustomizationSteps() {
+
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_PAGE_INDEX, mPager.getCurrentItem());
+        outState.putBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
+        outState.putBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
+    }
+
+    @Override
+    public void onAddressBarChanged(final boolean addressBarOnTop,
+                                    final boolean bottomToolbarEnabled) {
+        mAddressBarOnTop = addressBarOnTop;
+        mBottomToolbarEnabled = bottomToolbarEnabled;
     }
 
     @Override

@@ -7,6 +7,7 @@ import("//build/config/android/rules.gni")
 
 android_library("java") {
   sources = [
+    "java/src/org/chromium/chrome/browser/firstrun/AppearanceCustomizerAdapter.java",
     "java/src/org/chromium/chrome/browser/firstrun/AppearanceCustomizerBackground.java",
     "java/src/org/chromium/chrome/browser/firstrun/OnboardingStepAdapter.java",
     "java/src/org/chromium/chrome/browser/firstrun/PageBounceAnimator.java",
@@ -17,6 +18,8 @@ android_library("java") {
     "//base:base_java",
     "//brave/android/java/org/chromium/chrome/browser/day_zero:java",
     "//brave/build/android:android_brave_strings_grd",
+    "//brave/components/browser_ui/widget/android:java",
+    "//components/browser_ui/widget/android:java",
     "//third_party/android_deps:com_airbnb_android_lottie_java",
     "//third_party/android_deps:material_design_java",
     "//third_party/androidx:androidx_annotation_annotation_java",
