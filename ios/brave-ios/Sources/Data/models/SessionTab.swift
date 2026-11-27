@@ -111,6 +111,32 @@ extension SessionTab {
     return Self.from(tabId: tabId, in: DataController.viewContext)
   }
 
+  /// Title and URL of the regular tab with this sync id. Nil when the id is `0` or unknown.
+  public static func savedSyncFields(syncTabId: Int32) -> (title: String, url: URL?)? {
+    guard syncTabId > 0 else { return nil }
+    return DataController.read { context in
+      guard
+        let tab = first(
+          where: NSPredicate(format: "syncTabId == %d AND isPrivate == NO", syncTabId),
+          context: context
+        )
+      else { return nil }
+      return (tab.title, tab.url)
+    }
+  }
+
+  /// Sync ids of the selected regular tabs. `0` is omitted.
+  public static func selectedSyncTabIDs() -> [Int32] {
+    DataController.read { context in
+      let tabs =
+        all(
+          where: NSPredicate(format: "isSelected == YES AND isPrivate == NO AND syncTabId > 0"),
+          context: context
+        ) ?? []
+      return tabs.map(\.syncTabId)
+    }
+  }
+
   public static func all() -> [SessionTab] {
     let sortDescriptors = [NSSortDescriptor(key: #keyPath(SessionTab.index), ascending: true)]
     return all(sortDescriptors: sortDescriptors) ?? []

@@ -147,6 +147,17 @@ public class DataController {
     return DataController.shared.container.viewContext
   }
 
+  /// Runs `body` on the view context and returns its result. Re-entrant when
+  /// the caller is already on that context.
+  static func read<T>(_ body: (NSManagedObjectContext) -> T) -> T {
+    let context = viewContext
+    var value: T?
+    context.performAndWait {
+      value = body(context)
+    }
+    return value!
+  }
+
   // Context object also allows us access to all persistent container data if needed.
   static var viewContext: NSManagedObjectContext {
     return DataController.shared.container.viewContext
