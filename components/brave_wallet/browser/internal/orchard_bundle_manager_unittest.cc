@@ -1962,6 +1962,25 @@ TEST(ZCashProposalTest, IronwoodSendMaxToTransparent) {
       proposal->payment_value + proposal->fee);
 }
 
+// Transparent -> shielded flows shield their change too.
+TEST(ZCashProposalTest, TransparentToIronwoodShieldsChange) {
+  auto request = MakeProposeRequest(ZCashProposalPool::kTransparent);
+  request.utxos = {MakeUtxo(1, 100000u)};
+  OrchardAddrRawPart recipient;
+  ASSERT_TRUE(PrefixedHexStringToFixed(
+      base::StrCat({"0x", kV6OrchardToTransparentOutput0Addr}), recipient));
+  request.recipient = recipient;
+  request.amount = 30000u;
+
+  auto proposal = orchard::ProposeZCashTransaction(request);
+  ASSERT_TRUE(proposal.has_value()) << proposal.error();
+  EXPECT_EQ(ZCashProposalPool::kIronwood, proposal->payment_pool);
+  ASSERT_EQ(1u, proposal->change.size());
+  EXPECT_EQ(ZCashProposalPool::kIronwood, proposal->change[0].pool);
+  EXPECT_EQ(100000u,
+            proposal->payment_value + ChangeValue(*proposal) + proposal->fee);
+}
+
 TEST(ZCashProposalTest, InsufficientFunds) {
   auto request = MakeProposeRequest(ZCashProposalPool::kTransparent);
   request.utxos = {MakeUtxo(1, 10000u)};

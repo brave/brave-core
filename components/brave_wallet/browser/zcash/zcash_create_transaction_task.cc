@@ -9,8 +9,8 @@
 
 #include "base/check.h"
 #include "base/containers/span.h"
-#include "base/numerics/safe_conversions.h"
 #include "base/numerics/checked_math.h"
+#include "base/numerics/safe_conversions.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
@@ -81,7 +81,12 @@ void ZCashCreateTransactionTask::WorkOnTask() {
   }
 
   if (source_pool_ == Pool::kTransparent) {
-    if (!change_address_) {
+    // Change can only be transparent for fully transparent flows; shielded
+    // change goes to the account's internal Orchard address.
+    const bool needs_change_address =
+        amount_ != kZCashFullAmount &&
+        std::holds_alternative<std::string>(recipient_);
+    if (needs_change_address && !change_address_) {
       zcash_wallet_service_->DiscoverNextUnusedAddress(
           context_.account_id.Clone(), /*change=*/true,
           base::BindOnce(&ZCashCreateTransactionTask::OnGetChangeAddress,
@@ -213,8 +218,8 @@ ZCashCreateTransactionTask::CreateTransaction() {
         return std::nullopt;
       }
       base::span(request_utxo.txid).copy_from(base::span(utxo->tx_id));
-      if (!base::CheckedNumeric<uint32_t>(utxo->index).AssignIfValid(
-              &request_utxo.index)) {
+      if (!base::CheckedNumeric<uint32_t>(utxo->index)
+               .AssignIfValid(&request_utxo.index)) {
         return std::nullopt;
       }
       if (!base::CheckedNumeric<uint64_t>(utxo->value_zat)
@@ -250,8 +255,7 @@ ZCashCreateTransactionTask::CreateTransaction() {
   } else {
     transaction.init_v6_part();
   }
-  auto shielded_pool =
-      [&](Pool pool) -> ZCashTransaction::ShieldedPool* {
+  auto shielded_pool = [&](Pool pool) -> ZCashTransaction::ShieldedPool* {
     if (!transaction.is_v6()) {
       return nullptr;
     }
@@ -318,6 +322,20 @@ ZCashCreateTransactionTask::CreateTransaction() {
     return true;
   };
 
+  // Output order matches the previous per-flow tasks: shielded change, then
+  // the payment, then transparent change.
+  for (const auto& change : proposal->change) {
+    if (change.value == 0 || change.pool == Pool::kTransparent) {
+      continue;
+    }
+    if (!context_.account_internal_addr ||
+        !add_shielded_output(change.pool, *context_.account_internal_addr,
+                             change.value, std::nullopt)) {
+      return std::nullopt;
+    }
+  }
+
+  std::string to = address_to_;
   if (proposal->payment_pool == Pool::kTransparent) {
     const auto* address = std::get_if<std::string>(&recipient_);
     if (!address ||
@@ -330,22 +348,20 @@ ZCashCreateTransactionTask::CreateTransaction() {
                                       proposal->payment_value, memo_)) {
       return std::nullopt;
     }
+    auto unified_address = GetOrchardUnifiedAddress(*addr, IsTestnet());
+    if (!unified_address) {
+      return std::nullopt;
+    }
+    to = std::move(*unified_address);
   }
 
   for (const auto& change : proposal->change) {
-    if (change.value == 0) {
+    if (change.value == 0 || change.pool != Pool::kTransparent) {
       continue;
     }
-    if (change.pool == Pool::kTransparent) {
-      if (!change_address_ ||
-          !add_transparent_output((*change_address_)->address_string,
-                                  change.value)) {
-        return std::nullopt;
-      }
-    } else if (!context_.account_internal_addr ||
-               !add_shielded_output(change.pool,
-                                    *context_.account_internal_addr,
-                                    change.value, std::nullopt)) {
+    if (!change_address_ ||
+        !add_transparent_output((*change_address_)->address_string,
+                                change.value)) {
       return std::nullopt;
     }
   }
@@ -363,7 +379,7 @@ ZCashCreateTransactionTask::CreateTransaction() {
 
   transaction.set_fee(proposal->fee);
   transaction.set_amount(proposal->payment_value);
-  transaction.set_to(address_to_);
+  transaction.set_to(to);
   transaction.set_memo(memo_);
   transaction.set_locktime(chain_height_.value());
   if (!transaction.ValidateAmounts()) {
