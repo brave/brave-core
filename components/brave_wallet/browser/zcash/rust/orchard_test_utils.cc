@@ -6,6 +6,8 @@
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_test_utils.h"
 
 #include <algorithm>
+#include <array>
+#include <iterator>
 #include <memory>
 #include <utility>
 
@@ -66,6 +68,35 @@ CreateTestingDecodedBundleBuilder() {
 OrchardCommitmentValue CreateMockCommitmentValue(uint32_t position,
                                                  uint32_t rseed) {
   return create_mock_commitment(position, rseed);
+}
+
+std::string VerifyOrchardBundleForTesting(
+    base::span<const uint8_t> raw_bundle,
+    base::span<const uint8_t, kZCashDigestSize> sighash,
+    OrchardPool pool,
+    bool is_v6_transaction) {
+  CHECK_IS_TEST();
+  std::array<uint8_t, kZCashDigestSize> sighash_array;
+  base::span(sighash_array).copy_from(sighash);
+  return std::string(verify_orchard_bundle_for_testing(
+      ::rust::Slice<const uint8_t>{raw_bundle.data(), raw_bundle.size()},
+      sighash_array, pool == OrchardPool::kIronwood, is_v6_transaction));
+}
+
+std::string VerifyZCashTransactionForTesting(
+    base::span<const uint8_t> raw_tx,
+    const std::vector<TransparentPrevoutForTesting>& prevouts) {
+  CHECK_IS_TEST();
+  ::rust::Vec<CxxTransparentPrevoutForTesting> cxx_prevouts;
+  for (const auto& prevout : prevouts) {
+    ::rust::Vec<uint8_t> script_pubkey;
+    std::ranges::copy(prevout.script_pubkey, std::back_inserter(script_pubkey));
+    cxx_prevouts.push_back(CxxTransparentPrevoutForTesting{
+        prevout.txid, prevout.index, prevout.amount, std::move(script_pubkey)});
+  }
+  return std::string(verify_transaction_for_testing(
+      ::rust::Slice<const uint8_t>{raw_tx.data(), raw_tx.size()},
+      std::move(cxx_prevouts)));
 }
 
 }  // namespace brave_wallet::orchard

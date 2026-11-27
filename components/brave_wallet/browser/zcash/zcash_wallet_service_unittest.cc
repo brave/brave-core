@@ -12,8 +12,10 @@
 #include <string>
 #include <utility>
 
+#include "base/containers/span.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/bind.h"
 #include "base/test/mock_callback.h"
@@ -28,6 +30,7 @@
 #include "brave/components/brave_wallet/browser/internal/orchard_test_utils.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
+#include "brave/components/brave_wallet/browser/zcash/rust/orchard_test_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/v5_zcash_serializer.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_complete_transaction_task_v5.h"
@@ -3145,6 +3148,23 @@ TEST_F(ZCashWalletServiceUnitTest, ShieldFunds_FailsOnNetworkError) {
 #define MAYBE_IronwoodUnshieldFunds IronwoodUnshieldFunds
 #endif
 
+namespace {
+
+// Spent outputs of `utxos`, for VerifyZCashTransactionForTesting.
+void AppendPrevouts(const std::vector<zcash::mojom::ZCashUtxoPtr>& utxos,
+                    std::vector<orchard::TransparentPrevoutForTesting>& out) {
+  for (const auto& utxo : utxos) {
+    orchard::TransparentPrevoutForTesting prevout;
+    base::span(prevout.txid).copy_from(base::span(utxo->tx_id).first<32>());
+    prevout.index = utxo->index;
+    prevout.amount = base::checked_cast<uint64_t>(utxo->value_zat);
+    prevout.script_pubkey = utxo->script;
+    out.push_back(std::move(prevout));
+  }
+}
+
+}  // namespace
+
 // https://3xpl.com/zcash/transaction/184c1965c913a56898bad3f35e460dc39687fc6db1a0ab406fe18866530ac191
 TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldFunds) {
   // Creating authorized orchard bundle may take a time
@@ -3249,6 +3269,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldFunds) {
         return spendable_notes_bundle;
       });
 
+  std::vector<orchard::TransparentPrevoutForTesting> prevouts;
   ON_CALL(zcash_rpc(), GetUtxoList(_, _, _))
       .WillByDefault(
           [&](const std::string& chain_id, const std::string& address,
@@ -3314,6 +3335,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldFunds) {
                   10000u /* amount */, 3446640u /* block */);
               utxos.push_back(std::move(utxo));
             }
+            AppendPrevouts(utxos, prevouts);
             auto response =
                 zcash::mojom::GetAddressUtxosResponse::New(std::move(utxos));
             std::move(callback).Run(std::move(response));
@@ -3634,6 +3656,8 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldFunds) {
       "78f9c2820212c28451e05f3e3fd875365bd3b2abf34334b8ad7d1b9b2e080a8ca77f40"
       "5064dc00900e839dee34c740b3d6c3a49e66c299752c58ce38",
       ToHex(captured_data));
+  EXPECT_EQ("",
+            orchard::VerifyZCashTransactionForTesting(captured_data, prevouts));
 }
 
 // https://3xpl.com/zcash/transaction/b398228422beaf93113769d69005ce682cf9825baef999a87bbbb695e23a1400
@@ -3739,6 +3763,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldAllFunds) {
         return spendable_notes_bundle;
       });
 
+  std::vector<orchard::TransparentPrevoutForTesting> prevouts;
   ON_CALL(zcash_rpc(), GetUtxoList(_, _, _))
       .WillByDefault(
           [&](const std::string& chain_id, const std::string& address,
@@ -3756,6 +3781,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldAllFunds) {
                   55000u /* amount */, 3459127u /* block */);
               utxos.push_back(std::move(utxo));
             }
+            AppendPrevouts(utxos, prevouts);
             auto response =
                 zcash::mojom::GetAddressUtxosResponse::New(std::move(utxos));
             std::move(callback).Run(std::move(response));
@@ -4055,6 +4081,8 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldAllFunds) {
       "458fa4d7f4b73fa7142b99384bbdac8ee12ab44a2140e9830dcf42a02063ddf4bcfe97"
       "0c397131",
       ToHex(captured_data));
+  EXPECT_EQ("",
+            orchard::VerifyZCashTransactionForTesting(captured_data, prevouts));
 }
 
 // https://3xpl.com/zcash/transaction/aeedf7db7e1e50b44cb73a658e57751a4142d7ec1c402fda2eb038e617de3987
@@ -5482,6 +5510,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_OrchardToIronwood) {
       "ccb227f18c201b3071fc64a05eda5b13745f67c3b1dbcd4188e21dad47f3a6e55f2cef"
       "212c",
       ToHex(captured_data));
+  EXPECT_EQ("", orchard::VerifyZCashTransactionForTesting(captured_data, {}));
 }
 
 // https://3xpl.com/zcash/transaction/2295048f00c2264cc068b85a6695c4b89cdd06f1e686c69c990cecaf74db0937
@@ -6195,6 +6224,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_UnshieldFunds) {
       "bb1f6296dc4f4949df505f3952605c9a5320ec9162611d48f585fb0580b9a8882ad213"
       "0700",
       ToHex(captured_data));
+  EXPECT_EQ("", orchard::VerifyZCashTransactionForTesting(captured_data, {}));
 }
 // https://3xpl.com/zcash/transaction/ef274e8345c128c7cdaf58353c72ca2edde51facbb26880d43f187787789d2ec
 TEST_F(ZCashWalletServiceUnitTest, MAYBE_IronwoodUnshieldFunds) {
@@ -7060,6 +7090,7 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_IronwoodUnshieldFunds) {
       "817d5d3281c527da257fc956eeb929d0d714964dbc35990419618d41fec40ed57bd8d7"
       "5a05",
       ToHex(captured_data));
+  EXPECT_EQ("", orchard::VerifyZCashTransactionForTesting(captured_data, {}));
 }
 
 TEST_F(ZCashWalletServiceUnitTest, ShieldSync) {

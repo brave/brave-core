@@ -64,6 +64,7 @@ use crate::ffi::{
     CxxOrchardCheckpoint, CxxOrchardCheckpointBundle, CxxOrchardCompactAction, CxxOrchardOutput,
     CxxOrchardShard, CxxOrchardShardAddress, CxxOrchardShardTreeCap, CxxOrchardShardTreeDelegate,
     CxxOrchardShardTreeLeafs, CxxOrchardShardTreeState, CxxOrchardSpend,
+    CxxTransparentPrevoutForTesting,
 };
 
 // The rest of the wallet code should be updated to use this version of unwrap
@@ -209,6 +210,15 @@ mod ffi {
         position: u32,
         auth_path: Vec<CxxMerkleHash>,
         root: CxxMerkleHash,
+    }
+
+    // Previous output spent by a transparent input. Test-only: used to compute
+    // the shielded signature hash when verifying a serialized transaction.
+    struct CxxTransparentPrevoutForTesting {
+        txid: [u8; 32],
+        index: u32,
+        amount: u64,
+        script_pubkey: Vec<u8>,
     }
 
     // Represents spending for a single Orchard note.
@@ -521,6 +531,24 @@ mod ffi {
         // Size matches kOrchardCmxSize in zcash_utils
         fn create_mock_commitment(position: u32, seed: u32) -> [u8; 32];
 
+        // Test-only. Parses a serialized Orchard/Ironwood bundle and verifies
+        // its proof and signatures against `sighash`. Returns an empty string
+        // on success, otherwise an error description.
+        fn verify_orchard_bundle_for_testing(
+            raw_bundle: &[u8],
+            sighash: [u8; 32],
+            ironwood: bool,
+            is_v6_transaction: bool,
+        ) -> String;
+
+        // Test-only. Parses a serialized v5/v6 transaction with upstream
+        // zcash_primitives, recomputes its shielded signature hash and verifies
+        // the proofs and signatures of its Orchard/Ironwood bundles. Returns an
+        // empty string on success, otherwise an error description.
+        fn verify_transaction_for_testing(
+            raw_tx: &[u8],
+            prevouts: Vec<CxxTransparentPrevoutForTesting>,
+        ) -> String;
         fn create_mock_decode_result(
             prior_tree_state: CxxOrchardShardTreeState,
             commitments: CxxOrchardShardTreeLeafs,
@@ -2011,4 +2039,162 @@ fn create_mock_commitment(position: u32, seed: u32) -> [u8; 32] {
     )
     .unwrap()
     .to_bytes()
+}
+
+fn verify_authorized_orchard_bundle(
+    bundle: &Bundle<orchard::bundle::Authorized, Amount>,
+    sighash: &[u8; 32],
+) -> Result<(), String> {
+    let vk = orchard::circuit::VerifyingKey::build(bundle.bundle_version().circuit_version());
+    bundle.verify_proof(&vk).map_err(|e| format!("invalid proof: {e:?}"))?;
+    bundle
+        .binding_validating_key()
+        .verify(sighash, bundle.authorization().binding_signature())
+        .map_err(|e| format!("invalid binding signature: {e:?}"))?;
+    for (i, action) in bundle.actions().iter().enumerate() {
+        action
+            .rk()
+            .verify(sighash, action.authorization())
+            .map_err(|e| format!("invalid spend auth signature {i}: {e:?}"))?;
+    }
+    Ok(())
+}
+
+fn verify_orchard_bundle_for_testing(
+    raw_bundle: &[u8],
+    sighash: [u8; 32],
+    ironwood: bool,
+    is_v6_transaction: bool,
+) -> String {
+    use orchard::ValuePool;
+    use zcash_primitives::transaction::components::orchard::{read_v5_bundle, read_v6_bundle};
+    use zcash_protocol::consensus::BranchId;
+
+    let reader = Cursor::new(raw_bundle);
+    let bundle = if is_v6_transaction {
+        let pool = if ironwood { ValuePool::Ironwood } else { ValuePool::Orchard };
+        read_v6_bundle(reader, BranchId::Nu6_3, pool)
+    } else {
+        read_v5_bundle(reader, BranchId::Nu6_2)
+    };
+    match bundle {
+        Err(e) => format!("can't parse bundle: {e}"),
+        Ok(None) => "empty bundle".to_string(),
+        Ok(Some(bundle)) => {
+            verify_authorized_orchard_bundle(&bundle, &sighash).err().unwrap_or_default()
+        }
+    }
+}
+
+// Transparent authorization carrying the spent outputs, needed for ZIP 244
+// signature hashes of transactions with transparent inputs.
+#[derive(Debug)]
+struct TestingPrevouts(Vec<(u64, Vec<u8>)>);
+
+impl zcash_transparent::bundle::Authorization for TestingPrevouts {
+    type ScriptSig = zcash_transparent::address::Script;
+}
+
+impl zcash_transparent::sighash::TransparentAuthorizingContext for TestingPrevouts {
+    fn input_amounts(&self) -> Vec<zcash_protocol::value::Zatoshis> {
+        self.0
+            .iter()
+            .map(|(amount, _)| zcash_protocol::value::Zatoshis::from_u64(*amount).unwrap())
+            .collect()
+    }
+
+    fn input_scriptpubkeys(&self) -> Vec<zcash_transparent::address::Script> {
+        self.0
+            .iter()
+            .map(|(_, script)| {
+                zcash_transparent::address::Script(zcash_script::script::Code(script.clone()))
+            })
+            .collect()
+    }
+}
+
+struct TestingAuthorization;
+
+impl zcash_primitives::transaction::Authorization for TestingAuthorization {
+    type TransparentAuth = TestingPrevouts;
+    type SaplingAuth = <zcash_primitives::transaction::Authorized as zcash_primitives::transaction::Authorization>::SaplingAuth;
+    type OrchardAuth = orchard::bundle::Authorized;
+}
+
+fn verify_transaction_for_testing(
+    raw_tx: &[u8],
+    prevouts: Vec<CxxTransparentPrevoutForTesting>,
+) -> String {
+    use zcash_primitives::transaction::{
+        sighash::{PrecomputedSighashData, SignableInput},
+        Transaction,
+    };
+    use zcash_protocol::consensus::BranchId;
+
+    // v5/v6 headers: version (4) | version group id (4) | consensus branch id
+    // (4).
+    let Some(branch_id) = raw_tx
+        .get(8..12)
+        .and_then(|b| BranchId::try_from(u32::from_le_bytes(b.try_into().unwrap())).ok())
+    else {
+        return "can't read consensus branch id".to_string();
+    };
+    let tx = match Transaction::read(raw_tx, branch_id) {
+        Ok(tx) => tx,
+        Err(e) => return format!("can't parse transaction: {e}"),
+    };
+    let mut reserialized = vec![];
+    if tx.write(&mut reserialized).is_err() || reserialized != raw_tx {
+        return "transaction doesn't round-trip".to_string();
+    }
+
+    // Match every transparent input to its spent output by outpoint.
+    let mut spent = vec![];
+    if let Some(bundle) = tx.transparent_bundle() {
+        for txin in &bundle.vin {
+            let prevout = txin.prevout();
+            match prevouts.iter().find(|p| &p.txid == prevout.hash() && p.index == prevout.n()) {
+                Some(p) => spent.push((p.amount, p.script_pubkey.clone())),
+                None => return "missing prevout for a transparent input".to_string(),
+            }
+        }
+    }
+    let prevouts = TestingPrevouts(spent);
+    let tx_data = tx.into_data().map_bundles::<TestingAuthorization>(
+        |transparent| {
+            transparent.map(|b| zcash_transparent::bundle::Bundle {
+                vin: b
+                    .vin
+                    .into_iter()
+                    .map(|txin| {
+                        zcash_transparent::bundle::TxIn::from_parts(
+                            txin.prevout().clone(),
+                            txin.script_sig().clone(),
+                            txin.sequence(),
+                        )
+                    })
+                    .collect(),
+                vout: b.vout,
+                authorization: prevouts,
+            })
+        },
+        |sapling| sapling,
+        |orchard| orchard,
+    );
+    let orchard_bundle = tx_data.orchard_bundle().cloned();
+    let ironwood_bundle = tx_data.ironwood_bundle().cloned();
+    let sighash_data = match PrecomputedSighashData::new_zip244(tx_data) {
+        Ok(data) => data,
+        Err(_) => return "not a ZIP 244 transaction".to_string(),
+    };
+    let sighash: [u8; 32] = *sighash_data.signature_hash(&SignableInput::Shielded).as_ref();
+
+    for (name, bundle) in [("orchard", orchard_bundle), ("ironwood", ironwood_bundle)] {
+        if let Some(bundle) = bundle {
+            if let Err(e) = verify_authorized_orchard_bundle(&bundle, &sighash) {
+                return format!("{name}: {e}");
+            }
+        }
+    }
+    String::new()
 }

@@ -11,6 +11,7 @@
 
 #include "base/containers/span.h"
 #include "base/strings/strcat.h"
+#include "brave/components/brave_wallet/browser/zcash/rust/orchard_test_utils.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
@@ -84,6 +85,10 @@ TEST(OrchardBundleManagerTest, SingleOutput) {
   // Digest is provided only in unauthorized state
   EXPECT_FALSE(authorized_state->GetOrchardDigest().has_value());
   ASSERT_TRUE(authorized_state->GetRawTxBytes());
+  EXPECT_EQ("", orchard::VerifyOrchardBundleForTesting(
+                    *authorized_state->GetRawTxBytes(),
+                    std::array<uint8_t, 32>(), OrchardPool::kOrchard,
+                    /*is_v6_transaction=*/false));
 
   // Can't apply signature second time
   EXPECT_FALSE(authorized_state->ApplySignature(std::array<uint8_t, 32>()));
@@ -381,6 +386,10 @@ TEST(OrchardBundleManagerTest, MultiplyOutputs) {
   // Digest is provided only in unauthorized state
   EXPECT_FALSE(authorized_state->GetOrchardDigest().has_value());
   ASSERT_TRUE(authorized_state->GetRawTxBytes());
+  EXPECT_EQ("", orchard::VerifyOrchardBundleForTesting(
+                    *authorized_state->GetRawTxBytes(),
+                    std::array<uint8_t, 32>(), OrchardPool::kOrchard,
+                    /*is_v6_transaction=*/false));
 
   // Can't apply signature second time
   EXPECT_FALSE(authorized_state->ApplySignature(std::array<uint8_t, 32>()));
@@ -805,6 +814,9 @@ TEST(OrchardBundleManagerTest, NoOutputs) {
   ASSERT_TRUE(signed_manager);
   auto orchard_raw_part = signed_manager->GetRawTxBytes();
   ASSERT_TRUE(orchard_raw_part);
+  EXPECT_EQ("", orchard::VerifyOrchardBundleForTesting(
+                    *orchard_raw_part, sighash, OrchardPool::kOrchard,
+                    /*is_v6_transaction=*/false));
 
   EXPECT_EQ(
       ToHex(orchard_raw_part.value()),
@@ -1613,6 +1625,9 @@ TEST(OrchardBundleManagerTest, V6OrchardToTransparent) {
   ASSERT_TRUE(signed_manager);
   auto orchard_raw_part = signed_manager->GetRawTxBytes();
   ASSERT_TRUE(orchard_raw_part);
+  EXPECT_EQ("", orchard::VerifyOrchardBundleForTesting(
+                    *orchard_raw_part, sighash, OrchardPool::kOrchard,
+                    /*is_v6_transaction=*/true));
   EXPECT_EQ(ToHex(*orchard_raw_part),
             base::StrCat({"0x", kV6OrchardToTransparentOrchardRawTx}));
 }
