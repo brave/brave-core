@@ -71,10 +71,10 @@ void SponsoredContentService::AddObserver(
   CHECK(observer);
 
   if (observers_.HasObserver(observer)) {
-    // Already observing with sponsored content already loaded. Replay it,
+    // Already observing with sponsored content already loaded. Notify it,
     // rather than making this caller wait for the next update check.
     if (installed_dir_) {
-      LoadAndNotifyContent(*installed_dir_);
+      NotifyNewObserverOfExistingContent(observer, *installed_dir_);
     }
     return;
   }
@@ -86,9 +86,9 @@ void SponsoredContentService::AddObserver(
   if (was_empty) {
     RegisterSponsoredContentComponent();
   } else if (installed_dir_) {
-    // Component already registered and loaded by another observer. Deliver
-    // the current sponsored content to the newly added observer too.
-    LoadAndNotifyContent(*installed_dir_);
+    // Component already registered and loaded by another observer. Notify
+    // only the new observer, not every already-up-to-date observer too.
+    NotifyNewObserverOfExistingContent(observer, *installed_dir_);
   }
 }
 
@@ -275,12 +275,31 @@ void SponsoredContentService::HandleSponsoredContentFilesDidLoad(
     return;
   }
 
+  // Keeps a copy so a newly added observer can be caught up later without
+  // another disk read.
+  last_sponsored_content_ = sponsored_content.Clone();
+
   HandleSponsoredNewTabTakeoverContentCallback(
       installed_dir, std::move(sponsored_content.new_tab_takeover_dict));
   HandleSponsoredSiteContentCallback(installed_dir,
                                      std::move(sponsored_content.site_dict));
   HandleSponsoredConversionConfigContentCallback(
       installed_dir, std::move(sponsored_content.conversion_config_dict));
+}
+
+void SponsoredContentService::NotifyNewObserverOfExistingContent(
+    SponsoredContentServiceObserver* const observer,
+    const base::FilePath& installed_dir) {
+  if (!last_sponsored_content_) {
+    return;
+  }
+
+  observer->OnSponsoredNewTabTakeoverContentDidUpdate(
+      installed_dir, last_sponsored_content_->new_tab_takeover_dict);
+  observer->OnSponsoredSiteContentDidUpdate(installed_dir,
+                                            last_sponsored_content_->site_dict);
+  observer->OnSponsoredConversionConfigContentDidUpdate(
+      installed_dir, last_sponsored_content_->conversion_config_dict);
 }
 
 ///////////////////////////////////////////////////////////////////////////////

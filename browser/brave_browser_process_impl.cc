@@ -389,7 +389,7 @@ BraveBrowserProcessImpl::ntp_background_images_service() {
   if (!ntp_background_images_service_) {
     ntp_background_images_service_ =
         std::make_unique<NTPBackgroundImagesService>(
-            variations_service(), component_updater(), local_state());
+            component_updater(), *sponsored_content_service(), local_state());
     ntp_background_images_service_->Init();
   }
 

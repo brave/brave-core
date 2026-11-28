@@ -106,6 +106,12 @@ class SponsoredContentService {
       const base::FilePath& installed_dir,
       SponsoredContentInfo sponsored_content);
 
+  // Delivers the last-loaded content to `observer` only, rather than
+  // `LoadAndNotifyContent`'s broadcast to every observer.
+  void NotifyNewObserverOfExistingContent(
+      SponsoredContentServiceObserver* observer,
+      const base::FilePath& installed_dir);
+
   static std::optional<base::DictValue> MaybeReadJsonFile(
       const base::FilePath& installed_dir,
       const std::string& json_filename);
@@ -129,6 +135,9 @@ class SponsoredContentService {
 
   std::optional<std::string> component_id_;
   std::optional<base::FilePath> installed_dir_;
+
+  // Lets a newly added observer catch up without a second disk read.
+  std::optional<SponsoredContentInfo> last_sponsored_content_;
 
   base::ObserverList<SponsoredContentServiceObserver> observers_;
 
