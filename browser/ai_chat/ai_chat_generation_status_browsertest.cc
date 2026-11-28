@@ -421,7 +421,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   ClickNotification(uuid);
   ASSERT_TRUE(WaitForClientConnected(uuid));
   EXPECT_EQ(tab_strip->count(), tab_count + 1);
-  EXPECT_EQ(tab_strip->GetActiveWebContents()->GetVisibleURL(),
+  EXPECT_EQ(tab_strip->GetActiveWebContents()->GetLastCommittedURL(),
             ConversationUrl(uuid));
 
   EXPECT_TRUE(WaitForRowIndicator(page, uuid, kNoIndicator));
@@ -459,9 +459,10 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   BrowserWindowInterface* new_browser = created_observer.Wait();
   ASSERT_TRUE(new_browser);
   ASSERT_TRUE(WaitForClientConnected(uuid));
-  EXPECT_EQ(
-      new_browser->GetTabStripModel()->GetActiveWebContents()->GetVisibleURL(),
-      ConversationUrl(uuid));
+  EXPECT_EQ(new_browser->GetTabStripModel()
+                ->GetActiveWebContents()
+                ->GetLastCommittedURL(),
+            ConversationUrl(uuid));
   EXPECT_TRUE(base::test::RunUntil([&] { return GetNotifications().empty(); }));
 }
 
@@ -483,7 +484,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   ASSERT_TRUE(WaitForClientConnected(uuid));
   content::WebContents* opened =
       browser()->GetTabStripModel()->GetActiveWebContents();
-  EXPECT_EQ(opened->GetVisibleURL(), ConversationUrl(uuid));
+  EXPECT_EQ(opened->GetLastCommittedURL(), ConversationUrl(uuid));
   conversation_rfh_ = opened->GetPrimaryMainFrame();
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return GetConversationEntriesFrame() != nullptr; }));
