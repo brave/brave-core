@@ -85,9 +85,8 @@ struct UnlockWalletView: View {
             .disabled(!isPasswordValid)
 
             NavigationLink(
-              destination: RestoreWalletView(
+              destination: RecoverWalletView(
                 keyringStore: keyringStore,
-                setupSelections: .init(setupOption: .restore, networks: []),
                 dismissAction: dismissAction
               )
             ) {

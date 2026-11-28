@@ -522,6 +522,9 @@ export class MockedWalletApiProxy {
     validatePassword: async (password: string) => ({
       result: password === 'password',
     }),
+    verifyMnemonicForRecovery: async () => ({
+      result: BraveWallet.RecoverWalletResult.kSuccess,
+    }),
     recoverWallet: async () => ({
       result: BraveWallet.RecoverWalletResult.kSuccess,
     }),
