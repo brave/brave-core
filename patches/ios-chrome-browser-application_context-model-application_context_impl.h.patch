@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/application_context/model/application_context_impl.h b/ios/chrome/browser/application_context/model/application_context_impl.h
-index dc4f00cc2b94c2a4d4803ea6525f0b45c971ecc7..db66b68a9eb21c75d79a1998f18e249764764c4a 100644
+index dc4f00cc2b94c2a4d4803ea6525f0b45c971ecc7..7c4c3253261193caaff1170021e9404590f51f0c 100644
 --- a/ios/chrome/browser/application_context/model/application_context_impl.h
 +++ b/ios/chrome/browser/application_context/model/application_context_impl.h
-@@ -63,7 +63,7 @@ class ApplicationContextImpl : public ApplicationContext {
+@@ -63,12 +63,12 @@ class ApplicationContextImpl : public ApplicationContext {
    // Called after the threads have been created but before the message loops
    // starts running. Allows the ApplicationContext to do any initialization
    // that requres all threads running.
@@ -11,3 +11,9 @@ index dc4f00cc2b94c2a4d4803ea6525f0b45c971ecc7..db66b68a9eb21c75d79a1998f18e2497
  
    // Most cleanup is done by these functions, driven from IOSChromeMainParts
    // rather than in the destructor, so that we can interleave cleanup with
+   // threads being stopped.
+-  void StartTearDown();
++  virtual void StartTearDown();
+   void PostDestroyThreads();
+ 
+   // ApplicationContext implementation.
