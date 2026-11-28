@@ -1105,7 +1105,7 @@ struct KeyringSeed {
 };
 
 std::optional<KeyringSeed> MakeSeedFromMnemonic(
-    const std::string& mnemonic,
+    std::string_view mnemonic,
     bool use_legacy_eth_seed_format) {
   KeyringSeed result;
   const auto seed = bip39::MnemonicToSeed(mnemonic, "");
@@ -1717,6 +1717,14 @@ bool KeyringService::RestoreWalletSync(const std::string& mnemonic,
                               true);
 }
 
+void KeyringService::VerifyMnemonicForRecovery(
+    const std::string& mnemonic,
+    bool is_legacy_eth_seed_format,
+    VerifyMnemonicForRecoveryCallback callback) {
+  std::move(callback).Run(
+      VerifyMnemonicForRecoverySync(mnemonic, is_legacy_eth_seed_format));
+}
+
 void KeyringService::RecoverWallet(const std::string& mnemonic,
                                    const std::string& new_password,
                                    bool is_legacy_eth_seed_format,
@@ -1796,11 +1804,9 @@ bool KeyringService::ReEncryptWallet(const std::string& mnemonic,
   return unlocked;
 }
 
-mojom::RecoverWalletResult KeyringService::RecoverWalletSync(
-    const std::string& mnemonic,
-    const std::string& new_password,
-    bool is_legacy_eth_seed_format,
-    bool allow_imported_account_removal) {
+mojom::RecoverWalletResult KeyringService::VerifyMnemonicForRecoverySync(
+    std::string_view mnemonic,
+    bool is_legacy_eth_seed_format) {
   if (!IsWalletCreatedSync() || !IsLockedSync()) {
     return mojom::RecoverWalletResult::kInternalError;
   }
@@ -1826,6 +1832,20 @@ mojom::RecoverWalletResult KeyringService::RecoverWalletSync(
   }
   if (!base::EqualsCaseInsensitiveASCII(*recovery_address, *stored_address)) {
     return mojom::RecoverWalletResult::kMnemonicMismatch;
+  }
+
+  return mojom::RecoverWalletResult::kSuccess;
+}
+
+mojom::RecoverWalletResult KeyringService::RecoverWalletSync(
+    const std::string& mnemonic,
+    const std::string& new_password,
+    bool is_legacy_eth_seed_format,
+    bool allow_imported_account_removal) {
+  auto verification_result =
+      VerifyMnemonicForRecoverySync(mnemonic, is_legacy_eth_seed_format);
+  if (verification_result != mojom::RecoverWalletResult::kSuccess) {
+    return verification_result;
   }
 
   MaybeRunPasswordMigrations(profile_prefs_, new_password);

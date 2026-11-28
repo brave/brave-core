@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "base/gtest_prod_util.h"
@@ -104,6 +105,10 @@ class KeyringService : public mojom::KeyringService {
   bool RestoreWalletSync(const std::string& mnemonic,
                          const std::string& password,
                          bool is_legacy_eth_seed_format);
+  void VerifyMnemonicForRecovery(
+      const std::string& mnemonic,
+      bool is_legacy_eth_seed_format,
+      VerifyMnemonicForRecoveryCallback callback) override;
   void RecoverWallet(const std::string& mnemonic,
                      const std::string& new_password,
                      bool is_legacy_eth_seed_format,
@@ -457,6 +462,9 @@ class KeyringService : public mojom::KeyringService {
                             bool from_restore);
   std::optional<std::string> GetDefaultEthAccountFromSeed(
       const KeyringSeed& keyring_seed) const;
+  mojom::RecoverWalletResult VerifyMnemonicForRecoverySync(
+      std::string_view mnemonic,
+      bool is_legacy_eth_seed_format);
   mojom::RecoverWalletResult RecoverWalletSync(
       const std::string& mnemonic,
       const std::string& new_password,
