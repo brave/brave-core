@@ -123,6 +123,7 @@ static_library("ai_chat") {
       "//brave/components/vector_icons",
       "//cc/paint",
       "//chrome/browser/notifications",
+      "//chrome/browser/ui/navigator",
       "//chrome/browser/ui/side_panel",
       "//third_party/blink/public/strings",
     ]
@@ -521,6 +522,7 @@ source_set("browser_tests") {
       "//chrome/browser",
       "//chrome/browser/glic",
       "//chrome/browser/glic/actor",
+      "//chrome/browser/lifetime",
       "//chrome/browser/media/webrtc",
       "//chrome/browser/notifications:test_support",
       "//chrome/browser/pdf:pdf_extension_test_utils",
