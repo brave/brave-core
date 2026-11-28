@@ -328,11 +328,18 @@ std::optional<Campaign> MaybeParseCampaign(
 
 bool CreativeFileByRelativeUrlExists(const std::string& relative_url,
                                      const base::FilePath& installed_dir,
+                                     bool installed_dir_exists,
                                      const base::DictValue& creative_dict) {
   std::optional<base::FilePath> relative_file_path =
       MaybeNormalizeRelativeUrl(relative_url);
   if (!relative_file_path) {
     // Path traversal or invalid path, deny access.
+    return false;
+  }
+
+  if (!installed_dir_exists) {
+    // The component was superseded or uninstalled mid-filter, so its files
+    // are legitimately gone, not a packaging bug.
     return false;
   }
 
@@ -358,7 +365,8 @@ bool CreativeFileByRelativeUrlExists(const std::string& relative_url,
 }
 
 bool CreativeFilesExist(const base::DictValue& creative_dict,
-                        const base::FilePath& installed_dir) {
+                        const base::FilePath& installed_dir,
+                        bool installed_dir_exists) {
   const base::DictValue* const wallpaper =
       creative_dict.FindDict(kWallpaperKey);
   if (!wallpaper) {
@@ -376,7 +384,7 @@ bool CreativeFilesExist(const base::DictValue& creative_dict,
         wallpaper->FindString(kDynamicNewTabTakeoverWallpaperRelativeUrlKey);
     if (dynamic_relative_url &&
         !CreativeFileByRelativeUrlExists(*dynamic_relative_url, installed_dir,
-                                         creative_dict)) {
+                                         installed_dir_exists, creative_dict)) {
       return false;
     }
   } else if (*wallpaper_type == kStaticNewTabTakeoverWallpaperType) {
@@ -385,7 +393,7 @@ bool CreativeFilesExist(const base::DictValue& creative_dict,
             kStaticNewTabTakeoverWallpaperRelativeUrlKey);
     if (static_relative_url &&
         !CreativeFileByRelativeUrlExists(*static_relative_url, installed_dir,
-                                         creative_dict)) {
+                                         installed_dir_exists, creative_dict)) {
       return false;
     }
 
@@ -394,7 +402,8 @@ bool CreativeFilesExist(const base::DictValue& creative_dict,
             kStaticNewTabTakeoverWallpaperButtonImageRelativeUrlKey);
     if (button_image_relative_url &&
         !CreativeFileByRelativeUrlExists(*button_image_relative_url,
-                                         installed_dir, creative_dict)) {
+                                         installed_dir, installed_dir_exists,
+                                         creative_dict)) {
       return false;
     }
   }
@@ -403,7 +412,8 @@ bool CreativeFilesExist(const base::DictValue& creative_dict,
 }
 
 void FilterCreativeSet(base::DictValue& dict,
-                       const base::FilePath& installed_dir) {
+                       const base::FilePath& installed_dir,
+                       bool installed_dir_exists) {
   base::ListValue* const creative_list = dict.FindList(kCreativesKey);
   if (!creative_list) {
     return;
@@ -411,7 +421,8 @@ void FilterCreativeSet(base::DictValue& dict,
 
   creative_list->EraseIf([&](const base::Value& creative_value) {
     const base::DictValue* const creative_dict = creative_value.GetIfDict();
-    return !creative_dict || !CreativeFilesExist(*creative_dict, installed_dir);
+    return !creative_dict || !CreativeFilesExist(*creative_dict, installed_dir,
+                                                 installed_dir_exists);
   });
 }
 
@@ -423,6 +434,9 @@ void FilterCampaigns(base::DictValue& dict,
   if (!list) {
     return;
   }
+
+  // Checked once, since `installed_dir` cannot change mid-filter.
+  const bool installed_dir_exists = base::PathExists(installed_dir);
 
   for (auto& campaign_value : *list) {
     base::DictValue* const campaign_dict = campaign_value.GetIfDict();
@@ -445,7 +459,8 @@ void FilterCampaigns(base::DictValue& dict,
     for (auto& creative_set_value : *creative_set_list) {
       if (base::DictValue* const creative_set_dict =
               creative_set_value.GetIfDict()) {
-        FilterCreativeSet(*creative_set_dict, installed_dir);
+        FilterCreativeSet(*creative_set_dict, installed_dir,
+                          installed_dir_exists);
       }
     }
 
