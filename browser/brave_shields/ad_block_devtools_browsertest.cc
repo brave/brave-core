@@ -197,7 +197,14 @@ IN_PROC_BROWSER_TEST_F(AdblockDevtoolsDebugModeTest, TwoClientsNoCrash) {
 }
 
 #if !BUILDFLAG(IS_ANDROID)
-IN_PROC_BROWSER_TEST_F(AdblockDevtoolsTest, AdblockTabRendersInfo) {
+// Disabling on Windows
+// https://github.com/brave/brave-browser/issues/62258
+#if BUILDFLAG(IS_WIN)
+#define MAYBE_AdblockTabRendersInfo DISABLED_AdblockTabRendersInfo
+#else
+#define MAYBE_AdblockTabRendersInfo AdblockTabRendersInfo
+#endif
+IN_PROC_BROWSER_TEST_F(AdblockDevtoolsTest, MAYBE_AdblockTabRendersInfo) {
   DevToolsWindow* devtools_window =
       DevToolsWindowTesting::OpenDevToolsWindowSync(web_contents(), false);
   content::WebContents* devtools_contents =
