@@ -482,4 +482,27 @@ TEST_F(SponsoredContentServiceTest,
   ASSERT_TRUE(reregister_component_test_future.Wait());
 }
 
+TEST_F(SponsoredContentServiceTest,
+       DiscardsStaleLoadReplyFromPreviousDirectory) {
+  service_->AddObserverForOverridePath(&observer_);
+
+  const base::FilePath stale_dir(FILE_PATH_LITERAL("stale_dir"));
+  const base::FilePath fresh_dir(FILE_PATH_LITERAL("fresh_dir"));
+
+  // The second load starts before the first's disk read can reply, so the
+  // first's reply must be discarded instead of overwriting the second.
+  EXPECT_CALL(observer_,
+              OnSponsoredNewTabTakeoverContentDidUpdate(stale_dir, testing::_))
+      .Times(0);
+  base::test::TestFuture<void> replay_test_future;
+  EXPECT_CALL(observer_,
+              OnSponsoredNewTabTakeoverContentDidUpdate(fresh_dir, testing::_))
+      .WillOnce(base::test::RunOnceClosure(replay_test_future.GetCallback()));
+
+  service_->LoadComponentFromOverridePath(stale_dir);
+  service_->LoadComponentFromOverridePath(fresh_dir);
+
+  ASSERT_TRUE(replay_test_future.Wait());
+}
+
 }  // namespace sponsored_content
