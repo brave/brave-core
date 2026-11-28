@@ -427,6 +427,8 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
       }));
   ASSERT_TRUE(
       VerifyConversationFrameElementState("permission-allow-once-button"));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status", "--leo-color-yellow-40"));
   ASSERT_TRUE(ClickElement("permission-allow-once-button",
                            GetConversationEntriesFrame()));
   ASSERT_TRUE(base::test::RunUntil([&] { return !use_tool.is_null(); }));

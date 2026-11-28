@@ -290,6 +290,61 @@ bool AIChatConversationUIBrowserTestBase::VerifyElementText(
   return true;
 }
 
+bool AIChatConversationUIBrowserTestBase::
+    VerifyConversationFrameElementBackground(const std::string& test_id,
+                                             const std::string& color_variable,
+                                             base::Location location) {
+  SCOPED_TRACE(testing::Message()
+               << "VerifyConversationFrameElementBackground: '" << test_id
+               << "' expecting " << color_variable << " called from "
+               << location.file_name() << ":" << location.line_number());
+  // Resolves to an empty string once the colours match, or else to what the
+  // element's background was.
+  constexpr char kWaitForBackgroundScript[] = R"(
+    new Promise((resolve) => {
+      const probe = document.createElement('div')
+      probe.style.backgroundColor = 'var(' + $2 + ')'
+      document.body.append(probe)
+      const expected = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      if (expected === 'rgba(0, 0, 0, 0)') {
+        resolve($2 + ' is not a colour in this frame')
+        return
+      }
+
+      const start = Date.now()
+      const check = () => {
+        const el = document.querySelector(`[data-testid=$1]`)
+        const actual = el ? getComputedStyle(el).backgroundColor : null
+        if (actual === expected) {
+          resolve('')
+        } else if (Date.now() - start > 10000) {
+          resolve('background is ' + (actual ?? '<no such element>') +
+                  ', expected ' + expected)
+        } else {
+          setTimeout(check, 100)
+        }
+      }
+      check()
+    })
+  )";
+
+  auto result = content::EvalJs(
+      GetConversationEntriesFrame(),
+      content::JsReplace(kWaitForBackgroundScript, test_id, color_variable),
+      eval_js_options_);
+  if (!result.is_ok()) {
+    ADD_FAILURE() << result.ExtractError();
+    return false;
+  }
+  const std::string mismatch = result.ExtractString();
+  if (!mismatch.empty()) {
+    ADD_FAILURE() << "'" << test_id << "' " << mismatch;
+    return false;
+  }
+  return true;
+}
+
 bool AIChatConversationUIBrowserTestBase::ClickElement(
     const std::string& test_id,
     content::RenderFrameHost* frame) {
