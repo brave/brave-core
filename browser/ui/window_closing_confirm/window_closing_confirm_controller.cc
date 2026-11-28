@@ -89,10 +89,18 @@ void WindowClosingConfirmController::OnDialogResponse(bool allowed_to_close) {
   CHECK(dialog_showing_);
   dialog_showing_ = false;
 
+  UnloadController* unload_controller =
+      UnloadController::From(base::to_address(browser_));
+  // The dialog is also closed when this window is destroyed while it is
+  // showing, for example after all of its tabs were closed. The window has
+  // already closed then, so there is nothing left to do.
+  if (unload_controller->is_delete_scheduled()) {
+    return;
+  }
+
   // Record the user's choice on the window-scoped UnloadController, which
   // tracks the result of any warning or beforeunload handlers.
-  UnloadController::From(base::to_address(browser_))
-      ->set_confirmed_to_close(allowed_to_close);
+  unload_controller->set_confirmed_to_close(allowed_to_close);
   if (allowed_to_close) {
     // Start closing the window again now that the user allowed it. The
     // confirmation is not shown for this request because
