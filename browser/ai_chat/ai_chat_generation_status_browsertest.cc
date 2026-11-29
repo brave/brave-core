@@ -105,6 +105,19 @@ constexpr char kWaitForRowIndicatorScript[] = R"(
   }))
 )";
 
+// How far the tool permission card sits below the task header's label, and
+// how far its left edge is from the label's, in CSS px: "<down>,<across>".
+constexpr char kPermissionCardOffsetScript[] = R"(
+  (() => {
+    const label = document.querySelector(
+        '[data-testid="progress-bubble-description"]').getBoundingClientRect()
+    const card = document.querySelector(
+        '[data-testid="tool-permission-challenge"]').getBoundingClientRect()
+    return Math.round(card.top - label.bottom) + ',' +
+        Math.round(card.left - label.left)
+  })()
+)";
+
 }  // namespace
 
 // Tests what the full page's conversation list and the completion notification
@@ -429,6 +442,9 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
       VerifyConversationFrameElementState("permission-allow-once-button"));
   EXPECT_TRUE(VerifyConversationFrameElementBackground(
       "progress-bubble-status", "--leo-color-yellow-40"));
+  EXPECT_EQ(content::EvalJs(GetConversationEntriesFrame(),
+                            kPermissionCardOffsetScript, eval_js_options_),
+            "14,0");
   ASSERT_TRUE(ClickElement("permission-allow-once-button",
                            GetConversationEntriesFrame()));
   ASSERT_TRUE(base::test::RunUntil([&] { return !use_tool.is_null(); }));
