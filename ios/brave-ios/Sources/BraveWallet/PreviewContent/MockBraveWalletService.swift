@@ -270,6 +270,10 @@ class MockBraveWalletService: BraveWalletBraveWalletService {
     completion(.braveWallet)
   }
 
+  func defaultPolkadotWallet(completion: @escaping (BraveWallet.DefaultWallet) -> Void) {
+    completion(.braveWallet)
+  }
+
   func setDefaultEthereumWallet(defaultWallet: BraveWallet.DefaultWallet) {
   }
 
@@ -277,6 +281,9 @@ class MockBraveWalletService: BraveWalletBraveWalletService {
   }
 
   func setDefaultCardanoWallet(defaultWallet: BraveWallet.DefaultWallet) {
+  }
+
+  func setDefaultPolkadotWallet(defaultWallet: BraveWallet.DefaultWallet) {
   }
 
   func nftDiscoveryEnabled(completion: @escaping (Bool) -> Void) {

@@ -290,6 +290,8 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
       settings_api::PrefType::kNumber;
   (*s_brave_allowlist)[brave_wallet::kDefaultCardanoWallet] =
       settings_api::PrefType::kNumber;
+  (*s_brave_allowlist)[brave_wallet::kDefaultPolkadotWallet] =
+      settings_api::PrefType::kNumber;
   (*s_brave_allowlist)[brave_wallet::kDefaultBaseCurrency] =
       settings_api::PrefType::kString;
   (*s_brave_allowlist)[brave_wallet::kShowWalletIconOnToolbar] =

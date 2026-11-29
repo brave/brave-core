@@ -19,6 +19,7 @@
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
@@ -803,6 +804,18 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SealedSubObjects) {
       )).every((x) => x);
     })())")
                   .ExtractBool());
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, NotInstalled) {
+  brave_wallet::SetDefaultPolkadotWallet(
+      browser()->GetProfile()->GetPrefs(),
+      brave_wallet::mojom::DefaultWallet::None);
+
+  GURL url = embedded_test_server()->GetURL("/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+
+  auto result = EvalJs(web_contents(browser()), kCheckPolkadotProviderScript);
+  EXPECT_EQ(base::Value(false), result);
 }
 
 }  // namespace brave_wallet

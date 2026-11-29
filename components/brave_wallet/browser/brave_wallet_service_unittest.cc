@@ -226,6 +226,10 @@ class TestBraveWalletServiceObserver
     default_cardano_wallet_ = wallet;
     default_cardano_wallet_changed_fired_ = true;
   }
+  void OnDefaultPolkadotWalletChanged(mojom::DefaultWallet wallet) override {
+    default_polkadot_wallet_ = wallet;
+    default_polkadot_wallet_changed_fired_ = true;
+  }
   void OnDefaultBaseCurrencyChanged(const std::string& currency) override {
     currency_ = currency;
     default_base_currency_changed_fired_ = true;
@@ -245,6 +249,9 @@ class TestBraveWalletServiceObserver
   mojom::DefaultWallet GetDefaultCardanoWallet() {
     return default_cardano_wallet_;
   }
+  mojom::DefaultWallet GetDefaultPolkadotWallet() {
+    return default_polkadot_wallet_;
+  }
   bool DefaultEthereumWalletChangedFired() {
     return default_ethereum_wallet_changed_fired_;
   }
@@ -253,6 +260,9 @@ class TestBraveWalletServiceObserver
   }
   bool DefaultCardanoWalletChangedFired() {
     return default_cardano_wallet_changed_fired_;
+  }
+  bool DefaultPolkadotWalletChangedFired() {
+    return default_polkadot_wallet_changed_fired_;
   }
   std::string GetDefaultBaseCurrency() { return currency_; }
   bool DefaultBaseCurrencyChangedFired() {
@@ -271,6 +281,7 @@ class TestBraveWalletServiceObserver
     default_ethereum_wallet_changed_fired_ = false;
     default_solana_wallet_changed_fired_ = false;
     default_cardano_wallet_changed_fired_ = false;
+    default_polkadot_wallet_changed_fired_ = false;
     default_base_currency_changed_fired_ = false;
     network_list_changed_fired_ = false;
   }
@@ -282,9 +293,12 @@ class TestBraveWalletServiceObserver
       mojom::DefaultWallet::BraveWalletPreferExtension;
   mojom::DefaultWallet default_cardano_wallet_ =
       mojom::DefaultWallet::BraveWallet;
+  mojom::DefaultWallet default_polkadot_wallet_ =
+      mojom::DefaultWallet::BraveWallet;
   bool default_ethereum_wallet_changed_fired_ = false;
   bool default_solana_wallet_changed_fired_ = false;
   bool default_cardano_wallet_changed_fired_ = false;
+  bool default_polkadot_wallet_changed_fired_ = false;
   bool default_base_currency_changed_fired_ = false;
   bool network_list_changed_fired_ = false;
   std::string currency_;
@@ -608,6 +622,20 @@ class BraveWalletServiceUnitTest : public testing::Test {
     observer_->Reset();
   }
 
+  void SetDefaultPolkadotWallet(mojom::DefaultWallet default_wallet) {
+    auto old_default_wallet = observer_->GetDefaultPolkadotWallet();
+    EXPECT_FALSE(observer_->DefaultPolkadotWalletChangedFired());
+    service_->SetDefaultPolkadotWallet(default_wallet);
+    observer_->FlushForTesting();
+    if (old_default_wallet != default_wallet) {
+      EXPECT_TRUE(observer_->DefaultPolkadotWalletChangedFired());
+    } else {
+      EXPECT_FALSE(observer_->DefaultPolkadotWalletChangedFired());
+    }
+    EXPECT_EQ(default_wallet, observer_->GetDefaultPolkadotWallet());
+    observer_->Reset();
+  }
+
   void SetDefaultBaseCurrency(const std::string& currency) {
     auto old_currency = observer_->GetDefaultBaseCurrency();
     EXPECT_FALSE(observer_->DefaultBaseCurrencyChangedFired());
@@ -637,6 +665,12 @@ class BraveWalletServiceUnitTest : public testing::Test {
   mojom::DefaultWallet GetDefaultCardanoWallet() {
     base::test::TestFuture<mojom::DefaultWallet> future;
     service_->GetDefaultCardanoWallet(future.GetCallback());
+    return future.Get();
+  }
+
+  mojom::DefaultWallet GetDefaultPolkadotWallet() {
+    base::test::TestFuture<mojom::DefaultWallet> future;
+    service_->GetDefaultPolkadotWallet(future.GetCallback());
     return future.Get();
   }
 
@@ -1567,6 +1601,17 @@ TEST_F(BraveWalletServiceUnitTest, GetAndSetDefaultCardanoWallet) {
 
   SetDefaultCardanoWallet(mojom::DefaultWallet::BraveWallet);
   EXPECT_EQ(GetDefaultCardanoWallet(), mojom::DefaultWallet::BraveWallet);
+}
+
+TEST_F(BraveWalletServiceUnitTest, GetAndSetDefaultPolkadotWallet) {
+  SetDefaultPolkadotWallet(mojom::DefaultWallet::BraveWallet);
+  EXPECT_EQ(GetDefaultPolkadotWallet(), mojom::DefaultWallet::BraveWallet);
+
+  SetDefaultPolkadotWallet(mojom::DefaultWallet::None);
+  EXPECT_EQ(GetDefaultPolkadotWallet(), mojom::DefaultWallet::None);
+
+  SetDefaultPolkadotWallet(mojom::DefaultWallet::BraveWallet);
+  EXPECT_EQ(GetDefaultPolkadotWallet(), mojom::DefaultWallet::BraveWallet);
 }
 
 TEST_F(BraveWalletServiceUnitTest, GetAndSetDefaultBaseCurrency) {

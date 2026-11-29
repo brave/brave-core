@@ -19,6 +19,8 @@ public class BraveWalletServiceObserverImpl implements BraveWalletServiceObserve
 
         default void onDefaultCardanoWalletChanged(int wallet) {}
 
+        default void onDefaultPolkadotWalletChanged(int wallet) {}
+
         default void onDefaultBaseCurrencyChanged(String currency) {}
 
         default void onNetworkListChanged() {}
@@ -49,6 +51,11 @@ public class BraveWalletServiceObserverImpl implements BraveWalletServiceObserve
     @Override
     public void onDefaultCardanoWalletChanged(int wallet) {
         if (isActive()) getRef().onDefaultCardanoWalletChanged(wallet);
+    }
+
+    @Override
+    public void onDefaultPolkadotWalletChanged(int wallet) {
+        if (isActive()) getRef().onDefaultPolkadotWalletChanged(wallet);
     }
 
     @Override

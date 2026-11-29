@@ -38,6 +38,7 @@ export type Option = {
 
 export type SolanaProvider = Option
 export type CardanoProvider = Option
+export type PolkadotProvider = Option
 
 export interface BraveWalletBrowserProxy {
   resetWallet: () => void
@@ -45,6 +46,7 @@ export interface BraveWalletBrowserProxy {
   getWeb3ProviderList: () => Promise<string>
   getSolanaProviderOptions: () => Promise<SolanaProvider[]>
   getCardanoProviderOptions: () => Promise<CardanoProvider[]>
+  getPolkadotProviderOptions: () => Promise<PolkadotProvider[]>
   getTransactionSimulationOptInStatusOptions: () => Promise<Option[]>
   isBitcoinEnabled: () => Promise<boolean>
   isZCashEnabled: () => Promise<boolean>
@@ -52,6 +54,7 @@ export interface BraveWalletBrowserProxy {
   isCardanoEnabled: () => Promise<boolean>
   isPolkadotEnabled: () => Promise<boolean>
   isCardanoDAppSupportEnabled: () => Promise<boolean>
+  isPolkadotDAppSupportEnabled: () => Promise<boolean>
   getAutoLockMinutes: () => Promise<number>
   getNetworksList: (coin: number) => Promise<NetworksList>
   getPrepopulatedNetworksList: () => Promise<NetworkInfo[]>
@@ -128,6 +131,10 @@ export class BraveWalletBrowserProxyImpl implements BraveWalletBrowserProxy {
     return sendWithPromise<CardanoProvider[]>('getCardanoProviderOptions')
   }
 
+  getPolkadotProviderOptions() {
+    return sendWithPromise<PolkadotProvider[]>('getPolkadotProviderOptions')
+  }
+
   isBitcoinEnabled() {
     return sendWithPromise<boolean>('isBitcoinEnabled')
   }
@@ -150,6 +157,10 @@ export class BraveWalletBrowserProxyImpl implements BraveWalletBrowserProxy {
 
   isPolkadotEnabled() {
     return sendWithPromise<boolean>('isPolkadotEnabled')
+  }
+
+  isPolkadotDAppSupportEnabled() {
+    return sendWithPromise<boolean>('isPolkadotDAppSupportEnabled')
   }
 
   getTransactionSimulationOptInStatusOptions() {

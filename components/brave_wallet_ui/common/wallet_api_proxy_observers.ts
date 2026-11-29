@@ -189,6 +189,9 @@ export function makeBraveWalletServiceObserver(store: Store) {
       onDefaultCardanoWalletChanged: function (defaultWallet) {
         store.dispatch(walletApi.util.invalidateTags(['DefaultAdaWallet']))
       },
+      onDefaultPolkadotWalletChanged: function (defaultWallet) {
+        store.dispatch(walletApi.util.invalidateTags(['DefaultDotWallet']))
+      },
       onDefaultBaseCurrencyChanged: function (currency) {
         store.dispatch(WalletActions.defaultBaseCurrencyChanged({ currency }))
       },
