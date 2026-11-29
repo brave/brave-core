@@ -42,6 +42,7 @@
 #include "brave/components/ai_chat/core/browser/tab_tracker_service.h"
 #include "brave/components/ai_chat/core/browser/tools/memory_storage_tool.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
+#include "brave/components/ai_chat/core/browser/workspace_data_deleter.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
@@ -215,6 +216,9 @@ void AIChatService::Shutdown() {
   // Disconnect remotes
   receivers_.ClearWithReason(0, "Shutting down");
   weak_ptr_factory_.InvalidateWeakPtrs();
+  // Nothing is deleted once the profile is shutting down, including by
+  // replies to database reads already in flight.
+  workspace_data_deleter_.reset();
   // Tear down the sync bridge on the DB sequence BEFORE destroying the
   // database. The bridge holds a raw_ptr<AIChatDatabase>; if the database
   // were destroyed first, the raw_ptr would dangle until the
@@ -449,6 +453,10 @@ ConversationHandler* AIChatService::CreateConversationHandlerForContent(
 void AIChatService::DeleteConversations(std::optional<base::Time> begin_time,
                                         std::optional<base::Time> end_time) {
   if (!begin_time.has_value() && !end_time.has_value()) {
+    // Every workspace becomes unreferenced, so collect the in-memory ones
+    // before the data referencing them is gone.
+    base::flat_set<GURL> workspace_urls = GetInMemoryWorkspaceUrls();
+
     // Delete all conversations
     // Delete in-memory data
     conversation_observations_.RemoveAllObservations();
@@ -461,8 +469,15 @@ void AIChatService::DeleteConversations(std::optional<base::Time> begin_time,
 
     // Delete database data
     if (ai_chat_db_) {
-      ai_chat_db_.AsyncCall(base::IgnoreResult(&AIChatDatabase::DeleteAllData));
+      // The database also reports the workspaces only it referenced, e.g. from
+      // conversations that haven't been loaded.
+      ai_chat_db_.AsyncCall(&AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls)
+          .Then(base::BindOnce(&AIChatService::OnAllConversationsDeleted,
+                               weak_ptr_factory_.GetWeakPtr(),
+                               std::move(workspace_urls)));
       ReloadConversations();
+    } else {
+      DeleteWorkspacesIfUnreferenced(std::move(workspace_urls));
     }
     if (ai_chat_metrics_ != nullptr) {
       ai_chat_metrics_->RecordConversationsCleared();
@@ -482,12 +497,15 @@ void AIChatService::DeleteConversations(std::optional<base::Time> begin_time,
   }
 
   // Avoid notifying the list once per deleted conversation.
+  base::flat_set<GURL> workspace_urls;
   for (const auto& uuid : conversation_keys) {
-    DeleteConversationWithoutNotifyingList(uuid);
+    base::flat_set<GURL> urls = DeleteConversationWithoutNotifyingList(uuid);
+    workspace_urls.insert(urls.begin(), urls.end());
   }
   if (!conversation_keys.empty()) {
     OnConversationListChanged();
   }
+  DeleteWorkspacesIfUnreferenced(std::move(workspace_urls));
 }
 
 void AIChatService::DeleteAssociatedWebContent(
@@ -588,7 +606,7 @@ void AIChatService::MaybeInitStorage() {
     if (ai_chat_db_) {
       DVLOG(0) << "Unloading AI Chat database due to pref change";
       base::SequenceBound<AIChatDatabase> ai_chat_db = std::move(ai_chat_db_);
-      ai_chat_db.AsyncCall(&AIChatDatabase::DeleteAllData)
+      ai_chat_db.AsyncCall(&AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls)
           .Then(base::BindOnce(&AIChatService::OnDataDeletedForDisabledStorage,
                                weak_ptr_factory_.GetWeakPtr()));
     }
@@ -620,7 +638,8 @@ void AIChatService::OnOsCryptAsyncReady(
   }
 }
 
-void AIChatService::OnDataDeletedForDisabledStorage(bool success) {
+void AIChatService::OnDataDeletedForDisabledStorage(
+    std::optional<base::flat_set<GURL>> deleted_workspace_urls) {
   // Remove any conversations from in-memory that aren't connected to UI.
   // This is done now, in the callback from DeleteAllData, in case there
   // was any in-progress operations that would have resulted in adding data
@@ -649,6 +668,13 @@ void AIChatService::OnDataDeletedForDisabledStorage(bool success) {
     NotifyConversationGenerationStateChanged();
   }
   OnConversationListChanged();
+  // The saved conversations are gone, so their workspaces go too, except those
+  // of conversations still open. Those go once the conversations unload, as
+  // they can no longer be persisted. If the deletion failed, the data may still
+  // reference them once storage is re-enabled, so they are kept.
+  if (deleted_workspace_urls) {
+    DeleteWorkspacesIfUnreferenced(std::move(*deleted_workspace_urls));
+  }
   // Re-check the preference since it could have been re-enabled
   // whilst the database operation was in progress. If so, we can re-use
   // the same database instance (post data deletion).
@@ -854,12 +880,106 @@ void AIChatService::GetPremiumStatus(
 }
 
 void AIChatService::DeleteConversation(const std::string& id) {
-  DeleteConversationWithoutNotifyingList(id);
+  base::flat_set<GURL> workspace_urls =
+      DeleteConversationWithoutNotifyingList(id);
   OnConversationListChanged();
+  DeleteWorkspacesIfUnreferenced(std::move(workspace_urls));
 }
 
-void AIChatService::DeleteConversationWithoutNotifyingList(
+base::flat_set<GURL> AIChatService::GetWorkspaceUrlsForConversation(
+    const std::string& id) const {
+  base::flat_set<GURL> urls;
+  auto add = [&urls](const std::vector<mojom::AssociatedContentPtr>& contents) {
+    for (const auto& content : contents) {
+      if (content->content_type == mojom::ContentType::Workspace &&
+          content->url.is_valid()) {
+        urls.insert(content->url);
+      }
+    }
+  };
+  if (const auto* conversation = base::FindPtrOrNull(conversations_, id)) {
+    add(conversation->associated_content);
+  }
+  // A live conversation may have a workspace attached which isn't in its
+  // metadata yet, e.g. before its first entry is sent.
+  if (const auto* handler = base::FindOrNull(conversation_handlers_, id)) {
+    add((*handler)->associated_content_manager()->GetAssociatedContent());
+  }
+  return urls;
+}
+
+void AIChatService::SetWorkspaceDataDeleter(
+    std::unique_ptr<WorkspaceDataDeleter> deleter) {
+  workspace_data_deleter_ = std::move(deleter);
+}
+
+void AIChatService::GetReferencedWorkspaceUrls(
+    base::OnceCallback<void(base::flat_set<GURL>)> callback) {
+  if (!ai_chat_db_) {
+    std::move(callback).Run(GetInMemoryWorkspaceUrls());
+    return;
+  }
+  // Database tasks run in order, so this is read after any write already
+  // requested, e.g. the deletion of a conversation. The in-memory ones are
+  // added once it completes, in case a workspace has been attached to another
+  // conversation since.
+  ai_chat_db_.AsyncCall(&AIChatDatabase::GetWorkspaceUrls)
+      .Then(base::BindOnce(
+          [](base::WeakPtr<AIChatService> service,
+             base::OnceCallback<void(base::flat_set<GURL>)> callback,
+             base::flat_set<GURL> urls) {
+            if (!service) {
+              return;
+            }
+            base::flat_set<GURL> in_memory =
+                service->GetInMemoryWorkspaceUrls();
+            urls.insert(in_memory.begin(), in_memory.end());
+            std::move(callback).Run(std::move(urls));
+          },
+          weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
+}
+
+base::flat_set<GURL> AIChatService::GetInMemoryWorkspaceUrls() const {
+  std::vector<GURL> urls;
+  for (const auto& [id, conversation] : conversations_) {
+    std::ranges::move(GetWorkspaceUrlsForConversation(id),
+                      std::back_inserter(urls));
+  }
+  // Handlers without metadata, e.g. conversations that have no entries yet.
+  for (const auto& [id, handler] : conversation_handlers_) {
+    if (!conversations_.contains(id)) {
+      std::ranges::move(GetWorkspaceUrlsForConversation(id),
+                        std::back_inserter(urls));
+    }
+  }
+  return base::flat_set<GURL>(std::move(urls));
+}
+
+void AIChatService::DeleteWorkspacesIfUnreferenced(
+    base::flat_set<GURL> disassociated_workspace_urls) {
+  if (!workspace_data_deleter_ || disassociated_workspace_urls.empty()) {
+    return;
+  }
+  workspace_data_deleter_->DeleteIfUnreferenced(
+      std::move(disassociated_workspace_urls));
+}
+
+void AIChatService::OnAllConversationsDeleted(
+    base::flat_set<GURL> disassociated_workspace_urls,
+    std::optional<base::flat_set<GURL>> deleted_workspace_urls) {
+  // If the deletion failed, the data may still reference the workspaces of
+  // conversations that weren't loaded, so only those that were are candidates.
+  // Either way, the deleter checks what the database still references.
+  if (deleted_workspace_urls) {
+    disassociated_workspace_urls.insert(deleted_workspace_urls->begin(),
+                                        deleted_workspace_urls->end());
+  }
+  DeleteWorkspacesIfUnreferenced(std::move(disassociated_workspace_urls));
+}
+
+base::flat_set<GURL> AIChatService::DeleteConversationWithoutNotifyingList(
     const std::string& id) {
+  base::flat_set<GURL> workspace_urls = GetWorkspaceUrlsForConversation(id);
   if (auto node = conversation_handlers_.extract(id)) {
     conversation_observations_.RemoveObservation(node.mapped().get());
     if (ai_chat_metrics_) {
@@ -894,6 +1014,7 @@ void AIChatService::DeleteConversationWithoutNotifyingList(
         .AsyncCall(base::IgnoreResult(&AIChatDatabase::DeleteConversation))
         .WithArgs(id);
   }
+  return workspace_urls;
 }
 
 void AIChatService::RenameConversation(const std::string& id,
@@ -1118,8 +1239,16 @@ void AIChatService::MaybeUnloadConversation(
 
   bool has_history = conversation_handler->HasAnyHistory();
   bool is_temporary = conversation_handler->GetIsTemporary();
+  // A conversation that isn't persisted is gone for good once unloaded, so it
+  // stops referencing its workspaces just as if it had been deleted.
+  const bool erase = !IsAIChatHistoryEnabled() || !has_history || is_temporary;
 
   auto uuid = conversation_handler->get_conversation_uuid();
+  // Collected before the handler goes, as it holds any live workspace content.
+  base::flat_set<GURL> workspace_urls;
+  if (erase) {
+    workspace_urls = GetWorkspaceUrlsForConversation(uuid);
+  }
   conversation_observations_.RemoveObservation(conversation_handler.get());
   conversation_handlers_.erase(uuid);
 
@@ -1127,7 +1256,7 @@ void AIChatService::MaybeUnloadConversation(
            << conversations_.size() << " Conversation metadata items and "
            << conversation_handlers_.size()
            << " ConversationHandler instances.";
-  if (!IsAIChatHistoryEnabled() || !has_history || is_temporary) {
+  if (erase) {
     // Can erase because no active UI and no history, so it's
     // not a real / persistable conversation
     conversations_.erase(uuid);
@@ -1141,6 +1270,7 @@ void AIChatService::MaybeUnloadConversation(
              << conversation_handlers_.size()
              << " ConversationHandler instances.";
     OnConversationListChanged();
+    DeleteWorkspacesIfUnreferenced(std::move(workspace_urls));
   }
 }
 
