@@ -107,14 +107,20 @@ constexpr char kWaitForRowIndicatorScript[] = R"(
 
 // How far the tool permission card sits below the task header's label, and
 // how far its left edge is from the label's, in CSS px: "<down>,<across>".
+// Measured with the header unstuck, since a short window scrolls the
+// conversation and pins the sticky header elsewhere.
 constexpr char kPermissionCardOffsetScript[] = R"(
   (() => {
     const label = document.querySelector(
-        '[data-testid="progress-bubble-description"]').getBoundingClientRect()
+        '[data-testid="progress-bubble-description"]')
+    const header = label.parentElement
+    header.style.position = 'static'
+    const labelBox = label.getBoundingClientRect()
     const card = document.querySelector(
         '[data-testid="tool-permission-challenge"]').getBoundingClientRect()
-    return Math.round(card.top - label.bottom) + ',' +
-        Math.round(card.left - label.left)
+    header.style.position = ''
+    return Math.round(card.top - labelBox.bottom) + ',' +
+        Math.round(card.left - labelBox.left)
   })()
 )";
 
