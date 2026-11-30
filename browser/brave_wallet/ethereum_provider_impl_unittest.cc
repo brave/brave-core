@@ -16,6 +16,7 @@
 
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/callback_helpers.h"
+#include "base/json/json_reader.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/strcat.h"
@@ -37,6 +38,7 @@
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/eth_tx_manager.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
+#include "brave/components/brave_wallet/browser/json_rpc_service_test_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
@@ -330,14 +332,7 @@ class EthereumProviderImplUnitTest : public testing::Test {
     const std::string decimals_result = AbiEncodeUint(decimals);
     url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
         [=, this](const network::ResourceRequest& request) {
-          if (!request.request_body ||
-              request.request_body->elements()->empty()) {
-            return;
-          }
-          std::string_view request_string(request.request_body->elements()
-                                              ->at(0)
-                                              .As<network::DataElementBytes>()
-                                              .AsStringPiece());
+          const auto request_string = GetRpcRequestBody(request);
           url_loader_factory_.ClearResponses();
           if (request_string.find("0x95d89b41") != std::string::npos) {
             url_loader_factory_.AddResponse(
@@ -350,7 +345,7 @@ class EthereumProviderImplUnitTest : public testing::Test {
                 "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"" +
                     decimals_result + "\"}");
           } else {
-            ADD_FAILURE() << "Unexpected RPC: " << request_string;
+            RejectUnexpectedRpcRequest(url_loader_factory_, request);
           }
         }));
   }
@@ -824,8 +819,10 @@ class EthereumProviderImplUnitTest : public testing::Test {
     provider_->SwitchEthereumChain(chain_id, future.GetCallback(),
                                    base::Value());
     if (user_approved) {
-      json_rpc_service()->NotifySwitchChainRequestProcessed(
-          GetPendingSwitchChainRequestId(), *user_approved);
+      const auto request_id = GetPendingSwitchChainRequestId();
+      ASSERT_TRUE(request_id);
+      json_rpc_service()->NotifySwitchChainRequestProcessed(*request_id,
+                                                            *user_approved);
     }
     auto response = future.Take();
     GetErrorCodeMessage(std::move(response->formed_response), error_out,
@@ -880,12 +877,12 @@ class EthereumProviderImplUnitTest : public testing::Test {
     return future.Take();
   }
 
-  std::string GetPendingSwitchChainRequestId() {
+  // Returns the id of the only pending switch chain request, or std::nullopt
+  // when there is not exactly one.
+  std::optional<std::string> GetPendingSwitchChainRequestId() {
     auto requests = json_rpc_service()->GetPendingSwitchChainRequestsSync();
     if (requests.size() != 1u) {
-      ADD_FAILURE() << "Expected 1 pending switch chain request, got "
-                    << requests.size();
-      return std::string();
+      return std::nullopt;
     }
     return requests[0]->request_id;
   }
@@ -1629,13 +1626,15 @@ TEST_F(EthereumProviderImplUnitTest,
   url_loader_factory_.SetInterceptor(
       base::BindLambdaForTesting([&](const network::ResourceRequest& request) {
         url_loader_factory_.ClearResponses();
-        std::string_view request_string(request.request_body->elements()
-                                            ->at(0)
-                                            .As<network::DataElementBytes>()
-                                            .AsStringPiece());
-        base::DictValue request_value = ParseJsonDict(request_string);
-        std::string* method = request_value.FindString("method");
-        ASSERT_TRUE(method);
+        const auto request_string = GetRpcRequestBody(request);
+        const auto request_value =
+            base::JSONReader::ReadDict(request_string, base::JSON_PARSE_RFC);
+        const auto* method =
+            request_value ? request_value->FindString("method") : nullptr;
+        if (!method) {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
+          return;
+        }
         if (*method == "eth_gasPrice") {
           url_loader_factory_.AddResponse(
               request.url.spec(),
@@ -1670,7 +1669,7 @@ TEST_F(EthereumProviderImplUnitTest,
               request.url.spec(),
               R"({"jsonrpc":"2.0","id":1,"result":{"value":[]}})");
         } else {
-          ADD_FAILURE() << "Unexpected RPC: " << request_string;
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
         }
       }));
   base::test::TestFuture<bool, const std::string&, const std::string&>
@@ -2245,18 +2244,18 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribe) {
         url_loader_factory_.ClearResponses();
 
         auto header_value = request.headers.GetHeader("X-Eth-Method");
-        ASSERT_TRUE(header_value);
         std::string content;
-        if (*header_value == "eth_blockNumber" ||
-            *header_value == "getBlockHeight") {
+        if (header_value == "eth_blockNumber" ||
+            header_value == "getBlockHeight") {
           content = R"({"id":1,"jsonrpc":"2.0","result":"0x131131"})";
-        } else if (*header_value == "eth_getBlockByNumber") {
+        } else if (header_value == "eth_getBlockByNumber") {
           content = R"({"id":1,"jsonrpc":"2.0","result":{"difficulty":"0x1"}})";
-        } else if (*header_value == "getTokenAccountsByOwner") {
+        } else if (header_value == "getTokenAccountsByOwner") {
           // Background token discovery; irrelevant to this test.
           content = R"({"jsonrpc":"2.0","id":1,"result":{"value":[]}})";
         } else {
-          ADD_FAILURE() << "Unexpected RPC method: " << *header_value;
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
+          return;
         }
         url_loader_factory_.AddResponse(request.url.spec(), content);
       }));
@@ -2332,20 +2331,20 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribeLogs) {
         url_loader_factory_.ClearResponses();
 
         auto header_value = request.headers.GetHeader("X-Eth-Method");
-        ASSERT_TRUE(header_value);
         std::string content;
-        if (*header_value == "eth_getLogs") {
+        if (header_value == "eth_getLogs") {
           content =
               R"({"id":1,"jsonrpc":"2.0","result":[{"address":"0x91",
               "blockHash":"0xe8","blockNumber":"0x10","data":"0x0067",
               "logIndex":"0x0","removed":false,
               "topics":["0x4b","0x06e","0x085"],
               "transactionHash":"0x22f7","transactionIndex":"0x0"}]})";
-        } else if (*header_value == "getTokenAccountsByOwner") {
+        } else if (header_value == "getTokenAccountsByOwner") {
           // Background token discovery; irrelevant to this test.
           content = R"({"jsonrpc":"2.0","id":1,"result":{"value":[]}})";
         } else {
-          ADD_FAILURE() << "Unexpected RPC method: " << *header_value;
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
+          return;
         }
         url_loader_factory_.AddResponse(request.url.spec(), content);
       }));
@@ -2644,7 +2643,8 @@ TEST_F(EthereumProviderImplUnitTest, SwitchEthereumChain) {
   EXPECT_FALSE(brave_wallet_tab_helper()->IsShowingBubble());
 
   // user rejected
-  SwitchEthereumChain("0xaa36a7", false, &error, &error_message);
+  ASSERT_NO_FATAL_FAILURE(
+      SwitchEthereumChain("0xaa36a7", false, &error, &error_message));
   EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
   EXPECT_EQ(error_message,
             l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
@@ -2653,7 +2653,8 @@ TEST_F(EthereumProviderImplUnitTest, SwitchEthereumChain) {
   EXPECT_FALSE(brave_wallet_tab_helper()->IsShowingBubble());
 
   // user approved
-  SwitchEthereumChain("0xaa36a7", true, &error, &error_message);
+  ASSERT_NO_FATAL_FAILURE(
+      SwitchEthereumChain("0xaa36a7", true, &error, &error_message));
   EXPECT_EQ(error, mojom::ProviderError::kSuccess);
   EXPECT_TRUE(error_message.empty());
   EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
@@ -2671,8 +2672,9 @@ TEST_F(EthereumProviderImplUnitTest, SwitchEthereumChain) {
   EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
   EXPECT_EQ(error_message,
             l10n_util::GetStringUTF8(IDS_WALLET_ALREADY_IN_PROGRESS_ERROR));
-  json_rpc_service()->NotifySwitchChainRequestProcessed(
-      GetPendingSwitchChainRequestId(), true);
+  const auto request_id = GetPendingSwitchChainRequestId();
+  ASSERT_TRUE(request_id);
+  json_rpc_service()->NotifySwitchChainRequestProcessed(*request_id, true);
   auto switch_response = switch_future.Take();
   GetErrorCodeMessage(std::move(switch_response->formed_response), &error,
                       &error_message);
@@ -2698,13 +2700,14 @@ TEST_F(EthereumProviderImplUnitTest,
 
   // The custom network is removed while the switch request is still
   // pending, so SetNetwork fails when the switch is later approved.
-  std::string request_id = GetPendingSwitchChainRequestId();
+  const auto request_id = GetPendingSwitchChainRequestId();
+  ASSERT_TRUE(request_id);
   base::test::TestFuture<bool> remove_future;
   json_rpc_service()->RemoveChain(chain_id, mojom::CoinType::ETH,
                                   remove_future.GetCallback());
-  EXPECT_TRUE(remove_future.Wait());
+  ASSERT_TRUE(remove_future.Get());
 
-  json_rpc_service()->NotifySwitchChainRequestProcessed(request_id, true);
+  json_rpc_service()->NotifySwitchChainRequestProcessed(*request_id, true);
   auto switch_response = switch_future.Take();
   mojom::ProviderError error = mojom::ProviderError::kUnknown;
   std::string error_message;
@@ -2734,8 +2737,9 @@ TEST_F(EthereumProviderImplUnitTest, AddEthereumChainSwitchesForInactive) {
   provider()->AddEthereumChain(ParamsListFromJson(params), future.GetCallback(),
                                base::Value());
   EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
-  json_rpc_service()->NotifySwitchChainRequestProcessed(
-      GetPendingSwitchChainRequestId(), true);
+  const auto request_id = GetPendingSwitchChainRequestId();
+  ASSERT_TRUE(request_id);
+  json_rpc_service()->NotifySwitchChainRequestProcessed(*request_id, true);
   auto response = future.Take();
   mojom::ProviderError error_code;
   std::string error_message;

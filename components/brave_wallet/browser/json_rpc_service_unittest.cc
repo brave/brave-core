@@ -12,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -1664,7 +1665,26 @@ TEST_F(JsonRpcServiceUnitTest, SetCustomNetwork) {
             GetActiveEndpointUrl(chain1));
 }
 
-TEST_F(JsonRpcServiceUnitTest, GetAllNetworks) {
+class JsonRpcServiceNetworksTest
+    : public JsonRpcServiceUnitTest,
+      public testing::WithParamInterface<std::tuple<bool, bool>> {
+ public:
+  JsonRpcServiceNetworksTest() {
+    const auto [cardano, polkadot] = GetParam();
+    feature_list_.InitWithFeatureStates({
+        {features::kBraveWalletBitcoinFeature, true},
+        {features::kBraveWalletZCashFeature, true},
+        {features::kBraveWalletCardanoFeature, cardano},
+        {features::kBraveWalletPolkadotFeature, polkadot},
+    });
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+TEST_P(JsonRpcServiceNetworksTest, GetAllNetworks) {
+  const auto [cardano, polkadot] = GetParam();
   std::vector<base::DictValue> values;
   mojom::NetworkInfo chain1 = GetTestNetworkInfo1();
   values.push_back(NetworkInfoToValue(chain1));
@@ -1708,11 +1728,11 @@ TEST_F(JsonRpcServiceUnitTest, GetAllNetworks) {
       mojom::kZCashMainnet,
       mojom::kZCashTestnet,
   };
-  if (IsCardanoEnabled()) {
+  if (cardano) {
     expected_chain_ids.push_back(mojom::kCardanoMainnet);
     expected_chain_ids.push_back(mojom::kCardanoTestnet);
   }
-  if (IsPolkadotEnabled()) {
+  if (polkadot) {
     base::Extend(expected_chain_ids,
                  {mojom::kPolkadotMainnet, mojom::kPolkadotMainnetAssetHub,
                   mojom::kPolkadotTestnet, mojom::kPolkadotTestnetAssetHub,
@@ -1733,10 +1753,10 @@ TEST_F(JsonRpcServiceUnitTest, GetAllNetworks) {
       mojom::kBitcoinTestnet,
       mojom::kZCashTestnet,
   };
-  if (IsCardanoEnabled()) {
+  if (cardano) {
     expected_hidden_chain_ids.push_back(mojom::kCardanoTestnet);
   }
-  if (IsPolkadotEnabled()) {
+  if (polkadot) {
     base::Extend(expected_hidden_chain_ids,
                  {mojom::kPolkadotTestnet, mojom::kPolkadotTestnetAssetHub,
                   mojom::kPolkadotPaseoAssetHub});
@@ -1766,18 +1786,24 @@ TEST_F(JsonRpcServiceUnitTest, GetAllNetworks) {
       mojom::kBitcoinMainnet,
       mojom::kZCashMainnet,
   };
-  if (IsCardanoEnabled()) {
+  if (cardano) {
     expected_swap_chain_ids.push_back(mojom::kCardanoMainnet);
   }
   EXPECT_THAT(all_networks->swap_chain_ids,
               ElementsAreArray(expected_swap_chain_ids));
 }
 
+INSTANTIATE_TEST_SUITE_P(,
+                         JsonRpcServiceNetworksTest,
+                         testing::Combine(testing::Bool(), testing::Bool()));
+
 TEST_F(JsonRpcServiceUnitTest, GetHiddenNetworks) {
   base::test::ScopedFeatureList scoped_feature_list;
-  scoped_feature_list.InitWithFeatures({features::kBraveWalletCardanoFeature,
-                                        features::kBraveWalletPolkadotFeature},
-                                       {});
+  scoped_feature_list.InitWithFeatures(
+      {features::kBraveWalletBitcoinFeature, features::kBraveWalletZCashFeature,
+       features::kBraveWalletCardanoFeature,
+       features::kBraveWalletPolkadotFeature},
+      {});
 
   TestFuture<mojom::AllNetworksPtr> all_networks_future;
   TestFuture<bool> bool_future;
@@ -6767,6 +6793,9 @@ TEST_F(JsonRpcServiceUnitTest, AnkrGetAccountBalances) {
              const std::string&>
       future;
   // Ensure MethodNotFound error is returned if feature is disabled
+  base::test::ScopedFeatureList disabled_feature_list;
+  disabled_feature_list.InitAndDisableFeature(
+      features::kBraveWalletAnkrBalancesFeature);
   json_rpc_service_->AnkrGetAccountBalances(
       "0xa92d461a9a988a7f11ec285d39783a637fdd6ba4",
       test::MakeVectorFromArgs(mojom::ChainId::New(
