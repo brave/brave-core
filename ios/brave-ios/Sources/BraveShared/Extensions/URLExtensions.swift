@@ -381,6 +381,25 @@ extension URL {
     let urlWithScheme = "https://" + absoluteString
     return URL(string: urlWithScheme) ?? self
   }
+
+  private var isBraveWebUIScheme: Bool {
+    ["chrome", "brave"].contains(scheme?.lowercased() ?? "")
+  }
+
+  /// Return true if url's scheme is either `chrome` or `brave` and host is `wallet`
+  public var isWalletWebUIURL: Bool {
+    isBraveWebUIScheme && host?.lowercased() == "wallet"
+  }
+
+  /// Return true if url's scheme is either `chrome` or `brave` and host is `leo-ai`
+  public var isLeoAIWebUIURL: Bool {
+    isBraveWebUIScheme && host?.lowercased() == "leo-ai"
+  }
+
+  /// Return true if url's either brave wallet url or brave leo ai url
+  public var isBraveWebUIURL: Bool {
+    isWalletWebUIURL || isLeoAIWebUIURL
+  }
 }
 
 extension InternalURL {
