@@ -287,7 +287,7 @@ public class BraveCollapsedUrlChipCoordinator {
         mTabSupplier.addSyncObserverAndCall(mTabObserverCallback);
     }
 
-    public void onUrlSpecChanged() {
+    private void onUrlSpecChanged() {
         mMediator.onUrlSpecChanged();
     }
 
@@ -586,6 +586,12 @@ public class BraveCollapsedUrlChipCoordinator {
         int stripTop = Math.min(chipBottom + CONTENT_SAMPLE_GAP_PX, decor.getHeight() - 1);
         int stripBottom = Math.min(stripTop + CONTENT_SAMPLE_HEIGHT_PX, decor.getHeight());
         if (stripBottom - stripTop < CONTENT_SAMPLE_MIN_STRIP_PX) {
+            // No readable region (e.g. the chip sits at the screen's bottom edge
+            // and the strip clipped away). Treat it like settled content: the
+            // navigation/color hooks restart sampling when a region becomes
+            // readable again, instead of spinning ticks to the hard cap.
+            mStableSampleCount++;
+            if (mStableSampleCount >= CONTENT_SAMPLE_SETTLED_TICKS) mSampling = false;
             rescheduleSampling();
             return;
         }
@@ -637,7 +643,15 @@ public class BraveCollapsedUrlChipCoordinator {
             b += Color.blue(pixel);
             counted++;
         }
-        if (counted == 0) return;
+        if (counted == 0) {
+            // Nothing opaque to sample (web content renders into a SurfaceView
+            // layered outside the window's surface, so the window copy reads
+            // transparent there). The WebContents background-color observer
+            // keeps driving the palette; the navigation/color hooks restart
+            // this chain when the sampled surface changes.
+            mStableSampleCount++;
+            return;
+        }
         int avg = Color.rgb((int) (r / counted), (int) (g / counted), (int) (b / counted));
         boolean darkChip = BraveCollapsedUrlChipMediator.isLightContentBackground(avg);
         mStableSampleCount = darkChip == mAppliedDarkChip ? mStableSampleCount + 1 : 0;
