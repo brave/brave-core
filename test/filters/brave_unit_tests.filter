@@ -16,3 +16,11 @@
 # is_upstream_flake.py returned no data for it on refs/branch-heads/8154_18
 # (no_data on every variant), so not an upstream flake.
 -DeviceInfoSyncBridgeTest.ShouldReuploadOnceAfterLocalDeviceInfoTombstone
+
+# Desktop brave_unit_tests also builds push_messaging_service_unittest.cc.
+# Keep these exclusions in sync with unit_tests.filter (brave/brave-browser#61321).
+-PushMessagingServiceTest.RecordsRevocationAndSourceUiNoReporterTest
+-PushMessagingServiceTest.RecordsRevocationAndSourceUiWithReporterTest
+-PushMessagingServiceTest.ProfileDestructionTest
+-*/ExtensionsPushMessagingServiceTest.PushMessagingAPIPermission/*
+-*/ExtensionsPushMessagingServiceTest.GetSubscriptionPersistsUserVisibleOnlyFalse/*
