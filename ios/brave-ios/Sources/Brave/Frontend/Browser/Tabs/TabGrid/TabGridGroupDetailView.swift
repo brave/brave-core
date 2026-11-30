@@ -29,10 +29,6 @@ struct TabGroupDetailView: View {
   @State private var isEditingTitle = false
   @State private var discardTitleEdit = false
   @FocusState private var isTitleFocused: Bool
-  @State private var gridAnimationsEnabled = false
-  @State private var phase: Phase = .tile
-  @State private var isInitialScrollReleased = false
-  @State private var bloomedFrame: CGRect?
   @State private var editMode: EditMode = .inactive
   @State private var selectedTabs: Set<TabState.ID> = []
   @State private var isShredAlertPresented = false
@@ -45,14 +41,6 @@ struct TabGroupDetailView: View {
     case selectedTab
     case selectedTabs
     case allTabs
-  }
-
-  /// Where the view is in blooming out of its group's tile and shrinking back into it
-  private enum Phase {
-    case tile
-    case blooming
-    case bloomed
-    case shrinking
   }
 
   private var browserColors: BrowserColors {
@@ -73,9 +61,6 @@ struct TabGroupDetailView: View {
       scrollsOnModeSwitch: false,
       isReorderingEnabled: false,
       isGroupDetail: true,
-      animatesDifferences: gridAnimationsEnabled,
-      defersInitialScroll: (currentPhase == .tile || currentPhase == .blooming)
-        && !isInitialScrollReleased,
       selectedTabList: $selectedTabs,
       selectedGroupList: .constant([])
     )
@@ -102,7 +87,6 @@ struct TabGroupDetailView: View {
     .background {
       Color(uiColor: browserColors.tabSwitcherBackground)
         .ignoresSafeArea()
-        .clipShape(.rect(cornerRadius: isShowingBloomed ? 0 : 16, style: .continuous))
     }
     .osAvailabilityModifiers { content in
       if #available(iOS 26.0, *) {
@@ -141,28 +125,7 @@ struct TabGroupDetailView: View {
         insets.bottom = 0
       }
     }
-    .scaleEffect(isShowingBloomed ? CGSize(width: 1, height: 1) : tileScale)
-    .offset(isShowingBloomed ? .zero : tileOffset)
-    .opacity(isShowingBloomed ? 1 : 0)
-    .allowsHitTesting(isShowingBloomed)
-    .background {
-      Color.clear
-        .onGeometryChange(for: CGRect.self) {
-          $0.frame(in: .global)
-        } action: { frame in
-          guard bloomedFrame == nil, !frame.isEmpty else { return }
-          bloomedFrame = frame
-          bloom()
-        }
-    }
     .onAppear {
-      if viewModel.isOpenGroupRestored {
-        // Moving its tabs to a new group stops the group counting as restored
-        phase = .bloomed
-        DispatchQueue.main.async {
-          gridAnimationsEnabled = true
-        }
-      }
       title = viewModel.openGroupTitle
       if viewModel.consumeNamingRequest() {
         startNaming()
@@ -267,62 +230,12 @@ struct TabGroupDetailView: View {
     }
   }
 
-  /// A group reopened with the tray is in place from its first frame, before `onAppear` records it
-  /// as bloomed
-  private var currentPhase: Phase {
-    phase == .tile && viewModel.isOpenGroupRestored ? .bloomed : phase
-  }
-
-  private var isShowingBloomed: Bool {
-    currentPhase == .blooming || currentPhase == .bloomed
-  }
-
-  private var tileScale: CGSize {
-    guard let source = viewModel.openGroupSourceFrame, let bloomedFrame else {
-      return CGSize(width: 0.9, height: 0.9)
-    }
-    return CGSize(
-      width: source.width / bloomedFrame.width,
-      height: source.height / bloomedFrame.height
-    )
-  }
-
-  private var tileOffset: CGSize {
-    guard let source = viewModel.openGroupSourceFrame, let bloomedFrame else { return .zero }
-    return CGSize(
-      width: source.midX - bloomedFrame.midX,
-      height: source.midY - bloomedFrame.midY
-    )
-  }
-
-  private func bloom() {
-    guard currentPhase == .tile else { return }
-    DispatchQueue.main.async {
-      // A spring is logically complete before it settles on screen
-      withAnimation(.bloomAnimation, completionCriteria: .removed) {
-        phase = .blooming
-      } completion: {
-        guard phase == .blooming else { return }
-        phase = .bloomed
-        gridAnimationsEnabled = true
-      }
-      // The scroll to the current tab overlaps the end of the bloom
-      DispatchQueue.main.asyncAfter(deadline: .now() + Animation.bloomDuration * 0.8) {
-        isInitialScrollReleased = true
-      }
-    }
-  }
-
-  /// Shrinks the view back into its group's tile, then closes it
+  /// Fades back out to the tab grid
   private func collapse() {
-    guard phase != .shrinking else { return }
     commitTitle()
     // A discarded new group may have reopened the group its tabs came from
     guard viewModel.openGroup?.id == group.id else { return }
-    gridAnimationsEnabled = false
-    withAnimation(.bloomAnimation) {
-      phase = .shrinking
-    } completion: {
+    withAnimation {
       viewModel.closeOpenGroup()
     }
   }
@@ -762,15 +675,6 @@ private struct GroupMenuItem: Identifiable {
     self.title = title
     self.systemImage = systemImage
     self.perform = perform
-  }
-}
-
-extension Animation {
-  /// Shorter than the tab transition's 0.4s spring. This animation scales the whole grid.
-  fileprivate static let bloomDuration: TimeInterval = 0.25
-
-  fileprivate static var bloomAnimation: Animation {
-    .spring(duration: bloomDuration, bounce: 0)
   }
 }
 

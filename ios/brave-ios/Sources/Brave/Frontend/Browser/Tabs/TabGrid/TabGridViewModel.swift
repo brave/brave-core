@@ -22,10 +22,8 @@ class TabGridViewModel {
   private(set) var openGroup: TabGroup?
   private(set) var openGroupTitle = ""
   private(set) var openGroupItems: [TabGridItem] = []
-  private(set) var openGroupSourceFrame: CGRect?
   @ObservationIgnored
   weak var openGroupContainerView: TabGridContainerView?
-  private(set) var isOpenGroupRestored = false
   private var isNamingOpenGroup = false
   /// A new group that is open for naming. It is only created once named, so until then its tabs
   /// stay where they were.
@@ -288,8 +286,6 @@ class TabGridViewModel {
     withAnimation {
       pendingGroup = (group, tabIDs, sourceGroup?.id)
       isNamingOpenGroup = true
-      isOpenGroupRestored = false
-      openGroupSourceFrame = nil
       openGroup = group
       updateOpenGroupItems()
     }
@@ -334,7 +330,8 @@ class TabGridViewModel {
       if let sourceGroupID = pendingGroup.sourceGroupID,
         let sourceGroup = tabGroups.first(where: { $0.id == sourceGroupID })
       {
-        showGroup(sourceGroup)
+        openGroup = sourceGroup
+        updateOpenGroupItems()
       } else {
         closeOpenGroup()
       }
@@ -392,19 +389,17 @@ class TabGridViewModel {
     return ids
   }
 
-  func showGroup(_ group: TabGroup, from sourceFrame: CGRect? = nil) {
-    pendingGroup = nil
-    isOpenGroupRestored = false
-    openGroupSourceFrame = sourceFrame
-    openGroup = group
-    updateOpenGroupItems()
+  func showGroup(_ group: TabGroup) {
+    withAnimation {
+      pendingGroup = nil
+      openGroup = group
+      updateOpenGroupItems()
+    }
   }
 
   func closeOpenGroup() {
     isNamingOpenGroup = false
     pendingGroup = nil
-    openGroupSourceFrame = nil
-    isOpenGroupRestored = false
     openGroup = nil
     openGroupTitle = ""
     openGroupItems = []
@@ -418,7 +413,6 @@ class TabGridViewModel {
       let selectedTab = tabManager.selectedTab,
       let group = tabManager.tabGroup(for: selectedTab)
     else { return }
-    isOpenGroupRestored = true
     openGroup = group
     updateOpenGroupItems()
   }
