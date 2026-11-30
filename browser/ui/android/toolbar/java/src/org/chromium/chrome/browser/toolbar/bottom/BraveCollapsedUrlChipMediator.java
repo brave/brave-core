@@ -9,6 +9,8 @@ import android.graphics.Color;
 import android.util.DisplayMetrics;
 import android.view.View;
 
+import androidx.annotation.VisibleForTesting;
+
 import org.chromium.base.supplier.NullableObservableSupplier;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
@@ -243,8 +245,10 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
     /**
      * Chip-eligible = http/https with a non-empty host; everything else carries no spoofable web
      * identity. Parses the canonical GURL spec with GURL, whose getHost() is the real host
-     * (userinfo stripped), so "http://example.com@evil.com/" resolves to evil.com.
+     * (userinfo stripped), so "http://example.com@evil.com/" resolves to evil.com. Test-only; the
+     * production path calls {@link #isEligibleUrl} with an already-parsed GURL.
      */
+    @VisibleForTesting
     static boolean isEligibleUrlSpec(@Nullable String spec) {
         return spec != null && !spec.isEmpty() && isEligibleUrl(new GURL(spec));
     }
@@ -263,11 +267,6 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
      * its own "Not secure" state. Chip text is withheld and the browser controls are pinned so the
      * omnibox stays as the identity surface.
      */
-    static boolean isNonSecureUrlSpec(@Nullable String spec) {
-        return spec != null && !spec.isEmpty() && isNonSecureUrl(new GURL(spec));
-    }
-
-    /** GURL-based form of {@link #isNonSecureUrlSpec}; lets callers share a single parse. */
     static boolean isNonSecureUrl(@Nullable GURL url) {
         if (url == null || GURL.isEmptyOrInvalid(url)) return false;
         return "http".equals(url.getScheme());
