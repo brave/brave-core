@@ -124,10 +124,21 @@ class HeaderContainerView: UIView {
       }
     }
     barContentView?.snp.remakeConstraints {
-      $0.top.bottom.equalToSuperview()
+      // The tabs bar is placed on the inner edge of the bar (above it when using a bottom bar and
+      // below it when using a top bar) and is separated from it by the stack view's spacing, so
+      // only add padding when the bar would otherwise sit against the inner edge of the header
+      let padding = expandedBarStackView.spacing
       if isUsingBottomBar {
+        $0.bottom.equalToSuperview()
+        $0.top.greaterThanOrEqualToSuperview()
+        $0.top.equalToSuperview().priority(.high)
+        $0.top.greaterThanOrEqualTo(self).offset(padding)
         $0.leading.trailing.equalTo(horizontalSafeAreaLayoutGuide)
       } else {
+        $0.top.equalToSuperview()
+        $0.bottom.lessThanOrEqualToSuperview()
+        $0.bottom.equalToSuperview().priority(.high)
+        $0.bottom.lessThanOrEqualTo(self).offset(-padding)
         $0.leading.equalToSuperview().inset(contentInsets.leading)
         $0.trailing.equalToSuperview().inset(contentInsets.trailing)
       }
