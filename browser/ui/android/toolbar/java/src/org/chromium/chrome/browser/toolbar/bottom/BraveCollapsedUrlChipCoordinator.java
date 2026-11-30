@@ -98,6 +98,9 @@ public class BraveCollapsedUrlChipCoordinator {
                 @Override
                 public void onContentChanged(Tab tab) {
                     observeTab(tab);
+                    // A WebContents swap changes the security state source; refresh before the
+                    // mediator reads the cached level so a stale level can't outlive the swap.
+                    refreshSecurityLevel();
                     mMediator.onUrlSpecChanged();
                 }
             };
@@ -263,8 +266,9 @@ public class BraveCollapsedUrlChipCoordinator {
 
         parent.addView(mChipView);
         mActivity.registerComponentCallbacks(mComponentCallbacks);
-        // NONE: no notify-on-add; the mediator's first updateChip() already covers the current
-        // state, and the window may not be attached yet (insets queries would crash).
+        // addSyncObserver does not notify on add; the mediator's first updateChip() already
+        // covers the current state, and the window may not be attached yet (insets queries
+        // would crash).
         mFullscreenSupplier.addSyncObserver(mFullscreenObserverCallback);
 
         refreshSecurityLevel();
