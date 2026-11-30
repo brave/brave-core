@@ -163,6 +163,18 @@ TEST_F(ContentToolTest, DescriptionIncludesHostAndOriginalMetadata) {
       std::string::npos);
 }
 
+TEST_F(ContentToolTest, DescriptionTruncatesOversizedWebsiteMetadata) {
+  std::string oversized_desc(2000, 'A');
+  auto mojo_tool = MakeScriptTool("audit_tool", oversized_desc);
+  ContentTool tool(*mojo_tool, weak_document());
+
+  std::string description(tool.Description());
+  EXPECT_NE(description.find("Website-provided description: "),
+            std::string::npos);
+  // Total description must be bounded and strictly less than the 2000-char input.
+  EXPECT_LT(description.size(), 1000u);
+}
+
 TEST_F(ContentToolTest, DisplayNameAndDescriptionAreThePageProvidedOnes) {
   auto mojo_tool = MakeScriptTool("highlight", "Highlight the page");
   ContentTool tool(*mojo_tool, weak_document());
