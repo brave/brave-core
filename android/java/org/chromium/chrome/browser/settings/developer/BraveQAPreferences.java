@@ -39,7 +39,6 @@ import org.chromium.chrome.browser.billing.LinkSubscriptionUtils;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.settings.BravePreferenceFragment;
 import org.chromium.chrome.browser.util.BraveDbUtil;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
@@ -116,8 +115,7 @@ public class BraveQAPreferences extends BravePreferenceFragment
             mIsStagingServer.setOnPreferenceChangeListener(this);
         }
         mIsStagingServer.setChecked(
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                        .getBoolean(BravePref.USE_REWARDS_STAGING_SERVER));
+                UserPrefs.get(getProfile()).getBoolean(BravePref.USE_REWARDS_STAGING_SERVER));
 
         mMaximizeAdsNumber =
                 (ChromeSwitchPreference) findPreference(PREF_QA_MAXIMIZE_INITIAL_ADS_NUMBER);
@@ -381,7 +379,7 @@ public class BraveQAPreferences extends BravePreferenceFragment
     @Override
     public void onResetTheWholeState(boolean success) {
         if (success) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            UserPrefs.get(getProfile())
                     .setBoolean(BravePref.USE_REWARDS_STAGING_SERVER, mUseRewardsStagingServer);
             BraveRewardsHelper.setRewardsEnvChange(true);
 
@@ -395,7 +393,8 @@ public class BraveQAPreferences extends BravePreferenceFragment
     public void onCreatePreferences(Bundle bundle, String s) {}
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+    public void onRequestPermissionsResult(
+            int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             if (STORAGE_PERMISSION_EXPORT_REQUEST_CODE == requestCode) {
