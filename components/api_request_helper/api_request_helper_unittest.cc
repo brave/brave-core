@@ -160,7 +160,7 @@ class ApiRequestHelperUnitTest : public testing::Test {
     SetInterceptor("POST", network_url, server_raw_response, enable_cache);
     api_request_helper_->Request(
         "POST", network_url, "", "application/json", future.GetCallback(), {},
-        APIRequestOptions(false, enable_cache, -1u, std::nullopt),
+        APIRequestOptions(false, enable_cache, std::nullopt, std::nullopt),
         std::move(conversion_callback));
     EXPECT_EQ(future.Take(), expected_result);
   }
@@ -823,7 +823,8 @@ TEST_F(ApiRequestHelperUnitTest, SSEMaxBodySizeAbortsStream) {
         [&]() { return producer->QuerySignalsState().writable(); }));
     EXPECT_FALSE(result_future.IsReady());
 
-    // Crosses the limit, so the complete event in this chunk is not delivered.
+    // Only its first byte fits within the limit, so this chunk's event is not
+    // delivered.
     ASSERT_TRUE(mojo::BlockingCopyFromString("data: {\"b\":2}\n\n", producer));
     // The request is cancelled.
     ASSERT_TRUE(base::test::RunUntil(
@@ -837,6 +838,30 @@ TEST_F(ApiRequestHelperUnitTest, SSEMaxBodySizeAbortsStream) {
   EXPECT_EQ(result.error_code(), net::ERR_INSUFFICIENT_RESOURCES);
   EXPECT_EQ(result.response_code(), net::HTTP_OK);
   EXPECT_TRUE(result.value_body().is_none());
+}
+
+TEST_F(ApiRequestHelperUnitTest, SSEMaxBodySizeDeliversEventsWithinLimit) {
+  const GURL url("http://localhost/");
+  const std::string first_event = "data: {\"a\":1}\n\n";
+  // One chunk, crossing the limit within its second event.
+  AddResponse(url, first_event + "data: {\"b\":2}\n\n", "text/event-stream");
+  APIRequestOptions options;
+  options.max_body_size = first_event.size() + 3;
+
+  std::vector<base::Value> events;
+  base::test::TestFuture<APIRequestResult> result_future;
+  api_request_helper_->RequestSSE(
+      "POST", url, "", "application/json",
+      base::BindLambdaForTesting([&](ValueOrError result) {
+        ASSERT_TRUE(result.has_value());
+        events.push_back(std::move(*result));
+      }),
+      result_future.GetCallback(), {}, options);
+
+  APIRequestResult result = result_future.Take();
+  EXPECT_EQ(result.error_code(), net::ERR_INSUFFICIENT_RESOURCES);
+  ASSERT_EQ(events.size(), 1u);
+  EXPECT_EQ(events[0], ParseJson(R"({"a":1})"));
 }
 
 TEST_F(ApiRequestHelperUnitTest, SSEMaxBodySizeAbortsErrorBody) {

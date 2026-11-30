@@ -100,9 +100,9 @@ struct APIRequestOptions {
   bool enable_cache = false;
   // When exceeded, the request is aborted and the result has error code
   // `net::ERR_INSUFFICIENT_RESOURCES`. The result keeps the response's HTTP
-  // status, so check `error_code()` and not only `Is2XXResponseCode()`. -1u
+  // status, so check `error_code()` and not only `Is2XXResponseCode()`. Unset
   // means unbounded.
-  size_t max_body_size = -1u;
+  std::optional<size_t> max_body_size;
   std::optional<base::TimeDelta> timeout;
   // A redirect to another origin, which would also receive any
   // `Authorization` header, aborts with `net::ERR_UNSAFE_REDIRECT`.
@@ -225,8 +225,8 @@ class APIRequestHelper {
     // calls. Parsed in OnComplete via MaybeParseErrorBody.
     std::string error_body_buffer_;
 
-    // Limit on streamed body bytes; -1u means unbounded.
-    size_t max_body_size_ = -1u;
+    // Limit on streamed body bytes, if any.
+    std::optional<size_t> max_body_size_;
     size_t body_bytes_received_ = 0;
 
     // Captured at response start for results of requests aborted before

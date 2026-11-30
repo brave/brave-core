@@ -17,7 +17,10 @@
 namespace api_request_helper {
 
 namespace {
-constexpr std::string_view kDataField = "data";
+constexpr std::string_view kDataPrefix = "data:";
+// A line with just the field name has an empty value.
+constexpr std::string_view kDataField =
+    kDataPrefix.substr(0, kDataPrefix.size() - 1);
 constexpr std::string_view kUtf8Bom = "\xEF\xBB\xBF";
 }  // namespace
 
@@ -65,15 +68,10 @@ void SSEParser::Process(std::string_view chunk) {
       line_buffer_.clear();
     }
 
-    size_t line_ending_size = 1;
-    if (chunk[pos] == '\r') {
-      if (pos + 1 == chunk.size()) {
-        skip_leading_lf_ = true;
-      } else if (chunk[pos + 1] == '\n') {
-        line_ending_size = 2;
-      }
-    }
-    chunk.remove_prefix(pos + line_ending_size);
+    chunk.remove_prefix(pos);
+    // A CR ending the chunk may be the first half of a CRLF.
+    skip_leading_lf_ = chunk == "\r";
+    chunk.remove_prefix(chunk.starts_with("\r\n") ? 2 : 1);
   }
   line_buffer_.append(chunk);
 }
@@ -104,20 +102,12 @@ void SSEParser::ProcessLine(std::string_view line) {
     return;
   }
 
-  // A line without ':' is a field name with an empty value. Comment lines
-  // start with ':', so have an empty field name and are ignored.
-  const size_t colon = line.find(':');
-  if (line.substr(0, colon) != kDataField) {
+  if (auto value = base::RemovePrefix(line, kDataPrefix)) {
+    data_buffer_.append(base::RemovePrefix(*value, " ").value_or(*value));
+  } else if (line != kDataField) {
+    // Comments and other fields.
     return;
   }
-  std::string_view value;
-  if (colon != std::string_view::npos) {
-    value = line.substr(colon + 1);
-    if (value.starts_with(' ')) {
-      value.remove_prefix(1);
-    }
-  }
-  data_buffer_.append(value);
   data_buffer_.push_back('\n');
 }
 
@@ -125,8 +115,7 @@ void SSEParser::DispatchEvent() {
   if (data_buffer_.empty()) {
     return;
   }
-  std::string data = std::move(data_buffer_);
-  data_buffer_.clear();
+  std::string data = std::exchange(data_buffer_, {});
   // Drop the "\n" that follows the last value.
   data.pop_back();
 

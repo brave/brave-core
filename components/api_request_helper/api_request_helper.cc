@@ -187,17 +187,17 @@ APIRequestHelper::Ticket APIRequestHelper::Request(
       std::move(callback));
   auto* handler = ticket_and_handler.second;
 
-  if (request_options.max_body_size == -1u) {
-    handler->url_loader_->DownloadToStringOfUnboundedSizeUntilCrashAndDie(
-        url_loader_factory_.get(),
-        base::BindOnce(&APIRequestHelper::URLLoaderHandler::OnResponse,
-                       handler->GetWeakPtr(), std::move(conversion_callback)));
-  } else {
+  if (request_options.max_body_size) {
     handler->url_loader_->DownloadToString(
         url_loader_factory_.get(),
         base::BindOnce(&APIRequestHelper::URLLoaderHandler::OnResponse,
                        handler->GetWeakPtr(), std::move(conversion_callback)),
-        request_options.max_body_size);
+        *request_options.max_body_size);
+  } else {
+    handler->url_loader_->DownloadToStringOfUnboundedSizeUntilCrashAndDie(
+        url_loader_factory_.get(),
+        base::BindOnce(&APIRequestHelper::URLLoaderHandler::OnResponse,
+                       handler->GetWeakPtr(), std::move(conversion_callback)));
   }
 
   return ticket_and_handler.first;
@@ -418,11 +418,19 @@ void APIRequestHelper::URLLoaderHandler::OnDataReceived(
     std::string_view string_piece,
     base::OnceClosure resume) {
   DVLOG(2) << "[[" << __func__ << "]]" << " Chunk received";
-  body_bytes_received_ += string_piece.size();
-  if (body_bytes_received_ > max_body_size_) {
-    // Matches the error SimpleURLLoader reports for `Request()`.
-    Abort(net::ERR_INSUFFICIENT_RESOURCES, response_headers_.get(), final_url_);
-    return;
+  if (max_body_size_) {
+    const size_t bytes_that_fit = *max_body_size_ - body_bytes_received_;
+    if (string_piece.size() > bytes_that_fit) {
+      if (is_sse_) {
+        // So that every event within the limit is delivered.
+        sse_parser_.Process(string_piece.substr(0, bytes_that_fit));
+      }
+      // Matches the error SimpleURLLoader reports for `Request()`.
+      Abort(net::ERR_INSUFFICIENT_RESOURCES, response_headers_.get(),
+            final_url_);
+      return;
+    }
+    body_bytes_received_ += string_piece.size();
   }
   if (is_sse_) {
     sse_parser_.Process(string_piece);
