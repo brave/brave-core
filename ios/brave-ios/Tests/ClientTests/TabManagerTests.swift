@@ -122,6 +122,14 @@ open class MockTabManagerDelegate: TabManagerDelegate {
   }
 }
 
+private class TabGroupChangeCounter: TabManagerDelegate {
+  private(set) var count = 0
+
+  func tabManagerDidChangeTabGroups(_ tabManager: TabManager) {
+    count += 1
+  }
+}
+
 @MainActor class TabManagerTests: XCTestCase {
 
   let willRemove = MethodSpy(functionName: "tabManager(_:willRemoveTab:)")
@@ -1075,6 +1083,81 @@ open class MockTabManagerDelegate: TabManagerDelegate {
     XCTAssertTrue(manager.tabGroups.isEmpty)
     XCTAssertNil(manager.tabGroup(for: firstTab))
     XCTAssertTrue(manager.allTabs.contains(where: { $0.id == firstTab.id }))
+  }
+
+  func testUngroupSomeTabsKeepsGroup() {
+    let firstTab = manager.addTestTab(isPrivate: false)
+    let secondTab = manager.addTestTab(isPrivate: false)
+    let thirdTab = manager.addTestTab(isPrivate: false)
+    let group = manager.createTabGroup(title: "Group", adding: [firstTab, secondTab, thirdTab])!
+
+    manager.ungroupTabs([firstTab, thirdTab], from: group)
+
+    XCTAssertEqual(manager.tabGroups, [group])
+    XCTAssertEqual(manager.tabs(in: group).map(\.id), [secondTab.id])
+    XCTAssertNil(manager.tabGroup(for: firstTab))
+    XCTAssertNil(manager.tabGroup(for: thirdTab))
+    // The tabs are kept open, in place
+    XCTAssertEqual(manager.allTabs.map(\.id), [firstTab.id, secondTab.id, thirdTab.id])
+  }
+
+  func testUngroupLastTabsRemovesGroup() {
+    let firstTab = manager.addTestTab(isPrivate: false)
+    let secondTab = manager.addTestTab(isPrivate: false)
+    let group = manager.createTabGroup(title: "Group", adding: [firstTab, secondTab])!
+
+    manager.ungroupTabs([firstTab, secondTab], from: group)
+
+    XCTAssertTrue(manager.tabGroups.isEmpty)
+    XCTAssertEqual(manager.allTabs.count, 2)
+  }
+
+  func testUngroupIgnoresTabsOutsideTheGroup() {
+    let groupedTab = manager.addTestTab(isPrivate: false)
+    let otherGroupedTab = manager.addTestTab(isPrivate: false)
+    let looseTab = manager.addTestTab(isPrivate: false)
+    let group = manager.createTabGroup(title: "Group", adding: [groupedTab])!
+    let otherGroup = manager.createTabGroup(title: "Other", adding: [otherGroupedTab])!
+    let delegate = TabGroupChangeCounter()
+    manager.addDelegate(delegate)
+
+    manager.ungroupTabs([otherGroupedTab, looseTab], from: group)
+
+    XCTAssertEqual(manager.tabGroups, [group, otherGroup])
+    XCTAssertEqual(manager.tabGroup(for: otherGroupedTab), otherGroup)
+    XCTAssertEqual(manager.tabs(in: group).map(\.id), [groupedTab.id])
+    XCTAssertEqual(delegate.count, 0)
+  }
+
+  func testUngroupTabsIsPersisted() {
+    DataController.shared = InMemoryDataController()
+    DataController.shared.initializeOnce()
+
+    let windowCreated = expectation(forNotification: .NSManagedObjectContextDidSave, object: nil)
+    SessionWindow.createWindow(isSelected: true, uuid: testWindowId)
+    wait(for: [windowCreated], timeout: 5)
+
+    let firstTab = manager.addTestTab(isPrivate: false)
+    let secondTab = manager.addTestTab(isPrivate: false)
+    let group = manager.createTabGroup(title: "Group", adding: [firstTab, secondTab])!
+    let isCreated = XCTNSPredicateExpectation(
+      predicate: NSPredicate { _, _ in
+        SessionTabGroup.all(windowId: self.testWindowId).first?.sessionTabs?.count == 2
+      },
+      object: nil
+    )
+    wait(for: [isCreated], timeout: 5)
+
+    manager.ungroupTabs([firstTab], from: group)
+
+    let isUngrouped = XCTNSPredicateExpectation(
+      predicate: NSPredicate { _, _ in
+        SessionTab.from(tabId: firstTab.id)?.sessionTabGroup == nil
+          && SessionTab.from(tabId: secondTab.id)?.sessionTabGroup?.groupId == group.id
+      },
+      object: nil
+    )
+    wait(for: [isUngrouped], timeout: 5)
   }
 
   func testTabGroupsAreNotAvailableWhenFeatureIsDisabled() {

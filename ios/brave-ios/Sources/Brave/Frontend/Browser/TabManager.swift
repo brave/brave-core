@@ -1877,7 +1877,7 @@ extension TabManager {
   }
 
   /// Takes the tabs out of the group, keeping them open. The group goes away if none remain.
-  func removeTabs(_ tabs: [any TabState], from group: TabGroup) {
+  func ungroupTabs(_ tabs: [any TabState], from group: TabGroup) {
     guard tabGroups.contains(group) else { return }
     let tabs = tabs.filter { groupIDsByTabID[$0.id] == group.id }
     guard !tabs.isEmpty else { return }
