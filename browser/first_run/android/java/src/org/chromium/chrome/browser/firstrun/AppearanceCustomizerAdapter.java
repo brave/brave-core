@@ -171,6 +171,18 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
                         onChanged();
                     });
             mBottomToolbar.setOnClickListener(view -> mBottomToolbarSwitch.toggle());
+            // The switch itself isn't focusable, so the row announces itself as the switch.
+            mBottomToolbar.setAccessibilityDelegate(
+                    new View.AccessibilityDelegate() {
+                        @Override
+                        public void onInitializeAccessibilityNodeInfo(
+                                View host, AccessibilityNodeInfo info) {
+                            super.onInitializeAccessibilityNodeInfo(host, info);
+                            info.setClassName(Switch.class.getName());
+                            info.setCheckable(true);
+                            info.setChecked(mBottomToolbarSwitch.isChecked());
+                        }
+                    });
 
             final RadioButtonWithDescriptionLayout position =
                     itemView.findViewById(R.id.appearance_customizer_address_bar_position);
