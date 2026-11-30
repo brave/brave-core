@@ -8,4 +8,6 @@ substitutions:
       Use a fixed corner radius for the suggestion buttons.
     regex:
       pattern: 'SetCornerRadius(GetLayoutConstant(LayoutConstant::kToolbarCornerRadius));'
-      replace: 'SetCornerRadius(8);'
+      replace: |-
+        constexpr int kBraveSuggestionButtonRadius = 8;
+            SetCornerRadius(kBraveSuggestionButtonRadius);
