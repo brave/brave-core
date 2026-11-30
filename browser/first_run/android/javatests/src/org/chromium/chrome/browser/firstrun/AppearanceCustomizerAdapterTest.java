@@ -14,9 +14,11 @@ import static org.robolectric.Shadows.shadowOf;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.Switch;
 
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ApplicationProvider;
@@ -46,6 +48,8 @@ public class AppearanceCustomizerAdapterTest {
     /** The latest choices reported to the host. */
     private boolean mAddressBarOnTop;
     private boolean mBottomToolbarEnabled;
+
+    private int mChangeCount;
 
     @Before
     public void setUp() {
@@ -88,6 +92,18 @@ public class AppearanceCustomizerAdapterTest {
                 R.string.appearance_customizer_next_menu, mAdapter.getButtonText(TOOLBAR_SHORTCUT));
         assertEquals(R.string.appearance_customizer_next_theme, mAdapter.getButtonText(MENU));
         assertEquals(R.string.appearance_customizer_finish, mAdapter.getButtonText(THEME));
+    }
+
+    @Test
+    public void testStepPosition() {
+        assertEquals(
+                ADDRESS_BAR, mAdapter.getStepPosition(R.layout.appearance_customizer_address_bar));
+        assertEquals(THEME, mAdapter.getStepPosition(R.layout.appearance_customizer_theme));
+
+        // Without the address bar step, the other steps move up and it maps to the first one.
+        final AppearanceCustomizerAdapter adapter = createAdapter(/* skipAddressBar= */ true);
+        assertEquals(0, adapter.getStepPosition(R.layout.appearance_customizer_address_bar));
+        assertEquals(THEME - 1, adapter.getStepPosition(R.layout.appearance_customizer_theme));
     }
 
     @Test
@@ -203,6 +219,36 @@ public class AppearanceCustomizerAdapterTest {
     }
 
     @Test
+    public void testReportsEachChangeOnce() {
+        final View page = createAddressBarPage(mAdapter);
+        mChangeCount = 0;
+
+        // Moving to the top also turns the switch on.
+        page.findViewById(R.id.appearance_customizer_address_bar_top).performClick();
+        assertEquals(1, mChangeCount);
+
+        page.findViewById(R.id.appearance_customizer_bottom_toolbar).performClick();
+        assertEquals(2, mChangeCount);
+    }
+
+    @Test
+    public void testBottomToolbarRowAnnouncesSwitchState() {
+        final View page =
+                createAddressBarPage(
+                        /* addressBarOnTop= */ true, /* bottomToolbarEnabled= */ true);
+        final View bottomToolbarRow = page.findViewById(R.id.appearance_customizer_bottom_toolbar);
+
+        AccessibilityNodeInfo info = bottomToolbarRow.createAccessibilityNodeInfo();
+        assertEquals(Switch.class.getName(), info.getClassName().toString());
+        assertTrue(info.isCheckable());
+        assertTrue(info.isChecked());
+
+        bottomToolbarRow.performClick();
+        info = bottomToolbarRow.createAccessibilityNodeInfo();
+        assertFalse(info.isChecked());
+    }
+
+    @Test
     public void testPreviewFollowsSelectedOptions() {
         final View page = createAddressBarPage(mAdapter);
         final ImageView preview = page.findViewById(R.id.appearance_customizer_preview);
@@ -246,6 +292,7 @@ public class AppearanceCustomizerAdapterTest {
                 (onTop, enabled) -> {
                     mAddressBarOnTop = onTop;
                     mBottomToolbarEnabled = enabled;
+                    mChangeCount++;
                 });
     }
 
