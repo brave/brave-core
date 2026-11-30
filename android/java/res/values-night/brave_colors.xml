@@ -4,17 +4,7 @@
      License, v. 2.0. If a copy of the MPL was not distributed with this file,
      You can obtain one at https://mozilla.org/MPL/2.0/.
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!--  themable_neutral  -->
-    <color name="neutral_5" tools:ignore="UnusedResources">@color/primitive_neutral_5</color>
-    <color name="neutral_10" tools:ignore="UnusedResources">@color/primitive_neutral_15</color>
-    <color name="neutral_20" tools:ignore="UnusedResources">@color/primitive_neutral_25</color>
-    <color name="neutral_30" tools:ignore="UnusedResources">@color/primitive_neutral_40</color>
-    <color name="neutral_40" tools:ignore="UnusedResources">@color/primitive_neutral_50</color>
-    <color name="neutral_50" tools:ignore="UnusedResources">@color/primitive_neutral_60</color>
-    <color name="neutral_60" tools:ignore="UnusedResources">@color/primitive_neutral_80</color>
-    <color name="neutral_70" tools:ignore="UnusedResources">@color/primitive_neutral_95</color>
-
+<resources>
     <color name="dialog_bg_color_dark_baseline">@color/default_bg_color_baseline</color>
 
     <!-- Theme colors -->
@@ -176,16 +166,12 @@
     <color name="location_bar_background_color_for_ntp">#383839</color>
     <color name="toolbar_background_color_for_ntp">#1f1f1f</color>
 
-    <color name="fixed_foreground">#ffffff</color>
-
     <color name="schemes_on_surface">#e4e4e5</color>
     <color name="schemes_on_surface_variant">#c9c9ca</color>
     <color name="schemes_outline_variant">#464649</color>
     <color name="schemes_primary">#bcc6f3</color>
     <color name="schemes_on_primary">#20197f</color>
-    <color name="schemes_surface">#141415</color>
     <color name="schemes_surface_container_highest">#343438</color>
-    <color name="schemes_surface_container_high">#29292d</color>
     <color name="schemes_surface_container_lowest">#0f0f0f</color>
     <color name="schemes_surface_container">#1F1F23</color>
 
