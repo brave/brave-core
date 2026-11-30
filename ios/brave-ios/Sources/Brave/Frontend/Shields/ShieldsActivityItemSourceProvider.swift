@@ -41,8 +41,11 @@ final class ShieldsActivityItemSourceProvider {
         rootView: StatsNTPWidget(
           isPrivateBrowsing: isPrivateBrowsing,
           stats: shieldStats,
+          isBraveRecapEnabled: false,
+          showsMoreOptionsButton: false,
           openPrivacyHubPressed: {},
-          hidePrivacyHubPressed: {}
+          hidePrivacyHubPressed: {},
+          openBraveRecapPressed: {}
         )
       ).view!
 

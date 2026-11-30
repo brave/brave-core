@@ -101,6 +101,7 @@ OBJC_EXPORT
 @property(class, nonatomic, readonly) Feature* kTabGroupsEnabled;
 @property(class, nonatomic, readonly) Feature* kBraveSearchVerticalsEnabled;
 @property(class, nonatomic, readonly) Feature* kOverrideWebViewLayoutParameters;
+@property(class, nonatomic, readonly) Feature* kBraveRecap;
 @end
 
 NS_ASSUME_NONNULL_END

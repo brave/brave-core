@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import BraveShields
 import BraveStrings
 import BraveUI
@@ -17,17 +18,20 @@ class StatsSectionProvider: NSObject, NTPSectionProvider {
   private let shieldStats: BraveGlobalShieldStats
   var openPrivacyHubPressed: () -> Void
   var hidePrivacyHubPressed: () -> Void
+  var openBraveRecapPressed: () -> Void
 
   init(
     isPrivateBrowsing: Bool,
     shieldStats: BraveGlobalShieldStats,
     openPrivacyHubPressed: @escaping () -> Void,
-    hidePrivacyHubPressed: @escaping () -> Void
+    hidePrivacyHubPressed: @escaping () -> Void,
+    openBraveRecapPressed: @escaping () -> Void
   ) {
     self.isPrivateBrowsing = isPrivateBrowsing
     self.shieldStats = shieldStats
     self.openPrivacyHubPressed = openPrivacyHubPressed
     self.hidePrivacyHubPressed = hidePrivacyHubPressed
+    self.openBraveRecapPressed = openBraveRecapPressed
   }
 
   func collectionView(
@@ -49,11 +53,14 @@ class StatsSectionProvider: NSObject, NTPSectionProvider {
     cell.contentConfiguration = UIHostingConfiguration {
       StatsNTPWidget(
         isPrivateBrowsing: isPrivateBrowsing,
-        stats: shieldStats
+        stats: shieldStats,
+        isBraveRecapEnabled: FeatureList.kBraveRecap.enabled
       ) { [weak self] in
         self?.openPrivacyHubPressed()
       } hidePrivacyHubPressed: { [weak self] in
         self?.hidePrivacyHubPressed()
+      } openBraveRecapPressed: { [weak self] in
+        self?.openBraveRecapPressed()
       }
       .frame(maxWidth: 640)
       .fixedSize(horizontal: false, vertical: true)
@@ -100,9 +107,12 @@ class StatsNTPWidgetCell: UICollectionViewCell, CollectionViewReusable {
 struct StatsNTPWidget: View {
   var isPrivateBrowsing: Bool
   var stats: BraveGlobalShieldStats
+  var isBraveRecapEnabled: Bool
+  var showsMoreOptionsButton: Bool = true
 
   var openPrivacyHubPressed: () -> Void
   var hidePrivacyHubPressed: () -> Void
+  var openBraveRecapPressed: () -> Void
 
   private struct StatLabeledContentStyle: LabeledContentStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -174,15 +184,40 @@ struct StatsNTPWidget: View {
       .contentShape(.rect)
     }
     .buttonStyle(StatsButtonStyle())
+    .overlay(alignment: .topTrailing) {
+      if showsMoreOptionsButton {
+        Menu {
+          menuItems
+        } label: {
+          Image(braveSystemName: "leo.more.vertical")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding()
+            .contentShape(.rect)
+        }
+        .accessibilityLabel(Strings.PrivacyHub.moreOptionsAccessibilityLabel)
+      }
+    }
     .colorScheme(.dark)
     .contextMenu {
-      Button {
-        hidePrivacyHubPressed()
-      } label: {
-        Label(Strings.PrivacyHub.hidePrivacyHubWidgetActionTitle, braveSystemImage: "leo.eye.off")
-      }
+      menuItems
     }
     .disabled(isPrivateBrowsing)
     .dynamicTypeSize(.xSmall..<DynamicTypeSize.xLarge)
+  }
+
+  @ViewBuilder private var menuItems: some View {
+    if isBraveRecapEnabled {
+      Button {
+        openBraveRecapPressed()
+      } label: {
+        Label(Strings.PrivacyHub.openBraveRecapActionTitle, braveSystemImage: "leo.history")
+      }
+    }
+    Button {
+      hidePrivacyHubPressed()
+    } label: {
+      Label(Strings.PrivacyHub.hidePrivacyHubWidgetActionTitle, braveSystemImage: "leo.eye.off")
+    }
   }
 }
