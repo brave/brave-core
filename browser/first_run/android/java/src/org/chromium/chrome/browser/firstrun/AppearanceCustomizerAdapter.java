@@ -7,8 +7,10 @@ package org.chromium.chrome.browser.firstrun;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.annotation.LayoutRes;
@@ -58,7 +60,7 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         mAddressBarOnTop = addressBarOnTop;
         mBottomToolbarEnabled = bottomToolbarEnabled;
         mListener = listener;
-        // Address bar position customization is skipped on tablets.
+        // Address bar position customization is skipped on tablets, except foldables.
         if (!skipAddressBar) {
             mSteps.add(R.layout.appearance_customizer_address_bar);
         }
@@ -107,6 +109,11 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
     @Override
     public int getItemCount() {
         return mSteps.size();
+    }
+
+    /** Returns the position of the given step, or the first position if the step isn't shown. */
+    public int getStepPosition(@LayoutRes final int step) {
+        return Math.max(mSteps.indexOf(step), 0);
     }
 
     /** Returns the text of the next button while the step at the given position is shown. */
@@ -211,9 +218,13 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
             mBottomToolbarSummary.setEnabled(addressBarOnTop);
             // Disable before unchecking, so the listener keeps the user choice.
             mBottomToolbarSwitch.setEnabled(addressBarOnTop);
-            mBottomToolbarSwitch.setChecked(addressBarOnTop && mShowBottomToolbar);
-            // The switch listener doesn't run when the checked state stays the same.
-            onChanged();
+            final boolean checked = addressBarOnTop && mShowBottomToolbar;
+            if (mBottomToolbarSwitch.isChecked() != checked) {
+                // The switch listener reports the change.
+                mBottomToolbarSwitch.setChecked(checked);
+            } else {
+                onChanged();
+            }
         }
 
         private void onChanged() {
