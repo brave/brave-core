@@ -19,6 +19,30 @@ source_set("features") {
   frameworks = [ "Foundation.framework" ]
 }
 
+source_set("sync_delegate") {
+  # The upstream factory calls into this target. The BraveCore framework
+  # depends on it so the hooks link, and the framework template also
+  # forwards that dep to its generated bundle targets.
+  visibility = [ "//brave/ios:*" ]
+  sources = [
+    "brave_tab_group_sync_delegate.h",
+    "brave_tab_group_sync_delegate.mm",
+    "brave_tab_group_sync_model.h",
+    "tab_group_sync_service_hook.mm",
+  ]
+  deps = [
+    "//components/tab_groups",
+    "//url",
+  ]
+  public_deps = [
+    ":features",
+    "//base",
+    "//components/saved_tab_groups/delegate",
+    "//components/saved_tab_groups/public",
+  ]
+  frameworks = [ "Foundation.framework" ]
+}
+
 source_set("unit_tests") {
   testonly = true
   sources = [ "tab_group_id_unittest.mm" ]
