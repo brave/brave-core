@@ -1,0 +1,15 @@
+diff --git a/ios/web_view/public/cwv_favicon.h b/ios/web_view/public/cwv_favicon.h
+index 73ea5c74b705ce3c25237f4e4366bea1c08526d4..bef28901a3c053f9af2e7664d96b439bcd6e566d 100644
+--- a/ios/web_view/public/cwv_favicon.h
++++ b/ios/web_view/public/cwv_favicon.h
+@@ -28,8 +28,8 @@ typedef NS_ENUM(NSInteger, CWVFaviconType) {
+ CWV_EXPORT
+ @interface CWVFavicon : NSObject
+ 
+-// URL of the icon.
+-@property(nonatomic, copy, readonly) NSURL* URL;
++// URL of the icon. nil when the URL is invalid.
++@property(nonatomic, copy, nullable, readonly) NSURL* URL;
+ // Type of icon.
+ @property(nonatomic, readonly) CWVFaviconType type;
+ // Boxed values of CGSizes.
