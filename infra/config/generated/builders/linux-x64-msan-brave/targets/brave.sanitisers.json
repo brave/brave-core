@@ -9,6 +9,9 @@
         "test": "brave_components_unittests"
       },
       {
+        "args": [
+          "--test-launcher-filter-file=../../brave/test/filters/brave_unit_tests.filter"
+        ],
         "name": "brave_unit_tests",
         "test": "brave_unit_tests"
       },

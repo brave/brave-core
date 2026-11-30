@@ -11,12 +11,7 @@
 #include "base/test/test_future.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
-#define ShouldReuploadOnceAfterLocalDeviceInfoTombstone \
-  DISABLED_ShouldReuploadOnceAfterLocalDeviceInfoTombstone
-
 #include <components/sync_device_info/device_info_sync_bridge_unittest.cc>
-
-#undef ShouldReuploadOnceAfterLocalDeviceInfoTombstone
 
 namespace syncer {
 namespace {
