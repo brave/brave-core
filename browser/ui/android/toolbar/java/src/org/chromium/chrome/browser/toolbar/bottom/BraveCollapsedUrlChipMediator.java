@@ -153,25 +153,31 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
         @Nullable Integer level = mSecurityLevelSupplier.get();
         // Cheap path: nothing the chip state depends on changed. GURL parsing is a JNI
         // round-trip, so it must not run on every scroll-offset callback.
+        boolean insecureContent;
+        boolean specChanged;
         if (mLastInsecureContent != null
                 && Objects.equals(spec, mLastUrlSpec)
                 && Objects.equals(level, mLastSecurityLevel)) {
-            updateChipDisplay();
-            return;
+            insecureContent = mLastInsecureContent;
+            specChanged = false;
+        } else {
+            specChanged = !Objects.equals(spec, mLastUrlSpec);
+            mLastUrlSpec = spec;
+            mLastSecurityLevel = level;
+            // Only web pages (http/https) are pinned: a non-SECURE level on internal pages
+            // (chrome://, about:blank, file://, data:) carries no spoofable identity and must
+            // not disable the normal scroll-hiding UX there.
+            insecureContent =
+                    spec != null
+                            && (isNonSecureUrlSpec(spec)
+                                    || (isEligibleUrlSpec(spec) && isInsecureSecurityLevel(level)));
         }
-        // Only web pages (http/https) are pinned: a non-SECURE level on internal pages
-        // (chrome://, about:blank, file://, data:) carries no spoofable identity and must
-        // not disable the normal scroll-hiding UX there.
-        boolean insecureContent =
-                spec != null
-                        && (isNonSecureUrlSpec(spec)
-                                || (isEligibleUrlSpec(spec) && isInsecureSecurityLevel(level)));
-        // Recompute text when the spec or the page's security state changed; also force the first
-        // update so the delegate never inherits stale text from a previous mediator instance.
-        if (!Objects.equals(spec, mLastUrlSpec)
+        // Recompute text when the spec or the page's security state changed; also force the
+        // first update so the delegate never inherits stale text from a previous mediator
+        // instance.
+        if (specChanged
                 || mLastInsecureContent == null
                 || insecureContent != mLastInsecureContent) {
-            mLastUrlSpec = spec;
             mLastInsecureContent = insecureContent;
             mLastChipText = null;
             if (spec != null && isEligibleUrlSpec(spec) && !insecureContent) {

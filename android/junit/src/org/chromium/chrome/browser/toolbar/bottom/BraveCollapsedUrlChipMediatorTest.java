@@ -33,6 +33,7 @@ import org.chromium.chrome.browser.browser_controls.BrowserControlsSizer;
 import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
 import org.chromium.components.security_state.ConnectionSecurityLevel;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -54,6 +55,7 @@ public class BraveCollapsedUrlChipMediatorTest {
     private AtomicReference<Boolean> mFullscreenRef;
     private AtomicReference<Boolean> mCanShowRef;
     private Supplier<Boolean> mEnabledSupplier;
+    private AtomicBoolean mEnabledRef;
     private Function<String, String> mTextFormatter;
     private BraveCollapsedUrlChipMediator mMediator;
 
@@ -65,7 +67,8 @@ public class BraveCollapsedUrlChipMediatorTest {
         mSecurityLevelRef = new AtomicReference<>(ConnectionSecurityLevel.SECURE);
         mFullscreenRef = new AtomicReference<>(Boolean.FALSE);
         mCanShowRef = new AtomicReference<>(Boolean.TRUE);
-        mEnabledSupplier = () -> true;
+        mEnabledRef = new AtomicBoolean(true);
+        mEnabledSupplier = mEnabledRef::get;
         mTextFormatter = spec -> URL_SPEC.equals(spec) ? FORMATTED : null;
         // The chip only shows once the browser controls are fully hidden (hidden ratio 1);
         // default the sizer mock to the fully-hidden state.
@@ -165,7 +168,7 @@ public class BraveCollapsedUrlChipMediatorTest {
 
     @Test
     public void testChipHiddenWhenDisabled() {
-        mEnabledSupplier = () -> false;
+        mEnabledRef.set(false);
         createMediator();
 
         notifyAndroidControlsVisibility(View.INVISIBLE);
@@ -304,6 +307,19 @@ public class BraveCollapsedUrlChipMediatorTest {
         notifyOffsetChanged();
         mMediator.onUrlSpecChanged();
         assertEquals(count, mDelegate.mPinnedCallCount);
+    }
+
+    @Test
+    public void testEnabledChangeReevaluatesPin() {
+        // The pin decision also depends on the runtime-mutable feature flag; a repeated
+        // update with an unchanged URL must still re-evaluate it.
+        mUrlSpecRef.set("http://example.com/");
+        mMediator.onUrlSpecChanged();
+        assertTrue(mDelegate.mLastPinned);
+
+        mEnabledRef.set(false);
+        notifyOffsetChanged();
+        assertFalse(mDelegate.mLastPinned);
     }
 
     @Test
