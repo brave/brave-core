@@ -18,13 +18,10 @@ import type { Config } from '../../commands/lib/config.ts'
 import * as Log from '../../commands/lib/log.ts'
 import {
   getTestRunArgs,
+  getTestRunDataFiles,
   getTestRunEnvDefaults,
 } from '../../commands/lib/testRunSpec.ts'
-import {
-  getApplicableFilters,
-  getTestBinary,
-  getTestsToRun,
-} from '../../commands/lib/testUtils.ts'
+import { getTestBinary, getTestsToRun } from '../../commands/lib/testUtils.ts'
 
 // Isolate layout, as expected by build/isolate/runner/run.ts.
 const RUNNER_DIR_NAME = 'runner'
@@ -91,7 +88,7 @@ export function createIsolateManifest(
 
 // Returns the files the isolate needs, relative to the source directory: the
 // runtime deps of each test, which gn writes to <out_dir>/<test>.runtime_deps
-// (see testing/test.gni), and its filter files.
+// (see testing/test.gni), and the files its command line references.
 export function collectIsolateFiles(config: Config, tests: string[]): string[] {
   const files = new Set<string>()
   const addFile = (absolutePath: string) => {
@@ -115,21 +112,11 @@ export function collectIsolateFiles(config: Config, tests: string[]): string[] {
         addFile(path.resolve(config.outputDir, line.trim()))
       }
     }
-    getApplicableFilters(config, suite).forEach(addFile)
+    getTestRunDataFiles(config, suite).forEach(addFile)
   }
 
+  // Not a test dependency: lets CI check the features the isolate supports.
   addFile(path.join(config.braveCoreDir, 'build', '.ci_features'))
-
-  if (config.isLsan()) {
-    addFile(
-      path.join(
-        config.braveCoreDir,
-        'test',
-        'sanitizers',
-        'lsan_suppressions.cfg',
-      ),
-    )
-  }
 
   return [...files].sort()
 }
