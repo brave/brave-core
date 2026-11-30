@@ -66,6 +66,7 @@ function SettingsPanel(props: Props) {
   }
 
   const handleSmartProxyRoutingChange = ({ checked }: { checked: boolean }) => {
+    dispatch(Actions.smartProxyRoutingStateChanged(checked))
     getPanelBrowserAPI().serviceHandler.enableSmartProxyRouting(checked)
   }
 

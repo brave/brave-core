@@ -22,6 +22,7 @@
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
 #include "brave/components/brave_vpn/browser/v2/agent/agent_client.h"
 #include "brave/components/brave_vpn/browser/v2/agent/agent_launcher.h"
+#include "brave/components/brave_vpn/browser/v2/agent/agent_setting.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
 
@@ -159,9 +160,9 @@ class BraveVpnServiceImpl : public BraveVpnService
         mojom::VpnConnectionState::kDisconnected;
     std::string connection_error;
     mojom::RegionPtr selected_region = mojom::Region::New();
-    bool auto_reconnect_enabled = false;
-    bool smart_proxy_routing_enabled = false;
-    bool allow_lan_traffic_enabled = false;
+    AgentSetting auto_reconnect;
+    AgentSetting smart_proxy_routing;
+    AgentSetting allow_lan_traffic;
     std::string last_hostname;
   };
 

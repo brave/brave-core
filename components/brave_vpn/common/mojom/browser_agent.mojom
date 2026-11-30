@@ -71,7 +71,11 @@ struct VpnRegionSelection {
 // Browser's subordinate surface, passed to the agent's BrowserHost, so the
 // agent can call back into the browser once it accepts. Members passing the
 // current state are called as soon as the BrowserHost is bound, then on
-// every change.
+// every change. The setting members (such as OnAutoReconnectStateChanged) are
+// also called after every matching BrowserHost's Set*State request with the
+// resulting value, even when it didn't change, e.g. because the agent declined
+// the request. Every connected browser receives these reports, not just the one
+// that made the request.
 interface BrowserEndpoint {
   // Updates the current VPN connection state. |error_message| is set for error
   // states, and null is passed otherwise.
@@ -139,9 +143,9 @@ interface BrowserHostProvider {
 
 // Agent browser-facing real API surface, owns the VPN related functionality
 // passed to the authenticated browsers.
-// Setter methods apply the settings and report them through the corresponding
-// BrowserEndpoint's On*StateChanged. They don't refuse, except for settings
-// that report themselves unavailable.
+// Setter methods ask the agent to change a setting. The agent may decline;
+// either way, it reports the resulting value through the corresponding
+// BrowserEndpoint On*StateChanged().
 interface BrowserHost {
   // Starts connecting the VPN.
   Connect();
@@ -168,18 +172,18 @@ interface BrowserHost {
   // reported through the corresponding BrowserEndpoint callback.
   SelectRegionAutomatically();
 
-  // Requests an auto-reconnect state change. The agent may decline; an
-  // actual change is reported through the corresponding BrowserEndpoint
+  // Requests an auto-reconnect state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
   // callback.
   SetAutoReconnectState(bool enable);
 
-  // Requests a Smart Proxy routing state change. The agent may decline; an
-  // actual change is reported through the corresponding BrowserEndpoint
+  // Requests a Smart Proxy routing state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
   // callback.
   SetSmartProxyRoutingState(bool enable);
 
-  // Requests an Allow LAN traffic state change. The agent may decline; an
-  // actual change is reported through the corresponding BrowserEndpoint
+  // Requests an Allow LAN traffic state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
   // callback.
   SetAllowLanTrafficState(bool enable);
 };

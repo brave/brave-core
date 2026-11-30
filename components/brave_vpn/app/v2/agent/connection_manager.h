@@ -138,27 +138,38 @@ class ConnectionManager
   // reported through observer's OnRegionSelectionChanged.
   virtual void SelectRegionAutomatically();
   // Sets the desired auto-reconnect state; this is a suggestion for the
-  // agent and can be rejected; if the actual state gets changed, an update
-  // will be dispatched via the corresponding observer callback.
+  // agent and can be rejected; either way, the actual state value will be
+  // dispatched via the corresponding observer callback.
   virtual void SetAutoReconnectState(bool enable);
   // Sets the desired Smart Proxy routing state; this is a suggestion for the
-  // agent and can be rejected; if the actual state gets changed, an update
-  // will be dispatched via the corresponding observer callback.
+  // agent and can be rejected; either way, the actual state value will be
+  // dispatched via the corresponding observer callback.
   virtual void SetSmartProxyRoutingState(bool enable);
   // Sets the desired LAN traffic allowance state; this is a suggestion for the
-  // agent and can be rejected; if the actual state gets changed, an update
-  // will be dispatched via the corresponding observer callback.
+  // agent and can be rejected; either way, the actual state value will be
+  // dispatched via the corresponding observer callback.
   virtual void SetAllowLanTrafficState(bool enable);
 
  protected:
+  // State report policy specifies how state setting updates are reported to the
+  // corresponding observers.
+  enum class StateReportPolicy { kReportOnChange, kReportAlways };
+
   // Each records the new value and notifies observers. Does nothing if the
-  // value didn't change.
+  // value didn't change, unless |report_policy| (where applicable) is set to
+  // kReportAlways.
   void UpdateConnectionState(mojom::VpnConnectionState state,
                              std::optional<std::string> error_message);
   void UpdateRegionSelection(mojom::VpnRegionSelectionPtr selection);
-  void UpdateAutoReconnectState(bool enabled);
-  void UpdateSmartProxyRoutingState(bool enabled);
-  void UpdateAllowLanTrafficState(bool enabled);
+  void UpdateAutoReconnectState(
+      bool enabled,
+      StateReportPolicy report_policy = StateReportPolicy::kReportOnChange);
+  void UpdateSmartProxyRoutingState(
+      bool enabled,
+      StateReportPolicy report_policy = StateReportPolicy::kReportOnChange);
+  void UpdateAllowLanTrafficState(
+      bool enabled,
+      StateReportPolicy report_policy = StateReportPolicy::kReportOnChange);
   void UpdateLastHostname(std::string hostname);
 
  private:

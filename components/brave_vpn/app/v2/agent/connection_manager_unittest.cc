@@ -723,26 +723,32 @@ TEST_F(ConnectionManagerSessionTest, CallbacksWithoutSessionAreIgnored) {
 }
 
 TEST_F(ConnectionManagerSessionTest, SetAutoReconnectStateNotifies) {
+  manager_.SetAutoReconnectState(false);
+  manager_.SetAutoReconnectState(true);
   manager_.SetAutoReconnectState(true);
 
   EXPECT_TRUE(manager_.auto_reconnect_enabled());
-  EXPECT_EQ((std::vector<bool>{true}),
+  EXPECT_EQ((std::vector<bool>{false, true, true}),
             observer_.auto_reconnect_state_updates());
 }
 
 TEST_F(ConnectionManagerSessionTest, SetSmartProxyRoutingStateNotifies) {
+  manager_.SetSmartProxyRoutingState(false);
+  manager_.SetSmartProxyRoutingState(true);
   manager_.SetSmartProxyRoutingState(true);
 
   EXPECT_TRUE(manager_.smart_proxy_routing_enabled());
-  EXPECT_EQ((std::vector<bool>{true}),
+  EXPECT_EQ((std::vector<bool>{false, true, true}),
             observer_.smart_proxy_routing_state_updates());
 }
 
 TEST_F(ConnectionManagerSessionTest, SetAllowLanTrafficStateNotifies) {
+  manager_.SetAllowLanTrafficState(false);
+  manager_.SetAllowLanTrafficState(true);
   manager_.SetAllowLanTrafficState(true);
 
   EXPECT_TRUE(manager_.allow_lan_traffic_enabled());
-  EXPECT_EQ((std::vector<bool>{true}),
+  EXPECT_EQ((std::vector<bool>{false, true, true}),
             observer_.allow_lan_traffic_state_updates());
 }
 

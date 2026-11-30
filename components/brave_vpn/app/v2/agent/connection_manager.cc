@@ -208,7 +208,7 @@ void ConnectionManager::SetAutoReconnectState(bool enable) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   // TODO(https://github.com/brave/brave-browser/issues/59939)
   // Persist the setting once agent-side storage exists.
-  UpdateAutoReconnectState(enable);
+  UpdateAutoReconnectState(enable, StateReportPolicy::kReportAlways);
   // A connect the user asked for during a teardown is not a retry, so the
   // setting doesn't cancel it.
   if (!enable && !connect_after_teardown_ &&
@@ -227,7 +227,7 @@ void ConnectionManager::SetSmartProxyRoutingState(bool enable) {
   // Persist the setting once agent-side storage exists.
   // TODO(https://github.com/brave/brave-browser/issues/54641)
   // Implement once there are concrete connection API stubs.
-  UpdateSmartProxyRoutingState(enable);
+  UpdateSmartProxyRoutingState(enable, StateReportPolicy::kReportAlways);
   NOTIMPLEMENTED_LOG_ONCE();
 }
 
@@ -237,7 +237,7 @@ void ConnectionManager::SetAllowLanTrafficState(bool enable) {
   // Persist the setting once agent-side storage exists.
   // TODO(https://github.com/brave/brave-browser/issues/54641)
   // Implement once there are concrete connection API stubs.
-  UpdateAllowLanTrafficState(enable);
+  UpdateAllowLanTrafficState(enable, StateReportPolicy::kReportAlways);
   NOTIMPLEMENTED_LOG_ONCE();
 }
 
@@ -265,27 +265,36 @@ void ConnectionManager::UpdateRegionSelection(
   observers_.Notify(&Observer::OnRegionSelectionChanged, *region_selection_);
 }
 
-void ConnectionManager::UpdateAutoReconnectState(bool enabled) {
+void ConnectionManager::UpdateAutoReconnectState(
+    bool enabled,
+    StateReportPolicy report_policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (auto_reconnect_enabled_ == enabled) {
+  if (report_policy == StateReportPolicy::kReportOnChange &&
+      auto_reconnect_enabled_ == enabled) {
     return;
   }
   auto_reconnect_enabled_ = enabled;
   observers_.Notify(&Observer::OnAutoReconnectStateChanged, enabled);
 }
 
-void ConnectionManager::UpdateSmartProxyRoutingState(bool enabled) {
+void ConnectionManager::UpdateSmartProxyRoutingState(
+    bool enabled,
+    StateReportPolicy report_policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (smart_proxy_routing_enabled_ == enabled) {
+  if (report_policy == StateReportPolicy::kReportOnChange &&
+      smart_proxy_routing_enabled_ == enabled) {
     return;
   }
   smart_proxy_routing_enabled_ = enabled;
   observers_.Notify(&Observer::OnSmartProxyRoutingStateChanged, enabled);
 }
 
-void ConnectionManager::UpdateAllowLanTrafficState(bool enabled) {
+void ConnectionManager::UpdateAllowLanTrafficState(
+    bool enabled,
+    StateReportPolicy report_policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (allow_lan_traffic_enabled_ == enabled) {
+  if (report_policy == StateReportPolicy::kReportOnChange &&
+      allow_lan_traffic_enabled_ == enabled) {
     return;
   }
   allow_lan_traffic_enabled_ = enabled;

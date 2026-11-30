@@ -1111,6 +1111,63 @@ TEST_F(BraveVpnServiceImplTest, AllowLanTrafficChangesNotifyObservers) {
               testing::ElementsAre(true, false));
 }
 
+// A declined request is answered with the unchanged value. Observers must hear
+// about it, so a UI that switched the setting ahead of time can undo it.
+TEST_F(BraveVpnServiceImplTest, DeclinedAutoReconnectNotifiesObservers) {
+  CreateService();
+  ConnectionStateRecorder recorder;
+  recorder.Observe(service_.get());
+  ASSERT_NO_FATAL_FAILURE(StartAgentSession());
+
+  service_->EnableAutoReconnect(true);
+  fake_agent_.FlushBrowserHostForTesting();
+  ASSERT_THAT(fake_agent_.browser_host_calls(),
+              testing::ElementsAre("SetAutoReconnectState(true)"));
+
+  ReportAgentAutoReconnectState(false);
+  recorder.FlushForTesting();
+
+  EXPECT_THAT(recorder.auto_reconnect_states(), testing::ElementsAre(false));
+  EXPECT_EQ(GetAutoReconnectState(), std::make_tuple(true, false));
+}
+
+TEST_F(BraveVpnServiceImplTest, DeclinedSmartProxyRoutingNotifiesObservers) {
+  CreateService();
+  ConnectionStateRecorder recorder;
+  recorder.Observe(service_.get());
+  ASSERT_NO_FATAL_FAILURE(StartAgentSession());
+
+  service_->EnableSmartProxyRouting(true);
+  fake_agent_.FlushBrowserHostForTesting();
+  ASSERT_THAT(fake_agent_.browser_host_calls(),
+              testing::ElementsAre("SetSmartProxyRoutingState(true)"));
+
+  ReportAgentSmartProxyRoutingState(false);
+  recorder.FlushForTesting();
+
+  EXPECT_THAT(recorder.smart_proxy_routing_states(),
+              testing::ElementsAre(false));
+  EXPECT_FALSE(GetSmartProxyRoutingState());
+}
+
+TEST_F(BraveVpnServiceImplTest, DeclinedAllowLanTrafficNotifiesObservers) {
+  CreateService();
+  ConnectionStateRecorder recorder;
+  recorder.Observe(service_.get());
+  ASSERT_NO_FATAL_FAILURE(StartAgentSession());
+
+  service_->AllowLanTraffic(true);
+  fake_agent_.FlushBrowserHostForTesting();
+  ASSERT_THAT(fake_agent_.browser_host_calls(),
+              testing::ElementsAre("SetAllowLanTrafficState(true)"));
+
+  ReportAgentAllowLanTrafficState(false);
+  recorder.FlushForTesting();
+
+  EXPECT_THAT(recorder.allow_lan_traffic_states(), testing::ElementsAre(false));
+  EXPECT_EQ(GetAllowLanTraffic(), std::make_tuple(true, false));
+}
+
 TEST_F(BraveVpnServiceImplTest, AgentActionsReachAgent) {
   CreateService();
   ASSERT_NO_FATAL_FAILURE(StartAgentSession());

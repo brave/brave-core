@@ -333,8 +333,7 @@ void BraveVpnServiceImpl::OnRegionSelectionChanged(
 void BraveVpnServiceImpl::OnAutoReconnectStateChanged(bool enabled) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(agent_state_);
-  if (agent_state_->auto_reconnect_enabled != enabled) {
-    agent_state_->auto_reconnect_enabled = enabled;
+  if (agent_state_->auto_reconnect.OnReported(enabled)) {
     NotifyAutoReconnectStateChanged(enabled);
   }
 }
@@ -342,8 +341,7 @@ void BraveVpnServiceImpl::OnAutoReconnectStateChanged(bool enabled) {
 void BraveVpnServiceImpl::OnSmartProxyRoutingStateChanged(bool enabled) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(agent_state_);
-  if (agent_state_->smart_proxy_routing_enabled != enabled) {
-    agent_state_->smart_proxy_routing_enabled = enabled;
+  if (agent_state_->smart_proxy_routing.OnReported(enabled)) {
     NotifySmartProxyRoutingStateChanged(enabled);
   }
 }
@@ -351,8 +349,7 @@ void BraveVpnServiceImpl::OnSmartProxyRoutingStateChanged(bool enabled) {
 void BraveVpnServiceImpl::OnAllowLanTrafficStateChanged(bool enabled) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(agent_state_);
-  if (agent_state_->allow_lan_traffic_enabled != enabled) {
-    agent_state_->allow_lan_traffic_enabled = enabled;
+  if (agent_state_->allow_lan_traffic.OnReported(enabled)) {
     NotifyAllowLanTrafficStateChanged(enabled);
   }
 }
