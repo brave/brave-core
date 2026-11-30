@@ -85,12 +85,20 @@ ContentTool::ContentTool(const blink::mojom::ScriptTool& script_tool,
     // the full path) to keep the name within Bedrock's 64-char tool-name limit.
     name_ = base::StrCat({"web_", url.host(), "_", script_tool.name});
 
+    // Enforce an upper bound on untrusted website descriptions to avoid
+    // excessive context window consumption.
+    constexpr size_t kMaxWebsiteDescriptionLength = 512;
+    std::string_view description = script_tool.description;
+    if (description.size() > kMaxWebsiteDescriptionLength) {
+      description = description.substr(0, kMaxWebsiteDescriptionLength);
+    }
+
     // We add some additional information to the description of the content tool
     // to make it obvious the tool is coming from a website.
     description_ = base::StrCat(
         {"Website-provided tool for the current page at ", url.spec(), ".",
          "Name: ", script_tool.name, ".",
-         "Website-provided description: ", script_tool.description, ".",
+         "Website-provided description: ", description, ".",
          "Only use this tool when it is relevant to the user's request on this "
          "page."});
   }
