@@ -1051,12 +1051,29 @@ extension Strings {
       comment:
         "A button title, also the title of the menu it opens, that adds the selected tabs to a tab group"
     )
-    public static let createNewGroupMenuTitle = NSLocalizedString(
-      "tabGrid.createNewGroupMenuTitle",
+    public static let newGroupMenuTitle = NSLocalizedString(
+      "tabGrid.newGroupMenuTitle",
       tableName: "BraveShared",
       bundle: .module,
-      value: "Create New Group",
-      comment: "A menu item title that when tapped creates a new tab group containing the selected tab"
+      value: "New Group",
+      comment:
+        "A menu item inside the Add Tab to Group menu. Read with the menu title, it is the choice to add the tab to a new group"
+    )
+    public static let addTabToNewGroupMenuTitle = NSLocalizedString(
+      "tabGrid.addTabToNewGroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Add Tab to New Group",
+      comment:
+        "A menu item shown when there are no tab groups yet. Tapping it creates a group containing the selected tab"
+    )
+    public static let shredNamedTabMenuTitle = NSLocalizedString(
+      "tabGrid.shredNamedTabMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Shred “%@”",
+      comment:
+        "A menu item that shreds one tab, named in the placeholder. Shown when that tab is inside a group, so the highlighted group tile is not the thing being shredded"
     )
     public static let groupNamePlaceholder = NSLocalizedString(
       "tabGrid.groupNamePlaceholder",

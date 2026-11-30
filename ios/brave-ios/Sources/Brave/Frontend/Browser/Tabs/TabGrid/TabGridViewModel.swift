@@ -127,6 +127,17 @@ class TabGridViewModel {
     tabManager.selectedTab
   }
 
+  /// Names the current tab when it belongs to a group. The group tile is what the grid highlights,
+  /// and the shred menu has to say which tab it shreds.
+  var shredSelectedTabMenuTitle: String {
+    guard let tab = tabManager.selectedTab, tabManager.tabGroup(for: tab) != nil else {
+      return Strings.TabGrid.shredSelectedTabButtonTitle
+    }
+    let name = tab.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !name.isEmpty else { return Strings.TabGrid.shredSelectedTabButtonTitle }
+    return String.localizedStringWithFormat(Strings.TabGrid.shredNamedTabMenuTitle, name)
+  }
+
   var hasRecentlyClosedTabs: Bool {
     !isPrivateBrowsing && RecentlyClosed.first() != nil
   }
@@ -310,7 +321,8 @@ class TabGridViewModel {
     closeTabs(Set(tabManager.tabs(in: group).map(\.id)))
   }
 
-  /// The tabs a selection covers tabs, plus every tab inside a selected group
+  /// Returns the IDs in `tabs` plus the IDs of every tab inside the groups in `groups`. Used to
+  /// expand an edit-mode selection that includes whole groups.
   func tabIDs(in groups: Set<TabGroup.ID>, plus tabs: Set<TabState.ID>) -> Set<TabState.ID> {
     var ids = tabs
     for group in tabGroups where groups.contains(group.id) {

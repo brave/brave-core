@@ -78,7 +78,11 @@ struct TabGridGroupItemView: View {
     }
     .padding(4)
     .overlay {
-      if viewModel.isVisible {
+      // In selection mode the border marks the selection. Outside of it, it marks the group that
+      // contains the current tab.
+      let showsBorder =
+        editMode?.wrappedValue == .active ? viewModel.isSelectedInEditMode : viewModel.isVisible
+      if showsBorder {
         ContainerRelativeShape().strokeBorder(
           Color(uiColor: browserColors.tabSwitcherSelectedCellBorder),
           lineWidth: 1.5
@@ -128,8 +132,10 @@ struct TabGridGroupItemView: View {
     }
     .padding(4)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(Color(braveSystemName: .containerDisabled))
-    .clipShape(.rect(cornerRadius: 12, style: .continuous))
+    .background(
+      Color(braveSystemName: .containerDisabled),
+      in: .rect(cornerRadius: 12, style: .continuous)
+    )
   }
 
   @ViewBuilder
@@ -143,7 +149,8 @@ struct TabGridGroupItemView: View {
               .aspectRatio(contentMode: .fill)
           }
         }
-        .clipShape(.rect(cornerRadius: 6, style: .continuous))
+        // 12pt container radius, inset by the 4pt padding, so the thumbnail corners stay concentric
+        .clipShape(.rect(cornerRadius: 8, style: .continuous))
     } else {
       Color.clear
     }
@@ -153,6 +160,7 @@ struct TabGridGroupItemView: View {
 class TabGridGroupCell: UICollectionViewCell {
   let model: TabGridGroupItemViewModel = .init()
   var actionHandler: ((TabGridGroupItemView.Action) -> Void)?
+  var swipeToDeleteGestureState: TabGridItemViewModel.GestureState?
   var isPrivateBrowsing: Bool = false {
     didSet {
       model.isPrivateBrowsing = isPrivateBrowsing
@@ -171,6 +179,10 @@ class TabGridGroupCell: UICollectionViewCell {
       )
     }
     .margins(.all, 0)
+
+    let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan))
+    panGesture.delegate = self
+    addGestureRecognizer(panGesture)
   }
 
   @available(*, unavailable)
@@ -181,6 +193,7 @@ class TabGridGroupCell: UICollectionViewCell {
   override func prepareForReuse() {
     super.prepareForReuse()
     model.reset()
+    swipeToDeleteGestureState = nil
   }
 
   override var isSelected: Bool {
@@ -192,5 +205,100 @@ class TabGridGroupCell: UICollectionViewCell {
   func configure(with group: TabGroup, tabs: [any TabState]) {
     model.configure(with: group, tabs: tabs)
     model.isSelectedInEditMode = isSelected
+  }
+}
+
+extension TabGridGroupCell: UIGestureRecognizerDelegate {
+  private func computedOffsetBasedOnRubberBandingResistance(
+    distance x: CGFloat,
+    constant c: CGFloat = 0.55,
+    dimension d: CGFloat
+  ) -> CGFloat {
+    (x * d * c) / (d + c * x)
+  }
+
+  private func project(
+    initialVelocity: CGFloat,
+    decelerationRate: CGFloat = UIScrollView.DecelerationRate.normal.rawValue
+  ) -> CGFloat {
+    (initialVelocity / 1000.0) * decelerationRate / (1.0 - decelerationRate)
+  }
+
+  /// Same swipe-to-close as a tab cell. Closing a group closes every tab in it.
+  @objc private func handlePan(_ pan: UIPanGestureRecognizer) {
+    switch pan.state {
+    case .began:
+      layer.zPosition = 999
+      swipeToDeleteGestureState = .init(initialCenter: center)
+      let scaleAnimator = UIViewPropertyAnimator(duration: 0.5, dampingRatio: 1)
+      scaleAnimator.addAnimations { [self] in
+        transform = .init(scaleX: 1.1, y: 1.1)
+      }
+      scaleAnimator.startAnimation()
+    case .changed:
+      guard let state = swipeToDeleteGestureState else { return }
+      let isRTL = traitCollection.layoutDirection == .rightToLeft
+      var translation = pan.translation(in: self).x
+      if isRTL {
+        translation *= -1
+      }
+      if translation > 0 {
+        translation = computedOffsetBasedOnRubberBandingResistance(
+          distance: translation,
+          dimension: bounds.width
+        )
+      }
+      center.x = state.initialCenter.x + translation
+    case .ended, .cancelled:
+      guard let state = swipeToDeleteGestureState else { return }
+      let isRTL = traitCollection.layoutDirection == .rightToLeft
+      let translation = pan.translation(in: self).x
+      let projectedEndTranslation = translation + project(initialVelocity: pan.velocity(in: self).x)
+      let willClose =
+        isRTL ? projectedEndTranslation > bounds.width : projectedEndTranslation < -bounds.width
+      let finalCenter =
+        willClose ? -(superview!.bounds.width - bounds.width) / 2 : state.initialCenter.x
+      let transformDelta = finalCenter - center.x
+      let initialVelocity = CGVector(
+        dx: transformDelta.isZero ? 0 : pan.velocity(in: self).x / transformDelta,
+        dy: 0
+      )
+      let centerAnimator = UIViewPropertyAnimator(
+        duration: 0.3,
+        timingParameters: UISpringTimingParameters(
+          dampingRatio: 1,
+          initialVelocity: initialVelocity
+        )
+      )
+      centerAnimator.isInterruptible = false
+      centerAnimator.addAnimations { [self] in
+        center.x = finalCenter
+      }
+      centerAnimator.addCompletion { [self] _ in
+        layer.zPosition = 0
+      }
+      centerAnimator.startAnimation()
+      if !willClose {
+        let scaleAnimator = UIViewPropertyAnimator(duration: 0.3, dampingRatio: 1)
+        scaleAnimator.addAnimations { [self] in
+          transform = .identity
+        }
+        scaleAnimator.startAnimation()
+        swipeToDeleteGestureState = nil
+      }
+      if willClose {
+        DispatchQueue.main.async {
+          self.actionHandler?(.closeAllTabs)
+        }
+      }
+    default:
+      break
+    }
+  }
+
+  override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+    let translation = pan.translation(in: pan.view)
+    return abs(translation.x) > abs(translation.y)
   }
 }
