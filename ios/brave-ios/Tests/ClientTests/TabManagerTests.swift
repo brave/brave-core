@@ -1031,6 +1031,36 @@ private class TabGroupChangeCounter: TabManagerDelegate {
     XCTAssertNil(manager.tabGroup(for: secondTab))
   }
 
+  func testCreateTabGroupKeepsGivenID() {
+    let tab = manager.addTestTab(isPrivate: false)
+    let id = UUID()
+
+    let group = manager.createTabGroup(id: id, title: "Group", adding: [tab])
+
+    XCTAssertEqual(group?.id, id)
+    XCTAssertEqual(manager.tabGroup(for: tab)?.id, id)
+  }
+
+  func testCreateTabGroupRejectsTakenID() {
+    let firstTab = manager.addTestTab(isPrivate: false)
+    let secondTab = manager.addTestTab(isPrivate: false)
+    let group = manager.createTabGroup(title: "Group", adding: [firstTab])!
+
+    XCTAssertNil(manager.createTabGroup(id: group.id, title: "Other", adding: [secondTab]))
+    XCTAssertEqual(manager.tabGroups.map(\.title), ["Group"])
+    XCTAssertNil(manager.tabGroup(for: secondTab))
+  }
+
+  func testCreateTabGroupKeepsTabOrder() {
+    let firstTab = manager.addTestTab(isPrivate: false)
+    let secondTab = manager.addTestTab(isPrivate: false)
+    let thirdTab = manager.addTestTab(isPrivate: false)
+
+    manager.createTabGroup(title: "Group", adding: [thirdTab, firstTab])
+
+    XCTAssertEqual(manager.allTabs.map(\.id), [firstTab.id, secondTab.id, thirdTab.id])
+  }
+
   func testPrivateTabsCannotBeGrouped() {
     let privateTab = manager.addTestTab(isPrivate: true)
 

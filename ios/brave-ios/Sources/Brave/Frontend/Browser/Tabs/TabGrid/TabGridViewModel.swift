@@ -27,6 +27,10 @@ class TabGridViewModel {
   weak var openGroupContainerView: TabGridContainerView?
   private(set) var isOpenGroupRestored = false
   private var isNamingOpenGroup = false
+  /// A new group that is open for naming. It is only created once named, so until then its tabs
+  /// stay where they were.
+  private var pendingGroup:
+    (group: TabGroup, tabIDs: Set<TabState.ID>, sourceGroupID: TabGroup.ID?)?
   private(set) var isPrivateTabsLocked: Bool = false
   var onModeSwitchComplete: (() -> Void)?
   private(set) var isSceneActive: Bool = true
@@ -273,17 +277,67 @@ class TabGridViewModel {
     }
   }
 
-  /// Creates a group with a default name out of the tabs and opens it, ready for the user to give it a name
-  func createGroup(adding tabIDs: Set<TabState.ID>) {
+  /// Opens a new group of the tabs for the user to name. Nothing is created until it is named.
+  /// - Parameter sourceGroup: The open group the tabs are moved out of, which is reopened if the
+  ///   new group is discarded
+  /// - Returns: Whether the new group was opened
+  @discardableResult
+  func startNewGroup(adding tabIDs: Set<TabState.ID>, from sourceGroup: TabGroup? = nil) -> Bool {
+    guard canGroupTabs, !currentModeTabs(with: tabIDs).isEmpty else { return false }
+    let group = TabGroup(id: UUID(), title: "")
     withAnimation {
-      guard
-        let group = tabManager.createTabGroup(
-          title: defaultGroupTitle,
-          adding: currentModeTabs(with: tabIDs)
-        )
-      else { return }
+      pendingGroup = (group, tabIDs, sourceGroup?.id)
       isNamingOpenGroup = true
-      showGroup(group)
+      isOpenGroupRestored = false
+      openGroupSourceFrame = nil
+      openGroup = group
+      updateOpenGroupItems()
+    }
+    return true
+  }
+
+  /// The new group that has not been named yet
+  var pendingGroupID: TabGroup.ID? {
+    pendingGroup?.group.id
+  }
+
+  /// Whether the group is a new one that has not been named yet
+  func isPendingGroup(_ group: TabGroup) -> Bool {
+    pendingGroupID == group.id
+  }
+
+  /// Creates the new group with the name, keeping it open
+  func createPendingGroup(named title: String) {
+    let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let pendingGroup, !title.isEmpty else { return }
+    let group = withAnimation {
+      tabManager.createTabGroup(
+        id: pendingGroup.group.id,
+        title: title,
+        adding: currentModeTabs(with: pendingGroup.tabIDs)
+      )
+    }
+    self.pendingGroup = nil
+    if group == nil {
+      closeOpenGroup()
+    } else {
+      updateOpenGroupItems()
+    }
+  }
+
+  /// Closes the new group without creating it, going back to the group its tabs were in when it
+  /// still exists
+  func discardPendingGroup() {
+    guard let pendingGroup, openGroup?.id == pendingGroup.group.id else { return }
+    withAnimation {
+      self.pendingGroup = nil
+      if let sourceGroupID = pendingGroup.sourceGroupID,
+        let sourceGroup = tabGroups.first(where: { $0.id == sourceGroupID })
+      {
+        showGroup(sourceGroup)
+      } else {
+        closeOpenGroup()
+      }
     }
   }
 
@@ -339,6 +393,7 @@ class TabGridViewModel {
   }
 
   func showGroup(_ group: TabGroup, from sourceFrame: CGRect? = nil) {
+    pendingGroup = nil
     isOpenGroupRestored = false
     openGroupSourceFrame = sourceFrame
     openGroup = group
@@ -347,6 +402,7 @@ class TabGridViewModel {
 
   func closeOpenGroup() {
     isNamingOpenGroup = false
+    pendingGroup = nil
     openGroupSourceFrame = nil
     isOpenGroupRestored = false
     openGroup = nil
@@ -369,6 +425,17 @@ class TabGridViewModel {
 
   private func updateOpenGroupItems() {
     guard let group = openGroup else { return }
+    if let pendingGroup, pendingGroup.group.id == group.id {
+      let groupTabs = tabs.filter { pendingGroup.tabIDs.contains($0.id) }
+      guard !groupTabs.isEmpty else {
+        // The tabs are gone, e.g. they were closed
+        closeOpenGroup()
+        return
+      }
+      openGroupTitle = ""
+      openGroupItems = groupTabs.map { TabGridItem.tab($0) }
+      return
+    }
     guard let currentGroup = tabManager.tabGroups.first(where: { $0 == group }) else {
       // The group is gone, e.g. its last tab was closed or it was ungrouped
       closeOpenGroup()
@@ -378,19 +445,6 @@ class TabGridViewModel {
     openGroup = currentGroup
     openGroupTitle = currentGroup.title
     openGroupItems = tabManager.tabs(in: currentGroup).map { TabGridItem.tab($0) }
-  }
-
-  /// The name given to a new group when the user doesn't provide one
-  var defaultGroupTitle: String {
-    let existingTitles = Set(tabManager.tabGroups.map(\.title))
-    var number = tabManager.tabGroups.count + 1
-    var title = String.localizedStringWithFormat(Strings.TabGrid.defaultGroupTitleFormat, number)
-    // Closing groups leaves gaps, so the next number may already be taken
-    while existingTitles.contains(title) {
-      number += 1
-      title = String.localizedStringWithFormat(Strings.TabGrid.defaultGroupTitleFormat, number)
-    }
-    return title
   }
 
   /// The given tabs in tab order

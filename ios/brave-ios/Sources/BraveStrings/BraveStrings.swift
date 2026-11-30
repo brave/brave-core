@@ -1082,13 +1082,6 @@ extension Strings {
       value: "Enter group name",
       comment: "The placeholder of the text field used to name a new tab group"
     )
-    public static let defaultGroupTitleFormat = NSLocalizedString(
-      "tabGrid.defaultGroupTitleFormat",
-      tableName: "BraveShared",
-      bundle: .module,
-      value: "Group %lld",
-      comment: "The name given to a new tab group when the user doesn't provide one e.g. 'Group 2'"
-    )
     public static let moveToGroupMenuTitle = NSLocalizedString(
       "tabGrid.moveToGroupMenuTitle",
       tableName: "BraveShared",

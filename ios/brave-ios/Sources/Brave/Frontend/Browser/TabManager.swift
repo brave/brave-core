@@ -1820,13 +1820,18 @@ extension TabManager {
   }
 
   /// Creates a group out of the given tabs, moving them out of any group they are in.
-  /// - Returns: The new group, or nil if none of the tabs can be grouped.
+  /// - Parameter id: The id of a group that was shown before it was created
+  /// - Returns: The new group, or nil if none of the tabs can be grouped or the id is taken.
   @discardableResult
-  func createTabGroup(title: String, adding tabs: [any TabState]) -> TabGroup? {
+  func createTabGroup(
+    id: TabGroup.ID = UUID(),
+    title: String,
+    adding tabs: [any TabState]
+  ) -> TabGroup? {
     let tabs = groupableTabs(from: tabs)
-    guard !tabs.isEmpty else { return nil }
+    guard !tabs.isEmpty, !tabGroups.contains(where: { $0.id == id }) else { return nil }
 
-    let group = TabGroup(id: UUID(), title: title)
+    let group = TabGroup(id: id, title: title)
     tabGroups.append(group)
     assign(tabs, to: group)
     SessionTabGroup.create(

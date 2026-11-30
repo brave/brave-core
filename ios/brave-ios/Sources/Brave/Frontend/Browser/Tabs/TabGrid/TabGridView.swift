@@ -68,6 +68,9 @@ struct TabGridView: View {
   @State private var editMode: EditMode = .inactive
   @State private var selectedTabs: Set<TabState.ID> = []
   @State private var selectedGroups: Set<TabGroup.ID> = []
+  /// The selection cleared by starting a new group, given back if the group is not created
+  @State private var selectionBeforeNewGroup:
+    (editMode: EditMode, tabs: Set<TabState.ID>, groups: Set<TabGroup.ID>)?
 
   /// Tabs the selection will close or shred. A selected group stands for every tab in it.
   private var selectedTabIDs: Set<TabState.ID> {
@@ -246,6 +249,11 @@ struct TabGridView: View {
         insets.bottom = $0
       }
       .contentShape(.rect)  // Dont trigger background tap from tapping empty area
+    }
+    .onChange(of: viewModel.pendingGroupID) { pendingGroupID, newPendingGroupID in
+      if let pendingGroupID, newPendingGroupID == nil {
+        newGroupStoppedPending(pendingGroupID)
+      }
     }
     .onChange(of: viewModel.isSearching) { oldValue, newValue in
       // Reset the bottom inset since we hide the footer when searching
@@ -678,10 +686,25 @@ struct TabGridView: View {
     viewModel.addTabs(tabIDs, to: group)
   }
 
-  /// Creates a group of the tabs, which is then opened for the user to name
+  /// Opens a new group of the tabs for the user to name. It is only created once named.
   private func createGroup(adding tabIDs: Set<TabState.ID>) {
+    let selection = (editMode: editMode, tabs: selectedTabs, groups: selectedGroups)
+    guard viewModel.startNewGroup(adding: tabIDs) else { return }
+    selectionBeforeNewGroup = selection
     clearSelection()
-    viewModel.createGroup(adding: tabIDs)
+  }
+
+  /// Gives back the selection that starting a new group cleared, unless the group was created
+  private func newGroupStoppedPending(_ groupID: TabGroup.ID) {
+    guard let selection = selectionBeforeNewGroup else { return }
+    selectionBeforeNewGroup = nil
+    // A created group stays open
+    guard viewModel.openGroup?.id != groupID else { return }
+    withAnimation {
+      editMode = selection.editMode
+      selectedTabs = selection.tabs.intersection(viewModel.items.flatMap(\.tabs).map(\.id))
+      selectedGroups = selection.groups.intersection(viewModel.tabGroups.map(\.id))
+    }
   }
 
   private func contextMenu(for tabs: [any TabState]) -> UIMenu? {

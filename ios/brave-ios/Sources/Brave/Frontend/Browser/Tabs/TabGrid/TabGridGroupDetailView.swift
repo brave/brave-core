@@ -10,6 +10,13 @@ import Strings
 import SwiftUI
 import Web
 
+/// A group's selection, kept while a new group started from it is named
+struct TabGroupSelection {
+  var groupID: TabGroup.ID
+  var editMode: EditMode
+  var tabs: Set<TabState.ID>
+}
+
 /// Shows the tabs of a single group on top of the tab grid
 struct TabGroupDetailView: View {
   var viewModel: TabGridViewModel
@@ -31,6 +38,8 @@ struct TabGroupDetailView: View {
   @State private var isShredAlertPresented = false
   @State private var isShredAnimationVisible = false
   @State private var activeShredMode: ActiveShredMode?
+  /// The selection given back if tabs moved to a new group return because it is not created
+  @State private var selectionBeforeNewGroup: TabGroupSelection?
 
   private enum ActiveShredMode: Equatable {
     case selectedTab
@@ -163,6 +172,12 @@ struct TabGroupDetailView: View {
       // The tray is already open when tabs are moved into a new group, so appear does not run again
       if viewModel.consumeNamingRequest() {
         startNaming()
+      } else if let selection = selectionBeforeNewGroup, selection.groupID == group.id {
+        selectionBeforeNewGroup = nil
+        editMode = selection.editMode
+        selectedTabs = selection.tabs.intersection(
+          viewModel.openGroupItems.flatMap(\.tabs).map(\.id)
+        )
       }
     }
     .onChange(of: viewModel.openGroupTitle) {
@@ -177,6 +192,7 @@ struct TabGroupDetailView: View {
         if discardTitleEdit {
           discardTitleEdit = false
           title = viewModel.openGroupTitle
+          viewModel.discardPendingGroup()
         } else {
           commitTitle()
         }
@@ -301,6 +317,8 @@ struct TabGroupDetailView: View {
   private func collapse() {
     guard phase != .shrinking else { return }
     commitTitle()
+    // A discarded new group may have reopened the group its tabs came from
+    guard viewModel.openGroup?.id == group.id else { return }
     gridAnimationsEnabled = false
     withAnimation(.bloomAnimation) {
       phase = .shrinking
@@ -315,9 +333,18 @@ struct TabGroupDetailView: View {
     isEditingTitle = true
   }
 
+  /// Renames the group, or creates a new one with the name. A new group left without a name is
+  /// closed without being created.
   private func commitTitle() {
     let newTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-    if newTitle.isEmpty {
+    if viewModel.isPendingGroup(group) {
+      if newTitle.isEmpty {
+        viewModel.discardPendingGroup()
+      } else {
+        viewModel.createPendingGroup(named: newTitle)
+        title = newTitle
+      }
+    } else if newTitle.isEmpty {
       title = viewModel.openGroupTitle
     } else {
       viewModel.renameGroup(group, to: newTitle)
@@ -591,6 +618,7 @@ struct TabGroupDetailView: View {
           title = viewModel.openGroupTitle
           isTitleFocused = false
           isEditingTitle = false
+          viewModel.discardPendingGroup()
         } label: {
           Label(Strings.CancelString, braveSystemImage: "leo.close")
             .labelStyle(.titleOnly)
@@ -598,7 +626,7 @@ struct TabGroupDetailView: View {
         .plainHeaderIconButtonStyle()
       }
     } else {
-      Text(viewModel.openGroupTitle)
+      Text((viewModel.openGroup ?? group).title)
         .lineLimit(1)
         .accessibilityAddTraits(.isHeader)
     }
@@ -710,13 +738,16 @@ struct TabGroupDetailView: View {
     viewModel.addTabs(tabIDs, to: otherGroup)
   }
 
-  /// Moves the tabs into a new group, which is then opened for the user to name
+  /// Opens a new group of the tabs for the user to name. The tabs only move once it is named, and
+  /// this group reopens with its selection if the new group is discarded.
   private func moveToNewGroup(adding tabIDs: Set<TabState.ID>) {
+    let selection = TabGroupSelection(groupID: group.id, editMode: editMode, tabs: selectedTabs)
+    guard viewModel.startNewGroup(adding: tabIDs, from: group) else { return }
+    selectionBeforeNewGroup = selection
     withAnimation {
       editMode = .inactive
       selectedTabs = []
     }
-    viewModel.createGroup(adding: tabIDs)
   }
 }
 
