@@ -3754,6 +3754,12 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_BRAVE_EXTENSIONS_MENU_SETTINGS" desc="Row in the extensions menu sheet that opens the extensions settings.">
       Extensions settings
     </message>
+    <message name="IDS_BRAVE_EXTENSIONS_POPUP_SETTINGS" desc="Content description of the button in an extension's popup sheet that opens the extension's settings page.">
+      Extension settings
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_POPUP_CANT_RUN" desc="Snackbar shown when the user taps an extension in the extensions menu sheet that can't run on the current page.">
+      <ph name="EXTENSION_NAME">%1$s<ex>Dark Reader</ex></ph> can't run on this page
+    </message>
     <message name="IDS_BRAVE_SHRED_DATA_DIALOG_OK_BUTTON_TEXT" desc="Shred data confirmation dialog OK button text">
       Shred data
     </message>

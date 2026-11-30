@@ -702,6 +702,11 @@ if (enable_extensions_core) {
     "//extensions/common:common_constants",
     "//extensions/common:extension_features",
   ]
+
+  if (is_android) {
+    brave_chrome_browser_deps +=
+        [ "//brave/browser/ui/android/extensions:chromium_impl" ]
+  }
 }
 
 if (enable_brave_wayback_machine) {

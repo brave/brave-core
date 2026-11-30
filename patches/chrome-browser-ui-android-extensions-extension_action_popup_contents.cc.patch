@@ -1,0 +1,27 @@
+diff --git a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
+index d26cb84ce48cc9aee3effd248d5a6a3745aa0d3a..19731d40ca642ccd2bf97749c29c5ec130fbcb45 100644
+--- a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
++++ b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
+@@ -22,6 +22,11 @@
+ // Must come after all headers that specialize FromJniType() / ToJniType().
+ #include "chrome/browser/ui/android/extensions/jni_headers/ExtensionActionPopupContents_jni.h"
+ 
++namespace extensions {
++void MaybeApplyBravePopupSheetBounds(
++    content::RenderFrameHost* render_frame_host);
++}  // namespace extensions
++
+ using base::android::AttachCurrentThread;
+ using base::android::JavaRef;
+ using base::android::ScopedJavaLocalRef;
+@@ -153,7 +158,10 @@ void ExtensionActionPopupContents::LoadInitialPage() {
+ 
+ void ExtensionActionPopupContents::SetUpNewMainFrame(
+     RenderFrameHost* render_frame_host) {
++  [&]() -> void {
+   render_frame_host->GetView()->EnableAutoResize(kMinSize, kMaxSize);
++  }();
++  MaybeApplyBravePopupSheetBounds(render_frame_host);
+ }
+ 
+ void ExtensionActionPopupContents::HandleCloseExtensionHost(
