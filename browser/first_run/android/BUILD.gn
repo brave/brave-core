@@ -85,6 +85,7 @@ android_resources("java_resources") {
     "java/res/values-sw600dp-h700dp-port/dimens.xml",
     "java/res/values-sw600dp-h800dp-port/dimens.xml",
     "java/res/values-sw600dp-h900dp-port/dimens.xml",
+    "java/res/values-sw600dp-port/dimens.xml",
     "java/res/values/colors.xml",
     "java/res/values/dimens.xml",
   ]

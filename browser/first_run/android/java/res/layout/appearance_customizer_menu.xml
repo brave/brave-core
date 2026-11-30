@@ -8,7 +8,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingHorizontal="16dp">
+    android:paddingHorizontal="@dimen/appearance_customizer_step_horizontal_padding">
 
     <ImageView
         android:id="@+id/appearance_customizer_preview"
