@@ -2181,7 +2181,14 @@ public class BrowserViewController: UIViewController {
     }
   }
 
-  func openURLInNewTab(_ url: URL?, isPrivate: Bool = false, isPrivileged: Bool) {
+  /// - Parameter group: A group for the tab to join, when it can. Otherwise the tab opens outside of
+  ///   any group.
+  func openURLInNewTab(
+    _ url: URL?,
+    isPrivate: Bool = false,
+    isPrivileged: Bool,
+    in group: TabGroup? = nil
+  ) {
     dismissSearchInput()
 
     if let selectedTab = tabManager.selectedTab {
@@ -2204,7 +2211,10 @@ public class BrowserViewController: UIViewController {
       request = nil
     }
 
-    tabManager.addTabAndSelect(request, isPrivate: isPrivate)
+    let addedToGroup = group.flatMap { tabManager.addTabAndSelect(request, in: $0) } != nil
+    if !addedToGroup {
+      tabManager.addTabAndSelect(request, isPrivate: isPrivate)
+    }
 
     updateScreenTimeUrl(url)
   }
@@ -2220,16 +2230,10 @@ public class BrowserViewController: UIViewController {
       popToBVC()
     }
 
-    if joinsSelectedTabGroup, !isPrivate, tabManager.canGroupTabsForCurrentMode,
-      let selectedTab = tabManager.selectedTab, let group = tabManager.tabGroup(for: selectedTab)
-    {
-      dismissSearchInput()
-      screenshotHelper.takeScreenshot(selectedTab)
-      tabManager.addTabAndSelect(in: group)
-      updateScreenTimeUrl(nil)
-    } else {
-      openURLInNewTab(nil, isPrivate: isPrivate, isPrivileged: true)
-    }
+    let selectedTabGroup =
+      joinsSelectedTabGroup && !isPrivate
+      ? tabManager.selectedTab.flatMap { tabManager.tabGroup(for: $0) } : nil
+    openURLInNewTab(nil, isPrivate: isPrivate, isPrivileged: true, in: selectedTabGroup)
     let freshTab = tabManager.selectedTab
 
     // Focus field only if requested and background images are not supported

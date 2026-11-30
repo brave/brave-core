@@ -1869,12 +1869,15 @@ extension TabManager {
   /// Adds a new tab right after the last tab of the group, and selects it. The tab joins the group
   /// as it's created, so it is never seen outside of it.
   @discardableResult
-  @MainActor func addTabAndSelect(in group: TabGroup) -> (any TabState)? {
+  @MainActor func addTabAndSelect(
+    _ request: URLRequest? = nil,
+    in group: TabGroup
+  ) -> (any TabState)? {
     guard canGroupTabsForCurrentMode, tabGroups.contains(group) else { return nil }
 
     let tabID = UUID()
     groupIDsByTabID[tabID] = group.id
-    let tab = addTab(afterTab: tabs(in: group).last, id: tabID, isPrivate: false)
+    let tab = addTab(request, afterTab: tabs(in: group).last, id: tabID, isPrivate: false)
     SessionTabGroup.add(tabIds: [tab.id], toGroup: group.id)
     selectTab(tab)
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
