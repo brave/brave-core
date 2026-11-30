@@ -63,9 +63,7 @@ class DigitalGoodsAPIBrowserTest : public PlatformBrowserTest,
   net::EmbeddedTestServer https_server_;
 };
 
-// The API is unavailable in /1 variation even though it should be available.
-// Disabling for now. TODO(https://github.com/brave/brave-browser/issues/37883)
-IN_PROC_BROWSER_TEST_P(DigitalGoodsAPIBrowserTest, DISABLED_DigitalGoods) {
+IN_PROC_BROWSER_TEST_P(DigitalGoodsAPIBrowserTest, DigitalGoods) {
   const GURL url = https_server_.GetURL("/simple.html");
   ASSERT_TRUE(content::NavigateToURL(web_contents(), url));
 
@@ -85,4 +83,10 @@ IN_PROC_BROWSER_TEST_P(DigitalGoodsAPIBrowserTest, DISABLED_DigitalGoods) {
 
 INSTANTIATE_TEST_SUITE_P(DigitalGoodsAPIBrowserTest,
                          DigitalGoodsAPIBrowserTest,
-                         ::testing::Bool());
+                         ::testing::Values(false));
+
+// TODO(https://github.com/brave/brave-browser/issues/37883): The API remains
+// unavailable with the Blink switch enabled.
+INSTANTIATE_TEST_SUITE_P(DISABLED_WithBlinkSwitch,
+                         DigitalGoodsAPIBrowserTest,
+                         ::testing::Values(true));
