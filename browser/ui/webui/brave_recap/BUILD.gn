@@ -3,8 +3,6 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-assert(!is_android)
-
 source_set("brave_recap") {
   sources = [
     "brave_recap_ui.cc",
@@ -30,10 +28,11 @@ source_set("brave_recap") {
   ]
 }
 
-source_set("browser_tests") {
-  testonly = true
+if (!is_android) {
+  source_set("browser_tests") {
+    testonly = true
 
-  sources = [ "brave_recap_ui_browsertest.cc" ]
+    sources = [ "brave_recap_ui_browsertest.cc" ]
 
   deps = [
     "//base",
@@ -54,5 +53,6 @@ source_set("browser_tests") {
     "//url",
   ]
 
-  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  }
 }
