@@ -86,7 +86,6 @@ android_test_exception_deps = [
   "//brave/components/de_amp/browser/test:browser_tests",
   "//brave/components/extension_malware_blocklist/browser",
   "//brave/renderer/skus:browser_tests",
-  "//brave/renderer/test:browser_tests",
   "//chrome/browser/profiles/keep_alive:test_support",
   "//chrome/browser/ui/views/translate",
   "//chrome/browser/web_applications",
