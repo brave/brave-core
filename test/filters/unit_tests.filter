@@ -1107,6 +1107,18 @@
 # This test fails because we disable kSegmentationPlatformFeature
 -SegmentationPlatformServiceFactoryTest.TestTipsNotificationsRanker
 
+# These tests fail because we override
+# ChromeMetricsServiceClient::RegisterMetricsServiceProviders() and
+# RegisterUKMProviders() to do nothing (see chromium_src/chrome/browser/metrics/
+# chrome_metrics_service_client.cc), so the provider counts they expect are never
+# reached on any platform. Brave-side coverage lives in
+# ChromeMetricsServiceClientTest.BraveTestRegisterUKMProviders and
+# BraveRegisterMetricsServiceProviders, in the chromium_src override of the
+# upstream test file. Chromium does not disable these tests. No upstream
+# flakiness data is available (is_upstream_flake.py returned no_data).
+-ChromeMetricsServiceClientTest.TestRegisterMetricsServiceProviders
+-ChromeMetricsServiceClientTest.TestRegisterUKMProviders
+
 # Tests below this point have not been diagnosed or had issues created yet.
 -AboutFlagsHistogramTest.*
 -AboutFlagsTest.EveryFlagHasMetadata
