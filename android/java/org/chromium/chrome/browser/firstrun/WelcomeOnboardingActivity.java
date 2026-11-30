@@ -115,10 +115,14 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     private PageBounceAnimator mPageBounceAnimator;
 
+    // Blocks a second launch from a quick double tap on Customize.
+    private boolean mAppearanceCustomizerOpen;
+
     private final ActivityResultLauncher<Intent> mAppearanceCustomizerLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.StartActivityForResult(),
                     result -> {
+                        mAppearanceCustomizerOpen = false;
                         if (result.getResultCode() == RESULT_OK) {
                             showStepAfterAppearanceCustomizer();
                         }
@@ -359,6 +363,11 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
                 // The logo stays on screen in this layout, so put it straight into its
                 // post-animation state instead of replaying the animation.
                 restoreBraveSplashEndState();
+            }
+            // The appearance customizer can move the restored page past the last step.
+            if (mRestoredPageIndex >= stepAdapter.getItemCount()) {
+                finalStep();
+                return;
             }
             mOnboardingPager.setCurrentItem(mRestoredPageIndex, false);
             mOnboardingPager.setVisibility(View.VISIBLE);
@@ -622,6 +631,10 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void onOpenAppearanceCustomizer() {
+        if (mAppearanceCustomizerOpen) {
+            return;
+        }
+        mAppearanceCustomizerOpen = true;
         mAppearanceCustomizerLauncher.launch(
                 new Intent(this, BraveAppearanceCustomizerActivity.class));
     }
