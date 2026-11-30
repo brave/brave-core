@@ -323,6 +323,23 @@ public class BraveCollapsedUrlChipMediatorTest {
     }
 
     @Test
+    public void testFullscreenUnpinsControls() {
+        // FullscreenManager owns the control visibility during fullscreen video; the
+        // persistent-show token must be released there and reacquired after.
+        mUrlSpecRef.set("http://example.com/");
+        mMediator.onUrlSpecChanged();
+        assertTrue(mDelegate.mLastPinned);
+
+        mFullscreenRef.set(Boolean.TRUE);
+        mMediator.onFullscreenChanged();
+        assertFalse(mDelegate.mLastPinned);
+
+        mFullscreenRef.set(Boolean.FALSE);
+        mMediator.onFullscreenChanged();
+        assertTrue(mDelegate.mLastPinned);
+    }
+
+    @Test
     public void testMixedContentPinsControlsAndWithholdsChip() {
         // Passive mixed content downgrades an https page to WARNING.
         mSecurityLevelRef.set(ConnectionSecurityLevel.WARNING);

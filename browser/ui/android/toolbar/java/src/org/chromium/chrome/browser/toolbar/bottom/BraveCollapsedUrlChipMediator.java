@@ -155,6 +155,7 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
         // round-trip, so it must not run on every scroll-offset callback.
         boolean insecureContent;
         boolean specChanged;
+        boolean eligible = false;
         if (mLastInsecureContent != null
                 && Objects.equals(spec, mLastUrlSpec)
                 && Objects.equals(level, mLastSecurityLevel)) {
@@ -164,13 +165,17 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
             specChanged = !Objects.equals(spec, mLastUrlSpec);
             mLastUrlSpec = spec;
             mLastSecurityLevel = level;
+            // Single GURL parse per change: GURL construction is a JNI round-trip, so the
+            // eligibility and scheme checks below share one parsed URL.
+            GURL url = spec != null && !spec.isEmpty() ? new GURL(spec) : null;
+            eligible = isEligibleUrl(url);
             // Only web pages (http/https) are pinned: a non-SECURE level on internal pages
             // (chrome://, about:blank, file://, data:) carries no spoofable identity and must
             // not disable the normal scroll-hiding UX there.
             insecureContent =
                     spec != null
-                            && (isNonSecureUrlSpec(spec)
-                                    || (isEligibleUrlSpec(spec) && isInsecureSecurityLevel(level)));
+                            && (isNonSecureUrl(url)
+                                    || (eligible && isInsecureSecurityLevel(level)));
         }
         // Recompute text when the spec or the page's security state changed; also force the
         // first update so the delegate never inherits stale text from a previous mediator
@@ -180,13 +185,18 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
                 || insecureContent != mLastInsecureContent) {
             mLastInsecureContent = insecureContent;
             mLastChipText = null;
-            if (spec != null && isEligibleUrlSpec(spec) && !insecureContent) {
+            if (spec != null && eligible && !insecureContent) {
                 mLastChipText = mTextFormatter.apply(spec);
             }
             mDelegate.setChipText(mLastChipText);
         }
+        // Fullscreen pages are never pinned: FullscreenManager owns the control visibility
+        // during fullscreen video, and a held persistent-show token must not fight it.
         updatePinnedControls(
-                spec != null && insecureContent && Boolean.TRUE.equals(mEnabledSupplier.get()));
+                spec != null
+                        && insecureContent
+                        && !Boolean.TRUE.equals(mFullscreenSupplier.get())
+                        && Boolean.TRUE.equals(mEnabledSupplier.get()));
         updateChipDisplay();
     }
 
@@ -202,8 +212,9 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
 
     /**
      * Pins the browser controls visible for the lifetime of a non-secure page, so the omnibox (with
-     * its own security indicator) stays on screen instead of the chip replacing it. Token churn is
-     * avoided by only propagating state changes.
+     * its own security indicator) stays on screen instead of the chip replacing it. Fullscreen
+     * video is excluded ({@code FullscreenManager} owns the controls there). Token churn is avoided
+     * by only propagating state changes.
      */
     private void updatePinnedControls(boolean pinned) {
         if (pinned == mLastPinned) return;
@@ -235,9 +246,12 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
      * (userinfo stripped), so "http://example.com@evil.com/" resolves to evil.com.
      */
     static boolean isEligibleUrlSpec(@Nullable String spec) {
-        if (spec == null || spec.isEmpty()) return false;
-        GURL url = new GURL(spec);
-        if (GURL.isEmptyOrInvalid(url)) return false;
+        return spec != null && !spec.isEmpty() && isEligibleUrl(new GURL(spec));
+    }
+
+    /** GURL-based form of {@link #isEligibleUrlSpec}; lets callers share a single parse. */
+    static boolean isEligibleUrl(@Nullable GURL url) {
+        if (url == null || GURL.isEmptyOrInvalid(url)) return false;
         String scheme = url.getScheme();
         if (!"http".equals(scheme) && !"https".equals(scheme)) return false;
         String host = url.getHost();
@@ -250,9 +264,12 @@ class BraveCollapsedUrlChipMediator implements BrowserControlsStateProvider.Obse
      * omnibox stays as the identity surface.
      */
     static boolean isNonSecureUrlSpec(@Nullable String spec) {
-        if (spec == null || spec.isEmpty()) return false;
-        GURL url = new GURL(spec);
-        if (GURL.isEmptyOrInvalid(url)) return false;
+        return spec != null && !spec.isEmpty() && isNonSecureUrl(new GURL(spec));
+    }
+
+    /** GURL-based form of {@link #isNonSecureUrlSpec}; lets callers share a single parse. */
+    static boolean isNonSecureUrl(@Nullable GURL url) {
+        if (url == null || GURL.isEmptyOrInvalid(url)) return false;
         return "http".equals(url.getScheme());
     }
 
