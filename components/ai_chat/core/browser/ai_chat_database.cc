@@ -101,14 +101,14 @@ void BindModifiedTime(sql::Statement& statement, int index, base::Time time) {
 // Reads the result of a query for one row's modified_time. Returns nullopt
 // when the query fails, and the null time when there is no such row.
 std::optional<base::Time> ReadModifiedTime(sql::Statement& statement) {
-  if (!statement.Step()) {
-    if (!statement.Succeeded()) {
-      return std::nullopt;
-    }
-    return base::Time();
+  if (statement.Step()) {
+    // A NULL column reads as 0, which is the null time.
+    return statement.ColumnTime(0);
   }
-  // A NULL column reads as 0, which is the null time.
-  return statement.ColumnTime(0);
+  if (!statement.Succeeded()) {
+    return std::nullopt;
+  }
+  return base::Time();
 }
 
 bool MigrateFrom1To2(sql::Database* db) {

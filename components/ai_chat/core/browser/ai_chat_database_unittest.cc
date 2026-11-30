@@ -90,6 +90,15 @@ mojom::ConversationTurnPtr CreateQueryEntry(std::string_view uuid) {
   return entry;
 }
 
+// One page's content, attached to the entry "entry-1".
+std::vector<mojom::AssociatedContentPtr> CreatePageContent() {
+  std::vector<mojom::AssociatedContentPtr> content;
+  content.push_back(mojom::AssociatedContent::New(
+      "ac-1", mojom::ContentType::PageContent, "page title", 1,
+      GURL("https://example.com"), 50, "entry-1", false));
+  return content;
+}
+
 std::vector<mojom::UploadedFilePtr> CreateUploadedFile() {
   std::vector<mojom::UploadedFilePtr> files;
   files.push_back(
@@ -1999,14 +2008,8 @@ TEST_F(AIChatDatabaseSyncTest,
     auto conversation = mojom::Conversation::New();
     conversation->uuid = "conv";
     conversation->title = "Original";
-    auto entry = mojom::ConversationTurn::New();
-    entry->uuid = "entry-1";
-    entry->character_type = mojom::CharacterType::HUMAN;
-    entry->action_type = mojom::ActionType::QUERY;
-    entry->text = "Hello";
-    entry->created_time = base::Time::Now();
-    ASSERT_TRUE(
-        db_->AddConversation(std::move(conversation), {}, std::move(entry)));
+    ASSERT_TRUE(db_->AddConversation(std::move(conversation), {},
+                                     CreateQueryEntry("entry-1")));
   }
 
   // Upsert remote metadata for the same uuid with a changed title/tokens.
@@ -2242,14 +2245,8 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteEntryKeepsExistingConversation) {
   ASSERT_TRUE(db_->ApplyRemoteConversationMetadata(std::move(conversation),
                                                    base::Time()));
 
-  auto entry = mojom::ConversationTurn::New();
-  entry->uuid = "entry-1";
-  entry->character_type = mojom::CharacterType::HUMAN;
-  entry->action_type = mojom::ActionType::QUERY;
-  entry->text = "Hello";
-  entry->created_time = base::Time::Now();
-  EXPECT_TRUE(
-      db_->ApplyRemoteEntry("conv", std::move(entry), base::Time(), {}, {}));
+  EXPECT_TRUE(db_->ApplyRemoteEntry("conv", CreateQueryEntry("entry-1"),
+                                    base::Time(), {}, {}));
 
   // The stub insert must not overwrite metadata that already arrived.
   auto conversations = db_->GetAllConversations();
@@ -2265,14 +2262,8 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteConversationMetadataFillsInStub) {
   // Records can arrive in either order: an entry first leaves a hidden stub
   // row that the metadata record then fills in and lists, without disturbing
   // the entry.
-  auto entry = mojom::ConversationTurn::New();
-  entry->uuid = "entry-1";
-  entry->character_type = mojom::CharacterType::HUMAN;
-  entry->action_type = mojom::ActionType::QUERY;
-  entry->text = "Hello";
-  entry->created_time = base::Time::Now();
-  ASSERT_TRUE(
-      db_->ApplyRemoteEntry("conv", std::move(entry), base::Time(), {}, {}));
+  ASSERT_TRUE(db_->ApplyRemoteEntry("conv", CreateQueryEntry("entry-1"),
+                                    base::Time(), {}, {}));
   ASSERT_TRUE(db_->GetAllConversations().empty());
 
   auto conversation = mojom::Conversation::New();
@@ -2294,13 +2285,6 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteConversationMetadataFillsInStub) {
 }
 
 TEST_F(AIChatDatabaseSyncTest, ApplyRemoteEntryPersistsAssociatedContent) {
-  auto entry = mojom::ConversationTurn::New();
-  entry->uuid = "entry-1";
-  entry->character_type = mojom::CharacterType::HUMAN;
-  entry->action_type = mojom::ActionType::QUERY;
-  entry->text = "With content";
-  entry->created_time = base::Time::Now();
-
   std::vector<mojom::AssociatedContentPtr> associated_content;
   auto content = mojom::AssociatedContent::New();
   content->uuid = "ac-1";
@@ -2311,8 +2295,8 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteEntryPersistsAssociatedContent) {
   associated_content.push_back(std::move(content));
   std::vector<std::string> contents = {"page text"};
 
-  EXPECT_TRUE(db_->ApplyRemoteEntry("conv", std::move(entry), base::Time(),
-                                    std::move(associated_content),
+  EXPECT_TRUE(db_->ApplyRemoteEntry("conv", CreateQueryEntry("entry-1"),
+                                    base::Time(), std::move(associated_content),
                                     std::move(contents)));
 
   auto data = db_->GetConversationData("conv");
@@ -2327,12 +2311,7 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteEntryKeepsWorkspaceContent) {
   // Sync never carries Workspace content, so a remote entry can't include it.
   // Replacing the entry must keep this device's Workspace rows while still
   // replacing the synced content.
-  auto entry = mojom::ConversationTurn::New();
-  entry->uuid = "entry-1";
-  entry->character_type = mojom::CharacterType::HUMAN;
-  entry->action_type = mojom::ActionType::QUERY;
-  entry->text = "With content";
-  entry->created_time = base::Time::Now();
+  auto entry = CreateQueryEntry("entry-1");
 
   auto make_content = [](std::string_view uuid, mojom::ContentType type,
                          std::string_view url) {
@@ -2439,25 +2418,16 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteEntryKeepsOriginatingThreads) {
 }
 
 TEST_F(AIChatDatabaseSyncTest, GetConversationUuidForEntry) {
-  auto make_entry = [](std::string_view uuid) {
-    auto entry = mojom::ConversationTurn::New();
-    entry->uuid = std::string(uuid);
-    entry->character_type = mojom::CharacterType::HUMAN;
-    entry->action_type = mojom::ActionType::QUERY;
-    entry->text = "Hello";
-    entry->created_time = base::Time::Now();
-    return entry;
-  };
-
   auto conv_a = mojom::Conversation::New();
   conv_a->uuid = "conv-a";
+  ASSERT_TRUE(db_->AddConversation(std::move(conv_a), {},
+                                   CreateQueryEntry("entry-a1")));
   ASSERT_TRUE(
-      db_->AddConversation(std::move(conv_a), {}, make_entry("entry-a1")));
-  ASSERT_TRUE(db_->AddConversationEntry("conv-a", make_entry("entry-a2")));
+      db_->AddConversationEntry("conv-a", CreateQueryEntry("entry-a2")));
   auto conv_b = mojom::Conversation::New();
   conv_b->uuid = "conv-b";
-  ASSERT_TRUE(
-      db_->AddConversation(std::move(conv_b), {}, make_entry("entry-b1")));
+  ASSERT_TRUE(db_->AddConversation(std::move(conv_b), {},
+                                   CreateQueryEntry("entry-b1")));
 
   EXPECT_EQ(db_->GetConversationUuidForEntry("entry-a1"), "conv-a");
   EXPECT_EQ(db_->GetConversationUuidForEntry("entry-a2"), "conv-a");
@@ -2526,16 +2496,9 @@ TEST_F(AIChatDatabaseSyncTest, AddConversationEntrySetsModifiedTime) {
 }
 
 TEST_F(AIChatDatabaseSyncTest, AssociatedContentChangesSetEntryModifiedTime) {
-  auto make_content = [] {
-    std::vector<mojom::AssociatedContentPtr> content;
-    content.push_back(mojom::AssociatedContent::New(
-        "ac-1", mojom::ContentType::PageContent, "page title", 1,
-        GURL("https://example.com"), 50, "entry-1", false));
-    return content;
-  };
   auto conversation = mojom::Conversation::New();
   conversation->uuid = "conv";
-  conversation->associated_content = make_content();
+  conversation->associated_content = CreatePageContent();
   ASSERT_TRUE(db_->AddConversation(std::move(conversation), {"page text"},
                                    CreateQueryEntry("entry-1")));
   const base::Time added = base::Time::Now();
@@ -2543,17 +2506,17 @@ TEST_F(AIChatDatabaseSyncTest, AssociatedContentChangesSetEntryModifiedTime) {
   // Each new entry saves all of the conversation's content again. Content
   // that hasn't changed leaves its entry's time alone.
   task_environment_.FastForwardBy(base::Minutes(1));
-  ASSERT_TRUE(
-      db_->AddOrUpdateAssociatedContent("conv", make_content(), {"page text"}));
+  ASSERT_TRUE(db_->AddOrUpdateAssociatedContent("conv", CreatePageContent(),
+                                                {"page text"}));
   EXPECT_EQ(db_->GetEntryModifiedTime("entry-1"), added);
 
   task_environment_.FastForwardBy(base::Minutes(1));
-  ASSERT_TRUE(db_->AddOrUpdateAssociatedContent("conv", make_content(),
+  ASSERT_TRUE(db_->AddOrUpdateAssociatedContent("conv", CreatePageContent(),
                                                 {"updated page text"}));
   EXPECT_EQ(db_->GetEntryModifiedTime("entry-1"), base::Time::Now());
 
   task_environment_.FastForwardBy(base::Minutes(1));
-  auto changed_title = make_content();
+  auto changed_title = CreatePageContent();
   changed_title[0]->title = "new title";
   ASSERT_TRUE(db_->AddOrUpdateAssociatedContent(
       "conv", std::move(changed_title), {"updated page text"}));
@@ -2628,20 +2591,13 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteEntryStoresRecordTime) {
     entry->edits->push_back(CreateQueryEntry("edit-1"));
     return entry;
   };
-  auto make_content = [] {
-    std::vector<mojom::AssociatedContentPtr> content;
-    content.push_back(mojom::AssociatedContent::New(
-        "ac-1", mojom::ContentType::PageContent, "page title", 1,
-        GURL("https://example.com"), 50, "entry-1", false));
-    return content;
-  };
   ASSERT_TRUE(db_->ApplyRemoteEntry("conv", make_entry(), record_time,
-                                    make_content(), {"page text"}));
+                                    CreatePageContent(), {"page text"}));
   EXPECT_EQ(db_->GetEntryModifiedTime("entry-1"), record_time);
 
   // A record without a time leaves none.
   ASSERT_TRUE(db_->ApplyRemoteEntry("conv", make_entry(), base::Time(),
-                                    make_content(), {"page text"}));
+                                    CreatePageContent(), {"page text"}));
   EXPECT_EQ(db_->GetEntryModifiedTime("entry-1"), base::Time());
 }
 
@@ -3128,14 +3084,8 @@ TEST_P(AIChatDatabaseMigrationTest, Migration_Version12To13_SyncStubColumn) {
       conversations.end());
 
   // The migrated column holds the stub flag: hidden until metadata arrives.
-  auto entry = mojom::ConversationTurn::New();
-  entry->uuid = "stub-entry";
-  entry->character_type = mojom::CharacterType::HUMAN;
-  entry->action_type = mojom::ActionType::QUERY;
-  entry->text = "Hello";
-  entry->created_time = base::Time::Now();
-  ASSERT_TRUE(db_->ApplyRemoteEntry("stub-conv", std::move(entry), base::Time(),
-                                    {}, {}));
+  ASSERT_TRUE(db_->ApplyRemoteEntry("stub-conv", CreateQueryEntry("stub-entry"),
+                                    base::Time(), {}, {}));
   EXPECT_EQ(db_->GetAllConversations().size(), conversations.size());
 
   auto metadata = mojom::Conversation::New();
