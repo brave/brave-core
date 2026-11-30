@@ -604,14 +604,30 @@ struct TabGridView: View {
   }
 
   var editModeFooterBar: some View {
+    // Buttons drop their titles only when all of them don't fit, such as with Add to Group on a
+    // phone
+    ViewThatFits(in: .horizontal) {
+      editModeFooterButtons(showsTitles: true)
+      editModeFooterButtons(showsTitles: false)
+    }
+    .fontWeight(.medium)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 8)
+    .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility2)
+  }
+
+  private func editModeFooterButtons(showsTitles: Bool) -> some View {
     let selectedTabIDs = viewModel.tabIDs(in: selectedItems)
     return HStack {
       Button {
         isShredAlertPresented = true
         activeShredMode = .tabs(selectedTabIDs)
       } label: {
-        Label(Strings.TabGrid.shredSelectedTabsButtonTitle, braveSystemImage: "leo.shred.data")
-          .labelStyle(.buttonIconOnly)
+        footerLabel(
+          Strings.TabGrid.shredSelectedTabsButtonTitle,
+          braveSystemImage: "leo.shred.data",
+          showsTitle: showsTitles
+        )
       }
       .plainToolbarIconButtonStyle()
       .disabled(
@@ -620,7 +636,7 @@ struct TabGridView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
 
       if viewModel.canGroupTabs {
-        addToGroupFooterMenu(adding: selectedTabIDs)
+        addToGroupFooterMenu(adding: selectedTabIDs, showsTitle: showsTitles)
           .frame(maxWidth: .infinity, alignment: .center)
       }
 
@@ -634,29 +650,44 @@ struct TabGridView: View {
           }
         }
       } label: {
-        Label(Strings.close, braveSystemImage: "leo.close")
-          .labelStyle(.buttonIconOnly)
+        footerLabel(Strings.close, braveSystemImage: "leo.close", showsTitle: showsTitles)
       }
       .filledToolbarIconButtonStyle()
       .disabled(selectedTabIDs.isEmpty)
       .frame(maxWidth: .infinity, alignment: .trailing)
     }
-    .fontWeight(.medium)
-    .padding(.horizontal, 16)
-    .padding(.vertical, 8)
-    .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility2)
+  }
+
+  @ViewBuilder
+  private func footerLabel(
+    _ title: String,
+    braveSystemImage: String,
+    showsTitle: Bool
+  ) -> some View {
+    if showsTitle {
+      Label(title, braveSystemImage: braveSystemImage)
+    } else {
+      Label(title, braveSystemImage: braveSystemImage)
+        .labelStyle(.buttonIconOnly)
+    }
   }
 
   /// A menu in the footer for adding the selected tabs to an existing group or a new one. With no
   /// groups yet, this is the action itself rather than a menu of one item.
   @ViewBuilder
-  private func addToGroupFooterMenu(adding tabIDs: Set<TabState.ID>) -> some View {
+  private func addToGroupFooterMenu(
+    adding tabIDs: Set<TabState.ID>,
+    showsTitle: Bool
+  ) -> some View {
     if viewModel.tabGroups.isEmpty {
       Button {
         createGroup(adding: tabIDs)
       } label: {
-        Label(Strings.TabGrid.addTabToNewGroupMenuTitle, braveSystemImage: "leo.group.new-tab")
-          .labelStyle(.buttonIconOnly)
+        footerLabel(
+          Strings.TabGrid.addTabToNewGroupMenuTitle,
+          braveSystemImage: "leo.group.new-tab",
+          showsTitle: showsTitle
+        )
       }
       .plainToolbarIconButtonStyle()
       .disabled(tabIDs.isEmpty)
@@ -677,8 +708,11 @@ struct TabGridView: View {
           }
         }
       } label: {
-        Label(Strings.TabGrid.addToGroupButtonTitle, braveSystemImage: "leo.group.new-tab")
-          .labelStyle(.buttonIconOnly)
+        footerLabel(
+          Strings.TabGrid.addToGroupButtonTitle,
+          braveSystemImage: "leo.group.new-tab",
+          showsTitle: showsTitle
+        )
       }
       .menuOrder(.fixed)
       .plainToolbarIconButtonStyle()
