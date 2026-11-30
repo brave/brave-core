@@ -125,10 +125,6 @@ class ScreenshotControllerTest : public ChromeRenderViewHostTestHarness {
   }
 #endif  // BUILDFLAG(ENABLE_PRINT_PREVIEW)
 
-  void SetPendingCallback(ScreenshotController::ResultCallback cb) {
-    controller_->pending_callback_ = std::move(cb);
-  }
-
   // Like InjectBitmap(), but for a caller-owned controller instance (used to
   // exercise a controller built with a custom PreviewDialogShower).
   static void InjectBitmapInto(ScreenshotController* controller,
@@ -193,12 +189,13 @@ TEST_F(ScreenshotControllerTest, CanCapture_ReturnsTrueWhenViewExists) {
   EXPECT_TRUE(controller_->CanCapture(web_contents()).has_value());
 }
 
-TEST_F(ScreenshotControllerTest, CanCapture_ReturnsBusyWhenPendingCallbackSet) {
-  base::test::TestFuture<Result> pending_callback_future;
-  SetPendingCallback(pending_callback_future.GetCallback());
+TEST_F(ScreenshotControllerTest, CanCapture_ReturnsBusyDuringCapture) {
+  base::test::TestFuture<Result> first_capture;
+  controller_->CaptureVisibleArea(web_contents(), first_capture.GetCallback());
 
   auto result = controller_->CanCapture(web_contents());
   EXPECT_EQ(result, base::unexpected(Error::kBusy));
+  EXPECT_EQ(first_capture.Get(), base::unexpected(Error::kCaptureFailed));
 }
 
 TEST_F(ScreenshotControllerTest,
@@ -654,12 +651,13 @@ TEST_F(ScreenshotControllerTest, CaptureFullPage_NullWebContents_ReturnsNoTab) {
 }
 
 TEST_F(ScreenshotControllerTest, CaptureFullPage_AlreadyBusy_ReturnsBusy) {
-  base::test::TestFuture<Result> pending_callback_future;
-  SetPendingCallback(pending_callback_future.GetCallback());
+  base::test::TestFuture<Result> first_capture;
+  controller_->CaptureVisibleArea(web_contents(), first_capture.GetCallback());
 
   base::test::TestFuture<Result> future;
   controller_->CaptureFullPage(web_contents(), future.GetCallback());
   EXPECT_EQ(future.Get(), base::unexpected(Error::kBusy));
+  EXPECT_EQ(first_capture.Get(), base::unexpected(Error::kCaptureFailed));
 }
 
 TEST_F(ScreenshotControllerTest, FullPage_DevToolsError_ReturnsCaptureFailed) {
@@ -721,12 +719,13 @@ TEST_F(ScreenshotControllerTest,
 }
 
 TEST_F(ScreenshotControllerTest, CaptureSelectedArea_AlreadyBusy_ReturnsBusy) {
-  base::test::TestFuture<Result> pending_callback_future;
-  SetPendingCallback(pending_callback_future.GetCallback());
+  base::test::TestFuture<Result> first_capture;
+  controller_->CaptureVisibleArea(web_contents(), first_capture.GetCallback());
 
   base::test::TestFuture<Result> future;
   controller_->CaptureSelectedArea(web_contents(), future.GetCallback());
   EXPECT_EQ(future.Get(), base::unexpected(Error::kBusy));
+  EXPECT_EQ(first_capture.Get(), base::unexpected(Error::kCaptureFailed));
 }
 
 TEST_F(ScreenshotControllerTest, SelectedArea_EscapeExit_ReturnsCaptureFailed) {
