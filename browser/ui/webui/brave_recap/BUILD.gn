@@ -3,8 +3,6 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-assert(!is_android)
-
 source_set("brave_recap") {
   sources = [
     "brave_recap_ui.cc",
@@ -31,27 +29,29 @@ source_set("brave_recap") {
   ]
 }
 
-source_set("browser_tests") {
-  testonly = true
+if (!is_android) {
+  source_set("browser_tests") {
+    testonly = true
 
-  sources = [ "brave_recap_ui_browsertest.cc" ]
+    sources = [ "brave_recap_ui_browsertest.cc" ]
 
-  deps = [
-    "//base",
-    "//base/test:test_support",
-    "//brave/browser/resources/brave_recap:pack_js_resources",
-    "//brave/browser/ui:ui_features",
-    "//brave/components/brave_perf_predictor/common",
-    "//brave/components/brave_shields/core/common",
-    "//chrome/browser/profiles:profile",
-    "//chrome/test:test_support",
-    "//chrome/test:test_support_ui",
-    "//components/prefs",
-    "//content/public/browser",
-    "//content/test:test_support",
-    "//testing/gtest",
-    "//url",
-  ]
+    deps = [
+      "//base",
+      "//base/test:test_support",
+      "//brave/browser/resources/brave_recap:pack_js_resources",
+      "//brave/browser/ui:ui_features",
+      "//brave/components/brave_perf_predictor/common",
+      "//brave/components/brave_shields/core/common",
+      "//chrome/browser/profiles:profile",
+      "//chrome/test:test_support",
+      "//chrome/test:test_support_ui",
+      "//components/prefs",
+      "//content/public/browser",
+      "//content/test:test_support",
+      "//testing/gtest",
+      "//url",
+    ]
 
-  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  }
 }
