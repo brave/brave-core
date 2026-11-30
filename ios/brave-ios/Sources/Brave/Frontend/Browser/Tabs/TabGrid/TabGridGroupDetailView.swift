@@ -14,7 +14,7 @@ import Web
 struct TabGroupSelection {
   var groupID: TabGroup.ID
   var editMode: EditMode
-  var tabs: Set<TabState.ID>
+  var items: Set<TabGridItem.ID>
 }
 
 /// Shows the tabs of a single group on top of the tab grid
@@ -34,15 +34,20 @@ struct TabGroupDetailView: View {
   @State private var discardTitleEdit = false
   @FocusState private var isTitleFocused: Bool
   @State private var editMode: EditMode = .inactive
-  @State private var selectedTabs: Set<TabState.ID> = []
+  @State private var selectedItems: Set<TabGridItem.ID> = []
   @State private var isShredAlertPresented = false
   @State private var isShredAnimationVisible = false
   @State private var activeShredMode: ActiveShredMode?
 
   private enum ActiveShredMode: Equatable {
     case selectedTab
-    case selectedTabs
+    /// The tabs picked when the shred was asked for, which need not be the selection
+    case tabs(Set<TabState.ID>)
     case allTabs
+  }
+
+  private var selectedTabs: Set<TabState.ID> {
+    viewModel.tabIDs(in: selectedItems)
   }
 
   /// A new group that only exists once it is named
@@ -61,16 +66,15 @@ struct TabGroupDetailView: View {
       items: tabs.map { TabGridItem.tab($0) },
       isPrivateBrowsing: viewModel.isPrivateBrowsing,
       insets: insets,
-      contextMenuForTabs: { tabs in
-        contextMenu(for: tabs)
+      contextMenuForItems: { items in
+        contextMenu(for: items.flatMap(\.tabs))
       },
       contextMenuForGroup: { _ in nil },
       scrollsOnModeSwitch: false,
       isReorderingEnabled: false,
       isGroupDetail: true,
       didMakeView: { grid.containerView = $0 },
-      selectedTabList: $selectedTabs,
-      selectedGroupList: .constant([])
+      selectedItems: $selectedItems
     )
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     // The tray's edit mode does not apply here. This grid has its own selection.
@@ -129,9 +133,13 @@ struct TabGroupDetailView: View {
     }
     .onChange(of: editMode) {
       if editMode != .active {
-        selectedTabs = []
+        selectedItems = []
         insets.bottom = 0
       }
+    }
+    .onChange(of: tabs.map(\.id)) { _, tabIDs in
+      // A selected tab can leave the group, such as one closed from the browser
+      selectedItems.formIntersection(tabIDs.map { .tab($0) })
     }
     .onAppear {
       title = group.title
@@ -140,7 +148,7 @@ struct TabGroupDetailView: View {
       } else if let selection = selectionBeforeNewGroup, selection.groupID == group.id {
         selectionBeforeNewGroup = nil
         editMode = selection.editMode
-        selectedTabs = selection.tabs.intersection(tabs.map(\.id))
+        selectedItems = selection.items.intersection(tabs.map { .tab($0.id) })
       }
     }
     .onChange(of: group.title) {
@@ -176,7 +184,7 @@ struct TabGroupDetailView: View {
         switch shredMode {
         case .allTabs:
           Strings.Shields.shredSiteAllTabsConfirmationMessage
-        case .selectedTabs:
+        case .tabs:
           Strings.Shields.shredSiteSelectedTabsConfirmationMessage
         case .selectedTab:
           Strings.Shields.shredSiteDataConfirmationMessage
@@ -204,8 +212,8 @@ struct TabGroupDetailView: View {
           switch shredMode {
           case .selectedTab:
             viewModel.shredSelectedTab()
-          case .selectedTabs:
-            let affectedTabIDs = viewModel.shredSelectedTabs(selectedTabs)
+          case .tabs(let tabIDs):
+            let affectedTabIDs = viewModel.shredSelectedTabs(tabIDs)
             if !dismissAfterShred {
               dismissAfterShred = originalTabIDs.count == affectedTabIDs.count
             }
@@ -216,7 +224,7 @@ struct TabGroupDetailView: View {
             isShredAnimationVisible = false
             activeShredMode = nil
             editMode = .inactive
-            selectedTabs = []
+            selectedItems = []
           }
           if dismissAfterShred {
             dismiss()
@@ -272,9 +280,9 @@ struct TabGroupDetailView: View {
         ) { _ in
           withAnimation {
             if allTabsAreSelected {
-              selectedTabs = []
+              selectedItems = []
             } else {
-              selectedTabs.formUnion(tabIDs)
+              selectedItems.formUnion(tabIDs.map { .tab($0) })
             }
             editMode = .active
           }
@@ -284,8 +292,7 @@ struct TabGroupDetailView: View {
           image: UIImage(braveSystemNamed: "leo.shred.data"),
           attributes: .destructive.union(!isShredAvailable ? .disabled : [])
         ) { _ in
-          selectedTabs.formUnion(tabIDs)
-          activeShredMode = .selectedTabs
+          activeShredMode = .tabs(tabIDs)
           isShredAlertPresented = true
         },
       ]
@@ -301,7 +308,7 @@ struct TabGroupDetailView: View {
           withAnimation {
             viewModel.closeTabs(groupTabIDs.subtracting(tabIDs))
             editMode = .inactive
-            selectedTabs = []
+            selectedItems = []
           }
         },
         UIAction(
@@ -313,7 +320,7 @@ struct TabGroupDetailView: View {
             let dismissAfterClose = tabIDs.count == viewModel.tabCount
             editMode = .inactive
             viewModel.closeTabs(tabIDs)
-            selectedTabs = []
+            selectedItems = []
             if dismissAfterClose {
               dismiss()
             }
@@ -331,7 +338,7 @@ struct TabGroupDetailView: View {
         ) { _ in
           withAnimation {
             editMode = .inactive
-            selectedTabs = []
+            selectedItems = []
           }
           viewModel.removeFromGroup(tabIDs, group: group)
         },
@@ -543,7 +550,7 @@ struct TabGroupDetailView: View {
   private var selectionFooter: some View {
     HStack {
       Button {
-        activeShredMode = .selectedTabs
+        activeShredMode = .tabs(selectedTabs)
         isShredAlertPresented = true
       } label: {
         Label(Strings.TabGrid.shredSelectedTabsButtonTitle, braveSystemImage: "leo.shred.data")
@@ -639,7 +646,7 @@ struct TabGroupDetailView: View {
   private func move(_ tabIDs: Set<TabState.ID>, to otherGroup: TabGroup) {
     withAnimation {
       editMode = .inactive
-      selectedTabs = []
+      selectedItems = []
     }
     viewModel.addTabs(tabIDs, to: otherGroup)
   }
@@ -647,12 +654,12 @@ struct TabGroupDetailView: View {
   /// Opens a new group of the tabs for the user to name. The tabs only move once it is named, and
   /// this group reopens with its selection if the new group is discarded.
   private func moveToNewGroup(adding tabIDs: Set<TabState.ID>) {
-    let selection = TabGroupSelection(groupID: group.id, editMode: editMode, tabs: selectedTabs)
+    let selection = TabGroupSelection(groupID: group.id, editMode: editMode, items: selectedItems)
     guard viewModel.startNewGroup(adding: tabIDs, from: group) else { return }
     selectionBeforeNewGroup = selection
     withAnimation {
       editMode = .inactive
-      selectedTabs = []
+      selectedItems = []
     }
   }
 }

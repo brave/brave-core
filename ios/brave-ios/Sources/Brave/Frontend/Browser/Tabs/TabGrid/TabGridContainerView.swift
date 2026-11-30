@@ -20,8 +20,9 @@ protocol TabCollectionViewDelegate: AnyObject {
   func didSelectTab(_ tab: any TabState, source: TabCollectionViewSelectSource)
   func didRemoveTab(_ tab: any TabState)
   func didMoveTab(_ tabIDs: [TabState.ID], to index: Int)
-  func selectedTabListChanged(_ tabs: Set<TabState.ID>, groups: Set<TabGroup.ID>)
-  func contextMenuForTabs(_ tabs: [any TabState]) -> UIMenu?
+  func selectedItemsChanged(_ itemIDs: Set<TabGridItem.ID>)
+  /// A menu for several items, or a single tab
+  func contextMenuForItems(_ items: [TabGridItem]) -> UIMenu?
   func contextMenuForGroup(_ group: TabGroup) -> UIMenu?
   func didSelectGroup(_ group: TabGroup)
   func didRequestUngroup(_ group: TabGroup)
@@ -388,28 +389,18 @@ extension TabGridContainerView: UICollectionViewDelegate {
   }
 
   func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-    notifySelectedTabsChanged()
+    notifySelectedItemsChanged()
   }
 
   func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
-    notifySelectedTabsChanged()
+    notifySelectedItemsChanged()
   }
 
-  private func notifySelectedTabsChanged() {
+  private func notifySelectedItemsChanged() {
     let selectedIndexPaths = collectionView.indexPathsForSelectedItems ?? []
-    var selectedTabIDs: Set<TabState.ID> = []
-    var selectedGroupIDs: Set<TabGroup.ID> = []
-    for indexPath in selectedIndexPaths {
-      switch dataSource.itemIdentifier(for: indexPath) {
-      case .tab(let id):
-        selectedTabIDs.insert(id)
-      case .group(let id):
-        selectedGroupIDs.insert(id)
-      case nil:
-        break
-      }
-    }
-    delegate?.selectedTabListChanged(selectedTabIDs, groups: selectedGroupIDs)
+    delegate?.selectedItemsChanged(
+      Set(selectedIndexPaths.compactMap(dataSource.itemIdentifier(for:)))
+    )
   }
 
   func collectionView(
@@ -423,14 +414,11 @@ extension TabGridContainerView: UICollectionViewDelegate {
         return self.delegate?.contextMenuForGroup(group)
       })
     }
-    let tabs = items.compactMap { item -> (any TabState)? in
-      if case .tab(let tab) = item { tab } else { nil }
-    }
-    if tabs.isEmpty {
+    if items.isEmpty {
       return nil
     }
     return .init(actionProvider: { _ in
-      return self.delegate?.contextMenuForTabs(tabs)
+      return self.delegate?.contextMenuForItems(items)
     })
   }
 
@@ -566,14 +554,13 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
   var items: [TabGridItem]
   var isPrivateBrowsing: Bool
   var insets: EdgeInsets
-  var contextMenuForTabs: ([any TabState]) -> UIMenu?
+  var contextMenuForItems: ([TabGridItem]) -> UIMenu?
   var contextMenuForGroup: (TabGroup) -> UIMenu?
   var scrollsOnModeSwitch: Bool = true
   var isReorderingEnabled: Bool = true
   var isGroupDetail: Bool = false
   var didMakeView: (TabGridContainerView) -> Void = { _ in }
-  @Binding var selectedTabList: Set<TabState.ID>
-  @Binding var selectedGroupList: Set<TabGroup.ID>
+  @Binding var selectedItems: Set<TabGridItem.ID>
 
   func makeUIView(context: Context) -> TabGridContainerView {
     let view =
@@ -589,7 +576,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     context.coordinator.containerView = uiView
     // The menus read the view's stored properties, such as the open group's tabs, which are only
     // current in the latest view value
-    context.coordinator.contextMenu = contextMenuForTabs
+    context.coordinator.contextMenu = contextMenuForItems
     context.coordinator.groupContextMenu = contextMenuForGroup
     uiView.isPrivateBrowsing = isPrivateBrowsing
     uiView.isEditing = isEditing
@@ -597,9 +584,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     uiView.dismissesOnBackgroundTap = !isGroupDetail
     uiView.updateItems(items, transaction: context.transaction)
     if isEditing {
-      let indexPaths =
-        selectedTabList.compactMap { uiView.dataSource.indexPath(for: .tab($0)) }
-        + selectedGroupList.compactMap { uiView.dataSource.indexPath(for: .group($0)) }
+      let indexPaths = selectedItems.compactMap(uiView.dataSource.indexPath(for:))
       let indexPathsToDeselect = Set(uiView.collectionView.indexPathsForSelectedItems ?? [])
         .subtracting(indexPaths)
       for indexPath in indexPaths {
@@ -620,11 +605,10 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
   func makeCoordinator() -> Coordinator {
     .init(
       viewModel: viewModel,
-      contextMenu: contextMenuForTabs,
+      contextMenu: contextMenuForItems,
       groupContextMenu: contextMenuForGroup,
       scrollsOnModeSwitch: scrollsOnModeSwitch,
-      selectedTabList: $selectedTabList,
-      selectedGroupList: $selectedGroupList
+      selectedItems: $selectedItems
     )
   }
 
@@ -633,24 +617,21 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     var viewModel: TabGridViewModel
     var dismissAction: DismissAction?
     var containerView: TabGridContainerView?
-    var contextMenu: ([any TabState]) -> UIMenu?
+    var contextMenu: ([TabGridItem]) -> UIMenu?
     var groupContextMenu: (TabGroup) -> UIMenu?
-    @Binding var selectedTabList: Set<TabState.ID>
-    @Binding var selectedGroupList: Set<TabGroup.ID>
+    @Binding var selectedItems: Set<TabGridItem.ID>
 
     init(
       viewModel: TabGridViewModel,
-      contextMenu: @escaping ([any TabState]) -> UIMenu?,
+      contextMenu: @escaping ([TabGridItem]) -> UIMenu?,
       groupContextMenu: @escaping (TabGroup) -> UIMenu?,
       scrollsOnModeSwitch: Bool,
-      selectedTabList: Binding<Set<TabState.ID>>,
-      selectedGroupList: Binding<Set<TabGroup.ID>>
+      selectedItems: Binding<Set<TabGridItem.ID>>
     ) {
       self.viewModel = viewModel
       self.contextMenu = contextMenu
       self.groupContextMenu = groupContextMenu
-      self._selectedTabList = selectedTabList
-      self._selectedGroupList = selectedGroupList
+      self._selectedItems = selectedItems
 
       // Set up scroll handler to be called after mode switch completes
       if scrollsOnModeSwitch {
@@ -685,13 +666,12 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
       containerView?.updateItems(viewModel.items, transaction: .init(animation: .default))
     }
 
-    func selectedTabListChanged(_ tabs: Set<TabState.ID>, groups: Set<TabGroup.ID>) {
-      selectedTabList = tabs
-      selectedGroupList = groups
+    func selectedItemsChanged(_ itemIDs: Set<TabGridItem.ID>) {
+      selectedItems = itemIDs
     }
 
-    func contextMenuForTabs(_ tabs: [any TabState]) -> UIMenu? {
-      self.contextMenu(tabs)
+    func contextMenuForItems(_ items: [TabGridItem]) -> UIMenu? {
+      self.contextMenu(items)
     }
 
     func contextMenuForGroup(_ group: TabGroup) -> UIMenu? {

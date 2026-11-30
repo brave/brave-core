@@ -362,12 +362,18 @@ class TabGridViewModel {
     closeTabs(Set(tabManager.tabs(in: group).map(\.id)))
   }
 
-  /// Returns the IDs in `tabs` plus the IDs of every tab inside the groups in `groups`. Used to
-  /// expand an edit-mode selection that includes whole groups.
-  func tabIDs(in groups: Set<TabGroup.ID>, plus tabs: Set<TabState.ID>) -> Set<TabState.ID> {
-    var ids = tabs
-    for group in tabGroups where groups.contains(group.id) {
-      ids.formUnion(tabManager.tabs(in: group).map(\.id))
+  /// The tabs the items stand for, where a group stands for every tab in it
+  func tabIDs(in itemIDs: Set<TabGridItem.ID>) -> Set<TabState.ID> {
+    var ids: Set<TabState.ID> = []
+    for itemID in itemIDs {
+      switch itemID {
+      case .tab(let id):
+        ids.insert(id)
+      case .group(let groupID):
+        if let group = tabGroups.first(where: { $0.id == groupID }) {
+          ids.formUnion(tabManager.tabs(in: group).map(\.id))
+        }
+      }
     }
     return ids
   }
