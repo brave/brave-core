@@ -63,6 +63,7 @@ if (!is_android) {
 
     deps = [
       "//base",
+      "//base/test:test_support",
       "//brave/common/importer",
       "//chrome/browser/importer",
       "//chrome/browser/importer:impl",
