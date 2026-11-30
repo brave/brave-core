@@ -229,6 +229,12 @@ class SearchURLBarInputView: UIView {
     }
   }
 
+  override func safeAreaInsetsDidChange() {
+    super.safeAreaInsetsDidChange()
+    // The content view insets are derived from the safe area, so update accordingly
+    setNeedsUpdateConstraints()
+  }
+
   override func updateConstraints() {
     super.updateConstraints()
     if !isUsingBottomBar {
