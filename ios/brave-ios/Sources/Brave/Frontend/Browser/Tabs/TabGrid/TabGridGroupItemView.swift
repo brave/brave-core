@@ -11,30 +11,78 @@ import UIKit
 import Web
 
 @Observable
-class TabGridGroupItemViewModel {
-  /// How many tab previews a group tile shows
-  static let thumbnailCount = 4
-
-  private(set) var title: String = ""
-  private(set) var tabCount: Int = 0
-  private(set) var thumbnails: [UIImage?] = []
-  private(set) var isVisible: Bool = false
+class TabGridGroupItemViewModel: TabObserver {
+  private(set) var group: TabGroup?
+  private(set) var tabs: [any TabState] = []
+  /// The tabs' screenshots. A tab is screenshotted again without its observers being told, so this
+  /// is kept up to date from `TabBrowserData.screenshotDidChangeNotification` instead.
+  private(set) var screenshots: [TabState.ID: UIImage] = [:]
+  /// Whether one of the tabs is the one shown in the browser
+  private(set) var containsSelectedTab: Bool = false
   var isSelectedInEditMode: Bool = false
   var isPrivateBrowsing: Bool = false
 
+  @ObservationIgnored
+  private var screenshotObserver: NSObjectProtocol?
+
+  init() {
+    screenshotObserver = NotificationCenter.default.addObserver(
+      forName: TabBrowserData.screenshotDidChangeNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] notification in
+      guard let tab = notification.object as? any TabState else { return }
+      self?.updateScreenshot(of: tab)
+    }
+  }
+
+  deinit {
+    if let screenshotObserver {
+      NotificationCenter.default.removeObserver(screenshotObserver)
+    }
+    tabs.forEach { $0.removeObserver(self) }
+  }
+
+  var title: String {
+    group?.title ?? ""
+  }
+
   func configure(with group: TabGroup, tabs: [any TabState]) {
-    title = group.title
-    tabCount = tabs.count
-    thumbnails = tabs.prefix(Self.thumbnailCount).map(\.screenshot)
-    isVisible = tabs.contains(where: \.isVisible)
+    self.tabs.forEach { $0.removeObserver(self) }
+    self.group = group
+    self.tabs = tabs
+    tabs.forEach { $0.addObserver(self) }
+    screenshots = Dictionary(
+      tabs.compactMap { tab in tab.screenshot.map { (tab.id, $0) } },
+      uniquingKeysWith: { first, _ in first }
+    )
+    containsSelectedTab = tabs.contains(where: \.isVisible)
   }
 
   func reset() {
-    title = ""
-    tabCount = 0
-    thumbnails = []
-    isVisible = false
+    tabs.forEach { $0.removeObserver(self) }
+    group = nil
+    tabs = []
+    screenshots = [:]
+    containsSelectedTab = false
     isSelectedInEditMode = false
+  }
+
+  private func updateScreenshot(of tab: any TabState) {
+    guard tabs.contains(where: { $0 === tab }) else { return }
+    screenshots[tab.id] = tab.screenshot
+  }
+
+  func tabWasShown(_ tab: some TabState) {
+    containsSelectedTab = true
+  }
+
+  func tabWasHidden(_ tab: some TabState) {
+    containsSelectedTab = tabs.contains(where: \.isVisible)
+  }
+
+  func tabWillBeDestroyed(_ tab: some TabState) {
+    tab.removeObserver(self)
   }
 }
 
@@ -59,9 +107,6 @@ struct TabGridGroupItemView: View {
         Text(viewModel.title)
           .foregroundStyle(Color(braveSystemName: .textPrimary))
           .lineLimit(1)
-          .accessibilityValue(
-            String.localizedStringWithFormat(Strings.TabGrid.tabsCountFormat, viewModel.tabCount)
-          )
         Spacer()
         if editMode?.wrappedValue == .active {
           let isSelected = viewModel.isSelectedInEditMode
@@ -81,7 +126,8 @@ struct TabGridGroupItemView: View {
       // In selection mode the border marks the selection. Outside of it, it marks the group that
       // contains the current tab.
       let showsBorder =
-        editMode?.wrappedValue == .active ? viewModel.isSelectedInEditMode : viewModel.isVisible
+        editMode?.wrappedValue == .active
+        ? viewModel.isSelectedInEditMode : viewModel.containsSelectedTab
       if showsBorder {
         ContainerRelativeShape().strokeBorder(
           Color(uiColor: browserColors.tabSwitcherSelectedCellBorder),
@@ -97,6 +143,22 @@ struct TabGridGroupItemView: View {
     )
     .containerShape(.rect(cornerRadius: 16, style: .continuous))
     .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility1)
+    // One element, as a tab tile is. The options menu is offered as actions instead.
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(viewModel.title)
+    .accessibilityValue(
+      String.localizedStringWithFormat(Strings.TabGrid.tabsCountFormat, viewModel.tabs.count)
+    )
+    .accessibilityAddTraits(.isButton)
+    .accessibilityAddTraits(
+      editMode?.wrappedValue == .active && viewModel.isSelectedInEditMode ? .isSelected : []
+    )
+    .accessibilityAction(named: Text(Strings.TabGrid.ungroupMenuTitle)) {
+      actionHandler(.ungroup)
+    }
+    .accessibilityAction(named: Text(Strings.TabGrid.closeGroupTabsMenuTitle)) {
+      actionHandler(.closeAllTabs)
+    }
   }
 
   private var optionsMenu: some View {
@@ -119,13 +181,14 @@ struct TabGridGroupItemView: View {
     }
   }
 
+  /// Previews of the group's first four tabs
   private var thumbnailContainer: some View {
-    VStack(spacing: 4) {
-      HStack(spacing: 4) {
+    Grid(horizontalSpacing: 4, verticalSpacing: 4) {
+      GridRow {
         thumbnail(at: 0)
         thumbnail(at: 1)
       }
-      HStack(spacing: 4) {
+      GridRow {
         thumbnail(at: 2)
         thumbnail(at: 3)
       }
@@ -140,10 +203,10 @@ struct TabGridGroupItemView: View {
 
   @ViewBuilder
   private func thumbnail(at index: Int) -> some View {
-    if index < viewModel.tabCount {
+    if let tab = viewModel.tabs[safe: index] {
       Color(braveSystemName: .containerBackground)
         .overlay(alignment: .top) {
-          if let screenshot = viewModel.thumbnails[safe: index] ?? nil {
+          if let screenshot = viewModel.screenshots[tab.id] {
             Image(uiImage: screenshot)
               .resizable()
               .aspectRatio(contentMode: .fill)
