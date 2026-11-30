@@ -65,9 +65,6 @@ overrides:
   'react-dom': 'catalog:'
 
   # Security-related overrides.
-  #
-  # Scoped to Storybook's copy; webpack-dev-server already uses a patched 7.x.
-  '@storybook/builder-webpack5>webpack-dev-middleware': '7.4.5'
   'axios': '1.20.0'
   'body-parser': '1.20.9'
   # Pinned per major line: consumers span all three and the fixes were backported.
@@ -104,6 +101,7 @@ overrides:
   # Stellar SDK parses remote stellar.toml files; 5.0.1 fixes GHSA-h895-cgqg-jf52.
   'toml': '5.0.1'
   'uuid': '14.0.0'
+  'webpack-dev-middleware': '7.4.6'
 
 # Relax peer dependency version checks for listed packages.
 peerDependencyRules:
