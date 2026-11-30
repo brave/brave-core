@@ -127,6 +127,14 @@ describe('collectIsolateFiles', () => {
     )
   })
 
+  it('accepts files whose names start with dots', () => {
+    writeFile('out/Release/a_tests.runtime_deps', '../../..data\n')
+    expect(collectIsolateFiles(makeConfig(), ['a_tests'])).toEqual([
+      '..data',
+      'build/.ci_features',
+    ])
+  })
+
   it('rejects targets without runtime deps', () => {
     expect(() => collectIsolateFiles(makeConfig(), ['a_group'])).toThrow(
       /a_group isn't a test target/,
@@ -147,7 +155,7 @@ describeOnLinux('writeIsolateArchive', () => {
     writeFile('test/filters/fake_tests.filter')
     writeFile(
       'out/Release/fake_tests.runtime_deps',
-      './fake_tests\n./fake_data/\n./not_built\n',
+      './fake_tests\n./fake_data/\n',
     )
 
     const config = makeConfig()
@@ -159,7 +167,7 @@ describeOnLinux('writeIsolateArchive', () => {
       collectIsolateFiles(config, tests),
       archive,
       'data',
-      path.resolve('build', 'isolate'),
+      path.join(__dirname, '..'),
     )
 
     const extractDir = path.join(tmpDir, 'extract')
@@ -223,7 +231,7 @@ describeOnLinux('writeIsolateArchive', () => {
       collectIsolateFiles(config, tests),
       archive,
       'test_data',
-      path.resolve('build', 'isolate'),
+      path.join(__dirname, '..'),
     )
 
     const listing = spawnSync('tar', ['-tJf', archive], { encoding: 'utf8' })
@@ -246,5 +254,26 @@ describeOnLinux('writeIsolateArchive', () => {
       }).stdout,
     )
     expect(manifest.suites[0].cwd).toBe('test_data/src/out/Release')
+  })
+
+  it('fails if a file to isolate does not exist', () => {
+    writeFile('out/Release/fake_tests')
+    writeFile(
+      'out/Release/fake_tests.runtime_deps',
+      './fake_tests\n./missing\n',
+    )
+
+    const config = makeConfig()
+    const tests = ['fake_tests']
+    expect(() =>
+      writeIsolateArchive(
+        config,
+        createIsolateManifest(config, tests, options, [], false),
+        collectIsolateFiles(config, tests),
+        path.join(tmpDir, 'tests.tar.xz'),
+        'data',
+        path.join(__dirname, '..'),
+      ),
+    ).toThrow(/tar failed/)
   })
 })

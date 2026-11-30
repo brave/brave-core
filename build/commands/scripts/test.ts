@@ -290,11 +290,11 @@ program
     if (!options.skip_build) {
       await buildTests(suiteRuns ? affectedTests : suites)
     }
-    suiteRuns ??= await getSuiteRuns()
     if (options.isolate) {
       createIsolate(config, suites, options, passthroughArgs)
       return
     }
+    suiteRuns ??= await getSuiteRuns()
     if (!options.skip_run) {
       for (const { suite, tests } of suiteRuns) {
         if (!(await runTests(suite, tests, options, passthroughArgs))) {

@@ -48,9 +48,16 @@ export function resolveIsolateTests(config: Config, suites: string[]) {
   return [...new Set(suites.flatMap((suite) => getTestsToRun(config, suite)))]
 }
 
+// Returns whether the relative path `file` points outside of its base.
+function isOutside(file: string) {
+  return (
+    file === '..' || file.startsWith('..' + path.sep) || path.isAbsolute(file)
+  )
+}
+
 function getOutputDirRelativeToSrc(config: Config) {
   const outputDir = path.relative(config.srcDir, config.outputDir)
-  if (outputDir.startsWith('..') || path.isAbsolute(outputDir)) {
+  if (isOutside(outputDir)) {
     throw new Error(
       `The output directory ${config.outputDir} must be inside ${config.srcDir}`,
     )
@@ -93,7 +100,7 @@ export function collectIsolateFiles(config: Config, tests: string[]): string[] {
   const files = new Set<string>()
   const addFile = (absolutePath: string) => {
     const file = path.relative(config.srcDir, absolutePath)
-    if (file === '' || file.startsWith('..') || path.isAbsolute(file)) {
+    if (file === '' || isOutside(file)) {
       throw new Error(`${absolutePath} is outside of ${config.srcDir}`)
     }
     files.add(file)
@@ -180,8 +187,6 @@ export function writeIsolateArchive(
         '--checkpoint-action=echo=%T',
         '--totals',
         '--hard-dereference',
-        // Skips files that weren't built, with a warning.
-        '--ignore-failed-read',
         '-f',
         output,
         entrypointFile,
@@ -214,6 +219,10 @@ export function checkIsolateOptions(config: Config, options: TestOptions) {
   }
   if (config.isMobile()) {
     Log.error(`Test isolates aren't supported for ${config.targetOS}`)
+    process.exit(1)
+  }
+  if (spawnSync('pixz', ['-h'], { stdio: 'ignore' }).error) {
+    Log.error('pixz is required to create test isolates')
     process.exit(1)
   }
   const unsupportedOptions = {
@@ -254,7 +263,9 @@ export function createIsolate(
   Log.status(`Isolating ${tests.length} tests: ${tests.join(', ')}`)
   writeIsolateArchive(
     config,
-    createIsolateManifest(config, tests, options, passthroughArgs),
+    // TeamCity-only args are inert without the TeamCity reporter, which is
+    // enabled on the host that runs the isolate, so they're always included.
+    createIsolateManifest(config, tests, options, passthroughArgs, true),
     collectIsolateFiles(config, tests),
     outputFile,
     options.isolate_data_dir,
