@@ -258,9 +258,19 @@ struct TabGridView: View {
       orphanKeyboardShortcuts
         .disabled(viewModel.isSearching || editMode == .active)
     }
+    // An open group covers the tray, whose buttons, shortcuts and VoiceOver elements would
+    // otherwise still be reachable
+    .disabled(viewModel.openGroupItem != nil)
+    .accessibilityHidden(viewModel.openGroupItem != nil)
     .onChange(of: viewModel.pendingGroupID) { pendingGroupID, newPendingGroupID in
       if let pendingGroupID, newPendingGroupID == nil {
         newGroupStoppedPending(pendingGroupID)
+      }
+    }
+    .onChange(of: viewModel.openGroupID) { _, openGroupID in
+      if openGroupID == nil {
+        // The group's grid took the arrow keys when it appeared
+        containerView.becomeFirstResponder()
       }
     }
     .sheet(item: $destinationSheet) { item in
