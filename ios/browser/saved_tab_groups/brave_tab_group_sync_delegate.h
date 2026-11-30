@@ -12,21 +12,30 @@
 #include <string>
 #include <vector>
 
+#include "base/memory/raw_ptr.h"
 #include "base/uuid.h"
 #include "components/saved_tab_groups/delegate/tab_group_sync_delegate.h"
 #include "components/saved_tab_groups/public/saved_tab_group.h"
 #include "components/saved_tab_groups/public/types.h"
 
+class PrefService;
+
 @protocol BraveTabGroupSyncLocalModel;
+
+namespace tab_groups {
+class TabGroupSyncService;
+}
 
 namespace brave {
 
-// Reads local groups for tab group sync and ignores remote applies.
-// `TabGroupLocalUpdateObserver` is not installed: it CHECKs that no regular
-// browser exists, and Brave's tabs are not in a `WebStateList`.
+// Reads local groups for tab group sync and applies remote groups through the
+// installed model. `TabGroupLocalUpdateObserver` is not installed: it CHECKs
+// that no regular browser exists, and Brave's tabs are not in a `WebStateList`.
 class BraveTabGroupSyncDelegate : public tab_groups::TabGroupSyncDelegate {
  public:
-  explicit BraveTabGroupSyncDelegate(id<BraveTabGroupSyncLocalModel> model);
+  BraveTabGroupSyncDelegate(id<BraveTabGroupSyncLocalModel> model,
+                            tab_groups::TabGroupSyncService* service,
+                            PrefService* pref_service);
   BraveTabGroupSyncDelegate(const BraveTabGroupSyncDelegate&) = delete;
   BraveTabGroupSyncDelegate& operator=(const BraveTabGroupSyncDelegate&) =
       delete;
@@ -55,7 +64,14 @@ class BraveTabGroupSyncDelegate : public tab_groups::TabGroupSyncDelegate {
       const tab_groups::LocalTabGroupID& local_tab_group_id) override;
 
  private:
+  // A group removed from sync closes its tabs. A local group the service has
+  // never stored is ungrouped instead, which is how startup treats a group the
+  // reconcile missed.
+  bool ShouldUngroup(const tab_groups::LocalTabGroupID& local_id) const;
+
   id<BraveTabGroupSyncLocalModel> model_;
+  raw_ptr<tab_groups::TabGroupSyncService> service_;
+  raw_ptr<PrefService> pref_service_;
 };
 
 // The saved group stored for `local_tab_group_id`, or null when it has no tab
