@@ -114,7 +114,7 @@ void BraveBrowserWindowFeatures::Init() {
       GetUserDataFactory().CreateInstance<ClosingLastTabController>(*browser_,
                                                                     *browser_);
 
-  if (base::FeatureList::IsEnabled(tabs::kBravePinnedTabReset) &&
+  if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs) &&
       browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
     pinned_tab_reset_controller_ =
         GetUserDataFactory().CreateInstance<PinnedTabResetController>(
