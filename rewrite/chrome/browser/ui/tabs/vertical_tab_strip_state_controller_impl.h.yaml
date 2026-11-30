@@ -14,3 +14,4 @@ substitutions:
         bool ShouldHideCompletelyWhenCollapsed() const override;
         bool IsVerticalTabOnRight() const override;
         void OnCollapsedStatePrefChanged();
+        bool IsToggleButtonHidden() const;
