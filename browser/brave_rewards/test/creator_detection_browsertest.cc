@@ -11,6 +11,7 @@
 #include "base/check.h"
 #include "base/memory/raw_ref.h"
 #include "base/test/bind.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/timer/timer.h"
@@ -364,15 +365,15 @@ IN_PROC_BROWSER_TEST_F(CreatorDetectionBrowserTest, YouTubeDetection) {
   }
 
   {
-    // Page reload.
-    TestFuture<std::string> future;
-    TabHelperObserver observer(GetRewardsTabHelper(), future.GetCallback());
+    // Page reload. The tab helper clears the creator on commit and then
+    // detects it again, so wait for the id to be re-detected.
     auto* web_contents = chrome_test_utils::GetActiveWebContents(this);
     web_contents->GetController().Reload(content::ReloadType::NORMAL, true);
     EXPECT_TRUE(WaitForLoadStop(web_contents));
-    WaitForTimeout();
-    EXPECT_EQ(GetRewardsTabHelper().GetPublisherIdForTab(),
-              "youtube#channel:987654321");
+    ASSERT_TRUE(base::test::RunUntil([&]() {
+      return GetRewardsTabHelper().GetPublisherIdForTab() ==
+             "youtube#channel:987654321";
+    }));
   }
 
   {
