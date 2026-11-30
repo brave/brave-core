@@ -5,12 +5,14 @@
 package org.chromium.chrome.browser.firstrun;
 
 import android.content.Intent;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.widget.Button;
 
 import androidx.viewpager2.widget.ViewPager2;
 
 import org.chromium.base.BravePreferenceKeys;
+import org.chromium.base.DeviceInfo;
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
@@ -32,7 +34,7 @@ import org.chromium.chrome.browser.toolbar.settings.AddressBarPreference;
 @NullMarked
 public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivity
         implements AppearanceCustomizerAdapter.AppearanceCustomizerListener {
-    private static final String KEY_PAGE_INDEX = "BraveAppearanceCustomizerActivity.PageIndex";
+    private static final String KEY_STEP = "BraveAppearanceCustomizerActivity.Step";
     private static final String KEY_ADDRESS_BAR_ON_TOP =
             "BraveAppearanceCustomizerActivity.AddressBarOnTop";
     private static final String KEY_BOTTOM_TOOLBAR_ENABLED =
@@ -51,21 +53,24 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
 
         findViewById(R.id.appearance_customizer_close).setOnClickListener(view -> finish());
 
-        // Same check as the address bar row in settings, which isn't available on tablets.
+        // Skipped where the address bar position can't change, such as tablets. Like the address
+        // bar row in upstream settings, foldables keep the step even when unfolded, as the choice
+        // applies once folded.
         mSkipAddressBar =
-                !ToolbarPositionController.isToolbarPositionCustomizationEnabled(this, false);
+                !ToolbarPositionController.isToolbarPositionCustomizationEnabled(this, false)
+                        && !DeviceInfo.isFoldable();
         mAddressBarOnTop = BottomToolbarConfiguration.isToolbarTopAnchored();
         mBottomToolbarEnabled =
                 ChromeSharedPreferences.getInstance()
                         .readBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, true);
-        int pageIndex = 0;
-        // Restores the choices and the page after a configuration change such as a rotation.
+        int step = Resources.ID_NULL;
+        // Restores the choices and the step after a configuration change such as a rotation.
         final Bundle savedState = getSavedInstanceState();
         if (savedState != null) {
             mAddressBarOnTop = savedState.getBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
             mBottomToolbarEnabled =
                     savedState.getBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
-            pageIndex = savedState.getInt(KEY_PAGE_INDEX, pageIndex);
+            step = savedState.getInt(KEY_STEP, step);
         }
 
         mAdapter =
@@ -74,7 +79,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         mPager = findViewById(R.id.appearance_customizer_pager);
         mPager.setUserInputEnabled(false);
         mPager.setAdapter(mAdapter);
-        mPager.setCurrentItem(pageIndex, false);
+        mPager.setCurrentItem(mAdapter.getStepPosition(step), false);
         final PageBounceAnimator pageBounceAnimator = new PageBounceAnimator(mPager);
 
         final Button next = findViewById(R.id.appearance_customizer_next);
@@ -125,7 +130,9 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putInt(KEY_PAGE_INDEX, mPager.getCurrentItem());
+        // Saved as a step, as positions shift when resizing the window across the tablet width
+        // adds or removes the address bar step.
+        outState.putInt(KEY_STEP, mAdapter.getItemViewType(mPager.getCurrentItem()));
         outState.putBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
         outState.putBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
     }
