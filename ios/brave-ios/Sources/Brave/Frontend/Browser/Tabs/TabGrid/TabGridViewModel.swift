@@ -17,8 +17,12 @@ import Web
 @Observable
 class TabGridViewModel {
   private var _isPrivateBrowsing: Bool = false
-  private(set) var tabs: [any TabState] = []
+  private var tabs: [any TabState] = []
   private(set) var items: [TabGridItem] = []
+  /// The groups of the current browsing mode, in the order they appear in the grid
+  private(set) var tabGroups: [TabGroup] = []
+  /// How many tabs the grid shows, including the ones inside groups
+  var tabCount: Int { tabs.count }
   private(set) var openGroupID: TabGroup.ID?
   /// A new group that is open for naming. It is only created once named, so until then its tabs
   /// stay where they were.
@@ -96,9 +100,8 @@ class TabGridViewModel {
     self.toolbarUrlActionsDelegate = toolbarUrlActionsDelegate
     self.profileController = profileController
     self.windowProtection = windowProtection
-    self.tabs = tabManager.tabsForCurrentMode
     self._isPrivateBrowsing = tabManager.privateBrowsingManager.isPrivateBrowsing
-    self.items = TabGridItem.items(for: tabs, using: tabManager)
+    updateTabs()
 
     setUpObservations()
     restoreOpenGroup()
@@ -258,10 +261,6 @@ class TabGridViewModel {
   /// Whether tabs can be added to groups in the current browsing mode
   var canGroupTabs: Bool {
     tabManager.canGroupTabsForCurrentMode
-  }
-
-  var tabGroups: [TabGroup] {
-    tabManager.tabGroups
   }
 
   func addTabs(_ tabIDs: Set<TabState.ID>, to group: TabGroup) {
@@ -444,10 +443,12 @@ class TabGridViewModel {
   private func updateTabs() {
     let query = isSearching && !searchQuery.isEmpty ? searchQuery : nil
     tabs = tabManager.tabsForCurrentMode(for: query)
+    let allItems = makeItems(for: query == nil ? tabs : tabManager.tabsForCurrentMode)
+    tabGroups = allItems.compactMap { item in
+      if case .group(let group, _) = item { group } else { nil }
+    }
     // Search results are shown flat so that matches inside a group remain visible
-    items =
-      query != nil
-      ? tabs.map { TabGridItem.tab($0) } : TabGridItem.items(for: tabs, using: tabManager)
+    items = query == nil ? allItems : tabs.map { TabGridItem.tab($0) }
     // The group is gone, e.g. its last tab was closed or it was ungrouped
     if let openGroupID {
       let isGone =
@@ -459,6 +460,25 @@ class TabGridViewModel {
       if isGone {
         closeOpenGroup()
       }
+    }
+  }
+
+  /// Arranges the tabs for display. Each group is shown once, where its first tab is.
+  private func makeItems(for tabs: [any TabState]) -> [TabGridItem] {
+    let tabsWithGroups = tabs.map { (tab: $0, group: tabManager.tabGroup(for: $0)) }
+    var tabsByGroupID: [TabGroup.ID: [any TabState]] = [:]
+    for (tab, group) in tabsWithGroups {
+      if let group {
+        tabsByGroupID[group.id, default: []].append(tab)
+      }
+    }
+    return tabsWithGroups.compactMap { tab, group in
+      guard let group else { return .tab(tab) }
+      // Only the group's first tab stands for it
+      guard let groupTabs = tabsByGroupID[group.id], groupTabs.first?.id == tab.id else {
+        return nil
+      }
+      return .group(group, tabs: groupTabs)
     }
   }
 

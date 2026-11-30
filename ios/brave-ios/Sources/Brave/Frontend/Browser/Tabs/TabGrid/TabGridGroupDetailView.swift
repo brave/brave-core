@@ -199,7 +199,7 @@ struct TabGroupDetailView: View {
         .resizable()
         .playing(loopMode: .playOnce)
         .animationDidFinish { _ in
-          let originalTabIDs = Set(viewModel.tabs.map(\.id))
+          let originalTabIDs = Set(viewModel.items.flatMap(\.tabs).map(\.id))
           var dismissAfterShred = originalTabIDs.count == 1 || shredMode == .allTabs
           switch shredMode {
           case .selectedTab:
@@ -310,7 +310,7 @@ struct TabGroupDetailView: View {
           attributes: .destructive
         ) { _ in
           withAnimation {
-            let dismissAfterClose = tabIDs.count == viewModel.tabs.count
+            let dismissAfterClose = tabIDs.count == viewModel.tabCount
             editMode = .inactive
             viewModel.closeTabs(tabIDs)
             selectedTabs = []
@@ -561,7 +561,7 @@ struct TabGroupDetailView: View {
       Button {
         withAnimation {
           let tabsToClose = selectedTabs
-          let dismissAfterClose = tabsToClose.count == viewModel.tabs.count
+          let dismissAfterClose = tabsToClose.count == viewModel.tabCount
           editMode = .inactive
           viewModel.closeTabs(tabsToClose)
           if dismissAfterClose {

@@ -55,8 +55,15 @@ class TabGridContainerView: UIView {
   private var items: [TabGridItem] = []
 
   func updateItems(_ items: [TabGridItem], transaction: Transaction) {
+    let oldItems = Dictionary(
+      self.items.map { ($0.id, $0) },
+      uniquingKeysWith: { first, _ in first }
+    )
+    let changedItemIDs = items.filter { item in
+      oldItems[item.id].map(item.needsReconfiguring(since:)) ?? false
+    }.map(\.id)
     self.items = items
-    applyItemsSnapshot(animated: transaction.animation != nil)
+    applyItemsSnapshot(reconfiguring: changedItemIDs, animated: transaction.animation != nil)
   }
 
   weak var delegate: TabCollectionViewDelegate?
@@ -296,13 +303,13 @@ class TabGridContainerView: UIView {
     animator.startAnimation()
   }
 
-  private func applyItemsSnapshot(animated: Bool) {
+  private func applyItemsSnapshot(reconfiguring itemIDs: [TabGridItem.ID], animated: Bool) {
     var snapshot: NSDiffableDataSourceSnapshot<Int, TabGridItem.ID> = .init()
     snapshot.appendSections([0])
     snapshot.appendItems(items.map(\.id))
-    // A group keeps its identity as its title and tabs change, so its cell must be refreshed
-    // explicitly. Tab cells observe their tab instead.
-    snapshot.reconfigureItems(items.filter(\.isGroup).map(\.id))
+    // Snapshots only hold IDs, so an item whose content changed under the same ID is not redrawn
+    // unless asked
+    snapshot.reconfigureItems(itemIDs)
     dataSource.apply(snapshot, animatingDifferences: animated)
   }
 
@@ -666,7 +673,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     }
 
     func didRemoveTab(_ tab: any TabState) {
-      let shouldDismissAfterClose = viewModel.tabs.count == 1
+      let shouldDismissAfterClose = viewModel.tabCount == 1
       viewModel.closeTab(tab)
       if shouldDismissAfterClose {
         dismissAction?()

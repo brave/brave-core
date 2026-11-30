@@ -147,13 +147,13 @@ struct TabGridView: View {
   }
 
   private var isSearchBarHidden: Bool {
-    (viewModel.isPrivateBrowsing && viewModel.tabs.isEmpty && !viewModel.isSearching)
+    (viewModel.isPrivateBrowsing && viewModel.items.isEmpty && !viewModel.isSearching)
       || editMode == .active
   }
 
   var body: some View {
     VStack {
-      if viewModel.isPrivateBrowsing, viewModel.tabs.isEmpty, !viewModel.isSearching {
+      if viewModel.isPrivateBrowsing, viewModel.items.isEmpty, !viewModel.isSearching {
         if !viewModel.isPrivateTabsLocked {
           GeometryReader { proxy in
             ScrollView {
@@ -352,7 +352,7 @@ struct TabGridView: View {
           .resizable()
           .playing(loopMode: .playOnce)
           .animationDidFinish { _ in
-            let originalTabIDs = Set(viewModel.tabs.map(\.id))
+            let originalTabIDs = Set(viewModel.items.flatMap(\.tabs).map(\.id))
             var dismissAfterShred = originalTabIDs.count == 1 || shredMode == .allTabs
             switch shredMode {
             case .selectedTab:
@@ -452,7 +452,7 @@ struct TabGridView: View {
       } else if !viewModel.isSearching {
         Spacer()
       }
-      if !viewModel.isSearching, !viewModel.tabs.isEmpty {
+      if !viewModel.isSearching, !viewModel.items.isEmpty {
         shredMenu
           .transition(.blurReplace)
       }
@@ -493,7 +493,7 @@ struct TabGridView: View {
           }
         }
       }
-      if !viewModel.tabs.isEmpty {
+      if !viewModel.items.isEmpty {
         Section {
           Button {
             withAnimation {
@@ -574,7 +574,7 @@ struct TabGridView: View {
       Spacer()
 
       Button {
-        if viewModel.tabs.isEmpty {
+        if viewModel.items.isEmpty {
           viewModel.addTab()
         }
         dismiss()
@@ -637,7 +637,7 @@ struct TabGridView: View {
 
       Button {
         withAnimation {
-          let dismissAfterClose = selectedTabIDs.count == viewModel.tabs.count
+          let dismissAfterClose = selectedTabIDs.count == viewModel.tabCount
           viewModel.closeTabs(selectedTabIDs)
           clearSelection()
           if dismissAfterClose {
@@ -778,7 +778,7 @@ struct TabGridView: View {
         UIAction(
           title: Strings.closeAllOtherTabsTitle,
           image: UIImage(braveSystemNamed: "leo.close"),
-          attributes: .destructive.union(viewModel.tabs.count == tabIDs.count ? .disabled : []),
+          attributes: .destructive.union(viewModel.tabCount == tabIDs.count ? .disabled : []),
           handler: { _ in
             withAnimation {
               viewModel.closeOtherTabs(tabIDs)
@@ -794,7 +794,7 @@ struct TabGridView: View {
           attributes: .destructive,
           handler: { _ in
             withAnimation {
-              let dismissAfterClose = tabIDs.count == viewModel.tabs.count
+              let dismissAfterClose = tabIDs.count == viewModel.tabCount
               editMode = .inactive
               viewModel.closeTabs(tabIDs)
               selectedTabs = []
@@ -890,7 +890,7 @@ struct TabGridView: View {
         UIAction(
           title: Strings.closeAllOtherTabsTitle,
           image: UIImage(braveSystemNamed: "leo.close"),
-          attributes: .destructive.union(groupTabIDs.count == viewModel.tabs.count ? .disabled : [])
+          attributes: .destructive.union(groupTabIDs.count == viewModel.tabCount ? .disabled : [])
         ) { _ in
           withAnimation {
             viewModel.closeOtherTabs(groupTabIDs)

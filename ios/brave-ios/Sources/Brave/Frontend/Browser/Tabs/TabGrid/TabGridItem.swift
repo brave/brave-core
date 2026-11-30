@@ -44,20 +44,11 @@ enum TabGridItem {
     tabs.first(where: \.isVisible) ?? tabs.first
   }
 
-  /// Arranges `tabs` for display. Each group is shown once, where its first tab is.
-  static func items(for tabs: [any TabState], using tabManager: TabManager) -> [TabGridItem] {
-    var items: [TabGridItem] = []
-    var emittedGroupIDs: Set<TabGroup.ID> = []
-    for tab in tabs {
-      guard let group = tabManager.tabGroup(for: tab) else {
-        items.append(.tab(tab))
-        continue
-      }
-      if emittedGroupIDs.insert(group.id).inserted {
-        let groupTabs = tabs.filter { tabManager.tabGroup(for: $0)?.id == group.id }
-        items.append(.group(group, tabs: groupTabs))
-      }
-    }
-    return items
+  /// Whether a cell configured for `other`, the same item at an earlier time, is out of date. A
+  /// tab's cell observes the tab, but a group's cell only shows what it was configured with.
+  func needsReconfiguring(since other: TabGridItem) -> Bool {
+    guard case .group(let group, let tabs) = self, case .group(let oldGroup, let oldTabs) = other
+    else { return false }
+    return group.title != oldGroup.title || tabs.map(\.id) != oldTabs.map(\.id)
   }
 }
