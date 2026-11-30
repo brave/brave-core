@@ -20,8 +20,12 @@ struct TabGroupSelection {
 /// Shows the tabs of a single group on top of the tab grid
 struct TabGroupDetailView: View {
   var viewModel: TabGridViewModel
+  var grid: TabGroupGridReference
   var group: TabGroup
+  var tabs: [any TabState]
   var didAddTab: () -> Void
+
+  @Binding var selectionBeforeNewGroup: TabGroupSelection?
 
   @Environment(\.dismiss) private var dismiss
   @State private var insets: EdgeInsets = .zero
@@ -34,13 +38,16 @@ struct TabGroupDetailView: View {
   @State private var isShredAlertPresented = false
   @State private var isShredAnimationVisible = false
   @State private var activeShredMode: ActiveShredMode?
-  /// The selection given back if tabs moved to a new group return because it is not created
-  @State private var selectionBeforeNewGroup: TabGroupSelection?
 
   private enum ActiveShredMode: Equatable {
     case selectedTab
     case selectedTabs
     case allTabs
+  }
+
+  /// A new group that only exists once it is named
+  private var isPending: Bool {
+    viewModel.isPendingGroup(group)
   }
 
   private var browserColors: BrowserColors {
@@ -51,7 +58,7 @@ struct TabGroupDetailView: View {
     TabGridContainerViewRepresentable(
       viewModel: viewModel,
       containerView: nil,
-      items: viewModel.openGroupItems,
+      items: tabs.map { TabGridItem.tab($0) },
       isPrivateBrowsing: viewModel.isPrivateBrowsing,
       insets: insets,
       contextMenuForTabs: { tabs in
@@ -61,6 +68,7 @@ struct TabGroupDetailView: View {
       scrollsOnModeSwitch: false,
       isReorderingEnabled: false,
       isGroupDetail: true,
+      didMakeView: { grid.containerView = $0 },
       selectedTabList: $selectedTabs,
       selectedGroupList: .constant([])
     )
@@ -126,35 +134,25 @@ struct TabGroupDetailView: View {
       }
     }
     .onAppear {
-      title = viewModel.openGroupTitle
-      if viewModel.consumeNamingRequest() {
-        startNaming()
-      }
-    }
-    .onChange(of: viewModel.openGroup?.id) {
-      // The tray is already open when tabs are moved into a new group, so appear does not run again
-      if viewModel.consumeNamingRequest() {
-        startNaming()
+      title = group.title
+      if isPending {
+        isEditingTitle = true
       } else if let selection = selectionBeforeNewGroup, selection.groupID == group.id {
         selectionBeforeNewGroup = nil
         editMode = selection.editMode
-        selectedTabs = selection.tabs.intersection(
-          viewModel.openGroupItems.flatMap(\.tabs).map(\.id)
-        )
+        selectedTabs = selection.tabs.intersection(tabs.map(\.id))
       }
     }
-    .onChange(of: viewModel.openGroupTitle) {
-      if viewModel.consumeNamingRequest() {
-        startNaming()
-      } else if !isTitleFocused && !isEditingTitle {
-        title = viewModel.openGroupTitle
+    .onChange(of: group.title) {
+      if !isTitleFocused && !isEditingTitle {
+        title = group.title
       }
     }
     .onChange(of: isTitleFocused) {
       if !isTitleFocused {
         if discardTitleEdit {
           discardTitleEdit = false
-          title = viewModel.openGroupTitle
+          title = group.title
           viewModel.discardPendingGroup()
         } else {
           commitTitle()
@@ -234,23 +232,17 @@ struct TabGroupDetailView: View {
   private func collapse() {
     commitTitle()
     // A discarded new group may have reopened the group its tabs came from
-    guard viewModel.openGroup?.id == group.id else { return }
+    guard viewModel.openGroupID == group.id else { return }
     withAnimation {
       viewModel.closeOpenGroup()
     }
-  }
-
-  /// Clears the title and shows the name field. The field's placeholder asks for a name.
-  private func startNaming() {
-    title = ""
-    isEditingTitle = true
   }
 
   /// Renames the group, or creates a new one with the name. A new group left without a name is
   /// closed without being created.
   private func commitTitle() {
     let newTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-    if viewModel.isPendingGroup(group) {
+    if isPending {
       if newTitle.isEmpty {
         viewModel.discardPendingGroup()
       } else {
@@ -258,7 +250,7 @@ struct TabGroupDetailView: View {
         title = newTitle
       }
     } else if newTitle.isEmpty {
-      title = viewModel.openGroupTitle
+      title = group.title
     } else {
       viewModel.renameGroup(group, to: newTitle)
       title = newTitle
@@ -267,7 +259,7 @@ struct TabGroupDetailView: View {
 
   private func contextMenu(for tabs: [any TabState]) -> UIMenu? {
     let tabIDs = Set(tabs.map(\.id))
-    let groupTabIDs = Set(viewModel.openGroupItems.flatMap(\.tabs).map(\.id))
+    let groupTabIDs = Set(self.tabs.map(\.id))
     let isShredAvailable = viewModel.isShredAvailableForSelectedTabs(tabIDs)
     let allTabsAreSelected = editMode == .active && selectedTabs == tabIDs
     let selectAndShred = UIMenu(
@@ -386,7 +378,7 @@ struct TabGroupDetailView: View {
     Menu {
       Section {
         Button {
-          title = viewModel.openGroupTitle
+          title = group.title
           isEditingTitle = true
         } label: {
           Label(Strings.TabGrid.editGroupNameMenuTitle, braveSystemImage: "leo.edit.pencil")
@@ -527,8 +519,9 @@ struct TabGroupDetailView: View {
             }
           }
         Button {
-          discardTitleEdit = true
-          title = viewModel.openGroupTitle
+          // Only a focused field reports losing focus, which is what clears this flag
+          discardTitleEdit = isTitleFocused
+          title = group.title
           isTitleFocused = false
           isEditingTitle = false
           viewModel.discardPendingGroup()
@@ -539,7 +532,7 @@ struct TabGroupDetailView: View {
         .plainHeaderIconButtonStyle()
       }
     } else {
-      Text((viewModel.openGroup ?? group).title)
+      Text(group.title)
         .lineLimit(1)
         .accessibilityAddTraits(.isHeader)
     }

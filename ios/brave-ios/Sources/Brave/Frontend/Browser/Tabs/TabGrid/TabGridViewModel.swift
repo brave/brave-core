@@ -19,12 +19,7 @@ class TabGridViewModel {
   private var _isPrivateBrowsing: Bool = false
   private(set) var tabs: [any TabState] = []
   private(set) var items: [TabGridItem] = []
-  private(set) var openGroup: TabGroup?
-  private(set) var openGroupTitle = ""
-  private(set) var openGroupItems: [TabGridItem] = []
-  @ObservationIgnored
-  weak var openGroupContainerView: TabGridContainerView?
-  private var isNamingOpenGroup = false
+  private(set) var openGroupID: TabGroup.ID?
   /// A new group that is open for naming. It is only created once named, so until then its tabs
   /// stay where they were.
   private var pendingGroup:
@@ -284,10 +279,8 @@ class TabGridViewModel {
     guard canGroupTabs, !currentModeTabs(with: tabIDs).isEmpty else { return false }
     let group = TabGroup(id: UUID(), title: "")
     withAnimation {
+      openGroupID = group.id
       pendingGroup = (group, tabIDs, sourceGroup?.id)
-      isNamingOpenGroup = true
-      openGroup = group
-      updateOpenGroupItems()
     }
     return true
   }
@@ -316,32 +309,23 @@ class TabGridViewModel {
     self.pendingGroup = nil
     if group == nil {
       closeOpenGroup()
-    } else {
-      updateOpenGroupItems()
     }
   }
 
   /// Closes the new group without creating it, going back to the group its tabs were in when it
   /// still exists
   func discardPendingGroup() {
-    guard let pendingGroup, openGroup?.id == pendingGroup.group.id else { return }
+    guard let pendingGroup, openGroupID == pendingGroup.group.id else { return }
     withAnimation {
       self.pendingGroup = nil
       if let sourceGroupID = pendingGroup.sourceGroupID,
-        let sourceGroup = tabGroups.first(where: { $0.id == sourceGroupID })
+        tabGroups.contains(where: { $0.id == sourceGroupID })
       {
-        openGroup = sourceGroup
-        updateOpenGroupItems()
+        openGroupID = sourceGroupID
       } else {
-        closeOpenGroup()
+        openGroupID = nil
       }
     }
-  }
-
-  /// Whether the open group was just created and should be named. Reading this resets it.
-  func consumeNamingRequest() -> Bool {
-    defer { isNamingOpenGroup = false }
-    return isNamingOpenGroup
   }
 
   func ungroup(_ group: TabGroup) {
@@ -389,20 +373,26 @@ class TabGridViewModel {
     return ids
   }
 
+  /// The open group with its tabs, while it is in the grid
+  var openGroupItem: TabGridItem? {
+    guard let openGroupID else { return nil }
+    if let pendingGroup, pendingGroup.group.id == openGroupID {
+      let groupTabs = tabs.filter { pendingGroup.tabIDs.contains($0.id) }
+      return groupTabs.isEmpty ? nil : .group(pendingGroup.group, tabs: groupTabs)
+    }
+    return items.first(where: { $0.id == .group(openGroupID) })
+  }
+
   func showGroup(_ group: TabGroup) {
     withAnimation {
       pendingGroup = nil
-      openGroup = group
-      updateOpenGroupItems()
+      openGroupID = group.id
     }
   }
 
   func closeOpenGroup() {
-    isNamingOpenGroup = false
     pendingGroup = nil
-    openGroup = nil
-    openGroupTitle = ""
-    openGroupItems = []
+    openGroupID = nil
   }
 
   /// Opens the group of the selected tab. A tab in a group is reached through its group, so the
@@ -413,32 +403,7 @@ class TabGridViewModel {
       let selectedTab = tabManager.selectedTab,
       let group = tabManager.tabGroup(for: selectedTab)
     else { return }
-    openGroup = group
-    updateOpenGroupItems()
-  }
-
-  private func updateOpenGroupItems() {
-    guard let group = openGroup else { return }
-    if let pendingGroup, pendingGroup.group.id == group.id {
-      let groupTabs = tabs.filter { pendingGroup.tabIDs.contains($0.id) }
-      guard !groupTabs.isEmpty else {
-        // The tabs are gone, e.g. they were closed
-        closeOpenGroup()
-        return
-      }
-      openGroupTitle = ""
-      openGroupItems = groupTabs.map { TabGridItem.tab($0) }
-      return
-    }
-    guard let currentGroup = tabManager.tabGroups.first(where: { $0 == group }) else {
-      // The group is gone, e.g. its last tab was closed or it was ungrouped
-      closeOpenGroup()
-      return
-    }
-    // Pick up a new title
-    openGroup = currentGroup
-    openGroupTitle = currentGroup.title
-    openGroupItems = tabManager.tabs(in: currentGroup).map { TabGridItem.tab($0) }
+    openGroupID = group.id
   }
 
   /// The given tabs in tab order
@@ -483,7 +448,18 @@ class TabGridViewModel {
     items =
       query != nil
       ? tabs.map { TabGridItem.tab($0) } : TabGridItem.items(for: tabs, using: tabManager)
-    updateOpenGroupItems()
+    // The group is gone, e.g. its last tab was closed or it was ungrouped
+    if let openGroupID {
+      let isGone =
+        if let pendingGroup, pendingGroup.group.id == openGroupID {
+          !tabs.contains(where: { pendingGroup.tabIDs.contains($0.id) })
+        } else {
+          !tabManager.tabGroups.contains(where: { $0.id == openGroupID })
+        }
+      if isGone {
+        closeOpenGroup()
+      }
+    }
   }
 
   private func handleAuthenticationResult(success: Bool, error: LAError.Code?) {

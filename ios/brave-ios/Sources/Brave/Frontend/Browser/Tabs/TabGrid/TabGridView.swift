@@ -21,6 +21,7 @@ import Web
 class TabGridHostingController: UIHostingController<TabGridView> {
   let tabManager: TabManager
   let containerView: TabGridContainerView
+  let openGroupGrid = TabGroupGridReference()
 
   init(
     tabManager: TabManager,
@@ -45,6 +46,7 @@ class TabGridHostingController: UIHostingController<TabGridView> {
       rootView: TabGridView(
         viewModel: viewModel,
         containerView: containerView,
+        openGroupGrid: openGroupGrid,
         didAddTab: didAddTab
       )
     )
@@ -56,9 +58,16 @@ class TabGridHostingController: UIHostingController<TabGridView> {
   }
 }
 
+/// The grid of the open group, which the tray transition animates from when it holds the
+/// selected tab
+final class TabGroupGridReference {
+  weak var containerView: TabGridContainerView?
+}
+
 struct TabGridView: View {
   @Bindable var viewModel: TabGridViewModel
   var containerView: TabGridContainerView
+  var openGroupGrid: TabGroupGridReference
   var didAddTab: () -> Void
 
   @Environment(\.dismiss) private var dismiss
@@ -71,6 +80,8 @@ struct TabGridView: View {
   /// The selection cleared by starting a new group, given back if the group is not created
   @State private var selectionBeforeNewGroup:
     (editMode: EditMode, tabs: Set<TabState.ID>, groups: Set<TabGroup.ID>)?
+  /// The selection of the group a new group was started from, given back if it is reopened
+  @State private var groupSelectionBeforeNewGroup: TabGroupSelection?
 
   /// Tabs the selection will close or shred. A selected group stands for every tab in it.
   private var selectedTabIDs: Set<TabState.ID> {
@@ -250,11 +261,6 @@ struct TabGridView: View {
       }
       .contentShape(.rect)  // Dont trigger background tap from tapping empty area
     }
-    .onChange(of: viewModel.pendingGroupID) { pendingGroupID, newPendingGroupID in
-      if let pendingGroupID, newPendingGroupID == nil {
-        newGroupStoppedPending(pendingGroupID)
-      }
-    }
     .onChange(of: viewModel.isSearching) { oldValue, newValue in
       // Reset the bottom inset since we hide the footer when searching
       if newValue {
@@ -264,6 +270,11 @@ struct TabGridView: View {
     .background {
       orphanKeyboardShortcuts
         .disabled(viewModel.isSearching || editMode == .active)
+    }
+    .onChange(of: viewModel.pendingGroupID) { pendingGroupID, newPendingGroupID in
+      if let pendingGroupID, newPendingGroupID == nil {
+        newGroupStoppedPending(pendingGroupID)
+      }
     }
     .sheet(item: $destinationSheet) { item in
       switch item {
@@ -316,9 +327,18 @@ struct TabGridView: View {
       }
     )
     .overlay {
-      if let group = viewModel.openGroup {
-        TabGroupDetailView(viewModel: viewModel, group: group, didAddTab: didAddTab)
-          .transition(.opacity)
+      if case .group(let group, let tabs) = viewModel.openGroupItem {
+        TabGroupDetailView(
+          viewModel: viewModel,
+          grid: openGroupGrid,
+          group: group,
+          tabs: tabs,
+          didAddTab: didAddTab,
+          selectionBeforeNewGroup: $groupSelectionBeforeNewGroup
+        )
+        // Another group gets a fresh view, not this one's title edit or selection
+        .id(group.id)
+        .transition(.opacity)
       }
     }
     .overlay {
@@ -697,10 +717,16 @@ struct TabGridView: View {
 
   /// Gives back the selection that starting a new group cleared, unless the group was created
   private func newGroupStoppedPending(_ groupID: TabGroup.ID) {
+    // The source group's view takes its selection back once it reopens
+    if let groupSelection = groupSelectionBeforeNewGroup,
+      viewModel.openGroupID != groupSelection.groupID
+    {
+      groupSelectionBeforeNewGroup = nil
+    }
     guard let selection = selectionBeforeNewGroup else { return }
     selectionBeforeNewGroup = nil
     // A created group stays open
-    guard viewModel.openGroup?.id != groupID else { return }
+    guard viewModel.openGroupID != groupID else { return }
     withAnimation {
       editMode = selection.editMode
       selectedTabs = selection.tabs.intersection(viewModel.items.flatMap(\.tabs).map(\.id))
@@ -787,7 +813,7 @@ struct TabGridView: View {
     ])
   }
 
-  /// Adds the tabs to a chosen group, or to a new group that is then named. With no groups yet
+  /// Adds the tabs to a chosen group, or to a new group once it is named. With no groups yet
   /// this is a single action, since a submenu would only contain that action.
   private func addToGroupMenu(for tabIDs: Set<TabState.ID>) -> UIMenuElement {
     let createGroup = UIAction(
@@ -1187,6 +1213,7 @@ extension Animation {
   TabGridView(
     viewModel: viewModel,
     containerView: .init(isPrivateBrowsing: viewModel.isPrivateBrowsing),
+    openGroupGrid: .init(),
     didAddTab: {}
   )
 }

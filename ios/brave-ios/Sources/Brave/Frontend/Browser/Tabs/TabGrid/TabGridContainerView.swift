@@ -564,6 +564,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
   var scrollsOnModeSwitch: Bool = true
   var isReorderingEnabled: Bool = true
   var isGroupDetail: Bool = false
+  var didMakeView: (TabGridContainerView) -> Void = { _ in }
   @Binding var selectedTabList: Set<TabState.ID>
   @Binding var selectedGroupList: Set<TabGroup.ID>
 
@@ -571,6 +572,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     let view =
       self.containerView ?? TabGridContainerView(isPrivateBrowsing: isPrivateBrowsing)
     view.delegate = context.coordinator
+    didMakeView(view)
     return view
   }
 
@@ -578,9 +580,10 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     let isEditing = context.environment.editMode?.wrappedValue == .active
     context.coordinator.dismissAction = context.environment.dismiss
     context.coordinator.containerView = uiView
-    if isGroupDetail {
-      viewModel.openGroupContainerView = uiView
-    }
+    // The menus read the view's stored properties, such as the open group's tabs, which are only
+    // current in the latest view value
+    context.coordinator.contextMenu = contextMenuForTabs
+    context.coordinator.groupContextMenu = contextMenuForGroup
     uiView.isPrivateBrowsing = isPrivateBrowsing
     uiView.isEditing = isEditing
     uiView.isReorderingEnabled = isReorderingEnabled

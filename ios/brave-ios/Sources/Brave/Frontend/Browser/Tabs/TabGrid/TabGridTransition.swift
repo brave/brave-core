@@ -27,10 +27,13 @@ extension TabGridHostingController: UIViewControllerTransitioningDelegate {
 }
 
 extension TabGridHostingController: BasicAnimationControllerDelegate {
+  /// The open group's grid when it shows the selected tab, otherwise the tab grid
   private var transitionContainerView: TabGridContainerView? {
-    let viewModel = rootView.viewModel
-    guard viewModel.openGroup != nil else { return containerView }
-    return viewModel.openGroupContainerView
+    guard rootView.viewModel.openGroupItem != nil, let selectedTab = tabManager.selectedTab,
+      let groupContainerView = openGroupGrid.containerView,
+      groupContainerView.indexPath(for: selectedTab) != nil
+    else { return containerView }
+    return groupContainerView
   }
 
   func animatePresentation(context: any UIViewControllerContextTransitioning) {
