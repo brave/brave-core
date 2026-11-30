@@ -256,6 +256,9 @@ ios_framework_bundle("brave_core_ios_framework") {
     ":brave_core_plist",
     ":brave_core_umbrella_header",
     "//brave/ios/app",
+
+    # Links the tab group sync factory hooks the upstream override calls.
+    "//brave/ios/browser/saved_tab_groups:sync_delegate",
     "//brave/ios/browser/ui",
     "//brave/ios/components/constants",
     "//brave/ios/web_view",
