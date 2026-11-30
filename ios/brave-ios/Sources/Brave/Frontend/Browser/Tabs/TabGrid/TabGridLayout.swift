@@ -61,8 +61,7 @@ class TabGridCollectionViewLayout: UICollectionViewCompositionalLayout {
       ?? .init(forCellWith: itemIndexPath)
     let cell = collectionView?.cellForItem(at: itemIndexPath)
     let isSwipeClosing =
-      (cell as? TabGridItemCell)?.model.swipeToDeleteGestureState != nil
-      || (cell as? TabGridGroupCell)?.swipeToDeleteGestureState != nil
+      cell?.interactions.contains { ($0 as? SwipeToCloseInteraction)?.isSwiping == true } == true
     if let cell, isSwipeClosing {
       // Ensure we keep the transform, center & alpha for cell being swiped away
       attributes.transform = cell.transform
