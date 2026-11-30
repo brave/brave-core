@@ -297,6 +297,12 @@ extension BrowserViewController: TabPolicyDecider {
 
     if requestURL.scheme?.contains("brave") == true || requestURL.scheme?.contains("chrome") == true
     {
+      // Reject server redirects to WebUI
+      if requestInfo.isRedirect {
+        Logger.module.error("Rejecting navigation to WebUI URL: \(request)")
+        return .cancel
+      }
+
       // brave://account should not be treated as a regular WebUI page.
       // It is part of the Settings UI and is intended to be opened only
       // from within Settings – much like you cannot open a new tab

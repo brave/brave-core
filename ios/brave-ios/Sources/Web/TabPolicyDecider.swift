@@ -123,6 +123,7 @@ public struct WebRequestInfo {
   public var isCrossOriginFrame: Bool
   public var isCrossOriginWindow: Bool
   public var hasUserTappedRecently: Bool
+  public var isRedirect: Bool
 }
 
 /// Information about a navigation response that can be used to make policy decisions

@@ -102,7 +102,8 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
           isUserInitiated: navigationAction.isUserInitiated,
           isCrossOriginFrame: navigationAction.isTargetFrameCrossOrigin,
           isCrossOriginWindow: navigationAction.isTargetWindowCrossOrigin,
-          hasUserTappedRecently: navigationAction.hasTappedRecently
+          hasUserTappedRecently: navigationAction.hasTappedRecently,
+          isRedirect: navigationAction.navigationType.isRedirect
         )
       )
       decisionHandler(policy == .allow ? .allow : .cancel)
