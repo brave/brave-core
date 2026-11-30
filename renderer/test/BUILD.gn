@@ -26,6 +26,7 @@ source_set("browser_tests") {
     "//brave/common",
     "//chrome/browser/profiles:profile",
     "//chrome/common",
+    "//chrome/test/base:chrome_test_utils",
     "//chrome/test:test_support_ui",
     "//components/embedder_support",
     "//components/web_package",
