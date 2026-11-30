@@ -5,10 +5,13 @@
 
 #include "brave/components/ipfs/ipfs_component_cleaner.h"
 
+#include <optional>
+
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/path_service.h"
+#include "base/test/scoped_path_override.h"
 #include "brave/components/ipfs/ipfs_common.h"
 #include "build/build_config.h"
 #include "chrome/browser/prefs/browser_prefs.h"
@@ -26,14 +29,14 @@ class IpfsComponentCleanerUnitTest : public testing::Test {
     ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
     base::FilePath user_data_dir_tmp =
         temp_dir_.GetPath().Append(FILE_PATH_LITERAL("user_data"));
-    ASSERT_TRUE(
-        base::PathService::Override(chrome::DIR_USER_DATA, user_data_dir_tmp));
+    user_data_override_.emplace(chrome::DIR_USER_DATA, user_data_dir_tmp);
     user_data_path_ = base::PathService::CheckedGet(chrome::DIR_USER_DATA);
   }
 
   content::BrowserTaskEnvironment task_environment_{
       base::test::TaskEnvironment::TimeSource::MOCK_TIME};
   base::ScopedTempDir temp_dir_;
+  std::optional<base::ScopedPathOverride> user_data_override_;
   base::FilePath user_data_path_;
 };
 
