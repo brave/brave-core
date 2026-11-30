@@ -6,6 +6,7 @@
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
 
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include "base/files/file_path.h"
@@ -30,6 +31,7 @@
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/native_ui_types.h"
 #include "ui/shell_dialogs/fake_select_file_dialog.h"
+#include "ui/shell_dialogs/select_file_dialog.h"
 
 namespace screenshot {
 
@@ -71,8 +73,11 @@ class ScreenshotControllerTest : public ChromeRenderViewHostTestHarness {
     ui::TestClipboard::CreateForCurrentThread();
 
     // Install the fake select-file-dialog factory.  It intercepts every
-    // SelectFileDialog::Create() call for the lifetime of this test.
-    dialog_factory_ = ui::FakeSelectFileDialog::RegisterFactory();
+    // SelectFileDialog::Create() call for the lifetime of this test; the
+    // previous factory is restored in TearDown().
+    auto dialog_factory = std::make_unique<ui::FakeSelectFileDialog::Factory>();
+    dialog_factory_ = dialog_factory.get();
+    scoped_dialog_factory_.emplace(std::move(dialog_factory));
 
     // Inject a simple download-dir getter so the controller never touches
     // DownloadPrefs (which requires a full download-service stack).
@@ -88,6 +93,9 @@ class ScreenshotControllerTest : public ChromeRenderViewHostTestHarness {
     // Destroy the test clipboard created in SetUp
     ui::TestClipboard::DestroyClipboardForCurrentThread();
     controller_.reset();
+    // Restoring the previous factory destroys the fake one.
+    dialog_factory_ = nullptr;
+    scoped_dialog_factory_.reset();
     ChromeRenderViewHostTestHarness::TearDown();
   }
 
@@ -167,6 +175,7 @@ class ScreenshotControllerTest : public ChromeRenderViewHostTestHarness {
   }
 
   base::ScopedTempDir temp_dir_;
+  std::optional<ui::ScopedSetSelectFileDialogFactory> scoped_dialog_factory_;
   raw_ptr<ui::FakeSelectFileDialog::Factory> dialog_factory_ = nullptr;
   ui::UnownedUserDataHost user_data_host_;
   std::unique_ptr<ScreenshotController> controller_;
