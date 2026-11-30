@@ -12,7 +12,7 @@ import Foundation
 import Growth
 import Preferences
 import Shared
-import Web
+@_spi(ChromiumWebViewAccess) import Web
 import WebKit
 import os.log
 
@@ -437,6 +437,11 @@ class TabManager: NSObject {
     if let t = selectedTab, !t.isWebViewCreated, t.opener == nil {
       selectedTab?.createWebView()
     }
+    // The helper is created with the web view, so a restored tab has no group
+    // until this point. Set it before the page is realized.
+    if let selectedTab {
+      updateTabGroupSyncNavigation(for: selectedTab)
+    }
 
     guard tab === selectedTab else {
       Logger.module.error(
@@ -772,6 +777,7 @@ class TabManager: NSObject {
 
     if !zombie {
       tab.createWebView()
+      updateTabGroupSyncNavigation(for: tab)
 
       if let request = request {
         tab.loadRequest(request)
@@ -1462,7 +1468,10 @@ class TabManager: NSObject {
     self.isRestoring = false
     delegates.forEach { $0.get()?.tabManagerDidRestoreTabs(self) }
     self.tempTabs?.removeAll()
-    allTabs.first?.createWebView()
+    if let tab = allTabs.first {
+      tab.createWebView()
+      updateTabGroupSyncNavigation(for: tab)
+    }
   }
 
   func eraseUndoCache() {
@@ -1996,6 +2005,7 @@ extension TabManager {
   func ungroupTabs(in group: TabGroup) {
     guard tabGroups.contains(group) else { return }
 
+    let groupedTabs = tabs(in: group)
     let members = syncMembers(of: group.id)
     groupIDsByTabID = groupIDsByTabID.filter { $0.value != group.id }
     tabGroups.removeAll(where: { $0.id == group.id })
@@ -2003,6 +2013,9 @@ extension TabManager {
       TabGroupSyncPush.removeTab(withSyncTabID: member.syncTabID, groupID: group.id)
     }
     TabGroupSyncPush.removeGroup(with: group.id)
+    for tab in groupedTabs {
+      updateTabGroupSyncNavigation(for: tab)
+    }
     SessionTabGroup.delete(groupId: group.id)
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
   }
@@ -2022,6 +2035,7 @@ extension TabManager {
     if groupIsEmpty {
       TabGroupSyncPush.removeGroup(with: groupID)
     }
+    updateTabGroupSyncNavigation(for: tab)
   }
 
   /// Rebuilds groups from persisted state. Must be called once the saved tabs are restored.
@@ -2071,7 +2085,20 @@ extension TabManager {
     tabGroups.removeAll(where: {
       previousGroupIDs.contains($0.id) && !remainingGroupIDs.contains($0.id)
     })
+    for tab in tabs {
+      updateTabGroupSyncNavigation(for: tab)
+    }
     return departures
+  }
+
+  func updateTabGroupSyncNavigation(for tab: some TabState) {
+    guard let webView = BraveWebView.from(tab: tab) else { return }
+    let syncTabID = syncTabIDsByTabID[tab.id] ?? 0
+    if let groupID = groupIDsByTabID[tab.id], syncTabID > 0, !tab.isPrivate {
+      webView.setTabGroupID(groupID, syncTabID: syncTabID)
+    } else {
+      webView.setTabGroupID(nil, syncTabID: 0)
+    }
   }
 
   /// Tabs with a sync id, in window order. Private tabs and `0` are omitted.

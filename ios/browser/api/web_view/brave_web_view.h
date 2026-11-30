@@ -165,6 +165,11 @@ CWV_EXPORT
 
 @end
 
+CWV_EXPORT
+@interface BraveWebView (TabGroupSync)
+- (void)setTabGroupID:(nullable NSUUID*)groupID syncTabID:(int32_t)syncTabID;
+@end
+
 // Temporary methods for notifying that media started/stopped until
 // AdsReportingScript is converted to a Chromium JavaScriptFeature
 CWV_EXPORT

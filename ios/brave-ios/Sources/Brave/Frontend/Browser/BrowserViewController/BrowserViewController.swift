@@ -537,6 +537,7 @@ public class BrowserViewController: UIViewController {
         tabManager.reloadSelectedTab()
         for tab in tabManager.allTabs where tab !== tabManager.selectedTab {
           tab.createWebView()
+          tabManager.updateTabGroupSyncNavigation(for: tab)
           if let url = tab.visibleURL {
             tab.loadRequest(PrivilegedRequest(url: url) as URLRequest)
           }
