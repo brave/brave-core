@@ -36,10 +36,13 @@
 #import "ios/chrome/browser/sync/model/device_info_sync_service_factory.h"
 #import "ios/chrome/common/channel_info.h"
 
+class PrefService;
+
 namespace brave {
 // Defined in //brave/ios/browser/saved_tab_groups and linked into BraveCore.
 bool BraveTabGroupSyncServiceEnabled();
-void BraveInstallTabGroupSyncDelegate(tab_groups::TabGroupSyncService* service);
+void BraveInstallTabGroupSyncDelegate(tab_groups::TabGroupSyncService* service,
+                                      PrefService* prefs);
 }  // namespace brave
 
 namespace tab_groups {
@@ -81,7 +84,8 @@ std::unique_ptr<KeyedService> BuildService(
           personal_collaboration_data_service, std::move(collaboration_finder),
           synthetic_field_trial_helper, data_sharing_service->GetLogger());
 
-  brave::BraveInstallTabGroupSyncDelegate(tab_group_sync_service.get());
+  brave::BraveInstallTabGroupSyncDelegate(tab_group_sync_service.get(),
+                                          profile.GetPrefs());
   return tab_group_sync_service;
 }
 

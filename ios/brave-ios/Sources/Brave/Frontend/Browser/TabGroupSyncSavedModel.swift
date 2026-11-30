@@ -59,4 +59,52 @@ public final class TabGroupSyncSavedModel: NSObject, TabGroupSyncLocalModel {
   public func isLocalObservationPaused() -> Bool {
     pauseCount > 0
   }
+
+  public func createRemoteGroup(
+    title: String,
+    color: Int16,
+    tabs: [TabGroupSyncRemoteTab]
+  ) -> UUID? {
+    onMain {
+      TabManager.tabManagerForRemoteGroup()?.openRemoteGroup(
+        title: title,
+        color: color,
+        tabs: tabs
+      )
+    }
+  }
+
+  public func updateRemoteGroup(
+    groupID: UUID,
+    title: String,
+    color: Int16,
+    tabs: [TabGroupSyncRemoteTab]
+  ) {
+    onMain {
+      TabManager.tabManager(containing: groupID)?.updateRemoteGroup(
+        groupID: groupID,
+        title: title,
+        color: color,
+        tabs: tabs
+      )
+    }
+  }
+
+  public func closeRemoteGroup(groupID: UUID, ungroup: Bool) {
+    onMain {
+      TabManager.tabManager(containing: groupID)?.closeRemoteGroup(
+        groupID: groupID,
+        ungroup: ungroup
+      )
+    }
+  }
+
+  private func onMain<T>(_ work: @MainActor () -> T) -> T {
+    if Thread.isMainThread {
+      return MainActor.assumeIsolated(work)
+    }
+    return DispatchQueue.main.sync {
+      MainActor.assumeIsolated(work)
+    }
+  }
 }

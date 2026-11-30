@@ -296,6 +296,25 @@ class TabManager: NSObject {
       .compactMap { ($0 as? UIWindowScene)?.browserViewController?.tabManager }
   }
 
+  /// The foreground window when it can hold a group, otherwise the first regular window.
+  @MainActor static func tabManagerForRemoteGroup() -> TabManager? {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    if let active = scenes.first(where: { $0.activationState == .foregroundActive })?
+      .browserViewController?.tabManager,
+      active.canGroupTabsForCurrentMode
+    {
+      return active
+    }
+    return tabManagersInConnectedWindows.first { $0.canGroupTabsForCurrentMode }
+  }
+
+  /// The connected window that already has this group.
+  @MainActor static func tabManager(containing groupID: UUID) -> TabManager? {
+    tabManagersInConnectedWindows.first { manager in
+      manager.tabGroups.contains { $0.id == groupID }
+    }
+  }
+
   /// The ids of windows whose scene is dormant, e.g. a window on a now disconnected external
   /// display.
   @MainActor private static var dormantWindowIds: [UUID] {
@@ -1897,7 +1916,7 @@ extension TabManager {
   /// Creates a group out of the given tabs, moving them out of any group they are in.
   /// - Returns: The new group, or nil if none of the tabs can be grouped.
   @discardableResult
-  func createTabGroup(title: String, adding tabs: [any TabState]) -> TabGroup? {
+  func createTabGroup(title: String, adding tabs: [any TabState], color: Int16 = 0) -> TabGroup? {
     let tabs = groupableTabs(from: tabs)
     guard !tabs.isEmpty else { return nil }
 
@@ -1910,7 +1929,8 @@ extension TabManager {
       groupId: group.id,
       windowId: windowId,
       title: title,
-      tabIds: tabs.map(\.id)
+      tabIds: tabs.map(\.id),
+      color: color
     )
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
     return group
@@ -2018,6 +2038,136 @@ extension TabManager {
     }
     SessionTabGroup.delete(groupId: group.id)
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+  }
+
+  /// Opens a remote group as unloaded tabs at the end of this window. Writes each tab's sync id.
+  @MainActor func openRemoteGroup(
+    title: String,
+    color: Int16,
+    tabs remoteTabs: [TabGroupSyncRemoteTab]
+  ) -> UUID? {
+    guard canGroupTabsForCurrentMode, !remoteTabs.isEmpty else { return nil }
+
+    var created: [any TabState] = []
+    for remote in remoteTabs {
+      created.append(addRemoteTab(remote))
+    }
+    guard let group = createTabGroup(title: title, adding: created, color: color) else {
+      created.forEach { removeTab($0) }
+      return nil
+    }
+    return group.id
+  }
+
+  /// Applies a remote group's title, color, membership, order, and URLs.
+  @MainActor func updateRemoteGroup(
+    groupID: UUID,
+    title: String,
+    color: Int16,
+    tabs remoteTabs: [TabGroupSyncRemoteTab]
+  ) {
+    guard let group = tabGroups.first(where: { $0.id == groupID }) else { return }
+
+    renameTabGroup(group, to: title)
+    SessionTabGroup.setColor(groupId: groupID, color: color)
+
+    var desired: [any TabState] = []
+    var claimed = Set<UUID>()
+    var needsTab = false
+    for remote in remoteTabs {
+      if remote.syncTabID > 0,
+        let existing = syncMembers(of: groupID).first(where: {
+          $0.syncTabID == remote.syncTabID && !claimed.contains($0.tab.id)
+        })?.tab
+      {
+        applyRemoteURL(remote, to: existing)
+        remote.syncTabID = syncTabID(for: existing)
+        desired.append(existing)
+        claimed.insert(existing.id)
+        continue
+      }
+      guard canGroupTabsForCurrentMode else {
+        needsTab = true
+        continue
+      }
+      let tab = addRemoteTab(remote)
+      addTabs([tab], to: group)
+      desired.append(tab)
+    }
+
+    // A private window cannot take a new tab. Leave membership alone until it can.
+    if !needsTab {
+      let keep = Set(desired.map(\.id))
+      for tab in tabs(in: group) where !keep.contains(tab.id) {
+        removeTab(tab)
+      }
+      let current = tabs(in: group)
+      if current.count == desired.count, Set(current.map(\.id)) == Set(desired.map(\.id)) {
+        orderRemoteTabs(desired, in: groupID)
+      }
+    }
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+  }
+
+  /// Closes the group's tabs, or keeps them and deletes the group when `ungroup` is set.
+  @MainActor func closeRemoteGroup(groupID: UUID, ungroup: Bool) {
+    guard let group = tabGroups.first(where: { $0.id == groupID }) else { return }
+    if ungroup {
+      ungroupTabs(in: group)
+      return
+    }
+    for tab in tabs(in: group) {
+      removeTab(tab)
+    }
+  }
+
+  /// An unloaded tab for a saved row. Reuses `syncTabID` when this window does not already have it.
+  @MainActor private func addRemoteTab(_ remote: TabGroupSyncRemoteTab) -> any TabState {
+    let tabID = UUID()
+    if remote.syncTabID > 0, !syncTabIDsByTabID.values.contains(remote.syncTabID) {
+      syncTabIDsByTabID[tabID] = remote.syncTabID
+    }
+    let url = remote.url ?? TabManager.ntpInteralURL
+    let tab = addTab(URLRequest(url: url), zombie: true, id: tabID, isPrivate: false)
+    remote.syncTabID = syncTabID(for: tab)
+    SessionTab.update(
+      tabId: tab.id,
+      interactionState: tab.sessionData ?? Data(),
+      title: remote.title,
+      url: url
+    )
+    return tab
+  }
+
+  /// Navigates the selected tab. Every other tab keeps its web state and stores the new URL.
+  @MainActor private func applyRemoteURL(_ remote: TabGroupSyncRemoteTab, to tab: some TabState) {
+    guard let url = remote.url else { return }
+    if tab.visibleURL != url {
+      if tab === selectedTab, tab.isWebViewCreated {
+        tab.loadRequest(URLRequest(url: url))
+      } else {
+        tab.setVirtualURL(url)
+      }
+    }
+    SessionTab.update(
+      tabId: tab.id,
+      interactionState: tab.sessionData ?? Data(),
+      title: remote.title,
+      url: url
+    )
+  }
+
+  /// Places `desired` into the group's current window slots, left to right.
+  @MainActor private func orderRemoteTabs(_ desired: [any TabState], in groupID: UUID) {
+    guard let group = tabGroups.first(where: { $0.id == groupID }) else { return }
+    for index in desired.indices {
+      let current = tabs(in: group)
+      guard index < current.count, current[index] !== desired[index] else { continue }
+      guard
+        let target = tabs(isPrivate: false).firstIndex(where: { $0 === current[index] })
+      else { continue }
+      moveTab(desired[index], toIndex: target)
+    }
   }
 
   /// Drops a closed tab's membership, and its group if it was the last tab. Persisted state is

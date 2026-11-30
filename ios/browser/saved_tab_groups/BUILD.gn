@@ -41,7 +41,9 @@ source_set("sync_delegate") {
     "tab_group_sync_service_hook.mm",
   ]
   deps = [
+    "//components/prefs",
     "//components/tab_groups",
+    "//ios/chrome/browser/shared/model/prefs:pref_names",
     "//url",
   ]
   public_deps = [
