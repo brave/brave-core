@@ -20,8 +20,10 @@ struct TabGroupDetailView: View {
   @State private var insets: EdgeInsets = .zero
   @State private var title = ""
   @State private var isEditingTitle = false
+  @State private var discardTitleEdit = false
   @FocusState private var isTitleFocused: Bool
   @State private var isExpanded = false
+  @State private var gridAnimationsEnabled = false
   @State private var expandedFrame: CGRect?
   @State private var editMode: EditMode = .inactive
   @State private var selectedTabs: Set<TabState.ID> = []
@@ -46,32 +48,41 @@ struct TabGroupDetailView: View {
       items: viewModel.openGroupItems,
       isPrivateBrowsing: viewModel.isPrivateBrowsing,
       insets: insets,
-      contextMenuForTabs: { _ in nil },
+      contextMenuForTabs: { tabs in
+        contextMenu(for: tabs)
+      },
       contextMenuForGroup: { _ in nil },
       scrollsOnModeSwitch: false,
       isReorderingEnabled: false,
       isGroupDetail: true,
+      animatesDifferences: gridAnimationsEnabled,
       selectedTabList: $selectedTabs,
       selectedGroupList: .constant([])
     )
+    // The grid fills the tray. Without this, a group taller than the screen sizes the view to its
+    // content and the grow animation aims past the visible area.
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
     // The tray's edit mode does not apply here. This grid has its own selection.
     .environment(\.editMode, $editMode)
-    .background {
-      Color(uiColor: browserColors.tabSwitcherBackground)
-        .ignoresSafeArea()
-        .clipShape(.rect(cornerRadius: isExpanded ? 0 : 16, style: .continuous))
-        .onGeometryChange(for: CGRect.self) {
-          $0.frame(in: .global)
-        } action: { frame in
-          guard expandedFrame == nil, !frame.isEmpty else { return }
-          expandedFrame = frame
-          guard !isExpanded else { return }
-          DispatchQueue.main.async {
-            withAnimation(.growAnimation) {
-              isExpanded = true
-            }
+    .osAvailabilityModifiers { content in
+      if #available(iOS 26.0, *) {
+        content
+      } else {
+        // The same edge fade the tray uses under its bars. iOS 26 draws that with a scroll edge
+        // effect instead.
+        content
+          .mask {
+            let radius = 5.0
+            Color.black
+              .blur(radius: radius)
+              .padding(.horizontal, -(radius * 2))
+              .padding(insets)
+              .animation(.toolbarsSizeAnimation, value: insets)
           }
-        }
+      }
+    }
+    .background {
+      expandingBackground
     }
     .edgesIgnoringSafeArea(.vertical)
     .overlay(alignment: .top) {
@@ -104,9 +115,29 @@ struct TabGroupDetailView: View {
     .offset(isExpanded ? .zero : collapsedOffset)
     .opacity(isExpanded ? 1 : 0)
     .allowsHitTesting(isExpanded)
+    // Measured outside the scale. A group taller than the tray used to size this frame to its
+    // content, so the grow animation aimed at a rect that extended past the screen.
+    .background {
+      Color.clear
+        .onGeometryChange(for: CGRect.self) {
+          $0.frame(in: .global)
+        } action: { frame in
+          guard expandedFrame == nil, !frame.isEmpty else { return }
+          expandedFrame = frame
+          guard !isExpanded, !viewModel.isOpenGroupRestored else { return }
+          DispatchQueue.main.async {
+            withAnimation(.growAnimation) {
+              isExpanded = true
+            } completion: {
+              gridAnimationsEnabled = true
+            }
+          }
+        }
+    }
     .onAppear {
       // A restored group is shown right away, without growing out of its tile
       isExpanded = viewModel.isOpenGroupRestored
+      gridAnimationsEnabled = viewModel.isOpenGroupRestored
       title = viewModel.openGroupTitle
       if viewModel.consumeNamingRequest() {
         title = ""
@@ -120,7 +151,12 @@ struct TabGroupDetailView: View {
     }
     .onChange(of: isTitleFocused) {
       if !isTitleFocused {
-        commitTitle()
+        if discardTitleEdit {
+          discardTitleEdit = false
+          title = viewModel.openGroupTitle
+        } else {
+          commitTitle()
+        }
         isEditingTitle = false
       }
     }
@@ -192,6 +228,12 @@ struct TabGroupDetailView: View {
     }
   }
 
+  private var expandingBackground: some View {
+    Color(uiColor: browserColors.tabSwitcherBackground)
+      .ignoresSafeArea()
+      .clipShape(.rect(cornerRadius: isExpanded ? 0 : 16, style: .continuous))
+  }
+
   /// The scale that shrinks the view down to the size of its group's item
   private var collapsedScale: CGSize {
     guard let source = viewModel.openGroupSourceFrame, let expandedFrame else {
@@ -215,6 +257,7 @@ struct TabGroupDetailView: View {
   /// Shrinks the view back into its group's item, then closes it
   private func collapse() {
     commitTitle()
+    gridAnimationsEnabled = false
     withAnimation(.growAnimation) {
       isExpanded = false
     } completion: {
@@ -230,6 +273,74 @@ struct TabGroupDetailView: View {
       viewModel.renameGroup(group, to: newTitle)
       title = newTitle
     }
+  }
+
+  /// Close, close the other tabs in this group, and shred. Same actions a tab has in the tray.
+  private func contextMenu(for tabs: [any TabState]) -> UIMenu? {
+    let tabIDs = Set(tabs.map(\.id))
+    let groupTabIDs = Set(viewModel.openGroupItems.flatMap(\.tabs).map(\.id))
+    let isShredAvailable = viewModel.isShredAvailableForSelectedTabs(tabIDs)
+    let allTabsAreSelected = editMode == .active && selectedTabs == tabIDs
+    let selectAndShred = UIMenu(
+      options: .displayInline,
+      children: [
+        UIAction(
+          title: allTabsAreSelected
+            ? Strings.TabGrid.deselectTabsButtonTitle : Strings.TabGrid.selectTabsButtonTitle,
+          image: UIImage(braveSystemNamed: "leo.check.circle-outline")
+        ) { _ in
+          withAnimation {
+            if allTabsAreSelected {
+              selectedTabs = []
+            } else {
+              selectedTabs.formUnion(tabIDs)
+            }
+            editMode = .active
+          }
+        },
+        UIAction(
+          title: Strings.Shields.shredSiteData,
+          image: UIImage(braveSystemNamed: "leo.shred.data"),
+          attributes: .destructive.union(!isShredAvailable ? .disabled : [])
+        ) { _ in
+          selectedTabs.formUnion(tabIDs)
+          activeShredMode = .selectedTabs
+          isShredAlertPresented = true
+        },
+      ]
+    )
+    let closeTabs = UIMenu(
+      options: .displayInline,
+      children: [
+        UIAction(
+          title: Strings.closeAllOtherTabsTitle,
+          image: UIImage(braveSystemNamed: "leo.close"),
+          attributes: .destructive.union(groupTabIDs.count == tabIDs.count ? .disabled : [])
+        ) { _ in
+          withAnimation {
+            viewModel.closeTabs(groupTabIDs.subtracting(tabIDs))
+            editMode = .inactive
+            selectedTabs = []
+          }
+        },
+        UIAction(
+          title: tabIDs.count == 1 ? Strings.TabGrid.closeTab : Strings.TabGrid.closeTabs,
+          image: UIImage(braveSystemNamed: "leo.close"),
+          attributes: .destructive
+        ) { _ in
+          withAnimation {
+            let dismissAfterClose = tabIDs.count == viewModel.tabs.count
+            editMode = .inactive
+            viewModel.closeTabs(tabIDs)
+            selectedTabs = []
+            if dismissAfterClose {
+              dismiss()
+            }
+          }
+        },
+      ]
+    )
+    return UIMenu(children: [selectAndShred, closeTabs])
   }
 
   private var optionsMenu: some View {
@@ -260,7 +371,7 @@ struct TabGroupDetailView: View {
             activeShredMode = .selectedTab
             isShredAlertPresented = true
           } label: {
-            Text(Strings.TabGrid.shredSelectedTabButtonTitle)
+            Text(viewModel.shredSelectedTabMenuTitle)
           }
           .disabled(!viewModel.isSelectedTabShredAvailable)
           Button(role: .destructive) {
@@ -330,6 +441,11 @@ struct TabGroupDetailView: View {
           .selectionModeHidden(editMode == .active)
       }
       .foregroundStyle(Color(braveSystemName: .textSecondary))
+      // Icon buttons keep a fixed size, so cap them below the accessibility sizes that push the
+      // trailing button off the screen. The corner inset stays on this row. The title sits under
+      // it, at the view's own leading padding.
+      .dynamicTypeSize(.xSmall..<DynamicTypeSize.xxxLarge)
+      .containerCornerOffset(.leading, sizeToFit: true)
       Group {
         if editMode == .active {
           HStack {
@@ -340,17 +456,29 @@ struct TabGroupDetailView: View {
           }
           .accessibilityElement()
         } else if isEditingTitle {
-          TextField(Strings.TabGrid.groupNamePlaceholder, text: $title)
-            .focused($isTitleFocused)
-            .submitLabel(.done)
-            .onSubmit {
-              isTitleFocused = false
-            }
-            .onAppear {
-              DispatchQueue.main.async {
-                isTitleFocused = true
+          HStack {
+            TextField(Strings.TabGrid.groupNamePlaceholder, text: $title)
+              .focused($isTitleFocused)
+              .submitLabel(.done)
+              .onSubmit {
+                isTitleFocused = false
               }
+              .onAppear {
+                DispatchQueue.main.async {
+                  isTitleFocused = true
+                }
+              }
+            Button {
+              discardTitleEdit = true
+              title = viewModel.openGroupTitle
+              isTitleFocused = false
+              isEditingTitle = false
+            } label: {
+              Label(Strings.CancelString, braveSystemImage: "leo.close")
+                .labelStyle(.titleOnly)
             }
+            .plainHeaderIconButtonStyle()
+          }
         } else {
           Text(viewModel.openGroupTitle)
             .lineLimit(1)
@@ -361,7 +489,6 @@ struct TabGroupDetailView: View {
       .foregroundStyle(Color(braveSystemName: .textPrimary))
       .padding(.vertical, 4)
     }
-    .containerCornerOffset(.leading, sizeToFit: true)
     .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility2)
   }
 
@@ -373,8 +500,10 @@ struct TabGroupDetailView: View {
         isShredAlertPresented = true
       } label: {
         Label(Strings.TabGrid.shredSelectedTabsButtonTitle, braveSystemImage: "leo.shred.data")
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
       }
-      .plainToolbarIconButtonStyle()
+      .plainToolbarIconButtonStyle(allowsShrinking: true)
       .disabled(selectedTabs.isEmpty || !viewModel.isShredAvailableForSelectedTabs(selectedTabs))
       .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -390,8 +519,10 @@ struct TabGroupDetailView: View {
         }
       } label: {
         Label(Strings.close, braveSystemImage: "leo.close")
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
       }
-      .filledToolbarIconButtonStyle()
+      .filledToolbarIconButtonStyle(allowsShrinking: true)
       .disabled(selectedTabs.isEmpty)
       .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -403,9 +534,9 @@ struct TabGroupDetailView: View {
 }
 
 extension Animation {
-  /// Matches the spring of the tab tray's transition to and from a tab
+  /// Shorter than the tab transition's 0.4s spring. This animation scales the whole grid.
   fileprivate static var growAnimation: Animation {
-    .spring(duration: 0.4, bounce: 0)
+    .spring(duration: 0.25, bounce: 0)
   }
 }
 

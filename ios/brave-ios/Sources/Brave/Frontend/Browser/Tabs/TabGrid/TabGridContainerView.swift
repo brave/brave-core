@@ -45,6 +45,9 @@ class TabGridContainerView: UIView {
       updateDragInteraction()
     }
   }
+
+  var animatesDifferences: Bool = true
+  var dismissesOnBackgroundTap: Bool = true
   var maskInsets: UIEdgeInsets = .zero {
     didSet {
       updateContentInsets()
@@ -54,7 +57,7 @@ class TabGridContainerView: UIView {
 
   func updateItems(_ items: [TabGridItem], transaction: Transaction) {
     self.items = items
-    applyItemsSnapshot(animated: transaction.animation != nil)
+    applyItemsSnapshot(animated: animatesDifferences && transaction.animation != nil)
   }
 
   weak var delegate: TabCollectionViewDelegate?
@@ -144,9 +147,12 @@ class TabGridContainerView: UIView {
   override func layoutSubviews() {
     super.layoutSubviews()
 
-    if !scrolledToInitialTab {
+    if !scrolledToInitialTab, bounds.height > 0 {
       scrolledToInitialTab = true
-      scrollToSelectedItem(animated: false)
+      // A tall group would otherwise scroll its current tab into place under the grow animation.
+      UIView.performWithoutAnimation {
+        scrollToSelectedItem(animated: false)
+      }
     }
 
     if #available(iOS 26.0, *) {
@@ -291,6 +297,13 @@ class TabGridContainerView: UIView {
         collectionView.contentOffset.y = -maskInsets.top
       }
     }
+    guard animatesDifferences else {
+      UIView.performWithoutAnimation(animations)
+      if #available(iOS 26.0, *) {
+        updateScrollEdgeViews()
+      }
+      return
+    }
 
     if #available(iOS 26.0, *) {
       updateScrollEdgeViews()
@@ -348,7 +361,8 @@ class TabGridContainerView: UIView {
   }
 
   @objc private func tappedCollectionViewBackground() {
-    guard let selectedTab = items.lazy.flatMap(\.tabs).first(where: \.isVisible),
+    guard dismissesOnBackgroundTap,
+      let selectedTab = items.lazy.flatMap(\.tabs).first(where: \.isVisible),
       traitCollection.horizontalSizeClass == .compact
     else { return }
     delegate?.didSelectTab(selectedTab, source: .tappedBackground)
@@ -570,6 +584,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
   var scrollsOnModeSwitch: Bool = true
   var isReorderingEnabled: Bool = true
   var isGroupDetail: Bool = false
+  var animatesDifferences: Bool = true
   @Binding var selectedTabList: Set<TabState.ID>
   @Binding var selectedGroupList: Set<TabGroup.ID>
 
@@ -590,6 +605,8 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     uiView.isPrivateBrowsing = isPrivateBrowsing
     uiView.isEditing = isEditing
     uiView.isReorderingEnabled = isReorderingEnabled
+    uiView.animatesDifferences = animatesDifferences
+    uiView.dismissesOnBackgroundTap = !isGroupDetail
     uiView.updateItems(items, transaction: context.transaction)
     if isEditing {
       let indexPaths =

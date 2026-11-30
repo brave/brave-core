@@ -78,9 +78,10 @@ struct TabGridView: View {
     !selectedTabs.isEmpty || !selectedGroups.isEmpty
   }
 
-  /// Add to Group is only offered when every selected item is a tab
+  /// Add to Group acts on loose tabs: the ones a long-press hit, or the loose tabs in the footer
+  /// selection. A selected group is not added.
   private var canAddSelectionToGroup: Bool {
-    viewModel.canGroupTabs && selectedGroups.isEmpty
+    viewModel.canGroupTabs
   }
 
   @ObservedObject private var privateBrowsingOnly = Preferences.Privacy.privateBrowsingOnly
@@ -498,7 +499,7 @@ struct TabGridView: View {
         isShredAlertPresented = true
         activeShredMode = .selectedTab
       } label: {
-        Text(Strings.TabGrid.shredSelectedTabButtonTitle)
+        Text(viewModel.shredSelectedTabMenuTitle)
       }
       .disabled(!viewModel.isSelectedTabShredAvailable)
       Button(role: .destructive) {
@@ -567,7 +568,7 @@ struct TabGridView: View {
       HStack {
         Text(Strings.TabGrid.selectedTabs)
           .foregroundStyle(Color(braveSystemName: .textPrimary))
-        Text(selectedTabs.count + selectedGroups.count, format: .number)
+        Text(selectedTabIDs.count, format: .number)
           .foregroundStyle(Color(braveSystemName: .textTertiary))
       }
       .accessibilityElement()
@@ -594,8 +595,10 @@ struct TabGridView: View {
         activeShredMode = .selectedTabs
       } label: {
         Label(Strings.TabGrid.shredSelectedTabsButtonTitle, braveSystemImage: "leo.shred.data")
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
       }
-      .plainToolbarIconButtonStyle()
+      .plainToolbarIconButtonStyle(allowsShrinking: true)
       .disabled(!hasSelection || !viewModel.isShredAvailableForSelectedTabs(selectedTabIDs))
       .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -615,8 +618,10 @@ struct TabGridView: View {
         }
       } label: {
         Label(Strings.close, braveSystemImage: "leo.close")
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
       }
-      .filledToolbarIconButtonStyle()
+      .filledToolbarIconButtonStyle(allowsShrinking: true)
       .disabled(!hasSelection)
       .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -626,14 +631,23 @@ struct TabGridView: View {
     .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility2)
   }
 
-  /// A menu in the footer for adding the selected tabs to an existing group or a new one
+  /// A menu in the footer for adding the selected loose tabs to an existing group or a new one.
+  /// With no groups yet, this is the action itself rather than a menu of one item. A selected group
+  /// stays out of the add, so it does not disable the button.
+  @ViewBuilder
   private var addToGroupFooterMenu: some View {
-    Menu {
-      if viewModel.tabGroups.isEmpty {
-        Section(Strings.TabGrid.addToGroupButtonTitle) {
-          createNewGroupButton
-        }
-      } else {
+    if viewModel.tabGroups.isEmpty {
+      Button {
+        createGroup(adding: selectedTabs)
+      } label: {
+        Label(Strings.TabGrid.addTabToNewGroupMenuTitle, braveSystemImage: "leo.plus.add")
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
+      }
+      .plainToolbarIconButtonStyle(allowsShrinking: true)
+      .disabled(selectedTabs.isEmpty)
+    } else {
+      Menu {
         Section(Strings.TabGrid.addToGroupButtonTitle) {
           ForEach(viewModel.tabGroups) { group in
             Button(group.title) {
@@ -644,20 +658,22 @@ struct TabGridView: View {
         Section {
           createNewGroupButton
         }
+      } label: {
+        Label(Strings.TabGrid.addToGroupButtonTitle, braveSystemImage: "leo.plus.add")
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
       }
-    } label: {
-      Label(Strings.TabGrid.addToGroupButtonTitle, braveSystemImage: "leo.plus.add")
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
+      .menuOrder(.fixed)
+      .plainToolbarIconButtonStyle(allowsShrinking: true)
+      .disabled(selectedTabs.isEmpty)
     }
-    .menuOrder(.fixed)
-    .plainToolbarIconButtonStyle()
-    .disabled(selectedTabs.isEmpty || !selectedGroups.isEmpty)
   }
 
   private var createNewGroupButton: some View {
-    Button(Strings.TabGrid.createNewGroupMenuTitle) {
+    Button {
       createGroup(adding: selectedTabs)
+    } label: {
+      Label(Strings.TabGrid.newGroupMenuTitle, braveSystemImage: "leo.group.new-tab")
     }
   }
 
@@ -751,66 +767,106 @@ struct TabGridView: View {
     ])
   }
 
-  /// A submenu listing the existing groups, with an option to create a new one, which adds the tabs to the chosen group, or to a new group that is then named
-  private func addToGroupMenu(for tabIDs: Set<TabState.ID>) -> UIMenu {
+  /// Adds the tabs to a chosen group, or to a new group that is then named. With no groups yet
+  /// this is a single action, since a submenu would only contain that action.
+  private func addToGroupMenu(for tabIDs: Set<TabState.ID>) -> UIMenuElement {
+    let createGroup = UIAction(
+      title: Strings.TabGrid.newGroupMenuTitle,
+      image: UIImage(braveSystemNamed: "leo.group.new-tab")
+    ) { _ in
+      createGroup(adding: tabIDs)
+    }
+    if viewModel.tabGroups.isEmpty {
+      createGroup.title = Strings.TabGrid.addTabToNewGroupMenuTitle
+      return createGroup
+    }
     let existingGroups = viewModel.tabGroups.map { group in
       UIAction(title: group.title) { _ in
         addTabs(tabIDs, to: group)
       }
     }
-    let createGroup = UIMenu(
-      options: .displayInline,
-      children: [
-        UIAction(
-          title: Strings.TabGrid.createNewGroupMenuTitle,
-          image: UIImage(braveSystemNamed: "leo.group.new-tab")
-        ) { _ in
-          createGroup(adding: tabIDs)
-        }
-      ]
-    )
     return UIMenu(
       title: Strings.TabGrid.addTabToGroupMenuTitle,
       image: UIImage(braveSystemNamed: "leo.plus.add"),
-      children: existingGroups + [createGroup]
+      children: existingGroups + [
+        UIMenu(options: .displayInline, children: [createGroup])
+      ]
     )
   }
 
   private func contextMenu(for group: TabGroup) -> UIMenu? {
+    let groupTabIDs = viewModel.tabIDs(in: [group.id], plus: [])
     let groupIsSelected = selectedGroups.contains(group.id)
-    return UIMenu(children: [
-      UIAction(
-        title: groupIsSelected
-          ? Strings.TabGrid.deselectTabsButtonTitle : Strings.TabGrid.selectTabsButtonTitle,
-        image: UIImage(braveSystemNamed: "leo.check.circle-outline")
-      ) { _ in
-        withAnimation {
-          if groupIsSelected {
-            selectedGroups.remove(group.id)
-          } else {
-            selectedGroups.insert(group.id)
+    let isShredAvailable = viewModel.isShredAvailableForSelectedTabs(groupTabIDs)
+    let selectAndShred = UIMenu(
+      options: .displayInline,
+      children: [
+        UIAction(
+          title: groupIsSelected
+            ? Strings.TabGrid.deselectTabsButtonTitle : Strings.TabGrid.selectTabsButtonTitle,
+          image: UIImage(braveSystemNamed: "leo.check.circle-outline")
+        ) { _ in
+          withAnimation {
+            if groupIsSelected {
+              selectedGroups.remove(group.id)
+            } else {
+              selectedGroups.insert(group.id)
+            }
+            editMode = .active
           }
-          editMode = .active
-        }
-      },
-      UIAction(
-        title: Strings.TabGrid.ungroupMenuTitle,
-        image: UIImage(braveSystemNamed: "leo.group.ungroup")
-      ) { _ in
-        viewModel.ungroup(group)
-      },
-      UIAction(
-        title: Strings.TabGrid.closeGroupTabsMenuTitle,
-        image: UIImage(braveSystemNamed: "leo.close"),
-        attributes: .destructive
-      ) { _ in
-        let dismissAfterClose = viewModel.closesAllTabs(in: group)
-        viewModel.closeTabs(in: group)
-        if dismissAfterClose {
-          dismiss()
-        }
-      },
-    ])
+        },
+        UIAction(
+          title: Strings.Shields.shredSiteData,
+          image: UIImage(braveSystemNamed: "leo.shred.data"),
+          attributes: .destructive.union(!isShredAvailable ? .disabled : [])
+        ) { _ in
+          // The shred confirmation uses the edit-mode selection, which expands a selected group
+          // into its tabs.
+          withAnimation {
+            selectedTabs = []
+            selectedGroups = [group.id]
+            editMode = .active
+          }
+          activeShredMode = .selectedTabs
+          isShredAlertPresented = true
+        },
+      ]
+    )
+    let closeTabs = UIMenu(
+      options: .displayInline,
+      children: [
+        UIAction(
+          title: Strings.TabGrid.ungroupMenuTitle,
+          image: UIImage(braveSystemNamed: "leo.group.ungroup")
+        ) { _ in
+          viewModel.ungroup(group)
+        },
+        UIAction(
+          title: Strings.closeAllOtherTabsTitle,
+          image: UIImage(braveSystemNamed: "leo.close"),
+          attributes: .destructive.union(groupTabIDs.count == viewModel.tabs.count ? .disabled : [])
+        ) { _ in
+          withAnimation {
+            viewModel.closeOtherTabs(groupTabIDs)
+            editMode = .inactive
+            selectedTabs = []
+            selectedGroups = []
+          }
+        },
+        UIAction(
+          title: Strings.TabGrid.closeGroupTabsMenuTitle,
+          image: UIImage(braveSystemNamed: "leo.close"),
+          attributes: .destructive
+        ) { _ in
+          let dismissAfterClose = viewModel.closesAllTabs(in: group)
+          viewModel.closeTabs(in: group)
+          if dismissAfterClose {
+            dismiss()
+          }
+        },
+      ]
+    )
+    return UIMenu(children: [selectAndShred, closeTabs])
   }
 
   private func clearSelection() {
@@ -849,7 +905,7 @@ extension View {
       .fixedSize()
   }
 
-  func plainToolbarIconButtonStyle() -> some View {
+  func plainToolbarIconButtonStyle(allowsShrinking: Bool = false) -> some View {
     self
       .controlSize(.regular)
       .osAvailabilityModifiers { content in
@@ -859,10 +915,10 @@ extension View {
           content.buttonStyle(.plainBordered)
         }
       }
-      .fixedSize()
+      .fixedSize(horizontal: !allowsShrinking, vertical: true)
   }
 
-  func filledToolbarIconButtonStyle() -> some View {
+  func filledToolbarIconButtonStyle(allowsShrinking: Bool = false) -> some View {
     self
       .controlSize(.regular)
       .osAvailabilityModifiers { content in
@@ -872,7 +928,7 @@ extension View {
           content.buttonStyle(.filled)
         }
       }
-      .fixedSize()
+      .fixedSize(horizontal: !allowsShrinking, vertical: true)
   }
 }
 
