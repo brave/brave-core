@@ -108,6 +108,13 @@ public class BraveCollapsedUrlChipCoordinator {
     private boolean mChipShowing;
     private boolean mPillHidden;
 
+    /**
+     * Last successfully-read gesture-navigation answer. Insets queries crash once the chip's view
+     * is detached, but the pill may still need restoring at teardown (destroy during activity
+     * recreate), so the restore uses the mode observed when the pill was hidden.
+     */
+    private boolean mLastKnownGestureNavigation;
+
     /** Whether the chip is currently painted with the dark-on-light-content palette. */
     private boolean mAppliedDarkChip = true;
 
@@ -291,7 +298,9 @@ public class BraveCollapsedUrlChipCoordinator {
             mPersistentShowToken = TokenHolder.INVALID_TOKEN;
         }
         if (mPillHidden) {
-            setGesturePillHidden(false, hasGestureNavigation());
+            // Use the cached gesture-nav answer: insets queries are invalid once the chip's view
+            // detaches, and the teardown restore must not be skipped because of that.
+            setGesturePillHidden(false, mLastKnownGestureNavigation);
         }
         mMediator.destroy();
         ViewGroup parent = (ViewGroup) mChipView.getParent();
@@ -458,12 +467,14 @@ public class BraveCollapsedUrlChipCoordinator {
      * Whether the device is in full gesture navigation. Reads happen only when the chip is showing
      * (or was showing), when the activity window is attached and {@link
      * UiUtils#isGestureNavigationMode(Window)}'s insets query is valid; querying during early init
-     * crashes on a null root insets. Not memoized, so nav-mode switches are picked up on the next
-     * transition.
+     * crashes on a null root insets. Not memoized for live decisions (nav-mode switches are picked
+     * up on the next transition), but every successful read is cached in {@link
+     * #mLastKnownGestureNavigation} for the detached-state teardown restore.
      */
     private boolean hasGestureNavigation() {
         if (!mChipView.isAttachedToWindow()) return false;
-        return UiUtils.isGestureNavigationMode(mActivity.getWindow());
+        mLastKnownGestureNavigation = UiUtils.isGestureNavigationMode(mActivity.getWindow());
+        return mLastKnownGestureNavigation;
     }
 
     private int mSavedSystemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT;
