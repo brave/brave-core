@@ -67,7 +67,7 @@ void BraveModifyEncodedPinnedTab(content::WebContents* web_contents,
 void BraveModifyDecodedPinnedTab(const base::Value& value, StartupTab& tab) {
   // With the feature on, the tab opens at the URL it was pinned with, rather
   // than wherever it navigated to.
-  if (base::FeatureList::IsEnabled(tabs::kBravePinnedTabReset)) {
+  if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
     if (const std::string* pinned_url_spec =
             value.GetDict().FindString(kBravePinnedUrl)) {
       const GURL pinned_url(*pinned_url_spec);

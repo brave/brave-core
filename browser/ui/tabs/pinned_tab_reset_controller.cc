@@ -387,7 +387,7 @@ void PinnedTabResetController::RecordPinnedUrl(content::WebContents* contents) {
 namespace pinned_tab_reset {
 
 std::optional<GURL> GetPinnedUrl(const content::WebContents* contents) {
-  if (!base::FeatureList::IsEnabled(tabs::kBravePinnedTabReset)) {
+  if (!base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
     return std::nullopt;
   }
   const auto* data = PinnedTabUrlData::FromWebContents(contents);
