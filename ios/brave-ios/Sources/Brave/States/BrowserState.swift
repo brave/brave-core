@@ -72,6 +72,12 @@ public class BrowserState {
     TabManager.forgetDataForDiscardedWindows(windowIds)
   }
 
+  @MainActor public static func resetPrivateDataStoreIfNoPrivateTabs(
+    excluding disconnectingScene: UIScene? = nil
+  ) {
+    TabManager.resetPrivateDataStoreIfNoPrivateTabs(excluding: disconnectingScene)
+  }
+
   public static func getNewWindowInfo(from activity: NSUserActivity) -> SessionState {
     guard let userInfo = activity.userInfo else {
       return SessionState(windowId: nil, isPrivate: false, openURL: nil)

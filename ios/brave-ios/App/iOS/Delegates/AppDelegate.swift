@@ -479,5 +479,6 @@ extension AppDelegate {
     }
     BrowserState.forgetDataForDiscardedWindows(windowIds)
     windowIds.forEach { SessionWindow.delete(windowId: $0) }
+    BrowserState.resetPrivateDataStoreIfNoPrivateTabs()
   }
 }
