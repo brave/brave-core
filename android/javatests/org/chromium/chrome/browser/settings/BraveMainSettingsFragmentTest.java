@@ -259,8 +259,8 @@ public class BraveMainSettingsFragmentTest {
         // settings screen in that case.
         int expectedCount =
                 ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_TAB_GROUPS_SETTINGS)
-                        ? 29
-                        : 30;
+                        ? 30
+                        : 31;
 
         assertEquals(
                 "Number of preferences has changed, please check and update preferenceCount"
