@@ -216,9 +216,9 @@ public class BraveCollapsedUrlChipCoordinator {
                         // repeated show() calls from restarting sampling or re-reading insets.
                         if (visible == mChipShowing) return;
                         // One gesture-nav read per show transition: the check bottoms out in
-                        // an insets query and all consumers use the same value. Reads happen
-                        // only here (decor view attached, insets valid); querying during early
-                        // init, before attach, crashes on null root insets.
+                        // an insets query and all consumers use the same value. Early-init
+                        // callers are safe because hasGestureNavigation() itself no-ops until
+                        // the chip view is attached (insets queries crash before that).
                         boolean hasGestureNavigation = hasGestureNavigation();
                         if (visible) {
                             if (mChipView.getVisibility() != View.VISIBLE) {
