@@ -30,6 +30,7 @@ class SyncSettingsTableViewController: SyncViewController, UITableViewDelegate,
     case history
     case passwords
     case openTabs
+    case savedTabGroups
 
     var title: String {
       switch self {
@@ -41,6 +42,8 @@ class SyncSettingsTableViewController: SyncViewController, UITableViewDelegate,
         return Strings.passwordsMenuItem
       case .openTabs:
         return Strings.openTabsMenuItem
+      case .savedTabGroups:
+        return Strings.savedTabGroupsMenuItem
       }
     }
   }
@@ -309,6 +312,8 @@ class SyncSettingsTableViewController: SyncViewController, UITableViewDelegate,
         Preferences.Chromium.syncPasswordsEnabled.value = !toggleExistingStatus
       case .openTabs:
         Preferences.Chromium.syncOpenTabsEnabled.value = !toggleExistingStatus
+      case .savedTabGroups:
+        Preferences.Chromium.syncSavedTabGroupsEnabled.value = !toggleExistingStatus
       }
 
       syncAPI.enableSyncTypes(syncProfileService: syncProfileService)
@@ -559,6 +564,8 @@ extension SyncSettingsTableViewController {
         return Preferences.Chromium.syncPasswordsEnabled.value
       case .openTabs:
         return Preferences.Chromium.syncOpenTabsEnabled.value
+      case .savedTabGroups:
+        return Preferences.Chromium.syncSavedTabGroupsEnabled.value
       }
     }
   }
