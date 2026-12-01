@@ -130,7 +130,7 @@ group("brave_network_tests") {
 
 # Brave tests that run on CI, e.g. in test isolates (see
 # //brave/build/isolate/README.md).
-brave_all_tests_deps = brave_all_unit_tests_deps
+brave_all_tests_deps = [ ":brave_all_unit_tests" ]
 if (!is_ios) {
   brave_all_tests_deps += [ "//brave/test:brave_browser_tests" ]
 }
@@ -146,7 +146,7 @@ group("brave_all_tests") {
 }
 
 # Upstream tests that run on CI, with Brave's filters applied.
-chromium_all_tests_deps = chromium_unit_tests_deps
+chromium_all_tests_deps = [ ":chromium_unit_tests" ]
 if (!is_android && !is_ios) {
   chromium_all_tests_deps += [ "//chrome/test:browser_tests" ]
 }

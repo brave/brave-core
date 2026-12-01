@@ -4,8 +4,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# Runs the test suites of an isolate archive. All arguments are passed to each
-# test binary. See build/isolate/README.md in brave-core.
+# Runs the test suites of an isolate archive. See build/isolate/README.md in
+# brave-core.
 
 set -eu
 
@@ -20,4 +20,5 @@ node "$isolate_dir/runner/check_environment.cjs"
 
 # exec replaces this shell with node, so signals (e.g. a CI timeout) reach the
 # runner directly and its exit code is returned as is.
-exec node "$isolate_dir/runner/run.ts" "$isolate_dir/manifest.json" "$@"
+exec node "$isolate_dir/runner/run.ts" \
+  --manifest "$isolate_dir/manifest.json" "$@"

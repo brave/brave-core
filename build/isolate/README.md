@@ -35,13 +35,15 @@ data/src/...              Test binaries and their runtime dependencies, at
 
 ```sh
 tar -xJf tests.tar.xz
-./run.sh [test args...]      # macOS, Linux
-run.bat [test args...]       # Windows
+./run.sh [--suite <name>] [--] [test args...]      # macOS, Linux
+run.bat [--suite <name>] [--] [test args...]       # Windows
 ```
 
 The entrypoint checks that Node.js 26 or newer is in `PATH`, then runs the
-suites one by one, with the stored args followed by the given ones. It stops at
-the first failing suite and exits with its exit code.
+suites one by one, with the stored args followed by the given ones. Pass
+`--suite <name>` to run only a single suite or test group from the manifest, and
+`--` to stop runner option parsing before forwarding remaining arguments. It
+stops at the first failing suite and exits with its exit code.
 
 ## Runner constraints
 

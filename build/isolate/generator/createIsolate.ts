@@ -21,7 +21,10 @@ import {
   getTestRunDataFiles,
   getTestRunEnvDefaults,
 } from '../../commands/lib/testRunSpec.ts'
-import { getTestBinary, getTestsToRun } from '../../commands/lib/testUtils.ts'
+import {
+  getTestBinary,
+  resolveTestSuites,
+} from '../../commands/lib/testUtils.ts'
 
 // Isolate layout, as expected by build/isolate/runner/run.ts.
 const RUNNER_DIR_NAME = 'runner'
@@ -30,6 +33,7 @@ const SRC_DIR_NAME = 'src'
 
 // Files of build/isolate/runner to copy into the isolate runner directory.
 const RUNNER_FILES = [
+  'args.ts',
   'check_environment.cjs',
   'manifest.ts',
   'package.json',
@@ -39,13 +43,6 @@ const RUNNER_FILES = [
 // Returns the entrypoint of build/isolate to copy into the isolate root.
 function getEntrypointFile(config: Config) {
   return config.targetOS === 'win' ? 'run.bat' : 'run.sh'
-}
-
-// Returns the tests to isolate for `suites`, in order and without duplicates.
-// Test groups that write <out_dir>/<group>.json (see brave/BUILD.gn) are
-// expanded into their tests.
-export function resolveIsolateTests(config: Config, suites: string[]) {
-  return [...new Set(suites.flatMap((suite) => getTestsToRun(config, suite)))]
 }
 
 // Returns whether the relative path `file` points outside of its base.
@@ -70,7 +67,8 @@ export function createIsolateManifest(
   tests: string[],
   options: TestOptions,
   passthroughArgs: string[],
-  isTeamcity?: boolean,
+  isTeamcity: boolean,
+  groups: Record<string, string[]>,
 ): IsolateManifest {
   const cwd = path.posix.join(
     options.isolate_data_dir,
@@ -84,12 +82,13 @@ export function createIsolateManifest(
       binary: path.relative(config.outputDir, getTestBinary(config, suite)),
       args: getTestRunArgs(config, suite, options, passthroughArgs, {
         pathStyle: 'relative',
-        ...(isTeamcity === undefined ? {} : { isTeamcity }),
+        isTeamcity,
       }),
       envDefaults: getTestRunEnvDefaults(config, suite, {
         pathStyle: 'relative',
       }),
     })),
+    ...(Object.keys(groups).length > 0 ? { groups } : {}),
   }
 }
 
@@ -259,13 +258,20 @@ export function createIsolate(
   assert(outputFile)
   // Test groups are expanded again after the build, which writes the
   // <out_dir>/<group>.json files of new output directories.
-  const tests = resolveIsolateTests(config, suites)
+  const { tests, groups } = resolveTestSuites(config, suites)
   Log.status(`Isolating ${tests.length} tests: ${tests.join(', ')}`)
   writeIsolateArchive(
     config,
     // TeamCity-only args are inert without the TeamCity reporter, which is
     // enabled on the host that runs the isolate, so they're always included.
-    createIsolateManifest(config, tests, options, passthroughArgs, true),
+    createIsolateManifest(
+      config,
+      tests,
+      options,
+      passthroughArgs,
+      true,
+      groups,
+    ),
     collectIsolateFiles(config, tests),
     outputFile,
     options.isolate_data_dir,

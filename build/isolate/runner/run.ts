@@ -6,28 +6,31 @@
 // Runs the test suites of an isolate archive. See
 // build/isolate/README.md in brave-core.
 //
-// Usage: node run.ts <manifest.json> [extra test args...]
+// Usage: node run.ts --manifest <manifest.json> [--suite <name>] [--] [extra test args...]
 // Prefer run.sh|run.bat, which check the environment first.
 
 import childProcess from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { readManifest, type IsolateManifest } from './manifest.ts'
+import { parseRunnerArgs } from './args.ts'
+import { readManifest, selectSuites, type IsolateManifest } from './manifest.ts'
 
-type RunIsolateOptions = {
+export type RunIsolateOptions = {
   manifest: IsolateManifest
+  // If set, runs only the suite or group with this name.
+  suite?: string | undefined
   // Appended to the arguments of each suite.
-  extraArgs: string[]
-  env: NodeJS.ProcessEnv
+  extraArgs?: string[]
+  env?: NodeJS.ProcessEnv
 }
 
 // Runs the suites one by one, stopping at the first failure. Returns the exit
 // code of the failed suite, or 0.
 export function runIsolate(options: RunIsolateOptions): number {
-  for (const suite of options.manifest.suites) {
+  for (const suite of selectSuites(options.manifest, options.suite)) {
     const binary = path.resolve(suite.cwd, suite.binary)
-    const args = [...suite.args, ...options.extraArgs]
+    const args = [...suite.args, ...(options.extraArgs ?? [])]
     const env = { ...options.env }
     for (const [name, value] of Object.entries(suite.envDefaults)) {
       if (!env[name]) {
@@ -60,14 +63,16 @@ export function runIsolate(options: RunIsolateOptions): number {
 }
 
 if (import.meta.main) {
-  const [manifestFile, ...extraArgs] = process.argv.slice(2)
-  if (!manifestFile) {
-    console.error('Usage: node run.ts <manifest.json> [extra test args...]')
-    process.exit(1)
+  try {
+    const args = parseRunnerArgs(process.argv.slice(2))
+    process.exitCode = runIsolate({
+      manifest: readManifest(args.manifestFile),
+      suite: args.suite,
+      extraArgs: args.extraArgs,
+      env: process.env,
+    })
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exitCode = 1
   }
-  process.exitCode = runIsolate({
-    manifest: readManifest(manifestFile),
-    extraArgs,
-    env: process.env,
-  })
 }

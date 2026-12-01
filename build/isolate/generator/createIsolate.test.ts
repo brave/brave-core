@@ -12,7 +12,6 @@ import type { Config } from '../../commands/lib/config.ts'
 import {
   collectIsolateFiles,
   createIsolateManifest,
-  resolveIsolateTests,
   writeIsolateArchive,
 } from './createIsolate.ts'
 
@@ -61,18 +60,6 @@ afterEach(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true })
 })
 
-describe('resolveIsolateTests', () => {
-  it('expands test groups and drops duplicates', () => {
-    writeFile(
-      'out/Release/all_tests.json',
-      JSON.stringify(['//a:a_unittests', '//b:browser_tests']),
-    )
-    expect(
-      resolveIsolateTests(makeConfig(), ['all_tests', 'browser_tests', 'c']),
-    ).toEqual(['a_unittests', 'browser_tests', 'c'])
-  })
-})
-
 describe('createIsolateManifest', () => {
   it('describes how to run each test relative to the manifest', () => {
     writeFile('test/filters/browser_tests.filter')
@@ -83,6 +70,7 @@ describe('createIsolateManifest', () => {
         options,
         ['--y'],
         false,
+        { all_tests: ['browser_tests'] },
       ),
     ).toEqual({
       suites: [
@@ -102,6 +90,7 @@ describe('createIsolateManifest', () => {
           },
         },
       ],
+      groups: { all_tests: ['browser_tests'] },
     })
   })
 })
@@ -163,7 +152,7 @@ describeOnLinux('writeIsolateArchive', () => {
     const archive = path.join(tmpDir, 'isolate', 'tests.tar.xz')
     writeIsolateArchive(
       config,
-      createIsolateManifest(config, tests, options, [], false),
+      createIsolateManifest(config, tests, options, [], false, {}),
       collectIsolateFiles(config, tests),
       archive,
       'data',
@@ -184,6 +173,7 @@ describeOnLinux('writeIsolateArchive', () => {
       'data/src/test/filters/fake_tests.filter',
       'manifest.json',
       'run.sh',
+      'runner/args.ts',
       'runner/check_environment.cjs',
       'runner/manifest.ts',
       'runner/package.json',
@@ -227,6 +217,7 @@ describeOnLinux('writeIsolateArchive', () => {
         { ...options, isolate_data_dir: 'test_data' },
         [],
         false,
+        {},
       ),
       collectIsolateFiles(config, tests),
       archive,
@@ -241,6 +232,7 @@ describeOnLinux('writeIsolateArchive', () => {
     expect(listing).toEqual([
       'manifest.json',
       'run.bat',
+      'runner/args.ts',
       'runner/check_environment.cjs',
       'runner/manifest.ts',
       'runner/package.json',
@@ -268,7 +260,7 @@ describeOnLinux('writeIsolateArchive', () => {
     expect(() =>
       writeIsolateArchive(
         config,
-        createIsolateManifest(config, tests, options, [], false),
+        createIsolateManifest(config, tests, options, [], false, {}),
         collectIsolateFiles(config, tests),
         path.join(tmpDir, 'tests.tar.xz'),
         'data',
