@@ -769,11 +769,6 @@ export class Config {
     return env
   }
 
-  addPythonPathToEnv(env, addPath) {
-    env.PYTHONPATH = this.addToPath(env.PYTHONPATH, addPath)
-    return env
-  }
-
   getProjectVersion(projectName) {
     return (
       this.#envConfig.getString(['projects', projectName, 'revision'])
@@ -1110,10 +1105,8 @@ export class Config {
       )
       env = this.addPathToEnv(env, crossCompilePath, true)
     }
-    const pythonPaths = [['brave', 'script']]
-    pythonPaths.forEach((p) => {
-      env = this.addPythonPathToEnv(env, path.join(this.srcDir, ...p))
-    })
+    // GN actions run with `python3 -ES` and ignore PYTHON* env vars; these
+    // still apply to non-GN Python scripts invoked via pnpm/vpython3.
     env.PYTHONUNBUFFERED = '1'
     if (process.platform === 'win32') {
       // UTF-8 is default on Linux/Mac, but Windows defaults to CP1252. Needed
