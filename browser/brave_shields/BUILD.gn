@@ -65,6 +65,7 @@ source_set("brave_shields_impl") {
     "//chrome/browser/profiles",
     "//chrome/common:mojo_bindings",
     "//components/content_settings/core/browser:cookie_settings",
+    "//components/embedder_support:user_agent",
     "//components/favicon/content",
     "//components/prefs",
     "//components/proxy_config",
@@ -98,7 +99,6 @@ source_set("brave_shields_impl") {
       "//brave/browser/extensions",
       "//brave/build/android:jni_headers",
       "//chrome/browser/android:tabs_public",
-      "//components/embedder_support:user_agent",
       "//extensions/common",
       "//third_party/blink/public/common",
     ]
