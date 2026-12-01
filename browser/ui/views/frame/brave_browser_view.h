@@ -185,11 +185,6 @@ class BraveBrowserView : public BrowserView,
   // callback; BraveMultiContentsView forwards its web panel container's.
   void OnPanelVisibilityChanged();
 
-  // Re-applies the side panel border so the content corner radii track the
-  // sidebar control view's visibility. Wired as SidebarContainerView's
-  // control-view-visibility-changed callback.
-  void OnSidebarControlViewVisibilityChanged();
-
   SidebarContainerView* sidebar_container_view() {
     return sidebar_container_view_;
   }

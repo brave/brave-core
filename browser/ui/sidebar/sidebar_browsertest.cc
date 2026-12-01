@@ -1929,15 +1929,14 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest,
 }
 
 // Verify that toggling the sidebar UI's visibility while a panel is open
-// re-applies the panel's content corners. SidebarContainerView runs a
-// visibility-changed callback (wired to BraveBrowserView::UpdateBorder() on the
-// panel), so the inner bottom corner flips between the regular radius (sidebar
-// visible) and the window-corner radius (sidebar hidden, panel flush with the
-// window edge) without any other trigger. The inner bottom corner is the
-// lower-right for a right-aligned panel and the lower-left for a left-aligned
-// panel, so the cycle is exercised under both alignments. Each step checks both
-// the helper's computed corners and the corners actually applied to the content
-// child layers.
+// re-applies the panel's content corners. Hiding the control view invalidates
+// the layout, which re-applies the panel's border, so the inner bottom corner
+// flips between the regular radius (sidebar visible) and the window-corner
+// radius (sidebar hidden, panel flush with the window edge) without any other
+// trigger. The inner bottom corner is the lower-right for a right-aligned
+// panel and the lower-left for a left-aligned panel, so the cycle is exercised
+// under both alignments. Each step checks both the helper's computed corners
+// and the corners applied to the content child layers.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest,
                        PanelContentCornersFollowSidebarVisibility) {
   auto* panel_ui = SidePanelUI::From(browser());
@@ -1992,7 +1991,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest,
         [&]() { return browser_view()->IsSidebarVisible(); }));
     expect_corners(visible);
 
-    // Hide the sidebar UI: the callback must drive UpdateBorder() so the inner
+    // Hide the sidebar UI: the relayout must re-apply the border so the inner
     // bottom corner becomes the window-corner radius.
     service->SetSidebarShowOption(
         SidebarService::ShowSidebarOption::kShowNever);
@@ -2079,8 +2078,9 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelResizeAreaPosition) {
 // Verify that the panel border insets follow the sidebar's horizontal
 // alignment, in both LTR and RTL. Flipping kSidePanelHorizontalAlignment runs
 // through BraveBrowserView::UpdateSideBarHorizontalAlignment() and ends up in
-// SidePanel::UpdateBorder(). The content-facing edge owns the resize strip's
-// gap and the outer edge owns the rounded-corner gap.
+// BraveBrowserViewTabbedLayoutImpl::CalculateSidePanelInsets(). The
+// content-facing edge owns the resize strip's gap and the outer edge owns the
+// rounded-corner gap.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelBorderInsetsFollowAlignment) {
   auto* panel_ui = SidePanelUI::From(browser());
   auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
@@ -2096,8 +2096,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelBorderInsetsFollowAlignment) {
   // sit on the panel's high-X (right) stored side when the sidebar is leading,
   // and on the low-X (left) side when it is trailing. browser_view
   // mirror-paints the panel in RTL, so the separator still renders against the
-  // contents visually. This mirrors SidePanel::UpdateBorder()'s own
-  // is_sidebar_leading = (IsRightAligned() == IsRTL()) logic.
+  // contents visually. This mirrors the layout's own
+  // (IsSidebarOnLeft() != IsRTL()) leading-edge logic.
   auto verify_state = [&](bool right_aligned,
                           const base::Location& loc = FROM_HERE) {
     SCOPED_TRACE(loc.ToString());
@@ -2434,16 +2434,17 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest,
       << "Button highlight should be preserved after switching to light theme";
 }
 
-// Exercises the side panel's own rounded outline (SidePanel::UpdateBorder(),
-// via the panel's border -- there's no separate overlay view anymore). An open
-// panel is itself a rounded-corners trigger, so the outline is installed even
-// with the pref off:
+// Exercises the side panel's own rounded outline (installed by
+// SidePanel::UpdateBorderInsets() from the insets that
+// BraveBrowserViewTabbedLayoutImpl::CalculateSidePanelInsets() computes).
+// An open panel is itself a rounded-corners trigger, so the outline is
+// installed even with the pref off:
 //   * the border reserves a slim 1px gap on the top/inner edges (where the
 //     header/content would otherwise be flush with the panel edge) so the
 //     outline has room to show on all four sides, and
 //   * the outer edge reserves either the slim gap or the wider window margin
 //     depending on whether the sidebar is between the panel and the window
-//     edge (see brave::GetPanelOuterEdgeMargin()).
+//     edge.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelRoundedOutline) {
   auto* panel_ui = SidePanelUI::From(browser());
   auto* side_panel = browser_view()->side_panel();

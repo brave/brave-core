@@ -228,6 +228,45 @@ int GetBorderCornerRadius() {
       ExtendedShapeContextTokens::kRoundedCornersBorderRadius);
 }
 
+// The inset the panel reserves on an edge that faces the window: the contents'
+// own margin plus the 1px outline the panel paints inside itself.
+constexpr int kPanelEdgeMargin =
+    kRoundedCornersContentsViewMargin + kRoundedCornersContentsOutlineThickness;
+
+// A layout configured with just the state the side panel's border insets
+// depend on: whether the sidebar control view stands between the panel and
+// the window edge, which side it is on, and whether the contents reach the
+// top edge of the window.
+//
+// An open panel is itself a rounded-corners trigger (see
+// BraveBrowserView::ShouldUseBraveWebViewRoundedCornersForContents()), so in
+// production the pref is always true by the time these insets are computed;
+// the pref's own effect on the contents' margin is covered independently by
+// the GetContentsMargins tests below.
+//
+// An infobar is the lever for the top-edge case here: `IsContentsAtTopEdge()`
+// checks it before the toolbar / tab strip / bookmark bar, and those are gated
+// on a real `top_container` being parented to the browser view, which the
+// default `BrowserViewLayoutViews` has not got.
+std::unique_ptr<BraveBrowserViewTabbedLayoutImpl> CreateLayoutForSidePanel(
+    bool sidebar_control_visible,
+    bool sidebar_on_left,
+    bool infobar_visible) {
+  auto mock =
+      std::make_unique<testing::NiceMock<MockBrowserViewLayoutDelegate>>();
+  ON_CALL(*mock, ShouldUseBraveWebViewRoundedCornersForContents())
+      .WillByDefault(::testing::Return(true));
+  ON_CALL(*mock, IsSidebarControlVisible())
+      .WillByDefault(::testing::Return(sidebar_control_visible));
+  ON_CALL(*mock, IsSidebarOnLeft())
+      .WillByDefault(::testing::Return(sidebar_on_left));
+  ON_CALL(*mock, IsInfobarVisible())
+      .WillByDefault(::testing::Return(infobar_visible));
+
+  return std::make_unique<BraveBrowserViewTabbedLayoutImpl>(
+      std::move(mock), BrowserViewLayoutViews());
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -1101,3 +1140,96 @@ TEST(BraveBrowserViewTabbedLayoutImplTest,
 }
 
 #endif  // BUILDFLAG(IS_MAC)
+
+// ---------------------------------------------------------------------------
+// CalculateSidePanelInsets
+//
+// The panel's outer rect shares the contents container's top edge (the panel's
+// y/height are pinned to the pre-margin contents bounds in
+// CalculateSideBarLayout()), so its top inset has to track the contents' own
+// top margin for the two to line up. The remaining edges reserve the window
+// margin, except the outer one when the sidebar control view already supplies
+// that gap.
+//
+// The panel folds its own header height into these on top of this, in
+// SidePanel::UpdateBorderInsets() -- the layout doesn't need to know the
+// header exists, so that isn't covered here.
+//
+// All insets are in the panel's stored (pre-paint-mirroring) coordinates; these
+// tests run in LTR, so a sidebar on the left is the leading edge. The RTL
+// polarity is covered by SidebarBrowserTest.PanelBorderInsetsFollowAlignment.
+// ---------------------------------------------------------------------------
+
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     SidePanelInsetsReserveContentsTopMarginAtTopEdge) {
+  auto layout = CreateLayoutForSidePanel(/*sidebar_control_visible=*/true,
+                                         /*sidebar_on_left=*/false,
+                                         /*infobar_visible=*/false);
+
+  const auto insets = layout->CalculateSidePanelInsetsForTesting();
+
+  // Nothing above the contents, so they reserve their top margin and the panel
+  // has to reserve the same, plus its own outline. The bottom isn't gated on
+  // anything -- it always reserves the full gap.
+  EXPECT_EQ(layout->GetContentsMarginsForTesting().top() +
+                kRoundedCornersContentsOutlineThickness,
+            insets.top());
+  EXPECT_EQ(kPanelEdgeMargin, insets.bottom());
+}
+
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     SidePanelInsetsDropTopMarginBelowAnInfobar) {
+  auto layout = CreateLayoutForSidePanel(/*sidebar_control_visible=*/true,
+                                         /*sidebar_on_left=*/false,
+                                         /*infobar_visible=*/true);
+
+  const auto insets = layout->CalculateSidePanelInsetsForTesting();
+
+  // The infobar already pads the contents, which drop their top margin, so the
+  // panel reserves only its outline.
+  EXPECT_EQ(0, layout->GetContentsMarginsForTesting().top());
+  EXPECT_EQ(kRoundedCornersContentsOutlineThickness, insets.top());
+}
+
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     SidePanelInsetsOuterEdgeIsSlimBehindSidebarControl) {
+  auto layout = CreateLayoutForSidePanel(/*sidebar_control_visible=*/true,
+                                         /*sidebar_on_left=*/true,
+                                         /*infobar_visible=*/false);
+
+  const auto insets = layout->CalculateSidePanelInsetsForTesting();
+
+  // Sidebar on the left: the control view sits beyond the panel's left edge and
+  // already supplies that gap, so only the outline is reserved there. The right
+  // edge faces the contents and owns the resize strip's gap.
+  EXPECT_EQ(kRoundedCornersContentsOutlineThickness, insets.left());
+  EXPECT_EQ(kPanelEdgeMargin, insets.right());
+}
+
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     SidePanelInsetsOuterEdgeTakesFullMarginWithoutSidebarControl) {
+  auto layout = CreateLayoutForSidePanel(/*sidebar_control_visible=*/false,
+                                         /*sidebar_on_left=*/true,
+                                         /*infobar_visible=*/false);
+
+  const auto insets = layout->CalculateSidePanelInsetsForTesting();
+
+  // No control view, so the panel faces the window chrome directly on its outer
+  // edge and reserves the full margin on both sides.
+  EXPECT_EQ(kPanelEdgeMargin, insets.left());
+  EXPECT_EQ(kPanelEdgeMargin, insets.right());
+}
+
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     SidePanelInsetsOuterEdgeFollowsSidebarSide) {
+  auto layout = CreateLayoutForSidePanel(/*sidebar_control_visible=*/true,
+                                         /*sidebar_on_left=*/false,
+                                         /*infobar_visible=*/false);
+
+  const auto insets = layout->CalculateSidePanelInsetsForTesting();
+
+  // Sidebar on the right: the slim outer edge and the contents-facing edge swap
+  // over from SidePanelInsetsOuterEdgeIsSlimBehindSidebarControl.
+  EXPECT_EQ(kRoundedCornersContentsOutlineThickness, insets.right());
+  EXPECT_EQ(kPanelEdgeMargin, insets.left());
+}
