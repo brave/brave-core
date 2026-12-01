@@ -6,9 +6,8 @@
 #include "base/path_service.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/components/constants/brave_paths.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -19,7 +18,7 @@
 #include "url/gurl.h"
 
 class NavigatorConnectionAttributeBrowserTest
-    : public InProcessBrowserTest,
+    : public PlatformBrowserTest,
       public ::testing::WithParamInterface<bool> {
  public:
   NavigatorConnectionAttributeBrowserTest()
@@ -34,11 +33,11 @@ class NavigatorConnectionAttributeBrowserTest
       scoped_feature_list_.InitAndEnableFeature(
           blink::features::kNavigatorConnectionAttribute);
     }
-    InProcessBrowserTest::SetUp();
+    PlatformBrowserTest::SetUp();
   }
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
 
     base::FilePath test_data_dir;
     base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);
@@ -49,7 +48,7 @@ class NavigatorConnectionAttributeBrowserTest
   }
 
   content::WebContents* web_contents() {
-    return browser()->tab_strip_model()->GetActiveWebContents();
+    return chrome_test_utils::GetActiveWebContents(this);
   }
 
   content::RenderFrameHost* primary_main_frame() {
@@ -68,7 +67,7 @@ IN_PROC_BROWSER_TEST_P(NavigatorConnectionAttributeBrowserTest,
                 blink::features::kNavigatorConnectionAttribute));
 
   const GURL url = https_server_.GetURL("/simple.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  ASSERT_TRUE(content::NavigateToURL(web_contents(), url));
 
   auto result =
       content::EvalJs(primary_main_frame(), "'connection' in navigator");

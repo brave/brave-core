@@ -13,7 +13,8 @@
       },
       {
         "args": [
-          "--asan-detect-odr-violation=0"
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/brave_unit_tests.filter"
         ],
         "name": "brave_unit_tests",
         "test": "brave_unit_tests"
