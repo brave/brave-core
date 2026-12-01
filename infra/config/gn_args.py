@@ -126,6 +126,9 @@ gn_args.config(
     # Add each arg with a comment that says why Brave sets it.
     args={
         'safe_browsing_mode': 1,
+        # The separate renderer binary runs upstream's main delegate and
+        # clients.
+        'enable_separate_renderer_binary': False,
     },
 )
 
