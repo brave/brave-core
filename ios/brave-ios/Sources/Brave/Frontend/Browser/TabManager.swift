@@ -1331,12 +1331,8 @@ class TabManager: NSObject {
     _ tab: some TabState,
     completionHandler: @escaping () -> Void = {}
   ) {
-    guard let configuration = tab.configuration else {
-      completionHandler()
-      return
-    }
     let dataTypes = WKWebsiteDataStore.allWebsiteDataTypes()
-    configuration.websiteDataStore.removeData(
+    websiteDataStore(isPrivate: tab.isPrivate).removeData(
       ofTypes: dataTypes,
       modifiedSince: Date.distantPast,
       completionHandler: completionHandler
