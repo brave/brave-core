@@ -1112,7 +1112,7 @@ class TabManager: NSObject {
       let baseDomain = url.baseDomain
     else { return }
     let isPrivate = tab.isPrivate
-    let dataStore = tab.configuration?.websiteDataStore
+    let dataStore = websiteDataStore(isPrivate: isPrivate)
     forgetTasks[isPrivate] = forgetTasks[isPrivate] ?? [:]
     // Start a task to delete all data for this etldP1
     // The task may be delayed in case we want to cancel it
