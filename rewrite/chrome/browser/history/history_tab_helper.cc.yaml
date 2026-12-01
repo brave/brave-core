@@ -20,8 +20,6 @@ substitutions:
         }
 
   - description: 'Annotate Little Brave visits as coming from a popup window.'
-    regex:
-      re_pattern:
-        '(\n(\s*)case BrowserWindowInterface::Type::TYPE_POPUP:)(\s*case
-        BrowserWindowInterface::Type::TYPE_APP:)'
-      replace: '\1\n\2case BrowserWindowInterface::Type::TYPE_LITTLE:\3'
+    add_after_line:
+      line: 'case BrowserWindowInterface::Type::TYPE_POPUP:'
+      code: '    case BrowserWindowInterface::Type::TYPE_LITTLE:'

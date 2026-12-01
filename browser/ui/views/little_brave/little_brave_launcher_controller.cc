@@ -3,13 +3,15 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/views/little_brave/little_brave_launcher.h"
+#include "brave/browser/ui/views/little_brave/little_brave_launcher_controller.h"
 
 #include <algorithm>
+#include <string>
+#include <utility>
 
 #include "base/check.h"
+#include "base/types/to_address.h"
 #include "brave/browser/ui/little_brave/little_brave_prefs.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -29,8 +31,8 @@
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/views/controls/separator.h"
 #include "ui/views/focus/focus_manager.h"
+#include "ui/views/view_utils.h"
 #include "ui/views/window/non_client_view.h"
-#include "url/url_constants.h"
 
 namespace little_brave {
 
@@ -40,86 +42,104 @@ constexpr int kCollapsedWidth = 680;
 
 }  // namespace
 
-// Defined here, declared in little_brave_window.cc, so the non-views
-// //brave/browser/ui/little_brave target can start the launcher.
-void StartLittleBraveLauncher(BrowserWindowInterface* browser) {
-  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
-  CHECK(browser_view);
-  LittleBraveLauncher::Start(browser_view);
-}
-
-// static
-void LittleBraveLauncher::Start(BrowserView* browser_view) {
-  CHECK(IsLittleBrowser(browser_view->browser()));
-  content::WebContents* contents =
-      browser_view->browser()->GetTabStripModel()->GetActiveWebContents();
-  CHECK(contents);
-  CreateForWebContents(contents, browser_view);
-  auto* launcher = FromWebContents(contents);
-  launcher->Collapse();
-
-  browser_view->browser()->GetWindow()->Show();
-  chrome::FocusLocationBar(browser_view->browser());
-  // The blank page's URL isn't useful as the starting text.
-  if (OmniboxView* omnibox =
-          browser_view->GetLocationBarView()->GetOmniboxView()) {
-    omnibox->SetUserText(std::u16string());
-  }
-}
-
-LittleBraveLauncher::LittleBraveLauncher(content::WebContents* contents,
-                                         BrowserView* browser_view)
-    : content::WebContentsObserver(contents),
-      content::WebContentsUserData<LittleBraveLauncher>(*contents),
-      browser_view_(browser_view),
+LittleBraveLauncherController::LittleBraveLauncherController(
+    BrowserWindowInterface& browser)
+    : LittleBraveLauncher(browser),
+      browser_(browser),
+      browser_view_(BrowserView::GetBrowserViewForBrowser(&browser)),
       escape_(ui::VKEY_ESCAPE, ui::EF_NONE) {
-  widget_observation_.Observe(browser_view_->GetWidget());
-  browser_view_->GetFocusManager()->RegisterAccelerator(
-      escape_, ui::AcceleratorManager::kNormalPriority, this);
+  CHECK(browser_view_);
 }
 
-LittleBraveLauncher::~LittleBraveLauncher() = default;
-
-BraveToolbarView* LittleBraveLauncher::GetToolbar() const {
-  return static_cast<BraveToolbarView*>(browser_view_->toolbar());
+LittleBraveLauncherController::~LittleBraveLauncherController() {
+  // The window is going away while still collapsed.
+  Stop(/*window_closing=*/collapsed_);
 }
 
-void LittleBraveLauncher::Collapse() {
+BraveToolbarView* LittleBraveLauncherController::GetToolbar() const {
+  return browser_view_
+             ? views::AsViewClass<BraveToolbarView>(browser_view_->toolbar())
+             : nullptr;
+}
+
+void LittleBraveLauncherController::ShowCollapsed() {
+  BraveToolbarView* toolbar = GetToolbar();
+  content::WebContents* contents =
+      browser_->GetTabStripModel()->GetActiveWebContents();
+  if (collapsed_ || !toolbar || !contents) {
+    return;
+  }
+
   views::Widget* widget = browser_view_->GetWidget();
   expanded_bounds_ = widget->GetWindowBoundsInScreen();
   if (const auto& placement =
-          browser_view_->browser()->GetProfile()->GetPrefs()->GetDict(
-              prefs::kWindowPlacement);
+          browser_->GetProfile()->GetPrefs()->GetDict(prefs::kWindowPlacement);
       !placement.empty()) {
     saved_placement_ = placement.Clone();
   }
 
-  GetToolbar()->SetCollapsedToLocationBar(true);
   collapsed_ = true;
+  Observe(contents);
+  widget_observation_.Observe(widget);
+  browser_view_->GetFocusManager()->RegisterAccelerator(
+      escape_, ui::AcceleratorManager::kNormalPriority, this);
+  accelerator_registered_ = true;
+  toolbar->SetCollapsedToLocationBar(true);
+  // The minimum window size depends on whether the window is collapsed.
+  widget->OnSizeConstraintsChanged();
 
   // Only the toolbar (and the 1px the contents can shrink to) stays visible.
   const gfx::Rect work_area =
       display::Screen::Get()->GetDisplayForNewWindows().work_area();
   const int width = std::min(kCollapsedWidth, work_area.width());
-  const int client_height = GetToolbar()->GetPreferredSize().height() +
-                            views::Separator::kThickness + 1;
+  const int client_height =
+      toolbar->GetPreferredSize().height() + views::Separator::kThickness + 1;
   gfx::Rect bounds = widget->non_client_view()->GetWindowBoundsForClientBounds(
       gfx::Rect(width, client_height));
   bounds.set_origin(
       gfx::Point(work_area.x() + (work_area.width() - bounds.width()) / 2,
                  work_area.y() + work_area.height() / 4));
   widget->SetBounds(bounds);
+
+  browser_->GetWindow()->Show();
+  FocusOmnibox(/*clear_text=*/true);
 }
 
-void LittleBraveLauncher::Expand() {
+void LittleBraveLauncherController::Activate() {
   if (!collapsed_) {
     return;
   }
+  browser_->GetWindow()->Activate();
+  // Keep what the user already typed.
+  FocusOmnibox(/*clear_text=*/false);
+}
+
+bool LittleBraveLauncherController::IsCollapsed() const {
+  return collapsed_;
+}
+
+void LittleBraveLauncherController::FocusOmnibox(bool clear_text) {
+  chrome::FocusLocationBar(base::to_address(browser_));
+  // The blank page's URL isn't useful as the starting text.
+  if (OmniboxView* omnibox =
+          browser_view_->GetLocationBarView()->GetOmniboxView();
+      omnibox && clear_text) {
+    omnibox->SetUserText(std::u16string());
+  }
+}
+
+void LittleBraveLauncherController::Expand() {
+  if (!collapsed_ || !browser_view_) {
+    return;
+  }
   collapsed_ = false;
-  GetToolbar()->SetCollapsedToLocationBar(false);
+  if (BraveToolbarView* toolbar = GetToolbar()) {
+    toolbar->SetCollapsedToLocationBar(false);
+  }
 
   // Grow from where the collapsed bar is, keeping it horizontally centered.
   views::Widget* widget = browser_view_->GetWidget();
+  widget->OnSizeConstraintsChanged();
   const gfx::Rect collapsed_bounds = widget->GetWindowBoundsInScreen();
   gfx::Rect bounds = expanded_bounds_;
   bounds.set_origin(
@@ -129,30 +149,38 @@ void LittleBraveLauncher::Expand() {
       display::Screen::Get()->GetDisplayMatching(collapsed_bounds).work_area());
   widget->SetBounds(bounds);
 
-  content::WebContents& contents = GetWebContents();
-  Stop();
-  // Deletes `this`.
-  contents.RemoveUserData(UserDataKey());
+  Stop(/*window_closing=*/false);
 }
 
-void LittleBraveLauncher::CloseWindow() {
-  if (!collapsed_) {
-    return;
+void LittleBraveLauncherController::CloseWindow() {
+  if (collapsed_) {
+    browser_->GetWindow()->Close();
   }
-  browser_view_->browser()->GetWindow()->Close();
 }
 
-void LittleBraveLauncher::Stop() {
-  if (browser_view_) {
+void LittleBraveLauncherController::Stop(bool window_closing) {
+  if (window_closing) {
+    // Don't let the collapsed bounds become the next window's size.
+    PrefService* prefs = browser_->GetProfile()->GetPrefs();
+    if (saved_placement_) {
+      prefs->SetDict(prefs::kWindowPlacement, std::move(*saved_placement_));
+    } else {
+      prefs->ClearPref(prefs::kWindowPlacement);
+    }
+    saved_placement_.reset();
+    collapsed_ = false;
+  }
+  if (accelerator_registered_ && browser_view_) {
     if (views::FocusManager* focus_manager = browser_view_->GetFocusManager()) {
       focus_manager->UnregisterAccelerator(escape_, this);
     }
   }
+  accelerator_registered_ = false;
   widget_observation_.Reset();
   Observe(nullptr);
 }
 
-void LittleBraveLauncher::DidStartNavigation(
+void LittleBraveLauncherController::DidStartNavigation(
     content::NavigationHandle* handle) {
   if (!handle->IsInPrimaryMainFrame() || handle->IsSameDocument() ||
       handle->GetURL().IsAboutBlank()) {
@@ -161,8 +189,9 @@ void LittleBraveLauncher::DidStartNavigation(
   Expand();
 }
 
-void LittleBraveLauncher::OnWidgetActivationChanged(views::Widget* widget,
-                                                    bool active) {
+void LittleBraveLauncherController::OnWidgetActivationChanged(
+    views::Widget* widget,
+    bool active) {
   if (active) {
     was_active_ = true;
     return;
@@ -174,25 +203,15 @@ void LittleBraveLauncher::OnWidgetActivationChanged(views::Widget* widget,
   }
 }
 
-void LittleBraveLauncher::OnWidgetDestroying(views::Widget* widget) {
-  if (collapsed_) {
-    // Don't let the collapsed bounds become the next window's size.
-    PrefService* prefs = browser_view_->browser()->GetProfile()->GetPrefs();
-    if (saved_placement_) {
-      prefs->SetDict(prefs::kWindowPlacement, std::move(*saved_placement_));
-    } else {
-      prefs->ClearPref(prefs::kWindowPlacement);
-    }
-  }
-  Stop();
-  collapsed_ = false;
+void LittleBraveLauncherController::OnWidgetDestroying(views::Widget* widget) {
+  Stop(/*window_closing=*/collapsed_);
   // The BrowserView goes away with its widget.
   browser_view_ = nullptr;
 }
 
-bool LittleBraveLauncher::AcceleratorPressed(
+bool LittleBraveLauncherController::AcceleratorPressed(
     const ui::Accelerator& accelerator) {
-  if (!browser_view_) {
+  if (!collapsed_ || !browser_view_) {
     return false;
   }
   // Esc first closes the suggestions and clears the text, as usual. Once there
@@ -200,18 +219,15 @@ bool LittleBraveLauncher::AcceleratorPressed(
   LocationBarView* location_bar = browser_view_->GetLocationBarView();
   OmniboxView* omnibox = location_bar->GetOmniboxView();
   OmniboxPopupView* popup = location_bar->GetOmniboxPopupView();
-  if (!collapsed_ || !omnibox || !omnibox->GetText().empty() ||
-      (popup && popup->IsOpen())) {
+  if (!omnibox || !omnibox->GetText().empty() || (popup && popup->IsOpen())) {
     return false;
   }
   CloseWindow();
   return true;
 }
 
-bool LittleBraveLauncher::CanHandleAccelerators() const {
+bool LittleBraveLauncherController::CanHandleAccelerators() const {
   return collapsed_;
 }
-
-WEB_CONTENTS_USER_DATA_KEY_IMPL(LittleBraveLauncher);
 
 }  // namespace little_brave
