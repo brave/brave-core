@@ -735,8 +735,8 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
       {                                                                       \
           "brave-duplicate-tab-shimmer",                                      \
           "Highlight duplicate tabs",                                         \
-          "Briefly shimmers already open tabs that have the same URL as a "   \
-          "newly opened tab",                                                 \
+          "Briefly highlights already open tabs when another tab opens or "   \
+          "navigates to the same page",                                       \
           kOsWin | kOsMac | kOsLinux,                                         \
           FEATURE_VALUE_TYPE(tabs::kBraveDuplicateTabShimmer),                \
       })

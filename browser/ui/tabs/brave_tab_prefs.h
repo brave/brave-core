@@ -61,7 +61,7 @@ inline constexpr char kAlwaysUseMiniAccentIcon[] =
     "brave.tabs.always_use_mini_accent_icon";
 
 // When true (and tabs::kBraveDuplicateTabShimmer is enabled), already open tabs
-// shimmer when a newly opened tab duplicates them.
+// are highlighted when another tab opens or navigates to the same page.
 inline constexpr char kDuplicateTabShimmerEnabled[] =
     "brave.tabs.duplicate_tab_shimmer_enabled";
 
