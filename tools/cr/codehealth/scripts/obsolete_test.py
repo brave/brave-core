@@ -28,6 +28,7 @@ from obsolete import (
     TestFilters,
     TestIndex,
 )
+import test_filters  # noqa: E402  -- after obsolete's _boot
 
 
 def _git_env() -> dict[str, str]:
@@ -360,7 +361,7 @@ class TestFiltersTest(unittest.TestCase):
         )
 
     def _check(self, text: str) -> list[str]:
-        return self.filters.check(TestFilters.parse('f:1', text))
+        return self.filters.check(test_filters.Entry.parse(text, 'f:1'))
 
     def test_index(self):
         index = TestIndex(_OLD_TESTS)
@@ -406,18 +407,26 @@ class TestFiltersTest(unittest.TestCase):
             index = TestIndex.at(Git(root), 't')
         self.assertEqual({('F', False)}, index.suites['FooTest']['Bar'])
 
-    def test_parse(self):
-        entry = TestFilters.parse('f:1', '-All/Suite.Test/0  # comment')
-        self.assertEqual(
-            ('Suite', 'Test', True), (entry.suite, entry.test, entry.prefixed)
+    def test_entries_name_a_suite(self):
+        brave = FakeGit(
+            files={
+                (None, 'test/filters/unit_tests.filter'): (
+                    '# Why.\n-All/Suite.Test/0 # note\n-*.Test\n-*Glic*\n'
+                ),
+                (None, 'test/filters/README.md'): '-Not.AFilter\n',
+            }
         )
-        entry = TestFilters.parse('f:1', '-Suite.Test # reason')
-        self.assertEqual(('Suite', 'Test'), (entry.suite, entry.test))
-        entry = TestFilters.parse('f:1', 'Typed/1.Test')
-        self.assertEqual(('Typed', False), (entry.suite, entry.prefixed))
-        self.assertIsNone(TestFilters.parse('f:1', '# -Suite.Test'))
-        self.assertIsNone(TestFilters.parse('f:1', '-*.Test'))
-        self.assertIsNone(TestFilters.parse('f:1', ''))
+        filters = TestFilters(
+            FakeRange(brave=brave), TestIndex(_OLD_TESTS), TestIndex(_NEW_TESTS)
+        )
+        self.assertEqual(
+            [('test/filters/unit_tests.filter:2', 'Suite', 'Test', True)],
+            [(e.where, e.suite, e.test, e.prefixed) for e in filters.entries()],
+        )
+        self.assertEqual(
+            ['Suite', '*'],
+            [e.suite for e in filters.entries(wildcards=True)],
+        )
 
     def test_checks(self):
         self.assertEqual(
@@ -465,7 +474,7 @@ class TestFiltersTest(unittest.TestCase):
 
         def check(where: str) -> list[str]:
             return filters.check(
-                TestFilters.parse(where, '-GlicTest.AccountMismatch')
+                test_filters.Entry.parse('-GlicTest.AccountMismatch', where)
             )
 
         self.assertEqual(
@@ -523,7 +532,7 @@ class TestFiltersTest(unittest.TestCase):
         )
         self.assertEqual(
             ['1 tests moved to BaseRegionTest: MovesToTheBaseSuite'],
-            filters.check(TestFilters.parse('f:1', '-RegionTest.*')),
+            filters.check(test_filters.Entry.parse('-RegionTest.*', 'f:1')),
         )
 
     def test_wildcard_entry_gone_names_where_its_tests_went(self):
@@ -534,7 +543,7 @@ class TestFiltersTest(unittest.TestCase):
         )
         self.assertEqual(
             ['gone in range; now in BaseRegionTest'],
-            filters.check(TestFilters.parse('f:1', '-RegionTest.*')),
+            filters.check(test_filters.Entry.parse('-RegionTest.*', 'f:1')),
         )
 
     def test_subclass_of_a_new_subclass_of_a_filtered_fixture(self):

@@ -152,6 +152,7 @@ from ci import report as ci_report  # noqa: E402  -- after _boot
 from exceptions import RebaseNeededException  # noqa: E402  -- after _boot
 import pinned_commits  # noqa: E402  -- after _boot
 import repository  # noqa: E402  -- after _boot
+import test_filters  # noqa: E402  -- after _boot
 from versioning import (  # noqa: E402  -- after _boot
     Version,
     branch_start,
@@ -3267,71 +3268,56 @@ def _tracker_mentions(tracker: str, suite: str, test: str) -> tuple[str, ...]:
     return tuple(mentions)
 
 
-def _filter_mentions(
-    filters: dict[str, str], suite: str, full_name: str
-) -> tuple[str, ...]:
-    """The filter entries naming `suite`, or whose gtest pattern matches
-    `full_name`, as `<file>:<line>: <entry>`."""
-    mentions = []
-    for path, text in sorted(filters.items()):
-        for number, line in enumerate(text.splitlines(), 1):
-            entry = line.strip()
-            if not entry.startswith('-'):
-                continue
-            pattern = entry[1:]
-            if suite in pattern or fnmatch.fnmatchcase(full_name, pattern):
-                mentions.append(f'{path}:{number}: {entry}')
-    return tuple(mentions)
-
-
-def _filter_entries_on_fixture(
-    filters: dict[str, str], fixture: str
-) -> list[str]:
-    """The filter entries whose suite part matches `fixture`, as
-    `<file>:<line>: <entry>`."""
-    entries = []
-    for path, text in sorted(filters.items()):
-        for number, line in enumerate(text.splitlines(), 1):
-            entry = line.strip()
-            if not entry.startswith('-') or '.' not in entry:
-                continue
-            suite = entry[1:].split('.', 1)[0].rsplit('/', 1)[-1]
-            if suite.strip('*') and fnmatch.fnmatchcase(fixture, suite):
-                entries.append(f'{path}:{number}: {entry}')
-    return entries
-
-
 def test_leads(
     names: Sequence[str],
     tracker: str,
-    filters: dict[str, str],
+    filters: Sequence[test_filters.FilterFile],
     ancestors: Mapping[str, Sequence[str]] | None = None,
     renames: Mapping[str, Sequence[tuple[str, str]]] | None = None,
 ) -> list[TestLeads]:
     """The tracker items and filter entries concerning each of `names`, the
-    failed tests CI reported. `filters` maps each filter file's path to its
-    text, `ancestors` each suite to its fixture's base classes, and
-    `renames` each suite new in the range to the `(fixture, commit)` pairs of
-    the fixtures the commits adding it removed."""
+    failed tests CI reported. `ancestors` maps each suite to its fixture's
+    base classes, and `renames` each suite new in the range to the
+    `(fixture, commit)` pairs of the fixtures the commits adding it
+    removed."""
     ancestors = ancestors or {}
     renames = renames or {}
+    entries = [
+        entry
+        for file in filters
+        for group in file.groups
+        for entry in group.entries
+    ]
+
+    def on_fixture(fixture: str) -> list[str]:
+        return [
+            f'{entry.where}: {entry.text}'
+            for entry in entries
+            if entry.names_fixture(fixture)
+        ]
+
     leads = []
     for name in dict.fromkeys(names):
         match = _parse_failed_test(name)
         if not match:
             continue
         suite = match['suite']
-        direct = _filter_mentions(filters, suite, f'{suite}.{match["test"]}')
+        direct = tuple(
+            f'{entry.where}: {entry.text}'
+            for entry in entries
+            if suite in entry.pattern
+            or entry.matches(f'{suite}.{match["test"]}')
+        )
         inherited = [
             f'{entry} (base `{base}`)'
             for base in ancestors.get(suite, ())
-            for entry in _filter_entries_on_fixture(filters, base)
+            for entry in on_fixture(base)
             if entry not in direct
         ]
         renamed = [
             f'{entry} (`{old}` in {commit[:12]})'
             for old, commit in renames.get(suite, ())
-            for entry in _filter_entries_on_fixture(filters, old)
+            for entry in on_fixture(old)
             if entry not in direct
         ]
         leads.append(
@@ -3561,10 +3547,9 @@ def _collect_leads(milestone: int, found: list) -> list[TestLeads]:
         if tracker_path.exists()
         else ''
     )
-    filters = {
-        path.relative_to(brave).as_posix(): path.read_bytes().decode('utf-8')
-        for path in sorted((brave / 'test' / 'filters').glob('*.filter'))
-    }
+    filters = [
+        file for file in test_filters.FilterFile.all() if not file.generated
+    ]
     names = [
         test.name
         for check in found
