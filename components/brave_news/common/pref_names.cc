@@ -92,6 +92,51 @@ void MigrateDirectFeeds(PrefService& prefs, const base::Value& changed_at) {
   }
 }
 
+bool IsExpiredTombstone(const base::Value& entry, base::Time cutoff) {
+  const auto* dict = entry.GetIfDict();
+  if (!dict || !dict->FindBool(kBraveNewsKeyDeleted).value_or(false)) {
+    return false;
+  }
+  return base::ValueToTime(dict->Find(kBraveNewsKeyChangedAt))
+             .value_or(base::Time()) < cutoff;
+}
+
+// Removes expired tombstones from |dict|. Returns whether any were removed.
+bool RemoveExpiredTombstones(base::DictValue& dict, base::Time cutoff) {
+  return dict.EraseIf([cutoff](const auto& entry) {
+    return IsExpiredTombstone(entry.second, cutoff);
+  }) > 0;
+}
+
+bool HasExpiredTombstones(const base::DictValue& dict, base::Time cutoff) {
+  return std::ranges::any_of(dict, [cutoff](const auto& entry) {
+    return IsExpiredTombstone(entry.second, cutoff);
+  });
+}
+
+void RemoveExpiredTombstones(PrefService& prefs, base::Time cutoff) {
+  for (const char* pref : {kBraveNewsSources, kBraveNewsDirectFeeds}) {
+    if (HasExpiredTombstones(prefs.GetDict(pref), cutoff)) {
+      ScopedDictPrefUpdate update(&prefs, pref);
+      RemoveExpiredTombstones(update.Get(), cutoff);
+    }
+  }
+
+  if (std::ranges::none_of(
+          prefs.GetDict(kBraveNewsChannels), [cutoff](const auto& locale) {
+            return locale.second.is_dict() &&
+                   HasExpiredTombstones(locale.second.GetDict(), cutoff);
+          })) {
+    return;
+  }
+  ScopedDictPrefUpdate update(&prefs, kBraveNewsChannels);
+  for (auto [locale, channels] : update.Get()) {
+    if (channels.is_dict()) {
+      RemoveExpiredTombstones(channels.GetDict(), cutoff);
+    }
+  }
+}
+
 }  // namespace
 
 void RegisterProfilePrefs(PrefRegistrySimple* registry) {
@@ -115,6 +160,8 @@ void MigrateProfilePrefs(PrefService* prefs) {
   MigrateSources(*prefs, changed_at);
   MigrateChannels(*prefs, changed_at);
   MigrateDirectFeeds(*prefs, changed_at);
+
+  RemoveExpiredTombstones(*prefs, base::Time::Now() - kTombstoneLifetime);
 }
 
 }  // namespace prefs

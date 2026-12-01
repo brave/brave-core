@@ -6,6 +6,7 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_NEWS_COMMON_PREF_NAMES_H_
 #define BRAVE_COMPONENTS_BRAVE_NEWS_COMMON_PREF_NAMES_H_
 
+#include "base/time/time.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 
 static_assert(BUILDFLAG(ENABLE_BRAVE_NEWS));
@@ -52,9 +53,10 @@ inline constexpr char kBraveNewsDirectFeedsKeySource[] = "source";
 // with a tombstone so the deletion can be synced:
 //   {deleted: true, changed_at: time}
 // Tombstones don't keep anything else, so a removed direct feed's URL isn't
-// retained.
+// retained. They are dropped kTombstoneLifetime after the removal.
 inline constexpr char kBraveNewsKeyChangedAt[] = "changed_at";
 inline constexpr char kBraveNewsKeyDeleted[] = "deleted";
+inline constexpr base::TimeDelta kTombstoneLifetime = base::Days(30);
 inline constexpr char kBraveNewsSourcesKeyEnabled[] = "enabled";
 inline constexpr char kBraveNewsChannelsKeySubscribed[] = "subscribed";
 
@@ -62,7 +64,8 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry);
 
 // Migrates subscription prefs from the legacy format (bare booleans and direct
 // feeds without a `changed_at`) to the format described above. Entries that
-// are migrated are given a `changed_at` of the current time.
+// are migrated are given a `changed_at` of the current time. Also drops
+// tombstones older than kTombstoneLifetime.
 void MigrateProfilePrefs(PrefService* prefs);
 
 }  // namespace prefs

@@ -204,4 +204,46 @@ TEST_F(BraveNewsPrefsMigrationTest, EmptyPrefsAreUnchanged) {
   EXPECT_FALSE(pref_service_.HasPrefPath(kBraveNewsDirectFeeds));
 }
 
+TEST_F(BraveNewsPrefsMigrationTest, RemovesExpiredTombstones) {
+  const base::Time now = base::Time::Now();
+  auto tombstone = [](base::Time removed_at) {
+    return base::DictValue()
+        .Set(kBraveNewsKeyDeleted, true)
+        .Set(kBraveNewsKeyChangedAt, base::TimeToValue(removed_at));
+  };
+  const base::Time expired = now - kTombstoneLifetime - base::Days(1);
+  const base::Time recent = now - kTombstoneLifetime + base::Days(1);
+  const auto live =
+      base::DictValue()
+          .Set(kBraveNewsSourcesKeyEnabled, true)
+          .Set(kBraveNewsKeyChangedAt, base::TimeToValue(expired));
+
+  pref_service_.SetDict(kBraveNewsSources,
+                        base::DictValue()
+                            .Set("expired", tombstone(expired))
+                            .Set("recent", tombstone(recent))
+                            .Set("live", live.Clone()));
+  pref_service_.SetDict(
+      kBraveNewsChannels,
+      base::DictValue().Set("en_US", base::DictValue()
+                                         .Set("Expired", tombstone(expired))
+                                         .Set("Recent", tombstone(recent))));
+  pref_service_.SetDict(kBraveNewsDirectFeeds,
+                        base::DictValue()
+                            .Set("expired", tombstone(expired))
+                            .Set("recent", tombstone(recent)));
+
+  MigrateProfilePrefs(&pref_service_);
+
+  EXPECT_EQ(pref_service_.GetDict(kBraveNewsSources),
+            base::DictValue()
+                .Set("recent", tombstone(recent))
+                .Set("live", live.Clone()));
+  EXPECT_EQ(pref_service_.GetDict(kBraveNewsChannels),
+            base::DictValue().Set(
+                "en_US", base::DictValue().Set("Recent", tombstone(recent))));
+  EXPECT_EQ(pref_service_.GetDict(kBraveNewsDirectFeeds),
+            base::DictValue().Set("recent", tombstone(recent)));
+}
+
 }  // namespace brave_news::prefs
