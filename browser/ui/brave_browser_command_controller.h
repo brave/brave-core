@@ -126,6 +126,7 @@ class BraveBrowserCommandController : public chrome::BrowserCommandController
   bool ExecuteBraveCommandWithDisposition(
       int id,
       ui::mojom::WindowOpenDisposition disposition,
+      std::optional<actions::ActionInvocationContext> context,
       base::TimeTicks time_stamp);
 
   // Switches the tab strip mode and updates the layout for it.
