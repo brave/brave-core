@@ -1125,6 +1125,24 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         Redirecting in <ph name="SECONDS">$1<ex>5</ex></ph>…
       </message>
 
+      <!-- Duplicate tab highlight in-product help -->
+      <message name="IDS_BRAVE_DUPLICATE_TAB_HIGHLIGHT_IPH_TITLE" desc="Title of the bubble shown the first time duplicate tabs are detected, asking whether to turn on duplicate tab highlighting.">
+        Highlight duplicate tabs?
+      </message>
+      <message name="IDS_BRAVE_DUPLICATE_TAB_HIGHLIGHT_IPH_BODY" desc="Body of the bubble shown the first time duplicate tabs are detected, asking whether to turn on duplicate tab highlighting. The placeholder is the label of the tab context menu item that closes a tab's duplicates.">
+        Brave can briefly highlight tabs you already have open when you open the same page again. To close all duplicates of a tab, right-click it and select "<ph name="MENU_ITEM">$1<ex>Close duplicate tabs</ex></ph>".
+      </message>
+      <if expr="not use_titlecase">
+        <message name="IDS_BRAVE_DUPLICATE_TAB_HIGHLIGHT_IPH_TURN_ON" desc="Button in the duplicate tab highlighting bubble that turns the feature on.">
+          Turn on
+        </message>
+      </if>
+      <if expr="use_titlecase">
+        <message name="IDS_BRAVE_DUPLICATE_TAB_HIGHLIGHT_IPH_TURN_ON" desc="In Title Case: Button in the duplicate tab highlighting bubble that turns the feature on.">
+          Turn On
+        </message>
+      </if>
+
       <!-- Brave's copyright statement -->
       <message name="IDS_BRAVE_VERSION_UI_LICENSE" desc="The label below the copyright message, containing the URLs.">
         Brave is made available to you under the <ph name="BEGIN_LINK_MPL">&lt;a target="_blank" href="$1"&gt;</ph>Mozilla Public License 2.0<ph name="END_LINK_MPL">&lt;/a&gt;</ph> (MPL) and includes <ph name="BEGIN_LINK_OSS">&lt;a target="_blank" href="$2"&gt;</ph>open source software<ph name="END_LINK_OSS">&lt;/a&gt;</ph> under a variety of other licenses.
