@@ -6,7 +6,7 @@ index 92adc4a982f4b7c19a30cea6ff1d8a72ad8d07d1..f70cdaafecb86af4c7800a2a6b3bc037
      CookieControlsState controls_state,
      CookieControlsEnforcement enforcement,
      base::Time expiration) {
-+  BRAVE_PAGE_INFO_COOKIES_CONTENT_VIEW_SET_THIRD_PARTY_COOKIES_INFO
++  controls_state = CookieControlsState::kHidden;
    if (controls_state == CookieControlsState::kHidden) {
      third_party_cookies_container_->SetVisible(false);
      return;
