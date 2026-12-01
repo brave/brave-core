@@ -62,7 +62,7 @@ class FakeDownloadBubbleUpdateService : public DownloadBubbleUpdateService {
   void AddItem(download::DownloadItem* item) { items_.push_back(item); }
 
  private:
-  std::vector<raw_ptr<download::DownloadItem, VectorExperimental>> items_;
+  std::vector<raw_ptr<download::DownloadItem>> items_;
 };
 
 std::unique_ptr<KeyedService> BuildFakeService(
