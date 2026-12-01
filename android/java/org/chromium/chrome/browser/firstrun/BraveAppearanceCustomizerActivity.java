@@ -5,7 +5,6 @@
 package org.chromium.chrome.browser.firstrun;
 
 import android.content.Intent;
-import android.content.res.Resources;
 import android.os.Bundle;
 import android.widget.Button;
 
@@ -34,7 +33,7 @@ import org.chromium.chrome.browser.toolbar.settings.AddressBarPreference;
 @NullMarked
 public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivity
         implements AppearanceCustomizerAdapter.AppearanceCustomizerListener {
-    private static final String KEY_STEP = "BraveAppearanceCustomizerActivity.Step";
+    private static final String KEY_PAGE_INDEX = "BraveAppearanceCustomizerActivity.PageIndex";
     private static final String KEY_ADDRESS_BAR_ON_TOP =
             "BraveAppearanceCustomizerActivity.AddressBarOnTop";
     private static final String KEY_BOTTOM_TOOLBAR_ENABLED =
@@ -63,14 +62,14 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         mBottomToolbarEnabled =
                 ChromeSharedPreferences.getInstance()
                         .readBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, true);
-        int step = Resources.ID_NULL;
-        // Restores the choices and the step after a configuration change such as a rotation.
+        int pageIndex = 0;
+        // Restores the choices and the page after a configuration change such as a rotation.
         final Bundle savedState = getSavedInstanceState();
         if (savedState != null) {
             mAddressBarOnTop = savedState.getBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
             mBottomToolbarEnabled =
                     savedState.getBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
-            step = savedState.getInt(KEY_STEP, step);
+            pageIndex = savedState.getInt(KEY_PAGE_INDEX, pageIndex);
         }
 
         mAdapter =
@@ -79,7 +78,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         mPager = findViewById(R.id.appearance_customizer_pager);
         mPager.setUserInputEnabled(false);
         mPager.setAdapter(mAdapter);
-        mPager.setCurrentItem(mAdapter.getStepPosition(step), false);
+        mPager.setCurrentItem(pageIndex, false);
         final PageBounceAnimator pageBounceAnimator = new PageBounceAnimator(mPager);
 
         final Button next = findViewById(R.id.appearance_customizer_next);
@@ -130,9 +129,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        // Saved as a step, as positions shift when resizing the window across the tablet width
-        // adds or removes the address bar step.
-        outState.putInt(KEY_STEP, mAdapter.getItemViewType(mPager.getCurrentItem()));
+        outState.putInt(KEY_PAGE_INDEX, mPager.getCurrentItem());
         outState.putBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
         outState.putBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
     }
