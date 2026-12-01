@@ -1,10 +1,10 @@
 diff --git a/chrome/installer/linux/common/wrapper b/chrome/installer/linux/common/wrapper
-index 2f33d520925e58ca57759b1b6d37a4bd7f27980c..c479b0e0c4df56342fc72dc8b061dd8e46859bb9 100755
+index 1afa6eb7eea3c69360e804fb4f1570db1f902ed6..fa89286b51798ff63c31add9d2e0c42acb97d5ab 100755
 --- a/chrome/installer/linux/common/wrapper
 +++ b/chrome/installer/linux/common/wrapper
-@@ -43,4 +43,4 @@ if [ -v chrome_posixly_correct ]; then
- fi
- 
- # Note: exec -a below is a bashism.
--exec -a "$0" "$HERE/@@PROGNAME" "$@"
+@@ -47,4 +47,4 @@ fi
+ # restart and chains two additional `cat` processes each time
+ # (http://crbug.com/40555961). Because self-restarts bypass this wrapper, do
+ # not add setup here that must be re-applied on restart or across updates.
+-exec "$HERE/@@PROGNAME" "$@"
 +"$HERE/@@PROGNAME" "$@" || true
