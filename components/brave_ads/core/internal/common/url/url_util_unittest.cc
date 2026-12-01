@@ -184,6 +184,16 @@ TEST(BraveAdsUrlUtilTest, ShouldNotSupportBraveSchemeWithLeoAiHostNameAndPath) {
   EXPECT_FALSE(ShouldSupportUrl(GURL("chrome://leo-ai/foo")));
 }
 
+TEST(BraveAdsUrlUtilTest, ShouldSupportBraveSchemeWithRecapHostName) {
+  // Act & Assert
+  EXPECT_TRUE(ShouldSupportUrl(GURL("chrome://recap")));
+}
+
+TEST(BraveAdsUrlUtilTest, ShouldNotSupportBraveSchemeWithRecapHostNameAndPath) {
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportUrl(GURL("chrome://recap/foo")));
+}
+
 TEST(BraveAdsUrlUtilTest, ShouldNotSupportBraveSchemeWithSettingsHostName) {
   // Act & Assert
   EXPECT_FALSE(ShouldSupportUrl(GURL("chrome://settings")));

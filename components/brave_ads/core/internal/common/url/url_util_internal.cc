@@ -22,7 +22,7 @@ constexpr std::string_view kChromeScheme = "chrome";
 
 constexpr auto kAllowedInternalRootHosts =
     base::MakeFixedFlatSet<std::string_view>(
-        {"getting-started", "leo-ai", "rewards", "sync", "wallet"});
+        {"getting-started", "leo-ai", "recap", "rewards", "sync", "wallet"});
 
 constexpr std::string_view kInternalSettingsHost = "settings";
 
