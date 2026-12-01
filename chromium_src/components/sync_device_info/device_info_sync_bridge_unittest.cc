@@ -9,9 +9,22 @@
 #include "base/system/sys_info.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
+#include "build/build_config.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
+// The Mac gtest job doesn't apply test/filters/*.filter, so this test is also
+// disabled in source there. Other platforms use components_unittests.filter and
+// brave_unit_tests.filter.
+#if BUILDFLAG(IS_MAC)
+#define ShouldReuploadOnceAfterLocalDeviceInfoTombstone \
+  DISABLED_ShouldReuploadOnceAfterLocalDeviceInfoTombstone
+#endif
+
 #include <components/sync_device_info/device_info_sync_bridge_unittest.cc>
+
+#if BUILDFLAG(IS_MAC)
+#undef ShouldReuploadOnceAfterLocalDeviceInfoTombstone
+#endif
 
 namespace syncer {
 namespace {
