@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <memory>
 #include <optional>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -493,28 +494,37 @@ bool AIChatSyncBridge::ApplyRemoteChanges(
     syncer::MetadataChangeList& metadata_change_list) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   base::flat_set<std::string> affected_conversation_uuids;
-  for (auto it = changes.begin(); it != changes.end(); ++it) {
-    const auto& change = *it;
-    const bool ok =
-        change->type() == syncer::EntityChange::ACTION_DELETE
-            ? ApplyRemoteTombstone(change->storage_key(),
-                                   affected_conversation_uuids)
-            : ApplyRemoteRecord(change->data().specifics.ai_chat_conversation(),
-                                affected_conversation_uuids);
-    if (!ok) {
-      // Leave the batch unsaved, so it downloads again on the next start.
-      // The records from this one on weren't written, so a local update must
-      // not save their new versions either.
-      metadata_change_list.DropAllChanges();
-      for (; it != changes.end(); ++it) {
-        storage_keys_skipping_local_puts_.insert((*it)->storage_key());
-      }
-      NotifyRemoteChangesApplied(std::move(affected_conversation_uuids));
-      return false;
+  // Writes the changes in order, stopping at the first that fails.
+  const auto first_unapplied =
+      std::ranges::find_if_not(changes, [&](const auto& change) {
+        return ApplyRemoteChange(*change, affected_conversation_uuids);
+      });
+
+  const bool all_applied = first_unapplied == changes.end();
+  if (!all_applied) {
+    // Leave the batch unsaved, so it downloads again on the next start.
+    // The records from the failed one on weren't written, so a local update
+    // must not save their new versions either.
+    metadata_change_list.DropAllChanges();
+    for (const auto& change :
+         std::ranges::subrange(first_unapplied, changes.end())) {
+      storage_keys_skipping_local_puts_.insert(change->storage_key());
     }
   }
+
   NotifyRemoteChangesApplied(std::move(affected_conversation_uuids));
-  return true;
+  return all_applied;
+}
+
+bool AIChatSyncBridge::ApplyRemoteChange(
+    const syncer::EntityChange& change,
+    base::flat_set<std::string>& affected_conversation_uuids) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return change.type() == syncer::EntityChange::ACTION_DELETE
+             ? ApplyRemoteTombstone(change.storage_key(),
+                                    affected_conversation_uuids)
+             : ApplyRemoteRecord(change.data().specifics.ai_chat_conversation(),
+                                 affected_conversation_uuids);
 }
 
 bool AIChatSyncBridge::ShouldSkipLocalPut(

@@ -242,6 +242,20 @@ class AIChatSyncBridgeTest : public testing::Test {
                                           storage_key, metadata));
   }
 
+  // Expects the database to hold |progress_token| as the saved progress
+  // marker, and |storage_key| as the only saved record, at |server_version|.
+  void ExpectSavedSyncMetadata(const std::string& progress_token,
+                               const std::string& storage_key,
+                               int64_t server_version) {
+    syncer::MetadataBatch saved;
+    ASSERT_TRUE(db_->GetAllSyncMetadata(&saved));
+    EXPECT_EQ(saved.GetDataTypeState().progress_marker().token(),
+              progress_token);
+    EXPECT_THAT(
+        saved.GetAllMetadata(),
+        ElementsAre(Pair(storage_key, HasServerVersion(server_version))));
+  }
+
   // Adds a conversation with one entry to the database. Returns the entry
   // UUID for convenience.
   std::string AddTestConversation(const std::string& conv_uuid,
@@ -1058,11 +1072,8 @@ TEST_F(AIChatSyncBridgeTest,
       MakeConversationAdd("remote-conv"));
   ASSERT_TRUE(error.has_value());
 
-  syncer::MetadataBatch saved;
-  ASSERT_TRUE(db_->GetAllSyncMetadata(&saved));
-  EXPECT_EQ(saved.GetDataTypeState().progress_marker().token(), "old-token");
-  EXPECT_THAT(saved.GetAllMetadata(),
-              ElementsAre(Pair("c:remote-conv", HasServerVersion(1))));
+  ASSERT_NO_FATAL_FAILURE(
+      ExpectSavedSyncMetadata("old-token", "c:remote-conv", 1));
 }
 
 TEST_F(AIChatSyncBridgeTest,
@@ -1091,11 +1102,8 @@ TEST_F(AIChatSyncBridgeTest, ApplyIncrementalSyncChangesSavesSyncMetadata) {
               MakeConversationAdd("remote-conv"))
           .has_value());
 
-  syncer::MetadataBatch saved;
-  ASSERT_TRUE(db_->GetAllSyncMetadata(&saved));
-  EXPECT_EQ(saved.GetDataTypeState().progress_marker().token(), "new-token");
-  EXPECT_THAT(saved.GetAllMetadata(),
-              ElementsAre(Pair("c:remote-conv", HasServerVersion(2))));
+  ASSERT_NO_FATAL_FAILURE(
+      ExpectSavedSyncMetadata("new-token", "c:remote-conv", 2));
 }
 
 TEST_F(AIChatSyncBridgeTest, MergeFullSyncDataSavesSyncMetadata) {
@@ -1107,11 +1115,7 @@ TEST_F(AIChatSyncBridgeTest, MergeFullSyncDataSavesSyncMetadata) {
                        MakeConversationAdd("remote-conv"))
                    .has_value());
 
-  syncer::MetadataBatch saved;
-  ASSERT_TRUE(db_->GetAllSyncMetadata(&saved));
-  EXPECT_EQ(saved.GetDataTypeState().progress_marker().token(), "token");
-  EXPECT_THAT(saved.GetAllMetadata(),
-              ElementsAre(Pair("c:remote-conv", HasServerVersion(1))));
+  ASSERT_NO_FATAL_FAILURE(ExpectSavedSyncMetadata("token", "c:remote-conv", 1));
 }
 
 // After every commit the processor calls ApplyIncrementalSyncChanges() with
@@ -1125,11 +1129,7 @@ TEST_F(AIChatSyncBridgeTest, MetadataOnlyApplySavesSyncMetadata) {
                        syncer::EntityChangeList())
                    .has_value());
 
-  syncer::MetadataBatch saved;
-  ASSERT_TRUE(db_->GetAllSyncMetadata(&saved));
-  EXPECT_EQ(saved.GetDataTypeState().progress_marker().token(), "token");
-  EXPECT_THAT(saved.GetAllMetadata(),
-              ElementsAre(Pair("c:local-conv", HasServerVersion(1))));
+  ASSERT_NO_FATAL_FAILURE(ExpectSavedSyncMetadata("token", "c:local-conv", 1));
 }
 
 // A local change has no batch to wait for, so the metadata the processor
@@ -1266,11 +1266,8 @@ TEST_F(AIChatSyncBridgeTest, SkippedRecordSavesSyncMetadata) {
           .has_value());
 
   EXPECT_FALSE(db_->GetConversationUuidForEntry("unreadable-entry"));
-  syncer::MetadataBatch saved;
-  ASSERT_TRUE(db_->GetAllSyncMetadata(&saved));
-  EXPECT_EQ(saved.GetDataTypeState().progress_marker().token(), "token");
-  EXPECT_THAT(saved.GetAllMetadata(),
-              ElementsAre(Pair("e:unreadable-entry", HasServerVersion(1))));
+  ASSERT_NO_FATAL_FAILURE(
+      ExpectSavedSyncMetadata("token", "e:unreadable-entry", 1));
   EXPECT_EQ(remote_changes_applied_count_, 0);
 }
 

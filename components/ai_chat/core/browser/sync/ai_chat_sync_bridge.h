@@ -162,6 +162,12 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
       const syncer::EntityChangeList& changes,
       syncer::MetadataChangeList& metadata_change_list);
 
+  // Writes one change from a batch, with ApplyRemoteTombstone() for a delete
+  // and ApplyRemoteRecord() otherwise. Returns false when the write fails.
+  [[nodiscard]] bool ApplyRemoteChange(
+      const syncer::EntityChange& change,
+      base::flat_set<std::string>& affected_conversation_uuids);
+
   // Whether a local update to |storage_key| must not reach the processor,
   // because a batch failed; see |storage_keys_skipping_local_puts_|.
   bool ShouldSkipLocalPut(const std::string& storage_key) const;
