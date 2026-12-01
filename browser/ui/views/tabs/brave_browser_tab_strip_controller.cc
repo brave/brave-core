@@ -126,17 +126,33 @@ void BraveBrowserTabStripController::MaybeShowDuplicateTabHighlightPromo(
   BraveTab* anchor = tab_views.front();
   anchor->set_is_duplicate_highlight_promo_anchor(true);
 
+  std::vector<base::WeakPtr<BraveTab>> weak_tab_views;
+  for (BraveTab* tab_view : tab_views) {
+    weak_tab_views.push_back(tab_view->GetWeakPtr());
+  }
+
   user_education::FeaturePromoParams params(feature);
   params.body_params =
       l10n_util::GetStringUTF16(IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS);
+  // The promo may be queued, so only preview the highlight it offers to turn
+  // on once it actually shows.
   params.show_promo_result_callback = base::BindOnce(
-      [](base::WeakPtr<BraveTab> tab,
+      [](base::WeakPtr<BraveTab> anchor,
+         std::vector<base::WeakPtr<BraveTab>> tab_views,
          user_education::FeaturePromoResult result) {
-        if (!result && tab) {
-          tab->set_is_duplicate_highlight_promo_anchor(false);
+        if (!result) {
+          if (anchor) {
+            anchor->set_is_duplicate_highlight_promo_anchor(false);
+          }
+          return;
+        }
+        for (const auto& tab_view : tab_views) {
+          if (tab_view) {
+            tab_view->PlayDuplicateShimmer();
+          }
         }
       },
-      anchor->GetWeakPtr());
+      anchor->GetWeakPtr(), std::move(weak_tab_views));
   params.close_callback = base::BindOnce(
       [](base::WeakPtr<BraveTab> tab) {
         if (tab) {
@@ -147,12 +163,6 @@ void BraveBrowserTabStripController::MaybeShowDuplicateTabHighlightPromo(
 
   if (!user_education->MaybeShowFeaturePromo(std::move(params))) {
     anchor->set_is_duplicate_highlight_promo_anchor(false);
-    return;
-  }
-
-  // Preview the highlight the promo offers to turn on.
-  for (BraveTab* tab_view : tab_views) {
-    tab_view->PlayDuplicateShimmer();
   }
 }
 

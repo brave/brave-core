@@ -20,12 +20,16 @@
 #include "content/public/test/browser_test.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gmock/include/gmock/gmock.h"
+#include "ui/base/interaction/polling_state_observer.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/gfx/scoped_animation_duration_scale_mode.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/view_utils.h"
 #include "url/gurl.h"
+
+DEFINE_LOCAL_STATE_IDENTIFIER_VALUE(ui::test::PollingStateObserver<bool>,
+                                    kPreviewPlaying);
 
 class DuplicateTabHighlightPromoTest : public InteractiveFeaturePromoTest {
  public:
@@ -88,8 +92,10 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabHighlightPromoTest,
             return tab_view_at(0)->is_duplicate_highlight_promo_anchor();
           },
           true),
-      CheckResult(
-          [this] { return tab_view_at(0)->IsDuplicateShimmerPlaying(); }, true),
+      // The preview starts once the promo has shown.
+      PollState(kPreviewPlaying,
+                [this] { return tab_view_at(0)->IsDuplicateShimmerPlaying(); }),
+      WaitForState(kPreviewPlaying, true),
       CheckResult(
           [this] { return tab_view_at(1)->IsDuplicateShimmerPlaying(); },
           false),
