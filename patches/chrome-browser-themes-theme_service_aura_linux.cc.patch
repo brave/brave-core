@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/themes/theme_service_aura_linux.cc b/chrome/browser/themes/theme_service_aura_linux.cc
+index be1181464dc9b42497dfb0dfa5294af5ddf14349..a1d04a3d73e42812e7899a84ea47d4094df375ba 100644
+--- a/chrome/browser/themes/theme_service_aura_linux.cc
++++ b/chrome/browser/themes/theme_service_aura_linux.cc
+@@ -121,7 +121,7 @@ SystemThemeLinux::~SystemThemeLinux() = default;
+ 
+ ThemeServiceAuraLinux::ThemeServiceAuraLinux(Profile* profile,
+                                              const ThemeHelper& theme_helper)
+-    : ThemeService(profile, theme_helper) {}
++    : BraveThemeService(profile, theme_helper) {}
+ 
+ ThemeServiceAuraLinux::~ThemeServiceAuraLinux() = default;
+ 
