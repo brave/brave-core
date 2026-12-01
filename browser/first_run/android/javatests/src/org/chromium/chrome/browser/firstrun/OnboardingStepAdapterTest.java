@@ -265,6 +265,16 @@ public class OnboardingStepAdapterTest {
     }
 
     @Test
+    public void testPositionAfterCustomizeStep() {
+        assertEquals(
+                CUSTOMIZE_BRAVE + 1,
+                createAdapter(DAY_ZERO_VARIANT_Y, false).getPositionAfterCustomizeStep());
+
+        // The customize step is the last one when Make Brave better is skipped.
+        assertEquals(-1, createAdapter(DAY_ZERO_VARIANT_Z, true).getPositionAfterCustomizeStep());
+    }
+
+    @Test
     public void testMakeBraveBetterChangeNotifiesItsPosition() {
         OnboardingStepAdapter adapter = createAdapter();
         RecyclerView.AdapterDataObserver observer = mock(RecyclerView.AdapterDataObserver.class);

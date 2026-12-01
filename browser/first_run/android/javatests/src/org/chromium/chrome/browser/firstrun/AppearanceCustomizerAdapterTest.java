@@ -96,18 +96,6 @@ public class AppearanceCustomizerAdapterTest {
     }
 
     @Test
-    public void testStepPosition() {
-        assertEquals(
-                ADDRESS_BAR, mAdapter.getStepPosition(R.layout.appearance_customizer_address_bar));
-        assertEquals(THEME, mAdapter.getStepPosition(R.layout.appearance_customizer_theme));
-
-        // Without the address bar step, the other steps move up and it maps to the first one.
-        final AppearanceCustomizerAdapter adapter = createAdapter(/* skipAddressBar= */ true);
-        assertEquals(0, adapter.getStepPosition(R.layout.appearance_customizer_address_bar));
-        assertEquals(THEME - 1, adapter.getStepPosition(R.layout.appearance_customizer_theme));
-    }
-
-    @Test
     public void testCreatesEveryStep() {
         for (int position = 0; position < TOTAL_STEPS; position++) {
             RecyclerView.ViewHolder holder =
