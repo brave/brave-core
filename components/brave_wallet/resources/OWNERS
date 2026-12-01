@@ -1,0 +1,3 @@
+# Crypto Wallets
+per-file *.js=file:infra/great_infra:main:/gerrit/owners/CRYPTO_WALLETS_CORE_OWNERS
+per-file *.js=file:infra/great_infra:main:/gerrit/owners/IOS_OWNERS

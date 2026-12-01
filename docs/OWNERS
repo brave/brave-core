@@ -1,0 +1,6 @@
+per-file gni_sources.md=file:infra/great_infra:main:/gerrit/owners/SOURCES_GNI_REVIEWERS_OWNERS
+
+# Rust code
+per-file rust.md=file:infra/great_infra:main:/gerrit/owners/RUST_REVIEWERS_OWNERS
+
+per-file keyed_services.md=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS

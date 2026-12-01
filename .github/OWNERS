@@ -1,0 +1,6 @@
+# GitHub configuration
+file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
+file:infra/great_infra:main:/gerrit/owners/DEVOPS_TEAM_OWNERS
+
+per-file CODEOWNERS=file:infra/great_infra:main:/gerrit/owners/CODEOWNERS_OWNERS
+per-file PULL_REQUEST_TEMPLATE.md=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
