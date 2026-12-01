@@ -76,7 +76,7 @@ namespace {
 constexpr int kSmallAccentSize = 16;
 
 // The duplicate highlight: a light that circles the tab outline.
-constexpr int kDuplicateHighlightLaps = 2;
+constexpr int kDuplicateHighlightLaps = 1;
 constexpr base::TimeDelta kDuplicateHighlightLapDuration =
     base::Milliseconds(800);
 constexpr float kDuplicateHighlightThickness = 1.5f;
@@ -305,7 +305,7 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
     return;
   }
 
-  // Fades in quickly, then fades out while the light finishes its last lap.
+  // Fades in quickly, then fades out while the light finishes circling.
   const double value = duplicate_shimmer_animation_.GetCurrentValue();
   const double envelope =
       std::clamp(std::min(value / kDuplicateHighlightFadeIn,
