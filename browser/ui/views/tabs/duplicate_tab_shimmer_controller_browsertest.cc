@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/browser_commands.h"
@@ -18,7 +19,11 @@
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/tabs/features.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/common/webui_url_constants.h"
@@ -36,6 +41,7 @@
 #include "ui/gfx/scoped_animation_duration_scale_mode.h"
 #include "ui/views/view_utils.h"
 #include "url/gurl.h"
+#include "url/url_constants.h"
 
 using ::testing::ElementsAre;
 using ::testing::IsEmpty;
@@ -243,6 +249,52 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
   ASSERT_TRUE(duplicate);
   ASSERT_TRUE(content::WaitForLoadStop(duplicate));
   EXPECT_EQ(2, tab_strip_model()->count());
+  EXPECT_THAT(reported(), IsEmpty());
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
+                       ComingBackFromAboutBlankReports) {
+  const GURL a = GetURL("/title1.html");
+  NavigateActiveTab(a);
+  OpenInNewTab(a);
+  ASSERT_EQ(1u, reported().size());
+
+  NavigateActiveTab(GURL(url::kAboutBlankURL));
+  EXPECT_EQ(1u, reported().size());
+
+  NavigateActiveTab(a);
+  ASSERT_EQ(2u, reported().size());
+  EXPECT_THAT(reported()[1], ElementsAre(tab_at(0)));
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
+                       MovingNewTabPageFromAnotherWindowIsIgnored) {
+  const GURL ntp(chrome::kChromeUINewTabURL);
+  OpenInNewTab(ntp);
+  ASSERT_THAT(reported(), IsEmpty());
+
+  // Another window, watched by its own controller like every tab strip is.
+  BrowserWindowInterface* other = CreateBrowserWindow(BrowserWindowCreateParams(
+      BrowserWindowInterface::TYPE_NORMAL, browser()->GetProfile(), true));
+  BrowserWindow::FromBrowser(other)->Show();
+  DuplicateTabShimmerController other_controller(
+      other->GetTabStripModel(),
+      base::BindRepeating([](tabs::TabInterface* tab) {
+        return brave::GetDuplicatesOfTab(tab->GetBrowserWindowInterface(), tab);
+      }),
+      base::DoNothing());
+  ui_test_utils::NavigateToURLWithDisposition(
+      other, ntp, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+  TabStripModel* other_model = other->GetTabStripModel();
+  ASSERT_EQ(ntp, other_model->GetActiveWebContents()->GetLastCommittedURL());
+
+  // Moving that New Tab Page into this window doesn't count as opening one.
+  tab_strip_model()->InsertDetachedTabAt(
+      tab_strip_model()->count(),
+      other_model->DetachTabAtForInsertion(other_model->active_index()),
+      AddTabTypes::ADD_NONE);
+  ASSERT_EQ(3, tab_strip_model()->count());
   EXPECT_THAT(reported(), IsEmpty());
 }
 

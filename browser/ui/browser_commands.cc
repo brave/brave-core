@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <memory>
 #include <numeric>
+#include <optional>
 #include <stack>
 #include <string>
 #include <utility>
@@ -87,6 +88,7 @@
 #include "components/tabs/public/tab_group.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/browser_thread.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/page_navigator.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/clipboard/clipboard_buffer.h"
@@ -190,9 +192,18 @@ std::vector<int> GetSelectedIndices(BrowserWindowInterface* browser) {
 
 // Duplicate detection uses the page each tab has actually loaded, ignoring the
 // fragment so the same page scrolled to different sections still counts as a
-// duplicate.
-GURL GetDuplicateMatchingURL(content::WebContents* contents) {
-  return contents->GetLastCommittedURL().GetWithoutRef();
+// duplicate. Returns nullopt for tabs that haven't loaded a page, e.g. ones
+// whose first navigation hasn't committed yet or shared pinned tab
+// placeholders, so they are never matched with each other.
+std::optional<GURL> GetDuplicateMatchingURL(content::WebContents* contents) {
+  if (!contents || contents->GetController().IsInitialBlankNavigation()) {
+    return std::nullopt;
+  }
+  const GURL& url = contents->GetLastCommittedURL();
+  if (!url.is_valid()) {
+    return std::nullopt;
+  }
+  return url.GetWithoutRef();
 }
 
 }  // namespace
@@ -967,10 +978,12 @@ std::vector<tabs::TabInterface*> GetDuplicatesOfTab(
     return duplicates;
   }
 
-  const GURL url = GetDuplicateMatchingURL(tab->GetContents());
+  const std::optional<GURL> url = GetDuplicateMatchingURL(tab->GetContents());
+  if (!url) {
+    return duplicates;
+  }
   for (tabs::TabInterface* other : *browser->tab_strip_model()) {
-    if (other != tab && other->GetContents() &&
-        GetDuplicateMatchingURL(other->GetContents()) == url) {
+    if (other != tab && GetDuplicateMatchingURL(other->GetContents()) == url) {
       duplicates.push_back(other);
     }
   }
@@ -999,8 +1012,9 @@ bool HasAnyDuplicateTabs(BrowserWindowInterface* browser) {
   auto* tsm = browser->tab_strip_model();
   base::flat_set<GURL> urls;
   for (int i = 0; i < tsm->count(); ++i) {
-    if (!urls.insert(GetDuplicateMatchingURL(tsm->GetWebContentsAt(i)))
-             .second) {
+    const std::optional<GURL> url =
+        GetDuplicateMatchingURL(tsm->GetWebContentsAt(i));
+    if (url && !urls.insert(*url).second) {
       return true;
     }
   }
@@ -1016,8 +1030,9 @@ void CloseAllDuplicateTabs(BrowserWindowInterface* browser) {
   std::vector<int> indices;
   for (int i = 0; i < tsm->count(); ++i) {
     // Keep the first occurrence of each URL and mark the rest for closing.
-    if (!urls.insert(GetDuplicateMatchingURL(tsm->GetWebContentsAt(i)))
-             .second) {
+    const std::optional<GURL> url =
+        GetDuplicateMatchingURL(tsm->GetWebContentsAt(i));
+    if (url && !urls.insert(*url).second) {
       indices.push_back(i);
     }
   }

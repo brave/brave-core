@@ -5,8 +5,10 @@
 
 #include "brave/browser/ui/views/tabs/duplicate_tab_shimmer_controller.h"
 
+#include <memory>
 #include <utility>
 
+#include "base/supports_user_data.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/webui_url_constants.h"
 #include "content/public/browser/navigation_controller.h"
@@ -16,6 +18,21 @@
 #include "url/gurl.h"
 
 namespace {
+
+// Marks the contents of every tab a controller has seen. It moves along with
+// the tab, so a tab moved in from another window isn't mistaken for a newly
+// opened one, even if it's still on its first page.
+const char kSeenByDuplicateTabShimmerControllerKey[] =
+    "SeenByDuplicateTabShimmerController";
+
+bool WasSeenBefore(content::WebContents* contents) {
+  return contents->GetUserData(kSeenByDuplicateTabShimmerControllerKey);
+}
+
+void MarkAsSeen(content::WebContents* contents) {
+  contents->SetUserData(kSeenByDuplicateTabShimmerControllerKey,
+                        std::make_unique<base::SupportsUserData::Data>());
+}
 
 bool IsBlankURL(const GURL& url) {
   return !url.is_valid() || url.IsAboutBlank();
@@ -29,6 +46,10 @@ bool IsNewTabPageURL(const GURL& url) {
 // Whether |contents| belongs to a tab that was just opened, as opposed to one
 // restored from a session, duplicated, or moved in from another window.
 bool IsFreshlyOpened(content::WebContents* contents) {
+  if (WasSeenBefore(contents)) {
+    return false;
+  }
+
   content::NavigationController& controller = contents->GetController();
   if (controller.IsInitialBlankNavigation()) {
     return true;
@@ -42,9 +63,11 @@ bool IsFreshlyOpened(content::WebContents* contents) {
 
 // The page |contents| is on, or will be on once a restored or duplicated tab
 // finishes loading. Empty for a freshly opened tab, so its first page is
-// checked.
+// checked. Marks |contents| as seen.
 GURL GetKnownPage(content::WebContents* contents) {
-  if (IsFreshlyOpened(contents)) {
+  const bool freshly_opened = IsFreshlyOpened(contents);
+  MarkAsSeen(contents);
+  if (freshly_opened) {
     return GURL();
   }
   content::NavigationEntry* entry =
@@ -123,12 +146,19 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
   }
 
   // Only a move to a different page counts; reloads, fragment changes and
-  // restored tabs finishing loading stay on the same page.
+  // restored tabs finishing loading stay on the same page. Nothing has
+  // committed while the URL is empty.
   const GURL url = contents->GetLastCommittedURL().GetWithoutRef();
-  if (IsBlankURL(url) || url == it->second) {
+  if (!url.is_valid() || url == it->second) {
     return;
   }
   it->second = url;
+
+  // about:blank is tracked, so that coming back from it to a page counts as a
+  // move, but it never has duplicates worth highlighting.
+  if (url.IsAboutBlank()) {
+    return;
+  }
 
   auto duplicates = duplicates_lookup_.Run(tab);
   if (!duplicates.empty()) {

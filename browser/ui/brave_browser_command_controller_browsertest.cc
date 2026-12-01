@@ -808,6 +808,27 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
       command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
 }
 
+// Tabs that haven't loaded a page yet aren't duplicates of each other.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       BraveCommandsDuplicateTabsIgnoreUncommittedTabs) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  auto* tsm = browser()->tab_strip_model();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+
+  // These never respond, so their first navigation never commits.
+  chrome::AddTabAt(browser(), embedded_test_server()->GetURL("/hung?a"), -1,
+                   true);
+  chrome::AddTabAt(browser(), embedded_test_server()->GetURL("/hung?b"), -1,
+                   false);
+  ASSERT_EQ(3, tsm->count());
+  ASSERT_TRUE(tsm->GetWebContentsAt(1)->GetLastCommittedURL().is_empty());
+  ASSERT_TRUE(tsm->GetWebContentsAt(2)->GetLastCommittedURL().is_empty());
+
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
+}
+
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsAddAllToNewGroup) {
   auto* command_controller = chrome::BrowserCommandController::From(browser());
