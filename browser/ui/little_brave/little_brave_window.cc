@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "brave/browser/ui/little_brave/little_brave_launcher.h"
 #include "brave/browser/ui/little_brave/little_brave_prefs.h"
 #include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "chrome/browser/profiles/profile.h"
@@ -33,9 +34,6 @@
 #include "url/url_constants.h"
 
 namespace little_brave {
-
-// Defined in //brave/browser/ui/views/little_brave/little_brave_launcher.cc.
-void StartLittleBraveLauncher(BrowserWindowInterface* browser);
 
 namespace {
 
@@ -123,7 +121,13 @@ BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
   Navigate(&nav_params);
 
   if (params.launcher) {
-    StartLittleBraveLauncher(browser);
+    if (LittleBraveLauncher* launcher = LittleBraveLauncher::From(browser)) {
+      launcher->ShowCollapsed();
+    } else {
+      // No views UI (e.g. WebUI browser windows): show it like any other.
+      browser->GetWindow()->Show();
+      chrome::FocusLocationBar(browser);
+    }
   } else if (params.focus_omnibox) {
     chrome::FocusLocationBar(browser);
   }

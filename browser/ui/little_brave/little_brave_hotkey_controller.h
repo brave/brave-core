@@ -9,6 +9,7 @@
 #include <string>
 
 #include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "ui/base/accelerators/accelerator.h"
@@ -35,8 +36,8 @@ class LittleBraveHotkeyController
             ui::GlobalAcceleratorListener* listener = nullptr);
   void Shutdown();
 
-  // Returns the hotkey currently registered with the OS, or an empty
-  // accelerator if none is.
+  // Returns the hotkey currently registered with the OS (or offered to the
+  // listener that registers it), or an empty accelerator if none is.
   const ui::Accelerator& registered_hotkey() const {
     return registered_hotkey_;
   }
@@ -53,11 +54,15 @@ class LittleBraveHotkeyController
   ~LittleBraveHotkeyController() override;
 
   void UpdateRegistration();
+  // Publishes `hotkey` (or nothing, if empty) to listeners that handle
+  // registration themselves, e.g. the XDG global shortcuts portal on Linux.
+  void UpdateExternalRegistration(const ui::Accelerator& hotkey);
 
   raw_ptr<PrefService> local_state_ = nullptr;
   raw_ptr<ui::GlobalAcceleratorListener> listener_ = nullptr;
   PrefChangeRegistrar pref_change_registrar_;
   ui::Accelerator registered_hotkey_;
+  base::WeakPtrFactory<LittleBraveHotkeyController> weak_ptr_factory_{this};
 };
 
 // Opens a Little Brave window with the omnibox focused for the last active

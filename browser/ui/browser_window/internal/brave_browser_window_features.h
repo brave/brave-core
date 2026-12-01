@@ -31,6 +31,10 @@ class TreeTabSessionManager;
 class WindowClosingConfirmController;
 class WorkspacesBubbleController;
 
+namespace little_brave {
+class LittleBraveLauncher;
+}
+
 namespace brave_rewards {
 class RewardsPanelCoordinator;
 }  // namespace brave_rewards
@@ -108,6 +112,7 @@ class BraveBrowserWindowFeatures {
 
   std::unique_ptr<screenshot::ScreenshotController> screenshot_controller_;
 
+  std::unique_ptr<little_brave::LittleBraveLauncher> little_brave_launcher_;
   std::unique_ptr<WorkspacesBubbleController> workspaces_bubble_controller_;
 
   std::unique_ptr<PeekController> peek_controller_;
