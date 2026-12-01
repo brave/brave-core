@@ -76,7 +76,7 @@ namespace {
 constexpr int kSmallAccentSize = 16;
 
 // The duplicate highlight: a light that circles the tab outline.
-constexpr int kDuplicateHighlightLaps = 1;
+constexpr double kDuplicateHighlightLaps = 1.5;
 constexpr base::TimeDelta kDuplicateHighlightLapDuration =
     base::Milliseconds(800);
 constexpr float kDuplicateHighlightThickness = 1.5f;
