@@ -139,6 +139,7 @@ function createMockTheme(): Theme {
     isGreyBaseline: true,
     browserColorVariant: 1 as Theme['browserColorVariant'],
     followDeviceTheme: false,
+    usingSystemTheme: false,
   }
 }
 
