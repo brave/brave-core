@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1051a8c98 100644
+index b35b51bdfbf0bcc645988498dfb7c2027dd4a68b..cac48714132820d8bc9ea984f5f46aff0ec588fb 100644
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 @@ -319,6 +319,7 @@
@@ -120,7 +120,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
        public: true,
      },
      {
-@@ -4103,7 +4113,7 @@
+@@ -4116,7 +4126,7 @@
          "Android": "stable",
          "default": "",
        },
@@ -129,7 +129,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -4494,6 +4504,7 @@
+@@ -4507,6 +4517,7 @@
      // "experimental" is the support on other platforms.
      {
        name: "MiddleClickAutoscroll",
@@ -137,7 +137,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
        status: "test",
      },
      // Killswitch for crbug.com/40062462 fix.
-@@ -5021,6 +5032,7 @@
+@@ -5027,6 +5038,7 @@
      {
        // PARAKEET ad serving runtime flag/JS API.
        name: "Parakeet",
@@ -145,7 +145,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
        origin_trial_feature_name: "Parakeet",
      },
      {
-@@ -5241,6 +5253,7 @@
+@@ -5247,6 +5259,7 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",
@@ -153,7 +153,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
        status: "stable",
      },
      {
-@@ -5448,6 +5461,7 @@
+@@ -5454,6 +5467,7 @@
      // but we still keep this flag for future phase tests.
      {
        name: "ReduceUserAgentMinorVersion",
@@ -161,7 +161,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
        status: "stable",
      },
      {
-@@ -7017,7 +7031,7 @@
+@@ -7047,7 +7061,7 @@
          "ChromeOS": "stable",
          "default": "",
        },
@@ -170,7 +170,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -7194,6 +7208,7 @@
+@@ -7224,6 +7238,7 @@
      },
      {
        name: "UserMediaElement",
@@ -178,7 +178,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
        status: "stable",
        public: true,
      },
-@@ -8066,7 +8081,7 @@
+@@ -8096,7 +8111,7 @@
        // with its responseXML document.
        // https://crbug.com/466303347
        name: "XMLRustForNonXslt",
@@ -187,7 +187,7 @@ index 5730001e65b1fcdd345bd1f5220ab6ba36b2d15c..a1a94743c2040912cb918f77d747c5a1
      },
      {
        name: "XMLSerializerConsistentDefaultNsDeclMatching",
-@@ -8098,5 +8113,10 @@
+@@ -8128,5 +8143,10 @@
        // crbug.com/435623334.
        name: "XSLTSpecialTrial",
      },

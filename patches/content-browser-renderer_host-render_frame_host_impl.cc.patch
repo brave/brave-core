@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
-index ae294eab673e6e39b3e536f0ce00ae447beec5d2..da9b6ccc746e542bdf2d9e9ed4e92d7df33f6ef3 100644
+index d871778de2c210b5df58a284348d036850ce2015..c530f39023bbfbc4db90757037a2ec1cc4711693 100644
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
 @@ -5874,6 +5874,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/glic/public/features.cc b/chrome/browser/glic/public/features.cc
-index 6f58411380e7ab8cdcc50765bf3de1717b405aa4..d8f148649b6a9b4be77aefac52bb0c89697dd6bd 100644
+index c173f670159bbf5ee1cf764faa121cc611df0c71..8be2c2b5aaffc10f21f1db8843688d4b93f06c14 100644
 --- a/chrome/browser/glic/public/features.cc
 +++ b/chrome/browser/glic/public/features.cc
 @@ -109,8 +109,8 @@ BASE_FEATURE(kGlicContextMenuBelowSearch, base::FEATURE_DISABLED_BY_DEFAULT);

@@ -1,5 +1,5 @@
 diff --git a/extensions/browser/BUILD.gn b/extensions/browser/BUILD.gn
-index 25d977d2faf4badf53f55ab4827e87d3b76dd9c5..44c90a2eed808452195a60fad5af7922f32d3555 100644
+index efcf11ac428707ea63e43b597b3f15ef127e910f..e15ea90d4bc81212e96fcdd4e0eff4b3b87f92aa 100644
 --- a/extensions/browser/BUILD.gn
 +++ b/extensions/browser/BUILD.gn
 @@ -10,7 +10,7 @@ import("//rlz/buildflags/buildflags.gni")
@@ -11,7 +11,7 @@ index 25d977d2faf4badf53f55ab4827e87d3b76dd9c5..44c90a2eed808452195a60fad5af7922
    import("//build/config/android/rules.gni")
  }
  
-@@ -1316,7 +1316,7 @@ source_set("unit_tests") {
+@@ -1319,7 +1319,7 @@ source_set("unit_tests") {
    ]
  }
  
