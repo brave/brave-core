@@ -585,6 +585,33 @@ public class BraveAutofillViewStructureParserUnitTest {
         return node;
     }
 
+    private static ViewNode mockField(String autofillHint) {
+        ViewNode node = mockNode(View.VISIBLE, 100, 40);
+        when(node.getAutofillHints()).thenReturn(new String[] {autofillHint});
+        when(node.getAutofillId()).thenReturn(new AutofillId(autofillHint.hashCode()));
+        return node;
+    }
+
+    private static ViewNode mockContainer(ViewNode... children) {
+        ViewNode node = mockNode(View.VISIBLE, 1000, 1000);
+        when(node.getChildCount()).thenReturn(children.length);
+        for (int i = 0; i < children.length; i++) {
+            when(node.getChildAt(i)).thenReturn(children[i]);
+        }
+        return node;
+    }
+
+    private static Map<String, AutofillId> findFields(ViewNode root) {
+        AssistStructure structure = mock(AssistStructure.class);
+        WindowNode windowNode = mock(WindowNode.class);
+        when(windowNode.getRootViewNode()).thenReturn(root);
+        when(windowNode.getWidth()).thenReturn(1000);
+        when(windowNode.getHeight()).thenReturn(2000);
+        when(structure.getWindowNodeCount()).thenReturn(1);
+        when(structure.getWindowNodeAt(0)).thenReturn(windowNode);
+        return BraveAutofillViewStructureParser.findAutofillableFields(structure, new HashMap<>());
+    }
+
     private static void setHtmlVisibility(ViewNode node, String value) {
         HtmlInfo htmlInfo = mock(HtmlInfo.class);
         Pair<String, String> attr = new Pair<String, String>("visibility", value);
@@ -682,6 +709,28 @@ public class BraveAutofillViewStructureParserUnitTest {
         ViewNode node = mockNode(View.VISIBLE, 100, 40);
         when(node.getHtmlInfo()).thenReturn(null);
         assertTrue(BraveAutofillViewStructureParser.isNodeVisible(node, 10, 10, 1000, 2000));
+    }
+
+    // --- findAutofillableFields: hidden ancestors ---
+
+    @Test
+    public void findAutofillableFields_visibleField_found() {
+        Map<String, AutofillId> fields = findFields(mockContainer(mockField("emailAddress")));
+        assertTrue(fields.containsKey(View.AUTOFILL_HINT_EMAIL_ADDRESS));
+    }
+
+    @Test
+    public void findAutofillableFields_childOfInvisibleParent_skipped() {
+        ViewNode parent = mockContainer(mockField("postalAddress"));
+        when(parent.getVisibility()).thenReturn(View.INVISIBLE);
+        assertTrue(findFields(mockContainer(parent)).isEmpty());
+    }
+
+    @Test
+    public void findAutofillableFields_childOfGoneParent_skipped() {
+        ViewNode parent = mockContainer(mockField("postalAddress"));
+        when(parent.getVisibility()).thenReturn(View.GONE);
+        assertTrue(findFields(mockContainer(parent)).isEmpty());
     }
 
     // --- isMarkedInvisibleByHtml ---
