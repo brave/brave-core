@@ -10,7 +10,7 @@
 #include "base/json/json_reader.h"
 #include "base/logging.h"
 #include "base/strings/string_util.h"
-#include "brave/brave_domains/service_domains.h"
+#include "brave/components/brave_domains/service_domains.h"
 #include "brave/components/brave_origin/pref_names.h"
 #include "brave/components/skus/browser/skus_utils.h"
 #include "components/grit/brave_components_strings.h"

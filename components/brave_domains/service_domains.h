@@ -3,8 +3,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_BRAVE_DOMAINS_SERVICE_DOMAINS_H_
-#define BRAVE_BRAVE_DOMAINS_SERVICE_DOMAINS_H_
+#ifndef BRAVE_COMPONENTS_BRAVE_DOMAINS_SERVICE_DOMAINS_H_
+#define BRAVE_COMPONENTS_BRAVE_DOMAINS_SERVICE_DOMAINS_H_
 
 #include <string>
 
@@ -54,4 +54,4 @@ GURL GetServicesOrigin(
 
 }  // namespace brave_domains
 
-#endif  // BRAVE_BRAVE_DOMAINS_SERVICE_DOMAINS_H_
+#endif  // BRAVE_COMPONENTS_BRAVE_DOMAINS_SERVICE_DOMAINS_H_

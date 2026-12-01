@@ -271,5 +271,5 @@ include_rules = [
 
   # Everybody can use some things.
   "+brave/base",
-  "+brave/brave_domains",
+  "+brave/components/brave_domains",
 ]

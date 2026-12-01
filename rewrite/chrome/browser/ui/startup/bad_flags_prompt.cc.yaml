@@ -9,7 +9,7 @@ substitutions:
     add_after_includes:
       code: |-
         #if !BUILDFLAG(IS_ANDROID)
-        #include "brave/brave_domains/constants.h"  // nogncheck
+        #include "brave/components/brave_domains/constants.h"  // nogncheck
         #endif
 
   - description: |-

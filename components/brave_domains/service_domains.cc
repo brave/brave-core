@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/brave_domains/service_domains.h"
+#include "brave/components/brave_domains/service_domains.h"
 
 #include <string>
 
@@ -14,8 +14,8 @@
 #include "base/logging.h"
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
-#include "brave/brave_domains/buildflags.h"
-#include "brave/brave_domains/constants.h"
+#include "brave/components/brave_domains/buildflags.h"
+#include "brave/components/brave_domains/constants.h"
 #include "net/base/url_util.h"
 #include "url/gurl.h"
 #include "url/origin.h"

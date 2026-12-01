@@ -5,8 +5,8 @@
 
 #include "base/android/jni_android.h"
 #include "base/android/jni_string.h"
-#include "brave/brave_domains/android/jni_headers/BraveDomainsUtils_jni.h"
-#include "brave/brave_domains/service_domains.h"
+#include "brave/components/brave_domains/android/jni_headers/BraveDomainsUtils_jni.h"
+#include "brave/components/brave_domains/service_domains.h"
 
 namespace brave_domains {
 namespace android {
