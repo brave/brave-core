@@ -1904,6 +1904,7 @@ public class BytecodeTest {
                         Supplier.class,
                         PageZoomIndicatorCoordinator.class,
                         FuseboxCoordinator.class,
+                        BraveLocationBarMediator.getFuseboxGuidedTourControllerClass(),
                         LocationBarEmbedder.class,
                         OmniboxChipManager.class,
                         LocationBarFocusScrimHandler.class,
