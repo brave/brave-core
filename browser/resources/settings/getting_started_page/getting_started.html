@@ -23,6 +23,22 @@
   </settings-people-page>
   <div route-path="default">
     <settings-default-browser-page></settings-default-browser-page>
+    <template is="dom-if" if="[[isLittleBraveEnabled_]]">
+      <settings-toggle-button
+          id="littleBraveOpenExternalLinks"
+          class="cr-row"
+          pref-key="brave.little_brave.open_external_links"
+          label="$i18n{braveLittleBraveOpenExternalLinksLabel}"
+          sub-label="$i18n{braveLittleBraveOpenExternalLinksSubLabel}">
+      </settings-toggle-button>
+      <settings-toggle-button
+          id="littleBraveHotkey"
+          class="cr-row"
+          pref-key="brave.little_brave.hotkey_enabled"
+          label="$i18n{braveLittleBraveHotkeyLabel}"
+          sub-label="$i18n{braveLittleBraveHotkeySubLabel}">
+      </settings-toggle-button>
+    </template>
     <if expr="enable_pin_shortcut">
       <settings-pin-shortcut-page></settings-pin-shortcut-page>
     </if>

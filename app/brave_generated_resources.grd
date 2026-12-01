@@ -355,6 +355,12 @@
           <ph name="WINDOW_COUNT">$1<ex>2</ex></ph> windows
         </message>
       </if>
+      <message name="IDS_LITTLE_BRAVE_OPEN_IN_BRAVE" desc="Label of the toolbar button and app menu item in a Little Brave window (a small single-tab window for links opened from other apps) that moves the page into a regular Brave window">
+        Open in Brave
+      </message>
+      <message name="IDS_LITTLE_BRAVE_OPEN_IN_BRAVE_TOOLTIP" desc="Tooltip of the toolbar button in a Little Brave window (a small single-tab window for links opened from other apps) that moves the page into a regular Brave window">
+        Move this page to your Brave window
+      </message>
       <message name="IDS_TOOLTIP_WORKSPACES_BUTTON" desc="The tooltip for the workspaces button in the tab strip">
         Spaces
       </message>

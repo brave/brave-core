@@ -19,6 +19,7 @@ import '../people_page/people_page.js'
 import '../settings_page/settings_section.js'
 import '../default_browser_page/default_browser_page.js'
 import '../on_startup_page/on_startup_page.js'
+import '../controls/settings_toggle_button.js'
 import {getTemplate} from './getting_started.html.js'
 
 import {routes} from '../route.js'
@@ -53,12 +54,17 @@ export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElemen
         type: Boolean,
         computed: 'computeIsLoggedOutWithoutVerification_(accountState_)',
       },
+      isLittleBraveEnabled_: {
+        type: Boolean,
+        value: () => loadTimeData.getBoolean('isLittleBraveEnabled'),
+      },
     }
   }
 
   declare private accountBrowserProxy_: BraveAccountRowBrowserProxy|null
   declare private accountState_: AccountState|null
   declare private isLoggedOutWithoutVerification_: boolean
+  declare private isLittleBraveEnabled_: boolean
   private accountStateListenerId_: number|null = null
 
   override connectedCallback() {

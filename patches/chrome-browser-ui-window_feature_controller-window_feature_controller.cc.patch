@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/window_feature_controller/window_feature_controller.cc b/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
-index 438022226545d544b4485dbb525b643b517cbefe..f650278ba07e3ea829020a818b398ccfb9d97877 100644
+index 438022226545d544b4485dbb525b643b517cbefe..eaaedf277973543a231c07cac13de30d5b65115c 100644
 --- a/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
 +++ b/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
 @@ -22,7 +22,8 @@ WindowFeatureController::WindowFeatureController(
@@ -26,3 +26,13 @@ index 438022226545d544b4485dbb525b643b517cbefe..f650278ba07e3ea829020a818b398ccf
    switch (feature) {
      case WindowFeature::kFeatureBookmarkBar:
        return true;
+@@ -167,6 +175,9 @@ bool WindowFeatureController::SupportsWindowFeatureImpl(
+     WindowFeature feature,
+     bool check_can_support) const {
+   switch (browser_type_) {
++    case BrowserWindowInterface::Type::TYPE_LITTLE:
++      return BraveLittleBrowserSupportsWindowFeature(
++          feature, check_can_support, IsFullscreen());
+     case BrowserWindowInterface::Type::TYPE_NORMAL:
+       return NormalBrowserSupportsWindowFeature(feature, check_can_support);
+     case BrowserWindowInterface::Type::TYPE_POPUP:
