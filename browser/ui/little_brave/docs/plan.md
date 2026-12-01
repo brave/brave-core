@@ -11,7 +11,8 @@ What this PR implements, and where it deviates from the phases below.
 - **Done:** Phases 1–6, Phase 5b (launcher) and Phase 7.
 - **Not done:** Linux link detection (no reliable signal), customizing the
   hotkey from the Little Brave settings rows (it can be changed through the
-  `brave.little_brave.hotkey` local-state pref), and the expand animation.
+  `brave.little_brave.hotkey` local-state pref), showing in settings that the
+  hotkey couldn't be registered, and the expand animation.
 
 Deviations from the plan:
 
