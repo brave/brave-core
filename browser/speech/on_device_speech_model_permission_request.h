@@ -10,6 +10,7 @@
 
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
+#include "brave/components/local_ai/core/utils.h"
 #include "components/permissions/permission_request.h"
 
 class GURL;
@@ -22,22 +23,26 @@ struct PermissionRequestData;
 
 namespace speech {
 
-// Asks to download Brave's on-device speech recognition model. There is no
-// content setting to remember the answer in, because the model is shared by
-// every site:
+// Asks to download `model`, one of Brave's on-device speech recognition models.
+// There is no content setting to remember the answer in, because the model is
+// shared by every site:
 //   - Allow answers true. The caller then enables the model, which is what
 //     makes the component registrar register the model for download.
 //   - Block, with "Don't ask again" checked, sets
 //     `kAskEnableOnDeviceSpeechModel` to false in the profile.
 //   - Dismissing saves nothing, the same as upstream permission prompts.
+// The prompt for the multilingual model says that it replaces the English model
+// while the English model is enabled.
 class OnDeviceSpeechModelPermissionRequest
     : public permissions::PermissionRequest {
  public:
   using ConsentCallback = base::OnceCallback<void(bool)>;
 
   // `callback` runs once, with the final decision: whether the user allowed
-  // the download. `profile_prefs` must outlive the request.
-  OnDeviceSpeechModelPermissionRequest(PrefService& profile_prefs,
+  // the download. `local_state` and `profile_prefs` must outlive the request.
+  OnDeviceSpeechModelPermissionRequest(local_ai::OnDeviceSpeechModel model,
+                                       PrefService& local_state,
+                                       PrefService& profile_prefs,
                                        const GURL& requesting_origin,
                                        ConsentCallback callback);
 
@@ -51,7 +56,9 @@ class OnDeviceSpeechModelPermissionRequest
       const permissions::PermissionPromptDecision& decision,
       const permissions::PermissionRequestData& request_data);
 
+  const local_ai::OnDeviceSpeechModel model_;
   ConsentCallback callback_;
+  const raw_ref<PrefService> local_state_;
   const raw_ref<PrefService> profile_prefs_;
 };
 

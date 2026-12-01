@@ -240,6 +240,17 @@ class ModelComponentRegistrar : public component_updater::ServiceObserver {
     // them.
     const bool was_registered =
         cus_ && cus_->UnregisterComponent(std::string(config().id));
+    // The service waits for an update in flight before it uninstalls what it
+    // had registered. Cancelling the update stops its download, so the files do
+    // not land only to be removed. An update past the point where it can be
+    // cancelled still lands, and `ComponentReady` does not publish it.
+    //
+    // A request made again before the cancelled update ends joins that update,
+    // and gets false when it ends. Nothing downloads the model then, until the
+    // next request, the next update check or the next browser start.
+    if (was_registered) {
+      cus_->Cancel(std::string(config().id));
+    }
     // Published before the files go, so nothing acts on a model whose files
     // are on their way out.
     OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(model_,
@@ -395,9 +406,10 @@ void OnDeviceSpeechModelsComponentInstallerPolicy::ComponentReady(
   if (install_dir.empty()) {
     return;
   }
-  // Unregistration is deferred behind an in-flight update, so this still fires
-  // for a download that started before the switch turned off or the model was
-  // disabled.
+  // Unregistration is deferred behind an in-flight update. The update is
+  // cancelled, but one past the point where it can be cancelled still lands, so
+  // this still fires for a download that started before the switch turned off
+  // or the model was disabled.
   if (!ShouldInstallOnDeviceSpeechModel(local_state_, model_)) {
     return;
   }

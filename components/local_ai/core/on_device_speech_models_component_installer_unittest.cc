@@ -101,6 +101,11 @@ class OnDeviceSpeechModelsComponentInstallerTestBase : public testing::Test {
           cus_observer_ = nullptr;
         });
     ExpectOtherModelRemovals();
+    // Taking a registered model away cancels its update in flight, if there is
+    // one. The tests about a download in flight expect the cancel.
+    EXPECT_CALL(*cus_, Cancel(testing::_))
+        .Times(testing::AnyNumber())
+        .WillRepeatedly(testing::Return(false));
     local_state_ = std::make_unique<TestingPrefServiceSimple>();
     prefs::RegisterLocalStatePrefs(local_state_->registry());
     // Most tests are about an enabled model. The ones about a model that is not
@@ -970,15 +975,18 @@ TEST_P(OnDeviceSpeechModelsComponentInstallerUnitTest,
   EXPECT_TRUE(future.Get());
 }
 
-// Tests that turning the master switch off answers a request that was waiting
-// on a download, and stops watching the update service for it. Nothing else
-// would answer it, because the model it waited for is being taken away, and
-// how that download ends is no longer anyone's news.
+// Tests that turning the master switch off cancels the download that a request
+// was waiting on, answers the request, and stops watching the update service
+// for it. Nothing else would answer it, because the model it waited for is
+// being taken away, and how that download ends is no longer anyone's news.
 TEST_P(OnDeviceSpeechModelsComponentInstallerUnitTest,
-       SwitchingOffSettlesARequestWaitingOnADownload) {
+       SwitchingOffCancelsADownloadAndSettlesItsRequest) {
   // The component was registered, so the update service owns removing the
   // files and this test never touches disk.
   EXPECT_CALL(*cus_, UnregisterComponent(ComponentId()))
+      .Times(1)
+      .WillOnce(testing::Return(true));
+  EXPECT_CALL(*cus_, Cancel(ComponentId()))
       .Times(1)
       .WillOnce(testing::Return(true));
   StartWithADownloadRunning(/*requests=*/1);
