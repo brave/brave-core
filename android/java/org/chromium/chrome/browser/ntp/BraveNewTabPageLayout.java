@@ -1359,11 +1359,36 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             UserPrefs.get(mProfile),
                             BraveRewardsHelper::isRewardsEnabled,
                             NewTabTakeoverDisclosureTooltip::new,
+                            this::runWhenRecyclerViewSettles,
                             mShouldAutoDisplayNewTabTakeoverDisclosureTooltip);
         } else if (!shouldDisplayDisclosure && mDisclosureTooltipController != null) {
             mDisclosureTooltipController.dismiss();
             mDisclosureTooltipController = null;
         }
+    }
+
+    private void runWhenRecyclerViewSettles(Runnable onRecyclerViewSettled) {
+        RecyclerView recyclerView = mRecyclerView;
+        if (recyclerView == null) {
+            post(onRecyclerViewSettled);
+            return;
+        }
+
+        recyclerView.post(
+                () -> {
+                    if (recyclerView.isShown() && !isRecyclerViewSettled(recyclerView)) {
+                        recyclerView.postOnAnimation(
+                                () -> runWhenRecyclerViewSettles(onRecyclerViewSettled));
+                        return;
+                    }
+                    onRecyclerViewSettled.run();
+                });
+    }
+
+    private boolean isRecyclerViewSettled(RecyclerView recyclerView) {
+        return !recyclerView.isLayoutRequested()
+                && recyclerView.getScrollState() == RecyclerView.SCROLL_STATE_IDLE
+                && !recyclerView.isAnimating();
     }
 
     @Override

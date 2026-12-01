@@ -18,7 +18,6 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 
 import org.chromium.build.annotations.NullMarked;
-import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.custom_layout.popup_window_tooltip.PopupWindowTooltip;
 import org.chromium.chrome.browser.custom_layout.popup_window_tooltip.PopupWindowTooltipUtils;
@@ -31,6 +30,8 @@ class NewTabTakeoverDisclosureTooltip {
     static final String LEARN_MORE_URL =
             "https://support.brave.app/hc/en-us/articles/35182999599501";
 
+    private static final long FADE_IN_DURATION_MS = 300;
+
     interface Delegate {
         void onPopupWindowTooltipDismissed(NewTabTakeoverDisclosureTooltip tooltip);
 
@@ -42,7 +43,6 @@ class NewTabTakeoverDisclosureTooltip {
     private final PopupWindowTooltip mTooltip;
     private final View mDisclosureLabel;
     private final ViewTreeObserver.OnPreDrawListener mFollowDisclosureLabelListener;
-    private @Nullable ViewTreeObserver mDisclosureLabelViewTreeObserver;
 
     NewTabTakeoverDisclosureTooltip(Context context, View disclosureLabel, Delegate delegate) {
         mDisclosureLabel = disclosureLabel;
@@ -109,10 +109,13 @@ class NewTabTakeoverDisclosureTooltip {
     }
 
     void show() {
-        ViewTreeObserver observer = mDisclosureLabel.getViewTreeObserver();
-        observer.addOnPreDrawListener(mFollowDisclosureLabelListener);
-        mDisclosureLabelViewTreeObserver = observer;
+        startFollowingDisclosureLabel();
         mTooltip.show();
+    }
+
+    void showWithFadeIn() {
+        startFollowingDisclosureLabel();
+        mTooltip.showWithFadeIn(FADE_IN_DURATION_MS);
     }
 
     void dismiss() {
@@ -120,10 +123,13 @@ class NewTabTakeoverDisclosureTooltip {
         mTooltip.dismiss();
     }
 
+    private void startFollowingDisclosureLabel() {
+        mDisclosureLabel.getViewTreeObserver().addOnPreDrawListener(mFollowDisclosureLabelListener);
+    }
+
     private void stopFollowingDisclosureLabel() {
-        ViewTreeObserver observer = mDisclosureLabelViewTreeObserver;
-        mDisclosureLabelViewTreeObserver = null;
-        if (observer != null && observer.isAlive()) {
+        ViewTreeObserver observer = mDisclosureLabel.getViewTreeObserver();
+        if (observer.isAlive()) {
             observer.removeOnPreDrawListener(mFollowDisclosureLabelListener);
         }
     }
