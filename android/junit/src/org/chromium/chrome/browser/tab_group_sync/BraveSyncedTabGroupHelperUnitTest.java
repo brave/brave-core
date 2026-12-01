@@ -35,6 +35,7 @@ import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabRemover;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.components.tab_group_sync.LocalTabGroupId;
+import org.chromium.components.tab_group_sync.OpeningSource;
 import org.chromium.components.tab_group_sync.SavedTabGroup;
 import org.chromium.components.tab_group_sync.TabGroupSyncService;
 import org.chromium.components.tab_group_sync.TabGroupUiActionHandler;
@@ -143,7 +144,8 @@ public class BraveSyncedTabGroupHelperUnitTest {
         BraveSyncedTabGroupHelper.showSyncedTabGroups(
                 mTabGroupSyncService, mTabGroupUiActionHandler);
 
-        verify(mTabGroupUiActionHandler).openTabGroup(SYNC_ID_1);
+        verify(mTabGroupUiActionHandler)
+                .openTabGroup(SYNC_ID_1, OpeningSource.AUTO_OPENED_FROM_SYNC);
         verifyNoInteractions(mTabModel);
     }
 
