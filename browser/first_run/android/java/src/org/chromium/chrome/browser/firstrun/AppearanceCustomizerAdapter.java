@@ -112,11 +112,6 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         return mSteps.size();
     }
 
-    /** Returns the position of the given step, or the first position if the step isn't shown. */
-    public int getStepPosition(@LayoutRes final int step) {
-        return Math.max(mSteps.indexOf(step), 0);
-    }
-
     /** Returns the text of the next button while the step at the given position is shown. */
     public @StringRes int getButtonText(final int position) {
         final int step = mSteps.get(position);
