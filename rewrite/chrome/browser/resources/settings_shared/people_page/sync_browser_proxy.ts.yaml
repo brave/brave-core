@@ -5,10 +5,11 @@
 
 substitutions:
   - description: |-
-      Add the AI Chat flags to the SyncPrefs interface.
+      Add the AI Chat and Brave News flags to the SyncPrefs interface.
 
-      Brave adds an AI Chat sync data type, so its managed/registered/synced
-      flags must be part of SyncPrefs alongside the other data types.
+      Brave adds AI Chat and Brave News sync data types, so their
+      managed/registered/synced flags must be part of SyncPrefs alongside the
+      other data types.
     regex:
       re_pattern:
         '(export interface SyncPrefs \{.*?\n)( *)(wifiConfigurationsSynced:
@@ -19,21 +20,26 @@ substitutions:
         \2aiChatManaged: boolean;
         \2aiChatRegistered: boolean;
         \2aiChatSynced: boolean;
+        \2braveNewsManaged: boolean;
+        \2braveNewsRegistered: boolean;
+        \2braveNewsSynced: boolean;
 
   - description: |-
-      Add aiChatSynced to the syncPrefsIndividualDataTypes list.
+      Add aiChatSynced and braveNewsSynced to the syncPrefsIndividualDataTypes
+      list.
 
       This list names the per-type prefs cached when "Sync All" is on, so the
-      AI Chat type must be present to be cached and restored correctly.
+      Brave types must be present to be cached and restored correctly.
     regex:
       re_pattern: '(syncPrefsIndividualDataTypes: string\[\] = \[.*?)(\n\];)'
       re_flags: [DOTALL]
       replace: |-
         \1
-          'aiChatSynced',\2
+          'aiChatSynced',
+          'braveNewsSynced',\2
 
   - description: |-
-      Append AI_CHAT to the UserSelectableType enum.
+      Append AI_CHAT and BRAVE_NEWS to the UserSelectableType enum.
 
       Mirrors the C++ UserSelectableType, which is kept in sync via the
       LINT.IfChange annotation; AI_CHAT = 14 follows COOKIES = 13.
@@ -42,4 +48,5 @@ substitutions:
       re_flags: [DOTALL]
       replace: |-
         \1,
-          AI_CHAT = 14\2
+          AI_CHAT = 14,
+          BRAVE_NEWS = 15\2

@@ -1,14 +1,17 @@
 diff --git a/chrome/test/data/webui/settings/sync_test_util.ts b/chrome/test/data/webui/settings/sync_test_util.ts
-index 4b1b760997c11b351b3fa4083e9030a480c473e7..4306090f536794feaa1d0cd4e49c8477d5161dd1 100644
+index 4b1b760997c11b351b3fa4083e9030a480c473e7..aabfe942cc84ce797e1404fd6c564fe8d6537aaf 100644
 --- a/chrome/test/data/webui/settings/sync_test_util.ts
 +++ b/chrome/test/data/webui/settings/sync_test_util.ts
-@@ -64,6 +64,9 @@ export function getSyncAllPrefs(): SyncPrefs {
+@@ -64,6 +64,12 @@ export function getSyncAllPrefs(): SyncPrefs {
      wifiConfigurationsManaged: false,
      wifiConfigurationsRegistered: true,
      wifiConfigurationsSynced: true,
 +    aiChatManaged: false,
 +    aiChatRegistered: true,
 +    aiChatSynced: true,
++    braveNewsManaged: false,
++    braveNewsRegistered: true,
++    braveNewsSynced: true,
    };
  }
  
