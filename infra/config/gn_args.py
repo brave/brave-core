@@ -96,6 +96,7 @@ gn_args.config(
     name='desktop_defaults',
     args={
         'safe_browsing_mode': 1,
+        'enable_separate_renderer_binary': False,
     },
 )
 
