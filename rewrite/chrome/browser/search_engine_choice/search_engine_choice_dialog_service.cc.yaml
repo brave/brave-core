@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: 'Never show the search engine choice dialog in Little Brave.'
+    regex:
+      re_pattern: '(IsBrowserTypeSupported\([^)]*\)\s*\{\s*switch[^{]*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            case BrowserWindowInterface::Type::TYPE_LITTLE:
+              return false;

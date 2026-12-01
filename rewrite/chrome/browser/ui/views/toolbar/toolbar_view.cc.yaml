@@ -43,3 +43,40 @@ substitutions:
     regex:
       re_pattern: 'std::make_unique<LocationBarView>'
       replace: 'std::make_unique<LocationBarViewAlias>'
+
+  - description: |-
+      Use the normal toolbar display mode for Little Brave windows.
+
+      Little Brave windows have no tab strip, but they need the full toolbar
+      (back, forward, reload, editable omnibox, extensions and app menu).
+    preempt_function_impl:
+      function_name: GetDisplayMode
+      code: |-
+        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_LITTLE) {
+          return ToolbarView::DisplayMode::kNormal;
+        }
+
+  - description: |-
+      Don't create the home button in Little Brave windows.
+
+      Little Brave windows hold a single tab that the user can move into a
+      normal window, so the home, split view and profile buttons don't apply.
+      IsLittleBraveWindow() is defined in the chromium_src override.
+    regex:
+      pattern: '!features::IsWebUIHomeButtonEnabled()'
+      replace:
+        '!features::IsWebUIHomeButtonEnabled() && !IsLittleBraveWindow(browser_)'
+
+  - description: "Don't create the split view button in Little Brave windows."
+    regex:
+      pattern: '!features::IsWebUISplitTabsButtonEnabled()'
+      replace:
+        '!features::IsWebUISplitTabsButtonEnabled() &&
+        !IsLittleBraveWindow(browser_)'
+
+  - description: "Don't create the profile button in Little Brave windows."
+    regex:
+      pattern: '!features::IsWebUIAvatarButtonEnabled()'
+      replace:
+        '!features::IsWebUIAvatarButtonEnabled() &&
+        !IsLittleBraveWindow(browser_)'

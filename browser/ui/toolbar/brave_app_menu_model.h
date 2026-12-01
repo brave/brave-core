@@ -57,6 +57,10 @@ class BraveAppMenuModel : public AppMenuModel {
 
   void BuildTabsAndWindowsSection();
 
+  // Reduces the menu to what applies to a Little Brave window, and adds
+  // "Open in Brave" at the top.
+  void BuildForLittleBrave();
+
   // Leo(not yet added), Wallet, VPN and IPFS.
   void BuildBraveProductsSection();
   size_t GetNextIndexOfBraveProductsSection() const;

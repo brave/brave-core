@@ -4,11 +4,13 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {loadTimeData} from 'chrome://resources/js/load_time_data.js'
 
 import '../people_page/people_page.js'
 import '../settings_page/settings_section.js'
 import '../default_browser_page/default_browser_page.js'
 import '../on_startup_page/on_startup_page.js'
+import '../controls/settings_toggle_button.js'
 import {getTemplate} from './getting_started.html.js'
 
 import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js'
@@ -26,6 +28,17 @@ export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElemen
   static get template() {
     return getTemplate()
   }
+
+  static get properties() {
+    return {
+      isLittleBraveEnabled_: {
+        type: Boolean,
+        value: () => loadTimeData.getBoolean('isLittleBraveEnabled'),
+      },
+    }
+  }
+
+  declare private isLittleBraveEnabled_: boolean
 
   override getAssociatedControlFor(childViewId: string): HTMLElement {
     switch (childViewId) {

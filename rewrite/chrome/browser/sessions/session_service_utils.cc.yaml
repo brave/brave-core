@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Map Little Brave windows to popup session windows.
+
+      Little Brave windows are omitted from session restore, so this mapping is
+      only needed to keep the switch exhaustive.
+    regex:
+      re_pattern: '(WindowTypeForBrowserType\([^)]*\)\s*\{\s*switch[^{]*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            case BrowserWindowInterface::TYPE_LITTLE:
+              return sessions::SessionWindow::TYPE_POPUP;

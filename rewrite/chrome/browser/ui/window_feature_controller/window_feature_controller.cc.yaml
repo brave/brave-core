@@ -54,3 +54,17 @@ substitutions:
         if (BraveDisablesImmersiveFullscreenMode(*unowned_user_data_host_)) {
           return false;
         }
+
+  - description: |-
+      Route Little Brave windows to Brave's feature support function.
+
+      Little Brave windows have a title bar, toolbar and location bar, but no
+      tab strip or bookmark bar.
+    regex:
+      re_pattern: '(SupportsWindowFeatureImpl\([^)]*\)\s*const\s*\{\s*switch[^{]*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            case BrowserWindowInterface::Type::TYPE_LITTLE:
+              return BraveLittleBrowserSupportsWindowFeature(
+                  feature, check_can_support, IsFullscreen());

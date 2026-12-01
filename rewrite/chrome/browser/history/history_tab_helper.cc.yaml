@@ -18,3 +18,10 @@ substitutions:
         if (BraveTabRequestedOffTheRecord(web_contents())) {
           return nullptr;
         }
+
+  - description: 'Annotate Little Brave visits as coming from a popup window.'
+    regex:
+      re_pattern:
+        '(\n(\s*)case BrowserWindowInterface::Type::TYPE_POPUP:)(\s*case
+        BrowserWindowInterface::Type::TYPE_APP:)'
+      replace: '\1\n\2case BrowserWindowInterface::Type::TYPE_LITTLE:\3'

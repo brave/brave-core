@@ -12,10 +12,12 @@
 #include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/logging.h"
 #include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/constants/brave_switches.h"
 #include "brave/components/tor/buildflags/buildflags.h"
+#include "build/build_config.h"
 #include "chrome/browser/lifetime/application_lifetime.h"
 #include "chrome/browser/ui/startup/startup_browser_creator_impl.h"
 
@@ -38,6 +40,17 @@
 void BraveRestoreProfileMenu();
 #endif
 #endif
+
+// Defined in //brave/browser/ui/little_brave. Forward declared to avoid a
+// dependency on Brave targets.
+namespace little_brave {
+bool MaybeOpenCommandLineUrlInLittleBrave(
+    Profile* profile,
+    const base::CommandLine& command_line);
+#if BUILDFLAG(IS_MAC)
+bool MaybeDeferMacStartup(base::OnceClosure start);
+#endif
+}  // namespace little_brave
 
 #ifdef LaunchModeRecorder
 static_assert(false,
@@ -100,6 +113,13 @@ void BraveStartupBrowserCreatorImpl::Launch(
   }
 #endif
 
+  // A link handed over by another app opens in Little Brave instead of the
+  // regular startup window.
+  if (little_brave::MaybeOpenCommandLineUrlInLittleBrave(
+          profile, *StartupBrowserCreatorImpl::command_line_)) {
+    return;
+  }
+
   StartupBrowserCreatorImpl::Launch(profile, process_startup,
                                     restore_tabbed_browser);
 }
@@ -158,6 +178,9 @@ class StartupDialogDelegate : public BraveOriginStartupView::Delegate {
 // from the dialog callback to continue the normal startup flow, so the dialog
 // isn't shown again. The other arguments are only consumed when the dialog is
 // shown.
+//
+// On macOS this also lets Little Brave defer startup, re-entering Start() the
+// same way once it's done.
 namespace {
 
 bool BraveMaybeShowStartupDialog(
@@ -203,6 +226,27 @@ bool BraveMaybeShowStartupDialog(
   BraveRestoreProfileMenu();
 #endif  // BUILDFLAG(IS_MAC)
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+#if BUILDFLAG(IS_MAC)
+  // On macOS, links from other apps arrive after this point. Little Brave may
+  // defer the regular startup until the app finishes launching, so that a
+  // cold start for a link only opens a Little Brave window.
+  if (!continuing_startup_after_dialog &&
+      little_brave::MaybeDeferMacStartup(base::BindOnce(
+          [](std::vector<GURL> first_run_tabs,
+             const base::CommandLine& cmd_line, const base::FilePath& cur_dir,
+             StartupProfileInfo profile_info,
+             const StartupBrowserCreator::Profiles& last_opened_profiles) {
+            StartupBrowserCreator browser_creator;
+            browser_creator.set_continuing_startup_after_dialog();
+            browser_creator.AddFirstRunTabs(first_run_tabs);
+            browser_creator.Start(cmd_line, cur_dir, std::move(profile_info),
+                                  last_opened_profiles);
+          },
+          first_run_tabs, cmd_line, cur_dir, profile_info,
+          last_opened_profiles))) {
+    return true;
+  }
+#endif  // BUILDFLAG(IS_MAC)
   return false;
 }
 

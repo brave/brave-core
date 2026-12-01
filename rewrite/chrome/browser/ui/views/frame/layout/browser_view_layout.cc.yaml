@@ -14,6 +14,17 @@ substitutions:
       rename: BraveBrowserViewTabbedLayoutImpl
 
   - description: |-
+      Use the popup layout for Little Brave windows.
+
+      A Little Brave window has a toolbar and contents, but no tab strip,
+      bookmark bar or side panel, which is what the popup layout provides.
+    regex:
+      re_pattern:
+        '(\n(\s*)case BrowserWindowInterface::Type::TYPE_POPUP:)(\s*case
+        BrowserWindowInterface::Type::TYPE_DEVTOOLS:)'
+      replace: '\1\n\2case BrowserWindowInterface::Type::TYPE_LITTLE:\3'
+
+  - description: |-
       Include what the substitutions above use
     add_include:
       header:

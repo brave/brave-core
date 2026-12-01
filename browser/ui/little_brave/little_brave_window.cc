@@ -1,0 +1,178 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#include "brave/browser/ui/little_brave/little_brave_window.h"
+
+#include <algorithm>
+#include <memory>
+#include <utility>
+
+#include "base/check.h"
+#include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/little_brave/little_brave_utils.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
+#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "components/prefs/pref_service.h"
+#include "content/public/browser/web_contents.h"
+#include "ui/base/base_window.h"
+#include "ui/base/page_transition_types.h"
+#include "ui/base/window_open_disposition.h"
+#include "ui/display/screen.h"
+#include "ui/gfx/geometry/rect.h"
+#include "url/gurl.h"
+#include "url/origin.h"
+#include "url/url_constants.h"
+
+namespace little_brave {
+
+// Defined in //brave/browser/ui/views/little_brave/little_brave_launcher.cc.
+void StartLittleBraveLauncher(BrowserWindowInterface* browser);
+
+namespace {
+
+constexpr int kDefaultWidth = 1000;
+constexpr int kDefaultHeight = 700;
+
+// Returns centered default bounds on the display new windows open on, or an
+// empty rect when the user already has a saved Little Brave window placement.
+gfx::Rect GetInitialBounds(Profile* profile) {
+  if (!profile->GetPrefs()->GetDict(prefs::kWindowPlacement).empty()) {
+    return gfx::Rect();
+  }
+
+  const gfx::Rect work_area =
+      display::Screen::Get()->GetDisplayForNewWindows().work_area();
+  gfx::Rect bounds(std::min(kDefaultWidth, work_area.width()),
+                   std::min(kDefaultHeight, work_area.height()));
+  bounds.set_origin(work_area.CenterPoint() -
+                    bounds.CenterPoint().OffsetFromOrigin());
+  return bounds;
+}
+
+// Returns the most recently active normal window of `profile`, preferring the
+// current workspace.
+BrowserWindowInterface* FindTargetNormalBrowser(Profile* profile) {
+  auto* collection = ProfileBrowserCollection::GetForProfile(profile);
+  if (auto* browser = collection->FindTabbedBrowser()) {
+    return browser;
+  }
+
+  BrowserWindowInterface* target = nullptr;
+  collection->ForEach(
+      [&target](BrowserWindowInterface* browser) {
+        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
+            !browser->IsDeleteScheduled()) {
+          target = browser;
+          return false;
+        }
+        return true;
+      },
+      BrowserCollection::Order::kActivation);
+  return target;
+}
+
+}  // namespace
+
+BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
+                                          const GURL& url,
+                                          const OpenParams& params) {
+  CHECK(CanOpenLittleBrowserForProfile(profile));
+
+  if (GetBrowserWindowCreationStatusForProfile(*profile) !=
+      BrowserWindowInterface::CreationStatus::kOk) {
+    return nullptr;
+  }
+
+  BrowserWindowCreateParams create_params(
+      BrowserWindowInterface::Type::TYPE_LITTLE, profile,
+      /*from_user_gesture=*/true);
+  // Little Brave windows are never restored, and opening one must not restore
+  // the previous session either.
+  create_params.omit_from_session_restore = true;
+  create_params.should_trigger_session_restore = false;
+  create_params.initial_bounds = GetInitialBounds(profile);
+
+  BrowserWindowInterface* browser =
+      CreateBrowserWindow(std::move(create_params));
+  if (!browser) {
+    return nullptr;
+  }
+
+  NavigateParams nav_params(browser,
+                            url.is_empty() ? GURL(url::kAboutBlankURL) : url,
+                            ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
+  nav_params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+  // The launcher shows the window itself, once it is collapsed.
+  nav_params.window_action = params.launcher
+                                 ? NavigateParams::WindowAction::kNoAction
+                                 : NavigateParams::WindowAction::kShowWindow;
+  if (params.is_external_launch) {
+    // Treat links from other apps like other externally-triggered launches:
+    // don't let them pass as a privileged, user-typed navigation.
+    nav_params.initiator_origin = url::Origin();
+  }
+  Navigate(&nav_params);
+
+  if (params.launcher) {
+    StartLittleBraveLauncher(browser);
+  } else if (params.focus_omnibox) {
+    chrome::FocusLocationBar(browser);
+  }
+
+  return browser;
+}
+
+BrowserWindowInterface* PromoteToNormalWindow(
+    BrowserWindowInterface* little_browser) {
+  CHECK(IsLittleBrowser(little_browser));
+
+  TabStripModel* source = little_browser->GetTabStripModel();
+  if (source->empty()) {
+    return nullptr;
+  }
+
+  Profile* profile = little_browser->GetProfile();
+  BrowserWindowInterface* target = FindTargetNormalBrowser(profile);
+  if (!target) {
+    // Create the target before detaching the tab: closing the last window
+    // could otherwise start shutting the browser down. This may be the first
+    // normal window since a cold start that only opened Little Brave, in which
+    // case the previous session is restored here.
+    if (GetBrowserWindowCreationStatusForProfile(*profile) !=
+        BrowserWindowInterface::CreationStatus::kOk) {
+      return nullptr;
+    }
+    BrowserWindowCreateParams create_params(profile,
+                                            /*from_user_gesture=*/true);
+    create_params.should_trigger_session_restore = true;
+    target = CreateBrowserWindow(std::move(create_params));
+    if (!target) {
+      return nullptr;
+    }
+  }
+
+  // The WebContents moves as-is, so the page isn't reloaded. The tab itself is
+  // recreated, since a tab can't move between window types
+  // (https://crbug.com/334281979).
+  std::unique_ptr<content::WebContents> contents =
+      source->DetachWebContentsAtForInsertion(source->active_index());
+  TabStripModel* target_tab_strip = target->GetTabStripModel();
+  target_tab_strip->InsertWebContentsAt(
+      target_tab_strip->count(), std::move(contents),
+      AddTabTypes::ADD_ACTIVE | AddTabTypes::ADD_INHERIT_OPENER);
+
+  target->GetWindow()->Show();
+  target->GetWindow()->Activate();
+  return target;
+}
+
+}  // namespace little_brave

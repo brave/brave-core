@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Treat Little Brave windows like popups for caption button bounds.
+
+      Little Brave windows use the system-drawn title bar, so the caption
+      buttons are not part of the client area.
+    regex:
+      re_pattern: '(BrowserFrameViewMac::GetCaptionButtonBounds\(\) const \{)'
+      replace: |-
+        \1
+          if (GetBrowserView()->browser()->GetType() ==
+              BrowserWindowInterface::Type::TYPE_LITTLE) {
+            return BoundsAndMargins();
+          }
