@@ -16,10 +16,11 @@
 
 class TabStripModel;
 
-// Watches newly opened tabs and, once one of them commits its first page,
-// reports the already open tabs in the same window that duplicate it so they
-// can be highlighted. A tab that opens on the New Tab Page is checked again
-// when it navigates to another page.
+// Watches the tabs in a tab strip and, whenever one of them commits a different
+// page (a new tab's first page, or navigating an existing tab), reports the
+// other tabs in the same window that duplicate it so they can be highlighted.
+// Reloads, fragment changes, and restored, duplicated or moved-in tabs
+// finishing their load don't count.
 class DuplicateTabShimmerController : public TabStripModelObserver {
  public:
   // Returns the other tabs that duplicate |tab|.
@@ -51,9 +52,9 @@ class DuplicateTabShimmerController : public TabStripModelObserver {
   DuplicatesLookup duplicates_lookup_;
   ShimmerCallback callback_;
 
-  // Newly opened tabs that are still watched, mapped to the last page checked
-  // for duplicates (empty until one is checked).
-  base::flat_map<tabs::TabHandle, GURL> pending_tabs_;
+  // The page each tab was last known to be on, without its fragment. Empty for
+  // a freshly opened tab that hasn't committed a page yet.
+  base::flat_map<tabs::TabHandle, GURL> last_pages_;
 };
 
 #endif  // BRAVE_BROWSER_UI_VIEWS_TABS_DUPLICATE_TAB_SHIMMER_CONTROLLER_H_

@@ -40,6 +40,18 @@ bool IsFreshlyOpened(content::WebContents* contents) {
          (IsBlankURL(entry->GetURL()) || IsNewTabPageURL(entry->GetURL()));
 }
 
+// The page |contents| is on, or will be on once a restored or duplicated tab
+// finishes loading. Empty for a freshly opened tab, so its first page is
+// checked.
+GURL GetKnownPage(content::WebContents* contents) {
+  if (IsFreshlyOpened(contents)) {
+    return GURL();
+  }
+  content::NavigationEntry* entry =
+      contents->GetController().GetLastCommittedEntry();
+  return entry ? entry->GetURL().GetWithoutRef() : GURL();
+}
+
 }  // namespace
 
 DuplicateTabShimmerController::DuplicateTabShimmerController(
@@ -48,6 +60,11 @@ DuplicateTabShimmerController::DuplicateTabShimmerController(
     ShimmerCallback callback)
     : duplicates_lookup_(std::move(duplicates_lookup)),
       callback_(std::move(callback)) {
+  for (tabs::TabInterface* tab : *model) {
+    if (content::WebContents* contents = tab->GetContents()) {
+      last_pages_.emplace(tab->GetHandle(), GetKnownPage(contents));
+    }
+  }
   model->AddObserver(this);
 }
 
@@ -60,19 +77,29 @@ void DuplicateTabShimmerController::OnTabStripModelChanged(
   switch (change.type()) {
     case TabStripModelChange::kInserted:
       for (const auto& inserted : change.GetInsert()->contents) {
-        if (inserted.contents && IsFreshlyOpened(inserted.contents)) {
-          pending_tabs_.emplace(inserted.tab->GetHandle(), GURL());
-          MaybeReportDuplicates(inserted.tab);
+        if (!inserted.contents) {
+          continue;
         }
+        last_pages_.insert_or_assign(inserted.tab->GetHandle(),
+                                     GetKnownPage(inserted.contents));
+        MaybeReportDuplicates(inserted.tab);
       }
       break;
     case TabStripModelChange::kRemoved:
       for (const auto& removed : change.GetRemove()->contents) {
-        pending_tabs_.erase(removed.tab->GetHandle());
+        last_pages_.erase(removed.tab->GetHandle());
       }
       break;
+    case TabStripModelChange::kReplaced: {
+      // e.g. a discarded tab being reloaded; it stays on the same page.
+      const auto* replace = change.GetReplace();
+      if (replace->tab && replace->new_contents) {
+        last_pages_.insert_or_assign(replace->tab->GetHandle(),
+                                     GetKnownPage(replace->new_contents));
+      }
+      break;
+    }
     case TabStripModelChange::kMoved:
-    case TabStripModelChange::kReplaced:
     case TabStripModelChange::kSelectionOnly:
       break;
   }
@@ -85,8 +112,8 @@ void DuplicateTabShimmerController::OnTabChangedAt(tabs::TabInterface* tab,
 
 void DuplicateTabShimmerController::MaybeReportDuplicates(
     tabs::TabInterface* tab) {
-  auto it = pending_tabs_.find(tab->GetHandle());
-  if (it == pending_tabs_.end()) {
+  auto it = last_pages_.find(tab->GetHandle());
+  if (it == last_pages_.end()) {
     return;
   }
 
@@ -95,19 +122,13 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
     return;
   }
 
+  // Only a move to a different page counts; reloads, fragment changes and
+  // restored tabs finishing loading stay on the same page.
   const GURL url = contents->GetLastCommittedURL().GetWithoutRef();
   if (IsBlankURL(url) || url == it->second) {
     return;
   }
-
-  // A New Tab Page is checked, but the tab stays watched so that the page the
-  // user goes to from it is checked as well. Any other page is the last one
-  // checked.
-  if (IsNewTabPageURL(url)) {
-    it->second = url;
-  } else {
-    pending_tabs_.erase(it);
-  }
+  it->second = url;
 
   auto duplicates = duplicates_lookup_.Run(tab);
   if (!duplicates.empty()) {

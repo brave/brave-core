@@ -190,14 +190,50 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
-                       OnlyTheFirstPageOfANewTabIsChecked) {
+                       NavigatingExistingTabToOpenPageReports) {
   const GURL a = GetURL("/title1.html");
   NavigateActiveTab(a);
   OpenInNewTab(GetURL("/title2.html"));
-
-  // The new tab is no longer considered newly opened.
-  NavigateActiveTab(a);
   EXPECT_THAT(reported(), IsEmpty());
+
+  NavigateActiveTab(GetURL("/title3.html"));
+  EXPECT_THAT(reported(), IsEmpty());
+
+  NavigateActiveTab(a);
+  EXPECT_THAT(reported(), ElementsAre(ElementsAre(tab_at(0))));
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
+                       StayingOnTheSamePageDoesNotReportAgain) {
+  const GURL a = GetURL("/title1.html");
+  NavigateActiveTab(a);
+  OpenInNewTab(a);
+  ASSERT_EQ(1u, reported().size());
+
+  // A fragment change is the same page.
+  NavigateActiveTab(GetURL("/title1.html#section"));
+  EXPECT_EQ(1u, reported().size());
+
+  chrome::Reload(browser(), WindowOpenDisposition::CURRENT_TAB);
+  ASSERT_TRUE(
+      content::WaitForLoadStop(tab_strip_model()->GetActiveWebContents()));
+  EXPECT_EQ(1u, reported().size());
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
+                       GoingBackToOpenPageReports) {
+  const GURL a = GetURL("/title1.html");
+  NavigateActiveTab(a);
+  OpenInNewTab(a);
+  NavigateActiveTab(GetURL("/title2.html"));
+  ASSERT_EQ(1u, reported().size());
+
+  // Back to a page that's open in the first tab.
+  chrome::GoBack(browser(), WindowOpenDisposition::CURRENT_TAB);
+  ASSERT_TRUE(
+      content::WaitForLoadStop(tab_strip_model()->GetActiveWebContents()));
+  ASSERT_EQ(2u, reported().size());
+  EXPECT_THAT(reported()[1], ElementsAre(tab_at(0)));
 }
 
 IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,

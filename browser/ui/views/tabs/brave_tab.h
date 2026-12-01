@@ -102,7 +102,7 @@ class BraveTab : public Tab
   void AnimationProgressed(const gfx::Animation* animation) override;
 
   // Plays a short highlight, a light circling this tab's outline, to show that
-  // it duplicates a newly opened tab. Restarts it if it's already playing.
+  // it duplicates a page just opened in another tab. Restarts it if it's already playing.
   void PlayDuplicateShimmer();
   bool IsDuplicateShimmerPlaying() const;
   gfx::LinearAnimation& duplicate_shimmer_animation_for_test() {
