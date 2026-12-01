@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_news/common/pref_names.h"
 
+#include <algorithm>
 #include <string_view>
 
 #include "base/json/values_util.h"
@@ -22,13 +23,12 @@ namespace prefs {
 
 namespace {
 
+// Checked before migrating, because a ScopedDictPrefUpdate always reports the
+// pref as changed (and turns a default value into a user value), so updating
+// unconditionally would rewrite the prefs on every startup.
 bool HasLegacyBoolEntries(const base::DictValue& dict) {
-  for (const auto [key, value] : dict) {
-    if (value.is_bool()) {
-      return true;
-    }
-  }
-  return false;
+  return std::ranges::any_of(
+      dict, [](const auto& entry) { return entry.second.is_bool(); });
 }
 
 // Converts `{key: bool}` entries into `{key: {<value_key>: bool, changed_at}}`.
@@ -55,14 +55,11 @@ void MigrateSources(PrefService& prefs, const base::Value& changed_at) {
 }
 
 void MigrateChannels(PrefService& prefs, const base::Value& changed_at) {
-  bool needs_migration = false;
-  for (const auto [locale, channels] : prefs.GetDict(kBraveNewsChannels)) {
-    if (channels.is_dict() && HasLegacyBoolEntries(channels.GetDict())) {
-      needs_migration = true;
-      break;
-    }
-  }
-  if (!needs_migration) {
+  if (std::ranges::none_of(
+          prefs.GetDict(kBraveNewsChannels), [](const auto& locale) {
+            return locale.second.is_dict() &&
+                   HasLegacyBoolEntries(locale.second.GetDict());
+          })) {
     return;
   }
 
@@ -80,14 +77,10 @@ void MigrateDirectFeeds(PrefService& prefs, const base::Value& changed_at) {
     return feed.is_dict() && !feed.GetDict().contains(kBraveNewsKeyChangedAt);
   };
 
-  bool needs_migration = false;
-  for (const auto [id, feed] : prefs.GetDict(kBraveNewsDirectFeeds)) {
-    if (missing_changed_at(feed)) {
-      needs_migration = true;
-      break;
-    }
-  }
-  if (!needs_migration) {
+  if (std::ranges::none_of(prefs.GetDict(kBraveNewsDirectFeeds),
+                           [&](const auto& entry) {
+                             return missing_changed_at(entry.second);
+                           })) {
     return;
   }
 

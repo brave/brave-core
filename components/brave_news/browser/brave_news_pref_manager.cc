@@ -27,14 +27,6 @@
 
 namespace brave_news {
 
-namespace {
-
-base::Value NowAsValue() {
-  return base::TimeToValue(base::Time::Now());
-}
-
-}  // namespace
-
 BraveNewsPrefManager::BraveNewsPrefManager(PrefService& prefs) : prefs_(prefs) {
   pref_change_registrar_.Init(&*prefs_);
   pref_change_registrar_.Add(
@@ -135,11 +127,11 @@ void BraveNewsPrefManager::SetPublisherSubscribed(
     if (enabled == mojom::UserEnabled::NOT_MODIFIED) {
       update->Remove(publisher_id);
     } else {
-      update->Set(publisher_id,
-                  base::DictValue()
-                      .Set(prefs::kBraveNewsSourcesKeyEnabled,
-                           enabled == mojom::UserEnabled::ENABLED)
-                      .Set(prefs::kBraveNewsKeyChangedAt, NowAsValue()));
+      update->Set(publisher_id, base::DictValue()
+                                    .Set(prefs::kBraveNewsSourcesKeyEnabled,
+                                         enabled == mojom::UserEnabled::ENABLED)
+                                    .Set(prefs::kBraveNewsKeyChangedAt,
+                                         base::TimeToValue(base::Time::Now())));
     }
   }
 }
@@ -162,7 +154,8 @@ std::string BraveNewsPrefManager::AddDirectPublisher(const GURL& url,
   base::DictValue value;
   value.Set(prefs::kBraveNewsDirectFeedsKeySource, url.spec());
   value.Set(prefs::kBraveNewsDirectFeedsKeyTitle, entry_title);
-  value.Set(prefs::kBraveNewsKeyChangedAt, NowAsValue());
+  value.Set(prefs::kBraveNewsKeyChangedAt,
+            base::TimeToValue(base::Time::Now()));
   update->SetByDottedPath(entry_id, std::move(value));
 
   return entry_id;
@@ -178,7 +171,8 @@ void BraveNewsPrefManager::SetChannelSubscribed(const std::string& locale,
   } else {
     dict->Set(channel, base::DictValue()
                            .Set(prefs::kBraveNewsChannelsKeySubscribed, true)
-                           .Set(prefs::kBraveNewsKeyChangedAt, NowAsValue()));
+                           .Set(prefs::kBraveNewsKeyChangedAt,
+                                base::TimeToValue(base::Time::Now())));
   }
 }
 
