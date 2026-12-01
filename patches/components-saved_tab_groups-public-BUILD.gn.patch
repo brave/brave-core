@@ -1,20 +1,12 @@
 diff --git a/components/saved_tab_groups/public/BUILD.gn b/components/saved_tab_groups/public/BUILD.gn
-index f3764e0ac57f7389b2b88dd944c3a9e17736574c..e50a248d4c176e02264e9cf405de771695419db4 100644
+index 4c1e2791c1eca0d53a24bec743dc632ff2a5092d..b827b745c6c808c3c898b1ff48be8e3aa697c57a 100644
 --- a/components/saved_tab_groups/public/BUILD.gn
 +++ b/components/saved_tab_groups/public/BUILD.gn
-@@ -32,7 +32,6 @@ source_set("public") {
-   deps = [
-     "//base",
-     "//components/data_sharing/public:group_data",
--    "//components/saved_tab_groups/proto",
-     "//components/sync",
-     "//components/sync_device_info",
-     "//components/tab_groups",
-@@ -45,6 +44,7 @@ source_set("public") {
-   public_deps = [
+@@ -46,6 +46,7 @@ source_set("public") {
      ":features",
      ":prefs",
-+    "//components/saved_tab_groups/proto",
    ]
++  public_deps += [ "//components/saved_tab_groups/proto" ]
    if (enable_extensions_core) {
      deps += [ "//extensions/common:common_constants" ]
+   }
