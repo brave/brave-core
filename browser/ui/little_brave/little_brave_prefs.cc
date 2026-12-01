@@ -24,6 +24,7 @@ constexpr char kDefaultHotkey[] = "Control+Alt+Shift+KeyN";
 }  // namespace
 
 void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+  registry->RegisterBooleanPref(kEnabled, true);
   registry->RegisterBooleanPref(kOpenExternalLinks, true);
   registry->RegisterBooleanPref(kHotkeyEnabled, true);
   registry->RegisterStringPref(kHotkey, kDefaultHotkey);

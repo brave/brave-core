@@ -182,18 +182,22 @@ setting shows that the shortcut is unavailable.
   - Promotion
   - The hotkey does not count
 
-### 3.8 Settings (brave://settings › Get started, under "Default browser")
+### 3.8 Settings
 
-- Toggle: "Open links from other apps in Little Brave" (default on).
-- Toggle: "Open Little Brave with a keyboard shortcut" (default on, all
-  platforms), with the shortcut shown.
-- Customizing the shortcut in this section: stretch goal. Otherwise it is done
-  through brave://settings/system/shortcuts.
+- brave://settings › Content, last row of the "Content" section: toggle "Little
+  Brave" (default on) turns the whole feature on or off.
+- brave://settings › Get started, under "Default browser", shown while Little
+  Brave is on:
+  - Toggle: "Open links from other apps in Little Brave" (default on).
+  - Toggle: "Open Little Brave with a keyboard shortcut" (default on, all
+    platforms), with the shortcut shown.
+- Customizing the shortcut in Get started: stretch goal.
 
 ## 4. Gating
 
 - `base::Feature kLittleBrave` (default disabled), exposed in brave://flags.
 - Local-state prefs, browser-wide, like the default-browser setting:
+  - `brave.little_brave.enabled` (bool, the Settings › Content toggle)
   - `brave.little_brave.open_external_links` (bool)
   - `brave.little_brave.hotkey_enabled` (bool)
   - `brave.little_brave.hotkey` (string accelerator)

@@ -10,6 +10,10 @@ class PrefRegistrySimple;
 
 namespace little_brave::prefs {
 
+// Local state: whether Little Brave is turned on. When off, links from other
+// apps open as usual and the hotkey isn't registered.
+inline constexpr char kEnabled[] = "brave.little_brave.enabled";
+
 // Local state: whether links opened from other apps open in Little Brave.
 inline constexpr char kOpenExternalLinks[] =
     "brave.little_brave.open_external_links";

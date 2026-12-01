@@ -1755,6 +1755,12 @@
     Close window when closing last tab
   </message>
   <!-- Settings / Get started / Little Brave -->
+  <message name="IDS_SETTINGS_LITTLE_BRAVE_ENABLED_LABEL" desc="Label of the setting that turns Little Brave, a small single-tab Brave window for links from other apps, on or off">
+    Little Brave
+  </message>
+  <message name="IDS_SETTINGS_LITTLE_BRAVE_ENABLED_SUB_LABEL" desc="Description of the setting that turns Little Brave, a small single-tab Brave window for links from other apps, on or off">
+    Open links from other apps, and a keyboard shortcut you can use in any app, in a small single-tab window
+  </message>
   <message name="IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_LABEL" desc="Label of the setting that opens links clicked in other apps in Little Brave, a small single-tab Brave window">
     Open links from other apps in Little Brave
   </message>

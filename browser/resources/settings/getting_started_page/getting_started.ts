@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
+import {PrefServiceObserverMixin} from '../pref_service_observer_mixin.js'
 import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 import {assert} from 'chrome://resources/js/assert.js'
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js'
@@ -31,7 +32,8 @@ import '../pin_shortcut_page/pin_shortcut_page.js'
 // </if>
 
 
-export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElement) {
+export class BraveSettingsGettingStarted extends
+    PrefServiceObserverMixin(SettingsViewMixin(PolymerElement)) {
   static get is() {
     return 'brave-settings-getting-started'
   }
@@ -58,6 +60,7 @@ export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElemen
         type: Boolean,
         value: () => loadTimeData.getBoolean('isLittleBraveEnabled'),
       },
+      littleBraveEnabledPref_: Object,
     }
   }
 
@@ -65,10 +68,17 @@ export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElemen
   declare private accountState_: AccountState|null
   declare private isLoggedOutWithoutVerification_: boolean
   declare private isLittleBraveEnabled_: boolean
+  declare private littleBraveEnabledPref_:
+      chrome.settingsPrivate.PrefObject<boolean>|undefined
   private accountStateListenerId_: number|null = null
 
   override connectedCallback() {
     super.connectedCallback()
+
+    if (this.isLittleBraveEnabled_) {
+      // Little Brave is turned on or off from Settings > Content.
+      this.mirrorPref('brave.little_brave.enabled', 'littleBraveEnabledPref_')
+    }
 
     if (!loadTimeData.getBoolean('isBraveAccountEnabled')) {
       return
@@ -98,6 +108,11 @@ export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElemen
     this.accountBrowserProxy_.authenticationObserverCallbackRouter
         .removeListener(this.accountStateListenerId_)
     this.accountBrowserProxy_.authenticationObserverCallbackRouter.$.close()
+  }
+
+  private shouldShowLittleBraveRows_(
+      featureEnabled: boolean, turnedOn: boolean|undefined) {
+    return featureEnabled && !!turnedOn
   }
 
   private computeIsLoggedOutWithoutVerification_(state: AccountState|null) {
