@@ -101,8 +101,8 @@ async function runTests(
     if (config.isAndroid() && !isJunitTestSuite) {
       assert(
         config.targetArch === 'x86'
-        || config.targetArch === 'x64'
-        || options.manual_android_test_device,
+          || config.targetArch === 'x64'
+          || options.manual_android_test_device,
         'Only x86 and x64 builds can be run automatically. For other builds please run test device manually and specify manual_android_test_device flag.',
       )
 

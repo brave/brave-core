@@ -18,9 +18,7 @@ import java.nio.charset.StandardCharsets;
  * (download and upload flows).
  */
 public final class BraveImageMetadataStripperTestUtils {
-    /**
-     * Name of the feature that enables image metadata stripping.
-     */
+    /** Name of the feature that enables image metadata stripping. */
     public static final String STRIP_IMAGE_METADATA_FEATURE = "StripImageMetadataV1";
 
     // The "real" JPEG fixture shared with the desktop browser tests. It carries a Facebook FBMD
@@ -32,26 +30,19 @@ public final class BraveImageMetadataStripperTestUtils {
     // The ASCII marker that begins the Facebook FBMD IPTC record.
     private static final byte[] FBMD_MARKER = "FBMD".getBytes(StandardCharsets.US_ASCII);
 
-    private BraveImageMetadataStripperTestUtils() {
-    }
+    private BraveImageMetadataStripperTestUtils() {}
 
-    /**
-     * The original fixture file on the on-device test data root.
-     */
+    /** The original fixture file on the on-device test data root. */
     public static File getTestImageFile() {
         return new File(UrlUtils.getIsolatedTestFilePath(TEST_DATA_DIR + TEST_IMAGE_FILE_NAME));
     }
 
-    /**
-     * Reads the original fixture bytes from the on-device test data root.
-     */
+    /** Reads the original fixture bytes from the on-device test data root. */
     public static byte[] readOriginalImageBytes() throws IOException {
         return readAllBytes(getTestImageFile());
     }
 
-    /**
-     * Whether the given byte |data| array contains the Facebook FBMD IPTC marker.
-     */
+    /** Whether the given byte |data| array contains the Facebook FBMD IPTC marker. */
     public static boolean containsFbmd(byte[] data) {
         outer:
         for (int i = 0; i + FBMD_MARKER.length <= data.length; i++) {
@@ -65,12 +56,10 @@ public final class BraveImageMetadataStripperTestUtils {
         return false;
     }
 
-    /**
-     * Converts the |file| to an array of bytes.
-     */
+    /** Converts the |file| to an array of bytes. */
     public static byte[] readAllBytes(File file) throws IOException {
         try (FileInputStream in = new FileInputStream(file);
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[4096];
             int read;
             while ((read = in.read(buffer)) != -1) {

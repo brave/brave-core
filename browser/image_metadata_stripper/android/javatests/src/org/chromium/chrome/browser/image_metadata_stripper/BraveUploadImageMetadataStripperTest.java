@@ -60,10 +60,10 @@ import java.io.OutputStream;
  * the Android counterpart of the desktop browser test in {@code
  * brave/browser/file_select/brave_file_select_image_metadata_stripper_browsertest.cc}.
  *
- * <p>A real {@code <input type="file">} click is driven through {@link SelectFileDialog}: the picker
- * intent is intercepted with a fake {@link WindowAndroid} and answered with the JPEG fixture that
- * carries a Facebook FBMD IPTC record. The bytes that the page ends up with (i.e. what would get
- * uploaded) are then read back via the File API and checked for the FBMD marker.
+ * <p>A real {@code <input type="file">} click is driven through {@link SelectFileDialog}: the
+ * picker intent is intercepted with a fake {@link WindowAndroid} and answered with the JPEG fixture
+ * that carries a Facebook FBMD IPTC record. The bytes that the page ends up with (i.e. what would
+ * get uploaded) are then read back via the File API and checked for the FBMD marker.
  */
 @RunWith(ChromeJUnit4ClassRunner.class)
 @CommandLineFlags.Add({ChromeSwitches.DISABLE_FIRST_RUN_EXPERIENCE})
