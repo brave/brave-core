@@ -1,0 +1,44 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_news/common/buildflags/buildflags.gni")
+
+assert(enable_brave_news)
+
+source_set("sync") {
+  sources = [
+    "brave_news_sync_conversions.cc",
+    "brave_news_sync_conversions.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//components/sync/protocol",
+  ]
+
+  deps = [
+    "//brave/components/brave_news/common",
+    "//components/prefs",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "brave_news_sync_conversions_unittest.cc" ]
+
+  deps = [
+    ":sync",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_news/browser",
+    "//brave/components/brave_news/common",
+    "//components/prefs",
+    "//components/sync_preferences:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}
