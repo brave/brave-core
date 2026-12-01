@@ -46,7 +46,12 @@
 #include "brave/components/containers/core/common/features.h"
 #endif
 
-#if !BUILDFLAG(IS_ANDROID)
+#if BUILDFLAG(IS_ANDROID)
+#include "brave/browser/extensions/android/brave_extension_management.h"
+#include "components/embedder_support/user_agent_utils.h"
+#include "extensions/common/extension_urls.h"
+#include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
+#else
 #include "brave/browser/brave_shields/brave_shields_tab_helper.h"
 #endif
 
@@ -269,6 +274,27 @@ void BraveShieldsWebContentsObserver::RegisterProfilePrefs(
   registry->RegisterUint64Pref(prefs::kHttpsUpgradesStat, 0);
   registry->RegisterUint64Pref(prefs::kFingerprintingBlocked, 0);
 }
+
+#if BUILDFLAG(IS_ANDROID)
+void BraveShieldsWebContentsObserver::DidStartNavigation(
+    NavigationHandle* navigation_handle) {
+  if (!navigation_handle->IsInOutermostMainFrame() ||
+      !url::Origin::Create(navigation_handle->GetURL())
+           .IsSameOriginWith(extension_urls::GetNewWebstoreLaunchURL()) ||
+      !extensions::AreAndroidExtensionsAllowed()) {
+    return;
+  }
+  // The store only offers installs to desktop UAs. Leaving the client hints
+  // metadata unset keeps the mobile viewport, unlike desktop mode.
+  blink::UserAgentOverride ua_override;
+  ua_override.ua_string_override =
+      embedder_support::BuildUserAgentFromOSAndProduct(
+          "X11; Linux x86_64", embedder_support::GetProductAndVersion());
+  web_contents()->SetUserAgentOverride(ua_override,
+                                       /*override_in_new_tabs=*/false);
+  navigation_handle->SetIsOverridingUserAgent(true);
+}
+#endif  // BUILDFLAG(IS_ANDROID)
 
 void BraveShieldsWebContentsObserver::ReadyToCommitNavigation(
     NavigationHandle* navigation_handle) {

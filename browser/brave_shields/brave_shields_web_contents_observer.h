@@ -14,6 +14,7 @@
 #include "base/containers/flat_map.h"
 #include "base/synchronization/lock.h"
 #include "brave/components/brave_shields/core/common/brave_shields.mojom.h"
+#include "build/build_config.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "content/public/browser/render_frame_host_receiver_set.h"
 #include "content/public/browser/web_contents_observer.h"
@@ -67,6 +68,10 @@ class BraveShieldsWebContentsObserver
 
  protected:
   // content::WebContentsObserver overrides.
+#if BUILDFLAG(IS_ANDROID)
+  void DidStartNavigation(
+      content::NavigationHandle* navigation_handle) override;
+#endif
   void ReadyToCommitNavigation(
       content::NavigationHandle* navigation_handle) override;
 

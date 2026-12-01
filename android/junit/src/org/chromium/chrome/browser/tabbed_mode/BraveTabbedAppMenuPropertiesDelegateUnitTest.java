@@ -119,6 +119,7 @@ import org.chromium.ui.accessibility.AccessibilityStateTestHelper;
 import org.chromium.ui.modaldialog.ModalDialogManager;
 import org.chromium.ui.modelutil.MVCListAdapter;
 import org.chromium.ui.modelutil.PropertyModel;
+import org.chromium.url.GURL;
 import org.chromium.url.JUnitTestGURLs;
 
 import java.util.ArrayList;
@@ -224,6 +225,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
         mIncognitoReauthControllerSupplier.set(mIncognitoReauthControllerMock);
         mReadAloudControllerSupplier.set(mReadAloudController);
         when(mTab.getWebContents()).thenReturn(mWebContents);
+        when(mTab.getUrl()).thenReturn(JUnitTestGURLs.EXAMPLE_URL);
         when(mTab.getProfile()).thenReturn(mProfile);
         when(mWebContents.getNavigationController()).thenReturn(mNavigationController);
         when(mNavigationController.getUseDesktopUserAgent()).thenReturn(false);
@@ -510,6 +512,49 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
                 menuContainsId(
                         mTabbedAppMenuPropertiesDelegate.buildMainMenuModelListWithPolicy(),
                         R.id.brave_extensions_menu_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testRequestDesktopSite_WebStore_NotShown() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        GURL webStoreUrl = new GURL("https://chromewebstore.google.com/detail/abc");
+        when(mTab.getUrl()).thenReturn(webStoreUrl);
+        when(mWebContents.getLastCommittedUrl()).thenReturn(webStoreUrl);
+
+        assertFalse(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.getMenuItems(),
+                        R.id.request_desktop_site_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testRequestDesktopSite_OtherSite_Shown() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.EXAMPLE_URL);
+
+        assertTrue(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.getMenuItems(),
+                        R.id.request_desktop_site_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    public void testRequestDesktopSite_WebStoreExtensionsDisabled_Shown() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mTab.getUrl()).thenReturn(new GURL("https://chromewebstore.google.com/detail/abc"));
+
+        assertTrue(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.getMenuItems(),
+                        R.id.request_desktop_site_id));
     }
 
     @Test
