@@ -14,17 +14,25 @@
 #include "base/threading/thread_restrictions.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/components/constants/brave_paths.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/extensions/extension_browsertest.h"
 #include "chrome/browser/flags/android/chrome_feature_list.h"
+#include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/content_settings/core/common/content_settings.h"
+#include "components/content_settings/core/common/content_settings_types.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/content_features.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/common/extension.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "services/network/public/cpp/network_switches.h"
+#include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
 #include "third_party/blink/public/common/web_preferences/web_preferences.h"
 #include "url/gurl.h"
 
@@ -142,6 +150,53 @@ IN_PROC_BROWSER_TEST_P(BraveWebStoreUserAgentBrowserTest,
   ASSERT_TRUE(content::NavigateToURLFromRenderer(
       web_contents, GURL("https://example.com/echoheader?User-Agent")));
   EXPECT_FALSE(HasDesktopUserAgent(web_contents));
+}
+
+IN_PROC_BROWSER_TEST_P(BraveWebStoreUserAgentBrowserTest,
+                       DesktopSiteAfterWebStoreUsesTabOverride) {
+  content::WebContents* web_contents = GetActiveWebContents();
+  const blink::UserAgentOverride tab_override =
+      web_contents->GetUserAgentOverride();
+  ASSERT_TRUE(tab_override.ua_metadata_override);
+
+  ASSERT_TRUE(NavigateToURL(web_contents,
+                            GURL(base::StrCat({"https://", kWebStoreHost,
+                                               "/echoheader?User-Agent"}))));
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(
+      web_contents, GURL("https://example.com/echoheader?User-Agent")));
+  EXPECT_EQ(tab_override, web_contents->GetUserAgentOverride());
+
+  // Turn on "Desktop site" the way NavigationControllerAndroid does.
+  content::NavigationController& controller = web_contents->GetController();
+  controller.GetLastCommittedEntry()->SetIsOverridingUserAgent(true);
+  web_contents->NotifyPreferencesChanged();
+  content::TestNavigationObserver observer(web_contents);
+  controller.LoadOriginalRequestURL();
+  observer.Wait();
+
+  EXPECT_TRUE(HasDesktopUserAgent(web_contents));
+  EXPECT_EQ(tab_override.ua_metadata_override->platform,
+            content::EvalJs(web_contents, "navigator.userAgentData.platform"));
+  EXPECT_FALSE(web_contents->GetOrCreateWebPreferences().viewport_meta_enabled);
+}
+
+IN_PROC_BROWSER_TEST_P(BraveWebStoreUserAgentBrowserTest,
+                       DesktopSiteSettingAppliesAfterWebStore) {
+  const GURL desktop_site_url("https://example.com/echoheader?User-Agent");
+  HostContentSettingsMapFactory::GetForProfile(profile())
+      ->SetContentSettingDefaultScope(desktop_site_url, desktop_site_url,
+                                      ContentSettingsType::REQUEST_DESKTOP_SITE,
+                                      CONTENT_SETTING_ALLOW);
+  content::WebContents* web_contents = GetActiveWebContents();
+
+  ASSERT_TRUE(NavigateToURL(web_contents,
+                            GURL(base::StrCat({"https://", kWebStoreHost,
+                                               "/echoheader?User-Agent"}))));
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(web_contents, desktop_site_url));
+
+  EXPECT_TRUE(HasDesktopUserAgent(web_contents));
+  EXPECT_FALSE(web_contents->GetOrCreateWebPreferences().viewport_meta_enabled);
 }
 
 INSTANTIATE_TEST_SUITE_P(,
