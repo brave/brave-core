@@ -3,13 +3,13 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+# pylint: disable=undefined-variable
+
 import os
 from pathlib import Path
 import re
 import subprocess
 import tomllib
-
-BRAVE_SCRIPT_PATH = os.path.dirname(os.path.abspath(__file__))
 
 BRAVE_THIRD_PARTY_DIRS = [
     'vendor',
@@ -18,8 +18,6 @@ BRAVE_THIRD_PARTY_DIRS = [
 ANDROID_ONLY_PATHS = []
 
 DESKTOP_ONLY_PATHS = []
-
-_REPOSITORY_ROOT = None
 
 
 def GetRustWorkspaceTransitiveDeps(workspace):
@@ -49,9 +47,6 @@ def GetRustWorkspaceTransitiveDeps(workspace):
 def AddBraveCredits(
     root, prune_paths, special_cases, prune_dirs, additional_paths
 ):
-    global _REPOSITORY_ROOT  # pylint: disable=global-statement
-    _REPOSITORY_ROOT = root
-
     # Exclude these specific paths from needing a README.chromium file.
     prune_paths.update(
         [
@@ -449,7 +444,7 @@ def CheckBraveMissingLicense(path, error):
                 '-z',
                 os.path.join(os.path.relpath(path, 'brave'), 'LICENSE'),
             ],
-            cwd=os.path.abspath(os.path.join(BRAVE_SCRIPT_PATH, os.pardir)),
+            cwd=os.path.join(_REPOSITORY_ROOT, 'brave'),
         ).decode("utf-8")
         if output.startswith('??'):
             return  # Ignore untracked files
@@ -491,6 +486,12 @@ def IsBraveRustCrate(path):
     return path_regex.fullmatch(path) is not None
 
 
+def IsBraveThirdPartyDir(path):
+    return os.path.basename(path) in BRAVE_THIRD_PARTY_DIRS or IsBraveRustCrate(
+        path
+    )
+
+
 def ReportBraveIncompleteMetadataFile(path):
     if path.startswith('brave'):
         # If there's no LICENSE file in the third party downloaded code, then
@@ -519,5 +520,15 @@ def ReportBraveIncompleteMetadataFile(path):
             '//brave/third_party/rust/chromium_crates_io/gnrt_config.toml'
             '\n* If this is a Rust crate that is just a reference to an '
             'upstream crate, then add it as an exception to prune_paths in '
-            '//brave/script/brave_license_helper.py.\n'
+            '//brave/chromium_src/tools/licenses/licenses.py.\n'
         )
+
+
+# pylint: disable=used-before-assignment
+(PRUNE_DIRS, ADDITIONAL_PATHS) = AddBraveCredits(
+    _REPOSITORY_ROOT,
+    PRUNE_PATHS,
+    SPECIAL_CASES,
+    PRUNE_DIRS,
+    ADDITIONAL_PATHS,
+)
