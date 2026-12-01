@@ -3,6 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <string_view>
+
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
@@ -58,7 +60,7 @@ class DuplicateTabHighlightPromoTest : public InteractiveFeaturePromoTest {
     const GURL url = embedded_test_server()->GetURL("/title1.html");
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
     ui_test_utils::NavigateToURLWithDisposition(
-        browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+        browser(), url, WindowOpenDisposition::kNewForegroundTab,
         ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
     ASSERT_EQ(2, browser()->tab_strip_model()->count());
   }
@@ -66,9 +68,11 @@ class DuplicateTabHighlightPromoTest : public InteractiveFeaturePromoTest {
   auto CheckBodyMentionsCloseDuplicateTabs() {
     return CheckViewProperty(
         user_education::HelpBubbleView::kBodyTextIdForTesting,
-        &views::Label::GetText,
-        testing::HasSubstr(
-            l10n_util::GetStringUTF16(IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS)));
+        &views::Label::GetText, testing::Truly([](std::u16string_view text) {
+          return text.find(l10n_util::GetStringUTF16(
+                     IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS)) !=
+                 std::u16string_view::npos;
+        }));
   }
 
  private:
@@ -129,7 +133,7 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabHighlightPromoTest,
   tab_view_at(0)->duplicate_shimmer_animation_for_test().End();
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), embedded_test_server()->GetURL("/title1.html"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   RunTestSequence(
       CheckPromoRequested(

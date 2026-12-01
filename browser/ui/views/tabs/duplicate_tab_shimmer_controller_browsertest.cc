@@ -87,8 +87,8 @@ class DuplicateTabShimmerControllerBrowserTest : public InProcessBrowserTest {
   void OpenInNewTab(const GURL& url, bool foreground = true) {
     ui_test_utils::NavigateToURLWithDisposition(
         browser(), url,
-        foreground ? WindowOpenDisposition::NEW_FOREGROUND_TAB
-                   : WindowOpenDisposition::NEW_BACKGROUND_TAB,
+        foreground ? WindowOpenDisposition::kNewForegroundTab
+                   : WindowOpenDisposition::kNewBackgroundTab,
         ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   }
 
@@ -167,7 +167,7 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
   OpenInNewTab(ntp);
   ASSERT_EQ(1u, reported().size());
 
-  chrome::Reload(browser(), WindowOpenDisposition::CURRENT_TAB);
+  chrome::Reload(browser(), WindowOpenDisposition::kCurrentTab);
   ASSERT_TRUE(
       content::WaitForLoadStop(tab_strip_model()->GetActiveWebContents()));
   EXPECT_EQ(1u, reported().size());
@@ -220,7 +220,7 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
   NavigateActiveTab(GetURL("/title1.html#section"));
   EXPECT_EQ(1u, reported().size());
 
-  chrome::Reload(browser(), WindowOpenDisposition::CURRENT_TAB);
+  chrome::Reload(browser(), WindowOpenDisposition::kCurrentTab);
   ASSERT_TRUE(
       content::WaitForLoadStop(tab_strip_model()->GetActiveWebContents()));
   EXPECT_EQ(1u, reported().size());
@@ -235,7 +235,7 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
   ASSERT_EQ(1u, reported().size());
 
   // Back to a page that's open in the first tab.
-  chrome::GoBack(browser(), WindowOpenDisposition::CURRENT_TAB);
+  chrome::GoBack(browser(), WindowOpenDisposition::kCurrentTab);
   ASSERT_TRUE(
       content::WaitForLoadStop(tab_strip_model()->GetActiveWebContents()));
   ASSERT_EQ(2u, reported().size());
@@ -284,7 +284,7 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
       }),
       base::DoNothing());
   ui_test_utils::NavigateToURLWithDisposition(
-      other, ntp, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      other, ntp, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   TabStripModel* other_model = other->GetTabStripModel();
   ASSERT_EQ(ntp, other_model->GetActiveWebContents()->GetLastCommittedURL());
@@ -332,10 +332,10 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), embedded_test_server()->GetURL("/title2.html"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), a, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), a, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   ASSERT_EQ(3, browser()->tab_strip_model()->count());
 
@@ -352,10 +352,10 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
                        ShimmersExistingNewTabPage) {
   const GURL ntp(chrome::kChromeUINewTabURL);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), ntp, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), ntp, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), ntp, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), ntp, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   ASSERT_EQ(3, browser()->tab_strip_model()->count());
 
@@ -373,7 +373,7 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
   const GURL a = embedded_test_server()->GetURL("/title1.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), a, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), a, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   ASSERT_EQ(2, browser()->tab_strip_model()->count());
 
@@ -395,7 +395,7 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerDisabledBrowserTest, DoesNotShimmer) {
   const GURL a = embedded_test_server()->GetURL("/title1.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), a, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), a, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
   auto* tab = views::AsViewClass<BraveTab>(
