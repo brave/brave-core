@@ -7,6 +7,7 @@
 #define BRAVE_CHROMIUM_SRC_COMPONENTS_SYNC_PROTOCOL_PROTO_VISITORS_H_
 
 #include "brave/components/sync/protocol/ai_chat_specifics.pb.h"
+#include "brave/components/sync/protocol/brave_news_specifics.pb.h"
 
 #define BRAVE_VISIT_DEVICE_INFO_SPECIFICS_BRAVE_FIELDS \
 VISIT(brave_fields);
@@ -127,8 +128,30 @@ VISIT(brave_fields);
     VISIT(content_json);                                                   \
   }
 
+#define BRAVE_VISIT_PROTO_FIELDS_BRAVE_NEWS_SPECIFICS                       \
+  VISIT_PROTO_FIELDS(const sync_pb::BraveNewsSpecifics& proto) {            \
+    VISIT(last_update_time);                                                \
+    VISIT(channel);                                                         \
+    VISIT(publisher);                                                       \
+    VISIT(direct_feed);                                                     \
+  }                                                                         \
+  VISIT_PROTO_FIELDS(const sync_pb::BraveNewsSpecifics_Channel& proto) {    \
+    VISIT(locale);                                                          \
+    VISIT(channel);                                                         \
+  }                                                                         \
+  VISIT_PROTO_FIELDS(const sync_pb::BraveNewsSpecifics_Publisher& proto) {  \
+    VISIT(publisher_id);                                                    \
+    VISIT(enabled);                                                         \
+  }                                                                         \
+  VISIT_PROTO_FIELDS(const sync_pb::BraveNewsSpecifics_DirectFeed& proto) { \
+    VISIT(id);                                                              \
+    VISIT(source_url);                                                      \
+    VISIT(title);                                                           \
+  }
+
 #include <components/sync/protocol/proto_visitors.h>  // IWYU pragma: export
 #undef BRAVE_VISIT_PROTO_FIELDS_BRAVE_SPECIFIC_FIELD
+#undef BRAVE_VISIT_PROTO_FIELDS_BRAVE_NEWS_SPECIFICS
 #undef BRAVE_VISIT_DEVICE_INFO_SPECIFICS_BRAVE_FIELDS
 
 #endif  // BRAVE_CHROMIUM_SRC_COMPONENTS_SYNC_PROTOCOL_PROTO_VISITORS_H_

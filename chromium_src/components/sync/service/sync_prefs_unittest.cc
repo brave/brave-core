@@ -14,5 +14,15 @@ TEST_F(SyncPrefsTest, AIChatPrefName) {
       prefs::internal::kSyncAIChat);
 }
 
+TEST_F(SyncPrefsTest, BraveNewsPrefName) {
+  EXPECT_STREQ(
+      SyncPrefs::GetPrefNameForTypeForTesting(UserSelectableType::kBraveNews),
+      prefs::internal::kSyncBraveNews);
+}
+
+TEST_F(SyncPrefsTest, BraveNewsIsNotSelectedByDefault) {
+  EXPECT_FALSE(pref_service_.GetBoolean(prefs::internal::kSyncBraveNews));
+}
+
 }  // namespace
 }  // namespace syncer
