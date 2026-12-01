@@ -15,6 +15,7 @@
 #include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
@@ -56,26 +57,29 @@ gfx::Rect GetInitialBounds(Profile* profile) {
   return bounds;
 }
 
-// Returns the most recently active normal window of `profile`, preferring the
-// current workspace.
+// Returns the most recently active normal window of `profile`, preferring one
+// on the current workspace.
 BrowserWindowInterface* FindTargetNormalBrowser(Profile* profile) {
-  auto* collection = ProfileBrowserCollection::GetForProfile(profile);
-  if (auto* browser = collection->FindTabbedBrowser()) {
-    return browser;
-  }
-
-  BrowserWindowInterface* target = nullptr;
-  collection->ForEach(
-      [&target](BrowserWindowInterface* browser) {
-        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
-            !browser->IsDeleteScheduled()) {
-          target = browser;
+  BrowserWindowInterface* on_current_workspace = nullptr;
+  BrowserWindowInterface* any = nullptr;
+  ProfileBrowserCollection::GetForProfile(profile)->ForEach(
+      [&](BrowserWindowInterface* browser) {
+        if (browser->GetType() != BrowserWindowInterface::Type::TYPE_NORMAL ||
+            browser->IsDeleteScheduled()) {
+          return true;
+        }
+        if (!any) {
+          any = browser;
+        }
+        BrowserWindow* window = BrowserWindow::FromBrowser(browser);
+        if (window && window->IsOnCurrentWorkspace()) {
+          on_current_workspace = browser;
           return false;
         }
         return true;
       },
       BrowserCollection::Order::kActivation);
-  return target;
+  return on_current_workspace ? on_current_workspace : any;
 }
 
 }  // namespace

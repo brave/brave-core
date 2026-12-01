@@ -1468,6 +1468,9 @@ void BraveAddLocalizedStrings(content::WebUIDataSource* html_source,
   html_source->AddBoolean("isLittleBraveEnabled",
                           little_brave::IsLittleBraveEnabled());
   static constexpr webui::LocalizedString kLittleBraveStrings[] = {
+      {"braveLittleBraveEnabledLabel", IDS_SETTINGS_LITTLE_BRAVE_ENABLED_LABEL},
+      {"braveLittleBraveEnabledSubLabel",
+       IDS_SETTINGS_LITTLE_BRAVE_ENABLED_SUB_LABEL},
       {"braveLittleBraveOpenExternalLinksLabel",
        IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_LABEL},
       {"braveLittleBraveOpenExternalLinksSubLabel",

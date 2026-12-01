@@ -19,6 +19,10 @@ bool IsLittleBraveEnabled();
 // Returns true if `browser` is a Little Brave window.
 bool IsLittleBrowser(const BrowserWindowInterface* browser);
 
+// Returns true if the feature flag is enabled and the user has Little Brave
+// turned on in settings.
+bool IsLittleBraveTurnedOn(const PrefService* local_state);
+
 // Returns true if links opened from other apps should open in Little Brave.
 bool ShouldOpenExternalLinksInLittleBrave(const PrefService* local_state);
 

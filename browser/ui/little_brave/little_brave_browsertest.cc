@@ -26,7 +26,6 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
-#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -151,13 +150,22 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, UsesTrimmedNormalToolbar) {
   EXPECT_TRUE(normal_toolbar->home_button());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, NotFoundAsTabbedBrowser) {
+IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+                       ProfileNavigationsSkipLittleWindows) {
   BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
   ASSERT_TRUE(little);
+  const int normal_tab_count = browser()->GetTabStripModel()->count();
 
-  EXPECT_EQ(browser(),
-            ProfileBrowserCollection::GetForProfile(browser()->GetProfile())
-                ->FindTabbedBrowser());
+  // Navigations that only name a profile look for a tabbed window, which a
+  // Little Brave window never is, even when it was the last one opened.
+  NavigateParams params(browser()->GetProfile(), GetTestUrl(),
+                        ui::PAGE_TRANSITION_LINK);
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+  Navigate(&params);
+
+  EXPECT_EQ(browser(), params.browser);
+  EXPECT_EQ(1, little->GetTabStripModel()->count());
+  EXPECT_EQ(normal_tab_count + 1, browser()->GetTabStripModel()->count());
 }
 
 IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, NewTabsOpenInNormalWindow) {
@@ -280,6 +288,12 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, ExternalUrlFilter) {
 
   g_browser_process->local_state()->SetBoolean(prefs::kOpenExternalLinks,
                                                false);
+  EXPECT_TRUE(GetExternalUrlsForLittleBrave({GetTestUrl()}).empty());
+
+  // Turning Little Brave off in settings also keeps links out of it.
+  g_browser_process->local_state()->SetBoolean(prefs::kOpenExternalLinks, true);
+  EXPECT_FALSE(GetExternalUrlsForLittleBrave({GetTestUrl()}).empty());
+  g_browser_process->local_state()->SetBoolean(prefs::kEnabled, false);
   EXPECT_TRUE(GetExternalUrlsForLittleBrave({GetTestUrl()}).empty());
 }
 

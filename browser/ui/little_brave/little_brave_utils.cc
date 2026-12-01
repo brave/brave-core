@@ -30,13 +30,18 @@ bool IsLittleBrowser(const BrowserWindowInterface* browser) {
          browser->GetType() == BrowserWindowInterface::Type::TYPE_LITTLE;
 }
 
-bool ShouldOpenExternalLinksInLittleBrave(const PrefService* local_state) {
+bool IsLittleBraveTurnedOn(const PrefService* local_state) {
   return IsLittleBraveEnabled() && local_state &&
+         local_state->GetBoolean(prefs::kEnabled);
+}
+
+bool ShouldOpenExternalLinksInLittleBrave(const PrefService* local_state) {
+  return IsLittleBraveTurnedOn(local_state) &&
          local_state->GetBoolean(prefs::kOpenExternalLinks);
 }
 
 bool IsHotkeyEnabled(const PrefService* local_state) {
-  return IsLittleBraveEnabled() && local_state &&
+  return IsLittleBraveTurnedOn(local_state) &&
          local_state->GetBoolean(prefs::kHotkeyEnabled);
 }
 
