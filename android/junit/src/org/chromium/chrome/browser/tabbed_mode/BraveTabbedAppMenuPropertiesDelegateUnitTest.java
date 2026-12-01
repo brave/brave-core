@@ -225,7 +225,6 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
         mIncognitoReauthControllerSupplier.set(mIncognitoReauthControllerMock);
         mReadAloudControllerSupplier.set(mReadAloudController);
         when(mTab.getWebContents()).thenReturn(mWebContents);
-        when(mTab.getUrl()).thenReturn(JUnitTestGURLs.EXAMPLE_URL);
         when(mTab.getProfile()).thenReturn(mProfile);
         when(mWebContents.getNavigationController()).thenReturn(mNavigationController);
         when(mNavigationController.getUseDesktopUserAgent()).thenReturn(false);
@@ -520,9 +519,8 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
     public void testRequestDesktopSite_WebStore_NotShown() {
         setUpMocksForPageMenu();
         setMenuOptions(new MenuOptions());
-        GURL webStoreUrl = new GURL("https://chromewebstore.google.com/detail/abc");
-        when(mTab.getUrl()).thenReturn(webStoreUrl);
-        when(mWebContents.getLastCommittedUrl()).thenReturn(webStoreUrl);
+        when(mWebContents.getLastCommittedUrl())
+                .thenReturn(new GURL("https://chromewebstore.google.com/detail/abc"));
 
         assertFalse(
                 menuContainsId(
@@ -549,7 +547,8 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
     public void testRequestDesktopSite_WebStoreExtensionsDisabled_Shown() {
         setUpMocksForPageMenu();
         setMenuOptions(new MenuOptions());
-        when(mTab.getUrl()).thenReturn(new GURL("https://chromewebstore.google.com/detail/abc"));
+        when(mWebContents.getLastCommittedUrl())
+                .thenReturn(new GURL("https://chromewebstore.google.com/detail/abc"));
 
         assertTrue(
                 menuContainsId(

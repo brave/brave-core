@@ -539,13 +539,11 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
     protected MVCListAdapter.@Nullable ListItem maybeBuildRequestDesktopSiteListItem(
             @Nullable Tab currentTab, boolean isNativePage, boolean showIcon) {
         // The store always gets a desktop User-Agent so that it offers installs.
-        if (currentTab != null
+        WebContents webContents = currentTab != null ? currentTab.getWebContents() : null;
+        GURL url = webContents != null ? webContents.getLastCommittedUrl() : null;
+        if (url != null
                 && ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
-                && currentTab
-                        .getUrl()
-                        .getOrigin()
-                        .getSpec()
-                        .equals(UrlConstants.CHROME_WEBSTORE_URL)) {
+                && url.getOrigin().getSpec().equals(UrlConstants.CHROME_WEBSTORE_URL)) {
             return null;
         }
         return super.maybeBuildRequestDesktopSiteListItem(currentTab, isNativePage, showIcon);
