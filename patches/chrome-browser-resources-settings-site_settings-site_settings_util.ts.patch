@@ -1,12 +1,21 @@
 diff --git a/chrome/browser/resources/settings/site_settings/site_settings_util.ts b/chrome/browser/resources/settings/site_settings/site_settings_util.ts
-index 482541e4ab6368f772eb0487aa36caf762981f01..0eb72f16c8b0f349fbb9ad49fb3f9184265ceb8f 100644
+index 77d227a90311de4ebfa1494b100275ba7fd6cbcc..65c1135ccf95d1a91f2da4bb32d63c312db4a58e 100644
 --- a/chrome/browser/resources/settings/site_settings/site_settings_util.ts
 +++ b/chrome/browser/resources/settings/site_settings/site_settings_util.ts
-@@ -112,7 +112,7 @@ export function getLocalizationStringForContentType(
+@@ -2,8 +2,6 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-import {assertNotReachedCase} from 'chrome://resources/js/assert.js';
+-
+ import {ContentSetting, ContentSettingsTypes} from './constants.js';
+ 
+ /**
+@@ -112,7 +110,7 @@ export function getLocalizationStringForContentType(
      case ContentSettingsTypes.SMART_CARD_READERS:
        return null;
      default:
--      assertNotReached();
+-      assertNotReachedCase(contentSettingsType);
 +      return null;
    }
  }
