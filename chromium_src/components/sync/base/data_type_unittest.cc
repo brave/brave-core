@@ -41,7 +41,7 @@ TEST(DataTypeTest, LowPriorityUserTypes) {
 // sync types are added or removed so that the team can investigate how to
 // properly support the upstream change.
 TEST(DataTypeTest, DataTypeCounts) {
-  EXPECT_EQ(static_cast<int>(DataTypeForHistograms::kMaxValue), 86);
+  EXPECT_EQ(static_cast<int>(DataTypeForHistograms::kMaxValue), 87);
 }
 
 // Brave's sync chain is always in encrypt-everything mode, so every user type
@@ -127,6 +127,14 @@ TEST(DataTypeTest, ChromiumPlainTextUserTypes) {
 
 TEST(DataTypeTest, AIChatConversationEncryptable) {
   EXPECT_TRUE(EncryptableUserTypes().Has(AI_CHAT_CONVERSATION));
+}
+
+TEST(DataTypeTest, BraveNewsSubscriptionEncryptable) {
+  EXPECT_TRUE(EncryptableUserTypes().Has(BRAVE_NEWS_SUBSCRIPTION));
+}
+
+TEST(DataTypeTest, BraveNewsSubscriptionNotSupportedInLocalSync) {
+  EXPECT_FALSE(LocalSyncSupportedTypes().Has(BRAVE_NEWS_SUBSCRIPTION));
 }
 
 }  // namespace

@@ -1,5 +1,5 @@
 diff --git a/components/sync/protocol/proto_visitors.h b/components/sync/protocol/proto_visitors.h
-index 97fd212dbec78763ccc702cbd6254d396892fac3..2e73cdd47b03902110681f2b323e66018ab552c9 100644
+index 97fd212dbec78763ccc702cbd6254d396892fac3..ddfb22a551006917bac37584547f946a593bd6bf 100644
 --- a/components/sync/protocol/proto_visitors.h
 +++ b/components/sync/protocol/proto_visitors.h
 @@ -624,6 +624,7 @@ VISIT_PROTO_FIELDS(const sync_pb::DeviceInfoSpecifics& proto) {
@@ -23,15 +23,16 @@ index 97fd212dbec78763ccc702cbd6254d396892fac3..2e73cdd47b03902110681f2b323e6601
  
  VISIT_PROTO_FIELDS(const sync_pb::EntitySpecifics& proto) {
 -  static_assert(64 == GetNumDataTypes(),
-+  static_assert(64 + 1 == GetNumDataTypes(),
++  static_assert(64 + 2 == GetNumDataTypes(),
                  "When adding a new protocol type, you will likely need to add "
                  "it here as well.");
    VISIT(encrypted);
-@@ -832,6 +834,7 @@ VISIT_PROTO_FIELDS(const sync_pb::EntitySpecifics& proto) {
+@@ -832,6 +834,8 @@ VISIT_PROTO_FIELDS(const sync_pb::EntitySpecifics& proto) {
    VISIT(contextual_task);
    VISIT(skill);
    VISIT(gemini_thread);
 +  VISIT(ai_chat_conversation);
++  VISIT(brave_news_subscription);
    VISIT(notebook);
    VISIT(journey);
  }

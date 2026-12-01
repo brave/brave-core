@@ -5,20 +5,23 @@
 
 substitutions:
   - description: |-
-      Group AI_CHAT_CONVERSATION with the medium-nudge-delay data types in
-      GetDefaultLocalChangeNudgeDelay. Anchored on the function and the return
+      Group AI_CHAT_CONVERSATION and BRAVE_NEWS_SUBSCRIPTION with the
+      medium-nudge-delay data types in GetDefaultLocalChangeNudgeDelay. Anchored on the function and the return
       outcome, so it does not depend on any sibling case key.
     regex:
       re_pattern:
         '(GetDefaultLocalChangeNudgeDelay\(.*?)(\n[ \t]*return
         kMediumLocalChangeNudgeDelay;)'
       re_flags: [DOTALL]
-      replace: '\1\n    case AI_CHAT_CONVERSATION:\2'
+      replace:
+        '\1\n    case AI_CHAT_CONVERSATION:\n    case BRAVE_NEWS_SUBSCRIPTION:\2'
 
   - description: |-
-      Group AI_CHAT_CONVERSATION with the data types that cannot get commits
-      from extensions in CanGetCommitsFromExtensions.
+      Group AI_CHAT_CONVERSATION and BRAVE_NEWS_SUBSCRIPTION with the data
+      types that cannot get commits from extensions in
+      CanGetCommitsFromExtensions.
     regex:
       re_pattern: '(CanGetCommitsFromExtensions\(.*?)(\n[ \t]*return false;)'
       re_flags: [DOTALL]
-      replace: '\1\n    case AI_CHAT_CONVERSATION:\2'
+      replace:
+        '\1\n    case AI_CHAT_CONVERSATION:\n    case BRAVE_NEWS_SUBSCRIPTION:\2'
