@@ -544,6 +544,11 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
             return this;
         }
 
+        public Builder contentView(View contentView) {
+            mContentView = contentView;
+            return this;
+        }
+
         public Builder dismissOnInsideTouch(boolean dismissOnInsideTouch) {
             mDismissOnInsideTouch = dismissOnInsideTouch;
             return this;
