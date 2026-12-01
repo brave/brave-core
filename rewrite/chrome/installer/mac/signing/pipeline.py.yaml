@@ -7,26 +7,11 @@ substitutions:
   - description:
       Copy the notarized app to `orig_paths.output` when packaging is disabled.
     regex:
-      pattern: |2-
-                    await asyncio.wait_for(
-                        _package_and_maybe_notarize_distributions(
-                            config,
-                            distributions,
-                            notary_paths,
-                            tag_tool=tag_tool,
-                        ),
-                        timeout=60 * 60 * 2,
-                    )
-      replace: |2-
-                    await asyncio.wait_for(
-                        _package_and_maybe_notarize_distributions(
-                            config,
-                            distributions,
-                            notary_paths,
-                            tag_tool=tag_tool,
-                        ),
-                        timeout=60 * 60 * 2,
-                    )
+      re_pattern: |-
+        (await asyncio\.wait_for\(\s*_package_and_maybe_notarize_distributions\(.*?\),\s*timeout=[^\n]*\n\s*\))
+      re_flags: [DOTALL]
+      replace: |-
+        \1
                 elif 'dest_dir' in locals():
                     # Copy the notarized app to the orig_paths.output dir where the user expects it.
                     commands.copy_files(dest_dir, orig_paths.output)
