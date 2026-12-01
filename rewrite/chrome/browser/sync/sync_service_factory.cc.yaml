@@ -1,0 +1,36 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Make the sync service factory depend on the factories of the services
+      backing Brave's own sync data types, so they outlive the SyncService.
+    regex:
+      re_pattern: '(SyncServiceFactory::SyncServiceFactory\(\)\s*:\s*ProfileKeyedServiceFactory\(.*?\)\s*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          for (auto* factory :
+               brave_sync::GetBraveSyncServiceFactoryDependencies()) {
+            DependsOn(factory);
+          }
+
+  - description: |-
+      Register the controllers for Brave's own sync data types alongside
+      Chromium's.
+    regex:
+      re_pattern:
+        '(DataTypeController::TypeVector CreateControllers\(.*?)(\n[ \t]*return
+        controllers;)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          base::Extend(controllers, brave_sync::CreateBraveControllers(profile));\2
+
+  - description: |-
+      Build Brave's SyncServiceImpl subclass instead of the upstream one.
+    regex:
+      re_pattern: 'std::make_unique<syncer::SyncServiceImpl>\(std::move\(init_params\)\);'
+      replace: 'BRAVE_BUILD_SERVICE_INSTANCE_FOR'
