@@ -1,5 +1,5 @@
 diff --git a/components/sync/protocol/proto_visitors.h b/components/sync/protocol/proto_visitors.h
-index 9320f12e698510bebaaa1b074d3f05d11dde07bc..b9de29c07e0491f9d7ad674991ee0d61729ad25f 100644
+index 9320f12e698510bebaaa1b074d3f05d11dde07bc..3ef24710ac841c01a1ee2755cf1dde729162dcc9 100644
 --- a/components/sync/protocol/proto_visitors.h
 +++ b/components/sync/protocol/proto_visitors.h
 @@ -628,6 +628,7 @@ VISIT_PROTO_FIELDS(const sync_pb::DeviceInfoSpecifics& proto) {
@@ -10,28 +10,30 @@ index 9320f12e698510bebaaa1b074d3f05d11dde07bc..b9de29c07e0491f9d7ad674991ee0d61
    VISIT(sharing_fields);
    VISIT(model);
    VISIT(manufacturer);
-@@ -667,6 +668,7 @@ VISIT_PROTO_FIELDS(const sync_pb::FeatureSpecificFields& proto) {
+@@ -667,6 +668,8 @@ VISIT_PROTO_FIELDS(const sync_pb::FeatureSpecificFields& proto) {
    VISIT_REP(glic_experimental_triggering_capabilities);
  }
  
 +BRAVE_VISIT_PROTO_FIELDS_BRAVE_SPECIFIC_FIELD
++BRAVE_VISIT_PROTO_FIELDS_BRAVE_NEWS_SPECIFICS
  VISIT_PROTO_FIELDS(const sync_pb::SharingSpecificFields& proto) {
    VISIT_REP(enabled_features);
    VISIT(sender_id_fcm_token_v2);
-@@ -774,7 +776,7 @@ VISIT_PROTO_FIELDS(
+@@ -774,7 +777,7 @@ VISIT_PROTO_FIELDS(
  }
  
  VISIT_PROTO_FIELDS(const sync_pb::EntitySpecifics& proto) {
 -  static_assert(64 == GetNumDataTypes(),
-+  static_assert(64 + 1 == GetNumDataTypes(),
++  static_assert(64 + 2 == GetNumDataTypes(),
                  "When adding a new protocol type, you will likely need to add "
                  "it here as well.");
    VISIT(encrypted);
-@@ -841,6 +843,7 @@ VISIT_PROTO_FIELDS(const sync_pb::EntitySpecifics& proto) {
+@@ -841,6 +844,8 @@ VISIT_PROTO_FIELDS(const sync_pb::EntitySpecifics& proto) {
    VISIT(contextual_task);
    VISIT(skill);
    VISIT(gemini_thread);
 +  VISIT(ai_chat_conversation);
++  VISIT(brave_news);
    VISIT(notebook);
    VISIT(journey);
  }

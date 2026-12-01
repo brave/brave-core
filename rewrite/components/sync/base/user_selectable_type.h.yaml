@@ -5,7 +5,8 @@
 
 substitutions:
   - description: |-
-      Append kAIChat to the UserSelectableType enum as the new kLastType.
+      Append kAIChat and kBraveNews to the UserSelectableType enum, making the
+      latter the new kLastType.
       Anchored on the enum and the existing kLastType, value-agnostically, so it
       does not depend on which key happens to be last upstream.
     regex:
@@ -14,4 +15,5 @@ substitutions:
       replace: |-
         \1
           kAIChat,
-          kLastType = kAIChat
+          kBraveNews,
+          kLastType = kBraveNews

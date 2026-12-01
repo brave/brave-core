@@ -5,9 +5,10 @@
 
 substitutions:
   - description: |-
-      Account for Brave's extra data type in the GetNumDataTypes static_assert.
-      Add one to the upstream count rather than matching its value, so the
+      Account for Brave's extra data types (AI_CHAT_CONVERSATION and
+      BRAVE_NEWS) in the GetNumDataTypes static_assert.
+      Add them to the upstream count rather than matching its value, so the
       assert is undisturbed when upstream adds or removes data types.
     regex:
       re_pattern: 'static_assert\((\d+) == syncer::GetNumDataTypes\(\),'
-      replace: 'static_assert(\1 + 1 == syncer::GetNumDataTypes(),'
+      replace: 'static_assert(\1 + 2 == syncer::GetNumDataTypes(),'
