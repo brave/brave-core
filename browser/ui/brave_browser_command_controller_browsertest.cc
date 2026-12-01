@@ -60,6 +60,7 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_utils.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 
@@ -113,6 +114,21 @@
 #include "chrome/browser/ui/views/side_panel/side_panel.h"
 #include "chrome/browser/ui/views/side_panel/side_panel_coordinator.h"
 #endif
+
+namespace {
+
+// Duplicate tab detection compares committed URLs, so wait for each added
+// tab's navigation (or its error page) to commit.
+void AddTabAndWaitForCommit(BrowserWindowInterface* browser,
+                            const GURL& url,
+                            int index,
+                            bool foreground) {
+  content::WebContentsAddedObserver observer;
+  chrome::AddTabAt(browser, url, index, foreground);
+  content::WaitForLoadStopWithoutSuccessCheck(observer.GetWebContents());
+}
+
+}  // namespace
 
 class BraveBrowserCommandControllerTest : public InProcessBrowserTest {
  public:
@@ -683,16 +699,16 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   const GURL b("https://b.com/");
 
   // Two distinct URLs, so there are still no duplicates.
-  chrome::AddTabAt(browser(), a, -1, false);
-  chrome::AddTabAt(browser(), b, -1, false);
+  AddTabAndWaitForCommit(browser(), a, -1, false);
+  AddTabAndWaitForCommit(browser(), b, -1, false);
   EXPECT_EQ(3, tsm->count());
   EXPECT_FALSE(
       command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
 
   // Add duplicates of both URLs, so the command becomes enabled.
-  chrome::AddTabAt(browser(), a, -1, false);
-  chrome::AddTabAt(browser(), b, -1, false);
-  chrome::AddTabAt(browser(), a, -1, false);
+  AddTabAndWaitForCommit(browser(), a, -1, false);
+  AddTabAndWaitForCommit(browser(), b, -1, false);
+  AddTabAndWaitForCommit(browser(), a, -1, false);
   EXPECT_EQ(6, tsm->count());
   EXPECT_TRUE(
       command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
@@ -727,15 +743,15 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   const GURL b("https://b.com/");
 
   // Open 'a' in the foreground so it becomes the active tab, plus a 'b' tab.
-  chrome::AddTabAt(browser(), a, -1, true);
-  chrome::AddTabAt(browser(), b, -1, false);
+  AddTabAndWaitForCommit(browser(), a, -1, true);
+  AddTabAndWaitForCommit(browser(), b, -1, false);
   ASSERT_EQ(a, tsm->GetActiveWebContents()->GetVisibleURL());
   // The active tab has no duplicate yet.
   EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
 
   // Add a duplicate of the active tab ('a') and of the inactive 'b' tab.
-  chrome::AddTabAt(browser(), a, 3, false);
-  chrome::AddTabAt(browser(), b, 4, false);
+  AddTabAndWaitForCommit(browser(), a, 3, false);
+  AddTabAndWaitForCommit(browser(), b, 4, false);
   EXPECT_EQ(5, tsm->count());
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
 
@@ -768,13 +784,13 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   auto* tsm = browser()->tab_strip_model();
   auto* command_controller = chrome::BrowserCommandController::From(browser());
 
-  chrome::AddTabAt(browser(), GURL("https://a.com/page#intro"), -1, true);
-  chrome::AddTabAt(browser(), GURL("https://a.com/page?q=1"), -1, false);
+  AddTabAndWaitForCommit(browser(), GURL("https://a.com/page#intro"), -1, true);
+  AddTabAndWaitForCommit(browser(), GURL("https://a.com/page?q=1"), -1, false);
   EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
   EXPECT_FALSE(
       command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
 
-  chrome::AddTabAt(browser(), GURL("https://a.com/page#faq"), -1, false);
+  AddTabAndWaitForCommit(browser(), GURL("https://a.com/page#faq"), -1, false);
   EXPECT_EQ(4, tsm->count());
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
   EXPECT_TRUE(

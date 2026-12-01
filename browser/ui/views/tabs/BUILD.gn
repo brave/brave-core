@@ -54,6 +54,29 @@ source_set("brave_vertical_tab_strip_scrollbar") {
   ]
 }
 
+# Detects newly opened tabs that duplicate already open ones. Doesn't depend on
+# //brave/browser/ui, which owns it, so the duplicate lookup is injected.
+source_set("duplicate_tab_shimmer_controller") {
+  sources = [
+    "duplicate_tab_shimmer_controller.cc",
+    "duplicate_tab_shimmer_controller.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/tabs:tab_strip_model_observer",
+    "//components/tabs:public",
+    "//url",
+  ]
+
+  deps = [
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/common",
+    "//content/public/browser",
+    "//content/public/common",
+  ]
+}
+
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
@@ -72,6 +95,7 @@ source_set("browser_tests") {
     "//brave/browser/ui:brave_tab_prefs",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/frame/vertical_tabs",
+    "//brave/browser/ui/views/tabs:duplicate_tab_shimmer_controller",
     "//chrome:resources",
     "//chrome:strings",
     "//chrome/browser",
