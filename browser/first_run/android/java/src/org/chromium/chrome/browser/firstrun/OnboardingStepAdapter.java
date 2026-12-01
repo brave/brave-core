@@ -182,6 +182,11 @@ public class OnboardingStepAdapter
         notifyStepChanged(R.layout.make_brave_better);
     }
 
+    /** Returns the position after the customize step, or -1 when it is the last one. */
+    public int getPositionAfterCustomizeStep() {
+        return getNextPosition(R.layout.customize_brave);
+    }
+
     /** Returns the position after the given step, or -1 when it is the last one. */
     private int getNextPosition(@LayoutRes final int step) {
         final int next = mSteps.indexOf(step) + 1;
