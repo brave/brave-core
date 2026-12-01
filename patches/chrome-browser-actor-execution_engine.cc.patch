@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/actor/execution_engine.cc b/chrome/browser/actor/execution_engine.cc
-index 1046ee8d4033f8614c0c93886db85f2efbfc5b3c..9420eddce92c592a6f9612b0ffbdbf16b2e07c28 100644
+index 25bf19b83509fdfc6d128ac9cc6818b3cb74d686..bace281a3b4f72c9665375c498af7ef97815bc87 100644
 --- a/chrome/browser/actor/execution_engine.cc
 +++ b/chrome/browser/actor/execution_engine.cc
-@@ -1591,6 +1591,14 @@ void ExecutionEngine::SafetyChecksForNextAction() {
+@@ -1740,6 +1740,14 @@ void ExecutionEngine::SafetyChecksForExecutingTool() {
    content::RenderFrameHost* main_frame = web_contents.GetPrimaryMainFrame();
    const GURL url = GetEffectiveUrlForGating(
        main_frame->GetLastCommittedURL(), main_frame->GetLastCommittedOrigin());
@@ -12,12 +12,12 @@ index 1046ee8d4033f8614c0c93886db85f2efbfc5b3c..9420eddce92c592a6f9612b0ffbdbf16
 +                                       /*for_navigation=*/false);
 +      })
 +          .Then(base::BindOnce(&ExecutionEngine::DidFinishAsyncSafetyChecks,
-+                               GetActionSequenceWeakPtr(),
++                               GetActSequenceWeakPtr(),
 +                               main_frame->GetLastCommittedOrigin())))
    GetOriginGatingChecker().ComputeGatingDecision(
        std::make_unique<PageActionGatingContext>(web_contents.GetWeakPtr()),
        GateableEvent(origin_gating::PageActionEvent{
-@@ -1939,6 +1947,7 @@ const EnterprisePolicyChecker& ExecutionEngine::GetEnterprisePolicyChecker()
+@@ -2137,6 +2145,7 @@ const EnterprisePolicyChecker& ExecutionEngine::GetEnterprisePolicyChecker()
  void ExecutionEngine::IsAcceptableNavigationDestination(
      const GURL& url,
      DecisionCallbackWithReason callback) {
