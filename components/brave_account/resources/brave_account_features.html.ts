@@ -19,11 +19,11 @@ export function getHtml(this: BraveAccountFeaturesElement) {
         </div>
         <div class="rows">
           ${this.rows.map(
-            (row) =>
+            (item) =>
               html`<brave-account-link-row
-                icon=${row.icon}
-                .label=${row.label}
-                .page=${row.page}
+                icon=${item.icon}
+                .label=${item.label}
+                .page=${item.page}
               >
               </brave-account-link-row>`,
           )}
