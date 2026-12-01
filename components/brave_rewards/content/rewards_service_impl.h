@@ -37,6 +37,7 @@
 #include "content/public/browser/storage_partition.h"
 #include "mojo/public/cpp/bindings/associated_receiver.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
+#include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "ui/gfx/image/image.h"
 
@@ -92,6 +93,8 @@ using RequestImageCallback = base::RepeatingCallback<int(
     base::OnceCallback<void(SkBitmap bitmap)>,
     const net::NetworkTrafficAnnotationTag& traffic_annotation)>;
 using CancelImageRequestCallback = base::RepeatingCallback<void(int)>;
+using BindEngineFactoryForTestingCallback = base::RepeatingCallback<void(
+    mojo::PendingReceiver<mojom::RewardsEngineFactory>)>;
 class RewardsServiceImpl final : public RewardsService,
                                  public mojom::RewardsEngineClient {
  public:
@@ -122,6 +125,10 @@ class RewardsServiceImpl final : public RewardsService,
   bool IsInitialized() override;
 
   void Init();
+
+  // Re-evaluates whether Rewards is supported for this profile and starts or
+  // stops the engine accordingly.
+  void OnSupportStatusChanged();
 
   void CreateRewardsWallet(const std::string& country,
                            CreateRewardsWalletCallback callback) override;
@@ -267,6 +274,8 @@ class RewardsServiceImpl final : public RewardsService,
   void StartContributionsForTesting();
   void ForTestingSetTestResponseCallback(
       const GetTestResponseCallback& callback);
+  void ForTestingSetBindEngineFactoryCallback(
+      BindEngineFactoryForTestingCallback callback);
   void StartProcessForTesting(base::OnceClosure callback);
 
  private:
@@ -278,11 +287,19 @@ class RewardsServiceImpl final : public RewardsService,
 
   void OnPreferenceChanged(const std::string& key);
 
+  void OnPolicyInitialized();
+
   void CheckPreferences();
+
+  void DisableForUnsupported();
+
+  void CancelActiveRequests();
 
   void StartEngineProcessIfNecessary();
 
-  void OnStopEngine(StopEngineCallback callback, const mojom::Result result);
+  void OnStopEngine(const mojom::Result result);
+
+  void OnStopEngineForUnsupported(const mojom::Result result);
 
   void OnStopEngineForCompleteReset(SuccessCallback callback,
                                     const mojom::Result result);
@@ -424,6 +441,8 @@ class RewardsServiceImpl final : public RewardsService,
                           const std::string& publisher_key,
                           mojom::PublisherStatus status);
 
+  bool IsSupported() const;
+  bool CanUseEngine() const;
   bool Connected() const;
   void ConnectionClosed();
 
@@ -493,13 +512,18 @@ class RewardsServiceImpl final : public RewardsService,
   std::unique_ptr<brave_policy::PolicyInitializationWaiter>
       policy_initialization_waiter_;
 
+  bool policy_initialized_ = false;
+  bool is_shutting_down_ = false;
+  bool stopping_engine_ = false;
   bool engine_for_testing_ = false;
   bool resetting_rewards_ = false;
   int persist_log_level_ = 0;
+  std::vector<StopEngineCallback> stop_engine_callbacks_;
   base::WallClockTimer p3a_daily_timer_;
   base::OneShotTimer p3a_tip_report_timer_;
 
   GetTestResponseCallback test_response_callback_;
+  BindEngineFactoryForTestingCallback bind_engine_factory_for_testing_callback_;
 
   p3a::ConversionMonitor conversion_monitor_;
 

@@ -85,6 +85,12 @@ class ConversionMonitor {
   ConversionMonitor(const ConversionMonitor&) = delete;
   ConversionMonitor& operator=(const ConversionMonitor&) = delete;
 
+  // Starts periodic P3A reporting for panel trigger metrics.
+  void Start();
+
+  // Stops periodic P3A reporting and clears pending conversion triggers.
+  void Stop();
+
   // Record trigger of an action that could potentially trigger opening the
   // Rewards panel. Will immediately record the action (if applicable).
   void RecordPanelTrigger(PanelTrigger trigger);
