@@ -1,50 +1,51 @@
-Total size 120324K
+Total size 121834K
 
-GROUP Adblock [10118K total]
-   267K Brave Ad Block Updater (Brave First Party Adblock Filters (plaintext)) 1.0.495 [adcocjohghhfpidemphmcmlmhnfgikei]
-    51K Brave Ad Block Updater (Mobile app promo blocker (plaintext)) 1.0.16897 [bfpgedeaaibpoidldhjcknekahbikncb]
-  1586K Brave Ad Block Updater (Cookie notice blocker (plaintext)) 1.0.20274 [cdbbhgbmjhfnhnmgeddbliobbofkgdhe]
+GROUP Adblock [10443K total]
+   267K Brave Ad Block Updater (Brave First Party Adblock Filters (plaintext)) 1.0.496 [adcocjohghhfpidemphmcmlmhnfgikei]
+     1K Brave Ad Block Updater (Brave cookie notice blocker exceptions (plaintext)) 1.0.0 [bbdbpabdgchlfdnodilcdnfhlkmggbaj]
+    51K Brave Ad Block Updater (Mobile app promo blocker (plaintext)) 1.0.16898 [bfpgedeaaibpoidldhjcknekahbikncb]
+  1587K Brave Ad Block Updater (Cookie notice blocker (plaintext)) 1.0.20289 [cdbbhgbmjhfnhnmgeddbliobbofkgdhe]
      1K Brave Ad Block Updater (Allow X/Twitter Embeds (plaintext)) 1.0.0 [dkpggglmbjhgjhachikgmohmecomjndo]
-   108K Brave Ad Block Updater (Regional Catalog) 1.0.97 [gkboaolpopklhgplhaaiboijnklogmbc]
-  5118K Brave Ad Block Updater (Brave Default Adblock Filters (plaintext)) 1.0.23945 [iodkpdagapdfkphljnddpjlldadblomo]
+   108K Brave Ad Block Updater (Regional Catalog) 1.0.99 [gkboaolpopklhgplhaaiboijnklogmbc]
+  5132K Brave Ad Block Updater (Brave Default Adblock Filters (plaintext)) 1.0.24088 [iodkpdagapdfkphljnddpjlldadblomo]
      4K Brave Ad Block Updater (Experimental ad blocker (plaintext)) 1.0.93 [jcfckfokjmopfomnoebdkdhbhcgjfnbi]
      1K Brave Ad Block Updater (Allow Facebook Embeds (plaintext)) 1.0.0 [jmfhneobcdckobmonkfjkbknnjjnegoh]
-  1665K Brave Ad Block Updater (Brave Default Privacy Filters (plaintext)) 1.0.9522 [kihnoaefogbkmblfimmibknnmkllbhlf]
-  1311K Brave Ad Block Updater (Resources) 1.0.161 [mfddibmblmbccpadfndgakiopmmhebop]
+  1669K Brave Ad Block Updater (Brave Default Privacy Filters (plaintext)) 1.0.9665 [kihnoaefogbkmblfimmibknnmkllbhlf]
+  1615K Brave Ad Block Updater (Resources) 1.0.162 [mfddibmblmbccpadfndgakiopmmhebop]
 
 GROUP Ads [22954K total]
     50K Brave Ads Resources 1.0.110 [iblokdlgekdjophgeonmanpnjihcjkjj]
  22903K Brave Ads Resources 1.0.68 [ocilmpijebaopmdifcomolmpigakocmo]
 
-GROUP Ntp [19790K total]
+GROUP Ntp [21106K total]
  19117K Brave NTP background images 1.0.25 [aoojcmojmmcbpfgoecoadbdpnagfchel]
-   672K Brave NTP sponsored images 1.0.2681 [gccbbckogglekeggclmmekihdgdpdgoe]
+  1988K Brave NTP sponsored images 1.0.2685 [gccbbckogglekeggclmmekihdgdpdgoe]
 
 GROUP Other [202K total]
-    51K Brave Local Data Files Updater 1.0.1567 [afalakplffnnnlkncjhbmahjfjhmlkal]
+    51K Brave Local Data Files Updater 1.0.1573 [afalakplffnnnlkncjhbmahjfjhmlkal]
     42K Brave Privacy Settings Selection for Sites Tool (PSST) Files 1.0.4 [bchfnigamfmpeanhekjggkphjfobpipo]
-     2K Query Filter 1.0.226 [cemdlagocoimleflkfkjoihojfainiho]
+     2K Query Filter 1.0.232 [cemdlagocoimleflkfkjoihojfainiho]
    100K Brave WebMCP Tool Scripts 1.0.2 [eingdhelnaolbpcdkgddekhifcjfkalf]
-     4K Brave User Agent 1.0.630 [nlpaeekllejnmhoonlpcefpfnpbajbpe]
+     4K Brave User Agent 1.0.636 [nlpaeekllejnmhoonlpcefpfnpbajbpe]
 
-GROUP chromium [21317K total]
-  9337K crl-set-13686698366316260530.data 10932 [CertificateRevocation]
+GROUP chromium [21288K total]
+  9304K crl-set-8708731041709676292.data 10951 [CertificateRevocation]
    237K Crowd Deny 2026.11.16.121 [Crowd Deny]
      9K fileTypePolicies 159.0.8152.0 [FileTypePolicies]
      9K MEI Preload 1.1.0.3 [MEIPreload]
   7744K OnDeviceHeadSuggestENUS500000 20251024.824731831.14 [OnDeviceHeadSuggestModel]
      1K P3A Configuration 1.0.8 [P3AConfig]
-   426K pkiMetadata 1844 [PKIMetadata]
+   429K pkiMetadata 1854 [PKIMetadata]
      4K sslErrorAssistant 7 [SSLErrorAssistant]
    176K safetyTips 3092 [SafetyTips]
   1642K zxcvbnData 3 [ZxcvbnData]
   1728K hyphens-data 120.0.6050.0 [hyphen-data]
 
-GROUP large_files [39098K total]
+GROUP large_files [38906K total]
   3262K Default\Local Extension Settings\mnojpmjdmbbfmejpflffifhffcmidifd\000003.log
   1022K Default\Local Storage\leveldb\000003.ldb
   6563K Default\RewardsCreators.db
-  8467K Default\adblock_cache\engine0.dat
-  2173K Default\adblock_cache\engine1.dat
-  1826K Safe Browsing\ChromeExtMalware.store.32_13440101949008566
- 15782K Safe Browsing\UrlSoceng.store.4_13440101949931357
+  8549K Default\adblock_cache\engine0.dat
+  2204K Default\adblock_cache\engine1.dat
+  1823K Safe Browsing\ChromeExtMalware.store.32_13440615868790096
+ 15479K Safe Browsing\UrlSoceng.store.4_13440615869754044
