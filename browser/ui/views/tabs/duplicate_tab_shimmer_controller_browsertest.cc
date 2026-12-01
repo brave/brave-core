@@ -255,6 +255,9 @@ class DuplicateTabShimmerBrowserTest : public InProcessBrowserTest {
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
     ASSERT_TRUE(embedded_test_server()->Start());
+    // Off by default until turned on, e.g. from the promo.
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
+        brave_tabs::kDuplicateTabShimmerEnabled, true);
   }
 
   BraveTab* tab_view_at(int index) {

@@ -12,6 +12,7 @@
 
 #include "chrome/browser/ui/views/tabs/browser_tab_strip_controller.h"
 
+class BraveTab;
 class DuplicateTabShimmerController;
 
 namespace tabs {
@@ -89,8 +90,14 @@ class BraveBrowserTabStripController : public BrowserTabStripController {
 
   void ExpandAllCollapsedAncestors(const tree_tab::TreeTabNodeId& id);
 
-  // Plays the duplicate shimmer on the visible views of |tabs|.
+  // Plays the duplicate shimmer on the visible views of |tabs|, or, while it's
+  // turned off, offers to turn it on.
   void ShimmerDuplicateTabs(const std::vector<tabs::TabInterface*>& tabs);
+
+  // Shows the promo offering to turn on duplicate tab highlighting, anchored to
+  // the first of |tab_views|, unless it was already shown and dismissed.
+  void MaybeShowDuplicateTabHighlightPromo(
+      const std::vector<BraveTab*>& tab_views);
 
   std::unique_ptr<DuplicateTabShimmerController>
       duplicate_tab_shimmer_controller_;
