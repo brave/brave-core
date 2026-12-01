@@ -1,5 +1,4 @@
 include_rules = [
-  "+brave/brave_domains/constants.h",
   "+brave/browser/ui/views/brave_origin",
   "+brave/components/brave_origin/buildflags",
   "+brave/components/containers/core/browser",
