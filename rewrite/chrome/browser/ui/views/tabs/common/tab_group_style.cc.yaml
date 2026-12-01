@@ -10,9 +10,7 @@ substitutions:
       function_name: TabGroupStyle::GetTitleChipOffset
       result_var: offset
       code: |-
-        if (tabs::HorizontalTabsUpdateEnabled()) {
-          offset.set_x(tabs::kHorizontalTabInset);
-        }
+        offset.set_x(tabs::kHorizontalTabInset);
         return offset;
 
   - description: |-
