@@ -8,21 +8,31 @@
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
 
+#include <utility>
+#include <vector>
+
 #include "base/check.h"
+#include "base/functional/bind.h"
+#include "base/task/sequenced_task_runner.h"
+#include "base/time/time.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/ui/browser_commands.h"
+#include "brave/browser/ui/little_brave/little_brave_startup.h"
 #include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/policy/core/common/policy_pref_names.h"
 #include "components/prefs/pref_member.h"
+#include "net/base/apple/url_conversions.h"
 #include "ui/base/l10n/l10n_util_mac.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 #include "brave/browser/ui/views/brave_origin/brave_origin_startup_view.h"
@@ -84,6 +94,13 @@ class TorPrefObserver : public BooleanPrefMember {
 @end
 
 @interface BraveAppController () {
+  // Whether -applicationDidFinishLaunching: ran. Links from other apps that
+  // arrive earlier are opened in Little Brave once launching finishes.
+  BOOL _littleBraveStartupComplete;
+  // Whether -application:openURLs: was called since launch.
+  BOOL _receivedURLs;
+  std::vector<GURL> _pendingLittleBraveURLs;
+
   NSMenuItem* _copyMenuItem;
   NSMenuItem* _copyCleanLinkMenuItem;
 
@@ -137,22 +154,6 @@ void BraveRestoreProfileMenu() {
   [super commandDispatchUsingKeyModifiers:sender];
 }
 
-- (BOOL)applicationShouldHandleReopen:(NSApplication*)theApplication
-                    hasVisibleWindows:(BOOL)hasVisibleWindows {
-  if (BraveOriginStartupView::IsShowing()) {
-    return NO;
-  }
-  return [super applicationShouldHandleReopen:theApplication
-                            hasVisibleWindows:hasVisibleWindows];
-}
-
-- (void)application:(NSApplication*)sender openURLs:(NSArray<NSURL*>*)urls {
-  if (BraveOriginStartupView::IsShowing()) {
-    return;
-  }
-  [super application:sender openURLs:urls];
-}
-
 - (void)restoreProfileMenu {
   if (_profileMenuItem) {
     [[NSApp mainMenu] insertItem:_profileMenuItem atIndex:_profileMenuIndex];
@@ -160,6 +161,111 @@ void BraveRestoreProfileMenu() {
   }
 }
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+
+- (BOOL)applicationShouldHandleReopen:(NSApplication*)theApplication
+                    hasVisibleWindows:(BOOL)hasVisibleWindows {
+#if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+  if (BraveOriginStartupView::IsShowing()) {
+    return NO;
+  }
+#endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+
+  // After a cold start that only opened Little Brave, clicking the Dock icon
+  // runs the regular startup, which restores the previous session.
+  if (little_brave::MaybeRunPendingMacStartup()) {
+    return NO;
+  }
+
+  // Little Brave windows don't stand in for the main window: if they are the
+  // only visible browser windows, open a regular one.
+  if (hasVisibleWindows && [self onlyLittleBraveWindowsAreOpen]) {
+    hasVisibleWindows = NO;
+  }
+  return [super applicationShouldHandleReopen:theApplication
+                            hasVisibleWindows:hasVisibleWindows];
+}
+
+- (BOOL)onlyLittleBraveWindowsAreOpen {
+  bool has_little_window = false;
+  bool has_other_window = false;
+  GlobalBrowserCollection::GetInstance()->ForEach(
+      [&](BrowserWindowInterface* browser) {
+        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_LITTLE) {
+          has_little_window = true;
+        } else {
+          has_other_window = true;
+        }
+        return true;
+      });
+  return has_little_window && !has_other_window;
+}
+
+- (void)application:(NSApplication*)sender openURLs:(NSArray<NSURL*>*)urls {
+#if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+  if (BraveOriginStartupView::IsShowing()) {
+    return;
+  }
+#endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+
+  // Links from other apps open in Little Brave when enabled.
+  std::vector<GURL> gurls;
+  for (NSURL* url in urls) {
+    gurls.push_back(net::GURLWithNSURL(url));
+  }
+  gurls = little_brave::GetExternalUrlsForLittleBrave(gurls);
+  _receivedURLs = YES;
+  if (gurls.empty()) {
+    // These open in a normal window, so run the regular startup first if
+    // Little Brave held it back.
+    little_brave::MaybeRunPendingMacStartup();
+    [super application:sender openURLs:urls];
+    return;
+  }
+
+  if (!_littleBraveStartupComplete) {
+    _pendingLittleBraveURLs.insert(_pendingLittleBraveURLs.end(), gurls.begin(),
+                                   gurls.end());
+    return;
+  }
+  [self openURLsInLittleBrave:std::move(gurls)];
+}
+
+- (void)applicationDidFinishLaunching:(NSNotification*)notify {
+  // When the app is launched to open links, they usually arrive right after
+  // this. Hold the regular startup back for them, so that a link from another
+  // app only opens Little Brave.
+  NSNumber* isDefaultLaunch =
+      notify.userInfo[NSApplicationLaunchIsDefaultLaunchKey];
+  const bool launchedToOpenURLs = isDefaultLaunch && !isDefaultLaunch.boolValue;
+  little_brave::FinishMacStartup(launchedToOpenURLs ||
+                                 !_pendingLittleBraveURLs.empty());
+  [super applicationDidFinishLaunching:notify];
+
+  _littleBraveStartupComplete = YES;
+  if (!_pendingLittleBraveURLs.empty()) {
+    [self openURLsInLittleBrave:std::move(_pendingLittleBraveURLs)];
+    _pendingLittleBraveURLs.clear();
+  } else if (launchedToOpenURLs && !_receivedURLs) {
+    // Don't wait for links forever: if none arrive, start up as usual.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE, base::BindOnce(^{
+          if (!self->_receivedURLs) {
+            little_brave::MaybeRunPendingMacStartup();
+          }
+        }),
+        base::Seconds(2));
+  }
+}
+
+- (void)openURLsInLittleBrave:(std::vector<GURL>)urls {
+  app_controller_mac::RunInLastProfileSafely(
+      base::BindOnce(
+          [](std::vector<GURL> urls, Profile* profile) {
+            little_brave::OpenExternalUrlsInLittleBrave(profile, urls);
+          },
+          std::move(urls)),
+      app_controller_mac::kShowProfilePickerOnFailure);
+}
 
 - (void)mainMenuCreated {
   [super mainMenuCreated];

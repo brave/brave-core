@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Don't size Little Brave windows after the last active normal window.
+
+      Little Brave windows are smaller than normal windows, so they use their
+      own saved placement (or their default bounds) instead.
+    regex:
+      re_pattern:
+        '(bool GetLastActiveWindowState\([^)]*\)\s*const override\s*\{)'
+      replace: |-
+        \1
+            if (browser_ &&
+                browser_->GetType() == BrowserWindowInterface::Type::TYPE_LITTLE) {
+              return false;
+            }

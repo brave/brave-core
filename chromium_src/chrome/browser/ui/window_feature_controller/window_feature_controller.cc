@@ -12,6 +12,28 @@
 bool BraveDisablesImmersiveFullscreenMode(const ui::UnownedUserDataHost& host);
 bool BraveShouldShowTitlebar(const ui::UnownedUserDataHost& host);
 
+namespace {
+
+// Little Brave windows (TYPE_LITTLE) show a title bar and a full toolbar with
+// an editable location bar, but never a tab strip or bookmark bar.
+bool BraveLittleBrowserSupportsWindowFeature(
+    WindowFeatureController::WindowFeature feature,
+    bool check_can_support,
+    bool is_fullscreen) {
+  switch (feature) {
+    case WindowFeatureController::WindowFeature::kFeatureTitleBar:
+    case WindowFeatureController::WindowFeature::kFeatureToolbar:
+    case WindowFeatureController::WindowFeature::kFeatureLocationBar:
+      return check_can_support || !is_fullscreen;
+    case WindowFeatureController::WindowFeature::kFeatureTabStrip:
+    case WindowFeatureController::WindowFeature::kFeatureBookmarkBar:
+    case WindowFeatureController::WindowFeature::kFeatureNone:
+      return false;
+  }
+}
+
+}  // namespace
+
 #if BUILDFLAG(IS_MAC)
 #define UsesImmersiveFullscreenMode UsesImmersiveFullscreenMode_ChromiumImpl
 #define UsesImmersiveFullscreenTabbedMode \

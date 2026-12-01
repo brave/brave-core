@@ -1,0 +1,35 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#ifndef BRAVE_BROWSER_UI_LITTLE_BRAVE_LITTLE_BRAVE_PREFS_H_
+#define BRAVE_BROWSER_UI_LITTLE_BRAVE_LITTLE_BRAVE_PREFS_H_
+
+class PrefRegistrySimple;
+
+namespace little_brave::prefs {
+
+// Local state: whether links opened from other apps open in Little Brave.
+inline constexpr char kOpenExternalLinks[] =
+    "brave.little_brave.open_external_links";
+
+// Local state: whether the global Little Brave hotkey is registered.
+inline constexpr char kHotkeyEnabled[] = "brave.little_brave.hotkey_enabled";
+
+// Local state: the global Little Brave hotkey, as an accelerator string
+// (see //brave/components/commands/common/accelerator_parsing.h).
+inline constexpr char kHotkey[] = "brave.little_brave.hotkey";
+
+// Profile: the saved size and position of Little Brave windows. Must match
+// the window name used for TYPE_LITTLE in chrome/browser/ui/
+// browser_window_state.cc.
+inline constexpr char kWindowPlacement[] =
+    "brave.little_brave.window_placement";
+
+void RegisterLocalStatePrefs(PrefRegistrySimple* registry);
+void RegisterProfilePrefs(PrefRegistrySimple* registry);
+
+}  // namespace little_brave::prefs
+
+#endif  // BRAVE_BROWSER_UI_LITTLE_BRAVE_LITTLE_BRAVE_PREFS_H_
