@@ -31,7 +31,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.Guideline;
-import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.android.installreferrer.api.InstallReferrerClient;
@@ -112,6 +111,8 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     private Guideline mSplashGuideline;
     private ViewPager2 mOnboardingPager;
+
+    @Nullable private OnboardingStepAdapter mStepAdapter;
 
     private PageBounceAnimator mPageBounceAnimator;
 
@@ -319,8 +320,6 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void finishNativeInitialization() {
-        super.finishNativeInitialization();
-
         final String dayZeroVariant = getDayZeroVariant();
 
         mIsP3aManaged = BraveLocalState.get().isManagedPreference(BravePref.P3A_ENABLED);
@@ -337,6 +336,7 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
                         skipMakeBraveBetter,
                         mPageBounceAnimator,
                         this);
+        mStepAdapter = stepAdapter;
         mOnboardingPager.setAdapter(stepAdapter);
 
         if (!mIsCrashReportingManaged) {
@@ -364,16 +364,13 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
                 // post-animation state instead of replaying the animation.
                 restoreBraveSplashEndState();
             }
-            // The appearance customizer can move the restored page past the last step.
-            if (mRestoredPageIndex >= stepAdapter.getItemCount()) {
-                finalStep();
-                return;
-            }
             mOnboardingPager.setCurrentItem(mRestoredPageIndex, false);
             mOnboardingPager.setVisibility(View.VISIBLE);
         } else {
             playAnimatedVectorDrawable();
         }
+
+        super.finishNativeInitialization();
     }
 
     @Override
@@ -631,7 +628,7 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void onOpenAppearanceCustomizer() {
-        if (mAppearanceCustomizerOpen) {
+        if (mAppearanceCustomizerOpen || mPageBounceAnimator.isRunning()) {
             return;
         }
         mAppearanceCustomizerOpen = true;
@@ -641,18 +638,16 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     /** Moves past the customize step without animating, as it is hidden behind the customizer. */
     private void showStepAfterAppearanceCustomizer() {
-        final RecyclerView.Adapter<?> adapter = mOnboardingPager.getAdapter();
-        if (adapter == null) {
-            // Recreated while the customizer was open and finishNativeInitialization() has not set
-            // the adapter yet, so move the page it is going to restore instead.
-            mRestoredPageIndex++;
+        if (mStepAdapter == null) {
             return;
         }
-        final int nextPosition = mOnboardingPager.getCurrentItem() + 1;
-        if (nextPosition < adapter.getItemCount()) {
-            mOnboardingPager.setCurrentItem(nextPosition, false);
-        } else {
+        // Not the current page plus one, as Use defaults may have moved the pager while the
+        // customizer was opening.
+        final int nextPosition = mStepAdapter.getPositionAfterCustomizeStep();
+        if (nextPosition == -1) {
             finalStep();
+        } else {
+            mOnboardingPager.setCurrentItem(nextPosition, false);
         }
     }
 
