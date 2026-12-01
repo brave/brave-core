@@ -1,18 +1,20 @@
 diff --git a/chrome/browser/resources/settings/people_page/sync_controls.ts b/chrome/browser/resources/settings/people_page/sync_controls.ts
-index 92ecdf08dc486d871f854e41dc5f2ab23bf44984..300632289e096c49f7efeb38ba35aa8bb844539d 100644
+index 92ecdf08dc486d871f854e41dc5f2ab23bf44984..f3d5c4bf3a7c647027c02bb969e807f0887a1d4c 100644
 --- a/chrome/browser/resources/settings/people_page/sync_controls.ts
 +++ b/chrome/browser/resources/settings/people_page/sync_controls.ts
-@@ -102,6 +102,9 @@ export class SettingsSyncControlsElement extends
+@@ -102,6 +102,11 @@ export class SettingsSyncControlsElement extends
        showBatchUploadPromo_: {type: Boolean},
  
        batchUploadPromoHTML_: {type: String},
 +
 +      isAiChatSyncEnabled_: {type: Boolean},
 +      aiChatCheckboxLabel_: {type: String},
++      isBraveNewsSyncEnabled_: {type: Boolean},
++      braveNewsCheckboxLabel_: {type: String},
      };
    }
  
-@@ -122,6 +125,14 @@ export class SettingsSyncControlsElement extends
+@@ -122,6 +127,21 @@ export class SettingsSyncControlsElement extends
    protected accessor batchUploadPromoHTML_: TrustedHTML =
        window.trustedTypes!.emptyHTML;
  
@@ -23,11 +25,18 @@ index 92ecdf08dc486d871f854e41dc5f2ab23bf44984..300632289e096c49f7efeb38ba35aa8b
 +      this.isAiChatSyncEnabled_ ?
 +      loadTimeData.getString('aiChatCheckboxLabel') :
 +      '';
++  protected accessor isBraveNewsSyncEnabled_: boolean =
++      loadTimeData.valueExists('isBraveSyncBraveNewsEnabled') &&
++      loadTimeData.getBoolean('isBraveSyncBraveNewsEnabled');
++  protected accessor braveNewsCheckboxLabel_: string =
++      this.isBraveNewsSyncEnabled_ ?
++      loadTimeData.getString('braveNewsSyncCheckboxLabel') :
++      '';
 +
    override connectedCallback() {
      super.connectedCallback();
  
-@@ -147,7 +158,7 @@ export class SettingsSyncControlsElement extends
+@@ -147,7 +167,7 @@ export class SettingsSyncControlsElement extends
  
      const router = Router.getInstance();
      const currentRoute = router.getCurrentRoute();
@@ -36,7 +45,7 @@ index 92ecdf08dc486d871f854e41dc5f2ab23bf44984..300632289e096c49f7efeb38ba35aa8b
        this.syncBrowserProxy_.didNavigateToSyncPage();
      }
      if (currentRoute === routes.ACCOUNT) {
-@@ -361,6 +372,12 @@ export class SettingsSyncControlsElement extends
+@@ -361,6 +381,12 @@ export class SettingsSyncControlsElement extends
  
    protected disableTypeCheckBox_(dataTypeManaged: boolean|undefined|null):
        boolean {
@@ -49,7 +58,7 @@ index 92ecdf08dc486d871f854e41dc5f2ab23bf44984..300632289e096c49f7efeb38ba35aa8b
      if (!this.syncStatus) {
        return true;
      }
-@@ -370,7 +387,7 @@ export class SettingsSyncControlsElement extends
+@@ -370,7 +396,7 @@ export class SettingsSyncControlsElement extends
      }
  
      if (this.syncStatus.signedInState === SignedInState.SYNCING) {

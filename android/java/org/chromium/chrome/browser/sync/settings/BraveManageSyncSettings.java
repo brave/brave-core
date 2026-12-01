@@ -44,6 +44,7 @@ public class BraveManageSyncSettings extends ManageSyncSettings {
     private static final String TAG = "BMSS";
 
     private static final String PREF_SYNC_AI_CHAT = "account_section_ai_chat_toggle";
+    private static final String PREF_SYNC_BRAVE_NEWS = "account_section_brave_news_toggle";
 
     private ChromeSwitchPreference mPrefSyncPasswords;
 
@@ -127,6 +128,18 @@ public class BraveManageSyncSettings extends ManageSyncSettings {
             getPreferenceScreen().addPreference(syncAIChat);
 
             mSyncTypeSwitchPreferencesMap.put(UserSelectableType.AI_CHAT, syncAIChat);
+        }
+
+        if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_SYNC_BRAVE_NEWS)) {
+            ChromeSwitchPreference syncBraveNews =
+                    new ChromeSwitchPreference(getPreferenceManager().getContext(), null);
+            syncBraveNews.setKey(PREF_SYNC_BRAVE_NEWS);
+            syncBraveNews.setTitle(R.string.brave_sync_brave_news);
+            syncBraveNews.setPersistent(false);
+            syncBraveNews.setVisible(true);
+            getPreferenceScreen().addPreference(syncBraveNews);
+
+            mSyncTypeSwitchPreferencesMap.put(UserSelectableType.BRAVE_NEWS, syncBraveNews);
         }
 
         mPrefSyncPasswords =
@@ -346,9 +359,10 @@ public class BraveManageSyncSettings extends ManageSyncSettings {
         }
     }
 
-    // The AI Chat toggle is created dynamically, and only when the feature is
-    // enabled, so it is not part of the statically-indexed preferences. Add its
-    // entry here when the feature is on so it remains searchable.
+    // The AI Chat and Brave News toggles are created dynamically, and only when
+    // their features are enabled, so they are not part of the statically-indexed
+    // preferences. Add their entries here when the features are on so they remain
+    // searchable.
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new BaseSearchIndexProvider(
                     BraveManageSyncSettings.class.getName(),
@@ -361,6 +375,12 @@ public class BraveManageSyncSettings extends ManageSyncSettings {
                                 ManageSyncSettings.class.getName(),
                                 PREF_SYNC_AI_CHAT,
                                 R.string.brave_sync_ai_chat);
+                    }
+                    if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_SYNC_BRAVE_NEWS)) {
+                        indexData.addEntryForKey(
+                                ManageSyncSettings.class.getName(),
+                                PREF_SYNC_BRAVE_NEWS,
+                                R.string.brave_sync_brave_news);
                     }
                 }
             };
