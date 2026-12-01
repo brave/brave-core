@@ -18,6 +18,7 @@
 #include "brave/brave_domains/constants.h"
 #include "net/base/url_util.h"
 #include "url/gurl.h"
+#include "url/origin.h"
 #include "url/url_constants.h"
 
 namespace brave_domains {
@@ -30,7 +31,7 @@ constexpr char kBraveServicesSwitchValueProduction[] = "prod";
 constexpr char kBraveServicesEnvironmentSwitch[] = "brave-services-env";
 
 bool IsAllowedOverrideOrigin(const GURL& url) {
-  if (!url.is_valid()) {
+  if (!url.is_valid() || url.has_username() || url.has_password()) {
     return false;
   }
   if (url.SchemeIs(url::kHttpsScheme)) {
@@ -151,11 +152,12 @@ GURL GetServicesOrigin(
         LOG(WARNING) << "Services origin was overridden with the parameter: --"
                      << override_key << " and value \"" << override_value
                      << "\"";
-        return override_url.GetWithEmptyPath();
+        return url::Origin::Create(override_url).GetURL();
       }
       LOG(ERROR) << "The switch value for --" << override_key << " is \""
                  << override_value
-                 << "\" which is not a valid https URL or http localhost URL.";
+                 << "\" which is not a valid https URL or http localhost URL "
+                    "without credentials.";
     }
   }
 

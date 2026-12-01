@@ -163,7 +163,9 @@ TEST(BraveServiceDomains, OriginWithInvalidOverride) {
   const GURL expected(base::StrCat({"https://test_prefix.", kProductionValue}));
 
   for (const char* value :
-       {"ftp://foo", "not a url", "http://example.com", "http://10.0.0.1"}) {
+       {"ftp://foo", "not a url", "http://example.com", "http://10.0.0.1",
+        "https://user:pass@example.com", "https://user@example.com",
+        "https://:pass@example.com", "http://user:pass@localhost:8080"}) {
     SCOPED_TRACE(value);
     base::CommandLine cl(base::CommandLine::NO_PROGRAM);
     cl.AppendSwitchASCII("brave-services-override-test_prefix", value);
