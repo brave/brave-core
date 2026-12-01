@@ -12,7 +12,7 @@
 #include "base/test/values_test_util.h"
 #include "base/time/time.h"
 #include "base/values.h"
-#include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "components/prefs/testing_pref_service.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace brave_news::prefs {
@@ -26,7 +26,7 @@ class BraveNewsPrefsMigrationTest : public testing::Test {
  protected:
   base::test::TaskEnvironment task_environment_{
       base::test::TaskEnvironment::TimeSource::MOCK_TIME};
-  sync_preferences::TestingPrefServiceSyncable pref_service_;
+  TestingPrefServiceSimple pref_service_;
 };
 
 TEST_F(BraveNewsPrefsMigrationTest, MigratesLegacyPrefs) {
@@ -165,6 +165,35 @@ TEST_F(BraveNewsPrefsMigrationTest, MigratesOnlyLegacyEntries) {
             base::DictValue()
                 .Set("source", "https://b.com/")
                 .Set("changed_at", earlier.Clone()));
+}
+
+TEST_F(BraveNewsPrefsMigrationTest, MalformedEntriesAreLeftAlone) {
+  pref_service_.SetDict(kBraveNewsSources, base::test::ParseJsonDict(R"({
+    "publisher": true,
+    "not_a_bool": 1
+  })"));
+  pref_service_.SetDict(kBraveNewsChannels, base::test::ParseJsonDict(R"({
+    "en_US": {"Top News": true},
+    "not_a_dict": 1
+  })"));
+  pref_service_.SetDict(kBraveNewsDirectFeeds, base::test::ParseJsonDict(R"({
+    "feed_id": {"source": "https://example.com/feed", "title": "Example"},
+    "not_a_dict": "https://example.com/other"
+  })"));
+
+  MigrateProfilePrefs(&pref_service_);
+
+  const auto& sources = pref_service_.GetDict(kBraveNewsSources);
+  EXPECT_TRUE(sources.FindDict("publisher"));
+  EXPECT_EQ(1, sources.FindInt("not_a_bool"));
+  const auto& channels = pref_service_.GetDict(kBraveNewsChannels);
+  EXPECT_TRUE(channels.FindDictByDottedPath("en_US.Top News"));
+  EXPECT_EQ(1, channels.FindInt("not_a_dict"));
+  const auto& direct_feeds = pref_service_.GetDict(kBraveNewsDirectFeeds);
+  EXPECT_TRUE(
+      direct_feeds.FindDict("feed_id")->contains(kBraveNewsKeyChangedAt));
+  EXPECT_EQ("https://example.com/other",
+            *direct_feeds.FindString("not_a_dict"));
 }
 
 TEST_F(BraveNewsPrefsMigrationTest, EmptyPrefsAreUnchanged) {

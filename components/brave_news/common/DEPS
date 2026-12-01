@@ -9,7 +9,4 @@ specific_include_rules = {
   "locales_helper\\.cc": [
     "!brave/components/l10n/common/locale_util.h",
   ],
-  "pref_names_unittest\\.cc": [
-    "+components/sync_preferences/testing_pref_service_syncable.h",
-  ],
 }
