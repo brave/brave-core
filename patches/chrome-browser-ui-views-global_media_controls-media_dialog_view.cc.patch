@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/ui/views/global_media_controls/media_dialog_view.cc b/chrome/browser/ui/views/global_media_controls/media_dialog_view.cc
+index 6ba33d727c686e219bf8cf8e73378eb9ff9ebd72..91ac0c2bd62e049c6842a136a9342a5fedceaf2c 100644
+--- a/chrome/browser/ui/views/global_media_controls/media_dialog_view.cc
++++ b/chrome/browser/ui/views/global_media_controls/media_dialog_view.cc
+@@ -332,7 +332,7 @@ void MediaDialogView::RefreshMediaItem(
+       BuildFooter(id, item, profile_, media_color_theme_));
+   items_[id]->UpdateDeviceSelectorView(
+       BuildDeviceSelector(id, item, service_, service_, profile_, entry_point_,
+-                          media_color_theme_, show_devices));
++                          media_color_theme_, show_devices, profile_to_check_));
+ 
+   UpdateBubbleSize();
+ }
+@@ -497,6 +497,7 @@ MediaDialogView::MediaDialogView(
+           std::make_unique<global_media_controls::MediaItemUIListView>())),
+       web_contents_for_presentation_request_(contents),
+       entry_point_(entry_point) {
++  profile_to_check_ = profile;
+   SetProperty(views::kElementIdentifierKey, kToolbarMediaBubbleElementId);
+   SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+   SetAccessibleTitle(
+@@ -813,7 +814,7 @@ MediaDialogView::BuildMediaItemUIUpdatedView(
+   return std::make_unique<global_media_controls::MediaItemUIUpdatedView>(
+       id, item, media_color_theme_,
+       BuildDeviceSelector(id, item, service_, service_, profile_, entry_point_,
+-                          media_color_theme_, show_devices),
++                          media_color_theme_, show_devices, profile_to_check_),
+       BuildFooter(id, item, profile_, media_color_theme_));
+ }
+ 
