@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink/renderer/core/dom/document.cc
-index 4be41b37ab46896e22b710c2cec2b609247ba291..69ba802c7a4fef239f94d247abb5ebb6cea212e7 100644
+index 438d5c2a6f2c7dd63f22ff7cfba273437e87126d..3dcb6cf6184908c80d21a30ef7bd284edacc42b7 100644
 --- a/third_party/blink/renderer/core/dom/document.cc
 +++ b/third_party/blink/renderer/core/dom/document.cc
-@@ -7806,6 +7806,7 @@ KURL Document::CompleteURLWithOverride(
+@@ -7821,6 +7821,7 @@ KURL Document::CompleteURLWithOverride(
    if (result.IsEmpty()) {
      result = Encoding().IsValid() ? KURL(base_url_override, url, Encoding())
                                    : KURL(base_url_override, url);
@@ -10,3 +10,13 @@ index 4be41b37ab46896e22b710c2cec2b609247ba291..69ba802c7a4fef239f94d247abb5ebb6
      url_cache_.Put(base_url_override, url, result);
    }
    // If the conditions are met for
+@@ -9950,6 +9951,9 @@ void Document::ExecuteJavaScriptUrls() {
+ void Document::ProcessJavaScriptUrl(const KURL& url,
+                                     const DOMWrapperWorld* world,
+                                     ExecutionContext* initiator_context) {
++  #if BUILDFLAG(ENABLE_BRAVE_PAGE_GRAPH)
++    probe::RegisterPageGraphJavaScriptUrl(this, url);
++  #endif
+   DCHECK(url.ProtocolIsJavaScript());
+   if (is_initial_empty_document_)
+     load_event_progress_ = kLoadEventNotRun;
