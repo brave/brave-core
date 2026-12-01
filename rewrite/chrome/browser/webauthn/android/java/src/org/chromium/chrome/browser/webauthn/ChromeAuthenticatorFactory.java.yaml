@@ -12,5 +12,5 @@ substitutions:
 
       The bytecode redirect of this method doesn't apply to method references.
     regex:
-      pattern: '.map(AutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability)'
-      replace: '.map(org.chromium.chrome.browser.autofill.BraveAutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability)'
+      pattern: 'AutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability'
+      replace: 'org.chromium.chrome.browser.autofill.BraveAutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability'
