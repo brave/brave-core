@@ -238,7 +238,8 @@ APIRequestHelper::Ticket APIRequestHelper::RequestSSE(
 
   handler->response_started_callback_ = std::move(response_started_callback);
 
-  handler->max_body_size_ = request_options.max_body_size;
+  handler->max_body_size_ = request_options.max_body_size.value_or(
+      network::SimpleURLLoader::kMaxBoundedStringDownloadSize);
 
   handler->url_loader_->DownloadAsStream(url_loader_factory_.get(), handler);
   return ticket_and_handler.first;

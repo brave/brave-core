@@ -5,6 +5,7 @@
 
 #include "brave/components/api_request_helper/api_request_helper.h"
 
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -36,6 +37,7 @@
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
 #include "net/url_request/redirect_info.h"
+#include "services/network/public/cpp/simple_url_loader.h"
 #include "services/network/public/cpp/url_loader_completion_status.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
@@ -898,6 +900,31 @@ TEST_F(ApiRequestHelperUnitTest, NonSSEMaxBodySizeAbortsRequest) {
   APIRequestResult result = result_future.Take();
   EXPECT_EQ(result.error_code(), net::ERR_INSUFFICIENT_RESOURCES);
   EXPECT_EQ(result.response_code(), net::HTTP_OK);
+}
+
+// Unless the caller asks otherwise, a stream is limited.
+TEST_F(ApiRequestHelperUnitTest, SSEMaxBodySizeHasDefault) {
+  const GURL url("http://localhost/");
+  // A comment one byte over the default limit, so nothing is dispatched.
+  const std::string body =
+      ":" +
+      std::string(network::SimpleURLLoader::kMaxBoundedStringDownloadSize, 'x');
+  for (const bool unbounded : {false, true}) {
+    SCOPED_TRACE(unbounded);
+    AddResponse(url, body, "text/event-stream");
+    APIRequestOptions options;
+    if (unbounded) {
+      options.max_body_size = std::numeric_limits<size_t>::max();
+    }
+
+    base::test::TestFuture<APIRequestResult> result_future;
+    api_request_helper_->RequestSSE(
+        "POST", url, "", "application/json",
+        base::BindRepeating([](ValueOrError) { ADD_FAILURE(); }),
+        result_future.GetCallback(), {}, options);
+    EXPECT_EQ(result_future.Take().error_code(),
+              unbounded ? net::OK : net::ERR_INSUFFICIENT_RESOURCES);
+  }
 }
 
 TEST_F(ApiRequestHelperUnitTest, MaxBodySizeAllowsBodyAtLimit) {

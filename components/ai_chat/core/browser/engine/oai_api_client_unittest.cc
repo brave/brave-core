@@ -20,6 +20,7 @@
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/types/expected.h"
+#include "brave/components/ai_chat/core/browser/constants.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_message_utils.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
@@ -334,7 +335,7 @@ TEST_F(OAIAPIUnitTest, PerformRequest_StreamOverSizeLimitFails) {
                    ResultCallback result_callback,
                    const base::flat_map<std::string, std::string>& headers,
                    const api_request_helper::APIRequestOptions& options) {
-        EXPECT_EQ(options.max_body_size, 64u * 1024 * 1024);
+        EXPECT_EQ(options.max_body_size, kMaxStreamedResponseBytes);
         std::move(result_callback)
             .Run(api_request_helper::APIRequestResult(
                 200, base::Value(), {}, net::ERR_INSUFFICIENT_RESOURCES,

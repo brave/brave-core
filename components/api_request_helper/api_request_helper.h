@@ -101,7 +101,9 @@ struct APIRequestOptions {
   // When exceeded, the request is aborted and the result has error code
   // `net::ERR_INSUFFICIENT_RESOURCES`. The result keeps the response's HTTP
   // status, so check `error_code()` and not only `Is2XXResponseCode()`. Unset
-  // means unbounded.
+  // means `SimpleURLLoader::kMaxBoundedStringDownloadSize` for `RequestSSE()`,
+  // and unbounded for `Request()`. To stream without a limit, use
+  // `std::numeric_limits<size_t>::max()`.
   std::optional<size_t> max_body_size;
   std::optional<base::TimeDelta> timeout;
   // A redirect to another origin, which would also receive any

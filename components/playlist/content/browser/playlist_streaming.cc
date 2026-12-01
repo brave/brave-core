@@ -5,6 +5,7 @@
 
 #include "brave/components/playlist/content/browser/playlist_streaming.h"
 
+#include <limits>
 #include <utility>
 
 #include "content/public/browser/browser_context.h"
@@ -56,11 +57,14 @@ void PlaylistStreaming::RequestStreamingQuery(
     api_request_helper::APIRequestHelper::ResultCallback
         data_completed_callback) {
   base::flat_map<std::string, std::string> headers;
+  // Media is streamed, so isn't size limited.
+  api_request_helper::APIRequestOptions options;
+  options.max_body_size = std::numeric_limits<size_t>::max();
   api_request_helper::APIRequestHelper::Ticket ticket =
       api_request_helper_->RequestSSE(
           method, GURL(url), "", "application/json",
           std::move(data_received_callback), std::move(data_completed_callback),
-          headers, {}, std::move(response_started_callback));
+          headers, options, std::move(response_started_callback));
   url_loader_map_[query_id] = ticket;
 }
 
