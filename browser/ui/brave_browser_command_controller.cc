@@ -287,7 +287,8 @@ bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
 
   return IsBraveCommands(id) || IsBraveOverrideCommands(
                                     id, *browser_->GetProfile()->GetPrefs())
-             ? ExecuteBraveCommandWithDisposition(id, disposition, time_stamp)
+             ? ExecuteBraveCommandWithDisposition(
+                   id, disposition, std::move(context), time_stamp)
              : BrowserCommandController::
                    ExecuteCommandWithDispositionAndContext(
                        id, disposition, std::move(context), time_stamp);
@@ -784,6 +785,7 @@ void BraveBrowserCommandController::UpdateCommandForBraveWallet() {
 bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
     int id,
     ui::mojom::WindowOpenDisposition disposition,
+    std::optional<actions::ActionInvocationContext> context,
     base::TimeTicks time_stamp) {
   if (!SupportsCommand(id) || !IsCommandEnabled(id)) {
     return false;
@@ -800,8 +802,8 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       // Use chromium's action for non-Tor profiles.
       if (!browser_->GetProfile()->IsTor()) {
         return BrowserCommandController::
-            ExecuteCommandWithDispositionAndContext(id, disposition,
-                                                    std::nullopt, time_stamp);
+            ExecuteCommandWithDispositionAndContext(
+                id, disposition, std::move(context), time_stamp);
       }
       NewEmptyWindow(browser_->GetProfile()->GetOriginalProfile());
       break;
@@ -809,8 +811,8 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       // Use chromium's action for non-Tor profiles.
       if (!browser_->GetProfile()->IsTor()) {
         return BrowserCommandController::
-            ExecuteCommandWithDispositionAndContext(id, disposition,
-                                                    std::nullopt, time_stamp);
+            ExecuteCommandWithDispositionAndContext(
+                id, disposition, std::move(context), time_stamp);
       }
       NewIncognitoWindow(browser_->GetProfile()->GetOriginalProfile());
       break;
