@@ -1,0 +1,39 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("little_brave") {
+  sources = [
+    "little_brave_launcher_controller.cc",
+    "little_brave_launcher_controller.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/browser/ui/little_brave",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/gfx/geometry",
+    "//ui/views",
+  ]
+
+  # Uses BraveToolbarView from //brave/browser/ui, which lists this target in
+  # brave_ui_allow_circular_includes_from.
+  deps = [
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/omnibox",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/location_bar",
+    "//components/prefs",
+    "//ui/display",
+    "//ui/events",
+  ]
+}

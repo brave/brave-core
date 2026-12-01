@@ -25,6 +25,7 @@ if (toolkit_views) {
     "//brave/browser/ui/views/frame:frame_impl",
     "//brave/browser/ui/views/frame/split_view",
     "//brave/browser/ui/views/frame/vertical_tabs",
+    "//brave/browser/ui/views/little_brave",
     "//brave/browser/ui/views/location_bar",
     "//brave/browser/ui/views/side_panel:side_panel_impl",
   ]

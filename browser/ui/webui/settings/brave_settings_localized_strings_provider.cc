@@ -1488,26 +1488,26 @@ void BraveAddLocalizedStrings(content::WebUIDataSource* html_source,
           brave_shields::IsAdblockOnlyModeSupportedForLocale(
               g_browser_process->GetApplicationLocale()));
 
-  // Little Brave settings, shown under "Default browser".
+  // Little Brave settings, shown under "Default browser". The strings are
+  // always registered because $i18n{} is expanded before the template decides
+  // whether to show the rows.
   html_source->AddBoolean("isLittleBraveEnabled",
                           little_brave::IsLittleBraveEnabled());
-  if (little_brave::IsLittleBraveEnabled()) {
-    static constexpr webui::LocalizedString kLittleBraveStrings[] = {
-        {"braveLittleBraveOpenExternalLinksLabel",
-         IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_LABEL},
-        {"braveLittleBraveOpenExternalLinksSubLabel",
-         IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_SUB_LABEL},
-        {"braveLittleBraveHotkeyLabel", IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_LABEL},
-    };
-    html_source->AddLocalizedStrings(kLittleBraveStrings);
-    const ui::Accelerator hotkey =
-        commands::FromCodesString(g_browser_process->local_state()->GetString(
-            little_brave::prefs::kHotkey));
-    html_source->AddString(
-        "braveLittleBraveHotkeySubLabel",
-        l10n_util::GetStringFUTF16(IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_SUB_LABEL,
-                                   hotkey.GetShortcutText()));
-  }
+  static constexpr webui::LocalizedString kLittleBraveStrings[] = {
+      {"braveLittleBraveOpenExternalLinksLabel",
+       IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_LABEL},
+      {"braveLittleBraveOpenExternalLinksSubLabel",
+       IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_SUB_LABEL},
+      {"braveLittleBraveHotkeyLabel", IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_LABEL},
+  };
+  html_source->AddLocalizedStrings(kLittleBraveStrings);
+  html_source->AddString(
+      "braveLittleBraveHotkeySubLabel",
+      l10n_util::GetStringFUTF16(
+          IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_SUB_LABEL,
+          commands::FromCodesString(g_browser_process->local_state()->GetString(
+                                        little_brave::prefs::kHotkey))
+              .GetShortcutText()));
 
   // Always disable upstream's side panel align option.
   // We add our customized option at preferred position.

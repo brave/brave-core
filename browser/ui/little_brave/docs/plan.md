@@ -33,9 +33,16 @@ Deviations from the plan:
 - **Window size.** `WindowSizer` sized new windows after the last active normal
   window; Little Brave windows now use their own saved placement (plaster on
   `window_sizer.cc`).
-- **Launcher (Phase 5b).** The collapsed window keeps the system title bar
-  instead of becoming frameless, which avoids switching frame types at runtime.
-  Everything in the toolbar but the location bar is hidden while collapsed.
+- **Launcher (Phase 5b).** `LittleBraveLauncher` is a window feature, created by
+  `BraveBrowserWindowFeatures` for `TYPE_LITTLE` windows; its views
+  implementation lives in `//brave/browser/ui/views/little_brave`. The collapsed
+  window keeps the system title bar instead of becoming frameless, which avoids
+  switching frame types at runtime. Everything in the toolbar but the location
+  bar is hidden while collapsed, and on macOS the usual minimum window aspect
+  ratio is skipped. Pressing the hotkey again focuses an open launcher. An empty
+  Little Brave window is titled "Little Brave".
+- **Linux hotkey.** On the XDG global shortcuts portal, the hotkey is offered
+  through `GlobalAcceleratorListener::OnCommandsChanged()`.
 
 ## Phase 0 — Spikes (de-risk before coding)
 

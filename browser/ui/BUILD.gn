@@ -700,11 +700,6 @@ source_set("ui") {
       "views/toolbar/side_panel_button.h",
     ]
 
-    sources += [
-      "views/little_brave/little_brave_launcher.cc",
-      "views/little_brave/little_brave_launcher.h",
-    ]
-
     deps += [
       "//brave/browser/resources/tab_strip:tab_strip_resources",
       "//brave/browser/ui/darker_theme",
