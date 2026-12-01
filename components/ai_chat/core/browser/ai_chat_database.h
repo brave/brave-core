@@ -233,11 +233,13 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   // Deletes a conversation entry, everything that belongs to it, and
   // transitively each of its edits. Also deletes each thread which originates
   // from a deleted entry, along with all of its entries. With
-  // |keep_workspace_content_and_threads|, the entry's Workspace associated
-  // content rows and those threads are left in place, for callers which
-  // replace rather than remove an entry. Must be called within a transaction.
+  // |keep_workspace_content|, the entry's Workspace associated content rows
+  // are left in place, and with |keep_threads|, those threads are, for
+  // callers which replace rather than remove an entry. Must be called within
+  // a transaction.
   bool DeleteEntryAndOwnedRows(std::string_view conversation_entry_uuid,
-                               bool keep_workspace_content_and_threads);
+                               bool keep_workspace_content,
+                               bool keep_threads);
 
   // The directory storing the database.
   const base::FilePath db_file_path_;

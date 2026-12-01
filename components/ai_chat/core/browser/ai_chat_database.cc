@@ -1603,8 +1603,8 @@ bool AIChatDatabase::DeleteConversation(std::string_view conversation_uuid) {
 
   for (const auto& entry_uuid : entry_uuids) {
     if (!DeleteEntryAndOwnedRows(entry_uuid,
-                                 /*keep_workspace_content_and_threads=*/
-                                 false)) {
+                                 /*keep_workspace_content=*/false,
+                                 /*keep_threads=*/false)) {
       return false;
     }
   }
@@ -1663,7 +1663,8 @@ bool AIChatDatabase::DeleteConversationEntry(
   }
 
   if (!DeleteEntryAndOwnedRows(conversation_entry_uuid,
-                               /*keep_workspace_content_and_threads=*/false)) {
+                               /*keep_workspace_content=*/false,
+                               /*keep_threads=*/false)) {
     return false;
   }
 
@@ -1677,7 +1678,8 @@ bool AIChatDatabase::DeleteConversationEntry(
 
 bool AIChatDatabase::DeleteEntryAndOwnedRows(
     std::string_view conversation_entry_uuid,
-    bool keep_workspace_content_and_threads) {
+    bool keep_workspace_content,
+    bool keep_threads) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   // An edit is a conversation_entry row of its own which owns its own child
@@ -1707,11 +1709,12 @@ bool AIChatDatabase::DeleteEntryAndOwnedRows(
       }
     }
 
-    // Threads originating from this entry are removed along with it, and so
-    // are their entries (which are processed through the same worklist, along
-    // with their own edits and owned rows). Thread uuids are collected before
-    // deleting so the statements aren't stepped while their rows are removed.
-    if (!keep_workspace_content_and_threads) {
+    // Unless |keep_threads|, threads originating from this entry are removed
+    // along with it, and so are their entries (which are processed through
+    // the same worklist, along with their own edits and owned rows). Thread
+    // uuids are collected before deleting so the statements aren't stepped
+    // while their rows are removed.
+    if (!keep_threads) {
       static constexpr char kThreadUuidsQuery[] =
           "SELECT uuid FROM thread WHERE origin_conversation_entry_uuid=?";
       sql::Statement statement(GetDB().GetUniqueStatement(kThreadUuidsQuery));
@@ -1761,7 +1764,7 @@ bool AIChatDatabase::DeleteEntryAndOwnedRows(
           "DELETE FROM associated_content WHERE conversation_entry_uuid=?"
           " AND content_type != 2";
       sql::Statement statement;
-      if (keep_workspace_content_and_threads) {
+      if (keep_workspace_content) {
         statement.Assign(GetDB().GetUniqueStatement(kDeleteNonWorkspaceQuery));
       } else {
         statement.Assign(GetDB().GetUniqueStatement(kDeleteAllQuery));
@@ -2297,10 +2300,14 @@ bool AIChatDatabase::ApplyRemoteEntry(
   // uploaded file, associated content and edit rows, then re-insert. Sync does
   // not carry edit revisions, so the only ones written back are those the
   // caller passes in |entry->edits|. Workspace content is device-local and
-  // never synced, so its rows stay attached to the re-inserted entry, as do
-  // threads originating from the entry.
+  // never synced, so its rows stay attached to the re-inserted entry. Threads
+  // originating from the entry are preserved as well: a trivial remote
+  // modification of the entry shouldn't clobber them, and when a
+  // clobber-worthy remote edit does, the remote deletes the thread sync
+  // entities, which removes them separately from this invocation.
   if (!DeleteEntryAndOwnedRows(*entry->uuid,
-                               /*keep_workspace_content_and_threads=*/true)) {
+                               /*keep_workspace_content=*/true,
+                               /*keep_threads=*/true)) {
     return false;
   }
   if (!AddConversationEntry(conversation_uuid, std::move(entry))) {
