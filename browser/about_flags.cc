@@ -725,6 +725,14 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           "from tab context menu",                                            \
           kOsWin | kOsMac | kOsLinux,                                         \
           FEATURE_VALUE_TYPE(tabs::kBraveBringAllTabsToThisWindow),           \
+      },                                                                      \
+      {                                                                       \
+          "brave-duplicate-tab-shimmer",                                      \
+          "Highlight duplicate tabs",                                         \
+          "Briefly shimmers already open tabs that have the same URL as a "   \
+          "newly opened tab",                                                 \
+          kOsWin | kOsMac | kOsLinux,                                         \
+          FEATURE_VALUE_TYPE(tabs::kBraveDuplicateTabShimmer),                \
       })
 
 #else

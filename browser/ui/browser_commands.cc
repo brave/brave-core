@@ -185,6 +185,12 @@ std::vector<int> GetSelectedIndices(BrowserWindowInterface* browser) {
   return indices;
 }
 
+// Duplicate detection ignores the fragment so that the same page scrolled to
+// different sections still counts as a duplicate.
+GURL GetDuplicateMatchingURL(content::WebContents* contents) {
+  return contents->GetVisibleURL().GetWithoutRef();
+}
+
 }  // namespace
 
 /**
@@ -948,47 +954,39 @@ void BringAllTabs(BrowserWindowInterface* browser) {
   }
 }
 
+std::vector<tabs::TabInterface*> GetDuplicatesOfTab(
+    BrowserWindowInterface* browser,
+    const tabs::TabInterface* tab) {
+  std::vector<tabs::TabInterface*> duplicates;
+  if (!browser || !tab || !tab->GetContents()) {
+    return duplicates;
+  }
+
+  const GURL url = GetDuplicateMatchingURL(tab->GetContents());
+  for (tabs::TabInterface* other : *browser->tab_strip_model()) {
+    if (other != tab && other->GetContents() &&
+        GetDuplicateMatchingURL(other->GetContents()) == url) {
+      duplicates.push_back(other);
+    }
+  }
+
+  return duplicates;
+}
+
 bool HasDuplicatesOfActiveTab(BrowserWindowInterface* browser) {
   if (!browser) {
     return false;
   }
 
-  auto* tsm = browser->tab_strip_model();
-  auto* active_web_contents = tsm->GetActiveWebContents();
-  if (!active_web_contents) {
-    return false;
-  }
-
-  auto url = active_web_contents->GetVisibleURL();
-  for (int i = 0; i < tsm->count(); ++i) {
-    // Don't check the active tab.
-    if (tsm->active_index() == i) {
-      continue;
-    }
-
-    auto* tab = tsm->GetWebContentsAt(i);
-    if (tab->GetVisibleURL() == url) {
-      return true;
-    }
-  }
-
-  return false;
+  return !GetDuplicatesOfTab(browser,
+                             browser->tab_strip_model()->GetActiveTab())
+              .empty();
 }
 
 void CloseDuplicatesOfActiveTab(BrowserWindowInterface* browser) {
-  auto* tsm = browser->tab_strip_model();
-  auto url = tsm->GetActiveWebContents()->GetVisibleURL();
-
-  for (int i = tsm->count() - 1; i >= 0; --i) {
-    // Don't close the active tab.
-    if (tsm->active_index() == i) {
-      continue;
-    }
-
-    auto* tab = tsm->GetWebContentsAt(i);
-    if (tab->GetVisibleURL() == url) {
-      tab->Close();
-    }
+  for (tabs::TabInterface* tab : GetDuplicatesOfTab(
+           browser, browser->tab_strip_model()->GetActiveTab())) {
+    tab->GetContents()->Close();
   }
 }
 
@@ -996,11 +994,10 @@ bool HasAnyDuplicateTabs(BrowserWindowInterface* browser) {
   auto* tsm = browser->tab_strip_model();
   base::flat_set<GURL> urls;
   for (int i = 0; i < tsm->count(); ++i) {
-    auto* tab = tsm->GetWebContentsAt(i);
-    if (urls.contains(tab->GetVisibleURL())) {
+    if (!urls.insert(GetDuplicateMatchingURL(tsm->GetWebContentsAt(i)))
+             .second) {
       return true;
     }
-    urls.insert(tab->GetVisibleURL());
   }
 
   return false;
@@ -1013,9 +1010,9 @@ void CloseAllDuplicateTabs(BrowserWindowInterface* browser) {
   base::flat_set<GURL> urls;
   std::vector<int> indices;
   for (int i = 0; i < tsm->count(); ++i) {
-    auto* tab = tsm->GetWebContentsAt(i);
     // Keep the first occurrence of each URL and mark the rest for closing.
-    if (!urls.insert(tab->GetVisibleURL()).second) {
+    if (!urls.insert(GetDuplicateMatchingURL(tsm->GetWebContentsAt(i)))
+             .second) {
       indices.push_back(i);
     }
   }

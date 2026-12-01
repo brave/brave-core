@@ -765,6 +765,36 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_EQ(2, b_count);
 }
 
+// URLs that differ only by fragment are duplicates; a different query isn't.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       BraveCommandsDuplicateTabsIgnoreFragment) {
+  auto* tsm = browser()->tab_strip_model();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+
+  chrome::AddTabAt(browser(), GURL("https://a.com/page#intro"), -1, true);
+  chrome::AddTabAt(browser(), GURL("https://a.com/page?q=1"), -1, false);
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
+
+  chrome::AddTabAt(browser(), GURL("https://a.com/page#faq"), -1, false);
+  EXPECT_EQ(4, tsm->count());
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
+
+  command_controller->ExecuteCommand(IDC_CLOSE_DUPLICATE_TABS);
+  ASSERT_TRUE(base::test::RunUntil([&]() { return tsm->count() == 3; }));
+  EXPECT_EQ(GURL("https://a.com/page#intro"),
+            tsm->GetActiveWebContents()->GetVisibleURL());
+  for (int i = 0; i < tsm->count(); ++i) {
+    EXPECT_NE(GURL("https://a.com/page#faq"),
+              tsm->GetWebContentsAt(i)->GetVisibleURL());
+  }
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
+}
+
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsAddAllToNewGroup) {
   auto* command_controller = chrome::BrowserCommandController::From(browser());
