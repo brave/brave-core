@@ -5,19 +5,6 @@
 
 substitutions:
   - description: |-
-      Pass `in_files` as arguments on every host
-
-      Brave passes all the arguments through a response file below, which
-      already keeps the command line short on Windows. An action has a single
-      response file, so the `--in_files_file` one can't sit beside it.
-    regex:
-      re_pattern:
-        '# Pass via a response file[^\n]*\n\s*if \(host_os == "win"\) \{.*?\}
-        else \{\s*(args \+= \[ "--in_files" \] \+ in_files)\s*\}'
-      re_flags: [DOTALL]
-      replace: '\1'
-
-  - description: |-
       Map the Brave WebUI resources for the TypeScript compiler
 
       Added before `args` reads the mappings.
@@ -29,6 +16,15 @@ substitutions:
               path_mappings +=
                   [ mapping[0] + rebase_path(mapping[1], target_gen_dir) ]
             }
+
+  - description: |-
+      Never take upstream's Windows response file path for `in_files`
+
+      Our response file below carries every argument, `--in_files` included,
+      on all platforms. Two response files can't coexist on one action.
+    regex:
+      pattern: 'if (host_os == "win") {'
+      replace: 'if (false) {'
 
   - description: Pass the TypeScript arguments through a response file.
     append_to_target:
