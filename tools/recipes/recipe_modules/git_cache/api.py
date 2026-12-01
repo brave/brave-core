@@ -32,9 +32,17 @@ class GitCacheApi(RecipeApi):
         super().__init__()
         self._path: str | None = None
 
-    def initialise(self) -> None:
-        # The path to the git cache repositories.
-        self._path = self.validate()
+    @property
+    def _cache_dir(self) -> str:
+        """The path to the git cache repositories, validated on first use.
+
+        Not validated on loading the module: recipes that never touch the
+        cache (`brave_core_checkout.deploy()` makes its own shallow clone)
+        need no `GIT_CACHE_PATH`.
+        """
+        if self._path is None:
+            self._path = self.validate()
+        return self._path
 
     def validate(self) -> str:
         """Require `GIT_CACHE_PATH` to be set and point to a real directory.
@@ -85,7 +93,7 @@ class GitCacheApi(RecipeApi):
             'cache',
             'populate',
             '--cache-dir',
-            self._path,
+            self._cache_dir,
             url,
             '--reset-fetch-config',
         ]
@@ -128,7 +136,7 @@ class GitCacheApi(RecipeApi):
             'exists',
             '--quiet',
             '--cache-dir',
-            self._path,
+            self._cache_dir,
             url,
             name=f'{step_name} exists ({when})',
             stdout=self.m.raw_io.output_text(),
@@ -160,7 +168,7 @@ class GitCacheApi(RecipeApi):
             'exists',
             '--quiet',
             '--cache-dir',
-            self._path,
+            self._cache_dir,
             url,
             name=step_name,
             stdout=self.m.raw_io.output_text(),
