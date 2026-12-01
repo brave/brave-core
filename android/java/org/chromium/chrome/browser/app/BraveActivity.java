@@ -2670,9 +2670,9 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     @Override
-    public void onNewIntent(Intent intent) {
+    public void onNewIntent(Intent intent, Intent oldIntent) {
         boolean isOriginPromoDeepLink = BraveOriginDeepLinkHandler.consumeFromIntent(intent);
-        super.onNewIntent(intent);
+        super.onNewIntent(intent, oldIntent);
         if (isOriginPromoDeepLink) {
             mIsDeepLink = true;
             BraveOriginDeepLinkHandler.open(this);
