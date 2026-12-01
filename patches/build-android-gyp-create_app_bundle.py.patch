@@ -1,12 +1,12 @@
 diff --git a/build/android/gyp/create_app_bundle.py b/build/android/gyp/create_app_bundle.py
-index e5dfc038e73dedceaf7a590a9cbb17719bcf2146..da121780d8c389925585663c55e8fee0b1b75537 100755
+index e5dfc038e73dedceaf7a590a9cbb17719bcf2146..ea97304e86dc53a7e851ac1f62f5549cb3784b4e 100755
 --- a/build/android/gyp/create_app_bundle.py
 +++ b/build/android/gyp/create_app_bundle.py
-@@ -111,6 +111,7 @@ _ALLOWLISTED_NON_BASE_SERVICES = {
-     'com.google.apps.tiktok.concurrent.InternalForegroundService',
- }
+@@ -749,5 +749,7 @@ def main(args):
+         )
  
-+from brave_app_bundle_utils import extend_allowlisted_non_base_services; _ALLOWLISTED_NON_BASE_SERVICES = extend_allowlisted_non_base_services(_ALLOWLISTED_NON_BASE_SERVICES)
  
- def _ParseArgs(args):
-     parser = argparse.ArgumentParser()
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
+ if __name__ == '__main__':
+     main(sys.argv[1:])
