@@ -15,6 +15,7 @@ import org.chromium.chrome.browser.tabmodel.TabClosureParams;
 import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.components.tab_group_sync.LocalTabGroupId;
+import org.chromium.components.tab_group_sync.OpeningSource;
 import org.chromium.components.tab_group_sync.SavedTabGroup;
 import org.chromium.components.tab_group_sync.TabGroupSyncService;
 import org.chromium.components.tab_group_sync.TabGroupUiActionHandler;
@@ -80,7 +81,7 @@ public class BraveSyncedTabGroupHelper {
             // are only ever restored on demand from the tab groups pane.
             if (savedTabGroup.localId != null || savedTabGroup.archivalTimeMs != null) continue;
 
-            tabGroupUiActionHandler.openTabGroup(syncId);
+            tabGroupUiActionHandler.openTabGroup(syncId, OpeningSource.AUTO_OPENED_FROM_SYNC);
         }
     }
 
