@@ -36,6 +36,7 @@ import org.chromium.chrome.browser.flags.ChromeSwitches;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.ChromeTabbedActivityTestRule;
+import org.chromium.chrome.test.util.ChromeTabUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -73,6 +74,14 @@ public class PrivateTabSystemUiModeChangeTest {
     private String mInitialBatterySaverMode;
     private boolean mBatteryUnpluggedForTest;
 
+    private Tab newIncognitoTabFromMenu() {
+        return ChromeTabUtils.newTabFromMenu(
+                InstrumentationRegistry.getInstrumentation(),
+                mActivityTestRule.getActivity(),
+                /* incognito= */ true,
+                /* waitForNtpLoad= */ true);
+    }
+
     @Before
     public void setUp() throws IOException {
         mDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
@@ -87,7 +96,7 @@ public class PrivateTabSystemUiModeChangeTest {
                 mActivityTestRule
                         .loadUrlInNewTab(ABOUT_BLANK_URL, /* incognito= */ true)
                         .isIncognito());
-        assertTrue(mActivityTestRule.newIncognitoTabFromMenu().isIncognito());
+        assertTrue(newIncognitoTabFromMenu().isIncognito());
     }
 
     @After
@@ -121,7 +130,7 @@ public class PrivateTabSystemUiModeChangeTest {
         recreateActivityForNightMode(NIGHT_MODE_ENABLED);
         waitForPrivateTabsReparented(privateTabIds);
 
-        privateTabIds.add(mActivityTestRule.newIncognitoTabFromMenu().getId());
+        privateTabIds.add(newIncognitoTabFromMenu().getId());
 
         recreateActivityForNightMode(NIGHT_MODE_DISABLED);
         waitForPrivateTabsReparented(privateTabIds);
@@ -131,7 +140,7 @@ public class PrivateTabSystemUiModeChangeTest {
     @MediumTest
     public void testBackgroundPrivateTabsSurviveSystemNightModeChange() throws IOException {
         List<Integer> privateTabIds = getPrivateTabIds();
-        privateTabIds.add(mActivityTestRule.newIncognitoTabFromMenu().getId());
+        privateTabIds.add(newIncognitoTabFromMenu().getId());
         ThreadUtils.runOnUiThreadBlocking(
                 () -> mActivityTestRule.getActivity().getTabModelSelector().selectModel(false));
 
@@ -157,7 +166,7 @@ public class PrivateTabSystemUiModeChangeTest {
                 isSystemNightModeEnabled());
         waitForPrivateTabsReparented(privateTabIds);
 
-        privateTabIds.add(mActivityTestRule.newIncognitoTabFromMenu().getId());
+        privateTabIds.add(newIncognitoTabFromMenu().getId());
 
         recreateActivityForBatterySaverMode(BATTERY_SAVER_MODE_DISABLED);
         assertFalse(
