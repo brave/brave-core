@@ -22,10 +22,16 @@ class TabStripModel;
 // when it navigates to another page.
 class DuplicateTabShimmerController : public TabStripModelObserver {
  public:
+  // Returns the other tabs that duplicate |tab|.
+  using DuplicatesLookup =
+      base::RepeatingCallback<std::vector<tabs::TabInterface*>(
+          tabs::TabInterface* tab)>;
   using ShimmerCallback = base::RepeatingCallback<void(
       const std::vector<tabs::TabInterface*>& duplicates)>;
 
-  DuplicateTabShimmerController(TabStripModel* model, ShimmerCallback callback);
+  DuplicateTabShimmerController(TabStripModel* model,
+                                DuplicatesLookup duplicates_lookup,
+                                ShimmerCallback callback);
   DuplicateTabShimmerController(const DuplicateTabShimmerController&) = delete;
   DuplicateTabShimmerController& operator=(
       const DuplicateTabShimmerController&) = delete;
@@ -42,6 +48,7 @@ class DuplicateTabShimmerController : public TabStripModelObserver {
  private:
   void MaybeReportDuplicates(tabs::TabInterface* tab);
 
+  DuplicatesLookup duplicates_lookup_;
   ShimmerCallback callback_;
 
   // Newly opened tabs that are still watched, mapped to the last page checked

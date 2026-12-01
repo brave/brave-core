@@ -51,9 +51,13 @@ BraveBrowserTabStripController::BraveBrowserTabStripController(
   if (base::FeatureList::IsEnabled(tabs::kBraveDuplicateTabShimmer)) {
     duplicate_tab_shimmer_controller_ =
         std::make_unique<DuplicateTabShimmerController>(
-            model, base::BindRepeating(
-                       &BraveBrowserTabStripController::ShimmerDuplicateTabs,
-                       base::Unretained(this)));
+            model, base::BindRepeating([](tabs::TabInterface* tab) {
+              return brave::GetDuplicatesOfTab(tab->GetBrowserWindowInterface(),
+                                               tab);
+            }),
+            base::BindRepeating(
+                &BraveBrowserTabStripController::ShimmerDuplicateTabs,
+                base::Unretained(this)));
   }
 }
 
@@ -74,8 +78,8 @@ void BraveBrowserTabStripController::ShimmerDuplicateTabs(
     }
 
     // Skip tabs the user can't see, e.g. in a collapsed group or tree.
-    auto* tab_view = static_cast<BraveTab*>(tabstrip_->tab_at(index));
-    if (!tab_view->IsDrawn() || tab_view->closing()) {
+    auto* tab_view = views::AsViewClass<BraveTab>(tabstrip_->tab_at(index));
+    if (!tab_view || !tab_view->IsDrawn() || tab_view->closing()) {
       continue;
     }
     tab_view->PlayDuplicateShimmer();

@@ -12,6 +12,7 @@
 #include "base/functional/bind.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/tabs/brave_tab.h"
@@ -49,7 +50,10 @@ class DuplicateTabShimmerControllerBrowserTest : public InProcessBrowserTest {
     InProcessBrowserTest::SetUpOnMainThread();
     ASSERT_TRUE(embedded_test_server()->Start());
     controller_ = std::make_unique<DuplicateTabShimmerController>(
-        tab_strip_model(),
+        tab_strip_model(), base::BindRepeating([](tabs::TabInterface* tab) {
+          return brave::GetDuplicatesOfTab(tab->GetBrowserWindowInterface(),
+                                           tab);
+        }),
         base::BindRepeating(
             &DuplicateTabShimmerControllerBrowserTest::OnShimmer,
             base::Unretained(this)));

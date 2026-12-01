@@ -127,8 +127,9 @@ void CloseGroup(BrowserWindowInterface* browser);
 bool CanBringAllTabs(BrowserWindowInterface* browser);
 void BringAllTabs(BrowserWindowInterface* browser);
 
-// Returns the tabs in |browser|, other than |tab|, showing the same URL as
-// |tab|. URLs differing only by their fragment (#ref) count as duplicates.
+// Returns the tabs in |browser|, other than |tab|, that have loaded the same
+// URL as |tab|. URLs differing only by their fragment (#ref) count as
+// duplicates.
 std::vector<tabs::TabInterface*> GetDuplicatesOfTab(
     BrowserWindowInterface* browser,
     const tabs::TabInterface* tab);

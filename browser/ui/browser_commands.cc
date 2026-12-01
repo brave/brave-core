@@ -185,10 +185,11 @@ std::vector<int> GetSelectedIndices(BrowserWindowInterface* browser) {
   return indices;
 }
 
-// Duplicate detection ignores the fragment so that the same page scrolled to
-// different sections still counts as a duplicate.
+// Duplicate detection uses the page each tab has actually loaded, ignoring the
+// fragment so the same page scrolled to different sections still counts as a
+// duplicate.
 GURL GetDuplicateMatchingURL(content::WebContents* contents) {
-  return contents->GetVisibleURL().GetWithoutRef();
+  return contents->GetLastCommittedURL().GetWithoutRef();
 }
 
 }  // namespace

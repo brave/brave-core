@@ -7,7 +7,6 @@
 
 #include <utility>
 
-#include "brave/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/webui_url_constants.h"
 #include "content/public/browser/navigation_controller.h"
@@ -45,8 +44,10 @@ bool IsFreshlyOpened(content::WebContents* contents) {
 
 DuplicateTabShimmerController::DuplicateTabShimmerController(
     TabStripModel* model,
+    DuplicatesLookup duplicates_lookup,
     ShimmerCallback callback)
-    : callback_(std::move(callback)) {
+    : duplicates_lookup_(std::move(duplicates_lookup)),
+      callback_(std::move(callback)) {
   model->AddObserver(this);
 }
 
@@ -108,8 +109,7 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
     pending_tabs_.erase(it);
   }
 
-  auto duplicates =
-      brave::GetDuplicatesOfTab(tab->GetBrowserWindowInterface(), tab);
+  auto duplicates = duplicates_lookup_.Run(tab);
   if (!duplicates.empty()) {
     callback_.Run(duplicates);
   }
