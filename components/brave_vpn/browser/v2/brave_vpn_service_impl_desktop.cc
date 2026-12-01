@@ -210,6 +210,11 @@ void BraveVpnServiceImpl::ResetConnectionState() {
 void BraveVpnServiceImpl::EnableAutoReconnect(bool enable) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (auto* host = GetConnectedBrowserHost()) {
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+    if (agent_state_) {
+      agent_state_->auto_reconnect.Request(enable);
+    }
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
     host->SetAutoReconnectState(enable);
   } else {
     VLOG(1) << __func__ << ": agent not available";
@@ -224,7 +229,7 @@ void BraveVpnServiceImpl::GetAutoReconnectState(
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   if (agent_state_) {
     auto_reconnect_available = true;
-    auto_reconnect_enabled = agent_state_->auto_reconnect_enabled;
+    auto_reconnect_enabled = agent_state_->auto_reconnect.enabled();
   }
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   std::move(callback).Run(auto_reconnect_available, auto_reconnect_enabled);
@@ -233,6 +238,11 @@ void BraveVpnServiceImpl::GetAutoReconnectState(
 void BraveVpnServiceImpl::EnableSmartProxyRouting(bool enable) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (auto* host = GetConnectedBrowserHost()) {
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+    if (agent_state_) {
+      agent_state_->smart_proxy_routing.Request(enable);
+    }
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
     host->SetSmartProxyRoutingState(enable);
   } else {
     VLOG(1) << __func__ << ": agent not available";
@@ -245,7 +255,7 @@ void BraveVpnServiceImpl::GetSmartProxyRoutingState(
   bool smart_proxy_routing_enabled = false;
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   if (agent_state_) {
-    smart_proxy_routing_enabled = agent_state_->smart_proxy_routing_enabled;
+    smart_proxy_routing_enabled = agent_state_->smart_proxy_routing.enabled();
   }
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   std::move(callback).Run(smart_proxy_routing_enabled);
@@ -254,6 +264,11 @@ void BraveVpnServiceImpl::GetSmartProxyRoutingState(
 void BraveVpnServiceImpl::AllowLanTraffic(bool allow) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (auto* host = GetConnectedBrowserHost()) {
+#if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+    if (agent_state_) {
+      agent_state_->allow_lan_traffic.Request(allow);
+    }
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
     host->SetAllowLanTrafficState(allow);
   } else {
     VLOG(1) << __func__ << ": agent not available";
@@ -268,7 +283,7 @@ void BraveVpnServiceImpl::GetAllowLanTraffic(
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   if (agent_state_) {
     allow_lan_traffic_available = true;
-    allow_lan_traffic_enabled = agent_state_->allow_lan_traffic_enabled;
+    allow_lan_traffic_enabled = agent_state_->allow_lan_traffic.enabled();
   }
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   std::move(callback).Run(allow_lan_traffic_available,
