@@ -532,6 +532,13 @@
         <item name="fontStyle">normal</item>
     </style>
 
+    <style name="TopAppBarDefault">
+        <item name="android:textSize">@dimen/top_app_bar_default</item>
+        <item name="lineHeight">26sp</item>
+        <item name="fontStyle">normal</item>
+        <item name="fontWeight">400</item>
+    </style>
+
     <style name="IncognitoNtpTitle" parent="HeadingH1"/>
 
     <style name="IncognitoNtpSectionTitle" parent="DefaultSemibold"/>

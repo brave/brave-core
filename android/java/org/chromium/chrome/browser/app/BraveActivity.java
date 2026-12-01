@@ -3018,7 +3018,11 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     private int getBottomOffsetForWidgetPromo() {
-        if (!BottomToolbarConfiguration.isBraveBottomControlsEnabled()) return 0;
+        // The bottom address bar is part of the bottom controls height, like the bottom toolbar.
+        if (BottomToolbarConfiguration.isToolbarTopAnchored()
+                && !BottomToolbarConfiguration.isBraveBottomControlsEnabled()) {
+            return 0;
+        }
 
         final BrowserControlsManager browserControlsManager = mBrowserControlsManagerSupplier.get();
         if (browserControlsManager == null) {

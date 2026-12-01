@@ -34,6 +34,11 @@
     android:configChanges="uiMode"
     android:theme="@style/Theme.Brave.WelcomeOnboarding"/>
 
+<activity
+    android:name="org.chromium.chrome.browser.firstrun.BraveAppearanceCustomizerActivity"
+    android:configChanges="uiMode"
+    android:theme="@style/Theme.Chromium.Activity.Fullscreen"/>
+
 <activity android:name="org.chromium.chrome.browser.crypto_wallet.activities.BraveWalletActivity"
     android:theme="@style/Theme.Chromium.Activity" />
 
