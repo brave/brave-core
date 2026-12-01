@@ -5,10 +5,12 @@
 
 #include "base/version_info/channel.h"
 #include "brave/components/constants/url_constants.h"  // for kDownloadBraveUrl
+#include "build/build_config.h"
 #include "chrome/common/channel_info.h"
 #include "content/public/browser/page_navigator.h"
 #include "url/gurl.h"
 
+#if !BUILDFLAG(IS_LINUX)
 namespace {
 
 const char* BraveGetUpdateUrlSuffix(version_info::Channel channel) {
@@ -31,11 +33,15 @@ GURL BraveGetUpdateUrl() {
 }
 
 }  // namespace
+#endif  // !BUILDFLAG(IS_LINUX)
 
 #include <chrome/browser/ui/dialogs/outdated_upgrade_bubble.cc>
+
+#if !BUILDFLAG(IS_LINUX)
 
 // GetUpdateUrlChannelSuffix becomes unused once update_url is patched to use
 // BraveGetUpdateUrl() instead
 // (rewrite/chrome/browser/ui/dialogs/outdated_upgrade_bubble.cc.yaml).
 [[maybe_unused]] constexpr auto* kUnusedGetUpdateUrlChannelSuffix =
     &GetUpdateUrlChannelSuffix;
+#endif  // !BUILDFLAG(IS_LINUX)
