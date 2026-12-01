@@ -45,6 +45,7 @@
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/skia_conversions.h"
 #include "ui/gfx/geometry/vector2d.h"
+#include "ui/gfx/scoped_animation_duration_scale_mode.h"
 #include "ui/views/bubble/bubble_border.h"
 #include "ui/views/test/views_test_utils.h"
 
@@ -161,6 +162,9 @@ class BraveTabTest : public ChromeViewsTestBase {
 };
 
 TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
+  // Tests default to zero-duration animations, which would end it right away.
+  gfx::ScopedAnimationDurationScaleMode normal_animations(
+      gfx::ScopedAnimationDurationScaleMode::NORMAL_DURATION);
   FakeTabSlotController tab_slot_controller;
   auto widget = CreateTestWidget(views::Widget::InitParams::CLIENT_OWNS_WIDGET);
   auto* tab = widget->SetContentsView(
@@ -205,6 +209,9 @@ TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
 }
 
 TEST_F(BraveTabTest, DuplicateHighlightFadesOutlineWithReducedMotion) {
+  // Tests default to zero-duration animations, which would end it right away.
+  gfx::ScopedAnimationDurationScaleMode normal_animations(
+      gfx::ScopedAnimationDurationScaleMode::NORMAL_DURATION);
   auto reduced_motion =
       gfx::AnimationTestApi::SetPrefersReducedMotionForTesting(true);
 
