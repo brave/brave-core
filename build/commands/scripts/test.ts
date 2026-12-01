@@ -14,6 +14,11 @@ import config from '../lib/config.ts'
 import * as Log from '../lib/log.ts'
 import util from '../lib/util.ts'
 import assert from 'node:assert'
+import { build } from '../lib/build.ts'
+import {
+  addAndroidTestMacHostBuildTargets,
+  configureAndroidTestMacHostEnvironment,
+} from '../lib/androidTestMacHost.ts'
 import { getAffectedTests } from '../lib/affectedTests.js'
 import {
   getTestBinary,
@@ -96,11 +101,12 @@ async function runTests(
     if (config.isAndroid() && !isJunitTestSuite) {
       assert(
         config.targetArch === 'x86'
-          || config.targetArch === 'x64'
-          || options.manual_android_test_device,
+        || config.targetArch === 'x64'
+        || options.manual_android_test_device,
         'Only x86 and x64 builds can be run automatically. For other builds please run test device manually and specify manual_android_test_device flag.',
       )
 
+      configureAndroidTestMacHostEnvironment(config, runOptions.env)
       if (!options.manual_android_test_device) {
         const avdConfigPath = path.join(
           config.srcDir,
@@ -237,6 +243,8 @@ program
   .apply(buildOptions.supportBuildConfigArg)
   .apply(buildOptions.supportBuildDir)
   .apply(buildOptions.supportTargetConfig)
+  .apply(buildOptions.supportGnArgs)
+  .apply(buildOptions.supportGnGenOptions)
   .apply(buildOptions.supportNinjaOptions)
   .apply(buildOptions.supportTestOptions)
   .allowUnknownOption(true)
@@ -290,5 +298,18 @@ program
         }
       }
     }
+    if (config.isAndroid()) {
+      const targets = addAndroidTestMacHostBuildTargets(
+        testsSuitesToRun,
+        config,
+      )
+      await build(config.buildConfig, { ...options, target: targets.join(',') })
+      if (options.prepare_only) {
+        return
+      }
+    } else {
+      await buildTests(testsSuitesToRun)
+    }
+    await runTests(mainTestSuite, testsSuitesToRun, options, passthroughArgs)
   })
   .parseAsync()
