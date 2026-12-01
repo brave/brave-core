@@ -72,6 +72,7 @@ class MockDelegate : public SyncUserSettingsImpl::Delegate {
   ~MockDelegate() override = default;
 
   MOCK_METHOD(bool, IsCustomPassphraseAllowed, (), (const override));
+  MOCK_METHOD(bool, IsTrustedVaultPassphraseAllowed, (), (const override));
   MOCK_METHOD(void,
               IsTrustedVaultEnrollmentPossible,
               (base::OnceCallback<void(bool)>),
