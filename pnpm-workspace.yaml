@@ -68,6 +68,7 @@ overrides:
   # Security-related overrides.
   'axios': '1.20.0'
   'body-parser': '1.20.9'
+  'websocket-driver': '0.8.1'
   # Pinned per major line: consumers span all three and the fixes were backported.
   'brace-expansion@1': '1.1.21'
   'brace-expansion@2': '2.1.7'
