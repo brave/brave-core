@@ -47,6 +47,7 @@ public class AppearanceCustomizerAdapterTest {
 
     /** The latest choices reported to the host. */
     private boolean mAddressBarOnTop;
+
     private boolean mBottomToolbarEnabled;
 
     private int mChangeCount;
@@ -157,8 +158,7 @@ public class AppearanceCustomizerAdapterTest {
     @Test
     public void testStartsOnCurrentTopPosition() {
         final View page =
-                createAddressBarPage(
-                        /* addressBarOnTop= */ true, /* bottomToolbarEnabled= */ true);
+                createAddressBarPage(/* addressBarOnTop= */ true, /* bottomToolbarEnabled= */ true);
         final RadioButtonWithDescription bottom =
                 page.findViewById(R.id.appearance_customizer_address_bar_bottom);
         final RadioButtonWithDescription top =
@@ -234,8 +234,7 @@ public class AppearanceCustomizerAdapterTest {
     @Test
     public void testBottomToolbarRowAnnouncesSwitchState() {
         final View page =
-                createAddressBarPage(
-                        /* addressBarOnTop= */ true, /* bottomToolbarEnabled= */ true);
+                createAddressBarPage(/* addressBarOnTop= */ true, /* bottomToolbarEnabled= */ true);
         final View bottomToolbarRow = page.findViewById(R.id.appearance_customizer_bottom_toolbar);
 
         AccessibilityNodeInfo info = bottomToolbarRow.createAccessibilityNodeInfo();

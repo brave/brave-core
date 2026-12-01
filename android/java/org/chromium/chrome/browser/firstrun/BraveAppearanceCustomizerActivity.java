@@ -138,8 +138,8 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     }
 
     @Override
-    public void onAddressBarChanged(final boolean addressBarOnTop,
-                                    final boolean bottomToolbarEnabled) {
+    public void onAddressBarChanged(
+            final boolean addressBarOnTop, final boolean bottomToolbarEnabled) {
         mAddressBarOnTop = addressBarOnTop;
         mBottomToolbarEnabled = bottomToolbarEnabled;
     }

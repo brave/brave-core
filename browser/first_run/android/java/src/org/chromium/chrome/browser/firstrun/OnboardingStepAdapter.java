@@ -308,7 +308,6 @@ public class OnboardingStepAdapter
             customize.setClipToOutline(true);
             customize.setOnClickListener(view -> listener.onOpenAppearanceCustomizer());
 
-
             useDefaults.setText(R.string.use_defaults_onboarding);
             useDefaults.setClipToOutline(true);
             useDefaults.setOnClickListener(goToNextStep);

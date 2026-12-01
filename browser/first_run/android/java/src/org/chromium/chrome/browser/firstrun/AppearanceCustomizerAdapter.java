@@ -33,9 +33,9 @@ import java.util.List;
 public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     /**
-     * Listener used by the customization steps to report the user choices to the activity,
-     * which saves them across configuration changes, and applies them once the user taps on the
-     * finish button.
+     * Listener used by the customization steps to report the user choices to the activity, which
+     * saves them across configuration changes, and applies them once the user taps on the finish
+     * button.
      *
      * @see BraveAppearanceCustomizerActivity
      */
@@ -50,6 +50,7 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
 
     /** The address bar step choices to show, from the current settings or the saved state. */
     private final boolean mAddressBarOnTop;
+
     private final boolean mBottomToolbarEnabled;
 
     public AppearanceCustomizerAdapter(
