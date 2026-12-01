@@ -46,6 +46,7 @@ import tempfile
 
 import _boot  # noqa: F401  -- adds tools/cr to sys.path
 import repository  # noqa: E402  -- after _boot
+import test_filters  # noqa: E402  -- after _boot
 import versioning  # noqa: E402  -- after _boot
 
 # Brave paths whose words aren't Brave using upstream names: vendored code,
@@ -496,25 +497,6 @@ class PatchAdoptions:
         )
 
 
-@dataclass(frozen=True)
-class FilterEntry:
-    """A test filter line, as `Suite.Test` to look up in a `TestIndex`."""
-
-    where: str
-    text: str
-    suite: str
-    test: str
-    prefixed: bool
-
-    @property
-    def parametrized(self) -> bool:
-        """Whether it names a parameter (`Test/Param`), which only a `TEST_P`
-        has: with an empty instantiation prefix, the entry has no other
-        sign of one."""
-        test_part = self.text.lstrip('-').partition('.')[2]
-        return '/' in test_part.split('#')[0]
-
-
 class TestIndex:
     """The `TEST*` and `INSTANTIATE_*` macros of the tree at a tag."""
 
@@ -602,7 +584,9 @@ class TestIndex:
             return True
         return ('unit' if binary == 'unit' else 'browser') in families
 
-    def matches(self, entry: FilterEntry) -> dict[str, set[tuple[str, bool]]]:
+    def matches(
+        self, entry: test_filters.Entry
+    ) -> dict[str, set[tuple[str, bool]]]:
         """The test names the entry matches, with their kinds."""
         names = self.suites.get(entry.suite)
         if not names:
@@ -641,7 +625,7 @@ class TestFilters:
         return None
 
     @staticmethod
-    def _binary_kind(entry: FilterEntry) -> str | None:
+    def _binary_kind(entry: test_filters.Entry) -> str | None:
         """The kind of test binary a filter entry's file is for."""
         binary = Path(entry.where.rsplit(':', 1)[0]).stem.split('-')[0]
         if binary == 'interactive_ui_tests':
@@ -669,45 +653,22 @@ class TestFilters:
         self._old = old or TestIndex.at(range_.chromium, range_.old)
         self._new = new or TestIndex.at(range_.chromium, range_.new)
 
-    @staticmethod
-    def parse(
-        where: str, text: str, wildcards: bool = False
-    ) -> FilterEntry | None:
-        """`[-][Prefix/]Suite[/N].Test[/N]`; None for what can't be checked,
-        which includes a wildcard suite unless `wildcards`."""
-        # Like the filter loader, drop a trailing `# comment`.
-        pattern = text.split('#', 1)[0].strip().lstrip('-')
-        if not pattern or '.' not in pattern:
-            return None
-        suite_part, _, test_part = pattern.partition('.')
-        parts = suite_part.split('/')
-        prefixed = (len(parts) > 1 and not parts[-1].isdigit()) or len(
-            parts
-        ) > 2
-        suite = parts[1] if prefixed else parts[0]
-        if not suite or ('*' in suite and not wildcards):
-            return None
-        return FilterEntry(
-            where, text.strip(), suite, test_part.split('/')[0], prefixed
-        )
-
-    def entries(self, wildcards: bool = False) -> list[FilterEntry]:
+    def entries(self, wildcards: bool = False) -> list[test_filters.Entry]:
         """Brave's filter entries that name a suite, or a suite pattern with
-        `wildcards`."""
+        `wildcards`: the others can't be looked up in a `TestIndex`."""
         brave = self._range.brave
-        entries = []
-        for path in brave.files('test/filters'):
-            if not path.endswith('.filter'):
-                continue
-            for number, line in enumerate(
-                (brave.show(path) or '').splitlines(), 1
-            ):
-                entry = self.parse(f'{path}:{number}', line, wildcards)
-                if entry:
-                    entries.append(entry)
-        return entries
+        return [
+            entry
+            for path in brave.files('test/filters')
+            if path.endswith('.filter')
+            for group in test_filters.FilterFile.parse(
+                path.removeprefix('test/filters/'), brave.show(path) or ''
+            ).groups
+            for entry in group.entries
+            if entry.suite and (wildcards or '*' not in entry.suite)
+        ]
 
-    def check(self, entry: FilterEntry) -> list[str]:
+    def check(self, entry: test_filters.Entry) -> list[str]:
         """What the range did to the tests the entry matches."""
         old, new = self._old.matches(entry), self._new.matches(entry)
         moved_out = self._moved_out(entry, old, new)
@@ -783,7 +744,7 @@ class TestFilters:
 
     def _moved_out(
         self,
-        entry: FilterEntry,
+        entry: test_filters.Entry,
         old: dict[str, set[tuple[str, bool]]],
         new: dict[str, set[tuple[str, bool]]],
     ) -> dict[str, list[str]]:
@@ -881,7 +842,7 @@ class TestFilters:
                 names = self._new.suites[derived]
                 kind = self._file_kind(path)
 
-                def applies(e: FilterEntry, suite: str) -> bool:
+                def applies(e: test_filters.Entry, suite: str) -> bool:
                     binary = self._binary_kind(e)
                     return (
                         (kind is None or binary is None or kind == binary)

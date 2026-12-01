@@ -21,6 +21,7 @@ from unittest import mock
 import autolift
 from ci import failures as ci_failures  # noqa: E402  -- after autolift
 from ci import report as ci_report  # noqa: E402  -- after autolift
+import test_filters  # noqa: E402  -- after autolift
 
 _FULL_HASH = '5691202e214341a5d96a3296c1b9811cce19572b'
 
@@ -2378,16 +2379,21 @@ class TestLeadsTest(unittest.TestCase):
             '- [ ] Something else',
         ]
     )
-    _FILTERS = {
-        'test/filters/unit_tests.filter': '\n'.join(
-            [
-                '# Why',
-                '-ProfileReportGeneratorTest.SignedInProfileReplaceSync',
-                '-GlicApiTest*.*',
-            ]
+    _FILTERS = [
+        test_filters.FilterFile.parse(
+            'unit_tests.filter',
+            '\n'.join(
+                [
+                    '# Why',
+                    '-ProfileReportGeneratorTest.SignedInProfileReplaceSync',
+                    '-GlicApiTest*.*',
+                ]
+            ),
         ),
-        'test/filters/browser_tests.filter': '-Unrelated.Test\n',
-    }
+        test_filters.FilterFile.parse(
+            'browser_tests.filter', '-Unrelated.Test\n'
+        ),
+    ]
 
     def _leads(self, *names):
         return autolift.test_leads(list(names), self._TRACKER, self._FILTERS)
@@ -2469,7 +2475,7 @@ class TestLeadsTest(unittest.TestCase):
     )
 
     def _wrapped_lead(self, name):
-        leads = autolift.test_leads([name], self._WRAPPED_TRACKER, {})
+        leads = autolift.test_leads([name], self._WRAPPED_TRACKER, [])
         self.assertEqual(len(leads), 1)
         return leads[0]
 
@@ -2502,7 +2508,7 @@ class TestLeadsTest(unittest.TestCase):
         leads = autolift.test_leads(
             ['All/PrewarmFooTest.LoadsFast/0', 'All/PrewarmFooTest.Other/0'],
             tracker,
-            {},
+            [],
         )
         self.assertEqual(
             [lead.tracker for lead in leads],
@@ -2546,7 +2552,11 @@ class TestLeadsTest(unittest.TestCase):
         )
 
     def test_java_test_name_matches_filters(self):
-        filters = {'test/filters/x.filter': '-org.chromium.*.PrivateTabTest\n'}
+        filters = [
+            test_filters.FilterFile.parse(
+                'x.filter', '-org.chromium.*.PrivateTabTest\n'
+            )
+        ]
         leads = autolift.test_leads(
             ['org.chromium.chrome.browser.PrivateTabTest: testNightMode'],
             '',
@@ -2558,10 +2568,12 @@ class TestLeadsTest(unittest.TestCase):
         )
 
     def test_filter_on_a_base_class(self):
-        filters = {
-            'test/filters/browser_tests.filter': '-FirstPartySets/*\n'
-            '-BgFetchBrowserTest.*\n'
-        }
+        filters = [
+            test_filters.FilterFile.parse(
+                'browser_tests.filter',
+                '-FirstPartySets/*\n-BgFetchBrowserTest.*\n',
+            )
+        ]
         leads = autolift.test_leads(
             ['BgFetchCorsBrowserTest.Fetches'],
             '',
@@ -2583,9 +2595,11 @@ class TestLeadsTest(unittest.TestCase):
         self.assertTrue(lead.any)
 
     def test_filter_on_a_fixture_renamed_into_the_suite(self):
-        filters = {
-            'test/filters/unit_tests.filter': '-All/WithLowEntropy*Source.*\n'
-        }
+        filters = [
+            test_filters.FilterFile.parse(
+                'unit_tests.filter', '-All/WithLowEntropy*Source.*\n'
+            )
+        ]
         leads = autolift.test_leads(
             ['All/WithLimitedEntropySource.Works/0'],
             '',
