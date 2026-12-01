@@ -110,6 +110,10 @@ void LittleBraveHotkeyController::Init(
 
   pref_change_registrar_.Init(local_state_);
   pref_change_registrar_.Add(
+      prefs::kEnabled,
+      base::BindRepeating(&LittleBraveHotkeyController::UpdateRegistration,
+                          base::Unretained(this)));
+  pref_change_registrar_.Add(
       prefs::kHotkeyEnabled,
       base::BindRepeating(&LittleBraveHotkeyController::UpdateRegistration,
                           base::Unretained(this)));

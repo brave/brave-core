@@ -208,6 +208,8 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
   (*s_brave_allowlist)[sidebar::kSidebarShowOption] =
       settings_api::PrefType::kNumber;
   // Little Brave (local state)
+  (*s_brave_allowlist)[little_brave::prefs::kEnabled] =
+      settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[little_brave::prefs::kOpenExternalLinks] =
       settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[little_brave::prefs::kHotkeyEnabled] =

@@ -124,6 +124,18 @@ TEST_F(LittleBraveHotkeyControllerTest, FollowsEnabledPref) {
   EXPECT_EQ(GetDefaultHotkey(), controller()->registered_hotkey());
 }
 
+TEST_F(LittleBraveHotkeyControllerTest, FollowsLittleBraveEnabledPref) {
+  controller()->Init(&local_state_, &listener_);
+
+  // Turning Little Brave off in settings drops the hotkey too.
+  local_state_.SetBoolean(prefs::kEnabled, false);
+  EXPECT_TRUE(controller()->registered_hotkey().IsEmpty());
+  EXPECT_TRUE(listener_.listening().empty());
+
+  local_state_.SetBoolean(prefs::kEnabled, true);
+  EXPECT_EQ(GetDefaultHotkey(), controller()->registered_hotkey());
+}
+
 TEST_F(LittleBraveHotkeyControllerTest, FollowsHotkeyPref) {
   controller()->Init(&local_state_, &listener_);
 

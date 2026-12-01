@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
+import {PrefServiceObserverMixin} from '../pref_service_observer_mixin.js'
 import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js'
 
@@ -20,7 +21,8 @@ import '../pin_shortcut_page/pin_shortcut_page.js'
 // </if>
 
 
-export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElement) {
+export class BraveSettingsGettingStarted extends
+    PrefServiceObserverMixin(SettingsViewMixin(PolymerElement)) {
   static get is() {
     return 'brave-settings-getting-started'
   }
@@ -35,10 +37,27 @@ export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElemen
         type: Boolean,
         value: () => loadTimeData.getBoolean('isLittleBraveEnabled'),
       },
+      littleBraveEnabledPref_: Object,
     }
   }
 
   declare private isLittleBraveEnabled_: boolean
+  declare private littleBraveEnabledPref_:
+      chrome.settingsPrivate.PrefObject<boolean>|undefined
+
+  override connectedCallback() {
+    super.connectedCallback()
+
+    if (this.isLittleBraveEnabled_) {
+      // Little Brave is turned on or off from Settings > Content.
+      this.mirrorPref('brave.little_brave.enabled', 'littleBraveEnabledPref_')
+    }
+  }
+
+  private shouldShowLittleBraveRows_(
+      featureEnabled: boolean, turnedOn: boolean|undefined) {
+    return featureEnabled && !!turnedOn
+  }
 
   override getAssociatedControlFor(childViewId: string): HTMLElement {
     switch (childViewId) {
