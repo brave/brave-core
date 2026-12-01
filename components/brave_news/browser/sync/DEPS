@@ -1,0 +1,12 @@
+include_rules = [
+  "+components/sync/base",
+  "+components/sync/model",
+  "+components/sync/protocol",
+  "+components/version_info",
+]
+
+specific_include_rules = {
+  ".*_unittest\\.cc": [
+    "+components/sync/test",
+  ],
+}
