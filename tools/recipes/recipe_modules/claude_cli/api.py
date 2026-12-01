@@ -12,6 +12,7 @@ to the console, along with the `*.log` files the run writes as they grow.
 from __future__ import annotations
 
 from collections.abc import Iterable
+import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
@@ -25,6 +26,37 @@ if TYPE_CHECKING:
 
 # Where `run` keeps Claude's whole stream, in the run's log directory.
 STREAM_LOG = 'claude.jsonl'
+
+
+def _auto_mode_settings(directories: Iterable[object]) -> str:
+    """The `--settings` JSON telling auto mode that *directories* are the
+    job's own.
+
+    Auto mode trusts the working directory and what it finds in the
+    environment's description, so without this a shell command touching a file
+    outside the cwd (an upstream source next to the repo Claude starts in) is
+    judged as destructive, and its retries as getting around that.
+    """
+    trees = ', '.join(f'`{directory}`' for directory in directories)
+    return json.dumps(
+        {
+            'autoMode': {
+                'environment': [
+                    '$defaults',
+                    f'{trees}: directories this CI job created for the run '
+                    'and throws away after it. The run works on everything '
+                    'in them, repositories and upstream sources included.',
+                ],
+                'allow': [
+                    '$defaults',
+                    f'Creating, editing, moving or deleting any file under '
+                    f'{trees}, untracked files and upstream sources '
+                    'included, with shell commands, wherever it is relative '
+                    'to the working directory.',
+                ],
+            }
+        }
+    )
 
 
 class ClaudeCliApi(RecipeApi):
@@ -69,7 +101,10 @@ class ClaudeCliApi(RecipeApi):
             prompt: What Claude is asked to do.
             log_dir: Where Claude's stream is kept (`claude.jsonl`), and whose
                 `*.log` files are followed on the console as they are written.
-            add_dirs: Directories Claude may work in, beyond its cwd.
+            add_dirs: Directories Claude may work in, beyond its cwd, and
+                whose whole trees auto mode is told are the job's own: shell
+                commands that create, edit, move or delete files there, outside
+                the cwd too, are expected.
             allowed_tools: Tool permission rules that skip auto mode's review,
                 e.g. `Edit(/<dir>/**)`.
             must_read: Files the prompt asks Claude to read in full; those it
@@ -107,8 +142,10 @@ class ClaudeCliApi(RecipeApi):
             '--verbose',
         ]
         temp_dir = self.m.path.temp_dir
-        for directory in [*add_dirs, temp_dir]:
+        work_dirs = [*add_dirs, temp_dir]
+        for directory in work_dirs:
             cmd += ['--add-dir', directory]
+        cmd += ['--settings', _auto_mode_settings(work_dirs)]
         cmd += [
             '--allowedTools',
             *allowed_tools,
