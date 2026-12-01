@@ -20,6 +20,8 @@ source_set("little_brave") {
     "little_brave_features.h",
     "little_brave_hotkey_controller.cc",
     "little_brave_hotkey_controller.h",
+    "little_brave_launcher.cc",
+    "little_brave_launcher.h",
     "little_brave_startup.cc",
     "little_brave_startup.h",
     "little_brave_utils.cc",
@@ -34,9 +36,11 @@ source_set("little_brave") {
     "//components/prefs",
     "//ui/base",
     "//ui/base/accelerators/global_accelerator_listener",
+    "//ui/base/unowned_user_data",
   ]
 
   deps = [
+    "//brave/app:brave_generated_resources_grit",
     "//brave/components/commands/common",
     "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
@@ -51,6 +55,7 @@ source_set("little_brave") {
     "//content/public/browser",
     "//content/public/common",
     "//ui/display",
+    "//ui/gfx",
     "//ui/gfx/geometry",
     "//url",
   ]
@@ -68,6 +73,7 @@ source_set("unit_tests") {
     "//testing/gtest",
     "//ui/base",
     "//ui/events:events_base",
+    "//ui/gfx",
   ]
 }
 
@@ -92,6 +98,7 @@ source_set("browser_tests") {
     "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/window_feature_controller",
+    "//chrome/browser/ui/window_metadata",
     "//chrome/test:test_support",
     "//chrome/test:test_support_ui",
     "//components/prefs",
@@ -100,6 +107,7 @@ source_set("browser_tests") {
     "//net:test_support",
     "//testing/gtest",
     "//ui/base",
+    "//ui/views",
     "//url",
   ]
 }

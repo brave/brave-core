@@ -8,15 +8,16 @@
 #include "base/command_line.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/values.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/ui/little_brave/little_brave_features.h"
 #include "brave/browser/ui/little_brave/little_brave_hotkey_controller.h"
+#include "brave/browser/ui/little_brave/little_brave_launcher.h"
 #include "brave/browser/ui/little_brave/little_brave_prefs.h"
 #include "brave/browser/ui/little_brave/little_brave_startup.h"
 #include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "brave/browser/ui/little_brave/little_brave_window.h"
 #include "brave/browser/ui/toolbar/brave_app_menu_model.h"
-#include "brave/browser/ui/views/little_brave/little_brave_launcher.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -34,6 +35,7 @@
 #include "chrome/browser/ui/views/toolbar/browser_app_menu_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/window_feature_controller/window_feature_controller.h"
+#include "chrome/browser/ui/window_metadata/window_metadata_controller.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/prefs/pref_service.h"
@@ -45,6 +47,7 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/base_window.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/views/view_utils.h"
 #include "url/gurl.h"
 
 namespace little_brave {
@@ -128,7 +131,7 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, UsesTrimmedNormalToolbar) {
   BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
   ASSERT_TRUE(little);
 
-  auto* toolbar = static_cast<BraveToolbarView*>(
+  auto* toolbar = views::AsViewClass<BraveToolbarView>(
       BrowserView::GetBrowserViewForBrowser(little)->toolbar());
   EXPECT_EQ(ToolbarView::DisplayMode::kNormal, toolbar->display_mode());
   EXPECT_TRUE(toolbar->forward_button());
@@ -142,7 +145,7 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, UsesTrimmedNormalToolbar) {
   EXPECT_FALSE(toolbar->side_panel_button());
 
   // Normal windows keep their buttons and have no "Open in Brave" button.
-  auto* normal_toolbar = static_cast<BraveToolbarView*>(
+  auto* normal_toolbar = views::AsViewClass<BraveToolbarView>(
       BrowserView::GetBrowserViewForBrowser(browser())->toolbar());
   EXPECT_FALSE(normal_toolbar->open_in_brave_button());
   EXPECT_TRUE(normal_toolbar->home_button());
@@ -289,14 +292,17 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, HotkeyOpensCollapsedLauncher) {
   ASSERT_TRUE(little);
   EXPECT_EQ(browser()->GetProfile(), little->GetProfile());
 
-  content::WebContents* contents =
-      little->GetTabStripModel()->GetActiveWebContents();
-  auto* launcher = LittleBraveLauncher::FromWebContents(contents);
+  LittleBraveLauncher* launcher = LittleBraveLauncher::From(little);
   ASSERT_TRUE(launcher);
-  EXPECT_TRUE(launcher->is_collapsed());
+  EXPECT_TRUE(launcher->IsCollapsed());
+  EXPECT_FALSE(LittleBraveLauncher::From(browser()));
+  // The blank page's URL doesn't become the window title.
+  EXPECT_EQ(u"Little Brave",
+            WindowMetadataController::From(little)->GetWindowTitleForCurrentTab(
+                /*include_app_name=*/true));
 
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(little);
-  auto* toolbar = static_cast<BraveToolbarView*>(browser_view->toolbar());
+  auto* toolbar = views::AsViewClass<BraveToolbarView>(browser_view->toolbar());
   EXPECT_FALSE(toolbar->open_in_brave_button()->GetVisible());
   EXPECT_FALSE(toolbar->app_menu_button()->GetVisible());
   EXPECT_TRUE(browser_view->GetLocationBarView()->GetVisible());
@@ -304,13 +310,45 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, HotkeyOpensCollapsedLauncher) {
       browser_view->GetWidget()->GetWindowBoundsInScreen().height();
   EXPECT_LT(collapsed_height, 200);
 
+  // Pressing the hotkey again goes back to the same launcher.
+  OpenLittleBraveFromHotkey();
+  EXPECT_EQ(browser_count + 1, GetBrowserCount());
+
   // Navigating expands the window and ends the launcher.
+  content::WebContents* contents =
+      little->GetTabStripModel()->GetActiveWebContents();
   ASSERT_TRUE(content::NavigateToURL(contents, GetTestUrl()));
-  EXPECT_FALSE(LittleBraveLauncher::FromWebContents(contents));
+  EXPECT_FALSE(launcher->IsCollapsed());
   EXPECT_TRUE(toolbar->open_in_brave_button()->GetVisible());
   EXPECT_TRUE(toolbar->app_menu_button()->GetVisible());
   EXPECT_GT(browser_view->GetWidget()->GetWindowBoundsInScreen().height(),
             collapsed_height);
+
+  // Once expanded, the hotkey opens a new launcher.
+  OpenLittleBraveFromHotkey();
+  EXPECT_EQ(browser_count + 2, GetBrowserCount());
+}
+
+IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+                       ClosingCollapsedLauncherKeepsWindowPlacement) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  base::DictValue placement;
+  placement.Set("left", 10);
+  placement.Set("top", 20);
+  placement.Set("right", 1010);
+  placement.Set("bottom", 720);
+  prefs->SetDict(prefs::kWindowPlacement, placement.Clone());
+
+  OpenLittleBraveFromHotkey();
+  BrowserWindowInterface* little = FindLittleBrowser();
+  ASSERT_TRUE(little);
+  ASSERT_TRUE(LittleBraveLauncher::From(little)->IsCollapsed());
+
+  // Closing the tab closes the collapsed window.
+  little->GetTabStripModel()->CloseAllTabs();
+  ui_test_utils::WaitForBrowserToClose(little);
+
+  EXPECT_EQ(placement, prefs->GetDict(prefs::kWindowPlacement));
 }
 
 IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,

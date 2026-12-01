@@ -6,23 +6,51 @@
 #include "brave/browser/ui/little_brave/little_brave_hotkey_controller.h"
 
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/no_destructor.h"
 #include "brave/browser/ui/little_brave/little_brave_features.h"
+#include "brave/browser/ui/little_brave/little_brave_launcher.h"
 #include "brave/browser/ui/little_brave/little_brave_prefs.h"
 #include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "brave/browser/ui/little_brave/little_brave_window.h"
 #include "brave/components/commands/common/accelerator_parsing.h"
+#include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "components/prefs/pref_service.h"
+#include "ui/base/accelerators/command.h"
+#include "ui/base/l10n/l10n_util.h"
+#include "ui/gfx/native_ui_types.h"
 #include "url/gurl.h"
 
 namespace little_brave {
 
 namespace {
+
+// Identify the Little Brave hotkey to listeners that handle registration
+// externally (the XDG global shortcuts portal on Linux). The hotkey is
+// browser-wide, so a fixed id stands in for the profile.
+constexpr char kAcceleratorGroupId[] = "brave_little_brave";
+constexpr char kAcceleratorProfileId[] = "browser";
+constexpr char kCommandName[] = "open_little_brave";
+
+// Returns a Little Brave window that is still collapsed to its omnibox.
+LittleBraveLauncher* FindCollapsedLauncher() {
+  LittleBraveLauncher* collapsed = nullptr;
+  GlobalBrowserCollection::GetInstance()->ForEach(
+      [&collapsed](BrowserWindowInterface* browser) {
+        LittleBraveLauncher* launcher = LittleBraveLauncher::From(browser);
+        if (launcher && launcher->IsCollapsed()) {
+          collapsed = launcher;
+          return false;
+        }
+        return true;
+      });
+  return collapsed;
+}
 
 void OpenForProfile(Profile* profile) {
   if (!profile) {
@@ -39,15 +67,18 @@ void OpenForProfile(Profile* profile) {
 }  // namespace
 
 void OpenLittleBraveFromHotkey() {
+  // Pressing the hotkey again goes back to the open launcher, keeping what was
+  // typed in it.
+  if (LittleBraveLauncher* launcher = FindCollapsedLauncher()) {
+    launcher->Activate();
+    return;
+  }
   if (BrowserWindowInterface* browser =
           GlobalBrowserCollection::GetInstance()->GetLastActiveBrowser()) {
     OpenForProfile(browser->GetProfile());
     return;
   }
-  if (Profile* profile = ProfileManager::GetLastUsedProfileIfLoaded()) {
-    OpenForProfile(profile);
-    return;
-  }
+  // Runs right away if the profile is already loaded.
   ProfileManager* profile_manager = g_browser_process->profile_manager();
   if (!profile_manager) {
     return;
@@ -90,8 +121,15 @@ void LittleBraveHotkeyController::Init(
 }
 
 void LittleBraveHotkeyController::Shutdown() {
-  if (listener_ && !registered_hotkey_.IsEmpty()) {
-    listener_->UnregisterAccelerator(registered_hotkey_, this);
+  if (listener_) {
+    if (listener_->IsRegistrationHandledExternally()) {
+      weak_ptr_factory_.InvalidateWeakPtrs();
+      listener_->OnCommandsChanged(
+          kAcceleratorGroupId, kAcceleratorProfileId, ui::CommandMap(),
+          gfx::kNullAcceleratedWidget, base::DoNothing());
+    } else if (!registered_hotkey_.IsEmpty()) {
+      listener_->UnregisterAccelerator(registered_hotkey_, this);
+    }
   }
   registered_hotkey_ = ui::Accelerator();
   pref_change_registrar_.RemoveAll();
@@ -101,6 +139,16 @@ void LittleBraveHotkeyController::Shutdown() {
 
 void LittleBraveHotkeyController::UpdateRegistration() {
   if (!listener_) {
+    return;
+  }
+
+  const ui::Accelerator hotkey =
+      IsHotkeyEnabled(local_state_)
+          ? commands::FromCodesString(local_state_->GetString(prefs::kHotkey))
+          : ui::Accelerator();
+
+  if (listener_->IsRegistrationHandledExternally()) {
+    UpdateExternalRegistration(hotkey);
     return;
   }
 
@@ -114,16 +162,35 @@ void LittleBraveHotkeyController::UpdateRegistration() {
     listener_->UnregisterAccelerator(registered_hotkey_, this);
     registered_hotkey_ = ui::Accelerator();
   }
-
-  if (IsHotkeyEnabled(local_state_)) {
-    const ui::Accelerator hotkey =
-        commands::FromCodesString(local_state_->GetString(prefs::kHotkey));
-    if (!hotkey.IsEmpty() && listener_->RegisterAccelerator(hotkey, this)) {
-      registered_hotkey_ = hotkey;
-    }
+  if (!hotkey.IsEmpty() && listener_->RegisterAccelerator(hotkey, this)) {
+    registered_hotkey_ = hotkey;
   }
 
   listener_->SetShortcutHandlingSuspended(suspended);
+}
+
+void LittleBraveHotkeyController::UpdateExternalRegistration(
+    const ui::Accelerator& hotkey) {
+  // The listener replaces the group's commands with these, so an empty map
+  // removes the hotkey.
+  ui::CommandMap commands;
+  if (!hotkey.IsEmpty()) {
+    commands.emplace(kCommandName,
+                     ui::Command(kCommandName,
+                                 l10n_util::GetStringUTF16(
+                                     IDS_LITTLE_BRAVE_HOTKEY_DESCRIPTION),
+                                 /*global=*/true));
+    commands.at(kCommandName).set_accelerator(hotkey);
+  }
+  // Drop callbacks bound for the previous set of commands.
+  weak_ptr_factory_.InvalidateWeakPtrs();
+  listener_->PruneStaleCommands();
+  listener_->OnCommandsChanged(
+      kAcceleratorGroupId, kAcceleratorProfileId, commands,
+      gfx::kNullAcceleratedWidget,
+      base::BindRepeating(&LittleBraveHotkeyController::ExecuteCommand,
+                          weak_ptr_factory_.GetWeakPtr()));
+  registered_hotkey_ = hotkey;
 }
 
 void LittleBraveHotkeyController::OnKeyPressed(
@@ -136,6 +203,11 @@ void LittleBraveHotkeyController::OnKeyPressed(
 
 void LittleBraveHotkeyController::ExecuteCommand(
     const std::string& accelerator_group_id,
-    const std::string& command_id) {}
+    const std::string& command_id) {
+  if (accelerator_group_id == kAcceleratorGroupId &&
+      command_id == kCommandName && !registered_hotkey_.IsEmpty()) {
+    OpenLittleBraveFromHotkey();
+  }
+}
 
 }  // namespace little_brave

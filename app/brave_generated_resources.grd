@@ -373,6 +373,12 @@
       <message name="IDS_LITTLE_BRAVE_OPEN_IN_BRAVE" desc="Label of the toolbar button and app menu item in a Little Brave window (a small single-tab window for links opened from other apps) that moves the page into a regular Brave window">
         Open in Brave
       </message>
+      <message name="IDS_LITTLE_BRAVE_WINDOW_TITLE" desc="Window title of a Little Brave window (a small single-tab Brave window) before it shows a page, e.g. when opened by its keyboard shortcut">
+        Little Brave
+      </message>
+      <message name="IDS_LITTLE_BRAVE_HOTKEY_DESCRIPTION" desc="Description of the system-wide keyboard shortcut that opens Little Brave (a small single-tab Brave window), shown by the desktop's shortcut settings on Linux">
+        Open Little Brave
+      </message>
       <message name="IDS_LITTLE_BRAVE_OPEN_IN_BRAVE_TOOLTIP" desc="Tooltip of the toolbar button in a Little Brave window (a small single-tab window for links opened from other apps) that moves the page into a regular Brave window">
         Move this page to your Brave window
       </message>
