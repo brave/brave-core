@@ -117,7 +117,10 @@ extension BraveSyncAPI {
       syncProfileService.userSelectedTypes.update(with: .TABS)
     }
 
-    if Preferences.Chromium.syncSavedTabGroupsEnabled.value {
+    // Not registered while tab groups are off. SetSelectedTypes aborts on it.
+    if Preferences.Chromium.syncSavedTabGroupsEnabled.value,
+      FeatureList.kTabGroupsEnabled.enabled
+    {
       syncProfileService.userSelectedTypes.update(with: .SAVED_TAB_GROUPS)
     }
   }

@@ -3042,6 +3042,13 @@ extension Strings {
     value: "Saved Tab Groups",
     comment: "Title for the saved tab groups sync setting"
   )
+  public static let automaticallyOpenTabGroupsMenuItem = NSLocalizedString(
+    "AutomaticallyOpenTabGroupsMenuItem",
+    tableName: "BraveShared",
+    bundle: .module,
+    value: "Automatically open tab groups from other devices",
+    comment: "Title for the setting to automatically open tab groups from other devices."
+  )
   public static let openExternalAppURLGenericTitle = NSLocalizedString(
     "ExternalAppURLAlertTitle",
     tableName: "BraveShared",

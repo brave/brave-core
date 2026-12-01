@@ -162,8 +162,7 @@ BraveTabGroupSyncDelegate::CreateScopedLocalObserverPauser() {
 
 void BraveTabGroupSyncDelegate::CreateLocalTabGroup(
     const tab_groups::SavedTabGroup& tab_group) {
-  // The setting defaults off and has no switch in this branch, so a remote
-  // group stays closed until it is turned on.
+  // The setting defaults off, so a remote group stays closed until it is on.
   if (!pref_service_ ||
       !pref_service_->GetBoolean(prefs::kAutomaticallyOpenTabGroupsEnabled)) {
     return;
