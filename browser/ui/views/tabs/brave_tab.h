@@ -224,6 +224,10 @@ class BraveTab : public Tab
 
   void PaintDuplicateShimmer(gfx::Canvas* canvas) const;
 
+  // Returns how many times the duplicate highlight circles the tab, which
+  // depends on the tab strip orientation.
+  int GetDuplicateHighlightLaps() const;
+
 #if BUILDFLAG(ENABLE_CONTAINERS)
   // Starts observing container list changes if not already observing.
   void MaybeObserveContainerChanges();
@@ -246,6 +250,8 @@ class BraveTab : public Tab
   raw_ptr<SmallAccentIconView> small_accent_icon_view_ = nullptr;  // not owned
 
   gfx::LinearAnimation duplicate_shimmer_animation_{this};
+  // Laps of the duplicate highlight that's playing, set when it starts.
+  int duplicate_highlight_laps_ = 1;
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
   base::ScopedObservation<containers::ContainersService,

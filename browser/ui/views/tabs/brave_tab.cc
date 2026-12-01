@@ -76,7 +76,10 @@ namespace {
 constexpr int kSmallAccentSize = 16;
 
 // The duplicate highlight: a light that circles the tab outline.
-constexpr double kDuplicateHighlightLaps = 1.5;
+// Horizontal tabs are short and wide, so the light needs more laps to read as
+// circling; vertical tabs are tall enough for one.
+constexpr int kDuplicateHighlightHorizontalLaps = 2;
+constexpr int kDuplicateHighlightVerticalLaps = 1;
 constexpr base::TimeDelta kDuplicateHighlightLapDuration =
     base::Milliseconds(800);
 constexpr float kDuplicateHighlightThickness = 1.5f;
@@ -222,9 +225,6 @@ END_METADATA
 
 BraveTab::BraveTab(tabs::TabHandle handle, TabSlotController* controller)
     : Tab(handle, controller) {
-  duplicate_shimmer_animation_.SetDuration(kDuplicateHighlightLapDuration *
-                                           kDuplicateHighlightLaps);
-
   if (base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {
     InitTreeToggleButton();
   }
@@ -292,7 +292,20 @@ void BraveTab::AnimationProgressed(const gfx::Animation* animation) {
 
 void BraveTab::PlayDuplicateShimmer() {
   duplicate_shimmer_animation_.Stop();
+  // Fixed for the whole animation so that it doesn't jump if the tab strip
+  // orientation changes mid-way.
+  duplicate_highlight_laps_ = GetDuplicateHighlightLaps();
+  duplicate_shimmer_animation_.SetDuration(kDuplicateHighlightLapDuration *
+                                           duplicate_highlight_laps_);
   duplicate_shimmer_animation_.Start();
+}
+
+int BraveTab::GetDuplicateHighlightLaps() const {
+  auto* vtc =
+      VerticalTabController::From(controller()->GetBrowserWindowInterface());
+  return vtc && vtc->ShouldShowBraveVerticalTabs()
+             ? kDuplicateHighlightVerticalLaps
+             : kDuplicateHighlightHorizontalLaps;
 }
 
 bool BraveTab::IsDuplicateShimmerPlaying() const {
@@ -358,7 +371,7 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
   // the whole animation, followed by a tail that fades to nothing.
   const double laps =
       gfx::Tween::CalculateValue(gfx::Tween::EASE_IN_OUT, value) *
-      kDuplicateHighlightLaps;
+      duplicate_highlight_laps_;
   const float head = length * static_cast<float>(laps - std::floor(laps));
   const float tail_length = length * kDuplicateHighlightTailFraction;
 
