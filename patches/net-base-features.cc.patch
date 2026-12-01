@@ -1,5 +1,5 @@
 diff --git a/net/base/features.cc b/net/base/features.cc
-index f49ce7e45a43c8ba10f342d74af772feaa0393f2..43fd1aaf2a6b10b40bdc75fa32ead4328fb3fbcc 100644
+index 93e5bcaf60d2d679225254280205a64b3f664b4b..6e9b4429b8f01314b523cb3496c24e19acde2e36 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
 @@ -264,8 +264,8 @@ BASE_FEATURE(kSplitCacheByNetworkIsolationKey,
@@ -13,12 +13,3 @@ index f49ce7e45a43c8ba10f342d74af772feaa0393f2..43fd1aaf2a6b10b40bdc75fa32ead432
  
  BASE_FEATURE(kSplitHostCacheByNetworkAnonymizationKey,
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -842,7 +842,7 @@ BASE_FEATURE(kRestrictAbusePorts, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kRestrictAbusePortsOnLocalhost, base::FEATURE_ENABLED_BY_DEFAULT);
- 
--BASE_FEATURE(kTLSTrustAnchorIDs, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kTLSTrustAnchorIDs, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kNonMtcTrustAnchorIDs, base::FEATURE_ENABLED_BY_DEFAULT);
- 

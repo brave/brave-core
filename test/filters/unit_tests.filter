@@ -1253,10 +1253,6 @@
 -SaasUsageNavigationObserverTest.DoNotReportFencedFrameNavigation
 -StorageAccessAPITabHelperTest.OnFrameReceivedUserActivation_FencedFrame
 
-# These tests fail because we disable `net::features::kTLSTrustAnchorIDs`.
--SSLConfigServiceManagerTest.PrefsPreservedAfterTrustAnchorIDsUpdated
--SSLConfigServiceManagerTest.TrustAnchorIDsAfterPrefChange
-
 # #profile-avatar-metrics-stubbed
 # These tests fail because we stub out the metrics in LogProfileAvatar as it
 # calls NOTREACHED() if it encounters an unknown icon index.
