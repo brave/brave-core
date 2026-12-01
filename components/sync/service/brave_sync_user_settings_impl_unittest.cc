@@ -75,7 +75,11 @@ class MockDelegate : public SyncUserSettingsImpl::Delegate {
   MOCK_METHOD(void,
               IsTrustedVaultEnrollmentPossible,
               (base::OnceCallback<void(bool)>),
-              (const override));
+              (override));
+  MOCK_METHOD(void,
+              EnrollInTrustedVault,
+              (base::OnceCallback<void(bool)>),
+              (override));
   MOCK_METHOD(SyncPrefs::SyncAccountState,
               GetSyncAccountStateForPrefs,
               (),
