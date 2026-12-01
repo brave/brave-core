@@ -333,7 +333,7 @@ public class AppearancePreferences extends AppearanceSettingsFragment
             shouldRelaunch = true;
         } else if (PREF_SHOW_BRAVE_REWARDS_ICON.equals(key)) {
             ChromeSharedPreferences.getInstance()
-                    .writeBoolean(PREF_SHOW_BRAVE_REWARDS_ICON, !(boolean) newValue);
+                    .writeBoolean(PREF_SHOW_BRAVE_REWARDS_ICON, (boolean) newValue);
             shouldRelaunch = true;
         } else if (PREF_BRAVE_NIGHT_MODE_ENABLED.equals(key)) {
             BraveFeatureUtil.enableFeature(
