@@ -336,6 +336,10 @@ public class BraveAutofillViewStructureParser {
             int top,
             int windowWidth,
             int windowHeight) {
+        // Android renders nothing below a hidden view, so neither is any descendant fillable.
+        if (node.getVisibility() != View.VISIBLE) {
+            return;
+        }
         int nodeLeft = left + node.getLeft();
         int nodeTop = top + node.getTop();
         if (isNodeVisible(node, nodeLeft, nodeTop, windowWidth, windowHeight)) {
@@ -363,6 +367,9 @@ public class BraveAutofillViewStructureParser {
             int top,
             int windowWidth,
             int windowHeight) {
+        if (node.getVisibility() != View.VISIBLE) {
+            return;
+        }
         int nodeLeft = left + node.getLeft();
         int nodeTop = top + node.getTop();
         if (isNodeVisible(node, nodeLeft, nodeTop, windowWidth, windowHeight)) {
