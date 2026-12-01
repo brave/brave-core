@@ -8,8 +8,11 @@
 
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "chrome/browser/ui/views/tabs/browser_tab_strip_controller.h"
+
+class DuplicateTabShimmerController;
 
 namespace tabs {
 class TabInterface;
@@ -85,6 +88,12 @@ class BraveBrowserTabStripController : public BrowserTabStripController {
   bool ShouldShowTreeTabs();
 
   void ExpandAllCollapsedAncestors(const tree_tab::TreeTabNodeId& id);
+
+  // Plays the duplicate shimmer on the visible views of |tabs|.
+  void ShimmerDuplicateTabs(const std::vector<tabs::TabInterface*>& tabs);
+
+  std::unique_ptr<DuplicateTabShimmerController>
+      duplicate_tab_shimmer_controller_;
 
   // Set to the resolved model index right after SelectTab() expands a
   // tree-tab parent's subtree selection on a mouse press, and consumed (read

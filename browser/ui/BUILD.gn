@@ -746,6 +746,8 @@ source_set("ui") {
       "views/tabs/dragging/dragging_tabs_session.h",
       "views/tabs/dragging/tab_drag_controller.cc",
       "views/tabs/dragging/tab_drag_controller.h",
+      "views/tabs/duplicate_tab_shimmer_controller.cc",
+      "views/tabs/duplicate_tab_shimmer_controller.h",
       "views/tabs/shared_pinned_tab_dummy_view_views.cc",
       "views/tabs/shared_pinned_tab_dummy_view_views.h",
       "views/tabs/vertical_tab_utils.cc",

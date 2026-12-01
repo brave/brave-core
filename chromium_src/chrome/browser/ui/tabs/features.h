@@ -32,6 +32,9 @@ BASE_DECLARE_FEATURE(kBraveScrollableTabStrip);
 
 BASE_DECLARE_FEATURE(kBraveBringAllTabsToThisWindow);
 
+// Briefly shimmers existing tabs that duplicate a newly opened tab.
+BASE_DECLARE_FEATURE(kBraveDuplicateTabShimmer);
+
 bool HorizontalTabsUpdateEnabled();
 
 bool IsUpstreamVerticalTabsForceEnabled();

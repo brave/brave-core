@@ -12,6 +12,8 @@
 #include <utility>
 #include <vector>
 
+#include "base/feature_list.h"
+#include "base/functional/bind.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -20,6 +22,7 @@
 #include "brave/browser/ui/tabs/tree_tab_model.h"
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip.h"
+#include "brave/browser/ui/views/tabs/duplicate_tab_shimmer_controller.h"
 #include "brave/components/tabs/public/tree_tab_node.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/defaults.h"
@@ -44,9 +47,40 @@
 BraveBrowserTabStripController::BraveBrowserTabStripController(
     TabStripModel* model,
     BrowserView* browser_view)
-    : BrowserTabStripController(model, browser_view) {}
+    : BrowserTabStripController(model, browser_view) {
+  if (base::FeatureList::IsEnabled(tabs::kBraveDuplicateTabShimmer)) {
+    duplicate_tab_shimmer_controller_ =
+        std::make_unique<DuplicateTabShimmerController>(
+            model, base::BindRepeating(
+                       &BraveBrowserTabStripController::ShimmerDuplicateTabs,
+                       base::Unretained(this)));
+  }
+}
 
 BraveBrowserTabStripController::~BraveBrowserTabStripController() = default;
+
+void BraveBrowserTabStripController::ShimmerDuplicateTabs(
+    const std::vector<tabs::TabInterface*>& tabs) {
+  if (!tabstrip_ ||
+      !brave_tabs::IsDuplicateTabShimmerEnabled(
+          GetBrowserWindowInterface()->GetProfile()->GetPrefs())) {
+    return;
+  }
+
+  for (tabs::TabInterface* tab : tabs) {
+    const int index = model_->GetIndexOfTab(tab);
+    if (index == TabStripModel::kNoTab || index >= tabstrip_->GetTabCount()) {
+      continue;
+    }
+
+    // Skip tabs the user can't see, e.g. in a collapsed group or tree.
+    auto* tab_view = static_cast<BraveTab*>(tabstrip_->tab_at(index));
+    if (!tab_view->IsDrawn() || tab_view->closing()) {
+      continue;
+    }
+    tab_view->PlayDuplicateShimmer();
+  }
+}
 
 int BraveBrowserTabStripController::GetTreeHeight(
     const tree_tab::TreeTabNodeId& id) const {

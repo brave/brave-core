@@ -8,6 +8,7 @@
 #include <algorithm>
 
 #include "base/test/scoped_feature_list.h"
+#include "base/time/time.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip_layout_helper.h"
 #include "brave/browser/ui/views/tabs/mock_browser_window_interface_with_vertical_tab_controller.h"
@@ -29,8 +30,11 @@
 #include "components/tabs/public/mock_tab_interface.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkPath.h"
 #include "third_party/skia/include/core/SkRegion.h"
+#include "ui/gfx/animation/animation_test_api.h"
+#include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/gfx/favicon_size.h"
 #include "ui/gfx/geometry/insets.h"
@@ -77,6 +81,34 @@ class BraveTabTest : public ChromeViewsTestBase {
     EXPECT_EQ(left_inset, tab->GetInsets().left());
   }
 
+  // Paints the duplicate highlight of |tab| onto a transparent bitmap.
+  SkBitmap PaintDuplicateHighlight(BraveTab* tab) {
+    gfx::Canvas canvas(tab->size(), /*image_scale=*/1.0f, /*is_opaque=*/false);
+    tab->PaintDuplicateShimmer(&canvas);
+    return canvas.GetBitmap();
+  }
+
+  // Returns the highest alpha painted by the duplicate highlight over |tab|.
+  int GetMaxDuplicateHighlightAlpha(BraveTab* tab) {
+    const SkBitmap bitmap = PaintDuplicateHighlight(tab);
+    int max_alpha = 0;
+    for (int y = 0; y < bitmap.height(); ++y) {
+      for (int x = 0; x < bitmap.width(); ++x) {
+        max_alpha = std::max(
+            max_alpha, static_cast<int>(SkColorGetA(bitmap.getColor(x, y))));
+      }
+    }
+    return max_alpha;
+  }
+
+  // Returns the alpha painted by the duplicate highlight at the center of
+  // |tab|, which an outline must leave untouched.
+  int GetDuplicateHighlightCenterAlpha(BraveTab* tab) {
+    const SkBitmap bitmap = PaintDuplicateHighlight(tab);
+    return SkColorGetA(
+        bitmap.getColor(bitmap.width() / 2, bitmap.height() / 2));
+  }
+
   void TestIconVisibilityAcrossWidths(
       MockTabSlotController& tab_slot_controller,
       int tab_handle_id,
@@ -118,6 +150,82 @@ class BraveTabTest : public ChromeViewsTestBase {
     }
   }
 };
+
+TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
+  FakeTabSlotController tab_slot_controller;
+  auto widget = CreateTestWidget(views::Widget::InitParams::CLIENT_OWNS_WIDGET);
+  auto* tab = widget->SetContentsView(
+      std::make_unique<BraveTab>(tabs::TabHandle(1), &tab_slot_controller));
+  tab->SetBoundsRect({0, 0, 240, 40});
+  views::test::RunScheduledLayout(tab);
+
+  EXPECT_FALSE(tab->IsDuplicateShimmerPlaying());
+
+  auto& animation = tab->duplicate_shimmer_animation_for_test();
+  gfx::AnimationTestApi animation_api(&animation);
+  const base::TimeTicks start = base::TimeTicks::Now();
+
+  tab->PlayDuplicateShimmer();
+  animation_api.SetStartTime(start);
+  EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
+
+  // Nothing is painted until it fades in.
+  animation_api.Step(start);
+  EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
+
+  // While the light circles the tab, only the outline is painted.
+  for (double value : {0.25, 0.5, 0.75}) {
+    animation.SetCurrentValue(value);
+    EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
+    EXPECT_GT(GetMaxDuplicateHighlightAlpha(tab), 0) << value;
+    EXPECT_EQ(0, GetDuplicateHighlightCenterAlpha(tab)) << value;
+  }
+
+  // It has faded out by the end.
+  animation.SetCurrentValue(1.0);
+  EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
+
+  animation_api.Step(start + base::Seconds(10));
+  EXPECT_FALSE(tab->IsDuplicateShimmerPlaying());
+
+  // Playing again restarts it.
+  tab->PlayDuplicateShimmer();
+  EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
+  animation.End();
+  EXPECT_FALSE(tab->IsDuplicateShimmerPlaying());
+}
+
+TEST_F(BraveTabTest, DuplicateHighlightFadesOutlineWithReducedMotion) {
+  auto reduced_motion =
+      gfx::AnimationTestApi::SetPrefersReducedMotionForTesting(true);
+
+  FakeTabSlotController tab_slot_controller;
+  auto widget = CreateTestWidget(views::Widget::InitParams::CLIENT_OWNS_WIDGET);
+  auto* tab = widget->SetContentsView(
+      std::make_unique<BraveTab>(tabs::TabHandle(1), &tab_slot_controller));
+  tab->SetBoundsRect({0, 0, 240, 40});
+  views::test::RunScheduledLayout(tab);
+
+  auto& animation = tab->duplicate_shimmer_animation_for_test();
+  gfx::AnimationTestApi animation_api(&animation);
+  const base::TimeTicks start = base::TimeTicks::Now();
+
+  tab->PlayDuplicateShimmer();
+  animation_api.SetStartTime(start);
+
+  animation_api.Step(start);
+  EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
+
+  animation.SetCurrentValue(0.5);
+  EXPECT_GT(GetMaxDuplicateHighlightAlpha(tab), 0);
+  EXPECT_EQ(0, GetDuplicateHighlightCenterAlpha(tab));
+
+  animation.SetCurrentValue(1.0);
+  EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
+
+  animation_api.Step(start + base::Seconds(10));
+  EXPECT_FALSE(tab->IsDuplicateShimmerPlaying());
+}
 
 TEST_F(BraveTabTest, ExtraPaddingLayoutTest) {
   FakeTabSlotController tab_slot_controller;

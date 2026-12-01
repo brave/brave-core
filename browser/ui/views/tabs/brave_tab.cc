@@ -6,6 +6,7 @@
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 
 #include <algorithm>
+#include <cmath>
 #include <initializer_list>
 #include <optional>
 #include <utility>
@@ -14,6 +15,8 @@
 #include "base/feature_list.h"
 #include "base/numerics/safe_conversions.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/time/time.h"
+#include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/browser/ui/containers/container_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -34,10 +37,15 @@
 #include "chrome/browser/ui/views/tabs/tab/tab_icon.h"
 #include "chrome/browser/ui/views/tabs/tab_slot_controller.h"
 #include "components/vector_icons/vector_icons.h"
+#include "third_party/skia/include/core/SkPathBuilder.h"
+#include "third_party/skia/include/core/SkPathMeasure.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
+#include "ui/color/color_provider.h"
 #include "ui/compositor/compositor.h"
 #include "ui/compositor/layer.h"
+#include "ui/compositor/paint_recorder.h"
+#include "ui/gfx/animation/tween.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/favicon_size.h"
@@ -50,6 +58,7 @@
 #include "ui/views/bubble/bubble_border.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/label.h"
+#include "ui/views/paint_info.h"
 #include "ui/views/view_class_properties.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -65,6 +74,18 @@
 namespace {
 
 constexpr int kSmallAccentSize = 16;
+
+// The duplicate highlight: a light that circles the tab outline.
+constexpr int kDuplicateHighlightLaps = 2;
+constexpr base::TimeDelta kDuplicateHighlightLapDuration =
+    base::Milliseconds(800);
+constexpr float kDuplicateHighlightThickness = 1.5f;
+// Fraction of the outline covered by the light's fading tail.
+constexpr float kDuplicateHighlightTailFraction = 0.35f;
+constexpr int kDuplicateHighlightTailSegments = 16;
+// Fractions of the animation spent fading in and out.
+constexpr double kDuplicateHighlightFadeIn = 0.1;
+constexpr double kDuplicateHighlightFadeOut = 0.3;
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 std::optional<containers::ContainerModel> GetContainerModelForTab(
@@ -201,6 +222,9 @@ END_METADATA
 
 BraveTab::BraveTab(tabs::TabHandle handle, TabSlotController* controller)
     : Tab(handle, controller) {
+  duplicate_shimmer_animation_.SetDuration(kDuplicateHighlightLapDuration *
+                                           kDuplicateHighlightLaps);
+
   if (base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {
     InitTreeToggleButton();
   }
@@ -233,6 +257,138 @@ bool BraveTab::IsHovering() const {
   // Upstream gives true when the tab is in split tab and another tab is
   // hovered. But, we only want to show hover effect for currently hovered tab.
   return mouse_hovered_;
+}
+
+void BraveTab::PaintChildren(const views::PaintInfo& info) {
+  Tab::PaintChildren(info);
+
+  if (!duplicate_shimmer_animation_.is_animating()) {
+    return;
+  }
+
+  // Paint over the children so the outline isn't covered by them.
+  ui::PaintRecorder recorder(info.context(), info.paint_recording_size(),
+                             info.paint_recording_scale_x(),
+                             info.paint_recording_scale_y(),
+                             /*cache=*/nullptr);
+  PaintDuplicateShimmer(recorder.canvas());
+}
+
+void BraveTab::AnimationEnded(const gfx::Animation* animation) {
+  if (animation == &duplicate_shimmer_animation_) {
+    SchedulePaint();
+    return;
+  }
+  Tab::AnimationEnded(animation);
+}
+
+void BraveTab::AnimationProgressed(const gfx::Animation* animation) {
+  if (animation == &duplicate_shimmer_animation_) {
+    SchedulePaint();
+    return;
+  }
+  Tab::AnimationProgressed(animation);
+}
+
+void BraveTab::PlayDuplicateShimmer() {
+  duplicate_shimmer_animation_.Stop();
+  duplicate_shimmer_animation_.Start();
+}
+
+bool BraveTab::IsDuplicateShimmerPlaying() const {
+  return duplicate_shimmer_animation_.is_animating();
+}
+
+void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
+  const ui::ColorProvider* color_provider = GetColorProvider();
+  if (!color_provider) {
+    return;
+  }
+
+  // Fades in quickly, then fades out while the light finishes its last lap.
+  const double value = duplicate_shimmer_animation_.GetCurrentValue();
+  const double envelope =
+      std::clamp(std::min(value / kDuplicateHighlightFadeIn,
+                          (1.0 - value) / kDuplicateHighlightFadeOut),
+                 0.0, 1.0);
+  if (envelope <= 0) {
+    return;
+  }
+
+  gfx::ScopedCanvas scoped_canvas(canvas);
+  const float scale = canvas->UndoDeviceScaleFactor();
+  const SkPath path =
+      tab_style_views()->GetPath(TabStyle::PathType::kHighlight, scale, {});
+  if (path.isEmpty()) {
+    return;
+  }
+
+  // Clip to the tab shape and double the stroke width so the outline is drawn
+  // only on the inside of the tab's edge.
+  canvas->ClipPath(path, /*do_anti_alias=*/true);
+  cc::PaintFlags flags;
+  flags.setAntiAlias(true);
+  flags.setStyle(cc::PaintFlags::kStroke_Style);
+  flags.setStrokeWidth(kDuplicateHighlightThickness * scale * 2);
+
+  const SkColor color =
+      color_provider->GetColor(kColorBraveTabDuplicateShimmer);
+  auto with_opacity = [color](double opacity) {
+    return SkColorSetA(color, static_cast<U8CPU>(SkColorGetA(color) * opacity));
+  };
+
+  const bool reduced_motion = gfx::Animation::PrefersReducedMotion();
+
+  // A faint outline around the whole tab, so the tab reads as highlighted
+  // while the light circles it. With reduced motion, this outline is the only
+  // thing shown and simply fades in and out.
+  flags.setColor(with_opacity(envelope * (reduced_motion ? 0.8 : 0.3)));
+  canvas->DrawPath(path, flags);
+  if (reduced_motion) {
+    return;
+  }
+
+  SkPathMeasure measure(path, /*forceClosed=*/true);
+  const float length = measure.getLength();
+  if (length <= 0) {
+    return;
+  }
+
+  // The head of the light travels around the outline, easing in and out over
+  // the whole animation, followed by a tail that fades to nothing.
+  const double laps =
+      gfx::Tween::CalculateValue(gfx::Tween::EASE_IN_OUT, value) *
+      kDuplicateHighlightLaps;
+  const float head = length * static_cast<float>(laps - std::floor(laps));
+  const float tail_length = length * kDuplicateHighlightTailFraction;
+
+  for (int i = 0; i < kDuplicateHighlightTailSegments; ++i) {
+    const float segment_end =
+        head - tail_length * i / kDuplicateHighlightTailSegments;
+    const float segment_start =
+        head - tail_length * (i + 1) / kDuplicateHighlightTailSegments;
+
+    // Normalize into [0, length), splitting the segment where it wraps past
+    // the start of the outline.
+    SkPathBuilder segment;
+    auto add_segment = [&](float from, float to) {
+      measure.getSegment(from, to, &segment, /*startWithMoveTo=*/true);
+    };
+    const float start =
+        segment_start < 0 ? segment_start + length : segment_start;
+    const float end = segment_end < 0 ? segment_end + length : segment_end;
+    if (start <= end) {
+      add_segment(start, end);
+    } else {
+      add_segment(start, length);
+      add_segment(0, end);
+    }
+
+    const double opacity =
+        1.0 - static_cast<double>(i) / kDuplicateHighlightTailSegments;
+    flags.setColor(with_opacity(envelope * opacity));
+    canvas->DrawPath(segment.detach(), flags);
+  }
 }
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
