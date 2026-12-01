@@ -11,6 +11,7 @@ import argparse
 import ast
 from collections.abc import Iterator, KeysView, Mapping
 from dataclasses import dataclass, field
+import difflib
 import hashlib
 import itertools
 import logging
@@ -5036,12 +5037,14 @@ _GN_EDIT_INPUT_SCHEMA = {
 }
 
 # A `gn edit` op: the two arguments `gn edit` takes, as templates over the op's
-# declared `inputs`.
+# declared `inputs`. `additive` marks an op that only adds to the build file,
+# so an edit that takes anything out of it is refused.
 _GN_EDIT_SCHEMA = {
     'description': _NON_EMPTY_STR,
     'inputs': [_GN_EDIT_INPUT_SCHEMA],
     'pattern': _NON_EMPTY_STR,
     'command': _NON_EMPTY_STR,
+    schema.Optional('additive'): bool,
 }
 
 # Top-level schema for rewriters.pyl.
@@ -6281,13 +6284,52 @@ class GnEditSandbox:
         self._tempdir = None
         self._build_file = None
 
-    def run(self, *, command: str, pattern: str) -> GnEditOutcome:
+    # What a build file is made of, for telling whether an edit took anything
+    # out of it whatever the layout: a string, a comment, a name or number, or
+    # any other character on its own.
+    _TOKEN: Final = re.compile(
+        r'"(?:\\.|[^"\\])*"|#[^\n]*|[A-Za-z_][\w.]*|\d+|\S'
+    )
+
+    def _removed_by(self, contents: str) -> list[str]:
+        """The tokens the edit that produced `contents` took out of the file.
+
+        The edit is compared with the original as `gn format` writes it, which
+        sorts a list and spreads out a one-line one, as `gn edit` does when it
+        adds to either, so only a value that has gone from where it was counts.
+        Commas are left out: a list gains them as it grows.
+        """
+        try:
+            formatted = terminal.run(
+                [GN_BIN, 'format', '--stdin'],
+                cwd=_BRAVE_CORE_DIR,
+                stdin=self._contents,
+            ).stdout
+        except subprocess.CalledProcessError as e:
+            detail = ((e.stdout or '') + (e.stderr or '')).strip()
+            raise GnEditError(
+                f'gn format failed ({e.returncode}): {detail}'
+            ) from e
+        before = self._TOKEN.findall(formatted)
+        after = self._TOKEN.findall(contents)
+        removed = []
+        for tag, start, end, _, _ in difflib.SequenceMatcher(
+            None, before, after, autojunk=False
+        ).get_opcodes():
+            if tag in ('delete', 'replace'):
+                removed += [t for t in before[start:end] if t != ',']
+        return removed
+
+    def run(
+        self, *, command: str, pattern: str, additive: bool = False
+    ) -> GnEditOutcome:
         """Run `gn edit <command> <pattern>` and report what it did.
 
         Raises `GnEditError` when gn refuses the edit, which covers both a
         malformed command and a pattern matching no target, either way an error
-        in the plaster that named it, and when gn leaves a note in place of the
-        edit (see `_AMBIGUITY_NOTE`).
+        in the plaster that named it, when gn leaves a note in place of the
+        edit (see `_AMBIGUITY_NOTE`), and when an `additive` edit takes
+        something out of the file.
         """
         assert self._build_file is not None
         root = self._build_file.parent
@@ -6318,6 +6360,15 @@ class GnEditSandbox:
                 'gn edit left a note rather than editing, which it does where '
                 'the attribute is conditional; that edit has to be made by '
                 'hand'
+            )
+        removed = self._removed_by(contents) if additive else []
+        if removed:
+            raise GnEditError(
+                f'gn edit took {", ".join(removed)} out of the file instead of '
+                f'only adding, which it does for a value the target already '
+                f'adds under a condition, moving it out of that condition; add '
+                f'the value with `add_literal_to_list`, naming that condition '
+                f'with `conditional:`, or drop the entry'
             )
         return GnEditOutcome(
             contents=contents, changed=contents != self._contents
@@ -6357,6 +6408,7 @@ class GnEditEngine:
             outcome = sandbox.run(
                 command=spec['command'].format(**inputs),
                 pattern=spec['pattern'].format(**inputs),
+                additive=spec.get('additive', False),
             )
         self._source = outcome.contents
         return outcome

@@ -12046,6 +12046,62 @@ class GnEditSandboxTest(unittest.TestCase):
         self.assertTrue(outcome.changed)
         self.assertIn('"//brave/a"', outcome.contents)
 
+    @staticmethod
+    def _add(contents: str, value: str) -> plaster.GnEditOutcome:
+        """An additive `add deps <value>` to target `t`."""
+        with plaster.GnEditSandbox(contents) as sandbox:
+            return sandbox.run(
+                command=f'add deps {value}', pattern='//:t', additive=True
+            )
+
+    def test_an_additive_edit_refuses_a_value_moved_out_of_a_condition(self):
+        with self.assertRaises(plaster.GnEditError) as cm:
+            self._add(
+                'source_set("t") {\n'
+                '  deps = [ "//base" ]\n'
+                '  if (enable_ntp) {\n'
+                '    deps += [ "//components/search" ]\n'
+                '  }\n'
+                '}\n',
+                '//components/search',
+            )
+        self.assertIn('"//components/search"', str(cm.exception))
+        self.assertIn('add_literal_to_list', str(cm.exception))
+
+    def test_an_additive_edit_refuses_a_move_that_leaves_other_values(self):
+        with self.assertRaises(plaster.GnEditError):
+            self._add(
+                'source_set("t") {\n'
+                '  deps = [\n    "//base",\n  ]\n'
+                '  if (enable_ntp) {\n'
+                '    deps += [\n      "//components/search",\n      "//other",\n    ]\n'
+                '  }\n'
+                '}\n',
+                '//components/search',
+            )
+
+    def test_an_additive_edit_allows_what_gn_format_would_change(self):
+        for name, contents in (
+            ('unsorted', 'source_set("t") {\n  deps = [ "//z", "//a" ]\n}\n'),
+            ('one line', 'source_set("t") {\n  deps = [ "//a" ]\n}\n'),
+            (
+                'multiple lines',
+                'source_set("t") {\n  deps = [\n    "//z",\n    "//a",\n  ]\n}\n',
+            ),
+            ('no list yet', 'source_set("t") {\n  sources = [ "a.cc" ]\n}\n'),
+        ):
+            with self.subTest(name):
+                outcome = self._add(contents, '//m')
+                self.assertTrue(outcome.changed)
+                self.assertIn('"//m"', outcome.contents)
+
+    def test_an_edit_that_is_not_additive_may_remove(self):
+        with plaster.GnEditSandbox(
+            'source_set("t") {\n  deps = [\n    "//a",\n    "//b",\n  ]\n}\n'
+        ) as sandbox:
+            outcome = sandbox.run(command='remove deps //a', pattern='//:t')
+        self.assertNotIn('"//a"', outcome.contents)
+
 
 class GnEditEngineTest(unittest.TestCase):
     """Behavioural tests for `GnEditEngine.run`, against synthetic specs."""
@@ -12504,8 +12560,9 @@ class GnEditRewriterTest(unittest.TestCase):
                 count=1,
                 description='d',
             )
-        self.assertEqual(len(calls), 1)
-        self.assertIn('add deps //brave/a //brave/b', calls[0])
+        edits = [call for call in calls if 'edit' in call]
+        self.assertEqual(len(edits), 1)
+        self.assertIn('add deps //brave/a //brave/b', edits[0])
 
     def test_apply_quotes_a_value_needing_it(self):
         calls = []
@@ -12806,6 +12863,25 @@ class GnEditDispatchTest(unittest.TestCase):
                 '      values: //brave/a\n',
             )
         self.assertIn('Target(s) not found', str(cm.exception))
+
+    def test_a_value_the_target_adds_under_a_condition_fails_the_apply(self):
+        with self.assertRaises(plaster.PlasterApplyError) as cm:
+            self._apply(
+                'BUILD.gn',
+                'source_set("browser") {\n'
+                '  deps = [ "//base" ]\n'
+                '  if (enable_ntp) {\n'
+                '    deps += [ "//components/search" ]\n'
+                '  }\n'
+                '}\n',
+                'substitutions:\n'
+                '  - description: Depend on search.\n'
+                '    insert_into_list:\n'
+                '      target: browser\n'
+                '      list_name: deps\n'
+                '      values: //components/search\n',
+            )
+        self.assertIn('add_literal_to_list', str(cm.exception))
 
     def test_a_count_is_rejected_for_a_gn_target(self):
         with self.assertRaises(ValueError) as cm:
