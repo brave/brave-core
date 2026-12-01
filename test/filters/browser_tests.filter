@@ -3132,15 +3132,6 @@
 # instead of the HTTPS URL. https://github.com/brave/brave-browser/issues/56511
 -HttpsUpgradesSafeBrowsingTest.SafeBrowsingBlock_ShouldNotTriggerHFM
 
-# These tests fail because we disable `net::features::kTLSTrustAnchorIDs`. The
-# /1 (kVerifyMTCs=true) variants expect the server to select certs by TAI, which
-# no longer happens; the /0 variants pass because they already expect the no-TAI
-# fallback behavior.
--PKIMetadataComponentChromeRootStoreMtcMetadataTest.EndToEnd/1
--PKIMetadataComponentChromeRootStoreMtcMetadataTest.Revocation/1
--PKIMetadataComponentChromeRootStoreUpdateTest.NewNetworkContextAfterUpdatingTrustAnchorIDs
--PKIMetadataComponentChromeRootStoreUpdateTest.UpdateTrustAnchorIDs
-
 # #no-avatar-promos
 # These tests expect avatar button promos, which Brave never computes.
 -AvatarToolbarButtonPromoBrowserTest.*
