@@ -40,3 +40,7 @@ NSString* const kFingerprintingBlockedPrefName =
 
 NSString* const kBandwidthSavedBytesPrefName =
     base::SysUTF8ToNSString(brave_perf_predictor::prefs::kBandwidthSavedBytes);
+
+// Opens tab groups that arrive from sync. Off until the user turns it on.
+NSString* const kAutomaticallyOpenTabGroupsEnabled =
+    base::SysUTF8ToNSString(prefs::kAutomaticallyOpenTabGroupsEnabled);
