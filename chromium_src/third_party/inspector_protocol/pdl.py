@@ -88,7 +88,7 @@ def _merge_protocol(protocol, file_name, map_binary_to_string, source_set):
     )
     if not os.path.exists(chromium_src_file):
         return
-    with open(chromium_src_file, "r") as input_file:
+    with open(chromium_src_file, "r", encoding="utf-8") as input_file:
         extended_protocol = _original_parse(
             input_file.read(),
             chromium_src_file,

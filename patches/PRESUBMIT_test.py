@@ -3,7 +3,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import pathlib
+import sys
 import unittest
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1] / 'script'))
+
 import brave_chromium_utils
 
 # pylint: disable=import-error,no-member

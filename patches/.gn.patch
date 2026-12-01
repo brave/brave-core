@@ -1,5 +1,5 @@
 diff --git a/.gn b/.gn
-index 434b4adbfd6dfc4b71d2fa105e50a75bd497943c..5f979710cce394a1426d48d14fdf920d78e6fef6 100644
+index 434b4adbfd6dfc4b71d2fa105e50a75bd497943c..897e1ca9a4a8aec148d72376b60992c772de55db 100644
 --- a/.gn
 +++ b/.gn
 @@ -2,12 +2,15 @@
@@ -18,15 +18,6 @@ index 434b4adbfd6dfc4b71d2fa105e50a75bd497943c..5f979710cce394a1426d48d14fdf920d
  
  # The location of the build configuration file.
  buildconfig = "//build/config/BUILDCONFIG.gn"
-@@ -18,7 +21,7 @@ buildconfig = "//build/config/BUILDCONFIG.gn"
- # LINT.IfChange(script_executable)
- script_executable = [
-   "//third_party/cpython3/host/bin/python3",
--  "-ES",
-+  "-S",
- ]
- 
- # LINT.ThenChange(//build/config/siso/platform.star:python_bin)
 @@ -203,3 +206,4 @@ expand_directory_allowlist =
  allow_circular_includes_from_allowlist =
      allow_circular_includes_from_untriaged + project_bedrock_circular_includes +

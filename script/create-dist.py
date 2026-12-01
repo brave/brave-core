@@ -6,15 +6,13 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import optparse
+import pathlib
 import sys
-import os
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'build'))
+
 import gn_helpers
 from lib.util import scoped_cwd, make_zip, make_7z
-
-
-sys.path.append(
-    os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, "build")
-)
 
 
 def main():
