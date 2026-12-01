@@ -1209,6 +1209,7 @@ static_library("internal") {
     "//base",
     "//base:i18n",
     "//brave/components/brave_ads/core/browser/service",
+    "//brave/components/brave_recap/common",
     "//brave/components/brave_rewards/core",
     "//brave/components/brave_search/common",
     "//brave/components/challenge_bypass_ristretto",
