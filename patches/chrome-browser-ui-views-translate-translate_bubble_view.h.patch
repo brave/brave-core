@@ -1,0 +1,64 @@
+diff --git a/chrome/browser/ui/views/translate/translate_bubble_view.h b/chrome/browser/ui/views/translate/translate_bubble_view.h
+index 5f50f85d361dbaf1f3ed8f4bf833c3342f1f9a72..13ddb5d316b4ae59f7d85a40e4474970afef134a 100644
+--- a/chrome/browser/ui/views/translate/translate_bubble_view.h
++++ b/chrome/browser/ui/views/translate/translate_bubble_view.h
+@@ -48,10 +48,10 @@ class View;
+ 
+ class TranslateLanguageSearchView;
+ 
+-class TranslateBubbleView : public LocationBarBubbleDelegateView,
++class TranslateBubbleView_ChromiumImpl : public LocationBarBubbleDelegateView,
+                             public ui::SimpleMenuModel::Delegate,
+                             public views::TabbedPaneListener {
+-  METADATA_HEADER(TranslateBubbleView, LocationBarBubbleDelegateView)
++  METADATA_HEADER(TranslateBubbleView_ChromiumImpl, LocationBarBubbleDelegateView)
+ 
+  public:
+   // Item IDs for the option button's menu.
+@@ -79,16 +79,16 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kErrorMessage);
+   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kOpenLanguageSettings);
+ 
+-  TranslateBubbleView(views::BubbleAnchor anchor,
++  TranslateBubbleView_ChromiumImpl(views::BubbleAnchor anchor,
+                       std::unique_ptr<TranslateBubbleModel> model,
+                       translate::TranslateErrors error_type,
+                       content::WebContents* web_contents,
+                       base::OnceClosure on_closing);
+ 
+-  TranslateBubbleView(const TranslateBubbleView&) = delete;
+-  TranslateBubbleView& operator=(const TranslateBubbleView&) = delete;
++  TranslateBubbleView_ChromiumImpl(const TranslateBubbleView_ChromiumImpl&) = delete;
++  TranslateBubbleView_ChromiumImpl& operator=(const TranslateBubbleView_ChromiumImpl&) = delete;
+ 
+-  ~TranslateBubbleView() override;
++  ~TranslateBubbleView_ChromiumImpl() override;
+ 
+   void CloseTranslateBubble();
+ 
+@@ -120,6 +120,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+   void CloseBubble() override;
+ 
+  private:
++  friend class TranslateBubbleView;
+   // IDs used by TranslateBubbleViewTest to simulate button presses.
+   enum ButtonID {
+     BUTTON_ID_DONE = 1,
+@@ -233,7 +234,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+ 
+   // Creates a translate icon for when the bottom branding isn't showing. This
+   // should only be used on non-Chrome-branded builds.
+-  std::unique_ptr<views::ImageView> CreateTranslateIcon();
++  virtual std::unique_ptr<views::ImageView> CreateTranslateIcon();
+ 
+   // Creates a three dot options menu button.
+   std::unique_ptr<views::Button> CreateOptionsMenuButton();
+@@ -325,7 +326,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+   translate::TranslateErrors error_type_;
+ 
+   // Whether the window is an incognito window.
+-  const bool is_in_incognito_window_;
++  bool is_in_incognito_window_;
+ 
+   bool should_always_translate_ = false;
+   bool should_never_translate_language_ = false;
