@@ -140,7 +140,10 @@ export default function ToolPermissionChallenge(props: Props) {
   )
 
   return (
-    <div className={styles.container}>
+    <div
+      data-testid='tool-permission-challenge'
+      className={styles.container}
+    >
       <div className={styles.header}>
         <Icon
           name='warning-triangle-filled'

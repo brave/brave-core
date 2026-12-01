@@ -201,13 +201,17 @@ function Progress(props: Props & TabProps) {
         </div>
       )}
       {currentToolUseEvents.map((event, index) => (
-        <ToolEvent
+        <div
           key={index}
-          toolUseEvent={event.toolUseEvent!}
-          entryUuid={props.assistantEntries.at(-1)?.uuid ?? undefined}
-          isEntryActive={props.isActiveTask}
-          isExecuting={props.isToolExecuting}
-        />
+          className={styles.pendingTool}
+        >
+          <ToolEvent
+            toolUseEvent={event.toolUseEvent!}
+            entryUuid={props.assistantEntries.at(-1)?.uuid ?? undefined}
+            isEntryActive={props.isActiveTask}
+            isExecuting={props.isToolExecuting}
+          />
+        </div>
       ))}
     </div>
   )
