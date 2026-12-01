@@ -1,7 +1,9 @@
 # Little Brave — Spec
 
-Status: Draft v1 · Plan: [plan.md](plan.md) · Platforms: macOS, Windows, Linux
-(desktop only) Inspired by Arc's "Little Arc".
+Status: implemented behind the `brave-little-brave` flag · Plan:
+[plan.md](plan.md) · Platforms: macOS, Windows, Linux (desktop only)
+
+Inspired by Arc's "Little Arc".
 
 ## 1. Summary
 
@@ -17,12 +19,13 @@ Goals
 
 - Open links coming from other apps in a Little Brave window instead of a new
   tab in the last active window.
-- A global hotkey opens an empty Little Brave window with the omnibox focused.
+- A global hotkey opens an omnibox-only launcher that grows into a Little Brave
+  window once the user navigates.
 - "Open in Brave" moves the tab, with its live state and no reload, into the
   last active normal window of the same profile.
 - Cold start from an external link shows only the Little Brave window. The
   user's previous session is kept and restored later.
-- Gated by a feature flag and user-facing settings.
+- Gated by a feature flag and a user-facing on/off setting.
 
 Non-goals (v1)
 
@@ -45,13 +48,17 @@ Non-goals (v1)
 - The profile used is the same one external links use today (last used). Little
   Brave never opens in Private, Tor or Guest windows.
 - Links that a web app's protocol or file handler claims keep their current
-  behavior.
+  behavior, and so do anything other than `http(s)` links (e.g. files).
+- Turning Little Brave off in settings (§3.8) restores today's behavior for both
+  entry points.
 - The hotkey works only while the Brave process is running, on all platforms.
 
 ### 3.2 The window
 
-- Smaller default size than a normal window, roughly 1000×700 and centered. Size
-  and position are saved separately from normal and popup windows.
+- Smaller default size than a normal window: 1000×700, centered on the display
+  new windows open on. Size and position are saved separately from normal and
+  popup windows, and new Little Brave windows don't copy the size of the last
+  active normal window.
 - Each Little Brave window has exactly one tab. Several Little Brave windows can
   be open at once.
 - Little Brave windows are never saved anywhere: not in session restore, the
@@ -59,6 +66,7 @@ Non-goals (v1)
   start, and that is intended.
 - Only the user's _normal_ session has to survive (§3.7).
 - Closing the tab closes the window.
+- A Little Brave window that hasn't loaded a page yet is titled "Little Brave".
 
 ### 3.3 Feature matrix for `TYPE_LITTLE`
 
@@ -89,28 +97,25 @@ Non-goals (v1)
 The menu contains:
 
 - Open in Brave
-- New window
-- New private window
+- New window, New private window, New private window with Tor
 - Zoom
 - Print
-- Find
-- Cast
-- Save page as
-- Copy link
+- Find and edit ▸
+- Save and share ▸ (Save page as, Copy link, Cast, …)
 - More tools ▸ Developer tools / Task manager
+- Help ▸
 - Settings
-- Help
 - Exit
+- The "Managed by your organization" item, when it applies
 
-Removed:
+Everything else is removed, including:
 
-- Tabs and tab groups
-- Bookmarks submenus
-- History submenu
-- Sidebar options
-- Downloads
+- New tab, tabs and tab groups
+- History, Downloads, Bookmarks and lists
+- Passwords and autofill, Clear browsing data
 - Extensions submenu (the toolbar container stays)
-- Brave Wallet / VPN / Leo entries
+- Sidebar options
+- Brave Wallet / VPN / Leo / Sync entries
 
 ### 3.5 Promotion ("Open in Brave")
 
@@ -118,6 +123,7 @@ Triggers:
 
 - The toolbar button
 - The app-menu item
+- "Show as tab" (e.g. from the window menu)
 - A keyboard shortcut: ⌘⇧O on macOS (free today); Ctrl+Shift+O on Windows/Linux.
   Ctrl+Shift+O is the Bookmarks Manager, so it is remapped **only inside little
   windows**, which don't offer the Bookmarks Manager. Normal windows keep the
@@ -125,11 +131,11 @@ Triggers:
 
 Behavior:
 
-1. Find the target: the last active `TYPE_NORMAL` window of the same profile on
-   the current workspace.
+1. Find the target: the last active `TYPE_NORMAL` window of the same profile,
+   preferring one on the current workspace.
 2. If there's no such window, create one. If this is the first normal window
-   since a Little-only cold start, run normal startup / session restore first,
-   then add the tab.
+   since a Little-only cold start, it restores the previous session, then the
+   tab is added.
 3. Move the WebContents without reloading. Back/forward history, form state,
    scroll position, media and Shields settings all carry over.
 4. Make the moved tab active, show and focus the target window, and close the
@@ -147,28 +153,33 @@ Default shortcuts (all platforms use the same keys):
     patch is needed.
   - It avoids clashing with plain AltGr (Ctrl+Alt) combinations.
 
+On Linux, the hotkey goes through the XDG global shortcuts portal where
+available, so the desktop may ask the user to confirm it.
+
 **Launcher state (omnibox only).** Pressing the hotkey opens a Little Brave
 window in a collapsed "launcher" state:
 
-- frameless and centered on the active screen;
-- only as tall as the omnibox;
+- 680pt wide, centered horizontally, a quarter of the way down the screen;
+- only as tall as the title bar and the omnibox (the system title bar stays, to
+  avoid switching window frames at runtime);
 - no toolbar buttons and no web contents visible;
-- omnibox focused, with Brave Search and regular suggestions. The suggestion
-  list is its own popup window and opens below the bar, like Spotlight.
+- omnibox focused and empty, with Brave Search and regular suggestions. The
+  suggestion list is its own popup window and opens below the bar, like
+  Spotlight.
 
 What happens next:
 
-- **Enter (or picking a suggestion):** the window expands, with an animation
-  (honouring reduced-motion), to the normal Little Brave size and loads the page
-  in that window. A new-tab action such as Alt/Cmd+Enter opens the page in the
-  normal window and closes the launcher.
-- **Esc, an empty-omnibox blur, or clicking outside:** closes the launcher
-  window.
-- **Pressing the hotkey again while the launcher is open:** focuses the
-  launcher.
+- **Enter (or picking a suggestion):** the window expands to its regular Little
+  Brave size and loads the page in that window. A new-tab action such as
+  Alt/Cmd+Enter opens the page in the normal window and closes the launcher.
+- **Esc** with an empty omnibox and no open suggestions, **clicking outside**
+  (the window losing focus), or **closing the window:** closes the launcher. The
+  collapsed size is never saved as the Little Brave window size.
+- **Pressing the hotkey again while the launcher is open:** brings the same
+  launcher back, keeping what was typed.
 
-If registration fails (e.g. the shortcut is taken), nothing happens and the
-setting shows that the shortcut is unavailable.
+If registering the hotkey fails (e.g. another app took it), nothing happens.
+Showing that in settings is a follow-up.
 
 ### 3.7 Cold start (Brave not running)
 
@@ -181,6 +192,9 @@ setting shows that the shortcut is unavailable.
   - New Window
   - Promotion
   - The hotkey does not count
+- On macOS, the link arrives just after launching finishes, so the regular
+  startup is held back until then. It runs on the first Dock click, or after 2
+  seconds if the launch turns out not to carry a link.
 
 ### 3.8 Settings
 
@@ -195,12 +209,15 @@ setting shows that the shortcut is unavailable.
 
 ## 4. Gating
 
-- `base::Feature kLittleBrave` (default disabled), exposed in brave://flags.
+- `base::Feature kLittleBrave` (default disabled), exposed in brave://flags as
+  `brave-little-brave`. While it is disabled, none of the settings show.
 - Local-state prefs, browser-wide, like the default-browser setting:
   - `brave.little_brave.enabled` (bool, the Settings › Content toggle)
   - `brave.little_brave.open_external_links` (bool)
   - `brave.little_brave.hotkey_enabled` (bool)
   - `brave.little_brave.hotkey` (string accelerator)
+- Profile pref: `brave.little_brave.window_placement` (dict, the saved Little
+  Brave window size and position)
 - Policy: none in v1. The feature is off whenever `kLittleBrave` is disabled.
 
 ## 5. Architecture decision
@@ -223,13 +240,18 @@ setting shows that the shortcut is unavailable.
   - **`TYPE_POPUP` + flag:** inherits popup meaning (web `window.open`,
     extension type "popup", shared window placement, the Mac popup frame).
 
-- Upstream discourages new types. The cost is one enum patch plus about 7
-  exhaustive switches (§ plan, Phase 1).
+- Upstream discourages new types. The cost is one enum value plus a case in each
+  exhaustive `switch`, and a few small upstream changes (toolbar mode, window
+  sizing, window title, Mac caption bounds), all as plasters. See the plan for
+  the list.
 - The type is fixed when the window is created, because both `Browser::type_`
   and `WindowFeatureController::browser_type_` are `const`. Promotion therefore
   moves the WebContents into another window; the window itself never changes
   type. This is the same model as `ConvertPopupToTabbedBrowser` and
   `OpenInChrome`.
+- The launcher is a per-window feature (`LittleBraveLauncher`) created only for
+  `TYPE_LITTLE` windows, with its views implementation in
+  `//brave/browser/ui/views/little_brave`.
 
 ## 6. Edge cases
 
@@ -238,7 +260,7 @@ setting shows that the shortcut is unavailable.
 - **Little window fullscreen:** the toolbar hides as it does in a normal window.
   Promotion still works.
 - **Brave quits while only little windows are open:** the session is not
-  overwritten (verified in Phase 0).
+  overwritten (verified manually on macOS).
 - **Last little window closes on Windows/Linux:** the process exits as usual
   (unless background mode).
 - **Promotion when the target window is in another space or virtual desktop:**
@@ -270,6 +292,8 @@ Resolved:
 - Windows/Linux hotkey: Ctrl+Shift+Alt+N.
 - macOS hotkey: ⌘⌥⇧N.
 - The hotkey is on by default on all platforms.
+- Little Brave as a whole is turned on or off in Settings › Content; the detail
+  toggles live in Get started.
 - The hotkey never opens a Private, Tor or Guest little window. It always uses
   the last active (or last used) regular profile, even when the active window is
   private.
