@@ -158,6 +158,15 @@ void FilTxManager::OnGetNextNonce(std::unique_ptr<FilTxMeta> meta,
                                   ApproveTransactionCallback callback,
                                   bool success,
                                   uint256_t nonce) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewFilecoinProviderError(
+            mojom::FilecoinProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (!success) {
     meta->set_status(mojom::TransactionStatus::Error);
     tx_state_manager().AddOrUpdateTx(*meta);
@@ -296,6 +305,11 @@ void FilTxManager::OnGetNextNonceForHardware(
     GetFilTransactionMessageToSignCallback callback,
     bool success,
     uint256_t nonce) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+
   if (!success) {
     meta->set_status(mojom::TransactionStatus::Error);
     tx_state_manager().AddOrUpdateTx(*meta);
@@ -404,10 +418,8 @@ void FilTxManager::ProcessFilHardwareSignature(
         l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
     return;
   }
-  if (meta->status() != mojom::TransactionStatus::Unapproved) {
-    // Reject a stale hardware signature for a transaction that was already
-    // rejected/cancelled (or otherwise moved past Unapproved) by the user
-    // while the device signing was still in flight.
+
+  if (!RevalidateTransactionForApproval(tx_meta_id)) {
     std::move(callback).Run(
         false,
         mojom::ProviderErrorUnion::NewFilecoinProviderError(

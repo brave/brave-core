@@ -279,6 +279,54 @@ TEST_F(FilTxManagerUnitTest, SubmitTransactions) {
   EXPECT_EQ(tx_meta2->status(), mojom::TransactionStatus::Submitted);
 }
 
+TEST_F(FilTxManagerUnitTest, ApproveTransaction_RejectedDuringNonceFetch) {
+  // Prove that explicit rejects in the middle of a nonce fetch keep the
+  // transaction as rejected.
+
+  const auto from_account = FilTestAcc(0);
+  std::string to_account = "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q";
+  SetGasEstimateInterceptor(from_account, to_account);
+  auto tx_data = mojom::FilTxData::New("" /* nonce */, "" /* gas_premium */,
+                                       "" /* gas_fee_cap */, "" /* gas_limit */,
+                                       "" /* max_fee */, to_account, "11");
+
+  const std::string meta_id = AddUnapprovedTransaction(
+      mojom::kFilecoinTestnet, tx_data.Clone(), from_account);
+  ASSERT_FALSE(meta_id.empty());
+
+  SetInterceptor(GetNetwork(mojom::kFilecoinTestnet, mojom::CoinType::FIL),
+                 "Filecoin.MpoolGetNonce",
+                 R"({ "jsonrpc": "2.0", "id": 1, "result": 1 })");
+  AddInterceptorResponse("Filecoin.StateSearchMsgLimited",
+                         R"({ "jsonrpc": "2.0", "id": 1, "result": {
+  }})");
+  AddInterceptorResponse("Filecoin.ChainHead",
+                         R"({ "jsonrpc": "2.0", "id": 1, "result": {
+  }})");
+  AddInterceptorResponse("Filecoin.MpoolPush",
+                         R"({ "id": 1, "jsonrpc": "2.0", "result": {
+        "/": "bafy2bzacea3wsdh6y3a36tb3skempjoxqpuyompjbmfeyf34fi3uy6uue42v4"
+      }
+  })");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  fil_tx_manager()->ApproveTransaction(meta_id, approve_future.GetCallback());
+
+  base::test::TestFuture<bool> reject_future;
+  fil_tx_manager()->RejectTransaction(meta_id, reject_future.GetCallback());
+  ASSERT_TRUE(reject_future.Get());
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  auto tx_meta = fil_tx_manager()->GetTxForTesting(meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Rejected);
+  EXPECT_TRUE(tx_meta->tx_hash().empty());
+  EXPECT_FALSE(tx_meta->tx()->nonce().has_value());
+}
+
 TEST_F(FilTxManagerUnitTest, SubmitTransactionError) {
   const auto from_account = FilTestAcc(0);
   std::string to_account = "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q";
@@ -474,6 +522,65 @@ TEST_F(FilTxManagerUnitTest, GetFilTransactionMessageToSign) {
 
   GetFilTransactionMessageToSign("unknown id", std::nullopt);
   GetFilTransactionMessageToSign("", std::nullopt);
+}
+
+TEST_F(FilTxManagerUnitTest,
+       GetFilTransactionMessageToSign_RejectedDuringNonceFetch) {
+  // Prove that rejecting a transaction in the middle of a nonce fetch for
+  // GetFilTransactionMessageToSign() and ProcessFilHardwareSignature() persist
+  // the rejected status and do not write a nonce to the transaction.
+
+  const auto from_account = FilTestAcc(0);
+  const std::string to_account = "t1lqarsh4nkg545ilaoqdsbtj4uofplt6sto26ziy";
+
+  SetInterceptor(GetNetwork(mojom::kFilecoinTestnet, mojom::CoinType::FIL),
+                 "Filecoin.MpoolGetNonce",
+                 R"({ "jsonrpc": "2.0", "id": 1, "result": 5 })");
+
+  auto tx_data = mojom::FilTxData::New(
+      "" /* nonce */, "2" /* gas_premium */, "3" /* gas_fee_cap */,
+      "4" /* gas_limit */, "" /* max_fee */, to_account, "11");
+  const std::string meta_id = AddUnapprovedTransaction(
+      mojom::kFilecoinTestnet, std::move(tx_data), from_account);
+  ASSERT_FALSE(meta_id.empty());
+
+  // GetFilTransactionMessageToSign path.
+
+  base::test::TestFuture<const std::optional<std::string>&> message_future;
+  fil_tx_manager()->GetFilTransactionMessageToSign(
+      meta_id, message_future.GetCallback());
+
+  // The MpoolGetNonce request is in flight; the user rejects in the panel.
+  base::test::TestFuture<bool> reject_future;
+  fil_tx_manager()->RejectTransaction(meta_id, reject_future.GetCallback());
+  ASSERT_TRUE(reject_future.Get());
+
+  EXPECT_FALSE(message_future.Get().has_value());
+
+  auto tx_meta = fil_tx_manager()->GetTxForTesting(meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Rejected);
+  EXPECT_FALSE(tx_meta->tx()->nonce().has_value());
+
+  // ProcessFilHardwareSignature path.
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      process_future;
+  fil_tx_manager()->ProcessFilHardwareSignature(
+      meta_id, mojom::FilecoinSignature::New(GetSignedMessage("{}", "data")),
+      process_future.GetCallback());
+  auto [success, error_union, err_message] = process_future.Take();
+  EXPECT_FALSE(success);
+  ASSERT_TRUE(error_union->is_filecoin_provider_error());
+  EXPECT_EQ(error_union->get_filecoin_provider_error(),
+            mojom::FilecoinProviderError::kInternalError);
+  EXPECT_EQ(err_message,
+            l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+
+  auto final_meta = fil_tx_manager()->GetTxForTesting(meta_id);
+  ASSERT_TRUE(final_meta);
+  EXPECT_EQ(final_meta->status(), mojom::TransactionStatus::Rejected);
+  EXPECT_TRUE(final_meta->tx_hash().empty());
 }
 
 TEST_F(FilTxManagerUnitTest, ProcessHardwareSignature) {

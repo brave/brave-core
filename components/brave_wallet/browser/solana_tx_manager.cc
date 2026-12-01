@@ -344,6 +344,15 @@ void SolanaTxManager::OnGetLatestBlockhash(std::unique_ptr<SolanaTxMeta> meta,
                                            uint64_t last_valid_block_height,
                                            mojom::SolanaProviderError error,
                                            const std::string& error_message) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewSolanaProviderError(
+            mojom::SolanaProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (error != mojom::SolanaProviderError::kSuccess) {
     std::move(callback).Run(
         false, mojom::ProviderErrorUnion::NewSolanaProviderError(error),
@@ -389,6 +398,11 @@ void SolanaTxManager::OnGetLatestBlockhashHardware(
     uint64_t last_valid_block_height,
     mojom::SolanaProviderError error,
     const std::string& error_message) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+
   if (error != mojom::SolanaProviderError::kSuccess) {
     std::move(callback).Run(std::nullopt);
     return;
@@ -1290,10 +1304,8 @@ void SolanaTxManager::ProcessSolanaHardwareSignature(
         l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
     return;
   }
-  if (meta->status() != mojom::TransactionStatus::Unapproved) {
-    // Reject a stale hardware signature for a transaction that was already
-    // rejected/cancelled (or otherwise moved past Unapproved) by the user
-    // while the device signing was still in flight.
+
+  if (!RevalidateTransactionForApproval(tx_meta_id)) {
     std::move(callback).Run(
         false,
         mojom::ProviderErrorUnion::NewSolanaProviderError(

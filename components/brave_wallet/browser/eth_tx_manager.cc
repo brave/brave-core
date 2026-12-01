@@ -35,6 +35,7 @@
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "components/grit/brave_components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "url/origin.h"
 
 namespace brave_wallet {
 
@@ -539,6 +540,11 @@ void EthTxManager::OnGetNextNonceForHardware(
     GetNonceForHardwareTransactionCallback callback,
     bool success,
     uint256_t nonce) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+
   if (!success) {
     meta->set_status(mojom::TransactionStatus::Error);
     tx_state_manager().AddOrUpdateTx(*meta);
@@ -564,10 +570,11 @@ void EthTxManager::ProcessEthHardwareSignature(
         l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
     return;
   }
-  if (meta->status() != mojom::TransactionStatus::Unapproved) {
+  if (!RevalidateTransactionForApproval(tx_meta_id)) {
     // Reject a stale hardware signature for a transaction that was already
-    // rejected/cancelled (or otherwise moved past Unapproved) by the user
-    // while the device signing was still in flight.
+    // rejected/cancelled (or otherwise moved past Unapproved) by the user, or
+    // whose dApp lost permission, while the device signing was still in
+    // flight.
     std::move(callback).Run(
         false, mojom::ProviderError::kResourceNotFound,
         l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
@@ -640,6 +647,15 @@ void EthTxManager::OnGetNextNonce(std::unique_ptr<EthTxMeta> meta,
                                   ApproveTransactionCallback callback,
                                   bool success,
                                   uint256_t nonce) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewProviderError(
+            mojom::ProviderError::kResourceNotFound),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (!success) {
     meta->set_status(mojom::TransactionStatus::Error);
     tx_state_manager().AddOrUpdateTx(*meta);
@@ -1104,6 +1120,14 @@ void EthTxManager::SpeedupOrCancelTransaction(
     return;
   }
 
+  // A cancellation discards the dapp's call data for a zero-value self
+  // transfer, making it wallet-initiated rather than a dapp request. Dropping
+  // the origin keeps the user able to cancel a pending transaction after
+  // disconnecting the site. A speedup resubmits the dapp's original call, so it
+  // stays bound to the dapp's permission.
+  const std::optional<url::Origin> dapp_origin =
+      cancel ? std::nullopt : meta->dapp_origin();
+
   if (meta->tx()->type() == EthTransactionType::kEip1559) {
     auto tx = std::make_unique<Eip1559Transaction>(
         *static_cast<Eip1559Transaction*>(meta->tx()));
@@ -1122,8 +1146,7 @@ void EthTxManager::SpeedupOrCancelTransaction(
         meta->chain_id(),
         base::BindOnce(&EthTxManager::ContinueSpeedupOrCancel1559Transaction,
                        weak_factory_.GetWeakPtr(), meta->from().Clone(),
-                       meta->dapp_origin(),
-                       Uint256ValueToHex(meta->tx()->gas_limit()),
+                       dapp_origin, Uint256ValueToHex(meta->tx()->gas_limit()),
                        std::move(tx), std::move(callback)));
   } else {
     auto tx = std::make_unique<EthTransaction>(*meta->tx());
@@ -1151,8 +1174,7 @@ void EthTxManager::SpeedupOrCancelTransaction(
         meta->chain_id(),
         base::BindOnce(&EthTxManager::ContinueSpeedupOrCancelTransaction,
                        weak_factory_.GetWeakPtr(), meta->from().Clone(),
-                       meta->dapp_origin(),
-                       Uint256ValueToHex(meta->tx()->gas_limit()),
+                       dapp_origin, Uint256ValueToHex(meta->tx()->gas_limit()),
                        std::move(tx), std::move(callback)));
   }
 }
