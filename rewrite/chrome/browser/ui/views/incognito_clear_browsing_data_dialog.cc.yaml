@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include callback_helpers.h for base::DoNothing().
+    add_include:
+      header:
+        - base/functional/callback_helpers.h
+
+  - description: Hide the close button of the dialog.
+    regex:
+      pattern: 'SetShowCloseButton(true);'
+      replace: 'SetShowCloseButton(false);'
+
+  - description: |-
+      Set a no-op close callback.
+
+      If there is no close button (and no close callback) then closing the
+      dialog via the escape key will trigger the cancel callback, which we
+      DO NOT want because it closes all incognito windows when the expected
+      behavior is that nothing happens.
+    preempt_function_impl:
+      function_name: IncognitoClearBrowsingDataDialog::IncognitoClearBrowsingDataDialog
+      code: SetCloseCallback(base::DoNothing());
