@@ -23,7 +23,9 @@
   </settings-people-page>
   <div route-path="default">
     <settings-default-browser-page></settings-default-browser-page>
-    <template is="dom-if" if="[[isLittleBraveEnabled_]]">
+    <template is="dom-if"
+        if="[[shouldShowLittleBraveRows_(isLittleBraveEnabled_,
+                                         littleBraveEnabledPref_.value)]]">
       <settings-toggle-button
           id="littleBraveOpenExternalLinks"
           class="cr-row"
