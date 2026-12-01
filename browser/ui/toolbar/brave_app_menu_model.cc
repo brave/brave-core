@@ -11,13 +11,16 @@
 
 #include "base/check.h"
 #include "base/check_op.h"
+#include "base/containers/fixed_flat_set.h"
 #include "base/memory/raw_ptr.h"
 #include "base/notreached.h"
 #include "brave/app/brave_command_ids.h"
+#include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "brave/browser/ui/toolbar/app_menu_icons.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/commander/common/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
+#include "brave/grit/brave_generated_resources.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -69,6 +72,34 @@ class BraveHelpMenuModel : public ui::SimpleMenuModel {
                         IDS_SHOW_BRAVE_WEBCOMPAT_REPORTER);
   }
 };
+
+// Removes every item of `model` whose command isn't in `commands`, then the
+// separators left at the edges or next to each other.
+template <typename CommandSet>
+void KeepOnlyCommands(ui::SimpleMenuModel* model, const CommandSet& commands) {
+  if (!model) {
+    return;
+  }
+  for (size_t i = model->GetItemCount(); i > 0; --i) {
+    const size_t index = i - 1;
+    if (model->GetTypeAt(index) != ui::MenuModel::TYPE_SEPARATOR &&
+        !commands.contains(model->GetCommandIdAt(index))) {
+      model->RemoveItemAt(index);
+    }
+  }
+  for (size_t i = model->GetItemCount(); i > 0; --i) {
+    const size_t index = i - 1;
+    if (model->GetTypeAt(index) != ui::MenuModel::TYPE_SEPARATOR) {
+      continue;
+    }
+    const bool is_edge = index == 0 || index + 1 == model->GetItemCount();
+    if (is_edge ||
+        model->GetTypeAt(index + 1) == ui::MenuModel::TYPE_SEPARATOR) {
+      model->RemoveItemAt(index);
+    }
+  }
+}
+
 }  // namespace
 BraveAppMenuModel::BraveAppMenuModel(
     ui::AcceleratorProvider* provider,
@@ -113,6 +144,10 @@ void BraveAppMenuModel::Build() {
   BuildHelpSubMenu();
   BuildSaveAndShareSubmenu();
 
+  if (little_brave::IsLittleBrowser(browser())) {
+    BuildForLittleBrave();
+  }
+
   ApplyLeoIcons(this);
   ApplyLeoIcons(bookmark_sub_menu_model());
 
@@ -134,6 +169,38 @@ void BraveAppMenuModel::Build() {
     CHECK(reading_list_submenu);
     ApplyLeoIcons(static_cast<ui::SimpleMenuModel*>(reading_list_submenu));
   }
+}
+
+void BraveAppMenuModel::BuildForLittleBrave() {
+  static constexpr auto kTopLevelCommands = base::MakeFixedFlatSet<int>({
+      IDC_NEW_WINDOW,
+      IDC_NEW_INCOGNITO_WINDOW,
+      IDC_NEW_OFFTHERECORD_WINDOW_TOR,
+      kZoomMenuPlaceholder,
+      IDC_PRINT,
+      kFindAndEditMenuPlaceholder,
+      kSaveAndShareMenuPlaceholder,
+      kMoreToolsMenuPlaceholder,
+      kHelpMenuPlaceholder,
+      IDC_OPTIONS,
+      IDC_EXIT,
+      IDC_SHOW_MANAGEMENT_PAGE,
+  });
+  static constexpr auto kMoreToolsCommands = base::MakeFixedFlatSet<int>({
+      IDC_DEV_TOOLS,
+      IDC_TASK_MANAGER_APP_MENU,
+  });
+
+  if (const auto index = GetIndexOfCommandId(kMoreToolsMenuPlaceholder)) {
+    KeepOnlyCommands(
+        static_cast<ui::SimpleMenuModel*>(GetSubmenuModelAt(*index)),
+        kMoreToolsCommands);
+  }
+  KeepOnlyCommands(this, kTopLevelCommands);
+
+  InsertItemWithStringIdAt(0, IDC_OPEN_LITTLE_BRAVE_IN_BRAVE,
+                           IDS_LITTLE_BRAVE_OPEN_IN_BRAVE);
+  InsertSeparatorAt(1, ui::NORMAL_SEPARATOR);
 }
 
 void BraveAppMenuModel::BuildPasswordsAndAutofillSubmenu() {

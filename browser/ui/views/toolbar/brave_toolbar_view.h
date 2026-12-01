@@ -6,6 +6,9 @@
 #ifndef BRAVE_BROWSER_UI_VIEWS_TOOLBAR_BRAVE_TOOLBAR_VIEW_H_
 #define BRAVE_BROWSER_UI_VIEWS_TOOLBAR_BRAVE_TOOLBAR_VIEW_H_
 
+#include <memory>
+#include <vector>
+
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
@@ -15,6 +18,7 @@
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "components/prefs/pref_member.h"
 #include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/views/view_tracker.h"
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 class AIChatButton;
@@ -53,6 +57,7 @@ class BraveToolbarView : public ToolbarView,
     return workspaces_button_;
   }
   TabStripComboButton* combo_button() const { return combo_button_; }
+  ToolbarButton* open_in_brave_button() const { return open_in_brave_button_; }
 #if BUILDFLAG(ENABLE_AI_CHAT)
   AIChatButton* ai_chat_button() const { return ai_chat_button_; }
 #endif
@@ -65,6 +70,11 @@ class BraveToolbarView : public ToolbarView,
 
   void UpdateHorizontalPadding();
 
+  // Hides everything but the location bar while a Little Brave window is
+  // collapsed to just its omnibox (see LittleBraveLauncher), and brings the
+  // hidden views back when `collapsed` is false.
+  void SetCollapsedToLocationBar(bool collapsed);
+
   void Init() override;
   void Layout(PassKey) override;
   void Update(content::WebContents* tab) override;
@@ -74,10 +84,15 @@ class BraveToolbarView : public ToolbarView,
   void OnShowScreenshotButtonChanged();
   void ShowBookmarkBubble(const GURL& url, bool already_bookmarked) override;
   void VisibilityChanged(views::View* starting_from, bool visible) override;
+  void ChildVisibilityChanged(views::View* child) override;
 
  private:
   FRIEND_TEST_ALL_PREFIXES(BraveToolbarViewTest, ToolbarCornerRadiusTest);
   FRIEND_TEST_ALL_PREFIXES(BraveToolbarViewTest, ToolbarDividerNotShownTest);
+
+  // Sets up the toolbar of a Little Brave window: the upstream normal toolbar
+  // plus an "Open in Brave" button, without Brave's optional buttons.
+  void InitForLittleBrave();
 
   void ResetLocationBarBounds();
   void ResetBookmarkButtonBounds();
@@ -137,6 +152,7 @@ class BraveToolbarView : public ToolbarView,
 #endif
 
   raw_ptr<ScreenshotButton> screenshot_button_ = nullptr;
+  raw_ptr<ToolbarButton> open_in_brave_button_ = nullptr;
   BooleanPrefMember show_screenshot_button_;
 
   BooleanPrefMember show_wallet_button_;
@@ -154,6 +170,10 @@ class BraveToolbarView : public ToolbarView,
 #if BUILDFLAG(IS_LINUX)
   BooleanPrefMember use_custom_chrome_frame_;
 #endif  // BUILDFLAG(IS_LINUX)
+
+  // The views hidden by SetCollapsedToLocationBar().
+  std::vector<std::unique_ptr<views::ViewTracker>> hidden_while_collapsed_;
+  bool collapsed_to_location_bar_ = false;
 
   // Whether this toolbar has been initialized.
   bool brave_initialized_ = false;

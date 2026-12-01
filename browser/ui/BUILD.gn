@@ -60,6 +60,7 @@ source_set("ui") {
     "//brave/browser/ui/commands:unit_tests",
     "//brave/browser/ui/darker_theme:browser_tests",
     "//brave/browser/ui/geolocation:browser_tests",
+    "//brave/browser/ui/little_brave:browser_tests",
     "//brave/browser/ui/sidebar:browser_tests",
     "//brave/browser/ui/sidebar:interactive_ui_tests",
     "//brave/browser/ui/sidebar:test_support",
@@ -699,6 +700,11 @@ source_set("ui") {
       "views/toolbar/side_panel_button.h",
     ]
 
+    sources += [
+      "views/little_brave/little_brave_launcher.cc",
+      "views/little_brave/little_brave_launcher.h",
+    ]
+
     deps += [
       "//brave/browser/resources/tab_strip:tab_strip_resources",
       "//brave/browser/ui/darker_theme",
@@ -1298,6 +1304,7 @@ source_set("ui") {
       "//brave/browser/ui:brave_browser_content_setting_bubble_model_delegate",
       "//brave/browser/ui/commands",
       "//brave/browser/ui/content_settings",
+      "//brave/browser/ui/little_brave",
       "//brave/components/commands/browser",
       "//brave/components/constants",
       "//brave/components/resources:strings_grit",

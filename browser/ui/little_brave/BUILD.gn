@@ -1,0 +1,105 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(!is_android)
+
+source_set("prefs") {
+  sources = [
+    "little_brave_prefs.cc",
+    "little_brave_prefs.h",
+  ]
+
+  deps = [ "//components/prefs" ]
+}
+
+source_set("little_brave") {
+  sources = [
+    "little_brave_features.cc",
+    "little_brave_features.h",
+    "little_brave_hotkey_controller.cc",
+    "little_brave_hotkey_controller.h",
+    "little_brave_startup.cc",
+    "little_brave_startup.h",
+    "little_brave_utils.cc",
+    "little_brave_utils.h",
+    "little_brave_window.cc",
+    "little_brave_window.h",
+  ]
+
+  public_deps = [
+    ":prefs",
+    "//base",
+    "//components/prefs",
+    "//ui/base",
+    "//ui/base/accelerators/global_accelerator_listener",
+  ]
+
+  deps = [
+    "//brave/components/commands/common",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles:profile_manager",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/browser_window:create_browser_window",
+    "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/tabs:tab_enums",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/common:non_code_constants",
+    "//content/public/browser",
+    "//content/public/common",
+    "//ui/display",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "little_brave_hotkey_controller_unittest.cc" ]
+
+  deps = [
+    ":little_brave",
+    "//base/test:test_support",
+    "//components/prefs:test_support",
+    "//testing/gtest",
+    "//ui/base",
+    "//ui/events:events_base",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "little_brave_browsertest.cc" ]
+
+  deps = [
+    ":little_brave",
+    "//base/test:test_support",
+    "//brave/app:command_ids",
+    "//brave/browser/ui",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/window_feature_controller",
+    "//chrome/test:test_support",
+    "//chrome/test:test_support_ui",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//ui/base",
+    "//url",
+  ]
+}
