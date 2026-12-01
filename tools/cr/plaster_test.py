@@ -8186,6 +8186,12 @@ class RewriterNamespaceTest(unittest.TestCase):
                 name,
             )
 
+    def test_py_targets_resolve_to_the_py_namespace(self):
+        self.assertEqual(
+            plaster._namespace_of_source(Path('rewrite/dir/foo.py.yaml')),
+            'py',
+        )
+
     def test_unclaimed_suffix_resolves_to_no_namespace(self):
         self.assertIsNone(
             plaster._namespace_of_source(Path('rewrite/foo.idl.yaml'))
@@ -8523,8 +8529,12 @@ class RewritersEvalTest(unittest.TestCase):
             plaster.RewritersEval.language_of('cxx.find_class_method_decl'),
             'cpp',
         )
+        self.assertEqual(
+            plaster.RewritersEval.language_of('py.find_main_guard'),
+            'python',
+        )
         with self.assertRaises(plaster.RewritersSchemaError):
-            plaster.RewritersEval.language_of('py.find_class_method_decl')
+            plaster.RewritersEval.language_of('unknown.find_class_method_decl')
 
     def test_exposed_mappings_are_read_only(self):
         rewriters = self._eval_valid()
@@ -8582,7 +8592,7 @@ class RewritersEvalTest(unittest.TestCase):
     def test_op_id_unknown_prefix(self):
 
         def mutate(s):
-            s['ast.matcher']['py.find_class_method_decl'] = s[
+            s['ast.matcher']['unknown.find_class_method_decl'] = s[
                 'ast.matcher'
             ].pop('cxx.find_class_method_decl')
 
@@ -10624,7 +10634,7 @@ class RegexMacroSchemaTest(unittest.TestCase):
     def test_op_id_unknown_prefix_rejected(self):
 
         def mutate(s):
-            s['regex_macro']['py.rename_constant'] = s['regex_macro'].pop(
+            s['regex_macro']['unknown.rename_constant'] = s['regex_macro'].pop(
                 'cxx.rename_constant'
             )
 
@@ -13505,6 +13515,162 @@ class ApplyCommandTest(unittest.TestCase):
         self.assertEqual(self._apply(filepaths=[plaster_path], amend=True), 0)
 
         self.assertEqual(self._git('rev-parse', 'HEAD'), head)
+
+
+class PyInlineChromiumSrcOverrideTest(unittest.TestCase):
+    """`py.inline_chromium_src_override` rewriter behaviour and validation."""
+
+    _SYS_PATH = plaster.PyInlineChromiumSrcOverrideRewriter._SYS_PATH_SNIPPET
+    _INLINE = (
+        'from brave_chromium_utils import inline_chromium_src_override; '
+        'inline_chromium_src_override(globals(), locals())'
+    )
+    _SNIPPET = f'{_SYS_PATH}\n{_INLINE}'
+
+    def _apply(
+        self, contents: str, yaml_body: str = 'inline_chromium_src_override: {}'
+    ) -> tuple[str, list[str]]:
+        indented_body = '\n'.join(
+            '    ' + line if i else line
+            for i, line in enumerate(yaml_body.splitlines())
+        )
+        spec = plaster.Substitution.from_yaml(
+            'substitutions:\n'
+            '  - description: Inline override\n'
+            f'    {indented_body}\n',
+            namespace='py',
+        )
+        return spec.substitutions[0].apply(contents)
+
+    def test_inserts_before_main_guard_variants(self):
+        guards = [
+            "if __name__ == '__main__':",
+            'if __name__ == "__main__":',
+            "if '__main__' == __name__:",
+            'if "__main__" == __name__:',
+            "if (__name__ == '__main__'):",
+        ]
+        for guard in guards:
+            with self.subTest(guard=guard):
+                src = f'def main():\n  pass\n\n\n{guard}\n  main()\n'
+                out, errors = self._apply(src)
+                self.assertEqual(errors, [])
+                self.assertEqual(
+                    out,
+                    f'def main():\n  pass\n\n\n{self._SNIPPET}\n'
+                    f'{guard}\n  main()\n',
+                )
+
+    def test_skips_compound_main_guard_and_matches_real_one(self):
+        src = (
+            "if __name__ == '__main__' and sys.platform == 'darwin':\n"
+            "  multiprocessing.set_start_method('fork')\n"
+            '\n'
+            'def main():\n'
+            '  pass\n'
+            '\n'
+            "if __name__ == '__main__':\n"
+            '  main()\n'
+        )
+        out, errors = self._apply(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            out,
+            "if __name__ == '__main__' and sys.platform == 'darwin':\n"
+            "  multiprocessing.set_start_method('fork')\n"
+            '\n'
+            'def main():\n'
+            '  pass\n'
+            '\n'
+            f'{self._SNIPPET}\n'
+            "if __name__ == '__main__':\n"
+            '  main()\n',
+        )
+
+    def test_appends_at_eof_without_main_guard(self):
+        src = 'def helper(value):\n  return value + 1\n'
+        out, errors = self._apply(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(out, f'{src}{self._SNIPPET}\n')
+
+    def test_appends_at_eof_when_no_top_level_main_guard(self):
+        src = (
+            "# if __name__ == '__main__':\n"
+            'def helper():\n'
+            "  if __name__ == '__main__':\n"
+            '    return 1\n'
+            '  return 2\n'
+        )
+        out, errors = self._apply(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(out, f'{src}{self._SNIPPET}\n')
+
+    def test_appends_at_eof_without_trailing_newline(self):
+        src = 'def helper():\n  return 1'
+        out, errors = self._apply(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(out, f'{src}\n{self._SNIPPET}\n')
+
+    def test_accepts_empty_yaml_body(self):
+        src = 'x = 1\n'
+        out, errors = self._apply(src, 'inline_chromium_src_override:')
+        self.assertEqual(errors, [])
+        self.assertEqual(out, f'{src}{self._SNIPPET}\n')
+
+    def test_supports_explicit_override_file(self):
+        src = 'def run():\n  pass\n'
+        out, errors = self._apply(
+            src,
+            'inline_chromium_src_override:\n'
+            '  file: //brave/chromium_src/foo/bar.py',
+        )
+        self.assertEqual(errors, [])
+        expected_inline = (
+            'from brave_chromium_utils import inline_file; '
+            'inline_file("//brave/chromium_src/foo/bar.py", '
+            'globals(), locals())'
+        )
+        self.assertEqual(out, f'{src}{self._SYS_PATH}\n{expected_inline}\n')
+
+    def test_errors_when_override_already_present(self):
+        src = f'x = 1\n{self._INLINE}\n'
+        out, errors = self._apply(src)
+        self.assertEqual(out, src)
+        self.assertEqual(len(errors), 1)
+        self.assertIn('already present', errors[0])
+
+    def test_validation_errors(self):
+        with self.assertRaises(ValueError):
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: bad count\n'
+                '    count: 2\n'
+                '    inline_chromium_src_override: {}\n',
+                namespace='py',
+            )
+        with self.assertRaises(ValueError):
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: bad namespace\n'
+                '    inline_chromium_src_override: {}\n',
+                namespace='cxx',
+            )
+        with self.assertRaises(ValueError):
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: unknown arg\n'
+                '    inline_chromium_src_override:\n'
+                '      bogus: true\n',
+                namespace='py',
+            )
+        with self.assertRaises(ValueError):
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: empty file\n'
+                '    inline_chromium_src_override:\n'
+                '      file: ""\n',
+                namespace='py',
+            )
 
 
 if __name__ == '__main__':

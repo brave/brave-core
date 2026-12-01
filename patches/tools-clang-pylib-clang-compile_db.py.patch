@@ -1,9 +1,10 @@
 diff --git a/tools/clang/pylib/clang/compile_db.py b/tools/clang/pylib/clang/compile_db.py
-index ea4cd4835093265a61021599634acf5a6cadd8ff..f1a538104bedafbd779f64941527acd086cce47d 100755
+index ea4cd4835093265a61021599634acf5a6cadd8ff..637abb162c388bfe4c374b15aaf0c6d3bf88004a 100755
 --- a/tools/clang/pylib/clang/compile_db.py
 +++ b/tools/clang/pylib/clang/compile_db.py
-@@ -235,3 +235,4 @@ def Read(path):
+@@ -235,3 +235,5 @@ def Read(path):
    """
    with open(os.path.join(path, 'compile_commands.json'), 'rb') as db:
      return json.load(db)
-+import os, sys; sys.path.append(os.path.join(os.path.dirname(__file__), *[os.pardir] * 4, 'brave', 'script')); from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())

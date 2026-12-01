@@ -906,6 +906,33 @@ nthChild:
                 "node": "import_statement",
             },
         },
+
+        # Top-level `if __name__ == '__main__':` guard (either quote style,
+        # either operand order, optionally parenthesised). Must be a direct
+        # child of `module`, so a guard inside a function is ignored, and the
+        # condition must be the bare comparison, so a compound guard like
+        # `if __name__ == '__main__' and sys.platform == 'darwin':` is skipped.
+        "py.find_main_guard": {
+            "template": """\
+kind: if_statement
+inside:
+  kind: module
+has:
+  field: condition
+  any:
+    - all:
+        - kind: comparison_operator
+        - regex: ^(__name__\\s*==\\s*['"]__main__['"]|['"]__main__['"]\\s*==\\s*__name__)$
+    - all:
+        - kind: parenthesized_expression
+        - has:
+            kind: comparison_operator
+            regex: ^(__name__\\s*==\\s*['"]__main__['"]|['"]__main__['"]\\s*==\\s*__name__)$
+""",
+            "result": {
+                "node": "if_statement",
+            },
+        },
     },
     "ast.rewriter": {
 
@@ -1477,6 +1504,22 @@ nthChild:
             },
             "result": {
                 "node": "import_statement",
+            },
+        },
+
+        # Inserts `code` right before the module's last top-level
+        # `if __name__ == '__main__':` guard. The zero-width `^` inserts
+        # without re-emitting the guard body.
+        "py.insert_before_main_guard": {
+            "matcher": "py.find_main_guard",
+            "inputs": ["code"],
+            "last_match": True,
+            "replace": {
+                "re_pattern": "^",
+                "replace": "{code}\\n",
+            },
+            "result": {
+                "node": "if_statement",
             },
         },
     },

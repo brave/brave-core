@@ -6,13 +6,15 @@
 line-length = 80
 indent-width = 4
 extend-exclude = [
+  # Vendored generated code for the purposes of PRESUBMIT.py tests
+  "net/cert/test_data/out/pyproto",
   # Vendored third-party code.
   "third_party/boringtun/vendor",
   "third_party/rust",
   "third_party/wasm/vendor",
+  # Plaster's golden fixtures record a rewriter's exact output.
+  "tools/cr/test/plasters",
   "tools/crates/vendor",
-  # Vendored generated code for the purposes of PRESUBMIT.py tests
-  "net/cert/test_data/out/pyproto",
 ]
 
 [format]

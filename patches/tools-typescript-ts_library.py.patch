@@ -1,11 +1,12 @@
 diff --git a/tools/typescript/ts_library.py b/tools/typescript/ts_library.py
-index f357d341974ab0bad6b1d1dbf5eeebacd24b611f..6f4a74450d4f92e48626907f21d18bae5a193d65 100644
+index f357d341974ab0bad6b1d1dbf5eeebacd24b611f..ffeb9330ba5fdace9859d37ec412662fd21a67be 100644
 --- a/tools/typescript/ts_library.py
 +++ b/tools/typescript/ts_library.py
-@@ -370,5 +370,6 @@ def main(argv):
+@@ -370,5 +370,7 @@ def main(argv):
        json.dump(manifest_data, manifest_file)
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
    main(sys.argv[1:])

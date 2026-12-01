@@ -1,11 +1,12 @@
 diff --git a/ui/webui/resources/tools/eslint_ts.py b/ui/webui/resources/tools/eslint_ts.py
-index 9712aafb042921a53f554e70b6e4c46ae3aeca41..9a5d9943137d565ceb811f5889778e0f166167b9 100755
+index 9712aafb042921a53f554e70b6e4c46ae3aeca41..5259133d94b647ea9847130f431bce1c2684ec58 100755
 --- a/ui/webui/resources/tools/eslint_ts.py
 +++ b/ui/webui/resources/tools/eslint_ts.py
-@@ -122,5 +122,6 @@ def main(argv):
+@@ -122,5 +122,7 @@ def main(argv):
      )
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
    main(sys.argv[1:])
