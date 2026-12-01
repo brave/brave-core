@@ -42,7 +42,8 @@ std::string GetServicesDomain(
 //
 // If --brave-services-override-[prefix]=<url> is present and <url> is a valid
 // https URL, or an http URL whose host is localhost, its origin is returned
-// (any path, query or fragment is dropped).
+// (any path, query or fragment is dropped). URLs containing a username or
+// password are rejected.
 // This override takes precedence over all env switches.
 //
 // Otherwise, returns https://[GetServicesDomain(prefix, ...)].
