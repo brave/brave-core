@@ -21,6 +21,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
+#include "base/types/optional_util.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_database.h"
 #include "brave/components/ai_chat/core/browser/sync/ai_chat_sync_conversions.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
@@ -494,10 +495,18 @@ bool AIChatSyncBridge::ApplyRemoteChanges(
     syncer::MetadataChangeList& metadata_change_list) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   base::flat_set<std::string> affected_conversation_uuids;
+
   // Writes the changes in order, stopping at the first that fails.
   const auto first_unapplied =
       std::ranges::find_if_not(changes, [&](const auto& change) {
-        return ApplyRemoteChange(*change, affected_conversation_uuids);
+        return ApplyRemoteChange(*change)
+            .transform([&](std::string uuid) {
+              if (!uuid.empty()) {
+                affected_conversation_uuids.insert(std::move(uuid));
+              }
+              return true;
+            })
+            .value_or(false);
       });
 
   const bool all_applied = first_unapplied == changes.end();
@@ -513,18 +522,20 @@ bool AIChatSyncBridge::ApplyRemoteChanges(
   }
 
   NotifyRemoteChangesApplied(std::move(affected_conversation_uuids));
+
   return all_applied;
 }
 
-bool AIChatSyncBridge::ApplyRemoteChange(
-    const syncer::EntityChange& change,
-    base::flat_set<std::string>& affected_conversation_uuids) {
+std::optional<std::string> AIChatSyncBridge::ApplyRemoteChange(
+    const syncer::EntityChange& change) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  return change.type() == syncer::EntityChange::ACTION_DELETE
-             ? ApplyRemoteTombstone(change.storage_key(),
-                                    affected_conversation_uuids)
-             : ApplyRemoteRecord(change.data().specifics.ai_chat_conversation(),
-                                 affected_conversation_uuids);
+  if (change.type() == syncer::EntityChange::ACTION_DELETE) {
+    return ApplyRemoteTombstone(change.storage_key());
+  }
+  const auto& specifics = change.data().specifics.ai_chat_conversation();
+  return specifics.has_conversation()
+             ? ApplyRemoteConversationMetadataRecord(specifics)
+             : ApplyRemoteEntryRecord(specifics);
 }
 
 bool AIChatSyncBridge::ShouldSkipLocalPut(
@@ -534,68 +545,82 @@ bool AIChatSyncBridge::ShouldSkipLocalPut(
          storage_keys_skipping_local_puts_.contains(storage_key);
 }
 
-bool AIChatSyncBridge::ApplyRemoteRecord(
-    const sync_pb::AIChatConversationSpecifics& specifics,
-    base::flat_set<std::string>& affected_conversation_uuids) {
+std::optional<std::string>
+AIChatSyncBridge::ApplyRemoteConversationMetadataRecord(
+    const sync_pb::AIChatConversationSpecifics& specifics) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  auto conversation = SpecificsToConversationMetadata(specifics);
+  if (!conversation) {
+    return "";
+  }
+
+  std::string uuid = conversation->uuid;
   // Stored as the record's own time, not the time it arrived. Otherwise this
   // device's copy would look newer than the server's.
-  const base::Time modified_time = GetModifiedTimeFromSpecifics(specifics);
-
-  if (auto conversation = SpecificsToConversationMetadata(specifics)) {
-    std::string uuid = conversation->uuid;
-    if (!database_->ApplyRemoteConversationMetadata(std::move(conversation),
-                                                    modified_time)) {
-      return false;
-    }
-    affected_conversation_uuids.insert(std::move(uuid));
-    return true;
+  if (!database_->ApplyRemoteConversationMetadata(
+          std::move(conversation), GetModifiedTimeFromSpecifics(specifics))) {
+    return std::nullopt;
   }
+  return uuid;
+}
+
+std::optional<std::string> AIChatSyncBridge::ApplyRemoteEntryRecord(
+    const sync_pb::AIChatConversationSpecifics& specifics) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   std::vector<mojom::AssociatedContentPtr> associated_content;
   base::flat_map<std::string, std::string> associated_content_texts;
   auto entry = SpecificsToEntry(specifics, associated_content,
                                 &associated_content_texts);
   if (!entry) {
-    return true;
+    return "";
   }
 
-  // An associated content uuid is unique across conversations, but
-  // AIChatDatabase::AddOrUpdateAssociatedContent() updates only a row in the
-  // same conversation, so a uuid another conversation holds would collide on
-  // insert. A failed lookup reads as no owner, which leaves the write to report
-  // any collision.
   const std::string& conversation_uuid = specifics.entry().conversation_uuid();
-  for (const auto& content : associated_content) {
-    auto owner =
-        database_->GetConversationUuidForAssociatedContent(content->uuid);
-    if (owner && *owner != conversation_uuid) {
-      return true;
-    }
+  if (WouldAssociatedContentCollide(conversation_uuid, associated_content)) {
+    return "";
   }
 
   // TODO(https://github.com/brave/brave-browser/issues/53978): carry this
   // device's edit revisions, and the values the sender omitted for size, over
   // from the local entry. The write replaces the whole entry, so until then
   // both are lost.
-  std::vector<std::string> contents = base::ToVector(
-      associated_content, [&](const mojom::AssociatedContentPtr& content) {
-        const std::string* text =
-            base::FindOrNull(associated_content_texts, content->uuid);
-        return text ? *text : std::string();
-      });
+  auto contents = base::ToVector(associated_content, [&](const auto& content) {
+    return base::OptionalFromPtr(
+               base::FindOrNull(associated_content_texts, content->uuid))
+        .value_or("");
+  });
+  // Stored as the record's own time, not the time it arrived. Otherwise this
+  // device's copy would look newer than the server's.
   if (!database_->ApplyRemoteEntry(conversation_uuid, std::move(entry),
-                                   modified_time, std::move(associated_content),
+                                   GetModifiedTimeFromSpecifics(specifics),
+                                   std::move(associated_content),
                                    std::move(contents))) {
-    return false;
+    return std::nullopt;
   }
-  affected_conversation_uuids.insert(conversation_uuid);
-  return true;
+  return conversation_uuid;
 }
 
-bool AIChatSyncBridge::ApplyRemoteTombstone(
-    std::string_view storage_key,
-    base::flat_set<std::string>& affected_conversation_uuids) {
+// An associated content uuid is unique across conversations, but
+// AIChatDatabase::AddOrUpdateAssociatedContent() updates only a row in the
+// same conversation, so a uuid another conversation holds would collide on
+// insert. A failed lookup reads as no owner, which leaves the write to report
+// any collision.
+bool AIChatSyncBridge::WouldAssociatedContentCollide(
+    std::string_view conversation_uuid,
+    const std::vector<mojom::AssociatedContentPtr>& associated_content) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  return std::ranges::any_of(associated_content, [&](const auto& content) {
+    const auto owner =
+        database_->GetConversationUuidForAssociatedContent(content->uuid);
+    return owner && *owner != conversation_uuid;
+  });
+}
+
+std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
+    std::string_view storage_key) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   // Tombstones bypass IsEntityDataValid(), so the uuid taken from the storage
   // key isn't validated. Skip an empty one rather than pass it to the
@@ -603,29 +628,26 @@ bool AIChatSyncBridge::ApplyRemoteTombstone(
   if (auto uuid =
           base::RemovePrefix(storage_key, kConversationStorageKeyPrefix)) {
     if (uuid->empty()) {
-      return true;
+      return "";
     }
     if (!database_->DeleteConversation(*uuid)) {
-      return false;
+      return std::nullopt;
     }
-    affected_conversation_uuids.emplace(*uuid);
-    return true;
+    return std::string(*uuid);
   }
   if (auto uuid = base::RemovePrefix(storage_key, kEntryStorageKeyPrefix)) {
     if (uuid->empty()) {
-      return true;
+      return "";
     }
     // A tombstone carries only the entry's uuid, so look up its conversation
     // while the row is still there.
     auto conversation_uuid = database_->GetConversationUuidForEntry(*uuid);
     if (!database_->DeleteConversationEntry(*uuid)) {
-      return false;
+      return std::nullopt;
     }
-    if (conversation_uuid) {
-      affected_conversation_uuids.insert(std::move(*conversation_uuid));
-    }
+    return std::move(conversation_uuid).value_or("");
   }
-  return true;
+  return "";
 }
 
 void AIChatSyncBridge::NotifyRemoteChangesApplied(
