@@ -382,23 +382,23 @@ extension URL {
     return URL(string: urlWithScheme) ?? self
   }
 
-  private var isBraveWebUIScheme: Bool {
-    ["chrome", "brave"].contains(scheme?.lowercased() ?? "")
-  }
-
   /// Return true if url's scheme is either `chrome` or `brave` and host is `wallet`
   public var isWalletWebUIURL: Bool {
-    isBraveWebUIScheme && host?.lowercased() == "wallet"
+    ["chrome", "brave"].contains(scheme?.lowercased() ?? "") && host?.lowercased() == "wallet"
   }
 
-  /// Return true if url's scheme is either `chrome` or `brave` and host is `leo-ai`
-  public var isLeoAIWebUIURL: Bool {
-    isBraveWebUIScheme && host?.lowercased() == "leo-ai"
-  }
-
-  /// Return true if url's either brave wallet url or brave leo ai url
-  public var isBraveWebUIURL: Bool {
-    isWalletWebUIURL || isLeoAIWebUIURL
+  /// Return true if the url is a Brave application page: the new tab page or an `internal`,
+  /// `brave` or `chrome` scheme url.
+  ///
+  /// Reader mode is excluded, since it displays the favicon of the page being read.
+  public var isBraveApplicationURL: Bool {
+    if isNewTabURL {
+      return true
+    }
+    guard let scheme = scheme?.lowercased(),
+      [InternalURL.scheme, "brave", "chrome"].contains(scheme)
+    else { return false }
+    return !isInternalURL(for: .readermode)
   }
 }
 

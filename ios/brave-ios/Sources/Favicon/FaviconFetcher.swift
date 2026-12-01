@@ -39,7 +39,7 @@ public class FaviconFetcher {
   ) async throws -> Favicon {
     try Task.checkCancellation()
 
-    if url.isBraveWebUIURL {
+    if url.isBraveApplicationURL {
       return .brave
     }
 
@@ -83,7 +83,7 @@ public class FaviconFetcher {
   ) async throws -> Favicon {
     try Task.checkCancellation()
 
-    if url.isBraveWebUIURL {
+    if url.isBraveApplicationURL {
       return .brave
     }
 
@@ -104,7 +104,7 @@ public class FaviconFetcher {
 
   /// Retrieves a Favicon from the cache
   @concurrent public static func getIconFromCache(for url: URL) async -> Favicon? {
-    if url.isBraveWebUIURL {
+    if url.isBraveApplicationURL {
       return .brave
     }
     // Handle internal URLs

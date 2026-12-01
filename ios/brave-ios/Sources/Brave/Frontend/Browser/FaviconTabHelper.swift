@@ -29,7 +29,7 @@ class FaviconTabHelper: TabObserver {
 
   var displayFavicon: Favicon? {
     guard let tab else { return nil }
-    if let url = tab.visibleURL, url.isNewTabURL || url.isBraveWebUIURL {
+    if let url = tab.visibleURL, url.isBraveApplicationURL {
       return .brave
     }
     if FeatureList.kUseProfileWebViewConfiguration.enabled {
