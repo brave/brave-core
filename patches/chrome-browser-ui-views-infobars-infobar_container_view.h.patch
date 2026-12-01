@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/infobars/infobar_container_view.h b/chrome/browser/ui/views/infobars/infobar_container_view.h
+index c37040058329896a1a8dc2b06c644aca789edc48..deec393d3362d698bde1765485d6bc13d404718f 100644
+--- a/chrome/browser/ui/views/infobars/infobar_container_view.h
++++ b/chrome/browser/ui/views/infobars/infobar_container_view.h
+@@ -50,6 +50,7 @@ class InfoBarContainerView : public views::AccessiblePaneView,
+                          infobars::InfoBar* new_infobar) override;
+ 
+  private:
++  friend class BraveInfoBarContainerView;
+   // Re-evaluates which infobar hosts the queued-count pill and its count.
+   // Host: the bottom-most bar that is staying (skips `infobar` and bars
+   // detached from their manager), unless it is kCriticalSecurity, which

@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/tabs/tab_unittest.cc b/chrome/browser/ui/views/tabs/tab_unittest.cc
+index e4a37e08d9c301ad4588faaf78c6279625f7b9bd..c891646416d2a557b24af4df6b5d4d922e7693f0 100644
+--- a/chrome/browser/ui/views/tabs/tab_unittest.cc
++++ b/chrome/browser/ui/views/tabs/tab_unittest.cc
+@@ -286,7 +286,7 @@ class TabContentsTest : public ChromeViewsTestBase {
+     controller_ = new FakeBaseTabStripController;
+     tab_strip_ =
+         new TabStrip(std::unique_ptr<TabStripController>(controller_),
+-                     std::unique_ptr<NiceMock<TabHoverCardController>>());
++                     std::unique_ptr<NiceMock<BraveTabHoverCardController>>());
+     tab_strip_->Initialize();
+     controller_->set_tab_strip(tab_strip_);
+ 

@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/ui/views/tabs/tab_width_constraints.h b/chrome/browser/ui/views/tabs/tab_width_constraints.h
+index 627fd935e521132492952da048bcc96491e61d58..5bb26576d2b065d4fe9c14682175c17bc078bacd 100644
+--- a/chrome/browser/ui/views/tabs/tab_width_constraints.h
++++ b/chrome/browser/ui/views/tabs/tab_width_constraints.h
+@@ -28,6 +28,25 @@ class TabWidthConstraints {
+ 
+   const TabLayoutState get_state() const { return state_; }
+ 
++  void set_is_tab_in_group(bool in_group) {
++    is_tab_in_group_ = in_group;
++  }
++  bool is_tab_in_group() const {
++    return is_tab_in_group_;
++  }
++  const TabLayoutState& state() const {
++    return state_;
++  }
++  TabLayoutState& state() {
++    return state_;
++  }
++  const TabSizeInfo& size_info() const {
++    return size_info_;
++  }
++
++ protected:
++  bool is_tab_in_group_ = false;
++
+  private:
+   // All widths are affected by pinnedness and activeness in the same way.
+   float TransformForPinnednessAndOpenness(float width) const;
