@@ -1855,6 +1855,7 @@ if (is_android) {
       "//brave/browser/android/preferences:pref_names_java",
       "//brave/browser/autofill/android:options_java",
       "//brave/browser/customize_menu/android:java",
+      "//brave/browser/download/android:javatests",
       "//brave/browser/image_metadata_stripper/android:javatests",
       "//brave/components/safe_browsing/android:brave_safe_browsing_java",
       "//cc:cc_java",
