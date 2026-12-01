@@ -99,6 +99,9 @@ class WindowClosingConfirmBrowserTest : public InProcessBrowserTest,
     EXPECT_FALSE(closing_confirm_dialog_created_);
 
     closing_confirm_dialog_created_ = true;
+    if (leave_dialog_open_) {
+      return;
+    }
     allow_to_close_ ? view->AcceptDialog() : view->CancelDialog();
   }
 
@@ -183,6 +186,7 @@ class WindowClosingConfirmBrowserTest : public InProcessBrowserTest,
   content::TestDownloadResponseHandler test_response_handler_;
   bool closing_confirm_dialog_created_ = false;
   bool allow_to_close_ = false;
+  bool leave_dialog_open_ = false;
   std::unique_ptr<base::RunLoop> run_loop_;
 };
 
@@ -208,6 +212,24 @@ IN_PROC_BROWSER_TEST_F(WindowClosingConfirmBrowserTest, TestWithTwoNTPTabs) {
   chrome::CloseWindow(browser_window);
   ui_test_utils::WaitForBrowserToClose(browser_window);
   EXPECT_TRUE(closing_confirm_dialog_created_);
+}
+
+// Closing every tab while the dialog is showing destroys the window, which
+// also closes the dialog. That must not try to close the window again.
+IN_PROC_BROWSER_TEST_F(WindowClosingConfirmBrowserTest,
+                       TestClosingAllTabsWhileDialogIsShowing) {
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL(url::kAboutBlankURL),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+
+  leave_dialog_open_ = true;
+  chrome::CloseWindow(browser());
+  EXPECT_TRUE(closing_confirm_dialog_created_);
+
+  BrowserWindowInterface* browser_window = browser();
+  browser_window->GetTabStripModel()->CloseAllTabs();
+  ui_test_utils::WaitForBrowserToClose(browser_window);
 }
 
 IN_PROC_BROWSER_TEST_F(WindowClosingConfirmBrowserTest, TestWithQuit) {
