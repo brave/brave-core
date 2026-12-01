@@ -280,24 +280,29 @@ export default function ProgressBubble(props: Props) {
           isStuck && styles.isStuck,
           !isComplete && styles.isActive,
           isInterrupted && styles.isInterrupted,
-          isAwaitingApproval && styles.isAwaitingApproval,
+          isComplete && isAwaitingApproval && styles.isAwaitingApproval,
           isExpandable && styles.isExpandable,
         )}
         onClick={onClickHandler}
       >
-        {isComplete && (
-          <Icon
-            className={styles.icon}
-            name={
-              isAwaitingApproval
-                ? 'warning-triangle-outline'
-                : props.isLastGroup && isInterrupted
-                  ? 'close-circle'
-                  : 'check-circle-outline'
-            }
-          />
-        )}
-        {!isComplete && <ProgressRing className={styles.icon} />}
+        <span
+          data-testid='progress-bubble-status'
+          className={styles.status}
+        >
+          {isComplete && (
+            <Icon
+              className={styles.icon}
+              name={
+                isAwaitingApproval
+                  ? 'warning-triangle-outline'
+                  : props.isLastGroup && isInterrupted
+                    ? 'close-circle'
+                    : 'check-circle-outline'
+              }
+            />
+          )}
+          {!isComplete && <ProgressRing className={styles.icon} />}
+        </span>
         <span
           data-testid='progress-bubble-description'
           className={styles.description}

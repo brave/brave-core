@@ -87,6 +87,15 @@ class AIChatConversationUIBrowserTestBase : public InProcessBrowserTest {
                          content::RenderFrameHost* frame = nullptr,
                          base::Location location = base::Location::Current());
 
+  // Helper to check that an element with a specific data-testid in the
+  // conversation entries frame has the background colour of the CSS custom
+  // property `color_variable`, such as a Nala colour token. Waits up to 10
+  // seconds for it to match.
+  bool VerifyConversationFrameElementBackground(
+      const std::string& test_id,
+      const std::string& color_variable,
+      base::Location location = base::Location::Current());
+
   // Helper to click an element with a specific data-testid
   bool ClickElement(const std::string& test_id,
                     content::RenderFrameHost* frame = nullptr);
