@@ -31,7 +31,7 @@ namespace {
 
 double GetSubscribedWeight(const mojom::FeedItemMetadataPtr& article,
                            const std::vector<mojom::Signal*>& signals) {
-  return std::reduce(
+  return std::accumulate(
       signals.begin(), signals.end(), 0.0, [](double prev, const auto* signal) {
         return prev + signal->subscribed_weight / signal->article_count;
       });
