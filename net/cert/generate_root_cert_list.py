@@ -110,7 +110,7 @@ def parse_trust_anchors(textproto: Path) -> dict[str, int]:
     import root_store_pb2
 
     root_store = text_format.Parse(
-        textproto.read_text(), root_store_pb2.RootStore()
+        textproto.read_text(encoding='utf-8'), root_store_pb2.RootStore()
     )
     anchors: dict[str, int] = {}
     for anchor in root_store.trust_anchors:
@@ -152,7 +152,7 @@ def crs_spki_ids(textproto: Path, certs: Path) -> dict[str, int]:
     anchors = parse_trust_anchors(textproto)
     result: dict[str, int] = {}
     found: set[str] = set()
-    for pem in PEM_RE.findall(certs.read_text()):
+    for pem in PEM_RE.findall(certs.read_text(encoding='utf-8')):
         der = base64.b64decode(''.join(pem.split()))
         cert_hash = hashlib.sha256(der).hexdigest()
         if cert_hash not in anchors:
@@ -170,7 +170,9 @@ def merge(root_stores: Path, textproto: Path, certs: Path) -> dict[str, int]:
     """Returns {spki sha256 hex: histogram id}, never dropping a legacy entry"""
     merged = {
         spki: int(data['id'])
-        for spki, data in json.loads(root_stores.read_text())['spkis'].items()
+        for spki, data in json.loads(root_stores.read_text(encoding='utf-8'))[
+            'spkis'
+        ].items()
     }
     for spki, crs_id in crs_spki_ids(textproto, certs).items():
         if spki in merged:
@@ -203,7 +205,7 @@ def main() -> int:
     merged = merge(
         args.root_stores, args.chrome_root_store, args.chrome_root_store_certs
     )
-    args.output.write_text(render(merged))
+    args.output.write_text(render(merged), encoding='utf-8')
     return 0
 
 
