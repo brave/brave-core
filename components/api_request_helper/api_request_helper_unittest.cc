@@ -702,8 +702,7 @@ TEST_F(ApiRequestHelperUnitTest, CrossOriginRedirectAborts) {
     EXPECT_EQ(result.final_url(), target);
   }
   // Nothing is delivered after the abort.
-  EXPECT_TRUE(base::test::RunUntil(
-      [&]() { return url_loader_factory_.NumPending() == 0; }));
+  WaitForPendingParses();
 }
 
 TEST_F(ApiRequestHelperUnitTest, CrossOriginRedirectFollowedByDefault) {
