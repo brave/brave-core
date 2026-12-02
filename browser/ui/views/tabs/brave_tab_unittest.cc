@@ -191,7 +191,7 @@ TEST_F(BraveTabTest, TabStyleTest) {
 TEST_F(BraveTabTest, PinnedTabWidthMatchesBraveLayout) {
   const auto* tab_style = TabStyle::Get();
   const int expected =
-      tabs::GetHorizontalTabHeight() + tabs::kHorizontalTabInset * 2;
+      tabs::GetHorizontalTabHeight() + tabs::GetHorizontalTabInset() * 2;
   EXPECT_EQ(expected, tab_style->GetPinnedWidth(/*is_split=*/false));
   EXPECT_EQ(expected, tab_style->GetPinnedWidth(/*is_split=*/true));
 }
