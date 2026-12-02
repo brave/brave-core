@@ -1,8 +1,8 @@
 diff --git a/components/metrics/machine_id_provider_win.cc b/components/metrics/machine_id_provider_win.cc
-index 937cd3b1e4b84288d9ac5fe23ae92c150111034d..93b2054ebaab719c672bbf5cb1c9973272be1305 100644
+index ba8b5dec49266de61ecb7e7dd2bd8596eee829a4..68d06884870bd8ec0a8988a2aefa078fcf7c0c5b 100644
 --- a/components/metrics/machine_id_provider_win.cc
 +++ b/components/metrics/machine_id_provider_win.cc
-@@ -23,7 +23,7 @@ MachineIdProvider::MachineIdProvider() = default;
+@@ -73,7 +73,7 @@ MachineIdProvider::MachineIdProvider() = default;
  MachineIdProvider::~MachineIdProvider() = default;
  
  bool MachineIdProvider::HasId() const {
@@ -10,4 +10,4 @@ index 937cd3b1e4b84288d9ac5fe23ae92c150111034d..93b2054ebaab719c672bbf5cb1c99732
 +  return !IsMachineIdDisabled();
  }
  
- // On windows, the machine id is based on the serial number of the drive Chrome
+ // static

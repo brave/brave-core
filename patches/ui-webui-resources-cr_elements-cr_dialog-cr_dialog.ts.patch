@@ -1,13 +1,13 @@
 diff --git a/ui/webui/resources/cr_elements/cr_dialog/cr_dialog.ts b/ui/webui/resources/cr_elements/cr_dialog/cr_dialog.ts
-index b170df28ab9ba547ad23b8fd8973632651ac5b7d..4578f6d9ecf85bb138a28fedbd4840ea9dbabe8e 100644
+index 9637078070b85c1d7bc1eca3b0e1367751a3abb0..0cfc072dea871b463ca3fd076e9ad7489986fccc 100644
 --- a/ui/webui/resources/cr_elements/cr_dialog/cr_dialog.ts
 +++ b/ui/webui/resources/cr_elements/cr_dialog/cr_dialog.ts
-@@ -283,7 +283,7 @@ export class CrDialogElement extends CrLitElement {
-     const accept = e.target === this ||
-         e.composedPath().some(
-             el => (el as HTMLElement).tagName === 'CR-INPUT' &&
--                (el as CrInputElement).type !== 'search');
-+                (el as CrInputElement).type !== 'search' || (el as HTMLElement).tagName === 'LEO-INPUT');
+@@ -284,7 +284,7 @@ export class CrDialogElement extends CrLitElement {
+     // trigger searching.
+     const accept = e.target === this || e.composedPath().some(el => {
+       return (el as HTMLElement).tagName === 'CR-INPUT' &&
+-          (el as CrInputElement).type !== 'search';
++          (el as CrInputElement).type !== 'search' || (el as HTMLElement).tagName === 'LEO-INPUT';
+     });
      if (!accept) {
        return;
-     }

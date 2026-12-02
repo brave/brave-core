@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-index 8bcc77c6b9a6e0926fa220831cd32773f010d0ae..efeed5bb46ae2ad8e81dfaaeb2a230a2acebf4fd 100644
+index 3cf73b90e0dd1f2845b8a2ddf85421c42f329094..375d10f4628f7b7eb9d62a6a9197ad78cfeb04ab 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-@@ -14,6 +14,7 @@
+@@ -13,6 +13,7 @@
  #include "base/scoped_observation.h"
  #include "base/trace_event/common/trace_event_common.h"
  #include "base/trace_event/trace_event.h"
 +#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
  #include "chrome/app/chrome_command_ids.h"
- #include "chrome/app/chrome_dll_resource.h"
  #include "chrome/browser/themes/theme_properties.h"
-@@ -96,7 +97,10 @@ BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+@@ -83,7 +84,10 @@ BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
    BrowserWindowInterface* browser = browser_view->browser();
    bool supports_title_bar =
        WindowFeatureController::From(browser)->SupportsWindowFeature(

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/personalization_options.ts b/chrome/browser/resources/settings/privacy_page/personalization_options.ts
-index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337f2262b24 100644
+index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..fd5cd57cd6595d14f07580a1a4a57679488a46fc 100644
 --- a/chrome/browser/resources/settings/privacy_page/personalization_options.ts
 +++ b/chrome/browser/resources/settings/privacy_page/personalization_options.ts
-@@ -59,8 +59,10 @@ import {PrivacyPageBrowserProxyImpl} from './privacy_page_browser_proxy.js';
+@@ -82,8 +82,10 @@ import {PrivacyPageBrowserProxyImpl} from './privacy_page_browser_proxy.js';
  
  export interface SettingsPersonalizationOptionsElement {
    $: {
@@ -14,7 +14,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
      toast: CrToastElement,
      signinAllowedToggle: SettingsToggleButtonElement,
      chromeSigninUserChoiceSelection: HTMLSelectElement,
-@@ -95,7 +97,7 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -118,7 +120,7 @@ export class SettingsPersonalizationOptionsElement extends
      return {
        syncStatus: {type: Object},
  
@@ -23,7 +23,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
        metricsReporting_: {type: Object},
  
        showRestart_: {type: Boolean},
-@@ -115,27 +117,27 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -140,15 +142,15 @@ export class SettingsPersonalizationOptionsElement extends
  
    accessor syncStatus: SyncStatus = {statusAction: StatusAction.NO_ACTION};
  
@@ -43,6 +43,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
    // <if expr="_google_chrome">
    protected readonly shouldUseMetricsConsentRestructure_: boolean =
        loadTimeData.getBoolean('shouldUseMetricsConsentRestructure');
+@@ -157,12 +159,12 @@ export class SettingsPersonalizationOptionsElement extends
    // </if>
  
    // <if expr="not is_chromeos">
@@ -58,7 +59,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
        undefined;
    // </if>
  
-@@ -167,14 +169,14 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -197,14 +199,14 @@ export class SettingsPersonalizationOptionsElement extends
    override firstUpdated(changedProperties: PropertyValues<this>) {
      super.firstUpdated(changedProperties);
  
@@ -75,7 +76,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
      this.syncBrowserProxy_.getChromeSigninUserChoiceInfo().then(
          this.setChromeSigninUserChoiceInfo_.bind(this));
      this.addWebUiListener(
-@@ -182,9 +184,11 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -212,9 +214,11 @@ export class SettingsPersonalizationOptionsElement extends
          this.setChromeSigninUserChoiceInfo_.bind(this));
      // </if>
  
@@ -87,7 +88,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
    }
  
    // <if expr="not is_chromeos">
-@@ -207,7 +211,8 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -237,7 +241,8 @@ export class SettingsPersonalizationOptionsElement extends
      return loadTimeData.getStringF('priceEmailNotificationsPrefDesc', username);
    }
  
@@ -97,7 +98,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
    protected onMetricsReportingChange_(e: Event) {
      const target = e.target as CrToggleElement;
      this.browserProxy_.setMetricsReportingEnabled(target.checked);
-@@ -227,6 +232,7 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -257,6 +262,7 @@ export class SettingsPersonalizationOptionsElement extends
    }
    // </if>
  
@@ -105,7 +106,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
    protected showSearchSuggestToggle_(): boolean {
      if (pageVisibility?.privacy === undefined) {
        // pageVisibility isn't defined in non-Guest profiles
-@@ -272,11 +278,12 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -306,11 +312,12 @@ export class SettingsPersonalizationOptionsElement extends
    // </if><!-- chromeos -->
    // </if><!-- _google_chrome -->
  
@@ -119,7 +120,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
        this.$.signinAllowedToggle.checked = false;
        this.$.signinAllowedToggle.sendPrefChange();
        this.$.toast.show();
-@@ -285,7 +292,7 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -319,7 +326,7 @@ export class SettingsPersonalizationOptionsElement extends
      this.showSignoutDialog_ = false;
    }
  
@@ -128,7 +129,7 @@ index 6cc29cab6cccdf25908fd532859a5052f9d59e3f..70064008b8c50159bde5e50e328c2337
    protected onSigninAllowedSettingsBooleanControlChange_() {
      if (this.syncStatus.signedInState === SignedInState.SYNCING &&
          !this.$.signinAllowedToggle.checked) {
-@@ -297,12 +304,17 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -331,12 +338,17 @@ export class SettingsPersonalizationOptionsElement extends
        this.$.toast.show();
      }
    }

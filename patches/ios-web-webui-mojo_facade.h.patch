@@ -1,5 +1,5 @@
 diff --git a/ios/web/webui/mojo_facade.h b/ios/web/webui/mojo_facade.h
-index e42aed8298d3e760443ae022395b27df9671d4e6..d625ffc3946accdd24408f23cc2c2d1a643e0180 100644
+index de480139d5a400ccf2375347a7aaf73aca6b1de9..336e1636d2888e509141ba7d10cf64c523199dc5 100644
 --- a/ios/web/webui/mojo_facade.h
 +++ b/ios/web/webui/mojo_facade.h
 @@ -35,7 +35,8 @@ class MojoFacade : public web::WebStateObserver,
@@ -14,7 +14,7 @@ index e42aed8298d3e760443ae022395b27df9671d4e6..d625ffc3946accdd24408f23cc2c2d1a
    // A listener that polls for messages from a content page to be processed by
 @@ -58,6 +59,29 @@ class MojoFacade : public web::WebStateObserver,
                           const base::DictValue* message,
-                          base::OnceCallback<void(int, std::string)> completion);
+                          base::OnceCallback<void(int, base::Value)> completion);
  
 + protected:
 +  // Whether `frame` is the frame this facade serves, which is the one
