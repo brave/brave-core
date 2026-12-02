@@ -79,13 +79,11 @@ namespace {
 
 constexpr int kSmallAccentSize = 16;
 
-// The duplicate highlight: a light that circles the tab outline.
-// Horizontal tabs are short and wide, so the light needs more laps to read as
-// circling; vertical tabs are tall enough for one.
-constexpr int kDuplicateHighlightHorizontalLaps = 2;
-constexpr int kDuplicateHighlightVerticalLaps = 1;
-constexpr base::TimeDelta kDuplicateHighlightLapDuration =
-    base::Milliseconds(800);
+// The duplicate highlight: a light that circles the tab outline, the same on
+// horizontal and vertical tabs.
+constexpr int kDuplicateHighlightLaps = 2;
+constexpr base::TimeDelta kDuplicateHighlightDuration =
+    base::Milliseconds(800) * kDuplicateHighlightLaps;
 constexpr float kDuplicateHighlightThickness = 1.5f;
 // Fraction of the outline covered by the light's fading tail.
 constexpr float kDuplicateHighlightTailFraction = 0.35f;
@@ -307,20 +305,8 @@ void BraveTab::PlayDuplicateShimmer() {
   if (duplicate_shimmer_animation_.is_animating()) {
     return;
   }
-  // Fixed for the whole animation so that it doesn't jump if the tab strip
-  // orientation changes mid-way.
-  duplicate_highlight_laps_ = GetDuplicateHighlightLaps();
-  duplicate_shimmer_animation_.SetDuration(kDuplicateHighlightLapDuration *
-                                           duplicate_highlight_laps_);
+  duplicate_shimmer_animation_.SetDuration(kDuplicateHighlightDuration);
   duplicate_shimmer_animation_.Start();
-}
-
-int BraveTab::GetDuplicateHighlightLaps() const {
-  auto* vtc =
-      VerticalTabController::From(controller()->GetBrowserWindowInterface());
-  return vtc && vtc->ShouldShowBraveVerticalTabs()
-             ? kDuplicateHighlightVerticalLaps
-             : kDuplicateHighlightHorizontalLaps;
 }
 
 bool BraveTab::IsDuplicateShimmerPlaying() const {
@@ -335,9 +321,7 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
 
   // Fades in quickly, then fades out while the light finishes circling.
   const double value = duplicate_shimmer_animation_.GetCurrentValue();
-  const double duration_ms =
-      (kDuplicateHighlightLapDuration * duplicate_highlight_laps_)
-          .InMillisecondsF();
+  const double duration_ms = kDuplicateHighlightDuration.InMillisecondsF();
   const double envelope = std::clamp(
       std::min(value * duration_ms /
                    kDuplicateHighlightFadeInDuration.InMillisecondsF(),
@@ -399,7 +383,7 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
   // The head of the light travels around the outline at a constant speed,
   // followed by a tail that fades to nothing. The envelope softens its start
   // and end. Segments are ordered from the head to the end of the tail.
-  const double laps = value * duplicate_highlight_laps_;
+  const double laps = value * kDuplicateHighlightLaps;
   const float head = length * static_cast<float>(laps - std::floor(laps));
   const float tail_length = length * kDuplicateHighlightTailFraction;
 
