@@ -332,4 +332,70 @@ TEST(TorUtilsTest, AllFieldsSurviveRoundTrip) {
             reparsed->requested_bridges);
 }
 
+// -- Custom proxy ------------------------------------------------------------
+
+TEST(TorUtilsTest, CustomProxyOnLocalNetworkIsAccepted) {
+  struct {
+    const char* address;
+    const char* endpoint;
+  } constexpr kCases[] = {
+      {"127.0.0.1", "127.0.0.1:9050"},
+      {"10.0.0.1", "10.0.0.1:9050"},
+      {"172.16.0.1", "172.16.0.1:9050"},
+      {"172.31.255.254", "172.31.255.254:9050"},
+      {"192.168.1.2", "192.168.1.2:9050"},
+      {"169.254.1.1", "169.254.1.1:9050"},
+      {"::1", "[::1]:9050"},
+      {"fd00::1", "[fd00::1]:9050"},
+      {"::ffff:192.168.1.2", "192.168.1.2:9050"},
+      // Carrier-grade NAT, which network::IPAddressToIPAddressSpace() counts
+      // as local. Tailscale addresses come from this range.
+      {"100.64.0.1", "100.64.0.1:9050"},
+  };
+  for (const auto& test_case : kCases) {
+    SCOPED_TRACE(test_case.address);
+    const auto endpoint = ParseCustomProxy(test_case.address, 9050);
+    ASSERT_TRUE(endpoint);
+    EXPECT_EQ(test_case.endpoint, endpoint->ToString());
+  }
+}
+
+TEST(TorUtilsTest, CustomProxyOutsideLocalNetworkIsRejected) {
+  constexpr const char* kAddresses[] = {
+      "8.8.8.8",
+      "172.32.0.1",
+      "100.128.0.1",
+      "192.0.2.1",
+      "2001:4860::8888",
+      "::ffff:8.8.8.8",
+      // Local, but reachable only with a zone ID.
+      "fe80::1",
+  };
+  for (const char* address : kAddresses) {
+    EXPECT_FALSE(ParseCustomProxy(address, 9050))
+        << "wrongly accepted: " << address;
+  }
+}
+
+TEST(TorUtilsTest, CustomProxyMustBeAnIPAddress) {
+  constexpr const char* kAddresses[] = {
+      "",
+      "localhost",
+      "router.local",
+      "[::1]",
+      "192.168.1.2:9050",
+      "user@192.168.1.2",
+      "socks5://192.168.1.2",
+      " 192.168.1.2",
+  };
+  for (const char* address : kAddresses) {
+    EXPECT_FALSE(ParseCustomProxy(address, 9050))
+        << "wrongly accepted: " << address;
+  }
+}
+
+TEST(TorUtilsTest, CustomProxyPortZeroIsRejected) {
+  EXPECT_FALSE(ParseCustomProxy("192.168.1.2", 0));
+}
+
 }  // namespace tor
