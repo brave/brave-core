@@ -32,6 +32,7 @@ template("brave_repack_percent") {
     forward_variables_from(invoker,
                            [
                              "copy_data_to_bundle",
+                             "mark_as_data",
                              "repack_whitelist",
                              "visibility",
                            ])
@@ -64,6 +65,7 @@ template("brave_extra_paks") {
     forward_variables_from(invoker,
                            [
                              "copy_data_to_bundle",
+                             "mark_as_data",
                              "repack_whitelist",
                              "visibility",
                            ])
@@ -165,6 +167,8 @@ template("brave_extra_paks") {
 #   additional_extra_paks: List of extra .pak sources for resources.pak.
 #   locale_whitelist: if set, override repack_whitelist for locale .pak files.
 #   copy_data_to_bundle:
+#   mark_as_data: add the pak outputs to the target's data, so runtime_deps
+#     includes them. Set on Windows and Linux. Mac uses copy_data_to_bundle.
 #   deps:
 #   output_dir:
 #   public_deps:
@@ -180,6 +184,7 @@ template("brave_paks") {
                              [
                                "copy_data_to_bundle",
                                "deps",
+                               "mark_as_data",
                                "output_dir",
                                "repack_whitelist",
                                "visibility",
@@ -193,6 +198,7 @@ template("brave_paks") {
                                [
                                  "copy_data_to_bundle",
                                  "deps",
+                                 "mark_as_data",
                                  "output_dir",
                                  "repack_whitelist",
                                  "visibility",
@@ -206,6 +212,7 @@ template("brave_paks") {
                            [
                              "copy_data_to_bundle",
                              "deps",
+                             "mark_as_data",
                              "output_dir",
                              "repack_whitelist",
                              "visibility",
