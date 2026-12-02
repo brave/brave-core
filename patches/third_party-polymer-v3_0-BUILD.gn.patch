@@ -1,5 +1,5 @@
 diff --git a/third_party/polymer/v3_0/BUILD.gn b/third_party/polymer/v3_0/BUILD.gn
-index 2ad70879d716fd5d4b9ef58e5f424d14700643a1..fee0e073f467d6e8e105ca111918e6920bbe8f15 100644
+index 08385a4ecaf244de0377fe18076cd123b5c9c0e2..3d6b2f7ec40d77db8500f77c6a23143f7543f557 100644
 --- a/third_party/polymer/v3_0/BUILD.gn
 +++ b/third_party/polymer/v3_0/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -37,9 +37,9 @@ index 2ad70879d716fd5d4b9ef58e5f424d14700643a1..fee0e073f467d6e8e105ca111918e692
      if (optimize_webui) {
        deps = [ ":build_min_js" ]
        manifest_files = filter_include(get_target_outputs(":build_min_js"),
-@@ -127,8 +128,9 @@ ts_library("library") {
-     "//chrome/test/data/webui/settings:build_ts",
-     "//ui/webui/resources/cr_elements:build_ts",
+@@ -123,8 +124,9 @@ ts_library("library") {
+     "//chrome/browser/resources/settings:build_ts",
+     "//chrome/test/data/webui/lens:build_ts",
    ]
 +  visibility += brave_polymer_library_visibility
  
@@ -48,7 +48,7 @@ index 2ad70879d716fd5d4b9ef58e5f424d14700643a1..fee0e073f467d6e8e105ca111918e692
      visibility += [
        "//ash/webui/*",
        "//chrome/browser/resources/ash/*",
-@@ -194,7 +196,7 @@ ts_library("library") {
+@@ -190,7 +192,7 @@ ts_library("library") {
      "components-chromium/polymer/polymer-legacy.d.ts",
    ]
  

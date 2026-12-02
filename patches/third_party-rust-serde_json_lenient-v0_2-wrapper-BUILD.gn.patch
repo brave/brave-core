@@ -1,5 +1,5 @@
 diff --git a/third_party/rust/serde_json_lenient/v0_2/wrapper/BUILD.gn b/third_party/rust/serde_json_lenient/v0_2/wrapper/BUILD.gn
-index c1642f6b2d12e9aa0cb4661f6c4b9581e2ad4650..dad5433336dd174df8e8b0159ed758b8b972f221 100644
+index 168003466775e79968ac44bbcd557cb9504dd981..8d88aa2c053409a8bd6ab9e3d17eabe23ee4eb05 100644
 --- a/third_party/rust/serde_json_lenient/v0_2/wrapper/BUILD.gn
 +++ b/third_party/rust/serde_json_lenient/v0_2/wrapper/BUILD.gn
 @@ -8,11 +8,15 @@ rust_static_library("wrapper") {
@@ -17,5 +17,5 @@ index c1642f6b2d12e9aa0cb4661f6c4b9581e2ad4650..dad5433336dd174df8e8b0159ed758b8
 +    "//brave/chromium_src/third_party/rust/serde_json_lenient/v0_2/wrapper/large_integers.rs",
 +  ]
  
-   public_deps = [ ":wrapper_functions" ]
+   cxx_public_deps = [ ":wrapper_functions" ]
    deps = [
