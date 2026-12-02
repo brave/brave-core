@@ -10,7 +10,9 @@
 
 #include "base/check.h"
 #include "base/functional/bind.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
+#include "brave/components/local_ai/core/utils.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "components/permissions/permission_decision.h"
 #include "components/permissions/permission_prompt_decision.h"
@@ -22,6 +24,8 @@
 namespace speech {
 
 OnDeviceSpeechModelPermissionRequest::OnDeviceSpeechModelPermissionRequest(
+    local_ai::OnDeviceSpeechModel model,
+    PrefService& local_state,
     PrefService& profile_prefs,
     const GURL& requesting_origin,
     ConsentCallback callback)
@@ -33,7 +37,9 @@ OnDeviceSpeechModelPermissionRequest::OnDeviceSpeechModelPermissionRequest(
           base::BindRepeating(
               &OnDeviceSpeechModelPermissionRequest::PermissionDecided,
               base::Unretained(this))),
+      model_(model),
       callback_(std::move(callback)),
+      local_state_(local_state),
       profile_prefs_(profile_prefs) {
   CHECK(callback_);
 }
@@ -43,6 +49,14 @@ OnDeviceSpeechModelPermissionRequest::~OnDeviceSpeechModelPermissionRequest() =
 
 std::u16string OnDeviceSpeechModelPermissionRequest::GetMessageTextFragment()
     const {
+  // Reads the enabled model when the prompt shows, because the user can change
+  // it in settings after the request was made.
+  if (model_ == local_ai::OnDeviceSpeechModel::kMultilingual &&
+      local_ai::GetEnabledOnDeviceSpeechModel(&*local_state_) ==
+          local_ai::OnDeviceSpeechModel::kEnglish) {
+    return l10n_util::GetStringUTF16(
+        IDS_ON_DEVICE_SPEECH_MULTILINGUAL_MODEL_REPLACES_ENGLISH_PERMISSION_FRAGMENT);
+  }
   return l10n_util::GetStringUTF16(
       IDS_ON_DEVICE_SPEECH_MODEL_PERMISSION_FRAGMENT);
 }

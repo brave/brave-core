@@ -83,9 +83,10 @@ class OnDeviceSpeechModelsComponentInstallerPolicy
 // enabled (`prefs::kOnDeviceSpeechModel`) for the rest of the session. The
 // multilingual registrar also follows `kBraveOnDeviceSpeechMultilingual`. Each
 // registers its model only while that model is enabled, and otherwise takes
-// it back off disk. Turning the switch or `kBraveOnDeviceSpeechRecognition` off
-// also clears the enabled model. `kBraveOnDeviceSpeechMultilingual` off clears
-// it only when it is the multilingual model.
+// it back off disk and cancels its download in flight. Turning the switch or
+// `kBraveOnDeviceSpeechRecognition` off also clears the enabled model.
+// `kBraveOnDeviceSpeechMultilingual` off clears it only when it is the
+// multilingual model.
 //
 // Brave Origin manages the switch and verifies the purchase asynchronously, so
 // its value can land after components are registered, which is why the switch
