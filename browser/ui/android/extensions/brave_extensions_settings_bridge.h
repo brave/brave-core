@@ -1,0 +1,78 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#ifndef BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_BRAVE_EXTENSIONS_SETTINGS_BRIDGE_H_
+#define BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_BRAVE_EXTENSIONS_SETTINGS_BRIDGE_H_
+
+#include <cstdint>
+#include <vector>
+
+#include "base/android/scoped_java_ref.h"
+#include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
+#include "base/scoped_observation.h"
+#include "components/prefs/pref_change_registrar.h"
+#include "extensions/browser/extension_registry.h"
+#include "extensions/browser/extension_registry_observer.h"
+#include "extensions/common/extension_id.h"
+
+class Profile;
+
+namespace extensions {
+
+// The native counterpart of BraveExtensionsSettingsBridge.java. Lists the
+// installed extensions for Settings > Extensions and toggles them.
+class BraveExtensionsSettingsBridge : public ExtensionRegistryObserver {
+ public:
+  BraveExtensionsSettingsBridge(
+      const base::android::JavaRef<jobject>& java_object,
+      Profile* profile);
+  BraveExtensionsSettingsBridge(const BraveExtensionsSettingsBridge&) = delete;
+  BraveExtensionsSettingsBridge& operator=(
+      const BraveExtensionsSettingsBridge&) = delete;
+  ~BraveExtensionsSettingsBridge() override;
+
+  std::vector<base::android::ScopedJavaLocalRef<jobject>> GetExtensions(
+      JNIEnv* env);
+  void LoadIcon(JNIEnv* env,
+                const ExtensionId& extension_id,
+                int32_t size_px,
+                const base::android::JavaRef<jobject>& callback);
+  bool SetEnabled(JNIEnv* env, const ExtensionId& extension_id, bool enabled);
+
+  // ExtensionRegistryObserver:
+  void OnExtensionLoaded(content::BrowserContext* browser_context,
+                         const Extension* extension) override;
+  void OnExtensionUnloaded(content::BrowserContext* browser_context,
+                           const Extension* extension,
+                           UnloadedExtensionReason reason) override;
+  void OnExtensionInstalled(content::BrowserContext* browser_context,
+                            const Extension* extension,
+                            bool is_update) override;
+  void OnExtensionUninstalled(content::BrowserContext* browser_context,
+                              const Extension* extension,
+                              UninstallReason reason) override;
+  void OnShutdown(ExtensionRegistry* registry) override;
+
+ private:
+  // Whether the user can flip the extension's switch from settings.
+  bool CanToggle(const Extension& extension, bool enabled) const;
+
+  // Coalesces registry changes, which can come in bursts.
+  void PostChanged();
+  void NotifyChanged();
+
+  base::android::ScopedJavaGlobalRef<jobject> java_object_;
+  bool change_pending_ = false;
+  base::ScopedObservation<ExtensionRegistry, ExtensionRegistryObserver>
+      registry_observation_{this};
+  PrefChangeRegistrar pref_change_registrar_;
+  raw_ptr<Profile> profile_;
+  base::WeakPtrFactory<BraveExtensionsSettingsBridge> weak_factory_{this};
+};
+
+}  // namespace extensions
+
+#endif  // BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_BRAVE_EXTENSIONS_SETTINGS_BRIDGE_H_
