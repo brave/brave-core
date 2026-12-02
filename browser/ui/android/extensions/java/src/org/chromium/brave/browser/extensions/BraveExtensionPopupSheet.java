@@ -12,6 +12,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -34,7 +35,6 @@ import org.chromium.components.thinwebview.ThinWebView;
 import org.chromium.components.thinwebview.ThinWebViewAttachParams;
 import org.chromium.components.thinwebview.ThinWebViewConstraints;
 import org.chromium.components.thinwebview.ThinWebViewFactory;
-import org.chromium.content_public.browser.RenderCoordinates;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.ActivityWindowAndroid;
 import org.chromium.ui.base.ViewAndroidDelegate;
@@ -64,6 +64,7 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     private final ViewGroup mPopupContainer;
     private final int mBackgroundColor;
     private final Runnable mOnDestroyed;
+    private final int[] mHeaderLocation = new int[2];
 
     // The popup's size in px, as last reported by the renderer. 0 until then.
     private int mPopupHeightPx;
@@ -216,10 +217,17 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
 
     @Override
     public int getVerticalScrollOffset() {
-        // Lets the popup scroll back up before a swipe down drags the sheet.
-        return mDestroyed
-                ? 0
-                : RenderCoordinates.fromWebContents(mContents.getWebContents()).getScrollYPixInt();
+        // Popups often scroll an inner element, which the page's scroll offset doesn't reflect,
+        // so swipes in the popup are always left to it. canDragSheet() keeps the header draggable.
+        return mDestroyed ? 0 : 1;
+    }
+
+    @Override
+    public boolean canDragSheet(@Nullable MotionEvent event) {
+        if (event == null) return false;
+        // Covers the handlebar too, which sits above the header.
+        mHeader.getLocationOnScreen(mHeaderLocation);
+        return event.getRawY() < mHeaderLocation[1] + mHeader.getHeight();
     }
 
     @Override
