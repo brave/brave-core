@@ -51,10 +51,6 @@ class PerfPredictorPageMetricsObserver
   ObservePolicy ShouldObserveMimeType(
       const std::string& mime_type) const override;
 
-  ObservePolicy OnFencedFramesStart(
-      content::NavigationHandle* navigation_handle,
-      const GURL& currently_committed_url) override;
-
   ObservePolicy OnPrerenderStart(content::NavigationHandle* navigation_handle,
                                  const GURL& currently_committed_url) override;
 

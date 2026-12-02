@@ -127,15 +127,6 @@ class BraveCaptchaPageLoadMetricsObserver
     return STOP_OBSERVING;
   }
 
-  ObservePolicy OnFencedFramesStart(content::NavigationHandle*,
-                                    const GURL&) override {
-    // Brave disables fenced frames. If this runs, captcha metrics need a real
-    // fenced-frame policy instead of ignoring the page.
-    DCHECK(false)
-        << "OnFencedFramesStart called; fenced frames are disabled in Brave.";
-    return STOP_OBSERVING;
-  }
-
   // Full-page captchas loaded in the top level frame.
   ObservePolicy OnCommit(
       content::NavigationHandle* navigation_handle) override {
