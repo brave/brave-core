@@ -16,14 +16,13 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="112640046208448578">Določite stvari ali mesta in kopirajte ali prevedite besedilo. Če uporabljate slikovno iskanje, se posnetek zaslona strani pošlje strežniku. <ph name="LEARN_MORE"/></translation>
 <translation id="5468853758063275923">Brave je privzeti brskalnik</translation>
 <translation id="8522292744959221145">Če želite preveriti, ali so gesla varna pred podatkovnimi kršitvami in drugimi varnostnimi težavami, <ph name="BEGIN_LINK"/>se prijavite v Brave<ph name="END_LINK"/>.</translation>
-<translation id="2902908574161502420">Gumb »Stransko podokno Iskanja Brave« v orodni vrstici ima novo ikono. Kliknite ga, če želite med brskanjem s stranskim podoknom Iskanja Brave postavljati vprašanja.</translation>
 <translation id="2627788872035182013">Kliknite Braveov meni</translation>
-<translation id="3265387852639842086">Zapiranje stranskega podokna Iskanja Brave</translation>
 <translation id="1157985233335035034">Nedavni jeziki</translation>
 <translation id="1184145431117212167">Namestitev ni uspela, ker vaša različica sistema Windows ni podprta.</translation>
 <translation id="8541922081612557424">O Braveu</translation>
 <translation id="987734326276404793">Prejemanje opozoril o spremljanju cen s Braveom v telefonu</translation>
 <translation id="1203500561924088507">Hvala, ker ste se odločili za namestitev. Preden uporabite <ph name="BUNDLE_NAME"/>, morate znova zagnati brskalnik.</translation>
+<translation id="1208896746806402915">Nova ikona, ista bližnjica: Kliknite, če želite med brskanjem z Iskanjem v stranskem podoknu postavljati vprašanja.</translation>
 <translation id="1232234696885483911">Ko odprete slikovno iskanje, se naslov strani, URL in vsebina, vključno z datotekami PDF, samodejno pošljejo v strežnik. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Ko ste prijavljeni, lahko v Braveu uporabljate svoja gesla in drugo iz računa Brave. Če želite to spremeniti, odprite »Vaš račun v Braveu«.</translation>
 <translation id="583633806828413086">Prikaz Geminija v Braveu v menijski vrstici Maca</translation>
@@ -33,6 +32,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="3256289531845594061">Pri prijavi v Googlove storitve, kot je Gmail ali YouTube, z računom <ph name="USER_EMAIL"/> se lahko z istim računom samodejno prijavite v Brave</translation>
 <translation id="8508169558526580571">Prenesite Brave v telefon</translation>
 <translation id="1290883685122687410">Napaka pri nastavitvi: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Gumb »Iskanje v Chromu« v orodni vrstici ima novo ikono. Kliknite ga, če želite med brskanjem z Iskanjem v Chromu postavljati vprašanja.</translation>
 <translation id="4798342026247191171">Nastavitev novega profila v Braveu</translation>
 <translation id="4291722755910963157">Preizkusite z Geminijem v Braveu</translation>
 <translation id="878572309106296578">Brave potrebuje dostop do Bluetootha za raziskovanje 
@@ -44,18 +44,16 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="1383876407941801731">Išči</translation>
 <translation id="3535301204632475895">Uporabite aplikacijo Brave za brskanje na poti</translation>
 <translation id="141901961143729572">Povejte svoje mnenje</translation>
-<translation id="5198974252529555570">Iskanje Brave lahko znova odprete v stranskem podoknu in med brskanjem postavljate vprašanja</translation>
 <translation id="3880714039086599943">Če želite deliti okno, v sistemskih nastavitvah omogočite snemanje zaslona za Brave.</translation>
-<translation id="9205485849822107840">Iskanje Brave lahko znova odprete v Chromu in med brskanjem postavljate vprašanja</translation>
 <translation id="1586284627848250203">Pomoč za Brave for Testing</translation>
 <translation id="6741861636851880121">Če želite dostopati do shranjenih informacij in drugega v napravi <ph name="DEVICE"/>, se prijavite v Brave</translation>
 <translation id="1497802159252041924">Napaka pri namestitvi: <ph name="INSTALL_ERROR"/></translation>
 <translation id="1518627427551567882">Ta stran je zaščitena</translation>
 <translation id="5147525139567260139">Deljenje zavihka v Braveu</translation>
-<translation id="8434734357425638777">Vnovično odpiranje Iskanja Brave v Chromu</translation>
 <translation id="721261350616678948">Prijava v Brave</translation>
 <translation id="1547469039832541117">Konča označeno opravilo.</translation>
 <translation id="51545890371361355">Pripni Brave</translation>
+<translation id="1572572333538561328">Znova odpri način umetne inteligence za Iskanje</translation>
 <translation id="6570689355868013775">Varnostna orodja v Braveu</translation>
 <translation id="1902837727299679178">Brave želi izbrisati podatke upravitelja gesel. Če želite to omogočiti, vnesite geslo za Windows.</translation>
 <translation id="1655849915812740665">Z aplikacijo Brave v telefonu izkoristite najboljše, kar ponuja Brave</translation>
@@ -70,7 +68,6 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="7814200940910057384">Podatki Bravea so izbrisani</translation>
 <translation id="9048361966237194186">Brave se bo znova zagnal čez toliko časa: <ph name="REMAINING_TIME"/></translation>
 <translation id="5524150602137990006">Če HTTPS ni na voljo, Brave uporabi povezavo, ki ni varna, ne da bi vas opozoril</translation>
-<translation id="6867246956836366047">Podokno Iskanja Brave lahko znova odprete in med brskanjem postavljate vprašanja</translation>
 <translation id="6797402139308059782">Naj se Brave izvaja v ozadju</translation>
 <translation id="5994491947936308173">Kliknite <ph name="BEGIN_BOLD"/>Da<ph name="END_BOLD"/> v obvestilu sistema Windows, če želite Brave pripeti v opravilno vrstico za hitri dostop.</translation>
 <translation id="5875673934455379806">Vnovična namestitev Bravea</translation>
@@ -80,10 +77,13 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="1838374766361614909">Čiščenje iskanja</translation>
 <translation id="3541642064306182066">Če želite izbrisati podatke brskanja samo iz te naprave, v računu Brave pa jih želite ohraniti, <ph name="BEGIN_LINK"/>se odjavite iz Bravea<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Prenesite Brave v telefon, da boste lahko na poti odpirali ali ustvarjali nove skupine zavihkov.</translation>
+<translation id="1858576284142106424">Zapiranje načina umetne inteligence v Iskanju</translation>
 <translation id="4559627161887338743">Upravljate lahko račune Brave, v katere ste prijavljeni. Računi Brave se uporabljajo za brskalnik Brave, Trgovino Play, Gmail in drugo. Če želite dodati račun za nekoga drugega, na primer družinskega člana, v napravo <ph name="DEVICE_TYPE"/> dodajte novo osebo. <ph name="LINK_BEGIN"/>Več o tem<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Iskanje s slikovnim iskanjem</translation>
 <translation id="2963742289915075304">Uporabnik <ph name="EXISTING_USER"/> je že prijavljen. Če želite ločiti brskanje, se v Braveu prijavite v svoj profil kot <ph name="USER_EMAIL_ADDRESS"/>. Dostopali boste lahko tudi do zaznamkov in drugega v <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Iskanje lahko znova odprete v stranskem podoknu in med brskanjem postavljate vprašanja</translation>
 <translation id="1880677175115548835">Izbira besedila</translation>
+<translation id="188102464690227119">Gumb »Iskanje v stranskem podoknu« v orodni vrstici ima novo ikono. Kliknite ga, če želite med brskanjem z Iskanjem v stranskem podoknu postavljati vprašanja.</translation>
 <translation id="4528406859989804913">Prijavljate se z upravljanim računom in s tem njegovemu skrbniku omogočate nadzor vašega profila v Braveu. Vaši podatki v Braveu, kot so aplikacije, zaznamki, zgodovina, gesla in druge nastavitve, bodo postali trajno povezani z uporabnikom <ph name="USER_NAME"/>. Te podatke boste lahko izbrisali na nadzorni plošči za Brave Račune, vendar jih ne boste mogli povezati z drugim računom. Če želite, lahko ustvarite nov profil, da bodo obstoječi podatki v Braveu ostali ločeni. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave varčuje z energijo baterije tako, da omeji dejavnost v ozadju in vizualne učinke, kot sta tekoče pomikanje in število sličic v sekundi pri videoposnetkih. <ph name="BEGIN_LINK"/>Preberite več o varčevanju z energijo<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Braveova storitev za posodabljanje</translation>
@@ -102,7 +102,6 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="2039417478970545937">Nastavitve.</translation>
 <translation id="5499149312981370855">Izberite, ali želite, da je zaradi osebno bolj prilagojenih izkušenj v Googlovih storitvah vključena zgodovina v Braveu.</translation>
 <translation id="5152523902653128156">Vgrajen je v Brave, da vam pomaga ustvarjati, shranjevati in samodejno izpolnjevati močna gesla. Dodajte bližnjico za preprost dostop.</translation>
-<translation id="6449015369770364079">Uspelo je. Z Iskanjem Brave v Chromu lahko med brskanjem preprosto postavljate vprašanja.</translation>
 <translation id="6959434860418352144">Kliknite gumb za prilagajanje Bravea na novem zavihku s povezavami, da bo Brave videti drugače</translation>
 <translation id="2472891440303445472">Brave je blokiral ta prenos, ker je datoteka zavajajoča in v napravi morda izvaja nepričakovane spremembe</translation>
 <translation id="2054358978145431867">Ko boste naslednjič odprli Brave za iOS, bo prikazan poziv, da preizkusite funkcijo <ph name="FEATURE_NAME"/>.</translation>
@@ -120,6 +119,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="8745514854244955877">Brave – Prijava v omrežje – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Napaka pri preverjanju posodobitev: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Odstranitev računa iz Bravea</translation>
+<translation id="2176281696309337819">Zapiranje Iskanja v Chromu</translation>
 <translation id="4022045673362955204">Uporabite aplikacijo Brave in imejte najboljša orodja za nakupovanje vedno pri roki</translation>
 <translation id="2762169539198217373">Osamitev Bravea od drugih aplikacij</translation>
 <translation id="5550942974310218641">Ostanite varnejši na poti z izboljšanim varnim brskanjem v Braveu za iOS</translation>
@@ -128,11 +128,11 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="457168681575748148">Če želite dostopati do naslovov in drugega v vseh napravah, se prijavite v Brave. Ta naslov bo po prijavi shranjen v računu Brave.</translation>
 <translation id="5659384504794665581">Če računalnik souporabljate z drugimi, lahko prijatelji in sorodniki ločeno brskajo ter nastavijo Brave tako, kot ga želijo.</translation>
 <translation id="2752319862668322390">Veščine v Braveu</translation>
-<translation id="3957193239365607923">Nova ikona, ista bližnjica: Kliknite, če želite med brskanjem s stranskim podoknom Iskanja Brave postavljati vprašanja.</translation>
 <translation id="2283803047247799269">Iščite po tem zavihku s slikovnim iskanjem</translation>
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave priporoča, da začasno zaustavite zavihek, ki upočasnjuje brskalnik}one{Brave priporoča, da začasno zaustavite zavihke, ki upočasnjujejo brskalnik}two{Brave priporoča, da začasno zaustavite zavihke, ki upočasnjujejo brskalnik}few{Brave priporoča, da začasno zaustavite zavihke, ki upočasnjujejo brskalnik}other{Brave priporoča, da začasno zaustavite zavihke, ki upočasnjujejo brskalnik}}</translation>
 <translation id="2307973900865360088">Obdrži v vrstici Dock</translation>
 <translation id="7810992039564280750">Preveri URL-je, tako da jih primerja s seznamom spletnih mest, ki niso varna, shranjenim v Braveu. Če vam spletno mesto poskusi ukrasti geslo ali če prenašate škodljivo datoteko, lahko Brave prav tako pošlje URL-je, vključno z delčki vsebine strani, Varnemu brskanju.</translation>
+<translation id="2350411688004301551">Preklopi na Gemini Enterprise</translation>
 <translation id="2356070529366658676">Vprašaj</translation>
 <translation id="2359808026110333948">Naprej</translation>
 <translation id="6485997157403727556">Razširitev »<ph name="EXTENSION_NAME"/>« želi, da se prijavite v Brave</translation>
@@ -151,7 +151,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="6078442581074612226">V Braveu</translation>
 <translation id="2485422356828889247">Odmeščanje</translation>
 <translation id="2513154137948333830">Potreben je vnovičen zagon: <ph name="INSTALL_SUCCESS"/></translation>
-<translation id="5308436255297782190">Zapiranje načina umetne inteligence v Iskanju Brave</translation>
+<translation id="251329670120169391">vaša organizacija</translation>
 <translation id="2542968102051442371">Izberite besedilo s slikovnim iskanjem</translation>
 <translation id="70183448213529602">Brave poskuša zamenjati obstoječa gesla. Če želite to omogočiti, vnesite geslo za Windows.</translation>
 <translation id="7798069806040634998">Brave potrebuje za prenos datotek dostop do shrambe</translation>
@@ -180,13 +180,14 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="2799223571221894425">Vnovičen zagon</translation>
 <translation id="5962774139606909656">Vaš Brave</translation>
 <translation id="2816462166102338036">Iščite ta videoposnetek s slikovnim iskanjem</translation>
+<translation id="372311051619420953">Opozorilo: Brave razširitvam ne more preprečiti beleženja zgodovine brskanja. Če želite onemogočiti to razširitev v izoliranem načinu, počistite to možnost.</translation>
 <translation id="1992849613617207128">Z aplikacijo Brave v sistemu iOS odkrivajte izdelke s fotoaparatom, spremljajte znižanja cen in več tudi na poti.</translation>
 <translation id="2841525013647267359">Prevedi iz jezika</translation>
 <translation id="2846251086934905009">Napaka pri namestitvi: Namestitveni program se ni dokončal. Namestitev je bila prekinjena.</translation>
 <translation id="777113543093865885">Odstranitev iz Bravea ...</translation>
 <translation id="5265419033369521352">Skrbi za vašo varnost v Braveu in ga je mogoče uporabiti za okrepitev varnosti v drugih Googlovih aplikacijah, ko ste prijavljeni.</translation>
-<translation id="3375133062582363701">Vnovično odpiranje podokna Iskanja Brave</translation>
 <translation id="2885378588091291677">Upravitelj opravil</translation>
+<translation id="2898830646167954300">Preklopite nazaj na neupravljanega pomočnika Gemini</translation>
 <translation id="2176825726964012531">O &amp;Braveu</translation>
 <translation id="2915996080311180594">Znova zaženi pozneje</translation>
 <translation id="2481553173340651149">Podatki so šifrirani z vašim geslom. Vnesite ga, če želite podatke iz Bravea uporabljati in shranjevati v računu Brave.</translation>
@@ -203,8 +204,6 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="1266825212217391702">Inovacije umetne inteligence, kot so veščine, se shranijo v račun Brave in upravljajo ločeno od sinhronizacije za Brave</translation>
 <translation id="5459594001857520297">Če želite dostopati do razširitev in drugega v vseh napravah, se prijavite v Brave</translation>
 <translation id="8880183781256147665">Dodajanje v Brave ...</translation>
-<translation id="2503604114553969437">Iskanje Brave v Chromu</translation>
-<translation id="966868307697604491">Iskanje Brave lahko pripnete v Chromu in postavljate vprašanja med brskanjem</translation>
 <translation id="3038232873781883849">Čakanje na namestitev …</translation>
 <translation id="3045032126857188731">Jezik prevoda: <ph name="LANGUAGE"/></translation>
 <translation id="3047590466164881923">Zapiranje pogovornega okna za povratne informacije</translation>
@@ -227,6 +226,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="5949068186379578553">Če želite deliti zaslon, v sistemskih nastavitvah omogočite snemanje zaslona za Brave.</translation>
 <translation id="4805806622840861220">Znova zaženite Brave</translation>
 <translation id="3161522574479303604">Vsi jeziki</translation>
+<translation id="3183555099201190073">Dostop do Iskanja s katerega koli zavihka</translation>
 <translation id="1742948938503172561">Prilagajanje novega profila v Braveu</translation>
 <translation id="2430807206104224491">Z načinom umetne inteligence lahko klepetate naprej, ne da bi preklopili zavihke. Če želite začeti, se prijavite v Brave. V vseh svojih napravah boste imeli na voljo tudi gesla in drugo.</translation>
 <translation id="4805865169608137960">Če želite račun Brave odstraniti iz Bravea, se na strani z nastavitvami odjavite iz Bravea</translation>
@@ -262,12 +262,14 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="8981774130895723211">Če želite deliti zaslon, v sistemskih nastavitvah omogočite snemanje zaslona za Brave.</translation>
 <translation id="3597003331831379823">Nastavitve s povečanimi pravicami ni bilo mogoče izvesti. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Prijava v Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Naročnina.</translation>
 <translation id="3066805437003400520">Podatki brskanja te osebe bodo izbrisani iz te naprave. Če želite podatke obnoviti, se prijavite v Brave kot <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Namestitev ni mogoča, ker strežnik ne pozna aplikacije.</translation>
 <translation id="1128485277465085828">Za šifriranje vseh podatkov v Braveu v računu Brave uporabite <ph name="BEGIN_LINK"/>svoje geslo<ph name="END_LINK"/>. Plačilna sredstva in naslovi iz Googla Pay ne bodo šifrirani. Zgodovina brskanja v Braveu se ne bo sinhronizirala.</translation>
 <translation id="1807774211756215222">Odpiranje povezave na novem &amp;zavihku v Braveu</translation>
 <translation id="387105482057676379">Povežite Brave in druge Googlove storitve za osebno prilagajanje in druge namene</translation>
 <translation id="3729187154190517324">Poglobite iskanje tako, da dodate več zavihkov, datotek in orodij z gumbom »Dodajte zavihek in drugo«.</translation>
+<translation id="3751920144677881410">Z gumbom »Stransko podokno Iskanja« v orodni vrstici lahko znova odprete stransko podokno iskanja in med brskanjem postavljate vprašanja</translation>
 <translation id="3867175562099983425">Upravljanje profilov v Braveu</translation>
 <translation id="308146532933302843">Preberite, zakaj Brave blokira nekatere prenose</translation>
 <translation id="2189149060536531804">Brave vas bo obvestil, če boste morali kaj pregledati</translation>
@@ -285,6 +287,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="7130675370997202556">Kliknite ime, da odprete Brave in začnete brskati.</translation>
 <translation id="3892148308691398805">Kopiraj besedilo</translation>
 <translation id="4920958997042285125">Uporabnik <ph name="EXISTING_USER"/> je že prijavljen v ta profil v Braveu. Če želite ločiti brskanje, lahko Brave za vas ustvari nov profil.</translation>
+<translation id="3909954316701345612">Nova ikona, ista bližnjica: Kliknite, če želite med brskanjem s podoknom Iskanja postavljati vprašanja.</translation>
 <translation id="3941890832296813527">Napaka pri namestitvi: Ime datoteke namestitvenega programa je neveljavno ali ni podprto.</translation>
 <translation id="8090497651549769448">Brave poskuša kopirati gesla. Če želite to omogočiti, vnesite geslo za Windows.</translation>
 <translation id="794644331787250140">Če želite dostopati do shranjenih podatkov in drugega v vseh napravah, se prijavite v Brave</translation>
@@ -294,8 +297,8 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="3967822245660637423">Prenos končan</translation>
 <translation id="1486377520191913768">Ko vnašate v naslovno vrstico ali iskalno polje, Brave vaše vnose pošlje v orodja za iskanje, orodja z umetno inteligenco in agentska orodja organizacije zaradi prejemanja predlogov.</translation>
 <translation id="1311808042904310985">O različici &amp;Brave for Testing</translation>
-<translation id="1401412536352561978">Z gumbom »Iskanje Brave v Chromu« v orodni vrstici lahko znova odprete Iskanje Brave v Chromu in med brskanjem postavljate vprašanja</translation>
 <translation id="1152920704813762236">O sistemu Chrome OS</translation>
+<translation id="399788104667917863">Pripni v orodno vrstico</translation>
 <translation id="4016217212818346953">Poskrbite za svojo varnost z upraviteljem gesel</translation>
 <translation id="3703994572283698466">Chrome OS omogoča dodatna <ph name="BEGIN_LINK_CROS_OSS"/>odprtokodna programska oprema<ph name="END_LINK_CROS_OSS"/>, enako kot <ph name="BEGIN_LINK_LINUX_OSS"/>razvojno okolje Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Prevedi zaslon</translation>
@@ -304,6 +307,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="6056473803837713617">Pomagajte izboljšati Brave s poročanjem o <ph name="BEGIN_LINK"/>trenutnih nastavitvah<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">V najnovejši različici so na voljo pomembne varnostne izboljšave in nove funkcije.</translation>
 <translation id="4055805654398742145">Upravitelj g&amp;esel</translation>
+<translation id="4062925381179797083">Gumb »Podokno Iskanja« v orodni vrstici ima novo ikono. Kliknite ga, če želite med brskanjem s podoknom Iskanja postavljati vprašanja.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Organizacija samodejno zapre Brave, če ga ne uporabljate 1 minuto. Podatki brskanja so izbrisani. To lahko vključuje zgodovino, samodejno izpolnjevanje in prenose.}one{Organizacija samodejno zapre Brave, če ga ne uporabljate # minuto. Podatki brskanja so izbrisani. To lahko vključuje zgodovino, samodejno izpolnjevanje in prenose.}two{Organizacija samodejno zapre Brave, če ga ne uporabljate # minuti. Podatki brskanja so izbrisani. To lahko vključuje zgodovino, samodejno izpolnjevanje in prenose.}few{Organizacija samodejno zapre Brave, če ga ne uporabljate # minute. Podatki brskanja so izbrisani. To lahko vključuje zgodovino, samodejno izpolnjevanje in prenose.}other{Organizacija samodejno zapre Brave, če ga ne uporabljate # minut. Podatki brskanja so izbrisani. To lahko vključuje zgodovino, samodejno izpolnjevanje in prenose.}}</translation>
 <translation id="5794951150713244901">Odprite stran »O Braveu«</translation>
 <translation id="10925962326134232">Prilagodite Brave, da bo brskalnik videti drugače</translation>
@@ -318,6 +322,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="4222932583846282852">Preklic …</translation>
 <translation id="4224210481850767180">Namestitev je preklicana.</translation>
 <translation id="1853997773668795891">Želite svoje podatke v Braveu povezati s tem računom?</translation>
+<translation id="4250620086255466556">Podokno Iskanja</translation>
 <translation id="4732930052828648898">Opozori vas o nevarnih spletnih mestih, celo tistih, za katere Brave prej ni vedel, in sicer tako, da analizira več podatkov s spletnih mest kot standardna zaščita. Izberete lahko, da preskočite opozorila za Brave.</translation>
 <translation id="2201661640076600072">Odjava iz Bravea</translation>
 <translation id="3262506503470845422">Pomoč za Brave</translation>
@@ -342,7 +347,6 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="526235294307144732">Če želite podatke iz Bravea uporabljati in shranjevati v računu Brave, vnesite geslo</translation>
 <translation id="4493028449971051158">Napaka pri zagonu: Zaženite namestitveni program kot skrbnik.</translation>
 <translation id="4501471624619070934">Namestitev ni bila uspešna, ker je dostop v tej državi omejen.</translation>
-<translation id="733107613827806553">Iskanje Brave lahko pripnete v stranskem podoknu in postavljate vprašanja med brskanjem</translation>
 <translation id="8594994021633965927">Ta razširitev še ni objavila postopkov zagotavljanja zasebnosti, na primer kako zbira in uporablja podatke. Brave priporoča, da jo odstranite.</translation>
 <translation id="7084397798469173252">Pozdravljeni v Braveu; odprlo se je novo okno brskalnika</translation>
 <translation id="137732229629632648">Brave potrebuje dovoljenje za ustvarjanje zemljevida vašega okolja in sledenje rokam</translation>
@@ -354,6 +358,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="4594305310729380060">V Upravitelja gesel v tej napravi</translation>
 <translation id="3349475100979552835">Aplikacije za Brave</translation>
 <translation id="4598116752460667024">Na seznamu poiščite poljubni postopek.</translation>
+<translation id="4602691126289526388">Med brskanjem z Iskanjem preprosto postavljajte vprašanja</translation>
 <translation id="4970880042055371251">Različica sistema Chrome OS</translation>
 <translation id="2182657378556811785">Samo še malo. Znova zaženite Brave, da dokončate posodobitev.</translation>
 <translation id="6311668361877328515">S Braveovim mehanizmom V8 pospešite delovanje spletnih mest, vendar je Brave zato nekoliko manj odporen proti napadom</translation>
@@ -372,7 +377,6 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="4941816441131888792">Nedavno niste obiskali tega mesta. Brave je odstranil ta dovoljenja: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> in še <ph name="COUNT"/>.</translation>
 <translation id="844451748565342664">Če je Gemini v Braveu odprt, stransko podokno ostane odprto pri ustvarjanju novih zavihkov</translation>
 <translation id="215320507915280336">Uporabljeno je isto preverjanje črkovanja kot v Iskanju Brave. Besedilo, ki ga vnesete v brskalniku, je poslano Googlu. To lahko kadar koli spremenite v nastavitvah.</translation>
-<translation id="5316926366668617296">Zapiranje Iskanja Brave v Chromu</translation>
 <translation id="2899369907387169108">Uporaba Bravea brez računa</translation>
 <translation id="4839733921943823254">Pripni bližnjico</translation>
 <translation id="1912973375560256099">Pravilo za dohodni promet za Brave, ki omogoča promet mDNS.</translation>
@@ -386,11 +390,10 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="7406627712452599344">Gostje lahko uporabljajo Brave, ne da bi za seboj pustili kar koli.</translation>
 <translation id="844471735881341044">Vaš račun v Braveu</translation>
 <translation id="5952898964075639679">Dodajte se v Brave</translation>
-<translation id="2033688757301422080">Način umetne inteligence v Iskanju Brave</translation>
 <translation id="504699503110800016">Odprite meni z dodatnimi elementi</translation>
 <translation id="4877750182157975795">Dostopajte do vseh Googlovih priljubljenih aplikacij z aplikacijo Brave v napravi <ph name="DEVICE_TYPE"/></translation>
-<translation id="2995025030822668865">Iskanje Brave v stranskem podoknu</translation>
 <translation id="1204184037023366446">Brave potrebuje dovoljenje za sledenje potezam dlani</translation>
+<translation id="4701039087188216885">Preklopite lahko na pomočnika Gemini, ki je bil prvotno povezan z vašim računom Brave in ga ne upravlja domena <ph name="DOMAIN"/>. Odgovori ne bodo več temeljili na datotekah ali storitvah, ki jih upravlja domena <ph name="DOMAIN"/>, zgodovina klepeta pa se ne bo prenesla. Morda ni primeren za uporabo pri delu. Za preklop je potreben vnovični zagon Bravea.</translation>
 <translation id="5406591571925937375">Nedavno niste obiskali tega mesta. Brave je odstranil ta dovoljenja: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Prijavite se v Brave</translation>
 <translation id="5174969993834422967">Obvestila običajno blokirate. Če želite dovoliti, da vas to spletno mesto obvešča, kliknite ikono obvestila v desnem kotu vrstice z lokacijo.</translation>
@@ -399,7 +402,9 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="758175943316138760">S Braveom v iOS-u nadaljujte tam, kjer ste končali.</translation>
 <translation id="6234515504547364178">Odjava iz Bravea</translation>
 <translation id="5234764350956374838">Opusti</translation>
-<translation id="5794875214606949095">Stransko podokno Iskanja Brave lahko pripnete in med brskanjem postavljate vprašanja</translation>
+<translation id="6447244728789517423">Iskanje lahko znova odprete v Chromu in med brskanjem postavljate vprašanja</translation>
+<translation id="5251599664870628153">Gumb »Stransko podokno Iskanja« v orodni vrstici ima novo ikono. Kliknite ga, če želite med brskanjem s stranskim podoknom Iskanja postavljati vprašanja.</translation>
+<translation id="5254294706894496832">Podokno Iskanja lahko pripnete in med brskanjem postavljate vprašanja</translation>
 <translation id="7690383309583926074">Prenesite aplikacijo Brave in shranjujte gesla na poti</translation>
 <translation id="8586264863973514035">Če želite uporabiti spremembe, znova zaženite Brave</translation>
 <translation id="5286907366254680517">Zaznano</translation>
@@ -427,13 +432,13 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="604223321106006231">{NUM_TABS,plural, =1{Brave priporoča, da začasno zaustavite zavihek, ki upočasnjuje brskalnik}one{Brave priporoča, da začasno zaustavite zavihke, ki upočasnjujejo brskalnik}two{Brave priporoča, da začasno zaustavite zavihke, ki upočasnjujejo brskalnik}few{Brave priporoča, da začasno zaustavite zavihke, ki upočasnjujejo brskalnik}other{Brave priporoča, da začasno zaustavite zavihke, ki upočasnjujejo brskalnik}}</translation>
 <translation id="894936507076470937">Brave morda ne bo deloval pravilno, ker ni več podprt v tej distribuciji Linuxa.</translation>
 <translation id="2596557398669145729">Brave je blokiral ta prenos, ker lahko datoteka škoduje vašim osebnim računom in računom v družbenih omrežjih</translation>
-<translation id="4569358597181864422">Zapiranje podokna Iskanja Brave</translation>
 <translation id="1744365871163268756">Počakajte, da Brave namesti najnovejše sistemske posodobitve.</translation>
 <translation id="3861679447659630159">Brave poskuša urejati gesla. Če želite to omogočiti, vnesite geslo za Windows.</translation>
 <translation id="8535558155562097643">Z aplikacijo Brave lahko na poti nemoteno delate s priljubljenimi aplikacijami, kot sta Google Drive in YouTube.</translation>
 <translation id="5524890928877629608">zgornji levi kot območja za iskanje: levo <ph name="LEFT"/> %, zgoraj <ph name="TOP"/> %</translation>
 <translation id="232381795826373334">Odpri datoteke PDF v Braveu</translation>
 <translation id="5536164441519929134">Vprašajte<ph name="LINE_BREAK"/>o tem zavihku</translation>
+<translation id="1560453867484809413">Iskanje v Chromu je pripeto v orodno vrstico.</translation>
 <translation id="3940190010522469883">Brave zaradi varnosti izklopi optimizacijo JavaScripta, ko prvič obiščete spletno mesto.
 
 Če ta stran ne deluje po pričakovanjih, poskusite omogočiti optimizacijo.</translation>
@@ -450,10 +455,10 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="1023472437588692618">Podatki spletnih mest se vedno izbrišejo iz naprave, ko zaprete Brave</translation>
 <translation id="5646769069113654257">Znova zaženite Brave</translation>
 <translation id="5136537496897792028">Če želite prejemati prihodnje posodobitve Bravea, potrebujete Windows 10 različice 1809 ali novejšo. V tem računalniku je nameščena starejša različica sistema Windows 10.</translation>
-<translation id="6892355369496093340">Uspelo je. S stranskim podoknom Iskanja Brave lahko zdaj med brskanjem preprosto postavljate vprašanja.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Prikaži Brave v tem jeziku</translation>
 <translation id="569897634095159764">Internetne povezave ni mogoče vzpostaviti. Strežnik proxy zahteva preverjanje pristnosti.</translation>
+<translation id="5762954990778294910">Z gumbom »Podokno Iskanja« v orodni vrstici lahko znova odprete podokno Iskanja in med brskanjem postavljate vprašanja</translation>
 <translation id="1834213228893578875">Brave sprosti pomnilnik z neaktivnih zavihkov. Tako imajo aktivni zavihki in druge aplikacije več računalniških sredstev, Brave pa je še naprej hiter. Neaktivni zavihki znova postanejo aktivni, ko se vrnete nanje. <ph name="BEGIN_LINK"/>Preberite več o varčevanju s pomnilnikom<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Če ste pozabili geslo ali želite to nastavitev spremeniti, <ph name="SETTINGS_LINK"/> podatke iz Bravea v računu</translation>
 <translation id="82926023981336111">Prilagajanje in nadziranje Bravea. Nastavite Brave kot privzeto možnost.</translation>
@@ -462,12 +467,16 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="95980832839683236">S Braveovim mehanizmom V8 pospešite delovanje spletnih mest, vendar je Brave zato nekoliko manj odporen proti napadom. Ta nastavitev je izklopljena.</translation>
 <translation id="1224606669200461217">Če želite v računu Brave uporabljati in shranjevati podatke iz Bravea, posodobite Brave</translation>
 <translation id="5824893331272123205">Tega podokna ni bilo mogoče naložiti. Poskusite znova.</translation>
+<translation id="696904231778323756">Odpiranje Iskanja v Chromu</translation>
+<translation id="5840880340010374616">Zapiranje podokna Iskanja</translation>
 <translation id="7207456302801184289">Pozdravljeni v Braveu</translation>
+<translation id="5862977913729030139">Način umetne inteligence za Iskanje</translation>
 <translation id="5871205389137001634">Kliknite, če želite zapreti slikovno iskanje</translation>
 <translation id="8054200348483755053">Brave je ugotovil, da ti elementi vsebujejo zlonamerno programsko opremo:</translation>
 <translation id="3955583201925082436">Brave redno preverja, ali so v brskalniku na voljo najvarnejše nastavitve Če boste morali kaj pregledati, vam bomo sporočili.</translation>
 <translation id="5895138241574237353">Znova zaženi</translation>
 <translation id="5095041423280144434">Gemini Enterprise v Braveu</translation>
+<translation id="240347841419137708">Brave lahko za omogočanje funkcij, kot je zaznavanje prevar, uporablja modele umetne inteligence, ki se izvajajo neposredno v vaši napravi. Če je to izklopljeno, te funkcije morda ne bodo delovale. <ph name="BEGIN_LINK"/>Preberite več o umetni inteligenci v napravi<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – Prijava v omrežje</translation>
 <translation id="5924017743176219022">Vzpostavljanje povezave z internetom …</translation>
 <translation id="5941711191222866238">Minimiziraj</translation>
@@ -477,6 +486,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="4357808717322635817">{COUNT,plural, =1{Organizacija samodejno zapre Brave, če ga ne uporabljate 1 minuto.}one{Organizacija samodejno zapre Brave, če ga ne uporabljate # minuto.}two{Organizacija samodejno zapre Brave, če ga ne uporabljate # minuti.}few{Organizacija samodejno zapre Brave, če ga ne uporabljate # minute.}other{Organizacija samodejno zapre Brave, če ga ne uporabljate # minut.}}</translation>
 <translation id="3598551856834560515">Posodobite Brave, če želite začeti sinhronizacijo</translation>
 <translation id="5990360079535151574">Z gumbom »Kontekstualna opravila« v orodni vrstici lahko znova odprete kontekstualna opravila in med brskanjem postavljate vprašanja</translation>
+<translation id="5996342273201332056">Stransko podokno Iskanja lahko pripnete in med brskanjem postavljate vprašanja</translation>
 <translation id="6003112304606738118">Prenašanje … Še <ph name="HOURS"/> h.</translation>
 <translation id="6009821354356307391">Zastavite podvprašanje</translation>
 <translation id="6040143037577758943">Zapri</translation>
@@ -485,9 +495,12 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="9071554113102421877">&amp;Odpri v Braveu</translation>
 <translation id="6069027071882229820">Kopiraj kot sliko</translation>
 <translation id="7861579472672677409">Razširitev <ph name="EXTENSION_NAME"/> je dodana v Brave</translation>
+<translation id="3284622809990846330">Z gumbom »Iskanje v Chromu« v orodni vrstici lahko znova odprete Iskanje v Chromu in med brskanjem postavljate vprašanja</translation>
+<translation id="6090632163254655665">Vnovično odpiranje stranskega podokna Iskanja</translation>
 <translation id="5849446944780602366">Prilagodite in nadzirajte Brave. Posodobitev je na voljo.</translation>
 <translation id="5711722515923392428">Vklopljeno • Brave ne more preveriti, od kod izvira ta razširitev</translation>
 <translation id="6355366566986893068">Vaš račun v Braveu</translation>
+<translation id="6114975763361458436">Zapiranje Iskanja v stranskem podoknu</translation>
 <translation id="7433698744896946664">Omogočanje razširitve za prikaz zahtev za dostop v orodni vrstici Bravea</translation>
 <translation id="4168372721886011198">Datoteka <ph name="FILE_NAME"/> je nevarna, zato jo je Brave blokiral.</translation>
 <translation id="991182453936521413">Brave se bo kmalu zaprl in izbrisal bo podatke</translation>
@@ -496,9 +509,11 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="6165508094623778733">Več o tem</translation>
 <translation id="5739368447874065758">Izbris podatkov iz Bravea v računu</translation>
 <translation id="6685697979743742605">Ta datoteka je morda nevarna<ph name="LINE_BREAK"/>Brave lahko preveri ta prenos, če navedete geslo. Podatki o datoteki se pošljejo v Brave Varno brskanje, vsebina datoteke in geslo pa ostaneta v napravi.</translation>
+<translation id="644418935605751729">Iskanje v Chromu</translation>
 <translation id="6182736845697986886">Namestitev ni uspela zaradi notranje napake strežnika za posodobitve.</translation>
 <translation id="4368341489795135329">Preverite, ali ste v napravi <ph name="TARGET_DEVICE_NAME"/> prijavljeni v Brave, nato poskusite znova poslati.</translation>
 <translation id="3044046743226566469">Iščite in postavljajte vprašanja kjer koli, tudi če je Brave pomanjšan. Omogoča izvajanje Bravea v ozadju.</translation>
+<translation id="6210269448287455102">Vnovično odpiranje Iskanja v stranskem podoknu</translation>
 <translation id="8320964054148936490">Ta računalnik že ima novejšo različico Bravea. Če programska oprema ne deluje, odstranite Brave in poskusite znova.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave se bo zdaj znova zagnal}=1{Brave se bo znova zagnal čez eno sekundo}one{Brave se bo znova zagnal čez # sekundo}two{Brave se bo znova zagnal čez # sekundi}few{Brave se bo znova zagnal čez # sekunde}other{Brave se bo znova zagnal čez # sekund}}</translation>
 <translation id="3425252093212812635">Brave se bo posodobil, ko zaslon ne bo v uporabi</translation>
@@ -511,10 +526,8 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="4659866260728515512">Ti zavihki porabljajo dodatna sredstva. Če želite izboljšati učinkovitost delovanja, pustite Braveu, da jih spremeni v neaktivne.</translation>
 <translation id="6806912298071949921">Prilagajanje profila v Braveu</translation>
 <translation id="3792238845239580301">Poimenujte profil v Braveu</translation>
-<translation id="9183069048396182343">Z gumbom »Stransko podokno Iskanja Brave« v orodni vrstici lahko znova odprete stransko podokno Iskanja Brave in med brskanjem postavljate vprašanja</translation>
 <translation id="5874208157501051620">Razširitev želi, da se prijavite v Brave</translation>
 <translation id="3561569806301739367">Datoteka <ph name="FILE_NAME"/> je morda nevarna, zato jo je Brave blokiral.</translation>
-<translation id="3481381799804660597">Gumb »Podokno Iskanja Brave« v orodni vrstici ima novo ikono. Kliknite ga, če želite med brskanjem s podoknom Iskanja Brave postavljati vprašanja.</translation>
 <translation id="3205074487970075628">Brave uporablja vašo kamero.</translation>
 <translation id="1819119299840995223">Poteka druga operacija v Braveu. Poskusite znova pozneje.</translation>
 <translation id="8616874628011103667">Zdaj je Brave lažje uporabljati z Brave Računom in v računalnikih, ki so v skupni rabi.</translation>
@@ -529,7 +542,9 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="6373767849825830651">Brave je spletni brskalnik, ki bliskovito odpira spletne strani in izvaja aplikacije. Je hiter, stabilen in preprost za uporabo. Z vgrajeno zaščito pred zlonamerno programsko opremo in lažnim predstavljanjem je brskanje po spletu varno.</translation>
 <translation id="4091049150278654573">Če želite poskrbeti, da boste v računu Brave vedno lahko uporabljali in shranjevali podatke Bravea, potrdite, da ste to vi</translation>
 <translation id="2532326772258858491">Brave se izvaja hitreje, funkcije, ki uporabljajo JavaScript, pa bi morale delovati, kot je predvideno</translation>
+<translation id="6434631832954028336">Znova odpri podokno Iskanja</translation>
 <translation id="6436260184216827876">Slikovno iskanje ni na voljo. Poskusite znova pozneje.</translation>
+<translation id="9035655917336817352">Nova ikona, ista bližnjica: Kliknite, če želite med brskanjem z Iskanjem v Chromu postavljati vprašanja.</translation>
 <translation id="2139300032719313227">Vnovičen zagon sistema Chrome OS</translation>
 <translation id="638302211119176182">Brave vnaprej naloži še več strani, ki jih boste verjetno obiskali, da se ob obisku naložijo še hitreje</translation>
 <translation id="7167975344637731051">Prenesite Brave v telefon, če želite spremljati cene in prejemati opozorila, ko se cena zniža na katerem koli spletnem mestu</translation>
@@ -541,6 +556,7 @@ Nekatere funkcije morda niso na voljo in spremembe nastavitev ne bodo shranjene.
 <translation id="648319183876919572">Izboljšano varno brskanje vas še bolje varuje pred nevarnimi spletnimi mesti in prenosi</translation>
 <translation id="5590013613412457132">Odstranitev Bravea</translation>
 <translation id="7185585387858242335">Bližnjice, odprte v Braveu</translation>
+<translation id="6534946732446042463">Stransko podokno Iskanja lahko znova odprete in med brskanjem postavljate vprašanja</translation>
 <translation id="3617744907966785605">Vaša organizacija zapre Brave, če se ne uporablja <ph name="TIMEOUT_DURATION"/>. Podatki brskanja so bili izbrisani. To lahko vključuje zgodovino, samodejno izpolnjene podatke in prenose.</translation>
 <translation id="8646609321956191980">Vsak profil ima svoje podatke v Braveu, kot so zaznamki, zgodovina, gesla in drugo.</translation>
 <translation id="6556755379298048869">Iščite z bližnjičnimi tipkami.</translation>
@@ -574,6 +590,7 @@ Nekatere funkcije morda ne bodo na voljo. Določite drug imenik profila ali upor
 <translation id="3136039682492230890">Brave priporoča, da pregledate to datoteko, saj je morda nevarna.</translation>
 <translation id="1547295885616600893">Chrome OS omogoča dodatna <ph name="BEGIN_LINK_CROS_OSS"/>odprtokodna programska oprema<ph name="END_LINK_CROS_OSS"/>.</translation>
 <translation id="6804256634866838775">Opustitev aktivnega iskanja</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Naročnina.</translation>
 <translation id="6831043979455480757">Prevedi</translation>
 <translation id="8211837073776713955">Brave vam sporoči, ali so gesla ogrožena</translation>
 <translation id="684888714667046800">Internetne povezave ni mogoče vzpostaviti. Če uporabljate požarni zid, poskrbite, da je <ph name="PRODUCT_EXE_NAME"/> na seznamu dovoljenih.</translation>
@@ -598,7 +615,7 @@ Nekatere funkcije morda ne bodo na voljo. Določite drug imenik profila ali upor
             • ponastavljene bodo bližnjice za Brave.
             <ph name="LINE_BREAKS"/>
             To ne bo vplivalo na zaznamke, zgodovino in shranjena gesla.</translation>
-<translation id="1595916616078249151">Gumb »Iskanje Brave v Chromu« v orodni vrstici ima novo ikono. Kliknite ga, če želite med brskanjem z Iskanjem Brave v Chromu postavljati vprašanja.</translation>
+<translation id="6930607614725241390">Iskanje v stranskem podoknu</translation>
 <translation id="5529781826378237601">Dosegli ste omejitev Bravea za toliko zaznamkov: <ph name="BOOKMARK_LIMIT"/>, zato nekateri zaznamki še niso bili shranjeni v računu Brave.
 
 Novih zaznamkov ni mogoče shraniti v račun, dokler nekaterih ne izbrišete. Če se odjavite zdaj, bodo neshranjeni zaznamki izbrisani.</translation>
@@ -610,6 +627,7 @@ Novih zaznamkov ni mogoče shraniti v račun, dokler nekaterih ne izbrišete. Č
 <translation id="7752947075250444128">{COUNT,plural, =1{Dodatna zaščita zahteva, da za uveljavitev posodobitve znova zaženete Brave. Izolirano okno se ne bo znova odprlo.}one{Dodatna zaščita zahteva, da za uveljavitev posodobitve znova zaženete Brave. # izolirano okno se ne bo znova odprlo.}two{Dodatna zaščita zahteva, da za uveljavitev posodobitve znova zaženete Brave. # izolirani okni se ne bosta znova odprli.}few{Dodatna zaščita zahteva, da za uveljavitev posodobitve znova zaženete Brave. # izolirana okna se ne bodo znova odprla.}other{Dodatna zaščita zahteva, da za uveljavitev posodobitve znova zaženete Brave. # izoliranih oken se ne bo znova odprlo.}}</translation>
 <translation id="280382502853897110">Prilagodite si Brave</translation>
 <translation id="7047386856539490735">Ali so ti rezultati uporabni?</translation>
+<translation id="7056949952597412593">Z gumbom »Iskanje v stranskem podoknu« v orodni vrstici lahko znova odprete Iskanje v stranskem podoknu in med brskanjem postavljate vprašanja</translation>
 <translation id="1705567146636171298">Posodobi Brave</translation>
 <translation id="5499063270485366718">Če slika nima koristnega opisa, ga bo Brave poskušal zagotoviti. Opisi se ustvarijo tako, da se slike pošljejo Googlu.</translation>
 <translation id="1196733835766994012">Izkoristite prednosti umetne inteligence, ko v napravi <ph name="DEVICE_TYPE"/> uporabljate aplikacijo Brave</translation>
@@ -623,6 +641,7 @@ Novih zaznamkov ni mogoče shraniti v račun, dokler nekaterih ne izbrišete. Č
 <translation id="5020151688261063547">Z Geminijem v Braveu lahko vprašate kar koli, kjer koli ste</translation>
 <translation id="3625983487600668413">Brave naj ostane v vrstici Dock, da lahko kadar koli hitro dostopate do njega</translation>
 <translation id="5755581833598928580">Uporaba Bravea ob vsakem kliku povezav v sporočilih, dokumentih in drugih aplikacijah</translation>
+<translation id="2503604114553969437">Iskanje Brave v Braveu</translation>
 <translation id="7216228761061470870">Če uporabljate slikovno iskanje v namiznem računalniku, se naslov strani, URL in vsebina, vključno s datotekami PDF, pošljejo v strežnik.</translation>
 <translation id="5516268345616100622">Upravitelj opravil – Brave</translation>
 <translation id="4366259698872849085">Vprašajte o vsebini zunaj Bravea, na primer o drugih aplikacijah ali datotekah</translation>
@@ -630,7 +649,6 @@ Novih zaznamkov ni mogoče shraniti v račun, dokler nekaterih ne izbrišete. Č
 <translation id="1871621397473741084">Takoj začnite brskati: Brave se lahko zdaj zažene, ko se zažene Windows.</translation>
 <translation id="7274695763216404502">Pripeto. Slikovno iskanje lahko znova uporabite v orodni vrstici.</translation>
 <translation id="7288567540154601580">Zavihki in razširitve</translation>
-<translation id="7892133827991119196">Z gumbom »Podokno Iskanja Brave« v orodni vrstici lahko znova odprete podokno Iskanja Brave in med brskanjem postavljate vprašanja</translation>
 <translation id="5468053269968670855">{NUM_EXTENSIONS,plural, =1{Brave priporoča, da jo odstranite}one{Brave priporoča, da jih odstranite}two{Brave priporoča, da jih odstranite}few{Brave priporoča, da jih odstranite}other{Brave priporoča, da jih odstranite}}</translation>
 <translation id="4600669988724328687">Če želite deliti sistemski zvok, odprite sistemske nastavitve in za Brave omogočite »Snemanje samo sistemskega zvoka«. Nato boste morali znova zagnati Brave.</translation>
 <translation id="7299899569525778554">Iskanje v namiznem računalniku</translation>
@@ -644,7 +662,6 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="5380963249588143069">Skrbnik sistema je Brave nastavil tako, da za dostop do <ph name="TARGET_URL_HOSTNAME"/> odpre brskalnik <ph name="ALTERNATIVE_BROWSER_NAME"/>.</translation>
 <translation id="7352651011704765696">Prišlo je do neznane težave</translation>
 <translation id="6085660187823915017">Če želite prejemati prihodnje posodobitve Bravea, potrebujete macOS 13 ali novejšo različico. V tem računalniku je nameščen macOS 12.</translation>
-<translation id="7736294490148484313">Stransko podokno Iskanja Brave lahko znova odprete in med brskanjem postavljate vprašanja</translation>
 <translation id="2865744782251083875">Nedavno niste obiskali tega mesta. Brave je odstranil ti dovoljenji: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>.</translation>
 <translation id="3871306442916198768">Prikaz Geminija v Braveu v sistemski vrstici</translation>
 <translation id="7401687852903179959">Iščite ta videoposnetek s slikovnim iskanjem</translation>
@@ -662,10 +679,14 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="2619516027171717873">Ni mogoče namestiti iste različice Bravea, ki se trenutno izvaja. Zaprite Brave in poskusite znova.</translation>
 <translation id="6607863494375614497">Opomnik: Najboljše od Googla v vašem žepu</translation>
 <translation id="5337027666828618338">Spletna mesta bodo verjetno delovala po pričakovanjih. Ko zaprete vsa Braveova okna, boste odjavljeni z večine spletnih mest z izjemo računa Brave, če ste prijavljeni v Brave.</translation>
+<translation id="7527373353833064142">Podokno Iskanja lahko znova odprete in med brskanjem postavljate vprašanja</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave se bo znova zagnal čez eno minuto}one{Brave se bo znova zagnal čez # minuto}two{Brave se bo znova zagnal čez # minuti}few{Brave se bo znova zagnal čez # minute}other{Brave se bo znova zagnal čez # minut}}</translation>
 <translation id="552342471964912391">Zaradi zaščite podatkov dovolite Braveu, da odstrani dovoljenja za spletna mesta, ki jih nedavno niste obiskali.</translation>
+<translation id="8534284064495617696">Znova odpri Iskanje v Chromu</translation>
 <translation id="3826701455067637694">Samodejni zagon Bravea, da lahko takoj začnete brskati.</translation>
 <translation id="7583399374488819119">Namestitveni program za <ph name="COMPANY_NAME"/></translation>
+<translation id="7583487342282700781">Nova ikona, ista bližnjica: Kliknite, če želite med brskanjem s stranskim podoknom Iskanja postavljati vprašanja.</translation>
+<translation id="7603292664535326725">Uspelo je. S stranskim podoknom Iskanja lahko zdaj med brskanjem preprosto postavljate vprašanja</translation>
 <translation id="3293668930608086049">Brave uporablja vašo kamero in mikrofon.</translation>
 <translation id="2827121003398607864">Brave je pravkar postal še boljši</translation>
 <translation id="3071313329776323836">V Braveu je zdaj na voljo več funkcij</translation>
@@ -686,8 +707,6 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="4976450819672499783">Nastavite Brave kot privzeti brskalnik in ga pripnite v opravilno vrstico</translation>
 <translation id="1978509466033734608">Pospešite Brave</translation>
 <translation id="6236814935154483927"><ph name="PAGE_TITLE"/> – delovna različica Bravea</translation>
-<translation id="7580050617050789361">Zapiranje Iskanja Brave v stranskem podoknu</translation>
-<translation id="7400606738145418883">Nova ikona, ista bližnjica: Kliknite, če želite med brskanjem s podoknom Iskanja Brave postavljati vprašanja.</translation>
 <translation id="2684504034454188774">Ljudem z dostopom do vašega internetnega prometa otežite ogled spletnih mest, ki jih obiskujete. Brave uporablja varno povezavo za iskanje naslova IP spletnega mesta v DNS-ju (imenskem sistemu domen).</translation>
 <translation id="7810005234485217901">Slikovno iskanje lahko pripnete za preprost dostop</translation>
 <translation id="4191642852677143100">Izberite, kaj želite deliti s Braveom</translation>
@@ -700,15 +719,18 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="5545136190679883344">Če ste pozabili geslo ali želite to nastavitev spremeniti, <ph name="BEGIN_LINK"/>izbrišite podatke iz Bravea v računu<ph name="END_LINK"/>.</translation>
 <translation id="9044562649276955255">Hitro odprite Geminija v Braveu, ko ga potrebujete</translation>
 <translation id="5687542525349822727">Nastavite Brave kot privzeto možnost</translation>
-<translation id="9167317264877343570">Vnovično odpiranje Iskanja Brave v stranskem podoknu</translation>
+<translation id="789179266956577884">Stransko podokno Iskanja</translation>
 <translation id="6396151137840491551">Povezave, ki niso varne, Brave samodejno nadgradi na HTTPS, ko je to mogoče</translation>
 <translation id="2925193881330501265">V Brave ste bili prijavljeni kot <ph name="USER_EMAIL_ADDRESS"/>. Pri vnovični prijavi uporabite isti račun.</translation>
 <translation id="3744141798014187630">Uporabnik <ph name="EXISTING_USER"/> je že prijavljen. Če želite ločiti brskanje, se v Braveu prijavite v svoj profil kot <ph name="USER_EMAIL_ADDRESS"/>. V vseh svojih napravah boste imeli na voljo tudi zaznamke in drugo.</translation>
+<translation id="7947655529129620297">Iskanje lahko pripnete v stranskem podoknu in postavljate vprašanja med brskanjem</translation>
 <translation id="6915252145142862992">To je sekundarna namestitev Bravea in ga ni mogoče nastaviti kot privzeti brskalnik.</translation>
 <translation id="7766756101194440006">Z aplikacijo Brave v napravi <ph name="DEVICE_TYPE"/> izkoristite najboljše, kar ponuja Brave</translation>
 <translation id="8004582292198964060">Brskalnik</translation>
+<translation id="8008233848513969696">Zapiranje stranskega podokna Iskanja</translation>
 <translation id="8010081455002666927">Samodejno zaznavanje</translation>
 <translation id="7685904775439037072">Ko bo imel Brave dostop, vas bodo spletna mesta lahko pozvala k omogočanju dostopa.</translation>
+<translation id="8014387184082426885">Uspelo je. S podoknom Iskanja lahko med brskanjem preprosto postavljate vprašanja</translation>
 <translation id="3230755314472063687">Pripnite Brave v opravilno vrstico, da lahko kadar koli hitro dostopate do njega</translation>
 <translation id="80471789339884597">Hvala, ker ste se odločili za namestitev. Preden uporabite <ph name="BUNDLE_NAME"/>, morate znova zagnati vse brskalnike.</translation>
 <translation id="8054112667659782652">Vedno pokaži bližnjico za slikovno iskanje</translation>
@@ -724,12 +746,12 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="4449306641116952869">Prilagodite Brave</translation>
 <translation id="5334309298019785904">Chrome OS ni mogel sinhronizirati podatkov, ker sinhronizacija ni na voljo za vašo domeno.</translation>
 <translation id="813913629614996137">Inicializiranje ...</translation>
+<translation id="7261206269142629538">Iskanje lahko pripnete v Chromu in postavljate vprašanja med brskanjem</translation>
 <translation id="5775051495647233404">Odprite Geminija v Braveu z bližnjično tipko.</translation>
 <translation id="1081849497974110565">Dodatni pogoji storitve za Brave</translation>
 <translation id="9067428552314418522">Ta datoteka je nevarna, zato jo je Brave blokiral.</translation>
 <translation id="8177472873527554730">Vsebine na strani ni mogoče najti</translation>
 <translation id="6219250889396046657">Vnesite geslo, če želite podatke iz Bravea uporabljati in shranjevati v računu, <ph name="USER_EMAIL"/></translation>
-<translation id="912225951896594871">Podokno Iskanja Brave</translation>
 <translation id="820759916613250543">Iščite to sliko s slikovnim iskanjem</translation>
 <translation id="8221491193165283816">Obvestila običajno blokirate. Če želite dovoliti, da vas to spletno mesto obvešča, kliknite tukaj.</translation>
 <translation id="8377926237617998195">Če želite uporabljati kamero, omogočite Braveu dostop v <ph name="BEGIN_LINK"/>sistemskih nastavitvah<ph name="END_LINK"/>.</translation>
@@ -744,7 +766,6 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="4470171586042711152">Koda QR za prijavo v Brave kot <ph name="USER_NAME"/></translation>
 <translation id="8313851650939857356">Napaka pri zagonu: <ph name="STARTUP_ERROR"/>.</translation>
 <translation id="6098476632210317894">Vaša organizacija zapre Brave, če se ne uporablja <ph name="TIMEOUT_DURATION"/>.</translation>
-<translation id="4476125605937770850">Uspelo je. S podoknom Iskanja Brave lahko med brskanjem preprosto postavljate vprašanja.</translation>
 <translation id="8321888067342493336">Shrani kot sliko</translation>
 <translation id="2591326305549412656">Uporabnik <ph name="USER_EMAIL_ADDRESS"/> je prej uporabljal Brave</translation>
 <translation id="6771602601399828881">Omogoči veščine v Braveu</translation>
@@ -752,12 +773,11 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="2569754604093464025">Če želite prejemati prihodnje posodobitve Bravea, potrebujete Windows 10 ali novejšega. V tem računalniku je nameščen Windows 8.</translation>
 <translation id="8362914115861174987">Prevedi v jezik</translation>
 <translation id="8367705492654390392">Vprašajte kar koli</translation>
+<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Vse pravice pridržane.</translation>
 <translation id="7296197595428914424">Če želite dostopati do gesel in drugega v vseh napravah, se prijavite v Brave. To geslo bo po prijavi shranjeno v računu Brave.</translation>
 <translation id="9098234372282930719">Nato boste morali znova zagnati Brave.</translation>
-<translation id="2790916299775928255">Stransko podokno Iskanja Brave</translation>
 <translation id="1327729221471951979">Brave priporoča, da jo odstranite. <ph name="BEGIN_LINK"/>Preberite več o podprtih razširitvah.<ph name="END_LINK"/></translation>
 <translation id="8577108764439626300">Razvijalec je preklical objavo te razširitve in morda ni varna. Odstranite jo iz Bravea, da si ne bo mogla več ogledati vaših podatkov na obiskanih spletnih mestih, vključno z osebnimi podatki, in jih spreminjati.</translation>
-<translation id="3585092488454683150">Z gumbom »Iskanje Brave v stranskem podoknu« v orodni vrstici lahko znova odprete Iskanje Brave v stranskem podoknu in med brskanjem postavljate vprašanja</translation>
 <translation id="4234753748520037091">Brave mora preveriti vašo identiteto, preden bo mogoče nekatere podatke shraniti v račun Brave in jih uporabiti v vseh vaših napravah. Če se odjavite zdaj, bodo ti podatki izbrisani.</translation>
 <translation id="5337999052834672687">{0,plural, =1{Brave znova zaženite v enem dnevu}one{Brave znova zaženite v # dnevu}two{Brave znova zaženite v # dnevih}few{Brave znova zaženite v # dnevih}other{Brave znova zaženite v # dnevih}}</translation>
 <translation id="8438543370129609977">Če uporabljate slikovno iskanje, se naslov strani, URL in vsebina, vključno s datotekami PDF, pošljejo v strežnik. <ph name="LEARN_MORE"/></translation>
@@ -765,27 +785,23 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="6914496861676471566">Arhiv namestitvenega programa je poškodovan ali neveljaven. Znova prenesite Brave.</translation>
 <translation id="6431861494713261006">Izbirno: Pomagajte izboljšati funkcije sistema Chrome OS in njegovo delovanje s samodejnim pošiljanjem diagnostičnih podatkov in podatkov o uporabi Googlu.</translation>
 <translation id="8691137711639873980">Če želite v računu Brave uporabljati in shranjevati podatke iz Bravea, potrdite, da ste to vi</translation>
+<translation id="623223661468907392">Za preklop znova zaženite Brave</translation>
 <translation id="3251012123600267109">Pokaže pozive za prijavo v Brave</translation>
 <translation id="2097604701283463988">Brave je zastarel</translation>
 <translation id="6080203201796279095">Hvala, ker ste izbrali Brave kot privzeti brskalnik.</translation>
-<translation id="7677806737418964156">Vnovično odpiranje stranskega podokna Iskanja Brave</translation>
 <translation id="871233388178581868">Brave lahko preveri gesla, če jih shranite</translation>
 <translation id="8525579356836940628">Namestitev je prekinjena</translation>
 <translation id="909104880763805392">Z aplikacijo Brave v napravi <ph name="DEVICE_TYPE"/> vzemite gesla, zavihke in drugo s seboj na pot</translation>
 <translation id="8555465886620020932">Napaka storitve: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Nekatere funkcije in razširitve Bravea imajo bližnjice. Lahko jih znova vklopite.</translation>
 <translation id="8556420416730706394">Slikovno iskanje lahko pripnete za preprost dostop. Kliknite gumb za pripenjanje na vrhu stranskega podokna.</translation>
-<translation id="4217246192410813907">Uspelo je. Z Iskanjem Brave v stranskem podoknu lahko med brskanjem preprosto postavljate vprašanja</translation>
 <translation id="856656450041460113">Iskanje po seznamu jezikov</translation>
-<translation id="9155507251055730572">Podokno Iskanja Brave lahko pripnete in med brskanjem postavljate vprašanja</translation>
 <translation id="839677568225616901">Brave upravlja več organizacij</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Ustvarjalci Bravea. Vse pravice pridržane.</translation>
-<translation id="2780543994625123896">Vnovično odpiranje načina umetne inteligence v Iskanju Brave</translation>
 <translation id="3052349005266761501">Zagon Bravea …</translation>
 <translation id="8624541899164515475">Nastavitve, odpre se na novem zavihku.</translation>
+<translation id="8647316383949836607">Uspelo je. Z Iskanjem v stranskem podoknu lahko med brskanjem preprosto postavljate vprašanja</translation>
 <translation id="5128665650717824082">Brskalnika Brave for Testing ni mogoče nastaviti kot privzetega brskalnika.</translation>
 <translation id="3053208669360972929">Iskanje s Braveom kjer koli</translation>
-<translation id="897895272597281424">Gumb »Iskanje Brave v stranskem podoknu« v orodni vrstici ima novo ikono. Kliknite ga, če želite med brskanjem z Iskanjem Brave v stranskem podoknu postavljati vprašanja.</translation>
 <translation id="2433912322225810055">Določa tudi, katera stran je prikazana, ko zaženete Brave ali iščete v naslovni vrstici.</translation>
 <translation id="8789425457808164956">Če želite ta zavihek poslati v drugo napravo, se v njej prijavite v Brave</translation>
 <translation id="4100716194836114130">To je vaš Brave</translation>
@@ -804,9 +820,10 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="7289323009146924152">Dodaj profil v Braveu</translation>
 <translation id="2922281028449999368">ChromeOS ni mogel shraniti podatkov v Braveu v račun Brave zaradi napake pri prijavi</translation>
 <translation id="1150745254876977823">Vaša organizacija zahteva, da se prijavite v Brave</translation>
-<translation id="4629069867170579958">Nova ikona, ista bližnjica: Kliknite, če želite med brskanjem z Iskanjem Brave v stranskem podoknu postavljati vprašanja.</translation>
 <translation id="6845099034750798397">Brave zahteva Windows 10 različice 1809 ali novejšo.</translation>
 <translation id="8285294305439559616">Brave poskuša prikazati gesla. Če želite omogočiti to, vnesite geslo za Windows.</translation>
+<translation id="8910309838319708610">Uspelo je. Z načinom umetne inteligence v Iskanju lahko med brskanjem preprosto postavljate vprašanja</translation>
+<translation id="3439207057732627225">Ta upravljani brskalnik lahko uporablja pomočnika Gemini, ki ga je za delo nastavila domena <ph name="DOMAIN"/>. Išče lahko informacije in zagotavlja odgovore, ki temeljijo na datotekah in odobrenih storitvah organizacije. Uporaba z osebnim profilom morda ni priporočljiva. Zgodovina klepeta se ne bo prenesla. Za preklop je potreben vnovični zagon Bravea.</translation>
 <translation id="4684884244620579559">Brave ni več privzeti brskalnik. Želite Brave nastaviti kot privzeti brskalnik?</translation>
 <translation id="6389268239133412586">Bravea ni mogoče posodobiti</translation>
 <translation id="8944232836376404813">S tem dejanjem se bo zgodilo naslednje:
@@ -833,8 +850,6 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="8965179855019347124">Z aplikacijo Brave v telefonu uporabljajte Googlova najboljša orodja z umetno inteligenco</translation>
 <translation id="7591043002129819267">Če želite dostopati do gesel in drugega v napravi <ph name="DEVICE"/>, se prijavite v Brave</translation>
 <translation id="9049928023195059068">Prijavite se v Brave, ko se prijavite v druge Googlove storitve</translation>
-<translation id="4548206306913630058">Uspelo je. Z načinom umetne inteligence v Iskanju Brave lahko med brskanjem preprosto postavljate vprašanja</translation>
-<translation id="8262226452007282554">Nova ikona, ista bližnjica: Kliknite, če želite med brskanjem z Iskanjem Brave v Chromu postavljati vprašanja.</translation>
 <translation id="4561046754724442504">Brave se je samodejno zaprl</translation>
 <translation id="5173820533850252773">Brave je zastarel</translation>
 <translation id="310518206836658214">{0,plural, =1{Brave se bo znova zagnal čez eno uro}one{Brave se bo znova zagnal čez # uro}two{Brave se bo znova zagnal čez # uri}few{Brave se bo znova zagnal čez # ure}other{Brave se bo znova zagnal čez # ur}}</translation>
@@ -847,6 +862,7 @@ Brave ne more obnoviti vaših nastavitev.</translation>
 <translation id="9148058034647219655">Zapri</translation>
 <translation id="2792073155252170448">Nadaljujte, kjer ste končali: Brave lahko ob vsakem vnovičnem zagonu obnovi zavihke. Če želite to vklopiti, odprite</translation>
 <translation id="2444257125841652328">Skrbnik sistema je Brave nastavil tako, da za dostop do <ph name="TARGET_URL_HOSTNAME"/> odpre drug brskalnik.</translation>
+<translation id="6263852462900944892">Uspelo je. Z Iskanjem v Chromu lahko med brskanjem preprosto postavljate vprašanja</translation>
 <translation id="7902365066753170041">Znova zaženite, če želite posodobiti &amp;Brave</translation>
 <translation id="3350544518197210895">Brave (mDNS-In)</translation>
 <translation id="296137235951584143">Prilagodite si Brave</translation>

@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Paganahin ang app</translation>
 <translation id="2350172092385603347">Ginamit ang localization , subalit hindi natukoy ang default_locale sa manipesto.</translation>
 <translation id="2576842806987913196">Mayroon nang isang CRX file na may ganitong pangalan.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">Muling paganahin</translation>
 <translation id="2743583586211388067">Bina-block ang access sa extension na ito sa ilalim ng patakaran sa panganib sa extension ng iyong organisasyon.</translation>
 <translation id="2766161002040448006">Hilingin sa magulang</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">I-enable ang Extension</translation>
 <translation id="93766956588638423">Ayusin ang extension</translation>
 <translation id="941543339607623937">Di-wastong pribadong key.</translation>
+<translation id="8808478386290700967">Web Store</translation>
 </translationbundle>

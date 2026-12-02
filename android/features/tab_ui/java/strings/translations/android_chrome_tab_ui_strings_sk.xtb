@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">Presunúť kartu nadol</translation>
 <translation id="1670942869417022142">Zvuk je vypnutý</translation>
 <translation id="1697284962337958118">Pridať do</translation>
-<translation id="1713541401465507417">Zavrieť všetky karty a skupiny</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> skupina kariet už nie je k dispozícii}few{<ph name="TAB_GROUPS_COUNT_MANY"/> skupiny kariet už nie sú k dispozícii}many{<ph name="TAB_GROUPS_COUNT_MANY"/> tab groups no longer available}other{<ph name="TAB_GROUPS_COUNT_MANY"/> skupín kariet už nie je k dispozícii}}</translation>
 <translation id="1759122978835002237">Presunúť skupinu kariet nahor</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Ďalšie informácie<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{Zbaliť <ph name="TABS_COUNT_ONE"/> kartu}few{Zbaliť skupinu s <ph name="TABS_COUNT_MANY"/> kartami}many{Collapse tab group with <ph name="TABS_COUNT_MANY"/> tabs.}other{Zbaliť skupinu s <ph name="TABS_COUNT_MANY"/> kartami}}</translation>
 <translation id="2569352796411618312">Návrh: V poslednom čase ste nepoužili viacero kariet (<ph name="NUMBER_OF_TABS"/>). Chcete ich zavrieť?</translation>
 <translation id="257674075312929031">Skupina</translation>
-<translation id="2628148780487543078">Zavrieť aj pripnuté karty</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{Obnovte a otvorte skupinu kariet vo farbe <ph name="COLOR_NAME"/> s <ph name="TABS_COUNT_ONE"/> kartou.}few{Obnovte a otvorte skupinu kariet vo farbe <ph name="COLOR_NAME"/> s <ph name="TABS_COUNT_MANY"/> kartami.}many{Restore and open tab group with <ph name="TABS_COUNT_MANY"/> tabs, color <ph name="COLOR_NAME"/>.}other{Obnovte a otvorte skupinu kariet vo farbe <ph name="COLOR_NAME"/> s <ph name="TABS_COUNT_MANY"/> kartami.}}</translation>
 <translation id="2662028055331606429">Hodnotenie: <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">Navštíviť web</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Pridať <ph name="TABS_COUNT_ONE"/> vybranú kartu do skupiny}few{Pridať <ph name="TABS_COUNT_MANY"/> vybrané karty do skupiny}many{Add <ph name="TABS_COUNT_MANY"/> selected tabs to group}other{Pridať <ph name="TABS_COUNT_MANY"/> vybraných kariet do skupiny}}</translation>
 <translation id="4861611890274104875">Zavrite danú kartu.</translation>
 <translation id="4861953997778766866">Zdieľané skupiny kariet môže upravovať ktokoľvek</translation>
-<translation id="4870911314065352661">Chcete zavrieť všetky karty?</translation>
 <translation id="4871719318659334896">Zavrieť skupinu</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Obnovte a otvorte skupinu kariet <ph name="TITLE_OF_GROUP"/> vo farbe <ph name="COLOR_NAME"/> s <ph name="TABS_COUNT_ONE"/> kartou.}few{Obnovte a otvorte skupinu kariet <ph name="TITLE_OF_GROUP"/> vo farbe <ph name="COLOR_NAME"/> s <ph name="TABS_COUNT_MANY"/> kartami.}many{Restore and open <ph name="TITLE_OF_GROUP"/> tab group with <ph name="TABS_COUNT_MANY"/> tabs, color <ph name="COLOR_NAME"/>.}other{Obnovte a otvorte skupinu kariet <ph name="TITLE_OF_GROUP"/> vo farbe <ph name="COLOR_NAME"/> s <ph name="TABS_COUNT_MANY"/> kartami.}}</translation>
 <translation id="4881695831933465202">Otvoriť</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Vytvorená pred <ph name="NUM_MONTHS_ONE"/> mesiacom}few{Vytvorená pred <ph name="NUM_MONTHS_MANY"/> mesiacmi}many{Vytvorená pred <ph name="NUM_MONTHS_MANY"/> mesiaca}other{Vytvorená pred <ph name="NUM_MONTHS_MANY"/> mesiacmi}}</translation>
 <translation id="8813708480179818649">Odstrániť kartu zo skupiny</translation>
 <translation id="8820741577754260431">Zobrazte si na kartách poklesy cien</translation>
-<translation id="8887921976452567404">Zavreté karty a skupiny môžete znova otvoriť v sekciách Nedávne karty a Skupiny kariet.</translation>
 <translation id="8915916167043355778">Zavrieť všetko</translation>
 <translation id="9090098097337832354">Informácie o tomto obchode boli zavreté</translation>
 <translation id="9114502155681725011">Otvorte ponuku akcií skupiny kariet <ph name="TITLE_OF_GROUP"/> vo farbe <ph name="COLOR_NAME"/>.</translation>

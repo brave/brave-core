@@ -15,7 +15,6 @@
 <translation id="5468853758063275923">‏Brave מוגדר כדפדפן ברירת המחדל</translation>
 <translation id="8522292744959221145">‏כדי לבדוק אם שאר הסיסמאות מוגנות מפני פרצות באבטחת מידע ובעיות אבטחה אחרות, <ph name="BEGIN_LINK"/>יש להיכנס ל-Brave<ph name="END_LINK"/>.</translation>
 <translation id="2627788872035182013">‏לוחצים על תפריט Brave</translation>
-<translation id="3265387852639842086">‏סגירת החלונית הצדדית של חיפוש Brave</translation>
 <translation id="1157985233335035034">שפות אחרונות</translation>
 <translation id="1184145431117212167">‏ההתקנה נכשלה כי הגרסה של Windows לא נתמכת.</translation>
 <translation id="8541922081612557424">‏על Brave</translation>
@@ -41,7 +40,6 @@
 <translation id="1383876407941801731">חיפוש</translation>
 <translation id="3535301204632475895">‏עם אפליקציית Brave אפשר להמשיך לגלוש בכל מקום</translation>
 <translation id="141901961143729572">כאן אפשר לשתף את המחשבות שלך</translation>
-<translation id="5198974252529555570">‏כדי לשאול שאלות בזמן הגלישה, אפשר לפתוח מחדש את חיפוש Brave בחלונית הצד</translation>
 <translation id="3880714039086599943">‏כדי לשתף את החלון, צריך לאפשר הקלטת מסך ב-Brave בקטע "הגדרות המערכת".</translation>
 <translation id="1586284627848250203">‏קבלת עזרה לגבי Brave for Testing</translation>
 <translation id="6741861636851880121">‏כדי לקבל גישה למידע השמור ולנתונים נוספים מתוך <ph name="DEVICE"/>, צריך להתחבר ל-Brave</translation>
@@ -56,6 +54,7 @@
 <translation id="1655849915812740665">‏מיטב הטכנולוגיות של Brave אצלך בידיים עם אפליקציית Brave לטלפון</translation>
 <translation id="4449148723378534338">‏בדיקה של אמצעי הבקרה החשובים ביותר על פרטיות ואבטחה ב-Brave</translation>
 <translation id="1640672724030957280">מוריד...</translation>
+<translation id="1648201623125974721">אותו קיצור דרך, עם סמל חדש: כדי לשאול שאלות במהלך הגלישה, עליך ללחוץ על "משימות לפי הקשר".</translation>
 <translation id="1665602916345474427">נכנסת בתור <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, עם מינוי. פתיחת תפריט החשבון</translation>
 <translation id="509363484780540563">‏אפשר להשתמש ב-Brave בכל פעם שלוחצים על קישורים בהודעות, במסמכים ובאפליקציות אחרות. הדפדפן גם יוצמד לסרגל האפליקציות.</translation>
 <translation id="1709772298389099340">השירות הזה מספק הרשאות מורחבות ל-<ph name="BROWSER_NAME"/>.</translation>
@@ -142,7 +141,6 @@
 <translation id="6078442581074612226">‏ב-Brave</translation>
 <translation id="2485422356828889247">הסרה</translation>
 <translation id="2513154137948333830">נדרשת הפעלה מחדש: <ph name="INSTALL_SUCCESS"/></translation>
-<translation id="5308436255297782190">‏סגירת מצב AI בחיפוש Brave</translation>
 <translation id="2542968102051442371">בחירה של טקסט באמצעות התכונה 'חיפוש תמונות'</translation>
 <translation id="70183448213529602">‏Brave מנסה להחליף את הסיסמאות הקיימות. כדי לאפשר זאת, יש להזין את הסיסמה שלך ל-Windows.</translation>
 <translation id="7798069806040634998">‏Brave זקוק לגישה לאחסון כדי להוריד קבצים</translation>
@@ -171,6 +169,7 @@
 <translation id="2799223571221894425">הפעלה מחדש</translation>
 <translation id="5962774139606909656">‏ה-Brave שלך</translation>
 <translation id="2816462166102338036">חיפוש הסרטון הזה באמצעות התכונה "חיפוש תמונות"</translation>
+<translation id="372311051619420953">‏אזהרה: Brave לא יכול למנוע מתוספים לתעד את היסטוריית הגלישה שלך. כדי להשבית את התוסף הזה במצב מבודד, צריך לבטל את הבחירה באפשרות הזו.</translation>
 <translation id="1992849613617207128">‏עם Brave ב-iOS אפשר לגלות מוצרים בעזרת המצלמה, לעקוב אחרי ירידות במחירים ועוד, בכל מקום.</translation>
 <translation id="2841525013647267359">תרגום מ:</translation>
 <translation id="2846251086934905009">שגיאת התקנה: פעולת מנהל ההתקנה לא הושלמה. ההתקנה בוטלה.</translation>
@@ -248,6 +247,7 @@
 <translation id="8981774130895723211">‏כדי לשתף את המסך, צריך לאפשר הקלטת מסך ב-Brave בקטע "הגדרות המערכת".</translation>
 <translation id="3597003331831379823">הפעלת ההגדרה נכשלה עם הרשאות מורחבות. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">‏כניסה ל-Brave</translation>
+<translation id="36205707939705218">‫<ph name="USER_NAME"/>,‏ <ph name="EMAIL"/>. מינוי.</translation>
 <translation id="3066805437003400520">‏נתוני הגלישה של האדם הזה יימחקו מהמכשיר. כדי לשחזר את הנתונים, יש להיכנס ל-Brave בתור <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">אין אפשרות להתקין, האפליקציה לא מוכרת לשרת.</translation>
 <translation id="1128485277465085828">‏שימוש ב<ph name="BEGIN_LINK"/>ביטוי סיסמה משלך<ph name="END_LINK"/> כדי להצפין את כל נתוני Brave בחשבון Brave. אמצעי תשלום וכתובות שנשמרו ב-Google Pay לא יוצפנו. היסטוריית הגלישה ב-Brave לא תסונכרן.</translation>
@@ -281,6 +281,7 @@
 <translation id="1486377520191913768">‏כשמקלידים טקסט בסרגל הכתובות או בתיבת החיפוש, Brave שולח את הטקסט הזה לכלי החיפוש, הבינה המלאכותית והסוכנים של הארגון כדי לקבל הצעות.</translation>
 <translation id="1311808042904310985">‏מידע על &amp;Brave for Testing</translation>
 <translation id="1152920704813762236">‏מידע על ChromeOS</translation>
+<translation id="399788104667917863">הצמדה לסרגל הכלים</translation>
 <translation id="4016217212818346953">מנהל הסיסמאות עוזר לשמור על הבטיחות שלך</translation>
 <translation id="3703994572283698466">‏השימוש ב-ChromeOS מתאפשר בזכות <ph name="BEGIN_LINK_CROS_OSS"/>תוכנות קוד פתוח<ph name="END_LINK_CROS_OSS"/> נוספות כמו <ph name="BEGIN_LINK_LINUX_OSS"/>סביבת הפיתוח של Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">תרגום המסך</translation>
@@ -294,6 +295,7 @@
 <translation id="10925962326134232">‏אפשר להתאים אישית את Brave כדי לשנות את מראה הדפדפן</translation>
 <translation id="6596295505984504022">‏התאמה אישית של Brave</translation>
 <translation id="4148957013307229264">מתקין...</translation>
+<translation id="5632953719793114085">‏עדכון Brave לשמירה על האבטחה</translation>
 <translation id="4658486203392098459">‏<ph name="PAGE_TITLE"/> – כניסה לרשת – Brave</translation>
 <translation id="305023898453185745">‏החשבון של <ph name="EXISTING_USER"/> כבר מחובר. כדי לשמור על סביבת גלישה נפרדת, אפשר להיכנס ל-Brave בפרופיל נפרד בתור <ph name="USER_EMAIL_ADDRESS"/>. אפשר לקבל גם את רשימת הקריאה ופריטים נוספים בכל המכשירים.</translation>
 <translation id="2871190378186459992">‏אפליקציות, משחקים, תוספים ועיצובים מעולים בשביל Brave.</translation>
@@ -326,7 +328,6 @@
 <translation id="526235294307144732">‏כדי להשתמש בנתוני Brave ולשמור אותם בחשבון Brave, עליך להזין את ביטוי הסיסמה שלך</translation>
 <translation id="4493028449971051158">שגיאת הפעלה: יש להפעיל את מנהל ההתקנה כאדמין.</translation>
 <translation id="4501471624619070934">ההתקנה נכשלה כי הגישה מוגבלת במדינה הזו.</translation>
-<translation id="733107613827806553">‏כדי לשאול שאלות בזמן הגלישה, אפשר להצמיד את חיפוש Brave בחלונית הצד</translation>
 <translation id="8594994021633965927">‏לתוסף הזה לא פורסמו נוהלי פרטיות, למשל האופן שבו הוא אוסף נתונים ומשתמש בהם. ההמלצה של Brave היא להסיר אותו.</translation>
 <translation id="7084397798469173252">‏ברוך בואך אל Brave. נפתח חלון חדש בדפדפן</translation>
 <translation id="137732229629632648">‏ל-Brave נדרשת הרשאה כדי למפות את הסביבה שלך ולעקוב אחרי תנועות הידיים</translation>
@@ -369,10 +370,8 @@
 <translation id="7406627712452599344">‏אורחים יכולים להשתמש ב-Brave בלי להשאיר דבר מאחור.</translation>
 <translation id="844471735881341044">‏החשבון שלך ב-Brave</translation>
 <translation id="5952898964075639679">‏הוספת החשבון שלך ל-Brave</translation>
-<translation id="2033688757301422080">‏מצב AI בחיפוש Brave</translation>
 <translation id="504699503110800016">פתיחת האפשרויות הנוספות</translation>
 <translation id="4877750182157975795">‏עם Brave במכשיר <ph name="DEVICE_TYPE"/> אפשר להשתמש בכל הפריטים של Brave שמעניינים אותך</translation>
-<translation id="2995025030822668865">‏חיפוש Brave בחלונית הצדדית</translation>
 <translation id="1204184037023366446">‏צריך לתת ל-Brave הרשאה כדי לעקוב אחרי תנועות הידיים</translation>
 <translation id="5406591571925937375">‏לא נכנסת לאתר הזה בזמן האחרון. ההרשאות "<ph name="PERMISSION_1"/>", "<ph name="PERMISSION_2"/>" ו"<ph name="PERMISSION_3"/>" הוסרו על ידי Brave.</translation>
 <translation id="3576895950897485019">‏כניסה אל Brave</translation>
@@ -425,10 +424,12 @@
 <translation id="3206111743734217439">{COUNT,plural, =1{‏האדמין דורש להפעיל מחדש את Brave כדי להחיל עדכון. החלון המבודד לא ייפתח מחדש.}one{‏האדמין דורש להפעיל מחדש את Brave כדי להחיל עדכון. ‫# החלונות המבודדים לא ייפתחו מחדש.}two{‏האדמין דורש להפעיל מחדש את Brave כדי להחיל עדכון. ‫# החלונות המבודדים לא ייפתחו מחדש.}other{‏האדמין דורש להפעיל מחדש את Brave כדי להחיל עדכון. ‫# החלונות המבודדים לא ייפתחו מחדש.}}</translation>
 <translation id="5596627076506792578">אפשרויות נוספות</translation>
 <translation id="5605834417512968703">‏אפשר לבחור משהו לחיפוש באמצעות התכונה 'חיפוש תמונות' או ללחוץ על Escape כדי לצאת מחיפוש התמונות</translation>
+<translation id="1358293207214046774">‏‫<ph name="IMPORTANT_UPDATE"/> מוכן. אפשר להפעיל עכשיו את Brave מחדש, או להגדיר אותו כך שיתעדכן בפעם הבאה שהמסך יישאר דולק ולא יהיה בשימוש במשך <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">‏אפשר לבחור טקסט או תמונה לחיפוש באמצעות התכונה "חיפוש תמונות" או ללחוץ על Escape כדי לצאת מחיפוש התמונות</translation>
 <translation id="1026406809507858026">{0,plural, =0{‏יש עדכון ל-Brave}=1{‏יש עדכון ל-Brave}one{‏עדכון של Brave זמין כבר # ימים}two{‏עדכון של Brave זמין כבר # ימים}other{‏עדכון של Brave זמין כבר # ימים}}</translation>
 <translation id="1023472437588692618">‏מחיקת נתונים מאתרים מהמכשיר בכל פעם שסוגרים את Brave</translation>
 <translation id="5646769069113654257">‏יש להפעיל מחדש את Brave</translation>
+<translation id="5136537496897792028">‏כדי לקבל עדכונים של Brave בעתיד, עליך להשתמש ב-Windows 10 מגרסה 1809 ואילך. במחשב הזה פועלת גרסה ישנה של Windows 10.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">‏הצגת Brave בשפה זו</translation>
 <translation id="569897634095159764">‏לא ניתן להתחבר לאינטרנט. נדרש אימות של שרת ה-proxy.</translation>
@@ -446,6 +447,7 @@
 <translation id="3955583201925082436">‏Brave בודק בקביעות כדי לוודא שלדפדפן יש את ההגדרות הבטוחות ביותר. נודיע לך אם צריך לבדוק משהו.</translation>
 <translation id="5895138241574237353">הפעלה מחדש</translation>
 <translation id="5095041423280144434">‏‫Gemini Enterprise ב-Brave</translation>
+<translation id="240347841419137708">‏כדי להפעיל תכונות כמו זיהוי תרמיות, Brave יכול להשתמש במודלים של AI שפועלים ישירות במכשיר שלך. כשההגדרה מושבתת, התכונות האלה לא פועלות. <ph name="BEGIN_LINK"/>מידע נוסף על AI במכשיר<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – כניסה לרשת</translation>
 <translation id="5924017743176219022">מתבצעת התחברות לאינטרנט…</translation>
 <translation id="5941711191222866238">מזעור</translation>
@@ -466,6 +468,7 @@
 <translation id="5849446944780602366">‏כדי להתאים אישית את Brave ולשלוט בו טוב יותר, כדאי להוריד את העדכון החדש.</translation>
 <translation id="5711722515923392428">‏מופעל • Brave לא יכול לאמת את מקור התוסף הזה</translation>
 <translation id="6355366566986893068">‏החשבון שלך ב-Brave</translation>
+<translation id="6114975763361458436">סגירת החיפוש בחלונית הצד</translation>
 <translation id="7433698744896946664">‏מתן הרשאה לתוסף להציג בקשות גישה בסרגל הכלים של Brave</translation>
 <translation id="4168372721886011198">‏<ph name="FILE_NAME"/> מסוכן, ולכן Brave חסם אותו.</translation>
 <translation id="991182453936521413">‏Brave ייסגר בקרוב והנתונים שבו יימחקו</translation>
@@ -474,11 +477,14 @@
 <translation id="6165508094623778733">למידע נוסף</translation>
 <translation id="5739368447874065758">‏צריך למחוק את נתוני Brave בחשבון</translation>
 <translation id="6685697979743742605">‏הקובץ הזה עלול להיות מסוכן<ph name="LINE_BREAK"/>דפדפן Brave יכול לבדוק את ההורדה הזו אם מזינים את הסיסמה. מידע על הקובץ נשלח אל התכונה 'גלישה בטוחה של Brave', אבל הסיסמה והתוכן של הקובץ נשארים במכשיר.</translation>
+<translation id="644418935605751729">‏חיפוש ב-Brave</translation>
 <translation id="6182736845697986886">ההתקנה נכשלה עקב שגיאה פנימית בשרת העדכון.</translation>
 <translation id="4368341489795135329">‏יש לוודא שנכנסת ל-Brave ב-<ph name="TARGET_DEVICE_NAME"/> שלך ולשלוח שוב.</translation>
 <translation id="3044046743226566469">‏הקלדת חיפושים ושאלות מכל מקום במכשיר, גם אם Brave ממוזער ההגדרה מאפשרת ל-Brave לפעול ברקע.</translation>
+<translation id="6210269448287455102">פתיחה מחדש של החיפוש בחלונית הצד</translation>
 <translation id="8320964054148936490">‏במחשב זה קיימת כבר גרסה מתקדמת יותר של Brave. אם התוכנה אינה פועלת, יש להסיר את ההתקנה של Brave ולנסות שוב.</translation>
 <translation id="3574823187131579180">{0,plural, =0{‏Brave יופעל מחדש עכשיו}=1{‏Brave יופעל מחדש בעוד שנייה אחת}one{‏Brave יופעל מחדש בעוד # שניות}two{‏Brave יופעל מחדש בעוד # שניות}other{‏Brave יופעל מחדש בעוד # שניות}}</translation>
+<translation id="3425252093212812635">‏‫Brave יתעדכן כשהמסך לא יהיה בשימוש</translation>
 <translation id="5980269616827212166">‏נדרשת הרשאת גישה לאחסון ב-Brave כדי להוריד קבצים</translation>
 <translation id="7651600795135059130">‏המערכת בודקת כתובות URL בעזרת רשימה של אתרים לא בטוחים ששמורה ב-Brave</translation>
 <translation id="5019879183386042809">‏יש להפוך את Brave לדפדפן ברירת המחדל</translation>
@@ -543,10 +549,13 @@
 <translation id="1505112054322049777">‏כדי להשתמש בהתאמה אישית ובתכונות אחרות, צריך לכלול את Brave ב'פעילות באינטרנט ובאפליקציות' ובשירותי Brave המקושרים</translation>
 <translation id="6666624454809779082">‏Brave כבר מותקן במחשב ונגיש לכל המשתמשים.</translation>
 <translation id="5848830584656405219">‏כדי לקבל גישה לסימניות ולנתונים נוספים בכל המכשירים, צריך להיכנס ל-Brave. לאחר הכניסה, הסימנייה הזו תישמר בחשבון Brave.</translation>
+<translation id="674891594898436429">סגירת החיפוש הפעיל בכרטיסייה הזו</translation>
 <translation id="4020203987234748583">‏אפשר להאיץ ביצועים של אתרים באמצעות מנוע V8 של Brave, אבל Brave יהיה קצת פחות עמיד בפני מתקפות. ההגדרה הזו פועלת.</translation>
 <translation id="3848421741245997269">{count,plural, =1{‏חלק מהנתונים ב-Brave עדיין לא נשמרו בחשבון Brave. כדאי לחכות כמה דקות לפני היציאה מהחשבון. אם תתבצע יציאה מהחשבון, הנתונים האלה יימחקו (פריט אחד).}one{‏חלק מהנתונים ב-Brave עדיין לא נשמרו בחשבון Brave. כדאי לחכות כמה דקות לפני היציאה מהחשבון. אם תתבצע יציאה מהחשבון, הנתונים האלה יימחקו ({count} פריטים).}two{‏חלק מהנתונים ב-Brave עדיין לא נשמרו בחשבון Brave. כדאי לחכות כמה דקות לפני היציאה מהחשבון. אם תתבצע יציאה מהחשבון, הנתונים האלה יימחקו ({count} פריטים).}other{‏חלק מהנתונים ב-Brave עדיין לא נשמרו בחשבון Brave. כדאי לחכות כמה דקות לפני היציאה מהחשבון. אם תתבצע יציאה מהחשבון, הנתונים האלה יימחקו ({count} פריטים).}}</translation>
 <translation id="3136039682492230890">‏ההמלצה של Brave היא לסרוק את הקובץ הזה כי הוא עלול להיות מסוכן.</translation>
 <translation id="1547295885616600893">‏<ph name="BEGIN_LINK_CROS_OSS"/>תוכנת קוד פתוח<ph name="END_LINK_CROS_OSS"/> נוספת מאפשרת את השימוש ב-ChromeOS.</translation>
+<translation id="6804256634866838775">סגירת החיפוש הפעיל</translation>
+<translation id="6818170431027022139">‫<ph name="USER_NAME_OR_EMAIL"/>. מינוי.</translation>
 <translation id="6831043979455480757">תרגום</translation>
 <translation id="8211837073776713955">‏Brave מודיע לך אם הסיסמאות שלך נמצאות בסיכון</translation>
 <translation id="684888714667046800">לא ניתן להתחבר לאינטרנט. אם משתמשים בחומת אש, צריך לוודא ש-<ph name="PRODUCT_EXE_NAME"/> ברשימת ההיתרים.</translation>
@@ -571,6 +580,7 @@
             • יתאפסו קיצורי הדרך של Brave
             <ph name="LINE_BREAKS"/>
             לא תהיה השפעה על הסימניות, ההיסטוריה והסיסמאות השמורות.</translation>
+<translation id="6930607614725241390">חיפוש בחלונית הצדדית</translation>
 <translation id="5529781826378237601">‏הגעת למגבלת הסימניות ב-Brave (<ph name="BOOKMARK_LIMIT"/>), לכן חלק מהסימניות עדיין לא נשמרו בחשבון Brave.
 
 כדי לשמור סימניות חדשות בחשבון, צריך למחוק חלק מהסימניות הקיימות. יציאה מהחשבון תמחק את הסימניות שלא נשמרו.</translation>
@@ -595,6 +605,7 @@
 <translation id="5020151688261063547">‏עם Gemini ב-Brave אפשר לשאול כל דבר, מכל מקום</translation>
 <translation id="3625983487600668413">‏כדאי להשאיר את Brave ב-Dock כדי לגשת אליו במהירות מתי שרוצים</translation>
 <translation id="5755581833598928580">‏שימוש ב-Brave בכל פעם שלוחצים על קישורים בהודעות, במסמכים ובאפליקציות אחרות.</translation>
+<translation id="2503604114553969437">‏חיפוש Brave ב-Brave</translation>
 <translation id="7216228761061470870">‏כשמשתמשים ב"חיפוש תמונות" במחשב, כותרת הדף, כתובת ה-URL והתוכן שלו, כולל קובצי PDF, נשלחים לשרת</translation>
 <translation id="5516268345616100622">‏מנהל המשימות - Brave</translation>
 <translation id="4366259698872849085">‏אפשר לשאול על תוכן מחוץ ל-Brave, כמו אפליקציות או קבצים אחרים</translation>
@@ -656,7 +667,6 @@ Brave לא יכול לשחזר את ההגדרות שלך.</translation>
 <translation id="4976450819672499783">‏הגדרת Brave כדפדפן ברירת המחדל והצמדה שלו לסרגל האפליקציות</translation>
 <translation id="1978509466033734608">‏שיפור המהירות ב-Brave</translation>
 <translation id="6236814935154483927">‏<ph name="PAGE_TITLE"/> – Brave בגרסת Canary</translation>
-<translation id="7580050617050789361">‏סגירת חיפוש Brave בחלונית הצד</translation>
 <translation id="2684504034454188774">‏לאנשים שיש להם גישה לתעבורת הנתונים שלך יהיה קשה יותר לראות את האתרים שביקרת בהם. ‫Brave משתמש בחיבור מאובטח לחיפוש כתובות IP של אתרים ב-DNS.</translation>
 <translation id="7810005234485217901">אפשר להצמיד את התכונה 'חיפוש תמונות' כדי לאפשר גישה נוחה</translation>
 <translation id="4191642852677143100">‏בחירת המידע שישותף עם Brave</translation>
@@ -669,7 +679,6 @@ Brave לא יכול לשחזר את ההגדרות שלך.</translation>
 <translation id="5545136190679883344">‏אם שכחת את ביטוי הסיסמה או שברצונך לשנות את ההגדרה הזו, <ph name="BEGIN_LINK"/>עליך למחוק את נתוני Brave בחשבון<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">‏אפשר לפתוח את Gemini ב-Brave במהירות מתי שרוצים</translation>
 <translation id="5687542525349822727">‏הגדרת Brave כדפדפן ברירת המחדל</translation>
-<translation id="9167317264877343570">‏פתיחה מחדש של חיפוש Brave בחלונית הצד</translation>
 <translation id="6396151137840491551">‏‫Brave משדרג חיבורים לא מאובטחים ל-HTTPS באופן אוטומטי כשאפשר</translation>
 <translation id="2925193881330501265">‏נכנסת ל-Brave כ-<ph name="USER_EMAIL_ADDRESS"/>. יש להשתמש באותו חשבון כדי להיכנס שוב.</translation>
 <translation id="3744141798014187630">‏הדפדפן כבר מחובר לחשבון של <ph name="EXISTING_USER"/>. כדי להפריד בין נתוני הגלישה של החשבונות, עליך להיכנס לפרופיל שלך ב-Brave בתור <ph name="USER_EMAIL_ADDRESS"/>. הסימניות ופריטים נוספים יופיעו בכל המכשירים שלך.</translation>
@@ -719,12 +728,11 @@ Brave לא יכול לשחזר את ההגדרות שלך.</translation>
 <translation id="2569754604093464025">‏כדי לקבל עדכונים של Brave בעתיד, צריך להשתמש ב-Windows מגרסה 10 ואילך. במחשב הזה פועלת מערכת Windows 8.</translation>
 <translation id="8362914115861174987">תרגום ל</translation>
 <translation id="8367705492654390392">אפשר לשאול הכל</translation>
+<translation id="8121009781989288430">‏Copyright © <ph name="YEAR"/> Brave LLC.‎ כל הזכויות שמורות.</translation>
 <translation id="7296197595428914424">‏כדי לקבל גישה לסיסמאות ולנתונים נוספים בכל המכשירים שלך, כדאי להיכנס ל-Brave. לאחר הכניסה, הסיסמה הזו תישמר בחשבון שלך ב-Brave.</translation>
 <translation id="9098234372282930719">‏לאחר מכן יהיה עליך להפעיל מחדש את Brave.</translation>
-<translation id="2790916299775928255">‏החלונית הצדדית של חיפוש Brave</translation>
 <translation id="1327729221471951979">‏ההמלצה של Brave היא להסיר אותו. <ph name="BEGIN_LINK"/>מידע נוסף על תוספים נתמכים<ph name="END_LINK"/></translation>
 <translation id="8577108764439626300">‏הפרסום של התוסף הזה בוטל על ידי המפתח שלו, ויכול להיות שהתוסף לא בטוח. צריך להסיר אותו מ-Brave כדי לא לאפשר לו יותר להציג ולשנות את הנתונים שלך באתרים שאליהם תתבצע כניסה, כולל הפרטים האישיים שלך.</translation>
-<translation id="3585092488454683150">‏כדי לשאול שאלות בזמן הגלישה, אפשר ללחוץ על הכפתור "חיפוש Brave בחלונית הצד" שבסרגל הכלים ולפתוח את החלונית מחדש</translation>
 <translation id="4234753748520037091">‏‫Brave צריך לאמת את הזהות שלך לפני שאפשר יהיה לשמור חלק מהנתונים בחשבון Brave ולהשתמש בהם בכל המכשירים שלך. אם תתבצע יציאה מהחשבון, הנתונים האלה יימחקו.</translation>
 <translation id="5337999052834672687">{0,plural, =1{‏צריך להפעיל מחדש את Brave בתוך יום אחד}one{‏צריך להפעיל מחדש את Brave בתוך # ימים}two{‏צריך להפעיל מחדש את Brave בתוך # ימים}other{‏צריך להפעיל מחדש את Brave בתוך # ימים}}</translation>
 <translation id="8438543370129609977">‏כשמשתמשים בתכונה 'חיפוש תמונות', כותרת הדף, כתובת ה-URL והתוכן שלו, כולל קובצי PDF, נשלחים לשרת. <ph name="LEARN_MORE"/></translation>
@@ -741,11 +749,8 @@ Brave לא יכול לשחזר את ההגדרות שלך.</translation>
 <translation id="8555465886620020932">שגיאה בשירות: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">‏חלק מהתכונות והתוספים של Brave מגיעים עם מקשי קיצור. אפשר להפעיל אותם מחדש.</translation>
 <translation id="8556420416730706394">אפשר להצמיד את התכונה 'חיפוש תמונות' כדי לאפשר גישה נוחה: פשוט לוחצים על הכפתור 'הצמדה' בחלק העליון של החלונית הצדדית</translation>
-<translation id="4217246192410813907">‏הפעולה הצליחה. עכשיו בזמן הגלישה בחיפוש Brave, אפשר לשאול שאלות בקלות ישירות מחלונית הצד</translation>
 <translation id="856656450041460113">רשימת שפות לחיפוש</translation>
 <translation id="839677568225616901">‏מספר ארגונים מנהלים את Brave</translation>
-<translation id="8121009781989288430">‏Copyright © <ph name="YEAR"/> Brave Software Inc. כל הזכויות שמורות.</translation>
-<translation id="2780543994625123896">‏פתיחה מחדש של מצב AI בחיפוש Brave</translation>
 <translation id="3052349005266761501">‏הפעלת Brave מתבצעת...</translation>
 <translation id="8624541899164515475">הגדרות, ייפתחו בכרטיסייה חדשה.</translation>
 <translation id="5128665650717824082">‏לא ניתן להגדיר את Brave for Testing כדפדפן ברירת המחדל.</translation>
@@ -768,6 +773,7 @@ Brave לא יכול לשחזר את ההגדרות שלך.</translation>
 <translation id="7289323009146924152">‏הוספת פרופיל Brave</translation>
 <translation id="2922281028449999368">‏הנתונים מ-Brave לא נשמרו בחשבון Brave שלך ב-ChromeOS בגלל שגיאה בתהליך הכניסה</translation>
 <translation id="1150745254876977823">‏לפי דרישת הארגון שלך, עליך להיכנס לחשבון ב-Brave</translation>
+<translation id="6845099034750798397">‏כדי להשתמש ב-Brave נדרשת מערכת הפעלה Windows 10 מגרסה 1809 ואילך.</translation>
 <translation id="8285294305439559616">‏Brave מנסה להציג סיסמאות. יש להקליד את הסיסמה שלך ל-Windows כדי לאפשר זאת.</translation>
 <translation id="4684884244620579559">‏‫Brave כבר לא מוגדר כדפדפן ברירת המחדל שלך. אני רוצה ש-Brave יהיה דפדפן ברירת המחדל</translation>
 <translation id="6389268239133412586">‏לא ניתן לעדכן את Brave</translation>
@@ -795,7 +801,6 @@ Brave לא יכול לשחזר את ההגדרות שלך.</translation>
 <translation id="8965179855019347124">‏רוצה להשתמש בכלי ה-AI הטובים ביותר של Brave? כשאפליקציית Brave מותקנת בטלפון שלך זה אפשרי</translation>
 <translation id="7591043002129819267">‏כדי לקבל גישה לסיסמאות ולנתונים נוספים מתוך <ph name="DEVICE"/>, צריך להתחבר ל-Brave</translation>
 <translation id="9049928023195059068">‏כניסה אל Brave כשנכנסים לשירותי Brave אחרים</translation>
-<translation id="4548206306913630058">‏הצלחנו! עכשיו אפשר לשאול שאלות בקלות במהלך הגלישה בחיפוש Brave במצב AI</translation>
 <translation id="4561046754724442504">‏Brave נסגר באופן אוטומטי</translation>
 <translation id="5173820533850252773">‏Brave אינו מעודכן</translation>
 <translation id="310518206836658214">{0,plural, =1{‏Brave יופעל מחדש בעוד שעה}one{‏Brave יופעל מחדש בעוד # שעות}two{‏Brave יופעל מחדש בעוד # שעות}other{‏Brave יופעל מחדש בעוד # שעות}}</translation>
@@ -803,6 +808,7 @@ Brave לא יכול לשחזר את ההגדרות שלך.</translation>
 <translation id="5190991181158966940">‏כדי לקבל עדכונים של Brave בעתיד, צריך להשתמש ב-Windows מגרסה 10 ואילך. במחשב הזה פועלת מערכת Windows 8.1.</translation>
 <translation id="7863882214613921971">‏פתיחת הקישור &amp;בכרטיסיית Brave חדשה</translation>
 <translation id="911206726377975832">למחוק גם את נתוני הגלישה שלך?</translation>
+<translation id="9118146721060781133">לכפתור "משימות לפי הקשר" בסרגל הכלים יש סמל חדש. כדי לשאול שאלות בזמן הגלישה ב"משימות לפי הקשר", צריך ללחוץ עליו.</translation>
 <translation id="9134482777260927479">עזרה בשיעורי הבית</translation>
 <translation id="9148058034647219655">יציאה</translation>
 <translation id="2792073155252170448">‏רוצה להמשיך מהמקום שבו הפסקת? Brave יכול לשחזר את הכרטיסיות שלך בכל הפעלה מחדש. כדי להפעיל את האפשרות הזו, צריך לעבור אל</translation>

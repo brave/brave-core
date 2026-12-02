@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">Премести ја картичката надолу</translation>
 <translation id="1670942869417022142">Звукот на аудиото е исклучен</translation>
 <translation id="1697284962337958118">Додај во</translation>
-<translation id="1713541401465507417">Затвори ги сите картички и групи</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> група картички веќе не е достапна}one{<ph name="TAB_GROUPS_COUNT_MANY"/> група картички веќе не се достапни}other{<ph name="TAB_GROUPS_COUNT_MANY"/> групи картички веќе не се достапни}}</translation>
 <translation id="1759122978835002237">Премести ја групата картички погоре</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Дознајте повеќе<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{Собери <ph name="TABS_COUNT_ONE"/> картичка.}one{Собери ја групата со <ph name="TABS_COUNT_MANY"/> картичка.}other{Собери ја групата со <ph name="TABS_COUNT_MANY"/> картички.}}</translation>
 <translation id="2569352796411618312">Предлог: <ph name="NUMBER_OF_TABS"/> ваши картички не се користени во последно време. Дали да се затворат?</translation>
 <translation id="257674075312929031">Група</translation>
-<translation id="2628148780487543078">Затвори ги и прикачените картички</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{Врати ја и отвори ја групата картички со <ph name="TABS_COUNT_ONE"/> картичка, боја: <ph name="COLOR_NAME"/>.}one{Врати ја и отвори ја групата картички со <ph name="TABS_COUNT_MANY"/> картичка, боја: <ph name="COLOR_NAME"/>.}other{Врати ја и отвори ја групата картички со <ph name="TABS_COUNT_MANY"/> картички, боја: <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="2662028055331606429"><ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/> рецензии</translation>
 <translation id="266935134738038806">Одете на сајтот</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Додајте <ph name="TABS_COUNT_ONE"/> избрана картичка во групата}one{Додајте <ph name="TABS_COUNT_MANY"/> избрана картичка во групата}other{Додајте <ph name="TABS_COUNT_MANY"/> избрани картички во групата}}</translation>
 <translation id="4861611890274104875">Отфрли ја картичката.</translation>
 <translation id="4861953997778766866">Секој може да врши промени во споделените групи картички</translation>
-<translation id="4870911314065352661">Да се затворат сите картички?</translation>
 <translation id="4871719318659334896">Затвори ја групата</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Врати ја и отвори ја групата картички <ph name="TITLE_OF_GROUP"/> со <ph name="TABS_COUNT_ONE"/> картичка, боја: <ph name="COLOR_NAME"/>.}one{Врати ја и отвори ја групата картички <ph name="TITLE_OF_GROUP"/> со <ph name="TABS_COUNT_MANY"/> картичка, боја: <ph name="COLOR_NAME"/>.}other{Врати ја и отвори ја групата картички <ph name="TITLE_OF_GROUP"/> со <ph name="TABS_COUNT_MANY"/> картички, боја: <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="4881695831933465202">Отвори</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Создадено пред <ph name="NUM_MONTHS_ONE"/> месец}one{Создадено пред <ph name="NUM_MONTHS_MANY"/> месец}other{Создадено пред <ph name="NUM_MONTHS_MANY"/> месеци}}</translation>
 <translation id="8813708480179818649">Отстранете ја картичката од групата</translation>
 <translation id="8820741577754260431">Гледајте ги попустите на вашите картички</translation>
-<translation id="8887921976452567404">Вашите затворени картички и групи може да се отворат повторно од делот „Неодамнешни картички“ и делот „Групи картички“.</translation>
 <translation id="8915916167043355778">Затвори ги сите</translation>
 <translation id="9090098097337832354">Информациите за продавницава се затворени</translation>
 <translation id="9114502155681725011">Отворете го менито со дејства на група картички за групата картички „<ph name="TITLE_OF_GROUP"/>“, боја: <ph name="COLOR_NAME"/>.</translation>

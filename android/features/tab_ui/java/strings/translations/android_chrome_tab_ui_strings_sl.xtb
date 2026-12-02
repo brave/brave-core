@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">Premakni zavihek navzdol</translation>
 <translation id="1670942869417022142">Izklopljen zvok</translation>
 <translation id="1697284962337958118">Dodajanje v</translation>
-<translation id="1713541401465507417">Zapri vse zavihke in skupine</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> skupina zavihkov ni več na voljo}one{<ph name="TAB_GROUPS_COUNT_MANY"/> skupina zavihkov ni več na voljo}two{<ph name="TAB_GROUPS_COUNT_MANY"/> skupini zavihkov nista več na voljo}few{<ph name="TAB_GROUPS_COUNT_MANY"/> skupine zavihkov niso več na voljo}other{<ph name="TAB_GROUPS_COUNT_MANY"/> skupin zavihkov ni več na voljo}}</translation>
 <translation id="1759122978835002237">Premakni skupino zavihkov navzgor</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Več o tem<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{Strni <ph name="TABS_COUNT_ONE"/> zavihek.}one{Strni skupino zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihkom.}two{Strni skupino zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihkoma.}few{Strni skupino zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihki.}other{Strni skupino zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihki.}}</translation>
 <translation id="2569352796411618312">Predlog: Toliko zavihkov nedavno niste uporabljali: <ph name="NUMBER_OF_TABS"/>. Ali jih želite zapreti?</translation>
 <translation id="257674075312929031">Združi</translation>
-<translation id="2628148780487543078">Zapri tudi pripete zavihke</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{Obnovitev in odpiranje skupine zavihkov z <ph name="TABS_COUNT_ONE"/> zavihkom, barva: <ph name="COLOR_NAME"/>.}one{Obnovitev in odpiranje skupine zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihkom, barva: <ph name="COLOR_NAME"/>.}two{Obnovitev in odpiranje skupine zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihkoma, barva: <ph name="COLOR_NAME"/>.}few{Obnovitev in odpiranje skupine zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihki, barva: <ph name="COLOR_NAME"/>.}other{Obnovitev in odpiranje skupine zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihki, barva: <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="2662028055331606429">Ocena <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">Na spletno mesto</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Dodaj <ph name="TABS_COUNT_ONE"/> izbrani zavihek skupini}one{Dodaj <ph name="TABS_COUNT_MANY"/> izbrani zavihek skupini}two{Dodaj <ph name="TABS_COUNT_MANY"/> izbrana zavihka skupini}few{Dodaj <ph name="TABS_COUNT_MANY"/> izbrane zavihke skupini}other{Dodaj <ph name="TABS_COUNT_MANY"/> izbranih zavihkov skupini}}</translation>
 <translation id="4861611890274104875">Opustite kartico.</translation>
 <translation id="4861953997778766866">Vsi lahko spreminjajo vaše deljene skupine zavihkov</translation>
-<translation id="4870911314065352661">Želite zapreti vse zavihke?</translation>
 <translation id="4871719318659334896">Zapri skupino</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Obnovitev in odpiranje skupine zavihkov <ph name="TITLE_OF_GROUP"/> z <ph name="TABS_COUNT_ONE"/> zavihkom, barva: <ph name="COLOR_NAME"/>.}one{Obnovitev in odpiranje skupine zavihkov <ph name="TITLE_OF_GROUP"/> s/z <ph name="TABS_COUNT_MANY"/> zavihkom, barva: <ph name="COLOR_NAME"/>.}two{Obnovitev in odpiranje skupine zavihkov <ph name="TITLE_OF_GROUP"/> s/z <ph name="TABS_COUNT_MANY"/> zavihkoma, barva: <ph name="COLOR_NAME"/>.}few{Obnovitev in odpiranje skupine zavihkov <ph name="TITLE_OF_GROUP"/> s/z <ph name="TABS_COUNT_MANY"/> zavihki, barva: <ph name="COLOR_NAME"/>.}other{Obnovitev in odpiranje skupine zavihkov <ph name="TITLE_OF_GROUP"/> s/z <ph name="TABS_COUNT_MANY"/> zavihki, barva: <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="4881695831933465202">Odpri</translation>
@@ -147,7 +144,7 @@
 <translation id="5551694449008560081">{NUMBER_OF_TABS,plural, =1{Zapiranje skupine zavihkov z <ph name="TABS_COUNT_ONE"/> zavihkom, barva: <ph name="COLOR_NAME"/>.}one{Zapiranje skupine zavihkov z/s <ph name="TABS_COUNT_MANY"/> zavihkom, barva: <ph name="COLOR_NAME"/>.}two{Zapiranje skupine zavihkov z <ph name="TABS_COUNT_MANY"/> zavihkoma, barva: <ph name="COLOR_NAME"/>.}few{Zapiranje skupine zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihki, barva: <ph name="COLOR_NAME"/>.}other{Zapiranje skupine zavihkov s/z <ph name="TABS_COUNT_MANY"/> zavihki, barva: <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="5556417849629758491">Ogled podatkov o trgovini, možnosti so na voljo pri vrhu zaslona</translation>
 <translation id="5627941783489838464">Ni posodobitev zavihkov</translation>
-<translation id="3225229609960545342">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> povezava iz Chroma}one{<ph name="TABS_COUNT_MANY"/> povezava iz Chroma}two{<ph name="TABS_COUNT_MANY"/> povezavi iz Chroma}few{<ph name="TABS_COUNT_MANY"/> povezave iz Chroma}other{<ph name="TABS_COUNT_MANY"/> povezav iz Chroma}}</translation>
+<translation id="3225229609960545342">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> povezava iz Brave}one{<ph name="TABS_COUNT_MANY"/> povezava iz Brave}two{<ph name="TABS_COUNT_MANY"/> povezavi iz Brave}few{<ph name="TABS_COUNT_MANY"/> povezave iz Brave}other{<ph name="TABS_COUNT_MANY"/> povezav iz Brave}}</translation>
 <translation id="5740354908255726955">{TAB_COUNT,plural, =1{Premakni zavihek v levo}one{Premakni zavihke v levo}two{Premakni zavihke v levo}few{Premakni zavihke v levo}other{Premakni zavihke v levo}}</translation>
 <translation id="5746204836956568669">Želite za hitrejše delo združiti zavihke (<ph name="NUMBER_OF_TABS"/>)?</translation>
 <translation id="5773295109010386583">Samodejno zapiranje neaktivnih elementov</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Ustvarjeno pred <ph name="NUM_MONTHS_ONE"/> mesecem}one{Ustvarjeno pred <ph name="NUM_MONTHS_MANY"/> mesecem}two{Ustvarjeno pred <ph name="NUM_MONTHS_MANY"/> mesecema}few{Ustvarjeno pred <ph name="NUM_MONTHS_MANY"/> meseci}other{Ustvarjeno pred <ph name="NUM_MONTHS_MANY"/> meseci}}</translation>
 <translation id="8813708480179818649">Odstrani zavihek iz skupine</translation>
 <translation id="8820741577754260431">Oglejte si znižanja cen na zavihkih.</translation>
-<translation id="8887921976452567404">Zaprte zavihke in skupine je mogoče znova odpreti v razdelku Nedavni zavihki in razdelku Skupine zavihkov.</translation>
 <translation id="8915916167043355778">Zapri vse</translation>
 <translation id="9090098097337832354">Informacije o tej trgovini so zaprte.</translation>
 <translation id="9114502155681725011">Odpiranje menija z dejanji za skupino zavihkov <ph name="TITLE_OF_GROUP"/> barve <ph name="COLOR_NAME"/>.</translation>

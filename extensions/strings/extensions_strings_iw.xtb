@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">הפעלת האפליקציה</translation>
 <translation id="2350172092385603347">‏נעשה שימוש בהתאמה למקום, אך default_locale לא צוין במניפסט.</translation>
 <translation id="2576842806987913196">‏כבר קיים קובץ CRX בשם זה.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">הפעלה מחדש</translation>
 <translation id="2743583586211388067">הגישה לתוסף הזה נחסמה בהתאם למדיניות הסיכונים של הארגון שלך בנוגע לתוספים.</translation>
 <translation id="2766161002040448006">בקשת רשות מההורים</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">הפעלת התוסף</translation>
 <translation id="93766956588638423">תיקון התוסף</translation>
 <translation id="941543339607623937">מפתח פרטי לא חוקי.</translation>
+<translation id="8808478386290700967">חנות אינטרנטית</translation>
 </translationbundle>

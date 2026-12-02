@@ -18,14 +18,13 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="5468853758063275923">Brave er sjálfgefni vafrinn þinn</translation>
 <translation id="8522292744959221145"><ph name="BEGIN_LINK"/>Skráðu þig inn á Brave<ph name="END_LINK"/> til að athuga hvort aðgangsorðin þín séu óhult fyrir öryggisbrotum og öðrum öryggisvandamálum.</translation>
 <translation id="309471904180192023">{COUNT,plural, =1{Kerfisstjórinn þinn vill að þú endurræsir Brave til að setja upp þessa uppfærslu. Huliðsgluggi eða einangraður gluggi er opinn. Hann opnast ekki aftur að endurræsingu lokinni.}one{Kerfisstjórinn þinn vill að þú endurræsir Brave til að setja upp þessa uppfærslu. # gluggi (huliðsgluggar og einangraðir gluggar) er opinn á prófílum. Þessi gluggar opnast ekki aftur eftir endurræsingu.}other{Kerfisstjórinn þinn vill að þú endurræsir Brave til að setja upp þessa uppfærslu. # huliðsgluggar og einangraðir gluggar eru opnir á prófílum. Þessi gluggar opnast ekki aftur eftir endurræsingu.}}</translation>
-<translation id="2902908574161502420">Hnappurinn „Brave-leit í hliðarglugga“ á tækjastikunni er með nýtt tákn. Smelltu á það til að spyrja spurninga á meðan þú vafrar með hliðarglugga Brave-leitar.</translation>
 <translation id="2627788872035182013">Smelltu á Brave-valmyndina</translation>
-<translation id="3265387852639842086">Loka hliðarglugga Brave-leitar</translation>
 <translation id="1157985233335035034">Nýleg tungumál</translation>
 <translation id="1184145431117212167">Uppsetning mistókst því að þín útgáfa af Windows er ekki studd.</translation>
 <translation id="8541922081612557424">Um Brave</translation>
 <translation id="987734326276404793">Fáðu verðrakningartilkynningar með Brave í símanum þínum</translation>
 <translation id="1203500561924088507">Takk fyrir að setja upp. Þú þarft að endurræsa vafrann áður en þú getur notað <ph name="BUNDLE_NAME"/>.</translation>
+<translation id="1208896746806402915">Nýtt tákn, sama flýtileið: Smelltu til að spyrja spurninga á meðan þú vafrar með leit í hliðarglugga.</translation>
 <translation id="1232234696885483911">Þegar þú opnar myndaleit eru titill síðu, vefslóð og innihald, þ.m.t. PDF-skjöl, sjálfkrafa send til þjónsins. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Á meðan þú ert innskráð(ur) geturðu notað aðgangsorðin þín og fleira af Brave-reikningnum þínum í Brave. Til að breyta þessu skaltu fara í „Reikningurinn þinn í Brave“.</translation>
 <translation id="583633806828413086">Sýna Gemini í Brave á Mac-valmyndarstiku</translation>
@@ -35,6 +34,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="3256289531845594061">Þegar þú skráir þig inn í Brave-þjónustu á borð við Gmail eða YouTube með <ph name="USER_EMAIL"/> geturðu skráð þig sjálfkrafa inn í Brave með sama reikningi</translation>
 <translation id="8508169558526580571">Fáðu Brave í símann þinn</translation>
 <translation id="1290883685122687410">Villa við uppsetningu: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Hnappurinn „Leit í Brave“ á tækjastikunni er með nýtt tákn. Smelltu á það til að spyrja spurninga á meðan þú vafrar með leit í Brave.</translation>
 <translation id="4798342026247191171">Settu upp nýja Brave prófílinn þinn</translation>
 <translation id="4291722755910963157">Prófaðu með Gemini í Brave</translation>
 <translation id="878572309106296578">Brave þarf aðgang að Bluetooth til að kanna 
@@ -47,18 +47,16 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="1383876407941801731">Leita</translation>
 <translation id="3535301204632475895">Notaðu Brave-forritið til að halda áfram að vafra á ferðinni</translation>
 <translation id="141901961143729572">Segðu skoðun þína</translation>
-<translation id="5198974252529555570">Þú getur opnað Brave-leit aftur í hliðarglugga til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="3880714039086599943">Leyfðu skjáupptöku í Brave í kerfisstillingunum til að deila glugganum þínum.</translation>
-<translation id="9205485849822107840">Þú getur opnað Brave-leit aftur í Brave til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="1586284627848250203">Fá hjálp með Brave for Testing</translation>
 <translation id="6741861636851880121">Skráðu þig inn á Brave til að fá vistuðu upplýsingarnar þínar og fleira í <ph name="DEVICE"/></translation>
 <translation id="1497802159252041924">Uppsetningarvilla: <ph name="INSTALL_ERROR"/></translation>
 <translation id="1518627427551567882">Þessi síða er varin</translation>
 <translation id="5147525139567260139">Deila Brave flipa</translation>
-<translation id="8434734357425638777">Opna Brave-leit aftur í Brave</translation>
 <translation id="721261350616678948">Skráðu þig inn á Brave</translation>
 <translation id="1547469039832541117">Lýkur völdu verkefni.</translation>
 <translation id="51545890371361355">Festa Brave</translation>
+<translation id="1572572333538561328">Opna aftur gervigreindarstillingu leitar</translation>
 <translation id="6570689355868013775">Öryggisverkfæri Brave</translation>
 <translation id="1902837727299679178">Brave vill eyða gögnum Aðgangsorðastjórnunar. Sláðu inn Windows-aðgangsorðið þitt til að leyfa það.</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Kerfisstjórinn þinn gerir kröfu um að þú endurræsir Brave til að setja upp uppfærslu}=1{Kerfisstjórinn þinn gerir kröfu um að þú endurræsir Brave til að setja upp uppfærslu. Huliðsglugginn enduropnast ekki.}one{Kerfisstjórinn þinn gerir kröfu um að þú endurræsir Brave til að setja upp uppfærslu. # huliðsgluggi enduropnast ekki.}other{Kerfisstjórinn þinn gerir kröfu um að þú endurræsir Brave til að setja upp uppfærslu. # huliðsgluggar enduropnast ekki.}}</translation>
@@ -75,7 +73,6 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="7814200940910057384">Hreinsaði gögn Brave</translation>
 <translation id="9048361966237194186">Brave endurræsist eftir <ph name="REMAINING_TIME"/></translation>
 <translation id="5524150602137990006">Ef HTTPS er ekki í boði mun Brave notast við ótrygga tengingu án þess að vara þig við</translation>
-<translation id="6867246956836366047">Þú getur opnað Brave-leitargluggann aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="6797402139308059782">Leyfa Brave að keyra í bakgrunni</translation>
 <translation id="1448049584457347995">Til að gera Brave öruggara höfum við slökkt á vissum viðbótum sem ekki eru á skrá hjá <ph name="IDS_EXTENSION_WEB_STORE_TITLE"/> og kann að hafa verið bætt við án þinnar vitneskju.</translation>
 <translation id="5994491947936308173">Smelltu á <ph name="BEGIN_BOLD"/>Já<ph name="END_BOLD"/> í Windows-tilkynningunni til að festa Brave við forritastikuna þína til að auðvelda aðgang.</translation>
@@ -86,10 +83,13 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="1838374766361614909">Hreinsa leit</translation>
 <translation id="3541642064306182066"><ph name="BEGIN_LINK"/>Skráðu þig út af Brave<ph name="END_LINK"/> til að eyða vefskoðunargögnum aðeins úr þessu tæki en ekki af Brave-reikningnum þínum.</translation>
 <translation id="5679816001365584346">Sæktu Brave í símann þinn til að opna eða búa til nýja flipahópa á ferðinni.</translation>
+<translation id="1858576284142106424">Loka gervigreindarstillingu fyrir „Leit“</translation>
 <translation id="4559627161887338743">Þú getur stjórnað innskráðum Brave reikningum þínum. Brave reikningarnir þínir eru notaðir fyrir Brave vafrann, Play Store, Gmail og fleira. Ef þú vilt bæta við reikningi fyrir einhvern annan, t.d. fjölskyldumeðlim, skaltu frekar bæta nýjum einstaklingi við <ph name="DEVICE_TYPE"/>. <ph name="LINK_BEGIN"/>Frekari upplýsingar<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Leitaðu með myndaleit</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> er þegar innskráð(ur). Til að halda vefskoðun aðskilinni skaltu skrá þig inn á Brave með þínum eigin prófíl sem <ph name="USER_EMAIL_ADDRESS"/>. Þú færð einnig bókamerkin þín og fleira úr <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Þú getur opnað leit í hliðarglugga aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="1880677175115548835">Velja texta</translation>
+<translation id="188102464690227119">Hnappurinn „Leit í hliðarglugga“ á tækjastikunni er með nýtt tákn. Smelltu á hann til að spyrja spurninga á meðan þú vafrar með leit í hliðarglugga.</translation>
 <translation id="4528406859989804913">Þú ert að skrá þig inn með stýrðum reikningi og veitir stjórnanda hans vald yfir Brave-prófílnum þínum. Brave-gögnin þín, s.s. forrit, bókamerki, ferill, aðgangsorð og aðrar stillingar, verða tengd varanlega við <ph name="USER_NAME"/>. Þú getur eytt þessum gögnum á stjórnborði Brave-reikninga en getur ekki tengt þau öðrum reikningi. Þér er frjálst að búa til nýjan prófíl til að halda fyrirliggjandi Brave-gögnum aðskildum. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave sparar rafhlöðuna með því að takmarka bakgrunnsvirkni og myndáhrif, s.s. mjúkflettingu og vídeórammatíðni. <ph name="BEGIN_LINK"/>Nánar um orkusparnað<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Uppfærsluþjónusta Brave</translation>
@@ -108,7 +108,6 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="2039417478970545937">Stillingar.</translation>
 <translation id="5499149312981370855">Veldu hvort Brave-ferill á að fylgja með til að fá sérsniðnari upplifun í Brave-þjónustum</translation>
 <translation id="5152523902653128156">Innbyggt í Brave til að auðvelda þér að búa til, vista og færa sjálfkrafa inn traust aðgangsorð. Bættu flýtileiðinni við til að hafa greiðan aðgang.</translation>
-<translation id="6449015369770364079">Þetta tókst! Nú getur þú spurt spurninga á auðveldan hátt á meðan þú vafrar með Brave-leit í Brave</translation>
 <translation id="6959434860418352144">Smelltu á hnappinn „Sérsníða Brave“ á síðu nýrra flipa til að gefa Brave nýtt útlit</translation>
 <translation id="2472891440303445472">Brave lokaði á þetta niðurhal vegna þess að skráin er blekkjandi og gæti gert óvæntar breytingar á tækinu þínu</translation>
 <translation id="2054358978145431867">Þú munt sjá ábendingu um að prófa <ph name="FEATURE_NAME"/> næst þegar þú opnar Brave iOS.</translation>
@@ -126,6 +125,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="8745514854244955877">Brave – innskráning á net – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Villa við uppfærsluleit: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Fjarlægja reikning úr Brave</translation>
+<translation id="2176281696309337819">Loka leit í Brave</translation>
 <translation id="4022045673362955204">Notaðu Brave-forritið til að hafa bestu innkaupaverkfærin með þér á ferðinni</translation>
 <translation id="2762169539198217373">Einangra Brave frá öðrum forritum</translation>
 <translation id="5550942974310218641">Vertu öruggari á ferðinni með Enn öruggari vefskoðun í Brave fyrir iOS</translation>
@@ -134,11 +134,11 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="457168681575748148">Skráðu þig inn á Brave til að fá aðgang að heimilisföngum og fleiru í öllum tækjunum þínum Þetta heimilisfang verður vistað á Brave-reikningnum þínum eftir að þú skráir þig inn.</translation>
 <translation id="5659384504794665581">Ef nokkrir eru um sömu tölvu geta vinir og fjölskyldumeðlimir vafrað hver á sínum prófíl og sett Brave upp eins og hverjum og einum líkar best.</translation>
 <translation id="2752319862668322390">Færni í Brave</translation>
-<translation id="3957193239365607923">Nýtt tákn, sama flýtileið: Smelltu til að spyrja spurninga á meðan þú vafrar með hliðarglugga Brave-leitar.</translation>
 <translation id="2283803047247799269">Leita á þessum flipa með myndaleit</translation>
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave mælir með því að gera hlé á flipanum sem er að hægja á vafranum þínum}one{Brave mælir með því að gera hlé á flipunum sem eru að hægja á vafranum þínum}other{Brave mælir með því að gera hlé á flipunum sem eru að hægja á vafranum þínum}}</translation>
 <translation id="2307973900865360088">Hafa í dokku</translation>
 <translation id="7810992039564280750">Ber vefslóðir saman við lista yfir óörugg vefsvæði sem er vistaður í Brave. Ef vefsvæði reynir að stela aðgangsorðinu þínu, eða ef þú sækir skaðlega skrá, gæti Brave einnig sent vefslóðir í Örugga vefskoðun, þar á meðal hluta af innihaldi síðna.</translation>
+<translation id="2350411688004301551">Skipta yfir í Gemini Enterprise</translation>
 <translation id="2356070529366658676">Spyrja</translation>
 <translation id="2359808026110333948">Halda áfram</translation>
 <translation id="6485997157403727556">Viðbótin „<ph name="EXTENSION_NAME"/>“ vill að þú skráir þig inn á Brave</translation>
@@ -157,7 +157,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="6078442581074612226">í Brave</translation>
 <translation id="2485422356828889247">Fjarlægja</translation>
 <translation id="2513154137948333830">Endurræsingar er krafist: <ph name="INSTALL_SUCCESS"/></translation>
-<translation id="5308436255297782190">Loka gervigreindarstillingu Brave-leitar</translation>
+<translation id="251329670120169391">fyrirtækið þitt</translation>
 <translation id="2542968102051442371">Veldu texta fyrir myndaleit</translation>
 <translation id="70183448213529602">Brave er að reyna að skipta núverandi aðgangsorðum út. Sláðu inn Windows-aðgangsorðið þitt til að leyfa það.</translation>
 <translation id="7798069806040634998">Brave þarf aðgang að geymslu til að geta sótt skrár</translation>
@@ -187,13 +187,14 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="2799223571221894425">Endurræsa</translation>
 <translation id="5962774139606909656">Brave-prófíllinn þinn</translation>
 <translation id="2816462166102338036">Leita í þessu vídeói með Myndaleit</translation>
+<translation id="372311051619420953">Viðvörun: Brave getur ekki komið í veg fyrir að viðbætur skrái vafraferilinn þinn. Afturkallaðu þennan valkost til að gera þessa viðbót óvirka í einangraðri stillingu.</translation>
 <translation id="1992849613617207128">Uppgötvaðu vörur með myndavélinni þinni, fylgstu með verðlækkunum og margt fleira á ferðinni með Brave í iOS.</translation>
 <translation id="2841525013647267359">Þýða úr</translation>
 <translation id="2846251086934905009">Uppsetningarvilla: Uppsetningarforrit lauk ekki verki sínu. Hætt var við uppsetningu.</translation>
 <translation id="777113543093865885">Fjarlægja úr Brave...</translation>
 <translation id="5265419033369521352">Tryggir öryggi þitt í Brave og kann að vera notað til að auka öryggi þitt í öðrum Brave-forritum þegar þú hefur skráð þig inn.</translation>
-<translation id="3375133062582363701">Opna Brave-leitarsvæði aftur</translation>
 <translation id="2885378588091291677">Verkstjórn</translation>
+<translation id="2898830646167954300">Skipta aftur yfir í óstýrða Gemini-hjálparann þinn</translation>
 <translation id="2176825726964012531">Um &amp;Brave</translation>
 <translation id="2915996080311180594">Endurræsa seinna</translation>
 <translation id="2481553173340651149">Gögnin þín eru dulkóðuð með aðgangsorði. Sláðu það inn til að nota og vista Brave-gögn á Brave-reikningnum þínum.</translation>
@@ -210,8 +211,6 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="1266825212217391702">Gervigreindarnýjungar á borð við færni eru vistaðar á Brave-reikningnum þínum og stjórnað sérstaklega í Brave-samstillingu</translation>
 <translation id="5459594001857520297">Skráðu þig inn í Brave til að sækja viðbæturnar þínar og fleira í öllum tækjunum þínum</translation>
 <translation id="8880183781256147665">Bætir við Brave...</translation>
-<translation id="2503604114553969437">Brave-leit í Brave</translation>
-<translation id="966868307697604491">Þú getur fest Brave-leit í Brave til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="3038232873781883849">Bíður eftir uppsetningu...</translation>
 <translation id="3045032126857188731">Þýtt tungumál: <ph name="LANGUAGE"/></translation>
 <translation id="3047590466164881923">Loka ábendingaglugga</translation>
@@ -235,6 +234,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="4805806622840861220">Endurræsa Brave</translation>
 <translation id="3161522574479303604">Öll tungumál</translation>
 <translation id="6554952862405000915">Opna ten&amp;gil í huliðsglugga í Brave</translation>
+<translation id="3183555099201190073">Opnaðu leit á hvaða flipa sem er</translation>
 <translation id="1742948938503172561">Sérsníddu nýja Brave prófílinn þinn</translation>
 <translation id="2430807206104224491">Þú getur haldið áfram að spjalla við gervigreindarstillingu án þess að skipta um flipa. Skráðu þig inn í Brave til að hefjast handa. Þú færð einnig aðgangsorðin þín og fleira í öllum tækjunum þínum.</translation>
 <translation id="4805865169608137960">Skráðu þig út af Brave á stillingarsíðunni til að fjarlægja Brave-reikninginn þinn af Brave</translation>
@@ -270,6 +270,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="8981774130895723211">Leyfðu skjáupptöku í Brave í kerfisstillingunum til að deila skjánum þínum.</translation>
 <translation id="3597003331831379823">Ekki tókst að hefja uppsetningu með auknum heimildum. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Skráðu þig inn á Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Aðild.</translation>
 <translation id="3066805437003400520">Vefskoðunargögnum þessa aðila verður eytt úr þessu tæki. Skráðu þig inn í Brave sem <ph name="USER_EMAIL"/> til að endurheimta gögn.</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{Ný útgáfa af Brave er í boði og hún verður notuð um leið og þú endurræsir.}=1{Ný útgáfa af Brave er í boði og hún verður notuð um leið og þú endurræsir. Huliðsglugginn enduropnast ekki.}one{Ný útgáfa af Brave er í boði og hún verður notuð um leið og þú endurræsir. # huliðsgluggi enduropnast ekki.}other{Ný útgáfa af Brave er í boði og hún verður notuð um leið og þú endurræsir. # huliðsgluggar enduropnast ekki.}}</translation>
 <translation id="3667616615096815454">Ekki tókst að setja upp, þjónninn þekkir ekki forritið.</translation>
@@ -278,6 +279,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="1807774211756215222">Opna &amp;tengil í nýjum Brave flipa</translation>
 <translation id="387105482057676379">Tengdu Brave við aðrar Brave-þjónustur til að sérsníða upplifun þína og fleira</translation>
 <translation id="3729187154190517324">Þrengdu leitina með því að bæta við mörgum flipum, skrám og verkfærum með því að nota hnappinn „Bæta við flipa og fleiru“.</translation>
+<translation id="3751920144677881410">Með hnappinum „Leit í hliðarglugga“ á tækjastikunni getur þú opnað leit í hliðarglugga aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="3867175562099983425">Stjórna Brave-prófílum</translation>
 <translation id="308146532933302843">Kynntu þér hvers vegna Brave lokar á sumt niðurhal</translation>
 <translation id="2189149060536531804">Brave lætur þig vita ef þú þarft að yfirfara eitthvað</translation>
@@ -296,6 +298,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="3892148308691398805">Afrita texta</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> er þegar innskráð(ur) á þennan Brave prófíl. Brave getur búið til sérstakan prófíl fyrir þig svo að þú getir haldið þinni vefskoðun aðskilinni.</translation>
 <translation id="6184592406110188164">Þessi viðbót brýtur gegn reglum Vefverslunar Brave og kann að vera óörugg. Fjarlægðu hana úr Brave svo hún geti ekki lengur séð og breytt gögnum á vefsvæðum sem þú heimsækir, þ.m.t. persónuupplýsingum þínum.</translation>
+<translation id="3909954316701345612">Nýtt tákn, sama flýtileið: Smelltu til að spyrja spurninga á meðan þú vafrar með leitarglugga.</translation>
 <translation id="3941890832296813527">Uppsetningarvilla: Skráarheiti uppsetningarforrits er ógilt eða ekki stutt.</translation>
 <translation id="8090497651549769448">Brave er að reyna að afrita aðgangsorð. Sláðu inn Windows-aðgangsorðið þitt til að leyfa það.</translation>
 <translation id="794644331787250140">Skráðu þig inn á Brave til að fá aðgang að vistuðu upplýsingunum þínum og fleiru í öllum tækjunum þínum</translation>
@@ -305,8 +308,8 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="3967822245660637423">Niðurhali lokið</translation>
 <translation id="1486377520191913768">Þegar þú skrifar í veffangastikuna eða leitarreitinn sendir Brave það sem þú skrifar til leitarforrits fyrirtækisins þíns, gervigreindar og verkfæra hjá fulltrúum til að fá tillögur.</translation>
 <translation id="1311808042904310985">Um &amp;Brave for Testing</translation>
-<translation id="1401412536352561978">Með því að ýta á hnappinn „Brave-leit í Brave“ á tækjastikunni getur þú opnað Brave-leit í Brave aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="1152920704813762236">Um ChromeOS</translation>
+<translation id="399788104667917863">Festa á tækjastiku</translation>
 <translation id="4016217212818346953">Settu öryggið á oddinn með Aðgangsorðastjórnun</translation>
 <translation id="3703994572283698466">ChromeOS á tilvist sína að þakka öðrum <ph name="BEGIN_LINK_CROS_OSS"/>opnum hugbúnaði<ph name="END_LINK_CROS_OSS"/> og það sama á við um <ph name="BEGIN_LINK_LINUX_OSS"/>Linux-forritunarumhverfið <ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Þýða skjá</translation>
@@ -315,6 +318,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="6056473803837713617">Hjálpa til við að gera Brave betra með því að tilkynna um <ph name="BEGIN_LINK"/>núverandi stillingar<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">Mikilvægar öryggislagfæringar og nýir eiginleikar eru í boði í nýjustu útgáfunni.</translation>
 <translation id="4055805654398742145">Aðgangsorðastjórnun</translation>
+<translation id="4062925381179797083">Hnappurinn „Leitargluggi“ á tækjastikunni er með nýtt tákn. Smelltu á það til að spyrja spurninga á meðan þú vafrar með leitarglugga.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Fyrirtækið lokar Brave sjálfkrafa eftir aðgerðaleysi í 1 mínútu. Vefskoðunargögnum er eytt. Þetta getur falið í sér feril, sjálfvirka útfyllingu og niðurhal.}one{Fyrirtækið lokar Brave sjálfkrafa eftir aðgerðaleysi í # mínútu. Vefskoðunargögnum er eytt. Þetta getur falið í sér feril, sjálfvirka útfyllingu og niðurhal.}other{Fyrirtækið lokar Brave sjálfkrafa eftir aðgerðaleysi í # mínútur. Vefskoðunargögnum er eytt. Þetta getur falið í sér feril, sjálfvirka útfyllingu og niðurhal.}}</translation>
 <translation id="2589970573128789862">Huliðsstilling Brave</translation>
 <translation id="5794951150713244901">Fara á síðuna Um Brave</translation>
@@ -330,6 +334,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="4222932583846282852">Hættir við...</translation>
 <translation id="4224210481850767180">Hætt hefur verið við uppsetninguna.</translation>
 <translation id="1853997773668795891">Tengja Brave gögnin þín við þennan reikning?</translation>
+<translation id="4250620086255466556">Leitargluggi</translation>
 <translation id="4732930052828648898">Varar þig við hættulegum vefsvæðum, jafnvel þeim sem Brave hafði enga vitneskju um, með því að greina fleiri gögn frá vefsvæðum en hefðbundin vörn. Þú getur valið að sleppa Brave-viðvörunum.</translation>
 <translation id="2201661640076600072">Skrá út af Brave</translation>
 <translation id="3262506503470845422">Fá hjálp með Brave</translation>
@@ -354,7 +359,6 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="526235294307144732">Sláðu inn aðgangsorðið þitt til að nota og vista Brave-gögn á Brave-reikningnum þínum.</translation>
 <translation id="4493028449971051158">Villa í ræsingu: keyrðu uppsetningarforritið sem kerfisstjóri.</translation>
 <translation id="4501471624619070934">Uppsetning mistókst vegna þess að aðgangur er takmarkaður í landinu.</translation>
-<translation id="733107613827806553">Þú getur fest Brave-leit í hliðarglugganum til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="8594994021633965927">Þessi viðbót hefur ekki gefið út vinnureglur um persónuvernd, svo sem hvernig hún safnar og notar gögn. Brave mælir með að þú fjarlægir hana.</translation>
 <translation id="7084397798469173252">Velkomin(n) í Brave; nýr vafragluggi opnaður</translation>
 <translation id="137732229629632648">Brave þarfnast heimildar til að kortleggja umhverfið þitt og rekja handahreyfingarnar þínar</translation>
@@ -366,6 +370,7 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="4594305310729380060">Í Aðgangsorðastjórnun í þessu tæki</translation>
 <translation id="3349475100979552835">Brave forrit</translation>
 <translation id="4598116752460667024">Leitaðu að hvaða ferli sem er á listanum.</translation>
+<translation id="4602691126289526388">Spyrðu spurninga á einfaldan máta á meðan þú vafrar með „Leit“</translation>
 <translation id="4970880042055371251">Útgáfa ChromeOS</translation>
 <translation id="2182657378556811785">Næstum uppfært! Endurræstu Brave til að ljúka uppfærslunni.</translation>
 <translation id="6311668361877328515">Styttir hleðslutíma vefsvæða með V8-vél Brave en gerir Brave örlítið berskjaldaðri gagnvart árásum</translation>
@@ -385,7 +390,6 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="4941816441131888792">Þú hefur ekki skoðað vefsvæðið nýlega. Brave fjarlægði <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> og <ph name="COUNT"/> til viðbótar.</translation>
 <translation id="844451748565342664">Ef Gemini í Brave er opið verður hliðarglugginn áfram opinn þegar nýir flipar eru búnir til</translation>
 <translation id="215320507915280336">Þetta notar sömu ritvilluleit og er notuð í Brave-leit. Textinn sem þú skrifar í vafranum er sendur til Brave. Þú getur alltaf breytt þessu í stillingunum.</translation>
-<translation id="5316926366668617296">Loka Brave-leit í Brave</translation>
 <translation id="2899369907387169108">Nota Brave án reiknings</translation>
 <translation id="4839733921943823254">Festa flýtileið</translation>
 <translation id="1912973375560256099">Regla á innleið til að láta Brave leyfa mDNS-umferð.</translation>
@@ -399,11 +403,10 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="7406627712452599344">Gestir geta notað Brave án þess að skilja eftir sig nokkur spor.</translation>
 <translation id="844471735881341044">Reikningurinn þinn í Brave</translation>
 <translation id="5952898964075639679">Bættu þér við Brave</translation>
-<translation id="2033688757301422080">Gervigreindarstilling Brave-leitar</translation>
 <translation id="504699503110800016">Opna aukavalmynd</translation>
 <translation id="4877750182157975795">Fáðu aðgang að öllu uppáhaldsefni þínu í Brave með Brave í <ph name="DEVICE_TYPE"/></translation>
-<translation id="2995025030822668865">Brave-leit í hliðarglugga</translation>
 <translation id="1204184037023366446">Brave þarf heimild til að rekja handahreyfingar þínar</translation>
+<translation id="4701039087188216885">Þú getur skipt yfir í Gemini-hjálparann sem var upphaflega tengdur við Brave-reikninginn þinn og er ekki stýrt af <ph name="DOMAIN"/>. Svör verða ekki lengur byggð á skrám eða þjónustum sem <ph name="DOMAIN"/> stýrir og spjallferillinn þinn verður ekki fluttur. Það er hugsanlega ekki hentugt til notkunar í vinnu. Endurræsa þarf Brave til að skipta.</translation>
 <translation id="5406591571925937375">Þú hefur ekki skoðað vefsvæðið nýlega. Brave fjarlægði <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Skráðu þig inn á Brave</translation>
 <translation id="5174969993834422967">Þú lokar yfirleitt á tilkynningar. Smelltu á tilkynningatáknið í hægra horni veffangastikunnar til að leyfa vefsvæðinu að senda þér tilkynningar.</translation>
@@ -412,8 +415,10 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="758175943316138760">Haltu áfram þar sem frá var horfið með Brave í iOS.</translation>
 <translation id="6234515504547364178">Skrá út af Brave</translation>
 <translation id="5234764350956374838">Hunsa</translation>
-<translation id="5794875214606949095">Þú getur fest hliðarglugga Brave-leitar til að spyrja spurninga á meðan þú vafrar</translation>
+<translation id="6447244728789517423">Þú getur opnað leit aftur í Brave til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="1069969567644851798">Opna tengil í huliðsglugga í Brave</translation>
+<translation id="5251599664870628153">Hnappurinn „Leit í hliðarglugga“ á tækjastikunni er með nýtt tákn. Smelltu á það til að spyrja spurninga á meðan þú vafrar með leit í hliðarglugga.</translation>
+<translation id="5254294706894496832">Þú getur fest leitargluggann til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="7690383309583926074">Sæktu Brave-forritið til að vista aðgangsorð á ferðinni</translation>
 <translation id="8586264863973514035">Endurræstu Brave til að breytingarnar taki gildi</translation>
 <translation id="5286907366254680517">Greint</translation>
@@ -442,13 +447,13 @@ Sumir eiginleikar kunna að vera óaðgengilegir og breytingar á kjörstillingu
 <translation id="604223321106006231">{NUM_TABS,plural, =1{Brave mælir með því að gera hlé á flipanum sem er að hægja á vafranum þínum}one{Brave mælir með því að gera hlé á flipunum sem eru að hægja á vafranum þínum}other{Brave mælir með því að gera hlé á flipunum sem eru að hægja á vafranum þínum}}</translation>
 <translation id="894936507076470937">Vera kann að Brave virki ekki sem skyldi vegna þess að það er ekki lengur stutt í þessu Linux-kerfi.</translation>
 <translation id="2596557398669145729">Brave lokaði á þetta niðurhal vegna þess að skráin getur skaðað persónulega reikninga og samfélagsmiðlareikninga þína</translation>
-<translation id="4569358597181864422">Loka Brave-leitarglugga</translation>
 <translation id="1744365871163268756">Bíddu á meðan Brave setur upp nýjustu kerfisuppfærslunar.</translation>
 <translation id="3861679447659630159">Brave er að reyna að breyta aðgangsorðum. Sláðu inn Windows-aðgangsorðið þitt til að leyfa það.</translation>
 <translation id="8535558155562097643">Notaðu uppáhaldsforritin þín, t.d. Google Drive og YouTube, á ferðinni með Brave.</translation>
 <translation id="5524890928877629608">efsta horn leitarsvæðis vinstra megin: til vinstri <ph name="LEFT"/>%, efst <ph name="TOP"/>%</translation>
 <translation id="232381795826373334">Opna PDF-skjöl í Brave</translation>
 <translation id="5536164441519929134">Spyrðu<ph name="LINE_BREAK"/>um þennan flipa</translation>
+<translation id="1560453867484809413">Leit í Brave fest á tækjastiku!</translation>
 <translation id="3940190010522469883">Af öryggisástæðum slekkur Brave á fínstillingu JavaScript þegar þú opnar vefsvæði í fyrsta skipti.
 
 Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</translation>
@@ -465,10 +470,10 @@ Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</
 <translation id="1023472437588692618">Ávallt eyða vefsvæðagögnum úr tækinu þegar þú lokar Brave</translation>
 <translation id="5646769069113654257">Endurræstu Brave núna</translation>
 <translation id="5136537496897792028">Til að fá frekari uppfærslur á Brave þarftu Windows 10, útgáfu 1809 eða nýrri. Þessi tölva notar eldri útgáfu af Windows 10.</translation>
-<translation id="6892355369496093340">Þetta tókst! Nú getur þú spurt spurninga á auðveldan hátt á meðan þú vafrar með Brave-leit í hliðarglugga</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Birta Brave á þessu tungumáli</translation>
 <translation id="569897634095159764">Ekki er hægt að tengjast internetinu. Staðgengilsþjónninn krefst auðkenningar.</translation>
+<translation id="5762954990778294910">Með hnappinum „Leitargluggi“ á tækjastikunni getur þú opnað leitargluggann aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="1834213228893578875">Brave endurheimtir minni úr óvirkum flipum. Þetta veitir virkum flipum og öðrum forritum meiri tölvugögn og heldur Brave hröðum. Óvirkir flipar virkjast aftur sjálfkrafa þegar þú opnar þá. <ph name="BEGIN_LINK"/>Nánar um minnissparnað<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Ef þú gleymdir aðgangsorðinu þínu eða vilt breyta þessari stillingu skaltu <ph name="SETTINGS_LINK"/> Brave-gögnin á reikningnum þínum.</translation>
 <translation id="82926023981336111">Sérsníddu og stjórnaðu Brave. Stilltu Brave sem sjálfgefinn vafra.</translation>
@@ -477,12 +482,16 @@ Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</
 <translation id="95980832839683236">Styttir hleðslutíma vefsvæða með V8-vél Brave en gerir Brave örlítið berskjaldaðri gagnvart árásum. Slökkt er á þessari stillingu.</translation>
 <translation id="1224606669200461217">Til að nota og vista Brave-gögn á Brave-reikningnum þínum skaltu uppfæra Brave</translation>
 <translation id="5824893331272123205">Ekki tókst að hlaða glugganum, reyndu aftur</translation>
+<translation id="696904231778323756">Opna leit í Brave</translation>
+<translation id="5840880340010374616">Loka leitarglugga</translation>
 <translation id="7207456302801184289">Velkomin(n) í Brave</translation>
+<translation id="5862977913729030139">Gervigreindarstilling leitar</translation>
 <translation id="5871205389137001634">Smelltu til að loka myndaleit</translation>
 <translation id="8054200348483755053">Brave komst að því að eftirfarandi atriði innihalda spilliforrit:</translation>
 <translation id="3955583201925082436">Brave athugar reglulega hvort vafrinn þinn sé með öruggustu stillingarnar. Við látum þig vita ef þú þarft að yfirfara eitthvað.</translation>
 <translation id="5895138241574237353">Endurræsa</translation>
 <translation id="5095041423280144434">Gemini Enterprise í Brave</translation>
+<translation id="240347841419137708">Brave kann að nýta gervigreindarlíkön sem keyrð eru í tækinu þínu til að keyra eiginleika á borð við svindlvörn. Hugsanlega virka þessir eiginleikar ekki þegar slökkt er á þessu. <ph name="BEGIN_LINK"/>Nánar um gervigreind í tæki<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – innskráning á net</translation>
 <translation id="5924017743176219022">Tengist internetinu…</translation>
 <translation id="5941711191222866238">Minnka</translation>
@@ -492,6 +501,7 @@ Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</
 <translation id="4357808717322635817">{COUNT,plural, =1{Fyrirtækið lokar Brave sjálfkrafa eftir aðgerðaleysi í 1 mínútu.}one{Fyrirtækið lokar Brave sjálfkrafa eftir aðgerðaleysi í # mínútu.}other{Fyrirtækið lokar Brave sjálfkrafa eftir aðgerðaleysi í # mínútur.}}</translation>
 <translation id="3598551856834560515">Uppfærðu Brave til að hefja samstillingu</translation>
 <translation id="5990360079535151574">Með hnappnum „Samhengismiðuð verkefni“ á tækjastikunni getur þú opnað samhengismiðuð verkefni aftur til að spyrja spurninga á meðan þú vafrar</translation>
+<translation id="5996342273201332056">Þú getur fest leitarhliðarglugga til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="6003112304606738118">Sækir... <ph name="HOURS"/> klst. eftir</translation>
 <translation id="6009821354356307391">Spyrja framhaldsspurningar</translation>
 <translation id="6040143037577758943">Loka</translation>
@@ -500,9 +510,12 @@ Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</
 <translation id="9071554113102421877">&amp;Opna í Brave</translation>
 <translation id="6069027071882229820">Afrita sem mynd</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> hefur verið bætt við Brave</translation>
+<translation id="3284622809990846330">Með hnappinum „Leit í Brave“ á tækjastikunni getur þú opnað leit í Brave aftur til að spyrja spurninga á meðan þú vafrar</translation>
+<translation id="6090632163254655665">Opna leitarhliðarglugga aftur</translation>
 <translation id="5849446944780602366">Sérstilltu og stjórnaðu Brave. Uppfærsla er í boði.</translation>
 <translation id="5711722515923392428">Kveikt • Brave getur ekki staðfest hvaðan þessi viðbót kemur</translation>
 <translation id="6355366566986893068">Reikningurinn þinn í Brave</translation>
+<translation id="6114975763361458436">Loka leit í hliðarglugga</translation>
 <translation id="7433698744896946664">Leyfa viðbót að sýna aðgangsbeiðnir í tækjastiku Brave</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> er skaðleg skrá og Brave útilokaði hana.</translation>
 <translation id="991182453936521413">Brave mun bráðlega lokast og eyða gögnum</translation>
@@ -511,9 +524,11 @@ Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</
 <translation id="6165508094623778733">Frekari upplýsingar</translation>
 <translation id="5739368447874065758">Eyddu Brave-gögnum af reikningnum þínum</translation>
 <translation id="6685697979743742605">Þessi skrá kann að vera hættuleg<ph name="LINE_BREAK"/>Brave getur athugað niðurhalið fyrir þig ef þú gefur upp aðgangsorðið. Upplýsingar um skrána verða sendar í örugga vefskoðun Brave en efni og aðgangsorð hennar verða eftir í tækinu þínu.</translation>
+<translation id="644418935605751729">Leita í Brave</translation>
 <translation id="6182736845697986886">Uppsetning mistókst vegna innri villu uppfærsluþjóns.</translation>
 <translation id="4368341489795135329">Vertu viss um að þú sért skráð(ur) inn á Brave í <ph name="TARGET_DEVICE_NAME"/> og reyndu svo að senda aftur.</translation>
 <translation id="3044046743226566469">Leitaðu og spyrðu spurninga hvar sem er, jafnvel þó Brave sé minnkað. Leyfir Brave að keyra í bakgrunni.</translation>
+<translation id="6210269448287455102">Opna leit aftur í hliðarglugga</translation>
 <translation id="8320964054148936490">Á þessari tölvu er þegar nýrri útgáfa af Brave. Ef hugbúnaðurinn virkar ekki skaltu fjarlægja Brave og reyna aftur.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave verður endurræst núna}=1{Brave verður endurræst eftir 1 sekúndu}one{Brave verður endurræst eftir # sekúndu}other{Brave verður endurræst eftir # sekúndur}}</translation>
 <translation id="3425252093212812635">Brave verður uppfært þegar skjárinn er ekki í notkun</translation>
@@ -526,10 +541,8 @@ Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</
 <translation id="4659866260728515512">Þessir flipar nota aukagögn. Leyfðu Brave að óvirkja þá til að bæta afköstin.</translation>
 <translation id="6806912298071949921">Sérsníða Brave prófílinn þinn</translation>
 <translation id="3792238845239580301">Gefðu Brave prófílnum þínum heiti</translation>
-<translation id="9183069048396182343">Með því að ýta á hnappinn „Brave-leit í hliðarglugga“ á tækjastikunni getur þú opnað Brave-leit í hliðarglugga aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="5874208157501051620">Viðbót vill að þú skráir þig inn á Brave</translation>
 <translation id="3561569806301739367"><ph name="FILE_NAME"/> gæti verið skaðleg skrá og Brave útilokaði hana.</translation>
-<translation id="3481381799804660597">Hnappurinn „Brave-leitargluggi“ á tækjastikunni er með nýtt tákn. Smelltu á það til að spyrja spurninga á meðan þú vafrar með Brave-leitarsvæðinu.</translation>
 <translation id="3205074487970075628">Brave er að nota myndavélina þína.</translation>
 <translation id="1819119299840995223">Önnur aðgerð er í gangi í Brave. Reyndu aftur síðar.</translation>
 <translation id="8616874628011103667">Nú er auðveldara að nota Brave með Brave reikningnum þínum og í samnýttum tölvum.</translation>
@@ -544,7 +557,9 @@ Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</
 <translation id="6373767849825830651">Brave er vafri sem keyrir vefsíður og forrit með ótrúlegum hraða. Hann er hraðvirkur, stöðugur og einfaldur í notkun. Notaðu vefinn á öruggari hátt með innbyggðri vernd Brave gegn spilliforritum og vefveiðum.</translation>
 <translation id="4091049150278654573">Staðfestu að þetta sért þú til að ganga úr skugga um að þú getir alltaf notað og vistað Brave-gögn á Brave-reikningnum þínum</translation>
 <translation id="2532326772258858491">Brave virkar hraðar og eiginleikar sem nota JavaScript ættu að virka sem skyldi (ráðlagt)</translation>
+<translation id="6434631832954028336">Opna leitarglugga aftur</translation>
 <translation id="6436260184216827876">Myndaleit er ekki í boði. Reyndu aftur síðar.</translation>
+<translation id="9035655917336817352">Nýtt tákn, sama flýtileið: Smelltu til að spyrja spurninga á meðan þú vafrar með leit í Brave.</translation>
 <translation id="2139300032719313227">Endurræsa ChromeOS</translation>
 <translation id="638302211119176182">Brave forhleður fleiri síðum sem er líklegt að þú munir skoða svo að þær hlaðist fyrr þegar þú opnar þær</translation>
 <translation id="7167975344637731051">Sæktu Brave í símanum þínum til að rekja verð og fá tilkynningar þegar verðið lækkar á einhverri síðu</translation>
@@ -556,6 +571,7 @@ Ef þessi síða virkar ekki sem skyldi skaltu prófa að leyfa fínstillingu.</
 <translation id="648319183876919572">Enn öruggari vefskoðun gerir viðbótarráðstafanir til að vernda þig gegn skaðlegum vefsvæðum og niðurhali</translation>
 <translation id="5590013613412457132">Fjarlægja Brave</translation>
 <translation id="7185585387858242335">Flýtileiðir opnast í Brave</translation>
+<translation id="6534946732446042463">Þú getur opnað leitarhliðarglugga aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="3617744907966785605">Fyrirtækið þitt lokar Brave eftir aðgerðaleysi í <ph name="TIMEOUT_DURATION"/>. Vefskoðunargögnum var eytt. Þetta getur falið í sér feril, sjálfvirka útfyllingu og niðurhal.</translation>
 <translation id="8646609321956191980">Á hverjum prófíl eru geymdar Brave upplýsingar á borð við bókamerki, feril, aðgangsorð og fleira</translation>
 <translation id="6556755379298048869">Leita með flýtilykli.</translation>
@@ -589,6 +605,7 @@ Sumir eiginleikar kunna að verða óaðgengilegir. Tilgreindu aðra prófílam�
 <translation id="3136039682492230890">Brave mælir með að skanna þessa skrá þar sem hún gæti verið hættuleg.</translation>
 <translation id="1547295885616600893">ChromeOS á tilvist sína að þakka öðrum <ph name="BEGIN_LINK_CROS_OSS"/>opnum hugbúnaði<ph name="END_LINK_CROS_OSS"/>.</translation>
 <translation id="6804256634866838775">Hunsa virka leit</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Aðild.</translation>
 <translation id="6831043979455480757">Þýða</translation>
 <translation id="8211837073776713955">Brave lætur þig vita ef aðgangsorðin þín eru einhvern tímann í hættu</translation>
 <translation id="684888714667046800">Ekki er hægt að tengjast internetinu. Ef þú notar eldvegg skaltu tryggja að <ph name="PRODUCT_EXE_NAME"/> sé á hvíta listanum.</translation>
@@ -613,7 +630,7 @@ Sumir eiginleikar kunna að verða óaðgengilegir. Tilgreindu aðra prófílam�
             • Endurstilla flýtileiðir Brave
             <ph name="LINE_BREAKS"/>
             Þetta hefur ekki áhrif á bókamerki, feril og vistuð aðgangsorð.</translation>
-<translation id="1595916616078249151">Hnappurinn „Brave-leit í Brave“ á tækjastikunni er með nýtt tákn. Smelltu á það til að spyrja spurninga á meðan þú vafrar með Brave-leit í Brave.</translation>
+<translation id="6930607614725241390">Leit í hliðarglugga</translation>
 <translation id="5529781826378237601">Þú náðir hámarksfjölda bókamerkja í Brave (<ph name="BOOKMARK_LIMIT"/>) svo að sum bókamerkin þín hafa ekki verið vistuð á Brave-reikningnum þínum enn sem komið er.
 
 Ekki er hægt að vista ný bókamerki á reikningnum þínum fyrr en þú eyðir einhverjum. Ef þú skráir þig út núna verður óvistuðum bókamerkjum eytt.</translation>
@@ -626,6 +643,7 @@ Ekki er hægt að vista ný bókamerki á reikningnum þínum fyrr en þú eyði
 <translation id="7752947075250444128">{COUNT,plural, =1{Ítarleg vernd krefst þess að þú endurræsir Brave til að setja upp uppfærslu. Einangraði glugginn opnast ekki aftur.}one{Ítarleg vernd krefst þess að þú endurræsir Brave til að setja upp uppfærslu. # einangraður gluggi opnast ekki aftur.}other{Ítarleg vernd krefst þess að þú endurræsir Brave til að setja upp uppfærslu. # einangraðir gluggar opnast ekki aftur.}}</translation>
 <translation id="280382502853897110">Lagaðu Brave að þínum þörfum</translation>
 <translation id="7047386856539490735">Eru þessar niðurstöður gagnlegar?</translation>
+<translation id="7056949952597412593">Með hnappinum „Leit í hliðarglugga“ á tækjastikunni getur þú opnað leit í hliðarglugga aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="1705567146636171298">Uppfæra Brave</translation>
 <translation id="5499063270485366718">Ef gagnlega lýsingu vantar við mynd reynir Brave að útvega þér lýsingu. Til að búa til lýsingar eru myndir sendar til Brave.</translation>
 <translation id="1196733835766994012">Nýttu þér mátt gervigreindar þegar þú notar Brave-forritið í <ph name="DEVICE_TYPE"/></translation>
@@ -639,6 +657,7 @@ Ekki er hægt að vista ný bókamerki á reikningnum þínum fyrr en þú eyði
 <translation id="5020151688261063547">Spyrðu að hverju sem er, hvar sem er, með Gemini í Brave</translation>
 <translation id="3625983487600668413">Hafðu Brave í dokkunni þinni til að hafa það ávallt við höndina</translation>
 <translation id="5755581833598928580">Notaðu Brave þegar þú smellir á tengla í skilaboðum, skjölum og öðrum forritum</translation>
+<translation id="2503604114553969437">Brave-leit í Brave</translation>
 <translation id="7216228761061470870">Þegar þú notar myndaleit í tölvu verða titill síðu, vefslóð og innihald, að meðtöldum PDF-skjölum, send til þjónsins</translation>
 <translation id="5516268345616100622">Verkstjórn – Brave</translation>
 <translation id="4366259698872849085">Spyrja um efni utan Brave, eins og önnur forrit eða skrár</translation>
@@ -646,7 +665,6 @@ Ekki er hægt að vista ný bókamerki á reikningnum þínum fyrr en þú eyði
 <translation id="1871621397473741084">Byrjaðu að vafra samstundis: Nú getur Brave ræst þegar Windows ræsist.</translation>
 <translation id="7274695763216404502">Fest! Opnaðu myndaleit aftur af tækjastikunni</translation>
 <translation id="7288567540154601580">Flipar og viðbætur</translation>
-<translation id="7892133827991119196">Með því að ýta á hnappinn „Brave-leitarsvæði“ á tækjastikunni getur þú opnað Brave-leitarsvæðið aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="5468053269968670855">{NUM_EXTENSIONS,plural, =1{Brave mælir með að þú fjarlægir hana}one{Brave mælir með að þú fjarlægir þær}other{Brave mælir með að þú fjarlægir þær}}</translation>
 <translation id="4600669988724328687">Til að deila kerfishljóði skaltu opna kerfisstillingarnar og leyfa „Aðeins upptaka kerfishljóðs“ fyrir Brave. Þú þarft að endurræsa Brave í kjölfarið.</translation>
 <translation id="7299899569525778554">Leita úr tölvu</translation>
@@ -660,7 +678,6 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="5380963249588143069">Kerfisstjórinn hefur stillt Brave Brave á að opna <ph name="ALTERNATIVE_BROWSER_NAME"/> til að fá aðgang að <ph name="TARGET_URL_HOSTNAME"/>.</translation>
 <translation id="7352651011704765696">Eitthvað fór úrskeiðis</translation>
 <translation id="6085660187823915017">Til að halda áfram að fá uppfærslur fyrir Brave þarftu macOS 13 eða nýrri útgáfu. Þessi tölva notar macOS 12.</translation>
-<translation id="7736294490148484313">Þú getur opnað hliðarglugga Brave-leitar aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="2865744782251083875">Þú hefur ekki skoðað vefsvæðið nýlega. Brave fjarlægði <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/></translation>
 <translation id="5840822070878669614">Opna vefverslun Brave</translation>
 <translation id="3871306442916198768">Sýna Gemini í Brave í kerfisbakka</translation>
@@ -678,10 +695,14 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="2619516027171717873">Ekki er hægt að setja upp sömu útgáfu Brave og er nú þegar í gangi. Lokaðu Brave og reyndu aftur.</translation>
 <translation id="6607863494375614497">Áminning: Bestu eiginleikar Brave í vasanum</translation>
 <translation id="5337027666828618338">Vefsvæði munu líklega virka sem skyldi. Þú skráist út af flestum vefsvæðum þegar þú lokar öllum Brave-gluggum en ekki út af Brave-reikningnum þínum ef þú hefur skráð þig inn á Brave.</translation>
+<translation id="7527373353833064142">Þú getur opnað leitarglugga aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave verður endurræst eftir 1 mínútu}one{Brave verður endurræst eftir # mínútu}other{Brave verður endurræst eftir # mínútur}}</translation>
 <translation id="552342471964912391">Til að vernda gögnin þín skaltu leyfa Brave að fjarlægja heimildir vefsvæða sem þú hefur ekki opnað nýlega.</translation>
+<translation id="8534284064495617696">Opna leit aftur í Brave</translation>
 <translation id="3826701455067637694">Ræstu Brave sjálfkrafa til að byrja að skoða vefinn í hvelli.</translation>
 <translation id="7583399374488819119">Uppsetningarforrit <ph name="COMPANY_NAME"/></translation>
+<translation id="7583487342282700781">Nýtt tákn, sama flýtileið: Smelltu til að spyrja spurninga á meðan þú vafrar með leitarhliðarglugga.</translation>
+<translation id="7603292664535326725">Tókst! Nú getur þú spurt spurninga á auðveldan hátt á meðan þú vafrar með hliðarglugga fyrir leit</translation>
 <translation id="3293668930608086049">Brave er að nota myndavélina þína og hljóðnema.</translation>
 <translation id="2827121003398607864">Brave er nú enn betra</translation>
 <translation id="3071313329776323836">Nú standa fleiri eiginleikar þér til boða í Brave</translation>
@@ -702,8 +723,6 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="4976450819672499783">Stilltu Brave sem sjálfgefinn vafra og festu hann við forritastikuna</translation>
 <translation id="1978509466033734608">Láttu Brave vinna hraðar</translation>
 <translation id="6236814935154483927"><ph name="PAGE_TITLE"/> - Brave Canary</translation>
-<translation id="7580050617050789361">Loka Brave-leit í hliðarglugga</translation>
-<translation id="7400606738145418883">Nýtt tákn, sama flýtileið: Smelltu til að spyrja spurninga á meðan þú vafrar með Brave-leitarsvæðinu.</translation>
 <translation id="2684504034454188774">Gerðu fólki með aðgang að netumferðinni þinni erfiðara fyrir að sjá hvaða vefsvæði þú skoðar. Brave notar örugga tengingu til að finna IP-tölu vefsvæðis í DNS (nafnakerfi léna).</translation>
 <translation id="7810005234485217901">Þú getur fest myndaleit til að hafa greiðan aðgang að henni</translation>
 <translation id="6563151024449490316">{COUNT,plural, =1{Ný útgáfa af Brave er í boði og hún verður notuð um leið og þú endurræsir. Huliðsgluggi eða einangraður gluggi er opinn. Hann opnast ekki aftur að endurræsingu lokinni.}one{Ný útgáfa af Brave er í boði og hún verður notuð um leið og þú endurræsir. # gluggi (huliðsgluggar og einangraðir gluggar) er opinn á prófílum. Þessi gluggar opnast ekki aftur eftir endurræsingu.}other{Ný útgáfa af Brave er í boði og hún verður notuð um leið og þú endurræsir. # huliðsgluggar og einangraðir gluggar eru opnir á prófílum. Þessi gluggar opnast ekki aftur eftir endurræsingu.}}</translation>
@@ -718,16 +737,19 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="5545136190679883344">Ef þú gleymdir aðgangsorðinu eða vilt breyta þessari stillingu skaltu <ph name="BEGIN_LINK"/>eyða Brave-gögnunum á reikningnum þínum<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Opnaðu Gemini hratt í Brave hvenær sem þú þarft</translation>
 <translation id="5687542525349822727">Stilltu Brave sem sjálfgefinn vafra</translation>
-<translation id="9167317264877343570">Opna Brave-leit aftur í hliðarglugga</translation>
+<translation id="789179266956577884">Leitarhliðarglugga</translation>
 <translation id="6396151137840491551">Brave uppfærir óöruggar tengingar sjálfkrafa í HTTPS þegar hægt er</translation>
 <translation id="2925193881330501265">Þú varst skráð(ur) inn í Brave sem <ph name="USER_EMAIL_ADDRESS"/>. Notaðu sama reikning til að skrá þig inn aftur.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> er þegar innskráð(ur). Til að halda vefskoðun aðskilinni skaltu skrá þig inn á Brave með þínum eigin prófíl sem <ph name="USER_EMAIL_ADDRESS"/>. Þú færð einnig bókamerkin þín og fleira í öllum tækjunum þínum.</translation>
+<translation id="7947655529129620297">Þú getur fest leit í hliðarglugga til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="6915252145142862992">Þetta er aukaleg uppsetning á Brave sem ekki er hægt að gera að sjálfgefnum vafra.</translation>
 <translation id="1743665722170667430">Viðbætur, forrit og þemu frá óþekktum uppruna geta skaðað tækið þitt. Brave mælir með að sækja slíkar skrár aðeins í <ph name="IDS_EXTENSION_WEB_STORE_TITLE"/></translation>
 <translation id="7766756101194440006">Fáðu það besta frá Brave með Brave-forritinu í <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Vafri</translation>
+<translation id="8008233848513969696">Loka leitarhliðarglugga</translation>
 <translation id="8010081455002666927">Greina sjálfkrafa</translation>
 <translation id="7685904775439037072">Þegar Brave hefur aðgang munu vefsvæði geta beðið þig um aðgang.</translation>
+<translation id="8014387184082426885">Tókst! Nú getur þú spurt spurninga á auðveldan hátt á meðan þú vafrar með leitarglugga</translation>
 <translation id="3230755314472063687">Festu Brave við forritastikuna til að hafa það ávallt við höndina</translation>
 <translation id="80471789339884597">Takk fyrir að setja upp. Þú þarft að endurræsa alla vafra áður en þú getur notað <ph name="BUNDLE_NAME"/>.</translation>
 <translation id="8054112667659782652">Alltaf sýna flýtileið myndaleitar</translation>
@@ -743,13 +765,13 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="4449306641116952869">Gerðu Brave-vafrann að þínum</translation>
 <translation id="5334309298019785904">ChromeOS gat ekki samstillt gögnin þín vegna þess að samstilling er ekki í boði fyrir lénið þitt.</translation>
 <translation id="813913629614996137">Frumstillir...</translation>
+<translation id="7261206269142629538">Þú getur fest leit í Brave til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="5775051495647233404">Opnaðu Gemini í Brave með flýtilykli.</translation>
 <translation id="1081849497974110565">Viðbótarþjónustuskilmálar Brave</translation>
 <translation id="2001710624712041556">{COUNT,plural, =1{Kerfisstjórinn þinn gerir kröfu um að þú endurræsir Brave til að setja upp uppfærslu. Huliðsgluggi eða einangraður gluggi er opinn. Hann opnast ekki aftur að endurræsingu lokinni.}one{Kerfisstjórinn þinn gerir kröfu um að þú endurræsir Brave til að setja upp uppfærslu. # gluggi (huliðsgluggar og einangraðir gluggar) er opinn á prófílum. Þessi gluggar opnast ekki aftur eftir endurræsingu.}other{Kerfisstjórinn þinn gerir kröfu um að þú endurræsir Brave til að setja upp uppfærslu. # huliðsgluggar og einangraðir gluggar eru opnir á prófílum. Þessi gluggar opnast ekki aftur eftir endurræsingu.}}</translation>
 <translation id="9067428552314418522">Þessi skrá er hættuleg og þess vegna útilokaði Brave hana.</translation>
 <translation id="8177472873527554730">Ekki tókst að finna efni á síðu</translation>
 <translation id="6219250889396046657">Sláðu inn aðgangsorðið þitt til að nota og vista Brave-gögn á reikningnum þínum, <ph name="USER_EMAIL"/></translation>
-<translation id="912225951896594871">Brave-leitarsvæði</translation>
 <translation id="820759916613250543">Leita að þessari mynd með myndaleit</translation>
 <translation id="8221491193165283816">Þú lokar yfirleitt á tilkynningar. Ef þú vilt leyfa þessu vefsvæði að birta þér tilkynningar skaltu smella hér.</translation>
 <translation id="8377926237617998195">Veittu Brave aðgang að myndavélinni þinni í <ph name="BEGIN_LINK"/>kerfisstillingum<ph name="END_LINK"/> til að geta notað hana</translation>
@@ -764,7 +786,6 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="4470171586042711152">QR-kóði til að skrá þig inn í Brave sem <ph name="USER_NAME"/></translation>
 <translation id="8313851650939857356">Villa í ræsingu: <ph name="STARTUP_ERROR"/>.</translation>
 <translation id="6098476632210317894">Fyrirtækið þitt lokar Brave eftir aðgerðaleysi í <ph name="TIMEOUT_DURATION"/>.</translation>
-<translation id="4476125605937770850">Þetta tókst! Nú geturðu spurt spurninga á auðveldan hátt á meðan þú vafrar með Brave-leitarsvæðinu</translation>
 <translation id="8321888067342493336">Vista sem mynd</translation>
 <translation id="2591326305549412656"><ph name="USER_EMAIL_ADDRESS"/> var áður að nota Brave</translation>
 <translation id="6771602601399828881">Kveikja á færni í Brave</translation>
@@ -772,12 +793,11 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="2569754604093464025">Til að fá frekari uppfærslur á Brave þarftu Windows 10 eða nýrri útgáfu. Þessi tölva notar Windows 8.</translation>
 <translation id="8362914115861174987">Þýða yfir á</translation>
 <translation id="8367705492654390392">Spurðu að hverju sem er</translation>
+<translation id="8121009781989288430">Höfundarréttur <ph name="YEAR"/> Brave LLC. Öll réttindi áskilin.</translation>
 <translation id="7296197595428914424">Skráðu þig inn á Brave til að fá aðgang að aðgangsorðum og fleiru í öllum tækjunum þínum. Þetta aðgangsorð verður vistað á Brave-reikningnum þínum eftir að þú skráir þig inn.</translation>
 <translation id="9098234372282930719">Þú þarft að endurræsa Brave í kjölfarið.</translation>
-<translation id="2790916299775928255">Hliðargluggi í Brave-leit</translation>
 <translation id="1327729221471951979">Brave mælir með að þú fjarlægir hana. <ph name="BEGIN_LINK"/>Nánar um studdar viðbætur<ph name="END_LINK"/></translation>
 <translation id="8577108764439626300">Útgefandi þessarar viðbótar afturkallaði hana og hún kann að vera óörugg. Fjarlægðu hana úr Brave svo hún geti ekki lengur séð og breytt gögnum á vefsvæðum sem þú heimsækir, þ.m.t. persónuupplýsingum þínum.</translation>
-<translation id="3585092488454683150">Með því að ýta á hnappinn „Brave-leit í hliðarglugga“ á tækjastikunni getur þú opnað Brave-leit í hliðarglugga aftur til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="4234753748520037091">Brave þarf að staðfesta að þetta sért þú svo að þú getir vistað tiltekin gögn á Brave-reikningnum þínum og notað þau í öllum tækjunum þínum. Ef þú skráir þig út núna verður þessum gögnum eytt.</translation>
 <translation id="5337999052834672687">{0,plural, =1{Endurræstu Brave innan dags}one{Endurræstu Brave innan # dags}other{Endurræstu Brave innan # daga}}</translation>
 <translation id="8438543370129609977">Þegar þú notar myndaleit verða titill síðu, vefslóð og innihald, að meðtöldum PDF-skjölum, send til þjónsins. <ph name="LEARN_MORE"/></translation>
@@ -785,27 +805,23 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="6914496861676471566">Uppsetningarsafnskráin er skemmd eða ógild. Sæktu Brave aftur.</translation>
 <translation id="6431861494713261006">Valfrjálst: Hjálpa til við að bæta eiginleika og afköst ChromeOS með því að senda greiningar- og notkunargögn sjálfkrafa til Brave.</translation>
 <translation id="8691137711639873980">Staðfestu að þetta sért þú til að nota og vista Brave-gögn á Brave-reikningnum þínum</translation>
+<translation id="623223661468907392">Endurræstu Brave til að skipta</translation>
 <translation id="3251012123600267109">Sýna innskráningartilkynningar í Brave</translation>
 <translation id="2097604701283463988">Brave er úrelt</translation>
 <translation id="6080203201796279095">Takk fyrir að velja Brave sem sjálfgefinn vafra!</translation>
-<translation id="7677806737418964156">Opna hliðarglugga Brave-leitar aftur</translation>
 <translation id="871233388178581868">Brave getur athugað aðgangsorðin þín þegar þú vistar þau</translation>
 <translation id="8525579356836940628">Uppsetning var stöðvuð</translation>
 <translation id="909104880763805392">Hafðu aðgangsorðin þín, flipa og fleira með þér á ferðinni með Brave-forritinu í <ph name="DEVICE_TYPE"/></translation>
 <translation id="8555465886620020932">Þjónustuvilla: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Sumir eiginleikar og viðbætur Brave eru með flýtileiðir. Þú getur valið að kveikja aftur á þeim.</translation>
 <translation id="8556420416730706394">Þú getur fest myndaleit til að hafa greiðan aðgang að henni: Smelltu á hnappinn „Festa“ efst í hliðarglugganum</translation>
-<translation id="4217246192410813907">Þetta tókst! Nú getur þú spurt spurninga á auðveldan hátt á meðan þú vafrar með Brave-leit í hliðarglugga</translation>
 <translation id="856656450041460113">Leita í lista tungumála</translation>
-<translation id="9155507251055730572">Þú getur fest Brave-leitarsvæðið til að spyrja spurninga á meðan þú vafrar</translation>
 <translation id="839677568225616901">Mörg fyrirtæki hafa umsjón með Brave</translation>
-<translation id="8121009781989288430">Höfundarréttur <ph name="YEAR"/> höfundar Brave. Allur réttur áskilinn.</translation>
-<translation id="2780543994625123896">Opna aftur gervigreindarstillingu Brave-leitar</translation>
 <translation id="3052349005266761501">Ræsir Brave...</translation>
 <translation id="8624541899164515475">Stillingar, opnast í nýjum flipa.</translation>
+<translation id="8647316383949836607">Tókst! Nú getur þú spurt spurninga á einfaldan máta á meðan þú vafrar með leit í hliðarglugga</translation>
 <translation id="5128665650717824082">Ekki er hægt að gera Brave for Testing að sjálfgefna vafranum þínum.</translation>
 <translation id="3053208669360972929">Leitaðu með Brave hvar sem er</translation>
-<translation id="897895272597281424">Hnappurinn „Brave-leit í hliðarglugga“ á tækjastikunni er með nýtt tákn. Smelltu á hann til að spyrja spurninga á meðan þú vafrar með Brave-leit í hliðarglugga.</translation>
 <translation id="2433912322225810055">Það stýrir því einnig hvaða síða opnast þegar þú ræsir Brave eða leitar í veffangastikunni.</translation>
 <translation id="8789425457808164956">Til að senda þennan flipa í annað tæki þarftu að skrá þig inn í Brave í því tæki</translation>
 <translation id="4100716194836114130">Brave er þitt</translation>
@@ -824,9 +840,10 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="7289323009146924152">Bæta við Brave-prófíl</translation>
 <translation id="2922281028449999368">ChromeOS gat ekki vistað Brave-gögn á Brave-reikningnum þínum vegna innskráningarvillu</translation>
 <translation id="1150745254876977823">Fyrirtækið þitt krefst þess að þú skráir þig inn í Brave</translation>
-<translation id="4629069867170579958">Nýtt tákn, sama flýtileið: Smelltu til að spyrja spurninga á meðan þú vafrar með Brave-leit í hliðarglugga.</translation>
 <translation id="6845099034750798397">Brave krefst Windows 10 útgáfu 1809 eða nýrri.</translation>
 <translation id="8285294305439559616">Brave er að reyna að sýna aðgangsorð. Sláðu inn Windows-aðgangsorðið þitt til að heimila þetta.</translation>
+<translation id="8910309838319708610">Tókst! Nú geturðu spurt spurninga á einfaldan máta á meðan þú vafrar með gervigreindarstillingu fyrir „Leit“</translation>
+<translation id="3439207057732627225">Þessi stýrði vafri getur notað Gemini-hjálpara sem <ph name="DOMAIN"/> setti upp fyrir vinnu. Hann getur fundið upplýsingar og veitt svör sem byggð eru á skrám fyrirtækisins og samþykktum þjónustum. Ekki er mælt með að hjálparinn sé notaður á persónulegum prófíl. Spjallferill verður ekki fluttur. Endurræsa þarf Brave til að skipta.</translation>
 <translation id="4684884244620579559">Brave er ekki lengur sjálfgefni vafrinn þinn. Gera Brave að sjálfgefnum vafra?</translation>
 <translation id="6389268239133412586">Ekki var hægt að uppfæra Brave</translation>
 <translation id="8944232836376404813">Þessi aðgerð mun:
@@ -854,8 +871,6 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="8965179855019347124">Notaðu bestu gervigreindarverkfæri Brave með Brave-forritinu í símanum þínum</translation>
 <translation id="7591043002129819267">Skráðu þig inn á Brave til að fá aðgang að aðgangsorðum og fleiru í <ph name="DEVICE"/></translation>
 <translation id="9049928023195059068">Skráðu þig inn í Brave þegar þú skráir þig inn í aðrar Brave-þjónustur</translation>
-<translation id="4548206306913630058">Þetta tókst! Nú geturðu spurt spurninga á auðveldan hátt á meðan þú vafrar með gervigreindarstillingu Brave-leitar</translation>
-<translation id="8262226452007282554">Nýtt tákn, sami flýtilykill: Smelltu til að spyrja spurninga á meðan þú vafrar með Brave-leit í Brave.</translation>
 <translation id="4561046754724442504">Brave var lokað sjálfkrafa</translation>
 <translation id="5173820533850252773">Brave er úrelt</translation>
 <translation id="310518206836658214">{0,plural, =1{Brave verður endurræst eftir klukkustund}one{Brave verður endurræst eftir # klukkustund}other{Brave verður endurræst eftir # klukkustundir}}</translation>
@@ -868,6 +883,7 @@ Brave getur ekki endurheimt stillingarnar þínar.</translation>
 <translation id="9148058034647219655">Hætta</translation>
 <translation id="2792073155252170448">Haltu áfram þaðan sem frá var horfið: Brave getur endurheimt flipana þína í hvert skipti sem þú hefst handa. Þú getur kveikt á þessu í</translation>
 <translation id="2444257125841652328">Kerfisstjórinn þinn hefur stillt Brave á að opna annan vafra fyrir <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Tókst! Nú getur þú spurt spurninga á einfaldan máta á meðan þú vafrar með leit í Brave</translation>
 <translation id="7902365066753170041">Endurræstu til að uppfæra &amp;Brave</translation>
 <translation id="3350544518197210895">Brave (mDNS-inn)</translation>
 <translation id="296137235951584143">Lagaðu Brave að þínum þörfum</translation>
