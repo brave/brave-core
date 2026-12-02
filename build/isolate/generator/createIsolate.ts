@@ -26,24 +26,15 @@ import {
   resolveTestSuites,
 } from '../../commands/lib/testUtils.ts'
 
-// Isolate layout, as expected by build/isolate/runner/runner.ts.
+// Isolate layout, as expected by build/isolate/run.mts and
+// build/isolate/runner/runner.ts.
+const ENTRYPOINT_FILE_NAME = 'run.mts'
 const RUNNER_DIR_NAME = 'runner'
 const MANIFEST_FILE_NAME = 'manifest.json'
 const SRC_DIR_NAME = 'src'
 
 // Files of build/isolate/runner to copy into the isolate runner directory.
-const RUNNER_FILES = [
-  'args.ts',
-  'check_environment.cjs',
-  'manifest.ts',
-  'package.json',
-  'runner.ts',
-]
-
-// Returns the entrypoint of build/isolate to copy into the isolate root.
-function getEntrypointFile(config: Config) {
-  return config.targetOS === 'win' ? 'run.bat' : 'run.sh'
-}
+const RUNNER_FILES = ['args.ts', 'manifest.ts', 'package.json', 'runner.ts']
 
 // Returns whether the relative path `file` points outside of its base.
 function isOutside(file: string) {
@@ -141,10 +132,9 @@ export function writeIsolateArchive(
   try {
     const stagingRunnerDir = path.join(stagingDir, RUNNER_DIR_NAME)
     fs.mkdirSync(stagingRunnerDir)
-    const entrypointFile = getEntrypointFile(config)
     fs.copyFileSync(
-      path.join(isolateDir, entrypointFile),
-      path.join(stagingDir, entrypointFile),
+      path.join(isolateDir, ENTRYPOINT_FILE_NAME),
+      path.join(stagingDir, ENTRYPOINT_FILE_NAME),
     )
     for (const file of RUNNER_FILES) {
       fs.copyFileSync(
@@ -189,7 +179,7 @@ export function writeIsolateArchive(
         '--hard-dereference',
         '-f',
         output,
-        entrypointFile,
+        ENTRYPOINT_FILE_NAME,
         MANIFEST_FILE_NAME,
         RUNNER_DIR_NAME,
         '--verbatim-files-from',

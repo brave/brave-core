@@ -5,16 +5,11 @@
 
 // Runs the test suites of an isolate archive. See
 // build/isolate/README.md in brave-core.
-//
-// Usage: node runner.ts --manifest <manifest.json> [--suite <name>] [--] [extra test args...]
-// Prefer run.sh|run.bat, which check the environment first.
 
 import childProcess from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
-import process from 'node:process'
-import { parseRunnerArgs } from './args.ts'
-import { readManifest, selectSuites, type IsolateManifest } from './manifest.ts'
+import { selectSuites, type IsolateManifest } from './manifest.ts'
 
 export type RunIsolateOptions = {
   manifest: IsolateManifest
@@ -60,23 +55,4 @@ export function runIsolate(options: RunIsolateOptions): number {
     }
   }
   return 0
-}
-
-export function main() {
-  try {
-    const args = parseRunnerArgs(process.argv.slice(2))
-    process.exitCode = runIsolate({
-      manifest: readManifest(args.manifestFile),
-      suite: args.suite,
-      extraArgs: args.extraArgs,
-      env: process.env,
-    })
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error))
-    process.exitCode = 1
-  }
-}
-
-if (import.meta.main) {
-  main()
 }

@@ -5,11 +5,8 @@
 
 import { parseArgs } from 'node:util'
 
-const USAGE =
-  'Usage: node runner.ts --manifest <manifest.json> [--suite <name>] [--] [extra test args...]'
-
 export type RunnerArgs = {
-  manifestFile: string
+  manifestFile?: string | undefined
   suite?: string | undefined
   extraArgs: string[]
 }
@@ -55,10 +52,6 @@ export function parseRunnerArgs(argv: string[]): RunnerArgs {
     if (!token.inlineValue) {
       consumed.add(token.index + 1)
     }
-  }
-
-  if (values.manifest === undefined) {
-    throw new Error(USAGE)
   }
 
   return {

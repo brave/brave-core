@@ -7,5 +7,5 @@
     // Don't pick up ambient types of other packages from node_modules.
     "types": ["node"],
   },
-  "include": ["*.ts", "*.cjs"],
+  "include": ["*.ts", "../run.mts"],
 }

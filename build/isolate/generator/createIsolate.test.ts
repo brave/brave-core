@@ -173,18 +173,16 @@ describeSupported('writeIsolateArchive', () => {
       'data/src/out/Release/fake_tests',
       'data/src/test/filters/fake_tests.filter',
       'manifest.json',
-      'run.sh',
+      'run.mts',
       'runner/args.ts',
-      'runner/check_environment.cjs',
       'runner/manifest.ts',
       'runner/package.json',
       'runner/runner.ts',
     ])
 
-    const runSh = path.join(extractDir, 'run.sh')
-    expect(fs.statSync(runSh).mode & 0o111).not.toBe(0)
+    const runMts = path.join(extractDir, 'run.mts')
     const run = (env: NodeJS.ProcessEnv = {}) =>
-      spawnSync(runSh, ['--extra'], {
+      spawnSync(process.execPath, [runMts, '--extra'], {
         encoding: 'utf8',
         env: { ...process.env, ...env },
       })
@@ -203,7 +201,7 @@ describeSupported('writeIsolateArchive', () => {
     expect(run({ FAKE_STATUS: '3' }).status).toBe(3)
   })
 
-  it('uses run.bat for windows and the given data dir name', () => {
+  it('uses the given data dir name', () => {
     writeFile('out/Release/fake_tests.exe')
     writeFile('out/Release/fake_tests.runtime_deps', './fake_tests.exe\n')
 
@@ -232,9 +230,8 @@ describeSupported('writeIsolateArchive', () => {
       .sort()
     expect(listing).toEqual([
       'manifest.json',
-      'run.bat',
+      'run.mts',
       'runner/args.ts',
-      'runner/check_environment.cjs',
       'runner/manifest.ts',
       'runner/package.json',
       'runner/runner.ts',

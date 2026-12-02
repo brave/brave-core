@@ -3,8 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Runs with the Node.js test runner rather than Jest, which can't load
-// modules that use `import.meta`.
+// Runs with the Node.js test runner rather than Jest, so the isolate runner
+// stays restricted to Node.js built-ins and runs under native Node.js
+// TypeScript execution.
 
 import assert from 'node:assert/strict'
 import childProcess, { spawnSync } from 'node:child_process'
@@ -163,22 +164,7 @@ describe('runIsolate', () => {
   })
 })
 
-describe('runner.ts', () => {
-  it('requires a manifest path', () => {
-    const result = spawnSync(
-      process.execPath,
-      [path.join(import.meta.dirname, 'runner.ts')],
-      { encoding: 'utf8' },
-    )
-    assert.equal(result.status, 1)
-    assert.match(
-      result.stderr,
-      /Usage: node runner\.ts --manifest <manifest\.json>/,
-    )
-  })
-})
-
-describe('run.sh', { skip: process.platform === 'win32' }, () => {
+describe('run.mts', { skip: process.platform === 'win32' }, () => {
   let isolateDir: string
   let runnerDir: string
 
@@ -187,8 +173,8 @@ describe('run.sh', { skip: process.platform === 'win32' }, () => {
     runnerDir = path.join(isolateDir, 'runner')
     fs.cpSync(import.meta.dirname, runnerDir, { recursive: true })
     fs.copyFileSync(
-      path.join(import.meta.dirname, '..', 'run.sh'),
-      path.join(isolateDir, 'run.sh'),
+      path.join(import.meta.dirname, '..', 'run.mts'),
+      path.join(isolateDir, 'run.mts'),
     )
     // The runner must not depend on package.json files of parent directories.
     fs.writeFileSync(
@@ -229,15 +215,19 @@ describe('run.sh', { skip: process.platform === 'win32' }, () => {
     fs.rmSync(isolateDir, { recursive: true, force: true })
   })
 
-  function runSh(args: string[] = ['--extra'], env: NodeJS.ProcessEnv = {}) {
-    return spawnSync(path.join(isolateDir, 'run.sh'), args, {
-      encoding: 'utf8',
-      env: { ...process.env, ...env },
-    })
+  function runMts(args: string[] = ['--extra'], env: NodeJS.ProcessEnv = {}) {
+    return spawnSync(
+      process.execPath,
+      [path.join(isolateDir, 'run.mts'), ...args],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, ...env },
+      },
+    )
   }
 
   it('runs the suites with the given args', () => {
-    const result = runSh()
+    const result = runMts()
     assert.equal(result.status, 0, result.stderr)
     assert.equal(
       fs.readFileSync(
@@ -255,8 +245,36 @@ describe('run.sh', { skip: process.platform === 'win32' }, () => {
     )
   })
 
+  it('allows overriding --manifest', () => {
+    const altManifest = path.join(isolateDir, 'alt_manifest.json')
+    fs.writeFileSync(
+      altManifest,
+      JSON.stringify(
+        makeManifest([
+          makeSuite('other_tests', {
+            cwd: 'data/src/out/Release',
+            args: ['--alt'],
+          }),
+        ]),
+      ),
+    )
+    const result = runMts(['--manifest', altManifest, '--extra'])
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(
+      fs.existsSync(path.join(isolateDir, 'data/src/out/Release/args.txt')),
+      false,
+    )
+    assert.equal(
+      fs.readFileSync(
+        path.join(isolateDir, 'data/src/out/Release/other_args.txt'),
+        'utf8',
+      ),
+      '--alt --extra\n',
+    )
+  })
+
   it('runs only --suite and does not pass --suite to the test binary', () => {
-    const result = runSh(['--suite', 'other_tests', '--extra'])
+    const result = runMts(['--suite', 'other_tests', '--extra'])
     assert.equal(result.status, 0, result.stderr)
     assert.equal(
       fs.existsSync(path.join(isolateDir, 'data/src/out/Release/args.txt')),
@@ -272,7 +290,7 @@ describe('run.sh', { skip: process.platform === 'win32' }, () => {
   })
 
   it('reports an error and exits with 1 for an unknown --suite', () => {
-    const result = runSh(['--suite', 'missing'])
+    const result = runMts(['--suite', 'missing'])
     assert.equal(result.status, 1)
     assert.equal(
       result.stderr,
@@ -281,6 +299,6 @@ describe('run.sh', { skip: process.platform === 'win32' }, () => {
   })
 
   it('returns the exit code of a failed suite', () => {
-    assert.equal(runSh(['--extra'], { FAKE_STATUS: '3' }).status, 3)
+    assert.equal(runMts(['--extra'], { FAKE_STATUS: '3' }).status, 3)
   })
 })

@@ -23,8 +23,7 @@ sets the name of the data directory (`data` by default).
 ## Archive layout
 
 ```
-run.sh or run.bat         Entrypoint: run.bat for Windows targets, run.sh
-                          otherwise.
+run.mts                   Entrypoint.
 manifest.json             Manifest of the suites to run.
 runner/...                The runner.
 data/src/...              Test binaries and their runtime dependencies, at
@@ -36,22 +35,22 @@ data/src/...              Test binaries and their runtime dependencies, at
 
 ```sh
 tar -xJf tests.tar.xz
-./run.sh [--suite <name>] [--] [test args...]      # macOS, Linux
-run.bat [--suite <name>] [--] [test args...]       # Windows
+node run.mts [--suite <name>] [--] [test args...]
 ```
 
-The entrypoint checks that Node.js 26 or newer is in `PATH`, then runs the
-suites one by one, with the stored args followed by the given ones. Pass
-`--suite <name>` to run only a single suite or test group from the manifest, and
-`--` to stop runner option parsing before forwarding remaining arguments. It
-stops at the first failing suite and exits with its exit code.
+Requires Node.js with native TypeScript support. The entrypoint defaults
+`--manifest` to `manifest.json` next to `run.mts`, then runs the suites one by
+one, with the stored args followed by the given ones. Pass `--suite <name>` to
+run only a single suite or test group from the manifest, and `--` to stop runner
+option parsing before forwarding remaining arguments. It stops at the first
+failing suite and exits with its exit code.
 
 ## Runner constraints
 
 The runner runs without `node_modules`, so it may only use Node.js built-ins
 (enforced by `runner/tsconfig.json` and ESLint) and erasable TypeScript syntax.
-Its tests use the Node.js test runner, as Jest can't load modules that use
-`import.meta`:
+Its tests use the Node.js test runner, so they execute under native Node.js
+TypeScript execution without Jest or `node_modules` dependencies:
 
 ```sh
 node --test build/isolate/runner/*.test.ts

@@ -92,7 +92,25 @@ describe('parseRunnerArgs', () => {
     )
   })
 
-  it('throws when --manifest or --suite is invalid, duplicated, or missing', () => {
+  it('leaves manifestFile undefined when --manifest is omitted', () => {
+    assert.deepEqual(parseRunnerArgs([]), {
+      manifestFile: undefined,
+      suite: undefined,
+      extraArgs: [],
+    })
+    assert.deepEqual(parseRunnerArgs(['--suite', 'foo', '--extra']), {
+      manifestFile: undefined,
+      suite: 'foo',
+      extraArgs: ['--extra'],
+    })
+    assert.deepEqual(parseRunnerArgs(['--', '--manifest', 'other.json']), {
+      manifestFile: undefined,
+      suite: undefined,
+      extraArgs: ['--manifest', 'other.json'],
+    })
+  })
+
+  it('throws when --manifest or --suite is invalid or duplicated', () => {
     assert.throws(
       () => parseRunnerArgs(['--manifest', 'manifest.json', '--suite']),
       /Option '--suite' requires a value/,
@@ -134,18 +152,6 @@ describe('parseRunnerArgs', () => {
     assert.throws(
       () => parseRunnerArgs(['--manifest=']),
       /Option '--manifest' requires a value/,
-    )
-    assert.throws(
-      () => parseRunnerArgs([]),
-      /Usage: node runner\.ts --manifest <manifest\.json>/,
-    )
-    assert.throws(
-      () => parseRunnerArgs(['--suite', 'foo']),
-      /Usage: node runner\.ts --manifest <manifest\.json>/,
-    )
-    assert.throws(
-      () => parseRunnerArgs(['--', '--manifest', 'manifest.json']),
-      /Usage: node runner\.ts --manifest <manifest\.json>/,
     )
   })
 })
