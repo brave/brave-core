@@ -10,10 +10,18 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/files/file_path.h"
+#include "base/functional/bind.h"
+#include "base/memory/weak_ptr.h"
 #include "brave/browser/ui/little_brave/little_brave_launcher.h"
 #include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/little_brave/little_brave_profile.h"
 #include "brave/browser/ui/little_brave/little_brave_utils.h"
+#include "brave/components/containers/buildflags/buildflags.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profile_manager.h"
+#include "chrome/browser/tab_contents/tab_util.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -24,6 +32,8 @@
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/site_instance.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/base_window.h"
 #include "ui/base/page_transition_types.h"
@@ -82,6 +92,25 @@ BrowserWindowInterface* FindTargetNormalBrowser(Profile* profile) {
   return on_current_workspace ? on_current_workspace : any;
 }
 
+void ReopenInLoadedProfile(base::WeakPtr<BrowserWindowInterface> little_browser,
+                           const GURL& url,
+                           Profile* profile) {
+  if (!little_browser || !CanOpenLittleBrowserForProfile(profile)) {
+    return;
+  }
+  BrowserWindowInterface* reopened = OpenLittleBrowser(
+      profile, url,
+      {.focus_omnibox = url.is_empty(),
+       .bounds = little_browser->GetWindow()->GetRestoredBounds()});
+  if (!reopened) {
+    return;
+  }
+  SetChosenProfilePath(profile->GetPath());
+  // Closed only once the new window is open, so that the browser doesn't quit
+  // in between for having no windows.
+  little_browser->GetWindow()->Close();
+}
+
 }  // namespace
 
 BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
@@ -101,7 +130,8 @@ BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
   // the previous session either.
   create_params.omit_from_session_restore = true;
   create_params.should_trigger_session_restore = false;
-  create_params.initial_bounds = GetInitialBounds(profile);
+  create_params.initial_bounds =
+      params.bounds.IsEmpty() ? GetInitialBounds(profile) : params.bounds;
 
   BrowserWindowInterface* browser =
       CreateBrowserWindow(std::move(create_params));
@@ -181,6 +211,74 @@ BrowserWindowInterface* PromoteToNormalWindow(
   target->GetWindow()->Show();
   target->GetWindow()->Activate();
   return target;
+}
+
+void ReopenInProfile(BrowserWindowInterface* little_browser,
+                     const base::FilePath& profile_path) {
+  CHECK(IsLittleBrowser(little_browser));
+
+  if (little_browser->GetProfile()->GetPath() == profile_path) {
+    SetChosenProfilePath(profile_path);
+    return;
+  }
+
+  ProfileManager* profile_manager = g_browser_process->profile_manager();
+  if (!profile_manager) {
+    return;
+  }
+
+  GURL url;
+  if (content::WebContents* contents =
+          little_browser->GetTabStripModel()->GetActiveWebContents()) {
+    url = contents->GetVisibleURL();
+  }
+  if (url.IsAboutBlank()) {
+    url = GURL();
+  }
+
+  profile_manager->LoadProfileByPath(
+      profile_path, /*incognito=*/false,
+      base::BindOnce(&ReopenInLoadedProfile, little_browser->GetWeakPtr(),
+                     url));
+}
+
+void NavigateInReplacedTab(NavigateParams* params) {
+  BrowserWindowInterface* browser = params->browser;
+  CHECK(IsLittleBrowser(browser));
+
+  TabStripModel* tab_strip = browser->GetTabStripModel();
+  tabs::TabInterface* replaced_tab = tab_strip->GetActiveTab();
+  Profile* profile = browser->GetProfile();
+
+  content::WebContents::CreateParams create_params(
+      profile,
+#if BUILDFLAG(ENABLE_CONTAINERS)
+      tab_util::GetSiteInstanceForNewTab(profile, params->url,
+                                         params->storage_partition_config)
+#else
+      tab_util::GetSiteInstanceForNewTab(profile, params->url)
+#endif
+  );
+#if defined(USE_AURA)
+  if (browser->GetWindow() && browser->GetWindow()->GetNativeWindow()) {
+    create_params.context = browser->GetWindow()->GetNativeWindow();
+  }
+#endif
+
+  // Adding the new tab before closing the current one keeps the window open.
+  tab_strip->InsertWebContentsAt(tab_strip->count(),
+                                 content::WebContents::Create(create_params),
+                                 AddTabTypes::ADD_ACTIVE);
+  params->disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
+  params->source_contents = tab_strip->GetActiveWebContents();
+  Navigate(params);
+
+  if (replaced_tab) {
+    const int index = tab_strip->GetIndexOfTab(replaced_tab);
+    if (index != TabStripModel::kNoTab) {
+      tab_strip->CloseWebContentsAt(index, TabCloseTypes::CLOSE_NONE);
+    }
+  }
 }
 
 }  // namespace little_brave

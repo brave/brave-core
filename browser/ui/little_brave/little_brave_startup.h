@@ -23,7 +23,8 @@ namespace little_brave {
 // Opens the URL of `command_line` in a Little Brave window when the command
 // line is a link handed over by another app (Windows only, where the shell
 // passes `--single-argument`). Returns true if a Little Brave window was
-// opened, in which case the regular startup for `profile` must be skipped.
+// opened, or is opening once the profile picked for Little Brave loads, in
+// which case the regular startup for `profile` must be skipped.
 bool MaybeOpenCommandLineUrlInLittleBrave(
     Profile* profile,
     const base::CommandLine& command_line);
@@ -32,9 +33,10 @@ bool MaybeOpenCommandLineUrlInLittleBrave(
 // there, or an empty list if Little Brave shouldn't handle them.
 std::vector<GURL> GetExternalUrlsForLittleBrave(const std::vector<GURL>& urls);
 
-// Opens `urls` from another app in Little Brave windows for `profile` (or its
-// original profile if it is off the record), falling back to a regular window
-// if that profile can't host Little Brave.
+// Opens `urls` from another app in Little Brave windows for the profile picked
+// for Little Brave, or else for `profile` (or its original profile if it is off
+// the record), falling back to a regular window if that profile can't host
+// Little Brave.
 void OpenExternalUrlsInLittleBrave(Profile* profile,
                                    const std::vector<GURL>& urls);
 
