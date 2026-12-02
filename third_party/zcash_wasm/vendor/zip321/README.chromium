@@ -1,0 +1,6 @@
+Name: zip321
+URL: https://crates.io/crates/zip321
+Version: 0.10.0
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/zip321/LICENSE-APACHE
+Description: Parsing functions and data types for Zcash ZIP 321 Payment Request URIs

@@ -1,0 +1,6 @@
+Name: getrandom
+URL: https://crates.io/crates/getrandom
+Version: 0.2.17
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/getrandom-0.2.17/LICENSE-APACHE
+Description: A small cross-platform library for retrieving random data from system source

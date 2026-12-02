@@ -1,0 +1,6 @@
+Name: rand_core
+URL: https://crates.io/crates/rand_core
+Version: 0.10.1
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/rand_core/LICENSE-APACHE
+Description: Core random number generation traits and tools for implementation.

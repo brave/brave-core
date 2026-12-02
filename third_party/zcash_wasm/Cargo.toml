@@ -1,0 +1,15 @@
+# Cargo workspace for the Zcash wallet core compiled to wasm. Kept separate from
+# brave/third_party/wasm and chromium_crates_io so the zcash crate versions and
+# build scripts are independent of other users. Vendor with
+# `pnpm run update_wasm_resources`.
+[workspace]
+resolver = "2"
+members = [
+  "../../components/brave_wallet/browser/zcash/rust/wasm",
+]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"

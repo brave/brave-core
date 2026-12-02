@@ -1,0 +1,6 @@
+Name: zeroize
+URL: https://crates.io/crates/zeroize
+Version: 1.9.2
+License: Apache-2.0, MIT
+License File: //brave/third_party/zcash_wasm/vendor/zeroize/LICENSE-APACHE
+Description: Securely clear secrets from memory with a simple trait built on stable Rust primitives which guarantee memory is zeroed using an operation will not be 'optimized away' by the compiler. Uses a portable pure Rust implementation that works everywhere, even WASM, with `asm!` optimizations on select platforms

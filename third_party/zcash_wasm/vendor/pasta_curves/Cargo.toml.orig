@@ -1,0 +1,123 @@
+[package]
+name = "pasta_curves"
+description = "Implementation of the Pallas and Vesta (Pasta) curve cycle"
+version = "0.6.4"
+authors = [
+    "Sean Bowe",
+    "Ying Tong Lai",
+    "Daira-Emma Hopwood <daira@jacaranda.org>",
+    "Jack Grigg <jack@zodl.com>",
+    "Kris Nuttycombe <kris@nutty.land>",
+    "Danny Willems <danny@badaas.be>",
+]
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/zcash/pasta_curves"
+documentation = "https://docs.rs/pasta_curves"
+# The Lean formalization of the assembly backend is part of the repository, not of the crate.
+exclude = ["/lean"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs", "--html-in-header", "katex-header.html"]
+# Build one synthetic documentation set containing every architecture backend.
+targets = []
+
+[lints.rust]
+# `--cfg pasta_curves_noasm` compiles the assembly backend out, even if `asm` is
+# enabled; see `src/asm/README.md`. The emulated ARM test target also uses a
+# cfg to select the same backend without changing the bare-metal gate.
+# `--cfg pasta_curves_calibration` takes the MSM's calibration from the
+# `PASTA_CURVES_CALIBRATION` environment variable at compile time; see
+# `src/glv/msm/calibration.rs`.
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(pasta_curves_noasm)',
+    'cfg(pasta_curves_armv7em_test)',
+    'cfg(pasta_curves_calibration)',
+] }
+
+[dev-dependencies]
+bincode = "1.3"
+criterion = "0.4"
+ff = { version = "0.14", default-features = false, features = ["alloc"] }
+# Minimal features, and held in Cargo.lock at a release that builds on the
+# pinned MSRV toolchain.
+proptest = { version = "1", default-features = false, features = ["std"] }
+rand_xorshift = "0.5"
+serde_json = "1.0"
+
+[[bench]]
+name = "hashtocurve"
+harness = false
+required-features = ["alloc"]
+
+[[bench]]
+name = "fp"
+harness = false
+
+[[bench]]
+name = "fq"
+harness = false
+
+[[bench]]
+name = "point"
+harness = false
+required-features = ["alloc"]
+
+[[bench]]
+name = "glv"
+harness = false
+required-features = ["glv"]
+
+[[bench]]
+name = "glv_eisenstein"
+harness = false
+required-features = ["glv-eisenstein"]
+
+[[bench]]
+name = "msm"
+harness = false
+required-features = ["glv"]
+
+[dependencies]
+ff = { version = "0.14", default-features = false }
+group = { version = "0.14", default-features = false }
+rand = { version = "0.10", default-features = false }
+static_assertions = "1.1.0"
+subtle = { version = "2.3", default-features = false }
+
+# alloc dependencies
+blake2b_simd = { version = "1", optional = true, default-features = false }
+
+# multicore dependencies
+maybe-rayon = { version = "0.1", optional = true, default-features = false }
+
+# sqrt-table dependencies
+lazy_static = { version = "1.4.0", optional = true, features = ["spin_no_std"] }
+
+# gpu dependencies
+ec-gpu = { version = "0.2.0", optional = true }
+
+# zeroize dependencies
+zeroize = { version = "1", optional = true, default-features = false }
+
+# serde dependencies
+serde_crate = { version = "1.0.16", optional = true, default-features = false, features = ["alloc"], package = "serde" }
+hex = { version = "0.4", optional = true, default-features = false, features = ["alloc", "serde"] }
+
+[features]
+default = ["bits", "sqrt-table"]
+alloc = ["group/alloc", "blake2b_simd"]
+asm = []
+bits = ["ff/bits"]
+glv = ["alloc"]
+glv-eisenstein = ["glv"]
+multicore = ["dep:maybe-rayon", "maybe-rayon/threads"]
+gpu = ["alloc", "ec-gpu"]
+sqrt-table = ["alloc", "lazy_static"]
+repr-c = []
+uninline-portable = []
+deferred = []
+serde = ["hex", "serde_crate"]
+zeroize = ["dep:zeroize"]

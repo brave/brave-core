@@ -1,0 +1,6 @@
+Name: zcash_script
+URL: https://crates.io/crates/zcash_script
+Version: 0.6.1
+License: Apache-2.0
+License File: //brave/common/licenses/Apache-2.0
+Description: ffi bindings to zcashd's zcash_script library

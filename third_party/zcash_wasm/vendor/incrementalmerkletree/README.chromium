@@ -1,0 +1,6 @@
+Name: incrementalmerkletree
+URL: https://crates.io/crates/incrementalmerkletree
+Version: 0.9.1
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/incrementalmerkletree/LICENSE-APACHE
+Description: Common types, interfaces, and utilities for Merkle tree data structures

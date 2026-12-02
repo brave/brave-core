@@ -1,0 +1,6 @@
+Name: secp256k1
+URL: https://crates.io/crates/secp256k1
+Version: 0.33.1
+License: CC0-1.0
+License File: //brave/third_party/zcash_wasm/vendor/secp256k1/LICENSE
+Description: Rust wrapper library for Pieter Wuille's `libsecp256k1`. Implements ECDSA and BIP 340 signatures for the SECG elliptic curve group secp256k1 and related utilities.

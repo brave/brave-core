@@ -1,0 +1,6 @@
+Name: zcash_address
+URL: https://crates.io/crates/zcash_address
+Version: 0.14.0
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/zcash_address/LICENSE-APACHE
+Description: Zcash address parsing and serialization

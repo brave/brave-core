@@ -1,0 +1,6 @@
+Name: pczt
+URL: https://crates.io/crates/pczt
+Version: 0.10.0
+License: MIT, Apache-2.0
+License File: //brave/common/licenses/Apache-2.0
+Description: Tools for working with partially-created Zcash transactions

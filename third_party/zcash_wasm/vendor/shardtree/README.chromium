@@ -1,0 +1,6 @@
+Name: shardtree
+URL: https://crates.io/crates/shardtree
+Version: 0.8.1
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/shardtree/LICENSE-APACHE
+Description: A space-efficient Merkle tree with witnessing of marked leaves, checkpointing & state restoration.
