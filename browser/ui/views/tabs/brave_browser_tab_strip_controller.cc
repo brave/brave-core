@@ -93,13 +93,9 @@ BraveBrowserTabStripController::BraveBrowserTabStripController(
   if (base::FeatureList::IsEnabled(tabs::kBraveDuplicateTabShimmer)) {
     duplicate_tab_shimmer_controller_ =
         std::make_unique<DuplicateTabShimmerController>(
-            model, base::BindRepeating([](tabs::TabInterface* tab) {
-              return brave::GetDuplicatesOfTab(tab->GetBrowserWindowInterface(),
-                                               tab);
-            }),
-            base::BindRepeating(
-                &BraveBrowserTabStripController::ShimmerDuplicateTabs,
-                base::Unretained(this)));
+            model, base::BindRepeating(
+                       &BraveBrowserTabStripController::ShimmerDuplicateTabs,
+                       base::Unretained(this)));
   }
 }
 

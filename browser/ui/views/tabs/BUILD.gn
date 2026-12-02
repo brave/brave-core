@@ -54,8 +54,7 @@ source_set("brave_vertical_tab_strip_scrollbar") {
   ]
 }
 
-# Detects newly opened tabs that duplicate already open ones. Doesn't depend on
-# //brave/browser/ui, which owns it, so the duplicate lookup is injected.
+# Detects tabs that move to a URL already open in other tabs.
 source_set("duplicate_tab_shimmer_controller") {
   sources = [
     "duplicate_tab_shimmer_controller.cc",

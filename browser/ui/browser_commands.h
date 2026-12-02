@@ -7,7 +7,6 @@
 #define BRAVE_BROWSER_UI_BROWSER_COMMANDS_H_
 
 #include <optional>
-#include <vector>
 
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/commander/common/buildflags/buildflags.h"
@@ -127,12 +126,6 @@ void CloseGroup(BrowserWindowInterface* browser);
 bool CanBringAllTabs(BrowserWindowInterface* browser);
 void BringAllTabs(BrowserWindowInterface* browser);
 
-// Returns the tabs in |browser|, other than |tab|, that have loaded the same
-// URL as |tab|. URLs differing only by their fragment (#ref) count as
-// duplicates.
-std::vector<tabs::TabInterface*> GetDuplicatesOfTab(
-    BrowserWindowInterface* browser,
-    const tabs::TabInterface* tab);
 bool HasDuplicatesOfActiveTab(BrowserWindowInterface* browser);
 void CloseDuplicatesOfActiveTab(BrowserWindowInterface* browser);
 bool HasAnyDuplicateTabs(BrowserWindowInterface* browser);

@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <utility>
+#include <vector>
 
 #include "base/supports_user_data.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -72,17 +73,15 @@ GURL GetKnownPage(content::WebContents* contents) {
   }
   content::NavigationEntry* entry =
       contents->GetController().GetLastCommittedEntry();
-  return entry ? entry->GetURL().GetWithoutRef() : GURL();
+  return entry ? entry->GetURL() : GURL();
 }
 
 }  // namespace
 
 DuplicateTabShimmerController::DuplicateTabShimmerController(
     TabStripModel* model,
-    DuplicatesLookup duplicates_lookup,
     ShimmerCallback callback)
-    : duplicates_lookup_(std::move(duplicates_lookup)),
-      callback_(std::move(callback)) {
+    : model_(model), callback_(std::move(callback)) {
   for (tabs::TabInterface* tab : *model) {
     if (content::WebContents* contents = tab->GetContents()) {
       last_pages_.emplace(tab->GetHandle(), GetKnownPage(contents));
@@ -145,10 +144,9 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
     return;
   }
 
-  // Only a move to a different page counts; reloads, fragment changes and
-  // restored tabs finishing loading stay on the same page. Nothing has
-  // committed while the URL is empty.
-  const GURL url = contents->GetLastCommittedURL().GetWithoutRef();
+  // Only a move to a different URL counts; reloads and restored tabs finishing
+  // loading stay on the same URL. Nothing has committed while the URL is empty.
+  const GURL& url = contents->GetLastCommittedURL();
   if (!url.is_valid() || url == it->second) {
     return;
   }
@@ -160,8 +158,22 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
     return;
   }
 
-  auto duplicates = duplicates_lookup_.Run(tab);
+  auto duplicates = GetDuplicatesOf(tab);
   if (!duplicates.empty()) {
     callback_.Run(tab, duplicates);
   }
+}
+
+std::vector<tabs::TabInterface*> DuplicateTabShimmerController::GetDuplicatesOf(
+    tabs::TabInterface* tab) const {
+  // Same matching as brave::HasDuplicatesOfActiveTab().
+  std::vector<tabs::TabInterface*> duplicates;
+  const GURL& url = tab->GetContents()->GetVisibleURL();
+  for (tabs::TabInterface* other : *model_) {
+    if (other != tab && other->GetContents() &&
+        other->GetContents()->GetVisibleURL() == url) {
+      duplicates.push_back(other);
+    }
+  }
+  return duplicates;
 }

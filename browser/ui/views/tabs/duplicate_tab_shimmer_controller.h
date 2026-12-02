@@ -10,6 +10,7 @@
 
 #include "base/containers/flat_map.h"
 #include "base/functional/callback.h"
+#include "base/memory/raw_ptr.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "components/tabs/public/tab_interface.h"
 #include "url/gurl.h"
@@ -17,25 +18,20 @@
 class TabStripModel;
 
 // Watches the tabs in a tab strip and, whenever one of them commits a different
-// page (a new tab's first page, or navigating an existing tab), reports the
-// other tabs in the same window that duplicate it so they can be highlighted.
-// Reloads, fragment changes, and restored, duplicated or moved-in tabs
-// finishing their load don't count.
+// URL (a new tab's first page, or navigating an existing tab), reports the
+// other tabs in the same tab strip on the same URL so they can be highlighted.
+// Tabs are matched the same way as by the "Close duplicate tabs" commands.
+// Reloads, and restored, duplicated or moved-in tabs finishing their load don't
+// count.
 class DuplicateTabShimmerController : public TabStripModelObserver {
  public:
-  // Returns the other tabs that duplicate |tab|.
-  using DuplicatesLookup =
-      base::RepeatingCallback<std::vector<tabs::TabInterface*>(
-          tabs::TabInterface* tab)>;
   // Called with the tab that just moved to a page and the other tabs that
   // duplicate it.
   using ShimmerCallback = base::RepeatingCallback<void(
       tabs::TabInterface* source,
       const std::vector<tabs::TabInterface*>& duplicates)>;
 
-  DuplicateTabShimmerController(TabStripModel* model,
-                                DuplicatesLookup duplicates_lookup,
-                                ShimmerCallback callback);
+  DuplicateTabShimmerController(TabStripModel* model, ShimmerCallback callback);
   DuplicateTabShimmerController(const DuplicateTabShimmerController&) = delete;
   DuplicateTabShimmerController& operator=(
       const DuplicateTabShimmerController&) = delete;
@@ -52,11 +48,15 @@ class DuplicateTabShimmerController : public TabStripModelObserver {
  private:
   void MaybeReportDuplicates(tabs::TabInterface* tab);
 
-  DuplicatesLookup duplicates_lookup_;
+  // Returns the other tabs on the same URL as |tab|.
+  std::vector<tabs::TabInterface*> GetDuplicatesOf(
+      tabs::TabInterface* tab) const;
+
+  raw_ptr<TabStripModel> model_;
   ShimmerCallback callback_;
 
-  // The page each tab was last known to be on, without its fragment. Empty for
-  // a freshly opened tab that hasn't committed a page yet.
+  // The URL each tab was last known to be on. Empty for a freshly opened tab
+  // that hasn't committed a page yet.
   base::flat_map<tabs::TabHandle, GURL> last_pages_;
 };
 
