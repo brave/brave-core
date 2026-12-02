@@ -10,16 +10,13 @@
 #include <optional>
 #include <vector>
 
-#include "base/containers/flat_map.h"
-#include "base/time/time.h"
 #include "chrome/browser/ui/views/tabs/browser_tab_strip_controller.h"
-#include "components/tabs/public/tab_interface.h"
-#include "url/gurl.h"
 
 class BraveTab;
 class DuplicateTabShimmerController;
 
 namespace tabs {
+class TabInterface;
 class TreeTabNode;
 }  // namespace tabs
 
@@ -105,15 +102,6 @@ class BraveBrowserTabStripController : public BrowserTabStripController {
 
   std::unique_ptr<DuplicateTabShimmerController>
       duplicate_tab_shimmer_controller_;
-
-  // When each tab was last highlighted as a duplicate, and of which page, so it
-  // isn't highlighted again for the same page right away.
-  struct DuplicateHighlight {
-    GURL url;
-    base::TimeTicks time;
-  };
-  base::flat_map<tabs::TabHandle, DuplicateHighlight>
-      recent_duplicate_highlights_;
 
   // Set to the resolved model index right after SelectTab() expands a
   // tree-tab parent's subtree selection on a mouse press, and consumed (read
