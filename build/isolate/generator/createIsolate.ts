@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { IsolateManifest } from '../runner/manifest.ts'
+import { type IsolateManifest, MANIFEST_FILE_NAME } from '../runner/manifest.ts'
 import type { TestOptions } from '../../commands/lib/buildOptions.ts'
 import type { Config } from '../../commands/lib/config.ts'
 import * as Log from '../../commands/lib/log.ts'
@@ -30,7 +30,6 @@ import {
 // build/isolate/runner/runner.ts.
 const ENTRYPOINT_FILE_NAME = 'run.mts'
 const RUNNER_DIR_NAME = 'runner'
-const MANIFEST_FILE_NAME = 'manifest.json'
 const SRC_DIR_NAME = 'src'
 
 // Files of build/isolate/runner to copy into the isolate runner directory.

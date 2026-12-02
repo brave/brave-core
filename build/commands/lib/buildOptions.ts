@@ -264,7 +264,7 @@ export function supportTestOptions<
     .option(
       '--isolate <file>',
       'instead of running the tests, create an archive (.tar.xz) to run them '
-        + 'on another host (linux only)',
+        + 'on another host',
     )
     .option(
       '--isolate_data_dir <name>',

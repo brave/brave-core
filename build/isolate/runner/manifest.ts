@@ -8,6 +8,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+export const MANIFEST_FILE_NAME = 'manifest.json'
+
 export type IsolateSuite = {
   name: string
   // Directory to run the suite from. Relative to the manifest file in the

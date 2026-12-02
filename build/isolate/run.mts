@@ -11,13 +11,13 @@
 import path from 'node:path'
 import process from 'node:process'
 import { parseRunnerArgs } from './runner/args.ts'
-import { readManifest } from './runner/manifest.ts'
+import { readManifest, MANIFEST_FILE_NAME } from './runner/manifest.ts'
 import { runIsolate } from './runner/runner.ts'
 
 try {
   const args = parseRunnerArgs(process.argv.slice(2))
   const manifestFile =
-    args.manifestFile ?? path.join(import.meta.dirname, 'manifest.json')
+    args.manifestFile ?? path.join(import.meta.dirname, MANIFEST_FILE_NAME)
   process.exitCode = runIsolate({
     manifest: readManifest(manifestFile),
     suite: args.suite,
