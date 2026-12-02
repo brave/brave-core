@@ -7,7 +7,6 @@
 
 #include <memory>
 #include <string>
-#include <utility>
 
 #include "base/notreached.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
@@ -79,6 +78,31 @@ url::Origin GetPrecursorOriginIfOpaque(const url::Origin& origin) {
   return precursor_url.is_valid() ? url::Origin::Create(precursor_url) : origin;
 }
 
+// Main frames use the request URL's origin, unless it is opaque, in which case
+// the request initiator is used when there is one. Subframes and subresources
+// use the top frame origin. When there is no top frame origin they use the
+// request initiator, then the request URL's origin. An opaque top frame origin
+// without a precursor stays opaque.
+url::Origin GetFirstPartyOriginForAdblockRules(
+    const GURL& request_url,
+    blink::mojom::ResourceType resource_type,
+    const std::optional<url::Origin>& request_initiator,
+    const net::IsolationInfo* isolation_info) {
+  const url::Origin request_origin = url::Origin::Create(request_url);
+  if (resource_type == blink::mojom::ResourceType::kMainFrame) {
+    return GetPrecursorOriginIfOpaque(
+        request_origin.opaque() && request_initiator ? *request_initiator
+                                                     : request_origin);
+  }
+  // The initiator may be a subframe, but the first party is the top frame (or
+  // its precursor), so use the top frame origin when there is one.
+  if (isolation_info && isolation_info->top_frame_origin()) {
+    return GetPrecursorOriginIfOpaque(*isolation_info->top_frame_origin());
+  }
+  return GetPrecursorOriginIfOpaque(request_initiator ? *request_initiator
+                                                      : request_origin);
+}
+
 }  // namespace
 
 BraveRequestInfo::BraveRequestInfo() {
@@ -145,31 +169,16 @@ void BraveRequestInfo::set_request_initiator(
   request_initiator_ = value;
 }
 
-const std::optional<url::Origin>& BraveRequestInfo::top_frame_origin() const {
+const url::Origin& BraveRequestInfo::first_party_origin_for_adblock_rules()
+    const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  return top_frame_origin_;
+  return first_party_origin_for_adblock_rules_;
 }
 
-void BraveRequestInfo::set_top_frame_origin(std::optional<url::Origin> value) {
+void BraveRequestInfo::set_first_party_origin_for_adblock_rules(
+    const url::Origin& value) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  top_frame_origin_ = std::move(value);
-}
-
-url::Origin BraveRequestInfo::first_party_origin_for_adblock_rules() const {
-  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  url::Origin request_origin = url::Origin::Create(request_url_);
-  if (resource_type_ == blink::mojom::ResourceType::kMainFrame) {
-    return GetPrecursorOriginIfOpaque(
-        request_origin.opaque() && request_initiator_ ? *request_initiator_
-                                                      : request_origin);
-  }
-  // The initiator may be a subframe, but the first party is the top frame (or
-  // its precursor), so use the top frame origin when there is one.
-  if (top_frame_origin_) {
-    return GetPrecursorOriginIfOpaque(*top_frame_origin_);
-  }
-  return GetPrecursorOriginIfOpaque(request_initiator_ ? *request_initiator_
-                                                       : request_origin);
+  first_party_origin_for_adblock_rules_ = value;
 }
 
 bool BraveRequestInfo::internal_redirect() const {
@@ -541,8 +550,10 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
         isolation_info->network_anonymization_key());
     ctx->set_tab_origin(
         isolation_info->top_frame_origin().value_or(url::Origin()).GetURL());
-    ctx->set_top_frame_origin(isolation_info->top_frame_origin());
   }
+  ctx->set_first_party_origin_for_adblock_rules(
+      GetFirstPartyOriginForAdblockRules(request.url, ctx->resource_type(),
+                                         request_initiator, isolation_info));
   // TODO(iefremov): We still need this for WebSockets, currently
   // |AddChannelRequest| provides only old-fashioned |site_for_cookies|.
   // (See |BraveProxyingWebSocket|).
@@ -552,13 +563,6 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
     if (contents) {
       ctx->set_tab_origin(
           url::Origin::Create(contents->GetLastCommittedURL()).GetURL());
-    }
-  }
-  if (!ctx->top_frame_origin()) {
-    if (auto* render_frame_host = content::RenderFrameHost::FromFrameToken(
-            ctx->render_frame_token())) {
-      ctx->set_top_frame_origin(
-          render_frame_host->GetOutermostMainFrame()->GetLastCommittedOrigin());
     }
   }
   // Shared and service worker WebSockets have no frame, so fall back to the
