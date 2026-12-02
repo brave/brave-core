@@ -235,7 +235,7 @@ void WalletPanelHandler::OnPolkadotPayloadDecoded(
     GetPolkadotSignRequestDetailsCallback callback,
     brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded,
     const std::optional<std::string>& error) {
-  if (error.has_value()) {
+  if (error.has_value() || !decoded) {
     std::move(callback).Run(nullptr);
     return;
   }
