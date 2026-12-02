@@ -9,11 +9,14 @@
 #include <utility>
 #include <vector>
 
+#include "base/auto_reset.h"
 #include "base/check.h"
+#include "base/containers/map_util.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
 #include "components/sync/base/data_type.h"
 #include "components/sync/base/deletion_origin.h"
+#include "components/sync/model/conflict_resolution.h"
 #include "components/sync/model/data_type_local_change_processor.h"
 #include "components/sync/model/entity_change.h"
 #include "components/sync/model/metadata_batch.h"
@@ -58,9 +61,34 @@ std::optional<syncer::ModelError> BraveNewsSyncBridge::MergeFullSyncData(
     std::unique_ptr<syncer::MetadataChangeList> metadata_change_list,
     syncer::EntityChangeList entity_data) {
   CHECK(store_);
-  // TODO(https://github.com/brave/brave-browser/issues/23054): Apply the
-  // subscriptions from other devices. For now, only this device's are sent.
+  const SubscriptionMap local_subscriptions =
+      ReadSubscriptionsFromPrefs(*prefs_);
   auto batch = store_->CreateWriteBatch(std::move(metadata_change_list));
+
+  {
+    base::AutoReset<bool> applying_remote_changes(&applying_remote_changes_,
+                                                  true);
+    for (const auto& change : entity_data) {
+      const std::string& storage_key = change->storage_key();
+      const SubscriptionSpecifics& remote = GetSpecifics(change->data());
+
+      const SubscriptionSpecifics* local =
+          base::FindOrNull(local_subscriptions, storage_key);
+      // Keep the local version if this device changed it more recently; it is
+      // committed below, as it differs from what sync has.
+      if (!local || GetSubscriptionChangedAt(*local) <=
+                        GetSubscriptionChangedAt(remote)) {
+        if (!local || !AreSubscriptionsEqual(*local, remote)) {
+          WriteSubscriptionToPrefs(*prefs_, remote);
+        }
+      }
+      SetSyncedSubscription(storage_key, remote, *batch);
+    }
+    DeduplicateDirectFeeds(*prefs_);
+  }
+
+  // Sends subscriptions which only exist on this device, local versions which
+  // won and the results of deduplication.
   CommitDifferences(*batch);
   CommitWriteBatch(std::move(batch));
   return std::nullopt;
@@ -71,9 +99,40 @@ BraveNewsSyncBridge::ApplyIncrementalSyncChanges(
     std::unique_ptr<syncer::MetadataChangeList> metadata_change_list,
     syncer::EntityChangeList entity_changes) {
   CHECK(store_);
-  // TODO(https://github.com/brave/brave-browser/issues/23054): Apply changes
-  // from other devices. For now, only the metadata is persisted.
-  CommitWriteBatch(store_->CreateWriteBatch(std::move(metadata_change_list)));
+  auto batch = store_->CreateWriteBatch(std::move(metadata_change_list));
+
+  {
+    base::AutoReset<bool> applying_remote_changes(&applying_remote_changes_,
+                                                  true);
+    for (const auto& change : entity_changes) {
+      const std::string& storage_key = change->storage_key();
+      switch (change->type()) {
+        case syncer::EntityChange::ACTION_ADD:
+        case syncer::EntityChange::ACTION_UPDATE: {
+          const SubscriptionSpecifics& remote = GetSpecifics(change->data());
+          WriteSubscriptionToPrefs(*prefs_, remote);
+          SetSyncedSubscription(storage_key, remote, *batch);
+          break;
+        }
+        case syncer::EntityChange::ACTION_DELETE: {
+          // The subscription was removed on another device, or merged into
+          // a duplicate direct feed.
+          auto synced = synced_subscriptions_.find(storage_key);
+          if (synced != synced_subscriptions_.end()) {
+            RemoveSubscriptionFromPrefs(*prefs_, synced->second);
+            synced_subscriptions_.erase(synced);
+          }
+          batch->DeleteData(storage_key);
+          break;
+        }
+      }
+    }
+    DeduplicateDirectFeeds(*prefs_);
+  }
+
+  // Sends the results of deduplication, if any.
+  CommitDifferences(*batch);
+  CommitWriteBatch(std::move(batch));
   return std::nullopt;
 }
 
@@ -111,6 +170,26 @@ std::string BraveNewsSyncBridge::GetClientTag(
 std::string BraveNewsSyncBridge::GetStorageKey(
     const syncer::EntityData& entity_data) const {
   return GetSubscriptionStorageKey(GetSpecifics(entity_data));
+}
+
+syncer::ConflictResolution BraveNewsSyncBridge::ResolveConflict(
+    const std::string& storage_key,
+    const syncer::EntityData& remote_data) const {
+  SubscriptionMap subscriptions = ReadSubscriptionsFromPrefs(*prefs_);
+  const SubscriptionSpecifics* local =
+      base::FindOrNull(subscriptions, storage_key);
+  if (!local) {
+    // The local entry was removed.
+    return syncer::ConflictResolution::kUseRemote;
+  }
+  if (remote_data.is_deleted()) {
+    // Keep the local change rather than losing it to a remote deletion.
+    return syncer::ConflictResolution::kUseLocal;
+  }
+  return GetSubscriptionChangedAt(*local) >
+                 GetSubscriptionChangedAt(GetSpecifics(remote_data))
+             ? syncer::ConflictResolution::kUseLocal
+             : syncer::ConflictResolution::kUseRemote;
 }
 
 void BraveNewsSyncBridge::ApplyDisableSyncChanges(
@@ -227,7 +306,8 @@ void BraveNewsSyncBridge::OnCommit(
 }
 
 void BraveNewsSyncBridge::CommitLocalChanges() {
-  if (!store_ || !change_processor()->IsTrackingMetadata()) {
+  if (applying_remote_changes_ || !store_ ||
+      !change_processor()->IsTrackingMetadata()) {
     return;
   }
 
