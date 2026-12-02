@@ -17,8 +17,11 @@
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/tabs/brave_tab.h"
+#include "brave/browser/ui/views/tabs/brave_tab_container.h"
+#include "brave/browser/ui/views/tabs/brave_tab_strip.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
@@ -98,7 +101,8 @@ class DuplicateTabShimmerControllerBrowserTest : public InProcessBrowserTest {
   }
 
  private:
-  void OnShimmer(const std::vector<tabs::TabInterface*>& duplicates) {
+  void OnShimmer(tabs::TabInterface* source,
+                 const std::vector<tabs::TabInterface*>& duplicates) {
     reported_.push_back(duplicates);
   }
 
@@ -363,6 +367,84 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
   EXPECT_FALSE(tab_view_at(0)->IsDuplicateShimmerPlaying());
   EXPECT_TRUE(tab_view_at(1)->IsDuplicateShimmerPlaying());
   EXPECT_FALSE(tab_view_at(2)->IsDuplicateShimmerPlaying());
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
+                       DoesNotShimmerScrolledOutDuplicate) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      brave_tabs::kScrollableHorizontalTabStrip, true);
+  const GURL a = embedded_test_server()->GetURL("/title1.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));
+
+  auto* tab_strip = views::AsViewClass<BraveTabStrip>(
+      BraveBrowserView::GetBrowserViewForBrowser(browser())
+          ->horizontal_tab_strip_for_testing());
+  auto* container = views::AsViewClass<BraveTabContainer>(
+      tab_strip->GetTabContainerForTesting());
+  ASSERT_TRUE(container);
+
+  // New foreground tabs scroll the strip to the end, so keep adding them until
+  // the first tab is out of view. about:blank is never reported as a duplicate.
+  for (int i = 0; i < 100 && !tab_view_at(0)->GetVisibleBounds().IsEmpty();
+       ++i) {
+    chrome::AddTabAt(browser(), GURL(url::kAboutBlankURL), -1, true);
+    tab_strip->StopAnimating();
+    container->InvalidateLayout();
+    RunScheduledLayouts();
+  }
+  ASSERT_TRUE(tab_view_at(0)->GetVisibleBounds().IsEmpty());
+
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), a, WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+  EXPECT_FALSE(tab_view_at(0)->IsDuplicateShimmerPlaying());
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
+                       DoesNotShimmerSameTabAgainRightAway) {
+  const GURL a = embedded_test_server()->GetURL("/title1.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), a, WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+  ASSERT_TRUE(tab_view_at(0)->IsDuplicateShimmerPlaying());
+  tab_view_at(0)->duplicate_shimmer_animation_for_test().End();
+
+  // A third copy: the first tab was just highlighted for this page, the second
+  // one wasn't yet.
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), a, WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+  ASSERT_EQ(3, browser()->tab_strip_model()->count());
+  EXPECT_FALSE(tab_view_at(0)->IsDuplicateShimmerPlaying());
+  EXPECT_TRUE(tab_view_at(1)->IsDuplicateShimmerPlaying());
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
+                       ShimmersNearestDuplicateFirst) {
+  const GURL a = embedded_test_server()->GetURL("/title1.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), embedded_test_server()->GetURL("/title2.html"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+  // Duplicating a tab doesn't count as opening a duplicate, so this sets up
+  // two copies of |a| without highlighting either: [a, a, title2].
+  content::WebContents* copy = chrome::DuplicateTabAt(browser(), 0);
+  ASSERT_TRUE(copy);
+  ASSERT_TRUE(content::WaitForLoadStop(copy));
+  ASSERT_EQ(1, browser()->tab_strip_model()->GetIndexOfWebContents(copy));
+
+  // A new copy at the end: the second tab is nearest and plays right away; the
+  // first one follows shortly after.
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), a, WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+  ASSERT_EQ(4, browser()->tab_strip_model()->count());
+  ASSERT_EQ(3, browser()->tab_strip_model()->active_index());
+  EXPECT_TRUE(tab_view_at(1)->IsDuplicateShimmerPlaying());
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return tab_view_at(0)->IsDuplicateShimmerPlaying(); }));
 }
 
 IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,

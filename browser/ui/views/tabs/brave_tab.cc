@@ -45,7 +45,6 @@
 #include "ui/compositor/compositor.h"
 #include "ui/compositor/layer.h"
 #include "ui/compositor/paint_recorder.h"
-#include "ui/gfx/animation/tween.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/favicon_size.h"
@@ -86,9 +85,12 @@ constexpr float kDuplicateHighlightThickness = 1.5f;
 // Fraction of the outline covered by the light's fading tail.
 constexpr float kDuplicateHighlightTailFraction = 0.35f;
 constexpr int kDuplicateHighlightTailSegments = 16;
-// Fractions of the animation spent fading in and out.
-constexpr double kDuplicateHighlightFadeIn = 0.1;
-constexpr double kDuplicateHighlightFadeOut = 0.3;
+// How long the highlight takes to fade in and out, whatever its length, so it
+// looks the same on horizontal and vertical tabs.
+constexpr base::TimeDelta kDuplicateHighlightFadeInDuration =
+    base::Milliseconds(80);
+constexpr base::TimeDelta kDuplicateHighlightFadeOutDuration =
+    base::Milliseconds(300);
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 std::optional<containers::ContainerModel> GetContainerModelForTab(
@@ -291,7 +293,11 @@ void BraveTab::AnimationProgressed(const gfx::Animation* animation) {
 }
 
 void BraveTab::PlayDuplicateShimmer() {
-  duplicate_shimmer_animation_.Stop();
+  // A highlight that's already playing says the same thing; restarting it
+  // would make the light jump back to the start.
+  if (duplicate_shimmer_animation_.is_animating()) {
+    return;
+  }
   // Fixed for the whole animation so that it doesn't jump if the tab strip
   // orientation changes mid-way.
   duplicate_highlight_laps_ = GetDuplicateHighlightLaps();
@@ -320,10 +326,15 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
 
   // Fades in quickly, then fades out while the light finishes circling.
   const double value = duplicate_shimmer_animation_.GetCurrentValue();
-  const double envelope =
-      std::clamp(std::min(value / kDuplicateHighlightFadeIn,
-                          (1.0 - value) / kDuplicateHighlightFadeOut),
-                 0.0, 1.0);
+  const double duration_ms =
+      (kDuplicateHighlightLapDuration * duplicate_highlight_laps_)
+          .InMillisecondsF();
+  const double envelope = std::clamp(
+      std::min(value * duration_ms /
+                   kDuplicateHighlightFadeInDuration.InMillisecondsF(),
+               (1.0 - value) * duration_ms /
+                   kDuplicateHighlightFadeOutDuration.InMillisecondsF()),
+      0.0, 1.0);
   if (envelope <= 0) {
     return;
   }
@@ -367,11 +378,10 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
     return;
   }
 
-  // The head of the light travels around the outline, easing in and out over
-  // the whole animation, followed by a tail that fades to nothing.
-  const double laps =
-      gfx::Tween::CalculateValue(gfx::Tween::EASE_IN_OUT, value) *
-      duplicate_highlight_laps_;
+  // The head of the light travels around the outline at a constant speed,
+  // followed by a tail that fades to nothing. The envelope softens its start
+  // and end.
+  const double laps = value * duplicate_highlight_laps_;
   const float head = length * static_cast<float>(laps - std::floor(laps));
   const float tail_length = length * kDuplicateHighlightTailFraction;
 

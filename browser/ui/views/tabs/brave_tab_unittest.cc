@@ -208,6 +208,30 @@ TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
   EXPECT_FALSE(tab->IsDuplicateShimmerPlaying());
 }
 
+TEST_F(BraveTabTest, DuplicateHighlightDoesNotRestartWhilePlaying) {
+  // Tests default to zero-duration animations, which would end it right away.
+  gfx::ScopedAnimationDurationScaleMode normal_animations(
+      gfx::ScopedAnimationDurationScaleMode::NORMAL_DURATION);
+  FakeTabSlotController tab_slot_controller;
+  auto widget = CreateTestWidget(views::Widget::InitParams::CLIENT_OWNS_WIDGET);
+  auto* tab = widget->SetContentsView(
+      std::make_unique<BraveTab>(tabs::TabHandle(1), &tab_slot_controller));
+  tab->SetBoundsRect({0, 0, 240, 40});
+  views::test::RunScheduledLayout(tab);
+
+  auto& animation = tab->duplicate_shimmer_animation_for_test();
+  tab->PlayDuplicateShimmer();
+  animation.SetCurrentValue(0.5);
+
+  // Playing again mid-way keeps the light where it is.
+  tab->PlayDuplicateShimmer();
+  EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
+  EXPECT_DOUBLE_EQ(0.5, animation.GetCurrentValue());
+
+  animation.End();
+  EXPECT_FALSE(tab->IsDuplicateShimmerPlaying());
+}
+
 TEST_F(BraveTabTest, DuplicateHighlightFadesOutlineWithReducedMotion) {
   // Tests default to zero-duration animations, which would end it right away.
   gfx::ScopedAnimationDurationScaleMode normal_animations(

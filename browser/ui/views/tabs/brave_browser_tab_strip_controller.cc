@@ -6,15 +6,20 @@
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <memory>
 #include <optional>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
+#include "base/containers/flat_map.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "base/memory/weak_ptr.h"
+#include "base/task/sequenced_task_runner.h"
+#include "base/time/time.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -47,12 +52,45 @@
 #include "components/user_education/common/feature_promo/feature_promo_controller.h"
 #include "components/user_education/common/feature_promo/feature_promo_result.h"
 #include "components/user_education/common/help_bubble/help_bubble_params.h"
+#include "content/public/browser/web_contents.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
 #include "ui/base/interaction/element_tracker.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/events/event.h"
 #include "ui/views/interaction/element_tracker_views.h"
 #include "ui/views/view_utils.h"
+#include "url/gurl.h"
+
+namespace {
+
+// How long a tab isn't highlighted again as a duplicate of the same page.
+constexpr base::TimeDelta kDuplicateHighlightCooldown = base::Seconds(10);
+
+// Delay between the highlights of several duplicates, so they spread out from
+// the new page, capped so a long list doesn't trail on.
+constexpr base::TimeDelta kDuplicateHighlightStagger = base::Milliseconds(50);
+constexpr size_t kDuplicateHighlightMaxStaggerSteps = 4;
+
+// Plays the highlight on |tab_views| in order, the first one right away.
+void PlayDuplicateShimmers(
+    const std::vector<base::WeakPtr<BraveTab>>& tab_views) {
+  for (size_t i = 0; i < tab_views.size(); ++i) {
+    const base::TimeDelta delay =
+        kDuplicateHighlightStagger *
+        static_cast<int>(std::min(i, kDuplicateHighlightMaxStaggerSteps));
+    if (delay.is_zero()) {
+      if (tab_views[i]) {
+        tab_views[i]->PlayDuplicateShimmer();
+      }
+      continue;
+    }
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE,
+        base::BindOnce(&BraveTab::PlayDuplicateShimmer, tab_views[i]), delay);
+  }
+}
+
+}  // namespace
 
 BraveBrowserTabStripController::BraveBrowserTabStripController(
     TabStripModel* model,
@@ -74,34 +112,73 @@ BraveBrowserTabStripController::BraveBrowserTabStripController(
 BraveBrowserTabStripController::~BraveBrowserTabStripController() = default;
 
 void BraveBrowserTabStripController::ShimmerDuplicateTabs(
+    tabs::TabInterface* source,
     const std::vector<tabs::TabInterface*>& tabs) {
   if (!tabstrip_) {
     return;
   }
 
-  std::vector<BraveTab*> tab_views;
+  const base::TimeTicks now = base::TimeTicks::Now();
+  // Forget highlights old enough to be shown again, which also drops closed
+  // tabs.
+  base::EraseIf(recent_duplicate_highlights_, [now](const auto& entry) {
+    return now - entry.second.time >= kDuplicateHighlightCooldown;
+  });
+
+  const int source_index = model_->GetIndexOfTab(source);
+  std::vector<std::pair<int, BraveTab*>> nearby_views;
   for (tabs::TabInterface* tab : tabs) {
     const int index = model_->GetIndexOfTab(tab);
     if (index == TabStripModel::kNoTab || index >= tabstrip_->GetTabCount()) {
       continue;
     }
 
-    // Skip tabs the user can't see, e.g. in a collapsed group or tree.
+    // Skip tabs the user can't see, e.g. in a collapsed group or tree, or
+    // scrolled out of view.
     auto* tab_view = views::AsViewClass<BraveTab>(tabstrip_->tab_at(index));
-    if (!tab_view || !tab_view->IsDrawn() || tab_view->closing()) {
+    if (!tab_view || tab_view->closing() ||
+        tab_view->GetVisibleBounds().IsEmpty()) {
       continue;
     }
-    tab_views.push_back(tab_view);
+
+    // Skip tabs just highlighted for the same page.
+    content::WebContents* contents = tab->GetContents();
+    if (!contents) {
+      continue;
+    }
+    const GURL url = contents->GetLastCommittedURL().GetWithoutRef();
+    if (auto it = recent_duplicate_highlights_.find(tab->GetHandle());
+        it != recent_duplicate_highlights_.end() && it->second.url == url) {
+      continue;
+    }
+    recent_duplicate_highlights_.insert_or_assign(tab->GetHandle(),
+                                                  DuplicateHighlight{url, now});
+
+    const int distance = source_index == TabStripModel::kNoTab
+                             ? 0
+                             : std::abs(index - source_index);
+    nearby_views.emplace_back(distance, tab_view);
   }
-  if (tab_views.empty()) {
+  if (nearby_views.empty()) {
     return;
+  }
+
+  // Nearest to the new page first, so the highlight spreads out from it.
+  std::stable_sort(
+      nearby_views.begin(), nearby_views.end(),
+      [](const auto& a, const auto& b) { return a.first < b.first; });
+  std::vector<BraveTab*> tab_views;
+  for (const auto& nearby : nearby_views) {
+    tab_views.push_back(nearby.second);
   }
 
   if (brave_tabs::IsDuplicateTabShimmerEnabled(
           GetBrowserWindowInterface()->GetProfile()->GetPrefs())) {
+    std::vector<base::WeakPtr<BraveTab>> weak_tab_views;
     for (BraveTab* tab_view : tab_views) {
-      tab_view->PlayDuplicateShimmer();
+      weak_tab_views.push_back(tab_view->GetWeakPtr());
     }
+    PlayDuplicateShimmers(weak_tab_views);
     return;
   }
 
@@ -146,11 +223,7 @@ void BraveBrowserTabStripController::MaybeShowDuplicateTabHighlightPromo(
           }
           return;
         }
-        for (const auto& tab_view : tab_views) {
-          if (tab_view) {
-            tab_view->PlayDuplicateShimmer();
-          }
-        }
+        PlayDuplicateShimmers(tab_views);
       },
       anchor->GetWeakPtr(), std::move(weak_tab_views));
   params.close_callback = base::BindOnce(

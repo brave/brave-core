@@ -10,13 +10,16 @@
 #include <optional>
 #include <vector>
 
+#include "base/containers/flat_map.h"
+#include "base/time/time.h"
 #include "chrome/browser/ui/views/tabs/browser_tab_strip_controller.h"
+#include "components/tabs/public/tab_interface.h"
+#include "url/gurl.h"
 
 class BraveTab;
 class DuplicateTabShimmerController;
 
 namespace tabs {
-class TabInterface;
 class TreeTabNode;
 }  // namespace tabs
 
@@ -90,9 +93,10 @@ class BraveBrowserTabStripController : public BrowserTabStripController {
 
   void ExpandAllCollapsedAncestors(const tree_tab::TreeTabNodeId& id);
 
-  // Plays the duplicate shimmer on the visible views of |tabs|, or, while it's
-  // turned off, offers to turn it on.
-  void ShimmerDuplicateTabs(const std::vector<tabs::TabInterface*>& tabs);
+  // Plays the duplicate shimmer on the visible views of |tabs|, spreading out
+  // from |source|, or, while it's turned off, offers to turn it on.
+  void ShimmerDuplicateTabs(tabs::TabInterface* source,
+                            const std::vector<tabs::TabInterface*>& tabs);
 
   // Shows the promo offering to turn on duplicate tab highlighting, anchored to
   // the first of |tab_views|, unless it was already shown and dismissed.
@@ -101,6 +105,15 @@ class BraveBrowserTabStripController : public BrowserTabStripController {
 
   std::unique_ptr<DuplicateTabShimmerController>
       duplicate_tab_shimmer_controller_;
+
+  // When each tab was last highlighted as a duplicate, and of which page, so it
+  // isn't highlighted again for the same page right away.
+  struct DuplicateHighlight {
+    GURL url;
+    base::TimeTicks time;
+  };
+  base::flat_map<tabs::TabHandle, DuplicateHighlight>
+      recent_duplicate_highlights_;
 
   // Set to the resolved model index right after SelectTab() expands a
   // tree-tab parent's subtree selection on a mouse press, and consumed (read
