@@ -11,7 +11,6 @@
 
 #include "base/check.h"
 #include "base/containers/span.h"
-#include "base/memory/unsafe_shared_memory_region.h"
 #include "base/numerics/checked_math.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -484,21 +483,13 @@ void ZCashCompleteTransactionTask::OnCoreTransactionBuilt(
     return;
   }
 
-  // The spending key goes to the core in a region of its own, so the core can
-  // wipe it (see zcash_core.mojom).
-  base::UnsafeSharedMemoryRegion sk_region;
+  base::span<const uint8_t> orchard_sk;
   if (signing->orchard_sk) {
-    sk_region = base::UnsafeSharedMemoryRegion::Create(kOrchardSpendingKeySize);
-    sk_mapping_ = sk_region.Map();
-    if (!sk_mapping_.IsValid()) {
-      Fail();
-      return;
-    }
-    sk_mapping_.GetMemoryAsSpan<uint8_t>().copy_from(*signing->orchard_sk);
+    orchard_sk = *signing->orchard_sk;
   }
   core_client_->Finalize(
       std::move(transaction->proven_tx),
-      std::move(signing->transparent_signatures), std::move(sk_region),
+      std::move(signing->transparent_signatures), orchard_sk,
       base::BindOnce(&ZCashCompleteTransactionTask::OnCoreTransactionFinalized,
                      weak_ptr_factory_.GetWeakPtr()));
 }
@@ -506,18 +497,6 @@ void ZCashCompleteTransactionTask::OnCoreTransactionBuilt(
 void ZCashCompleteTransactionTask::OnCoreTransactionFinalized(
     mojom::ZCashCoreExtractedTransactionPtr transaction,
     const std::optional<std::string>& error) {
-  if (sk_mapping_.IsValid()) {
-    auto sk = sk_mapping_.GetMemoryAsSpan<uint8_t>();
-    const bool wiped =
-        std::ranges::all_of(sk, [](uint8_t b) { return b == 0; });
-    crypto::SecureZeroBuffer(sk);
-    sk_mapping_ = base::WritableSharedMemoryMapping();
-    if (!wiped) {
-      LOG(ERROR) << "ZCash core did not wipe the spending key";
-      Fail();
-      return;
-    }
-  }
   if (!transaction) {
     OnTransactionFinalized(base::unexpected(error.value_or(std::string())));
     return;

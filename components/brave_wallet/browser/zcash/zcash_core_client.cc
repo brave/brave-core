@@ -5,6 +5,8 @@
 
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
 
+#include <algorithm>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -12,9 +14,13 @@
 #include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
+#include "base/logging.h"
+#include "base/memory/shared_memory_mapping.h"
 #include "base/memory/unsafe_shared_memory_region.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
+#include "crypto/secure_util.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
+#include "mojo/public/cpp/bindings/message.h"
 
 namespace brave_wallet {
 
@@ -23,6 +29,92 @@ namespace {
 std::optional<std::string> UnavailableError() {
   return std::string(ZCashCoreClient::kCoreUnavailableError);
 }
+
+// A secret shared with the core. The region goes to the core; the mapping
+// stays here to check the core zeroed it.
+struct SharedSecret {
+  base::UnsafeSharedMemoryRegion region;
+  base::WritableSharedMemoryMapping mapping;
+};
+
+std::optional<SharedSecret> ShareSecret(base::span<const uint8_t> secret) {
+  SharedSecret shared;
+  shared.region = base::UnsafeSharedMemoryRegion::Create(secret.size());
+  shared.mapping = shared.region.Map();
+  if (!shared.mapping.IsValid()) {
+    return std::nullopt;
+  }
+  shared.mapping.GetMemoryAsSpan<uint8_t>().copy_from(secret);
+  return shared;
+}
+
+// Wipes this side of the secret; returns whether the core had zeroed it.
+bool WipeSecret(base::WritableSharedMemoryMapping mapping) {
+  if (!mapping.IsValid()) {
+    return true;
+  }
+  auto bytes = mapping.GetMemoryAsSpan<uint8_t>();
+  const bool wiped =
+      std::ranges::all_of(bytes, [](uint8_t byte) { return byte == 0; });
+  crypto::SecureZeroBuffer(bytes);
+  return wiped;
+}
+
+// Reply to a call carrying a secret. Checks the secret was wiped before
+// passing the reply on; if the reply never comes (host lost, call dropped)
+// it wipes this side and replies with `kCoreUnavailableError`.
+template <typename Result>
+class SecretReply {
+ public:
+  using Callback =
+      base::OnceCallback<void(Result, const std::optional<std::string>&)>;
+
+  SecretReply(base::WritableSharedMemoryMapping mapping,
+              Callback callback,
+              base::OnceClosure on_not_wiped)
+      : mapping_(std::move(mapping)),
+        callback_(std::move(callback)),
+        on_not_wiped_(std::move(on_not_wiped)) {}
+  SecretReply(const SecretReply&) = delete;
+  SecretReply& operator=(const SecretReply&) = delete;
+  ~SecretReply() {
+    if (callback_) {
+      WipeSecret(std::move(mapping_));
+      std::move(callback_).Run(Result(), UnavailableError());
+    }
+  }
+
+  static Callback Wrap(base::WritableSharedMemoryMapping mapping,
+                       Callback callback,
+                       base::OnceClosure on_not_wiped) {
+    return base::BindOnce(
+        &SecretReply::Run,
+        std::make_unique<SecretReply>(std::move(mapping), std::move(callback),
+                                      std::move(on_not_wiped)));
+  }
+
+ private:
+  static void Run(std::unique_ptr<SecretReply> reply,
+                  Result result,
+                  const std::optional<std::string>& error) {
+    auto callback = std::move(reply->callback_);
+    if (!WipeSecret(std::move(reply->mapping_))) {
+      LOG(ERROR) << ZCashCoreClient::kSecretNotWipedError;
+      if (mojo::IsInMessageDispatch()) {
+        mojo::ReportBadMessage(ZCashCoreClient::kSecretNotWipedError);
+      }
+      std::move(reply->on_not_wiped_).Run();
+      std::move(callback).Run(
+          Result(), std::string(ZCashCoreClient::kSecretNotWipedError));
+      return;
+    }
+    std::move(callback).Run(std::move(result), error);
+  }
+
+  base::WritableSharedMemoryMapping mapping_;
+  Callback callback_;
+  base::OnceClosure on_not_wiped_;
+};
 
 }  // namespace
 
@@ -140,6 +232,11 @@ void ZCashCoreClient::OnIdle() {
   }
 }
 
+void ZCashCoreClient::OnSecretNotWiped() {
+  // Drop the renderer and whatever it kept; the next call relaunches.
+  Stop();
+}
+
 void ZCashCoreClient::Stop() {
   launching_ = false;
   launch_timer_.Stop();
@@ -199,8 +296,28 @@ void ZCashCoreClient::CreateProvenTransaction(
 void ZCashCoreClient::Finalize(
     std::vector<uint8_t> proven_tx,
     std::vector<std::vector<uint8_t>> transparent_signatures,
-    base::UnsafeSharedMemoryRegion orchard_sk,
+    base::span<const uint8_t> orchard_sk,
     mojom::ZCashCore::FinalizeCallback callback) {
+  std::optional<SharedSecret> secret;
+  if (!orchard_sk.empty()) {
+    secret = ShareSecret(orchard_sk);
+    if (!secret) {
+      std::move(callback).Run(nullptr, UnavailableError());
+      return;
+    }
+  }
+  base::UnsafeSharedMemoryRegion region;
+  base::WritableSharedMemoryMapping mapping;
+  if (secret) {
+    region = std::move(secret->region);
+    mapping = std::move(secret->mapping);
+  }
+  auto reply = SecretReply<mojom::ZCashCoreExtractedTransactionPtr>::Wrap(
+      std::move(mapping),
+      TrackCall(std::move(callback), mojom::ZCashCoreExtractedTransactionPtr(),
+                UnavailableError()),
+      base::BindOnce(&ZCashCoreClient::OnSecretNotWiped,
+                     weak_ptr_factory_.GetWeakPtr()));
   Run(base::BindOnce(
       [](std::vector<uint8_t> proven_tx,
          std::vector<std::vector<uint8_t>> transparent_signatures,
@@ -210,17 +327,26 @@ void ZCashCoreClient::Finalize(
                        std::move(orchard_sk), std::move(callback));
       },
       std::move(proven_tx), std::move(transparent_signatures),
-      std::move(orchard_sk),
-      TrackCall(std::move(callback), mojom::ZCashCoreExtractedTransactionPtr(),
-                UnavailableError())));
+      std::move(region), std::move(reply)));
 }
 
 void ZCashCoreClient::DeriveOrchardAccounts(
-    base::UnsafeSharedMemoryRegion seed,
-    uint32_t seed_size,
+    base::span<const uint8_t> seed,
     bool testnet,
     std::vector<uint32_t> accounts,
     mojom::ZCashCore::DeriveOrchardAccountsCallback callback) {
+  using Keys =
+      std::optional<std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>>;
+  auto secret = ShareSecret(seed);
+  if (seed.empty() || !secret) {
+    std::move(callback).Run(Keys(), UnavailableError());
+    return;
+  }
+  auto reply = SecretReply<Keys>::Wrap(
+      std::move(secret->mapping),
+      TrackCall(std::move(callback), Keys(), UnavailableError()),
+      base::BindOnce(&ZCashCoreClient::OnSecretNotWiped,
+                     weak_ptr_factory_.GetWeakPtr()));
   Run(base::BindOnce(
       [](base::UnsafeSharedMemoryRegion seed, uint32_t seed_size, bool testnet,
          std::vector<uint32_t> accounts,
@@ -229,11 +355,8 @@ void ZCashCoreClient::DeriveOrchardAccounts(
         core->DeriveOrchardAccounts(std::move(seed), seed_size, testnet,
                                     std::move(accounts), std::move(callback));
       },
-      std::move(seed), seed_size, testnet, std::move(accounts),
-      TrackCall(
-          std::move(callback),
-          std::optional<std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>>(),
-          UnavailableError())));
+      std::move(secret->region), static_cast<uint32_t>(seed.size()), testnet,
+      std::move(accounts), std::move(reply)));
 }
 
 void ZCashCoreClient::DecodeActions(

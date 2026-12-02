@@ -57,6 +57,31 @@ function checkWiped<T>(result: { value: T; secretWiped: boolean }): T {
   return result.value
 }
 
+// Whether `pattern` occurs anywhere in the core's linear memory. Scanned
+// here so the pattern itself never enters that memory.
+function memoryContains(pattern: number[]): boolean {
+  const memory = new Uint8Array(
+    (core.wasm_memory() as WebAssembly.Memory).buffer,
+  )
+  if (pattern.length === 0) {
+    return false
+  }
+  for (
+    let i = memory.indexOf(pattern[0]);
+    i !== -1 && i + pattern.length <= memory.length;
+    i = memory.indexOf(pattern[0], i + 1)
+  ) {
+    let j = 1
+    while (j < pattern.length && memory[i + j] === pattern[j]) {
+      ++j
+    }
+    if (j === pattern.length) {
+      return true
+    }
+  }
+  return false
+}
+
 const handlers: Record<string, (id: number, ...args: any[]) => unknown> = {
   warmup: () => core.warmup(),
   calculateFee: (_id, shape) => core.calculate_fee(shape),
@@ -85,6 +110,7 @@ const handlers: Record<string, (id: number, ...args: any[]) => unknown> = {
     core.tree_witness(tree, position, checkpoint),
   treeTruncate: (_id, tree, checkpoint: number) =>
     core.tree_truncate(tree, checkpoint),
+  memoryContainsForTesting: (_id, pattern: number[]) => memoryContains(pattern),
 }
 
 self.onmessage = (event: MessageEvent) => {

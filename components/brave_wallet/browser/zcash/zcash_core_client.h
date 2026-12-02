@@ -7,10 +7,11 @@
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_CORE_CLIENT_H_
 
 #include <memory>
+#include <optional>
 #include <vector>
 
+#include "base/containers/span.h"
 #include "base/functional/callback.h"
-#include "base/memory/unsafe_shared_memory_region.h"
 #include "base/memory/weak_ptr.h"
 #include "base/sequence_checker.h"
 #include "base/timer/timer.h"
@@ -34,6 +35,7 @@ class ZCashCoreClient {
       mojo::PendingReceiver<mojom::ZCashShardStore>)>;
 
   static constexpr char kCoreUnavailableError[] = "ZCash core unavailable";
+  static constexpr char kSecretNotWipedError[] = "ZCash core kept a secret";
   static constexpr base::TimeDelta kLaunchTimeout = base::Seconds(60);
   static constexpr base::TimeDelta kIdleTimeout = base::Minutes(10);
 
@@ -57,14 +59,17 @@ class ZCashCoreClient {
   void CreateProvenTransaction(
       mojom::ZCashCoreTxRequestPtr request,
       mojom::ZCashCore::CreateProvenTransactionCallback callback);
-  // `orchard_sk` may be invalid when no shielded notes are spent.
+  // Secrets (`orchard_sk`, `seed`) go to the core in a shared memory region
+  // of their own, which the core must zero before replying. If it did not,
+  // the reply is dropped for kSecretNotWipedError, the message is reported as
+  // bad and the host is restarted. `orchard_sk` is empty when no shielded
+  // notes are spent.
   void Finalize(std::vector<uint8_t> proven_tx,
                 std::vector<std::vector<uint8_t>> transparent_signatures,
-                base::UnsafeSharedMemoryRegion orchard_sk,
+                base::span<const uint8_t> orchard_sk,
                 mojom::ZCashCore::FinalizeCallback callback);
   void DeriveOrchardAccounts(
-      base::UnsafeSharedMemoryRegion seed,
-      uint32_t seed_size,
+      base::span<const uint8_t> seed,
       bool testnet,
       std::vector<uint32_t> accounts,
       mojom::ZCashCore::DeriveOrchardAccountsCallback callback);
@@ -97,6 +102,9 @@ class ZCashCoreClient {
   void OnCallDone();
   void OnIdle();
   void Stop();
+
+  // Called when the core replied without wiping a secret.
+  void OnSecretNotWiped();
 
   // Counts the call as in flight until `callback` runs; if it is dropped
   // (host lost) it runs with `defaults`.

@@ -14,7 +14,6 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
-#include "base/memory/shared_memory_mapping.h"
 #include "base/memory/weak_ptr.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_storage/orchard_storage.h"
@@ -136,9 +135,6 @@ class ZCashCompleteTransactionTask {
   std::optional<uint32_t> consensus_branch_id_;
   std::optional<uint32_t> chain_tip_height_;
   std::map<OrchardPool, PoolState> pool_states_;
-  // Our side of the region holding the spending key handed to the wasm core;
-  // checked to be wiped by the core when it replies.
-  base::WritableSharedMemoryMapping sk_mapping_;
 
   base::WeakPtrFactory<ZCashCompleteTransactionTask> weak_ptr_factory_{this};
 };

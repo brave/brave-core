@@ -26,6 +26,7 @@ use wasm_bindgen::prelude::*;
 use zcash_wallet_core::keys::OrchardExtendedSpendingKey;
 use zcash_wallet_core::store::BackendShardStore;
 use zcash_wallet_core::{decode, fees, propose, tree, tx_builder, Error};
+use zeroize::Zeroize;
 
 use crate::shard_store::JsShardStoreBackend;
 
@@ -96,8 +97,8 @@ pub fn propose(request: JsValue) -> Result<JsValue, JsError> {
 pub fn create_proven_transaction(request: JsValue) -> Result<JsValue, JsError> {
     let request: dto::TxRequest = from_js(request)?;
     let request = tx_builder::TxRequest::try_from(&request).map_err(js_error)?;
-    let proven = tx_builder::create_proven_transaction(&request, OsRng::default())
-        .map_err(js_error)?;
+    let proven =
+        tx_builder::create_proven_transaction(&request, OsRng::default()).map_err(js_error)?;
     to_js(&dto::ProvenTransaction {
         transparent_sighashes: proven
             .transparent_sighashes()
@@ -128,9 +129,8 @@ pub fn finalize_with_secret(
         };
         let sk = zeroize::Zeroizing::new(sk);
         let proven = tx_builder::ProvenTransaction::from_bytes(proven_tx).map_err(js_error)?;
-        let tx = proven
-            .finalize(&signatures, (*sk).as_ref(), OsRng::default())
-            .map_err(js_error)?;
+        let tx =
+            proven.finalize(&signatures, (*sk).as_ref(), OsRng::default()).map_err(js_error)?;
         Ok(dto::ExtractedTransaction { raw_tx: tx.raw_tx, txid: tx.txid.to_vec() })
     })();
     drop(secret);
@@ -165,7 +165,13 @@ pub fn derive_orchard_accounts_with_secret(
             .collect::<Result<Vec<_>, JsError>>()
     })();
     drop(seed);
-    to_js(&secret::WithWipe { value: result?, secret_wiped: secret::is_wiped() })
+    let mut keys = result?;
+    let js = to_js(&secret::WithWipe { value: &keys, secret_wiped: secret::is_wiped() });
+    // The spending keys now live in the JS reply only.
+    for key in &mut keys {
+        key.spending_key.zeroize();
+    }
+    js
 }
 
 #[wasm_bindgen]
@@ -179,14 +185,17 @@ pub fn decode_actions(request: JsValue) -> Result<JsValue, JsError> {
         .map(decode::CompactActionInput::try_from)
         .collect::<Result<Vec<_>, _>>()
         .map_err(js_error)?;
-    let result = decode::decode_actions(pool, &fvk, request.tree_size, &actions).map_err(js_error)?;
+    let result =
+        decode::decode_actions(pool, &fvk, request.tree_size, &actions).map_err(js_error)?;
     to_js(&dto::DecodeResult {
         notes: result.notes.iter().map(Into::into).collect(),
         commitments: result.commitments.iter().map(Into::into).collect(),
     })
 }
 
-fn open_tree(tree_id: JsValue) -> tree::OrchardTree<BackendShardStore<JsShardStoreBackend, { tree::SHARD_HEIGHT }>> {
+fn open_tree(
+    tree_id: JsValue,
+) -> tree::OrchardTree<BackendShardStore<JsShardStoreBackend, { tree::SHARD_HEIGHT }>> {
     tree::new_tree(BackendShardStore::new(JsShardStoreBackend::new(tree_id)), tree::PRUNING_DEPTH)
 }
 

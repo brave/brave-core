@@ -12,7 +12,11 @@ import {
   ZCashCoreReceiver,
   ZCashShardStoreRemote,
 } from 'gen/brave/components/brave_wallet/common/zcash_core.mojom.m.js'
-import { ChannelHost, ChannelRequest, createChannelBuffer } from './sync_channel'
+import {
+  ChannelHost,
+  ChannelRequest,
+  createChannelBuffer,
+} from './sync_channel'
 import type { WorkerMessage } from './zcash_core_worker'
 
 type Pending = {
@@ -22,7 +26,10 @@ type Pending = {
 
 // A shared memory region holding a secret, as received over mojo.
 type SecretRegion = {
-  handle: { mapBuffer: (offset: number, size: number) => any; close: () => void }
+  handle: {
+    mapBuffer: (offset: number, size: number) => any
+    close: () => void
+  }
   size: number
 }
 
@@ -226,7 +233,8 @@ async function serveShardStore(
   throw new Error(`unknown storage op ${request.op}`)
 }
 
-const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e))
+const errorMessage = (e: unknown) =>
+  e instanceof Error ? e.message : String(e)
 
 // ZCashCore implementation: every reply is `{<value>, error}`.
 class ZCashCoreImpl {
@@ -268,7 +276,9 @@ class ZCashCoreImpl {
     transparentSignatures: number[][],
     orchardSk: { buffer: SecretRegion['handle'] } | null,
   ) {
-    const secret = orchardSk ? { handle: orchardSk.buffer, size: 32 } : undefined
+    const secret = orchardSk
+      ? { handle: orchardSk.buffer, size: 32 }
+      : undefined
     return this.reply(
       'transaction',
       'finalize',
@@ -283,12 +293,10 @@ class ZCashCoreImpl {
     testnet: boolean,
     accounts: number[],
   ) {
-    return this.reply(
-      'keys',
-      'deriveOrchardAccounts',
-      [testnet, accounts],
-      { handle: seed.buffer, size: seedSize },
-    )
+    return this.reply('keys', 'deriveOrchardAccounts', [testnet, accounts], {
+      handle: seed.buffer,
+      size: seedSize,
+    })
   }
 
   decodeActions(request: unknown) {
@@ -323,6 +331,11 @@ async function main() {
   const shardStoreReceiver = shardStore.$.bindNewPipeAndPassReceiver()
   const worker = new CoreWorker(shardStore)
   await worker.whenReady()
+
+  // For browser tests checking that secrets do not linger in the core.
+  ;(globalThis as any).zcashCoreMemoryContainsForTesting = (
+    pattern: number[],
+  ) => worker.call('memoryContainsForTesting', [pattern])
 
   const receiver = new ZCashCoreReceiver(new ZCashCoreImpl(worker) as any)
   ZCashCoreHost.getRemote().bindCore(

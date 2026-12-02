@@ -211,14 +211,12 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, CalculateFee) {
   EXPECT_TRUE(client()->IsBoundForTesting());
 }
 
-// The seed crosses into the page in shared memory, is wiped there and the
+// The seed crosses into the page in shared memory, is wiped there (the client
+// fails the call otherwise) and does not linger in the core's memory; the
 // derived keys match zcash-test-vectors.
 IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, DeriveOrchardAccounts) {
   ASSERT_TRUE(client());
-  auto region = base::UnsafeSharedMemoryRegion::Create(32);
-  ASSERT_TRUE(region.IsValid());
-  auto mapping = region.Map();
-  auto seed = mapping.GetMemoryAsSpan<uint8_t>();
+  std::array<uint8_t, 32> seed;
   for (size_t i = 0; i < seed.size(); ++i) {
     seed[i] = static_cast<uint8_t>(i);
   }
@@ -227,8 +225,8 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, DeriveOrchardAccounts) {
       std::optional<std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>>,
       const std::optional<std::string>&>
       keys;
-  client()->DeriveOrchardAccounts(std::move(region), 32, /*testnet=*/false,
-                                  {0, 1}, keys.GetCallback());
+  client()->DeriveOrchardAccounts(seed, /*testnet=*/false, {0, 1},
+                                  keys.GetCallback());
   ASSERT_EQ(keys.Get<1>(), std::nullopt);
   const auto& accounts = keys.Get<0>();
   ASSERT_TRUE(accounts);
@@ -237,9 +235,22 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, DeriveOrchardAccounts) {
             "7648764a4567b7165410bc31");
   EXPECT_EQ(accounts->at(0)->spending_key.size(), 32u);
 
-  for (uint8_t byte : seed) {
-    EXPECT_EQ(byte, 0) << "seed not wiped by the page";
-  }
+  auto memory_contains = [&](base::span<const uint8_t> bytes) {
+    base::ListValue pattern;
+    for (uint8_t byte : bytes) {
+      pattern.Append(byte);
+    }
+    return content::EvalJs(
+               host_web_contents(),
+               content::JsReplace("zcashCoreMemoryContainsForTesting($1)",
+                                  std::move(pattern)))
+        .ExtractBool();
+  };
+  // The probe itself works: it finds a message from the core's data segment
+  // (secret.rs).
+  EXPECT_TRUE(
+      memory_contains(base::byte_span_from_cstring("secret too large")));
+  EXPECT_FALSE(memory_contains(seed)) << "seed left in the core's memory";
 }
 
 // A killed renderer fails nothing pending forever: the next call relaunches.
@@ -353,8 +364,8 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, TransparentTransaction) {
   ASSERT_TRUE(signature);
 
   ExtractedFuture extracted;
-  client()->Finalize(proven.Get<0>()->proven_tx, {*signature},
-                     base::UnsafeSharedMemoryRegion(), extracted.GetCallback());
+  client()->Finalize(proven.Get<0>()->proven_tx, {*signature}, {},
+                     extracted.GetCallback());
   ASSERT_EQ(extracted.Get<1>(), std::nullopt);
   auto tx = FromMojomExtractedTransaction(*extracted.Get<0>());
   ASSERT_TRUE(tx);
@@ -371,8 +382,7 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, TransparentTransaction) {
   auto tampered = proven.Get<0>()->proven_tx;
   tampered[0] ^= 1;
   ExtractedFuture rejected;
-  client()->Finalize(tampered, {*signature}, base::UnsafeSharedMemoryRegion(),
-                     rejected.GetCallback());
+  client()->Finalize(tampered, {*signature}, {}, rejected.GetCallback());
   EXPECT_FALSE(rejected.Get<0>());
   EXPECT_TRUE(rejected.Get<1>());
 }
@@ -409,26 +419,20 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest,
   ASSERT_TRUE(proven.Get<0>());
   EXPECT_TRUE(proven.Get<0>()->transparent_sighashes.empty());
 
-  auto region = base::UnsafeSharedMemoryRegion::Create(kOrchardSpendingKeySize);
-  auto mapping = region.Map();
-  mapping.GetMemoryAsSpan<uint8_t>().copy_from(
-      FromHex<kOrchardSpendingKeySize>(td::kV6OrchardToTransparentSk));
-
+  // The client fails the call unless the page wiped the key.
+  const auto sk =
+      FromHex<kOrchardSpendingKeySize>(td::kV6OrchardToTransparentSk);
   ExtractedFuture extracted;
-  client()->Finalize(proven.Get<0>()->proven_tx, {}, std::move(region),
+  client()->Finalize(proven.Get<0>()->proven_tx, {}, sk,
                      extracted.GetCallback());
   ASSERT_EQ(extracted.Get<1>(), std::nullopt);
   auto tx = FromMojomExtractedTransaction(*extracted.Get<0>());
   ASSERT_TRUE(tx);
   EXPECT_EQ("", orchard::VerifyZCashTransactionForTesting(tx->raw_tx, {}));
-  for (uint8_t byte : mapping.GetMemoryAsSpan<uint8_t>()) {
-    EXPECT_EQ(byte, 0) << "spending key not wiped by the page";
-  }
 
   // Without the key the shielded spends can't be signed.
   ExtractedFuture unsigned_tx;
-  client()->Finalize(proven.Get<0>()->proven_tx, {},
-                     base::UnsafeSharedMemoryRegion(),
+  client()->Finalize(proven.Get<0>()->proven_tx, {}, {},
                      unsigned_tx.GetCallback());
   EXPECT_FALSE(unsigned_tx.Get<0>());
   EXPECT_TRUE(unsigned_tx.Get<1>());
@@ -474,8 +478,8 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest,
   ASSERT_TRUE(signature);
 
   ExtractedFuture extracted;
-  client()->Finalize(proven.Get<0>()->proven_tx, {*signature},
-                     base::UnsafeSharedMemoryRegion(), extracted.GetCallback());
+  client()->Finalize(proven.Get<0>()->proven_tx, {*signature}, {},
+                     extracted.GetCallback());
   ASSERT_EQ(extracted.Get<1>(), std::nullopt);
   auto tx = FromMojomExtractedTransaction(*extracted.Get<0>());
   ASSERT_TRUE(tx);
@@ -680,15 +684,12 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreIronwoodBrowserTest, DecodeMatchesNative) {
       "comic else degree",
       "");
   ASSERT_TRUE(seed);
-  auto region = base::UnsafeSharedMemoryRegion::Create(seed->size());
-  auto mapping = region.Map();
-  mapping.GetMemoryAsSpan<uint8_t>().copy_from(*seed);
   base::test::TestFuture<
       std::optional<std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>>,
       const std::optional<std::string>&>
       keys;
-  client()->DeriveOrchardAccounts(std::move(region), seed->size(),
-                                  /*testnet=*/true, {0}, keys.GetCallback());
+  client()->DeriveOrchardAccounts(*seed, /*testnet=*/true, {0},
+                                  keys.GetCallback());
   ASSERT_TRUE(keys.Get<0>());
   OrchardFullViewKey fvk;
   base::span(fvk).copy_from(keys.Get<0>()->at(0)->fvk);

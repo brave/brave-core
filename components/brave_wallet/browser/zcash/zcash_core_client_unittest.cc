@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -16,6 +17,7 @@
 #include "base/test/test_future.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
 #include "mojo/public/cpp/bindings/receiver.h"
+#include "mojo/public/cpp/test_support/test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace brave_wallet {
@@ -52,7 +54,17 @@ class FakeZCashCore : public mojom::ZCashCore {
                              uint32_t seed_size,
                              bool testnet,
                              const std::vector<uint32_t>& accounts,
-                             DeriveOrchardAccountsCallback callback) override {}
+                             DeriveOrchardAccountsCallback callback) override {
+    auto mapping = seed.Map();
+    ASSERT_TRUE(mapping.IsValid());
+    auto bytes = mapping.GetMemoryAsSpan<uint8_t>();
+    received_seed.assign(bytes.begin(), bytes.end());
+    if (wipe_secrets) {
+      std::ranges::fill(bytes, 0);
+    }
+    std::move(callback).Run(
+        std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>(), std::nullopt);
+  }
   void DecodeActions(mojom::ZCashCoreDecodeRequestPtr request,
                      DecodeActionsCallback callback) override {}
   void TreeInsert(mojom::ZCashCoreTreeIdPtr tree,
@@ -67,6 +79,8 @@ class FakeZCashCore : public mojom::ZCashCore {
                     TreeTruncateCallback callback) override {}
 
   int warmups = 0;
+  bool wipe_secrets = true;
+  std::vector<uint8_t> received_seed;
   ProposeCallback held_propose;
   base::OnceClosure on_propose;
 };
@@ -192,6 +206,38 @@ TEST_F(ZCashCoreClientTest, LostHostRepliesWithErrorAndRelaunches) {
   EXPECT_EQ(launcher_->launches, 2);
   launcher_->Bind();
   EXPECT_EQ(fee.Get<0>(), 1u);
+}
+
+using KeysFuture = base::test::TestFuture<
+    std::optional<std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>>,
+    const std::optional<std::string>&>;
+
+TEST_F(ZCashCoreClientTest, SecretWipedByCore) {
+  const std::vector<uint8_t> seed(64, 7);
+  KeysFuture keys;
+  client_->DeriveOrchardAccounts(seed, /*testnet=*/false, {0},
+                                 keys.GetCallback());
+  launcher_->Bind();
+  EXPECT_TRUE(keys.Get<0>());
+  EXPECT_EQ(keys.Get<1>(), std::nullopt);
+  EXPECT_EQ(launcher_->core.received_seed, seed);
+  EXPECT_TRUE(client_->IsBoundForTesting());
+}
+
+// A core that keeps the secret loses its reply and its host.
+TEST_F(ZCashCoreClientTest, SecretNotWipedByCore) {
+  launcher_->core.wipe_secrets = false;
+  mojo::test::BadMessageObserver bad_message;
+  KeysFuture keys;
+  client_->DeriveOrchardAccounts(std::vector<uint8_t>(64, 7),
+                                 /*testnet=*/false, {0}, keys.GetCallback());
+  launcher_->Bind();
+  EXPECT_FALSE(keys.Get<0>());
+  EXPECT_EQ(keys.Get<1>(), ZCashCoreClient::kSecretNotWipedError);
+  EXPECT_EQ(bad_message.WaitForBadMessage(),
+            ZCashCoreClient::kSecretNotWipedError);
+  EXPECT_FALSE(client_->IsBoundForTesting());
+  EXPECT_EQ(launcher_->shutdowns, 1);
 }
 
 TEST_F(ZCashCoreClientTest, WarmupOnRequest) {
