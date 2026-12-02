@@ -1,8 +1,8 @@
 diff --git a/ios/web/web_state/web_state_impl_realized_web_state.h b/ios/web/web_state/web_state_impl_realized_web_state.h
-index 04543cf99a4103cf360c063728ebefffaea63dbb..117702f4a12abf306a9b905ff72b324efeec3169 100644
+index 371e9963155d3acd1a3f2870a1f7fd85a3641040..2a48b82c5c989e7d2d7489d6f7cbb1d35793c05b 100644
 --- a/ios/web/web_state/web_state_impl_realized_web_state.h
 +++ b/ios/web/web_state/web_state_impl_realized_web_state.h
-@@ -255,6 +255,9 @@ class WebStateImpl::RealizedWebState final : public NavigationManagerDelegate {
+@@ -266,6 +266,9 @@ class WebStateImpl::RealizedWebState final : public NavigationManagerDelegate {
    void UpdateSSLStatusForCurrentNavigationItem() override;
    GURL GetCurrentURL() const override;
  
@@ -10,9 +10,9 @@ index 04543cf99a4103cf360c063728ebefffaea63dbb..117702f4a12abf306a9b905ff72b324e
 +  size_t GetWebUICountForTesting();
 +
   private:
-   // Class storing metadata needed while the navigation history restoration
-   // is in progress. The instance is deleted when the restoration completes.
-@@ -307,7 +310,8 @@ class WebStateImpl::RealizedWebState final : public NavigationManagerDelegate {
+   // Owns the active main-frame Mojo `InterfaceBinder` and `MojoFacade` while a
+   // main-frame Mojo capability is granted for this WebState.
+@@ -324,7 +327,8 @@ class WebStateImpl::RealizedWebState final : public NavigationManagerDelegate {
  
    // `WebUIIOS` object for the current page if it is a WebUI page that
    // uses the web-based WebUI framework, or nullptr otherwise.
