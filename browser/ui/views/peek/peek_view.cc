@@ -335,7 +335,7 @@ void PeekView::StartCardOpenAnimation() {
   const gfx::PointF pivot(card_->layer()->bounds().top_center());
   std::vector<ui::Layer*> layers = {card_->layer()};
   if (card_shadow_) {
-    layers.push_back(card_shadow_->layer());
+    layers.push_back(card_shadow_->shadow_layer());
   }
   for (ui::Layer* layer : layers) {
     const gfx::PointF local_pivot =
