@@ -27,7 +27,10 @@ class DuplicateTabShimmerController : public TabStripModelObserver {
   using DuplicatesLookup =
       base::RepeatingCallback<std::vector<tabs::TabInterface*>(
           tabs::TabInterface* tab)>;
+  // Called with the tab that just moved to a page and the other tabs that
+  // duplicate it.
   using ShimmerCallback = base::RepeatingCallback<void(
+      tabs::TabInterface* source,
       const std::vector<tabs::TabInterface*>& duplicates)>;
 
   DuplicateTabShimmerController(TabStripModel* model,

@@ -162,6 +162,6 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
 
   auto duplicates = duplicates_lookup_.Run(tab);
   if (!duplicates.empty()) {
-    callback_.Run(duplicates);
+    callback_.Run(tab, duplicates);
   }
 }
