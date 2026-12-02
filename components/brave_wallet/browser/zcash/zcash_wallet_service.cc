@@ -464,7 +464,7 @@ void ZCashWalletService::SignAndPostTransaction(
     auto [task_it, inserted] = complete_transaction_tasks_.insert(
         std::make_unique<ZCashCompleteTransactionTask>(
             CreateActionContext(account_id), keyring_service_.get(),
-            zcash_transaction));
+            zcash_core_client_.get(), zcash_transaction));
     CHECK(inserted);
     auto* task_ptr = task_it->get();
     task_ptr->Start(base::BindOnce(

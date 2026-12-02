@@ -300,6 +300,8 @@ static_library("browser") {
     "zcash/zcash_complete_transaction_task_v6.h",
     "zcash/zcash_core_client.cc",
     "zcash/zcash_core_client.h",
+    "zcash/zcash_core_converters.cc",
+    "zcash/zcash_core_converters.h",
     "zcash/zcash_core_launcher.h",
     "zcash/zcash_create_transaction_task.cc",
     "zcash/zcash_create_transaction_task.h",

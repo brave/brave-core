@@ -12,6 +12,8 @@
 #include "base/numerics/checked_math.h"
 #include "base/numerics/safe_conversions.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_converters.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
@@ -115,12 +117,51 @@ void ZCashCreateTransactionTask::WorkOnTask() {
     return;
   }
 
-  auto transaction = CreateTransaction();
+  if (proposing_) {
+    return;
+  }
+  auto request = BuildProposeRequest();
+  if (!request) {
+    SetError(WalletInternalErrorMessage());
+    return;
+  }
+
+  if (auto* core = zcash_wallet_service_->zcash_core_client()) {
+    proposing_ = true;
+    core->Propose(ToMojomProposeRequest(*request),
+                  base::BindOnce(&ZCashCreateTransactionTask::OnCoreProposal,
+                                 weak_ptr_factory_.GetWeakPtr()));
+    return;
+  }
+  OnProposal(orchard::ProposeZCashTransaction(*request));
+}
+
+void ZCashCreateTransactionTask::OnCoreProposal(
+    mojom::ZCashCoreProposalPtr proposal,
+    const std::optional<std::string>& error) {
+  proposing_ = false;
+  if (!proposal) {
+    OnProposal(base::unexpected(error.value_or(WalletInternalErrorMessage())));
+    return;
+  }
+  auto result = FromMojomProposal(*proposal);
+  if (!result) {
+    OnProposal(base::unexpected(std::string("malformed proposal")));
+    return;
+  }
+  OnProposal(std::move(*result));
+}
+
+void ZCashCreateTransactionTask::OnProposal(
+    base::expected<orchard::ZCashProposal, std::string> proposal) {
+  if (!proposal.has_value()) {
+    LOG(ERROR) << "ZCash input selection failed: " << proposal.error();
+    SetError(WalletInternalErrorMessage());
+    return;
+  }
+  auto transaction = TransactionFromProposal(*proposal);
   if (!transaction) {
-    if (!error_) {
-      error_ = WalletInternalErrorMessage();
-    }
-    std::move(callback_).Run(base::unexpected(*error_));
+    SetError(WalletInternalErrorMessage());
     return;
   }
   std::move(callback_).Run(std::move(*transaction));
@@ -177,8 +218,8 @@ void ZCashCreateTransactionTask::OnGetSpendableNotes(
   ScheduleWorkOnTask();
 }
 
-std::optional<ZCashTransaction>
-ZCashCreateTransactionTask::CreateTransaction() {
+std::optional<orchard::ZCashProposeRequest>
+ZCashCreateTransactionTask::BuildProposeRequest() {
   auto target_height = base::CheckAdd<uint32_t>(chain_height_.value(), 1);
   if (!target_height.IsValid()) {
     return std::nullopt;
@@ -241,15 +282,15 @@ ZCashCreateTransactionTask::CreateTransaction() {
     }
   }
 
-  auto proposal = orchard::ProposeZCashTransaction(request);
-  if (!proposal.has_value()) {
-    LOG(ERROR) << "ZCash input selection failed: " << proposal.error();
-    return std::nullopt;
-  }
+  return request;
+}
 
+std::optional<ZCashTransaction>
+ZCashCreateTransactionTask::TransactionFromProposal(
+    const orchard::ZCashProposal& proposal) {
   ZCashTransaction transaction;
   const bool fully_transparent = source_pool_ == Pool::kTransparent &&
-                                 proposal->payment_pool == Pool::kTransparent;
+                                 proposal.payment_pool == Pool::kTransparent;
   if (fully_transparent) {
     transaction.init_v5_part();
   } else {
@@ -269,7 +310,7 @@ ZCashCreateTransactionTask::CreateTransaction() {
   };
 
   // Inputs.
-  for (auto index : proposal->utxo_indices) {
+  for (auto index : proposal.utxo_indices) {
     if (index >= utxos_->size()) {
       return std::nullopt;
     }
@@ -280,12 +321,12 @@ ZCashCreateTransactionTask::CreateTransaction() {
     }
     transaction.transparent_part().inputs.push_back(std::move(*input));
   }
-  if (!proposal->note_ids.empty()) {
+  if (!proposal.note_ids.empty()) {
     auto* pool = shielded_pool(source_pool_);
     if (!pool) {
       return std::nullopt;
     }
-    for (auto id : proposal->note_ids) {
+    for (auto id : proposal.note_ids) {
       if (id >= spendable_notes_->spendable_notes.size()) {
         return std::nullopt;
       }
@@ -324,7 +365,7 @@ ZCashCreateTransactionTask::CreateTransaction() {
 
   // Output order matches the previous per-flow tasks: shielded change, then
   // the payment, then transparent change.
-  for (const auto& change : proposal->change) {
+  for (const auto& change : proposal.change) {
     if (change.value == 0 || change.pool == Pool::kTransparent) {
       continue;
     }
@@ -336,16 +377,15 @@ ZCashCreateTransactionTask::CreateTransaction() {
   }
 
   std::string to = address_to_;
-  if (proposal->payment_pool == Pool::kTransparent) {
+  if (proposal.payment_pool == Pool::kTransparent) {
     const auto* address = std::get_if<std::string>(&recipient_);
-    if (!address ||
-        !add_transparent_output(*address, proposal->payment_value)) {
+    if (!address || !add_transparent_output(*address, proposal.payment_value)) {
       return std::nullopt;
     }
   } else {
     const auto* addr = std::get_if<OrchardAddrRawPart>(&recipient_);
-    if (!addr || !add_shielded_output(proposal->payment_pool, *addr,
-                                      proposal->payment_value, memo_)) {
+    if (!addr || !add_shielded_output(proposal.payment_pool, *addr,
+                                      proposal.payment_value, memo_)) {
       return std::nullopt;
     }
     auto unified_address = GetOrchardUnifiedAddress(*addr, IsTestnet());
@@ -355,7 +395,7 @@ ZCashCreateTransactionTask::CreateTransaction() {
     to = std::move(*unified_address);
   }
 
-  for (const auto& change : proposal->change) {
+  for (const auto& change : proposal.change) {
     if (change.value == 0 || change.pool != Pool::kTransparent) {
       continue;
     }
@@ -377,8 +417,8 @@ ZCashCreateTransactionTask::CreateTransaction() {
                                         : spendable_notes_->anchor_block_id;
   }
 
-  transaction.set_fee(proposal->fee);
-  transaction.set_amount(proposal->payment_value);
+  transaction.set_fee(proposal.fee);
+  transaction.set_amount(proposal.payment_value);
   transaction.set_to(to);
   transaction.set_memo(memo_);
   transaction.set_locktime(chain_height_.value());

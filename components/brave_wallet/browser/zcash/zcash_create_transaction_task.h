@@ -19,6 +19,7 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_action_context.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_transaction.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_wallet_service.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 
 namespace brave_wallet {
 
@@ -58,7 +59,12 @@ class ZCashCreateTransactionTask {
       base::expected<std::optional<OrchardSyncState::SpendableNotesBundle>,
                      OrchardStorage::Error> result);
 
-  std::optional<ZCashTransaction> CreateTransaction();
+  std::optional<orchard::ZCashProposeRequest> BuildProposeRequest();
+  void OnCoreProposal(mojom::ZCashCoreProposalPtr proposal,
+                      const std::optional<std::string>& error);
+  void OnProposal(base::expected<orchard::ZCashProposal, std::string> proposal);
+  std::optional<ZCashTransaction> TransactionFromProposal(
+      const orchard::ZCashProposal& proposal);
   bool IsTestnet() const;
 
   raw_ref<ZCashWalletService> zcash_wallet_service_;
@@ -71,6 +77,8 @@ class ZCashCreateTransactionTask {
   Callback callback_;
 
   std::optional<std::string> error_;
+  // A proposal from the wasm core is pending.
+  bool proposing_ = false;
   std::optional<uint32_t> chain_height_;
   std::optional<mojom::ZCashAddressPtr> change_address_;
   // Flattened (address, utxo) pairs in a stable order.

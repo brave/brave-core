@@ -12,17 +12,21 @@
 #include <string>
 #include <vector>
 
+#include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
+#include "base/memory/shared_memory_mapping.h"
 #include "base/memory/weak_ptr.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_storage/orchard_storage.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/zcash_proven_transaction.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_action_context.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_transaction.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 
 namespace brave_wallet {
 
 class KeyringService;
+class ZCashCoreClient;
 
 // A transaction ready to be broadcast.
 struct ZCashSignedTransaction {
@@ -47,8 +51,11 @@ class ZCashCompleteTransactionTask {
   using Callback = base::OnceCallback<void(
       base::expected<ZCashSignedTransaction, std::string>)>;
 
+  // With `core_client` the transaction is proved and signed by the wasm core,
+  // otherwise in this process.
   ZCashCompleteTransactionTask(ZCashActionContext context,
                                KeyringService& keyring_service,
+                               ZCashCoreClient* core_client,
                                const ZCashTransaction& transaction);
   ~ZCashCompleteTransactionTask();
 
@@ -95,10 +102,32 @@ class ZCashCompleteTransactionTask {
   void OnTransactionFinalized(
       base::expected<orchard::ZCashExtractedTransaction, std::string> result);
 
+  struct SigningMaterial {
+    SigningMaterial();
+    ~SigningMaterial();
+    SigningMaterial(SigningMaterial&&);
+    SigningMaterial& operator=(SigningMaterial&&);
+
+    std::vector<std::vector<uint8_t>> transparent_signatures;
+    std::optional<OrchardSpendingKey> orchard_sk;
+  };
+  // Signs `sighashes` (one per transparent input) with the keyring and fetches
+  // the Orchard spending key when shielded pools are involved.
+  std::optional<SigningMaterial> PrepareSigning(
+      const std::vector<std::array<uint8_t, kZCashDigestSize>>& sighashes);
+
+  // Wasm core path.
+  void OnCoreTransactionBuilt(mojom::ZCashCoreProvenTransactionPtr transaction,
+                              const std::optional<std::string>& error);
+  void OnCoreTransactionFinalized(
+      mojom::ZCashCoreExtractedTransactionPtr transaction,
+      const std::optional<std::string>& error);
+
   ZCashTransaction::ShieldedPool* GetPool(OrchardPool pool);
 
   ZCashActionContext context_;
   raw_ref<KeyringService> keyring_service_;
+  raw_ptr<ZCashCoreClient> core_client_;
   ZCashTransaction transaction_;
   Callback callback_;
 
@@ -107,6 +136,9 @@ class ZCashCompleteTransactionTask {
   std::optional<uint32_t> consensus_branch_id_;
   std::optional<uint32_t> chain_tip_height_;
   std::map<OrchardPool, PoolState> pool_states_;
+  // Our side of the region holding the spending key handed to the wasm core;
+  // checked to be wiped by the core when it replies.
+  base::WritableSharedMemoryMapping sk_mapping_;
 
   base::WeakPtrFactory<ZCashCompleteTransactionTask> weak_ptr_factory_{this};
 };

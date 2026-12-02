@@ -10,17 +10,22 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/containers/span.h"
+#include "base/memory/unsafe_shared_memory_region.h"
 #include "base/numerics/checked_math.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/task/thread_pool.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_converters.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "components/grit/brave_components_strings.h"
+#include "crypto/secure_util.h"
 #include "ui/base/l10n/l10n_util.h"
 
 namespace brave_wallet {
@@ -66,14 +71,28 @@ ZCashCompleteTransactionTask::PoolState::operator=(PoolState&&) = default;
 ZCashCompleteTransactionTask::ZCashCompleteTransactionTask(
     ZCashActionContext context,
     KeyringService& keyring_service,
+    ZCashCoreClient* core_client,
     const ZCashTransaction& transaction)
     : context_(std::move(context)),
       keyring_service_(keyring_service),
+      core_client_(core_client),
       transaction_(transaction) {
   CHECK(transaction_.is_v5() || transaction_.is_v6());
 }
 
 ZCashCompleteTransactionTask::~ZCashCompleteTransactionTask() = default;
+
+ZCashCompleteTransactionTask::SigningMaterial::SigningMaterial() = default;
+ZCashCompleteTransactionTask::SigningMaterial::~SigningMaterial() {
+  if (orchard_sk) {
+    crypto::SecureZeroBuffer(*orchard_sk);
+  }
+}
+ZCashCompleteTransactionTask::SigningMaterial::SigningMaterial(
+    SigningMaterial&&) = default;
+ZCashCompleteTransactionTask::SigningMaterial&
+ZCashCompleteTransactionTask::SigningMaterial::operator=(SigningMaterial&&) =
+    default;
 
 // static
 void ZCashCompleteTransactionTask::OverrideRandomSeedForTesting(
@@ -329,6 +348,13 @@ void ZCashCompleteTransactionTask::BuildTransaction() {
     return;
   }
   building_ = true;
+  if (core_client_) {
+    core_client_->CreateProvenTransaction(
+        ToMojomTxRequest(*request),
+        base::BindOnce(&ZCashCompleteTransactionTask::OnCoreTransactionBuilt,
+                       weak_ptr_factory_.GetWeakPtr()));
+    return;
+  }
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock()},
       base::BindOnce(&BuildOnThreadPool, std::move(*request),
@@ -345,57 +371,21 @@ void ZCashCompleteTransactionTask::OnTransactionBuilt(BuildResult result) {
   }
 
   auto sighashes = result.value()->GetTransparentSighashes();
-  if (!sighashes.has_value() ||
-      sighashes->size() != transaction_.transparent_part().inputs.size()) {
+  if (!sighashes.has_value()) {
     Fail();
     return;
   }
-
-  std::vector<std::vector<uint8_t>> signatures;
-  if (!sighashes->empty()) {
-    auto addresses = keyring_service_->GetZCashAddresses(context_.account_id);
-    if (!addresses) {
-      Fail();
-      return;
-    }
-    std::map<std::string, mojom::ZCashKeyIdPtr> key_ids;
-    for (auto& address : *addresses) {
-      key_ids.emplace(address->address_string, std::move(address->key_id));
-    }
-    for (size_t i = 0; i < sighashes->size(); ++i) {
-      const auto& input = transaction_.transparent_part().inputs[i];
-      auto key_id = key_ids.find(input.utxo_address);
-      if (key_id == key_ids.end()) {
-        Fail();
-        return;
-      }
-      auto signature = keyring_service_->SignMessageByZCashKeyring(
-          context_.account_id, key_id->second, base::span(sighashes->at(i)));
-      if (!signature) {
-        Fail();
-        return;
-      }
-      signatures.push_back(std::move(*signature));
-    }
-  }
-
-  std::optional<OrchardSpendingKey> orchard_sk;
-  for (OrchardPool pool : {OrchardPool::kOrchard, OrchardPool::kIronwood}) {
-    auto* shielded = GetPool(pool);
-    if (shielded && !(shielded->inputs.empty() && shielded->outputs.empty())) {
-      orchard_sk = keyring_service_->GetOrchardSpendingKey(context_.account_id);
-      if (!orchard_sk) {
-        Fail();
-        return;
-      }
-      break;
-    }
+  auto signing = PrepareSigning(*sighashes);
+  if (!signing) {
+    Fail();
+    return;
   }
 
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock()},
       base::BindOnce(&FinalizeOnThreadPool, std::move(result.value()),
-                     std::move(signatures), std::move(orchard_sk)),
+                     std::move(signing->transparent_signatures),
+                     signing->orchard_sk),
       base::BindOnce(&ZCashCompleteTransactionTask::OnTransactionFinalized,
                      weak_ptr_factory_.GetWeakPtr()));
 }
@@ -414,6 +404,122 @@ void ZCashCompleteTransactionTask::OnTransactionFinalized(
   std::ranges::reverse(txid);
   signed_tx.tx_id = base::HexEncodeLower(txid);
   std::move(callback_).Run(std::move(signed_tx));
+}
+
+std::optional<ZCashCompleteTransactionTask::SigningMaterial>
+ZCashCompleteTransactionTask::PrepareSigning(
+    const std::vector<std::array<uint8_t, kZCashDigestSize>>& sighashes) {
+  if (sighashes.size() != transaction_.transparent_part().inputs.size()) {
+    return std::nullopt;
+  }
+  SigningMaterial signing;
+  if (!sighashes.empty()) {
+    auto addresses = keyring_service_->GetZCashAddresses(context_.account_id);
+    if (!addresses) {
+      return std::nullopt;
+    }
+    std::map<std::string, mojom::ZCashKeyIdPtr> key_ids;
+    for (auto& address : *addresses) {
+      key_ids.emplace(address->address_string, std::move(address->key_id));
+    }
+    for (size_t i = 0; i < sighashes.size(); ++i) {
+      const auto& input = transaction_.transparent_part().inputs[i];
+      auto key_id = key_ids.find(input.utxo_address);
+      if (key_id == key_ids.end()) {
+        return std::nullopt;
+      }
+      auto signature = keyring_service_->SignMessageByZCashKeyring(
+          context_.account_id, key_id->second, base::span(sighashes[i]));
+      if (!signature) {
+        return std::nullopt;
+      }
+      signing.transparent_signatures.push_back(std::move(*signature));
+    }
+  }
+
+  for (OrchardPool pool : {OrchardPool::kOrchard, OrchardPool::kIronwood}) {
+    auto* shielded = GetPool(pool);
+    if (shielded && !(shielded->inputs.empty() && shielded->outputs.empty())) {
+      signing.orchard_sk =
+          keyring_service_->GetOrchardSpendingKey(context_.account_id);
+      if (!signing.orchard_sk) {
+        return std::nullopt;
+      }
+      break;
+    }
+  }
+  return signing;
+}
+
+void ZCashCompleteTransactionTask::OnCoreTransactionBuilt(
+    mojom::ZCashCoreProvenTransactionPtr transaction,
+    const std::optional<std::string>& error) {
+  if (!transaction) {
+    LOG(ERROR) << "Failed to build ZCash transaction: "
+               << error.value_or(std::string());
+    Fail();
+    return;
+  }
+  std::vector<std::array<uint8_t, kZCashDigestSize>> sighashes;
+  for (const auto& sighash : transaction->transparent_sighashes) {
+    if (sighash.size() != kZCashDigestSize) {
+      Fail();
+      return;
+    }
+    auto& hash = sighashes.emplace_back();
+    base::span(hash).copy_from(sighash);
+  }
+  auto signing = PrepareSigning(sighashes);
+  if (!signing) {
+    Fail();
+    return;
+  }
+
+  // The spending key goes to the core in a region of its own, so the core can
+  // wipe it (see zcash_core.mojom).
+  base::UnsafeSharedMemoryRegion sk_region;
+  if (signing->orchard_sk) {
+    sk_region = base::UnsafeSharedMemoryRegion::Create(kOrchardSpendingKeySize);
+    sk_mapping_ = sk_region.Map();
+    if (!sk_mapping_.IsValid()) {
+      Fail();
+      return;
+    }
+    sk_mapping_.GetMemoryAsSpan<uint8_t>().copy_from(*signing->orchard_sk);
+  }
+  core_client_->Finalize(
+      std::move(transaction->proven_tx),
+      std::move(signing->transparent_signatures), std::move(sk_region),
+      base::BindOnce(&ZCashCompleteTransactionTask::OnCoreTransactionFinalized,
+                     weak_ptr_factory_.GetWeakPtr()));
+}
+
+void ZCashCompleteTransactionTask::OnCoreTransactionFinalized(
+    mojom::ZCashCoreExtractedTransactionPtr transaction,
+    const std::optional<std::string>& error) {
+  if (sk_mapping_.IsValid()) {
+    auto sk = sk_mapping_.GetMemoryAsSpan<uint8_t>();
+    const bool wiped =
+        std::ranges::all_of(sk, [](uint8_t b) { return b == 0; });
+    crypto::SecureZeroBuffer(sk);
+    sk_mapping_ = base::WritableSharedMemoryMapping();
+    if (!wiped) {
+      LOG(ERROR) << "ZCash core did not wipe the spending key";
+      Fail();
+      return;
+    }
+  }
+  if (!transaction) {
+    OnTransactionFinalized(base::unexpected(error.value_or(std::string())));
+    return;
+  }
+  auto extracted = FromMojomExtractedTransaction(*transaction);
+  if (!extracted) {
+    OnTransactionFinalized(
+        base::unexpected(std::string("malformed transaction")));
+    return;
+  }
+  OnTransactionFinalized(std::move(*extracted));
 }
 
 }  // namespace brave_wallet
