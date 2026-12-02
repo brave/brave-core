@@ -21,6 +21,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "components/grit/brave_components_webui_strings.h"
 #include "components/prefs/pref_service.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "services/network/public/mojom/content_security_policy.mojom.h"
@@ -76,5 +77,8 @@ WEB_UI_CONTROLLER_TYPE_IMPL(BraveRecapUI)
 
 bool BraveRecapUIConfig::IsWebUIEnabled(
     content::BrowserContext* browser_context) {
-  return base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap);
+  // Desktop reopens private-window loads in a regular window, but on Android
+  // that would mean leaving private mode, so the page is unavailable there.
+  return base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap) &&
+         !browser_context->IsOffTheRecord();
 }
