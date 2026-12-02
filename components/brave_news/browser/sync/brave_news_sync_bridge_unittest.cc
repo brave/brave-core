@@ -73,11 +73,28 @@ SubscriptionSpecifics MakePublisher(const std::string& publisher_id,
   return specifics;
 }
 
+SubscriptionSpecifics MakeDirectFeed(const std::string& id,
+                                     const std::string& title,
+                                     base::Time changed_at) {
+  SubscriptionSpecifics specifics;
+  specifics.set_last_update_time(ToMicros(changed_at));
+  specifics.mutable_direct_feed()->set_id(id);
+  specifics.mutable_direct_feed()->set_source_url("https://a.com/feed");
+  specifics.mutable_direct_feed()->set_title(title);
+  return specifics;
+}
+
 syncer::EntityData ToEntityData(const SubscriptionSpecifics& specifics) {
   syncer::EntityData entity_data;
   *entity_data.specifics.mutable_brave_news() = specifics;
   entity_data.name = GetSubscriptionStorageKey(specifics);
   return entity_data;
+}
+
+std::unique_ptr<syncer::EntityChange> RemoteAdd(
+    const SubscriptionSpecifics& specifics) {
+  return syncer::EntityChange::CreateAdd(GetSubscriptionStorageKey(specifics),
+                                         ToEntityData(specifics));
 }
 
 }  // namespace
@@ -113,6 +130,11 @@ class BraveNewsSyncBridgeTest : public testing::Test {
   void MergeFullSyncData(syncer::EntityChangeList remote) {
     EXPECT_FALSE(bridge_->MergeFullSyncData(bridge_->CreateMetadataChangeList(),
                                             std::move(remote)));
+  }
+
+  void ApplyIncrementalSyncChanges(syncer::EntityChangeList changes) {
+    EXPECT_FALSE(bridge_->ApplyIncrementalSyncChanges(
+        bridge_->CreateMetadataChangeList(), std::move(changes)));
   }
 
   SubscriptionsSnapshot GetSubscriptions() {
@@ -260,6 +282,135 @@ TEST_F(BraveNewsSyncBridgeTest, DeletesSubscriptionsWhenPrefsAreCleared) {
   pref_manager_.ClearPrefs();
 }
 
+TEST_F(BraveNewsSyncBridgeTest, MergeAppliesNewerRemoteSubscriptions) {
+  pref_manager_.SetPublisherSubscribed("publisher",
+                                       mojom::UserEnabled::ENABLED);
+  ON_CALL(processor_, IsTrackingMetadata()).WillByDefault(Return(false));
+  CreateBridge();
+
+  const auto remote =
+      MakePublisher("publisher", false, base::Time::Now() + base::Minutes(1));
+  syncer::EntityChangeList changes;
+  changes.push_back(RemoteAdd(remote));
+
+  EXPECT_CALL(processor_, Put).Times(0);
+  MergeFullSyncData(std::move(changes));
+
+  EXPECT_TRUE(GetSubscriptions().disabled_publishers().contains("publisher"));
+  EXPECT_TRUE(AreSubscriptionsEqual(
+      remote, ReadSubscriptionsFromPrefs(pref_service_).at(kPublisherKey)));
+}
+
+TEST_F(BraveNewsSyncBridgeTest, MergeKeepsNewerLocalSubscriptions) {
+  const base::Time local_changed_at = base::Time::Now();
+  pref_manager_.SetPublisherSubscribed("publisher",
+                                       mojom::UserEnabled::ENABLED);
+  ON_CALL(processor_, IsTrackingMetadata()).WillByDefault(Return(false));
+  CreateBridge();
+
+  syncer::EntityChangeList changes;
+  changes.push_back(RemoteAdd(
+      MakePublisher("publisher", false, local_changed_at - base::Minutes(1))));
+
+  EXPECT_CALL(processor_, Put(kPublisherKey,
+                              Pointee(HasSubscription(MakePublisher(
+                                  "publisher", true, local_changed_at))),
+                              _));
+  MergeFullSyncData(std::move(changes));
+
+  EXPECT_TRUE(GetSubscriptions().enabled_publishers().contains("publisher"));
+}
+
+TEST_F(BraveNewsSyncBridgeTest, MergeCombinesLocalAndRemoteSubscriptions) {
+  pref_manager_.SetChannelSubscribed("en_US", "Top News", true);
+  ON_CALL(processor_, IsTrackingMetadata()).WillByDefault(Return(false));
+  CreateBridge();
+
+  syncer::EntityChangeList changes;
+  changes.push_back(
+      RemoteAdd(MakeChannel("ja_JP", "Business", base::Time::Now())));
+
+  EXPECT_CALL(processor_, Put(kTopNewsKey, _, _));
+  EXPECT_CALL(processor_, Put("channel:ja_JP:Business", _, _)).Times(0);
+  MergeFullSyncData(std::move(changes));
+
+  auto subscriptions = GetSubscriptions();
+  EXPECT_TRUE(subscriptions.GetChannelSubscribed("en_US", "Top News"));
+  EXPECT_TRUE(subscriptions.GetChannelSubscribed("ja_JP", "Business"));
+}
+
+TEST_F(BraveNewsSyncBridgeTest, AppliesRemoteChangesWithoutEchoingThem) {
+  CreateBridge();
+
+  syncer::EntityChangeList changes;
+  changes.push_back(
+      RemoteAdd(MakeChannel("en_US", "Top News", base::Time::Now())));
+  changes.push_back(
+      RemoteAdd(MakePublisher("publisher", true, base::Time::Now())));
+
+  EXPECT_CALL(processor_, Put).Times(0);
+  EXPECT_CALL(processor_, Delete).Times(0);
+  ApplyIncrementalSyncChanges(std::move(changes));
+
+  auto subscriptions = GetSubscriptions();
+  EXPECT_TRUE(subscriptions.GetChannelSubscribed("en_US", "Top News"));
+  EXPECT_TRUE(subscriptions.enabled_publishers().contains("publisher"));
+}
+
+TEST_F(BraveNewsSyncBridgeTest, AppliesRemoteDeletions) {
+  CreateBridge();
+  pref_manager_.SetChannelSubscribed("en_US", "Top News", true);
+  pref_manager_.SetPublisherSubscribed("publisher",
+                                       mojom::UserEnabled::DISABLED);
+  const std::string feed_id =
+      pref_manager_.AddDirectPublisher(GURL("https://a.com/feed"), "A");
+
+  syncer::EntityChangeList changes;
+  for (const std::string& key :
+       {std::string(kTopNewsKey), std::string(kPublisherKey),
+        "direct_feed:" + feed_id}) {
+    changes.push_back(
+        syncer::EntityChange::CreateDelete(key, syncer::EntityData()));
+  }
+  EXPECT_CALL(processor_, Put).Times(0);
+  EXPECT_CALL(processor_, Delete).Times(0);
+  ApplyIncrementalSyncChanges(std::move(changes));
+
+  auto subscriptions = GetSubscriptions();
+  EXPECT_FALSE(subscriptions.GetChannelSubscribed("en_US", "Top News"));
+  EXPECT_FALSE(subscriptions.disabled_publishers().contains("publisher"));
+  EXPECT_TRUE(subscriptions.direct_feeds().empty());
+  EXPECT_TRUE(ReadSubscriptionsFromPrefs(pref_service_).empty());
+}
+
+TEST_F(BraveNewsSyncBridgeTest, ResolvesConflictsByChangedAt) {
+  const base::Time local_changed_at = base::Time::Now();
+  pref_manager_.SetPublisherSubscribed("publisher",
+                                       mojom::UserEnabled::ENABLED);
+  CreateBridge();
+
+  EXPECT_EQ(syncer::ConflictResolution::kUseLocal,
+            bridge_->ResolveConflict(
+                kPublisherKey,
+                ToEntityData(MakePublisher(
+                    "publisher", false, local_changed_at - base::Minutes(1)))));
+  EXPECT_EQ(syncer::ConflictResolution::kUseRemote,
+            bridge_->ResolveConflict(
+                kPublisherKey,
+                ToEntityData(MakePublisher(
+                    "publisher", false, local_changed_at + base::Minutes(1)))));
+
+  // A remote deletion doesn't win over a local change.
+  EXPECT_EQ(syncer::ConflictResolution::kUseLocal,
+            bridge_->ResolveConflict(kPublisherKey, syncer::EntityData()));
+
+  // A remote change wins over a local removal.
+  EXPECT_EQ(syncer::ConflictResolution::kUseRemote,
+            bridge_->ResolveConflict(
+                kTopNewsKey, ToEntityData(MakeChannel("en_US", "Top News",
+                                                      local_changed_at))));
+}
+
 TEST_F(BraveNewsSyncBridgeTest, DisablingSyncKeepsSubscriptions) {
   CreateBridge();
   pref_manager_.SetChannelSubscribed("en_US", "Top News", true);
@@ -309,6 +460,74 @@ TEST_F(BraveNewsSyncBridgeTest, TrimsAllSupportedFields) {
   direct_feed->set_title("A");
   EXPECT_EQ(0u, bridge_->TrimAllSupportedFieldsFromRemoteSpecifics(specifics)
                     .ByteSizeLong());
+}
+
+// The same feed added on two devices converges on the lowest id.
+TEST_F(BraveNewsSyncBridgeTest, MergeDeduplicatesDirectFeedsToRemoteId) {
+  const base::Time now = base::Time::Now();
+  WriteSubscriptionToPrefs(pref_service_, MakeDirectFeed("z", "Local", now));
+  ON_CALL(processor_, IsTrackingMetadata()).WillByDefault(Return(false));
+  CreateBridge();
+
+  const auto remote = MakeDirectFeed("a", "Remote", now + base::Minutes(1));
+  syncer::EntityChangeList changes;
+  changes.push_back(RemoteAdd(remote));
+
+  // The local copy was never synced, so there's nothing to send.
+  EXPECT_CALL(processor_, Put).Times(0);
+  EXPECT_CALL(processor_, Delete).Times(0);
+  MergeFullSyncData(std::move(changes));
+
+  auto direct_feeds = GetSubscriptions().direct_feeds();
+  ASSERT_EQ(1u, direct_feeds.size());
+  EXPECT_EQ("a", direct_feeds[0].id);
+  EXPECT_EQ("Remote", direct_feeds[0].title);
+}
+
+TEST_F(BraveNewsSyncBridgeTest, MergeDeduplicatesDirectFeedsToLocalId) {
+  const base::Time now = base::Time::Now();
+  const auto local = MakeDirectFeed("a", "Local", now);
+  WriteSubscriptionToPrefs(pref_service_, local);
+  ON_CALL(processor_, IsTrackingMetadata()).WillByDefault(Return(false));
+  CreateBridge();
+
+  syncer::EntityChangeList changes;
+  changes.push_back(
+      RemoteAdd(MakeDirectFeed("z", "Remote", now - base::Minutes(1))));
+
+  EXPECT_CALL(processor_,
+              Put("direct_feed:a", Pointee(HasSubscription(local)), _));
+  EXPECT_CALL(processor_, Delete("direct_feed:z", _, _));
+  MergeFullSyncData(std::move(changes));
+
+  auto direct_feeds = GetSubscriptions().direct_feeds();
+  ASSERT_EQ(1u, direct_feeds.size());
+  EXPECT_EQ("a", direct_feeds[0].id);
+  EXPECT_EQ("Local", direct_feeds[0].title);
+}
+
+TEST_F(BraveNewsSyncBridgeTest, DeduplicationKeepsNewestData) {
+  const base::Time now = base::Time::Now();
+  WriteSubscriptionToPrefs(pref_service_, MakeDirectFeed("a", "Old", now));
+  CreateBridge();
+  MergeFullSyncData({});
+
+  const auto remote = MakeDirectFeed("z", "New", now + base::Minutes(1));
+  syncer::EntityChangeList changes;
+  changes.push_back(RemoteAdd(remote));
+
+  // The lowest id is kept, with the newer data.
+  EXPECT_CALL(processor_, Put("direct_feed:a",
+                              Pointee(HasSubscription(MakeDirectFeed(
+                                  "a", "New", now + base::Minutes(1)))),
+                              _));
+  EXPECT_CALL(processor_, Delete("direct_feed:z", _, _));
+  ApplyIncrementalSyncChanges(std::move(changes));
+
+  auto direct_feeds = GetSubscriptions().direct_feeds();
+  ASSERT_EQ(1u, direct_feeds.size());
+  EXPECT_EQ("a", direct_feeds[0].id);
+  EXPECT_EQ("New", direct_feeds[0].title);
 }
 
 }  // namespace brave_news

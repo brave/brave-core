@@ -33,15 +33,21 @@ with the most recently changed data, and removes the others.
 
 - **The prefs stay the source of truth.** Brave News keeps reading and writing
   its subscription prefs through `BraveNewsPrefManager`, unaware of sync. The
-  sync bridge observes them and sends what changed.
+  sync bridge observes them and sends what changed, and writes changes from
+  other devices back into them.
+- **Every entry has a `changed_at`.** Conflicts go to whichever side changed
+  the subscription most recently.
 - **Removals delete the entity.** Unsubscribing removes the entry from the
-  prefs, and the bridge deletes the matching sync entity.
-
-Changes from other devices aren't applied yet
-(https://github.com/brave/brave-browser/issues/23054).
+  prefs, and the bridge deletes the matching sync entity. If a subscription is
+  removed on one device while another changes it, the change wins.
+- **Direct feeds converge.** When copies of the same feed from several devices
+  meet, every device keeps the lowest id with the most recently changed data,
+  and the other copies are deleted outright.
 
 ## Limitations
 
+- Deletions aren't sent to a device joining the sync chain, so it keeps (and
+  syncs back) its own copy of a subscription that was removed elsewhere.
 - Resetting Brave News clears the prefs outright, which deletes those
   subscriptions on every synced device.
 - Desktop and Android only. iOS has its own Brave News implementation.
