@@ -32,17 +32,40 @@ def GetRustWorkspaceTransitiveDeps(workspace):
     # The `members` field in `[workspace]` is an array of directories
     # (as opposed to an array of package names), hence inspecting the
     # Cargo.toml of each member, instead of using the Cargo.lock
-    # of the workspace.
-    def GetDepsForMember(member):
-        with open(Path(f'{ws_abs_path}/{member}/Cargo.toml'), 'rb') as f:
-            return list(tomllib.load(f)['dependencies'].keys())
+    # of the workspace. First-party crates pulled in by `path` are
+    # followed, so their crates.io deps also count as direct.
+    def GetDirectDeps(crate_dir, seen):
+        crate_dir = crate_dir.resolve()
+        if crate_dir in seen:
+            return set()
+        seen.add(crate_dir)
+        with open(Path(f'{crate_dir}/Cargo.toml'), 'rb') as f:
+            deps = tomllib.load(f).get('dependencies', {})
+        result = set()
+        for key, spec in deps.items():
+            if isinstance(spec, dict) and 'path' in spec:
+                result |= GetDirectDeps(crate_dir / spec['path'], seen)
+            elif isinstance(spec, dict) and 'package' in spec:
+                result.add(spec['package'])
+            else:
+                result.add(key)
+        return result
+
+    seen = set()
+    direct_deps = set()
+    for member in GetMembers():
+        direct_deps |= GetDirectDeps(ws_abs_path / member, seen)
+
+    # `cargo vendor` suffixes the directory with the version when several
+    # versions of a crate are vendored, e.g. `getrandom-0.3.4`.
+    def CrateName(vendor_dir):
+        return re.sub(r'-\d+\.\d+\.\d+.*$', '', vendor_dir)
 
     all_deps = next(os.walk(Path(f'{ws_abs_path}/vendor')))[1]
-    direct_deps = [GetDepsForMember(member) for member in GetMembers()]
     return [
         str(Path(f'{workspace}/vendor/{dep}'))
         for dep in all_deps
-        if dep not in sum(direct_deps, [])
+        if CrateName(dep) not in direct_deps
     ]
 
 
@@ -243,6 +266,9 @@ def AddBraveCredits(
             os.path.join('brave', 'third_party', 'boringtun'),
             # Transitive deps in brave/third_party/wasm.
             *GetRustWorkspaceTransitiveDeps(Path('brave/third_party/wasm')),
+            *GetRustWorkspaceTransitiveDeps(
+                Path('brave/third_party/zcash_wasm')
+            ),
         ]
     )
 
@@ -440,6 +466,7 @@ def CheckBraveMissingLicense(path, error):
         if path in (
             os.path.join('brave', 'third_party', 'rust'),
             os.path.join('brave', 'third_party', 'wasm'),
+            os.path.join('brave', 'third_party', 'zcash_wasm'),
         ):
             return
         output = subprocess.check_output(

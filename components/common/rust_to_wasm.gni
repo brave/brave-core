@@ -6,6 +6,9 @@
 import("//brave/build/host_os_constants.gni")
 import("//brave/build/rust/rust_host_toolchain.gni")
 
+# Optional `extra_env`: list of "NAME=VALUE" entries added to the cargo
+# environment (use "NAME=abs@<path relative to root_build_dir>" for paths), e.g.
+# to point cc-rs at a C compiler for the wasm32 target.
 template("rust_to_wasm") {
   assert(defined(invoker.rust_packages),
          "Need rust_packages in $target_name listing the Config.toml files.")
@@ -61,6 +64,9 @@ template("rust_to_wasm") {
     ]
 
     response_file_contents += rust_host_response_file_contents
+    if (defined(invoker.extra_env)) {
+      response_file_contents += invoker.extra_env
+    }
 
     response_file_contents += [
       "abs@./wasm-pack$host_exe_suffix",

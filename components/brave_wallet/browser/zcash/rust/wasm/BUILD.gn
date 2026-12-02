@@ -1,0 +1,36 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/build/host_os_constants.gni")
+import("//brave/components/common/rust_to_wasm.gni")
+import("//build/config/clang/clang.gni")
+
+# The Zcash wallet core compiled to wasm, built by cargo from the
+# //brave/third_party/zcash_wasm workspace.
+rust_to_wasm("zcash_core_wasm") {
+  rust_packages = [ "Cargo.toml" ]
+  inputs = [
+    ".cargo/config.toml",
+    "../core/Cargo.toml",
+    "../core/src/decode.rs",
+    "../core/src/error.rs",
+    "../core/src/fees.rs",
+    "../core/src/keys.rs",
+    "../core/src/lib.rs",
+    "../core/src/propose.rs",
+    "../core/src/tree.rs",
+    "../core/src/tx_builder.rs",
+    "src/lib.rs",
+    "//brave/third_party/zcash_wasm/Cargo.lock",
+    "//brave/third_party/zcash_wasm/Cargo.toml",
+  ]
+
+  # secp256k1-sys compiles C sources with cc-rs.
+  _clang_bin = rebase_path("$clang_base_path/bin", root_build_dir)
+  extra_env = [
+    "CC_wasm32_unknown_unknown=abs@$_clang_bin/clang$host_exe_suffix",
+    "AR_wasm32_unknown_unknown=abs@$_clang_bin/llvm-ar$host_exe_suffix",
+  ]
+}

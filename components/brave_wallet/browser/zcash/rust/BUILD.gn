@@ -148,3 +148,8 @@ rust_static_library("rust_lib") {
 
   public_deps = [ ":cxx_interfaces" ]
 }
+
+# The wallet core compiled to wasm; hosted by the zcash-core WebUI.
+group("wasm_core") {
+  public_deps = [ "wasm:zcash_core_wasm" ]
+}

@@ -1,0 +1,10 @@
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "../../../../../../third_party/zcash_wasm/vendor"
+
+# getrandom 0.3 needs the backend selected by cfg in addition to the
+# `wasm_js` feature.
+[target.wasm32-unknown-unknown]
+rustflags = ["--cfg", 'getrandom_backend="wasm_js"']

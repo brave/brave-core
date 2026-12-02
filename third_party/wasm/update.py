@@ -4,11 +4,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# update.py vendors the deps of the Rust workspace in `wasm`.
+# update.py vendors the deps of a Rust workspace (default: `wasm`).
 # Run this script via npm run update_wasm_resources
 # whenever you need to add a new workspace member,
 # or bump the version of an existing member's deps.
 
+import argparse
 import os
 from pathlib import Path
 import shutil
@@ -24,8 +25,10 @@ PRESERVE_PATTERNS = [
 ]
 
 CLEANUP_PATTERNS = [
-    'vendor/**/*.o',
+    'vendor/**/*.a',
     'vendor/**/*.dll',
+    'vendor/**/*.o',
+    'vendor/**/*.wasm',
 ]
 
 
@@ -77,7 +80,14 @@ with brave_chromium_utils.sys_path('//tools/rust'):
 
 
 def main():
-    os.chdir(os.path.dirname(os.path.realpath(__file__)))
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        'workspace',
+        nargs='?',
+        default=os.path.dirname(os.path.realpath(__file__)),
+        help='Cargo workspace directory to vendor (default: this directory).',
+    )
+    os.chdir(parser.parse_args().workspace)
 
     members = toml.load('Cargo.toml')['workspace']['members']
 
