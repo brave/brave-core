@@ -241,7 +241,7 @@ void OnDeviceSpeechRecognitionController::OnAsrSessionDisconnected() {
 }
 
 void OnDeviceSpeechRecognitionController::OnBackgroundContentsDestroyed(
-    local_ai::BackgroundWebContents::DestroyReason reason) {
+    background_web_contents::BackgroundWebContents::DestroyReason reason) {
   // Invoked from within BackgroundWebContents::NotifyDestroyed, which deletes
   // the BackgroundWebContents immediately after this returns. Calling
   // TearDown() synchronously would reset() that same BackgroundWebContents
@@ -305,7 +305,8 @@ void OnDeviceSpeechRecognitionController::StartWorker() {
 }
 
 void OnDeviceSpeechRecognitionController::OnBackgroundContentsCreated(
-    std::unique_ptr<local_ai::BackgroundWebContents> background_web_contents,
+    std::unique_ptr<background_web_contents::BackgroundWebContents>
+        background_web_contents,
     Profile* otr_profile) {
   if (state_ != State::kRendererStarting) {
     // Torn down while the worker environment was being created.

@@ -16,7 +16,7 @@
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "brave/browser/local_ai/background_web_contents_factory.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
 #include "brave/components/local_ai/core/on_device_speech_recognition.mojom.h"
 #include "chrome/browser/profiles/profile.h"
@@ -57,7 +57,7 @@ namespace speech {
 class OnDeviceSpeechRecognitionController
     : public local_ai::mojom::SpeechRecognitionFactoryHost,
       public local_ai::mojom::AsrSession,
-      public local_ai::BackgroundWebContents::Delegate,
+      public background_web_contents::BackgroundWebContents::Delegate,
       public ProfileObserver,
       public ProfileManagerObserver {
  public:
@@ -66,7 +66,8 @@ class OnDeviceSpeechRecognitionController
   // state machine can be driven without a renderer or profile. The delegate is
   // passed weakly to match the factory's contract.
   using CreateBackgroundWebContentsCallback = base::RepeatingCallback<void(
-      base::WeakPtr<local_ai::BackgroundWebContents::Delegate> delegate,
+      base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+          delegate,
       local_ai::BackgroundWebContentsCreatedCallback created)>;
 
   static OnDeviceSpeechRecognitionController* Get();
@@ -110,9 +111,10 @@ class OnDeviceSpeechRecognitionController
       mojo::PendingRemote<on_device_model::mojom::AsrStreamResponder> responder)
       override;
 
-  // local_ai::BackgroundWebContents::Delegate:
+  // background_web_contents::BackgroundWebContents::Delegate:
   void OnBackgroundContentsDestroyed(
-      local_ai::BackgroundWebContents::DestroyReason reason) override;
+      background_web_contents::BackgroundWebContents::DestroyReason reason)
+      override;
 
   // ProfileObserver:
   void OnProfileWillBeDestroyed(Profile* profile) override;
@@ -149,7 +151,8 @@ class OnDeviceSpeechRecognitionController
 
   void StartWorker();
   void OnBackgroundContentsCreated(
-      std::unique_ptr<local_ai::BackgroundWebContents> background_web_contents,
+      std::unique_ptr<background_web_contents::BackgroundWebContents>
+          background_web_contents,
       Profile* otr_profile);
   void OnStartupTimeout();
 
@@ -197,7 +200,8 @@ class OnDeviceSpeechRecognitionController
   base::ScopedObservation<ProfileManager, ProfileManagerObserver>
       profile_manager_observation_{this};
 
-  std::unique_ptr<local_ai::BackgroundWebContents> background_web_contents_;
+  std::unique_ptr<background_web_contents::BackgroundWebContents>
+      background_web_contents_;
 
   mojo::Receiver<local_ai::mojom::SpeechRecognitionFactoryHost>
       factory_host_receiver_{this};

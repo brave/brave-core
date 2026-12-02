@@ -10,7 +10,7 @@
 
 #include "base/memory/weak_ptr.h"
 #include "base/test/test_future.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
@@ -27,23 +27,27 @@ namespace {
 
 // Minimal delegate whose weak pointer we can drop on demand to exercise the
 // "caller destroyed mid-async" guard.
-class StubDelegate : public BackgroundWebContents::Delegate {
+class StubDelegate
+    : public background_web_contents::BackgroundWebContents::Delegate {
  public:
   StubDelegate() = default;
   ~StubDelegate() override = default;
 
   // BackgroundWebContents::Delegate:
   void OnBackgroundContentsDestroyed(
-      BackgroundWebContents::DestroyReason reason) override {}
+      background_web_contents::BackgroundWebContents::DestroyReason reason)
+      override {}
 
-  base::WeakPtr<BackgroundWebContents::Delegate> GetWeakPtr() {
+  base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+  GetWeakPtr() {
     return weak_factory_.GetWeakPtr();
   }
 
   void InvalidateWeakPtrs() { weak_factory_.InvalidateWeakPtrs(); }
 
  private:
-  base::WeakPtrFactory<BackgroundWebContents::Delegate> weak_factory_{this};
+  base::WeakPtrFactory<background_web_contents::BackgroundWebContents::Delegate>
+      weak_factory_{this};
 };
 
 }  // namespace
@@ -59,7 +63,8 @@ class BackgroundWebContentsFactoryTest : public testing::Test {
 
 TEST_F(BackgroundWebContentsFactoryTest, CreatesContentsInGuestOtrProfile) {
   StubDelegate delegate;
-  base::test::TestFuture<std::unique_ptr<BackgroundWebContents>, Profile*>
+  base::test::TestFuture<
+      std::unique_ptr<background_web_contents::BackgroundWebContents>, Profile*>
       future;
   CreateBackgroundWebContents(GURL("chrome-untrusted://test/"),
                               IDS_LOCAL_AI_TASK_MANAGER_TITLE,
@@ -80,7 +85,8 @@ TEST_F(BackgroundWebContentsFactoryTest, CreatesContentsInGuestOtrProfile) {
 
 TEST_F(BackgroundWebContentsFactoryTest, DelegateDestroyedYieldsNull) {
   StubDelegate delegate;
-  base::test::TestFuture<std::unique_ptr<BackgroundWebContents>, Profile*>
+  base::test::TestFuture<
+      std::unique_ptr<background_web_contents::BackgroundWebContents>, Profile*>
       future;
   CreateBackgroundWebContents(GURL("chrome-untrusted://test/"),
                               IDS_LOCAL_AI_TASK_MANAGER_TITLE,

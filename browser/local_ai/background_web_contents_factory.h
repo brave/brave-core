@@ -11,7 +11,7 @@
 
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
 #include "services/network/public/mojom/web_sandbox_flags.mojom-shared.h"
 
 class GURL;
@@ -23,9 +23,9 @@ namespace local_ai {
 // environment and the guest OTR profile it lives in (both null on failure).
 // The caller decides what to do with the profile (e.g. observe it for
 // destruction); the factory does not observe it.
-using BackgroundWebContentsCreatedCallback =
-    base::OnceCallback<void(std::unique_ptr<BackgroundWebContents>,
-                            Profile* otr_profile)>;
+using BackgroundWebContentsCreatedCallback = base::OnceCallback<void(
+    std::unique_ptr<background_web_contents::BackgroundWebContents>,
+    Profile* otr_profile)>;
 
 // Creates the guest profile's primary OTR profile asynchronously, then builds
 // a BackgroundWebContentsImpl in it, navigated to `url` and tagged in the task
@@ -41,7 +41,8 @@ void CreateBackgroundWebContents(
     const GURL& url,
     int task_manager_title_id,
     std::optional<network::mojom::WebSandboxFlags> sandbox_flags,
-    base::WeakPtr<BackgroundWebContents::Delegate> delegate,
+    base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+        delegate,
     BackgroundWebContentsCreatedCallback created);
 
 }  // namespace local_ai

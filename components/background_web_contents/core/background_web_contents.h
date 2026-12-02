@@ -3,14 +3,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_COMPONENTS_LOCAL_AI_CORE_BACKGROUND_WEB_CONTENTS_H_
-#define BRAVE_COMPONENTS_LOCAL_AI_CORE_BACKGROUND_WEB_CONTENTS_H_
+#ifndef BRAVE_COMPONENTS_BACKGROUND_WEB_CONTENTS_CORE_BACKGROUND_WEB_CONTENTS_H_
+#define BRAVE_COMPONENTS_BACKGROUND_WEB_CONTENTS_CORE_BACKGROUND_WEB_CONTENTS_H_
 
-namespace local_ai {
+namespace background_web_contents {
 
-// Abstract interface for a background web environment that runs local AI
-// model workers. The core/ layer talks only through this interface -- it
-// never sees WebContents, BrowserContext, or any content-layer type.
+// Abstract interface for a hidden background web environment that hosts
+// compute workers (local AI models, the Zcash wallet core). Users talk only
+// through this interface -- they never see WebContents, BrowserContext, or any
+// content-layer type.
 //
 // Desktop: implemented by BackgroundWebContentsImpl (content/).
 // iOS: would be implemented by a WKWebView-based equivalent.
@@ -36,6 +37,6 @@ class BackgroundWebContents {
   virtual ~BackgroundWebContents() = default;
 };
 
-}  // namespace local_ai
+}  // namespace background_web_contents
 
-#endif  // BRAVE_COMPONENTS_LOCAL_AI_CORE_BACKGROUND_WEB_CONTENTS_H_
+#endif  // BRAVE_COMPONENTS_BACKGROUND_WEB_CONTENTS_CORE_BACKGROUND_WEB_CONTENTS_H_

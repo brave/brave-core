@@ -10,7 +10,7 @@
 
 #include "base/check.h"
 #include "base/functional/bind.h"
-#include "brave/components/local_ai/content/background_web_contents_impl.h"
+#include "brave/components/background_web_contents/content/background_web_contents_impl.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
@@ -35,7 +35,8 @@ void OnGuestProfileCreated(
     GURL url,
     int task_manager_title_id,
     std::optional<network::mojom::WebSandboxFlags> sandbox_flags,
-    base::WeakPtr<BackgroundWebContents::Delegate> delegate,
+    base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+        delegate,
     BackgroundWebContentsCreatedCallback created,
     Profile* guest_profile) {
   if (!guest_profile || !delegate) {
@@ -47,10 +48,11 @@ void OnGuestProfileCreated(
   // its parent.
   Profile* otr_profile =
       guest_profile->GetPrimaryOTRProfile(/*create_if_needed=*/true);
-  auto background_web_contents = std::make_unique<BackgroundWebContentsImpl>(
-      otr_profile, url, delegate.get(),
-      base::BindOnce(&TagWebContentsForTaskManager, task_manager_title_id),
-      sandbox_flags);
+  auto background_web_contents =
+      std::make_unique<background_web_contents::BackgroundWebContentsImpl>(
+          otr_profile, url, delegate.get(),
+          base::BindOnce(&TagWebContentsForTaskManager, task_manager_title_id),
+          sandbox_flags);
   std::move(created).Run(std::move(background_web_contents), otr_profile);
 }
 
@@ -60,7 +62,8 @@ void CreateBackgroundWebContents(
     const GURL& url,
     int task_manager_title_id,
     std::optional<network::mojom::WebSandboxFlags> sandbox_flags,
-    base::WeakPtr<BackgroundWebContents::Delegate> delegate,
+    base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+        delegate,
     BackgroundWebContentsCreatedCallback created) {
   auto* profile_manager = g_browser_process->profile_manager();
   CHECK(profile_manager);
