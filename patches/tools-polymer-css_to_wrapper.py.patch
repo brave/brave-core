@@ -1,5 +1,5 @@
 diff --git a/tools/polymer/css_to_wrapper.py b/tools/polymer/css_to_wrapper.py
-index ea1c4b935d7fc2ae8af02d7a74f6aec47ae2113f..83e682c3ef533cdf3d4fc79519039f3373f5fc6f 100644
+index c6891bb40b63013407da8a2a75e5c0f6d9945a0c..afaea1b9bd5299d93ef0e78194d126e36c7e555e 100644
 --- a/tools/polymer/css_to_wrapper.py
 +++ b/tools/polymer/css_to_wrapper.py
 @@ -271,7 +271,7 @@ def main(argv):
@@ -11,7 +11,7 @@ index ea1c4b935d7fc2ae8af02d7a74f6aec47ae2113f..83e682c3ef533cdf3d4fc79519039f33
      if metadata['type'] == 'style' and lit_in_file in args.in_files:
        # When a Polymer file has an equivalent "_lit.css" file, use the latter to
        # extract the CSS content from, to facilitate migration without having to
-@@ -349,5 +349,7 @@ def main(argv):
+@@ -353,5 +353,7 @@ def main(argv):
    return
  
  

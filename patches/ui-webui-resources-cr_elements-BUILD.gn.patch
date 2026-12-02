@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/cr_elements/BUILD.gn b/ui/webui/resources/cr_elements/BUILD.gn
-index 29136f03c2adb0b2b725d60cec18db00d74d25d0..ec3a140c2747e046edff8ae813cf7ce02a392303 100644
+index 3ed43e74ee61a646328f1a9a27046484d8171110..1022b16fdbfcf20111f2f9654673b79a2aa26ded 100644
 --- a/ui/webui/resources/cr_elements/BUILD.gn
 +++ b/ui/webui/resources/cr_elements/BUILD.gn
 @@ -48,6 +48,9 @@ build_webui("build") {
@@ -12,7 +12,7 @@ index 29136f03c2adb0b2b725d60cec18db00d74d25d0..ec3a140c2747e046edff8ae813cf7ce0
  
    css_files = [
      "cr_button/cr_button.css",
-@@ -180,7 +183,6 @@ build_webui("build") {
+@@ -169,7 +172,6 @@ build_webui("build") {
  
    if ((!is_android && !is_ios) || is_desktop_android) {
      ts_files += [
@@ -20,13 +20,13 @@ index 29136f03c2adb0b2b725d60cec18db00d74d25d0..ec3a140c2747e046edff8ae813cf7ce0
        "find_shortcut_manager.ts",
        "find_shortcut_mixin_lit.ts",
        "focus_row_mixin_delegate.ts",
-@@ -247,6 +249,9 @@ build_webui("build") {
+@@ -233,6 +235,9 @@ build_webui("build") {
      "../js:build_ts",
      "//third_party/lit/v3_0:build_ts",
    ]
 +  if ((!is_android && !is_ios) || enable_extensions_core) {
 +    ts_deps += [ "//brave/ui/webui/resources:build_ts" ]
 +  }
-   if (!is_android && !is_ios) {
-     ts_deps += [ "//third_party/polymer/v3_0:library" ]
-   }
+ 
+   ts_definitions = [
+     "//tools/typescript/definitions/chrome_event.d.ts",
