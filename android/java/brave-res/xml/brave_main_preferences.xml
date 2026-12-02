@@ -75,6 +75,12 @@
         android:order="9"
         android:icon="@drawable/ic_bar_chart_search"
         android:title="@string/brave_stats"/>
+    <org.chromium.components.browser_ui.settings.ChromeBasePreference
+        android:fragment="org.chromium.chrome.browser.settings.BraveExtensionsPreferences"
+        android:key="brave_extensions"
+        android:order="10"
+        android:icon="@drawable/ic_browser_extensions"
+        android:title="@string/menu_extensions"/>
     <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
         android:key="closing_all_tabs_closes_brave"
         android:order="13"

@@ -64,6 +64,7 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
     private final BottomSheetController mBottomSheetController;
     private final NullableObservableSupplier<Tab> mTabSupplier;
     private final Callback<String> mOpenUrl;
+    private final Runnable mOpenSettings;
     private final ExtensionsToolbarBridge mBridge;
     private final ExtensionsToolbarBridge.Observer mBridgeObserver =
             new ExtensionsToolbarBridge.Observer() {
@@ -111,7 +112,8 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
             ActivityWindowAndroid windowAndroid,
             BottomSheetController bottomSheetController,
             NullableObservableSupplier<Tab> tabSupplier,
-            Callback<String> openUrl) {
+            Callback<String> openUrl,
+            Runnable openSettings) {
         // Registered as a task feature so it's destroyed before the profile and the native
         // browser window it depends on.
         BraveExtensionsMenuCoordinator coordinator =
@@ -128,6 +130,7 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
                                                 bottomSheetController,
                                                 tabSupplier,
                                                 openUrl,
+                                                openSettings,
                                                 new ExtensionsToolbarBridge(task, profile)));
         if (coordinator != null) {
             coordinator.showSheet();
@@ -141,12 +144,14 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
             BottomSheetController bottomSheetController,
             NullableObservableSupplier<Tab> tabSupplier,
             Callback<String> openUrl,
+            Runnable openSettings,
             ExtensionsToolbarBridge bridge) {
         mActivity = activity;
         mWindowAndroid = windowAndroid;
         mBottomSheetController = bottomSheetController;
         mTabSupplier = tabSupplier;
         mOpenUrl = openUrl;
+        mOpenSettings = openSettings;
         mBridge = bridge;
         mBridge.addObserver(mBridgeObserver);
         mBridge.setActionListDelegate(
@@ -217,6 +222,12 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
         Context context = getSheetContext();
         FrameLayout view = new SheetContainerView(context);
         LayoutInflater.from(context).inflate(R.layout.brave_extensions_menu_sheet, view, true);
+        view.findViewById(R.id.extensions_menu_settings)
+                .setOnClickListener(
+                        v -> {
+                            dismissSheet();
+                            mOpenSettings.run();
+                        });
         SheetContent content = new SheetContent(view);
         mSheetContent = content;
         mCantRunActionIds.clear();
