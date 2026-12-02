@@ -92,7 +92,7 @@ agentic_review {
   # Keys added to the settings `PageVisibility` interface.
   capability_groups {
     path_expression: "chrome/browser/resources/settings/page_visibility\\.ts"
-    diff_patterns: "^\\+\\s*\\w+\\?:\\s*(?:boolean|\\w+PageVisibility)\\b"
+    diff_patterns: "^\\+\\s*\\w+\\??:\\s*(?:boolean|\\w+PageVisibility)\\b"
     rules: "tools/cr/codehealth/rules/webui/new-page-visibility-keys.md"
   }
 }

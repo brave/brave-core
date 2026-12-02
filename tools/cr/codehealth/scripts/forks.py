@@ -87,6 +87,9 @@ class ForkIndex:
         'chromium_src/chrome/common/channel_info_posix.cc': (
             'base/version_info/nix/version_extra_utils.cc'
         ),
+        'chromium_src/components/permissions/permission_request_manager.cc': (
+            'components/permissions/permission_request_manager.cc'
+        ),
         'ios/browser/api/history/history_driver_ios.mm': (
             'ios/chrome/browser/history/ui_bundled/'
             'ios_browsing_history_driver.mm'

@@ -75,16 +75,16 @@ agentic_review {
   capability_groups {
     path_expression: ".*\\.(?:cc|h|mm)"
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)\\.(?:cc|h|mm)|.*/test/.*|.*/testing/.*"
-    diff_patterns: "^\\+.*IsEnabled\\(\\s*(?:\\w+::)*k[A-Z]\\w*"
-    brave_mentions: "IsEnabled\\(\\s*(?:\\w+::)*(k[A-Z]\\w*)"
+    diff_patterns: "^\\+.*IsEnabled\\(\\s*(?:\\w*::)*k[A-Z]\\w*"
+    brave_mentions: "IsEnabled\\(\\s*(?:\\w*::)*(k[A-Z]\\w*)"
     rules: "tools/cr/codehealth/rules/defaults/disabled-flag-new-consumers.md"
   }
   # Removed checks of features Brave names.
   capability_groups {
     path_expression: ".*\\.(?:cc|h|mm)"
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)\\.(?:cc|h|mm)|.*/test/.*|.*/testing/.*"
-    diff_patterns: "^-.*IsEnabled\\(\\s*(?:\\w+::)*k[A-Z]\\w*"
-    brave_mentions: "IsEnabled\\(\\s*(?:\\w+::)*(k[A-Z]\\w*)"
+    diff_patterns: "^-.*IsEnabled\\(\\s*(?:\\w*::)*k[A-Z]\\w*"
+    brave_mentions: "IsEnabled\\(\\s*(?:\\w*::)*(k[A-Z]\\w*)"
     rules: "tools/cr/codehealth/rules/defaults/pinned-features-stopped-checked.md"
   }
   # Removed features, and ORed checks, Brave names.
@@ -93,7 +93,7 @@ agentic_review {
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)\\.(?:cc|h|mm)|.*/test/.*|.*/testing/.*"
     diff_patterns: "^-\\s*BASE_FEATURE\\(\\s*k\\w+"
     diff_patterns: "^\\+.*\\|\\|.*IsEnabled\\(|^\\+.*IsEnabled\\(.*\\|\\|"
-    brave_mentions: "(?:BASE_FEATURE\\(|IsEnabled\\()\\s*(?:\\w+::)*(k[A-Z]\\w*)"
+    brave_mentions: "(?:BASE_FEATURE\\(|IsEnabled\\()\\s*(?:\\w*::)*(k[A-Z]\\w*)"
     rules: "tools/cr/codehealth/rules/defaults/superseded-flags-and-or-predicates.md"
   }
   # Blink runtime features: names, statuses and their base features.
@@ -112,8 +112,8 @@ agentic_review {
   capability_groups {
     path_expression: ".*\\.(?:cc|h|mm)"
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)\\.(?:cc|h|mm)|.*/test/.*|.*/testing/.*"
-    diff_patterns: "^-.*(?:Get(?:Boolean|Integer|String|Double|Dict|List|Value|Int64|Time|TimeDelta)|FindPreference|IsManagedPreference|Register\\w*Pref)\\(\\s*(?:\\w+::)*k[A-Z]\\w*"
-    brave_mentions: "\\(\\s*(?:\\w+::)*(k[A-Z]\\w*)"
+    diff_patterns: "^-.*(?:Get(?:Boolean|Integer|String|Double|Dict|List|Value|Int64|Time|TimeDelta)|FindPreference|IsManagedPreference|Register\\w*Pref)\\(\\s*(?:\\w*::)*k[A-Z]\\w*"
+    brave_mentions: "\\(\\s*(?:\\w*::)*(k[A-Z]\\w*)"
     rules: "tools/cr/codehealth/rules/defaults/prefs-upstream-stops-reading.md"
   }
   # New consumers of the profile predicates Brave overrides.
