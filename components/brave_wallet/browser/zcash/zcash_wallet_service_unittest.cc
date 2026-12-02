@@ -25,6 +25,7 @@
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "base/threading/sequence_bound.h"
+#include "brave/components/brave_wallet/browser/bip39.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_bundle_manager.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_sync_state.h"
@@ -36,6 +37,8 @@
 #include "brave/components/brave_wallet/browser/zcash/v5_zcash_serializer.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_complete_transaction_task_v5.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_keyring.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
@@ -853,6 +856,9 @@ class ZCashWalletServiceTxBuilderTest
       // The in-process core has no shard tree; see ZCashShardStoreImpl and
       // the zcash-core browser tests for that part.
       zcash_wallet_service_->DisableCoreTreeOperationsForTesting();
+      // These tests use keys right after restoring; the keys from the core
+      // are covered by ZCashWalletServiceCoreKeysTest.
+      zcash_wallet_service_->DisableCoreKeysForTesting();
     }
   }
 
@@ -892,6 +898,92 @@ INSTANTIATE_TEST_SUITE_P(,
                                return "RustCore";
                            }
                          });
+
+// Orchard keys of keyrings unlocked once the core is set up come from the
+// core (served in-process, see InProcessZCashCoreForTesting).
+class ZCashWalletServiceCoreKeysTest : public ZCashWalletServiceUnitTest {
+ public:
+  void SetUp() override {
+    ZCashWalletServiceUnitTest::SetUp();
+    shielded_feature_list_.InitAndEnableFeatureWithParameters(
+        features::kBraveWalletZCashFeature,
+        {{"zcash_shielded_transactions_enabled", "true"}});
+    core_ = std::make_unique<InProcessZCashCoreForTesting>(std::nullopt);
+    zcash_wallet_service_->SetupZCashCore(core_->CreateLauncher());
+  }
+
+  void TearDown() override {
+    zcash_wallet_service_.reset();
+    core_.reset();
+    ZCashWalletServiceUnitTest::TearDown();
+  }
+
+  // Waits for the replies to the calls made to the core so far.
+  void FlushCore() {
+    base::test::TestFuture<std::optional<uint64_t>,
+                           const std::optional<std::string>&>
+        fee;
+    zcash_wallet_service_->zcash_core_client()->CalculateFee(
+        mojom::ZCashCoreFeeShape::New(), fee.GetCallback());
+    ASSERT_TRUE(fee.Wait());
+  }
+
+ private:
+  base::test::ScopedFeatureList shielded_feature_list_;
+  std::unique_ptr<InProcessZCashCoreForTesting> core_;
+};
+
+TEST_F(ZCashWalletServiceCoreKeysTest, OrchardKeysFromCore) {
+  keyring_service()->Reset();
+  keyring_service()->RestoreWallet(kMnemonicDivideCruise, kTestWalletPassword,
+                                   false, base::DoNothing());
+  auto account =
+      GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
+  const auto& account_id = account->account_id;
+
+  // Not derived in the browser: missing until the core replies.
+  EXPECT_FALSE(keyring_service()->GetOrchardFullViewKey(account_id));
+  EXPECT_FALSE(
+      keyring_service()->GetZCashAccountInfo(account_id)->unified_address);
+  FlushCore();
+
+  auto seed = bip39::MnemonicToSeed(kMnemonicDivideCruise);
+  ASSERT_TRUE(seed);
+  ZCashKeyring native(
+      *seed, mojom::KeyringId::kZCashMainnet,
+      base::BindRepeating([](const std::string&) { return true; }));
+  EXPECT_EQ(keyring_service()->GetOrchardFullViewKey(account_id),
+            native.GetOrchardFullViewKey(0));
+  EXPECT_EQ(keyring_service()->GetOrchardSpendingKey(account_id),
+            native.GetOrchardSpendingKey(0));
+  EXPECT_EQ(keyring_service()->GetOrchardRawBytes(
+                account_id, mojom::ZCashKeyId::New(0, 1, 0)),
+            native.GetOrchardRawBytes(mojom::ZCashKeyId(0, 1, 0)));
+  auto info = keyring_service()->GetZCashAccountInfo(account_id);
+  EXPECT_EQ(info->unified_address,
+            native.GetUnifiedAddress(mojom::ZCashKeyId(0, 0, 0),
+                                     mojom::ZCashKeyId(0, 0, 0)));
+  EXPECT_EQ(
+      info->orchard_internal_address,
+      native.GetShieldedAddress(mojom::ZCashKeyId(0, 1, 0))->address_string);
+
+  // Locking drops the keys; unlocking derives them again.
+  keyring_service()->Lock();
+  EXPECT_FALSE(keyring_service()->GetOrchardFullViewKey(account_id));
+  base::test::TestFuture<bool> unlocked;
+  keyring_service()->Unlock(kTestWalletPassword, unlocked.GetCallback());
+  ASSERT_TRUE(unlocked.Get());
+  FlushCore();
+  EXPECT_EQ(keyring_service()->GetOrchardFullViewKey(account_id),
+            native.GetOrchardFullViewKey(0));
+
+  // As do accounts added later.
+  auto account_1 =
+      GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 1);
+  FlushCore();
+  EXPECT_EQ(keyring_service()->GetOrchardFullViewKey(account_1->account_id),
+            native.GetOrchardFullViewKey(1));
+}
 
 // Expected results of the Rust builder with kRustTxBuilderRandomSeed.
 constexpr char kIronwoodUnshieldFundsRustRawTx[] =

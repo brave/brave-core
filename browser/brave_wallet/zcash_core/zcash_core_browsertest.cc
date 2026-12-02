@@ -21,8 +21,11 @@
 #include "brave/components/brave_wallet/browser/bip39.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/internal/hd_key.h"
+#include "brave/components/brave_wallet/browser/internal/hd_key_zip32.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_block_scanner.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_sync_state.h"
+#include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_test_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/zcash_proposal.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/zcash_proven_transaction.h"
@@ -234,6 +237,29 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, DeriveOrchardAccounts) {
   EXPECT_EQ(base::HexEncodeLower(base::span(accounts->at(0)->fvk).first(12u)),
             "7648764a4567b7165410bc31");
   EXPECT_EQ(accounts->at(0)->spending_key.size(), 32u);
+
+  // Same keys and receivers as derived in the browser.
+  auto root = HDKeyZip32::GenerateFromSeed(seed);
+  ASSERT_TRUE(root);
+  root = root->DeriveHardenedChild(kZip32Purpose);
+  ASSERT_TRUE(root);
+  root = root->DeriveHardenedChild(static_cast<uint32_t>(mojom::CoinType::ZEC));
+  ASSERT_TRUE(root);
+  for (uint32_t account : {0u, 1u}) {
+    SCOPED_TRACE(account);
+    auto native = root->DeriveHardenedChild(account);
+    ASSERT_TRUE(native);
+    const auto& derived = *accounts->at(account);
+    EXPECT_EQ(derived.account, account);
+    EXPECT_EQ(derived.fvk, base::ToVector(native->GetFullViewKey()));
+    EXPECT_EQ(derived.spending_key, base::ToVector(native->GetSpendingKey()));
+    EXPECT_EQ(derived.external_address,
+              base::ToVector(*native->GetDiversifiedAddress(
+                  0, OrchardAddressKind::External)));
+    EXPECT_EQ(derived.internal_address,
+              base::ToVector(*native->GetDiversifiedAddress(
+                  0, OrchardAddressKind::Internal)));
+  }
 
   auto memory_contains = [&](base::span<const uint8_t> bytes) {
     base::ListValue pattern;
@@ -673,6 +699,43 @@ class ZCashCoreIronwoodBrowserTest : public ZCashCoreBrowserTest {
  private:
   base::test::ScopedFeatureList ironwood_;
 };
+
+// After unlock the keyring gets its Orchard keys from the wasm core.
+IN_PROC_BROWSER_TEST_F(ZCashCoreIronwoodBrowserTest, KeyringKeysFromCore) {
+  ASSERT_TRUE(client());
+  auto* keyring_service =
+      BraveWalletServiceFactory::GetServiceForContext(browser()->GetProfile())
+          ->keyring_service();
+  ASSERT_TRUE(keyring_service->RestoreWalletSync(kMnemonicDripCaution,
+                                                 kTestWalletPassword, false));
+  auto account = AccountUtils(keyring_service)
+                     .EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
+  ASSERT_TRUE(account);
+
+  // A call queued after the derivation replies after it.
+  FeeFuture fee;
+  client()->CalculateFee(TransparentShape(), fee.GetCallback());
+  ASSERT_TRUE(fee.Wait());
+
+  auto seed = bip39::MnemonicToSeed(kMnemonicDripCaution, "");
+  ASSERT_TRUE(seed);
+  auto native = HDKeyZip32::GenerateFromSeed(*seed);
+  ASSERT_TRUE(native);
+  native = native->DeriveHardenedChild(kZip32Purpose);
+  ASSERT_TRUE(native);
+  native =
+      native->DeriveHardenedChild(static_cast<uint32_t>(mojom::CoinType::ZEC));
+  ASSERT_TRUE(native);
+  native = native->DeriveHardenedChild(0);
+  ASSERT_TRUE(native);
+  EXPECT_EQ(keyring_service->GetOrchardFullViewKey(account->account_id),
+            native->GetFullViewKey());
+  EXPECT_EQ(keyring_service->GetOrchardRawBytes(
+                account->account_id, mojom::ZCashKeyId::New(0, 0, 0)),
+            native->GetDiversifiedAddress(0, OrchardAddressKind::External));
+  EXPECT_TRUE(keyring_service->GetZCashAccountInfo(account->account_id)
+                  ->unified_address);
+}
 
 IN_PROC_BROWSER_TEST_F(ZCashCoreIronwoodBrowserTest, DecodeMatchesNative) {
   ASSERT_TRUE(client());

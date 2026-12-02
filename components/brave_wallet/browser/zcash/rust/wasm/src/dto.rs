@@ -505,4 +505,7 @@ pub struct OrchardAccountKeys {
     pub account: u32,
     pub fvk: Vec<u8>,
     pub spending_key: Vec<u8>,
+    /// Orchard receivers at diversifier index 0.
+    pub external_address: Vec<u8>,
+    pub internal_address: Vec<u8>,
 }

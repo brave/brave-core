@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_wallet/browser/zcash/zcash_keyring.h"
 
+#include "base/containers/to_vector.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/components/brave_wallet/browser/bip39.h"
@@ -422,6 +423,57 @@ TEST(ZCashKeyringUnitTest, GetUnifiedAddress_Testnet) {
               "v5g4cqsxh4wazxa7l0tpm7zn24hjnaarxrxzupn38l2efz2ghdnyjjhtvha0vtzr"
               "anm333qykxyy92dqn");
   }
+}
+
+// Orchard keys set by the core are served as derived here would be; nothing
+// is derived in the browser.
+TEST(ZCashKeyringUnitTest, OrchardKeysFromCore) {
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitWithFeaturesAndParameters(
+      {{features::kBraveWalletZCashFeature,
+        {{"zcash_shielded_transactions_enabled", "true"}}}},
+      {});
+
+  std::vector<uint8_t> seed(32);
+  for (size_t i = 0; i < seed.size(); ++i) {
+    seed[i] = static_cast<uint8_t>(i);
+  }
+  ZCashKeyring native(seed, kZCashMainnet,
+                      base::BindRepeating(IsAddressAllowed));
+  ZCashKeyring keyring(seed, kZCashMainnet,
+                       base::BindRepeating(IsAddressAllowed),
+                       /*orchard_keys_from_core=*/true);
+  EXPECT_EQ(base::ToVector(keyring.seed()), seed);
+  EXPECT_TRUE(native.seed().empty());
+
+  EXPECT_FALSE(keyring.HasOrchardAccountKeys(9));
+  EXPECT_FALSE(keyring.GetOrchardFullViewKey(9));
+  EXPECT_FALSE(keyring.GetOrchardSpendingKey(9));
+  EXPECT_FALSE(keyring.GetShieldedAddress(ZCashKeyId(9, 0, 0)));
+  EXPECT_FALSE(
+      keyring.GetUnifiedAddress(ZCashKeyId(9, 0, 0), ZCashKeyId(9, 0, 0)));
+
+  ZCashOrchardAccountKeys keys;
+  keys.fvk = *native.GetOrchardFullViewKey(9);
+  keys.spending_key = *native.GetOrchardSpendingKey(9);
+  keys.external_address = *native.GetOrchardRawBytes(ZCashKeyId(9, 0, 0));
+  keys.internal_address = *native.GetOrchardRawBytes(ZCashKeyId(9, 1, 0));
+  keyring.SetOrchardAccountKeys(9, std::move(keys));
+
+  EXPECT_TRUE(keyring.HasOrchardAccountKeys(9));
+  EXPECT_EQ(keyring.GetOrchardFullViewKey(9), native.GetOrchardFullViewKey(9));
+  EXPECT_EQ(keyring.GetOrchardSpendingKey(9), native.GetOrchardSpendingKey(9));
+  // https://github.com/zcash/librustzcash/blob/zcash_address-0.3.1/components/zcash_address/src/kind/unified/address/test_vectors.rs#L524
+  EXPECT_EQ(keyring.GetShieldedAddress(ZCashKeyId(9, 0, 0))->address_string,
+            "u1ddnjsdcpm36r6aq79n3s68shjweksnmwtdltrh046s8m6xcws9ygyawalxx8n6"
+            "hg6vegk0wh8zjnafxgh6msppjsljvyt0ynece3lvm0");
+  EXPECT_EQ(keyring.GetShieldedAddress(ZCashKeyId(9, 1, 0))->address_string,
+            native.GetShieldedAddress(ZCashKeyId(9, 1, 0))->address_string);
+  EXPECT_EQ(keyring.GetUnifiedAddress(ZCashKeyId(9, 0, 0), ZCashKeyId(9, 0, 0)),
+            native.GetUnifiedAddress(ZCashKeyId(9, 0, 0), ZCashKeyId(9, 0, 0)));
+  // Only diversifier index 0 comes from the core.
+  EXPECT_FALSE(keyring.GetShieldedAddress(ZCashKeyId(9, 0, 1)));
+  EXPECT_FALSE(keyring.GetOrchardFullViewKey(8));
 }
 
 }  // namespace brave_wallet

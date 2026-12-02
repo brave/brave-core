@@ -7,7 +7,9 @@
 
 #include <optional>
 #include <set>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "base/barrier_callback.h"
 #include "base/check.h"
@@ -15,6 +17,7 @@
 #include "base/containers/span.h"
 #include "base/feature_list.h"
 #include "base/functional/callback_helpers.h"
+#include "base/logging.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
@@ -30,6 +33,7 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_discover_next_unused_zcash_address_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_get_transparent_utxos_context.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_get_zcash_chain_tip_status_task.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_keyring.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_resolve_balance_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_resolve_transaction_status_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_serializer.h"
@@ -39,6 +43,7 @@
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "components/grit/brave_components_strings.h"
+#include "crypto/secure_util.h"
 #include "ui/base/l10n/l10n_util.h"
 namespace brave_wallet {
 
@@ -63,6 +68,54 @@ void ZCashWalletService::SetupSyncState(
   sync_state_.emplace(std::move(sequence), std::move(sync_state));
 }
 
+namespace {
+
+void OnOrchardKeysDerived(
+    uint32_t account,
+    base::OnceCallback<void(std::optional<ZCashOrchardAccountKeys>)> callback,
+    std::optional<std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>> keys,
+    const std::optional<std::string>& error) {
+  std::optional<ZCashOrchardAccountKeys> result;
+  if (keys && keys->size() == 1u && keys->front() &&
+      keys->front()->account == account) {
+    // Sizes are checked by mojo.
+    auto& derived = *keys->front();
+    result.emplace();
+    base::span(result->fvk).copy_from(derived.fvk);
+    base::span(result->spending_key).copy_from(derived.spending_key);
+    base::span(result->external_address).copy_from(derived.external_address);
+    base::span(result->internal_address).copy_from(derived.internal_address);
+  } else {
+    LOG(ERROR) << "ZCash core failed to derive Orchard keys: "
+               << error.value_or("malformed reply");
+  }
+  if (keys) {
+    for (auto& derived : *keys) {
+      if (derived) {
+        crypto::SecureZeroBuffer(derived->spending_key);
+      }
+    }
+  }
+  std::move(callback).Run(std::move(result));
+}
+
+void DeriveOrchardKeysWithCore(
+    base::WeakPtr<ZCashCoreClient> client,
+    base::span<const uint8_t> seed,
+    bool testnet,
+    uint32_t account,
+    base::OnceCallback<void(std::optional<ZCashOrchardAccountKeys>)> callback) {
+  if (!client) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+  client->DeriveOrchardAccounts(
+      seed, testnet, {account},
+      base::BindOnce(&OnOrchardKeysDerived, account, std::move(callback)));
+}
+
+}  // namespace
+
 void ZCashWalletService::SetupZCashCore(
     std::unique_ptr<ZCashCoreLauncher> launcher) {
   CHECK(!zcash_core_client_);
@@ -77,11 +130,20 @@ void ZCashWalletService::SetupZCashCore(
       base::Unretained(&sync_state_)));
   core_tree_runner_ =
       std::make_unique<ZCashCoreTreeRunner>(*zcash_core_client_, sync_state_);
+  // ZCash keyrings created from now on (unlock, restore) get their Orchard
+  // keys from the core.
+  keyring_service_->SetZCashOrchardKeysDeriver(base::BindRepeating(
+      &DeriveOrchardKeysWithCore, zcash_core_client_->GetWeakPtr()));
 }
 
 void ZCashWalletService::DisableCoreTreeOperationsForTesting() {
   CHECK_IS_TEST();
   core_tree_runner_.reset();
+}
+
+void ZCashWalletService::DisableCoreKeysForTesting() {
+  CHECK_IS_TEST();
+  keyring_service_->SetZCashOrchardKeysDeriver({});
 }
 
 void ZCashWalletService::GetBalance(mojom::AccountIdPtr account_id,

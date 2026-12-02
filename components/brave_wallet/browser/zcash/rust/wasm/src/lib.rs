@@ -23,7 +23,7 @@ use rand_core::UnwrapErr;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
-use zcash_wallet_core::keys::OrchardExtendedSpendingKey;
+use zcash_wallet_core::keys::{OrchardExtendedSpendingKey, Scope};
 use zcash_wallet_core::store::BackendShardStore;
 use zcash_wallet_core::{decode, fees, propose, tree, tx_builder, Error};
 use zeroize::Zeroize;
@@ -160,6 +160,8 @@ pub fn derive_orchard_accounts_with_secret(
                     account,
                     fvk: key.full_viewing_key().to_bytes().to_vec(),
                     spending_key: key.spending_key().to_bytes().to_vec(),
+                    external_address: key.address(0, Scope::External).to_vec(),
+                    internal_address: key.address(0, Scope::Internal).to_vec(),
                 })
             })
             .collect::<Result<Vec<_>, JsError>>()

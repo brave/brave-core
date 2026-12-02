@@ -12,6 +12,8 @@
 #include <string>
 #include <vector>
 
+#include "base/containers/span.h"
+#include "base/functional/callback.h"
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
@@ -57,6 +59,7 @@ class PolkadotKeyring;
 class SolanaKeyring;
 class SolanaProviderImplUnitTest;
 class ZCashKeyring;
+struct ZCashOrchardAccountKeys;
 struct KeyringSeed;
 
 // Allows tests to set a custom nonce generation callback. Caller is expected to
@@ -301,6 +304,19 @@ class KeyringService : public mojom::KeyringService {
   std::optional<OrchardSpendingKey> GetOrchardSpendingKey(
       const mojom::AccountIdPtr& account_id);
 
+  // Derives the Orchard keys of a ZCash account from `seed` out of process
+  // (the wasm ZCash core); replies with nothing on failure.
+  using ZCashOrchardKeysDeriver = base::RepeatingCallback<void(
+      base::span<const uint8_t> seed,
+      bool testnet,
+      uint32_t account,
+      base::OnceCallback<void(std::optional<ZCashOrchardAccountKeys>)>)>;
+  // ZCash keyrings created after this get their Orchard keys from `deriver`
+  // instead of deriving them in the browser. Until the keys of an account
+  // arrive its Orchard getters return nothing; observers get AccountsChanged
+  // when they do.
+  void SetZCashOrchardKeysDeriver(ZCashOrchardKeysDeriver deriver);
+
   void UpdateNextUnusedAddressForCardanoAccount(
       const mojom::AccountIdPtr& account_id,
       std::optional<uint32_t> next_external_index,
@@ -420,6 +436,15 @@ class KeyringService : public mojom::KeyringService {
   std::optional<std::string> AddHDAccountForKeyringInternal(
       mojom::KeyringId keyring_id,
       uint32_t index);
+  // Asks the deriver for the Orchard keys of `account` unless the keyring has
+  // them or a request is in flight.
+  void RequestZCashOrchardKeys(ZCashKeyring& keyring, uint32_t account);
+  void OnZCashOrchardKeys(base::WeakPtr<ZCashKeyring> keyring,
+                          uint32_t account,
+                          std::optional<ZCashOrchardAccountKeys> keys);
+  // The account's ZCash keyring, with its Orchard keys requested if missing.
+  ZCashKeyring* GetZCashKeyringForOrchard(
+      const mojom::AccountIdPtr& account_id);
   bool RemoveImportedAccountInternal(const mojom::AccountIdPtr& account_id);
   bool RemoveHardwareAccountInternal(const mojom::AccountId& account_id);
   bool SetKeyringDerivedAccountNameInternal(const mojom::AccountId& account_id,
@@ -548,6 +573,7 @@ class KeyringService : public mojom::KeyringService {
   bool is_autolock_enabled_ = false;
 
   base::RepeatingClosure wallet_reset_cb_;
+  ZCashOrchardKeysDeriver zcash_orchard_keys_deriver_;
   mojo::RemoteSet<mojom::KeyringServiceObserver> observers_;
   mojo::ReceiverSet<mojom::KeyringService> receivers_;
 

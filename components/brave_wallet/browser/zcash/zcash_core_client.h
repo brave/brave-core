@@ -86,6 +86,10 @@ class ZCashCoreClient {
                     uint32_t checkpoint,
                     mojom::ZCashCore::TreeTruncateCallback callback);
 
+  base::WeakPtr<ZCashCoreClient> GetWeakPtr() {
+    return weak_ptr_factory_.GetWeakPtr();
+  }
+
   bool IsBoundForTesting() const { return core_.is_bound(); }
   ZCashCoreLauncher* launcher_for_testing() { return launcher_.get(); }
 

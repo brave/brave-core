@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_wallet/browser/zcash/in_process_zcash_core_for_testing.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -13,7 +14,9 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/unsafe_shared_memory_region.h"
 #include "base/numerics/byte_conversions.h"
+#include "brave/components/brave_wallet/browser/internal/hd_key_zip32.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/zcash_proposal.h"
+#include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "crypto/secure_util.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 
@@ -280,7 +283,48 @@ void InProcessZCashCoreForTesting::DeriveOrchardAccounts(
     bool testnet,
     const std::vector<uint32_t>& accounts,
     DeriveOrchardAccountsCallback callback) {
-  std::move(callback).Run(std::nullopt, kUnsupported);
+  auto mapping = seed.Map();
+  if (!mapping.IsValid() || mapping.size() < seed_size) {
+    std::move(callback).Run(std::nullopt, "invalid seed");
+    return;
+  }
+  auto seed_bytes = mapping.GetMemoryAsSpan<uint8_t>().first(seed_size);
+  // m/32'/coin'
+  auto root = HDKeyZip32::GenerateFromSeed(seed_bytes);
+  // Wiped like the page does; the client checks it.
+  std::ranges::fill(seed_bytes, 0);
+  if (root) {
+    root = root->DeriveHardenedChild(kZip32Purpose);
+  }
+  if (root) {
+    root = root->DeriveHardenedChild(
+        testnet ? kTestnetCoinType
+                : static_cast<uint32_t>(mojom::CoinType::ZEC));
+  }
+  if (!root) {
+    std::move(callback).Run(std::nullopt, "derivation failed");
+    return;
+  }
+  std::vector<mojom::ZCashCoreOrchardAccountKeysPtr> result;
+  for (uint32_t account : accounts) {
+    auto key = root->DeriveHardenedChild(account);
+    if (!key) {
+      std::move(callback).Run(std::nullopt, "derivation failed");
+      return;
+    }
+    auto external = key->GetDiversifiedAddress(0, OrchardAddressKind::External);
+    auto internal = key->GetDiversifiedAddress(0, OrchardAddressKind::Internal);
+    if (!external || !internal) {
+      std::move(callback).Run(std::nullopt, "derivation failed");
+      return;
+    }
+    auto sk = key->GetSpendingKey();
+    result.push_back(mojom::ZCashCoreOrchardAccountKeys::New(
+        account, base::ToVector(key->GetFullViewKey()), base::ToVector(sk),
+        base::ToVector(*external), base::ToVector(*internal)));
+    crypto::SecureZeroBuffer(sk);
+  }
+  std::move(callback).Run(std::move(result), std::nullopt);
 }
 
 void InProcessZCashCoreForTesting::DecodeActions(

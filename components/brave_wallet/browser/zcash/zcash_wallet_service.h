@@ -96,6 +96,9 @@ class ZCashWalletService : public mojom::ZCashWalletService,
   // Keeps shard tree operations in this process while the rest goes through
   // the core. Tests only, for cores that do not implement the tree.
   void DisableCoreTreeOperationsForTesting();
+  // Keeps deriving Orchard keys in this process. Tests only, for those that
+  // use keys right after unlocking.
+  void DisableCoreKeysForTesting();
   ZCashCoreTreeRunner* core_tree_runner_for_testing() {
     return core_tree_runner_.get();
   }

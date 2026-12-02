@@ -10,7 +10,8 @@
 //! hardened-only primitives with the Orchard domain separators. The derivation
 //! is identical to orchard's (see `orchard/src/zip32.rs`).
 
-use orchard::keys::{FullViewingKey, Scope, SpendingKey};
+pub use orchard::keys::Scope;
+use orchard::keys::{FullViewingKey, SpendingKey};
 use zcash_spec::PrfExpand;
 use zip32::hardened_only::{Context, HardenedOnlyKey};
 use zip32::ChildIndex;

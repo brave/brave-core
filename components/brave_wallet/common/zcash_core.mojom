@@ -217,6 +217,10 @@ struct ZCashCoreOrchardAccountKeys {
   uint32 account;
   array<uint8, 96> fvk;
   array<uint8, 32> spending_key;
+  // Raw Orchard receivers at diversifier index 0, the only ones the wallet
+  // uses.
+  array<uint8, 43> external_address;
+  array<uint8, 43> internal_address;
 };
 
 // Implemented by the zcash-core page. Calls are processed one at a time.
