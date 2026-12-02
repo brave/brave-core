@@ -166,7 +166,7 @@ WebUIIOSFactoryFunction GetWebUIIOSFactoryFunction(const GURL& url) {
     return &NewWebUIIOS<SkusInternalsUI>;
   } else if (url_host == kBraveRecapHost &&
              base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap)) {
-    return &NewWebUIIOS<BraveRecapUIIOS>;
+    return &NewRegularProfileOnlyWebUIIOS<BraveRecapUIIOS>;
 #if BUILDFLAG(ENABLE_AI_CHAT)
   } else if (url_host == kAIChatUIHost) {
     return &NewWebUIIOS<AIChatUI>;
