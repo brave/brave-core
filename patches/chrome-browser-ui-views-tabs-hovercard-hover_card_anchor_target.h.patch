@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/ui/views/tabs/hovercard/hover_card_anchor_target.h b/chrome/browser/ui/views/tabs/hovercard/hover_card_anchor_target.h
-index 86e026abb1760265ae15de32115d0b125466b6b0..153a4cbfe57cd42798c06cec08f095cd4cae8bdc 100644
+index 62470627e755d1f72facb45952f911c53e1e93b7..39953e2b66c377326187a98b8320dc8dfef7993c 100644
 --- a/chrome/browser/ui/views/tabs/hovercard/hover_card_anchor_target.h
 +++ b/chrome/browser/ui/views/tabs/hovercard/hover_card_anchor_target.h
-@@ -80,6 +80,10 @@ class HoverCardAnchorTarget {
- 
-   virtual views::BubbleBorder::Arrow GetAnchorPosition() const = 0;
+@@ -105,6 +105,10 @@ class HoverCardAnchorTarget {
+   base::CallbackListSubscription RegisterDestroyingCallback(
+       base::OnceClosure callback);
  
 +  #if BUILDFLAG(ENABLE_CONTAINERS)
 +  virtual std::optional<ContainerCardData> GetContainerCardData() const;

@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.cc b/chrome/browser/ui/views/tabs/common/tab_view.cc
-index 4ca301b87ed4379bc33ae5e06814dee826df6b95..52d7ab8a4197b156965ea8b698bfcdca147792ca 100644
+index 017bb06d627522f26b63a333c633b7ce4a1f9c0a..56fb687481c2d4271c79ebcf628a886b9d27bed8 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
-@@ -316,6 +316,7 @@ TabView::TabView(TabCollectionNode* collection_node)
+@@ -322,6 +322,7 @@ TabView::TabView(TabCollectionNode* collection_node)
                                    this,
                                    kGlowHoverAnimationDuration)
                              : nullptr) {
 +  MaybeInitTreeToggleButton();
-   tabs::TabInterface* tab = const_cast<tabs::TabInterface*>(GetTabInterface());
+   tabs::TabInterface* tab = GetTabInterface();
    BrowserWindowInterface* browser_window = tab->GetBrowserWindowInterface();
  
-@@ -640,6 +641,10 @@ bool TabView::OnKeyReleased(const ui::KeyEvent& event) {
+@@ -595,6 +596,10 @@ bool TabView::OnKeyReleased(const ui::KeyEvent& event) {
  }
  
  bool TabView::OnMousePressed(const ui::MouseEvent& event) {
@@ -21,7 +21,7 @@ index 4ca301b87ed4379bc33ae5e06814dee826df6b95..52d7ab8a4197b156965ea8b698bfcdca
    CHECK(collection_node_);
  
    auto* controller = collection_node_->GetController();
-@@ -1292,6 +1297,7 @@ void TabView::UpdateBorder() {
+@@ -1280,6 +1285,7 @@ void TabView::UpdateBorder() {
  }
  
  void TabView::UpdateColors() {

@@ -1,8 +1,8 @@
 diff --git a/tools/grit/grit/tool/build.py b/tools/grit/grit/tool/build.py
-index d31202029071905721645fa9953c9dfdbe553971..45e3953429602ebdc2c0e518c876658cdbb6828c 100644
+index c5ac32e10d0b93393fc4433f6b03573804e9bd5e..b6f59786b70d281ce594f00c5933101ef349d106 100644
 --- a/tools/grit/grit/tool/build.py
 +++ b/tools/grit/grit/tool/build.py
-@@ -864,3 +864,5 @@ Duplicate actual output files:
+@@ -896,3 +896,5 @@ Duplicate actual output files:
      dir = os.path.split(file)[0]
      if not os.path.exists(dir):
        os.makedirs(dir, exist_ok=True)

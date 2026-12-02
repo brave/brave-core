@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.cc
-index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fccdcfa72a3 100644
+index 4f9156903ecdd446ba90d338ef3815139445e888..d44be9c0f3ec5d4e430d726d5724dcec5523cb94 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.cc
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.cc
-@@ -83,7 +83,7 @@ void OpenWebPage(Profile* profile, const GURL& url) {
+@@ -117,7 +117,7 @@ WEB_CONTENTS_USER_DATA_KEY_IMPL(CloseSidePanelCallbackHolder);
  }  // namespace
  
  // static
@@ -11,8 +11,17 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      NtpCustomBackgroundService* ntp_custom_background_service,
      Profile* profile) {
    if (!ntp_custom_background_service) {
-@@ -101,8 +101,8 @@ bool CustomizeChromePageHandler::IsSupported(
-   return true;
+@@ -136,7 +136,7 @@ bool CustomizeChromePageHandler::IsSupported(
+ }
+ 
+ // static
+-void CustomizeChromePageHandler::SetCloseSidePanelCallback(
++void CustomizeChromePageHandler_ChromiumImpl::SetCloseSidePanelCallback(
+     content::WebContents* web_contents,
+     base::RepeatingClosure callback) {
+   CHECK(callback);
+@@ -145,8 +145,8 @@ void CustomizeChromePageHandler::SetCloseSidePanelCallback(
+                                                      std::move(callback));
  }
  
 -CustomizeChromePageHandler::CustomizeChromePageHandler(
@@ -22,7 +31,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
          pending_page_handler,
      mojo::PendingRemote<side_panel::mojom::CustomizeChromePage> pending_page,
      NtpCustomBackgroundService* ntp_custom_background_service,
-@@ -121,7 +121,7 @@ CustomizeChromePageHandler::CustomizeChromePageHandler(
+@@ -165,7 +165,7 @@ CustomizeChromePageHandler::CustomizeChromePageHandler(
            webui::RegisterBrowserWindowInterfaceChanged(
                web_contents_,
                base::BindRepeating(
@@ -31,18 +40,35 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
                    base::Unretained(this)))),
        page_(std::move(pending_page)),
        receiver_(this, std::move(pending_page_handler)),
-@@ -145,40 +145,40 @@ CustomizeChromePageHandler::CustomizeChromePageHandler(
-   pref_change_registrar_.Init(profile_->GetPrefs());
-   pref_change_registrar_.Add(
-       prefs::kNtpModulesVisible,
--      base::BindRepeating(&CustomizeChromePageHandler::UpdateModulesSettings,
-+      base::BindRepeating(&CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings,
-                           base::Unretained(this)));
-   pref_change_registrar_.Add(
-       prefs::kNtpDisabledModules,
--      base::BindRepeating(&CustomizeChromePageHandler::UpdateModulesSettings,
-+      base::BindRepeating(&CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings,
-                           base::Unretained(this)));
+@@ -190,50 +190,50 @@ CustomizeChromePageHandler::CustomizeChromePageHandler(
+   if (ntp::IsWidgetPlatformEnabled(profile_->GetPrefs())) {
+     pref_change_registrar_.Add(
+         ntp_prefs::kNtpWidgetPlatformPresets,
+-        base::BindRepeating(&CustomizeChromePageHandler::UpdateModulesSettings,
++        base::BindRepeating(&CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings,
+                             base::Unretained(this)));
+     pref_change_registrar_.Add(
+         ntp_prefs::kNtpFocusModeEnabled,
+-        base::BindRepeating(&CustomizeChromePageHandler::UpdateModulesSettings,
++        base::BindRepeating(&CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings,
+                             base::Unretained(this)));
+   } else {
+     pref_change_registrar_.Add(
+         prefs::kNtpModulesVisible,
+-        base::BindRepeating(&CustomizeChromePageHandler::UpdateModulesSettings,
++        base::BindRepeating(&CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings,
+                             base::Unretained(this)));
+     pref_change_registrar_.Add(
+         prefs::kNtpDisabledModules,
+-        base::BindRepeating(&CustomizeChromePageHandler::UpdateModulesSettings,
++        base::BindRepeating(&CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings,
+                             base::Unretained(this)));
+     pref_change_registrar_.Add(
+         prefs::kNtpHiddenModules,
+-        base::BindRepeating(&CustomizeChromePageHandler::UpdateModulesSettings,
++        base::BindRepeating(&CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings,
+                             base::Unretained(this)));
+   }
    pref_change_registrar_.Add(
        ntp_prefs::kNtpCustomLinksVisible,
        base::BindRepeating(
@@ -73,14 +99,9 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
 -          &CustomizeChromePageHandler::UpdateMostVisitedSettings,
 +          &CustomizeChromePageHandler_ChromiumImpl::UpdateMostVisitedSettings,
            base::Unretained(this)));
-   pref_change_registrar_.Add(
-       prefs::kNtpHiddenModules,
--      base::BindRepeating(&CustomizeChromePageHandler::UpdateModulesSettings,
-+      base::BindRepeating(&CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings,
-                           base::Unretained(this)));
  
    ntp_custom_background_service_observation_.Observe(
-@@ -189,7 +189,7 @@ CustomizeChromePageHandler::CustomizeChromePageHandler(
+@@ -244,7 +244,7 @@ CustomizeChromePageHandler::CustomizeChromePageHandler(
    }
  }
  
@@ -89,7 +110,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    if (ntp_background_service_) {
      ntp_background_service_->RemoveObserver(this);
    }
-@@ -201,7 +201,7 @@ CustomizeChromePageHandler::~CustomizeChromePageHandler() {
+@@ -256,7 +256,7 @@ CustomizeChromePageHandler::~CustomizeChromePageHandler() {
    }
  }
  
@@ -98,7 +119,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      CustomizeChromeSection section) {
    last_requested_section_ = section;
    if (section == CustomizeChromeSection::kUnspecified) {
-@@ -211,27 +211,27 @@ void CustomizeChromePageHandler::ScrollToSection(
+@@ -266,27 +266,27 @@ void CustomizeChromePageHandler::ScrollToSection(
    page_->ScrollToSection(section);
  }
  
@@ -131,7 +152,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      const std::string& attribution_1,
      const std::string& attribution_2,
      const GURL& attribution_url,
-@@ -244,7 +244,7 @@ void CustomizeChromePageHandler::SetBackgroundImage(
+@@ -302,7 +302,7 @@ void CustomizeChromePageHandler::SetBackgroundImage(
    MaybeDisableExtensionOverridingNtp();
  }
  
@@ -140,7 +161,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      const std::string& collection_id) {
    // Only populating the |collection_id| turns on refresh daily which overrides
    // the the selected image.
-@@ -255,7 +255,7 @@ void CustomizeChromePageHandler::SetDailyRefreshCollectionId(
+@@ -316,7 +316,7 @@ void CustomizeChromePageHandler::SetDailyRefreshCollectionId(
    MaybeDisableExtensionOverridingNtp();
  }
  
@@ -149,7 +170,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      GetBackgroundCollectionsCallback callback) {
    if (!ntp_background_service_ || background_collections_callback_) {
      std::move(callback).Run(
-@@ -267,7 +267,7 @@ void CustomizeChromePageHandler::GetBackgroundCollections(
+@@ -328,7 +328,7 @@ void CustomizeChromePageHandler::GetBackgroundCollections(
    ntp_background_service_->FetchCollectionInfo();
  }
  
@@ -158,7 +179,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      const std::string& collection_id,
      GetReplacementCollectionPreviewImageCallback callback) {
    callback = mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback),
-@@ -280,7 +280,7 @@ void CustomizeChromePageHandler::GetReplacementCollectionPreviewImage(
+@@ -341,7 +341,7 @@ void CustomizeChromePageHandler::GetReplacementCollectionPreviewImage(
        collection_id, std::move(callback));
  }
  
@@ -167,7 +188,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      const std::string& collection_id,
      GetBackgroundImagesCallback callback) {
    if (background_images_callback_) {
-@@ -298,7 +298,7 @@ void CustomizeChromePageHandler::GetBackgroundImages(
+@@ -359,7 +359,7 @@ void CustomizeChromePageHandler::GetBackgroundImages(
    ntp_background_service_->FetchCollectionImageInfo(collection_id);
  }
  
@@ -176,7 +197,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      ChooseLocalCustomBackgroundCallback callback) {
    // Early return if the select file dialog is already active.
    if (select_file_dialog_) {
-@@ -326,21 +326,21 @@ void CustomizeChromePageHandler::ChooseLocalCustomBackground(
+@@ -387,7 +387,7 @@ void CustomizeChromePageHandler::ChooseLocalCustomBackground(
        nullptr);
  }
  
@@ -184,7 +205,8 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
 +void CustomizeChromePageHandler_ChromiumImpl::RemoveBackgroundImage() {
    if (ntp_custom_background_service_) {
      ntp_custom_background_service_->ResetCustomBackgroundInfo();
-     MaybeDisableExtensionOverridingNtp();
+     NotifyCustomizationApplied();
+@@ -397,14 +397,14 @@ void CustomizeChromePageHandler::RemoveBackgroundImage() {
    }
  }
  
@@ -201,7 +223,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    if (ntp_custom_background_service_) {
      ntp_custom_background_service_->RefreshBackgroundIfNeeded();
    }
-@@ -421,18 +421,18 @@ void CustomizeChromePageHandler::SendTheme() {
+@@ -485,18 +485,18 @@ void CustomizeChromePageHandler::SendTheme() {
    page_->SetTheme(std::move(theme));
  }
  
@@ -223,7 +245,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      const std::string& theme_id) {
    open_url_callback_.Run(GURL("https://chromewebstore.google.com/detail/" +
                                base::EscapePath(theme_id)));
-@@ -440,7 +440,7 @@ void CustomizeChromePageHandler::OpenThirdPartyThemePage(
+@@ -504,7 +504,7 @@ void CustomizeChromePageHandler::OpenThirdPartyThemePage(
                              NtpChromeWebStoreOpen::kCollections);
  }
  
@@ -232,7 +254,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      side_panel::mojom::ChromeWebStoreCategory category) {
    std::string path;
    NtpChromeWebStoreOpen page;
-@@ -461,7 +461,7 @@ void CustomizeChromePageHandler::OpenChromeWebStoreCategoryPage(
+@@ -525,7 +525,7 @@ void CustomizeChromePageHandler::OpenChromeWebStoreCategoryPage(
    UMA_HISTOGRAM_ENUMERATION("NewTabPage.ChromeWebStoreOpen", page);
  }
  
@@ -241,7 +263,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      side_panel::mojom::ChromeWebStoreCollection collection) {
    std::string path;
    NtpChromeWebStoreOpen page;
-@@ -478,7 +478,7 @@ void CustomizeChromePageHandler::OpenChromeWebStoreCollectionPage(
+@@ -542,7 +542,7 @@ void CustomizeChromePageHandler::OpenChromeWebStoreCollectionPage(
    UMA_HISTOGRAM_ENUMERATION("NewTabPage.ChromeWebStoreOpen", page);
  }
  
@@ -250,7 +272,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    open_url_callback_.Run(
        GURL("https://chromewebstore.google.com/"
             "?utm_source=chromeSidebarExtensionCards"));
-@@ -486,7 +486,7 @@ void CustomizeChromePageHandler::OpenChromeWebStoreHomePage() {
+@@ -550,7 +550,7 @@ void CustomizeChromePageHandler::OpenChromeWebStoreHomePage() {
                              NtpChromeWebStoreOpen::kHomePage);
  }
  
@@ -259,7 +281,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    const extensions::Extension* extension_managing_ntp =
        extensions::GetExtensionOverridingNewTabPage(profile_);
    if (extension_managing_ntp) {
-@@ -499,7 +499,7 @@ void CustomizeChromePageHandler::OpenNtpManagedByPage() {
+@@ -563,7 +563,7 @@ void CustomizeChromePageHandler::OpenNtpManagedByPage() {
    open_url_callback_.Run(GURL(chrome::kBrowserSettingsSearchEngineURL));
  }
  
@@ -268,7 +290,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      const std::vector<ntp_tiles::TileType>& types,
      bool visible,
      bool personal_shortcuts_visible) {
-@@ -540,7 +540,7 @@ void CustomizeChromePageHandler::SetMostVisitedSettings(
+@@ -613,7 +613,7 @@ void CustomizeChromePageHandler::SetMostVisitedSettings(
    }
  }
  
@@ -277,7 +299,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    std::vector<ntp_tiles::TileType> disabled_shortcuts;
    // If no enterprise shortcuts are set by policy, hide the enterprise shortcuts
    // option, but leave the preference as is.
-@@ -553,7 +553,7 @@ void CustomizeChromePageHandler::UpdateMostVisitedSettings() {
+@@ -626,7 +626,7 @@ void CustomizeChromePageHandler::UpdateMostVisitedSettings() {
        IsPersonalShortcutsVisible(), std::move(disabled_shortcuts));
  }
  
@@ -286,13 +308,14 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
  #if !BUILDFLAG(IS_ANDROID)
    if (!base::FeatureList::IsEnabled(ntp_features::kNtpFooter)) {
      return;
-@@ -581,11 +581,11 @@ void CustomizeChromePageHandler::OnBrowserWindowInterfaceChanged() {
+@@ -654,12 +654,12 @@ void CustomizeChromePageHandler::OnBrowserWindowInterfaceChanged() {
  #endif
  }
  
 -void CustomizeChromePageHandler::SetFooterVisible(bool visible) {
 +void CustomizeChromePageHandler_ChromiumImpl::SetFooterVisible(bool visible) {
    profile_->GetPrefs()->SetBoolean(prefs::kNtpFooterVisible, visible);
+   NotifyCustomizationApplied();
  }
  
 -void CustomizeChromePageHandler::UpdateFooterSettings() {
@@ -300,32 +323,35 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
  #if !BUILDFLAG(IS_ANDROID)
    auto management_notice_state =
        side_panel::mojom::ManagementNoticeState::New();
-@@ -616,12 +616,12 @@ void CustomizeChromePageHandler::UpdateFooterSettings() {
+@@ -690,7 +690,7 @@ void CustomizeChromePageHandler::UpdateFooterSettings() {
  #endif
  }
  
 -void CustomizeChromePageHandler::SetModulesVisible(bool visible) {
 +void CustomizeChromePageHandler_ChromiumImpl::SetModulesVisible(bool visible) {
-   DisableModuleAutoRemoval(profile_, ntp_modules::kAllModulesId);
-   profile_->GetPrefs()->SetBoolean(prefs::kNtpModulesVisible, visible);
+   if (ntp::IsWidgetPlatformEnabled(profile_->GetPrefs())) {
+     ntp::SetFocusModeEnabled(profile_->GetPrefs(), !visible);
+     NotifyCustomizationApplied();
+@@ -701,7 +701,7 @@ void CustomizeChromePageHandler::SetModulesVisible(bool visible) {
+   NotifyCustomizationApplied();
  }
  
 -void CustomizeChromePageHandler::SetModuleDisabled(const std::string& module_id,
 +void CustomizeChromePageHandler_ChromiumImpl::SetModuleDisabled(const std::string& module_id,
                                                     bool disabled) {
-   DisableModuleAutoRemoval(profile_, module_id);
-   ScopedListPrefUpdate update(profile_->GetPrefs(), prefs::kNtpDisabledModules);
-@@ -635,7 +635,7 @@ void CustomizeChromePageHandler::SetModuleDisabled(const std::string& module_id,
-   }
+   if (ntp::IsWidgetPlatformEnabled(profile_->GetPrefs())) {
+     ntp::SetWidgetModulesDisabled(profile_->GetPrefs(), {module_id}, disabled);
+@@ -721,7 +721,7 @@ void CustomizeChromePageHandler::SetModuleDisabled(const std::string& module_id,
+   NotifyCustomizationApplied();
  }
  
 -void CustomizeChromePageHandler::UpdateModulesSettings() {
 +void CustomizeChromePageHandler_ChromiumImpl::UpdateModulesSettings() {
-   std::vector<std::string> disabled_module_ids;
-   for (const auto& id :
-        profile_->GetPrefs()->GetList(prefs::kNtpDisabledModules)) {
-@@ -671,15 +671,15 @@ void CustomizeChromePageHandler::UpdateModulesSettings() {
-       profile_->GetPrefs()->GetBoolean(prefs::kNtpModulesVisible));
+   const PrefService* prefs = profile_->GetPrefs();
+   const bool widget_platform_enabled = ntp::IsWidgetPlatformEnabled(prefs);
+ 
+@@ -768,15 +768,15 @@ void CustomizeChromePageHandler::UpdateModulesSettings() {
+   page_->SetModulesSettings(std::move(modules_settings), managed, visible);
  }
  
 -void CustomizeChromePageHandler::UpdateScrollToSection() {
@@ -343,8 +369,17 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    std::string name;
    std::string description;
  
-@@ -698,13 +698,13 @@ void CustomizeChromePageHandler::UpdateNtpManagedByName() {
+@@ -795,7 +795,7 @@ void CustomizeChromePageHandler::UpdateNtpManagedByName() {
    page_->NtpManagedByNameUpdated(name, description);
+ }
+ 
+-void CustomizeChromePageHandler::CloseSidePanel() {
++void CustomizeChromePageHandler_ChromiumImpl::CloseSidePanel() {
+   // Only the embedder of a side panel sets this callback. The page can also be
+   // loaded elsewhere, e.g. in a tab, where there is no side panel to close.
+   if (auto* holder =
+@@ -804,19 +804,19 @@ void CustomizeChromePageHandler::CloseSidePanel() {
+   }
  }
  
 -void CustomizeChromePageHandler::MaybeDisableExtensionOverridingNtp() {
@@ -354,12 +389,19 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
  #endif
  }
  
+-void CustomizeChromePageHandler::NotifyCustomizationApplied() {
++void CustomizeChromePageHandler_ChromiumImpl::NotifyCustomizationApplied() {
+ #if !BUILDFLAG(IS_ANDROID)
+   customize_chrome::NotifyCustomizationApplied(web_contents_);
+ #endif
+ }
+ 
 -void CustomizeChromePageHandler::LogEvent(NTPLoggingEventType event) {
 +void CustomizeChromePageHandler_ChromiumImpl::LogEvent(NTPLoggingEventType event) {
    switch (event) {
      case NTP_BACKGROUND_UPLOAD_CANCEL:
        base::RecordAction(base::UserMetricsAction(
-@@ -741,7 +741,7 @@ void CustomizeChromePageHandler::LogEvent(NTPLoggingEventType event) {
+@@ -853,7 +853,7 @@ void CustomizeChromePageHandler::LogEvent(NTPLoggingEventType event) {
    }
  }
  
@@ -368,7 +410,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
      const char* pref_name,
      bool new_value,
      NTPLoggingEventType event) {
-@@ -749,7 +749,7 @@ void CustomizeChromePageHandler::UpdatePrefAndLogEvent(
+@@ -861,7 +861,7 @@ void CustomizeChromePageHandler::UpdatePrefAndLogEvent(
    LogEvent(event);
  }
  
@@ -377,7 +419,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    std::set<ntp_tiles::TileType> tile_types;
    if (IsEnterpriseShortcutsVisible()) {
      tile_types.insert(ntp_tiles::TileType::kEnterpriseShortcuts);
-@@ -763,11 +763,11 @@ std::set<ntp_tiles::TileType> CustomizeChromePageHandler::GetTileTypes() const {
+@@ -875,11 +875,11 @@ std::set<ntp_tiles::TileType> CustomizeChromePageHandler::GetTileTypes() const {
    return tile_types;
  }
  
@@ -391,7 +433,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    // Always return true if no enterprise shortcuts are set by policy.
    if (IsEnterpriseShortcutsEmpty()) {
      return true;
-@@ -776,36 +776,36 @@ bool CustomizeChromePageHandler::IsPersonalShortcutsVisible() const {
+@@ -888,36 +888,36 @@ bool CustomizeChromePageHandler::IsPersonalShortcutsVisible() const {
        ntp_prefs::kNtpPersonalShortcutsVisible);
  }
  
@@ -435,7 +477,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    if (!background_collections_callback_) {
      return;
    }
-@@ -836,7 +836,7 @@ void CustomizeChromePageHandler::OnCollectionInfoAvailable() {
+@@ -948,7 +948,7 @@ void CustomizeChromePageHandler::OnCollectionInfoAvailable() {
    std::move(background_collections_callback_).Run(std::move(collections));
  }
  
@@ -444,7 +486,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    if (!background_images_callback_) {
      return;
    }
-@@ -876,25 +876,25 @@ void CustomizeChromePageHandler::OnCollectionImagesAvailable() {
+@@ -988,25 +988,25 @@ void CustomizeChromePageHandler::OnCollectionImagesAvailable() {
    std::move(background_images_callback_).Run(std::move(images));
  }
  
@@ -475,7 +517,7 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
    if (!base::FeatureList::IsEnabled(ntp_features::kNtpFooter)) {
      return;
    }
-@@ -902,7 +902,7 @@ void CustomizeChromePageHandler::OnFooterVisibilityUpdated(bool visible) {
+@@ -1014,7 +1014,7 @@ void CustomizeChromePageHandler::OnFooterVisibilityUpdated(bool visible) {
  }
  #endif
  
@@ -483,9 +525,9 @@ index 587de36e40c68617b1006a3cf809b1b9674700d8..44b4b91aa32bb258da992a22a82b6fcc
 +void CustomizeChromePageHandler_ChromiumImpl::FileSelected(const ui::SelectedFileInfo& file,
                                                int index) {
    CHECK(choose_local_custom_background_callback_, base::NotFatalUntil::M162);
-   if (ntp_custom_background_service_) {
-@@ -925,14 +925,14 @@ void CustomizeChromePageHandler::FileSelected(const ui::SelectedFileInfo& file,
-   std::move(choose_local_custom_background_callback_).Run(true);
+   bool should_disable_extension = false;
+@@ -1044,14 +1044,14 @@ void CustomizeChromePageHandler::FileSelected(const ui::SelectedFileInfo& file,
+   }
  }
  
 -void CustomizeChromePageHandler::FileSelectionCanceled() {

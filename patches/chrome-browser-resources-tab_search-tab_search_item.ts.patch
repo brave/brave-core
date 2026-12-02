@@ -1,11 +1,11 @@
 diff --git a/chrome/browser/resources/tab_search/tab_search_item.ts b/chrome/browser/resources/tab_search/tab_search_item.ts
-index 6aa623eadbbe6b2113c99f22ec8d9c02943d74f7..d6de24bd48dd5053c26173f30a31a4f7ec911fc8 100644
+index c0f09dcb55cbab4a3577a976513837cc85214143..1e1dc7b01c79d0e11411a1057c232ecdaa60e15b 100644
 --- a/chrome/browser/resources/tab_search/tab_search_item.ts
 +++ b/chrome/browser/resources/tab_search/tab_search_item.ts
-@@ -214,7 +214,7 @@ export class TabSearchItemElement extends TabSearchItemBase {
+@@ -213,7 +213,7 @@ export class TabSearchItemElement extends TabSearchItemBase {
+ 
      // Show chrome:// if it's a chrome internal url
-     const protocol = new URL(normalizeURL(data.tab.url)).protocol;
-     if (protocol === 'chrome:') {
+     if (URL.parse(data.tab.url)?.protocol === 'chrome:') {
 -      this.$.secondaryTextInner.prepend(document.createTextNode('chrome://'));
 +      this.$.secondaryTextInner.prepend(document.createTextNode('brave://'));
      }

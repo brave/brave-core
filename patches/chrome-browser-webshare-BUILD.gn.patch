@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/webshare/BUILD.gn b/chrome/browser/webshare/BUILD.gn
-index 4f4c7d1908f8db9ce389285ee71039d267fcada5..a3d9ca442b3639bb027ab1877d61cba42db7602f 100644
+index daa9d2028c2fdbc656cb03ded51cee087f9450c4..fc42b95218fa4b1b61230ae1d06d4db865e1b9d3 100644
 --- a/chrome/browser/webshare/BUILD.gn
 +++ b/chrome/browser/webshare/BUILD.gn
 @@ -68,6 +68,7 @@ if (is_win || is_chromeos || is_mac) {

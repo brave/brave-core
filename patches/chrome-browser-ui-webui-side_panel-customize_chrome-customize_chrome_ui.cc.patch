@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
-index 5fd3ee1f9f0ff3b1a901ac7d44516bcc47c3a02c..f16ead0e5bf9dcddbab818131ef2b71b665685c0 100644
+index 14c46ac011a51148a0e18d1d7db1810132d3210a..c999f3fba7581e818dfa34c1038fc6440d4ade75 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
-@@ -88,6 +88,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -90,6 +90,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
            ntp::MakeModuleIdDetails(ntp::IsManagedProfile(profile_), profile_)),
        page_factory_receiver_(this),
        id_(RandInt64()) {
@@ -10,7 +10,7 @@ index 5fd3ee1f9f0ff3b1a901ac7d44516bcc47c3a02c..f16ead0e5bf9dcddbab818131ef2b71b
  #if BUILDFLAG(IS_ANDROID)
    const bool wallpaper_search_enabled = false;
  #else
-@@ -114,7 +115,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -116,7 +117,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
        {"backButton", IDS_ACCNAME_BACK},
        {"title", IDS_SIDE_PANEL_CUSTOMIZE_CHROME_TITLE},
        // Header strings.
@@ -19,16 +19,16 @@ index 5fd3ee1f9f0ff3b1a901ac7d44516bcc47c3a02c..f16ead0e5bf9dcddbab818131ef2b71b
        {"cardsHeader", IDS_NTP_CUSTOMIZE_MENU_MODULES_LABEL},
        {"categoriesHeader", IDS_NTP_CUSTOMIZE_THEMES_HEADER},
        {"footerHeader", IDS_NTP_CUSTOMIZE_FOOTER_HEADER},
-@@ -283,7 +284,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
-       ntp::HasModulesEnabled(module_id_details_,
-                              IdentityManagerFactory::GetForProfile(profile_)));
+@@ -289,7 +290,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+   source->AddBoolean("widgetPlatformEnabled",
+                      ntp::IsWidgetPlatformEnabled(profile_->GetPrefs()));
  
 -#if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_WIN)
 +#if 0   // BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_WIN)
    bool show_device_theme_toggle = true;
  #elif BUILDFLAG(IS_ANDROID)
    std::optional<SkColor> os_user_color =
-@@ -352,6 +353,8 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -359,6 +360,8 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
                  CustomizeChromeUI::kChromeThemeCollectionElementId,
                  CustomizeChromeUI::kChromeThemeElementId,
                  CustomizeChromeUI::kChromeThemeBackElementId});
@@ -37,7 +37,7 @@ index 5fd3ee1f9f0ff3b1a901ac7d44516bcc47c3a02c..f16ead0e5bf9dcddbab818131ef2b71b
  }
  
  CustomizeChromeUI::~CustomizeChromeUI() = default;
-@@ -454,6 +457,7 @@ void CustomizeChromeUI::CreatePageHandler(
+@@ -470,6 +473,7 @@ void CustomizeChromeUI::CreatePageHandler(
      mojo::PendingRemote<side_panel::mojom::CustomizeChromePage> pending_page,
      mojo::PendingReceiver<side_panel::mojom::CustomizeChromePageHandler>
          pending_page_handler) {
@@ -45,7 +45,7 @@ index 5fd3ee1f9f0ff3b1a901ac7d44516bcc47c3a02c..f16ead0e5bf9dcddbab818131ef2b71b
    CHECK(pending_page.is_valid(), base::NotFatalUntil::M162);
    customize_chrome_page_handler_ = std::make_unique<CustomizeChromePageHandler>(
        std::move(pending_page_handler), std::move(pending_page),
-@@ -471,6 +475,10 @@ void CustomizeChromeUI::CreatePageHandler(
+@@ -487,6 +491,10 @@ void CustomizeChromeUI::CreatePageHandler(
          is_theme_editable_.value());
      is_theme_editable_.reset();
    }

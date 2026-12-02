@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_group_style_views.cc b/chrome/browser/ui/views/tabs/tab_group_style_views.cc
-index 3fc03150a14ddc51e156986ac73b76a5e63992d4..871060d881e392cc8f84830839b00b29fc9d7f35 100644
+index 2975dec02a5cfaafd32eb4773ea8313a70846905..3abe642c2ec3ea1eed31ef0954f26cd62e7f263b 100644
 --- a/chrome/browser/ui/views/tabs/tab_group_style_views.cc
 +++ b/chrome/browser/ui/views/tabs/tab_group_style_views.cc
 @@ -31,12 +31,12 @@ constexpr int kAttentionIndicatorWidth = 8;
@@ -57,9 +57,9 @@ index 3fc03150a14ddc51e156986ac73b76a5e63992d4..871060d881e392cc8f84830839b00b29
                   TabStripOrientation::kHorizontal, /*focus_progress=*/0.0f));
  }
  
--gfx::RoundedCornersF TabGroupStyleViews::GetHighlightPathGeneratorCornerRadii(
-+gfx::RoundedCornersF TabGroupStyleViews_ChromiumImpl::GetHighlightPathGeneratorCornerRadii(
-     const views::View* const title) const {
+-gfx::RoundedCornersF TabGroupStyleViews::GetHighlightPathGeneratorCornerRadii()
++gfx::RoundedCornersF TabGroupStyleViews_ChromiumImpl::GetHighlightPathGeneratorCornerRadii()
+     const {
    return TabGroupStyle::GetHeaderCornerRadii(
        TabStripOrientation::kHorizontal,
        tab_group_views_->IsFocusModeActive() ? 1.0f : 0.0f);

@@ -1,15 +1,15 @@
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
-index 2dbc4b8c31514c9b00a9ee6cd370d4d966ac29c3..7db48553442fc6a16830d8dd57537acbb7f2507b 100644
+index 7f258bd46691c7059c782f2d86044b8a75d7932d..e10aa9c8e285255af4f5646a9f9b245ccef8c9de 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
-@@ -178,8 +178,8 @@ void SearchboxOmniboxClient::OnAutocompleteAccept(
-   // `web_contents_` hosts the WebUI that owns `this`, so the navigation must
-   // not run on this stack; see `OpenUrlAsync()`.
-   OpenUrlAsync(web_contents_,
--               content::OpenURLParams::CreateBrowserInitiated(
--                   destination_url, disposition, transition),
-+               MaybeOverrideURLParams(content::OpenURLParams::CreateBrowserInitiated(
-+                   destination_url, disposition, transition), match, GetTemplateURLService()),
-                std::move(navigation_handle_callback));
+@@ -173,8 +173,8 @@ void SearchboxOmniboxClient::OnAutocompleteAccept(
+             *initiator);
+   }
+ 
+-  web_contents_->OpenURL(content::OpenURLParams::CreateBrowserInitiated(
+-                             destination_url, disposition, transition),
++  web_contents_->OpenURL(MaybeOverrideURLParams(content::OpenURLParams::CreateBrowserInitiated(
++                             destination_url, disposition, transition), match, GetTemplateURLService()),
+                          std::move(navigation_handle_callback));
  }
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.h b/chrome/browser/ui/startup/startup_browser_creator_impl.h
-index b7e85dab47c643fcd33b9a8acd8eca4684af0494..924a67af1a82c525ad7d915139abe75e3ef2c4fd 100644
+index ae9927aae975b61bb93e38f34ef7f723de955833..250c6fd6fbcebdd5a1472eb40336ee4287e86c2d 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.h
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.h
-@@ -99,6 +99,7 @@ class StartupBrowserCreatorImpl {
+@@ -100,6 +100,7 @@ class StartupBrowserCreatorImpl {
    }
  
   private:

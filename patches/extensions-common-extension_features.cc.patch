@@ -1,19 +1,19 @@
 diff --git a/extensions/common/extension_features.cc b/extensions/common/extension_features.cc
-index 1ff8349ab68f167a52d0c77d9c326b2b574a8850..6e771cb9c1edeb990643390709fe58f0452a1059 100644
+index b954e70e2bcd5e8089deb6140e1998e24f8e2aa1..252a08e13e8bba331a6c48d3df0865bb389e45e7 100644
 --- a/extensions/common/extension_features.cc
 +++ b/extensions/common/extension_features.cc
-@@ -33,7 +33,7 @@ BASE_FEATURE(kApiContextualTasksPrivate, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -30,7 +30,7 @@ BASE_FEATURE(kApiContextualTasksPrivate, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kApiContextualTasksPrivateAba, base::FEATURE_DISABLED_BY_DEFAULT);
  
 -BASE_FEATURE(kApiGlicPrivate, base::FEATURE_ENABLED_BY_DEFAULT);
 +BASE_OVERRIDDEN_FEATURE(kApiGlicPrivate, base::FEATURE_DISABLED_BY_DEFAULT);
  
- BASE_FEATURE(kApiEnterpriseReportingPrivateOnDataMaskingRulesTriggered,
-              base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -94,8 +94,8 @@ BASE_FEATURE(kWebRequestSecurityInfo, base::FEATURE_DISABLED_BY_DEFAULT);
- BASE_FEATURE(kWebRequestPerContextEventDispatch,
-              base::FEATURE_ENABLED_BY_DEFAULT);
+ BASE_FEATURE(kApiGlicPrivateTabSharing, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+@@ -107,8 +107,8 @@ BASE_FEATURE(kApiRuntimeGetDocumentId, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kWebRequestSecurityInfo, base::FEATURE_DISABLED_BY_DEFAULT);
  
 -BASE_FEATURE(kApiDesktopAndroidNativeMessaging,
 -             base::FEATURE_ENABLED_BY_DEFAULT);

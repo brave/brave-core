@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java
-index 01277592f25dac8be150f35f1ea5e42d51a99661..ab103dd2f9e4cb51d2a8b9701acdabd734d7f1b9 100644
+index 640ca45467639e7ff16f00b698bf2b17c368f5ef..a8ed648a84c7a5da2fdc20486c4b4ec1ab60a90e 100644
 --- a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java
 +++ b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java
 @@ -74,6 +74,10 @@ public class ExtensionInstallDialogBridge implements ModalDialogProperties.Contr

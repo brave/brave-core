@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/sharing_hub/sharing_hub_features.cc b/chrome/browser/sharing_hub/sharing_hub_features.cc
-index f998e2b563a48a8c84aa91bb1cb911d9591ba936..aacb6ec3f914856c58c368da7b19d636ea0b8f3f 100644
+index 141935707029087486e3631da7b0f90e00f484ed..c750b0b0bb4a107de260fb22d694bf337cb4f176 100644
 --- a/chrome/browser/sharing_hub/sharing_hub_features.cc
 +++ b/chrome/browser/sharing_hub/sharing_hub_features.cc
-@@ -67,7 +67,7 @@ bool HasPageAction(content::BrowserContext* context, bool is_popup_mode) {
- #endif
+@@ -47,7 +47,7 @@ bool SharingIsDisabledByPolicy(content::BrowserContext* context) {
+   return SharingHubDisabledByPolicy(context);
  }
  
 -BASE_FEATURE(kDesktopScreenshots, base::FEATURE_DISABLED_BY_DEFAULT);
