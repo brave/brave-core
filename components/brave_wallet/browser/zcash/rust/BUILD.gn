@@ -8,7 +8,8 @@ import("//build/rust/rust_static_library.gni")
 group("rust") {
   # This should only be used by internal wallet code
   visibility = [
-    "//brave/components/brave_wallet/browser:browser",
+    "//brave/components/brave_wallet/browser",
+    "//brave/components/brave_wallet/browser:test_support",
     "//brave/components/brave_wallet/browser/internal:*",
   ]
 

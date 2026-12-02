@@ -617,8 +617,11 @@ source_set("test_support") {
     "solana_test_utils.h",
     "test_utils.cc",
     "test_utils.h",
+    "zcash/in_process_zcash_core_for_testing.cc",
+    "zcash/in_process_zcash_core_for_testing.h",
     "zcash/zcash_test_utils.cc",
     "zcash/zcash_test_utils.h",
+    "zcash/zcash_tx_test_data.h",
   ]
 
   deps = [
@@ -631,10 +634,13 @@ source_set("test_support") {
     "//brave/components/brave_wallet/browser/bitcoin:generated_bitcoin_rpc_responses",
     "//brave/components/brave_wallet/browser/cardano:generated_cardano_rpc_blockfrost_api",
     "//brave/components/brave_wallet/browser/polkadot:generated_polkadot_substrate_rpc_responses",
+    "//brave/components/brave_wallet/browser/zcash/rust",
     "//brave/components/brave_wallet/common",
     "//brave/components/brave_wallet/common:mojom",
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/services/brave_wallet/public/mojom",
+    "//crypto",
+    "//mojo/public/cpp/bindings",
     "//services/network:test_support",
     "//services/network/public/cpp",
     "//testing/gmock",

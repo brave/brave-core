@@ -31,6 +31,7 @@
 #include "brave/components/brave_wallet/browser/internal/orchard_test_utils.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
+#include "brave/components/brave_wallet/browser/zcash/in_process_zcash_core_for_testing.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_test_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/v5_zcash_serializer.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
@@ -828,38 +829,65 @@ TEST_F(ZCashWalletServiceUnitTest, SignAndPostTransaction_RustRejectsLowFee) {
   EXPECT_EQ(sign_future.Get<2>(), WalletInternalErrorMessage());
 }
 
-// Runs a test against both the C++ serializer and the librustzcash-based
-// (zcash_wallet_core) transaction builder.
+// Runs a test against the C++ serializer, the librustzcash-based
+// (zcash_wallet_core) builder in this process, and the same builder behind the
+// wasm core interface (served in-process, see InProcessZCashCoreForTesting).
+enum class TxBuilder { kCpp, kRust, kRustCore };
+
 class ZCashWalletServiceTxBuilderTest
     : public ZCashWalletServiceUnitTest,
-      public testing::WithParamInterface<bool> {
+      public testing::WithParamInterface<TxBuilder> {
  public:
   void SetUp() override {
     ZCashWalletServiceUnitTest::SetUp();
     // Initialized after (and so destroyed before) the base fixture's list.
     rust_feature_list_.InitWithFeatureState(
-        features::kBraveWalletZCashRustTxBuilderFeature, GetParam());
+        features::kBraveWalletZCashRustTxBuilderFeature,
+        GetParam() != TxBuilder::kCpp);
     ZCashCompleteTransactionTask::OverrideRandomSeedForTesting(
         kRustTxBuilderRandomSeed);
+    if (GetParam() == TxBuilder::kRustCore) {
+      core_ = std::make_unique<InProcessZCashCoreForTesting>(
+          kRustTxBuilderRandomSeed);
+      zcash_wallet_service_->SetupZCashCore(core_->CreateLauncher());
+    }
   }
 
   void TearDown() override {
     ZCashCompleteTransactionTask::OverrideRandomSeedForTesting(std::nullopt);
+    if (core_) {
+      // Signing went through the core interface, not the in-process path.
+      EXPECT_GT(core_->finalize_calls(), 0u);
+    }
+    // The service's core client outlives the test body; destroy it before the
+    // core it talks to.
+    zcash_wallet_service_.reset();
+    core_.reset();
     ZCashWalletServiceUnitTest::TearDown();
   }
 
-  bool UseRustTxBuilder() const { return GetParam(); }
+  bool UseRustTxBuilder() const { return GetParam() != TxBuilder::kCpp; }
 
  private:
   static constexpr uint64_t kRustTxBuilderRandomSeed = 4242u;
   base::test::ScopedFeatureList rust_feature_list_;
+  std::unique_ptr<InProcessZCashCoreForTesting> core_;
 };
 
 INSTANTIATE_TEST_SUITE_P(,
                          ZCashWalletServiceTxBuilderTest,
-                         testing::Bool(),
-                         [](const testing::TestParamInfo<bool>& info) {
-                           return info.param ? "Rust" : "Cpp";
+                         testing::Values(TxBuilder::kCpp,
+                                         TxBuilder::kRust,
+                                         TxBuilder::kRustCore),
+                         [](const testing::TestParamInfo<TxBuilder>& info) {
+                           switch (info.param) {
+                             case TxBuilder::kCpp:
+                               return "Cpp";
+                             case TxBuilder::kRust:
+                               return "Rust";
+                             case TxBuilder::kRustCore:
+                               return "RustCore";
+                           }
                          });
 
 // Expected results of the Rust builder with kRustTxBuilderRandomSeed.
@@ -5149,8 +5177,9 @@ TEST_F(ZCashWalletServiceUnitTest, ShieldFunds_FailsOnNetworkError) {
                                                     base::Minutes(1));
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature,
-        {{"zcash_shielded_transactions_enabled", "true"}}},
+      {
+          {features::kBraveWalletZCashFeature,
+           {{"zcash_shielded_transactions_enabled", "true"}}},
       },
       {}  // disabled features
   );
@@ -5251,9 +5280,10 @@ TEST_P(ZCashWalletServiceTxBuilderTest, MAYBE_ShieldFunds) {
                                                     base::Minutes(1));
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature,
-        {{"zcash_shielded_transactions_enabled", "true"},
-         {"zcash_ironwood_enabled", "true"}}},
+      {
+          {features::kBraveWalletZCashFeature,
+           {{"zcash_shielded_transactions_enabled", "true"},
+            {"zcash_ironwood_enabled", "true"}}},
       },
       {}  // disabled features
   );
@@ -5350,75 +5380,75 @@ TEST_P(ZCashWalletServiceTxBuilderTest, MAYBE_ShieldFunds) {
 
   std::vector<orchard::TransparentPrevoutForTesting> prevouts;
   ON_CALL(zcash_rpc(), GetUtxoList(_, _, _))
-      .WillByDefault(
-          [&](const std::string& chain_id, const std::string& address,
-              ZCashRpc::GetUtxoListCallback callback) {
-            std::vector<zcash::mojom::ZCashUtxoPtr> utxos;
-            if (address == "t1KgcafpY8SQ9prSaJaLWDNjMK3jZRh462t") {
-              auto utxo = zcash::mojom::ZCashUtxo::New(
-                  "t1KgcafpY8SQ9prSaJaLWDNjMK3jZRh462t" /* address */,
-                  *PrefixedHexStringToBytes(
-                      "0x6a201fbe4f47633371559f550fad9f08f092aef8ec5fd71c7faa39"
-                      "931ebf2a91") /* tx id */,
-                  0u /* index */,
-                  *PrefixedHexStringToBytes("0x76a91413dc27df4fecc40e45a619efa0"
-                                            "c4d81a64fdebf188ac") /*script*/,
-                  100000u /* amount */, 3451109u /* block */);
-              utxos.push_back(std::move(utxo));
-            }
-            if (address == "t1S8CizjZXtyEXbusiYhp96zkLVrQjLm1QU") {
-              auto utxo = zcash::mojom::ZCashUtxo::New(
-                  "t1S8CizjZXtyEXbusiYhp96zkLVrQjLm1QU" /* address */,
-                  *PrefixedHexStringToBytes(
-                      "0x8168e775c95d7ddc05deddc37ff728d2cb0809029ba4d442e1426b"
-                      "29e6495399") /* tx id */,
-                  0u /* index */,
-                  *PrefixedHexStringToBytes("0x76a9145a83cfa45e4899770f22d52d97"
-                                            "b7adfdcb10325488ac") /*script*/,
-                  10000u /* amount */, 2757588u /* block */);
-              utxos.push_back(std::move(utxo));
-            }
-            if (address == "t1Xgp6z3tPYgsAtC6aA87ntNeTTGtKgUJvB") {
-              auto utxo = zcash::mojom::ZCashUtxo::New(
-                  "t1Xgp6z3tPYgsAtC6aA87ntNeTTGtKgUJvB" /* address */,
-                  *PrefixedHexStringToBytes(
-                      "0x3ed75ebecf3fb2f0d71d1e6d0ae0ef712d55d1858236c78b763a2f"
-                      "a790055646") /* tx id */,
-                  0u /* index */,
-                  *PrefixedHexStringToBytes("0x76a914978748a668db7815805585c56f"
-                                            "981a316e220b0b88ac") /*script*/,
-                  10000u /* amount */, 3447696u /* block */);
-              utxos.push_back(std::move(utxo));
-            }
-            if (address == "t1a3UxbMRzhhNRHDmCYGKvzfjGBdmyiRJZW") {
-              auto utxo = zcash::mojom::ZCashUtxo::New(
-                  "t1a3UxbMRzhhNRHDmCYGKvzfjGBdmyiRJZW" /* address */,
-                  *PrefixedHexStringToBytes(
-                      "0xf61a9b0c003399d1a6051007944485818642ff4d13cd02438f9d38"
-                      "3400aec256") /* tx id */,
-                  0u /* index */,
-                  *PrefixedHexStringToBytes("0x76a914b1604a14ec8a526556b324f6ad"
-                                            "c0ca1d0d2bd2d388ac") /*script*/,
-                  10000u /* amount */, 3455353u /* block */);
-              utxos.push_back(std::move(utxo));
-            }
-            if (address == "t1dYrsWYsYMMMfm85AkRcvpPw8ieiTGCpab") {
-              auto utxo = zcash::mojom::ZCashUtxo::New(
-                  "t1dYrsWYsYMMMfm85AkRcvpPw8ieiTGCpab" /* address */,
-                  *PrefixedHexStringToBytes(
-                      "0x3709db74afec0c999cc686e6f106dd9cb8c495665ab868c04c26c2"
-                      "008f049522") /* tx id */,
-                  0u /* index */,
-                  *PrefixedHexStringToBytes("0x76a914d7d70569db3474c588f952a198"
-                                            "562a7c24affeaf88ac") /*script*/,
-                  10000u /* amount */, 3446640u /* block */);
-              utxos.push_back(std::move(utxo));
-            }
-            AppendPrevouts(utxos, prevouts);
-            auto response =
-                zcash::mojom::GetAddressUtxosResponse::New(std::move(utxos));
-            std::move(callback).Run(std::move(response));
-          });
+      .WillByDefault([&](const std::string& chain_id,
+                         const std::string& address,
+                         ZCashRpc::GetUtxoListCallback callback) {
+        std::vector<zcash::mojom::ZCashUtxoPtr> utxos;
+        if (address == "t1KgcafpY8SQ9prSaJaLWDNjMK3jZRh462t") {
+          auto utxo = zcash::mojom::ZCashUtxo::New(
+              "t1KgcafpY8SQ9prSaJaLWDNjMK3jZRh462t" /* address */,
+              *PrefixedHexStringToBytes(
+                  "0x6a201fbe4f47633371559f550fad9f08f092aef8ec5fd71c7faa39"
+                  "931ebf2a91") /* tx id */,
+              0u /* index */,
+              *PrefixedHexStringToBytes("0x76a91413dc27df4fecc40e45a619efa0"
+                                        "c4d81a64fdebf188ac") /*script*/,
+              100000u /* amount */, 3451109u /* block */);
+          utxos.push_back(std::move(utxo));
+        }
+        if (address == "t1S8CizjZXtyEXbusiYhp96zkLVrQjLm1QU") {
+          auto utxo = zcash::mojom::ZCashUtxo::New(
+              "t1S8CizjZXtyEXbusiYhp96zkLVrQjLm1QU" /* address */,
+              *PrefixedHexStringToBytes(
+                  "0x8168e775c95d7ddc05deddc37ff728d2cb0809029ba4d442e1426b"
+                  "29e6495399") /* tx id */,
+              0u /* index */,
+              *PrefixedHexStringToBytes("0x76a9145a83cfa45e4899770f22d52d97"
+                                        "b7adfdcb10325488ac") /*script*/,
+              10000u /* amount */, 2757588u /* block */);
+          utxos.push_back(std::move(utxo));
+        }
+        if (address == "t1Xgp6z3tPYgsAtC6aA87ntNeTTGtKgUJvB") {
+          auto utxo = zcash::mojom::ZCashUtxo::New(
+              "t1Xgp6z3tPYgsAtC6aA87ntNeTTGtKgUJvB" /* address */,
+              *PrefixedHexStringToBytes(
+                  "0x3ed75ebecf3fb2f0d71d1e6d0ae0ef712d55d1858236c78b763a2f"
+                  "a790055646") /* tx id */,
+              0u /* index */,
+              *PrefixedHexStringToBytes("0x76a914978748a668db7815805585c56f"
+                                        "981a316e220b0b88ac") /*script*/,
+              10000u /* amount */, 3447696u /* block */);
+          utxos.push_back(std::move(utxo));
+        }
+        if (address == "t1a3UxbMRzhhNRHDmCYGKvzfjGBdmyiRJZW") {
+          auto utxo = zcash::mojom::ZCashUtxo::New(
+              "t1a3UxbMRzhhNRHDmCYGKvzfjGBdmyiRJZW" /* address */,
+              *PrefixedHexStringToBytes(
+                  "0xf61a9b0c003399d1a6051007944485818642ff4d13cd02438f9d38"
+                  "3400aec256") /* tx id */,
+              0u /* index */,
+              *PrefixedHexStringToBytes("0x76a914b1604a14ec8a526556b324f6ad"
+                                        "c0ca1d0d2bd2d388ac") /*script*/,
+              10000u /* amount */, 3455353u /* block */);
+          utxos.push_back(std::move(utxo));
+        }
+        if (address == "t1dYrsWYsYMMMfm85AkRcvpPw8ieiTGCpab") {
+          auto utxo = zcash::mojom::ZCashUtxo::New(
+              "t1dYrsWYsYMMMfm85AkRcvpPw8ieiTGCpab" /* address */,
+              *PrefixedHexStringToBytes(
+                  "0x3709db74afec0c999cc686e6f106dd9cb8c495665ab868c04c26c2"
+                  "008f049522") /* tx id */,
+              0u /* index */,
+              *PrefixedHexStringToBytes("0x76a914d7d70569db3474c588f952a198"
+                                        "562a7c24affeaf88ac") /*script*/,
+              10000u /* amount */, 3446640u /* block */);
+          utxos.push_back(std::move(utxo));
+        }
+        AppendPrevouts(utxos, prevouts);
+        auto response =
+            zcash::mojom::GetAddressUtxosResponse::New(std::move(utxos));
+        std::move(callback).Run(std::move(response));
+      });
 
   base::test::TestFuture<base::expected<ZCashTransaction, std::string>>
       create_transaction_future;
@@ -5750,9 +5780,10 @@ TEST_P(ZCashWalletServiceTxBuilderTest, MAYBE_ShieldAllFunds) {
                                                     base::Minutes(1));
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature,
-        {{"zcash_shielded_transactions_enabled", "true"},
-         {"zcash_ironwood_enabled", "true"}}},
+      {
+          {features::kBraveWalletZCashFeature,
+           {{"zcash_shielded_transactions_enabled", "true"},
+            {"zcash_ironwood_enabled", "true"}}},
       },
       {}  // disabled features
   );
@@ -5848,27 +5879,27 @@ TEST_P(ZCashWalletServiceTxBuilderTest, MAYBE_ShieldAllFunds) {
 
   std::vector<orchard::TransparentPrevoutForTesting> prevouts;
   ON_CALL(zcash_rpc(), GetUtxoList(_, _, _))
-      .WillByDefault(
-          [&](const std::string& chain_id, const std::string& address,
-              ZCashRpc::GetUtxoListCallback callback) {
-            std::vector<zcash::mojom::ZCashUtxoPtr> utxos;
-            if (address == "t1TaxLKgMGkftrEskViMbgDeVRG43DfvdYS") {
-              auto utxo = zcash::mojom::ZCashUtxo::New(
-                  "t1TaxLKgMGkftrEskViMbgDeVRG43DfvdYS" /* address */,
-                  *PrefixedHexStringToBytes(
-                      "0xd78797b93c196f10683481e1299f56d11c0cda7e3f4c249912241a"
-                      "8f3dce1213") /* tx id */,
-                  0u /* index */,
-                  *PrefixedHexStringToBytes("0x76a9146a8b27a8c0fa0e9bbd96dead02"
-                                            "4448a56c2ca00c88ac") /*script*/,
-                  55000u /* amount */, 3459127u /* block */);
-              utxos.push_back(std::move(utxo));
-            }
-            AppendPrevouts(utxos, prevouts);
-            auto response =
-                zcash::mojom::GetAddressUtxosResponse::New(std::move(utxos));
-            std::move(callback).Run(std::move(response));
-          });
+      .WillByDefault([&](const std::string& chain_id,
+                         const std::string& address,
+                         ZCashRpc::GetUtxoListCallback callback) {
+        std::vector<zcash::mojom::ZCashUtxoPtr> utxos;
+        if (address == "t1TaxLKgMGkftrEskViMbgDeVRG43DfvdYS") {
+          auto utxo = zcash::mojom::ZCashUtxo::New(
+              "t1TaxLKgMGkftrEskViMbgDeVRG43DfvdYS" /* address */,
+              *PrefixedHexStringToBytes(
+                  "0xd78797b93c196f10683481e1299f56d11c0cda7e3f4c249912241a"
+                  "8f3dce1213") /* tx id */,
+              0u /* index */,
+              *PrefixedHexStringToBytes("0x76a9146a8b27a8c0fa0e9bbd96dead02"
+                                        "4448a56c2ca00c88ac") /*script*/,
+              55000u /* amount */, 3459127u /* block */);
+          utxos.push_back(std::move(utxo));
+        }
+        AppendPrevouts(utxos, prevouts);
+        auto response =
+            zcash::mojom::GetAddressUtxosResponse::New(std::move(utxos));
+        std::move(callback).Run(std::move(response));
+      });
 
   std::vector<uint8_t> captured_data;
   EXPECT_CALL(zcash_rpc(), SendTransaction(_, _, _))
@@ -6179,9 +6210,10 @@ TEST_P(ZCashWalletServiceTxBuilderTest, MAYBE_SendShieldedFunds) {
                                                     base::Minutes(1));
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature,
-        {{"zcash_shielded_transactions_enabled", "true"},
-         {"zcash_ironwood_enabled", "true"}}},
+      {
+          {features::kBraveWalletZCashFeature,
+           {{"zcash_shielded_transactions_enabled", "true"},
+            {"zcash_ironwood_enabled", "true"}}},
       },
       {}  // disabled features
   );
@@ -6756,9 +6788,10 @@ TEST_P(ZCashWalletServiceTxBuilderTest, MAYBE_OrchardToIronwood) {
                                                     base::Minutes(1));
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature,
-        {{"zcash_shielded_transactions_enabled", "true"},
-         {"zcash_ironwood_enabled", "true"}}},
+      {
+          {features::kBraveWalletZCashFeature,
+           {{"zcash_shielded_transactions_enabled", "true"},
+            {"zcash_ironwood_enabled", "true"}}},
       },
       {}  // disabled features
   );
@@ -7626,8 +7659,9 @@ TEST_P(ZCashWalletServiceTxBuilderTest, MAYBE_UnshieldFunds) {
                                                     base::Minutes(1));
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature,
-        {{"zcash_shielded_transactions_enabled", "true"}}},
+      {
+          {features::kBraveWalletZCashFeature,
+           {{"zcash_shielded_transactions_enabled", "true"}}},
       },
       {}  // disabled features
   );
@@ -8262,9 +8296,10 @@ TEST_P(ZCashWalletServiceTxBuilderTest, MAYBE_IronwoodUnshieldFunds) {
                                                     base::Minutes(1));
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature,
-        {{"zcash_shielded_transactions_enabled", "true"},
-         {"zcash_ironwood_enabled", "true"}}},
+      {
+          {features::kBraveWalletZCashFeature,
+           {{"zcash_shielded_transactions_enabled", "true"},
+            {"zcash_ironwood_enabled", "true"}}},
       },
       {}  // disabled features
   );
