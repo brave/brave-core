@@ -166,6 +166,8 @@ class OrchardStorage {
       OrchardPool pool,
       const mojom::AccountIdPtr& account_id,
       uint32_t checkpoint_id);
+  // Removes checkpoints after `checkpoint_id` and clears the removed marks of
+  // `checkpoint_id` (shardtree's `truncate_checkpoints_retaining`).
   base::expected<Result, Error> TruncateCheckpoints(
       OrchardPool pool,
       const mojom::AccountIdPtr& account_id,

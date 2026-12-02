@@ -572,9 +572,14 @@ void ZCashShardStoreImpl::TruncateCheckpoints(
     std::move(callback).Run(false);
     return;
   }
-  // As OrchardStorage::TruncateCheckpoints: removes ids >= `checkpoint_id`.
-  tree->checkpoints->erase(tree->checkpoints->lower_bound(checkpoint_id),
+  // As OrchardStorage::TruncateCheckpoints: removes ids > `checkpoint_id`
+  // and clears the removed marks of `checkpoint_id`.
+  tree->checkpoints->erase(tree->checkpoints->upper_bound(checkpoint_id),
                            tree->checkpoints->end());
+  if (auto it = tree->checkpoints->find(checkpoint_id);
+      it != tree->checkpoints->end()) {
+    it->second.marks_removed.clear();
+  }
   std::move(callback).Run(true);
 }
 

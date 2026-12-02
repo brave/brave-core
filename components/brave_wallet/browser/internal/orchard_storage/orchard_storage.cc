@@ -1710,6 +1710,20 @@ OrchardStorage::RemoveCheckpoint(OrchardPool pool,
                                   database_.GetErrorMessage()});
   }
 
+  // Foreign keys are not enabled, so ON DELETE CASCADE does not apply.
+  sql::Statement remove_marks_removed(PrepareStatement(
+      database_,
+      absl::StrFormat(
+          "DELETE FROM %s WHERE checkpoint_id = ? AND account_id = ?;",
+          tables.checkpoints_mark_removed)));
+  remove_marks_removed.BindInt64(0, checkpoint_id);
+  remove_marks_removed.BindString(1, account_id->unique_key);
+
+  if (!remove_marks_removed.Run()) {
+    return base::unexpected(Error{ErrorCode::kFailedToExecuteStatement,
+                                  database_.GetErrorMessage()});
+  }
+
   return base::ok(Result::kSuccess);
 }
 
@@ -1722,16 +1736,34 @@ OrchardStorage::TruncateCheckpoints(OrchardPool pool,
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(account_id);
 
+  // shardtree's `truncate_checkpoints_retaining`: removes the checkpoints
+  // after `checkpoint_id` and keeps that one with its removed marks cleared,
+  // so the tree can still be queried at the rewind height.
   const PoolTableNames& tables = *TablesForPool(pool);
   sql::Statement truncate_checkpoints(PrepareStatement(
       database_,
       absl::StrFormat(
-          "DELETE FROM %s WHERE checkpoint_id >= ? AND account_id = ?;",
+          "DELETE FROM %s WHERE checkpoint_id > ? AND account_id = ?;",
           tables.checkpoints)));
   truncate_checkpoints.BindInt64(0, checkpoint_id);
   truncate_checkpoints.BindString(1, account_id->unique_key);
 
   if (!truncate_checkpoints.Run()) {
+    return base::unexpected(Error{ErrorCode::kFailedToExecuteStatement,
+                                  database_.GetErrorMessage()});
+  }
+
+  // Marks of the removed checkpoints too: ON DELETE CASCADE does not apply
+  // since foreign keys are not enabled.
+  sql::Statement clear_marks_removed(PrepareStatement(
+      database_,
+      absl::StrFormat(
+          "DELETE FROM %s WHERE checkpoint_id >= ? AND account_id = ?;",
+          tables.checkpoints_mark_removed)));
+  clear_marks_removed.BindInt64(0, checkpoint_id);
+  clear_marks_removed.BindString(1, account_id->unique_key);
+
+  if (!clear_marks_removed.Run()) {
     return base::unexpected(Error{ErrorCode::kFailedToExecuteStatement,
                                   database_.GetErrorMessage()});
   }

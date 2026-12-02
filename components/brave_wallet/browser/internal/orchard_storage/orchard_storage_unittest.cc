@@ -857,6 +857,19 @@ TEST_F(OrchardStorageTest, RemoveCheckpoint) {
       OrchardStorage::Result::kNone,
       orchard_storage_->RemoveCheckpoint(OrchardPool::kOrchard, account_id, 3)
           .value());
+
+  // The removed marks go with the checkpoint.
+  OrchardCheckpoint readded(4, {});
+  EXPECT_EQ(OrchardStorage::Result::kSuccess,
+            orchard_storage_
+                ->AddCheckpoint(OrchardPool::kOrchard, account_id, 1,
+                                readded.Clone())
+                .value());
+  EXPECT_EQ(
+      OrchardCheckpointBundle(1, readded.Clone()),
+      orchard_storage_->GetCheckpoint(OrchardPool::kOrchard, account_id, 1)
+          .value()
+          .value());
 }
 
 TEST_F(OrchardStorageTest, CheckpointId) {
@@ -1058,9 +1071,13 @@ TEST_F(OrchardStorageTest, TruncateCheckpoints) {
       orchard_storage_->GetCheckpoint(OrchardPool::kOrchard, account_id, 2)
           .value()
           .value());
+  // The truncation checkpoint is kept, without its removed marks.
+  OrchardCheckpoint kept_checkpoint3 = checkpoint3.Clone();
+  kept_checkpoint3.marks_removed.clear();
   EXPECT_EQ(
-      std::nullopt,
+      OrchardCheckpointBundle(3, std::move(kept_checkpoint3)),
       orchard_storage_->GetCheckpoint(OrchardPool::kOrchard, account_id, 3)
+          .value()
           .value());
   EXPECT_EQ(
       std::nullopt,

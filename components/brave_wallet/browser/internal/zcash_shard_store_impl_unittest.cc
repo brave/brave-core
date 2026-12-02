@@ -179,10 +179,10 @@ TEST_F(ZCashShardStoreImplTest, TruncationMatchesStorage) {
   base::test::TestFuture<bool, mojom::ZCashCoreCheckpointEntryPtr> at_depth;
   remote_->CheckpointAtDepth(Tree(), 0, at_depth.GetCallback());
   ASSERT_TRUE(at_depth.Get<1>());
-  EXPECT_EQ(at_depth.Get<1>()->id, 10u);
+  EXPECT_EQ(at_depth.Get<1>()->id, 11u);
   base::test::TestFuture<bool, uint32_t> count;
   remote_->CheckpointCount(Tree(), count.GetCallback());
-  EXPECT_EQ(count.Get<1>(), 1u);
+  EXPECT_EQ(count.Get<1>(), 2u);
 
   Commit();
   EXPECT_EQ(StoredShardIndices(), std::vector<uint32_t>({0, 1}));
@@ -192,7 +192,36 @@ TEST_F(ZCashShardStoreImplTest, TruncationMatchesStorage) {
                 .value()
                 ->shard_data,
             std::vector<uint8_t>(8, 9));
+  EXPECT_EQ(StoredCheckpointIds(), std::vector<uint32_t>({10, 11}));
+}
+
+// The truncation checkpoint is kept with its removed marks cleared, in the
+// overlay and after commit.
+TEST_F(ZCashShardStoreImplTest, TruncateCheckpointsKeepsTarget) {
+  ASSERT_TRUE(storage_
+                  ->AddCheckpoint(OrchardPool::kOrchard, account_id_, 10,
+                                  OrchardCheckpoint(3, {1, 2}))
+                  .has_value());
+  ASSERT_TRUE(storage_
+                  ->AddCheckpoint(OrchardPool::kOrchard, account_id_, 11,
+                                  OrchardCheckpoint(4, {}))
+                  .has_value());
+  ASSERT_TRUE(store_->Begin(account_id_, {OrchardPool::kOrchard}));
+
+  base::test::TestFuture<bool> truncate;
+  remote_->TruncateCheckpoints(Tree(), 10, truncate.GetCallback());
+  ASSERT_TRUE(truncate.Get());
+  base::test::TestFuture<bool, mojom::ZCashCoreCheckpointPtr> checkpoint;
+  remote_->GetCheckpoint(Tree(), 10, checkpoint.GetCallback());
+  ASSERT_TRUE(checkpoint.Get<1>());
+  EXPECT_TRUE(checkpoint.Get<1>()->marks_removed.empty());
+
+  Commit();
   EXPECT_EQ(StoredCheckpointIds(), std::vector<uint32_t>({10}));
+  auto stored =
+      storage_->GetCheckpoint(OrchardPool::kOrchard, account_id_, 10).value();
+  ASSERT_TRUE(stored);
+  EXPECT_TRUE(stored->checkpoint.marks_removed.empty());
 }
 
 TEST_F(ZCashShardStoreImplTest, UpdateCheckpoint) {

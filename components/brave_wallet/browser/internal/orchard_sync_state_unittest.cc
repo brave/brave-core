@@ -786,9 +786,9 @@ TEST_F(OrchardSyncStateRewindTest, ToMarkedHeight_IronwoodEnabled) {
   // Every Ironwood note lived at blocks 5-7, so rewinding to block 1 removes
   // all of them, whereas Orchard's block-1 note survives.
   ExpectAllNotes(OrchardPool::kIronwood, {});
-  // TruncateToCheckpoint(1) drops checkpoint 1 and later.
+  // TruncateToCheckpoint(1) keeps checkpoint 1 and drops later ones.
   EXPECT_EQ(
-      0u,
+      1u,
       storage().CheckpointCount(OrchardPool::kIronwood, account_id()).value());
 
   {
@@ -881,10 +881,10 @@ TEST_F(OrchardSyncStateRewindTest, Rewind_IronwoodDisabled) {
 
   OrchardInput input;
   input.note.orchard_commitment_tree_position = 2;
-  auto deleted_checkpoint_witness = sync_state()->CalculateWitnessForCheckpoint(
+  // The rewind checkpoint #2 is kept, so the witness is still available.
+  auto rewind_checkpoint_witness = sync_state()->CalculateWitnessForCheckpoint(
       OrchardPool::kOrchard, account_id(), {input}, 2);
-  // Since checkpoint #2 was deleted we shouldn't be able to calc witness
-  EXPECT_FALSE(deleted_checkpoint_witness.has_value());
+  EXPECT_TRUE(rewind_checkpoint_witness.has_value());
 
   auto witness_result = sync_state()->CalculateWitnessForCheckpoint(
       OrchardPool::kOrchard, account_id(), {input}, 1);
@@ -951,6 +951,10 @@ TEST_F(OrchardSyncStateRewindTest, Rewind_IronwoodEnabled) {
   auto expected_ironwood_witness = sync_state()->CalculateWitnessForCheckpoint(
       OrchardPool::kIronwood, account_id(), {input}, 1);
   ASSERT_TRUE(expected_ironwood_witness.has_value());
+  auto expected_ironwood_rewind_witness =
+      sync_state()->CalculateWitnessForCheckpoint(
+          OrchardPool::kIronwood, account_id(), {input}, 2);
+  ASSERT_TRUE(expected_ironwood_rewind_witness.has_value());
 
   EXPECT_EQ(OrchardStorage::Result::kSuccess,
             sync_state()->Rewind(account_id(), 2, "2").value());
@@ -962,12 +966,12 @@ TEST_F(OrchardSyncStateRewindTest, Rewind_IronwoodEnabled) {
                  {{1u, kOrchardNoteAmount}, {2u, kOrchardNoteAmount}});
   ExpectAllNotes(OrchardPool::kIronwood, {{1u, kIronwoodNoteAmount}});
   EXPECT_EQ(
-      1u,
+      2u,
       storage().CheckpointCount(OrchardPool::kIronwood, account_id()).value());
 
   // Extend only the Orchard tree here. The Ironwood tree is intentionally left
-  // untouched: Rewind(2) already dropped its checkpoint 2, and the assertions
-  // below verify checkpoint 1 still yields the pre-rewind witness.
+  // untouched: Rewind(2) kept its checkpoints 1 and 2, and the assertions
+  // below verify both still yield the pre-rewind witness.
   {
     std::vector<OrchardCommitment> commitments;
     for (int j = 0; j < 5; j++) {
@@ -992,10 +996,10 @@ TEST_F(OrchardSyncStateRewindTest, Rewind_IronwoodEnabled) {
                   .value());
   }
 
-  auto deleted_orchard_witness = sync_state()->CalculateWitnessForCheckpoint(
+  // The rewind checkpoint #2 is kept, so the witness is still available.
+  auto rewind_orchard_witness = sync_state()->CalculateWitnessForCheckpoint(
       OrchardPool::kOrchard, account_id(), {input}, 2);
-  // Since checkpoint #2 was deleted we shouldn't be able to calc witness
-  EXPECT_FALSE(deleted_orchard_witness.has_value());
+  EXPECT_TRUE(rewind_orchard_witness.has_value());
 
   auto witness_result = sync_state()->CalculateWitnessForCheckpoint(
       OrchardPool::kOrchard, account_id(), {input}, 1);
@@ -1016,9 +1020,11 @@ TEST_F(OrchardSyncStateRewindTest, Rewind_IronwoodEnabled) {
            "b"},
           2));
 
-  auto deleted_ironwood_witness = sync_state()->CalculateWitnessForCheckpoint(
+  auto rewind_ironwood_witness = sync_state()->CalculateWitnessForCheckpoint(
       OrchardPool::kIronwood, account_id(), {input}, 2);
-  EXPECT_FALSE(deleted_ironwood_witness.has_value());
+  ASSERT_TRUE(rewind_ironwood_witness.has_value());
+  EXPECT_EQ(expected_ironwood_rewind_witness.value()[0].witness.value(),
+            rewind_ironwood_witness.value()[0].witness.value());
 
   auto remaining_ironwood_witness = sync_state()->CalculateWitnessForCheckpoint(
       OrchardPool::kIronwood, account_id(), {input}, 1);
@@ -1351,10 +1357,9 @@ TEST_F(OrchardSyncStateTest, Rewind_IronwoodPool_Enabled) {
   feature_list.InitAndEnableFeatureWithParameters(
       features::kBraveWalletZCashFeature, {{"zcash_ironwood_enabled", "true"}});
 
-  // TruncateToCheckpoint(2) removes checkpoint #2 (and later), keeping only
-  // checkpoint #1.
+  // TruncateToCheckpoint(1) keeps checkpoint #1 and drops #2.
   EXPECT_EQ(OrchardStorage::Result::kSuccess,
-            sync_state()->Rewind(account_id(), 2, "2").value());
+            sync_state()->Rewind(account_id(), 1, "1").value());
 
   EXPECT_EQ(
       1u,
@@ -1429,10 +1434,9 @@ TEST_F(OrchardSyncStateTest, Rewind_IronwoodPool_Disabled) {
       features::kBraveWalletZCashFeature,
       {{"zcash_ironwood_enabled", "false"}});
 
-  // TruncateToCheckpoint(2) removes checkpoint #2 (and later), keeping only
-  // checkpoint #1.
+  // TruncateToCheckpoint(1) keeps checkpoint #1 and drops #2.
   EXPECT_EQ(OrchardStorage::Result::kSuccess,
-            sync_state()->Rewind(account_id(), 2, "2").value());
+            sync_state()->Rewind(account_id(), 1, "1").value());
 
   EXPECT_EQ(
       1u,

@@ -647,9 +647,8 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, ShardTreeMatchesNative) {
       .WithArgs(account_id.Clone(), rewind_to, std::string(64, '0'))
       .Then(native_rewound.GetCallback());
   ASSERT_TRUE(native_rewound.Get().has_value());
-  // OrchardStorage::TruncateCheckpoints also drops the rewind checkpoint, so
-  // both fail there; earlier checkpoints are intact and agree.
-  expect_same_witnesses(rewind_to);
+  // The rewind checkpoint itself is kept, as are earlier ones.
+  EXPECT_TRUE(expect_same_witnesses(rewind_to));
   EXPECT_TRUE(expect_same_witnesses(BlockOf(19)));
   // Later checkpoints are gone from both.
   EXPECT_FALSE(expect_same_witnesses(BlockOf(kLeaves - 1)));
