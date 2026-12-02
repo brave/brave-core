@@ -8,10 +8,12 @@
 //! This crate is intentionally free of FFI concerns: the cxx bridge lives in
 //! the parent `zcash` crate.
 
+pub mod decode;
 pub mod error;
 pub mod fees;
 pub mod keys;
 pub mod propose;
+pub mod tree;
 pub mod tx_builder;
 
 pub use error::Error;

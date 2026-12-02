@@ -11,18 +11,14 @@ use orchard::{
     builder::{BuildError as OrchardBuildError, InProgress, Unauthorized, Unproven},
     bundle::{Bundle, BundleVersion, TxVersion as OrchardTxVersion},
     keys::SpendAuthorizingKey,
-    keys::{
-        FullViewingKey as OrchardFVK, PreparedIncomingViewingKey, Scope as OrchardScope,
-        SpendingKey,
-    },
-    note::{ExtractedNoteCommitment, NoteVersion, Nullifier, RandomSeed, Rho},
-    note_encryption::{CompactAction, IronwoodDomain, OrchardDomain},
+    keys::{FullViewingKey as OrchardFVK, Scope as OrchardScope, SpendingKey},
+    note::{NoteVersion, RandomSeed, Rho},
     tree::{MerkleHashOrchard, MerklePath},
     value::NoteValue,
     Anchor,
 };
 
-use zcash_note_encryption::EphemeralKeyBytes;
+use zcash_wallet_core::decode;
 use zcash_wallet_core::keys::OrchardExtendedSpendingKey;
 use zcash_wallet_core::Error as CoreError;
 use zcash_primitives::merkle_tree::{read_commitment_tree, HashSer};
@@ -31,7 +27,7 @@ use zcash_protocol::consensus::BlockHeight;
 // `Amount` type is replaced by `zcash_protocol::value::ZatBalance`.
 use zcash_protocol::value::ZatBalance as Amount;
 
-use incrementalmerkletree::{Address, Level, Marking, Position, Retention};
+use incrementalmerkletree::{Address, Level, Position};
 
 use getrandom::SysRng;
 use rand_core::{TryCryptoRng, TryRng, UnwrapErr};
@@ -47,7 +43,6 @@ chromium::import! {
 
 use brave_wallet::impl_error;
 use std::sync::Arc;
-use zcash_note_encryption::{batch, BatchDomain, Domain, ShieldedOutput};
 
 use shardtree::{
     store::{Checkpoint, ShardStore, TreeState},
@@ -137,15 +132,10 @@ macro_rules! impl_result_wrapper {
     };
 }
 
-pub(crate) const PRUNING_DEPTH: u8 = 100;
-pub(crate) const SHARD_HEIGHT: u8 = 16;
-pub(crate) const TREE_HEIGHT: u8 = 32;
-pub(crate) const CHUNK_SIZE: usize = 1024;
-
-pub(crate) const TESTING_PRUNING_DEPTH: u8 = 10;
-pub(crate) const TESTING_SHARD_HEIGHT: u8 = 4;
-pub(crate) const TESTING_TREE_HEIGHT: u8 = 8;
-pub(crate) const TESTING_CHUNK_SIZE: usize = 16;
+use zcash_wallet_core::tree::{
+    PRUNING_DEPTH, SHARD_HEIGHT, TESTING_PRUNING_DEPTH, TESTING_SHARD_HEIGHT, TESTING_TREE_HEIGHT,
+    TREE_HEIGHT,
+};
 
 #[derive(Clone)]
 pub(crate) struct MockRng(u64);
@@ -895,22 +885,13 @@ pub struct OrchardAuthorizedBundleValue {
 }
 
 #[derive(Clone)]
-pub struct DecryptedOrchardOutput {
-    note: <OrchardDomain as Domain>::Note,
-    block_height: u32,
-    commitment_tree_position: u32,
-}
-
-#[derive(Clone)]
 pub struct OrchardDecodedBlocksBundleValue {
-    fvk: [u8; 96],
-    outputs: Vec<DecryptedOrchardOutput>,
-    commitments: Vec<(MerkleHashOrchard, Retention<BlockHeight>)>,
+    result: decode::DecodeResult,
     prior_tree_state: CxxOrchardShardTreeState,
 }
 
 pub struct OrchardWitnessValue {
-    path: MarkleHashVec,
+    path: Vec<[u8; 32]>,
 }
 
 pub struct OrchardGenericShardTreeBundleValue<const T: u8, const S: u8, const P: u8> {
@@ -924,19 +905,6 @@ type OrchardTestingShardTreeValue = OrchardGenericShardTreeBundleValue<
     TESTING_SHARD_HEIGHT,
     TESTING_PRUNING_DEPTH,
 >;
-
-#[derive(Clone)]
-pub struct MarkleHashVec(Vec<MerkleHashOrchard>);
-
-impl From<incrementalmerkletree::MerklePath<MerkleHashOrchard, 8>> for MarkleHashVec {
-    fn from(item: incrementalmerkletree::MerklePath<MerkleHashOrchard, 8>) -> Self {
-        let mut result: Vec<MerkleHashOrchard> = vec![];
-        for elem in item.path_elems() {
-            result.push(*elem);
-        }
-        MarkleHashVec(result)
-    }
-}
 
 struct CxxOrchardExtendedSpendingKey(OrchardExtendedSpendingKey);
 struct CxxOrchardAuthorizedBundle(OrchardAuthorizedBundleValue);
@@ -1394,132 +1362,36 @@ impl CxxOrchardUnauthorizedBundle {
     }
 }
 
-// Decrypts a range of Orchard-shaped compact actions under a single
-// note-encryption domain `D` (either `OrchardDomain` for v2 notes or
-// `IronwoodDomain` for v3 notes). The account's Orchard incoming viewing keys
-// are used for both domains; only the accepted note-plaintext version differs.
-// Every action's cmx is added to the returned commitment list (so the caller's
-// commitment tree stays position-correct), while only actions that
-// trial-decrypt under `D` become discovered notes.
-fn decode_actions<D>(
+fn decode_compact_actions(
+    pool: decode::ShieldedPool,
     fvk_bytes: &[u8; 96],
     prior_tree_state: CxxOrchardShardTreeState,
     actions: Vec<CxxOrchardCompactAction>,
-    for_action: impl Fn(&CompactAction) -> D,
-) -> Box<CxxOrchardDecodedBlocksBundleResult>
-where
-    D: BatchDomain
-        + Domain<Note = orchard::note::Note, IncomingViewingKey = PreparedIncomingViewingKey>,
-    CompactAction: ShieldedOutput<D>,
-{
-    let fvk = match OrchardFVK::from_bytes(fvk_bytes) {
-        Some(fvk) => fvk,
-        None => return Box::new(CxxOrchardDecodedBlocksBundleResult::from(Err(Error::FvkError))),
-    };
-
-    let ivks = [
-        PreparedIncomingViewingKey::new(&fvk.to_ivk(OrchardScope::External)),
-        PreparedIncomingViewingKey::new(&fvk.to_ivk(OrchardScope::Internal)),
-    ];
-
-    let input_actions: Result<Vec<(D, CompactAction)>, Error> = actions
+) -> Box<CxxOrchardDecodedBlocksBundleResult> {
+    let inputs: Vec<decode::CompactActionInput> = actions
         .iter()
-        .map(|v| {
-            let nullifier_ctopt = Nullifier::from_bytes(&v.nullifier);
-            let nullifier = if nullifier_ctopt.is_none().into() {
-                Err(Error::OrchardActionFormatError)
-            } else {
-                Ok(nullifier_ctopt.unwrap())
-            }?;
-
-            let cmx_ctopt = ExtractedNoteCommitment::from_bytes(&v.cmx);
-            let cmx = if cmx_ctopt.is_none().into() {
-                Err(Error::OrchardActionFormatError)
-            } else {
-                Ok(cmx_ctopt.unwrap())
-            }?;
-
-            let ephemeral_key = EphemeralKeyBytes(v.ephemeral_key);
-            let enc_cipher_text = v.enc_cipher_text;
-
-            let compact_action =
-                CompactAction::from_parts(nullifier, cmx, ephemeral_key, enc_cipher_text);
-            let domain = for_action(&compact_action);
-
-            Ok((domain, compact_action))
+        .map(|a| decode::CompactActionInput {
+            nullifier: a.nullifier,
+            ephemeral_key: a.ephemeral_key,
+            cmx: a.cmx,
+            enc_cipher_text: a.enc_cipher_text,
+            block_id: a.block_id,
+            is_block_last_action: a.is_block_last_action,
         })
         .collect();
-
-    let input_actions = match input_actions {
-        Ok(actions) => actions,
-        Err(e) => return Box::new(CxxOrchardDecodedBlocksBundleResult::from(Err(e.into()))),
-    };
-
-    let mut decrypted_len = 0;
-    let (decrypted_opts, _decrypted_len) = (
-        batch::try_compact_note_decryption(&ivks, &input_actions)
-            .into_iter()
-            .map(|v| {
-                v.map(|((note, _), ivk_idx)| {
-                    decrypted_len += 1;
-                    (ivks[ivk_idx].clone(), note)
-                })
-            })
-            .collect::<Vec<_>>(),
-        decrypted_len,
-    );
-
-    let mut found_notes: Vec<DecryptedOrchardOutput> = vec![];
-    let mut note_commitments: Vec<(MerkleHashOrchard, Retention<BlockHeight>)> = vec![];
-
-    for (output_idx, (output, decrypted_note)) in actions.iter().zip(decrypted_opts).enumerate() {
-        // If the commitment is the last in the block, ensure that is is
-        // retained as a checkpoint
-        let is_checkpoint = &output.is_block_last_action;
-        let block_id = &output.block_id;
-        let retention: Retention<BlockHeight> = match (decrypted_note.is_some(), is_checkpoint) {
-            (is_marked, true) => {
-                // incrementalmerkletree 0.8 replaced the `is_marked: bool`
-                // field of `Retention::Checkpoint` with a `marking: Marking`.
-                let marking = if is_marked { Marking::Marked } else { Marking::None };
-                Retention::Checkpoint { id: BlockHeight::from_u32(*block_id), marking }
-            }
-            (true, false) => Retention::Marked,
-            (false, false) => Retention::Ephemeral,
-        };
-        let commitment = MerkleHashOrchard::from_bytes(&output.cmx);
-        if commitment.is_none().into() {
-            return Box::new(CxxOrchardDecodedBlocksBundleResult::from(Err(
-                Error::OrchardActionFormatError,
-            )));
-        }
-        note_commitments.push((commitment.unwrap(), retention));
-
-        if let Some((_key_id, note)) = decrypted_note {
-            found_notes.push(DecryptedOrchardOutput {
-                note: note,
-                block_height: output.block_id,
-                commitment_tree_position: (output_idx as u32) + prior_tree_state.tree_size,
-            });
-        }
-    }
-
-    Box::new(CxxOrchardDecodedBlocksBundleResult::from(Ok(OrchardDecodedBlocksBundleValue {
-        fvk: *fvk_bytes,
-        outputs: found_notes,
-        commitments: note_commitments,
-        prior_tree_state: prior_tree_state,
-    })))
+    let result = decode::decode_actions(pool, fvk_bytes, prior_tree_state.tree_size, &inputs)
+        .map(|result| OrchardDecodedBlocksBundleValue { result, prior_tree_state })
+        .map_err(|_| Error::OrchardActionFormatError);
+    Box::new(CxxOrchardDecodedBlocksBundleResult::from(result))
 }
 
-// Scans Orchard (v2) compact actions. Behaviour is unchanged from before the
-// Ironwood refactor.
+// Scans Orchard (v2) compact actions.
 fn batch_decode(
     fvk_bytes: &[u8; 96],
     prior_tree_state: CxxOrchardShardTreeState,
     actions: Vec<CxxOrchardCompactAction>,
 ) -> Box<CxxOrchardDecodedBlocksBundleResult> {
-    decode_actions(fvk_bytes, prior_tree_state, actions, OrchardDomain::for_compact_action)
+    decode_compact_actions(decode::ShieldedPool::Orchard, fvk_bytes, prior_tree_state, actions)
 }
 
 // Scans Ironwood (v3) compact actions with the account's Orchard viewing keys.
@@ -1531,111 +1403,67 @@ fn batch_decode_ironwood(
     prior_tree_state: CxxOrchardShardTreeState,
     actions: Vec<CxxOrchardCompactAction>,
 ) -> Box<CxxOrchardDecodedBlocksBundleResult> {
-    decode_actions(fvk_bytes, prior_tree_state, actions, IronwoodDomain::for_compact_action)
+    decode_compact_actions(decode::ShieldedPool::Ironwood, fvk_bytes, prior_tree_state, actions)
 }
 
 impl CxxOrchardDecodedBlocksBundle {
     fn size(self: &CxxOrchardDecodedBlocksBundle) -> usize {
-        self.0.outputs.len()
+        self.0.result.notes.len()
     }
 
     fn note_value(self: &CxxOrchardDecodedBlocksBundle, index: usize) -> u64 {
-        self.0.outputs[index].note.value().inner()
+        self.0.result.notes[index].note.value().inner()
     }
 
     fn note_nullifier(self: &CxxOrchardDecodedBlocksBundle, index: usize) -> [u8; 32] {
-        self.0.outputs[index]
-            .note
-            .nullifier(&OrchardFVK::from_bytes(&self.0.fvk).unwrap())
-            .to_bytes()
+        self.0.result.notes[index].nullifier
     }
 
     fn note_block_height(self: &CxxOrchardDecodedBlocksBundle, index: usize) -> u32 {
-        self.0.outputs[index].block_height
+        self.0.result.notes[index].block_height
     }
 
     fn note_rho(self: &CxxOrchardDecodedBlocksBundle, index: usize) -> [u8; 32] {
-        self.0.outputs[index].note.rho().to_bytes()
+        self.0.result.notes[index].note.rho().to_bytes()
     }
 
     fn note_rseed(self: &CxxOrchardDecodedBlocksBundle, index: usize) -> [u8; 32] {
-        *self.0.outputs[index].note.rseed().as_bytes()
+        *self.0.result.notes[index].note.rseed().as_bytes()
     }
 
     fn note_addr(self: &CxxOrchardDecodedBlocksBundle, index: usize) -> [u8; 43] {
-        self.0.outputs[index].note.recipient().to_raw_address_bytes()
+        self.0.result.notes[index].note.recipient().to_raw_address_bytes()
     }
 
     fn note_commitment_tree_position(self: &CxxOrchardDecodedBlocksBundle, index: usize) -> u32 {
-        self.0.outputs[index].commitment_tree_position
+        self.0.result.notes[index].commitment_tree_position
     }
 }
 
-fn insert_frontier<const COMMITMENT_TREE_DEPTH: u8, const SHARD_HEIGHT: u8>(
-    tree: &mut ShardTree<
-        ShardStoreImpl<orchard::tree::MerkleHashOrchard, SHARD_HEIGHT>,
-        COMMITMENT_TREE_DEPTH,
-        SHARD_HEIGHT,
-    >,
-    frontier: &Vec<u8>,
+fn insert_decoded_commitments<const DEPTH: u8, const SHARD: u8>(
+    tree: &mut ShardTree<ShardStoreImpl<MerkleHashOrchard, SHARD>, DEPTH, SHARD>,
+    scan_result: &CxxOrchardDecodedBlocksBundle,
 ) -> bool {
-    let frontier_commitment_tree =
-        read_commitment_tree::<MerkleHashOrchard, _, COMMITMENT_TREE_DEPTH>(&frontier[..]);
-
-    if frontier_commitment_tree.is_err() {
-        return false;
-    }
-
-    let frontier_result =
-        tree.insert_frontier(frontier_commitment_tree.unwrap().to_frontier(), Retention::Marked);
-
-    frontier_result.is_ok()
+    let prior = &scan_result.0.prior_tree_state;
+    zcash_wallet_core::tree::insert_commitments(
+        tree,
+        &prior.frontier,
+        prior.tree_size.into(),
+        &scan_result.0.result.commitments,
+    )
+    .is_ok()
 }
 
-fn insert_commitments<
-    const COMMITMENT_TREE_DEPTH: u8,
-    const CHUNK_SIZE: usize,
-    const SHARD_HEIGHT: u8,
->(
-    shard_tree: &mut ShardTree<
-        ShardStoreImpl<orchard::tree::MerkleHashOrchard, SHARD_HEIGHT>,
-        COMMITMENT_TREE_DEPTH,
-        SHARD_HEIGHT,
-    >,
-    scan_result: &mut CxxOrchardDecodedBlocksBundle,
-) -> bool {
-    let start_position: u64 = scan_result.0.prior_tree_state.tree_size.into();
-
-    if !scan_result.0.prior_tree_state.frontier.is_empty() {
-        let frontier_result = insert_frontier::<COMMITMENT_TREE_DEPTH, SHARD_HEIGHT>(
-            shard_tree,
-            &scan_result.0.prior_tree_state.frontier,
-        );
-        if !frontier_result {
-            return false;
-        }
-    }
-
-    let batch_insert_result = shard_tree.batch_insert(
-        Position::from(start_position),
-        scan_result.0.commitments.clone().into_iter(),
-    );
-
-    if batch_insert_result.is_err() {
-        return false;
-    }
-
-    true
-}
-
-impl From<&[MerkleHashOrchard]> for MarkleHashVec {
-    fn from(item: &[MerkleHashOrchard]) -> Self {
-        let mut result: Vec<MerkleHashOrchard> = vec![];
-        for elem in item {
-            result.push(*elem);
-        }
-        MarkleHashVec(result)
-    }
+fn witness_result<const DEPTH: u8, const SHARD: u8>(
+    tree: &mut ShardTree<ShardStoreImpl<MerkleHashOrchard, SHARD>, DEPTH, SHARD>,
+    commitment_tree_position: u32,
+    checkpoint: u32,
+) -> Box<CxxOrchardWitnessResult> {
+    Box::new(CxxOrchardWitnessResult::from(
+        zcash_wallet_core::tree::witness(tree, commitment_tree_position, checkpoint)
+            .map(|path| OrchardWitnessValue { path })
+            .map_err(|_| Error::WitnessError),
+    ))
 }
 
 impl CxxOrchardShardTree {
@@ -1643,7 +1471,7 @@ impl CxxOrchardShardTree {
         self: &mut CxxOrchardShardTree,
         scan_result: &mut CxxOrchardDecodedBlocksBundle,
     ) -> bool {
-        insert_commitments::<TREE_HEIGHT, CHUNK_SIZE, SHARD_HEIGHT>(&mut self.0.tree, scan_result)
+        insert_decoded_commitments(&mut self.0.tree, scan_result)
     }
 
     fn calculate_witness(
@@ -1651,22 +1479,11 @@ impl CxxOrchardShardTree {
         commitment_tree_position: u32,
         checkpoint: u32,
     ) -> Box<CxxOrchardWitnessResult> {
-        // shardtree 0.6 returns `Ok(None)` when no witness exists at the
-        // requested checkpoint (previously this was folded into the error
-        // case).
-        match self.0.tree.witness_at_checkpoint_id_caching(
-            (commitment_tree_position as u64).into(),
-            &checkpoint.into(),
-        ) {
-            Ok(Some(witness)) => Box::new(CxxOrchardWitnessResult::from(Ok(OrchardWitnessValue {
-                path: witness.path_elems().into(),
-            }))),
-            Ok(None) | Err(_) => Box::new(CxxOrchardWitnessResult::from(Err(Error::WitnessError))),
-        }
+        witness_result(&mut self.0.tree, commitment_tree_position, checkpoint)
     }
 
     fn truncate(self: &mut CxxOrchardShardTree, checkpoint: u32) -> bool {
-        self.0.tree.truncate_to_checkpoint(&BlockHeight::from_u32(checkpoint)).is_ok()
+        zcash_wallet_core::tree::truncate(&mut self.0.tree, checkpoint).is_ok()
     }
 }
 
@@ -1675,10 +1492,7 @@ impl CxxOrchardTestingShardTree {
         self: &mut CxxOrchardTestingShardTree,
         scan_result: &mut CxxOrchardDecodedBlocksBundle,
     ) -> bool {
-        insert_commitments::<TESTING_TREE_HEIGHT, TESTING_CHUNK_SIZE, TESTING_SHARD_HEIGHT>(
-            &mut self.0.tree,
-            scan_result,
-        )
+        insert_decoded_commitments(&mut self.0.tree, scan_result)
     }
 
     fn calculate_witness(
@@ -1686,30 +1500,21 @@ impl CxxOrchardTestingShardTree {
         commitment_tree_position: u32,
         checkpoint: u32,
     ) -> Box<CxxOrchardWitnessResult> {
-        match self.0.tree.witness_at_checkpoint_id_caching(
-            (commitment_tree_position as u64).into(),
-            &checkpoint.into(),
-        ) {
-            Ok(Some(witness)) => Box::new(CxxOrchardWitnessResult::from(Ok(OrchardWitnessValue {
-                path: witness.into(),
-            }))),
-            Ok(None) | Err(_) => Box::new(CxxOrchardWitnessResult::from(Err(Error::WitnessError))),
-        }
+        witness_result(&mut self.0.tree, commitment_tree_position, checkpoint)
     }
 
     fn truncate(self: &mut CxxOrchardTestingShardTree, checkpoint: u32) -> bool {
-        let result = self.0.tree.truncate_to_checkpoint(&BlockHeight::from_u32(checkpoint));
-        return result.is_ok() && result.unwrap();
+        zcash_wallet_core::tree::truncate(&mut self.0.tree, checkpoint).unwrap_or(false)
     }
 }
 
 impl CxxOrchardWitness {
     fn size(self: &CxxOrchardWitness) -> usize {
-        self.0.path.0.len()
+        self.0.path.len()
     }
 
     fn item(self: &CxxOrchardWitness, index: usize) -> [u8; 32] {
-        self.0.path.0[index].to_bytes()
+        self.0.path[index]
     }
 }
 
@@ -2178,31 +1983,26 @@ fn create_orchard_shard_tree(
     delegate: UniquePtr<CxxOrchardShardTreeDelegate>,
 ) -> Box<CxxOrchardShardTreeResult> {
     let shard_store = OrchardShardStoreImpl { delegate: delegate, _hash_type: Default::default() };
-    let shardtree = ShardTree::new(shard_store, PRUNING_DEPTH.try_into().unwrap());
+    let shardtree = zcash_wallet_core::tree::new_tree(shard_store, PRUNING_DEPTH);
     Box::new(CxxOrchardShardTreeResult::from(Ok(OrchardShardTreeValue { tree: shardtree })))
 }
 
-fn convert_ffi_commitments(
-    shard_tree_leafs: &CxxOrchardShardTreeLeafs,
-) -> Vec<(MerkleHashOrchard, Retention<BlockHeight>)> {
+fn convert_ffi_commitments(shard_tree_leafs: &CxxOrchardShardTreeLeafs) -> Vec<decode::Commitment> {
     shard_tree_leafs
         .commitments
         .iter()
-        .map(|c| {
-            let retention: Retention<BlockHeight> = {
-                if c.retention.checkpoint {
-                    Retention::Checkpoint {
-                        id: c.retention.checkpoint_id.into(),
-                        marking: if c.retention.marked { Marking::Marked } else { Marking::None },
-                    }
-                } else if c.retention.marked {
-                    Retention::Marked
-                } else {
-                    Retention::Ephemeral
+        .map(|c| decode::Commitment {
+            cmx: c.hash,
+            retention: if c.retention.checkpoint {
+                decode::CommitmentRetention::Checkpoint {
+                    id: c.retention.checkpoint_id,
+                    marked: c.retention.marked,
                 }
-            };
-            let mh = MerkleHashOrchard::from_bytes(&c.hash);
-            (mh.unwrap(), retention)
+            } else if c.retention.marked {
+                decode::CommitmentRetention::Marked
+            } else {
+                decode::CommitmentRetention::Ephemeral
+            },
         })
         .collect()
 }
@@ -2212,10 +2012,11 @@ fn create_mock_decode_result(
     commitments: CxxOrchardShardTreeLeafs,
 ) -> Box<CxxOrchardDecodedBlocksBundleResult> {
     Box::new(CxxOrchardDecodedBlocksBundleResult::from(Ok(OrchardDecodedBlocksBundleValue {
-        fvk: [0; 96],
-        outputs: vec![],
-        commitments: convert_ffi_commitments(&commitments),
-        prior_tree_state: prior_tree_state,
+        result: decode::DecodeResult {
+            notes: vec![],
+            commitments: convert_ffi_commitments(&commitments),
+        },
+        prior_tree_state,
     })))
 }
 
@@ -2224,7 +2025,7 @@ fn create_orchard_testing_shard_tree(
 ) -> Box<CxxOrchardTestingShardTreeResult> {
     let shard_store: ShardStoreImpl<MerkleHashOrchard, 4> =
         TestingShardStoreImpl { delegate: delegate, _hash_type: Default::default() };
-    let shardtree = ShardTree::new(shard_store, TESTING_PRUNING_DEPTH.try_into().unwrap());
+    let shardtree = zcash_wallet_core::tree::new_tree(shard_store, TESTING_PRUNING_DEPTH);
     Box::new(CxxOrchardTestingShardTreeResult::from(Ok(OrchardTestingShardTreeValue {
         tree: shardtree,
     })))

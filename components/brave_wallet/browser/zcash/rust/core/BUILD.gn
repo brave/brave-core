@@ -15,11 +15,13 @@ rust_static_library("zcash_wallet_core") {
   edition = "2021"
   build_native_rust_unit_tests = true
   sources = [
+    "src/decode.rs",
     "src/error.rs",
     "src/fees.rs",
     "src/keys.rs",
     "src/lib.rs",
     "src/propose.rs",
+    "src/tree.rs",
     "src/tx_builder.rs",
   ]
 
@@ -29,9 +31,11 @@ rust_static_library("zcash_wallet_core") {
     "//brave/third_party/rust/pczt/v0_10:lib",
     "//brave/third_party/rust/rand_core/v0_10:lib",
     "//brave/third_party/rust/secp256k1/v0_33:lib",
+    "//brave/third_party/rust/shardtree/v0_8:lib",
     "//brave/third_party/rust/zcash_address/v0_14:lib",
     "//brave/third_party/rust/zcash_client_backend/v0_25:lib",
     "//brave/third_party/rust/zcash_keys/v0_17:lib",
+    "//brave/third_party/rust/zcash_note_encryption/v0_5:lib",
     "//brave/third_party/rust/zcash_primitives/v0_31:lib",
     "//brave/third_party/rust/zcash_protocol/v0_11:lib",
     "//brave/third_party/rust/zcash_script/v0_6:lib",

@@ -140,7 +140,6 @@ rust_static_library("rust_lib") {
     "//brave/third_party/rust/rand_core/v0_10:lib",
     "//brave/third_party/rust/shardtree/v0_8:lib",
     "//brave/third_party/rust/zcash_client_backend/v0_25:lib",
-    "//brave/third_party/rust/zcash_note_encryption/v0_5:lib",
     "//brave/third_party/rust/zcash_primitives/v0_31:lib",
     "//brave/third_party/rust/zcash_protocol/v0_11:lib",
     "//brave/third_party/rust/zcash_script/v0_6:lib",

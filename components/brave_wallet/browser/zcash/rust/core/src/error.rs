@@ -28,6 +28,8 @@ pub enum Error {
     InvalidChildIndex,
     /// Derivation produced an invalid Orchard spending key.
     InvalidSpendingKey,
+    /// Note commitment tree operation failed.
+    Tree(String),
 }
 
 impl fmt::Display for Error {
@@ -47,6 +49,7 @@ impl fmt::Display for Error {
             Error::InvalidSeed => write!(f, "invalid seed length"),
             Error::InvalidChildIndex => write!(f, "invalid child index"),
             Error::InvalidSpendingKey => write!(f, "invalid spending key"),
+            Error::Tree(e) => write!(f, "commitment tree error: {e}"),
         }
     }
 }

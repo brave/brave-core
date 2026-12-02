@@ -12,9 +12,11 @@ orchard = { version = "0.16", default-features = false, features = ["circuit", "
 pczt = { version = "0.10", default-features = false, features = ["std", "orchard", "transparent", "zcp-builder", "io-finalizer", "prover", "signer", "spend-finalizer", "tx-extractor"] }
 rand_core = "0.10"
 zcash_address = "0.14"
+zcash_note_encryption = "0.5.1"
 zcash_keys = { version = "0.17", default-features = false, features = ["std", "orchard", "sapling"] }
 zcash_client_backend = { version = "0.25", default-features = false, features = ["orchard", "transparent-inputs"] }
 secp256k1 = "0.33"
+shardtree = "0.8"
 zcash_primitives = { version = "0.31.1", default-features = false, features = ["std", "circuits", "transparent-inputs"] }
 zcash_protocol = "0.11"
 zcash_script = "0.6"
