@@ -255,8 +255,9 @@ std::vector<uint8_t> MockSignedExtrinsic() {
 class FakePolkadotBridge : public brave_wallet::mojom::PolkadotBridge {
  public:
   explicit FakePolkadotBridge(
-      brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded)
-      : decoded_(std::move(decoded)) {}
+      brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded,
+      std::optional<std::string> error)
+      : decoded_(std::move(decoded)), error_(std::move(error)) {}
 
   mojo::PendingRemote<brave_wallet::mojom::PolkadotBridge> BindNewPipe() {
     return receiver_.BindNewPipeAndPassRemote();
@@ -267,11 +268,12 @@ class FakePolkadotBridge : public brave_wallet::mojom::PolkadotBridge {
               brave_wallet::mojom::PolkadotChainPropertiesPtr chain_properties,
               const std::string& raw_payload_json,
               DecodeCallback callback) override {
-    std::move(callback).Run(decoded_.Clone());
+    std::move(callback).Run(decoded_.Clone(), error_);
   }
 
  private:
   brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded_;
+  std::optional<std::string> error_;
   mojo::Receiver<brave_wallet::mojom::PolkadotBridge> receiver_{this};
 };
 
@@ -799,9 +801,10 @@ class PolkadotSignRequestWalletPanelUIBrowserTest
   // Displaces the bridge frame's remote with one backed by `decoded`. The panel
   // keeps whichever remote bound last, so this has to run after the frame has
   // bound or the frame's own binding lands on top of it.
-  void InstallFakeBridge(mojom::PolkadotDecodedPayloadPtr decoded) {
-    fake_polkadot_bridge_ =
-        std::make_unique<FakePolkadotBridge>(std::move(decoded));
+  void InstallFakeBridge(mojom::PolkadotDecodedPayloadPtr decoded,
+                         std::optional<std::string> error) {
+    fake_polkadot_bridge_ = std::make_unique<FakePolkadotBridge>(
+        std::move(decoded), std::move(error));
     GetWebUIController()->BindPolkadotBridge(
         fake_polkadot_bridge_->BindNewPipe());
     CHECK(polkadot_bridge());
@@ -1107,8 +1110,8 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
   InstallMockRpc()->FinalizeSetup();
 
   auto decoded = MakeDecodedAssetHubPayload();
-  decoded->signature_payload->front() ^= 0xff;
-  InstallFakeBridge(std::move(decoded));
+  decoded->signature_payload.front() ^= 0xff;
+  InstallFakeBridge(std::move(decoded), std::nullopt);
 
   const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
   EXPECT_FALSE(GetSignRequestDetails(request_id));
@@ -1116,41 +1119,19 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
-                       SignRequestDetailsIncompleteDecodedPayload) {
-  // Prove that missing fields in the response from the PolkadotBridge frame
-  // fail and don't mutate the existing sign request.
+                       SignRequestDetailsInternalException) {
+  // Prove that we handle the case where something in the iframe throws without
+  // our control.
 
   ASSERT_TRUE(WaitForPolkadotBridgeBound());
   InstallMockRpc()->FinalizeSetup();
 
   const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
 
-  using ClearField = void (*)(mojom::PolkadotDecodedPayload&);
-  const std::pair<std::string_view, ClearField> test_cases[] = {
-      {"as_human",
-       [](mojom::PolkadotDecodedPayload& payload) {
-         payload.as_human.reset();
-       }},
-      {"mock_signed_extrinsic",
-       [](mojom::PolkadotDecodedPayload& payload) {
-         payload.mock_signed_extrinsic.reset();
-       }},
-      {"signature_payload",
-       [](mojom::PolkadotDecodedPayload& payload) {
-         payload.signature_payload.reset();
-       }},
-  };
+  InstallFakeBridge(nullptr, "Internal @polkadot/types exception.");
 
-  for (const auto& [field, clear] : test_cases) {
-    SCOPED_TRACE(field);
-
-    auto decoded = MakeDecodedAssetHubPayload();
-    clear(*decoded);
-    InstallFakeBridge(std::move(decoded));
-
-    EXPECT_FALSE(GetSignRequestDetails(request_id));
-    ExpectNoStoredSignaturePayload(request_id);
-  }
+  EXPECT_FALSE(GetSignRequestDetails(request_id));
+  ExpectNoStoredSignaturePayload(request_id);
 }
 
 }  // namespace brave_wallet

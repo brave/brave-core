@@ -73,7 +73,8 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
   void OnPolkadotPayloadDecoded(
       int32_t request_id,
       GetPolkadotSignRequestDetailsCallback callback,
-      brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded);
+      brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded,
+      const std::optional<std::string>& error);
 
   void OnPolkadotFeeEstimated(
       std::string as_human,
