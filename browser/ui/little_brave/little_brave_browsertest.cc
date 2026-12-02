@@ -30,6 +30,7 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+#include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -94,6 +95,39 @@ Profile* CreateSecondProfile() {
   return &profiles::testing::CreateProfileSync(
       profile_manager, profile_manager->GenerateNextProfileDirectoryPath());
 }
+
+// Waits for the Little Brave section of Settings > Content and returns whether
+// its external links toggle is disabled, or "missing" if there's no section.
+constexpr char kGetExternalLinksToggleDisabledScript[] = R"JS(
+  (async () => {
+    function deepQuerySelector(root, selector) {
+      const direct = root.querySelector(selector);
+      if (direct) {
+        return direct;
+      }
+      for (const el of root.querySelectorAll('*')) {
+        if (el.shadowRoot) {
+          const found = deepQuerySelector(el.shadowRoot, selector);
+          if (found) {
+            return found;
+          }
+        }
+      }
+      return null;
+    }
+    for (let i = 0; i < 50; ++i) {
+      const section =
+          deepQuerySelector(document, 'settings-brave-content-little-brave');
+      const toggle = section?.shadowRoot.querySelector(
+          '#littleBraveOpenExternalLinks');
+      if (toggle && toggle.disabled === $1) {
+        return toggle.disabled;
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return 'missing';
+  })()
+)JS";
 
 }  // namespace
 
@@ -449,6 +483,45 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
   OpenLittleBraveFromHotkey();
   EXPECT_EQ(3, CountLittleBrowsersForProfile(second_profile));
   EXPECT_EQ(0, CountLittleBrowsersForProfile(browser()->GetProfile()));
+}
+
+IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, SettingsContentSection) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), chrome::GetSettingsUrl("braveContent")));
+  content::WebContents* contents =
+      browser()->GetTabStripModel()->GetActiveWebContents();
+  EXPECT_EQ(false,
+            content::EvalJs(contents,
+                            content::JsReplace(
+                                kGetExternalLinksToggleDisabledScript, false)));
+
+  // The external links toggle only applies while Little Brave is on.
+  g_browser_process->local_state()->SetBoolean(prefs::kEnabled, false);
+  EXPECT_EQ(true,
+            content::EvalJs(contents,
+                            content::JsReplace(
+                                kGetExternalLinksToggleDisabledScript, true)));
+}
+
+class LittleBraveDisabledBrowserTest : public InProcessBrowserTest {
+ public:
+  LittleBraveDisabledBrowserTest() {
+    feature_list_.InitAndDisableFeature(features::kLittleBrave);
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(LittleBraveDisabledBrowserTest,
+                       NoSettingsSectionWithoutFlag) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), chrome::GetSettingsUrl("braveContent")));
+  EXPECT_EQ(
+      "missing",
+      content::EvalJs(
+          browser()->GetTabStripModel()->GetActiveWebContents(),
+          content::JsReplace(kGetExternalLinksToggleDisabledScript, false)));
 }
 
 #if BUILDFLAG(IS_WIN)
