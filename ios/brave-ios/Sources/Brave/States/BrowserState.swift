@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import Foundation
 import UIKit
 
@@ -75,7 +76,10 @@ public class BrowserState {
   @MainActor public static func resetPrivateDataStoreIfNoPrivateTabs(
     excluding disconnectingScene: UIScene? = nil
   ) {
-    TabManager.resetPrivateDataStoreIfNoPrivateTabs(excluding: disconnectingScene)
+    guard !FeatureList.kUseProfileWebViewConfiguration.enabled else { return }
+    let excludedTabManager = (disconnectingScene as? UIWindowScene)?.browserViewController?
+      .tabManager
+    TabManager.resetPrivateDataStoreIfNoPrivateTabs(excluding: excludedTabManager)
   }
 
   public static func getNewWindowInfo(from activity: NSUserActivity) -> SessionState {
