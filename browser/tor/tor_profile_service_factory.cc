@@ -10,6 +10,7 @@
 #include <string>
 #include <string_view>
 
+#include "base/check_is_test.h"
 #include "base/no_destructor.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/tor/tor_profile_manager.h"
@@ -129,8 +130,22 @@ void TorProfileServiceFactory::SetTorCustomProxy(std::string_view address,
   if (!was_bundled_tor || !tor::GetCustomProxy(*local_state)) {
     return;
   }
-  g_brave_browser_process->tor_client_updater()->Remove();
-  g_brave_browser_process->tor_pluggable_transport_updater()->Remove();
+  if (!g_brave_browser_process) {
+    CHECK_IS_TEST();
+    return;
+  }
+  if (auto* tor_client_updater =
+          g_brave_browser_process->tor_client_updater()) {
+    tor_client_updater->Remove();
+  } else {
+    CHECK_IS_TEST();
+  }
+  if (auto* pluggable_transport_updater =
+          g_brave_browser_process->tor_pluggable_transport_updater()) {
+    pluggable_transport_updater->Remove();
+  } else {
+    CHECK_IS_TEST();
+  }
 }
 
 // static
