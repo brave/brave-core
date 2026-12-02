@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_widget.cc b/chrome/browser/ui/views/frame/browser_widget.cc
-index 73fdb2336955bb202a847f5798f67b98bb124dad..485e5d697e9f7c5d29f1aff236391af65990ddbf 100644
+index e99957329518a0cb5fd6b3dd15b94e046630b9d5..02d816fb3cbcc8fa3403c74beb1d61b806bdf003 100644
 --- a/chrome/browser/ui/views/frame/browser_widget.cc
 +++ b/chrome/browser/ui/views/frame/browser_widget.cc
 @@ -466,7 +466,7 @@ ui::MenuModel* BrowserWidget::GetSystemMenuModel() {

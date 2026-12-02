@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/glic/public/glic_enabling.cc b/chrome/browser/glic/public/glic_enabling.cc
-index 8d0b60b13f78f70dc200ac0d5f3cd4f887ff774f..b4a7cb6ec9f1ad163a99a075f0b0761f5af2060a 100644
+index 528dc3c745e353a9ac253c2ec671fe45cbe9e23f..5971a33cd038bb87c9f8081d17d7239a59a0886a 100644
 --- a/chrome/browser/glic/public/glic_enabling.cc
 +++ b/chrome/browser/glic/public/glic_enabling.cc
-@@ -961,6 +961,7 @@ bool GlicGlobalEnabling::IsOsVersionSupported() {
+@@ -937,6 +937,7 @@ bool GlicGlobalEnabling::IsOsVersionSupported() {
  }
  
  bool GlicGlobalEnabling::IsEnabledByGlobalCriteria() const {

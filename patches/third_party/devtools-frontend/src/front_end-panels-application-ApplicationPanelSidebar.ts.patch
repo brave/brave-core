@@ -1,5 +1,5 @@
 diff --git a/front_end/panels/application/ApplicationPanelSidebar.ts b/front_end/panels/application/ApplicationPanelSidebar.ts
-index cba008f07f4406a1ad4abbb3c5b4c61828c67a5c..3113243a2f28d0de082a23ba4bacfa147845a317 100644
+index cba008f07f4406a1ad4abbb3c5b4c61828c67a5c..0c2d10f9535737a73a3ad5b9126590072db32402 100644
 --- a/front_end/panels/application/ApplicationPanelSidebar.ts
 +++ b/front_end/panels/application/ApplicationPanelSidebar.ts
 @@ -584,6 +584,7 @@ export class ApplicationPanelSidebar extends UI.Widget.VBox implements SDK.Targe

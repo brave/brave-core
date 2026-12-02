@@ -1,8 +1,8 @@
 diff --git a/net/dns/host_resolver_manager_job.cc b/net/dns/host_resolver_manager_job.cc
-index dd120333c1e08f9d283b767fbcfe34a08076f67f..1c79f0ffd033c5d5ad3fc54e0fb99683f8f1cfd5 100644
+index 453cac590b98815641b0f0d5ebf5e2beee32ce1e..aabe850bcc8740c25b090d58bb25c7d82bfcaf19 100644
 --- a/net/dns/host_resolver_manager_job.cc
 +++ b/net/dns/host_resolver_manager_job.cc
-@@ -1530,6 +1530,7 @@ void HostResolverManager::Job::CompleteRequests(
+@@ -1543,6 +1543,7 @@ void HostResolverManager::Job::CompleteRequests(
  
    if (!was_kept_alive_for_cache) {
      RecordJobHistograms(results, task_type);

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 668ab11f76ac1fad82aa882cb840cdbc0f40b7bb..cde556e48e6c462b56e923e736ee8f35bf3629ad 100644
+index 5386c5281d85247270dedcfe6f7b78a38646b7fb..81e88a683d86689790638ab792a0d8585420dd7f 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
 @@ -1452,6 +1452,7 @@ source_set("core") {
