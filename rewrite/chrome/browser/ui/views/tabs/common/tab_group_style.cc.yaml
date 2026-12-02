@@ -11,7 +11,7 @@ substitutions:
       result_var: offset
       code: |-
         if (tabs::HorizontalTabsUpdateEnabled()) {
-          offset.set_x(tabs::kHorizontalTabInset);
+          offset.set_x(tabs::GetHorizontalTabInset());
         }
         return offset;
 

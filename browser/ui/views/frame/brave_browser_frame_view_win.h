@@ -34,6 +34,10 @@ class BraveBrowserFrameViewWin : public BrowserFrameViewWin,
   void OnVerticalTabsPrefsChanged();
   void OnTopOverlayRevealFractionChanged(double reveal_fraction);
 
+  // Whether the tab strip is moved below the top border outline of a restored
+  // window.
+  bool ShouldReserveTopBorderOutline(bool restored) const;
+
   // BraveBrowserFrameViewWin overrides:
   void OnPaint(gfx::Canvas* canvas) override;
   int GetTopInset(bool restored) const override;

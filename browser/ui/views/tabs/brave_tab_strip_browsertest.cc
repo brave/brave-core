@@ -10,15 +10,23 @@
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/features.h"
+#include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/browser_widget.h"
+#include "chrome/browser/ui/views/tabs/tab.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/gfx/geometry/insets.h"
+#include "ui/gfx/geometry/rect.h"
+#include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
+#include "url/gurl.h"
 
 namespace {
 
@@ -126,3 +134,53 @@ IN_PROC_BROWSER_TEST_F(BraveTabStripCompactModeBrowserTest,
   EXPECT_EQ(tab_strip_height(),
             GetLayoutConstant(LayoutConstant::kTabStripHeight));
 }
+
+// Bool param = compact horizontal tabs enabled.
+class BraveTabStripSpacingBrowserTest
+    : public InProcessBrowserTest,
+      public testing::WithParamInterface<bool> {};
+
+// Verifies that the space before the first tab, between tabs, and above and
+// below tabs is the same.
+IN_PROC_BROWSER_TEST_P(BraveTabStripSpacingBrowserTest, SpacingIsConsistent) {
+  g_browser_process->local_state()->SetBoolean(
+      brave_tabs::kCompactHorizontalTabs, GetParam());
+  chrome::AddTabAt(browser(), GURL(), -1, false);
+
+  BraveTabStrip* tab_strip = GetBraveTabStrip(browser());
+  tab_strip->StopAnimating();
+  BrowserView::GetBrowserViewForBrowser(browser())->InvalidateLayout();
+  RunScheduledLayouts();
+  ASSERT_EQ(2, tab_strip->GetTabCount());
+
+  const int gap = tabs::GetHorizontalTabGap();
+  const int inset = tabs::GetHorizontalTabInset();
+  EXPECT_EQ(gap, tabs::GetHorizontalTabVerticalSpacing());
+
+  auto bounds_in_tab_strip = [tab_strip](const Tab* tab) {
+    return views::View::ConvertRectToTarget(tab->parent(), tab_strip,
+                                            tab->bounds());
+  };
+  const gfx::Rect first = bounds_in_tab_strip(tab_strip->tab_at(0));
+  const gfx::Rect second = bounds_in_tab_strip(tab_strip->tab_at(1));
+  EXPECT_EQ(gap, (second.x() + inset) - (first.right() - inset));
+
+  // The leading margin is removed when the frame is condensed so the first tab
+  // can be selected at the screen edge.
+  if (BrowserView::GetBrowserViewForBrowser(browser())
+          ->browser_widget()
+          ->GetFrameView()
+          ->IsFrameCondensed()) {
+    return;
+  }
+  const gfx::Insets* margins = tab_strip->GetProperty(views::kMarginsKey);
+  ASSERT_TRUE(margins);
+  EXPECT_EQ(gap, margins->left() + first.x() + inset);
+}
+
+INSTANTIATE_TEST_SUITE_P(,
+                         BraveTabStripSpacingBrowserTest,
+                         testing::Bool(),
+                         [](const testing::TestParamInfo<bool>& info) {
+                           return info.param ? "Compact" : "Default";
+                         });
