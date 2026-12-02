@@ -451,6 +451,22 @@ static_library("permission_utils") {
   ]
 }
 
+source_set("wallet_permission_store") {
+  sources = [
+    "wallet_permission_store.cc",
+    "wallet_permission_store.h",
+  ]
+
+  deps = [
+    ":permission_utils",
+    "//base",
+    "//brave/components/brave_wallet/common/buildflags",
+    "//components/content_settings/core/browser",
+    "//components/content_settings/core/common",
+    "//url",
+  ]
+}
+
 source_set("constants") {
   sources = [
     "brave_wallet_constants.cc",
@@ -845,6 +861,7 @@ source_set("unit_tests") {
     "tx_storage_unittest.cc",
     "unstoppable_domains_dns_resolve_unittest.cc",
     "unstoppable_domains_multichain_calls_unittest.cc",
+    "wallet_permission_store_unittest.cc",
     "zcash/v5_zcash_serializer_unittest.cc",
     "zcash/v6_zcash_serializer_unittest.cc",
     "zcash/zcash_grpc_utils_unittest.cc",
@@ -896,6 +913,7 @@ source_set("unit_tests") {
     ":test_support",
     ":transaction",
     ":utils",
+    ":wallet_permission_store",
     "//base/test:test_support",
     "//brave/components/brave_component_updater/browser:test_support",
     "//brave/components/brave_wallet/browser/bitcoin:generated_bitcoin_rpc_responses",
