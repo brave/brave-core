@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
-index 7cf075810b7a77fbe75ec1438ea0ece036cdb096..d97dc10a78794e7abeb7c9c844f5c264b42cd666 100644
+index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf42307eae1e2 100644
 --- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
 @@ -156,13 +156,13 @@ void UpdateBorderInsetsIfNeeded(views::View* view,
@@ -55,8 +55,8 @@ index 7cf075810b7a77fbe75ec1438ea0ece036cdb096..d97dc10a78794e7abeb7c9c844f5c264
    const int top_inset = extra_vertical_space / 2;
    const int bottom_inset =
        extra_vertical_space - top_inset +
-@@ -1152,13 +1152,16 @@ void HorizontalTabStripRegionViewNew::AdjustViewBoundsRect(View* view,
-   view->SetBoundsRect(new_bounds);
+@@ -1163,13 +1163,16 @@ void HorizontalTabStripRegionViewNew::OnGlassFrameEligibilityChanged(
+   }
  }
  
 -BEGIN_METADATA(HorizontalTabStripRegionViewNew)

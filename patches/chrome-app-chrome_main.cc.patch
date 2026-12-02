@@ -1,5 +1,5 @@
 diff --git a/chrome/app/chrome_main.cc b/chrome/app/chrome_main.cc
-index ac59e8bc08e224a6e44d3c43d34532bb41d94cc4..a378e7735b5fdbc5aeea56d4f66fdef96a281415 100644
+index 5e9cafac33520e864b69c7e0027a1f4d806b18af..dccfd921a8125894ed3819da2f4d99388df6a4be 100644
 --- a/chrome/app/chrome_main.cc
 +++ b/chrome/app/chrome_main.cc
 @@ -18,6 +18,7 @@
@@ -10,12 +10,13 @@ index ac59e8bc08e224a6e44d3c43d34532bb41d94cc4..a378e7735b5fdbc5aeea56d4f66fdef9
  #include "build/build_config.h"
  #if !defined(BUILDING_CHROME_RENDERER)
  #include "chrome/app/chrome_main_delegate.h"
-@@ -134,9 +135,9 @@ int ChromeMain(int argc, const char** argv) {
+@@ -134,10 +135,10 @@ int ChromeMain(int argc, const char** argv) {
        base::Microseconds(exe_entry_point_qpc_delta),
        base::TimeTicks::FromInternalValue(preread_begin_ticks),
        base::TimeTicks::FromInternalValue(preread_end_ticks), preread_group};
--  ChromeMainDelegate chrome_main_delegate(timestamps);
-+  BraveMainDelegate chrome_main_delegate(timestamps);
+-  ChromeMainDelegate chrome_main_delegate(
++  BraveMainDelegate chrome_main_delegate(
+       timestamps, /*launched_from_main_dll_loader=*/true);
  #else  // BUILDFLAG(IS_WIN)
 -  ChromeMainDelegate chrome_main_delegate(
 +  BraveMainDelegate chrome_main_delegate(

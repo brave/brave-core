@@ -1,15 +1,15 @@
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
-index c1309b675f15978b54e865c5d973fefed0681e52..b5c5ff352d59f07cb61bc7539aa20baf2fac2755 100644
+index 7f258bd46691c7059c782f2d86044b8a75d7932d..e10aa9c8e285255af4f5646a9f9b245ccef8c9de 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
-@@ -158,8 +158,8 @@ void SearchboxOmniboxClient::OnAutocompleteAccept(
+@@ -173,8 +173,8 @@ void SearchboxOmniboxClient::OnAutocompleteAccept(
+             *initiator);
    }
- #endif  // BUILDFLAG(ENABLE_EXTENSIONS) && BUILDFLAG(SAFE_BROWSING_AVAILABLE)
  
 -  web_contents_->OpenURL(content::OpenURLParams::CreateBrowserInitiated(
 -                             destination_url, disposition, transition),
 +  web_contents_->OpenURL(MaybeOverrideURLParams(content::OpenURLParams::CreateBrowserInitiated(
 +                             destination_url, disposition, transition), match, GetTemplateURLService()),
-                          /*navigation_handle_callback=*/{});
+                          std::move(navigation_handle_callback));
  }
  

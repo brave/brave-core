@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitChromeApplication.java b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitChromeApplication.java
-index 15990ba41ebd8dc94ebc4733bfb1a73cc89067c5..e098167e51a9f7242aaaae227e4530dedc051733 100644
+index a19ac2262ede1bc817db91e4fce17ed5b10e664b..8d465de6c015c6f40589b5d54204c9df5122bf02 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitChromeApplication.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitChromeApplication.java
 @@ -4,6 +4,8 @@
@@ -11,7 +11,7 @@ index 15990ba41ebd8dc94ebc4733bfb1a73cc89067c5..e098167e51a9f7242aaaae227e4530de
  import android.annotation.SuppressLint;
  import android.app.Activity;
  import android.content.Context;
-@@ -230,7 +232,7 @@ public class SplitChromeApplication extends SplitCompatApplication {
+@@ -231,7 +233,7 @@ public class SplitChromeApplication extends SplitCompatApplication {
                              InitializeFeatureList.initializeFeatureList();
                          }
                      };

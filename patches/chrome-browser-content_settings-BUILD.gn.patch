@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/content_settings/BUILD.gn b/chrome/browser/content_settings/BUILD.gn
-index 93bc5b5bf237e02956d186064cc028b0d1ade1d4..145eca32b17512eeac4e6759345447e754c38176 100644
+index 60c4aa015762149f6a8216b401b167fcefba2e65..762319bf78771c6fd5cf8352e45c81acc0ce4106 100644
 --- a/chrome/browser/content_settings/BUILD.gn
 +++ b/chrome/browser/content_settings/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -7,9 +7,9 @@ index 93bc5b5bf237e02956d186064cc028b0d1ade1d4..145eca32b17512eeac4e6759345447e7
  # found in the LICENSE file.
  
 +import("//brave/browser/content_settings/sources.gni")
+ import("//chrome/common/features.gni")
  import("//components/guest_view/buildflags/buildflags.gni")
  import("//content/public/common/features.gni")
- import("//extensions/buildflags/buildflags.gni")
 @@ -99,6 +100,7 @@ source_set("impl") {
      "//services/metrics/public/cpp:ukm_builders",
      "//ui/webui",
@@ -18,7 +18,7 @@ index 93bc5b5bf237e02956d186064cc028b0d1ade1d4..145eca32b17512eeac4e6759345447e7
  
    if (is_android) {
      sources += [
-@@ -362,6 +364,7 @@ source_set("unit_tests") {
+@@ -373,6 +375,7 @@ source_set("unit_tests") {
        "//chrome/browser/flags:flags_android",
        "//services/metrics/public/cpp:ukm_builders",
      ]
