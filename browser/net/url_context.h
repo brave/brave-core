@@ -91,8 +91,7 @@ class BraveRequestInfo {
 
   // The origin of the top-level frame the request belongs to, when known. This
   // is the frame's actual origin, so it is opaque when the top frame is
-  // sandboxed or has an opaque URL such as data:. Use it when a decision must
-  // respect sandboxing. To match adblock rules, use
+  // sandboxed or has an opaque URL such as data:. To match adblock rules, use
   // `first_party_origin_for_adblock_rules()` instead.
   const std::optional<url::Origin>& top_frame_origin() const;
   void set_top_frame_origin(std::optional<url::Origin> value);
