@@ -15,8 +15,7 @@
 #include "brave/components/brave_shields/core/common/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_test_utils.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -82,7 +81,7 @@ constexpr char kWaitForShareCard[] = R"(
 
 }  // namespace
 
-class BraveRecapUIBrowserTest : public InProcessBrowserTest {
+class BraveRecapUIBrowserTest : public PlatformBrowserTest {
  public:
   BraveRecapUIBrowserTest() {
     feature_list_.InitAndEnableFeature(features::kBraveRecap);
@@ -94,7 +93,8 @@ class BraveRecapUIBrowserTest : public InProcessBrowserTest {
   }
 
   void NavigateToRecap() {
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kRecapUrl)));
+    ASSERT_TRUE(
+        chrome_test_utils::NavigateToURL(web_contents(), GURL(kRecapUrl)));
     ASSERT_TRUE(content::WaitForLoadStop(web_contents()));
   }
 
@@ -174,7 +174,7 @@ IN_PROC_BROWSER_TEST_F(BraveRecapUIBrowserTest, LoadsAllImages) {
                                 kLoadImages, base::Value(std::move(images)))));
 }
 
-class BraveRecapUIDisabledBrowserTest : public InProcessBrowserTest {
+class BraveRecapUIDisabledBrowserTest : public PlatformBrowserTest {
  public:
   BraveRecapUIDisabledBrowserTest() {
     feature_list_.InitAndDisableFeature(features::kBraveRecap);
@@ -185,6 +185,10 @@ class BraveRecapUIDisabledBrowserTest : public InProcessBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(BraveRecapUIDisabledBrowserTest, PageUnavailable) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kRecapUrl)));
-  EXPECT_FALSE(chrome_test_utils::GetActiveWebContents(this)->GetWebUI());
+  content::WebContents* web_contents =
+      chrome_test_utils::GetActiveWebContents(this);
+  // The host is not a registered WebUI while the feature is off, so the
+  // navigation commits an error page instead.
+  EXPECT_FALSE(chrome_test_utils::NavigateToURL(web_contents, GURL(kRecapUrl)));
+  EXPECT_FALSE(web_contents->GetWebUI());
 }

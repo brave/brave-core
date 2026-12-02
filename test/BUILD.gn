@@ -1129,6 +1129,7 @@ test("brave_browser_tests") {
     "//brave/browser/ui/tabs/test:browser_tests",
     "//brave/browser/ui/views/tabs:browser_tests",
     "//brave/browser/ui/webui:browser_tests",
+    "//brave/browser/ui/webui/brave_recap:browser_tests",
     "//brave/browser/ui/webui/settings:browser_tests",
     "//brave/common",
     "//brave/components/brave_ads/buildflags",
@@ -1740,10 +1741,6 @@ test("brave_browser_tests") {
 
   if (enable_brave_education) {
     deps += [ "//brave/browser/ui/webui/brave_education:browser_tests" ]
-  }
-
-  if (!is_android) {
-    deps += [ "//brave/browser/ui/webui/brave_recap:browser_tests" ]
   }
 
   if (is_android) {
