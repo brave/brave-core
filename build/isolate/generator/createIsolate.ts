@@ -180,9 +180,10 @@ export function writeIsolateArchive(
         stagingDir,
         '-c',
         '-I',
-        'pixz',
-        // Prints the archived size about every 100 MiB.
-        '--checkpoint=10000',
+        // Fastest compression (close to the drive speed), low size diff cost.
+        'pixz -0',
+        // Prints the archived size about every 500 MiB.
+        '--checkpoint=50000',
         '--checkpoint-action=echo=%T',
         '--totals',
         '--hard-dereference',
