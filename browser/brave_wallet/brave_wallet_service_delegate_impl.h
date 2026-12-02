@@ -43,6 +43,8 @@ class BraveWalletServiceDelegateImpl : public BraveWalletServiceDelegateBase {
 
   void ClearWalletUIStoragePartition() override;
 
+  std::unique_ptr<ZCashCoreLauncher> CreateZCashCoreLauncher() override;
+
   void DisplayTxNotification(brave_wallet::mojom::TransactionStatus status,
                              const std::string& account_name,
                              const std::string& tx_id,

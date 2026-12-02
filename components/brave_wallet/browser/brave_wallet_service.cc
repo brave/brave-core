@@ -38,11 +38,13 @@
 #include "brave/components/brave_wallet/browser/tx_service.h"
 #include "brave/components/brave_wallet/browser/tx_storage.h"
 #include "brave/components/brave_wallet/browser/wallet_data_files_installer.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/brave_wallet_response_helpers.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/encoding_utils.h"
 #include "brave/components/brave_wallet/common/eth_address.h"
+#include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/fil_address.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/solana_address.h"
@@ -294,6 +296,12 @@ BraveWalletService::BraveWalletService(
         OrchardSyncState::CreateSyncState(
             delegate_->GetWalletBaseDirectory().AppendASCII(
                 kZCashDataFolderName)));
+    if (base::FeatureList::IsEnabled(
+            features::kBraveWalletZCashWasmCoreFeature)) {
+      if (auto launcher = delegate_->CreateZCashCoreLauncher()) {
+        zcash_wallet_service_->SetupZCashCore(std::move(launcher));
+      }
+    }
   }
 
   if (IsCardanoEnabled()) {

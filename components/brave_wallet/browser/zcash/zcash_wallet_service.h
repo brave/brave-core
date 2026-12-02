@@ -34,6 +34,9 @@
 
 namespace brave_wallet {
 
+class ZCashCoreClient;
+class ZCashCoreLauncher;
+
 class OrchardSyncState;
 class ZCashAutoSyncManager;
 class ZCashCreateIronwoodToIronwoodTransactionTask;
@@ -84,6 +87,11 @@ class ZCashWalletService : public mojom::ZCashWalletService,
   // service is constructed.
   virtual void SetupSyncState(scoped_refptr<base::SequencedTaskRunner> sequence,
                               std::unique_ptr<OrchardSyncState> sync_state);
+
+  // Enables the wasm ZCash core (kBraveWalletZCashWasmCoreFeature).
+  void SetupZCashCore(std::unique_ptr<ZCashCoreLauncher> launcher);
+  // Null unless SetupZCashCore() was called.
+  ZCashCoreClient* zcash_core_client() { return zcash_core_client_.get(); }
 
   void Bind(mojo::PendingReceiver<mojom::ZCashWalletService> receiver);
 
@@ -460,6 +468,7 @@ class ZCashWalletService : public mojom::ZCashWalletService,
 
   raw_ref<KeyringService> keyring_service_;
   std::unique_ptr<ZCashRpc> zcash_rpc_;
+  std::unique_ptr<ZCashCoreClient> zcash_core_client_;
 
   TaskContainer<ZCashCompleteTransactionTaskV5> complete_transaction_tasks_v5_;
   TaskContainer<ZCashCompleteTransactionTaskV6> complete_transaction_tasks_v6_;

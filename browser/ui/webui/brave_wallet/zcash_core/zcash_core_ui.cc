@@ -21,7 +21,8 @@
 namespace brave_wallet {
 
 UntrustedZCashCoreUI::UntrustedZCashCoreUI(content::WebUI* web_ui)
-    : ui::MojoWebUIController(web_ui) {
+    : ui::UntrustedWebUIController(web_ui),
+      ui::EnableMojoWebUI(web_ui, false, false) {
   content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
       web_ui->GetWebContents()->GetBrowserContext(), kUntrustedZCashCoreURL);
   webui::SetupWebUIDataSource(source, kZcashCoreGenerated,

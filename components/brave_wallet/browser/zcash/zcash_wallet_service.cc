@@ -17,6 +17,8 @@
 #include "base/functional/callback_helpers.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_ironwood_to_ironwood_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_ironwood_to_transparent_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_orchard_to_ironwood_transaction_task.h"
@@ -58,6 +60,12 @@ void ZCashWalletService::SetupSyncState(
     std::unique_ptr<OrchardSyncState> sync_state) {
   CHECK(!sync_state_);
   sync_state_.emplace(std::move(sequence), std::move(sync_state));
+}
+
+void ZCashWalletService::SetupZCashCore(
+    std::unique_ptr<ZCashCoreLauncher> launcher) {
+  CHECK(!zcash_core_client_);
+  zcash_core_client_ = std::make_unique<ZCashCoreClient>(std::move(launcher));
 }
 
 void ZCashWalletService::GetBalance(mojom::AccountIdPtr account_id,

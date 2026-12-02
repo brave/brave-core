@@ -10,6 +10,7 @@
 
 #include "base/notimplemented.h"
 #include "base/types/expected.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
 
 namespace brave_wallet {
 
@@ -69,6 +70,11 @@ bool BraveWalletServiceDelegate::IsPermissionDenied(mojom::CoinType coin,
 }
 
 void BraveWalletServiceDelegate::ClearWalletUIStoragePartition() {}
+
+std::unique_ptr<ZCashCoreLauncher>
+BraveWalletServiceDelegate::CreateZCashCoreLauncher() {
+  return nullptr;
+}
 
 void BraveWalletServiceDelegate::GetWebSitesWithPermission(
     mojom::CoinType coin,

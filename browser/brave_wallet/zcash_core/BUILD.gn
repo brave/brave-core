@@ -9,14 +9,27 @@ assert(enable_brave_wallet)
 
 source_set("zcash_core") {
   sources = [
+    "zcash_core_host_controller.cc",
+    "zcash_core_host_controller.h",
     "zcash_core_page_binding.cc",
     "zcash_core_page_binding.h",
   ]
 
   public_deps = [
     "//base",
+    "//brave/components/background_web_contents/core",
+    "//brave/components/brave_wallet/browser",
     "//brave/components/brave_wallet/common:mojom",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
+  ]
+
+  deps = [
+    "//brave/components/background_web_contents/content",
+    "//brave/components/brave_wallet/common:common_constants",
+    "//chrome/browser/profiles",
+    "//chrome/browser/profiles:profile",
+    "//services/network/public/mojom",
+    "//url",
   ]
 }

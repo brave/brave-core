@@ -26,6 +26,9 @@ BASE_DECLARE_FEATURE(kBraveWalletZCashFeature);
 BASE_DECLARE_FEATURE(kBraveWalletZCashRustTxBuilderFeature);
 // Selects inputs, fee and change with zcash_client_backend.
 BASE_DECLARE_FEATURE(kBraveWalletZCashRustInputSelectionFeature);
+// Runs the ZCash Rust core as wasm in a hidden chrome-untrusted:// page
+// instead of in the browser process.
+BASE_DECLARE_FEATURE(kBraveWalletZCashWasmCoreFeature);
 // Adds shielded operations support for Z Cash
 extern const base::FeatureParam<bool> kZCashShieldedTransactionsEnabled;
 // Adds Ironwood transaction support for Z Cash

@@ -12,13 +12,15 @@
 #include "content/public/browser/webui_config.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "ui/webui/mojo_web_ui_controller.h"
+#include "ui/webui/untrusted_web_ui_controller.h"
 
 namespace brave_wallet {
 
 // chrome-untrusted://zcash-core/: hidden page hosting the Zcash wallet core
 // wasm (see components/brave_wallet_ui/zcash_core/). Cross-origin isolated
 // so the core's Worker can block on SharedArrayBuffer; no network access.
-class UntrustedZCashCoreUI : public ui::MojoWebUIController {
+class UntrustedZCashCoreUI : public ui::UntrustedWebUIController,
+                             public ui::EnableMojoWebUI {
  public:
   explicit UntrustedZCashCoreUI(content::WebUI* web_ui);
   UntrustedZCashCoreUI(const UntrustedZCashCoreUI&) = delete;

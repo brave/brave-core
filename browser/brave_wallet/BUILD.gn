@@ -103,6 +103,7 @@ source_set("brave_wallet_delegate") {
       "brave_wallet_service_delegate_impl.h",
     ]
     deps += [
+      "//brave/browser/brave_wallet/zcash_core",
       "//brave/browser/ui",
       "//chrome/browser/notifications",
       "//chrome/browser/ui:browser_tab_strip",
@@ -254,12 +255,14 @@ source_set("browser_tests") {
       "brave_wallet_hid_chooser_browsertest.cc",
       "brave_wallet_policy_browsertest.cc",
       "js_ethereum_provider_browsertest.cc",
+      "zcash_core/zcash_core_browsertest.cc",
     ]
 
     deps = [
       ":brave_wallet",
       ":brave_wallet_hid_chooser",
       "//base/test:test_support",
+      "//brave/browser/brave_wallet/zcash_core",
       "//brave/app:command_ids",
       "//brave/browser",
       "//brave/browser/ui",

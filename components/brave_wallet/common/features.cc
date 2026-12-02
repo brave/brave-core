@@ -38,6 +38,10 @@ BASE_FEATURE(kBraveWalletZCashRustTxBuilderFeature,
              "BraveWalletZCashRustTxBuilder",
              base::FEATURE_ENABLED_BY_DEFAULT);
 
+BASE_FEATURE(kBraveWalletZCashWasmCoreFeature,
+             "BraveWalletZCashWasmCore",
+             base::FEATURE_DISABLED_BY_DEFAULT);
+
 BASE_FEATURE(kBraveWalletPolkadotFeature,
              "BraveWalletPolkadot",
 #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)

@@ -11,8 +11,10 @@
 #include "base/functional/callback_helpers.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/types/expected.h"
+#include "brave/browser/brave_wallet/zcash_core/zcash_core_host_controller.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "chrome/browser/notifications/notification_display_service.h"
@@ -161,6 +163,11 @@ void BraveWalletServiceDelegateImpl::ContinueGetImportInfoFromExternalWallet(
   } else {
     std::move(callback).Run(base::unexpected(ImportError::kInternalError));
   }
+}
+
+std::unique_ptr<ZCashCoreLauncher>
+BraveWalletServiceDelegateImpl::CreateZCashCoreLauncher() {
+  return std::make_unique<ZCashCoreHostController>(context_);
 }
 
 void BraveWalletServiceDelegateImpl::ClearWalletUIStoragePartition() {

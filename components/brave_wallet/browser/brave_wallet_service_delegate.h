@@ -21,6 +21,8 @@ class BrowserContext;
 
 namespace brave_wallet {
 
+class ZCashCoreLauncher;
+
 class BraveWalletServiceDelegate {
  public:
   using IsExternalWalletInstalledCallback = base::OnceCallback<void(bool)>;
@@ -69,6 +71,9 @@ class BraveWalletServiceDelegate {
   virtual void ClearWalletUIStoragePartition();
 
   virtual base::FilePath GetWalletBaseDirectory() = 0;
+
+  // Host of the wasm ZCash core; null where it is not supported.
+  virtual std::unique_ptr<ZCashCoreLauncher> CreateZCashCoreLauncher();
 
   virtual bool IsPrivateWindow() = 0;
 
