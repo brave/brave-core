@@ -1,5 +1,5 @@
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
-index 2da67fa5be5674483c79853ae531d1f75e9463ac..01fb779a28e1b55637181f2609ff0deb4817ddd0 100644
+index 723f5bdb7817a3d4563dd85a9384244689d94d23..6dc0b1f19b29cc4da0ffdd3e7cae5e8717000a98 100644
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
 @@ -14,6 +14,7 @@
@@ -26,15 +26,15 @@ index 2da67fa5be5674483c79853ae531d1f75e9463ac..01fb779a28e1b55637181f2609ff0deb
  
    if (enable_guest_view) {
      public_deps += [ "//components/guest_view/browser:test_support" ]
-@@ -2706,6 +2709,7 @@ test("unit_tests") {
-     "//third_party/rust/fend_core/v1/wrapper:unit_tests",
+@@ -2752,6 +2755,7 @@ test("unit_tests") {
      "//ui/strings:app_locale_settings_grit",
+     "//ui/webui:unit_tests",
    ]
 +  deps += brave_chromium_src_chrome_test_unit_tests_deps
  
    if (enable_devtools_frontend) {
      deps += [ "//chrome/browser/ui/webui/devtools:unit_tests" ]
-@@ -3675,6 +3679,7 @@ if (!is_android && !is_chromeos_device) {
+@@ -3733,6 +3737,7 @@ if (!is_android && !is_chromeos_device) {
      ldflags = []
  
      deps = [

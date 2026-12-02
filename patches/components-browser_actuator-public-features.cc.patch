@@ -1,5 +1,5 @@
 diff --git a/components/browser_actuator/public/features.cc b/components/browser_actuator/public/features.cc
-index 645e571b1406581dcaa461c28308c4e2ab81db91..b8ea5652576325756f2573676258ac633c6cc11f 100644
+index 77c7fa8a4d91b0e2bbdaff8791b658eb6a63335b..3528c18589410f8713845f9298e04b574d5b8c1f 100644
 --- a/components/browser_actuator/public/features.cc
 +++ b/components/browser_actuator/public/features.cc
 @@ -28,7 +28,7 @@ const base::FeatureParam<std::string> kWatchSessionsPathParam{
@@ -10,4 +10,4 @@ index 645e571b1406581dcaa461c28308c4e2ab81db91..b8ea5652576325756f2573676258ac63
 +BASE_OVERRIDDEN_FEATURE(kBrowserActuator, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kBrowserActuatorInternals, base::FEATURE_DISABLED_BY_DEFAULT);
  #if BUILDFLAG(IS_MAC)
- BASE_FEATURE(kBrowserActuatorProfileRegistry,
+ BASE_FEATURE(kBrowserActuatorColocationProof,
