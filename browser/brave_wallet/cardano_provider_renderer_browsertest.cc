@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "base/functional/callback_helpers.h"
+#include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
 #include "brave/browser/brave_content_browser_client.h"
@@ -31,6 +32,7 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 namespace brave_wallet {
 
@@ -222,7 +224,8 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
     // the navigations below.
     ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
         kMnemonicScarePiece, kTestWalletPassword, false));
-    content::SetBrowserClientForTesting(&test_content_browser_client_);
+    old_client_ =
+        content::SetBrowserClientForTesting(&test_content_browser_client_);
     base::FilePath test_data_dir =
         base::PathService::CheckedGet(brave::DIR_TEST_DATA);
     https_server_.ServeFilesFromDirectory(test_data_dir);
@@ -241,12 +244,19 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   }
 
+  void TearDownOnMainThread() override {
+    if (old_client_) {
+      content::SetBrowserClientForTesting(old_client_);
+    }
+    InProcessBrowserTest::TearDownOnMainThread();
+  }
+
   content::WebContents* web_contents(BrowserWindowInterface* browser) const {
     return browser->tab_strip_model()->GetActiveWebContents();
   }
 
   void ReloadAndWaitForLoadStop(BrowserWindowInterface* browser) {
-    chrome::Reload(browser, WindowOpenDisposition::kCurrentTab);
+    chrome::Reload(browser, ui::mojom::WindowOpenDisposition::kCurrentTab);
     ASSERT_TRUE(content::WaitForLoadStop(web_contents(browser)));
   }
 
@@ -264,6 +274,7 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
   base::test::ScopedFeatureList scoped_feature_list_;
   content::ContentMockCertVerifier mock_cert_verifier_;
   net::test_server::EmbeddedTestServerHandle test_server_handle_;
+  raw_ptr<content::ContentBrowserClient> old_client_ = nullptr;
 };
 
 class CardanoProviderDisabledRendererTest : public CardanoProviderRendererTest {
@@ -821,9 +832,8 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUtxos) {
         .WillByDefault([&](const std::optional<std::string>& amount,
                            mojom::CardanoProviderPaginationPtr paginate,
                            TestCardanoApi::GetUtxosCallback callback) {
-          EXPECT_EQ("1", amount.value());
-          EXPECT_EQ(2, paginate->page);
-          EXPECT_EQ(3, paginate->limit);
+          EXPECT_EQ("1", amount);
+          EXPECT_EQ(mojom::CardanoProviderPagination::New(2, 3), paginate);
           std::move(callback).Run(std::vector<std::string>({"1", "2"}),
                                   nullptr);
         });
@@ -890,8 +900,7 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUtxos) {
                            mojom::CardanoProviderPaginationPtr paginate,
                            TestCardanoApi::GetUtxosCallback callback) {
           EXPECT_FALSE(amount);
-          EXPECT_EQ(2, paginate->page);
-          EXPECT_EQ(3, paginate->limit);
+          EXPECT_EQ(mojom::CardanoProviderPagination::New(2, 3), paginate);
           std::move(callback).Run(std::vector<std::string>({"1", "2"}),
                                   nullptr);
         });

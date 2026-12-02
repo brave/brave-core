@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// This page contains a copy of Svelte (via @brave/leo) which will attempt
+// This page contains a copy of Svelte (via @brave/nala) which will attempt
 // to register its own trusted-types policy which duplicates the one registered
 // by the main page.
 import '$web-common/disableDuplicateSvelteTrustedPolicies'
@@ -12,14 +12,14 @@ import { createRoot } from 'react-dom/client'
 import * as React from 'react'
 import { SignInPage, ManagePage } from './content/email_aliases_manage_page'
 import { StyleSheetManager } from 'styled-components'
-import { setIconBasePath } from '@brave/leo/react/icon'
+import { setIconBasePath } from '@brave/nala/react/icon'
 import {
   EmailAliasesMetrics,
   EmailAliasesServiceInterface,
   EmailAliasesServiceObserverInterface,
   EmailAliasesServiceObserverReceiver,
   EmailAliasesService,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 import {
   useEmailAliases,
   useBraveAccountState,
@@ -76,6 +76,7 @@ export const EmailAliasesManagePage = ({
 
 export type EmailAliasesMountOptions = {
   onLoggedInChange: (loggedIn: boolean) => void
+  styleTarget?: HTMLElement | ShadowRoot
 }
 
 export const mount = (
@@ -84,6 +85,8 @@ export const mount = (
   options: EmailAliasesMountOptions,
 ) => {
   setIconBasePath('//resources/brave-icons')
+  const styleTarget =
+    options.styleTarget ?? (signInElem.getRootNode() as ShadowRoot)
 
   const emailAliasesService = EmailAliasesService.getRemote()
   const emailAliasesMetrics = EmailAliasesMetrics.getRemote()
@@ -100,7 +103,7 @@ export const mount = (
   const signInRoot = createRoot(signInElem)
   signInRoot.render(
     <StyleSheetManager
-      target={signInElem.getRootNode() as ShadowRoot}
+      target={styleTarget}
       shouldForwardProp={shouldForwardProp}
     >
       <SignInPage onLoggedInChange={options.onLoggedInChange} />
@@ -110,7 +113,7 @@ export const mount = (
   const manageRoot = createRoot(manageElem)
   manageRoot.render(
     <StyleSheetManager
-      target={manageElem.getRootNode() as ShadowRoot}
+      target={styleTarget}
       shouldForwardProp={shouldForwardProp}
     >
       <EmailAliasesManagePage

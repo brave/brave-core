@@ -54,6 +54,8 @@ class BraveWebClient : public ChromeWebClient {
   bool ShouldBlockUniversalLinksForURL(web::BrowserState* browser_state,
                                        const GURL& url) const override;
   bool IsGlobalPrivacyControlEnabled(web::BrowserState* browser_state) override;
+  NSURLRequest* GetAlternateRequest(web::WebState* web_state,
+                                    NSURLRequest* request) override;
 
   bool CanRunOpenPanel(web::WebState* web_state) const override
       API_AVAILABLE(ios(18.4));
@@ -65,6 +67,7 @@ class BraveWebClient : public ChromeWebClient {
 
   void DidResetConfiguration(web::BrowserState* browser_state,
                              WKWebViewConfiguration* configuration) override;
+  bool UseProfileWebViewConfigurationEnabled() override;
   bool IsSmoothScrollingSupported() const override;
 
  private:

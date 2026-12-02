@@ -47,6 +47,7 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/pinned_tab_codec.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h"
@@ -98,12 +99,14 @@
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/actions/actions.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/events/base_event_utils.h"
 #include "ui/events/event_constants.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/gfx/animation/animation.h"
 #include "ui/gfx/animation/animation_test_api.h"
 #include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/point_f.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/menu/menu_controller.h"
@@ -395,7 +398,7 @@ class ContainersBrowserTest : public InProcessBrowserTest {
   content::WebContents* OpenUrlInContainerTab(const GURL& url,
                                               const std::string& container_id) {
     NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-    params.disposition = WindowOpenDisposition::kNewForegroundTab;
+    params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
     params.storage_partition_config = content::StoragePartitionConfig::Create(
         browser()->GetProfile(), kContainersStoragePartitionDomain,
         container_id, browser()->GetProfile()->IsOffTheRecord());
@@ -558,7 +561,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, IsolateCookiesAndStorage) {
 
   // Open a new tab with a different storage partition
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain, "container-a",
       browser()->GetProfile()->IsOffTheRecord());
@@ -621,7 +624,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, IsolateCookiesAndStorage) {
 
   // Open a new tab with a different storage partition
   NavigateParams params_b(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params_b.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params_b.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params_b.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain, "container-b",
       browser()->GetProfile()->IsOffTheRecord());
@@ -651,7 +654,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Navigate to the page
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -688,7 +691,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Navigate to the page
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -727,7 +730,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   const GURL url("https://a.test/simple.html");
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -797,7 +800,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Navigate to base URL with a container
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -913,7 +916,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, IsolateServiceWorkers) {
 
   // Open a new tab with a different storage partition (container-a)
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain, "container-a",
       browser()->GetProfile()->IsOffTheRecord());
@@ -958,7 +961,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, IsolateServiceWorkers) {
 
   // Open another container (container-b)
   NavigateParams params_b(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params_b.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params_b.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params_b.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain, "container-b",
       browser()->GetProfile()->IsOffTheRecord());
@@ -1769,7 +1772,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Navigate to the page with a container
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -1802,7 +1805,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Navigate to the page with the same container
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -1924,7 +1927,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, GetStoragePartitionKeyToRestore) {
   const GURL url("https://a.test/simple.html");
 
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -1950,7 +1953,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, HotRestoreClosedContainerTab) {
 
   // Open container tab
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -2008,7 +2011,8 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Open a container tab.
   NavigateParams container_params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  container_params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  container_params.disposition =
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   container_params.storage_partition_config =
       content::StoragePartitionConfig::Create(
           browser()->GetProfile(), kContainersStoragePartitionDomain,
@@ -2023,7 +2027,8 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
   // this mirrors opening "Site Settings" from a container tab's page info.
   const GURL webui_url(chrome::kChromeUIVersionURL);
   NavigateParams webui_params(browser(), webui_url, ui::PAGE_TRANSITION_LINK);
-  webui_params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  webui_params.disposition =
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   webui_params.source_site_instance =
       container_web_contents->GetPrimaryMainFrame()->GetSiteInstance();
   ui_test_utils::NavigateToURL(&webui_params);
@@ -2075,7 +2080,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Open container tab on site A
   NavigateParams params(browser(), url_a, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -2170,7 +2175,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Open first page in container
   NavigateParams params(browser(), urls[0], ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
@@ -2257,7 +2262,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, PRE_MixedTabsPersistence) {
 
   // Tab 2: Container A
   NavigateParams params_a(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params_a.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params_a.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params_a.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain, "container-a",
       browser()->GetProfile()->IsOffTheRecord());
@@ -2271,7 +2276,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, PRE_MixedTabsPersistence) {
 
   // Tab 3: Container B
   NavigateParams params_b(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params_b.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params_b.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params_b.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain, "container-b",
       browser()->GetProfile()->IsOffTheRecord());
@@ -2285,7 +2290,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, PRE_MixedTabsPersistence) {
 
   // Tab 4: Another default partition tab
   NavigateParams params_d2(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params_d2.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params_d2.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   ui_test_utils::NavigateToURL(&params_d2);
   content::WebContents* default_tab2 =
       browser()->tab_strip_model()->GetActiveWebContents();
@@ -2489,7 +2494,7 @@ IN_PROC_BROWSER_TEST_F(ContainersDisabledAfterRestoreBrowserTest,
 
   // Navigate to the page with a container storage partition
   NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       "test-container", browser()->GetProfile()->IsOffTheRecord());
@@ -2658,7 +2663,7 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
 
   // Open a new tab page with a container storage partition config
   NavigateParams params(browser(), new_tab_url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), kContainersStoragePartitionDomain,
       "test-container", browser()->GetProfile()->IsOffTheRecord());
@@ -3315,6 +3320,125 @@ IN_PROC_BROWSER_TEST_F(ContainersPwaBrowserTest, LaunchPwaWithoutContainer) {
           base::CommandLine(base::CommandLine::NO_PROGRAM));
   ASSERT_TRUE(config.has_value());
   EXPECT_NE(kContainersStoragePartitionDomain, config->partition_domain());
+}
+
+IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
+                       NewTabTarget_OpensBlankNewTabInContainer) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  std::vector<mojom::ContainerPtr> synced;
+  synced.push_back(
+      MakeContainer(kTestContainerId, "Work", mojom::Icon::kWork, SK_ColorRED));
+  SetContainersToPrefs(synced, *prefs);
+  SetNewTabTargetToPrefs(mojom::NewTabTarget::NewContainerId(kTestContainerId),
+                         *prefs);
+
+  // Ctrl+T.
+  content::WebContents& new_tab =
+      chrome::NewTab(browser(), NewTabTypes::kNewTabCommand);
+  ASSERT_TRUE(content::WaitForLoadStop(&new_tab));
+  EXPECT_EQ(kTestContainerId, GetContainerIdForWebContents(&new_tab));
+  EXPECT_EQ(&new_tab, browser()->tab_strip_model()->GetActiveWebContents());
+
+  // The same delegate path with a real URL is left to upstream.
+  const GURL url = https_server_.GetURL("a.test", "/simple.html");
+  browser()->tab_strip_model()->delegate()->AddTabAt(url, -1, true,
+                                                     std::nullopt, false);
+  content::WebContents* url_tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_NE(url_tab, &new_tab);
+  ASSERT_TRUE(content::WaitForLoadStop(url_tab));
+  EXPECT_EQ(url, url_tab->GetLastCommittedURL());
+  EXPECT_TRUE(GetContainerIdForWebContents(url_tab).empty());
+}
+
+IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
+                       NewTabTarget_TemporaryContainerPerNewTab) {
+  SetNewTabTargetToPrefs(mojom::NewTabTarget::NewTemporaryContainer(true),
+                         *browser()->GetProfile()->GetPrefs());
+
+  content::WebContents& first =
+      chrome::NewTab(browser(), NewTabTypes::kNewTabCommand);
+  ASSERT_TRUE(content::WaitForLoadStop(&first));
+  content::WebContents& second =
+      chrome::NewTab(browser(), NewTabTypes::kNewTabButton);
+  ASSERT_TRUE(content::WaitForLoadStop(&second));
+
+  const std::string first_id = GetContainerIdForWebContents(&first);
+  const std::string second_id = GetContainerIdForWebContents(&second);
+  EXPECT_TRUE(IsTemporaryContainerId(first_id));
+  EXPECT_TRUE(IsTemporaryContainerId(second_id));
+  EXPECT_NE(first_id, second_id);
+
+  auto* service =
+      ContainersServiceFactory::GetForProfile(browser()->GetProfile());
+  ASSERT_TRUE(service);
+  const auto used_ids = service->GetUsedContainerIds();
+  EXPECT_NE(std::ranges::find(used_ids, first_id), used_ids.end());
+  EXPECT_NE(std::ranges::find(used_ids, second_id), used_ids.end());
+}
+
+IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
+                       NewTabTarget_UnsetOpensWithoutContainer) {
+  content::WebContents& new_tab =
+      chrome::NewTab(browser(), NewTabTypes::kNewTabCommand);
+  ASSERT_TRUE(content::WaitForLoadStop(&new_tab));
+  EXPECT_TRUE(GetContainerIdForWebContents(&new_tab).empty());
+}
+
+IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
+                       NewTabTarget_IgnoredWhenContainersDisabled) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  std::vector<mojom::ContainerPtr> synced;
+  synced.push_back(
+      MakeContainer(kTestContainerId, "Work", mojom::Icon::kWork, SK_ColorRED));
+  SetContainersToPrefs(synced, *prefs);
+  SetNewTabTargetToPrefs(mojom::NewTabTarget::NewContainerId(kTestContainerId),
+                         *prefs);
+  SetContainersEnabled(false, prefs);
+
+  content::WebContents& new_tab =
+      chrome::NewTab(browser(), NewTabTypes::kNewTabCommand);
+  ASSERT_TRUE(content::WaitForLoadStop(&new_tab));
+  EXPECT_TRUE(GetContainerIdForWebContents(&new_tab).empty());
+}
+
+IN_PROC_BROWSER_TEST_F(ContainersBrowserTest,
+                       NewTabTarget_AskEachTime_NewTabButtonShowsMenu) {
+  BrowserView* const browser_view =
+      BrowserView::GetBrowserViewForBrowser(browser());
+  ASSERT_TRUE(browser_view);
+  auto* horizontal_tab_strip_region =
+      views::AsViewClass<HorizontalTabStripRegionView>(
+          browser_view->tab_strip_view());
+  ASSERT_TRUE(horizontal_tab_strip_region);
+  auto* new_tab = views::AsViewClass<BraveNewTabButton>(
+      horizontal_tab_strip_region->new_tab_button());
+  ASSERT_TRUE(new_tab);
+  SetBraveNewTabButtonSkipContainersContextMenuRunForTesting(new_tab, true);
+
+  const ui::MouseEvent click(ui::EventType::kMousePressed, gfx::PointF(),
+                             gfx::PointF(), ui::EventTimeForNow(),
+                             ui::EF_LEFT_MOUSE_BUTTON, 0);
+
+  // Without the setting a click still opens a tab through the upstream
+  // callback.
+  const int tab_count = browser()->tab_strip_model()->count();
+  views::test::ButtonTestApi(new_tab).NotifyClick(click);
+  EXPECT_EQ(tab_count + 1, browser()->tab_strip_model()->count());
+  EXPECT_FALSE(BraveNewTabButtonHasPreparedContainersContextMenu(new_tab));
+
+  // With "ask every time" a click prepares the container menu instead.
+  SetNewTabTargetToPrefs(mojom::NewTabTarget::NewAskEachTime(true),
+                         *browser()->GetProfile()->GetPrefs());
+  views::test::ButtonTestApi(new_tab).NotifyClick(click);
+  EXPECT_EQ(tab_count + 1, browser()->tab_strip_model()->count());
+  EXPECT_TRUE(BraveNewTabButtonHasPreparedContainersContextMenu(new_tab));
+
+  // The keyboard shortcut is unaffected: a plain tab, no container.
+  content::WebContents& shortcut_tab =
+      chrome::NewTab(browser(), NewTabTypes::kNewTabCommand);
+  ASSERT_TRUE(content::WaitForLoadStop(&shortcut_tab));
+  EXPECT_TRUE(GetContainerIdForWebContents(&shortcut_tab).empty());
 }
 
 }  // namespace containers

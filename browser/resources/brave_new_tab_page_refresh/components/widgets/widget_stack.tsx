@@ -4,7 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import Icon from '@brave/leo/react/icon'
+import Icon from '@brave/nala/react/icon'
 
 import { useBraveNews } from '../../../../../components/brave_news/browser/resources/shared/Context'
 import { useNewTabState } from '../../context/new_tab_context'
@@ -126,7 +126,12 @@ export function WidgetStack(props: Props) {
         {visibleTabs.length > 1 && (
           <div className='stack-tabs'>{visibleTabs.map(renderTabButton)}</div>
         )}
-        <div className='widget'>{renderWidget()}</div>
+        <div
+          className='widget'
+          data-testid={`${activeTab}-widget`}
+        >
+          {renderWidget()}
+        </div>
       </div>
     </NtpWidget>
   )

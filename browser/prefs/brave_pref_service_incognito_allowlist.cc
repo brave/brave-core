@@ -10,7 +10,7 @@
 #include "base/containers/span.h"
 #include "base/strings/cstring_view.h"
 #include "brave/browser/ui/bookmark/brave_bookmark_prefs.h"
-#include "brave/components/ai_chat/core/common/pref_names.h"
+#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/constants/pref_names.h"
 #include "build/build_config.h"
@@ -19,6 +19,10 @@
 #if !BUILDFLAG(IS_ANDROID)
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #endif
+
+#if BUILDFLAG(ENABLE_AI_CHAT)
+#include "brave/components/ai_chat/core/common/pref_names.h"
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/brave_wallet/browser/pref_names.h"
@@ -52,8 +56,10 @@ base::span<const base::cstring_view> GetBravePersistentPrefNames() {
       brave_tabs::kScrollableHorizontalTabStrip,
       brave_tabs::kShowHorizontalTabScrollButtons,
 #endif
+#if BUILDFLAG(ENABLE_AI_CHAT)
       ai_chat::prefs::kLastAcceptedDisclaimer,
       ai_chat::prefs::kBraveChatAutocompleteProviderEnabled,
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
       brave::bookmarks::prefs::kShowAllBookmarksButton,
   });
 

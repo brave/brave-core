@@ -515,6 +515,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   EXPECT_TRUE(VerifyConversationFrameElementState("assistant-task"));
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  "mock_tool"));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status", "--leo-color-container-background"));
   // Handle the tool execution response with another tool use request.
   {
     auto generate_future = SetupMockGenerateAssistantResponse(&tool_call_seq);
@@ -571,7 +573,7 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
     EXPECT_CALL(*mock_tool, UseTool).Times(0).InSequence(tool_call_seq);
 
     // Pause the task directly via C++ to avoid a timing race with the UI
-    // click handler. The SvelteToReact wrapper in @brave/leo attaches click
+    // click handler. The SvelteToReact wrapper in @brave/nala attaches click
     // listeners asynchronously via useEffect, so the listener may not be
     // attached when ClickElement fires. The UI click path is tested by
     // TaskPauseResumeActions.
@@ -598,6 +600,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   // The task's progress bubble should now read "Paused"
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  paused_label));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status", "--leo-color-systemfeedback-error-background"));
 
   // When we submit a new message, the task is no longer active. It should still
   // exist but should not have its "paused" label.
@@ -627,6 +631,9 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   // bubble no longer reads "Paused".
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  complete_label));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status",
+      "--leo-color-systemfeedback-success-background"));
 }
 
 // Verify that the upstream GlicAndActorButtonsContainer is not constructed in

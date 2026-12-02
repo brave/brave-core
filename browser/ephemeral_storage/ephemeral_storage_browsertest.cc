@@ -13,7 +13,9 @@
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
 #include "base/task/sequenced_task_runner.h"
-#include "base/test/bind.h"
+#include "base/test/metrics/histogram_tester.h"
+#include "base/test/run_until.h"
+#include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/time/time.h"
 #include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
@@ -33,6 +35,7 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/content_settings/core/browser/cookie_settings.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/metrics/content/subprocess_metrics_provider.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/browsing_data_remover.h"
 #include "content/public/browser/security_principal.h"
@@ -40,6 +43,7 @@
 #include "content/public/common/content_paths.h"
 #include "content/public/common/content_switches.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "net/base/features.h"
 #include "net/dns/mock_host_resolver.h"
@@ -48,6 +52,7 @@
 #include "net/test/embedded_test_server/request_handler_util.h"
 #include "services/network/public/cpp/network_switches.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 using content::RenderFrameHost;
 using content::WebContents;
@@ -315,7 +320,7 @@ EphemeralStorageBrowserTest::GetValuesFromFrames(WebContents* web_contents) {
 WebContents* EphemeralStorageBrowserTest::LoadURLInNewTab(GURL url) {
   ui_test_utils::AllBrowserTabAddedWaiter add_tab;
   EXPECT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::kNewForegroundTab,
+      browser(), url, ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   return add_tab.Wait();
 }
@@ -514,15 +519,9 @@ network::mojom::CookieManager* EphemeralStorageBrowserTest::CookieManager() {
 }
 
 std::vector<net::CanonicalCookie> EphemeralStorageBrowserTest::GetAllCookies() {
-  base::RunLoop run_loop;
-  std::vector<net::CanonicalCookie> cookies_out;
-  CookieManager()->GetAllCookies(base::BindLambdaForTesting(
-      [&](const std::vector<net::CanonicalCookie>& cookies) {
-        cookies_out = cookies;
-        run_loop.Quit();
-      }));
-  run_loop.Run();
-  return cookies_out;
+  base::test::TestFuture<const std::vector<net::CanonicalCookie>&> future;
+  CookieManager()->GetAllCookies(future.GetCallback());
+  return future.Take();
 }
 
 brave_shields::BraveShieldsSettingsService*
@@ -675,7 +674,19 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest, LocalStorageIsShared) {
   }
 }
 
-IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+class EphemeralStorageKeepAliveEnabledBrowserTest
+    : public EphemeralStorageBrowserTest {
+ public:
+  EphemeralStorageKeepAliveEnabledBrowserTest() {
+    scoped_feature_list_.InitAndEnableFeature(
+        net::features::kBraveEphemeralStorageKeepAlive);
+  }
+
+ private:
+  base::test::ScopedFeatureList scoped_feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(EphemeralStorageKeepAliveEnabledBrowserTest,
                        NavigatingClearsEphemeralStorageAfterKeepAlive) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), a_site_ephemeral_storage_with_network_cookies_url_));
@@ -738,7 +749,7 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
   EXPECT_EQ("", after_timeout.iframe_2.cookies);
 }
 
-IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+IN_PROC_BROWSER_TEST_F(EphemeralStorageKeepAliveEnabledBrowserTest,
                        ClosingTabClearsEphemeralStorage) {
   WebContents* site_a_tab =
       LoadURLInNewTab(a_site_ephemeral_storage_with_network_cookies_url_);
@@ -899,7 +910,7 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
   EXPECT_EQ("", private_values.iframe_2.cookies);
 }
 
-IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+IN_PROC_BROWSER_TEST_F(EphemeralStorageKeepAliveEnabledBrowserTest,
                        NetworkCookiesArePartitioned) {
   GURL a_site_set_cookie_url = https_server_.GetURL(
       "a.com", "/set-cookie?name=acom;path=/;SameSite=None;Secure");
@@ -955,6 +966,146 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
   EXPECT_EQ("name=acom", values_after.main_frame.cookies);
   EXPECT_EQ("", values_after.iframe_1.cookies);
   EXPECT_EQ("", values_after.iframe_2.cookies);
+}
+
+IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+                       DocumentCookieSwitchesBackendWhenCookieSettingChanges) {
+  GURL b_site_set_cookie_url = https_server_.GetURL(
+      "b.com", "/set-cookie?name=bcom;path=/;SameSite=None;Secure");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), b_site_set_cookie_url));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), a_site_ephemeral_storage_url_));
+
+  auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
+  RenderFrameHost* main_frame = web_contents->GetPrimaryMainFrame();
+  RenderFrameHost* iframe_b = content::ChildFrameAt(main_frame, 1);
+
+  // Third-party iframe uses ephemeral storage; the persistent b.com cookie is
+  // hidden. Prime the renderer cache with the ephemeral value.
+  ASSERT_EQ("", GetCookiesInFrame(iframe_b));
+  SetCookieInFrame(iframe_b, "name=bcom_ephemeral");
+  ASSERT_EQ("name=bcom_ephemeral", GetCookiesInFrame(iframe_b));
+
+  brave_shields::SetCookieControlType(
+      content_settings(), browser()->GetProfile()->GetPrefs(),
+      brave_shields::ControlType::ALLOW, a_site_ephemeral_storage_url_);
+  browser()
+      ->GetProfile()
+      ->GetDefaultStoragePartition()
+      ->FlushNetworkInterfaceForTesting();
+
+  EXPECT_EQ("name=bcom", GetCookiesInFrame(iframe_b));
+}
+
+IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+                       DocumentCookieWarmCacheSwitchesToEphemeralBackend) {
+  GURL b_site_set_cookie_url = https_server_.GetURL(
+      "b.com", "/set-cookie?name=bcom;path=/;SameSite=None;Secure");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), b_site_set_cookie_url));
+  auto* storage_partition =
+      browser()->GetProfile()->GetDefaultStoragePartition();
+  brave_shields::SetCookieControlType(
+      content_settings(), browser()->GetProfile()->GetPrefs(),
+      brave_shields::ControlType::ALLOW, a_site_ephemeral_storage_url_);
+  storage_partition->FlushNetworkInterfaceForTesting();
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), a_site_ephemeral_storage_url_));
+
+  auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
+  RenderFrameHost* iframe_b =
+      content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 1);
+
+  // Persistent storage: the second read is served from the renderer cache.
+  ASSERT_EQ("name=bcom", GetCookiesInFrame(iframe_b));
+  base::HistogramTester histogram_tester;
+  ASSERT_EQ("name=bcom", GetCookiesInFrame(iframe_b));
+  content::FetchHistogramsFromChildProcesses();
+  metrics::SubprocessMetricsProvider::MergeHistogramDeltasForTesting();
+  ASSERT_EQ(1, histogram_tester.GetBucketCount(
+                   "Blink.Experimental.Cookies.IpcNeeded", false));
+
+  brave_shields::SetCookieControlType(
+      content_settings(), browser()->GetProfile()->GetPrefs(),
+      brave_shields::ControlType::BLOCK_THIRD_PARTY,
+      a_site_ephemeral_storage_url_);
+  storage_partition->FlushNetworkInterfaceForTesting();
+
+  // Cookie-settings changes must bump the shared version so the cached
+  // persistent value is not returned from the now-ephemeral context.
+  EXPECT_EQ("", GetCookiesInFrame(iframe_b));
+}
+
+IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+                       DocumentCookieReadTakesSharedMemoryFastPath) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("a.com", "/simple.html")));
+  auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
+  RenderFrameHost* main_frame = web_contents->GetPrimaryMainFrame();
+
+  // First read populates the renderer cache and shared-memory client.
+  EXPECT_EQ("", GetCookiesInFrame(main_frame));
+
+  base::HistogramTester histogram_tester;
+  EXPECT_EQ("", GetCookiesInFrame(main_frame));
+  EXPECT_EQ("", GetCookiesInFrame(main_frame));
+  content::FetchHistogramsFromChildProcesses();
+  metrics::SubprocessMetricsProvider::MergeHistogramDeltasForTesting();
+  EXPECT_GE(histogram_tester.GetBucketCount(
+                "Blink.Experimental.Cookies.IpcNeeded", false),
+            1);
+}
+
+IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+                       DocumentCookieInEphemeralFrameSeesNetworkSetCookie) {
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), a_site_ephemeral_storage_url_));
+  auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
+  RenderFrameHost* iframe_b =
+      content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 1);
+
+  // Prime the renderer cache.
+  ASSERT_EQ("", GetCookiesInFrame(iframe_b));
+  ASSERT_EQ("", GetCookiesInFrame(iframe_b));
+
+  ASSERT_TRUE(content::ExecJs(
+      iframe_b,
+      "fetch('/set-cookie?net=1;SameSite=None;Secure').then(r => r.text())"));
+  EXPECT_EQ("net=1", GetCookiesInFrame(iframe_b));
+}
+
+IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+                       CookieStoreChangeEventsDoNotCrossEphemeralPartitions) {
+  WebContents* b_tab =
+      LoadURLInNewTab(https_server_.GetURL("b.com", "/simple.html"));
+  ASSERT_TRUE(content::ExecJs(b_tab, R"(
+      window.cookieChanges = [];
+      cookieStore.addEventListener('change', e => {
+        for (const c of e.changed) {
+          window.cookieChanges.push(c.name + '=' + c.value);
+        }
+      });
+  )"));
+
+  WebContents* a_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
+  RenderFrameHost* iframe_b =
+      content::ChildFrameAt(a_tab->GetPrimaryMainFrame(), 1);
+  SetCookieInFrame(iframe_b, "leak=ephemeral");
+  ASSERT_EQ("leak=ephemeral", GetCookiesInFrame(iframe_b));
+
+  // A first-party write is delivered after any event queued by
+  // SetCookieInFrame(iframe_b, "leak=ephemeral"), so it is the only change the
+  // b.com tab may observe.
+  EXPECT_EQ(base::Value(base::ListValue().Append("own=persistent")),
+            content::EvalJs(b_tab, R"(
+      new Promise(resolve => {
+        cookieStore.addEventListener('change', e => {
+          if (e.changed.some(c => c.name === 'own')) {
+            resolve(window.cookieChanges);
+          }
+        });
+        cookieStore.set({name: 'own', value: 'persistent', sameSite: 'none'});
+      });
+  )"));
 }
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest, NetworkCookiesAreSentIn3p) {
@@ -1062,7 +1213,7 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
   // Prepare test cases.
   struct TestCase {
     raw_ptr<RenderFrameHost> send = nullptr;
-    std::vector<RenderFrameHost*> expect_received;
+    std::vector<raw_ptr<RenderFrameHost>> expect_received;
   } const kTestCases[] = {
       {// Send from a.com main frame.
        .send = frames[site_a_tab1][0],
@@ -1100,7 +1251,7 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
     processed_rfhs.insert(test_case.send);
 
     // Expect broadcast message is received in these frames.
-    for (auto* rfh : test_case.expect_received) {
+    for (RenderFrameHost* rfh : test_case.expect_received) {
       SCOPED_TRACE(testing::Message()
                    << "WebContents URL: "
                    << content::WebContents::FromRenderFrameHost(rfh)
@@ -1433,8 +1584,8 @@ IN_PROC_BROWSER_TEST_F(FirstPartyStorageCleanupSiteDataBrowserTest,
   EXPECT_TRUE(LoadURLInNewTab(a_site_ephemeral_storage_url_));
   WebContents* site_b_tab = LoadURLInNewTab(b_site_ephemeral_storage_url_);
   EXPECT_EQ(browser()->tab_strip_model()->count(), 4);
-  EXPECT_TRUE(site_a_tab);
-  EXPECT_TRUE(site_b_tab);
+  ASSERT_TRUE(site_a_tab);
+  ASSERT_TRUE(site_b_tab);
 
   // Set first and third party storage values in both tabs.
   SetValuesInFrames(site_a_tab, "a.com", "from=a.com");
@@ -1481,14 +1632,43 @@ IN_PROC_BROWSER_TEST_F(FirstPartyStorageCleanupSiteDataBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(FirstPartyStorageCleanupSiteDataBrowserTest,
+                       ShredClosesTabsWithoutRunningBeforeUnload) {
+  WebContents* site_a_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
+  ASSERT_TRUE(site_a_tab);
+  ASSERT_TRUE(content::ExecJs(site_a_tab, R"(
+    window.addEventListener('beforeunload', (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    });
+  )"));
+  content::PrepContentsForBeforeUnloadTest(site_a_tab);
+
+  auto* profile = browser()->GetProfile();
+  EphemeralStorageServiceFactory::GetInstance()
+      ->GetForContext(profile)
+      ->CleanupTLDFirstPartyStorage(site_a_tab->GetLastCommittedURL(),
+                                    site_a_tab->GetSiteInstance()
+                                        ->GetSecurityPrincipal()
+                                        .GetStoragePartitionConfig(),
+                                    true);
+  WaitForCleanupAfterKeepAlive(profile);
+
+  // A beforeunload dialog would have kept the tab open.
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return browser()->tab_strip_model()->GetIndexOfWebContents(site_a_tab) ==
+           TabStripModel::kNoTab;
+  }));
+}
+
+IN_PROC_BROWSER_TEST_F(FirstPartyStorageCleanupSiteDataBrowserTest,
                        StorageAndHistoryCleanedTabsIsClosed) {
   // Open two tabs with different sites.
   WebContents* site_a_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
   EXPECT_TRUE(LoadURLInNewTab(a_site_ephemeral_storage_url_));
   WebContents* site_b_tab = LoadURLInNewTab(b_site_ephemeral_storage_url_);
   EXPECT_EQ(browser()->tab_strip_model()->count(), 4);
-  EXPECT_TRUE(site_a_tab);
-  EXPECT_TRUE(site_b_tab);
+  ASSERT_TRUE(site_a_tab);
+  ASSERT_TRUE(site_b_tab);
   // Make sure that both websites are in the history
   EXPECT_EQ(2, GetHistoryCount());
 
@@ -1558,10 +1738,10 @@ IN_PROC_BROWSER_TEST_F(FirstPartyStorageCleanupSiteDataBrowserTest,
   WebContents* site_b_tab = LoadURLInNewTab(b_site_ephemeral_storage_url_);
 
   EXPECT_EQ(browser()->tab_strip_model()->count(), 5);
-  EXPECT_TRUE(site_a_tab);
-  EXPECT_TRUE(site_a_a_tab);
-  EXPECT_TRUE(site_b_a_tab);
-  EXPECT_TRUE(site_b_tab);
+  ASSERT_TRUE(site_a_tab);
+  ASSERT_TRUE(site_a_a_tab);
+  ASSERT_TRUE(site_b_a_tab);
+  ASSERT_TRUE(site_b_tab);
 
   // Set storage values in main frames only (to avoid iframe complexity)
   // We're primarily testing tab closure behavior, not iframe partitioning
@@ -1660,8 +1840,8 @@ IN_PROC_BROWSER_TEST_F(FirstPartyStorageCleanupSiteDataBrowserTest,
   WebContents* site_a_a_tab = LoadURLInNewTab(a_a_site_ephemeral_storage_url);
 
   EXPECT_EQ(browser()->tab_strip_model()->count(), 3);
-  EXPECT_TRUE(site_a_tab);
-  EXPECT_TRUE(site_a_a_tab);
+  ASSERT_TRUE(site_a_tab);
+  ASSERT_TRUE(site_a_a_tab);
 
   // Set storage values in main frames only (to avoid iframe complexity)
   // We're primarily testing tab closure behavior, not iframe partitioning

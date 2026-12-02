@@ -36,6 +36,7 @@ source_set("unit_tests") {
       "//components/search_engines",
       "//components/sync_preferences:test_support",
       "//content/test:test_support",
+      "//testing/gmock",
       "//testing/gtest",
       "//ui/base/clipboard",
       "//ui/base/clipboard:clipboard_test_support",
@@ -47,7 +48,6 @@ source_set("unit_tests") {
       deps += [
         "//brave/browser/brave_ads",
         "//brave/components/brave_ads/core/browser/service:test_support",
-        "//testing/gmock",
       ]
     }
 
@@ -80,6 +80,7 @@ source_set("browser_tests") {
     ]
 
     deps = [
+      "//base/test:test_support",
       "//brave/ui/webui/custom_profile_image/buildflags",
       "//chrome/browser/ui/webui/settings",
       "//chrome/test:test_support",

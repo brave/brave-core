@@ -9,7 +9,9 @@
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_future.h"
 #include "base/values.h"
 #include "brave/components/api_request_helper/api_request_helper.h"
 #include "brave/components/brave_news/browser/brave_news_pref_manager.h"
@@ -18,7 +20,6 @@
 #include "brave/components/brave_news/common/brave_news.mojom-forward.h"
 #include "brave/components/brave_news/common/pref_names.h"
 #include "brave/components/brave_news/common/subscriptions_snapshot.h"
-#include "components/prefs/scoped_user_pref_update.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
 #include "content/public/test/browser_task_environment.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
@@ -97,15 +98,14 @@ class BraveNewsPublishersControllerTest : public testing::Test {
   }
 
   void SetSubscribedSources(const std::vector<std::string>& publisher_ids) {
-    ScopedDictPrefUpdate update(&pref_service_, prefs::kBraveNewsSources);
     for (const auto& id : publisher_ids) {
-      update->Set(id, true);
+      pref_manager_->SetPublisherSubscribed(id, mojom::UserEnabled::ENABLED);
     }
   }
 
   bool CombinedSourceExists(const std::string& publisher_id) {
     const auto& value = pref_service_.GetDict(prefs::kBraveNewsSources);
-    return value.FindBool(publisher_id).has_value();
+    return value.FindDict(publisher_id) != nullptr;
   }
 
   bool DirectSourceExists(const std::string& publisher_id) {
@@ -115,13 +115,11 @@ class BraveNewsPublishersControllerTest : public testing::Test {
   }
 
   const Publishers& GetPublishers() {
-    base::RunLoop run_loop;
+    base::test::TestFuture<void> future;
     publishers_controller_->GetOrFetchPublishers(
         pref_manager_->GetSubscriptions(),
-        base::BindLambdaForTesting(
-            [&run_loop](const Publishers& publishers) { run_loop.Quit(); }),
-        true);
-    run_loop.Run();
+        base::IgnoreArgs<const Publishers&>(future.GetCallback()), true);
+    EXPECT_TRUE(future.Wait());
     return publishers_controller_->last_publishers();
   }
 

@@ -58,6 +58,8 @@ source_set("brave_new_tab_page_refresh") {
     "//brave/browser/ntp_background",
     "//brave/browser/resources/brave_new_tab_page_refresh:generated_resources",
     "//brave/browser/ui:ui_features",
+    "//brave/browser/ui/webui:brave_sanitized_image_source",
+    "//brave/browser/ui/webui:brave_webui_source",
     "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_rewards/core/buildflags",
@@ -125,6 +127,7 @@ source_set("brave_new_tab_page_refresh") {
     deps += [
       "//brave/browser/brave_rewards",
       "//brave/browser/brave_rewards:util",
+      "//brave/browser/ui/webui/brave_rewards:rewards_page_handler",
     ]
   }
 
@@ -143,6 +146,7 @@ source_set("brave_new_tab_page_refresh") {
 
   if (enable_brave_vpn) {
     deps += [
+      "//brave/browser/brave_vpn",
       "//brave/browser/ui/brave_vpn",
       "//brave/components/brave_vpn/browser",
       "//brave/components/brave_vpn/common",
@@ -172,18 +176,26 @@ source_set("browser_tests") {
   deps = [
     ":brave_new_tab_page_refresh",
     "//base",
+    "//base/test:test_support",
+    "//brave/browser:brave_browser_features",
     "//brave/browser:browser_process",
     "//brave/browser/extensions:test_support",
+    "//brave/browser/ui:ui_features",
     "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_news/common/buildflags",
     "//brave/components/brave_rewards/core/buildflags",
+    "//brave/components/brave_search_conversion",
     "//brave/components/brave_vpn/common/buildflags",
+    "//brave/components/constants",
+    "//brave/components/l10n/common:test_support",
+    "//brave/components/skus/common",
     "//chrome/browser/profiles:profile",
     "//chrome/common",
     "//chrome/test:test_support",
     "//components/policy/core/browser",
     "//components/policy/core/common:test_support",
+    "//components/prefs",
     "//content/public/browser",
     "//content/public/common:result_codes",
     "//content/test:test_support",
@@ -197,10 +209,15 @@ source_set("browser_tests") {
     deps += [
       "//brave/components/ai_chat/core/common",
       "//brave/components/brave_search/common",
-      "//brave/components/brave_search_conversion",
-      "//chrome/browser/profiles:profile",
-      "//components/prefs",
     ]
+  }
+
+  if (enable_brave_news) {
+    deps += [ "//brave/components/brave_news/common" ]
+  }
+
+  if (enable_brave_vpn) {
+    deps += [ "//brave/components/brave_vpn/common" ]
   }
 
   if (enable_brave_ads) {

@@ -40,6 +40,7 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol PrintHandler;
 @protocol RequestBlockingTabHelperBridge;
 @protocol CosmeticFilteringTabHelperBridge;
+@protocol ElementPickerTabHelperBridge;
 @protocol ScriptletsTabHelperBridge;
 @protocol BraveWalletProviderDelegate;
 
@@ -78,6 +79,10 @@ CWV_EXPORT
 - (nullable NSString*)webView:(CWVWebView*)webView
     userAgentForUserAgentType:(CWVUserAgentType)userAgentType
                       request:(NSURLRequest*)request;
+/// Asks the delegate for a replacement request to use for a main frame
+/// navigation's main resource load. Only used on iOS 27+.
+- (nullable NSURLRequest*)webView:(CWVWebView*)webView
+       alternateRequestForRequest:(NSURLRequest*)request;
 /// Notifies the delegate that basic authentication is required to access the
 /// requested resource
 - (void)webView:(CWVWebView*)webView
@@ -303,6 +308,16 @@ CWV_EXPORT
 /// A bridge for Cosmetic Filtering javascript feature
 - (void)setCosmeticFilteringTabHelperBridge:
     (id<CosmeticFilteringTabHelperBridge>)bridge;
+@end
+
+CWV_EXPORT
+@interface BraveWebView (ElementPicker)
+/// A bridge for the Element Picker javascript feature
+- (void)setElementPickerTabHelperBridge:
+    (id<ElementPickerTabHelperBridge>)bridge;
+/// Injects and shows the element picker in this web view's main frame. If the
+/// picker is already showing it is un-minimized instead.
+- (void)showElementPicker;
 @end
 
 CWV_EXPORT

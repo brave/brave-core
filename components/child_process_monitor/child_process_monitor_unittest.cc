@@ -11,38 +11,54 @@
 #include <signal.h>
 #endif
 
-#include "base/process/kill.h"
-#include "base/run_loop.h"
+#include <utility>
+
+#include "base/functional/bind.h"
+#include "base/functional/callback.h"
+#include "base/memory/scoped_refptr.h"
+#include "base/process/process.h"
+#include "base/process/process_handle.h"
 #include "base/task/sequenced_task_runner.h"
-#include "base/test/bind.h"
 #include "base/test/multiprocess_test.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/test/test_timeouts.h"
 #include "base/threading/platform_thread.h"
+#include "base/time/time.h"
 #include "build/build_config.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "testing/multiprocess_func_list.h"
 
 namespace brave {
 namespace {
-void WaitForChildTermination(base::ProcessHandle handle) {
-  int exit_code;
-  base::TerminationStatus status = base::TERMINATION_STATUS_STILL_RUNNING;
-  do {
-    status = base::GetTerminationStatus(handle, &exit_code);
-    base::PlatformThread::Sleep(base::Milliseconds(30));
-  } while (status == base::TERMINATION_STATUS_STILL_RUNNING);
+void ExpectSequenceAndForward(
+    scoped_refptr<base::SequencedTaskRunner> expected_runner,
+    base::OnceCallback<void(base::ProcessId)> callback,
+    base::ProcessId pid) {
+  EXPECT_TRUE(expected_runner->RunsTasksInCurrentSequence());
+  std::move(callback).Run(pid);
 }
 }  // namespace
 
 class ChildProcessMonitorTest : public base::MultiProcessTest {
  protected:
-  void SetUp() override {
-    callback_runner_ = base::SequencedTaskRunner::GetCurrentDefault();
+  void StartMonitor(ChildProcessMonitor& monitor, const base::Process& child) {
+    monitor.Start(child.Duplicate(),
+                  base::BindOnce(&ExpectSequenceAndForward,
+                                 base::SequencedTaskRunner::GetCurrentDefault(),
+                                 exit_future_.GetSequenceBoundCallback()));
   }
 
+  void ExpectExit(const base::Process& child) {
+    EXPECT_EQ(exit_future_.Get(), child.Pid());
+    // On POSIX the monitor reaps the child. Checking before its callback can
+    // consume the exit status that the monitor is waiting for.
+    EXPECT_TRUE(child.WaitForExitWithTimeout(base::TimeDelta(), nullptr));
+  }
+
+ private:
   base::test::TaskEnvironment task_environment_;
-  scoped_refptr<base::SequencedTaskRunner> callback_runner_;
+  base::test::TestFuture<base::ProcessId> exit_future_;
 };
 
 MULTIPROCESS_TEST_MAIN(NeverDieChildProcess) {
@@ -52,42 +68,27 @@ MULTIPROCESS_TEST_MAIN(NeverDieChildProcess) {
 }
 
 TEST_F(ChildProcessMonitorTest, Terminate) {
-  std::unique_ptr<ChildProcessMonitor> monitor =
-      std::make_unique<ChildProcessMonitor>();
+  ChildProcessMonitor monitor;
 
   base::Process process = SpawnChild("NeverDieChildProcess");
-  base::RunLoop run_loop;
-  monitor->Start(process.Duplicate(),
-                 base::BindLambdaForTesting([&](base::ProcessId pid) {
-                   EXPECT_TRUE(callback_runner_->RunsTasksInCurrentSequence());
-                   EXPECT_EQ(pid, process.Pid());
-                   run_loop.Quit();
-                 }));
-  process.Terminate(0, false);
-  WaitForChildTermination(process.Handle());
-  run_loop.Run();
+  ASSERT_TRUE(process.IsValid());
+  StartMonitor(monitor, process);
+  ASSERT_TRUE(process.Terminate(0, false));
+  ExpectExit(process);
 }
 
 TEST_F(ChildProcessMonitorTest, Kill) {
-  std::unique_ptr<ChildProcessMonitor> monitor =
-      std::make_unique<ChildProcessMonitor>();
+  ChildProcessMonitor monitor;
 
   base::Process process = SpawnChild("NeverDieChildProcess");
-  base::RunLoop run_loop;
-  monitor->Start(process.Duplicate(),
-                 base::BindLambdaForTesting([&](base::ProcessId pid) {
-                   EXPECT_TRUE(callback_runner_->RunsTasksInCurrentSequence());
-                   EXPECT_EQ(pid, process.Pid());
-                   run_loop.Quit();
-                 }));
+  ASSERT_TRUE(process.IsValid());
+  StartMonitor(monitor, process);
 #if BUILDFLAG(IS_WIN)
-  HANDLE handle = ::OpenProcess(PROCESS_ALL_ACCESS, 0, process.Pid());
-  ::TerminateProcess(handle, 1);
+  ASSERT_TRUE(::TerminateProcess(process.Handle(), 1));
 #elif BUILDFLAG(IS_POSIX)
-  ::kill(process.Pid(), SIGKILL);
+  ASSERT_EQ(0, ::kill(process.Pid(), SIGKILL));
 #endif
-  WaitForChildTermination(process.Handle());
-  run_loop.Run();
+  ExpectExit(process);
 }
 
 MULTIPROCESS_TEST_MAIN(FastSleepyChildProcess) {
@@ -96,29 +97,14 @@ MULTIPROCESS_TEST_MAIN(FastSleepyChildProcess) {
 }
 
 TEST_F(ChildProcessMonitorTest, ChildExit) {
-  std::unique_ptr<ChildProcessMonitor> monitor =
-      std::make_unique<ChildProcessMonitor>();
+  ChildProcessMonitor monitor;
 
   base::Process process = SpawnChild("FastSleepyChildProcess");
+  ASSERT_TRUE(process.IsValid());
 
   // Set up monitor before the child process has a chance to exit
-  base::RunLoop run_loop;
-  monitor->Start(process.Duplicate(),
-                 base::BindLambdaForTesting([&](base::ProcessId pid) {
-                   EXPECT_TRUE(callback_runner_->RunsTasksInCurrentSequence());
-                   EXPECT_EQ(pid, process.Pid());
-                   run_loop.Quit();
-                 }));
-
-  // Wait for the callback with a reasonable timeout to prevent test hanging
-  base::RunLoop timeout_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
-      FROM_HERE, timeout_loop.QuitClosure(), TestTimeouts::action_timeout());
-
-  // Race the callback against the timeout
-  run_loop.Run();
-
-  WaitForChildTermination(process.Handle());
+  StartMonitor(monitor, process);
+  ExpectExit(process);
 }
 
 MULTIPROCESS_TEST_MAIN(SleepyCrashChildProcess) {
@@ -135,29 +121,14 @@ MULTIPROCESS_TEST_MAIN(SleepyCrashChildProcess) {
 }
 
 TEST_F(ChildProcessMonitorTest, ChildCrash) {
-  std::unique_ptr<ChildProcessMonitor> monitor =
-      std::make_unique<ChildProcessMonitor>();
+  ChildProcessMonitor monitor;
 
   base::Process process = SpawnChild("SleepyCrashChildProcess");
+  ASSERT_TRUE(process.IsValid());
 
   // Set up monitor immediately after spawning to avoid race condition
-  base::RunLoop run_loop;
-  monitor->Start(process.Duplicate(),
-                 base::BindLambdaForTesting([&](base::ProcessId pid) {
-                   EXPECT_TRUE(callback_runner_->RunsTasksInCurrentSequence());
-                   EXPECT_EQ(pid, process.Pid());
-                   run_loop.Quit();
-                 }));
-
-  // Wait for the callback with a reasonable timeout to prevent test hanging
-  base::RunLoop timeout_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
-      FROM_HERE, timeout_loop.QuitClosure(), TestTimeouts::action_timeout());
-
-  // Race the callback against the timeout
-  run_loop.Run();
-
-  WaitForChildTermination(process.Handle());
+  StartMonitor(monitor, process);
+  ExpectExit(process);
 }
 
 }  // namespace brave

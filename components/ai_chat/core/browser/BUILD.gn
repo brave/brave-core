@@ -114,6 +114,8 @@ static_library("browser") {
     "types.h",
     "utils.cc",
     "utils.h",
+    "workspace_data_deleter.cc",
+    "workspace_data_deleter.h",
   ]
 
   if (is_android) {
@@ -237,6 +239,7 @@ source_set("unit_tests") {
     "//brave/components/constants",
     "//brave/components/l10n/common:test_support",
     "//brave/components/resources:strings_grit",
+    "//brave/components/sidebar/common",
     "//brave/components/skus/browser",
     "//brave/components/skus/common",
     "//brave/components/skus/common:mojom",

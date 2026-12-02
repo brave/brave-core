@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Icon from '@brave/leo/react/icon'
+import Icon from '@brave/nala/react/icon'
 import { formatLocale, getLocale } from '$web-common/locale'
 import ConversationAreaButton from '../../../common/components/conversation_area_button'
 import * as Mojom from '../../../common/mojom'
@@ -140,7 +140,10 @@ export default function ToolPermissionChallenge(props: Props) {
   )
 
   return (
-    <div className={styles.container}>
+    <div
+      data-testid='tool-permission-challenge'
+      className={styles.container}
+    >
       <div className={styles.header}>
         <Icon
           name='warning-triangle-filled'
@@ -187,7 +190,10 @@ export default function ToolPermissionChallenge(props: Props) {
           isDisabled={!props.isInteractive}
           onClick={() => answer(Mojom.PermissionChallengeDecision.kAllowOnce)}
         >
-          <div className={styles.permissionButtonText}>
+          <div
+            className={styles.permissionButtonText}
+            data-testid='permission-allow-once-button'
+          >
             {getLocale(S.CHAT_UI_PERMISSION_CHALLENGE_ALLOW_BUTTON)}
           </div>
         </ConversationAreaButton>

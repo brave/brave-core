@@ -3,18 +3,18 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { font, typography } from '@brave/leo/tokens/css/variables'
+import { font, typography } from '@brave/nala/tokens/css/variables'
 import { Introduction } from './email_aliases_introduction'
 import { AliasList } from './email_aliases_list'
 import * as React from 'react'
-import Alert from '@brave/leo/react/alert'
+import Alert from '@brave/nala/react/alert'
 import Col from './styles/Col'
 import styled from 'styled-components'
 import {
   AliasesUpdate,
   EmailAliasesMetricsRemote,
   EmailAliasesServiceInterface,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 import { useBraveAccountState, isAccountLoggedIn } from './use_email_aliases'
 
 const PageCol = styled(Col)`

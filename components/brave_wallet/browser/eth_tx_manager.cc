@@ -51,6 +51,36 @@ std::optional<uint256_t> IncreaseBy10Percent(uint256_t val) {
   return std::nullopt;
 }
 
+// Some transactions authorize either a spender or an operator on the caller's
+// behalf. These operators still require restricted address scanning.
+bool TransactionNeedsOperatorScreen(mojom::TransactionType tx_type) {
+  switch (tx_type) {
+    case mojom::TransactionType::ERC20Approve:
+    case mojom::TransactionType::ERC721SetApprovalForAll:
+      return true;
+    case mojom::TransactionType::ERC20Transfer:
+    case mojom::TransactionType::ERC721TransferFrom:
+    case mojom::TransactionType::ERC721SafeTransferFrom:
+    case mojom::TransactionType::ERC1155SafeTransferFrom:
+    case mojom::TransactionType::ETHSend:
+    case mojom::TransactionType::ETHSwap:
+    case mojom::TransactionType::ETHFilForwarderTransfer:
+    case mojom::TransactionType::Other:
+    case mojom::TransactionType::SolanaSystemTransfer:
+    case mojom::TransactionType::SolanaSPLTokenTransfer:
+    case mojom::TransactionType::
+        SolanaSPLTokenTransferWithAssociatedTokenAccountCreation:
+    case mojom::TransactionType::SolanaDappSignAndSendTransaction:
+    case mojom::TransactionType::SolanaDappSignTransaction:
+    case mojom::TransactionType::SolanaSwap:
+    case mojom::TransactionType::SolanaCompressedNftTransfer:
+    case mojom::TransactionType::CardanoSendLovelace:
+    case mojom::TransactionType::CardanoSendToken:
+      return false;
+  }
+  NOTREACHED();
+}
+
 // Check if the transaction is being sent to a restricted address or if its
 // calldata has a restricted recipient. Also includes a check for ERC20
 // approvals, as an authorized spender can also be on the restricted list.
@@ -69,9 +99,7 @@ bool HasRestrictedAddress(const std::string& chain_id,
     return true;
   }
 
-  // Because ERC20 approvals authorize a spender, we need to check them against
-  // the restricted list as well.
-  if (tx_type == mojom::TransactionType::ERC20Approve && !tx_args.empty() &&
+  if (TransactionNeedsOperatorScreen(tx_type) && !tx_args.empty() &&
       registry->IsRestrictedAddress(tx_args.front())) {
     return true;
   }
@@ -320,9 +348,11 @@ void EthTxManager::ContinueAddUnapprovedTransaction(
     const std::string& result,
     mojom::ProviderError error,
     const std::string& error_message) {
+  const std::string chain_id = Uint256ValueToHex(tx->chain_id());
+  const std::string to = tx->GetToChecksumAddress();
   mojom::TransactionType tx_type = mojom::TransactionType::Other;
   std::vector<std::string> tx_args;
-  if (auto tx_info = GetTransactionInfoFromData(tx->data())) {
+  if (auto tx_info = GetTransactionInfoFromData(chain_id, to, tx->data())) {
     tx_type = std::get<0>(*tx_info);
     tx_args = std::move(std::get<2>(*tx_info));
   }
@@ -330,8 +360,7 @@ void EthTxManager::ContinueAddUnapprovedTransaction(
   // Every transaction creation path we have seems to route through this
   // function, which makes it the perfect spot to scan the transaction
   // (including its calldata) for restricted addresses.
-  if (HasRestrictedAddress(Uint256ValueToHex(tx->chain_id()),
-                           tx->GetToChecksumAddress(), tx_type, tx_args)) {
+  if (HasRestrictedAddress(chain_id, to, tx_type, tx_args)) {
     std::move(callback).Run(false, "", WalletInternalErrorMessage());
     return;
   }
@@ -358,7 +387,6 @@ void EthTxManager::ContinueAddUnapprovedTransaction(
   }
   tx->set_gas_limit(gas_limit);
 
-  const std::string chain_id = Uint256ValueToHex(tx->chain_id());
   auto meta = EthTxMeta::MakeUnapproved(from, std::move(tx), chain_id,
                                         swap_info.Clone(), dapp_origin);
   meta->set_sign_only(sign_only);
@@ -531,6 +559,15 @@ void EthTxManager::ProcessEthHardwareSignature(
     ProcessEthHardwareSignatureCallback callback) {
   std::unique_ptr<EthTxMeta> meta = GetEthTxStateManager().GetEthTx(tx_meta_id);
   if (!meta) {
+    std::move(callback).Run(
+        false, mojom::ProviderError::kResourceNotFound,
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+  if (meta->status() != mojom::TransactionStatus::Unapproved) {
+    // Reject a stale hardware signature for a transaction that was already
+    // rejected/cancelled (or otherwise moved past Unapproved) by the user
+    // while the device signing was still in flight.
     std::move(callback).Run(
         false, mojom::ProviderError::kResourceNotFound,
         l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
@@ -1101,7 +1138,8 @@ void EthTxManager::SpeedupOrCancelTransaction(
       tx->set_data(std::vector<uint8_t>());
     }
 
-    if (!GetTransactionInfoFromData(tx->data())) {
+    if (!GetTransactionInfoFromData(meta->chain_id(),
+                                    tx->GetToChecksumAddress(), tx->data())) {
       std::move(callback).Run(
           false, "",
           l10n_util::GetStringUTF8(

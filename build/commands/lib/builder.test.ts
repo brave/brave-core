@@ -10,8 +10,22 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { Command } from 'commander'
-import { loadBuilder, supportBuilder } from './builder.ts'
+import {
+  getBuilderGclientTargets,
+  loadBuilder,
+  runBotsGen,
+  supportBuilder,
+} from './builder.ts'
+import {
+  mockBuilderProperties,
+  mockBuilderSpec,
+  writeMockBuilder,
+} from './builderMock.ts'
+import type { Builder, BuilderSpec } from './builderTypes.ts'
+import config, { Config } from './config.ts'
+import { mockConfig } from './configMock.ts'
 import * as Log from './log.ts'
+import util from './util.ts'
 
 // `var`, as imports run before this initialiser and read `isCI` while loading.
 // eslint-disable-next-line no-var
@@ -23,30 +37,18 @@ jest.mock('./ciDetect.ts', () => ({
   },
 }))
 
+// The progress scopes entered, not in a jest.fn(), whose implementation the
+// `resetMocks` setting clears.
+// eslint-disable-next-line no-var
+var mockScopes: string[] = []
+
 jest.mock('./log.ts', () => ({
   warn: jest.fn(),
+  progressScopeAsync: (name: string, fn: () => Promise<void>) => {
+    mockScopes.push(name)
+    return fn()
+  },
 }))
-
-function writeBuilder(dir: string, name: string) {
-  const builderDir = path.join(dir, name)
-  fs.mkdirSync(builderDir, { recursive: true })
-  fs.writeFileSync(
-    path.join(builderDir, 'gn-args.json'),
-    JSON.stringify({ gn_args: { is_asan: true }, secrets: {} }),
-  )
-  fs.writeFileSync(
-    path.join(builderDir, 'sync.json'),
-    JSON.stringify({
-      target_os: 'linux',
-      target_cpu: 'x64',
-      gclient_overrides: {},
-    }),
-  )
-  fs.writeFileSync(
-    path.join(builderDir, 'targets.json'),
-    JSON.stringify({ compile: ['brave:all'], tests: ['brave_unit_tests'] }),
-  )
-}
 
 describe('loadBuilder', () => {
   let dir: string
@@ -60,21 +62,53 @@ describe('loadBuilder', () => {
   })
 
   it('loads the generated files', () => {
-    writeBuilder(dir, 'linux-x64-asan-brave')
-    expect(loadBuilder('linux-x64-asan-brave', dir)).toEqual({
-      name: 'linux-x64-asan-brave',
-      gnArgs: { gn_args: { is_asan: true }, secrets: {} },
-      sync: { target_os: 'linux', target_cpu: 'x64', gclient_overrides: {} },
-      targets: { compile: ['brave:all'], tests: ['brave_unit_tests'] },
+    writeMockBuilder(dir, 'fake-builder')
+    expect(loadBuilder('fake-builder', dir)).toEqual({
+      name: 'fake-builder',
+      spec: mockBuilderSpec,
+      buildTarget: { targetOS: 'linux', targetArch: 'x64' },
+      isBraveOriginBranded: false,
+      siso: {},
+      compileTargets: ['brave', 'brave_unit_tests'],
+    })
+  })
+
+  it('reads Brave Origin branding from gn-args.json', () => {
+    writeMockBuilder(dir, 'b')
+    fs.writeFileSync(
+      path.join(dir, 'b', 'gn-args.json'),
+      JSON.stringify({
+        gn_args: {
+          target_os: 'linux',
+          target_cpu: 'x64',
+          is_brave_origin_branded: true,
+        },
+      }),
+    )
+    expect(loadBuilder('b', dir).isBraveOriginBranded).toBe(true)
+  })
+
+  it('reads the siso settings from properties.json', () => {
+    writeMockBuilder(dir, 'b')
+    fs.writeFileSync(
+      path.join(dir, 'b', 'properties.json'),
+      JSON.stringify({
+        ...mockBuilderProperties('b'),
+        $brave_siso: { remote_jobs: 1440, reapi_priority: 2 },
+      }),
+    )
+    expect(loadBuilder('b', dir).siso).toEqual({
+      remoteJobs: 1440,
+      reapiPriority: 2,
     })
   })
 
   it('rejects an unknown builder, listing the known ones', () => {
-    writeBuilder(dir, 'linux-x64-asan-brave')
-    writeBuilder(dir, 'linux-x64-asan-chromium')
+    writeMockBuilder(dir, 'fake-builder')
+    writeMockBuilder(dir, 'other-builder')
     expect(() => loadBuilder('nope', dir)).toThrow(
       'unknown builder: nope\n\navailable builders:\n'
-        + '  linux-x64-asan-brave\n  linux-x64-asan-chromium',
+        + '  fake-builder\n  other-builder',
     )
   })
 
@@ -85,36 +119,73 @@ describe('loadBuilder', () => {
     },
   )
 
+  it('requires the build target in gn-args.json', () => {
+    writeMockBuilder(dir, 'b')
+    fs.writeFileSync(
+      path.join(dir, 'b', 'gn-args.json'),
+      JSON.stringify({ gn_args: { target_os: 'linux' } }),
+    )
+    expect(() => loadBuilder('b', dir)).toThrow(
+      'builder b: gn-args.json has no target_cpu',
+    )
+  })
+
+  it('requires its spec in properties.json', () => {
+    writeMockBuilder(dir, 'b')
+    fs.writeFileSync(
+      path.join(dir, 'b', 'properties.json'),
+      JSON.stringify(mockBuilderProperties('other')),
+    )
+    expect(() => loadBuilder('b', dir)).toThrow(
+      'builder b: properties.json has no spec for it',
+    )
+  })
+
+  it('requires its entry in its targets spec', () => {
+    writeMockBuilder(dir, 'b')
+    fs.writeFileSync(
+      path.join(dir, 'b', 'targets', 'brave.test.json'),
+      JSON.stringify({ other: {} }),
+    )
+    expect(() => loadBuilder('b', dir)).toThrow(
+      'builder b: targets/brave.test.json has no entry for it',
+    )
+  })
+
   it('reports a missing file', () => {
-    writeBuilder(dir, 'b')
-    fs.rmSync(path.join(dir, 'b', 'sync.json'))
-    expect(() => loadBuilder('b', dir)).toThrow('sync.json')
+    writeMockBuilder(dir, 'b')
+    fs.rmSync(path.join(dir, 'b', 'properties.json'))
+    expect(() => loadBuilder('b', dir)).toThrow('properties.json')
   })
 })
 
 describe('supportBuilder', () => {
   let dir: string
+  let load: jest.SpiedFunction<typeof Config.load>
 
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'builders-'))
-    writeBuilder(dir, 'fake-builder')
+    writeMockBuilder(dir, 'fake-builder')
+    const loadConfig = Config.load.bind(Config)
+    load = jest
+      .spyOn(Config, 'load')
+      .mockImplementation((builder) => loadConfig(builder, {}))
   })
 
   afterEach(() => {
     mockIsCI = false
+    load.mockRestore()
     fs.rmSync(dir, { recursive: true, force: true })
   })
 
-  const run = (argv: string[], allowed?: string[]) => {
+  const run = (argv: string[]) => {
     const action = jest.fn()
     const command = new Command()
       .exitOverride()
       .configureOutput({ writeErr: () => {} })
       .argument('[build_config]')
       .option('--target_os <os>')
-      .option('--no-history')
-      .option('--init')
-    supportBuilder(command, allowed ? { allowed, dir } : { dir })
+    supportBuilder(command, { dir })
     command.action(action).parse(argv, { from: 'user' })
     return { action }
   }
@@ -123,6 +194,14 @@ describe('supportBuilder', () => {
     const { action } = run(['Release', '--target_os', 'linux'])
     expect(action).toHaveBeenCalled()
     expect(Log.warn).not.toHaveBeenCalled()
+    expect(load).not.toHaveBeenCalled()
+  })
+
+  it("installs the builder's config", () => {
+    run(['--builder', 'fake-builder'])
+    expect(load).toHaveBeenCalledWith(loadBuilder('fake-builder', dir))
+    expect(config.isBuilderSet()).toBe(true)
+    expect(config.buildConfig).toBe('Release')
   })
 
   it('warns that --builder is experimental', () => {
@@ -132,10 +211,10 @@ describe('supportBuilder', () => {
     )
   })
 
-  it('is not allowed on CI', () => {
+  it('is not supported on CI without a recipe', () => {
     mockIsCI = true
     expect(() => run(['--builder', 'fake-builder'])).toThrow(
-      '--builder is experimental and not allowed on CI',
+      '--builder is experimental and not supported on CI without a recipe',
     )
   })
 
@@ -151,28 +230,64 @@ describe('supportBuilder', () => {
     )
   })
 
-  it('accepts --builder alone', () => {
+  it('hands the loaded builder to the action', () => {
     const { action } = run(['--builder', 'fake-builder'])
-    expect(action).toHaveBeenCalled()
-  })
-
-  it('rejects other flags and positional arguments', () => {
-    expect(() =>
-      run([
-        'Release',
-        '--builder',
-        'fake-builder',
-        '--target_os',
-        'linux',
-        '--no-history',
-      ]),
-    ).toThrow(
-      '--builder cannot be combined with: --target_os --no-history Release',
+    expect(action.mock.calls[0]![1].builder).toEqual(
+      loadBuilder('fake-builder', dir),
     )
   })
+})
 
-  it('allows the listed options', () => {
-    const { action } = run(['--builder', 'fake-builder', '--init'], ['init'])
-    expect(action).toHaveBeenCalled()
+describe('getBuilderGclientTargets', () => {
+  const builder = (gclientConfig: BuilderSpec['gclient_config']): Builder => ({
+    name: 'fake-builder',
+    spec: {
+      builder_group: 'brave.test',
+      chromium_config: { target_platform: 'android' },
+      gclient_config: gclientConfig,
+      brave_config: mockBuilderSpec.brave_config,
+    },
+    buildTarget: { targetOS: 'android', targetArch: 'arm64' },
+    isBraveOriginBranded: false,
+    siso: {},
+    compileTargets: [],
+  })
+
+  it('returns the lists from properties.json', () => {
+    expect(
+      getBuilderGclientTargets(
+        builder({ target_os: ['android', 'linux'], target_cpu: ['arm64'] }),
+      ),
+    ).toEqual({ targetOSList: ['android', 'linux'], targetArchList: ['arm64'] })
+  })
+
+  it('leaves the lists empty to sync the host only', () => {
+    expect(
+      getBuilderGclientTargets(builder({ target_os: [], target_cpu: [] })),
+    ).toEqual({ targetOSList: [], targetArchList: [] })
+  })
+})
+
+describe('runBotsGen', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('runs `bots gen` for the builder', async () => {
+    const installed = mockConfig()
+    const run = jest
+      .spyOn(util, 'run')
+      .mockReturnValue({} as ReturnType<typeof util.run>)
+    await runBotsGen({ name: 'fake-builder' } as Builder)
+    expect(mockScopes).toEqual(['bots gen fake-builder'])
+    expect(run).toHaveBeenCalledWith(
+      'vpython3',
+      [
+        path.join(installed.braveCoreDir, 'infra', 'bots', 'bots.py'),
+        'gen',
+        'fake-builder',
+      ],
+      expect.objectContaining({ env: expect.any(Object) }),
+    )
   })
 })

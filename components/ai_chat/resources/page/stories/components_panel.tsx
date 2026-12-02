@@ -8,7 +8,7 @@ import '../../common/strings'
 import * as React from 'react'
 import { useArgs } from '@storybook/preview-api'
 import { Meta, StoryObj } from '@storybook/react'
-import '@brave/leo/tokens/css/variables.css'
+import '@brave/nala/tokens/css/variables.css'
 import { getKeysForMojomEnum, jsDateToMojoTime } from '$web-common/mojomUtils'
 import { InferControlsFromArgs } from '$storybook/utils'
 import {
@@ -362,6 +362,9 @@ type CustomArgs = {
   inputText: Content
   editingConversationId: string | null
   deletingConversationId: string | null
+  generatingConversationId: string | null
+  completedNotViewedConversationId: string | null
+  awaitingUserInputConversationId: string | null
   conversationListCount: number
   hasSuggestedQuestions: boolean
   hasAssociatedContent: boolean
@@ -417,6 +420,9 @@ const args: CustomArgs = {
   hasAttachedTools: false,
   editingConversationId: null,
   deletingConversationId: null,
+  generatingConversationId: null,
+  completedNotViewedConversationId: null,
+  awaitingUserInputConversationId: null,
   isFeedbackFormVisible: false,
   isStorageNoticeDismissed: false,
   canShowPremiumPrompt: false,
@@ -457,6 +463,11 @@ const args: CustomArgs = {
   selectedSkill: undefined,
 }
 
+const CONVERSATION_ID_CONTROL = {
+  options: CONVERSATIONS.map((conversation) => conversation.uuid),
+  control: { type: 'select' as const },
+}
+
 const meta: Meta<CustomArgs> = {
   title: 'AI Chat/Conversation',
   parameters: {
@@ -491,10 +502,10 @@ const meta: Meta<CustomArgs> = {
     conversationListCount: {
       control: { type: 'number' },
     },
-    deletingConversationId: {
-      options: CONVERSATIONS.map((conversation) => conversation.uuid),
-      control: { type: 'select' },
-    },
+    deletingConversationId: CONVERSATION_ID_CONTROL,
+    generatingConversationId: CONVERSATION_ID_CONTROL,
+    completedNotViewedConversationId: CONVERSATION_ID_CONTROL,
+    awaitingUserInputConversationId: CONVERSATION_ID_CONTROL,
     ratingTurnUuid: {
       options: [{ isLiked: true, turnUuid: 'turn-uuid' }],
       control: { type: 'select' },
@@ -565,6 +576,23 @@ async function getConversationContent(
   }
 
   return []
+}
+
+function getGenerationStates(args: CustomArgs) {
+  const states: { [uuid: string]: Mojom.ConversationGenerationState } = {}
+  if (args.generatingConversationId) {
+    states[args.generatingConversationId] =
+      Mojom.ConversationGenerationState.kGenerating
+  }
+  if (args.completedNotViewedConversationId) {
+    states[args.completedNotViewedConversationId] =
+      Mojom.ConversationGenerationState.kCompletedNotViewed
+  }
+  if (args.awaitingUserInputConversationId) {
+    states[args.awaitingUserInputConversationId] =
+      Mojom.ConversationGenerationState.kAwaitingUserInput
+  }
+  return states
 }
 
 function StoryContext(
@@ -650,6 +678,7 @@ function StoryContext(
       initialState={React.useMemo(
         () => ({
           tabs: SAMPLE_TABS,
+          conversationGenerationState: getGenerationStates(args),
           isStandalone: args.isStandalone,
           serviceState: {
             hasAcceptedAgreement: args.hasAcceptedAgreement,
@@ -868,6 +897,16 @@ export const _FullPage = {
         <FullPage />
       </div>
     )
+  },
+}
+
+export const _FullPageWithGenerationStatus = {
+  ..._FullPage,
+  args: {
+    ..._FullPage.args,
+    generatingConversationId: CONVERSATIONS[0].uuid,
+    completedNotViewedConversationId: CONVERSATIONS[2].uuid,
+    awaitingUserInputConversationId: CONVERSATIONS[1].uuid,
   },
 }
 

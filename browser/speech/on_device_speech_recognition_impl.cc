@@ -21,6 +21,8 @@
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
 #include "brave/browser/speech/on_device_speech_model_permission_request.h"
+#include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
 #include "brave/components/local_ai/core/utils.h"
 #include "chrome/browser/browser_process.h"
@@ -49,7 +51,8 @@ bool ShouldPromptForBraveOnDeviceSpeechModel(
     base::span<const std::string> languages,
     media::mojom::SpeechRecognitionQuality quality) {
   if (languages.empty() || local_ai::ShouldInstallOnDeviceSpeechModel(
-                               g_browser_process->local_state())) {
+                               g_browser_process->local_state(),
+                               local_ai::OnDeviceSpeechModel::kEnglish)) {
     return false;
   }
   return std::ranges::all_of(
@@ -59,9 +62,10 @@ bool ShouldPromptForBraveOnDeviceSpeechModel(
       });
 }
 
-// Answers the prompt that `PromptForBraveOnDeviceSpeechModel` shows. Runs
-// `install` with `callback` when the user allows it, and otherwise answers
-// false.
+// Answers the prompt that `PromptForBraveOnDeviceSpeechModel` shows. When the
+// user allows it, enables the model, which is what makes the component
+// registrar register the model for download, and runs `install` with
+// `callback`. Otherwise answers false.
 void OnPromptAnswered(
     base::OnceCallback<void(base::OnceCallback<void(bool)>)> install,
     base::OnceCallback<void(bool)> callback,
@@ -70,6 +74,8 @@ void OnPromptAnswered(
     std::move(callback).Run(false);
     return;
   }
+  local_ai::EnableOnDeviceSpeechModel(*g_browser_process->local_state(),
+                                      local_ai::OnDeviceSpeechModel::kEnglish);
   std::move(install).Run(std::move(callback));
 }
 
@@ -90,8 +96,7 @@ void PromptForBraveOnDeviceSpeechModel(
 
   manager->AddRequest(
       &rfh, std::make_unique<OnDeviceSpeechModelPermissionRequest>(
-                *g_browser_process->local_state(), *profile->GetPrefs(),
-                rfh.GetLastCommittedOrigin().GetURL(),
+                *profile->GetPrefs(), rfh.GetLastCommittedOrigin().GetURL(),
                 base::BindOnce(&OnPromptAnswered, std::move(install),
                                std::move(callback))));
 }

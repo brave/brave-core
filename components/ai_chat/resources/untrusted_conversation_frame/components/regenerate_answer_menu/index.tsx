@@ -4,9 +4,9 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import ButtonMenu from '@brave/leo/react/buttonMenu'
-import Button from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
+import ButtonMenu from '@brave/nala/react/buttonMenu'
+import Button from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
 import { getLocale } from '$web-common/locale'
 import classnames from '$web-common/classnames'
 import * as Mojom from '../../../common/mojom'
@@ -25,6 +25,7 @@ interface Props {
   turnModelKey: string
   turnNEARVerified?: boolean
   isPremiumUser?: boolean
+  isDisabled?: boolean
 }
 
 export function RegenerateAnswerMenu(props: Props) {
@@ -37,6 +38,7 @@ export function RegenerateAnswerMenu(props: Props) {
     turnModelKey,
     turnNEARVerified,
     isPremiumUser,
+    isDisabled,
   } = props
 
   const modelDisplayName =
@@ -83,6 +85,7 @@ export function RegenerateAnswerMenu(props: Props) {
         slot='anchor-content'
         kind='plain-faint'
         size='tiny'
+        isDisabled={isDisabled}
         onClick={isOpen ? onClose : onOpen}
         title={getLocale(S.CHAT_UI_REGENERATE_ANSWER_MENU_TOOLTIP).replace(
           '$1',

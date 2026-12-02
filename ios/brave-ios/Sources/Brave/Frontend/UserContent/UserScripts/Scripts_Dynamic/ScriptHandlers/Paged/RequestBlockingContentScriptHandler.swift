@@ -13,6 +13,12 @@ import Web
 import WebKit
 
 class RequestBlockingContentScriptHandler: TabContentScript {
+  private let shieldStats: BraveGlobalShieldStats
+
+  init(shieldStats: BraveGlobalShieldStats) {
+    self.shieldStats = shieldStats
+  }
+
   struct RequestBlockingDTO: Decodable {
     struct RequestBlockingDTOData: Decodable, Hashable {
       let resourceType: AdblockResourceType
@@ -49,7 +55,7 @@ class RequestBlockingContentScriptHandler: TabContentScript {
     receivedScriptMessage message: WKScriptMessage,
     replyHandler: @escaping (Any?, String?) -> Void
   ) {
-    guard let currentTabURL = tab.visibleURL else {
+    guard let currentTabURL = tab.lastCommittedURL else {
       assertionFailure("Should have a tab set")
       return
     }
@@ -91,7 +97,7 @@ class RequestBlockingContentScriptHandler: TabContentScript {
         let subframeBaseDomains = (tab.currentPageData?.allSubframeURLs ?? [])
           .compactMap(\.baseDomain)
         guard let windowOriginURLBaseDomain = windowOriginURL.baseDomain,
-          tab.visibleURL?.baseDomain == windowOriginURLBaseDomain
+          tab.lastCommittedURL?.baseDomain == windowOriginURLBaseDomain
             || subframeBaseDomains.contains(windowOriginURLBaseDomain) == true
         else {
           replyHandler(shouldBlock, nil)
@@ -113,7 +119,7 @@ class RequestBlockingContentScriptHandler: TabContentScript {
               $0.requestURL == requestURL
             })
         {
-          BraveGlobalShieldStats.shared.adblock += 1
+          shieldStats.adblock += 1
           let stats = tabData.contentBlocker.stats
           tab.contentBlocker?.stats = stats.adding(adCount: 1)
           tab.contentBlocker?.blockedRequests.append(

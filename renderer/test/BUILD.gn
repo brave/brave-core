@@ -26,12 +26,18 @@ source_set("browser_tests") {
     "//brave/common",
     "//chrome/browser/profiles:profile",
     "//chrome/common",
-    "//chrome/test:test_support_ui",
+    "//chrome/test/base:chrome_test_utils",
     "//components/embedder_support",
     "//components/web_package",
     "//content/test:test_support",
     "//net:test_support",
   ]
+
+  if (is_android) {
+    deps += [ "//chrome/test:test_support_ui_android" ]
+  } else {
+    deps += [ "//chrome/test:test_support_ui" ]
+  }
 
   if (enable_extensions) {
     deps += [

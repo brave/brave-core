@@ -8,64 +8,31 @@
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
-#include "base/path_service.h"
+#include "base/task/thread_pool/thread_pool_instance.h"
+#include "base/test/task_environment.h"
 #include "brave/components/ipfs/ipfs_common.h"
-#include "build/build_config.h"
-#include "chrome/browser/prefs/browser_prefs.h"
-#include "chrome/common/chrome_paths.h"
-#include "content/public/test/browser_task_environment.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
-class IpfsComponentCleanerUnitTest : public testing::Test {
- public:
-  IpfsComponentCleanerUnitTest() = default;
-  ~IpfsComponentCleanerUnitTest() override = default;
+TEST(IpfsComponentCleanerUnitTest, CleanIpfsComponent) {
+  base::ScopedTempDir user_data_dir;
+  ASSERT_TRUE(user_data_dir.CreateUniqueTempDir());
+  base::test::TaskEnvironment task_environment;
 
- protected:
-  void SetUp() override {
-    ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
-    base::FilePath user_data_dir_tmp =
-        temp_dir_.GetPath().Append(FILE_PATH_LITERAL("user_data"));
-    ASSERT_TRUE(
-        base::PathService::Override(chrome::DIR_USER_DATA, user_data_dir_tmp));
-    user_data_path_ = base::PathService::CheckedGet(chrome::DIR_USER_DATA);
-  }
+  const auto cache_subdir =
+      user_data_dir.GetPath().AppendASCII("brave_ipfs").AppendASCII("subdir1");
+  ASSERT_TRUE(base::CreateDirectory(cache_subdir));
+  const auto cache_file = cache_subdir.AppendASCII("The file 01.txt");
+  ASSERT_TRUE(base::WriteFile(cache_file, "12345678901234567890"));
 
-  content::BrowserTaskEnvironment task_environment_{
-      base::test::TaskEnvironment::TimeSource::MOCK_TIME};
-  base::ScopedTempDir temp_dir_;
-  base::FilePath user_data_path_;
-};
+  const auto component_dir =
+      user_data_dir.GetPath().Append(kIpfsClientComponentId);
+  const auto component_subdir = component_dir.AppendASCII("subdir1");
+  ASSERT_TRUE(base::CreateDirectory(component_subdir));
+  ASSERT_TRUE(base::WriteFile(component_subdir.AppendASCII("The file 01.txt"),
+                              "12345678901234567890"));
 
-TEST_F(IpfsComponentCleanerUnitTest, CleanIpfsComponent) {
-  EXPECT_FALSE(user_data_path_.empty());
-  base::FilePath cache_folder =
-      user_data_path_.Append(FILE_PATH_LITERAL("brave_ipfs"));
-  base::CreateDirectory(cache_folder);
-  EXPECT_TRUE(base::PathExists(cache_folder));
-  base::FilePath cache_folder_subdir =
-      cache_folder.Append(FILE_PATH_LITERAL("subdir1"));
-  base::CreateDirectory(cache_folder_subdir);
-  EXPECT_TRUE(base::PathExists(cache_folder_subdir));
-  base::FilePath cache_folder_subdir_file_01 =
-      cache_folder_subdir.Append(FILE_PATH_LITERAL("The file 01.txt"));
-  base::WriteFile(cache_folder_subdir_file_01, "12345678901234567890");
-
-  base::FilePath component_id_folder =
-      user_data_path_.Append(base::FilePath(kIpfsClientComponentId));
-  base::CreateDirectory(component_id_folder);
-  EXPECT_TRUE(base::PathExists(component_id_folder));
-  base::FilePath component_id_folde_subdir =
-      component_id_folder.Append(FILE_PATH_LITERAL("subdir1"));
-  base::CreateDirectory(component_id_folde_subdir);
-  EXPECT_TRUE(base::PathExists(component_id_folde_subdir));
-  base::FilePath component_id_folde_subdir_file_01 =
-      component_id_folde_subdir.Append(FILE_PATH_LITERAL("The file 01.txt"));
-  base::WriteFile(component_id_folde_subdir_file_01, "12345678901234567890");
-
-  ipfs::CleanupIpfsComponent(
-      base::PathService::CheckedGet(chrome::DIR_USER_DATA));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(base::PathExists(cache_folder));
-  EXPECT_FALSE(base::PathExists(component_id_folder));
+  ipfs::CleanupIpfsComponent(user_data_dir.GetPath());
+  base::ThreadPoolInstance::Get()->FlushForTesting();
+  EXPECT_TRUE(base::PathExists(cache_file));
+  EXPECT_FALSE(base::PathExists(component_dir));
 }

@@ -11,6 +11,7 @@
 #include "base/test/scoped_feature_list.h"
 #include "brave/components/local_ai/core/features.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/testing_browser_process.h"
@@ -50,12 +51,14 @@ TEST_F(BraveOnDeviceSpeechAvailabilityUnitTest, DownloadableUntilInstalled) {
                                                Quality::kCommand));
 
   state->SetInstallDir(
+      local_ai::OnDeviceSpeechModel::kEnglish,
       base::FilePath(FILE_PATH_LITERAL("/brave/speech/models")));
   EXPECT_EQ(AvailabilityStatus::kAvailable,
             GetBraveOnDeviceSpeechAvailability(&profile_, "en-US",
                                                Quality::kCommand));
 
-  state->SetInstallDir(base::FilePath());
+  state->SetInstallDir(local_ai::OnDeviceSpeechModel::kEnglish,
+                       base::FilePath());
 }
 
 // Private, Tor and Guest profiles get none, also with the model on disk.
@@ -63,6 +66,7 @@ TEST_F(BraveOnDeviceSpeechAvailabilityUnitTest,
        UnavailableOutsideRegularProfiles) {
   auto* state = local_ai::OnDeviceSpeechModelsState::GetInstance();
   state->SetInstallDir(
+      local_ai::OnDeviceSpeechModel::kEnglish,
       base::FilePath(FILE_PATH_LITERAL("/brave/speech/models")));
   ASSERT_EQ(AvailabilityStatus::kAvailable,
             GetBraveOnDeviceSpeechAvailability(&profile_, "en-US",
@@ -83,7 +87,8 @@ TEST_F(BraveOnDeviceSpeechAvailabilityUnitTest,
                                                  Quality::kCommand));
   }
 
-  state->SetInstallDir(base::FilePath());
+  state->SetInstallDir(local_ai::OnDeviceSpeechModel::kEnglish,
+                       base::FilePath());
 }
 
 TEST_F(BraveOnDeviceSpeechAvailabilityUnitTest, UnavailableWhenLocalAIOff) {

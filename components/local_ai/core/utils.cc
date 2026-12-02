@@ -5,12 +5,17 @@
 
 #include "brave/components/local_ai/core/utils.h"
 
+#include <utility>
+
 #include "base/containers/span.h"
 #include "base/feature_list.h"
 #include "base/files/file.h"
 #include "base/files/file_path.h"
 #include "base/logging.h"
 #include "brave/components/local_ai/core/features.h"
+#include "brave/components/local_ai/core/on_device_speech_locales.h"
+#include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
 #include "components/prefs/pref_service.h"
 
@@ -21,9 +26,52 @@ bool CanOfferOnDeviceSpeech(const PrefService* local_state) {
          (!local_state || local_state->GetBoolean(prefs::kBraveLocalAIEnabled));
 }
 
-bool ShouldInstallOnDeviceSpeechModel(const PrefService* local_state) {
-  return local_state && CanOfferOnDeviceSpeech(local_state) &&
-         local_state->GetBoolean(prefs::kOnDeviceSpeechModelEnabled);
+bool CanOfferOnDeviceSpeechModel(const PrefService* local_state,
+                                 OnDeviceSpeechModel model) {
+  if (!CanOfferOnDeviceSpeech(local_state)) {
+    return false;
+  }
+  return model != OnDeviceSpeechModel::kMultilingual ||
+         base::FeatureList::IsEnabled(kBraveOnDeviceSpeechMultilingual);
+}
+
+std::optional<OnDeviceSpeechModel> GetEnabledOnDeviceSpeechModel(
+    const PrefService* local_state) {
+  if (!local_state) {
+    return std::nullopt;
+  }
+  const auto model = static_cast<OnDeviceSpeechModel>(
+      local_state->GetInteger(prefs::kOnDeviceSpeechModel));
+  switch (model) {
+    case OnDeviceSpeechModel::kEnglish:
+    case OnDeviceSpeechModel::kMultilingual:
+      return model;
+  }
+  // 0 for no model, or a value that no model has, such as one from a later
+  // version.
+  return std::nullopt;
+}
+
+void EnableOnDeviceSpeechModel(PrefService& local_state,
+                               OnDeviceSpeechModel model) {
+  local_state.SetInteger(prefs::kOnDeviceSpeechModel,
+                         std::to_underlying(model));
+}
+
+bool ShouldInstallOnDeviceSpeechModel(const PrefService* local_state,
+                                      OnDeviceSpeechModel model) {
+  return CanOfferOnDeviceSpeechModel(local_state, model) &&
+         GetEnabledOnDeviceSpeechModel(local_state) == model;
+}
+
+std::optional<OnDeviceSpeechModel> GetInstalledOnDeviceSpeechModelForLocale(
+    const OnDeviceSpeechLocale& locale) {
+  const std::optional<OnDeviceSpeechModel> model =
+      OnDeviceSpeechModelsState::GetInstance()->GetInstalledModel();
+  if (!model || !OnDeviceSpeechModelServesLocale(*model, locale)) {
+    return std::nullopt;
+  }
+  return model;
 }
 
 std::optional<mojo_base::BigBuffer> ReadFileToBigBuffer(

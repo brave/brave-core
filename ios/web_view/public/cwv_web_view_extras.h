@@ -91,11 +91,14 @@ CWV_EXPORT
 
 #pragma mark -
 
-/// Creates a PDF of the current page
+/// Creates a PDF of the portion of the current page in `rect`, in the
+/// document's coordinate space (CSS pixels). Pass `CGRectNull` to render the
+/// entire page.
 ///
 /// Equivalent of -[WKWebView
 /// createPDFWithConfiguration:completionHandler:]
-- (void)createFullPagePDF:(void (^)(NSData* _Nullable))completionHandler;
+- (void)createPDFWithRect:(CGRect)rect
+        completionHandler:(void (^)(NSData* _Nullable))completionHandler;
 
 /// Downloads the last committed page to the file at `path` using the web
 /// view's network session (cookies, auth, etc.).
@@ -153,6 +156,25 @@ CWV_EXPORT
 /// This is only available for `use_blink=false` builds and be used for WebKit
 /// specific paths.
 @property(readonly, nullable) WKWebView* internalWebView;
+
+/// Overrides the underlying WKWebView's layout viewport and CSS viewport unit
+/// sizes so that they account for the given insets.
+///
+/// - The layout viewport is the web view's bounds inset by `obscuredInsets`.
+/// - Small viewport units (`sv*`) are the bounds inset by `maxViewportInset`.
+/// - Default (`vw`/`vh`) and large viewport units (`lv*`) are the bounds inset
+///   by `minViewportInset`.
+///
+/// Uses WebKit SPI, does nothing if the SPI is unavailable.
+- (void)
+    overrideLayoutParametersWithObscuredInsets:(UIEdgeInsets)obscuredInsets
+                          minimumViewportInset:(UIEdgeInsets)minViewportInset
+                          maximumViewportInset:(UIEdgeInsets)maxViewportInset
+    NS_SWIFT_NAME(overrideLayoutParameters(obscuredInsets:minimumViewportInset:maximumViewportInset:));
+
+/// Clears any layout parameter overrides set by
+/// `overrideLayoutParametersWithObscuredInsets:minimumViewportInset:maximumViewportInset:`
+- (void)clearOverrideLayoutParameters;
 
 @end
 

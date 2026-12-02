@@ -22,27 +22,68 @@ enum VpnConnectionState {
   kConnected,
   kDisconnecting,
   kConnecting,
+  kWaitingRetry,
   kConnectFailed,
   kInternalError,
+};
+
+// Region precision for a VPN region.
+enum RegionPrecision {
+  kDefault,
+  kCity,
+  kCountry,
+  kCityByCountry,
+};
+
+// SmartProxy availability state for a VPN region.
+enum SmartProxyState {
+  kNone,
+  kSome,
+  kAll,
 };
 
 // VPN region information. Intentionally decoupled from V1 and UI Region
 // structure, as it is not intended to be compatible.
 struct VpnRegion {
   string name;
+  string title;
+  string country;
+  string continent;
+  string country_iso_code;
+  int32 server_count;
+  RegionPrecision region_precision;
+  SmartProxyState smart_proxy_state;
+  array<VpnRegion> subregions;
+};
+
+// The user's region choice, persisted by the agent.
+struct VpnRegionSelection {
+  // True when the user hasn't picked a region and the agent picks one. While
+  // true, the agent may change the region on its own.
+  bool is_automatic;
+
+  // The region the agent connects to: the user's pick, or the one it resolved
+  // when automatic selection is enabled. Null only while is_automatic and
+  // nothing could be resolved yet, e.g. before the region list is fetched.
+  VpnRegion? region;
 };
 
 // Browser's subordinate surface, passed to the agent's BrowserHost, so the
 // agent can call back into the browser once it accepts. Members passing the
 // current state are called as soon as the BrowserHost is bound, then on
-// every change.
+// every change. The setting members (such as OnAutoReconnectStateChanged) are
+// also called after every matching BrowserHost's Set*State request with the
+// resulting value, even when it didn't change, e.g. because the agent declined
+// the request. Every connected browser receives these reports, not just the one
+// that made the request.
 interface BrowserEndpoint {
   // Updates the current VPN connection state. |error_message| is set for error
   // states, and null is passed otherwise.
   OnConnectionStateChanged(VpnConnectionState state, string? error_message);
 
-  // Updates the currently selected VPN region.
-  OnSelectedRegionChanged(VpnRegion region);
+  // Updates the region selection: whether it is automatic, and the region it
+  // currently resolves to.
+  OnRegionSelectionChanged(VpnRegionSelection selection);
 
   // Updates the current auto-reconnect state.
   OnAutoReconnectStateChanged(bool enabled);
@@ -50,9 +91,8 @@ interface BrowserEndpoint {
   // Updates the current Smart Proxy routing state.
   OnSmartProxyRoutingStateChanged(bool enabled);
 
-  // Updates the current Allow Lan Traffic state. |available| means that the
-  // feature is available for the current platform and version.
-  OnAllowLanTrafficStateChanged(bool available, bool enabled);
+  // Updates the current Allow Lan Traffic state.
+  OnAllowLanTrafficStateChanged(bool enabled);
 
   // Updates the last hostname the VPN was connected to, or was trying to
   // connect to; can be used for submitting technical support tickets and for
@@ -103,6 +143,9 @@ interface BrowserHostProvider {
 
 // Agent browser-facing real API surface, owns the VPN related functionality
 // passed to the authenticated browsers.
+// Setter methods ask the agent to change a setting. The agent may decline;
+// either way, it reports the resulting value through the corresponding
+// BrowserEndpoint On*StateChanged().
 interface BrowserHost {
   // Starts connecting the VPN.
   Connect();
@@ -118,22 +161,29 @@ interface BrowserHost {
   // is fetched from the VPN provider.
   GetAllRegions() => (array<VpnRegion> regions);
 
-  // Sets the desired region to connect to. The agent may decline; an actual
-  // change is reported through the corresponding BrowserEndpoint callback.
-  SetSelectedRegion(VpnRegion region);
+  // Selects the region by name and persists the choice. Once the agent's
+  // region list is available, the name is checked against it: if no region
+  // has that name, the agent falls back to automatic selection. Any resulting
+  // change is reported through the corresponding BrowserEndpoint callback;
+  // nothing is reported before the region list is available.
+  SelectRegion(string name);
 
-  // Requests an auto-reconnect state change. The agent may decline; an
-  // actual change is reported through the corresponding BrowserEndpoint
+  // Returns to automatic selection and persists that. Any resulting change is
+  // reported through the corresponding BrowserEndpoint callback.
+  SelectRegionAutomatically();
+
+  // Requests an auto-reconnect state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
   // callback.
   SetAutoReconnectState(bool enable);
 
-  // Requests a Smart Proxy routing state change. The agent may decline; an
-  // actual change is reported through the corresponding BrowserEndpoint
+  // Requests a Smart Proxy routing state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
   // callback.
   SetSmartProxyRoutingState(bool enable);
 
-  // Requests an Allow LAN traffic state change. The agent may decline; an
-  // actual change is reported through the corresponding BrowserEndpoint
+  // Requests an Allow LAN traffic state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
   // callback.
   SetAllowLanTrafficState(bool enable);
 };

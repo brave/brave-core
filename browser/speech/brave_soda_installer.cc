@@ -12,6 +12,7 @@
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "brave/components/local_ai/core/on_device_speech_models_component_installer.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/utils.h"
 #include "chrome/browser/browser_process.h"
 #include "components/soda/constants.h"
@@ -31,11 +32,13 @@ void BraveSodaInstaller::InstallLanguage(std::string_view language,
   // Safe to return early in both cases. The only caller that waits on a reply,
   // `OnDeviceSpeechRecognitionImpl::Install`, never calls in for either.
   if (!IsLanguageEnabled(language) ||
-      local_ai::OnDeviceSpeechModelsState::GetInstance()->IsModelInstalled()) {
+      local_ai::OnDeviceSpeechModelsState::GetInstance()->IsModelInstalled(
+          local_ai::OnDeviceSpeechModel::kEnglish)) {
     return;
   }
 
   local_ai::MaybeRegisterOnDeviceSpeechModelsComponent(
+      local_ai::OnDeviceSpeechModel::kEnglish,
       base::BindOnce(&BraveSodaInstaller::OnSpeechModelInstallFinished,
                      weak_factory_.GetWeakPtr()));
 }
@@ -73,7 +76,13 @@ void BraveSodaInstaller::OnSpeechModelInstallFinished(bool success) {
 }
 
 void BraveSodaInstaller::OnSpeechModelDirChanged(
+    local_ai::OnDeviceSpeechModel model,
     const base::FilePath& model_dir) {
+  // Only the English model serves a language for now.
+  if (model != local_ai::OnDeviceSpeechModel::kEnglish) {
+    return;
+  }
+
   if (model_dir.empty()) {
     soda_binary_installed_ = false;
     installed_languages_.erase(LanguageCode::kEnUs);

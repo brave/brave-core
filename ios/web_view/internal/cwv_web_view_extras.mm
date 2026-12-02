@@ -5,6 +5,8 @@
 
 #include "brave/ios/web_view/public/cwv_web_view_extras.h"
 
+#include <algorithm>
+
 #include "base/apple/foundation_util.h"
 #include "base/json/json_writer.h"
 #include "base/strings/sys_string_conversions.h"
@@ -20,6 +22,7 @@
 #include "ios/web/public/navigation/navigation_item.h"
 #include "ios/web/public/navigation/navigation_manager.h"
 #include "ios/web/public/ui/crw_web_view_proxy.h"
+#include "ios/web/public/web_state.h"
 #include "ios/web/web_state/ui/crw_web_controller.h"
 #include "ios/web/web_state/ui/wk_web_view_configuration_provider.h"
 #include "ios/web/web_state/web_state_impl.h"
@@ -30,6 +33,28 @@
 #include "ios/web_view/public/cwv_navigation_delegate.h"
 #include "net/base/apple/url_conversions.h"
 #include "net/base/filename_util.h"
+
+// WebKit SPI used to override the sizes WebKit uses for the layout viewport and
+// CSS viewport units.
+@interface WKWebView (BraveLayoutParametersSPI)
+- (void)_overrideLayoutParametersWithMinimumLayoutSize:(CGSize)minimumLayoutSize
+                         minimumUnobscuredSizeOverride:
+                             (CGSize)minimumUnobscuredSizeOverride
+                         maximumUnobscuredSizeOverride:
+                             (CGSize)maximumUnobscuredSizeOverride;
+- (void)_clearOverrideLayoutParameters;
+@end
+
+namespace {
+
+// Returns the size of `bounds` inset by `insets`, clamped to be non-negative.
+CGSize SizeInsetByInsets(CGRect bounds, UIEdgeInsets insets) {
+  CGRect rect = UIEdgeInsetsInsetRect(bounds, insets);
+  return CGSizeMake(std::max<CGFloat>(0, CGRectGetWidth(rect)),
+                    std::max<CGFloat>(0, CGRectGetHeight(rect)));
+}
+
+}  // namespace
 
 const CWVUserAgentType CWVUserAgentTypeNone =
     static_cast<CWVUserAgentType>(web::UserAgentType::NONE);
@@ -129,8 +154,13 @@ const CWVUserAgentType CWVUserAgentTypeDesktop =
   config_provider.UpdateScripts();
 }
 
-- (void)createFullPagePDF:(void (^)(NSData* _Nullable))completionHandler {
-  self.webState->CreateFullPagePdf(base::BindOnce(completionHandler));
+- (void)createPDFWithRect:(CGRect)rect
+        completionHandler:(void (^)(NSData* _Nullable))completionHandler {
+  web::WebState::CreatePdfParams params;
+  if (!CGRectIsNull(rect)) {
+    params.document_rect = rect;
+  }
+  self.webState->CreatePdf(params, base::BindOnce(completionHandler));
 }
 
 - (CWVWebViewDownload*)downloadCurrentPageToPath:(NSString*)path
@@ -243,6 +273,42 @@ const CWVUserAgentType CWVUserAgentTypeDesktop =
   CRWWebController* web_controller =
       web::WebStateImpl::FromWebState(self.webState)->GetWebController();
   return base::apple::ObjCCast<WKWebView>(web_controller.webView);
+}
+
+- (void)
+    overrideLayoutParametersWithObscuredInsets:(UIEdgeInsets)obscuredInsets
+                          minimumViewportInset:(UIEdgeInsets)minViewportInset
+                          maximumViewportInset:(UIEdgeInsets)maxViewportInset {
+  WKWebView* webView = self.internalWebView;
+  SEL selector =
+      @selector(_overrideLayoutParametersWithMinimumLayoutSize:
+                minimumUnobscuredSizeOverride:maximumUnobscuredSizeOverride:);
+  if (!webView || ![webView respondsToSelector:selector]) {
+    return;
+  }
+  // Ensure the WKWebView's frame reflects any pending layout changes.
+  [self layoutIfNeeded];
+  CGRect bounds = webView.bounds;
+  if (CGRectIsEmpty(bounds)) {
+    return;
+  }
+  [webView
+      _overrideLayoutParametersWithMinimumLayoutSize:SizeInsetByInsets(
+                                                         bounds, obscuredInsets)
+                       minimumUnobscuredSizeOverride:SizeInsetByInsets(
+                                                         bounds,
+                                                         maxViewportInset)
+                       maximumUnobscuredSizeOverride:SizeInsetByInsets(
+                                                         bounds,
+                                                         minViewportInset)];
+}
+
+- (void)clearOverrideLayoutParameters {
+  WKWebView* webView = self.internalWebView;
+  if (![webView respondsToSelector:@selector(_clearOverrideLayoutParameters)]) {
+    return;
+  }
+  [webView _clearOverrideLayoutParameters];
 }
 
 - (NSURL*)originalRequestURLForLastCommitedNavigation {

@@ -13,10 +13,7 @@ assert(enable_tor)
 source_set("unit_tests") {
   testonly = true
 
-  sources = [
-    "tor_navigation_throttle_unittest.cc",
-    "tor_profile_manager_unittest.cc",
-  ]
+  sources = [ "tor_profile_manager_unittest.cc" ]
 
   deps = [
     "//base",
@@ -24,12 +21,14 @@ source_set("unit_tests") {
     "//brave/browser/tor",
     "//brave/components/constants",
     "//brave/components/tor",
-    "//brave/components/tor:test_support",
     "//chrome/browser/devtools",
+    "//chrome/browser/permissions",
     "//chrome/common",
     "//chrome/test:test_support",
     "//chrome/test/base:testing_browser_process",
+    "//components/content_settings/core/common",
     "//components/keyed_service/content",
+    "//components/permissions",
     "//components/safe_browsing/core/common:safe_browsing_prefs",
     "//components/translate/core/browser",
     "//content/public/browser",
@@ -47,6 +46,7 @@ source_set("browser_tests") {
     "brave_tor_browsertest.cc",
     "onion_cors_origin_browsertest.cc",
     "onion_domain_throttle_browsertest.cc",
+    "onion_hostname_resolution_browsertest.cc",
     "onion_location_navigation_throttle_browsertest.cc",
     "password_favicon_off_the_record_browsertest.cc",
     "samesite_strict_cookie_tor_browsertest.cc",
@@ -76,6 +76,7 @@ source_set("browser_tests") {
     "//chrome/browser",
     "//chrome/browser:browser_process",
     "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/favicon",
     "//chrome/browser/image_fetcher",
     "//chrome/browser/password_manager",
     "//chrome/browser/prefs",
@@ -95,6 +96,7 @@ source_set("browser_tests") {
     "//components/bookmarks/browser",
     "//components/bookmarks/common",
     "//components/crx_file",
+    "//components/favicon/core/test:test_support",
     "//components/image_fetcher/core",
     "//components/image_fetcher/core:test_support",
     "//components/keyed_service/content",
@@ -104,6 +106,7 @@ source_set("browser_tests") {
     "//content/test:test_support",
     "//net:test_support",
     "//services/cert_verifier/public/mojom",
+    "//services/network:test_support",
     "//services/network/public/cpp",
     "//services/network/public/mojom",
     "//testing/gmock",

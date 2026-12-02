@@ -4,8 +4,8 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
+import Button from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
 import { getLocale } from '$web-common/locale'
 import * as Mojom from '../../../common/mojom'
 import classnames from '$web-common/classnames'
@@ -36,12 +36,23 @@ export default function ContextActionsAssistant(
   const [isRegenerateAnswerMenuOpen, setIsRegenerateAnswerMenuOpen] =
     React.useState<boolean>(false)
 
+  // Regenerating and editing are disabled for the whole conversation while a
+  // request is in progress, including for entries that aren't the active one.
+  const isGenerating = conversationContext.isGenerating
+
+  React.useEffect(() => {
+    if (isGenerating) {
+      setIsRegenerateAnswerMenuOpen(false)
+    }
+  }, [isGenerating])
+
   function handleLikeOrDislikeAnswer(status: RatingStatus) {
     if (!props.turnUuid) return
     setCurrentRatingStatus(status)
     conversationContext.parentUiFrame?.rateMessage(
       props.turnUuid,
       status === 'liked',
+      null,
     )
   }
 
@@ -70,6 +81,7 @@ export default function ContextActionsAssistant(
       conversationContext.conversationHandler?.regenerateAnswer(
         props.turnUuid,
         selectedModelKey,
+        null,
       )
     },
     [conversationContext, props.turnUuid],
@@ -109,10 +121,6 @@ export default function ContextActionsAssistant(
     [conversationContext.allModels, isSummaryResponseTurn],
   )
 
-  const handleOpenCloseRegenerateAnswerMenu = (isOpen: boolean) => {
-    setIsRegenerateAnswerMenuOpen(isOpen)
-  }
-
   return (
     <div className={styles.actionsWrapper}>
       {props.onCopyTextClicked && (
@@ -121,6 +129,7 @@ export default function ContextActionsAssistant(
       {!conversationContext.isReadOnly && props.onEditAnswerClicked && (
         <Button
           onClick={props.onEditAnswerClicked}
+          isDisabled={isGenerating}
           fab
           size='small'
           kind='plain-faint'
@@ -167,13 +176,14 @@ export default function ContextActionsAssistant(
       {!conversationContext.isReadOnly && props.turnModelKey && (
         <RegenerateAnswerMenu
           isOpen={isRegenerateAnswerMenuOpen}
-          onOpen={() => handleOpenCloseRegenerateAnswerMenu(true)}
-          onClose={() => handleOpenCloseRegenerateAnswerMenu(false)}
+          onOpen={() => setIsRegenerateAnswerMenuOpen(true)}
+          onClose={() => setIsRegenerateAnswerMenuOpen(false)}
           onRegenerate={handleRegenerateAnswer}
           leoModels={leoModels}
           turnModelKey={props.turnModelKey}
           turnNEARVerified={props.turnNEARVerified}
           isPremiumUser={conversationContext.isPremiumUser}
+          isDisabled={isGenerating}
         />
       )}
     </div>

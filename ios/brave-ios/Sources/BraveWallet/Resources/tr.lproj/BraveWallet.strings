@@ -61,9 +61,6 @@
 /* The title that appears before an auto-lock interval. Example: Automatically lock after 5 minutes */
 "wallet.autoLockTitle" = "Şu Süreden Sonra Otomatik Kilitle:";
 
-/* The title that will be displayed when long-pressing the back button in the navigation bar. As in the a list of words to recovery your account on another device/wallet */
-"wallet.backupRecoveryPhraseBackButtonTitle" = "Kurtarma İfadesi";
-
 /* The subtitle of the backup recovery phrase screen */
 "wallet.backupRecoveryPhraseSubtitle" = "Kurtarma ifadeniz, şifrenizi unutmanız veya cihazınızı kaybetmeniz durumunda cüzdanınıza erişebilmeniz için çok önemlidir.\n\nKurtarma ifadenizi başka kimsenin erişemeyeceği güvenli bir yerde saklayın ve kimseyle paylaşmayın.";
 
@@ -364,21 +361,6 @@
 /* The singular word that will be used in `manageSiteConnectionsAccount`. */
 "wallet.dappsSettingsWebsiteSingular" = "web sitesi";
 
-/* The message displayed when the user takes a screenshot of their dapp decrypt request. */
-"wallet.decryptMessageScreenshotDetectedMessage" = "Uyarı: Mesajınızın ekran görüntüsü bir bulut dosya hizmetinde saklanıyor ve fotoğraflara erişimi olan herhangi bir uygulama tarafından okunabiliyor olabilir. Brave, bu ekran görüntüsünü kaydetmemenizi ve en kısa sürede silmenizi öneriyor.";
-
-/* The title of the button to approve a decrypt request from a dapps website. */
-"wallet.decryptRequestApprove" = "İzin Ver";
-
-/* The title of the button to show the message of a decrypt request from a dapps website. */
-"wallet.decryptRequestReveal" = "Göster";
-
-/* A subtitle of the view shown over a dapps website that requests the user decrypt a message. */
-"wallet.decryptRequestSubtitle" = "Bu DApp talebinizi tamamlamak için bu mesajı okumak istiyor";
-
-/* A title of the view shown over a dapps website that requests the user decrypt a message. */
-"wallet.decryptRequestTitle" = "İsteği Çöz";
-
 /* The default account name when adding an account and not entering a custom name. '%@' refers to a coin type and '%lld' refers to a number (for example "Ethereum Account 2") */
 "wallet.defaultAccountName" = "%1$@ Hesabı %2$lld";
 
@@ -549,18 +531,6 @@
 
 /* An option for the user to pick when selecting some predefined gas fee limits. The options are Low, Optimal, High and Custom */
 "wallet.gasFeePredefinedLimitOptimal" = "Optimum";
-
-/* The title of the button to approve a encryption public key request from a dapps website. */
-"wallet.getEncryptionPublicKeyRequestApprove" = "Ver";
-
-/* The text shown beside the URL origin of a get public encryption key request from a dapp site. Ex 'https://brave.com is requesting your wallets public encryption key. If you consent to providing this key, the site will be able to compose encrypted messages to you.' */
-"wallet.getEncryptionPublicKeyRequestMessage" = "cüzdanınızın herkese açık şifreleme anahtarını talep ediyor. Bu anahtarın verilmesine rıza gösterirseniz site size şifrelenmiş mesajlar gönderebilecektir.";
-
-/* A subtitle of the view shown over a dapps website that requests the users public encryption key. */
-"wallet.getEncryptionPublicKeyRequestSubtitle" = "Bir DApp, açık şifreleme anahtarınızı istiyor";
-
-/* A title of the view shown over a dapps website that requests the users public encryption key. */
-"wallet.getEncryptionPublicKeyRequestTitle" = "Herkese Açık Şifreleme Anahtarı İsteği";
 
 /* The title of the Help Center option inside the menu when user clicks the three dots button beside assets search button or on wallet panel. */
 "wallet.helpCenter" = "Yardım Merkezi";
@@ -819,9 +789,6 @@
 
 /* The title of a button that Selects all visible options. */
 "wallet.selectAllButtonTitle" = "Tümünü seç";
-
-/* The accessibility label for the selected account picker */
-"wallet.selectedAccount" = "Seçili Hesap";
 
 /* The label of the filter option that allows users to select which networks to filter assets by. Used in Portfolio/NFT filters and display settings. */
 "wallet.selectNetworksTitle" = "Ağları Seç";

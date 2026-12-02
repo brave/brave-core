@@ -87,7 +87,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
             showWeb3ServiceInterstitialPage(service: service, originalURL: url)
           case .load(let resolvedURL):
             if resolvedURL.isIPFSScheme,
-              let resolvedIPFSURL = profileController.ipfsAPI.resolveGatewayUrl(for: resolvedURL)
+              let resolvedIPFSURL = IpfsAPI.resolveGatewayUrl(for: resolvedURL)
             {
               tabManager.selectedTab?.loadRequest(URLRequest(url: resolvedIPFSURL))
             } else {
@@ -309,7 +309,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
         return true
       case .load(let resolvedURL):
         if resolvedURL.isIPFSScheme,
-          let resolvedIPFSURL = profileController.ipfsAPI.resolveGatewayUrl(for: resolvedURL)
+          let resolvedIPFSURL = IpfsAPI.resolveGatewayUrl(for: resolvedURL)
         {
           finishEditingAndSubmit(resolvedIPFSURL)
         } else {
@@ -463,7 +463,9 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
   }
 
   func presentBraveShieldsView() {
-    guard let selectedTab = tabManager.selectedTab, var url = selectedTab.visibleURL else { return }
+    guard let selectedTab = tabManager.selectedTab, var url = selectedTab.lastCommittedURL else {
+      return
+    }
     if let internalURL = InternalURL(url) {
       guard let orignalURL = internalURL.url.strippedInternalURL else { return }
       url = orignalURL
@@ -473,6 +475,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
     }
 
     weak var weakShieldsPanelVC: UIViewController?
+    weak var weakShieldsPanelViewModel: ShieldsPanelViewModel?
     let shieldsPanelActionHandler: (ShieldsPanelAction) -> Void = {
       [weak self, weak selectedTab] action in
       guard let self, let selectedTab else { return }
@@ -491,6 +494,26 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
         weakShieldsPanelVC?.dismiss(animated: true) {
           self.shredData(for: url, in: selectedTab)
         }
+      case .blockElement:
+        weakShieldsPanelVC?.dismiss(animated: true) {
+          selectedTab.elementPickerTabHelper?.showPicker()
+        }
+      case .clearBlockedElements:
+        Task {
+          weakShieldsPanelViewModel?.isClearingBlockedElements = true
+          defer {
+            weakShieldsPanelViewModel?.isClearingBlockedElements = false
+          }
+          let storage = CustomFilterListStorage.shared
+          do {
+            try await storage.clearBlockedElements(for: url)
+          } catch {
+            Logger.module.error("Failed to clear blocked elements: \(error.localizedDescription)")
+          }
+          weakShieldsPanelViewModel?.hasBlockedElements = await storage.hasBlockedElements(for: url)
+          weakShieldsPanelVC?.dismiss(animated: true)
+          selectedTab.reload()
+        }
       case .openURLInNewTab(let url):
         weakShieldsPanelVC?.dismiss(animated: true) {
           self.tabManager.addTabAndSelect(
@@ -502,16 +525,22 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
       }
     }
     if FeatureList.kShowUpdatedShieldsPanel.enabled {
+      let viewModel = ShieldsPanelViewModel(
+        tab: selectedTab,
+        stats: selectedTab.contentBlocker?.$stats.eraseToAnyPublisher()
+          ?? Just(.init()).eraseToAnyPublisher(),
+        blockedRequests: selectedTab.contentBlocker?.$blockedRequests.map(Array.init)
+          .eraseToAnyPublisher() ?? Just([]).eraseToAnyPublisher(),
+        isShredEnabled: FeatureList.kBraveShredFeature.enabled
+      )
+      weakShieldsPanelViewModel = viewModel
+      Task { [weak viewModel] in
+        let hasBlockedElements = await CustomFilterListStorage.shared.hasBlockedElements(for: url)
+        viewModel?.hasBlockedElements = hasBlockedElements
+      }
       let shieldsPanelViewController = ShieldsPanelViewController(
         url: url,
-        viewModel: ShieldsPanelViewModel(
-          tab: selectedTab,
-          stats: selectedTab.contentBlocker?.$stats.eraseToAnyPublisher()
-            ?? Just(.init()).eraseToAnyPublisher(),
-          blockedRequests: selectedTab.contentBlocker?.$blockedRequests.map(Array.init)
-            .eraseToAnyPublisher() ?? Just([]).eraseToAnyPublisher(),
-          isShredEnabled: FeatureList.kBraveShredFeature.enabled
-        ),
+        viewModel: viewModel,
         action: shieldsPanelActionHandler
       )
       weakShieldsPanelVC = shieldsPanelViewController
@@ -556,7 +585,8 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
     case .shareStats:
       let activityController =
         ShieldsActivityItemSourceProvider.shared.setupGlobalShieldsActivityController(
-          isPrivateBrowsing: tab.isPrivate
+          isPrivateBrowsing: tab.isPrivate,
+          shieldStats: shieldStats
         )
       activityController.popoverPresentationController?.sourceView = topToolbar.shieldsButton
       presentingViewController.present(activityController, animated: true, completion: nil)
@@ -652,6 +682,13 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
       action: #selector(SettingsNavigationController.done)
     )
     self.present(container, animated: true)
+  }
+
+  func showCustomFilterListEditor() {
+    let controller = UIHostingController(rootView: CustomFilterListEditor())
+    controller.modalPresentationStyle =
+      UIDevice.current.userInterfaceIdiom == .phone ? .pageSheet : .formSheet
+    present(controller, animated: true)
   }
 
   func shredData(for url: URL, in tab: some TabState) {
@@ -1088,7 +1125,7 @@ extension BrowserViewController: ToolbarDelegate {
   }
 
   func tabToolbarDidSelectShredSiteData(_ tabToolbar: ToolbarProtocol) {
-    guard let tab = tabManager.selectedTab, let url = tab.visibleURL else { return }
+    guard let tab = tabManager.selectedTab, let url = tab.lastCommittedURL else { return }
     let alert = UIAlertController.shredDataAlert(url: url) { [weak self] _ in
       self?.shredData(for: url, in: tab)
     }

@@ -6,7 +6,7 @@
 import fs from 'fs-extra'
 import path from 'node:path'
 import config from './config.ts'
-import l10nUtil from './l10nUtil.js'
+import l10nUtil from './l10nUtil.ts'
 import * as Log from './log.ts'
 import util from './util.ts'
 
@@ -324,7 +324,7 @@ const update = () => {
       config.braveCoreDir,
       'node_modules',
       '@brave',
-      'leo',
+      'nala',
       'icons',
       config.getBraveLogoIconName(),
     ),
@@ -343,7 +343,7 @@ const update = () => {
       config.braveCoreDir,
       'node_modules',
       '@brave',
-      'leo',
+      'nala',
       'icons',
       'browser-bookmark-normal.svg',
     ),

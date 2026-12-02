@@ -30,12 +30,11 @@ BrowserHostImpl::BrowserHostImpl(
   // follows through the corresponding observer callbacks.
   OnConnectionStateChanged(connection_manager_->connection_state(),
                            connection_manager_->error_message());
-  OnSelectedRegionChanged(connection_manager_->current_region());
+  OnRegionSelectionChanged(connection_manager_->region_selection());
   OnAutoReconnectStateChanged(connection_manager_->auto_reconnect_enabled());
   OnSmartProxyRoutingStateChanged(
       connection_manager_->smart_proxy_routing_enabled());
   OnAllowLanTrafficStateChanged(
-      connection_manager_->allow_lan_traffic_available(),
       connection_manager_->allow_lan_traffic_enabled());
   OnLastHostnameChanged(connection_manager_->last_hostname());
 }
@@ -70,8 +69,12 @@ void BrowserHostImpl::GetAllRegions(GetAllRegionsCallback callback) {
   connection_manager_->GetAllRegions(std::move(callback));
 }
 
-void BrowserHostImpl::SetSelectedRegion(mojom::VpnRegionPtr region) {
-  connection_manager_->SetSelectedRegion(std::move(region));
+void BrowserHostImpl::SelectRegion(const std::string& name) {
+  connection_manager_->SelectRegion(name);
+}
+
+void BrowserHostImpl::SelectRegionAutomatically() {
+  connection_manager_->SelectRegionAutomatically();
 }
 
 void BrowserHostImpl::SetAutoReconnectState(bool enable) {
@@ -92,8 +95,9 @@ void BrowserHostImpl::OnConnectionStateChanged(
   browser_endpoint_->OnConnectionStateChanged(state, error_message);
 }
 
-void BrowserHostImpl::OnSelectedRegionChanged(const mojom::VpnRegion& region) {
-  browser_endpoint_->OnSelectedRegionChanged(region.Clone());
+void BrowserHostImpl::OnRegionSelectionChanged(
+    const mojom::VpnRegionSelection& selection) {
+  browser_endpoint_->OnRegionSelectionChanged(selection.Clone());
 }
 
 void BrowserHostImpl::OnAutoReconnectStateChanged(bool enabled) {
@@ -104,9 +108,8 @@ void BrowserHostImpl::OnSmartProxyRoutingStateChanged(bool enabled) {
   browser_endpoint_->OnSmartProxyRoutingStateChanged(enabled);
 }
 
-void BrowserHostImpl::OnAllowLanTrafficStateChanged(bool available,
-                                                    bool enabled) {
-  browser_endpoint_->OnAllowLanTrafficStateChanged(available, enabled);
+void BrowserHostImpl::OnAllowLanTrafficStateChanged(bool enabled) {
+  browser_endpoint_->OnAllowLanTrafficStateChanged(enabled);
 }
 
 void BrowserHostImpl::OnLastHostnameChanged(const std::string& hostname) {

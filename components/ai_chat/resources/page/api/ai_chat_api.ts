@@ -183,7 +183,7 @@ export default function createAIChatApi(
       >,
     },
 
-    // Events are subscribable data and offers an easy hook to wrap the subscription
+    // Events are subscribable data and offer an easy hook to wrap the subscription
     events: {
       // Provide a partial implementation of a receiver,
       // and eventsFor will optionally generate events
@@ -194,6 +194,11 @@ export default function createAIChatApi(
           onConversationListChanged: (conversations) => {
             api.getConversations.update(conversations)
           },
+          // Every conversation that isn't idle, read with
+          // useCurrentOnConversationGenerationStateChanged().
+          onConversationGenerationStateChanged(generationStates: {
+            [uuid: string]: Mojom.ConversationGenerationState
+          }) {},
           onStateChanged: (state) => {
             api.state.update(state)
           },
@@ -229,7 +234,7 @@ export default function createAIChatApi(
           // TODO(https://github.com/brave/brave-browser/issues/52540): rename
           // in mojom to `OnConversationEntriesFrameHeightChanged`, etc.
           childHeightChanged(height) {},
-          rateMessage(turnUuid, isLiked) {},
+          rateMessage(turnUuid, isLiked, threadUuid) {},
           dragStart() {},
           // <if expr="is_ios">
           dismissMenus() {},

@@ -32,9 +32,17 @@ class GitCacheApi(RecipeApi):
         super().__init__()
         self._path: str | None = None
 
-    def initialise(self) -> None:
-        # The path to the git cache repositories.
-        self._path = self.validate()
+    @property
+    def _cache_dir(self) -> str:
+        """The path to the git cache repositories, validated on first use.
+
+        Not validated on loading the module: recipes that never touch the
+        cache (`brave_core_checkout.deploy()` makes its own shallow clone)
+        need no `GIT_CACHE_PATH`.
+        """
+        if self._path is None:
+            self._path = self.validate()
+        return self._path
 
     def validate(self) -> str:
         """Require `GIT_CACHE_PATH` to be set and point to a real directory.
@@ -63,7 +71,7 @@ class GitCacheApi(RecipeApi):
         commit: str | None = None,
         no_fetch_tags: bool = True,
         step_name: str = 'git cache populate',
-    ) -> None:
+    ) -> str:
         """Populate (or refresh) the shared bare mirror for *url*.
 
         Args:
@@ -73,16 +81,19 @@ class GitCacheApi(RecipeApi):
             commit: An additional bare commit hash to fetch into the mirror.
             no_fetch_tags: Skip fetching tags that point at fetched objects.
             step_name: Step name for the `git cache populate` call.
+
+        Returns:
+            The mirror's path.
         """
         # Disable auto-gc before the populate() call, to avoid long maintainance
         # tasks running. No-op if the mirror doesn't exist in git cache.
-        git_config_updated = self._disable_auto_gc(url, step_name, 'before')
+        mirror_dir = self._disable_auto_gc(url, step_name, 'before')
 
         args = [
             'cache',
             'populate',
             '--cache-dir',
-            self._path,
+            self._cache_dir,
             url,
             '--reset-fetch-config',
         ]
@@ -98,10 +109,11 @@ class GitCacheApi(RecipeApi):
         # a small chance for git cache to wipe the shared repo and build again,
         # but then we can skip seting the config for that particular run, and
         # leave it for the next one)
-        if not git_config_updated:
-            self._disable_auto_gc(url, step_name, 'after')
+        if not mirror_dir:
+            mirror_dir = self._disable_auto_gc(url, step_name, 'after')
+        return mirror_dir
 
-    def _disable_auto_gc(self, url: str, step_name: str, when: str) -> bool:
+    def _disable_auto_gc(self, url: str, step_name: str, when: str) -> str:
         """Stop git's own automatic gc from ever running against this mirror.
 
         A `git fetch` into the mirror can trigger git's built-in auto-gc,
@@ -115,13 +127,16 @@ class GitCacheApi(RecipeApi):
         Args:
             when: Distinguishes the pre- and post-populate call sites in step
                 names (`populate()` runs this twice per call).
+
+        Returns:
+            The mirror's path, or `''` if it doesn't exist.
         """
         result = self.m.git(
             'cache',
             'exists',
             '--quiet',
             '--cache-dir',
-            self._path,
+            self._cache_dir,
             url,
             name=f'{step_name} exists ({when})',
             stdout=self.m.raw_io.output_text(),
@@ -129,12 +144,12 @@ class GitCacheApi(RecipeApi):
         )
         mirror_dir = result.stdout.strip()
         if not mirror_dir:
-            return False
+            return ''
 
         self.m.git.disable_auto_gc(
             mirror_dir, step_name=f'{step_name} disable ({when})'
         )
-        return True
+        return mirror_dir
 
     def mirror_dir(
         self, url: str, *, step_name: str = 'git cache exists'
@@ -153,7 +168,7 @@ class GitCacheApi(RecipeApi):
             'exists',
             '--quiet',
             '--cache-dir',
-            self._path,
+            self._cache_dir,
             url,
             name=step_name,
             stdout=self.m.raw_io.output_text(),

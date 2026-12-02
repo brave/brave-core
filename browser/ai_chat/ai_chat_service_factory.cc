@@ -12,6 +12,7 @@
 #include "base/check.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
+#include "base/memory/raw_ptr.h"
 #include "base/no_destructor.h"
 #include "brave/browser/ai_chat/ai_chat_utils.h"
 #include "brave/browser/ai_chat/browser_tool_provider_factory.h"
@@ -25,8 +26,10 @@
 #include "brave/components/ai_chat/content/browser/workspace_associated_content.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_credential_manager.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
+#include "brave/components/ai_chat/core/browser/workspace_data_deleter.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/features.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/channel_info.h"
@@ -35,12 +38,36 @@
 #include "components/version_info/channel.h"
 #include "content/public/browser/storage_partition.h"
 
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+#include "brave/browser/ai_chat/ai_chat_notification_helper.h"
+#endif
+
 #if BUILDFLAG(ENABLE_BRAVE_AI_CHAT_AGENT_PROFILE)
 #include "brave/browser/ai_chat/content_agent_tool_provider_factory.h"
 #include "chrome/browser/actor/actor_keyed_service_factory.h"
 #endif
 
 namespace ai_chat {
+
+namespace {
+
+// Deletes a workspace's site data and settings from the profile.
+class WorkspaceDataDeleterDelegate : public WorkspaceDataDeleter::Delegate {
+ public:
+  explicit WorkspaceDataDeleterDelegate(content::BrowserContext* context)
+      : context_(context) {}
+
+  // WorkspaceDataDeleter::Delegate:
+  void DeleteWorkspaceData(const GURL& workspace_url) override {
+    WorkspaceAssociatedContent::DeleteWorkspaceData(workspace_url, context_);
+  }
+
+ private:
+  // The AIChatService for |context_|, which owns this, is shut down first.
+  raw_ptr<content::BrowserContext> context_;
+};
+
+}  // namespace
 
 // static
 AIChatServiceFactory* AIChatServiceFactory::GetInstance() {
@@ -156,7 +183,16 @@ AIChatServiceFactory::BuildServiceInstanceForBrowserContext(
               base::BindOnce(&brave::AttachPrivacySensitiveTabHelpers));
         },
         context));
+    service->SetWorkspaceDataDeleter(std::make_unique<WorkspaceDataDeleter>(
+        *service, std::make_unique<WorkspaceDataDeleterDelegate>(context)));
   }
+
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+  if (base::FeatureList::IsEnabled(features::kAIChatCompletionNotifications)) {
+    service->SetNotificationDelegate(std::make_unique<AIChatNotificationHelper>(
+        Profile::FromBrowserContext(context)));
+  }
+#endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
 
   return service;
 }
