@@ -131,9 +131,10 @@ describe('collectIsolateFiles', () => {
   })
 })
 
-const describeOnLinux = process.platform === 'linux' ? describe : describe.skip
+const describeSupported =
+  process.platform === 'linux' ? describe : describe.skip
 
-describeOnLinux('writeIsolateArchive', () => {
+describeSupported('writeIsolateArchive', () => {
   it('creates an archive that runs its tests', () => {
     writeFile(
       'out/Release/fake_tests',

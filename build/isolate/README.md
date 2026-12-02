@@ -4,7 +4,8 @@ A test isolate is a self-contained archive with gtest-based test binaries, their
 runtime dependencies and a runner, to run tests on macOS and Windows hosts
 without a checkout or a build.
 
-- [`generator/`](generator) creates isolates (on Linux only).
+- [`generator/`](generator) creates isolates (on Linux and macOS; requires GNU
+  `tar` and `pixz`).
 - [`runner/`](runner) is copied into isolates and runs their tests.
 
 ## Creating an isolate

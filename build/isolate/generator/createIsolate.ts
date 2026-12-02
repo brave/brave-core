@@ -213,12 +213,20 @@ export function writeIsolateArchive(
 // Exits with an error if an isolate can't be created with `options`. Called
 // before the build, so that it doesn't run in vain.
 export function checkIsolateOptions(config: Config, options: TestOptions) {
-  if (process.platform !== 'linux') {
-    Log.error('Creating test isolates is only supported on Linux')
+  if (process.platform !== 'linux' && process.platform !== 'darwin') {
+    Log.error('Creating test isolates is only supported on Linux and macOS')
     process.exit(1)
   }
   if (config.isMobile()) {
     Log.error(`Test isolates aren't supported for ${config.targetOS}`)
+    process.exit(1)
+  }
+  if (
+    !spawnSync('tar', ['--version'], {
+      encoding: 'utf8',
+    }).stdout?.includes('GNU tar')
+  ) {
+    Log.error('GNU tar is required to create test isolates')
     process.exit(1)
   }
   if (spawnSync('pixz', ['-h'], { stdio: 'ignore' }).error) {
