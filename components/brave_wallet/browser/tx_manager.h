@@ -23,6 +23,7 @@ namespace brave_wallet {
 
 class BlockTracker;
 class KeyringService;
+class TxMeta;
 class TxService;
 
 class TxManager : public TxStateManager::Observer,
@@ -70,7 +71,16 @@ class TxManager : public TxStateManager::Observer,
   // A transaction that has lost its dApp permission is rejected here so it
   // does not linger as pending, regardless of whether
   // TxService::RejectUnapprovedTransactionsWithoutPermission() has run yet.
+  //
+  // Paths that go on to approve the transaction should call
+  // MarkTransactionApproved() instead; this is for paths that only mutate a
+  // transaction without approving it.
   bool RevalidateTransactionForApproval(const std::string& tx_meta_id);
+
+  // Transitions `meta` to Approved, but only if it may still be approved as
+  // determined by RevalidateTransactionForApproval(). Returns false and leaves
+  // `meta` untouched otherwise.
+  [[nodiscard]] bool MarkTransactionApproved(TxMeta& meta);
 
   void CheckIfBlockTrackerShouldRun(
       const std::set<std::string>& new_pending_chain_ids);

@@ -96,6 +96,15 @@ bool TxManager::RevalidateTransactionForApproval(
   return false;
 }
 
+bool TxManager::MarkTransactionApproved(TxMeta& meta) {
+  if (!RevalidateTransactionForApproval(meta.id())) {
+    return false;
+  }
+
+  meta.set_status(mojom::TransactionStatus::Approved);
+  return true;
+}
+
 void TxManager::CheckIfBlockTrackerShouldRun(
     const std::set<std::string>& new_pending_chain_ids) {
   bool locked = keyring_service_->IsLockedSync();

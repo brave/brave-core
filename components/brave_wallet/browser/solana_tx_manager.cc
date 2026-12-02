@@ -344,7 +344,14 @@ void SolanaTxManager::OnGetLatestBlockhash(std::unique_ptr<SolanaTxMeta> meta,
                                            uint64_t last_valid_block_height,
                                            mojom::SolanaProviderError error,
                                            const std::string& error_message) {
-  if (!RevalidateTransactionForApproval(meta->id())) {
+  if (error != mojom::SolanaProviderError::kSuccess) {
+    std::move(callback).Run(
+        false, mojom::ProviderErrorUnion::NewSolanaProviderError(error),
+        error_message);
+    return;
+  }
+
+  if (!MarkTransactionApproved(*meta)) {
     std::move(callback).Run(
         false,
         mojom::ProviderErrorUnion::NewSolanaProviderError(
@@ -353,14 +360,6 @@ void SolanaTxManager::OnGetLatestBlockhash(std::unique_ptr<SolanaTxMeta> meta,
     return;
   }
 
-  if (error != mojom::SolanaProviderError::kSuccess) {
-    std::move(callback).Run(
-        false, mojom::ProviderErrorUnion::NewSolanaProviderError(error),
-        error_message);
-    return;
-  }
-
-  meta->set_status(mojom::TransactionStatus::Approved);
   meta->tx()->message()->set_recent_blockhash(latest_blockhash);
   meta->tx()->message()->set_last_valid_block_height(last_valid_block_height);
   auto signed_transaction = meta->tx()->GetSignedTransactionBytes(
@@ -1305,7 +1304,7 @@ void SolanaTxManager::ProcessSolanaHardwareSignature(
     return;
   }
 
-  if (!RevalidateTransactionForApproval(tx_meta_id)) {
+  if (!MarkTransactionApproved(*meta)) {
     std::move(callback).Run(
         false,
         mojom::ProviderErrorUnion::NewSolanaProviderError(
@@ -1325,7 +1324,6 @@ void SolanaTxManager::ProcessSolanaHardwareSignature(
     return;
   }
 
-  meta->set_status(mojom::TransactionStatus::Approved);
   meta->tx()->set_wired_tx(base::Base64Encode(*transaction_bytes));
 
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {

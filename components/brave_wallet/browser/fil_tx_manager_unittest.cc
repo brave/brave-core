@@ -583,6 +583,63 @@ TEST_F(FilTxManagerUnitTest,
   EXPECT_TRUE(final_meta->tx_hash().empty());
 }
 
+TEST_F(FilTxManagerUnitTest, GetMessageToSignThenProcessHardwareSignature) {
+  // Prove getting the FIL transaction to sign no longer marks it as Approved.
+  // Handing the payload to the device must leave the transaction Unapproved, so
+  // that the signature coming back from the device can still approve it.
+  // Mimics actual hardware flow as from the UI's perspective.
+
+  const auto from_account = FilTestAcc(0);
+  const std::string to_account = "t1lqarsh4nkg545ilaoqdsbtj4uofplt6sto26ziy";
+
+  auto tx_data = mojom::FilTxData::New(
+      "1" /* nonce */, "2" /* gas_premium */, "3" /* gas_fee_cap */,
+      "4" /* gas_limit */, "" /* max_fee */, to_account, "11");
+  const std::string meta_id = AddUnapprovedTransaction(
+      mojom::kFilecoinTestnet, std::move(tx_data), from_account);
+  ASSERT_FALSE(meta_id.empty());
+
+  base::test::TestFuture<const std::optional<std::string>&> message_future;
+  fil_tx_manager()->GetFilTransactionMessageToSign(
+      meta_id, message_future.GetCallback());
+  ASSERT_TRUE(message_future.Get().has_value());
+  const std::string json_message = *message_future.Get();
+
+  // The user can still cancel on the device, so the transaction must not be
+  // approved yet.
+  auto tx_meta = fil_tx_manager()->GetTxForTesting(meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
+
+  SetInterceptor(GetNetwork(mojom::kFilecoinTestnet, mojom::CoinType::FIL),
+                 "Filecoin.MpoolPush",
+                 R"({ "id": 1, "jsonrpc": "2.0", "result": {
+        "/": "bafy2bzacea3wsdh6y3a36tb3skempjoxqpuyompjbmfeyf34fi3uy6uue42v4"
+      }
+  })");
+  AddInterceptorResponse("Filecoin.StateSearchMsgLimited",
+                         R"({ "jsonrpc": "2.0", "id": 1, "result": {} })");
+  AddInterceptorResponse("Filecoin.ChainHead",
+                         R"({ "jsonrpc": "2.0", "id": 1, "result": {} })");
+
+  const std::string signed_message = GetSignedMessage(json_message, "data");
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      process_future;
+  fil_tx_manager()->ProcessFilHardwareSignature(
+      meta_id, mojom::FilecoinSignature::New(signed_message),
+      process_future.GetCallback());
+  auto [success, error_union, err_message] = process_future.Take();
+  EXPECT_TRUE(success);
+  ASSERT_TRUE(error_union->is_filecoin_provider_error());
+  EXPECT_EQ(error_union->get_filecoin_provider_error(),
+            mojom::FilecoinProviderError::kSuccess);
+  EXPECT_TRUE(err_message.empty());
+
+  auto final_meta = fil_tx_manager()->GetTxForTesting(meta_id);
+  ASSERT_TRUE(final_meta);
+  EXPECT_EQ(final_meta->status(), mojom::TransactionStatus::Submitted);
+}
+
 TEST_F(FilTxManagerUnitTest, ProcessHardwareSignature) {
   const auto from_account = FilTestAcc(0);
   const std::string to_account = "t1lqarsh4nkg545ilaoqdsbtj4uofplt6sto26ziy";

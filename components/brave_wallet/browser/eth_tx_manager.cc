@@ -570,16 +570,6 @@ void EthTxManager::ProcessEthHardwareSignature(
         l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
     return;
   }
-  if (!RevalidateTransactionForApproval(tx_meta_id)) {
-    // Reject a stale hardware signature for a transaction that was already
-    // rejected/cancelled (or otherwise moved past Unapproved) by the user, or
-    // whose dApp lost permission, while the device signing was still in
-    // flight.
-    std::move(callback).Run(
-        false, mojom::ProviderError::kResourceNotFound,
-        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
-    return;
-  }
   if (!meta->tx()->ProcessVRS(hw_signature->v_bytes, hw_signature->r_bytes,
                               hw_signature->s_bytes)) {
     meta->set_status(mojom::TransactionStatus::Error);
@@ -590,7 +580,12 @@ void EthTxManager::ProcessEthHardwareSignature(
             IDS_BRAVE_WALLET_HARDWARE_PROCESS_TRANSACTION_ERROR));
     return;
   }
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false, mojom::ProviderError::kResourceNotFound,
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(
         false, mojom::ProviderError::kInternalError,
@@ -647,7 +642,7 @@ void EthTxManager::OnGetNextNonce(std::unique_ptr<EthTxMeta> meta,
                                   ApproveTransactionCallback callback,
                                   bool success,
                                   uint256_t nonce) {
-  if (!RevalidateTransactionForApproval(meta->id())) {
+  if (!MarkTransactionApproved(*meta)) {
     std::move(callback).Run(
         false,
         mojom::ProviderErrorUnion::NewProviderError(
@@ -689,7 +684,6 @@ void EthTxManager::OnGetNextNonce(std::unique_ptr<EthTxMeta> meta,
   }
 
   keyring_service().SignTransactionByDefaultKeyring(meta->from(), meta->tx());
-  meta->set_status(mojom::TransactionStatus::Approved);
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(
         false,
