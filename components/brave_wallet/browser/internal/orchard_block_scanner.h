@@ -17,6 +17,7 @@
 #include "base/types/optional_ref.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_block_scanner.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_decoded_blocks_bundle.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "brave/components/services/brave_wallet/public/mojom/zcash_decoder.mojom.h"
 
@@ -48,6 +49,9 @@ class OrchardBlockScanner {
     std::vector<OrchardNoteSpend> found_spends;
     // Decoded blocks bundle to be inserted in the shard tree.
     std::unique_ptr<orchard::OrchardDecodedBlocksBundle> scanned_blocks;
+    // Instead of `scanned_blocks` when decoded by the wasm core: the
+    // commitments to insert into the shard tree through the core.
+    mojom::ZCashCoreTreeInsertRequestPtr core_insert_request;
     // Latest scanned block height.
     uint32_t latest_scanned_block_id;
     // Latest scanned block hash.
@@ -68,6 +72,20 @@ class OrchardBlockScanner {
 
   explicit OrchardBlockScanner(const OrchardFullViewKey& full_view_key);
   virtual ~OrchardBlockScanner();
+
+  // Wasm core decoding: the request decoding `pool`'s actions of `blocks`,
+  // or null if the blocks are malformed.
+  static mojom::ZCashCoreDecodeRequestPtr MakeCoreDecodeRequest(
+      const OrchardFullViewKey& full_view_key,
+      const OrchardTreeState& tree_state,
+      const std::vector<zcash::mojom::CompactBlockPtr>& blocks,
+      OrchardPool pool);
+  // Builds the pool result from the core's decode result.
+  static base::expected<PoolResult, ErrorCode> PoolResultFromCore(
+      const mojom::ZCashCoreDecodeResult& decoded,
+      const OrchardTreeState& tree_state,
+      const std::vector<zcash::mojom::CompactBlockPtr>& blocks,
+      OrchardPool pool);
 
   // Scans blocks to find incoming notes related to fvk.
   // Also checks whether existing notes were spent.

@@ -8,8 +8,10 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/logging.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/task/thread_pool.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_scan_blocks_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_verify_chain_state_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_wallet_service.h"
@@ -26,9 +28,20 @@ int GetCode(ZCashShieldSyncService::ErrorCode error) {
 
 }  // namespace
 
+struct ZCashShieldSyncService::OrchardBlockScannerProxy::CoreScan {
+  OrchardTreeState tree_state;
+  std::optional<OrchardTreeState> ironwood_tree_state;
+  std::vector<zcash::mojom::CompactBlockPtr> blocks;
+  base::OnceCallback<void(base::expected<OrchardBlockScanner::Result,
+                                         OrchardBlockScanner::ErrorCode>)>
+      callback;
+  OrchardBlockScanner::Result result;
+};
+
 ZCashShieldSyncService::OrchardBlockScannerProxy::OrchardBlockScannerProxy(
-    OrchardFullViewKey full_view_key)
-    : full_view_key_(full_view_key) {
+    OrchardFullViewKey full_view_key,
+    ZCashCoreClient* core_client)
+    : full_view_key_(full_view_key), core_client_(core_client) {
   task_runner_ = base::ThreadPool::CreateTaskRunner(
       {base::MayBlock(), base::TaskPriority::BEST_EFFORT});
 }
@@ -56,12 +69,79 @@ void ZCashShieldSyncService::OrchardBlockScannerProxy::ScanBlocks(
     base::OnceCallback<void(base::expected<OrchardBlockScanner::Result,
                                            OrchardBlockScanner::ErrorCode>)>
         callback) {
+  if (core_client_) {
+    if (blocks.empty()) {
+      std::move(callback).Run(
+          base::unexpected(OrchardBlockScanner::ErrorCode::kInputError));
+      return;
+    }
+    auto scan = std::make_unique<CoreScan>();
+    scan->tree_state = std::move(tree_state);
+    if (IsZCashIronwoodEnabled()) {
+      scan->ironwood_tree_state = std::move(ironwood_tree_state);
+    }
+    scan->blocks = std::move(blocks);
+    scan->callback = std::move(callback);
+    DecodeWithCore(std::move(scan), OrchardPool::kOrchard);
+    return;
+  }
   task_runner_->PostTaskAndReplyWithResult(
       FROM_HERE,
       base::BindOnce(&OrchardBlockScannerProxy::ScanBlocksInBackground,
                      full_view_key_, std::move(tree_state),
                      std::move(ironwood_tree_state), std::move(blocks)),
       std::move(callback));
+}
+
+void ZCashShieldSyncService::OrchardBlockScannerProxy::DecodeWithCore(
+    std::unique_ptr<CoreScan> scan,
+    OrchardPool pool) {
+  const auto& tree_state = pool == OrchardPool::kIronwood
+                               ? *scan->ironwood_tree_state
+                               : scan->tree_state;
+  auto request = OrchardBlockScanner::MakeCoreDecodeRequest(
+      full_view_key_, tree_state, scan->blocks, pool);
+  if (!request) {
+    std::move(scan->callback)
+        .Run(base::unexpected(OrchardBlockScanner::ErrorCode::kInputError));
+    return;
+  }
+  core_client_->DecodeActions(
+      std::move(request),
+      base::BindOnce(&OrchardBlockScannerProxy::OnCoreDecoded,
+                     weak_ptr_factory_.GetWeakPtr(), std::move(scan), pool));
+}
+
+void ZCashShieldSyncService::OrchardBlockScannerProxy::OnCoreDecoded(
+    std::unique_ptr<CoreScan> scan,
+    OrchardPool pool,
+    mojom::ZCashCoreDecodeResultPtr result,
+    const std::optional<std::string>& error) {
+  if (!result) {
+    LOG(ERROR) << "ZCash core decoding failed: " << error.value_or("");
+    std::move(scan->callback)
+        .Run(base::unexpected(OrchardBlockScanner::ErrorCode::kDecoderError));
+    return;
+  }
+  const auto& tree_state = pool == OrchardPool::kIronwood
+                               ? *scan->ironwood_tree_state
+                               : scan->tree_state;
+  auto pool_result = OrchardBlockScanner::PoolResultFromCore(
+      *result, tree_state, scan->blocks, pool);
+  if (!pool_result.has_value()) {
+    std::move(scan->callback).Run(base::unexpected(pool_result.error()));
+    return;
+  }
+  if (pool == OrchardPool::kOrchard) {
+    scan->result.orchard = std::move(*pool_result);
+    if (scan->ironwood_tree_state) {
+      DecodeWithCore(std::move(scan), OrchardPool::kIronwood);
+      return;
+    }
+  } else {
+    scan->result.ironwood = std::move(*pool_result);
+  }
+  std::move(scan->callback).Run(std::move(scan->result));
 }
 
 ZCashShieldSyncService::ZCashShieldSyncService(
@@ -74,7 +154,8 @@ ZCashShieldSyncService::ZCashShieldSyncService(
       context_(std::move(context)),
       account_birthday_(account_birthday.Clone()),
       observer_(std::move(observer)) {
-  block_scanner_ = std::make_unique<OrchardBlockScannerProxy>(fvk);
+  block_scanner_ = std::make_unique<OrchardBlockScannerProxy>(
+      fvk, zcash_wallet_service.zcash_core_client());
 }
 
 ZCashShieldSyncService::~ZCashShieldSyncService() = default;

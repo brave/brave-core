@@ -19,6 +19,7 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_tree_runner.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_ironwood_to_ironwood_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_ironwood_to_transparent_transaction_task.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_orchard_to_ironwood_transaction_task.h"
@@ -65,7 +66,22 @@ void ZCashWalletService::SetupSyncState(
 void ZCashWalletService::SetupZCashCore(
     std::unique_ptr<ZCashCoreLauncher> launcher) {
   CHECK(!zcash_core_client_);
+  CHECK(sync_state_);
   zcash_core_client_ = std::make_unique<ZCashCoreClient>(std::move(launcher));
+  zcash_core_client_->SetShardStoreBinder(base::BindRepeating(
+      [](OrchardSyncState::SequenceBound* sync_state,
+         mojo::PendingReceiver<mojom::ZCashShardStore> receiver) {
+        sync_state->AsyncCall(&OrchardSyncState::BindShardStore)
+            .WithArgs(std::move(receiver));
+      },
+      base::Unretained(&sync_state_)));
+  core_tree_runner_ =
+      std::make_unique<ZCashCoreTreeRunner>(*zcash_core_client_, sync_state_);
+}
+
+void ZCashWalletService::DisableCoreTreeOperationsForTesting() {
+  CHECK_IS_TEST();
+  core_tree_runner_.reset();
 }
 
 void ZCashWalletService::GetBalance(mojom::AccountIdPtr account_id,
@@ -1475,13 +1491,19 @@ void ZCashWalletService::OnGetTreeStateForResetSyncStateToIronwoodActivation(
     return;
   }
 
+  auto on_rewind = base::BindOnce(
+      &ZCashWalletService::OnRewindForResetSyncStateToIronwoodActivation,
+      ironwood_rewind_weak_ptr_factory_.GetWeakPtr(), account_id.Clone(),
+      persist_flag_on_success, std::move(callback));
+  if (core_tree_runner_) {
+    core_tree_runner_->Rewind(account_id.Clone(), rewind_height, *reverted_hash,
+                              std::move(on_rewind));
+    return;
+  }
   sync_state()
       .AsyncCall(&OrchardSyncState::Rewind)
       .WithArgs(account_id.Clone(), rewind_height, *reverted_hash)
-      .Then(base::BindOnce(
-          &ZCashWalletService::OnRewindForResetSyncStateToIronwoodActivation,
-          ironwood_rewind_weak_ptr_factory_.GetWeakPtr(), account_id.Clone(),
-          persist_flag_on_success, std::move(callback)));
+      .Then(std::move(on_rewind));
 }
 
 void ZCashWalletService::OnRewindForResetSyncStateToIronwoodActivation(
@@ -1617,8 +1639,10 @@ ZCashActionContext ZCashWalletService::CreateActionContext(
     internal_addr = keyring_service_->GetOrchardRawBytes(
         account_id, mojom::ZCashKeyId::New(account_id->account_index, 1, 0));
   }
-  return ZCashActionContext(*zcash_rpc_, internal_addr, sync_state(),
-                            account_id.Clone());
+  ZCashActionContext context(*zcash_rpc_, internal_addr, sync_state(),
+                             account_id.Clone());
+  context.core_tree_runner = core_tree_runner_.get();
+  return context;
 }
 
 base::PassKey<ZCashWalletService>

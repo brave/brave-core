@@ -8,6 +8,7 @@
 
 #include <string>
 
+#include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_sync_state.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
@@ -16,6 +17,7 @@
 
 namespace brave_wallet {
 
+class ZCashCoreTreeRunner;
 class ZCashRpc;
 
 // Basic context required by most orchard-related operations.
@@ -35,6 +37,8 @@ struct ZCashActionContext {
   ZCashActionContext(ZCashActionContext&&);
   mojom::AccountIdPtr account_id;
   std::string chain_id;
+  // Set when the wasm ZCash core runs shard tree operations.
+  raw_ptr<ZCashCoreTreeRunner> core_tree_runner = nullptr;
 };
 
 }  // namespace brave_wallet

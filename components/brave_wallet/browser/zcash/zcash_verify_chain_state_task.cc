@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "base/check.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_tree_runner.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_wallet_service.h"
 
 namespace brave_wallet {
@@ -279,11 +280,18 @@ void ZCashVerifyChainStateTask::Rewind() {
     return;
   }
   // Reorg database so records related to removed blocks are wiped out
+  auto on_rewind = base::BindOnce(&ZCashVerifyChainStateTask::OnRewindResult,
+                                  weak_ptr_factory_.GetWeakPtr());
+  if (context_->core_tree_runner) {
+    context_->core_tree_runner->Rewind(context_->account_id.Clone(),
+                                       rewind_block_heght_.value(),
+                                       *reverted_hex, std::move(on_rewind));
+    return;
+  }
   context_->sync_state->AsyncCall(&OrchardSyncState::Rewind)
       .WithArgs(context_->account_id.Clone(), rewind_block_heght_.value(),
                 *reverted_hex)
-      .Then(base::BindOnce(&ZCashVerifyChainStateTask::OnRewindResult,
-                           weak_ptr_factory_.GetWeakPtr()));
+      .Then(std::move(on_rewind));
 }
 
 void ZCashVerifyChainStateTask::OnRewindResult(

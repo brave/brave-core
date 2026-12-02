@@ -36,6 +36,7 @@ namespace brave_wallet {
 
 class ZCashCoreClient;
 class ZCashCoreLauncher;
+class ZCashCoreTreeRunner;
 
 class OrchardSyncState;
 class ZCashAutoSyncManager;
@@ -92,6 +93,15 @@ class ZCashWalletService : public mojom::ZCashWalletService,
   void SetupZCashCore(std::unique_ptr<ZCashCoreLauncher> launcher);
   // Null unless SetupZCashCore() was called.
   ZCashCoreClient* zcash_core_client() { return zcash_core_client_.get(); }
+  // Keeps shard tree operations in this process while the rest goes through
+  // the core. Tests only, for cores that do not implement the tree.
+  void DisableCoreTreeOperationsForTesting();
+  ZCashCoreTreeRunner* core_tree_runner_for_testing() {
+    return core_tree_runner_.get();
+  }
+  OrchardSyncState::SequenceBound& sync_state_for_testing() {
+    return sync_state_;
+  }
 
   void Bind(mojo::PendingReceiver<mojom::ZCashWalletService> receiver);
 
@@ -481,6 +491,8 @@ class ZCashWalletService : public mojom::ZCashWalletService,
       resolve_transaction_status_tasks_;
 
   OrchardSyncState::SequenceBound sync_state_;
+  // Uses `zcash_core_client_` and `sync_state_`, so declared after both.
+  std::unique_ptr<ZCashCoreTreeRunner> core_tree_runner_;
   TaskContainer<ZCashCreateOrchardToTransparentTransactionTask>
       create_orchard_to_transparent_transaction_tasks_;
   TaskContainer<ZCashCreateTransparentToIronwoodTransactionTask>

@@ -850,6 +850,9 @@ class ZCashWalletServiceTxBuilderTest
       core_ = std::make_unique<InProcessZCashCoreForTesting>(
           kRustTxBuilderRandomSeed);
       zcash_wallet_service_->SetupZCashCore(core_->CreateLauncher());
+      // The in-process core has no shard tree; see ZCashShardStoreImpl and
+      // the zcash-core browser tests for that part.
+      zcash_wallet_service_->DisableCoreTreeOperationsForTesting();
     }
   }
 

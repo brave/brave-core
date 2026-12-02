@@ -20,6 +20,7 @@
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_converters.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_tree_runner.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
@@ -222,12 +223,20 @@ void ZCashCompleteTransactionTask::CalculateWitness(OrchardPool pool) {
     ScheduleWorkOnTask();
     return;
   }
+  auto on_witness =
+      base::BindOnce(&ZCashCompleteTransactionTask::OnCalculateWitness,
+                     weak_ptr_factory_.GetWeakPtr(), pool);
+  if (context_.core_tree_runner) {
+    context_.core_tree_runner->CalculateWitness(
+        pool, context_.account_id.Clone(), shielded->inputs,
+        shielded->anchor_block_height.value(), std::move(on_witness));
+    return;
+  }
   context_.sync_state
       ->AsyncCall(&OrchardSyncState::CalculateWitnessForCheckpoint)
       .WithArgs(pool, context_.account_id.Clone(), shielded->inputs,
                 shielded->anchor_block_height.value())
-      .Then(base::BindOnce(&ZCashCompleteTransactionTask::OnCalculateWitness,
-                           weak_ptr_factory_.GetWeakPtr(), pool));
+      .Then(std::move(on_witness));
 }
 
 void ZCashCompleteTransactionTask::OnCalculateWitness(

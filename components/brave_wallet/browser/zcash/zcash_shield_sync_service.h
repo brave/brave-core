@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "base/gtest_prod_util.h"
+#include "base/memory/raw_ptr.h"
 #include "base/numerics/checked_math.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_block_scanner.h"
@@ -19,6 +20,8 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_action_context.h"
 
 namespace brave_wallet {
+
+class ZCashCoreClient;
 
 class OrchardStorage;
 class ZCashScanBlocksTask;
@@ -73,7 +76,9 @@ class ZCashShieldSyncService {
 
   class OrchardBlockScannerProxy {
    public:
-    explicit OrchardBlockScannerProxy(OrchardFullViewKey full_view_key);
+    // With `core_client` blocks are decoded by the wasm core.
+    explicit OrchardBlockScannerProxy(OrchardFullViewKey full_view_key,
+                                      ZCashCoreClient* core_client = nullptr);
     virtual ~OrchardBlockScannerProxy();
     virtual void ScanBlocks(
         OrchardTreeState tree_state,
@@ -90,7 +95,15 @@ class ZCashShieldSyncService {
                            OrchardTreeState tree_state,
                            std::optional<OrchardTreeState> ironwood_tree_state,
                            std::vector<zcash::mojom::CompactBlockPtr> blocks);
+    struct CoreScan;
+    void DecodeWithCore(std::unique_ptr<CoreScan> scan, OrchardPool pool);
+    void OnCoreDecoded(std::unique_ptr<CoreScan> scan,
+                       OrchardPool pool,
+                       mojom::ZCashCoreDecodeResultPtr result,
+                       const std::optional<std::string>& error);
+
     OrchardFullViewKey full_view_key_;
+    raw_ptr<ZCashCoreClient> core_client_;
     scoped_refptr<base::TaskRunner> task_runner_;
 
     base::WeakPtrFactory<OrchardBlockScannerProxy> weak_ptr_factory_{this};

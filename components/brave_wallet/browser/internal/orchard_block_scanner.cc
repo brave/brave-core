@@ -5,6 +5,8 @@
 
 #include "brave/components/brave_wallet/browser/internal/orchard_block_scanner.h"
 
+#include "base/containers/span.h"
+#include "base/containers/to_vector.h"
 #include "base/threading/thread_restrictions.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_block_decoder.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_decoded_blocks_bundle.h"
@@ -92,6 +94,90 @@ OrchardBlockScanner::OrchardBlockScanner(const OrchardFullViewKey& fvk)
     : fvk_(fvk) {}
 
 OrchardBlockScanner::~OrchardBlockScanner() = default;
+
+// static
+mojom::ZCashCoreDecodeRequestPtr OrchardBlockScanner::MakeCoreDecodeRequest(
+    const OrchardFullViewKey& full_view_key,
+    const OrchardTreeState& tree_state,
+    const std::vector<zcash::mojom::CompactBlockPtr>& blocks,
+    OrchardPool pool) {
+  auto request = mojom::ZCashCoreDecodeRequest::New();
+  request->pool = pool == OrchardPool::kIronwood
+                      ? mojom::ZCashCorePool::kIronwood
+                      : mojom::ZCashCorePool::kOrchard;
+  request->fvk = base::ToVector(full_view_key);
+  request->tree_size = tree_state.tree_size;
+  for (const auto& block : blocks) {
+    const size_t block_start = request->actions.size();
+    for (const auto& tx : block->vtx) {
+      const auto& actions = pool == OrchardPool::kIronwood
+                                ? tx->ironwood_actions
+                                : tx->orchard_actions;
+      for (const auto& action : actions) {
+        if (action->nullifier.size() != kOrchardNullifierSize ||
+            action->cmx.size() != kOrchardCmxSize ||
+            action->ephemeral_key.size() != kOrchardEphemeralKeySize ||
+            action->ciphertext.size() != kOrchardCipherTextSize) {
+          return nullptr;
+        }
+        request->actions.push_back(mojom::ZCashCoreCompactAction::New(
+            action->nullifier, action->ephemeral_key, action->cmx,
+            action->ciphertext, block->height,
+            /*is_block_last_action=*/false));
+      }
+    }
+    // The last commitment of a block becomes a checkpoint.
+    if (request->actions.size() > block_start) {
+      request->actions.back()->is_block_last_action = true;
+    }
+  }
+  return request;
+}
+
+// static
+base::expected<OrchardBlockScanner::PoolResult, OrchardBlockScanner::ErrorCode>
+OrchardBlockScanner::PoolResultFromCore(
+    const mojom::ZCashCoreDecodeResult& decoded,
+    const OrchardTreeState& tree_state,
+    const std::vector<zcash::mojom::CompactBlockPtr>& blocks,
+    OrchardPool pool) {
+  if (blocks.empty()) {
+    return base::unexpected(ErrorCode::kInputError);
+  }
+  std::vector<OrchardNote> notes;
+  for (const auto& decoded_note : decoded.notes) {
+    OrchardNote note;
+    if (decoded_note->addr.size() != note.addr.size() ||
+        decoded_note->nullifier.size() != note.nullifier.size() ||
+        decoded_note->rho.size() != note.rho.size() ||
+        decoded_note->rseed.size() != note.seed.size()) {
+      return base::unexpected(ErrorCode::kDiscoveredNotesError);
+    }
+    base::span(note.addr).copy_from(decoded_note->addr);
+    base::span(note.nullifier).copy_from(decoded_note->nullifier);
+    base::span(note.rho).copy_from(decoded_note->rho);
+    base::span(note.seed).copy_from(decoded_note->rseed);
+    note.block_id = decoded_note->block_height;
+    note.amount = decoded_note->value;
+    note.orchard_commitment_tree_position =
+        decoded_note->commitment_tree_position;
+    notes.push_back(std::move(note));
+  }
+  auto spends = CollectSpends(blocks, pool);
+  if (!spends) {
+    return base::unexpected(ErrorCode::kInputError);
+  }
+  PoolResult result(std::move(notes), std::move(*spends), nullptr,
+                    blocks.back()->height, ToHex(blocks.back()->hash));
+  auto insert = mojom::ZCashCoreTreeInsertRequest::New();
+  insert->frontier = tree_state.frontier;
+  insert->start_position = tree_state.tree_size;
+  for (const auto& commitment : decoded.commitments) {
+    insert->commitments.push_back(commitment.Clone());
+  }
+  result.core_insert_request = std::move(insert);
+  return result;
+}
 
 base::expected<OrchardBlockScanner::Result, OrchardBlockScanner::ErrorCode>
 OrchardBlockScanner::ScanBlocks(

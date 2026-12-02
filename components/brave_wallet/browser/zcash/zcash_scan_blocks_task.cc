@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_tree_runner.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_wallet_service.h"
 
 namespace brave_wallet {
@@ -199,11 +200,18 @@ void ZCashScanBlocksTask::MaybeInsertResult() {
       return;
     }
     inserting_in_progress_ = true;
+    auto on_inserted =
+        base::BindOnce(&ZCashScanBlocksTask::OnResultInserted,
+                       weak_ptr_factory_.GetWeakPtr(), front_task.scan_range());
+    if (context_->core_tree_runner) {
+      context_->core_tree_runner->ApplyScanResults(context_->account_id.Clone(),
+                                                   front_task.TakeResult(),
+                                                   std::move(on_inserted));
+      return;
+    }
     context_->sync_state->AsyncCall(&OrchardSyncState::ApplyScanResults)
         .WithArgs(context_->account_id.Clone(), front_task.TakeResult())
-        .Then(base::BindOnce(&ZCashScanBlocksTask::OnResultInserted,
-                             weak_ptr_factory_.GetWeakPtr(),
-                             front_task.scan_range()));
+        .Then(std::move(on_inserted));
   }
 }
 
