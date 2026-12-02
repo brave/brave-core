@@ -1,8 +1,8 @@
 diff --git a/components/tabs/impl/tab_strip_collection.cc b/components/tabs/impl/tab_strip_collection.cc
-index 03d241b1655eb84d7370adb69298ade1099894df..7c2b8aab2e56236495d51b37f72f4fa79e278b78 100644
+index 45642d7cc5b1b9a522003aea85e4414142e33d4c..7990b615825c74d6053ac8f731fdc8a353237d3a 100644
 --- a/components/tabs/impl/tab_strip_collection.cc
 +++ b/components/tabs/impl/tab_strip_collection.cc
-@@ -323,6 +323,9 @@ ScopedTab TabStripCollection::RemoveTab(TabInterface* tab,
+@@ -332,6 +332,9 @@ ScopedTab TabStripCollection::RemoveTab(TabInterface* tab,
    // If it is the only tab in the group remove the collection.
    if (parent_collection != unpinned_collection_ &&
        parent_collection != pinned_collection_ &&
@@ -10,9 +10,9 @@ index 03d241b1655eb84d7370adb69298ade1099894df..7c2b8aab2e56236495d51b37f72f4fa7
 +      parent_collection->type() != TabCollection::Type::TREE_NODE &&
 +#endif  // BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
        parent_collection->TabCountRecursive() == 1) {
-     RemoveTabCollectionImpl(parent_collection);
-     return parent_collection->MaybeRemoveTab(tab);
-@@ -342,6 +345,17 @@ ScopedTab TabStripCollection::RemoveTab(TabInterface* tab,
+     std::unique_ptr<TabCollection> removed_collection =
+         RemoveTabCollectionImpl(parent_collection);
+@@ -354,6 +357,17 @@ ScopedTab TabStripCollection::RemoveTab(TabInterface* tab,
            removed_tab->GetHandle()}},
        nullptr, remove_for_detach);
  

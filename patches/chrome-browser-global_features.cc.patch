@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/global_features.cc b/chrome/browser/global_features.cc
-index aad03374f70a72672bcc39762a919c305c78acc5..a2055bcc8344ce93cb02f5408e51303de6945224 100644
+index 5daf70a51c7986b3c4d69027306cf08706f2f26f..4dd93f7c65a5b50e39c2ccc5b6b89b17d44cbafc 100644
 --- a/chrome/browser/global_features.cc
 +++ b/chrome/browser/global_features.cc
 @@ -11,6 +11,7 @@
@@ -10,11 +10,11 @@ index aad03374f70a72672bcc39762a919c305c78acc5..a2055bcc8344ce93cb02f5408e51303d
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
-@@ -279,6 +280,7 @@ void GlobalFeatures::PostBrowserProcessInitCore() {
+@@ -280,6 +281,7 @@ void GlobalFeatures::PostBrowserProcessInitCore() {
  }
  
  void GlobalFeatures::Init() {
 +  brave_global_features_ = std::make_unique<BraveGlobalFeatures>();
    global_browser_collection_ = CreateGlobalBrowserCollection();
- }
  
+ #if !BUILDFLAG(IS_ANDROID)

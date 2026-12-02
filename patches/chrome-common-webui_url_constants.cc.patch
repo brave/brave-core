@@ -1,5 +1,5 @@
 diff --git a/chrome/common/webui_url_constants.cc b/chrome/common/webui_url_constants.cc
-index 9a196abd0adea59380ea0ef52146a146410fc829..5c676dd813f96366d23a9dc4904cb2855a8205f1 100644
+index 81d242a5ca60fa531119a16b3875e34e98479842..15049d826c967af1eea6f6b202b187e028ca28e9 100644
 --- a/chrome/common/webui_url_constants.cc
 +++ b/chrome/common/webui_url_constants.cc
 @@ -8,6 +8,8 @@
@@ -10,8 +10,8 @@ index 9a196abd0adea59380ea0ef52146a146410fc829..5c676dd813f96366d23a9dc4904cb285
 +#include "brave/components/constants/webui_url_constants.h"
  #include "build/build_config.h"
  #include "components/commerce/core/commerce_constants.h"
- #include "components/history_clusters/history_clusters_internals/webui/url_constants.h"
-@@ -23,6 +25,10 @@
+ #include "components/optimization_guide/optimization_guide_internals/webui/url_constants.h"
+@@ -22,6 +24,10 @@
  #include "ash/constants/webui_url_constants.h"
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
@@ -22,7 +22,7 @@ index 9a196abd0adea59380ea0ef52146a146410fc829..5c676dd813f96366d23a9dc4904cb285
  namespace chrome {
  
  // Note: Add hosts to `ChromeURLHosts()` at the bottom of this file to be listed
-@@ -252,6 +258,18 @@ base::span<const base::cstring_view> ChromeURLHosts() {
+@@ -250,6 +256,18 @@ base::span<const base::cstring_view> ChromeURLHosts() {
        kChromeUIOrganizerPanelHost,
        kChromeUIWebuiBrowserHost,
  #endif  // !BUILDFLAG(IS_ANDROID)
