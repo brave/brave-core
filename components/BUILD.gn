@@ -118,6 +118,7 @@ test("brave_components_unittests") {
   if (enable_brave_vpn_v2_apps) {
     deps += [
       "//brave/components/brave_vpn/app/v2/agent:unit_tests",
+      "//brave/components/brave_vpn/app/v2/helper:unit_tests",
       "//brave/components/brave_vpn/app/v2/shared:unit_tests",
       "//brave/components/brave_vpn/browser/v2/agent:unit_tests",
     ]
