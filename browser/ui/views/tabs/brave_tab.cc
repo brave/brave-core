@@ -79,11 +79,13 @@ namespace {
 
 constexpr int kSmallAccentSize = 16;
 
-// The duplicate highlight: a light that circles the tab outline. It's quicker
-// on vertical tabs.
-constexpr int kDuplicateHighlightLaps = 2;
+// The duplicate highlight: a light that circles the tab outline at the same
+// speed on horizontal and vertical tabs. It lasts two laps on horizontal tabs,
+// and ends sooner on vertical tabs, fading out part way through the second.
+constexpr base::TimeDelta kDuplicateHighlightLapDuration =
+    base::Milliseconds(800);
 constexpr base::TimeDelta kDuplicateHighlightHorizontalDuration =
-    base::Milliseconds(1600);
+    kDuplicateHighlightLapDuration * 2;
 constexpr base::TimeDelta kDuplicateHighlightVerticalDuration =
     base::Seconds(1);
 constexpr float kDuplicateHighlightThickness = 1.5f;
@@ -396,7 +398,8 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
   // The head of the light travels around the outline at a constant speed,
   // followed by a tail that fades to nothing. The envelope softens its start
   // and end. Segments are ordered from the head to the end of the tail.
-  const double laps = value * kDuplicateHighlightLaps;
+  const double laps =
+      value * duration_ms / kDuplicateHighlightLapDuration.InMillisecondsF();
   const float head = length * static_cast<float>(laps - std::floor(laps));
   const float tail_length = length * kDuplicateHighlightTailFraction;
 
