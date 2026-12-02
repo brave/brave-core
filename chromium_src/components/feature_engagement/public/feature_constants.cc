@@ -14,7 +14,6 @@ BASE_FEATURE(kIPHBraveShieldsInPageInfoFeature,
              "IPH_BraveShieldsInPageInfo",
              base::FEATURE_ENABLED_BY_DEFAULT);
 BASE_FEATURE(kIPHBraveDuplicateTabHighlightFeature,
-             "IPH_BraveDuplicateTabHighlight",
              base::FEATURE_ENABLED_BY_DEFAULT);
 #endif
 

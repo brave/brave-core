@@ -20,7 +20,7 @@
   DEFINE_VARIATION_PARAM(kIPHBraveShieldsInPageInfoFeature,     \
                          "IPH_BraveShieldsInPageInfo");         \
   DEFINE_VARIATION_PARAM(kIPHBraveDuplicateTabHighlightFeature, \
-                         "IPH_BraveDuplicateTabHighlight");
+                         "IPHBraveDuplicateTabHighlightFeature");
 #else
 #define BRAVE_FEATURE_ENGAGEMENT_VARIATION_PARAMS
 #endif
