@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/android/extensions/brave_extensions_settings_bridge.h"
+#include "brave/browser/ui/android/extensions/extensions_settings_bridge.h"
 
 #include <algorithm>
 
@@ -32,7 +32,7 @@
 #include "ui/gfx/image/image.h"
 
 // Must come after all headers that specialize FromJniType() / ToJniType().
-#include "brave/browser/ui/android/extensions/jni_headers/BraveExtensionsSettingsBridge_jni.h"
+#include "brave/browser/ui/android/extensions/jni_headers/ExtensionsSettingsBridge_jni.h"
 
 using base::android::JavaRef;
 using base::android::ScopedJavaGlobalRef;
@@ -55,7 +55,7 @@ void OnIconLoaded(ScopedJavaGlobalRef<jobject> callback,
 
 }  // namespace
 
-BraveExtensionsSettingsBridge::BraveExtensionsSettingsBridge(
+ExtensionsSettingsBridge::ExtensionsSettingsBridge(
     const JavaRef<jobject>& java_object,
     Profile* profile)
     : java_object_(java_object), profile_(profile) {
@@ -64,14 +64,14 @@ BraveExtensionsSettingsBridge::BraveExtensionsSettingsBridge(
   pref_change_registrar_.Init(profile_->GetPrefs());
   pref_change_registrar_.Add(
       pref_names::kPinnedExtensions,
-      base::BindRepeating(&BraveExtensionsSettingsBridge::PostChanged,
+      base::BindRepeating(&ExtensionsSettingsBridge::PostChanged,
                           base::Unretained(this)));
 }
 
-BraveExtensionsSettingsBridge::~BraveExtensionsSettingsBridge() = default;
+ExtensionsSettingsBridge::~ExtensionsSettingsBridge() = default;
 
 std::vector<ScopedJavaLocalRef<jobject>>
-BraveExtensionsSettingsBridge::GetExtensions(JNIEnv* env) {
+ExtensionsSettingsBridge::GetExtensions(JNIEnv* env) {
   std::vector<ScopedJavaLocalRef<jobject>> java_extensions;
   if (!registry_observation_.IsObserving()) {
     return java_extensions;
@@ -97,10 +97,10 @@ BraveExtensionsSettingsBridge::GetExtensions(JNIEnv* env) {
   return java_extensions;
 }
 
-void BraveExtensionsSettingsBridge::LoadIcon(JNIEnv* env,
-                                             const ExtensionId& extension_id,
-                                             int32_t size_px,
-                                             const JavaRef<jobject>& callback) {
+void ExtensionsSettingsBridge::LoadIcon(JNIEnv* env,
+                                        const ExtensionId& extension_id,
+                                        int32_t size_px,
+                                        const JavaRef<jobject>& callback) {
   const Extension* extension =
       registry_observation_.IsObserving()
           ? ExtensionRegistry::Get(profile_)->GetInstalledExtension(
@@ -120,9 +120,10 @@ void BraveExtensionsSettingsBridge::LoadIcon(JNIEnv* env,
       base::BindOnce(&OnIconLoaded, ScopedJavaGlobalRef<jobject>(callback)));
 }
 
-bool BraveExtensionsSettingsBridge::SetEnabled(JNIEnv* env,
-                                               const ExtensionId& extension_id,
-                                               bool enabled) {
+bool ExtensionsSettingsBridge::SetEnabled(JNIEnv* env,
+                                          const ExtensionId& extension_id,
+                                          bool enabled) {
+  // The registry has shut down.
   if (!registry_observation_.IsObserving()) {
     return false;
   }
@@ -132,12 +133,15 @@ bool BraveExtensionsSettingsBridge::SetEnabled(JNIEnv* env,
   const Extension* extension = registry->GetExtensionById(
       extension_id, ExtensionRegistry::ENABLED | ExtensionRegistry::DISABLED |
                         ExtensionRegistry::TERMINATED);
+  // Unknown extension.
   if (!extension) {
     return false;
   }
+  // Already in the requested state.
   if (enabled == !is_disabled) {
     return true;
   }
+  // Blocked by policy or a non-user disable reason.
   if (!CanToggle(*extension, !is_disabled)) {
     return false;
   }
@@ -152,40 +156,40 @@ bool BraveExtensionsSettingsBridge::SetEnabled(JNIEnv* env,
   return true;
 }
 
-void BraveExtensionsSettingsBridge::OnExtensionLoaded(
+void ExtensionsSettingsBridge::OnExtensionLoaded(
     content::BrowserContext* browser_context,
     const Extension* extension) {
   PostChanged();
 }
 
-void BraveExtensionsSettingsBridge::OnExtensionUnloaded(
+void ExtensionsSettingsBridge::OnExtensionUnloaded(
     content::BrowserContext* browser_context,
     const Extension* extension,
     UnloadedExtensionReason reason) {
   PostChanged();
 }
 
-void BraveExtensionsSettingsBridge::OnExtensionInstalled(
+void ExtensionsSettingsBridge::OnExtensionInstalled(
     content::BrowserContext* browser_context,
     const Extension* extension,
     bool is_update) {
   PostChanged();
 }
 
-void BraveExtensionsSettingsBridge::OnExtensionUninstalled(
+void ExtensionsSettingsBridge::OnExtensionUninstalled(
     content::BrowserContext* browser_context,
     const Extension* extension,
     UninstallReason reason) {
   PostChanged();
 }
 
-void BraveExtensionsSettingsBridge::OnShutdown(ExtensionRegistry* registry) {
+void ExtensionsSettingsBridge::OnShutdown(ExtensionRegistry* registry) {
   registry_observation_.Reset();
   pref_change_registrar_.RemoveAll();
 }
 
-bool BraveExtensionsSettingsBridge::CanToggle(const Extension& extension,
-                                              bool enabled) const {
+bool ExtensionsSettingsBridge::CanToggle(const Extension& extension,
+                                         bool enabled) const {
   const ManagementPolicy* policy =
       ExtensionSystem::Get(profile_)->management_policy();
   if (!policy->UserMayModifySettings(&extension, nullptr)) {
@@ -200,31 +204,30 @@ bool BraveExtensionsSettingsBridge::CanToggle(const Extension& extension,
          !policy->MustRemainDisabled(&extension, nullptr);
 }
 
-void BraveExtensionsSettingsBridge::PostChanged() {
+void ExtensionsSettingsBridge::PostChanged() {
   if (change_pending_) {
     return;
   }
   change_pending_ = true;
   // The registry may be mid-update while observers run.
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, base::BindOnce(&BraveExtensionsSettingsBridge::NotifyChanged,
+      FROM_HERE, base::BindOnce(&ExtensionsSettingsBridge::NotifyChanged,
                                 weak_factory_.GetWeakPtr()));
 }
 
-void BraveExtensionsSettingsBridge::NotifyChanged() {
+void ExtensionsSettingsBridge::NotifyChanged() {
   change_pending_ = false;
-  Java_BraveExtensionsSettingsBridge_onExtensionsChanged(
+  Java_ExtensionsSettingsBridge_onExtensionsChanged(
       base::android::AttachCurrentThread(), java_object_);
 }
 
-static jni_zero::JniUniquePtr<BraveExtensionsSettingsBridge>
-JNI_BraveExtensionsSettingsBridge_Init(JNIEnv* env,
-                                       const JavaRef<jobject>& java_object,
-                                       Profile* profile) {
-  return jni_zero::MakeUnique<BraveExtensionsSettingsBridge>(java_object,
-                                                             profile);
+static jni_zero::JniUniquePtr<ExtensionsSettingsBridge>
+JNI_ExtensionsSettingsBridge_Init(JNIEnv* env,
+                                  const JavaRef<jobject>& java_object,
+                                  Profile* profile) {
+  return jni_zero::MakeUnique<ExtensionsSettingsBridge>(java_object, profile);
 }
 
 }  // namespace extensions
 
-DEFINE_JNI(BraveExtensionsSettingsBridge)
+DEFINE_JNI(ExtensionsSettingsBridge)

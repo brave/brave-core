@@ -43,10 +43,10 @@ import org.robolectric.annotation.Config;
 
 import org.chromium.base.Callback;
 import org.chromium.base.test.BaseRobolectricTestRunner;
-import org.chromium.brave.browser.extensions.BraveExtensionsSettingsBridge.ExtensionInfo;
-import org.chromium.brave.browser.extensions.BraveExtensionsSettingsBridge.NativeBraveExtensionsSettingsBridge;
-import org.chromium.brave.browser.extensions.BraveExtensionsSettingsBridge.Natives;
-import org.chromium.brave.browser.extensions.BraveExtensionsSettingsBridgeJni;
+import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.ExtensionInfo;
+import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.NativeExtensionsSettingsBridge;
+import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.Natives;
+import org.chromium.brave.browser.extensions.ExtensionsSettingsBridgeJni;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveRewardsNativeWorker;
@@ -70,13 +70,13 @@ public class BraveExtensionsPreferencesTest {
     @Mock private Profile mProfile;
     @Mock private Natives mNatives;
     @Mock private BraveRewardsNativeWorker.Natives mRewardsNatives;
-    @Mock private JniUniquePtr<NativeBraveExtensionsSettingsBridge> mNativePtr;
+    @Mock private JniUniquePtr<NativeExtensionsSettingsBridge> mNativePtr;
 
     private @Nullable FragmentScenario<BraveExtensionsPreferences> mScenario;
 
     @Before
     public void setUp() {
-        BraveExtensionsSettingsBridgeJni.setInstanceForTesting(mNatives);
+        ExtensionsSettingsBridgeJni.setInstanceForTesting(mNatives);
         // Keeps BravePreferenceFragment.onResume() off the Rewards natives.
         BraveRewardsNativeWorkerJni.setInstanceForTesting(mRewardsNatives);
         when(mNatives.init(any(), any())).thenReturn(mNativePtr);

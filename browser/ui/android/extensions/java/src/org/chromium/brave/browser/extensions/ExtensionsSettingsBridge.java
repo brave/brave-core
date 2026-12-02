@@ -26,9 +26,9 @@ import java.util.List;
 /** Lists the installed extensions for Settings > Extensions and toggles them. */
 @NullMarked
 @JNINamespace("extensions")
-public class BraveExtensionsSettingsBridge {
-    @JniType("::extensions::BraveExtensionsSettingsBridge")
-    public interface NativeBraveExtensionsSettingsBridge extends JniTypeToken {}
+public class ExtensionsSettingsBridge {
+    @JniType("::extensions::ExtensionsSettingsBridge")
+    public interface NativeExtensionsSettingsBridge extends JniTypeToken {}
 
     /** Notified when extensions are installed, removed, toggled, pinned or unpinned. */
     public interface Observer {
@@ -59,24 +59,24 @@ public class BraveExtensionsSettingsBridge {
         }
     }
 
-    private final JniUniquePtr<NativeBraveExtensionsSettingsBridge> mNative;
+    private final JniUniquePtr<NativeExtensionsSettingsBridge> mNative;
     private final Observer mObserver;
     private final @Nullable LifetimeAssert mLifetimeAssert = LifetimeAssert.create(this);
     private boolean mDestroyed;
 
-    public BraveExtensionsSettingsBridge(Profile profile, Observer observer) {
+    public ExtensionsSettingsBridge(Profile profile, Observer observer) {
         mObserver = observer;
-        mNative = BraveExtensionsSettingsBridgeJni.get().init(this, profile);
+        mNative = ExtensionsSettingsBridgeJni.get().init(this, profile);
     }
 
     /** Returns the extensions in no particular order. */
     public List<ExtensionInfo> getExtensions() {
-        return BraveExtensionsSettingsBridgeJni.get().getExtensions(mNative);
+        return ExtensionsSettingsBridgeJni.get().getExtensions(mNative);
     }
 
     /** Loads the extension's icon, or null if it has none. May call back synchronously. */
     public void loadIcon(String extensionId, int sizePx, Callback<@Nullable Bitmap> callback) {
-        BraveExtensionsSettingsBridgeJni.get()
+        ExtensionsSettingsBridgeJni.get()
                 .loadIcon(
                         mNative,
                         extensionId,
@@ -88,7 +88,7 @@ public class BraveExtensionsSettingsBridge {
 
     /** Returns false if the extension can't be toggled from settings. */
     public boolean setEnabled(String extensionId, boolean enabled) {
-        return BraveExtensionsSettingsBridgeJni.get().setEnabled(mNative, extensionId, enabled);
+        return ExtensionsSettingsBridgeJni.get().setEnabled(mNative, extensionId, enabled);
     }
 
     public void destroy() {
@@ -105,20 +105,20 @@ public class BraveExtensionsSettingsBridge {
 
     @NativeMethods
     public interface Natives {
-        JniUniquePtr<NativeBraveExtensionsSettingsBridge> init(
-                BraveExtensionsSettingsBridge bridge, @JniType("Profile*") Profile profile);
+        JniUniquePtr<NativeExtensionsSettingsBridge> init(
+                ExtensionsSettingsBridge bridge, @JniType("Profile*") Profile profile);
 
         @JniType("std::vector<base::android::ScopedJavaLocalRef<jobject>>")
-        List<ExtensionInfo> getExtensions(JniPtr<NativeBraveExtensionsSettingsBridge> self);
+        List<ExtensionInfo> getExtensions(JniPtr<NativeExtensionsSettingsBridge> self);
 
         void loadIcon(
-                JniPtr<NativeBraveExtensionsSettingsBridge> self,
+                JniPtr<NativeExtensionsSettingsBridge> self,
                 @JniType("std::string") String extensionId,
                 int sizePx,
                 Callback<@Nullable Bitmap> callback);
 
         boolean setEnabled(
-                JniPtr<NativeBraveExtensionsSettingsBridge> self,
+                JniPtr<NativeExtensionsSettingsBridge> self,
                 @JniType("std::string") String extensionId,
                 boolean enabled);
     }

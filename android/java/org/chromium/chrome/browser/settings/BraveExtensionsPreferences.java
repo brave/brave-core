@@ -18,8 +18,8 @@ import androidx.preference.PreferenceScreen;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.ObservableSuppliers;
 import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
-import org.chromium.brave.browser.extensions.BraveExtensionsSettingsBridge;
-import org.chromium.brave.browser.extensions.BraveExtensionsSettingsBridge.ExtensionInfo;
+import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge;
+import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.ExtensionInfo;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
@@ -37,7 +37,7 @@ import java.util.Map;
 /** Settings > Extensions, phones only. Lists the installed extensions with on/off switches. */
 @NullMarked
 public class BraveExtensionsPreferences extends BravePreferenceFragment
-        implements BraveExtensionsSettingsBridge.Observer {
+        implements ExtensionsSettingsBridge.Observer {
     private static final String PREF_DISCOVER_EXTENSIONS = "discover_extensions";
     private static final String PREF_MANAGE_EXTENSIONS = "manage_extensions";
     @VisibleForTesting static final String PREF_INSTALLED_EXTENSIONS = "installed_extensions";
@@ -47,7 +47,7 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
             ObservableSuppliers.createMonotonic();
     // Kept across updates so icons aren't reloaded each time.
     private final Map<String, BraveExtensionPreference> mExtensionPreferences = new HashMap<>();
-    private @Nullable BraveExtensionsSettingsBridge mBridge;
+    private @Nullable ExtensionsSettingsBridge mBridge;
 
     // Installed extensions aren't indexed, they're only known at runtime.
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
@@ -63,7 +63,7 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
         setOpenUrlOnClick(PREF_DISCOVER_EXTENSIONS, UrlConstants.CHROME_WEBSTORE_URL);
         setOpenUrlOnClick(PREF_MANAGE_EXTENSIONS, UrlConstants.CHROME_EXTENSIONS_URL);
 
-        mBridge = new BraveExtensionsSettingsBridge(getProfile(), this);
+        mBridge = new ExtensionsSettingsBridge(getProfile(), this);
         updateExtensions();
     }
 
@@ -114,7 +114,7 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
 
     private void updateExtensions() {
         PreferenceCategory category = findPreference(PREF_INSTALLED_EXTENSIONS);
-        BraveExtensionsSettingsBridge bridge = mBridge;
+        ExtensionsSettingsBridge bridge = mBridge;
         if (bridge == null || category == null) return;
 
         List<ExtensionInfo> extensions = new ArrayList<>(bridge.getExtensions());
@@ -145,7 +145,7 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
     }
 
     private BraveExtensionPreference createExtensionPreference(
-            BraveExtensionsSettingsBridge bridge, String extensionId) {
+            ExtensionsSettingsBridge bridge, String extensionId) {
         BraveExtensionPreference preference =
                 new BraveExtensionPreference(getPreferenceManager().getContext(), extensionId);
         preference.setKey(EXTENSION_KEY_PREFIX + extensionId);

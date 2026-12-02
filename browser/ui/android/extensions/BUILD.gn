@@ -11,8 +11,8 @@ android_library("java") {
     "java/src/org/chromium/brave/browser/extensions/BraveExtensionPopupBounds.java",
     "java/src/org/chromium/brave/browser/extensions/BraveExtensionPopupSheet.java",
     "java/src/org/chromium/brave/browser/extensions/BraveExtensionsMenuCoordinator.java",
-    "java/src/org/chromium/brave/browser/extensions/BraveExtensionsSettingsBridge.java",
     "java/src/org/chromium/brave/browser/extensions/BraveExtensionsSheetUtils.java",
+    "java/src/org/chromium/brave/browser/extensions/ExtensionsSettingsBridge.java",
   ]
 
   deps = [
@@ -62,18 +62,18 @@ robolectric_library("junit") {
 generate_jni("jni_headers") {
   sources = [
     "java/src/org/chromium/brave/browser/extensions/BraveExtensionPopupBounds.java",
-    "java/src/org/chromium/brave/browser/extensions/BraveExtensionsSettingsBridge.java",
+    "java/src/org/chromium/brave/browser/extensions/ExtensionsSettingsBridge.java",
   ]
 }
 
-# Natives of BraveExtensionPopupBounds and BraveExtensionsSettingsBridge, plus
+# Natives of BraveExtensionPopupBounds and ExtensionsSettingsBridge, plus
 # the hook for the extension_action_popup_contents.cc plaster in rewrite/.
 source_set("chromium_impl") {
   visibility = [ "//brave/browser:core" ]
   sources = [
     "brave_extension_popup_bounds.cc",
-    "brave_extensions_settings_bridge.cc",
-    "brave_extensions_settings_bridge.h",
+    "extensions_settings_bridge.cc",
+    "extensions_settings_bridge.h",
   ]
 
   public_deps = [

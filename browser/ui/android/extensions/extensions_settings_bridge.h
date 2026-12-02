@@ -3,8 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_BRAVE_EXTENSIONS_SETTINGS_BRIDGE_H_
-#define BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_BRAVE_EXTENSIONS_SETTINGS_BRIDGE_H_
+#ifndef BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_EXTENSIONS_SETTINGS_BRIDGE_H_
+#define BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_EXTENSIONS_SETTINGS_BRIDGE_H_
 
 #include <cstdint>
 #include <vector>
@@ -22,24 +22,29 @@ class Profile;
 
 namespace extensions {
 
-// The native counterpart of BraveExtensionsSettingsBridge.java. Lists the
+// The native counterpart of ExtensionsSettingsBridge.java. Lists the
 // installed extensions for Settings > Extensions and toggles them.
-class BraveExtensionsSettingsBridge : public ExtensionRegistryObserver {
+class ExtensionsSettingsBridge : public ExtensionRegistryObserver {
  public:
-  BraveExtensionsSettingsBridge(
-      const base::android::JavaRef<jobject>& java_object,
-      Profile* profile);
-  BraveExtensionsSettingsBridge(const BraveExtensionsSettingsBridge&) = delete;
-  BraveExtensionsSettingsBridge& operator=(
-      const BraveExtensionsSettingsBridge&) = delete;
-  ~BraveExtensionsSettingsBridge() override;
+  ExtensionsSettingsBridge(const base::android::JavaRef<jobject>& java_object,
+                           Profile* profile);
+  ExtensionsSettingsBridge(const ExtensionsSettingsBridge&) = delete;
+  ExtensionsSettingsBridge& operator=(const ExtensionsSettingsBridge&) = delete;
+  ~ExtensionsSettingsBridge() override;
 
+  // Returns the extensions shown in settings, or none once the registry has
+  // shut down.
   std::vector<base::android::ScopedJavaLocalRef<jobject>> GetExtensions(
       JNIEnv* env);
+  // Always runs `callback`, possibly synchronously. The bitmap is null if the
+  // extension is unknown, has no icon, or the conversion runs out of memory.
   void LoadIcon(JNIEnv* env,
                 const ExtensionId& extension_id,
                 int32_t size_px,
                 const base::android::JavaRef<jobject>& callback);
+  // Returns true if the extension is now in the requested state. Returns false
+  // if the registry has shut down, the extension is unknown, or policy or a
+  // non-user disable reason blocks the toggle.
   bool SetEnabled(JNIEnv* env, const ExtensionId& extension_id, bool enabled);
 
   // ExtensionRegistryObserver:
@@ -70,9 +75,9 @@ class BraveExtensionsSettingsBridge : public ExtensionRegistryObserver {
       registry_observation_{this};
   PrefChangeRegistrar pref_change_registrar_;
   raw_ptr<Profile> profile_;
-  base::WeakPtrFactory<BraveExtensionsSettingsBridge> weak_factory_{this};
+  base::WeakPtrFactory<ExtensionsSettingsBridge> weak_factory_{this};
 };
 
 }  // namespace extensions
 
-#endif  // BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_BRAVE_EXTENSIONS_SETTINGS_BRIDGE_H_
+#endif  // BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_EXTENSIONS_SETTINGS_BRIDGE_H_
