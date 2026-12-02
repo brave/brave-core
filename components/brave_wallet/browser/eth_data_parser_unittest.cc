@@ -28,6 +28,7 @@ constexpr char kLiFiDiamond[] = "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE";
 constexpr char kLiFiDiamondZkSync[] =
     "0x341e94069f53234fE6DabeF707aD424830525715";
 constexpr char kSquidRouter[] = "0xce16F69375520ab01377ce7B88f5BA8C48F8D666";
+constexpr char kFilForwarder[] = "0x2B3ef6906429b580b7b2080de5CA893BC282c225";
 
 // Decodes |data| as sent to a contract that is not a swap router.
 std::optional<DecodedTransaction> GetNonSwapTxInfo(
@@ -661,16 +662,37 @@ TEST(EthDataParser, GetTransactionInfoFromFilForward) {
                                "01d15cf6d7364d8b4dab9d90dc5699d1a78cf729c100000"
                                "00000000000000000",  // bytes content
                                &data));
-  auto tx_info = GetNonSwapTxInfo(data);
-  ASSERT_NE(tx_info, std::nullopt);
-  std::tie(tx_type, tx_params, tx_args, swap_info) = std::move(*tx_info);
 
-  EXPECT_EQ(tx_type, mojom::TransactionType::ETHFilForwarderTransfer);
-  EXPECT_FALSE(swap_info);
-  ASSERT_EQ(tx_params.size(), 1UL);
-  ASSERT_EQ(tx_args.size(), 1UL);
-  EXPECT_EQ(tx_params[0], "bytes");
-  EXPECT_EQ(tx_args[0], "0x01d15cf6d7364d8b4dab9d90dc5699d1a78cf729c1");
+  for (const char* chain_id : {mojom::kFilecoinEthereumMainnetChainId,
+                               mojom::kFilecoinEthereumTestnetChainId}) {
+    SCOPED_TRACE(chain_id);
+    auto tx_info = GetTransactionInfoFromData(
+        chain_id, base::ToLowerASCII(kFilForwarder), data);
+    ASSERT_NE(tx_info, std::nullopt);
+    std::tie(tx_type, tx_params, tx_args, swap_info) = std::move(*tx_info);
+
+    EXPECT_EQ(tx_type, mojom::TransactionType::ETHFilForwarderTransfer);
+    EXPECT_FALSE(swap_info);
+    ASSERT_EQ(tx_params.size(), 1UL);
+    ASSERT_EQ(tx_args.size(), 1UL);
+    EXPECT_EQ(tx_params[0], "bytes");
+    EXPECT_EQ(tx_args[0], "0x01d15cf6d7364d8b4dab9d90dc5699d1a78cf729c1");
+  }
+
+  // forward(bytes) sent anywhere but FilForwarder on Filecoin EVM is a plain
+  // contract call.
+  for (auto [chain_id, to] :
+       {std::pair{mojom::kFilecoinEthereumMainnetChainId, kNotASwapRouter},
+        std::pair{mojom::kMainnetChainId, kFilForwarder}}) {
+    SCOPED_TRACE(testing::Message()
+                 << "chain_id: " << chain_id << ", to: " << to);
+    auto tx_info = GetTransactionInfoFromData(chain_id, to, data);
+    ASSERT_NE(tx_info, std::nullopt);
+    EXPECT_EQ(std::get<0>(*tx_info), mojom::TransactionType::Other);
+    EXPECT_TRUE(std::get<1>(*tx_info).empty());
+    EXPECT_TRUE(std::get<2>(*tx_info).empty());
+    EXPECT_FALSE(std::get<3>(*tx_info));
+  }
 }
 
 TEST(EthDataParser, GetTransactionInfoFromDataLiFiSwapTokensGeneric) {

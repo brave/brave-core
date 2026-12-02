@@ -1107,6 +1107,11 @@ constexpr char kLiFiDiamondZkSync[] =
 // https://v2.api.squidrouter.com/v2/chains (squidContracts.squidRouter)
 constexpr char kSquidRouter[] = "0xce16F69375520ab01377ce7B88f5BA8C48F8D666";
 
+// FilForwarder, the target of forward(bytes). Same address on Filecoin EVM
+// mainnet and Calibration testnet.
+// Ref: https://github.com/lotus-web3/FilForwarder
+constexpr char kFilForwarder[] = "0x2B3ef6906429b580b7b2080de5CA893BC282c225";
+
 struct SwapRouter {
   mojom::SwapProvider provider;
   std::string_view chain_id;
@@ -1173,6 +1178,12 @@ bool IsTrustedSwapRouter(mojom::SwapProvider provider,
   });
 }
 
+bool IsFilForwarder(std::string_view chain_id, std::string_view to) {
+  return (chain_id == mojom::kFilecoinEthereumMainnetChainId ||
+          chain_id == mojom::kFilecoinEthereumTestnetChainId) &&
+         base::EqualsCaseInsensitiveASCII(kFilForwarder, to);
+}
+
 }  // namespace
 
 std::optional<DecodedTransaction> GetTransactionInfoFromData(
@@ -1188,7 +1199,18 @@ std::optional<DecodedTransaction> GetTransactionInfoFromData(
   // router. Anything else is an arbitrary contract call, and must not get
   // the swap confirmation UI built from attacker-controlled calldata.
   const auto& swap_info = std::get<3>(*tx_info);
-  if (swap_info && !IsTrustedSwapRouter(swap_info->provider, chain_id, to)) {
+  const bool is_untrusted_swap =
+      swap_info && !IsTrustedSwapRouter(swap_info->provider, chain_id, to);
+
+  // Likewise, forward(bytes) only moves FIL when sent to FilForwarder.
+  // Elsewhere the FIL recipient in the calldata means nothing and must not
+  // be shown in place of |to|.
+  const bool is_untrusted_fil_forward =
+      std::get<0>(*tx_info) ==
+          mojom::TransactionType::ETHFilForwarderTransfer &&
+      !IsFilForwarder(chain_id, to);
+
+  if (is_untrusted_swap || is_untrusted_fil_forward) {
     return std::make_tuple(mojom::TransactionType::Other,
                            std::vector<std::string>(),
                            std::vector<std::string>(), nullptr);

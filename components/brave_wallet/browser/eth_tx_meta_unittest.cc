@@ -21,6 +21,10 @@
 
 namespace brave_wallet {
 
+namespace {
+constexpr char kFilForwarder[] = "0x2B3ef6906429b580b7b2080de5CA893BC282c225";
+}  // namespace
+
 TEST(EthTxMetaUnitTest, ToTransactionInfo) {
   const char from_address[] = "0x2f015c60e0be116b1f0cd534704db9c92118fb6a";
   auto eth_account_id =
@@ -163,8 +167,7 @@ TEST(EthTxMetaUnitTest, ToTransactionInfo_FinalRecipientTest) {
             *Eip1559Transaction::FromTxData(mojom::TxData1559::New(
                 mojom::TxData::New(mojom::kFilecoinEthereumMainnetChainId,
                                    "0x09", "0x4a817c800", "0x5208",
-                                   "0x3535353535353535353535353535353535353535",
-                                   "0x0de0b6b3a7640000", data),
+                                   kFilForwarder, "0x0de0b6b3a7640000", data),
                 "0x1E", "0x32")));
 
     EthTxMeta meta(eth_account_id, std::move(tx));
@@ -429,8 +432,8 @@ TEST(EthTxMetaUnitTest, ToTransactionInfo_NativeValueOnTokenCalldata) {
         std::make_unique<Eip1559Transaction>(
             *Eip1559Transaction::FromTxData(mojom::TxData1559::New(
                 mojom::TxData::New(mojom::kFilecoinEthereumMainnetChainId,
-                                   "0x09", "0x4a817c800", "0x5208", kBaseTo,
-                                   kOneEth, data),
+                                   "0x09", "0x4a817c800", "0x5208",
+                                   kFilForwarder, kOneEth, data),
                 "0x1E", "0x32")));
 
     EthTxMeta meta(eth_account_id, std::move(tx));
@@ -439,6 +442,29 @@ TEST(EthTxMetaUnitTest, ToTransactionInfo_NativeValueOnTokenCalldata) {
     EXPECT_EQ(tx_info->tx_type,
               mojom::TransactionType::ETHFilForwarderTransfer);
     EXPECT_EQ(tx_info->effective_recipient, kFilRecipient);
+  }
+
+  // The same calldata sent to any other contract is not a FIL transfer: the
+  // value goes to `to`, not to the FIL address in the calldata.
+  {
+    constexpr char kFilRecipient[] =
+        "f12fopnvzwjwfu3k45sdofngoru6gpokobsbjyl2a";
+    auto data =
+        filforwarder::Forward(FilAddress::FromAddress(kFilRecipient)).value();
+
+    std::unique_ptr<Eip1559Transaction> tx =
+        std::make_unique<Eip1559Transaction>(
+            *Eip1559Transaction::FromTxData(mojom::TxData1559::New(
+                mojom::TxData::New(mojom::kFilecoinEthereumMainnetChainId,
+                                   "0x09", "0x4a817c800", "0x5208", kBaseTo,
+                                   kOneEth, data),
+                "0x1E", "0x32")));
+
+    EthTxMeta meta(eth_account_id, std::move(tx));
+    auto tx_info = meta.ToTransactionInfo();
+
+    EXPECT_EQ(tx_info->tx_type, mojom::TransactionType::Other);
+    EXPECT_EQ(tx_info->effective_recipient, kBaseToChecksummed);
   }
 }
 
