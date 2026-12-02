@@ -67,6 +67,9 @@ SettingsBraveContentPageIndexElementBase implements SettingsPlugin {
       views.push('trafficControl');
     }
     // </if>
+    if (this.showPage_(this.pageVisibility_.littleBrave)) {
+      views.push('littleBrave');
+    }
     if (this.showPage_(this.pageVisibility_.playlist)) {
       views.push('playlist');
     }

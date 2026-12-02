@@ -84,13 +84,6 @@ export class SettingsBraveContentContentElement extends SettingsBraveAppearanceC
         },
       },
 
-      isLittleBraveEnabled_: {
-        type: Boolean,
-        value() {
-          return loadTimeData.getBoolean('isLittleBraveEnabled');
-        },
-      },
-
     }
   }
 
@@ -100,7 +93,6 @@ export class SettingsBraveContentContentElement extends SettingsBraveAppearanceC
   private declare waybackMachineEnabledPref_:
       chrome.settingsPrivate.PrefObject<boolean>|undefined;
   private declare isWaybackMachineAutoCheckFeatureEnabled_: boolean;
-  private declare isLittleBraveEnabled_: boolean;
   private appearanceBrowserProxy_: AppearanceBrowserProxy =
       AppearanceBrowserProxyImpl.getInstance();
 
