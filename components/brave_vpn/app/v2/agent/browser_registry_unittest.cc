@@ -145,8 +145,8 @@ class BrowserRegistryTest : public testing::Test {
     CallBindBrowserHost(browser);
   }
 
-  mojom::BindBrowserHostResult BindBrowserHost(FakeBrowser& browser,
-                                               mojo::ReceiverId connection) {
+  mojom::BindHostResult BindBrowserHost(FakeBrowser& browser,
+                                        mojo::ReceiverId connection) {
     StartBindBrowserHost(browser, connection);
     return browser.WaitForBindBrowserHostReply();
   }
@@ -183,7 +183,7 @@ TEST_F(BrowserRegistryTest, StartsServingOnConstruction) {
 TEST_F(BrowserRegistryTest, AcceptsBrowserAndBindsItsHost) {
   FakeBrowser browser;
 
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(browser, NextConnectionId()));
 
   // The host pipe answering a round trip proves it was bound, not just that the
@@ -214,7 +214,7 @@ TEST_F(BrowserRegistryTest, RefusesProtocolVersionBelowTheSupportedFloor) {
   // A refusal must leave nothing behind: the same connection can still
   // initialize and authenticate afterwards.
   FakeBrowser retry;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(retry, connection));
 }
 
@@ -227,12 +227,12 @@ TEST_F(BrowserRegistryTest, RefusesHostBeforeInitialize) {
   FakeBrowser browser;
   SetDispatchingConnection(connection);
   CallBindBrowserHost(browser);
-  EXPECT_EQ(mojom::BindBrowserHostResult::kUninitialized,
+  EXPECT_EQ(mojom::BindHostResult::kUninitialized,
             browser.WaitForBindBrowserHostReply());
 
   // The connection is still usable: a refusal is about the call, not the peer.
   FakeBrowser retry;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(retry, connection));
 }
 
@@ -247,7 +247,7 @@ TEST_F(BrowserRegistryTest, RefusesHostAfterFailedInitialize) {
                        /*simulate_connect=*/false));
 
   CallBindBrowserHost(browser);
-  EXPECT_EQ(mojom::BindBrowserHostResult::kUninitialized,
+  EXPECT_EQ(mojom::BindHostResult::kUninitialized,
             browser.WaitForBindBrowserHostReply());
 }
 
@@ -265,7 +265,7 @@ TEST_F(BrowserRegistryTest, RefusesSecondInitialize) {
             second.WaitForInitializeReply());
 
   // The refusal does not disturb what the connection already has.
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, connection));
 }
 
@@ -299,7 +299,7 @@ TEST_F(BrowserRegistryTest, RefusesHostWhileVerifying) {
   FakeBrowser early;
   SetDispatchingConnection(connection);
   CallBindBrowserHost(early);
-  EXPECT_EQ(mojom::BindBrowserHostResult::kUninitialized,
+  EXPECT_EQ(mojom::BindHostResult::kUninitialized,
             early.WaitForBindBrowserHostReply());
 
   // Once verified, the same connection binds normally.
@@ -308,18 +308,18 @@ TEST_F(BrowserRegistryTest, RefusesHostWhileVerifying) {
   FakeBrowser late;
   SetDispatchingConnection(connection);
   CallBindBrowserHost(late);
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             late.WaitForBindBrowserHostReply());
 }
 
 TEST_F(BrowserRegistryTest, RefusesSecondHostWhileOneIsBound) {
   const mojo::ReceiverId connection = NextConnectionId();
   FakeBrowser first;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, connection));
 
   FakeBrowser second;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kAlreadyBound,
+  EXPECT_EQ(mojom::BindHostResult::kAlreadyBound,
             BindBrowserHost(second, connection));
 }
 
@@ -332,18 +332,18 @@ TEST_F(BrowserRegistryTest, RefusesSecondHostWhileFirstIsStillInFlight) {
   ASSERT_FALSE(first.has_bind_browser_host_reply());
 
   FakeBrowser second;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kAlreadyBound,
+  EXPECT_EQ(mojom::BindHostResult::kAlreadyBound,
             BindBrowserHost(second, connection));
 
   // The first request's reply still arrives, unaffected by the refused one.
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             first.WaitForBindBrowserHostReply());
 }
 
 TEST_F(BrowserRegistryTest, DroppingHostEndsSessionAndAllowsRebinding) {
   const mojo::ReceiverId connection = NextConnectionId();
   FakeBrowser first;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, connection));
   first.WatchEndpoint();
 
@@ -354,7 +354,7 @@ TEST_F(BrowserRegistryTest, DroppingHostEndsSessionAndAllowsRebinding) {
 
   // The connection itself is still up, so it may authenticate again.
   FakeBrowser second;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(second, connection));
 }
 
@@ -368,20 +368,20 @@ TEST_F(BrowserRegistryTest, DroppingHostBeforeReplyEndsSession) {
 
   first.DropHost();
 
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             first.WaitForBindBrowserHostReply());
   EXPECT_TRUE(first.WaitForEndpointClosed());
 
   // The session did not outlive the pipe, so the connection can bind again.
   FakeBrowser second;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(second, connection));
 }
 
 TEST_F(BrowserRegistryTest, DroppingEndpointEndsSessionAndAllowsRebinding) {
   const mojo::ReceiverId connection = NextConnectionId();
   FakeBrowser first;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, connection));
   first.WatchHost();
 
@@ -390,14 +390,14 @@ TEST_F(BrowserRegistryTest, DroppingEndpointEndsSessionAndAllowsRebinding) {
   EXPECT_TRUE(first.WaitForHostClosed());
 
   FakeBrowser second;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(second, connection));
 }
 
 TEST_F(BrowserRegistryTest, ConnectionDropTearsDownItsSession) {
   const mojo::ReceiverId connection = NextConnectionId();
   FakeBrowser browser;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(browser, connection));
   browser.WatchEndpoint();
 
@@ -410,7 +410,7 @@ TEST_F(BrowserRegistryTest, ConnectionDropTearsDownItsSession) {
   // ReceiverSet never reuses ids; the WaitForEndpointClosed() assertion is that
   // evidence.
   FakeBrowser next_browser;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(next_browser, NextConnectionId()));
 }
 
@@ -429,7 +429,7 @@ TEST_F(BrowserRegistryTest, ConnectionDropDuringVerificationAnswersRequest) {
 
   // Nothing was left behind for the next connection.
   FakeBrowser next;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(next, NextConnectionId()));
 }
 
@@ -453,7 +453,7 @@ TEST_F(BrowserRegistryTest, DestroyedWhileVerificationPendingIsSafe) {
 // gone rather than being left with a host that answers nothing.
 TEST_F(BrowserRegistryTest, DestroyedWithLiveSessionClosesIt) {
   FakeBrowser browser;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(browser, NextConnectionId()));
   browser.WatchEndpoint();
 
@@ -467,9 +467,9 @@ TEST_F(BrowserRegistryTest, KeepsOneSessionPerConnection) {
   const mojo::ReceiverId second_connection = NextConnectionId();
   FakeBrowser first;
   FakeBrowser second;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, first_connection));
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(second, second_connection));
   first.WatchEndpoint();
   second.WatchHost();
@@ -570,8 +570,7 @@ TEST_F(BrowserRegistryTest, DoesNotResolveAgainstAnotherProcessCapture) {
 
   // The captured connection is unaffected.
   FakeBrowser other;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
-            BindBrowserHost(other, captured));
+  EXPECT_EQ(mojom::BindHostResult::kSuccess, BindBrowserHost(other, captured));
 }
 
 // A pid says which entry to look at; it does not say the entry describes the
@@ -604,7 +603,7 @@ TEST_F(BrowserRegistryTest, RecapturesAfterPidWasRecycled) {
   const mojo::ReceiverId fresh_connection = NextConnectionId();
   SimulateConnect(fresh_connection, kSharedPid);
   FakeBrowser fresh;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(fresh, fresh_connection));
 }
 
@@ -614,7 +613,7 @@ TEST_F(BrowserRegistryTest, RecapturesAfterPidWasRecycled) {
 TEST_F(BrowserRegistryTest, AllowsRebindingAfterTheCaptureExpires) {
   const mojo::ReceiverId connection = NextConnectionId();
   FakeBrowser first;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, connection));
 
   first.DropHost();
@@ -626,7 +625,7 @@ TEST_F(BrowserRegistryTest, AllowsRebindingAfterTheCaptureExpires) {
       BrowserIdentity::VerificationResult::kRejected;
 
   FakeBrowser second;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(second, connection));
 }
 
@@ -638,7 +637,7 @@ TEST_F(BrowserRegistryTest, AllowsRebindingAfterTheCaptureExpires) {
 TEST_F(BrowserRegistryTest, ForgetsIdentityWhenTheConnectionGoesAway) {
   const mojo::ReceiverId connection = NextConnectionId();
   FakeBrowser first;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, connection));
 
   DisconnectConnection(connection);
@@ -698,7 +697,7 @@ TEST_F(BrowserRegistryTest, FailedVerificationSpendsTheConnection) {
   FakeBrowser third;
   SetDispatchingConnection(connection);
   CallBindBrowserHost(third);
-  EXPECT_EQ(mojom::BindBrowserHostResult::kUninitialized,
+  EXPECT_EQ(mojom::BindHostResult::kUninitialized,
             third.WaitForBindBrowserHostReply());
 }
 
@@ -716,7 +715,7 @@ TEST_F(BrowserRegistryTest, ReconnectingAfterExpiryGetsFreshCapture) {
   SimulateConnect(second_connection, kSharedPid);
 
   FakeBrowser browser;
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(browser, second_connection));
 }
 
@@ -725,9 +724,9 @@ TEST_F(BrowserRegistryTest, ReconnectingAfterExpiryGetsFreshCapture) {
 TEST_F(BrowserRegistryTest, StateChangeReachesEveryBoundBrowser) {
   FakeBrowser first;
   FakeBrowser second;
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, NextConnectionId()));
-  ASSERT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(second, NextConnectionId()));
 
   connection_manager_.UpdateConnectionState(

@@ -232,7 +232,7 @@ class AgentClientTest : public testing::Test {
     ExpectTerminalRefusalAfterConnect(expected_error);
   }
 
-  void ExpectRefusalIsTerminal(mojom::BindBrowserHostResult result,
+  void ExpectRefusalIsTerminal(mojom::BindHostResult result,
                                AgentClient::Error expected_error) {
     agent_.set_bind_browser_host_result(result);
     ExpectTerminalRefusalAfterConnect(expected_error);
@@ -548,12 +548,12 @@ TEST_F(AgentClientTest, InvalidRequestIsTerminal) {
 }
 
 TEST_F(AgentClientTest, UninitializedIsTerminal) {
-  ExpectRefusalIsTerminal(mojom::BindBrowserHostResult::kUninitialized,
+  ExpectRefusalIsTerminal(mojom::BindHostResult::kUninitialized,
                           AgentClient::Error::kUnexpectedBehavior);
 }
 
 TEST_F(AgentClientTest, AlreadyBoundIsTerminal) {
-  ExpectRefusalIsTerminal(mojom::BindBrowserHostResult::kAlreadyBound,
+  ExpectRefusalIsTerminal(mojom::BindHostResult::kAlreadyBound,
                           AgentClient::Error::kUnexpectedBehavior);
 }
 
@@ -882,8 +882,7 @@ TEST_F(AgentClientTest, SuccessfulBindOnDeadSessionIsNotPublished) {
   // until the handshake is over, so the host's is the one that reports.
   agent_.DropSessionHandles();
   task_environment_.FastForwardBy(kTimeBriefly);
-  agent_.AnswerHeldBindBrowserHostRequest(
-      mojom::BindBrowserHostResult::kSuccess);
+  agent_.AnswerHeldBindBrowserHostRequest(mojom::BindHostResult::kSuccess);
   task_environment_.FastForwardBy(kTimeBriefly);
 
   EXPECT_EQ(observer_.connected_count(), 0);
@@ -906,8 +905,7 @@ TEST_F(AgentClientTest, RepeatedBindOnDeadSessionIsReportedAsUnstable) {
         << "race " << races;
     agent_.DropSessionHandles();
     task_environment_.FastForwardBy(kTimeBriefly);
-    agent_.AnswerHeldBindBrowserHostRequest(
-        mojom::BindBrowserHostResult::kSuccess);
+    agent_.AnswerHeldBindBrowserHostRequest(mojom::BindHostResult::kSuccess);
     task_environment_.FastForwardBy(kTimeBriefly);
     ASSERT_EQ(client_->state(), AgentClient::State::kWaitingToRetry)
         << "race " << races;
@@ -962,8 +960,7 @@ TEST_F(AgentClientTest, AgentCallsSentBeforeBindReplyAreHeldUntilConnected) {
   ASSERT_EQ(client_->state(), AgentClient::State::kConnecting);
   EXPECT_EQ(endpoint_.call_count(), 0);
 
-  agent_.AnswerHeldBindBrowserHostRequest(
-      mojom::BindBrowserHostResult::kSuccess);
+  agent_.AnswerHeldBindBrowserHostRequest(mojom::BindHostResult::kSuccess);
   task_environment_.FastForwardBy(kTimeBriefly);
 
   ASSERT_EQ(observer_.connected_count(), 1);
@@ -1120,8 +1117,7 @@ TEST_F(AgentClientTest, DestroyedFromConnectedNotificationIsSafe) {
 
   observer_.set_on_connected(
       base::BindLambdaForTesting([&] { client_.reset(); }));
-  agent_.AnswerHeldBindBrowserHostRequest(
-      mojom::BindBrowserHostResult::kSuccess);
+  agent_.AnswerHeldBindBrowserHostRequest(mojom::BindHostResult::kSuccess);
   task_environment_.FastForwardBy(kTimeBriefly);
 
   EXPECT_EQ(observer_.connected_count(), 1);

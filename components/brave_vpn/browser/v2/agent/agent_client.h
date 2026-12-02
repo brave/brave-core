@@ -221,7 +221,7 @@ class AgentClient {
   void OnConnectBlockingCompleted(ConnectResult result);
   void OnInitializeResult(mojom::InitializeResult result);
   void OnAgentVerified(AgentIdentity::VerificationResult result);
-  void OnBindBrowserHostResult(mojom::BindBrowserHostResult result);
+  void OnBindBrowserHostResult(mojom::BindHostResult result);
   void OnHandshakeTimeout();
   void OnSessionBecameStable();
   void OnSessionPipeDisconnected(std::string_view reason);

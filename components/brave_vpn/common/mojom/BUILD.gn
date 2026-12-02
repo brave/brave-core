@@ -28,8 +28,12 @@ mojom("mojom") {
   ]
 }
 
+mojom("handshake") {
+  sources = [ "handshake.mojom" ]
+}
+
 mojom("agent") {
   sources = [ "browser_agent.mojom" ]
 
-  deps = [ "//mojo/public/mojom/base" ]
+  deps = [ ":handshake" ]
 }

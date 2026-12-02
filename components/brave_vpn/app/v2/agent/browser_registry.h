@@ -123,7 +123,7 @@ class BrowserRegistry : public BrowserHostProviderImpl::Delegate {
   void BindBrowserHost(
       mojo::PendingRemote<mojom::BrowserEndpoint> browser_endpoint,
       mojo::PendingReceiver<mojom::BrowserHost> host,
-      base::OnceCallback<void(mojom::BindBrowserHostResult)> callback) override;
+      base::OnceCallback<void(mojom::BindHostResult)> callback) override;
 
   // Accept-time policy: cheap, non-blocking checks only; nullptr refuses the
   // connection.

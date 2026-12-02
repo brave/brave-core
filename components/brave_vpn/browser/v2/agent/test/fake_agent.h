@@ -118,13 +118,13 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   // The reply to BindBrowserHost(), or nullopt to withhold it: an agent that
   // takes the request and then goes quiet. Defaults to kSuccess.
   void set_bind_browser_host_result(
-      std::optional<mojom::BindBrowserHostResult> result);
+      std::optional<mojom::BindHostResult> result);
 
   // Sends a reply withheld by set_bind_browser_host_result(std::nullopt). Lets
   // a test order the reply against other events instead of racing two pipes:
   // dropping the session handles first and answering kSuccess after is what
   // reproduces a bind landing on a session that is already gone.
-  void AnswerHeldBindBrowserHostRequest(mojom::BindBrowserHostResult result);
+  void AnswerHeldBindBrowserHostRequest(mojom::BindHostResult result);
 
   // Closes the BrowserEndpoint remotes and BrowserHost receivers handed over so
   // far, leaving the connections themselves up. Models the agent dropping a
@@ -224,9 +224,8 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
 
   std::optional<mojom::InitializeResult> initialize_result_
       GUARDED_BY_CONTEXT(sequence_checker_) = mojom::InitializeResult::kSuccess;
-  std::optional<mojom::BindBrowserHostResult> bind_browser_host_result_
-      GUARDED_BY_CONTEXT(sequence_checker_) =
-          mojom::BindBrowserHostResult::kSuccess;
+  std::optional<mojom::BindHostResult> bind_browser_host_result_
+      GUARDED_BY_CONTEXT(sequence_checker_) = mojom::BindHostResult::kSuccess;
   std::optional<uint32_t> last_protocol_version_
       GUARDED_BY_CONTEXT(sequence_checker_);
   // Counts of how many times the corresponding methods have been called.

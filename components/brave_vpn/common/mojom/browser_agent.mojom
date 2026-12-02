@@ -5,6 +5,8 @@
 
 module brave_vpn.mojom;
 
+import "brave/components/brave_vpn/common/mojom/handshake.mojom";
+
 // Newest version of the browser to agent contract below, sent by browsers in
 // Initialize(). The agent accepts a range of versions rather than an exact
 // match, so a browser and agent from different updates can still talk; it
@@ -100,21 +102,6 @@ interface BrowserEndpoint {
   OnLastHostnameChanged(string hostname);
 };
 
-enum InitializeResult {
-  kSuccess,
-  kVersionMismatch,
-  kNotIdentified,
-  kRejected,
-  kInconclusive,
-  kInvalidRequest,
-};
-
-enum BindBrowserHostResult {
-  kSuccess,
-  kUninitialized,
-  kAlreadyBound,
-};
-
 // The browser's connection to the agent, and the only interface reachable on
 // a fresh connection. The browser MUST keep this remote alive for as long as
 // it uses the BrowserHost obtained from it. The underlying transport is bound
@@ -128,7 +115,8 @@ interface BrowserHostProvider {
   // requires the agent to speak before it can be identified at all; the agent
   // answers that channel only once it has accepted the browser, so it never
   // self-identifies to a peer it has not verified. May succeed only once.
-  // Calling it again after it has succeeded, is answered with kInvalidRequest.
+  // Any further call, once one has gone to verification, is answered with
+  // kInvalidRequest.
   Initialize(uint32 protocol_version, handle<platform>? identity_channel)
       => (InitializeResult result);
 
@@ -138,7 +126,7 @@ interface BrowserHostProvider {
   // while one is already bound is answered with kAlreadyBound.
   BindBrowserHost(pending_remote<BrowserEndpoint> browser_endpoint,
                   pending_receiver<BrowserHost> host)
-                    => (BindBrowserHostResult result);
+      => (BindHostResult result);
 };
 
 // Agent browser-facing real API surface, owns the VPN related functionality
