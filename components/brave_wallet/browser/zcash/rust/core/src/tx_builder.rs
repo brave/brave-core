@@ -434,7 +434,66 @@ fn orchard_circuit_version(
     .ok_or_else(|| Error::Prove("orchard is not active".into()))
 }
 
+/// Builds the proving key of the current Orchard circuit ahead of the first
+/// transaction (seconds of work, cached for the process lifetime).
+pub fn warm_up_proving_key() {
+    cached_orchard_proving_key(orchard::circuit::OrchardCircuitVersion::PostNu6_3);
+}
+
+// `ProvenTransaction::to_bytes` layout: magic, then the action/input counts
+// (little-endian u32) and the shielded-spends flag, then the PCZT encoding.
+const PROVEN_TX_MAGIC: &[u8; 4] = b"BZP1";
+const PROVEN_TX_HEADER_SIZE: usize = 4 + 4 * 3 + 1;
+
 impl ProvenTransaction {
+    /// Serializes the proven transaction so it can be held by the caller
+    /// until it is signed.
+    pub fn to_bytes(&self) -> Result<Vec<u8>, Error> {
+        let count = |n: usize| u32::try_from(n).map(u32::to_le_bytes).map_err(|_| invalid("count"));
+        let mut out = Vec::with_capacity(PROVEN_TX_HEADER_SIZE);
+        out.extend_from_slice(PROVEN_TX_MAGIC);
+        out.extend_from_slice(&count(self.orchard_action_count)?);
+        out.extend_from_slice(&count(self.ironwood_action_count)?);
+        out.extend_from_slice(&count(self.transparent_input_count)?);
+        out.push(u8::from(self.has_shielded_spends));
+        let pczt = self.pczt.clone().serialize().map_err(|e| Error::Extract(format!("{e:?}")))?;
+        out.extend_from_slice(&pczt);
+        Ok(out)
+    }
+
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
+        if bytes.len() < PROVEN_TX_HEADER_SIZE || &bytes[..4] != PROVEN_TX_MAGIC {
+            return Err(invalid("proven transaction encoding"));
+        }
+        let count = |at: usize| -> usize {
+            let mut le = [0u8; 4];
+            le.copy_from_slice(&bytes[at..at + 4]);
+            u32::from_le_bytes(le) as usize
+        };
+        let has_shielded_spends = match bytes[PROVEN_TX_HEADER_SIZE - 1] {
+            0 => false,
+            1 => true,
+            _ => return Err(invalid("proven transaction encoding")),
+        };
+        let pczt = Pczt::parse(&bytes[PROVEN_TX_HEADER_SIZE..])
+            .map_err(|_| invalid("proven transaction encoding"))?;
+        let tx = Self {
+            orchard_action_count: count(4),
+            ironwood_action_count: count(8),
+            transparent_input_count: count(12),
+            has_shielded_spends,
+            pczt,
+        };
+        // The counts must describe the PCZT; signing iterates over them.
+        if tx.orchard_action_count != tx.pczt.orchard().actions().len()
+            || tx.ironwood_action_count != tx.pczt.ironwood().actions().len()
+            || tx.transparent_input_count != tx.pczt.transparent().inputs().len()
+        {
+            return Err(invalid("proven transaction encoding"));
+        }
+        Ok(tx)
+    }
+
     /// Signature hashes of the transparent inputs, in input order.
     pub fn transparent_sighashes(&self) -> Result<Vec<[u8; 32]>, Error> {
         let signer = Signer::new(self.pczt.clone()).map_err(|e| Error::Sign(format!("{e:?}")))?;
@@ -504,5 +563,24 @@ impl ProvenTransaction {
         tx.write(&mut raw_tx).map_err(|e| Error::Extract(e.to_string()))?;
         let txid: [u8; 32] = *tx.txid().as_ref();
         Ok(ExtractedTransaction { raw_tx, txid })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn proven_transaction_rejects_bad_encoding() {
+        assert!(ProvenTransaction::from_bytes(&[]).is_err());
+        assert!(ProvenTransaction::from_bytes(b"XXXX0000000000000").is_err());
+        let mut header = PROVEN_TX_MAGIC.to_vec();
+        header.extend_from_slice(&[0; 12]);
+        header.push(2);
+        assert!(ProvenTransaction::from_bytes(&header).is_err());
+        header.pop();
+        header.push(0);
+        header.extend_from_slice(b"not a pczt");
+        assert!(ProvenTransaction::from_bytes(&header).is_err());
     }
 }
