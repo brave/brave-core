@@ -48,14 +48,14 @@ declare global {
   }
 }
 
-// True when the model is on the device. The browser does not mask this for
-// chrome:// pages, so it is true without `install()`. It is false until the
-// user turns on On-device speech recognition in Settings and the model
-// downloads.
-async function isModelAvailable(): Promise<boolean> {
+// Whether the model on the device serves `locale`. The browser does not mask
+// this for chrome:// pages, so it is true without `install()`. It is false
+// until the user turns on On-device speech recognition in Settings and the
+// model downloads.
+async function isLocaleAvailable(locale: string): Promise<boolean> {
   try {
     const status = await window.SpeechRecognition?.available?.({
-      langs: [navigator.language],
+      langs: [locale],
       processLocally: true,
       quality: 'dictation',
     })
@@ -102,13 +102,14 @@ export interface SpeechRecognitionCallbacks {
   onTranscript: (transcript: string) => void
 }
 
-// Dictation on Brave's on-device speech recognition. With `isEnabled` false,
-// it does nothing and `isAvailable` stays false.
+// Dictation on Brave's on-device speech recognition, in one of `locales`.
+// With `isEnabled` false, it does nothing and `availableLocales` stays empty.
 export function useSpeechRecognition(
   isEnabled: boolean,
+  locales: string[],
   callbacks: SpeechRecognitionCallbacks,
 ) {
-  const [isAvailable, setIsAvailable] = React.useState(false)
+  const [availableLocales, setAvailableLocales] = React.useState<string[]>([])
   const [phase, setPhaseState] = React.useState<DictationPhase>('idle')
   const [error, setError] = React.useState<DictationError | null>(null)
   // For the event handlers, which run between renders.
@@ -116,15 +117,24 @@ export function useSpeechRecognition(
   const recognitionRef = React.useRef<SpeechRecognitionInstance | null>(null)
   const callbacksRef = React.useRef(callbacks)
   callbacksRef.current = callbacks
+  // Only the last check sets `availableLocales`.
+  const lastCheckRef = React.useRef(0)
 
   const setPhase = React.useCallback((next: DictationPhase) => {
     phaseRef.current = next
     setPhaseState(next)
   }, [])
 
+  // A string, so that a new array with the same locales does not check again.
+  const localesKey = locales.join(',')
   const refreshAvailability = React.useCallback(async () => {
-    setIsAvailable(await isModelAvailable())
-  }, [])
+    const check = ++lastCheckRef.current
+    const tags = localesKey ? localesKey.split(',') : []
+    const isAvailable = await Promise.all(tags.map(isLocaleAvailable))
+    if (check === lastCheckRef.current) {
+      setAvailableLocales(tags.filter((_, i) => isAvailable[i]))
+    }
+  }, [localesKey])
 
   // Ends the session at once and drops the results that are still to come.
   const abort = React.useCallback(() => {
@@ -141,43 +151,47 @@ export function useSpeechRecognition(
     setPhase('idle')
   }, [setPhase])
 
-  const start = React.useCallback(() => {
-    if (phaseRef.current !== 'idle') {
-      return
-    }
-    setError(null)
-    const recognition = new window.SpeechRecognition!()
-    recognition.lang = navigator.language
-    recognition.processLocally = true
-    recognition.quality = 'dictation'
-    recognition.continuous = true
-    recognition.interimResults = true
-    // Brave's engine holds the audio until its worker is ready, so the
-    // microphone records from 'audiostart' on.
-    recognition.onaudiostart = () => {
-      callbacksRef.current.onStart()
-      setPhase('listening')
-    }
-    recognition.onresult = (event) => {
-      callbacksRef.current.onTranscript(
-        Array.from(event.results, (result) => result[0].transcript).join(''),
-      )
-    }
-    recognition.onerror = (event) => {
-      const dictationError = toDictationError(event.error)
-      setError(dictationError)
-      if (dictationError === 'unavailable') {
-        refreshAvailability()
+  // Starts a session in `locale`, one of `availableLocales`.
+  const start = React.useCallback(
+    (locale: string) => {
+      if (phaseRef.current !== 'idle') {
+        return
       }
-    }
-    recognition.onend = () => {
-      recognitionRef.current = null
-      setPhase('idle')
-    }
-    recognitionRef.current = recognition
-    setPhase('starting')
-    recognition.start()
-  }, [refreshAvailability, setPhase])
+      setError(null)
+      const recognition = new window.SpeechRecognition!()
+      recognition.lang = locale
+      recognition.processLocally = true
+      recognition.quality = 'dictation'
+      recognition.continuous = true
+      recognition.interimResults = true
+      // Brave's engine holds the audio until its worker is ready, so the
+      // microphone records from 'audiostart' on.
+      recognition.onaudiostart = () => {
+        callbacksRef.current.onStart()
+        setPhase('listening')
+      }
+      recognition.onresult = (event) => {
+        callbacksRef.current.onTranscript(
+          Array.from(event.results, (result) => result[0].transcript).join(''),
+        )
+      }
+      recognition.onerror = (event) => {
+        const dictationError = toDictationError(event.error)
+        setError(dictationError)
+        if (dictationError === 'unavailable') {
+          refreshAvailability()
+        }
+      }
+      recognition.onend = () => {
+        recognitionRef.current = null
+        setPhase('idle')
+      }
+      recognitionRef.current = recognition
+      setPhase('starting')
+      recognition.start()
+    },
+    [refreshAvailability, setPhase],
+  )
 
   // Stops listening. The last results still go to `onTranscript`, then the
   // session ends.
@@ -195,14 +209,15 @@ export function useSpeechRecognition(
     refreshAvailability()
     // The user can turn on the model in Settings while Leo is open.
     window.addEventListener('focus', refreshAvailability)
-    return () => {
-      window.removeEventListener('focus', refreshAvailability)
-      abort()
-    }
-  }, [isEnabled, refreshAvailability, abort])
+    return () => window.removeEventListener('focus', refreshAvailability)
+  }, [isEnabled, refreshAvailability])
+
+  // Turns off the microphone when the composer goes away.
+  React.useEffect(() => abort, [abort])
 
   return {
-    isAvailable,
+    // The `locales` that the model on the device serves, in their order.
+    availableLocales,
     phase,
     // From 'audiostart' until the session ends.
     isRecording: phase === 'listening' || phase === 'finishing',

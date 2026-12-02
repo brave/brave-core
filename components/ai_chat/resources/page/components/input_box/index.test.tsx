@@ -661,6 +661,7 @@ describe('input box', () => {
     class FakeSpeechRecognition {
       static instances: FakeSpeechRecognition[] = []
       static available = jest.fn()
+      lang = ''
       processLocally = false
       onaudiostart: (() => void) | null = null
       onresult: ((event: unknown) => void) | null = null
@@ -704,12 +705,48 @@ describe('input box', () => {
       )
     }
 
-    function renderComposer(submitInputTextToAPI?: () => void) {
-      return renderInputBox(
-        <MockContext>
-          <DictationInputBox submitInputTextToAPI={submitInputTextToAPI} />
+    // Makes the model serve only `locales`.
+    function serveLocales(locales: string[]) {
+      FakeSpeechRecognition.available.mockImplementation(
+        async ({ langs }: { langs: string[] }) =>
+          locales.includes(langs[0]) ? 'available' : 'downloadable',
+      )
+    }
+
+    // Renders the composer and waits until it checked each of `locales`.
+    async function renderComposer(
+      options: {
+        submitInputTextToAPI?: () => void
+        locales?: string[]
+        preferredLocale?: string
+        setDictationLocale?: (locale: string) => void
+      } = {},
+    ) {
+      const locales = options.locales ?? ['en-US']
+      const result = await renderInputBox(
+        <MockContext
+          uiHandler={{
+            getDictationLocales: () =>
+              Promise.resolve({
+                locales,
+                preferredLocale: options.preferredLocale ?? 'en-US',
+              }),
+            setDictationLocale: options.setDictationLocale ?? (() => {}),
+          }}
+        >
+          <DictationInputBox
+            submitInputTextToAPI={options.submitInputTextToAPI}
+          />
         </MockContext>,
       )
+      await waitFor(() =>
+        expect(FakeSpeechRecognition.available).toHaveBeenCalledTimes(
+          locales.length,
+        ),
+      )
+      // Lets the checks resolve.
+      await act(async () => {})
+      return result
     }
 
     async function click(testId: string) {
@@ -740,13 +777,13 @@ describe('input box', () => {
       'hides the mic when the model is %s',
       async (status) => {
         FakeSpeechRecognition.available.mockResolvedValue(status)
-        await renderComposer()
+        await renderComposer({ locales: ['en-US', 'de-DE'] })
 
-        expect(FakeSpeechRecognition.available).toHaveBeenCalledWith({
-          langs: [navigator.language],
-          processLocally: true,
-          quality: 'dictation',
-        })
+        // One check for each locale.
+        expect(FakeSpeechRecognition.available.mock.calls).toEqual([
+          [{ langs: ['en-US'], processLocally: true, quality: 'dictation' }],
+          [{ langs: ['de-DE'], processLocally: true, quality: 'dictation' }],
+        ])
         expect(screen.queryByTestId('mic-button')).not.toBeInTheDocument()
       },
     )
@@ -778,16 +815,23 @@ describe('input box', () => {
         window.dispatchEvent(new Event('focus'))
       })
 
-      expect(screen.getByTestId('mic-button')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(screen.getByTestId('mic-button')).toBeInTheDocument(),
+      )
     })
 
     it('records once the mic starts, then shows the text without sending it', async () => {
       const submitInputTextToAPI = jest.fn()
-      await renderComposer(submitInputTextToAPI)
+      await renderComposer({
+        submitInputTextToAPI,
+        locales: ['en-US', 'de-DE'],
+        preferredLocale: 'de-DE',
+      })
       await click('mic-button')
       const recognition = FakeSpeechRecognition.instances[0]
 
       // A spinner shows until the microphone is on.
+      expect(recognition.lang).toBe('de-DE')
       expect(recognition.processLocally).toBe(true)
       expect((screen.getByTestId('mic-button') as any).isLoading).toBe(true)
       expect(screen.queryByTestId('dictation-recorder')).not.toBeInTheDocument()
@@ -818,6 +862,72 @@ describe('input box', () => {
 
       expect(recognition.abort).toHaveBeenCalled()
       expect(screen.getByTestId('leo-input')).toHaveTextContent(/^Hello$/)
+    })
+
+    it('uses the first available locale when the preferred one is not available', async () => {
+      serveLocales(['en-US'])
+      await renderComposer({
+        locales: ['en-US', 'de-DE'],
+        preferredLocale: 'de-DE',
+      })
+
+      const recognition = await startDictation()
+
+      expect(recognition.lang).toBe('en-US')
+    })
+
+    it.each([
+      [['en-US'], false],
+      [['en-US', 'de-DE'], true],
+    ])(
+      'with the model serving %j, shows the language menu: %s',
+      async (servedLocales, showsMenu) => {
+        serveLocales(servedLocales)
+        await renderComposer({ locales: ['en-US', 'de-DE'] })
+
+        expect(screen.getByTestId('mic-button')).toBeInTheDocument()
+        if (showsMenu) {
+          expect(
+            screen.getByTestId('dictation-locale-button'),
+          ).toBeInTheDocument()
+        } else {
+          expect(
+            screen.queryByTestId('dictation-locale-button'),
+          ).not.toBeInTheDocument()
+        }
+      },
+    )
+
+    it('starts the next session in the language the user picks', async () => {
+      const setDictationLocale = jest.fn()
+      await renderComposer({
+        locales: ['en-US', 'de-DE'],
+        preferredLocale: 'en-US',
+        setDictationLocale,
+      })
+
+      await click('dictation-locale-item-de-DE')
+
+      expect(setDictationLocale).toHaveBeenCalledWith('de-DE')
+      expect(screen.getByTestId('dictation-locale-item-de-DE')).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+      const recognition = await startDictation()
+      expect(recognition.lang).toBe('de-DE')
+    })
+
+    it('adds no space before Japanese text', async () => {
+      await renderComposer({ locales: ['ja-JP'], preferredLocale: 'ja-JP' })
+      const recognition = await startDictation()
+
+      act(() => recognition.say('こんにちは'))
+      await click('dictation-done-button')
+      await act(async () => recognition.onend?.())
+
+      expect(screen.getByTestId('leo-input')).toHaveTextContent(
+        /^Helloこんにちは$/,
+      )
     })
 
     it.each([

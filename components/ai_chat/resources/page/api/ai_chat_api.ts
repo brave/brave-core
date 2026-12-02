@@ -122,6 +122,11 @@ export default function createAIChatApi(
         getFaviconDataURL: {
           response: (result) => result.dataUrl,
         },
+        // Desktop only. Empty where Brave has no on-device speech recognition.
+        getDictationLocales: {
+          response: (result) => result,
+          placeholderData: { locales: [] as string[], preferredLocale: '' },
+        },
       }),
 
       ...endpointsFor(bookmarksService, {

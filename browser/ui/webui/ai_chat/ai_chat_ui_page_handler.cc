@@ -18,6 +18,7 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_forward.h"
+#include "base/strings/string_split.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
@@ -39,7 +40,9 @@
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/tab_tracker.mojom.h"
+#include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "brave/components/local_ai/buildflags/buildflags.h"
 #include "brave/components/screenshot/core/browser/utils.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -48,6 +51,8 @@
 #include "components/favicon_base/favicon_types.h"
 #include "components/grit/brave_components_webui_strings.h"
 #include "components/keyed_service/core/service_access_type.h"
+#include "components/language/core/browser/pref_names.h"
+#include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
@@ -66,6 +71,10 @@
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/geometry/size.h"
+
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+#include "brave/components/local_ai/core/on_device_speech_locales.h"
+#endif
 
 #if BUILDFLAG(IS_ANDROID)
 #include "base/notimplemented.h"
@@ -402,6 +411,47 @@ void AIChatUIPageHandler::GetFaviconDataURL(
       /*fallback_to_host=*/true,
       base::BindOnce(&OnFaviconRawBitmapAvailable, std::move(callback)),
       &favicon_task_tracker_);
+}
+
+void AIChatUIPageHandler::GetDictationLocales(
+    GetDictationLocalesCallback callback) {
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+  std::vector<std::string> locales;
+  for (const local_ai::OnDeviceSpeechLocale& locale :
+       local_ai::GetOnDeviceSpeechLocales()) {
+    locales.emplace_back(locale.tag);
+  }
+  PrefService* prefs = profile_->GetPrefs();
+  const local_ai::OnDeviceSpeechLocale* preferred =
+      local_ai::ResolveOnDeviceSpeechLocale(
+          prefs->GetString(prefs::kBraveAIChatDictationLocale));
+  if (!preferred) {
+    // The first accept language is the page's `navigator.language`.
+    const std::vector<std::string> accept_languages = base::SplitString(
+        prefs->GetString(language::prefs::kAcceptLanguages), ",",
+        base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
+    if (!accept_languages.empty()) {
+      preferred =
+          local_ai::ResolveOnDeviceSpeechLocale(accept_languages.front());
+    }
+  }
+  std::move(callback).Run(std::move(locales),
+                          preferred ? std::string(preferred->tag) : "");
+#else
+  std::move(callback).Run({}, "");
+#endif
+}
+
+void AIChatUIPageHandler::SetDictationLocale(const std::string& locale) {
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+  // Saves only a tag of the locale table, not a tag that resolves to one.
+  const local_ai::OnDeviceSpeechLocale* resolved =
+      local_ai::ResolveOnDeviceSpeechLocale(locale);
+  if (!resolved || resolved->tag != locale) {
+    return;
+  }
+  profile_->GetPrefs()->SetString(prefs::kBraveAIChatDictationLocale, locale);
+#endif
 }
 
 void AIChatUIPageHandler::ShowWorkspaceFolderPicker(

@@ -233,6 +233,15 @@ void AIChatUIPageHandler::GetFaviconDataURL(
       &favicon_task_tracker_);
 }
 
+void AIChatUIPageHandler::GetDictationLocales(
+    GetDictationLocalesCallback callback) {
+  // iOS has no on-device speech recognition. Its mic sends the speech as a
+  // message.
+  std::move(callback).Run({}, "");
+}
+
+void AIChatUIPageHandler::SetDictationLocale(const std::string& locale) {}
+
 void AIChatUIPageHandler::ShowWorkspaceFolderPicker(
     const std::string& conversation_uuid,
     ShowWorkspaceFolderPickerCallback callback) {

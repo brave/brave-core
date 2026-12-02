@@ -69,6 +69,7 @@ source_set("ai_chat") {
     "//components/favicon/core",
     "//components/favicon_base",
     "//components/keyed_service/core",
+    "//components/language/core/browser",
     "//components/prefs",
     "//components/strings:components_strings",
     "//components/user_prefs",
@@ -122,6 +123,9 @@ source_set("ai_chat") {
       "//brave/browser/history_embeddings:service",
       "//brave/components/history_embeddings/content",
       "//brave/components/history_embeddings/core",
+
+      # GetDictationLocales lists the locales of on-device speech recognition.
+      "//brave/components/local_ai/core",
     ]
   }
 
@@ -150,9 +154,12 @@ source_set("unit_tests") {
     "//brave/components/ai_chat/core/browser",
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common/mojom",
+    "//brave/components/local_ai/buildflags",
     "//chrome/browser/favicon",
     "//chrome/test:test_support",
     "//chrome/test/base:chrome_render_view_host_test_harness",
+    "//components/language/core/browser",
+    "//components/prefs",
     "//components/tabs:public",
     "//components/tabs:test_support",
     "//content/public/browser",
@@ -174,6 +181,10 @@ source_set("unit_tests") {
     "ai_chat_ui_page_handler_unittest.cc",
     "leo_workspace_page_handler_unittest.cc",
   ]
+
+  if (enable_local_ai) {
+    deps += [ "//brave/components/local_ai/core" ]
+  }
 }
 
 source_set("browser_tests") {

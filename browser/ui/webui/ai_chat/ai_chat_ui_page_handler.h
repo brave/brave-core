@@ -111,6 +111,8 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
                        GetPluralStringCallback callback) override;
   void GetFaviconDataURL(const GURL& page_url,
                          GetFaviconDataURLCallback callback) override;
+  void GetDictationLocales(GetDictationLocalesCallback callback) override;
+  void SetDictationLocale(const std::string& locale) override;
   void ShowWorkspaceFolderPicker(
       const std::string& conversation_uuid,
       ShowWorkspaceFolderPickerCallback callback) override;

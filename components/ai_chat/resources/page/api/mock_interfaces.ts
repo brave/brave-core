@@ -247,6 +247,9 @@ export function createMockUIHandler(
       }),
     getPluralString: () => Promise.resolve({ pluralString: '' }),
     getFaviconDataURL: () => Promise.resolve({ dataUrl: null }),
+    getDictationLocales: () =>
+      Promise.resolve({ locales: [], preferredLocale: '' }),
+    setDictationLocale: () => {},
     setChatUI: () => Promise.resolve({ isStandalone: false }),
     showWorkspaceFolderPicker: () => Promise.resolve({ selectedPath: null }),
     openWorkspaceFile: () => {},

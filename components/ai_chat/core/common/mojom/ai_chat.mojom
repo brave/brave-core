@@ -319,6 +319,17 @@ interface AIChatUIHandler {
   // required.
   GetFaviconDataURL(url.mojom.Url page_url) => (string? data_url);
 
+  // The locales that dictation in the composer can use, in the order of the
+  // menu, and the locale to select: the one that the user chose, or else the
+  // one that serves the browser language. `preferred_locale` is empty when no
+  // locale serves the browser language. Both are empty where Brave has no
+  // on-device speech recognition.
+  GetDictationLocales() => (array<string> locales, string preferred_locale);
+
+  // Saves `locale` as the dictation locale that the user chose. Does nothing
+  // when `locale` is not one of the `locales` of GetDictationLocales().
+  SetDictationLocale(string locale);
+
   // Shows a native folder picker so the user can choose a local "workspace"
   // folder for the given conversation. The local workspace tools then operate
   // on the selected folder. Returns the chosen absolute path, or null if the

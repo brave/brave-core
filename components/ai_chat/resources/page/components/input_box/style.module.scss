@@ -76,6 +76,12 @@
   font: var(--leo-font-small-regular);
 }
 
+// The mic and its language menu, side by side.
+.dictationButtons {
+  display: flex;
+  align-items: center;
+}
+
 .taskStateActions {
   display: flex;
   align-items: center;

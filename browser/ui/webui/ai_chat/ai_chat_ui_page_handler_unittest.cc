@@ -36,6 +36,8 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "brave/components/ai_chat/core/common/pref_names.h"
+#include "brave/components/local_ai/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
 #include "chrome/browser/history/history_service_factory.h"
@@ -45,6 +47,8 @@
 #include "components/history/core/browser/history_service.h"
 #include "components/history/core/browser/history_types.h"
 #include "components/keyed_service/core/service_access_type.h"
+#include "components/language/core/browser/pref_names.h"
+#include "components/prefs/pref_service.h"
 #include "components/tabs/public/mock_tab_interface.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/test/web_contents_tester.h"
@@ -67,6 +71,10 @@
 #if !BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "content/public/test/navigation_simulator.h"
+#endif
+
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+#include "brave/components/local_ai/core/on_device_speech_locales.h"
 #endif
 
 namespace ai_chat {
@@ -604,6 +612,53 @@ TEST_F(AIChatUIPageHandlerTest, GetFaviconDataURL_NoFavicon) {
                                     future.GetCallback());
   EXPECT_FALSE(future.Get());
 }
+
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+TEST_F(AIChatUIPageHandlerTest, GetDictationLocales_BrowserLanguage) {
+  // The user chose no locale. "es-US" serves the first browser language.
+  profile()->GetPrefs()->SetString(language::prefs::kAcceptLanguages,
+                                   "es-MX,en-US");
+
+  base::test::TestFuture<const std::vector<std::string>&, const std::string&>
+      future;
+  page_handler()->GetDictationLocales(future.GetCallback());
+
+  // All the locales, in the order of the locale table.
+  std::vector<std::string> expected_locales;
+  for (const local_ai::OnDeviceSpeechLocale& locale :
+       local_ai::GetOnDeviceSpeechLocales()) {
+    expected_locales.emplace_back(locale.tag);
+  }
+  EXPECT_EQ(future.Get<0>(), expected_locales);
+  EXPECT_EQ(future.Get<1>(), "es-US");
+}
+
+TEST_F(AIChatUIPageHandlerTest, GetDictationLocales_SavedLocale) {
+  profile()->GetPrefs()->SetString(language::prefs::kAcceptLanguages,
+                                   "es-MX,en-US");
+  page_handler()->SetDictationLocale("de-DE");
+
+  base::test::TestFuture<const std::vector<std::string>&, const std::string&>
+      future;
+  page_handler()->GetDictationLocales(future.GetCallback());
+
+  // The locale that the user chose, not the one of the browser language.
+  EXPECT_EQ(future.Get<1>(), "de-DE");
+}
+
+TEST_F(AIChatUIPageHandlerTest, SetDictationLocale_IgnoresOtherTags) {
+  page_handler()->SetDictationLocale("de-DE");
+
+  // No locale serves "zh-CN". "de-AT" resolves to "de-DE", but it is not a tag
+  // of the locale table.
+  page_handler()->SetDictationLocale("zh-CN");
+  page_handler()->SetDictationLocale("de-AT");
+
+  EXPECT_EQ(
+      profile()->GetPrefs()->GetString(prefs::kBraveAIChatDictationLocale),
+      "de-DE");
+}
+#endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 
 #if !BUILDFLAG(IS_ANDROID)
 

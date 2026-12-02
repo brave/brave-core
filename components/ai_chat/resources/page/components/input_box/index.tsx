@@ -32,6 +32,7 @@ import Editable from './editable'
 import { Content, stringifyContent } from './editable_content'
 import { DictationError, useSpeechRecognition } from './use_speech_recognition'
 import DictationRecorder from './dictation_recorder'
+import DictationLocaleMenu from './dictation_locale_menu'
 
 const LEARN_MORE_CONTENT_AGENT_URL =
   'https://support.brave.app/hc/en-us/articles/41240379376909'
@@ -138,9 +139,16 @@ function useChipClassName(totalVisible: number, isStandalone: boolean) {
 }
 
 // Puts dictated text after the text the composer held when dictation started.
-function appendTranscript(base: Content, transcript: string): Content {
+// A space goes between them, but not in Japanese, which puts no space between
+// words.
+function appendTranscript(
+  base: Content,
+  transcript: string,
+  locale: string,
+): Content {
   const baseText = stringifyContent(base)
-  const separator = baseText && !baseText.endsWith(' ') ? ' ' : ''
+  const usesSpaces = new Intl.Locale(locale).language !== 'ja'
+  const separator = usesSpaces && baseText && !baseText.endsWith(' ') ? ' ' : ''
   return [...base, separator + transcript]
 }
 
@@ -256,18 +264,52 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
     const focusAfterDictationRef = React.useRef(false)
     const inputTextRef = React.useRef(props.context.inputText)
     inputTextRef.current = props.context.inputText
+    // The locale of the current session.
+    const dictationLocaleRef = React.useRef('')
+
+    const { locales: dictationLocales, preferredLocale } =
+      aiChatContext.api.useGetDictationLocalesData()
 
     // Desktop only. Android and iOS have their own mic button, which sends
     // the speech as a message.
-    const dictation = useSpeechRecognition(!props.context.isMobile, {
-      onStart: () => {
-        dictationBaseRef.current = inputTextRef.current
-        focusAfterDictationRef.current = true
+    const dictation = useSpeechRecognition(
+      !props.context.isMobile,
+      dictationLocales,
+      {
+        onStart: () => {
+          dictationBaseRef.current = inputTextRef.current
+          focusAfterDictationRef.current = true
+        },
+        onTranscript: (transcript) => {
+          setInputText(
+            appendTranscript(
+              dictationBaseRef.current,
+              transcript,
+              dictationLocaleRef.current,
+            ),
+          )
+        },
       },
-      onTranscript: (transcript) => {
-        setInputText(appendTranscript(dictationBaseRef.current, transcript))
-      },
-    })
+    )
+
+    // The locale that the user chose or that serves the browser language, when
+    // the model serves it. Otherwise the first locale that the model serves,
+    // en-US.
+    const selectedDictationLocale = dictation.availableLocales.includes(
+      preferredLocale,
+    )
+      ? preferredLocale
+      : dictation.availableLocales[0]
+
+    const handleDictationStart = () => {
+      dictationLocaleRef.current = selectedDictationLocale
+      dictation.start(selectedDictationLocale)
+    }
+
+    const handleDictationLocaleSelect = (locale: string) => {
+      aiChatContext.api.uiHandler.setDictationLocale(locale)
+      aiChatContext.api.getDictationLocales.update({ preferredLocale: locale })
+    }
 
     const handleDictationCancel = () => {
       dictation.abort()
@@ -571,18 +613,31 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
               />
               {/* Android and iOS send the speech as a message. Desktop
                   dictates into the input box. */}
-              {(props.context.isMobile || dictation.isAvailable) && (
-                <Button
-                  fab
-                  kind='plain-faint'
-                  onClick={props.context.isMobile ? handleMic : dictation.start}
-                  disabled={props.context.shouldDisableUserInput}
-                  isLoading={dictation.phase === 'starting'}
-                  title={getLocale(S.AI_CHAT_USE_MICROPHONE_BUTTON_LABEL)}
-                  data-testid='mic-button'
-                >
-                  <Icon name='microphone' />
-                </Button>
+              {(props.context.isMobile
+                || dictation.availableLocales.length > 0) && (
+                <div className={styles.dictationButtons}>
+                  <Button
+                    fab
+                    kind='plain-faint'
+                    onClick={
+                      props.context.isMobile ? handleMic : handleDictationStart
+                    }
+                    disabled={props.context.shouldDisableUserInput}
+                    isLoading={dictation.phase === 'starting'}
+                    title={getLocale(S.AI_CHAT_USE_MICROPHONE_BUTTON_LABEL)}
+                    data-testid='mic-button'
+                  >
+                    <Icon name='microphone' />
+                  </Button>
+                  {dictation.availableLocales.length > 1 && (
+                    <DictationLocaleMenu
+                      locales={dictation.availableLocales}
+                      selectedLocale={selectedDictationLocale}
+                      isDisabled={props.context.shouldDisableUserInput}
+                      onSelect={handleDictationLocaleSelect}
+                    />
+                  )}
+                </div>
               )}
               {showContentAgentButton && (
                 <Button
