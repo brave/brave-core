@@ -1,5 +1,5 @@
 diff --git a/chromium/config/Chrome/linux/arm64/libavcodec/parser_list.c b/chromium/config/Chrome/linux/arm64/libavcodec/parser_list.c
-index e3684b3b3d3328e09f744ad750f97b330ea9cccd..93c86eafcfcbdbbd6f7e5a057ac4f4198d7bcc60 100644
+index 93c7ce9c51d2b4103e667281b7f2760b543b4aac..2392dc676f3ac7dd106d4b56b5a1181ebbb9f638 100644
 --- a/chromium/config/Chrome/linux/arm64/libavcodec/parser_list.c
 +++ b/chromium/config/Chrome/linux/arm64/libavcodec/parser_list.c
 @@ -2,6 +2,7 @@ static const FFCodecParser * const parser_list[] = {
@@ -8,5 +8,5 @@ index e3684b3b3d3328e09f744ad750f97b330ea9cccd..93c86eafcfcbdbbd6f7e5a057ac4f419
      &ff_h264_parser,
 +    &ff_hevc_parser,
      &ff_mpegaudio_parser,
-     &ff_opus_parser,
-     &ff_vorbis_parser,
+     &ff_vp9_parser,
+     NULL };
