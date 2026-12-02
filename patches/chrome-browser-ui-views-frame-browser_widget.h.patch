@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_widget.h b/chrome/browser/ui/views/frame/browser_widget.h
-index 9305b87522ecbd56b675aa3b92746c96ba3f2725..5e06740560be6fe4374eb2883716f0528c4975b4 100644
+index fb8f10ea078b4a32baed3323baf7d47096deb4d8..3b5a985c5fe94412a52ffa7ad88f6d384f8f9431 100644
 --- a/chrome/browser/ui/views/frame/browser_widget.h
 +++ b/chrome/browser/ui/views/frame/browser_widget.h
-@@ -129,7 +129,7 @@ class BrowserWidget : public views::Widget,
+@@ -130,7 +130,7 @@ class BrowserWidget : public views::Widget,
      return browser_native_widget_;
    }
  
@@ -10,8 +10,8 @@ index 9305b87522ecbd56b675aa3b92746c96ba3f2725..5e06740560be6fe4374eb2883716f052
 +  virtual void SetTabDragKind(TabDragKind tab_drag_kind);
    TabDragKind tab_drag_kind() const { return tab_drag_kind_; }
  
-  protected:
-@@ -138,6 +138,7 @@ class BrowserWidget : public views::Widget,
+   // Registers `callback` to run when a tab drag starts or ends in this window,
+@@ -146,6 +146,7 @@ class BrowserWidget : public views::Widget,
    ui::ColorProviderKey GetColorProviderKey() const override;
  
   private:
