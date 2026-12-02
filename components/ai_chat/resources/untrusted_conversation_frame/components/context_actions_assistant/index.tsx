@@ -121,13 +121,6 @@ export default function ContextActionsAssistant(
     [conversationContext.allModels, isSummaryResponseTurn],
   )
 
-  const handleOpenCloseRegenerateAnswerMenu = (isOpen: boolean) => {
-    if (isOpen && isGenerating) {
-      return
-    }
-    setIsRegenerateAnswerMenuOpen(isOpen)
-  }
-
   return (
     <div className={styles.actionsWrapper}>
       {props.onCopyTextClicked && (
@@ -183,8 +176,8 @@ export default function ContextActionsAssistant(
       {!conversationContext.isReadOnly && props.turnModelKey && (
         <RegenerateAnswerMenu
           isOpen={isRegenerateAnswerMenuOpen}
-          onOpen={() => handleOpenCloseRegenerateAnswerMenu(true)}
-          onClose={() => handleOpenCloseRegenerateAnswerMenu(false)}
+          onOpen={() => setIsRegenerateAnswerMenuOpen(true)}
+          onClose={() => setIsRegenerateAnswerMenuOpen(false)}
           onRegenerate={handleRegenerateAnswer}
           leoModels={leoModels}
           turnModelKey={props.turnModelKey}
