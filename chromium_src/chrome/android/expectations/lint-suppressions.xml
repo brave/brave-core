@@ -84,7 +84,7 @@
              drops the resource. -->
         <ignore regexp="The resource `R.dimen.ntp_section_bottom_margin` appears to be unused" />
 
-        <!-- Ignore these because we had replaced chrome/android/java/res/drawable/incognito_history_placeholder_image.xml -->
+        <!-- Ignore these because we had replaced chrome/browser/history/java/res/drawable/incognito_history_placeholder_image.xml -->
         <ignore regexp="The resource `R.color.incognito_history_placeholder_bottom_circle_color` appears to be unused" />
         <ignore regexp="The resource `R.color.incognito_history_placeholder_stroke_color` appears to be unused" />
 

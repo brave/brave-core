@@ -728,3 +728,18 @@ android_resources("java_resources") {
     "java/brave-res/xml/unstoppable_domains_preferences.xml",
   ]
 }
+
+# Overrides for drawables that //chrome/browser/history:java_resources owns.
+# An overlay wins over a plain target with no dep needed. The dep is here in
+# case upstream makes that target an overlay too: between two overlays, the one
+# that depends on the other wins.
+if (current_toolchain == default_toolchain) {
+  android_resources("history_overlay_resources") {
+    sources = [
+      "java/res_history_overlay/drawable/history_empty_state_illustration.xml",
+      "java/res_history_overlay/drawable/incognito_history_placeholder_image.xml",
+    ]
+    resource_overlay = true
+    deps = [ "//chrome/browser/history:java_resources" ]
+  }
+}
