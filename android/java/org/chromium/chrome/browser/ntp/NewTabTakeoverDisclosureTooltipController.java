@@ -21,7 +21,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
- * Shows the New Tab Takeover disclosure tooltip above the "Sponsored" label, and auto-displays it
+ * Shows the New Tab Takeover disclosure tooltip next to the "Sponsored" label, and auto-displays it
  * while displays remain. The display count mirrors new_tab_takeover_disclosure_tooltip_util.cc.
  */
 @NullMarked
