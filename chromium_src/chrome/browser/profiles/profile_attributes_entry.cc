@@ -5,12 +5,18 @@
 
 #include "chrome/browser/profiles/profile_attributes_entry.h"
 
+#include <optional>
 #include <string_view>
 #include <utility>
 
 #include "base/check.h"
 #include "base/values.h"
 #include "chrome/browser/profiles/profile_avatar_icon_util.h"
+
+// Defined in //brave/browser/profiles/custom_profile_image, or as a no-op in
+// //brave/browser/profiles:chromium_impl.
+std::optional<bool> BraveIsUsingGAIAPicture(const ProfileAttributesEntry& entry,
+                                            bool selected);
 
 namespace {
 constexpr std::string_view kSerpMetricsKey = "serp_metrics";
@@ -63,3 +69,7 @@ void ProfileAttributesEntry::SetSerpMetrics(base::DictValue serp_metrics) {
 
 #include <chrome/browser/profiles/profile_attributes_entry.cc>
 #undef BRAVE_PROFILE_ATTRIBUTES_ENTRY_MIGRATE_OBSOLETE_PROFILE_ATTRIBUTES
+
+bool ProfileAttributesEntry::HasGAIAPictureFile() const {
+  return !GetString(kGAIAPictureFileNameKey).empty();
+}
