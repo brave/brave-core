@@ -79,11 +79,13 @@ namespace {
 
 constexpr int kSmallAccentSize = 16;
 
-// The duplicate highlight: a light that circles the tab outline, the same on
-// horizontal and vertical tabs.
+// The duplicate highlight: a light that circles the tab outline. It's quicker
+// on vertical tabs.
 constexpr int kDuplicateHighlightLaps = 2;
-constexpr base::TimeDelta kDuplicateHighlightDuration =
-    base::Milliseconds(800) * kDuplicateHighlightLaps;
+constexpr base::TimeDelta kDuplicateHighlightHorizontalDuration =
+    base::Milliseconds(1600);
+constexpr base::TimeDelta kDuplicateHighlightVerticalDuration =
+    base::Seconds(1);
 constexpr float kDuplicateHighlightThickness = 1.5f;
 // Fraction of the outline covered by the light's fading tail.
 constexpr float kDuplicateHighlightTailFraction = 0.35f;
@@ -305,8 +307,19 @@ void BraveTab::PlayDuplicateShimmer() {
   if (duplicate_shimmer_animation_.is_animating()) {
     return;
   }
-  duplicate_shimmer_animation_.SetDuration(kDuplicateHighlightDuration);
+  // Fixed for the whole animation so that it doesn't jump if the tab strip
+  // orientation changes mid-way.
+  duplicate_highlight_duration_ = GetDuplicateHighlightDuration();
+  duplicate_shimmer_animation_.SetDuration(duplicate_highlight_duration_);
   duplicate_shimmer_animation_.Start();
+}
+
+base::TimeDelta BraveTab::GetDuplicateHighlightDuration() const {
+  auto* vtc =
+      VerticalTabController::From(controller()->GetBrowserWindowInterface());
+  return vtc && vtc->ShouldShowBraveVerticalTabs()
+             ? kDuplicateHighlightVerticalDuration
+             : kDuplicateHighlightHorizontalDuration;
 }
 
 bool BraveTab::IsDuplicateShimmerPlaying() const {
@@ -321,7 +334,7 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
 
   // Fades in quickly, then fades out while the light finishes circling.
   const double value = duplicate_shimmer_animation_.GetCurrentValue();
-  const double duration_ms = kDuplicateHighlightDuration.InMillisecondsF();
+  const double duration_ms = duplicate_highlight_duration_.InMillisecondsF();
   const double envelope = std::clamp(
       std::min(value * duration_ms /
                    kDuplicateHighlightFadeInDuration.InMillisecondsF(),

@@ -94,6 +94,10 @@ class BraveTabTest : public ChromeViewsTestBase {
     return canvas.GetBitmap();
   }
 
+  base::TimeDelta GetDuplicateHighlightDuration(BraveTab* tab) {
+    return tab->GetDuplicateHighlightDuration();
+  }
+
   // Returns the highest alpha painted by the duplicate highlight over |tab|.
   int GetMaxDuplicateHighlightAlpha(BraveTab* tab) {
     const SkBitmap bitmap = PaintDuplicateHighlight(tab);
@@ -913,4 +917,31 @@ TEST_F(BraveTabTest, GetAnchorPositionReflectsTabOrientation) {
   // subsequent hovers (card update via UpdateOrShowCard).
   profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
   EXPECT_EQ(views::BubbleBorder::Arrow::LEFT_TOP, tab.GetAnchorPosition());
+}
+
+// The duplicate highlight is quicker on vertical tabs.
+TEST_F(BraveTabTest, DuplicateHighlightIsQuickerOnVerticalTabs) {
+  TestingProfile profile;
+
+  testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
+      mock_browser_window(profile.GetPrefs());
+  EXPECT_CALL(mock_browser_window, GetProfile())
+      .WillRepeatedly(testing::Return(&profile));
+  EXPECT_CALL(testing::Const(mock_browser_window), GetProfile())
+      .WillRepeatedly(testing::Return(&profile));
+  EXPECT_CALL(mock_browser_window, GetType())
+      .WillRepeatedly(
+          testing::Return(BrowserWindowInterface::Type::TYPE_NORMAL));
+
+  testing::NiceMock<MockTabSlotController> tab_slot_controller;
+  EXPECT_CALL(tab_slot_controller, GetBrowserWindowInterface())
+      .WillRepeatedly(testing::Return(&mock_browser_window));
+
+  BraveTab tab(tabs::TabHandle(1), &tab_slot_controller);
+
+  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  EXPECT_EQ(base::Milliseconds(1600), GetDuplicateHighlightDuration(&tab));
+
+  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  EXPECT_EQ(base::Seconds(1), GetDuplicateHighlightDuration(&tab));
 }
