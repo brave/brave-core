@@ -71,6 +71,12 @@ pub fn secret_buf_size() -> usize {
     secret::BUFFER_SIZE
 }
 
+/// The instance's linear memory, for writing into `secret_buf_ptr()`.
+#[wasm_bindgen]
+pub fn wasm_memory() -> JsValue {
+    wasm_bindgen::memory()
+}
+
 #[wasm_bindgen]
 pub fn calculate_fee(shape: JsValue) -> Result<JsValue, JsError> {
     let shape: dto::FeeShape = from_js(shape)?;

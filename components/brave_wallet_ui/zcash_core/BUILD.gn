@@ -1,0 +1,39 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+
+assert(enable_brave_wallet)
+import("//brave/components/common/typescript.gni")
+
+# chrome-untrusted://zcash-core/: hosts the Zcash wallet core wasm in a
+# Worker.
+transpile_web_ui("zcash_core_ui") {
+  entry_points = [
+    [
+      "zcash_core_page",
+      rebase_path("zcash_core_page.ts"),
+    ],
+    [
+      "zcash_core_worker",
+      rebase_path("zcash_core_worker.ts"),
+    ],
+  ]
+  resource_name = "zcash_core"
+
+  imports_from = [ "//brave/components/brave_wallet_ui/zcash_core/" ]
+
+  deps = [
+    "//brave/components/brave_wallet/browser/zcash/rust/wasm:zcash_core_wasm",
+    "//brave/components/brave_wallet/common:mojom_js",
+    "//brave/components/brave_wallet/common:preprocess_mojo",
+  ]
+}
+
+pack_web_resources("zcash_core_generated") {
+  resource_name = "zcash_core"
+  output_dir = "$root_gen_dir/brave/components/zcash_core/resources"
+  deps = [ ":zcash_core_ui" ]
+}

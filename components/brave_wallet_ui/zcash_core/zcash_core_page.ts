@@ -1,0 +1,334 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// Main thread of chrome-untrusted://zcash-core/. Owns the mojo endpoints,
+// forwards ZCashCore calls to the Worker running the wasm core and serves the
+// Worker's synchronous storage and secret requests.
+
+import {
+  ZCashCoreHost,
+  ZCashCoreReceiver,
+  ZCashShardStoreRemote,
+} from 'gen/brave/components/brave_wallet/common/zcash_core.mojom.m.js'
+import { ChannelHost, ChannelRequest, createChannelBuffer } from './sync_channel'
+import type { WorkerMessage } from './zcash_core_worker'
+
+type Pending = {
+  resolve: (value: any) => void
+  reject: (error: Error) => void
+}
+
+// A shared memory region holding a secret, as received over mojo.
+type SecretRegion = {
+  handle: { mapBuffer: (offset: number, size: number) => any; close: () => void }
+  size: number
+}
+
+// Only our own worker bundle may be loaded as a worker script.
+const kWorkerUrl = 'zcash_core_worker.bundle.js'
+const workerPolicy = (self as any).trustedTypes.createPolicy(
+  'zcash-core-worker',
+  {
+    createScriptURL: (url: string) => {
+      if (url !== kWorkerUrl) {
+        throw new Error('unexpected worker url')
+      }
+      return url
+    },
+  },
+)
+
+class CoreWorker {
+  private readonly worker: Worker
+  private readonly channel: ChannelHost
+  private readonly pending = new Map<number, Pending>()
+  private readonly secrets = new Map<number, SecretRegion>()
+  private nextId = 1
+  private readonly ready: Promise<void>
+
+  constructor(private readonly shardStore: ZCashShardStoreRemote) {
+    const buffer = createChannelBuffer()
+    this.channel = new ChannelHost(buffer)
+    this.worker = new Worker(workerPolicy.createScriptURL(kWorkerUrl), {
+      type: 'module',
+    })
+    this.ready = new Promise((resolve, reject) => {
+      this.worker.onerror = (e) => reject(new Error(e.message))
+      this.worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
+        const message = event.data
+        if (message.type === 'loaded') {
+          this.worker.postMessage({ type: 'init', buffer })
+        } else if (message.type === 'ready') {
+          this.worker.onmessage = (e) => this.onMessage(e.data)
+          resolve()
+        }
+      }
+    })
+  }
+
+  whenReady(): Promise<void> {
+    return this.ready
+  }
+
+  async call(method: string, args: unknown[], secret?: SecretRegion) {
+    await this.ready
+    const id = this.nextId++
+    if (secret) {
+      this.secrets.set(id, secret)
+    }
+    try {
+      return await new Promise((resolve, reject) => {
+        this.pending.set(id, { resolve, reject })
+        this.worker.postMessage({ type: 'call', id, method, args })
+      })
+    } finally {
+      // Wipe a secret the core did not pull (e.g. the call failed early).
+      this.releaseSecret(id)
+    }
+  }
+
+  private onMessage(message: WorkerMessage) {
+    if (message.type === 'channel') {
+      this.serveChannel().catch((e) =>
+        this.channel.respondError(e instanceof Error ? e.message : String(e)),
+      )
+      return
+    }
+    if (message.type !== 'result' && message.type !== 'error') {
+      return
+    }
+    const pending = this.pending.get(message.id)
+    if (!pending) {
+      return
+    }
+    this.pending.delete(message.id)
+    if (message.type === 'result') {
+      pending.resolve(message.value)
+    } else {
+      pending.reject(new Error(message.message))
+    }
+  }
+
+  private async serveChannel() {
+    const request: ChannelRequest = this.channel.readRequest()
+    if (request.kind === 'secret') {
+      this.serveSecret(request.callId)
+      return
+    }
+    this.channel.respondJson(
+      await serveShardStore(this.shardStore, request.tree, request.request),
+    )
+  }
+
+  private serveSecret(callId: number) {
+    const secret = this.secrets.get(callId)
+    if (!secret) {
+      this.channel.respondError('no secret for call')
+      return
+    }
+    const bytes = mapRegion(secret)
+    try {
+      this.channel.respondSecret(bytes)
+    } finally {
+      bytes.fill(0)
+      this.secrets.delete(callId)
+      secret.handle.close()
+    }
+  }
+
+  private releaseSecret(id: number) {
+    const secret = this.secrets.get(id)
+    if (!secret) {
+      return
+    }
+    this.secrets.delete(id)
+    try {
+      mapRegion(secret).fill(0)
+    } finally {
+      secret.handle.close()
+    }
+  }
+}
+
+// MOJO_RESULT_OK.
+const kMojoResultOk = 0
+
+function mapRegion(secret: SecretRegion): Uint8Array {
+  const mapped = secret.handle.mapBuffer(0, secret.size)
+  if (mapped.result !== kMojoResultOk) {
+    throw new Error('cannot map secret')
+  }
+  return new Uint8Array(mapped.buffer)
+}
+
+// Executes one storage request of the wasm core (shard_store.rs) against the
+// browser and returns the value the core expects.
+async function serveShardStore(
+  store: ZCashShardStoreRemote,
+  tree: any,
+  request: any,
+): Promise<unknown> {
+  const check = <T extends { success: boolean }>(r: T): T => {
+    if (!r.success) {
+      throw new Error('storage error')
+    }
+    return r
+  }
+  switch (request.op) {
+    case 'lastShard':
+      return check(await store.lastShard(tree, request.shardLevel)).shard
+    case 'getShard':
+      return check(await store.getShard(tree, request.address)).shard
+    case 'putShard':
+      return check(await store.putShard(tree, request.shard)).success
+    case 'getShardRoots':
+      return check(await store.getShardRoots(tree, request.shardLevel)).roots
+    case 'truncateShards':
+      return check(await store.truncateShards(tree, request.address)).success
+    case 'getCap':
+      return check(await store.getCap(tree)).cap
+    case 'putCap':
+      return check(await store.putCap(tree, request.data)).success
+    case 'minCheckpointId':
+      return check(await store.minCheckpointId(tree)).id
+    case 'maxCheckpointId':
+      return check(await store.maxCheckpointId(tree)).id
+    case 'addCheckpoint':
+      return check(
+        await store.addCheckpoint(tree, request.id, request.checkpoint),
+      ).success
+    case 'updateCheckpoint':
+      return check(
+        await store.updateCheckpoint(tree, request.id, request.checkpoint),
+      ).updated
+    case 'checkpointCount':
+      return check(await store.checkpointCount(tree)).count
+    case 'checkpointAtDepth':
+      return check(await store.checkpointAtDepth(tree, request.depth)).entry
+    case 'getCheckpoint':
+      return check(await store.getCheckpoint(tree, request.id)).checkpoint
+    case 'removeCheckpoint':
+      return check(await store.removeCheckpoint(tree, request.id)).success
+    case 'truncateCheckpoints':
+      return check(await store.truncateCheckpoints(tree, request.id)).success
+    case 'getCheckpoints':
+      return check(await store.getCheckpoints(tree, request.limit)).checkpoints
+    case 'addRetainedCheckpoint':
+      return check(await store.addRetainedCheckpoint(tree, request.id)).success
+    case 'removeRetainedCheckpoint':
+      return check(await store.removeRetainedCheckpoint(tree, request.id))
+        .success
+    case 'retainedCheckpoints':
+      return check(await store.retainedCheckpoints(tree)).ids
+  }
+  throw new Error(`unknown storage op ${request.op}`)
+}
+
+const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+// ZCashCore implementation: every reply is `{<value>, error}`.
+class ZCashCoreImpl {
+  constructor(private readonly worker: CoreWorker) {}
+
+  private async reply<K extends string>(
+    key: K,
+    method: string,
+    args: unknown[],
+    secret?: SecretRegion,
+  ) {
+    try {
+      const value = await this.worker.call(method, args, secret)
+      return { [key]: value, error: null } as Record<K | 'error', any>
+    } catch (e) {
+      return { [key]: null, error: errorMessage(e) } as Record<K | 'error', any>
+    }
+  }
+
+  async warmup() {
+    await this.worker.call('warmup', [])
+    return {}
+  }
+
+  calculateFee(shape: unknown) {
+    return this.reply('fee', 'calculateFee', [shape])
+  }
+
+  propose(request: unknown) {
+    return this.reply('proposal', 'propose', [request])
+  }
+
+  createProvenTransaction(request: unknown) {
+    return this.reply('transaction', 'createProvenTransaction', [request])
+  }
+
+  finalize(
+    provenTx: number[],
+    transparentSignatures: number[][],
+    orchardSk: { buffer: SecretRegion['handle'] } | null,
+  ) {
+    const secret = orchardSk ? { handle: orchardSk.buffer, size: 32 } : undefined
+    return this.reply(
+      'transaction',
+      'finalize',
+      [provenTx, transparentSignatures, !!secret],
+      secret,
+    )
+  }
+
+  deriveOrchardAccounts(
+    seed: { buffer: SecretRegion['handle'] },
+    seedSize: number,
+    testnet: boolean,
+    accounts: number[],
+  ) {
+    return this.reply(
+      'keys',
+      'deriveOrchardAccounts',
+      [testnet, accounts],
+      { handle: seed.buffer, size: seedSize },
+    )
+  }
+
+  decodeActions(request: unknown) {
+    return this.reply('result', 'decodeActions', [request])
+  }
+
+  async treeInsert(tree: unknown, request: unknown) {
+    try {
+      await this.worker.call('treeInsert', [tree, request])
+      return { error: null }
+    } catch (e) {
+      return { error: errorMessage(e) }
+    }
+  }
+
+  treeWitness(tree: unknown, position: number, checkpoint: number) {
+    return this.reply('authPath', 'treeWitness', [tree, position, checkpoint])
+  }
+
+  async treeTruncate(tree: unknown, checkpoint: number) {
+    try {
+      const existed = await this.worker.call('treeTruncate', [tree, checkpoint])
+      return { existed: !!existed, error: null }
+    } catch (e) {
+      return { existed: false, error: errorMessage(e) }
+    }
+  }
+}
+
+async function main() {
+  const shardStore = new ZCashShardStoreRemote()
+  const shardStoreReceiver = shardStore.$.bindNewPipeAndPassReceiver()
+  const worker = new CoreWorker(shardStore)
+  await worker.whenReady()
+
+  const receiver = new ZCashCoreReceiver(new ZCashCoreImpl(worker) as any)
+  ZCashCoreHost.getRemote().bindCore(
+    receiver.$.bindNewPipeAndPassRemote(),
+    shardStoreReceiver,
+  )
+}
+
+main().catch((e) => console.error('zcash-core:', errorMessage(e)))

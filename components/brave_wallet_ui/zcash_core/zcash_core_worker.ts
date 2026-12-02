@@ -1,0 +1,118 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// Dedicated Worker hosting the Zcash wallet core wasm. Runs one call at a
+// time; storage and secrets are fetched synchronously from the page through
+// the shared channel (see sync_channel.ts).
+
+import * as core from 'gen/brave/components/brave_wallet/browser/zcash/rust/wasm/bundler/pkg/index.js'
+import { ChannelClient } from './sync_channel'
+
+export type WorkerCall = {
+  type: 'call'
+  id: number
+  method: string
+  args: unknown[]
+}
+
+export type WorkerMessage =
+  | { type: 'loaded' }
+  | { type: 'ready' }
+  | { type: 'channel' }
+  | { type: 'result'; id: number; value: unknown }
+  | { type: 'error'; id: number; message: string }
+
+const post = (message: WorkerMessage) => self.postMessage(message)
+
+let channel: ChannelClient | undefined
+
+function getChannel(): ChannelClient {
+  if (!channel) {
+    throw new Error('channel not initialized')
+  }
+  return channel
+}
+
+// Imported by the wasm glue by name.
+;(globalThis as any).zcashShardStoreCall = (tree: unknown, request: unknown) =>
+  getChannel().requestJson({ kind: 'shard', tree, request })
+
+// Pulls the secret of call `callId` into the core's secret buffer.
+function loadSecret(callId: number): number {
+  const memory = core.wasm_memory() as WebAssembly.Memory
+  const target = new Uint8Array(
+    memory.buffer,
+    core.secret_buf_ptr(),
+    core.secret_buf_size(),
+  )
+  return getChannel().requestSecretInto(callId, target)
+}
+
+function checkWiped<T>(result: { value: T; secretWiped: boolean }): T {
+  if (!result.secretWiped) {
+    throw new Error('secret not wiped')
+  }
+  return result.value
+}
+
+const handlers: Record<string, (id: number, ...args: any[]) => unknown> = {
+  warmup: () => core.warmup(),
+  calculateFee: (_id, shape) => core.calculate_fee(shape),
+  propose: (_id, request) => core.propose(request),
+  createProvenTransaction: (_id, request) =>
+    core.create_proven_transaction(request),
+  finalize: (id, provenTx: number[], signatures: number[][], hasSk: boolean) =>
+    checkWiped(
+      core.finalize_with_secret(
+        Uint8Array.from(provenTx),
+        signatures,
+        hasSk ? loadSecret(id) : 0,
+      ),
+    ),
+  deriveOrchardAccounts: (id, testnet: boolean, accounts: number[]) =>
+    checkWiped(
+      core.derive_orchard_accounts_with_secret(
+        loadSecret(id),
+        testnet,
+        Uint32Array.from(accounts),
+      ),
+    ),
+  decodeActions: (_id, request) => core.decode_actions(request),
+  treeInsert: (_id, tree, request) => core.tree_insert(tree, request),
+  treeWitness: (_id, tree, position: number, checkpoint: number) =>
+    core.tree_witness(tree, position, checkpoint),
+  treeTruncate: (_id, tree, checkpoint: number) =>
+    core.tree_truncate(tree, checkpoint),
+}
+
+self.onmessage = (event: MessageEvent) => {
+  const message = event.data
+  if (message.type === 'init') {
+    channel = new ChannelClient(message.buffer, () => post({ type: 'channel' }))
+    post({ type: 'ready' })
+    return
+  }
+  if (message.type !== 'call') {
+    return
+  }
+  const call = message as WorkerCall
+  try {
+    const handler = handlers[call.method]
+    if (!handler) {
+      throw new Error(`unknown method ${call.method}`)
+    }
+    post({ type: 'result', id: call.id, value: handler(call.id, ...call.args) })
+  } catch (e) {
+    post({
+      type: 'error',
+      id: call.id,
+      message: e instanceof Error ? e.message : String(e),
+    })
+  }
+}
+
+// Messages sent before this module (and the wasm) finished loading could be
+// lost, so the page waits for this.
+post({ type: 'loaded' })

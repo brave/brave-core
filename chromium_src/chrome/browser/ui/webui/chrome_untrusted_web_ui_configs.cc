@@ -22,6 +22,9 @@
 #include "brave/browser/ui/webui/brave_wallet/nft/nft_ui.h"
 #include "brave/browser/ui/webui/brave_wallet/polkadot/polkadot_ui.h"
 #include "brave/browser/ui/webui/brave_wallet/trezor/trezor_ui.h"
+#if !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/ui/webui/brave_wallet/zcash_core/zcash_core_ui.h"
+#endif
 #include "brave/components/brave_wallet/common/common_utils.h"
 #if BUILDFLAG(ENABLE_SNAP)
 #include "brave/browser/ui/webui/brave_wallet/snap_host/snap_host_ui.h"
@@ -83,6 +86,8 @@ void RegisterBraveUntrustedWebUIConfigs() {
 #endif  // BUILDFLAG(ENABLE_SNAP)
   content::WebUIConfigMap::GetInstance().AddUntrustedWebUIConfig(
       std::make_unique<polkadot::UntrustedPolkadotUIConfig>());
+  content::WebUIConfigMap::GetInstance().AddUntrustedWebUIConfig(
+      std::make_unique<brave_wallet::UntrustedZCashCoreUIConfig>());
 #endif  // !BUILDFLAG(IS_ANDROID)
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
 #if BUILDFLAG(ENABLE_LOCAL_AI)

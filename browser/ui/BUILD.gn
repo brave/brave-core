@@ -257,6 +257,7 @@ source_set("ui") {
         "//brave/browser/ui/webui/brave_wallet/polkadot",
         "//brave/browser/ui/webui/brave_wallet/trezor",
         "//brave/browser/ui/webui/brave_wallet/wallet_panel",
+        "//brave/browser/ui/webui/brave_wallet/zcash_core",
         "//chrome/browser/picture_in_picture",
         "//chrome/browser/ui:browser_window_header",
         "//chrome/browser/ui/views/frame:top_container_view",

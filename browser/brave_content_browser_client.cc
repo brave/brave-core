@@ -396,8 +396,10 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "brave/browser/ui/webui/brave_wallet/ledger/ledger_ui.h"
 #include "brave/browser/ui/webui/brave_wallet/polkadot/polkadot_ui.h"
 #include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_ui.h"
+#include "brave/browser/ui/webui/brave_wallet/zcash_core/zcash_core_ui.h"
 #include "brave/components/brave_wallet/common/ledger_bridge.mojom.h"
 #include "brave/components/brave_wallet/common/polkadot_bridge.mojom.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 #endif
 #if BUILDFLAG(ENABLE_SNAP)
 #include "brave/browser/ui/webui/brave_wallet/snaps_container/snaps_container_ui.h"
@@ -961,6 +963,8 @@ void BraveContentBrowserClient::RegisterUntrustedWebUIInterfaceBrokers(
   }
   registry.ForWebUI<polkadot::UntrustedPolkadotUI>()
       .Add<brave_wallet::mojom::PolkadotBridgeUIHandler>();
+  registry.ForWebUI<brave_wallet::UntrustedZCashCoreUI>()
+      .Add<brave_wallet::mojom::ZCashCoreHost>();
 #endif
 }
 
