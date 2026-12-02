@@ -96,7 +96,6 @@ source_set("ui") {
   deps = [
     ":brave_tab_prefs",
     ":ui_features",
-    "//brave/brave_domains",
     "//brave/browser:brave_browser_features",
     "//brave/browser/brave_adaptive_captcha",
     "//brave/browser/brave_origin",
@@ -106,6 +105,7 @@ source_set("ui") {
     "//brave/browser/ui/webui:brave_webui_source",
     "//brave/browser/ui/webui/brave_account",
     "//brave/components/ai_chat/core/common/buildflags",
+    "//brave/components/brave_domains",
     "//brave/components/local_ai/buildflags",
 
     # Unconditional for gn check as the NTP WebUI always needs the mojom

@@ -65,8 +65,8 @@ static_library("p3a") {
   deps = [
     "constellation/rs/cxx:rust_lib",
     "//base",
-    "//brave/brave_domains",
     "//brave/components/brave_component_updater/browser:public",
+    "//brave/components/brave_domains",
     "//brave/components/brave_origin/buildflags",
     "//brave/components/brave_referrals/common",
     "//brave/components/brave_stats/browser",

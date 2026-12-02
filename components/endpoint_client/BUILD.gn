@@ -54,7 +54,7 @@ static_library("brave_endpoint") {
     "//url",
   ]
 
-  deps = [ "//brave/brave_domains" ]
+  deps = [ "//brave/components/brave_domains" ]
 }
 
 source_set("test_support") {

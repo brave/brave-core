@@ -1201,13 +1201,14 @@ independently.
 
 <a id="ARCH-054"></a>
 
-## ✅ Shared URL Constants Belong in `brave_domains`
+## ✅ Shared URL Constants Belong in `components/brave_domains`
 
 **When a URL constant or URL-building function (like a service endpoint) is
 shared across multiple components with no clear single owner, place it in the
-`brave_domains:urls` target.** Don't duplicate it in each component, and don't
-add it to the legacy `brave_constants.h`. For environment-aware URLs, use
-`GetServicesDomain()` from `brave_domains/service_domains.h`.
+`//brave/components/brave_domains:urls` target.** Don't duplicate it in each
+component, and don't add it to the legacy `brave_constants.h`. For
+environment-aware URLs, use `GetServicesDomain()` from
+`brave/components/brave_domains/service_domains.h`.
 
 ```cpp
 // ❌ WRONG - duplicated across components
@@ -1216,7 +1217,7 @@ inline constexpr char kGate3Url[] = "https://gate3.brave.com";
 // components/brave_wallet/common/constants.h
 inline constexpr char kGate3Url[] = "https://gate3.brave.com";
 
-// ✅ CORRECT - shared via brave_domains/urls.h
+// ✅ CORRECT - shared via brave/components/brave_domains/urls.h
 GURL GetGate3URL();  // environment-aware, uses GetServicesDomain()
 ```
 

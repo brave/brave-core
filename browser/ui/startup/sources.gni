@@ -6,7 +6,7 @@
 import("//brave/components/containers/buildflags/buildflags.gni")
 
 brave_browser_ui_startup_public_deps = [
-  "//brave/brave_domains:constants",
+  "//brave/components/brave_domains:constants",
   "//brave/components/containers/buildflags",
 ]
 

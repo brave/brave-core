@@ -61,7 +61,7 @@ source_set("brave_sanitized_image_source") {
   ]
 
   deps = [
-    "//brave/brave_domains",
+    "//brave/components/brave_domains",
     "//brave/components/brave_private_cdn",
     "//brave/components/constants",
     "//chrome/browser/profiles:profile",
