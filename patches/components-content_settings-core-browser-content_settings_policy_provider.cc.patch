@@ -1,5 +1,5 @@
 diff --git a/components/content_settings/core/browser/content_settings_policy_provider.cc b/components/content_settings/core/browser/content_settings_policy_provider.cc
-index 4d0d55e97186dca94969dbcbbc713eedc62cac89..27f501d40d629875b00873bd1c97fd8104b63d52 100644
+index 9f97b1987ff3741c883cfb775d5755055f3bd09d..09f9ce9f65ff470b218aeac1fe4615d3e1c94a49 100644
 --- a/components/content_settings/core/browser/content_settings_policy_provider.cc
 +++ b/components/content_settings/core/browser/content_settings_policy_provider.cc
 @@ -19,6 +19,7 @@
