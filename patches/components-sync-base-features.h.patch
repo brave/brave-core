@@ -1,5 +1,5 @@
 diff --git a/components/sync/base/features.h b/components/sync/base/features.h
-index 54abf5dd1544b9aa3018e1720a9a1f1c3a282478..62f576892bcd08cc7d73912b256fd5050c3d92fe 100644
+index 4288ab7d37e66bb54325ee300c07527eb4a7589e..0138892791b0cd99e81833e908a668c343ac113b 100644
 --- a/components/sync/base/features.h
 +++ b/components/sync/base/features.h
 @@ -55,7 +55,7 @@ BASE_DECLARE_FEATURE(kSyncNotebook);
@@ -9,9 +9,9 @@ index 54abf5dd1544b9aa3018e1720a9a1f1c3a282478..62f576892bcd08cc7d73912b256fd505
 -BASE_DECLARE_FEATURE_WITH_COUNTRY_RESTRICTIONS(kSyncAutofillEntitySuppression);
 +BASE_DECLARE_FEATURE(kSyncAutofillEntitySuppression);
  
- #if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_IOS)
- // Flag that controls Uno fast-follow features which are:
-@@ -100,7 +100,7 @@ DECLARE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuable);
+ #if BUILDFLAG(IS_CHROMEOS)
+ // Do not use this flag directly. Use
+@@ -88,7 +88,7 @@ DECLARE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuable);
  #endif
  
  // Enables syncing of usage metadata from Google Wallet passes.

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/bookmarks/android/BUILD.gn b/chrome/browser/bookmarks/android/BUILD.gn
-index 036f03008fe8969c138e898e47e4d305bbc171de..65fbb04260183514d7a42b8415724a1f4fd8aba9 100644
+index 4ef9704b0a3f6a3009f9cca8f7fb332cfb08214e..855ca3744c8313c4c83d885dd626bf9d224eebf7 100644
 --- a/chrome/browser/bookmarks/android/BUILD.gn
 +++ b/chrome/browser/bookmarks/android/BUILD.gn
 @@ -21,6 +21,7 @@ source_set("android") {
@@ -10,15 +10,15 @@ index 036f03008fe8969c138e898e47e4d305bbc171de..65fbb04260183514d7a42b8415724a1f
  }
  
  source_set("impl") {
-@@ -38,6 +39,7 @@ source_set("impl") {
-     "//components/undo",
-     "//components/web_distiller/core",
+@@ -40,6 +41,7 @@ source_set("impl") {
+     "//ui/base/clipboard",
+     "//ui/base/data_transfer_policy",
    ]
 +  deps += brave_browser_bookmarks_android_impl_deps
  }
  
  android_resources("java_resources") {
-@@ -149,6 +151,7 @@ android_library("java") {
+@@ -151,6 +153,7 @@ android_library("java") {
      "java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarViewBinder.java",
      "java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarVisibilityProvider.java",
    ]

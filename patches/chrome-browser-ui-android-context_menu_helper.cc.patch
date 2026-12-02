@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/context_menu_helper.cc b/chrome/browser/ui/android/context_menu_helper.cc
-index 9094f6a1c9654bce0786ade6424d419028001348..9effb2a2be563dc6c21231f250765857412d47bc 100644
+index 47f433504a72e89b3698498b8056da59b575f156..aaf83a81b6b87b86431cd668569c6f20f9c58178 100644
 --- a/chrome/browser/ui/android/context_menu_helper.cc
 +++ b/chrome/browser/ui/android/context_menu_helper.cc
 @@ -24,10 +24,10 @@
@@ -43,5 +43,5 @@ index 9094f6a1c9654bce0786ade6424d419028001348..9effb2a2be563dc6c21231f250765857
 -#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
  
-   Java_ContextMenuHelper_showContextMenu(
+   const bool accepted = Java_ContextMenuHelper_showContextMenu(
        env, GetJavaObject(env),
