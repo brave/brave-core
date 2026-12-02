@@ -45,6 +45,7 @@
         <ignore regexp="The resource `R.string.new_tab_otr.*` appears to be unused" />
         <ignore regexp="The resource `R.dimen.md_incognito_ntp.*` appears to be unused" />
         <ignore regexp="The resource `R.layout.incognito.*` appears to be unused" />
+        <ignore regexp="The resource `R.color.ntp_incognito_icon_color` appears to be unused" />
         <ignore regexp="The resource `R.layout.logo_view_layout` appears to be unused" />
         <ignore regexp="The resource `R.style.*_BrowserUI_Switch_Incognito` appears to be unused" />
         <ignore regexp="The resource `R.style.CardTransparentForDark` appears to be unused" />
