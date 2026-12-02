@@ -424,6 +424,7 @@ static_library("browser") {
   deps += [
     "//brave/components/brave_wallet/browser/internal:orchard_bundle",
     "//brave/components/brave_wallet/browser/internal/orchard_storage",
+    "//brave/components/brave_wallet/browser/zcash/rust",
     "//sql",
   ]
 

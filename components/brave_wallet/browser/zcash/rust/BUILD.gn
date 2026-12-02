@@ -7,7 +7,10 @@ import("//build/rust/rust_static_library.gni")
 
 group("rust") {
   # This should only be used by internal wallet code
-  visibility = [ "//brave/components/brave_wallet/browser/internal:*" ]
+  visibility = [
+    "//brave/components/brave_wallet/browser:browser",
+    "//brave/components/brave_wallet/browser/internal:*",
+  ]
 
   public_deps = [ ":orchard_headers" ]
 
