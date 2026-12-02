@@ -159,38 +159,33 @@ export function getBuildArgs(config: Config) {
     args.enable_profiling = true
   }
 
-  // Adjust symbol_level to 1 to workaround size restrictions:
-  // 1. On Linux x86, ELF32 cannot be > 4GiB.
-  // 2. On Linux Static builds, enable symbols (symbol_level is 0 by default in
-  //    config). symbol_level = 2 cannot be used because of "relocation
-  //    R_X86_64_32 out of range" errors.
-  // 3. On Android Release x64/arm64, debug sections exceed 4GiB causing
-  //    "relocation R_X86_64_32 out of range" linker errors.
-  if (
-    (config.targetOS === 'linux'
-      && (config.targetArch === 'x86'
-        || (!config.isDebug()
-          && !config.isComponentBuild()
-          && !config.isReleaseBuild())))
-    || (config.targetOS === 'android'
-      && config.isReleaseBuild()
-      && (config.targetArch === 'x64' || config.targetArch === 'arm64'))
-  ) {
+  // Adjust symbol_level. Prefer to use upstream defaults
+  // from //build/config/compiler/compiler.gni where possible.
+  if (config.isOfficialBuild()) {
+    if (
+      config.targetOS === 'android'
+      && ['x64', 'arm64'].includes(config.targetArch)
+    ) {
+      // Official Android disables use_debug_fission because dwp cannot
+      // archive the split DWARF (https://crbug.com/40203231). Debug info
+      // stays in the library, and on x64/arm64 it exceeds 4GiB and the link
+      // fails with "relocation R_X86_64_32 out of range".
+      args.symbol_level = 1
+    }
+  } else if (isCI) {
+    // We don't need full symbols for CI non-official builds (2 by default).
     args.symbol_level = 1
+  } else {
+    // Enable symbols for Static and Component builds on Linux (0 by default).
+    if (config.targetOS === 'linux' && !config.isDebug()) {
+      args.symbol_level = 1
+    }
   }
 
   if (config.use_clang_coverage) {
     const buildDir = path.relative(config.srcDir, config.outputDir)
     args.use_clang_coverage = true
     args.coverage_instrumentation_input_file = `//${buildDir}/files-to-instrument.txt`
-  }
-
-  // For Linux Release builds, upstream doesn't want to use symbol_level = 2
-  // unless use_debug_fission is set.
-  if (config.targetOS === 'linux' && config.isReleaseBuild()) {
-    // use_debug_fission requires symbol_level >= 1
-    args.symbol_level = 1
-    args.use_debug_fission = true
   }
 
   if (
