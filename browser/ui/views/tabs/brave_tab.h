@@ -12,6 +12,7 @@
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
+#include "base/time/time.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/tabs/accent_color/brave_tab_accent_types.h"
 #include "brave/components/containers/buildflags/buildflags.h"
@@ -234,6 +235,10 @@ class BraveTab : public Tab
 
   void PaintDuplicateShimmer(gfx::Canvas* canvas) const;
 
+  // Returns how long the duplicate highlight lasts, which depends on the tab
+  // strip orientation.
+  base::TimeDelta GetDuplicateHighlightDuration() const;
+
 #if BUILDFLAG(ENABLE_CONTAINERS)
   // Starts observing container list changes if not already observing.
   void MaybeObserveContainerChanges();
@@ -256,6 +261,8 @@ class BraveTab : public Tab
   raw_ptr<SmallAccentIconView> small_accent_icon_view_ = nullptr;  // not owned
 
   gfx::LinearAnimation duplicate_shimmer_animation_{this};
+  // Length of the duplicate highlight that's playing, set when it starts.
+  base::TimeDelta duplicate_highlight_duration_;
   bool is_duplicate_highlight_promo_anchor_ = false;
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
