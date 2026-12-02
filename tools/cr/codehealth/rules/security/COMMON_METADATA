@@ -20,6 +20,13 @@ agentic_review {
     subject_patterns: "(?i)\\b(?:opener|popup|untrusted webui)\\b.*\\b(?:sever|block|restrict|prevent|disallow|harden)\\w*\\b"
     rules: "tools/cr/codehealth/rules/security/hardening-closes-brave-workaround.md"
   }
+  # Lists of switches a filtered command line keeps.
+  capability_groups {
+    path_expression: ".*\\.(?:cc|h|mm)"
+    path_expression_exclusion: ".*(?:_unittest|_browsertest|_test)\\.(?:cc|h|mm)"
+    diff_patterns: "^\\+.*\\bk(?:Allowed|Permitted|Forwarded)\\w*Switches\\b"
+    rules: "tools/cr/codehealth/rules/security/switch-allowlists.md"
+  }
   # Tests and fakes add request paths that never ship.
   capability_groups {
     path_expression: ".*\\.(?:cc|h|mm)"

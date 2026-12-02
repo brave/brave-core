@@ -15,6 +15,8 @@ changes:
 - `name`: a function or method it overrides, or an upstream global it reads,
   that the module defined at the old tag and doesn't at the new one;
 - `params`: an overridden function or method whose parameters changed;
+- `use`: a function of another module or class it overrides
+  (`multiprocessing.cpu_count`) that the module no longer refers to;
 - `text`: a string literal of the override that leaves the module.
 
 And for every override, `text` also lists a distinctive literal the module never
@@ -262,7 +264,7 @@ class Anchor:
     """Something an override needs from upstream that the range drops."""
 
     override: str
-    kind: str  # 'name', 'params' or 'text'
+    kind: str  # 'name', 'params', 'use' or 'text'
     anchor: str
     old: str
     new: str
@@ -279,7 +281,7 @@ class Anchor:
         return line
 
 
-_KINDS = ('name', 'params', 'text')
+_KINDS = ('name', 'params', 'use', 'text')
 
 # A literal looked for across the range: long, and not a plain word, which
 # matches too many files to tell anything.
@@ -311,7 +313,13 @@ def module_anchors(
             olds, news = old.methods, new.methods
             gone = key in olds and key not in news
         else:
-            continue  # A class or module from elsewhere.
+            # A class or module from elsewhere: the override only acts where
+            # the upstream module refers to it.
+            label = f'{target.scope}.{target.name}'
+            use = re.compile(rf'\b{re.escape(label)}\b')
+            if use.search(old.text) and not use.search(new.text):
+                anchors.append(Anchor(override, 'use', label, 'used', 'gone'))
+            continue
         if gone:
             anchors.append(Anchor(override, 'name', label, 'defined', 'gone'))
         elif key in olds and key in news and olds[key] != news[key]:

@@ -143,6 +143,37 @@ class ModuleAnchorsTest(unittest.TestCase):
             self._anchors(new),
         )
 
+    def test_dropped_use_of_another_modules_function(self) -> None:
+        # M162, 8234.1: `bind_gen/task_queue.py` stopped calling
+        # `multiprocessing.cpu_count()`, which Brave overrides to cap the pool.
+        old = self._OLD + 'n = argparse.ArgumentParser.parse_args(parser)\n'
+        self.assertEqual(
+            [
+                Anchor(
+                    'a/b.py',
+                    'use',
+                    'argparse.ArgumentParser.parse_args',
+                    'used',
+                    'gone',
+                )
+            ],
+            module_anchors(
+                'a/b.py',
+                PythonSource(_OVERRIDE),
+                PythonSource(old),
+                PythonSource(self._OLD),
+            ),
+        )
+        self.assertEqual(
+            [],
+            module_anchors(
+                'a/b.py',
+                PythonSource(_OVERRIDE),
+                PythonSource(old),
+                PythonSource(old),
+            ),
+        )
+
     def test_changed_params(self) -> None:
         new = self._OLD.replace('(db, args=None)', '(db, args, target)')
         self.assertEqual(

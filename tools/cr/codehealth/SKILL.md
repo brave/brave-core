@@ -121,9 +121,10 @@ commits it read, one per line, to append to `$D/claimed` for step 3. Forks may
 not be allowed to write report files, so ask for the items and notes in the
 final reply as well. Don't start step 3 or write the tracker until every
 subagent has sent its final reply: a notice that it still has background work
-running is interim. Tell each subagent not to leave commands running in the
-background once it has replied, and not to start subagents of its own: a sweep
-that splits its list that way can hand back before they report, and their
+running is interim. Tell each subagent to keep its scratch files in a directory
+of its own (parallel sweeps share `$TMPDIR`), not to leave commands running in
+the background once it has replied, and not to start subagents of its own: a
+sweep that splits its list that way can hand back before they report, and their
 results never reach the review. Split a large list (the overlap list) across
 subagents yourself.
 
