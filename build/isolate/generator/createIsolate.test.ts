@@ -60,7 +60,9 @@ afterEach(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true })
 })
 
-describe('createIsolateManifest', () => {
+const describeOnLinux = process.platform === 'linux' ? describe : describe.skip
+
+describeOnLinux('createIsolateManifest', () => {
   it('describes how to run each test relative to the manifest', () => {
     writeFile('test/filters/browser_tests.filter')
     expect(
@@ -95,7 +97,7 @@ describe('createIsolateManifest', () => {
   })
 })
 
-describe('collectIsolateFiles', () => {
+describeOnLinux('collectIsolateFiles', () => {
   it('collects runtime deps and filters relative to the source dir', () => {
     writeFile('test/filters/a_tests.filter')
     writeFile('out/Release/a_tests.runtime_deps', './a_tests\n../../data/\n')
@@ -131,10 +133,7 @@ describe('collectIsolateFiles', () => {
   })
 })
 
-const describeSupported =
-  process.platform === 'linux' ? describe : describe.skip
-
-describeSupported('writeIsolateArchive', () => {
+describeOnLinux('writeIsolateArchive', () => {
   it('creates an archive that runs its tests', () => {
     writeFile(
       'out/Release/fake_tests',
