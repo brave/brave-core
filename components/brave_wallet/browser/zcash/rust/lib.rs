@@ -3,9 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use std::{
-    collections::BTreeSet, convert::TryFrom, error, fmt, io::Cursor, marker::PhantomData, vec,
-};
+use std::{convert::TryFrom, error, fmt, io::Cursor, vec};
 
 use orchard::{
     builder::{BuildError as OrchardBuildError, InProgress, Unauthorized, Unproven},
@@ -20,14 +18,16 @@ use orchard::{
 
 use zcash_wallet_core::decode;
 use zcash_wallet_core::keys::OrchardExtendedSpendingKey;
+use zcash_wallet_core::store::{
+    BackendError, BackendResult, BackendShardStore, CheckpointRecord, ShardAddress, ShardRecord,
+    ShardStoreBackend,
+};
 use zcash_wallet_core::Error as CoreError;
-use zcash_primitives::merkle_tree::{read_commitment_tree, HashSer};
-use zcash_protocol::consensus::BlockHeight;
+use zcash_primitives::merkle_tree::read_commitment_tree;
 // In the zcash_primitives 0.28 / zcash_protocol 0.9 stack the transaction
 // `Amount` type is replaced by `zcash_protocol::value::ZatBalance`.
 use zcash_protocol::value::ZatBalance as Amount;
 
-use incrementalmerkletree::{Address, Level, Position};
 
 use getrandom::SysRng;
 use rand_core::{TryCryptoRng, TryRng, UnwrapErr};
@@ -42,15 +42,10 @@ chromium::import! {
 }
 
 use brave_wallet::impl_error;
-use std::sync::Arc;
 
-use shardtree::{
-    store::{Checkpoint, ShardStore, TreeState},
-    LocatedPrunableTree, LocatedTree, PrunableTree, RetentionFlags, ShardTree,
-};
+use shardtree::ShardTree;
 
 use cxx::UniquePtr;
-use zcash_client_backend::serialization::shardtree::{read_shard, write_shard};
 
 use pasta_curves::{group::ff::Field, pallas};
 
@@ -895,7 +890,7 @@ pub struct OrchardWitnessValue {
 }
 
 pub struct OrchardGenericShardTreeBundleValue<const T: u8, const S: u8, const P: u8> {
-    tree: ShardTree<ShardStoreImpl<orchard::tree::MerkleHashOrchard, S>, T, S>,
+    tree: ShardTree<BackendShardStore<CxxShardStoreBackend, S>, T, S>,
 }
 
 type OrchardShardTreeValue =
@@ -1441,7 +1436,7 @@ impl CxxOrchardDecodedBlocksBundle {
 }
 
 fn insert_decoded_commitments<const DEPTH: u8, const SHARD: u8>(
-    tree: &mut ShardTree<ShardStoreImpl<MerkleHashOrchard, SHARD>, DEPTH, SHARD>,
+    tree: &mut ShardTree<BackendShardStore<CxxShardStoreBackend, SHARD>, DEPTH, SHARD>,
     scan_result: &CxxOrchardDecodedBlocksBundle,
 ) -> bool {
     let prior = &scan_result.0.prior_tree_state;
@@ -1455,7 +1450,7 @@ fn insert_decoded_commitments<const DEPTH: u8, const SHARD: u8>(
 }
 
 fn witness_result<const DEPTH: u8, const SHARD: u8>(
-    tree: &mut ShardTree<ShardStoreImpl<MerkleHashOrchard, SHARD>, DEPTH, SHARD>,
+    tree: &mut ShardTree<BackendShardStore<CxxShardStoreBackend, SHARD>, DEPTH, SHARD>,
     commitment_tree_position: u32,
     checkpoint: u32,
 ) -> Box<CxxOrchardWitnessResult> {
@@ -1518,471 +1513,143 @@ impl CxxOrchardWitness {
     }
 }
 
-pub struct ShardStoreImpl<H, const SHARD_HEIGHT: u8> {
+// `ShardStoreBackend` over the C++ `OrchardStorage` delegate.
+pub struct CxxShardStoreBackend {
     delegate: UniquePtr<CxxOrchardShardTreeDelegate>,
-    _hash_type: PhantomData<H>,
 }
 
-impl From<&CxxOrchardCheckpoint> for Checkpoint {
-    fn from(item: &CxxOrchardCheckpoint) -> Self {
-        let tree_state: TreeState = if item.empty {
-            TreeState::Empty
-        } else {
-            TreeState::AtPosition((item.position as u64).into())
-        };
-        let marks_removed: BTreeSet<Position> =
-            item.mark_removed.iter().map(|x| Position::from(*x as u64)).collect();
-        Checkpoint::from_parts(tree_state, marks_removed)
+fn to_cxx_address(a: &ShardAddress) -> CxxOrchardShardAddress {
+    CxxOrchardShardAddress { level: a.level, index: a.index }
+}
+
+fn from_cxx_address(a: &CxxOrchardShardAddress) -> ShardAddress {
+    ShardAddress { level: a.level, index: a.index }
+}
+
+fn to_cxx_checkpoint(c: &CheckpointRecord) -> CxxOrchardCheckpoint {
+    CxxOrchardCheckpoint {
+        empty: c.empty,
+        position: c.position,
+        mark_removed: c.marks_removed.clone(),
     }
 }
 
-impl TryFrom<&Checkpoint> for CxxOrchardCheckpoint {
-    type Error = Error;
-    fn try_from(item: &Checkpoint) -> Result<Self, Self::Error> {
-        let position: u32 = match item.tree_state() {
-            TreeState::Empty => 0,
-            TreeState::AtPosition(pos) => {
-                (u64::from(pos)).try_into().map_err(|_| Error::ShardStoreError)?
-            }
+fn from_cxx_checkpoint(c: &CxxOrchardCheckpoint) -> CheckpointRecord {
+    CheckpointRecord { empty: c.empty, position: c.position, marks_removed: c.mark_removed.clone() }
+}
+
+fn from_cxx_shard(s: CxxOrchardShard) -> ShardRecord {
+    ShardRecord { address: from_cxx_address(&s.address), hash: s.hash, data: s.data }
+}
+
+fn backend_result<T>(r: Result<T, Error>) -> BackendResult<T> {
+    r.map_err(|_| BackendError)
+}
+
+impl ShardStoreBackend for CxxShardStoreBackend {
+    fn last_shard(&self, shard_level: u8) -> BackendResult<Option<ShardRecord>> {
+        backend_result(self.delegate.LastShard(shard_level).0).map(|s| s.map(from_cxx_shard))
+    }
+
+    fn get_shard(&self, address: &ShardAddress) -> BackendResult<Option<ShardRecord>> {
+        backend_result(self.delegate.GetShard(&to_cxx_address(address)).0)
+            .map(|s| s.map(from_cxx_shard))
+    }
+
+    fn put_shard(&self, shard: &ShardRecord) -> BackendResult<()> {
+        let shard = CxxOrchardShard {
+            address: to_cxx_address(&shard.address),
+            hash: shard.hash.clone(),
+            data: shard.data.clone(),
         };
-        let marks_removed: Result<Vec<u32>, Error> = item
-            .marks_removed()
-            .into_iter()
-            .map(|x| u32::try_from(u64::from(*x)).map_err(|_| Error::ShardStoreError))
-            .collect();
-        Ok(CxxOrchardCheckpoint {
-            empty: item.is_tree_empty(),
-            position: position,
-            mark_removed: marks_removed?,
+        backend_result(self.delegate.PutShard(&shard).0).map(|_| ())
+    }
+
+    fn get_shard_roots(&self, shard_level: u8) -> BackendResult<Vec<ShardAddress>> {
+        backend_result(self.delegate.GetShardRoots(shard_level).0)
+            .map(|roots| roots.iter().map(from_cxx_address).collect())
+    }
+
+    fn truncate_shards(&self, address: &ShardAddress) -> BackendResult<()> {
+        backend_result(self.delegate.Truncate(&to_cxx_address(address)).0).map(|_| ())
+    }
+
+    fn get_cap(&self) -> BackendResult<Option<Vec<u8>>> {
+        backend_result(self.delegate.GetCap().0).map(|c| c.map(|c| c.data))
+    }
+
+    fn put_cap(&self, data: &[u8]) -> BackendResult<()> {
+        let cap = CxxOrchardShardTreeCap { data: data.to_vec() };
+        backend_result(self.delegate.PutCap(&cap).0).map(|_| ())
+    }
+
+    fn min_checkpoint_id(&self) -> BackendResult<Option<u32>> {
+        backend_result(self.delegate.MinCheckpointId().0)
+    }
+
+    fn max_checkpoint_id(&self) -> BackendResult<Option<u32>> {
+        backend_result(self.delegate.MaxCheckpointId().0)
+    }
+
+    fn add_checkpoint(&self, id: u32, checkpoint: &CheckpointRecord) -> BackendResult<()> {
+        backend_result(self.delegate.AddCheckpoint(id, &to_cxx_checkpoint(checkpoint)).0)
+            .map(|_| ())
+    }
+
+    fn update_checkpoint(&self, id: u32, checkpoint: &CheckpointRecord) -> BackendResult<bool> {
+        backend_result(self.delegate.UpdateCheckpoint(id, &to_cxx_checkpoint(checkpoint)).0)
+    }
+
+    fn checkpoint_count(&self) -> BackendResult<usize> {
+        backend_result(self.delegate.CheckpointCount().0)
+    }
+
+    fn checkpoint_at_depth(&self, depth: usize) -> BackendResult<Option<(u32, CheckpointRecord)>> {
+        backend_result(self.delegate.CheckpointAtDepth(depth).0)
+            .map(|b| b.map(|b| (b.checkpoint_id, from_cxx_checkpoint(&b.checkpoint))))
+    }
+
+    fn get_checkpoint(&self, id: u32) -> BackendResult<Option<CheckpointRecord>> {
+        backend_result(self.delegate.GetCheckpoint(id).0)
+            .map(|b| b.map(|b| from_cxx_checkpoint(&b.checkpoint)))
+    }
+
+    fn remove_checkpoint(&self, id: u32) -> BackendResult<()> {
+        backend_result(self.delegate.RemoveCheckpoint(id).0).map(|_| ())
+    }
+
+    fn truncate_checkpoints(&self, id: u32) -> BackendResult<()> {
+        backend_result(self.delegate.TruncateCheckpoint(id).0).map(|_| ())
+    }
+
+    fn get_checkpoints(&self, limit: usize) -> BackendResult<Vec<(u32, CheckpointRecord)>> {
+        backend_result(self.delegate.GetCheckpoints(limit).0).map(|v| {
+            v.iter().map(|b| (b.checkpoint_id, from_cxx_checkpoint(&b.checkpoint))).collect()
         })
     }
-}
 
-impl TryFrom<&Address> for CxxOrchardShardAddress {
-    type Error = Error;
+    // Retained checkpoints are persisted only for the Orchard pool; for
+    // Ironwood the delegate no-ops / returns empty.
+    fn add_retained_checkpoint(&self, id: u32) -> BackendResult<()> {
+        backend_result(self.delegate.AddRetainedCheckpoint(id).0).map(|_| ())
+    }
 
-    fn try_from(item: &Address) -> Result<Self, Self::Error> {
-        let index: u32 = item.index().try_into().map_err(|_| Error::ShardStoreError)?;
-        Ok(CxxOrchardShardAddress { level: item.level().into(), index: index })
+    fn remove_retained_checkpoint(&self, id: u32) -> BackendResult<()> {
+        backend_result(self.delegate.RemoveRetainedCheckpoint(id).0).map(|_| ())
+    }
+
+    fn retained_checkpoints(&self) -> BackendResult<Vec<u32>> {
+        backend_result(self.delegate.GetRetainedCheckpoints().0)
     }
 }
 
-impl From<&CxxOrchardShardAddress> for Address {
-    fn from(item: &CxxOrchardShardAddress) -> Self {
-        Address::from_parts(item.level.into(), item.index.into())
-    }
-}
-
-impl<H: HashSer> TryFrom<&CxxOrchardShard> for LocatedPrunableTree<H> {
-    type Error = Error;
-
-    fn try_from(item: &CxxOrchardShard) -> Result<Self, Self::Error> {
-        let shard_tree =
-            read_shard(&mut Cursor::new(&item.data)).map_err(|_| Error::ShardStoreError)?;
-        // shardtree 0.6 made `LocatedTree::from_parts` fallible (it validates
-        // the tree shape against the address).
-        let located_tree: LocatedTree<_, (_, RetentionFlags)> =
-            LocatedPrunableTree::from_parts(Address::from(&item.address), shard_tree)
-                .map_err(|_| Error::ShardStoreError)?;
-        if !item.hash.is_empty() {
-            let root_hash =
-                H::read(Cursor::new(item.hash.clone())).map_err(|_| Error::ShardStoreError)?;
-            Ok(located_tree.reannotate_root(Some(Arc::new(root_hash))))
-        } else {
-            Ok(located_tree)
-        }
-    }
-}
-
-impl<H: HashSer> TryFrom<&CxxOrchardShardTreeCap> for PrunableTree<H> {
-    type Error = Error;
-
-    fn try_from(item: &CxxOrchardShardTreeCap) -> Result<Self, Self::Error> {
-        read_shard(&mut Cursor::new(&item.data)).map_err(|_| Error::ShardStoreError)
-    }
-}
-
-impl<H: HashSer> TryFrom<&PrunableTree<H>> for CxxOrchardShardTreeCap {
-    type Error = Error;
-
-    fn try_from(item: &PrunableTree<H>) -> Result<Self, Self::Error> {
-        let mut data = vec![];
-        write_shard(&mut data, item).map_err(|_| Error::ShardStoreError)?;
-        Ok(CxxOrchardShardTreeCap { data: data })
-    }
-}
-
-impl<H: HashSer> TryFrom<&LocatedPrunableTree<H>> for CxxOrchardShard {
-    type Error = Error;
-
-    fn try_from(item: &LocatedPrunableTree<H>) -> Result<Self, Self::Error> {
-        let subtree_root_hash: Option<Vec<u8>> = item
-            .root()
-            .annotation()
-            .and_then(|ann| {
-                ann.as_ref().map(|rc| {
-                    let mut root_hash = vec![];
-                    rc.write(&mut root_hash)?;
-                    Ok(root_hash)
-                })
-            })
-            .transpose()
-            .map_err(|_err: std::io::Error| Error::ShardStoreError)?;
-
-        let mut result = CxxOrchardShard {
-            address: CxxOrchardShardAddress::try_from(&item.root_addr())
-                .map_err(|_| Error::ShardStoreError)?,
-            hash: subtree_root_hash
-                .unwrap_or_else(|| vec![])
-                .try_into()
-                .map_err(|_| Error::ShardStoreError)?,
-            data: vec![],
-        };
-
-        write_shard(&mut result.data, &item.root()).map_err(|_| Error::ShardStoreError)?;
-        Ok(result)
-    }
-}
-
-type OrchardShardStoreImpl = ShardStoreImpl<orchard::tree::MerkleHashOrchard, SHARD_HEIGHT>;
-type TestingShardStoreImpl = ShardStoreImpl<orchard::tree::MerkleHashOrchard, TESTING_SHARD_HEIGHT>;
-
-impl<H: HashSer, const SHARD_HEIGHT: u8> ShardStore for ShardStoreImpl<H, SHARD_HEIGHT> {
-    type H = H;
-    type CheckpointId = BlockHeight;
-    type Error = Error;
-
-    fn get_shard(
-        &self,
-        addr: Address,
-    ) -> Result<Option<LocatedPrunableTree<Self::H>>, Self::Error> {
-        let result = *self.delegate.GetShard(
-            &CxxOrchardShardAddress::try_from(&addr).map_err(|_| Error::ShardStoreError)?,
-        );
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        match result.0.unwrap() {
-            Some(shard) => {
-                let tree = LocatedPrunableTree::<H>::try_from(&shard)?;
-                return Ok(Some(tree));
-            }
-            None => {
-                return Ok(Option::None);
-            }
-        }
-    }
-
-    fn last_shard(&self) -> Result<Option<LocatedPrunableTree<Self::H>>, Self::Error> {
-        let result: CxxOrchardShardResultWrapper = *self.delegate.LastShard(SHARD_HEIGHT);
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        match result.0.unwrap() {
-            Some(shard) => {
-                let tree = LocatedPrunableTree::<H>::try_from(&shard)?;
-                return Ok(Some(tree));
-            }
-            None => {
-                return Ok(Option::None);
-            }
-        }
-    }
-
-    fn put_shard(&mut self, subtree: LocatedPrunableTree<Self::H>) -> Result<(), Self::Error> {
-        let shard = CxxOrchardShard::try_from(&subtree).map_err(|_| Error::ShardStoreError)?;
-        let result = *self.delegate.PutShard(&shard);
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(())
-    }
-
-    fn get_shard_roots(&self) -> Result<Vec<Address>, Self::Error> {
-        let result = *self.delegate.GetShardRoots(SHARD_HEIGHT);
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        return Ok(result
-            .0
-            .unwrap()
-            .into_iter()
-            .map(|addr| Address::from_parts(addr.level.into(), addr.index.into()))
-            .collect());
-    }
-
-    fn truncate_shards(&mut self, shard_index: u64) -> Result<(), Self::Error> {
-        // shardtree 0.6 renamed `truncate(Address)` to `truncate_shards(u64)`,
-        // where the argument is the index of the first shard to remove at the
-        // shard root level (`SHARD_HEIGHT`). Reconstruct the shard address for
-        // the existing C++ delegate, which still takes an address.
-        let from = Address::from_parts(Level::from(SHARD_HEIGHT), shard_index);
-        let result = *self.delegate.Truncate(
-            &CxxOrchardShardAddress::try_from(&from).map_err(|_| Error::ShardStoreError)?,
-        );
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(())
-    }
-
-    fn get_cap(&self) -> Result<PrunableTree<Self::H>, Self::Error> {
-        let result = *self.delegate.GetCap();
-
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-
-        match result.0.unwrap() {
-            Some(cap) => {
-                let tree = PrunableTree::<H>::try_from(&cap)?;
-                return Ok(tree);
-            }
-            None => {
-                return Ok(PrunableTree::empty());
-            }
-        }
-    }
-
-    fn put_cap(&mut self, cap: PrunableTree<Self::H>) -> Result<(), Self::Error> {
-        let mut result_cap = CxxOrchardShardTreeCap::default();
-        write_shard(&mut result_cap.data, &cap).map_err(|_| Error::ShardStoreError)?;
-
-        let result = *self.delegate.PutCap(&result_cap);
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(())
-    }
-
-    fn min_checkpoint_id(&self) -> Result<Option<Self::CheckpointId>, Self::Error> {
-        let result = *self.delegate.MinCheckpointId();
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        match result.0.unwrap() {
-            Some(checkpoint_id) => {
-                return Ok(Some(checkpoint_id.into()));
-            }
-            None => {
-                return Ok(Option::None);
-            }
-        }
-    }
-
-    fn max_checkpoint_id(&self) -> Result<Option<Self::CheckpointId>, Self::Error> {
-        let result = *self.delegate.MaxCheckpointId();
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        match result.0.unwrap() {
-            Some(checkpoint_id) => {
-                return Ok(Some(checkpoint_id.into()));
-            }
-            None => {
-                return Ok(Option::None);
-            }
-        }
-    }
-
-    fn add_checkpoint(
-        &mut self,
-        checkpoint_id: Self::CheckpointId,
-        checkpoint: Checkpoint,
-    ) -> Result<(), Self::Error> {
-        let ffi_checkpoint_id: u32 =
-            checkpoint_id.try_into().map_err(|_| Error::ShardStoreError)?;
-        let result = *self
-            .delegate
-            .AddCheckpoint(ffi_checkpoint_id, &CxxOrchardCheckpoint::try_from(&checkpoint)?);
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(())
-    }
-
-    fn checkpoint_count(&self) -> Result<usize, Self::Error> {
-        let result = *self.delegate.CheckpointCount();
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(result.0.unwrap())
-    }
-
-    fn get_checkpoint_at_depth(
-        &self,
-        checkpoint_depth: usize,
-    ) -> Result<Option<(Self::CheckpointId, Checkpoint)>, Self::Error> {
-        let result = *self.delegate.CheckpointAtDepth(checkpoint_depth);
-
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-
-        match result.0.unwrap() {
-            Some(checkpoint_bundle) => {
-                return Ok(Some((
-                    BlockHeight::from(checkpoint_bundle.checkpoint_id),
-                    Checkpoint::from(&checkpoint_bundle.checkpoint),
-                )));
-            }
-            None => {
-                return Ok(Option::None);
-            }
-        }
-    }
-
-    fn get_checkpoint(
-        &self,
-        checkpoint_id: &Self::CheckpointId,
-    ) -> Result<Option<Checkpoint>, Self::Error> {
-        let result = *self.delegate.GetCheckpoint((*checkpoint_id).into());
-
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-
-        match result.0.unwrap() {
-            Some(checkpoint) => {
-                return Ok(Some(Checkpoint::from(&checkpoint.checkpoint)));
-            }
-            None => {
-                return Ok(Option::None);
-            }
-        }
-    }
-
-    fn with_checkpoints<F>(&mut self, limit: usize, mut callback: F) -> Result<(), Self::Error>
-    where
-        F: FnMut(&Self::CheckpointId, &Checkpoint) -> Result<(), Self::Error>,
-    {
-        let result = *self.delegate.GetCheckpoints(limit);
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-
-        for item in result.0.unwrap() {
-            let checkpoint = Checkpoint::from(&item.checkpoint);
-            callback(&BlockHeight::from(item.checkpoint_id), &checkpoint)
-                .map_err(|_| Error::ShardStoreError)?;
-        }
-        return Ok(());
-    }
-
-    fn update_checkpoint_with<F>(
-        &mut self,
-        checkpoint_id: &Self::CheckpointId,
-        update: F,
-    ) -> Result<bool, Self::Error>
-    where
-        F: Fn(&mut Checkpoint) -> Result<(), Self::Error>,
-    {
-        let result_get_checkpoint = self.delegate.GetCheckpoint((*checkpoint_id).into());
-        if result_get_checkpoint.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        if result_get_checkpoint.0.as_ref().unwrap().is_none() {
-            return Ok(false);
-        }
-
-        let mut checkpoint =
-            Checkpoint::from(&result_get_checkpoint.0.unwrap().unwrap().checkpoint);
-
-        update(&mut checkpoint).map_err(|_| Error::ShardStoreError)?;
-        let result_update_checkpoint = *self.delegate.UpdateCheckpoint(
-            (*checkpoint_id).into(),
-            &CxxOrchardCheckpoint::try_from(&checkpoint)?,
-        );
-        if result_update_checkpoint.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-
-        Ok(result_update_checkpoint.0.unwrap())
-    }
-
-    fn remove_checkpoint(&mut self, checkpoint_id: &Self::CheckpointId) -> Result<(), Self::Error> {
-        let result = *self.delegate.RemoveCheckpoint((*checkpoint_id).into());
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(())
-    }
-
-    // shardtree 0.7 added an explicit checkpoint-retention set, consulted by
-    // `ShardTree::prune_excess_checkpoints` to exempt pinned checkpoints from
-    // the `max_checkpoints` budget. Populated only via
-    // `ShardTree::ensure_retained`. The delegate persists this only for the
-    // Orchard pool (`OrchardStorage`'s `*OrchardRetainedCheckpoint*` methods);
-    // for the Ironwood pool it no-ops / returns empty, since no equivalent
-    // storage exists yet for that pool.
-    fn add_retained_checkpoint(
-        &mut self,
-        checkpoint_id: Self::CheckpointId,
-    ) -> Result<(), Self::Error> {
-        let ffi_checkpoint_id: u32 =
-            checkpoint_id.try_into().map_err(|_| Error::ShardStoreError)?;
-        let result = *self.delegate.AddRetainedCheckpoint(ffi_checkpoint_id);
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(())
-    }
-
-    fn remove_retained_checkpoint(
-        &mut self,
-        checkpoint_id: &Self::CheckpointId,
-    ) -> Result<(), Self::Error> {
-        let result = *self.delegate.RemoveRetainedCheckpoint((*checkpoint_id).into());
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(())
-    }
-
-    fn retained_checkpoints(&self) -> Result<BTreeSet<Self::CheckpointId>, Self::Error> {
-        let result = *self.delegate.GetRetainedCheckpoints();
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(result.0.unwrap().into_iter().map(BlockHeight::from).collect())
-    }
-
-    fn truncate_checkpoints_retaining(
-        &mut self,
-        checkpoint_id: &Self::CheckpointId,
-    ) -> Result<(), Self::Error> {
-        let result = *self.delegate.TruncateCheckpoint((*checkpoint_id).into());
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-        Ok(())
-    }
-
-    // shardtree 0.6 added a read-only `for_each_checkpoint`. It mirrors
-    // `with_checkpoints` but borrows `&self` and iterates the most recent
-    // `limit` checkpoints.
-    fn for_each_checkpoint<F>(&self, limit: usize, mut callback: F) -> Result<(), Self::Error>
-    where
-        F: FnMut(&Self::CheckpointId, &Checkpoint) -> Result<(), Self::Error>,
-    {
-        let result = *self.delegate.GetCheckpoints(limit);
-        if result.0.is_err() {
-            return Err(Error::ShardStoreError);
-        }
-
-        for item in result.0.unwrap() {
-            let checkpoint = Checkpoint::from(&item.checkpoint);
-            callback(&BlockHeight::from(item.checkpoint_id), &checkpoint)
-                .map_err(|_| Error::ShardStoreError)?;
-        }
-        Ok(())
-    }
-}
+type OrchardShardStoreImpl = BackendShardStore<CxxShardStoreBackend, SHARD_HEIGHT>;
+type TestingShardStoreImpl = BackendShardStore<CxxShardStoreBackend, TESTING_SHARD_HEIGHT>;
 
 fn create_orchard_shard_tree(
     delegate: UniquePtr<CxxOrchardShardTreeDelegate>,
 ) -> Box<CxxOrchardShardTreeResult> {
-    let shard_store = OrchardShardStoreImpl { delegate: delegate, _hash_type: Default::default() };
+    let shard_store = OrchardShardStoreImpl::new(CxxShardStoreBackend { delegate });
     let shardtree = zcash_wallet_core::tree::new_tree(shard_store, PRUNING_DEPTH);
     Box::new(CxxOrchardShardTreeResult::from(Ok(OrchardShardTreeValue { tree: shardtree })))
 }
@@ -2023,8 +1690,7 @@ fn create_mock_decode_result(
 fn create_orchard_testing_shard_tree(
     delegate: UniquePtr<CxxOrchardShardTreeDelegate>,
 ) -> Box<CxxOrchardTestingShardTreeResult> {
-    let shard_store: ShardStoreImpl<MerkleHashOrchard, 4> =
-        TestingShardStoreImpl { delegate: delegate, _hash_type: Default::default() };
+    let shard_store = TestingShardStoreImpl::new(CxxShardStoreBackend { delegate });
     let shardtree = zcash_wallet_core::tree::new_tree(shard_store, TESTING_PRUNING_DEPTH);
     Box::new(CxxOrchardTestingShardTreeResult::from(Ok(OrchardTestingShardTreeValue {
         tree: shardtree,

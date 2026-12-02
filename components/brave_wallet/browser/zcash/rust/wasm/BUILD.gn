@@ -20,6 +20,7 @@ rust_to_wasm("zcash_core_wasm") {
     "../core/src/keys.rs",
     "../core/src/lib.rs",
     "../core/src/propose.rs",
+    "../core/src/store.rs",
     "../core/src/tree.rs",
     "../core/src/tx_builder.rs",
     "src/lib.rs",

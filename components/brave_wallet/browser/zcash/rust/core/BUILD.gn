@@ -21,6 +21,7 @@ rust_static_library("zcash_wallet_core") {
     "src/keys.rs",
     "src/lib.rs",
     "src/propose.rs",
+    "src/store.rs",
     "src/tree.rs",
     "src/tx_builder.rs",
   ]
