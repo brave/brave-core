@@ -26,16 +26,21 @@
 namespace brave {
 namespace {
 
-net::IsolationInfo MakeIsolationInfo(const url::Origin& top_frame_origin) {
+net::IsolationInfo MakeIsolationInfo(
+    const url::Origin& top_frame_origin,
+    net::IsolationInfo::RequestType request_type =
+        net::IsolationInfo::RequestType::kOther) {
   return net::IsolationInfo::Create(
-      net::IsolationInfo::RequestType::kOther, top_frame_origin,
-      top_frame_origin, net::SiteForCookies::FromOrigin(top_frame_origin));
+      request_type, top_frame_origin, top_frame_origin,
+      net::SiteForCookies::FromOrigin(top_frame_origin));
 }
 
 class BraveRequestInfoTest : public testing::Test {
  protected:
-  // Builds a context for a request without a frame. `top_frame_origin` is
-  // passed through the request's trusted isolation info when given.
+  // Builds a context for a request without a frame. A main frame navigation
+  // always gets main frame isolation info, with `top_frame_origin` or the
+  // request URL's origin as its top frame. Other requests get isolation info
+  // only when `top_frame_origin` is given.
   std::unique_ptr<BraveRequestInfo> MakeCTX(
       const GURL& url,
       blink::mojom::ResourceType resource_type,
@@ -45,10 +50,14 @@ class BraveRequestInfoTest : public testing::Test {
     request.url = url;
     request.resource_type = static_cast<int>(resource_type);
     request.request_initiator = std::move(initiator);
-    if (top_frame_origin) {
+    const bool main_frame =
+        resource_type == blink::mojom::ResourceType::kMainFrame;
+    if (main_frame || top_frame_origin) {
       request.trusted_params = network::ResourceRequest::TrustedParams();
-      request.trusted_params->isolation_info =
-          MakeIsolationInfo(*top_frame_origin);
+      request.trusted_params->isolation_info = MakeIsolationInfo(
+          top_frame_origin.value_or(url::Origin::Create(url)),
+          main_frame ? net::IsolationInfo::RequestType::kMainFrame
+                     : net::IsolationInfo::RequestType::kOther);
     }
     return BraveRequestInfo::MakeCTX(request,
                                      content::GlobalRenderFrameHostToken(), 1,
@@ -209,6 +218,47 @@ TEST_F(BraveRequestInfoTest, WorkerWebSocketFallsBackToInitiatorTabOrigin) {
   EXPECT_EQ(initiator.GetURL(), ctx->tab_origin());
 }
 
+// WebSocket handshakes don't set a resource type, so it defaults to
+// `kMainFrame`, but they are not main frame navigations.
+TEST_F(BraveRequestInfoTest, WebSocketIsNotMainFrameNavigation) {
+  TestingProfile profile;
+  const url::Origin initiator =
+      url::Origin::Create(GURL("https://initiator.example"));
+  network::ResourceRequest request;
+  request.url = GURL("wss://socket.example/socket");
+  request.request_initiator = initiator;
+  ASSERT_EQ(static_cast<int>(blink::mojom::ResourceType::kMainFrame),
+            request.resource_type);
+  ASSERT_FALSE(request.trusted_params);
+
+  auto ctx = BraveRequestInfo::MakeCTX(
+      request, content::GlobalRenderFrameHostToken(), 1, &profile,
+      /*old_ctx=*/nullptr);
+
+  EXPECT_EQ(initiator, ctx->first_party_origin_for_adblock_rules());
+}
+
+// A service worker fetching a navigation request keeps the `kMainFrame`
+// resource type, but uses the service worker's isolation info.
+TEST_F(BraveRequestInfoTest, ServiceWorkerNavigationFetchUsesTopFrame) {
+  TestingProfile profile;
+  const url::Origin a_com = url::Origin::Create(GURL("https://a.com"));
+  network::ResourceRequest request;
+  request.url = GURL("https://b.com/page");
+  request.request_initiator = a_com;
+  request.resource_type =
+      static_cast<int>(blink::mojom::ResourceType::kMainFrame);
+
+  auto ctx = BraveRequestInfo::MakeCTX(
+      request, content::GlobalRenderFrameHostToken(), 1, &profile,
+      /*old_ctx=*/nullptr, /*original_request_initiator=*/std::nullopt,
+      content::ContentBrowserClient::URLLoaderFactoryType::
+          kServiceWorkerSubResource,
+      a_com, MakeIsolationInfo(a_com));
+
+  EXPECT_EQ(a_com, ctx->first_party_origin_for_adblock_rules());
+}
+
 // Opaque top frame origins are kept as is, so their precursor is not lost.
 TEST_F(BraveRequestInfoTest, KeepsOpaqueTopFrameOrigin) {
   TestingProfile profile;
@@ -261,7 +311,7 @@ TEST_F(BraveRequestInfoTest, FirstPartyOriginForAdblockRulesMainFrame) {
   EXPECT_EQ(url_origin, MakeCTX(url, kMainFrame, url::Origin())
                             ->first_party_origin_for_adblock_rules());
 
-  // The top frame origin is ignored, since it is the previous document's.
+  // The isolation info's top frame origin is ignored.
   EXPECT_EQ(url_origin,
             MakeCTX(url, kMainFrame, std::nullopt,
                     url::Origin::Create(GURL("https://top-frame.example")))
