@@ -52,6 +52,7 @@ import {
 } from '../../../common/slices/api.slice'
 
 export interface Props {
+  isOnboarding?: boolean
   selectedAccountType: CreateAccountOptionsType
   onSelectVendor?: (vendor: BraveWallet.HardwareVendor) => void
   onSuccess: () => void
@@ -167,6 +168,7 @@ const findHardwareImportScheme = (scheme: DerivationScheme) => {
 }
 
 export const HardwareWalletConnect = ({
+  isOnboarding = false,
   selectedAccountType,
   onSuccess,
   onSelectVendor,
@@ -385,6 +387,7 @@ export const HardwareWalletConnect = ({
     return (
       <>
         <HardwareButton
+          isOnboarding={isOnboarding}
           title={getLocale(S.BRAVE_WALLET_CONNECT_HARDWARE_LEDGER)}
           description={getLocale(
             S.BRAVE_WALLET_CONNECT_HARDWARE_DEVICE_DESCRIPTION,
@@ -395,6 +398,7 @@ export const HardwareWalletConnect = ({
           <>
             <Divider />
             <HardwareButton
+              isOnboarding={isOnboarding}
               title={getLocale(S.BRAVE_WALLET_CONNECT_HARDWARE_TREZOR)}
               description={getLocale(
                 S.BRAVE_WALLET_CONNECT_HARDWARE_DEVICE_DESCRIPTION,
