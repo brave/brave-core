@@ -1,0 +1,20 @@
+diff --git a/ios/web_view/public/cwv_download_task.h b/ios/web_view/public/cwv_download_task.h
+index f89b383ad35e6e5ddbf7573331404b0e57139ec5..22cf72d503389ed6a6a10f7b89c8af3e63608006 100644
+--- a/ios/web_view/public/cwv_download_task.h
++++ b/ios/web_view/public/cwv_download_task.h
+@@ -38,11 +38,13 @@ CWV_EXPORT
+ 
+ // The URL that the download request originally attempted to fetch. This may
+ // differ from the final download URL if there were redirects.
+-@property(nonatomic, readonly) NSURL* originalURL;
++// This is nil when the URL is invalid.
++@property(nonatomic, nullable, readonly) NSURL* originalURL;
+ 
+ // The URL that the download request attempted to fetch after redirection.
+ // This may differ from the Original download URL if there were redirects.
+-@property(nonatomic, readonly) NSURL* redirectedURL;
++// This is nil when the URL is invalid.
++@property(nonatomic, nullable, readonly) NSURL* redirectedURL;
+ 
+ // The host of the frame that initiated the download (if available).
+ @property(nonatomic, readonly) NSString* originatingHost;
