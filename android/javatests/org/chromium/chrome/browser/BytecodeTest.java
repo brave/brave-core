@@ -1701,7 +1701,7 @@ public class BytecodeTest {
                         SnackbarManager.class,
                         Runnable.class,
                         NonNullObservableSupplier.class,
-                        Runnable.class,
+                        Callback.class,
                         boolean.class,
                         OmniboxResourceProvider.class));
         Assert.assertTrue(
