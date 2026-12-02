@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/components/local_ai/content/background_web_contents_impl.h"
+#include "brave/components/background_web_contents/content/background_web_contents_impl.h"
 
 #include <optional>
 #include <utility>
@@ -16,7 +16,7 @@
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 
-namespace local_ai {
+namespace background_web_contents {
 
 BackgroundWebContentsImpl::BackgroundWebContentsImpl(
     content::BrowserContext* browser_context,
@@ -99,4 +99,4 @@ void BackgroundWebContentsImpl::NotifyDestroyed(DestroyReason reason) {
   }
 }
 
-}  // namespace local_ai
+}  // namespace background_web_contents

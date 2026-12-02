@@ -3,17 +3,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/browser/local_ai/background_web_contents_factory.h"
+#include "brave/browser/background_web_contents/background_web_contents_factory.h"
 
 #include <memory>
 #include <optional>
 
 #include "base/memory/weak_ptr.h"
 #include "base/test/test_future.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
-#include "brave/grit/brave_generated_resources.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
+#include "chrome/grit/generated_resources.h"
 #include "chrome/test/base/testing_browser_process.h"
 #include "chrome/test/base/testing_profile_manager.h"
 #include "content/public/test/browser_task_environment.h"
@@ -21,7 +21,7 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
-namespace local_ai {
+namespace background_web_contents {
 
 namespace {
 
@@ -62,7 +62,7 @@ TEST_F(BackgroundWebContentsFactoryTest, CreatesContentsInGuestOtrProfile) {
   base::test::TestFuture<std::unique_ptr<BackgroundWebContents>, Profile*>
       future;
   CreateBackgroundWebContents(GURL("chrome-untrusted://test/"),
-                              IDS_LOCAL_AI_TASK_MANAGER_TITLE,
+                              IDS_TASK_MANAGER,
                               /*sandbox_flags=*/std::nullopt,
                               delegate.GetWeakPtr(), future.GetCallback());
 
@@ -83,7 +83,7 @@ TEST_F(BackgroundWebContentsFactoryTest, DelegateDestroyedYieldsNull) {
   base::test::TestFuture<std::unique_ptr<BackgroundWebContents>, Profile*>
       future;
   CreateBackgroundWebContents(GURL("chrome-untrusted://test/"),
-                              IDS_LOCAL_AI_TASK_MANAGER_TITLE,
+                              IDS_TASK_MANAGER,
                               /*sandbox_flags=*/std::nullopt,
                               delegate.GetWeakPtr(), future.GetCallback());
 
@@ -97,4 +97,4 @@ TEST_F(BackgroundWebContentsFactoryTest, DelegateDestroyedYieldsNull) {
   EXPECT_FALSE(otr_profile);
 }
 
-}  // namespace local_ai
+}  // namespace background_web_contents
