@@ -70,15 +70,12 @@ bool IsNetworkSupportedByLiFi(const std::string& chain_id) {
   return (chain_id == mojom::kMainnetChainId ||
           chain_id == mojom::kOptimismMainnetChainId ||
           chain_id == mojom::kBnbSmartChainMainnetChainId ||
-          chain_id == mojom::kPolygonZKEVMChainId ||
           chain_id == mojom::kAvalancheMainnetChainId ||
           chain_id == mojom::kGnosisChainId ||
           chain_id == mojom::kArbitrumMainnetChainId ||
           chain_id == mojom::kPolygonMainnetChainId ||
           chain_id == mojom::kZkSyncEraChainId ||
           chain_id == mojom::kBaseMainnetChainId ||
-          chain_id == mojom::kFantomMainnetChainId ||
-          chain_id == mojom::kAuroraMainnetChainId ||
           chain_id == mojom::kSolanaMainnet);
 }
 
@@ -92,7 +89,6 @@ bool IsNetworkSupportedBySquid(const std::string& chain_id) {
           chain_id == mojom::kLineaChainId ||
           chain_id == mojom::kBnbSmartChainMainnetChainId ||
           chain_id == mojom::kFantomMainnetChainId ||
-          chain_id == mojom::kMoonbeamChainId ||
           chain_id == mojom::kCeloMainnetChainId ||
           chain_id == mojom::kScrollChainId ||
           chain_id == mojom::kFilecoinEthereumMainnetChainId ||
