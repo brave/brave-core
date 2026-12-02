@@ -207,6 +207,27 @@ class RangeDumpTest(unittest.TestCase):
 class RulesTest(unittest.TestCase):
     """The checked-in rules, matched against representative commits."""
 
+    def test_triage_drops_ash_named_anywhere_in_the_subject(self):
+        base = knowledge_base.KnowledgeBase(sweep.RULES_DIR / 'triage')
+        rule = 'tools/cr/codehealth/rules/triage/migrations-and-clean-ups.md'
+        for subject, listed in (
+            (
+                '[Bedrock] Migrate c/t:test_support (23/N) consumers in '
+                'c/b/ash (pt 4)',
+                False,
+            ),
+            ('[MiraclePtr] Refactor raw_ptr in maps in ash (1/2)', False),
+            (
+                '[Bedrock] Migrate c/t:test_support (25/N) consumers in c/b/ui',
+                True,
+            ),
+            ('Refactor the hash of cached entries', True),
+        ):
+            matches = base.match(Change(subject=subject, body=[]))
+            self.assertEqual(
+                listed, rule in {m.rule.path for m in matches}, subject
+            )
+
     def test_feature_flips_list_country_restricted_flips(self):
         self.enterContext(
             mock.patch.object(knowledge_base, 'brave_tree', FakeBrave)

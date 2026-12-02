@@ -941,9 +941,10 @@ class RemovedNames:
         self,
         needles: set[str],
         words: bool = True,
-        exclude: tuple[str, ...] = (),
+        extra: tuple[str, ...] = (),
     ) -> dict[str, list[str]]:
-        """Where Brave spells each needle, outside vendored code."""
+        """Where Brave spells each needle, outside vendored code, in its code
+        and the `extra` pathspecs."""
         found: dict[str, list[str]] = defaultdict(list)
         if not needles:
             return found
@@ -954,17 +955,28 @@ class RemovedNames:
                 '-F',
                 '-f',
                 patterns,
-                paths=(*self._CODE, *_NOT_BRAVE_USES, *exclude),
+                paths=(*self._CODE, *extra, *_NOT_BRAVE_USES),
             ):
                 if len(found[needle]) < self._WHERE:
                     found[needle].append(f'{path}:{lineno}')
         return found
 
+    @staticmethod
+    def _reaches(brave_path: str, upstream_paths: list[str]) -> bool:
+        """Whether a Brave file can see a name from those upstream files:
+        Swift only sees upstream's Objective-C headers."""
+        if brave_path.endswith('.swift'):
+            return any(p.endswith(('.h', '.mm')) for p in upstream_paths)
+        return True
+
     def _code_locations(
-        self, needles: set[str]
+        self,
+        needles: set[str],
+        upstream: dict[str, list[str]] | None = None,
     ) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
         """Where Brave uses each needle, and where it only names it in a
-        comment line."""
+        comment line; with `upstream`, only in files that can see the
+        upstream files that had it."""
         found: dict[str, list[str]] = defaultdict(list)
         comments: dict[str, list[str]] = defaultdict(list)
         if not needles:
@@ -982,6 +994,10 @@ class RemovedNames:
             ):
                 bucket = comments if self._COMMENT_LINE.match(text) else found
                 for needle in set(word.findall(text)):
+                    if upstream is not None and not self._reaches(
+                        path, upstream.get(needle, [])
+                    ):
+                        continue
                     if len(bucket[needle]) < self._WHERE:
                         bucket[needle].append(f'{path}:{lineno}')
         for needle in found:
@@ -1074,7 +1090,7 @@ class RemovedNames:
         )
         used = candidates & brave_words
         gone = used - self._present(self._range.new, used)
-        uses, comments = self._code_locations(gone)
+        uses, comments = self._code_locations(gone, removed)
         return [
             f'{kind}\t{name}\tupstream: {self._upstream(removed[name])}'
             f'\tbrave: {", ".join(where[name])}'
@@ -1118,7 +1134,10 @@ class RemovedNames:
             ):
                 if override in overrides:
                     lines.append(f'override\t{path}{dest}\t{override}')
-        where = self._brave_locations(set(moves), words=False)
+        # JSON maps upstream files too (`leo_overrides.json`'s vector icons).
+        where = self._brave_locations(
+            set(moves), words=False, extra=('*.json',)
+        )
         for path in sorted(where):
             dest = f' -> {moves[path]}' if moves[path] else ''
             brave_uses = ', '.join(where[path])
