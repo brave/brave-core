@@ -40,6 +40,7 @@ source_set("email_aliases") {
     "//brave/components/resources:strings_grit",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/webui",
+    "//services/network/public/mojom:mojom_content_security_policy",
     "//ui/webui",
     "//url",
   ]
