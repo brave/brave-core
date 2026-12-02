@@ -21,7 +21,10 @@ source_set("core") {
     "helper_app.h",
   ]
 
-  public_deps = [ "//base" ]
+  public_deps = [
+    "//base",
+    "//brave/components/brave_vpn/app/v2/shared",
+  ]
 }
 
 if (is_win) {

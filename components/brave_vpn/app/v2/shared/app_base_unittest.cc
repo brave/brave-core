@@ -3,9 +3,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/components/brave_vpn/app/v2/agent/agent_app.h"
+#include "brave/components/brave_vpn/app/v2/shared/app_base.h"
 
 #include <string>
+#include <utility>
 
 #include "base/check.h"
 #include "base/check_op.h"
@@ -14,7 +15,9 @@
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/location.h"
+#include "base/message_loop/message_pump_type.h"
 #include "base/process/process.h"
 #include "base/run_loop.h"
 #include "base/synchronization/waitable_event.h"
@@ -27,7 +30,7 @@
 #include "base/threading/platform_thread.h"
 #include "base/threading/thread.h"
 #include "base/time/time.h"
-#include "brave/components/brave_vpn/app/v2/agent/shutdown_handlers.h"
+#include "brave/components/brave_vpn/app/v2/shared/shutdown_handlers.h"
 #include "build/build_config.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "testing/multiprocess_func_list.h"
@@ -38,16 +41,33 @@
 
 namespace brave_vpn::v2 {
 
-TEST(AgentAppDeathTest, ShutdownBeforeRunChecks) {
-  AgentApp app;
+namespace {
+// Has no state of its own, so the tests cover exactly the shared scaffolding
+// that AgentApp and HelperApp inherit.
+class TestApp final : public AppBase {
+ public:
+  TestApp() : AppBase(base::MessagePumpType::DEFAULT) {}
+
+ private:
+  int RunMainLoop(base::OnceClosure run_until_shutdown) override {
+    std::move(run_until_shutdown).Run();
+    return 0;
+  }
+};
+
+}  // namespace
+
+TEST(AppBaseDeathTest, ShutdownBeforeRunChecks) {
+  TestApp app;
   EXPECT_CHECK_DEATH(app.Shutdown());
 }
 
 // The functional signal tests exercise the real OS signal path end-to-end
-// (sigaction -> self-pipe -> detector thread -> Shutdown -> RunLoop quit), so
-// they must run against a separate child process: delivering signals to the
-// test binary itself would mutate its process-global dispositions and race
-// the test launcher's own signal handling.
+// (sigaction -> self-pipe -> detector thread -> posted ExecuteShutdown ->
+// RunLoop quit), so they must run against a separate child process:
+// delivering signals to the test binary itself would mutate its
+// process-global dispositions and race the test launcher's own signal
+// handling.
 //
 // The Windows console-event analog is deliberately not implemented, as it
 // requires the child to own a console, which may not be the case in test
@@ -57,7 +77,7 @@ TEST(AgentAppDeathTest, ShutdownBeforeRunChecks) {
 namespace {
 
 // Switch used to hand a per-test temp dir to the child for handshaking.
-constexpr char kSignalDirSwitch[] = "agent-app-signal-dir";
+constexpr char kSignalDirSwitch[] = "app-base-signal-dir";
 
 // Marker file the child creates once it is ready to receive signals.
 constexpr base::FilePath::CharType kReadySignal[] =
@@ -88,6 +108,11 @@ base::FilePath SignalDirFromCommandLine() {
   return dir;
 }
 
+struct SignalParam {
+  int signal;
+  const char* name;
+};
+
 }  // namespace
 
 // Child entry point: Run() sets up the task runner and quit closure and then
@@ -95,8 +120,8 @@ base::FilePath SignalDirFromCommandLine() {
 // order. Once SIGHUP's disposition is no longer SIG_DFL, everything the signal
 // path depends on is provably in place, so a watcher thread polls for that and
 // only then tells the parent it is safe to send the signal under test.
-MULTIPROCESS_TEST_MAIN(AgentAppRunChild) {
-  base::ThreadPoolInstance::CreateAndStartWithDefaultParams("AgentAppRunChild");
+MULTIPROCESS_TEST_MAIN(AppBaseRunChild) {
+  base::ThreadPoolInstance::CreateAndStartWithDefaultParams("AppBaseRunChild");
   const base::FilePath dir = SignalDirFromCommandLine();
 
   base::Thread readiness("readiness_watcher");
@@ -111,15 +136,16 @@ MULTIPROCESS_TEST_MAIN(AgentAppRunChild) {
         CHECK(SignalEvent(dir.Append(kReadySignal)));
       }));
 
-  AgentApp app;
+  TestApp app;
   return app.Run();
 }
 
 // Child whose shutdown callback never completes, simulating a hung graceful
-// shutdown. Uses ShutdownHandlers directly (not AgentApp, whose shutdown cannot
-// hang), so readiness can simply be signaled after Install() returns.
-MULTIPROCESS_TEST_MAIN(HungShutdownChild) {
-  base::ThreadPoolInstance::CreateAndStartWithDefaultParams("AgentAppRunChild");
+// shutdown. Uses ShutdownHandlers directly (an AppBase shutdown cannot hang),
+// so readiness can simply be signaled after Install() returns.
+MULTIPROCESS_TEST_MAIN(AppBaseHungShutdownChild) {
+  base::ThreadPoolInstance::CreateAndStartWithDefaultParams(
+      "AppBaseHungShutdownChild");
   const base::FilePath dir = SignalDirFromCommandLine();
 
   base::SingleThreadTaskExecutor executor;
@@ -136,13 +162,8 @@ MULTIPROCESS_TEST_MAIN(HungShutdownChild) {
   return 0;
 }
 
-struct SignalParam {
-  int signal;
-  const char* name;
-};
-
-class AgentAppSignalTest : public base::MultiProcessTest,
-                           public testing::WithParamInterface<SignalParam> {
+class AppBaseSignalTest : public base::MultiProcessTest,
+                          public testing::WithParamInterface<SignalParam> {
  protected:
   void SetUp() override {
     base::MultiProcessTest::SetUp();
@@ -167,7 +188,7 @@ class AgentAppSignalTest : public base::MultiProcessTest,
 };
 
 INSTANTIATE_TEST_SUITE_P(,
-                         AgentAppSignalTest,
+                         AppBaseSignalTest,
                          testing::Values(SignalParam{SIGINT, "SIGINT"},
                                          SignalParam{SIGTERM, "SIGTERM"},
                                          SignalParam{SIGHUP, "SIGHUP"}),
@@ -177,8 +198,8 @@ INSTANTIATE_TEST_SUITE_P(,
 
 // Each handled signal must drive the full graceful path and produce a clean
 // exit code.
-TEST_P(AgentAppSignalTest, SignalTriggersGracefulExit) {
-  base::Process child = SpawnChild("AgentAppRunChild");
+TEST_P(AppBaseSignalTest, SignalTriggersGracefulExit) {
+  base::Process child = SpawnChild("AppBaseRunChild");
   ASSERT_TRUE(child.IsValid());
   ASSERT_TRUE(WaitForEvent(ready_signal()));
 
@@ -193,8 +214,8 @@ TEST_P(AgentAppSignalTest, SignalTriggersGracefulExit) {
 // If the graceful shutdown hangs, the first signal must leave the process
 // running (handler consumed, callback stuck), and a second signal must kill it
 // via the restored default disposition.
-TEST_P(AgentAppSignalTest, SecondSignalKillsHungShutdown) {
-  base::Process child = SpawnChild("HungShutdownChild");
+TEST_P(AppBaseSignalTest, SecondSignalKillsHungShutdown) {
+  base::Process child = SpawnChild("AppBaseHungShutdownChild");
   ASSERT_TRUE(child.IsValid());
   ASSERT_TRUE(WaitForEvent(ready_signal()));
 

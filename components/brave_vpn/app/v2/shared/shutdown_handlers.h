@@ -3,8 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_SHUTDOWN_HANDLERS_H_
-#define BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_SHUTDOWN_HANDLERS_H_
+#ifndef BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_SHUTDOWN_HANDLERS_H_
+#define BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_SHUTDOWN_HANDLERS_H_
 
 #include "base/functional/callback.h"
 
@@ -25,7 +25,6 @@ namespace brave_vpn::v2 {
 //   shutdown; a second one falls through to the OS default disposition and
 //   terminates the process immediately.
 //
-// The handlers are expected to stay installed for the lifetime of the process.
 // The destructor restores the OS defaults but intentionally leaks the small
 // amount of state shared with the (possibly still running) handler threads.
 class ShutdownHandlers final {
@@ -61,4 +60,4 @@ class ShutdownHandlers final {
 
 }  // namespace brave_vpn::v2
 
-#endif  // BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_SHUTDOWN_HANDLERS_H_
+#endif  // BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_SHUTDOWN_HANDLERS_H_
