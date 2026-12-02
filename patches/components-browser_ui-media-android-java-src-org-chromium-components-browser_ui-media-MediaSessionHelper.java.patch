@@ -1,12 +1,12 @@
 diff --git a/components/browser_ui/media/android/java/src/org/chromium/components/browser_ui/media/MediaSessionHelper.java b/components/browser_ui/media/android/java/src/org/chromium/components/browser_ui/media/MediaSessionHelper.java
-index b70be5ba912cdf52d3b9bed1e51136fb084905bb..5e41f295d83696106df3a9bf227df1667a6ca61e 100644
+index ca9b509f04236e8f18cb8aa504cc2c41ae6429c3..506fb27ad5e2c91cb6e6a837df019267bee4d26e 100644
 --- a/components/browser_ui/media/android/java/src/org/chromium/components/browser_ui/media/MediaSessionHelper.java
 +++ b/components/browser_ui/media/android/java/src/org/chromium/components/browser_ui/media/MediaSessionHelper.java
-@@ -443,6 +443,7 @@ public class MediaSessionHelper implements MediaImageCallback {
+@@ -430,6 +430,7 @@ public class MediaSessionHelper implements MediaImageCallback {
                  new WebContentsObserver(webContents) {
                      @Override
                      public void didFinishNavigationInPrimaryMainFrame(NavigationHandle navigation) {
 +                        if (navigation.hasCommitted() && !navigation.isSameDocument() && mMediaSessionObserver != null) mMediaSessionObserver.mediaSessionDocumentChanged();
-                         if (!navigation.hasCommitted() || navigation.isSameDocument()) {
+                         if (!navigation.hasCommitted()) {
                              return;
                          }

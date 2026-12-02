@@ -1,26 +1,26 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-index 6657973a58e2a7a59a9d17efb8f69c695065d859..6b6f3edfabb88a8289eacf57d7b9e07bd991216a 100644
+index 9d47f59569a45cb0904fa7d0f0c7e4db15a53808..746725a72a1a7dffd99ab655bdbb2d45d1765c4c 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -281,6 +281,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
-             Action.ASK_GEMINI_IMAGE,
-             Action.ASK_GOOGLE_ABOUT_PAGE,
+@@ -285,6 +285,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              Action.ASK_GOOGLE_ABOUT_IMAGE,
+             Action.SEARCH_TAB_WITH_GOOGLE_LENS,
+             Action.OPEN_IN_SPLIT_VIEW,
 +            Action.COPY_CLEAN_LINK,
          })
          @Retention(RetentionPolicy.SOURCE)
          public @interface Action {
-@@ -347,7 +348,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
-             int ASK_GEMINI_IMAGE = 60;
-             int ASK_GOOGLE_ABOUT_PAGE = 61;
+@@ -353,7 +354,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              int ASK_GOOGLE_ABOUT_IMAGE = 62;
--            int NUM_ENTRIES = 63;
-+            int COPY_CLEAN_LINK = 63;
+             int SEARCH_TAB_WITH_GOOGLE_LENS = 63;
+             int OPEN_IN_SPLIT_VIEW = 64;
+-            int NUM_ENTRIES = 65;
++            int COPY_CLEAN_LINK = 65;
 +            int NUM_ENTRIES = COPY_CLEAN_LINK + 1;
          }
  
          // LINT.ThenChange(//tools/metrics/histograms/metadata/android/enums.xml:ContextMenuOptionAndroid)
-@@ -751,6 +753,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -784,6 +786,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              if (!MailTo.isMailTo(mParams.getLinkUrl().getSpec())
                      && !UrlUtilities.isTelScheme(mParams.getLinkUrl())) {
                  linkGroup.add(createListItem(Item.COPY_LINK_ADDRESS));
@@ -28,7 +28,7 @@ index 6657973a58e2a7a59a9d17efb8f69c695065d859..6b6f3edfabb88a8289eacf57d7b9e07b
                  if (!mParams.getLinkText().trim().isEmpty()
                          && !mParams.isImage()
                          && !mParams.isCanvas()) {
-@@ -1037,7 +1040,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -1076,7 +1079,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              }
          }
  

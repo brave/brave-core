@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/extensions/chrome_component_extension_resource_manager.cc b/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
-index 2f5f748741ce0c0359f7a2197325e42456ea3f3c..d1314f600b1a453d5c8a15ab643f1916b4b842fa 100644
+index e07be5ffc0f661b2e54574eb96f873c723ccde31..15feee1fed743125079935235a18efab2f2852d3 100644
 --- a/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
 +++ b/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
-@@ -12,6 +12,7 @@
+@@ -13,6 +13,7 @@
  #include "base/files/file_path.h"
  #include "base/path_service.h"
  #include "base/values.h"
 +#include "build/android_buildflags.h"
  #include "build/build_config.h"
  #include "build/chromeos_buildflags.h"
- #include "chrome/common/chrome_features.h"
-@@ -60,6 +61,11 @@
+ #include "chrome/browser/extensions/api/glic_private/glic_extension_strings.h"
+@@ -63,6 +64,11 @@
  #include "chrome/browser/indigo/indigo_extension_utils.h"
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -22,7 +22,7 @@ index 2f5f748741ce0c0359f7a2197325e42456ea3f3c..d1314f600b1a453d5c8a15ab643f1916
  static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
  
  namespace extensions {
-@@ -108,6 +114,8 @@ class ChromeComponentExtensionResourceManager::Data {
+@@ -111,6 +117,8 @@ class ChromeComponentExtensionResourceManager::Data {
  };
  
  ChromeComponentExtensionResourceManager::Data::Data() {
@@ -30,9 +30,9 @@ index 2f5f748741ce0c0359f7a2197325e42456ea3f3c..d1314f600b1a453d5c8a15ab643f1916
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
    static const webui::ResourcePath kExtraComponentExtensionResources[] = {
  #if BUILDFLAG(IS_CHROMEOS)
-     {"web_store/webstore_icon_128.png", IDR_WEBSTORE_APP_ICON_128},
-@@ -122,9 +130,12 @@ ChromeComponentExtensionResourceManager::Data::Data() {
-     {"chrome_app/chrome_app_icon_192.png", IDR_CHROME_APP_ICON_192},
+       {"web_store/webstore_icon_128.png", IDR_WEBSTORE_APP_ICON_128},
+@@ -125,9 +133,12 @@ ChromeComponentExtensionResourceManager::Data::Data() {
+       {"chrome_app/chrome_app_icon_192.png", IDR_CHROME_APP_ICON_192},
  #endif  // BUILDFLAG(IS_CHROMEOS)
    };
 +#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
@@ -41,10 +41,10 @@ index 2f5f748741ce0c0359f7a2197325e42456ea3f3c..d1314f600b1a453d5c8a15ab643f1916
 +#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
    AddComponentResourceEntries(kExtraComponentExtensionResources);
 +#endif
-   if (base::FeatureList::IsEnabled(
-           omnibox::kAimEligibilityComponentExtension)) {
-     AddComponentResourceEntries(kAimEligibilityExtensionResources);
-@@ -204,6 +215,11 @@ ChromeComponentExtensionResourceManager::Data::Data() {
+   if (ui::ResourceBundle::HasSharedInstance()) {
+     base::DictValue glic_dict = GetGlicExtensionStrings();
+     ui::TemplateReplacements glic_replacements;
+@@ -217,6 +228,11 @@ ChromeComponentExtensionResourceManager::Data::Data() {
          std::move(pdf_viewer_replacements);
    }
  #endif

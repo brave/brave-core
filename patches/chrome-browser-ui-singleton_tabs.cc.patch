@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/singleton_tabs.cc b/chrome/browser/ui/singleton_tabs.cc
-index 353d02ba556fcdfea6005c7a600f4751b445fde1..57c0b4dd0dcea4d7a628ab304ddba12e839e3182 100644
+index b31e1ca35e64aa4bd28466b224b3c97588dbb7ce..63c644c208b9db519d8f6f65a3a71457ae6a22d5 100644
 --- a/chrome/browser/ui/singleton_tabs.cc
 +++ b/chrome/browser/ui/singleton_tabs.cc
 @@ -18,14 +18,20 @@
@@ -12,9 +12,9 @@ index 353d02ba556fcdfea6005c7a600f4751b445fde1..57c0b4dd0dcea4d7a628ab304ddba12e
 +                       ? GURL("https://community.brave.app/")
 +                       : original_url;
    chrome::ScopedTabbedBrowserDisplayer displayer(profile);
-   NavigateParams params(
-       GetSingletonTabNavigateParams(displayer.browser_window_interface(), url));
-   Navigate(&params);
+   if (auto* browser = displayer.browser_window_interface()) {
+     ShowSingletonTab(browser, url);
+   }
  }
  
 -void ShowSingletonTab(BrowserWindowInterface* browser, const GURL& url) {
