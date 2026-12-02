@@ -919,8 +919,9 @@ TEST_F(BraveTabTest, GetAnchorPositionReflectsTabOrientation) {
   EXPECT_EQ(views::BubbleBorder::Arrow::LEFT_TOP, tab.GetAnchorPosition());
 }
 
-// The duplicate highlight is quicker on vertical tabs.
-TEST_F(BraveTabTest, DuplicateHighlightIsQuickerOnVerticalTabs) {
+// The duplicate highlight circles at the same speed on both orientations, but
+// ends sooner on vertical tabs.
+TEST_F(BraveTabTest, DuplicateHighlightEndsSoonerOnVerticalTabs) {
   TestingProfile profile;
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
