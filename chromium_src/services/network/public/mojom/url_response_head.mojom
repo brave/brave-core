@@ -1,0 +1,15 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module network.mojom;
+
+[BraveExtend]
+struct URLResponseHead {
+  // JSON-encoded `$replace` rules for the response body, set by the browser
+  // process. The renderer applies them to the body; see
+  // brave_shields::AdBlockReplaceBodyHandler. Kept out of `headers` so it is
+  // not observable by web content.
+  string? brave_body_rewrite_rules;
+};
