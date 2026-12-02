@@ -8,9 +8,13 @@
 #include <string>
 
 #include "base/feature_list.h"
-#include "base/notimplemented.h"
+#include "brave/components/constants/pref_names.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/features.h"
+#include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "components/vector_icons/vector_icons.h"
 #include "ui/base/models/image_model.h"
 #include "ui/gfx/vector_icon_types.h"
@@ -30,11 +34,15 @@ void ToggleTreeTabNodeCollapsed(tabs::TabInterface* tab);
 
 #include <chrome/browser/ui/views/tabs/common/tab_view.cc>
 
-// This method is not reachable now as we don't use this class for our vertical
-// tab. Implement this when we use this class for our vertical tab.
 bool TabView::IsTabMuteIndicatorNotClickable() {
-  NOTIMPLEMENTED();
-  return false;
+  const auto* tab_interface = GetTabInterface();
+  const auto* browser =
+      tab_interface ? tab_interface->GetBrowserWindowInterface() : nullptr;
+  // We have clickable mute indicators enabled by default. Thus, if our pref is
+  // disabled we can force the indicator off.
+  // Note: |browser| is |nullptr| in some unit_tests.
+  return browser && browser->GetProfile()->GetPrefs()->GetBoolean(
+                        kTabMuteIndicatorNotClickable);
 }
 
 // The tree tab collapse/expand button. Created and laid out by the plasters on
