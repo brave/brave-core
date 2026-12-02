@@ -137,15 +137,15 @@ describe('parseRunnerArgs', () => {
     )
     assert.throws(
       () => parseRunnerArgs([]),
-      /Usage: node run\.ts --manifest <manifest\.json>/,
+      /Usage: node runner\.ts --manifest <manifest\.json>/,
     )
     assert.throws(
       () => parseRunnerArgs(['--suite', 'foo']),
-      /Usage: node run\.ts --manifest <manifest\.json>/,
+      /Usage: node runner\.ts --manifest <manifest\.json>/,
     )
     assert.throws(
       () => parseRunnerArgs(['--', '--manifest', 'manifest.json']),
-      /Usage: node run\.ts --manifest <manifest\.json>/,
+      /Usage: node runner\.ts --manifest <manifest\.json>/,
     )
   })
 })

@@ -26,7 +26,7 @@ import {
   resolveTestSuites,
 } from '../../commands/lib/testUtils.ts'
 
-// Isolate layout, as expected by build/isolate/runner/run.ts.
+// Isolate layout, as expected by build/isolate/runner/runner.ts.
 const RUNNER_DIR_NAME = 'runner'
 const MANIFEST_FILE_NAME = 'manifest.json'
 const SRC_DIR_NAME = 'src'
@@ -37,7 +37,7 @@ const RUNNER_FILES = [
   'check_environment.cjs',
   'manifest.ts',
   'package.json',
-  'run.ts',
+  'runner.ts',
 ]
 
 // Returns the entrypoint of build/isolate to copy into the isolate root.

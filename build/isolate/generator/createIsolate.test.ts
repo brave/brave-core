@@ -178,7 +178,7 @@ describeSupported('writeIsolateArchive', () => {
       'runner/check_environment.cjs',
       'runner/manifest.ts',
       'runner/package.json',
-      'runner/run.ts',
+      'runner/runner.ts',
     ])
 
     const runSh = path.join(extractDir, 'run.sh')
@@ -237,7 +237,7 @@ describeSupported('writeIsolateArchive', () => {
       'runner/check_environment.cjs',
       'runner/manifest.ts',
       'runner/package.json',
-      'runner/run.ts',
+      'runner/runner.ts',
       'test_data/src/build/.ci_features',
       'test_data/src/out/Release/fake_tests.exe',
     ])

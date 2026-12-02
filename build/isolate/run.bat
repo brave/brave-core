@@ -18,5 +18,5 @@ if errorlevel 1 (
 node "%~dp0runner\check_environment.cjs"
 if errorlevel 1 exit /b 1
 
-node "%~dp0runner\run.ts" --manifest "%~dp0manifest.json" %*
+node "%~dp0runner\runner.ts" --manifest "%~dp0manifest.json" %*
 exit /b %ERRORLEVEL%

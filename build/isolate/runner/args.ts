@@ -6,7 +6,7 @@
 import { parseArgs } from 'node:util'
 
 const USAGE =
-  'Usage: node run.ts --manifest <manifest.json> [--suite <name>] [--] [extra test args...]'
+  'Usage: node runner.ts --manifest <manifest.json> [--suite <name>] [--] [extra test args...]'
 
 export type RunnerArgs = {
   manifestFile: string

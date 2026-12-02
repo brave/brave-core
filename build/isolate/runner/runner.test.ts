@@ -14,7 +14,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import type { IsolateManifest, IsolateSuite } from './manifest.ts'
-import { runIsolate, type RunIsolateOptions } from './run.ts'
+import { runIsolate, type RunIsolateOptions } from './runner.ts'
 
 const outDir = path.resolve('/isolate/data/src/out/Release')
 
@@ -163,17 +163,17 @@ describe('runIsolate', () => {
   })
 })
 
-describe('run.ts', () => {
+describe('runner.ts', () => {
   it('requires a manifest path', () => {
     const result = spawnSync(
       process.execPath,
-      [path.join(import.meta.dirname, 'run.ts')],
+      [path.join(import.meta.dirname, 'runner.ts')],
       { encoding: 'utf8' },
     )
     assert.equal(result.status, 1)
     assert.match(
       result.stderr,
-      /Usage: node run\.ts --manifest <manifest\.json>/,
+      /Usage: node runner\.ts --manifest <manifest\.json>/,
     )
   })
 })

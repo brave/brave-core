@@ -20,5 +20,4 @@ node "$isolate_dir/runner/check_environment.cjs"
 
 # exec replaces this shell with node, so signals (e.g. a CI timeout) reach the
 # runner directly and its exit code is returned as is.
-exec node "$isolate_dir/runner/run.ts" \
-  --manifest "$isolate_dir/manifest.json" "$@"
+exec node "$isolate_dir/runner/runner.ts" --manifest "$isolate_dir/manifest.json" "$@"
