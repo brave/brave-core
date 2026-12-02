@@ -104,6 +104,7 @@ source_set("browser_tests") {
     "//components/keyed_service/content",
     "//components/keyed_service/core",
     "//components/network_session_configurator/common",
+    "//components/prefs",
     "//content/public/browser",
     "//content/test:test_support",
     "//net:test_support",
