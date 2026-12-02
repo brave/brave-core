@@ -6,8 +6,6 @@
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 
 #include <algorithm>
-#include <array>
-#include <cmath>
 #include <initializer_list>
 #include <optional>
 #include <utility>
@@ -41,8 +39,6 @@
 #include "components/vector_icons/vector_icons.h"
 #include "third_party/skia/include/core/SkBlendMode.h"
 #include "third_party/skia/include/core/SkPath.h"
-#include "third_party/skia/include/core/SkPathBuilder.h"
-#include "third_party/skia/include/core/SkPathMeasure.h"
 #include "third_party/skia/include/core/SkTileMode.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
@@ -79,29 +75,39 @@ namespace {
 
 constexpr int kSmallAccentSize = 16;
 
-// The duplicate highlight: a light that circles the tab outline at the same
-// speed on horizontal and vertical tabs. It lasts two laps on horizontal tabs,
-// and ends sooner on vertical tabs, fading out part way through the second.
-constexpr base::TimeDelta kDuplicateHighlightLapDuration =
-    base::Milliseconds(800);
-constexpr base::TimeDelta kDuplicateHighlightHorizontalDuration =
-    kDuplicateHighlightLapDuration * 2;
-constexpr base::TimeDelta kDuplicateHighlightVerticalDuration =
-    base::Seconds(1);
-constexpr float kDuplicateHighlightThickness = 1.5f;
-// Fraction of the outline covered by the light's fading tail.
-constexpr float kDuplicateHighlightTailFraction = 0.35f;
-constexpr int kDuplicateHighlightTailSegments = 16;
-// Opacity of the glow inside the tab that follows the light, and the blur that
-// softens it.
-constexpr double kDuplicateHighlightFillOpacity = 0.2;
-constexpr float kDuplicateHighlightFillBlur = 6.0f;
-// How long the highlight takes to fade in and out, whatever its length, so it
-// looks the same on horizontal and vertical tabs.
-constexpr base::TimeDelta kDuplicateHighlightFadeInDuration =
-    base::Milliseconds(80);
-constexpr base::TimeDelta kDuplicateHighlightFadeOutDuration =
-    base::Milliseconds(300);
+// The duplicate highlight: the tab glows once, in place, without anything
+// moving, so it doesn't read as a loading indicator. The glow rises quickly,
+// holds briefly, then fades out.
+constexpr base::TimeDelta kDuplicateHighlightDuration =
+    base::Milliseconds(1200);
+// Fractions of the animation at which the glow reaches its peak and starts
+// fading.
+constexpr double kDuplicateHighlightRiseEnd = 0.2;
+constexpr double kDuplicateHighlightHoldEnd = 0.4;
+// Peak opacities of the tint over the whole tab and of the glow along the
+// inside of its edges, and the width and blur of that glow. Both stay inside
+// the tab's shape.
+constexpr double kDuplicateHighlightTintOpacity = 0.06;
+constexpr double kDuplicateHighlightInnerGlowOpacity = 0.28;
+constexpr float kDuplicateHighlightInnerGlowWidth = 5.0f;
+constexpr float kDuplicateHighlightInnerGlowBlur = 4.0f;
+
+// The intensity of the glow, from 0 to 1, at |value| of the animation.
+double GetDuplicateHighlightIntensity(double value) {
+  if (value <= 0 || value >= 1) {
+    return 0;
+  }
+  if (value < kDuplicateHighlightRiseEnd) {
+    return gfx::Tween::CalculateValue(gfx::Tween::EASE_OUT,
+                                      value / kDuplicateHighlightRiseEnd);
+  }
+  if (value < kDuplicateHighlightHoldEnd) {
+    return 1;
+  }
+  return 1 - gfx::Tween::CalculateValue(gfx::Tween::EASE_IN_OUT,
+                                        (value - kDuplicateHighlightHoldEnd) /
+                                            (1 - kDuplicateHighlightHoldEnd));
+}
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 std::optional<containers::ContainerModel> GetContainerModelForTab(
@@ -279,7 +285,7 @@ void BraveTab::PaintChildren(const views::PaintInfo& info) {
     return;
   }
 
-  // Paint over the children so the outline isn't covered by them.
+  // Paint over the children so the glow isn't covered by them.
   ui::PaintRecorder recorder(info.context(), info.paint_recording_size(),
                              info.paint_recording_scale_x(),
                              info.paint_recording_scale_y(),
@@ -305,23 +311,12 @@ void BraveTab::AnimationProgressed(const gfx::Animation* animation) {
 
 void BraveTab::PlayDuplicateShimmer() {
   // A highlight that's already playing says the same thing; restarting it
-  // would make the light jump back to the start.
+  // would make the glow flicker.
   if (duplicate_shimmer_animation_.is_animating()) {
     return;
   }
-  // Fixed for the whole animation so that it doesn't jump if the tab strip
-  // orientation changes mid-way.
-  duplicate_highlight_duration_ = GetDuplicateHighlightDuration();
-  duplicate_shimmer_animation_.SetDuration(duplicate_highlight_duration_);
+  duplicate_shimmer_animation_.SetDuration(kDuplicateHighlightDuration);
   duplicate_shimmer_animation_.Start();
-}
-
-base::TimeDelta BraveTab::GetDuplicateHighlightDuration() const {
-  auto* vtc =
-      VerticalTabController::From(controller()->GetBrowserWindowInterface());
-  return vtc && vtc->ShouldShowBraveVerticalTabs()
-             ? kDuplicateHighlightVerticalDuration
-             : kDuplicateHighlightHorizontalDuration;
 }
 
 bool BraveTab::IsDuplicateShimmerPlaying() const {
@@ -334,16 +329,9 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
     return;
   }
 
-  // Fades in quickly, then fades out while the light finishes circling.
-  const double value = duplicate_shimmer_animation_.GetCurrentValue();
-  const double duration_ms = duplicate_highlight_duration_.InMillisecondsF();
-  const double envelope = std::clamp(
-      std::min(value * duration_ms /
-                   kDuplicateHighlightFadeInDuration.InMillisecondsF(),
-               (1.0 - value) * duration_ms /
-                   kDuplicateHighlightFadeOutDuration.InMillisecondsF()),
-      0.0, 1.0);
-  if (envelope <= 0) {
+  const double intensity = GetDuplicateHighlightIntensity(
+      duplicate_shimmer_animation_.GetCurrentValue());
+  if (intensity <= 0) {
     return;
   }
 
@@ -355,112 +343,41 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
     return;
   }
 
-  // Clip to the tab shape and double the stroke width so the outline is drawn
-  // only on the inside of the tab's edge.
-  canvas->ClipPath(path, /*do_anti_alias=*/true);
-  cc::PaintFlags flags;
-  flags.setAntiAlias(true);
-  flags.setStyle(cc::PaintFlags::kStroke_Style);
-  flags.setStrokeWidth(kDuplicateHighlightThickness * scale * 2);
-
   const SkColor color =
       color_provider->GetColor(kColorBraveTabDuplicateShimmer);
-  auto with_opacity = [color](double opacity) {
-    return SkColorSetA(color, static_cast<U8CPU>(SkColorGetA(color) * opacity));
+  auto with_opacity = [color, intensity](double opacity) {
+    return SkColorSetA(
+        color, static_cast<U8CPU>(SkColorGetA(color) * intensity * opacity));
   };
 
-  const bool reduced_motion = gfx::Animation::PrefersReducedMotion();
+  // The glow stays inside the tab's shape.
+  canvas->ClipPath(path, /*do_anti_alias=*/true);
 
-  // With reduced motion, the whole tab is filled and outlined, and both simply
-  // fade in and out.
-  if (reduced_motion) {
-    cc::PaintFlags fill_flags;
-    fill_flags.setAntiAlias(true);
-    fill_flags.setColor(
-        with_opacity(envelope * kDuplicateHighlightFillOpacity));
-    canvas->DrawPath(path, fill_flags);
-    flags.setColor(with_opacity(envelope * 0.8));
-    canvas->DrawPath(path, flags);
-    return;
-  }
-
-  // A faint outline around the whole tab, so the tab reads as highlighted
-  // while the light circles it.
-  flags.setColor(with_opacity(envelope * 0.3));
-  canvas->DrawPath(path, flags);
-
-  SkPathMeasure measure(path, /*forceClosed=*/true);
-  const float length = measure.getLength();
-  if (length <= 0) {
-    return;
-  }
-
-  // The head of the light travels around the outline at a constant speed,
-  // followed by a tail that fades to nothing. The envelope softens its start
-  // and end. Segments are ordered from the head to the end of the tail.
-  const double laps =
-      value * duration_ms / kDuplicateHighlightLapDuration.InMillisecondsF();
-  const float head = length * static_cast<float>(laps - std::floor(laps));
-  const float tail_length = length * kDuplicateHighlightTailFraction;
-
-  std::array<SkPath, kDuplicateHighlightTailSegments> segments;
-  for (int i = 0; i < kDuplicateHighlightTailSegments; ++i) {
-    const float segment_end =
-        head - tail_length * i / kDuplicateHighlightTailSegments;
-    const float segment_start =
-        head - tail_length * (i + 1) / kDuplicateHighlightTailSegments;
-
-    // Normalize into [0, length), splitting the segment where it wraps past
-    // the start of the outline.
-    SkPathBuilder segment;
-    auto add_segment = [&](float from, float to) {
-      measure.getSegment(from, to, &segment, /*startWithMoveTo=*/true);
-    };
-    const float start =
-        segment_start < 0 ? segment_start + length : segment_start;
-    const float end = segment_end < 0 ? segment_end + length : segment_end;
-    if (start <= end) {
-      add_segment(start, end);
-    } else {
-      add_segment(start, length);
-      add_segment(0, end);
-    }
-    segments[i] = segment.detach();
-  }
-  auto segment_opacity = [](int i) {
-    return 1.0 - static_cast<double>(i) / kDuplicateHighlightTailSegments;
-  };
-
-  // The fill follows the light: each segment is stroked wide enough to reach
-  // across the tab, within the clip to the tab shape. They're drawn from the
-  // end of the tail to the head, replacing what's below, so where they overlap
-  // the brighter one shows instead of them adding up. The result is blurred,
-  // which smooths the steps between segments and softens the head's edge.
+  // A faint tint over the whole tab.
   {
-    const SkRect bounds = path.getBounds();
-    cc::PaintFlags fill_flags;
-    fill_flags.setAntiAlias(true);
-    fill_flags.setStyle(cc::PaintFlags::kStroke_Style);
-    fill_flags.setStrokeWidth(std::min(bounds.width(), bounds.height()) * 2);
-    fill_flags.setBlendMode(SkBlendMode::kSrc);
+    cc::PaintFlags flags;
+    flags.setAntiAlias(true);
+    flags.setColor(with_opacity(kDuplicateHighlightTintOpacity));
+    canvas->DrawPath(path, flags);
+  }
 
+  // A soft glow along the inside of the edges, fading towards the middle: a
+  // blurred stroke on the edge, doubled since only its inner half is within
+  // the clip.
+  {
+    cc::PaintFlags flags;
+    flags.setAntiAlias(true);
+    flags.setStyle(cc::PaintFlags::kStroke_Style);
+    flags.setStrokeWidth(kDuplicateHighlightInnerGlowWidth * scale * 2);
+    flags.setColor(with_opacity(kDuplicateHighlightInnerGlowOpacity));
+
+    const float blur = kDuplicateHighlightInnerGlowBlur * scale;
     cc::PaintFlags layer_flags;
-    layer_flags.setAlphaf(
-        static_cast<float>(envelope * kDuplicateHighlightFillOpacity));
-    const float blur = kDuplicateHighlightFillBlur * scale;
     layer_flags.setImageFilter(sk_make_sp<cc::BlurPaintFilter>(
         blur, blur, SkTileMode::kDecal, nullptr));
     canvas->SaveLayerWithFlags(layer_flags);
-    for (int i = kDuplicateHighlightTailSegments - 1; i >= 0; --i) {
-      fill_flags.setColor(with_opacity(segment_opacity(i)));
-      canvas->DrawPath(segments[i], fill_flags);
-    }
+    canvas->DrawPath(path, flags);
     canvas->Restore();
-  }
-
-  for (int i = 0; i < kDuplicateHighlightTailSegments; ++i) {
-    flags.setColor(with_opacity(envelope * segment_opacity(i)));
-    canvas->DrawPath(segments[i], flags);
   }
 }
 

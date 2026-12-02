@@ -7,8 +7,8 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
-#include "base/strings/stringprintf.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/time/time.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -32,6 +32,7 @@
 #include "components/tabs/public/mock_tab_interface.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkPath.h"
 #include "third_party/skia/include/core/SkRegion.h"
@@ -91,10 +92,6 @@ class BraveTabTest : public ChromeViewsTestBase {
     return canvas.GetBitmap();
   }
 
-  base::TimeDelta GetDuplicateHighlightDuration(BraveTab* tab) {
-    return tab->GetDuplicateHighlightDuration();
-  }
-
   // Returns the highest alpha painted by the duplicate highlight over |tab|.
   int GetMaxDuplicateHighlightAlpha(BraveTab* tab) {
     const SkBitmap bitmap = PaintDuplicateHighlight(tab);
@@ -127,11 +124,36 @@ class BraveTabTest : public ChromeViewsTestBase {
         static_cast<int>(bounds.centerY())));
   }
 
+  // Returns the highest alpha painted by the duplicate highlight outside the
+  // tab shape, which it should never reach.
+  int GetDuplicateHighlightOutsideAlpha(BraveTab* tab) {
+    SkPath path =
+        tab->tab_style_views()->GetPath(TabStyle::PathType::kHighlight,
+                                        /*scale=*/1.0f, {});
+    const SkBitmap bitmap = PaintDuplicateHighlight(tab);
+    int max_alpha = 0;
+    for (int y = 0; y < bitmap.height(); ++y) {
+      for (int x = 0; x < bitmap.width(); ++x) {
+        // Skip pixels the shape's antialiased edge partly covers.
+        const SkRect pixel = SkRect::MakeXYWH(x - 1, y - 1, 3, 3);
+        if (path.contains(pixel.left(), pixel.top()) ||
+            path.contains(pixel.right(), pixel.top()) ||
+            path.contains(pixel.left(), pixel.bottom()) ||
+            path.contains(pixel.right(), pixel.bottom())) {
+          continue;
+        }
+        max_alpha = std::max(
+            max_alpha, static_cast<int>(SkColorGetA(bitmap.getColor(x, y))));
+      }
+    }
+    return max_alpha;
+  }
+
   std::string DescribeDuplicateHighlightBounds(BraveTab* tab) {
     const SkRect bounds = GetDuplicateHighlightBounds(tab);
-    return base::StringPrintf("highlight bounds %.1f,%.1f %.1fx%.1f in %dx%d",
-                              bounds.x(), bounds.y(), bounds.width(),
-                              bounds.height(), tab->width(), tab->height());
+    return absl::StrFormat("highlight bounds %.1f,%.1f %.1fx%.1f in %dx%d",
+                           bounds.x(), bounds.y(), bounds.width(),
+                           bounds.height(), tab->width(), tab->height());
   }
 
   void TestIconVisibilityAcrossWidths(
@@ -176,7 +198,7 @@ class BraveTabTest : public ChromeViewsTestBase {
   }
 };
 
-TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
+TEST_F(BraveTabTest, DuplicateHighlightGlowsInPlaceAndStops) {
   // Tests default to zero-duration animations, which would end it right away.
   gfx::ScopedAnimationDurationScaleMode normal_animations(
       gfx::ScopedAnimationDurationScaleMode::NORMAL_DURATION);
@@ -197,28 +219,30 @@ TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
   animation_api.SetStartTime(start);
   EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
 
-  // Nothing is painted until it fades in.
+  // Nothing is painted until it starts glowing.
   animation_api.Step(start);
   EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
 
-  // While the light circles the tab, a faint fill follows it, so the inside of
-  // the tab is brighter on one side, then on the other.
-  bool left_brighter = false;
-  bool right_brighter = false;
+  // The whole tab glows in place: nothing moves around it, so both sides of
+  // the tab are always equally bright. The glow rises, holds, then fades.
+  std::vector<int> glow;
   for (int i = 1; i < 20; ++i) {
     const double value = i / 20.0;
     animation.SetCurrentValue(value);
     EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
-    EXPECT_GT(GetMaxDuplicateHighlightAlpha(tab), 0) << value;
+    EXPECT_EQ(0, GetDuplicateHighlightOutsideAlpha(tab))
+        << value << " " << DescribeDuplicateHighlightBounds(tab);
     const int left = GetDuplicateHighlightInsideAlpha(tab, 0.15);
     const int right = GetDuplicateHighlightInsideAlpha(tab, 0.85);
-    EXPECT_LE(std::max(left, right), 255 * 0.2 + 1)
+    EXPECT_NEAR(left, right, 1)
         << value << " " << DescribeDuplicateHighlightBounds(tab);
-    left_brighter |= left > right;
-    right_brighter |= right > left;
+    glow.push_back(left);
   }
-  EXPECT_TRUE(left_brighter);
-  EXPECT_TRUE(right_brighter);
+  const int peak = *std::max_element(glow.begin(), glow.end());
+  EXPECT_GT(peak, 0) << DescribeDuplicateHighlightBounds(tab);
+  EXPECT_LT(glow.front(), peak);
+  EXPECT_LT(glow.back(), peak);
+  EXPECT_LE(peak, 255 * 0.5) << "The glow stays subtle";
 
   // It has faded out by the end.
   animation.SetCurrentValue(1.0);
@@ -227,7 +251,7 @@ TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
   animation_api.Step(start + base::Seconds(10));
   EXPECT_FALSE(tab->IsDuplicateShimmerPlaying());
 
-  // Playing again restarts it.
+  // It can be played again.
   tab->PlayDuplicateShimmer();
   EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
   animation.End();
@@ -258,7 +282,8 @@ TEST_F(BraveTabTest, DuplicateHighlightDoesNotRestartWhilePlaying) {
   EXPECT_FALSE(tab->IsDuplicateShimmerPlaying());
 }
 
-TEST_F(BraveTabTest, DuplicateHighlightFadesOutlineWithReducedMotion) {
+// The glow has no motion, so it's the same with reduced motion.
+TEST_F(BraveTabTest, DuplicateHighlightGlowsWithReducedMotion) {
   // Tests default to zero-duration animations, which would end it right away.
   gfx::ScopedAnimationDurationScaleMode normal_animations(
       gfx::ScopedAnimationDurationScaleMode::NORMAL_DURATION);
@@ -282,19 +307,11 @@ TEST_F(BraveTabTest, DuplicateHighlightFadesOutlineWithReducedMotion) {
   animation_api.Step(start);
   EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
 
-  // The whole tab is faintly filled, without anything moving.
-  animation.SetCurrentValue(0.5);
-  EXPECT_GT(GetMaxDuplicateHighlightAlpha(tab), 0);
+  animation.SetCurrentValue(0.3);
   const std::string bounds = DescribeDuplicateHighlightBounds(tab);
-  const int center_alpha = GetDuplicateHighlightInsideAlpha(tab);
-  EXPECT_GT(center_alpha, 0) << bounds;
-  EXPECT_LE(center_alpha, 255 * 0.2 + 1) << bounds;
-  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab, 0.15))
-      << bounds;
-  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab, 0.85))
-      << bounds;
-  animation.SetCurrentValue(0.25);
-  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab)) << bounds;
+  const int left = GetDuplicateHighlightInsideAlpha(tab, 0.15);
+  EXPECT_GT(left, 0) << bounds;
+  EXPECT_NEAR(left, GetDuplicateHighlightInsideAlpha(tab, 0.85), 1) << bounds;
 
   animation.SetCurrentValue(1.0);
   EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
@@ -930,32 +947,4 @@ TEST_F(BraveTabTest, GetAnchorPositionReflectsTabOrientation) {
   // subsequent hovers (card update via UpdateOrShowCard).
   profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
   EXPECT_EQ(views::BubbleBorder::Arrow::LEFT_TOP, tab.GetAnchorPosition());
-}
-
-// The duplicate highlight circles at the same speed on both orientations, but
-// ends sooner on vertical tabs.
-TEST_F(BraveTabTest, DuplicateHighlightEndsSoonerOnVerticalTabs) {
-  TestingProfile profile;
-
-  testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
-      mock_browser_window(profile.GetPrefs());
-  EXPECT_CALL(mock_browser_window, GetProfile())
-      .WillRepeatedly(testing::Return(&profile));
-  EXPECT_CALL(testing::Const(mock_browser_window), GetProfile())
-      .WillRepeatedly(testing::Return(&profile));
-  EXPECT_CALL(mock_browser_window, GetType())
-      .WillRepeatedly(
-          testing::Return(BrowserWindowInterface::Type::TYPE_NORMAL));
-
-  testing::NiceMock<MockTabSlotController> tab_slot_controller;
-  EXPECT_CALL(tab_slot_controller, GetBrowserWindowInterface())
-      .WillRepeatedly(testing::Return(&mock_browser_window));
-
-  BraveTab tab(tabs::TabHandle(1), &tab_slot_controller);
-
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
-  EXPECT_EQ(base::Milliseconds(1600), GetDuplicateHighlightDuration(&tab));
-
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
-  EXPECT_EQ(base::Seconds(1), GetDuplicateHighlightDuration(&tab));
 }

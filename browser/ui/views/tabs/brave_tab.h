@@ -102,9 +102,9 @@ class BraveTab : public Tab
   void AnimationEnded(const gfx::Animation* animation) override;
   void AnimationProgressed(const gfx::Animation* animation) override;
 
-  // Plays a short highlight, a light circling this tab's outline, to show that
-  // it duplicates a page just opened in another tab. Does nothing if it's
-  // already playing.
+  // Plays a short highlight, the tab glowing once in place, to show that it
+  // duplicates a page just opened in another tab. Does nothing if it's already
+  // playing.
   void PlayDuplicateShimmer();
   bool IsDuplicateShimmerPlaying() const;
   // Marks this tab as the one the duplicate tab highlight promo bubble anchors
@@ -237,7 +237,6 @@ class BraveTab : public Tab
 
   // Returns how long the duplicate highlight lasts, which depends on the tab
   // strip orientation.
-  base::TimeDelta GetDuplicateHighlightDuration() const;
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
   // Starts observing container list changes if not already observing.
@@ -262,7 +261,6 @@ class BraveTab : public Tab
 
   gfx::LinearAnimation duplicate_shimmer_animation_{this};
   // Length of the duplicate highlight that's playing, set when it starts.
-  base::TimeDelta duplicate_highlight_duration_;
   bool is_duplicate_highlight_promo_anchor_ = false;
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
