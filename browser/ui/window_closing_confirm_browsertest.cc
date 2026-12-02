@@ -8,6 +8,7 @@
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/run_loop.h"
+#include "base/system/sys_info.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/window_closing_confirm/window_closing_confirm_controller.h"
 #include "brave/browser/ui/window_closing_confirm/window_closing_confirm_dialog_view.h"
