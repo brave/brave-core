@@ -106,12 +106,12 @@ class BraveTabTest : public ChromeViewsTestBase {
     return max_alpha;
   }
 
-  // Returns the alpha painted by the duplicate highlight at the center of
-  // |tab|, which an outline must leave untouched.
-  int GetDuplicateHighlightCenterAlpha(BraveTab* tab) {
+  // Returns the alpha painted by the duplicate highlight inside |tab|, away
+  // from the outline, at |fraction| of its width, which only its fill reaches.
+  int GetDuplicateHighlightInsideAlpha(BraveTab* tab, double fraction = 0.5) {
     const SkBitmap bitmap = PaintDuplicateHighlight(tab);
-    return SkColorGetA(
-        bitmap.getColor(bitmap.width() / 2, bitmap.height() / 2));
+    return SkColorGetA(bitmap.getColor(
+        static_cast<int>(bitmap.width() * fraction), bitmap.height() / 2));
   }
 
   void TestIconVisibilityAcrossWidths(
@@ -181,13 +181,23 @@ TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
   animation_api.Step(start);
   EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
 
-  // While the light circles the tab, only the outline is painted.
-  for (double value : {0.25, 0.5, 0.75}) {
+  // While the light circles the tab, a faint fill follows it, so the inside of
+  // the tab is brighter on one side, then on the other.
+  bool left_brighter = false;
+  bool right_brighter = false;
+  for (int i = 1; i < 20; ++i) {
+    const double value = i / 20.0;
     animation.SetCurrentValue(value);
     EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
     EXPECT_GT(GetMaxDuplicateHighlightAlpha(tab), 0) << value;
-    EXPECT_EQ(0, GetDuplicateHighlightCenterAlpha(tab)) << value;
+    const int left = GetDuplicateHighlightInsideAlpha(tab, 0.15);
+    const int right = GetDuplicateHighlightInsideAlpha(tab, 0.85);
+    EXPECT_LE(std::max(left, right), 255 * 0.2 + 1) << value;
+    left_brighter |= left > right;
+    right_brighter |= right > left;
   }
+  EXPECT_TRUE(left_brighter);
+  EXPECT_TRUE(right_brighter);
 
   // It has faded out by the end.
   animation.SetCurrentValue(1.0);
@@ -251,9 +261,15 @@ TEST_F(BraveTabTest, DuplicateHighlightFadesOutlineWithReducedMotion) {
   animation_api.Step(start);
   EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
 
+  // The whole tab is faintly filled, without anything moving.
   animation.SetCurrentValue(0.5);
   EXPECT_GT(GetMaxDuplicateHighlightAlpha(tab), 0);
-  EXPECT_EQ(0, GetDuplicateHighlightCenterAlpha(tab));
+  const int center_alpha = GetDuplicateHighlightInsideAlpha(tab);
+  EXPECT_GT(center_alpha, 0);
+  EXPECT_LE(center_alpha, 255 * 0.2 + 1);
+  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab, 0.15));
+  animation.SetCurrentValue(0.25);
+  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab));
 
   animation.SetCurrentValue(1.0);
   EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
