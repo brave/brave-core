@@ -13,7 +13,6 @@
 #include "base/functional/callback_helpers.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
-#include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/tabs/brave_tab.h"
@@ -59,10 +58,7 @@ class DuplicateTabShimmerControllerBrowserTest : public InProcessBrowserTest {
     InProcessBrowserTest::SetUpOnMainThread();
     ASSERT_TRUE(embedded_test_server()->Start());
     controller_ = std::make_unique<DuplicateTabShimmerController>(
-        tab_strip_model(), base::BindRepeating([](tabs::TabInterface* tab) {
-          return brave::GetDuplicatesOfTab(tab->GetBrowserWindowInterface(),
-                                           tab);
-        }),
+        tab_strip_model(),
         base::BindRepeating(
             &DuplicateTabShimmerControllerBrowserTest::OnShimmer,
             base::Unretained(this)));
@@ -123,10 +119,10 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
-                       FragmentIsIgnored) {
+                       FragmentIsNotIgnored) {
   NavigateActiveTab(GetURL("/title1.html#intro"));
   OpenInNewTab(GetURL("/title1.html#faq"));
-  EXPECT_THAT(reported(), ElementsAre(ElementsAre(tab_at(0))));
+  EXPECT_THAT(reported(), IsEmpty());
 }
 
 IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
@@ -214,15 +210,11 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
-                       StayingOnTheSamePageDoesNotReportAgain) {
+                       ReloadingDoesNotReportAgain) {
   const GURL a = GetURL("/title1.html");
   NavigateActiveTab(a);
   OpenInNewTab(a);
   ASSERT_EQ(1u, reported().size());
-
-  // A fragment change is the same page.
-  NavigateActiveTab(GetURL("/title1.html#section"));
-  EXPECT_EQ(1u, reported().size());
 
   chrome::Reload(browser(), WindowOpenDisposition::kCurrentTab);
   ASSERT_TRUE(
@@ -281,12 +273,8 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
   BrowserWindowInterface* other = CreateBrowserWindow(BrowserWindowCreateParams(
       BrowserWindowInterface::TYPE_NORMAL, browser()->GetProfile(), true));
   BrowserWindow::FromBrowser(other)->Show();
-  DuplicateTabShimmerController other_controller(
-      other->GetTabStripModel(),
-      base::BindRepeating([](tabs::TabInterface* tab) {
-        return brave::GetDuplicatesOfTab(tab->GetBrowserWindowInterface(), tab);
-      }),
-      base::DoNothing());
+  DuplicateTabShimmerController other_controller(other->GetTabStripModel(),
+                                                 base::DoNothing());
   ui_test_utils::NavigateToURLWithDisposition(
       other, ntp, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
