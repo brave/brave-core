@@ -1,5 +1,5 @@
 diff --git a/ios/web/public/test/fakes/fake_web_client.mm b/ios/web/public/test/fakes/fake_web_client.mm
-index 18dcd9f21468ebe37131b5be6f586fd8f567affc..0faa1379882ea9436890af30e372a088d6bd7e45 100644
+index fef331ef2675e2388a77f96db39b1e571a87edf9..10b5fab7ebfa364e485593ad11c4f72d1a9396fd 100644
 --- a/ios/web/public/test/fakes/fake_web_client.mm
 +++ b/ios/web/public/test/fakes/fake_web_client.mm
 @@ -9,6 +9,7 @@

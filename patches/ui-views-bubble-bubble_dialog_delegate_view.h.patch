@@ -1,8 +1,8 @@
 diff --git a/ui/views/bubble/bubble_dialog_delegate_view.h b/ui/views/bubble/bubble_dialog_delegate_view.h
-index d1aab66ebaece69b02b1835ee326bd72998d64ef..47038be2aae2f23ec8da4a11a8933266ac7e6406 100644
+index c4b0a3cf89a45800853d73f0ec1e22ec73baacd9..ed24ca482216ab744fb03a1feac12781eca3378a 100644
 --- a/ui/views/bubble/bubble_dialog_delegate_view.h
 +++ b/ui/views/bubble/bubble_dialog_delegate_view.h
-@@ -46,6 +46,20 @@
+@@ -47,6 +47,20 @@
  #include "ui/base/cocoa/bubble_closer.h"
  #endif
  
@@ -20,10 +20,10 @@ index d1aab66ebaece69b02b1835ee326bd72998d64ef..47038be2aae2f23ec8da4a11a8933266
 +class BraveBubbleDialogDelegateView;
 +}
 +
- class AccountChooserDialogView;
  class AppDialogView;
  class BruschettaUninstallerView;
-@@ -78,7 +92,7 @@ class ProfileMenuViewBase;
+ class ChromeLabsBubbleView;
+@@ -75,7 +89,7 @@ class ProfileMenuViewBase;
  class RemoveSuggestionBubbleDialogDelegateView;
  class StoragePressureBubbleView;
  class TabGroupEditorBubbleView;
@@ -32,7 +32,7 @@ index d1aab66ebaece69b02b1835ee326bd72998d64ef..47038be2aae2f23ec8da4a11a8933266
  class TestBubbleView;
  class ToolbarActionHoverCardBubbleView;
  class ScreenshotSurfaceTestDialog;
-@@ -906,6 +920,15 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
+@@ -928,6 +942,15 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
    gfx::Size GetMaximumSize() const final;
  
   private:
@@ -45,10 +45,10 @@ index d1aab66ebaece69b02b1835ee326bd72998d64ef..47038be2aae2f23ec8da4a11a8933266
 +  friend class ::SidebarEditItemBubbleDelegateView;
 +  friend class ::SidebarAddItemBubbleDelegateView;
 +  friend class ::views::BraveBubbleDialogDelegateView;
-   FRIEND_TEST_ALL_PREFIXES(BubbleDelegateTest, CreateDelegate);
-   FRIEND_TEST_ALL_PREFIXES(BubbleDelegateTest, NonClientHitTest);
- 
-@@ -944,7 +967,7 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
+   // DO NOT ADD TO THIS LIST!
+   // These existing cases are "grandfathered in", but there shouldn't be more.
+   // See comments atop class.
+@@ -959,7 +982,7 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
    friend class ::RemoveSuggestionBubbleDialogDelegateView;
    friend class ::StoragePressureBubbleView;
    friend class ::TabGroupEditorBubbleView;
