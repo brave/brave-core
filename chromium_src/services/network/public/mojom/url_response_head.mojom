@@ -11,5 +11,5 @@ struct URLResponseHead {
   // process. The renderer applies them to the body; see
   // brave_shields::AdBlockReplaceBodyHandler. Kept out of `headers` so it is
   // not observable by web content.
-  string? brave_body_rewrite_rules;
+  string? brave_body_replace_rules;
 };
