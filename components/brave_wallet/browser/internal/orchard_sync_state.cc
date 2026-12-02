@@ -109,20 +109,43 @@ OrchardSyncState::Rewind(const mojom::AccountIdPtr& account_id,
                          uint32_t rewind_block_height,
                          const std::string& rewind_block_hash) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return RewindImpl(account_id, rewind_block_height, rewind_block_hash,
+                    [&](OrchardPool pool) {
+                      return GetOrCreateShardTree(pool, account_id)
+                          .TruncateToCheckpoint(rewind_block_height);
+                    });
+}
+
+base::expected<OrchardStorage::Result, OrchardStorage::Error>
+OrchardSyncState::CommitRewind(const mojom::AccountIdPtr& account_id,
+                               uint32_t rewind_block_height,
+                               const std::string& rewind_block_hash) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  auto result = RewindImpl(
+      account_id, rewind_block_height, rewind_block_hash,
+      [&](OrchardPool pool) { return shard_store_.Commit(pool).has_value(); });
+  shard_store_.End();
+  return result;
+}
+
+base::expected<OrchardStorage::Result, OrchardStorage::Error>
+OrchardSyncState::RewindImpl(const mojom::AccountIdPtr& account_id,
+                             uint32_t rewind_block_height,
+                             const std::string& rewind_block_hash,
+                             TreeRewind rewind_tree) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   {
     auto tx = storage_.Transactionally();
     if (!tx.has_value()) {
       return base::unexpected(tx.error());
     }
-    if (!GetOrCreateShardTree(OrchardPool::kOrchard, account_id)
-             .TruncateToCheckpoint(rewind_block_height)) {
+    if (!rewind_tree(OrchardPool::kOrchard)) {
       return base::unexpected(
           OrchardStorage::Error{OrchardStorage::ErrorCode::kInternalError,
                                 "Failed to truncate orchard tree"});
     }
     if (IsZCashIronwoodEnabled()) {
-      if (!GetOrCreateShardTree(OrchardPool::kIronwood, account_id)
-               .TruncateToCheckpoint(rewind_block_height)) {
+      if (!rewind_tree(OrchardPool::kIronwood)) {
         return base::unexpected(
             OrchardStorage::Error{OrchardStorage::ErrorCode::kInternalError,
                                   "Failed to truncate ironwood tree"});
@@ -203,6 +226,52 @@ OrchardSyncState::ApplyScanResults(
     const mojom::AccountIdPtr& account_id,
     OrchardBlockScanner::Result block_scanner_results) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return ApplyScanResultsImpl(
+      account_id, std::move(block_scanner_results),
+      [&](OrchardPool pool, OrchardBlockScanner::PoolResult& pool_result) {
+        return GetOrCreateShardTree(pool, account_id)
+            .ApplyScanResults(std::move(pool_result.scanned_blocks));
+      });
+}
+
+base::expected<OrchardStorage::Result, OrchardStorage::Error>
+OrchardSyncState::CommitScanResults(
+    const mojom::AccountIdPtr& account_id,
+    OrchardBlockScanner::Result block_scanner_results) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  auto result = ApplyScanResultsImpl(
+      account_id, std::move(block_scanner_results),
+      [&](OrchardPool pool, OrchardBlockScanner::PoolResult&) {
+        return shard_store_.Commit(pool).has_value();
+      });
+  shard_store_.End();
+  return result;
+}
+
+void OrchardSyncState::BindShardStore(
+    mojo::PendingReceiver<mojom::ZCashShardStore> receiver) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  shard_store_.Bind(std::move(receiver));
+}
+
+bool OrchardSyncState::BeginTreeOperation(
+    const mojom::AccountIdPtr& account_id,
+    const std::vector<OrchardPool>& pools) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return shard_store_.Begin(account_id, pools);
+}
+
+void OrchardSyncState::EndTreeOperation() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  shard_store_.End();
+}
+
+base::expected<OrchardStorage::Result, OrchardStorage::Error>
+OrchardSyncState::ApplyScanResultsImpl(
+    const mojom::AccountIdPtr& account_id,
+    OrchardBlockScanner::Result block_scanner_results,
+    TreeUpdate update_tree) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   auto existing_notes =
       storage_.GetSpendableNotes(OrchardPool::kOrchard, account_id);
   RETURN_IF_ERROR(existing_notes);
@@ -227,9 +296,7 @@ OrchardSyncState::ApplyScanResults(
       return base::unexpected(tx.error());
     }
 
-    if (!GetOrCreateShardTree(OrchardPool::kOrchard, account_id)
-             .ApplyScanResults(
-                 std::move(block_scanner_results.orchard.scanned_blocks))) {
+    if (!update_tree(OrchardPool::kOrchard, block_scanner_results.orchard)) {
       return base::unexpected(
           OrchardStorage::Error{OrchardStorage::ErrorCode::kInternalError,
                                 "Failed to insert commitments"});
@@ -266,8 +333,7 @@ OrchardSyncState::ApplyScanResults(
         }
       }
 
-      if (!GetOrCreateShardTree(OrchardPool::kIronwood, account_id)
-               .ApplyScanResults(std::move(ironwood.scanned_blocks))) {
+      if (!update_tree(OrchardPool::kIronwood, ironwood)) {
         return base::unexpected(
             OrchardStorage::Error{OrchardStorage::ErrorCode::kInternalError,
                                   "Failed to insert ironwood commitments"});
@@ -293,6 +359,8 @@ OrchardSyncState::ResetAccountSyncState(
     const mojom::AccountIdPtr& account_id,
     std::optional<uint32_t> account_birthday_block) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // A pending core operation would write stale tree state on commit.
+  shard_store_.End();
   {
     auto tx = storage_.Transactionally();
     if (!tx.has_value()) {
@@ -363,6 +431,7 @@ OrchardSyncState::GetMinCheckpointId(OrchardPool pool,
 
 void OrchardSyncState::ResetDatabase() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  shard_store_.End();
   storage_.ResetDatabase();
 }
 

@@ -12,11 +12,13 @@
 #include <string>
 #include <vector>
 
+#include "base/functional/function_ref.h"
 #include "base/sequence_checker.h"
 #include "base/threading/sequence_bound.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_block_scanner.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_storage/orchard_shard_tree_types.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_storage/orchard_storage.h"
+#include "brave/components/brave_wallet/browser/internal/zcash_shard_store_impl.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_shard_tree.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 
@@ -104,6 +106,27 @@ class OrchardSyncState {
                                 const std::vector<OrchardInput>& notes,
                                 uint32_t checkpoint_position);
 
+  // Shard tree operations of the wasm ZCash core (kBraveWalletZCashWasmCore).
+  // The core reaches the trees through `shard_store` while an operation is
+  // active; its writes are applied by the Commit* methods, in one database
+  // transaction with the rest of the update.
+  void BindShardStore(mojo::PendingReceiver<mojom::ZCashShardStore> receiver);
+  bool BeginTreeOperation(const mojom::AccountIdPtr& account_id,
+                          const std::vector<OrchardPool>& pools);
+  // Drops the operation's uncommitted tree writes.
+  void EndTreeOperation();
+  // As ApplyScanResults, with the core's writes as the tree update. Ends the
+  // operation.
+  base::expected<OrchardStorage::Result, OrchardStorage::Error>
+  CommitScanResults(const mojom::AccountIdPtr& account_id,
+                    OrchardBlockScanner::Result block_scanner_results);
+  // As Rewind, with the core's truncation as the tree update. Ends the
+  // operation.
+  base::expected<OrchardStorage::Result, OrchardStorage::Error> CommitRewind(
+      const mojom::AccountIdPtr& account_id,
+      uint32_t rewind_block_height,
+      const std::string& rewind_block_hash);
+
  private:
   friend class OrchardSyncStateTest;
 
@@ -121,7 +144,23 @@ class OrchardSyncState {
       OrchardPool pool,
       const mojom::AccountIdPtr& account_id) LIFETIME_BOUND;
 
+  // Applies the tree part of an update for `pool`.
+  using TreeUpdate =
+      base::FunctionRef<bool(OrchardPool pool,
+                             OrchardBlockScanner::PoolResult& pool_result)>;
+  base::expected<OrchardStorage::Result, OrchardStorage::Error>
+  ApplyScanResultsImpl(const mojom::AccountIdPtr& account_id,
+                       OrchardBlockScanner::Result block_scanner_results,
+                       TreeUpdate update_tree);
+  using TreeRewind = base::FunctionRef<bool(OrchardPool pool)>;
+  base::expected<OrchardStorage::Result, OrchardStorage::Error> RewindImpl(
+      const mojom::AccountIdPtr& account_id,
+      uint32_t rewind_block_height,
+      const std::string& rewind_block_hash,
+      TreeRewind rewind_tree);
+
   OrchardStorage storage_;
+  ZCashShardStoreImpl shard_store_{storage_};
   std::map<std::string, std::unique_ptr<orchard::OrchardShardTree>>
       shard_trees_;
 
