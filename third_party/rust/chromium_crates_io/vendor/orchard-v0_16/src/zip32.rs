@@ -139,7 +139,7 @@ impl hardened_only::Context for Orchard {
 ///
 /// [orchardextendedkeys]: https://zips.z.cash/zip-0032#orchard-extended-keys
 #[derive(Debug, Clone)]
-pub struct ExtendedSpendingKey {
+pub(crate) struct ExtendedSpendingKey {
     depth: u8,
     parent_fvk_tag: FvkTag,
     child_index: KeyIndex,
@@ -180,7 +180,7 @@ impl ExtendedSpendingKey {
     /// # Panics
     ///
     /// Panics if the seed is shorter than 32 bytes or longer than 252 bytes.
-    pub fn master(seed: &[u8]) -> Result<Self, Error> {
+    fn master(seed: &[u8]) -> Result<Self, Error> {
         let m_orchard = HardenedOnlyKey::master(&[seed]);
 
         let sk = SpendingKey::from_bytes(*m_orchard.parts().0);
@@ -204,7 +204,7 @@ impl ExtendedSpendingKey {
     /// [orchardchildkey]: https://zips.z.cash/zip-0032#orchard-child-key-derivation
     ///
     /// Discards index if it results in an invalid sk
-    pub fn derive_child(&self, index: ChildIndex) -> Result<Self, Error> {
+    fn derive_child(&self, index: ChildIndex) -> Result<Self, Error> {
         let depth = self.depth.checked_add(1).ok_or(Error::MaxDerivationDepth)?;
 
         let child_i = self.inner.derive_child(index);

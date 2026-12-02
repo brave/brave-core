@@ -19,14 +19,12 @@ use orchard::{
     note_encryption::{CompactAction, IronwoodDomain, OrchardDomain},
     tree::{MerkleHashOrchard, MerklePath},
     value::NoteValue,
-    zip32::{
-        ChildIndex as OrchardChildIndex, Error as Zip32Error,
-        ExtendedSpendingKey as OrchardExtendedSpendingKey,
-    },
     Anchor,
 };
 
 use zcash_note_encryption::EphemeralKeyBytes;
+use zcash_wallet_core::keys::OrchardExtendedSpendingKey;
+use zcash_wallet_core::Error as CoreError;
 use zcash_primitives::merkle_tree::{read_commitment_tree, HashSer};
 use zcash_protocol::consensus::BlockHeight;
 // In the zcash_primitives 0.28 / zcash_protocol 0.9 stack the transaction
@@ -827,7 +825,7 @@ mod ffi {
 
 #[derive(Debug)]
 pub enum Error {
-    Zip32(Zip32Error),
+    Keys(CoreError),
     WrongInputError,
     WrongOutputError,
     BuildError,
@@ -839,13 +837,13 @@ pub enum Error {
     SpendError,
 }
 
-impl_error!(Zip32Error, Zip32);
+impl_error!(CoreError, Keys);
 impl_error!(OrchardBuildError, OrchardBuilder);
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self {
-            Error::Zip32(e) => write!(f, "Zip32 Error: {e}"),
+            Error::Keys(e) => write!(f, "Key derivation error: {e}"),
             Error::OrchardBuilder(e) => write!(f, "Error: {}", e.to_string()),
             Error::WrongOutputError => write!(f, "Error: Can't parse output"),
             Error::BuildError => write!(f, "Error, build error"),
@@ -1063,28 +1061,24 @@ impl CxxOrchardExtendedSpendingKey {
         index: u32,
     ) -> Box<CxxOrchardExtendedSpendingKeyResult> {
         Box::new(CxxOrchardExtendedSpendingKeyResult::from(
-            self.0.derive_child(OrchardChildIndex::hardened(index)).map_err(Error::from),
+            self.0.derive_hardened_child(index).map_err(Error::from),
         ))
     }
 
     fn external_address(self: &CxxOrchardExtendedSpendingKey, diversifier_index: u32) -> [u8; 43] {
-        let address =
-            OrchardFVK::from(&self.0).address_at(diversifier_index, OrchardScope::External);
-        address.to_raw_address_bytes()
+        self.0.address(diversifier_index, OrchardScope::External)
     }
 
     fn internal_address(self: &CxxOrchardExtendedSpendingKey, diversifier_index: u32) -> [u8; 43] {
-        let address =
-            OrchardFVK::from(&self.0).address_at(diversifier_index, OrchardScope::Internal);
-        address.to_raw_address_bytes()
+        self.0.address(diversifier_index, OrchardScope::Internal)
     }
 
     fn full_view_key(self: &CxxOrchardExtendedSpendingKey) -> [u8; 96] {
-        OrchardFVK::from(&self.0).to_bytes()
+        self.0.full_viewing_key().to_bytes()
     }
 
     fn spending_key(self: &CxxOrchardExtendedSpendingKey) -> [u8; 32] {
-        *self.0.sk().to_bytes()
+        *self.0.spending_key().to_bytes()
     }
 }
 

@@ -3679,7 +3679,9 @@ dependencies = [
  "zcash_primitives",
  "zcash_protocol",
  "zcash_script",
+ "zcash_spec",
  "zcash_transparent",
+ "zip32",
  "zip321",
 ]
 

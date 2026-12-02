@@ -20,6 +20,8 @@ zcash_protocol = "0.11"
 zcash_script = "0.6"
 zcash_transparent = { version = "0.11", features = ["transparent-inputs"] }
 zip321 = "0.10"
+zcash_spec = "0.2"
+zip32 = { version = "0.3", default-features = false }
 
 [lib]
 name = "zcash_wallet_core"

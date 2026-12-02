@@ -10,6 +10,7 @@
 
 pub mod error;
 pub mod fees;
+pub mod keys;
 pub mod propose;
 pub mod tx_builder;
 

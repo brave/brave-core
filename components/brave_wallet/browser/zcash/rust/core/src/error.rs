@@ -22,6 +22,12 @@ pub enum Error {
     Sign(String),
     /// Finalization or extraction failed.
     Extract(String),
+    /// Seed length is outside of the ZIP 32 accepted range.
+    InvalidSeed,
+    /// Child index has the hardened bit set.
+    InvalidChildIndex,
+    /// Derivation produced an invalid Orchard spending key.
+    InvalidSpendingKey,
 }
 
 impl fmt::Display for Error {
@@ -38,6 +44,9 @@ impl fmt::Display for Error {
             Error::Prove(e) => write!(f, "prove error: {e}"),
             Error::Sign(e) => write!(f, "sign error: {e}"),
             Error::Extract(e) => write!(f, "extract error: {e}"),
+            Error::InvalidSeed => write!(f, "invalid seed length"),
+            Error::InvalidChildIndex => write!(f, "invalid child index"),
+            Error::InvalidSpendingKey => write!(f, "invalid spending key"),
         }
     }
 }
