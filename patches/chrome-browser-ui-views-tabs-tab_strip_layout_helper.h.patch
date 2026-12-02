@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip_layout_helper.h b/chrome/browser/ui/views/tabs/tab_strip_layout_helper.h
-index 00515dfa66b5efc6a796b533f3394657d4d63820..034ffb3fcd52ddca45c35a60a0d119976b7f128e 100644
+index 70daa78b960030fd5390e0b06709863e2182b536..e33026c2a490476c666ccaa591114d9c006efe8a 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip_layout_helper.h
 +++ b/chrome/browser/ui/views/tabs/tab_strip_layout_helper.h
-@@ -103,7 +103,25 @@ class TabStripLayoutHelper {
-   // `group_headers`. Returns the total width occupied by the new ideal bounds.
-   int UpdateIdealBounds(int available_width);
+@@ -106,7 +106,25 @@ class TabStripLayoutHelper {
+   // Clears all tracked tab slots and cached group header bounds.
+   void Clear();
  
 +  void set_use_vertical_tabs(bool vertical) { use_vertical_tabs_ = vertical; }
 +  void set_tab_strip(TabStrip* tab_strip) { tab_strip_ = tab_strip; }

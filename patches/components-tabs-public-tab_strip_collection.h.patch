@@ -1,5 +1,5 @@
 diff --git a/components/tabs/public/tab_strip_collection.h b/components/tabs/public/tab_strip_collection.h
-index f46cbf48000853a6fb7da6eb9f07fcf59550945b..051c7c4d7962a9fd4a36240a1a8919024e479ad7 100644
+index 98cb27d12634c6e7487ea6a00dbdf5e3b9c6c82d..d6fb201320be1672da4bd73872ef72331e0aef2f 100644
 --- a/components/tabs/public/tab_strip_collection.h
 +++ b/components/tabs/public/tab_strip_collection.h
 @@ -16,6 +16,13 @@
@@ -30,16 +30,16 @@ index f46cbf48000853a6fb7da6eb9f07fcf59550945b..051c7c4d7962a9fd4a36240a1a891902
        const std::vector<int>& tab_indices,
        size_t destination_index,
        std::optional<tab_groups::TabGroupId> new_group_id,
-@@ -70,7 +77,7 @@ class TabStripCollection : public TabCollection {
-   // returns the `ScopedTab`. `remove_for_detach` is true when the tab is
-   // removed to be moved to another window rather than closed. If `tab` is null
-   // or has no parent collection due to bad input then CHECK.
+@@ -72,7 +79,7 @@ class TabStripCollection : public TabCollection {
+   // or has no parent collection due to bad input then CHECK. When deferred
+   // notifications are enabled, callers must keep the returned `ScopedTab` alive
+   // until `DispatchPendingNotifications()` completes.
 -  ScopedTab RemoveTab(TabInterface* tab, bool remove_for_detach = false);
 +  virtual ScopedTab RemoveTab(TabInterface* tab, bool remove_for_detach = false);
  
    // TabCollection:
    // Tabs and Collections are not allowed to be removed from TabStripCollection.
-@@ -79,7 +86,7 @@ class TabStripCollection : public TabCollection {
+@@ -81,7 +88,7 @@ class TabStripCollection : public TabCollection {
    std::unique_ptr<TabCollection> MaybeRemoveCollection(
        TabCollection* collection) override;
  
@@ -48,8 +48,8 @@ index f46cbf48000853a6fb7da6eb9f07fcf59550945b..051c7c4d7962a9fd4a36240a1a891902
        std::unique_ptr<TabCollection> collection,
        int index,
        bool pinned,
-@@ -89,7 +96,7 @@ class TabStripCollection : public TabCollection {
-   // send the appropriate notifications.
+@@ -93,7 +100,7 @@ class TabStripCollection : public TabCollection {
+   // `DispatchPendingNotifications()` completes.
    // TODO(crbug.com/585180639): Consolidate naming conventions between
    // TabStripModel, here, and TabCollectionNode.
 -  std::unique_ptr<TabCollection> RemoveTabCollection(TabCollection* collection);
@@ -57,7 +57,7 @@ index f46cbf48000853a6fb7da6eb9f07fcf59550945b..051c7c4d7962a9fd4a36240a1a891902
  
    // Adds the `tab_group_collection` to `detached_group_collections_`
    // so that it can be used when inserting a tab to a group.
-@@ -116,11 +123,11 @@ class TabStripCollection : public TabCollection {
+@@ -120,11 +127,11 @@ class TabStripCollection : public TabCollection {
  
    // Split tab operations.
    SplitTabCollection* GetSplitTabCollection(split_tabs::SplitTabId split_id);
@@ -71,9 +71,9 @@ index f46cbf48000853a6fb7da6eb9f07fcf59550945b..051c7c4d7962a9fd4a36240a1a891902
    std::set<split_tabs::SplitTabId> ListSplits() const;
  
    void ValidateData() const;
-@@ -129,7 +136,33 @@ class TabStripCollection : public TabCollection {
-       const tabs::TabCollection::Handle& collection_handle,
-       base::PassKey<TabStripModel>) const;
+@@ -136,7 +143,33 @@ class TabStripCollection : public TabCollection {
+   // TabCollection:
+   void DispatchPendingNotifications() override;
  
 +  virtual void AddTabRecursive(
 +      ScopedTab tab,
@@ -105,7 +105,7 @@ index f46cbf48000853a6fb7da6eb9f07fcf59550945b..051c7c4d7962a9fd4a36240a1a891902
    // Removes the group collection with `group_id` from
    // `detached_group_collections_`.
    std::unique_ptr<tabs::TabGroupTabCollection> PopDetachedGroupCollection(
-@@ -156,8 +189,8 @@ class TabStripCollection : public TabCollection {
+@@ -163,8 +196,8 @@ class TabStripCollection : public TabCollection {
    // Helper to centralize updates to `group_mapping_` and `split_mapping_`. If
    // `root_collection` is a group, the appropriate splits need to group need to
    // be updated in the `split_mapping_`.

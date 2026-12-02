@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ContextMenuMediator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ContextMenuMediator.java
-index 1c832ac7794d3a6e3d0d60d3411130a26489103a..5eccb42691639f222ae0bae6aaf7852e09fba994 100644
+index 3d5632a5791ee2fdb750521957b234f39e21b53b..d426a7eadb07680d41b2b5eecdf39279123f7cf0 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ContextMenuMediator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ContextMenuMediator.java
 @@ -15,12 +15,15 @@ import android.widget.ListView;
@@ -26,6 +26,6 @@ index 1c832ac7794d3a6e3d0d60d3411130a26489103a..5eccb42691639f222ae0bae6aaf7852e
 +                    && ListMenuUtils.hasClickListener(item)) {
 +                continue;
 +            }
-             if (item.type == ListItemType.MENU_ITEM
-                     || item.type == ContextMenuItemType.CONTEXT_MENU_ITEM_WITH_ICON_BUTTON) {
-                 // Note: this does NOT handle items inside submenus.
+             if ((item.type == ListItemType.MENU_ITEM
+                             || item.type == ContextMenuItemType.CONTEXT_MENU_ITEM_WITH_ICON_BUTTON)
+                     && !hierarchicalMenuController.hasClickListener(item)) {

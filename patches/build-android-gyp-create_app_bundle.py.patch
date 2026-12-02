@@ -1,8 +1,8 @@
 diff --git a/build/android/gyp/create_app_bundle.py b/build/android/gyp/create_app_bundle.py
-index b749630ffb664819d89eba93f15a77377d343410..9b66a62d5e74b3f97e1788a13b1451bf0e3ea50c 100755
+index d7f05f892c310aad849d447545f54dd9ce50358e..6871bcf6a133c25ad26f14e11c60661619036225 100755
 --- a/build/android/gyp/create_app_bundle.py
 +++ b/build/android/gyp/create_app_bundle.py
-@@ -693,5 +693,7 @@ def main(args):
+@@ -691,5 +691,7 @@ def main(args):
          )
  
  

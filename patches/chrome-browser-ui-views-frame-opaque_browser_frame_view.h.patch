@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view.h b/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
-index a553901ea710d5764abee86b8f03c55f9fc875ca..019376649c56cb8492792510f3531107cdf326ae 100644
+index 0212e2c576472af94972d6f349f40877ad50a0f6..08e496a5702c32b94055e6ced563065343489dc2 100644
 --- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
 +++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
-@@ -132,12 +132,13 @@ class OpaqueBrowserFrameView : public BrowserFrameView,
+@@ -133,12 +133,13 @@ class OpaqueBrowserFrameView : public BrowserFrameView,
    // and titlebar background are a contiguous component.
    virtual void PaintRestoredFrameBorder(gfx::Canvas* canvas) const;
    void PaintMaximizedFrameBorder(gfx::Canvas* canvas) const;
@@ -14,10 +14,10 @@ index a553901ea710d5764abee86b8f03c55f9fc875ca..019376649c56cb8492792510f3531107
  
   private:
 +  friend class BraveOpaqueBrowserFrameView;
-   friend class WebAppOpaqueBrowserFrameViewTest;
-   friend class WebAppOpaqueBrowserFrameViewWindowControlsOverlayTest;
- 
-@@ -200,7 +201,7 @@ class OpaqueBrowserFrameView : public BrowserFrameView,
+   // Returns the extension theme's caption button background color, with opaque
+   // colors made translucent as on Windows, or nullopt for other themes.
+   std::optional<SkColor> GetCaptionButtonBackgroundColor() const;
+@@ -205,7 +206,7 @@ class OpaqueBrowserFrameView : public BrowserFrameView,
    // Returns true if the view should draw its own custom title bar.
    bool GetShowWindowTitleBar() const;
  

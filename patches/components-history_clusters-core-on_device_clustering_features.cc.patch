@@ -1,10 +1,10 @@
 diff --git a/components/history_clusters/core/on_device_clustering_features.cc b/components/history_clusters/core/on_device_clustering_features.cc
-index 507ed28143480ad19d739695638bd71799f4f327..69d66daf0eac84aadab5d2ca257073f81e01dddc 100644
+index 835d96fac05e7154a6375f6cb654885e4b30e340..27567fc4ebe086cb4b286e49ebb7524049f0b9a2 100644
 --- a/components/history_clusters/core/on_device_clustering_features.cc
 +++ b/components/history_clusters/core/on_device_clustering_features.cc
-@@ -18,9 +18,9 @@ BASE_FEATURE(kOnDeviceClusteringBlocklists,
-              "JourneysOnDeviceClusteringBlocklist",
-              base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -14,9 +14,9 @@
+ namespace history_clusters {
+ namespace features {
  
 -BASE_FEATURE(kOnDeviceClusteringKeywordFiltering,
 +BASE_OVERRIDDEN_FEATURE(kOnDeviceClusteringKeywordFiltering,

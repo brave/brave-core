@@ -1,5 +1,5 @@
 diff --git a/android_webview/browser/BUILD.gn b/android_webview/browser/BUILD.gn
-index fec9e4daa5153c86309df6ac26d41e5f5eb34a0a..015841729306dae6fa517a1073f79dcd73df7c41 100644
+index 0c593c1eedbe8ddd3468be352e6fa267b6900a4e..0b0be1cfa5e1bf0c76f6d6a5a846d60f031102de 100644
 --- a/android_webview/browser/BUILD.gn
 +++ b/android_webview/browser/BUILD.gn
 @@ -298,6 +298,7 @@ source_set("browser") {
