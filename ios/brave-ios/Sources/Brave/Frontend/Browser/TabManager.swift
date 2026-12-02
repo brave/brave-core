@@ -1304,14 +1304,12 @@ class TabManager: NSObject {
   }
 
   @MainActor static func resetPrivateDataStoreIfNoPrivateTabs(
-    excluding disconnectingScene: UIScene? = nil
+    excluding excludedTabManager: TabManager? = nil
   ) {
-    let excludedTabManager = (disconnectingScene as? UIWindowScene)?.browserViewController?
-      .tabManager
     let privateTabsOpen = tabManagersInConnectedWindows.contains(where: {
       $0 !== excludedTabManager && $0.tabsCountForMode(isPrivate: true) > 0
     })
-    guard !FeatureList.kUseProfileWebViewConfiguration.enabled, !privateTabsOpen else {
+    guard !privateTabsOpen else {
       return
     }
     nonPersistentDataStore = nil
