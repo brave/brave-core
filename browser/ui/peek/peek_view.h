@@ -3,8 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_BROWSER_UI_VIEWS_PEEK_PEEK_VIEW_H_
-#define BRAVE_BROWSER_UI_VIEWS_PEEK_PEEK_VIEW_H_
+#ifndef BRAVE_BROWSER_UI_PEEK_PEEK_VIEW_H_
+#define BRAVE_BROWSER_UI_PEEK_PEEK_VIEW_H_
 
 #include <memory>
 
@@ -106,4 +106,4 @@ class PeekView : public views::View {
   raw_ptr<views::WebView> web_view_ = nullptr;
 };
 
-#endif  // BRAVE_BROWSER_UI_VIEWS_PEEK_PEEK_VIEW_H_
+#endif  // BRAVE_BROWSER_UI_PEEK_PEEK_VIEW_H_
