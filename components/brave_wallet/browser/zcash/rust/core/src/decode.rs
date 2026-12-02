@@ -126,8 +126,10 @@ where
     let inputs = actions
         .iter()
         .map(|a| {
-            let nullifier = Option::from(Nullifier::from_bytes(&a.nullifier)).ok_or_else(bad_action)?;
-            let cmx = Option::from(ExtractedNoteCommitment::from_bytes(&a.cmx)).ok_or_else(bad_action)?;
+            let nullifier =
+                Option::from(Nullifier::from_bytes(&a.nullifier)).ok_or_else(bad_action)?;
+            let cmx =
+                Option::from(ExtractedNoteCommitment::from_bytes(&a.cmx)).ok_or_else(bad_action)?;
             let action = CompactAction::from_parts(
                 nullifier,
                 cmx,

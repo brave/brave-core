@@ -13,8 +13,8 @@
 use std::cell::UnsafeCell;
 
 use serde::Serialize;
-use zeroize::{Zeroize, Zeroizing};
 use zcash_wallet_core::Error;
+use zeroize::{Zeroize, Zeroizing};
 
 /// Large enough for a BIP 39 seed (64 bytes) and an Orchard spending key.
 pub const BUFFER_SIZE: usize = 64;

@@ -70,9 +70,7 @@ impl OrchardExtendedSpendingKey {
     }
 
     pub fn address(&self, diversifier_index: u32, scope: Scope) -> [u8; 43] {
-        self.full_viewing_key()
-            .address_at(diversifier_index, scope)
-            .to_raw_address_bytes()
+        self.full_viewing_key().address_at(diversifier_index, scope).to_raw_address_bytes()
     }
 }
 

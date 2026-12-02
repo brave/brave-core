@@ -952,8 +952,8 @@ TEST_F(OrchardSyncStateRewindTest, Rewind_IronwoodEnabled) {
       OrchardPool::kIronwood, account_id(), {input}, 1);
   ASSERT_TRUE(expected_ironwood_witness.has_value());
   auto expected_ironwood_rewind_witness =
-      sync_state()->CalculateWitnessForCheckpoint(
-          OrchardPool::kIronwood, account_id(), {input}, 2);
+      sync_state()->CalculateWitnessForCheckpoint(OrchardPool::kIronwood,
+                                                  account_id(), {input}, 2);
   ASSERT_TRUE(expected_ironwood_rewind_witness.has_value());
 
   EXPECT_EQ(OrchardStorage::Result::kSuccess,

@@ -471,7 +471,9 @@ impl TryFrom<&Commitment> for decode::Commitment {
     type Error = Error;
     fn try_from(c: &Commitment) -> Result<Self, Error> {
         let retention = match (c.checkpoint, c.marked) {
-            (true, marked) => decode::CommitmentRetention::Checkpoint { id: c.checkpoint_id, marked },
+            (true, marked) => {
+                decode::CommitmentRetention::Checkpoint { id: c.checkpoint_id, marked }
+            }
             (false, true) => decode::CommitmentRetention::Marked,
             (false, false) => decode::CommitmentRetention::Ephemeral,
         };

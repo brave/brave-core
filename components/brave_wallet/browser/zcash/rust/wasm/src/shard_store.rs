@@ -146,7 +146,9 @@ impl ShardStoreBackend for JsShardStoreBackend {
     }
 
     fn get_shard(&self, address: &ShardAddress) -> BackendResult<Option<ShardRecord>> {
-        Ok(self.call::<Option<Shard>>(Request::GetShard { address: address.into() })?.map(Into::into))
+        Ok(self
+            .call::<Option<Shard>>(Request::GetShard { address: address.into() })?
+            .map(Into::into))
     }
 
     fn put_shard(&self, shard: &ShardRecord) -> BackendResult<()> {

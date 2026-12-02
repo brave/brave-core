@@ -860,11 +860,11 @@ TEST_F(OrchardStorageTest, RemoveCheckpoint) {
 
   // The removed marks go with the checkpoint.
   OrchardCheckpoint readded(4, {});
-  EXPECT_EQ(OrchardStorage::Result::kSuccess,
-            orchard_storage_
-                ->AddCheckpoint(OrchardPool::kOrchard, account_id, 1,
-                                readded.Clone())
-                .value());
+  EXPECT_EQ(
+      OrchardStorage::Result::kSuccess,
+      orchard_storage_
+          ->AddCheckpoint(OrchardPool::kOrchard, account_id, 1, readded.Clone())
+          .value());
   EXPECT_EQ(
       OrchardCheckpointBundle(1, readded.Clone()),
       orchard_storage_->GetCheckpoint(OrchardPool::kOrchard, account_id, 1)

@@ -16,6 +16,7 @@ use orchard::{
     Anchor,
 };
 
+use zcash_primitives::merkle_tree::read_commitment_tree;
 use zcash_wallet_core::decode;
 use zcash_wallet_core::keys::OrchardExtendedSpendingKey;
 use zcash_wallet_core::store::{
@@ -23,11 +24,9 @@ use zcash_wallet_core::store::{
     ShardStoreBackend,
 };
 use zcash_wallet_core::Error as CoreError;
-use zcash_primitives::merkle_tree::read_commitment_tree;
 // In the zcash_primitives 0.28 / zcash_protocol 0.9 stack the transaction
 // `Amount` type is replaced by `zcash_protocol::value::ZatBalance`.
 use zcash_protocol::value::ZatBalance as Amount;
-
 
 use getrandom::SysRng;
 use rand_core::{TryCryptoRng, TryRng, UnwrapErr};

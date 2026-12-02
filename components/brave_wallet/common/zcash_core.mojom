@@ -12,7 +12,6 @@
 // (components/brave_wallet/browser/zcash/rust/wasm/src/dto.rs), so the page
 // passes mojo objects through unchanged. Every reply carries either a value or
 // an `error`.
-
 module brave_wallet.mojom;
 
 import "mojo/public/mojom/base/shared_memory.mojom";
@@ -31,7 +30,6 @@ interface ZCashCoreHost {
 };
 
 // ---- Fees and proposals ----------------------------------------------------
-
 struct ZCashCoreFeeShape {
   uint32 transparent_inputs;
   uint32 transparent_outputs;
@@ -96,7 +94,6 @@ struct ZCashCoreProposal {
 };
 
 // ---- Transaction building --------------------------------------------------
-
 struct ZCashCoreTransparentInput {
   array<uint8, 32> txid;
   uint32 index;
@@ -160,7 +157,6 @@ struct ZCashCoreExtractedTransaction {
 };
 
 // ---- Scanning --------------------------------------------------------------
-
 struct ZCashCoreCompactAction {
   array<uint8, 32> nullifier;
   array<uint8, 32> ephemeral_key;
@@ -217,7 +213,6 @@ struct ZCashCoreTreeInsertRequest {
 };
 
 // ---- Keys ------------------------------------------------------------------
-
 struct ZCashCoreOrchardAccountKeys {
   uint32 account;
   array<uint8, 96> fvk;
@@ -270,7 +265,6 @@ interface ZCashCore {
 };
 
 // ---- Shard tree storage ----------------------------------------------------
-
 struct ZCashCoreShardAddress {
   uint8 level;
   uint32 index;
@@ -300,38 +294,56 @@ struct ZCashCoreCheckpointEntry {
 interface ZCashShardStore {
   LastShard(ZCashCoreTreeId tree, uint8 shard_level)
       => (bool success, ZCashCoreShard? shard);
+
   GetShard(ZCashCoreTreeId tree, ZCashCoreShardAddress address)
       => (bool success, ZCashCoreShard? shard);
+
   PutShard(ZCashCoreTreeId tree, ZCashCoreShard shard) => (bool success);
+
   GetShardRoots(ZCashCoreTreeId tree, uint8 shard_level)
       => (bool success, array<ZCashCoreShardAddress> roots);
+
   // Removes the shard at `address` and every later one.
   TruncateShards(ZCashCoreTreeId tree, ZCashCoreShardAddress address)
       => (bool success);
+
   GetCap(ZCashCoreTreeId tree) => (bool success, array<uint8>? cap);
+
   PutCap(ZCashCoreTreeId tree, array<uint8> cap) => (bool success);
+
   MinCheckpointId(ZCashCoreTreeId tree) => (bool success, uint32? id);
+
   MaxCheckpointId(ZCashCoreTreeId tree) => (bool success, uint32? id);
-  AddCheckpoint(ZCashCoreTreeId tree,
-                uint32 id,
-                ZCashCoreCheckpoint checkpoint) => (bool success);
-  UpdateCheckpoint(ZCashCoreTreeId tree,
-                   uint32 id,
-                   ZCashCoreCheckpoint checkpoint)
+
+  AddCheckpoint(
+      ZCashCoreTreeId tree, uint32 id, ZCashCoreCheckpoint checkpoint)
+      => (bool success);
+
+  UpdateCheckpoint(
+      ZCashCoreTreeId tree, uint32 id, ZCashCoreCheckpoint checkpoint)
       => (bool success, bool updated);
+
   CheckpointCount(ZCashCoreTreeId tree) => (bool success, uint32 count);
+
   CheckpointAtDepth(ZCashCoreTreeId tree, uint32 depth)
       => (bool success, ZCashCoreCheckpointEntry? entry);
+
   GetCheckpoint(ZCashCoreTreeId tree, uint32 id)
       => (bool success, ZCashCoreCheckpoint? checkpoint);
+
   RemoveCheckpoint(ZCashCoreTreeId tree, uint32 id) => (bool success);
+
   // Removes checkpoints after `id` and clears marks_removed of `id`.
   TruncateCheckpoints(ZCashCoreTreeId tree, uint32 id) => (bool success);
+
   // The `limit` oldest checkpoints, ascending.
   GetCheckpoints(ZCashCoreTreeId tree, uint32 limit)
       => (bool success, array<ZCashCoreCheckpointEntry> checkpoints);
+
   AddRetainedCheckpoint(ZCashCoreTreeId tree, uint32 id) => (bool success);
+
   RemoveRetainedCheckpoint(ZCashCoreTreeId tree, uint32 id) => (bool success);
+
   RetainedCheckpoints(ZCashCoreTreeId tree)
       => (bool success, array<uint32> ids);
 };

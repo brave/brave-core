@@ -143,7 +143,9 @@ impl TryFrom<&Checkpoint> for CheckpointRecord {
     }
 }
 
-fn shard_from_record(record: &ShardRecord) -> Result<LocatedPrunableTree<MerkleHashOrchard>, Error> {
+fn shard_from_record(
+    record: &ShardRecord,
+) -> Result<LocatedPrunableTree<MerkleHashOrchard>, Error> {
     let tree = read_shard(&mut Cursor::new(&record.data)).map_err(store_err)?;
     let located: LocatedTree<_, (_, RetentionFlags)> =
         LocatedPrunableTree::from_parts(Address::from(&record.address), tree).map_err(store_err)?;
@@ -164,7 +166,9 @@ fn shard_to_record(shard: &LocatedPrunableTree<MerkleHashOrchard>) -> Result<Sha
     Ok(ShardRecord { address: ShardAddress::try_from(&shard.root_addr())?, hash, data })
 }
 
-impl<B: ShardStoreBackend, const SHARD_HEIGHT: u8> ShardStore for BackendShardStore<B, SHARD_HEIGHT> {
+impl<B: ShardStoreBackend, const SHARD_HEIGHT: u8> ShardStore
+    for BackendShardStore<B, SHARD_HEIGHT>
+{
     type H = MerkleHashOrchard;
     type CheckpointId = BlockHeight;
     type Error = Error;
@@ -249,7 +253,11 @@ impl<B: ShardStoreBackend, const SHARD_HEIGHT: u8> ShardStore for BackendShardSt
     }
 
     fn get_checkpoint(&self, id: &BlockHeight) -> Result<Option<Checkpoint>, Error> {
-        Ok(self.backend.get_checkpoint((*id).into()).map_err(store_err)?.map(|r| Checkpoint::from(&r)))
+        Ok(self
+            .backend
+            .get_checkpoint((*id).into())
+            .map_err(store_err)?
+            .map(|r| Checkpoint::from(&r)))
     }
 
     fn with_checkpoints<F>(&mut self, limit: usize, callback: F) -> Result<(), Error>
@@ -330,7 +338,12 @@ pub mod testing {
 
     impl ShardStoreBackend for MemoryBackend {
         fn last_shard(&self, level: u8) -> BackendResult<Option<ShardRecord>> {
-            Ok(self.shards.borrow().range((level, 0)..=(level, u32::MAX)).last().map(|(_, s)| s.clone()))
+            Ok(self
+                .shards
+                .borrow()
+                .range((level, 0)..=(level, u32::MAX))
+                .last()
+                .map(|(_, s)| s.clone()))
         }
         fn get_shard(&self, a: &ShardAddress) -> BackendResult<Option<ShardRecord>> {
             Ok(self.shards.borrow().get(&(a.level, a.index)).cloned())
@@ -340,7 +353,13 @@ pub mod testing {
             Ok(())
         }
         fn get_shard_roots(&self, level: u8) -> BackendResult<Vec<ShardAddress>> {
-            Ok(self.shards.borrow().keys().filter(|k| k.0 == level).map(|k| ShardAddress { level: k.0, index: k.1 }).collect())
+            Ok(self
+                .shards
+                .borrow()
+                .keys()
+                .filter(|k| k.0 == level)
+                .map(|k| ShardAddress { level: k.0, index: k.1 })
+                .collect())
         }
         fn truncate_shards(&self, a: &ShardAddress) -> BackendResult<()> {
             self.shards.borrow_mut().retain(|k, _| !(k.0 == a.level && k.1 >= a.index));
@@ -369,7 +388,10 @@ pub mod testing {
         fn checkpoint_count(&self) -> BackendResult<usize> {
             Ok(self.checkpoints.borrow().len())
         }
-        fn checkpoint_at_depth(&self, depth: usize) -> BackendResult<Option<(u32, CheckpointRecord)>> {
+        fn checkpoint_at_depth(
+            &self,
+            depth: usize,
+        ) -> BackendResult<Option<(u32, CheckpointRecord)>> {
             Ok(self.checkpoints.borrow().iter().rev().nth(depth).map(|(k, v)| (*k, v.clone())))
         }
         fn get_checkpoint(&self, id: u32) -> BackendResult<Option<CheckpointRecord>> {
@@ -453,7 +475,11 @@ mod tests {
             }
             let expected = tree::witness(&mut reference, pos as u32, checkpoint).ok();
             witnessed += usize::from(expected.is_some());
-            assert_eq!(tree::witness(&mut ours, pos as u32, checkpoint).ok(), expected, "position {pos}");
+            assert_eq!(
+                tree::witness(&mut ours, pos as u32, checkpoint).ok(),
+                expected,
+                "position {pos}"
+            );
         }
         assert!(witnessed > 20, "only {witnessed} witnesses");
         assert_eq!(
