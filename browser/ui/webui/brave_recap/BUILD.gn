@@ -28,11 +28,10 @@ source_set("brave_recap") {
   ]
 }
 
-if (!is_android) {
-  source_set("browser_tests") {
-    testonly = true
+source_set("browser_tests") {
+  testonly = true
 
-    sources = [ "brave_recap_ui_browsertest.cc" ]
+  sources = [ "brave_recap_ui_browsertest.cc" ]
 
   deps = [
     "//base",
@@ -44,8 +43,7 @@ if (!is_android) {
     "//chrome/browser/profiles:profile",
     "//chrome/test:test_support",
     "//chrome/test/base:chrome_test_utils",
-    "//chrome/test/base:in_process_browser_test",
-    "//chrome/test/base:ui_test_utils",
+    "//chrome/test/base:platform_browser_test",
     "//components/prefs",
     "//content/public/browser",
     "//content/test:test_support",
@@ -53,6 +51,9 @@ if (!is_android) {
     "//url",
   ]
 
-    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  if (!is_android) {
+    deps += [ "//chrome/test/base:ui_test_utils" ]
   }
+
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 }
