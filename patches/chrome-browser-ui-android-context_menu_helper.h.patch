@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/context_menu_helper.h b/chrome/browser/ui/android/context_menu_helper.h
-index 5d282c2b154da4764a2cd87685fb0fa072e12fb9..a944dde662a1036524577d4001b4e1acc870ddc9 100644
+index ff43283bb65507515ef4f1b2757a2e401ce5a386..aa3cb67742ea2019e94d583942329f5009e119b5 100644
 --- a/chrome/browser/ui/android/context_menu_helper.h
 +++ b/chrome/browser/ui/android/context_menu_helper.h
 @@ -17,11 +17,11 @@
@@ -16,9 +16,9 @@ index 5d282c2b154da4764a2cd87685fb0fa072e12fb9..a944dde662a1036524577d4001b4e1ac
  
  namespace content {
  class WebContents;
-@@ -57,9 +57,9 @@ class ContextMenuHelper
-   content::ContextMenuParams context_menu_params_;
+@@ -60,9 +60,9 @@ class ContextMenuHelper
    int64_t java_peer_id_ = 0;
+   bool showing_context_menu_ = false;
  
 -#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)

@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-index 90ef97b1a494882fcfbbb8f3b7784e92077840b5..b6dd3533ce72f015b5317dbd4634958983d90aad 100644
+index 955d69e9242e95b8ed53f9506d067982d5036599..982d29b3a6e03eba0a0e9d8f9541f6ccf71e58ec 100644
 --- a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
 +++ b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-@@ -87,7 +87,7 @@ ChromeWebContentsViewDelegateViews::BuildMenu(
-     content::RenderFrameHost& render_frame_host,
+@@ -88,7 +88,7 @@ ChromeWebContentsViewDelegateViews::BuildMenu(
      const content::ContextMenuParams& params) {
+   content::WebContentsGuard guard(*web_contents_);
    std::unique_ptr<RenderViewContextMenuBase> menu =
 -      RenderViewContextMenuViews::Create(render_frame_host, params,
 +      BraveRenderViewContextMenuViews::Create(render_frame_host, params,

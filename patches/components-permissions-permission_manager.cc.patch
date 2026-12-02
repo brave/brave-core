@@ -1,8 +1,8 @@
 diff --git a/components/permissions/permission_manager.cc b/components/permissions/permission_manager.cc
-index 24350a8c1ae380ab0e70e57a4600b7b38aaf899b..90bb7d3a9728071670040bcde0ca07b863b99359 100644
+index 3d2346c0d561116ce5eda35ddfe9e9e862873592..5f6afd9d446a55136608aac30972cd7e2dc37deb 100644
 --- a/components/permissions/permission_manager.cc
 +++ b/components/permissions/permission_manager.cc
-@@ -278,7 +278,9 @@ void PermissionManager::RequestPermissionsInternal(
+@@ -292,7 +292,9 @@ void PermissionManager::RequestPermissionsInternal(
  
    const PermissionRequestID request_id(render_frame_host, request_local_id);
    const GURL requesting_origin =
