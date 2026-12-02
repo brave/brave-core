@@ -8,22 +8,31 @@
 #include <vector>
 
 #include "base/containers/span.h"
+#include "base/containers/to_vector.h"
+#include "base/files/scoped_temp_dir.h"
 #include "base/memory/unsafe_shared_memory_region.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
+#include "base/threading/thread_restrictions.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/zcash_core/zcash_core_host_controller.h"
+#include "brave/components/brave_wallet/browser/bip39.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/internal/hd_key.h"
+#include "brave/components/brave_wallet/browser/internal/orchard_block_scanner.h"
+#include "brave/components/brave_wallet/browser/internal/orchard_sync_state.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/orchard_test_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/zcash_proposal.h"
 #include "brave/components/brave_wallet/browser/zcash/rust/zcash_proven_transaction.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_converters.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_tree_runner.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_shield_sync_service.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_tx_test_data.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_wallet_service.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/hash_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
@@ -478,6 +487,274 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest,
   prevout.script_pubkey = input.script_pubkey;
   EXPECT_EQ("",
             orchard::VerifyZCashTransactionForTesting(tx->raw_tx, {prevout}));
+}
+
+namespace {
+
+using StorageFuture = base::test::TestFuture<
+    base::expected<OrchardStorage::Result, OrchardStorage::Error>>;
+using WitnessFuture = base::test::TestFuture<
+    base::expected<std::vector<OrchardInput>, OrchardStorage::Error>>;
+
+constexpr uint32_t kFirstBlock = 1000;
+constexpr uint32_t kLeavesPerBlock = 5;
+constexpr uint32_t kLeaves = 60;
+
+uint32_t BlockOf(uint32_t position) {
+  return kFirstBlock + position / kLeavesPerBlock;
+}
+
+bool IsMarked(uint32_t position) {
+  return position % 3 == 1;
+}
+
+bool EndsBlock(uint32_t position) {
+  return position % kLeavesPerBlock == kLeavesPerBlock - 1;
+}
+
+// One scan result inserting leaves [start, end), in both encodings.
+OrchardBlockScanner::Result CoreScanResult(uint32_t start, uint32_t end) {
+  OrchardBlockScanner::Result result;
+  result.orchard = OrchardBlockScanner::PoolResult(
+      {}, {}, nullptr, BlockOf(end - 1), std::string(64, '0'));
+  auto request = mojom::ZCashCoreTreeInsertRequest::New();
+  request->start_position = start;
+  for (uint32_t i = start; i < end; ++i) {
+    request->commitments.push_back(mojom::ZCashCoreCommitment::New(
+        base::ToVector(orchard::CreateMockCommitmentValue(i, 1)), IsMarked(i),
+        EndsBlock(i), EndsBlock(i) ? BlockOf(i) : 0));
+  }
+  result.orchard.core_insert_request = std::move(request);
+  return result;
+}
+
+OrchardBlockScanner::Result NativeScanResult(uint32_t start, uint32_t end) {
+  auto builder = orchard::CreateTestingDecodedBundleBuilder();
+  OrchardTreeState tree_state;
+  tree_state.block_height = BlockOf(start);
+  tree_state.tree_size = start;
+  builder->SetPriorTreeState(std::move(tree_state));
+  for (uint32_t i = start; i < end; ++i) {
+    builder->AddCommitment(OrchardCommitment(
+        orchard::CreateMockCommitmentValue(i, 1), IsMarked(i),
+        EndsBlock(i) ? std::optional<uint32_t>(BlockOf(i)) : std::nullopt));
+  }
+  OrchardBlockScanner::Result result;
+  result.orchard = OrchardBlockScanner::PoolResult(
+      {}, {}, builder->Complete(), BlockOf(end - 1), std::string(64, '0'));
+  return result;
+}
+
+std::vector<OrchardInput> MarkedInputs() {
+  std::vector<OrchardInput> inputs;
+  for (uint32_t i = 0; i < kLeaves; ++i) {
+    if (IsMarked(i)) {
+      auto& input = inputs.emplace_back();
+      input.note.orchard_commitment_tree_position = i;
+    }
+  }
+  return inputs;
+}
+
+}  // namespace
+
+// The shard tree run by the wasm core over the browser's storage (through
+// ZCashShardStore) gives the same witnesses as the in-process tree, after
+// inserts in several batches and after a rewind.
+IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, ShardTreeMatchesNative) {
+  ASSERT_TRUE(client());
+  auto* zcash =
+      BraveWalletServiceFactory::GetServiceForContext(browser()->GetProfile())
+          ->GetZcashWalletService();
+  auto* runner = zcash->core_tree_runner_for_testing();
+  ASSERT_TRUE(runner);
+  auto& core_state = zcash->sync_state_for_testing();
+
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  base::ScopedTempDir temp_dir;
+  ASSERT_TRUE(temp_dir.CreateUniqueTempDir());
+  OrchardSyncState::SequenceBound native_state(
+      OrchardSyncState::CreateSyncStateSequence(),
+      OrchardSyncState::CreateSyncState(temp_dir.GetPath()));
+
+  auto account_id = MakeIndexBasedAccountId(mojom::CoinType::ZEC,
+                                            mojom::KeyringId::kZCashMainnet,
+                                            mojom::AccountKind::kDerived, 0);
+  for (auto* state : {&core_state, &native_state}) {
+    StorageFuture registered;
+    state->AsyncCall(&OrchardSyncState::RegisterAccount)
+        .WithArgs(account_id.Clone(), uint64_t{kFirstBlock - 1})
+        .Then(registered.GetCallback());
+    ASSERT_TRUE(registered.Get().has_value())
+        << registered.Get().error().message;
+  }
+
+  for (auto [start, end] :
+       {std::pair{0u, 20u}, std::pair{20u, 35u}, std::pair{35u, kLeaves}}) {
+    StorageFuture core_applied;
+    runner->ApplyScanResults(account_id.Clone(), CoreScanResult(start, end),
+                             core_applied.GetCallback());
+    ASSERT_TRUE(core_applied.Get().has_value())
+        << core_applied.Get().error().message;
+    StorageFuture native_applied;
+    native_state.AsyncCall(&OrchardSyncState::ApplyScanResults)
+        .WithArgs(account_id.Clone(), NativeScanResult(start, end))
+        .Then(native_applied.GetCallback());
+    ASSERT_TRUE(native_applied.Get().has_value());
+  }
+
+  // Core and native agree: both fail, or both give the same witnesses.
+  auto expect_same_witnesses = [&](uint32_t checkpoint) -> bool {
+    SCOPED_TRACE(checkpoint);
+    std::vector<OrchardInput> inputs;
+    for (auto& input : MarkedInputs()) {
+      if (input.note.orchard_commitment_tree_position <
+          (checkpoint - kFirstBlock + 1) * kLeavesPerBlock) {
+        inputs.push_back(std::move(input));
+      }
+    }
+    WitnessFuture core_witness;
+    runner->CalculateWitness(OrchardPool::kOrchard, account_id.Clone(), inputs,
+                             checkpoint, core_witness.GetCallback());
+    WitnessFuture native_witness;
+    native_state.AsyncCall(&OrchardSyncState::CalculateWitnessForCheckpoint)
+        .WithArgs(OrchardPool::kOrchard, account_id.Clone(), inputs, checkpoint)
+        .Then(native_witness.GetCallback());
+    EXPECT_EQ(core_witness.Get().has_value(), native_witness.Get().has_value());
+    if (!core_witness.Get().has_value() || !native_witness.Get().has_value()) {
+      return false;
+    }
+    EXPECT_EQ(core_witness.Get()->size(), inputs.size());
+    for (size_t i = 0; i < inputs.size(); ++i) {
+      EXPECT_TRUE(core_witness.Get()->at(i).witness);
+      EXPECT_EQ(core_witness.Get()->at(i).witness,
+                native_witness.Get()->at(i).witness);
+    }
+    return true;
+  };
+  EXPECT_TRUE(expect_same_witnesses(BlockOf(kLeaves - 1)));
+  EXPECT_TRUE(expect_same_witnesses(BlockOf(29)));
+
+  // Rewind both to an earlier block.
+  const uint32_t rewind_to = BlockOf(24);
+  StorageFuture core_rewound;
+  runner->Rewind(account_id.Clone(), rewind_to, std::string(64, '0'),
+                 core_rewound.GetCallback());
+  ASSERT_TRUE(core_rewound.Get().has_value())
+      << core_rewound.Get().error().message;
+  StorageFuture native_rewound;
+  native_state.AsyncCall(&OrchardSyncState::Rewind)
+      .WithArgs(account_id.Clone(), rewind_to, std::string(64, '0'))
+      .Then(native_rewound.GetCallback());
+  ASSERT_TRUE(native_rewound.Get().has_value());
+  // OrchardStorage::TruncateCheckpoints also drops the rewind checkpoint, so
+  // both fail there; earlier checkpoints are intact and agree.
+  expect_same_witnesses(rewind_to);
+  EXPECT_TRUE(expect_same_witnesses(BlockOf(19)));
+  // Later checkpoints are gone from both.
+  EXPECT_FALSE(expect_same_witnesses(BlockOf(kLeaves - 1)));
+}
+
+// Compact blocks decoded by the wasm core give the same notes and spends as
+// the in-process scanner (real Ironwood testnet block 4192915, one action
+// belongs to the wallet).
+class ZCashCoreIronwoodBrowserTest : public ZCashCoreBrowserTest {
+ public:
+  ZCashCoreIronwoodBrowserTest() {
+    ironwood_.InitAndEnableFeatureWithParameters(
+        features::kBraveWalletZCashFeature,
+        {{"zcash_shielded_transactions_enabled", "true"},
+         {"zcash_ironwood_enabled", "true"}});
+  }
+
+ private:
+  base::test::ScopedFeatureList ironwood_;
+};
+
+IN_PROC_BROWSER_TEST_F(ZCashCoreIronwoodBrowserTest, DecodeMatchesNative) {
+  ASSERT_TRUE(client());
+
+  // Testnet account 0 viewing key, derived by the core.
+  auto seed = bip39::MnemonicToSeed(
+      "excuse youth title hurt fancy senior olympic coach number spray "
+      "predict before shrug obvious game winner hurry tray load trap garbage "
+      "comic else degree",
+      "");
+  ASSERT_TRUE(seed);
+  auto region = base::UnsafeSharedMemoryRegion::Create(seed->size());
+  auto mapping = region.Map();
+  mapping.GetMemoryAsSpan<uint8_t>().copy_from(*seed);
+  base::test::TestFuture<
+      std::optional<std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>>,
+      const std::optional<std::string>&>
+      keys;
+  client()->DeriveOrchardAccounts(std::move(region), seed->size(),
+                                  /*testnet=*/true, {0}, keys.GetCallback());
+  ASSERT_TRUE(keys.Get<0>());
+  OrchardFullViewKey fvk;
+  base::span(fvk).copy_from(keys.Get<0>()->at(0)->fvk);
+
+  auto make_blocks = [] {
+    auto block = zcash::mojom::CompactBlock::New();
+    block->height = 4192915u;
+    block->hash = {0xaa, 0xbb};
+    auto tx = zcash::mojom::CompactTx::New();
+    auto add = [&tx](const char* nf, const char* cmx, const char* epk,
+                     const char* ct) {
+      auto action = zcash::mojom::CompactOrchardAction::New();
+      action->nullifier = *PrefixedHexStringToBytes(nf);
+      action->cmx = *PrefixedHexStringToBytes(cmx);
+      action->ephemeral_key = *PrefixedHexStringToBytes(epk);
+      action->ciphertext = *PrefixedHexStringToBytes(ct);
+      tx->ironwood_actions.push_back(std::move(action));
+    };
+    add("0x1a178bf08e4cdef63c605e088c4cc9fd88309c082d96158d6c0e3fef5b58af1a",
+        "0x9572a165af118d1e2e357ae47029693abd8c84f9ae18c42677b5c829e36c8d19",
+        "0xed27be986554a51f0c131f39df6719fb37ed666f991a7cae4a5bd718e20a7211",
+        "0xc4265db4374f155391318fd2a12209e70f7769e4d5737ed5e58d9bd0215138d6f5"
+        "f5c16651d375f14b824d1ec6657f29cc2fc359");
+    add("0x953e4d93616329aa37e22f822add2390245005a21ff6f8ccc450b8b5e1d7c729",
+        "0xbae31185b14c5e960e759a53e5065e8a2dc1afcbd0c86add7b365b4a6e9dbd10",
+        "0xf09c4747b6b12d8b944102b0a464c0779a5521702f50fa2964d931684fe80520",
+        "0x722ca2af84867ab2ba800d35cf7c9487730138a0713431bf7ada7cf6ad7fd21a8e"
+        "f82ec28dd977916208aae518b6592c06e04db0");
+    block->vtx.push_back(std::move(tx));
+    std::vector<zcash::mojom::CompactBlockPtr> blocks;
+    blocks.push_back(std::move(block));
+    return blocks;
+  };
+
+  using ScanFuture =
+      base::test::TestFuture<base::expected<OrchardBlockScanner::Result,
+                                            OrchardBlockScanner::ErrorCode>>;
+  ZCashShieldSyncService::OrchardBlockScannerProxy core_scanner(fvk, client());
+  ScanFuture core_scan;
+  core_scanner.ScanBlocks(OrchardTreeState(), OrchardTreeState(), make_blocks(),
+                          core_scan.GetCallback());
+  ZCashShieldSyncService::OrchardBlockScannerProxy native_scanner(fvk);
+  ScanFuture native_scan;
+  native_scanner.ScanBlocks(OrchardTreeState(), OrchardTreeState(),
+                            make_blocks(), native_scan.GetCallback());
+
+  ASSERT_TRUE(core_scan.Get().has_value());
+  ASSERT_TRUE(native_scan.Get().has_value());
+  const auto& core_ironwood = core_scan.Get()->ironwood;
+  const auto& native_ironwood = native_scan.Get()->ironwood;
+  ASSERT_TRUE(core_ironwood);
+  ASSERT_TRUE(native_ironwood);
+  ASSERT_EQ(core_ironwood->discovered_notes.size(), 1u);
+  EXPECT_EQ(core_ironwood->discovered_notes, native_ironwood->discovered_notes);
+  EXPECT_EQ(core_ironwood->discovered_notes[0].amount, 100000000u);
+  EXPECT_EQ(core_ironwood->found_spends.size(),
+            native_ironwood->found_spends.size());
+  EXPECT_EQ(core_ironwood->latest_scanned_block_id, 4192915u);
+  EXPECT_EQ(core_ironwood->latest_scanned_block_hash, "0xaabb");
+  // Commitments go to the tree through the core.
+  ASSERT_TRUE(core_ironwood->core_insert_request);
+  EXPECT_EQ(core_ironwood->core_insert_request->commitments.size(), 2u);
+  EXPECT_TRUE(core_ironwood->core_insert_request->commitments[1]->checkpoint);
+  EXPECT_FALSE(core_ironwood->scanned_blocks);
+  EXPECT_TRUE(core_scan.Get()->orchard.discovered_notes.empty());
 }
 
 }  // namespace brave_wallet

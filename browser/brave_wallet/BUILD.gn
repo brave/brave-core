@@ -273,6 +273,7 @@ source_set("browser_tests") {
       "//brave/components/brave_wallet/browser:test_support",
       "//brave/components/brave_wallet/browser:utils",
       "//brave/components/brave_wallet/browser/internal:hd_key",
+      "//brave/components/brave_wallet/browser/internal:orchard_bundle",
       "//brave/components/brave_wallet/browser/internal:test_support",
       "//brave/components/brave_wallet/common",
       "//brave/components/brave_wallet/common:common_constants",
