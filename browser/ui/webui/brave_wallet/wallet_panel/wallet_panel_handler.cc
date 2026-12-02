@@ -227,22 +227,15 @@ void WalletPanelHandler::DescribePolkadotSignRequest(
           base::BindOnce(&WalletPanelHandler::OnPolkadotPayloadDecoded,
                          weak_ptr_factory_.GetWeakPtr(), request_id,
                          std::move(callback)),
-          nullptr));
+          nullptr, brave_wallet::WalletInternalErrorMessage()));
 }
 
 void WalletPanelHandler::OnPolkadotPayloadDecoded(
     int32_t request_id,
     GetPolkadotSignRequestDetailsCallback callback,
-    brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded) {
-  if (!decoded) {
-    std::move(callback).Run(nullptr);
-    return;
-  }
-
-  // If any one of these fields are missing from the iframe, it means decoding
-  // failed and as such we're unable to proceed.
-  if (!decoded->as_human || !decoded->mock_signed_extrinsic ||
-      !decoded->signature_payload) {
+    brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded,
+    const std::optional<std::string>& error) {
+  if (error.has_value()) {
     std::move(callback).Run(nullptr);
     return;
   }
@@ -264,17 +257,17 @@ void WalletPanelHandler::OnPolkadotPayloadDecoded(
   // the generated signature payload is roughly what we expect it to be:
   // method-prefixed before the transaction extensions are written.
   if (!brave_wallet::PolkadotSignaturePayloadMatchesCall(
-          *decoded->signature_payload, request->raw_payload_json)) {
+          decoded->signature_payload, request->raw_payload_json)) {
     std::move(callback).Run(nullptr);
     return;
   }
 
   polkadot_service->SetSignPolkadotTransactionRequestSignaturePayload(
-      request_id, std::move(*decoded->signature_payload));
+      request_id, std::move(decoded->signature_payload));
 
-  auto as_human = std::move(*decoded->as_human);
+  auto as_human = std::move(decoded->as_human);
   polkadot_service->GetPolkadotRpc()->GetPaymentInfo(
-      request->chain_id->chain_id, *decoded->mock_signed_extrinsic,
+      request->chain_id->chain_id, decoded->mock_signed_extrinsic,
       base::BindOnce(&WalletPanelHandler::OnPolkadotFeeEstimated,
                      weak_ptr_factory_.GetWeakPtr(), std::move(as_human),
                      std::move(callback)));

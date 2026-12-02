@@ -108,7 +108,7 @@ class PolkadotBridge implements PolkadotBridgeInterface {
     metadataBytes: number[],
     chainProperties: PolkadotChainProperties,
     rawPayloadJson: string,
-  ): Promise<{ decoded: PolkadotDecodedPayload | null }> {
+  ): Promise<{ decoded: PolkadotDecodedPayload | null; error: string | null }> {
     try {
       const payload: SignerPayloadJSON = JSON.parse(rawPayloadJson)
       const registry = new TypeRegistry()
@@ -142,21 +142,17 @@ class PolkadotBridge implements PolkadotBridgeInterface {
           asHuman,
           mockSignedExtrinsic,
           signaturePayload,
-          error: undefined,
         },
+        error: null,
       }
     } catch (e) {
       console.error('polkadot bridge decode failed', e)
       return {
-        decoded: {
-          asHuman: undefined,
-          mockSignedExtrinsic: undefined,
-          signaturePayload: undefined,
-          error:
-            e instanceof Error
-              ? `${e.name}: ${e.message}\n${e.stack ?? ''}`
-              : String(e),
-        },
+        decoded: null,
+        error:
+          e instanceof Error
+            ? `${e.name}: ${e.message}\n${e.stack ?? ''}`
+            : String(e),
       }
     }
   }
