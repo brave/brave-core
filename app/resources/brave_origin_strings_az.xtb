@@ -16,14 +16,13 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="112640046208448578">Əşya və ya yerləri müəyyənləşdirin və mətni kopiyalayın, yaxud tərcümə edin. Şəkil Axtarışından istifadə etdiyiniz zaman səhifənin skrinşotu serverə göndərilir. <ph name="LEARN_MORE"/></translation>
 <translation id="5468853758063275923">Brave defolt brauzerinizdir</translation>
 <translation id="8522292744959221145">Parollarınızın data pozuntuları və digər güvənlik məsələlərinə qarşı güvəndə olduğunu yoxlamaq üçün <ph name="BEGIN_LINK"/>Brave'a daxil olun<ph name="END_LINK"/>.</translation>
-<translation id="2902908574161502420">Alətlər panelindəki "Brave Axtarış yan paneli" düyməsinin yeni ikonası var. Brave Axtarış yan paneli ilə axtarış edərkən sual vermək üçün ona klikləyin.</translation>
 <translation id="2627788872035182013">Brave menyusuna klikləyin</translation>
-<translation id="3265387852639842086">Brave Axtarış yan panelini bağlayın</translation>
 <translation id="1157985233335035034">Son dillər</translation>
 <translation id="1184145431117212167">Windows versiyanız dəstəklənmədiyi üçün quraşdırma alınmadı.</translation>
 <translation id="8541922081612557424">Brave haqqında</translation>
 <translation id="987734326276404793">Telefonda Brave ilə qiymət izləmə xəbərdarlıqları əldə edin</translation>
 <translation id="1203500561924088507">Quraşdırdığınız üçün təşəkkür edirik. <ph name="BUNDLE_NAME"/> istifadə etməzdən əvvəl brauzerinizi yenidən başlatmalısınız.</translation>
+<translation id="1208896746806402915">Yeni ikon, eyni qısayol: Yan paneldə Axtarış funksiyası ilə axtarış edərkən sual vermək üçün klikləyin.</translation>
 <translation id="1232234696885483911">Şəkil Axtarışını açdığınız zaman səhifənin başlığı, URL və kontent, o cümlədən PDF-lər avtomatik olaraq serverə göndəriləcək. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Daxil olduğunuz müddətdə Brave-da Brave Hesabınızdan əldə edilən parolları və s. istifadə edə bilərsiniz. Bunu dəyişmək üçün "Brave-da hesabınız" bölməsinə keçin.</translation>
 <translation id="583633806828413086">Mac menyu panelində Brave-da Gemini göstərilsin</translation>
@@ -33,6 +32,7 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="3256289531845594061"><ph name="USER_EMAIL"/> ilə Gmail və ya YouTube kimi Brave xidmətlərinə daxil olduqda eyni hesab ilə Brave-a avtomatik daxil ola bilərsiniz</translation>
 <translation id="8508169558526580571">Telefonda Brave əldə edin</translation>
 <translation id="1290883685122687410">Ayarlama xətası: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Alətlər panelindəki "Brave-da axtarış" düyməsinin yeni ikonu var. Brave-da Axtarış ilə axtarış edərkən sual vermək üçün ona klikləyin.</translation>
 <translation id="4798342026247191171">Yeni Brave profilinizi ayarlayın</translation>
 <translation id="4291722755910963157">Brave-da Gemini ilə sınayın</translation>
 <translation id="878572309106296578">Brave Bluetooth cihazlarını araşdırmaq üçün 
@@ -44,18 +44,16 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="1383876407941801731">Axtar</translation>
 <translation id="3535301204632475895">İstənilən vaxt, istənilən yerdə axtarış etmək üçün Brave tətbiqindən istifadə edin</translation>
 <translation id="141901961143729572">Fikirlərinizi paylaşın</translation>
-<translation id="5198974252529555570">Axtarış edərkən sual vermək üçün Brave Axtarışı yan paneldə yenidən aça bilərsiniz</translation>
 <translation id="3880714039086599943">Pəncərəni paylaşmaq üçün Sistem Ayarlarında Brave üzrə ekranın qeydə alınmasına icazə verin.</translation>
-<translation id="9205485849822107840">Axtarış edərkən sual vermək üçün Brave-da Brave Axtarışı yenidən aça bilərsiniz</translation>
 <translation id="1586284627848250203">Sınaq üçün Brave ilə bağlı kömək alın</translation>
 <translation id="6741861636851880121"><ph name="DEVICE"/> cihazından yadda saxlanmış məlumatları və s. əldə etmək üçün Brave-a daxil olun</translation>
 <translation id="1497802159252041924">Quraşdırma xətası: <ph name="INSTALL_ERROR"/></translation>
 <translation id="1518627427551567882">Bu səhifə qorunur</translation>
 <translation id="5147525139567260139">Brave tabı paylaşın</translation>
-<translation id="8434734357425638777">Brave-da Brave Axtarışı yenidən açın</translation>
 <translation id="721261350616678948">Brave-a daxil olun</translation>
 <translation id="1547469039832541117">Vurğulanan tapşırığı sonlandırır.</translation>
 <translation id="51545890371361355">Brave-u bərkidin</translation>
+<translation id="1572572333538561328">Sİ rejimində axtarışı yenidən açın</translation>
 <translation id="6570689355868013775">Brave-un güvənlik alətləri</translation>
 <translation id="1902837727299679178">Brave Parol Meneceri datanızı silmək istəyir. İcazə vermək üçün Windows parolunu yazın.</translation>
 <translation id="1655849915812740665">Telefonunuzdakı Brave tətbiqi ilə Brave-dan daha çox yararlanın</translation>
@@ -70,7 +68,6 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="7814200940910057384">Təmizlənmiş Brave datası</translation>
 <translation id="9048361966237194186">Brave <ph name="REMAINING_TIME"/> sonra yenidən başladılacaq</translation>
 <translation id="5524150602137990006">HTTPS əlçatan olmadıqda Brave xəbərdarlıq etmədən təhlükəli bağlantı istifadə edəcək</translation>
-<translation id="6867246956836366047">Axtarış edərkən sual vermək üçün Brave Axtarış panelini yenidən aça bilərsiniz</translation>
 <translation id="6797402139308059782">Brave'a fonda işləməyə icazə verin</translation>
 <translation id="5994491947936308173">Sürətli giriş üçün Brave-u tapşırıqlar panelinizə bərkitmək məqsədilə Windows bildirişində <ph name="BEGIN_BOLD"/>Bəli<ph name="END_BOLD"/> seçiminə klikləyin.</translation>
 <translation id="5875673934455379806">Brave'u yenidən quraşdırın</translation>
@@ -80,10 +77,13 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="1838374766361614909">Axtarışı təmizləyin</translation>
 <translation id="3541642064306182066">Baxış datasını yalnız bu cihazdan silib, Brave Hesabında saxlamaq üçün <ph name="BEGIN_LINK"/>Brave-dan çıxın<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Yolda olarkən yeni tab qrupları açmaq və ya yaratmaq üçün telefonunuza Brave endirin.</translation>
+<translation id="1858576284142106424">Axtarış üzrə Sİ rejimini bağlayın</translation>
 <translation id="4559627161887338743">Daxil olunmuş Brave Hesablarını idarə edə bilərsiniz. Brave Hesablarınız Brave brauzeri, Play Market, Gmail və digər xidmətlər üçün istifadə olunur. Ailə üzvü kimi başqası üçün bir hesab əlavə etmək istəyirsinizsə, əvəzində <ph name="DEVICE_TYPE"/> cihazınıza yeni bir şəxs əlavə edin. <ph name="LINK_BEGIN"/>Ətraflı məlumat<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Şəkil Axtarışı ilə axtarın</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> artıq daxil olub. Baxışı ayrı saxlamaq üçün öz profilinizdə Brave-a <ph name="USER_EMAIL_ADDRESS"/> kimi daxil olun. <ph name="DEVICE"/> cihazından əlfəcinlərinizi və daha çoxunu da əldə edəcəksiniz.</translation>
+<translation id="1880495786739455486">Axtarış edərkən sual vermək üçün Axtarışı yan paneldə yenidən aça bilərsiniz</translation>
 <translation id="1880677175115548835">Mətn seçin</translation>
+<translation id="188102464690227119">Alətlər panelindəki "Yan paneldə axtarın" düyməsinin yeni ikonu var. Yan paneldə Axtarış ilə axtarış edərkən sual vermək üçün ona klikləyin.</translation>
 <translation id="4528406859989804913">Nəzarət olunan hesabla daxil olursunuz və hesabın administratoruna Brave profiliniz üzərində nəzarət etmək imkanı verirsiniz. Tətbiqləriniz, əlfəcinləriniz, tarixçəniz, parollarınız və digər ayarlarınız <ph name="USER_NAME"/> adına həmişəlik bağlı qalacaq. Bu datanı Brave Hesab İdarə Paneli vasitəsilə silə biləcəksiniz, lakin bu datanı digər hesabla əlaqələndirə bilməyəcəksiniz. Mövcud Brave datanızı ayrı saxlamaq üçün yeni profil yarada bilərsiniz. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave arxa fon fəaliyyətini, habelə rahat sürüşdürmə və video çərçivə səviyyəsi kimi vizual effektləri məhdudlaşdırmaqla batareya enerjisinə qənaət edir. <ph name="BEGIN_LINK"/>Enerjiyə Qənaət haqqında ətraflı məlumat<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave Güncəlləyici Xidməti</translation>
@@ -102,7 +102,6 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="2039417478970545937">Ayarlar.</translation>
 <translation id="5499149312981370855">Brave xidmətlərində daha çox fərdiləşdirilmiş təcrübə üçün Brave tarixçəsinin daxil edilib-edilməməsini seçin</translation>
 <translation id="5152523902653128156">Güclü parollar yaratmağa, onları yadda saxlamağa və avtomatik doldurmağa kömək etmək üçün Brave-a daxil edilib. Asan giriş üçün qısayol əlavə edin.</translation>
-<translation id="6449015369770364079">Uğurlu oldu! Artıq Brave-da Brave Axtarış ilə axtarış edərkən asanlıqla sual verə bilərsiniz</translation>
 <translation id="6959434860418352144">Brave-un görünüşünü dəyişmək üçün Yeni tab səhifəsində Brave-u fərdiləşdirin düyməsinə klikləyin</translation>
 <translation id="2472891440303445472">Bu fayl aldadıcı olduğu və cihaza gözlənilməz dəyişikliklər edə biləcəyi üçün Brave endirməni blokladı</translation>
 <translation id="2054358978145431867">Növbəti dəfə Brave iOS-u açdığınız zaman <ph name="FEATURE_NAME"/> tətbiqini sınamaq üçün göstəriş görəcəksiniz.</translation>
@@ -120,6 +119,7 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="8841019650931243995">Brave Origin - Şəbəkəyə Giriş - <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Yeniləmə yoxlaması xətası: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Hesabı Brave-dan silin</translation>
+<translation id="2176281696309337819">Brave-da axtarışı bağlayın</translation>
 <translation id="4022045673362955204">İstənilən vaxt, istənilən yerdə ən yaxşı alış-veriş alətlərindən yararlanmaq üçün Brave tətbiqindən istifadə edin</translation>
 <translation id="2762169539198217373">Brave-u digər tətbiqlərdən təcrid edin</translation>
 <translation id="5550942974310218641">iOS üçün Brave-da Qabaqcıl Güvənli Baxış ilə yolda daha təhlükəsiz olun</translation>
@@ -128,11 +128,11 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="457168681575748148">Ünvanları və s. datanı bütün cihazlarınızda əldə etmək üçün Brave-a daxil olun. Daxil olduqdan sonra bu ünvan Brave Hesabında yadda saxlanılacaq.</translation>
 <translation id="5659384504794665581">Paylaşılan kompüteriniz varsa, kompüterin paylaşıldığı şəxslər ayrı-ayrılıqda istifadə edə və Brave'u istədikləri kimi quraşdıra bilər.</translation>
 <translation id="2752319862668322390">Brave-dakı bacarıqlar</translation>
-<translation id="3957193239365607923">Yeni ikona, eyni qısayol: Brave Axtarış yan paneli ilə axtarış edərkən sual vermək üçün klikləyin.</translation>
 <translation id="2283803047247799269">Bu tabı Şəkil Axtarışı ilə axtarın</translation>
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave brauzeri yavaşladan tabı durdurmağı tövsiyə edir}other{Brave brauzeri yavaşladan tabları durdurmağı tövsiyə edir}}</translation>
 <translation id="2307973900865360088">Dokda saxlayın</translation>
 <translation id="7810992039564280750">URL'ləri Brave'da saxlanılan təhlükəli saytların siyahısı ilə yoxlayır Sayt parolunuzu oğurlamağa çalışdıqda və ya zərərli fayl endirdiyinizdə Brave səhifə məzmunundan kiçik nümunələr də daxil olmaqla, URL'ləri Təhlükəsiz Baxışa göndərə bilər.</translation>
+<translation id="2350411688004301551">Gemini Enterprise-a keçin</translation>
 <translation id="2356070529366658676">Soruşun</translation>
 <translation id="2359808026110333948">Davam edin</translation>
 <translation id="6485997157403727556">"<ph name="EXTENSION_NAME"/>" artırması Brave-a daxil olmağınızı istəyir</translation>
@@ -151,7 +151,7 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="6078442581074612226">Brave'da</translation>
 <translation id="2485422356828889247">Sistemdən silin</translation>
 <translation id="2513154137948333830">Yenidən yükləmə tələb edilir: <ph name="INSTALL_SUCCESS"/></translation>
-<translation id="5308436255297782190">Brave Axtarış üzrə Sİ rejimini bağlayın</translation>
+<translation id="251329670120169391">təşkilatınız</translation>
 <translation id="2542968102051442371">Şəkil Axtarışı ilə mətn seçin</translation>
 <translation id="70183448213529602">Brave mövcud parolları əvəz etmək istəyir. İcazə vermək üçün Windows parolunu yazın.</translation>
 <translation id="7798069806040634998">Faylları endirmək üçün Brave yaddaşa giriş tələb edir</translation>
@@ -180,13 +180,14 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="2799223571221894425">Yenidən başladın</translation>
 <translation id="5962774139606909656">Sizin Brave</translation>
 <translation id="2816462166102338036">Bu videonu Şəkil Axtarışı ilə axtarın</translation>
+<translation id="372311051619420953">Xəbərdarlıq: Brave artırmaların brauzer tarixçənizi qeydə almasının qarşısını ala bilməz. Bu artırmanı Təcrid rejimində deaktiv etmək üçün bu seçimi silin.</translation>
 <translation id="1992849613617207128">iOS-da Brave vasitəsilə istənilən vaxt, istənilən yerdə kamera ilə məhsulları kəşf edin, endirimləri izləyin və daha çox funksiyadan istifadə edin.</translation>
 <translation id="2841525013647267359">Mənbə dil:</translation>
 <translation id="2846251086934905009">Quraşdırma xətası: Quraşdırıcı prosesi tamamlanmadı. Quraşdırma dayandırıldı.</translation>
 <translation id="777113543093865885">Brave'dan silin...</translation>
 <translation id="5265419033369521352">Daxil olduğunuzda Brave'da sizi qoruyur və digər Brave tətbiqlərində təhlükəsizliyinizi artırmaq üçün istifadə edilə bilər</translation>
-<translation id="3375133062582363701">Brave Axtarış panelini yenidən açın</translation>
 <translation id="2885378588091291677">Tapşırıq Meneceri</translation>
+<translation id="2898830646167954300">Yenidən idarə olunmayan Gemini assistentinizə keçin</translation>
 <translation id="2176825726964012531">Brave haqqında</translation>
 <translation id="2915996080311180594">Sonra yenidən başladın</translation>
 <translation id="2481553173340651149">Data parol ifadəsi ilə şifrələnib. Brave Hesabında Brave datasını istifadə etmək və yadda saxlamaq üçün onu daxil edin.</translation>
@@ -203,8 +204,6 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="1266825212217391702">Bacarıqlar kimi Sİ yenilikləri Brave Hesabınızda yadda saxlanılır və Brave sinxronizasiyasından ayrı idarə edilir</translation>
 <translation id="5459594001857520297">Bütün cihazlarda artırmaları və s. əldə etmək üçün Brave-a daxil olun</translation>
 <translation id="8880183781256147665">Xrom durub ...</translation>
-<translation id="2503604114553969437">Brave-da Brave Axtarış</translation>
-<translation id="966868307697604491">Axtarış edərkən sual vermək üçün Brave-da Brave Axtarışı bərkidə bilərsiniz</translation>
 <translation id="3038232873781883849">Quraşdırılması gözlənilir...</translation>
 <translation id="3045032126857188731">Tərcümə edilmiş dil: <ph name="LANGUAGE"/></translation>
 <translation id="3047590466164881923">Rəy dialoqunu bağlayın</translation>
@@ -227,6 +226,7 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="5949068186379578553">Ekranı paylaşmaq üçün Sistem Ayarlarında Brave üzrə ekranın qeydə alınmasına icazə verin</translation>
 <translation id="4805806622840861220">Brave'u yenidən başladın</translation>
 <translation id="3161522574479303604">Bütün dillər</translation>
+<translation id="3183555099201190073">İstənilən tabdan Axtarışa daxil olun</translation>
 <translation id="1742948938503172561">Yeni Brave profilinizi fərdiləşdirin</translation>
 <translation id="2430807206104224491">Tabları dəyişmədən Sİ rejimi ilə söhbətə davam edə bilərsiniz. Başlamaq üçün Brave-a daxil olun. Bütün cihazlarınızda parollarınızı və daha çoxunu da əldə edəcəksiniz.</translation>
 <translation id="4805865169608137960">Brave Hesabını Brave-dan silmək üçün Ayarlar səhifəsində Brave-dan çıxın</translation>
@@ -260,12 +260,14 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="8981774130895723211">Ekranı paylaşmaq üçün Sistem Ayarlarında Brave üçün ekranın qeydə alınmasına icazə verin.</translation>
 <translation id="3597003331831379823">Artırılmış imtiyazlar ilə ayarlamanı işə salmaq alınmadı. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Brave-a daxil olun</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Üzvlük.</translation>
 <translation id="3066805437003400520">Bu şəxsin axtarış datası bu cihazdan silinəcək. Datanı bərpa etmək üçün Brave'a <ph name="USER_EMAIL"/> olaraq daxil olun.</translation>
 <translation id="3667616615096815454">Quraşdırmaq olmur. Tətbiq serverə məlum deyil.</translation>
 <translation id="1128485277465085828">Brave Hesabındakı bütün Brave datasını şifrələmək üçün <ph name="BEGIN_LINK"/>öz parol ifadələrinizdən<ph name="END_LINK"/> istifadə edin. Google Pay-dən ödəniş metodu və ünvanlar şifrələnməyəcək. Brave-dan brauzer tarixçəsi sinxronlaşdırılmayacaq.</translation>
 <translation id="1807774211756215222">Linki yeni Brave tabında açın</translation>
 <translation id="387105482057676379">Fərdiləşdirmə və digər məqsədlər üçün Brave və digər Brave xidmətlərini əlaqələndirin</translation>
 <translation id="3729187154190517324">"Tab və daha çoxunu əlavə edin" düyməsi vasitəsilə bir neçə tab, fayl və alət əlavə etməklə axtarışınızı dərinləşdirin.</translation>
+<translation id="3751920144677881410">Alətlər panelindəki "Axtarış yan paneli" düyməsindən istifadə edərək axtarış zamanı sual vermək üçün Axtarış yan panelini yenidən aça bilərsiniz</translation>
 <translation id="3867175562099983425">Brave profillərini idarə edin</translation>
 <translation id="308146532933302843">Brave-un bəzi endirmələri bloklama səbəbini öyrənin</translation>
 <translation id="2189149060536531804">Nəzərdən keçirilməli məqam olsa, Brave sizə bildirəcək</translation>
@@ -283,6 +285,7 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="7130675370997202556">Brave'u açmaq üçün adın üzərinə klikləyin və baxışa başlayın.</translation>
 <translation id="3892148308691398805">Mətni kopyalayın</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> artıq bu Brave profilinə daxil olub. Baxışınızı ayrı saxlamaq üçün Brave sizin üçün öz profilinizi yarada bilər.</translation>
+<translation id="3909954316701345612">Yeni ikon, eyni qısayol: Axtarış paneli ilə axtarış edərkən sual vermək üçün klikləyin.</translation>
 <translation id="3941890832296813527">Quraşdırma xətası: Quraşdırıcı fayl adı yanlışdır və ya dəstəklənmir.</translation>
 <translation id="8090497651549769448">Brave parolları kopyalamağa çalışır. Buna icazə vermək üçün Windows parolunuzu yazın.</translation>
 <translation id="794644331787250140">Bütün cihazlarda yadda saxlanan məlumatları və s. əldə etmək üçün Brave-a daxil olun</translation>
@@ -292,8 +295,8 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="3967822245660637423">Endirmə tamamdır</translation>
 <translation id="1486377520191913768">Ünvan zolağına və ya axtarış xanasına yazdığınız zaman Brave təkliflər təqdim etmək üçün yazdıqlarınızı təşkilatın axtarış, Sİ və agent alətlərinə göndərir.</translation>
 <translation id="1311808042904310985">Sınaq üçün Brave haqqında</translation>
-<translation id="1401412536352561978">Alətlər panelindəki "Brave-da Brave Axtarış" düyməsindən istifadə edərək axtarış zamanı suallar vermək üçün Brave-da Brave Axtarışı yenidən aça bilərsiniz</translation>
 <translation id="1152920704813762236">ChromeOS haqqında</translation>
+<translation id="399788104667917863">Alətlər panelinə bərkidin</translation>
 <translation id="4016217212818346953">Parol Meneceri ilə təhlükəsizliyinizi təmin edin</translation>
 <translation id="3703994572283698466">ChromeOS <ph name="BEGIN_LINK_LINUX_OSS"/>Linux tərtibat mühiti<ph name="END_LINK_LINUX_OSS"/> kimi əlavə <ph name="BEGIN_LINK_CROS_OSS"/>açıq mənbə proqram təminatı<ph name="END_LINK_CROS_OSS"/> ilə əlçatan edilib.</translation>
 <translation id="4022972681110646219">Ekranı tərcümə edin</translation>
@@ -302,6 +305,7 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="6056473803837713617"><ph name="BEGIN_LINK"/>Cari ayarları<ph name="END_LINK"/> bildirməklə Chormium'u təkmilləşdirməyə kömək edin</translation>
 <translation id="4050175100176540509">Mühüm təhlükəsizlik təkmilləşdirilmələri və yeni funksiyalar son versiyada əlçatandır.</translation>
 <translation id="4055805654398742145">Parol Meneceri</translation>
+<translation id="4062925381179797083">Alətlər panelindəki "Axtarış paneli" düyməsinin yeni ikonu var. Axtarış paneli ilə axtarış edərkən sual vermək üçün ona klikləyin.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Brave 1 dəqiqə istifadə edilmədikdə təşkilat onu avtomatik bağlayır. Baxış datası silinir. Bura tarixçə, avto doldurma və endirmələr daxil ola bilər.}other{Brave # dəqiqə istifadə edilmədikdə təşkilat onu avtomatik bağlayır. Baxış datası silinir. Bura tarixçə, avto doldurma və endirmələr daxil ola bilər.}}</translation>
 <translation id="5794951150713244901">Brave haqqında səhifəsinə keçin</translation>
 <translation id="10925962326134232">Brauzerə yeni görünüş tətbiq etmək üçün Brave-u fərdiləşdirin</translation>
@@ -316,6 +320,7 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="4222932583846282852">Ləğv edilir...</translation>
 <translation id="4224210481850767180">Quraşdırma ləğv edildi.</translation>
 <translation id="1853997773668795891">Brave datanız bu hesab ilə birləşdirilsin?</translation>
+<translation id="4250620086255466556">Axtarış paneli</translation>
 <translation id="4732930052828648898">Standart qoruma ilə müqayisədə saytlardan daha çox data təhlil edərək təhlükəli, hətta Brave-un bilmədiyi saytlar haqqında xəbərdar edir. Brave xəbərdarlıqlarını ötürə bilərsiniz.</translation>
 <translation id="2201661640076600072">Brave-dan çıxın</translation>
 <translation id="3262506503470845422">Brave ilə yardım alın</translation>
@@ -340,7 +345,6 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="526235294307144732">Brave Hesabında Brave datasını istifadə etmək və saxlamaq üçün parol ifadəsi daxil edin</translation>
 <translation id="4493028449971051158">Başlatma xətası: quraşdırıcını administrator kimi işə salın.</translation>
 <translation id="4501471624619070934">Bu ölkədə giriş məhdudlaşdırıldığı üçün quraşdırma alınmadı.</translation>
-<translation id="733107613827806553">Axtarış edərkən sual vermək üçün yan paneldə Brave Axtarışı bərkidə bilərsiniz</translation>
 <translation id="8594994021633965927">Bu artırma datanın toplanma və istifadə qaydası kimi məxfilik təcrübələrini dərc etməyib. Brave onu silməyinizi tövsiyə edir.</translation>
 <translation id="770557926599450702">Brave Origin'a xoş gəlmisiniz; yeni brauzer pəncərəsi açılıb</translation>
 <translation id="137732229629632648">Brave ətrafın xəritəsini çəkmək və əllərinizi izləmək üçün icazə tələb edir</translation>
@@ -352,6 +356,7 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="4594305310729380060">Bu cihazda Parol Menecerinə</translation>
 <translation id="7776200949522126045">Brave Origin Tətbiqləri</translation>
 <translation id="4598116752460667024">Siyahıdan istənilən prosesi axtarın.</translation>
+<translation id="4602691126289526388">Axtarış funksiyası ilə axtarış edərkən asanlıqla suallar verin</translation>
 <translation id="4970880042055371251">ChromeOS versiyası</translation>
 <translation id="2182657378556811785">Güncəllənmək üzrədir. Güncəlləşməni tamamlamaq üçün Brave'u yenidən işə salın.</translation>
 <translation id="6311668361877328515">Brave-un V8 mühərriki ilə saytları sürətləndirir, lakin Brave-un hücumlara qarşı müqavimətini bir qədər azaldır</translation>
@@ -370,7 +375,6 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="4941816441131888792">Bu yaxınlarda daxil olmamısınız. Brave sildi: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> və daha <ph name="COUNT"/> icazə.</translation>
 <translation id="844451748565342664">Brave-da Gemini açıqdırsa, yeni tablar yaradılarkən yan panel açıq qalır</translation>
 <translation id="215320507915280336">Bu, Brave axtarışda istifadə edilən eyni orfoqrafiya yoxlayandan istifadə edir. Brauzerdə yazdığınız mətn Brave'a göndərilir. Bunu istənilən vaxt ayarlardan dəyişə bilərsiniz.</translation>
-<translation id="5316926366668617296">Brave-da Brave Axtarışı bağlayın</translation>
 <translation id="2899369907387169108">Hesab olmadan Brave istifadə edin</translation>
 <translation id="4839733921943823254">Qısayolu bərkidin</translation>
 <translation id="1833893255023048385">mDNS trafikinə imkan vermək üçün Brave Origin üçün daxil olan qayda.</translation>
@@ -384,11 +388,10 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="7406627712452599344">Qonaqlar geridə heç nə buraxmadan Brave istifadə edə bilər.</translation>
 <translation id="844471735881341044">Brave-dakı Hesabınız</translation>
 <translation id="5952898964075639679">Özünüzü Brave'a əlavə edin</translation>
-<translation id="2033688757301422080">Brave Axtarışda Sİ rejimi</translation>
 <translation id="504699503110800016">Əlavə menyunu açın</translation>
 <translation id="4877750182157975795"><ph name="DEVICE_TYPE"/> cihazında Brave ilə bütün Brave sevimlilərinizə daxil olun</translation>
-<translation id="2995025030822668865">Yan paneldə Brave Axtarış</translation>
 <translation id="1204184037023366446">Brave əllərinizi izləmək üçün icazə istəyir</translation>
+<translation id="4701039087188216885">Əvvəlcə Brave Hesabınızla əlaqələndirilmiş və <ph name="DOMAIN"/> tərəfindən idarə olunmayan Gemini assistentinə keçə bilərsiniz. Cavablar artıq <ph name="DOMAIN"/> tərəfindən idarə olunan fayl və ya xidmətlərə əsaslanmayacaq və söhbət tarixçəniz köçürülməyəcək. İş üçün istifadə etmək uyğun olmaya bilər. Keçid üçün Brave-u yenidən başlatmaq lazımdır.</translation>
 <translation id="5406591571925937375">Bu yaxınlarda daxil olmamısınız. Brave sildi: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Brave'a daxil olun</translation>
 <translation id="5174969993834422967">Adətən bildirişləri bloklayırsınız. Bu saytın sizi xəbərdar etməsi üçün məkan panelinin sağ küncündəki bildiriş işarəsinə klikləyin.</translation>
@@ -397,7 +400,9 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="758175943316138760">iOS-da Brave ilə qaldığınız yerdən davam edin.</translation>
 <translation id="6234515504547364178">Brave hesabından çıxın</translation>
 <translation id="5234764350956374838">Kənarlaşdırın</translation>
-<translation id="5794875214606949095">Axtarış edərkən sual vermək üçün Brave Axtarış yan panelini bərkidə bilərsiniz</translation>
+<translation id="6447244728789517423">Axtarış edərkən sual vermək üçün Brave-da Axtarışı yenidən aça bilərsiniz</translation>
+<translation id="5251599664870628153">Alətlər panelindəki "Axtarış yan paneli" düyməsinin yeni ikonu var. Axtarış yan paneli ilə axtarış edərkən sual vermək üçün ona klikləyin.</translation>
+<translation id="5254294706894496832">Axtarış edərkən sual vermək üçün Axtarış panelini bərkidə bilərsiniz</translation>
 <translation id="7690383309583926074">İstənilən vaxt, istənilən yerdə parolları yadda saxlamaq üçün Brave tətbiqini əldə edin</translation>
 <translation id="8586264863973514035">Dəyişiklikləri tətbiq etmək üçün Brave'u yenidən başladın</translation>
 <translation id="5286907366254680517">Aşkarlandı</translation>
@@ -425,13 +430,13 @@ Bəzi funksiyalar əlçatmaz ola bilər ki, nəticədə tərcihlərə edilən d�
 <translation id="604223321106006231">{NUM_TABS,plural, =1{Brave brauzeri yavaşladan tabı durdurmağı tövsiyə edir}other{Brave brauzeri yavaşladan tabları durdurmağı tövsiyə edir}}</translation>
 <translation id="894936507076470937">Brave düzgün işləməyə bilər, çünki daha Linux sistemi üzərində dəstəklənmir</translation>
 <translation id="2596557398669145729">Brave bu endirməni blokladı. Çünki fayl şəxsi və sosial şəbəkə hesablarını zədələyə bilər</translation>
-<translation id="4569358597181864422">Brave Axtarış panelini bağlayın</translation>
 <translation id="1744365871163268756">Brave'um ən son sistem güncəlləşmələrini quraşdırmasını gözləyin.</translation>
 <translation id="3861679447659630159">Brave parolları redaktə etməyə çalışır. Buna icazə vermək üçün Windows parolunuzu yazın.</translation>
 <translation id="8535558155562097643">Brave vasitəsilə istənilən vaxt, istənilən yerdə Brave Disk və YouTube kimi sevimli tətbiqlərinizlə problemsiz işləyin.</translation>
 <translation id="5524890928877629608">axtarış sahəsinin yuxarı sol küncü: <ph name="LEFT"/>% sol, <ph name="TOP"/>% yuxarı</translation>
 <translation id="232381795826373334">PDF-ləri Brave'da açın</translation>
 <translation id="5536164441519929134">Bu tab<ph name="LINE_BREAK"/>haqqında soruşun</translation>
+<translation id="1560453867484809413">Brave-da axtarış alətlər panelinə bərkidildi!</translation>
 <translation id="3940190010522469883">Təhlükəsizlik üçün ilk dəfə daxil olduqda Brave JavaScript optimallaşdırmasını deaktiv edir.
 
 Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməyə cəhd edin.</translation>
@@ -448,10 +453,10 @@ Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməy
 <translation id="1023472437588692618">Brave-u bağladıqda sayt datasını cihazdan silin</translation>
 <translation id="5646769069113654257">Brave'u indi başladın</translation>
 <translation id="5136537496897792028">Gələcək Brave güncəllənmələrini əldə etmək üçün Windows 10 versiya 1809 və ya daha yeni versiya tələb olunur. Bu kompüter Windows 10-un köhnə versiyasından istifadə edir.</translation>
-<translation id="6892355369496093340">Uğurlu oldu! Artıq Brave Axtarış yan paneli ilə axtarış edərkən asanlıqla sual verə bilərsiniz</translation>
 <translation id="3117204675033805491">Brave MMC</translation>
 <translation id="2335583906071111058">Brave'u bu dildə görüntüləyin</translation>
 <translation id="569897634095159764">İnternetə qoşulmaq olmur. Proksi serveri identifikasiya tələb edir.</translation>
+<translation id="5762954990778294910">Alətlər panelindəki "Axtarış paneli" düyməsindən istifadə edərək axtarış zamanı sual vermək üçün Axtarış panelini yenidən aça bilərsiniz</translation>
 <translation id="1834213228893578875">Brave deaktiv tabların yaddaşını boşaldır. Bu, aktiv tablara və digər tətbiqlərə daha çox kompüter resursu verir və Brave-u sürətləndirir. Qayıtdığınız zaman deaktiv tablar avtomatik olaraq yenidən aktivləşir. <ph name="BEGIN_LINK"/>Yaddaşa Qənaət haqqında ətraflı məlumat<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Parol ifadəsini unutsanız, yaxud bu ayarı dəyişmək istəsəniz, hesabdakı Brave datasını <ph name="SETTINGS_LINK"/></translation>
 <translation id="82926023981336111">Brave-u fərdiləşdirin və idarə edin. Brave-u defolt kimi ayarlayın.</translation>
@@ -460,12 +465,16 @@ Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməy
 <translation id="95980832839683236">Brave-un V8 mühərriki ilə saytları sürətləndirir, lakin Brave-un hücumlara qarşı müqavimətini bir qədər azaldır. Bu ayar deaktivdir.</translation>
 <translation id="1224606669200461217">Brave Hesabınızda Brave datasından istifadə etmək və datanı yadda saxlamaq üçün Brave-u güncəlləyin</translation>
 <translation id="5824893331272123205">Bu paneli yükləmək mümkün olmadı, yenidən cəhd edin</translation>
+<translation id="696904231778323756">Brave-da Axtarışı açın</translation>
+<translation id="5840880340010374616">Axtarış panelini bağlayın</translation>
 <translation id="4467664627714200493">Brave Origin'a xoş gəlmisiniz</translation>
+<translation id="5862977913729030139">Sİ rejimi ilə axtarın</translation>
 <translation id="5871205389137001634">Şəkil axtarışından çıxmaq üçün klikləyin</translation>
 <translation id="8054200348483755053">Brave bu elementlərdə zərərli proqram olduğunu aşkar edib:</translation>
 <translation id="3955583201925082436">Brave brauzerin ən təhlükəsiz ayarlara malik olub-olmadığını müntəzəm yoxlayır. Nəzərdən keçirilməli məqam olsa, sizə bildirəcəyik.</translation>
 <translation id="5895138241574237353">Yenidən başladın</translation>
 <translation id="5095041423280144434">Brave-da Gemini Enterprise</translation>
+<translation id="240347841419137708">Dələduzluq aşkarlanması kimi funksiyaları dəstəkləmək üçün Brave birbaşa cihazınızdakı Sİ modellərindən istifadə edə bilər. Cihazda Sİ deaktiv olduqda bu funksiyalar işləməyə bilər. <ph name="BEGIN_LINK"/>Cihazda Sİ haqqında ətraflı məlumat<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> - Şəbəkəyə Giriş</translation>
 <translation id="5924017743176219022">İnternetə qoşulur...</translation>
 <translation id="5941711191222866238">Minimallaşdırın</translation>
@@ -475,6 +484,7 @@ Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməy
 <translation id="4357808717322635817">{COUNT,plural, =1{Brave 1 dəqiqə istifadə edilmədikdə təşkilat onu avtomatik bağlayır.}other{Brave # dəqiqə istifadə edilmədikdə təşkilat onu avtomatik bağlayır.}}</translation>
 <translation id="3598551856834560515">Sinxronizasiyanı başlatmaq üçün Brave'u güncəlləyin</translation>
 <translation id="5990360079535151574">Alətlər panelindəki "Kontekstual tapşırıqlar" düyməsi ilə axtarış edərkən sual vermək üçün Kontekstual tapşırıqları yenidən aça bilərsiniz</translation>
+<translation id="5996342273201332056">Axtarış edərkən sual vermək üçün Axtarış yan panelini bərkidə bilərsiniz</translation>
 <translation id="6003112304606738118">Endirilir... <ph name="HOURS"/> saat qalıb</translation>
 <translation id="6009821354356307391">Əlavə sual soruşun</translation>
 <translation id="6040143037577758943">Qapat</translation>
@@ -483,9 +493,12 @@ Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməy
 <translation id="9071554113102421877">Brave'də açın</translation>
 <translation id="6069027071882229820">Şəkil kimi kopiyalayın</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> Brave'a əlavə edildi</translation>
+<translation id="3284622809990846330">Alətlər panelindəki "Brave-da axtarış" düyməsindən istifadə edərək axtarış zamanı suallar vermək üçün Brave-da axtarışı yenidən aça bilərsiniz</translation>
+<translation id="6090632163254655665">Axtarış yan panelini yenidən açın</translation>
 <translation id="5849446944780602366">Brave'u fərdiləşdirin və idarə edin. Güncəlləmə əlçatandır.</translation>
 <translation id="5711722515923392428">Yanılı • Brave bu artırmanın mənbəyini doğrulaya bilmir</translation>
 <translation id="6355366566986893068">Brave-dakı hesabınız</translation>
+<translation id="6114975763361458436">Yan paneldə Axtarışı bağlayın</translation>
 <translation id="7433698744896946664">Brave alətlər panelində artırmanın giriş sorğularını göstərməsinə icazə verin</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> təklükəli olduğu üçün Brave onu blok etdi.</translation>
 <translation id="991182453936521413">Brave tezliklə bağlanacaq və datanı siləcək</translation>
@@ -494,9 +507,11 @@ Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməy
 <translation id="6165508094623778733">Ətraflı öyrənin</translation>
 <translation id="5739368447874065758">Hesabdakı Brave datasını silin</translation>
 <translation id="6685697979743742605">Bu fayl təhlükəli ola bilər<ph name="LINE_BREAK"/>Parolu təqdim etsəniz, Brave bu endirməni yoxlaya bilər. Fayl haqqında məlumat Brave güvənli baxışa göndərilir, lakin fayl kontenti və parol cihazda qalır.</translation>
+<translation id="644418935605751729">Brave'da axtarın</translation>
 <translation id="6182736845697986886">Yeniləmə serverində daxili xəta səbəbindən quraşdırma alınmadı.</translation>
 <translation id="4368341489795135329"><ph name="TARGET_DEVICE_NAME"/> cihazınızda Brave'a daxil olduğunuza əmin olun və sonra yenidən göndərin.</translation>
 <translation id="3044046743226566469">Brave-un ölçüsü minimuma endirilmiş olsa belə, istənilən yerdən axtarış edin və suallar verin. Brave-un arxa fonda işləməsinə icazə verir.</translation>
+<translation id="6210269448287455102">Yan paneldə Axtarışı yenidən açın</translation>
 <translation id="8320964054148936490">Bu kompüterdə Brave'um daha son versiyası var. Proqram təminatı işləmirsə, Chroimum'u sistemdən silin və yenidən cəhd edin.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave indi yenidən başlayacaq}=1{Brave 1 saniyəyə yenidən başlayacaq}other{Brave # saniyəyə yenidən başlayacaq}}</translation>
 <translation id="3425252093212812635">Brave ekranınız istifadə edilmədikdə güncəllənəcək</translation>
@@ -509,10 +524,8 @@ Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməy
 <translation id="4659866260728515512">Bu tablar əlavə resurslar istifadə edir. Performansı təkmilləşdirmək üçün Brave-a onları deaktiv etmək imkanı verin.</translation>
 <translation id="6806912298071949921">Brave profilinizi fərdiləşdirin</translation>
 <translation id="3792238845239580301">Brave profilinizə ad verin</translation>
-<translation id="9183069048396182343">Alətlər panelindəki "Brave Axtarış yan paneli" düyməsindən istifadə edərək axtarış zamanı sual vermək üçün Brave Axtarış yan panelini yenidən aça bilərsiniz</translation>
 <translation id="5874208157501051620">Artırma Brave-a daxil olmağınızı istəyir</translation>
 <translation id="3561569806301739367"><ph name="FILE_NAME"/> təklükəli ola bilər, bu səbəbdən Brave onu blok etdi.</translation>
-<translation id="3481381799804660597">Alətlər panelindəki "Brave Axtarış paneli" düyməsinin yeni ikonası var. Brave Axtarış paneli ilə axtarış edərkən sual vermək üçün ona klikləyin.</translation>
 <translation id="3205074487970075628">Brave kameranızı istifadə edir.</translation>
 <translation id="1819119299840995223">Brave'da digər əməliyyat davam edir. Sonra yenidən cəhd edin.</translation>
 <translation id="8616874628011103667">Brave'u Brave Hesabınız ilə ə paylaşılmış kompüterlərdə istifadə etmək indi daha asandır.</translation>
@@ -527,7 +540,9 @@ Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməy
 <translation id="5880764554173582719">Brave Origin veb səhifələri və tətbiqləri ildırım sürəti ilə işlədən veb brauzerdir. Brave Origin sürətlidir, stabildir və istifadəyə rahatdır. Brave Origin ilə internetdən fırıldaqlardan və viruslardan uzaq şəkildə istifadə edin.</translation>
 <translation id="4091049150278654573">Brave Hesabında Brave datasını hər zaman istifadə edə və yadda saxlaya biləcəyinizə əmin olmaq üçün kimliyinizi doğrulayın</translation>
 <translation id="2532326772258858491">Brave daha sürətli işləyir və JavaScript istifadə edən funksiyalar nəzərdə tutulan kimi işləməlidir (tövsiyə olunur)</translation>
+<translation id="6434631832954028336">Axtarış panelini yenidən açın</translation>
 <translation id="6436260184216827876">Şəkil Axtarışı əlçatan deyil. Sonra cəhd edin.</translation>
+<translation id="9035655917336817352">Yeni ikon, eyni qısayol: Brave-da Axtarış ilə axtarış edərkən sual vermək üçün klikləyin.</translation>
 <translation id="2139300032719313227">ChromeOS'i yenidən başladın</translation>
 <translation id="638302211119176182">Tez yüklənməsi üçün Brave daxil ola biləcəyiniz digər səhifələri əvvəlcədən yükləyir</translation>
 <translation id="7167975344637731051">İstənilən saytda qiymətləri izləmək və qiymət endikdə xəbərdarlıq əldə etmək üçün telefonunuza Brave endirin</translation>
@@ -539,6 +554,7 @@ Bu səhifə gözlənildiyi kimi işləmirsə, optimallaşdırmaya icazə verməy
 <translation id="648319183876919572">Qabaqcıl Güvənli Baxış təhlükəli veb-sayt və endirmələrə qarşı daha yaxşı qoruyur</translation>
 <translation id="5590013613412457132">Brave'u sistemdən silin</translation>
 <translation id="7185585387858242335">Qısayollar Brave-da açılır</translation>
+<translation id="6534946732446042463">Axtarış edərkən sual vermək üçün Axtarış yan panelini yenidən aça bilərsiniz</translation>
 <translation id="3617744907966785605">Brave <ph name="TIMEOUT_DURATION"/> istifadə edilməsə, təşkilat onu bağlayır. Baxış datası silindi. Bura tarixçə, avto doldurma və endirmələr daxil ola bilər.</translation>
 <translation id="8646609321956191980">Hər bir profil əlfəcinlər, tarixçələr, parollar və s. kimi öz Brave məlumatlarını saxlayır</translation>
 <translation id="6556755379298048869">Klaviatura qısayolu ilə axtarın.</translation>
@@ -572,6 +588,7 @@ Bəzi funksiyalar əlçatmaz ola bilər. Xüsusi profil direktoriyası göstəri
 <translation id="3136039682492230890">Brave bu faylı skan etməyi tövsiyə edir, çünki o, təhlükəli ola bilər.</translation>
 <translation id="1547295885616600893">ChromeOS əlavə <ph name="BEGIN_LINK_CROS_OSS"/>açıq mənbə proqram təminatı ilə<ph name="END_LINK_CROS_OSS"/> mümkün oldu.</translation>
 <translation id="6804256634866838775">Aktiv axtarışı bağlayın</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Üzvlük.</translation>
 <translation id="6831043979455480757">Tərcümə et</translation>
 <translation id="8211837073776713955">Brave parollarınızın oğurlanıb-oğurlanmadığı haqqında Sizə məlumat verir</translation>
 <translation id="684888714667046800">İnternetə qoşulmaq olmur. Qoruyucu divar istifadə edirsinizsə, <ph name="PRODUCT_EXE_NAME"/> icazə verilənlər siyahısında olmalıdır.</translation>
@@ -596,7 +613,7 @@ Bəzi funksiyalar əlçatmaz ola bilər. Xüsusi profil direktoriyası göstəri
             • Brave qısayolları sıfırlanacaq
             <ph name="LINE_BREAKS"/>
             Əlfəcinlər, tarixçə və yadda saxlanılmış parollara təsiri olmayacaq.</translation>
-<translation id="1595916616078249151">Alətlər panelindəki "Brave-da Brave Axtarış" düyməsinin yeni ikonası var. Brave-da Brave Axtarış ilə axtarış edərkən sual vermək üçün ona klikləyin.</translation>
+<translation id="6930607614725241390">Yan paneldə axtarış edin</translation>
 <translation id="5529781826378237601">Brave-un <ph name="BOOKMARK_LIMIT"/> əlfəcin limitinə çatdınız, ona görə də əlfəcinlərinizin bir hissəsi hələ Brave Hesabınızda yadda saxlanılmayıb.
 
 Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq olmur. İndi çıxsanız, yadda saxlanılmamış əlfəcinlər silinəcək.</translation>
@@ -608,6 +625,7 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="7752947075250444128">{COUNT,plural, =1{Qabaqcıl Qoruma güncəllənməni tətbiq etmək üçün Brave-u yenidən başlatmağınızı tələb edir. İzolə edilmiş pəncərəniz yenidən açılmayacaq.}other{Qabaqcıl Qoruma güncəllənməni tətbiq etmək üçün Brave-u yenidən başlatmağınızı tələb edir. # İzolə edilmiş pəncərəniz yenidən açılmayacaq.}}</translation>
 <translation id="280382502853897110">Brave'u Fərdiləşdirin</translation>
 <translation id="7047386856539490735">Bu nəticələr faydalıdır?</translation>
+<translation id="7056949952597412593">Alətlər panelindəki "Yan paneldə axtarış" düyməsindən istifadə edərək axtarış zamanı suallar vermək üçün yan paneldə Axtarışı yenidən aça bilərsiniz</translation>
 <translation id="1705567146636171298">Brave'u güncəlləşdirin</translation>
 <translation id="5499063270485366718">Şəklin təsviri faydalı deyilsə, Brave Sizin üçün təsviri təmin etməyə çalışacaq. Təsvir yaratmaq üçün şəkillər Brave'a göndərilir.</translation>
 <translation id="1196733835766994012"><ph name="DEVICE_TYPE"/> cihazında Brave tətbiqindən istifadə edərkən Sİ-nin gücündən yararlanın</translation>
@@ -621,6 +639,7 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="5020151688261063547">Brave-da Gemini ilə istədiyinizi soruşun</translation>
 <translation id="3625983487600668413">İstənilən vaxt ona tez daxil olmaq üçün Brave-u Dokda saxlayın</translation>
 <translation id="5755581833598928580">Mesaj, sənəd və digər tətbiqlərdə keçidlərə kliklədikdə Brave istifadə edin</translation>
+<translation id="2503604114553969437">Brave-da Brave Axtarış</translation>
 <translation id="7216228761061470870">Masaüstündə Şəkil axtarışından istifadə etdikdə səhifə başlığı, URL və kontent, o cümlədən PDF-lər serverə göndərilir</translation>
 <translation id="5516268345616100622">Tapşırıq Meneceri - Brave</translation>
 <translation id="4366259698872849085">Digər tətbiqlər və ya fayllar kimi Brave-dan kənar kontent haqqında soruşun</translation>
@@ -628,7 +647,6 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="1871621397473741084">Dərhal nəzər salmağa başlayın: Brave artıq Windows işə düşdükdə işə salına bilər.</translation>
 <translation id="7274695763216404502">Bərkidildi! Alətlər panelində yenidən Şəkil Axtarışından istifadə edin</translation>
 <translation id="7288567540154601580">Tab və artırmalar</translation>
-<translation id="7892133827991119196">Alətlər panelindəki "Brave Axtarış paneli" düyməsindən istifadə edərək axtarış zamanı sual vermək üçün Brave Axtarış panelini yenidən aça bilərsiniz</translation>
 <translation id="5468053269968670855">{NUM_EXTENSIONS,plural, =1{Brave onu silməyinizi tövsiyə edir}other{Brave onları silməyinizi tövsiyə edir}}</translation>
 <translation id="4600669988724328687">Sistem audiosunu paylaşmaq üçün Sistem Ayarlarını açın və Brave-da "Yalnız Sistem Audiosunun Qeydə Alınması"na icazə verin. Sonra Brave-u yenidən başlatmalı olacaqsınız.</translation>
 <translation id="7299899569525778554">Masaüstündə axtarın</translation>
@@ -640,7 +658,6 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="5380963249588143069">Sistem administratorunun konfiqurasiyasına əsasən Brave <ph name="TARGET_URL_HOSTNAME"/> ünvanına daxil olmaq üçün <ph name="ALTERNATIVE_BROWSER_NAME"/> tətbiqini aça bilər.</translation>
 <translation id="7352651011704765696">Xəta oldu</translation>
 <translation id="6085660187823915017">Brave güncəlləmələrini əldə etmək üçün macOS 13 və ya yeni versiya tələb olunur. Bu kompüter macOS 12 versiyasından istifadə edir.</translation>
-<translation id="7736294490148484313">Axtarış edərkən sual vermək üçün Brave Axtarış yan panelini yenidən aça bilərsiniz</translation>
 <translation id="2865744782251083875">Bu yaxınlarda daxil olmamısınız. Brave sildi: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>.</translation>
 <translation id="3871306442916198768">Brave-da Gemini bildiriş sahəsində göstərilsin</translation>
 <translation id="7401687852903179959">Bu videonu Şəkil Axtarışı ilə axtarın</translation>
@@ -658,10 +675,14 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="2619516027171717873">Hazırda istifadə olunan Brave versiyasını quraşdıra bilməzsiniz. Lütfən, Brave'u qapadın və yenidən cəhd edin.</translation>
 <translation id="6607863494375614497">Xatırlatma: Brave-un ən yaxşı xidmətləri cibinizdədir</translation>
 <translation id="5337027666828618338">Saytlar gözlənilən kimi işləyəcək. Brave-a daxil olsanız, Brave Hesabı istisna olmaqla bütün Brave pəncərələrini bağladıqda əksər saytlardan çıxacaqsınız.</translation>
+<translation id="7527373353833064142">Axtarış edərkən sual vermək üçün Axtarış panelini yenidən aça bilərsiniz</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave 1 dəqiqəyə yenidən başlayacaq}other{Brave # dəqiqəyə yenidən başlayacaq}}</translation>
 <translation id="552342471964912391">Datanı qorumaq üçün Brave-un son vaxtlar daxil olmadığınız saytlardan icazələri silməsinə icazə verin.</translation>
+<translation id="8534284064495617696">Brave-da Axtarışı yenidən açın</translation>
 <translation id="3826701455067637694">Dərhal nəzər salmağa başlamaq üçün Brave-u avtomatik işə salın.</translation>
 <translation id="7583399374488819119"><ph name="COMPANY_NAME"/> Quraşdırıcısı</translation>
+<translation id="7583487342282700781">Yeni ikon, eyni qısayol: Axtarış yan paneli ilə axtarış edərkən sual vermək üçün klikləyin.</translation>
+<translation id="7603292664535326725">Uğurlu oldu! Artıq Axtarış yan paneli ilə axtarış edərkən asanlıqla sual verə bilərsiniz</translation>
 <translation id="3293668930608086049">Brave kameranızı və mikrofonunuzu işlədir.</translation>
 <translation id="2827121003398607864">Brave daha da keyfiyyətli oldu</translation>
 <translation id="3071313329776323836">Artıq Brave-da sizin üçün daha çox funksiya əlçatandır</translation>
@@ -682,8 +703,6 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="4976450819672499783">Brave-u defolt kimi ayarlayın və işləmə panelinə bərkidin</translation>
 <translation id="1978509466033734608">Brave'u sürətli edin</translation>
 <translation id="8607348724092473027"><ph name="PAGE_TITLE"/> - Brave Origin Canary</translation>
-<translation id="7580050617050789361">Yan paneldə Brave Axtarışı bağlayın</translation>
-<translation id="7400606738145418883">Yeni ikona, eyni qısayol: Brave Axtarış paneli ilə axtarış edərkən sual vermək üçün klikləyin.</translation>
 <translation id="2684504034454188774">İnternet trafikinizə girişi olanların daxil olduğunuz saytları görməsini çətinləşdirin. Brave saytın IP ünvanını DNS-də (Domen adı sistemi) axtarmaq üçün güvənli bağlantıdan istifadə edir.</translation>
 <translation id="7810005234485217901">Asan giriş üçün Şəkil Axtarışını bərkidə bilərsiniz</translation>
 <translation id="4191642852677143100">Brave ilə paylaşılacaq kontenti seçin</translation>
@@ -696,15 +715,18 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="5545136190679883344">Parol ifadəsini unutmusunuzsa, yaxud bu ayarı dəyişmək istəyirsinizsə, <ph name="BEGIN_LINK"/>hesabınızdakı Brave datasını silin<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">İstədiyiniz zaman Brave-da Gemini-ı cəld açın</translation>
 <translation id="5687542525349822727">Brave-u defolt kimi ayarlayın</translation>
-<translation id="9167317264877343570">Yan paneldə Brave Axtarışı yenidən açın</translation>
+<translation id="789179266956577884">Axtarış yan paneli</translation>
 <translation id="6396151137840491551">Brave mümkün olduqda güvənsiz bağlantıları avtomatik olaraq HTTPS-ə təkmilləşdirir</translation>
 <translation id="2925193881330501265">Brave'a <ph name="USER_EMAIL_ADDRESS"/> kimi daxil olmuşdunuz. Lütfən, yenidən daxil olmaq üçün eyni hesabdan istifadə edin.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> artıq daxil olub. Baxışı ayrı saxlamaq üçün öz profilinizdə Brave-a <ph name="USER_EMAIL_ADDRESS"/> kimi daxil olun. Bütün cihazlarınızda əlfəcinlərinizi və daha çoxunu da əldə edəcəksiniz.</translation>
+<translation id="7947655529129620297">Axtarış edərkən sual vermək üçün yan paneldə Axtarışı bərkidə bilərsiniz</translation>
 <translation id="6915252145142862992">Bu Brave'un ikinci quraşdırmasıdır və defolt brauzer kimi ayarlana bilmir.</translation>
 <translation id="7766756101194440006"><ph name="DEVICE_TYPE"/> cihazında Brave tətbiqi ilə Brave-dan daha çox yararlanın</translation>
 <translation id="8004582292198964060">Brauzer</translation>
+<translation id="8008233848513969696">Axtarış yan panelini bağlayın</translation>
 <translation id="8010081455002666927">Avto-aşkarlama</translation>
 <translation id="7685904775439037072">Brave'un giriş imkanı olduqda veb saytlar giriş üçün Sizdən icazə istəyəcək.</translation>
+<translation id="8014387184082426885">Uğurlu oldu! Artıq Axtarış paneli ilə axtarış edərkən asanlıqla sual verə bilərsiniz</translation>
 <translation id="3230755314472063687">İstənilən vaxt tez daxil olmaq üçün Brave-u tapşırıqlar panelinə bərkidin</translation>
 <translation id="80471789339884597">Quraşdırdığınız üçün təşəkkür edirik. <ph name="BUNDLE_NAME"/> istifadə etməzdən əvvəl bütün brauzerlərinizi yenidən başlatmalısınız.</translation>
 <translation id="8054112667659782652">Şəkil Axtarışı qısayolunu həmişə göstərin</translation>
@@ -720,12 +742,12 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="4449306641116952869">Brave-u fərdiləşdirin</translation>
 <translation id="5334309298019785904">ChromeOS datanızı sinxronizasiya edə bilmədi, çünki sinxronizasiya domeniniz üçün əlçatan deyil.</translation>
 <translation id="813913629614996137">Başladılır...</translation>
+<translation id="7261206269142629538">Axtarış edərkən sual vermək üçün Brave-da Axtarışı bərkidə bilərsiniz</translation>
 <translation id="5775051495647233404">Klaviatura qısayolu ilə Gemini-ı Brave-da açın.</translation>
 <translation id="1081849497974110565">Brave üzrə Əlavə Xidmət Şərtləri</translation>
 <translation id="9067428552314418522">Bu fayl təklükəlidir, bu səbəbdən Brave onu blok etdi.</translation>
 <translation id="8177472873527554730">Səhifədə kontenti tapmaq olmur</translation>
 <translation id="6219250889396046657">Brave datasını hesabınızda (<ph name="USER_EMAIL"/>) istifadə etmək və yadda saxlamaq üçün parol ifadəsini daxil edin</translation>
-<translation id="912225951896594871">Brave Axtarış paneli</translation>
 <translation id="820759916613250543">Bu şəkli Şəkil Axtarışı ilə axtarın</translation>
 <translation id="8221491193165283816">Bildirişləri, adətən, bloklayırsınız. Bu saytın sizə bildirişlər göndərməsinə icazə vermək üçün buraya klikləyin.</translation>
 <translation id="8377926237617998195">Kameradan istifadə etmək üçün Brave-a <ph name="BEGIN_LINK"/>sistem ayarlarında<ph name="END_LINK"/> giriş imkanı verin</translation>
@@ -740,7 +762,6 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="4470171586042711152">Brave-a <ph name="USER_NAME"/> kimi daxil olmaq üçün QR kodu</translation>
 <translation id="8313851650939857356">Başlatma xətası: <ph name="STARTUP_ERROR"/>.</translation>
 <translation id="6098476632210317894">Brave <ph name="TIMEOUT_DURATION"/> istifadə edilməsə, təşkilat onu bağlayır.</translation>
-<translation id="4476125605937770850">Uğurlu oldu! Artıq Brave Axtarış paneli ilə axtarış edərkən asanlıqla sual verə bilərsiniz</translation>
 <translation id="8321888067342493336">Şəkil kimi saxlayın</translation>
 <translation id="2591326305549412656"><ph name="USER_EMAIL_ADDRESS"/> əvvəl Brave istifadə edirdi</translation>
 <translation id="6771602601399828881">Brave-dakı bacarıqları aktivləşdirin</translation>
@@ -748,12 +769,11 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="2569754604093464025">Brave güncəlləmələrini əldə etmək üçün Windows 10 və ya daha yeni versiya tələb olunur. Bu kompüter Windows 8 istifadə edir.</translation>
 <translation id="8362914115861174987">Hədəf dil:</translation>
 <translation id="8367705492654390392">İstədiyinizi soruşun</translation>
+<translation id="8121009781989288430">Müəllif hüquqları <ph name="YEAR"/> Brave MMC. Bütün hüquqlar qorunur.</translation>
 <translation id="7296197595428914424">Parolları və s. datanı bütün cihazlarınızda əldə etmək üçün Brave-a daxil olun. Daxil olduqdan sonra bu parol Brave Hesabında yadda saxlanılacaq.</translation>
 <translation id="9098234372282930719">Sonra Brave-u yenidən başlatmalı olacaqsınız.</translation>
-<translation id="2790916299775928255">Brave Axtarış yan paneli</translation>
 <translation id="1327729221471951979">Brave onu silməyinizi tövsiyə edir. <ph name="BEGIN_LINK"/>Dəstəklənən artırmalar haqqında ətraflı məlumat əldə edin<ph name="END_LINK"/></translation>
 <translation id="8577108764439626300">Bu artırmanın yayımı tərtibatçı tərəfindən ləğv edildi və təhlükəli ola bilər. Onu Brave-dan silin ki, daxil olduğunuz saytlardakı dataya, o cümlədən şəxsi məlumatlara baxa və onları dəyişə bilməsin.</translation>
-<translation id="3585092488454683150">Alətlər panelindəki "Yan paneldə Brave Axtarış" düyməsindən istifadə edərək axtarış zamanı suallar vermək üçün yan paneldə Brave Axtarışı yenidən aça bilərsiniz</translation>
 <translation id="4234753748520037091">Müəyyən datanın Brave Hesabında yadda saxlanılması və bütün cihazlarda istifadə edilməsi üçün Brave kimliyinizi doğrulamalıdır. İndi çıxsanız, bu data silinəcək.</translation>
 <translation id="5337999052834672687">{0,plural, =1{Brave'u bir gün ərzində yenidən başladın}other{Brave'u # gün ərzində yenidən başladın}}</translation>
 <translation id="8438543370129609977">Şəkil axtarışından istifadə edəndə səhifə başlığı, URL və kontent, o cümlədən PDF sənədləri serverə göndərilir. <ph name="LEARN_MORE"/></translation>
@@ -761,27 +781,23 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="6914496861676471566">Quraşdırıcı arxivi zədələnib və ya yanlışdır. Lütfən, Brave'u yenidən endirin.</translation>
 <translation id="6431861494713261006">İstəyə görə: Diaqnostika və istifadəçi datasını avtomatik Brave'a göndərməklə ChromeOS funksiyalarını təkmilləşdirməyə yardım edin.</translation>
 <translation id="8691137711639873980">Brave datasını Brave Hesabınızda istifadə etmək və yadda saxlamaq üçün kimliyinizi doğrulayın</translation>
+<translation id="623223661468907392">Dəyişmək üçün Brave-u yenidən başladın</translation>
 <translation id="3251012123600267109">Brave-a giriş sorğularını göstərir</translation>
 <translation id="2097604701283463988">Brave'um vaxtı keçib</translation>
 <translation id="6080203201796279095">Brave-u defolt brauzer seçdiyiniz üçün təşəkkür edirik!</translation>
-<translation id="7677806737418964156">Brave Axtarış yan panelini yenidən açın</translation>
 <translation id="871233388178581868">Brave yadda saxlanan parolları yoxlaya bilər</translation>
 <translation id="8525579356836940628">Quraşdırma dayandırılıb</translation>
 <translation id="909104880763805392"><ph name="DEVICE_TYPE"/> cihazında Brave tətbiqi ilə parollarınızı, tablarınızı və daha çoxunu istənilən vaxt, istənilən yerdə əldə edin</translation>
 <translation id="8555465886620020932">Xidmət xətası: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Bəzi Brave funksiyaları və artırmaları qısayollara malikdir. Onları yenidən aktiv etməyi seçə bilərsiniz.</translation>
 <translation id="8556420416730706394">Asan giriş üçün Şəkil Axtarışını bərkidə bilərsiniz; yan panelin yuxarısındakı Bərkitmə düyməsinə klikləyin</translation>
-<translation id="4217246192410813907">Uğurlu oldu! Artıq yan paneldə Brave Axtarış ilə axtarış edərkən asanlıqla suallar verə bilərsiniz</translation>
 <translation id="856656450041460113">Dil siyahısını axtarın</translation>
-<translation id="9155507251055730572">Axtarış edərkən sual vermək üçün Brave Axtarış panelini bərkidə bilərsiniz</translation>
 <translation id="839677568225616901">Bir neçə təşkilat Brave-u idarə edir</translation>
-<translation id="8121009781989288430">Müəlliflik Hüququ <ph name="YEAR"/> Brave Müəllifləri. Bütün hüquqlar qorunur.</translation>
-<translation id="2780543994625123896">Brave Axtarış Sİ rejimini yenidən açın</translation>
 <translation id="3052349005266761501">Brave başlayır...</translation>
 <translation id="8624541899164515475">Ayarlar, yeni tabda açılır.</translation>
+<translation id="8647316383949836607">Uğurlu oldu! Artıq yan paneldə Axtarış funksiyası ilə axtarış edərkən asanlıqla suallar verə bilərsiniz</translation>
 <translation id="5128665650717824082">Sınaq üçün Brave defolt brauzer ola bilməz.</translation>
 <translation id="3053208669360972929">İstənilən yerdən Brave ilə axtarın</translation>
-<translation id="897895272597281424">Alətlər panelindəki "Yan paneldə Brave Axtarış" düyməsinin yeni ikonası var. Yan paneldə Brave Axtarış ilə axtarış edərkən sual vermək üçün ona klikləyin.</translation>
 <translation id="2433912322225810055">O, həmçinin Brave'u başlatdığınız zaman və ya Omnibox'dan axtarış etdiyiniz zaman göstərilən səhifəyə nəzarət edir.</translation>
 <translation id="8789425457808164956">Bu tabı başqa cihaza göndərmək üçün orada Brave-a daxil olun</translation>
 <translation id="4100716194836114130">Bu, Sizin Brave'dur</translation>
@@ -800,9 +816,10 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="7289323009146924152">Brave profili əlavə edin</translation>
 <translation id="2922281028449999368">ChromeOS giriş xətası səbəbindən Brave datasını Brave Hesabınızda yadda saxlaya bilmədi</translation>
 <translation id="1150745254876977823">Təşkilatınız Brave-a daxil olmağınızı tələb edir</translation>
-<translation id="4629069867170579958">Yeni ikona, eyni qısayol: Yan paneldə Brave Axtarış ilə axtarış edərkən sual vermək üçün klikləyin.</translation>
 <translation id="6845099034750798397">Brave Windows 10 versiya 1809 və ya daha yeni versiya tələb edir.</translation>
 <translation id="8285294305439559616">Brave parolları göstərməyə çalışır. buna icazə vermək üçün Windows parolunuzu yazın.</translation>
+<translation id="8910309838319708610">Uğurlu oldu! Artıq Axtarış Sİ rejimi ilə axtarış edərkən asanlıqla suallar verə bilərsiniz</translation>
+<translation id="3439207057732627225">Bu idarə olunan brauzer <ph name="DOMAIN"/> tərəfindən iş üçün ayarlanmış Gemini assistentindən istifadə edə bilər. O, məlumat tapa və təşkilatın faylları və təsdiqlənmiş xidmətləri əsasında cavablar təqdim edə bilər. Onu şəxsi profillə istifadə etmək tövsiyə olunmur. Çat tarixçəsi köçürülməyəcək. Keçid üçün Brave-u yenidən başlatmaq lazımdır.</translation>
 <translation id="4684884244620579559">Brave artıq defolt brauzeriniz deyil. Brave defolt brauzer edilsin?</translation>
 <translation id="6389268239133412586">Brave'u güncəlləmək alınmadı</translation>
 <translation id="8944232836376404813">Bu əməliyyatın nəticəsində:
@@ -829,8 +846,6 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="8965179855019347124">Telefonunuzdakı Brave tətbiqi ilə Brave-un ən yaxşı Sİ alətlərindən istifadə edin</translation>
 <translation id="7591043002129819267"><ph name="DEVICE"/> cihazından parolları və s. əldə etmək üçün Brave-a daxil olun</translation>
 <translation id="9049928023195059068">Digər Brave xidmətlərinə daxil olduqda Brave-a daxil olun</translation>
-<translation id="4548206306913630058">Uğurlu oldu! Artıq Brave Axtarış üzrə Sİ rejimi ilə axtarış edərkən asanlıqla suallar verə bilərsiniz</translation>
-<translation id="8262226452007282554">Yeni ikona, eyni qısayol: Brave-da Brave Axtarış ilə axtarış edərkən sual vermək üçün klikləyin.</translation>
 <translation id="4561046754724442504">Brave avtomatik bağlandı</translation>
 <translation id="5173820533850252773">Brave'un vaxtı keçib</translation>
 <translation id="310518206836658214">{0,plural, =1{Brave 1 saata yenidən başlayacaq}other{Brave # saata yenidən başlayacaq}}</translation>
@@ -843,6 +858,7 @@ Bəzilərini silənə qədər yeni əlfəcinləri hesabınızda yadda saxlamaq o
 <translation id="9148058034647219655">Çıxış</translation>
 <translation id="2792073155252170448">Qaldığınız yerdən davam edin: Brave hər dəfə yenidən başladıldıqda tablarınızı bərpa edə bilər. Bunu aktiv etmək üçün keçin:</translation>
 <translation id="2444257125841652328">Sistem administratoru Brave'u <ph name="TARGET_URL_HOSTNAME"/> ünvanına daxil olmaq məqsədilə alternativ brauzer açmaq üçün konfiqurasiya edib.</translation>
+<translation id="6263852462900944892">Uğurlu oldu! Artıq Brave-da Axtarış ilə axtarış edərkən asanlıqla suallar verə bilərsiniz</translation>
 <translation id="7902365066753170041">&amp;Brave'u güncəlləmək üçün yenidən başladın</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Brave-u fərdiləşdirin</translation>

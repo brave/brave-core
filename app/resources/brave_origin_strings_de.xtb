@@ -15,7 +15,6 @@
 <translation id="5468853758063275923">Brave ist dein Standardbrowser</translation>
 <translation id="8522292744959221145">Wenn du prüfen möchtest, ob deine Passwörter von Datenpannen und anderen Sicherheitsproblemen betroffen sind, <ph name="BEGIN_LINK"/>melde dich in Brave an<ph name="END_LINK"/>.</translation>
 <translation id="2627788872035182013">Klicke auf das Brave-Menü</translation>
-<translation id="3265387852639842086">Seitenleiste der Brave Suche schließen</translation>
 <translation id="1157985233335035034">Zuletzt verwendete Sprachen</translation>
 <translation id="1184145431117212167">Die Installation ist fehlgeschlagen, weil deine Windows-Version nicht unterstützt wird.</translation>
 <translation id="8541922081612557424">Über Brave</translation>
@@ -40,7 +39,6 @@
 <translation id="1383876407941801731">Suchen</translation>
 <translation id="3535301204632475895">Mit der Brave App kannst du unterwegs weiter surfen</translation>
 <translation id="141901961143729572">Lass uns wissen, was du denkst</translation>
-<translation id="5198974252529555570">Du kannst die Brave Suche in der Seitenleiste wieder öffnen, um beim Surfen Fragen zu stellen</translation>
 <translation id="3880714039086599943">Wenn du dein Fenster teilen möchtest, musst du in den Systemeinstellungen die Bildschirmaufzeichnung für Brave zulassen.</translation>
 <translation id="1586284627848250203">Hilfe zu Brave for Testing</translation>
 <translation id="6741861636851880121">Wenn du auf deine gespeicherten Informationen und andere Daten von <ph name="DEVICE"/> zugreifen möchtest, melde dich in Brave an</translation>
@@ -55,6 +53,7 @@
 <translation id="1655849915812740665">Mit der Brave App auf deinem Smartphone die besten Brave-Funktionen nutzen</translation>
 <translation id="4449148723378534338">Lerne die wichtigsten Datenschutz- und Sicherheitseinstellungen in Brave kennen</translation>
 <translation id="1640672724030957280">Download wird ausgeführt...</translation>
+<translation id="1648201623125974721">Neues Symbol, gleiche Verknüpfung: Klicke darauf, um über „Kontextbezogene Aufgaben“ beim Surfen Fragen zu stellen.</translation>
 <translation id="1665602916345474427">Angemeldet als <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, Abo. Kontomenü öffnen.</translation>
 <translation id="509363484780540563">Du kannst Brave immer verwenden, wenn du in Nachrichten, Dokumenten und Apps auf Links klickst. Brave wird auch an die Taskleiste angepinnt.</translation>
 <translation id="1709772298389099340">Gewährt erhöhte Berechtigungen für <ph name="BROWSER_NAME"/>.</translation>
@@ -141,7 +140,6 @@
 <translation id="6078442581074612226">In Brave</translation>
 <translation id="2485422356828889247">Deinstallieren</translation>
 <translation id="2513154137948333830">Neustart erforderlich: <ph name="INSTALL_SUCCESS"/></translation>
-<translation id="5308436255297782190">KI-Modus der Brave Suche schließen</translation>
 <translation id="2542968102051442371">Text mit der Bildersuche auswählen</translation>
 <translation id="70183448213529602">Brave versucht, vorhandene Passwörter zu ersetzen. Gib dein Windows-Passwort ein, um dies zuzulassen.</translation>
 <translation id="7798069806040634998">Brave benötigt Speicherzugriff, um Dateien herunterladen zu können</translation>
@@ -170,6 +168,7 @@
 <translation id="2799223571221894425">Neu starten</translation>
 <translation id="5962774139606909656">Mein Brave</translation>
 <translation id="2816462166102338036">Dieses Video mit der Bildersuche durchsuchen</translation>
+<translation id="372311051619420953">Achtung: Brave kann nicht verhindern, dass dein Browser-Verlauf von Erweiterungen aufgezeichnet wird. Schalte diese Option aus, um die Erweiterung im isolierten Modus zu deaktivieren.</translation>
 <translation id="1992849613617207128">Mit Brave für iOS kannst du unterwegs Produkte mit deiner Kamera entdecken, Preissenkungen im Blick behalten und vieles mehr.</translation>
 <translation id="2841525013647267359">Übersetzen aus Sprache:</translation>
 <translation id="2846251086934905009">Installationsfehler: Die Installation konnte nicht abgeschlossen werden und wurde abgebrochen.</translation>
@@ -282,6 +281,7 @@
 <translation id="1486377520191913768">Wenn du etwas in die Adressleiste oder das Suchfeld eingibst, sendet Brave deine Eingabe an die Such-, KI- und Hilfetools deiner Organisation, um Vorschläge zu erhalten.</translation>
 <translation id="1311808042904310985">Über &amp;Brave for Testing</translation>
 <translation id="1152920704813762236">Über Brave OS</translation>
+<translation id="399788104667917863">An Symbolleiste anpinnen</translation>
 <translation id="4016217212818346953">Mit dem Passwortmanager geschützt bleiben</translation>
 <translation id="3703994572283698466">Brave OS und die <ph name="BEGIN_LINK_LINUX_OSS"/>Linux-Entwicklungsumgebung<ph name="END_LINK_LINUX_OSS"/> werden durch zusätzliche <ph name="BEGIN_LINK_CROS_OSS"/>Open-Source-Software<ph name="END_LINK_CROS_OSS"/> ermöglicht.</translation>
 <translation id="4022972681110646219">Bildschirm übersetzen</translation>
@@ -295,6 +295,7 @@
 <translation id="10925962326134232">Personalisiere Brave nach deinen Vorlieben</translation>
 <translation id="6596295505984504022">Brave a&amp;npassen</translation>
 <translation id="4148957013307229264">Installation wird ausgeführt...</translation>
+<translation id="5632953719793114085">Brave aktualisieren, um dein Gerät zu schützen</translation>
 <translation id="5011704081781303429"><ph name="PAGE_TITLE"/> – Netzwerkanmeldung – Brave Origin</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> ist bereits angemeldet. Wenn du deine Browsingaktivitäten getrennt halten möchtest, melde dich mit <ph name="USER_EMAIL_ADDRESS"/> in deinem eigenen Profil in Brave an. Du kannst dann auch auf allen deinen Geräten auf deine Leseliste und weitere Daten zugreifen.</translation>
 <translation id="2871190378186459992">Entdecke tolle Apps, Spiele, Erweiterungen und Designs für Brave.</translation>
@@ -327,7 +328,6 @@
 <translation id="526235294307144732">Gib deine Passphrase ein, um Brave-Daten in deinem Brave-Konto zu verwenden und zu speichern</translation>
 <translation id="4493028449971051158">Fehler beim Starten: Bitte führe das Installationsprogramm als Administrator aus.</translation>
 <translation id="4501471624619070934">Fehler bei der Installation. Der Zugriff ist in diesem Land eingeschränkt.</translation>
-<translation id="733107613827806553">Du kannst die Brave Suche in der Seitenleiste anpinnen, um während des Surfens Fragen zu stellen</translation>
 <translation id="8594994021633965927">Für diese Erweiterung wurden keine Informationen zum Umgang mit dem Datenschutz veröffentlicht, wie z. B. Informationen darüber, wie Daten erhoben und verwendet werden. Brave empfiehlt daher, sie zu entfernen.</translation>
 <translation id="770557926599450702">Willkommen bei Brave Origin; neues Browserfenster geöffnet</translation>
 <translation id="137732229629632648">Brave benötigt eine Berechtigung für das Erstellen einer Karte deiner Umgebung und das Hand-Tracking</translation>
@@ -370,10 +370,8 @@
 <translation id="7406627712452599344">Gastnutzer können Brave verwenden, ohne Daten zu hinterlassen.</translation>
 <translation id="844471735881341044">Mein Konto in Brave</translation>
 <translation id="5952898964075639679">Mich zu Brave hinzufügen</translation>
-<translation id="2033688757301422080">KI-Modus der Brave Suche</translation>
 <translation id="504699503110800016">Öffne das Dreipunkt-Menü</translation>
 <translation id="4877750182157975795">Mit Brave auf deinem <ph name="DEVICE_TYPE"/> kannst du auf alle deine Brave-Favoriten zugreifen</translation>
-<translation id="2995025030822668865">Brave Suche in der Seitenleiste</translation>
 <translation id="1204184037023366446">Brave benötigt eine Berechtigung für das Handtracking</translation>
 <translation id="5406591571925937375">Du hast diese Website in letzter Zeit nicht besucht. Brave hat „<ph name="PERMISSION_1"/>“, „<ph name="PERMISSION_2"/>“ und „<ph name="PERMISSION_3"/>“ entfernt.</translation>
 <translation id="3576895950897485019">In Brave anmelden</translation>
@@ -426,10 +424,12 @@ Wenn diese Seite nicht wie erwartet funktioniert, kannst du versuchen, die Optim
 <translation id="3206111743734217439">{COUNT,plural, =1{Laut deinem Administrator musst du Brave neu starten, um ein Update durchzuführen. Dein isoliertes Fenster wird nicht wieder geöffnet.}other{Laut deinem Administrator musst du Brave neu starten, um ein Update durchzuführen. # isolierte Fenster werden nicht wieder geöffnet.}}</translation>
 <translation id="5596627076506792578">Weitere Optionen</translation>
 <translation id="5605834417512968703">Wähle ein beliebiges Element für die Bildersuche aus oder drücke die Esc-Taste, um die Bildersuche zu beenden</translation>
+<translation id="1358293207214046774">Ein <ph name="IMPORTANT_UPDATE"/> ist bereit. Du kannst Brave jetzt neu starten oder festlegen, dass Brave das nächste Mal aktualisiert wird, wenn dein Bildschirm eingeschaltet ist und <ph name="IDLE_DURATION"/> lang nicht verwendet wird.</translation>
 <translation id="5618818588972826921">Wähle einen beliebigen Text oder ein beliebiges Bild für die Bildersuche aus oder drücke die Esc-Taste, um die Bildersuche zu beenden</translation>
 <translation id="1026406809507858026">{0,plural, =0{Ein Brave-Update ist verfügbar}=1{Ein Brave-Update ist verfügbar}other{Ein Brave-Update ist seit # Tagen verfügbar}}</translation>
 <translation id="1023472437588692618">Beim Schließen von Brave immer die Websitedaten von deinem Gerät löschen</translation>
 <translation id="5646769069113654257">Starte Brave jetzt neu</translation>
+<translation id="5136537496897792028">Du benötigst Windows 10 Version 1809 oder höher, um zukünftige Brave-Updates zu erhalten. Auf diesem Computer wird eine ältere Version von Windows 10 ausgeführt.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Brave in dieser Sprache anzeigen</translation>
 <translation id="569897634095159764">Internetverbindung kann nicht hergestellt werden. Für den Proxyserver ist eine Authentifizierung erforderlich.</translation>
@@ -447,6 +447,7 @@ Wenn diese Seite nicht wie erwartet funktioniert, kannst du versuchen, die Optim
 <translation id="3955583201925082436">Brave prüft regelmäßig, ob dein Browser die sichersten Einstellungen hat. Solltest du etwas überprüfen müssen, informieren wir dich.</translation>
 <translation id="5895138241574237353">Neu starten</translation>
 <translation id="5095041423280144434">Gemini Enterprise in Brave</translation>
+<translation id="240347841419137708">Für Funktionen wie die Betrugserkennung kann Brave KI-Modelle verwenden, die direkt auf deinem Gerät ausgeführt werden. Wenn diese Option deaktiviert ist, funktionieren diese Funktionen möglicherweise nicht. <ph name="BEGIN_LINK"/>Weitere Informationen zu On-Device-KI<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – Netzwerkanmeldung</translation>
 <translation id="5924017743176219022">Internetverbindung wird hergestellt…</translation>
 <translation id="5941711191222866238">Minimieren</translation>
@@ -467,6 +468,7 @@ Wenn diese Seite nicht wie erwartet funktioniert, kannst du versuchen, die Optim
 <translation id="5849446944780602366">Brave anpassen und Einstellungen festlegen. Ein Update ist verfügbar.</translation>
 <translation id="5711722515923392428">Aktiviert • Brave kann nicht bestätigen, woher diese Erweiterung stammt</translation>
 <translation id="6355366566986893068">Mein Konto in Brave</translation>
+<translation id="6114975763361458436">Suche in der Seitenleiste schließen</translation>
 <translation id="7433698744896946664">Zulassen, dass die Erweiterung Zugriffsanfragen in der Brave-Symbolleiste anzeigt</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> ist schädlich und wurde daher von Brave blockiert.</translation>
 <translation id="991182453936521413">Browserdaten in Brave werden bald gelöscht und der Browser geschlossen</translation>
@@ -475,11 +477,14 @@ Wenn diese Seite nicht wie erwartet funktioniert, kannst du versuchen, die Optim
 <translation id="6165508094623778733">Weitere Informationen</translation>
 <translation id="5739368447874065758">Brave-Daten in deinem Konto löschen</translation>
 <translation id="6685697979743742605">Diese Datei könnte gefährlich sein<ph name="LINE_BREAK"/>Brave kann diesen Download für dich prüfen, wenn du das Passwort eingibst. Die Dateiinformationen werden an Google Safe Browsing gesendet, aber der Dateiinhalt und das Passwort bleiben auf deinem Gerät.</translation>
+<translation id="644418935605751729">Suche in Brave</translation>
 <translation id="6182736845697986886">Die Installation ist aufgrund eines internen Fehlers des Update-Servers fehlgeschlagen.</translation>
 <translation id="4368341489795135329">Du musst auf deinem Gerät (<ph name="TARGET_DEVICE_NAME"/>) in Brave angemeldet sein. Versuche es dann noch einmal.</translation>
 <translation id="3044046743226566469">Du kannst von überall aus suchen und Fragen stellen, auch wenn Brave minimiert ist. Ermöglicht die Ausführung von Brave im Hintergrund.</translation>
+<translation id="6210269448287455102">Suche in der Seitenleiste wieder öffnen</translation>
 <translation id="8320964054148936490">Auf diesem Computer befindet sich bereits eine neuere Version von Brave. Falls die Software nicht funktioniert, deinstalliere Brave bitte und versuche es erneut.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave wird jetzt neu gestartet}=1{Brave wird in einer Sekunde neu gestartet}other{Brave wird in # Sekunden neu gestartet}}</translation>
+<translation id="3425252093212812635">Brave wird aktualisiert, wenn dein Bildschirm nicht verwendet wird</translation>
 <translation id="5980269616827212166">Brave benötigt Speicherzugriff, um Dateien herunterladen zu können</translation>
 <translation id="7651600795135059130">Prüft URLs anhand einer Liste unsicherer Websites, die in Brave gespeichert ist</translation>
 <translation id="5019879183386042809">Brave als Standardbrowser verwenden</translation>
@@ -544,10 +549,12 @@ Einige Funktionen stehen möglicherweise nicht zur Verfügung. Gib bitte ein and
 <translation id="1505112054322049777">Zur Personalisierung und für andere Funktionen musst du Brave in die Web- &amp; App-Aktivitäten und in die verknüpften Brave-Dienste aufnehmen</translation>
 <translation id="6666624454809779082">Brave ist bereits für alle Nutzer auf deinem Computer installiert.</translation>
 <translation id="5848830584656405219">Wenn du auf allen deinen Geräten auf deine Lesezeichen und andere Daten zugreifen möchtest, melde dich in Brave an. Dieses Lesezeichen wird in deinem Brave-Konto gespeichert, nachdem du dich angemeldet hast.</translation>
+<translation id="674891594898436429">Aktive Suche in diesem Tab schließen</translation>
 <translation id="4020203987234748583">Websites werden mit der V8-Engine von Brave beschleunigt, Brave wird dadurch aber etwas anfälliger für Angriffe. Diese Einstellung ist aktiviert.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Einige deiner Brave-Daten wurden noch nicht in deinem Brave-Konto gespeichert. Warte einige Minuten, bevor du dich abmeldest. Wenn du dich jetzt abmeldest, werden diese Daten (1 Element) gelöscht.}other{Einige deiner Brave-Daten wurden noch nicht in deinem Brave-Konto gespeichert. Warte einige Minuten, bevor du dich abmeldest. Wenn du dich jetzt abmeldest, werden diese Daten ({count} Elemente) gelöscht.}}</translation>
 <translation id="3136039682492230890">Brave empfiehlt, diese Datei zu scannen, da sie gefährlich sein könnte.</translation>
 <translation id="1547295885616600893">ChromeOS wird durch zusätzliche <ph name="BEGIN_LINK_CROS_OSS"/>Open-Source-Software<ph name="END_LINK_CROS_OSS"/> ermöglicht.</translation>
+<translation id="6804256634866838775">Aktive Suche schließen</translation>
 <translation id="6831043979455480757">Übersetzen</translation>
 <translation id="8211837073776713955">Brave wird dich informieren, sollten deine Passwörter nicht mehr sicher sein</translation>
 <translation id="684888714667046800">Internetverbindung kann nicht hergestellt werden. Wenn du eine Firewall verwendest, achte darauf, dass <ph name="PRODUCT_EXE_NAME"/> auf der Zulassungsliste steht.</translation>
@@ -572,6 +579,7 @@ Einige Funktionen stehen möglicherweise nicht zur Verfügung. Gib bitte ein and
             • Brave-Verknüpfungen zurückgesetzt
             <ph name="LINE_BREAKS"/>
             Diese Aktion wirkt sich nicht auf Lesezeichen, den Verlauf und gespeicherte Passwörter aus.</translation>
+<translation id="6930607614725241390">In der Seitenleiste suchen</translation>
 <translation id="5529781826378237601">Du hast das Brave-Limit von <ph name="BOOKMARK_LIMIT"/> Lesezeichen erreicht. Einige deiner Lesezeichen wurden daher noch nicht in deinem Brave-Konto gespeichert.
 
 Du kannst erst neue Lesezeichen in deinem Konto speichern, wenn du einige gelöscht hast. Wenn du dich jetzt abmeldest, werden nicht gespeicherte Lesezeichen gelöscht.</translation>
@@ -596,6 +604,7 @@ Du kannst erst neue Lesezeichen in deinem Konto speichern, wenn du einige gelös
 <translation id="5020151688261063547">Mit Gemini in Brave zu allem, was du siehst, Fragen stellen</translation>
 <translation id="3625983487600668413">Du kannst Brave im Dock behalten, um jederzeit schnell darauf zugreifen zu können</translation>
 <translation id="5755581833598928580">Brave immer verwenden, wenn du auf Links in Nachrichten, Dokumenten und anderen Apps klickst</translation>
+<translation id="2503604114553969437">Brave Suche in Brave</translation>
 <translation id="7216228761061470870">Wenn du die Bildersuche auf dem Computer verwendest, werden der Seitentitel, die URL und der Inhalt, einschließlich PDFs, an den Server gesendet</translation>
 <translation id="5516268345616100622">Task-Manager - Brave</translation>
 <translation id="4366259698872849085">Fragen zu Inhalten außerhalb von Brave stellen, z. B. zu anderen Apps oder Dateien</translation>
@@ -657,7 +666,6 @@ Brave kann deine Einstellungen nicht wiederherstellen.</translation>
 <translation id="4976450819672499783">Brave als Standardbrowser festlegen und an die Taskleiste anpinnen</translation>
 <translation id="1978509466033734608">Brave noch schneller machen</translation>
 <translation id="8607348724092473027"><ph name="PAGE_TITLE"/> – Brave Origin Canary</translation>
-<translation id="7580050617050789361">Brave Suche in der Seitenleiste schließen</translation>
 <translation id="2684504034454188774">Du kannst es Personen mit Zugriff auf deinen Internetverkehr erschweren, zu sehen, welche Websites du besuchst. Brave nutzt eine verschlüsselte Verbindung, um die IP-Adresse einer Website im DNS (Domain Name System) zu ermitteln.</translation>
 <translation id="7810005234485217901">Du kannst die Bildersuche anpinnen, um leichter darauf zuzugreifen</translation>
 <translation id="4191642852677143100">Festlegen, was mit Brave geteilt werden soll</translation>
@@ -670,7 +678,6 @@ Brave kann deine Einstellungen nicht wiederherstellen.</translation>
 <translation id="5545136190679883344">Falls du deine Passphrase vergessen hast oder diese Einstellung ändern möchtest, <ph name="BEGIN_LINK"/>lösche die Brave-Daten in deinem Konto<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">So kannst du jederzeit auf Gemini in Brave zugreifen</translation>
 <translation id="5687542525349822727">Brave als Standardbrowser festlegen</translation>
-<translation id="9167317264877343570">Brave Suche in der Seitenleiste wieder öffnen</translation>
 <translation id="6396151137840491551">Brave stellt unsichere Verbindungen nach Möglichkeit automatisch auf HTTPS um</translation>
 <translation id="2925193881330501265">Du warst in Brave als <ph name="USER_EMAIL_ADDRESS"/> angemeldet. Melde dich bitte wieder mit demselben Konto an.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> ist bereits angemeldet. Wenn du deine Browsingaktivitäten getrennt halten möchtest, melde dich mit <ph name="USER_EMAIL_ADDRESS"/> in deinem eigenen Profil in Brave an. Du kannst dann auch auf allen deinen Geräten auf deine Lesezeichen und weitere Daten zugreifen.</translation>
@@ -720,12 +727,11 @@ Brave kann deine Einstellungen nicht wiederherstellen.</translation>
 <translation id="2569754604093464025">Du benötigst Windows 10 oder höher, um zukünftige Brave-Updates zu erhalten. Auf diesem Computer wird Windows 8 ausgeführt.</translation>
 <translation id="8362914115861174987">Zielsprache</translation>
 <translation id="8367705492654390392">Frage stellen</translation>
+<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Alle Rechte vorbehalten.</translation>
 <translation id="7296197595428914424">Wenn du auf allen deinen Geräten auf deine Passwörter und andere Daten zugreifen möchtest, melde dich in Brave an. Dieses Passwort wird in deinem Brave-Konto gespeichert, nachdem du dich angemeldet hast.</translation>
 <translation id="9098234372282930719">Du musst Brave dann neu starten.</translation>
-<translation id="2790916299775928255">Seitenleiste der Brave Suche</translation>
 <translation id="1327729221471951979">Brave empfiehlt, sie zu entfernen. <ph name="BEGIN_LINK"/>Weitere Informationen zu unterstützten Erweiterungen<ph name="END_LINK"/></translation>
 <translation id="8577108764439626300">Diese Erweiterung ist möglicherweise nicht sicher – ihre Veröffentlichung wurde vom Entwickler aufgehoben. Entferne sie aus Brave, damit sie deine Daten auf von dir besuchten Websites nicht mehr abrufen oder ändern kann, auch nicht deine personenbezogenen Daten.</translation>
-<translation id="3585092488454683150">Über den Button für die Brave Suche in der Seitenleiste, den du in der Symbolleiste findest, kannst du die Brave Suche in der Seitenleiste wieder öffnen, um beim Surfen Fragen zu stellen</translation>
 <translation id="4234753748520037091">Brave muss deine Identität bestätigen, damit einige Daten in deinem Brave-Konto gespeichert und auf allen deinen Geräten verwendet werden können. Wenn du dich jetzt abmeldest, werden diese Daten gelöscht.</translation>
 <translation id="5337999052834672687">{0,plural, =1{Brave innerhalb eines Tages neu starten}other{Brave innerhalb von # Tagen neu starten}}</translation>
 <translation id="8438543370129609977">Wenn du die Bildersuche verwendest, werden der Seitentitel, die URL und der Inhalt, einschließlich PDFs, an den Server gesendet. <ph name="LEARN_MORE"/></translation>
@@ -742,11 +748,8 @@ Brave kann deine Einstellungen nicht wiederherstellen.</translation>
 <translation id="8555465886620020932">Dienstfehler: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Für bestimmte Brave-Funktionen und -Erweiterungen sind Kürzel verfügbar. Du kannst sie wieder aktivieren.</translation>
 <translation id="8556420416730706394">Du kannst die Bildersuche anpinnen, um leichter darauf zuzugreifen. Klicke dazu oben in der Seitenleiste auf den Button „Anpinnen“.</translation>
-<translation id="4217246192410813907">Fertig! Mit der Brave Suche in der Seitenleiste kannst du jetzt ganz einfach Fragen stellen, während du surfst</translation>
 <translation id="856656450041460113">In Liste mit Sprachen suchen</translation>
 <translation id="839677568225616901">Brave wird von mehreren Organisationen verwaltet</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Die Brave-Autoren. Alle Rechte vorbehalten.</translation>
-<translation id="2780543994625123896">KI-Modus der Brave Suche wieder öffnen</translation>
 <translation id="3052349005266761501">Brave wird gestartet…</translation>
 <translation id="8624541899164515475">Einstellungen, werden in neuem Tab geöffnet.</translation>
 <translation id="5128665650717824082">Brave for Testing kann nicht als Standardbrowser festgelegt werden.</translation>
@@ -769,6 +772,7 @@ Brave kann deine Einstellungen nicht wiederherstellen.</translation>
 <translation id="7289323009146924152">Brave-Profil hinzufügen</translation>
 <translation id="2922281028449999368">Brave OS konnte aufgrund eines Fehlers bei der Anmeldung die Brave-Daten nicht in deinem Brave-Konto speichern</translation>
 <translation id="1150745254876977823">Deine Organisation verlangt, dass du dich in Brave anmeldest</translation>
+<translation id="6845099034750798397">Für Brave ist Windows 10 Version 1809 oder höher erforderlich.</translation>
 <translation id="8285294305439559616">Brave möchte Passwörter anzeigen. Gib dein Windows-Passwort ein, um dies zuzulassen.</translation>
 <translation id="4684884244620579559">Brave ist nicht mehr dein Standardbrowser. Brave als Standardbrowser verwenden?</translation>
 <translation id="6389268239133412586">Brave kann nicht aktualisiert werden</translation>
@@ -796,7 +800,6 @@ Brave kann deine Einstellungen nicht wiederherstellen.</translation>
 <translation id="8965179855019347124">Mit der Brave App auf deinem Smartphone die besten KI-Tools von Brave nutzen</translation>
 <translation id="7591043002129819267">Wenn du auf deine Passwörter und andere Daten von <ph name="DEVICE"/> zugreifen möchtest, melde dich in Brave an</translation>
 <translation id="9049928023195059068">In Brave anmelden, wenn du dich in anderen Brave-Diensten anmeldest</translation>
-<translation id="4548206306913630058">Fertig! Mit dem KI-Modus der Brave Suche kannst du jetzt ganz einfach Fragen stellen, während du surfst</translation>
 <translation id="4561046754724442504">Brave wurde automatisch geschlossen</translation>
 <translation id="5173820533850252773">Brave ist veraltet.</translation>
 <translation id="310518206836658214">{0,plural, =1{Brave wird in einer Stunde neu gestartet}other{Brave wird in # Stunden neu gestartet}}</translation>
@@ -804,6 +807,7 @@ Brave kann deine Einstellungen nicht wiederherstellen.</translation>
 <translation id="5190991181158966940">Du benötigst Windows 10 oder höher, um zukünftige Brave-Updates zu erhalten. Dieser Computer verwendet Windows 8.1.</translation>
 <translation id="7863882214613921971">Link in neuem Brave-Tab öffnen</translation>
 <translation id="911206726377975832">Auch die Browserdaten löschen?</translation>
+<translation id="9118146721060781133">Der Button „Kontextbezogene Aufgaben“ in der Symbolleiste hat ein neues Symbol. Klicke darauf, um über „Kontextbezogene Aufgaben“ beim Surfen Fragen zu stellen.</translation>
 <translation id="9134482777260927479">Hilfe bei den Hausaufgaben</translation>
 <translation id="9148058034647219655">Beenden</translation>
 <translation id="2792073155252170448">Mach dort weiter, wo du aufgehört hast: Brave kann deine Tabs bei jedem Neustart wiederherstellen. Wenn du diese Funktion aktivieren möchtest, gehe zu</translation>
