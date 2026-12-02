@@ -5,9 +5,12 @@
 
 substitutions:
   - description: |-
-      Add UpdateBorder() to SidePanel.
+      Add UpdateBorderInsets() to SidePanel.
 
-      The border should be updated according to header view changes.
+      The outline insets are calculated by BraveBrowserViewTabbedLayoutImpl,
+      which owns the geometry the panel has to line up with, and pushed in from
+      its layout pass. The panel folds in its own header height itself.
     add_to_public:
       class_name: SidePanel
-      code: void UpdateBorder();
+      code: |-
+        void UpdateBorderInsets(const gfx::Insets& insets);

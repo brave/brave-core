@@ -314,15 +314,9 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
       sidebar_index = *vertical_tab_strip_region_view_index;
     }
 
-    // Unretained() is safe: `this` owns `sidebar_container_view_` (added via
-    // AddChildView), so the container cannot outlive the callback target.
-    sidebar_container_view_ = AddChildViewAt(
-        std::make_unique<SidebarContainerView>(
-            browser_,
-            base::BindRepeating(
-                &BraveBrowserView::OnSidebarControlViewVisibilityChanged,
-                base::Unretained(this))),
-        sidebar_index.value_or(children().size()));
+    sidebar_container_view_ =
+        AddChildViewAt(std::make_unique<SidebarContainerView>(browser_),
+                       sidebar_index.value_or(children().size()));
 
 #if defined(USE_AURA)
     sidebar_host_view_ =
@@ -412,9 +406,6 @@ void BraveBrowserView::UpdateSideBarHorizontalAlignment() {
 
   const bool on_left = !GetProfile()->GetPrefs()->GetBoolean(
       prefs::kSidePanelHorizontalAlignment);
-
-  // Panel has different border per horizontal alignment.
-  side_panel_->UpdateBorder();
 
   sidebar_container_view_->SetSidebarOnLeft(on_left);
 
@@ -885,15 +876,6 @@ void BraveBrowserView::OnPanelVisibilityChanged() {
   }
 
   UpdateRoundedCornersUI();
-}
-
-void BraveBrowserView::OnSidebarControlViewVisibilityChanged() {
-  // The panel's content corner radii depend on whether the sidebar control view
-  // is visible (see brave::GetPanelContentsRoundedCorners()), so re-apply the
-  // border to recompute them.
-  if (side_panel_) {
-    side_panel_->UpdateBorder();
-  }
 }
 
 BraveShieldsToolbarButton* BraveBrowserView::GetPwaShieldsToolbarButton() {

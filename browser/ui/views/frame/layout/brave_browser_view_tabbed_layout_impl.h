@@ -99,6 +99,9 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // Test-only accessor for GetInfobarMargins(), which is private.
   gfx::Insets GetInfobarMarginsForTesting() const;
 
+  // Test-only accessor for CalculateSidePanelInsets(), which is private.
+  gfx::Insets CalculateSidePanelInsetsForTesting() const;
+
   // Test-only accessor for GetUpstreamVerticalTabStripWidth(), which is
   // private.
   int GetUpstreamVerticalTabStripWidthForTesting() const;
@@ -141,6 +144,17 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // corners are in use, and no margins otherwise. Zero on the side a vertical
   // tab strip abuts, as the strip pads itself from its neighbours.
   gfx::Insets GetInfobarMargins() const;
+
+  // Returns the border insets for the side panel: the margin its resize strip
+  // gets on the content-facing edge, and matching margins on the remaining
+  // edges for its 1px outline to sit in. The panel folds its own header height
+  // into these itself (see SidePanel::UpdateBorderInsets() in
+  // chromium_src/chrome/browser/ui/views/side_panel/side_panel.cc) -- the
+  // layout has no need to know the header exists.
+  gfx::Insets CalculateSidePanelInsets() const;
+
+  // Hands the side panel the insets from CalculateSidePanelInsets().
+  void UpdateSidePanelBorder();
 
   // Whether the contents area reaches the top edge of the window, which happens
   // when nothing above it (tab strip, toolbar, bookmark bar, infobar, focus
