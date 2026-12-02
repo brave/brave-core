@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
-index e17c56ca53f81bd66e541d47819a210dcb460ee5..efcdcc7c7a5873de46296a11c87c9add0d42c7c5 100644
+index 646fe27e01d5f961da900452cc33c370994e9ac8..2d516702676c94d3ccb43dd33d44b071739d350f 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
-@@ -174,6 +174,9 @@ class TabStripCollectionController : public TabContextMenuController::Delegate {
+@@ -177,6 +177,9 @@ class TabStripCollectionController : public TabContextMenuController::Delegate {
    [[nodiscard]] base::AutoReset<bool> ScopedAnimateLayout();
    bool ShouldAnimateLayout() const;
  
