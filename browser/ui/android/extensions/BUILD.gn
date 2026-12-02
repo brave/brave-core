@@ -88,6 +88,7 @@ source_set("chromium_impl") {
     "//chrome/browser/profiles:profile",
     "//content/public/browser",
     "//skia",
+    "//third_party/blink/public/common",
     "//third_party/jni_zero",
     "//ui/gfx",
     "//ui/gfx/geometry",
