@@ -15,6 +15,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/components/brave_perf_predictor/browser/perf_predictor_tab_helper.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
@@ -274,9 +275,10 @@ void BraveShieldsWebContentsObserver::RegisterProfilePrefs(
   registry->RegisterUint64Pref(prefs::kFingerprintingBlocked, 0);
 }
 
-#if BUILDFLAG(IS_ANDROID)
 void BraveShieldsWebContentsObserver::DidStartNavigation(
     NavigationHandle* navigation_handle) {
+  ShieldsSettingsOrigin::OnNavigationStarted(navigation_handle);
+#if BUILDFLAG(IS_ANDROID)
   if (!navigation_handle->IsInOutermostMainFrame()) {
     return;
   }
@@ -306,10 +308,13 @@ void BraveShieldsWebContentsObserver::DidStartNavigation(
   web_contents()->SetUserAgentOverride(ua_override,
                                        /*override_in_new_tabs=*/false);
   navigation_handle->SetIsOverridingUserAgent(true);
+#endif  // BUILDFLAG(IS_ANDROID)
 }
 
 void BraveShieldsWebContentsObserver::DidFinishNavigation(
     NavigationHandle* navigation_handle) {
+  ShieldsSettingsOrigin::OnNavigationFinished(navigation_handle);
+#if BUILDFLAG(IS_ANDROID)
   if (!ua_override_swapped_ || !navigation_handle->IsInOutermostMainFrame() ||
       !navigation_handle->HasCommitted()) {
     return;
@@ -319,11 +324,26 @@ void BraveShieldsWebContentsObserver::DidFinishNavigation(
   // overriding UA flag changes, which it doesn't between the store and a
   // desktop mode site.
   web_contents()->NotifyPreferencesChanged();
-}
 #endif  // BUILDFLAG(IS_ANDROID)
+}
+
+void BraveShieldsWebContentsObserver::DidOpenRequestedURL(
+    content::WebContents* new_contents,
+    content::RenderFrameHost* source_render_frame_host,
+    const GURL& url,
+    const content::Referrer& referrer,
+    WindowOpenDisposition disposition,
+    ui::PageTransition transition,
+    bool started_from_context_menu,
+    bool renderer_initiated) {
+  ShieldsSettingsOrigin::SetForNewWindow(new_contents,
+                                         source_render_frame_host);
+}
 
 void BraveShieldsWebContentsObserver::ReadyToCommitNavigation(
     NavigationHandle* navigation_handle) {
+  ShieldsSettingsOrigin::OnReadyToCommitNavigation(navigation_handle);
+
   // Ignore same document navigations.
   if (navigation_handle->IsSameDocument()) {
     return;
