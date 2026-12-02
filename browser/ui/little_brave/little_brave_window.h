@@ -6,9 +6,16 @@
 #ifndef BRAVE_BROWSER_UI_LITTLE_BRAVE_LITTLE_BRAVE_WINDOW_H_
 #define BRAVE_BROWSER_UI_LITTLE_BRAVE_LITTLE_BRAVE_WINDOW_H_
 
+#include "ui/gfx/geometry/rect.h"
+
 class BrowserWindowInterface;
 class GURL;
 class Profile;
+struct NavigateParams;
+
+namespace base {
+class FilePath;
+}  // namespace base
 
 namespace little_brave {
 
@@ -24,6 +31,9 @@ struct OpenParams {
   // Opens the window collapsed to just its omnibox, like a launcher, until
   // the user navigates (see LittleBraveLauncher). Used by the global hotkey.
   bool launcher = false;
+
+  // The window's bounds. Empty uses the saved Little Brave window placement.
+  gfx::Rect bounds;
 };
 
 // Opens `url` in a new Little Brave window for `profile` and shows it. An empty
@@ -39,6 +49,20 @@ BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
 // Returns the window the tab was moved to, or nullptr if nothing was moved.
 BrowserWindowInterface* PromoteToNormalWindow(
     BrowserWindowInterface* little_browser);
+
+// Reopens the page of the Little Brave window `little_browser` in a new Little
+// Brave window for the profile at `profile_path`, in the same place, and closes
+// `little_browser`. The page is loaded again, since pages can't move between
+// profiles. That profile is also used for Little Brave windows from now on.
+void ReopenInProfile(BrowserWindowInterface* little_browser,
+                     const base::FilePath& profile_path);
+
+// Navigates the Little Brave window `params->browser` to `params->url` in a new
+// tab that replaces its current one, so that the page can load in another
+// storage partition: `params->storage_partition_config` (e.g. a container), or
+// the profile's default one if unset. A navigation in the current tab can't
+// change its storage partition, and Little Brave windows only hold one tab.
+void NavigateInReplacedTab(NavigateParams* params);
 
 }  // namespace little_brave
 

@@ -28,6 +28,7 @@
 #include "brave/browser/ui/views/frame/focus_mode_top_overlay.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
+#include "brave/browser/ui/views/little_brave/little_brave_profile_button.h"
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
@@ -498,6 +499,11 @@ void BraveToolbarView::InitForLittleBrave() {
       l10n_util::GetStringUTF16(IDS_LITTLE_BRAVE_OPEN_IN_BRAVE), std::nullopt);
   open_in_brave_button_->SetTooltipText(
       l10n_util::GetStringUTF16(IDS_LITTLE_BRAVE_OPEN_IN_BRAVE_TOOLTIP));
+
+  // Switches the window to another profile, left of the app menu.
+  little_brave_profile_button_ = AddChildViewAt(
+      std::make_unique<little_brave::LittleBraveProfileButton>(browser_),
+      *GetIndexOf(app_menu_button_));
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
