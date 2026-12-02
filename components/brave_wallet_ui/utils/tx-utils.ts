@@ -20,7 +20,6 @@ import {
   NATIVE_EVM_ASSET_CONTRACT_ADDRESS,
   UNKNOWN_TOKEN_COINGECKO_ID,
 } from '../common/constants/magics'
-import { SwapExchangeProxy } from '../common/constants/registry'
 
 // utils
 import { getLocale } from '../../common/locale'
@@ -155,8 +154,6 @@ export interface ParsedTransaction
   // Swap
   isSwap?: boolean
   swapInfo?: ParsedSwapInfo
-  // sending to 0x Exchange Proxy
-  isSendingToZeroXExchangeProxy: boolean
 
   // Solana Dapp Instructions
   instructions?: TypedSolanaInstructionWithParams[]
@@ -918,7 +915,6 @@ export function getTransactionTransferredValue(
 
   // Solana
   // Filecoin Txs
-  // to.toLowerCase() === SwapExchangeProxy:
   // ETHSend
   // SolanaSystemTransfer
   // Other
@@ -1672,10 +1668,6 @@ export const getIsRevokeApprovalTx = (tx: TransactionInfo): boolean => {
 }
 
 export const isSwapTransaction = (tx: TransactionInfo) => {
-  if (getTransactionToAddress(tx).toLowerCase() === SwapExchangeProxy) {
-    return true
-  }
-
   const isTxTypeSwap = [
     BraveWallet.TransactionType.ETHSwap,
     BraveWallet.TransactionType.SolanaSwap,
@@ -1990,10 +1982,6 @@ export const parseTransactionWithoutPrices = ({
     transactionNetwork,
   })
 
-  const isSendingToZeroXExchangeProxy =
-    tx.txDataUnion.ethTxData1559?.baseData.to.toLowerCase()
-    === SwapExchangeProxy
-
   const formattedSendCurrencyTotal = getTransactionFormattedSendCurrencyTotal({
     normalizedTransferredValue,
     sourceToken,
@@ -2024,7 +2012,6 @@ export const parseTransactionWithoutPrices = ({
     isEIP1559Transaction,
     isFilecoinTransaction: isFilecoinTransaction(tx),
     isCardanoTransaction: isCardanoTransaction(tx),
-    isSendingToZeroXExchangeProxy,
     isSolanaDappTransaction: isSolanaDappTransaction(tx),
     isSolanaSPLTransaction: isSolanaSplTransaction(tx),
     isSolanaTransaction: isSolanaTransaction(tx),
