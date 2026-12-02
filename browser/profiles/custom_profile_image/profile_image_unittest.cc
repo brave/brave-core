@@ -221,6 +221,9 @@ TEST_F(CustomProfileImageTest, ReplaceSavesSelectsAndNotifies) {
   EXPECT_EQ(CountSelectedPresets(), 0u);
   EXPECT_TRUE(UsingGaiaPref());
   EXPECT_TRUE(base::PathExists(ImagePath()));
+  // Brave renames upstream's "Google Profile Picture.png".
+  EXPECT_EQ(ImagePath().BaseName(),
+            base::FilePath(FILE_PATH_LITERAL("Brave Profile Picture.png")));
   ASSERT_NO_FATAL_FAILURE(Save(SK_ColorBLUE));
   EXPECT_EQ(last_color, SK_ColorBLUE);
 }
