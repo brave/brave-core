@@ -53,9 +53,8 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
   }
 
   if (permissions::BraveWalletPermissionContext::HasRequestsInProgress(
-          rfh,
-          permissions::ContentSettingsTypeToRequestType(
-              *content_settings_type))) {
+          rfh, permissions::ContentSettingsTypeToRequestType(
+                   *content_settings_type))) {
     return false;
   }
 
