@@ -207,8 +207,17 @@ class TabManager: NSObject {
   }
 
   /// A `LocalTabID` for a regular tab. Private tabs are not synced, so they stay at 0.
-  private func syncTabID(isPrivate: Bool) -> Int32 {
-    isPrivate ? 0 : TabGroupSyncID.makeSyncTabID()
+  /// Swift unit tests abort inside `WebStateID::NewUnique`, so they use a positive stand-in.
+  @MainActor private static var nextTestSyncTabID: Int32 = 1
+
+  @MainActor private func syncTabID(isPrivate: Bool) -> Int32 {
+    guard !isPrivate else { return 0 }
+    if AppConstants.isRunningTest {
+      let id = Self.nextTestSyncTabID
+      Self.nextTestSyncTabID += 1
+      return id
+    }
+    return TabGroupSyncID.makeSyncTabID()
   }
 
   /// Tabs listed in the tab bar. The selected tab's group replaces the full list
