@@ -328,5 +328,14 @@ class ForkReportTest(unittest.TestCase):
         self.assertIn('c/d.cc', diffs[0])
 
 
+class KnownForksTest(unittest.TestCase):
+    def test_known_forks_name_files_both_trees_have(self) -> None:
+        brave = Path(__file__).resolve().parents[4]
+        for fork, original in ForkIndex.KNOWN.items():
+            with self.subTest(fork=fork):
+                self.assertTrue((brave / fork).is_file())
+                self.assertTrue((brave.parent / original).is_file())
+
+
 if __name__ == '__main__':
     unittest.main()

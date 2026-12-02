@@ -77,6 +77,12 @@ agentic_review {
     required_diff_patterns: "^\\+BASE_FEATURE\\(kWebU[Ii]\\w*"
     rules: "tools/cr/codehealth/rules/webui/flags-switching-shared-css.md"
   }
+  # A page that stops setting a flag's host attribute on its `<html>`.
+  capability_groups {
+    path_expression: "chrome/browser/resources/.*\\.html"
+    diff_patterns: "^-.*\\$i18n\\{webui\\w+\\}"
+    rules: "tools/cr/codehealth/rules/webui/flags-switching-shared-css.md"
+  }
   capability_groups {
     path_expression: "(?:chrome/browser/resources|ui/webui/resources)/.*\\.(?:css|ts)"
     overridden_by_brave: true
@@ -92,7 +98,7 @@ agentic_review {
   # Keys added to the settings `PageVisibility` interface.
   capability_groups {
     path_expression: "chrome/browser/resources/settings/page_visibility\\.ts"
-    diff_patterns: "^\\+\\s*\\w+\\?:\\s*(?:boolean|\\w+PageVisibility)\\b"
+    diff_patterns: "^\\+\\s*\\w+\\??:\\s*(?:boolean|\\w+PageVisibility)\\b"
     rules: "tools/cr/codehealth/rules/webui/new-page-visibility-keys.md"
   }
 }

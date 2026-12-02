@@ -107,13 +107,14 @@ candidates (`obsolete.py cited-bugs`).
 ### 2. Run the sweeps
 
 Each sweep targets one way Brave gets exposed, and has its rules in
-`rules/<sweep>/`. They're independent, so give each sweep to a subagent, with
-the ground rules, its rule files and their `.candidates`. An incremental range
-of a few hundred commits has short lists: sweeps can share a subagent, and a
-range that is only the `chrome/VERSION` bump needs none. For each rule, it reads
-the file, then checks the candidates as "How to check" says. Rules sharing a
-list say so ("Same as …"); read it once. A list that says "Read the whole range"
-belongs to a rule whose group asks nothing of a commit.
+`rules/<sweep>/`. They're independent, so give each sweep to a subagent with
+`model: "sonnet"`, with the ground rules, its rule files and their
+`.candidates`. An incremental range of a few hundred commits has short lists:
+sweeps can share a subagent, and a range that is only the `chrome/VERSION` bump
+needs none. For each rule, it reads the file, then checks the candidates as "How
+to check" says. Rules sharing a list say so ("Same as …"); read it once. A list
+that says "Read the whole range" belongs to a rule whose group asks nothing of a
+commit.
 
 Ask each subagent for method notes (which rules found verified items, which
 lists were noise, and any tooling problem it hit), and for the hashes of the
@@ -121,9 +122,10 @@ commits it read, one per line, to append to `$D/claimed` for step 3. Forks may
 not be allowed to write report files, so ask for the items and notes in the
 final reply as well. Don't start step 3 or write the tracker until every
 subagent has sent its final reply: a notice that it still has background work
-running is interim. Tell each subagent not to leave commands running in the
-background once it has replied, and not to start subagents of its own: a sweep
-that splits its list that way can hand back before they report, and their
+running is interim. Tell each subagent to keep its scratch files in a directory
+of its own (parallel sweeps share `$TMPDIR`), not to leave commands running in
+the background once it has replied, and not to start subagents of its own: a
+sweep that splits its list that way can hand back before they report, and their
 results never reach the review. Split a large list (the overlap list) across
 subagents yourself.
 

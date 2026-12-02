@@ -75,16 +75,16 @@ agentic_review {
   capability_groups {
     path_expression: ".*\\.(?:cc|h|mm)"
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)\\.(?:cc|h|mm)|.*/test/.*|.*/testing/.*"
-    diff_patterns: "^\\+.*IsEnabled\\(\\s*(?:\\w+::)*k[A-Z]\\w*"
-    brave_mentions: "IsEnabled\\(\\s*(?:\\w+::)*(k[A-Z]\\w*)"
+    diff_patterns: "^\\+.*IsEnabled\\(\\s*(?:\\w*::)*k[A-Z]\\w*"
+    brave_mentions: "IsEnabled\\(\\s*(?:\\w*::)*(k[A-Z]\\w*)"
     rules: "tools/cr/codehealth/rules/defaults/disabled-flag-new-consumers.md"
   }
   # Removed checks of features Brave names.
   capability_groups {
     path_expression: ".*\\.(?:cc|h|mm)"
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)\\.(?:cc|h|mm)|.*/test/.*|.*/testing/.*"
-    diff_patterns: "^-.*IsEnabled\\(\\s*(?:\\w+::)*k[A-Z]\\w*"
-    brave_mentions: "IsEnabled\\(\\s*(?:\\w+::)*(k[A-Z]\\w*)"
+    diff_patterns: "^-.*IsEnabled\\(\\s*(?:\\w*::)*k[A-Z]\\w*"
+    brave_mentions: "IsEnabled\\(\\s*(?:\\w*::)*(k[A-Z]\\w*)"
     rules: "tools/cr/codehealth/rules/defaults/pinned-features-stopped-checked.md"
   }
   # Removed features, and ORed checks, Brave names.
@@ -93,7 +93,7 @@ agentic_review {
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)\\.(?:cc|h|mm)|.*/test/.*|.*/testing/.*"
     diff_patterns: "^-\\s*BASE_FEATURE\\(\\s*k\\w+"
     diff_patterns: "^\\+.*\\|\\|.*IsEnabled\\(|^\\+.*IsEnabled\\(.*\\|\\|"
-    brave_mentions: "(?:BASE_FEATURE\\(|IsEnabled\\()\\s*(?:\\w+::)*(k[A-Z]\\w*)"
+    brave_mentions: "(?:BASE_FEATURE\\(|IsEnabled\\()\\s*(?:\\w*::)*(k[A-Z]\\w*)"
     rules: "tools/cr/codehealth/rules/defaults/superseded-flags-and-or-predicates.md"
   }
   # Blink runtime features: names, statuses and their base features.
@@ -112,8 +112,8 @@ agentic_review {
   capability_groups {
     path_expression: ".*\\.(?:cc|h|mm)"
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)\\.(?:cc|h|mm)|.*/test/.*|.*/testing/.*"
-    diff_patterns: "^-.*(?:Get(?:Boolean|Integer|String|Double|Dict|List|Value|Int64|Time|TimeDelta)|FindPreference|IsManagedPreference|Register\\w*Pref)\\(\\s*(?:\\w+::)*k[A-Z]\\w*"
-    brave_mentions: "\\(\\s*(?:\\w+::)*(k[A-Z]\\w*)"
+    diff_patterns: "^-.*(?:Get(?:Boolean|Integer|String|Double|Dict|List|Value|Int64|Time|TimeDelta)|FindPreference|IsManagedPreference|Register\\w*Pref)\\(\\s*(?:\\w*::)*k[A-Z]\\w*"
+    brave_mentions: "\\(\\s*(?:\\w*::)*(k[A-Z]\\w*)"
     rules: "tools/cr/codehealth/rules/defaults/prefs-upstream-stops-reading.md"
   }
   # New consumers of the profile predicates Brave overrides.
@@ -140,7 +140,7 @@ agentic_review {
   }
   # ID headroom.
   capability_groups {
-    path_expression: "chrome/app/chrome_command_ids\\.h|.*syncable_prefs?_(?:ids|database)\\w*\\.(?:h|cc)"
+    path_expression: "chrome/app/chrome_command_ids\\.h|.*syncable_prefs?_(?:ids|database)\\w*\\.(?:h|cc)|extensions/browser/extension_(?:event|function)_histogram_value\\.h"
     diff_patterns: "^\\+"
     rules: "tools/cr/codehealth/rules/defaults/new-enum-values-and-id-headroom.md"
   }
@@ -185,7 +185,7 @@ agentic_review {
   capability_groups {
     path_expression: ".*\\.(?:cc|mm)"
     path_expression_exclusion: ".*(?:_unittest|_browsertest|_test|_uitest|_test_util|_test_utils|_fuzzer|_perftest)(?:_(?:win|mac|linux|android|ios|posix))?\\.(?:cc|mm)|.*/test/.*|.*/testing/.*"
-    diff_patterns: "^\\+.*(?:sql::Database::Delete|DeletePathRecursively|ClearPref\\(|(?i:delete (?:the )?(?:residual|deprecated|obsolete)))"
+    diff_patterns: "^\\+.*(?:sql::Database::Delete|DeletePathRecursively|ClearPref\\(|(?i:delete (?:the )?(?:residual|deprecated|obsolete))|\\b(?:RemoveObsolete|MigrateObsolete)\\w*\\()"
     rules: "tools/cr/codehealth/rules/defaults/upstream-removes-feature-brave-keeps.md"
   }
 }
