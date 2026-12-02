@@ -9,6 +9,7 @@
 
 #include "base/bit_cast.h"
 #include "base/check.h"
+#include "base/check_is_test.h"
 #include "base/containers/extend.h"
 #include "base/containers/flat_map.h"
 #include "base/containers/span.h"
@@ -1179,6 +1180,7 @@ void PolkadotSubstrateRpc::MakePostRequestInternal(
 
 void PolkadotSubstrateRpc::SetAPIRequestHelperForTesting(
     scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory) {
+  CHECK_IS_TEST();
   api_request_helper_ = std::make_unique<api_request_helper::APIRequestHelper>(
       GetNetworkTrafficAnnotationTag(), std::move(url_loader_factory));
 }
