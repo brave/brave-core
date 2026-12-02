@@ -5,6 +5,8 @@
 
 #include "brave/browser/ui/little_brave/little_brave_prefs.h"
 
+#include <string>
+
 #include "build/build_config.h"
 #include "components/prefs/pref_registry_simple.h"
 
@@ -28,6 +30,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(kOpenExternalLinks, true);
   registry->RegisterBooleanPref(kHotkeyEnabled, true);
   registry->RegisterStringPref(kHotkey, kDefaultHotkey);
+  registry->RegisterStringPref(kProfile, std::string());
 }
 
 void RegisterProfilePrefs(PrefRegistrySimple* registry) {
