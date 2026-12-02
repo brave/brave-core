@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-index ce1c01686b3bf6d999ec266fa31f551835ace13b..5d170562772f3a24b14991e81899fec13dc11192 100644
+index 6750f2a78fa59ce669716e7b13e7df14b05b7a6e..f0d65db885921558b2c15e3850b0f72c85eaa17e 100644
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 @@ -548,6 +548,10 @@ bool OmniboxEditModel::ShouldShowCurrentPageIcon() const {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser/ui/omnibox/omnibox_next_features.cc
-index 6a59aed2a08459f8f646167a7fa05dc820316f1a..85af44606d0939b60aee622b6de0275d4e3a33d2 100644
+index 615cfe3bd74865b25b295fab583af68fd0fe73d8..b12bec572259f6d085c9743f076c1c851388ccf9 100644
 --- a/chrome/browser/ui/omnibox/omnibox_next_features.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_next_features.cc
 @@ -47,11 +47,11 @@ namespace omnibox {

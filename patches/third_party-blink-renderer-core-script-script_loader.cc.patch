@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/script/script_loader.cc b/third_party/blink/renderer/core/script/script_loader.cc
-index beda657d28891e471ea90a8f21ede89eac9087b2..46ed1cfbdd2a78eb382ada9af616f7bf85c4b2c1 100644
+index 8d018048f6ecc3c8638a8a562f13dc016ba0c644..471e97c15c7a38777d051c51e276ae52b700d9f4 100644
 --- a/third_party/blink/renderer/core/script/script_loader.cc
 +++ b/third_party/blink/renderer/core/script/script_loader.cc
-@@ -736,6 +736,7 @@ PendingScript* ScriptLoader::PrepareScript(
+@@ -748,6 +748,7 @@ PendingScript* ScriptLoader::PrepareScript(
    ScriptFetchOptions options(nonce, integrity_metadata, integrity_attr,
                               parser_state, credentials_mode, referrer_policy,
                               fetch_priority_hint, render_blocking_behavior);
