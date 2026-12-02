@@ -40,6 +40,7 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkImageInfo.h"
+#include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/image/image.h"
 
 namespace custom_profile_image {
@@ -77,6 +78,10 @@ SkBitmap Bitmap(SkColor color, int width = 16, int height = 16) {
   bitmap.allocN32Pixels(width, height);
   bitmap.eraseColor(color);
   return bitmap;
+}
+
+std::vector<uint8_t> Png(const SkBitmap& bitmap) {
+  return gfx::PNGCodec::EncodeBGRASkBitmap(bitmap, false).value();
 }
 
 SkColor IconColor(const ProfileAttributesEntry& entry) {
@@ -376,7 +381,10 @@ TEST_F(CustomProfileImageTest, ReloadShowsPresetUntilLatestImageLoads) {
   EXPECT_TRUE(IsSelected(*reopened));
 }
 
-// How the saved file is damaged before a later session reads it.
+// How the saved file is damaged before a later session reads it. Missing and
+// empty files fall back upstream. The others still start like a PNG, and
+// without Brave's read guard in ReadBitmap() would be drawn as gfx's red
+// error image.
 class CustomProfileImageUnreadableTest
     : public CustomProfileImageTest,
       public testing::WithParamInterface<std::string> {
@@ -387,8 +395,22 @@ class CustomProfileImageUnreadableTest
       ASSERT_TRUE(base::DeleteFile(ImagePath()));
       return;
     }
-    ASSERT_EQ(damage, "EmptyFile");
-    const std::vector<uint8_t> bytes;
+    std::vector<uint8_t> bytes;
+    if (damage == "NotPng") {
+      bytes = {'n', 'o', 't', ' ', 'p', 'n', 'g'};
+    } else if (damage == "Truncated") {
+      bytes = Png(Bitmap(SK_ColorRED));
+      bytes.resize(40);
+    } else if (damage == "CorruptBody") {
+      bytes = Png(Bitmap(SK_ColorRED));
+      bytes.resize(bytes.size() - 12);
+    } else if (damage == "Oversized") {
+      bytes = Png(Bitmap(SK_ColorRED, kMaxImageSide + 1, kMaxImageSide + 1));
+    } else if (damage == "NonSquare") {
+      bytes = Png(Bitmap(SK_ColorRED, 16, 8));
+    } else {
+      ASSERT_EQ(damage, "EmptyFile");
+    }
     ASSERT_TRUE(base::WriteFile(ImagePath(), bytes));
   }
 };
@@ -416,7 +438,13 @@ TEST_P(CustomProfileImageUnreadableTest, FallsBackAndCanBeReplaced) {
 
 INSTANTIATE_TEST_SUITE_P(,
                          CustomProfileImageUnreadableTest,
-                         testing::Values("MissingFile", "EmptyFile"),
+                         testing::Values("MissingFile",
+                                         "EmptyFile",
+                                         "NotPng",
+                                         "Truncated",
+                                         "CorruptBody",
+                                         "Oversized",
+                                         "NonSquare"),
                          [](const auto& info) { return info.param; });
 
 TEST_F(CustomProfileImageTest, NewProfileAtSamePathHasNoImage) {
@@ -456,6 +484,16 @@ TEST_F(CustomProfileImageTest, StoredFileHasNoMetadataChunks) {
   for (const std::string& chunk : chunks) {
     EXPECT_TRUE(chunk == "IHDR" || chunk == "IDAT" || chunk == "IEND") << chunk;
   }
+}
+
+// The damaged files are covered end to end above. These are the limits.
+TEST(CustomProfileImageUsablePictureTest, AcceptsUpToTheLimits) {
+  EXPECT_TRUE(internal::IsUsablePicture(Png(Bitmap(SK_ColorRED))));
+  EXPECT_TRUE(internal::IsUsablePicture(
+      Png(Bitmap(SK_ColorRED, kMaxImageSide, kMaxImageSide))));
+  std::vector<uint8_t> too_long = Png(Bitmap(SK_ColorRED));
+  too_long.resize(kMaxFileBytes + 1);
+  EXPECT_FALSE(internal::IsUsablePicture(too_long));
 }
 
 }  // namespace

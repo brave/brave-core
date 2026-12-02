@@ -4,6 +4,9 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include <optional>
+#include <string_view>
+
+#include "base/files/file_path.h"
 
 class ProfileAttributesEntry;
 
@@ -12,4 +15,8 @@ class ProfileAttributesEntry;
 std::optional<bool> BraveIsUsingGAIAPicture(const ProfileAttributesEntry&,
                                             bool) {
   return std::nullopt;
+}
+
+bool BraveIsUsableAvatarPicture(const base::FilePath&, std::string_view) {
+  return true;
 }

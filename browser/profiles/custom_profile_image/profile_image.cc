@@ -7,11 +7,14 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "base/feature_list.h"
+#include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
+#include "base/numerics/byte_conversions.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/uuid.h"
 #include "brave/browser/ui/webui/custom_profile_image/features.h"
@@ -19,11 +22,13 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_attributes_entry.h"
 #include "chrome/browser/profiles/profile_attributes_storage.h"
+#include "chrome/browser/profiles/profile_avatar_icon_util.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkImageInfo.h"
+#include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/image/image.h"
 
 namespace custom_profile_image {
@@ -139,10 +144,37 @@ void Select(Profile& profile, Callback callback) {
   ReplyLater(std::move(callback), Result::kSuccess);
 }
 
+namespace internal {
+
+bool IsUsablePicture(base::span<const uint8_t> bytes) {
+  static constexpr uint8_t kSignature[] = {0x89, 'P',  'N',  'G',
+                                           '\r', '\n', 0x1a, '\n'};
+  static constexpr uint8_t kHeaderChunk[] = {0, 0, 0, 13, 'I', 'H', 'D', 'R'};
+  // Not a PNG, or too large to read: an 8-byte signature followed by the
+  // IHDR chunk, whose width and height are at bytes 16-23.
+  if (bytes.size() < 24 || bytes.size() > kMaxFileBytes ||
+      bytes.first<8>() != base::span(kSignature) ||
+      bytes.subspan<8, 8>() != base::span(kHeaderChunk)) {
+    return false;
+  }
+  const uint32_t width = base::U32FromBigEndian(bytes.subspan<16, 4>());
+  const uint32_t height = base::U32FromBigEndian(bytes.subspan<20, 4>());
+  // Brave only stores square images, so reject anything else before decoding.
+  if (width == 0 || width != height ||
+      width > static_cast<uint32_t>(kMaxImageSide)) {
+    return false;
+  }
+  const SkBitmap bitmap = gfx::PNGCodec::Decode(bytes);
+  return !bitmap.isNull() && static_cast<uint32_t>(bitmap.width()) == width &&
+         static_cast<uint32_t>(bitmap.height()) == height;
+}
+
+}  // namespace internal
+
 }  // namespace custom_profile_image
 
-// Hook called from upstream profile code. Platforms without the feature get
-// the definition in custom_profile_image_disabled.cc.
+// Hooks called from upstream profile code. Platforms without the feature get
+// the definitions in custom_profile_image_disabled.cc.
 
 // Replaces ProfileAttributesEntry::IsUsingGAIAPicture(). Hides the image while
 // the feature is off, and drops upstream's preference for a GAIA picture over
@@ -153,4 +185,17 @@ std::optional<bool> BraveIsUsingGAIAPicture(const ProfileAttributesEntry& entry,
   return custom_profile_image::IsEnabled() && selected &&
          custom_profile_image::HasSavedImage(entry) &&
          !custom_profile_image::LoadFailed(entry);
+}
+
+// Runs on the storage's file sequence, before upstream wraps the bytes in an
+// image that would be decoded later on the UI thread. A file that fails here
+// is treated as missing, so the avatar falls back to the preset instead of
+// upstream's error image. Other avatar files keep upstream's behavior.
+bool BraveIsUsableAvatarPicture(const base::FilePath& image_path,
+                                std::string_view image_data) {
+  if (image_path.BaseName() != base::FilePath(profiles::kGAIAPictureFileName)) {
+    return true;
+  }
+  return custom_profile_image::internal::IsUsablePicture(
+      base::as_byte_span(image_data));
 }
