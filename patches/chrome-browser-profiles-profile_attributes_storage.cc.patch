@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/profiles/profile_attributes_storage.cc b/chrome/browser/profiles/profile_attributes_storage.cc
+index e0faf368d47b67208ba6293720fd31abf4a398bc..8083d88caa9e38bbcbb6c98546f1fd4079708be9 100644
+--- a/chrome/browser/profiles/profile_attributes_storage.cc
++++ b/chrome/browser/profiles/profile_attributes_storage.cc
+@@ -115,6 +115,9 @@ gfx::Image ReadBitmap(const base::FilePath& image_path) {
+     return gfx::Image();
+   }
+ 
++  if (!BraveIsUsableAvatarPicture(image_path, image_data)) {
++    return gfx::Image();
++  }
+   gfx::Image image = gfx::Image::CreateFrom1xPNGBytes(
+       base::MakeRefCounted<base::RefCountedString>(std::move(image_data)));
+   if (image.IsEmpty())

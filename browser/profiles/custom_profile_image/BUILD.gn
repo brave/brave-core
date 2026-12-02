@@ -31,6 +31,7 @@ source_set("custom_profile_image") {
     "//components/prefs",
     "//skia",
     "//ui/gfx",
+    "//ui/gfx/codec",
   ]
 }
 
@@ -54,6 +55,7 @@ source_set("unit_tests") {
     "//testing/gtest",
     "//ui/gfx",
     "//ui/gfx:test_support",
+    "//ui/gfx/codec",
   ]
   if (is_win) {
     sources += [ "profile_image_unittest_win.cc" ]
