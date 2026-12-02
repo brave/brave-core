@@ -290,6 +290,15 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 
+#if BUILDFLAG(IS_LINUX)
+  // Unlike Windows and Mac, Linux frame views don't observe this pref. The
+  // frame lays out its title bar when the client view's layout is invalidated.
+  pref_change_registrar_.Add(
+      brave_tabs::kVerticalTabsShowTitleOnWindow,
+      base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
+                          base::Unretained(this)));
+#endif
+
   // Only normal window (tabbed) should have sidebar.
   const bool can_have_sidebar = sidebar::CanUseSidebar(browser_);
   if (can_have_sidebar) {
@@ -378,6 +387,13 @@ void BraveBrowserView::OnPreferenceChanged(const std::string& pref_name) {
     UpdateTabSearchBubbleHost();
     return;
   }
+
+#if BUILDFLAG(IS_LINUX)
+  if (pref_name == brave_tabs::kVerticalTabsShowTitleOnWindow) {
+    InvalidateLayout();
+    return;
+  }
+#endif
 
   if (pref_name == kWebViewRoundedCorners) {
     UpdateRoundedCornersUI();
@@ -1042,6 +1058,18 @@ void BraveBrowserView::HandleBrowserWindowMouseEvent(
 
 ClientFrameElementInfo BraveBrowserView::GetFrameElementInfo() const {
   ClientFrameElementInfo info = BrowserView::GetFrameElementInfo();
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  if (VerticalTabController::From(browser())
+          ->ShouldShowWindowTitleForVerticalTabs()) {
+    // When the window title is visible with vertical tabs, the caption
+    // buttons sit in the title bar above the toolbar, so they shouldn't be
+    // sized to the toolbar. Upstream vertical tabs set this so that the caption
+    // buttons are drawn over the toolbar.
+    // See BrowserFrameViewWin::TitlebarMaximizedVisualHeight() and
+    // OpaqueBrowserFrameView::GetTopAreaHeight().
+    info.toolbar_minimum_height = 0;
+  }
+#endif
   if (VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs()) {
     // In case of Brave vertical tabs, we don't want to show the tabstrip.
     info.tabstrip_preferred_height = 0;

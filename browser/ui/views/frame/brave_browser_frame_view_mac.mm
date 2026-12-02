@@ -26,6 +26,7 @@
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/common/pref_names.h"
 #include "ui/base/hit_test.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/outsets_f.h"
@@ -41,10 +42,16 @@ BraveBrowserFrameViewMac::BraveBrowserFrameViewMac(
   frame_graphic_ =
       std::make_unique<BraveWindowFrameGraphic>(browser->GetProfile());
 
-  if (VerticalTabController::From(browser)->SupportsBraveVerticalTabs()) {
+  if (VerticalTabController::From(browser)->SupportsBraveVerticalTabs() ||
+      tabs::IsUpstreamVerticalTabsForceEnabled()) {
     auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
     show_vertical_tabs_.Init(
         brave_tabs::kVerticalTabsEnabled, prefs,
+        base::BindRepeating(
+            &BraveBrowserFrameViewMac::UpdateWindowTitleAndControls,
+            base::Unretained(this)));
+    show_upstream_vertical_tabs_.Init(
+        prefs::kVerticalTabsEnabled, prefs,
         base::BindRepeating(
             &BraveBrowserFrameViewMac::UpdateWindowTitleAndControls,
             base::Unretained(this)));
@@ -107,16 +114,22 @@ void BraveBrowserFrameViewMac::OnPaint(gfx::Canvas* canvas) {
 }
 
 int BraveBrowserFrameViewMac::GetTopInset(bool restored) const {
+  constexpr int kMinimumTopInsetForTitleBar = 30;
   if (VerticalTabController::From(GetBrowserView()->browser())
           ->ShouldShowBraveVerticalTabs()) {
     if (ShouldShowWindowTitleForVerticalTabs()) {
       // Set minimum top inset to show caption buttons on frame.
-      return 30;
+      return kMinimumTopInsetForTitleBar;
     }
 
     // Bypassing BrowserFrameViewMac's implementation so that we don't have any
     // inset when hiding title bar.
     return 0;
+  }
+
+  if (ShouldShowWindowTitleForVerticalTabs()) {
+    // Upstream vertical tabs: only reserve the title bar area.
+    return kMinimumTopInsetForTitleBar;
   }
 
   if (!tabs::HorizontalTabsUpdateEnabled()) {
@@ -273,6 +286,11 @@ void BraveBrowserFrameViewMac::OnThemeChanged() {
 
 void BraveBrowserFrameViewMac::UpdateWindowTitleAndControls() {
   UpdateWindowTitleVisibility();
+
+  // Client view bounds depend on whether the window title is visible (see
+  // GetBoundsForClientView()), so re-layout the frame to secure/release the
+  // title bar area immediately instead of waiting for the next resize.
+  InvalidateLayout();
 
   // In case title visibility wasn't changed and only vertical tab strip enabled
   // state changed, we should reset controls positions manually.

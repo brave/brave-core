@@ -485,18 +485,27 @@ void BraveBrowserViewTabbedLayoutImpl::UpdateVerticalTabStripCorners(
         leading ? CornerOrientation::kBottomLeading
                 : CornerOrientation::kBottomTrailing);
   }
+  // When the window title bar is shown, the strip sits below it rather than at
+  // the window's top edge, so its top corner shouldn't follow the window's
+  // rounded corner. Otherwise, the frame shows through the cut-out.
+  const bool show_title = delegate().ShouldShowWindowTitleForVerticalTabs();
+  auto* const vertical_tabs_background =
+      views()
+          .vertical_tab_strip_region_view->background()
+          ->AsA<CustomCornersBackground>();
   if (!leading) {
-    auto* const vertical_tabs_background =
-        views()
-            .vertical_tab_strip_region_view->background()
-            ->AsA<CustomCornersBackground>();
     CustomCornersBackground::Corners corners;
-    if (params.trailing_exclusion.IsEmpty()) {
+    if (!show_title && params.trailing_exclusion.IsEmpty()) {
       corners[CornerOrientation::kTopTrailing] =
           vertical_tabs_background->GetWindowCorner(/*upper=*/true);
     }
     corners[CornerOrientation::kBottomTrailing] =
         vertical_tabs_background->GetWindowCorner(/*upper=*/false);
+    vertical_tabs_background->SetCorners(corners);
+  } else if (show_title) {
+    CustomCornersBackground::Corners corners =
+        vertical_tabs_background->GetCorners();
+    corners[CornerOrientation::kTopLeading] = {};
     vertical_tabs_background->SetCorners(corners);
   }
 }

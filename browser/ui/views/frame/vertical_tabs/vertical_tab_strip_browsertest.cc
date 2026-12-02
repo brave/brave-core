@@ -57,6 +57,7 @@
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/custom_corners_background.h"
 #include "chrome/browser/ui/views/frame/custom_floating_corner.h"
 #include "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
@@ -2654,6 +2655,47 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, ShowScrollBarPref) {
   }
 }
 
+// The "Show title bar" pref is shared with upstream vertical tabs; it only
+// reserves the window title bar area.
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, ShowTitleOnWindowPref) {
+  state_controller()->SetVerticalTabsEnabled(true);
+  ASSERT_TRUE(state_controller()->ShouldDisplayVerticalTabs());
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  auto* vtc = VerticalTabController::From(browser());
+  ASSERT_FALSE(vtc->ShouldShowBraveVerticalTabs());
+
+  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, true);
+  EXPECT_TRUE(vtc->ShouldShowWindowTitleForVerticalTabs());
+  EXPECT_TRUE(browser_view->ShouldShowWindowTitle());
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+  auto* widget = browser_view->GetWidget();
+  auto* frame_view = browser_view->browser_widget()->GetFrameView();
+  const int top_inset_with_title = frame_view->GetTopInset(false);
+  EXPECT_GT(top_inset_with_title, 0);
+  // The title bar area should be secured without resizing the window.
+  views::test::RunScheduledLayout(widget);
+  EXPECT_EQ(top_inset_with_title, widget->client_view()->y());
+#endif
+
+  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+  EXPECT_FALSE(vtc->ShouldShowWindowTitleForVerticalTabs());
+  EXPECT_FALSE(browser_view->ShouldShowWindowTitle());
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+  EXPECT_LT(frame_view->GetTopInset(false), top_inset_with_title);
+  views::test::RunScheduledLayout(widget);
+  EXPECT_EQ(frame_view->GetTopInset(false), widget->client_view()->y());
+#endif
+#if BUILDFLAG(IS_MAC)
+  EXPECT_EQ(frame_view->GetTopInset(false), 0);
+#endif
+
+  // Horizontal tabs never show the title area.
+  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, true);
+  state_controller()->SetVerticalTabsEnabled(false);
+  EXPECT_FALSE(vtc->ShouldShowWindowTitleForVerticalTabs());
+}
+
 // Tests for the "Left/Right" position setting of upstream vertical tabs.
 class UpstreamVerticalTabsPositionTest : public UpstreamVerticalTabsTest {
  public:
@@ -2732,6 +2774,65 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsPositionTest, PositionFollowsPref) {
   EXPECT_EQ(0, region->bounds().x());
   EXPECT_GE(contents->bounds().x(), region->bounds().right());
   ExpectFloatingCornersAreOnTrailingSide(/*trailing=*/false);
+}
+
+// With the window title bar shown, the strip sits below the title bar, so its
+// top corner should be filled instead of following the window's rounded corner.
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsPositionTest,
+                       TopCornerIsSquareWithWindowTitle) {
+  auto* region = region_view();
+  ASSERT_TRUE(region);
+  auto* background = region->background()->AsA<CustomCornersBackground>();
+  ASSERT_TRUE(background);
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+
+  auto top_corner_type = [&](bool on_right) {
+    return background
+        ->GetCorners()[on_right ? CornerOrientation::kTopTrailing
+                                : CornerOrientation::kTopLeading]
+        .type;
+  };
+
+  for (const bool on_right : {false, true}) {
+    SCOPED_TRACE(on_right ? "right" : "left");
+    SetOnRight(on_right);
+
+    prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, true);
+    LayoutNow();
+    EXPECT_EQ(CustomCornersBackground::CornerType::kSquare,
+              top_corner_type(on_right));
+
+    // The floating top corner should fill the corner between the strip and the
+    // toolbar on the strip's content-facing side.
+    CustomFloatingCorner* top_corner = nullptr;
+    for (views::View* child : brave_browser_view()->children()) {
+      auto* corner = views::AsViewClass<CustomFloatingCorner>(child);
+      if (corner && (corner->orientation_for_testing() ==
+                         CornerOrientation::kTopLeading ||
+                     corner->orientation_for_testing() ==
+                         CornerOrientation::kTopTrailing)) {
+        top_corner = corner;
+      }
+    }
+    ASSERT_TRUE(top_corner);
+    EXPECT_TRUE(top_corner->GetVisible());
+    EXPECT_FALSE(top_corner->bounds().IsEmpty());
+    EXPECT_EQ(region->bounds().y(), top_corner->bounds().y());
+    if (on_right) {
+      EXPECT_LT(top_corner->bounds().x(), region->bounds().x());
+    } else {
+      EXPECT_GT(top_corner->bounds().right(), region->bounds().right());
+    }
+
+    prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+    LayoutNow();
+    // Without the title bar, the strip is at the window's top edge. Note that
+    // a trailing strip below trailing caption buttons stays square.
+    if (!on_right) {
+      EXPECT_EQ(background->GetWindowCorner(/*upper=*/true).type,
+                top_corner_type(on_right));
+    }
+  }
 }
 
 // When the strip on the right is expanded on hover, it floats over the toolbar.
