@@ -46,6 +46,7 @@
 #include "brave/ios/browser/serp_metrics/serp_metrics_tab_helper.h"
 #include "brave/ios/browser/ui/web_view/features.h"
 #include "brave/ios/browser/ui/webui/brave_wallet/wallet_page_handler_bridge_holder.h"
+#include "brave/ios/browser/web/error_pages/brave_interstitial_error.h"
 #include "brave/ios/browser/web/force_paste/force_paste_javascript_feature.h"
 #include "brave/ios/browser/web/logins/logins_tab_helper.h"
 #include "brave/ios/browser/web/logins/logins_tab_helper_bridge.h"
@@ -133,6 +134,18 @@
 namespace {
 ResetConfigurationCallback gDidResetConfigurationCallback;
 
+web::WebStatePolicyDecider::PolicyDecision CancelDecision(
+    BraveNavigationInterstitial interstitial) {
+  switch (interstitial) {
+    case BraveNavigationInterstitialNone:
+      return web::WebStatePolicyDecider::PolicyDecision::Cancel();
+    case BraveNavigationInterstitialDomainBlock:
+      return brave_error_pages::CreateInterstitialErrorDecision(
+          brave_error_pages::InterstitialType::kDomainBlock);
+  }
+  return web::WebStatePolicyDecider::PolicyDecision::Cancel();
+}
+
 class BraveWebViewWebStatePolicyDecider : public web::WebStatePolicyDecider {
  public:
   BraveWebViewWebStatePolicyDecider(web::WebState* web_state,
@@ -158,12 +171,12 @@ class BraveWebViewWebStatePolicyDecider : public web::WebStatePolicyDecider {
       [delegate webView:web_view_
           decidePolicyForBraveNavigationAction:navigationAction
                                decisionHandler:^(
-                                   CWVNavigationActionPolicy policy) {
+                                   CWVNavigationActionPolicy policy,
+                                   BraveNavigationInterstitial interstitial) {
                                  switch (policy) {
                                    case CWVNavigationActionPolicyCancel:
                                      std::move(block_callback)
-                                         .Run(web::WebStatePolicyDecider::
-                                                  PolicyDecision::Cancel());
+                                         .Run(CancelDecision(interstitial));
                                      break;
                                    case CWVNavigationActionPolicyAllow:
                                      std::move(block_callback)

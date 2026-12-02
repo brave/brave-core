@@ -47,6 +47,12 @@ NS_ASSUME_NONNULL_BEGIN
 typedef void (^ResetConfigurationCallback)(id<ProfileBridge>,
                                            WKWebViewConfiguration*);
 
+/// A Brave interstitial to display in place of a cancelled navigation.
+typedef NS_ENUM(NSInteger, BraveNavigationInterstitial) {
+  BraveNavigationInterstitialNone = 0,
+  BraveNavigationInterstitialDomainBlock,
+} NS_SWIFT_NAME(BraveNavigationInterstitial);
+
 CWV_EXPORT
 @interface BraveNavigationAction : CWVNavigationAction
 /// YES if the navigation target frame is the main frame.
@@ -96,11 +102,15 @@ CWV_EXPORT
 - (void)webViewDidRedirectNavigation:(CWVWebView*)webView;
 // An alternative to -[id<CWVNavigationDelegate>
 // webView:decidePolicyForNavigationAction:decisionHandler:] which provides
-// additional request info found in WebPolicyDecider
+// additional request info found in WebPolicyDecider. Passing an interstitial
+// other than `BraveNavigationInterstitialNone` with
+// `CWVNavigationActionPolicyCancel` displays that interstitial as an error page
+// for the navigation's URL.
 - (void)webView:(CWVWebView*)webView
     decidePolicyForBraveNavigationAction:
         (BraveNavigationAction*)navigationAction
-                         decisionHandler:(void (^)(CWVNavigationActionPolicy))
+                         decisionHandler:(void (^)(CWVNavigationActionPolicy,
+                                                   BraveNavigationInterstitial))
                                              decisionHandler;
 /// Noifies the delegate that a navigation did commit on the same document
 /// (reference fragment navigations, pushState/replaceState, same document
