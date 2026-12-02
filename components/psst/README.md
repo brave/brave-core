@@ -2,6 +2,11 @@
 
 The feature helps tweak privacy settings on popular websites.
 
+The feature is gated by the `psst::features::kEnablePsst` flag, which is
+disabled by default. PSST never runs in off-the-record profiles (private and
+Tor windows): not only the diagnostics logging, but the whole flow (rule
+matching, script injection, data storage) is skipped there.
+
 ## Spec
 
 https://docs.google.com/document/d/1ccnBWBV_KkknZpZYxcOXTwtfIiaSzeLS5dMd08N2pbs/edit?tab=t.0
@@ -107,6 +112,31 @@ callback` - callback function that handles the script result once it executes;
 The `PsstTabWebContentsObserver::OnScriptTimeout` is special timeout handler,
 which stops the other script execution result handlers by calling the
 `page_weak_factory_.InvalidateWeakPtrs();`
+
+# User Controls & Persistence
+
+The browser remembers per-site PSST state in the `BRAVE_PSST` website setting
+(`HostContentSettingsMap`), managed by `PsstSettingsService` and keyed by
+origin - and, for consent decisions, by the `user_id` returned by the user
+script:
+
+- `consent_status` (`kAsk`/`kAllow`/`kBlock`), the `script_version` the user
+  consented to, and the `uids_to_perform` selected in the consent dialog;
+- per-site infobar counters (shown / declined / "review suggestions").
+
+Profile-level prefs (`components/psst/core/browser/pref_names.h`):
+`brave.psst.settings.enable_psst` is the global user toggle, and
+`brave.psst.settings.infobar_last_dismissed_time` records the last time the
+infobar was dismissed - that suppresses the infobar for every site for the
+next 30 days.
+
+The PSST omnibar page-action icon provides the user controls: its context menu
+offers "don't show for this site" (persists `kBlock` for the origin, cancels
+any in-flight flow and hides the UI) and turning the whole feature off
+(`enable_psst` set to false).
+
+All PSST data is removed when the user deletes browsing data at
+`brave://settings/clearBrowserData`.
 
 # PSST CRX Component
 
@@ -343,3 +373,19 @@ That directory holds two separate apps: the consent dialog above
 diagnostics page (`psst_internals.tsx` + `internals/`), which renders the log
 timeline described under [Script logging](#script-logging). The script side of
 that API is installed by `components/psst/renderer/`.
+
+# PSST Error Reporting
+
+Tasks that fail (a `PolicyTask` with `error_description` in the policy script
+result) are accumulated for the current dialog session by
+`PsstUiDelegateImpl::RecordFailedTasks`; the set is deduplicated by `uid`. The
+consent dialog then offers the user a way to report the failures. The report
+travels as:
+
+`ReportFailedContent` (dialog mojom call,
+`browser/ui/webui/psst/brave_psst_dialog_handler.cc`) ->
+`PsstUiDelegateImpl::SubmitPsstErrorsReport` ->
+`PsstReporterService::SubmitPsstErrorsReport` (attaches the installed PSST
+component version and the release channel) -> `PsstErrorReportUploader` POSTs
+the JSON report to `BUILDFLAG(PSST_REPORT_ENDPOINT)` (buildflag
+`psst_report_api_endpoint`, see `components/psst/buildflags/buildflags.gni`).
