@@ -47,6 +47,19 @@ Deviations from the plan:
   under Get started only show while it is on.
 - **Linux hotkey.** On the XDG global shortcuts portal, the hotkey is offered
   through `GlobalAcceleratorListener::OnCommandsChanged()`.
+- **Profile switcher (spec §3.9).** `LittleBraveProfileButton`
+  (`//brave/browser/ui/views/little_brave`) subclasses
+  `BraveAvatarToolbarButton` and is added by `BraveToolbarView` right before the
+  app menu; it isn't the toolbar's `avatar_`, which stays unset. Its menu calls
+  `ReopenInProfile()`, which opens the page in a new Little Brave window at the
+  same bounds and stores the profile in `brave.little_brave.profile`.
+  `LoadProfileForLittleBrave()` resolves that profile, falling back to the
+  previous choice, for external links (Windows and macOS) and the hotkey. It
+  holds a `ScopedKeepAlive` while the profile loads.
+- **Traffic Control (spec §3.10).** `TrafficControlApplier` calls
+  `NavigateInReplacedTab()` for Little Brave windows: it creates the tab's new
+  WebContents in the target storage partition, adds it, navigates it, then
+  closes the old tab, so the window always keeps a tab.
 
 ## Phase 0 — Spikes (de-risk before coding)
 

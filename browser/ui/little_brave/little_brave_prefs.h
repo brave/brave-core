@@ -25,6 +25,11 @@ inline constexpr char kHotkeyEnabled[] = "brave.little_brave.hotkey_enabled";
 // (see //brave/components/commands/common/accelerator_parsing.h).
 inline constexpr char kHotkey[] = "brave.little_brave.hotkey";
 
+// Local state: the directory name (within the user data directory) of the
+// profile Little Brave windows open in, picked from the profile button of a
+// Little Brave window. Empty to use the last used profile.
+inline constexpr char kProfile[] = "brave.little_brave.profile";
+
 // Profile: the saved size and position of Little Brave windows. Must match
 // the window name used for TYPE_LITTLE in chrome/browser/ui/
 // browser_window_state.cc.

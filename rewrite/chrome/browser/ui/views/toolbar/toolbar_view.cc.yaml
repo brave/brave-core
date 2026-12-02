@@ -74,7 +74,10 @@ substitutions:
         '!features::IsWebUISplitTabsButtonEnabled() &&
         !IsLittleBraveWindow(browser_)'
 
-  - description: "Don't create the profile button in Little Brave windows."
+  - description: |-
+      Don't create the profile button in Little Brave windows.
+
+      BraveToolbarView adds a profile switcher of its own to them instead.
     regex:
       pattern: '!features::IsWebUIAvatarButtonEnabled()'
       replace:

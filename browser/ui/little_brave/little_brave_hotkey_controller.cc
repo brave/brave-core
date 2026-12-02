@@ -5,12 +5,14 @@
 
 #include "brave/browser/ui/little_brave/little_brave_hotkey_controller.h"
 
+#include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/no_destructor.h"
 #include "brave/browser/ui/little_brave/little_brave_features.h"
 #include "brave/browser/ui/little_brave/little_brave_launcher.h"
 #include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/little_brave/little_brave_profile.h"
 #include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "brave/browser/ui/little_brave/little_brave_window.h"
 #include "brave/components/commands/common/accelerator_parsing.h"
@@ -73,19 +75,20 @@ void OpenLittleBraveFromHotkey() {
     launcher->Activate();
     return;
   }
+  // Unless a profile was picked for Little Brave, use the one of the last
+  // active window, or else the last used one.
+  base::FilePath fallback_path;
   if (BrowserWindowInterface* browser =
           GlobalBrowserCollection::GetInstance()->GetLastActiveBrowser()) {
-    OpenForProfile(browser->GetProfile());
+    fallback_path = browser->GetProfile()->GetOriginalProfile()->GetPath();
+  } else if (ProfileManager* profile_manager =
+                 g_browser_process->profile_manager()) {
+    fallback_path = profile_manager->GetLastUsedProfileDir();
+  } else {
     return;
   }
   // Runs right away if the profile is already loaded.
-  ProfileManager* profile_manager = g_browser_process->profile_manager();
-  if (!profile_manager) {
-    return;
-  }
-  profile_manager->LoadProfileByPath(profile_manager->GetLastUsedProfileDir(),
-                                     /*incognito=*/false,
-                                     base::BindOnce(&OpenForProfile));
+  LoadProfileForLittleBrave(fallback_path, base::BindOnce(&OpenForProfile));
 }
 
 // static

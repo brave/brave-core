@@ -8,8 +8,11 @@
 #include <utility>
 
 #include "base/command_line.h"
+#include "base/files/file_path.h"
+#include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/no_destructor.h"
+#include "brave/browser/ui/little_brave/little_brave_profile.h"
 #include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "brave/browser/ui/little_brave/little_brave_window.h"
 #include "build/build_config.h"
@@ -41,6 +44,26 @@ void OpenExternalUrlInNormalWindow(Profile* profile, const GURL& url) {
   params.window_action = NavigateParams::WindowAction::kShowWindow;
   params.initiator_origin = url::Origin();
   Navigate(&params);
+}
+
+// Opens `urls` from another app in Little Brave windows for `profile`, or in a
+// normal window if `profile` can't host Little Brave.
+void OpenExternalUrlsInLoadedProfile(const std::vector<GURL>& urls,
+                                     Profile* profile) {
+  if (!profile) {
+    return;
+  }
+  if (!CanOpenLittleBrowserForProfile(profile)) {
+    for (const GURL& url : urls) {
+      OpenExternalUrlInNormalWindow(profile, url);
+    }
+    return;
+  }
+  for (const GURL& url : urls) {
+    if (!OpenLittleBrowser(profile, url, {.is_external_launch = true})) {
+      OpenExternalUrlInNormalWindow(profile, url);
+    }
+  }
 }
 
 #if BUILDFLAG(IS_MAC)
@@ -77,6 +100,14 @@ bool MaybeOpenCommandLineUrlInLittleBrave(
     return false;
   }
 
+  // A profile picked from a Little Brave window may still have to load. If it
+  // can't, the link opens for `profile` instead.
+  const base::FilePath chosen_profile_path = GetChosenProfilePath();
+  if (!chosen_profile_path.empty() &&
+      chosen_profile_path != profile->GetPath()) {
+    OpenExternalUrlsInLittleBrave(profile, {url});
+    return true;
+  }
   return OpenLittleBrowser(profile, url, {.is_external_launch = true}) !=
          nullptr;
 #else
@@ -108,17 +139,9 @@ void OpenExternalUrlsInLittleBrave(Profile* profile,
   if (profile->IsOffTheRecord()) {
     profile = profile->GetOriginalProfile();
   }
-  if (!CanOpenLittleBrowserForProfile(profile)) {
-    for (const GURL& url : urls) {
-      OpenExternalUrlInNormalWindow(profile, url);
-    }
-    return;
-  }
-  for (const GURL& url : urls) {
-    if (!OpenLittleBrowser(profile, url, {.is_external_launch = true})) {
-      OpenExternalUrlInNormalWindow(profile, url);
-    }
-  }
+  LoadProfileForLittleBrave(
+      profile->GetPath(),
+      base::BindOnce(&OpenExternalUrlsInLoadedProfile, urls));
 }
 
 #if BUILDFLAG(IS_MAC)

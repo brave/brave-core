@@ -14,15 +14,19 @@
 #include "brave/browser/ui/little_brave/little_brave_hotkey_controller.h"
 #include "brave/browser/ui/little_brave/little_brave_launcher.h"
 #include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/little_brave/little_brave_profile.h"
 #include "brave/browser/ui/little_brave/little_brave_startup.h"
 #include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "brave/browser/ui/little_brave/little_brave_window.h"
 #include "brave/browser/ui/toolbar/brave_app_menu_model.h"
+#include "brave/browser/ui/views/little_brave/little_brave_profile_button.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profile_manager.h"
+#include "chrome/browser/profiles/profile_test_util.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
@@ -70,6 +74,25 @@ BrowserWindowInterface* FindLittleBrowser() {
         return true;
       });
   return little;
+}
+
+int CountLittleBrowsersForProfile(Profile* profile) {
+  int count = 0;
+  GlobalBrowserCollection::GetInstance()->ForEach(
+      [profile, &count](BrowserWindowInterface* browser) {
+        if (IsLittleBrowser(browser) && browser->GetProfile() == profile &&
+            !browser->IsDeleteScheduled()) {
+          ++count;
+        }
+        return true;
+      });
+  return count;
+}
+
+Profile* CreateSecondProfile() {
+  ProfileManager* profile_manager = g_browser_process->profile_manager();
+  return &profiles::testing::CreateProfileSync(
+      profile_manager, profile_manager->GenerateNextProfileDirectoryPath());
 }
 
 }  // namespace
@@ -377,6 +400,55 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
   BrowserWindowInterface* little = FindLittleBrowser();
   ASSERT_TRUE(little);
   EXPECT_EQ(browser()->GetProfile(), little->GetProfile());
+}
+
+IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+                       ProfileButtonShowsWithMultipleProfiles) {
+  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(little);
+
+  auto* toolbar = views::AsViewClass<BraveToolbarView>(
+      BrowserView::GetBrowserViewForBrowser(little)->toolbar());
+  LittleBraveProfileButton* button = toolbar->little_brave_profile_button();
+  ASSERT_TRUE(button);
+  // Right before the app menu.
+  EXPECT_EQ(*toolbar->GetIndexOf(button) + 1,
+            *toolbar->GetIndexOf(toolbar->app_menu_button()));
+  // There is nothing to switch to with a single profile.
+  EXPECT_FALSE(button->GetVisible());
+
+  CreateSecondProfile();
+  EXPECT_TRUE(button->GetVisible());
+
+  auto* normal_toolbar = views::AsViewClass<BraveToolbarView>(
+      BrowserView::GetBrowserViewForBrowser(browser())->toolbar());
+  EXPECT_FALSE(normal_toolbar->little_brave_profile_button());
+}
+
+IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+                       SwitchingProfileReopensPageAndIsRemembered) {
+  Profile* second_profile = CreateSecondProfile();
+  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(little);
+  EXPECT_TRUE(GetChosenProfilePath().empty());
+
+  ReopenInProfile(little, second_profile->GetPath());
+  ui_test_utils::WaitForBrowserToClose(little);
+
+  BrowserWindowInterface* reopened = FindLittleBrowser();
+  ASSERT_TRUE(reopened);
+  EXPECT_EQ(second_profile, reopened->GetProfile());
+  EXPECT_EQ(
+      GetTestUrl(),
+      reopened->GetTabStripModel()->GetActiveWebContents()->GetVisibleURL());
+  EXPECT_EQ(second_profile->GetPath(), GetChosenProfilePath());
+
+  // Links from other apps and the hotkey now open in the picked profile.
+  OpenExternalUrlsInLittleBrave(browser()->GetProfile(), {GetTestUrl()});
+  EXPECT_EQ(2, CountLittleBrowsersForProfile(second_profile));
+  OpenLittleBraveFromHotkey();
+  EXPECT_EQ(3, CountLittleBrowsersForProfile(second_profile));
+  EXPECT_EQ(0, CountLittleBrowsersForProfile(browser()->GetProfile()));
 }
 
 #if BUILDFLAG(IS_WIN)

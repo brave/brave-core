@@ -11,21 +11,29 @@ source_set("little_brave") {
   sources = [
     "little_brave_launcher_controller.cc",
     "little_brave_launcher_controller.h",
+    "little_brave_profile_button.cc",
+    "little_brave_profile_button.h",
   ]
 
   public_deps = [
     "//base",
     "//brave/browser/ui/little_brave",
+    "//brave/browser/ui/views/profiles",
+    "//chrome/browser/profiles:profile_util",
+    "//chrome/browser/ui/views/profiles:avatar_toolbar_button",
     "//content/public/browser",
     "//ui/base",
     "//ui/gfx/geometry",
+    "//ui/menus",
     "//ui/views",
   ]
 
   # Uses BraveToolbarView from //brave/browser/ui, which lists this target in
   # brave_ui_allow_circular_includes_from.
   deps = [
+    "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles:profile_manager",
     "//chrome/browser/ui:browser_commands",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/omnibox",

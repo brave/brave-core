@@ -36,6 +36,10 @@ class TabStripComboButton;
 class ToolbarButton;
 class WalletButton;
 
+namespace little_brave {
+class LittleBraveProfileButton;
+}  // namespace little_brave
+
 class BraveToolbarView : public ToolbarView,
                          public ProfileAttributesStorage::Observer {
   METADATA_HEADER(BraveToolbarView, ToolbarView)
@@ -58,6 +62,9 @@ class BraveToolbarView : public ToolbarView,
   }
   TabStripComboButton* combo_button() const { return combo_button_; }
   ToolbarButton* open_in_brave_button() const { return open_in_brave_button_; }
+  little_brave::LittleBraveProfileButton* little_brave_profile_button() const {
+    return little_brave_profile_button_;
+  }
 #if BUILDFLAG(ENABLE_AI_CHAT)
   AIChatButton* ai_chat_button() const { return ai_chat_button_; }
 #endif
@@ -153,6 +160,8 @@ class BraveToolbarView : public ToolbarView,
 
   raw_ptr<ScreenshotButton> screenshot_button_ = nullptr;
   raw_ptr<ToolbarButton> open_in_brave_button_ = nullptr;
+  raw_ptr<little_brave::LittleBraveProfileButton> little_brave_profile_button_ =
+      nullptr;
   BooleanPrefMember show_screenshot_button_;
 
   BooleanPrefMember show_wallet_button_;

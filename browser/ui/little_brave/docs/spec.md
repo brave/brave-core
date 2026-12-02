@@ -45,7 +45,8 @@ Non-goals (v1)
 | Link from another app | Yes   | Yes     | No (v1)                      |
 | Global hotkey         | Yes   | Yes     | Yes (XDG portal; may prompt) |
 
-- The profile used is the same one external links use today (last used). Little
+- The profile used is the one picked from the profile button (§3.9). Until one
+  is picked, it is the same one external links use today (last used). Little
   Brave never opens in Private, Tor or Guest windows.
 - Links that a web app's protocol or file handler claims keep their current
   behavior, and so do anything other than `http(s)` links (e.g. files).
@@ -77,6 +78,7 @@ Non-goals (v1)
 | Bookmark bar                                                     | No                                        |
 | Toolbar: Back, Forward, Reload                                   | Yes                                       |
 | Toolbar: Home, split-tab, tab-search, avatar, side-panel button  | No                                        |
+| Profile switcher (left of the app menu, 2+ profiles)             | Yes (§3.9)                                |
 | Omnibox (editable, suggestions)                                  | Yes; Alt/Cmd+Enter opens in normal window |
 | Location-bar Shields + Rewards                                   | Yes                                       |
 | Extensions toolbar + pinned actions                              | Yes                                       |
@@ -86,6 +88,7 @@ Non-goals (v1)
 | Sidebar / side panel (Leo, Playlist, Reading list…)              | No                                        |
 | Split view, workspaces, focus mode, shared pinned tabs           | No                                        |
 | Page actions (Speedreader, Wayback, Containers, PSST, Tor onion) | Yes (unchanged)                           |
+| Traffic Control container rules                                  | Yes, in place (§3.10)                     |
 | Find, zoom, print, save page, devtools, Shields shortcuts        | Yes                                       |
 | New tab / Ctrl+T / Cmd+T                                         | Opens in the normal window                |
 | Links with a new-tab/new-window disposition                      | Open in the normal window                 |
@@ -207,6 +210,30 @@ Showing that in settings is a follow-up.
     platforms), with the shortcut shown.
 - Customizing the shortcut in Get started: stretch goal.
 
+### 3.9 Profile switcher
+
+- A profile button sits right before the app menu. It shows the window's profile
+  like the regular profile button, and only while there are two or more profiles
+  (not counting omitted or locked ones).
+- Clicking it opens a list of the profiles, with a check next to the window's.
+- Picking another profile reopens the page in a Little Brave window for that
+  profile, in the same place, and closes the current window. The page loads
+  again, since pages (cookies, logins) can't move between profiles.
+- The picked profile is remembered: links from other apps and the hotkey open
+  Little Brave in it from then on. If it is deleted or can't load, Little Brave
+  falls back to the profile it would have used otherwise.
+
+### 3.10 Containers and Traffic Control
+
+- A Traffic Control rule that sends a site to a container (or a temporary
+  container, or out of one) applies in Little Brave windows too. Instead of
+  opening the page in a normal window, the page reloads in its container inside
+  the same Little Brave window, which keeps its single tab.
+- The location bar shows the container chip, as in normal windows.
+- "Open in Brave" moves the page with its container.
+- Moving the page into a container replaces the window's tab, so its
+  back/forward history starts over.
+
 ## 4. Gating
 
 - `base::Feature kLittleBrave` (default disabled), exposed in brave://flags as
@@ -216,6 +243,8 @@ Showing that in settings is a follow-up.
   - `brave.little_brave.open_external_links` (bool)
   - `brave.little_brave.hotkey_enabled` (bool)
   - `brave.little_brave.hotkey` (string accelerator)
+  - `brave.little_brave.profile` (string, the profile picked from the profile
+    button, as its directory name)
 - Profile pref: `brave.little_brave.window_placement` (dict, the saved Little
   Brave window size and position)
 - Policy: none in v1. The feature is off whenever `kLittleBrave` is disabled.
