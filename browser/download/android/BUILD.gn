@@ -41,6 +41,7 @@ android_library("javatests") {
   deps = [
     "//base:base_java",
     "//base:base_java_test_support",
+    "//brave/browser/image_metadata_stripper/android:javatests",
     "//chrome/android:chrome_java",
     "//chrome/browser/download/android:java",
     "//chrome/browser/flags:java",
@@ -51,11 +52,13 @@ android_library("javatests") {
     "//chrome/test/android:chrome_java_transit",
     "//components/download/internal/common:internal_java",
     "//components/offline_items_collection/core:core_java",
+    "//content/public/android:content_java",
     "//content/public/test/android:content_java_test_support",
     "//net/android:net_java_test_support",
     "//third_party/androidx:androidx_test_runner_java",
     "//third_party/junit",
     "//ui/android:ui_no_recycler_view_java",
+    "//ui/android:ui_utils_java",
   ]
 
   # Served by the EmbeddedTestServer and read back from disk by the tests.
