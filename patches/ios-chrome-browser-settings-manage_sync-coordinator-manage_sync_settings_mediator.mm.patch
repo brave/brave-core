@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm b/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
-index fcc8e06ecbc6000537348bea7d0651199b37d33a..a6f94531270d7880d74e71fe78018a0d76081e4d 100644
+index 51873c4d0dc6014740c9349656c5dd42b9e3038e..4bf55168b6204984a3753e73dfa42aed8ceea8d1 100644
 --- a/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
 +++ b/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
-@@ -839,6 +839,8 @@ constexpr CGFloat kBatchUploadSymbolPointSize = 22.;
+@@ -838,6 +838,8 @@ constexpr CGFloat kBatchUploadSymbolPointSize = 22.;
      case syncer::UserSelectableType::kSavedTabGroups:
      case syncer::UserSelectableType::kProductComparison:
      case syncer::UserSelectableType::kCookies:
