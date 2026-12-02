@@ -1888,6 +1888,7 @@
 -All/IsolatedWebApp*.*/*
 -All/IwaDevHandlerAppTypeBrowserTest.*/*
 -All/SubAppsAdminPolicyTest.InstallPolicyMatrix/*
+-All/WebAppMenuBrowserTest.InvokeUi_main_isolated/*
 -BrowserNavigatorIwaNewTabTest.*
 -BrowserNavigatorIwaTest.*
 -BrowsingDataModelBrowserTest.IsolatedWebApp*
@@ -1934,7 +1935,6 @@
 -UnframedTest.*
 -WebAppInternalsIwaInstallationBrowserTest.*
 -WebAppManagedConfigurationPolicyUITest.IwaManagedConfigurationTable*
--WebAppMenuBrowserTest.InvokeUi_main_isolated
 -WebAppTagIsolatedWebApp*.*
 -WebAppUninstallDialogViewIwaBrowserTest.*
 -WebAuthnAffiliationCheck/WebAuthnIWARemoteDesktopOverrideBrowserTest.IWAsPolicyAndPrefsSetDifferentRp_id/Affiliated
