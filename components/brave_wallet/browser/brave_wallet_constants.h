@@ -53,10 +53,6 @@ inline constexpr char kEVMFeeRecipient[] =
     "0xbd9420A98a7Bd6B89765e5715e169481602D9c3d";
 inline constexpr char kZeroExAllowanceHolderCancun[] =
     "0x0000000000001fF3684f28c67538d4D072C22734";
-inline constexpr char kZeroExAllowanceHolderShanghai[] =
-    "0x0000000000005E88410CcDFaDe4a5EfaE4b49562";
-inline constexpr char kZeroExAllowanceHolderLondon[] =
-    "0x000000000000175a8b9bC6d539B3708EEd92EA6c";
 inline constexpr char kZeroExAPIVersionHeader[] = "0x-version";
 inline constexpr char kZeroExAPIVersion[] = "v2";
 
