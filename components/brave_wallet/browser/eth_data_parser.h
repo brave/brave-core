@@ -24,7 +24,9 @@ using DecodedTransaction = std::tuple<mojom::TransactionType,    // tx_type
 
 // Classifies a transaction from its calldata. Swap calldata only yields
 // swap_info when |to| is a trusted router for that swap provider on
-// |chain_id|; otherwise the transaction is reported as Other.
+// |chain_id|, and forward(bytes) is only ETHFilForwarderTransfer when |to| is
+// FilForwarder on Filecoin EVM; otherwise the transaction is reported as
+// Other.
 std::optional<DecodedTransaction> GetTransactionInfoFromData(
     std::string_view chain_id,
     std::string_view to,
