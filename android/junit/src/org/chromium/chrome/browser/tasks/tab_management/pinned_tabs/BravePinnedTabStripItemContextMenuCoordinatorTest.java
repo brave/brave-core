@@ -105,7 +105,7 @@ public class BravePinnedTabStripItemContextMenuCoordinatorTest {
         when(mTabGroupSyncService.getGroup(SYNC_GROUP_ID)).thenReturn(savedGroup);
         when(mTabModel.getTabRemover()).thenReturn(mTabRemover);
         when(mTabModel.getProfile()).thenReturn(mProfile);
-        when(mTab.getTabGroupId()).thenReturn(mTabGroupId);
+        when(mTab.getTabGroupId()).thenReturn(TabGroupId.fromRawToken(mTabGroupId));
 
         BookmarkModel.setInstanceForTesting(mBookmarkModel);
         MultiInstanceOrchestratorFactory.setInstanceForTesting(mMultiInstanceOrchestrator);

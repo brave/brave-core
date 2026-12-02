@@ -76,7 +76,7 @@ public class BraveTabGridItemTouchHelperCallbackTest {
         mFromViewHolder.model = tabCardModel(TAB1_ID);
         mToViewHolder.model = tabCardModel(TAB2_ID);
         // The dragged tab is grouped, so grouping mode moves the whole group.
-        when(mTab1.getTabGroupId()).thenReturn(TAB_GROUP_ID);
+        when(mTab1.getTabGroupId()).thenReturn(TabGroupId.fromRawToken(TAB_GROUP_ID));
         when(mTabModel.getTabById(TAB1_ID)).thenReturn(mTab1);
         when(mTabModel.getTabById(TAB2_ID)).thenReturn(mTab2);
         when(mTabModel.indexOf(mTab2)).thenReturn(1);
