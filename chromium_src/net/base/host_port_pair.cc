@@ -31,11 +31,13 @@ HostPortPair FromStringWithAuthentication(std::string_view str) {
   HostPortPair host_port_pair =
       HostPortPair::FromString(std::string(auth_host[1]));
 
-  std::vector<std::string_view> user_pass = base::SplitStringPiece(
-      auth_host[0], ":", base::TRIM_WHITESPACE, base::SPLIT_WANT_ALL);
-
-  host_port_pair.set_username(std::string(user_pass[0]));
-  host_port_pair.set_password(std::string(user_pass[1]));
+  // The username ends at the first ':'; without one, the password is empty.
+  const std::string_view user_info = auth_host[0];
+  const auto user_pass = base::SplitStringOnce(user_info, ':');
+  host_port_pair.set_username(
+      std::string(user_pass ? user_pass->first : user_info));
+  host_port_pair.set_password(
+      std::string(user_pass ? user_pass->second : std::string_view()));
   return host_port_pair;
 }
 
