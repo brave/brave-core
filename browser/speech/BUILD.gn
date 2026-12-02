@@ -52,7 +52,6 @@ source_set("chromium_impl") {
 
     deps += [
       ":speech",
-      "//base/i18n:language_tag",
       "//brave/components/local_ai/core",
       "//chrome/browser:browser_process",
       "//chrome/browser/profiles:profile",
@@ -147,6 +146,7 @@ if (enable_local_ai) {
     testonly = true
 
     sources = [
+      "brave_soda_constants_unittest.cc",
       "brave_soda_installer_unittest.cc",
       "on_device_speech_model_permission_request_unittest.cc",
       "on_device_speech_recognition_controller_unittest.cc",
@@ -159,6 +159,7 @@ if (enable_local_ai) {
       ":speech",
       "//base",
       "//base/test:test_support",
+      "//brave/app:brave_generated_resources_grit",
       "//brave/components/brave_component_updater/browser:test_support",
       "//brave/components/local_ai/core",
       "//brave/components/local_ai/core:features",
@@ -182,6 +183,7 @@ if (enable_local_ai) {
       "//services/on_device_model/public/mojom",
       "//testing/gmock",
       "//testing/gtest",
+      "//ui/base",
     ]
   }
 }
