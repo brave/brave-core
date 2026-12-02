@@ -10,6 +10,7 @@ import static org.chromium.build.NullUtil.assumeNonNull;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -51,6 +52,13 @@ import org.chromium.ui.modaldialog.ModalDialogManager;
 class BraveExtensionPopupSheet implements BottomSheetContent {
     private static final BottomSheetType SHEET_TYPE =
             new BottomSheetType.Builder().setUserInitiated(true).build();
+    // A popup narrower than the fill width is zoomed in up to this to fill it. One that needs
+    // more is laid out at the fill width instead.
+    private static final double MAX_ZOOM_FACTOR = 1.5;
+    // Zoomed popups stop this short of the fill width, so a popup that reaches it has grown.
+    private static final int ZOOMED_WIDTH_MARGIN_DP = 2;
+    // Absorbs rounding in the reported width.
+    private static final double ZOOM_FACTOR_TOLERANCE = 0.02;
 
     private final Activity mActivity;
     private final WindowAndroid mWindowAndroid;
@@ -66,11 +74,21 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     private final Runnable mOnDestroyed;
     private final int[] mHeaderLocation = new int[2];
 
-    // The popup's size in px, as last reported by the renderer. 0 until then.
+    // The popup's size, as last reported by the renderer. 0 until then.
+    private int mPopupWidthDp;
     private int mPopupHeightPx;
+    private double mZoomFactor = 1;
+    // Set until the popup reports its size at the new zoom.
+    private boolean mZoomPending;
+    // Set once a loaded popup needs more than MAX_ZOOM_FACTOR, until the fill width changes.
+    private boolean mFillWidth;
+    private boolean mLoaded;
     // Bounds last sent to native, in dp.
     private int mBoundsWidthDp;
     private int mBoundsMaxHeightDp;
+    // The width, in dp, narrower popups are zoomed or stretched to: the portrait sheet's, so
+    // they look the same in a wider landscape sheet.
+    private int mFillWidthDp;
     private boolean mDestroyed;
 
     /**
@@ -144,7 +162,9 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
         mPopupContainer.addView(
                 mThinWebView.getView(),
                 new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        Gravity.CENTER_HORIZONTAL));
 
         contents.setDelegate(new ContentsDelegate());
 
@@ -174,7 +194,7 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
         destroy();
     }
 
-    /** Sends the sheet's width and the height left for the popup to native, if changed. */
+    /** Sends the popup's max width and the height left for it to native, if changed. */
     private void updateBounds() {
         if (mDestroyed) return;
         int widthPx = mSheetView.mMeasuredWidthPx;
@@ -182,11 +202,56 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
         if (widthPx <= 0 || maxHeightPx <= 0) return;
 
         int widthDp = DisplayUtil.pxToDp(mWindowAndroid.getDisplay(), widthPx);
+        int fillWidthDp =
+                Math.min(
+                        widthDp, mActivity.getResources().getConfiguration().smallestScreenWidthDp);
         int maxHeightDp = DisplayUtil.pxToDp(mWindowAndroid.getDisplay(), maxHeightPx);
-        if (widthDp == mBoundsWidthDp && maxHeightDp == mBoundsMaxHeightDp) return;
+        if (widthDp == mBoundsWidthDp
+                && fillWidthDp == mFillWidthDp
+                && maxHeightDp == mBoundsMaxHeightDp) {
+            return;
+        }
+        // Re-measured at its own width.
+        if (fillWidthDp != mFillWidthDp) mFillWidth = false;
         mBoundsWidthDp = widthDp;
+        mFillWidthDp = fillWidthDp;
         mBoundsMaxHeightDp = maxHeightDp;
-        BraveExtensionPopupBounds.set(mContents.getWebContents(), widthDp, maxHeightDp);
+        sendBounds();
+        // The popup may not resize, e.g. when the sheet only widened.
+        updateZoom();
+    }
+
+    private void sendBounds() {
+        BraveExtensionPopupBounds.set(
+                mContents.getWebContents(),
+                mFillWidth ? mFillWidthDp : 0,
+                mBoundsWidthDp,
+                mBoundsMaxHeightDp);
+    }
+
+    /** Zooms a popup narrower than the fill width in to fill it, up to MAX_ZOOM_FACTOR. */
+    private void updateZoom() {
+        if (mDestroyed || mZoomPending || mFillWidth || mPopupWidthDp <= 0 || mFillWidthDp <= 0) {
+            return;
+        }
+        double zoomFactor = 1;
+        // At the fill width it may have grown, so it's re-measured unzoomed.
+        if (mPopupWidthDp < mFillWidthDp) {
+            double unzoomedWidthDp = mPopupWidthDp / mZoomFactor;
+            double fillFactor = (mFillWidthDp - ZOOMED_WIDTH_MARGIN_DP) / unzoomedWidthDp;
+            // Often a responsive popup at its narrowest. Waits for the load, as the width
+            // reported before it can be the empty page's.
+            if (fillFactor > MAX_ZOOM_FACTOR && mLoaded) {
+                mFillWidth = true;
+                sendBounds();
+            } else {
+                zoomFactor = Math.max(1, Math.min(fillFactor, MAX_ZOOM_FACTOR));
+            }
+        }
+        if (Math.abs(zoomFactor - mZoomFactor) < ZOOM_FACTOR_TOLERANCE) return;
+        mZoomFactor = zoomFactor;
+        mZoomPending = true;
+        BraveExtensionPopupBounds.setZoomFactor(mContents.getWebContents(), zoomFactor);
     }
 
     private int getMaxPopupHeightPx() {
@@ -203,6 +268,17 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
         if (params.height == heightPx) return;
         params.height = heightPx;
         mPopupContainer.setLayoutParams(params);
+    }
+
+    // A popup narrower than the sheet is centered in it.
+    private void updatePopupWidth() {
+        if (mPopupWidthDp <= 0) return;
+        int widthPx = DisplayUtil.dpToPx(mWindowAndroid.getDisplay(), mPopupWidthDp);
+        View view = mThinWebView.getView();
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (params.width == widthPx) return;
+        params.width = widthPx;
+        view.setLayoutParams(params);
     }
 
     @Override
@@ -296,8 +372,12 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     private class ContentsDelegate implements ExtensionActionPopupContents.Delegate {
         @Override
         public void resizeDueToAutoResize(int width, int height) {
+            mPopupWidthDp = width;
+            mZoomPending = false;
             mPopupHeightPx = DisplayUtil.dpToPx(mWindowAndroid.getDisplay(), height);
+            updatePopupWidth();
             updatePopupHeight();
+            updateZoom();
         }
 
         @Override
@@ -317,6 +397,8 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
 
         @Override
         public void onLoaded() {
+            mLoaded = true;
+            updateZoom();
             mBottomSheetController.requestShowContent(BraveExtensionPopupSheet.this, true);
             mContentView.requestFocus();
         }
