@@ -6,8 +6,10 @@
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 
 #include <algorithm>
+#include <string>
 #include <vector>
 
+#include "base/strings/stringprintf.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/time/time.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -111,12 +113,30 @@ class BraveTabTest : public ChromeViewsTestBase {
     return max_alpha;
   }
 
-  // Returns the alpha painted by the duplicate highlight inside |tab|, away
-  // from the outline, at |fraction| of its width, which only its fill reaches.
+  // Returns the bounds of the tab shape the duplicate highlight is drawn in.
+  SkRect GetDuplicateHighlightBounds(BraveTab* tab) {
+    return tab->tab_style_views()
+        ->GetPath(TabStyle::PathType::kHighlight, /*scale=*/1.0f, {})
+        .getBounds();
+  }
+
+  // Returns the alpha painted by the duplicate highlight inside the tab shape,
+  // away from its outline, at |fraction| of the shape's width, which only the
+  // fill reaches. The shape is inset from the tab's bounds by a margin that
+  // varies by platform, so positions are relative to the shape itself.
   int GetDuplicateHighlightInsideAlpha(BraveTab* tab, double fraction = 0.5) {
+    const SkRect bounds = GetDuplicateHighlightBounds(tab);
     const SkBitmap bitmap = PaintDuplicateHighlight(tab);
     return SkColorGetA(bitmap.getColor(
-        static_cast<int>(bitmap.width() * fraction), bitmap.height() / 2));
+        static_cast<int>(bounds.x() + bounds.width() * fraction),
+        static_cast<int>(bounds.centerY())));
+  }
+
+  std::string DescribeDuplicateHighlightBounds(BraveTab* tab) {
+    const SkRect bounds = GetDuplicateHighlightBounds(tab);
+    return base::StringPrintf("highlight bounds %.1f,%.1f %.1fx%.1f in %dx%d",
+                              bounds.x(), bounds.y(), bounds.width(),
+                              bounds.height(), tab->width(), tab->height());
   }
 
   void TestIconVisibilityAcrossWidths(
@@ -197,7 +217,8 @@ TEST_F(BraveTabTest, DuplicateHighlightCirclesOutlineAndStops) {
     EXPECT_GT(GetMaxDuplicateHighlightAlpha(tab), 0) << value;
     const int left = GetDuplicateHighlightInsideAlpha(tab, 0.15);
     const int right = GetDuplicateHighlightInsideAlpha(tab, 0.85);
-    EXPECT_LE(std::max(left, right), 255 * 0.2 + 1) << value;
+    EXPECT_LE(std::max(left, right), 255 * 0.2 + 1)
+        << value << " " << DescribeDuplicateHighlightBounds(tab);
     left_brighter |= left > right;
     right_brighter |= right > left;
   }
@@ -269,12 +290,16 @@ TEST_F(BraveTabTest, DuplicateHighlightFadesOutlineWithReducedMotion) {
   // The whole tab is faintly filled, without anything moving.
   animation.SetCurrentValue(0.5);
   EXPECT_GT(GetMaxDuplicateHighlightAlpha(tab), 0);
+  const std::string bounds = DescribeDuplicateHighlightBounds(tab);
   const int center_alpha = GetDuplicateHighlightInsideAlpha(tab);
-  EXPECT_GT(center_alpha, 0);
-  EXPECT_LE(center_alpha, 255 * 0.2 + 1);
-  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab, 0.15));
+  EXPECT_GT(center_alpha, 0) << bounds;
+  EXPECT_LE(center_alpha, 255 * 0.2 + 1) << bounds;
+  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab, 0.15))
+      << bounds;
+  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab, 0.85))
+      << bounds;
   animation.SetCurrentValue(0.25);
-  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab));
+  EXPECT_EQ(center_alpha, GetDuplicateHighlightInsideAlpha(tab)) << bounds;
 
   animation.SetCurrentValue(1.0);
   EXPECT_EQ(0, GetMaxDuplicateHighlightAlpha(tab));
