@@ -401,26 +401,6 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
-                       DoesNotShimmerSameTabAgainRightAway) {
-  const GURL a = embedded_test_server()->GetURL("/title1.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));
-  ui_test_utils::NavigateToURLWithDisposition(
-      browser(), a, WindowOpenDisposition::kNewForegroundTab,
-      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
-  ASSERT_TRUE(tab_view_at(0)->IsDuplicateShimmerPlaying());
-  tab_view_at(0)->duplicate_shimmer_animation_for_test().End();
-
-  // A third copy: the first tab was just highlighted for this page, the second
-  // one wasn't yet.
-  ui_test_utils::NavigateToURLWithDisposition(
-      browser(), a, WindowOpenDisposition::kNewForegroundTab,
-      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
-  ASSERT_EQ(3, browser()->tab_strip_model()->count());
-  EXPECT_FALSE(tab_view_at(0)->IsDuplicateShimmerPlaying());
-  EXPECT_TRUE(tab_view_at(1)->IsDuplicateShimmerPlaying());
-}
-
-IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
                        ShimmersNearestDuplicateFirst) {
   const GURL a = embedded_test_server()->GetURL("/title1.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));

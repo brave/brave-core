@@ -13,7 +13,6 @@
 #include <utility>
 #include <vector>
 
-#include "base/containers/flat_map.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
@@ -52,19 +51,14 @@
 #include "components/user_education/common/feature_promo/feature_promo_controller.h"
 #include "components/user_education/common/feature_promo/feature_promo_result.h"
 #include "components/user_education/common/help_bubble/help_bubble_params.h"
-#include "content/public/browser/web_contents.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
 #include "ui/base/interaction/element_tracker.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/events/event.h"
 #include "ui/views/interaction/element_tracker_views.h"
 #include "ui/views/view_utils.h"
-#include "url/gurl.h"
 
 namespace {
-
-// How long a tab isn't highlighted again as a duplicate of the same page.
-constexpr base::TimeDelta kDuplicateHighlightCooldown = base::Seconds(10);
 
 // Delay between the highlights of several duplicates, so they spread out from
 // the new page, capped so a long list doesn't trail on.
@@ -118,13 +112,6 @@ void BraveBrowserTabStripController::ShimmerDuplicateTabs(
     return;
   }
 
-  const base::TimeTicks now = base::TimeTicks::Now();
-  // Forget highlights old enough to be shown again, which also drops closed
-  // tabs.
-  base::EraseIf(recent_duplicate_highlights_, [now](const auto& entry) {
-    return now - entry.second.time >= kDuplicateHighlightCooldown;
-  });
-
   const int source_index = model_->GetIndexOfTab(source);
   std::vector<std::pair<int, BraveTab*>> nearby_views;
   for (tabs::TabInterface* tab : tabs) {
@@ -140,19 +127,6 @@ void BraveBrowserTabStripController::ShimmerDuplicateTabs(
         tab_view->GetVisibleBounds().IsEmpty()) {
       continue;
     }
-
-    // Skip tabs just highlighted for the same page.
-    content::WebContents* contents = tab->GetContents();
-    if (!contents) {
-      continue;
-    }
-    const GURL url = contents->GetLastCommittedURL().GetWithoutRef();
-    if (auto it = recent_duplicate_highlights_.find(tab->GetHandle());
-        it != recent_duplicate_highlights_.end() && it->second.url == url) {
-      continue;
-    }
-    recent_duplicate_highlights_.insert_or_assign(tab->GetHandle(),
-                                                  DuplicateHighlight{url, now});
 
     const int distance = source_index == TabStripModel::kNoTab
                              ? 0
