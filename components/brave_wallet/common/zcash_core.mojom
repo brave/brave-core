@@ -1,0 +1,337 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// The Zcash wallet core (librustzcash compiled to wasm) runs in a hidden
+// chrome-untrusted://zcash-core/ page. The page binds ZCashCoreHost and hands
+// the browser a ZCashCore remote; the core reaches the browser's shard tree
+// storage through ZCashShardStore.
+//
+// Struct field names match the wasm core's request/response types
+// (components/brave_wallet/browser/zcash/rust/wasm/src/dto.rs), so the page
+// passes mojo objects through unchanged. Every reply carries either a value or
+// an `error`.
+
+module brave_wallet.mojom;
+
+import "mojo/public/mojom/base/shared_memory.mojom";
+
+// Values match the wasm core.
+enum ZCashCorePool {
+  kTransparent = 0,
+  kOrchard = 1,
+  kIronwood = 2,
+};
+
+// Implemented by the browser, bound by the zcash-core page on start.
+interface ZCashCoreHost {
+  BindCore(pending_remote<ZCashCore> core,
+           pending_receiver<ZCashShardStore> shard_store);
+};
+
+// ---- Fees and proposals ----------------------------------------------------
+
+struct ZCashCoreFeeShape {
+  uint32 transparent_inputs;
+  uint32 transparent_outputs;
+  uint32 orchard_spends;
+  uint32 orchard_outputs;
+  uint32 ironwood_spends;
+  uint32 ironwood_outputs;
+};
+
+struct ZCashCoreSpendableNote {
+  uint32 id;
+  ZCashCorePool pool;
+  array<uint8, 43> addr;
+  uint64 value;
+  array<uint8, 32> rho;
+  array<uint8, 32> rseed;
+  uint8 note_version;
+  uint32 position;
+  uint32 mined_height;
+};
+
+struct ZCashCoreSpendableUtxo {
+  array<uint8, 32> txid;
+  uint32 index;
+  uint64 value;
+  array<uint8> script_pubkey;
+  uint32 mined_height;
+};
+
+union ZCashCoreRecipient {
+  array<uint8> transparent_script;
+  array<uint8, 43> shielded_address;
+};
+
+struct ZCashCoreProposeRequest {
+  bool testnet;
+  uint32 target_height;
+  uint32 anchor_height;
+  array<uint8, 96> fvk;
+  ZCashCorePool source_pool;
+  ZCashCoreRecipient recipient;
+  // Null spends all funds of `source_pool`.
+  uint64? amount;
+  array<uint8, 512>? memo;
+  array<ZCashCoreSpendableNote> notes;
+  array<ZCashCoreSpendableUtxo> utxos;
+};
+
+struct ZCashCoreProposedChange {
+  ZCashCorePool pool;
+  uint64 value;
+};
+
+struct ZCashCoreProposal {
+  uint64 fee;
+  array<uint32> note_ids;
+  array<uint32> utxo_indices;
+  ZCashCorePool payment_pool;
+  uint64 payment_value;
+  array<ZCashCoreProposedChange> change;
+  uint8? ironwood_min_actions;
+};
+
+// ---- Transaction building --------------------------------------------------
+
+struct ZCashCoreTransparentInput {
+  array<uint8, 32> txid;
+  uint32 index;
+  uint64 value;
+  array<uint8> script_pubkey;
+  array<uint8> pubkey;
+};
+
+struct ZCashCoreTransparentOutput {
+  array<uint8> script_pubkey;
+  uint64 value;
+};
+
+struct ZCashCoreShieldedSpend {
+  array<uint8, 43> addr;
+  uint64 value;
+  array<uint8, 32> rho;
+  array<uint8, 32> rseed;
+  uint32 position;
+  array<array<uint8, 32>> auth_path;
+  uint8 note_version;
+};
+
+struct ZCashCoreShieldedOutput {
+  array<uint8, 43> addr;
+  uint64 value;
+  array<uint8, 512>? memo;
+};
+
+struct ZCashCorePoolRequest {
+  array<uint8> tree_state;
+  array<ZCashCoreShieldedSpend> spends;
+  array<ZCashCoreShieldedOutput> outputs;
+};
+
+struct ZCashCoreTxRequest {
+  bool testnet;
+  uint32 target_height;
+  uint32 expiry_height;
+  uint32 lock_time;
+  uint32 expected_branch_id;
+  // 5 or 6.
+  uint32 tx_version;
+  uint64 fee;
+  array<uint8, 96> fvk;
+  array<ZCashCoreTransparentInput> transparent_inputs;
+  array<ZCashCoreTransparentOutput> transparent_outputs;
+  ZCashCorePoolRequest orchard;
+  ZCashCorePoolRequest ironwood;
+};
+
+struct ZCashCoreProvenTransaction {
+  // Opaque; passed back to Finalize. Not persisted or logged.
+  array<uint8> proven_tx;
+  array<array<uint8, 32>> transparent_sighashes;
+};
+
+struct ZCashCoreExtractedTransaction {
+  array<uint8> raw_tx;
+  array<uint8, 32> txid;
+};
+
+// ---- Scanning --------------------------------------------------------------
+
+struct ZCashCoreCompactAction {
+  array<uint8, 32> nullifier;
+  array<uint8, 32> ephemeral_key;
+  array<uint8, 32> cmx;
+  array<uint8, 52> enc_cipher_text;
+  uint32 block_id;
+  bool is_block_last_action;
+};
+
+struct ZCashCoreDecodeRequest {
+  ZCashCorePool pool;
+  array<uint8, 96> fvk;
+  // Commitment tree size before the first action.
+  uint32 tree_size;
+  array<ZCashCoreCompactAction> actions;
+};
+
+struct ZCashCoreDecodedNote {
+  uint64 value;
+  array<uint8, 32> nullifier;
+  array<uint8, 32> rho;
+  array<uint8, 32> rseed;
+  array<uint8, 43> addr;
+  uint32 block_height;
+  uint32 commitment_tree_position;
+};
+
+// A leaf to append to the note commitment tree and how long it is kept.
+struct ZCashCoreCommitment {
+  array<uint8, 32> cmx;
+  bool marked;
+  bool checkpoint;
+  uint32 checkpoint_id;
+};
+
+struct ZCashCoreDecodeResult {
+  array<ZCashCoreDecodedNote> notes;
+  // One per input action, in input order.
+  array<ZCashCoreCommitment> commitments;
+};
+
+// Identifies a note commitment tree; passed back on every ZCashShardStore
+// call made while operating on it.
+struct ZCashCoreTreeId {
+  string account_key;
+  ZCashCorePool pool;
+};
+
+struct ZCashCoreTreeInsertRequest {
+  // Serialized CommitmentTree before `start_position`; may be empty.
+  array<uint8> frontier;
+  uint32 start_position;
+  array<ZCashCoreCommitment> commitments;
+};
+
+// ---- Keys ------------------------------------------------------------------
+
+struct ZCashCoreOrchardAccountKeys {
+  uint32 account;
+  array<uint8, 96> fvk;
+  array<uint8, 32> spending_key;
+};
+
+// Implemented by the zcash-core page. Calls are processed one at a time.
+interface ZCashCore {
+  // Builds the Orchard proving key ahead of the first transaction.
+  Warmup() => ();
+
+  CalculateFee(ZCashCoreFeeShape shape) => (uint64? fee, string? error);
+
+  Propose(ZCashCoreProposeRequest request)
+      => (ZCashCoreProposal? proposal, string? error);
+
+  CreateProvenTransaction(ZCashCoreTxRequest request)
+      => (ZCashCoreProvenTransaction? transaction, string? error);
+
+  // `orchard_sk` holds the 32-byte spending key when the transaction spends
+  // shielded notes. The page zeroes the region before replying; the browser
+  // checks that it did.
+  Finalize(array<uint8> proven_tx,
+           array<array<uint8>> transparent_signatures,
+           mojo_base.mojom.UnsafeSharedMemoryRegion? orchard_sk)
+      => (ZCashCoreExtractedTransaction? transaction, string? error);
+
+  // Derives m/32'/coin'/account' keys from the `seed_size`-byte seed in
+  // `seed`. The region is zeroed before replying, like in Finalize.
+  DeriveOrchardAccounts(mojo_base.mojom.UnsafeSharedMemoryRegion seed,
+                        uint32 seed_size,
+                        bool testnet,
+                        array<uint32> accounts)
+      => (array<ZCashCoreOrchardAccountKeys>? keys, string? error);
+
+  DecodeActions(ZCashCoreDecodeRequest request)
+      => (ZCashCoreDecodeResult? result, string? error);
+
+  // Tree operations read and write the tree's storage through
+  // ZCashShardStore while the call is in progress.
+  TreeInsert(ZCashCoreTreeId tree, ZCashCoreTreeInsertRequest request)
+      => (string? error);
+
+  TreeWitness(ZCashCoreTreeId tree, uint32 position, uint32 checkpoint)
+      => (array<array<uint8, 32>>? auth_path, string? error);
+
+  // `existed` reports whether `checkpoint` was in the tree.
+  TreeTruncate(ZCashCoreTreeId tree, uint32 checkpoint)
+      => (bool existed, string? error);
+};
+
+// ---- Shard tree storage ----------------------------------------------------
+
+struct ZCashCoreShardAddress {
+  uint8 level;
+  uint32 index;
+};
+
+struct ZCashCoreShard {
+  ZCashCoreShardAddress address;
+  // Serialized root hash; empty for incomplete shards.
+  array<uint8> hash;
+  array<uint8> data;
+};
+
+struct ZCashCoreCheckpoint {
+  bool empty;
+  uint32 position;
+  array<uint32> marks_removed;
+};
+
+struct ZCashCoreCheckpointEntry {
+  uint32 id;
+  ZCashCoreCheckpoint checkpoint;
+};
+
+// Implemented by the browser over OrchardStorage. Only valid for the tree of
+// the ZCashCore call currently in progress. `success` is false on storage
+// failure.
+interface ZCashShardStore {
+  LastShard(ZCashCoreTreeId tree, uint8 shard_level)
+      => (bool success, ZCashCoreShard? shard);
+  GetShard(ZCashCoreTreeId tree, ZCashCoreShardAddress address)
+      => (bool success, ZCashCoreShard? shard);
+  PutShard(ZCashCoreTreeId tree, ZCashCoreShard shard) => (bool success);
+  GetShardRoots(ZCashCoreTreeId tree, uint8 shard_level)
+      => (bool success, array<ZCashCoreShardAddress> roots);
+  // Removes the shard at `address` and every later one.
+  TruncateShards(ZCashCoreTreeId tree, ZCashCoreShardAddress address)
+      => (bool success);
+  GetCap(ZCashCoreTreeId tree) => (bool success, array<uint8>? cap);
+  PutCap(ZCashCoreTreeId tree, array<uint8> cap) => (bool success);
+  MinCheckpointId(ZCashCoreTreeId tree) => (bool success, uint32? id);
+  MaxCheckpointId(ZCashCoreTreeId tree) => (bool success, uint32? id);
+  AddCheckpoint(ZCashCoreTreeId tree,
+                uint32 id,
+                ZCashCoreCheckpoint checkpoint) => (bool success);
+  UpdateCheckpoint(ZCashCoreTreeId tree,
+                   uint32 id,
+                   ZCashCoreCheckpoint checkpoint)
+      => (bool success, bool updated);
+  CheckpointCount(ZCashCoreTreeId tree) => (bool success, uint32 count);
+  CheckpointAtDepth(ZCashCoreTreeId tree, uint32 depth)
+      => (bool success, ZCashCoreCheckpointEntry? entry);
+  GetCheckpoint(ZCashCoreTreeId tree, uint32 id)
+      => (bool success, ZCashCoreCheckpoint? checkpoint);
+  RemoveCheckpoint(ZCashCoreTreeId tree, uint32 id) => (bool success);
+  // Removes checkpoints after `id` and clears marks_removed of `id`.
+  TruncateCheckpoints(ZCashCoreTreeId tree, uint32 id) => (bool success);
+  // The `limit` oldest checkpoints, ascending.
+  GetCheckpoints(ZCashCoreTreeId tree, uint32 limit)
+      => (bool success, array<ZCashCoreCheckpointEntry> checkpoints);
+  AddRetainedCheckpoint(ZCashCoreTreeId tree, uint32 id) => (bool success);
+  RemoveRetainedCheckpoint(ZCashCoreTreeId tree, uint32 id) => (bool success);
+  RetainedCheckpoints(ZCashCoreTreeId tree)
+      => (bool success, array<uint32> ids);
+};
