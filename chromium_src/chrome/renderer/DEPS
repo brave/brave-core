@@ -7,6 +7,7 @@ include_rules += [
   "+brave/components/body_sniffer",
   "+brave/components/brave_search/renderer",
   "+brave/components/brave_shields/core/common",
+  "+brave/components/brave_shields/renderer",
   "+brave/components/content_settings/renderer",
   "+brave/components/tor/buildflags",
   "+brave/components/tor/common",
