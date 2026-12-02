@@ -41,6 +41,16 @@ def _git_env() -> dict[str, str]:
     }
 
 
+def _git(cwd: Path, *args: str) -> None:
+    subprocess.run(
+        ['git', '-C', str(cwd), '-c', 'user.name=t', '-c', 'user.email=t@t']
+        + list(args),
+        check=True,
+        capture_output=True,
+        env=_git_env(),
+    )
+
+
 class FakeGit:
     """Files by `(ref, path)`; `ref` None is the working tree."""
 
@@ -826,6 +836,83 @@ class RemovedNamesTest(unittest.TestCase):
                 'name\tSetUpHTTPSServer\tupstream: ios/a.mm\tbrave: b.cc:1',
             ],
             names,
+        )
+
+    def test_swift_only_sees_names_from_objective_c_headers(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            chromium, brave = Path(root, 'src'), Path(root, 'brave')
+            for repo in (chromium, brave):
+                repo.mkdir()
+                _git(repo, 'init', '-q', '-b', 'main')
+            (chromium / 'A.java').write_text('class FakePrefService {}\n')
+            (chromium / 'a.h').write_text('@interface BridgedPrefService\n')
+            _git(chromium, 'add', '.')
+            _git(chromium, 'commit', '-q', '-m', 'old')
+            _git(chromium, 'tag', 'old')
+            (chromium / 'A.java').write_text('class Other {}\n')
+            (chromium / 'a.h').write_text('@interface Other\n')
+            _git(chromium, 'commit', '-q', '-am', 'new')
+            _git(chromium, 'tag', 'new')
+            (brave / 'b.swift').write_text(
+                'let a = FakePrefService()\nlet b = BridgedPrefService()\n'
+            )
+            _git(brave, 'add', '.')
+            names = RemovedNames(FakeRange(Git(brave), Git(chromium))).names()
+        self.assertEqual(
+            [
+                'name\tBridgedPrefService\tupstream: a.h\tbrave: b.swift:2',
+            ],
+            names,
+        )
+
+    def test_files_named_in_brave_json(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            chromium, brave = Path(root, 'src'), Path(root, 'brave')
+
+            def git(cwd: Path, *args: str) -> None:
+                subprocess.run(
+                    [
+                        'git',
+                        '-C',
+                        str(cwd),
+                        '-c',
+                        'user.name=t',
+                        '-c',
+                        'user.email=t@t',
+                        *args,
+                    ],
+                    check=True,
+                    capture_output=True,
+                    env=_git_env(),
+                )
+
+            for repo in (chromium, brave):
+                repo.mkdir()
+                git(repo, 'init', '-q', '-b', 'main')
+            icons = chromium / 'components/vector_icons'
+            icons.mkdir(parents=True)
+            (icons / 'share.icon').write_text('MOVE_TO, 0, 0\n')
+            (icons / 'kept.icon').write_text('MOVE_TO, 0, 0\n')
+            git(chromium, 'add', '.')
+            git(chromium, 'commit', '-q', '-m', 'old')
+            git(chromium, 'tag', 'old')
+            git(chromium, 'rm', '-q', 'components/vector_icons/share.icon')
+            git(chromium, 'commit', '-q', '-m', 'new')
+            git(chromium, 'tag', 'new')
+            (brave / 'overrides.json').write_text(
+                '{\n'
+                '  "//components/vector_icons/kept.icon": "leo_kept",\n'
+                '  "//components/vector_icons/share.icon": "leo_share"\n'
+                '}\n'
+            )
+            git(brave, 'add', '.')
+            files = RemovedNames(FakeRange(Git(brave), Git(chromium))).files()
+        self.assertEqual(
+            [
+                'file\tcomponents/vector_icons/share.icon'
+                '\tbrave: overrides.json:3'
+            ],
+            files,
         )
 
     def test_comment_mentions_are_not_uses(self):
