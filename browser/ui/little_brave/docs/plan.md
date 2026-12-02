@@ -42,9 +42,11 @@ Deviations from the plan:
   bar is hidden while collapsed, and on macOS the usual minimum window aspect
   ratio is skipped. Pressing the hotkey again focuses an open launcher. An empty
   Little Brave window is titled "Little Brave".
-- **Settings.** A "Little Brave" toggle (`brave.little_brave.enabled`) at the
-  end of Settings › Content turns the feature on or off; the two detail toggles
-  under Get started only show while it is on.
+- **Settings.** A "Little Brave" section in Settings › Content
+  (`settings-brave-content-little-brave`, like the Containers and Playlist
+  sections) holds the on/off toggle (`brave.little_brave.enabled`) and the
+  external links toggle, which is disabled while Little Brave is off. The hotkey
+  toggle under Get started only shows while Little Brave is on.
 - **Linux hotkey.** On the XDG global shortcuts portal, the hotkey is offered
   through `GlobalAcceleratorListener::OnCommandsChanged()`.
 - **Profile switcher (spec §3.9).** `LittleBraveProfileButton`

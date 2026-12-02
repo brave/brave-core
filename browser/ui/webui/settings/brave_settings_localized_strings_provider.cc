@@ -1488,15 +1488,16 @@ void BraveAddLocalizedStrings(content::WebUIDataSource* html_source,
           brave_shields::IsAdblockOnlyModeSupportedForLocale(
               g_browser_process->GetApplicationLocale()));
 
-  // Little Brave settings, shown under "Default browser". The strings are
-  // always registered because $i18n{} is expanded before the template decides
-  // whether to show the rows.
+  // Little Brave settings, in their own section of Settings > Content, and the
+  // hotkey under "Default browser". The strings are always registered because
+  // $i18n{} is expanded before the templates decide whether to show the rows.
   html_source->AddBoolean("isLittleBraveEnabled",
                           little_brave::IsLittleBraveEnabled());
   static constexpr webui::LocalizedString kLittleBraveStrings[] = {
+      {"braveLittleBraveSectionLabel", IDS_SETTINGS_LITTLE_BRAVE_SECTION_LABEL},
+      {"braveLittleBraveSectionDescription",
+       IDS_SETTINGS_LITTLE_BRAVE_SECTION_DESCRIPTION},
       {"braveLittleBraveEnabledLabel", IDS_SETTINGS_LITTLE_BRAVE_ENABLED_LABEL},
-      {"braveLittleBraveEnabledSubLabel",
-       IDS_SETTINGS_LITTLE_BRAVE_ENABLED_SUB_LABEL},
       {"braveLittleBraveOpenExternalLinksLabel",
        IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_LABEL},
       {"braveLittleBraveOpenExternalLinksSubLabel",

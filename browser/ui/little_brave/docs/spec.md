@@ -201,11 +201,14 @@ Showing that in settings is a follow-up.
 
 ### 3.8 Settings
 
-- brave://settings › Content, last row of the "Content" section: toggle "Little
-  Brave" (default on) turns the whole feature on or off.
+- brave://settings › Content has a "Little Brave" section, shown while the flag
+  is enabled, with a short description of the feature and:
+  - Toggle: "Enable Little Brave" (default on) turns the whole feature on or
+    off.
+  - Toggle: "Open links from other apps in Little Brave" (default on), with a
+    short description. Disabled while Little Brave is off.
 - brave://settings › Get started, under "Default browser", shown while Little
   Brave is on:
-  - Toggle: "Open links from other apps in Little Brave" (default on).
   - Toggle: "Open Little Brave with a keyboard shortcut" (default on, all
     platforms), with the shortcut shown.
 - Customizing the shortcut in Get started: stretch goal.
@@ -321,8 +324,8 @@ Resolved:
 - Windows/Linux hotkey: Ctrl+Shift+Alt+N.
 - macOS hotkey: ⌘⌥⇧N.
 - The hotkey is on by default on all platforms.
-- Little Brave as a whole is turned on or off in Settings › Content; the detail
-  toggles live in Get started.
+- Little Brave is turned on or off, and links from other apps routed to it, in
+  its own section of Settings › Content; the hotkey toggle lives in Get started.
 - The hotkey never opens a Private, Tor or Guest little window. It always uses
   the last active (or last used) regular profile, even when the active window is
   private.

@@ -1,0 +1,34 @@
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this file,
+You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<style include="cr-shared-style settings-shared"></style>
+
+<settings-section
+  id="littleBrave"
+  page-title="$i18n{braveLittleBraveSectionLabel}">
+
+  <div class="cr-row first two-line">
+    <div class="flex cr-padded-text secondary">
+      $i18n{braveLittleBraveSectionDescription}
+    </div>
+  </div>
+
+  <settings-toggle-button
+    id="littleBraveEnabled"
+    class="hr"
+    pref-key="brave.little_brave.enabled"
+    label="$i18n{braveLittleBraveEnabledLabel}">
+  </settings-toggle-button>
+
+  <settings-toggle-button
+    id="littleBraveOpenExternalLinks"
+    class="hr"
+    pref-key="brave.little_brave.open_external_links"
+    label="$i18n{braveLittleBraveOpenExternalLinksLabel}"
+    sub-label="$i18n{braveLittleBraveOpenExternalLinksSubLabel}"
+    disabled="[[!littleBraveEnabledPref_.value]]">
+  </settings-toggle-button>
+
+</settings-section>
