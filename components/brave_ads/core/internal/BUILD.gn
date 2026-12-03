@@ -547,6 +547,7 @@ static_library("internal") {
     "creatives/conversions/campaign_conversion_info.h",
     "creatives/conversions/campaign_conversion_util.cc",
     "creatives/conversions/campaign_conversion_util.h",
+    "creatives/conversions/order/order_extraction_info.h",
     "creatives/conversions/order/order_extraction_patterns_feature.cc",
     "creatives/conversions/order/order_extraction_patterns_feature.h",
     "creatives/conversions/order/order_extraction_patterns_json_reader.cc",

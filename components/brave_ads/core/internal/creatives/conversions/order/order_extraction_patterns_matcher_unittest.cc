@@ -19,13 +19,12 @@
 
 namespace brave_ads {
 
-// `MaybeGetCampaignConversionForOrderExtraction` calls
-// `IsAllowedToConvertAdEvent`, which needs the environment `TestBase`
-// sets up, not a bare `TEST()`.
+// `GetOrderExtraction` calls `IsAllowedToConvertAdEvent`, which needs the
+// environment `TestBase` sets up, not a bare `TEST()`.
 class BraveAdsOrderExtractionPatternsMatcherTest : public test::TestBase {};
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
-      MatchCampaignConversionRequestingOrderValueExtraction) {
+      RequestOrderValueExtractionForMatchingCampaignConversion) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -38,18 +37,17 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
       mojom::ConfirmationType::kClicked)};
 
   // Act
-  std::optional<CampaignConversionInfo> matched_campaign_conversion =
-      MaybeGetCampaignConversionForOrderExtraction(
-          {campaign_conversion}, ad_events,
-          /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion}, ad_events,
+      /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
 
   // Assert
-  ASSERT_TRUE(matched_campaign_conversion);
-  EXPECT_EQ(campaign_conversion, *matched_campaign_conversion);
+  EXPECT_FALSE(order_extraction.should_extract_id);
+  EXPECT_TRUE(order_extraction.should_extract_value);
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
-      MatchCampaignConversionOnCheckoutUrlPattern) {
+      RequestOrderExtractionOnCheckoutUrlPattern) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -63,17 +61,16 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
       mojom::ConfirmationType::kClicked)};
 
   // Act
-  std::optional<CampaignConversionInfo> matched_campaign_conversion =
-      MaybeGetCampaignConversionForOrderExtraction(
-          {campaign_conversion}, ad_events,
-          /*redirect_chain=*/{GURL("https://brave.com/checkout")});
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion}, ad_events,
+      /*redirect_chain=*/{GURL("https://brave.com/checkout")});
 
   // Assert
-  EXPECT_TRUE(matched_campaign_conversion);
+  EXPECT_TRUE(order_extraction.should_extract_value);
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
-      DoesNotMatchCampaignConversionNotRequestingOrderExtraction) {
+      DoesNotRequestOrderExtractionForCampaignConversionNotRequestingIt) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -86,17 +83,17 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
       mojom::ConfirmationType::kClicked)};
 
   // Act
-  std::optional<CampaignConversionInfo> matched_campaign_conversion =
-      MaybeGetCampaignConversionForOrderExtraction(
-          {campaign_conversion}, ad_events,
-          /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion}, ad_events,
+      /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
 
   // Assert
-  EXPECT_FALSE(matched_campaign_conversion);
+  EXPECT_FALSE(order_extraction.should_extract_id);
+  EXPECT_FALSE(order_extraction.should_extract_value);
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
-      DoesNotMatchCampaignConversionWithoutAdEventWithinObservationWindow) {
+      DoesNotRequestOrderExtractionWithoutAdEventWithinObservationWindow) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -105,17 +102,16 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
   campaign_conversion.should_extract_value = true;
 
   // Act
-  std::optional<CampaignConversionInfo> matched_campaign_conversion =
-      MaybeGetCampaignConversionForOrderExtraction(
-          {campaign_conversion}, /*ad_events=*/{},
-          /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion}, /*ad_events=*/{},
+      /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
 
   // Assert
-  EXPECT_FALSE(matched_campaign_conversion);
+  EXPECT_FALSE(order_extraction.should_extract_value);
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
-      DoesNotMatchCampaignConversionWithAdEventOutsideObservationWindow) {
+      DoesNotRequestOrderExtractionWithAdEventOutsideObservationWindow) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -129,17 +125,16 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
       mojom::ConfirmationType::kClicked)};
 
   // Act
-  std::optional<CampaignConversionInfo> matched_campaign_conversion =
-      MaybeGetCampaignConversionForOrderExtraction(
-          {campaign_conversion}, ad_events,
-          /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion}, ad_events,
+      /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
 
   // Assert
-  EXPECT_FALSE(matched_campaign_conversion);
+  EXPECT_FALSE(order_extraction.should_extract_value);
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
-      DoesNotMatchCampaignConversionWithMismatchingRedirectChain) {
+      DoesNotRequestOrderExtractionWithMismatchingRedirectChain) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -152,21 +147,47 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
       mojom::ConfirmationType::kClicked)};
 
   // Act
-  std::optional<CampaignConversionInfo> matched_campaign_conversion =
-      MaybeGetCampaignConversionForOrderExtraction(
-          {campaign_conversion}, ad_events,
-          /*redirect_chain=*/{GURL("https://brave.com/cart")});
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion}, ad_events,
+      /*redirect_chain=*/{GURL("https://brave.com/cart")});
 
   // Assert
-  EXPECT_FALSE(matched_campaign_conversion);
+  EXPECT_FALSE(order_extraction.should_extract_value);
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
-      DoesNotMatchAnyCampaignConversionForEmptyList) {
-  // Act & Assert
-  EXPECT_FALSE(MaybeGetCampaignConversionForOrderExtraction(
+      DoesNotRequestOrderExtractionForNonCryptographicUrl) {
+  // Arrange: extraction is never attempted for a non-HTTPS page, so a
+  // conversion must not be left waiting on extraction that never occurs.
+  CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
+      /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
+      /*thank_you_url_pattern=*/"http://brave.com/thank-you",
+      /*observation_window=*/base::Days(1));
+  campaign_conversion.should_extract_id = true;
+
+  const AdEventList ad_events = {test::BuildAdEventForCampaignId(
+      campaign_conversion.id, /*created_at=*/base::Time::Now(),
+      mojom::ConfirmationType::kClicked)};
+
+  // Act
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion}, ad_events,
+      /*redirect_chain=*/{GURL("http://brave.com/thank-you")});
+
+  // Assert
+  EXPECT_FALSE(order_extraction.should_extract_id);
+}
+
+TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
+      DoesNotRequestOrderExtractionForEmptyCampaignConversionList) {
+  // Act
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
       /*campaign_conversions=*/{}, /*ad_events=*/{},
-      /*redirect_chain=*/{GURL("https://brave.com/thank-you")}));
+      /*redirect_chain=*/{GURL("https://brave.com/thank-you")});
+
+  // Assert
+  EXPECT_FALSE(order_extraction.should_extract_id);
+  EXPECT_FALSE(order_extraction.should_extract_value);
 }
 
 }  // namespace brave_ads
