@@ -15,7 +15,6 @@
 #include "brave/browser/brave_stats/first_run_util.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/background_facade.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/custom_image_chooser.h"
-#include "brave/browser/ui/webui/brave_new_tab_page_refresh/sponsored_sites_facade.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/top_sites_facade.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/vpn_facade.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
@@ -31,6 +30,7 @@
 #include "brave/components/misc_metrics/new_tab_metrics.h"
 #include "brave/components/misc_metrics/page_metrics.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/new_tab_takeover_disclosure_tooltip_util.h"
+#include "brave/components/ntp_background_images/browser/sponsored_content/site/sponsored_sites_provider.h"
 #include "brave/components/ntp_background_images/common/pref_names.h"
 #include "brave/components/search_engines/brave_prepopulated_engines.h"
 #include "chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.h"
@@ -82,7 +82,8 @@ NewTabPageHandler::NewTabPageHandler(
     mojo::PendingReceiver<mojom::NewTabPageHandler> receiver,
     std::unique_ptr<CustomImageChooser> custom_image_chooser,
     std::unique_ptr<BackgroundFacade> background_facade,
-    std::unique_ptr<SponsoredSitesFacade> sponsored_sites_facade,
+    std::unique_ptr<ntp_background_images::SponsoredSitesProvider>
+        sponsored_sites_provider,
     std::unique_ptr<TopSitesFacade> top_sites_facade,
     std::unique_ptr<VPNFacade> vpn_facade,
     std::unique_ptr<ChromeAutocompleteSchemeClassifier> scheme_classifier,
@@ -96,7 +97,7 @@ NewTabPageHandler::NewTabPageHandler(
       update_observer_(pref_service, top_sites_facade.get()),
       custom_image_chooser_(std::move(custom_image_chooser)),
       background_facade_(std::move(background_facade)),
-      sponsored_sites_facade_(std::move(sponsored_sites_facade)),
+      sponsored_sites_provider_(std::move(sponsored_sites_provider)),
       top_sites_facade_(std::move(top_sites_facade)),
       vpn_facade_(std::move(vpn_facade)),
       scheme_classifier_(std::move(scheme_classifier)),
@@ -107,7 +108,7 @@ NewTabPageHandler::NewTabPageHandler(
       was_restored_(was_restored) {
   CHECK(custom_image_chooser_);
   CHECK(background_facade_);
-  CHECK(sponsored_sites_facade_);
+  CHECK(sponsored_sites_provider_);
   CHECK(top_sites_facade_);
   CHECK(vpn_facade_);
   CHECK(scheme_classifier_);
@@ -120,7 +121,7 @@ NewTabPageHandler::NewTabPageHandler(
   update_observer_.SetCallback(base::BindRepeating(&NewTabPageHandler::OnUpdate,
                                                    weak_factory_.GetWeakPtr()));
 
-  sponsored_sites_facade_->SetSitesUpdatedCallback(base::BindRepeating(
+  sponsored_sites_provider_->SetSitesUpdatedCallback(base::BindRepeating(
       &NewTabPageHandler::OnSponsoredSitesUpdate, weak_factory_.GetWeakPtr()));
 }
 
@@ -524,7 +525,7 @@ void NewTabPageHandler::RecordTopSiteClick(
 }
 
 void NewTabPageHandler::GetSponsoredSites(GetSponsoredSitesCallback callback) {
-  sponsored_sites_facade_->GetSites(std::move(callback));
+  sponsored_sites_provider_->GetSites(std::move(callback));
 }
 
 void NewTabPageHandler::SetCustomTopSitePosition(

@@ -7,6 +7,7 @@ module brave_new_tab_page_refresh.mojom;
 
 import "brave/components/brave_ads/core/mojom/brave_ads.mojom";
 import "brave/components/brave_vpn/common/mojom/brave_vpn.mojom";
+import "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom";
 
 struct BraveBackground {
   string author;
@@ -57,16 +58,6 @@ struct EventDetails {
   bool ctrl_key;
   bool meta_key;
   bool shift_key;
-};
-
-struct SponsoredSite {
-  string relative_image_url;
-  string title;
-  string ad_disclosure;
-  string target_url;
-  // Whether the user has genuinely visited this site's domain in Brave,
-  // rather than only added it as a Favorite.
-  bool has_genuine_visit;
 };
 
 struct TopSite {
@@ -244,7 +235,8 @@ interface NewTabPageHandler {
   // empty array if sponsored sites are disabled or unavailable. The caller
   // is responsible for filtering these down to sites relevant to the
   // user's top sites before display.
-  GetSponsoredSites() => (array<SponsoredSite> sites);
+  GetSponsoredSites()
+      => (array<ntp_background_images.mojom.SponsoredSite> sites);
 
   // Gets or sets whether the clock is displayed on the new tab page.
   GetShowClock() => (bool show_clock);

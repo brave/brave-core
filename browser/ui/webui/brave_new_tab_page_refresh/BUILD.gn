@@ -20,6 +20,7 @@ mojom("mojom") {
   deps = [
     "//brave/components/brave_ads/core/mojom",
     "//brave/components/brave_vpn/common/mojom",
+    "//brave/components/ntp_background_images/browser/mojom",
   ]
   enabled_features = []
   if (enable_brave_talk) {
@@ -39,8 +40,6 @@ source_set("brave_new_tab_page_refresh") {
     "new_tab_page_handler.h",
     "new_tab_page_initializer.cc",
     "new_tab_page_initializer.h",
-    "sponsored_sites_facade.cc",
-    "sponsored_sites_facade.h",
     "top_sites_facade.cc",
     "top_sites_facade.h",
     "update_observer.cc",
@@ -241,39 +240,4 @@ source_set("browser_tests") {
   }
 
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-}
-
-source_set("unit_tests") {
-  testonly = true
-
-  sources = []
-
-  if (enable_brave_ads) {
-    sources += [ "sponsored_sites_facade_unittest.cc" ]
-  }
-
-  deps = [
-    ":brave_new_tab_page_refresh",
-    ":mojom",
-    "//base",
-    "//base/test:test_support",
-    "//brave/components/brave_ads/buildflags",
-    "//brave/components/brave_rewards/core",
-    "//brave/components/brave_rewards/core/buildflags",
-    "//brave/components/constants",
-    "//brave/components/ntp_background_images/browser",
-    "//brave/components/ntp_background_images/browser:test_support",
-    "//brave/components/ntp_background_images/common",
-    "//components/history/core/browser",
-    "//components/history/core/test",
-    "//components/prefs",
-    "//components/prefs:test_support",
-    "//components/sync_preferences:test_support",
-    "//testing/gtest",
-    "//url",
-  ]
-
-  if (enable_brave_ads) {
-    deps += [ "//brave/components/brave_ads/core" ]
-  }
 }

@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/browser/ui/webui/brave_new_tab_page_refresh/sponsored_sites_facade.h"
+#include "brave/components/ntp_background_images/browser/sponsored_content/site/sponsored_sites_provider.h"
 
 #include <memory>
 #include <string>
@@ -19,10 +19,10 @@
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/time/time.h"
-#include "brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page.mojom.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_registry.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/site/ntp_sponsored_sites_data.h"
 #include "brave/components/ntp_background_images/browser/test/fake_ntp_background_images_service.h"
 #include "brave/components/ntp_background_images/common/pref_names.h"
@@ -43,7 +43,7 @@
 #include "brave/components/brave_rewards/core/pref_registry.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
 
-namespace brave_new_tab_page_refresh {
+namespace ntp_background_images {
 
 namespace {
 
@@ -55,7 +55,7 @@ struct SponsoredSiteTileSpec {
   std::string target_url;
 };
 
-ntp_background_images::NTPSponsoredSitesData CreateSponsoredSitesData(
+NTPSponsoredSitesData CreateSponsoredSitesData(
     const base::FilePath& installed_dir,
     const std::vector<SponsoredSiteTileSpec>& tiles) {
   std::vector<std::string> tile_json_strings;
@@ -86,11 +86,11 @@ ntp_background_images::NTPSponsoredSitesData CreateSponsoredSitesData(
       })",
       base::JoinString(tile_json_strings, ",")));
 
-  return ntp_background_images::NTPSponsoredSitesData(
-      dict, installed_dir, kTestSponsoredSitesUrlPrefix);
+  return NTPSponsoredSitesData(dict, installed_dir,
+                               kTestSponsoredSitesUrlPrefix);
 }
 
-ntp_background_images::NTPSponsoredSitesData CreateSponsoredSitesData(
+NTPSponsoredSitesData CreateSponsoredSitesData(
     const base::FilePath& installed_dir,
     const std::string& title,
     const std::string& target_url) {
@@ -100,19 +100,19 @@ ntp_background_images::NTPSponsoredSitesData CreateSponsoredSitesData(
 
 }  // namespace
 
-class SponsoredSitesFacadeTest : public testing::Test {
+class SponsoredSitesProviderTest : public testing::Test {
  public:
   void SetUp() override {
-    ntp_background_images::RegisterProfilePrefs(profile_prefs_.registry());
+    RegisterProfilePrefs(profile_prefs_.registry());
     brave_ads::RegisterProfilePrefs(profile_prefs_.registry());
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
     brave_rewards::RegisterProfilePrefs(profile_prefs_.registry());
 #endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
 
-    ntp_background_images::NTPBackgroundImagesService::
-        RegisterLocalStatePrefsForMigration(local_state_.registry());
+    NTPBackgroundImagesService::RegisterLocalStatePrefsForMigration(
+        local_state_.registry());
     background_images_service_ =
-        std::make_unique<ntp_background_images::FakeNTPBackgroundImagesService>(
+        std::make_unique<FakeNTPBackgroundImagesService>(
             /*variations_service=*/nullptr,
             /*component_update_service=*/nullptr, &local_state_);
 
@@ -131,14 +131,15 @@ class SponsoredSitesFacadeTest : public testing::Test {
     history_service_.reset();
   }
 
-  std::unique_ptr<SponsoredSitesFacade> CreateFacade() {
-    return std::make_unique<SponsoredSitesFacade>(
+  std::unique_ptr<SponsoredSitesProvider> CreateProvider() {
+    return std::make_unique<SponsoredSitesProvider>(
         profile_prefs_, background_images_service_.get(), *history_service_);
   }
 
-  std::vector<mojom::SponsoredSitePtr> GetSites(SponsoredSitesFacade& facade) {
+  std::vector<mojom::SponsoredSitePtr> GetSites(
+      SponsoredSitesProvider& provider) {
     base::test::TestFuture<std::vector<mojom::SponsoredSitePtr>> future;
-    facade.GetSites(future.GetCallback());
+    provider.GetSites(future.GetCallback());
     return future.Take();
   }
 
@@ -148,15 +149,15 @@ class SponsoredSitesFacadeTest : public testing::Test {
   // Waits on the tracker's pending-task state rather than the sites-updated
   // callback, since that callback is skipped when nothing changed from the
   // fail-closed default.
-  bool GetHasGenuineVisit(SponsoredSitesFacade& facade,
+  bool GetHasGenuineVisit(SponsoredSitesProvider& provider,
                           const std::string& target_url) {
     background_images_service_->OnGetSponsoredSitesData(
         CreateSponsoredSitesData(installed_dir_.GetPath(), "foo", target_url));
-    GetSites(facade);
+    GetSites(provider);
     EXPECT_TRUE(base::test::RunUntil(
-        [&] { return !facade.HasPendingGenuineVisitQueriesForTesting(); }));
+        [&] { return !provider.HasPendingGenuineVisitQueriesForTesting(); }));
 
-    auto sites = GetSites(facade);
+    auto sites = GetSites(provider);
     CHECK_EQ(sites.size(), 1u);
     return sites[0]->has_genuine_visit;
   }
@@ -166,36 +167,35 @@ class SponsoredSitesFacadeTest : public testing::Test {
   sync_preferences::TestingPrefServiceSyncable profile_prefs_;
   TestingPrefServiceSimple local_state_;
   base::ScopedTempDir installed_dir_;
-  std::unique_ptr<ntp_background_images::FakeNTPBackgroundImagesService>
-      background_images_service_;
+  std::unique_ptr<FakeNTPBackgroundImagesService> background_images_service_;
   base::ScopedTempDir history_dir_;
   std::unique_ptr<history::HistoryService> history_service_;
 };
 
-TEST_F(SponsoredSitesFacadeTest, ReturnsNoSitesWhenSponsoredSitesDisabled) {
+TEST_F(SponsoredSitesProviderTest, ReturnsNoSitesWhenSponsoredSitesDisabled) {
   profile_prefs_.SetBoolean(brave_ads::prefs::kSponsoredEnabled, false);
 
-  auto facade = CreateFacade();
+  auto provider = CreateProvider();
   background_images_service_->OnGetSponsoredSitesData(CreateSponsoredSitesData(
       installed_dir_.GetPath(), "foo", "https://foo.com"));
 
-  EXPECT_THAT(GetSites(*facade), testing::IsEmpty());
+  EXPECT_THAT(GetSites(*provider), testing::IsEmpty());
 }
 
-TEST_F(SponsoredSitesFacadeTest, ReturnsNoSitesWhenNoSponsoredSitesData) {
-  auto facade = CreateFacade();
+TEST_F(SponsoredSitesProviderTest, ReturnsNoSitesWhenNoSponsoredSitesData) {
+  auto provider = CreateProvider();
 
-  EXPECT_THAT(GetSites(*facade), testing::IsEmpty());
+  EXPECT_THAT(GetSites(*provider), testing::IsEmpty());
 }
 
-TEST_F(SponsoredSitesFacadeTest, ReturnsEligibleSites) {
-  auto facade = CreateFacade();
+TEST_F(SponsoredSitesProviderTest, ReturnsEligibleSites) {
+  auto provider = CreateProvider();
   background_images_service_->OnGetSponsoredSitesData(CreateSponsoredSitesData(
       installed_dir_.GetPath(),
       {SponsoredSiteTileSpec{"foo", "https://foo.com"},
        SponsoredSiteTileSpec{"bar", "https://bar.com"}}));
 
-  EXPECT_THAT(GetSites(*facade),
+  EXPECT_THAT(GetSites(*provider),
               testing::ElementsAre(testing::Pointee(testing::Field(
                                        &mojom::SponsoredSite::title, "foo")),
                                    testing::Pointee(testing::Field(
@@ -203,22 +203,23 @@ TEST_F(SponsoredSitesFacadeTest, ReturnsEligibleSites) {
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
-TEST_F(SponsoredSitesFacadeTest, ReturnsNoSitesWhenRewardsWalletConnected) {
+TEST_F(SponsoredSitesProviderTest, ReturnsNoSitesWhenRewardsWalletConnected) {
   profile_prefs_.SetString(brave_rewards::prefs::kExternalWalletType, "uphold");
 
-  auto facade = CreateFacade();
+  auto provider = CreateProvider();
   background_images_service_->OnGetSponsoredSitesData(CreateSponsoredSitesData(
       installed_dir_.GetPath(), "foo", "https://foo.com"));
 
-  EXPECT_THAT(GetSites(*facade), testing::IsEmpty());
+  EXPECT_THAT(GetSites(*provider), testing::IsEmpty());
 }
 #endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
 
-TEST_F(SponsoredSitesFacadeTest, InvokesCallbackWhenSponsoredSitesDataUpdates) {
-  auto facade = CreateFacade();
+TEST_F(SponsoredSitesProviderTest,
+       InvokesCallbackWhenSponsoredSitesDataUpdates) {
+  auto provider = CreateProvider();
 
   bool callback_invoked = false;
-  facade->SetSitesUpdatedCallback(base::BindLambdaForTesting(
+  provider->SetSitesUpdatedCallback(base::BindLambdaForTesting(
       [&callback_invoked] { callback_invoked = true; }));
 
   background_images_service_->OnGetSponsoredSitesData(CreateSponsoredSitesData(
@@ -227,50 +228,50 @@ TEST_F(SponsoredSitesFacadeTest, InvokesCallbackWhenSponsoredSitesDataUpdates) {
   EXPECT_TRUE(callback_invoked);
 }
 
-TEST_F(SponsoredSitesFacadeTest, NoGenuineVisitWhenAdvertiserHasNoHistory) {
-  auto facade = CreateFacade();
+TEST_F(SponsoredSitesProviderTest, NoGenuineVisitWhenAdvertiserHasNoHistory) {
+  auto provider = CreateProvider();
 
-  EXPECT_FALSE(GetHasGenuineVisit(*facade, "https://foo.com"));
+  EXPECT_FALSE(GetHasGenuineVisit(*provider, "https://foo.com"));
 }
 
-TEST_F(SponsoredSitesFacadeTest, GenuineVisitWhenAdvertiserWasVisited) {
-  auto facade = CreateFacade();
+TEST_F(SponsoredSitesProviderTest, GenuineVisitWhenAdvertiserWasVisited) {
+  auto provider = CreateProvider();
   history_service_->AddPage(GURL("https://foo.com/"), base::Time::Now(),
                             history::VisitSource::SOURCE_BROWSED);
 
-  EXPECT_TRUE(GetHasGenuineVisit(*facade, "https://foo.com"));
+  EXPECT_TRUE(GetHasGenuineVisit(*provider, "https://foo.com"));
 }
 
-TEST_F(SponsoredSitesFacadeTest, GenuineVisitMatchesByHostNotExactUrl) {
-  auto facade = CreateFacade();
+TEST_F(SponsoredSitesProviderTest, GenuineVisitMatchesByHostNotExactUrl) {
+  auto provider = CreateProvider();
   history_service_->AddPage(GURL("https://foo.com/some/page?q=1"),
                             base::Time::Now(),
                             history::VisitSource::SOURCE_BROWSED);
 
-  EXPECT_TRUE(GetHasGenuineVisit(*facade, "https://foo.com"));
+  EXPECT_TRUE(GetHasGenuineVisit(*provider, "https://foo.com"));
 }
 
-TEST_F(SponsoredSitesFacadeTest, GenuineVisitMatchesWwwVariant) {
-  auto facade = CreateFacade();
+TEST_F(SponsoredSitesProviderTest, GenuineVisitMatchesWwwVariant) {
+  auto provider = CreateProvider();
   history_service_->AddPage(GURL("https://www.foo.com/"), base::Time::Now(),
                             history::VisitSource::SOURCE_BROWSED);
 
-  EXPECT_TRUE(GetHasGenuineVisit(*facade, "https://foo.com"));
+  EXPECT_TRUE(GetHasGenuineVisit(*provider, "https://foo.com"));
 }
 
-TEST_F(SponsoredSitesFacadeTest, PreservesGenuineVisitAcrossRoutineRefresh) {
-  auto facade = CreateFacade();
+TEST_F(SponsoredSitesProviderTest, PreservesGenuineVisitAcrossRoutineRefresh) {
+  auto provider = CreateProvider();
   history_service_->AddPage(GURL("https://foo.com/"), base::Time::Now(),
                             history::VisitSource::SOURCE_BROWSED);
-  ASSERT_TRUE(GetHasGenuineVisit(*facade, "https://foo.com"));
+  ASSERT_TRUE(GetHasGenuineVisit(*provider, "https://foo.com"));
 
   // A routine refresh re-fetches the same sponsored sites data.
   background_images_service_->OnGetSponsoredSitesData(CreateSponsoredSitesData(
       installed_dir_.GetPath(), "foo", "https://foo.com"));
 
-  auto sites = GetSites(*facade);
+  auto sites = GetSites(*provider);
   ASSERT_EQ(sites.size(), 1u);
   EXPECT_TRUE(sites[0]->has_genuine_visit);
 }
 
-}  // namespace brave_new_tab_page_refresh
+}  // namespace ntp_background_images

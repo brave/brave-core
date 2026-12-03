@@ -18,7 +18,6 @@
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/custom_image_chooser.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/new_tab_page_handler.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/new_tab_page_initializer.h"
-#include "brave/browser/ui/webui/brave_new_tab_page_refresh/sponsored_sites_facade.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/top_sites_facade.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/vpn_facade.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
@@ -26,6 +25,7 @@
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/misc_metrics/page_metrics.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/dynamic/ntp_dynamic_new_tab_takeover_ad_event_handler.h"
+#include "brave/components/ntp_background_images/browser/sponsored_content/site/sponsored_sites_provider.h"
 #include "chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/contextual_search/contextual_search_service_factory.h"
@@ -77,7 +77,6 @@ using brave_new_tab_page_refresh::BackgroundFacade;
 using brave_new_tab_page_refresh::CustomImageChooser;
 using brave_new_tab_page_refresh::NewTabPageHandler;
 using brave_new_tab_page_refresh::NewTabPageInitializer;
-using brave_new_tab_page_refresh::SponsoredSitesFacade;
 using brave_new_tab_page_refresh::TopSitesFacade;
 using brave_new_tab_page_refresh::VPNFacade;
 
@@ -108,10 +107,11 @@ void BraveNewTabPageUI::BindInterface(
       std::make_unique<CustomBackgroundFileManager>(profile), *prefs,
       g_brave_browser_process->ntp_background_images_service(),
       ntp_background_images::ViewCounterServiceFactory::GetForProfile(profile));
-  auto sponsored_sites_facade = std::make_unique<SponsoredSitesFacade>(
-      *prefs, g_brave_browser_process->ntp_background_images_service(),
-      *HistoryServiceFactory::GetForProfile(
-          profile, ServiceAccessType::EXPLICIT_ACCESS));
+  auto sponsored_sites_provider =
+      std::make_unique<ntp_background_images::SponsoredSitesProvider>(
+          *prefs, g_brave_browser_process->ntp_background_images_service(),
+          *HistoryServiceFactory::GetForProfile(
+              profile, ServiceAccessType::EXPLICIT_ACCESS));
   auto top_sites_facade = std::make_unique<TopSitesFacade>(
       ChromeMostVisitedSitesFactory::NewForProfile(profile), *prefs);
 
@@ -130,7 +130,7 @@ void BraveNewTabPageUI::BindInterface(
 
   page_handler_ = std::make_unique<NewTabPageHandler>(
       std::move(receiver), std::move(image_chooser),
-      std::move(background_facade), std::move(sponsored_sites_facade),
+      std::move(background_facade), std::move(sponsored_sites_provider),
       std::move(top_sites_facade), std::move(vpn_facade),
       std::make_unique<ChromeAutocompleteSchemeClassifier>(profile),
       *web_contents, *prefs, *TemplateURLServiceFactory::GetForProfile(profile),
