@@ -11,18 +11,30 @@
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 
+class BrowserWindowInterface;
+
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+namespace tabs::utils {
+bool BraveIsVerticalTabFloatingModeForced(BrowserWindowInterface* browser);
+}  // namespace tabs::utils
+
 #include <chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc>
 
 namespace tabs {
 
 bool VerticalTabStripStateControllerImpl::ShouldHideCompletelyWhenCollapsed()
     const {
+  // In focus mode and browser fullscreen, the strip floats: it's hidden and
+  // revealed on hover.
+  if (tabs::utils::BraveIsVerticalTabFloatingModeForced(
+          &browser_window_.get())) {
+    return true;
+  }
   return base::FeatureList::IsEnabled(tabs::kBraveVerticalTabHideCompletely) &&
          pref_service_->FindPreference(
              brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed) &&
          pref_service_->GetBoolean(
              brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed);
-  ;
 }
 
 bool VerticalTabStripStateControllerImpl::IsVerticalTabOnRight() const {
@@ -33,10 +45,13 @@ bool VerticalTabStripStateControllerImpl::IsVerticalTabOnRight() const {
 void VerticalTabStripStateControllerImpl::OnCollapsedStatePrefChanged() {
   // By default, the collapsed state is shared across windows. Each window
   // follows the most recent change unless the state is kept per window.
-  if (!delegate_ || (pref_service_->FindPreference(
-                         brave_tabs::kVerticalTabsExpandedStatePerWindow) &&
-                     pref_service_->GetBoolean(
-                         brave_tabs::kVerticalTabsExpandedStatePerWindow))) {
+  if (!delegate_ ||
+      tabs::utils::BraveIsVerticalTabFloatingModeForced(
+          &browser_window_.get()) ||
+      (pref_service_->FindPreference(
+           brave_tabs::kVerticalTabsExpandedStatePerWindow) &&
+       pref_service_->GetBoolean(
+           brave_tabs::kVerticalTabsExpandedStatePerWindow))) {
     return;
   }
 
