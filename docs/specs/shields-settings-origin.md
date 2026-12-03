@@ -62,8 +62,7 @@ When it is true, the key is the key of the outermost main-frame document of the
 frame that started the document's navigation, or profile defaults when no frame
 started it. A newly opened tab's initial empty document never commits, so it
 gets the key of the opener frame's outermost main-frame document when the window
-is created. The frame that creates such a document can script it, so the
-document is that frame's page's content. For example:
+is created. For example:
 
 | Creation or navigation | Settings for requests from the resulting document |
 | --- | --- |
@@ -72,6 +71,7 @@ document is that frame's page's content. For example:
 | A B iframe inside the A topmost frame opens tab 2 at `about:blank`. | A, from the opener frame's outermost document. The same applies when B is sandboxed, and with `noopener`. |
 | Tab 2 at `about:blank` with key A opens tab 3 at `about:blank`. | A, copied from tab 2's key. |
 | A sandboxed A document navigates itself to `about:blank`, or a sandboxed B iframe inside the A topmost frame navigates the topmost frame to `about:blank`. | A, from the navigating frame's outermost document. Open Link in New Tab on `about:blank` from that frame likewise gives A. |
+| A B iframe inside the A topmost frame navigates the topmost frame to C. | C |
 | A browser-initiated `data:` or `about:blank` navigation, such as one typed in the address bar, has no frame that started it. | Profile defaults. A previous document in the tab does not supply a value. |
 | A B iframe inside the A topmost frame opens tab 2 directly at C, or tab 2 at `about:blank` later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
 | Tab 2, opened by a B iframe inside the A topmost frame, navigates to C, and the C document then navigates tab 2 to `about:blank`. | C, from the C document that started the navigation. |
@@ -276,6 +276,7 @@ opens, and tab 3 is a tab or window that tab 2 opens.
 | An HTTP response from A commits a sandboxed main document. | A fetch from that document | A |
 | A sandboxed A document navigates itself to `about:blank`. | A fetch from the `about:blank` document | A |
 | A sandboxed B iframe inside the A topmost frame navigates the topmost frame to `about:blank`. | A fetch from the top-level `about:blank` document | A, not B or defaults |
+| A B iframe inside the A topmost frame navigates the topmost frame to C. | A fetch from the C document | C, not A or B |
 | From a sandboxed iframe inside the A topmost frame, use Open Link in New Tab on `about:blank` (desktop only). | A fetch from the new tab | A |
 | The browser navigates a tab from A to `data:`, which then embeds B. | A fetch from B | Defaults, not A or B |
 
