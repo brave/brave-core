@@ -24,25 +24,21 @@ namespace {
 // In lieue of a component providing a dynamic list, we keep a hard-coded
 // list of matches for enabling Brave News on the NTP and prompting the user
 // to opt-in.
-constexpr auto kEnabledLanguages =
-    base::MakeFixedFlatSet<std::string_view>(base::sorted_unique,
-                                             {
-                                                 "en",
-                                                 "ja",
-                                             });
+constexpr auto kEnabledLanguages = base::MakeFixedFlatSet<std::string_view>({
+    "en",
+    "ja",
+});
 // We can add to this list as new locales become available to have Brave News
 // show when it's ready for those users.
-constexpr auto kEnabledLocales =
-    base::MakeFixedFlatSet<std::string_view>(base::sorted_unique,
-                                             {
-                                                 "de_DE",
-                                                 "es_AR",
-                                                 "es_ES",
-                                                 "es_MX",
-                                                 "fr_FR",
-                                                 "it_IT",
-                                                 "pt_BR",
-                                             });
+constexpr auto kEnabledLocales = base::MakeFixedFlatSet<std::string_view>({
+    "de_DE",
+    "es_AR",
+    "es_ES",
+    "es_MX",
+    "fr_FR",
+    "it_IT",
+    "pt_BR",
+});
 
 bool HasAnyLocale(const base::flat_set<std::string>& locales,
                   const mojom::Publisher* publisher) {
