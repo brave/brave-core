@@ -5,6 +5,7 @@
 
 import { I18nMixin, I18nMixinInterface } from
   'chrome://resources/cr_elements/i18n_mixin.js'
+import { assertNotReachedCase } from 'chrome://resources/js/assert.js'
 import { PolymerElement } from
   'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
@@ -158,9 +159,11 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
       case CustomizationOperationError.kInvalidLength:
         console.error('Customization input exceeds length limit')
         break
-      default:
+      case CustomizationOperationError.kNotFound:
         console.error('Unknown customization error:', error)
         break
+      default:
+        assertNotReachedCase(error)
     }
   }
 
