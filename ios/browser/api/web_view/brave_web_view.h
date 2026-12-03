@@ -227,6 +227,16 @@ CWV_EXPORT
 @end
 
 CWV_EXPORT
+@interface BraveWebView (DomainBlock)
+/// Whether the user chose to proceed past the domain block interstitial for
+/// `URL`'s site in this tab.
+- (BOOL)isDomainBlockBypassedForURL:(NSURL*)URL;
+/// The error a navigation is cancelled with to display the domain block
+/// interstitial.
+@property(class, nonatomic, readonly) NSError* domainBlockError;
+@end
+
+CWV_EXPORT
 @interface BraveWebView (PageMetadata)
 // Fetches the page metadata (OpenSearch & RSS feeds from the page) and returns
 // a JSON string with the results

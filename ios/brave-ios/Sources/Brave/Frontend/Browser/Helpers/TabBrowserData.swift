@@ -174,9 +174,6 @@ class TabBrowserData: NSObject, TabObserver {
 
   private(set) lazy var leoTabHelper = BraveLeoScriptTabHelper(tab: tab)
 
-  /// A list of domains that we want to proceed to anyways regardless of any ad-blocking
-  var proceedAnywaysDomainList: Set<String> = []
-
   func addContentScript(_ helper: TabContentScript, name: String, contentWorld: WKContentWorld) {
     guard let tab else { return }
     contentScriptManager.addContentScript(

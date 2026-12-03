@@ -30,8 +30,7 @@ public class BlockedDomainTabHelper: TabPolicyDecider {
 
   /// Whether shields would block this request as a blocked-domain navigation.
   static func isDomainBlocked(_ requestURL: URL, tab: some TabState) async -> Bool {
-    guard let etldP1 = requestURL.baseDomain,
-      tab.proceedAnywaysDomainList?.contains(etldP1) == false
+    guard requestURL.baseDomain != nil, !tab.isDomainBlockBypassed(for: requestURL)
     else { return false }
 
     let shieldLevel =
@@ -60,11 +59,9 @@ public class BlockedDomainTabHelper: TabPolicyDecider {
 
     if ["http", "https", "data", "blob", "file"].contains(requestURL.scheme),
       requestInfo.isMainFrame,
-      await Self.isDomainBlocked(requestURL, tab: tab),
-      let internalURL = requestURL.encodeEmbeddedInternalURL(for: .blocked)
+      await Self.isDomainBlocked(requestURL, tab: tab)
     {
-      tab.loadRequest(PrivilegedRequest(url: internalURL) as URLRequest)
-      return .cancel
+      return .cancelAndDisplayError(BraveWebView.domainBlockError as NSError)
     }
 
     return .allow

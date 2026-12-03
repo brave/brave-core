@@ -7,6 +7,7 @@
 #define BRAVE_IOS_BROWSER_WEB_BRAVE_WEB_CLIENT_H_
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -38,6 +39,15 @@ class BraveWebClient : public ChromeWebClient {
 
   void PostBrowserURLRewriterCreation(
       web::BrowserURLRewriter* rewriter) override;
+
+  void PrepareErrorPage(web::WebState* web_state,
+                        const GURL& url,
+                        NSError* error,
+                        bool is_post,
+                        bool is_off_the_record,
+                        const std::optional<net::SSLInfo>& info,
+                        int64_t navigation_id,
+                        base::OnceCallback<void(NSString*)> callback) override;
 
   bool IsInsecureFormWarningEnabled(
       web::BrowserState* browser_state) const override;
