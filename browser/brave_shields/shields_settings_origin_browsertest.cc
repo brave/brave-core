@@ -275,6 +275,21 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       ChildNavigatesTopToOtherSite) {
+  NavigateTo(Page("a.com"));
+  auto* tab = web_contents();
+  auto* child = AddFrameTo(tab, Page("b.com"));
+  ASSERT_TRUE(child);
+  content::TestNavigationObserver navigation(tab);
+  ASSERT_TRUE(
+      ExecJs(child, content::JsReplace("top.location = $1", Page("c.com"))));
+  navigation.Wait();
+  ASSERT_TRUE(navigation.last_navigation_succeeded());
+  ASSERT_EQ(Page("c.com"), tab->GetLastCommittedURL());
+  EXPECT_EQ(Site("c.com"), KeyOf(tab));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        ContextMenuTabFromSandboxedFrameUsesPage) {
   NavigateTo(Page("a.com"));
   auto* frame =
