@@ -299,6 +299,13 @@ class TabGridViewModel {
     }
   }
 
+  /// Takes the tabs out of the group, keeping them open
+  func removeFromGroup(_ tabIDs: Set<TabState.ID>, group: TabGroup) {
+    withAnimation {
+      tabManager.removeTabs(currentModeTabs(with: tabIDs), from: group)
+    }
+  }
+
   func renameGroup(_ group: TabGroup, to title: String) {
     tabManager.renameTabGroup(group, to: title)
   }

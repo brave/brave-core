@@ -140,12 +140,19 @@ struct TabGroupDetailView: View {
       gridAnimationsEnabled = viewModel.isOpenGroupRestored
       title = viewModel.openGroupTitle
       if viewModel.consumeNamingRequest() {
-        title = ""
-        isEditingTitle = true
+        startNaming()
+      }
+    }
+    .onChange(of: viewModel.openGroup?.id) {
+      // The tray is already open when tabs are moved into a new group, so appear does not run again
+      if viewModel.consumeNamingRequest() {
+        startNaming()
       }
     }
     .onChange(of: viewModel.openGroupTitle) {
-      if !isTitleFocused {
+      if viewModel.consumeNamingRequest() {
+        startNaming()
+      } else if !isTitleFocused && !isEditingTitle {
         title = viewModel.openGroupTitle
       }
     }
@@ -265,6 +272,12 @@ struct TabGroupDetailView: View {
     }
   }
 
+  /// Clears the title and shows the name field. The field's placeholder asks for a name.
+  private func startNaming() {
+    title = ""
+    isEditingTitle = true
+  }
+
   private func commitTitle() {
     let newTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
     if newTitle.isEmpty {
@@ -275,7 +288,6 @@ struct TabGroupDetailView: View {
     }
   }
 
-  /// Close, close the other tabs in this group, and shred. Same actions a tab has in the tray.
   private func contextMenu(for tabs: [any TabState]) -> UIMenu? {
     let tabIDs = Set(tabs.map(\.id))
     let groupTabIDs = Set(viewModel.openGroupItems.flatMap(\.tabs).map(\.id))
@@ -340,7 +352,57 @@ struct TabGroupDetailView: View {
         },
       ]
     )
-    return UIMenu(children: [selectAndShred, closeTabs])
+    let groupActions = UIMenu(
+      options: .displayInline,
+      children: [
+        moveToGroupMenu(title: Strings.TabGrid.moveToGroupMenuTitle, for: tabIDs),
+        UIAction(
+          title: Strings.TabGrid.removeFromGroupMenuTitle,
+          image: UIImage(braveSystemNamed: "leo.group.ungroup")
+        ) { _ in
+          withAnimation {
+            editMode = .inactive
+            selectedTabs = []
+          }
+          viewModel.removeFromGroup(tabIDs, group: group)
+        },
+      ]
+    )
+    return UIMenu(children: [groupActions, selectAndShred, closeTabs])
+  }
+
+  private func moveToGroupMenu(title: String, for tabIDs: Set<TabState.ID>) -> UIMenu {
+    let items = moveDestinations(for: tabIDs)
+    var children: [UIMenuElement] = []
+    if !items.groups.isEmpty {
+      children.append(
+        UIMenu(
+          title: title,
+          options: .displayInline,
+          children: items.groups.map { item in
+            UIAction(title: item.title) { _ in item.perform() }
+          }
+        )
+      )
+    }
+    children.append(
+      UIMenu(
+        options: .displayInline,
+        children: [
+          UIAction(
+            title: items.newGroup.title,
+            image: items.newGroup.systemImage.flatMap { UIImage(braveSystemNamed: $0) }
+          ) { _ in
+            items.newGroup.perform()
+          }
+        ]
+      )
+    )
+    return UIMenu(
+      title: title,
+      image: UIImage(braveSystemNamed: "leo.folder.exchange"),
+      children: children
+    )
   }
 
   private var optionsMenu: some View {
@@ -492,7 +554,8 @@ struct TabGroupDetailView: View {
     .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility2)
   }
 
-  /// Shred and Close for the tabs selected in this group. Both stay disabled until a tab is selected.
+  /// Shred, Move to Group, and Close for the tabs selected in this group. Each stays disabled until
+  /// a tab is selected.
   private var selectionFooter: some View {
     HStack {
       Button {
@@ -506,6 +569,11 @@ struct TabGroupDetailView: View {
       .plainToolbarIconButtonStyle(allowsShrinking: true)
       .disabled(selectedTabs.isEmpty || !viewModel.isShredAvailableForSelectedTabs(selectedTabs))
       .frame(maxWidth: .infinity, alignment: .leading)
+
+      if viewModel.canGroupTabs {
+        moveToGroupFooterMenu
+          .frame(maxWidth: .infinity, alignment: .center)
+      }
 
       Button {
         withAnimation {
@@ -530,6 +598,92 @@ struct TabGroupDetailView: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 8)
     .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility2)
+  }
+
+  /// Moves the selected tabs into another group, or into a new one. Disabled until a tab is selected.
+  private var moveToGroupFooterMenu: some View {
+    moveToGroupMenu(title: Strings.TabGrid.moveToGroupMenuTitle, tabs: selectedTabs)
+      .disabled(selectedTabs.isEmpty)
+  }
+
+  private func moveToGroupMenu(title: String, tabs: Set<TabState.ID>) -> some View {
+    let items = moveDestinations(for: tabs)
+    return Menu {
+      if !items.groups.isEmpty {
+        Section(title) {
+          ForEach(items.groups) { item in
+            Button(item.title) {
+              item.perform()
+            }
+          }
+        }
+      }
+      Section {
+        Button {
+          items.newGroup.perform()
+        } label: {
+          Label(items.newGroup.title, braveSystemImage: items.newGroup.systemImage ?? "")
+        }
+      }
+    } label: {
+      Label(title, braveSystemImage: "leo.folder.exchange")
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+    }
+    .menuOrder(.fixed)
+    .plainToolbarIconButtonStyle(allowsShrinking: true)
+  }
+
+  /// Groups the tabs can move to, plus creating a new group. Callers supply their own menu label.
+  private func moveDestinations(
+    for tabIDs: Set<TabState.ID>
+  ) -> (
+    groups: [GroupMenuItem], newGroup: GroupMenuItem
+  ) {
+    let groups = viewModel.tabGroups.filter { $0.id != group.id }.map { otherGroup in
+      GroupMenuItem(id: otherGroup.id.uuidString, title: otherGroup.title) {
+        move(tabIDs, to: otherGroup)
+      }
+    }
+    let newGroup = GroupMenuItem(
+      id: "new-group",
+      title: Strings.TabGrid.newGroupMenuTitle,
+      systemImage: "leo.group.new-tab"
+    ) {
+      moveToNewGroup(adding: tabIDs)
+    }
+    return (groups, newGroup)
+  }
+
+  private func move(_ tabIDs: Set<TabState.ID>, to otherGroup: TabGroup) {
+    withAnimation {
+      editMode = .inactive
+      selectedTabs = []
+    }
+    viewModel.addTabs(tabIDs, to: otherGroup)
+  }
+
+  /// Moves the tabs into a new group, which is then opened for the user to name
+  private func moveToNewGroup(adding tabIDs: Set<TabState.ID>) {
+    withAnimation {
+      editMode = .inactive
+      selectedTabs = []
+    }
+    viewModel.createGroup(adding: tabIDs)
+  }
+}
+
+private struct GroupMenuItem: Identifiable {
+  var id: String
+  var title: String
+  var systemImage: String?
+  var perform: () -> Void
+
+  init(id: String, title: String, systemImage: String? = nil, perform: @escaping () -> Void) {
+    self.id = id
+    self.title = title
+    self.systemImage = systemImage
+    self.perform = perform
   }
 }
 

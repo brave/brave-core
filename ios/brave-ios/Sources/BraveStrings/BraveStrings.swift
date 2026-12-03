@@ -1089,6 +1089,22 @@ extension Strings {
       value: "Group %lld",
       comment: "The name given to a new tab group when the user doesn't provide one e.g. 'Group 2'"
     )
+    public static let moveToGroupMenuTitle = NSLocalizedString(
+      "tabGrid.moveToGroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Move to Group",
+      comment:
+        "A menu item that opens a list of the other tab groups a tab can be moved into"
+    )
+    public static let removeFromGroupMenuTitle = NSLocalizedString(
+      "tabGrid.removeFromGroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Remove from Group",
+      comment:
+        "A menu item that takes the selected tab out of its tab group and leaves the tab open"
+    )
     public static let ungroupMenuTitle = NSLocalizedString(
       "tabGrid.ungroupMenuTitle",
       tableName: "BraveShared",
