@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser_identity.h"
+#include "brave/components/brave_vpn/app/v2/shared/test/fake_client_process_identity.h"
 
 #include <string>
 #include <utility>
@@ -13,31 +13,32 @@
 #include "base/location.h"
 #include "base/process/process_handle.h"
 #include "base/task/sequenced_task_runner.h"
-#include "brave/components/brave_vpn/app/v2/agent/browser_identity.h"
+#include "brave/components/brave_vpn/app/v2/shared/client_process_identity.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 
 namespace brave_vpn::v2 {
 
-FakeBrowserIdentity::FakeBrowserIdentity(
+FakeClientProcessIdentity::FakeClientProcessIdentity(
     base::ProcessId pid,
     FakeVerificationResultProvider result_provider,
     bool is_same_process)
-    : BrowserIdentity(pid, PlatformData{}),
+    : ClientProcessIdentity(pid, PlatformData{}),
       verification_result_(std::move(result_provider)),
       is_same_process_(is_same_process) {}
 
-FakeBrowserIdentity::~FakeBrowserIdentity() = default;
+FakeClientProcessIdentity::~FakeClientProcessIdentity() = default;
 
-std::string FakeBrowserIdentity::GetDescription() const {
+std::string FakeClientProcessIdentity::GetDescription() const {
   return absl::StrFormat("fake pid=%d", static_cast<int>(pid()));
 }
 
-bool FakeBrowserIdentity::IsSameProcess(
-    const BrowserIdentity& /*other*/) const {
+bool FakeClientProcessIdentity::IsSameProcess(
+    const ClientProcessIdentity& /*other*/) const {
   return is_same_process_;
 }
 
-void FakeBrowserIdentity::Verify(VerificationResponseCallback callback) const {
+void FakeClientProcessIdentity::Verify(
+    VerificationResponseCallback callback) const {
   CHECK(callback);
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE,

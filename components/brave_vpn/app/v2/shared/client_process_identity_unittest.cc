@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/components/brave_vpn/app/v2/agent/browser_identity.h"
+#include "brave/components/brave_vpn/app/v2/shared/client_process_identity.h"
 
 #include <cstdint>
 #include <string>
@@ -38,29 +38,30 @@ namespace brave_vpn::v2 {
 namespace {
 
 using named_mojo_ipc_server::ConnectionInfo;
+using UserScope = ClientProcessIdentity::UserScope;
 
 // Exposes the protected constructor, to build identities from made-up platform
 // data, such as two instances of one pid that simulate pid reuse.
-class TestBrowserIdentity final : public BrowserIdentity {
+class TestClientProcessIdentity final : public ClientProcessIdentity {
  public:
-  using BrowserIdentity::PlatformData;
+  using ClientProcessIdentity::PlatformData;
 
-  static scoped_refptr<BrowserIdentity> CreateWithPlatformData(
+  static scoped_refptr<ClientProcessIdentity> CreateWithPlatformData(
       base::ProcessId pid,
       PlatformData platform_data) {
     return base::WrapRefCounted(
-        new TestBrowserIdentity(pid, std::move(platform_data)));
+        new TestClientProcessIdentity(pid, std::move(platform_data)));
   }
 
  private:
-  using BrowserIdentity::BrowserIdentity;
-  ~TestBrowserIdentity() override = default;
+  using ClientProcessIdentity::ClientProcessIdentity;
+  ~TestClientProcessIdentity() override = default;
 };
 
 // Platform data for process instance |instance| of |pid|: the same |instance|
 // means the same process, a different one a process that reused the pid.
-TestBrowserIdentity::PlatformData MakePlatformData(base::ProcessId pid,
-                                                   uint32_t instance) {
+TestClientProcessIdentity::PlatformData MakePlatformData(base::ProcessId pid,
+                                                         uint32_t instance) {
 #if BUILDFLAG(IS_WIN)
   return {.process = base::Process(), .creation_time = instance};
 #elif BUILDFLAG(IS_MAC)
@@ -96,14 +97,14 @@ void DescribeConnectionFrom(base::ProcessId pid, ConnectionInfo& info) {
 #endif  // BUILDFLAG(IS_WIN)
 }
 
-scoped_refptr<BrowserIdentity> CaptureCurrentProcess() {
+scoped_refptr<ClientProcessIdentity> CaptureCurrentProcess() {
   ConnectionInfo info;
   DescribeConnectionFrom(base::GetCurrentProcId(), info);
-  return BrowserIdentity::Create(info);
+  return ClientProcessIdentity::Create(info, UserScope::kSameUser);
 }
 
 #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_WIN)
-MULTIPROCESS_TEST_MAIN(BrowserIdentityTestExitImmediately) {
+MULTIPROCESS_TEST_MAIN(ClientProcessIdentityTestExitImmediately) {
   return 0;
 }
 
@@ -111,7 +112,7 @@ MULTIPROCESS_TEST_MAIN(BrowserIdentityTestExitImmediately) {
 // Windows the returned handle keeps its pid from being reused.
 base::Process SpawnExitedChild() {
   base::Process child = base::SpawnMultiProcessTestChild(
-      "BrowserIdentityTestExitImmediately",
+      "ClientProcessIdentityTestExitImmediately",
       base::GetMultiProcessTestChildBaseCommandLine(), base::LaunchOptions());
   CHECK(child.IsValid());
   int exit_code = -1;
@@ -122,8 +123,8 @@ base::Process SpawnExitedChild() {
 
 }  // namespace
 
-TEST(BrowserIdentityTest, CapturesCurrentProcess) {
-  scoped_refptr<BrowserIdentity> identity = CaptureCurrentProcess();
+TEST(ClientProcessIdentityTest, CapturesCurrentProcess) {
+  scoped_refptr<ClientProcessIdentity> identity = CaptureCurrentProcess();
   ASSERT_TRUE(identity);
   EXPECT_EQ(identity->pid(), base::GetCurrentProcId());
   EXPECT_TRUE(base::StartsWith(identity->GetDescription(), "pid="));
@@ -137,23 +138,39 @@ TEST(BrowserIdentityTest, CapturesCurrentProcess) {
   EXPECT_NE(identity->GetDescription().find(kPlatformField), std::string::npos);
 }
 
-TEST(BrowserIdentityTest, CapturesOfOneProcessAreSameProcess) {
-  scoped_refptr<BrowserIdentity> first = CaptureCurrentProcess();
-  scoped_refptr<BrowserIdentity> second = CaptureCurrentProcess();
+TEST(ClientProcessIdentityTest, CapturesOfOneProcessAreSameProcess) {
+  scoped_refptr<ClientProcessIdentity> first = CaptureCurrentProcess();
+  scoped_refptr<ClientProcessIdentity> second = CaptureCurrentProcess();
   ASSERT_TRUE(first);
   ASSERT_TRUE(second);
   EXPECT_TRUE(first->IsSameProcess(*second));
   EXPECT_TRUE(second->IsSameProcess(*first));
 }
 
-TEST(BrowserIdentityTest, RejectsNullPid) {
+TEST(ClientProcessIdentityTest, RejectsNullPid) {
   // Zeroed, as for a peer that could not be identified.
   ConnectionInfo info;
-  EXPECT_FALSE(BrowserIdentity::Create(info));
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kSameUser));
+}
+
+// The helper accepts agents of every user, but still captures only a peer it
+// can pin.
+TEST(ClientProcessIdentityTest, AnyUserScopeCapturesCurrentProcess) {
+  ConnectionInfo info;
+  DescribeConnectionFrom(base::GetCurrentProcId(), info);
+  scoped_refptr<ClientProcessIdentity> identity =
+      ClientProcessIdentity::Create(info, UserScope::kAnyUser);
+  ASSERT_TRUE(identity);
+  EXPECT_EQ(identity->pid(), base::GetCurrentProcId());
+}
+
+TEST(ClientProcessIdentityTest, AnyUserScopeRejectsNullPid) {
+  ConnectionInfo info;
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kAnyUser));
 }
 
 #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC)
-TEST(BrowserIdentityTest, RejectsPeerRunningAsAnotherUser) {
+TEST(ClientProcessIdentityTest, RejectsPeerRunningAsAnotherUser) {
   ConnectionInfo info;
   DescribeConnectionFrom(base::GetCurrentProcId(), info);
 #if BUILDFLAG(IS_LINUX)
@@ -161,35 +178,54 @@ TEST(BrowserIdentityTest, RejectsPeerRunningAsAnotherUser) {
 #else
   info.audit_token.val[1] = geteuid() + 1;  // audit_token_to_euid()
 #endif
-  EXPECT_FALSE(BrowserIdentity::Create(info));
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kSameUser));
 }
+
+#if BUILDFLAG(IS_MAC)
+TEST(ClientProcessIdentityTest, AnyUserScopeAcceptsPeerRunningAsAnotherUser) {
+  ConnectionInfo info;
+  DescribeConnectionFrom(base::GetCurrentProcId(), info);
+  info.audit_token.val[1] = geteuid() + 1;  // audit_token_to_euid()
+  EXPECT_TRUE(ClientProcessIdentity::Create(info, UserScope::kAnyUser));
+}
+#else   // BUILDFLAG(IS_MAC)
+// The connection says another user, but the pidfd-pinned process runs as this
+// one, as when the peer exited and its pid went to another user's process. The
+// pinned process must run as the user that connected, under any user scope.
+TEST(ClientProcessIdentityTest, AnyUserScopeRejectsPinnedProcessOfAnotherUser) {
+  ConnectionInfo info;
+  DescribeConnectionFrom(base::GetCurrentProcId(), info);
+  info.credentials.uid = geteuid() + 1;
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kAnyUser));
+}
+#endif  // BUILDFLAG(IS_MAC)
 #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC)
 
 #if BUILDFLAG(IS_WIN)
-TEST(BrowserIdentityTest, RejectsExitedPeer) {
+TEST(ClientProcessIdentityTest, RejectsExitedPeer) {
   const base::Process child = SpawnExitedChild();
   ConnectionInfo info;
   DescribeConnectionFrom(child.Pid(), info);
-  EXPECT_FALSE(BrowserIdentity::Create(info));
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kSameUser));
 }
 
-TEST(BrowserIdentityTest, RejectsConnectionWithoutProcessHandle) {
+TEST(ClientProcessIdentityTest, RejectsConnectionWithoutProcessHandle) {
   ConnectionInfo info;
   DescribeConnectionFrom(base::GetCurrentProcId(), info);
   info.process = base::Process();
-  EXPECT_FALSE(BrowserIdentity::Create(info));
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kSameUser));
 }
 
-TEST(BrowserIdentityTest, RejectsUnqueryableProcessHandle) {
+TEST(ClientProcessIdentityTest, RejectsUnqueryableProcessHandle) {
   // As if the server opened the peer without query rights.
   ConnectionInfo info;
   DescribeConnectionFrom(base::GetCurrentProcId(), info);
   info.process = base::Process::OpenWithAccess(info.pid, SYNCHRONIZE);
   ASSERT_TRUE(info.process.IsValid());
-  EXPECT_FALSE(BrowserIdentity::Create(info));
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kSameUser));
 }
 
-TEST(BrowserIdentityTest, RejectsProcessHandleNotMatchingPid) {
+TEST(ClientProcessIdentityTest, RejectsProcessHandleNotMatchingPid) {
   // The handle names a live process of this user, so only the pid check can
   // reject it.
   const base::Process child = SpawnExitedChild();
@@ -198,30 +234,41 @@ TEST(BrowserIdentityTest, RejectsProcessHandleNotMatchingPid) {
   info.process = base::Process::OpenWithAccess(
       base::GetCurrentProcId(), PROCESS_QUERY_LIMITED_INFORMATION);
   ASSERT_TRUE(info.process.IsValid());
-  EXPECT_FALSE(BrowserIdentity::Create(info));
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kSameUser));
 }
 
-TEST(BrowserIdentityTest, RejectsPeerInAnotherSession) {
+TEST(ClientProcessIdentityTest, RejectsPeerInAnotherSession) {
   ConnectionInfo info;
   DescribeConnectionFrom(base::GetCurrentProcId(), info);
   ++info.session_id;
-  EXPECT_FALSE(BrowserIdentity::Create(info));
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kSameUser));
+}
+
+// The pipe says another session, but the pinned process is in this one, as when
+// the peer exited and its pid went to a process in another session. The pinned
+// process must be in the connecting session, under any user scope.
+TEST(ClientProcessIdentityTest,
+     AnyUserScopeRejectsPinnedProcessInAnotherSession) {
+  ConnectionInfo info;
+  DescribeConnectionFrom(base::GetCurrentProcId(), info);
+  ++info.session_id;
+  EXPECT_FALSE(ClientProcessIdentity::Create(info, UserScope::kAnyUser));
 }
 #endif  // BUILDFLAG(IS_WIN)
 
-TEST(BrowserIdentityTest, ComparesProcessInstanceNotJustPid) {
+TEST(ClientProcessIdentityTest, ComparesProcessInstanceNotJustPid) {
   constexpr base::ProcessId kPid = 1234;
-  scoped_refptr<BrowserIdentity> original =
-      TestBrowserIdentity::CreateWithPlatformData(
+  scoped_refptr<ClientProcessIdentity> original =
+      TestClientProcessIdentity::CreateWithPlatformData(
           kPid, MakePlatformData(kPid, /*instance=*/1));
-  scoped_refptr<BrowserIdentity> same =
-      TestBrowserIdentity::CreateWithPlatformData(
+  scoped_refptr<ClientProcessIdentity> same =
+      TestClientProcessIdentity::CreateWithPlatformData(
           kPid, MakePlatformData(kPid, /*instance=*/1));
-  scoped_refptr<BrowserIdentity> pid_reused =
-      TestBrowserIdentity::CreateWithPlatformData(
+  scoped_refptr<ClientProcessIdentity> pid_reused =
+      TestClientProcessIdentity::CreateWithPlatformData(
           kPid, MakePlatformData(kPid, /*instance=*/2));
-  scoped_refptr<BrowserIdentity> other_pid =
-      TestBrowserIdentity::CreateWithPlatformData(
+  scoped_refptr<ClientProcessIdentity> other_pid =
+      TestClientProcessIdentity::CreateWithPlatformData(
           kPid + 1, MakePlatformData(kPid + 1, /*instance=*/1));
 
   EXPECT_TRUE(original->IsSameProcess(*same));

@@ -13,6 +13,8 @@ static_library("shared") {
     "app_base.h",
     "app_utils.cc",
     "app_utils.h",
+    "client_process_identity.cc",
+    "client_process_identity.h",
     "client_session_base.cc",
     "client_session_base.h",
     "shutdown_handlers.cc",
@@ -22,16 +24,33 @@ static_library("shared") {
 
   public_deps = [ "//base" ]
 
+  deps = [ "//components/named_mojo_ipc_server" ]
+
   if (is_mac) {
-    sources += [ "mac/app_utils_mac.cc" ]
+    sources += [
+      "mac/app_utils_mac.cc",
+      "mac/client_process_identity_mac.cc",
+    ]
+    libs = [ "bsm" ]
   }
 
   if (is_win) {
-    sources += [ "win/shutdown_handlers_win.cc" ]
+    sources += [
+      "win/client_process_identity_win.cc",
+      "win/shutdown_handlers_win.cc",
+    ]
   }
 
   if (is_posix) {
     sources += [ "posix/shutdown_handlers_posix.cc" ]
+  }
+
+  if (is_linux) {
+    sources += [
+      "linux/client_process_identity_linux.cc",
+      "linux/client_process_identity_linux_internal.cc",
+      "linux/client_process_identity_linux_internal.h",
+    ]
   }
 }
 
@@ -64,21 +83,43 @@ static_library("crashrpt") {
   }
 }
 
+source_set("test_support") {
+  testonly = true
+
+  sources = [
+    "test/fake_client_process_identity.cc",
+    "test/fake_client_process_identity.h",
+  ]
+
+  public_deps = [
+    ":shared",
+    "//base",
+    "//base/test:test_support",
+  ]
+}
+
 source_set("unit_tests") {
   testonly = true
   sources = [
     "app_base_unittest.cc",
     "app_utils_unittest.cc",
+    "client_process_identity_unittest.cc",
     "client_session_base_unittest.cc",
     "crash_reporter_client_unittest.cc",
     "shutdown_handlers_unittest.cc",
   ]
 
+  if (is_linux) {
+    sources += [ "linux/client_process_identity_linux_internal_unittest.cc" ]
+  }
+
   deps = [
     ":crashrpt",
     ":shared",
+    ":test_support",
     "//base",
     "//base/test:test_support",
+    "//components/named_mojo_ipc_server",
     "//testing/gtest",
   ]
 }

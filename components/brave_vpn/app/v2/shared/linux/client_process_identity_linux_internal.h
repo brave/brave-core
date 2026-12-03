@@ -3,8 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_LINUX_BROWSER_IDENTITY_LINUX_INTERNAL_H_
-#define BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_LINUX_BROWSER_IDENTITY_LINUX_INTERNAL_H_
+#ifndef BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_LINUX_CLIENT_PROCESS_IDENTITY_LINUX_INTERNAL_H_
+#define BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_LINUX_CLIENT_PROCESS_IDENTITY_LINUX_INTERNAL_H_
 
 #include <sys/types.h>
 
@@ -14,8 +14,8 @@
 
 #include "base/files/scoped_file.h"
 
-// Process helpers for the Linux BrowserIdentity. Not for use outside of it and
-// its tests.
+// Process helpers for the Linux ClientProcessIdentity. Not for use outside of
+// it and its tests.
 namespace brave_vpn::v2::internal {
 
 // Returns a pidfd referring to |pid|, or an invalid fd with errno set on
@@ -48,4 +48,4 @@ std::optional<uid_t> ParseProcessEffectiveUid(std::string_view status_contents);
 
 }  // namespace brave_vpn::v2::internal
 
-#endif  // BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_LINUX_BROWSER_IDENTITY_LINUX_INTERNAL_H_
+#endif  // BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_LINUX_CLIENT_PROCESS_IDENTITY_LINUX_INTERNAL_H_

@@ -3,8 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_BROWSER_IDENTITY_H_
-#define BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_BROWSER_IDENTITY_H_
+#ifndef BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_CLIENT_PROCESS_IDENTITY_H_
+#define BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_CLIENT_PROCESS_IDENTITY_H_
 
 #include <cstdint>
 #include <string>
@@ -30,40 +30,51 @@ struct ConnectionInfo;
 
 namespace brave_vpn::v2 {
 
-// BrowserIdentity is a reference to the process on the far end of one browser
-// connection, taken while that connection is being accepted. All member
+// ClientProcessIdentity is a reference to the process on the far end of one
+// mojo connection, taken while that connection is being accepted. All member
 // functions are cheap and non-blocking; the expensive part of verification is
 // posted to a thread pool and reported via a callback.
 //
 // Refcounted as its ownership is genuinely shared: one accept-time capture is
-// reachable from BrowserRegistry's pid-keyed capture map and from every
-// connection that resolved against it, and those connections outlive the
-// capture.
-class BrowserIdentity : public base::RefCounted<BrowserIdentity> {
+// reachable from a registry's pid-keyed capture map and from every connection
+// that resolved against it, and those connections outlive the capture.
+class ClientProcessIdentity : public base::RefCounted<ClientProcessIdentity> {
  public:
   enum class VerificationResult {
-    // Verified as Brave browser.
+    // Verified as Brave client process.
     kAccepted,
-    // Verified as NOT a Brave browser: a verdict about the binary, which does
-    // not change while it runs.
+    // Verified as NOT a Brave client process: a verdict about the binary, which
+    // does not change while it runs.
     kRejected,
     // Could not tell: image replaced mid-update, cert rotated, etc. A later
     // attempt may succeed, so this must never be treated as a rejection.
     kInconclusive,
   };
 
+  enum class UserScope {
+    // Only capture peers running as this user and, on Windows, in this session.
+    kSameUser,
+    // Capture peers of any user, in any session. The process the capture pins
+    // must still run as the user that connected on Linux, and be in the session
+    // that connected on Windows.
+    kAnyUser,
+  };
+
   using VerificationRequestCallback = base::OnceCallback<VerificationResult()>;
   using VerificationResponseCallback =
       base::OnceCallback<void(VerificationResult)>;
 
-  // Creates a BrowserIdentity for the peer described by |info| by invoking the
-  // capture function. Returns null if the capture fails. The capture function
-  // can be overriden in tests by SetBrowserIdentityCaptureCallbackForTesting().
-  static scoped_refptr<BrowserIdentity> Create(
-      const named_mojo_ipc_server::ConnectionInfo& info);
+  // Creates a ClientProcessIdentity for the peer described by |info| by
+  // invoking the capture function. Returns null if the capture fails. The
+  // capture function can be overriden in tests by
+  // SetClientProcessIdentityCaptureCallbackForTesting().
+  // |user_scope| says which users the capture accepts.
+  static scoped_refptr<ClientProcessIdentity> Create(
+      const named_mojo_ipc_server::ConnectionInfo& info,
+      UserScope user_scope);
 
-  BrowserIdentity(const BrowserIdentity&) = delete;
-  BrowserIdentity& operator=(const BrowserIdentity&) = delete;
+  ClientProcessIdentity(const ClientProcessIdentity&) = delete;
+  ClientProcessIdentity& operator=(const ClientProcessIdentity&) = delete;
 
   // The peer's pid. Only meaningful as a lookup key: a pid is not an identity,
   // and one read at dispatch time may already name a different process than the
@@ -77,7 +88,7 @@ class BrowserIdentity : public base::RefCounted<BrowserIdentity> {
   // True if |other| names the same process instance, not merely the same pid.
   // Used to notice that a cached identity went stale because its pid was
   // recycled by an unrelated process.
-  virtual bool IsSameProcess(const BrowserIdentity& other) const;
+  virtual bool IsSameProcess(const ClientProcessIdentity& other) const;
 
   // Posts an expensive part of verification to a thread pool with all the
   // necessary platform-specific arguments, and calls |callback| with the
@@ -90,7 +101,7 @@ class BrowserIdentity : public base::RefCounted<BrowserIdentity> {
   virtual void Verify(VerificationResponseCallback callback) const;
 
  protected:
-  friend class base::RefCounted<BrowserIdentity>;
+  friend class base::RefCounted<ClientProcessIdentity>;
 
   // PlatformData is what pins one process instance, beyond its pid.
   struct PlatformData {
@@ -111,18 +122,20 @@ class BrowserIdentity : public base::RefCounted<BrowserIdentity> {
     // of the wall clock.
     uint64_t start_time_ticks = 0;
 #else
-#error "BrowserIdentity is not supported on this platform"
+#error "ClientProcessIdentity is not supported on this platform"
 #endif
   };
 
-  // Captures a BrowserIdentity for the peer described by |info|, with
-  // platform-specific data, or returns null if the peer cannot be pinned, is
-  // not running as this user, or is running in a different Windows session.
-  static scoped_refptr<BrowserIdentity> Capture(
-      const named_mojo_ipc_server::ConnectionInfo& info);
+  // Captures a ClientProcessIdentity for the peer described by |info|, with
+  // platform-specific data, or returns null if the peer cannot be pinned, or,
+  // under UserScope::kSameUser, is not running as this user or is running in
+  // a different Windows session.
+  static scoped_refptr<ClientProcessIdentity> Capture(
+      const named_mojo_ipc_server::ConnectionInfo& info,
+      UserScope user_scope);
 
-  BrowserIdentity(base::ProcessId pid, PlatformData platform_data);
-  virtual ~BrowserIdentity();
+  ClientProcessIdentity(base::ProcessId pid, PlatformData platform_data);
+  virtual ~ClientProcessIdentity();
 
   // Returns a closure carrying copies of the platform data the blocking
   // verification needs, so it can run without touching the object.
@@ -132,14 +145,15 @@ class BrowserIdentity : public base::RefCounted<BrowserIdentity> {
   const PlatformData platform_data_;
 };
 
-using BrowserIdentityCaptureCallback =
-    base::RepeatingCallback<scoped_refptr<BrowserIdentity>(
-        const named_mojo_ipc_server::ConnectionInfo& info)>;
+using ClientProcessIdentityCaptureCallback =
+    base::RepeatingCallback<scoped_refptr<ClientProcessIdentity>(
+        const named_mojo_ipc_server::ConnectionInfo& info,
+        ClientProcessIdentity::UserScope user_scope)>;
 
-[[nodiscard]] base::AutoReset<BrowserIdentityCaptureCallback>
-SetBrowserIdentityCaptureCallbackForTesting(  // IN-TEST
-    BrowserIdentityCaptureCallback callback);
+[[nodiscard]] base::AutoReset<ClientProcessIdentityCaptureCallback>
+SetClientProcessIdentityCaptureCallbackForTesting(  // IN-TEST
+    ClientProcessIdentityCaptureCallback callback);
 
 }  // namespace brave_vpn::v2
 
-#endif  // BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_BROWSER_IDENTITY_H_
+#endif  // BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_SHARED_CLIENT_PROCESS_IDENTITY_H_
