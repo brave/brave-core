@@ -6,10 +6,12 @@
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher_util.h"
 
 #include "base/time/time.h"
+#include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/test/order_extraction_patterns_ad_event_test_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/test/campaign_conversion_test_util.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_event_info.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -17,8 +19,13 @@
 
 namespace brave_ads {
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     HasAdEventWithinObservationWindow) {
+// `HasAdEventWithinObservationWindow` calls `IsAllowedToConvertAdEvent`,
+// which needs the environment `TestBase` sets up, not a bare `TEST()`.
+class BraveAdsOrderExtractionPatternsMatcherUtilTest : public test::TestBase {
+};
+
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      HasAdEventWithinObservationWindow) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -26,15 +33,16 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
           /*thank_you_url_pattern=*/"https://brave.com/thank-you",
           /*observation_window=*/base::Days(1));
   const AdEventList ad_events = {test::BuildAdEventForCampaignId(
-      campaign_conversion.id, /*created_at=*/base::Time::Now())};
+      campaign_conversion.id, /*created_at=*/base::Time::Now(),
+      mojom::ConfirmationType::kClicked)};
 
   // Act & Assert
   EXPECT_TRUE(
       HasAdEventWithinObservationWindow(campaign_conversion, ad_events));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     DoesNotHaveAdEventWithinObservationWindowForMismatchingCampaignId) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      DoesNotHaveAdEventWithinObservationWindowForMismatchingCampaignId) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -43,15 +51,15 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
           /*observation_window=*/base::Days(1));
   const AdEventList ad_events = {test::BuildAdEventForCampaignId(
       /*campaign_id=*/"a-different-campaign-id",
-      /*created_at=*/base::Time::Now())};
+      /*created_at=*/base::Time::Now(), mojom::ConfirmationType::kClicked)};
 
   // Act & Assert
   EXPECT_FALSE(
       HasAdEventWithinObservationWindow(campaign_conversion, ad_events));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     DoesNotHaveAdEventWithinObservationWindowForEventOutsideWindow) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      DoesNotHaveAdEventWithinObservationWindowForEventOutsideWindow) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -60,15 +68,16 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
           /*observation_window=*/base::Days(1));
   const AdEventList ad_events = {test::BuildAdEventForCampaignId(
       campaign_conversion.id,
-      /*created_at=*/base::Time::Now() - base::Days(2))};
+      /*created_at=*/base::Time::Now() - base::Days(2),
+      mojom::ConfirmationType::kClicked)};
 
   // Act & Assert
   EXPECT_FALSE(
       HasAdEventWithinObservationWindow(campaign_conversion, ad_events));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     DoesNotHaveAdEventWithinObservationWindowForEmptyAdEvents) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      DoesNotHaveAdEventWithinObservationWindowForEmptyAdEvents) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -81,8 +90,27 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
                                                  /*ad_events=*/{}));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     IsOrderExtractionEnabledForId) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      DoesNotHaveAdEventWithinObservationWindowForServedOnlyImpression) {
+  // Arrange
+  const CampaignConversionInfo campaign_conversion =
+      test::BuildCampaignConversion(
+          /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
+          /*thank_you_url_pattern=*/"https://brave.com/thank-you",
+          /*observation_window=*/base::Days(1));
+  // A served impression alone can never convert, so it must not be able to
+  // trigger order extraction either.
+  const AdEventList ad_events = {test::BuildAdEventForCampaignId(
+      campaign_conversion.id, /*created_at=*/base::Time::Now(),
+      mojom::ConfirmationType::kServedImpression)};
+
+  // Act & Assert
+  EXPECT_FALSE(
+      HasAdEventWithinObservationWindow(campaign_conversion, ad_events));
+}
+
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      IsOrderExtractionEnabledForId) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -94,8 +122,8 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
   EXPECT_TRUE(IsOrderExtractionEnabled(campaign_conversion));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     IsOrderExtractionEnabledForValue) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      IsOrderExtractionEnabledForValue) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -107,8 +135,8 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
   EXPECT_TRUE(IsOrderExtractionEnabled(campaign_conversion));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     DoesNotHaveOrderExtractionEnabledWhenNeitherIdNorValueSet) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      DoesNotHaveOrderExtractionEnabledWhenNeitherIdNorValueSet) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -120,8 +148,8 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
   EXPECT_FALSE(IsOrderExtractionEnabled(campaign_conversion));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     MatchRedirectChainOnThankYouUrlPattern) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      MatchRedirectChainOnThankYouUrlPattern) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -135,8 +163,8 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
       /*redirect_chain=*/{GURL("https://brave.com/thank-you")}));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     MatchRedirectChainOnCheckoutUrlPattern) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      MatchRedirectChainOnCheckoutUrlPattern) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -150,8 +178,8 @@ TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
       /*redirect_chain=*/{GURL("https://brave.com/checkout")}));
 }
 
-TEST(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-     DoesNotMatchRedirectChainForUnrelatedUrl) {
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+      DoesNotMatchRedirectChainForUnrelatedUrl) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(

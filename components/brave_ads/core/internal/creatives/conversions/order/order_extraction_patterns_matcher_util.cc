@@ -19,6 +19,7 @@ bool HasAdEventWithinObservationWindow(
   return std::ranges::any_of(
       ad_events, [&campaign_conversion](const AdEventInfo& ad_event) {
         return ad_event.campaign_id == campaign_conversion.id &&
+               IsAllowedToConvertAdEvent(ad_event) &&
                DidAdEventOccurWithinObservationWindow(
                    ad_event, campaign_conversion.observation_window);
       });
