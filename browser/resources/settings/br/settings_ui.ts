@@ -5,6 +5,7 @@
 
 import {injectStyle} from '//resources/brave/lit_overriding.js'
 import {css} from '//resources/lit/v3_0/lit.rollup.js'
+import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js'
 // Registers <leo-alertcenter>.
 import 'chrome://resources/brave/leo.bundle.js'
 
@@ -176,8 +177,9 @@ SettingsUiElement.prototype.connectedCallback = function() {
 }
 
 const firstUpdated = SettingsUiElement.prototype.firstUpdated
-SettingsUiElement.prototype.firstUpdated = function() {
-  firstUpdated.call(this)
+SettingsUiElement.prototype.firstUpdated = function(
+    changedProperties: PropertyValues<SettingsUiElement>) {
+  firstUpdated.call(this, changedProperties)
   addAlertCenter.call(this)
   clearSettingsMenuHighlight.call(this)
 }
