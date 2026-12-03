@@ -15,6 +15,7 @@ import("//brave/browser/bookmarks/android/sources.gni")
 import("//brave/browser/brave_ads/android/java_sources.gni")
 import("//brave/browser/hub/internal/android/java/java_sources.gni")
 import("//brave/browser/incognito/android/java_sources.gni")
+import("//brave/browser/ntp_background/android/java_sources.gni")
 import("//brave/browser/share/android/java_sources.gni")
 import("//brave/browser/ui/messages/android/java_sources.gni")
 import(
@@ -538,6 +539,7 @@ brave_java_sources += brave_public_tab_management_java_sources
 brave_java_sources += brave_share_java_sources
 brave_java_sources += brave_app_billing_sources
 brave_java_sources += brave_fullscreen_java_sources
+brave_java_sources += brave_ntp_background_java_sources
 
 brave_browser_ui_android_appmenu_internal_sources = [
   "//brave/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/BraveAppMenu.java",
