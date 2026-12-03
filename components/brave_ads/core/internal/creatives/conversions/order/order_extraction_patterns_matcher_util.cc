@@ -33,14 +33,20 @@ bool IsOrderExtractionEnabled(
 
 bool MatchesRedirectChain(const CampaignConversionInfo& campaign_conversion,
                           base::span<const GURL> redirect_chain) {
+  if (redirect_chain.empty()) {
+    return false;
+  }
+
+  // The page actually scraped is always the final URL, not an earlier hop
+  // that merely redirected through it.
+  const GURL& url = redirect_chain.back();
+
   if (campaign_conversion.checkout_url_pattern &&
-      MatchUrlPattern(redirect_chain,
-                      *campaign_conversion.checkout_url_pattern)) {
+      MatchUrlPattern(url, *campaign_conversion.checkout_url_pattern)) {
     return true;
   }
 
-  return MatchUrlPattern(redirect_chain,
-                         campaign_conversion.thank_you_url_pattern);
+  return MatchUrlPattern(url, campaign_conversion.thank_you_url_pattern);
 }
 
 }  // namespace brave_ads
