@@ -56,10 +56,10 @@ rule applies to a fetch issued by A after a navigation to B starts but before B
 commits: that fetch uses A, not B. A subframe navigation does not give the tab
 the subframe's settings.
 
-A committed top-level document uses its URL's origin when
-`url::Origin::Create(url)` is not opaque. Otherwise it inherits the key of the
-page that initiated its navigation, or uses profile defaults when there is
-none. A new window's initial empty document never commits, so it copies the key
+For a committed top-level document with URL `url`, the key is
+`url::Origin::Create(url)` when `url::Origin::Create(url).opaque()` is false.
+When it is true, the key is the key of the page that initiated the document's
+navigation, or profile defaults when there is none. A new window's initial empty document never commits, so it copies the key
 of the opening frame's page when the window is created. For example:
 
 | Creation or navigation | Settings for requests from the resulting document |
@@ -181,9 +181,9 @@ must not assemble a list of candidate origins:
    will later commit. The server-observed navigation test below must verify
    this handoff on a real request; the unit fixture alone cannot establish it.
 3. For a framed subresource or subframe navigation, snapshot the owning
-   outermost document's key. Without stored document data, use its committed
-   URL's origin if `url::Origin::Create(url)` is not opaque; otherwise use
-   defaults. Never override a **stored** default. For a frameless request use
+   outermost document's key. Without stored document data, where `url` is that
+   document's committed URL, use `url::Origin::Create(url)` if
+   `url::Origin::Create(url).opaque()` is false; otherwise use defaults. Never override a **stored** default. For a frameless request use
    the eligible isolation context's non-opaque top-frame origin, otherwise
    defaults. The request initiator, opener's current URL, and opaque precursor
    are not substitutes.
