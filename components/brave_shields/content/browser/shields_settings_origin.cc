@@ -153,14 +153,9 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(
   if (const auto* data = DocumentSettingsOrigin::GetForCurrentDocument(main)) {
     return data->value;
   }
-  const auto& origin = main->GetLastCommittedOrigin();
-  if (!origin.opaque()) {
-    return ShieldsSettingsOrigin(origin);
-  }
-  const GURL& url = main->GetLastCommittedURL();
-  return url.SchemeIsHTTPOrHTTPS()
-             ? ShieldsSettingsOrigin(url::Origin::Create(url))
-             : ShieldsSettingsOrigin();
+  const auto origin = url::Origin::Create(main->GetLastCommittedURL());
+  return origin.opaque() ? ShieldsSettingsOrigin()
+                         : ShieldsSettingsOrigin(origin);
 }
 
 // static
@@ -169,21 +164,7 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommit(
   if (const auto* saved = GetNavigationEntrySettingsOrigin(&handle)) {
     return saved->value;
   }
-  // about:blank can inherit a subframe's DOM origin, but its Shields key
-  // is the one captured from the initiating outermost document.
-  if (handle.GetURL().IsAboutBlank() || handle.GetURL().IsAboutSrcdoc()) {
-    const auto* data = InitiatorSettingsOrigin::GetForNavigationHandle(handle);
-    return data ? data->inherited : ShieldsSettingsOrigin();
-  }
-  const auto origin_to_commit =
-      handle.HasCommitted()
-          ? handle.GetRenderFrameHost()->GetLastCommittedOrigin()
-          : handle.GetOriginToCommit();
-  if (origin_to_commit && !origin_to_commit->opaque()) {
-    return ShieldsSettingsOrigin(*origin_to_commit);
-  }
-  // A sandboxed HTTP(S) document still uses its own site's settings.
-  auto origin = url::Origin::Create(handle.GetURL());
+  const auto origin = url::Origin::Create(handle.GetURL());
   if (!origin.opaque()) {
     return ShieldsSettingsOrigin(origin);
   }
