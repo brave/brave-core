@@ -27,7 +27,9 @@ class ShieldsSettingsOrigin {
   ShieldsSettingsOrigin() = default;
   static void RegisterSessionHandler();
 
-  // Returns the key of the outermost page that contains `frame`.
+  // Returns the key of the outermost page that contains `frame`: its origin
+  // when that is not opaque, otherwise the key of the page that opened its
+  // window, following the opener chain. Returns defaults without an opener.
   static ShieldsSettingsOrigin ForFrame(content::RenderFrameHost& frame);
 
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
@@ -42,7 +44,6 @@ class ShieldsSettingsOrigin {
   static ShieldsSettingsOrigin ForCommit(content::NavigationHandle& handle);
   static void SetForNewWindow(content::WebContents* contents,
                               content::RenderFrameHost* opener);
-  static void OnNavigationStarted(content::NavigationHandle* handle);
   static void OnReadyToCommitNavigation(content::NavigationHandle* handle);
   static void OnNavigationFinished(content::NavigationHandle* handle);
 
