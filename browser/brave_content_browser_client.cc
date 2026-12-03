@@ -117,7 +117,6 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_io_data.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
-#include "chrome/common/pref_names.h"
 #include "chrome/common/url_constants.h"
 #include "chrome/grit/branded_strings.h"
 #include "components/content_settings/browser/page_specific_content_settings.h"
@@ -173,6 +172,7 @@
 
 #if !BUILDFLAG(IS_ANDROID)
 #include "brave/browser/hid/brave_hid_delegate.h"
+#include "brave/browser/night_mode/night_mode_utils.h"
 #include "brave/browser/ui/geolocation/brave_geolocation_permission_tab_helper.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page.mojom.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page_ui.h"
@@ -1811,8 +1811,8 @@ bool UpdateGlobalPrivacyControlWebPreference(WebContents* web_contents,
 #if !BUILDFLAG(IS_ANDROID)
 // Night Mode only darkens web pages while they're rendered with a dark color
 // scheme, i.e. the browser theme is dark or follows a dark OS theme. WebUI is
-// excluded since it already has its own dark theme. Returns true if
-// `force_dark_mode_enabled` changed.
+// excluded since it already has its own dark theme, and so are the hosts the
+// user excluded. Returns true if `force_dark_mode_enabled` changed.
 bool UpdateForceDarkModeWebPreference(
     WebContents* web_contents,
     const content::SiteInstance& main_frame_site,
@@ -1821,11 +1821,16 @@ bool UpdateForceDarkModeWebPreference(
   // live in a shared profile that doesn't register it.
   Profile* profile = webui::GetUserProfile(web_contents);
 
-  const bool force_dark_mode_enabled =
-      profile && !main_frame_site.GetSecurityPrincipal().IsWebUI() &&
-      profile->GetPrefs()->GetBoolean(prefs::kWebKitForceDarkModeEnabled) &&
+  bool force_dark_mode_enabled = false;
+  if (profile && !main_frame_site.GetSecurityPrincipal().IsWebUI() &&
       web_prefs->preferred_color_scheme ==
-          blink::mojom::PreferredColorScheme::kDark;
+          blink::mojom::PreferredColorScheme::kDark) {
+    const HostContentSettingsMap* map =
+        HostContentSettingsMapFactory::GetForProfile(profile);
+    force_dark_mode_enabled =
+        map && night_mode::IsActiveForURL(*profile->GetPrefs(), *map,
+                                          web_contents->GetLastCommittedURL());
+  }
   if (web_prefs->force_dark_mode_enabled == force_dark_mode_enabled) {
     return false;
   }

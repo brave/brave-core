@@ -82,6 +82,27 @@
   <message name="IDS_SETTINGS_BRAVE_FORCE_DARK_MODE_SUB_LABEL" desc="The sub-label for the toggle that forces web content to render in dark mode">
     Force dark mode for web content when you're using dark mode in the browser
   </message>
+  <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_LABEL" desc="The label for the row in Appearance settings that opens the list of sites excluded from Night Mode. Night Mode forces websites into a dark theme.">
+    Exclude sites from using Night Mode
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_PAGE_TITLE" desc="The title of the settings page that lists the sites excluded from Night Mode. Night Mode forces websites into a dark theme.">
+    Excluded sites
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_DESCRIPTION" desc="The description at the top of the settings page that lists the sites excluded from Night Mode. Night Mode forces websites into a dark theme.">
+    Night Mode won't change how these sites look. Each entry applies to every page on that site.
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_ADD_ARIA_LABEL" desc="The accessible label of the button that opens a dialog to add a site to the list of sites excluded from Night Mode">
+    Add a site to exclude from Night Mode
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_REMOVE" desc="The accessible label of the button that removes a site from the list of sites excluded from Night Mode. The placeholder is the site, e.g. 'mail.example.com'.">
+    Remove <ph name="SITE">$1<ex>mail.example.com</ex></ph>
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_DIALOG_PREVIEW" desc="Shown under the text field while the user types a site to exclude from Night Mode. It tells them which site will be excluded. The placeholder is the site, e.g. 'mail.example.com'.">
+    Every page on <ph name="SITE">$1<ex>mail.example.com</ex></ph> will be excluded
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_DIALOG_INVALID" desc="Error shown under the text field when the text the user typed isn't a website that can be excluded from Night Mode">
+    Enter a website address, like example.com
+  </message>
   <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_THEMES_GALLERY_URL" translateable="false">
     https://chrome.google.com/webstore?hl=[GRITLANGCODE]&amp;category=theme
   </message>

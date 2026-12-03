@@ -206,6 +206,8 @@ class BraveTabFeatures : public TabFeatures {
 #endif  // BUILDFLAG(ENABLE_TOR)
   // Holds the Shields state for the page shown in the tab.
   std::unique_ptr<ContentsObservingTabFeature> brave_shields_tab_helper_;
+  // Applies Night Mode exclusion changes to the page shown in the tab.
+  std::unique_ptr<ContentsObservingTabFeature> night_mode_tab_helper_;
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   // Records whether the page asked for high accuracy geolocation.
   std::unique_ptr<ContentsObservingTabFeature>

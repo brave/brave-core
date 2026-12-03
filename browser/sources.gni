@@ -682,6 +682,8 @@ if (is_android) {
   brave_chrome_browser_deps += [
     "//brave/app:brave_generated_resources_grit",
     "//brave/browser/importer",
+    "//brave/browser/night_mode",
+    "//brave/browser/night_mode:impl",
     "//brave/browser/p3a",
     "//brave/browser/ui/webui/new_tab_page",
     "//brave/browser/ui/webui/private_new_tab_page",

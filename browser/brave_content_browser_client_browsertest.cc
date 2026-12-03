@@ -13,6 +13,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
+#include "brave/browser/night_mode/night_mode_utils.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/constants/pref_names.h"
@@ -527,6 +528,64 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest,
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), web_url));
   ASSERT_TRUE(wait_for_force_dark(true));
+}
+
+class BraveContentBrowserClientNightModeTest
+    : public BraveContentBrowserClientTest {
+ protected:
+  content::WebContents* web_contents() {
+    return browser()->tab_strip_model()->GetActiveWebContents();
+  }
+
+  PrefService* prefs() { return browser()->GetProfile()->GetPrefs(); }
+
+  void SetBrowserColorScheme(ThemeService::BrowserColorScheme scheme) {
+    ThemeServiceFactory::GetForProfile(browser()->GetProfile())
+        ->SetBrowserColorScheme(scheme);
+  }
+
+  void SetExcluded(const GURL& url, bool excluded) {
+    night_mode::SetExcludedForURL(
+        *HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile()),
+        url, excluded);
+  }
+
+  // Only call this after a step that flips `force_dark_mode_enabled`, so it
+  // can't pass on stale WebPreferences.
+  [[nodiscard]] bool WaitForForceDark(bool expected) {
+    return base::test::RunUntil([&] {
+      return web_contents()
+                 ->GetOrCreateWebPreferences()
+                 .force_dark_mode_enabled == expected;
+    });
+  }
+};
+
+// Excluding a host stops Night Mode on that exact host only, and takes effect
+// on open pages without a reload.
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       ExcludedHostsAreNotDarkened) {
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+
+  const GURL excluded_url =
+      embedded_test_server()->GetURL("a.com", "/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), excluded_url));
+  ASSERT_TRUE(WaitForForceDark(true));
+
+  SetExcluded(excluded_url, true);
+  ASSERT_TRUE(WaitForForceDark(false));
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("sub.a.com", "/simple.html")));
+  ASSERT_TRUE(WaitForForceDark(true));
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.com", "/simple.html?2")));
+  ASSERT_TRUE(WaitForForceDark(false));
+
+  SetExcluded(excluded_url, false);
+  ASSERT_TRUE(WaitForForceDark(true));
 }
 
 #if BUILDFLAG(IS_WIN)
