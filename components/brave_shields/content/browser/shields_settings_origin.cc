@@ -80,26 +80,6 @@ const NavigationEntrySettingsOrigin* GetNavigationEntrySettingsOrigin(
                : nullptr;
 }
 
-// Returns the key of the outermost main-frame document of the frame that
-// started `handle`.
-ShieldsSettingsOrigin GetInitiatorValue(content::NavigationHandle* handle) {
-  const auto& frame_token = handle->GetInitiatorFrameToken();
-  // Navigations no document started, such as a URL typed in the address bar,
-  // have no initiator frame and use the profile defaults.
-  if (!frame_token) {
-    return {};
-  }
-  auto* initiator = content::RenderFrameHost::FromFrameToken(
-      content::GlobalRenderFrameHostToken(handle->GetInitiatorProcessId(),
-                                          *frame_token));
-  // The initiator frame can be gone by the time the navigation starts, for
-  // example when the window that started it closed. Its page is then unknown.
-  if (!initiator) {
-    return {};
-  }
-  return ShieldsSettingsOrigin::ForFrame(*initiator->GetOutermostMainFrame());
-}
-
 bool ShouldTrack(content::NavigationHandle* handle) {
   return handle->IsInOutermostMainFrame() && !handle->IsSameDocument() &&
          !handle->IsPageActivation();
@@ -115,28 +95,36 @@ void SetForDocument(content::RenderFrameHost* render_frame_host,
 
 }  // namespace
 
-// Only the origin is session data. An absent field means the document used the
-// profile defaults, so a restored entry without one uses them again.
-// The stored value is an unversioned origin URL, and saved sessions outlive
-// browser updates. If the format changes, add a version marker and keep
-// restoring this format.
+// Only the origin is session data: an origin URL for a site key, or the opaque
+// origin's serialization for the profile defaults. The session builder drops
+// empty values, so the defaults need their own value to be restored. The format
+// is unversioned, and saved sessions outlive browser updates. If the format
+// changes, add a version marker and keep restoring this format.
 class ShieldsSettingsOrigin::SessionHandler
     : public sessions::ExtendedInfoHandler {
  public:
   std::string GetExtendedInfo(content::NavigationEntry* entry) const override {
     const auto* data = static_cast<const NavigationEntrySettingsOrigin*>(
         entry->GetUserData(&NavigationEntrySettingsOrigin::kKey));
-    return data ? data->value.GetURL().spec() : std::string();
+    if (!data) {
+      return std::string();
+    }
+    return data->value.GetURL().is_empty() ? url::Origin().Serialize()
+                                           : data->value.GetURL().spec();
   }
 
   void RestoreExtendedInfo(const std::string& info,
                            content::NavigationEntry* entry) override {
-    const auto origin = url::Origin::Create(GURL(info));
-    if (!origin.opaque() && origin.GetURL().spec() == info) {
-      entry->SetUserData(&NavigationEntrySettingsOrigin::kKey,
-                         std::make_unique<NavigationEntrySettingsOrigin>(
-                             ShieldsSettingsOrigin(origin)));
+    ShieldsSettingsOrigin value;
+    if (info != url::Origin().Serialize()) {
+      const auto origin = url::Origin::Create(GURL(info));
+      if (origin.opaque() || origin.GetURL().spec() != info) {
+        return;
+      }
+      value = ShieldsSettingsOrigin(origin);
     }
+    entry->SetUserData(&NavigationEntrySettingsOrigin::kKey,
+                       std::make_unique<NavigationEntrySettingsOrigin>(value));
   }
 };
 
@@ -163,6 +151,26 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(
   const auto origin = url::Origin::Create(main->GetLastCommittedURL());
   return origin.opaque() ? ShieldsSettingsOrigin()
                          : ShieldsSettingsOrigin(origin);
+}
+
+// static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForNavigationHandle(
+    content::NavigationHandle& handle) {
+  const auto& frame_token = handle.GetInitiatorFrameToken();
+  // Navigations no document started, such as a URL typed in the address bar,
+  // have no initiator frame and use the profile defaults.
+  if (!frame_token) {
+    return ShieldsSettingsOrigin();
+  }
+  auto* initiator = content::RenderFrameHost::FromFrameToken(
+      content::GlobalRenderFrameHostToken(handle.GetInitiatorProcessId(),
+                                          *frame_token));
+  // The initiator frame can be gone by the time the navigation starts, for
+  // example when the window that started it closed. Its page is then unknown.
+  if (!initiator) {
+    return ShieldsSettingsOrigin();
+  }
+  return ForFrame(*initiator->GetOutermostMainFrame());
 }
 
 // static
@@ -202,8 +210,8 @@ void ShieldsSettingsOrigin::OnNavigationStarted(
   if (!ShouldTrack(handle)) {
     return;
   }
-  InitiatorSettingsOrigin::CreateForNavigationHandle(*handle,
-                                                     GetInitiatorValue(handle));
+  InitiatorSettingsOrigin::CreateForNavigationHandle(
+      *handle, ForNavigationHandle(*handle));
 }
 
 // static
@@ -212,14 +220,14 @@ void ShieldsSettingsOrigin::OnReadyToCommitNavigation(
   if (!ShouldTrack(handle)) {
     return;
   }
-  // A new RenderFrameHost keeps document data set while it is pending commit,
-  // so the new document has its value before it can make requests. A reused
+  // A new RenderFrameHost keeps document data set before it commits, so the
+  // new document has its value before it can make requests. A reused
   // RenderFrameHost still hosts the current document, which keeps its own
-  // value until `OnNavigationFinished()`.
+  // value until `OnNavigationFinished()`. From ReadyToCommit on, the previous
+  // RenderFrameHost id no longer changes.
   content::RenderFrameHost* render_frame_host = handle->GetRenderFrameHost();
-  if (render_frame_host &&
-      render_frame_host->IsInLifecycleState(
-          content::RenderFrameHost::LifecycleState::kPendingCommit)) {
+  if (render_frame_host && render_frame_host->GetGlobalId() !=
+                               handle->GetPreviousRenderFrameHostId()) {
     SetForDocument(render_frame_host, ForCommit(*handle));
   }
 }
@@ -243,8 +251,9 @@ void ShieldsSettingsOrigin::OnNavigationFinished(
       DocumentSettingsOrigin::GetForCurrentDocument(render_frame_host)->value;
   const auto* prior = static_cast<const NavigationEntrySettingsOrigin*>(
       entry->GetUserData(&NavigationEntrySettingsOrigin::kKey));
+  // Every key, including the defaults, is session data.
   const bool session_data_changed =
-      prior ? prior->value.GetURL() != key.GetURL() : !key.GetURL().is_empty();
+      !prior || prior->value.GetURL() != key.GetURL();
   entry->SetUserData(&NavigationEntrySettingsOrigin::kKey,
                      std::make_unique<NavigationEntrySettingsOrigin>(key));
   // The session service already serialized the entry at
