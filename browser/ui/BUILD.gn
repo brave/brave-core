@@ -334,19 +334,6 @@ source_set("ui") {
     }
   }
 
-  # It doesn't make sense to view the webcompat webui on iOS & Android.
-  if (!is_android && !is_ios) {
-    sources += [
-      "webui/webcompat_reporter/webcompat_reporter_ui.cc",
-      "webui/webcompat_reporter/webcompat_reporter_ui.h",
-    ]
-    deps += [
-      "//brave/browser/ui/webui/brave_browser_command",
-      "//brave/components/webcompat_reporter/common:mojom",
-      "//brave/ui/webui/resources/js/brave_browser_command:mojo_bindings",
-    ]
-  }
-
   if (is_android) {
     deps += [
       "//brave/browser/ui/android/ai_chat",
@@ -461,8 +448,6 @@ source_set("ui") {
       "webui/settings/default_brave_shields_handler.h",
       "webui/side_panel/reading_list/brave_reading_list_page_handler.cc",
       "webui/side_panel/reading_list/brave_reading_list_page_handler.h",
-      "webui/webcompat_reporter/webcompat_reporter_dialog.cc",
-      "webui/webcompat_reporter/webcompat_reporter_dialog.h",
       "webui/welcome_page/brave_welcome_ui.cc",
       "webui/welcome_page/brave_welcome_ui.h",
       "webui/welcome_page/welcome_dom_handler.cc",
@@ -506,6 +491,7 @@ source_set("ui") {
       "//brave/browser/ui/webui/brave_welcome_page",
       "//brave/browser/ui/webui/new_tab_page",
       "//brave/browser/ui/webui/settings/brave_account",
+      "//brave/browser/ui/webui/webcompat_reporter",
       "//brave/browser/url_sanitizer",
       "//brave/browser/webcompat_reporter",
       "//brave/browser/workspaces",
