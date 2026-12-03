@@ -7,6 +7,8 @@
 
 #include "base/feature_list.h"
 #include "base/path_service.h"
+#include "base/token.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -391,6 +393,8 @@ class BraveContentSettingsAgentImplBrowserTest : public PlatformBrowserTest {
   base::test::ScopedFeatureList feature_list_;
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   GURL url_;
   GURL cross_site_url_;
   GURL cross_site_image_url_;

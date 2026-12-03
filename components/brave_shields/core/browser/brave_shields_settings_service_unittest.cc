@@ -71,10 +71,6 @@ class BraveShieldsSettingsServiceTest : public testing::Test {
   }
 
  private:
-  // These tests are part of the "brave_components_unittests" target and the
-  // test runner inherits from base::TestSuite rather than ChromeTestSuite.
-  // The latter is the one that automatically adds this seed for tests.
-  // See chrome_test_suite.h for the equivalent seed.
   brave_shields::ScopedStableFarblingTokensForTesting stable_farbling_seed_{
       1, base::Token()};
   base::test::TaskEnvironment task_environment_;

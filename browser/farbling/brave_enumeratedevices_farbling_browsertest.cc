@@ -7,8 +7,10 @@
 
 #include "base/path_service.h"
 #include "base/test/thread_test_helper.h"
+#include "base/token.h"
 #include "brave/browser/extensions/brave_base_local_data_files_browsertest.h"
 #include "brave/components/brave_component_updater/browser/local_data_files_service.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/constants/pref_names.h"
@@ -100,6 +102,8 @@ class BraveEnumerateDevicesFarblingBrowserTest : public InProcessBrowserTest {
   }
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   GURL top_level_page_url_;
   GURL farbling_url_;
 };

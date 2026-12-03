@@ -81,8 +81,7 @@ class BraveFarblingBrowserTest : public InProcessBrowserTest,
   }
 
  private:
-  // By default farbling tokens are stable in tests. Passing 0 makes farbling
-  // tokens be random even in tests.
+  // Passing 0 makes farbling tokens be random, as they are in production.
   brave_shields::ScopedStableFarblingTokensForTesting
       scoped_random_farbling_tokens_{0, base::Token()};
   base::test::ScopedFeatureList scoped_feature_list_;
