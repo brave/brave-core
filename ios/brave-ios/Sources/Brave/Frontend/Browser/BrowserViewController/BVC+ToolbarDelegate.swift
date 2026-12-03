@@ -1043,7 +1043,8 @@ extension BrowserViewController: ToolbarDelegate {
     let openNewTab = { [weak self] in
       self?.openBlankNewTab(
         attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
-        isPrivate: isPrivate
+        isPrivate: isPrivate,
+        joinsSelectedTabGroup: true
       )
     }
     if isPrivate, !privateBrowsingManager.isPrivateBrowsing,
@@ -1169,7 +1170,8 @@ extension BrowserViewController: ToolbarDelegate {
     recordCreateTabAction(location: .toolbar)
     self.openBlankNewTab(
       attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
-      isPrivate: privateBrowsingManager.isPrivateBrowsing
+      isPrivate: privateBrowsingManager.isPrivateBrowsing,
+      joinsSelectedTabGroup: true
     )
   }
 
