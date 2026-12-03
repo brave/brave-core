@@ -662,6 +662,53 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, Iframe3P) {
   }
 }
 
+// A provider installer reads the page's window, which can run page script. If
+// that script removes the frame, the installers and the render frame observer
+// must not touch the destroyed RenderFrame afterwards. A getter returning a
+// value makes the installer bail out, `undefined` makes it carry on, so both
+// are covered. The sandboxed iframe sequence reuses the window of its initial
+// empty document, so the getter is in place before the providers are installed.
+IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
+                       FrameRemovedByPageGetterDuringInstall) {
+  RestoreWallet();
+  brave_wallet::SetDefaultSolanaWallet(
+      browser()->GetProfile()->GetPrefs(),
+      brave_wallet::mojom::DefaultWallet::BraveWallet);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("/simple.html")));
+  // Otherwise the getters below would never run.
+  ASSERT_TRUE(content::EvalJs(primary_main_frame(),
+                              "!!window.braveEthereum && !!window.braveSolana")
+                  .ExtractBool());
+
+  for (const char* property : {"braveEthereum", "braveSolana"}) {
+    for (const char* getter_result : {"1", "undefined"}) {
+      SCOPED_TRACE(testing::Message() << property << " -> " << getter_result);
+      EXPECT_TRUE(content::EvalJs(primary_main_frame(),
+                                  absl::StrFormat(R"(
+            new Promise((resolve) => {
+              const f = document.createElement('iframe');
+              f.sandbox = 'allow-same-origin';
+              f.src = location.href;
+              document.body.appendChild(f);
+              Object.defineProperty(f.contentWindow, '%s', {
+                get() {
+                  f.remove();
+                  resolve(true);
+                  return %s;
+                }
+              });
+              f.sandbox = 'allow-same-origin allow-scripts';
+              f.src = location.href + '?2';
+            }))",
+                                                  property, getter_result))
+                      .ExtractBool());
+      // The renderer must have survived the install.
+      EXPECT_EQ(2, content::EvalJs(primary_main_frame(), "1 + 1"));
+    }
+  }
+}
+
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, SecureContextOnly) {
   RestoreWallet();
   // Secure context HTTPS server

@@ -10,6 +10,8 @@
 #include <string_view>
 #include <vector>
 
+#include "base/memory/weak_ptr.h"
+#include "content/public/renderer/render_frame_observer.h"
 #include "v8/include/v8-context.h"
 #include "v8/include/v8-local-handle.h"
 #include "v8/include/v8-value.h"
@@ -19,6 +21,26 @@ class WebLocalFrame;
 }  // namespace blink
 
 namespace brave_wallet {
+
+// Calls into V8 on the page's window (accessors, setters, Proxy traps) can run
+// page script that removes the frame and destroys its RenderFrame mid-call.
+// Keep one of these on the stack and pass GetWeakPtr() instead of a raw
+// RenderFrame*. Code must get the frame from the WeakPtr after each such call
+// and return if it is null.
+class RenderFrameLifetimeObserver : public content::RenderFrameObserver {
+ public:
+  explicit RenderFrameLifetimeObserver(content::RenderFrame* render_frame);
+  ~RenderFrameLifetimeObserver() override;
+
+  // Null once the RenderFrame starts being destroyed.
+  base::WeakPtr<content::RenderFrame> GetWeakPtr();
+
+ private:
+  // content::RenderFrameObserver:
+  void OnDestruct() override;
+
+  base::WeakPtrFactory<content::RenderFrame> weak_ptr_factory_;
+};
 
 v8::MaybeLocal<v8::Value> GetProperty(v8::Local<v8::Context> context,
                                       v8::Local<v8::Value> object,
