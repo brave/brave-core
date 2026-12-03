@@ -35,15 +35,42 @@ class ShieldsSettingsOrigin {
   const GURL& GetURL() const { return url_; }
 
  private:
+  // Saves each document's key in its NavigationEntry's session data and
+  // restores it, so session restore after a browser restart keeps the key.
   class SessionHandler;
+  // The observer calls the lifecycle hooks below. Nothing else may write the
+  // stored keys.
   friend class BraveShieldsWebContentsObserver;
 
   explicit ShieldsSettingsOrigin(const url::Origin& origin);
+
+  // Returns the key of the outermost main-frame document of the frame that
+  // started `handle`, or the profile defaults when no frame started it. A
+  // committed document whose URL origin is opaque uses this key.
+  static ShieldsSettingsOrigin ForNavigationHandle(
+      content::NavigationHandle& handle);
+
+  // Returns the key for the document `handle` commits: the value saved on its
+  // NavigationEntry, otherwise its URL's origin when that is not opaque,
+  // otherwise the value `OnNavigationStarted()` captured.
   static ShieldsSettingsOrigin ForCommit(content::NavigationHandle& handle);
+
+  // Gives a new tab's initial empty document the opener page's key. That
+  // document never commits, so `ForCommit()` never runs for it. Called from
+  // DidOpenRequestedURL.
   static void SetForNewWindow(content::WebContents* contents,
                               content::RenderFrameHost* opener);
+
+  // Captures `ForNavigationHandle()` when the navigation starts, while the
+  // frame that started it still exists.
   static void OnNavigationStarted(content::NavigationHandle* handle);
+
+  // Sets the key on a new RenderFrameHost before its document can make
+  // requests.
   static void OnReadyToCommitNavigation(content::NavigationHandle* handle);
+
+  // Sets the key when the commit reused the RenderFrameHost, and saves the
+  // document's key on its NavigationEntry for history and session restore.
   static void OnNavigationFinished(content::NavigationHandle* handle);
 
   GURL url_;

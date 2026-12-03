@@ -23,10 +23,13 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/sessions/content/content_serialized_navigation_builder.h"
+#include "components/sessions/core/serialized_navigation_entry.h"
 #include "content/public/browser/back_forward_cache.h"
 #include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
+#include "content/public/browser/navigation_entry_restore_context.h"
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
@@ -773,6 +776,46 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_TRUE(content::WaitForLoadStop(new_window));
   ASSERT_EQ(GURL("about:blank?reload"), new_window->GetLastCommittedURL());
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
+}
+
+// Returns the session data that `entry` saves for its Shields settings origin,
+// after a round trip through session serialization.
+std::string RestoredSessionValue(content::NavigationEntry* entry,
+                                 content::BrowserContext* browser_context) {
+  constexpr char kKey[] = "brave_shields_settings_origin";
+  const auto saved =
+      sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(0,
+                                                                        entry);
+  const auto restore_context = content::NavigationEntryRestoreContext::Create();
+  const auto restored =
+      sessions::ContentSerializedNavigationBuilder::ToNavigationEntry(
+          &saved, browser_context, restore_context.get());
+  const auto& map =
+      sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(
+          0, restored.get())
+          .extended_info_map();
+  const auto it = map.find(kKey);
+  return it == map.end() ? std::string() : it->second;
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       SessionDataKeepsSiteKey) {
+  NavigateTo(Page("a.com"));
+  EXPECT_EQ(Site("a.com").spec(),
+            RestoredSessionValue(
+                web_contents()->GetController().GetLastCommittedEntry(),
+                browser()->GetProfile()));
+}
+
+// A saved defaults value is restored as the defaults, not dropped.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       SessionDataKeepsDefaults) {
+  NavigateTo(GURL("data:text/html,<body></body>"));
+  ASSERT_EQ(GURL(), KeyOf(web_contents()));
+  EXPECT_EQ(url::Origin().Serialize(),
+            RestoredSessionValue(
+                web_contents()->GetController().GetLastCommittedEntry(),
+                browser()->GetProfile()));
 }
 
 // Session restore. The test server's port changes across the restart, so the
