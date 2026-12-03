@@ -90,3 +90,8 @@ if (enable_psst) {
     "//brave/components/psst/core/common",
   ]
 }
+
+if (!is_android) {
+  brave_browser_ui_webui_configs_deps +=
+      [ "//brave/browser/ui/webui/webcompat_reporter" ]
+}
