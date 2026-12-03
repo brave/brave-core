@@ -40,10 +40,6 @@ std::optional<base::ListValue> ToRulesList(
     const std::vector<adblock::ReplaceRule>& replace_rules) {
   base::ListValue rules;
   for (const adblock::ReplaceRule& rule : replace_rules) {
-    if (!base::IsStringASCII(rule.pattern) ||
-        !base::IsStringASCII(rule.replacement)) {
-      continue;
-    }
     rules.Append(base::DictValue()
                      .Set("pattern", rule.pattern)
                      .Set("flags", rule.flags)
@@ -74,6 +70,12 @@ void AdBlockReplaceRulesThrottle::WillProcessResponse(
     network::mojom::URLResponseHead* response_head,
     bool* defer) {
   if (!response_url.SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+
+  // For now, only explicit utf-8 bodies are considered for replacement.
+  if (!response_head->charset.empty() &&
+      !base::EqualsCaseInsensitiveASCII(response_head->charset, "utf-8")) {
     return;
   }
 
