@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/components/brave_shields/renderer/ad_block_replace_body_handler.h"
+#include "brave/components/brave_shields/content/renderer/ad_block_replace_body_handler.h"
 
 #include <optional>
 #include <string>
@@ -12,7 +12,7 @@
 #include "base/functional/bind.h"
 #include "base/location.h"
 #include "base/values.h"
-#include "brave/components/brave_shields/renderer/response_body_rewriter.h"
+#include "brave/components/brave_shields/content/renderer/response_body_rewriter.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 
 namespace brave_shields {
