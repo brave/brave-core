@@ -6,8 +6,8 @@
   <message name="IDS_HISTORY_ACTION_MENU_DESCRIPTION" desc="Text used to identify the history entry drop-down menu for screen readers">
     Actions
   </message>
-  <message name="IDS_HISTORY_ACTOR_FILTER_ALL_ACTORS" desc="The default option in the actor filter dropdown on the Brave history page that shows browsing history from all actors (both the user and AI assistants).">
-    All actors
+  <message name="IDS_HISTORY_ACTOR_FILTER_ALL_ACTORS" desc="The default option in a dropdown on the Brave history page that filters the browsing history by who did the browsing. The other options are 'You' (the user's own browsing) and 'Gemini' (browsing that an AI assistant did for the user). This option shows both, i.e. the history is not filtered. 'Browsing' is a noun here, short for 'browsing activity'.">
+    All browsing
   </message>
   <message name="IDS_HISTORY_ACTOR_TASK_TOOLTIP" desc="This string indicates entries in Brave history that are the result of Gemini in Brave browsing while performing an auto browse task for the user. When users view their Brave history, this string appears as a tooltip on an auto browse history entry. This is a shortened version of the sentence: 'Auto browse worked on this task for you'. The tone should be short and telegraphic.">
     Auto browse task
@@ -97,6 +97,10 @@
   <message name="IDS_HISTORY_OTHER_SESSIONS_HIDE_FOR_NOW" desc="In the 'Other Sessions' menu on the history page, the label for the command to remove entry corresponding to a session.">
     Hide for now
   </message>
+  <!-- TODO(crbug.com/570417844): Remove translateable="false" once the string is finalized. -->
+  <message name="IDS_HISTORY_OTHER_SESSIONS_MANAGE_DEVICE_TAB_VISIBILITY" desc="In the 'Other Sessions' menu on the history page, the label for the command to open the Device tab visibility settings subpage." translateable="false">
+    Manage visibility
+  </message>
   <message name="IDS_HISTORY_OTHER_SESSIONS_OPEN_ALL" desc="In the 'Other Sessions' menu on the history page, the label for the command to open all tabs and windows from a session.">
     Open all
   </message>
@@ -165,14 +169,11 @@
   <message name="IDS_HISTORY_SOURCE_FILTER_CHIPS_ARIA_LABEL" desc="This string is the ARIA label of the filter chips that filter the history results when the user selects them; they sit next to each other on top of the Brave history page, where users can see their browsing history.">
     Auto browse filters
   </message>
-  <message name="IDS_HISTORY_SOURCE_FILTER_CHIP_ACTOR" desc="This string is found on a chip that filters the history results when the user selects it; it sits next to its opposite filter: 'You' (the user's browsing activity). It is at the top of the Brave history page, where users can see their browsing history. This text is a noun and is short for the longer phrase 'Browsing history that AUTO BROWSE performed.' The users will then see entries in Brave history that are the result of Gemini in Brave browsing while performing an auto browse task for the user. The tone should be short and telegraphic.">
-    Auto browse
-  </message>
-  <message name="IDS_HISTORY_SOURCE_FILTER_CHIP_USER" desc="This string is found on a chip that filters the history results when the user selects it; it sits next to its opposite filter: 'Auto browse' (browsing activity from an auto browse task). It is at the top of the Brave history page, where users can see their browsing history. This text is a noun and is short for the longer phrase 'Browsing history that YOU performed.' The tone should be short and telegraphic.">
+  <message name="IDS_HISTORY_SOURCE_FILTER_CHIP_USER" desc="This string is found on a chip that filters the history results when the user selects it; it sits next to its opposite filter: 'Gemini' (browsing activity that Gemini performed for the user). It is at the top of the Brave history page, where users can see their browsing history. This text is a noun and is short for the longer phrase 'Browsing history that YOU performed.' The tone should be short and telegraphic.">
     You
   </message>
   <message name="IDS_HISTORY_RESET_FILTERS" desc="Text used in the button to reset all applied history filters.">
-    Clear all
+    Clear filters
   </message>
   <message name="IDS_HISTORY_CLOSE_AND_RETURN_TO_PREFIX" desc="Text for the back-to-opener menu item. Format: Close and go back to &quot;[tab title]&quot;.">
     Close and go back to "<ph name="TAB_TITLE">$1</ph>"
@@ -185,6 +186,9 @@
   </message>
   <message name="IDS_HISTORY_UNKNOWN_DEVICE" desc="On the dropdown menu for a history entry, the text that is shown instead of a device name, when the device name is not known.">
     Unknown device
+  </message>
+  <message name="IDS_HISTORY_WEEKDAY_WITH_DATE" desc="In the history view, the title of the visits of a day older than yesterday is the day of the week followed by the date, e.g. 'Sunday • November 8'. For days in an earlier year, the date also includes the year, e.g. 'Sunday • November 8, 2025'.">
+    <ph name="WEEKDAY">$1<ex>Sunday</ex></ph> • <ph name="DATE">$2<ex>November 8, 2025</ex></ph>
   </message>
 
   <message name="IDS_HISTORY_SYNC_PROMO_TITLE" desc="The title of the history sync promo.">
@@ -266,6 +270,27 @@
   </message>
   <message name="IDS_HISTORY_CRITICAL_ACTION_FORM_TOOLTIP" desc="Tooltip for form filled critical action in history item.">
     Go to contact info
+  </message>
+  <message name="IDS_HISTORY_CRITICAL_ACTION_CONTACT_INFO_FILLED_WITH_TYPES" desc="Label for a critical action in a history item indicating Gemini filled saved contact info into a form, followed by the list of what was filled.">
+    Contact info filled: <ph name="FILLED_TYPES">$1<ex>Address, Name, Email</ex></ph>
+  </message>
+  <message name="IDS_HISTORY_CRITICAL_ACTION_FORM_FILL_TYPE_ADDRESS" desc="One item in the list of saved contact info Gemini filled into a form, shown in a history item after 'Contact info filled:'. Refers to a postal address.">
+    Address
+  </message>
+  <message name="IDS_HISTORY_CRITICAL_ACTION_FORM_FILL_TYPE_NAME" desc="One item in the list of saved contact info Gemini filled into a form, shown in a history item after 'Contact info filled:'. Refers to a person's name.">
+    Name
+  </message>
+  <message name="IDS_HISTORY_CRITICAL_ACTION_FORM_FILL_TYPE_EMAIL" desc="One item in the list of saved contact info Gemini filled into a form, shown in a history item after 'Contact info filled:'. Refers to an email address.">
+    Email
+  </message>
+  <message name="IDS_HISTORY_CRITICAL_ACTION_FORM_FILL_TYPE_PHONE" desc="One item in the list of saved contact info Gemini filled into a form, shown in a history item after 'Contact info filled:'.">
+    Phone number
+  </message>
+  <message name="IDS_HISTORY_CRITICAL_ACTION_CARD_DETAILS_FILLED" desc="Label for a critical action in a history item indicating Gemini filled saved credit or debit card details into a form.">
+    Card details filled
+  </message>
+  <message name="IDS_HISTORY_CRITICAL_ACTION_PAYMENTS_TOOLTIP" desc="Tooltip for the link icon on a card details form fill critical action in a history item. Clicking opens payment methods settings.">
+    Go to payment methods
   </message>
   <message name="IDS_HISTORY_CRITICAL_ACTION_DOWNLOAD" desc="Label for download critical action in history item.">
     File downloaded
