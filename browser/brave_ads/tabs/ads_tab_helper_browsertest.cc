@@ -26,6 +26,8 @@
 #include "base/test/test_future.h"
 #include "brave/browser/brave_ads/ads_service_factory.h"
 #include "brave/components/brave_ads/content/browser/order_fetcher_feature.h"
+#include "brave/components/brave_ads/content/browser/test/mock_order_extractor.h"
+#include "brave/components/brave_ads/content/common/mojom/order_extractor.mojom.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service_callback.h"
 #include "brave/components/brave_ads/core/browser/service/test/ads_service_mock.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
@@ -77,6 +79,7 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
+#include "services/service_manager/public/cpp/interface_provider.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
@@ -488,6 +491,21 @@ class BraveAdsTabHelperTest : public PlatformBrowserTest {
     return autofill_manager_injector_[GetActiveWebContents()];
   }
 
+  // Intercepts the mojo interface the tab helper uses to ask the page's
+  // renderer for an order, so a test can assert whether it was ever called.
+  test::MockOrderExtractor& BindMockOrderExtractor() {
+    mock_order_extractor_ = std::make_unique<test::MockOrderExtractor>();
+
+    service_manager::InterfaceProvider::TestApi test_api(
+        GetActiveWebContents()->GetPrimaryMainFrame()->GetRemoteInterfaces());
+    test_api.SetBinderForName(
+        mojom::OrderExtractor::Name_,
+        base::BindRepeating(&test::MockOrderExtractor::Bind,
+                            base::Unretained(mock_order_extractor_.get())));
+
+    return *mock_order_extractor_;
+  }
+
  private:
   content::ContentMockCertVerifier mock_cert_verifier_;
 
@@ -496,6 +514,8 @@ class BraveAdsTabHelperTest : public PlatformBrowserTest {
   net::EmbeddedTestServer test_server_{
       net::test_server::EmbeddedTestServer::TYPE_HTTPS};
   net::test_server::EmbeddedTestServerHandle test_server_handle_;
+
+  std::unique_ptr<test::MockOrderExtractor> mock_order_extractor_;
 
   autofill::TestAutofillManagerInjector<TestAutofillManager>
       autofill_manager_injector_;
@@ -1019,6 +1039,30 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
       .Times(::testing::AtLeast(1));
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       DoesNotFetchOrderWhenNeitherFieldIsRequested) {
+  // Arrange
+  MaybeGetOrderPatternsCallback maybe_get_order_patterns_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce(
+          ::testing::WithArg<3>([&maybe_get_order_patterns_callback](
+                                    MaybeGetOrderPatternsCallback callback) {
+            maybe_get_order_patterns_callback = std::move(callback);
+          }));
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(maybe_get_order_patterns_callback);
+
+  // Bound against the page's now-settled render frame, so the interception
+  // covers whichever frame `FetchOrderCallback` would actually reach.
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder).Times(0);
+
+  // Act
+  std::move(maybe_get_order_patterns_callback)
+      .Run(mojom::OrderExtractionPatternsInfo::New());
 }
 
 IN_PROC_BROWSER_TEST_F(
