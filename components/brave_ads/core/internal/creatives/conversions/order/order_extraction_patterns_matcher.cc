@@ -5,7 +5,10 @@
 
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher.h"
 
+#include <optional>
+
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher_util.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_page_type.h"
 #include "url/gurl.h"
 
 namespace brave_ads {
@@ -28,7 +31,9 @@ OrderExtractionInfo GetOrderExtraction(
       continue;
     }
 
-    if (!MatchesRedirectChain(campaign_conversion, redirect_chain)) {
+    std::optional<OrderExtractionPageType> matched_page_type =
+        MatchesRedirectChain(campaign_conversion, redirect_chain);
+    if (!matched_page_type) {
       continue;
     }
 
@@ -39,6 +44,12 @@ OrderExtractionInfo GetOrderExtraction(
     order_extraction.should_extract_id |= campaign_conversion.should_extract_id;
     order_extraction.should_extract_value |=
         campaign_conversion.should_extract_value;
+    if (campaign_conversion.should_extract_id) {
+      order_extraction.matched_id_page_types.insert(*matched_page_type);
+    }
+    if (campaign_conversion.should_extract_value) {
+      order_extraction.matched_value_page_types.insert(*matched_page_type);
+    }
   }
 
   return order_extraction;

@@ -14,6 +14,7 @@
 
 #include "base/containers/extend.h"
 #include "base/containers/flat_map.h"
+#include "base/containers/flat_set.h"
 #include "base/containers/map_util.h"
 #include "base/containers/span.h"
 #include "base/numerics/safe_conversions.h"
@@ -72,14 +73,15 @@ std::vector<std::string> OrderRegexesByLanguage(
   return ordered_regexes;
 }
 
-// Returns the order extraction selectors for `site`, based on the given
-// site.
+// Returns the order extraction selectors configured for `site`, unioning
+// only the page types the current page actually matched as.
 OrderExtractionSelectors ResolveSelectorsForSite(
     const base::flat_map<
         std::string,
         base::flat_map<OrderExtractionPageType, OrderExtractionSelectors>>&
         selectors_by_site,
-    base::optional_ref<const std::string> site) {
+    base::optional_ref<const std::string> site,
+    const base::flat_set<OrderExtractionPageType>& page_types) {
   if (!site) {
     return {};
   }
@@ -91,9 +93,7 @@ OrderExtractionSelectors ResolveSelectorsForSite(
   }
 
   OrderExtractionSelectors order_extraction_selectors;
-  for (const OrderExtractionPageType page_type :
-       {OrderExtractionPageType::kCheckout,
-        OrderExtractionPageType::kThankYou}) {
+  for (const OrderExtractionPageType page_type : page_types) {
     if (const auto* const selectors =
             base::FindOrNull(*selectors_by_page_type, page_type)) {
       base::Extend(order_extraction_selectors, base::span(*selectors));
@@ -103,8 +103,8 @@ OrderExtractionSelectors ResolveSelectorsForSite(
   return order_extraction_selectors;
 }
 
-// Returns the validation pattern for `site`, or the default pattern if none
-// is configured.
+// Returns the validation pattern overridden for `site`, or the default
+// pattern if it has none.
 std::optional<std::string> ResolveValidationPatternForSite(
     const base::flat_map<std::string, std::string>& pattern_overrides,
     base::optional_ref<const std::string> site,
@@ -123,8 +123,8 @@ std::optional<std::string> ResolveValidationPatternForSite(
   return std::nullopt;
 }
 
-// Returns the search bound for `site`, or the default bound if none is
-// configured.
+// Returns the search bound overridden for `site`, or the default bound if
+// it has none.
 int ResolveSearchBoundForSite(
     const base::flat_map<std::string, int>& bound_overrides,
     base::optional_ref<const std::string> site,
@@ -198,13 +198,14 @@ mojom::OrderIdExtractionPatternsInfoPtr ToOrderIdExtractionPatterns(
     const ComponentOrderIdExtractionPatternsInfo&
         component_order_id_extraction_patterns,
     base::optional_ref<const std::string> site,
+    const base::flat_set<OrderExtractionPageType>& page_types,
     base::optional_ref<const std::string> detected_language) {
   mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
       mojom::OrderIdExtractionPatternsInfo::New();
 
-  order_id_extraction_patterns->selectors = ToMojomSelectors(
-      ResolveSelectorsForSite(component_order_id_extraction_patterns.selectors,
-                              site));
+  order_id_extraction_patterns->selectors =
+      ToMojomSelectors(ResolveSelectorsForSite(
+          component_order_id_extraction_patterns.selectors, site, page_types));
   order_id_extraction_patterns->regexes = OrderRegexesByLanguage(
       component_order_id_extraction_patterns.regexes, detected_language);
   order_id_extraction_patterns->max_combined_text_length_to_search =
@@ -234,13 +235,15 @@ mojom::OrderValueExtractionPatternsInfoPtr ToOrderValueExtractionPatterns(
     const ComponentOrderValueExtractionPatternsInfo&
         component_order_value_extraction_patterns,
     base::optional_ref<const std::string> site,
+    const base::flat_set<OrderExtractionPageType>& page_types,
     base::optional_ref<const std::string> detected_language) {
   mojom::OrderValueExtractionPatternsInfoPtr order_value_extraction_patterns =
       mojom::OrderValueExtractionPatternsInfo::New();
 
   order_value_extraction_patterns->selectors =
       ToMojomSelectors(ResolveSelectorsForSite(
-          component_order_value_extraction_patterns.selectors, site));
+          component_order_value_extraction_patterns.selectors, site,
+          page_types));
   // Keeps the currency code as the map key, so a matching currency's
   // identity survives into `OrderInfo` rather than being discarded here.
   order_value_extraction_patterns->currency_regexes =
