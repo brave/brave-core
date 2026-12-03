@@ -13,6 +13,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
+#include "brave/browser/night_mode/night_mode_utils.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/constants/pref_names.h"
@@ -477,6 +478,12 @@ class BraveContentBrowserClientNightModeTest
         ->SetBrowserColorScheme(scheme);
   }
 
+  void SetExcluded(const GURL& url, bool excluded) {
+    night_mode::SetExcludedForURL(
+        *HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile()),
+        url, excluded);
+  }
+
   // Each wait below follows a step that flips `force_dark_mode_enabled`, so it
   // can't pass on stale WebPreferences.
   [[nodiscard]] bool WaitForForceDark(bool expected) {
@@ -537,6 +544,35 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
             GetPreferredColorScheme());
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), web_url));
+  ASSERT_TRUE(WaitForForceDark(true));
+}
+
+// Excluding a host stops Night Mode on that exact host only, and takes effect
+// on open pages without a reload.
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       ExcludedHostsAreNotDarkened) {
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kLight);
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+
+  const GURL excluded_url =
+      embedded_test_server()->GetURL("a.com", "/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), excluded_url));
+  ASSERT_TRUE(WaitForForceDark(true));
+
+  SetExcluded(excluded_url, true);
+  ASSERT_TRUE(WaitForForceDark(false));
+  EXPECT_EQ(blink::mojom::PreferredColorScheme::kLight,
+            GetPreferredColorScheme());
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("sub.a.com", "/simple.html")));
+  ASSERT_TRUE(WaitForForceDark(true));
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.com", "/simple.html?2")));
+  ASSERT_TRUE(WaitForForceDark(false));
+
+  SetExcluded(excluded_url, false);
   ASSERT_TRUE(WaitForForceDark(true));
 }
 
