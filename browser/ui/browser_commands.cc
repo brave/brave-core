@@ -29,6 +29,7 @@
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/brave_shields/brave_shields_tab_helper.h"
 #include "brave/browser/debounce/debounce_service_factory.h"
+#include "brave/browser/night_mode/night_mode_utils.h"
 #include "brave/browser/ui/bookmark/brave_bookmark_prefs.h"
 #include "brave/browser/ui/focus_mode/focus_mode_controller.h"
 #include "brave/browser/ui/omnibox/clean_link_utils.h"
@@ -52,6 +53,7 @@
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
 #include "chrome/browser/bookmarks/bookmark_html_writer.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profile_metrics.h"
@@ -591,6 +593,27 @@ void ToggleJavascriptEnabled(BrowserWindowInterface* browser) {
   }
 
   shields->SetIsNoScriptEnabled(!shields->GetNoScriptEnabled());
+}
+
+void ToggleNightModeForSite(BrowserWindowInterface* browser) {
+  if (!browser) {
+    return;
+  }
+
+  auto* contents = browser->tab_strip_model()->GetActiveWebContents();
+  if (!contents) {
+    return;
+  }
+  Profile* profile = browser->GetProfile();
+  auto* map = HostContentSettingsMapFactory::GetForProfile(profile);
+  if (!map) {
+    return;
+  }
+
+  // Night Mode itself is turned on for the regular profile, like from
+  // Settings. Private windows keep their exclusions to themselves.
+  night_mode::ToggleForURL(*profile->GetOriginalProfile()->GetPrefs(), *map,
+                           contents->GetLastCommittedURL());
 }
 
 #if BUILDFLAG(ENABLE_COMMANDER)

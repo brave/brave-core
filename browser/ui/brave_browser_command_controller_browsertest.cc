@@ -15,6 +15,7 @@
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/app/brave_command_ids.h"
+#include "brave/browser/night_mode/night_mode_utils.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/focus_mode/focus_mode_controller.h"
 #include "brave/browser/ui/focus_mode/focus_mode_features.h"
@@ -32,6 +33,7 @@
 #include "brave/components/skus/common/features.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/policy/configuration_policy_handler_list_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_window.h"
@@ -47,10 +49,12 @@
 #include "chrome/browser/ui/toasts/api/toast_id.h"
 #include "chrome/browser/ui/toasts/toast_controller.h"
 #include "chrome/browser/ui/ui_features.h"
+#include "chrome/common/pref_names.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "chrome/test/base/web_ui_mocha_browser_test.h"
+#include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/policy/core/browser/browser_policy_connector.h"
 #include "components/policy/core/common/mock_configuration_policy_provider.h"
 #include "components/policy/core/common/policy_map.h"
@@ -64,6 +68,7 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_utils.h"
+#include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 
 #if BUILDFLAG(IS_MAC)
@@ -131,6 +136,11 @@ class BraveBrowserCommandControllerTest : public InProcessBrowserTest {
         /*is_initialization_complete_return=*/true,
         /*is_first_policy_load_complete_return=*/true);
     policy::BrowserPolicyConnector::SetPolicyProviderForTesting(&provider_);
+  }
+
+  void SetUpOnMainThread() override {
+    InProcessBrowserTest::SetUpOnMainThread();
+    host_resolver()->AddRule("*", "127.0.0.1");
   }
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
@@ -642,6 +652,71 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerElementPickerDisabledTest,
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("/simple.html")));
   EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_BLOCK_ELEMENTS));
+}
+
+// IDC_TOGGLE_NIGHT_MODE_FOR_SITE excludes the active tab's host from Night
+// Mode, so it's only enabled on http(s) pages.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       ToggleNightModeForSite) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  HostContentSettingsMap* map =
+      HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile());
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_TOGGLE_NIGHT_MODE_FOR_SITE));
+
+  embedded_test_server()->ServeFilesFromSourceDirectory("chrome/test/data");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL url = embedded_test_server()->GetURL("a.com", "/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_TOGGLE_NIGHT_MODE_FOR_SITE));
+
+  // With Night Mode off, the command turns it on.
+  prefs->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
+  chrome::ExecuteCommand(browser(), IDC_TOGGLE_NIGHT_MODE_FOR_SITE);
+  EXPECT_TRUE(night_mode::IsEnabled(*prefs));
+  EXPECT_FALSE(night_mode::IsExcludedForURL(*map, url));
+
+  // With Night Mode on, the command toggles the host's exclusion.
+  chrome::ExecuteCommand(browser(), IDC_TOGGLE_NIGHT_MODE_FOR_SITE);
+  EXPECT_TRUE(night_mode::IsEnabled(*prefs));
+  EXPECT_TRUE(night_mode::IsExcludedForURL(*map, url));
+  EXPECT_FALSE(night_mode::IsExcludedForURL(
+      *map, embedded_test_server()->GetURL("b.a.com", "/simple.html")));
+
+  chrome::ExecuteCommand(browser(), IDC_TOGGLE_NIGHT_MODE_FOR_SITE);
+  EXPECT_FALSE(night_mode::IsExcludedForURL(*map, url));
+
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("chrome://version")));
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_TOGGLE_NIGHT_MODE_FOR_SITE));
+}
+
+// A private window inherits its regular profile's exclusions, and turning Night
+// Mode back on for a host there stays in the private window.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       ToggleNightModeForSiteInPrivateWindow) {
+  embedded_test_server()->ServeFilesFromSourceDirectory("chrome/test/data");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL url = embedded_test_server()->GetURL("a.com", "/simple.html");
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kWebKitForceDarkModeEnabled, true);
+  HostContentSettingsMap* regular_map =
+      HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile());
+  night_mode::SetExcludedForURL(*regular_map, url, true);
+
+  auto* private_browser = CreateIncognitoBrowser();
+  HostContentSettingsMap* private_map =
+      HostContentSettingsMapFactory::GetForProfile(
+          private_browser->GetProfile());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(private_browser, url));
+  EXPECT_TRUE(night_mode::IsExcludedForURL(*private_map, url));
+
+  chrome::ExecuteCommand(private_browser, IDC_TOGGLE_NIGHT_MODE_FOR_SITE);
+  EXPECT_FALSE(night_mode::IsExcludedForURL(*private_map, url));
+  EXPECT_TRUE(night_mode::IsExcludedForURL(*regular_map, url));
 }
 #endif  // !BUILDFLAG(IS_ANDROID)
 

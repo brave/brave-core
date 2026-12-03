@@ -19,6 +19,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/types/to_address.h"
 #include "brave/app/brave_command_ids.h"
+#include "brave/browser/night_mode/night_mode_utils.h"
 #include "brave/browser/profiles/profile_util.h"
 #include "brave/browser/ui/brave_pages.h"
 #include "brave/browser/ui/browser_commands.h"
@@ -198,6 +199,7 @@ void BraveBrowserCommandController::OnTabChangedAt(tabs::TabInterface* tab,
   UpdateCommandsForTabs();
   UpdateCommandsForSend();
   UpdateCommandForBlockElements();
+  UpdateCommandForNightMode();
 }
 
 void BraveBrowserCommandController::OnTabPinnedStateChanged(
@@ -229,6 +231,7 @@ void BraveBrowserCommandController::OnTabStripModelChanged(
   UpdateCommandsForSend();
   UpdateCommandsForPin();
   UpdateCommandForBlockElements();
+  UpdateCommandForNightMode();
 
   if (browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
       selection.active_tab_changed()) {
@@ -437,6 +440,7 @@ void BraveBrowserCommandController::InitBraveCommandState() {
   UpdateCommandEnabled(IDC_TOGGLE_SHIELDS, true);
   UpdateCommandEnabled(IDC_TOGGLE_JAVASCRIPT, true);
   UpdateCommandForBlockElements();
+  UpdateCommandForNightMode();
   for (const int id : {IDC_SCREENSHOT_SELECTED_AREA,
                        IDC_SCREENSHOT_VISIBLE_AREA, IDC_SCREENSHOT_FULL_PAGE}) {
     UpdateCommandEnabled(id, IsCommandEnabled(IDC_SHARING_HUB_SCREENSHOT));
@@ -749,6 +753,13 @@ void BraveBrowserCommandController::UpdateCommandForBlockElements() {
   UpdateCommandEnabled(IDC_BLOCK_ELEMENTS, enabled);
 }
 
+void BraveBrowserCommandController::UpdateCommandForNightMode() {
+  auto* contents = browser_->tab_strip_model()->GetActiveWebContents();
+  UpdateCommandEnabled(
+      IDC_TOGGLE_NIGHT_MODE_FOR_SITE,
+      contents && night_mode::CanExcludeURL(contents->GetLastCommittedURL()));
+}
+
 void BraveBrowserCommandController::UpdateCommandForFocusMode() {
   UpdateCommandEnabled(IDC_TOGGLE_FOCUS_MODE,
                        BrowserSupportsFocusMode(base::to_address(browser_)));
@@ -948,6 +959,9 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       break;
     case IDC_BLOCK_ELEMENTS:
       brave::LaunchContentPicker(&*browser_);
+      break;
+    case IDC_TOGGLE_NIGHT_MODE_FOR_SITE:
+      brave::ToggleNightModeForSite(&*browser_);
       break;
     case IDC_SCREENSHOT_SELECTED_AREA:
     case IDC_SCREENSHOT_VISIBLE_AREA:
