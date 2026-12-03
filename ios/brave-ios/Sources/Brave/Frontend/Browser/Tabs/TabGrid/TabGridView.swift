@@ -595,10 +595,9 @@ struct TabGridView: View {
         activeShredMode = .selectedTabs
       } label: {
         Label(Strings.TabGrid.shredSelectedTabsButtonTitle, braveSystemImage: "leo.shred.data")
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
+          .labelStyle(.buttonIconOnly)
       }
-      .plainToolbarIconButtonStyle(allowsShrinking: true)
+      .plainToolbarIconButtonStyle()
       .disabled(!hasSelection || !viewModel.isShredAvailableForSelectedTabs(selectedTabIDs))
       .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -618,10 +617,9 @@ struct TabGridView: View {
         }
       } label: {
         Label(Strings.close, braveSystemImage: "leo.close")
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
+          .labelStyle(.buttonIconOnly)
       }
-      .filledToolbarIconButtonStyle(allowsShrinking: true)
+      .filledToolbarIconButtonStyle()
       .disabled(!hasSelection)
       .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -640,11 +638,10 @@ struct TabGridView: View {
       Button {
         createGroup(adding: selectedTabs)
       } label: {
-        Label(Strings.TabGrid.addTabToNewGroupMenuTitle, braveSystemImage: "leo.plus.add")
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
+        Label(Strings.TabGrid.addTabToNewGroupMenuTitle, braveSystemImage: "leo.group.new-tab")
+          .labelStyle(.buttonIconOnly)
       }
-      .plainToolbarIconButtonStyle(allowsShrinking: true)
+      .plainToolbarIconButtonStyle()
       .disabled(selectedTabs.isEmpty)
     } else {
       Menu {
@@ -659,12 +656,11 @@ struct TabGridView: View {
           createNewGroupButton
         }
       } label: {
-        Label(Strings.TabGrid.addToGroupButtonTitle, braveSystemImage: "leo.plus.add")
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
+        Label(Strings.TabGrid.addToGroupButtonTitle, braveSystemImage: "leo.group.new-tab")
+          .labelStyle(.buttonIconOnly)
       }
       .menuOrder(.fixed)
-      .plainToolbarIconButtonStyle(allowsShrinking: true)
+      .plainToolbarIconButtonStyle()
       .disabled(selectedTabs.isEmpty)
     }
   }
@@ -905,7 +901,7 @@ extension View {
       .fixedSize()
   }
 
-  func plainToolbarIconButtonStyle(allowsShrinking: Bool = false) -> some View {
+  func plainToolbarIconButtonStyle() -> some View {
     self
       .controlSize(.regular)
       .osAvailabilityModifiers { content in
@@ -915,10 +911,10 @@ extension View {
           content.buttonStyle(.plainBordered)
         }
       }
-      .fixedSize(horizontal: !allowsShrinking, vertical: true)
+      .fixedSize()
   }
 
-  func filledToolbarIconButtonStyle(allowsShrinking: Bool = false) -> some View {
+  func filledToolbarIconButtonStyle() -> some View {
     self
       .controlSize(.regular)
       .osAvailabilityModifiers { content in
@@ -928,7 +924,7 @@ extension View {
           content.buttonStyle(.filled)
         }
       }
-      .fixedSize(horizontal: !allowsShrinking, vertical: true)
+      .fixedSize()
   }
 }
 
