@@ -294,6 +294,14 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
        FEATURE_WITH_PARAMS_VALUE_TYPE(                                        \
            brave_wallet::features::kBraveWalletZCashFeature,                  \
            kZCashFeatureVariations, "BraveWalletZCash")},                     \
+      {"brave-wallet-zcash-wasm-core",                                        \
+       "Run BraveWallet ZCash core in wasm",                                  \
+       "Runs Zcash key derivation, block decoding, the shard tree and "       \
+       "transaction proving in a sandboxed wasm page instead of the browser " \
+       "process. Restart and unlock the wallet after changing.",              \
+       kOsDesktop,                                                            \
+       FEATURE_VALUE_TYPE(                                                    \
+           brave_wallet::features::kBraveWalletZCashWasmCoreFeature)},        \
       {                                                                       \
           "brave-wallet-polkadot",                                            \
           "Enable Brave Wallet Polkadot support",                             \
