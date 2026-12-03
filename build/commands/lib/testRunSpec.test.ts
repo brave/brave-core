@@ -11,6 +11,7 @@ import type { Config } from './config.ts'
 import {
   applyEnvDefaults,
   getTestRunArgs,
+  getTestRunDataFiles,
   getTestRunEnvDefaults,
 } from './testRunSpec.ts'
 
@@ -157,6 +158,21 @@ describe('getTestRunArgs', () => {
         isTeamcity: false,
       }),
     ).not.toContain(flag)
+  })
+})
+
+describe('getTestRunDataFiles', () => {
+  it('returns filter files and the lsan suppressions file', () => {
+    const filterPath = writeFilter('brave_unit_tests.filter')
+    expect(getTestRunDataFiles(makeConfig(), 'brave_unit_tests')).toEqual([
+      filterPath,
+    ])
+    expect(
+      getTestRunDataFiles(makeConfig({ lsan: true }), 'brave_unit_tests'),
+    ).toEqual([
+      filterPath,
+      path.join(srcDir, 'brave', 'test', 'sanitizers', 'lsan_suppressions.cfg'),
+    ])
   })
 })
 

@@ -49,9 +49,9 @@ export function getChromiumTestsSuites(config: Config) {
   return getTestsToRun(config, 'chromium_unit_tests').concat(['browser_tests'])
 }
 
-export function getTestGroupDeps(testDepFile: string) {
+export function getTestGroupDeps(testDepFile: string): string[] {
   if (fs.existsSync(testDepFile)) {
-    const suiteDepNames = JSON.parse(
+    const suiteDepNames: string[] = JSON.parse(
       fs.readFileSync(testDepFile, { encoding: 'utf-8' }),
     )
     return suiteDepNames.map(gnTargetToExecutableName)
@@ -60,16 +60,41 @@ export function getTestGroupDeps(testDepFile: string) {
   }
 }
 
-export function getTestsToRun(config: Config, suite: string) {
-  const testsToRun = getTestGroupDeps(
-    path.join(config.outputDir, `${suite}.json`),
-  )
+// Recursively expands test groups (from <out_dir>/<group>.json) into their
+// leaf test binaries, returning the deduplicated tests in order along with
+// each expanded group mapped to its leaf tests.
+export function resolveTestSuites(
+  config: Config,
+  suites: string[],
+): { tests: string[]; groups: Record<string, string[]> } {
+  const groups: Record<string, string[]> = {}
+  const visiting = new Set<string>()
 
-  if (testsToRun.length === 0) {
-    return [suite]
+  const expand = (suite: string): string[] => {
+    if (visiting.has(suite)) {
+      throw new Error(`Cyclic test group dependency involving ${suite}`)
+    }
+    const cached = Object.hasOwn(groups, suite) ? groups[suite] : undefined
+    if (cached !== undefined) {
+      return cached
+    }
+    const deps = getTestGroupDeps(path.join(config.outputDir, `${suite}.json`))
+    if (deps.length === 0) {
+      return [suite]
+    }
+    visiting.add(suite)
+    const expanded = [...new Set(deps.flatMap(expand))]
+    visiting.delete(suite)
+    groups[suite] = expanded
+    return expanded
   }
 
-  return testsToRun
+  const tests = [...new Set(suites.flatMap(expand))]
+  return { tests, groups }
+}
+
+export function getTestsToRun(config: Config, suite: string): string[] {
+  return resolveTestSuites(config, [suite]).tests
 }
 
 // Returns a list of paths to files containing all the filters that would apply

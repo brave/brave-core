@@ -7,7 +7,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type { Config } from './config.ts'
-import { getApplicableFilters, parseTestSuites } from './testUtils.ts'
+import {
+  getApplicableFilters,
+  getTestsToRun,
+  parseTestSuites,
+  resolveTestSuites,
+} from './testUtils.ts'
 
 let srcDir: string
 let braveFilterDir: string
@@ -16,6 +21,7 @@ let upstreamFilterDir: string
 function makeConfig(overrides: { targetOS?: string; is_asan?: boolean } = {}) {
   const config = {
     srcDir,
+    outputDir: path.join(srcDir, 'out', 'Release'),
     braveCoreDir: path.join(srcDir, 'brave'),
     targetOS: 'linux',
     targetArch: 'x64',
@@ -143,5 +149,52 @@ describe('parseTestSuites', () => {
         'brave_unit_tests, //brave/test:brave_browser_tests,,brave_unit_tests',
       ),
     ).toEqual(['brave_unit_tests', 'brave_browser_tests'])
+  })
+})
+
+describe('resolveTestSuites', () => {
+  it('recursively expands nested test groups and records group mappings', () => {
+    const config = makeConfig()
+    fs.mkdirSync(config.outputDir, { recursive: true })
+    fs.writeFileSync(
+      path.join(config.outputDir, 'unit_tests_group.json'),
+      JSON.stringify(['//a:a_unittests', '//b:b_unittests']),
+    )
+    fs.writeFileSync(
+      path.join(config.outputDir, 'all_tests.json'),
+      JSON.stringify([':unit_tests_group', '//b:browser_tests']),
+    )
+
+    expect(
+      resolveTestSuites(config, ['all_tests', 'browser_tests', 'c']),
+    ).toEqual({
+      tests: ['a_unittests', 'b_unittests', 'browser_tests', 'c'],
+      groups: {
+        unit_tests_group: ['a_unittests', 'b_unittests'],
+        all_tests: ['a_unittests', 'b_unittests', 'browser_tests'],
+      },
+    })
+    expect(getTestsToRun(config, 'all_tests')).toEqual([
+      'a_unittests',
+      'b_unittests',
+      'browser_tests',
+    ])
+  })
+
+  it('throws on cyclic test group dependencies', () => {
+    const config = makeConfig()
+    fs.mkdirSync(config.outputDir, { recursive: true })
+    fs.writeFileSync(
+      path.join(config.outputDir, 'group_a.json'),
+      JSON.stringify([':group_b']),
+    )
+    fs.writeFileSync(
+      path.join(config.outputDir, 'group_b.json'),
+      JSON.stringify([':group_a']),
+    )
+
+    expect(() => resolveTestSuites(config, ['group_a'])).toThrow(
+      /Cyclic test group dependency/,
+    )
   })
 })

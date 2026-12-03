@@ -23,10 +23,35 @@ export type TestRunSpecOptions = {
   isTeamcity?: boolean
 }
 
-function makePathMapper(config: Config, pathStyle: PathStyle) {
+function makePathMapper(
+  config: Config,
+  pathStyle: PathStyle,
+): (p: string) => string {
   return pathStyle === 'relative'
     ? (p: string) => path.relative(config.outputDir, p)
     : (p: string) => p
+}
+
+function getLsanSuppressionsFile(config: Config): string {
+  return path.join(
+    config.braveCoreDir,
+    'test',
+    'sanitizers',
+    'lsan_suppressions.cfg',
+  )
+}
+
+// Returns the absolute paths of the input files that getTestRunArgs and
+// getTestRunEnvDefaults reference for `testSuite`.
+export function getTestRunDataFiles(
+  config: Config,
+  testSuite: string,
+): string[] {
+  const files = getApplicableFilters(config, testSuite)
+  if (config.isLsan()) {
+    files.push(getLsanSuppressionsFile(config))
+  }
+  return files
 }
 
 // Returns the command line arguments to run `testSuite` with.
@@ -139,13 +164,7 @@ export function getTestRunEnvDefaults(
     env.ASAN_OPTIONS = asanOptions.join(' ')
   }
   if (config.isLsan()) {
-    const suppressionsFilePath = path.join(
-      config.braveCoreDir,
-      'test',
-      'sanitizers',
-      'lsan_suppressions.cfg',
-    )
-    env.LSAN_OPTIONS = `suppressions=${toPath(suppressionsFilePath)}`
+    env.LSAN_OPTIONS = `suppressions=${toPath(getLsanSuppressionsFile(config))}`
   }
 
   // This defines where coverage raw data is stored.
@@ -167,7 +186,7 @@ export function getTestRunEnvDefaults(
 export function applyEnvDefaults(
   env: NodeJS.ProcessEnv,
   defaults: Record<string, string>,
-) {
+): NodeJS.ProcessEnv {
   for (const [name, value] of Object.entries(defaults)) {
     if (!env[name]) {
       env[name] = value
