@@ -16,23 +16,3 @@ substitutions:
               path_mappings +=
                   [ mapping[0] + rebase_path(mapping[1], target_gen_dir) ]
             }
-
-  - description: |-
-      Never take upstream's Windows response file path for `in_files`
-
-      Our response file below carries every argument, `--in_files` included,
-      on all platforms. Two response files can't coexist on one action.
-    regex:
-      pattern: 'if (host_os == "win") {'
-      replace: 'if (false) {'
-
-  - description: Pass the TypeScript arguments through a response file.
-    append_to_target:
-      target: target_name
-      code: |-
-        response_file_contents = args
-        args = []
-        args = [
-          "--rsp",
-          "{{response_file_name}}",
-        ]
