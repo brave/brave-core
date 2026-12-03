@@ -140,6 +140,9 @@
 -SyncAuthManagerTest.AccountChangeWhileDeterminingAccountType
 -SyncAuthManagerTest.DeterminesAccountTypeAsynchronously
 -SyncAuthManagerTest.DeterminesAccountTypeSynchronously
+-SyncAuthManagerTest.RetriesManagedStatusAfterPreLoadTimeoutAsynchronously
+-SyncAuthManagerTest.RetriesManagedStatusAfterPreLoadTimeoutSecondTimeoutDoesNotRenotify
+-SyncAuthManagerTest.RetriesManagedStatusAfterPreLoadTimeoutSynchronously
 
 # #brave-search-engine-keywords
 # This test fails because we use different search engine keywords.
@@ -245,6 +248,9 @@
 -ClientSideDetectionServiceBaseScorerTest.ImageEmbeddingModelGatedOnEnhancedProtection
 -ClientSideDetectionServiceBaseTest.TestReceivingImageEmbedderUpdatesAfterResubscription
 -GetUserPopulationTest.PopulatesPopulation_WithoutSBERDeprecation
+-IntelligentScanDelegateBaseTest.ShouldRequestIntelligentScan_ForceRequest
+-IntelligentScanDelegateBaseTest.ShouldRequestIntelligentScan_ImageEmbeddingMatch
+-IntelligentScanDelegateBaseTest.ShouldRequestIntelligentScan_PlatformTriggerOverride
 -RealTimeUrlLookupServiceTest.DnsResolutionFails
 -RealTimeUrlLookupServiceTest.DnsResolutionSkipped
 -RealTimeUrlLookupServiceTest.DnsResolutionTimesOut
@@ -340,6 +346,8 @@
 
 # #prerender2-disabled
 # Brave ships blink::features::kPrerender2 disabled.
+-All/AdsPageLoadMetricsObserverPrerenderTest.*
+-ContentAutofillDriverTest.LoadCustomFormControlScript_InactiveFrame
 -ContentAutofillDriverTest_Prerender.BadMessageIfPrerendering
 -ContentAutofillDriverTest_Prerender.ObserveFieldVisibilityDisconnectsIfInactive
 -ContentPasswordManagerDriverFactoryPageActivationTest.PrerenderedPageActivationDoesNotResetDriver
@@ -398,14 +406,32 @@
 # to return an empty list, so GetOrderedAccountsForDisplay(), which orders the
 # cookie jar's accounts, returns none.
 -AccountPreviewOrderedAccountsTest.*
+-CrossDeviceTabsServiceImplTest.GetSnapshotWebPromoHandlesNullOptionalDependencies
+-CrossDeviceTabsServiceImplTest.GetSnapshotWebPromoSelectsFirstCookieOrPreferredAccount
 
 # #soda-brave-only-locales
 # These tests pin how upstream resolves "fr-CA", which has no SODA language
 # config upstream. We add fr-CA and other on-device speech locales with their
 # own language codes, so it resolves to its own code, not none or fr-FR (see
 # chromium_src/components/soda/constants.cc).
+-SodaAvailabilityStatusTest.SubtagMatchingAndRegionalVariants
 -SodaLanguageResolutionTest.GetLanguageCode
 -SodaLanguageResolutionTest.MatchingLanguageSubtag
+
+# #autofill-server-disabled
+# These tests expect Autofill crowdsourcing uploads to succeed, which Brave
+# disables with kAutofillServerCommunication.
+-AutofillCrowdsourcingManagerPerUploadThrottlingTest.*
+
+# #structured-metrics-disabled
+# This test fails because we disable kStructuredMetrics.
+-StructuredMetricsDebugTest.*
+
+# #no-signin-promos
+# Disabling signin promo tests as Brave does not support them.
+# These tests fail because we don't show the history sync promo
+-EntryPointDisplayReasonTest.ShouldEvaluateEligibilityWithoutUrlWhenUrlOmitted
+-EntryPointDisplayReasonTest.ShouldReturnSignedOutAndReauthReasonsWithoutUrl
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.

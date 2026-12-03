@@ -11,3 +11,9 @@
 # std::map<std::string, int64_t>, which on x86 doesn't wrap around and just ends
 # up being 4294967295 (2^32 - 1) instead of -1
 -ComposeTextUsageLoggerTest.SensitiveFieldEntry
+
+# #win-x86-no-on-device-execution
+# These tests need on-device model execution, which upstream turns off on 32-bit
+# Windows (`IsOnDeviceExecutionEnabled()`), so no model broker or session is
+# ever created.
+-AILayaDecisionModelTest.*

@@ -1,0 +1,19 @@
+##
+## Upstream tests to disable
+##
+## When adding a new filter to this list, please include a short description of
+## why the filter is required and create an associated tracking issue.
+##
+
+# #win-x86-no-on-device-execution
+# These tests need on-device model execution, which upstream turns off on 32-bit
+# Windows (`IsOnDeviceExecutionEnabled()`), so no model broker or session is
+# ever created.
+-All/ManifestAssetManagerDemandedInstallStagingSpaceTest.*
+-ManifestAssetManagerMidSessionLowDiskTest.*
+-ManifestAssetManagerTest.*
+-ManifestBrokerServiceCrashTest.*
+-ManifestBrokerStateTest.*
+-ManifestSolutionFactoryTest.*
+-ManifestValidatorTest.*
+-SessionImplTest.*

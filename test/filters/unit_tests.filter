@@ -13,6 +13,7 @@
 # sync.dogfood_groups) during TestingProfile::Init.
 -AiOverlayDialogPageHandlerGeminiEnterpriseTest.*
 -AiOverlayDialogPageHandlerTest.*
+-GeicEnablingTest.AllowAssistantSwitchRespectsGoogleGroupsFilter
 -GeicEnablingTest.GoogleGroupsFilterEnablesOnlyMatchingProfile
 
 # #pdf-infobar-disabled
@@ -29,9 +30,11 @@
 # invoke it from Skills, or set up a `GlicUnitTestEnvironment` (which crashes
 # signing in for Glic), fail.
 -*Glic*
--SkillsUiTabControllerV2Test.SendPrompt_*Conversation*
+-SkillsUiTabControllerV2Test.SendPrompt_*
 -TabStripActionContainerActivityHubLegacyIconsTest.*
 -TabStripActionContainerTest.LegacySecondaryButtonDefaultIconAndTooltip
+-TabStripActionContainerTest.SplitButtonBordersWithoutActivityHub
+-TabStripActionContainerWayfindingTest.*
 -TabUnderlineControllerTest.*
 
 # #personal-context-disabled
@@ -46,8 +49,11 @@
 -TpmIdentifierTest.TpmTest
 
 # #refresh-tokens-not-loaded
-# These tests fail because of the following CHECK in identity_test_utils.cc:
-# identity_manager->AreRefreshTokensLoaded()
+# These tests fail because Brave's token service delegate loads no credentials
+# for a profile without accounts, so refresh tokens never count as loaded:
+# identity_test_utils.cc CHECKs identity_manager->AreRefreshTokensLoaded(), and
+# code waiting for it never runs.
+-AccountSwitchingManagerStandaloneTest.ReturnsFalseWithoutPreviewService
 -ActionAppMenuManagerTest.OtherDeviceTabsSubmenu*
 -All/AppMenuModelSigninPromoTest.SignedIn/*
 -All/CanOfferSigninWithSigninToSyncFeatureTest.*
@@ -289,6 +295,11 @@
 -ContextHubServiceFactoryTest.FallsBackToNoOpWhenTabContextSyncServiceMissing
 -ContextHubTabProviderDesktopTest.RemoveGroupFromTabstripIfOpen_ClosesTabs
 -ContextHubTabProviderDesktopTest.UngroupGroupFromTabstripIfOpen_UngroupsTabs
+-DictationHandlerTest.OnDeviceModelCallbackIgnoredAfterDisallowJavascript
+-DictationHandlerTest.OnDeviceModelSupportedWhenAvailable
+-DictationHandlerTest.OnDeviceModelSupportedWhenDownloadable
+-DictationHandlerTest.OnDeviceModelUnsupportedWhenGpuBlocked
+-DictationKeyedServiceOnDeviceDownloadTest.*
 -DictationPageEligibilityTest.EligibleHintAllowsPageContext
 -DictationPageEligibilityTest.HintWithoutMetadataBlocksPageContext
 -DictationPageEligibilityTest.IneligibleHintBlocksPageContext
@@ -346,10 +357,11 @@
 # #translation-api-disabled
 # This test fails because we disable blink::features::kTranslationAPI, and it
 # asserts that the feature is enabled by default.
--TranslationManagerImplBindingTest.BindingNotAllowedWhenFeatureUsesDefault
+-ComponentUpdateUtilTest.ShouldRegisterLanguagePackUpdatesByDefault
 
 # #brave-colors-material
 # These tests fail because we don't use upstream's material colors.
+-ActorUiThemeColorTest.ActorUiChipUsesMaterialPrimaryColors
 -MaterialNewTabPageColorMixerTest.*
 -MaterialTabStripColorMixerTest.*
 
@@ -429,22 +441,27 @@
 -AgentContextPageLoadMetricsObserverTest.PrerenderedPageRecordedOnActivation
 -All/HistoryTabHelperMPArchTest.DoNotAffectToLimitTitleUpdates/1
 -AuthenticatorRequestSchedulerPrerenderTest.SingleWebContents_OneRequestInPrerendering
+-ContextualCueingPageDataPrerenderTest.NonPrimaryPageContentCallbackReturnsInterrupted
 -LcpCriticalPathPredictorPageLoadMetricsObserverTest.Prerender*
 -MediaEngagementContentsObserverPrerenderTest.EnsureDoNotCleanupAfterNavigation_AudioContextInPrerendering
 -PrerenderManagerBasicRequirementTest.*
 -PrerenderManagerPageLoadAndTabSwitchAfterPaintTest.*
 -PrerenderManagerPrewarmRevalidateDisabledTest.PrewarmPageNotCreatedAgainWhenRevalidateDisabled
 -PrerenderManagerPrewarmTest.*
+-PrerenderManagerPrewarmWithDsePreload2Test.*
 -PrerenderManagerTest.*
 -RecordReplayDriverFactoryTest.GetActiveDrivers
 -SaasUsageNavigationObserverTest.DoNotReportPrerenderNavigation
 -TranslatePageLoadMetricsObserverTest.PrerenderAndActivation
 -TrustedVaultEncryptionKeysTabHelperPrerenderingTest.CreateEncryptionKeysInPrerendering
+-WebAppDataRetrieverPrerenderTest.GetIcons_NonPrimaryPrerenderPage
+-WebAppIconDownloaderPrerenderTest.PrerenderedNonPrimaryPageFailsClosed
 -WebAppIconDownloaderPrerenderTest.PrerenderedPageNavigates
 
 # #no-client-data-header
-# This test fails due to Brave's disabling of header variation (e.g overrides
+# These tests fail due to Brave's disabling of header variation (e.g overrides
 # for GetClientDataHeaders)
+-ProfileTest.VariationsClientReturnsNullForOffTheRecord
 -RealboxHandlerTest.RealboxLensVariationsContainsVariations
 
 # #dice-signin-disabled
@@ -567,6 +584,7 @@
 -DeveloperPrivateApiUnitTest.RepairNonCWSExtension
 -EnclaveManagerTest.CookieJarChangeDoesNotDiscardActions
 -EnclaveManagerTest.PrimaryUserChange
+-EnclaveManagerTest.StoringOpportunisticallyRetrievedKeyAfterSignInOfMatchingAccount
 -EntryPointEligibilityManagerTest.AreEntryPointsEligible_True
 -EntryPointEligibilityManagerTest.NotifyEntryPointEligibilityChanged
 -ExtensionLocalDataBatchUploaderTest.LocalDataDescriptionOnlyReturnsUploadableExtensions
@@ -581,7 +599,6 @@
 -GuestUtilMultiInstanceTest.GetGlicGuestURLWithSignedInAccount_SessionIndex0_NoWebviewEnabled
 -NotebooksEligibilityServiceFactoryTest.FeatureEnabledCreatesService
 -NotebooksServiceFactoryTest.FeatureEnabledUsesRealService
--OpportunisticKeyRetrievalEnclaveManagerTest.StoringOpportunisticallyRetrievedKeyAfterSignInOfMatchingAccount
 -PeopleHandlerDiceTest.*
 -PeopleHandlerSignoutTest.*
 -PeopleHandlerTest.*
@@ -698,6 +715,7 @@
 -ContextualTasksUiTest.AccountInfo_WebSignedInWithFullName
 -ContextualTasksUiTest.GetContextualTasksLoadTimeData_IsSignedInReflectsCookieAndBrowserState
 -ContextualTasksUiTest.SignedInAccountCount_MultipleWebAccounts
+-NewTabPageModulesTest.MakeLegacyModuleIds_IgnoresWidgetPlatformWidgets
 -NewTabPageUtilTest.IsLaunchpadWidgetEnabled_EligibleConsumerAccount
 -NewTabPageUtilTest.RecordsHasCredentialsWithCookieAccount
 -SigninPrefsInternalsHandlerTest.GetPrefsAndSetPrefSupportCookieJarAndPrimaryAccounts
@@ -751,9 +769,12 @@
 -PasswordChangeSubmissionVerifierTest.*
 
 # #password-change-disabled
-# This test fails because we disable
+# These tests fail because we disable
 # password_change::features::kPasswordChangeWithPrivateInferenceLoginCheck,
-# without which the automated password change pref is ignored.
+# without which the automated password change pref is ignored, and
+# `PasswordChangeDelegateImpl::Start()` goes on to look for an OTP field through
+# a `ContentAutofillClient` the unit test harness doesn't create.
+-ChromePasswordChangeServiceCredentialsProviderTest.*
 -ChromePasswordChangeServiceTest.PasswordChangeDisabledByUserPref
 
 # #page-info-cookies-view
@@ -910,6 +931,7 @@
 
 # #contextual-cueing-disabled
 # These tests fail because we disable contextual cueing service.
+-ContextualCueingHelperDemandDrivenTest.*
 -ContextualCueingHelperTest.*
 -ContextualCueingServiceTestZeroStateSuggestions.*
 
@@ -952,6 +974,7 @@
 -OneTimePermissionProviderTest.*
 -PageInfoToggleStatesUnitTest.TogglePermissionWithAllowOnceDefaultAskTest
 -PageInfoToggleStatesUnitTest.TogglePermissionWithAllowOnceDefaultBlockTest
+-PermissionPromptBubbleOneOriginViewTestGeolocation.KeyboardFocusTabArrowAndSpaceNavigation
 
 # #popular-sites-disabled
 # These tests fail because we disable popular site suggestions functionality
@@ -1018,6 +1041,7 @@
 -WebUIReadOnlyOmniboxTest.*
 -WebuiOmniboxHandlerTabScopingTest.AddTabContext_ContextMenuDoesNotSetInvocationSource
 -WebuiOmniboxHandlerTabScopingTest.AddTabContext_CurrentTabChipSetsInvocationSource
+-WebuiOmniboxHandlerTabScopingTest.AddTabContext_RejectsInvalidCrossProfileDetachedAndIncompleteTabs
 -WebuiOmniboxHandlerTabScopingTest.QueryAutocomplete_*
 -WebuiOmniboxHandlerTest.OnActiveTabChanged_SavesAndRestoresState
 -WebuiOmniboxHandlerTest.OpenLensSearch
@@ -1185,7 +1209,7 @@
 # `blink::features::kAIProofreadingAPI`, which hides the proofreader's on-device
 # model UI.
 -AIRewriterTest.*
--OnDeviceModelUiMetadataTest.ProofreadingAndSummarizingModels
+-OnDeviceModelUiMetadataTest.IsOnDeviceModelEnabled
 
 # #ephemeral-storage-observer
 # These tests crash because the tests initialize profile first and then reset
@@ -1375,7 +1399,7 @@
 # These tests fail because Brave's GCM driver doesn't start until the user
 # enables GCM, so their GCM registrations never complete and the InstanceID they
 # expect to reload was never stored.
--ExtensionGCMAppHandlerTest.DeprecatedUnregisterOnExtensionUninstall
+-ExtensionGCMAppHandlerDeprecatedUnregisterTest.UnregisterOnExtensionUninstall
 -ExtensionGCMAppHandlerTest.RemoveInstanceIDOnExtensionUnload
 
 # #private-avatar-icon
@@ -1390,6 +1414,54 @@
 # config (chromium_src/components/soda/constants.cc) instead of upstream's fr-FR
 # fallback, so PrecacheSodaForHotl() installs nothing.
 -SodaHotlInstallerTest.ResolvesUiLocaleAndExplicitLiveCaptionLanguage
+
+# #brave-channel-names
+# This test fails because Brave names the canary channel 'nightly'.
+-AgentManifestTest.ChannelRestriction
+
+# #permission-prompt-retry
+# This test fails because Brave shows a queued permission prompt again when a
+# primary-frame navigation ends without committing, which upstream leaves
+# queued.
+-DownloadRequestLimiterTest.BrowserNavigationAbortedWhilePromptIsPending
+
+# #pwa-nav-capturing-disabled
+# These tests fail because we disable features::kPwaNavigationCapturing
+-AppManagementPageHandlerTestBase.GetOverlappingPreferredAppsSingleAppOnly
+-AppManagementPageHandlerTestBase.GetOverlappingPreferredAppsTwice
+-AppManagementPageHandlerTestBase.GetPreferredAppDifferentScopesNotReset
+-AppManagementPageHandlerTestBase.GetPreferredAppTest
+-AppManagementPageHandlerTestBase.GetPreferredAppTestInvalidAppId
+-AppManagementPageHandlerTestBase.GetPreferredAppTestInvalidSupportedLink
+-AppManagementPageHandlerTestBase.GetSupportedLinksWithScopeExtensions
+-AppManagementPageHandlerTestBase.PreferredAppNonOverlappingScopePort
+-AppManagementPageHandlerTestBase.PreferredAppOverlappingScopePort
+-AppManagementPageHandlerTestBase.SupportedLinksWithPort
+-IntentPickerBubbleViewGridLayoutTest.AccessibilityCheckedStateChange
+-IntentPickerBubbleViewGridLayoutTest.DefaultSelectionTwoApps
+-IntentPickerBubbleViewGridLayoutTest.OpenWithReturnKey
+-IntentPickerBubbleViewGridLayoutTest.OpenWithReturnKeyBlockedByInputProtection
+-IntentPickerBubbleViewGridLayoutTest.WindowTitle
+-IntentPickerTabHelperTest.ShowIconForApps_ExpandedChip
+-IntentPickerTabHelperTest.ShowIntentIcon_ResetsExpandedState
+-LinkCapturingJobTest.DefaultOnChoosesFirstApp
+-LinkCapturingJobTest.DisablesOtherApps
+-LinkCapturingJobTest.SingleAppEnabled
+-LinkCapturingJobTest.UninstallOverlappingRevertsToDefault
+-WebAppRegistrarTest.AppsOverlapIfSharesScope
+
+# #revoke-sync-consent-noop
+# These tests fail because Brave makes
+# PrimaryAccountMutatorImpl::RevokeSyncConsent and
+# PrimaryAccountManager::RevokeSyncConsent no-ops, so a sync primary account
+# stays one.
+-UserPolicySigninServiceTest.RevokeSyncConsentPreservesDeviceSignalsConsentPrefs
+
+# #performance-on-system-page
+# These tests fail because we point kPerformanceSubPage at the system settings
+# subpage, so its routes are /system instead of /performance.
+-PerformanceSectionTest.EnergySaverFollowsDeviceBattery
+-PerformanceSectionTest.ItemMetadata
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.

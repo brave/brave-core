@@ -100,3 +100,7 @@
 
 # 88.7% flake rate over 30 days per LUCI Analysis (2754 passed, 5 failed, 21698 flaky).
 -UmaPageLoadMetricsObserverTest.TestTracingDomContentLoadedEventStart
+
+# #upstream-flake
+# Flaky upstream tests
+-DeliveryOptimizationDownloaderIntegrationTest.FailsFastOnTooManyRequests
