@@ -38,6 +38,11 @@ if (enable_playlist_webui) {
 if (enable_brave_vpn) {
   brave_browser_ui_webui_configs_deps +=
       [ "//brave/components/brave_vpn/browser" ]
+
+  if (!is_android) {
+    brave_browser_ui_webui_configs_deps +=
+        [ "//brave/browser/ui/webui/brave_vpn" ]
+  }
 }
 
 if (enable_brave_education) {
