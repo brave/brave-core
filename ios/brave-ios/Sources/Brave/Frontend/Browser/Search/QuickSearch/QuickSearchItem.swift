@@ -177,6 +177,28 @@ struct QuickSearchItem: Identifiable {
     }
   }
 
+  var displayName: String {
+    switch source {
+    case .engine(let openSearchEngine):
+      return openSearchEngine.displayName
+    case .aiChat:
+      return Strings.quickSearchAskLeoAccessibility
+    case .braveVertical(let vertical):
+      return vertical.displayName
+    }
+  }
+
+  var displayTemplateHost: String {
+    switch source {
+    case .engine(let openSearchEngine):
+      return searchTemplateHost(for: openSearchEngine.searchTemplate)
+    case .aiChat:
+      return ""
+    case .braveVertical(let vertical):
+      return searchTemplateHost(for: vertical.searchTemplate)
+    }
+  }
+
   var icon: Image {
     switch source {
     case .engine(let openSearchEngine):
@@ -186,5 +208,12 @@ struct QuickSearchItem: Identifiable {
     case .braveVertical(let vertical):
       return vertical.icon
     }
+  }
+
+  private func searchTemplateHost(for template: String) -> String {
+    if let queryEndIndex = template.range(of: "?")?.lowerBound {
+      return String(template[..<queryEndIndex])
+    }
+    return template
   }
 }
