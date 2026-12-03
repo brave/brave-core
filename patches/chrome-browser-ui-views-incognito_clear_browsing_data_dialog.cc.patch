@@ -1,0 +1,26 @@
+diff --git a/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc b/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
+index adee49f44408bd6fd517144dd9219411d12e2cee..321d439619d279719a76825fe8bc774174093179 100644
+--- a/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
++++ b/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/views/incognito_clear_browsing_data_dialog.h"
+ 
++#include "base/functional/callback_helpers.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "chrome/browser/lifetime/application_lifetime_desktop.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -29,11 +30,12 @@ IncognitoClearBrowsingDataDialog::IncognitoClearBrowsingDataDialog(
+     : views::BubbleDialogDelegateView(anchor, views::BubbleBorder::TOP_RIGHT),
+       dialog_type_(type),
+       incognito_profile_(incognito_profile) {
++  SetCloseCallback(base::DoNothing());
+   CHECK(incognito_profile_, base::NotFatalUntil::M162);
+   CHECK(incognito_profile_->IsPrimaryOTRProfileWithRegularParent(),
+         base::NotFatalUntil::M162);
+   SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+-  SetShowCloseButton(true);
++  SetShowCloseButton(false);
+ 
+   // Layout
+   int vertical_spacing = views::LayoutProvider::Get()->GetDistanceMetric(
