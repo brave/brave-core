@@ -48,6 +48,11 @@ public class BraveSigninManager implements SigninManager {
     }
 
     @Override
+    public boolean canAddAccount() {
+        return false;
+    }
+
+    @Override
     public void setUninstallAccountExtensionsOnSignout(boolean uninstall) {}
 
     @Override
