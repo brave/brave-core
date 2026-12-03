@@ -63,7 +63,11 @@ const kFileContentSecurityPolicy = [
   "object-src 'none'",
   "form-action 'none'",
   "base-uri 'none'",
-  `frame-ancestors 'self' ${workspaceOrigin(self.location.origin)} chrome://leo-ai`,
+  // frame-ancestors is checked against every ancestor: the file is framed by
+  // the viewer, which is framed by the workspace, which is framed by the AI
+  // Chat page (lightbox) or its conversation frame (inline viewer).
+  `frame-ancestors 'self' ${workspaceOrigin(self.location.origin)} `
+    + 'chrome://leo-ai chrome-untrusted://leo-ai-conversation-entries',
   'sandbox allow-scripts allow-same-origin',
 ].join('; ')
 
