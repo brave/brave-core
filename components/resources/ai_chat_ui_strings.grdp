@@ -871,7 +871,7 @@
     Library
   </message>
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEW_CONVERSATION_IN_WORKSPACE" desc="Tooltip and accessible label for a button on an item in the Library section of the conversation list (a folder of files attached to conversations), which starts a new conversation with that folder of files attached" formatter_data="webui=AiChat">
-    New conversation here
+    New conversation with these files
   </message>
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_GENERATING" desc="Accessibility label and tooltip for a conversation that is currently generating a response in the background" formatter_data="webui=AiChat">
     Generating
