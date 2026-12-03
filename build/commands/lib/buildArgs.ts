@@ -162,15 +162,21 @@ export function getBuildArgs(config: Config) {
   // Adjust symbol_level. Prefer to use upstream defaults
   // from //build/config/compiler/compiler.gni where possible.
   if (config.isOfficialBuild()) {
-    if (
-      config.targetOS === 'android'
-      && ['x64', 'arm64'].includes(config.targetArch)
-    ) {
-      // Official Android disables use_debug_fission because dwp cannot
-      // archive the split DWARF (https://crbug.com/40203231). Debug info
-      // stays in the library, and on x64/arm64 it exceeds 4GiB and the link
-      // fails with "relocation R_X86_64_32 out of range".
-      args.symbol_level = 1
+    switch (config.targetOS) {
+      case 'android':
+        if (['x64', 'arm64'].includes(config.targetArch)) {
+          // Official Android disables use_debug_fission because dwp cannot
+          // archive the split DWARF (https://crbug.com/40203231). Debug info
+          // stays in the library, and on x64/arm64 it exceeds 4GiB and the link
+          // fails with "relocation R_X86_64_32 out of range".
+          args.symbol_level = 1
+        }
+        break
+      case 'linux':
+        // The current linux official builders have not enough memory to build
+        // with symbol_level 2.
+        args.symbol_level = 1
+        break
     }
   } else if (isCI) {
     // We don't need full symbols for CI non-official builds (2 by default).
