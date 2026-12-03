@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/glic/public/features.cc b/chrome/browser/glic/public/features.cc
-index fbd9a76a2c6fa404d24801b75471add0eb23f5b8..5e9cd3733d510fb4c8faa0106664ab2e29692953 100644
+index 8cfe4de339474eaf7ed58114cd230d23cd31ae36..4f1df23607f87767e8692a4ad746f4998c830832 100644
 --- a/chrome/browser/glic/public/features.cc
 +++ b/chrome/browser/glic/public/features.cc
 @@ -85,8 +85,8 @@ const base::FeatureParam<bool> kGlicContextMenuWithOnboarding{

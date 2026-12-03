@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/BUILD.gn b/components/omnibox/browser/BUILD.gn
-index e47e1694fda0eb961ddb64079aa2d98a12a85133..8e453a60660cb018e2e4496a4a358ab0d8474cbc 100644
+index b5ed1478db0495962ca14f7196dc610aa34edfb6..04d0ea6785a4480c20c5ca882d6ee0e235840b03 100644
 --- a/components/omnibox/browser/BUILD.gn
 +++ b/components/omnibox/browser/BUILD.gn
 @@ -382,6 +382,7 @@ static_library("browser") {
@@ -18,9 +18,9 @@ index e47e1694fda0eb961ddb64079aa2d98a12a85133..8e453a60660cb018e2e4496a4a358ab0
  
    deps = [
      "//build:android_buildflags",
-@@ -455,6 +457,7 @@ static_library("browser") {
-     "//ui/base",
+@@ -456,6 +458,7 @@ static_library("browser") {
      "//ui/gfx",
+     "//ui/webui:buildflags",
    ]
 +  deps += brave_components_omnibox_browser_deps
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc b/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc
-index a2f36e5353e80b00abb211f716defd3a88508914..4b214994a810a1040a8d9c2d0f5df9d495a21f62 100644
+index 0674b14c7dd36e12ecdccf951965c313a74479b9..8b79b72dd43dae50abc40d1879766dd9cfa74117 100644
 --- a/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc
 +++ b/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc
 @@ -250,7 +250,7 @@ void BrowserTabStripController::SelectTab(int model_index,

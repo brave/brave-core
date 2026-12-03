@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/page_info/chrome_page_info_delegate.h b/chrome/browser/ui/page_info/chrome_page_info_delegate.h
-index 4c1526695b3c0d467eb8aa8bed85bdd154df04e4..f33bdd0a02d3dd7fb23b065a62a9d19d8471c171 100644
+index 4d6b01dddba82c18d180053d075b59c604ded9d7..1ac83179e99d417ff5415a93327867d2c6873d12 100644
 --- a/chrome/browser/ui/page_info/chrome_page_info_delegate.h
 +++ b/chrome/browser/ui/page_info/chrome_page_info_delegate.h
 @@ -136,6 +136,8 @@ class ChromePageInfoDelegate : public PageInfoDelegate {

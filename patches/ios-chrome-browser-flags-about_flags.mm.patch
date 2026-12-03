@@ -1,5 +1,5 @@
 diff --git a/ios/chrome/browser/flags/about_flags.mm b/ios/chrome/browser/flags/about_flags.mm
-index 36c19cc396dc21991dd96ef48aaa0e540acb74f7..910e4707d58feb962c4d78b88f4ad79a9da97e76 100644
+index 07f883a7939e5cddf55bfd224bae65509ad4044c..5d8bd91d4c2c8221cc2251478d9f4d6bdeff5cf8 100644
 --- a/ios/chrome/browser/flags/about_flags.mm
 +++ b/ios/chrome/browser/flags/about_flags.mm
 @@ -1553,6 +1553,7 @@ constexpr FeatureEntry::FeatureVariation

@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed777d34fcc1 100644
+index 4a254ce2672c819d0f66311540cb6467b745de86..bc411fc5a487a9608afdd9430ba966bae2c69646 100644
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 @@ -185,6 +185,14 @@
@@ -156,7 +156,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        status: {"default": "stable"},
      },
      {
-@@ -4050,6 +4082,8 @@
+@@ -4060,6 +4092,8 @@
      {
        // https://chromestatus.com/feature/5152834368700416
        name: "InstallElement",
@@ -165,7 +165,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        status: {
          "Android": "",
          "iOS": "",
-@@ -4149,7 +4183,8 @@
+@@ -4159,7 +4193,8 @@
          "Android": "stable",
          "default": "",
        },
@@ -175,7 +175,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -5302,6 +5337,8 @@
+@@ -5305,6 +5340,8 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",
@@ -184,7 +184,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        status: "stable",
      },
      {
-@@ -5376,6 +5413,8 @@
+@@ -5379,6 +5416,8 @@
      },
      {
        name: "ProfilerAPI",
@@ -193,7 +193,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        status: "stable",
      },
      {
-@@ -5518,6 +5557,8 @@
+@@ -5521,6 +5560,8 @@
      // but we still keep this flag for future phase tests.
      {
        name: "ReduceUserAgentMinorVersion",
@@ -202,7 +202,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        status: "stable",
      },
      {
-@@ -7121,7 +7162,8 @@
+@@ -7137,7 +7178,8 @@
          "ChromeOS": "stable",
          "default": "",
        },
@@ -212,7 +212,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -7309,6 +7351,8 @@
+@@ -7325,6 +7367,8 @@
      },
      {
        name: "UserMediaElement",
@@ -221,7 +221,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        status: "stable",
        public: true,
      },
-@@ -7451,6 +7495,8 @@
+@@ -7467,6 +7511,8 @@
      {
        // https://chromestatus.com/feature/5183481574850560
        name: "WebAppInstallation",
@@ -230,7 +230,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        status: {
          "Android": "",
          "iOS": "",
-@@ -7781,6 +7827,7 @@
+@@ -7797,6 +7843,7 @@
        origin_trial_feature_name: "WebMCP",
        origin_trial_allows_third_party: true,
        public: true,
@@ -238,7 +238,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
        base_feature_status: "enabled",
        copied_from_base_feature_if: "overridden",
        // Note that `depends_on` isn't supported by origin trials.
-@@ -7790,7 +7837,7 @@
+@@ -7806,7 +7853,7 @@
          "WebMCPFormAssociatedCustomElements",
          "WebMCPWaitForToolsUntil"
        ],
@@ -247,7 +247,7 @@ index 62c811fd9675eda3821c2d46eacece2cbda9ebe1..6636ae47c39761509fd4ae846a98ed77
      },
      {
        name: "WebMCPContinuations",
-@@ -8244,5 +8291,10 @@
+@@ -8265,5 +8312,10 @@
        // crbug.com/435623334.
        name: "XSLTSpecialTrial",
      },

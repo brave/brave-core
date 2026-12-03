@@ -1,5 +1,5 @@
 diff --git a/components/search/ntp_features.cc b/components/search/ntp_features.cc
-index 94f68bf99641c3e59809661f3c0f6afe8761983f..2a2dfa919f3105df80a2ad0926225e50ef69f7b6 100644
+index 80efc290d47d96486e9cbd65f837721d2630b6eb..dd045fda2202764db6613f9fcdda5663d54beeab 100644
 --- a/components/search/ntp_features.cc
 +++ b/components/search/ntp_features.cc
 @@ -18,17 +18,13 @@ namespace ntp_features {
