@@ -51,6 +51,10 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/platform_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/autofill/content/browser/content_autofill_driver.h"
+#include "components/autofill/content/browser/test_autofill_manager_injector.h"
+#include "components/autofill/core/browser/foundations/browser_autofill_manager.h"
+#include "components/autofill/core/browser/foundations/test_autofill_manager_waiter.h"
 #include "components/keep_alive_registry/keep_alive_types.h"
 #include "components/keep_alive_registry/scoped_keep_alive.h"
 #include "components/keyed_service/content/browser_context_dependency_manager.h"
@@ -118,9 +122,28 @@ constexpr char kAutoplayVideoWebpage[] = "/brave_ads/autoplay_video.html";
 constexpr char kVideoWebpage[] = "/brave_ads/video.html";
 constexpr char kVideoJavascriptDocumentQuerySelector[] = "video";
 
+constexpr char kCreditCardFieldFocusWebpage[] =
+    "/brave_ads/credit_card_field_focus.html";
+constexpr char kCreditCardFieldFocusElementId[] = "cc-number";
+
 MATCHER_P(FileName, filename, "") {
   return arg.ExtractFileName() == filename;
 }
+
+// Exposes a forms-seen waiter so a test can focus a real credit card field
+// only once Autofill has finished classifying it.
+class TestAutofillManager final : public autofill::BrowserAutofillManager {
+ public:
+  explicit TestAutofillManager(autofill::ContentAutofillDriver* driver)
+      : autofill::BrowserAutofillManager(driver) {}
+
+  void WaitForFormsSeen() { ASSERT_TRUE(forms_seen_waiter_.Wait()); }
+
+ private:
+  autofill::TestAutofillManagerWaiter forms_seen_waiter_{
+      *this,
+      {autofill::AutofillManagerEvent::kFormsSeen}};
+};
 
 class MediaWaiter final : public content::WebContentsObserver {
  public:
@@ -461,6 +484,10 @@ class BraveAdsTabHelperTest : public PlatformBrowserTest {
     return {url};
   }
 
+  TestAutofillManager* GetAutofillManager() {
+    return autofill_manager_injector_[GetActiveWebContents()];
+  }
+
  private:
   content::ContentMockCertVerifier mock_cert_verifier_;
 
@@ -469,6 +496,9 @@ class BraveAdsTabHelperTest : public PlatformBrowserTest {
   net::EmbeddedTestServer test_server_{
       net::test_server::EmbeddedTestServer::TYPE_HTTPS};
   net::test_server::EmbeddedTestServerHandle test_server_handle_;
+
+  autofill::TestAutofillManagerInjector<TestAutofillManager>
+      autofill_manager_injector_;
 };
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest, NotifyTabDidChange) {
@@ -1301,6 +1331,27 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
+  run_loop.Run();
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    RetriggersOrderPatternsExtractionOnCreditCardFieldFocus) {
+  // Arrange: the load-time attempt already sets the per-page guard
+  // synchronously, before the credit card field focus is simulated.
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+  NavigateToRelativeURL(kCreditCardFieldFocusWebpage,
+                        /*has_user_gesture=*/true);
+  GetAutofillManager()->WaitForFormsSeen();
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // Act & Assert
+  base::RunLoop run_loop;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  content::SimulateMouseClickOrTapElementWithId(GetActiveWebContents(),
+                                                kCreditCardFieldFocusElementId);
   run_loop.Run();
 }
 

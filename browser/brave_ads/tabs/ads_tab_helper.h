@@ -98,6 +98,7 @@ class AdsTabHelper final :
       base::Value value);
 
   void MaybeExtractOrderPatterns();
+  void MaybeExtractOrderPatternsOnCreditCardFieldFocus();
   void ExtractOrderPatterns();
   void MaybeWatchForPaymentFieldFocus();
   void MaybeGetOrderPatternsCallback(
@@ -158,6 +159,10 @@ class AdsTabHelper final :
   // Guards against a redundant round trip and DOM walk for every credit
   // card field focus on a page already requested once.
   std::optional<GURL> order_patterns_requested_for_url_;
+
+  // Whether a credit card field focus has already bypassed the guard above
+  // once for the current page.
+  bool has_bypassed_credit_card_focus_guard_ = false;
 
   size_t order_fetch_retry_count_ = 0;
   base::OneShotTimer order_fetch_retry_timer_;
