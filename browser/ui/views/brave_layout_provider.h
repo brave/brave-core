@@ -8,6 +8,12 @@
 
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 
+namespace brave {
+
+std::unique_ptr<views::LayoutProvider> CreateBraveLayoutProvider();
+
+}  // namespace brave
+
 // Brave-specific corner radius tokens, appended after Chrome's so they can be
 // resolved by `BraveLayoutProvider`.
 enum ExtendedShapeContextTokens : views::ShapeContextToken {
