@@ -38,6 +38,11 @@ IN_PROC_BROWSER_TEST_F(BraveSettingsToggleWebUITest, MdSelectStyle) {
           "runMochaSuite('BraveMdSelectStyle')");
 }
 
+IN_PROC_BROWSER_TEST_F(BraveSettingsToggleWebUITest, PrivacyPageIndex) {
+  RunTest("settings/privacy_page_index_test.js",
+          "runMochaSuite('BravePrivacyPageIndex')");
+}
+
 IN_PROC_BROWSER_TEST_F(BraveSettingsToggleWebUITest, SiteSettingsPage) {
   RunTest("settings/site_settings_page_test.js",
           "runMochaSuite('BraveSiteSettingsPage')");
