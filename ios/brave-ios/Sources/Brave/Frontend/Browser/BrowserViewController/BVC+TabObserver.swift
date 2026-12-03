@@ -253,7 +253,6 @@ extension BrowserViewController: TabObserver {
 extension BrowserViewController {
   fileprivate func installContentScriptHandlers(in tab: some TabState) {
     var injectedScripts: [TabContentScript] = [
-      BlockedDomainScriptHandler(),
       HTTPBlockedScriptHandler(tabManager: tabManager),
       PrintScriptHandler(browserController: self),
       DarkReaderScriptHandler(),
