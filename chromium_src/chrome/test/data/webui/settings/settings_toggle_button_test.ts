@@ -177,8 +177,8 @@ suite('BraveSettingsToggleButtonPagesRender', () => {
   }
 })
 
-// Brave's Polymer pages `include="md-select"`, whose rules Brave overrides in
-// chromium_src/chrome/browser/resources/settings/site_settings/md_select.css.
+// Brave's Polymer pages `include="md-select"`, whose rules Brave defines in
+// browser/resources/settings/site_settings/md_select.css.
 suite('BraveMdSelectStyle', () => {
   setup(async () => {
     PrefsBrowserProxy.setInstance(new TestPrefsBrowserProxy(pagePrefObjects))
