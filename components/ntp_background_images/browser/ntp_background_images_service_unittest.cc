@@ -20,12 +20,14 @@
 #include "base/json/json_reader.h"
 #include "base/memory/raw_ptr.h"
 #include "base/path_service.h"
+#include "base/strings/strcat.h"
 #include "base/test/run_until.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_component_updater/browser/mock_on_demand_updater.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_data.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/ntp_sponsored_content_data.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/static/sponsored_images_component_data.h"
@@ -1073,6 +1075,89 @@ TEST_F(NTPBackgroundImagesServiceTest,
 
   EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(
       base::FilePath::FromUTF8Unsafe("../tiles/image.webp")));
+}
+
+TEST_F(NTPBackgroundImagesServiceTest,
+       MaybeGetSponsoredSiteImageFilePathReturnsPathForSponsoredSite) {
+  Init();
+
+  const base::FilePath image_dir = SetUpSponsoredSiteWithImage();
+  service_->SetSponsoredImagesInstalledDirForTesting(installed_dir_.GetPath());
+  const NTPSponsoredSitesData* const sites_data =
+      service_->GetSponsoredSitesData();
+  ASSERT_TRUE(sites_data);
+  ASSERT_THAT(sites_data->sites, ::testing::SizeIs(1));
+
+  std::optional<base::FilePath> result =
+      service_->MaybeGetSponsoredSiteImageFilePath(*mojom::SponsoredSite::New(
+          sites_data->sites[0].relative_image_url_spec, /*title=*/"",
+          /*ad_disclosure=*/"", /*target_url=*/"",
+          /*has_genuine_visit=*/false));
+
+  EXPECT_THAT(result, ::testing::Optional(image_dir.AppendASCII("image.webp")));
+}
+
+TEST_F(NTPBackgroundImagesServiceTest,
+       MaybeGetSponsoredSiteImageFilePathRejectsSponsoredSiteWithUnknownImage) {
+  Init();
+
+  SetUpSponsoredSiteWithImage();
+  service_->SetSponsoredImagesInstalledDirForTesting(installed_dir_.GetPath());
+  mojom::SponsoredSite sponsored_site;
+  sponsored_site.relative_image_url =
+      base::StrCat({kTestSponsoredSitesUrlPrefix, "tiles/unknown.webp"});
+
+  EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(sponsored_site));
+}
+
+TEST_F(NTPBackgroundImagesServiceTest,
+       MaybeGetSponsoredSiteImageFilePathRejectsSponsoredSiteWithoutImagePath) {
+  Init();
+
+  SetUpSponsoredSiteWithImage();
+  service_->SetSponsoredImagesInstalledDirForTesting(installed_dir_.GetPath());
+
+  EXPECT_FALSE(
+      service_->MaybeGetSponsoredSiteImageFilePath(mojom::SponsoredSite()));
+}
+
+TEST_F(
+    NTPBackgroundImagesServiceTest,
+    MaybeGetSponsoredSiteImageFilePathRejectsSponsoredSiteWhenDotSegmentsResolveToUnknownImage) {
+  Init();
+
+  SetUpSponsoredSiteWithImage();
+  service_->SetSponsoredImagesInstalledDirForTesting(installed_dir_.GetPath());
+  mojom::SponsoredSite sponsored_site;
+  sponsored_site.relative_image_url =
+      base::StrCat({kTestSponsoredSitesUrlPrefix, "../../outside.webp"});
+
+  EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(sponsored_site));
+}
+
+TEST_F(
+    NTPBackgroundImagesServiceTest,
+    MaybeGetSponsoredSiteImageFilePathRejectsSponsoredSiteWithUnexpectedHost) {
+  Init();
+
+  SetUpSponsoredSiteWithImage();
+  service_->SetSponsoredImagesInstalledDirForTesting(installed_dir_.GetPath());
+  mojom::SponsoredSite sponsored_site;
+  sponsored_site.relative_image_url = "https://foo.com/tiles/image.webp";
+
+  EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(sponsored_site));
+}
+
+TEST_F(NTPBackgroundImagesServiceTest,
+       MaybeGetSponsoredSiteImageFilePathRejectsSponsoredSiteWithEmptyPath) {
+  Init();
+
+  SetUpSponsoredSiteWithImage();
+  service_->SetSponsoredImagesInstalledDirForTesting(installed_dir_.GetPath());
+  mojom::SponsoredSite sponsored_site;
+  sponsored_site.relative_image_url = kTestSponsoredSitesUrlPrefix;
+
+  EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(sponsored_site));
 }
 
 TEST_F(
