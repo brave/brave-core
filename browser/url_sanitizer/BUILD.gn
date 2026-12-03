@@ -5,6 +5,8 @@
 
 source_set("url_sanitizer") {
   sources = [
+    "url_sanitizer_js_helper.cc",
+    "url_sanitizer_js_helper.h",
     "url_sanitizer_service_factory.cc",
     "url_sanitizer_service_factory.h",
   ]
@@ -13,11 +15,14 @@ source_set("url_sanitizer") {
 
   deps = [
     "//base",
+    "//brave/browser:brave_browser_features",
     "//brave/browser:browser_process",
     "//brave/components/url_sanitizer/core/browser",
     "//chrome/browser/profiles",
     "//chrome/browser/profiles:profile",
     "//components/keyed_service/core",
+    "//content/public/browser",
+    "//url",
   ]
 
   if (is_android) {
