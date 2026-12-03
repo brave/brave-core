@@ -21,11 +21,10 @@ namespace brave_ads {
 
 // `HasAdEventWithinObservationWindow` calls `IsAllowedToConvertAdEvent`,
 // which needs the environment `TestBase` sets up, not a bare `TEST()`.
-class BraveAdsOrderExtractionPatternsMatcherUtilTest : public test::TestBase {
-};
+class BraveAdsOrderExtractionPatternsMatcherUtilTest : public test::TestBase {};
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      HasAdEventWithinObservationWindow) {
+       HasAdEventWithinObservationWindow) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -42,7 +41,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      DoesNotHaveAdEventWithinObservationWindowForMismatchingCampaignId) {
+       DoesNotHaveAdEventWithinObservationWindowForMismatchingCampaignId) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -59,7 +58,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      DoesNotHaveAdEventWithinObservationWindowForEventOutsideWindow) {
+       DoesNotHaveAdEventWithinObservationWindowForEventOutsideWindow) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -77,7 +76,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      DoesNotHaveAdEventWithinObservationWindowForEmptyAdEvents) {
+       DoesNotHaveAdEventWithinObservationWindowForEmptyAdEvents) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -91,7 +90,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      DoesNotHaveAdEventWithinObservationWindowForServedOnlyImpression) {
+       DoesNotHaveAdEventWithinObservationWindowForServedOnlyImpression) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -110,7 +109,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      IsOrderExtractionEnabledForId) {
+       IsOrderExtractionEnabledForId) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -123,7 +122,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      IsOrderExtractionEnabledForValue) {
+       IsOrderExtractionEnabledForValue) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -136,7 +135,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      DoesNotHaveOrderExtractionEnabledWhenNeitherIdNorValueSet) {
+       DoesNotHaveOrderExtractionEnabledWhenNeitherIdNorValueSet) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -149,7 +148,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      MatchRedirectChainOnThankYouUrlPattern) {
+       MatchRedirectChainOnThankYouUrlPattern) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -164,7 +163,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      MatchRedirectChainOnCheckoutUrlPattern) {
+       MatchRedirectChainOnCheckoutUrlPattern) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -179,7 +178,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-      DoesNotMatchRedirectChainForUnrelatedUrl) {
+       DoesNotMatchRedirectChainForUnrelatedUrl) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -191,6 +190,38 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
   EXPECT_FALSE(MatchesRedirectChain(
       campaign_conversion,
       /*redirect_chain=*/{GURL("https://brave.com/cart")}));
+}
+
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+       DoesNotMatchRedirectChainForEmptyRedirectChain) {
+  // Arrange
+  const CampaignConversionInfo campaign_conversion =
+      test::BuildCampaignConversion(
+          /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
+          /*thank_you_url_pattern=*/"https://brave.com/thank-you",
+          /*observation_window=*/base::Days(1));
+
+  // Act & Assert
+  EXPECT_FALSE(MatchesRedirectChain(campaign_conversion,
+                                    /*redirect_chain=*/{}));
+}
+
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+       DoesNotMatchRedirectChainForEarlierHopOnly) {
+  // Arrange
+  const CampaignConversionInfo campaign_conversion =
+      test::BuildCampaignConversion(
+          /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
+          /*thank_you_url_pattern=*/"https://brave.com/thank-you",
+          /*observation_window=*/base::Days(1));
+
+  // The pattern matches only an earlier redirect hop, not the final page
+  // that actually gets scraped.
+  // Act & Assert
+  EXPECT_FALSE(MatchesRedirectChain(
+      campaign_conversion,
+      /*redirect_chain=*/{GURL("https://brave.com/thank-you"),
+                          GURL("https://brave.com/order-summary")}));
 }
 
 }  // namespace brave_ads
