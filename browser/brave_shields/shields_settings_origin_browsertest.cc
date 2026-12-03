@@ -243,24 +243,17 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       TabWithoutOpenerNavigatesToAboutBlank) {
-  NavigateTo(Page("a.com"));
-  auto* tab = web_contents();
-  ASSERT_TRUE(content::NavigateToURLFromRenderer(tab, GURL("about:blank")));
-  EXPECT_EQ(GURL(), KeyOf(tab));
-}
-
-IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       SandboxedPageWithoutOpenerNavigatesToAboutBlank) {
+                       SandboxedPageNavigatesItselfToAboutBlank) {
   NavigateTo(embedded_test_server()->GetURL("a.com",
                                             "/csp_sandboxed_main_frame.html"));
   auto* tab = web_contents();
   ASSERT_TRUE(content::NavigateToURLFromRenderer(tab, GURL("about:blank")));
-  EXPECT_EQ(GURL(), KeyOf(tab));
+  ASSERT_TRUE(tab->GetPrimaryMainFrame()->GetLastCommittedOrigin().opaque());
+  EXPECT_EQ(Site("a.com"), KeyOf(tab));
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       SandboxedChildNavigatesTopWithoutOpenerToAboutBlank) {
+                       SandboxedChildNavigatesTopToAboutBlank) {
   NavigateTo(Page("a.com"));
   auto* tab = web_contents();
   auto* child =
@@ -272,7 +265,8 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   navigation.Wait();
   ASSERT_TRUE(navigation.last_navigation_succeeded());
   ASSERT_EQ(GURL("about:blank"), tab->GetLastCommittedURL());
-  EXPECT_EQ(GURL(), KeyOf(tab));
+  ASSERT_TRUE(tab->GetPrimaryMainFrame()->GetLastCommittedOrigin().opaque());
+  EXPECT_EQ(Site("a.com"), KeyOf(tab));
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -642,32 +636,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(popup));
 }
 
-IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       PopupOnOtherSiteUsesOpenerForAboutBlank) {
-  auto* popup = OpenAboutBlankPopupFromSubFrame();
-  ASSERT_TRUE(popup);
-  ASSERT_TRUE(content::NavigateToURLFromRenderer(popup, Page("c.com")));
-  ASSERT_EQ(Site("c.com"), KeyOf(popup));
-  ASSERT_TRUE(
-      content::NavigateToURLFromRenderer(popup, GURL("about:blank?after")));
-  EXPECT_EQ(Site("a.com"), KeyOf(popup));
-}
-
-IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       PopupUsesOpenerForAboutBlankAfterOpenerDestruction) {
-  auto* opener = OpenPopup(web_contents(), Page("a.com").spec());
-  auto* frame = AddFrameTo(opener, Page("b.com"));
-  ASSERT_TRUE(frame);
-  auto* popup = OpenPopup(frame, Page("c.com").spec());
-  ASSERT_EQ(Site("c.com"), KeyOf(popup));
-  content::WebContentsDestroyedWatcher destroyed(opener);
-  opener->ClosePage();
-  destroyed.Wait();
-  ASSERT_TRUE(
-      content::NavigateToURLFromRenderer(popup, GURL("about:blank?after")));
-  EXPECT_EQ(Site("a.com"), KeyOf(popup));
-}
-
 // History
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -796,12 +764,12 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
-                       PRE_RestoredPopupUsesOpenerForNewDocuments) {
+                       PRE_RestoredPopupKeepsKeyForNewDocuments) {
   LeaveInheritedPopupForRestart(Page("a.com"));
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
-                       RestoredPopupUsesOpenerForNewDocuments) {
+                       RestoredPopupKeepsKeyForNewDocuments) {
   auto* popup = LoadRestoredPopup();
   ASSERT_TRUE(
       content::NavigateToURLFromRenderer(popup, GURL("about:blank?after")));
