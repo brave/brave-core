@@ -532,10 +532,6 @@ public class SearchViewController: UIViewController, LoaderListener {
     )
   }
 
-  private func reloadSearchEngines() {
-    quickSearchHostingController.rootView = makeQuickSearchView()
-  }
-
   private func searchSuggestionOptin(enable: Bool) {
     dataSource.searchEngines?.shouldShowSearchSuggestions = enable
     dataSource.searchEngines?.shouldShowSearchSuggestionsOptIn = false
@@ -545,6 +541,10 @@ public class SearchViewController: UIViewController, LoaderListener {
     }
 
     collectionView.reloadData()
+  }
+
+  func reloadSearchEngines() {
+    quickSearchHostingController.rootView = makeQuickSearchView()
   }
 
   public func loader(dataLoaded data: [Site]) {
@@ -1103,14 +1103,6 @@ extension SearchViewController {
         searchDelegate?.searchViewController(self, didLongPressSuggestion: suggestion)
       }
     }
-  }
-}
-
-// MARK: - SearchQuickEnginesViewControllerDelegate
-
-extension SearchViewController: SearchQuickEnginesViewControllerDelegate {
-  func searchQuickEnginesUpdated() {
-    reloadSearchEngines()
   }
 }
 
