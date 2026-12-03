@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "brave/components/safe_builtins/renderer/safe_builtins_helpers.h"
+#include "content/public/renderer/render_frame.h"
 #include "gin/converter.h"
 #include "third_party/blink/public/web/web_local_frame.h"
 #include "v8/include/v8-function.h"
@@ -16,6 +17,21 @@
 #include "v8/include/v8-object.h"
 
 namespace brave_wallet {
+
+RenderFrameLifetimeObserver::RenderFrameLifetimeObserver(
+    content::RenderFrame* render_frame)
+    : content::RenderFrameObserver(render_frame),
+      weak_ptr_factory_(render_frame) {}
+
+RenderFrameLifetimeObserver::~RenderFrameLifetimeObserver() = default;
+
+base::WeakPtr<content::RenderFrame> RenderFrameLifetimeObserver::GetWeakPtr() {
+  return weak_ptr_factory_.GetWeakPtr();
+}
+
+void RenderFrameLifetimeObserver::OnDestruct() {
+  weak_ptr_factory_.InvalidateWeakPtrs();
+}
 
 v8::MaybeLocal<v8::Value> GetProperty(v8::Local<v8::Context> context,
                                       v8::Local<v8::Value> object,
