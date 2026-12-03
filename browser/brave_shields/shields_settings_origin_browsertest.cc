@@ -32,6 +32,7 @@
 #include "content/public/test/back_forward_cache_util.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/hit_test_region_observer.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "content/public/test/test_utils.h"
 #include "net/dns/mock_host_resolver.h"
@@ -182,6 +183,25 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
     ASSERT_FALSE(popup->GetPrimaryMainFrame()->IsErrorDocument());
   }
 
+  // Adds a link to `url` to `contents` and clicks it.
+  void ClickLinkTo(content::WebContents* contents, const GURL& url) {
+    ASSERT_TRUE(ExecJs(contents, content::JsReplace(R"(
+      const link = document.createElement('a');
+      link.id = 'link';
+      link.href = $1;
+      link.textContent = 'link';
+      document.body.appendChild(link);
+    )",
+                                                    url)));
+    // A click is dropped until the new document can be hit tested.
+    content::WaitForHitTestData(contents->GetPrimaryMainFrame());
+    content::TestNavigationObserver navigation(contents);
+    content::SimulateMouseClickOrTapElementWithId(contents, "link");
+    navigation.Wait();
+    ASSERT_TRUE(navigation.last_navigation_succeeded());
+    ASSERT_EQ(url, contents->GetLastCommittedURL());
+  }
+
   net::EmbeddedTestServer dynamic_server_;
 };
 
@@ -192,8 +212,7 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   NavigateTo(Page("a.com"));
   auto* tab = web_contents();
   content::TestNavigationManager navigation(tab, Page("b.com"));
-  content::ExecuteScriptAsync(
-      tab, content::JsReplace("location = $1", Page("b.com")));
+  ASSERT_TRUE(content::BeginNavigateToURLFromRenderer(tab, Page("b.com")));
   ASSERT_TRUE(navigation.WaitForRequestStart());
   ASSERT_EQ(Page("a.com"), tab->GetLastCommittedURL());
   EXPECT_EQ(Site("a.com"), KeyOf(tab));
@@ -357,6 +376,42 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       InheritedPopupUrlBarNavigationUsesDestination) {
+  auto* popup = OpenAboutBlankPopupFromSubFrame();
+  ASSERT_TRUE(popup);
+  ASSERT_EQ(popup, web_contents());
+  NavigateTo(Page("c.com"));
+  EXPECT_EQ(Site("c.com"), KeyOf(popup));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       InheritedPopupUrlBarToAboutBlankUsesDefaults) {
+  auto* popup = OpenAboutBlankPopupFromSubFrame();
+  ASSERT_TRUE(popup);
+  ASSERT_EQ(popup, web_contents());
+  NavigateTo(GURL("about:blank?typed"));
+  EXPECT_EQ(GURL(), KeyOf(popup));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       InheritedPopupLinkClickUsesDestination) {
+  auto* popup = OpenAboutBlankPopupFromSubFrame();
+  ASSERT_TRUE(popup);
+  ASSERT_NO_FATAL_FAILURE(ClickLinkTo(popup, Page("c.com")));
+  EXPECT_EQ(Site("c.com"), KeyOf(popup));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       InheritedPopupLinkToAboutBlankKeepsKey) {
+  auto* popup = OpenAboutBlankPopupFromSubFrame();
+  ASSERT_TRUE(popup);
+  const auto prior = popup->GetPrimaryMainFrame()->GetWeakDocumentPtr();
+  ASSERT_NO_FATAL_FAILURE(ClickLinkTo(popup, GURL("about:blank?link")));
+  ASSERT_NE(prior.AsRenderFrameHostIfValid(), popup->GetPrimaryMainFrame());
+  EXPECT_EQ(Site("a.com"), KeyOf(popup));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        PopupJavascriptRedirectKeepsOpenerPage) {
   dynamic_server_.RegisterRequestHandler(base::BindRepeating(
       [](const net::test_server::HttpRequest& request)
@@ -470,9 +525,10 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   auto* opener = web_contents();
   auto* popup = OpenAboutBlankPopupFromSubFrame();
   ASSERT_TRUE(popup);
-  ASSERT_TRUE(ExecJs(opener,
-                     "new Promise(resolve => {onhashchange = () => "
-                     "resolve(true); location.hash='new';})"));
+  auto document = opener->GetPrimaryMainFrame()->GetWeakDocumentPtr();
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(
+      opener, GURL(Page("a.com").spec() + "#new")));
+  ASSERT_EQ(document.AsRenderFrameHostIfValid(), opener->GetPrimaryMainFrame());
   EXPECT_EQ(Site("a.com"), KeyOf(popup));
 }
 
@@ -556,11 +612,8 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   auto* popup = OpenPopupFromSandboxedFrame();
   ASSERT_TRUE(popup);
   auto document = popup->GetPrimaryMainFrame()->GetWeakDocumentPtr();
-  ASSERT_TRUE(ExecJs(popup, R"(
-    new Promise(resolve => {
-      window.onhashchange = () => resolve(true);
-      location.hash = 'section';
-    }))"));
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(popup, GURL("about:blank#section")));
   ASSERT_EQ("section", popup->GetLastCommittedURL().ref());
   ASSERT_EQ(document.AsRenderFrameHostIfValid(), popup->GetPrimaryMainFrame());
   EXPECT_EQ(Site("a.com"), KeyOf(popup));
@@ -572,8 +625,7 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_TRUE(popup);
   auto document = popup->GetPrimaryMainFrame()->GetWeakDocumentPtr();
   content::TestNavigationManager navigation(popup, Page("c.com"));
-  content::ExecuteScriptAsync(
-      popup, content::JsReplace("location = $1", Page("c.com")));
+  ASSERT_TRUE(content::BeginNavigateToURLFromRenderer(popup, Page("c.com")));
   ASSERT_TRUE(navigation.WaitForRequestStart());
   EXPECT_EQ(Site("a.com"), KeyOf(popup));
   popup->Stop();
