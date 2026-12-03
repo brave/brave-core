@@ -175,7 +175,8 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommit(
 // static
 void ShieldsSettingsOrigin::SetForNewWindow(content::WebContents* new_contents,
                                             content::RenderFrameHost* opener) {
-  // Only the initial empty document has no value of its own.
+  // The initial empty document never commits, so it gets the opener's key
+  // here. Any document the window has already committed got its key at commit.
   if (!new_contents->GetController().IsInitialBlankNavigation()) {
     return;
   }
