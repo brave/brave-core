@@ -333,10 +333,10 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
         mojom::OrderValueExtractionPatternsInfo::New());
   }
 
-  std::optional<CampaignConversionInfo> campaign_conversion =
-      MaybeGetCampaignConversionForOrderExtraction(campaign_conversions,
-                                                   ad_events, redirect_chain);
-  if (!campaign_conversion) {
+  const OrderExtractionInfo order_extraction =
+      GetOrderExtraction(campaign_conversions, ad_events, redirect_chain);
+  if (!order_extraction.should_extract_id &&
+      !order_extraction.should_extract_value) {
     return std::move(callback).Run(
         /*should_extract_id=*/false,
         mojom::OrderIdExtractionPatternsInfo::New(),
@@ -359,20 +359,20 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
   // Flattening only runs for a requested field, so the renderer gets empty
   // patterns, and so skips real extraction work, for the other one.
   mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      campaign_conversion->should_extract_id
+      order_extraction.should_extract_id
           ? ToOrderIdExtractionPatterns(order_extraction_patterns.id,
                                         site_candidates, language)
           : mojom::OrderIdExtractionPatternsInfo::New();
 
   mojom::OrderValueExtractionPatternsInfoPtr order_value_extraction_patterns =
-      campaign_conversion->should_extract_value
+      order_extraction.should_extract_value
           ? ToOrderValueExtractionPatterns(order_extraction_patterns.value,
                                            site_candidates, language)
           : mojom::OrderValueExtractionPatternsInfo::New();
 
-  std::move(callback).Run(campaign_conversion->should_extract_id,
+  std::move(callback).Run(order_extraction.should_extract_id,
                           std::move(order_id_extraction_patterns),
-                          campaign_conversion->should_extract_value,
+                          order_extraction.should_extract_value,
                           std::move(order_value_extraction_patterns));
 }
 

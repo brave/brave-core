@@ -5,31 +5,43 @@
 
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher.h"
 
-#include <algorithm>
-
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher_util.h"
+#include "url/gurl.h"
 
 namespace brave_ads {
 
-std::optional<CampaignConversionInfo>
-MaybeGetCampaignConversionForOrderExtraction(
+OrderExtractionInfo GetOrderExtraction(
     const CampaignConversionList& campaign_conversions,
     const AdEventList& ad_events,
     base::span<const GURL> redirect_chain) {
-  const auto iter = std::ranges::find_if(
-      campaign_conversions,
-      [&ad_events,
-       &redirect_chain](const CampaignConversionInfo& campaign_conversion) {
-        return IsOrderExtractionEnabled(campaign_conversion) &&
-               MatchesRedirectChain(campaign_conversion, redirect_chain) &&
-               HasAdEventWithinObservationWindow(campaign_conversion,
-                                                 ad_events);
-      });
-  if (iter == campaign_conversions.cend()) {
-    return std::nullopt;
+  OrderExtractionInfo order_extraction;
+
+  if (!redirect_chain.back().SchemeIsCryptographic()) {
+    // Extraction is never attempted for a non-HTTPS page, so a conversion
+    // must not wait on extraction that will never occur.
+    return order_extraction;
   }
 
-  return *iter;
+  for (const CampaignConversionInfo& campaign_conversion :
+       campaign_conversions) {
+    if (!IsOrderExtractionEnabled(campaign_conversion)) {
+      continue;
+    }
+
+    if (!MatchesRedirectChain(campaign_conversion, redirect_chain)) {
+      continue;
+    }
+
+    if (!HasAdEventWithinObservationWindow(campaign_conversion, ad_events)) {
+      continue;
+    }
+
+    order_extraction.should_extract_id |= campaign_conversion.should_extract_id;
+    order_extraction.should_extract_value |=
+        campaign_conversion.should_extract_value;
+  }
+
+  return order_extraction;
 }
 
 }  // namespace brave_ads
