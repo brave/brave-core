@@ -626,6 +626,10 @@ if (enable_brave_vpn) {
     "//brave/components/brave_vpn/browser/connection:api",
     "//brave/components/brave_vpn/common",
   ]
+
+  if (!is_android) {
+    brave_chrome_browser_deps += [ "//brave/browser/ui/webui/brave_vpn" ]
+  }
 }
 
 if (enable_brave_vpn_v2) {
