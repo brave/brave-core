@@ -1341,4 +1341,10 @@
   <message name="IDS_BRAVE_WALLET_CARD_HUB_GET_STARTED_BUTTON" desc="Button on the wallet card hub screen that begins wallet setup" formatter_data="webui=Wallet">Get started</message>
   <message name="IDS_BRAVE_WALLET_CARD_HUB_GET_STARTED_DURATION" desc="Caption under the wallet card hub get started button estimating setup time" formatter_data="webui=Wallet">Takes about a minute</message>
   <message name="IDS_BRAVE_WALLET_CARD_HUB_GET_STARTED_SAMPLE_CARD_NUMBER" desc="Sample masked card number on the wallet card hub get started illustration. Do not translate the digits." formatter_data="webui=Wallet">•••• 5028</message>
+  <message name="IDS_BRAVE_WALLET_AUTOFILL_CARD_DETAILS" desc="Title of the saved autofill card details screen" formatter_data="webui=Wallet">Card details</message>
+  <message name="IDS_BRAVE_WALLET_AUTOFILL_CARD_NUMBER" desc="Label for the card number on a saved autofill card" formatter_data="webui=Wallet">Card number</message>
+  <message name="IDS_BRAVE_WALLET_AUTOFILL_CARD_EXPIRATION" desc="Label for the expiration date on a saved autofill card" formatter_data="webui=Wallet">Expiration</message>
+  <message name="IDS_BRAVE_WALLET_AUTOFILL_CARD_CVV" desc="Label for the security code on a saved autofill card" formatter_data="webui=Wallet">CVV</message>
+  <message name="IDS_BRAVE_WALLET_AUTOFILL_CARD_HIDE_DETAILS" desc="Button that hides the saved autofill card number and security code" formatter_data="webui=Wallet">Hide details</message>
+  <message name="IDS_BRAVE_WALLET_AUTOFILL_CARD_SHOW_DETAILS" desc="Button that shows the saved autofill card number and security code" formatter_data="webui=Wallet">Show details</message>
 </grit-part>
