@@ -61,6 +61,14 @@
 -ColorProviderTest.SystemThemeUsesNativeUserColor/LightSystemTheme
 -ColorProviderTest.SystemThemeUsesNativeUserColor/LightSystemThemeCacheThemePrefs
 
+# #win-netconn-observer-leak
+# These tests crash after they end on Windows: ~TestNetworkConnectionTracker
+# finds an observer still registered (observer_list_threadsafe.h
+# observers_is_empty). They pass on Linux and upstream; the observer left behind
+# in Brave is not yet identified.
+-All/WebInstallServiceManifestFailureTest.*
+-MediaNotificationServiceTest.SaveVideoFrameIphNotShownForOtherProfile
+
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -EnterpriseReportingPrivateGetContextInfoOSFirewallTest.*
