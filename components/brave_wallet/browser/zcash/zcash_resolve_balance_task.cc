@@ -58,6 +58,18 @@ void ZCashResolveBalanceTask::WorkOnTask() {
     return;
   }
 
+  const bool needs_shielded_notes =
+      (IsZCashShieldedTransactionsEnabled() && !orchard_notes_result_) ||
+      (IsZCashIronwoodEnabled() && !ironwood_notes_result_);
+  // Missing while the Orchard keys are not available yet (e.g. derived by the
+  // wasm core after unlock). Fail rather than report a transparent-only
+  // balance.
+  if (needs_shielded_notes && !context_.account_internal_addr) {
+    std::move(callback_).Run(
+        base::unexpected(l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+    return;
+  }
+
   if (IsZCashShieldedTransactionsEnabled() && !orchard_notes_result_) {
     zcash_wallet_service_->sync_state()
         .AsyncCall(&OrchardSyncState::GetSpendableNotes)

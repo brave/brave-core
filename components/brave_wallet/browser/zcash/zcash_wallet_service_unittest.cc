@@ -985,6 +985,53 @@ TEST_F(ZCashWalletServiceCoreKeysTest, OrchardKeysFromCore) {
             native.GetOrchardFullViewKey(1));
 }
 
+// Until the core delivers the Orchard keys the shielded balance is unknown:
+// an error, not a crash or a transparent-only balance.
+TEST_F(ZCashWalletServiceCoreKeysTest, BalanceBeforeKeys) {
+  keyring_service()->Reset();
+  keyring_service()->RestoreWallet(kMnemonicDivideCruise, kTestWalletPassword,
+                                   false, base::DoNothing());
+  auto account =
+      GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
+
+  ON_CALL(zcash_rpc(), GetLatestBlock(_, _))
+      .WillByDefault([](const std::string& chain_id,
+                        ZCashRpc::GetLatestBlockCallback callback) {
+        std::move(callback).Run(
+            zcash::mojom::BlockID::New(2625446u, std::vector<uint8_t>(32)));
+      });
+  ON_CALL(zcash_rpc(), IsKnownAddress(_, _, _, _, _))
+      .WillByDefault([](const std::string& chain_id, const std::string& addr,
+                        uint64_t block_start, uint64_t block_end,
+                        ZCashRpc::IsKnownAddressCallback callback) {
+        std::move(callback).Run(false);
+      });
+  ON_CALL(zcash_rpc(), GetUtxoList(_, _, _))
+      .WillByDefault([](const std::string& chain_id, const std::string& address,
+                        ZCashRpc::GetUtxoListCallback callback) {
+        std::move(callback).Run(zcash::mojom::GetAddressUtxosResponse::New());
+      });
+
+  using BalanceFuture = base::test::TestFuture<mojom::ZCashBalancePtr,
+                                               std::optional<std::string>>;
+  BalanceFuture before;
+  zcash_wallet_service_->GetBalance(
+      account->account_id.Clone(),
+      before.GetCallback<mojom::ZCashBalancePtr,
+                         const std::optional<std::string>&>());
+  EXPECT_FALSE(before.Get<0>());
+  EXPECT_TRUE(before.Get<1>());
+
+  FlushCore();
+  BalanceFuture after;
+  zcash_wallet_service_->GetBalance(
+      account->account_id.Clone(),
+      after.GetCallback<mojom::ZCashBalancePtr,
+                        const std::optional<std::string>&>());
+  ASSERT_TRUE(after.Get<0>());
+  EXPECT_EQ(after.Get<1>(), std::nullopt);
+}
+
 // Expected results of the Rust builder with kRustTxBuilderRandomSeed.
 constexpr char kIronwoodUnshieldFundsRustRawTx[] =
     "0x0600008098b684d85b16a53765cd340079cd3400000110270000000000001976a914"
