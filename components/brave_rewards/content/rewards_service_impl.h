@@ -18,9 +18,9 @@
 #include "base/files/file_path.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
-#include "base/one_shot_event.h"
 #include "base/sequence_checker.h"
 #include "base/time/time.h"
+#include "base/timer/timer.h"
 #include "base/timer/wall_clock_timer.h"
 #include "base/values.h"
 #include "brave/components/brave_rewards/content/diagnostic_log.h"
@@ -37,6 +37,7 @@
 #include "content/public/browser/storage_partition.h"
 #include "mojo/public/cpp/bindings/associated_receiver.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
+#include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "ui/gfx/image/image.h"
 
@@ -45,7 +46,6 @@
 #endif
 
 namespace base {
-class OneShotTimer;
 class SequencedTaskRunner;
 }  // namespace base
 
@@ -92,6 +92,8 @@ using RequestImageCallback = base::RepeatingCallback<int(
     base::OnceCallback<void(SkBitmap bitmap)>,
     const net::NetworkTrafficAnnotationTag& traffic_annotation)>;
 using CancelImageRequestCallback = base::RepeatingCallback<void(int)>;
+using BindEngineFactoryCallback = base::RepeatingCallback<void(
+    mojo::PendingReceiver<mojom::RewardsEngineFactory>)>;
 class RewardsServiceImpl final : public RewardsService,
                                  public mojom::RewardsEngineClient {
  public:
@@ -251,6 +253,8 @@ class RewardsServiceImpl final : public RewardsService,
 
   void StopEngine(StopEngineCallback callback);
 
+  void CompleteReset(SuccessCallback callback) override;
+
   void EncryptString(const std::string& value,
                      EncryptStringCallback callback) override;
 
@@ -267,12 +271,48 @@ class RewardsServiceImpl final : public RewardsService,
   void StartContributionsForTesting();
   void ForTestingSetTestResponseCallback(
       const GetTestResponseCallback& callback);
+  void SetBindEngineFactoryCallbackForTesting(
+      BindEngineFactoryCallback callback);
   void StartProcessForTesting(base::OnceClosure callback);
 
  private:
   friend class RewardsFlagBrowserTest;
   using SimpleURLLoaderList =
       std::list<std::unique_ptr<network::SimpleURLLoader>>;
+  using StartEngineCallback = base::OnceCallback<void(bool)>;
+
+  enum class EngineState {
+    kStopped,
+    kStarting,
+    kRunning,
+    kStopping,
+    kResetting,
+    kShutdown,
+  };
+
+  struct EngineSession {
+    EngineSession(mojom::RewardsEngineClient* client,
+                  scoped_refptr<base::SequencedTaskRunner> file_task_runner,
+                  CancelImageRequestCallback cancel_image_request_callback);
+    EngineSession(const EngineSession&) = delete;
+    EngineSession& operator=(const EngineSession&) = delete;
+    ~EngineSession();
+
+    mojo::AssociatedRemote<mojom::RewardsEngine> engine;
+    mojo::AssociatedReceiver<mojom::RewardsEngineClient> receiver;
+    mojo::Remote<mojom::RewardsEngineFactory> engine_factory;
+    RemoteWorker<mojom::RewardsDatabase> rewards_database;
+    RemoteWorker<mojom::HashPrefixStore> creator_prefix_store;
+    SimpleURLLoaderList url_loaders;
+    std::map<std::string, int> current_media_fetchers;
+    std::vector<StartEngineCallback> start_callbacks;
+    std::vector<StopEngineCallback> stop_callbacks;
+    base::WallClockTimer p3a_daily_timer;
+    base::OneShotTimer p3a_tip_report_timer;
+    const CancelImageRequestCallback cancel_image_request_callback;
+  };
+
+  mojom::RewardsEngine* engine() const;
 
   void InitPrefChangeRegistrar();
 
@@ -282,15 +322,19 @@ class RewardsServiceImpl final : public RewardsService,
 
   void StartEngineProcessIfNecessary();
 
-  void OnStopEngine(StopEngineCallback callback, const mojom::Result result);
+  void StartEngineProcess(StartEngineCallback callback);
 
-  void OnStopEngineForCompleteReset(SuccessCallback callback,
-                                    const mojom::Result result);
+  void StopEngineSession();
 
-  void OnDiagnosticLogDeletedForCompleteReset(SuccessCallback callback,
-                                              bool success);
+  void TearDownEngineSession(EngineState next_state, mojom::Result stop_result);
 
-  void Reset();
+  void OnStopEngine(const mojom::Result result);
+
+  void StartResetCleanup();
+
+  void OnDiagnosticLogDeletedForCompleteReset(bool success);
+
+  void Reset(mojom::Result stop_result = mojom::Result::FAILED);
 
   void OnEngineCreated();
 
@@ -364,8 +408,6 @@ class RewardsServiceImpl final : public RewardsService,
                              const std::string& value);
 
   void ClearDiagnosticLog(ClearDiagnosticLogCallback callback) override;
-
-  void CompleteReset(SuccessCallback callback) override;
 
   void Log(const std::string& file,
            int32_t line,
@@ -442,8 +484,7 @@ class RewardsServiceImpl final : public RewardsService,
                           const mojom::Result result,
                           mojom::BalanceReportInfoPtr report);
 
-  void OnFilesDeletedForCompleteReset(SuccessCallback callback,
-                                      const bool success);
+  void OnFilesDeletedForCompleteReset(const bool success);
 
   void OnDiagnosticLogDeleted(DeleteLogCallback callback, bool success);
 
@@ -468,9 +509,6 @@ class RewardsServiceImpl final : public RewardsService,
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   raw_ptr<brave_wallet::BraveWalletService> brave_wallet_service_ = nullptr;
 #endif
-  mojo::AssociatedReceiver<mojom::RewardsEngineClient> receiver_;
-  mojo::AssociatedRemote<mojom::RewardsEngine> engine_;
-  mojo::Remote<mojom::RewardsEngineFactory> engine_factory_;
   const scoped_refptr<base::SequencedTaskRunner> file_task_runner_;
   const scoped_refptr<base::SequencedTaskRunner> json_sanitizer_task_runner_;
 
@@ -481,26 +519,22 @@ class RewardsServiceImpl final : public RewardsService,
   const base::FilePath creator_prefix_store_path_;
 
   std::unique_ptr<DiagnosticLog> diagnostic_log_;
-  RemoteWorker<mojom::RewardsDatabase> rewards_database_;
-  RemoteWorker<mojom::HashPrefixStore> creator_prefix_store_;
   std::unique_ptr<RewardsNotificationServiceImpl> notification_service_;
   std::unique_ptr<RewardsServiceObserver> extension_observer_;
 
-  std::unique_ptr<base::OneShotEvent> ready_;
-  SimpleURLLoaderList url_loaders_;
-  std::map<std::string, int> current_media_fetchers_;
   PrefChangeRegistrar profile_pref_change_registrar_;
   std::unique_ptr<brave_policy::PolicyInitializationWaiter>
       policy_initialization_waiter_;
 
+  EngineState state_ = EngineState::kStopped;
+  std::unique_ptr<EngineSession> engine_session_;
+  base::OneShotTimer restart_timer_;
   bool engine_for_testing_ = false;
-  bool resetting_rewards_ = false;
   int persist_log_level_ = 0;
-  base::WallClockTimer p3a_daily_timer_;
-  base::OneShotTimer p3a_tip_report_timer_;
+  std::vector<SuccessCallback> complete_reset_callbacks_;
 
   GetTestResponseCallback test_response_callback_;
-
+  BindEngineFactoryCallback bind_engine_factory_;
   p3a::ConversionMonitor conversion_monitor_;
 
   SEQUENCE_CHECKER(sequence_checker_);

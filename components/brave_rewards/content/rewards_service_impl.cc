@@ -27,7 +27,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
-#include "base/task/single_thread_task_runner.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "brave/components/api_request_helper/api_request_helper.h"
@@ -190,6 +190,13 @@ void DeferCallback(base::Location location, Callback callback, Args&&... args) {
       base::BindOnce(std::move(callback), std::forward<Args>(args)...));
 }
 
+template <typename Callback, typename... Args>
+void RunCallbacks(std::vector<Callback>& callbacks, const Args&... args) {
+  for (auto& callback : std::exchange(callbacks, {})) {
+    std::move(callback).Run(args...);
+  }
+}
+
 }  // namespace
 
 // Read comment about file paths at src/base/files/file_path.h
@@ -200,6 +207,40 @@ static constexpr CharType kDiagnosticLogPath[] =
     FILE_PATH_LITERAL("Rewards.log");
 static constexpr CharType kPublisher_info_db[] =
     FILE_PATH_LITERAL("publisher_info_db");
+
+RewardsServiceImpl::EngineSession::EngineSession(
+    mojom::RewardsEngineClient* client,
+    scoped_refptr<base::SequencedTaskRunner> file_task_runner,
+    CancelImageRequestCallback cancel_image_request_callback)
+    : receiver(client),
+      rewards_database(file_task_runner),
+      creator_prefix_store(std::move(file_task_runner)),
+      cancel_image_request_callback(std::move(cancel_image_request_callback)) {}
+
+RewardsServiceImpl::EngineSession::~EngineSession() {
+  p3a_daily_timer.Stop();
+  p3a_tip_report_timer.Stop();
+  receiver.reset();
+  engine_factory.reset();
+  url_loaders.clear();
+  rewards_database.reset();
+  creator_prefix_store.reset();
+
+  auto media_fetchers = std::move(current_media_fetchers);
+  current_media_fetchers.clear();
+  if (!cancel_image_request_callback.is_null()) {
+    for (const auto& mapping : media_fetchers) {
+      cancel_image_request_callback.Run(mapping.second);
+    }
+  }
+
+  engine.reset();
+}
+
+mojom::RewardsEngine* RewardsServiceImpl::engine() const {
+  CHECK(engine_session_);
+  return engine_session_->engine.get();
+}
 
 RewardsServiceImpl::RewardsServiceImpl(
     PrefService* prefs,
@@ -225,7 +266,6 @@ RewardsServiceImpl::RewardsServiceImpl(
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
       brave_wallet_service_(brave_wallet_service),
 #endif
-      receiver_(this),
       file_task_runner_(base::ThreadPool::CreateSequencedTaskRunner(
           {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
            base::TaskShutdownBehavior::BLOCK_SHUTDOWN})),
@@ -236,14 +276,19 @@ RewardsServiceImpl::RewardsServiceImpl(
       diagnostic_log_(new DiagnosticLog(profile_path.Append(kDiagnosticLogPath),
                                         kDiagnosticLogMaxFileSize,
                                         kDiagnosticLogKeepNumLines)),
-      rewards_database_(file_task_runner_),
-      creator_prefix_store_(file_task_runner_),
       notification_service_(new RewardsNotificationServiceImpl(prefs)),
       policy_initialization_waiter_(std::move(policy_initialization_waiter)),
       conversion_monitor_(prefs) {
   CHECK(policy_initialization_waiter_);
 
-  ready_ = std::make_unique<base::OneShotEvent>();
+  bind_engine_factory_ = base::BindRepeating(
+      [](mojo::PendingReceiver<mojom::RewardsEngineFactory> pending_receiver) {
+        content::ServiceProcessHost::Launch(
+            std::move(pending_receiver),
+            content::ServiceProcessHost::Options()
+                .WithDisplayName(IDS_UTILITY_PROCESS_REWARDS_NAME)
+                .Pass());
+      });
 
   if (base::FeatureList::IsEnabled(features::kVerboseLoggingFeature)) {
     persist_log_level_ = kDiagnosticLogMaxVerboseLevel;
@@ -255,19 +300,23 @@ RewardsServiceImpl::~RewardsServiceImpl() {
 }
 
 void RewardsServiceImpl::ConnectionClosed() {
-  BLOG(0, "Restarting engine process after disconnect");
-
+  const bool should_restart = Connected();
   Reset();
 
-  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
-      FROM_HERE,
+  if (!should_restart) {
+    return;
+  }
+
+  BLOG(0, "Restarting engine process after disconnect");
+
+  restart_timer_.Start(
+      FROM_HERE, base::Seconds(10),
       base::BindOnce(&RewardsServiceImpl::StartEngineProcessIfNecessary,
-                     AsWeakPtr()),
-      base::Seconds(10));
+                     AsWeakPtr()));
 }
 
 bool RewardsServiceImpl::IsInitialized() {
-  return Connected() && ready_->is_signaled();
+  return state_ == EngineState::kRunning;
 }
 
 void RewardsServiceImpl::Init() {
@@ -348,44 +397,64 @@ void RewardsServiceImpl::CheckPreferences() {
 }
 
 void RewardsServiceImpl::StartEngineProcessIfNecessary() {
-  if (Connected()) {
-    BLOG(1, "Engine process is already running");
+  if (state_ != EngineState::kStopped) {
+    BLOG_IF(1, Connected(), "Engine process is already running");
     return;
   }
 
-  rewards_database_.BindRemote<internal::RewardsDatabase>(
+  restart_timer_.Stop();
+  state_ = EngineState::kStarting;
+  engine_session_ = std::make_unique<EngineSession>(
+      this, file_task_runner_, cancel_image_request_callback_);
+
+  engine_session_->rewards_database.BindRemote<internal::RewardsDatabase>(
       publisher_info_db_path_);
 
-  creator_prefix_store_.BindRemote<internal::HashPrefixStore>(
+  engine_session_->creator_prefix_store.BindRemote<internal::HashPrefixStore>(
       creator_prefix_store_path_);
 
   BLOG(1, "Starting engine process");
 
-  if (!engine_factory_.is_bound()) {
-    content::ServiceProcessHost::Launch(
-        engine_factory_.BindNewPipeAndPassReceiver(),
-        content::ServiceProcessHost::Options()
-            .WithDisplayName(IDS_UTILITY_PROCESS_REWARDS_NAME)
-            .Pass());
-
-    engine_factory_.set_disconnect_handler(
-        base::BindOnce(&RewardsServiceImpl::ConnectionClosed, AsWeakPtr()));
-  }
+  bind_engine_factory_.Run(
+      engine_session_->engine_factory.BindNewPipeAndPassReceiver());
+  engine_session_->engine_factory.set_disconnect_handler(
+      base::BindOnce(&RewardsServiceImpl::ConnectionClosed, AsWeakPtr()));
 
   auto options = HandleFlags(RewardsFlags::ForCurrentProcess());
   PrepareEngineEnvForTesting(*options);
-  engine_factory_->CreateRewardsEngine(
-      engine_.BindNewEndpointAndPassReceiver(),
-      receiver_.BindNewEndpointAndPassRemote(), std::move(options),
+  engine_session_->engine_factory->CreateRewardsEngine(
+      engine_session_->engine.BindNewEndpointAndPassReceiver(),
+      engine_session_->receiver.BindNewEndpointAndPassRemote(),
+      std::move(options),
       base::BindOnce(&RewardsServiceImpl::OnEngineCreated, AsWeakPtr()));
 }
 
+void RewardsServiceImpl::StartEngineProcess(StartEngineCallback callback) {
+  switch (state_) {
+    case EngineState::kStopped:
+      StartEngineProcessIfNecessary();
+      engine_session_->start_callbacks.push_back(std::move(callback));
+      return;
+    case EngineState::kStarting:
+      engine_session_->start_callbacks.push_back(std::move(callback));
+      return;
+    case EngineState::kRunning:
+      DeferCallback(FROM_HERE, std::move(callback), true);
+      return;
+    case EngineState::kStopping:
+    case EngineState::kResetting:
+    case EngineState::kShutdown:
+      DeferCallback(FROM_HERE, std::move(callback), false);
+      return;
+  }
+}
+
 void RewardsServiceImpl::OnEngineCreated() {
-  if (!Connected()) {
+  if (state_ != EngineState::kStarting) {
     return;
   }
 
-  engine_->Initialize(
+  engine()->Initialize(
       base::BindOnce(&RewardsServiceImpl::OnEngineInitialized, AsWeakPtr()));
 }
 
@@ -395,9 +464,9 @@ void RewardsServiceImpl::CreateRewardsWallet(
   using mojom::CreateRewardsWalletResult;
 
   auto on_start = [](base::WeakPtr<RewardsServiceImpl> self,
-                     std::string country,
-                     CreateRewardsWalletCallback callback) {
-    if (!self || !self->Connected()) {
+                     std::string country, CreateRewardsWalletCallback callback,
+                     bool started) {
+    if (!self || !started || self->state_ != EngineState::kRunning) {
       std::move(callback).Run(CreateRewardsWalletResult::kUnexpected);
       return;
     }
@@ -406,7 +475,7 @@ void RewardsServiceImpl::CreateRewardsWallet(
                          std::string country,
                          CreateRewardsWalletCallback callback,
                          CreateRewardsWalletResult result) {
-      if (!self) {
+      if (!self || self->state_ != EngineState::kRunning) {
         std::move(callback).Run(CreateRewardsWalletResult::kUnexpected);
         return;
       }
@@ -461,14 +530,15 @@ void RewardsServiceImpl::CreateRewardsWallet(
       std::move(callback).Run(CreateRewardsWalletResult::kSuccess);
     };
 
-    self->engine_->CreateRewardsWallet(
+    auto wrapped_callback = mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+        std::move(callback), CreateRewardsWalletResult::kUnexpected);
+    self->engine()->CreateRewardsWallet(
         country,
-        base::BindOnce(on_created, self, country, std::move(callback)));
+        base::BindOnce(on_created, self, country, std::move(wrapped_callback)));
   };
 
-  ready_->Post(FROM_HERE, base::BindOnce(on_start, AsWeakPtr(), country,
-                                         std::move(callback)));
-  StartEngineProcessIfNecessary();
+  StartEngineProcess(
+      base::BindOnce(on_start, AsWeakPtr(), country, std::move(callback)));
 }
 
 void RewardsServiceImpl::GetUserType(
@@ -566,7 +636,7 @@ void RewardsServiceImpl::GetAvailableCountries(
     return std::move(callback).Run(kNonBitflyerCountries);
   };
 
-  engine_->GetExternalWallet(
+  engine()->GetExternalWallet(
       base::BindOnce(on_external_wallet, std::move(callback)));
 }
 
@@ -580,7 +650,7 @@ void RewardsServiceImpl::GetActivityInfoList(
                          std::vector<mojom::PublisherInfoPtr>());
   }
 
-  engine_->GetActivityInfoList(
+  engine()->GetActivityInfoList(
       start, limit, std::move(filter),
       base::BindOnce(&RewardsServiceImpl::OnGetPublisherInfoList, AsWeakPtr(),
                      std::move(callback)));
@@ -591,7 +661,7 @@ void RewardsServiceImpl::GetPublishersVisitedCount(
   if (!Connected()) {
     return DeferCallback(FROM_HERE, std::move(callback), 0);
   }
-  engine_->GetPublishersVisitedCount(std::move(callback));
+  engine()->GetPublishersVisitedCount(std::move(callback));
 }
 
 void RewardsServiceImpl::GetExcludedList(
@@ -601,7 +671,7 @@ void RewardsServiceImpl::GetExcludedList(
                          std::vector<mojom::PublisherInfoPtr>());
   }
 
-  engine_->GetExcludedList(
+  engine()->GetExcludedList(
       base::BindOnce(&RewardsServiceImpl::OnGetPublisherInfoList, AsWeakPtr(),
                      std::move(callback)));
 }
@@ -628,7 +698,7 @@ void RewardsServiceImpl::RestorePublishers() {
     return;
   }
 
-  engine_->RestorePublishers(
+  engine()->RestorePublishers(
       base::BindOnce(&RewardsServiceImpl::OnRestorePublishers, AsWeakPtr()));
 }
 
@@ -650,10 +720,11 @@ std::string RewardsServiceImpl::UrlMethodToRequestType(
 }
 
 void RewardsServiceImpl::Shutdown() {
+  state_ = EngineState::kShutdown;
+  restart_timer_.Stop();
+  profile_pref_change_registrar_.RemoveAll();
+  policy_initialization_waiter_.reset();
   conversion_monitor_.Stop();
-
-  engine_.reset();
-  receiver_.reset();
 
   RemoveObserver(notification_service_.get());
 
@@ -661,29 +732,30 @@ void RewardsServiceImpl::Shutdown() {
     RemoveObserver(extension_observer_.get());
   }
 
-  if (!cancel_image_request_callback_.is_null()) {
-    for (auto mapping : current_media_fetchers_) {
-      cancel_image_request_callback_.Run(mapping.second);
-    }
-  }
-
-  url_loaders_.clear();
+  TearDownEngineSession(EngineState::kShutdown, mojom::Result::FAILED);
+  RunCallbacks(complete_reset_callbacks_, false);
 
   RewardsService::Shutdown();
 }
 
 void RewardsServiceImpl::OnEngineInitialized(mojom::Result result) {
-  if (!ready_->is_signaled()) {
-    ready_->Signal();
+  if (state_ != EngineState::kStarting) {
+    return;
   }
 
+  state_ = EngineState::kRunning;
+
   RecordBackendP3AStats(/*delay_report*/ true);
-  p3a_daily_timer_.Start(
+  engine_session_->p3a_daily_timer.Start(
       FROM_HERE, base::Time::Now() + kP3ADailyReportInterval,
       base::BindOnce(&RewardsServiceImpl::OnP3ADailyTimer, AsWeakPtr()));
 
   for (auto& observer : observers_) {
     observer.OnRewardsInitialized(this);
+  }
+
+  if (state_ == EngineState::kRunning) {
+    RunCallbacks(engine_session_->start_callbacks, true);
   }
 }
 
@@ -774,7 +846,8 @@ void RewardsServiceImpl::LoadURL(mojom::UrlRequestPtr request,
     loader->AttachStringForUpload(request->content, request->content_type);
   }
 
-  auto loader_it = url_loaders_.insert(url_loaders_.begin(), std::move(loader));
+  auto loader_it = engine_session_->url_loaders.insert(
+      engine_session_->url_loaders.begin(), std::move(loader));
   loader_it->get()->DownloadToStringOfUnboundedSizeUntilCrashAndDie(
       storage_partition_->GetURLLoaderFactoryForBrowserProcess().get(),
       base::BindOnce(&RewardsServiceImpl::OnURLLoaderComplete,
@@ -786,7 +859,7 @@ void RewardsServiceImpl::OnURLLoaderComplete(
     LoadURLCallback callback,
     std::optional<std::string> response_body) {
   auto loader = std::move(*loader_it);
-  url_loaders_.erase(loader_it);
+  engine_session_->url_loaders.erase(loader_it);
 
   auto response = mojom::UrlResponse::New();
   response->body = response_body ? *response_body : "";
@@ -908,7 +981,7 @@ void RewardsServiceImpl::GetRewardsParameters(
     return DeferCallback(FROM_HERE, std::move(callback), nullptr);
   }
 
-  engine_->GetRewardsParameters(
+  engine()->GetRewardsParameters(
       base::BindOnce(&OnGetRewardsParameters, std::move(callback)));
 }
 
@@ -916,7 +989,7 @@ void RewardsServiceImpl::FetchUICards(FetchUICardsCallback callback) {
   if (!Connected()) {
     return DeferCallback(FROM_HERE, std::move(callback), std::nullopt);
   }
-  engine_->FetchUICards(std::move(callback));
+  engine()->FetchUICards(std::move(callback));
 }
 
 void RewardsServiceImpl::OnGetRewardsParameters(
@@ -957,75 +1030,103 @@ void RewardsServiceImpl::GetReconcileStamp(GetReconcileStampCallback callback) {
     return DeferCallback(FROM_HERE, std::move(callback), 0);
   }
 
-  engine_->GetReconcileStamp(std::move(callback));
+  engine()->GetReconcileStamp(std::move(callback));
 }
 
 void RewardsServiceImpl::StopEngine(StopEngineCallback callback) {
   BLOG(1, "Shutting down rewards process");
-  if (!Connected()) {
-    BLOG(1, "Rewards process not running");
-    OnStopEngine(std::move(callback), mojom::Result::OK);
+  restart_timer_.Stop();
+  switch (state_) {
+    case EngineState::kStopped:
+    case EngineState::kResetting:
+    case EngineState::kShutdown:
+      BLOG(1, "Rewards process not running");
+      std::move(callback).Run(mojom::Result::OK);
+      return;
+    case EngineState::kStopping:
+      engine_session_->stop_callbacks.push_back(std::move(callback));
+      return;
+    case EngineState::kStarting:
+    case EngineState::kRunning:
+      engine_session_->stop_callbacks.push_back(std::move(callback));
+      StopEngineSession();
+      return;
+  }
+}
+
+void RewardsServiceImpl::StopEngineSession() {
+  CHECK(engine_session_);
+  engine_session_->p3a_daily_timer.Stop();
+  engine_session_->p3a_tip_report_timer.Stop();
+  state_ = EngineState::kStopping;
+  engine()->Shutdown(
+      base::BindOnce(&RewardsServiceImpl::OnStopEngine, AsWeakPtr()));
+}
+
+void RewardsServiceImpl::TearDownEngineSession(EngineState next_state,
+                                               mojom::Result stop_result) {
+  state_ = next_state;
+
+  std::vector<StartEngineCallback> start_callbacks;
+  std::vector<StopEngineCallback> stop_callbacks;
+  if (engine_session_) {
+    start_callbacks = std::move(engine_session_->start_callbacks);
+    stop_callbacks = std::move(engine_session_->stop_callbacks);
+    engine_session_.reset();
+  }
+
+  RunCallbacks(start_callbacks, false);
+  RunCallbacks(stop_callbacks, stop_result);
+}
+
+void RewardsServiceImpl::OnStopEngine(const mojom::Result result) {
+  if (state_ != EngineState::kStopping) {
     return;
   }
 
-  p3a_daily_timer_.Stop();
-  p3a_tip_report_timer_.Stop();
-  p3a::RecordNoWalletCreatedForAllMetrics();
-
-  engine_->Shutdown(base::BindOnce(&RewardsServiceImpl::OnStopEngine,
-                                   AsWeakPtr(), std::move(callback)));
-}
-
-void RewardsServiceImpl::OnStopEngine(StopEngineCallback callback,
-                                      const mojom::Result result) {
   BLOG_IF(1, result != mojom::Result::OK,
           "Rewards process was not shut down successfully");
-  Reset();
+  Reset(result);
   BLOG(1, "Successfully shutdown rewards process");
-  std::move(callback).Run(result);
 }
 
-void RewardsServiceImpl::OnStopEngineForCompleteReset(
-    SuccessCallback callback,
-    const mojom::Result result) {
+void RewardsServiceImpl::StartResetCleanup() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  state_ = EngineState::kResetting;
+  p3a::RecordNoWalletCreatedForAllMetrics();
   prefs_->ClearPrefsWithPrefixSilently(pref_prefix);
   diagnostic_log_->Delete(base::BindOnce(
-      &RewardsServiceImpl::OnDiagnosticLogDeletedForCompleteReset, AsWeakPtr(),
-      std::move(callback)));
+      &RewardsServiceImpl::OnDiagnosticLogDeletedForCompleteReset,
+      AsWeakPtr()));
 
   p3a::RecordAdTypesEnabled(prefs_);
 }
 
-void RewardsServiceImpl::OnDiagnosticLogDeletedForCompleteReset(
-    SuccessCallback callback,
-    bool success) {
+void RewardsServiceImpl::OnDiagnosticLogDeletedForCompleteReset(bool success) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (state_ != EngineState::kResetting) {
+    return;
+  }
+
   const std::vector<base::FilePath> paths = {publisher_info_db_path_,
                                              creator_prefix_store_path_};
   file_task_runner_->PostTaskAndReplyWithResult(
       FROM_HERE, base::BindOnce(&DeleteFilesOnFileTaskRunner, paths),
       base::BindOnce(&RewardsServiceImpl::OnFilesDeletedForCompleteReset,
-                     AsWeakPtr(), std::move(callback)));
+                     AsWeakPtr()));
 }
 
-void RewardsServiceImpl::Reset() {
-  url_loaders_.clear();
+void RewardsServiceImpl::Reset(mojom::Result stop_result) {
+  const bool start_reset_cleanup = !complete_reset_callbacks_.empty();
+  TearDownEngineSession(
+      start_reset_cleanup ? EngineState::kResetting : EngineState::kStopped,
+      stop_result);
 
-  if (!cancel_image_request_callback_.is_null()) {
-    for (auto mapping : current_media_fetchers_) {
-      cancel_image_request_callback_.Run(mapping.second);
-    }
-  }
-
-  current_media_fetchers_.clear();
-  engine_.reset();
-  receiver_.reset();
-  engine_factory_.reset();
-  ready_ = std::make_unique<base::OneShotEvent>();
-  rewards_database_.reset();
-  creator_prefix_store_.reset();
   BLOG(1, "Successfully reset rewards service");
+
+  if (start_reset_cleanup && state_ == EngineState::kResetting) {
+    StartResetCleanup();
+  }
 }
 
 void RewardsServiceImpl::GetUserPreferenceValue(
@@ -1055,7 +1156,7 @@ void RewardsServiceImpl::GetPublisherMinVisitTime(
     return DeferCallback(FROM_HERE, std::move(callback), 0);
   }
 
-  engine_->GetPublisherMinVisitTime(std::move(callback));
+  engine()->GetPublisherMinVisitTime(std::move(callback));
 }
 
 void RewardsServiceImpl::SetPublisherMinVisitTime(
@@ -1064,7 +1165,7 @@ void RewardsServiceImpl::SetPublisherMinVisitTime(
     return;
   }
 
-  engine_->SetPublisherMinVisitTime(duration_in_seconds);
+  engine()->SetPublisherMinVisitTime(duration_in_seconds);
 }
 
 void RewardsServiceImpl::GetPublisherMinVisits(
@@ -1073,7 +1174,7 @@ void RewardsServiceImpl::GetPublisherMinVisits(
     return DeferCallback(FROM_HERE, std::move(callback), 0);
   }
 
-  engine_->GetPublisherMinVisits(std::move(callback));
+  engine()->GetPublisherMinVisits(std::move(callback));
 }
 
 void RewardsServiceImpl::SetPublisherMinVisits(int visits) const {
@@ -1081,7 +1182,7 @@ void RewardsServiceImpl::SetPublisherMinVisits(int visits) const {
     return;
   }
 
-  engine_->SetPublisherMinVisits(visits);
+  engine()->SetPublisherMinVisits(visits);
 }
 
 void RewardsServiceImpl::OnGetBalanceReport(
@@ -1099,7 +1200,7 @@ void RewardsServiceImpl::GetBalanceReport(const uint32_t month,
                          nullptr);
   }
 
-  engine_->GetBalanceReport(
+  engine()->GetBalanceReport(
       static_cast<mojom::ActivityMonth>(month), year,
       base::BindOnce(&RewardsServiceImpl::OnGetBalanceReport, AsWeakPtr(),
                      std::move(callback)));
@@ -1111,7 +1212,7 @@ void RewardsServiceImpl::NotifyPublisherPageVisit(
     return;
   }
   uint32_t tab_id = visit_data->tab_id;
-  engine_->NotifyPublisherPageVisit(tab_id, std::move(visit_data), "");
+  engine()->NotifyPublisherPageVisit(tab_id, std::move(visit_data), "");
 }
 
 void RewardsServiceImpl::NotifyPublisherPageVisit(uint64_t tab_id,
@@ -1148,7 +1249,7 @@ void RewardsServiceImpl::NotifyPublisherPageVisit(uint64_t tab_id,
   visit_data->url =
       base::StrCat({parsed_url.scheme(), "://", *publisher_domain, "/"});
 
-  engine_->NotifyPublisherPageVisit(tab_id, std::move(visit_data), "");
+  engine()->NotifyPublisherPageVisit(tab_id, std::move(visit_data), "");
 }
 
 void RewardsServiceImpl::OnPanelPublisherInfo(mojom::Result result,
@@ -1172,14 +1273,14 @@ void RewardsServiceImpl::FetchFavIcon(const std::string& url,
     return std::move(callback).Run(false, "");
   }
 
-  auto it = current_media_fetchers_.find(url);
-  if (it != current_media_fetchers_.end()) {
+  auto it = engine_session_->current_media_fetchers.find(url);
+  if (it != engine_session_->current_media_fetchers.end()) {
     BLOG(1, "Already fetching favicon");
     return std::move(callback).Run(false, "");
   }
 
   if (!request_image_callback_.is_null()) {
-    current_media_fetchers_[url] = request_image_callback_.Run(
+    engine_session_->current_media_fetchers[url] = request_image_callback_.Run(
         parsedUrl,
         base::BindOnce(
             &RewardsServiceImpl::OnFetchFavIconCompleted, AsWeakPtr(),
@@ -1211,9 +1312,11 @@ void RewardsServiceImpl::OnFetchFavIconCompleted(FetchFavIconCallback callback,
       base::BindOnce(&RewardsServiceImpl::OnSetOnDemandFaviconComplete,
                      AsWeakPtr(), favicon_url.spec(), std::move(callback)));
 
-  auto it_url = current_media_fetchers_.find(url.spec());
-  if (it_url != current_media_fetchers_.end()) {
-    current_media_fetchers_.erase(it_url);
+  if (engine_session_) {
+    auto it_url = engine_session_->current_media_fetchers.find(url.spec());
+    if (it_url != engine_session_->current_media_fetchers.end()) {
+      engine_session_->current_media_fetchers.erase(it_url);
+    }
   }
 }
 
@@ -1231,7 +1334,7 @@ void RewardsServiceImpl::GetPublisherBanner(
     return DeferCallback(FROM_HERE, std::move(callback), nullptr);
   }
 
-  engine_->GetPublisherBanner(
+  engine()->GetPublisherBanner(
       publisher_id, base::BindOnce(&RewardsServiceImpl::OnPublisherBanner,
                                    AsWeakPtr(), std::move(callback)));
 }
@@ -1262,7 +1365,7 @@ void RewardsServiceImpl::SaveRecurringTip(const std::string& publisher_key,
   info->amount = amount;
   info->created_at = GetCurrentTimestamp();
 
-  engine_->SaveRecurringTip(
+  engine()->SaveRecurringTip(
       std::move(info), base::BindOnce(&RewardsServiceImpl::OnSaveRecurringTip,
                                       AsWeakPtr(), std::move(callback)));
 }
@@ -1276,7 +1379,7 @@ void RewardsServiceImpl::SendContribution(
     return DeferCallback(FROM_HERE, std::move(callback), false);
   }
 
-  engine_->SendContribution(
+  engine()->SendContribution(
       publisher_key, amount, set_monthly,
       base::BindOnce(&RewardsServiceImpl::OnContributionSent, AsWeakPtr(),
                      set_monthly, std::move(callback)));
@@ -1304,7 +1407,7 @@ void RewardsServiceImpl::IsPublisherRegistered(
     return DeferCallback(FROM_HERE, std::move(callback), false);
   }
 
-  engine_->IsPublisherRegistered(publisher_id, std::move(callback));
+  engine()->IsPublisherRegistered(publisher_id, std::move(callback));
 }
 
 void RewardsServiceImpl::GetPublisherInfo(const std::string& publisher_key,
@@ -1314,7 +1417,7 @@ void RewardsServiceImpl::GetPublisherInfo(const std::string& publisher_key,
                          nullptr);
   }
 
-  engine_->GetPublisherInfo(publisher_key, std::move(callback));
+  engine()->GetPublisherInfo(publisher_key, std::move(callback));
 }
 
 void RewardsServiceImpl::GetPublisherPanelInfo(
@@ -1325,7 +1428,7 @@ void RewardsServiceImpl::GetPublisherPanelInfo(
                          nullptr);
   }
 
-  engine_->GetPublisherPanelInfo(publisher_key, std::move(callback));
+  engine()->GetPublisherPanelInfo(publisher_key, std::move(callback));
 }
 
 void RewardsServiceImpl::SavePublisherInfo(
@@ -1336,8 +1439,8 @@ void RewardsServiceImpl::SavePublisherInfo(
     return DeferCallback(FROM_HERE, std::move(callback), mojom::Result::FAILED);
   }
 
-  engine_->SavePublisherInfo(window_id, std::move(publisher_info),
-                             std::move(callback));
+  engine()->SavePublisherInfo(window_id, std::move(publisher_info),
+                              std::move(callback));
 }
 
 void RewardsServiceImpl::GetRecurringTips(GetRecurringTipsCallback callback) {
@@ -1346,7 +1449,7 @@ void RewardsServiceImpl::GetRecurringTips(GetRecurringTipsCallback callback) {
                          std::vector<mojom::PublisherInfoPtr>());
   }
 
-  engine_->GetRecurringTips(std::move(callback));
+  engine()->GetRecurringTips(std::move(callback));
 }
 
 void RewardsServiceImpl::GetOneTimeTips(GetOneTimeTipsCallback callback) {
@@ -1355,7 +1458,7 @@ void RewardsServiceImpl::GetOneTimeTips(GetOneTimeTipsCallback callback) {
                          std::vector<mojom::PublisherInfoPtr>());
   }
 
-  engine_->GetOneTimeTips(std::move(callback));
+  engine()->GetOneTimeTips(std::move(callback));
 }
 
 void RewardsServiceImpl::OnRecurringTip(const mojom::Result result) {
@@ -1370,7 +1473,7 @@ void RewardsServiceImpl::RemoveRecurringTip(const std::string& publisher_key) {
     return;
   }
 
-  engine_->RemoveRecurringTip(
+  engine()->RemoveRecurringTip(
       publisher_key,
       base::BindOnce(&RewardsServiceImpl::OnRecurringTip, AsWeakPtr()));
 }
@@ -1396,7 +1499,7 @@ void RewardsServiceImpl::SetPublisherExclude(const std::string& publisher_key,
   mojom::PublisherExclude status = exclude ? mojom::PublisherExclude::EXCLUDED
                                            : mojom::PublisherExclude::INCLUDED;
 
-  engine_->SetPublisherExclude(
+  engine()->SetPublisherExclude(
       publisher_key, status,
       base::BindOnce(&RewardsServiceImpl::OnSetPublisherExclude, AsWeakPtr(),
                      publisher_key, exclude));
@@ -1417,7 +1520,8 @@ void RewardsServiceImpl::WriteDiagnosticLog(const std::string& file,
                                             const int line,
                                             const int verbose_level,
                                             const std::string& message) {
-  if (engine_for_testing_ || resetting_rewards_) {
+  if (engine_for_testing_ || state_ == EngineState::kResetting ||
+      state_ == EngineState::kShutdown) {
     return;
   }
 
@@ -1517,7 +1621,7 @@ void RewardsServiceImpl::GetRewardsInternalsInfo(
     return DeferCallback(FROM_HERE, std::move(callback), nullptr);
   }
 
-  engine_->GetRewardsInternalsInfo(std::move(callback));
+  engine()->GetRewardsInternalsInfo(std::move(callback));
 }
 
 void RewardsServiceImpl::OnTip(const std::string& publisher_key,
@@ -1534,16 +1638,21 @@ void RewardsServiceImpl::OnTip(const std::string& publisher_key,
     return SaveRecurringTip(publisher_key, amount, std::move(callback));
   }
 
-  engine_->OneTimeTip(publisher_key, amount, std::move(callback));
+  engine()->OneTimeTip(publisher_key, amount, std::move(callback));
 }
 
 bool RewardsServiceImpl::Connected() const {
-  return engine_.is_bound();
+  return state_ == EngineState::kStarting || state_ == EngineState::kRunning;
 }
 
 void RewardsServiceImpl::StartProcessForTesting(base::OnceClosure callback) {
-  ready_->Post(FROM_HERE, std::move(callback));
-  StartEngineProcessIfNecessary();
+  StartEngineProcess(base::BindOnce(
+      [](base::OnceClosure callback, bool started) {
+        if (started) {
+          std::move(callback).Run();
+        }
+      },
+      std::move(callback)));
 }
 
 void RewardsServiceImpl::SetEngineEnvForTesting() {
@@ -1567,7 +1676,7 @@ void RewardsServiceImpl::StartContributionsForTesting() {
     return;
   }
 
-  engine_->StartContributionsForTesting();  // IN-TEST
+  engine()->StartContributionsForTesting();  // IN-TEST
 }
 
 void RewardsServiceImpl::GetEnvironment(GetEnvironmentCallback callback) {
@@ -1575,7 +1684,7 @@ void RewardsServiceImpl::GetEnvironment(GetEnvironmentCallback callback) {
     return DeferCallback(FROM_HERE, std::move(callback),
                          GetDefaultServerEnvironment());
   }
-  engine_->GetEnvironment(std::move(callback));
+  engine()->GetEnvironment(std::move(callback));
 }
 
 p3a::ConversionMonitor* RewardsServiceImpl::GetP3AConversionMonitor() {
@@ -1617,7 +1726,7 @@ void RewardsServiceImpl::RefreshPublisher(const std::string& publisher_key,
     return DeferCallback(FROM_HERE, std::move(callback),
                          mojom::PublisherStatus::NOT_VERIFIED, "");
   }
-  engine_->RefreshPublisher(
+  engine()->RefreshPublisher(
       publisher_key,
       base::BindOnce(&RewardsServiceImpl::OnRefreshPublisher, AsWeakPtr(),
                      std::move(callback), publisher_key));
@@ -1641,7 +1750,7 @@ void RewardsServiceImpl::GetShareURL(
     return DeferCallback(FROM_HERE, std::move(callback), "");
   }
 
-  engine_->GetShareURL(args, std::move(callback));
+  engine()->GetShareURL(args, std::move(callback));
 }
 
 void RewardsServiceImpl::FetchBalance(FetchBalanceCallback callback) {
@@ -1649,7 +1758,7 @@ void RewardsServiceImpl::FetchBalance(FetchBalanceCallback callback) {
     return DeferCallback(FROM_HERE, std::move(callback), nullptr);
   }
 
-  engine_->FetchBalance(std::move(callback));
+  engine()->FetchBalance(std::move(callback));
 }
 
 void RewardsServiceImpl::GetExternalWallet(GetExternalWalletCallback callback) {
@@ -1657,7 +1766,7 @@ void RewardsServiceImpl::GetExternalWallet(GetExternalWalletCallback callback) {
     return DeferCallback(FROM_HERE, std::move(callback), nullptr);
   }
 
-  engine_->GetExternalWallet(std::move(callback));
+  engine()->GetExternalWallet(std::move(callback));
 }
 
 void RewardsServiceImpl::BeginExternalWalletLogin(
@@ -1667,7 +1776,7 @@ void RewardsServiceImpl::BeginExternalWalletLogin(
     return DeferCallback(FROM_HERE, std::move(callback), nullptr);
   }
 
-  engine_->BeginExternalWalletLogin(
+  engine()->BeginExternalWalletLogin(
       wallet_type,
       base::BindOnce(&RewardsServiceImpl::OnExternalWalletLoginStarted,
                      AsWeakPtr(), std::move(callback)));
@@ -1763,7 +1872,7 @@ void RewardsServiceImpl::ConnectExternalWallet(
       },
       AsWeakPtr(), std::move(callback));
 
-  engine_->ConnectExternalWallet(provider, args, std::move(inner_callback));
+  engine()->ConnectExternalWallet(provider, args, std::move(inner_callback));
 }
 
 void RewardsServiceImpl::ShowNotification(const std::string& type,
@@ -1798,8 +1907,12 @@ void RewardsServiceImpl::RecordBackendP3AStats(bool delay_report) {
 }
 
 void RewardsServiceImpl::OnP3ADailyTimer() {
+  if (!Connected()) {
+    return;
+  }
+
   RecordBackendP3AStats();
-  p3a_daily_timer_.Start(
+  engine_session_->p3a_daily_timer.Start(
       FROM_HERE, base::Time::Now() + kP3ADailyReportInterval,
       base::BindOnce(&RewardsServiceImpl::OnP3ADailyTimer, AsWeakPtr()));
 }
@@ -1820,7 +1933,7 @@ void RewardsServiceImpl::OnRecordBackendP3AExternalWallet(
 
   if (delay_report) {
     // Use delay to ensure tips are confirmed when counting.
-    p3a_tip_report_timer_.Start(
+    engine_session_->p3a_tip_report_timer.Start(
         FROM_HERE, kP3ATipReportDelay,
         base::BindOnce(&RewardsServiceImpl::GetAllContributionsForP3A,
                        AsWeakPtr()));
@@ -1834,7 +1947,7 @@ void RewardsServiceImpl::GetAllContributionsForP3A() {
     return;
   }
 
-  engine_->GetAllContributions(base::BindOnce(
+  engine()->GetAllContributions(base::BindOnce(
       &RewardsServiceImpl::OnRecordBackendP3AStatsContributions, AsWeakPtr()));
   GetRecurringTips(base::BindOnce(
       &RewardsServiceImpl::OnRecordBackendP3AStatsRecurringTips, AsWeakPtr()));
@@ -1842,6 +1955,10 @@ void RewardsServiceImpl::GetAllContributionsForP3A() {
 
 void RewardsServiceImpl::OnRecordBackendP3AStatsContributions(
     std::vector<mojom::ContributionInfoPtr> list) {
+  if (!Connected()) {
+    return;
+  }
+
   size_t tip_count = 0;
 
   base::Time now = base::Time::Now();
@@ -1860,6 +1977,10 @@ void RewardsServiceImpl::OnRecordBackendP3AStatsContributions(
 
 void RewardsServiceImpl::OnRecordBackendP3AStatsRecurringTips(
     std::vector<mojom::PublisherInfoPtr> list) {
+  if (!Connected()) {
+    return;
+  }
+
   p3a::RecordRecurringTipConfigured(!list.empty());
 }
 
@@ -1897,26 +2018,32 @@ void RewardsServiceImpl::ReconcileStampReset() {
 
 void RewardsServiceImpl::RunDBTransaction(mojom::DBTransactionPtr transaction,
                                           RunDBTransactionCallback callback) {
-  rewards_database_->RunDBTransaction(std::move(transaction),
-                                      std::move(callback));
+  engine_session_->rewards_database->RunDBTransaction(std::move(transaction),
+                                                      std::move(callback));
 }
 
 void RewardsServiceImpl::UpdateCreatorPrefixStore(
     mojom::HashPrefixDataPtr prefix_data,
     UpdateCreatorPrefixStoreCallback callback) {
-  creator_prefix_store_->UpdatePrefixes(std::move(prefix_data),
-                                        std::move(callback));
+  engine_session_->creator_prefix_store->UpdatePrefixes(std::move(prefix_data),
+                                                        std::move(callback));
 }
 
 void RewardsServiceImpl::CreatorPrefixStoreContains(
     const std::string& value,
     CreatorPrefixStoreContainsCallback callback) {
-  creator_prefix_store_->ContainsPrefix(value, std::move(callback));
+  engine_session_->creator_prefix_store->ContainsPrefix(value,
+                                                        std::move(callback));
 }
 
 void RewardsServiceImpl::ForTestingSetTestResponseCallback(
     const GetTestResponseCallback& callback) {
   test_response_callback_ = callback;
+}
+
+void RewardsServiceImpl::SetBindEngineFactoryCallbackForTesting(
+    BindEngineFactoryCallback callback) {
+  bind_engine_factory_ = std::move(callback);
 }
 
 void RewardsServiceImpl::GetAllContributions(
@@ -1926,7 +2053,7 @@ void RewardsServiceImpl::GetAllContributions(
                          std::vector<mojom::ContributionInfoPtr>());
   }
 
-  engine_->GetAllContributions(std::move(callback));
+  engine()->GetAllContributions(std::move(callback));
 }
 
 void RewardsServiceImpl::ClearAllNotifications() {
@@ -1934,25 +2061,47 @@ void RewardsServiceImpl::ClearAllNotifications() {
 }
 
 void RewardsServiceImpl::CompleteReset(SuccessCallback callback) {
-  resetting_rewards_ = true;
+  if (state_ == EngineState::kShutdown) {
+    return DeferCallback(FROM_HERE, std::move(callback), false);
+  }
+
+  restart_timer_.Stop();
+  const bool reset_in_progress = !complete_reset_callbacks_.empty();
+  complete_reset_callbacks_.push_back(std::move(callback));
+  if (reset_in_progress) {
+    return;
+  }
 
   notification_service_->DeleteAllNotifications(true);
 
-  auto stop_callback =
-      base::BindOnce(&RewardsServiceImpl::OnStopEngineForCompleteReset,
-                     AsWeakPtr(), std::move(callback));
-  StopEngine(std::move(stop_callback));
+  switch (state_) {
+    case EngineState::kStopped:
+      StartResetCleanup();
+      return;
+    case EngineState::kStarting:
+    case EngineState::kRunning:
+      StopEngineSession();
+      return;
+    case EngineState::kStopping:
+      return;
+    case EngineState::kResetting:
+    case EngineState::kShutdown:
+      NOTREACHED();
+  }
 }
 
-void RewardsServiceImpl::OnFilesDeletedForCompleteReset(
-    SuccessCallback callback,
-    const bool success) {
+void RewardsServiceImpl::OnFilesDeletedForCompleteReset(const bool success) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  resetting_rewards_ = false;
+  if (state_ != EngineState::kResetting) {
+    return;
+  }
+
+  state_ = EngineState::kStopped;
+  auto callbacks = std::exchange(complete_reset_callbacks_, {});
   for (auto& observer : observers_) {
     observer.OnCompleteReset(success);
   }
-  std::move(callback).Run(success);
+  RunCallbacks(callbacks, success);
 }
 
 void RewardsServiceImpl::ExternalWalletConnected() {
@@ -1997,7 +2146,7 @@ void RewardsServiceImpl::GetEventLogs(GetEventLogsCallback callback) {
                          std::vector<mojom::EventLogPtr>());
   }
 
-  engine_->GetEventLogs(std::move(callback));
+  engine()->GetEventLogs(std::move(callback));
 }
 
 void RewardsServiceImpl::EncryptString(const std::string& value,
@@ -2039,7 +2188,7 @@ void RewardsServiceImpl::GetRewardsWallet(GetRewardsWalletCallback callback) {
     return DeferCallback(FROM_HERE, std::move(callback), nullptr);
   }
 
-  engine_->GetRewardsWallet(std::move(callback));
+  engine()->GetRewardsWallet(std::move(callback));
 }
 
 base::WeakPtr<RewardsServiceImpl> RewardsServiceImpl::AsWeakPtr() {

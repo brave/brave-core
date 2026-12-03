@@ -23,6 +23,12 @@ include_rules = [
 ]
 
 specific_include_rules = {
+  "rewards_service_impl_unittest\\.cc": [
+    "+brave/components/l10n/common/test/scoped_default_locale.h",
+    "+components/policy/core/common/mock_policy_service.h",
+    "+components/policy/core/common/policy_namespace.h",
+    "+components/policy/core/common/policy_service.h",
+  ],
   "test_util\\.cc": [
     "+components/sync_preferences/pref_service_mock_factory.h",
     # component unit tests should not have chrome or brave / browser deps
