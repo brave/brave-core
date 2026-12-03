@@ -27,6 +27,7 @@
 #include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
+#include "content/public/browser/reload_type.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/back_forward_cache_util.h"
@@ -242,17 +243,24 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       SandboxedPageNavigatesItselfToAboutBlank) {
+                       TabWithoutOpenerNavigatesToAboutBlank) {
+  NavigateTo(Page("a.com"));
+  auto* tab = web_contents();
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(tab, GURL("about:blank")));
+  EXPECT_EQ(GURL(), KeyOf(tab));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       SandboxedPageWithoutOpenerNavigatesToAboutBlank) {
   NavigateTo(embedded_test_server()->GetURL("a.com",
                                             "/csp_sandboxed_main_frame.html"));
   auto* tab = web_contents();
   ASSERT_TRUE(content::NavigateToURLFromRenderer(tab, GURL("about:blank")));
-  ASSERT_TRUE(tab->GetPrimaryMainFrame()->GetLastCommittedOrigin().opaque());
-  EXPECT_EQ(Site("a.com"), KeyOf(tab));
+  EXPECT_EQ(GURL(), KeyOf(tab));
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       SandboxedChildNavigatesTopToAboutBlank) {
+                       SandboxedChildNavigatesTopWithoutOpenerToAboutBlank) {
   NavigateTo(Page("a.com"));
   auto* tab = web_contents();
   auto* child =
@@ -264,8 +272,7 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   navigation.Wait();
   ASSERT_TRUE(navigation.last_navigation_succeeded());
   ASSERT_EQ(GURL("about:blank"), tab->GetLastCommittedURL());
-  ASSERT_TRUE(tab->GetPrimaryMainFrame()->GetLastCommittedOrigin().opaque());
-  EXPECT_EQ(Site("a.com"), KeyOf(tab));
+  EXPECT_EQ(GURL(), KeyOf(tab));
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -635,6 +642,32 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(popup));
 }
 
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       PopupOnOtherSiteUsesOpenerForAboutBlank) {
+  auto* popup = OpenAboutBlankPopupFromSubFrame();
+  ASSERT_TRUE(popup);
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(popup, Page("c.com")));
+  ASSERT_EQ(Site("c.com"), KeyOf(popup));
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(popup, GURL("about:blank?after")));
+  EXPECT_EQ(Site("a.com"), KeyOf(popup));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       PopupUsesOpenerForAboutBlankAfterOpenerDestruction) {
+  auto* opener = OpenPopup(web_contents(), Page("a.com").spec());
+  auto* frame = AddFrameTo(opener, Page("b.com"));
+  ASSERT_TRUE(frame);
+  auto* popup = OpenPopup(frame, Page("c.com").spec());
+  ASSERT_EQ(Site("c.com"), KeyOf(popup));
+  content::WebContentsDestroyedWatcher destroyed(opener);
+  opener->ClosePage();
+  destroyed.Wait();
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(popup, GURL("about:blank?after")));
+  EXPECT_EQ(Site("a.com"), KeyOf(popup));
+}
+
 // History
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -699,6 +732,19 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(popup));
 }
 
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       InheritedPageKeepsKeyOnReload) {
+  auto* popup = OpenAboutBlankPopupFromSubFrame();
+  ASSERT_TRUE(popup);
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(popup, GURL("about:blank?reload")));
+  ASSERT_EQ(Site("a.com"), KeyOf(popup));
+  popup->GetController().Reload(content::ReloadType::NORMAL, false);
+  ASSERT_TRUE(content::WaitForLoadStop(popup));
+  ASSERT_EQ(GURL("about:blank?reload"), popup->GetLastCommittedURL());
+  EXPECT_EQ(Site("a.com"), KeyOf(popup));
+}
+
 // Session restore. The test server's port changes across the restart, so the
 // restored key is compared by scheme and host.
 
@@ -747,6 +793,21 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
   EXPECT_TRUE(key.SchemeIs(url::kHttpScheme));
   EXPECT_EQ("a.com", key.host());
   EXPECT_EQ("/", key.path());
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
+                       PRE_RestoredPopupUsesOpenerForNewDocuments) {
+  LeaveInheritedPopupForRestart(Page("a.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
+                       RestoredPopupUsesOpenerForNewDocuments) {
+  auto* popup = LoadRestoredPopup();
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(popup, GURL("about:blank?after")));
+  const GURL key = KeyOf(popup);
+  EXPECT_TRUE(key.SchemeIs(url::kHttpScheme));
+  EXPECT_EQ("a.com", key.host());
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
