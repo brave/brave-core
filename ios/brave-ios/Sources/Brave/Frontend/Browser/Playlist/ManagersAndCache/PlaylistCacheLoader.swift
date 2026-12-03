@@ -405,7 +405,7 @@ extension LivePlaylistWebLoader: TabPolicyDecider {
         )
 
         if shouldBlock {
-          return .cancelAndDisplayError(BraveWebView.domainBlockError as NSError)
+          return .cancelAndDisplayError(BraveDomainBlockInterstitial.error as NSError)
         }
       }
 

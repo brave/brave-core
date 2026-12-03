@@ -61,7 +61,7 @@ public class BlockedDomainTabHelper: TabPolicyDecider {
       requestInfo.isMainFrame,
       await Self.isDomainBlocked(requestURL, tab: tab)
     {
-      return .cancelAndDisplayError(BraveWebView.domainBlockError as NSError)
+      return .cancelAndDisplayError(BraveDomainBlockInterstitial.error as NSError)
     }
 
     return .allow
