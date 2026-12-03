@@ -16,14 +16,13 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="112640046208448578">Identify things or places and copy or translate text. When you use image search, a screenshot of the page is sent to the server. <ph name="LEARN_MORE"/></translation>
 <translation id="5468853758063275923">Brave is your default browser</translation>
 <translation id="8522292744959221145">To check if your passwords are safe from data breaches and other security issues, <ph name="BEGIN_LINK"/>sign in to Brave<ph name="END_LINK"/>.</translation>
-<translation id="2902908574161502420">The 'Brave Search side panel' button on the toolbar has a new icon. Click it to ask questions as you browse with Brave Search side panel.</translation>
 <translation id="2627788872035182013">Click the Brave menu</translation>
-<translation id="3265387852639842086">Close Brave Search side panel</translation>
 <translation id="1157985233335035034">Recent languages</translation>
 <translation id="1184145431117212167">Installation failed because your version of Windows is not supported.</translation>
 <translation id="8541922081612557424">About Brave</translation>
 <translation id="987734326276404793">Get price tracking alerts with Brave on your phone</translation>
 <translation id="1203500561924088507">Thanks for installing. You must restart your browser before using <ph name="BUNDLE_NAME"/>.</translation>
+<translation id="1208896746806402915">New icon, same shortcut: Click to ask questions as you browse with Search in side panel.</translation>
 <translation id="1232234696885483911">When you open Image Search, the page title, URL and content, including PDFs, will be sent to the server automatically. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">While you're signed in, you can use your passwords and more from your Brave sync chain in Brave. To change this, go to 'Your account in Brave'.</translation>
 <translation id="583633806828413086">Show Gemini in Brave in Mac menu bar</translation>
@@ -33,6 +32,7 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="3256289531845594061">When signing in to Brave services like Gmail or YouTube with <ph name="USER_EMAIL"/>, you can automatically sign in to Brave with the same account</translation>
 <translation id="8508169558526580571">Get Brave on your phone</translation>
 <translation id="1290883685122687410">Setup error: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">The 'Search in Brave' button on the toolbar has a new icon. Click it to ask questions as you browse with Search in Brave.</translation>
 <translation id="4798342026247191171">Set up your new Brave profile</translation>
 <translation id="4291722755910963157">Try with Gemini in Brave</translation>
 <translation id="878572309106296578">Brave needs Bluetooth access to explore 
@@ -44,18 +44,16 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="1383876407941801731">Search</translation>
 <translation id="3535301204632475895">Use the Brave app to keep browsing on the go</translation>
 <translation id="141901961143729572">Share your thoughts</translation>
-<translation id="5198974252529555570">You can reopen Brave Search in side panel to ask questions while you browse</translation>
 <translation id="3880714039086599943">To share your window, allow screen recording for Brave in System Settings.</translation>
-<translation id="9205485849822107840">You can reopen Brave Search in Brave to ask questions while you browse</translation>
 <translation id="1586284627848250203">Get help with Brave for testing</translation>
 <translation id="6741861636851880121">To get your saved info and more from <ph name="DEVICE"/>, sign in to Brave</translation>
 <translation id="1497802159252041924">Install error: <ph name="INSTALL_ERROR"/></translation>
 <translation id="1518627427551567882">This page is protected</translation>
 <translation id="5147525139567260139">Share a Brave tab</translation>
-<translation id="8434734357425638777">Reopen Brave Search in Brave</translation>
 <translation id="721261350616678948">Sign in to Brave</translation>
 <translation id="1547469039832541117">Ends the highlighted task.</translation>
 <translation id="51545890371361355">Pin Brave</translation>
+<translation id="1572572333538561328">Reopen Search AI Mode</translation>
 <translation id="6570689355868013775">Brave's safety tools</translation>
 <translation id="1902837727299679178">Brave wants to delete your Password Manager data. Type in your Windows password to allow this.</translation>
 <translation id="1655849915812740665">Get the best of Brave with the Brave app on your phone</translation>
@@ -70,7 +68,6 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="7814200940910057384">Cleared Brave Data</translation>
 <translation id="9048361966237194186">Brave will restart in <ph name="REMAINING_TIME"/></translation>
 <translation id="5524150602137990006">When HTTPS isn't available, Brave will use an insecure connection without warning you</translation>
-<translation id="6867246956836366047">You can reopen Brave Search panel to ask questions while you browse</translation>
 <translation id="6797402139308059782">Let Brave run in the background</translation>
 <translation id="5994491947936308173">Click <ph name="BEGIN_BOLD"/>Yes<ph name="END_BOLD"/> in the Windows notification to pin Brave to your taskbar for quick access.</translation>
 <translation id="5875673934455379806">Reinstall Brave</translation>
@@ -80,10 +77,13 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="1838374766361614909">Clear search</translation>
 <translation id="3541642064306182066">To delete browsing data from this device only, while keeping it in your Brave sync chain, <ph name="BEGIN_LINK"/>sign out of Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Download Brave on your phone to open or create new tab groups on the go.</translation>
+<translation id="1858576284142106424">Close Search AI Mode</translation>
 <translation id="4559627161887338743">You can manage your signed-in Brave sync chains. Your Brave sync chains are used for Brave browser, Play Store, Gmail and more. If you want to add an account for someone else, like a family member, add a new person to your <ph name="DEVICE_TYPE"/> instead. <ph name="LINK_BEGIN"/>Learn more<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Search with image search</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> is already signed in. To keep your browsing separate, sign in to Brave in your own profile as <ph name="USER_EMAIL_ADDRESS"/>. You'll also get your bookmarks and more from <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">You can reopen Search in side panel to ask questions while you browse</translation>
 <translation id="1880677175115548835">Select text</translation>
+<translation id="188102464690227119">The 'Search in side panel' button on the toolbar has a new icon. Click it to ask questions as you browse with Search in side panel.</translation>
 <translation id="4528406859989804913">You are signing in with a managed account and giving its administrator control over your Brave profile. Your Brave data, such as your apps, bookmarks, history, passwords and other settings will become permanently tied to <ph name="USER_NAME"/>. You will be able to delete this data via the Brave sync chains Dashboard, but you will not be able to associate this data with another account. You can optionally create a new profile to keep your existing Brave data separate. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave conserves battery power by limiting background activity and visual effects, such as smooth scrolling and video frame rates. <ph name="BEGIN_LINK"/>Learn more about Energy Saver<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave updater service</translation>
@@ -102,7 +102,6 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="2039417478970545937">Settings.</translation>
 <translation id="5499149312981370855">Choose whether to include Brave history for more personalised experiences in Brave services</translation>
 <translation id="5152523902653128156">Built into Brave to help you create, save and autofill strong passwords. Add the shortcut for easy access.</translation>
-<translation id="6449015369770364079">Success! You can now easily ask questions as you browse with Brave Search in Brave</translation>
 <translation id="6959434860418352144">Click the Customise Brave button on the new tab page to give Brave a new look</translation>
 <translation id="2472891440303445472">Brave blocked this download because the file is deceptive and may make unexpected changes to your device</translation>
 <translation id="2054358978145431867">You'll see a prompt to try <ph name="FEATURE_NAME"/> next time you open Brave iOS.</translation>
@@ -120,6 +119,7 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="8841019650931243995">Brave Origin – Network sign-in – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Update check error: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Remove account from Brave</translation>
+<translation id="2176281696309337819">Close Search in Brave</translation>
 <translation id="4022045673362955204">Use the Brave app to take the best shopping tools on the go</translation>
 <translation id="2762169539198217373">Isolate Brave from other apps</translation>
 <translation id="5550942974310218641">Stay safer on the go with Enhanced Safe Browsing on Brave for iOS</translation>
@@ -128,11 +128,11 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="457168681575748148">To get your addresses and more on all your devices, sign in to Brave. This address will be saved in your Brave sync chain after you sign in.</translation>
 <translation id="5659384504794665581">If you share a computer, friends and family can browse separately and set up Brave just the way they want.</translation>
 <translation id="2752319862668322390">Skills in Brave</translation>
-<translation id="3957193239365607923">New icon, same shortcut: Click to ask questions as you browse with Brave Search side panel.</translation>
 <translation id="2283803047247799269">Search this tab with image search</translation>
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave recommends pausing the tab that's slowing your browser}other{Brave recommends pausing the tabs that are slowing your browser}}</translation>
 <translation id="2307973900865360088">Keep in Dock</translation>
 <translation id="7810992039564280750">Checks URLs with a list of unsafe sites stored in Brave. If a site tries to steal your password, or when you download a harmful file, Brave may also send URLs, including bits of page content, to Safe Browsing.</translation>
+<translation id="2350411688004301551">Switch to Gemini Enterprise</translation>
 <translation id="2356070529366658676">Ask</translation>
 <translation id="2359808026110333948">Continue</translation>
 <translation id="6485997157403727556">The extension '<ph name="EXTENSION_NAME"/>' wants you to sign in to Brave</translation>
@@ -151,7 +151,7 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="6078442581074612226">In Brave</translation>
 <translation id="2485422356828889247">Uninstall</translation>
 <translation id="2513154137948333830">Reboot required: <ph name="INSTALL_SUCCESS"/></translation>
-<translation id="5308436255297782190">Close Brave Search AI Mode</translation>
+<translation id="251329670120169391">your organisation</translation>
 <translation id="2542968102051442371">Select text with image search</translation>
 <translation id="70183448213529602">Brave is trying to replace existing passwords. Type in your Windows password to allow this.</translation>
 <translation id="7798069806040634998">Brave needs storage access to download files</translation>
@@ -180,13 +180,14 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="2799223571221894425">Relaunch</translation>
 <translation id="5962774139606909656">Your Brave</translation>
 <translation id="2816462166102338036">Search this video with image search</translation>
+<translation id="372311051619420953">Warning: Brave cannot prevent extensions from recording your browsing history. To disable this extension in Isolated mode, unselect this option.</translation>
 <translation id="1992849613617207128">Discover products with your camera, track price drops and more on the go with Brave on iOS.</translation>
 <translation id="2841525013647267359">Translate from</translation>
 <translation id="2846251086934905009">Install error: The installer did not complete. The installation has been aborted.</translation>
 <translation id="777113543093865885">Remove from Brave...</translation>
 <translation id="5265419033369521352">Keeps you safe on Brave and may be used to improve your security in other Brave apps when you are signed in</translation>
-<translation id="3375133062582363701">Reopen Brave Search panel</translation>
 <translation id="2885378588091291677">Task manager</translation>
+<translation id="2898830646167954300">Switch back to your unmanaged Gemini assistant</translation>
 <translation id="2176825726964012531">About &amp;Brave</translation>
 <translation id="2915996080311180594">Restart later</translation>
 <translation id="2481553173340651149">Your data is encrypted with your passphrase. Enter it to use and save Brave data in your Brave sync chain.</translation>
@@ -203,8 +204,6 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="1266825212217391702">AI innovations like skills are saved to your Brave sync chain and managed separately from Brave sync</translation>
 <translation id="5459594001857520297">To get your extensions and more on all your devices, sign in to Brave</translation>
 <translation id="8880183781256147665">Adding to Brave ...</translation>
-<translation id="2503604114553969437">Brave Search in Brave</translation>
-<translation id="966868307697604491">You can pin Brave Search in Brave to ask questions as you browse</translation>
 <translation id="3038232873781883849">Waiting to install…</translation>
 <translation id="3045032126857188731">Translated language: <ph name="LANGUAGE"/></translation>
 <translation id="3047590466164881923">Close feedback dialogue</translation>
@@ -227,6 +226,7 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="5949068186379578553">To share your screen, allow screen recording for Brave in System Settings</translation>
 <translation id="4805806622840861220">Relaunch Brave</translation>
 <translation id="3161522574479303604">All languages</translation>
+<translation id="3183555099201190073">Access Search from any tab</translation>
 <translation id="1742948938503172561">Customise your new Brave profile</translation>
 <translation id="2430807206104224491">You can keep chatting with AI Mode without switching tabs. To get started, sign in to Brave. You'll also get your passwords and more on all your devices.</translation>
 <translation id="4805865169608137960">To remove your Brave sync chain from Brave, sign out of Brave in the Settings page</translation>
@@ -262,12 +262,14 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="8981774130895723211">To share your screen, allow screen recording for Brave in System Settings.</translation>
 <translation id="3597003331831379823">Failed to run setup with elevated privileges. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Sign in to Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Membership.</translation>
 <translation id="3066805437003400520">This person's browsing data will be deleted from this device. To recover the data, sign in to Brave as <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Unable to install, the application is unknown to the server.</translation>
 <translation id="1128485277465085828">Use your <ph name="BEGIN_LINK"/>own passphrase<ph name="END_LINK"/> to encrypt all the Brave data in your Brave sync chain. Payment methods and addresses from Google Pay won't be encrypted. Browsing history from Brave won't sync.</translation>
 <translation id="1807774211756215222">Open link in new Brave &amp;tab</translation>
 <translation id="387105482057676379">Link Brave and other Brave services for personalisation and other purposes</translation>
 <translation id="3729187154190517324">Deepen your search by adding multiple tabs, files and tools using the 'Add a tab and more' button.</translation>
+<translation id="3751920144677881410">From the 'Search side panel' button on the toolbar, you can reopen Search side panel to ask questions while you browse</translation>
 <translation id="3867175562099983425">Manage Brave profiles</translation>
 <translation id="308146532933302843">Learn why Brave blocks some downloads</translation>
 <translation id="2189149060536531804">Brave will let you know if anything needs your review</translation>
@@ -285,6 +287,7 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="7130675370997202556">Click your name to open Brave and start browsing.</translation>
 <translation id="3892148308691398805">Copy text</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> is already signed in to this Brave profile. To keep your browsing separate, Brave can create your own profile for you.</translation>
+<translation id="3909954316701345612">New icon, same shortcut: Click to ask questions as you browse with Search panel.</translation>
 <translation id="3941890832296813527">Install error: The installer filename is invalid or unsupported.</translation>
 <translation id="8090497651549769448">Brave is trying to copy passwords. Type your Windows password to allow this.</translation>
 <translation id="794644331787250140">To get your saved info and more on all your devices, sign in to Brave</translation>
@@ -294,8 +297,8 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="3967822245660637423">Download complete</translation>
 <translation id="1486377520191913768">When you type in the address bar or search box, Brave sends what you type to your organisation's search, AI and agent tools to get suggestions.</translation>
 <translation id="1311808042904310985">About Brave for testing</translation>
-<translation id="1401412536352561978">From the 'Brave Search in Brave' button on the toolbar, you can reopen Brave Search in Brave to ask questions while you browse</translation>
 <translation id="1152920704813762236">About Chrome OS</translation>
+<translation id="399788104667917863">Pin to toolbar</translation>
 <translation id="4016217212818346953">Stay safe with Password Manager</translation>
 <translation id="3703994572283698466">Chrome OS is made possible by additional <ph name="BEGIN_LINK_CROS_OSS"/>open-source software<ph name="END_LINK_CROS_OSS"/>, as is <ph name="BEGIN_LINK_LINUX_OSS"/>Linux development environment<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Translate screen</translation>
@@ -304,6 +307,7 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="6056473803837713617">Help make Brave better by reporting the <ph name="BEGIN_LINK"/>current settings<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">Important security improvements and new features are available in the latest version.</translation>
 <translation id="4055805654398742145">P&amp;assword Manager</translation>
+<translation id="4062925381179797083">The 'Search panel' button on the toolbar has a new icon. Click it to ask questions as you browse with Search panel.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Your organisation closes Brave automatically when it isn't used for one minute. Browsing data is deleted. This could include history, autofill and downloads.}other{Your organisation closes Brave automatically when it isn't used for # minutes. Browsing data is deleted. This could include history, autofill and downloads.}}</translation>
 <translation id="5794951150713244901">Go to the About Brave page</translation>
 <translation id="10925962326134232">Customise Brave to give your browser a new look</translation>
@@ -318,6 +322,7 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="4222932583846282852">Cancelling...</translation>
 <translation id="4224210481850767180">The installation has been cancelled.</translation>
 <translation id="1853997773668795891">Link my Brave data to this account</translation>
+<translation id="4250620086255466556">Search panel</translation>
 <translation id="4732930052828648898">Warns you about dangerous sites, even ones that Brave didn't know about before, by analysing more data from sites than standard protection. You can choose to skip Brave warnings.</translation>
 <translation id="2201661640076600072">Sign out of Brave</translation>
 <translation id="3262506503470845422">Get help with Brave</translation>
@@ -342,7 +347,6 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="526235294307144732">To use and save Brave data in your Brave sync chain, enter your passphrase</translation>
 <translation id="4493028449971051158">Startup error: Please run the installer as administrator.</translation>
 <translation id="4501471624619070934">Installation failed because access is restricted in this country.</translation>
-<translation id="733107613827806553">You can pin Brave Search in side panel to ask questions as you browse</translation>
 <translation id="8594994021633965927">This extension hasn't published privacy practices, such as how it collects and uses data. Brave recommends that you remove it.</translation>
 <translation id="770557926599450702">Welcome to Brave Origin; new browser window opened</translation>
 <translation id="137732229629632648">Brave needs permission to map your surroundings and track your hands</translation>
@@ -354,6 +358,7 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="4594305310729380060">To Password Manager on this device</translation>
 <translation id="7776200949522126045">Brave Origin Apps</translation>
 <translation id="4598116752460667024">Search for any process from the list.</translation>
+<translation id="4602691126289526388">Easily ask questions as you browse with Search</translation>
 <translation id="4970880042055371251">Chrome OS version</translation>
 <translation id="2182657378556811785">Nearly up to date! Relaunch Brave to finish updating.</translation>
 <translation id="6311668361877328515">Speeds up sites with Brave's V8 engine but makes Brave slightly less resistant to attacks</translation>
@@ -372,7 +377,6 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="4941816441131888792">You haven't visited recently. Brave removed <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> and <ph name="COUNT"/> more.</translation>
 <translation id="844451748565342664">If Gemini in Brave is open, the side panel stays open when creating new tabs</translation>
 <translation id="215320507915280336">This uses the same spell checker that's used in Brave search. Text that you type in the browser is sent to Brave. You can always change this behaviour in settings.</translation>
-<translation id="5316926366668617296">Close Brave Search in Brave</translation>
 <translation id="2899369907387169108">Use Brave without an account</translation>
 <translation id="4839733921943823254">Pin shortcut</translation>
 <translation id="1833893255023048385">Inbound rule for Brave Origin to allow mDNS traffic.</translation>
@@ -386,11 +390,10 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="7406627712452599344">Guests can use Brave without leaving anything behind.</translation>
 <translation id="844471735881341044">Your account in Brave</translation>
 <translation id="5952898964075639679">Add yourself to Brave</translation>
-<translation id="2033688757301422080">Brave Search AI Mode</translation>
 <translation id="504699503110800016">Open the overflow menu</translation>
 <translation id="4877750182157975795">Access all of your Brave favourites with Brave on your <ph name="DEVICE_TYPE"/></translation>
-<translation id="2995025030822668865">Brave Search in side panel</translation>
 <translation id="1204184037023366446">Brave needs permission to track your hands</translation>
+<translation id="4701039087188216885">You can switch to the Gemini assistant originally associated with your Brave sync chain and not managed by <ph name="DOMAIN"/>. Answers will no longer be grounded in files or services managed by <ph name="DOMAIN"/> and your chat history won't carry over. It may not be suitable to use for work. Switching requires relaunching Brave.</translation>
 <translation id="5406591571925937375">You haven't visited recently. Brave removed <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Sign In to Brave</translation>
 <translation id="5174969993834422967">You usually block notifications. To let this site notify you, click the notification icon on the right corner of your location bar.</translation>
@@ -399,7 +402,9 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="758175943316138760">Pick up right where you left off with Brave on iOS.</translation>
 <translation id="6234515504547364178">Sign out of Brave</translation>
 <translation id="5234764350956374838">Dismiss</translation>
-<translation id="5794875214606949095">You can pin Brave Search side panel to ask questions as you browse</translation>
+<translation id="6447244728789517423">You can reopen Search in Brave to ask questions while you browse</translation>
+<translation id="5251599664870628153">The 'Search side panel' button on the toolbar has a new icon. Click it to ask questions as you browse with Search side panel.</translation>
+<translation id="5254294706894496832">You can pin Search panel to ask questions as you browse</translation>
 <translation id="7690383309583926074">Get the Brave app to save passwords on the go</translation>
 <translation id="8586264863973514035">To apply your changes, relaunch Brave</translation>
 <translation id="5286907366254680517">Detected</translation>
@@ -427,13 +432,13 @@ Some features may be unavailable and changes to preferences won't be saved.</tra
 <translation id="604223321106006231">{NUM_TABS,plural, =1{Brave recommends pausing the tab that's slowing your browser}other{Brave recommends pausing the tabs that are slowing your browser}}</translation>
 <translation id="894936507076470937">Brave may not function correctly because it is no longer supported on this Linux distribution</translation>
 <translation id="2596557398669145729">Brave blocked this download because the file can harm your personal and social network accounts</translation>
-<translation id="4569358597181864422">Close Brave Search panel</translation>
 <translation id="1744365871163268756">Please wait while Brave installs the latest system updates.</translation>
 <translation id="3861679447659630159">Brave is trying to edit passwords. Type your Windows password to allow this.</translation>
 <translation id="8535558155562097643">Seamlessly work with your favourite apps like Google Drive and YouTube on the go with Brave.</translation>
 <translation id="5524890928877629608">top-left corner of search area: left <ph name="LEFT"/>%, top <ph name="TOP"/>%</translation>
 <translation id="232381795826373334">Open PDFs in Brave</translation>
 <translation id="5536164441519929134">Ask<ph name="LINE_BREAK"/>about this tab</translation>
+<translation id="1560453867484809413">Search in Brave pinned to toolbar!</translation>
 <translation id="3940190010522469883">For security, Brave turns off JavaScript optimisation when you visit a site for the first time.
 
 If this page isn't working as expected, try allowing optimisation.</translation>
@@ -450,10 +455,10 @@ If this page isn't working as expected, try allowing optimisation.</translation>
 <translation id="1023472437588692618">Always delete site data from your device when you close Brave</translation>
 <translation id="5646769069113654257">Please restart Brave now</translation>
 <translation id="5136537496897792028">To get future Brave updates, you'll need Windows 10 version 1809 or later. This computer is using an older version of Windows 10.</translation>
-<translation id="6892355369496093340">Success! You can now easily ask questions as you browse with Brave Search side panel</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Display Brave in this language</translation>
 <translation id="569897634095159764">Unable to connect to the Internet. Proxy server requires authentication.</translation>
+<translation id="5762954990778294910">From the 'Search panel' button on the toolbar, you can reopen Search panel to ask questions while you browse</translation>
 <translation id="1834213228893578875">Brave frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Brave fast. Your inactive tabs automatically become active again when you go back to them. <ph name="BEGIN_LINK"/>Learn more about Memory Saver<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">If you forgot your passphrase or want to change this setting, <ph name="SETTINGS_LINK"/> the Brave data in your account</translation>
 <translation id="82926023981336111">Customise and control Brave. Set Brave as your default.</translation>
@@ -462,12 +467,16 @@ If this page isn't working as expected, try allowing optimisation.</translation>
 <translation id="95980832839683236">Speeds up sites with Brave's V8 engine but makes Brave slightly less resistant to attacks. This setting is off.</translation>
 <translation id="1224606669200461217">To use and save Brave data in your Brave sync chain, update Brave</translation>
 <translation id="5824893331272123205">Couldn't load this panel, try again</translation>
+<translation id="696904231778323756">Open Search in Brave</translation>
+<translation id="5840880340010374616">Close search panel</translation>
 <translation id="4467664627714200493">Welcome to Brave Origin</translation>
+<translation id="5862977913729030139">Search AI Mode</translation>
 <translation id="5871205389137001634">Click to exit image search</translation>
 <translation id="8054200348483755053">Brave found that these items contain malware:</translation>
 <translation id="3955583201925082436">Brave regularly checks to make sure your browser has the safest settings. We'll let you know if anything needs your review.</translation>
 <translation id="5895138241574237353">Restart</translation>
 <translation id="5095041423280144434">Gemini Enterprise in Brave</translation>
+<translation id="240347841419137708">To power features like scam detection, Brave can use AI models that run directly on your device. When this is off, these features might not work. <ph name="BEGIN_LINK"/>Learn more about on-device AI<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – Network sign-in</translation>
 <translation id="5924017743176219022">Connecting to the Internet…</translation>
 <translation id="5941711191222866238">Minimise</translation>
@@ -477,6 +486,7 @@ If this page isn't working as expected, try allowing optimisation.</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Your organisation closes Brave automatically when it isn't used for one minute.}other{Your organisation closes Brave automatically when it isn't used for # minutes.}}</translation>
 <translation id="3598551856834560515">Update Brave to start sync</translation>
 <translation id="5990360079535151574">From the 'Contextual tasks' button on the toolbar, you can reopen Contextual tasks to ask questions while you browse</translation>
+<translation id="5996342273201332056">You can pin Search side panel to ask questions as you browse</translation>
 <translation id="6003112304606738118">Downloading… <ph name="HOURS"/> hour(s) remaining</translation>
 <translation id="6009821354356307391">Ask a follow-up</translation>
 <translation id="6040143037577758943">Close</translation>
@@ -485,9 +495,12 @@ If this page isn't working as expected, try allowing optimisation.</translation>
 <translation id="9071554113102421877">&amp;Open in Brave</translation>
 <translation id="6069027071882229820">Copy as image</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> has been added to Brave</translation>
+<translation id="3284622809990846330">From the 'Search in Brave' button on the toolbar, you can reopen Search in Brave to ask questions while you browse</translation>
+<translation id="6090632163254655665">Reopen Search side panel</translation>
 <translation id="5849446944780602366">Customise and control Brave. Update is available.</translation>
 <translation id="5711722515923392428">On • Brave can't verify where this extension comes from</translation>
 <translation id="6355366566986893068">Your account in Brave</translation>
+<translation id="6114975763361458436">Close Search in side panel</translation>
 <translation id="7433698744896946664">Allow extension to show access requests in the Brave toolbar</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> is dangerous, so Brave has blocked it.</translation>
 <translation id="991182453936521413">Brave will soon close and delete data</translation>
@@ -496,9 +509,11 @@ If this page isn't working as expected, try allowing optimisation.</translation>
 <translation id="6165508094623778733">Learn more</translation>
 <translation id="5739368447874065758">Clear the Brave data in your account</translation>
 <translation id="6685697979743742605">This file may be dangerous<ph name="LINE_BREAK"/>Brave can check this download for you if you provide the password. Info about the file gets sent to Google Safe Browsing, but the file content and password stay on your device.</translation>
+<translation id="644418935605751729">Search in Brave</translation>
 <translation id="6182736845697986886">Installation failed because of an update server internal error.</translation>
 <translation id="4368341489795135329">Make sure that you are signed in to Brave on your <ph name="TARGET_DEVICE_NAME"/> and then try sending again.</translation>
 <translation id="3044046743226566469">Search and ask questions from anywhere, even if Brave is minimised. Allows Brave to run in the background.</translation>
+<translation id="6210269448287455102">Reopen Search in side panel</translation>
 <translation id="8320964054148936490">This computer already has a more recent version of Brave. If the software is not working, please uninstall Brave and try again.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave will relaunch now}=1{Brave will relaunch in 1 second}other{Brave will relaunch in # seconds}}</translation>
 <translation id="3425252093212812635">Brave will update when your screen is unused</translation>
@@ -511,10 +526,8 @@ If this page isn't working as expected, try allowing optimisation.</translation>
 <translation id="4659866260728515512">These tabs are using extra resources. To improve your performance, let Brave make them inactive.</translation>
 <translation id="6806912298071949921">Customise your Brave profile</translation>
 <translation id="3792238845239580301">Name your Brave profile</translation>
-<translation id="9183069048396182343">From the 'Brave Search side panel' button on the toolbar, you can reopen Brave Search side panel to ask questions while you browse</translation>
 <translation id="5874208157501051620">An extension wants you to sign in to Brave</translation>
 <translation id="3561569806301739367"><ph name="FILE_NAME"/> may be dangerous, so Brave has blocked it.</translation>
-<translation id="3481381799804660597">The 'Brave Search panel' button on the toolbar has a new icon. Click it to ask questions as you browse with Brave Search panel.</translation>
 <translation id="3205074487970075628">Brave is using your camera.</translation>
 <translation id="1819119299840995223">Another operation on Brave is in progress. Please try again later.</translation>
 <translation id="8616874628011103667">Now it's easier to use Brave with your Brave sync chain and on shared computers.</translation>
@@ -529,7 +542,9 @@ If this page isn't working as expected, try allowing optimisation.</translation>
 <translation id="5880764554173582719">Brave Origin is a web browser that runs webpages and applications with lightning speed. It's fast, stable, and easy to use. Browse the web more safely with malware and phishing protection built into Brave Origin.</translation>
 <translation id="4091049150278654573">To make sure that you can always use and save Brave data in your Brave sync chain, verify that it's you</translation>
 <translation id="2532326772258858491">Brave runs faster and features that use JavaScript should work as designed</translation>
+<translation id="6434631832954028336">Reopen Search panel</translation>
 <translation id="6436260184216827876">Image search is not available. Please try again later.</translation>
+<translation id="9035655917336817352">New icon, same shortcut: Click to ask questions as you browse with Search in Brave.</translation>
 <translation id="2139300032719313227">Restart Chrome OS</translation>
 <translation id="638302211119176182">Brave preloads even more pages that you're likely to visit, so that they load more quickly when you visit them.</translation>
 <translation id="7167975344637731051">Download Brave on your phone to track prices and get alerts when the price drops on any site</translation>
@@ -541,6 +556,7 @@ If this page isn't working as expected, try allowing optimisation.</translation>
 <translation id="648319183876919572">Enhanced Safe Browsing does more to protect you against dangerous websites and downloads</translation>
 <translation id="5590013613412457132">Uninstall Brave</translation>
 <translation id="7185585387858242335">Shortcuts open in Brave</translation>
+<translation id="6534946732446042463">You can reopen Search side panel to ask questions while you browse</translation>
 <translation id="3617744907966785605">Your organisation closes Brave when it isn't used for <ph name="TIMEOUT_DURATION"/>. Browsing data was deleted. This could include history, autofill and downloads.</translation>
 <translation id="8646609321956191980">Each profile holds its own Brave info, like bookmarks, history, passwords and more</translation>
 <translation id="6556755379298048869">Search with a keyboard shortcut.</translation>
@@ -574,6 +590,7 @@ Some features may be unavailable. Please specify a different profile directory o
 <translation id="3136039682492230890">Brave recommends scanning this file because it may be dangerous.</translation>
 <translation id="1547295885616600893">Chrome OS is made possible by additional <ph name="BEGIN_LINK_CROS_OSS"/>open-source software<ph name="END_LINK_CROS_OSS"/>.</translation>
 <translation id="6804256634866838775">Dismiss active search</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Membership.</translation>
 <translation id="6831043979455480757">Translate</translation>
 <translation id="8211837073776713955">Brave lets you know if your passwords are ever compromised</translation>
 <translation id="684888714667046800">Unable to connect to the Internet. If you use a firewall, please ensure that <ph name="PRODUCT_EXE_NAME"/> is in the allowlist.</translation>
@@ -598,7 +615,7 @@ Some features may be unavailable. Please specify a different profile directory o
             • Reset Brave shortcuts
             <ph name="LINE_BREAKS"/>
             Bookmarks, history and saved passwords won't be affected.</translation>
-<translation id="1595916616078249151">The 'Brave Search in Brave' button on the toolbar has a new icon. Click it to ask questions as you browse with Brave Search in Brave.</translation>
+<translation id="6930607614725241390">Search in side panel</translation>
 <translation id="5529781826378237601">You reached Brave's limit of <ph name="BOOKMARK_LIMIT"/> bookmarks, so some of your bookmarks haven't been saved in your Brave sync chain yet.
 
 New bookmarks can't be saved in your account until you delete some. If you sign out now, unsaved bookmarks will be deleted.</translation>
@@ -610,6 +627,7 @@ New bookmarks can't be saved in your account until you delete some. If you sign 
 <translation id="7752947075250444128">{COUNT,plural, =1{Advanced Protection requires that you relaunch Brave to apply an update. Your Isolated Window won't reopen.}other{Advanced Protection requires that you relaunch Brave to apply an update. Your # Isolated Windows won't reopen.}}</translation>
 <translation id="280382502853897110">Make Brave your own</translation>
 <translation id="7047386856539490735">Are these results useful?</translation>
+<translation id="7056949952597412593">From the 'Search in side panel' button on the toolbar, you can reopen Search in side panel to ask questions while you browse</translation>
 <translation id="1705567146636171298">Update Brave</translation>
 <translation id="5499063270485366718">If an image doesn’t have a useful description, Brave will try to provide one for you. To create descriptions, images are sent to Brave.</translation>
 <translation id="1196733835766994012">Get the power of AI when you use the Brave app on your <ph name="DEVICE_TYPE"/></translation>
@@ -623,6 +641,7 @@ New bookmarks can't be saved in your account until you delete some. If you sign 
 <translation id="5020151688261063547">Ask anything, right where you are, with Gemini in Brave</translation>
 <translation id="3625983487600668413">Keep Brave in your Dock to get to it quickly at any time</translation>
 <translation id="5755581833598928580">Use Brave any time that you click links in messages, documents and other apps</translation>
+<translation id="2503604114553969437">Brave Search in Brave</translation>
 <translation id="7216228761061470870">When you use image search on desktop, the page title, URL and content, including PDFs, are sent to the server</translation>
 <translation id="5516268345616100622">Task Manager - Brave</translation>
 <translation id="4366259698872849085">Ask about content outside of Brave, like other apps or files</translation>
@@ -630,7 +649,6 @@ New bookmarks can't be saved in your account until you delete some. If you sign 
 <translation id="1871621397473741084">Begin browsing instantly: Brave can now launch when Windows starts.</translation>
 <translation id="7274695763216404502">Pinned! Use image search again from the toolbar</translation>
 <translation id="7288567540154601580">Tabs and extensions</translation>
-<translation id="7892133827991119196">From the 'Brave Search panel' button on the toolbar, you can reopen Brave Search panel to ask questions while you browse</translation>
 <translation id="5468053269968670855">{NUM_EXTENSIONS,plural, =1{Brave recommends that you remove it}other{Brave recommends that you remove them}}</translation>
 <translation id="4600669988724328687">To share system audio, open System Settings and allow 'System audio recording only' for Brave. You'll then need to restart Brave.</translation>
 <translation id="7299899569525778554">Search from desktop</translation>
@@ -644,7 +662,6 @@ Brave is unable to recover your settings.</translation>
 <translation id="5380963249588143069">Your system administrator has configured Brave to open <ph name="ALTERNATIVE_BROWSER_NAME"/> to access <ph name="TARGET_URL_HOSTNAME"/>.</translation>
 <translation id="7352651011704765696">Something went wrong</translation>
 <translation id="6085660187823915017">To get future Brave updates, you'll need macOS 13 or later. This computer is using macOS 12.</translation>
-<translation id="7736294490148484313">You can reopen Brave Search side panel to ask questions while you browse</translation>
 <translation id="2865744782251083875">You haven't visited recently. Brave removed <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>.</translation>
 <translation id="3871306442916198768">Show Gemini in Brave in system tray</translation>
 <translation id="7401687852903179959">Search this video with image search</translation>
@@ -662,10 +679,14 @@ Brave is unable to recover your settings.</translation>
 <translation id="2619516027171717873">Cannot install the same Brave version that is currently running. Please close Brave and try again.</translation>
 <translation id="6607863494375614497">Reminder: The best of Brave in your pocket</translation>
 <translation id="5337027666828618338">Sites will probably work as expected. You'll be signed out of most sites when you close all Brave windows, except your Brave sync chain if you're signed in to Brave.</translation>
+<translation id="7527373353833064142">You can reopen Search panel to ask questions while you browse</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave will relaunch in 1 minute}other{Brave will relaunch in # minutes}}</translation>
 <translation id="552342471964912391">To protect your data, let Brave remove permissions from sites that you haven't visited recently.</translation>
+<translation id="8534284064495617696">Reopen Search in Brave</translation>
 <translation id="3826701455067637694">Launch Brave automatically to begin browsing instantly.</translation>
 <translation id="7583399374488819119"><ph name="COMPANY_NAME"/> installer</translation>
+<translation id="7583487342282700781">New icon, same shortcut: Click to ask questions as you browse with Search side panel.</translation>
+<translation id="7603292664535326725">Success! You can now easily ask questions as you browse with Search side panel</translation>
 <translation id="3293668930608086049">Brave is using your camera and microphone.</translation>
 <translation id="2827121003398607864">Brave just got better</translation>
 <translation id="3071313329776323836">You now have more features available in Brave</translation>
@@ -686,8 +707,6 @@ Brave is unable to recover your settings.</translation>
 <translation id="4976450819672499783">Set Brave as default and pin it to taskbar</translation>
 <translation id="1978509466033734608">Make Brave faster</translation>
 <translation id="8607348724092473027"><ph name="PAGE_TITLE"/> – Brave Origin Canary</translation>
-<translation id="7580050617050789361">Close Brave Search in side panel</translation>
-<translation id="7400606738145418883">New icon, same shortcut: Click to ask questions as you browse with Brave Search panel.</translation>
 <translation id="2684504034454188774">Make it harder for people with access to your Internet traffic to see which sites you visit. Brave uses a secure connection to look up a site's IP address in the DNS (Domain Name System).</translation>
 <translation id="7810005234485217901">You can pin image search for easy access</translation>
 <translation id="4191642852677143100">Choose what to share with Brave</translation>
@@ -700,15 +719,18 @@ Brave is unable to recover your settings.</translation>
 <translation id="5545136190679883344">If you forgot your passphrase or want to change this setting, <ph name="BEGIN_LINK"/>delete the Brave data in your account<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Quickly open Gemini in Brave whenever you need it</translation>
 <translation id="5687542525349822727">Set Brave as your default</translation>
-<translation id="9167317264877343570">Reopen Brave Search in side panel</translation>
+<translation id="789179266956577884">Search side panel</translation>
 <translation id="6396151137840491551">Brave upgrades insecure connections to HTTPS automatically when possible</translation>
 <translation id="2925193881330501265">You were signed in to Brave as <ph name="USER_EMAIL_ADDRESS"/>. Please use the same account to sign in again.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> is already signed in. To keep your browsing separate, sign in to Brave in your own profile as <ph name="USER_EMAIL_ADDRESS"/>. You’ll also get your bookmarks and more on all your devices.</translation>
+<translation id="7947655529129620297">You can pin Search in side panel to ask questions as you browse</translation>
 <translation id="6915252145142862992">This is a secondary installation of Brave, and cannot be made your default browser.</translation>
 <translation id="7766756101194440006">Get the best of Brave with the Brave app on your <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Browser</translation>
+<translation id="8008233848513969696">Close Search side panel</translation>
 <translation id="8010081455002666927">Auto-detect</translation>
 <translation id="7685904775439037072">Once Brave has access, websites will be able to ask you for access.</translation>
+<translation id="8014387184082426885">Success! You can now easily ask questions as you browse with Search panel</translation>
 <translation id="3230755314472063687">Pin Brave to your taskbar to get to it quickly at any time</translation>
 <translation id="80471789339884597">Thanks for installing. You must restart all your browsers before using <ph name="BUNDLE_NAME"/>.</translation>
 <translation id="8054112667659782652">Always show image search shortcut</translation>
@@ -724,12 +746,12 @@ Brave is unable to recover your settings.</translation>
 <translation id="4449306641116952869">Make Brave yours</translation>
 <translation id="5334309298019785904">Chrome OS could not sync your data because sync is not available for your domain.</translation>
 <translation id="813913629614996137">Initialising...</translation>
+<translation id="7261206269142629538">You can pin Search in Brave to ask questions as you browse</translation>
 <translation id="5775051495647233404">Open Gemini in Brave with a keyboard shortcut.</translation>
 <translation id="1081849497974110565">Brave additional terms of service</translation>
 <translation id="9067428552314418522">This file is dangerous, so Brave has blocked it.</translation>
 <translation id="8177472873527554730">Can't find content in page</translation>
 <translation id="6219250889396046657">Enter your passphrase to use and save Brave data in your account, <ph name="USER_EMAIL"/></translation>
-<translation id="912225951896594871">Brave Search panel</translation>
 <translation id="820759916613250543">Search this image with image search</translation>
 <translation id="8221491193165283816">You usually block notifications. To let this site notify you, click here.</translation>
 <translation id="8377926237617998195">To use your camera, give Brave access in <ph name="BEGIN_LINK"/>system settings<ph name="END_LINK"/></translation>
@@ -744,7 +766,6 @@ Brave is unable to recover your settings.</translation>
 <translation id="4470171586042711152">QR code to sign in to Brave as <ph name="USER_NAME"/></translation>
 <translation id="8313851650939857356">Startup error: <ph name="STARTUP_ERROR"/>.</translation>
 <translation id="6098476632210317894">Your organisation closes Brave when it isn't used for <ph name="TIMEOUT_DURATION"/>.</translation>
-<translation id="4476125605937770850">Success! You can now easily ask questions as you browse with Brave Search panel</translation>
 <translation id="8321888067342493336">Save as image</translation>
 <translation id="2591326305549412656"><ph name="USER_EMAIL_ADDRESS"/> was previously using Brave</translation>
 <translation id="6771602601399828881">Enable skills in Brave</translation>
@@ -752,12 +773,11 @@ Brave is unable to recover your settings.</translation>
 <translation id="2569754604093464025">To get future Brave updates, you'll need Windows 10 or later. This computer is using Windows 8.</translation>
 <translation id="8362914115861174987">Translate to</translation>
 <translation id="8367705492654390392">Ask anything</translation>
+<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> The Brave Authors. All rights reserved.</translation>
 <translation id="7296197595428914424">To get your passwords and more on all your devices, sign in to Brave. This password will be saved in your Brave sync chain after you sign in.</translation>
 <translation id="9098234372282930719">You'll then need to restart Brave.</translation>
-<translation id="2790916299775928255">Brave Search side panel</translation>
 <translation id="1327729221471951979">Brave recommends that you remove it. <ph name="BEGIN_LINK"/>Learn more about supported extensions<ph name="END_LINK"/></translation>
 <translation id="8577108764439626300">This extension was unpublished by its developer and might be unsafe. Remove it from Brave so that it can no longer see and change your data on sites that you visit, including your personal info.</translation>
-<translation id="3585092488454683150">From the 'Brave Search in side panel' button on the toolbar, you can reopen Brave Search in side panel to ask questions while you browse</translation>
 <translation id="4234753748520037091">Brave needs to verify that it's you before some data can be saved in your Brave sync chain and used on all your devices. If you sign out now, this data will be deleted.</translation>
 <translation id="5337999052834672687">{0,plural, =1{Relaunch Brave within a day}other{Relaunch Brave within # days}}</translation>
 <translation id="8438543370129609977">When you use image search, the page title, URL and content, including PDFs, are sent to the server. <ph name="LEARN_MORE"/></translation>
@@ -765,27 +785,23 @@ Brave is unable to recover your settings.</translation>
 <translation id="6914496861676471566">The installer archive is corrupted or invalid. Please download Brave again.</translation>
 <translation id="6431861494713261006">Optional: Help improve Chrome OS features and performance by automatically sending diagnostic and usage data to Brave.</translation>
 <translation id="8691137711639873980">To use and save Brave data in your Brave sync chain, verify that it's you.</translation>
+<translation id="623223661468907392">Relaunch Brave to switch</translation>
 <translation id="3251012123600267109">Shows prompts to sign in to Brave</translation>
 <translation id="2097604701283463988">Brave is Out of Date</translation>
 <translation id="6080203201796279095">Thanks for choosing Brave as your default browser!</translation>
-<translation id="7677806737418964156">Reopen Brave Search side panel</translation>
 <translation id="871233388178581868">Brave can check your passwords when you save them</translation>
 <translation id="8525579356836940628">Installation stopped</translation>
 <translation id="909104880763805392">Take your passwords, tabs and more on the go with the Brave app on your <ph name="DEVICE_TYPE"/></translation>
 <translation id="8555465886620020932">Service error: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Some Brave features and extensions come with shortcuts. You can choose to turn them back on.</translation>
 <translation id="8556420416730706394">You can pin image search for easy access; click the Pin button at the top of the side panel</translation>
-<translation id="4217246192410813907">Success! You can now easily ask questions as you browse with Brave Search in side panel</translation>
 <translation id="856656450041460113">Search language list</translation>
-<translation id="9155507251055730572">You can pin Brave Search panel to ask questions as you browse</translation>
 <translation id="839677568225616901">Multiple organisations manage Brave</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> The Brave Authors. All rights reserved.</translation>
-<translation id="2780543994625123896">Reopen Brave Search AI Mode</translation>
 <translation id="3052349005266761501">Launching Brave...</translation>
 <translation id="8624541899164515475">Settings, opens in new tab.</translation>
+<translation id="8647316383949836607">Success! You can now easily ask questions as you browse with Search in side panel</translation>
 <translation id="5128665650717824082">Brave for testing cannot be made your default browser.</translation>
 <translation id="3053208669360972929">Search with Brave from anywhere</translation>
-<translation id="897895272597281424">The 'Brave Search in side panel' button on the toolbar has a new icon. Click it to ask questions as you browse with Brave Search in side panel.</translation>
 <translation id="2433912322225810055">It also controls what page is shown when you start Brave or search from the Omnibox.</translation>
 <translation id="8789425457808164956">To send this tab to another device, sign in to Brave there</translation>
 <translation id="4100716194836114130">This is your Brave</translation>
@@ -804,9 +820,10 @@ Brave is unable to recover your settings.</translation>
 <translation id="7289323009146924152">Add Brave profile</translation>
 <translation id="2922281028449999368">ChromeOS could not save Brave data in your Brave sync chain due to an error signing in</translation>
 <translation id="1150745254876977823">Your organisation requires you to sign in to Brave</translation>
-<translation id="4629069867170579958">New icon, same shortcut: Click to ask questions as you browse with Brave Search in side panel.</translation>
 <translation id="6845099034750798397">Brave requires Windows 10 version 1809 or higher.</translation>
 <translation id="8285294305439559616">Brave is trying to show passwords. Type your Windows password to allow this.</translation>
+<translation id="8910309838319708610">Success! You can now easily ask questions as you browse with Search AI Mode</translation>
+<translation id="3439207057732627225">This managed browser can use a Gemini assistant set up for work by <ph name="DOMAIN"/>. It can find info and provide answers grounded in the organisation's files and approved services. Using it with a personal profile may not be recommended. Chat history won't carry over. Switching requires relaunching Brave.</translation>
 <translation id="4684884244620579559">Brave is no longer your default browser. Make Brave the default browser?</translation>
 <translation id="6389268239133412586">Can't update Brave</translation>
 <translation id="8944232836376404813">This action will:
@@ -833,8 +850,6 @@ Brave is unable to recover your settings.</translation>
 <translation id="8965179855019347124">Use Brave's best AI tools with the Brave app on your phone</translation>
 <translation id="7591043002129819267">To get your passwords and more from <ph name="DEVICE"/>, sign in to Brave</translation>
 <translation id="9049928023195059068">Sign in to Brave when you sign in to other Brave services</translation>
-<translation id="4548206306913630058">Success! You can now easily ask questions as you browse with Brave Search AI Mode</translation>
-<translation id="8262226452007282554">New icon, same shortcut: Click to ask questions as you browse with Brave Search in Brave.</translation>
 <translation id="4561046754724442504">Brave was automatically closed</translation>
 <translation id="5173820533850252773">Brave is out of date</translation>
 <translation id="310518206836658214">{0,plural, =1{Brave will relaunch in an hour}other{Brave will relaunch in # hours}}</translation>
@@ -847,6 +862,7 @@ Brave is unable to recover your settings.</translation>
 <translation id="9148058034647219655">Exit</translation>
 <translation id="2792073155252170448">Continue where you left off: Brave can restore your tabs every time you restart. To turn this on, go to</translation>
 <translation id="2444257125841652328">Your system administrator has configured Brave to open an alternative browser to access <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Success! You can now easily ask questions as you browse with Search in Brave</translation>
 <translation id="7902365066753170041">Relaunch to update &amp;Brave</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Make Brave your own</translation>

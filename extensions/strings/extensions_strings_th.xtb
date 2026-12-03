@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">เปิดใช้งานแอปพลิเคชัน</translation>
 <translation id="2350172092385603347">ใช้การแปลภาษาท้องถิ่นแล้ว แต่ไม่ได้ระบุ default_locale ในมานิเฟสต์</translation>
 <translation id="2576842806987913196">มีไฟล์ CRX ที่มีชื่อนี้อยู่แล้ว</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">เปิดการใช้งานอีกครั้ง</translation>
 <translation id="2743583586211388067">การเข้าถึงส่วนขยายนี้ถูกบล็อกภายใต้นโยบายความเสี่ยงของส่วนขยายขององค์กร</translation>
 <translation id="2766161002040448006">ถามผู้ปกครอง</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">เปิดใช้ส่วนขยาย</translation>
 <translation id="93766956588638423">ซ่อมส่วนขยาย</translation>
 <translation id="941543339607623937">คีย์ส่วนตัวไม่ถูกต้อง</translation>
+<translation id="8808478386290700967">เว็บสโตร์</translation>
 </translationbundle>

@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">タブを下に移動</translation>
 <translation id="1670942869417022142">音声ミュート中</translation>
 <translation id="1697284962337958118">追加先</translation>
-<translation id="1713541401465507417">すべてのタブとグループを閉じる</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> 個のタブグループが使用できなくなりました}other{<ph name="TAB_GROUPS_COUNT_MANY"/> 個のタブグループが使用できなくなりました}}</translation>
 <translation id="1759122978835002237">タブグループを上に移動</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>詳細<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> 個のタブを折りたたみます。}other{タブグループの <ph name="TABS_COUNT_MANY"/> 個のタブを折りたたみます。}}</translation>
 <translation id="2569352796411618312">提案: しばらく使用していないタブが <ph name="NUMBER_OF_TABS"/> 個あります。これらのタブを閉じますか？</translation>
 <translation id="257674075312929031">グループ化</translation>
-<translation id="2628148780487543078">固定タブも閉じる</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{タブグループ（タブの数: <ph name="TABS_COUNT_ONE"/>、色: <ph name="COLOR_NAME"/>）を復元して開きます。}other{タブグループ（タブの数: <ph name="TABS_COUNT_MANY"/>、色: <ph name="COLOR_NAME"/>）を復元して開きます。}}</translation>
 <translation id="2662028055331606429"><ph name="CURRENT_RATING"/> / <ph name="RATING_BASELINE"/> の評価</translation>
 <translation id="266935134738038806">サイトを見る</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{選択した <ph name="TABS_COUNT_ONE"/> 個のタブをグループに追加}other{選択した <ph name="TABS_COUNT_MANY"/> 個のタブをグループに追加}}</translation>
 <translation id="4861611890274104875">カードを閉じます。</translation>
 <translation id="4861953997778766866">共有タブグループは誰でも変更できます</translation>
-<translation id="4870911314065352661">タブをすべて閉じますか？</translation>
 <translation id="4871719318659334896">グループを閉じる</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{<ph name="TITLE_OF_GROUP"/> タブグループ（タブの数: <ph name="TABS_COUNT_ONE"/>、色: <ph name="COLOR_NAME"/>）を復元して開きます。}other{<ph name="TITLE_OF_GROUP"/> タブグループ（タブの数: <ph name="TABS_COUNT_MANY"/>、色: <ph name="COLOR_NAME"/>）を復元して開きます。}}</translation>
 <translation id="4881695831933465202">開く</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{<ph name="NUM_MONTHS_ONE"/> か月前に作成}other{<ph name="NUM_MONTHS_MANY"/> か月前に作成}}</translation>
 <translation id="8813708480179818649">グループからタブを削除</translation>
 <translation id="8820741577754260431">タブで値下げ情報を確認します</translation>
-<translation id="8887921976452567404">閉じたタブとグループは、[最近使ったタブ] と [タブグループ] で再度開くことができます。</translation>
 <translation id="8915916167043355778">すべて閉じる</translation>
 <translation id="9090098097337832354">このショップに関する情報は非表示になっています</translation>
 <translation id="9114502155681725011">タブグループ <ph name="TITLE_OF_GROUP"/>、色 <ph name="COLOR_NAME"/> のタブグループ操作メニューを開く</translation>
