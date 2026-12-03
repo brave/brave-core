@@ -193,6 +193,7 @@ source_set("unit_tests") {
     "//components/page_info/core",
     "//components/passage_embeddings/core",
     "//components/password_manager/core/browser/features:password_features",
+    "//components/password_manager/core/common/remote_actor:features",
     "//components/performance_manager",
     "//components/permissions",
     "//components/personal_context/core:features",
