@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">Mover la pestaña hacia abajo</translation>
 <translation id="1670942869417022142">Audio silenciado</translation>
 <translation id="1697284962337958118">Agregar a</translation>
-<translation id="1713541401465507417">Cerrar todos los grupos y las pestañas</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> grupo de pestañas ya no está disponible}other{<ph name="TAB_GROUPS_COUNT_MANY"/> grupos de pestañas ya no están disponibles}}</translation>
 <translation id="1759122978835002237">Mover el grupo de pestañas hacia arriba</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Más información<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{Contraer <ph name="TABS_COUNT_ONE"/> pestaña}other{Contraer el grupo de pestañas, el cual tiene <ph name="TABS_COUNT_MANY"/> pestañas}}</translation>
 <translation id="2569352796411618312">Sugerencia: Últimamente no usaste <ph name="NUMBER_OF_TABS"/> de tus pestañas. ¿Quieres cerrarlas?</translation>
 <translation id="257674075312929031">Agrupar</translation>
-<translation id="2628148780487543078">Cerrar también las pestañas fijas</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{Restablecer y abrir el grupo de pestañas con <ph name="TABS_COUNT_ONE"/> pestaña, en color <ph name="COLOR_NAME"/>.}other{Restablecer y abrir el grupo de pestañas con <ph name="TABS_COUNT_MANY"/> pestañas, en color <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="2662028055331606429">Calificación: <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">Visitar sitio</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Agregar <ph name="TABS_COUNT_ONE"/> pestaña seleccionada al grupo}other{Agregar <ph name="TABS_COUNT_MANY"/> pestañas seleccionadas al grupo}}</translation>
 <translation id="4861611890274104875">Ignorar la tarjeta.</translation>
 <translation id="4861953997778766866">Todos los usuarios pueden hacer cambios en tus grupos de pestañas compartidos</translation>
-<translation id="4870911314065352661">¿Deseas cerrar todas las pestañas?</translation>
 <translation id="4871719318659334896">Cerrar grupo</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Restablecer y abrir el grupo de pestañas <ph name="TITLE_OF_GROUP"/> con <ph name="TABS_COUNT_ONE"/> pestaña, en color <ph name="COLOR_NAME"/>.}other{Restablecer y abrir el grupo de pestañas <ph name="TITLE_OF_GROUP"/> con <ph name="TABS_COUNT_MANY"/> pestañas, en color <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="4881695831933465202">Abrir</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Se creó hace <ph name="NUM_MONTHS_ONE"/> mes}other{Se creó hace <ph name="NUM_MONTHS_MANY"/> meses}}</translation>
 <translation id="8813708480179818649">Quitar pestaña del grupo</translation>
 <translation id="8820741577754260431">Visualiza los descuentos en las pestañas.</translation>
-<translation id="8887921976452567404">Puedes volver a abrir las pestañas y los grupos cerrados desde las secciones Pestañas recientes y Grupos de pestañas.</translation>
 <translation id="8915916167043355778">Cerrar</translation>
 <translation id="9090098097337832354">La hoja de información sobre esta tienda está cerrada</translation>
 <translation id="9114502155681725011">Abrir el menú de acciones del grupo de pestañas <ph name="TITLE_OF_GROUP"/>, de color <ph name="COLOR_NAME"/>.</translation>

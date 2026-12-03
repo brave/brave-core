@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Activați aplicația</translation>
 <translation id="2350172092385603347">A fost utilizată localizarea, dar nu s-a specificat default_locale în manifest.</translation>
 <translation id="2576842806987913196">Există deja un fișier CRX cu acest nume.</translation>
-<translation id="8808478386290700967">Magazinul web Brave</translation>
 <translation id="2678063897982469759">Reactivează</translation>
 <translation id="2743583586211388067">Accesul la această extensie este blocat conform politicii organizației privind riscurile extensiilor.</translation>
 <translation id="2766161002040448006">Cere unui părinte</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Activează extensia</translation>
 <translation id="93766956588638423">Repară extensia</translation>
 <translation id="941543339607623937">Cheie privată nevalidă.</translation>
+<translation id="8808478386290700967">Magazin Web</translation>
 </translationbundle>

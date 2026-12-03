@@ -38,6 +38,7 @@
 <translation id="1142732900304639782">Neponúkať preklad týchto webov</translation>
 <translation id="1143193470214071120">Zavrite okno alebo spravujte okná</translation>
 <translation id="1143486892058798649">Uložiť odkaz ako…</translation>
+<translation id="738393714577080438">Ukladajte si heslá v Brave</translation>
 <translation id="1149725087019908252">Kontrolujte sa <ph name="FILE_NAME"/></translation>
 <translation id="7083341910267693582">Aplikácia <ph name="APP_NAME"/> sa otvorí v Brave. Pokračovaním vyjadrujete súhlas so <ph name="BEGIN_LINK1"/>zmluvnými podmienkami spoločnosti Brave<ph name="END_LINK1"/> a <ph name="BEGIN_LINK2"/>dodatočnými zmluvnými podmienkami prehliadača Brave a systému Brave OS<ph name="END_LINK2"/>.</translation>
 <translation id="7443574521624544928">V Správcovi hesiel Brave nemáte uložené žiadne heslá.</translation>
@@ -125,6 +126,7 @@
 <translation id="1460751212339734034">Šetrite čas, píšte menej</translation>
 <translation id="146522654774760805">Heslá a automatické dopĺňanie</translation>
 <translation id="5598889255595678761">Vyberte jazyk Chromu</translation>
+<translation id="1473344277210704336">Gemini a vaše nevyhnutnosti na novom dolnom paneli s nástrojmi</translation>
 <translation id="1477626028522505441">Súbor <ph name="FILE_NAME"/> sa nepodarilo stiahnuť z dôvodu problémov so serverom.</translation>
 <translation id="147982357559798527">Zmenené</translation>
 <translation id="5970766554644855317">Časť vašej histórie sa tu nemusí zobraziť. Ak si chcete pozrieť celú históriu Chromu, otvorte ju.</translation>
@@ -161,6 +163,7 @@
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, karta na zdieľanie</translation>
 <translation id="1601378265092360672">Dáta prehliadania zahŕňajú históriu prehliadania, súbory cookie a ďalšie dáta webov, obrázky a súbory vo vyrovnávacej pamäti a otvorené karty</translation>
 <translation id="1851107663393500801">Keď je toto nastavenie zapnuté, údaje používate a ukladáte vo svojom účte Brave. Keď je vypnuté, údaje sa ukladajú iba do tohto zariadenia.</translation>
+<translation id="7206159703314941733">Víta vás Brave, najbezpečnejší prehliadač na svete</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Odstrániť 1 vybranú položku}few{Odstrániť # vybrané položky}many{Odstrániť # vybranej položky}other{Odstrániť # vybraných položiek}}</translation>
 <translation id="1639239467298939599">Načítava sa</translation>
 <translation id="1641113438599504367">Bezpečné prehliadanie</translation>
@@ -182,6 +185,7 @@
 <translation id="1749561566933687563">Synchronizujte svoje záložky</translation>
 <translation id="12433225238423439">Naďalej používajte heslá vo svojom účte Brave</translation>
 <translation id="1753744496844366747">Aa</translation>
+<translation id="1760139219747062315">Obnoviť okno <ph name="TITLE_OF_WINDOW"/>.</translation>
 <translation id="1760873718737761808">{FILE_COUNT,plural, =1{Stránky, 1 stránka v zozname}few{Stránky, # stránky v zozname}many{Pages, # pages in list}other{Stránky, # stránok v zozname}}</translation>
 <translation id="9142246815232811613">Informácie o vašom používaní Chromu sa odosielajú Googlu, avšak nie sú s vami spojené.\n\nV prípade pádov Chromu môžu podrobnosti o nich obsahovať určité osobné údaje.\n\nAk budete synchronizovať históriu do svojho účtu Brave, môžu metriky zahŕňať aj informácie o webových adresách, ktoré navštevujete.</translation>
 <translation id="1778457539567749232">Označiť ako neprečítané</translation>
@@ -197,6 +201,7 @@
 <translation id="1807709131360304325">Otvorenie nového okna</translation>
 <translation id="1812027881030482584"><ph name="SITE_ETLD_PLUS_ONE"/> nemôže ďalej používať poskytovateľa <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="1815975907734103433"><ph name="TAB_TITLE"/>, karta s nahrávaním</translation>
+<translation id="1817594121551034302">Skratka panela s adresou</translation>
 <translation id="1820408774134375111">Dolný hárok prihlásenia</translation>
 <translation id="1824902652744048041">Klepnite na Odstrániť dáta prehliadania</translation>
 <translation id="1829244130665387512">Nájsť na stránke</translation>
@@ -289,6 +294,7 @@
 <translation id="2190355936436201913">(prázdne)</translation>
 <translation id="219283042927675668">Karty v skupine</translation>
 <translation id="2194856509914051091">Čo je potrebné zohľadniť</translation>
+<translation id="3842811252050200766">Získajte najsilnejšie zabezpečenie Chromu</translation>
 <translation id="2196695604589508993">Otvoriť históriu</translation>
 <translation id="2205701497928406883"><ph name="TAB_TITLE"/>, pripnutá karta na zdieľanie</translation>
 <translation id="22091350895006575">Pridať používateľské meno</translation>
@@ -327,6 +333,7 @@
 <translation id="2332515770639153015">Zlepšené bezpečné prehliadanie je zapnuté</translation>
 <translation id="233375395665273385">Odstrániť a odhlásiť</translation>
 <translation id="1241732115914452718">Zabezpečenie Chromu využívajúce umelú inteligenciu pomáha pri vašej ochrane pred internetovými hrozbami, aby ste mohli pri prehliadaní postupovať s istotou</translation>
+<translation id="2335758110242123814">Otvoriť skupinu</translation>
 <translation id="2341410551640223969"><ph name="WEBAPK_NAME"/> sa nepodarilo nainštalovať.</translation>
 <translation id="3587672679800759167">Celkové dáta využívané Chromom vrátane účtov, záložiek a uložených nastavení</translation>
 <translation id="2354001756790975382">Ostatné</translation>
@@ -378,7 +385,6 @@
 <translation id="2532336938189706096">Webové zobrazenie</translation>
 <translation id="2535807170289627159">Všetky karty</translation>
 <translation id="2536728043171574184">Zobrazuje sa offline kópia tejto stránky</translation>
-<translation id="2537574774089209541">Niektoré nástroje boli presunuté, aby ste mali počas prehliadania jednoduchý prístup ku Gemini</translation>
 <translation id="2539002604555291451">Bezpätkové</translation>
 <translation id="2542548955756682219"><ph name="TAB_TITLE"/>, karta</translation>
 <translation id="2546283357679194313">Súbory cookie a dáta webov</translation>
@@ -407,7 +413,6 @@
 <translation id="2650348088770008516">Vysvetlenie sprievodcu ochranou súkromia je zavreté</translation>
 <translation id="2650751991977523696">Stiahnuť súbor znova?</translation>
 <translation id="265156376773362237">Štandardné prednačítavanie</translation>
-<translation id="2651797114528729973">Gemini a vaše nevyhnutnosti na novom paneli s nástrojmi</translation>
 <translation id="2656405586795711023">Webové aplikácie</translation>
 <translation id="2664252182805397291">Zobraziť weby</translation>
 <translation id="2666092431469916601">Vrch</translation>
@@ -645,6 +650,7 @@
 <translation id="2064782115955508856">{BOOKMARKS_COUNT,plural, =1{1 záložka je uložená iba v tomto zariadení. Ak ju chcete používať v ďalších zariadeniach, uložte si ju v účte Brave.}few{# záložky sú uložené iba v tomto zariadení. Ak ich chcete používať v ďalších zariadeniach, uložte si ich v účte Brave.}many{# bookmarks are saved only to this device. To use them on your other devices, save them in your Brave sync chain.}other{# záložiek je uložených iba v tomto zariadení. Ak ich chcete používať v ďalších zariadeniach, uložte si ich v účte Brave.}}</translation>
 <translation id="3692944402865947621">Súbor <ph name="FILE_NAME"/> sa nepodarilo stiahnuť, pretože umiestnenie úložiska nie je k dispozícii.</translation>
 <translation id="3699022356773522638">Chcete súbor stiahnuť?</translation>
+<translation id="3701167022068948696">Opraviť</translation>
 <translation id="3701515417135397388">Upozorniť, keď bolo heslo prezradené v rámci porušenia ochrany údajov</translation>
 <translation id="3703166520839776970">Ak sa tento problém opakuje, získajte ďalšie informácie od poskytovateľa <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> výberom možnosti Ďalšie podrobnosti nižšie.</translation>
 <translation id="3708100450779900829">Keď je zariadenie zložené, môžete vybrať nejakú možnosť alebo pridržaním panela s adresou zmeniť pozíciu</translation>
@@ -792,6 +798,7 @@
 <translation id="6553929648301062677">Vaša organizácia <ph name="MANAGED_DOMAIN"/> spravuje účet, do ktorého sa prihlasujete, a spôsob, akým sa dá Brave používať. Váš správca môže nastaviť alebo obmedziť určité funkcie.</translation>
 <translation id="4285498937028063278">Odopnúť</translation>
 <translation id="4285846616383034558">Súbory cookie, vyrovnávacia pamäť a ďalšie dáta webov</translation>
+<translation id="1221676301856788957">Vybraný vyhľadávač sa bude v Brave používať ako predvolený</translation>
 <translation id="4291407919474070700"><ph name="BEGIN_LINK"/>Zapnite zámku obrazovky v nastaveniach Androidu<ph name="END_LINK"/></translation>
 <translation id="4293154608148215505">váš telefón</translation>
 <translation id="6832281010376434074">Vaše rozšírenia sú uložené vo vašom účte Brave, ale všetky údaje, ktoré uložili iba v tomto zariadení, môžu byť odstránené</translation>
@@ -819,6 +826,7 @@
 <translation id="4374192654218566997">\n\nZ tohto zariadenia môžete odstrániť aj tieto údaje:</translation>
 <translation id="4378154925671717803">Telefón</translation>
 <translation id="4380055775103003110">Ak sa tento problém opakuje, môžete skúsiť ďalšie spôsoby, ako pokračovať na webe <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
+<translation id="4381351546374507910">Prihláste sa, aby ste mali vo všetkých svojich zariadeniach k dispozícii svoje záložky, heslá a informácie automatického dopĺňania.</translation>
 <translation id="4384468725000734951">Na vyhľadávanie sa používa Sogou</translation>
 <translation id="4387647248986092471">Vytvoriť zámku profilu auta</translation>
 <translation id="4387817230000841154">Otvorenie stiahnutých súborov</translation>
@@ -862,6 +870,7 @@ Váš účet Brave môže mať na adrese <ph name="BEGIN_LINK"/>myactivity.googl
 <translation id="4537137366307982887">Prihlásenie na odber upozornení na tipy je otvorené na celú výšku</translation>
 <translation id="4537987892902330164">Zostali ste prihlásený/-á ako <ph name="NAME_OR_EMAIL"/>.</translation>
 <translation id="4558311620361989323">Skratky pre webové stránky</translation>
+<translation id="4558547432122102499"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Členstvo <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="4572422548854449519">Prihlásenie do spravovaného účtu</translation>
 <translation id="4577115723294378384">Zoradiť od A po Z</translation>
 <translation id="4578289292431526768">Začať</translation>
@@ -869,6 +878,7 @@ Váš účet Brave môže mať na adrese <ph name="BEGIN_LINK"/>myactivity.googl
 <translation id="4585751637295612750">Otvorte novú kartu a pridajte tak dopyt do otázky</translation>
 <translation id="4585793705637313973">Úprava stránky</translation>
 <translation id="4587589328781138893">Weby</translation>
+<translation id="248909535888660225">Brave má nový dolný panel s nástrojmi vytvorený s dôrazom na pohodlie. V <ph name="BEGIN_LINK"/>nastaveniach<ph name="END_LINK"/> sa kedykoľvek môžete prepnúť späť.</translation>
 <translation id="4594952190837476234">Táto offline stránka je z <ph name="CREATION_TIME"/> a líši sa od online verzie.</translation>
 <translation id="4595237294768457124">Otvorte stránku na novej karte</translation>
 <translation id="4595276580892809760">Priložiť obrázky z galérie</translation>
@@ -939,6 +949,7 @@ Váš účet Brave môže mať na adrese <ph name="BEGIN_LINK"/>myactivity.googl
 <translation id="4822710610088666676">Skupina kariet <ph name="TAB_GROUP_TITLE"/> bola zavretá a uložená</translation>
 <translation id="2593289874938379417">Brave nemá prístup k požadovanému zdroju.</translation>
 <translation id="483742037940503070">{TAB_COUNT,plural, =1{Obnovte skupinu kariet s <ph name="TAB_COUNT_ONE"/> kartou vo farbe <ph name="COLOR_NAME"/> ako novú skupinu kariet na pozadí.}few{Obnovte skupinu kariet s <ph name="TAB_COUNT_MANY"/> kartami vo farbe <ph name="COLOR_NAME"/> ako novú skupinu kariet na pozadí.}many{Restore tab group of <ph name="TAB_COUNT_MANY"/> tabs, color <ph name="COLOR_NAME"/>, as a new background tab group.}other{Obnovte skupinu kariet s <ph name="TAB_COUNT_MANY"/> kartami vo farbe <ph name="COLOR_NAME"/> ako novú skupinu kariet na pozadí.}}</translation>
+<translation id="48431900345921167">Niektoré služby nie sú pre účet <ph name="ACCOUNT_EMAIL"/> k dispozícii</translation>
 <translation id="4849731766219625109">Použite svoj účet <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="4850886885716139402">Zobraziť</translation>
 <translation id="4860895144060829044">Volajte</translation>
@@ -995,6 +1006,7 @@ Váš účet Brave môže mať na adrese <ph name="BEGIN_LINK"/>myactivity.googl
 <translation id="5052017727857614804">{WINDOW_COUNT,plural, =1{Bolo vybrané <ph name="WINDOW_COUNT_ONE"/> okno}few{Boli vybrané <ph name="WINDOW_COUNT_NORMAL"/> okná}many{<ph name="WINDOW_COUNT_NORMAL"/> Windows Selected}other{Bolo vybraných <ph name="WINDOW_COUNT_NORMAL"/> okien}}</translation>
 <translation id="5058506215037547387">Zobraziť ukážku stránky</translation>
 <translation id="506254248375231072">Žiadne karty</translation>
+<translation id="5065494736868031814">Na paneli s nástrojmi</translation>
 <translation id="5075939510584558547">Uloženie bez šifrovania</translation>
 <translation id="5078638979202084724">Uložiť všetky karty ako záložky</translation>
 <translation id="6518666204737985156">Prihláste sa na tomto webe a v Brave, aby ste mali svoje záložky a ďalšie položky vo všetkých svojich zariadeniach</translation>
@@ -1002,6 +1014,7 @@ Váš účet Brave môže mať na adrese <ph name="BEGIN_LINK"/>myactivity.googl
 <translation id="5096775069898886423">V prípade webov, ktoré nepodporujú zabezpečené pripojenia, sa pred ich návštevou zobrazí upozornenie</translation>
 <translation id="510275257476243843">Zostáva: 1 h</translation>
 <translation id="1006701764546698765">Spravovať ďalšie údaje na Googli</translation>
+<translation id="5111326646107464148">Otvoriť skupinu v novom okne</translation>
 <translation id="5114895953710637392">Hárok filtrov aplikácií je zavretý.</translation>
 <translation id="5115811374190515607">do služby <ph name="PRODUCT_NAME"/></translation>
 <translation id="7143053178237996319">Brave môžete teraz kedykoľvek použiť klepnutím na odkazy v správach, dokumentoch a ďalších aplikáciách</translation>
@@ -1176,6 +1189,7 @@ Váš účet Brave môže mať na adrese <ph name="BEGIN_LINK"/>myactivity.googl
 <translation id="6538479075382111079">Automaticky odosiela štatistiky o používaní a správy o zlyhaní Googlu</translation>
 <translation id="5869522115854928033">Uložené heslá</translation>
 <translation id="5870416898561279542">Duplicitné karty a skupiny alebo tie, ktoré ste nepoužili <ph name="DAYS_INACTIVE"/> d., sa presunú sem<ph name="AUTODELETE_SECTION"/>. Môžete to kedykoľvek zmeniť v sekcii <ph name="DECLUTTER_SETTINGS_TITLE"/>.</translation>
+<translation id="5882488054564514114">Prihláste sa, aby ste mali svoje údaje k dispozícii vo všetkých svojich zariadeniach a mohli si prispôsobiť prostredie.</translation>
 <translation id="2496394743292988533">Upozornenia <ph name="SEPARATOR"/> Brave odstránil tieto povolenia, pretože tento web je nebezpečný</translation>
 <translation id="5895138241574237353">Reštartovať</translation>
 <translation id="5896944002928653773">Dolný hárok s vylúčením zodpovednosti o signáloch sledovaných podnikom je zavretý</translation>
@@ -1197,12 +1211,14 @@ Váš účet Brave môže mať na adrese <ph name="BEGIN_LINK"/>myactivity.googl
 <translation id="2373832261299530145"><ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> <ph name="SEPARATOR"/> Brave odstránil tieto povolenia, pretože ste daný web v poslednom čase nenavštívili</translation>
 <translation id="5995726099713306770">Chcete stránku znova stiahnuť?</translation>
 <translation id="6456271171669383967">Ponechať Brave</translation>
+<translation id="6000860861660592745">Výber bol uložený</translation>
 <translation id="6002122790816966947">Vaše zariadenia</translation>
 <translation id="6011308810877101166">Zlepšovať návrhy vyhľadávania</translation>
 <translation id="6013305291643746595">Zoraďuje sa od najstarších</translation>
 <translation id="296137235951584143">Upravte si Brave podľa seba</translation>
 <translation id="6023820583797130428">Ak sa chcete vrátiť, otvorte ponuku</translation>
 <translation id="6026538407078977628">Rozbaliť na celú obrazovku</translation>
+<translation id="6027619584715411062">Prihláste sa a používajte záložky, heslá a ďalší obsah vo všetkých svojich zariadeniach.</translation>
 <translation id="6039379616847168523">Prechod na ďalšiu kartu</translation>
 <translation id="6040143037577758943">Zavrieť</translation>
 <translation id="604124094241169006">Automatické</translation>
@@ -1222,6 +1238,7 @@ Váš účet Brave môže mať na adrese <ph name="BEGIN_LINK"/>myactivity.googl
 <translation id="4726571606794511368">Ak je Brave aj váš predvolený vyhľadávač, budú sa vám zobrazovať lepšie a kontextovo relevantnejšie návrhy</translation>
 <translation id="6104768972315313991">Vygenerovaný QR kód</translation>
 <translation id="610630277578876674">Rýchlo otvárajte odkazy v správach a viac</translation>
+<translation id="1938645193923819024">Na základe právneho predpisu vo vašom regióne si musíte vybrať vyhľadávač pre Brave</translation>
 <translation id="6112702117600201073">Obnovenie stránky</translation>
 <translation id="612221930823678863">Webová adresa so znakom <ph name="QUERY"/> namiesto dopytu</translation>
 <translation id="6122831415929794347">Chcete vypnúť Bezpečné prehliadanie?</translation>
@@ -1267,7 +1284,6 @@ Niektoré weby môžu napríklad na túto žiadosť reagovať tak, že vám zobr
 <translation id="6254139308321626268">Prezeráte si súbor PDF</translation>
 <translation id="725280687245147974">Pomocou nástrojov Chromu môžete bezpečne prehliadať a mať všetko pod kontrolou</translation>
 <translation id="6259107733340311168">Dolný hárok s vylúčením zodpovednosti o signáloch sledovaných podnikom je otvorený na celú výšku</translation>
-<translation id="6259539576554609209">To najdôležitejšie priamo na paneli s nástrojmi. V <ph name="BEGIN_LINK"/>nastaveniach<ph name="END_LINK"/> sa kedykoľvek môžete prepnúť späť.</translation>
 <translation id="6260260490042862943">Ovládanie webu</translation>
 <translation id="6264376385120300461">Napriek tomu stiahnuť</translation>
 <translation id="6264485186158353794">Späť do bezpečia</translation>
@@ -1363,6 +1379,7 @@ Niektoré weby môžu napríklad na túto žiadosť reagovať tak, že vám zobr
 <translation id="6573096386450695060">Vždy povoliť</translation>
 <translation id="1571495184426713852">K dispozícii je nová verzia prehliadača Brave</translation>
 <translation id="658099107946526506">Chráňte svoje anonymné prehliadanie kódom PIN, aby ste zabránili nežiaducemu prístupu</translation>
+<translation id="65829135876155327">Obdobie</translation>
 <translation id="6583199322650523874">Pridanie aktuálnej stránky medzi záložky</translation>
 <translation id="6588043302623806746">Používať zabezpečené DNS</translation>
 <translation id="6590471736817333463">Ušetrite až 60 % dát</translation>
@@ -1371,17 +1388,18 @@ Niektoré weby môžu napríklad na túto žiadosť reagovať tak, že vám zobr
 <translation id="2466982615210189224">Obrázky sa na zlepšovanie popisov pre vás odosielajú Googlu.</translation>
 <translation id="6602173570135186741">Automatické dopĺňanie a heslá</translation>
 <translation id="661266467055912436">Zvyšuje zabezpečenie na internete pre vás aj ostatných.</translation>
-<translation id="6615455863669487791">Ukázať</translation>
 <translation id="8127050479140582768">Ak chcete túto kartu odoslať do iného zariadenia, prihláste v oboch zariadeniach do Chromu</translation>
 <translation id="6627583120233659107">Upraviť priečinok</translation>
 <translation id="6636623428211296678">Preskúmajte ďalšie nastavenia nižšie alebo dokončite kontrolu</translation>
 <translation id="7939692063031538305">Na účely zlepšovania aplikácie odosiela Brave údaje o využití a pádoch Googlu. <ph name="BEGIN_UMA_LINK"/>Spravovať<ph name="END_UMA_LINK"/></translation>
+<translation id="6640259500074236510">To najdôležitejšie priamo na dolnom paneli s nástrojmi. V <ph name="BEGIN_LINK"/>nastaveniach<ph name="END_LINK"/> sa kedykoľvek môžete prepnúť späť.</translation>
 <translation id="6642299196749785472">Priložiť karty</translation>
 <translation id="7556503430569358637">Webové adresy, ktoré navštevujete, sa odosielajú Googlu, aby mohol vytvárať predpokladané dopyty webov, ktoré pravdepodobne navštívite</translation>
 <translation id="6648977384226967773">{CONTACT,plural, =1{<ph name="CONTACT_PREVIEW"/>\u2026 a <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> ďalší}few{<ph name="CONTACT_PREVIEW"/>\u2026 a <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> ďalšie}many{<ph name="CONTACT_PREVIEW"/>\u2026 a <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> ďalšieho}other{<ph name="CONTACT_PREVIEW"/>\u2026 a <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> ďalších}}</translation>
 <translation id="6659594942844771486">Karta</translation>
 <translation id="666731172850799929">Otvoriť v aplikácii <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Upozorňovať</translation>
+<translation id="6670742294143102726">Vyberte aspoň jednu kartu, ktorú chcete pridať do vyhľadávania</translation>
 <translation id="6671495933530132209">Kopírovať obrázok</translation>
 <translation id="6672697278890207089">Zadajte svoju prístupovú frázu</translation>
 <translation id="6675622031235530028">Pridržaním klávesov Ctrl + Q ukončíte</translation>
@@ -1505,6 +1523,7 @@ Niektoré weby môžu napríklad na túto žiadosť reagovať tak, že vám zobr
 <translation id="7119984597597798764">Zavrieť <ph name="INSTANCE_TITLE"/></translation>
 <translation id="721261350616678948">Prihlásiť sa do Chromu</translation>
 <translation id="7130633106249192408">Odstrániť dáta prehliadania z tohto zariadenia</translation>
+<translation id="7134511521562699550">Na paneli s adresou</translation>
 <translation id="7136694880210472378">Nastaviť ako predvolený</translation>
 <translation id="7136902389402789299">{NUM_SITES,plural, =1{Boli skontrolované povolenia pre 1 web}few{Boli skontrolované povolenia pre # weby}many{Permissions reviewed for # sites}other{Boli skontrolované povolenia pre # webov}}</translation>
 <translation id="7138678301420049075">Ostatné</translation>
@@ -1532,10 +1551,12 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="7190921792980745354">Chcete zablokovať používateľa <ph name="MEMBER_FULL_NAME"/>?</translation>
 <translation id="7191430249889272776">Karta je otvorená na pozadí.</translation>
 <translation id="7192397795254933433">{NUM_PASSWORDS,plural, =1{Mali by ste si ho okamžite zmeniť}few{Mali by ste ich okamžite zmeniť}many{You should change these now}other{Mali by ste ich okamžite zmeniť}}</translation>
+<translation id="7192569620455808130">{TAB_COUNT,plural, =1{Obnoviť okno s <ph name="TAB_COUNT_ONE"/> kartou.}few{Obnoviť okno s <ph name="TAB_COUNT_MANY"/> kartami.}many{Restore window of <ph name="TAB_COUNT_MANY"/> tabs.}other{Obnoviť okno s <ph name="TAB_COUNT_MANY"/> kartami.}}</translation>
 <translation id="7196215469483532480">Vysvetlenie sprievodcu ochranou súkromia je otvorené na celú výšku</translation>
 <translation id="7196455519852483601">Môžete odstrániť celú históriu alebo jej časť, súbory cookie, dáta webov a ďalšie položky</translation>
 <translation id="7197682514647286393">Rýchlo odstráňte dáta prehliadania</translation>
 <translation id="719791532916917144">Klávesová skratka</translation>
+<translation id="7198747540865146057">Výber predvoleného vyhľadávača</translation>
 <translation id="7203150201908454328">Rozbalené</translation>
 <translation id="7207760545532569765">Obnovte karty (<ph name="TAB_COUNT"/>) ako nové karty na pozadí.</translation>
 <translation id="7221869452894271364">Obnoviť túto stránku</translation>
@@ -1559,10 +1580,10 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="7291910923717764901">Pre túto stránku boli pridané popisy obrázkov</translation>
 <translation id="7293429513719260019">Vybrať jazyk</translation>
 <translation id="7298319215489933099"><ph name="TAB_TITLE"/>, vybraná pripnutá karta na zdieľanie</translation>
-<translation id="7304003340539141201">Požiadajte Gemini o pomoc s kartami a úlohami</translation>
 <translation id="7311244614769792472">Neboli nájdené žiadne výsledky</translation>
 <translation id="7314734791127433392">Heslá sa nepodarilo skontrolovať</translation>
-<translation id="7324354302972299151">Odoslanie žiadosti Do Not Track</translation>
+<translation id="4772371993855445159">Brave má nový vzhľad vytvorený s dôrazom na pohodlie. V <ph name="BEGIN_LINK"/>nastaveniach<ph name="END_LINK"/> sa kedykoľvek môžete prepnúť späť.</translation>
+<translation id="7324354302972299151">Odoslanie požiadavky Do Not Track</translation>
 <translation id="7333041109965360609">Odber upozornení bol zrušený</translation>
 <translation id="7335766481146072567">Stlačte Pokračovať</translation>
 <translation id="7339898014177206373">Nové okno</translation>
@@ -1612,6 +1633,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, pripnutá karta s vypnutým zvukom</translation>
 <translation id="7500851014030446046">Sťahuje sa PDF</translation>
 <translation id="7501135638693251872">Všetky záložky</translation>
+<translation id="7504076214066136798">Úpravy sa nedajú uložiť</translation>
 <translation id="7507207699631365376">Zobraziť <ph name="BEGIN_LINK"/>pravidlá ochrany súkromia<ph name="END_LINK"/> tohto poskytovateľa</translation>
 <translation id="750886945254958667">Ponechajte si túto skupinu, aby ste mohli neskôr pridať karty, alebo ju opustite, keď už k nej nechcete mať prístup</translation>
 <translation id="7514365320538308">Stiahnuť</translation>
@@ -1661,6 +1683,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="7697383401610880082">Presúvadlo</translation>
 <translation id="7698359219371678927">Vytvorte správu v aplikácii <ph name="APP_NAME"/></translation>
 <translation id="7702420606070050505">Dolný hárok nedávnej aktivity je otvorený na celú výšku</translation>
+<translation id="7706590516064393665"><ph name="USER_NAME_OR_EMAIL"/>. Členstvo <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="7707922173985738739">Používať mobilné dáta</translation>
 <translation id="7708994397325774423">Získajte všetky svoje heslá</translation>
 <translation id="1864444014110998467">Otvorenie Ponuky Brave</translation>
@@ -1722,6 +1745,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="7956713633345437162">Mobilné záložky</translation>
 <translation id="7957413488482743710">Virtuálnou kartou sa skryje vaša skutočná karta, čo vás ochráni pred potenciálnymi podvodmi. <ph name="BEGIN_LINK1"/>Ďalšie informácie o virtuálnych kartách<ph name="END_LINK1"/></translation>
 <translation id="7959485987650214982">Karty v tomto zariadení</translation>
+<translation id="7959802829514004148">Súbor PDF sa nepodarilo stiahnuť</translation>
 <translation id="7961926449547174351">Deaktivovali ste prístup k úložisku. Aktivujete ho v sekcii Nastavenia.</translation>
 <translation id="2939504940637874963">Uložené heslá môžete používať v ľubovoľnom zariadení. Sú uložené v Správcovi hesiel Brave v účte <ph name="ACCOUNT"/>.</translation>
 <translation id="7968014550143838305">Pridané do čitateľského zoznamu</translation>
@@ -1744,6 +1768,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="637056629897848211">Niektoré rozšírenia môžu pridávať vyhľadávače do Chromu.</translation>
 <translation id="8037750541064988519">Zostáva: <ph name="DAYS"/> d</translation>
 <translation id="8037801708772278989">Kontrola prebehla pred chvíľou</translation>
+<translation id="8038975372993801438">Filtrovať podľa obdobia</translation>
 <translation id="804335162455518893">SD karta sa nenašla</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB k dispozícii</translation>
 <translation id="2317945146070194624">Otvoriť v Brave na novej karte</translation>
@@ -1762,7 +1787,6 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="6213630783726251371">Časť vašej histórie sa tu nemusí zobrazovať. Ak si chcete pozrieť celú históriu Chromu, otvorte ju. Váš účet Brave môže mať aj ďalšie formy histórie prehliadania na <ph name="BEGIN_LINK"/>myactivity.google.com<ph name="END_LINK"/>.</translation>
 <translation id="8088176524274673045">Ak chcete zdieľať s ľuďmi nablízku, umožnite im naskenovať tento QR kód</translation>
 <translation id="8090732854597034573">Ak potrebuješ pomoc, požiadaj rodiča</translation>
-<translation id="5662817446273085598">Brave má nový panel s nástrojmi vytvorený s dôrazom na pohodlie. V <ph name="BEGIN_LINK"/>nastaveniach<ph name="END_LINK"/> sa kedykoľvek môžete prepnúť späť.</translation>
 <translation id="8101414242770404289">Žiadne karty z obdobia <ph name="TIME_PERIOD"/></translation>
 <translation id="810433609302852">Dolný hárok proma a krokov používania funkcie upozornení na tipy</translation>
 <translation id="8105893657415066307"><ph name="DESCRIPTION"/> <ph name="SEPARATOR"/> <ph name="FILE_SIZE"/></translation>
@@ -1806,6 +1830,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="8244387390464017490">Upraviť stránku Nová karta</translation>
 <translation id="8244444485683708655">Priložiť fotku z kamery</translation>
 <translation id="8250920743982581267">Dokumenty</translation>
+<translation id="8254205582828322729">Ak chcete toto heslo jednoducho použiť pri ďalšom prihlasovaní, klepnite na Uložiť</translation>
 <translation id="8257429805444572809">Bol zrušený odber domény <ph name="DOMAIN"/></translation>
 <translation id="8258999165172757081">Pridané</translation>
 <translation id="2876689296031086375">Prednačítavané stránky sú šifrované, takže Brave nezistí nič o ich obsahu. Servery Googlu budú mať k dispozícii informáciu, ktoré weby sú súkromne prednačítavané. Bude slúžiť iba na prednačítanie stránok, ale nebude spojená z ďalšími informáciami z vášho účtu Brave.</translation>
@@ -1835,6 +1860,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="8368001212524806591">Sledovať cenu</translation>
 <translation id="8368772330826888223">{TAB_GROUP_COUNT,plural, =1{<ph name="TAB_GROUPS_ONE"/> skupina kariet}few{<ph name="TAB_GROUPS_MANY"/> skupiny kariet}many{<ph name="TAB_GROUPS_MANY"/> tab groups}other{<ph name="TAB_GROUPS_MANY"/> skupín kariet}}</translation>
 <translation id="8387617938027387193">Overte, že ste to vy</translation>
+<translation id="8392241619862061825">Zobraziť odkaz na Gemini</translation>
 <translation id="8393700583063109961">Odoslať správu</translation>
 <translation id="8401904657382223224">Filtrovať podľa hostiteľa</translation>
 <translation id="3629742817163747481">Keď budete Brave používať s prihláseným účtom, vaša organizácia si bude môcť prezerať alebo spravovať určité informácie, aby zabezpečila vašu prácu v tomto prehliadači. <ph name="BEGIN_LINK"/>Ďalšie informácie<ph name="END_LINK"/></translation>
@@ -1891,9 +1917,11 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="8560602726703398413">Čitateľský zoznam nájdete v záložkách</translation>
 <translation id="85618473456579127">Vpravo hore klepnite na profil</translation>
 <translation id="8565021320663436446">Chcete odobrať člena <ph name="MEMBER_FULL_NAME"/>?</translation>
+<translation id="8567433453247478023">Klepnite na položku Ochrana súkromia a zabezpečenie</translation>
 <translation id="8570677896027847510">Súbor sa nedá bezpečne stiahnuť</translation>
 <translation id="8571213806525832805">Posledné 4 týždne</translation>
 <translation id="8580435650274205305">Dátum vypršania je povinný</translation>
+<translation id="4225342398716799895">Vezmite si Brave so sebou</translation>
 <translation id="8585103689515290060">Služby automatického dopĺňania</translation>
 <translation id="3154071202318585486">Klepnutím odstránite dáta prehliadania v Brave</translation>
 <translation id="859046281437143747">Tlačidlo na sledovanie ceny v ponuke ďalších možností</translation>
@@ -1911,6 +1939,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="8636825310635137004">Ak chcete získať karty zo svojich ostatných zariadení, zapnite synchronizáciu.</translation>
 <translation id="8639963783467694461">Nastavenia automatického dopĺňania</translation>
 <translation id="49676264367716663">Gemini potrebuje povolenie používať Brave</translation>
+<translation id="8653883575875371543">Zobrazovať Gemini na paneli s nástrojmi</translation>
 <translation id="8662474268934425487">Prihláste sa do služby poskytovateľa <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="8664979001105139458">Súbor s takým názvom už existuje</translation>
 <translation id="8676276370198826499">Zaregistrujte sa na webe <ph name="SITE_ETLD_PLUS_ONE"/> poskytovateľa <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
@@ -1921,7 +1950,6 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="8694622119922491927">Aplikácia <ph name="APP_NAME"/> potrebuje povolenie pre tento web na prístup k zariadeniam s ľudským rozhraním. Toto nastavenie môžete neskôr zmeniť v sekcii Nastavenia &gt; Aplikácie &gt; Špeciálny prístup aplikácií.</translation>
 <translation id="8696297579102085705">Odoslať do zariadenia</translation>
 <translation id="8699120352855309748">Neponúkať preklad týchto jazykov</translation>
-<translation id="5476013012452516872">Predstavujeme Gemini v Brave</translation>
 <translation id="8712637175834984815">Dobre</translation>
 <translation id="6146670726156522332">Vytvorte si vo svojom účte Brave silnejšie heslá</translation>
 <translation id="8715300232952757586">Karta <ph name="TAB_TITLE"/> bude zavretá</translation>
@@ -1946,6 +1974,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="8803526663383843427">Keď je funkcia zapnutá</translation>
 <translation id="2508649107031454563">{ITEMS_COUNT,plural, =1{Položka bola uložená vo vašom účte Brave <ph name="ACCOUNT_EMAIL"/>.}few{Položky boli uložené vo vašom účte Brave <ph name="ACCOUNT_EMAIL"/>.}many{Items saved in your Brave sync chain, <ph name="ACCOUNT_EMAIL"/>.}other{Položky boli uložené vo vašom účte Brave <ph name="ACCOUNT_EMAIL"/>.}}</translation>
 <translation id="8804742093141782941">Ponechať skupinu</translation>
+<translation id="6178101000321348499">Prejdite do nastavení Chromu</translation>
 <translation id="8812260976093120287">Na niektorých weboch môžete platiť pomocou podporovaných platobných aplikácií na zariadení.</translation>
 <translation id="8816556050903368450">Vrátane odkazu <ph name="ORIGIN"/></translation>
 <translation id="881688628773363275">Obsah karty ukážky sa nedá zobraziť.</translation>
@@ -1969,6 +1998,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="8903921497873541725">Priblížiť</translation>
 <translation id="8909135823018751308">Zdieľať…</translation>
 <translation id="8918299437379122615">Zdieľať odkaz na stránku s výsledkami vyhľadávania pre dopyt <ph name="SEARCH_QUERY"/>. Zdroj: <ph name="PAGE_URL"/>.</translation>
+<translation id="8919911527569629802">Prihláste sa na ľubovoľnom webe</translation>
 <translation id="8922289737868596582">Stiahnite si stránky pomocou tlačidla Ďalšie možnosti, aby ste ich mohli použiť offline</translation>
 <translation id="8924575305646776101"><ph name="BEGIN_LINK"/>Ďalšie informácie<ph name="END_LINK"/></translation>
 <translation id="892496902842311796">Jazyk <ph name="LANG"/> je pripravený</translation>
@@ -2052,6 +2082,7 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="9205933215779845960">Danú stránku sa nepodarilo nájsť. Skontrolujte pravopis alebo skúste vyhľadať vo vyhľadávači <ph name="SEARCH_ENGINE"/>.</translation>
 <translation id="9206873250291191720">A</translation>
 <translation id="9212845824145208577">Nižšie to už nejde. Skúste začať nižšie na stránke.</translation>
+<translation id="9213433120051936369">Prispôsobenie vzhľadu</translation>
 <translation id="9218430445555521422">Nastaviť ako predvolený</translation>
 <translation id="9219103736887031265">Obrázky</translation>
 <translation id="142389341645668510">Prispôsobiť Brave</translation>
@@ -2106,6 +2137,8 @@ Ak chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje Chr
 <translation id="6302653771627628530">Keď opustíte prehliadač Brave, súkromné karty sa zamknú</translation>
 <translation id="4387073100687705486">Uzamknutý súkromný režim</translation>
 <translation id="8224394968561330811">Uzamknite si súkromné karty</translation>
+<translation id="424731118689975449">Zabezpečte si súkromné karty</translation>
+<translation id="7835353451378309821">Zapnite možnosť „Keď opúšťate Brave, zamknite si súkromné karty“</translation>
 <translation id="4167670741834902166">Nová súkromná karta</translation>
 <translation id="5760418762676108038">Nové súkromné okno</translation>
 <translation id="8120164982795455341">Nová súkromná karta</translation>

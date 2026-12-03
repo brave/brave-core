@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Omogući aplikaciju</translation>
 <translation id="2350172092385603347">Lokalizacija je korištena, ali default_locale nije naveden u manifestu.</translation>
 <translation id="2576842806987913196">Već postoji CRX datoteka s takvim nazivom.</translation>
-<translation id="8808478386290700967">Brave web-trgovina</translation>
 <translation id="2678063897982469759">Ponovo omogući</translation>
 <translation id="2743583586211388067">Pristup tom proširenju blokiran je prema pravilima vaše organizacije o rizicima proširenja.</translation>
 <translation id="2766161002040448006">Pitaj roditelja</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Omogući proširenje</translation>
 <translation id="93766956588638423">Popravi proširenje</translation>
 <translation id="941543339607623937">Nevažeći osobni ključ.</translation>
+<translation id="8808478386290700967">Mrežna trgovina</translation>
 </translationbundle>

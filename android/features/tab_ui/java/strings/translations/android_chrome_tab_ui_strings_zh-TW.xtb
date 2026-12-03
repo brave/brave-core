@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">將分頁向下移</translation>
 <translation id="1670942869417022142">音訊已設為靜音</translation>
 <translation id="1697284962337958118">新增至</translation>
-<translation id="1713541401465507417">關閉所有分頁和群組</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> 個分頁群組已無法使用}other{<ph name="TAB_GROUPS_COUNT_MANY"/> 個分頁群組已無法使用}}</translation>
 <translation id="1759122978835002237">將分頁群組上移</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>瞭解詳情<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{收合 <ph name="TABS_COUNT_ONE"/> 個分頁。}other{收合包含 <ph name="TABS_COUNT_MANY"/> 個分頁的分頁群組。}}</translation>
 <translation id="2569352796411618312">建議：你有 <ph name="NUMBER_OF_TABS"/> 個分頁最近沒有使用過。要關閉這些分頁嗎？</translation>
 <translation id="257674075312929031">群組</translation>
-<translation id="2628148780487543078">一併關閉固定分頁</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{還原並開啟這個分頁群組，群組中有 <ph name="TABS_COUNT_ONE"/> 個分頁，顏色是<ph name="COLOR_NAME"/>。}other{還原並開啟這個分頁群組，群組中有 <ph name="TABS_COUNT_MANY"/> 個分頁，顏色是<ph name="COLOR_NAME"/>。}}</translation>
 <translation id="2662028055331606429"><ph name="CURRENT_RATING"/> 分 (滿分 <ph name="RATING_BASELINE"/> 分)</translation>
 <translation id="266935134738038806">造訪網站</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{將選取的 <ph name="TABS_COUNT_ONE"/> 個分頁加入群組}other{將選取的 <ph name="TABS_COUNT_MANY"/> 個分頁加入群組}}</translation>
 <translation id="4861611890274104875">關閉資訊卡。</translation>
 <translation id="4861953997778766866">所有人都能變更你的共用分頁群組</translation>
-<translation id="4870911314065352661">要關閉所有分頁嗎？</translation>
 <translation id="4871719318659334896">關閉群組</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{還原並開啟「<ph name="TITLE_OF_GROUP"/>」分頁群組，群組中有 <ph name="TABS_COUNT_ONE"/> 個分頁，顏色是<ph name="COLOR_NAME"/>。}other{還原並開啟「<ph name="TITLE_OF_GROUP"/>」分頁群組，群組中有 <ph name="TABS_COUNT_MANY"/> 個分頁，顏色是<ph name="COLOR_NAME"/>。}}</translation>
 <translation id="4881695831933465202">開啟</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{<ph name="NUM_MONTHS_ONE"/> 個月前建立}other{<ph name="NUM_MONTHS_MANY"/> 個月前建立}}</translation>
 <translation id="8813708480179818649">將分頁從群組中移除</translation>
 <translation id="8820741577754260431">在分頁上查看降價資訊</translation>
-<translation id="8887921976452567404">你可以在「最近開啟的分頁」和「分頁群組」部分重新開啟已關閉的分頁和群組。</translation>
 <translation id="8915916167043355778">全部關閉</translation>
 <translation id="9090098097337832354">這間店的資訊已關閉</translation>
 <translation id="9114502155681725011">開啟分頁群組「<ph name="TITLE_OF_GROUP"/>」(<ph name="COLOR_NAME"/>) 的動作選單。</translation>

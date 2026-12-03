@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">ផ្លាស់ទី​ផ្ទាំង​ចុះក្រោម</translation>
 <translation id="1670942869417022142">បានបិទ​សំឡេង</translation>
 <translation id="1697284962337958118">បញ្ចូល​ទៅ</translation>
-<translation id="1713541401465507417">បិទផ្ទាំង និងក្រុមទាំងអស់</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{លែង​អាចប្រើ​ក្រុមផ្ទាំង <ph name="TAB_GROUPS_COUNT_ONE"/> បាន​ទៀតហើយ}other{លែង​អាចប្រើ​ក្រុមផ្ទាំង <ph name="TAB_GROUPS_COUNT_MANY"/> បាន​ទៀតហើយ}}</translation>
 <translation id="1759122978835002237">ផ្លាស់ទីក្រុមផ្ទាំងឡើងលើ</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>ស្វែងយល់បន្ថែម<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{បង្រួមផ្ទាំង <ph name="TABS_COUNT_ONE"/>។}other{បង្រួមក្រុមផ្ទាំង​ដែលមាន <ph name="TABS_COUNT_MANY"/>ផ្ទាំង។}}</translation>
 <translation id="2569352796411618312">ការណែនាំ៖ ផ្ទាំង <ph name="NUMBER_OF_TABS"/> របស់អ្នក​មិនត្រូវបាន​ប្រើទេ​នាពេល​ថ្មីៗនេះ។ បិទផ្ទាំង​ទាំងនោះឬ?</translation>
 <translation id="257674075312929031">ដាក់ជាក្រុម</translation>
-<translation id="2628148780487543078">បិទ​ផ្ទាំងដែលបានខ្ទាស់​ផងដែរ</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{ស្ដារ និងបើក​ក្រុមផ្ទាំង​ដែលមាន <ph name="TABS_COUNT_ONE"/> ផ្ទាំង ពណ៌<ph name="COLOR_NAME"/>។}other{ស្ដារ និងបើក​ក្រុមផ្ទាំង​ដែលមាន <ph name="TABS_COUNT_MANY"/> ផ្ទាំង ពណ៌<ph name="COLOR_NAME"/>។}}</translation>
 <translation id="2662028055331606429">ការវាយតម្លៃដោយដាក់ផ្កាយ <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">ចូលមើលគេហទំព័រ</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{បញ្ចូល <ph name="TABS_COUNT_ONE"/> ផ្ទាំងដែលបាន​ជ្រើសរើស​ទៅក្រុម}other{បញ្ចូល <ph name="TABS_COUNT_MANY"/> ផ្ទាំងដែលបាន​ជ្រើសរើស​ទៅក្រុម}}</translation>
 <translation id="4861611890274104875">ច្រានចោល​កាតនេះ។</translation>
 <translation id="4861953997778766866">អ្នក​គ្រប់គ្នា​អាច​ធ្វើការ​ផ្លាស់ប្ដូរ​ចំពោះ​ក្រុមផ្ទាំង​ដែលអ្នក​បានចែករំលែក</translation>
-<translation id="4870911314065352661">បិទផ្ទាំង​ទាំងអស់ឬ?</translation>
 <translation id="4871719318659334896">បិទក្រុម</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{ស្ដារ និងបើក​ក្រុមផ្ទាំង <ph name="TITLE_OF_GROUP"/> ដែលមាន <ph name="TABS_COUNT_ONE"/> ផ្ទាំង ពណ៌<ph name="COLOR_NAME"/>។}other{ស្ដារ និងបើក​ក្រុមផ្ទាំង <ph name="TITLE_OF_GROUP"/> ដែលមាន <ph name="TABS_COUNT_MANY"/> ផ្ទាំង ពណ៌<ph name="COLOR_NAME"/>។}}</translation>
 <translation id="4881695831933465202">បើក</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{បានបង្កើត <ph name="NUM_MONTHS_ONE"/> ខែមុន}other{បានបង្កើត <ph name="NUM_MONTHS_MANY"/> ខែមុន}}</translation>
 <translation id="8813708480179818649">ដក​ផ្ទាំង​ចេញពី​ក្រុម</translation>
 <translation id="8820741577754260431">មើលការធ្លាក់ថ្លៃនៅក្នុងផ្ទាំងរបស់អ្នក</translation>
-<translation id="8887921976452567404">ផ្ទាំង និងក្រុមដែលអ្នកបានបិទអាចត្រូវបានបើកឡើងវិញពីផ្នែកផ្ទាំងថ្មីៗ និងផ្នែកក្រុមផ្ទាំង។</translation>
 <translation id="8915916167043355778">បិទ​ទាំងអស់</translation>
 <translation id="9090098097337832354">បានបិទ​ព័ត៌មាន​អំពីហាងនេះ</translation>
 <translation id="9114502155681725011">បើក​ម៉ឺនុយ​សកម្មភាព​ក្រុមផ្ទាំង​សម្រាប់​ក្រុមផ្ទាំង <ph name="TITLE_OF_GROUP"/> ដែលមានពណ៌<ph name="COLOR_NAME"/>។</translation>

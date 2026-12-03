@@ -91,6 +91,9 @@ Ou altere mais tarde em <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2638041073279639246">Abrir ligação em janela privada com Tor</translation>
 <translation id="3425600262621021599">Abrir ligação em janela privada Brave com Tor</translation>
 <translation id="474217410105706308">Desativar Som do Separador</translation>
+<translation id="9157697743260533322">Falha ao configurar as atualizações automáticas para todos os utilizadores (erro de inicialização da verificação prévia: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Falha ao configurar as atualizações automáticas para todos os utilizadores (erro de execução da verificação prévia: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Detalhes do erro:</translation>
 <translation id="2804710924397009224">Ocultar Ícone de Recompensas Brave</translation>
 <translation id="5029193871181468990">Ocultar ícone das Recompensas Brave</translation>
 <translation id="2808103541110899519">Ocultar o ícone da Brave Wallet</translation>
@@ -416,6 +419,8 @@ Ou altere mais tarde em <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3718176486689879621">Os contentores são separadores do browser identificados por cores que isolam os seus dados de navegação, como cookies, cache e storage do site, em contextos separados. <ph name="BEGIN_LINK"/>Saiba mais<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Ativar Contentores</translation>
 <translation id="4858772568604670131">Usar sempre ícone mini para contentores</translation>
+<translation id="2150010384574112029">Abrir novas abas em</translation>
+<translation id="6240821072888636753">Perguntar sempre</translation>
 <translation id="7773735778926921278">Adicionar novo contentor</translation>
 <translation id="8900907990448657776">Editar contentor</translation>
 <translation id="7900511996284443779">Eliminar contentor</translation>
@@ -626,7 +631,7 @@ Ou altere mais tarde em <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="933652931229970927">Enviar relatórios de diagnóstico automaticamente</translation>
 <translation id="8868426106596092089">Ajude a melhorar a estabilidade do produto Brave ao enviar automaticamente relatórios de diagnóstico quando o navegador Brave falhar ou bloquear</translation>
 <translation id="4891600875049212418">Viaje de forma segura e anónima quando visitar sites sensíveis</translation>
-<translation id="1022603984240541480">Mostrar notificação de ajuste das definições de Privacidade em sites compatíveis</translation>
+<translation id="377654578483958889">Mostrar notificação de ajuste das definições de privacidade em sites compatíveis</translation>
 <translation id="3528176629974273019">Permite que o Brave sugira (e ajuste) automaticamente definições de privacidade específicas do site.</translation>
 <translation id="2740687181110647855">Ferramenta de ajuste das definições de privacidade</translation>
 <translation id="509873765238158442">Bloquear Microsoft Recall</translation>
@@ -793,8 +798,6 @@ Ou altere mais tarde em <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="811745063252080651">Resolva o CAPTCHA para solicitar uma ponte.</translation>
 <translation id="6936835573742749135">Não é possível solicitar um CAPTCHA. Tente novamente mais tarde.</translation>
 <translation id="2653659639078652383">Submeter</translation>
-<translation id="1294350054292274934">Resolver apenas endereços .onion em janelas do Tor</translation>
-<translation id="4745128937437681681">Os serviços Onion não estão disponíveis fora das janelas Tor</translation>
 <translation id="6305528566126073902">Utilize o componente de gestão de direitos digitais (DRM) Widevine para a visualização streaming de vídeos protegidos e outros conteúdos no navegador</translation>
 <translation id="1314131187310290315">Extensões Manifest V2</translation>
 <translation id="2488433650767270565">As seguintes extensões Manifest V2 serão removidas da Chrome Web Store, mas continuam a ser suportadas no Brave. Alterne entre transferir e instalar ou desinstalar.</translation>
@@ -816,7 +819,6 @@ Ou altere mais tarde em <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6942354363301686374">Extensões (sem cópia de segurança)</translation>
 <translation id="702381242110464396">Extensões (cópia de segurança da Carteira do Brave)</translation>
 <translation id="4718664830805652430">Moeda base predefinida</translation>
-<translation id="7992507032049865603">Criptomoeda base predefinida</translation>
 <translation id="3044369626313583722">Mostrar botão da Carteira Brave</translation>
 <translation id="7568430944629653319">Ativar deteção de NFT</translation>
 <translation id="970496996377628529">Adicione automaticamente um ou mais dos seus NFTs à Carteira utilizando APIs de terceiros.</translation>
@@ -1022,4 +1024,9 @@ Leo AI. Esta ação não pode ser revertida.</translation>
 <translation id="6578040791557152233">Carregar uma imagem de perfil personalizada</translation>
 <translation id="9222124079546967592">Remover imagem de perfil personalizada</translation>
 <translation id="6058660912941570282">A Brave não consegue utilizar este ficheiro. Escolha outra imagem e tente novamente.</translation>
+<translation id="378611282717571199">Melhores correspondências para "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Pesquisando por "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Este é um recurso experimental e nem sempre acertará.</translation>
+<translation id="1755255740225670707">melhor correspondência</translation>
+<translation id="8445477278091207244">melhores correspondências</translation>
 </translationbundle>

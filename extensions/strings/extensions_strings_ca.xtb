@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Activa l'aplicació</translation>
 <translation id="2350172092385603347">S'ha utilitzat localització, però no s'ha especificat default_locale al manifest.</translation>
 <translation id="2576842806987913196">Ja hi ha un fitxer CRX amb aquest nom.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">Torna a activar</translation>
 <translation id="2743583586211388067">L'accés a aquesta extensió està bloquejat per la política de riscos de les extensions de la teva organització.</translation>
 <translation id="2766161002040448006">Pregunta al pare o la mare</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Activa l'extensió</translation>
 <translation id="93766956588638423">Repara l'extensió</translation>
 <translation id="941543339607623937">Clau privada no vàlida.</translation>
+<translation id="8808478386290700967">Botiga Web</translation>
 </translationbundle>

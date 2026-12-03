@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">انتقال برگه به پایین</translation>
 <translation id="1670942869417022142">صدای صامت‌شده</translation>
 <translation id="1697284962337958118">افزودن به</translation>
-<translation id="1713541401465507417">بستن همه زبانه‌ها و گروه‌ها</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{‫<ph name="TAB_GROUPS_COUNT_ONE"/> گروه زبانه دیگر دردسترس نیست}one{‫<ph name="TAB_GROUPS_COUNT_MANY"/> گروه زبانه دیگر دردسترس نیست}other{‫<ph name="TAB_GROUPS_COUNT_MANY"/> گروه زبانه دیگر دردسترس نیست}}</translation>
 <translation id="1759122978835002237">بردن گروه زبانه‌ها به بالا</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>بیشتر بدانید<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{جمع کردن <ph name="TABS_COUNT_ONE"/> زبانه.}one{جمع کردن گروه زبانه با <ph name="TABS_COUNT_MANY"/> زبانه.}other{جمع کردن گروه زبانه با <ph name="TABS_COUNT_MANY"/> زبانه.}}</translation>
 <translation id="2569352796411618312">پیشنهاد: <ph name="NUMBER_OF_TABS"/> مورد از برگه‌هایتان اخیراً استفاده نشده‌اند. آن‌ها را می‌بندید؟</translation>
 <translation id="257674075312929031">گروه‌بندی</translation>
-<translation id="2628148780487543078">زبانه‌های سنجاق‌شده نیز بسته شود</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{گروه زبانه‌های متشکل از <ph name="TABS_COUNT_ONE"/> زبانه، به‌رنگ <ph name="COLOR_NAME"/> بازیابی و باز می‌شود.}one{گروه زبانه‌های متشکل از <ph name="TABS_COUNT_MANY"/> زبانه، به‌رنگ <ph name="COLOR_NAME"/> بازیابی و باز می‌شود.}other{گروه زبانه‌های متشکل از <ph name="TABS_COUNT_MANY"/> زبانه، به‌رنگ <ph name="COLOR_NAME"/> بازیابی و باز می‌شود.}}</translation>
 <translation id="2662028055331606429">رده‌بندی <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">دیدن سایت</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{افزودن <ph name="TABS_COUNT_ONE"/> زبانه انتخاب‌شده به گروه}one{افزودن <ph name="TABS_COUNT_MANY"/> زبانه انتخاب‌شده به گروه}other{افزودن <ph name="TABS_COUNT_MANY"/> زبانه انتخاب‌شده به گروه}}</translation>
 <translation id="4861611890274104875">بستن کارت.</translation>
 <translation id="4861953997778766866">همه می‌توانند در گروه‌های زبانه هم‌رسانی‌شده شما تغییراتی ایجاد کنند</translation>
-<translation id="4870911314065352661">همه زبانه‌ها بسته شود؟</translation>
 <translation id="4871719318659334896">بستن گروه</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{گروه زبانه‌های «<ph name="TITLE_OF_GROUP"/>» متشکل از <ph name="TABS_COUNT_ONE"/> زبانه، به‌رنگ <ph name="COLOR_NAME"/> بازیابی و باز می‌شود.}one{گروه زبانه‌های «<ph name="TITLE_OF_GROUP"/>» متشکل از <ph name="TABS_COUNT_MANY"/> زبانه، به‌رنگ <ph name="COLOR_NAME"/> بازیابی و باز می‌شود.}other{گروه زبانه‌های «<ph name="TITLE_OF_GROUP"/>» متشکل از <ph name="TABS_COUNT_MANY"/> زبانه، به‌رنگ <ph name="COLOR_NAME"/> بازیابی و باز می‌شود.}}</translation>
 <translation id="4881695831933465202">باز کردن</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{‫<ph name="NUM_MONTHS_ONE"/> ماه پیش ایجاد شد}one{‫<ph name="NUM_MONTHS_MANY"/> ماه پیش ایجاد شد}other{‫<ph name="NUM_MONTHS_MANY"/> ماه پیش ایجاد شد}}</translation>
 <translation id="8813708480179818649">برداشتن زبانه از گروه</translation>
 <translation id="8820741577754260431">دیدن کاهش قیمت در زبانه‌ها</translation>
-<translation id="8887921976452567404">زبانه‌ها و گروه‌های بسته‌شده از بخش «زبانه‌های اخیر» و بخش «گروه‌های زبانه» مجدداً باز خواهند شد.</translation>
 <translation id="8915916167043355778">بستن همه</translation>
 <translation id="9090098097337832354">اطلاعات مربوط به این فروشگاه بسته شد</translation>
 <translation id="9114502155681725011">باز کردن منوِ کنش‌های گروه زبانه برای گروه زبانه <ph name="TITLE_OF_GROUP"/>، به‌رنگ <ph name="COLOR_NAME"/>.</translation>
