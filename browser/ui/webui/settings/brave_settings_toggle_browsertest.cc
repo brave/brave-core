@@ -38,6 +38,11 @@ IN_PROC_BROWSER_TEST_F(BraveSettingsToggleWebUITest, MdSelectStyle) {
           "runMochaSuite('BraveMdSelectStyle')");
 }
 
+IN_PROC_BROWSER_TEST_F(BraveSettingsToggleWebUITest, SiteSettingsPage) {
+  RunTest("settings/site_settings_page_test.js",
+          "runMochaSuite('BraveSiteSettingsPage')");
+}
+
 IN_PROC_BROWSER_TEST_F(BraveSettingsToggleWebUITest, SiteListEntryReset) {
   RunTest("settings/site_list_entry_test.js",
           "runMochaSuite('BraveSiteListEntryReset')");

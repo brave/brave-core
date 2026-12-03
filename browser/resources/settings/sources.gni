@@ -84,7 +84,6 @@ brave_settings_ts_files = [
   "br/all_sites.ts",
   "br/about_page.ts",
   "br/basic_page.ts",
-  "br/config.ts",
   "br/cookies_page.ts",
   "br/import_data_dialog.ts",
   "br/index.ts",
