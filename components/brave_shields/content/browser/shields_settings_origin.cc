@@ -194,7 +194,8 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommit(
 }
 
 // static
-void ShieldsSettingsOrigin::SetForNewWindow(content::WebContents* new_contents,
+void ShieldsSettingsOrigin::SetForNewWindow(ObserverPassKey,
+                                            content::WebContents* new_contents,
                                             content::RenderFrameHost* opener) {
   // The initial empty document never commits, so it gets the opener's key
   // here. Any document the window has already committed got its key at commit.
@@ -206,6 +207,7 @@ void ShieldsSettingsOrigin::SetForNewWindow(content::WebContents* new_contents,
 
 // static
 void ShieldsSettingsOrigin::OnNavigationStarted(
+    ObserverPassKey,
     content::NavigationHandle* handle) {
   if (!ShouldTrack(handle)) {
     return;
@@ -216,6 +218,7 @@ void ShieldsSettingsOrigin::OnNavigationStarted(
 
 // static
 void ShieldsSettingsOrigin::OnReadyToCommitNavigation(
+    ObserverPassKey,
     content::NavigationHandle* handle) {
   if (!ShouldTrack(handle)) {
     return;
@@ -234,6 +237,7 @@ void ShieldsSettingsOrigin::OnReadyToCommitNavigation(
 
 // static
 void ShieldsSettingsOrigin::OnNavigationFinished(
+    ObserverPassKey,
     content::NavigationHandle* handle) {
   if (!ShouldTrack(handle) || !handle->HasCommitted()) {
     return;
