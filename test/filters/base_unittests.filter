@@ -44,3 +44,10 @@
 # android-x64-rel, linux-rel, mac-rel, win-rel, ios-simulator).
 # https://github.com/brave/brave-browser/issues/57983
 -TaskEnvironmentTest.MultiThreadedMockTimeAndThreadPoolQueuedMode
+
+# #xunit-failure-output
+# This test fails because Brave writes each failed test's output into the xUnit
+# result as an extra `<failure>` element
+# (`rewrite/base/test/launcher/test_results_tracker.cc.yaml`), which the
+# expected XML doesn't have.
+-TestResultsTrackerTest.WriteXmlOutputOnDestruction
