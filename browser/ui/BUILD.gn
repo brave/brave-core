@@ -232,8 +232,6 @@ source_set("ui") {
 
     if (!is_android) {
       sources += [
-        "views/permission_bubble/brave_wallet_permission_prompt_impl.cc",
-        "views/permission_bubble/brave_wallet_permission_prompt_impl.h",
         "views/side_panel/wallet/wallet_side_panel_contents_wrapper.cc",
         "views/side_panel/wallet/wallet_side_panel_contents_wrapper.h",
         "views/side_panel/wallet/wallet_side_panel_web_view.cc",
@@ -252,6 +250,7 @@ source_set("ui") {
         "//brave/browser/brave_wallet",
         "//brave/browser/brave_wallet:tab_helper",
         "//brave/browser/ui/brave_wallet",
+        "//brave/browser/ui/views/permission_bubble",
         "//brave/browser/ui/webui/brave_wallet/ledger",
         "//brave/browser/ui/webui/brave_wallet/polkadot",
         "//brave/browser/ui/webui/brave_wallet/trezor",
