@@ -59,8 +59,9 @@ the subframe's settings.
 For a committed top-level document with URL `url`, the key is
 `url::Origin::Create(url)` when `url::Origin::Create(url).opaque()` is false.
 When it is true, the key is the key of the page that initiated the document's
-navigation, or profile defaults when there is none. A new window's initial empty document never commits, so it copies the key
-of the opening frame's page when the window is created. For example:
+navigation, or profile defaults when there is none. A new window's initial empty
+document never commits, so it copies the key of the opening frame's page when
+the window is created. For example:
 
 | Creation or navigation | Settings for requests from the resulting document |
 | --- | --- |
@@ -183,10 +184,11 @@ must not assemble a list of candidate origins:
 3. For a framed subresource or subframe navigation, snapshot the owning
    outermost document's key. Without stored document data, where `url` is that
    document's committed URL, use `url::Origin::Create(url)` if
-   `url::Origin::Create(url).opaque()` is false; otherwise use defaults. Never override a **stored** default. For a frameless request use
-   the eligible isolation context's non-opaque top-frame origin, otherwise
-   defaults. The request initiator, opener's current URL, and opaque precursor
-   are not substitutes.
+   `url::Origin::Create(url).opaque()` is false; otherwise use defaults. Never
+   override a **stored** default. For a frameless request use the eligible
+   isolation context's non-opaque top-frame origin, otherwise defaults. The
+   request initiator, opener's current URL, and opaque precursor are not
+   substitutes.
 
 ## Acceptance tests
 
