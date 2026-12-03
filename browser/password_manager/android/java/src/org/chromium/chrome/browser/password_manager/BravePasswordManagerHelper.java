@@ -22,7 +22,10 @@ import org.chromium.ui.modaldialog.ModalDialogManager;
 @NullMarked
 public class BravePasswordManagerHelper extends PasswordManagerHelper {
     private static final String TAG = "BravePasswords";
-    protected static @Nullable ProfileKeyedMap<PasswordManagerHelper> sProfileMap;
+    private static final ProfileKeyedMap<PasswordManagerHelper> sProfileMap =
+            new ProfileKeyedMap<>(
+                    ProfileKeyedMap.ProfileSelection.REDIRECTED_TO_ORIGINAL,
+                    ProfileKeyedMap.noRequiredCleanupAction());
 
     // Key for the argument with which PasswordsSettings will be launched. The value for
     // this argument should be part of the ManagePasswordsReferrer enum, which contains
@@ -66,12 +69,6 @@ public class BravePasswordManagerHelper extends PasswordManagerHelper {
     }
 
     public static PasswordManagerHelper getForProfile(Profile profile) {
-        if (sProfileMap == null) {
-            sProfileMap =
-                    new ProfileKeyedMap<>(
-                            ProfileKeyedMap.ProfileSelection.REDIRECTED_TO_ORIGINAL,
-                            ProfileKeyedMap.noRequiredCleanupAction());
-        }
         return sProfileMap.getForProfile(profile, BravePasswordManagerHelper::new);
     }
 }
