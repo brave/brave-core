@@ -120,7 +120,10 @@ brave_settings_ts_files = [
   "shortcuts_page/shortcuts_page.ts",
 ]
 
-brave_settings_local_css_files = [ "brave_origin_page/brave_origin_page.css" ]
+brave_settings_local_css_files = [
+  "brave_origin_page/brave_origin_page.css",
+  "site_settings/md_select.css",
+]
 
 # Shared with the Brave Account UI, so these are preprocessed by
 # :preprocess_brave_account out of //brave/components/brave_account/resources,
