@@ -463,70 +463,81 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CheckExpectedExtensions) {
   EXPECT_FALSE(extensions::BackgroundInfo::HasBackgroundPage(brave_extension));
 }
 
-// Night Mode should only force dark web content while the browser is using a
-// dark color scheme.
-IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest,
-                       ForceDarkModeOnlyAppliesWithDarkColorScheme) {
-  ThemeService* theme_service =
-      ThemeServiceFactory::GetForProfile(browser()->GetProfile());
-  PrefService* pref_service = browser()->GetProfile()->GetPrefs();
-  content::WebContents* web_contents =
-      browser()->tab_strip_model()->GetActiveWebContents();
+class BraveContentBrowserClientNightModeTest
+    : public BraveContentBrowserClientTest {
+ protected:
+  content::WebContents* web_contents() {
+    return browser()->tab_strip_model()->GetActiveWebContents();
+  }
 
-  // Each step below flips the value, so waiting for it can't pass on a stale
-  // WebPreferences.
-  auto wait_for_force_dark = [&](bool expected) {
+  PrefService* prefs() { return browser()->GetProfile()->GetPrefs(); }
+
+  void SetBrowserColorScheme(ThemeService::BrowserColorScheme scheme) {
+    ThemeServiceFactory::GetForProfile(browser()->GetProfile())
+        ->SetBrowserColorScheme(scheme);
+  }
+
+  // Each wait below follows a step that flips `force_dark_mode_enabled`, so it
+  // can't pass on stale WebPreferences.
+  [[nodiscard]] bool WaitForForceDark(bool expected) {
     return base::test::RunUntil([&] {
-      return web_contents->GetOrCreateWebPreferences()
+      return web_contents()
+                 ->GetOrCreateWebPreferences()
                  .force_dark_mode_enabled == expected;
     });
-  };
+  }
 
-  theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
-  pref_service->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
-  ASSERT_TRUE(wait_for_force_dark(true));
+  blink::mojom::PreferredColorScheme GetPreferredColorScheme() {
+    return web_contents()->GetOrCreateWebPreferences().preferred_color_scheme;
+  }
+};
 
-  theme_service->SetBrowserColorScheme(
-      ThemeService::BrowserColorScheme::kLight);
-  ASSERT_TRUE(wait_for_force_dark(false));
+// Night Mode darkens web content whatever the browser theme, and darkened pages
+// prefer a dark color scheme.
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       AppliesWithAnyColorScheme) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.com", "/simple.html")));
 
-  theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
-  ASSERT_TRUE(wait_for_force_dark(true));
+  for (const auto scheme : {ThemeService::BrowserColorScheme::kLight,
+                            ThemeService::BrowserColorScheme::kDark,
+                            ThemeService::BrowserColorScheme::kSystem}) {
+    SCOPED_TRACE(static_cast<int>(scheme));
+    SetBrowserColorScheme(scheme);
 
-  pref_service->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
-  ASSERT_TRUE(wait_for_force_dark(false));
+    prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+    ASSERT_TRUE(WaitForForceDark(true));
+    EXPECT_EQ(blink::mojom::PreferredColorScheme::kDark,
+              GetPreferredColorScheme());
 
-  pref_service->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
-  ASSERT_TRUE(wait_for_force_dark(true));
+    prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
+    ASSERT_TRUE(WaitForForceDark(false));
+    if (scheme == ThemeService::BrowserColorScheme::kLight) {
+      // Turning Night Mode off restores the browser theme's color scheme.
+      EXPECT_EQ(blink::mojom::PreferredColorScheme::kLight,
+                GetPreferredColorScheme());
+    }
+  }
 }
 
 // WebUI has its own dark theme, so Night Mode must not darken it.
-IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest,
-                       ForceDarkModeDoesNotApplyToWebUI) {
-  ThemeServiceFactory::GetForProfile(browser()->GetProfile())
-      ->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
-  browser()->GetProfile()->GetPrefs()->SetBoolean(
-      prefs::kWebKitForceDarkModeEnabled, true);
-  content::WebContents* web_contents =
-      browser()->tab_strip_model()->GetActiveWebContents();
-
-  auto wait_for_force_dark = [&](bool expected) {
-    return base::test::RunUntil([&] {
-      return web_contents->GetOrCreateWebPreferences()
-                 .force_dark_mode_enabled == expected;
-    });
-  };
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       DoesNotApplyToWebUI) {
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kLight);
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
 
   const GURL web_url = embedded_test_server()->GetURL("a.com", "/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), web_url));
-  ASSERT_TRUE(wait_for_force_dark(true));
+  ASSERT_TRUE(WaitForForceDark(true));
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
                                            GURL(chrome::kChromeUINewTabURL)));
-  ASSERT_TRUE(wait_for_force_dark(false));
+  ASSERT_TRUE(WaitForForceDark(false));
+  EXPECT_EQ(blink::mojom::PreferredColorScheme::kLight,
+            GetPreferredColorScheme());
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), web_url));
-  ASSERT_TRUE(wait_for_force_dark(true));
+  ASSERT_TRUE(WaitForForceDark(true));
 }
 
 #if BUILDFLAG(IS_WIN)
