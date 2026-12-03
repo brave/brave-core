@@ -93,11 +93,10 @@ void BraveWalletRenderFrameObserver::DidClearWindowObject() {
     NOTREACHED();
   }
 
-  // Installers call into V8, which can run page script that removes this
-  // frame, destroying the RenderFrame and deleting the observer via
-  // OnDestruct(). Each installer returns early if |weak_render_frame| is null.
+  // Installing providers can run page script that removes this frame, which
+  // destroys the RenderFrame and deletes |this|. The observer's WeakPtrs are
+  // only valid while it is alive, so it must outlive InstallProviders().
   RenderFrameLifetimeObserver frame_lifetime_observer(render_frame());
-
   InstallProviders(frame_lifetime_observer.GetWeakPtr(),
                    std::move(dynamic_params));
 }

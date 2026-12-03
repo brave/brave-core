@@ -23,10 +23,9 @@ class WebLocalFrame;
 namespace brave_wallet {
 
 // Calls into V8 on the page's window (accessors, setters, Proxy traps) can run
-// page script that removes the frame and destroys its RenderFrame mid-call.
-// Keep one of these on the stack and pass GetWeakPtr() instead of a raw
-// RenderFrame*. Code must get the frame from the WeakPtr after each such call
-// and return if it is null.
+// page script that removes the frame and destroys its RenderFrame. Pass
+// GetWeakPtr() instead of a raw RenderFrame*, and null-check it right before
+// each dereference. The WeakPtrs are only valid while this observer is alive.
 class RenderFrameLifetimeObserver : public content::RenderFrameObserver {
  public:
   explicit RenderFrameLifetimeObserver(content::RenderFrame* render_frame);
@@ -37,6 +36,7 @@ class RenderFrameLifetimeObserver : public content::RenderFrameObserver {
 
  private:
   // content::RenderFrameObserver:
+  // Doesn't delete |this|: the creator owns it.
   void OnDestruct() override;
 
   base::WeakPtrFactory<content::RenderFrame> weak_ptr_factory_;

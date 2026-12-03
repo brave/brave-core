@@ -662,12 +662,12 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, Iframe3P) {
   }
 }
 
-// A provider installer reads the page's window, which can run page script. If
-// that script removes the frame, the installers and the render frame observer
-// must not touch the destroyed RenderFrame afterwards. A getter returning a
-// value makes the installer bail out, `undefined` makes it carry on, so both
-// are covered. The sandboxed iframe sequence reuses the window of its initial
-// empty document, so the getter is in place before the providers are installed.
+// Installing providers reads the page's window, so page script can run and
+// remove the frame, destroying its RenderFrame. Installing must not touch it
+// afterwards. A getter returning a value makes the installer bail out and
+// `undefined` makes it carry on; both are covered. The getter is defined on the
+// window of a sandboxed iframe without allow-scripts, then a same-origin
+// navigation with allow-scripts reuses that window and installs the providers.
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
                        FrameRemovedByPageGetterDuringInstall) {
   RestoreWallet();
@@ -676,7 +676,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
       brave_wallet::mojom::DefaultWallet::BraveWallet);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), https_server_.GetURL("/simple.html")));
-  // Otherwise the getters below would never run.
+  // The getters only run if both providers get installed.
   ASSERT_TRUE(content::EvalJs(primary_main_frame(),
                               "!!window.braveEthereum && !!window.braveSolana")
                   .ExtractBool());
