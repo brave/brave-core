@@ -7,6 +7,16 @@ module ntp_background_images.mojom;
 
 import "brave/components/brave_ads/core/mojom/brave_ads.mojom";
 
+struct SponsoredSite {
+  string relative_image_url;
+  string title;
+  string ad_disclosure;
+  string target_url;
+  // Whether the user has genuinely visited this site's domain in Brave,
+  // rather than only added it as a Favorite.
+  bool has_genuine_visit;
+};
+
 interface SponsoredContentAdEventHandler {
   MaybeReportSponsoredContentAdEvent(
       string placement_id,
