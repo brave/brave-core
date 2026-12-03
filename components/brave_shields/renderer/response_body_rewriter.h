@@ -10,17 +10,21 @@
 #include <string>
 #include <string_view>
 
+namespace base {
+class ListValue;
+}  // namespace base
+
 namespace brave_shields {
 
-// Applies the rules from |rules_json| to |body| in order, with V8's
-// String.prototype.replace. |rules_json| comes from
-// network::mojom::URLResponseHead::brave_body_replace_rules and has the shape
-//   {"rules": [{"pattern": "...", "flags": "g", "replacement": "..."}]}
+// Applies |rules| to |body| in order, with V8's String.prototype.replace.
+// |rules| comes from network::mojom::URLResponseHead::brave_body_replace_rules
+// and is a list of dicts with the keys "pattern", "flags" and "replacement".
+// The body is matched as bytes (each byte is one Latin-1 character), so the
+// patterns and replacements must be ASCII.
 //
-// Returns nullopt if |rules_json| is invalid or the current thread has no V8
-// isolate. The caller then keeps the original body. A rule that is invalid or
-// fails to run is skipped.
-std::optional<std::string> RewriteResponseBody(std::string_view rules_json,
+// Returns nullopt if the current thread has no V8 isolate. The caller then
+// keeps the original body. A rule that is invalid or fails to run is skipped.
+std::optional<std::string> RewriteResponseBody(const base::ListValue& rules,
                                                std::string_view body);
 
 }  // namespace brave_shields

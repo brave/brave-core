@@ -10,7 +10,9 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/scoped_feature_list.h"
+#include "brave/browser/brave_browser_process.h"
 #include "brave/components/brave_shields/core/common/features.h"
+#include "brave/components/brave_shields/core/test/ad_block_unit_test_helper.h"
 #include "chrome/test/base/chrome_test_utils.h"
 #include "chrome/test/base/platform_browser_test.h"
 #include "content/public/browser/web_contents.h"
@@ -22,8 +24,6 @@
 #include "net/test/embedded_test_server/http_response.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
-// The browser process fills the rules for URLs containing "replace-test"
-// (see ad_block_replace_rules_throttle.cc): every "foo" is replaced by "bar".
 
 namespace {
 
@@ -83,11 +83,20 @@ class AdBlockReplaceBrowserTestBase : public PlatformBrowserTest {
 
   void SetUpOnMainThread() override {
     PlatformBrowserTest::SetUpOnMainThread();
+    brave_shields::AddReplaceRuleForTesting(
+        g_brave_browser_process->ad_block_service(), "replace-test",
+        {.pattern = "foo", .replacement = "bar", .flags = "g"});
     embedded_test_server()->RegisterRequestHandler(
         base::BindRepeating(&HandleRequest));
     ASSERT_TRUE(embedded_test_server()->Start());
     ASSERT_TRUE(content::NavigateToURL(
         web_contents(), embedded_test_server()->GetURL("/empty.html")));
+  }
+
+  void TearDownOnMainThread() override {
+    brave_shields::ClearReplaceRulesForTesting(
+        g_brave_browser_process->ad_block_service());
+    PlatformBrowserTest::TearDownOnMainThread();
   }
 
   content::WebContents* web_contents() {

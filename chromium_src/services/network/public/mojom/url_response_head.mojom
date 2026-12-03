@@ -5,11 +5,13 @@
 
 module network.mojom;
 
+import "mojo/public/mojom/base/values.mojom";
+
 [BraveExtend]
 struct URLResponseHead {
-  // JSON-encoded `$replace` rules for the response body, set by the browser
-  // process. The renderer applies them to the body; see
-  // brave_shields::AdBlockReplaceBodyHandler. Kept out of `headers` so it is
-  // not observable by web content.
-  string? brave_body_replace_rules;
+  // `$replace` rules for the response body, set by the browser process: a list
+  // of dicts with the keys "pattern", "flags" and "replacement". The renderer
+  // applies them to the body; see brave_shields::AdBlockReplaceBodyHandler.
+  // Kept out of `headers` so it is not observable by web content.
+  mojo_base.mojom.ListValue? brave_body_replace_rules;
 };

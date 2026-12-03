@@ -164,7 +164,10 @@ source_set("browser_tests") {
   deps = [
     "//base",
     "//base/test:test_support",
+    "//brave/browser:browser_process",
+    "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_shields/core/test:test_support",
     "//chrome/test:test_support",
     "//chrome/test:test_support_ui",
     "//content/public/browser",

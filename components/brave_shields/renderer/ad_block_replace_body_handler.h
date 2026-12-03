@@ -11,6 +11,7 @@
 #include "base/functional/callback_forward.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/values.h"
 #include "brave/components/body_sniffer/body_sniffer_url_loader.h"
 
 class GURL;
@@ -48,7 +49,7 @@ class AdBlockReplaceBodyHandler final : public body_sniffer::BodyHandler {
 
  private:
   scoped_refptr<base::SequencedTaskRunner> main_thread_task_runner_;
-  std::string rules_json_;
+  base::ListValue rules_;
   bool body_too_large_ = false;
 };
 
