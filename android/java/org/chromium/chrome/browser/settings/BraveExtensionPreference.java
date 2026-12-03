@@ -11,7 +11,9 @@ import android.view.View;
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.PreferenceViewHolder;
 
+import org.chromium.base.Callback2;
 import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 
@@ -21,6 +23,7 @@ public class BraveExtensionPreference extends ChromeSwitchPreference {
     private final String mExtensionId;
     private boolean mHasExtensionIcon;
     private boolean mPinned;
+    private @Nullable Callback2<View, View> mOnMoreClicked;
 
     public BraveExtensionPreference(Context context, String extensionId) {
         super(context);
@@ -49,6 +52,11 @@ public class BraveExtensionPreference extends ChromeSwitchPreference {
         notifyChanged();
     }
 
+    /** Called with the row and the more button when it's tapped. */
+    public void setOnMoreClickListener(Callback2<View, View> onMoreClicked) {
+        mOnMoreClicked = onMoreClicked;
+    }
+
     @VisibleForTesting
     boolean isPinned() {
         return mPinned;
@@ -65,8 +73,11 @@ public class BraveExtensionPreference extends ChromeSwitchPreference {
         moreButton.setContentDescription(
                 getContext()
                         .getString(R.string.brave_extensions_settings_more_options, getTitle()));
-        // Stays usable when the switch is locked. The menu comes in a follow-up.
+        // Stays usable when the switch is locked.
         moreButton.setEnabled(true);
-        moreButton.setOnClickListener(v -> {});
+        moreButton.setOnClickListener(
+                v -> {
+                    if (mOnMoreClicked != null) mOnMoreClicked.onResult(holder.itemView, v);
+                });
     }
 }

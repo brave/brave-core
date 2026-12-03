@@ -7,12 +7,14 @@
 #define BRAVE_BROWSER_UI_ANDROID_EXTENSIONS_EXTENSIONS_SETTINGS_BRIDGE_H_
 
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 #include "base/android/scoped_java_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
+#include "chrome/browser/extensions/extension_uninstall_dialog.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/browser/extension_registry_observer.h"
@@ -20,11 +22,16 @@
 
 class Profile;
 
+namespace ui {
+class WindowAndroid;
+}  // namespace ui
+
 namespace extensions {
 
 // The native counterpart of ExtensionsSettingsBridge.java. Lists the
-// installed extensions for Settings > Extensions and toggles them.
-class ExtensionsSettingsBridge : public ExtensionRegistryObserver {
+// installed extensions for Settings > Extensions and changes their settings.
+class ExtensionsSettingsBridge : public ExtensionRegistryObserver,
+                                 public ExtensionUninstallDialog::Delegate {
  public:
   ExtensionsSettingsBridge(const base::android::JavaRef<jobject>& java_object,
                            Profile* profile);
@@ -46,6 +53,23 @@ class ExtensionsSettingsBridge : public ExtensionRegistryObserver {
   // if the registry has shut down, the extension is unknown, or policy or a
   // non-user disable reason blocks the toggle.
   bool SetEnabled(JNIEnv* env, const ExtensionId& extension_id, bool enabled);
+  // Returns true if the extension is now in the requested state. Returns false
+  // if the registry has shut down, the extension has no action, or policy
+  // force-pins it.
+  bool SetPinned(JNIEnv* env, const ExtensionId& extension_id, bool pinned);
+  // Returns true if the extension is now in the requested state. Returns false
+  // if the registry has shut down, the extension is unknown or can't run in
+  // Private tabs, or policy blocks the change.
+  bool SetIncognitoEnabled(JNIEnv* env,
+                           const ExtensionId& extension_id,
+                           bool enabled);
+  // Shows the site settings of the extension's own pages.
+  void ShowSiteSettings(JNIEnv* env, const ExtensionId& extension_id);
+  // Asks to confirm, then uninstalls. Does nothing if the registry has shut
+  // down, the extension is unknown, or policy keeps it.
+  void Uninstall(JNIEnv* env,
+                 const ExtensionId& extension_id,
+                 ui::WindowAndroid* window);
 
   // ExtensionRegistryObserver:
   void OnExtensionLoaded(content::BrowserContext* browser_context,
@@ -64,6 +88,11 @@ class ExtensionsSettingsBridge : public ExtensionRegistryObserver {
  private:
   // Whether the user can flip the extension's switch from settings.
   bool CanToggle(const Extension& extension, bool enabled) const;
+  bool CanPin(const ExtensionId& extension_id) const;
+  bool CanChangeIncognito(const Extension& extension) const;
+  bool CanUninstall(const Extension& extension) const;
+  // Null if the registry has shut down or the extension is unknown.
+  const Extension* GetInstalledExtension(const ExtensionId& extension_id) const;
 
   // Coalesces registry changes, which can come in bursts.
   void PostChanged();
@@ -74,6 +103,7 @@ class ExtensionsSettingsBridge : public ExtensionRegistryObserver {
   base::ScopedObservation<ExtensionRegistry, ExtensionRegistryObserver>
       registry_observation_{this};
   PrefChangeRegistrar pref_change_registrar_;
+  std::unique_ptr<ExtensionUninstallDialog> uninstall_dialog_;
   raw_ptr<Profile> profile_;
   base::WeakPtrFactory<ExtensionsSettingsBridge> weak_factory_{this};
 };

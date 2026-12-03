@@ -20,17 +20,18 @@ import org.chromium.base.lifetime.LifetimeAssert;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.ui.base.WindowAndroid;
 
 import java.util.List;
 
-/** Lists the installed extensions for Settings > Extensions and toggles them. */
+/** Lists the installed extensions for Settings > Extensions and changes their settings. */
 @NullMarked
 @JNINamespace("extensions")
 public class ExtensionsSettingsBridge {
     @JniType("::extensions::ExtensionsSettingsBridge")
     public interface NativeExtensionsSettingsBridge extends JniTypeToken {}
 
-    /** Notified when extensions are installed, removed, toggled, pinned or unpinned. */
+    /** Notified when extensions are installed or removed, or their settings change. */
     public interface Observer {
         void onExtensionsChanged();
     }
@@ -43,6 +44,13 @@ public class ExtensionsSettingsBridge {
         // False when the switch can't be flipped from settings, e.g. for policy-managed ones.
         public final boolean canToggle;
         public final boolean pinned;
+        // False when it has no action, e.g. while disabled, or policy force-pins it.
+        public final boolean canPin;
+        public final boolean incognitoEnabled;
+        public final boolean canChangeIncognito;
+        // Empty when it has no options page.
+        public final String optionsUrl;
+        public final boolean canUninstall;
 
         @CalledByNative
         public ExtensionInfo(
@@ -50,12 +58,22 @@ public class ExtensionsSettingsBridge {
                 @JniType("std::string") String name,
                 boolean enabled,
                 boolean canToggle,
-                boolean pinned) {
+                boolean pinned,
+                boolean canPin,
+                boolean incognitoEnabled,
+                boolean canChangeIncognito,
+                @JniType("std::string") String optionsUrl,
+                boolean canUninstall) {
             this.id = id;
             this.name = name;
             this.enabled = enabled;
             this.canToggle = canToggle;
             this.pinned = pinned;
+            this.canPin = canPin;
+            this.incognitoEnabled = incognitoEnabled;
+            this.canChangeIncognito = canChangeIncognito;
+            this.optionsUrl = optionsUrl;
+            this.canUninstall = canUninstall;
         }
     }
 
@@ -91,6 +109,26 @@ public class ExtensionsSettingsBridge {
         return ExtensionsSettingsBridgeJni.get().setEnabled(mNative, extensionId, enabled);
     }
 
+    /** Returns false if the extension can't be pinned or unpinned. */
+    public boolean setPinned(String extensionId, boolean pinned) {
+        return ExtensionsSettingsBridgeJni.get().setPinned(mNative, extensionId, pinned);
+    }
+
+    /** Returns false if the extension can't be allowed in or blocked from Private tabs. */
+    public boolean setIncognitoEnabled(String extensionId, boolean enabled) {
+        return ExtensionsSettingsBridgeJni.get().setIncognitoEnabled(mNative, extensionId, enabled);
+    }
+
+    /** Shows the site settings of the extension's own pages. */
+    public void showSiteSettings(String extensionId) {
+        ExtensionsSettingsBridgeJni.get().showSiteSettings(mNative, extensionId);
+    }
+
+    /** Asks to confirm in a dialog over the window, then uninstalls. */
+    public void uninstall(String extensionId, WindowAndroid window) {
+        ExtensionsSettingsBridgeJni.get().uninstall(mNative, extensionId, window);
+    }
+
     public void destroy() {
         if (mDestroyed) return;
         mDestroyed = true;
@@ -121,5 +159,24 @@ public class ExtensionsSettingsBridge {
                 JniPtr<NativeExtensionsSettingsBridge> self,
                 @JniType("std::string") String extensionId,
                 boolean enabled);
+
+        boolean setPinned(
+                JniPtr<NativeExtensionsSettingsBridge> self,
+                @JniType("std::string") String extensionId,
+                boolean pinned);
+
+        boolean setIncognitoEnabled(
+                JniPtr<NativeExtensionsSettingsBridge> self,
+                @JniType("std::string") String extensionId,
+                boolean enabled);
+
+        void showSiteSettings(
+                JniPtr<NativeExtensionsSettingsBridge> self,
+                @JniType("std::string") String extensionId);
+
+        void uninstall(
+                JniPtr<NativeExtensionsSettingsBridge> self,
+                @JniType("std::string") String extensionId,
+                @JniType("ui::WindowAndroid*") WindowAndroid window);
     }
 }

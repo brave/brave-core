@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<!-- The more options menu of an extension in Settings > Extensions. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/brave_extension_menu_background"
+    android:clipToOutline="true">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="@dimen/brave_extension_menu_min_width"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <!-- An ImageView keeps the extension's icon, set at runtime, at the icon size. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="?attr/colorSurfaceContainerHigh"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            tools:ignore="UseCompoundDrawables">
+
+            <ImageView
+                android:id="@+id/extension_menu_icon"
+                android:layout_width="@dimen/brave_extension_menu_icon_size"
+                android:layout_height="@dimen/brave_extension_menu_icon_size"
+                android:layout_marginEnd="12dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_browser_extensions"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/extension_menu_title"
+                style="@style/BraveExtensionMenuTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:ellipsize="end"
+                android:maxLines="1" />
+        </LinearLayout>
+
+        <!-- Rows toggle their switch, which is scaled like the other settings switches. -->
+        <LinearLayout
+            android:id="@+id/extension_menu_pin_row"
+            style="@style/BraveExtensionMenuSwitchRow">
+
+            <TextView
+                style="@style/BraveExtensionMenuSwitchLabel"
+                android:text="@string/brave_extensions_settings_menu_pin" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/extension_menu_pin"
+                style="@style/BraveExtensionMenuSwitch" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/extension_menu_allow_in_private_row"
+            style="@style/BraveExtensionMenuSwitchRow">
+
+            <TextView
+                style="@style/BraveExtensionMenuSwitchLabel"
+                android:text="@string/brave_extensions_settings_menu_allow_in_private" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/extension_menu_allow_in_private"
+                style="@style/BraveExtensionMenuSwitch" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/extension_menu_site_permissions"
+            style="@style/BraveExtensionMenuItem"
+            android:text="@string/brave_extensions_settings_menu_site_permissions" />
+
+        <TextView
+            android:id="@+id/extension_menu_web_permissions"
+            style="@style/BraveExtensionMenuItem"
+            android:text="@string/brave_extensions_settings_menu_web_permissions" />
+
+        <!-- Opens in a tab, hence the launch icon. -->
+        <TextView
+            android:id="@+id/extension_menu_options"
+            style="@style/BraveExtensionMenuItem"
+            android:drawablePadding="12dp"
+            android:text="@string/brave_extensions_settings_menu_options"
+            app:drawableEndCompat="@drawable/ic_launch"
+            app:drawableTint="?attr/colorOnSurfaceVariant" />
+
+        <View
+            android:id="@+id/extension_menu_remove_divider"
+            style="@style/HorizontalDivider"
+            android:layout_marginVertical="8dp" />
+
+        <TextView
+            android:id="@+id/extension_menu_remove"
+            style="@style/BraveExtensionMenuItem"
+            android:text="@string/brave_extensions_settings_menu_remove"
+            android:textColor="@color/systemfeedback_error_text" />
+    </LinearLayout>
+</ScrollView>

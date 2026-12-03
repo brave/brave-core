@@ -7,6 +7,8 @@ package org.chromium.chrome.browser.settings;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,6 +23,7 @@ import static org.mockito.Mockito.when;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -28,6 +31,8 @@ import androidx.fragment.app.FragmentFactory;
 import androidx.fragment.app.testing.FragmentScenario;
 import androidx.lifecycle.Lifecycle;
 import androidx.preference.PreferenceCategory;
+
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import org.jni_zero.JniUniquePtr;
 import org.junit.After;
@@ -40,8 +45,10 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 
 import org.chromium.base.Callback;
+import org.chromium.base.supplier.OneshotSupplierImpl;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.ExtensionInfo;
 import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.NativeExtensionsSettingsBridge;
@@ -52,6 +59,7 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveRewardsNativeWorker;
 import org.chromium.chrome.browser.BraveRewardsNativeWorkerJni;
 import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.ui.base.WindowAndroid;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -64,6 +72,7 @@ public class BraveExtensionsPreferencesTest {
     private static final String SHAZAM_ID = "shazam";
     private static final String DARK_READER_ID = "dark_reader";
     private static final String MANAGED_ID = "managed";
+    private static final String OPTIONS_URL = "chrome-extension://shazam/options.html";
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
@@ -71,6 +80,10 @@ public class BraveExtensionsPreferencesTest {
     @Mock private Natives mNatives;
     @Mock private BraveRewardsNativeWorker.Natives mRewardsNatives;
     @Mock private JniUniquePtr<NativeExtensionsSettingsBridge> mNativePtr;
+    @Mock private WindowAndroid mWindowAndroid;
+
+    private final OneshotSupplierImpl<WindowAndroid> mWindowAndroidSupplier =
+            new OneshotSupplierImpl<>();
 
     private @Nullable FragmentScenario<BraveExtensionsPreferences> mScenario;
 
@@ -81,9 +94,9 @@ public class BraveExtensionsPreferencesTest {
         BraveRewardsNativeWorkerJni.setInstanceForTesting(mRewardsNatives);
         when(mNatives.init(any(), any())).thenReturn(mNativePtr);
         setExtensions(
-                new ExtensionInfo(SHAZAM_ID, "Shazam", true, true, true),
-                new ExtensionInfo(DARK_READER_ID, "Dark Reader", false, true, false),
-                new ExtensionInfo(MANAGED_ID, "Managed", true, false, false));
+                createInfo(SHAZAM_ID, "Shazam", true, true, true, OPTIONS_URL, true),
+                createInfo(DARK_READER_ID, "Dark Reader", false, true, false, "", true),
+                createInfo(MANAGED_ID, "Managed", true, false, false, "", false));
     }
 
     @After
@@ -171,8 +184,14 @@ public class BraveExtensionsPreferencesTest {
                         fragment -> {
                             BraveExtensionPreference darkReader = getRows(fragment).get(0);
                             setExtensions(
-                                    new ExtensionInfo(
-                                            DARK_READER_ID, "Dark Reader", true, true, true));
+                                    createInfo(
+                                            DARK_READER_ID,
+                                            "Dark Reader",
+                                            true,
+                                            true,
+                                            true,
+                                            "",
+                                            true));
 
                             fragment.onExtensionsChanged();
 
@@ -228,6 +247,164 @@ public class BraveExtensionsPreferencesTest {
         verify(mNativePtr).destroy();
     }
 
+    @Test
+    public void testMenuPinsExtension() {
+        when(mNatives.setPinned(any(), anyString(), anyBoolean())).thenReturn(true);
+        launch().onFragment(
+                        fragment -> {
+                            MaterialSwitch pin =
+                                    (MaterialSwitch)
+                                            getMenuView(
+                                                    fragment, SHAZAM_ID, R.id.extension_menu_pin);
+                            assertTrue(pin.isChecked());
+
+                            clickRow(pin);
+
+                            verify(mNatives).setPinned(mNativePtr, SHAZAM_ID, false);
+                            assertFalse(pin.isChecked());
+                        });
+    }
+
+    @Test
+    public void testMenuRejectedPinKeepsSwitch() {
+        when(mNatives.setPinned(any(), anyString(), anyBoolean())).thenReturn(false);
+        launch().onFragment(
+                        fragment -> {
+                            MaterialSwitch pin =
+                                    (MaterialSwitch)
+                                            getMenuView(
+                                                    fragment, SHAZAM_ID, R.id.extension_menu_pin);
+
+                            clickRow(pin);
+
+                            assertTrue(pin.isChecked());
+                        });
+    }
+
+    @Test
+    public void testMenuAllowsInPrivate() {
+        when(mNatives.setIncognitoEnabled(any(), anyString(), anyBoolean())).thenReturn(true);
+        launch().onFragment(
+                        fragment -> {
+                            MaterialSwitch allow =
+                                    (MaterialSwitch)
+                                            getMenuView(
+                                                    fragment,
+                                                    SHAZAM_ID,
+                                                    R.id.extension_menu_allow_in_private);
+                            assertFalse(allow.isChecked());
+
+                            clickRow(allow);
+
+                            verify(mNatives).setIncognitoEnabled(mNativePtr, SHAZAM_ID, true);
+                            assertTrue(allow.isChecked());
+                        });
+    }
+
+    @Test
+    public void testMenuShowsWebPermissions() {
+        launch().onFragment(
+                        fragment -> {
+                            getMenuView(fragment, SHAZAM_ID, R.id.extension_menu_web_permissions)
+                                    .performClick();
+
+                            verify(mNatives).showSiteSettings(mNativePtr, SHAZAM_ID);
+                        });
+    }
+
+    @Test
+    public void testMenuHidesMissingOptionsAndRemove() {
+        launch().onFragment(
+                        fragment -> {
+                            assertEquals(
+                                    View.VISIBLE,
+                                    getMenuView(fragment, SHAZAM_ID, R.id.extension_menu_options)
+                                            .getVisibility());
+                            assertEquals(
+                                    View.GONE,
+                                    getMenuView(fragment, MANAGED_ID, R.id.extension_menu_options)
+                                            .getVisibility());
+                            assertEquals(
+                                    View.GONE,
+                                    getMenuView(fragment, MANAGED_ID, R.id.extension_menu_remove)
+                                            .getVisibility());
+                        });
+    }
+
+    @Test
+    public void testRemoveConfirmsOverWindow() {
+        mWindowAndroidSupplier.set(mWindowAndroid);
+        launch().onFragment(
+                        fragment -> {
+                            getMenuView(fragment, SHAZAM_ID, R.id.extension_menu_remove)
+                                    .performClick();
+
+                            verify(mNatives).uninstall(mNativePtr, SHAZAM_ID, mWindowAndroid);
+                        });
+    }
+
+    @Test
+    public void testRemoveWithoutWindowDoesNothing() {
+        launch().onFragment(
+                        fragment -> {
+                            getMenuView(fragment, SHAZAM_ID, R.id.extension_menu_remove)
+                                    .performClick();
+
+                            verify(mNatives, never()).uninstall(any(), anyString(), any());
+                        });
+    }
+
+    @Test
+    public void testRemovedExtensionClosesMenu() {
+        launch().onFragment(
+                        fragment -> {
+                            getMenuView(fragment, SHAZAM_ID, R.id.extension_menu_pin);
+                            assertNotNull(fragment.getMenu());
+                            setExtensions();
+
+                            fragment.onExtensionsChanged();
+
+                            assertNull(fragment.getMenu());
+                        });
+    }
+
+    // Opens the extension's menu and returns its view with the id.
+    private static View getMenuView(
+            BraveExtensionsPreferences fragment, String extensionId, int id) {
+        View view = fragment.requireView();
+        fragment.showMenu(extensionId, view, view);
+        ShadowLooper.idleMainLooper();
+        BraveExtensionMenu menu = fragment.getMenu();
+        assertNotNull(menu);
+        return menu.getContentView().findViewById(id);
+    }
+
+    // Taps the switch's row, which toggles it.
+    private static void clickRow(View switchView) {
+        ((View) switchView.getParent()).performClick();
+    }
+
+    private static ExtensionInfo createInfo(
+            String id,
+            String name,
+            boolean enabled,
+            boolean canToggle,
+            boolean pinned,
+            String optionsUrl,
+            boolean canUninstall) {
+        return new ExtensionInfo(
+                id,
+                name,
+                enabled,
+                canToggle,
+                pinned,
+                /* canPin= */ enabled,
+                /* incognitoEnabled= */ false,
+                /* canChangeIncognito= */ canToggle,
+                optionsUrl,
+                canUninstall);
+    }
+
     @SuppressWarnings("unchecked")
     private Callback<@Nullable Bitmap> captureIconCallback(String extensionId) {
         ArgumentCaptor<Callback<@Nullable Bitmap>> callback =
@@ -272,6 +449,9 @@ public class BraveExtensionsPreferencesTest {
                                 Fragment fragment = super.instantiate(classLoader, className);
                                 if (fragment instanceof ProfileDependentSetting setting) {
                                     setting.setProfile(mProfile);
+                                }
+                                if (fragment instanceof BraveExtensionsPreferences preferences) {
+                                    preferences.setWindowAndroidSupplier(mWindowAndroidSupplier);
                                 }
                                 return fragment;
                             }

@@ -11,25 +11,34 @@
 #include "base/android/jni_android.h"
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
+#include "chrome/browser/extensions/extension_util.h"
+#include "chrome/browser/prefs/incognito_mode_prefs.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/android/extensions/extension_site_settings_android.h"
+#include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
 #include "extensions/browser/disable_reason.h"
 #include "extensions/browser/extension_prefs.h"
 #include "extensions/browser/extension_registrar.h"
 #include "extensions/browser/extension_system.h"
+#include "extensions/browser/extension_util.h"
 #include "extensions/browser/image_loader.h"
 #include "extensions/browser/management_policy.h"
 #include "extensions/browser/pref_names.h"
 #include "extensions/browser/ui_util.h"
+#include "extensions/browser/uninstall_reason.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/extension_resource.h"
 #include "extensions/common/extension_set.h"
 #include "extensions/common/icons/extension_icon_set.h"
 #include "extensions/common/manifest_handlers/icons_handler.h"
+#include "extensions/common/manifest_handlers/options_page_info.h"
 #include "third_party/jni_zero/jni_zero.h"
 #include "third_party/skia/include/core/SkBitmap.h"
+#include "ui/android/window_android.h"
 #include "ui/gfx/android/java_bitmap.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/image/image.h"
+#include "url/gurl.h"
 
 // Must come after all headers that specialize FromJniType() / ToJniType().
 #include "brave/browser/ui/android/extensions/jni_headers/ExtensionsSettingsBridge_jni.h"
@@ -68,7 +77,10 @@ ExtensionsSettingsBridge::ExtensionsSettingsBridge(
                           base::Unretained(this)));
 }
 
-ExtensionsSettingsBridge::~ExtensionsSettingsBridge() = default;
+ExtensionsSettingsBridge::~ExtensionsSettingsBridge() {
+  // Closing the dialog calls back into the delegate.
+  uninstall_dialog_.reset();
+}
 
 std::vector<ScopedJavaLocalRef<jobject>>
 ExtensionsSettingsBridge::GetExtensions(JNIEnv* env) {
@@ -92,7 +104,11 @@ ExtensionsSettingsBridge::GetExtensions(JNIEnv* env) {
     java_extensions.push_back(Java_ExtensionInfo_Constructor(
         env, extension->id(), extension->name(), enabled,
         CanToggle(*extension, enabled),
-        std::ranges::contains(pinned, extension->id())));
+        std::ranges::contains(pinned, extension->id()), CanPin(extension->id()),
+        util::IsIncognitoEnabled(extension->id(), profile_),
+        CanChangeIncognito(*extension),
+        OptionsPageInfo::GetOptionsPage(extension.get()).spec(),
+        CanUninstall(*extension)));
   }
   return java_extensions;
 }
@@ -101,11 +117,7 @@ void ExtensionsSettingsBridge::LoadIcon(JNIEnv* env,
                                         const ExtensionId& extension_id,
                                         int32_t size_px,
                                         const JavaRef<jobject>& callback) {
-  const Extension* extension =
-      registry_observation_.IsObserving()
-          ? ExtensionRegistry::Get(profile_)->GetInstalledExtension(
-                extension_id)
-          : nullptr;
+  const Extension* extension = GetInstalledExtension(extension_id);
   ExtensionResource icon =
       extension ? IconsInfo::GetIconResource(extension, size_px,
                                              ExtensionIconSet::Match::kBigger)
@@ -156,6 +168,71 @@ bool ExtensionsSettingsBridge::SetEnabled(JNIEnv* env,
   return true;
 }
 
+bool ExtensionsSettingsBridge::SetPinned(JNIEnv* env,
+                                         const ExtensionId& extension_id,
+                                         bool pinned) {
+  // The registry has shut down.
+  if (!registry_observation_.IsObserving()) {
+    return false;
+  }
+  // No action, or force-pinned by policy.
+  if (!CanPin(extension_id)) {
+    return false;
+  }
+  ToolbarActionsModel* model = ToolbarActionsModel::Get(profile_);
+  if (model->IsActionPinned(extension_id) != pinned) {
+    // Updates the list through the pinned extensions pref.
+    model->SetActionVisibility(extension_id, pinned);
+  }
+  return true;
+}
+
+bool ExtensionsSettingsBridge::SetIncognitoEnabled(
+    JNIEnv* env,
+    const ExtensionId& extension_id,
+    bool enabled) {
+  const Extension* extension = GetInstalledExtension(extension_id);
+  // The registry has shut down, or unknown extension.
+  if (!extension) {
+    return false;
+  }
+  // Already in the requested state.
+  if (util::IsIncognitoEnabled(extension_id, profile_) == enabled) {
+    return true;
+  }
+  // Can't run in Private tabs, or blocked by policy.
+  if (!CanChangeIncognito(*extension)) {
+    return false;
+  }
+  util::SetIsIncognitoEnabled(extension_id, profile_, enabled);
+  // Only an enabled extension is reloaded, so the change isn't always observed.
+  PostChanged();
+  return true;
+}
+
+void ExtensionsSettingsBridge::ShowSiteSettings(
+    JNIEnv* env,
+    const ExtensionId& extension_id) {
+  // Without a tab, it opens in a settings activity.
+  ShowExtensionSiteSettings(/*web_contents=*/nullptr, extension_id);
+}
+
+void ExtensionsSettingsBridge::Uninstall(JNIEnv* env,
+                                         const ExtensionId& extension_id,
+                                         ui::WindowAndroid* window) {
+  const Extension* extension = GetInstalledExtension(extension_id);
+  // The registry has shut down, unknown extension, or blocked by policy.
+  if (!extension || !CanUninstall(*extension)) {
+    return;
+  }
+  // The same dialog as chrome://extensions, which also uninstalls. The list
+  // updates once it's uninstalled.
+  uninstall_dialog_ = ExtensionUninstallDialog::Create(profile_, window, this);
+  uninstall_dialog_->ConfirmUninstall(extension,
+                                      UNINSTALL_REASON_USER_INITIATED,
+                                      UNINSTALL_SOURCE_CHROME_EXTENSIONS_PAGE);
+}
+
 void ExtensionsSettingsBridge::OnExtensionLoaded(
     content::BrowserContext* browser_context,
     const Extension* extension) {
@@ -202,6 +279,38 @@ bool ExtensionsSettingsBridge::CanToggle(const Extension& extension,
   return ExtensionPrefs::Get(profile_)->HasOnlyDisableReason(
              extension.id(), disable_reason::DISABLE_USER_ACTION) &&
          !policy->MustRemainDisabled(&extension, nullptr);
+}
+
+bool ExtensionsSettingsBridge::CanPin(const ExtensionId& extension_id) const {
+  // Only enabled extensions with an action are in the model.
+  ToolbarActionsModel* model = ToolbarActionsModel::Get(profile_);
+  return model && model->actions_initialized() &&
+         model->HasAction(extension_id) &&
+         !model->IsActionForcePinned(extension_id);
+}
+
+bool ExtensionsSettingsBridge::CanChangeIncognito(
+    const Extension& extension) const {
+  return util::CanBeIncognitoEnabled(&extension) &&
+         IncognitoModePrefs::IsIncognitoAllowed(profile_) &&
+         ExtensionSystem::Get(profile_)
+             ->management_policy()
+             ->UserMayModifySettings(&extension, nullptr);
+}
+
+bool ExtensionsSettingsBridge::CanUninstall(const Extension& extension) const {
+  const ManagementPolicy* policy =
+      ExtensionSystem::Get(profile_)->management_policy();
+  return policy->UserMayModifySettings(&extension, nullptr) &&
+         !policy->MustRemainInstalled(&extension, nullptr);
+}
+
+const Extension* ExtensionsSettingsBridge::GetInstalledExtension(
+    const ExtensionId& extension_id) const {
+  if (!registry_observation_.IsObserving()) {
+    return nullptr;
+  }
+  return ExtensionRegistry::Get(profile_)->GetInstalledExtension(extension_id);
 }
 
 void ExtensionsSettingsBridge::PostChanged() {
