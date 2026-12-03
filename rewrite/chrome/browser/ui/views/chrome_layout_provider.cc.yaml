@@ -5,12 +5,7 @@
 
 substitutions:
   - description: |-
-      Rename the upstream CreateLayoutProvider definition
-
-      Brave defines ChromeLayoutProvider::CreateLayoutProvider() in
-      brave_layout_provider.cc (a separate TU, to avoid Brave dependencies
-      here), so the upstream definition is renamed to
-      CreateLayoutProvider_ChromiumImpl, declared in the header yaml.
-    regex:
-      pattern: 'ChromeLayoutProvider::CreateLayoutProvider() {'
-      replace: 'ChromeLayoutProvider::CreateLayoutProvider_ChromiumImpl() {'
+      Create BraveLayoutProvider in place of ChromeLayoutProvider
+    preempt_function_impl:
+      function_name: ChromeLayoutProvider::CreateLayoutProvider
+      code: if ((true)) return brave::CreateBraveLayoutProvider();

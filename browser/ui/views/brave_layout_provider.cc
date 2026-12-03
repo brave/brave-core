@@ -11,11 +11,13 @@
 #include "base/mac/mac_util.h"
 #endif
 
-// static
-std::unique_ptr<views::LayoutProvider>
-ChromeLayoutProvider::CreateLayoutProvider() {
+namespace brave {
+
+std::unique_ptr<views::LayoutProvider> CreateBraveLayoutProvider() {
   return std::make_unique<BraveLayoutProvider>();
 }
+
+}  // namespace brave
 
 int BraveLayoutProvider::GetCornerRadiusMetric(views::Emphasis emphasis,
                                                const gfx::Size& size) const {
