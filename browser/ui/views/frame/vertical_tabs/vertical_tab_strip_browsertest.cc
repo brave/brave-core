@@ -51,6 +51,8 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+#include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
+#include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/tab_menu_model_delegate.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
@@ -3031,4 +3033,129 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripFocusModeTest, RestoresCollapsedState) {
   focus_mode_controller()->SetEnabled(false);
   EXPECT_EQ(State::kCollapsed, region_view->state());
   EXPECT_TRUE(region_view->GetVisible());
+}
+
+// The strip floats (collapsed and hidden completely, shown on hover) in focus
+// mode and browser fullscreen with the upstream vertical tabs.
+class UpstreamVerticalTabsFloatingTest : public UpstreamVerticalTabsTest {
+ public:
+  UpstreamVerticalTabsFloatingTest()
+      : feature_list_(features::kBraveFocusMode) {}
+  ~UpstreamVerticalTabsFloatingTest() override = default;
+
+  void SetUpOnMainThread() override {
+    UpstreamVerticalTabsTest::SetUpOnMainThread();
+    state_controller()->SetVerticalTabsEnabled(true);
+    ASSERT_TRUE(state_controller()->ShouldDisplayVerticalTabs());
+    state_controller()->RequestCollapse(false);
+    ASSERT_FALSE(state_controller()->IsCollapsed());
+  }
+
+  FocusModeController* focus_mode_controller() {
+    return FocusModeController::From(browser());
+  }
+
+  void ExpectFloating(base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
+    EXPECT_TRUE(state_controller()->IsCollapsed());
+    EXPECT_TRUE(state_controller()->ShouldHideCompletelyWhenCollapsed());
+    EXPECT_TRUE(state_controller()->IsExpandOnHoverEnabled());
+    EXPECT_FALSE(region_view()->GetVisible());
+  }
+
+  void ExpectNotFloating(bool collapsed,
+                         base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
+    EXPECT_EQ(collapsed, state_controller()->IsCollapsed());
+    EXPECT_FALSE(state_controller()->ShouldHideCompletelyWhenCollapsed());
+    EXPECT_TRUE(region_view()->GetVisible());
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsFloatingTest,
+                       FocusModeFloatsAndRestoresExpandedState) {
+  ASSERT_TRUE(focus_mode_controller());
+  ExpectNotFloating(/*collapsed=*/false);
+
+  focus_mode_controller()->SetEnabled(true);
+  ExpectFloating();
+
+  focus_mode_controller()->SetEnabled(false);
+  ExpectNotFloating(/*collapsed=*/false);
+}
+
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsFloatingTest,
+                       FocusModeRestoresCollapsedState) {
+  ASSERT_TRUE(focus_mode_controller());
+  RequestCollapseAndLayout(true);
+  ExpectNotFloating(/*collapsed=*/true);
+
+  focus_mode_controller()->SetEnabled(true);
+  ExpectFloating();
+
+  focus_mode_controller()->SetEnabled(false);
+  ExpectNotFloating(/*collapsed=*/true);
+}
+
+// Floating must not be persisted, as it would collapse the other windows
+// sharing the collapsed state.
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsFloatingTest,
+                       FocusModeDoesNotPersistCollapsedState) {
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  ASSERT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsCollapsedState));
+
+  focus_mode_controller()->SetEnabled(true);
+  ExpectFloating();
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsCollapsedState));
+
+  focus_mode_controller()->SetEnabled(false);
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsCollapsedState));
+}
+
+// The strip is revealed on hover while floating.
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsFloatingTest,
+                       FocusModeStripIsExpandedOnHover) {
+  focus_mode_controller()->SetEnabled(true);
+  ExpectFloating();
+
+  auto lock =
+      region_view()->GetExpandOnHoverLock(ExpandOnHoverLockType::kKeepExpanded);
+  EXPECT_TRUE(base::test::RunUntil(
+      [&]() { return region_view()->is_expanded_on_hover(); }));
+}
+
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsFloatingTest,
+                       BrowserFullscreenFloatsAndRestoresState) {
+  auto scoped_mode = gfx::AnimationTestApi::SetRichAnimationRenderMode(
+      gfx::Animation::RichAnimationRenderMode::FORCE_DISABLED);
+  auto* fullscreen_controller =
+      ExclusiveAccessManager::From(browser())->fullscreen_controller();
+#if BUILDFLAG(IS_MAC)
+  // On macOS the strip stays unless the toolbar is hidden in fullscreen.
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kShowFullscreenToolbar,
+                                                  false);
+#endif
+  ExpectNotFloating(/*collapsed=*/false);
+
+  {
+    ui_test_utils::FullscreenWaiter waiter(browser(),
+                                           {.browser_fullscreen = true});
+    fullscreen_controller->ToggleBrowserFullscreenMode(/*user_initiated=*/true);
+    waiter.Wait();
+  }
+  ASSERT_TRUE(fullscreen_controller->IsFullscreenForBrowser());
+  // Upstream doesn't collapse the strip when entering fullscreen.
+  RequestCollapseAndLayout(true);
+  ExpectFloating();
+  {
+    ui_test_utils::FullscreenWaiter waiter(browser(),
+                                           {.browser_fullscreen = false});
+    fullscreen_controller->ToggleBrowserFullscreenMode(/*user_initiated=*/true);
+    waiter.Wait();
+  }
+  ASSERT_FALSE(fullscreen_controller->IsFullscreenForBrowser());
+  EXPECT_FALSE(state_controller()->ShouldHideCompletelyWhenCollapsed());
 }

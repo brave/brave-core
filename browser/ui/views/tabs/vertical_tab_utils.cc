@@ -9,9 +9,14 @@
 #include "brave/browser/ui/focus_mode/focus_mode_utils.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "build/build_config.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
+#include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
+#include "chrome/common/pref_names.h"
+#include "components/prefs/pref_service.h"
 #include "ui/base/base_window.h"
 #include "ui/gfx/geometry/point_f.h"
 #include "ui/gfx/geometry/rect_f.h"
@@ -50,15 +55,50 @@ bool IsVerticalTabToggleEnabled(BrowserWindowInterface* browser) {
 #endif
 }
 
-}  // namespace tabs::utils
-
 // Hooks declared (but not defined) in chromium_src overrides so that those
 // overrides don't need to depend on Brave targets. Resolved at link time.
+
+// Returns true when the vertical tab strip should float, i.e. be collapsed and
+// completely hidden, and be revealed on hover: in focus mode and in browser
+// fullscreen. On macOS, the strip stays as is in browser fullscreen when
+// "Always show toolbar in Fullscreen" is on.
+bool BraveIsVerticalTabFloatingModeForced(BrowserWindowInterface* browser) {
+  if (!browser) {
+    return false;
+  }
+  if (IsFocusModeEnabled(browser)) {
+    return true;
+  }
+
+  // Could be null in tests
+  auto* exclusive_access_manager = ExclusiveAccessManager::From(browser);
+  auto* fullscreen_controller =
+      exclusive_access_manager && exclusive_access_manager->context()
+          ? exclusive_access_manager->fullscreen_controller()
+          : nullptr;
+  if (fullscreen_controller &&
+      fullscreen_controller->IsFullscreenForBrowser()) {
+#if BUILDFLAG(IS_MAC)
+    return !browser->GetProfile()->GetPrefs()->GetBoolean(
+        prefs::kShowFullscreenToolbar);
+#else
+    return true;
+#endif
+  }
+
+  return false;
+}
+
+}  // namespace tabs::utils
+
 bool BraveIsInVerticalTabHotCorner(const gfx::PointF& point_in_screen,
                                    BrowserView* browser_view,
                                    bool is_on_right) {
   auto* brave_browser_view = BraveBrowserView::From(browser_view);
-  CHECK(brave_browser_view);
+  if (!brave_browser_view) {
+    // Could be still in construction
+    return false;
+  }
 
   gfx::RectF hot_corner(
       brave_browser_view->GetBoundingBoxInScreenForMouseOverHandling());
