@@ -30,7 +30,11 @@ class FaviconTabHelper: TabObserver {
   var displayFavicon: Favicon? {
     guard let tab else { return nil }
     if let url = tab.visibleURL, url.isBraveApplicationURL {
-      return .brave
+      return Favicon(
+        image: UIImage(sharedNamed: "brave.logo"),
+        isMonogramImage: false,
+        backgroundColor: .clear
+      )
     }
     if FeatureList.kUseProfileWebViewConfiguration.enabled {
       if let faviconStatusImage = tab.faviconStatus?.image {
