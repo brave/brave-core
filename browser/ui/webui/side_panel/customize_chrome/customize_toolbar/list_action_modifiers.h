@@ -43,7 +43,8 @@ FilterUnsupportedChromiumActions(
 //   e.g. In 'Navigation' category:
 //        `kShowAddBookmarkButton`, `kShowVerticalTabToggleButtonAction`,
 //        `kShowSidePanel`, `kShowWallet`, `kShowAIChat`, `kShowVPN`,
-//        `kShowScreenshot`. In 'Address bar' category: `kShowReward`,
+//        `kShowScreenshot`, `kShowNightMode`. In 'Address bar' category:
+//        `kShowReward`,
 //        `kShowBraveNews`.
 std::vector<side_panel::customize_chrome::mojom::ActionPtr>
 ApplyBraveSpecificModifications(
