@@ -132,6 +132,14 @@ inline constexpr BraveAction kShowScreenshotAction = {
     .pref_name = kShowScreenshotButton,
     .icon = kLeoScreenshotIcon};
 
+inline constexpr BraveAction kShowNightModeAction = {
+    .id = side_panel::customize_chrome::mojom::ActionId::kShowNightMode,
+    .display_name_resource_id = IDS_CUSTOMIZE_TOOLBAR_TOGGLE_NIGHT_MODE,
+    .anchor = side_panel::customize_chrome::mojom::ActionId::kTabSearch,
+    .category = side_panel::customize_chrome::mojom::CategoryId::kNavigation,
+    .pref_name = kShowNightModeButton,
+    .icon = kLeoThemeDarkIcon};
+
 inline constexpr BraveAction kShowVerticalTabToggleButtonAction = {
     .id = side_panel::customize_chrome::mojom::ActionId::
         kShowVerticalTabToggleButton,
@@ -159,6 +167,7 @@ inline constexpr auto kBraveActions =
         {kShowAddBookmarkButton.id, &kShowAddBookmarkButton},
         {kShowSidePanelAction.id, &kShowSidePanelAction},
         {kShowScreenshotAction.id, &kShowScreenshotAction},
+        {kShowNightModeAction.id, &kShowNightModeAction},
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
         {kShowWalletAction.id, &kShowWalletAction},
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
