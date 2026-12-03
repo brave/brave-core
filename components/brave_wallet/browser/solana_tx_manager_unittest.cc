@@ -498,18 +498,15 @@ class SolanaTxManagerUnitTest : public testing::Test {
     return status_changed.Wait();
   }
 
-  // Approves the tx and waits for the getSignatureStatuses request that the
-  // resulting pending tx update issues, then lets its response be processed,
-  // so the status check can't run against a later SetInterceptor().
+  // Approves the tx and waits until the getSignatureStatuses request that the
+  // resulting pending tx update issues has been served by the current
+  // interceptor. Its response is bound at that point, so a later
+  // SetInterceptor() can't change it; the next FastForwardBy() or TestFuture
+  // wait processes it before any later block tracker poll.
   void ApproveTransactionAndWaitForStatusCheck(const std::string& meta_id) {
     const size_t calls_before = signature_statuses_calls_;
-    ApproveTransaction(meta_id);
+    ASSERT_NO_FATAL_FAILURE(ApproveTransaction(meta_id));
     ASSERT_TRUE(WaitForSignatureStatusesRequest(calls_before));
-    // The counter only shows the request was issued. The response is consumed
-    // inside SolanaTxManager::OnGetSignatureStatuses(), which has no test hook
-    // to wait on, so flush the already queued response delivery. No time is
-    // advanced (MOCK_TIME), so this can't run later block tracker polls.
-    task_environment_.RunUntilIdle();
   }
 
   void TestMakeSystemProgramTransferTxData(
@@ -1601,9 +1598,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash_DappBlockhash) {
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
   // Non-event: the blockhash is unchanged, so no pending tx update is
-  // triggered and there is nothing to wait for. RunUntilIdle() only flushes
-  // already queued work before asserting that nothing changed.
-  task_environment_.RunUntilIdle();
+  // triggered. FastForwardBy() has already run all work that became ready.
 
   tx_meta = solana_tx_manager()->GetTxForTesting(meta_id1);
   ASSERT_TRUE(tx_meta);
@@ -1644,8 +1639,8 @@ TEST_F(SolanaTxManagerUnitTest, DropTxAfterSafeDropThreshold) {
   ASSERT_TRUE(system_transfer_data);
 
   SetInterceptor(latest_blockhash1_, last_valid_block_height1_, tx_hash1_,
-                 kMockGetFeeForMessageResponse, true, last_valid_block_height1_,
-                 "[null]");
+                 kMockGetFeeForMessageResponse, false,
+                 last_valid_block_height1_);
   std::string meta_id1;
   AddUnapprovedTransaction(mojom::kSolanaMainnet, system_transfer_data.Clone(),
                            from, &meta_id1);
@@ -1945,8 +1940,6 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
   ASSERT_TRUE(WaitForSendTransactionCalls(1u));
-  // Non-event: flush queued work so a spurious second send would be counted.
-  task_environment_.RunUntilIdle();
   EXPECT_EQ(send_transaction_calls_, 1u);
 
   // Rebroadcast should happen once when tx is not confirmed and latest
@@ -1960,8 +1953,6 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
   ASSERT_TRUE(WaitForSendTransactionCalls(1u));
-  // Non-event: flush queued work so a spurious second send would be counted.
-  task_environment_.RunUntilIdle();
   EXPECT_EQ(send_transaction_calls_, 1u);
 
   // No rebroadcast when blockhash is expired.
@@ -1974,10 +1965,8 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
   ASSERT_TRUE(WaitForSignatureStatusesRequest(statuses_calls_before_expired));
-  // Non-event: an expired blockhash must not trigger a rebroadcast, so there
-  // is no condition to wait for. RunUntilIdle() only flushes the already
-  // queued status response before asserting that nothing was sent.
-  task_environment_.RunUntilIdle();
+  // Non-event: an expired blockhash must not trigger a rebroadcast.
+  // FastForwardBy() has already run the status check and its response.
   EXPECT_EQ(send_transaction_calls_, 0u);
 
   SetInterceptor(latest_blockhash2_, last_valid_block_height2_, "",
