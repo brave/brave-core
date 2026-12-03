@@ -387,6 +387,12 @@ void AdsTabHelper::MaybeGetOrderPatternsCallback(
     return;
   }
 
+  if (!mojom_order_patterns->should_extract_id &&
+      !mojom_order_patterns->should_extract_value) {
+    // No campaign matched this page, so there is nothing to fetch.
+    return;
+  }
+
   if (redirect_chain_.empty() ||
       redirect_chain_.back() != order_extraction_url) {
     // The tab navigated away while these patterns were in flight; they were
