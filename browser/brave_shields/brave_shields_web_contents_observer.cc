@@ -271,11 +271,6 @@ void BraveShieldsWebContentsObserver::RegisterProfilePrefs(
   registry->RegisterUint64Pref(prefs::kFingerprintingBlocked, 0);
 }
 
-void BraveShieldsWebContentsObserver::DidStartNavigation(
-    NavigationHandle* navigation_handle) {
-  ShieldsSettingsOrigin::OnNavigationStarted(navigation_handle);
-}
-
 void BraveShieldsWebContentsObserver::DidFinishNavigation(
     NavigationHandle* navigation_handle) {
   ShieldsSettingsOrigin::OnNavigationFinished(navigation_handle);
