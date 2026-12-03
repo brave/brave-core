@@ -8,6 +8,8 @@
 
 #include <string>
 
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
+
 namespace base {
 class Time;
 }  // namespace base
@@ -18,8 +20,12 @@ struct AdEventInfo;
 
 namespace test {
 
-AdEventInfo BuildAdEventForCampaignId(const std::string& campaign_id,
-                                      base::Time created_at);
+// Pass `kClicked`, allowed to convert for both Rewards and non-Rewards
+// users, when a test is not exercising confirmation type itself.
+AdEventInfo BuildAdEventForCampaignId(
+    const std::string& campaign_id,
+    base::Time created_at,
+    mojom::ConfirmationType confirmation_type);
 
 }  // namespace test
 

@@ -7,14 +7,21 @@
 
 #include "base/time/time.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_event_info.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 
 namespace brave_ads::test {
 
-AdEventInfo BuildAdEventForCampaignId(const std::string& campaign_id,
-                                      base::Time created_at) {
+AdEventInfo BuildAdEventForCampaignId(
+    const std::string& campaign_id,
+    base::Time created_at,
+    mojom::ConfirmationType confirmation_type) {
   AdEventInfo ad_event;
+  // `IsAllowedToConvertAdEvent` treats an undefined ad type as a
+  // programming error, so this must always be a real, if arbitrary, one.
+  ad_event.type = mojom::AdType::kNotificationAd;
   ad_event.campaign_id = campaign_id;
   ad_event.created_at = created_at;
+  ad_event.confirmation_type = confirmation_type;
   return ad_event;
 }
 

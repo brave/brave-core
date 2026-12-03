@@ -14,8 +14,8 @@ class GURL;
 
 namespace brave_ads {
 
-// Returns true if an ad event for the given campaign conversion occurred
-// within its observation window.
+// Returns true if an ad event allowed to convert for the given campaign
+// conversion occurred within its observation window.
 bool HasAdEventWithinObservationWindow(
     const CampaignConversionInfo& campaign_conversion,
     const AdEventList& ad_events);
