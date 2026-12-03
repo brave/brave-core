@@ -88,6 +88,7 @@ specific_include_rules = {
     "+components/optimization_guide/core/delivery/prediction_model_component_configs.h",
     "+components/passage_embeddings/core/passage_embeddings_features.h",
     "+components/password_manager/core/browser/features/password_features.h",
+    "+components/password_manager/core/common/remote_actor/remote_actor_features.h",
     "+components/personal_context/core/personal_context_features.h",
     "+components/private_insights/private_insights_features.h",
     "+components/site_token_provider/features.h",

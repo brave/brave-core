@@ -96,6 +96,7 @@
 #include "chrome/browser/ui/views/desktop_capture/desktop_media_picker_views.h"
 #include "components/device_signals/core/common/signals_features.h"
 #include "components/enterprise/connectors/core/features.h"
+#include "components/password_manager/core/common/remote_actor/remote_actor_features.h"
 #include "components/translate/core/common/translate_util.h"
 #include "services/device/public/cpp/device_features.h"
 #endif
@@ -291,6 +292,10 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
 #endif
       &password_manager::features::
           kPasswordManagerOnDeviceEncryptionMetricsReporter,
+#if !BUILDFLAG(IS_ANDROID)
+      &password_manager::features::kRemoteActorCredentialSharing,
+      &password_manager::features::kRemoteActorCredentialSharingSearch,
+#endif
       &permissions::features::kCpssUseTfliteSignatureRunner,
       &permissions::features::kPermissionsPromptSurvey,
       &permissions::features::kPermissionPredictionsV2,
