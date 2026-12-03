@@ -47,10 +47,22 @@ class TabGridContainerView: UIView {
   }
 
   var animatesDifferences: Bool = true
+  var animatesInitialScroll: Bool = false
+  /// Holds the first scroll to the current tab, e.g. until the grid has bloomed into place
+  var defersInitialScroll: Bool = false {
+    didSet {
+      if oldValue, !defersInitialScroll {
+        setNeedsLayout()
+      }
+    }
+  }
   var dismissesOnBackgroundTap: Bool = true
   var maskInsets: UIEdgeInsets = .zero {
     didSet {
       updateContentInsets()
+      if !scrolledToInitialTab {
+        setNeedsLayout()
+      }
     }
   }
   private var items: [TabGridItem] = []
@@ -147,11 +159,18 @@ class TabGridContainerView: UIView {
   override func layoutSubviews() {
     super.layoutSubviews()
 
-    if !scrolledToInitialTab, bounds.height > 0 {
+    if !scrolledToInitialTab, !defersInitialScroll, bounds.height > 0,
+      !animatesInitialScroll || maskInsets.top > 0
+    {
       scrolledToInitialTab = true
-      // A tall group would otherwise scroll its current tab into place under the grow animation.
-      UIView.performWithoutAnimation {
-        scrollToSelectedItem(animated: false)
+      if animatesInitialScroll {
+        DispatchQueue.main.async { [weak self] in
+          self?.animateInitialScroll()
+        }
+      } else {
+        UIView.performWithoutAnimation {
+          scrollToSelectedItem(animated: false)
+        }
       }
     }
 
@@ -205,6 +224,29 @@ class TabGridContainerView: UIView {
       at: .bottom,
       animated: animated
     )
+  }
+
+  /// Ends the first animated scroll as soon as the grid is touched, so it does not carry on under the user's own scroll or tap
+  private lazy var initialScrollInterruption: UILongPressGestureRecognizer = {
+    let recognizer = UILongPressGestureRecognizer(
+      target: self,
+      action: #selector(interruptInitialScroll)
+    )
+    recognizer.minimumPressDuration = 0
+    recognizer.cancelsTouchesInView = false
+    recognizer.delegate = self
+    return recognizer
+  }()
+
+  private func animateInitialScroll() {
+    collectionView.addGestureRecognizer(initialScrollInterruption)
+    scrollToSelectedItem(animated: true)
+  }
+
+  @objc private func interruptInitialScroll(_ recognizer: UIGestureRecognizer) {
+    guard recognizer.state == .began else { return }
+    collectionView.removeGestureRecognizer(initialScrollInterruption)
+    collectionView.setContentOffset(collectionView.contentOffset, animated: false)
   }
 
   // iOS 26+ views needed to support the `UIScrollEdgeElementContainerInteraction`
@@ -369,7 +411,20 @@ class TabGridContainerView: UIView {
   }
 }
 
+extension TabGridContainerView: UIGestureRecognizerDelegate {
+  func gestureRecognizer(
+    _ gestureRecognizer: UIGestureRecognizer,
+    shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+  ) -> Bool {
+    gestureRecognizer === initialScrollInterruption
+  }
+}
+
 extension TabGridContainerView: UICollectionViewDelegate {
+  func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+    collectionView.removeGestureRecognizer(initialScrollInterruption)
+  }
+
   func collectionView(
     _ collectionView: UICollectionView,
     canPerformPrimaryActionForItemAt indexPath: IndexPath
@@ -585,6 +640,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
   var isReorderingEnabled: Bool = true
   var isGroupDetail: Bool = false
   var animatesDifferences: Bool = true
+  var defersInitialScroll: Bool = false
   @Binding var selectedTabList: Set<TabState.ID>
   @Binding var selectedGroupList: Set<TabGroup.ID>
 
@@ -606,6 +662,8 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     uiView.isEditing = isEditing
     uiView.isReorderingEnabled = isReorderingEnabled
     uiView.animatesDifferences = animatesDifferences
+    uiView.animatesInitialScroll = isGroupDetail && !viewModel.isOpenGroupRestored
+    uiView.defersInitialScroll = defersInitialScroll
     uiView.dismissesOnBackgroundTap = !isGroupDetail
     uiView.updateItems(items, transaction: context.transaction)
     if isEditing {
@@ -711,7 +769,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     }
 
     func didSelectGroup(_ group: TabGroup) {
-      // The group view grows out of the group's item
+      // The group view blooms out of the group's item
       viewModel.showGroup(group, from: containerView?.windowFrame(of: group))
     }
 
