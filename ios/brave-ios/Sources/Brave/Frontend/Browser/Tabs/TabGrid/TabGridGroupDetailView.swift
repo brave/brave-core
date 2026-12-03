@@ -105,7 +105,6 @@ struct TabGroupDetailView: View {
           insets.top = $0
         }
         .contentShape(.rect)
-        .animation(nil, value: editMode)
     }
     .overlay(alignment: .bottom) {
       if editMode == .active {
@@ -433,7 +432,9 @@ struct TabGroupDetailView: View {
       }
       Section {
         Button {
-          editMode = .active
+          withAnimation {
+            editMode = .active
+          }
         } label: {
           Label(Strings.TabGrid.selectTabsButtonTitle, braveSystemImage: "leo.check.circle-outline")
         }
@@ -479,42 +480,52 @@ struct TabGroupDetailView: View {
 
   private var header: some View {
     HStack(spacing: 12) {
-      if editMode == .active {
-        Button {
-          editMode = .inactive
-        } label: {
-          Label(Strings.CancelString, braveSystemImage: "leo.close")
-            .labelStyle(.titleOnly)
+      Group {
+        if editMode == .active {
+          Button {
+            withAnimation {
+              editMode = .inactive
+            }
+          } label: {
+            Label(Strings.CancelString, braveSystemImage: "leo.close")
+              .labelStyle(.titleOnly)
+          }
+          .plainHeaderIconButtonStyle()
+        } else {
+          Button {
+            collapse()
+          } label: {
+            Label(Strings.TabGrid.backToTabsAccessibilityLabel, braveSystemImage: "leo.close")
+              .labelStyle(.buttonIconOnly)
+          }
+          .plainHeaderIconButtonStyle()
         }
-        .plainHeaderIconButtonStyle()
-      } else {
-        Button {
-          collapse()
-        } label: {
-          Label(Strings.TabGrid.backToTabsAccessibilityLabel, braveSystemImage: "leo.close")
-            .labelStyle(.buttonIconOnly)
-        }
-        .plainHeaderIconButtonStyle()
       }
+      .transition(.blurReplace)
       headerTitle
         .font(.title3.weight(.semibold))
         .foregroundStyle(Color(braveSystemName: .textPrimary))
         .frame(maxWidth: .infinity, alignment: .leading)
+        .transition(.blurReplace)
       if !isEditingTitle {
-        Button {
-          viewModel.addTab(in: group)
-          DispatchQueue.main.async {
-            dismiss()
-            didAddTab()
+        HStack(spacing: 12) {
+          Button {
+            viewModel.addTab(in: group)
+            DispatchQueue.main.async {
+              dismiss()
+              didAddTab()
+            }
+          } label: {
+            Label(Strings.TabGrid.newTabAccessibilityLabel, braveSystemImage: "leo.plus.add")
+              .labelStyle(.buttonIconOnly)
           }
-        } label: {
-          Label(Strings.TabGrid.newTabAccessibilityLabel, braveSystemImage: "leo.plus.add")
-            .labelStyle(.buttonIconOnly)
+          .plainHeaderIconButtonStyle()
+          optionsMenu
         }
-        .plainHeaderIconButtonStyle()
         .selectionModeHidden(editMode == .active)
-        optionsMenu
-          .selectionModeHidden(editMode == .active)
+        // The options button has to stay put while its menu dismisses, or that dismissal draws
+        // over whatever replaces it
+        .animation(nil, value: editMode)
       }
     }
     .foregroundStyle(Color(braveSystemName: .textSecondary))
