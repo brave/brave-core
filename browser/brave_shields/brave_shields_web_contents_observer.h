@@ -7,7 +7,6 @@
 #define BRAVE_BROWSER_BRAVE_SHIELDS_BRAVE_SHIELDS_WEB_CONTENTS_OBSERVER_H_
 
 #include <map>
-#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -15,15 +14,10 @@
 #include "base/containers/flat_map.h"
 #include "base/synchronization/lock.h"
 #include "brave/components/brave_shields/core/common/brave_shields.mojom.h"
-#include "build/build_config.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "content/public/browser/render_frame_host_receiver_set.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/web_contents_user_data.h"
-
-#if BUILDFLAG(IS_ANDROID)
-#include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
-#endif
 
 namespace content {
 class WebContents;
@@ -73,12 +67,6 @@ class BraveShieldsWebContentsObserver
 
  protected:
   // content::WebContentsObserver overrides.
-#if BUILDFLAG(IS_ANDROID)
-  void DidStartNavigation(
-      content::NavigationHandle* navigation_handle) override;
-  void DidFinishNavigation(
-      content::NavigationHandle* navigation_handle) override;
-#endif
   void ReadyToCommitNavigation(
       content::NavigationHandle* navigation_handle) override;
 
@@ -114,11 +102,6 @@ class BraveShieldsWebContentsObserver
 
   content::RenderFrameHostReceiverSet<brave_shields::mojom::BraveShieldsHost>
       receivers_;
-
-#if BUILDFLAG(IS_ANDROID)
-  std::optional<blink::UserAgentOverride> ua_override_before_web_store_;
-  bool ua_override_swapped_ = false;
-#endif
 
   WEB_CONTENTS_USER_DATA_KEY_DECL();
 };
