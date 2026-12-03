@@ -16,7 +16,6 @@ namespace brave_l10n {
 
 inline constexpr auto kOFACSactionedUnM49Codes =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {
             // See https://en.wikipedia.org/wiki/UN_M49.
 
