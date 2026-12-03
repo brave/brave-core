@@ -9,6 +9,7 @@ import '//resources/brave/custom_profile_image_row.js'
 
 import { loadTimeData } from '//resources/js/load_time_data.js'
 import { css } from '//resources/lit/v3_0/lit.rollup.js'
+import type { PropertyValues } from '//resources/lit/v3_0/lit.rollup.js'
 
 import {
   ProfileCustomizationAppElement as ProfileCustomizationAppElementChromium,
@@ -55,8 +56,8 @@ class ProfileCustomizationAppElement extends
     return loadTimeData.getBoolean('customProfileImageEnabled')
   }
 
-  override firstUpdated() {
-    super.firstUpdated()
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
     this.$.nameInput.inputElement.addEventListener(
       'keydown',
       (e: KeyboardEvent) => this.onNameInputKeydown_(e),
