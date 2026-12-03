@@ -192,6 +192,7 @@ extension BrowserViewController: TabManagerDelegate {
         syncAPI: profileController.syncAPI,
         sendTabAPI: profileController.sendTabAPI,
         historyAPI: profileController.historyAPI,
+        defaultHostContentSettings: profileController.defaultHostContentSettings,
         httpsUpgradeExceptionsService: braveCore.httpsUpgradeExceptionsService,
         shieldStats: shieldStats,
         onOpenInNewTab: { [weak self] request, isPrivateMode in
