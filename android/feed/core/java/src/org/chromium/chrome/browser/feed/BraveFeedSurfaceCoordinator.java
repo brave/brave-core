@@ -105,8 +105,12 @@ public class BraveFeedSurfaceCoordinator extends FeedSurfaceCoordinator {
         // focus.
         mFrameLayoutForPolicy.setFocusable(true);
         mFrameLayoutForPolicy.setFocusableInTouchMode(true);
-        mFrameLayoutForPolicy.setContentDescription(mFrameLayoutForPolicy.getResources().getString(
-                R.string.accessibility_new_tab_page));
+        // Keep the system focus highlight from tinting the NTP, as upstream does for RootView.
+        mFrameLayoutForPolicy.setDefaultFocusHighlightEnabled(false);
+        mFrameLayoutForPolicy.setContentDescription(
+                mFrameLayoutForPolicy
+                        .getResources()
+                        .getString(R.string.accessibility_new_tab_page));
 
         if (mNtpHeader != null) {
             UiUtils.removeViewFromParent(mNtpHeader);
