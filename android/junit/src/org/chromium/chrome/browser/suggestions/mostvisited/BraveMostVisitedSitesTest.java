@@ -7,14 +7,21 @@ package org.chromium.chrome.browser.suggestions.mostvisited;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+
+import android.graphics.Bitmap;
 
 import org.junit.After;
 import org.junit.Before;
@@ -28,15 +35,22 @@ import org.mockito.junit.MockitoRule;
 import org.robolectric.annotation.Config;
 
 import org.chromium.base.BravePreferenceKeys;
+import org.chromium.base.Callback;
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ntp.NtpUtil;
+import org.chromium.chrome.browser.ntp.SponsoredSite;
+import org.chromium.chrome.browser.ntp_background_images.NTPBackgroundImagesBridge;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.suggestions.SiteSuggestion;
+import org.chromium.chrome.browser.suggestions.tile.TileGroup;
 import org.chromium.chrome.browser.suggestions.tile.TileSource;
 import org.chromium.url.GURL;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Unit tests for {@link BraveMostVisitedSites}.
@@ -53,13 +67,24 @@ public class BraveMostVisitedSitesTest {
 
     @Mock private MostVisitedSites mMockBridge;
     @Mock private MostVisitedSites.Observer mMockOuterObserver;
+    @Mock private NTPBackgroundImagesBridge mMockNtpBackgroundImagesBridge;
+    @Mock private MostVisitedSites.Observer mMockSecondOuterObserver;
+    @Mock private MostVisitedSites mMockSecondBridge;
+    @Mock private TileGroup mMockTileGroup;
+    @Mock private TileGroup.TileSetupDelegate mMockTileSetupDelegate;
 
+    private final Set<SponsoredSite> mSponsoredSitesWithoutIcon = new HashSet<>();
+    private final List<List<SponsoredSite>> mSponsoredSiteIconRequests = new ArrayList<>();
+    private @Nullable List<Callback<List<SponsoredSite>>> mPendingSponsoredSiteIconCallbacks;
     private BraveMostVisitedSites mSubject;
     private MostVisitedSites.Observer mFilteringObserver;
 
     @Before
     public void setUp() {
-        mSubject = new BraveMostVisitedSites(mMockBridge);
+        stubSponsoredSites(new ArrayList<>());
+        mSubject =
+                new BraveMostVisitedSites(
+                        mMockBridge, mMockNtpBackgroundImagesBridge, this::loadSponsoredSiteIcons);
         mSubject.setObserver(mMockOuterObserver, 8);
 
         // Capture the FilteringObserver that BraveMostVisitedSites passed to the bridge.
@@ -221,6 +246,356 @@ public class BraveMostVisitedSitesTest {
         assertTrue(
                 "Final mode is SHORTCUTS, expect CUSTOM_LINKS only",
                 allMatch(thirdCall, TileSource.CUSTOM_LINKS));
+    }
+
+    @Test
+    public void publishesTopSitesWithoutSponsoredSiteDuplicates() {
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        ArgumentCaptor<List<SiteSuggestion>> captor = captorForSuggestions();
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(true), captor.capture());
+        assertEquals(1, captor.getValue().size());
+        assertEquals(new GURL("https://video.example.com"), captor.getValue().get(0).url);
+        assertEquals(Set.of(new GURL("https://news.example.com")), mSubject.getReplacedTopSites());
+    }
+
+    @Test
+    public void keepsSponsoredSitesSeparateForEachInstance() {
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+        BraveMostVisitedSites otherSubject =
+                new BraveMostVisitedSites(
+                        mMockSecondBridge,
+                        mMockNtpBackgroundImagesBridge,
+                        this::loadSponsoredSiteIcons);
+        otherSubject.setObserver(mMockSecondOuterObserver, 8);
+        ArgumentCaptor<MostVisitedSites.Observer> captor =
+                forClass(MostVisitedSites.Observer.class);
+        verify(mMockSecondBridge).setObserver(captor.capture(), eq(8));
+
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+        captor.getValue().onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        assertEquals(1, mSubject.getSponsoredSites().size());
+        assertEquals(Set.of(new GURL("https://news.example.com")), mSubject.getReplacedTopSites());
+        assertTrue(otherSubject.getSponsoredSites().isEmpty());
+        assertTrue(otherSubject.getReplacedTopSites().isEmpty());
+        otherSubject.destroy();
+    }
+
+    @Test
+    public void registersForTileSetupDelegateUntilDestroyed() {
+        doReturn(mMockTileSetupDelegate).when(mMockTileGroup).getTileSetupDelegate();
+        BraveMostVisitedSites subject =
+                new BraveMostVisitedSites(
+                        mMockSecondBridge,
+                        mMockNtpBackgroundImagesBridge,
+                        this::loadSponsoredSiteIcons);
+
+        subject.setObserver(mMockTileGroup, 8);
+        assertSame(subject, BraveMostVisitedSites.from(mMockTileSetupDelegate));
+
+        subject.destroy();
+        assertNull(BraveMostVisitedSites.from(mMockTileSetupDelegate));
+    }
+
+    @Test
+    public void doesNotPublishStaleSponsoredSitesReply() {
+        List<Callback<List<SponsoredSite>>> callbacks = captureSponsoredSitesCallbacks();
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        callbacks.get(0).onResult(List.of(makeSponsoredSite("https://news.example.com")));
+        callbacks.get(1).onResult(new ArrayList<>());
+
+        ArgumentCaptor<List<SiteSuggestion>> captor = captorForSuggestions();
+        verify(mMockOuterObserver, times(1))
+                .onSiteSuggestionsAvailable(anyBoolean(), captor.capture());
+        assertEquals(2, captor.getValue().size());
+    }
+
+    @Test
+    public void refiltersCachedSuggestionsWhenSponsoredSitesUpdate() {
+        ArgumentCaptor<NTPBackgroundImagesBridge.NTPBackgroundImageServiceObserver> observerCaptor =
+                forClass(NTPBackgroundImagesBridge.NTPBackgroundImageServiceObserver.class);
+        verify(mMockNtpBackgroundImagesBridge).addObserver(observerCaptor.capture());
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        observerCaptor.getValue().onSponsoredSitesUpdated();
+
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(false), any());
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(true), any());
+    }
+
+    @Test
+    public void doesNotPublishSponsoredSitesReplyAfterDestroy() {
+        ArgumentCaptor<NTPBackgroundImagesBridge.NTPBackgroundImageServiceObserver> observerCaptor =
+                forClass(NTPBackgroundImagesBridge.NTPBackgroundImageServiceObserver.class);
+        verify(mMockNtpBackgroundImagesBridge).addObserver(observerCaptor.capture());
+        List<Callback<List<SponsoredSite>>> callbacks = captureSponsoredSitesCallbacks();
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        mSubject.destroy();
+        callbacks.get(0).onResult(new ArrayList<>());
+
+        verify(mMockOuterObserver, never()).onSiteSuggestionsAvailable(anyBoolean(), any());
+        verify(mMockNtpBackgroundImagesBridge).removeObserver(observerCaptor.getValue());
+    }
+
+    @Test
+    public void skipsReplacedShortcutWhenReorderingCustomLink() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        stubSponsoredSites(List.of(makeSponsoredSite("https://b.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        mSubject.reorderCustomLink(new GURL("https://a.example.com"), 1);
+
+        verify(mMockBridge).reorderCustomLink(new GURL("https://a.example.com"), 2);
+    }
+
+    @Test
+    public void skipsReplacedShortcutWhenAddingCustomLinkAtPosition() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        stubSponsoredSites(List.of(makeSponsoredSite("https://b.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        mSubject.addCustomLink("D", new GURL("https://d.example.com"), 1);
+
+        verify(mMockBridge).addCustomLink("D", new GURL("https://d.example.com"), 2);
+    }
+
+    @Test
+    public void doesNotTranslatePositionInFrequentMode() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_FREQUENT);
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        mSubject.reorderCustomLink(new GURL("https://shortcut.example.com"), 0);
+
+        verify(mMockBridge).reorderCustomLink(new GURL("https://shortcut.example.com"), 0);
+    }
+
+    @Test
+    public void keepsPositionWhenReplacedShortcutComesAfterIt() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        stubSponsoredSites(List.of(makeSponsoredSite("https://c.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        assertEquals(1, mSubject.toStoredPosition(1));
+    }
+
+    @Test
+    public void mapsPositionPastEndToEndOfStoredShortcuts() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        stubSponsoredSites(List.of(makeSponsoredSite("https://b.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        assertEquals(3, mSubject.toStoredPosition(2));
+    }
+
+    @Test
+    public void passesNullPositionThroughWhenAddingCustomLink() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        mSubject.addCustomLink("D", new GURL("https://d.example.com"), null);
+
+        verify(mMockBridge).addCustomLink("D", new GURL("https://d.example.com"), null);
+    }
+
+    @Test
+    public void publishesSuggestionsDirectlyWhenNtpBackgroundImagesBridgeIsUnavailable() {
+        BraveMostVisitedSites subject =
+                new BraveMostVisitedSites(
+                        mMockBridge,
+                        /* ntpBackgroundImagesBridge= */ null,
+                        this::loadSponsoredSiteIcons);
+        subject.setObserver(mMockSecondOuterObserver, 8);
+        ArgumentCaptor<MostVisitedSites.Observer> captor =
+                forClass(MostVisitedSites.Observer.class);
+        verify(mMockBridge, times(2)).setObserver(captor.capture(), eq(8));
+
+        captor.getAllValues().get(1).onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        verify(mMockSecondOuterObserver).onSiteSuggestionsAvailable(eq(false), any());
+        subject.destroy();
+    }
+
+    @Test
+    public void publishesUserTriggeredWhenSponsoredSitesChange() {
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(true), any());
+    }
+
+    @Test
+    public void doesNotForceUserTriggeredWhenSponsoredSitesAreUnchanged() {
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(true), any());
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(false), any());
+    }
+
+    @Test
+    public void publishesSuggestionsOnlyAfterSponsoredSitesReply() {
+        List<Callback<List<SponsoredSite>>> callbacks = captureSponsoredSitesCallbacks();
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+        verify(mMockOuterObserver, never()).onSiteSuggestionsAvailable(anyBoolean(), any());
+
+        callbacks.get(0).onResult(new ArrayList<>());
+
+        ArgumentCaptor<List<SiteSuggestion>> captor = captorForSuggestions();
+        verify(mMockOuterObserver, times(1))
+                .onSiteSuggestionsAvailable(eq(false), captor.capture());
+        assertEquals(3, captor.getValue().size());
+    }
+
+    @Test
+    public void keepsTopSiteWhenSponsoredSiteIconCannotBeLoaded() {
+        SponsoredSite sponsoredSite = makeSponsoredSite("https://news.example.com");
+        mSponsoredSitesWithoutIcon.add(sponsoredSite);
+        stubSponsoredSites(List.of(sponsoredSite));
+
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        ArgumentCaptor<List<SiteSuggestion>> captor = captorForSuggestions();
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(false), captor.capture());
+        assertEquals(2, captor.getValue().size());
+        assertTrue(mSubject.getSponsoredSites().isEmpty());
+        assertTrue(mSubject.getReplacedTopSites().isEmpty());
+    }
+
+    @Test
+    public void doesNotLoadIconsWhenNoSponsoredSiteMatchesTopSites() {
+        stubSponsoredSites(List.of(makeSponsoredSite("https://other.example.com")));
+
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        assertTrue(mSponsoredSiteIconRequests.isEmpty());
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(false), any());
+    }
+
+    @Test
+    public void loadsIconsOnlyForSponsoredSitesMatchingTopSites() {
+        SponsoredSite sponsoredSite = makeSponsoredSite("https://news.example.com");
+        stubSponsoredSites(List.of(makeSponsoredSite("https://other.example.com"), sponsoredSite));
+
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        assertEquals(List.of(List.of(sponsoredSite)), mSponsoredSiteIconRequests);
+    }
+
+    @Test
+    public void publishesSuggestionsOnlyAfterSponsoredSiteIconsLoad() {
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+        mPendingSponsoredSiteIconCallbacks = new ArrayList<>();
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+        verify(mMockOuterObserver, never()).onSiteSuggestionsAvailable(anyBoolean(), any());
+
+        resolveSponsoredSiteIcons(0);
+
+        ArgumentCaptor<List<SiteSuggestion>> captor = captorForSuggestions();
+        verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(true), captor.capture());
+        assertEquals(1, captor.getValue().size());
+        assertEquals(1, mSubject.getSponsoredSites().size());
+    }
+
+    @Test
+    public void doesNotPublishStaleSponsoredSiteIconsReply() {
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+        mPendingSponsoredSiteIconCallbacks = new ArrayList<>();
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        resolveSponsoredSiteIcons(0);
+        verify(mMockOuterObserver, never()).onSiteSuggestionsAvailable(anyBoolean(), any());
+        resolveSponsoredSiteIcons(1);
+
+        verify(mMockOuterObserver, times(1)).onSiteSuggestionsAvailable(anyBoolean(), any());
+    }
+
+    @Test
+    public void doesNotPublishSponsoredSiteIconsReplyAfterDestroy() {
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+        mPendingSponsoredSiteIconCallbacks = new ArrayList<>();
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        mSubject.destroy();
+        resolveSponsoredSiteIcons(0);
+
+        verify(mMockOuterObserver, never()).onSiteSuggestionsAvailable(anyBoolean(), any());
+    }
+
+    private void loadSponsoredSiteIcons(
+            List<SponsoredSite> sponsoredSites, Callback<List<SponsoredSite>> callback) {
+        mSponsoredSiteIconRequests.add(sponsoredSites);
+        if (mPendingSponsoredSiteIconCallbacks != null) {
+            mPendingSponsoredSiteIconCallbacks.add(callback);
+            return;
+        }
+        callback.onResult(withIcons(sponsoredSites));
+    }
+
+    private void resolveSponsoredSiteIcons(int index) {
+        assertNotNull(mPendingSponsoredSiteIconCallbacks);
+        mPendingSponsoredSiteIconCallbacks
+                .get(index)
+                .onResult(withIcons(mSponsoredSiteIconRequests.get(index)));
+    }
+
+    private List<SponsoredSite> withIcons(List<SponsoredSite> sponsoredSites) {
+        List<SponsoredSite> sponsoredSitesWithIcon = new ArrayList<>();
+        for (SponsoredSite sponsoredSite : sponsoredSites) {
+            if (mSponsoredSitesWithoutIcon.contains(sponsoredSite)) continue;
+            sponsoredSitesWithIcon.add(
+                    sponsoredSite.withIcon(
+                            Bitmap.createBitmap(
+                                    /* width= */ 1, /* height= */ 1, Bitmap.Config.ARGB_8888)));
+        }
+        return sponsoredSitesWithIcon;
+    }
+
+    private void stubSponsoredSites(List<SponsoredSite> sponsoredSites) {
+        doAnswer(
+                        invocation -> {
+                            Callback<List<SponsoredSite>> callback = invocation.getArgument(0);
+                            callback.onResult(sponsoredSites);
+                            return null;
+                        })
+                .when(mMockNtpBackgroundImagesBridge)
+                .getSponsoredSites(any());
+    }
+
+    private List<Callback<List<SponsoredSite>>> captureSponsoredSitesCallbacks() {
+        List<Callback<List<SponsoredSite>>> callbacks = new ArrayList<>();
+        doAnswer(
+                        invocation -> {
+                            callbacks.add(invocation.getArgument(0));
+                            return null;
+                        })
+                .when(mMockNtpBackgroundImagesBridge)
+                .getSponsoredSites(any());
+        return callbacks;
+    }
+
+    private static SponsoredSite makeSponsoredSite(String targetUrl) {
+        return new SponsoredSite(
+                "Foo", "Sponsored", new GURL(targetUrl), "/foo.webp", /* hasGenuineVisit= */ true);
+    }
+
+    private static List<SiteSuggestion> threeCustomLinks() {
+        List<SiteSuggestion> list = new ArrayList<>();
+        list.add(makeSuggestion("A", "https://a.example.com", TileSource.CUSTOM_LINKS));
+        list.add(makeSuggestion("B", "https://b.example.com", TileSource.CUSTOM_LINKS));
+        list.add(makeSuggestion("C", "https://c.example.com", TileSource.CUSTOM_LINKS));
+        return list;
     }
 
     private static List<SiteSuggestion> mixedSuggestions() {
