@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">टैब को नीचे ले जाएं</translation>
 <translation id="1670942869417022142">ऑडियो म्यूट किया गया है</translation>
 <translation id="1697284962337958118">इनमें शामिल करें</translation>
-<translation id="1713541401465507417">सभी टैब और ग्रुप बंद करें</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> टैब ग्रुप अब मौजूद नहीं है}one{<ph name="TAB_GROUPS_COUNT_MANY"/> टैब ग्रुप अब मौजूद नहीं है}other{<ph name="TAB_GROUPS_COUNT_MANY"/> टैब ग्रुप अब मौजूद नहीं हैं}}</translation>
 <translation id="1759122978835002237">टैब ग्रुप को ऊपर की ओर ले जाएं</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>ज़्यादा जानें<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> टैब छोटा करें.}one{<ph name="TABS_COUNT_MANY"/> टैब वाले टैब ग्रुप को छोटा करें.}other{<ph name="TABS_COUNT_MANY"/> टैब वाले टैब ग्रुप को छोटा करें.}}</translation>
 <translation id="2569352796411618312">सुझाव: आपके <ph name="NUMBER_OF_TABS"/> टैब का हाल ही में इस्तेमाल नहीं हुआ है. क्या आप उन्हें बंद करना चाहते हैं?</translation>
 <translation id="257674075312929031">ग्रुप</translation>
-<translation id="2628148780487543078">पिन किए गए टैब भी बंद करें</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{<ph name="COLOR_NAME"/> रंग और <ph name="TABS_COUNT_ONE"/> टैब वाले टैब ग्रुप को वापस लाएं और खोलें.}one{<ph name="COLOR_NAME"/> रंग और <ph name="TABS_COUNT_MANY"/> टैब वाले टैब ग्रुप को वापस लाएं और खोलें.}other{<ph name="COLOR_NAME"/> रंग और <ph name="TABS_COUNT_MANY"/> टैब वाले टैब ग्रुप को वापस लाएं और खोलें.}}</translation>
 <translation id="2662028055331606429"><ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/> रेटिंग</translation>
 <translation id="266935134738038806">साइट पर जाएं</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{चुने गए <ph name="TABS_COUNT_ONE"/> टैब को ग्रुप में जोड़ें}one{चुने गए <ph name="TABS_COUNT_MANY"/> टैब को ग्रुप में जोड़ें}other{चुने गए <ph name="TABS_COUNT_MANY"/> टैब, ग्रुप में जोड़ें}}</translation>
 <translation id="4861611890274104875">कार्ड को खारिज करें.</translation>
 <translation id="4861953997778766866">आपके शेयर किए गए टैब ग्रुप में, सभी लोग बदलाव कर सकते हैं</translation>
-<translation id="4870911314065352661">सभी टैब बंद करें?</translation>
 <translation id="4871719318659334896">ग्रुप बंद करें</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{<ph name="COLOR_NAME"/> रंग और <ph name="TABS_COUNT_ONE"/> टैब वाले <ph name="TITLE_OF_GROUP"/> टैब ग्रुप को वापस लाएं और खोलें.}one{<ph name="COLOR_NAME"/> रंग और <ph name="TABS_COUNT_MANY"/> टैब वाले <ph name="TITLE_OF_GROUP"/> टैब ग्रुप को वापस लाएं और खोलें.}other{<ph name="COLOR_NAME"/> रंग और <ph name="TABS_COUNT_MANY"/> टैब वाले <ph name="TITLE_OF_GROUP"/> टैब ग्रुप को वापस लाएं और खोलें.}}</translation>
 <translation id="4881695831933465202">खोलें</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{<ph name="NUM_MONTHS_ONE"/> महीने पहले बनाया गया}one{<ph name="NUM_MONTHS_MANY"/> महीने पहले बनाया गया}other{<ph name="NUM_MONTHS_MANY"/> महीने पहले बनाया गया}}</translation>
 <translation id="8813708480179818649">टैब को इस ग्रुप से हटाएं</translation>
 <translation id="8820741577754260431">अपने टैब पर कीमत में कमी देखें</translation>
-<translation id="8887921976452567404">बंद किए गए टैब और ग्रुप, 'हाल ही के टैब' सेक्शन और 'टैब ग्रुप' सेक्शन में जाकर फिर से खोले जा सकते हैं.</translation>
 <translation id="8915916167043355778">सभी बंद करें</translation>
 <translation id="9090098097337832354">इस स्टोर के बारे में जानकारी दिखाने वाली स्क्रीन बंद हो गई है</translation>
 <translation id="9114502155681725011"><ph name="COLOR_NAME"/> रंग में मौजूद टैब ग्रुप <ph name="TITLE_OF_GROUP"/> के लिए, टैब ग्रुप का ऐक्शन मेन्यू खोलें.</translation>

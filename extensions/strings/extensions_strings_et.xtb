@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Luba rakendus</translation>
 <translation id="2350172092385603347">Lokaliseerimist kasutatakse, kuid parameetrit default_locale ei olnud manifestis määratud.</translation>
 <translation id="2576842806987913196">Selle nimega CRX-fail on juba olemas.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">Luba uuesti</translation>
 <translation id="2743583586211388067">Juurdepääs sellele laiendusele on teie organisatsiooni laienduste riskieeskirjade alusel blokeeritud.</translation>
 <translation id="2766161002040448006">Küsi vanemalt</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Luba laiendus</translation>
 <translation id="93766956588638423">Laiendi parandamine</translation>
 <translation id="941543339607623937">Vale privaatvõti.</translation>
+<translation id="8808478386290700967">Veebipood</translation>
 </translationbundle>
