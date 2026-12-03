@@ -68,13 +68,13 @@ is that frame's page's content. For example:
 | Creation or navigation | Settings for requests from the resulting document |
 | --- | --- |
 | An HTTP response from A commits with a sandbox policy. | A |
-| A child frame B under A opens a new window. Script in the new window's **initial empty main-frame document** issues a request. | A, from the opener frame's outermost document. |
-| B under A opens a new window at `about:blank`. | A, from the opener frame's outermost document. The same applies when B is sandboxed, and with `noopener`. |
+| A B iframe inside the A topmost frame opens a new window. Script in the new window's **initial empty main-frame document** issues a request. | A, from the opener frame's outermost document. |
+| A B iframe inside the A topmost frame opens a new window at `about:blank`. | A, from the opener frame's outermost document. The same applies when B is sandboxed, and with `noopener`. |
 | A new window P at `about:blank` with key A opens a new window Q at `about:blank`. | A, copied from P's key. |
-| A sandboxed A document navigates itself to `about:blank`, or a sandboxed child B under A navigates the top frame to `about:blank`. | A, from the navigating frame's outermost document. Open Link in New Tab on `about:blank` from that frame likewise gives A. |
+| A sandboxed A document navigates itself to `about:blank`, or a sandboxed B iframe inside the A topmost frame navigates the topmost frame to `about:blank`. | A, from the navigating frame's outermost document. Open Link in New Tab on `about:blank` from that frame likewise gives A. |
 | A browser-initiated `data:` or `about:blank` navigation, such as one typed in the address bar, has no frame that started it. | Profile defaults. A previous document in the tab does not supply a value. |
-| B under A opens a new window directly at C, or a new window at `about:blank` later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
-| A new window opened by B under A navigates to C, and the C document then navigates the window to `about:blank`. | C, from the C document that started the navigation. |
+| A B iframe inside the A topmost frame opens a new window directly at C, or a new window at `about:blank` later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
+| A new window opened by a B iframe inside the A topmost frame navigates to C, and the C document then navigates the window to `about:blank`. | C, from the C document that started the navigation. |
 | B in one tab opens C in a new tab, then navigates that tab to `about:blank`. | B, from the opener page that started the navigation. |
 
 ### New window creation, navigation, and destruction
@@ -141,11 +141,12 @@ look up the current preferences rather than restoring an old filtering decision.
 ## Worker requests
 
 Dedicated, shared, and service worker requests must retain the top-level
-settings context available to their loader factory. For a worker used by B
-under A, use A for fetches and WebSockets when A is the factory's top-frame
-origin. When no frame token or request-level trusted isolation info is available,
-use the factory's top-frame isolation origin if usable; if opaque or absent,
-use defaults. Do not use the worker script's origin as a substitute.
+settings context available to their loader factory. For a worker used by a B
+iframe inside the A topmost frame, use A for fetches and WebSockets when A is
+the factory's top-frame origin. When no frame token or request-level trusted
+isolation info is available, use the factory's top-frame isolation origin if
+usable; if opaque or absent, use defaults. Do not use the worker script's origin
+as a substitute.
 
 ## Implementation constraints
 
@@ -271,37 +272,37 @@ distinct sites; P is a new window, and Q is a new window opened by P.
 | A embeds B, which embeds C. | A fetch from C | A |
 | An HTTP response from A commits a sandboxed main document. | A fetch from that document | A |
 | A sandboxed A document navigates itself to `about:blank`. | A fetch from the `about:blank` document | A |
-| Sandboxed B under A navigates the top frame to `about:blank`. | A fetch from the top-level `about:blank` document | A, not B or defaults |
-| From a sandboxed frame under A, use Open Link in New Tab on `about:blank` (desktop only). | A fetch from the new tab | A |
+| A sandboxed B iframe inside the A topmost frame navigates the topmost frame to `about:blank`. | A fetch from the top-level `about:blank` document | A, not B or defaults |
+| From a sandboxed iframe inside the A topmost frame, use Open Link in New Tab on `about:blank` (desktop only). | A fetch from the new tab | A |
 | The browser navigates a tab from A to `data:`, which then embeds B. | A fetch from B | Defaults, not A or B |
 
 ### New window creation
 
 | Setup | Measured request | Expected key |
 | --- | --- | --- |
-| B under A calls `window.open()`. | A fetch from the new window's initial empty document, before another document commits | A |
-| B under A opens a new window at `about:blank`. | A fetch from the new window | A |
-| B under A opens a new window at `about:blank`, which embeds C. | A fetch from C | A, not B or C |
-| B under A opens a new window at `about:blank`, which embeds C. A `$csp` rule matches C. | The CSP added to C's response | A, not B or C |
-| B under A opens a new window at `about:blank`, which loads a child frame at C. A `$subdocument` rule matches C. | The navigation request for C | A |
-| B under A opens a new window directly at C. | The navigation request for C | C |
-| B under A opens a new window directly at C. | A fetch from C after commit | C |
+| A B iframe inside the A topmost frame calls `window.open()`. | A fetch from the new window's initial empty document, before another document commits | A |
+| A B iframe inside the A topmost frame opens a new window at `about:blank`. | A fetch from the new window | A |
+| A B iframe inside the A topmost frame opens a new window at `about:blank`, which embeds C. | A fetch from C | A, not B or C |
+| A B iframe inside the A topmost frame opens a new window at `about:blank`, which embeds C. A `$csp` rule matches C. | The CSP added to C's response | A, not B or C |
+| A B iframe inside the A topmost frame opens a new window at `about:blank`, which loads a child frame at C. A `$subdocument` rule matches C. | The navigation request for C | A |
+| A B iframe inside the A topmost frame opens a new window directly at C. | The navigation request for C | C |
+| A B iframe inside the A topmost frame opens a new window directly at C. | A fetch from C after commit | C |
 | A opens a new window at B, which redirects to C, and C redirects back to B. | Each server records the request for its hop. | The destination of each hop: B, then C, then B |
 | A opens a new window at B, which redirects to C. C responds with `Content-Security-Policy: sandbox`. | A fetch from the sandboxed C document | C, not A or B |
-| B under A opens a new window at a URL that redirects to `javascript:`. Nothing commits. | A fetch from a child frame of the new window's initial empty document | A |
+| A B iframe inside the A topmost frame opens a new window at a URL that redirects to `javascript:`. Nothing commits. | A fetch from a child frame of the new window's initial empty document | A |
 | A new window at `about:blank` with key A navigates to C. | A fetch from C after commit | C, not A or B |
 | A new window at `about:blank` with key A is navigated to C from the address bar. | A fetch from C after commit | C |
 | A new window at `about:blank` with key A is navigated to `about:blank` from the address bar. | A fetch from the new document | Defaults, not A |
 | A link clicked in a new window at `about:blank` with key A navigates it to C. | A fetch from C after commit | C |
 | A link clicked in a new window at `about:blank` with key A navigates it to `about:blank`. | A fetch from the new document | A |
-| A new window opened by B under A navigates to C, and the C document then navigates the window to `about:blank`. | A fetch from the `about:blank` document | C, not A |
+| A new window opened by a B iframe inside the A topmost frame navigates to C, and the C document then navigates the window to `about:blank`. | A fetch from the `about:blank` document | C, not A |
 | B in one tab opens C in a new tab, then navigates that tab to `about:blank`. | A fetch from the `about:blank` document | B, not C |
-| A sandboxed frame under A opens a new window at `about:blank`. | A fetch from a child frame of the new window | A |
+| A sandboxed iframe inside the A topmost frame opens a new window at `about:blank`. | A fetch from a child frame of the new window | A |
 | Repeat the previous case with `noopener`. | A fetch from a child frame of the new window | A |
-| A new window P opened by a sandboxed frame under A opens a new window Q at `about:blank`. | A fetch from Q | A |
+| A new window P opened by a sandboxed iframe inside the A topmost frame opens a new window Q at `about:blank`. | A fetch from Q | A |
 | A new window is opened from a page whose key is defaults. | A fetch from the new window | Defaults |
 | The browser navigates a new window from a site page to `data:`. | A fetch from the new window | Defaults, not the opener's key |
-| A new window at `about:blank` opened by B under A navigates itself to `about:blank`. | A fetch from the new document | A |
+| A new window at `about:blank` opened by a B iframe inside the A topmost frame navigates itself to `about:blank`. | A fetch from the new document | A |
 
 ### New window lifetime
 
@@ -310,7 +311,7 @@ loading before the change.
 
 | Change before the request | Measured request | Expected key |
 | --- | --- | --- |
-| P was opened by a sandboxed frame under A. The opener tab's main frame navigates from A to D. | A fetch from a child frame of P | A, not D |
+| P was opened by a sandboxed iframe inside the A topmost frame. The opener tab's main frame navigates from A to D. | A fetch from a child frame of P | A, not D |
 | The opener tab's main frame navigates to another site. | A fetch from P | A |
 | The opener tab's main frame navigates to another page on A. | A fetch from P | A |
 | The opener tab's main frame changes its fragment. | A fetch from P | A |
@@ -343,15 +344,15 @@ In each case, B is embedded in a top frame.
 
 | Request source | Measured request | Expected key |
 | --- | --- | --- |
-| B under A | A WebSocket handshake | A |
-| A dedicated worker of B under A | A fetch | A |
-| A dedicated worker of B under A | A WebSocket handshake | A |
-| A shared worker of B under A | A fetch | A |
-| A shared worker of B under A | A WebSocket handshake | A |
-| A service worker of B under A | A fetch | A |
-| A service worker of B under A | A WebSocket handshake | A |
-| A shared worker of B under a `data:` top frame | A fetch | Defaults, not B |
-| A shared worker of B under a `data:` top frame | A WebSocket handshake | Defaults, not B |
+| A B iframe inside the A topmost frame | A WebSocket handshake | A |
+| A dedicated worker of a B iframe inside the A topmost frame | A fetch | A |
+| A dedicated worker of a B iframe inside the A topmost frame | A WebSocket handshake | A |
+| A shared worker of a B iframe inside the A topmost frame | A fetch | A |
+| A shared worker of a B iframe inside the A topmost frame | A WebSocket handshake | A |
+| A service worker of a B iframe inside the A topmost frame | A fetch | A |
+| A service worker of a B iframe inside the A topmost frame | A WebSocket handshake | A |
+| A shared worker of a B iframe inside a `data:` topmost frame | A fetch | Defaults, not B |
+| A shared worker of a B iframe inside a `data:` topmost frame | A WebSocket handshake | Defaults, not B |
 
 ## Required unit tests
 
