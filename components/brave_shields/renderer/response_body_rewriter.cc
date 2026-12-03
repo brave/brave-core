@@ -10,7 +10,6 @@
 #include <iterator>
 #include <string>
 
-#include "base/json/json_reader.h"
 #include "base/values.h"
 #include "v8/include/v8-context.h"
 #include "v8/include/v8-exception.h"
@@ -154,18 +153,9 @@ std::optional<std::string> RunRules(const base::ListValue& rules,
 
 }  // namespace
 
-std::optional<std::string> RewriteResponseBody(std::string_view rules_json,
+std::optional<std::string> RewriteResponseBody(const base::ListValue& rules,
                                                std::string_view body) {
-  std::optional<base::DictValue> config =
-      base::JSONReader::ReadDict(rules_json, base::JSON_PARSE_RFC);
-  if (!config) {
-    return std::nullopt;
-  }
-  const base::ListValue* rules = config->FindList("rules");
-  if (!rules) {
-    return std::nullopt;
-  }
-  return RunRules(*rules, body);
+  return RunRules(rules, body);
 }
 
 }  // namespace brave_shields
