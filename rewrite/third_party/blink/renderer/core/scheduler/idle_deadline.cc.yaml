@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Floor the idle deadline to Brave's fine clock resolution.
+
+      `timeRemaining()` floors the deadline to the resolution the coarsened
+      clock uses, which is Brave's 1ms when timestamps are rounded. Brave's
+      `TimeClamper` exposes it through `FineResolutionMicroseconds()`, and
+      renames the upstream constant so that every use is routed through it.
+    regex:
+      re_pattern: '(IdleDeadline::timeRemaining\(.*?)TimeClamper::kFineResolutionMicroseconds'
+      re_flags: [DOTALL]
+      replace: '\1TimeClamper::FineResolutionMicroseconds()'
+
+  - description: Floor the idle deadline to Brave's coarse clock resolution.
+    regex:
+      re_pattern: '(IdleDeadline::timeRemaining\(.*?)TimeClamper::kCoarseResolutionMicroseconds'
+      re_flags: [DOTALL]
+      replace: '\1TimeClamper::CoarseResolutionMicroseconds()'
