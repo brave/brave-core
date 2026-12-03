@@ -7,6 +7,12 @@ whose preferences to read. It does not decide whether an adblock rule considers
 a request first-party, nor which origin, hostname, or domain adblock rules
 match against. In the examples below, A, B, and C are distinct HTTPS origins.
 
+In this document, a URL has an **opaque origin** when
+`url::Origin::Create(url).opaque()` is true, as for `about:blank`,
+`about:srcdoc`, and `data:` URLs. This is never the document's security origin:
+sandboxing does not make a URL's origin opaque, and `about:blank` has an opaque
+origin even when its document inherits a non-opaque security origin.
+
 ## Main-frame navigations
 
 For a primary-main-frame HTTP navigation from `https://a.test/old` to
@@ -61,7 +67,7 @@ of the opening frame's page when the window is created. For example:
 | An HTTP response from A commits with a sandbox policy. | A |
 | A child frame B under A opens a popup. Script in the popup's **initial empty main-frame document** issues a request. | A, from the opening frame's outermost document. |
 | B under A opens an `about:blank` popup. | A, from the opening frame's outermost document. The same settings apply when the opener is sandboxed, including the `noopener` case. |
-| An inherited opaque popup opens another inheriting popup. | Copy the first popup's stored settings value. If the first inherited A, both use A. |
+| An `about:blank` popup that inherited its key opens another `about:blank` popup. | Copy the first popup's stored settings value. If the first inherited A, both use A. |
 | A sandboxed A document navigates itself to `about:blank`, or a sandboxed child B under A initiates an allowed top-frame navigation to `about:blank`. | A, from the initiating frame's outermost document. A context-menu navigation that creates an inheriting tab from that frame likewise uses A. |
 | A browser-initiated `data:` or `about:blank` navigation, such as one typed in the address bar, has no document from which to inherit. | Profile defaults. A previous document in the tab does not supply a value. |
 | B under A opens a popup directly at C, or an inherited popup later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
@@ -271,10 +277,10 @@ distinct sites; P is a popup, and Q is a popup opened by P.
 | An inherited popup with key A navigates to C. | A fetch from C after commit | C, not A or B |
 | A sandboxed frame under A opens a popup. | A fetch from a child frame of the popup | A |
 | Repeat the previous case with `noopener`. | A fetch from a child frame of the popup | A |
-| An opaque inherited popup P opens an inheriting popup Q. | A fetch from Q | A |
+| A popup P opened by a sandboxed frame under A opens an `about:blank` popup Q. | A fetch from Q | A |
 | A popup is opened from a page whose key is defaults. | A fetch from the popup | Defaults |
 | The browser navigates a popup from a site page to `data:`. | A fetch from the popup | Defaults, not the opener's key |
-| A non-opaque inherited popup navigates itself to `about:blank`. | A fetch from the new document | A |
+| An `about:blank` popup opened by B under A navigates itself to `about:blank`. | A fetch from the new document | A |
 
 ### Popup lifetime
 
