@@ -24,6 +24,7 @@ class QuickViewController: UIViewController {
   private let syncAPI: BraveSyncAPI
   private let sendTabAPI: BraveSendTabAPI
   private let historyAPI: BraveHistoryAPI
+  private let defaultHostContentSettings: DefaultHostContentSettings
   private let httpsUpgradeExceptionsService: HTTPSUpgradeExceptionsService
   private let shieldStats: BraveGlobalShieldStats
   private let toolbarViewModel: QuickViewToolbarModel
@@ -67,6 +68,7 @@ class QuickViewController: UIViewController {
     syncAPI: BraveSyncAPI,
     sendTabAPI: BraveSendTabAPI,
     historyAPI: BraveHistoryAPI,
+    defaultHostContentSettings: DefaultHostContentSettings,
     httpsUpgradeExceptionsService: HTTPSUpgradeExceptionsService,
     shieldStats: BraveGlobalShieldStats,
     onOpenInNewTab: ((URLRequest, Bool) -> Void)?,
@@ -79,6 +81,7 @@ class QuickViewController: UIViewController {
     self.syncAPI = syncAPI
     self.sendTabAPI = sendTabAPI
     self.historyAPI = historyAPI
+    self.defaultHostContentSettings = defaultHostContentSettings
     self.httpsUpgradeExceptionsService = httpsUpgradeExceptionsService
     self.shieldStats = shieldStats
     self.toolbarViewModel = QuickViewToolbarModel(
@@ -680,6 +683,13 @@ extension QuickViewController: TabDelegate {
     createNewTabWithRequest request: URLRequest,
     isUserInitiated: Bool
   ) -> (any TabState)? {
+    guard let navigationURL = request.url ?? URL(string: "about:blank"),
+      isUserInitiated || defaultHostContentSettings.popupsAllowed,
+      navigationURL.shouldRequestBeOpenedAsPopup()
+    else {
+      return nil
+    }
+
     // window.open should open in a regular tab
     dismiss(animated: true) { [weak self] in
       guard let self, let currentTab = self.currentTab else { return }
