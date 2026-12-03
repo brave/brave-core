@@ -46,6 +46,7 @@ class BraveChromeTestSetupHelper : public testing::EmptyTestEventListener {
                 .test_patterns =
                     {
                         "BackForwardCacheFileSystemAccessBrowserTest.*",
+                        "DetachedWebContentsBrowserTest.BlocksFilePickers",
                         "FileSystemAccessBrowserTest.*",
                         "MojoFileSystemAccessBrowserTest.*",
                         "PersistedPermissionsFileSystemAccessBrowserTest.*",
