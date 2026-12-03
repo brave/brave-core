@@ -220,12 +220,11 @@ void JSCardanoProvider::Install(
     base::WeakPtr<content::RenderFrame> weak_render_frame) {
   // TODO(https://github.com/brave/brave-browser/issues/46369): Add proxy object
   // handler script
+
   // An earlier installer's page script may have removed the frame.
   if (!weak_render_frame) {
     return;
   }
-  // Reading the page's window below can run page script that removes this
-  // frame. Check |weak_render_frame| right before dereferencing it.
   v8::Isolate* isolate =
       weak_render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
   v8::HandleScope handle_scope(isolate);
