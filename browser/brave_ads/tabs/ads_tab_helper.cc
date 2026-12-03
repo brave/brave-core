@@ -183,6 +183,7 @@ void AdsTabHelper::ResetNavigationState() {
   http_status_code_.reset();
 
   order_patterns_requested_for_url_.reset();
+  has_bypassed_credit_card_focus_guard_ = false;
   order_fetch_retry_count_ = 0;
   order_fetch_retry_timer_.Stop();
   ResetExtractedOrder();
@@ -317,10 +318,22 @@ void AdsTabHelper::OnMaybeNotifyTabTextContentDidChange(
 }
 
 void AdsTabHelper::MaybeExtractOrderPatterns() {
+  if (ShouldProcessOrderExtraction()) {
+    ExtractOrderPatterns();
+  }
+}
+
+void AdsTabHelper::MaybeExtractOrderPatternsOnCreditCardFieldFocus() {
   if (!ShouldProcessOrderExtraction()) {
     return;
   }
 
+  // A checkout page can render its total only once the user starts entering
+  // payment details, so let the first focus on this page bypass the guard.
+  if (!has_bypassed_credit_card_focus_guard_) {
+    has_bypassed_credit_card_focus_guard_ = true;
+    order_patterns_requested_for_url_.reset();
+  }
   ExtractOrderPatterns();
 }
 
@@ -361,8 +374,9 @@ void AdsTabHelper::MaybeWatchForPaymentFieldFocus() {
   credit_card_field_focus_observer_ =
       std::make_unique<CreditCardFieldFocusObserver>(
           *web_contents(),
-          base::BindRepeating(&AdsTabHelper::MaybeExtractOrderPatterns,
-                              weak_factory_.GetWeakPtr()));
+          base::BindRepeating(
+              &AdsTabHelper::MaybeExtractOrderPatternsOnCreditCardFieldFocus,
+              weak_factory_.GetWeakPtr()));
 }
 
 void AdsTabHelper::MaybeGetOrderPatternsCallback(
