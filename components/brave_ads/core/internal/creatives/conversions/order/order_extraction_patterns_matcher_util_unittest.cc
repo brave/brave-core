@@ -148,7 +148,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-       MatchRedirectChainOnThankYouUrlPattern) {
+       MatchUrlOnThankYouUrlPattern) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -157,13 +157,12 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
           /*observation_window=*/base::Days(1));
 
   // Act & Assert
-  EXPECT_TRUE(MatchesRedirectChain(
-      campaign_conversion,
-      /*redirect_chain=*/{GURL("https://brave.com/thank-you")}));
+  EXPECT_TRUE(MatchesUrl(campaign_conversion,
+                         /*url=*/GURL("https://brave.com/thank-you")));
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-       MatchRedirectChainOnCheckoutUrlPattern) {
+       MatchUrlOnCheckoutUrlPattern) {
   // Arrange
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -172,13 +171,12 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
   campaign_conversion.checkout_url_pattern = "https://brave.com/checkout";
 
   // Act & Assert
-  EXPECT_TRUE(MatchesRedirectChain(
-      campaign_conversion,
-      /*redirect_chain=*/{GURL("https://brave.com/checkout")}));
+  EXPECT_TRUE(MatchesUrl(campaign_conversion,
+                         /*url=*/GURL("https://brave.com/checkout")));
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-       DoesNotMatchRedirectChainForUnrelatedUrl) {
+       DoesNotMatchUrlForUnrelatedUrl) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =
       test::BuildCampaignConversion(
@@ -187,41 +185,8 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
           /*observation_window=*/base::Days(1));
 
   // Act & Assert
-  EXPECT_FALSE(MatchesRedirectChain(
-      campaign_conversion,
-      /*redirect_chain=*/{GURL("https://brave.com/cart")}));
-}
-
-TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-       DoesNotMatchRedirectChainForEmptyRedirectChain) {
-  // Arrange
-  const CampaignConversionInfo campaign_conversion =
-      test::BuildCampaignConversion(
-          /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
-          /*thank_you_url_pattern=*/"https://brave.com/thank-you",
-          /*observation_window=*/base::Days(1));
-
-  // Act & Assert
-  EXPECT_FALSE(MatchesRedirectChain(campaign_conversion,
-                                    /*redirect_chain=*/{}));
-}
-
-TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-       DoesNotMatchRedirectChainForEarlierHopOnly) {
-  // Arrange
-  const CampaignConversionInfo campaign_conversion =
-      test::BuildCampaignConversion(
-          /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
-          /*thank_you_url_pattern=*/"https://brave.com/thank-you",
-          /*observation_window=*/base::Days(1));
-
-  // The pattern matches only an earlier redirect hop, not the final page
-  // that actually gets scraped.
-  // Act & Assert
-  EXPECT_FALSE(MatchesRedirectChain(
-      campaign_conversion,
-      /*redirect_chain=*/{GURL("https://brave.com/thank-you"),
-                          GURL("https://brave.com/order-summary")}));
+  EXPECT_FALSE(MatchesUrl(campaign_conversion,
+                          /*url=*/GURL("https://brave.com/cart")));
 }
 
 }  // namespace brave_ads

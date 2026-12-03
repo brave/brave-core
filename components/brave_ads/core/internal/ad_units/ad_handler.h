@@ -9,7 +9,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "base/scoped_observation.h"
 #include "brave/components/brave_ads/core/internal/ad_units/creative_ad_cache.h"
@@ -70,7 +69,7 @@ class AdHandler final : public ConversionsObserver, SiteVisitObserver {
 
   void MaybeGetOrderPatterns(
       int32_t tab_id,
-      const std::vector<GURL>& redirect_chain,
+      const GURL& url,
       std::optional<std::string> detected_language,
       Conversions::MaybeGetOrderPatternsCallback callback);
 

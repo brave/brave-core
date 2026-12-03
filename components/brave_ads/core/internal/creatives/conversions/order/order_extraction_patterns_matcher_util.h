@@ -8,7 +8,6 @@
 
 #include <optional>
 
-#include "base/containers/span.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_page_type.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_event_info.h"
@@ -28,11 +27,11 @@ bool HasAdEventWithinObservationWindow(
 bool IsOrderExtractionEnabled(
     const CampaignConversionInfo& campaign_conversion);
 
-// Returns the page type the redirect chain's final URL matches against the
-// checkout or thank-you URL pattern, or `std::nullopt` if neither does.
-std::optional<OrderExtractionPageType> MatchesRedirectChain(
+// Returns the page type `url` matches against the checkout or thank-you URL
+// pattern, or `std::nullopt` if neither does.
+std::optional<OrderExtractionPageType> MatchesUrl(
     const CampaignConversionInfo& campaign_conversion,
-    base::span<const GURL> redirect_chain);
+    const GURL& url);
 
 }  // namespace brave_ads
 

@@ -62,7 +62,7 @@ class Conversions final : public TabManagerObserver {
   // `detected_language` comes from Translate's page detection, supplied by
   // the caller; with no value, tries every language in schema order.
   void MaybeGetOrderPatterns(int32_t tab_id,
-                             const std::vector<GURL>& redirect_chain,
+                             const GURL& url,
                              std::optional<std::string> detected_language,
                              MaybeGetOrderPatternsCallback callback);
 
@@ -96,14 +96,14 @@ class Conversions final : public TabManagerObserver {
 
   void MaybeGetOrderPatternsForCampaignConversionsCallback(
       int32_t tab_id,
-      const std::vector<GURL>& redirect_chain,
+      const GURL& url,
       std::optional<std::string> detected_language,
       MaybeGetOrderPatternsCallback callback,
       bool success,
       const CampaignConversionList& campaign_conversions);
   void MaybeGetOrderPatternsForAdEventsCallback(
       int32_t tab_id,
-      const std::vector<GURL>& redirect_chain,
+      const GURL& url,
       std::optional<std::string> detected_language,
       MaybeGetOrderPatternsCallback callback,
       const CampaignConversionList& campaign_conversions,

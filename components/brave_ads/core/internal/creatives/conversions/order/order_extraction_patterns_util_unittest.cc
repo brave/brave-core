@@ -24,15 +24,15 @@ namespace brave_ads {
 TEST(BraveAdsOrderExtractionPatternsUtilTest, BuildsSiteCandidatesForBareHost) {
   // Act & Assert
   EXPECT_EQ((std::vector<std::string>{"brave.com"}),
-           BuildSiteCandidates(GURL("https://brave.com/checkout")));
+            BuildSiteCandidates(GURL("https://brave.com/checkout")));
 }
 
 TEST(BraveAdsOrderExtractionPatternsUtilTest,
      BuildsSiteCandidatesWalkingFromFullHostToRegistrableDomain) {
   // Act & Assert
-  EXPECT_EQ((std::vector<std::string>{"a.b.brave.com", "b.brave.com",
-                                      "brave.com"}),
-           BuildSiteCandidates(GURL("https://a.b.brave.com/checkout")));
+  EXPECT_EQ(
+      (std::vector<std::string>{"a.b.brave.com", "b.brave.com", "brave.com"}),
+      BuildSiteCandidates(GURL("https://a.b.brave.com/checkout")));
 }
 
 TEST(BraveAdsOrderExtractionPatternsUtilTest,
@@ -132,11 +132,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns.regexes = {
       {"en", "english regex"}, {"de", "german regex"}, {"fr", "french regex"}};
 
-  const std::optional<std::string> site;
+  std::optional<std::string> resolved_site;
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::string("de"));
@@ -153,11 +154,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns.regexes = {{"en", "english regex"},
                                                     {"de", "german regex"}};
 
-  const std::optional<std::string> site;
+  std::optional<std::string> resolved_site;
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -187,22 +189,22 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
 
   // Only `waldo.example` has selectors configured; `checkout.waldo.example`
   // was already ruled out as the resolved site upstream.
-  const std::optional<std::string> site = "waldo.example";
+  std::optional<std::string> resolved_site = "waldo.example";
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
 
   // Assert
-  // The page matched as a thank-you page, so the checkout-only selector for
-  // the same site must not come along with it.
-  ASSERT_EQ(1U, order_id_extraction_patterns->selectors.size());
-  EXPECT_EQ(thank_you_order_extraction_selector.selector,
-            order_id_extraction_patterns->selectors[0]->selector);
-  EXPECT_EQ(thank_you_order_extraction_selector.attribute_name,
-            order_id_extraction_patterns->selectors[0]->attribute_name);
+  EXPECT_THAT(order_id_extraction_patterns->selectors,
+              ::testing::ElementsAre(::testing::Pointee(::testing::FieldsAre(
+                  thank_you_order_extraction_selector.selector,
+                  thank_you_order_extraction_selector.attribute_name,
+                  /*pattern=*/::testing::_,
+                  /*validation_pattern=*/::testing::_))));
 }
 
 TEST(BraveAdsOrderExtractionPatternsUtilTest,
@@ -222,17 +224,15 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
       .selectors["waldo.example"][OrderExtractionPageType::kThankYou] = {
       thank_you_order_extraction_selector};
 
-  const std::optional<std::string> site = "waldo.example";
+  std::optional<std::string> resolved_site = "waldo.example";
 
   // Act
-  // Two campaign conversions can each contribute a different matched page
-  // type for the same page, so both sets of selectors must come through.
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(
-          component_order_id_extraction_patterns, site,
-          {OrderExtractionPageType::kCheckout,
-           OrderExtractionPageType::kThankYou},
-          /*detected_language=*/std::nullopt);
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
+                                  {OrderExtractionPageType::kCheckout,
+                                   OrderExtractionPageType::kThankYou},
+                                  /*detected_language=*/std::nullopt);
 
   // Assert
   EXPECT_EQ(2U, order_id_extraction_patterns->selectors.size());
@@ -245,11 +245,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns
       .default_max_combined_text_length_to_search = 4096;
 
-  const std::optional<std::string> site;
+  std::optional<std::string> resolved_site;
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -268,11 +269,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns
       .max_combined_text_length_to_search_overrides["fred.example"] = 16384;
 
-  const std::optional<std::string> site = "fred.example";
+  std::optional<std::string> resolved_site = "fred.example";
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -289,11 +291,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns
       .default_number_of_descendant_levels_to_search = 32;
 
-  const std::optional<std::string> site;
+  std::optional<std::string> resolved_site;
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -312,11 +315,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns
       .number_of_descendant_levels_to_search_overrides["fred.example"] = 33;
 
-  const std::optional<std::string> site = "fred.example";
+  std::optional<std::string> resolved_site = "fred.example";
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -335,11 +339,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns
       .validation_pattern_overrides["waldo.example"] = "^[A-Fa-f0-9]{24}$";
 
-  const std::optional<std::string> site = "waldo.example";
+  std::optional<std::string> resolved_site = "waldo.example";
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -356,11 +361,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns.default_validation_pattern =
       "^[A-Za-z0-9]{8}$";
 
-  const std::optional<std::string> site = "unconfigured.com";
+  std::optional<std::string> resolved_site = "unconfigured.com";
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -376,11 +382,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   const ComponentOrderIdExtractionPatternsInfo
       component_order_id_extraction_patterns;
 
-  const std::optional<std::string> site;
+  std::optional<std::string> resolved_site;
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -402,11 +409,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_id_extraction_patterns
       .number_of_descendant_levels_to_search_overrides["fred.example"] = 33;
 
-  const std::optional<std::string> site = "fred.example";
+  std::optional<std::string> resolved_site = "fred.example";
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -431,11 +439,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
       .selectors["waldo.example"][OrderExtractionPageType::kThankYou] = {
       order_extraction_selector};
 
-  const std::optional<std::string> site = "plugh.example";
+  std::optional<std::string> resolved_site = "plugh.example";
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
@@ -456,12 +465,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_value_extraction_patterns
       .default_number_of_ancestor_levels_to_search = 6;
 
-  const std::optional<std::string> site;
+  std::optional<std::string> resolved_site;
 
   // Act
   const mojom::OrderValueExtractionPatternsInfoPtr
       order_value_extraction_patterns = ToOrderValueExtractionPatterns(
-          component_order_value_extraction_patterns, site,
+          component_order_value_extraction_patterns, resolved_site,
           {OrderExtractionPageType::kCheckout,
            OrderExtractionPageType::kThankYou},
           /*detected_language=*/std::string("de"));
@@ -485,12 +494,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   component_order_value_extraction_patterns
       .number_of_ancestor_levels_to_search_overrides["fred.example"] = 7;
 
-  const std::optional<std::string> site = "fred.example";
+  std::optional<std::string> resolved_site = "fred.example";
 
   // Act
   const mojom::OrderValueExtractionPatternsInfoPtr
       order_value_extraction_patterns = ToOrderValueExtractionPatterns(
-          component_order_value_extraction_patterns, site,
+          component_order_value_extraction_patterns, resolved_site,
           {OrderExtractionPageType::kCheckout,
            OrderExtractionPageType::kThankYou},
           /*detected_language=*/std::string());
@@ -515,19 +524,20 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
 
   const std::vector<std::string> site_candidates = {"checkout.waldo.example",
                                                     "waldo.example"};
-  const std::optional<std::string> site = ResolveSiteForCandidates(
+  std::optional<std::string> resolved_site = ResolveSiteForCandidates(
       component_order_id_extraction_patterns,
       component_order_value_extraction_patterns, site_candidates);
 
   // Act
   const mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns, site,
+      ToOrderIdExtractionPatterns(component_order_id_extraction_patterns,
+                                  resolved_site,
                                   {OrderExtractionPageType::kCheckout,
                                    OrderExtractionPageType::kThankYou},
                                   /*detected_language=*/std::nullopt);
 
   // Assert
-  ASSERT_EQ("checkout.waldo.example", site);
+  ASSERT_EQ("checkout.waldo.example", resolved_site);
   EXPECT_EQ(
       40U, order_id_extraction_patterns->number_of_descendant_levels_to_search);
 }
@@ -544,19 +554,22 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
       .selectors["fred.example"][OrderExtractionPageType::kCheckout] = {
       order_extraction_selector};
 
-  const std::optional<std::string> site = "fred.example";
+  std::optional<std::string> resolved_site = "fred.example";
 
   // Act
   const mojom::OrderValueExtractionPatternsInfoPtr
       order_value_extraction_patterns = ToOrderValueExtractionPatterns(
-          component_order_value_extraction_patterns, site,
+          component_order_value_extraction_patterns, resolved_site,
           {OrderExtractionPageType::kCheckout},
           /*detected_language=*/std::string());
 
   // Assert
-  ASSERT_EQ(1U, order_value_extraction_patterns->selectors.size());
-  EXPECT_EQ(order_extraction_selector.selector,
-            order_value_extraction_patterns->selectors.front()->selector);
+  EXPECT_THAT(order_value_extraction_patterns->selectors,
+              ::testing::ElementsAre(::testing::Pointee(
+                  ::testing::FieldsAre(order_extraction_selector.selector,
+                                       /*attribute_name=*/::testing::_,
+                                       /*pattern=*/::testing::_,
+                                       /*validation_pattern=*/::testing::_))));
 }
 
 TEST(BraveAdsOrderExtractionPatternsUtilTest,
@@ -565,12 +578,12 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   const ComponentOrderValueExtractionPatternsInfo
       component_order_value_extraction_patterns;
 
-  const std::optional<std::string> site = "brave.com";
+  std::optional<std::string> resolved_site = "brave.com";
 
   // Act
   const mojom::OrderValueExtractionPatternsInfoPtr
       order_value_extraction_patterns = ToOrderValueExtractionPatterns(
-          component_order_value_extraction_patterns, site,
+          component_order_value_extraction_patterns, resolved_site,
           {OrderExtractionPageType::kCheckout,
            OrderExtractionPageType::kThankYou},
           /*detected_language=*/std::string("en"));

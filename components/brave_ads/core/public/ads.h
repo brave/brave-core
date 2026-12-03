@@ -10,7 +10,6 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "base/values.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
@@ -158,7 +157,7 @@ class Ads {
   // extraction, passing the page's detected source language, if known.
   virtual void MaybeGetOrderPatterns(
       int32_t tab_id,
-      const std::vector<GURL>& redirect_chain,
+      const GURL& url,
       std::optional<std::string> detected_language,
       MaybeGetOrderPatternsCallback callback) = 0;
 

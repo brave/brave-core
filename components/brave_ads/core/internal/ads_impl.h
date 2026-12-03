@@ -91,7 +91,7 @@ class AdsImpl final : public Ads {
       ResultCallback callback) override;
 
   void MaybeGetOrderPatterns(int32_t tab_id,
-                             const std::vector<GURL>& redirect_chain,
+                             const GURL& url,
                              std::optional<std::string> detected_language,
                              MaybeGetOrderPatternsCallback callback) override;
 

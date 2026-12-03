@@ -10,7 +10,6 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
@@ -101,7 +100,7 @@ class AdsMock : public Ads {
   MOCK_METHOD(void,
               MaybeGetOrderPatterns,
               (int32_t,
-               const std::vector<GURL>&,
+               const GURL&,
                std::optional<std::string>,
                MaybeGetOrderPatternsCallback),
               (override));

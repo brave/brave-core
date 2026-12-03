@@ -283,20 +283,20 @@ void Conversions::NotifyFailedToConvertAd(
 
 void Conversions::MaybeGetOrderPatterns(
     int32_t tab_id,
-    const std::vector<GURL>& redirect_chain,
+    const GURL& url,
     std::optional<std::string> detected_language,
     MaybeGetOrderPatternsCallback callback) {
-  CHECK(!redirect_chain.empty());
+  CHECK(url.is_valid());
 
   campaign_conversions_database_table_.GetUnexpired(base::BindOnce(
       &Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback,
-      weak_factory_.GetWeakPtr(), tab_id, redirect_chain,
-      std::move(detected_language), std::move(callback)));
+      weak_factory_.GetWeakPtr(), tab_id, url, std::move(detected_language),
+      std::move(callback)));
 }
 
 void Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback(
     int32_t tab_id,
-    const std::vector<GURL>& redirect_chain,
+    const GURL& url,
     std::optional<std::string> detected_language,
     MaybeGetOrderPatternsCallback callback,
     bool success,
@@ -312,14 +312,14 @@ void Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback(
   ad_events_database_table_.GetUnexpired(
       kAdEventsTimeWindow.Get(),
       base::BindOnce(&Conversions::MaybeGetOrderPatternsForAdEventsCallback,
-                     weak_factory_.GetWeakPtr(), tab_id, redirect_chain,
+                     weak_factory_.GetWeakPtr(), tab_id, url,
                      std::move(detected_language), std::move(callback),
                      campaign_conversions));
 }
 
 void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
     int32_t /*tab_id*/,
-    const std::vector<GURL>& redirect_chain,
+    const GURL& url,
     std::optional<std::string> detected_language,
     MaybeGetOrderPatternsCallback callback,
     const CampaignConversionList& campaign_conversions,
@@ -334,7 +334,7 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
   }
 
   const OrderExtractionInfo order_extraction =
-      GetOrderExtraction(campaign_conversions, ad_events, redirect_chain);
+      GetOrderExtraction(campaign_conversions, ad_events, url);
   if (!order_extraction.should_extract_id &&
       !order_extraction.should_extract_value) {
     return std::move(callback).Run(
@@ -349,8 +349,7 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
   const OrderExtractionPatternsInfo& order_extraction_patterns =
       order_extraction_patterns_resource_.GetPatterns();
 
-  const std::vector<std::string> site_candidates =
-      BuildSiteCandidates(redirect_chain.back());
+  const std::vector<std::string> site_candidates = BuildSiteCandidates(url);
 
   // Chosen once for both fields, so a page's settings always come from one
   // site level rather than mixing fields across levels.
