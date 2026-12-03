@@ -162,7 +162,7 @@ class TabGridViewModel {
   var isShredMenuVisible: Bool {
     isSelectedTabShredAvailable
       || tabManager.tabsForCurrentMode.contains(where: {
-        $0.lastCommittedURL?.isShredAvailable == true
+        $0.visibleURL?.isShredAvailable == true
       })
   }
 
@@ -175,7 +175,8 @@ class TabGridViewModel {
 
   func isShredAvailableForSelectedTabs(_ tabs: Set<TabState.ID>) -> Bool {
     let tabs = tabs.map({ tabManager[$0] })
-    return tabs.contains(where: { $0?.lastCommittedURL?.isShredAvailable == true })
+    // Tabs not restored since launch have no committed URL yet, only their session's
+    return tabs.contains(where: { $0?.visibleURL?.isShredAvailable == true })
   }
 
   func shredSelectedTab() {
