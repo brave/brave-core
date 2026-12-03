@@ -50,10 +50,6 @@ class URLExtensionTests: XCTestCase {
       embeddedURL
     )
     XCTAssertEqual(
-      embeddedURL.encodeEmbeddedInternalURL(for: .blocked)?.strippedInternalURL,
-      embeddedURL
-    )
-    XCTAssertEqual(
       embeddedURL.encodeEmbeddedInternalURL(for: .httpBlocked)?.strippedInternalURL,
       embeddedURL
     )
@@ -116,10 +112,6 @@ class URLExtensionTests: XCTestCase {
 
     XCTAssertEqual(
       embeddedURL.encodeEmbeddedInternalURL(for: .readermode)?.displayURL,
-      embeddedURL
-    )
-    XCTAssertEqual(
-      embeddedURL.encodeEmbeddedInternalURL(for: .blocked)?.displayURL,
       embeddedURL
     )
     XCTAssertEqual(
@@ -187,9 +179,9 @@ class URLExtensionTests: XCTestCase {
     XCTAssertEqual(readerModeTestURL.urlToShred, testURL)
     XCTAssertTrue(readerModeTestURL.isShredAvailable)
 
-    let blockedTestURL = testURL.encodeEmbeddedInternalURL(for: .blocked)!
-    XCTAssertNil(blockedTestURL.urlToShred)
-    XCTAssertFalse(blockedTestURL.isShredAvailable)
+    let httpBlockedTestURL = testURL.encodeEmbeddedInternalURL(for: .httpBlocked)!
+    XCTAssertNil(httpBlockedTestURL.urlToShred)
+    XCTAssertFalse(httpBlockedTestURL.isShredAvailable)
 
     // Verify nil for new tab page
     let ntpTestURL = URL(string: "\(InternalURL.baseUrl)/about/home#panel=0")!

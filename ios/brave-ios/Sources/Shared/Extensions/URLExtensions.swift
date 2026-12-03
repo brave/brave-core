@@ -336,7 +336,6 @@ public struct InternalURL {
 
   public enum Path: String {
     case readermode = "reader-mode"
-    case blocked
     case httpBlocked = "http-blocked"
     case basicAuth = "basic-auth"
 
@@ -388,10 +387,6 @@ public struct InternalURL {
   public static func authorize(url: URL) -> URL? {
     return (url as NSURL)
       .replacingQueryParameter(key: Param.uuidkey.rawValue, value: InternalURL.uuid)
-  }
-
-  public var isBlockedPage: Bool {
-    return InternalURL.Path.blocked.matches(url.path)
   }
 
   public var isHTTPBlockedPage: Bool {
