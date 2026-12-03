@@ -39,6 +39,7 @@ source_set("brave_education") {
     "//brave/browser/resources/brave_education:resources",
     "//brave/browser/ui/webui:brave_webui_source",
     "//brave/browser/ui/webui/brave_browser_command",
+    "//brave/browser/ui/whats_new",
     "//brave/components/brave_rewards/core/buildflags",
     "//brave/components/brave_vpn/common/buildflags",
     "//brave/components/brave_wallet/common/buildflags",
