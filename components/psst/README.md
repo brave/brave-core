@@ -3,9 +3,9 @@
 The feature helps tweak privacy settings on popular websites.
 
 The feature is gated by the `psst::features::kEnablePsst` flag, which is
-disabled by default. PSST never runs in off-the-record profiles (private and
-Tor windows): not only the diagnostics logging, but the whole flow (rule
-matching, script injection, data storage) is skipped there.
+disabled by default. PSST never runs in off-the-record profiles (private and Tor
+windows): not only the diagnostics logging, but the whole flow (rule matching,
+script injection, data storage) is skipped there.
 
 ## Spec
 
@@ -33,7 +33,8 @@ https://docs.google.com/document/d/1ccnBWBV_KkknZpZYxcOXTwtfIiaSzeLS5dMd08N2pbs/
 8. The policy script is injected asynchronously: the browser waits until the
    promise returned by the script resolves. The policy script does the next
    things:
-   - saves the list of tasks to the page session storage, to be available after the next navigation;
+   - saves the list of tasks to the page session storage, to be available after
+     the next navigation;
    - calculates current progress;
    - takes the first URL (URL_1) and marks it as current;
    - returns the URL to visit next (URL_1) along with the progress and the
@@ -41,9 +42,7 @@ https://docs.google.com/document/d/1ccnBWBV_KkknZpZYxcOXTwtfIiaSzeLS5dMd08N2pbs/
      `PsstTabWebContentsObserver::OnPolicyScriptResult(base::Value script_result)`</br>
      where after deserialization and validation, we update the flow's status on
      the consent dialog, by calling the UI delegate's method:</br>
-     `UpdateTasks(long progress,</br>
-     const std::vector<PolicyTask>& applied_tasks,</br>
-     const mojom::PsstStatus status)`</br>
+     `UpdateTasks(long progress,</br> const std::vector<PolicyTask>& applied_tasks,</br> const mojom::PsstStatus status)`</br>
      where `status` is `kInProgress` while progress < 100, `kCompleted` when it
      reaches 100, and `kFailed` for any flow error.</br>
 9. The browser itself performs the navigation: if the returned `next_url` is
@@ -101,13 +100,14 @@ void PsstTabWebContentsObserver::RunWithTimeout(
 ```
 
 Parameters:</br> `const std::string& script` - the script to be injected;</br>
-`bool is_async` - selects the injection path: the policy script is injected
-with `is_async = true` via the `script_injector` mojom interface
+`bool is_async` - selects the injection path: the policy script is injected with
+`is_async = true` via the `script_injector` mojom interface
 (`RequestAsyncExecuteScript`), which awaits the promise returned by the script
 and injects a user activation; the user script is injected with
 `is_async = false` via `ExecuteJavaScriptInIsolatedWorld`. Both scripts run in
-the isolated world reserved for PSST;</br> `InsertScriptInPageCallback
-callback` - callback function that handles the script result once it executes;
+the isolated world reserved for PSST;</br>
+`InsertScriptInPageCallback callback` - callback function that handles the
+script result once it executes;
 
 The `PsstTabWebContentsObserver::OnScriptTimeout` is special timeout handler,
 which stops the other script execution result handlers by calling the
@@ -127,12 +127,12 @@ script:
 Profile-level prefs (`components/psst/core/browser/pref_names.h`):
 `brave.psst.settings.enable_psst` is the global user toggle, and
 `brave.psst.settings.infobar_last_dismissed_time` records the last time the
-infobar was dismissed - that suppresses the infobar for every site for the
-next 30 days.
+infobar was dismissed - that suppresses the infobar for every site for the next
+30 days.
 
 The PSST omnibar page-action icon provides the user controls: its context menu
-offers "don't show for this site" (persists `kBlock` for the origin, cancels
-any in-flight flow and hides the UI) and turning the whole feature off
+offers "don't show for this site" (persists `kBlock` for the origin, cancels any
+in-flight flow and hides the UI) and turning the whole feature off
 (`enable_psst` set to false).
 
 All PSST data is removed when the user deletes browsing data at
@@ -146,8 +146,8 @@ open source (similar to https://github.com/brave/adblock-lists), and shipped
 daily to users.
 
 - Component ID: `bchfnigamfmpeanhekjggkphjfobpipo`
-- Component version: served dynamically by the component updater and bumped
-  with each shipped rule set, so there is no fixed version to list here
+- Component version: served dynamically by the component updater and bumped with
+  each shipped rule set, so there is no fixed version to list here
 
 ### Component's folder structure:
 
@@ -349,8 +349,8 @@ The policy script returns the `PolicyScriptResult` object (see
 }
 ```
 
-- `next_url` - the URL the browser should navigate to next to continue the
-  flow; the policy script never navigates by itself (see p. #9 of the Common
+- `next_url` - the URL the browser should navigate to next to continue the flow;
+  the policy script never navigates by itself (see p. #9 of the Common
   Workflow). Omitted or empty when the script has no more work to do;
 - `psst.progress` - script calculates the percent of operation completion (a
   number, 0-100);
