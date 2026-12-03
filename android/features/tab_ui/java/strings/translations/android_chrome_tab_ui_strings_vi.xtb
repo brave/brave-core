@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">Chuyển thẻ xuống dưới</translation>
 <translation id="1670942869417022142">Đã tắt tiếng âm thanh</translation>
 <translation id="1697284962337958118">Thêm vào</translation>
-<translation id="1713541401465507417">Đóng mọi thẻ và nhóm</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> nhóm thẻ không còn hoạt động.}other{<ph name="TAB_GROUPS_COUNT_MANY"/> nhóm thẻ không còn hoạt động}}</translation>
 <translation id="1759122978835002237">Chuyển nhóm thẻ lên trên</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Tìm hiểu thêm<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{Thu gọn <ph name="TABS_COUNT_ONE"/> thẻ.}other{Thu gọn nhóm thẻ có <ph name="TABS_COUNT_MANY"/> thẻ.}}</translation>
 <translation id="2569352796411618312">Đề xuất: Gần đây, bạn không sử dụng <ph name="NUMBER_OF_TABS"/> thẻ. Bạn có muốn đóng các thẻ này không?</translation>
 <translation id="257674075312929031">Nhóm</translation>
-<translation id="2628148780487543078">Đóng cả các thẻ được ghim</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{Khôi phục và mở nhóm thẻ có <ph name="TABS_COUNT_ONE"/> thẻ, màu <ph name="COLOR_NAME"/>.}other{Khôi phục và mở nhóm thẻ có <ph name="TABS_COUNT_MANY"/> thẻ, màu <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="2662028055331606429">Điểm xếp hạng: <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">Truy cập trang web</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Thêm <ph name="TABS_COUNT_ONE"/> thẻ đã chọn vào nhóm}other{Thêm <ph name="TABS_COUNT_MANY"/> thẻ đã chọn vào nhóm}}</translation>
 <translation id="4861611890274104875">Loại bỏ thẻ.</translation>
 <translation id="4861953997778766866">Mọi người đều có thể thay đổi nhóm thẻ bạn đã chia sẻ</translation>
-<translation id="4870911314065352661">Đóng tất cả các thẻ?</translation>
 <translation id="4871719318659334896">Đóng nhóm</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Khôi phục và mở nhóm thẻ <ph name="TITLE_OF_GROUP"/> có <ph name="TABS_COUNT_ONE"/> thẻ, màu <ph name="COLOR_NAME"/>.}other{Khôi phục và mở nhóm thẻ <ph name="TITLE_OF_GROUP"/> có <ph name="TABS_COUNT_MANY"/> thẻ, màu <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="4881695831933465202">Mở</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Tạo <ph name="NUM_MONTHS_ONE"/> tháng trước}other{Tạo <ph name="NUM_MONTHS_MANY"/> tháng trước}}</translation>
 <translation id="8813708480179818649">Xoá thẻ khỏi nhóm</translation>
 <translation id="8820741577754260431">Xem các mặt hàng giảm giá trong thẻ của bạn</translation>
-<translation id="8887921976452567404">Bạn có thể mở lại các thẻ và nhóm đã đóng trong phần Các thẻ gần đây và phần Nhóm thẻ.</translation>
 <translation id="8915916167043355778">Đóng tất cả</translation>
 <translation id="9090098097337832354">Thông tin về cửa hàng này đã đóng</translation>
 <translation id="9114502155681725011">Mở trình đơn thao tác đối với nhóm thẻ cho nhóm thẻ <ph name="TITLE_OF_GROUP"/>, màu <ph name="COLOR_NAME"/></translation>

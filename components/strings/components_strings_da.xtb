@@ -3,6 +3,7 @@
 <translationbundle lang="da">
 <translation id="1008557486741366299">Ikke nu</translation>
 <translation id="100957008357583611">Vil du bruge din lokation?</translation>
+<translation id="4219442846556500284">Din Brave-konto kan have andre former for browserhistorik på <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>, f.eks. din <ph name="BEGIN_LINK_GAA"/>Gemini-historik<ph name="END_LINK_GAA"/></translation>
 <translation id="1010200102790553230">Indlæs side senere</translation>
 <translation id="1010225406377140704">Kontakt afsenderen for at bede om et nyt link</translation>
 <translation id="1011206368273183593">Forbereder filer</translation>
@@ -10,6 +11,7 @@
 <translation id="1015730422737071372">Angiv yderligere oplysninger</translation>
 <translation id="1016671033299705843">Tilføj et kørekort på sikker vis</translation>
 <translation id="1019413721762100891">Fra</translation>
+<translation id="3898257577441589237">Dette problem opstår på grund af et certifikat, som du eller en anden har installeret på din enhed. Certifikatet anvendes ofte til at overvåge og opfange netværk, og Brave har ikke tillid til det. Der findes legitime årsager til at overvåge, f.eks. på skole- og virksomhedsnetværk, men Brave vil sikre, at du er bevidst om det, når det sker, også selvom du ikke kan stoppe det. Overvågning kan finde sted i enhver browser eller app, der har adgang til nettet.</translation>
 <translation id="1024111578869940408">Hackere efterligner nogle gange websites ved at foretage små ændringer af webadressen, som er svære at se.</translation>
 <translation id="102916930470544692">Adgangsnøgle</translation>
 <translation id="1030706264415084469"><ph name="URL"/> anmoder om at gemme store datamængder permanent på din enhed</translation>
@@ -149,7 +151,6 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="1247030632403369975">Aluminium</translation>
 <translation id="1249643768796040660">Fjern disse oplysninger</translation>
 <translation id="1253846494229886276">Gemmer screenshot</translation>
-<translation id="1253921432148366685"><ph name="TYPE_1"/>, <ph name="TYPE_2"/> (synkroniseret)</translation>
 <translation id="1255931290436977164">Pas</translation>
 <translation id="1256368399071562588">&lt;p&gt;Hvis du forsøger at besøge et website, og det ikke åbnes, kan du starte med at prøve at rette fejlen med følgende fejlfindingstrin:&lt;/p&gt;
     &lt;ol&gt;
@@ -212,6 +213,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="1353546633704510580">Valgt region</translation>
 <translation id="1357195169723583938">Hvem der senest har brugt enheden og hvornår</translation>
 <translation id="1358187717814494928">Opret regneark</translation>
+<translation id="5035989418943891979">Din søgemaskine i Brave</translation>
 <translation id="1361528602584216624">Grænse pr. Pix <ph name="TRANSACTION_LIMIT"/> BRL</translation>
 <translation id="1363015776076529485">Betalingsmetoder, der kan vælges for at fortsætte med betalingen, er åbnet i fuld højde.</translation>
 <translation id="1363028406613469049">Spor</translation>
@@ -454,6 +456,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="1746531169546376413">0 grader</translation>
 <translation id="1747777564644667857">Fly</translation>
 <translation id="1748225549612934682">Forkort din tekst for at få hjælp til at skrive</translation>
+<translation id="1748985883817578907"><ph name="FULL_NAME"/> – <ph name="EMAIL"/></translation>
 <translation id="1752021286346845558">Postkasse 8</translation>
 <translation id="1753706481035618306">Sidetal</translation>
 <translation id="1756026472674246267">Åbn link på ny fane</translation>
@@ -556,6 +559,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="1940441167050915935">Slet gemte sikkerhedskoder</translation>
 <translation id="1940937679128415504">Er der ledige borde på restauranter i nærheden i aften?</translation>
 <translation id="194174710521904357">Du har givet dette website midlertidig tilladelse til at bruge tredjepartscookies, hvilket betyder, at browserbeskyttelsen er mindre, men at der er større sandsynlighed for, at websitefunktionerne fungerer som forventet.</translation>
+<translation id="8515152881111950319">Du kan miste adgangen til din organisations konto eller udsættes for identitetstyveri. Brave anbefaler, at du skifter din adgangskode nu.</translation>
 <translation id="1946849748901605102">12 x 15 tommer</translation>
 <translation id="1947454675006758438">Hæftning øverst til højre</translation>
 <translation id="1954847915560574887">A3x3</translation>
@@ -576,7 +580,6 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="1978555033938440688">Firmwareversion</translation>
 <translation id="1979156660928743046">Medieoplysninger</translation>
 <translation id="1980625250417123895">Brainstorm med mig</translation>
-<translation id="8152900367508796729">Dine søgninger, bedste match og deres sideindhold sendes til Brave. Det bruges ikke af menneskelige kontrollanter til at forbedre AI. Din organisation kan til enhver tid ændre disse indstillinger.</translation>
 <translation id="1988881251331415125">Hvis stavningen er korrekt, kan du <ph name="BEGIN_LINK"/>prøve at køre Diagnosticering af forbindelse<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Prøv at tillade tredjepartscookies, hvilket vil betyde mindre browserbeskyttelse, men større sandsynlighed for, at websitefunktionerne fungerer som forventet.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
@@ -613,6 +616,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2048261947532620704">Oversætter siden</translation>
 <translation id="2055016614992422886">Samtale</translation>
 <translation id="2057654338925604102">Fragtfirmaets domæne</translation>
+<translation id="4272901805803707638">Du kan til enhver tid ændre din søgemaskine i Brave-indstillingerne. Hvis du ikke kan se din foretrukne søgemaskine, kan du foretage en søgning på dens website. Du kan se den angivet som en søgemaskine, du har besøgt for nylig, i Brave-indstillingerne, og du kan angive den som din standardsøgemaskine.</translation>
 <translation id="2059166748188874810">Kommune</translation>
 <translation id="2059202684901022309">22 x 34 tommer</translation>
 <translation id="2063929825539050431">Hvis du hurtigt vil sende denne side til en anden enhed, skal du holde fingeren på adresselinjen</translation>
@@ -644,7 +648,6 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2102134110707549001">Foreslå stærk adgangskode…</translation>
 <translation id="2102495993840063010">Android-apps</translation>
 <translation id="2103210856015238101">Loyalitetskort, der kan udfyldes ved berøring, er åbnet i fuld højde.</translation>
-<translation id="2104739941682874393">Forbedret autofyld forstår formularer bedre og kan udfylde dem hurtigere for dig</translation>
 <translation id="2105237910269166838">Stil spørgsmål om denne side</translation>
 <translation id="2107021941795971877">Understøttelse til udskrivning</translation>
 <translation id="2108755909498034140">Genstart computeren</translation>
@@ -742,6 +745,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2236949375853147973">Min aktivitet</translation>
 <translation id="2239100178324503013">Send nu</translation>
 <translation id="223921069122391343">Dit gemte tilbud er tilgængeligt ved betaling ved hjælp af autofyld. <ph name="BEGIN_LINK"/>Se vilkår og betingelser<ph name="END_LINK"/></translation>
+<translation id="2241152885794021133">Log ud af google.com</translation>
 <translation id="224130779555573777">Tilføj redress-nummer</translation>
 <translation id="2241693394036365668">En fil downloades</translation>
 <translation id="2242389809734574253">"Gem IBAN" er lukket.</translation>
@@ -793,6 +797,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2318594867107319532">Tidsstempel for seneste opdatering af politik:</translation>
 <translation id="2321291402658100099">Administrer oplysninger</translation>
 <translation id="2322254345061973671">{COUNT,plural, =1{1 vindue}one{# vindue}other{# vinduer}}</translation>
+<translation id="8100082401435090746">Udfyld automatisk disse kortoplysninger ved køb i Brave, når kortet er gemt til brug med Google Pay</translation>
 <translation id="2325722389016720813">Tryk på pil op eller pil ned for at bruge autofuldførelse. Skriv for at bruge autofuldførelse.</translation>
 <translation id="2326283484705860548">Nu kan du udfylde flere oplysninger automatisk fra Google Wallet</translation>
 <translation id="2326747055382936979">Administrer forbedret autofyld</translation>
@@ -808,12 +813,14 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2348509731468399833">Prissporing er stoppet.</translation>
 <translation id="2348836501965732644">Administrer dine oplysninger, eller deaktiver disse forslag i Indstillinger</translation>
 <translation id="2350796302381711542">Vil du tillade, at <ph name="HANDLER_HOSTNAME"/> åbner alle <ph name="PROTOCOL"/>-links i stedet for <ph name="REPLACED_HANDLER_TITLE"/>?</translation>
+<translation id="6484547507342500969">Denne server kunne ikke bevise, at den er <ph name="DOMAIN"/>, fordi den bruger et sikkerhedscertifikat, som Brave eller din systemkonfiguration til kryptering af webtrafik ikke har tillid til. Dette kan skyldes en fejlkonfiguration, eller at en hacker har opfanget din forbindelse.</translation>
 <translation id="2353297238722298836">Der er givet adgang til kameraet og mikrofonen</translation>
 <translation id="2354001756790975382">Andre bogmærker</translation>
 <translation id="2355395290879513365">Hackere kan muligvis se de billeder, du kigger på på dette website, og narre dig ved at ændre dem.</translation>
 <translation id="2356941001189392209">En begrænset liste over webadresser for sider, du besøger, hvor der forekommer hændelser relateret til forældet teknologi</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{Deler 1 fane}one{Deler {NUM_TABS} fane}other{Deler {NUM_TABS} faner}}</translation>
 <translation id="2357481397660644965">Din enhed administreres af <ph name="DEVICE_MANAGER"/>, og din konto administreres af <ph name="ACCOUNT_MANAGER"/>.</translation>
+<translation id="3873386935291974050">Se dit AI-svar fra Brave Søgning på denne fane</translation>
 <translation id="2359629602545592467">Flere</translation>
 <translation id="2359808026110333948">Fortsæt</translation>
 <translation id="236000571258713023">Køretøjer</translation>
@@ -825,9 +832,9 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2367025302166767427">Dine oplysninger kunne ikke udfyldes</translation>
 <translation id="2367567093518048410">Niveau</translation>
 <translation id="2370368710215137370">Upload af filer</translation>
-<translation id="2370739752330685659">Måske senere</translation>
 <translation id="2371084566192454134">Faner og fanegrupper</translation>
 <translation id="237379235388498999">Videoen er gemt i OneDrive</translation>
+<translation id="776356972507701422">I henhold til lovgivningen i din region beder Brave dig om at vælge din standardsøgemaskine. Disse søgemaskiner er populære i din region og vises i vilkårlig rækkefølge.</translation>
 <translation id="2378084239755710604">"Gem kort" er lukket.</translation>
 <translation id="2380886658946992094">Legal</translation>
 <translation id="5475992123321966556">Tilpas dine hjælpefunktioner i Brave-indstillingerne</translation>
@@ -839,6 +846,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="239429038616798445">Denne forsendelsesmetode er ikke tilgængelig. Prøv en anden metode.</translation>
 <translation id="2396249848217231973">&amp;Fortryd sletning</translation>
 <translation id="4124760202519850347">Dette IBAN er gemt på din Brave-konto, så du kan bruge det i Brave-tjenester.</translation>
+<translation id="336808635693308470">Brave forsøger at redigere betalingsmetoder.</translation>
 <translation id="2400263725572336749">Tilføj pas</translation>
 <translation id="2400271059665846158">Administrer dine loyalitetskort i Google Wallet</translation>
 <translation id="2400600116338235695">Websitet kan anmode om tilladelse til at oprette forbindelse til serieporte</translation>
@@ -856,6 +864,12 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="4819123264415400027">Dette kort kunne ikke gemmes på din Brave-konto. Det er gemt i Brave på denne enhed i stedet.</translation>
 <translation id="2438874542388153331">Fire huller i højre side</translation>
 <translation id="2442033148418774391">Meddelelsen om smartere autofyld, der holdes privat, er lukket</translation>
+<translation id="8517215617486022589">Brave <ph name="BEGIN_EMPHASIS"/>gemmer ikke<ph name="END_EMPHASIS"/>:
+          <ph name="BEGIN_LIST"/>
+            <ph name="LIST_ITEM"/>Din browserhistorik
+            <ph name="LIST_ITEM"/>Cookies og websitedata
+            <ph name="LIST_ITEM"/>Oplysninger, der er angivet i formularer
+          <ph name="END_LIST"/></translation>
 <translation id="2448295565072560657">Eksterne enheder, der er tilsluttet denne enhed, mens du er logget ind</translation>
 <translation id="2450019289047528273">Betalingsmetoder og andre oplysninger fra Google Wallet</translation>
 <translation id="2451201933352935301"><ph name="URL"/> vil administrere vinduer på alle dine skærme</translation>
@@ -903,7 +917,6 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="251033673027346551">Gå til Google Wallet for at administrere <ph name="BEGIN_LINK"/>data- og privatlivsindstillinger<ph name="END_LINK"/>.</translation>
 <translation id="2512101340618156538">Ikke tilladt (standard)</translation>
 <translation id="3233967599412104589">Knappen Angiv Brave som standardbrowser, tryk på Enter for at angive Brave som systemets standardbrowser i iOS-indstillingerne</translation>
-<translation id="4720335700993112610">Din Brave-konto kan have andre former for browserhistorik på <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>, f.eks. besøg med Automatisk browsing i din <ph name="BEGIN_LINK_GAA"/>Gemini-appaktivitet<ph name="END_LINK_GAA"/></translation>
 <translation id="2515629240566999685">Tjekke signalet i dit område</translation>
 <translation id="2518584823165598232">Dette kort er ikke tilgængeligt. Kontakt din kortudsteder.</translation>
 <translation id="2521385132275182522">Hæftning nederst til højre</translation>
@@ -917,6 +930,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2530042584066815841">Lås og brug af mus</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{og 1 mere}one{og # mere}other{og # mere}}</translation>
 <translation id="2536110899380797252">Tilføj adresse</translation>
+<translation id="2536852576044236667">Forrige er uden for visning</translation>
 <translation id="3140033400151786080">Andre, der bruger denne enhed, kan ikke se din aktivitet, så du kan bruge nettet på en mere privat måde. Dette ændrer ikke på, hvordan data indsamles af websites, du besøger, og de tjenester, de bruger, herunder Brave. Downloads og bogmærker gemmes stadig.</translation>
 <translation id="775913688704272900">Verificer din identitet for at få adgang til din historik på dine andre enheder. Du kan til enhver tid stoppe med at synkronisere ved at gå til indstillingerne. Brave kan tilpasse Søgning og andre tjenester baseret på din historik.</translation>
 <translation id="2543236854123609690"><ph name="ORIGIN"/> – Hold fingeren på |<ph name="ACCELERATOR"/>| for at afslutte fuld skærm</translation>
@@ -954,8 +968,8 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2593272815202181319">Enkelt tegnafstand</translation>
 <translation id="2594318783181750337">Hurtig webvisning:</translation>
 <translation id="2595719060046994702">Denne enhed og konto administreres ikke af et selskab eller en organisation.</translation>
+<translation id="6326805297893828864">For at kunne oprette en sikker forbindelse skal dit ur skal være indstillet korrekt. Det er vigtigt, da de certifikater, som websites bruger til at identificere sig selv, kun er gyldige i bestemte tidsperioder. Da uret på din enhed går forkert, kan Brave ikke verificere disse certifikater.</translation>
 <translation id="2597378329261239068">Dette dokument er adgangskodebeskyttet. Angiv en adgangskode.</translation>
-<translation id="8100082401435090746">Udfyld automatisk disse kortoplysninger ved køb i Brave, når kortet er gemt til brug med Google Pay</translation>
 <translation id="2602283642570832995">Denne handling overtræder muligvis politikkerne for <ph name="DOMAIN"/></translation>
 <translation id="2605979593348332811">Fonetisk navn</translation>
 <translation id="2606760465469169465">Automatisk verificering</translation>
@@ -971,7 +985,6 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2625385379895617796">Dit ur er foran</translation>
 <translation id="262745152991669301">Websitet kan anmode om tilladelse til at oprette forbindelse til USB-enheder</translation>
 <translation id="2627847595568876492">Udtrækning af tekst fra PDF…</translation>
-<translation id="6484547507342500969">Denne server kunne ikke bevise, at den er <ph name="DOMAIN"/>, fordi den bruger et sikkerhedscertifikat, som Brave eller din systemkonfiguration til kryptering af webtrafik ikke har tillid til. Dette kan skyldes en fejlkonfiguration, eller at en hacker har opfanget din forbindelse.</translation>
 <translation id="2628224721443278970">Log ind på Microsoft OneDrive</translation>
 <translation id="2631059741268498165">Din administrator har fundet denne enhed, mens den var deaktiveret. Den er blevet genaktiveret og er klar til brug.</translation>
 <translation id="2634124572758952069">IP-adressen på serveren for <ph name="HOST_NAME"/> blev ikke fundet.</translation>
@@ -1005,7 +1018,6 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2687555958734450033">Bedste format</translation>
 <translation id="2688186765492306706">500 x 760 mm</translation>
 <translation id="2688969097326701645">Ja, fortsæt</translation>
-<translation id="2690699652723742414">Seneste 30 dage</translation>
 <translation id="2691385045260836588">Model</translation>
 <translation id="2691924980723297736">Sikkerhedsadvarsel</translation>
 <translation id="8451337154958182027">Brave Enterprise Core giver dig mulighed for at administrere browserpolitikker, apps og udvidelser i skyen</translation>
@@ -1036,6 +1048,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2728127805433021124">Serverens certifikat er signeret ved hjælp af en svag signaturalgoritme.</translation>
 <translation id="272937284275742856">Dine betalingsoplysninger verificeres på sikker vis...</translation>
 <translation id="2730326759066348565"><ph name="BEGIN_LINK"/>Køre Diagnosticering af forbindelse<ph name="END_LINK"/></translation>
+<translation id="5887670611153282204">Få flere oplysninger om din søgemaskine i Brave</translation>
 <translation id="2731382536835015353">44 x 68 tommer</translation>
 <translation id="2734797989819862638">Undlad at kopiere</translation>
 <translation id="2738771556149464852">Ikke efter</translation>
@@ -1051,6 +1064,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="277133753123645258">Forsendelsesmetode</translation>
 <translation id="277499241957683684">Manglende enhedsregistrering</translation>
 <translation id="2775884851269838147">Første udskriftsside</translation>
+<translation id="3173824377856109157">Brave kan udfylde svære felter automatisk, som standardautofyld muligvis ikke kan</translation>
 <translation id="2781692009645368755">Google Pay</translation>
 <translation id="2781799097551205934">Betaling forberedes</translation>
 <translation id="2784474685437057136">B5 Extra</translation>
@@ -1069,12 +1083,14 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2826760142808435982">Forbindelsen er krypteret og godkendt ved hjælp af <ph name="CIPHER"/>, og den anvender <ph name="KX"/> som primær udvekslingsmekanisme.</translation>
 <translation id="2828797285817981634">Brug af bevægelsessensorer er tilladt indtil videre</translation>
 <translation id="2835907903001172712">Browseroversigt</translation>
+<translation id="2836653778330912701">Næste er uden for visning</translation>
 <translation id="2837891525090413132">Kan anmode om at låse og bruge dit tastatur</translation>
 <translation id="2839032553903800133">Notifikationer blokeres</translation>
 <translation id="2839501879576190149">Falsk website forude</translation>
 <translation id="844810198869599189">Indhold fra betalingssiden deles med Brave for at give disse valgmuligheder. Betalingsplaner forudsætter, at du er kvalificeret. Gå til <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/> for at skjule valgmuligheder for Betal senere i autofyld.</translation>
 <translation id="2843623755398178332">Vil du tillade, at websitet ruller i og zoomer ind på din delte fane?</translation>
 <translation id="2849936225196189499">Kritisk</translation>
+<translation id="2850376380414956858">Log ud af alle konti</translation>
 <translation id="2851291081585704741">Du er offline</translation>
 <translation id="7250620099767663516">Administrer, hvilke Brave-oplysninger du gemmer på din Brave-konto</translation>
 <translation id="2858134430383535011">200 x 300 mm</translation>
@@ -1091,6 +1107,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2881276955470682203">Vil du gemme kortet?</translation>
 <translation id="2882280148032777436">Slet Known Traveler-nummer</translation>
 <translation id="2882949212241984732">Dobbelt portfals</translation>
+<translation id="5539282829066374332">Din søgemaskine i Brave</translation>
 <translation id="2893773853358652045">Fjerde papirrulle</translation>
 <translation id="2894137550885451583">Dette er <ph name="CURRENCY"/>-priser for produktet <ph name="PRODUCT"/></translation>
 <translation id="2895244606836384727">Påmindelse: Dine fanegrupper</translation>
@@ -1106,6 +1123,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2910062169995917863">Der opstod timeout for din session</translation>
 <translation id="7165817952874613339">Dine Google Wallet-indstillinger gælder for oplysninger, der er gemt fra Brave</translation>
 <translation id="2911973620368911614">Bruger-id for jobkonto</translation>
+<translation id="6373940988468425649"><ph name="SITE"/> bruger normalt kryptering til at beskytte dine oplysninger. Da Brave forsøgte at oprette forbindelse til <ph name="SITE"/> denne gang, returnerede websitet usædvanlige og forkerte loginoplysninger. Dette kan skyldes, at en hacker har forsøgt at udgive sig for at være <ph name="SITE"/>, eller at en Wi-Fi-loginskærm har forstyrret forbindelsen. Dine oplysninger er stadig sikre, idet Brave afbrød forbindelsen, inden der blev udvekslet data.</translation>
 <translation id="2915068235268646559">Nedbrud fra <ph name="CRASH_TIME"/></translation>
 <translation id="291568339791418558">Alle enheder</translation>
 <translation id="2916038427272391327">Luk andre programmer</translation>
@@ -1115,6 +1133,7 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2925032407415783182">Gem billetten i Wallet</translation>
 <translation id="2039679058572892861">Knappen Opret dokument, aktivér for hurtigt at oprette et nyt Brave-dokument</translation>
 <translation id="2925673989565098301">Leveringsmetode</translation>
+<translation id="2927328994673424423">2 uger siden</translation>
 <translation id="2928426578619531300">Tilknyttet bruger</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> og <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> anden}one{<ph name="SHIPPING_ADDRESS_PREVIEW"/> og <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> anden}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> og <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> andre}}</translation>
 <translation id="2930531075747147366">Fane fra din anden enhed</translation>
@@ -1148,12 +1167,14 @@ Ellers vil det blive blokeret af dine privatlivsindstillinger. Det giver det ind
 <translation id="2977665033722899841"><ph name="ROW_NAME"/> er i øjeblikket valgt. <ph name="ROW_CONTENT"/></translation>
 <translation id="6172169316494799304">Kortets CVC krypteres og gemmes på din Brave-konto, så du kan betale hurtigere</translation>
 <translation id="2985398929374701810">Angiv en gyldig adresse</translation>
+<translation id="2985848978986605722">Brug venstre- eller højrepil til at navigere i kildelinks.</translation>
 <translation id="2986485254770343131">Gemmer kamerafiler</translation>
 <translation id="2987034854559945715">Der er ingen matchende funktioner</translation>
 <translation id="2989742184762224133">Dobbelthæftning øverst</translation>
 <translation id="2991174974383378012">Deling med websites</translation>
 <translation id="299122504639061328">Administrer din standardsøgemaskine og websitesøgning</translation>
 <translation id="2991571918955627853">Du kan ikke besøge <ph name="SITE"/> lige nu, da websitet bruger HSTS. Netværksfejl og angreb er normalt midlertidige, så siden vil sandsynligvis fungere senere.</translation>
+<translation id="288933326661929857">Verificer din identitet, så Brave kan udfylde dine betalingsoplysninger.</translation>
 <translation id="2995121550202354573">Brug til alle gæsteprofiler</translation>
 <translation id="2995517112308048736">Filstørrelse:</translation>
 <translation id="3001783404098700732">Hvis du vil udfylde automatisk med en gemt betalingsmetode, skal du vælge knappen Udfyld betaling automatisk.</translation>
@@ -1233,7 +1254,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="31207688938192855"><ph name="BEGIN_LINK"/>Prøv at køre Diagnosticering af forbindelse<ph name="END_LINK"/>.</translation>
 <translation id="3120807611504813890">Kuvert (let)</translation>
 <translation id="3121994479408824897">Gå til <ph name="DOMAIN"/></translation>
-<translation id="3122696783148405307">Vis resultater fra de seneste 30 dage</translation>
 <translation id="3126023634486644099">Etiketter (permanente)</translation>
 <translation id="3131746543143948171">Dette website minder om andre websites, der er forbundet med phishing, malware og svindel. <ph name="BEGIN_LEARN_MORE_LINK"/>Få flere oplysninger<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Gem redress-nummer</translation>
@@ -1246,11 +1266,13 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3141337053413339205">Skift til denne fane.</translation>
 <translation id="3144458715650412431">Testpolitikkerne er anvendt. Du kan gennemgå og nulstille dem på chrome://policy/test. Administratorpolitikker anvendes ikke.</translation>
 <translation id="3145945101586104090">Svaret kunne ikke afkodes</translation>
+<translation id="479428530563775053">Gem dine oplysninger i <ph name="GOOGLE_WALLET_TITLE"/>, og få mere fra hånden hurtigere, f.eks. ved at udfylde formularer i Brave-produkter. Du kan administrere, <ph name="HOW_INFO_IS_USED_LINK"/>, i dine indstillinger for personlige kort for <ph name="ACCOUNT"/>. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Midlertidig serverfejl</translation>
 <translation id="6312561205154152917">Knappen Opret regneark, aktivér for hurtigt at oprette et nyt Brave-regneark</translation>
 <translation id="3154506275960390542">Denne side indeholder en formular, der muligvis ikke kan indsendes sikkert. Dine indsendte data kan ses af andre eller kan blive ændret af en hacker, så serveren, du sender til, modtager forkerte oplysninger.</translation>
 <translation id="3154987252551138431">Der opstod en fejl ved anvendelsen af Deling tæt på</translation>
 <translation id="315504272643575312">Din konto administreres af <ph name="MANAGER"/>.</translation>
+<translation id="4805806622840861220">Genstart Brave</translation>
 <translation id="3156511682997763015">Spol 10 sekunder frem</translation>
 <translation id="3157931365184549694">Gendan</translation>
 <translation id="3158539265159265653">Disk</translation>
@@ -1315,6 +1337,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3248329428895535435">Vis ikke for dette website</translation>
 <translation id="3249102948665905108">Filupload til <ph name="CLOUD_PROVIDER"/> er gennemført med fejl</translation>
 <translation id="3254301855501243548">18 x 22 tommer</translation>
+<translation id="907470742420136113">Brave forsøger at ændre indstillinger for udfyldning af betalingsmetoder.</translation>
 <translation id="6900454207575412115"><ph name="CREATE_GOOGLE_CALENDAR_EVENT_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tryk på Tab-tasten efterfulgt af Enter for hurtigt at oprette en ny begivenhed i Brave Kalender</translation>
 <translation id="3261180263071638338">Meddelelsen om Autofyld fra Gmail m.m. lukket</translation>
 <translation id="3261488570342242926">Få flere oplysninger om virtuelle kort</translation>
@@ -1352,6 +1375,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="33073482541490531">Den adgangskode, du lige har brugt, er blevet lækket i forbindelse med et brud på datasikkerheden. Adgangs­kode­admin­istrator anbefaler, at du ændrer denne adgangskode nu.</translation>
 <translation id="4731386748664539266">Knappen Tilpas Brave, aktivér for at tilpasse din browsers udseende</translation>
 <translation id="3308006649705061278">Organisationsenhed (OU)</translation>
+<translation id="2679746641101586196">Brave forsøger at udfylde dine følsomme oplysninger i <ph name="APP_NAME"/>.</translation>
 <translation id="3312952471765023168">Upload lykkedes</translation>
 <translation id="3323135197619890621">Aktivér autofyld for at gøre det nemmere at shoppe</translation>
 <translation id="3324687287337751929">4 x 6 tommer</translation>
@@ -1408,6 +1432,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3423742043356668186">Systemspecificeret</translation>
 <translation id="3426672782316020729">Opdater passet i Google Wallet</translation>
 <translation id="3427342743765426898">&amp;Annuller fortryd redigering</translation>
+<translation id="3006790309890592320">Brave anbefaler, at du nulstiller din adgangskode, hvis du har brugt den på andre websites.</translation>
 <translation id="3428151540071562330">En eller flere af serverskabelon-URI'erne for DnsOverHttpsTemplates er ugyldige og anvendes ikke.</translation>
 <translation id="3432601291244612633">Luk side</translation>
 <translation id="3044702330949941099">Brave Adgangs­kode­admin­istrator skal bruge mere omfattende adgang</translation>
@@ -1436,6 +1461,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3478033058537426179">Efter gruppe</translation>
 <translation id="3479552764303398839">Ikke nu</translation>
 <translation id="3481315707647070701">Visualiser og rediger</translation>
+<translation id="7486559383537872796">Du kan miste adgangen til din Brave-konto. Brave anbefaler, at du skifter din adgangskode nu. Du bliver bedt om at logge ind.</translation>
 <translation id="3569096371291033687">Verificer din identitet for at bruge adgangskoder m.m., der er gemt på din Brave-konto</translation>
 <translation id="3487845404393360112">Bakke 4</translation>
 <translation id="3493881266323043047">Gyldighed</translation>
@@ -1534,6 +1560,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3632503704576938756">Skærmdeling er genoptaget</translation>
 <translation id="3632892046558972264">Skærmdeling er sat på pause</translation>
 <translation id="3634530185120165534">Bakke 5</translation>
+<translation id="1015173303159845845">Du har lige angivet din adgangskode på et vildledende website. Brave anbefaler, at du tjekker dine gemte adgangskoder for at sikre dine konti.</translation>
 <translation id="3638102297696182302">Genoptag Hjælp mig med at skrive. Tryk på Enter for at åbne</translation>
 <translation id="5164471176749888807">Dette IBAN-nummer er gemt i Google Wallet, så du kan bruge det i Brave-produkter.</translation>
 <translation id="3642196846309122856">Prøv at downloade dine filer igen</translation>
@@ -1557,6 +1584,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3671540257457995106">Vil du tillade valg af andre størrelser?</translation>
 <translation id="3672568546897166916">Fejl: <ph name="ERROR_PATH"/> – <ph name="ERROR_MESSAGE"/></translation>
 <translation id="3675563144891642599">Tredje papirrulle</translation>
+<translation id="3675778643732456976"><ph name="SUGGESTION_TEXT"/>, åbnes i sidepanelet</translation>
 <translation id="3676592649209844519">Enheds-id:</translation>
 <translation id="3677008721441257057">Mente du &lt;a href="#" id="dont-proceed-link"&gt;<ph name="DOMAIN"/>&lt;/a&gt;?</translation>
 <translation id="3678029195006412963">Anmodningen kunne ikke signeres</translation>
@@ -1603,14 +1631,17 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3738166223076830879">Din browser administreres af din administrator.</translation>
 <translation id="3739842843727261045">Hvis du giver et like, indsendes der feedback om, at du kan lide disse resultater</translation>
 <translation id="3740447166056383374">Gennemgang er påkrævet før kopiering</translation>
+<translation id="6357650538613458024">Hjælp Brave med bedre at forstå og udfylde komplekse formularer ved at behandle data på en sikker måde på Braves servere. Dine oplysninger forbliver private og gennemgås ikke af nogen.</translation>
 <translation id="3744111561329211289">Synkronisering i baggrunden</translation>
 <translation id="3744212718085287312">Vil du øge sikkerheden ved hjælp af et virtuelt kort næste gang?</translation>
+<translation id="8896585555528145662">Du kan ikke gå til <ph name="SITE"/> lige nu, da websitet sendte krypterede loginoplysninger, som Brave ikke kan behandle. Netværksfejl og angreb er normalt midlertidige, så denne side vil sandsynligvis fungere igen senere.</translation>
 <translation id="8500803517201014627">Din tekst, indholdet og webadressen på den side, du skriver på, sendes til Brave, gennemgås af menneskelige kontrollanter og bruges til at forbedre denne funktion. Undgå at angive personlige oplysninger (f.eks. helbredsoplysninger eller økonomiske oplysninger) eller bruge dette værktøj på websites, der indeholder private eller følsomme oplysninger.</translation>
 <translation id="3748009735914587286">Metal (helblankt)</translation>
 <translation id="3748647055058832337">Ikke tilgængelig for denne sælger</translation>
 <translation id="4084353961109487742">Din gemte betalingsmetode til automatisk betaling kan blive anvendt til denne betaling. Hvis du vil deaktivere elektroniske punge eller betalingsappen i Brave, skal du gå til dine <ph name="BEGIN_LINK1"/>betalingsindstillinger<ph name="END_LINK1"/></translation>
 <translation id="3752181611900535304">Vil du gemme adressen på kontoen?</translation>
 <translation id="3752543821772132562">Ignoreret, fordi <ph name="POLICY_NAME"/> ikke er angivet.</translation>
+<translation id="3753412199586870466">Åbn sidepanel</translation>
 <translation id="3754210790023674521">Afslut integreret billede</translation>
 <translation id="3757511311058373406">Filtre for automatisk browsing</translation>
 <translation id="3759461132968374835">Du har ingen nyligt rapporterede nedbrud. Nedbrud, der opstod, mens rapportering om nedbrud var deaktiveret, vises ikke her.</translation>
@@ -1628,7 +1659,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3783418713923659662">Mastercard</translation>
 <translation id="3784372983762739446">Bluetooth-enheder</translation>
 <translation id="3243782951628874989">Du opretter normalt forbindelse til websites på en sikker måde, men Brave kunne ikke anvende en sikker forbindelse denne gang. Det kan skyldes, at en hacker prøver at opfange eller ændre din netværksforbindelse. <ph name="LEARN_MORE"/></translation>
-<translation id="378611282717571199">Bedste match for "<ph name="SEARCH_QUERY"/>"</translation>
 <translation id="3787429331139352881">Omskriv følgende tekst, så den lyder professionel, høflig og egnet til et arbejdsmiljø. Bevar det oprindelige kernebudskab, men gør tonen mere passende for en gruppe ledere: [Indsæt din tekst her]</translation>
 <translation id="3787887386289385215"><ph name="ISSUER_1_NAME"/>, <ph name="ISSUER_2_NAME"/> eller <ph name="ISSUER_3_NAME"/></translation>
 <translation id="3789841737615482174">Installer</translation>
@@ -1670,8 +1700,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3831915413245941253"><ph name="ENROLLMENT_DOMAIN"/> har installeret udvidelser til yderligere funktioner. Udvidelser har adgang til nogle af dine data.</translation>
 <translation id="3832522519263485449">Flere huller i venstre side</translation>
 <translation id="3835233591525155343">Din enhedsbrug</translation>
-<translation id="383710924053593293">Udfyld flere felter hurtigere</translation>
-<translation id="3841356782900714251">Chipkortlæsere</translation>
 <translation id="3843447501960446468">Administrer loyalitetskort…</translation>
 <translation id="3844725157150297127">RA1</translation>
 <translation id="5749930378398424146"><ph name="CREATE_GOOGLE_DOC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tryk på Tab-tasten efterfulgt af Enter for hurtigt at oprette et nyt Brave-dokument</translation>
@@ -1778,7 +1806,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4047351652147966654">18 x 24 tommer</translation>
 <translation id="404831776305217138">Opdateringswebadressen for udvidelsen med id'et "<ph name="EXTENSION_ID"/>" er ugyldig eller anvender et ikke-understøttet skema. De understøttede skemaer er: <ph name="HTTP_SCHEME"/>, <ph name="HTTPS_SCHEME"/> og <ph name="FILE_SCHEME"/>.</translation>
 <translation id="2635033286761217583">Du kan bruge den i Brave-produkter</translation>
-<translation id="336808635693308470">Brave forsøger at redigere betalingsmetoder.</translation>
 <translation id="4051369790469504434">Udfyld automatisk med en gemt betalingsmetode</translation>
 <translation id="4052683751389375539">Rediger, åbner et nyt vindue</translation>
 <translation id="4056223980640387499">Sepia</translation>
@@ -1830,7 +1857,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">Politikkens omfang understøttes ikke.</translation>
-<translation id="411918202192379658">Autofyld er nu blevet endnu bedre</translation>
 <translation id="4121428309786185360">Udløber den</translation>
 <translation id="4123572138124678573">Tre huller nederst</translation>
 <translation id="412601465078863288">Uploaden fik timeout</translation>
@@ -1939,6 +1965,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/> er opdateret</translation>
 <translation id="4298148761711700950">Betal øjeblikkeligt uden QR-upload</translation>
 <translation id="4298925811540301889">Cookies for dette website synkroniseres på tværs af dine ChromeOS-enheder. Gå til <ph name="SYNC_SETTINGS"/> for at administrere, hvad du synkroniserer.</translation>
+<translation id="4299360487321267760"><ph name="APP_NAME"/>-kilde <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">Navnet på genvejen overskrider den maksimalt tilladte længde på <ph name="MAX_LENGTH"/> tegn.</translation>
 <translation id="4300272766492248925">Åbn app</translation>
 <translation id="4300675098767811073">Flere huller i højre side</translation>
@@ -1983,6 +2010,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4357577888320640139">Vil du automatisk dele relevante faner i alle tråde?</translation>
 <translation id="4358059973562876591">De skabeloner, du har angivet, anvendes muligvis ikke på grund af en fejl med politikken DnsOverHttpsMode.</translation>
 <translation id="4358461427845829800">Administrer betalingsmetoder...</translation>
+<translation id="5442778523450464826">Du har lige angivet din adgangskode på et vildledende website. Brave kan hjælpe. Klik på Beskyt konto for at ændre din adgangskode og underrette Brave om, at din konto muligvis er kompromitteret.</translation>
 <translation id="4366943895537458493">Plade</translation>
 <translation id="4369179505195332608">Rediger kørekort</translation>
 <translation id="437040971055499437">Forekomst af sikkerhedshændelse</translation>
@@ -1998,6 +2026,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4387362115623213806">Hjælp mig med at skrive et høfligt svar, hvor jeg takker nej til at mødes</translation>
 <translation id="4387692837058041921">Filupload til Microsoft OneDrive er sat på pause</translation>
 <translation id="4390472908992056574">Kant</translation>
+<translation id="4394980935660306080">Tidligere i denne uge</translation>
 <translation id="4395550503472021297">Denne politik styrer standardadfærden for følgende politikker: <ph name="POLICIES"/></translation>
 <translation id="4396554829965096368">Kørekort</translation>
 <translation id="4397978002248035985">Åbner et pop op-vindue til verificering på din banks website</translation>
@@ -2012,10 +2041,12 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4412377069090572315">Dette mener andre</translation>
 <translation id="4414515549596849729">cookies og websitedata</translation>
 <translation id="4415156962929755728">Plast (helblank)</translation>
+<translation id="5749788945734786627">Administrer din Brave-konto</translation>
 <translation id="4415426530740016218">Afhentningsadresse</translation>
 <translation id="4415748029120993980">SECG elliptisk kurve secp384r1 (også kaldet NIST P-384)</translation>
 <translation id="4418150423720608641">ML-DSA-87</translation>
 <translation id="4419287616181386201">Adgangskoder kan slettes i de tilhørende administrationsindstillinger</translation>
+<translation id="4906192414477726331">Denne server kunne ikke bevise, at den er <ph name="DOMAIN"/>, da Brave ikke har tillid til sikkerhedscertifikatet. Dette kan skyldes en fejlkonfiguration, eller at en hacker har opfanget din forbindelse.</translation>
 <translation id="4425137053900958839">Få den brugervenlighed og sikkerhed, du forventer af Pix</translation>
 <translation id="443121186588148776">Serieport</translation>
 <translation id="6820946380501615505">Vil du fjerne dette fra Brave?</translation>
@@ -2028,7 +2059,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4439665841041786039">Kan du brainstorme med mig for at hjælpe mig med at løse mit problem?</translation>
 <translation id="4441832193888514600">Ignoreret, fordi politikken kun kan angives som en skybrugerpolitik.</translation>
 <translation id="3741072729587003870">Allerede sendt til Brave på din <ph name="DEVICE_NAME"/></translation>
-<translation id="4445964943162061557">Dette er en eksperimentel funktion, som ikke altid rammer plet.</translation>
 <translation id="7615139038297294584">Knappen Administrer indstillinger for websites, aktivér for at administrere tilladelser og data, der gemmes på websites, i Brave-indstillingerne</translation>
 <translation id="4451135742916150903">Websitet kan anmode om tilladelse til at oprette forbindelse til HID-enheder</translation>
 <translation id="8416018650396907203">Den adgangskode, du lige har brugt, er blevet lækket i forbindelse med et brud på datasikkerheden. For at beskytte dine konti anbefaler Brave Adgangs­kode­admin­istrator, at du tjekker dine gemte adgangskoder.</translation>
@@ -2051,6 +2081,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4497843134750481377">Administrer tilbud</translation>
 <translation id="4500587658229086076">usikkert indhold</translation>
 <translation id="4501939680615452918">Se, om der er ledige borde på populære restauranter</translation>
+<translation id="4503437956670248875">Arbejdspladsen er tilmeldt</translation>
 <translation id="4503459574136856756">Omskriv min biografi, så den lyder mere professionel</translation>
 <translation id="4504850595255879616"><ph name="ENGINE"/>-personer</translation>
 <translation id="4506176782989081258">Valideringsfejl: <ph name="VALIDATION_ERROR"/></translation>
@@ -2072,6 +2103,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4528888973346221791">Oplysninger om din arbejdsprofil (f.eks. dit brugernavn)</translation>
 <translation id="4530347922939905757">Sms</translation>
 <translation id="4531477351494678589">Virtuelt kortnummer:</translation>
+<translation id="5917968343741192617">Brave er bedre til at forstå formularer og kan udfylde dem automatisk for dig</translation>
 <translation id="4535523368173457420">Disse søgemaskiner er populære i din region og vises i vilkårlig rækkefølge</translation>
 <translation id="4535602490975885745">Billedet kan ikke gemmes i OneDrive</translation>
 <translation id="4539931187424170595">{NUM_YEARS,plural, =1{Oprettet for 1 år siden}one{Oprettet for {NUM_YEARS} år siden}other{Oprettet for {NUM_YEARS} år siden}}</translation>
@@ -2092,6 +2124,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4582595824823167856">Få en besked</translation>
 <translation id="376109232905238597">Vil du fjerne disse oplysninger fra autofyld i Brave?</translation>
 <translation id="4586607503179159908">Betalingsmetoden er verificeret</translation>
+<translation id="8385639954311581596">Vil du fjerne adressen fra Brave?</translation>
 <translation id="459089498662672729">Administratorpolitikken tillader ikke, at du indsætter indhold fra <ph name="ORIGIN_NAME"/> på denne placering</translation>
 <translation id="4592951414987517459">Din forbindelse til <ph name="DOMAIN"/> er krypteret ved hjælp af en moderne krypteringspakke.</translation>
 <translation id="4594403342090139922">&amp;Fortryd sletning</translation>
@@ -2115,7 +2148,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="462989688138616749">Din filupload til <ph name="CLOUD_PROVIDER"/> starter om <ph name="HOURS"/> timer</translation>
 <translation id="4635278307999235413">Sender data til Administrationskonsol</translation>
 <translation id="4636930964841734540">Info</translation>
-<translation id="4640225694041297329">Vis resultater fra de seneste 7 dage</translation>
 <translation id="1603927605650766014">Opdater Brave for at deltage i denne fanegruppe</translation>
 <translation id="464342062220857295">Søgefunktioner</translation>
 <translation id="4644567637638438744">Du kan kun uploade filer, hvis du er logget ind på Microsoft OneDrive</translation>
@@ -2172,7 +2204,9 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4732860731866514038">Downloader sprogpakken for <ph name="LANGUAGE"/>... <ph name="PERCENT"/> %</translation>
 <translation id="4733082559415072992"><ph name="URL"/> anmoder om at bruge enhedens placering</translation>
 <translation id="473414950835101501">Bruge dine kameraer</translation>
+<translation id="4735688073239574197">Gå til bunden</translation>
 <translation id="4736089601076994090">Udløber: <ph name="EXPIRATION_DATE"/></translation>
+<translation id="3960299545138990065">Genstart Brave</translation>
 <translation id="4736934858538408121">Virtuelt kort</translation>
 <translation id="473775607612524610">Opdater</translation>
 <translation id="4738601419177586157"><ph name="TEXT"/>-søgeforslag</translation>
@@ -2190,7 +2224,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4756501505996488486">PRC 16K</translation>
 <translation id="4757119894147311267">Vælg feltet til promoveringskode for at se og udfylde dine gemte tilbud</translation>
 <translation id="4757740693289347881">Koden er ugyldig</translation>
-<translation id="1015173303159845845">Du har lige angivet din adgangskode på et vildledende website. Brave anbefaler, at du tjekker dine gemte adgangskoder for at sikre dine konti.</translation>
 <translation id="4758311279753947758">Tilføj kontaktoplysninger</translation>
 <translation id="4761326898079498987">Gennemgå for at få flere oplysninger</translation>
 <translation id="1980929286541331105">Kør Brave-sikkerhedstjekket</translation>
@@ -2209,7 +2242,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4785273477715803444">Filtrér logs</translation>
 <translation id="752757955979594126">Administrer Brave-konto</translation>
 <translation id="4785689107224900852">Skift til denne fane</translation>
-<translation id="4785998536350006000">Søger efter "<ph name="SEARCH_QUERY"/>"</translation>
 <translation id="4787182171088676626">Kuvert (fin)</translation>
 <translation id="4791134497475588553">Installerede Linux-apps og hvornår de sidst blev brugt</translation>
 <translation id="4792686369684665359">De oplysninger, du er ved at indsende, er ikke sikre</translation>
@@ -2245,7 +2277,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="484462545196658690">Automatisk</translation>
 <translation id="4844937814014739139">Rulning og zoom på delte faner</translation>
 <translation id="484988093836683706">Brug enhedsoplåsning</translation>
-<translation id="4850669014075537160">Rulning</translation>
 <translation id="4850886885716139402">Se</translation>
 <translation id="3418609161696289726">Opret hurtigt en ny note i Brave Keep</translation>
 <translation id="4855395119669662878">Din administrator starter uploaden af dine filer til <ph name="CLOUD_PROVIDER"/> <ph name="DATE_TIME"/>. Sørg for, at din enhed er forbundet, indtil din filupload er fuldført. Under uploaden kan du kun læse lokale filer.</translation>
@@ -2257,6 +2288,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="486459320933704969">En forælder eller værge skal godkende, at du må besøge dette website</translation>
 <translation id="4865063548323785458">Gem og autofyld dine adgangskoder for nemt at logge ind på websites og i apps</translation>
 <translation id="4866506163384898554">Tryk på |<ph name="ACCELERATOR1"/>| + |<ph name="ACCELERATOR2"/>| for at se din markør</translation>
+<translation id="4867297348137739678">Sidste uge</translation>
 <translation id="705866218143904293">Opdater Brave for at fortsætte med at bruge dine delte fanegrupper</translation>
 <translation id="4873312501243535625">Mediefilkontrol</translation>
 <translation id="4873807733347502026">Lås og brug din mus</translation>
@@ -2368,6 +2400,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5026121202864677765">Skriv min motiverede ansøgning</translation>
 <translation id="5030338702439866405">Udstedt af</translation>
 <translation id="503069730517007720">Et rodcertifikat for "<ph name="SOFTWARE_NAME"/>" er påkrævet, men ikke installeret. Din IT-administrator bør kigge på konfigurationsvejledningen til "<ph name="SOFTWARE_NAME"/>" for at løse dette problem. <ph name="FURTHER_EXPLANATION"/></translation>
+<translation id="4823808348311910890"><ph name="ACTOR_NAME"/> kan bruge Brave Adgangskodeadministrator til at logge ind for dig. <ph name="BEGIN_LINK"/>Se, hvordan <ph name="ACTOR_NAME"/> håndterer dine data<ph name="END_LINK"/></translation>
 <translation id="5034488401832901795">Gem KTN sikkert i Google Wallet</translation>
 <translation id="503498442187459473"><ph name="HOST"/> anmoder om at bruge dit kamera og din mikrofon</translation>
 <translation id="503574301575803523">SRA3</translation>
@@ -2382,8 +2415,8 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5053116470141135293">Der udfyldes et virtuelt kortnummer, når du betaler med dette kort, for at beskytte dine faktiske oplysninger. Administrer i Google Wallet. <ph name="IDS_AUTOFILL_VIRTUAL_CARD_ENROLLMENT_LEARN_MORE_LINK_LABEL"/></translation>
 <translation id="5056425809654826431">{NUM_FILES,plural, =1{Hvis du vil sende denne fil ved hjælp af Deling tæt på, skal du frigøre plads (<ph name="DISK_SPACE_SIZE"/>) på din enhed}one{Hvis du vil sende denne fil ved hjælp af Deling tæt på, skal du frigøre plads (<ph name="DISK_SPACE_SIZE"/>) på din enhed}other{Hvis du vil sende disse filer ved hjælp af Deling tæt på, skal du frigøre plads (<ph name="DISK_SPACE_SIZE"/>) på din enhed}}</translation>
 <translation id="5056587122125565772">Opret billede</translation>
+<translation id="5056908537436373373">Åbn vinduet <ph name="WINDOW_INDEX"/> (1 fane) i et nyt vindue</translation>
 <translation id="505757197798929356">Angiv årsag til åbning (påkrævet)</translation>
-<translation id="5058282932481719070">få flere oplysninger om forbedret autofyld i indstillingerne</translation>
 <translation id="5061227663725596739">Mente du <ph name="LOOKALIKE_DOMAIN"/>?</translation>
 <translation id="5066056036849835175">Udskrivningshistorik</translation>
 <translation id="5068524481479508725">A10</translation>
@@ -2401,7 +2434,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5089810972385038852">Stat</translation>
 <translation id="5093232627742069661">Z-fals</translation>
 <translation id="5093417502834168387">Har du problemer med at logge ind? Prøv en anden metode</translation>
-<translation id="4906192414477726331">Denne server kunne ikke bevise, at den er <ph name="DOMAIN"/>, da Brave ikke har tillid til sikkerhedscertifikatet. Dette kan skyldes en fejlkonfiguration, eller at en hacker har opfanget din forbindelse.</translation>
 <translation id="5096066272198024688">Dine oplysninger gemmes…</translation>
 <translation id="5097099694988056070">Enhedsstatistik som f.eks. CPU/RAM-forbrug</translation>
 <translation id="5097468150760963273">27 x 39 tommer</translation>
@@ -2442,7 +2474,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5147633291963801297">Se prisfald i sidepanelet</translation>
 <translation id="5148809049217731050">Forside opad</translation>
 <translation id="5148889558173091794">Din organisation har blokeret <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/>, fordi websitet overtræder en politik. <ph name="BEGIN_LEARN_MORE_LINK"/>Få flere oplysninger om denne advarsel<ph name="END_LEARN_MORE_LINK"/></translation>
-<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5154702632169343078">Emne</translation>
 <translation id="5156995531130738884">Udarbejd en lektionsplan til en engagerende undervisningslektion for min klasse</translation>
 <translation id="5158275234811857234">Forside</translation>
@@ -2453,7 +2484,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5164798890604758545">Tekst indtastes</translation>
 <translation id="5507530832404660443">Dette eksperimentelle AI-værktøj har ikke altid ret. Dit indhold sendes til Brave for at forbedre det.
     <ph name="BEGIN_LINK"/>Få flere oplysninger<ph name="END_LINK"/></translation>
-<translation id="8515152881111950319">Du kan miste adgangen til din organisations konto eller udsættes for identitetstyveri. Brave anbefaler, at du skifter din adgangskode nu.</translation>
 <translation id="5171045022955879922">Søg, eller angiv webadresse</translation>
 <translation id="5172758083709347301">Maskine</translation>
 <translation id="5177076414499237632">Få flere oplysninger om denne sides kilde og emne</translation>
@@ -2477,6 +2507,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5216942107514965959">Senest besøgt i dag</translation>
 <translation id="5217759126664161410">Ugyldigt protokolformat.</translation>
 <translation id="5221377878828867877">Genbrug af adgangskoder overvåges af din organisation</translation>
+<translation id="5222676887888702881">Log ud</translation>
 <translation id="5222812217790122047">Mail påkrævet</translation>
 <translation id="5226979307236834587">Hvordan kan jeg sige nej til planer på en høflig måde?</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/>. <ph name="LOGO_DESCRIPTION"/></translation>
@@ -2538,6 +2569,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5316812925700871227">Rotér mod uret</translation>
 <translation id="5317780077021120954">Gem</translation>
 <translation id="5318654747230250818">Kode: <ph name="PROMO_CODE"/></translation>
+<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>Din standardsøgemaskine giver dig mulighed for at søge på nettet og understøtter Brave-funktioner<ph name="END_BOLD"/> som f.eks. søgning via adresselinjen eller billeder på websider. En funktion er muligvis ikke tilgængelig, hvis din søgemaskine ikke understøtter den.</translation>
 <translation id="5323043727018853753">Indlejret indhold er tilladt</translation>
 <translation id="5323105697514565458"><ph name="FRIENDLY_MATCH_TEXT"/>, <ph name="MATCH_POSITION"/> af <ph name="NUM_MATCHES"/></translation>
 <translation id="2334093076041322971">Administrer på din Brave-konto</translation>
@@ -2601,12 +2633,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5431318178759467895">Farve</translation>
 <translation id="5433756542371550806">Variationer i kommandolinjer</translation>
 <translation id="5434065355175441495">PKCS #1 RSA-kryptering</translation>
-<translation id="8517215617486022589">Brave <ph name="BEGIN_EMPHASIS"/>gemmer ikke<ph name="END_EMPHASIS"/>:
-          <ph name="BEGIN_LIST"/>
-            <ph name="LIST_ITEM"/>Din browserhistorik
-            <ph name="LIST_ITEM"/>Cookies og websitedata
-            <ph name="LIST_ITEM"/>Oplysninger, der er angivet i formularer
-          <ph name="END_LIST"/></translation>
 <translation id="5434803328547504573">Klar betalinger hurtigere ved at gemme denne CVC i Google Wallet (<ph name="ACCOUNT_EMAIL"/>)</translation>
 <translation id="5436307623797390637">Apps på enheden</translation>
 <translation id="543656192084990644">Bevægelsessensorer er ikke tilladt</translation>
@@ -2648,6 +2674,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
     Prøv at kontakte din systemadministrator.</translation>
 <translation id="5496804587179176046">Gem sikkerhedskoder. Du har ikke gemt nogen sikkerhedskoder endnu</translation>
 <translation id="5499229993630251170">Vil du fortsætte denne tråd?</translation>
+<translation id="5500759546320582211">Verificeringskode: <ph name="OTP"/> fra <ph name="EMAIL"/></translation>
 <translation id="5506286895894263601">Listen indeholder ingen gyldige genveje.</translation>
 <translation id="5507756662695126555">Uafviselighed</translation>
 <translation id="5508515366054931524">Prompten til verificering af mailadresse er åbnet i fuld højde</translation>
@@ -2684,6 +2711,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="555037537507405574">avancerede printerfunktioner</translation>
 <translation id="555146886889455303">JPEG-billede</translation>
 <translation id="5551890439174915351">100 x 200 mm</translation>
+<translation id="4362225295386962644">Når du bruger en adgangskode, underretter Brave dig, hvis den er blevet afsløret online. I forbindelse med dette krypteres dine adgangskoder og brugernavne, så de kan ikke læses af nogen, heller ikke Brave.</translation>
 <translation id="5556459405103347317">Genindlæs</translation>
 <translation id="5559311991468302423">Slet adresse</translation>
 <translation id="5561747310506483298">Id-kort</translation>
@@ -2743,7 +2771,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5644128326840674462">Promoveringsbanner</translation>
 <translation id="5645132789250840550">Plast (halvblank)</translation>
 <translation id="5645854190134202180">Andet arbejdsskift</translation>
-<translation id="5648166631817621825">De seneste 7 dage</translation>
 <translation id="5649053991847567735">Automatiske downloads</translation>
 <translation id="5651323159439184939">Traktorfremføring</translation>
 <translation id="5653681867130739344">Opdater identitetskortet sikkert i Google Wallet</translation>
@@ -2754,7 +2781,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5663955426505430495">Administratoren af enheden har installeret udvidelser til yderligere funktioner. Udvidelser har adgang til nogle af dine data.</translation>
 <translation id="5664075349639500330">Få flere oplysninger om browsing i isoleret tilstand.</translation>
 <translation id="5675650730144413517">Denne side virker ikke</translation>
-<translation id="5675959228867414813">Vis efter dato</translation>
 <translation id="567604591393105935">Feltet i bunden med handelsoplysninger er åbnet i halv højde</translation>
 <translation id="5676124785522323481">Administrer tilknyttede apps</translation>
 <translation id="5676641328629468296">Google Pay, Pix</translation>
@@ -2787,7 +2813,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5725297205162868298">Genvejen må ikke starte med tegnet @: "<ph name="SHORTCUT_NAME"/>"</translation>
 <translation id="5725797473946373607">Vis ikke denne dialogboks næste gang</translation>
 <translation id="5728246486828755318">Kan anmode om at anvende avancerede printerfunktioner</translation>
-<translation id="3006790309890592320">Brave anbefaler, at du nulstiller din adgangskode, hvis du har brugt den på andre websites.</translation>
 <translation id="5731983613206445054">Du hjælper med at forbedre forbedret autofyld</translation>
 <translation id="5735174108294025227">Verificerede mailadresser vises her</translation>
 <translation id="5110141686029759199">Knappen Opret formular, aktivér for hurtigt at oprette en ny formular i Brave Analyse</translation>
@@ -2842,7 +2867,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5826507051599432481">Kaldenavn (CN)</translation>
 <translation id="5830698870816298009">kamerabrug og -bevægelse</translation>
 <translation id="5831217499016131155">Google Wallet</translation>
-<translation id="5832976493438355584">Låst</translation>
 <translation id="5837220895135257862">Frigør plads i <ph name="CLOUD_PROVIDER"/>, før du prøver igen</translation>
 <translation id="5838278095973806738">Du bør ikke indtaste følsomme oplysninger på dette website (f.eks. adgangskoder eller kreditkortoplysninger), da de kan blive stjålet af hackere.</translation>
 <translation id="5838732667866024867">Du kan bruge venstre-/højrepilen til at gennemgå prisændringerne i grafen</translation>
@@ -2883,7 +2907,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="5902204772823742902">Føj et kørekort til Google Wallet på sikker vis</translation>
 <translation id="5903264686717710770">Titel:</translation>
 <translation id="3704860399319731107">Din arbejdsadresse kan hjælpe dig med at udrette mere i Brave-tjenester, f.eks. ved hjælp af mere relevante søgeresultater og mere præcis rutevejledning i Brave Maps. Du kan til enhver tid redigere eller slette din adresse <ph name="BEGIN_LINK"/>på din Brave-konto <ph name="ACCOUNT"/><ph name="END_LINK"/>.</translation>
-<translation id="5908541034548427511"><ph name="TYPE_1"/> (synkroniseret)</translation>
 <translation id="5910140988253729859">Fortryd autofyld</translation>
 <translation id="5911110632211230665">Åbning er ikke tilladt</translation>
 <translation id="5912796581727968237">Åbn Google Wallet</translation>
@@ -2953,7 +2976,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="818107217016701700">Slet browserhistorik, cookies, cache m.m. i Brave-indstillingerne</translation>
 <translation id="4738711932360196351">Brave Apps Script</translation>
 <translation id="6023960830218262456">Videoen kan ikke gemmes i OneDrive</translation>
-<translation id="6025416945513303461"><ph name="TYPE_1"/>, <ph name="TYPE_2"/>, <ph name="TYPE_3"/> (synkroniseret)</translation>
 <translation id="6025471531651464742">Tilføj filer</translation>
 <translation id="6028591542479806248">Administrer notifikationer på mobilenheder og mail</translation>
 <translation id="6029805223627823735"><ph name="LAUNCH_ISOLATED_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tryk på Tab-tasten efterfulgt af Enter for at åbne et nyt isoleret vindue, så du kan browse privat</translation>
@@ -3005,6 +3027,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6097297436119286254">Verificer din identitet for at udfylde dine betalingsoplysninger</translation>
 <translation id="6099269767116481177">22 x 29,5 tommer</translation>
 <translation id="6104072995492677441">JIS B6</translation>
+<translation id="6104418023125705346">Denne politik er beregnet til at blive anvendt på enhedsniveau. Dens adfærd, når den anvendes som en brugerpolitik, understøttes ikke officielt og vil blive udfaset.</translation>
 <translation id="6105460996796456817">Opret website</translation>
 <translation id="8265004733555123045">Betal med Pix direkte i Brave næste gang</translation>
 <translation id="6105745639559695088">Vis/skjul sidebjælke</translation>
@@ -3013,8 +3036,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6107864469867367783"><ph name="USER_DISPLAY_NAME"/> har ændret gruppenavnet</translation>
 <translation id="6107924765192360631">Du skal bare starte med et par ord eller et udkast for at få skriveforslag.</translation>
 <translation id="6108580855199168381">Certifikatoplysninger</translation>
-<translation id="5539282829066374332">Din søgemaskine i Brave</translation>
-<translation id="1715537866439612181">Dine søgninger, bedste matches og deres sideindhold sendes til Brave og kan blive set af menneskelige kontrollanter for at forbedre denne funktion.</translation>
 <translation id="6111759749003439722">Websitet kan anmode om adgang til andre apps og tjenester på denne enhed</translation>
 <translation id="6116338172782435947">Se tekst og billeder, der er kopieret til udklipsholderen</translation>
 <translation id="3877711530717370768">Knappen Administrer data på din konto, aktivér for at administrere, hvilke Brave-oplysninger du gemmer på din Brave-konto</translation>
@@ -3071,7 +3092,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6213685130162740188">Known Traveler-numre</translation>
 <translation id="6215936431492593050">Metal (satin)</translation>
 <translation id="6218305986815100395">Det virtuelle kort kan ikke aktiveres</translation>
-<translation id="8385639954311581596">Vil du fjerne adressen fra Brave?</translation>
 <translation id="622039917539443112">Parallelfals</translation>
 <translation id="6221286101741304627">Tryk på |<ph name="ACCELERATOR"/>| for at afslutte fuld skærm</translation>
 <translation id="5286511760116495417">Vil du gemme dette kort på din Brave-konto?</translation>
@@ -3091,6 +3111,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6246316216123107851">for <ph name="NUM_DAYS"/> dage siden</translation>
 <translation id="6246382863801034910">Køretøj</translation>
 <translation id="6246868321321344665">Din organisation kan se browserdata som f.eks. adgangskoder og historik på både arbejdsprofiler og personlige profiler</translation>
+<translation id="6247135136978128662">Enheden er tilmeldt</translation>
 <translation id="6248479108671123143"><ph name="MEMBER_FIRST_NAME"/> har ændret denne fane, <ph name="TAB_TITLE"/></translation>
 <translation id="6248988683584659830">Søg efter indstillinger</translation>
 <translation id="6251906504834538140">{0,plural, =1{Filen er blokeret, så den ikke kan flyttes}one{<ph name="FILE_COUNT"/> fil er blokeret, så den ikke kan flyttes}other{<ph name="FILE_COUNT"/> filer er blokeret, så de ikke kan flyttes}}</translation>
@@ -3116,9 +3137,9 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6284292079994426700">26 x 38 tommer</translation>
 <translation id="6284517535531159884">Varianter af seedtype</translation>
 <translation id="6287197303017372967">Få en detaljeret rutevejledning til din destination ved hjælp af navigationsfunktionen.</translation>
+<translation id="6287497864845330943">Vindue <ph name="WINDOW_NUMBER"/> · <ph name="NUM_TABS"/> faner</translation>
 <translation id="628877850550444614">Der blev fundet en rabat</translation>
 <translation id="6289939620939689042">Farve på side</translation>
-<translation id="5035989418943891979">Din søgemaskine i Brave</translation>
 <translation id="6293309776179964942">JIS B5</translation>
 <translation id="6295618774959045776">CVC:</translation>
 <translation id="629730747756840877">Konto</translation>
@@ -3140,6 +3161,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6322182122604171028">Windows Hello kunne ikke anvendes</translation>
 <translation id="5267531627648004734">Fjern fra Brave</translation>
 <translation id="7962450223988560278">Angiv Brave som systemets standardbrowser i iOS-indstillingerne</translation>
+<translation id="2003659438159182882">hvordan disse oplysninger bruges på Brave</translation>
 <translation id="6328639280570009161">Prøv at deaktivere netværksforslag</translation>
 <translation id="2992154309947281535">Aktivér "Brug kort og billetter på Brave" i Wallet-indstillingerne for at få dine oplysninger udfyldt automatisk</translation>
 <translation id="6329815962353376655">&lt;Skriv et spørgsmål&gt;</translation>
@@ -3162,6 +3184,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="635394585025793320">Jeg vil gerne imponere en person. Søg efter ledige borde til 2 personer på restauranter, som alle taler om lige nu</translation>
 <translation id="6354918092619878358">SECG elliptisk kurve secp256r1 (også kaldet ANSI X9.62 prime256v1, NIST P-256)</translation>
 <translation id="6355224247005550277"><ph name="CROSS_DEVICE_TAB_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tryk på Tab-tasten efterfulgt af Enter for at se flere faner fra andre enheder</translation>
+<translation id="3582535072753734287">Denne browser administreres ikke af en virksomhed eller en anden organisation. Aktivitet på denne enhed administreres muligvis uden for Brave. <ph name="BEGIN_LINK"/>Få flere oplysninger<ph name="END_LINK"/></translation>
 <translation id="6357546827188504216">Fanegrupperne "<ph name="GROUP_TITLE_1"/>" og "<ph name="GROUP_TITLE_2"/>" er ikke længere tilgængelige</translation>
 <translation id="6358088212770985041">redigere betalingsmetoder</translation>
 <translation id="6358450015545214790">Hvad betyder dette?</translation>
@@ -3200,6 +3223,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6410264514553301377">Angiv udløbsdatoen og CVC for <ph name="CREDIT_CARD"/></translation>
 <translation id="6411107829285739505">A4x8</translation>
 <translation id="6412543105195503444">Dialogboks til forældregodkendelse</translation>
+<translation id="1426902392270366682">Brave kan hjælpe dig med at beskytte din Brave-konto og ændre din adgangskode.</translation>
 <translation id="6416877227920300343">EDP</translation>
 <translation id="6418199314628742460">Sørg for, at vigtige virksomhedsdata eller personoplysninger gemmes eksternt.</translation>
 <translation id="6422648598133086441">Opdater køretøjet sikkert i Google Wallet</translation>
@@ -3253,7 +3277,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6506936645890046535">Kan anmode om adgang til cookies</translation>
 <translation id="6506959208958864820">Kuvert</translation>
 <translation id="6507117483253822672">Skriv mere selvsikkert overalt på nettet</translation>
-<translation id="3960299545138990065">Genstart Brave</translation>
 <translation id="6513005815064132016">Websitet kan anmode om tilladelse til at registrere din kameraposition</translation>
 <translation id="8939259472484379612">Betal i Brave uden at bruge din bankapp</translation>
 <translation id="6517596291481585650">Advarsel! Denne politik blev ikke flettet som angivet i politikken, da den ikke er en liste.</translation>
@@ -3287,7 +3310,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="3720758671413152948">Knappen Administrer betalingsmetoder, aktivér for at administrere dine betalinger og kreditkortoplysninger i Brave-indstillingerne</translation>
 <translation id="6569060085658103619">Du ser en udvidelsesside</translation>
 <translation id="6573200754375280815">To huller i højre side</translation>
-<translation id="2679746641101586196">Brave forsøger at udfylde dine følsomme oplysninger i <ph name="APP_NAME"/>.</translation>
 <translation id="6578434528542148658">Ugyldigt udvidelses-id.</translation>
 <translation id="3157702622633401823">Hackere på det website, du har forsøgt at besøge, kan installere skadelig software, der stjæler eller sletter data som f.eks. dine adgangskoder, billeder, beskeder eller kreditkortnumre. Brave anbefaler på det kraftigste, at du går tilbage til Sikkerhed. <ph name="BEGIN_LEARN_MORE_LINK"/>Få flere oplysninger om denne advarsel<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="6583309742916093092">Gemt i Google Wallet</translation>
@@ -3296,12 +3318,10 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6587923378399804057">Link, du har kopieret</translation>
 <translation id="6591833882275308647">Din <ph name="DEVICE_TYPE"/> administreres ikke</translation>
 <translation id="1981901003428052480">Hvis du vil slette Brave-cookies fra denne enhed, skal du <ph name="BEGIN_LINK"/>logge ud af Brave<ph name="END_LINK"/>.</translation>
-<translation id="6596573334527383067">Vis resultater fra i går</translation>
 <translation id="6596816719288285829">IP-adresse</translation>
 <translation id="6597665340361269064">90 grader</translation>
 <translation id="6599642189720630047">Produkter, du holder øje med</translation>
 <translation id="6613742613135780554">registrering af håndbevægelser</translation>
-<translation id="5887670611153282204">Få flere oplysninger om din søgemaskine i Brave</translation>
 <translation id="6615297766614333076">Stabler 2</translation>
 <translation id="6619496928666593220">IBAN er ikke udfyldt</translation>
 <translation id="662009501953240458">Føj et køretøj til Google Wallet på sikker vis</translation>
@@ -3335,6 +3355,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6668389483194953109">Der blev fundet et navn, "custom", på papirstørrelsen, men egenskaben "custom_size" er tom eller ugyldig.</translation>
 <translation id="667044980437620424">Autofyld er aktiveret</translation>
 <translation id="6670729408462528018">Galleri</translation>
+<translation id="4670564340385807132">Vil du fjerne formularforslag fra Brave?</translation>
 <translation id="6675846980676550611">AR er ikke tilladt</translation>
 <translation id="6677738644213083042">Skift til denne fane</translation>
 <translation id="7691784300114873847">Brave-browseren forsøger at udfylde din adgangskode i <ph name="APP_NAME"/>.</translation>
@@ -3355,6 +3376,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6698381487523150993">Oprettet:</translation>
 <translation id="2705279181653063410">Hvis du vil deaktivere Pix i Brave, skal du gå til dine <ph name="BEGIN_LINK1"/>betalingsindstillinger<ph name="END_LINK1"/></translation>
 <translation id="67007264085648978">Afspilningsbjælke</translation>
+<translation id="67008498521868073">Log ud af alle google.com-konti</translation>
 <translation id="6702919718839027939">Præsenter</translation>
 <translation id="6704458454638854812">Egenskaben "custom_size" er angivet. Det forventede navn er "custom".</translation>
 <translation id="670477556876354552">En genstart er nødvendig</translation>
@@ -3398,6 +3420,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="4302311572898487420">Brave Adgangs­kode­admin­istrator skal have adgang til macOS-nøgleringen</translation>
 <translation id="4781898271970570523">Du opretter normalt forbindelse til dette website på sikker vis, men Brave kunne ikke bruge en sikker forbindelse denne gang. Det kan skyldes, at en hacker prøver at opfange eller ændre din netværksforbindelse. <ph name="LEARN_MORE"/></translation>
 <translation id="6783857615096909676">Tillad altid, at <ph name="HANDLER_HOSTNAME"/> åbner <ph name="PROTOCOL"/>-links</translation>
+<translation id="8425450156395369987">Du kan til enhver tid ændre din søgemaskine i Brave-indstillingerne.</translation>
 <translation id="6786145470008421571">Konvolut 6 x 9 tommer</translation>
 <translation id="6786747875388722282">Udvidelser</translation>
 <translation id="6789062271869667677">Kontinuerlig (lang)</translation>
@@ -3484,7 +3507,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6924933062125062950">Slet identitetskort</translation>
 <translation id="6925267999184670015">Nordamerika B+</translation>
 <translation id="6927878187051807444">kamerafiler og screenshots</translation>
-<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>Din standardsøgemaskine giver dig mulighed for at søge på nettet og understøtter Brave-funktioner<ph name="END_BOLD"/> som f.eks. søgning via adresselinjen og billeder på websider. En funktion er muligvis ikke tilgængelig, hvis din søgemaskine ikke understøtter den.</translation>
 <translation id="6722453239914327220">Dette navn er fra din Brave-konto</translation>
 <translation id="6935077351544118151">Nu kan du udfylde loyalitetskort automatisk fra Google Wallet</translation>
 <translation id="6935179587384421592"><ph name="SIZE"/>. Nogle websites indlæses muligvis langsommere, næste gang du besøger dem.</translation>
@@ -3501,7 +3523,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="695140971690006676">Nulstil alle</translation>
 <translation id="6954269228996542693">Sprogpakkerne downloades… <ph name="PERCENT"/> %</translation>
 <translation id="695582302419398462">Pap (med dobbelt væg)</translation>
-<translation id="6957153644870901611">Aktivér forbedret autofyld for at få udfyldt flere felter automatisk</translation>
 <translation id="6957887021205513506">Serverens certifikat ser ud til at være en forfalskning.</translation>
 <translation id="774679539085757206">Administrer privatlivsindstillingerne på din Brave-konto</translation>
 <translation id="3446213142631997348">Brave Adgangskodeadministrator kan hente disse koder til dig fra din Gmail-konto <ph name="EMAIL"/>. Du kan ombestemme dig og <ph name="IDS_AUTOFILL_GMAIL_OTP_OPT_IN_LEARN_MORE_LINK"/>.</translation>
@@ -3524,6 +3545,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="6978236010531171013">Del alligevel</translation>
 <translation id="6979158407327259162">Brave Drev</translation>
 <translation id="6979440798594660689">Slå lyden fra (standard)</translation>
+<translation id="6979737339423435258">Al tid</translation>
 <translation id="6983783921975806247">Registreret OID</translation>
 <translation id="6984095691972094111">Jeg prøver at lære et nyt sprog. Opret en quiz, der kan hjælpe mig med at øve ordforråd og grammatik</translation>
 <translation id="698450079873764780">Hjælp mig med at forberede mig på en svær samtale ved at rollespille med mig, så jeg kan øve mine svar</translation>
@@ -3542,6 +3564,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="7013835112918108252">Kan anmode om at låse og bruge din mus</translation>
 <translation id="2871736177221289934">Brave registrerer, hvordan du bruger funktionen, f.eks. dine anmodninger og din adfærd, når du accepterer eller ignorerer forslag</translation>
 <translation id="7014741021609395734">Zoomniveau</translation>
+<translation id="7016016144157344115">Vindue <ph name="WINDOW_NUMBER"/> · 1 fane</translation>
 <translation id="7016992613359344582">Disse opkrævninger kan være enkeltstående eller gentagne og fremgår muligvis ikke tydeligt.</translation>
 <translation id="7020464868401003526">Webadressen for genvejen overskrider den maksimalt tilladte længde på <ph name="MAX_LENGTH"/> tegn.</translation>
 <translation id="7020581144940000377">Brug omtrentlig lokation</translation>
@@ -3562,7 +3585,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="7053983685419859001">Bloker</translation>
 <translation id="7054563057916451424"><ph name="DESTINATION"/> – åbnes på en ny fane</translation>
 <translation id="7054717457611655239">Gem fremover dine filer i <ph name="CLOUD_PROVIDER"/>.</translation>
-<translation id="7057567173736333354">Beskriv dit billede</translation>
 <translation id="7058163556978339998"><ph name="BROWSER"/> verificerede, at <ph name="ISSUER"/> har udstedt dette websites certifikat.</translation>
 <translation id="7058774143982824355">Parsingtjeneste til CSV-adgangskode</translation>
 <translation id="7059913660448028407">Ikke tilgængeligt lige nu</translation>
@@ -3644,6 +3666,7 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="7195432682252510959">Brug denne kode ved betaling. Gyldig indtil <ph name="DATE"/>.</translation>
 <translation id="7195852673246414183">Når du har aktiveret denne indstilling, kan du vende tilbage til denne fane for at skrive</translation>
 <translation id="5870336551899264245">Brave sender automatisk sideindholdet og webadresserne for åbne faner, der kan være relevante for dit spørgsmål, til Brave for at give mere personligt tilpassede svar. Brave deler kun faner fra det vindue, du arbejder i.</translation>
+<translation id="5858078029174489466">Udfyld automatisk disse kortoplysninger ved køb i Brave, når kortet er gemt på denne enhed</translation>
 <translation id="7199278868241956094">Oficio</translation>
 <translation id="2540471381262404386">Angiv Brave som systemets standardbrowser</translation>
 <translation id="7210863904660874423"><ph name="HOST_NAME"/> overholder ikke sikkerhedsstandarderne.</translation>
@@ -3666,7 +3689,6 @@ Gå til <ph name="BEGIN_LINK"/>betalingsindstillingerne<ph name="END_LINK"/> for
 <translation id="7240120331469437312">Alternativt navn på certifikatemne</translation>
 <translation id="7243010569062352439"><ph name="PASSWORDS"/>; <ph name="SIGNIN_DATA"/></translation>
 <translation id="7243771829620208687">RA0</translation>
-<translation id="7244061187185055290">Beskriv med få ord, hvad du leder efter</translation>
 <translation id="7247459554233215758">Tryk på kortoplysninger for at føje dem til betalingen.</translation>
 <translation id="7250174481516136841"><ph name="BEGIN_LINK"/>Få flere oplysninger<ph name="END_LINK"/> om kortfordele</translation>
 <translation id="7251437084390964440">Netværkskonfigurationen overholder ikke ONC-standarden. Dele af konfiguration kan muligvis ikke importeres.
@@ -3735,7 +3757,6 @@ Yderligere oplysninger:
 <translation id="7372526636730851647">Foto (blankt)</translation>
 <translation id="7372973238305370288">søgeresultat</translation>
 <translation id="7374461526650987610">Protokolhåndtering</translation>
-<translation id="3898257577441589237">Dette problem opstår på grund af et certifikat, som du eller en anden har installeret på din enhed. Certifikatet anvendes ofte til at overvåge og opfange netværk, og Brave har ikke tillid til det. Der findes legitime årsager til at overvåge, f.eks. på skole- og virksomhedsnetværk, men Brave vil sikre, at du er bevidst om det, når det sker, også selvom du ikke kan stoppe det. Overvågning kan finde sted i enhver browser eller app, der har adgang til nettet.</translation>
 <translation id="73750335798090836">Af sikkerhedshensyn bør du altid bruge dit fingeraftryk, ansigtsgenkendelse eller en anden skærmlås, når du anvender følsomme oplysninger som f.eks. rejse- og identitetsdokumenter</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{Ingen websites er tilladt}=1{1 website er tilladt}one{# website er tilladt}other{# websites er tilladt}}</translation>
 <translation id="7375818412732305729">En fil vedhæftes</translation>
@@ -3743,7 +3764,6 @@ Yderligere oplysninger:
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/> - <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">Mediestyring</translation>
 <translation id="7378810950367401542">/</translation>
-<translation id="3173824377856109157">Brave kan udfylde svære felter, som standardautofyld muligvis ikke kan</translation>
 <translation id="7380398842872229465">10 x 15 tommer</translation>
 <translation id="7381551826960739226">Automatisk udfyldning af betalingsmetoder er deaktiveret, fordi formularen ikke anvender en sikker forbindelse.</translation>
 <translation id="7382980704744807223">Mistænkelig</translation>
@@ -3785,7 +3805,6 @@ Yderligere oplysninger:
 <translation id="7426745633088095666">Delte faner</translation>
 <translation id="7429429656042611765">Executive</translation>
 <translation id="7430649113830485349">Gennemgå vigtige handlinger</translation>
-<translation id="288933326661929857">Verificer din identitet, så Brave kan udfylde dine betalingsoplysninger.</translation>
 <translation id="7437289804838430631">Tilføj kontaktoplysninger</translation>
 <translation id="7441627299479586546">Forkert emne for politik</translation>
 <translation id="7442389976360981500">Vil du tillade registrering af håndbevægelser?</translation>
@@ -3797,6 +3816,7 @@ Yderligere oplysninger:
 <translation id="7451311239929941790"><ph name="BEGIN_LINK"/>Få flere oplysninger<ph name="END_LINK"/> om dette problem.</translation>
 <translation id="745208957946308667">Dino-spillet – tryk på mellemrumstasten for at spille</translation>
 <translation id="7453032093368223821">Administrer andre data</translation>
+<translation id="4065553278464642148">Denne server kunne ikke bevise, at den er <ph name="DOMAIN"/>, fordi den bruger et sikkerhedscertifikat, som Brave eller din systemkonfiguration til kryptering af webtrafik ikke har tillid til. Dette kan skyldes en fejlkonfiguration, eller at en hacker har opfanget din forbindelse. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Se certifikat<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="7454377933424667109">Cloud-konto</translation>
 <translation id="745640750744109667">A0x3</translation>
 <translation id="7463068149674892185">Denne handling anbefales ikke</translation>
@@ -3822,7 +3842,7 @@ Yderligere oplysninger:
 <translation id="7490622939531327327">Smartere forståelse af formularer</translation>
 <translation id="7495528107193238112">Dette indhold er blokeret. Kontakt ejeren af websitet for at løse problemet.</translation>
 <translation id="1314010941893038514">Når du foretager køb i Brave, kan du se din elektroniske pung og Pix som valgmuligheder</translation>
-<translation id="7500917112031739411">Vis efter gruppe</translation>
+<translation id="7499684925421947861">Vil du give <ph name="ACTOR_NAME"/> tilladelse til at logge ind på <ph name="DOMAIN"/> for dig?</translation>
 <translation id="7501663406926337752">Det website, du er på vej til, er rapporteret af din organisation</translation>
 <translation id="7502044688973049724">administrere dine oplysninger</translation>
 <translation id="7506748477220312995">Kilder til forslag</translation>
@@ -3863,9 +3883,11 @@ Yderligere oplysninger:
 <translation id="7559278538486662777">Størrelsen på denne app kan ikke justeres.</translation>
 <translation id="7561202748196702434">browsing i isoleret tilstand</translation>
 <translation id="7561784249784255101">Dvd</translation>
+<translation id="5304100303568917877">Du kan miste adgangen til din <ph name="ORG_NAME"/>-konto eller udsættes for identitetstyveri. Brave anbefaler, at du skifter din adgangskode nu.</translation>
 <translation id="7567204685887185387">Denne server kunne ikke bevise, at den er <ph name="DOMAIN"/>, da sikkerhedscertifikatet er udstedt på ulovlig vis. Dette kan skyldes en fejlkonfiguration, eller at en hacker har opfanget din forbindelse.</translation>
 <translation id="8661288256654172117">Brave forsøger at udfylde din adgangskode i <ph name="APP_NAME"/>.</translation>
 <translation id="7569072768465750771">{COUNT,plural, =0{Ingen}=1{1 fane på denne enhed}one{# fane på denne enhed}other{# faner på denne enhed}}</translation>
+<translation id="6386821459680628976">Vil du fjerne kreditkortet fra Brave?</translation>
 <translation id="7569983096843329377">Sort</translation>
 <translation id="7570524564113479209">Opdater id-kortet i Google Wallet</translation>
 <translation id="7570862164055912832">Redress-numre</translation>
@@ -3880,7 +3902,6 @@ Yderligere oplysninger:
 <translation id="7584287158780898016">Aktivér underretninger om prissporing</translation>
 <translation id="7586676035079382730">Notifikationer er ikke tilladt</translation>
 <translation id="7588707273764747927">Overføringspapir</translation>
-<translation id="8492508688553753267">Din Brave-konto kan indeholde din <ph name="BEGIN_LINK_GAA"/>Gemini-appaktivitet<ph name="END_LINK_GAA"/></translation>
 <translation id="7591288787774558753">Vil du dele fortroligt indhold?</translation>
 <translation id="7591636454931265313"><ph name="EMBEDDED_URL"/> vil gerne benytte cookies og websitedata på <ph name="TOP_LEVEL_URL"/></translation>
 <translation id="7592362899630581445">Begrænsningerne for serverens certifikatnavn er overtrådt.</translation>
@@ -3909,7 +3930,6 @@ Yderligere oplysninger:
 <translation id="7631072086707140121">Webadressen skal være HTTPS.</translation>
 <translation id="7633909222644580952">Effektivitetsdata og nedbrudsrapporter</translation>
 <translation id="7634963626477752453">Gemt i mappen <ph name="FOLDER_NAME"/></translation>
-<translation id="6386821459680628976">Vil du fjerne kreditkortet fra Brave?</translation>
 <translation id="7637586430889951925">{COUNT,plural, =0{Ingen}=1{1 adgangskode på din konto (til <ph name="DOMAIN_LIST"/>)}one{# adgangskode på din konto (til <ph name="DOMAIN_LIST"/>)}other{# adgangskoder på din konto (til <ph name="DOMAIN_LIST"/>)}}</translation>
 <translation id="7638605456503525968">Serieporte</translation>
 <translation id="7644100755247241229">Brug Pix til at betale venner og virksomheder med Google Wallet</translation>
@@ -3974,6 +3994,7 @@ Yderligere oplysninger:
 <translation id="7716147886133743102">Blokeret af din administrator</translation>
 <translation id="7716375162095500223">Ignoreret eller endnu ikke uploadet</translation>
 <translation id="7716424297397655342">Dette website kan ikke indlæses fra cachen</translation>
+<translation id="7717821180424994530">Ikke tilmeldt</translation>
 <translation id="7718626066800460799">Scanningen kunne ikke gemmes</translation>
 <translation id="772128550427553158">CVC'en står på forsiden af dit kort.</translation>
 <translation id="7724603315864178912">Klip</translation>
@@ -3991,6 +4012,7 @@ Yderligere oplysninger:
 <translation id="921286857694606205">Tilpas skriftstørrelser og skrifttyper i Brave</translation>
 <translation id="7752995774971033316">Administreres ikke</translation>
 <translation id="7755624218968747854">Primær papirrulle</translation>
+<translation id="3027500266970040515">Udfyld automatisk disse kortoplysninger ved køb i Brave, når kortet er gemt i Google Wallet</translation>
 <translation id="7758069387465995638">Firewall- eller antivirussoftware kan have blokeret forbindelsen.</translation>
 <translation id="7759147511335618829">Styring/omprogrammering af MIDI</translation>
 <translation id="7759809451544302770">Valgfrit</translation>
@@ -4027,7 +4049,6 @@ Yderligere oplysninger:
 <translation id="780756914888723112">Denne politik tillader op til <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> headere pr. regel. Det er kun de første <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> headere pr. regel, der anvendes.</translation>
 <translation id="7810410097247356677">Gem dit kort og din krypterede sikkerhedskode på din enhed, så du hurtigere kan betale næste gang</translation>
 <translation id="7812922009395017822">Mir</translation>
-<translation id="4670564340385807132">Vil du fjerne formularforslaget fra Brave?</translation>
 <translation id="781440967107097262">Vil du dele din udklipsholder?</translation>
 <translation id="7814857791038398352">Microsoft OneDrive</translation>
 <translation id="7815352264092918456">Papir (almindeligt)</translation>
@@ -4073,7 +4094,6 @@ Yderligere oplysninger:
 <translation id="7892865709991296481">betalingsindstillinger</translation>
 <translation id="7894280532028510793">Hvis stavningen er korrekt, kan du <ph name="BEGIN_LINK"/>prøve at køre Netværksdiagnosticering<ph name="END_LINK"/>.</translation>
 <translation id="7901831439558593470">Konvolut 7 x 9 tommer</translation>
-<translation id="4362225295386962644">Når du bruger en adgangskode, advarer Brave dig, hvis den er blevet afsløret online. Dine adgangskoder og brugernavne krypteres under disse tjek, så de kan ikke læses af nogen, heller ikke Brave.</translation>
 <translation id="7906177144646315659">{NUM_HOURS,plural, =1{Oprettet for 1 time siden}one{Oprettet for {NUM_HOURS} time siden}other{Oprettet for {NUM_HOURS} timer siden}}</translation>
 <translation id="7908648876066812348">Aktiverer virtuelt kort</translation>
 <translation id="3733419689526948053"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tryk på Tab-tasten efterfulgt af Enter for at gå til siden for Braves sikkerhedstjek i indstillingerne</translation>
@@ -4081,6 +4101,7 @@ Yderligere oplysninger:
 <translation id="7911651285409665023">Luk, og gå tilbage til "<ph name="TAB_TITLE"/>"</translation>
 <translation id="7912924955815015552">Importeret fra Safari</translation>
 <translation id="7916162853251942238">Flexo-base</translation>
+<translation id="7916802424606434188">Åbn vinduet <ph name="WINDOW_INDEX"/> (<ph name="NUM_TABS"/> faner) i et nyt vindue</translation>
 <translation id="791698251820376781">Din organisation tillader ikke, at du logger ind</translation>
 <translation id="4734500727862452300">Gem billetter, begivenheder og andre oplysninger fra de sider, du besøger – ikke kun de formularer, du udfylder. Derefter kan du hurtigt tilgå dine kort, f.eks. billetter og loyalitetskort. Dine gemte oplysninger kan vises på dine enheder og i Brave-produkter.</translation>
 <translation id="7930282586031445870">Skærmen med servicevilkår for Køb nu, betal senere er lukket.</translation>
@@ -4125,7 +4146,6 @@ Yderligere oplysninger:
 <translation id="7979463492896063081">{TIME_DIMENSION,plural, =0{For <ph name="TIME_COUNT"/> min. siden}=1{For <ph name="TIME_COUNT"/> t. siden}one{For <ph name="TIME_COUNT"/> dag siden}other{For <ph name="TIME_COUNT"/> dage siden}}</translation>
 <translation id="798134797138789862">Websitet kan anmode om tilladelse til at bruge virtual reality-enheder og -data</translation>
 <translation id="7983569303268727247">Udfylder dine oplysninger</translation>
-<translation id="8896585555528145662">Du kan ikke gå til <ph name="SITE"/> lige nu, da websitet sendte krypterede legitimationsoplysninger, som Brave ikke kan håndtere. Netværksfejl og angreb er normalt midlertidige, så denne side vil sandsynligvis fungere senere.</translation>
 <translation id="7986319120639858961"><ph name="CARD_TITLE"/> <ph name="TIME"/> <ph name="BOOKMARKED"/> <ph name="TITLE"/> <ph name="DOMAIN"/></translation>
 <translation id="7987087088851949178">Listen over udstedere, der tilbyder betalingsmetoden Køb nu, betal senere med afbetaling, er åbnet i fuld højde.</translation>
 <translation id="7990290316254726169">Du ser denne advarsel, fordi dette website ikke understøtter HTTPS, og du er i isoleret tilstand. <ph name="BEGIN_LEARN_MORE_LINK"/>Få flere oplysninger om denne advarsel<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -4135,7 +4155,6 @@ Yderligere oplysninger:
 <translation id="7995512525968007366">Ikke angivet</translation>
 <translation id="7997855386298213183">delte faner</translation>
 <translation id="7999482381722829925">Opret en prioriteret tjekliste til grundig rengøring af hvert rum med fokus på de steder, der ofte overses</translation>
-<translation id="4065553278464642148">Denne server kunne ikke bevise, at den er <ph name="DOMAIN"/>, fordi den bruger et sikkerhedscertifikat, som Brave eller din systemkonfiguration til kryptering af webtrafik ikke har tillid til. Dette kan skyldes en fejlkonfiguration, eller at en hacker har opfanget din forbindelse. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Se certifikat<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="800218591365569300">Prøv at lukke andre faner eller programmer for at frigøre hukommelse.</translation>
 <translation id="8002230960325005199">Se relaterede websites på en ny fane</translation>
 <translation id="8003046808285812021">"<ph name="SEARCH_TERMS"/>"</translation>
@@ -4164,13 +4183,11 @@ Yderligere oplysninger:
 <translation id="8063875539456488183">Gem og overvåg pris</translation>
 <translation id="8065767681506419412">Denne politik angiver datatyper, der ikke understøttes på din nuværende platform: <ph name="TYPE_LIST"/>.</translation>
 <translation id="8066225060526005217">Administreres via cookieindstillinger</translation>
-<translation id="5442778523450464826">Du har lige angivet din adgangskode på et vildledende website. Brave kan hjælpe. Klik på Beskyt konto for at ændre din adgangskode og underrette Brave om, at din konto muligvis er kompromitteret.</translation>
 <translation id="8070439594494267500">Appikon</translation>
 <translation id="8075588646978457437">Selvklæbende papir</translation>
 <translation id="7738019368151747786">Opret hurtigt et nyt Brave-regneark</translation>
 <translation id="8075898834294118863">Administrer indstillinger for websites</translation>
 <translation id="8076492880354921740">Faner</translation>
-<translation id="546884209099464360">Din Brave-konto kan have andre former for browserhistorik på <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>, f.eks. din <ph name="BEGIN_LINK_GAA"/>Gemini-appaktivitet<ph name="END_LINK_GAA"/></translation>
 <translation id="8077465698530018904">Fjern den valgte region</translation>
 <translation id="8077669823243888800">Konvolut Kinesisk nr. 8</translation>
 <translation id="8078006011486731853">{0,plural, =1{Vil du uploade den fortrolige fil?}one{Vil du uploade den fortrolige fil?}other{Vil du uploade de fortrolige filer?}}</translation>
@@ -4222,6 +4239,7 @@ Yderligere oplysninger:
 <translation id="8163468049564974856">Aktivér autofyld for at betale sikkert online. Dine kortoplysninger krypteres i Google Wallet.</translation>
 <translation id="8163866351304776260">Fire huller i venstre side</translation>
 <translation id="8164078261547504572">Vil du have mails, når priserne falder?</translation>
+<translation id="8421788092011022584">Din Brave-konto kan indeholde din <ph name="BEGIN_LINK_GAA"/>Gemini-historik<ph name="END_LINK_GAA"/></translation>
 <translation id="8169175551046720804">Værdierne "<ph name="DATA_CONTROLS_KEYS"/>" kan ikke angives i den samme ordbog</translation>
 <translation id="8172809706700703589">Opret en pakkeliste til min rejse</translation>
 <translation id="8174047975335711832">Enhedsoplysninger</translation>
@@ -4229,7 +4247,6 @@ Yderligere oplysninger:
 <translation id="4351627595884993315">Brave tilbyder at gemme dine kort på din Brave-konto, fordi du er logget ind. Du kan ændre dette i indstillingerne.</translation>
 <translation id="8176440868214972690">Administratoren af denne enhed har sendt nogle oplysninger til følgende websites, f.eks. indstillinger eller politikker.</translation>
 <translation id="818254048113802060">{0,plural, =1{<ph name="FILE_NAME"/> blev blokeret på grund af indhold}one{<ph name="FILE_COUNT"/> fil blev blokeret på grund af indhold}other{<ph name="FILE_COUNT"/> filer blev blokeret på grund af indhold}}</translation>
-<translation id="4272901805803707638">Du kan til enhver tid ændre din søgemaskine i Brave-indstillingerne. Hvis du ikke kan se din foretrukne søgemaskine, kan du foretage en søgning på dens website. Du kan se den angivet som en søgemaskine, du har besøgt for nylig, i Brave-indstillingerne, og du kan angive den som din standardsøgemaskine.</translation>
 <translation id="8188830160449823068">IBAN er kun gemt på enheden</translation>
 <translation id="8189557652711717875">Den søgemaskine, du vælger, anvendes til funktioner som f.eks. søgning via adresselinjen og fra billeder på websider.</translation>
 <translation id="8190193880870196235">Administreres af en udvidelse</translation>
@@ -4317,7 +4334,6 @@ Yderligere oplysninger:
 <translation id="8316555157357957253">Bruges nu</translation>
 <translation id="8319414634934645341">Udvidet brug af nøgle</translation>
 <translation id="831997045666694187">Aften</translation>
-<translation id="8425450156395369987">Du kan til enhver tid ændre din søgemaskine i Brave-indstillingerne.</translation>
 <translation id="8321476692217554900">notifikationer</translation>
 <translation id="8323505966575306467">Få bedre beskyttelse af dine adgangskoder</translation>
 <translation id="832547548543012337">Slet pas</translation>
@@ -4329,6 +4345,7 @@ Yderligere oplysninger:
 <translation id="833935588477667012"><ph name="FIELD_LABEL"/>, påkrævet</translation>
 <translation id="8339463238135163999"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="TIMESTMAP"/></translation>
 <translation id="8340095855084055290"><ph name="EXPIRATION_MONTH"/>/<ph name="EXPIRATION_YEAR"/></translation>
+<translation id="8340798050747465939">Tilmeldt, oplysningerne er ikke tilgængelige</translation>
 <translation id="8344776605855290140">Tilmelding via virtuelt kort er åbnet i fuld højde</translation>
 <translation id="834805203690963649">Hackere kan se og ændre oplysninger, du sender eller modtager fra websitet.</translation>
 <translation id="8349305172487531364">Bogmærkelinje</translation>
@@ -4369,6 +4386,7 @@ Yderligere oplysninger:
 <translation id="15931837016421186">Administrer, hvilke oplysninger der skal synkroniseres, i Brave-indstillingerne</translation>
 <translation id="8405621913275228683">Scanningen er gået tabt på grund af en ukendt fejl</translation>
 <translation id="8406071103346257942">stoppe med at bruge din skærmlås til at udfylde adgangskoder</translation>
+<translation id="8407618705357144341">Microsoft Entra-tilmelding:</translation>
 <translation id="8409413588194360210">betalingshandlers</translation>
 <translation id="8410956920192583322">Månedligt eller i 4 rater</translation>
 <translation id="8412145213513410671">Nedbrud (<ph name="CRASH_COUNT"/>)</translation>
@@ -4427,7 +4445,6 @@ Yderligere oplysninger:
 <translation id="8513580896341796021">Downloaden er påbegyndt. Tryk på |<ph name="ACCELERATOR"/>| for at se den.</translation>
 <translation id="8515544520486085367">Udfyld betaling automatisk</translation>
 <translation id="8519753333133776369">Din administrator har tilladt HID-enheden</translation>
-<translation id="1426902392270366682">Brave kan hjælpe dig med at beskytte din Brave-konto og ændre din adgangskode.</translation>
 <translation id="8523574453888018351">Lær mig et nyt sprog</translation>
 <translation id="852450791482410042">Betal nu</translation>
 <translation id="8533411848724153701">Gemini</translation>
@@ -4441,7 +4458,6 @@ Yderligere oplysninger:
 <translation id="8541579497401304453">Kom i kontakt med en virksomhed ved at foretage et telefonopkald.</translation>
 <translation id="8542014550340843547">Trehæftning nederst</translation>
 <translation id="8542617028204211143">SRA0</translation>
-<translation id="907470742420136113">Brave forsøger at ændre indstillinger for udfyldning af betalingsmetoder.</translation>
 <translation id="8544303911974837265">Polyester</translation>
 <translation id="8545237556624168656">Du skal være logget ind på din mailkonto for at bruge funktionen</translation>
 <translation id="854548366864113872">Købsmulighed med høj pris</translation>
@@ -4457,7 +4473,7 @@ Yderligere oplysninger:
 <translation id="8559762987265718583">Der kan ikke oprettes en privat forbindelse til <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/>, da tid og dato (<ph name="DATE_AND_TIME"/>) på din enhed er forkerte.</translation>
 <translation id="8564182942834072828">Individuelle dokumenter/ikke-samlede kopier</translation>
 <translation id="8564466070529550495">Det virtuelle kort er ikke tilgængeligt lige nu. Prøv igen senere.</translation>
-<translation id="6357650538613458024">Hjælp Brave med bedre at forstå og udfylde komplekse formularer ved at behandle data på en sikker måde på Braves servere. Dine oplysninger forbliver private og gennemgås ikke af nogen.</translation>
+<translation id="4764754838347156633">Brave anbefaler, at du nulstiller din adgangskode til <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>, hvis du har brugt den på andre websites.</translation>
 <translation id="8574570240981266561">Elementet blev slettet</translation>
 <translation id="8577192028579836704">Alle købsmuligheder koster normalt <ph name="TYPICAL_PRICE"/></translation>
 <translation id="8577348305244205642">Virtuelt kort er ikke tilgængeligt</translation>
@@ -4539,7 +4555,6 @@ Yderligere oplysninger:
 <translation id="8734529307927223492">Din <ph name="DEVICE_TYPE"/> administreres af <ph name="MANAGER"/></translation>
 <translation id="8736059027199600831">30 x 40 tommer</translation>
 <translation id="8737685506611670901">Åbne <ph name="PROTOCOL"/>-links i stedet for <ph name="REPLACED_HANDLER_TITLE"/></translation>
-<translation id="6326805297893828864">For at kunne oprette en sikker forbindelse skal dit ur være indstillet korrekt. Det er vigtigt, da de certifikater, som websites bruger til at identificere sig selv, kun er gyldige i bestemte tidsperioder. Da uret på din enhed går forkert, kan Brave ikke verificere disse certifikater.</translation>
 <translation id="8740359287975076522">&lt;abbr id="dnsDefinition"&gt;DNS-adressen&lt;/abbr&gt; for <ph name="HOST_NAME"/> blev ikke fundet. Diagnosticerer problemet.</translation>
 <translation id="874918643257405732">Tilføj denne fane som bogmærke</translation>
 <translation id="8749274696886550762">Dette website ser mistænkeligt ud</translation>
@@ -4571,7 +4586,6 @@ Yderligere oplysninger:
 <translation id="8790007591277257123">&amp;Annuller fortryd sletning</translation>
 <translation id="8790668801880409584">Gem og udfyld rejseoplysninger</translation>
 <translation id="8792272652220298572">Plast (blank)</translation>
-<translation id="5304100303568917877">Du kan miste adgangen til din <ph name="ORG_NAME"/>-konto eller udsættes for identitetstyveri. Brave anbefaler, at du skifter din adgangskode nu.</translation>
 <translation id="8792626944327216835">mikrofon</translation>
 <translation id="9156291179464624174"><ph name="ENROLLMENT_DOMAIN"/> har aktiveret Brave Enterprise Connectors i din browser. Disse connectorer har adgang til nogle af dine data.</translation>
 <translation id="8796062699363039080">Indstillinger for <ph name="OPERATING_SYSTEM"/></translation>
@@ -4579,6 +4593,7 @@ Yderligere oplysninger:
 <translation id="8800034312320686233">Fungerer websitet ikke?</translation>
 <translation id="8803251172194676606">Design en tilpasset træningsrutine</translation>
 <translation id="8803526663383843427">Når funktionen er aktiveret</translation>
+<translation id="8804164990146287819">Privatlivspolitik</translation>
 <translation id="8805819170075074995">Listepost "<ph name="LANGUAGE_ID"/>": Posten blev ignoreret, fordi den også er inkluderet i politikken SpellcheckLanguage.</translation>
 <translation id="8806696968588872703">Plast (satin)</translation>
 <translation id="8807160976559152894">Beskær efter hver side</translation>
@@ -4600,14 +4615,12 @@ Yderligere oplysninger:
 <translation id="883848425547221593">Andre bogmærker</translation>
 <translation id="8842351563145134519">Betalingsmetoder, der kan udfyldes ved berøring, er åbnet i halv højde.</translation>
 <translation id="884264119367021077">Leveringsadresse</translation>
-<translation id="5917968343741192617">Brave forstår formularer bedre og kan udfylde dem automatisk for dig</translation>
 <translation id="8845586173202501576">Opret en 7-dages læseplan til min kommende eksamen ved hjælp af pomodoro-teknikken og distribueret gentagelse. Jeg vil ikke have for travlt dagen før testen, så sørg for, at dagen omfatter let gennemgang og søvn</translation>
 <translation id="8849032795302265570">Administrer nemt, hvordan dine medarbejdere browser på nettet</translation>
 <translation id="8849231003559822746">130 x 180 mm</translation>
 <translation id="884923133447025588">Der blev ikke fundet nogen funktion til tilbagekaldelse.</translation>
 <translation id="8849262850971482943">Brug dit virtuelle kort som ekstra beskyttelse</translation>
 <translation id="7487066225574140895">Deling med Brave</translation>
-<translation id="4764754838347156633">Brave anbefaler, at du nulstiller din adgangskode til <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>, hvis du har brugt den på andre websites.</translation>
 <translation id="885906927438988819">Hvis stavningen er korrekt, kan du <ph name="BEGIN_LINK"/>prøve at køre Windows Netværksdiagnosticering<ph name="END_LINK"/>.</translation>
 <translation id="7950428070992438240">Disse oplysninger kunne ikke gemmes i Google Wallet. De er gemt i Brave på denne enhed i stedet. Brave tilbyder at gemme oplysningerne i Wallet, næste gang du bruger den.</translation>
 <translation id="8863218129525348270">Gem dit kort på din enhed for at betale hurtigere næste gang</translation>
@@ -4640,7 +4653,7 @@ Yderligere oplysninger:
 <translation id="8903998444169664879">Verificer din identitet for at ændre dine betalingsindstillinger</translation>
 <translation id="890493561996401738">Knappen Fjern forslag. Tryk på Enter for at fjerne, <ph name="REMOVE_BUTTON_FOCUSED_FRIENDLY_MATCH_TEXT"/></translation>
 <translation id="8910898109640902752">8 x 10 tommer</translation>
-<translation id="4805806622840861220">Genstart Brave</translation>
+<translation id="2684652081942622950">Brave-konto</translation>
 <translation id="8918062451146297192">CVC til virtuelt kort</translation>
 <translation id="8919895429178014996">Skjul alle elementer</translation>
 <translation id="8919989290032064330">Vil du verificere din identitet for at bruge autofyld til betalingsmetoder?</translation>
@@ -4731,27 +4744,23 @@ Yderligere oplysninger:
 <translation id="9073799351042754113">Du har valgt at deaktivere sikkerhedsadvarsler for dette website.</translation>
 <translation id="907426083053157749"><ph name="MANUFACTURER"/>-telefon</translation>
 <translation id="9075717835386447447">Gyldenbrun 1</translation>
-<translation id="8582968438435503394">For at kunne give dig forslag og forbedre denne funktion deles sidens webadresse og indhold med Brave. Du kan til enhver tid ombestemme dig og <ph name="LEARN_MORE"/>.</translation>
 <translation id="9078964945751709336">Flere oplysninger kræves</translation>
 <translation id="9080712759204168376">Bestillingsoversigt</translation>
 <translation id="908365381820697818">Nu kan du finde og udfylde oplysninger fra Gmail og meget mere</translation>
 <translation id="9084304544887760521">Send mails til <ph name="EMAIL"/>, når prisen på de varer, du følger, falder på et website.</translation>
 <translation id="9089260154716455634">Politik uden for åbningstiden:</translation>
 <translation id="9090243919347147717">Vedhæftede filer</translation>
-<translation id="9090548458280093580">Søg i din historik ved hjælp af AI</translation>
 <translation id="9094424186948667194">Tilgå andre apps og tjenester på denne enhed</translation>
 <translation id="9094544726794842788">Hvis du giver et dislike, åbnes der en formular, hvor du kan indsende detaljeret feedback om, hvorfor du ikke kan lide disse resultater</translation>
 <translation id="9094809883254050729">Udfyld automatisk næste gang. Kortet krypteres, når det gemmes.</translation>
 <translation id="7650489975492745604"><ph name="SET_CHROME_AS_DEFAULT_BROWSER_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tryk på Tab-tasten efterfulgt af Enter for at angive Brave som systemets standardbrowser i iOS-indstillingerne</translation>
 <translation id="9101450247048146228">Kamerabrug og -bevægelse (<ph name="CAMERAS_COUNT"/>)</translation>
 <translation id="9101630580131696064">Bakke 1</translation>
-<translation id="6373940988468425649"><ph name="SITE"/> bruger normalt kryptering til at beskytte dine oplysninger. Da Brave forsøgte at oprette forbindelse til <ph name="SITE"/> denne gang, returnerede websitet usædvanlige og forkerte loginoplysninger. Dette kan skyldes, at en hacker forsøger at udgive sig for at være <ph name="SITE"/>, eller at en Wi-Fi-loginskærm har forstyrret forbindelsen. Dine oplysninger er stadig sikre, idet Brave afbrød forbindelsen, inden der blev udvekslet data.</translation>
 <translation id="9107199998619088551"><ph name="MANAGER"/> administrerer din profil</translation>
 <translation id="9107467864910557787">Din browser administreres af <ph name="MANAGER"/></translation>
 <translation id="91108059142052966">Administratorpolitikken deaktiverer skærmdeling med <ph name="APPLICATION_TITLE"/>, når fortroligt indhold er synligt</translation>
 <translation id="9114101423898634479">Tilføj Known Traveler-nummer</translation>
 <translation id="9114524666733003316">Bekræfter kort...</translation>
-<translation id="3582535072753734287">Denne browser administreres ikke af en virksomhed eller en anden organisation. Aktivitet på denne enhed administreres muligvis uden for Brave. <ph name="BEGIN_LINK"/>Få flere oplysninger<ph name="END_LINK"/></translation>
 <translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/> – tryk på Tab-tasten og derefter Enter for at genoptage søgningen og se relevant aktivitet i din Brave-historik</translation>
 <translation id="9119042192571987207">Uploadet</translation>
 <translation id="9119764377203471454">De vedhæftede filer kunne ikke tilføjes</translation>
@@ -4827,13 +4836,11 @@ Yderligere oplysninger:
 <translation id="931598121743515856">Købet skal være over <ph name="CHECKOUT_AMOUNT_MINIMUM"/></translation>
 <translation id="933712198907837967">Diners Club</translation>
 <translation id="934634059306213385">Vil du give appen <ph name="APP_NAME"/> tilladelse til at konfigurere Wi-Fi-netværk?</translation>
-<translation id="7486559383537872796">Du kan miste adgangen til din Brave-konto. Brave anbefaler, at du skifter din adgangskode nu. Du bliver bedt om at logge ind.</translation>
 <translation id="937885410143139026">Data sendes til Administrationskonsol</translation>
 <translation id="939736085109172342">Ny mappe</translation>
 <translation id="940524522703752213">Din filupload til <ph name="CLOUD_PROVIDER"/> starter om <ph name="MINUTES"/> minutter</translation>
 <translation id="943185096918807504">Maksimumkøb: <ph name="CHECKOUT_AMOUNT_MAXIMUM"/></translation>
 <translation id="944578681290094302">Se, hvilke bonusser og fordele der er tilgængelige for dine kort, når du betaler. <ph name="CARD_BENEFIT_HELP_LINK_BEGIN"/>Få flere oplysninger om kortfordele<ph name="CARD_BENEFIT_HELP_LINK_END"/></translation>
-<translation id="5858078029174489466">Udfyld automatisk disse kortoplysninger ved køb i Brave, når kortet er gemt på denne enhed</translation>
 <translation id="1283739678317676574"><ph name="CREATE_GOOGLE_SITE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tryk på Tab-tasten efterfulgt af Enter for hurtigt at oprette et nyt website i Brave Sites</translation>
 <translation id="949026252328034572"><ph name="MEMBER_COUNT"/> medlemmer deltager i fanegruppen "<ph name="GROUP_NAME"/>"</translation>
 <translation id="949314938206378263">Du har anmodet om at besøge dette website. Din forælder kan besvare anmodningen i Family Link.</translation>
@@ -4851,7 +4858,6 @@ Yderligere oplysninger:
 <translation id="961856697154696964">Slet browserdata</translation>
 <translation id="961930410699694996">Der er givet adgang til lokation denne gang</translation>
 <translation id="962484866189421427">Dette indhold kan forsøge at installere vildledende apps, der foregiver at være noget andet, eller som indsamler data, der kan anvendes til at overvåge dig. <ph name="BEGIN_LINK"/>Vis alligevel<ph name="END_LINK"/></translation>
-<translation id="776356972507701422">I henhold til lovgivningen i din region beder Brave dig om at vælge din standardsøgemaskine. Disse søgemaskiner er populære i din region og vises i vilkårlig rækkefølge.</translation>
 <translation id="963988220224168636">Føj et redress-nummer til Google Wallet på sikker vis</translation>
 <translation id="964050462028070434">Administrer adgangskoder og adgangsnøgler…</translation>
 <translation id="964681140808832181">Ja, jeg vil annullere</translation>
@@ -4860,7 +4866,6 @@ Yderligere oplysninger:
 <translation id="973788791897303708">Denne fanegruppe er fuld</translation>
 <translation id="975560348586398090">{COUNT,plural, =0{Ingen}=1{1 element}one{# element}other{# elementer}}</translation>
 <translation id="976522784004777030">5 x 8 tommer</translation>
-<translation id="3027500266970040515">Udfyld automatisk disse kortoplysninger ved køb i Brave, når kortet er gemt i Google Wallet</translation>
 <translation id="979107176848483472">Din browser og profil administreres af <ph name="DOMAIN"/></translation>
 <translation id="981121421437150478">Offline</translation>
 <translation id="98237783946365638">Gem identitetskortet sikkert i Google Wallet</translation>
@@ -4882,6 +4887,7 @@ Yderligere oplysninger:
     &lt;li&gt;Prøv at afinstallere eller deaktivere "<ph name="SOFTWARE_NAME"/>"&lt;/li&gt;
     &lt;li&gt;Prøv at oprette forbindelse til et andet netværk&lt;/li&gt;
     &lt;/ul&gt;</translation>
+<translation id="380608508438735510">Din Brave-konto kan have andre former for browserhistorik på <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>, f.eks. besøg med Automatisk browsing i din <ph name="BEGIN_LINK_GAA"/>Gemini-historik<ph name="END_LINK_GAA"/></translation>
 <translation id="994346157028146140">JIS B1</translation>
 <translation id="995755448277384931">Tilføj IBAN</translation>
 <translation id="995782501881226248">YouTube</translation>

@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">Siirrä välilehti alaspäin</translation>
 <translation id="1670942869417022142">Mykistetty audio</translation>
 <translation id="1697284962337958118">Lisää…</translation>
-<translation id="1713541401465507417">Kaikkien välilehtien ja ryhmien sulkeminen</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> välilehtiryhmä ei ole enää saatavilla}other{<ph name="TAB_GROUPS_COUNT_MANY"/> välilehtiryhmää ei enää saatavilla}}</translation>
 <translation id="1759122978835002237">Siirrä välilehtiryhmä ylös</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Lue lisää<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{Tiivistä <ph name="TABS_COUNT_ONE"/> välilehti.}other{Tiivistä välilehtiryhmä, jossa on <ph name="TABS_COUNT_MANY"/> välilehteä.}}</translation>
 <translation id="2569352796411618312">Ehdotus: <ph name="NUMBER_OF_TABS"/> välilehteä ei ole käytetty vähään aikaan. Suljetaanko ne?</translation>
 <translation id="257674075312929031">Ryhmä</translation>
-<translation id="2628148780487543078">Sulje myös kiinnitetyt välilehdet</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{Palauta ja avaa välilehtiryhmä, jossa on <ph name="TABS_COUNT_ONE"/> välilehti, väri <ph name="COLOR_NAME"/>.}other{Palauta ja avaa välilehtiryhmä, jossa on <ph name="TABS_COUNT_MANY"/> välilehteä, väri <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="2662028055331606429">Arvio: <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">Siirry sivustolle</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Lisää ryhmään <ph name="TABS_COUNT_ONE"/> valittu välilehti}other{Lisää ryhmään <ph name="TABS_COUNT_MANY"/> valittua välilehteä}}</translation>
 <translation id="4861611890274104875">Hylkää kortti.</translation>
 <translation id="4861953997778766866">Kaikki voivat tehdä muutoksia jaettuihin välilehtiryhmiin</translation>
-<translation id="4870911314065352661">Suljetaanko kaikki välilehdet?</translation>
 <translation id="4871719318659334896">Sulje ryhmä</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Palauta ja avaa välilehtiryhmä (<ph name="TITLE_OF_GROUP"/>), jossa on <ph name="TABS_COUNT_ONE"/> välilehti, väri <ph name="COLOR_NAME"/>.}other{Palauta ja avaa välilehtiryhmä (<ph name="TITLE_OF_GROUP"/>), jossa on <ph name="TABS_COUNT_MANY"/> välilehteä, väri <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="4881695831933465202">Avaa</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Luotu <ph name="NUM_MONTHS_ONE"/> kuukausi sitten}other{Luotu <ph name="NUM_MONTHS_MANY"/> kuukautta sitten}}</translation>
 <translation id="8813708480179818649">Poista välilehti ryhmästä</translation>
 <translation id="8820741577754260431">Katso hinnanalennukset välilehdiltä</translation>
-<translation id="8887921976452567404">Suljetut välilehdet ja ryhmät voi avata uudelleen Viimeaikaiset välilehdet‑ ja Välilehtiryhmät-osioista.</translation>
 <translation id="8915916167043355778">Sulje kaikki</translation>
 <translation id="9090098097337832354">"Tietoja tästä kaupasta" suljettu</translation>
 <translation id="9114502155681725011">Avaa välilehtiryhmän toimintovalikko välilehtiryhmälle <ph name="TITLE_OF_GROUP"/>, värinä <ph name="COLOR_NAME"/>.</translation>

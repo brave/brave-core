@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">Lap mozgatása lefelé</translation>
 <translation id="1670942869417022142">Némítva van a hang</translation>
 <translation id="1697284962337958118">Hozzáadás</translation>
-<translation id="1713541401465507417">Az összes lap és csoport bezárása</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> lapcsoport már nem áll rendelkezésre}other{<ph name="TAB_GROUPS_COUNT_MANY"/> lapcsoport már nem áll rendelkezésre}}</translation>
 <translation id="1759122978835002237">Lapcsoport mozgatása felfelé</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>További információ<ph name="END_LINK1"/>.</translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> lap összecsukása.}other{<ph name="TABS_COUNT_MANY"/> lapot tartalmazó lapcsoport összecsukása.}}</translation>
 <translation id="2569352796411618312">Javaslat: <ph name="NUMBER_OF_TABS"/> lapot nem használt mostanában. Szeretné bezárni őket?</translation>
 <translation id="257674075312929031">Csoport</translation>
-<translation id="2628148780487543078">A rögzített lapok is záródjanak be</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{A(z) <ph name="TABS_COUNT_ONE"/> lapot tartalmazó, <ph name="COLOR_NAME"/> színű lapcsoport visszaállítása és megnyitása.}other{A(z) <ph name="TABS_COUNT_MANY"/> lapot tartalmazó, <ph name="COLOR_NAME"/> színű lapcsoport visszaállítása és megnyitása.}}</translation>
 <translation id="2662028055331606429">Értékelés: <ph name="RATING_BASELINE"/>/<ph name="CURRENT_RATING"/></translation>
 <translation id="266935134738038806">Webhely felkeresése</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> kiválasztott lap hozzáadása csoporthoz}other{<ph name="TABS_COUNT_MANY"/> kiválasztott lap hozzáadása csoporthoz}}</translation>
 <translation id="4861611890274104875">A kártya elvetése.</translation>
 <translation id="4861953997778766866">Bárki módosíthatja a megosztott lapcsoportokat</translation>
-<translation id="4870911314065352661">Az összes lapot bezárja?</translation>
 <translation id="4871719318659334896">Csoport bezárása</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{A(z) <ph name="TITLE_OF_GROUP"/> nevű, <ph name="TABS_COUNT_ONE"/> lapot tartalmazó, <ph name="COLOR_NAME"/> színű lapcsoport visszaállítása és megnyitása.}other{A(z) <ph name="TITLE_OF_GROUP"/> nevű, <ph name="TABS_COUNT_MANY"/> lapot tartalmazó, <ph name="COLOR_NAME"/> színű lapcsoport visszaállítása és megnyitása}}</translation>
 <translation id="4881695831933465202">Megnyitás</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{<ph name="NUM_MONTHS_ONE"/> hónapja létrehozva}other{<ph name="NUM_MONTHS_MANY"/> hónapja létrehozva}}</translation>
 <translation id="8813708480179818649">Lap eltávolítása a csoportból</translation>
 <translation id="8820741577754260431">Láthatja az árcsökkenéseket a megnyitott lapokon</translation>
-<translation id="8887921976452567404">A bezárt lapok és csoportok újra megnyithatók a Nemrég megnyitott lapok és a Lapcsoportok szakaszban.</translation>
 <translation id="8915916167043355778">Az összes bezárása</translation>
 <translation id="9090098097337832354">Az üzlettel kapcsolatos információs panel be van zárva</translation>
 <translation id="9114502155681725011">A(z) <ph name="TITLE_OF_GROUP"/> nevű, <ph name="COLOR_NAME"/> színű lapcsoport műveleti menüjének megnyitása.</translation>
