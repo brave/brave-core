@@ -489,7 +489,9 @@ TEST_F(CustomProfileImageTest, StoredFileHasNoMetadataChunks) {
   }
 }
 
-// The damaged files are covered end to end above. These are the limits.
+// Damaged files are covered end to end by
+// CustomProfileImageUnreadableTest.FallsBackAndCanBeReplaced. These are the
+// limits.
 TEST(CustomProfileImageUsablePictureTest, AcceptsUpToTheLimits) {
   EXPECT_TRUE(internal::IsUsablePicture(Png(Bitmap(SK_ColorRED))));
   EXPECT_TRUE(internal::IsUsablePicture(
