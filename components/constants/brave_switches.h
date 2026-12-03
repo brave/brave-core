@@ -12,6 +12,10 @@ namespace switches {
 // alongside the definition of their values in the .cc file.
 
 // Use custom update interval in sec
+// Set by the browser on renderers; not meant to be passed by users.
+inline constexpr char kAndroidExtensionsAllowed[] =
+    "brave-android-extensions-allowed";
+
 inline constexpr char kComponentUpdateIntervalInSec[] =
     "component-update-interval-in-sec";
 

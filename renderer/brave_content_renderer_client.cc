@@ -34,6 +34,7 @@
 #include "chrome/renderer/url_loader_throttle_provider_impl.h"
 #include "content/public/common/isolated_world_ids.h"
 #include "content/public/renderer/render_thread.h"
+#include "extensions/buildflags/buildflags.h"
 #include "third_party/blink/public/common/features.h"
 #include "third_party/blink/public/platform/web_runtime_features.h"
 #include "third_party/blink/public/web/modules/service_worker/web_service_worker_context_proxy.h"
@@ -68,6 +69,12 @@
 #include "brave/components/brave_mobile_subscription/renderer/android/subscription_render_frame_observer.h"
 #include "brave/components/brave_origin/features.h"
 #endif  // BUILDFLAG(IS_ANDROID)
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#include "base/command_line.h"
+#include "brave/components/constants/brave_switches.h"
+#include "brave/renderer/android/web_store_layout_observer.h"
+#endif  // BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 #if BUILDFLAG(ENABLE_WIDEVINE)
 #include "media/base/key_system_info.h"
@@ -216,6 +223,14 @@ void BraveContentRendererClient::RenderFrameCreated(
       !process_state::IsIncognitoProcess()) {
     skus::SkusRenderFrameObserver::Create(render_frame);
   }
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  if (render_frame->IsMainFrame() &&
+      base::CommandLine::ForCurrentProcess()->HasSwitch(
+          switches::kAndroidExtensionsAllowed)) {
+    new WebStoreLayoutObserver(render_frame);
+  }
+#endif  // BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 #if BUILDFLAG(IS_ANDROID)
   bool should_create_subscription_observer = false;

@@ -39,6 +39,7 @@
 #include "extensions/buildflags/buildflags.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
+#include "url/gurl.h"
 #include "url/origin.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -46,13 +47,15 @@
 #include "brave/components/containers/core/common/features.h"
 #endif
 
-#if BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/brave_shields/brave_shields_tab_helper.h"
+#endif
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 #include "brave/browser/extensions/android/brave_extension_management.h"
 #include "components/embedder_support/user_agent_utils.h"
 #include "extensions/common/extension_urls.h"
-#else
-#include "brave/browser/brave_shields/brave_shields_tab_helper.h"
-#endif
+#endif  // BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 using content::NavigationHandle;
 using content::RenderFrameHost;
@@ -75,6 +78,22 @@ bool IsJsBlockingEnforced(content::BrowserContext* browser_context,
 
   return settings_service->IsJsBlockingEnforced(url);
 }
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+// Match http and the legacy store URL too: both reach the store through a
+// redirect, which is too late to change the UA.
+bool IsWebStoreUrl(const GURL& url) {
+  if (!url.SchemeIsHTTPOrHTTPS()) {
+    return false;
+  }
+  if (url.host() == extension_urls::GetNewWebstoreLaunchURL().host()) {
+    return true;
+  }
+  const GURL legacy_url = extension_urls::GetWebstoreLaunchURL();
+  return url.host() == legacy_url.host() &&
+         url.path().starts_with(legacy_url.path());
+}
+#endif  // BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 }  // namespace
 
@@ -274,14 +293,13 @@ void BraveShieldsWebContentsObserver::RegisterProfilePrefs(
   registry->RegisterUint64Pref(prefs::kFingerprintingBlocked, 0);
 }
 
-#if BUILDFLAG(IS_ANDROID)
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 void BraveShieldsWebContentsObserver::DidStartNavigation(
     NavigationHandle* navigation_handle) {
   if (!navigation_handle->IsInOutermostMainFrame()) {
     return;
   }
-  if (!url::Origin::Create(navigation_handle->GetURL())
-           .IsSameOriginWith(extension_urls::GetNewWebstoreLaunchURL()) ||
+  if (!IsWebStoreUrl(navigation_handle->GetURL()) ||
       !extensions::AreAndroidExtensionsAllowed()) {
     // Restore the tab's desktop mode override, which is only set once per
     // WebContents.
@@ -320,7 +338,7 @@ void BraveShieldsWebContentsObserver::DidFinishNavigation(
   // desktop mode site.
   web_contents()->NotifyPreferencesChanged();
 }
-#endif  // BUILDFLAG(IS_ANDROID)
+#endif  // BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 void BraveShieldsWebContentsObserver::ReadyToCommitNavigation(
     NavigationHandle* navigation_handle) {

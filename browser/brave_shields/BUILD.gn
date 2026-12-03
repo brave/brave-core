@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/containers/buildflags/buildflags.gni")
+import("//extensions/buildflags/buildflags.gni")
 import("//testing/test.gni")
 
 source_set("brave_shields") {
@@ -30,6 +31,7 @@ source_set("brave_shields") {
     "//components/keyed_service/core",
     "//components/prefs",
     "//content/public/browser",
+    "//extensions/buildflags",
     "//mojo/public/cpp/bindings",
     "//third_party/blink/public/common",
     "//ui/base/unowned_user_data",
@@ -97,9 +99,14 @@ source_set("brave_shields_impl") {
       "//brave/browser/android:android_browser_process",
       "//brave/browser/brave_shields/android:jni_headers",
       "//brave/browser/ephemeral_storage",
-      "//brave/browser/extensions",
       "//brave/build/android:jni_headers",
       "//chrome/browser/android:tabs_public",
+    ]
+  }
+
+  if (is_android && enable_extensions_core) {
+    deps += [
+      "//brave/browser/extensions",
       "//extensions/common",
     ]
   }

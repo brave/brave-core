@@ -5,9 +5,11 @@
 
 #include "brave/browser/extensions/android/brave_extension_management.h"
 
+#include <memory>
 #include <string>
 
 #include "base/files/file_path.h"
+#include "base/functional/bind.h"
 #include "base/path_service.h"
 #include "base/strings/strcat.h"
 #include "base/test/scoped_feature_list.h"
@@ -30,7 +32,10 @@
 #include "content/public/test/test_navigation_observer.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/common/extension.h"
+#include "net/http/http_status_code.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "net/test/embedded_test_server/http_request.h"
+#include "net/test/embedded_test_server/http_response.h"
 #include "services/network/public/cpp/network_switches.h"
 #include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
 #include "third_party/blink/public/common/web_preferences/web_preferences.h"
@@ -106,8 +111,10 @@ class BraveWebStoreUserAgentBrowserTest
                                        GetParam());
     UseHttpsTestServer();
     net::EmbeddedTestServer::ServerCertificateConfig cert_config;
-    cert_config.dns_names = {kWebStoreHost, "example.com"};
+    cert_config.dns_names = {kWebStoreHost, kLegacyWebStoreHost, "example.com"};
     embedded_test_server()->SetSSLConfig(cert_config);
+    embedded_test_server()->RegisterRequestHandler(
+        base::BindRepeating(&BraveWebStoreUserAgentBrowserTest::HandleRequest));
     EXPECT_TRUE(embedded_test_server()->Start());
   }
 
@@ -120,7 +127,38 @@ class BraveWebStoreUserAgentBrowserTest
 
  protected:
   static constexpr char kWebStoreHost[] = "chromewebstore.google.com";
+  static constexpr char kLegacyWebStoreHost[] = "chrome.google.com";
   static constexpr char kDesktopPlatform[] = "X11; Linux x86_64";
+
+  static std::unique_ptr<net::test_server::HttpResponse> HandleRequest(
+      const net::test_server::HttpRequest& request) {
+    const GURL url = request.GetURL();
+    // Like the real legacy store, redirect to the new store host.
+    if (url.path().starts_with("/webstore/")) {
+      auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+      response->set_code(net::HTTP_MOVED_PERMANENTLY);
+      response->AddCustomHeader(
+          "Location",
+          base::StrCat({"https://", kWebStoreHost, "/echoheader?User-Agent"}));
+      return response;
+    }
+    // Forces a desktop width the way the real store does.
+    if (url.path() == "/wide") {
+      auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+      response->set_content_type("text/html");
+      response->set_content(
+          "<meta name=\"viewport\" content=\"width=device-width\">"
+          "<style>body { min-width: 1280px !important; }</style><body></body>");
+      return response;
+    }
+    return nullptr;
+  }
+
+  std::string GetBodyMinWidth(content::WebContents* web_contents) {
+    return content::EvalJs(web_contents,
+                           "getComputedStyle(document.body).minWidth")
+        .ExtractString();
+  }
 
   bool HasDesktopUserAgent(content::WebContents* web_contents) {
     const std::string header =
@@ -197,6 +235,38 @@ IN_PROC_BROWSER_TEST_P(BraveWebStoreUserAgentBrowserTest,
 
   EXPECT_TRUE(HasDesktopUserAgent(web_contents));
   EXPECT_FALSE(web_contents->GetOrCreateWebPreferences().viewport_meta_enabled);
+}
+
+// The legacy URL redirects to the store, too late to change the UA, so it has
+// to be matched at navigation start.
+IN_PROC_BROWSER_TEST_P(BraveWebStoreUserAgentBrowserTest,
+                       DesktopUserAgentForLegacyWebStoreUrl) {
+  content::WebContents* web_contents = GetActiveWebContents();
+
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents,
+      GURL(base::StrCat(
+          {"https://", kLegacyWebStoreHost, "/webstore/category/extensions"})),
+      GURL(base::StrCat(
+          {"https://", kWebStoreHost, "/echoheader?User-Agent"}))));
+  EXPECT_EQ(GetParam(), HasDesktopUserAgent(web_contents));
+}
+
+IN_PROC_BROWSER_TEST_P(BraveWebStoreUserAgentBrowserTest,
+                       MobileLayoutOnlyForWebStore) {
+  content::WebContents* web_contents = GetActiveWebContents();
+
+  ASSERT_TRUE(NavigateToURL(
+      web_contents, GURL(base::StrCat({"https://", kWebStoreHost, "/wide"}))));
+  if (!content::EvalJs(web_contents, "matchMedia('(max-width: 700px)').matches")
+           .ExtractBool()) {
+    GTEST_SKIP() << "The mobile layout only applies to narrow screens.";
+  }
+  EXPECT_EQ(GetParam() ? "0px" : "1280px", GetBodyMinWidth(web_contents));
+
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(
+      web_contents, GURL("https://example.com/wide")));
+  EXPECT_EQ("1280px", GetBodyMinWidth(web_contents));
 }
 
 INSTANTIATE_TEST_SUITE_P(,

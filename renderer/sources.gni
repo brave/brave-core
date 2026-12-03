@@ -11,6 +11,7 @@ import("//brave/components/psst/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//brave/components/web_discovery/buildflags/buildflags.gni")
+import("//extensions/buildflags/buildflags.gni")
 import("//third_party/widevine/cdm/widevine.gni")
 
 brave_chrome_renderer_sources = [
@@ -43,6 +44,7 @@ brave_chrome_renderer_deps = [
   "//brave/components/speedreader/common/buildflags",
   "//brave/components/tor/buildflags",
   "//brave/components/web_discovery/buildflags",
+  "//extensions/buildflags",
   "//mojo/public/cpp/bindings",
   "//third_party/blink/public:blink",
   "//third_party/blink/public/common",
@@ -93,6 +95,17 @@ if (enable_psst) {
 if (is_android) {
   brave_chrome_renderer_deps +=
       [ "//brave/components/brave_mobile_subscription/renderer/android" ]
+}
+
+if (is_android && enable_extensions_core) {
+  brave_chrome_renderer_sources += [
+    "//brave/renderer/android/web_store_layout_observer.cc",
+    "//brave/renderer/android/web_store_layout_observer.h",
+  ]
+  brave_chrome_renderer_deps += [
+    "//brave/components/constants",
+    "//extensions/common",
+  ]
 }
 
 if (enable_web_discovery_native) {
