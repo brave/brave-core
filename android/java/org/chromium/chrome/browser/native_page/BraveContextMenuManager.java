@@ -70,6 +70,11 @@ public class BraveContextMenuManager extends ContextMenuManager {
     protected void customizeMenuModel(MVCListAdapter.ModelList menuModel, Delegate delegate) {
         addIconsToStandardItems(menuModel);
 
+        if (delegate instanceof BraveSponsoredSiteMenuDelegate) {
+            menuModel.addAll(getSponsoredSiteMenuItems());
+            return;
+        }
+
         List<MVCListAdapter.ListItem> beforeItems = getMenuItemsBeforeStandardItems(delegate);
         if (!beforeItems.isEmpty()) {
             menuModel.addAll(beforeItems, 0);
@@ -137,6 +142,22 @@ public class BraveContextMenuManager extends ContextMenuManager {
                         .build());
     }
 
+    private List<MVCListAdapter.ListItem> getSponsoredSiteMenuItems() {
+        return List.of(
+                new ListItemBuilder()
+                        .withTitleRes(R.string.brave_ntp_remove_new_tab_page_ads)
+                        .withMenuId(BraveSponsoredSiteMenuDelegate.BRAVE_DISABLE_NEW_TAB_PAGE_ADS)
+                        .withStartIconRes(R.drawable.ic_trash)
+                        .build(),
+                new MVCListAdapter.ListItem(ListItemType.DIVIDER, new PropertyModel()),
+                new ListItemBuilder()
+                        .withTitleRes(R.string.brave_ntp_what_are_sponsored_sites)
+                        .withMenuId(
+                                BraveSponsoredSiteMenuDelegate.BRAVE_LEARN_ABOUT_SPONSORED_SITES)
+                        .withStartIconRes(R.drawable.ic_help_outline)
+                        .build());
+    }
+
     /**
      * NTP widget control options appear at the bottom of the menu, behind a divider if anything
      * precedes them (see {@link #customizeMenuModel}).
@@ -186,6 +207,15 @@ public class BraveContextMenuManager extends ContextMenuManager {
 
     @Override
     protected boolean handleMenuItemClick(@ContextMenuItemId int itemId, Delegate delegate) {
+        if (delegate instanceof BraveSponsoredSiteMenuDelegate sponsoredSiteDelegate) {
+            if (itemId == BraveSponsoredSiteMenuDelegate.BRAVE_DISABLE_NEW_TAB_PAGE_ADS) {
+                sponsoredSiteDelegate.disableNewTabPageAds();
+                return true;
+            } else if (itemId == BraveSponsoredSiteMenuDelegate.BRAVE_LEARN_ABOUT_SPONSORED_SITES) {
+                sponsoredSiteDelegate.learnAboutSponsoredSites();
+                return true;
+            }
+        }
         if (delegate instanceof BraveNtpDelegate braveDelegate) {
             if (itemId == BraveNtpDelegate.BRAVE_ADD_SITE) {
                 braveDelegate.braveAddSite();
