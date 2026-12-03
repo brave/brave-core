@@ -444,7 +444,7 @@ struct TabGroupDetailView: View {
             activeShredMode = .selectedTab
             isShredAlertPresented = true
           } label: {
-            Text(viewModel.shredSelectedTabMenuTitle)
+            Text(Strings.TabGrid.shredSelectedTabButtonTitle)
           }
           .disabled(!viewModel.isSelectedTabShredAvailable)
           Button(role: .destructive) {
