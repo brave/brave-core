@@ -84,7 +84,18 @@ struct TabGroupDetailView: View {
     .background {
       expandingBackground
     }
-    .edgesIgnoringSafeArea(.vertical)
+    .osAvailabilityModifiers { content in
+      if #available(iOS 26.0, *) {
+        // The grid runs under the bars for the scroll edge effect
+        content
+          .ignoresSafeArea(.all, edges: .vertical)
+      } else {
+        // The edge fade is measured from the safe area, where the header and footer sit. Renaming
+        // the group still must not resize the grid around the keyboard.
+        content
+          .ignoresSafeArea(.keyboard)
+      }
+    }
     .overlay(alignment: .top) {
       header
         .padding(.horizontal, 16)
@@ -467,26 +478,29 @@ struct TabGroupDetailView: View {
   }
 
   private var header: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      HStack(spacing: 12) {
-        if editMode == .active {
-          Button {
-            editMode = .inactive
-          } label: {
-            Label(Strings.CancelString, braveSystemImage: "leo.close")
-              .labelStyle(.titleOnly)
-          }
-          .plainHeaderIconButtonStyle()
-        } else {
-          Button {
-            collapse()
-          } label: {
-            Label(Strings.TabGrid.backToTabsAccessibilityLabel, braveSystemImage: "leo.close")
-              .labelStyle(.buttonIconOnly)
-          }
-          .plainHeaderIconButtonStyle()
+    HStack(spacing: 12) {
+      if editMode == .active {
+        Button {
+          editMode = .inactive
+        } label: {
+          Label(Strings.CancelString, braveSystemImage: "leo.close")
+            .labelStyle(.titleOnly)
         }
-        Spacer()
+        .plainHeaderIconButtonStyle()
+      } else {
+        Button {
+          collapse()
+        } label: {
+          Label(Strings.TabGrid.backToTabsAccessibilityLabel, braveSystemImage: "leo.close")
+            .labelStyle(.buttonIconOnly)
+        }
+        .plainHeaderIconButtonStyle()
+      }
+      headerTitle
+        .font(.title3.weight(.semibold))
+        .foregroundStyle(Color(braveSystemName: .textPrimary))
+        .frame(maxWidth: .infinity, alignment: .leading)
+      if !isEditingTitle {
         Button {
           viewModel.addTab(in: group)
           DispatchQueue.main.async {
@@ -502,56 +516,54 @@ struct TabGroupDetailView: View {
         optionsMenu
           .selectionModeHidden(editMode == .active)
       }
-      .foregroundStyle(Color(braveSystemName: .textSecondary))
-      // Icon buttons keep a fixed size, so cap them below the accessibility sizes that push the
-      // trailing button off the screen. The corner inset stays on this row. The title sits under
-      // it, at the view's own leading padding.
-      .dynamicTypeSize(.xSmall..<DynamicTypeSize.xxxLarge)
-      .containerCornerOffset(.leading, sizeToFit: true)
-      Group {
-        if editMode == .active {
-          HStack {
-            Text(Strings.TabGrid.selectedTabs)
-              .foregroundStyle(Color(braveSystemName: .textPrimary))
-            Text(selectedTabs.count, format: .number)
-              .foregroundStyle(Color(braveSystemName: .textTertiary))
-          }
-          .accessibilityElement()
-        } else if isEditingTitle {
-          HStack {
-            TextField(Strings.TabGrid.groupNamePlaceholder, text: $title)
-              .focused($isTitleFocused)
-              .submitLabel(.done)
-              .onSubmit {
-                isTitleFocused = false
-              }
-              .onAppear {
-                DispatchQueue.main.async {
-                  isTitleFocused = true
-                }
-              }
-            Button {
-              discardTitleEdit = true
-              title = viewModel.openGroupTitle
-              isTitleFocused = false
-              isEditingTitle = false
-            } label: {
-              Label(Strings.CancelString, braveSystemImage: "leo.close")
-                .labelStyle(.titleOnly)
-            }
-            .plainHeaderIconButtonStyle()
-          }
-        } else {
-          Text(viewModel.openGroupTitle)
-            .lineLimit(1)
-            .accessibilityAddTraits(.isHeader)
-        }
-      }
-      .font(.title3.weight(.semibold))
-      .foregroundStyle(Color(braveSystemName: .textPrimary))
-      .padding(.vertical, 4)
     }
-    .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility2)
+    .foregroundStyle(Color(braveSystemName: .textSecondary))
+    // Icon buttons keep a fixed size, so cap them below the accessibility sizes that push the
+    // trailing button off the screen
+    .dynamicTypeSize(.xSmall..<DynamicTypeSize.xxxLarge)
+    .containerCornerOffset(.leading, sizeToFit: true)
+  }
+
+  @ViewBuilder
+  private var headerTitle: some View {
+    if editMode == .active {
+      HStack {
+        Text(Strings.TabGrid.selectedTabs)
+          .foregroundStyle(Color(braveSystemName: .textPrimary))
+        Text(selectedTabs.count, format: .number)
+          .foregroundStyle(Color(braveSystemName: .textTertiary))
+      }
+      .lineLimit(1)
+      .accessibilityElement()
+    } else if isEditingTitle {
+      HStack {
+        TextField(Strings.TabGrid.groupNamePlaceholder, text: $title)
+          .focused($isTitleFocused)
+          .submitLabel(.done)
+          .onSubmit {
+            isTitleFocused = false
+          }
+          .onAppear {
+            DispatchQueue.main.async {
+              isTitleFocused = true
+            }
+          }
+        Button {
+          discardTitleEdit = true
+          title = viewModel.openGroupTitle
+          isTitleFocused = false
+          isEditingTitle = false
+        } label: {
+          Label(Strings.CancelString, braveSystemImage: "leo.close")
+            .labelStyle(.titleOnly)
+        }
+        .plainHeaderIconButtonStyle()
+      }
+    } else {
+      Text(viewModel.openGroupTitle)
+        .lineLimit(1)
+        .accessibilityAddTraits(.isHeader)
+    }
   }
 
   /// Shred, Move to Group, and Close for the tabs selected in this group. Each stays disabled until
