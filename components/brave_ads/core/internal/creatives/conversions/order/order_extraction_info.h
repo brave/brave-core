@@ -6,6 +6,9 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_CREATIVES_CONVERSIONS_ORDER_ORDER_EXTRACTION_INFO_H_
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_CREATIVES_CONVERSIONS_ORDER_ORDER_EXTRACTION_INFO_H_
 
+#include "base/containers/flat_set.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_page_type.h"
+
 namespace brave_ads {
 
 // Whether order extraction should run for this page, ORed across every
@@ -15,6 +18,11 @@ struct OrderExtractionInfo final {
 
   bool should_extract_id = false;
   bool should_extract_value = false;
+
+  // Matched page types, kept separate per field so one field's selectors
+  // can't leak into the other's.
+  base::flat_set<OrderExtractionPageType> matched_id_page_types;
+  base::flat_set<OrderExtractionPageType> matched_value_page_types;
 };
 
 }  // namespace brave_ads

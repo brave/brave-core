@@ -10,8 +10,10 @@
 #include <string>
 #include <vector>
 
+#include "base/containers/flat_set.h"
 #include "base/containers/span.h"
 #include "base/types/optional_ref.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_page_type.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
 
 class GURL;
@@ -37,21 +39,23 @@ std::optional<std::string> ResolveSiteForCandidates(
     base::span<const std::string> site_candidates);
 
 // Converts component-level patterns to site-specific Mojom patterns for
-// `site`, and `detected_language` regexes first; with no value, tries
-// every language in schema order.
+// `site`, and `detected_language` regexes first (else every language in
+// schema order). Only selectors for `page_types` are resolved.
 mojom::OrderIdExtractionPatternsInfoPtr ToOrderIdExtractionPatterns(
     const ComponentOrderIdExtractionPatternsInfo&
         component_order_id_extraction_patterns,
     base::optional_ref<const std::string> site,
+    const base::flat_set<OrderExtractionPageType>& page_types,
     base::optional_ref<const std::string> detected_language);
 
 // Converts component-level patterns to site-specific Mojom patterns for
-// `site`, and `detected_language` regexes first; with no value, tries
-// every language in schema order.
+// `site`, and `detected_language` regexes first (else every language in
+// schema order). Only selectors for `page_types` are resolved.
 mojom::OrderValueExtractionPatternsInfoPtr ToOrderValueExtractionPatterns(
     const ComponentOrderValueExtractionPatternsInfo&
         component_order_value_extraction_patterns,
     base::optional_ref<const std::string> site,
+    const base::flat_set<OrderExtractionPageType>& page_types,
     base::optional_ref<const std::string> detected_language);
 
 }  // namespace brave_ads

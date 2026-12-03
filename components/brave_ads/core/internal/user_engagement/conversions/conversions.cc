@@ -352,22 +352,30 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
   const std::vector<std::string> site_candidates =
       BuildSiteCandidates(redirect_chain.back());
 
+  // Chosen once for both fields, so a page's settings always come from one
+  // site level rather than mixing fields across levels.
+  const std::optional<std::string> site = ResolveSiteForCandidates(
+      order_extraction_patterns.id, order_extraction_patterns.value,
+      site_candidates);
+
   // With no value, tries every language in schema order; see
   // `MaybeGetOrderPatterns`.
-  const std::string language = std::move(detected_language).value_or("");
+  const std::optional<std::string> language = std::move(detected_language);
 
   // Flattening only runs for a requested field, so the renderer gets empty
   // patterns, and so skips real extraction work, for the other one.
   mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
       order_extraction.should_extract_id
-          ? ToOrderIdExtractionPatterns(order_extraction_patterns.id,
-                                        site_candidates, language)
+          ? ToOrderIdExtractionPatterns(order_extraction_patterns.id, site,
+                                        order_extraction.matched_id_page_types,
+                                        language)
           : mojom::OrderIdExtractionPatternsInfo::New();
 
   mojom::OrderValueExtractionPatternsInfoPtr order_value_extraction_patterns =
       order_extraction.should_extract_value
-          ? ToOrderValueExtractionPatterns(order_extraction_patterns.value,
-                                           site_candidates, language)
+          ? ToOrderValueExtractionPatterns(
+                order_extraction_patterns.value, site,
+                order_extraction.matched_value_page_types, language)
           : mojom::OrderValueExtractionPatternsInfo::New();
 
   std::move(callback).Run(order_extraction.should_extract_id,
