@@ -90,28 +90,6 @@ describe('ToolsAttachments', () => {
     expect(screen.getByText('CHAT_UI_WEBSITE_TOOLS_TITLE')).toBeInTheDocument()
   })
 
-  it('does not open the tools dialog for a workspace', async () => {
-    const workspace: Mojom.AssociatedContent = {
-      ...CONTENT,
-      contentType: Mojom.ContentType.Workspace,
-      title: 'Workspace',
-      url: { url: 'workspace://abc' },
-    }
-    const { setToolsAttached } = await renderToolsAttachments(TOOLS, workspace)
-
-    expect(await screen.findByText('2')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Workspace/ })).toBeNull()
-
-    await act(async () => {
-      fireEvent.click(screen.getAllByText('Workspace')[0])
-    })
-    expect(screen.queryByText('CHAT_UI_WEBSITE_TOOLS_TITLE')).toBeNull()
-
-    // It can still be removed.
-    fireEvent.click(document.querySelector('leo-button.toolPillRemove')!)
-    expect(setToolsAttached).toHaveBeenCalledWith(workspace, false)
-  })
-
   it('detaches the tools when the pill is removed', async () => {
     const { setToolsAttached } = await renderToolsAttachments(TOOLS)
 

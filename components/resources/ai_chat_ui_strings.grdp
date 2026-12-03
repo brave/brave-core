@@ -840,8 +840,8 @@
   <message name="IDS_AI_CHAT_ATTACH_OPEN_HISTORY_BUTTON_LABEL" desc="The button label for attaching history" formatter_data="webui=AiChat">
     History…
   </message>
-  <message name="IDS_AI_CHAT_WORKSPACE_FOLDER_BUTTON_LABEL" desc="The button label for selecting a local workspace folder for Leo's experimental workspace tools" formatter_data="webui=AiChat">
-    Workspace folder
+  <message name="IDS_AI_CHAT_WORKSPACE_FOLDER_BUTTON_LABEL" desc="The button label for selecting a local folder on the user's device whose files Leo can view and edit" formatter_data="webui=AiChat">
+    Local folder
   </message>
   <message name="IDS_AI_CHAT_USE_MICROPHONE_BUTTON_LABEL" desc="The button label for Leo's microphone feature" formatter_data="webui=AiChat">
     Use microphone
@@ -867,11 +867,11 @@
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_FILTER_NO_RESULTS_SUBTITLE" desc="Subtitle shown when no conversations match the filter query" formatter_data="webui=AiChat">
     Please try a different query
   </message>
-  <message name="IDS_AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES" desc="Heading for a collapsible section at the top of the conversation list showing the most recently used workspaces (local folders attached to conversations) and the conversations attached to each" formatter_data="webui=AiChat">
-    Recent workspaces
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES" desc="Heading for a collapsible section at the top of the conversation list showing the most recently used sets of files Leo has worked on (folders attached to conversations) and the conversations attached to each" formatter_data="webui=AiChat">
+    Library
   </message>
-  <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEW_CONVERSATION_IN_WORKSPACE" desc="Tooltip and accessible label for a button on a workspace (a local folder attached to conversations) in the conversation list, which starts a new conversation with that workspace attached" formatter_data="webui=AiChat">
-    New conversation in this workspace
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEW_CONVERSATION_IN_WORKSPACE" desc="Tooltip and accessible label for a button on an item in the Library section of the conversation list (a folder of files attached to conversations), which starts a new conversation with that folder of files attached" formatter_data="webui=AiChat">
+    New conversation here
   </message>
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_GENERATING" desc="Accessibility label and tooltip for a conversation that is currently generating a response in the background" formatter_data="webui=AiChat">
     Generating
@@ -1035,11 +1035,8 @@
   <message name="IDS_CHAT_UI_TOOL_LABEL_SEMANTIC_HISTORY_SEARCH_GENERIC" desc="Label shown while the assistant is searching the user's local browsing history when the query is not yet known." formatter_data="webui=AiChat">
     Searching your browser history
   </message>
-  <message name="IDS_CHAT_UI_TOOL_LABEL_ATTACH_WORKSPACE" desc="Label shown when the assistant creates a new, empty workspace (a private folder of files it can work on) for the conversation." formatter_data="webui=AiChat">
-    Creating a workspace
-  </message>
-  <message name="IDS_CHAT_UI_WORKSPACE_FILE_LOCATION" desc="Subtitle shown under a file name in the conversation, indicating the file lives in the conversation's workspace (a private folder of files the assistant can work on). Clicking it opens the file." formatter_data="webui=AiChat">
-    Workspace
+  <message name="IDS_CHAT_UI_TOOL_LABEL_ATTACH_WORKSPACE" desc="Label shown when the assistant creates a new, empty private folder of files it can work on for the conversation. The folder appears in the Library section of the conversation list." formatter_data="webui=AiChat">
+    Creating a library item
   </message>
   <message name="IDS_CHAT_UI_TOOL_SEMANTIC_HISTORY_SEARCH_PERMISSION_IMPLICATIONS" desc="Explanation shown in the permission prompt when the assistant wants to search the user's local browsing history. Calls out that the search itself is on-device and only the matched pages flow to Brave AI." formatter_data="webui=AiChat">
     Brave AI wants to search your browsing history. The search runs locally on your device, so your full history isn't sent anywhere. Only the matching pages' titles, URLs, and indexed text passages will be sent to Brave AI as part of this conversation.

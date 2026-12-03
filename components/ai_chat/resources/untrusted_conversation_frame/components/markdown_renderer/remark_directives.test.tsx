@@ -263,6 +263,14 @@ describe('workspace directive', () => {
     expect(screen.getByText('src/app.tsx')).toBeInTheDocument()
   })
 
+  test('does not label the file button with a location', () => {
+    const { container } = renderMarkdown('::workspace[src/app.tsx]')
+    expect(screen.getByText('src/app.tsx')).toBeInTheDocument()
+    expect(
+      container.querySelector('[data-key="subtitle"]'),
+    ).not.toBeInTheDocument()
+  })
+
   test('embeds the file with {inline}', () => {
     renderMarkdown('::workspace[src/app.tsx]{inline}')
     expect(screen.getByTestId('workspace-file-viewer')).toBeInTheDocument()
