@@ -381,6 +381,25 @@ extension URL {
     let urlWithScheme = "https://" + absoluteString
     return URL(string: urlWithScheme) ?? self
   }
+
+  /// Return true if url's scheme is either `chrome` or `brave` and host is `wallet`
+  public var isWalletWebUIURL: Bool {
+    ["chrome", "brave"].contains(scheme?.lowercased() ?? "") && host?.lowercased() == "wallet"
+  }
+
+  /// Return true if the url is a Brave application page: the new tab page or an `internal`,
+  /// `brave` or `chrome` scheme url.
+  ///
+  /// Reader mode is excluded, since it displays the favicon of the page being read.
+  public var isBraveApplicationURL: Bool {
+    if isNewTabURL {
+      return true
+    }
+    guard let scheme = scheme?.lowercased(),
+      [InternalURL.scheme, "brave", "chrome"].contains(scheme)
+    else { return false }
+    return !isInternalURL(for: .readermode)
+  }
 }
 
 extension InternalURL {
