@@ -258,6 +258,6 @@ public abstract class BraveWalletBaseActivity extends AsyncInitializationActivit
 
     @Override
     protected OneshotSupplier<ProfileProvider> createProfileProvider() {
-        return new ActivityProfileProvider(getLifecycleDispatcher());
+        return new ActivityProfileProvider(getLifecycleDispatcher(), /* profileToken= */ null);
     }
 }
