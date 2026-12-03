@@ -1411,7 +1411,8 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
     brave_shields::ThrottlingURLLoaderFactory::Append(
         factory_builder, navigation_response_task_runner,
         base::BindRepeating(
-            &brave_shields::CreateAdBlockReplaceRulesThrottles));
+            &brave_shields::CreateAdBlockReplaceRulesThrottles,
+            g_brave_browser_process->ad_block_service()));
   }
 
   // TODO(iefremov): Skip proxying for certain requests?

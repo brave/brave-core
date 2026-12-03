@@ -6,10 +6,12 @@
 #include "brave/components/brave_shields/renderer/ad_block_replace_body_handler.h"
 
 #include <optional>
+#include <string>
 #include <utility>
 
 #include "base/functional/bind.h"
 #include "base/location.h"
+#include "base/values.h"
 #include "brave/components/brave_shields/renderer/response_body_rewriter.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 
@@ -19,9 +21,8 @@ namespace {
 
 constexpr size_t kMaxBodySize = 10 * 1024 * 1024;
 
-std::string Rewrite(std::string rules_json, std::string body) {
-  if (std::optional<std::string> rewritten =
-          RewriteResponseBody(rules_json, body)) {
+std::string Rewrite(base::ListValue rules, std::string body) {
+  if (std::optional<std::string> rewritten = RewriteResponseBody(rules, body)) {
     return std::move(*rewritten);
   }
   return body;
@@ -47,7 +48,7 @@ bool AdBlockReplaceBodyHandler::ShouldProcess(
       response_head->brave_body_replace_rules->empty()) {
     return false;
   }
-  rules_json_ = *response_head->brave_body_replace_rules;
+  rules_ = response_head->brave_body_replace_rules->Clone();
   *defer = true;
   return true;
 }
@@ -77,7 +78,7 @@ void AdBlockReplaceBodyHandler::Transform(
     std::string body,
     base::OnceCallback<void(std::string)> on_complete) {
   base::OnceCallback<std::string()> rewrite =
-      base::BindOnce(&Rewrite, std::move(rules_json_), std::move(body));
+      base::BindOnce(&Rewrite, std::move(rules_), std::move(body));
   if (!main_thread_task_runner_ ||
       main_thread_task_runner_->RunsTasksInCurrentSequence()) {
     std::move(on_complete).Run(std::move(rewrite).Run());
