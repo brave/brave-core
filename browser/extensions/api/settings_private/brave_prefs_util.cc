@@ -335,6 +335,8 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
       settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[ai_chat::prefs::kBraveAIChatOllamaFetchEnabled] =
       settings_api::PrefType::kBoolean;
+  (*s_brave_allowlist)[ai_chat::prefs::kBraveAIChatWorkspaceCreationEnabled] =
+      settings_api::PrefType::kBoolean;
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   // On-device AI pref

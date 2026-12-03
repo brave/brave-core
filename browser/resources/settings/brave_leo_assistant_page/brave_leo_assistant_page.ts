@@ -62,6 +62,11 @@ class BraveLeoAssistantPageElement extends BraveLeoAssistantPageBase {
           value: () => loadTimeData.getBoolean(
             'isHistoryEmbeddingsFeatureEnabled')
         },
+        isWorkspaceToolsFeatureEnabled_: {
+          type: Boolean,
+          value: () => loadTimeData.getBoolean(
+            'isWorkspaceToolsFeatureEnabled')
+        },
       }
     }
 
@@ -74,6 +79,7 @@ class BraveLeoAssistantPageElement extends BraveLeoAssistantPageBase {
     declare isHistoryFeatureEnabled_: boolean
     declare isTabOrganizationFeatureEnabled_: boolean
     declare isHistoryEmbeddingsFeatureEnabled_: boolean
+    declare isWorkspaceToolsFeatureEnabled_: boolean
     declare leoAssistantShowOnToolbar_: boolean
     premiumStatus_: PremiumStatus = PremiumStatus.Unknown
     browserProxy_: BraveLeoAssistantBrowserProxy =
