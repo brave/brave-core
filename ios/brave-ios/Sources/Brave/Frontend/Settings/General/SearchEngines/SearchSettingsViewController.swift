@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import Shared
+import SwiftUI
 import UIKit
 import Web
 import os.log
@@ -384,8 +385,15 @@ extension SearchSettingsViewController {
     } else if indexPath.section == Section.current.rawValue
       && indexPath.item == CurrentEngineType.quick.rawValue
     {
-      let quickSearchEnginesViewController = SearchQuickEnginesViewController(profile: profile)
-      navigationController?.pushViewController(quickSearchEnginesViewController, animated: true)
+      let controller = UIHostingController(
+        rootView: QuickSearchEditView(
+          profile: profile,
+          onUpdate: { [weak self] in
+            self?.tableView.reloadData()
+          }
+        )
+      )
+      navigationController?.pushViewController(controller, animated: true)
     } else if indexPath.section == Section.customSearch.rawValue
       && indexPath.item == customSearchEngines.count
     {
