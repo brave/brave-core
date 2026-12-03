@@ -47,6 +47,8 @@ static_library("internal") {
     "account/confirmations/queue/confirmation_queue_database_table.h",
     "account/confirmations/queue/confirmation_queue_database_table_util.cc",
     "account/confirmations/queue/confirmation_queue_database_table_util.h",
+    "account/confirmations/queue/confirmation_queue_database_util.cc",
+    "account/confirmations/queue/confirmation_queue_database_util.h",
     "account/confirmations/queue/confirmation_queue_delegate.h",
     "account/confirmations/queue/queue_item/confirmation_queue_item_builder.cc",
     "account/confirmations/queue/queue_item/confirmation_queue_item_builder.h",

@@ -8,6 +8,7 @@
 #include "base/functional/bind.h"
 #include "base/location.h"
 #include "base/time/time.h"
+#include "brave/components/brave_ads/core/internal/account/confirmations/queue/confirmation_queue_database_util.h"
 #include "brave/components/brave_ads/core/internal/account/deposits/deposits_database_util.h"
 #include "brave/components/brave_ads/core/internal/account/transactions/transactions_database_util.h"
 #include "brave/components/brave_ads/core/internal/ads_client/ads_client_util.h"
@@ -70,6 +71,7 @@ void Maintenance::RepeatedlyScheduleAfterCallback() {
   PurgeExpiredAdEvents();
   PurgeExpiredAdHistory();
   PurgeExpiredCampaignConversions();
+  PurgeExpiredConfirmationQueueItems();
   PurgeExpiredDeposits();
   PurgeExpiredTransactions();
 
