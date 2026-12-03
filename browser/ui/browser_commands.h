@@ -89,6 +89,10 @@ void ToggleFocusMode(BrowserWindowInterface* browser);
 void ToggleShieldsEnabled(BrowserWindowInterface* browser);
 void ToggleJavascriptEnabled(BrowserWindowInterface* browser);
 
+// Turns Night Mode off for the active tab's host, or back on. If Night Mode is
+// off, turns it on instead.
+void ToggleNightModeForSite(BrowserWindowInterface* browser);
+
 // Launches the element picker ("Block elements") for the browser's active tab,
 // if the page and Shields settings support it. Backs IDC_BLOCK_ELEMENTS so
 // users can assign a custom keyboard shortcut. Implemented in the cosmetic

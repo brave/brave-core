@@ -442,6 +442,9 @@
   <message name="IDS_IDC_SCREENSHOT_FULL_PAGE" desc="Name of the command shown in the shortcuts page and command palette that captures the full page">
     Screenshot full page
   </message>
+  <message name="IDS_IDC_TOGGLE_NIGHT_MODE_FOR_SITE" desc="Name of the command shown in the shortcuts page and command palette that turns Night Mode off or on for the current site. Night Mode forces websites into a dark theme.">
+    Toggle Night Mode for this site
+  </message>
   <message name="IDS_IDC_SHOW_PLAYLIST_BUBBLE">
     Show playlist bubble
   </message>
