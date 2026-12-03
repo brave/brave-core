@@ -10,6 +10,7 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.ui.OverscrollAction;
+import org.chromium.ui.OverscrollStartResult;
 import org.chromium.ui.base.BackGestureEventSwipeEdge;
 
 @NullMarked
@@ -25,11 +26,11 @@ public class BraveSwipeRefreshHandler extends SwipeRefreshHandler {
     }
 
     @Override
-    public boolean start(
+    public @OverscrollStartResult int start(
             @OverscrollAction int type, @BackGestureEventSwipeEdge int initiatingEdge) {
         if (type == OverscrollAction.PULL_TO_REFRESH
                 && (mIgnorePullToRefresh || !isPullToRefreshEnabled())) {
-            return true;
+            return OverscrollStartResult.CONSUMED;
         }
 
         return super.start(type, initiatingEdge);
