@@ -58,28 +58,37 @@ the subframe's settings.
 
 For a committed top-level document with URL `url`, the key is
 `url::Origin::Create(url)` when `url::Origin::Create(url).opaque()` is false.
-When it is true, the key is the key of the page that initiated the document's
-navigation, or profile defaults when there is none. A new window's initial empty
-document never commits, so it copies the key of the opening frame's page when
-the window is created. For example:
+When it is true, the key is the key of the outermost main-frame document of the
+frame that started the document's navigation, or profile defaults when no frame
+started it. A new window's initial empty document never commits, so it gets the
+key of the opener frame's outermost main-frame document when the window is
+created. The frame that creates such a document can script it, so the document
+is that frame's page's content. For example:
 
 | Creation or navigation | Settings for requests from the resulting document |
 | --- | --- |
 | An HTTP response from A commits with a sandbox policy. | A |
-| A child frame B under A opens a popup. Script in the popup's **initial empty main-frame document** issues a request. | A, from the opening frame's outermost document. |
-| B under A opens an `about:blank` popup. | A, from the opening frame's outermost document. The same settings apply when the opener is sandboxed, including the `noopener` case. |
-| An `about:blank` popup that inherited its key opens another `about:blank` popup. | Copy the first popup's stored settings value. If the first inherited A, both use A. |
-| A sandboxed A document navigates itself to `about:blank`, or a sandboxed child B under A initiates an allowed top-frame navigation to `about:blank`. | A, from the initiating frame's outermost document. A context-menu navigation that creates an inheriting tab from that frame likewise uses A. |
-| A browser-initiated `data:` or `about:blank` navigation, such as one typed in the address bar, has no document from which to inherit. | Profile defaults. A previous document in the tab does not supply a value. |
-| B under A opens a popup directly at C, or an inherited popup later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
+| A child frame B under A opens a new window. Script in the new window's **initial empty main-frame document** issues a request. | A, from the opener frame's outermost document. |
+| B under A opens a new window at `about:blank`. | A, from the opener frame's outermost document. The same applies when B is sandboxed, and with `noopener`. |
+| A new window P at `about:blank` with key A opens a new window Q at `about:blank`. | A, copied from P's key. |
+| A sandboxed A document navigates itself to `about:blank`, or a sandboxed child B under A navigates the top frame to `about:blank`. | A, from the navigating frame's outermost document. Open Link in New Tab on `about:blank` from that frame likewise gives A. |
+| A browser-initiated `data:` or `about:blank` navigation, such as one typed in the address bar, has no frame that started it. | Profile defaults. A previous document in the tab does not supply a value. |
+| B under A opens a new window directly at C, or a new window at `about:blank` later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
+| A new window opened by B under A navigates to C, and the C document then navigates the window to `about:blank`. | C, from the C document that started the navigation. |
+| B in one tab opens C in a new tab, then navigates that tab to `about:blank`. | B, from the opener page that started the navigation. |
 
-### Popup creation, navigation, and destruction
+### New window creation, navigation, and destruction
+
+A **new window** is a tab or window that another document opened, for example
+with `window.open()` or a link with `target="_blank"`. The **opener frame** is
+the frame that opened it, and the **opener tab** is the tab that contains the
+opener frame.
 
 Copy the **lookup key**, not the opener's `ALLOW`/`BLOCK` decision. Suppose
-`https://a.test/page` embeds `https://b.test/frame`, and B opens popup P. If P
-inherits, its key is `https://a.test/`. Every subsequent request from P looks
-up the permissions then configured for A. Changing A's Shields preference
-therefore changes filtering in P; changing the opener's URL does not.
+`https://a.test/page` embeds `https://b.test/frame`, and B opens a new window P
+at `about:blank`. P's key is `https://a.test/`. Every subsequent request from P
+looks up the permissions then configured for A. Changing A's Shields preference
+therefore changes filtering in P; navigating the opener tab does not.
 
 Establish the key for P's initial empty document at creation, before its first
 request is filtered. `DidOpenRequestedURL(new_contents, source_render_frame_host, ...)`
@@ -90,38 +99,40 @@ request can precede that notification, its creation context must carry the
 same key. A late creation notification must never overwrite a different
 document that has already committed in P. Copy an empty key as defaults too.
 
-After P's inherited `about:blank` document has loaded, apply these transitions:
+After P's `about:blank` document with key A has loaded, apply these
+transitions:
 
 | Event | Key for the next request made by P's document |
 | --- | --- |
-| The opener changes its fragment, calls `history.pushState`, or commits a different path on A. | A. None of these events writes P's document state. |
-| The opener commits `https://d.test/new`, or its opening iframe B navigates or is removed. | A. Neither D nor the frame now occupying B's position is a source for P. |
+| The opener tab's main frame changes its fragment, calls `history.pushState`, or navigates to another page on A. | A. None of these events writes P's document state. |
+| The opener tab's main frame navigates from A to `https://d.test/new`. P is not navigated. | A. D is not a source for P. |
+| The opener frame B navigates elsewhere or is removed. | A. The frame now occupying B's position is not a source for P. |
 | The opener tab closes and its `WebContents` is destroyed. | A, even for the first request P makes **after destruction**. No opener lookup is needed. |
 | P changes its own URL with a same-document navigation (`handle->IsSameDocument()`). | A. Keep the document value. |
-| P starts a cross-document HTTP navigation to C. | The HTTP request for C uses C. Requests from the still-committed inherited document use A. Cancellation with `!handle->HasCommitted()` leaves A in place. After a successful commit, requests from the C document use C. |
-| P opens an inheriting popup Q, then P closes or navigates to C. | Q keeps A. Each generation copies the key at creation; Q has no dependency on either ancestor. |
+| P starts a cross-document HTTP navigation to C. | The HTTP request for C uses C. Requests from the still-committed `about:blank` document use A. Cancellation with `!handle->HasCommitted()` leaves A in place. After a successful commit, requests from the C document use C. |
+| P opens a new window Q at `about:blank`, then P closes or navigates to C. | Q keeps A. Each new window copies its key at creation; Q does not depend on P or P's opener. |
 
-Store a committed top-level document's key on that document and on its
-committed `NavigationEntry`. Going Back from C to P's inherited entry restores
-A whether the opener is on D or has closed. On BFCache activation keep the
+Store a committed top-level document's key on that document and on its committed
+`NavigationEntry`. Going Back from C to P's `about:blank` entry restores A
+whether the opener is on D or has closed. On BFCache activation keep the
 retained document's value; on document recreation restore the entry's saved
 value (including a saved default). Do not infer it from the `about:blank` URL,
 the document at C, the current opener, or a reused `RenderFrameHost`.
 
-For an inheriting cross-document navigation, capture the initiating outermost
-document's key on the `NavigationHandle` at `DidStartNavigation`, while the
-initiator is identifiable. If there is no identifiable source or saved value,
-use defaults. A navigation that supplies its own site does not inherit merely
-because it has an initiator. Only install a new document value on a pending
-commit host belonging to that navigation or at commit; never install it on a
-host that still serves the previous document. Discard uncommitted navigation
-state on cancellation.
+For a cross-document navigation, capture the key of the starting frame's
+outermost document on the `NavigationHandle` at `DidStartNavigation`, while that
+frame is identifiable. The committed document uses it only when
+`url::Origin::Create(url).opaque()` is true for its URL. If there is no
+identifiable starting frame or saved value, use defaults. Only install a new
+document value on a pending commit host belonging to that navigation or at
+commit; never install it on a host that still serves the previous document.
+Discard uncommitted navigation state on cancellation.
 
 ## History and session restore
 
-When restoring the original entry without a server redirect, use the same Shields
-settings key it had before, whether restored by Back/Forward or by session
-restore after browser shutdown. When the key is a site origin, persist that
+A navigation to an entry that has a saved key uses that key, whether it is
+Back/Forward, a reload, or session restore after browser shutdown, unless a
+server redirect changed the URL. When the key is a site origin, persist that
 origin in the navigation entry's session data. When the document used profile
 defaults, store no site origin and continue to use defaults on restore. The
 key must be available by the first Shields lookup for the restored document;
@@ -205,22 +216,24 @@ successful unfiltered control so a failed request alone cannot pass the test.
   preferences and verify every hop, including the return to the first host.
   Separately verify the default-key worker request and the document committed
   after a history redirect.
-- **Initial popup:** Issue the measured request from the initial empty main-frame
-  document before a later document commits. A fetch from a child added to the
-  popup or from a committed `about:blank` document tests a different case.
-- **Opener URL change after load:** Wait for P's inherited document to load,
-  commit D in the opener, then fetch in P. Allow only A and expect success;
-  allow only D and expect blocking. Keep P on the same document throughout.
+- **Initial empty document:** Issue the measured request from the new window's
+  initial empty main-frame document before a later document commits. A fetch
+  from a child added to the new window or from a committed `about:blank`
+  document tests a different case.
+- **Opener tab navigation after load:** Wait for P's `about:blank` document to
+  load, navigate the opener tab's main frame to D, then fetch in P. Allow only A
+  and expect success; allow only D and expect blocking. Keep P on the same
+  document throughout.
 - **Opener closure after load:** In a separate test, wait for P to load, close
   the opener, and wait for destruction of its `WebContents`. From P, fetch an
   unfiltered control, then issue the filtered request with A allowed and with
   A blocked. It must follow A in both cases, with defaults set oppositely.
 - **History:** Verify destruction of the original document, navigate the opener
   elsewhere, and observe filtering after Back restores the same entry.
-- **Session restore:** Close the opener of an inherited `about:blank` popup,
+- **Session restore:** Close the opener tab of a new window at `about:blank`,
   shut down the browser, and restore the session. Verify that a request from
-  the restored popup follows the original site's current settings. Repeat for
-  a popup that inherited profile defaults.
+  the restored window follows the original site's current settings. Repeat for
+  a new window whose key is profile defaults.
 - **Unit tests:** Keep input/output tests for selection and precedence, including
   missing or opaque isolation origins. Use browser tests when the claim is that
   Chromium generates a particular request or delivers a callback at a particular
@@ -232,7 +245,7 @@ Each row below is a separate test. Apply the rules in
 [Acceptance tests](#acceptance-tests) to every row: set the expected key and
 each competing key to opposite settings, reverse them, and include a successful
 control. "Defaults" means the profile default settings. A, B, C, D, and E are
-distinct sites; P is a popup, and Q is a popup opened by P.
+distinct sites; P is a new window, and Q is a new window opened by P.
 
 ### Navigations and redirects
 
@@ -262,42 +275,49 @@ distinct sites; P is a popup, and Q is a popup opened by P.
 | From a sandboxed frame under A, use Open Link in New Tab on `about:blank` (desktop only). | A fetch from the new tab | A |
 | The browser navigates a tab from A to `data:`, which then embeds B. | A fetch from B | Defaults, not A or B |
 
-### Popup creation
+### New window creation
 
 | Setup | Measured request | Expected key |
 | --- | --- | --- |
-| B under A calls `window.open()`. | A fetch from the popup's initial empty document, before another document commits | A |
-| B under A opens an `about:blank` popup. | A fetch from the popup | A |
-| B under A opens an `about:blank` popup, which embeds C. | A fetch from C | A, not B or C |
-| B under A opens an `about:blank` popup, which embeds C. A `$csp` rule matches C. | The CSP added to C's response | A, not B or C |
-| B under A opens an `about:blank` popup, which loads a child frame at C. A `$subdocument` rule matches C. | The navigation request for C | A |
-| B under A opens a popup directly at C. | The navigation request for C | C |
-| B under A opens a popup directly at C. | A fetch from C after commit | C |
-| A opens a popup at B, which redirects to C, and C redirects back to B. | Each server records the request for its hop. | The destination of each hop: B, then C, then B |
-| A opens a popup at B, which redirects to C. C responds with `Content-Security-Policy: sandbox`. | A fetch from the sandboxed C document | C, not A or B |
-| B under A opens a popup at a URL that redirects to `javascript:`. Nothing commits. | A fetch from a child frame of the popup's initial empty document | A |
-| An inherited popup with key A navigates to C. | A fetch from C after commit | C, not A or B |
-| A sandboxed frame under A opens a popup. | A fetch from a child frame of the popup | A |
-| Repeat the previous case with `noopener`. | A fetch from a child frame of the popup | A |
-| A popup P opened by a sandboxed frame under A opens an `about:blank` popup Q. | A fetch from Q | A |
-| A popup is opened from a page whose key is defaults. | A fetch from the popup | Defaults |
-| The browser navigates a popup from a site page to `data:`. | A fetch from the popup | Defaults, not the opener's key |
-| An `about:blank` popup opened by B under A navigates itself to `about:blank`. | A fetch from the new document | A |
+| B under A calls `window.open()`. | A fetch from the new window's initial empty document, before another document commits | A |
+| B under A opens a new window at `about:blank`. | A fetch from the new window | A |
+| B under A opens a new window at `about:blank`, which embeds C. | A fetch from C | A, not B or C |
+| B under A opens a new window at `about:blank`, which embeds C. A `$csp` rule matches C. | The CSP added to C's response | A, not B or C |
+| B under A opens a new window at `about:blank`, which loads a child frame at C. A `$subdocument` rule matches C. | The navigation request for C | A |
+| B under A opens a new window directly at C. | The navigation request for C | C |
+| B under A opens a new window directly at C. | A fetch from C after commit | C |
+| A opens a new window at B, which redirects to C, and C redirects back to B. | Each server records the request for its hop. | The destination of each hop: B, then C, then B |
+| A opens a new window at B, which redirects to C. C responds with `Content-Security-Policy: sandbox`. | A fetch from the sandboxed C document | C, not A or B |
+| B under A opens a new window at a URL that redirects to `javascript:`. Nothing commits. | A fetch from a child frame of the new window's initial empty document | A |
+| A new window at `about:blank` with key A navigates to C. | A fetch from C after commit | C, not A or B |
+| A new window at `about:blank` with key A is navigated to C from the address bar. | A fetch from C after commit | C |
+| A new window at `about:blank` with key A is navigated to `about:blank` from the address bar. | A fetch from the new document | Defaults, not A |
+| A link clicked in a new window at `about:blank` with key A navigates it to C. | A fetch from C after commit | C |
+| A link clicked in a new window at `about:blank` with key A navigates it to `about:blank`. | A fetch from the new document | A |
+| A new window opened by B under A navigates to C, and the C document then navigates the window to `about:blank`. | A fetch from the `about:blank` document | C, not A |
+| B in one tab opens C in a new tab, then navigates that tab to `about:blank`. | A fetch from the `about:blank` document | B, not C |
+| A sandboxed frame under A opens a new window at `about:blank`. | A fetch from a child frame of the new window | A |
+| Repeat the previous case with `noopener`. | A fetch from a child frame of the new window | A |
+| A new window P opened by a sandboxed frame under A opens a new window Q at `about:blank`. | A fetch from Q | A |
+| A new window is opened from a page whose key is defaults. | A fetch from the new window | Defaults |
+| The browser navigates a new window from a site page to `data:`. | A fetch from the new window | Defaults, not the opener's key |
+| A new window at `about:blank` opened by B under A navigates itself to `about:blank`. | A fetch from the new document | A |
 
-### Popup lifetime
+### New window lifetime
 
-In each case, P inherits A and has finished loading before the change.
+In each case, P is a new window at `about:blank` with key A that has finished
+loading before the change.
 
 | Change before the request | Measured request | Expected key |
 | --- | --- | --- |
-| P was opened by a sandboxed frame under A. The opener navigates from A to D. | A fetch from a child frame of P | A, not D |
-| The opener commits a different site. | A fetch from P | A |
-| The opener commits a different path on A. | A fetch from P | A |
-| The opener changes its fragment. | A fetch from P | A |
-| The opener calls `history.pushState`. | A fetch from P | A |
-| The opener closes, and its `WebContents` is destroyed. | P's first fetch after destruction | A |
-| The opening frame B navigates. | A fetch from P | A |
-| The opening frame B is removed. | A fetch from P | A |
+| P was opened by a sandboxed frame under A. The opener tab's main frame navigates from A to D. | A fetch from a child frame of P | A, not D |
+| The opener tab's main frame navigates to another site. | A fetch from P | A |
+| The opener tab's main frame navigates to another page on A. | A fetch from P | A |
+| The opener tab's main frame changes its fragment. | A fetch from P | A |
+| The opener tab's main frame calls `history.pushState`. | A fetch from P | A |
+| The opener tab closes, and its `WebContents` is destroyed. | P's first fetch after destruction | A |
+| The opener frame B navigates to another site. | A fetch from P | A |
+| The opener frame B is removed. | A fetch from P | A |
 | P opens Q, then P closes. | A fetch from Q | A |
 | P opens Q, then P navigates away. | A fetch from Q | A |
 | P changes its own fragment. | A fetch from P | A |
@@ -309,11 +329,13 @@ In each case, P inherits A and has finished loading before the change.
 | Setup | Measured request | Expected key |
 | --- | --- | --- |
 | A sandboxed HTTP document on A navigates away. Back activates the same document from BFCache. | A fetch from the restored document | A |
-| An inherited `about:blank?history` document in P is destroyed. The opener navigates to D, and P goes Back to that entry. | A fetch from the recreated document | A |
-| The same as the previous case, but the opener is destroyed before Back. Keep BFCache enabled. | A fetch from the recreated document | A |
-| The same history case, but P inherited defaults. | A fetch from the recreated document | Defaults |
-| P inherits A and commits `about:blank?restore`. Close the opener, shut down the browser, and restore the last session. | A fetch from the restored P | A's current settings |
-| Repeat the session restore case with a P that inherited defaults. | A fetch from the restored P | Current defaults |
+| P's `about:blank?history` document with key A is destroyed. The opener tab's main frame navigates to D, and P goes Back to that entry. | A fetch from the recreated document | A |
+| The same as the previous case, but the opener tab is destroyed before Back. Keep BFCache enabled. | A fetch from the recreated document | A |
+| The same history case, but P's key is defaults. | A fetch from the recreated document | Defaults |
+| P's `about:blank?reload` document with key A reloads. | A fetch from the reloaded document | A |
+| P with key A commits `about:blank?restore`. Close the opener tab, shut down the browser, and restore the last session. | A fetch from the restored P | A's current settings |
+| After the session restore case, the restored P navigates itself to `about:blank`. | A fetch from the new document | A |
+| Repeat the session restore case with a P whose key is defaults. | A fetch from the restored P | Current defaults |
 
 ### Workers and WebSockets
 
@@ -343,7 +365,7 @@ rules.
 | A child request has no isolation info. | Rules use the outermost top-frame origin. Settings use the page's stored key if there is one. |
 | A `kSubFrame` or `kOther` request has isolation info that conflicts with the frame's stored key. | The stored key, including stored defaults |
 | A `kMainFrame` request has a non-opaque top-frame isolation origin and an outgoing frame token. | The isolation origin |
-| A `kMainFrame` request has an opaque top-frame isolation origin. The outgoing document has an inherited site key or no key. | Defaults |
+| A `kMainFrame` request has an opaque top-frame isolation origin. The outgoing document has a stored site key or no key. | Defaults |
 | A request with `kMainFrame` resource type has no isolation info. | The requesting document's key, or defaults without a frame |
 | A worker request omits request context. | The worker factory's context |
 | A worker request supplies request context. | The request context, not the factory's |
