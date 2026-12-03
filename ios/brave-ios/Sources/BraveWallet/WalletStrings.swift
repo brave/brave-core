@@ -299,13 +299,13 @@ extension Strings {
       comment:
         "The button title of the unlock wallet button. As in to enter a password and gain access to your wallet's assets."
     )
-    public static let restoreWalletButtonTitle = NSLocalizedString(
-      "wallet.restoreWalletButtonTitle",
+    public static let recoverWalletButtonTitle = NSLocalizedString(
+      "wallet.recoverWalletButtonTitle",
       tableName: "BraveWallet",
       bundle: .module,
-      value: "Restore",
+      value: "Recover",
       comment:
-        "The button title for showing the restore wallet screen. As in to use your recovery phrase to bring a wallet into Brave"
+        "The button title on the unlock screen for recovering access to an existing locked Brave Wallet."
     )
     public static let cryptoTitle = NSLocalizedString(
       "wallet.cryptoTitle",

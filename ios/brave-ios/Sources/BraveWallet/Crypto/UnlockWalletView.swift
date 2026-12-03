@@ -90,7 +90,7 @@ struct UnlockWalletView: View {
                 dismissAction: dismissAction
               )
             ) {
-              Text(Strings.Wallet.restoreWalletButtonTitle)
+              Text(Strings.Wallet.recoverWalletButtonTitle)
                 .fontWeight(.semibold)
                 .foregroundColor(Color(braveSystemName: .textInteractive))
                 .padding(.vertical, 10)
