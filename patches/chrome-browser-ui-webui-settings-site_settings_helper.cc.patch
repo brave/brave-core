@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/settings/site_settings_helper.cc b/chrome/browser/ui/webui/settings/site_settings_helper.cc
-index f8014a728ebcabdd212b4a89c125a509f59472dd..c5e55ea2dfd1067bba9ad3292e1ac547145e2eab 100644
+index 2e912c6eb4a7a9223d2bb8c9fbdd5cc50753b551..9c8d8e8371034c0eb84e58ff680f7e5acbd6871c 100644
 --- a/chrome/browser/ui/webui/settings/site_settings_helper.cc
 +++ b/chrome/browser/ui/webui/settings/site_settings_helper.cc
 @@ -255,6 +255,55 @@ constexpr auto kContentSettingsTypeGroupNames = std::to_array<

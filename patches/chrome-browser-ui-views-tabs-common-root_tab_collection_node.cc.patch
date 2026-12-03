@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
-index de8e433069e473e1666ad224c456e3dd6eb69409..c67dee134ff63fb23493747e2d289c4ef710a917 100644
+index 1430aa39724379f53756062f1d1f75dbad3e31f1..105b2cbb74f362744eb60aa50c307defb5b56fe2 100644
 --- a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
 +++ b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
 @@ -199,6 +199,8 @@ void RootTabCollectionNode::OnTabStripModelChanged(

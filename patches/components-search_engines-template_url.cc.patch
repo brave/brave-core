@@ -1,5 +1,5 @@
 diff --git a/components/search_engines/template_url.cc b/components/search_engines/template_url.cc
-index f3251b1317c3b1f2eb7432fd6f1e4dbfa5567c2f..9bbef3fe07b68a867b66d738cadd83f047dc16c1 100644
+index 62997218680ab423b8ad19ca2702c4d6b2458b39..1ab1dd38f9fc9430c777694f62148fde09f7f2f0 100644
 --- a/components/search_engines/template_url.cc
 +++ b/components/search_engines/template_url.cc
 @@ -924,6 +924,7 @@ bool TemplateURLRef::ParseParameter(size_t start,
