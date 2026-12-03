@@ -586,6 +586,10 @@ class ChromiumTabState: TabState, TabStateImpl {
     webView?.updateScripts()
   }
 
+  func isDomainBlockBypassed(for url: URL) -> Bool {
+    webView?.isDomainBlockBypassed(for: url) ?? false
+  }
+
   // MARK: - TabImpl
 
   var observers: OrderedSet<AnyTabObserver> = []
