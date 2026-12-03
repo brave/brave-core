@@ -189,8 +189,8 @@ BraveBrowserCommandController::BraveBrowserCommandController(
 
 BraveBrowserCommandController::~BraveBrowserCommandController() = default;
 
-void BraveBrowserCommandController::OnTabChangedAt(tabs::TabInterface* tab,
-                                                   TabChangeType change_type) {
+void BraveBrowserCommandController::OnTabChanged(tabs::TabHandle tab,
+                                                 TabChangeType change_type) {
   UpdateCommandEnabled(IDC_CLOSE_DUPLICATE_TABS,
                        brave::HasDuplicatesOfActiveTab(&*browser_));
   UpdateCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS,
