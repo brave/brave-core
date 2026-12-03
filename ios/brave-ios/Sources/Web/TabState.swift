@@ -272,6 +272,8 @@ public protocol TabState: AnyObject {
 
   // MARK: - Chromium specific
   func updateScripts()
+  /// Whether the user proceeded past the domain block interstitial for `url`'s site in this tab
+  func isDomainBlockBypassed(for url: URL) -> Bool
 }
 
 extension TabState {

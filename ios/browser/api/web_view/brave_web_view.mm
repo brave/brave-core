@@ -33,6 +33,8 @@
 #include "brave/ios/browser/brave_search/brave_search_make_default_tab_helper.h"
 #include "brave/ios/browser/brave_search/brave_search_make_default_tab_helper_bridge.h"
 #include "brave/ios/browser/brave_shields/cosmetic_filtering/cosmetic_filtering_tab_helper.h"
+#include "brave/ios/browser/brave_shields/domain_block/domain_block_error.h"
+#include "brave/ios/browser/brave_shields/domain_block/domain_block_tab_storage.h"
 #include "brave/ios/browser/brave_shields/element_picker/element_picker_javascript_feature.h"
 #include "brave/ios/browser/brave_shields/element_picker/element_picker_tab_helper.h"
 #include "brave/ios/browser/brave_shields/protection_stats_tab_helper.h"
@@ -816,6 +818,23 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
 - (void)forcePasteContents:(NSString*)contents {
   ForcePasteJavaScriptFeature::GetInstance()->ForcePaste(
       self.webState, base::SysNSStringToUTF8(contents));
+}
+
+@end
+
+@implementation BraveWebView (DomainBlock)
+
++ (NSError*)domainBlockError {
+  return brave_shields::CreateDomainBlockError();
+}
+
+- (BOOL)isDomainBlockBypassedForURL:(NSURL*)URL {
+  web::WebState* webState = self.webState;
+  if (!webState) {
+    return NO;
+  }
+  auto* storage = brave_shields::DomainBlockTabStorage::FromWebState(webState);
+  return storage && storage->IsDomainAllowed(net::GURLWithNSURL(URL));
 }
 
 @end

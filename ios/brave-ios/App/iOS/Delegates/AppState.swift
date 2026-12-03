@@ -240,7 +240,7 @@ public class AppState {
       (LegacyNTPHandler.path, LegacyNTPHandler()),
       (ReaderModeHandler.path, ReaderModeHandler()),
       (Web3DomainHandler.path, Web3DomainHandler()),
-      (BlockedDomainHandler.path, BlockedDomainHandler()),
+      (LegacyBlockedDomainHandler.path, LegacyBlockedDomainHandler()),
       (HTTPBlockedHandler.path, HTTPBlockedHandler()),
     ]
 
