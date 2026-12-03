@@ -15,10 +15,25 @@
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "url/gurl.h"
 
 // pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
+
+TEST(BraveAdsOrderExtractionPatternsUtilTest, BuildsSiteCandidatesForBareHost) {
+  // Act & Assert
+  EXPECT_EQ((std::vector<std::string>{"brave.com"}),
+           BuildSiteCandidates(GURL("https://brave.com/checkout")));
+}
+
+TEST(BraveAdsOrderExtractionPatternsUtilTest,
+     BuildsSiteCandidatesWalkingFromFullHostToRegistrableDomain) {
+  // Act & Assert
+  EXPECT_EQ((std::vector<std::string>{"a.b.brave.com", "b.brave.com",
+                                      "brave.com"}),
+           BuildSiteCandidates(GURL("https://a.b.brave.com/checkout")));
+}
 
 TEST(BraveAdsOrderExtractionPatternsUtilTest,
      ResolvesSiteForCandidatesPicksMostSpecificSiteOverriddenInEitherField) {

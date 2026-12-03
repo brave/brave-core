@@ -5,8 +5,10 @@
 
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_util.h"
 
+#include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -21,6 +23,8 @@
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_page_type.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_selector_info.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
+#include "brave/components/brave_ads/core/public/common/url/url_util.h"
+#include "url/gurl.h"
 
 namespace brave_ads {
 
@@ -161,6 +165,33 @@ std::optional<std::string> ResolveSiteForCandidates(
   }
 
   return std::nullopt;
+}
+
+std::vector<std::string> BuildSiteCandidates(const GURL& url) {
+  std::vector<std::string> site_candidates;
+
+  if (!url.has_host()) {
+    return site_candidates;
+  }
+
+  const std::string registrable_domain = GetRegistrableDomainOrHost(url);
+
+  // Most specific subdomain first, down to the registrable domain, so a
+  // setting configured for an intermediate subdomain is never skipped over.
+  std::string_view host = url.host();
+  while (host != registrable_domain) {
+    site_candidates.emplace_back(host);
+
+    const size_t dot_pos = host.find('.');
+    if (dot_pos == std::string_view::npos) {
+      return site_candidates;
+    }
+
+    host.remove_prefix(dot_pos + 1);
+  }
+
+  site_candidates.emplace_back(host);
+  return site_candidates;
 }
 
 mojom::OrderIdExtractionPatternsInfoPtr ToOrderIdExtractionPatterns(

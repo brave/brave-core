@@ -8,15 +8,22 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "base/containers/span.h"
 #include "base/types/optional_ref.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
 
+class GURL;
+
 namespace brave_ads {
 
 struct ComponentOrderIdExtractionPatternsInfo;
 struct ComponentOrderValueExtractionPatternsInfo;
+
+// Returns the most specific subdomain first, down to the registrable
+// domain, so every setting resolves against one consistent site list.
+std::vector<std::string> BuildSiteCandidates(const GURL& url);
 
 // Returns the most specific site, across `site_candidates`, configured with
 // an override in either component, or `std::nullopt` if none are. Chosen

@@ -31,7 +31,6 @@
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversions_util.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 #include "brave/components/brave_ads/core/public/ads_constants.h"
-#include "brave/components/brave_ads/core/public/common/url/url_util.h"
 #include "url/gurl.h"
 
 namespace brave_ads {
@@ -350,9 +349,8 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
   const OrderExtractionPatternsInfo& order_extraction_patterns =
       order_extraction_patterns_resource_.GetPatterns();
 
-  const GURL& url = redirect_chain.back();
-  const std::vector<std::string> site_candidates = {
-      std::string(url.host()), GetRegistrableDomainOrHost(url)};
+  const std::vector<std::string> site_candidates =
+      BuildSiteCandidates(redirect_chain.back());
 
   // With no value, tries every language in schema order; see
   // `MaybeGetOrderPatterns`.
