@@ -101,6 +101,8 @@ source_set("common") {
     "//chrome/common:constants",
     "//components/prefs",
     "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom:url_loader_base",
   ]
 }
 
