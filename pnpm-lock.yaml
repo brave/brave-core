@@ -61,8 +61,8 @@ importers:
         specifier: 0.40.6
         version: 0.40.6(react@19.2.7)(styled-components@6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
       '@brave/nala':
-        specifier: 5.0.0
-        version: 5.0.0(react@19.2.7)(svelte@5.57.1(@typescript-eslint/types@8.65.0))(tailwindcss@3.4.19(tsx@4.19.2))(typescript@5.9.3)
+        specifier: 6.0.0
+        version: 6.0.0(react@19.2.7)(svelte@5.57.1(@typescript-eslint/types@8.65.0))(tailwindcss@3.4.19(tsx@4.19.2))(typescript@5.9.3)
       '@brave/wallet-standard-brave':
         specifier: 0.0.16
         version: 0.0.16(bufferutil@4.1.0)(typescript@5.9.3)
@@ -720,8 +720,8 @@ packages:
       react: 19.2.7
       styled-components: 6.4.3
 
-  '@brave/nala@5.0.0':
-    resolution: {integrity: sha512-9si4YBngAdM7dFSZJD5jJ3/XTFrfAyl9jcf6h8HpckTj7DwVM08vD8W2nL4Bsr6NvMxajLvYuBiK95VuGzkCnw==}
+  '@brave/nala@6.0.0':
+    resolution: {integrity: sha512-vLv+612yI9KyAMOew8TX0E4L4L4VlgdrS2Przo5aq+8snngLj26igN4ASAT56zMbR00C9bzYHyrUC7Jw5JCIhQ==}
     hasBin: true
     peerDependencies:
       '@material/material-color-utilities': '>= 0.2.7'
@@ -8261,7 +8261,7 @@ snapshots:
       react: 19.2.7
       styled-components: 6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
 
-  '@brave/nala@5.0.0(react@19.2.7)(svelte@5.57.1(@typescript-eslint/types@8.65.0))(tailwindcss@3.4.19(tsx@4.19.2))(typescript@5.9.3)':
+  '@brave/nala@6.0.0(react@19.2.7)(svelte@5.57.1(@typescript-eslint/types@8.65.0))(tailwindcss@3.4.19(tsx@4.19.2))(typescript@5.9.3)':
     optionalDependencies:
       react: 19.2.7
       svelte: 5.57.1(@typescript-eslint/types@8.65.0)
