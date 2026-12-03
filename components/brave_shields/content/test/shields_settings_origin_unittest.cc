@@ -15,7 +15,7 @@ namespace {
 
 using ShieldsSettingsOriginTest = ChromeRenderViewHostTestHarness;
 
-TEST_F(ShieldsSettingsOriginTest, GetForFrameWithoutValueUsesCommittedOrigin) {
+TEST_F(ShieldsSettingsOriginTest, ForFrameWithoutValueUsesCommittedUrlOrigin) {
   // No Brave observer is attached to this WebContents.
   const GURL page("https://a.test/page");
   content::NavigationSimulator::NavigateAndCommitFromBrowser(web_contents(),
