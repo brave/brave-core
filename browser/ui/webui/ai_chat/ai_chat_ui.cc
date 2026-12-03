@@ -28,6 +28,7 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "brave/components/ai_chat/core/common/mojom/dictation.mojom.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/ai_chat/resources/grit/ai_chat_ui_generated_map.h"
 #include "brave/components/constants/webui_url_constants.h"
@@ -52,6 +53,7 @@
 #include "ui/webui/webui_util.h"
 
 #if !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/ui/webui/ai_chat/dictation_handler.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -243,6 +245,14 @@ void AIChatUI::BindInterface(
                                        ServiceAccessType::EXPLICIT_ACCESS));
   CHECK(history_ui_handler_);
 }
+
+#if !BUILDFLAG(IS_ANDROID)
+void AIChatUI::BindInterface(
+    mojo::PendingReceiver<ai_chat::mojom::DictationHandler> pending_receiver) {
+  dictation_handler_ = std::make_unique<ai_chat::DictationHandler>(
+      *profile_, std::move(pending_receiver));
+}
+#endif
 
 bool AIChatUIConfig::IsWebUIEnabled(content::BrowserContext* browser_context) {
   return ai_chat::IsAIChatEnabled(
