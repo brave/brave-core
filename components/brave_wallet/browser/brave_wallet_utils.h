@@ -156,6 +156,14 @@ std::string SPLTokenProgramToProgramID(mojom::SPLTokenProgram program);
 std::string GetAccountPermissionIdentifier(
     const mojom::AccountIdPtr& account_id);
 
+std::vector<std::string> GetAccountPermissionIdentifiers(
+    const std::vector<mojom::AccountIdPtr>& account_ids);
+
+// Returns the coin type shared by all `accounts`, or nullopt if `accounts` is
+// empty or contains accounts of different coin types.
+std::optional<mojom::CoinType> GetAccountsCoinType(
+    const std::vector<mojom::AccountIdPtr>& accounts);
+
 bool IsBraveWalletOrigin(const url::Origin& origin);
 
 std::optional<std::map<CardanoAddress, mojom::CardanoKeyIdPtr>>

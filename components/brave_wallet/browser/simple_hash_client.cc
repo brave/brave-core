@@ -297,9 +297,9 @@ void SimpleHashClient::FetchAllNFTsFromSimpleHash(
   auto internal_callback = base::BindOnce(
       &SimpleHashClient::OnFetchAllNFTsFromSimpleHash,
       weak_ptr_factory_.GetWeakPtr(), std::vector<mojom::BlockchainTokenPtr>(),
-      account_address, CloneVector(chain_ids), std::move(callback));
+      account_address, mojo::Clone(chain_ids), std::move(callback));
 
-  FetchNFTsFromSimpleHash(account_address, CloneVector(chain_ids), std::nullopt,
+  FetchNFTsFromSimpleHash(account_address, mojo::Clone(chain_ids), std::nullopt,
                           SpamFilter::kExclude, std::move(internal_callback));
 }
 
@@ -320,9 +320,9 @@ void SimpleHashClient::OnFetchAllNFTsFromSimpleHash(
     auto internal_callback = base::BindOnce(
         &SimpleHashClient::OnFetchAllNFTsFromSimpleHash,
         weak_ptr_factory_.GetWeakPtr(), std::move(nfts_so_far), account_address,
-        CloneVector(chain_ids), std::move(callback));
+        mojo::Clone(chain_ids), std::move(callback));
 
-    FetchNFTsFromSimpleHash(account_address, CloneVector(chain_ids),
+    FetchNFTsFromSimpleHash(account_address, mojo::Clone(chain_ids),
                             *next_cursor, SpamFilter::kExclude,
                             std::move(internal_callback));
     return;
