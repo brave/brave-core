@@ -91,8 +91,7 @@ class SharedPinnedTabService : public KeyedService,
       const TabStripModelChange& change,
       const TabStripSelectionChange& selection) override;
   void OnTabPinnedStateChanged(tabs::TabHandle handle) override;
-  void OnTabChangedAt(tabs::TabInterface* tab,
-                      TabChangeType change_type) override;
+  void OnTabChanged(tabs::TabHandle handle, TabChangeType change_type) override;
   void OnTabBlockedStateChanged(tabs::TabHandle handle) override;
   void OnTabAudioChanged(tabs::TabInterface* tab) override;
   void OnTabStripModelDestroyed(TabStripModel* tab_strip_model) override;
@@ -109,8 +108,11 @@ class SharedPinnedTabService : public KeyedService,
                     const TabStripModelChange::Remove* remove);
   void OnActiveTabChanged(TabStripModel* tab_strip_model);
 
+  // Mirrors a change of a shared pinned tab onto its copies in other windows.
+  void PropagateTabChange(tabs::TabInterface* tab, TabChangeType change_type);
+
   // Upstream reports needs-attention changes only through TabUIHelper, not
-  // through OnTabChangedAt(), so we subscribe to it for every tab.
+  // through OnTabChanged(), so we subscribe to it for every tab.
   void ObserveTabAttention(tabs::TabInterface* tab);
 
   void OnTabUnpinned(TabStripModel* tab_strip_model,
