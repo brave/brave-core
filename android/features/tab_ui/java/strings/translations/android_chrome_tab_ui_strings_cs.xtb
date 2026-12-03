@@ -4,7 +4,7 @@
 <translation id="1049697408958544531">{NUM_WEEKS,plural, =1{Vytvořeno před <ph name="NUM_WEEKS_ONE"/> týdnem}few{Vytvořeno před <ph name="NUM_WEEKS_MANY"/> týdny}many{Vytvořeno před <ph name="NUM_WEEKS_MANY"/> týdne}other{Vytvořeno před <ph name="NUM_WEEKS_MANY"/> týdny}}</translation>
 <translation id="1063300264396686489">Automaticky otevírat skupiny karet z jiných zařízení</translation>
 <translation id="1075622780330595106">Tento počet vašich karet v poslední době nebyl použit: <ph name="NUMBER_OF_TABS"/>. Chcete je zavřít?</translation>
-<translation id="1760197532822135980">Zobrazovat návrhy Chromu v jiných aplikacích</translation>
+<translation id="1760197532822135980">Zobrazovat návrhy Brave v jiných aplikacích</translation>
 <translation id="1092908249939127748">{NUM_MONTHS,plural, =1{Vytvořeno před <ph name="NUM_YEARS_ONE"/> rokem}few{Vytvořeno před <ph name="NUM_YEARS_MANY"/> lety}many{Vytvořeno před <ph name="NUM_YEARS_MANY"/> roku}other{Vytvořeno před <ph name="NUM_YEARS_MANY"/> lety}}</translation>
 <translation id="1137385688780024041">{DAY_COUNT,plural, =1{Neaktivní karty a skupiny se po 1 měsíci zavřou}few{Neaktivní karty a skupiny se po <ph name="MONTH_COUNT_MANY"/> měsících zavřou}many{Neaktivní karty a skupiny se po <ph name="MONTH_COUNT_MANY"/> měsíce zavřou}other{Neaktivní karty a skupiny se po <ph name="MONTH_COUNT_MANY"/> měsících zavřou}}</translation>
 <translation id="1173894706177603556">Přejmenovat</translation>
@@ -26,7 +26,6 @@
 <translation id="1657719826150349398">Přesunout kartu dolů</translation>
 <translation id="1670942869417022142">Ztlumený zvuk</translation>
 <translation id="1697284962337958118">Přidat do</translation>
-<translation id="1713541401465507417">Zavřít všechny karty a skupiny</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> skupina karet už není dostupná}few{<ph name="TAB_GROUPS_COUNT_MANY"/> skupiny karet už nejsou dostupné}many{<ph name="TAB_GROUPS_COUNT_MANY"/> skupiny karet už není dostupných}other{<ph name="TAB_GROUPS_COUNT_MANY"/> skupin karet už není dostupných}}</translation>
 <translation id="1759122978835002237">Posunout skupinu karet nahoru</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Další informace<ph name="END_LINK1"/></translation>
@@ -59,7 +58,6 @@
 <translation id="2539705006853443997">{TABS_COUNT,plural, =1{Sbalit <ph name="TABS_COUNT_ONE"/> kartu.}few{Sbalit skupinu karet se <ph name="TABS_COUNT_MANY"/> kartami.}many{Sbalit skupinu karet s <ph name="TABS_COUNT_MANY"/> karty.}other{Sbalit skupinu karet s <ph name="TABS_COUNT_MANY"/> kartami.}}</translation>
 <translation id="2569352796411618312">Tento počet vašich karet v poslední době nebyl použit: <ph name="NUMBER_OF_TABS"/>. Chcete je zavřít?</translation>
 <translation id="257674075312929031">Skupina</translation>
-<translation id="2628148780487543078">Zavřít také připnuté karty</translation>
 <translation id="2660792762186871190">{NUMBER_OF_TABS,plural, =1{Obnovit a otevřít skupinu karet s <ph name="TABS_COUNT_ONE"/> kartou, barva <ph name="COLOR_NAME"/>.}few{Obnovit a otevřít skupinu karet se <ph name="TABS_COUNT_MANY"/> kartami, barva <ph name="COLOR_NAME"/>.}many{Obnovit a otevřít skupinu karet s <ph name="TABS_COUNT_MANY"/> karty, barva <ph name="COLOR_NAME"/>.}other{Obnovit a otevřít skupinu karet s <ph name="TABS_COUNT_MANY"/> kartami, barva <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="2662028055331606429">Hodnocení: <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">Navštívit web</translation>
@@ -122,7 +120,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Přidat <ph name="TABS_COUNT_ONE"/> vybranou kartu do skupiny}few{Přidat <ph name="TABS_COUNT_MANY"/> vybrané karty do skupiny}many{Přidat <ph name="TABS_COUNT_MANY"/> vybrané karty do skupiny}other{Přidat <ph name="TABS_COUNT_MANY"/> vybraných karet do skupiny}}</translation>
 <translation id="4861611890274104875">Zavřít kartu.</translation>
 <translation id="4861953997778766866">Ve sdílených skupinách karet můžou všichni provádět změny</translation>
-<translation id="4870911314065352661">Zavřít všechny karty?</translation>
 <translation id="4871719318659334896">Zavřít skupinu</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Obnovit a otevřít skupinu karet <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_ONE"/> kartou, barva <ph name="COLOR_NAME"/>.}few{Obnovit a otevřít skupinu karet <ph name="TITLE_OF_GROUP"/> se <ph name="TABS_COUNT_MANY"/> kartami, barva <ph name="COLOR_NAME"/>.}many{Obnovit a otevřít skupinu karet <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_MANY"/> karty, barva <ph name="COLOR_NAME"/>.}other{Obnovit a otevřít skupinu karet <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_MANY"/> kartami, barva <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="4881695831933465202">Otevřít</translation>
@@ -147,7 +144,7 @@
 <translation id="5551694449008560081">{NUMBER_OF_TABS,plural, =1{Zavřít skupinu karet s <ph name="TABS_COUNT_ONE"/> kartou, barva <ph name="COLOR_NAME"/>.}few{Zavřít skupinu karet se <ph name="TABS_COUNT_MANY"/> kartami, barva <ph name="COLOR_NAME"/>.}many{Zavřít skupinu karet s <ph name="TABS_COUNT_MANY"/> karty, barva <ph name="COLOR_NAME"/>.}other{Zavřít skupinu karet s <ph name="TABS_COUNT_MANY"/> kartami, barva <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="5556417849629758491">Zobrazit informace o obchodu, možnost dostupná v horní části obrazovky</translation>
 <translation id="5627941783489838464">Žádné aktualizace karet</translation>
-<translation id="3225229609960545342">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> odkaz z Chromu}few{<ph name="TABS_COUNT_MANY"/> odkazy z Chromu}many{<ph name="TABS_COUNT_MANY"/> odkazu z Chromu}other{<ph name="TABS_COUNT_MANY"/> odkazů z Chromu}}</translation>
+<translation id="3225229609960545342">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> odkaz z Brave}few{<ph name="TABS_COUNT_MANY"/> odkazy z Brave}many{<ph name="TABS_COUNT_MANY"/> odkazu z Brave}other{<ph name="TABS_COUNT_MANY"/> odkazů z Brave}}</translation>
 <translation id="5740354908255726955">{TAB_COUNT,plural, =1{Přesunout kartu doleva}few{Přesunout karty doleva}many{Přesunout karty doleva}other{Přesunout karty doleva}}</translation>
 <translation id="5746204836956568669">Seskupit karty (<ph name="NUMBER_OF_TABS"/>) pro rychlejší práci?</translation>
 <translation id="5773295109010386583">Automaticky zavřít neaktivní položky</translation>
@@ -248,7 +245,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Vytvořeno před <ph name="NUM_MONTHS_ONE"/> měsícem}few{Vytvořeno před <ph name="NUM_MONTHS_MANY"/> měsíci}many{Vytvořeno před <ph name="NUM_MONTHS_MANY"/> měsíce}other{Vytvořeno před <ph name="NUM_MONTHS_MANY"/> měsíci}}</translation>
 <translation id="8813708480179818649">Odebrat kartu ze skupiny</translation>
 <translation id="8820741577754260431">Zobrazit pokles ceny na kartách</translation>
-<translation id="8887921976452567404">Zavřené karty a skupiny můžete znovu otevřít ze sekcí Nedávno použité karty a Skupiny karet.</translation>
 <translation id="8915916167043355778">Zavřít vše</translation>
 <translation id="9090098097337832354">Informace o této prodejně jsou zavřeny</translation>
 <translation id="9114502155681725011">Otevřít nabídku akcí pro skupinu karet <ph name="TITLE_OF_GROUP"/>, barva <ph name="COLOR_NAME"/></translation>
