@@ -30,7 +30,6 @@ namespace {
 
 constexpr auto kRequiredCreativeAdPropertyNames =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {kCreativeAdAdvertiserIdPropertyName, kCreativeAdCampaignIdPropertyName,
          kCreativeAdCreativeInstanceIdPropertyName,
          kCreativeAdCreativeSetIdPropertyName,
@@ -41,13 +40,11 @@ constexpr auto kRequiredCreativeAdPropertyNames =
 
 constexpr auto kRequiredCampaignConversionPropertyNames =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {kCampaignConversionObservationWindowPropertyName,
          kCampaignConversionUrlPatternPropertyName});
 
 constexpr auto kCampaignConversionPropertyNames =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {kCampaignConversionObservationWindowPropertyName,
          kCampaignConversionUrlPatternPropertyName});
 
