@@ -20,6 +20,7 @@
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
+#include "brave/browser/ui/views/toolbar/night_mode_button.h"
 #include "brave/browser/ui/views/toolbar/screenshot_button.h"
 #include "brave/browser/ui/views/toolbar/side_panel_button.h"
 #include "brave/browser/workspaces/features.h"
@@ -71,6 +72,9 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/test_utils.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
+#include "ui/events/event.h"
+#include "ui/views/test/button_test_api.h"
 #include "ui/views/view.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
@@ -676,6 +680,90 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
   // Hiding it again should also work.
   prefs->SetBoolean(kShowScreenshotButton, false);
   EXPECT_FALSE(screenshot_button()->GetVisible());
+}
+
+IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
+                       NightModeButtonCanBeToggledWithPref) {
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  NightModeButton* button = toolbar_view_->night_mode_button();
+  ASSERT_TRUE(button);
+
+  // By default, the button should be hidden.
+  EXPECT_FALSE(prefs->GetBoolean(kShowNightModeButton));
+  EXPECT_FALSE(button->GetVisible());
+
+  prefs->SetBoolean(kShowNightModeButton, true);
+  EXPECT_TRUE(button->GetVisible());
+
+  prefs->SetBoolean(kShowNightModeButton, false);
+  EXPECT_FALSE(button->GetVisible());
+}
+
+// Clicking the button turns Night Mode on if it's off, then turns it off and
+// on for the active tab's host, which the icon and tooltip follow.
+IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonTogglesSite) {
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  NightModeButton* button = toolbar_view_->night_mode_button();
+  ASSERT_TRUE(button);
+  prefs->SetBoolean(kShowNightModeButton, true);
+  prefs->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
+
+  // The initial tab isn't an http(s) page, so the button is disabled.
+  EXPECT_FALSE(button->GetEnabled());
+
+  embedded_test_server()->ServeFilesFromSourceDirectory("chrome/test/data");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/simple.html")));
+  EXPECT_TRUE(button->GetEnabled());
+  EXPECT_EQ(button->state_for_testing(), NightModeButton::State::kOff);
+  EXPECT_EQ(
+      button->GetTooltipText(),
+      l10n_util::GetStringUTF16(IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_TURN_ON));
+
+  auto click = [&] {
+    views::test::ButtonTestApi(button).NotifyClick(ui::MouseEvent(
+        ui::EventType::kMousePressed, gfx::PointF(), gfx::PointF(),
+        base::TimeTicks::Now(), ui::EF_LEFT_MOUSE_BUTTON, 0));
+  };
+
+  click();
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kWebKitForceDarkModeEnabled));
+  EXPECT_EQ(button->state_for_testing(),
+            NightModeButton::State::kActiveForSite);
+  EXPECT_EQ(button->GetTooltipText(),
+            l10n_util::GetStringUTF16(
+                IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_TURN_OFF_FOR_SITE));
+
+  click();
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kWebKitForceDarkModeEnabled));
+  EXPECT_EQ(button->state_for_testing(),
+            NightModeButton::State::kExcludedForSite);
+  EXPECT_EQ(button->GetTooltipText(),
+            l10n_util::GetStringUTF16(
+                IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_TURN_ON_FOR_SITE));
+
+  // A new tab on another page reflects that page's state. Night Mode never
+  // darkens WebUI.
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL("chrome://version"),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  EXPECT_FALSE(button->GetEnabled());
+  EXPECT_EQ(button->state_for_testing(),
+            NightModeButton::State::kNotApplicable);
+  EXPECT_EQ(button->GetTooltipText(),
+            l10n_util::GetStringUTF16(
+                IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_NOT_APPLICABLE));
+
+  browser()->tab_strip_model()->ActivateTabAt(0);
+  EXPECT_TRUE(button->GetEnabled());
+  EXPECT_EQ(button->state_for_testing(),
+            NightModeButton::State::kExcludedForSite);
+
+  click();
+  EXPECT_EQ(button->state_for_testing(),
+            NightModeButton::State::kActiveForSite);
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)

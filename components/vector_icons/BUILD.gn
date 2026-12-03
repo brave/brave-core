@@ -122,6 +122,8 @@ aggregate_vector_icons("brave_components_vector_icons") {
     "leo_smartphone_laptop.icon",
     "leo_spaces.icon",
     "leo_swap_horizontal.icon",
+    "leo_theme_dark.icon",
+    "leo_theme_light.icon",
     "leo_trash.icon",
     "leo_tune_small.icon",
     "leo_user_add.icon",

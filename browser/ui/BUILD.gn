@@ -855,7 +855,10 @@ source_set("ui") {
       ]
     }
 
-    deps += [ "//brave/browser/ui/views/toolbar:screenshot" ]
+    deps += [
+      "//brave/browser/ui/views/toolbar:night_mode",
+      "//brave/browser/ui/views/toolbar:screenshot",
+    ]
   }
 
   if (is_win || is_mac || is_linux) {

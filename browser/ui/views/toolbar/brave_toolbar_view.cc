@@ -29,6 +29,7 @@
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
+#include "brave/browser/ui/views/toolbar/night_mode_button.h"
 #include "brave/browser/ui/views/toolbar/side_panel_button.h"
 #include "brave/browser/ui/views/workspaces/workspaces_bubble_controller.h"
 #include "brave/browser/workspaces/features.h"
@@ -429,6 +430,16 @@ void BraveToolbarView::Init() {
     screenshot_button_->SetVisible(show_screenshot_button_.GetValue());
   }
 
+  night_mode_button_ =
+      AddChildViewAt(std::make_unique<NightModeButton>(browser()),
+                     *GetIndexOf(app_menu_button()) - 1);
+  SetBraveButtonFlexBehavior(night_mode_button_);
+  show_night_mode_button_.Init(
+      kShowNightModeButton, profile->GetPrefs(),
+      base::BindRepeating(&BraveToolbarView::OnShowNightModeButtonChanged,
+                          base::Unretained(this)));
+  night_mode_button_->SetVisible(show_night_mode_button_.GetValue());
+
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   if (brave_vpn::BraveVpnServiceFactory::GetForProfile(profile)) {
     brave_vpn_ = AddChildViewAt(std::make_unique<BraveVPNButton>(browser()),
@@ -488,6 +499,11 @@ void BraveToolbarView::OnShowScreenshotButtonChanged() {
   screenshot_button_->SetVisible(show_screenshot_button_.GetValue());
 }
 
+void BraveToolbarView::OnShowNightModeButtonChanged() {
+  CHECK(night_mode_button_);
+  night_mode_button_->SetVisible(show_night_mode_button_.GetValue());
+}
+
 void BraveToolbarView::OnLocationBarIsWideChanged() {
   DCHECK_EQ(DisplayMode::kNormal, display_mode_);
 
@@ -514,6 +530,11 @@ void BraveToolbarView::Update(content::WebContents* tab) {
 
   // Decide whether to show the bookmark button
   UpdateBookmarkVisibility();
+
+  // The active tab or its page may have changed.
+  if (night_mode_button_) {
+    night_mode_button_->UpdateState();
+  }
 
   // Remove avatar menu if only a single user profile exists.
   // Always show if private / tor / guest window, as an indicator.

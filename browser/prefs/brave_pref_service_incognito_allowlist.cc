@@ -38,6 +38,7 @@ base::span<const base::cstring_view> GetBravePersistentPrefNames() {
       brave_wallet::kShowWalletIconOnToolbar,
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
       kShowScreenshotButton,
+      kShowNightModeButton,
       prefs::kSidePanelHorizontalAlignment,
       kTabMuteIndicatorNotClickable,
       brave_tabs::kVerticalTabsExpandedWidth,
