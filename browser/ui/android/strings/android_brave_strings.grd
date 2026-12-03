@@ -1404,6 +1404,15 @@ Are you sure you want to do this?
       <message name="IDS_BRAVE_NTP_HIDE_WIDGET" desc="Menu item to hide the NTP top-sites widget entirely.">
         Hide widget
       </message>
+      <message name="IDS_BRAVE_NTP_REMOVE_NEW_TAB_PAGE_ADS" desc="Menu item in the long-press menu of a sponsored site tile on the new tab page. Turns off all new tab page ads, including sponsored background images.">
+        Remove new tab page ads
+      </message>
+      <message name="IDS_BRAVE_NTP_WHAT_ARE_SPONSORED_SITES" desc="Menu item in the long-press menu of a sponsored site tile on the new tab page. Opens a support article that explains sponsored sites.">
+        What are sponsored sites?
+      </message>
+      <message name="IDS_BRAVE_NTP_SPONSORED_SITE_TILE_CONTENT_DESCRIPTION" desc="Accessibility description of a sponsored site tile on the new tab page, read by screen readers. Combines the site title with the ad disclosure shown under it.">
+        <ph name="SITE_TITLE">%1$s<ex>Amazon</ex></ph>, <ph name="AD_DISCLOSURE">%2$s<ex>Sponsored</ex></ph>
+      </message>
       <message name="IDS_BRAVE_CONTEXTMENU_EDIT_FAVORITE" desc="Overrides IDS_CONTEXTMENU_EDIT_SHORTCUT: menu item to edit a pinned NTP tile, which Brave calls a 'favorite' rather than a 'shortcut'.">
         Edit favorite
       </message>

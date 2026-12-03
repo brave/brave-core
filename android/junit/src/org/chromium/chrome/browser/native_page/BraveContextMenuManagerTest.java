@@ -51,6 +51,7 @@ public class BraveContextMenuManagerTest {
     @Mock private TouchEnabledDelegate mTouchEnabledDelegate;
     @Mock private ContextMenuManager.Delegate mDelegate;
     @Mock private BraveNtpDelegate mBraveDelegate;
+    @Mock private BraveSponsoredSiteMenuDelegate mSponsoredSiteMenuDelegate;
 
     private BraveContextMenuManager mManager;
 
@@ -416,6 +417,44 @@ public class BraveContextMenuManagerTest {
 
         assertTrue(handled);
         verify(mDelegate).removeItem();
+    }
+
+    @Test
+    public void appendsSponsoredSiteItemsWithDividerBetweenThem() {
+        MVCListAdapter.ModelList menuModel = new MVCListAdapter.ModelList();
+
+        mManager.customizeMenuModel(menuModel, mSponsoredSiteMenuDelegate);
+
+        assertEquals(3, menuModel.size());
+        assertEquals(
+                BraveSponsoredSiteMenuDelegate.BRAVE_DISABLE_NEW_TAB_PAGE_ADS,
+                menuModel.get(0).model.get(ListMenuItemProperties.MENU_ITEM_ID));
+        assertEquals(ListItemType.DIVIDER, menuModel.get(1).type);
+        assertEquals(
+                BraveSponsoredSiteMenuDelegate.BRAVE_LEARN_ABOUT_SPONSORED_SITES,
+                menuModel.get(2).model.get(ListMenuItemProperties.MENU_ITEM_ID));
+    }
+
+    @Test
+    public void disablesNewTabPageAdsWhenRemoveNewTabPageAdsItemIsClicked() {
+        assertTrue(
+                mManager.handleMenuItemClick(
+                        BraveSponsoredSiteMenuDelegate.BRAVE_DISABLE_NEW_TAB_PAGE_ADS,
+                        mSponsoredSiteMenuDelegate));
+
+        verify(mSponsoredSiteMenuDelegate).disableNewTabPageAds();
+        verify(mSponsoredSiteMenuDelegate, never()).learnAboutSponsoredSites();
+    }
+
+    @Test
+    public void opensSponsoredSitesArticleWhenLearnMoreItemIsClicked() {
+        assertTrue(
+                mManager.handleMenuItemClick(
+                        BraveSponsoredSiteMenuDelegate.BRAVE_LEARN_ABOUT_SPONSORED_SITES,
+                        mSponsoredSiteMenuDelegate));
+
+        verify(mSponsoredSiteMenuDelegate).learnAboutSponsoredSites();
+        verify(mSponsoredSiteMenuDelegate, never()).disableNewTabPageAds();
     }
 
     private static MVCListAdapter.ListItem standardItem(@ContextMenuItemId int itemId) {

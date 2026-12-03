@@ -24,12 +24,17 @@ import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.url.GURL;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class NTPBackgroundImagesBridge {
     private long mNativeNTPBackgroundImagesBridge;
     private final ObserverList<NTPBackgroundImageServiceObserver> mObservers =
             new ObserverList<NTPBackgroundImageServiceObserver>();
+    private List<SponsoredSite> mSponsoredSites = Collections.emptyList();
+    private Set<GURL> mReplacedTopSites = Collections.emptySet();
 
     public abstract static class NTPBackgroundImageServiceObserver {
         public abstract void onUpdated();
@@ -95,6 +100,24 @@ public class NTPBackgroundImagesBridge {
         NTPBackgroundImagesBridgeJni.get()
                 .getSponsoredSites(
                         mNativeNTPBackgroundImagesBridge, NTPBackgroundImagesBridge.this, callback);
+    }
+
+    /**
+     * Caches the sponsored sites shown on the new tab page and the top sites they replaced, so
+     * tiles can be rendered without waiting for {@link #getSponsoredSites(Callback)}.
+     */
+    public void setSponsoredSites(List<SponsoredSite> sponsoredSites, Set<GURL> replacedTopSites) {
+        ThreadUtils.assertOnUiThread();
+        mSponsoredSites = Collections.unmodifiableList(new ArrayList<>(sponsoredSites));
+        mReplacedTopSites = Collections.unmodifiableSet(new HashSet<>(replacedTopSites));
+    }
+
+    public List<SponsoredSite> getCachedSponsoredSites() {
+        return mSponsoredSites;
+    }
+
+    public Set<GURL> getCachedReplacedTopSites() {
+        return mReplacedTopSites;
     }
 
     public void wallpaperLogoClicked(Wallpaper wallpaper) {

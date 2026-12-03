@@ -423,6 +423,7 @@ nala_icons = [
   "ic_face_sad.xml",
   "ic_grid04.xml",
   "ic_group_new_tab.xml",
+  "ic_help_outline.xml",
   "ic_history.xml",
   "ic_idea.xml",
   "ic_info_outline.xml",

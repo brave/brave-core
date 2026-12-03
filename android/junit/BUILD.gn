@@ -258,8 +258,12 @@ if (is_android) {
       "src/org/chromium/chrome/browser/ntp/BraveNtpAdapterNewTabTakeoverDisclosureTest.java",
       "src/org/chromium/chrome/browser/ntp/BraveNtpAdapterTopSitesToggleTest.java",
       "src/org/chromium/chrome/browser/ntp/BraveNtpTopSitesModeUnitTest.java",
+      "src/org/chromium/chrome/browser/ntp/BraveSponsoredSiteTilesTest.java",
       "src/org/chromium/chrome/browser/ntp/NewTabTakeoverDisclosureTooltipControllerTest.java",
       "src/org/chromium/chrome/browser/ntp/NewTabTakeoverSafeAreaReporterTest.java",
+      "src/org/chromium/chrome/browser/ntp/SponsoredSiteTileViewBinderTest.java",
+      "src/org/chromium/chrome/browser/ntp/SponsoredSiteTileViewTestUtil.java",
+      "src/org/chromium/chrome/browser/ntp/SponsoredSitesTopSitesUtilTest.java",
     ]
 
     deps = [
@@ -272,8 +276,11 @@ if (is_android) {
       "//chrome/android/junit:chrome_junit_tests_helper",
       "//chrome/browser/tab:java",
       "//chrome/browser/ui/messages/android:java",
+      "//components/browser_ui/widget/android:java",
+      "//components/prefs/android:java",
       "//components/user_prefs/android:java",
       "//content/public/android:content_java",
+      "//third_party/androidx:androidx_constraintlayout_constraintlayout_java",
       "//ui/android:ui_java",
     ]
   }
