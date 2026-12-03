@@ -12,16 +12,11 @@ public class BraveNtpCustomizationUtilsClassAdapter extends BraveClassVisitor {
             "org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils";
     static String sBraveNtpCustomizationUtilsClassName =
             "org/chromium/chrome/browser/ntp_customization/BraveNtpCustomizationUtils";
-    static String sMethodIsNtpThemeCustomizationEnabled = "isNtpThemeCustomizationEnabled";
     static String sMethodIsNtpThemeCustomizationEnabledByPolicy =
             "isNtpThemeCustomizationEnabledByPolicy";
 
     public BraveNtpCustomizationUtilsClassAdapter(ClassVisitor visitor) {
         super(visitor);
-        changeMethodOwner(
-                sNtpCustomizationUtilsClassName,
-                sMethodIsNtpThemeCustomizationEnabled,
-                sBraveNtpCustomizationUtilsClassName);
         changeMethodOwner(
                 sNtpCustomizationUtilsClassName,
                 sMethodIsNtpThemeCustomizationEnabledByPolicy,
