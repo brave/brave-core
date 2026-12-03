@@ -60,8 +60,7 @@ class BraveBrowserCommandController : public chrome::BrowserCommandController
 #endif
 
  protected:
-  void OnTabChangedAt(tabs::TabInterface* tab,
-                      TabChangeType change_type) override;
+  void OnTabChanged(tabs::TabHandle tab, TabChangeType change_type) override;
   void OnTabPinnedStateChanged(tabs::TabHandle tab) override;
   void OnTabAudioChanged(tabs::TabInterface* tab) override;
   void OnTabStripModelChanged(
