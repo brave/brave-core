@@ -31,7 +31,6 @@ source_set("brave_shields") {
     "//components/prefs",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
-    "//third_party/blink/public/common",
     "//ui/base/unowned_user_data",
     "//url",
   ]
@@ -66,7 +65,6 @@ source_set("brave_shields_impl") {
     "//chrome/browser/profiles",
     "//chrome/common:mojo_bindings",
     "//components/content_settings/core/browser:cookie_settings",
-    "//components/embedder_support:user_agent",
     "//components/favicon/content",
     "//components/prefs",
     "//components/proxy_config",
@@ -97,10 +95,8 @@ source_set("brave_shields_impl") {
       "//brave/browser/android:android_browser_process",
       "//brave/browser/brave_shields/android:jni_headers",
       "//brave/browser/ephemeral_storage",
-      "//brave/browser/extensions",
       "//brave/build/android:jni_headers",
       "//chrome/browser/android:tabs_public",
-      "//extensions/common",
     ]
   }
 }
