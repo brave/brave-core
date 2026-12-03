@@ -92,12 +92,12 @@ preference therefore changes filtering in tab 2; navigating tab 1 does not.
 Establish the key for tab 2's initial empty document at creation, before its
 first request is filtered.
 `DidOpenRequestedURL(new_contents, source_render_frame_host, ...)` identifies
-the opener frame; use its **outermost document's stored key**. Do not consult `window.opener`, save an
-opener RFH for later lookup, or assume `DidOpenRequestedURL` precedes every
-initial-document request. If a first request can precede that notification, its
-creation context must carry the same key. A late creation notification must
-never overwrite a different document that has already committed in tab 2. Copy
-an empty key as defaults too.
+the opener frame; use its **outermost document's stored key**. Do not consult
+`window.opener`, save an opener RFH for later lookup, or assume
+`DidOpenRequestedURL` precedes every initial-document request. If a first
+request can precede that notification, its creation context must carry the same
+key. A late creation notification must never overwrite a different document that
+has already committed in tab 2. Copy an empty key as defaults too.
 
 After tab 2's `about:blank` document with key A has loaded, apply these
 transitions:
@@ -230,7 +230,8 @@ successful unfiltered control so a failed request alone cannot pass the test.
   an unfiltered control, then issue the filtered request with A allowed and with
   A blocked. It must follow A in both cases, with defaults set oppositely.
 - **History:** Verify destruction of the original document, navigate tab 1's
-  main frame elsewhere, and observe filtering after Back restores the same entry.
+  main frame elsewhere, and observe filtering after Back restores the same
+  entry.
 - **Session restore:** With tab 2 at `about:blank`, close tab 1, shut down the
   browser, and restore the session. Verify that a request from restored tab 2
   follows the original site's current settings. Repeat when tab 2's key is
