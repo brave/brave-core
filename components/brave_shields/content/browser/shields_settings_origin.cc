@@ -8,6 +8,7 @@
 #include <memory>
 #include <string>
 
+#include "base/notreached.h"
 #include "base/supports_user_data.h"
 #include "components/sessions/content/content_serialized_navigation_driver.h"
 #include "components/sessions/content/extended_info_handler.h"
@@ -19,6 +20,8 @@
 #include "content/public/browser/navigation_handle_user_data.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "net/base/isolation_info.h"
+#include "services/network/public/cpp/resource_request.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -128,6 +131,27 @@ class ShieldsSettingsOrigin::SessionHandler
   }
 };
 
+// static
+bool ShieldsSettingsOrigin::UsesFactoryContext(
+    content::ContentBrowserClient::URLLoaderFactoryType type) {
+  using Type = content::ContentBrowserClient::URLLoaderFactoryType;
+  switch (type) {
+    case Type::kWorkerMainResource:
+    case Type::kWorkerSubResource:
+    case Type::kServiceWorkerScript:
+    case Type::kServiceWorkerSubResource:
+      return true;
+    case Type::kNavigation:
+    case Type::kDownload:
+    case Type::kDocumentSubResource:
+    case Type::kPrefetch:
+    case Type::kDevTools:
+    case Type::kEarlyHints:
+      return false;
+  }
+  NOTREACHED();
+}
+
 void ShieldsSettingsOrigin::RegisterSessionHandler() {
   sessions::ContentSerializedNavigationDriver::GetInstance()
       ->RegisterExtendedInfoHandler("brave_shields_settings_origin",
@@ -171,6 +195,72 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForNavigationHandle(
     return ShieldsSettingsOrigin();
   }
   return ForFrame(*initiator->GetOutermostMainFrame());
+}
+
+// static
+std::optional<ShieldsSettingsOrigin>
+ShieldsSettingsOrigin::ForEmbeddedDocumentFactory(
+    const content::GlobalRenderFrameHostToken& token,
+    content::ContentBrowserClient::URLLoaderFactoryType type) {
+  if (type == content::ContentBrowserClient::URLLoaderFactoryType::
+                  kDocumentSubResource) {
+    auto* frame = content::RenderFrameHost::FromFrameToken(token);
+    if (frame && frame != frame->GetOutermostMainFrame()) {
+      return ForFrame(*frame);
+    }
+  }
+  return std::nullopt;
+}
+
+// static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForRequest(
+    const network::ResourceRequest& request,
+    const content::GlobalRenderFrameHostToken& token,
+    std::optional<content::ContentBrowserClient::URLLoaderFactoryType>
+        factory_type,
+    base::optional_ref<const net::IsolationInfo> factory_info,
+    base::optional_ref<const ShieldsSettingsOrigin> document_key) {
+  const net::IsolationInfo* info = nullptr;
+  if (request.trusted_params) {
+    info = &request.trusted_params->isolation_info;
+  } else if (factory_type && UsesFactoryContext(*factory_type) &&
+             factory_info) {
+    info = &*factory_info;
+  }
+  const ShieldsSettingsOrigin top_frame_value =
+      info ? ForIsolationInfo(*info) : ShieldsSettingsOrigin();
+  // A main-frame request's token can still name the outgoing document. The
+  // resource type is not used: requests a service worker refetches keep
+  // kMainFrame.
+  if (info &&
+      info->request_type() == net::IsolationInfo::RequestType::kMainFrame) {
+    return top_frame_value;
+  }
+  if (document_key) {
+    return *document_key;
+  }
+  if (auto* frame = content::RenderFrameHost::FromFrameToken(token)) {
+    return ForFrame(*frame);
+  }
+  return top_frame_value;
+}
+
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForRedirect(
+    const network::ResourceRequest& request) const {
+  if (request.trusted_params &&
+      request.trusted_params->isolation_info.request_type() ==
+          net::IsolationInfo::RequestType::kMainFrame) {
+    return ForIsolationInfo(request.trusted_params->isolation_info);
+  }
+  return *this;
+}
+
+// static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForIsolationInfo(
+    const net::IsolationInfo& info) {
+  return info.top_frame_origin()
+             ? ShieldsSettingsOrigin(*info.top_frame_origin())
+             : ShieldsSettingsOrigin();
 }
 
 // static
