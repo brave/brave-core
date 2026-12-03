@@ -535,6 +535,20 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
         return item;
     }
 
+    @Override
+    protected MVCListAdapter.@Nullable ListItem maybeBuildRequestDesktopSiteListItem(
+            @Nullable Tab currentTab, boolean isNativePage, boolean showIcon) {
+        // The store always gets a desktop User-Agent so that it offers installs.
+        WebContents webContents = currentTab != null ? currentTab.getWebContents() : null;
+        GURL url = webContents != null ? webContents.getLastCommittedUrl() : null;
+        if (url != null
+                && ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+                && url.getOrigin().getSpec().equals(UrlConstants.CHROME_WEBSTORE_URL)) {
+            return null;
+        }
+        return super.maybeBuildRequestDesktopSiteListItem(currentTab, isNativePage, showIcon);
+    }
+
     private static boolean isMergeInstallPwaAndCreateShortcutEnabled() {
         return ChromeFeatureList.isEnabled(
                 BraveFeatureList.BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT);
