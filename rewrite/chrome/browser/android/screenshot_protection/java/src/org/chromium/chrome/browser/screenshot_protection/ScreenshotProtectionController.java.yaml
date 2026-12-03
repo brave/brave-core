@@ -7,7 +7,7 @@ substitutions:
   - description: |-
       Add Brave browser-lock import beneath the package declaration.
 
-      Needed by the two Browser Lock substitutions below.
+      Needed by the Browser Lock substitutions below.
     regex:
       re_pattern: '^(package [^;]+;\n)'
       re_flags: [MULTILINE]
@@ -43,3 +43,15 @@ substitutions:
       replace: |-
         \1boolean expectedSecureState =
         \1        isScreenshotBlocked() || BraveBrowserLockManager.shouldForceSecureWindow();
+  - description: |-
+      Block incognito screenshots by Brave's screenshot mode, instead of the
+      `IncognitoScreenshot` feature.
+
+      Part of Brave's Browser Lock feature. The feature is only read at
+      native init, so a mode the user just picked would otherwise apply only
+      after a relaunch. The mode itself starts from the feature's state.
+    regex:
+      re_pattern: |-
+        (boolean shouldBlockIncognito\(boolean isIncognito\) \{\s+return isIncognito && )!ChromeFeatureList\.sIncognitoScreenshot\.isEnabled\(\);
+      replace: |-
+        \1BraveBrowserLockManager.shouldSecureForIncognitoVisibility(true);
