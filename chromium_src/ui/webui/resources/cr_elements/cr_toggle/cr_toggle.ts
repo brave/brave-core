@@ -6,7 +6,7 @@
 import '//resources/brave/leo.bundle.js'
 
 import {CrLitElement, css} from '//resources/lit/v3_0/lit.rollup.js';
-import type {CSSResultGroup} from '//resources/lit/v3_0/lit.rollup.js';
+import type {CSSResultGroup, PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {getHtml} from './cr_toggle.html.js';
 
@@ -46,7 +46,8 @@ export class CrToggleElement extends CrLitElement {
   accessor checked: boolean = false;
   accessor disabled: boolean = false;
 
-  override firstUpdated(){
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties);
     this.addEventListener('click', e => {
       // Prevent |click| event from bubbling. It can cause parents of this
       // elements to erroneously re-toggle this control.
