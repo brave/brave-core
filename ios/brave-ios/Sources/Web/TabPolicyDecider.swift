@@ -101,15 +101,9 @@ class AnyTabPolicyDecider: TabPolicyDecider, Hashable, CustomDebugStringConverti
 public enum WebPolicyDecision: Equatable {
   case allow
   case cancel
-  /// Cancels the navigation and displays an interstitial in its place. Only
-  /// applies to request decisions; treated as `cancel` for responses.
-  case cancelAndDisplayInterstitial(WebInterstitial)
-}
-
-/// A Brave interstitial that can be displayed in place of a cancelled
-/// navigation.
-public enum WebInterstitial: Equatable {
-  case domainBlock
+  /// Cancels the navigation and displays an error page for `error` in its place. Only applies to
+  /// request decisions; treated as `cancel` for responses.
+  case cancelAndDisplayError(NSError)
 }
 
 /// The type of action triggering a navigation
