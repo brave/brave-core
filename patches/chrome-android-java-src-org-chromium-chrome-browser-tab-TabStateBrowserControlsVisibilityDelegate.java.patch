@@ -1,0 +1,22 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
+index d3c6b8d5de7d7f8c4822db629db36d50236dbb41..7d69d89b0a3aa90fcf64f2504d9a5107bc6b2da4 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
+@@ -22,6 +22,7 @@ import org.chromium.base.metrics.RecordHistogram;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+ import org.chromium.cc.input.BrowserControlsState;
++import org.chromium.chrome.browser.accessibility.BraveAccessibilityUtils;
+ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
+ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
+ import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProviderSupplier;
+@@ -270,7 +271,8 @@ public class TabStateBrowserControlsVisibilityDelegate extends BrowserControlsVi
+         }
+         // TODO(tedchoc): AccessibilityUtil and DeviceClassManager checks do not belong in Tab
+         //                logic.  They should be moved to application level checks.
+-        if (ChromeAccessibilityUtil.get().isAccessibilityEnabled()) {
++        if (ChromeAccessibilityUtil.get().isAccessibilityEnabled()
++                && BraveAccessibilityUtils.shouldLockToolbarForAccessibility()) {
+             enableHidingBrowserControls = false;
+             flags |= (1 << (int) LockReason.A11Y_ENABLED);
+         }
