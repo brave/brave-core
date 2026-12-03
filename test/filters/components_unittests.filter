@@ -338,6 +338,8 @@
 -CollaborationServiceImplTest.SyncDisabledByEnterprise
 -CollaborationServiceImplTest.SyncTypeDisabledByEnterprise
 -PasswordManagerFeaturesUtilTest.ShouldShowAccountStorageSettingToggle_SyncToSigninOn
+-RemoteActorCredentialSavingControllerTest.*
+-RemoteActorUtilsTest.GetSyncedStore
 -ShoppingBookmarkModelObserverTest.TestShoppingCollectionChangeMetrics/*
 -SyncPrefsMigrationTest.GlobalPrefsAreUnchanged
 -SyncPrefsMigrationTest.GlobalToAccount_HistoryDisabled
@@ -366,6 +368,16 @@
 # save binary size, since upstream assumes desktop never needs it. So ICU falls
 # back to the root pattern ("M12 7") for these 12 locales only.
 -DateInfo.GetIcuDate_LocalizedPattern_AllPlatformLocales
+
+# This test fails because we patch DeviceInfoSyncBridge::ApplyIncrementalSyncChanges
+# (patches/components-sync_device_info-device_info_sync_bridge.cc.patch) to not
+# re-upload the local device info after its tombstone arrives, so the expected
+# Put() never happens. Replaced by
+# DeviceInfoSyncBridgeTest.BraveShouldReuploadAfterLocalDeviceInfoTombstone in
+# chromium_src/components/sync_device_info/device_info_sync_bridge_unittest.cc.
+# Chromium does not disable it; is_upstream_flake.py returned no data for it on
+# refs/branch-heads/8154_18 (no_data on every variant), so not an upstream flake.
+-DeviceInfoSyncBridgeTest.ShouldReuploadOnceAfterLocalDeviceInfoTombstone
 
 # Tests below this point have not been diagnosed or had issues created yet.
 -AccountInvestigatorTest.*

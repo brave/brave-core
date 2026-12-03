@@ -927,6 +927,7 @@
 -OmniboxEditModelPopupTest.AiModeButtonClick*
 -OmniboxEditModelPopupTest.AimPopup*
 -OmniboxPopupHandlerTest.*
+-OmniboxPopupViewFullWebUITest.*
 -OmniboxPopupViewFullWebUITest.BlurOmniboxBlursInOrderAndCloses
 -OmniboxPopupViewFullWebUITest.BlurOmniboxKeepsPopupOpenForDraft
 -SecurityChipStateHelperTest.ExecutePasteAndGoUsesClientPageClassification

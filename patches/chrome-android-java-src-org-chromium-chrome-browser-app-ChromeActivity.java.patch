@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
-index f86cf7a03b8923663eea8a275ddc60133846c3fd..4a9e55e29e21b1c4de2880368672958907d4268e 100644
+index 9ff37ae370efb2f81abc4bb90f794564d9d291d2..ffe9de1252afbc95dba04fefb151d9cd069d9be7 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/ChromeActivity.java
 @@ -741,7 +741,7 @@ public abstract class ChromeActivity extends AsyncInitializationActivity
