@@ -104,6 +104,7 @@ export const WalletLogo = styled.div`
 
 export const CardStack = styled.div<{ $frozen?: boolean }>`
   --card-peek: 70px;
+  --autofill-peek: 48px;
   --card-hover-lift: 14px;
   --card-lift: 0px;
 
@@ -119,6 +120,12 @@ export const CardStack = styled.div<{ $frozen?: boolean }>`
 
   & > * + * {
     margin-top: calc(var(--card-peek) - var(--card-height, 220px));
+  }
+
+  /* The card after a saved card covers more of it, so only the summary
+     row stays visible. */
+  & > [data-compact='true'] + * {
+    margin-top: calc(var(--autofill-peek) - var(--card-height, 220px));
   }
 
   ${(p) =>
