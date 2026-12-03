@@ -6,11 +6,10 @@
 #include "brave/browser/ai_chat/ai_chat_notification_helper.h"
 
 #include <memory>
-#include <optional>
 #include <string>
 
-#include "base/memory/scoped_refptr.h"
 #include "base/strings/strcat.h"
+#include "brave/grit/brave_theme_resources.h"
 #include "chrome/browser/notifications/notification_display_service.h"
 #include "chrome/browser/notifications/notification_display_service_factory.h"
 #include "chrome/browser/notifications/notification_handler.h"
@@ -19,7 +18,6 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/image_model.h"
 #include "ui/message_center/public/cpp/notification.h"
-#include "ui/message_center/public/cpp/notification_delegate.h"
 #include "ui/message_center/public/cpp/notification_types.h"
 #include "ui/message_center/public/cpp/notifier_id.h"
 #include "url/gurl.h"
@@ -30,20 +28,6 @@ namespace {
 
 constexpr char kAIChatNotificationIdPrefix[] = "ai_chat.";
 constexpr char kAIChatNotifierId[] = "brave.ai_chat";
-
-// TODO(https://github.com/brave/brave-browser/issues/60355): Navigate to the
-// conversation on click.
-class AIChatNotificationClickDelegate
-    : public message_center::NotificationDelegate {
- public:
-  AIChatNotificationClickDelegate() = default;
-
-  void Click(const std::optional<int>& button_index,
-             const std::optional<std::u16string>& reply) override {}
-
- private:
-  ~AIChatNotificationClickDelegate() override = default;
-};
 
 std::string GetAIChatNotificationId(const std::string& conversation_uuid) {
   return base::StrCat({kAIChatNotificationIdPrefix, conversation_uuid});
@@ -82,12 +66,13 @@ void AIChatNotificationHelper::ShowCompletionNotification(
 
   auto notification = std::make_unique<message_center::Notification>(
       message_center::NOTIFICATION_TYPE_SIMPLE, notification_id, title, message,
-      ui::ImageModel(), std::u16string(), GURL(),
+      ui::ImageModel::FromResourceId(IDR_LEO_FAVICON_FULLHEIGHT_COLOR),
+      std::u16string(), GURL(),
       message_center::NotifierId(message_center::NotifierType::SYSTEM_COMPONENT,
                                  kAIChatNotifierId),
-      data, base::MakeRefCounted<AIChatNotificationClickDelegate>());
+      data, nullptr);
 
-  display_service->Display(NotificationHandler::Type::TRANSIENT, *notification,
+  display_service->Display(NotificationHandler::Type::AI_CHAT, *notification,
                            nullptr);
 }
 
@@ -98,7 +83,7 @@ void AIChatNotificationHelper::CloseCompletionNotification(
   if (!display_service) {
     return;
   }
-  display_service->Close(NotificationHandler::Type::TRANSIENT,
+  display_service->Close(NotificationHandler::Type::AI_CHAT,
                          GetAIChatNotificationId(conversation_uuid));
 }
 
