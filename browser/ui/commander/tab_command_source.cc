@@ -61,8 +61,12 @@ std::unique_ptr<CommandItem> ItemForTitle(const std::u16string& title,
 std::optional<tab_groups::TabGroupId> IneligibleGroupForSelected(
     TabStripModel* tab_strip_model) {
   std::optional<tab_groups::TabGroupId> excluded_group = std::nullopt;
-  for (tabs::TabInterface* tab :
+  for (tabs::TabHandle handle :
        tab_strip_model->selection_model().selected_tabs()) {
+    tabs::TabInterface* tab = handle.Get();
+    if (!tab) {
+      continue;
+    }
     if (auto group = tab->GetGroup(); group.has_value()) {
       if (!excluded_group.has_value()) {
         excluded_group = group;
