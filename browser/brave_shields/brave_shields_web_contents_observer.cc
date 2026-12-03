@@ -16,10 +16,12 @@
 #include "base/types/pass_key.h"
 #include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/components/brave_perf_predictor/browser/perf_predictor_tab_helper.h"
+#include "brave/components/brave_shields/content/browser/ad_block_popup_navigation_throttle.h"
 #include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
+#include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
 #include "brave/components/brave_shields/core/common/shields_settings.mojom.h"
 #include "brave/components/brave_user_agent/browser/brave_user_agent_exceptions.h"
@@ -296,6 +298,11 @@ void BraveShieldsWebContentsObserver::DidOpenRequestedURL(
   ShieldsSettingsOrigin::SetForNewWindow(
       base::PassKey<BraveShieldsWebContentsObserver>(), new_contents,
       source_render_frame_host);
+
+  if (base::FeatureList::IsEnabled(features::kBraveAdblockPopupBlocking)) {
+    AdBlockPopupNavigationThrottle::OnWindowOpened(new_contents,
+                                                   source_render_frame_host);
+  }
 }
 
 void BraveShieldsWebContentsObserver::ReadyToCommitNavigation(

@@ -5,6 +5,8 @@
 
 static_library("browser") {
   sources = [
+    "ad_block_popup_navigation_throttle.cc",
+    "ad_block_popup_navigation_throttle.h",
     "ad_block_pref_service.cc",
     "ad_block_pref_service.h",
     "ad_block_request_type_util.cc",
@@ -43,6 +45,7 @@ static_library("browser") {
     "//brave/components/p3a",
     "//brave/components/p3a_utils",
     "//brave/components/resources:static_resources_grit",
+    "//components/blocked_content",
     "//components/component_updater",
     "//components/content_settings/core/browser",
     "//components/content_settings/core/browser:cookie_settings",
