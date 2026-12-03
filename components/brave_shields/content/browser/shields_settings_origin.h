@@ -6,17 +6,34 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 #define BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 
+#include <optional>
+
+#include "base/types/optional_ref.h"
+#include "content/public/browser/content_browser_client.h"
 #include "url/gurl.h"
+
+namespace network {
+struct ResourceRequest;
+}  // namespace network
+
+namespace brave {
+class BraveRequestInfo;
+}
 
 namespace url {
 class Origin;
 }
 
 namespace content {
+struct GlobalRenderFrameHostToken;
 class NavigationHandle;
 class RenderFrameHost;
 class WebContents;
 }  // namespace content
+
+namespace net {
+class IsolationInfo;
+}
 
 namespace brave_shields {
 
@@ -27,8 +44,42 @@ class ShieldsSettingsOrigin {
   ShieldsSettingsOrigin() = default;
   static void RegisterSessionHandler();
 
+  // Worker factories can be created without a frame, and their requests do
+  // not always carry TrustedParams. Other factory types already get their
+  // context from the request or frame.
+  static bool UsesFactoryContext(
+      content::ContentBrowserClient::URLLoaderFactoryType type);
+
   // Returns the key of the outermost page that contains `frame`.
   static ShieldsSettingsOrigin ForFrame(content::RenderFrameHost& frame);
+
+  // An about:blank popup can retain its opening subframe's factory after
+  // the subframe goes away. Copy the key while its outermost document exists.
+  static std::optional<ShieldsSettingsOrigin> ForEmbeddedDocumentFactory(
+      const content::GlobalRenderFrameHostToken& token,
+      content::ContentBrowserClient::URLLoaderFactoryType type);
+
+  // Returns the key for a network request before its first Shields lookup.
+  // The request's trusted `IsolationInfo` is used, or `factory_info` for a
+  // worker request without one when `factory_type` allows it. A main-frame
+  // navigation, identified only by that isolation request type, uses its
+  // top-frame origin. Any other request uses `document_key` when given, then
+  // the outermost page of the frame named by `token`. A frameless request
+  // uses the isolation top-frame origin. Missing or opaque origins select
+  // the profile defaults.
+  static ShieldsSettingsOrigin ForRequest(
+      const network::ResourceRequest& request,
+      const content::GlobalRenderFrameHostToken& token,
+      std::optional<content::ContentBrowserClient::URLLoaderFactoryType>
+          factory_type = std::nullopt,
+      base::optional_ref<const net::IsolationInfo> factory_info = std::nullopt,
+      base::optional_ref<const ShieldsSettingsOrigin> document_key =
+          std::nullopt);
+
+  // Subresources still belong to the original document after a redirect.
+  // A main-frame redirect carries the next destination's isolation info.
+  ShieldsSettingsOrigin ForRedirect(
+      const network::ResourceRequest& request) const;
 
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
   // means the profile defaults apply.
@@ -38,11 +89,17 @@ class ShieldsSettingsOrigin {
   // Saves each document's key in its NavigationEntry's session data and
   // restores it, so session restore after a browser restart keeps the key.
   class SessionHandler;
+  // Builds the key for each request from the request and its document.
+  friend class brave::BraveRequestInfo;
   // The observer calls the lifecycle hooks below. Nothing else may write the
   // stored keys.
   friend class BraveShieldsWebContentsObserver;
 
   explicit ShieldsSettingsOrigin(const url::Origin& origin);
+
+  // Returns the key for the isolation info's top-frame origin, or the profile
+  // defaults when it is missing or opaque.
+  static ShieldsSettingsOrigin ForIsolationInfo(const net::IsolationInfo& info);
 
   // Returns the key of the outermost main-frame document of the frame that
   // started `handle`, or the profile defaults when no frame started it. A
