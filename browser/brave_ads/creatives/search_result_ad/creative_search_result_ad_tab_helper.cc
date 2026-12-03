@@ -21,6 +21,7 @@
 #include "brave/components/brave_ads/content/browser/creatives/search_result_ad/creative_search_result_ad_url_placement_id_extractor.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
@@ -112,6 +113,13 @@ void CreativeSearchResultAdTabHelper::
 void CreativeSearchResultAdTabHelper::MaybeCreateCreativeSearchResultAdHandler(
     content::NavigationHandle* const navigation_handle) {
   CHECK(navigation_handle);
+
+  if (!GetPrefs()->GetBoolean(prefs::kSponsoredEnabled)) {
+    // Extracting JSON-LD web page entities is wasted when Sponsored Ads is
+    // disabled, since a search result ad can never show here.
+    creative_search_result_ad_handler_.reset();
+    return;
+  }
 
   // Do not trigger ad viewed events if the user navigates back or forward.
   const bool should_trigger_creative_ad_viewed_events =

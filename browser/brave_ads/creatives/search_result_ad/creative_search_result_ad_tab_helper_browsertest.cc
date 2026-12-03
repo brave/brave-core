@@ -17,6 +17,7 @@
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
 #include "brave/components/brave_ads/core/browser/service/test/ads_service_mock.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ssl/cert_verifier_browser_test.h"
@@ -263,6 +264,21 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
 
   const GURL url =
       GetURL(kAllowedDomain, "/brave_ads/invalid_creative_search_result_ad");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  content::WebContents* web_contents =
+      chrome_test_utils::GetActiveWebContents(this);
+  EXPECT_EQ(url, web_contents->GetVisibleURL());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsCreativeSearchResultAdTabHelperTest,
+    DoesNotTriggerSearchResultAdEventWhenSponsoredAdsDisabled) {
+  ScopedTestingAdsServiceSetter scoped_setter(&ads_service());
+  GetPrefs()->SetBoolean(prefs::kSponsoredEnabled, false);
+
+  EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent).Times(0);
+
+  const GURL url = GetSearchResultUrl();
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   content::WebContents* web_contents =
       chrome_test_utils::GetActiveWebContents(this);
