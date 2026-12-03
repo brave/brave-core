@@ -275,9 +275,10 @@ void BraveShieldsWebContentsObserver::RegisterProfilePrefs(
   registry->RegisterUint64Pref(prefs::kFingerprintingBlocked, 0);
 }
 
-#if BUILDFLAG(IS_ANDROID)
 void BraveShieldsWebContentsObserver::DidStartNavigation(
     NavigationHandle* navigation_handle) {
+  ShieldsSettingsOrigin::OnNavigationStarted(navigation_handle);
+#if BUILDFLAG(IS_ANDROID)
   if (!navigation_handle->IsInOutermostMainFrame()) {
     return;
   }
@@ -307,8 +308,8 @@ void BraveShieldsWebContentsObserver::DidStartNavigation(
   web_contents()->SetUserAgentOverride(ua_override,
                                        /*override_in_new_tabs=*/false);
   navigation_handle->SetIsOverridingUserAgent(true);
-}
 #endif  // BUILDFLAG(IS_ANDROID)
+}
 
 void BraveShieldsWebContentsObserver::DidFinishNavigation(
     NavigationHandle* navigation_handle) {

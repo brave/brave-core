@@ -73,10 +73,8 @@ class BraveShieldsWebContentsObserver
 
  protected:
   // content::WebContentsObserver overrides.
-#if BUILDFLAG(IS_ANDROID)
   void DidStartNavigation(
       content::NavigationHandle* navigation_handle) override;
-#endif
   void ReadyToCommitNavigation(
       content::NavigationHandle* navigation_handle) override;
   void DidFinishNavigation(
