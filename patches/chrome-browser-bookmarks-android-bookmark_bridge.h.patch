@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.h b/chrome/browser/bookmarks/android/bookmark_bridge.h
-index 7b7395043de2a9833ed66505f268b7428edeac74..941bbcd1b5fab16e60d9c47dda1d9e7ed01fc51f 100644
+index 4aef16fe95b0168ccc950efbf17d527b39b4b5da..b52acd04fc445fba7083c9fcb1c1694946d5747d 100644
 --- a/chrome/browser/bookmarks/android/bookmark_bridge.h
 +++ b/chrome/browser/bookmarks/android/bookmark_bridge.h
 @@ -18,6 +18,7 @@
@@ -24,7 +24,7 @@ index 7b7395043de2a9833ed66505f268b7428edeac74..941bbcd1b5fab16e60d9c47dda1d9e7e
  class BookmarkBridgeTest;
  
  // Values for a bitmask used to refer to a collection of bookmark nodes.
-@@ -278,6 +284,21 @@ class BookmarkBridge : public ProfileObserver,
+@@ -292,6 +298,21 @@ class BookmarkBridge : public ProfileObserver,
    reading_list::ReadingListManager*
    GetAccountReadingListManagerIfAvailableForTesting();
  

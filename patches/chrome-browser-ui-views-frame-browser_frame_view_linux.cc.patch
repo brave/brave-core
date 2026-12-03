@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
-index 474b8356afdbaf6bc5b059820893b8504751a90d..32afe2eb1320ee4daaed9062c912a699898e0f83 100644
+index 5c6d0b58dc3600e4424e4764aee7c69f67eefc81..88e5fa478219c31b709755e8138aaf6579a8a13f 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
-@@ -32,7 +32,7 @@ BrowserFrameViewLinux::BrowserFrameViewLinux(
+@@ -35,7 +35,7 @@ BrowserFrameViewLinux::BrowserFrameViewLinux(
      BrowserWidget* widget,
      BrowserView* browser_view,
      BrowserFrameViewLayoutLinux* layout)
@@ -11,7 +11,7 @@ index 474b8356afdbaf6bc5b059820893b8504751a90d..32afe2eb1320ee4daaed9062c912a699
    layout->set_view(this);
    if (auto* linux_ui = ui::LinuxUi::instance()) {
      window_button_order_observation_.Observe(linux_ui);
-@@ -114,7 +114,7 @@ void BrowserFrameViewLinux::OnWindowButtonOrderingChange() {
+@@ -117,7 +117,7 @@ void BrowserFrameViewLinux::OnWindowButtonOrderingChange() {
  }
  
  int BrowserFrameViewLinux::NonClientHitTest(const gfx::Point& point) {

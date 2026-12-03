@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 4f0860f6bfbc425374b275b7619b593863b55445..47286598c2c3f819d96026945e5946ad24760524 100644
+index 9d29638d02116480699362140d96b3a911f6401a..40ebe63d8a055805c24323f77f495b4f43501e50 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -412,7 +412,7 @@ content::WebContents* DuplicateTabAt(BrowserWindowInterface* browser,
+@@ -411,7 +411,7 @@ content::WebContents* DuplicateTabAt(BrowserWindowInterface* browser,
      int add_types = AddTabTypes::ADD_ACTIVE | AddTabTypes::ADD_INHERIT_OPENER |
                      (pinned ? AddTabTypes::ADD_PINNED : 0);
      const auto old_group = tab_strip_model->GetTabGroupForTab(index);
@@ -11,7 +11,7 @@ index 4f0860f6bfbc425374b275b7619b593863b55445..47286598c2c3f819d96026945e5946ad
                                           add_types, old_group);
    } else {
      CreateAndShowNewWindowWithContents(std::move(contents_dupe), browser);
-@@ -544,7 +544,12 @@ void MoveTabsToWindowImpl(
+@@ -543,7 +543,12 @@ void MoveTabsToWindowImpl(
      } else if (auto collection =
                     std::get_if<std::unique_ptr<DetachedTabCollection>>(
                         &tab_or_collection)) {
@@ -25,7 +25,7 @@ index 4f0860f6bfbc425374b275b7619b593863b55445..47286598c2c3f819d96026945e5946ad
                collection->get()->collection_)) {
          // Groups cannot nest, and flattening a whole group here would bypass
          // saved-group deletion confirmation. Append this and later tabs to keep
-@@ -783,6 +788,11 @@ void ReloadInternal(BrowserWindowInterface* browser,
+@@ -782,6 +787,11 @@ void ReloadInternal(BrowserWindowInterface* browser,
    bool multiple_ui_tabs_selected =
        active_tab && tab_strip_model->selection_model().size() >
                          (active_tab->IsSplit() ? 2 : 1);
@@ -37,7 +37,7 @@ index 4f0860f6bfbc425374b275b7619b593863b55445..47286598c2c3f819d96026945e5946ad
  
    if (multiple_ui_tabs_selected) {
      // Reloading a tab may change the selection (see crbug.com/339061099), so
-@@ -1219,6 +1229,7 @@ void Reload(BrowserWindowInterface* browser,
+@@ -1218,6 +1228,7 @@ void Reload(BrowserWindowInterface* browser,
  
  void ReloadBypassingCache(BrowserWindowInterface* browser,
                            ui::mojom::WindowOpenDisposition disposition) {
@@ -45,7 +45,7 @@ index 4f0860f6bfbc425374b275b7619b593863b55445..47286598c2c3f819d96026945e5946ad
    base::RecordAction(UserMetricsAction("ReloadBypassingCache"));
    ReloadInternal(browser, disposition, true);
  }
-@@ -1529,7 +1540,9 @@ void CloseTab(BrowserWindowInterface* browser) {
+@@ -1528,7 +1539,9 @@ void CloseTab(BrowserWindowInterface* browser) {
        active_tab->IsSplit() &&
        browser->GetTabStripModel()->selection_model().size() == 2;
  
@@ -56,7 +56,7 @@ index 4f0860f6bfbc425374b275b7619b593863b55445..47286598c2c3f819d96026945e5946ad
      RecordTabCloseCount(1);
      active_tab->GetContents()->Close();
      return;
-@@ -1549,6 +1562,7 @@ void CloseTab(BrowserWindowInterface* browser) {
+@@ -1548,6 +1561,7 @@ void CloseTab(BrowserWindowInterface* browser) {
  #endif
  
    ToastController* toast_controller = ToastController::From(browser);
@@ -64,7 +64,7 @@ index 4f0860f6bfbc425374b275b7619b593863b55445..47286598c2c3f819d96026945e5946ad
    if (!toast_controller) {
      CloseSelectedTabAndRecordTabCountMetric(browser);
      return;
-@@ -1861,6 +1875,7 @@ void GroupTab(BrowserWindowInterface* browser) {
+@@ -1860,6 +1874,7 @@ void GroupTab(BrowserWindowInterface* browser) {
  void NewSplitTab(BrowserWindowInterface* browser,
                   split_tabs::SplitTabLayout layout,
                   split_tabs::SplitTabCreatedSource source) {
@@ -72,7 +72,7 @@ index 4f0860f6bfbc425374b275b7619b593863b55445..47286598c2c3f819d96026945e5946ad
    TabStripModel* const tab_strip_model = browser->GetTabStripModel();
    const int active_index = tab_strip_model->active_index();
    // In Incognito or Enterprise Isolated modes, we can't show the regular Split
-@@ -1868,8 +1883,14 @@ void NewSplitTab(BrowserWindowInterface* browser,
+@@ -1867,8 +1882,14 @@ void NewSplitTab(BrowserWindowInterface* browser,
    const GURL new_tab_url =
        !browser->GetProfile()->IsPrimaryOTRProfileWithRegularParent() &&
                tab_strip_model->count() > 1

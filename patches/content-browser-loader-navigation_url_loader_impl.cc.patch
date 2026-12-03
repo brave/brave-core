@@ -1,8 +1,8 @@
 diff --git a/content/browser/loader/navigation_url_loader_impl.cc b/content/browser/loader/navigation_url_loader_impl.cc
-index 7d79122650cdf7334fcabf497c661ef19d5a591c..8e31f04aa11e93df17bc30dba7ba4ba67c2c4d12 100644
+index 1110b9199a818b9df30df540026817e538b8e750..fe3a3e5861a4e7709f3b9b88b220dece3521565f 100644
 --- a/content/browser/loader/navigation_url_loader_impl.cc
 +++ b/content/browser/loader/navigation_url_loader_impl.cc
-@@ -701,7 +701,9 @@ void NavigationURLLoaderImpl::Start() {
+@@ -700,7 +700,9 @@ void NavigationURLLoaderImpl::Start() {
      // or be intercepted, so we just let it go here.
      std::string scheme = request_info_->common_params->url.GetScheme();
      if (std::ranges::contains(URLDataManagerBackend::GetWebUISchemes(),
@@ -13,7 +13,7 @@ index 7d79122650cdf7334fcabf497c661ef19d5a591c..8e31f04aa11e93df17bc30dba7ba4ba6
        FrameTreeNode* frame_tree_node =
            FrameTreeNode::GloballyFindByID(frame_tree_node_id_);
        CHECK(frame_tree_node);
-@@ -2280,6 +2282,13 @@ NavigationURLLoaderImpl::CreateTerminalNonNetworkLoaderFactory(
+@@ -2283,6 +2285,13 @@ NavigationURLLoaderImpl::CreateTerminalNonNetworkLoaderFactory(
      return factory_from_client;
    }
  

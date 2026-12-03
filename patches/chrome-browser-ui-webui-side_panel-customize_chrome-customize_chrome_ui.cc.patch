@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
-index 42199872db28be3f14ba48e8513d5da8e0db3964..1acab4ed2d5ffac69f4c1262c47bfe73ab854a13 100644
+index a3911a687b59ee3cfd93d4e959080785a2c05ab0..385390a794ead8f34d30388590dcc8d260cacb99 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
 @@ -91,6 +91,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
@@ -28,7 +28,7 @@ index 42199872db28be3f14ba48e8513d5da8e0db3964..1acab4ed2d5ffac69f4c1262c47bfe73
    bool show_device_theme_toggle = true;
  #elif BUILDFLAG(IS_ANDROID)
    std::optional<SkColor> os_user_color =
-@@ -384,6 +385,8 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -391,6 +392,8 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
                  CustomizeChromeUI::kChromeThemeCollectionElementId,
                  CustomizeChromeUI::kChromeThemeElementId,
                  CustomizeChromeUI::kChromeThemeBackElementId});
@@ -37,7 +37,7 @@ index 42199872db28be3f14ba48e8513d5da8e0db3964..1acab4ed2d5ffac69f4c1262c47bfe73
  }
  
  CustomizeChromeUI::~CustomizeChromeUI() = default;
-@@ -486,6 +489,7 @@ void CustomizeChromeUI::CreatePageHandler(
+@@ -493,6 +496,7 @@ void CustomizeChromeUI::CreatePageHandler(
      mojo::PendingRemote<side_panel::mojom::CustomizeChromePage> pending_page,
      mojo::PendingReceiver<side_panel::mojom::CustomizeChromePageHandler>
          pending_page_handler) {
@@ -45,7 +45,7 @@ index 42199872db28be3f14ba48e8513d5da8e0db3964..1acab4ed2d5ffac69f4c1262c47bfe73
    CHECK(pending_page.is_valid(), base::NotFatalUntil::M162);
    customize_chrome_page_handler_ = std::make_unique<CustomizeChromePageHandler>(
        std::move(pending_page_handler), std::move(pending_page),
-@@ -503,6 +507,10 @@ void CustomizeChromeUI::CreatePageHandler(
+@@ -510,6 +514,10 @@ void CustomizeChromeUI::CreatePageHandler(
          is_theme_editable_.value());
      is_theme_editable_.reset();
    }

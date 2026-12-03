@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/settings/people_handler.cc b/chrome/browser/ui/webui/settings/people_handler.cc
-index 298cf85d96acc34f47a1994fc55777cb3f36ef24..f1f69e37e0b390768f793e1d590926eb6d44c512 100644
+index d5dacd3333aafaef51a9443aea9632436086367b..113e4710a12711c6a87399dd80f225bc859645b0 100644
 --- a/chrome/browser/ui/webui/settings/people_handler.cc
 +++ b/chrome/browser/ui/webui/settings/people_handler.cc
-@@ -1150,6 +1150,7 @@ void PeopleHandler::OnSyncShutdown(syncer::SyncService* sync_service) {
+@@ -1152,6 +1152,7 @@ void PeopleHandler::OnSyncShutdown(syncer::SyncService* sync_service) {
  
  void PeopleHandler::BeforeUnloadDialogCancelled() {
    // The before unload dialog is only shown during the first sync setup.
@@ -10,7 +10,7 @@ index 298cf85d96acc34f47a1994fc55777cb3f36ef24..f1f69e37e0b390768f793e1d590926eb
    CHECK(IdentityManagerFactory::GetForProfile(profile_)->HasPrimaryAccount(
              signin::ConsentLevel::kSync),
          base::NotFatalUntil::M162);
-@@ -1202,6 +1203,7 @@ base::DictValue PeopleHandler::GetSyncStatusDictionary() const {
+@@ -1204,6 +1205,7 @@ base::DictValue PeopleHandler::GetSyncStatusDictionary() const {
            !service->GetUserSettings()->IsInitialSyncFeatureSetupComplete() &&
            identity_manager->HasPrimaryAccount(signin::ConsentLevel::kSync));
  
@@ -18,7 +18,7 @@ index 298cf85d96acc34f47a1994fc55777cb3f36ef24..f1f69e37e0b390768f793e1d590926eb
    SyncStatusLabels status_labels = GetSyncStatusLabelsForSettings(
        SyncServiceFactory::GetForProfile(profile_));
  
-@@ -1406,6 +1408,7 @@ void PeopleHandler::MaybeMarkSyncConfiguring() {
+@@ -1408,6 +1410,7 @@ void PeopleHandler::MaybeMarkSyncConfiguring() {
  }
  
  bool PeopleHandler::IsProfileAuthNeededOrHasErrors() {

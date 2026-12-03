@@ -1,5 +1,5 @@
 diff --git a/components/critical_actions/core/browser/features.cc b/components/critical_actions/core/browser/features.cc
-index 8ac293712cd92eb35725e87a3e9034ab2ca89abb..5853c66b4ccfa5eb086972adbf44b748749e7bc7 100644
+index a28edd9255d487d5a28fece339e324e94f5caeb3..2e03b4224537bcdaa555544711cae8eb5f6b0bb9 100644
 --- a/components/critical_actions/core/browser/features.cc
 +++ b/components/critical_actions/core/browser/features.cc
 @@ -8,7 +8,7 @@

@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink/renderer/core/dom/document.cc
-index 438d5c2a6f2c7dd63f22ff7cfba273437e87126d..3dcb6cf6184908c80d21a30ef7bd284edacc42b7 100644
+index efb8df4a464e5d4bfa2144e8b05a1d9927a45159..995d12200fc2cc60bb1b458564609940879ddecd 100644
 --- a/third_party/blink/renderer/core/dom/document.cc
 +++ b/third_party/blink/renderer/core/dom/document.cc
-@@ -7821,6 +7821,7 @@ KURL Document::CompleteURLWithOverride(
+@@ -7824,6 +7824,7 @@ KURL Document::CompleteURLWithOverride(
    if (result.IsEmpty()) {
      result = Encoding().IsValid() ? KURL(base_url_override, url, Encoding())
                                    : KURL(base_url_override, url);
@@ -10,7 +10,7 @@ index 438d5c2a6f2c7dd63f22ff7cfba273437e87126d..3dcb6cf6184908c80d21a30ef7bd284e
      url_cache_.Put(base_url_override, url, result);
    }
    // If the conditions are met for
-@@ -9950,6 +9951,9 @@ void Document::ExecuteJavaScriptUrls() {
+@@ -9953,6 +9954,9 @@ void Document::ExecuteJavaScriptUrls() {
  void Document::ProcessJavaScriptUrl(const KURL& url,
                                      const DOMWrapperWorld* world,
                                      ExecutionContext* initiator_context) {

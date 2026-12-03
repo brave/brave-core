@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/profile_resetter/brandcode_config_fetcher.cc b/chrome/browser/profile_resetter/brandcode_config_fetcher.cc
-index 451b4ca00df56937313c478aef4905ca261cac7f..f1305501d20234704645fee7061dd794b489c64f 100644
+index c0b5f4a66055ce9f12f5b9720a3a2c55d55b1db3..fc5cbe58c5aa8d47fffc91b888ecb474958927c7 100644
 --- a/chrome/browser/profile_resetter/brandcode_config_fetcher.cc
 +++ b/chrome/browser/profile_resetter/brandcode_config_fetcher.cc
 @@ -57,6 +57,8 @@ BrandcodeConfigFetcher::BrandcodeConfigFetcher(

@@ -1,8 +1,8 @@
 diff --git a/content/browser/devtools/protocol/network_handler.h b/content/browser/devtools/protocol/network_handler.h
-index fdc9a7e685aa942b98a79524d9859bc72e979757..fe1e1c513518e795dca6be15b5c19740363bc190 100644
+index c86cc155e6a6585578feff4681d94b43b34a0491..370bcd981b6452d80e41b66593b56a6dba626928 100644
 --- a/content/browser/devtools/protocol/network_handler.h
 +++ b/content/browser/devtools/protocol/network_handler.h
-@@ -386,6 +386,10 @@ class NetworkHandler : public DevToolsDomainHandler,
+@@ -395,6 +395,10 @@ class NetworkHandler : public DevToolsDomainHandler,
        const std::optional<base::UnguessableToken>& frame_token,
        base::TimeTicks timestamp);
  

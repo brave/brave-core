@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/contents_container_view.cc b/chrome/browser/ui/views/frame/contents_container_view.cc
-index a4780823228f9b629cb9afa092650a7258550660..1c78bbad9e7e047e6cf8e0ed724d9afffb13e214 100644
+index f5d16db04285668d58a8bb655553493f6146baee..12092d427eee95cd42a942bc6ea9c2b1fe92add0 100644
 --- a/chrome/browser/ui/views/frame/contents_container_view.cc
 +++ b/chrome/browser/ui/views/frame/contents_container_view.cc
 @@ -156,11 +156,11 @@ ContentsContainerView::ContentsContainerView(BrowserView* browser_view)

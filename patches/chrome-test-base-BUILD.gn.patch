@@ -1,8 +1,8 @@
 diff --git a/chrome/test/base/BUILD.gn b/chrome/test/base/BUILD.gn
-index 11deaf380051676b3c679f8bf16448ae796008d1..7e3a677ce2bf63d1ae50968273ca73cdadee62d9 100644
+index 66a634238363c448d691a3eed068ef35a633f81a..4807b7efec152acd692bae287d3eb3710e89c653 100644
 --- a/chrome/test/base/BUILD.gn
 +++ b/chrome/test/base/BUILD.gn
-@@ -745,6 +745,7 @@ source_set("chrome_test_suite") {
+@@ -749,6 +749,7 @@ source_set("chrome_test_suite") {
      "//media",
      "//testing/gtest",
    ]

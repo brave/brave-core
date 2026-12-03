@@ -1,8 +1,8 @@
 diff --git a/tools/binary_size/libsupersize/archive.py b/tools/binary_size/libsupersize/archive.py
-index ebaa04a3452d96786aa523ce034bd9555981dedb..dc7710ba220c981bc76d4286924422b45676c21c 100644
+index e5c35774f9a2dc47ecb7c41c853bc3bd0e9f3345..27a8e40c0b97acf28a52e1a6e78a27d7849cdbfe 100644
 --- a/tools/binary_size/libsupersize/archive.py
 +++ b/tools/binary_size/libsupersize/archive.py
-@@ -1269,6 +1269,7 @@ def _FilterContainerSpecs(container_specs, container_re=None):
+@@ -1292,6 +1292,7 @@ def _FilterContainerSpecs(container_specs, container_re=None):
    ret = []
    seen_container_names = set()
    for container_spec in container_specs:

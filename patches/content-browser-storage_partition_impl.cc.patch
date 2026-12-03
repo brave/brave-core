@@ -1,8 +1,8 @@
 diff --git a/content/browser/storage_partition_impl.cc b/content/browser/storage_partition_impl.cc
-index 3a8aefd864c676f8aae63a9810416ec0a2bb0d94..42c2867b255f053ec76cf975dfa0c5107c540dbd 100644
+index 4e34a49975744b4fa774d7ea177ee5046ea9b0a2..386cde4008d0d3e5762acb99a7fbddcd2d1dff39 100644
 --- a/content/browser/storage_partition_impl.cc
 +++ b/content/browser/storage_partition_impl.cc
-@@ -2761,24 +2761,10 @@ void StoragePartitionImpl::OnCanSendReportingReports(
+@@ -2762,24 +2762,10 @@ void StoragePartitionImpl::OnCanSendReportingReports(
      const std::vector<url::Origin>& origins,
      OnCanSendReportingReportsCallback callback) {
    CHECK(initialized_, base::NotFatalUntil::M159);

@@ -1,5 +1,5 @@
 diff --git a/extensions/browser/BUILD.gn b/extensions/browser/BUILD.gn
-index ef74db19640fd6473f711944ff559b52b05e704f..728c4182a4c6a74d4e801d6b81593667cd2a701b 100644
+index a6e61033ea4311dac464a65280611cae51d77293..c62bf93628a6cef29ba7a0abf3d398d697d63ea8 100644
 --- a/extensions/browser/BUILD.gn
 +++ b/extensions/browser/BUILD.gn
 @@ -10,7 +10,7 @@ import("//rlz/buildflags/buildflags.gni")
@@ -11,7 +11,7 @@ index ef74db19640fd6473f711944ff559b52b05e704f..728c4182a4c6a74d4e801d6b81593667
    import("//build/config/android/rules.gni")
  }
  
-@@ -622,6 +622,7 @@ source_set("browser_sources") {
+@@ -624,6 +624,7 @@ source_set("browser_sources") {
      ":cws_item_service_proto",
      "//base",
      "//base:i18n",
@@ -19,7 +19,7 @@ index ef74db19640fd6473f711944ff559b52b05e704f..728c4182a4c6a74d4e801d6b81593667
      "//build:android_buildflags",
      "//build:chromeos_buildflags",
      "//components/back_forward_cache",
-@@ -1324,7 +1325,7 @@ source_set("unit_tests") {
+@@ -1329,7 +1330,7 @@ source_set("unit_tests") {
    ]
  }
  

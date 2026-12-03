@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/permissions/BUILD.gn b/chrome/browser/permissions/BUILD.gn
-index 19e64adda503b2ccf998db0e35ba6f3bde88d5c9..e6a18fb16e77dbf854aa29481b2e634b95e261e0 100644
+index 05404340fe52331937cc8768f6263aabef8a3a20..230fbd910be07b5b614a6ea1dcb09b8a09e994ef 100644
 --- a/chrome/browser/permissions/BUILD.gn
 +++ b/chrome/browser/permissions/BUILD.gn
 @@ -2,6 +2,7 @@

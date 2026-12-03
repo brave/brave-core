@@ -1,8 +1,8 @@
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
-index 05e0a22034d8e77f0c588c0c8acad01c57b7f966..92bcbbea01b580992b705e4e11bad369bb63eb57 100644
+index 06e7a3d3f1ba60deb2b77564b9542b705177e74f..2fcd3d6e5dc580068a18d87a57c2e0169b5e4e7b 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
-@@ -602,7 +602,7 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+@@ -625,7 +625,7 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
                      recyclerViewTimer.getElapsedMillis());
  
              mTabListEditorManager =

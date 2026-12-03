@@ -1,8 +1,8 @@
 diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resources.grd
-index 31f8965ce76011fab5bb58d91c83db67a16dc336..80574eda36a318efe878de98f8f582df0e8ea53c 100644
+index a75d662ed8f7a5a39c54795094ee005de8ab91f8..92e6ed39ce35c9dec2bd95c552ef3605cf662261 100644
 --- a/chrome/app/theme/theme_resources.grd
 +++ b/chrome/app/theme/theme_resources.grd
-@@ -277,7 +277,7 @@
+@@ -279,7 +279,7 @@
          <structure type="chrome_scaled_image" name="IDR_UPLOAD_VIOLATION_DARK" file="common/upload_violation_dark.png" />
        </if>
        <if expr="not _google_chrome">
@@ -11,7 +11,7 @@ index 31f8965ce76011fab5bb58d91c83db67a16dc336..80574eda36a318efe878de98f8f582df
            <!-- Desktop Android supports extensions and the web store. -->
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON" file="chromium/webstore_icon.png" />
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON_16" file="chromium/webstore_icon_16.png" />
-@@ -285,7 +285,7 @@
+@@ -287,7 +287,7 @@
          </if>
        </if>
        <if expr="_google_chrome">
