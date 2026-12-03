@@ -38,7 +38,6 @@
 #include "brave/ios/browser/ui/web_view/features.h"
 #include "brave/ios/browser/web/brave_web_main_parts.h"
 #include "brave/ios/browser/web/de_amp/de_amp_javascript_feature.h"
-#include "brave/ios/browser/web/error_pages/brave_interstitial_error.h"
 #include "brave/ios/browser/web/force_paste/force_paste_javascript_feature.h"
 #include "brave/ios/browser/web/fullscreen/fullscreen_helper_javascript_feature.h"
 #include "brave/ios/browser/web/logins/logins_javascript_feature.h"
@@ -61,9 +60,7 @@
 #include "ios/chrome/browser/shared/model/url/chrome_url_constants.h"
 #include "ios/chrome/browser/web/model/chrome_web_client.h"
 #include "ios/chrome/browser/web/model/print/print_java_script_feature.h"
-#import "ios/components/security_interstitials/ios_blocking_page_tab_helper.h"
 #import "ios/components/security_interstitials/ios_security_interstitial_java_script_feature.h"
-#import "ios/components/security_interstitials/ios_security_interstitial_page.h"
 #import "ios/components/security_interstitials/lookalikes/lookalike_url_error.h"
 #import "ios/components/security_interstitials/safe_browsing/safe_browsing_error.h"
 #include "ios/components/webui/web_ui_url_constants.h"
@@ -90,22 +87,6 @@
 #include "brave/ios/browser/brave_wallet/cardano_provider_javascript_feature.h"
 #include "brave/ios/browser/brave_wallet/ethereum_provider_javascript_feature.h"
 #endif
-
-namespace {
-
-std::unique_ptr<security_interstitials::IOSSecurityInterstitialPage>
-CreateBraveInterstitialPage(brave_error_pages::InterstitialType type,
-                            web::WebState* web_state,
-                            const GURL& url) {
-  switch (type) {
-    case brave_error_pages::InterstitialType::kDomainBlock:
-      NOTIMPLEMENTED();
-      return nullptr;
-  }
-  return nullptr;
-}
-
-}  // namespace
 
 BraveWebClient::BraveWebClient() {}
 
@@ -267,29 +248,6 @@ bool BraveWebClient::EnableWebInspector(
 
 void BraveWebClient::SetLegacyUserAgent(const std::string& user_agent) {
   legacy_user_agent_ = user_agent;
-}
-
-void BraveWebClient::PrepareErrorPage(
-    web::WebState* web_state,
-    const GURL& url,
-    NSError* error,
-    bool is_post,
-    bool is_off_the_record,
-    const std::optional<net::SSLInfo>& info,
-    int64_t navigation_id,
-    base::OnceCallback<void(NSString*)> callback) {
-  if (auto type = brave_error_pages::GetInterstitialType(error)) {
-    if (auto page = CreateBraveInterstitialPage(*type, web_state, url)) {
-      std::string html = page->GetHtmlContents();
-      security_interstitials::IOSBlockingPageTabHelper::FromWebState(web_state)
-          ->AssociateBlockingPage(navigation_id, std::move(page));
-      std::move(callback).Run(base::SysUTF8ToNSString(html));
-      return;
-    }
-  }
-  ChromeWebClient::PrepareErrorPage(web_state, url, error, is_post,
-                                    is_off_the_record, info, navigation_id,
-                                    std::move(callback));
 }
 
 bool BraveWebClient::IsInsecureFormWarningEnabled(

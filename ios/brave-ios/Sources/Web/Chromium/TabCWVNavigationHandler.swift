@@ -73,7 +73,7 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
   public func webView(
     _ webView: CWVWebView,
     decidePolicyFor navigationAction: BraveNavigationAction,
-    decisionHandler: @escaping (CWVNavigationActionPolicy, BraveNavigationInterstitial) -> Void
+    decisionHandler: @escaping (CWVNavigationActionPolicy, Error?) -> Void
   ) {
     guard let tab else { return }
     let navigationType: WebNavigationType = {
@@ -107,11 +107,11 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
       )
       switch policy {
       case .allow:
-        decisionHandler(.allow, .none)
+        decisionHandler(.allow, nil)
       case .cancel:
-        decisionHandler(.cancel, .none)
-      case .cancelAndDisplayInterstitial(let interstitial):
-        decisionHandler(.cancel, BraveNavigationInterstitial(interstitial))
+        decisionHandler(.cancel, nil)
+      case .cancelAndDisplayError(let error):
+        decisionHandler(.cancel, error)
       }
     }
   }
@@ -188,14 +188,5 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
         url: frame.url
       )
     )
-  }
-}
-
-extension BraveNavigationInterstitial {
-  init(_ interstitial: WebInterstitial) {
-    switch interstitial {
-    case .domainBlock:
-      self = .domainBlock
-    }
   }
 }
