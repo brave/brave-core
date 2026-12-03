@@ -546,14 +546,6 @@ public class BytecodeTest {
                         boolean.class));
         Assert.assertTrue(
                 methodExists(
-                        "org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils",
-                        "isNtpThemeCustomizationEnabled",
-                        MethodModifier.STATIC,
-                        boolean.class,
-                        WindowAndroid.class,
-                        boolean.class));
-        Assert.assertTrue(
-                methodExists(
                         "org/chromium/chrome/browser/ntp_customization/theme/NtpCustomizationPromoManager", // presubmit: ignore-long-line
                         "canShowCustomizationIph",
                         MethodModifier.STATIC,

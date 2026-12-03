@@ -6,7 +6,6 @@
 package org.chromium.chrome.browser.ntp_customization;
 
 import org.chromium.build.annotations.NullMarked;
-import org.chromium.ui.base.WindowAndroid;
 
 /**
  * Brave-specific NTP customization utilities. Used via bytecode to replace methods in
@@ -21,15 +20,6 @@ public class BraveNtpCustomizationUtils {
      * background system and does not participate in Chromium's NTP theme customization.
      */
     public static boolean isNtpThemeCustomizationEnabledByPolicy() {
-        return false;
-    }
-
-    /**
-     * Replace NtpCustomizationUtils.isNtpThemeCustomizationEnabled (WindowAndroid, boolean). Same
-     * rationale as the no-arg overload above.
-     */
-    public static boolean isNtpThemeCustomizationEnabled(
-            WindowAndroid windowAndroid, boolean isTablet) {
         return false;
     }
 }
