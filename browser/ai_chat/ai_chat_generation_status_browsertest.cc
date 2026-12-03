@@ -143,7 +143,7 @@ class AIChatGenerationStatusBrowserTest
  protected:
   std::vector<message_center::Notification> GetNotifications() {
     return notification_tester_->GetDisplayedNotificationsForType(
-        NotificationHandler::Type::TRANSIENT);
+        NotificationHandler::Type::AI_CHAT);
   }
 
   // Opens the full page on a new chat in a new foreground tab and returns its
@@ -311,7 +311,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
 }
 
 // A response that finishes in the background shows one notification, with the
-// conversation's title as its body.
+// conversation's title in its title and the Leo icon.
 IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
                        BackgroundCompletionShowsNotification) {
   content::RenderFrameHost* page = OpenFullPageOnNewChat();
@@ -335,6 +335,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   EXPECT_EQ(notifications[0].title(), u"Leo AI - Rivers");
   EXPECT_EQ(notifications[0].message(),
             l10n_util::GetStringUTF16(IDS_AI_CHAT_NOTIFICATION_BODY));
+  EXPECT_FALSE(notifications[0].icon().IsEmpty());
 }
 
 // Opening the conversation from the page closes its notification, whose title
