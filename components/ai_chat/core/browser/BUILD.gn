@@ -102,6 +102,8 @@ static_library("browser") {
     "tools/interface_removal_code_plugin.h",
     "tools/memory_storage_tool.cc",
     "tools/memory_storage_tool.h",
+    "tools/page_screenshot_tool.cc",
+    "tools/page_screenshot_tool.h",
     "tools/tool.cc",
     "tools/tool.h",
     "tools/tool_input_properties.cc",

@@ -67,6 +67,25 @@ describe('ToolEvent', () => {
     ).toBeInTheDocument()
   })
 
+  it('should show the page screenshot label', () => {
+    render(
+      <MockContext>
+        <ToolEvent
+          toolUseEvent={{
+            toolName: Mojom.PAGE_SCREENSHOT_TOOL_NAME,
+            id: '123',
+            argumentsJson: '{}',
+            output: undefined,
+          }}
+          isEntryActive={true}
+        />
+      </MockContext>,
+    )
+    expect(
+      screen.getByText(S.CHAT_UI_TOOL_LABEL_PAGE_SCREENSHOT),
+    ).toBeInTheDocument()
+  })
+
   it('should handle navigate website url', () => {
     render(
       <MockContext>
