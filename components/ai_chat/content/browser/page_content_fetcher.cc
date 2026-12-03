@@ -66,10 +66,9 @@ using FetchPageContentCallback =
 #if BUILDFLAG(ENABLE_TEXT_RECOGNITION)
 // Hosts to use for screenshot based text retrieval
 constexpr auto kScreenshotRetrievalHosts =
-    base::MakeFixedFlatSet<std::string_view>(base::sorted_unique,
-                                             {
-                                                 "twitter.com",
-                                             });
+    base::MakeFixedFlatSet<std::string_view>({
+        "twitter.com",
+    });
 #endif
 
 constexpr auto kVideoPageContentTypes =

@@ -16,7 +16,6 @@ class PrefService;
 namespace brave_search {
 
 inline constexpr auto kVettedHosts = base::MakeFixedFlatSet<std::string_view>(
-    base::sorted_unique,
     {
         "https://safesearch.brave.com",
         "https://safesearch.brave.software",
