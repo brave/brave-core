@@ -7,13 +7,13 @@
 
 #include <utility>
 
+#include "base/no_destructor.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/values.h"
 #include "brave/components/brave_ads/core/internal/ads_client/ads_client_util.h"
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_feature.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_json_reader.h"
-#include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_patterns_default.h"
 #include "brave/components/brave_ads/core/public/ads_client/ads_client.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 
@@ -38,7 +38,10 @@ std::optional<std::string> OrderExtractionPatternsResource::GetManifestVersion()
 
 const OrderExtractionPatternsInfo&
 OrderExtractionPatternsResource::GetPatterns() const {
-  return resource_ ? resource_->patterns : GetDefaultOrderExtractionPatterns();
+  // Empty, rather than a compiled-in guess, so extraction does nothing
+  // until a valid resource is actually loaded.
+  static const base::NoDestructor<OrderExtractionPatternsInfo> kEmptyPatterns;
+  return resource_ ? resource_->patterns : *kEmptyPatterns;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

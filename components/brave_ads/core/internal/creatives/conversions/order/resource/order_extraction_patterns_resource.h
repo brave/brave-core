@@ -43,8 +43,9 @@ class OrderExtractionPatternsResource final : public AdsClientNotifierObserver {
   // is loaded.
   std::optional<std::string> GetManifestVersion() const;
 
-  // Returns the loaded patterns, or the built-in default patterns if no
-  // resource is loaded.
+  // Returns the loaded patterns, or empty patterns that match nothing if no
+  // resource is loaded, so extraction never runs on an unvalidated,
+  // compiled-in guess.
   const OrderExtractionPatternsInfo& GetPatterns() const;
 
  private:

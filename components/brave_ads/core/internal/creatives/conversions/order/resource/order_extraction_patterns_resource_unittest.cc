@@ -71,17 +71,19 @@ class BraveAdsOrderExtractionPatternsResourceTest : public test::TestBase {
 };
 
 TEST_F(BraveAdsOrderExtractionPatternsResourceTest,
-       ReturnDefaultPatternsIfResourceNotLoaded) {
+       ReturnsEmptyPatternsWhenResourceIsNotLoaded) {
   // Act & Assert
   EXPECT_EQ(ResourceLoadStateType::kNotLoaded, resource_->GetLoadState());
   const OrderExtractionPatternsInfo& patterns = resource_->GetPatterns();
+  // Extraction must do nothing until a valid resource is loaded, rather
+  // than falling back to a compiled-in guess.
   EXPECT_THAT(patterns.id,
               ::testing::Field(&ComponentOrderIdExtractionPatternsInfo::regexes,
-                               ::testing::Not(::testing::IsEmpty())));
+                               ::testing::IsEmpty()));
   EXPECT_THAT(patterns.value,
               ::testing::Field(
                   &ComponentOrderValueExtractionPatternsInfo::currency_regexes,
-                  ::testing::Not(::testing::IsEmpty())));
+                  ::testing::IsEmpty()));
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsResourceTest,
