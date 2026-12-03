@@ -452,8 +452,15 @@ void SharedPinnedTabService::OnTabPinnedStateChanged(tabs::TabHandle handle) {
   }
 }
 
-void SharedPinnedTabService::OnTabChangedAt(tabs::TabInterface* tab,
-                                            TabChangeType change_type) {
+void SharedPinnedTabService::OnTabChanged(tabs::TabHandle handle,
+                                          TabChangeType change_type) {
+  tabs::TabInterface* tab = handle.Get();
+  CHECK(tab);
+  PropagateTabChange(tab, change_type);
+}
+
+void SharedPinnedTabService::PropagateTabChange(tabs::TabInterface* tab,
+                                                TabChangeType change_type) {
   if (change_source_model_) {
     return;
   }
@@ -498,7 +505,7 @@ void SharedPinnedTabService::ObserveTabAttention(tabs::TabInterface* tab) {
   // |tab| owns the TabUIHelper, so it outlives the callback.
   tab_attention_subscriptions_[tab] =
       TabUIHelper::From(tab)->AddTabUIChangeCallback(base::BindRepeating(
-          &SharedPinnedTabService::OnTabChangedAt, base::Unretained(this),
+          &SharedPinnedTabService::PropagateTabChange, base::Unretained(this),
           base::Unretained(tab), TabChangeType::kAll));
 }
 
@@ -507,12 +514,12 @@ void SharedPinnedTabService::OnTabBlockedStateChanged(tabs::TabHandle handle) {
   CHECK(tab);
   // Blocked state used to be reported as a kind of tab change, so dummy tabs
   // would pick it up. Propagate it the same way.
-  OnTabChangedAt(tab, TabChangeType::kAll);
+  PropagateTabChange(tab, TabChangeType::kAll);
 }
 
 void SharedPinnedTabService::OnTabAudioChanged(tabs::TabInterface* tab) {
   // Like blocked state, audio used to be reported as a kind of tab change.
-  OnTabChangedAt(tab, TabChangeType::kAll);
+  PropagateTabChange(tab, TabChangeType::kAll);
 }
 
 void SharedPinnedTabService::OnSplitTabChanged(const SplitTabChange& change) {
