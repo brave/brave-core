@@ -246,14 +246,15 @@ public class BraveMostVisitedSitesTest {
     }
 
     @Test
-    public void publishesTopSitesReplacedBySponsoredSites() {
+    public void publishesTopSitesWithoutSponsoredSiteDuplicates() {
         stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
 
         mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
 
         ArgumentCaptor<List<SiteSuggestion>> captor = captorForSuggestions();
         verify(mMockOuterObserver).onSiteSuggestionsAvailable(eq(true), captor.capture());
-        assertEquals(2, captor.getValue().size());
+        assertEquals(1, captor.getValue().size());
+        assertEquals(new GURL("https://video.example.com"), captor.getValue().get(0).url);
         assertEquals(Set.of(new GURL("https://news.example.com")), mSubject.getReplacedTopSites());
     }
 
@@ -438,6 +439,39 @@ public class BraveMostVisitedSitesTest {
     }
 
     @Test
+    public void skipsReplacedShortcutWhenReorderingCustomLink() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        stubSponsoredSites(List.of(makeSponsoredSite("https://b.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        mSubject.reorderCustomLink(new GURL("https://a.example.com"), 1);
+
+        verify(mMockBridge).reorderCustomLink(new GURL("https://a.example.com"), 2);
+    }
+
+    @Test
+    public void skipsReplacedShortcutWhenAddingCustomLinkAtPosition() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        stubSponsoredSites(List.of(makeSponsoredSite("https://b.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        mSubject.addCustomLink("D", new GURL("https://d.example.com"), 1);
+
+        verify(mMockBridge).addCustomLink("D", new GURL("https://d.example.com"), 2);
+    }
+
+    @Test
+    public void doesNotTranslatePositionInFrequentMode() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_FREQUENT);
+        stubSponsoredSites(List.of(makeSponsoredSite("https://news.example.com")));
+        mFilteringObserver.onSiteSuggestionsAvailable(false, mixedSuggestions());
+
+        mSubject.reorderCustomLink(new GURL("https://shortcut.example.com"), 0);
+
+        verify(mMockBridge).reorderCustomLink(new GURL("https://shortcut.example.com"), 0);
+    }
+
+    @Test
     public void keepsPositionWhenReplacedShortcutComesAfterIt() {
         NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
         stubSponsoredSites(List.of(makeSponsoredSite("https://c.example.com")));
@@ -453,6 +487,16 @@ public class BraveMostVisitedSitesTest {
         mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
 
         assertEquals(3, mSubject.toStoredPosition(2));
+    }
+
+    @Test
+    public void passesNullPositionThroughWhenAddingCustomLink() {
+        NtpUtil.setTopSitesDisplayMode(NtpUtil.TOP_SITES_MODE_SHORTCUTS);
+        mFilteringObserver.onSiteSuggestionsAvailable(false, threeCustomLinks());
+
+        mSubject.addCustomLink("D", new GURL("https://d.example.com"), null);
+
+        verify(mMockBridge).addCustomLink("D", new GURL("https://d.example.com"), null);
     }
 
     @Test
