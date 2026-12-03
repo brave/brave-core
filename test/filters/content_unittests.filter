@@ -10,10 +10,12 @@
 # These tests fail because kPrerender2 feature is disabled.
 -All/PrerenderHostRegistryLimitGroupTest.*
 -All/PrerenderHostRegistryPendingPrerendersTest.*
+-All/RenderFrameHostManagerPrewarmTest.*
 -AllGroupScalingCombinations/PrerenderHostRegistryStatefulPerGroupTest.CriticalMemoryPressure_SafetyNet/*
 -AudioOutputAuthorizationHandlerPrerenderFeatureDisabledTest.*
 -AudioOutputAuthorizationHandlerPrerenderTest.*
 -DeclarativePerformanceObserverPrerenderTest.*
+-PrefetchServiceAheadOfImminentNavigationTest.BypassDataPipeTee_PrerenderNavigationDoesNotStealImminentNavigationPrefetch/*
 -PrerenderHandleImplTest.CallbackCalledOnFailure
 -PrerenderHandleImplTest.GetPrerenderHostId
 -PrerenderHandleImplTest.OnResponseHeadersReceived
