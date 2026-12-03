@@ -101,9 +101,11 @@ static_library("brave_test_support_unit") {
     ":test_support",
     "//brave/common",
     "//brave/components/constants",
+    "//build/config/linux/dbus:buildflags",
     "//components/gcm_driver",
     "//components/gcm_driver:gcm_buildflags",
     "//mojo/core/embedder",
+    "//testing/gtest",
   ]
 
   if (is_win) {
