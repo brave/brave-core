@@ -207,6 +207,8 @@ if (is_android) {
       "//chrome/browser/ui/android/toolbar:java",
       "//components/browser_ui/settings/android:java",
       "//components/browser_ui/site_settings/android:java",
+      "//third_party/android_deps:material_design_java",
+      "//third_party/androidx:androidx_activity_activity_java",
       "//third_party/jni_zero:jni_zero_java",
       "//ui/android:ui_no_recycler_view_java",
     ]

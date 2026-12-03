@@ -78,6 +78,7 @@ source_set("chromium_impl") {
 
   public_deps = [
     "//base",
+    "//chrome/browser/extensions",
     "//components/prefs",
     "//extensions/browser",
     "//extensions/common",
@@ -85,13 +86,18 @@ source_set("chromium_impl") {
 
   deps = [
     ":jni_headers",
+    "//chrome/browser/prefs",
     "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/android/extensions:public",
+    "//chrome/browser/ui/toolbar",
     "//content/public/browser",
     "//skia",
     "//third_party/blink/public/common",
     "//third_party/jni_zero",
+    "//ui/android",
     "//ui/gfx",
     "//ui/gfx/geometry",
+    "//url",
   ]
 }
 

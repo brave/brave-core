@@ -18,4 +18,9 @@
     <dimen name="mvt_container_top_margin">23dp</dimen>
     <dimen name="brave_bottom_toolbar_height">@dimen/min_touch_target_size</dimen>
     <dimen name="brave_extension_icon_size">24dp</dimen>
+    <dimen name="brave_extension_menu_icon_size">18dp</dimen>
+    <dimen name="brave_extension_menu_min_width">280dp</dimen>
+    <!-- Nala radius-l, as Leo menus use. -->
+    <dimen name="brave_extension_menu_corner_radius">12dp</dimen>
+    <dimen name="brave_extension_menu_margin">8dp</dimen>
 </resources>

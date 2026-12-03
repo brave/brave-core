@@ -3808,6 +3808,24 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_PINNED" desc="Content description of the icon shown next to an extension in the extensions settings when the extension is pinned.">
       Pinned
     </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_PIN" desc="Switch in the menu of an extension in the extensions settings that pins the extension to the extensions menu.">
+      Pin to menu
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_ALLOW_IN_PRIVATE" desc="Switch in the menu of an extension in the extensions settings that allows the extension to run in Private tabs.">
+      Allow in Private tabs
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_SITE_PERMISSIONS" desc="Item in the menu of an extension in the extensions settings that opens the page to choose which sites the extension can access.">
+      Manage site permissions
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_WEB_PERMISSIONS" desc="Item in the menu of an extension in the extensions settings that opens the site settings of the extension, e.g. its notifications or camera permissions.">
+      View web permissions
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_OPTIONS" desc="Item in the menu of an extension in the extensions settings that opens the extension's options page in a tab.">
+      Extension options
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_REMOVE" desc="Item in the menu of an extension in the extensions settings that uninstalls the extension.">
+      Remove extension
+    </message>
     <message name="IDS_BRAVE_SHRED_DATA_DIALOG_OK_BUTTON_TEXT" desc="Shred data confirmation dialog OK button text">
       Shred data
     </message>

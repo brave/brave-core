@@ -8,6 +8,7 @@ package org.chromium.chrome.browser.settings;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.Preference;
@@ -17,6 +18,7 @@ import androidx.preference.PreferenceScreen;
 
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.ObservableSuppliers;
+import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
 import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge;
 import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.ExtensionInfo;
@@ -27,6 +29,7 @@ import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.BaseSearchIndexProvider;
 import org.chromium.components.embedder_support.util.UrlConstants;
+import org.chromium.ui.base.WindowAndroid;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -47,7 +50,12 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
             ObservableSuppliers.createMonotonic();
     // Kept across updates so icons aren't reloaded each time.
     private final Map<String, BraveExtensionPreference> mExtensionPreferences = new HashMap<>();
+    private final Map<String, ExtensionInfo> mExtensionInfos = new HashMap<>();
     private @Nullable ExtensionsSettingsBridge mBridge;
+    private @Nullable OneshotSupplier<WindowAndroid> mWindowAndroidSupplier;
+    // The extension the open menu is for.
+    private @Nullable String mMenuExtensionId;
+    private @Nullable BraveExtensionMenu mMenu;
 
     // Installed extensions aren't indexed, they're only known at runtime.
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
@@ -67,8 +75,14 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
         updateExtensions();
     }
 
+    /** The window the remove dialog shows over. */
+    public void setWindowAndroidSupplier(OneshotSupplier<WindowAndroid> windowAndroidSupplier) {
+        mWindowAndroidSupplier = windowAndroidSupplier;
+    }
+
     @Override
     public void onDestroy() {
+        dismissMenu();
         if (mBridge != null) {
             mBridge.destroy();
             mBridge = null;
@@ -130,6 +144,7 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
                 mExtensionPreferences.put(info.id, preference);
                 category.addPreference(preference);
             }
+            mExtensionInfos.put(info.id, info);
             preference.setOrder(i);
             preference.setTitle(info.name);
             preference.setChecked(info.enabled);
@@ -138,8 +153,11 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
             preference.setEnabled(info.canToggle);
         }
         for (BraveExtensionPreference preference : removed.values()) {
-            mExtensionPreferences.remove(preference.getExtensionId());
+            String extensionId = preference.getExtensionId();
+            mExtensionPreferences.remove(extensionId);
+            mExtensionInfos.remove(extensionId);
             category.removePreference(preference);
+            if (extensionId.equals(mMenuExtensionId)) dismissMenu();
         }
         category.setVisible(!extensions.isEmpty());
     }
@@ -152,6 +170,8 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
         preference.setIcon(R.drawable.ic_browser_extensions);
         preference.setOnPreferenceChangeListener(
                 (p, newValue) -> bridge.setEnabled(extensionId, (boolean) newValue));
+        preference.setOnMoreClickListener(
+                (row, moreButton) -> showMenu(extensionId, row, moreButton));
 
         int iconSize = getResources().getDimensionPixelSize(R.dimen.brave_extension_icon_size);
         bridge.loadIcon(
@@ -164,5 +184,74 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
                             new BitmapDrawable(preference.getContext().getResources(), bitmap));
                 });
         return preference;
+    }
+
+    @VisibleForTesting
+    void showMenu(String extensionId, View row, View moreButton) {
+        ExtensionsSettingsBridge bridge = mBridge;
+        ExtensionInfo info = mExtensionInfos.get(extensionId);
+        BraveExtensionPreference preference = mExtensionPreferences.get(extensionId);
+        if (bridge == null || info == null || preference == null) return;
+
+        dismissMenu();
+        mMenuExtensionId = extensionId;
+        mMenu =
+                new BraveExtensionMenu(
+                        row,
+                        moreButton,
+                        info,
+                        preference.hasExtensionIcon() ? preference.getIcon() : null,
+                        new BraveExtensionMenu.Delegate() {
+                            @Override
+                            public boolean setPinned(boolean pinned) {
+                                return bridge.setPinned(extensionId, pinned);
+                            }
+
+                            @Override
+                            public boolean setIncognitoEnabled(boolean enabled) {
+                                return bridge.setIncognitoEnabled(extensionId, enabled);
+                            }
+
+                            @Override
+                            public void showSitePermissions() {
+                                TabUtils.openURLWithBraveActivity(
+                                        UrlConstants.CHROME_EXTENSIONS_URL + "sitePermissions");
+                            }
+
+                            @Override
+                            public void showWebPermissions() {
+                                bridge.showSiteSettings(extensionId);
+                            }
+
+                            @Override
+                            public void showOptions() {
+                                if (info.optionsUrl != null) {
+                                    TabUtils.openURLWithBraveActivity(info.optionsUrl);
+                                }
+                            }
+
+                            @Override
+                            public void remove() {
+                                WindowAndroid window =
+                                        mWindowAndroidSupplier != null
+                                                ? mWindowAndroidSupplier.get()
+                                                : null;
+                                if (window != null) bridge.uninstall(extensionId, window);
+                            }
+                        });
+        mMenu.show();
+    }
+
+    @VisibleForTesting
+    @Nullable BraveExtensionMenu getMenu() {
+        return mMenu;
+    }
+
+    private void dismissMenu() {
+        if (mMenu != null) {
+            mMenu.dismiss();
+            mMenu = null;
+        }
+        mMenuExtensionId = null;
     }
 }
