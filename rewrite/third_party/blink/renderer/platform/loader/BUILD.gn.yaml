@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Add the response body rewriter used by the $replace feature.
+    insert_into_list:
+      target: loader
+      list_name: sources
+      values:
+        - //brave/chromium_src/third_party/blink/renderer/platform/loader/fetch/response_body_rewriter.cc
+        - //brave/chromium_src/third_party/blink/renderer/platform/loader/fetch/response_body_rewriter.h
+
+  - description: Depend on the V8 based rule applier of the response body rewriter.
+    insert_into_list:
+      target: loader
+      list_name: deps
+      values:
+        - //brave/components/brave_shields/content/renderer:response_body_rewriter
