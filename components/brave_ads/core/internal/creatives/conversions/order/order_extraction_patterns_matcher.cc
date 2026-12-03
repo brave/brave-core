@@ -16,10 +16,10 @@ namespace brave_ads {
 OrderExtractionInfo GetOrderExtraction(
     const CampaignConversionList& campaign_conversions,
     const AdEventList& ad_events,
-    base::span<const GURL> redirect_chain) {
+    const GURL& url) {
   OrderExtractionInfo order_extraction;
 
-  if (!redirect_chain.back().SchemeIsCryptographic()) {
+  if (!url.SchemeIsCryptographic()) {
     // Extraction is never attempted for a non-HTTPS page, so a conversion
     // must not wait on extraction that will never occur.
     return order_extraction;
@@ -32,7 +32,7 @@ OrderExtractionInfo GetOrderExtraction(
     }
 
     std::optional<OrderExtractionPageType> matched_page_type =
-        MatchesRedirectChain(campaign_conversion, redirect_chain);
+        MatchesUrl(campaign_conversion, url);
     if (!matched_page_type) {
       continue;
     }
@@ -50,6 +50,10 @@ OrderExtractionInfo GetOrderExtraction(
     if (campaign_conversion.should_extract_value) {
       order_extraction.matched_value_page_types.insert(*matched_page_type);
     }
+    order_extraction.matching_campaign_conversions.push_back(
+        {.campaign_id = campaign_conversion.id,
+         .should_extract_id = campaign_conversion.should_extract_id,
+         .should_extract_value = campaign_conversion.should_extract_value});
   }
 
   return order_extraction;

@@ -98,11 +98,10 @@ void AdHandler::TriggerSearchResultAdEvent(
 
 void AdHandler::MaybeGetOrderPatterns(
     int32_t tab_id,
-    const std::vector<GURL>& redirect_chain,
+    const GURL& url,
     std::optional<std::string> detected_language,
     Conversions::MaybeGetOrderPatternsCallback callback) {
-  conversions_.MaybeGetOrderPatterns(tab_id, redirect_chain,
-                                     std::move(detected_language),
+  conversions_.MaybeGetOrderPatterns(tab_id, url, std::move(detected_language),
                                      std::move(callback));
 }
 

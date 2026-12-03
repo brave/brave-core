@@ -247,17 +247,17 @@ void AdsImpl::TriggerSearchResultAdEvent(
 
 void AdsImpl::MaybeGetOrderPatterns(
     int32_t tab_id,
-    const std::vector<GURL>& redirect_chain,
+    const GURL& url,
     std::optional<std::string> detected_language,
     MaybeGetOrderPatternsCallback callback) {
   if (task_queue_.should_queue()) {
     return task_queue_.Add(base::BindOnce(
         &AdsImpl::MaybeGetOrderPatterns, weak_factory_.GetWeakPtr(), tab_id,
-        redirect_chain, std::move(detected_language), std::move(callback)));
+        url, std::move(detected_language), std::move(callback)));
   }
 
   GetAdHandler().MaybeGetOrderPatterns(
-      tab_id, redirect_chain, std::move(detected_language),
+      tab_id, url, std::move(detected_language),
       base::BindOnce(
           [](MaybeGetOrderPatternsCallback callback, bool should_extract_id,
              mojom::OrderIdExtractionPatternsInfoPtr id_extraction_patterns,

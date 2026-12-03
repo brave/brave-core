@@ -32,17 +32,9 @@ bool IsOrderExtractionEnabled(
          campaign_conversion.should_extract_value;
 }
 
-std::optional<OrderExtractionPageType> MatchesRedirectChain(
+std::optional<OrderExtractionPageType> MatchesUrl(
     const CampaignConversionInfo& campaign_conversion,
-    base::span<const GURL> redirect_chain) {
-  if (redirect_chain.empty()) {
-    return std::nullopt;
-  }
-
-  // The page actually scraped is always the final URL, not an earlier hop
-  // that merely redirected through it.
-  const GURL& url = redirect_chain.back();
-
+    const GURL& url) {
   if (campaign_conversion.checkout_url_pattern &&
       MatchUrlPattern(url, *campaign_conversion.checkout_url_pattern)) {
     return OrderExtractionPageType::kCheckout;

@@ -6,7 +6,10 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_CREATIVES_CONVERSIONS_ORDER_ORDER_EXTRACTION_INFO_H_
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_CREATIVES_CONVERSIONS_ORDER_ORDER_EXTRACTION_INFO_H_
 
+#include <vector>
+
 #include "base/containers/flat_set.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/matching_campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_page_type.h"
 
 namespace brave_ads {
@@ -23,6 +26,10 @@ struct OrderExtractionInfo final {
   // can't leak into the other's.
   base::flat_set<OrderExtractionPageType> matched_id_page_types;
   base::flat_set<OrderExtractionPageType> matched_value_page_types;
+
+  // The same matches broken out per campaign, so a caller needing to know
+  // which campaign asked for what doesn't need a second matching pass.
+  std::vector<MatchingCampaignConversionInfo> matching_campaign_conversions;
 };
 
 }  // namespace brave_ads
