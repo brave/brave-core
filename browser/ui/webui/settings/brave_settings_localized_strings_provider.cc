@@ -12,6 +12,8 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/shell_integrations/buildflags/buildflags.h"
+#include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/little_brave/little_brave_utils.h"
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/browser/ui/webui/settings/brave_privacy_handler.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
@@ -25,6 +27,7 @@
 #include "brave/components/brave_wayback_machine/buildflags/buildflags.h"
 #include "brave/components/brave_wayback_machine/pref_names.h"
 #include "brave/components/commander/common/features.h"
+#include "brave/components/commands/common/accelerator_parsing.h"
 #include "brave/components/commands/common/features.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/constants/url_constants.h"
@@ -61,6 +64,7 @@
 #include "extensions/buildflags/buildflags.h"
 #include "extensions/common/extension_urls.h"
 #include "net/base/features.h"
+#include "ui/base/accelerators/accelerator.h"
 #include "ui/base/l10n/l10n_util.h"
 
 #if BUILDFLAG(ENABLE_CUSTOM_PROFILE_IMAGE)
@@ -1466,6 +1470,31 @@ void BraveAddLocalizedStrings(content::WebUIDataSource* html_source,
       base::FeatureList::IsEnabled(brave_shields::features::kAdblockOnlyMode) &&
           brave_shields::IsAdblockOnlyModeSupportedForLocale(
               g_browser_process->GetApplicationLocale()));
+
+  // Little Brave settings, in their own section of Settings > Content, and the
+  // hotkey under "Default browser". The strings are always registered because
+  // $i18n{} is expanded before the templates decide whether to show the rows.
+  html_source->AddBoolean("isLittleBraveEnabled",
+                          little_brave::IsLittleBraveEnabled());
+  static constexpr webui::LocalizedString kLittleBraveStrings[] = {
+      {"braveLittleBraveSectionLabel", IDS_SETTINGS_LITTLE_BRAVE_SECTION_LABEL},
+      {"braveLittleBraveSectionDescription",
+       IDS_SETTINGS_LITTLE_BRAVE_SECTION_DESCRIPTION},
+      {"braveLittleBraveEnabledLabel", IDS_SETTINGS_LITTLE_BRAVE_ENABLED_LABEL},
+      {"braveLittleBraveOpenExternalLinksLabel",
+       IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_LABEL},
+      {"braveLittleBraveOpenExternalLinksSubLabel",
+       IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_SUB_LABEL},
+      {"braveLittleBraveHotkeyLabel", IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_LABEL},
+  };
+  html_source->AddLocalizedStrings(kLittleBraveStrings);
+  html_source->AddString(
+      "braveLittleBraveHotkeySubLabel",
+      l10n_util::GetStringFUTF16(
+          IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_SUB_LABEL,
+          commands::FromCodesString(g_browser_process->local_state()->GetString(
+                                        little_brave::prefs::kHotkey))
+              .GetShortcutText()));
 
   // Always disable upstream's side panel align option.
   // We add our customized option at preferred position.

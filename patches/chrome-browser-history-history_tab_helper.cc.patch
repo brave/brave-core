@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/history/history_tab_helper.cc b/chrome/browser/history/history_tab_helper.cc
-index 90b18a1b274105dec4fb0252106192ccd946d161..7c674bca53994d76c7f7bd3e3d936b79e9d3a5e7 100644
+index 90b18a1b274105dec4fb0252106192ccd946d161..abdee4bb13aa75697439ec086dec861e963f091c 100644
 --- a/chrome/browser/history/history_tab_helper.cc
 +++ b/chrome/browser/history/history_tab_helper.cc
-@@ -648,6 +648,9 @@ void HistoryTabHelper::TitleWasSet(NavigationEntry* entry) {
+@@ -184,6 +184,7 @@ history::VisitContextAnnotations::BrowserType GetBrowserType(
+     case BrowserWindowInterface::Type::TYPE_NORMAL:
+       return history::VisitContextAnnotations::BrowserType::kTabbed;
+     case BrowserWindowInterface::Type::TYPE_POPUP:
++    case BrowserWindowInterface::Type::TYPE_LITTLE:
+     case BrowserWindowInterface::Type::TYPE_APP:
+     case BrowserWindowInterface::Type::TYPE_APP_POPUP:
+     case BrowserWindowInterface::Type::TYPE_FLOATING:
+@@ -648,6 +649,9 @@ void HistoryTabHelper::TitleWasSet(NavigationEntry* entry) {
  }
  
  history::HistoryService* HistoryTabHelper::GetHistoryService() {

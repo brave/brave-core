@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/browser_window_state.cc b/chrome/browser/ui/browser_window_state.cc
+index f7eec9ad25924bac0c7d0888f163218be4022efb..76897f33e789555bb61e9cd07be770118df60d3f 100644
+--- a/chrome/browser/ui/browser_window_state.cc
++++ b/chrome/browser/ui/browser_window_state.cc
+@@ -47,6 +47,8 @@ bool ParseCommaSeparatedIntegers(const std::string& str,
+ 
+ std::string GetWindowName(const BrowserWindowInterface* browser) {
+   switch (browser->GetType()) {
++    case BrowserWindowInterface::Type::TYPE_LITTLE:
++      return "brave.little_brave.window_placement";
+     case BrowserWindowInterface::Type::TYPE_NORMAL:
+       return prefs::kBrowserWindowPlacement;
+     case BrowserWindowInterface::Type::TYPE_POPUP:

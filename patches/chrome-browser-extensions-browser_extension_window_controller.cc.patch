@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/extensions/browser_extension_window_controller.cc b/chrome/browser/extensions/browser_extension_window_controller.cc
+index 8fe2c2d477d8515094737e997633a11e9811f15f..9a2d5c0b23852e5d4aee869064113f800389faea 100644
+--- a/chrome/browser/extensions/browser_extension_window_controller.cc
++++ b/chrome/browser/extensions/browser_extension_window_controller.cc
+@@ -77,6 +77,8 @@ constexpr char kShowStateValueLockedFullscreen[] = "locked-fullscreen";
+ 
+ api::tabs::WindowType GetTabsWindowType(const BrowserWindowInterface* browser) {
+   switch (browser->GetType()) {
++    case BrowserWindowInterface::TYPE_LITTLE:
++      return api::tabs::WindowType::kPopup;
+     case BrowserWindowInterface::TYPE_APP:
+       return api::tabs::WindowType::kApp;
+     // Browser::TYPE_APP_POPUP is considered 'popup' rather than 'app' since

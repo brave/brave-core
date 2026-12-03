@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/ui/browser_window/public/browser_window_interface.h b/chrome/browser/ui/browser_window/public/browser_window_interface.h
+index 85b35e5cb55dee36f0660c371ba662a501392a68..823f0a597b6b7ff1e7952496d61cdd78ed55645e 100644
+--- a/chrome/browser/ui/browser_window/public/browser_window_interface.h
++++ b/chrome/browser/ui/browser_window/public/browser_window_interface.h
+@@ -160,6 +160,10 @@ class BrowserWindowInterface : public content::PageNavigator {
+ #endif
+     // If you add a new type, consider updating the test
+     // BrowserTest.StartMaximized.
++#if !BUILDFLAG(IS_ANDROID)
++    // Brave: Little Brave window (see //brave/browser/ui/little_brave).
++    TYPE_LITTLE,
++#endif
+   };
+   virtual Type GetType() const = 0;
+ 

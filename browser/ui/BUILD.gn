@@ -63,6 +63,7 @@ source_set("ui") {
     "//brave/browser/ui/commands:unit_tests",
     "//brave/browser/ui/darker_theme:browser_tests",
     "//brave/browser/ui/geolocation:browser_tests",
+    "//brave/browser/ui/little_brave:browser_tests",
     "//brave/browser/ui/sidebar:browser_tests",
     "//brave/browser/ui/sidebar:interactive_ui_tests",
     "//brave/browser/ui/sidebar:test_support",
@@ -1400,6 +1401,7 @@ source_set("ui") {
       "commands/default_accelerators.h",
     ]
     deps += [
+      "//brave/browser/ui/little_brave",
       "//brave/components/commands/browser",
       "//brave/components/constants",
       "//brave/components/resources:strings_grit",
