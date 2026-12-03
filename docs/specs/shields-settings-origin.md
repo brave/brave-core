@@ -60,60 +60,60 @@ For a committed top-level document with URL `url`, the key is
 `url::Origin::Create(url)` when `url::Origin::Create(url).opaque()` is false.
 When it is true, the key is the key of the outermost main-frame document of the
 frame that started the document's navigation, or profile defaults when no frame
-started it. A new window's initial empty document never commits, so it gets the
-key of the opener frame's outermost main-frame document when the window is
-created. The frame that creates such a document can script it, so the document
-is that frame's page's content. For example:
+started it. A newly opened tab's initial empty document never commits, so it
+gets the key of the opener frame's outermost main-frame document when the window
+is created. The frame that creates such a document can script it, so the
+document is that frame's page's content. For example:
 
 | Creation or navigation | Settings for requests from the resulting document |
 | --- | --- |
 | An HTTP response from A commits with a sandbox policy. | A |
-| A B iframe inside the A topmost frame opens a new window. Script in the new window's **initial empty main-frame document** issues a request. | A, from the opener frame's outermost document. |
-| A B iframe inside the A topmost frame opens a new window at `about:blank`. | A, from the opener frame's outermost document. The same applies when B is sandboxed, and with `noopener`. |
-| A new window P at `about:blank` with key A opens a new window Q at `about:blank`. | A, copied from P's key. |
+| A B iframe inside the A topmost frame opens tab 2. Script in tab 2's **initial empty main-frame document** issues a request. | A, from the opener frame's outermost document. |
+| A B iframe inside the A topmost frame opens tab 2 at `about:blank`. | A, from the opener frame's outermost document. The same applies when B is sandboxed, and with `noopener`. |
+| Tab 2 at `about:blank` with key A opens tab 3 at `about:blank`. | A, copied from tab 2's key. |
 | A sandboxed A document navigates itself to `about:blank`, or a sandboxed B iframe inside the A topmost frame navigates the topmost frame to `about:blank`. | A, from the navigating frame's outermost document. Open Link in New Tab on `about:blank` from that frame likewise gives A. |
 | A browser-initiated `data:` or `about:blank` navigation, such as one typed in the address bar, has no frame that started it. | Profile defaults. A previous document in the tab does not supply a value. |
-| A B iframe inside the A topmost frame opens a new window directly at C, or a new window at `about:blank` later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
-| A new window opened by a B iframe inside the A topmost frame navigates to C, and the C document then navigates the window to `about:blank`. | C, from the C document that started the navigation. |
-| B in one tab opens C in a new tab, then navigates that tab to `about:blank`. | B, from the opener page that started the navigation. |
+| A B iframe inside the A topmost frame opens tab 2 directly at C, or tab 2 at `about:blank` later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
+| Tab 2, opened by a B iframe inside the A topmost frame, navigates to C, and the C document then navigates tab 2 to `about:blank`. | C, from the C document that started the navigation. |
+| B in tab 1 opens C in tab 2, then navigates tab 2 to `about:blank`. | B, from the opener page that started the navigation. |
 
-### New window creation, navigation, and destruction
+### Opened tabs: creation, navigation, and destruction
 
-A **new window** is a tab or window that another document opened, for example
-with `window.open()` or a link with `target="_blank"`. The **opener frame** is
-the frame that opened it, and the **opener tab** is the tab that contains the
-opener frame.
+**Tab 1** contains the **opener frame**, the frame that opens **tab 2**, for
+example with `window.open()` or a link with `target="_blank"`. Tab 2 can be a
+tab or a window. **Tab 3** is a tab or window that tab 2 opens.
 
 Copy the **lookup key**, not the opener's `ALLOW`/`BLOCK` decision. Suppose
-`https://a.test/page` embeds `https://b.test/frame`, and B opens a new window P
-at `about:blank`. P's key is `https://a.test/`. Every subsequent request from P
-looks up the permissions then configured for A. Changing A's Shields preference
-therefore changes filtering in P; navigating the opener tab does not.
+`https://a.test/page` embeds `https://b.test/frame`, and B opens tab 2 at
+`about:blank`. Tab 2's key is `https://a.test/`. Every subsequent request from
+tab 2 looks up the permissions then configured for A. Changing A's Shields
+preference therefore changes filtering in tab 2; navigating tab 1 does not.
 
-Establish the key for P's initial empty document at creation, before its first
-request is filtered. `DidOpenRequestedURL(new_contents, source_render_frame_host, ...)`
-identifies the opening frame; use its **outermost document's stored key**.
-Do not consult `window.opener`, save an opener RFH for later lookup, or assume
-`DidOpenRequestedURL` precedes every initial-document request. If a first
-request can precede that notification, its creation context must carry the
-same key. A late creation notification must never overwrite a different
-document that has already committed in P. Copy an empty key as defaults too.
+Establish the key for tab 2's initial empty document at creation, before its
+first request is filtered.
+`DidOpenRequestedURL(new_contents, source_render_frame_host, ...)` identifies
+the opener frame; use its **outermost document's stored key**. Do not consult `window.opener`, save an
+opener RFH for later lookup, or assume `DidOpenRequestedURL` precedes every
+initial-document request. If a first request can precede that notification, its
+creation context must carry the same key. A late creation notification must
+never overwrite a different document that has already committed in tab 2. Copy
+an empty key as defaults too.
 
-After P's `about:blank` document with key A has loaded, apply these
+After tab 2's `about:blank` document with key A has loaded, apply these
 transitions:
 
-| Event | Key for the next request made by P's document |
+| Event | Key for the next request made by tab 2's document |
 | --- | --- |
-| The opener tab's main frame changes its fragment, calls `history.pushState`, or navigates to another page on A. | A. None of these events writes P's document state. |
-| The opener tab's main frame navigates from A to `https://d.test/new`. P is not navigated. | A. D is not a source for P. |
-| The opener frame B navigates elsewhere or is removed. | A. The frame now occupying B's position is not a source for P. |
-| The opener tab closes and its `WebContents` is destroyed. | A, even for the first request P makes **after destruction**. No opener lookup is needed. |
-| P changes its own URL with a same-document navigation (`handle->IsSameDocument()`). | A. Keep the document value. |
-| P starts a cross-document HTTP navigation to C. | The HTTP request for C uses C. Requests from the still-committed `about:blank` document use A. Cancellation with `!handle->HasCommitted()` leaves A in place. After a successful commit, requests from the C document use C. |
-| P opens a new window Q at `about:blank`, then P closes or navigates to C. | Q keeps A. Each new window copies its key at creation; Q does not depend on P or P's opener. |
+| Tab 1's main frame changes its fragment, calls `history.pushState`, or navigates to another page on A. | A. None of these events writes tab 2's document state. |
+| Tab 1's main frame navigates from A to `https://d.test/new`. Tab 2 is not navigated. | A. D is not a source for tab 2. |
+| The opener frame B navigates elsewhere or is removed. | A. The frame now occupying B's position is not a source for tab 2. |
+| Tab 1 closes and its `WebContents` is destroyed. | A, even for the first request tab 2 makes **after destruction**. No opener lookup is needed. |
+| Tab 2 changes its own URL with a same-document navigation (`handle->IsSameDocument()`). | A. Keep the document value. |
+| Tab 2 starts a cross-document HTTP navigation to C. | The HTTP request for C uses C. Requests from the still-committed `about:blank` document use A. Cancellation with `!handle->HasCommitted()` leaves A in place. After a successful commit, requests from the C document use C. |
+| Tab 2 opens tab 3 at `about:blank`, then tab 2 closes or navigates to C. | Tab 3 keeps A. Each tab copies its key when it is opened; tab 3 does not depend on tab 2 or tab 1. |
 
 Store a committed top-level document's key on that document and on its committed
-`NavigationEntry`. Going Back from C to P's `about:blank` entry restores A
+`NavigationEntry`. Going Back from C to tab 2's `about:blank` entry restores A
 whether the opener is on D or has closed. On BFCache activation keep the
 retained document's value; on document recreation restore the entry's saved
 value (including a saved default). Do not infer it from the `about:blank` URL,
@@ -217,28 +217,29 @@ successful unfiltered control so a failed request alone cannot pass the test.
   preferences and verify every hop, including the return to the first host.
   Separately verify the default-key worker request and the document committed
   after a history redirect.
-- **Initial empty document:** Issue the measured request from the new window's
-  initial empty main-frame document before a later document commits. A fetch
-  from a child added to the new window or from a committed `about:blank`
-  document tests a different case.
-- **Opener tab navigation after load:** Wait for P's `about:blank` document to
-  load, navigate the opener tab's main frame to D, then fetch in P. Allow only A
-  and expect success; allow only D and expect blocking. Keep P on the same
+- **Initial empty document:** Issue the measured request from tab 2's initial
+  empty main-frame document before a later document commits. A fetch from a
+  child added to tab 2 or from a committed `about:blank` document tests a
+  different case.
+- **Tab 1 navigation after load:** Wait for tab 2's `about:blank` document to
+  load, navigate tab 1's main frame to D, then fetch in tab 2. Allow only A and
+  expect success; allow only D and expect blocking. Keep tab 2 on the same
   document throughout.
-- **Opener closure after load:** In a separate test, wait for P to load, close
-  the opener, and wait for destruction of its `WebContents`. From P, fetch an
-  unfiltered control, then issue the filtered request with A allowed and with
+- **Tab 1 closure after load:** In a separate test, wait for tab 2 to load,
+  close tab 1, and wait for destruction of its `WebContents`. From tab 2, fetch
+  an unfiltered control, then issue the filtered request with A allowed and with
   A blocked. It must follow A in both cases, with defaults set oppositely.
-- **History:** Verify destruction of the original document, navigate the opener
-  elsewhere, and observe filtering after Back restores the same entry.
-- **Session restore:** Close the opener tab of a new window at `about:blank`,
-  shut down the browser, and restore the session. Verify that a request from
-  the restored window follows the original site's current settings. Repeat for
-  a new window whose key is profile defaults.
-- **Unit tests:** Keep input/output tests for selection and precedence, including
-  missing or opaque isolation origins. Use browser tests when the claim is that
-  Chromium generates a particular request or delivers a callback at a particular
-  time; do not supply that input or invoke that callback from the test.
+- **History:** Verify destruction of the original document, navigate tab 1's
+  main frame elsewhere, and observe filtering after Back restores the same entry.
+- **Session restore:** With tab 2 at `about:blank`, close tab 1, shut down the
+  browser, and restore the session. Verify that a request from restored tab 2
+  follows the original site's current settings. Repeat when tab 2's key is
+  profile defaults.
+- **Unit tests:** Keep input/output tests for selection and precedence,
+  including missing or opaque isolation origins. Use browser tests when the
+  claim is that Chromium generates a particular request or delivers a callback
+  at a particular time; do not supply that input or invoke that callback from
+  the test.
 
 ## Required browser tests
 
@@ -246,7 +247,8 @@ Each row below is a separate test. Apply the rules in
 [Acceptance tests](#acceptance-tests) to every row: set the expected key and
 each competing key to opposite settings, reverse them, and include a successful
 control. "Defaults" means the profile default settings. A, B, C, D, and E are
-distinct sites; P is a new window, and Q is a new window opened by P.
+distinct sites. Tab 1 contains the opener frame, tab 2 is the tab or window it
+opens, and tab 3 is a tab or window that tab 2 opens.
 
 ### Navigations and redirects
 
@@ -276,67 +278,67 @@ distinct sites; P is a new window, and Q is a new window opened by P.
 | From a sandboxed iframe inside the A topmost frame, use Open Link in New Tab on `about:blank` (desktop only). | A fetch from the new tab | A |
 | The browser navigates a tab from A to `data:`, which then embeds B. | A fetch from B | Defaults, not A or B |
 
-### New window creation
+### Opening tab 2
 
 | Setup | Measured request | Expected key |
 | --- | --- | --- |
-| A B iframe inside the A topmost frame calls `window.open()`. | A fetch from the new window's initial empty document, before another document commits | A |
-| A B iframe inside the A topmost frame opens a new window at `about:blank`. | A fetch from the new window | A |
-| A B iframe inside the A topmost frame opens a new window at `about:blank`, which embeds C. | A fetch from C | A, not B or C |
-| A B iframe inside the A topmost frame opens a new window at `about:blank`, which embeds C. A `$csp` rule matches C. | The CSP added to C's response | A, not B or C |
-| A B iframe inside the A topmost frame opens a new window at `about:blank`, which loads a child frame at C. A `$subdocument` rule matches C. | The navigation request for C | A |
-| A B iframe inside the A topmost frame opens a new window directly at C. | The navigation request for C | C |
-| A B iframe inside the A topmost frame opens a new window directly at C. | A fetch from C after commit | C |
-| A opens a new window at B, which redirects to C, and C redirects back to B. | Each server records the request for its hop. | The destination of each hop: B, then C, then B |
-| A opens a new window at B, which redirects to C. C responds with `Content-Security-Policy: sandbox`. | A fetch from the sandboxed C document | C, not A or B |
-| A B iframe inside the A topmost frame opens a new window at a URL that redirects to `javascript:`. Nothing commits. | A fetch from a child frame of the new window's initial empty document | A |
-| A new window at `about:blank` with key A navigates to C. | A fetch from C after commit | C, not A or B |
-| A new window at `about:blank` with key A is navigated to C from the address bar. | A fetch from C after commit | C |
-| A new window at `about:blank` with key A is navigated to `about:blank` from the address bar. | A fetch from the new document | Defaults, not A |
-| A link clicked in a new window at `about:blank` with key A navigates it to C. | A fetch from C after commit | C |
-| A link clicked in a new window at `about:blank` with key A navigates it to `about:blank`. | A fetch from the new document | A |
-| A new window opened by a B iframe inside the A topmost frame navigates to C, and the C document then navigates the window to `about:blank`. | A fetch from the `about:blank` document | C, not A |
-| B in one tab opens C in a new tab, then navigates that tab to `about:blank`. | A fetch from the `about:blank` document | B, not C |
-| A sandboxed iframe inside the A topmost frame opens a new window at `about:blank`. | A fetch from a child frame of the new window | A |
-| Repeat the previous case with `noopener`. | A fetch from a child frame of the new window | A |
-| A new window P opened by a sandboxed iframe inside the A topmost frame opens a new window Q at `about:blank`. | A fetch from Q | A |
-| A new window is opened from a page whose key is defaults. | A fetch from the new window | Defaults |
-| The browser navigates a new window from a site page to `data:`. | A fetch from the new window | Defaults, not the opener's key |
-| A new window at `about:blank` opened by a B iframe inside the A topmost frame navigates itself to `about:blank`. | A fetch from the new document | A |
+| A B iframe inside the A topmost frame calls `window.open()`. | A fetch from tab 2's initial empty document, before another document commits | A |
+| A B iframe inside the A topmost frame opens tab 2 at `about:blank`. | A fetch from tab 2 | A |
+| A B iframe inside the A topmost frame opens tab 2 at `about:blank`, which embeds C. | A fetch from C | A, not B or C |
+| A B iframe inside the A topmost frame opens tab 2 at `about:blank`, which embeds C. A `$csp` rule matches C. | The CSP added to C's response | A, not B or C |
+| A B iframe inside the A topmost frame opens tab 2 at `about:blank`, which loads a child frame at C. A `$subdocument` rule matches C. | The navigation request for C | A |
+| A B iframe inside the A topmost frame opens tab 2 directly at C. | The navigation request for C | C |
+| A B iframe inside the A topmost frame opens tab 2 directly at C. | A fetch from C after commit | C |
+| A opens tab 2 at B, which redirects to C, and C redirects back to B. | Each server records the request for its hop. | The destination of each hop: B, then C, then B |
+| A opens tab 2 at B, which redirects to C. C responds with `Content-Security-Policy: sandbox`. | A fetch from the sandboxed C document | C, not A or B |
+| A B iframe inside the A topmost frame opens tab 2 at a URL that redirects to `javascript:`. Nothing commits. | A fetch from a child frame of tab 2's initial empty document | A |
+| Tab 2 at `about:blank` with key A navigates to C. | A fetch from C after commit | C, not A or B |
+| Tab 2 at `about:blank` with key A is navigated to C from the address bar. | A fetch from C after commit | C |
+| Tab 2 at `about:blank` with key A is navigated to `about:blank` from the address bar. | A fetch from the new document | Defaults, not A |
+| A link clicked in tab 2 at `about:blank` with key A navigates it to C. | A fetch from C after commit | C |
+| A link clicked in tab 2 at `about:blank` with key A navigates it to `about:blank`. | A fetch from the new document | A |
+| Tab 2, opened by a B iframe inside the A topmost frame, navigates to C, and the C document then navigates tab 2 to `about:blank`. | A fetch from the `about:blank` document | C, not A |
+| B in tab 1 opens C in tab 2, then navigates tab 2 to `about:blank`. | A fetch from the `about:blank` document | B, not C |
+| A sandboxed iframe inside the A topmost frame opens tab 2 at `about:blank`. | A fetch from a child frame of tab 2 | A |
+| Repeat the previous case with `noopener`. | A fetch from a child frame of tab 2 | A |
+| Tab 2, opened by a sandboxed iframe inside the A topmost frame, opens tab 3 at `about:blank`. | A fetch from tab 3 | A |
+| Tab 2 is opened from a page whose key is defaults. | A fetch from tab 2 | Defaults |
+| The browser navigates tab 2 from a site page to `data:`. | A fetch from tab 2 | Defaults, not tab 1's key |
+| Tab 2 at `about:blank` opened by a B iframe inside the A topmost frame navigates itself to `about:blank`. | A fetch from the new document | A |
 
-### New window lifetime
+### Tab 2 lifetime
 
-In each case, P is a new window at `about:blank` with key A that has finished
-loading before the change.
+In each case, tab 2 is at `about:blank` with key A and has finished loading
+before the change.
 
 | Change before the request | Measured request | Expected key |
 | --- | --- | --- |
-| P was opened by a sandboxed iframe inside the A topmost frame. The opener tab's main frame navigates from A to D. | A fetch from a child frame of P | A, not D |
-| The opener tab's main frame navigates to another site. | A fetch from P | A |
-| The opener tab's main frame navigates to another page on A. | A fetch from P | A |
-| The opener tab's main frame changes its fragment. | A fetch from P | A |
-| The opener tab's main frame calls `history.pushState`. | A fetch from P | A |
-| The opener tab closes, and its `WebContents` is destroyed. | P's first fetch after destruction | A |
-| The opener frame B navigates to another site. | A fetch from P | A |
-| The opener frame B is removed. | A fetch from P | A |
-| P opens Q, then P closes. | A fetch from Q | A |
-| P opens Q, then P navigates away. | A fetch from Q | A |
-| P changes its own fragment. | A fetch from P | A |
-| P starts a navigation that is canceled before commit. | A fetch from P's still-committed document | A |
-| P navigates to C. | The navigation request for C | C |
+| Tab 2 was opened by a sandboxed iframe inside the A topmost frame. Tab 1's main frame navigates from A to D. | A fetch from a child frame of tab 2 | A, not D |
+| Tab 1's main frame navigates to another site. | A fetch from tab 2 | A |
+| Tab 1's main frame navigates to another page on A. | A fetch from tab 2 | A |
+| Tab 1's main frame changes its fragment. | A fetch from tab 2 | A |
+| Tab 1's main frame calls `history.pushState`. | A fetch from tab 2 | A |
+| Tab 1 closes, and its `WebContents` is destroyed. | Tab 2's first fetch after destruction | A |
+| The opener frame B navigates to another site. | A fetch from tab 2 | A |
+| The opener frame B is removed. | A fetch from tab 2 | A |
+| Tab 2 opens tab 3, then tab 2 closes. | A fetch from tab 3 | A |
+| Tab 2 opens tab 3, then tab 2 navigates away. | A fetch from tab 3 | A |
+| Tab 2 changes its own fragment. | A fetch from tab 2 | A |
+| Tab 2 starts a navigation that is canceled before commit. | A fetch from tab 2's still-committed document | A |
+| Tab 2 navigates to C. | The navigation request for C | C |
 
 ### History and session restore
 
 | Setup | Measured request | Expected key |
 | --- | --- | --- |
 | A sandboxed HTTP document on A navigates away. Back activates the same document from BFCache. | A fetch from the restored document | A |
-| P's `about:blank?history` document with key A is destroyed. The opener tab's main frame navigates to D, and P goes Back to that entry. | A fetch from the recreated document | A |
-| The same as the previous case, but the opener tab is destroyed before Back. Keep BFCache enabled. | A fetch from the recreated document | A |
-| The same history case, but P's key is defaults. | A fetch from the recreated document | Defaults |
-| P's `about:blank?reload` document with key A reloads. | A fetch from the reloaded document | A |
-| P with key A commits `about:blank?restore`. Close the opener tab, shut down the browser, and restore the last session. | A fetch from the restored P | A's current settings |
-| After the session restore case, the restored P navigates itself to `about:blank`. | A fetch from the new document | A |
-| Repeat the session restore case with a P whose key is defaults. | A fetch from the restored P | Current defaults |
+| Tab 2's `about:blank?history` document with key A is destroyed. Tab 1's main frame navigates to D, and tab 2 goes Back to that entry. | A fetch from the recreated document | A |
+| The same as the previous case, but tab 1 is destroyed before Back. Keep BFCache enabled. | A fetch from the recreated document | A |
+| The same history case, but tab 2's key is defaults. | A fetch from the recreated document | Defaults |
+| Tab 2's `about:blank?reload` document with key A reloads. | A fetch from the reloaded document | A |
+| Tab 2 with key A commits `about:blank?restore`. Close tab 1, shut down the browser, and restore the last session. | A fetch from restored tab 2 | A's current settings |
+| After the session restore case, restored tab 2 navigates itself to `about:blank`. | A fetch from the new document | A |
+| Repeat the session restore case when tab 2's key is defaults. | A fetch from restored tab 2 | Current defaults |
 
 ### Workers and WebSockets
 
