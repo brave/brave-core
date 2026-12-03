@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/extensions/detail_view.ts b/chrome/browser/resources/extensions/detail_view.ts
-index 12dce542387032cedb9d3b0c7bcfa24c2374b49d..04410aa85177a5e9e3fd2bbd51975c4fa93810f1 100644
+index 034fa8b8e2395f70e09f153c83f6293d255ea9fe..79e233788858a1f9c5d963ba56b2f35d783ae8d3 100644
 --- a/chrome/browser/resources/extensions/detail_view.ts
 +++ b/chrome/browser/resources/extensions/detail_view.ts
-@@ -281,12 +281,6 @@ export class ExtensionsDetailViewElement extends
+@@ -282,12 +282,6 @@ export class ExtensionsDetailViewElement extends
                                      'itemAllowIncognito');
    }
  

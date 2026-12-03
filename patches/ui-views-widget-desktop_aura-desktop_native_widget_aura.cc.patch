@@ -1,8 +1,8 @@
 diff --git a/ui/views/widget/desktop_aura/desktop_native_widget_aura.cc b/ui/views/widget/desktop_aura/desktop_native_widget_aura.cc
-index db0bfaf15877552e277cd2d8145852f030740727..9598f16ba0df224b776d5644144c4ca4d9627e8b 100644
+index 5f61498e071fc589d69ed6a56bcfbcc52b8bb181..d4f6f74a9200afad92aaebc96ef1b4f0e37e51ae 100644
 --- a/ui/views/widget/desktop_aura/desktop_native_widget_aura.cc
 +++ b/ui/views/widget/desktop_aura/desktop_native_widget_aura.cc
-@@ -584,10 +584,10 @@ void DesktopNativeWidgetAura::UpdateWindowTransparency() {
+@@ -683,10 +683,10 @@ void DesktopNativeWidgetAura::UpdateWindowTransparency() {
        desktop_window_tree_host_->ShouldWindowContentsBeTransparent();
  
    auto* window_tree_host = desktop_window_tree_host_->AsWindowTreeHost();

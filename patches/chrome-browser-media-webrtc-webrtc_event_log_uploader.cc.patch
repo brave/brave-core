@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/media/webrtc/webrtc_event_log_uploader.cc b/chrome/browser/media/webrtc/webrtc_event_log_uploader.cc
-index 22e60b8e554fb8e63190f7da170e238ac81edee9..c233d6fcb18e750049c699056a7a7eca62b34651 100644
+index ff49f661cf890f9b89774e59c86b54bddfb9892f..a1eb2456850b9a8a2cbf17f5d01982b767effe80 100644
 --- a/chrome/browser/media/webrtc/webrtc_event_log_uploader.cc
 +++ b/chrome/browser/media/webrtc/webrtc_event_log_uploader.cc
-@@ -233,6 +233,7 @@ void WebRtcEventLogUploaderImpl::Cancel() {
+@@ -234,6 +234,7 @@ void WebRtcEventLogUploaderImpl::Cancel() {
  }
  
  bool WebRtcEventLogUploaderImpl::PrepareUploadData(std::string* upload_data) {
@@ -10,7 +10,7 @@ index 22e60b8e554fb8e63190f7da170e238ac81edee9..c233d6fcb18e750049c699056a7a7eca
    CHECK(task_runner_->RunsTasksInCurrentSequence(), base::NotFatalUntil::M161);
  
    std::string log_file_contents;
-@@ -281,6 +282,8 @@ bool WebRtcEventLogUploaderImpl::PrepareUploadData(std::string* upload_data) {
+@@ -282,6 +283,8 @@ bool WebRtcEventLogUploaderImpl::PrepareUploadData(std::string* upload_data) {
  }
  
  void WebRtcEventLogUploaderImpl::StartUpload(const std::string& upload_data) {

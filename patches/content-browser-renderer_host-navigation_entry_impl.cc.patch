@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/navigation_entry_impl.cc b/content/browser/renderer_host/navigation_entry_impl.cc
-index b6e9f9840096cdb6ce372e83d512cea5bf963129..68494e453a25cfcba6792711c5928032e961b3ef 100644
+index 0c663fc9b3741f64ed25696b6feb05aec0a73579..ff14356e5873b6bdac3358f02fc25dc18af90db8 100644
 --- a/content/browser/renderer_host/navigation_entry_impl.cc
 +++ b/content/browser/renderer_host/navigation_entry_impl.cc
 @@ -580,6 +580,8 @@ const Referrer& NavigationEntryImpl::GetReferrer() const {

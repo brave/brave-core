@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/history/history_service_factory.cc b/chrome/browser/history/history_service_factory.cc
-index 4db893d66e4c042ebe316b4ffbb41654306f0a59..2a5790876ab618bd103b7e4eae098607faaaf3c4 100644
+index 9ccea4128f06fb6d69d62db75d7b2ce844a99e57..0ad9f56fe4cb21e2d12544b751514fb23b405f7b 100644
 --- a/chrome/browser/history/history_service_factory.cc
 +++ b/chrome/browser/history/history_service_factory.cc
-@@ -20,6 +20,7 @@ namespace {
+@@ -21,6 +21,7 @@ namespace {
  
  std::unique_ptr<KeyedService> BuildHistoryService(
      content::BrowserContext* context) {
@@ -10,7 +10,7 @@ index 4db893d66e4c042ebe316b4ffbb41654306f0a59..2a5790876ab618bd103b7e4eae098607
    auto history_service = std::make_unique<history::HistoryService>(
        std::make_unique<ChromeHistoryClient>(
            BookmarkModelFactory::GetForBrowserContext(context)),
-@@ -28,6 +29,10 @@ std::unique_ptr<KeyedService> BuildHistoryService(
+@@ -29,6 +30,10 @@ std::unique_ptr<KeyedService> BuildHistoryService(
    history_service->Init(history::HistoryDatabaseParamsForPath(
        context->GetPath(), chrome::GetChannel()));
    return history_service;

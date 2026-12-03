@@ -1,8 +1,8 @@
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridContextMenuCoordinator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridContextMenuCoordinator.java
-index 6370f8af1394a4bffbb0badfacad63a40f73fee2..eeb2afee645b7dd98f78ac73294b49f7a0ecc101 100644
+index c7e21527cc5572612714bd23e637cae1c0646c8b..dffcf3ee5fcfceba7a5b18abf33e053cd3ff1cf2 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridContextMenuCoordinator.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridContextMenuCoordinator.java
-@@ -123,7 +123,7 @@ public class TabGridContextMenuCoordinator extends TabOverflowMenuCoordinator<@T
+@@ -124,7 +124,7 @@ public class TabGridContextMenuCoordinator extends TabOverflowMenuCoordinator<@T
          CollaborationService collaborationService =
                  CollaborationServiceFactory.getForProfile(profile);
  

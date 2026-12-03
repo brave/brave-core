@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/icon_label_bubble_view.cc b/chrome/browser/ui/views/location_bar/icon_label_bubble_view.cc
-index 76e80aef310281b85f70fba052400029dd1c53c2..c5668899c3ba3e21713ab5f5e93b50e9d0aa8f0d 100644
+index 090f4eafdf1638b07895ebb5bbdf2580bc473ef2..15587570815d1abd9f54933c92813bf75432dccb 100644
 --- a/chrome/browser/ui/views/location_bar/icon_label_bubble_view.cc
 +++ b/chrome/browser/ui/views/location_bar/icon_label_bubble_view.cc
-@@ -813,8 +813,10 @@ SkPath IconLabelBubbleView::GetHighlightPath() const {
+@@ -818,8 +818,10 @@ SkPath IconLabelBubbleView::GetHighlightPath() const {
    }
    highlight_bounds = GetMirroredRect(highlight_bounds);
  
