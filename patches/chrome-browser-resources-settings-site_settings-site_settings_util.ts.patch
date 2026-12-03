@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/site_settings/site_settings_util.ts b/chrome/browser/resources/settings/site_settings/site_settings_util.ts
-index 77d227a90311de4ebfa1494b100275ba7fd6cbcc..652d96ae3e0d5abcb5d6bcdb11c8e1b19be7251d 100644
+index 77d227a90311de4ebfa1494b100275ba7fd6cbcc..cfdad7999d4d8ed6f15f5bfb8155601d68f7b4bd 100644
 --- a/chrome/browser/resources/settings/site_settings/site_settings_util.ts
 +++ b/chrome/browser/resources/settings/site_settings/site_settings_util.ts
 @@ -2,7 +2,7 @@
@@ -11,6 +11,15 @@ index 77d227a90311de4ebfa1494b100275ba7fd6cbcc..652d96ae3e0d5abcb5d6bcdb11c8e1b1
  
  import {ContentSetting, ContentSettingsTypes} from './constants.js';
  
+@@ -11,7 +11,7 @@ import {ContentSetting, ContentSettingsTypes} from './constants.js';
+  * Sorted alphabetically by |ContentSettingsType|.
+  */
+ export function getLocalizationStringForContentType(
+-    contentSettingsType: ContentSettingsTypes): string|null {
++    contentSettingsType: string|ContentSettingsTypes): string|null {
+   switch (contentSettingsType) {
+     case ContentSettingsTypes.ADS:
+       return 'siteSettingsAdsMidSentence';
 @@ -112,7 +112,7 @@ export function getLocalizationStringForContentType(
      case ContentSettingsTypes.SMART_CARD_READERS:
        return null;

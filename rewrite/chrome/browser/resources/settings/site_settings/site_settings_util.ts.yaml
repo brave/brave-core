@@ -17,6 +17,17 @@ substitutions:
       replace: '\1return null;'
 
   - description: |-
+      Widen `getLocalizationStringForContentType()`'s parameter to a string.
+
+      The values reaching it aren't exhaustive for `ContentSettingsTypes`, as
+      the substitution above says, which is how the
+      `use-assert-not-reached-case` lint rule is told the switch needs no
+      `assertNotReachedCase()`.
+    regex:
+      re_pattern: '(getLocalizationStringForContentType\(\s*contentSettingsType:\s*)ContentSettingsTypes\)'
+      replace: '\1string|ContentSettingsTypes)'
+
+  - description: |-
       Comment out the `assertNotReachedCase` import the default no longer uses.
     regex:
       re_pattern: |-

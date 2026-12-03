@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { assert } from '//resources/js/assert.js'
+import { assert, assertNotReachedCase } from '//resources/js/assert.js'
 import { loadTimeData } from '//resources/js/load_time_data.js'
 import {
   CrLitElement,
@@ -35,8 +35,12 @@ function getFeatureRow(service: Service): FeatureRow | undefined {
         ),
         page: SettingsPage.kEmailAliases,
       }
-    default:
+    case Service.kAccounts:
+    case Service.kPremium:
+    case Service.kSync:
       return undefined
+    default:
+      assertNotReachedCase(service)
   }
 }
 
