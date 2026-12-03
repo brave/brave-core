@@ -563,6 +563,62 @@ TEST_F(BraveAdsAdsServiceImplTest, ServiceStartsWhenUserHasJoinedBraveRewards) {
   EXPECT_EQ(1U, bat_ads_service_factory_->launch_count());
 }
 
+TEST_F(BraveAdsAdsServiceImplTest,
+       DoesNotRegisterSponsoredContentComponentWhenNeitherAdUnitIsEnabled) {
+  // Arrange
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
+  prefs_.SetBoolean(prefs::kNotificationsEnabled, false);
+  prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
+
+  // Act
+  Startup();
+
+  // Assert
+  // The service still starts for any Brave Rewards user, but downloading
+  // the component would be wasted with neither ad unit enabled to use it.
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return bat_ads_service_factory_->initialize_count() == 1U; }));
+  EXPECT_EQ(0U, fake_sponsored_content_service_.register_call_count());
+}
+
+TEST_F(
+    BraveAdsAdsServiceImplTest,
+    RegistersSponsoredContentComponentWhenSponsoredAdsBecomeEnabledWhileRunning) {
+  // Arrange
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
+  prefs_.SetBoolean(prefs::kNotificationsEnabled, false);
+  prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
+  Startup();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return bat_ads_service_factory_->initialize_count() == 1U; }));
+  ASSERT_EQ(0U, fake_sponsored_content_service_.register_call_count());
+
+  // Act
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, true);
+
+  // Assert
+  EXPECT_EQ(1U, fake_sponsored_content_service_.register_call_count());
+}
+
+TEST_F(
+    BraveAdsAdsServiceImplTest,
+    UnregistersSponsoredContentComponentWhenBothAdUnitsBecomeDisabledWhileRunning) {
+  // Arrange
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, true);
+  prefs_.SetBoolean(prefs::kNotificationsEnabled, false);
+  prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
+  Startup();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return bat_ads_service_factory_->initialize_count() == 1U; }));
+  ASSERT_EQ(1U, fake_sponsored_content_service_.register_call_count());
+
+  // Act
+  prefs_.SetBoolean(prefs::kSponsoredEnabled, false);
+
+  // Assert
+  EXPECT_EQ(1U, fake_sponsored_content_service_.unregister_call_count());
+}
+
 TEST_F(
     BraveAdsAdsServiceImplTest,
     ServiceDoesNotStopWhenNotificationAdsAreDisabledWhileSponsoredAdsAreEnabled) {

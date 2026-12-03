@@ -239,6 +239,7 @@ class AdsServiceImpl
   void CloseAllNotificationAds();
   void MaybeCloseAllNotificationAds();
   void RegisterOrUnregisterLanguageResourceComponent();
+  void RegisterOrUnregisterSponsoredContentServiceObservation();
 
   // TODO(https://github.com/brave/brave-browser/issues/26193) Decouple open
   // new tab with ad business logic.

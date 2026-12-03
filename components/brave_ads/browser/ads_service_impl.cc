@@ -488,8 +488,7 @@ void AdsServiceImpl::InitializeBatAdsCallback(bool success) {
   resource_component_observation_.Observe(
       base::to_address(resource_component_));
 
-  sponsored_content_service_observation_.Observe(
-      base::to_address(sponsored_content_service_));
+  RegisterOrUnregisterSponsoredContentServiceObservation();
 
   if (host_content_settings_map_) {
     host_content_settings_map_observation_.Observe(
@@ -828,6 +827,12 @@ void AdsServiceImpl::OnAdsPrefChanged(const std::string& path) {
     return ShutdownAdsService();
   }
 
+  if (bat_ads_service_remote_.is_bound()) {
+    // Re-evaluated on every relevant pref change, not just this `path`, since
+    // `kEnabled` (leaving Rewards) can flip the gate too.
+    RegisterOrUnregisterSponsoredContentServiceObservation();
+  }
+
   if (path == prefs::kNotificationsEnabled &&
       bat_ads_service_remote_.is_bound()) {
     RegisterOrUnregisterLanguageResourceComponent();
@@ -1001,6 +1006,19 @@ void AdsServiceImpl::RegisterOrUnregisterLanguageResourceComponent() {
     RegisterLanguageResourceComponent();
   } else {
     UnregisterLanguageResourceComponent();
+  }
+}
+
+void AdsServiceImpl::RegisterOrUnregisterSponsoredContentServiceObservation() {
+  if (IsNotificationAdsEnabled() || IsSponsoredAdsEnabled()) {
+    if (!sponsored_content_service_observation_.IsObserving()) {
+      sponsored_content_service_observation_.Observe(
+          base::to_address(sponsored_content_service_));
+    }
+  } else if (sponsored_content_service_observation_.IsObserving()) {
+    // Neither ad unit that could use the patterns is enabled, so do not keep
+    // the sponsored content component downloaded for nothing.
+    sponsored_content_service_observation_.Reset();
   }
 }
 
