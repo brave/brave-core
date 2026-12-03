@@ -48,8 +48,8 @@ public class ExtensionsSettingsBridge {
         public final boolean canPin;
         public final boolean incognitoEnabled;
         public final boolean canChangeIncognito;
-        // Empty when it has no options page.
-        public final String optionsUrl;
+        // Null when it has no options page.
+        public final @Nullable String optionsUrl;
         public final boolean canUninstall;
 
         @CalledByNative
@@ -62,7 +62,7 @@ public class ExtensionsSettingsBridge {
                 boolean canPin,
                 boolean incognitoEnabled,
                 boolean canChangeIncognito,
-                @JniType("std::string") String optionsUrl,
+                @JniType("std::optional<std::string>") @Nullable String optionsUrl,
                 boolean canUninstall) {
             this.id = id;
             this.name = name;

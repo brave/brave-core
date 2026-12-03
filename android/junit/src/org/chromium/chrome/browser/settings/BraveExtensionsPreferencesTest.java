@@ -95,8 +95,8 @@ public class BraveExtensionsPreferencesTest {
         when(mNatives.init(any(), any())).thenReturn(mNativePtr);
         setExtensions(
                 createInfo(SHAZAM_ID, "Shazam", true, true, true, OPTIONS_URL, true),
-                createInfo(DARK_READER_ID, "Dark Reader", false, true, false, "", true),
-                createInfo(MANAGED_ID, "Managed", true, false, false, "", false));
+                createInfo(DARK_READER_ID, "Dark Reader", false, true, false, null, true),
+                createInfo(MANAGED_ID, "Managed", true, false, false, null, false));
     }
 
     @After
@@ -190,7 +190,7 @@ public class BraveExtensionsPreferencesTest {
                                             true,
                                             true,
                                             true,
-                                            "",
+                                            null,
                                             true));
 
                             fragment.onExtensionsChanged();
@@ -390,7 +390,7 @@ public class BraveExtensionsPreferencesTest {
             boolean enabled,
             boolean canToggle,
             boolean pinned,
-            String optionsUrl,
+            @Nullable String optionsUrl,
             boolean canUninstall) {
         return new ExtensionInfo(
                 id,

@@ -225,7 +225,9 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
 
                             @Override
                             public void showOptions() {
-                                TabUtils.openURLWithBraveActivity(info.optionsUrl);
+                                if (info.optionsUrl != null) {
+                                    TabUtils.openURLWithBraveActivity(info.optionsUrl);
+                                }
                             }
 
                             @Override

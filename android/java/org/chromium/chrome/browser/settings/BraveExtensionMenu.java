@@ -92,7 +92,7 @@ class BraveExtensionMenu {
         bindItem(R.id.extension_menu_site_permissions, delegate::showSitePermissions);
         bindItem(R.id.extension_menu_web_permissions, delegate::showWebPermissions);
         View options = bindItem(R.id.extension_menu_options, delegate::showOptions);
-        options.setVisibility(info.optionsUrl.isEmpty() ? View.GONE : View.VISIBLE);
+        options.setVisibility(info.optionsUrl == null ? View.GONE : View.VISIBLE);
         // The page doesn't load while the extension is off.
         options.setEnabled(info.enabled);
         View remove = bindItem(R.id.extension_menu_remove, delegate::remove);

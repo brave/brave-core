@@ -6,6 +6,7 @@
 #include "brave/browser/ui/android/extensions/extensions_settings_bridge.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "base/android/callback_android.h"
 #include "base/android/jni_android.h"
@@ -107,7 +108,10 @@ ExtensionsSettingsBridge::GetExtensions(JNIEnv* env) {
         std::ranges::contains(pinned, extension->id()), CanPin(extension->id()),
         util::IsIncognitoEnabled(extension->id(), profile_),
         CanChangeIncognito(*extension),
-        OptionsPageInfo::GetOptionsPage(extension.get()).spec(),
+        OptionsPageInfo::HasOptionsPage(extension.get())
+            ? std::optional(
+                  OptionsPageInfo::GetOptionsPage(extension.get()).spec())
+            : std::nullopt,
         CanUninstall(*extension)));
   }
   return java_extensions;
