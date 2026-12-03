@@ -10,6 +10,7 @@
 #include <iterator>
 #include <string>
 
+#include "base/strings/string_util.h"
 #include "base/values.h"
 #include "v8/include/v8-context.h"
 #include "v8/include/v8-exception.h"
@@ -116,9 +117,8 @@ std::optional<std::string> RunRules(const base::ListValue& rules,
   v8::TryCatch try_catch(isolate);
 
   v8::Local<v8::String> subject;
-  if (!v8::String::NewFromOneByte(
-           isolate, reinterpret_cast<const uint8_t*>(text.data()),
-           v8::NewStringType::kNormal, static_cast<int>(text.size()))
+  if (!v8::String::NewFromUtf8(isolate, text.data(), v8::NewStringType::kNormal,
+                               static_cast<int>(text.size()))
            .ToLocal(&subject)) {
     return std::nullopt;
   }
@@ -142,12 +142,10 @@ std::optional<std::string> RunRules(const base::ListValue& rules,
     }
   }
 
-  if (!subject->ContainsOnlyOneByte()) {
-    return std::nullopt;
-  }
-  std::string output(static_cast<size_t>(subject->Length()), '\0');
-  subject->WriteOneByte(isolate, 0, subject->Length(),
-                        reinterpret_cast<uint8_t*>(output.data()));
+  std::string output(subject->Utf8Length(isolate), '\0');
+  output.resize(
+      subject->WriteUtf8(isolate, output.data(), output.size(),
+                         v8::String::WriteFlags::kReplaceInvalidUtf8));
   return output;
 }
 
@@ -155,6 +153,9 @@ std::optional<std::string> RunRules(const base::ListValue& rules,
 
 std::optional<std::string> RewriteResponseBody(const base::ListValue& rules,
                                                std::string_view body) {
+  if (!base::IsStringUTF8AllowingNoncharacters(body)) {
+    return std::nullopt;
+  }
   return RunRules(rules, body);
 }
 

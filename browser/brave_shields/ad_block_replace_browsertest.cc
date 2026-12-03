@@ -24,7 +24,6 @@
 #include "net/test/embedded_test_server/http_response.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
-
 namespace {
 
 using net::test_server::BasicHttpResponse;
@@ -56,6 +55,14 @@ std::unique_ptr<HttpResponse> HandleRequest(const HttpRequest& request) {
     content = "window.value = 'foo';";
   } else if (path == "/replace-test/text.txt" || path == "/plain/text.txt") {
     content = kText;
+  } else if (path == "/replace-test/utf8.txt") {
+    content_type = "text/plain; charset=utf-8";
+    content = "\xD0\xBF\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82 foo";
+  } else if (path == "/replace-test/latin1.txt") {
+    content_type = "text/plain; charset=iso-8859-1";
+    content = kText;
+  } else if (path == "/replace-test/invalid_utf8.txt") {
+    content = "foo \xE9";
   } else if (path == "/replace-test/multi_chunk.txt") {
     content =
         base::StrCat({"foo", std::string(kMultiChunkFillerSize, 'x'), "foo"});
@@ -86,6 +93,11 @@ class AdBlockReplaceBrowserTestBase : public PlatformBrowserTest {
     brave_shields::AddReplaceRuleForTesting(
         g_brave_browser_process->ad_block_service(), "replace-test",
         {.pattern = "foo", .replacement = "bar", .flags = "g"});
+    brave_shields::AddReplaceRuleForTesting(
+        g_brave_browser_process->ad_block_service(), "replace-test",
+        {.pattern = "\xD0\xBF\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82",
+         .replacement = "\xD0\xBC\xD0\xB8\xD1\x80",
+         .flags = "g"});
     embedded_test_server()->RegisterRequestHandler(
         base::BindRepeating(&HandleRequest));
     ASSERT_TRUE(embedded_test_server()->Start());
@@ -146,6 +158,20 @@ IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, ScriptBodyIsRewritten) {
 
 IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, UnmatchedUrlIsNotRewritten) {
   EXPECT_EQ(kText, FetchText("/plain/text.txt"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, Utf8BodyIsRewritten) {
+  EXPECT_EQ("\xD0\xBC\xD0\xB8\xD1\x80 bar",
+            FetchText("/replace-test/utf8.txt"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, NonUtf8CharsetIsNotRewritten) {
+  EXPECT_EQ(kText, FetchText("/replace-test/latin1.txt"));
+}
+
+// fetch() decodes the body as UTF-8, so "\xE9" becomes U+FFFD.
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, InvalidUtf8BodyIsNotRewritten) {
+  EXPECT_EQ("foo \xEF\xBF\xBD", FetchText("/replace-test/invalid_utf8.txt"));
 }
 
 IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, MultiChunkBodyIsRewritten) {
