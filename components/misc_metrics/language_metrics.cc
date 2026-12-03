@@ -21,7 +21,6 @@ struct LanguageSynonymPair {
 };
 
 constexpr auto kOrderedLangCodes = base::MakeFixedFlatSet<std::string_view>(
-    base::sorted_unique,
     {
         "aa",  // Afar
         "ab",  // Abkhazian

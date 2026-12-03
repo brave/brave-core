@@ -41,7 +41,6 @@ static constexpr auto kConditionalQueryStringTrackers =
 // automatically included.
 static constexpr auto kExemptedHostnames =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {
             // https://github.com/brave/brave-browser/issues/41134
             "urldefense.com",
