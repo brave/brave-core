@@ -790,10 +790,10 @@ std::string RestoredSessionValue(content::NavigationEntry* entry,
   const auto restored =
       sessions::ContentSerializedNavigationBuilder::ToNavigationEntry(
           &saved, browser_context, restore_context.get());
-  const auto& map =
+  const auto resaved =
       sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(
-          0, restored.get())
-          .extended_info_map();
+          0, restored.get());
+  const auto& map = resaved.extended_info_map();
   const auto it = map.find(kKey);
   return it == map.end() ? std::string() : it->second;
 }
