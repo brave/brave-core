@@ -1,0 +1,14 @@
+diff --git a/components/android_autofill/browser/android_autofill_provider.cc b/components/android_autofill/browser/android_autofill_provider.cc
+index 88b2c1f0246b6c1b959ff1dd64bda1c1df9e63c6..247490604d107f44cab84156e39d313babe194f1 100644
+--- a/components/android_autofill/browser/android_autofill_provider.cc
++++ b/components/android_autofill/browser/android_autofill_provider.cc
+@@ -1040,4 +1040,9 @@ void AndroidAutofillProvider::OnCredManUiClosed(
+       "Autofill.ConditionalPasskeysFlow.PasskeysState", has_passkeys);
+ }
+ 
++void AndroidAutofillProvider::RequestAutofillSuggestionNow() {
++  DCHECK_CURRENTLY_ON(BrowserThread::UI);
++  bridge_->RequestAutofillSuggestion();
++}
++
+ }  // namespace autofill

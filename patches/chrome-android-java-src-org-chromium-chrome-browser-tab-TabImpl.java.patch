@@ -1,0 +1,40 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
+index 31f8c30cc2a86d623532efd6b0e75847ea591d21..3fc848c07f9f6672db242f7e9d332476290d43c8 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
+@@ -78,6 +78,7 @@ import org.chromium.chrome.browser.offlinepages.OfflinePageUtils;
+ import org.chromium.chrome.browser.paint_preview.StartupPaintPreviewHelper;
+ import org.chromium.chrome.browser.pdf.PdfInfo;
+ import org.chromium.chrome.browser.pdf.PdfUtils;
++import org.chromium.chrome.browser.preferences.BravePref;
+ import org.chromium.chrome.browser.profiles.Profile;
+ import org.chromium.chrome.browser.rlz.RevenueStats;
+ import org.chromium.chrome.browser.selection.CompositeSelectionActionMenuDelegate;
+@@ -2017,10 +2018,18 @@ class TabImpl implements Tab {
+         if (!mProfile.isNativeInitialized()) {
+             return false;
+         }
++        if (braveUsesOsAutofillAsFallback()) {
++            return true;
++        }
+         @Nullable PrefService prefs = UserPrefs.get(mProfile);
+         return prefs != null && prefs.getBoolean(AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE);
+     }
+ 
++    private boolean braveUsesOsAutofillAsFallback() {
++        @Nullable PrefService prefs = UserPrefs.get(mProfile);
++        return prefs != null && prefs.getBoolean(BravePref.USE_OS_AUTOFILL_AS_FALLBACK);
++    }
++
+     // Forwarded from TabWebContentsDelegateAndroid.
+ 
+     /**
+@@ -2935,6 +2944,8 @@ class TabImpl implements Tab {
+         mPrefChangeRegistrar = new PrefChangeRegistrar(prefs);
+         mPrefChangeRegistrar.addObserver(
+                 AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE, this::updateAutofillProviderState);
++        mPrefChangeRegistrar.addObserver(
++                BravePref.USE_OS_AUTOFILL_AS_FALLBACK, this::updateAutofillProviderState);
+     }
+ 
+     /**

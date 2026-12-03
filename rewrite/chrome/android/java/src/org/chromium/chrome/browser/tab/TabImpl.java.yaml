@@ -1,0 +1,28 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Import the generated Brave pref constant used below.
+    add_after_line:
+      line: 'import org.chromium.chrome.browser.pdf.PdfUtils;'
+      code: |-
+        import org.chromium.chrome.browser.preferences.BravePref;
+
+  - description: |-
+      Also provide an autofill ViewStructure when the local password manager
+      is active but the OS autofill fallback pref is on, so the platform
+      autofill service gets a chance to offer suggestions too.
+    regex:
+      pattern: "    boolean providesAutofillStructure() {\n        if (!mProfile.isNativeInitialized()) {\n            return false;\n        }\n        @Nullable PrefService prefs = UserPrefs.get(mProfile);\n        return prefs != null && prefs.getBoolean(AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE);\n    }"
+      replace: "    boolean providesAutofillStructure() {\n        if (!mProfile.isNativeInitialized()) {\n            return false;\n        }\n        if (braveUsesOsAutofillAsFallback()) {\n            return true;\n        }\n        @Nullable PrefService prefs = UserPrefs.get(mProfile);\n        return prefs != null && prefs.getBoolean(AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE);\n    }\n\n    private boolean braveUsesOsAutofillAsFallback() {\n        @Nullable PrefService prefs = UserPrefs.get(mProfile);\n        return prefs != null && prefs.getBoolean(BravePref.USE_OS_AUTOFILL_AS_FALLBACK);\n    }"
+
+  - description: |-
+      Observe the new fallback pref too, so toggling it takes effect without
+      restarting, same as the existing platform-autofill pref observer.
+    add_after_line:
+      line: >-
+        AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE, this::updateAutofillProviderState);
+      code: "        mPrefChangeRegistrar.addObserver(\n                BravePref.USE_OS_AUTOFILL_AS_FALLBACK, this::updateAutofillProviderState);"

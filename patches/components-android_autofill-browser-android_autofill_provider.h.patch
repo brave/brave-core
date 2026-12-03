@@ -1,0 +1,13 @@
+diff --git a/components/android_autofill/browser/android_autofill_provider.h b/components/android_autofill/browser/android_autofill_provider.h
+index 1114525671abfa9414c1549d739d5900f430b700..6450c3ffbf4e3f2aaea855906e96ba75d8067ab8 100644
+--- a/components/android_autofill/browser/android_autofill_provider.h
++++ b/components/android_autofill/browser/android_autofill_provider.h
+@@ -117,6 +117,8 @@ class AndroidAutofillProvider : public AutofillProvider,
+ 
+   void MaybeInitKeyboardSuppressor() override;
+ 
++  void RequestAutofillSuggestionNow();
++
+  private:
+   friend class AndroidAutofillProviderTestApi;
+ 

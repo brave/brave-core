@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Forward-declare the Brave controller that needs to construct a
+      RendererEventPassKey (see the add_friend substitution below) to drive a
+      shadow AndroidAutofillManager while the local password manager is
+      active.
+    add_after_includes:
+      code: |-
+        namespace brave_autofill {
+        class BraveAndroidAutofillFallbackController;
+        }  // namespace brave_autofill
+
+  - description: |-
+      Let BraveAndroidAutofillFallbackController construct a
+      RendererEventPassKey, so it can legitimately feed renderer-triggered
+      events into a shadow AndroidAutofillManager, mirroring the existing
+      AutofillManagerTestApi friendship.
+    add_friend:
+      class_name: RendererEventPassKey
+      friend_type: class brave_autofill::BraveAndroidAutofillFallbackController

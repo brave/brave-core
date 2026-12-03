@@ -1,0 +1,12 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Implement the new RequestAutofillSuggestion() bridge method by calling
+      into the existing (now @CalledByNative) Java queryAutofillSuggestion().
+    add_before_line:
+      line: '}  // namespace autofill'
+      code: "void AndroidAutofillProviderBridgeImpl::RequestAutofillSuggestion() {\n  JNIEnv* env = AttachCurrentThread();\n  ScopedJavaLocalRef<jobject> obj = java_ref_.get(env);\n  if (obj.is_null()) {\n    return;\n  }\n  Java_AutofillProvider_queryAutofillSuggestion(env, obj);\n}\n"

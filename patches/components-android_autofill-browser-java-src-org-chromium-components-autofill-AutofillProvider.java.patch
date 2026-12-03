@@ -1,0 +1,12 @@
+diff --git a/components/android_autofill/browser/java/src/org/chromium/components/autofill/AutofillProvider.java b/components/android_autofill/browser/java/src/org/chromium/components/autofill/AutofillProvider.java
+index 52ac0e76b3a4c5537a0ae187329191217ac80fc2..d1c53133e657c3043a022deec2464599fb54182a 100644
+--- a/components/android_autofill/browser/java/src/org/chromium/components/autofill/AutofillProvider.java
++++ b/components/android_autofill/browser/java/src/org/chromium/components/autofill/AutofillProvider.java
+@@ -276,6 +276,7 @@ public class AutofillProvider {
+         }
+     }
+ 
++    @CalledByNative
+     public void queryAutofillSuggestion() {
+         if (shouldQueryAutofillSuggestion()) {
+             FocusField focusField = mRequest.getFocusField();

@@ -1,0 +1,23 @@
+diff --git a/components/autofill/core/browser/foundations/autofill_manager.h b/components/autofill/core/browser/foundations/autofill_manager.h
+index c59dd557b43b86e949202874f157590554406071..8e985ca1dc142a1e5d9e916eacca982cc7beecf1 100644
+--- a/components/autofill/core/browser/foundations/autofill_manager.h
++++ b/components/autofill/core/browser/foundations/autofill_manager.h
+@@ -55,6 +55,10 @@
+ #include "components/translate/core/browser/translate_driver.h"
+ #include "ui/gfx/geometry/rect.h"
+ 
++namespace brave_autofill {
++class BraveAndroidAutofillFallbackController;
++}  // namespace brave_autofill
++
+ namespace autofill {
+ 
+ struct AutofillServerPrediction;
+@@ -82,6 +86,7 @@ class AutofillManager
+  public:
+   class RendererEventPassKey {
+    private:
++  friend class brave_autofill::BraveAndroidAutofillFallbackController;
+     RendererEventPassKey() = default;
+     friend class ContentAutofillDriver;
+     friend class AutofillDriverIOS;
