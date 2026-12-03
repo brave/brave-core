@@ -35,6 +35,7 @@ static_library("browser") {
     "ad_block_list_p3a.h",
     "ad_block_localhost_filters_provider.cc",
     "ad_block_localhost_filters_provider.h",
+    "ad_block_replace_rule.h",
     "ad_block_request_type.h",
     "ad_block_resource_provider.cc",
     "ad_block_resource_provider.h",

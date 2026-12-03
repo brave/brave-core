@@ -18,6 +18,7 @@
 #include "base/sequence_checker.h"
 #include "base/thread_annotations.h"
 #include "base/values.h"
+#include "brave/components/brave_shields/core/browser/ad_block_replace_rule.h"
 #include "brave/components/brave_shields/core/browser/ad_block_request_type.h"
 #include "brave/components/brave_shields/core/browser/ad_block_resource_provider.h"
 #include "brave/components/brave_shields/core/common/adblock/rs/src/lib.rs.h"
@@ -61,6 +62,13 @@ class AdBlockEngineWrapper {
   DATFileDataBuffer Serialize(bool is_default_engine);
 
   std::optional<std::string> GetCspDirectives(
+      const GURL& url,
+      AdBlockRequestType request_type,
+      const url::Origin& first_party_origin,
+      const std::string& method);
+
+  // Returns the `$replace` rules from both engines, without duplicates.
+  std::vector<adblock::ReplaceRule> GetReplaceRules(
       const GURL& url,
       AdBlockRequestType request_type,
       const url::Origin& first_party_origin,
