@@ -103,6 +103,10 @@ void NetErrorTabHelper::UpdateHighScore(uint32_t high_score) {}
 
 void NetErrorTabHelper::ResetHighScore() {}
 
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+void NetErrorTabHelper::OnGameOver() {}
+#endif
+
 void NetErrorTabHelper::RunNetworkDiagnosticsHelper(
     const std::string& sanitized_url) {}
 
