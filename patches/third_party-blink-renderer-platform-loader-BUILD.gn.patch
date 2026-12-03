@@ -1,0 +1,21 @@
+diff --git a/third_party/blink/renderer/platform/loader/BUILD.gn b/third_party/blink/renderer/platform/loader/BUILD.gn
+index 0d9efc194fa77..57ec7ee6cd415 100644
+--- a/third_party/blink/renderer/platform/loader/BUILD.gn
++++ b/third_party/blink/renderer/platform/loader/BUILD.gn
+@@ -20,6 +20,8 @@ make_names("make_platform_loader_generated_delivery_type_names") {
+ 
+ blink_platform_sources("loader") {
+   sources = [
++    "//brave/chromium_src/third_party/blink/renderer/platform/loader/fetch/response_body_rewriter.cc",
++    "//brave/chromium_src/third_party/blink/renderer/platform/loader/fetch/response_body_rewriter.h",
+     "allowed_by_nosniff.cc",
+     "allowed_by_nosniff.h",
+     "child_url_loader_factory_bundle.cc",
+@@ -206,6 +208,7 @@ blink_platform_sources("loader") {
+   deps = [
+     ":make_platform_loader_generated_delivery_type_names",
+     ":make_platform_loader_generated_fetch_initiator_type_names",
++    "//brave/components/brave_shields/content/renderer:response_body_rewriter",
+     "//components/link_header_util",
+     "//components/persistent_cache",
+     "//components/variations/net",
