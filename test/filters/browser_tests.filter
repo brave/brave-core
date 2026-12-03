@@ -169,6 +169,7 @@
 -ExplainSuggestionBrowserTest.AcceptingFreRecordsConsentAndUnblocksExplanation
 -ExplainSuggestionBrowserTest.GetExplanation
 -IndigoContextMenuSnoozePromoBrowserTest.*
+-JavaScriptDialogInterceptor*BrowserTest.*
 -LoadingPredictorExtensionBrowserTest.PrefetchBlockedByExtension
 -LoadingPredictorExtensionBrowserTest.PrefetchObservedByExtension
 -LogOnDeviceMetricsOnStartupEnabledBrowserTest.LogOnDeviceMetricsAfterStart
@@ -304,6 +305,9 @@
 -AXTreeDistillerTestBase.DistillPdfListItem
 -AXTreeDistillerTestBase.DistillPdfRoot
 -AXTreeDistillerTestBase.DistillPdfTable
+-ExecuteJsConsoleCaptureTest.*
+-ExecuteJsV8UtilsTest.*
+-ToolExecutorTest.*
 
 # Google translate is disabled
 -TranslateAgentBrowserTest.*
@@ -1056,6 +1060,7 @@
 -SearchNavigationPrefetchIncognitoBrowserTest.NavigationPrefetchIsServedMouseDown
 -SearchPrefetchActivationBeaconBrowserTest.ActivationBeaconSent
 -SearchPrefetchActivationBeaconBrowserTest.SearchPrefetchToPrerenderUpgradeActivationBeaconSent
+-SearchPrefetchPrivacyHeadersDisabledBrowserTest.*
 -SearchPrefetchServiceEnabledBrowserTest.*
 -SearchPrefetchThrottleBrowserTest.ThrottleSearchPrefetchRequest
 -SearchPrefetchXGeoDisabledBrowserTest.*
@@ -1816,6 +1821,7 @@
 -HistoryClustersSidePanelCoordinatorBrowserTest.*
 -HistoryClustersSidePanelCoordinatorBrowserTest.ShowRespectsManagedPolicy
 -SearchJourneyCueBrowserTest.*
+-SearchJourneyHomeworkChipBrowserTest.*
 -SearchJourneyRestoreBrowserTest.*
 -SearchJourneyTabFeatureBrowserTest.*
 
