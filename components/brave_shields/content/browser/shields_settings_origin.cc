@@ -80,21 +80,24 @@ const NavigationEntrySettingsOrigin* GetNavigationEntrySettingsOrigin(
                : nullptr;
 }
 
-// Returns the value of the page that initiated `handle`. Browser-initiated
-// navigations have no such page, so they get an opaque origin (default
-// settings).
+// Returns the key of the outermost main-frame document of the frame that
+// started `handle`.
 ShieldsSettingsOrigin GetInitiatorValue(content::NavigationHandle* handle) {
   const auto& frame_token = handle->GetInitiatorFrameToken();
+  // Navigations no document started, such as a URL typed in the address bar,
+  // have no initiator frame and use the profile defaults.
   if (!frame_token) {
     return {};
   }
   auto* initiator = content::RenderFrameHost::FromFrameToken(
       content::GlobalRenderFrameHostToken(handle->GetInitiatorProcessId(),
                                           *frame_token));
-  // The initiator origin may belong to a subframe, so it says nothing about
-  // the value of a page whose frame is gone.
-  return initiator ? ShieldsSettingsOrigin::ForFrame(*initiator)
-                   : ShieldsSettingsOrigin();
+  // The initiator frame can be gone by the time the navigation starts, for
+  // example when the window that started it closed. Its page is then unknown.
+  if (!initiator) {
+    return {};
+  }
+  return ShieldsSettingsOrigin::ForFrame(*initiator->GetOutermostMainFrame());
 }
 
 bool ShouldTrack(content::NavigationHandle* handle) {
@@ -112,8 +115,8 @@ void SetForDocument(content::RenderFrameHost* render_frame_host,
 
 }  // namespace
 
-// Only the origin is session data. An absent field selects the ordinary
-// fallback (profile defaults for an inherited page without an initiator).
+// Only the origin is session data. An absent field means the document used the
+// profile defaults, so a restored entry without one uses them again.
 // The stored value is an unversioned origin URL, and saved sessions outlive
 // browser updates. If the format changes, add a version marker and keep
 // restoring this format.
@@ -153,6 +156,10 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(
   if (const auto* data = DocumentSettingsOrigin::GetForCurrentDocument(main)) {
     return data->value;
   }
+  // Every committed main-frame document and every initial empty document of a
+  // window opened by an observed page has a stored key. Only a WebContents
+  // without a BraveShieldsWebContentsObserver, or an initial empty document
+  // that no observed page opened, gets here.
   const auto origin = url::Origin::Create(main->GetLastCommittedURL());
   return origin.opaque() ? ShieldsSettingsOrigin()
                          : ShieldsSettingsOrigin(origin);
@@ -161,6 +168,8 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(
 // static
 ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommit(
     content::NavigationHandle& handle) {
+  // Back/Forward, reloads, and session restore return to an entry that already
+  // has the key its document used.
   if (const auto* saved = GetNavigationEntrySettingsOrigin(&handle)) {
     return saved->value;
   }
@@ -168,6 +177,10 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommit(
   if (!origin.opaque()) {
     return ShieldsSettingsOrigin(origin);
   }
+  // A document whose URL origin is opaque, such as about:blank or data:, uses
+  // the key of the page that started its navigation. `OnNavigationStarted()`
+  // captures it for every tracked navigation, so it is missing only for
+  // navigations that started before the observer was attached.
   const auto* data = InitiatorSettingsOrigin::GetForNavigationHandle(handle);
   return data ? data->inherited : ShieldsSettingsOrigin();
 }
