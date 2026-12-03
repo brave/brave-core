@@ -563,10 +563,9 @@ struct TabGroupDetailView: View {
         isShredAlertPresented = true
       } label: {
         Label(Strings.TabGrid.shredSelectedTabsButtonTitle, braveSystemImage: "leo.shred.data")
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
+          .labelStyle(.buttonIconOnly)
       }
-      .plainToolbarIconButtonStyle(allowsShrinking: true)
+      .plainToolbarIconButtonStyle()
       .disabled(selectedTabs.isEmpty || !viewModel.isShredAvailableForSelectedTabs(selectedTabs))
       .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -587,10 +586,9 @@ struct TabGroupDetailView: View {
         }
       } label: {
         Label(Strings.close, braveSystemImage: "leo.close")
-          .lineLimit(1)
-          .minimumScaleFactor(0.6)
+          .labelStyle(.buttonIconOnly)
       }
-      .filledToolbarIconButtonStyle(allowsShrinking: true)
+      .filledToolbarIconButtonStyle()
       .disabled(selectedTabs.isEmpty)
       .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -627,11 +625,10 @@ struct TabGroupDetailView: View {
       }
     } label: {
       Label(title, braveSystemImage: "leo.folder.exchange")
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        .labelStyle(.buttonIconOnly)
     }
     .menuOrder(.fixed)
-    .plainToolbarIconButtonStyle(allowsShrinking: true)
+    .plainToolbarIconButtonStyle()
   }
 
   /// Groups the tabs can move to, plus creating a new group. Callers supply their own menu label.
