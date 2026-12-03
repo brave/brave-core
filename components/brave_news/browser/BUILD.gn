@@ -71,8 +71,8 @@ static_library("browser") {
   deps = [
     ":rust_lib",
     "//base",
-    "//brave/brave_domains",
     "//brave/components/api_request_helper",
+    "//brave/components/brave_domains",
     "//brave/components/brave_news/api",
     "//brave/components/brave_policy:policy_initialization_waiter",
     "//brave/components/brave_private_cdn",

@@ -13,7 +13,7 @@
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
 #include "base/values.h"
-#include "brave/brave_domains/service_domains.h"
+#include "brave/components/brave_domains/service_domains.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "url/gurl.h"
 

@@ -6,8 +6,10 @@
 #include "base/files/file_util.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/path_service.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
+#include "base/test/test_timeouts.h"
 #include "base/time/time.h"
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/components/constants/brave_paths.h"
@@ -77,6 +79,19 @@ void NonBlockingDelay(base::TimeDelta delay) {
   run_loop.Run();
 }
 
+// The toggle state lives in the settings page, so it can only be read via JS.
+// Poll with a deadline so a missed state change fails instead of hanging.
+void WaitForExtensionToggled(content::WebContents* web_contents, bool toggled) {
+  const base::TimeTicks deadline =
+      base::TimeTicks::Now() + TestTimeouts::action_max_timeout();
+  while (IsExtensionToggled(web_contents) != toggled) {
+    if (base::TimeTicks::Now() >= deadline) {
+      FAIL() << "Timeout waiting for extension toggle to become " << toggled;
+    }
+    NonBlockingDelay(base::Milliseconds(10));
+  }
+}
+
 std::string GupdateResponse() {
   // For NoScript.
   return R"json(
@@ -139,17 +154,12 @@ class BraveExtensionsManifestV2BrowserTest : public InProcessBrowserTest {
   }
 
   void WaitExtensionToggled(bool toggled) {
-    while (IsExtensionToggled(
-               browser()->tab_strip_model()->GetActiveWebContents()) !=
-           toggled) {
-      NonBlockingDelay(base::Milliseconds(10));
-    }
+    WaitForExtensionToggled(
+        browser()->tab_strip_model()->GetActiveWebContents(), toggled);
   }
 
   void WaitExtensionInstalled() {
-    while (!IsExtensionInstalled()) {
-      NonBlockingDelay(base::Milliseconds(10));
-    }
+    ASSERT_TRUE(base::test::RunUntil([&]() { return IsExtensionInstalled(); }));
   }
 
  private:
@@ -165,9 +175,7 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2BrowserTest, InstallFail) {
   ASSERT_TRUE(ClickExtensionToggle(web_contents));
   ASSERT_TRUE(console_observer.Wait());
 
-  while (IsExtensionToggled(web_contents)) {
-    NonBlockingDelay(base::Milliseconds(10));
-  }
+  WaitForExtensionToggled(web_contents, false);
   EXPECT_TRUE(IsExtensionToggleEnabled(web_contents));
 }
 

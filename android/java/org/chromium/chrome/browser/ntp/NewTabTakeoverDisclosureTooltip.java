@@ -7,9 +7,11 @@ package org.chromium.chrome.browser.ntp;
 
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Rect;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -18,18 +20,22 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 
 import org.chromium.build.annotations.NullMarked;
-import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.custom_layout.popup_window_tooltip.PopupWindowTooltip;
 import org.chromium.chrome.browser.custom_layout.popup_window_tooltip.PopupWindowTooltipUtils;
 import org.chromium.ui.text.SpanApplier;
 import org.chromium.ui.text.SpanApplier.SpanInfo;
 
-/** The New Tab Takeover disclosure tooltip, anchored above the "Sponsored" label. */
+/**
+ * The New Tab Takeover disclosure tooltip, anchored above the "Sponsored" label, or below it if
+ * there is not enough space above.
+ */
 @NullMarked
 class NewTabTakeoverDisclosureTooltip {
     static final String LEARN_MORE_URL =
             "https://support.brave.app/hc/en-us/articles/35182999599501";
+
+    private static final long FADE_IN_DURATION_MS = 300;
 
     interface Delegate {
         void onPopupWindowTooltipDismissed(NewTabTakeoverDisclosureTooltip tooltip);
@@ -42,7 +48,6 @@ class NewTabTakeoverDisclosureTooltip {
     private final PopupWindowTooltip mTooltip;
     private final View mDisclosureLabel;
     private final ViewTreeObserver.OnPreDrawListener mFollowDisclosureLabelListener;
-    private @Nullable ViewTreeObserver mDisclosureLabelViewTreeObserver;
 
     NewTabTakeoverDisclosureTooltip(Context context, View disclosureLabel, Delegate delegate) {
         mDisclosureLabel = disclosureLabel;
@@ -60,11 +65,27 @@ class NewTabTakeoverDisclosureTooltip {
         int arrowHeight =
                 resources.getDimensionPixelSize(
                         R.dimen.new_tab_takeover_disclosure_tooltip_arrow_height);
+
+        View tooltipView =
+                LayoutInflater.from(context)
+                        .inflate(R.layout.new_tab_takeover_disclosure_tooltip, null, false);
+
+        TextView textView = tooltipView.findViewById(R.id.new_tab_takeover_disclosure_tooltip_text);
+        textView.setText(buildText(context, () -> delegate.onLearnMoreClicked(this)));
+        textView.setMovementMethod(LinkMovementMethod.getInstance());
+
+        View closeButton =
+                tooltipView.findViewById(R.id.new_tab_takeover_disclosure_tooltip_close_button);
+        closeButton.setOnClickListener(view -> delegate.onCloseClicked(this));
+
+        boolean showAboveDisclosureLabel =
+                fitsAboveDisclosureLabel(disclosureLabel, tooltipView, width, arrowHeight);
+
         mTooltip =
                 new PopupWindowTooltip.Builder(context)
                         .anchorView(disclosureLabel)
-                        .contentView(R.layout.new_tab_takeover_disclosure_tooltip)
-                        .gravity(Gravity.TOP)
+                        .contentView(tooltipView)
+                        .gravity(showAboveDisclosureLabel ? Gravity.TOP : Gravity.BOTTOM)
                         .arrowColor(ContextCompat.getColor(context, R.color.container_background))
                         .dismissOnInsideTouch(false)
                         .dismissOnOutsideTouch(true)
@@ -85,34 +106,28 @@ class NewTabTakeoverDisclosureTooltip {
                     return true;
                 };
 
-        View contentView = mTooltip.findViewById(R.id.new_tab_takeover_disclosure_tooltip);
-        PopupWindowTooltipUtils.setWidth(contentView, width);
+        PopupWindowTooltipUtils.setWidth(tooltipView, width);
 
-        TextView textView = mTooltip.findViewById(R.id.new_tab_takeover_disclosure_tooltip_text);
-        textView.setText(buildText(context, () -> delegate.onLearnMoreClicked(this)));
-        textView.setMovementMethod(LinkMovementMethod.getInstance());
-
-        View closeButton =
-                mTooltip.findViewById(R.id.new_tab_takeover_disclosure_tooltip_close_button);
-        closeButton.setOnClickListener(view -> delegate.onCloseClicked(this));
-
-        ViewGroup tooltipLayout = (ViewGroup) contentView.getParent();
-        int shadowPadding = (int) contentView.getElevation();
-        // The arrow already leaves room for the shadow below the bubble so no bottom padding is
-        // needed.
+        ViewGroup tooltipLayout = (ViewGroup) tooltipView.getParent();
+        int shadowPadding = (int) tooltipView.getElevation();
+        // The arrow already leaves room for the shadow on its side of the bubble so no padding is
+        // needed there.
         tooltipLayout.setPadding(
                 /* left= */ shadowPadding,
-                /* top= */ shadowPadding,
+                /* top= */ showAboveDisclosureLabel ? shadowPadding : 0,
                 /* right= */ shadowPadding,
-                /* bottom= */ 0);
+                /* bottom= */ showAboveDisclosureLabel ? 0 : shadowPadding);
         tooltipLayout.setClipToPadding(false);
     }
 
     void show() {
-        ViewTreeObserver observer = mDisclosureLabel.getViewTreeObserver();
-        observer.addOnPreDrawListener(mFollowDisclosureLabelListener);
-        mDisclosureLabelViewTreeObserver = observer;
+        startFollowingDisclosureLabel();
         mTooltip.show();
+    }
+
+    void showWithFadeIn() {
+        startFollowingDisclosureLabel();
+        mTooltip.showWithFadeIn(FADE_IN_DURATION_MS);
     }
 
     void dismiss() {
@@ -120,12 +135,30 @@ class NewTabTakeoverDisclosureTooltip {
         mTooltip.dismiss();
     }
 
+    private void startFollowingDisclosureLabel() {
+        mDisclosureLabel.getViewTreeObserver().addOnPreDrawListener(mFollowDisclosureLabelListener);
+    }
+
     private void stopFollowingDisclosureLabel() {
-        ViewTreeObserver observer = mDisclosureLabelViewTreeObserver;
-        mDisclosureLabelViewTreeObserver = null;
-        if (observer != null && observer.isAlive()) {
+        ViewTreeObserver observer = mDisclosureLabel.getViewTreeObserver();
+        if (observer.isAlive()) {
             observer.removeOnPreDrawListener(mFollowDisclosureLabelListener);
         }
+    }
+
+    private static boolean fitsAboveDisclosureLabel(
+            View disclosureLabel, View tooltipView, int width, int extraHeight) {
+        tooltipView.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int tooltipHeight = tooltipView.getMeasuredHeight();
+
+        Rect visibleDisplayFrame = new Rect();
+        disclosureLabel.getWindowVisibleDisplayFrame(visibleDisplayFrame);
+        float spaceAboveDisclosureLabel =
+                PopupWindowTooltipUtils.calculeRectOnScreen(disclosureLabel).top
+                        - visibleDisplayFrame.top;
+        return spaceAboveDisclosureLabel >= tooltipHeight + extraHeight;
     }
 
     private static CharSequence buildText(Context context, Runnable onLearnMoreClicked) {

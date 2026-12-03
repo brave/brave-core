@@ -318,10 +318,11 @@ Screenshots are added to the PR. Nala tokens above stand in for color values.
 - `//brave/browser/ui/peek:context_menu` has two small hooks that the
   `chromium_src` override of `render_view_context_menu.cc` calls, so the
   override does not include Peek headers.
-- `//brave/browser/ui/views/peek` has `PeekControllerImpl`, `PeekView`,
-  `PeekShieldsButton`, and `PeekContents`. `PeekContents` owns the page and is
-  its `WebContentsDelegate`, `WebContentsModalDialogManagerDelegate`,
-  `PermissionRequestManager::Observer` and `DownloadManager::Observer`.
+- `//brave/browser/ui/peek` also has the views code (built only with
+  `toolkit_views`): `PeekControllerImpl`, `PeekView`, `PeekShieldsButton`, and
+  `PeekContents`. `PeekContents` owns the page and is its `WebContentsDelegate`,
+  `WebContentsModalDialogManagerDelegate`, `PermissionRequestManager::Observer`
+  and `DownloadManager::Observer`.
 - Chromium attaches tab helpers through `TabFeatures`, which only tabs get.
   `PeekContents` attaches the ones Peek relies on itself: Brave's
   privacy-sensitive helpers (`brave::AttachTabHelpers`: the Shields observer,

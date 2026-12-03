@@ -82,6 +82,7 @@ public class BraveExtensionsMenuCoordinatorTest {
     @Mock private BottomSheetController mBottomSheetController;
     @Mock private SnackbarManager mSnackbarManager;
     @Mock private Callback<String> mOpenUrl;
+    @Mock private Runnable mOpenSettings;
     @Mock private Tab mTab;
     @Mock private Tab mOtherTab;
     @Mock private WebContents mWebContents;
@@ -147,6 +148,7 @@ public class BraveExtensionsMenuCoordinatorTest {
                         mBottomSheetController,
                         mTabSupplier,
                         mOpenUrl,
+                        mOpenSettings,
                         mBridge);
 
         ArgumentCaptor<ActionListDelegate> actionListDelegate =
@@ -166,6 +168,16 @@ public class BraveExtensionsMenuCoordinatorTest {
 
         verify(mBridge).executeUserAction(RUNNABLE_ID, InvocationSource.MENU_ENTRY);
         verify(mBottomSheetController).hideContent(content, /* animate= */ true);
+    }
+
+    @Test
+    public void testSettingsTap_dismissesSheetAndOpensSettings() {
+        BottomSheetContent content = showSheet();
+
+        content.getContentView().findViewById(R.id.extensions_menu_settings).performClick();
+
+        verify(mBottomSheetController).hideContent(content, /* animate= */ true);
+        verify(mOpenSettings).run();
     }
 
     @Test

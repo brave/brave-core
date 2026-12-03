@@ -191,6 +191,7 @@ import org.chromium.chrome.browser.safe_browsing.SafeBrowsingBridge;
 import org.chromium.chrome.browser.safe_browsing.SafeBrowsingState;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.set_default_browser.BraveSetDefaultBrowserUtils;
+import org.chromium.chrome.browser.settings.BraveExtensionsPreferences;
 import org.chromium.chrome.browser.settings.BraveNewsPreferencesV2;
 import org.chromium.chrome.browser.settings.BraveSearchEngineUtils;
 import org.chromium.chrome.browser.settings.BraveWalletPreferences;
@@ -613,7 +614,10 @@ public abstract class BraveActivity extends ChromeActivity
                 windowAndroid,
                 bottomSheetController,
                 getTabModelSelector().getCurrentTabSupplier(),
-                this::openNewOrSelectExistingTab);
+                this::openNewOrSelectExistingTab,
+                () ->
+                        SettingsNavigationFactory.createSettingsNavigation()
+                                .startSettings(this, BraveExtensionsPreferences.class));
     }
 
     // Handles only wallet related mojo failures. Don't add handlers for mojo connections that

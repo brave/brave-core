@@ -15,7 +15,7 @@
 #include "base/strings/strcat.h"
 #include "base/time/time.h"
 #include "base/values.h"
-#include "brave/brave_domains/service_domains.h"
+#include "brave/components/brave_domains/service_domains.h"
 #include "brave/components/brave_stats/browser/brave_stats_updater_util.h"
 #include "brave/components/l10n/common/locale_util.h"
 #include "mojo/public/cpp/bindings/struct_ptr.h"

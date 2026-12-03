@@ -13,7 +13,8 @@
       },
       {
         "args": [
-          "--asan-detect-odr-violation=0"
+          "--asan-detect-odr-violation=0",
+          "--test-launcher-filter-file=../../brave/test/filters/brave_unit_tests.filter"
         ],
         "name": "brave_unit_tests",
         "test": "brave_unit_tests"
@@ -45,6 +46,13 @@
         ],
         "name": "brave_interactive_ui_tests",
         "test": "brave_interactive_ui_tests"
+      },
+      {
+        "args": [
+          "--asan-detect-odr-violation=0"
+        ],
+        "name": "brave_cert_pinning_tests",
+        "test": "brave_cert_pinning_tests"
       },
       {
         "args": [

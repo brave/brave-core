@@ -41,12 +41,15 @@ import org.chromium.chrome.browser.brave_origin.BraveOriginSubscriptionPrefs;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.homepage.settings.BraveHomepageSettings;
+import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager;
+import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthSettingUtils;
 import org.chromium.chrome.browser.notifications.BraveNotificationWarningDialog;
 import org.chromium.chrome.browser.notifications.BravePermissionUtils;
 import org.chromium.chrome.browser.notifications.permissions.BraveNotificationPermissionRationaleDialog;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.partnercustomizations.CloseBraveManager;
 import org.chromium.chrome.browser.policy.PolicyServiceFactory;
+import org.chromium.chrome.browser.privacy.BraveBrowserLockManager;
 import org.chromium.chrome.browser.privacy.settings.BravePrivacySettings;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.rate.BraveRateDialogFragment;
@@ -113,11 +116,13 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     @VisibleForTesting static final String PREF_BRAVE_VPN = "brave_vpn";
     @VisibleForTesting static final String PREF_BRAVE_LEO = "brave_leo";
     private static final String PREF_BRAVE_ORIGIN = "brave_origin";
+    private static final String PREF_BRAVE_EXTENSIONS = "brave_extensions";
     private static final String PREF_LANGUAGES = "languages";
     private static final String PREF_BRAVE_LANGUAGES = "brave_languages";
     private static final String PREF_RATE_BRAVE = "rate_brave";
     private static final String PREF_BRAVE_STATS = "brave_stats";
     private static final String PREF_DOWNLOADS = "brave_downloads";
+    private static final String PREF_BROWSER_LOCK = "brave_browser_lock";
     private static final String PREF_HOME_SCREEN_WIDGET = "home_screen_widget";
     private static final String PREF_SAFETY_CHECK = "safety_check";
     private static final String PREF_TOOLBAR_SHORTCUT = "toolbar_shortcut";
@@ -394,11 +399,28 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
             findPreference(PREF_NOTIFICATIONS).setOrder(++generalOrder);
         }
         setPreferenceOrder(PREF_CONTENT_SETTINGS, ++generalOrder);
+        if (shouldShowExtensionsPreference()) {
+            setPreferenceOrder(PREF_BRAVE_EXTENSIONS, ++generalOrder);
+        } else {
+            removePreferenceIfPresent(PREF_BRAVE_EXTENSIONS);
+        }
         setPreferenceOrder(PREF_DOWNLOADS, ++generalOrder);
-        if (BraveTabUiFeatureUtilities.isBraveAndroidTabGroupsSettingsFeatureEnabled()) {
+        boolean tabGroupsSettingsEnabled =
+                BraveTabUiFeatureUtilities.isBraveAndroidTabGroupsSettingsFeatureEnabled();
+        if (tabGroupsSettingsEnabled) {
             removePreferenceIfPresent(PREF_CLOSING_ALL_TABS_CLOSES_BRAVE);
         } else {
             setPreferenceVisibleIfPresent(PREF_CLOSING_ALL_TABS_CLOSES_BRAVE, true);
+        }
+
+        if (IncognitoReauthManager.isIncognitoReauthFeatureAvailable()) {
+            setPreferenceVisibleIfPresent(PREF_BROWSER_LOCK, true);
+            setPreferenceOrder(PREF_BROWSER_LOCK, ++generalOrder);
+        } else {
+            removePreferenceIfPresent(PREF_BROWSER_LOCK);
+        }
+
+        if (!tabGroupsSettingsEnabled) {
             setPreferenceOrder(PREF_CLOSING_ALL_TABS_CLOSES_BRAVE, ++generalOrder);
         }
 
@@ -457,6 +479,12 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         removePreferenceIfPresent(MainSettings.PREF_APPEARANCE);
 
         resortPreferenceScreenChildren();
+    }
+
+    // Tablets reach extensions from the toolbar instead.
+    private static boolean shouldShowExtensionsPreference() {
+        return !DeviceFormFactor.isTablet()
+                && ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS);
     }
 
     /** Whether any toolbar carries a home button, which the homepage setting applies to. */
@@ -545,6 +573,32 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
 
     private void updateSummaries() {
         updateSummary(PREF_BRAVE_STATS, BraveStatsPreferences.getPreferenceSummary());
+
+        Preference browserLockPref = findPreference(PREF_BROWSER_LOCK);
+        if (browserLockPref != null && getActivity() != null) {
+            if (!IncognitoReauthSettingUtils.isDeviceScreenLockEnabled()) {
+                // No screen lock: show the upstream "Turn on screen lock in Android settings"
+                // link text as the summary and redirect the tap directly to OS security settings
+                // so the user isn't sent into a useless sub-screen.
+                browserLockPref.setSummary(
+                        IncognitoReauthSettingUtils.getSummaryString(requireActivity()));
+                browserLockPref.setOnPreferenceClickListener(
+                        pref -> {
+                            // This redirect hands control straight back to OS security settings
+                            // and returns shortly after — not a genuine backgrounding, so don't
+                            // let it needlessly re-show the lock on return.
+                            BraveBrowserLockManager.suppressNextRearm();
+                            requireContext()
+                                    .startActivity(
+                                            IncognitoReauthSettingUtils
+                                                    .getSystemSecuritySettingsIntent());
+                            return true;
+                        });
+            } else {
+                browserLockPref.setSummary(R.string.brave_browser_lock_screen_description);
+                browserLockPref.setOnPreferenceClickListener(null);
+            }
+        }
     }
 
     private void overrideChromiumPreferences() {
@@ -849,6 +903,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                 PREF_BRAVE_STATS,
                 PREF_NOTIFICATIONS,
                 PREF_CONTENT_SETTINGS,
+                PREF_BRAVE_EXTENSIONS,
                 PREF_DOWNLOADS,
                 PREF_BRAVE_ORIGIN,
                 MainSettings.PREF_DEFAULT_BROWSER);
@@ -941,6 +996,9 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                     // Leaf prefs from brave_main_preferences.xml that are conditionally hidden.
                     if (!BraveSearchWidgetUtils.isRequestPinAppWidgetSupported()) {
                         indexData.removeEntry(getUniqueId(PREF_HOME_SCREEN_WIDGET));
+                    }
+                    if (!shouldShowExtensionsPreference()) {
+                        indexData.removeEntry(getUniqueId(PREF_BRAVE_EXTENSIONS));
                     }
                     // Remove features disabled by Brave Origin or enterprise policy.
                     if (BraveLeoPrefUtils.isLeoDisabledByPolicy(profile)) {

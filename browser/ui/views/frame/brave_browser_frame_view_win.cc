@@ -19,6 +19,7 @@
 #include "chrome/browser/ui/views/frame/browser_caption_button_container_win.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/win/titlebar_config.h"
+#include "chrome/common/pref_names.h"
 #include "ui/base/hit_test.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/compositor/layer.h"
@@ -39,6 +40,10 @@ BraveBrowserFrameViewWin::BraveBrowserFrameViewWin(
   auto* prefs = browser->GetProfile()->GetPrefs();
   using_vertical_tabs_.Init(
       brave_tabs::kVerticalTabsEnabled, prefs,
+      base::BindRepeating(&BraveBrowserFrameViewWin::OnVerticalTabsPrefsChanged,
+                          base::Unretained(this)));
+  using_upstream_vertical_tabs_.Init(
+      prefs::kVerticalTabsEnabled, prefs,
       base::BindRepeating(&BraveBrowserFrameViewWin::OnVerticalTabsPrefsChanged,
                           base::Unretained(this)));
   showing_window_title_for_vertical_tabs_.Init(
@@ -72,6 +77,11 @@ void BraveBrowserFrameViewWin::OnVerticalTabsPrefsChanged() {
   caption_button_container_->UpdateButtons();
   caption_button_container_->InvalidateLayout();
   LayoutCaptionButtons();
+
+  // Client view bounds and title bar depend on vertical tabs prefs (see
+  // GetTopInset()), so re-layout the frame to secure/release the title bar
+  // area immediately instead of waiting for the next resize.
+  InvalidateLayout();
 }
 
 void BraveBrowserFrameViewWin::OnPaint(gfx::Canvas* canvas) {
@@ -92,25 +102,33 @@ void BraveBrowserFrameViewWin::OnPaint(gfx::Canvas* canvas) {
 
 int BraveBrowserFrameViewWin::GetTopInset(bool restored) const {
   auto* browser = GetBrowserView()->browser();
-  if (auto* vtc = VerticalTabController::From(browser);
-      vtc->ShouldShowBraveVerticalTabs()) {
-    if (!vtc->ShouldShowWindowTitleForVerticalTabs()) {
-      if (auto* widget = GetWidget(); !widget || !widget->IsMaximized()) {
-        return 0;
-      }
-
-      // In case maximized with Mica enabled, we should return system borders
-      // thickness.
-      return ShouldBrowserCustomDrawTitlebar(GetBrowserView())
-                 ? 0
-                 : FrameTopBorderThickness(/*restored*/ false);
+  auto* vtc = VerticalTabController::From(browser);
+  if (vtc->ShouldShowBraveVerticalTabs() &&
+      !vtc->ShouldShowWindowTitleForVerticalTabs()) {
+    if (auto* widget = GetWidget(); !widget || !widget->IsMaximized()) {
+      return 0;
     }
 
+    // In case maximized with Mica enabled, we should return system borders
+    // thickness.
+    return ShouldBrowserCustomDrawTitlebar(GetBrowserView())
+               ? 0
+               : FrameTopBorderThickness(/*restored*/ false);
+  }
+
+  if (vtc->ShouldShowWindowTitleForVerticalTabs()) {
     if (!ShouldBrowserCustomDrawTitlebar(GetBrowserView())) {
       // In case Mica enabled, we should extend top insets so that title bar can
       // be visible.
       return TopAreaHeight(restored) +
              caption_button_container_->GetPreferredSize().height();
+    }
+
+    if (!vtc->ShouldShowBraveVerticalTabs()) {
+      // With upstream vertical tabs, the tab strip is still considered visible
+      // so the base implementation doesn't reserve the title bar area. Secure
+      // it as we do for windows without a tab strip.
+      return TitlebarHeight(restored);
     }
   }
 
@@ -180,7 +198,6 @@ void BraveBrowserFrameViewWin::OnTopOverlayRevealFractionChanged(
 bool BraveBrowserFrameViewWin::ShouldShowWindowTitle(TitlebarType type) const {
   auto* browser = GetBrowserView()->browser();
   if (auto* vtc = VerticalTabController::From(browser);
-      vtc->ShouldShowBraveVerticalTabs() &&
       vtc->ShouldShowWindowTitleForVerticalTabs() &&
       type == TitlebarType::kCustom &&
       !ShouldBrowserCustomDrawTitlebar(GetBrowserView())) {

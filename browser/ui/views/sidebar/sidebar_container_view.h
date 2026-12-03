@@ -9,7 +9,6 @@
 #include <memory>
 #include <optional>
 
-#include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/timer/timer.h"
@@ -50,12 +49,7 @@ class SidebarContainerView : public sidebar::Sidebar,
                              public FocusModeController::Observer {
   METADATA_HEADER(SidebarContainerView, views::View)
  public:
-  // The callback runs whenever the sidebar control view's visibility changes,
-  // so the side panel can recompute its content corner radii (which depend on
-  // that visibility — see GetPanelContentsRoundedCorners()).
-  SidebarContainerView(
-      BrowserWindowInterface* browser,
-      base::RepeatingClosure sidebar_control_view_visibility_changed_callback);
+  explicit SidebarContainerView(BrowserWindowInterface* browser);
   ~SidebarContainerView() override;
 
   SidebarContainerView(const SidebarContainerView&) = delete;
@@ -79,7 +73,6 @@ class SidebarContainerView : public sidebar::Sidebar,
   void MenuClosed() override;
 
   // views::View overrides:
-  void ChildVisibilityChanged(views::View* child) override;
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override;
   void OnMouseEntered(const ui::MouseEvent& event) override;
@@ -139,7 +132,6 @@ class SidebarContainerView : public sidebar::Sidebar,
   int animation_end_width_ = 0;
   std::unique_ptr<BrowserWindowEventObserver> browser_window_event_observer_;
   std::unique_ptr<views::EventMonitor> browser_window_event_monitor_;
-  base::RepeatingClosure sidebar_control_view_visibility_changed_callback_;
   base::ScopedObservation<FocusModeController, FocusModeController::Observer>
       focus_mode_observation_{this};
 };

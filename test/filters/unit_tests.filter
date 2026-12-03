@@ -927,6 +927,7 @@
 -OmniboxEditModelPopupTest.AiModeButtonClick*
 -OmniboxEditModelPopupTest.AimPopup*
 -OmniboxPopupHandlerTest.*
+-OmniboxPopupViewFullWebUITest.*
 -OmniboxPopupViewFullWebUITest.BlurOmniboxBlursInOrderAndCloses
 -OmniboxPopupViewFullWebUITest.BlurOmniboxKeepsPopupOpenForDraft
 -SecurityChipStateHelperTest.ExecutePasteAndGoUsesClientPageClassification
@@ -1106,6 +1107,48 @@
 
 # This test fails because we disable kSegmentationPlatformFeature
 -SegmentationPlatformServiceFactoryTest.TestTipsNotificationsRanker
+
+# These tests fail because we override
+# ChromeMetricsServiceClient::RegisterMetricsServiceProviders() and
+# RegisterUKMProviders() to do nothing (see chromium_src/chrome/browser/metrics/
+# chrome_metrics_service_client.cc), so the provider counts they expect are never
+# reached on any platform. Brave-side coverage lives in
+# ChromeMetricsServiceClientTest.BraveTestRegisterUKMProviders and
+# BraveRegisterMetricsServiceProviders, in the chromium_src override of the
+# upstream test file. Chromium does not disable these tests. No upstream
+# flakiness data is available (is_upstream_flake.py returned no_data).
+-ChromeMetricsServiceClientTest.TestRegisterMetricsServiceProviders
+-ChromeMetricsServiceClientTest.TestRegisterUKMProviders
+
+# These tests fail because we do not record permissions UKM, see
+# chromium_src/components/permissions/permission_uma_util.cc GetUkmSourceId
+# override. Chromium does not disable them. No upstream flakiness data is
+# available (is_upstream_flake.py returned no_data on every variant on
+# refs/branch-heads/8154_18).
+-PushMessagingServiceTest.RecordsRevocationAndSourceUiNoReporterTest
+-PushMessagingServiceTest.RecordsRevocationAndSourceUiWithReporterTest
+
+# This test fails because we disable features::kDestroyProfileOnBrowserClose,
+# which allows PushMessagingServiceImpl::OnMessage to find a profile to keep
+# alive and then be able to dispatch the message. We disable the feature to
+# make clear browsing data on exit to work. Chromium does not disable it. No
+# upstream flakiness data is available (is_upstream_flake.py returned no_data on
+# every variant on refs/branch-heads/8154_18).
+-PushMessagingServiceTest.ProfileDestructionTest
+
+# These tests fail because a cr149 change in the tests swaps GCMProfileService
+# to a fake one after creating a test profile. However our EphemeralService has
+# a dependency chain on SyncInvalidationsService that creates an FCMHandler
+# that stores a pointer to GCMDriver, so when the swap happens that pointer
+# becomes invalid and when SyncInvalidationsService cleans it up in d'tor it
+# causes a crash.
+# https://source.chromium.org/chromium/chromium/src/+/23f0c1d6
+# Chromium does not disable them. Other configurations of these tests are
+# filtered as upstream flakes in test/filters/generated/. For the configurations
+# filtered here, is_upstream_flake.py returned no_data on every variant on
+# refs/branch-heads/8154_18.
+-*/ExtensionsPushMessagingServiceTest.PushMessagingAPIPermission/*
+-*/ExtensionsPushMessagingServiceTest.GetSubscriptionPersistsUserVisibleOnlyFalse/*
 
 # Tests below this point have not been diagnosed or had issues created yet.
 -AboutFlagsHistogramTest.*

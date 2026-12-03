@@ -6,6 +6,7 @@
 #include "brave/components/tor/tor_utils.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -23,7 +24,10 @@
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "net/base/ip_address.h"
+#include "net/base/ip_endpoint.h"
 #include "net/base/url_util.h"
+#include "services/network/public/cpp/ip_address_space_util.h"
+#include "services/network/public/mojom/ip_address_space.mojom.h"
 
 namespace {
 constexpr const char kUseBridgesKey[] = "use_bridges";
@@ -371,6 +375,35 @@ void MigrateLastUsedProfileFromLocalStatePrefs(PrefService* local_state) {
           base::FilePath(tor::kTorProfileDir).AsUTF8Unsafe()) {
     local_state->SetString(prefs::kProfileLastUsed, chrome::kInitialProfile);
   }
+}
+
+std::optional<net::IPEndPoint> ParseCustomProxy(std::string_view address,
+                                                uint16_t port) {
+  // Port 0 can't be connected to.
+  if (port == 0) {
+    return std::nullopt;
+  }
+  // Only an IP address, so reaching the proxy needs no DNS lookup.
+  std::optional<net::IPAddress> ip_address =
+      net::IPAddress::FromIPLiteral(address);
+  if (!ip_address) {
+    return std::nullopt;
+  }
+  if (ip_address->IsIPv4MappedIPv6()) {
+    ip_address = net::ConvertIPv4MappedIPv6ToIPv4(*ip_address);
+  }
+  // An IPv6 link-local address is only reachable with an interface (zone) ID,
+  // which an IP address alone can't carry.
+  if (ip_address->IsIPv6() && ip_address->IsLinkLocal()) {
+    return std::nullopt;
+  }
+  // SOCKS5 is unencrypted, so only accept a proxy on loopback or the local
+  // network.
+  if (network::IPAddressToIPAddressSpace(*ip_address) ==
+      network::mojom::IPAddressSpace::kPublic) {
+    return std::nullopt;
+  }
+  return net::IPEndPoint(*ip_address, port);
 }
 
 }  // namespace tor

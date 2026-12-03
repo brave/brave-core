@@ -827,7 +827,7 @@ Do not add new `deps` on `//brave/components/constants` either — migrate
 existing usages to proper component-owned targets when you encounter them.
 
 If a constant (especially a URL) is shared across multiple components with no
-clear owner, place it in a `brave_domains` target.
+clear owner, place it in the `//brave/components/brave_domains` target.
 
 ---
 

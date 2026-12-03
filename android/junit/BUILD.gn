@@ -181,6 +181,7 @@ if (is_android) {
   robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.settings") {
     sources = [
+      "src/org/chromium/chrome/browser/settings/BraveExtensionsPreferencesTest.java",
       "src/org/chromium/chrome/browser/settings/BraveMainPreferencesHomepageTest.java",
       "src/org/chromium/chrome/browser/settings/BravePreferenceFragmentNamesTest.java",
       "src/org/chromium/chrome/browser/settings/BraveSearchEngineUtilsTest.java",
@@ -194,15 +195,19 @@ if (is_android) {
       "//base:base_junit_test_support",
       "//brave/android/java/org/chromium/chrome/browser/search_engines:java",
       "//brave/browser/custom_search_engines/android:java",
+      "//brave/browser/ui/android/extensions:java",
       "//brave/components/browser_ui/settings/android:java",
       "//chrome/android:chrome_java",
       "//chrome/android/junit:chrome_junit_tests_helper",
       "//chrome/browser/flags:java",
       "//chrome/browser/preferences:java",
+      "//chrome/browser/profiles/android:java",
       "//chrome/browser/safe_browsing/android:java",
+      "//chrome/browser/settings:java",
       "//chrome/browser/ui/android/toolbar:java",
       "//components/browser_ui/settings/android:java",
       "//components/browser_ui/site_settings/android:java",
+      "//third_party/jni_zero:jni_zero_java",
       "//ui/android:ui_no_recycler_view_java",
     ]
   }

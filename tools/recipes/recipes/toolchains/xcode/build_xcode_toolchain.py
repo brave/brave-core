@@ -79,7 +79,6 @@ def GenTests(api: TEST_DEPS):
     yield api.test(
         'mac',
         api.platform.name('mac'),
-        api.brave_core_checkout.with_git_cache(),
         api.brave_core_checkout.deployed('tools/cr'),
         api.properties(chromium_ref='refs/tags/150.0.7841.1'),
         api.post_process(post_process.MustRun, 'build xcode toolchain'),

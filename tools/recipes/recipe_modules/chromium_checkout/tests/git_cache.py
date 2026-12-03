@@ -60,7 +60,8 @@ def GenTests(api: TEST_DEPS):
     # cloning straight from the remote.
     yield api.test(
         'no cache configured',
-        api.post_process(post_process.DoesNotRun, 'gclient config'),
+        api.post_process(post_process.DoesNotRun, 'git cache populate for ref'),
+        api.post_process(post_process.DoesNotRun, 'clone from git cache'),
         api.post_process(post_process.StatusException),
         api.post_process(post_process.DropExpectation),
         status='EXCEPTION',

@@ -291,6 +291,15 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 
+#if BUILDFLAG(IS_LINUX)
+  // Unlike Windows and Mac, Linux frame views don't observe this pref. The
+  // frame lays out its title bar when the client view's layout is invalidated.
+  pref_change_registrar_.Add(
+      brave_tabs::kVerticalTabsShowTitleOnWindow,
+      base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
+                          base::Unretained(this)));
+#endif
+
   // Only normal window (tabbed) should have sidebar.
   const bool can_have_sidebar = sidebar::CanUseSidebar(browser_);
   if (can_have_sidebar) {
@@ -306,15 +315,9 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
       sidebar_index = *vertical_tab_strip_region_view_index;
     }
 
-    // Unretained() is safe: `this` owns `sidebar_container_view_` (added via
-    // AddChildView), so the container cannot outlive the callback target.
-    sidebar_container_view_ = AddChildViewAt(
-        std::make_unique<SidebarContainerView>(
-            browser_,
-            base::BindRepeating(
-                &BraveBrowserView::OnSidebarControlViewVisibilityChanged,
-                base::Unretained(this))),
-        sidebar_index.value_or(children().size()));
+    sidebar_container_view_ =
+        AddChildViewAt(std::make_unique<SidebarContainerView>(browser_),
+                       sidebar_index.value_or(children().size()));
 
 #if defined(USE_AURA)
     sidebar_host_view_ =
@@ -380,6 +383,13 @@ void BraveBrowserView::OnPreferenceChanged(const std::string& pref_name) {
     return;
   }
 
+#if BUILDFLAG(IS_LINUX)
+  if (pref_name == brave_tabs::kVerticalTabsShowTitleOnWindow) {
+    InvalidateLayout();
+    return;
+  }
+#endif
+
   if (pref_name == kWebViewRoundedCorners) {
     UpdateRoundedCornersUI();
     return;
@@ -397,9 +407,6 @@ void BraveBrowserView::UpdateSideBarHorizontalAlignment() {
 
   const bool on_left = !GetProfile()->GetPrefs()->GetBoolean(
       prefs::kSidePanelHorizontalAlignment);
-
-  // Panel has different border per horizontal alignment.
-  side_panel_->UpdateBorder();
 
   sidebar_container_view_->SetSidebarOnLeft(on_left);
 
@@ -872,15 +879,6 @@ void BraveBrowserView::OnPanelVisibilityChanged() {
   UpdateRoundedCornersUI();
 }
 
-void BraveBrowserView::OnSidebarControlViewVisibilityChanged() {
-  // The panel's content corner radii depend on whether the sidebar control view
-  // is visible (see brave::GetPanelContentsRoundedCorners()), so re-apply the
-  // border to recompute them.
-  if (side_panel_) {
-    side_panel_->UpdateBorder();
-  }
-}
-
 BraveShieldsToolbarButton* BraveBrowserView::GetPwaShieldsToolbarButton() {
   return pwa_shields_toolbar_button_.get();
 }
@@ -1052,6 +1050,18 @@ void BraveBrowserView::HandleBrowserWindowMouseEvent(
 
 ClientFrameElementInfo BraveBrowserView::GetFrameElementInfo() const {
   ClientFrameElementInfo info = BrowserView::GetFrameElementInfo();
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  if (VerticalTabController::From(browser())
+          ->ShouldShowWindowTitleForVerticalTabs()) {
+    // When the window title is visible with vertical tabs, the caption
+    // buttons sit in the title bar above the toolbar, so they shouldn't be
+    // sized to the toolbar. Upstream vertical tabs set this so that the caption
+    // buttons are drawn over the toolbar.
+    // See BrowserFrameViewWin::TitlebarMaximizedVisualHeight() and
+    // OpaqueBrowserFrameView::GetTopAreaHeight().
+    info.toolbar_minimum_height = 0;
+  }
+#endif
   if (VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs()) {
     // In case of Brave vertical tabs, we don't want to show the tabstrip.
     info.tabstrip_preferred_height = 0;

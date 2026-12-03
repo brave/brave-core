@@ -6,9 +6,10 @@
 package org.chromium.chrome.browser.ntp;
 
 import android.content.Context;
+import android.graphics.Rect;
 import android.view.View;
-import android.view.ViewTreeObserver;
 
+import org.chromium.base.CallbackController;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
@@ -17,15 +18,14 @@ import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.prefs.PrefService;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
- * Shows the New Tab Takeover disclosure tooltip above the "Sponsored" label, and auto-displays it
+ * Shows the New Tab Takeover disclosure tooltip next to the "Sponsored" label, and auto-displays it
  * while displays remain. The display count mirrors new_tab_takeover_disclosure_tooltip_util.cc.
  */
 @NullMarked
 class NewTabTakeoverDisclosureTooltipController {
-    static final long AUTO_DISPLAY_DELAY_MS = 200;
-
     interface TooltipFactory {
         NewTabTakeoverDisclosureTooltip create(
                 Context context,
@@ -63,14 +63,14 @@ class NewTabTakeoverDisclosureTooltipController {
             };
 
     private @Nullable NewTabTakeoverDisclosureTooltip mTooltip;
-    private ViewTreeObserver.@Nullable OnGlobalLayoutListener mAutoDisplayGlobalLayoutListener;
-    private @Nullable Runnable mDelayedAutoDisplayRunnable;
+    private @Nullable CallbackController mCallbackController;
 
     NewTabTakeoverDisclosureTooltipController(
             View rootView,
             PrefService prefService,
             BooleanSupplier isRewardsEnabled,
             TooltipFactory tooltipFactory,
+            Consumer<Runnable> runWhenDisclosureLabelSettles,
             boolean shouldAutoDisplay) {
         mRootView = rootView;
         mPrefService = prefService;
@@ -78,19 +78,10 @@ class NewTabTakeoverDisclosureTooltipController {
         mTooltipFactory = tooltipFactory;
 
         if (shouldAutoDisplay && canAutoDisplay()) {
-            ViewTreeObserver.OnGlobalLayoutListener listener =
-                    () -> {
-                        if (findDisclosureLabelIfVisible() == null) {
-                            return;
-                        }
-
-                        removeAutoDisplayGlobalLayoutListener();
-                        Runnable delayedAutoDisplayRunnable = this::autoDisplay;
-                        mDelayedAutoDisplayRunnable = delayedAutoDisplayRunnable;
-                        mRootView.postDelayed(delayedAutoDisplayRunnable, AUTO_DISPLAY_DELAY_MS);
-                    };
-            mAutoDisplayGlobalLayoutListener = listener;
-            mRootView.getViewTreeObserver().addOnGlobalLayoutListener(listener);
+            CallbackController callbackController = new CallbackController();
+            mCallbackController = callbackController;
+            runWhenDisclosureLabelSettles.accept(
+                    callbackController.makeCancelable(this::autoDisplay));
         }
     }
 
@@ -99,12 +90,15 @@ class NewTabTakeoverDisclosureTooltipController {
             return;
         }
 
-        openTooltip(disclosureLabel);
+        openTooltip(disclosureLabel, /* shouldFadeIn= */ false);
     }
 
     void dismiss() {
-        removeAutoDisplayGlobalLayoutListener();
-        removeDelayedAutoDisplayRunnable();
+        CallbackController callbackController = mCallbackController;
+        if (callbackController != null) {
+            mCallbackController = null;
+            callbackController.destroy();
+        }
 
         NewTabTakeoverDisclosureTooltip tooltip = mTooltip;
         if (tooltip == null) {
@@ -124,50 +118,47 @@ class NewTabTakeoverDisclosureTooltipController {
         if (disclosureLabel == null
                 || !disclosureLabel.isShown()
                 || !disclosureLabel.isLaidOut()
-                || disclosureLabel.getAlpha() <= 0f) {
+                || disclosureLabel.getAlpha() <= 0f
+                || !isDisclosureLabelTextOnScreen(disclosureLabel)) {
             return null;
         }
         return disclosureLabel;
     }
 
-    private void openTooltip(View disclosureLabel) {
+    private static boolean isDisclosureLabelTextOnScreen(View disclosureLabel) {
+        int baseline = disclosureLabel.getBaseline();
+        Rect visibleRect = new Rect();
+        return baseline >= 0
+                && disclosureLabel.getLocalVisibleRect(visibleRect)
+                && visibleRect.contains(0, 0, disclosureLabel.getWidth(), baseline);
+    }
+
+    private void openTooltip(View disclosureLabel, boolean shouldFadeIn) {
         NewTabTakeoverDisclosureTooltip tooltip =
                 mTooltipFactory.create(
                         disclosureLabel.getContext(), disclosureLabel, mTooltipDelegate);
         mTooltip = tooltip;
-        tooltip.show();
+        if (shouldFadeIn) {
+            tooltip.showWithFadeIn();
+        } else {
+            tooltip.show();
+        }
     }
 
     private void autoDisplay() {
-        removeDelayedAutoDisplayRunnable();
+        if (!canAutoDisplay()) {
+            return;
+        }
 
         View disclosureLabel = findDisclosureLabelIfVisible();
-        if (disclosureLabel == null || !canAutoDisplay()) {
+        if (disclosureLabel == null) {
             return;
         }
 
         recordAutoDisplay();
         if (!isTooltipShown()) {
-            openTooltip(disclosureLabel);
+            openTooltip(disclosureLabel, /* shouldFadeIn= */ true);
         }
-    }
-
-    private void removeAutoDisplayGlobalLayoutListener() {
-        ViewTreeObserver.OnGlobalLayoutListener listener = mAutoDisplayGlobalLayoutListener;
-        if (listener == null) {
-            return;
-        }
-        mAutoDisplayGlobalLayoutListener = null;
-        mRootView.getViewTreeObserver().removeOnGlobalLayoutListener(listener);
-    }
-
-    private void removeDelayedAutoDisplayRunnable() {
-        Runnable delayedAutoDisplayRunnable = mDelayedAutoDisplayRunnable;
-        if (delayedAutoDisplayRunnable == null) {
-            return;
-        }
-        mDelayedAutoDisplayRunnable = null;
-        mRootView.removeCallbacks(delayedAutoDisplayRunnable);
     }
 
     // TODO(https://github.com/brave/brave-browser/issues/58801): Switch to

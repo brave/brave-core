@@ -1018,8 +1018,18 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
       kOsDesktop,                                                     \
       FEATURE_VALUE_TYPE(local_ai::kBraveOnDeviceSpeechRecognition),  \
   })
+#define BRAVE_ON_DEVICE_SPEECH_MULTILINGUAL_FLAG                      \
+  EXPAND_FEATURE_ENTRIES({                                            \
+      "brave-on-device-speech-multilingual",                          \
+      "Brave On-Device Multilingual Speech Recognition",              \
+      "Enables on-device speech recognition in languages other than " \
+      "English. Needs Brave On-Device Speech Recognition.",           \
+      kOsDesktop,                                                     \
+      FEATURE_VALUE_TYPE(local_ai::kBraveOnDeviceSpeechMultilingual), \
+  })
 #else
 #define BRAVE_ON_DEVICE_SPEECH_RECOGNITION_FLAG
+#define BRAVE_ON_DEVICE_SPEECH_MULTILINGUAL_FLAG
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 
 #define BRAVE_OMNIBOX_FEATURES                                                \
@@ -1700,6 +1710,15 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           FEATURE_VALUE_TYPE(blink::features::kBraveGlobalPrivacyControl),     \
       },                                                                       \
       {                                                                        \
+          "brave-window-management",                                           \
+          "Enable Window Management API",                                      \
+          "Expose Window.getScreenDetails(), Screen.isExtended and "           \
+          "Screen.onchange to websites. They reveal the screens attached "     \
+          "to your device, which can be used to fingerprint you.",             \
+          kOsAll,                                                              \
+          FEATURE_VALUE_TYPE(blink::features::kBraveWindowManagement),         \
+      },                                                                       \
+      {                                                                        \
           "https-by-default",                                                  \
           "Use HTTPS by Default",                                              \
           "Attempt to connect to all websites using HTTPS before falling "     \
@@ -1846,6 +1865,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   BRAVE_AI_CHAT_TAB_MANAGEMENT_TOOL_ENTRY                                      \
   BRAVE_HISTORY_EMBEDDINGS_FLAG                                                \
   BRAVE_ON_DEVICE_SPEECH_RECOGNITION_FLAG                                      \
+  BRAVE_ON_DEVICE_SPEECH_MULTILINGUAL_FLAG                                     \
   BRAVE_OMNIBOX_FEATURES                                                       \
   BRAVE_MIDDLE_CLICK_AUTOSCROLL_FEATURE_ENTRY                                  \
   BRAVE_UPGRADE_WHEN_IDLE_FEATURE_ENTRY                                        \

@@ -158,6 +158,7 @@ class BottomToolbarView: UIView, ToolbarProtocol {
   private class SharedSlotView: UIView {
     var view: UIView? {
       didSet {
+        if oldValue == view { return }
         oldValue?.removeFromSuperview()
         if let view {
           addSubview(view)

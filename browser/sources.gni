@@ -81,8 +81,6 @@ brave_chrome_browser_sources = [
   "//brave/browser/brave_tab_helpers.cc",
   "//brave/browser/browser_context_keyed_service_factories.cc",
   "//brave/browser/browser_context_keyed_service_factories.h",
-  "//brave/browser/prefs/brave_pref_service_incognito_allowlist.cc",
-  "//brave/browser/prefs/brave_pref_service_incognito_allowlist.h",
   "//brave/browser/update_util.cc",
   "//brave/browser/update_util.h",
 ]
@@ -334,6 +332,7 @@ if (enable_brave_rewards) {
   brave_chrome_browser_deps += [
     "//brave/browser/brave_rewards:brave_rewards_impl",
     "//brave/browser/brave_rewards:util",
+    "//brave/browser/ui/webui/brave_rewards",
     "//brave/components/brave_rewards/content",
   ]
 }
@@ -673,6 +672,7 @@ if (is_android) {
     "//brave/app:brave_generated_resources_grit",
     "//brave/browser/importer",
     "//brave/browser/p3a",
+    "//brave/browser/ui/webui/new_tab_page",
     "//brave/components/brave_search_conversion",
     "//brave/components/time_period_storage",
     "//chrome/browser/ui/color:mixers",

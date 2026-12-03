@@ -10,7 +10,6 @@ builders.defaults.set(
     builder_group='brave.sanitisers',
     recipe='brave_builder',
     execution_timeout_mins=270,
-    channel='nightly',
     siso_remote_jobs=1440,
     notifies=[
         'browser-sanitizers-bot',
@@ -34,7 +33,7 @@ builders.builder(
             'release',
             'asan',
             'remoteexec',
-            'nightly',
+            'channel',
             'linux',
             'x64',
         ]
@@ -44,7 +43,7 @@ builders.builder(
             'brave_all_unit_tests_linux',
             'brave_browser_tests',
             'brave_interactive_ui_tests',
-            'brave_network_audit_tests',
+            'brave_network_tests_linux',
         ],
         additional_compile_targets=[
             'brave',
@@ -76,7 +75,7 @@ builders.builder(
             'release',
             'msan',
             'remoteexec',
-            'nightly',
+            'channel',
             'linux',
             'x64',
         ]
@@ -111,7 +110,7 @@ builders.builder(
             'release',
             'ubsan',
             'remoteexec',
-            'nightly',
+            'channel',
             'linux',
             'x64',
         ]

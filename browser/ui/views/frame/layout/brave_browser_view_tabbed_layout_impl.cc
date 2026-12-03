@@ -431,6 +431,7 @@ void BraveBrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
   }
 
   UpdateVerticalTabStripCorners(params);
+  UpdateSidePanelBorder();
 
   if (delegate().GetTabStripType() == TabStripType::kVertical) {
     return;
@@ -485,18 +486,27 @@ void BraveBrowserViewTabbedLayoutImpl::UpdateVerticalTabStripCorners(
         leading ? CornerOrientation::kBottomLeading
                 : CornerOrientation::kBottomTrailing);
   }
+  // When the window title bar is shown, the strip sits below it rather than at
+  // the window's top edge, so its top corner shouldn't follow the window's
+  // rounded corner. Otherwise, the frame shows through the cut-out.
+  const bool show_title = delegate().ShouldShowWindowTitleForVerticalTabs();
+  auto* const vertical_tabs_background =
+      views()
+          .vertical_tab_strip_region_view->background()
+          ->AsA<CustomCornersBackground>();
   if (!leading) {
-    auto* const vertical_tabs_background =
-        views()
-            .vertical_tab_strip_region_view->background()
-            ->AsA<CustomCornersBackground>();
     CustomCornersBackground::Corners corners;
-    if (params.trailing_exclusion.IsEmpty()) {
+    if (!show_title && params.trailing_exclusion.IsEmpty()) {
       corners[CornerOrientation::kTopTrailing] =
           vertical_tabs_background->GetWindowCorner(/*upper=*/true);
     }
     corners[CornerOrientation::kBottomTrailing] =
         vertical_tabs_background->GetWindowCorner(/*upper=*/false);
+    vertical_tabs_background->SetCorners(corners);
+  } else if (show_title) {
+    CustomCornersBackground::Corners corners =
+        vertical_tabs_background->GetCorners();
+    corners[CornerOrientation::kTopLeading] = {};
     vertical_tabs_background->SetCorners(corners);
   }
 }
@@ -726,7 +736,8 @@ void BraveBrowserViewTabbedLayoutImpl::InsetContentsContainerBounds(
 
   // Likewise on the alignment side: whichever of the sidebar or the side panel
   // abuts the contents there owns the gap. The panel reserves it as border
-  // insets so its resize strip has room (see SidePanel::UpdateBorder()).
+  // insets so its resize strip has room (see
+  // CalculateSidePanelInsets()).
   if (views().sidebar_container &&
       (views().sidebar_container->IsSidebarVisible() ||
        delegate().IsContentTypeSidePanelVisible())) {
@@ -808,6 +819,51 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetInfobarMargins() const {
   }
 
   return margins;
+}
+
+gfx::Insets BraveBrowserViewTabbedLayoutImpl::CalculateSidePanelInsets() const {
+  // Include the outline thickness so the gap matches the main content's margin.
+  constexpr int kEdgeMargin = kRoundedCornersContentsViewMargin +
+                              kRoundedCornersContentsOutlineThickness;
+
+  // The panel's outer rect shares the contents container's top edge (see
+  // CalculateSideBarLayout()), so it has to reserve whatever top margin the
+  // contents reserve, plus the outline it paints inside itself, for the two to
+  // line up.
+  gfx::Insets insets;
+  insets.set_top(GetContentsMargins().top() +
+                 kRoundedCornersContentsOutlineThickness);
+  insets.set_bottom(kEdgeMargin);
+
+  // When the sidebar control view is visible it stands between the panel and
+  // the window edge and already supplies that gap through its buttons'
+  // horizontal padding; otherwise the panel faces the window chrome directly
+  // and reserves the full margin. The content-facing edge always takes the full
+  // margin so that, like upstream, the resize strip has a border gap to lay
+  // itself out in; the main content drops its own margin on that side in
+  // exchange (see InsetContentsContainerBounds()).
+  const int outer_margin = delegate().IsSidebarControlVisible()
+                               ? kRoundedCornersContentsOutlineThickness
+                               : kEdgeMargin;
+  // See IsSidebarLeading() for the polarity rationale. That helper reads the
+  // sidebar container view, which need not exist here.
+  if (delegate().IsSidebarOnLeft() != base::i18n::IsRTL()) {
+    insets.set_left(outer_margin);
+    insets.set_right(kEdgeMargin);
+  } else {
+    insets.set_right(outer_margin);
+    insets.set_left(kEdgeMargin);
+  }
+
+  return insets;
+}
+
+void BraveBrowserViewTabbedLayoutImpl::UpdateSidePanelBorder() {
+  if (!views().side_panel) {
+    return;
+  }
+
+  views().side_panel->UpdateBorderInsets(CalculateSidePanelInsets());
 }
 
 bool BraveBrowserViewTabbedLayoutImpl::IsContentsAtTopEdge() const {
@@ -976,6 +1032,11 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetContentsMarginsForTesting()
 gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetInfobarMarginsForTesting()
     const {
   return GetInfobarMargins();
+}
+
+gfx::Insets
+BraveBrowserViewTabbedLayoutImpl::CalculateSidePanelInsetsForTesting() const {
+  return CalculateSidePanelInsets();
 }
 
 int BraveBrowserViewTabbedLayoutImpl::

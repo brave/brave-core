@@ -9,15 +9,27 @@ assert(enable_brave_vpn_v2_apps)
 
 static_library("shared") {
   sources = [
+    "app_base.cc",
+    "app_base.h",
     "app_utils.cc",
     "app_utils.h",
+    "shutdown_handlers.cc",
+    "shutdown_handlers.h",
     "switches.h",
   ]
 
-  deps = [ "//base" ]
+  public_deps = [ "//base" ]
 
   if (is_mac) {
-    sources += [ "app_utils_mac.cc" ]
+    sources += [ "mac/app_utils_mac.cc" ]
+  }
+
+  if (is_win) {
+    sources += [ "win/shutdown_handlers_win.cc" ]
+  }
+
+  if (is_posix) {
+    sources += [ "posix/shutdown_handlers_posix.cc" ]
   }
 }
 
@@ -36,7 +48,7 @@ static_library("crashrpt") {
   ]
 
   if (is_win) {
-    sources += [ "crash_reporter_client_win.cc" ]
+    sources += [ "win/crash_reporter_client_win.cc" ]
 
     deps += [
       "//components/crash/core/app:crash_export_thunks",
@@ -45,7 +57,7 @@ static_library("crashrpt") {
   }
 
   if (is_posix) {
-    sources += [ "crash_reporter_client_posix.cc" ]
+    sources += [ "posix/crash_reporter_client_posix.cc" ]
     data_deps = [ "//components/crash/core/app:chrome_crashpad_handler" ]
   }
 }
@@ -53,8 +65,10 @@ static_library("crashrpt") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "app_base_unittest.cc",
     "app_utils_unittest.cc",
     "crash_reporter_client_unittest.cc",
+    "shutdown_handlers_unittest.cc",
   ]
 
   deps = [

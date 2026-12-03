@@ -7,6 +7,7 @@
 
 #include "base/path_service.h"
 #include "base/strings/string_util.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
@@ -117,31 +118,23 @@ class URLSanitizerTestBase : public InProcessBrowserTest {
     loop.Run();
   }
 
-  void NonBlockingDelay(base::TimeDelta delay) {
-    base::RunLoop run_loop(base::RunLoop::Type::kNestableTasksAllowed);
-    base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
-        FROM_HERE, run_loop.QuitWhenIdleClosure(), delay);
-    run_loop.Run();
+  std::string ReadClipboardText() {
+    return ui::clipboard_test_util::ReadAsciiText(
+        ui::Clipboard::GetForCurrentThread(), ui::ClipboardBuffer::kCopyPaste,
+        nullptr);
   }
 
   void WaitClipboardEmpty() {
-    std::string text_from_clipboard;
-    while (text_from_clipboard != "empty") {
-      text_from_clipboard = ui::clipboard_test_util::ReadAsciiText(
-          ui::Clipboard::GetForCurrentThread(), ui::ClipboardBuffer::kCopyPaste,
-          nullptr);
-      NonBlockingDelay(base::Microseconds(10));
-    }
+    ASSERT_TRUE(
+        base::test::RunUntil([&]() { return ReadClipboardText() == "empty"; }));
   }
 
   std::string WaitClipboard() {
-    std::string text_from_clipboard = "empty";
-    while (text_from_clipboard == "empty") {
-      text_from_clipboard = ui::clipboard_test_util::ReadAsciiText(
-          ui::Clipboard::GetForCurrentThread(), ui::ClipboardBuffer::kCopyPaste,
-          nullptr);
-      NonBlockingDelay(base::Microseconds(10));
-    }
+    std::string text_from_clipboard;
+    EXPECT_TRUE(base::test::RunUntil([&]() {
+      text_from_clipboard = ReadClipboardText();
+      return text_from_clipboard != "empty";
+    }));
     return text_from_clipboard;
   }
 
@@ -158,7 +151,7 @@ class URLSanitizerTestBase : public InProcessBrowserTest {
         clear_clipboard.Reset();
         clear_clipboard.WriteText(u"empty");
       }
-      WaitClipboardEmpty();
+      ASSERT_NO_FATAL_FAILURE(WaitClipboardEmpty());
 
       auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
 
