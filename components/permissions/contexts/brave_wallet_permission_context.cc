@@ -13,10 +13,9 @@
 #include "base/check.h"
 #include "base/strings/string_util.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/browser/wallet_permission_store.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/permissions/permission_lifetime_utils.h"
-#include "components/content_settings/core/browser/host_content_settings_map.h"
-#include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "components/permissions/permission_manager.h"
 #include "components/permissions/permission_request.h"
@@ -70,25 +69,6 @@ void AggregatePermissionResults(
     }
   }
   std::move(callback).Run(std::move(allowed_accounts));
-}
-
-bool IsWalletPermissionForAccount(const ContentSettingsPattern& pattern,
-                                  ContentSettingsType type,
-                                  const std::string& account) {
-  if (!pattern.MatchesSingleOrigin()) {
-    return false;
-  }
-
-  const GURL representative_url = pattern.ToRepresentativeUrl();
-  if (!representative_url.is_valid()) {
-    return false;
-  }
-
-  std::string stored_account;
-  return brave_wallet::ParseRequestingOriginFromSubRequest(
-             type, url::Origin::Create(representative_url), nullptr,
-             &stored_account) &&
-         base::EqualsCaseInsensitiveASCII(stored_account, account);
 }
 
 }  // namespace
@@ -314,22 +294,10 @@ bool BraveWalletPermissionContext::AddPermission(
     return true;
   }
 
-  const ContentSettingsType content_settings_type =
-      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
-
-  auto origin_wallet_address =
-      brave_wallet::GetSubRequestOrigin(content_settings_type, origin, account);
-  if (!origin_wallet_address) {
-    return false;
-  }
-
-  PermissionsClient::Get()
-      ->GetSettingsMap(context)
-      ->SetContentSettingDefaultScope(
-          origin_wallet_address->GetURL(), origin_wallet_address->GetURL(),
-          content_settings_type, ContentSetting::CONTENT_SETTING_ALLOW);
-
-  return true;
+  return brave_wallet::AddWalletPermission(
+      PermissionsClient::Get()->GetSettingsMap(context),
+      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission),
+      origin, account);
 }
 
 // static
@@ -400,23 +368,9 @@ std::vector<std::string>
 BraveWalletPermissionContext::GetWebSitesWithPermission(
     blink::PermissionType permission,
     content::BrowserContext* context) {
-  const ContentSettingsType content_settings_type =
-      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
-
-  HostContentSettingsMap* map =
-      PermissionsClient::Get()->GetSettingsMap(context);
-  ContentSettingsForOneType settings =
-      map->GetSettingsForOneType(content_settings_type);
-
-  std::vector<std::string> result;
-  for (const auto& setting : settings) {
-    if (setting.GetContentSetting() != CONTENT_SETTING_ALLOW) {
-      continue;
-    }
-    result.push_back(setting.primary_pattern.ToString());
-  }
-
-  return result;
+  return brave_wallet::GetWebSitesWithWalletPermission(
+      PermissionsClient::Get()->GetSettingsMap(context),
+      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission));
 }
 
 // static
@@ -440,28 +394,15 @@ void BraveWalletPermissionContext::ResetPermissionsForAccount(
     content::BrowserContext* context,
     ContentSettingsType content_settings_type,
     const std::string& account) {
-  if (account.empty()) {
-    return;
-  }
-
-  HostContentSettingsMap* map =
-      PermissionsClient::Get()->GetSettingsMap(context);
-  map->ClearSettingsForOneTypeWithPredicate(
-      content_settings_type, [content_settings_type, &account](
-                                 const ContentSettingPatternSource& setting) {
-        return IsWalletPermissionForAccount(setting.primary_pattern,
-                                            content_settings_type, account);
-      });
+  brave_wallet::ResetWalletPermissionsForAccount(
+      PermissionsClient::Get()->GetSettingsMap(context), content_settings_type,
+      account);
 }
 
 void BraveWalletPermissionContext::ResetAllPermissions(
     content::BrowserContext* context) {
-  HostContentSettingsMap* map =
-      PermissionsClient::Get()->GetSettingsMap(context);
-  map->ClearSettingsForOneType(ContentSettingsType::BRAVE_ETHEREUM);
-  map->ClearSettingsForOneType(ContentSettingsType::BRAVE_SOLANA);
-  map->ClearSettingsForOneType(ContentSettingsType::BRAVE_CARDANO);
-  map->ClearSettingsForOneType(ContentSettingsType::BRAVE_POLKADOT);
+  brave_wallet::ResetAllWalletPermissions(
+      PermissionsClient::Get()->GetSettingsMap(context));
 }
 
 }  // namespace permissions
