@@ -21,15 +21,15 @@ static_library("shared") {
   public_deps = [ "//base" ]
 
   if (is_mac) {
-    sources += [ "app_utils_mac.cc" ]
+    sources += [ "mac/app_utils_mac.cc" ]
   }
 
   if (is_win) {
-    sources += [ "shutdown_handlers_win.cc" ]
+    sources += [ "win/shutdown_handlers_win.cc" ]
   }
 
   if (is_posix) {
-    sources += [ "shutdown_handlers_posix.cc" ]
+    sources += [ "posix/shutdown_handlers_posix.cc" ]
   }
 }
 
@@ -48,7 +48,7 @@ static_library("crashrpt") {
   ]
 
   if (is_win) {
-    sources += [ "crash_reporter_client_win.cc" ]
+    sources += [ "win/crash_reporter_client_win.cc" ]
 
     deps += [
       "//components/crash/core/app:crash_export_thunks",
@@ -57,7 +57,7 @@ static_library("crashrpt") {
   }
 
   if (is_posix) {
-    sources += [ "crash_reporter_client_posix.cc" ]
+    sources += [ "posix/crash_reporter_client_posix.cc" ]
     data_deps = [ "//components/crash/core/app:chrome_crashpad_handler" ]
   }
 }
