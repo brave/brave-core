@@ -1,0 +1,15 @@
+diff --git a/third_party/blink/renderer/core/scheduler/idle_deadline.cc b/third_party/blink/renderer/core/scheduler/idle_deadline.cc
+index f14e0505597b57d324aa5ca8ff3edf1c1ba418cd..c195a6c70aaf5c5ff18b8a1ff2d0dcf3298fdfc4 100644
+--- a/third_party/blink/renderer/core/scheduler/idle_deadline.cc
++++ b/third_party/blink/renderer/core/scheduler/idle_deadline.cc
+@@ -34,8 +34,8 @@ double IdleDeadline::timeRemaining() const {
+   // remaining.
+   const base::TimeDelta resolution =
+       base::Microseconds(cross_origin_isolated_capability_
+-                             ? TimeClamper::kFineResolutionMicroseconds
+-                             : TimeClamper::kCoarseResolutionMicroseconds);
++                             ? TimeClamper::FineResolutionMicroseconds()
++                             : TimeClamper::CoarseResolutionMicroseconds());
+   const base::TimeDelta deadline =
+       deadline_.since_origin().FloorToMultiple(resolution);
+   const base::TimeDelta coarsened_now =
