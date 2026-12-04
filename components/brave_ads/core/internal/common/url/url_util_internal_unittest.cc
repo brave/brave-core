@@ -121,6 +121,18 @@ TEST(BraveAdsUrlUtilInternalTest,
 }
 
 TEST(BraveAdsUrlUtilInternalTest,
+     ShouldSupportInternalUrlWithChromeSchemeAndRecapHost) {
+  // Act & Assert
+  EXPECT_TRUE(ShouldSupportInternalUrl(GURL("chrome://recap")));
+}
+
+TEST(BraveAdsUrlUtilInternalTest,
+     ShouldNotSupportInternalUrlWithChromeSchemeAndRecapHostAndPath) {
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://recap/foo")));
+}
+
+TEST(BraveAdsUrlUtilInternalTest,
      ShouldSupportInternalUrlWithChromeSchemeAndRewardsHost) {
   // Act & Assert
   EXPECT_TRUE(ShouldSupportInternalUrl(GURL("chrome://rewards")));
