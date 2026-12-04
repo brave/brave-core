@@ -278,6 +278,20 @@ if (is_android) {
     ]
   }
 
+  robolectric_library(
+      "brave_junit_tests_org.chromium.chrome.browser.ntp_background_images") {
+    sources = [ "src/org/chromium/chrome/browser/ntp_background_images/NTPBackgroundImagesBridgeTest.java" ]
+
+    deps = [
+      "//base:base_java",
+      "//base:base_junit_test_support",
+      "//brave/browser/ui/android/ntp_widgets:java",
+      "//chrome/android:chrome_java",
+      "//chrome/android/junit:chrome_junit_tests_helper",
+      "//third_party/junit",
+    ]
+  }
+
   robolectric_library("brave_junit_tests_org.chromium.chrome.browser.omaha") {
     sources = [
       "src/org/chromium/chrome/browser/omaha/BraveUpdateStatusHelperTest.java",
