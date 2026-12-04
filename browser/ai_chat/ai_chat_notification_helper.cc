@@ -38,7 +38,6 @@ namespace ai_chat {
 
 namespace {
 
-constexpr char kAIChatNotificationIdPrefix[] = "ai_chat.";
 constexpr char kAIChatNotifierId[] = "brave.ai_chat";
 
 // macOS shows notification images at 32pt; padding draws the logo at 24pt.
