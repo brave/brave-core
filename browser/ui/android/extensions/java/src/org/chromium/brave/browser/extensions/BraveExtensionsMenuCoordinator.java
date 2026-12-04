@@ -41,6 +41,7 @@ import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManagerProvider;
 import org.chromium.chrome.browser.ui.toolbar.InvocationSource;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetContent;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
+import org.chromium.components.browser_ui.bottomsheet.BottomSheetController.ShowContentResult;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetType;
 import org.chromium.components.embedder_support.util.UrlConstants;
 import org.chromium.content_public.browser.WebContents;
@@ -234,7 +235,12 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
         // Native may drop a posted close, e.g. if the action went away first.
         mMenuClosesToSkip = 0;
         updateList();
-        mBottomSheetController.requestShowContent(content, /* animate= */ true);
+        if (mBottomSheetController.requestShowContentWithResult(content, /* animate= */ true)
+                != ShowContentResult.SHOWN) {
+            // Don't let a queued menu show later with a stale list.
+            mBottomSheetController.hideContent(content, /* animate= */ false);
+            mSheetContent = null;
+        }
     }
 
     private void dismissSheet() {
