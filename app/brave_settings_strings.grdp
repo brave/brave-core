@@ -1771,6 +1771,9 @@
   <message name="IDS_SETTINGS_LEO_ASSISTANT_SHOW_IN_CONTEXT_MENU_DESC" desc="The description for settings option to show Leo in context menu">
     Leo will appear in the context menu when you right-click on a website. This will send context from the current web page to Leo.
   </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_WORKSPACE_CREATION_LABEL" desc="The text for the settings option that lets Leo create a new, empty workspace of files for a conversation. The files are only stored on the user's device, in a sandbox, and are private to the conversation.">
+    Leo can create private and isolated virtual files in a local sandbox
+  </message>
   <message name="IDS_SETTINGS_LEO_ASSISTANT_TAB_ORGANIZATION_LABEL" desc="The text for settings option to enable tab focus mode">
     Tab Focus Mode
   </message>

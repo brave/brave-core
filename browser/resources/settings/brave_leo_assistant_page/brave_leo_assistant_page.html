@@ -42,6 +42,12 @@ You can obtain one at https://mozilla.org/MPL/2.0/. -->
     label="$i18n{braveLeoAssistantShowInContextMenuLabel}"
     sub-label="$i18n{braveLeoAssistantShowInContextMenuDesc}">
   </settings-toggle-button>
+  <template is="dom-if" if="[[isWorkspaceToolsFeatureEnabled_]]">
+    <settings-toggle-button id="workspaceCreationEnabled" class="cr-row hr"
+      pref-key="brave.ai_chat.workspace_creation_enabled"
+      label="$i18n{braveLeoAssistantWorkspaceCreationLabel}">
+    </settings-toggle-button>
+  </template>
   <template is="dom-if"
     if="[[isTabOrganizationFeatureEnabled_]]">
     <settings-toggle-button class="cr-row hr"

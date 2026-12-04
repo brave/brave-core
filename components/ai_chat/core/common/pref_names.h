@@ -151,6 +151,10 @@ inline constexpr char kBraveAIChatUserMemories[] =
 inline constexpr char kBraveAIChatSkills[] = "brave.ai_chat.smart_modes";
 inline constexpr char kBraveAIChatOllamaFetchEnabled[] =
     "brave.ai_chat.ollama_fetch_enabled";
+// Whether the assistant may create a new, empty sandboxed workspace for a
+// conversation (the attach_workspace tool).
+inline constexpr char kBraveAIChatWorkspaceCreationEnabled[] =
+    "brave.ai_chat.workspace_creation_enabled";
 // Record of the conversations the user has shared, so that they can be listed
 // and deleted. OSCrypt-encrypted, then base64-encoded, because it contains the
 // decryption key of each shared conversation.
