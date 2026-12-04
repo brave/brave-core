@@ -106,6 +106,14 @@ void BraveTorClientUpdater::Unregister() {
   registered_ = false;
 }
 
+void BraveTorClientUpdater::Remove() {
+  // Unregister() keeps the component with the component updater on purpose;
+  // drop it there too, so no update fetches it again.
+  BraveComponent::Unregister();
+  registered_ = false;
+  Cleanup();
+}
+
 void BraveTorClientUpdater::Cleanup() {
   DCHECK(!user_data_dir_.empty());
   base::FilePath tor_component_dir =

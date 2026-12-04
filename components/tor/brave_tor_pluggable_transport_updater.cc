@@ -77,6 +77,15 @@ void BraveTorPluggableTransportUpdater::Unregister() {
   is_ready_ = false;
 }
 
+void BraveTorPluggableTransportUpdater::Remove() {
+  // Unregister() keeps the component with the component updater; drop it
+  // there too, so no update fetches it again.
+  BraveComponent::Unregister();
+  registered_ = false;
+  is_ready_ = false;
+  Cleanup();
+}
+
 void BraveTorPluggableTransportUpdater::Cleanup() {
   const base::FilePath component_dir =
       user_data_dir_.AppendASCII(crx_file::id_util::GenerateIdFromHash(

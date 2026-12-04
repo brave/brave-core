@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <algorithm>
 #include <utility>
 
 #include "base/feature_list.h"
@@ -20,6 +21,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/single_thread_task_runner.h"
 #include "base/test/bind.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_timeouts.h"
 #include "base/test/thread_test_helper.h"
@@ -40,6 +42,7 @@
 #include "brave/components/tor/tor_profile_service.h"
 #include "brave/components/tor/tor_utils.h"
 #include "build/build_config.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
 #include "chrome/browser/prefs/incognito_mode_prefs.h"
@@ -54,6 +57,7 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/autofill/content/browser/content_autofill_driver.h"
 #include "components/autofill/core/browser/foundations/browser_autofill_manager.h"
+#include "components/component_updater/component_updater_service.h"
 #include "components/crx_file/id_util.h"
 #include "components/policy/core/common/policy_pref_names.h"
 #include "components/prefs/pref_service.h"
@@ -269,6 +273,45 @@ IN_PROC_BROWSER_TEST_F(BraveTorBrowserTest, OpenCloseDisableTorWindow) {
     EXPECT_FALSE(CheckComponentExists(crx_file::id_util::GenerateIdFromHash(
         tor::kTorClientComponentPublicKeySHA256)));
   }
+}
+
+IN_PROC_BROWSER_TEST_F(BraveTorBrowserTest,
+                       CustomProxyRemovesBundledTorComponents) {
+  DownloadTorClient();
+  DownloadTorPluggableTransports();
+  const std::string tor_client_id = crx_file::id_util::GenerateIdFromHash(
+      tor::kTorClientComponentPublicKeySHA256);
+  const std::string pluggable_transport_id =
+      crx_file::id_util::GenerateIdFromHash(
+          tor::kTorPluggableTransportComponentPublicKeySHA256);
+  ASSERT_TRUE(CheckComponentExists(tor_client_id));
+  ASSERT_TRUE(CheckComponentExists(pluggable_transport_id));
+
+  // The bundled Tor has been used this session: both components are
+  // registered with the component updater, which keeps them updated.
+  auto* component_updater = g_browser_process->component_updater();
+  const auto is_registered = [component_updater](const std::string& id) {
+    return std::ranges::contains(component_updater->GetComponentIDs(), id);
+  };
+  g_brave_browser_process->tor_client_updater()->Register();
+  g_brave_browser_process->tor_pluggable_transport_updater()->Register();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return is_registered(tor_client_id) &&
+           is_registered(pluggable_transport_id);
+  }));
+
+  // A custom proxy replaces the bundled Tor: its components stop updating and
+  // their files go.
+  TorProfileServiceFactory::SetTorCustomProxy("127.0.0.1", 9050);
+  EXPECT_FALSE(is_registered(tor_client_id));
+  EXPECT_FALSE(is_registered(pluggable_transport_id));
+
+  // The deletes are posted to each updater's own sequence; flush them.
+  WaitForUpdaterThread(g_brave_browser_process->tor_client_updater());
+  WaitForUpdaterThread(
+      g_brave_browser_process->tor_pluggable_transport_updater());
+  EXPECT_FALSE(CheckComponentExists(tor_client_id));
+  EXPECT_FALSE(CheckComponentExists(pluggable_transport_id));
 }
 
 class BraveTorWithCustomProfileBrowserTest : public BraveTorBrowserTest {
