@@ -12,7 +12,6 @@ substitutions:
       tree tab node was activated, e.g. with a keyboard shortcut. The expansion
       is posted since the model is still notifying its observers.
     add_after_line:
-      line: 'on_active_tab_changed_callback_list_.Notify(selection.new_tab);'
+      line: 'on_active_tab_changed_callback_list_.Notify(new_tab);'
       code: |2-
-            tree_tab_view_utils::ExpandCollapsedTreeTabAncestorsAsync(
-                selection.new_tab);
+            tree_tab_view_utils::ExpandCollapsedTreeTabAncestorsAsync(new_tab);
