@@ -1,8 +1,22 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileRenderer.java b/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileRenderer.java
-index 0828a59faaa8e76a70208c4d49fc060eb822b65e..c0ea7fac1ef94b5e6fe89ba3afe54066774edc7d 100644
+index 0828a59faaa8e76a70208c4d49fc060eb822b65e..1ca0bd47580e6d29798b38fb2d339824f81cf3f8 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileRenderer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileRenderer.java
-@@ -334,6 +334,10 @@ public class TileRenderer {
+@@ -198,6 +198,13 @@ public class TileRenderer {
+             // Remove all views from the layout because even if they are reused later they'll have
+             // to be added back in the correct order.
+             parent.removeAllViews();
++            org.chromium.chrome.browser.ntp.BraveSponsoredSiteTiles.addTo(
++                    parent,
++                    sectionTiles,
++                    mTileLayoutResId,
++                    mTileWidth,
++                    mTitleLinesCount,
++                    mProfile);
+ 
+             SuggestionsTileView prevTileView = null;
+             for (Tile tile : sectionTiles) {
+@@ -334,6 +341,10 @@ public class TileRenderer {
      }
  
      boolean shouldShowAddNewButton(List<Tile> sectionTiles) {
@@ -13,7 +27,7 @@ index 0828a59faaa8e76a70208c4d49fc060eb822b65e..c0ea7fac1ef94b5e6fe89ba3afe54066
          if (sectionTiles.isEmpty()) {
              // Still show the Add Custom Link Button, even if no suggestions exist. We might make
              // this configurable.
-@@ -378,6 +382,11 @@ public class TileRenderer {
+@@ -378,6 +389,11 @@ public class TileRenderer {
          tileView.setOnKeyListener(
                  (View view, int keyCode, KeyEvent event) ->
                          TileUtils.isCustomTileSwapKeyCombo(keyCode, event));

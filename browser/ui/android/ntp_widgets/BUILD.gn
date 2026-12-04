@@ -9,6 +9,8 @@ android_library("java") {
   sources = [
     "java/src/org/chromium/chrome/browser/ntp/NtpUtil.java",
     "java/src/org/chromium/chrome/browser/ntp/SponsoredSite.java",
+    "java/src/org/chromium/chrome/browser/ntp/SponsoredSiteTileViewBinder.java",
+    "java/src/org/chromium/chrome/browser/ntp/SponsoredSitesTopSitesUtil.java",
     "java/src/org/chromium/chrome/browser/settings/BraveRadioButtonGroupTopSitesDisplayModePreference.java",
   ]
 
@@ -20,6 +22,8 @@ android_library("java") {
     "//chrome/browser/preferences:java",
     "//components/browser_ui/widget/android:java",
     "//content/public/android:content_full_java",
+    "//third_party/androidx:androidx_annotation_annotation_java",
+    "//third_party/androidx:androidx_constraintlayout_constraintlayout_java",
     "//third_party/androidx:androidx_preference_preference_java",
     "//url:gurl_java",
   ]

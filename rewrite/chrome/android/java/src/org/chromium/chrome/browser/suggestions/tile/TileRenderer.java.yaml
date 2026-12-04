@@ -31,3 +31,17 @@ substitutions:
                             return true;
                         });
                 \2
+  - description: |-
+      Add the sponsored site tiles at the start of the tile row, so they
+      scroll with the other tiles and share their spacing.
+    regex:
+      pattern: 'parent.removeAllViews();'
+      replace: |-
+        parent.removeAllViews();
+                    org.chromium.chrome.browser.ntp.BraveSponsoredSiteTiles.addTo(
+                            parent,
+                            sectionTiles,
+                            mTileLayoutResId,
+                            mTileWidth,
+                            mTitleLinesCount,
+                            mProfile);

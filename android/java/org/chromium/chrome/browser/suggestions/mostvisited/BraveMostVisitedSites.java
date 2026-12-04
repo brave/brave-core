@@ -14,6 +14,9 @@ import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ntp.NtpUtil;
+import org.chromium.chrome.browser.ntp.SponsoredSite;
+import org.chromium.chrome.browser.ntp.SponsoredSitesTopSitesUtil;
+import org.chromium.chrome.browser.ntp_background_images.NTPBackgroundImagesBridge;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.suggestions.SiteSuggestion;
 import org.chromium.chrome.browser.suggestions.tile.Tile;
@@ -21,7 +24,9 @@ import org.chromium.chrome.browser.suggestions.tile.TileSource;
 import org.chromium.url.GURL;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Brave wrapper around {@link MostVisitedSites} that filters the tile list from the bridge based on
@@ -53,27 +58,46 @@ import java.util.List;
 public class BraveMostVisitedSites implements MostVisitedSites {
 
     private final MostVisitedSites mBridge;
+    private final @Nullable NTPBackgroundImagesBridge mNtpBackgroundImagesBridge;
     private MostVisitedSites.@Nullable Observer mOuterObserver;
     private List<SiteSuggestion> mCachedSuggestions;
     private boolean mHasReceivedData;
+    private int mSponsoredSitesRequestId;
 
     private final SharedPreferences.OnSharedPreferenceChangeListener mPrefListener;
+    private final NTPBackgroundImagesBridge.NTPBackgroundImageServiceObserver
+            mSponsoredSitesObserver =
+                    new NTPBackgroundImagesBridge.NTPBackgroundImageServiceObserver() {
+                        @Override
+                        public void onUpdated() {}
+
+                        @Override
+                        public void onSponsoredSitesUpdated() {
+                            refilterCachedSuggestions();
+                        }
+                    };
 
     public BraveMostVisitedSites(Profile profile) {
-        this(new MostVisitedSitesBridge(profile));
+        this(new MostVisitedSitesBridge(profile), NTPBackgroundImagesBridge.getInstance(profile));
     }
 
     // The chromium wrapper is not usable for us, it has no listener registration API.
     @SuppressWarnings("UseSharedPreferencesManagerFromChromeCheck")
     @VisibleForTesting
-    BraveMostVisitedSites(MostVisitedSites bridge) {
+    BraveMostVisitedSites(
+            MostVisitedSites bridge,
+            @Nullable NTPBackgroundImagesBridge ntpBackgroundImagesBridge) {
         mBridge = bridge;
+        mNtpBackgroundImagesBridge = ntpBackgroundImagesBridge;
         mCachedSuggestions = new ArrayList<>();
+        if (mNtpBackgroundImagesBridge != null) {
+            mNtpBackgroundImagesBridge.addObserver(mSponsoredSitesObserver);
+        }
 
         mPrefListener =
                 (prefs, key) -> {
                     if (BravePreferenceKeys.BRAVE_NTP_TOP_SITES_DISPLAY_MODE.equals(key)) {
-                        onModeChanged();
+                        refilterCachedSuggestions();
                     }
                 };
         ContextUtils.getAppSharedPreferences()
@@ -92,6 +116,11 @@ public class BraveMostVisitedSites implements MostVisitedSites {
     public void destroy() {
         ContextUtils.getAppSharedPreferences()
                 .unregisterOnSharedPreferenceChangeListener(mPrefListener);
+        if (mNtpBackgroundImagesBridge != null) {
+            mNtpBackgroundImagesBridge.removeObserver(mSponsoredSitesObserver);
+        }
+        ++mSponsoredSitesRequestId;
+        mOuterObserver = null;
         mBridge.destroy();
     }
 
@@ -127,7 +156,7 @@ public class BraveMostVisitedSites implements MostVisitedSites {
 
     @Override
     public boolean addCustomLink(String name, @Nullable GURL url, @Nullable Integer pos) {
-        return mBridge.addCustomLink(name, url, pos);
+        return mBridge.addCustomLink(name, url, pos == null ? null : toStoredPosition(pos));
     }
 
     @Override
@@ -147,7 +176,7 @@ public class BraveMostVisitedSites implements MostVisitedSites {
 
     @Override
     public boolean reorderCustomLink(GURL keyUrl, int newPos) {
-        return mBridge.reorderCustomLink(keyUrl, newPos);
+        return mBridge.reorderCustomLink(keyUrl, toStoredPosition(newPos));
     }
 
     /**
@@ -174,15 +203,98 @@ public class BraveMostVisitedSites implements MostVisitedSites {
         return result;
     }
 
-    private void onModeChanged() {
+    private void refilterCachedSuggestions() {
         // Skip if the bridge hasn't delivered its first batch of suggestions yet:
         // mCachedSuggestions
         // is only an empty placeholder at that point, and notifying with it would flash an empty
         // list right before the real data (already correctly filtered) arrives.
         if (mOuterObserver == null || !mHasReceivedData) return;
-        int mode = NtpUtil.getTopSitesDisplayMode();
+        publish(
+                /* isUserTriggered= */ true,
+                filterForMode(mCachedSuggestions, NtpUtil.getTopSitesDisplayMode()));
+    }
+
+    private void publish(boolean isUserTriggered, List<SiteSuggestion> suggestions) {
+        if (mOuterObserver == null) return;
+        if (mNtpBackgroundImagesBridge == null) {
+            mOuterObserver.onSiteSuggestionsAvailable(isUserTriggered, suggestions);
+            return;
+        }
+
+        int requestId = ++mSponsoredSitesRequestId;
+        mNtpBackgroundImagesBridge.getSponsoredSites(
+                sponsoredSites -> {
+                    if (requestId != mSponsoredSitesRequestId) return;
+                    onSponsoredSitesAvailable(isUserTriggered, suggestions, sponsoredSites);
+                });
+    }
+
+    private void onSponsoredSitesAvailable(
+            boolean isUserTriggered,
+            List<SiteSuggestion> suggestions,
+            List<SponsoredSite> sponsoredSites) {
+        if (mOuterObserver == null || mNtpBackgroundImagesBridge == null) return;
+
+        List<GURL> topSites = new ArrayList<>(suggestions.size());
+        for (SiteSuggestion suggestion : suggestions) {
+            topSites.add(suggestion.url);
+        }
+        List<SponsoredSite> matchingSponsoredSites =
+                SponsoredSitesTopSitesUtil.sponsoredSitesMatchingTopSites(topSites, sponsoredSites);
+        Set<GURL> keptTopSites =
+                new HashSet<>(
+                        SponsoredSitesTopSitesUtil.topSitesWithoutSponsoredSiteDuplicates(
+                                topSites, matchingSponsoredSites));
+
+        List<SiteSuggestion> keptSuggestions = new ArrayList<>(suggestions.size());
+        Set<GURL> replacedTopSites = new HashSet<>();
+        for (SiteSuggestion suggestion : suggestions) {
+            if (keptTopSites.contains(suggestion.url)) {
+                keptSuggestions.add(suggestion);
+            } else {
+                replacedTopSites.add(suggestion.url);
+            }
+        }
+
+        boolean haveSponsoredSitesChanged =
+                !haveSameTargetUrls(
+                        mNtpBackgroundImagesBridge.getCachedSponsoredSites(),
+                        matchingSponsoredSites);
+        mNtpBackgroundImagesBridge.setSponsoredSites(matchingSponsoredSites, replacedTopSites);
         mOuterObserver.onSiteSuggestionsAvailable(
-                /* isUserTriggered= */ true, filterForMode(mCachedSuggestions, mode));
+                isUserTriggered || haveSponsoredSitesChanged, keptSuggestions);
+    }
+
+    private static boolean haveSameTargetUrls(
+            List<SponsoredSite> sponsoredSites, List<SponsoredSite> otherSponsoredSites) {
+        if (sponsoredSites.size() != otherSponsoredSites.size()) return false;
+        for (int i = 0; i < sponsoredSites.size(); i++) {
+            if (!sponsoredSites
+                    .get(i)
+                    .getTargetUrl()
+                    .equals(otherSponsoredSites.get(i).getTargetUrl())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @VisibleForTesting
+    int toStoredPosition(int displayedPosition) {
+        if (mNtpBackgroundImagesBridge == null
+                || NtpUtil.getTopSitesDisplayMode() != NtpUtil.TOP_SITES_MODE_SHORTCUTS) {
+            return displayedPosition;
+        }
+        Set<GURL> replacedTopSites = mNtpBackgroundImagesBridge.getCachedReplacedTopSites();
+        List<SiteSuggestion> storedSuggestions =
+                filterForMode(mCachedSuggestions, NtpUtil.getTopSitesDisplayMode());
+        int displayedIndex = 0;
+        for (int i = 0; i < storedSuggestions.size(); i++) {
+            if (replacedTopSites.contains(storedSuggestions.get(i).url)) continue;
+            if (displayedIndex == displayedPosition) return i;
+            ++displayedIndex;
+        }
+        return displayedPosition + storedSuggestions.size() - displayedIndex;
     }
 
     private class FilteringObserver implements MostVisitedSites.Observer {
@@ -191,11 +303,7 @@ public class BraveMostVisitedSites implements MostVisitedSites {
                 boolean isUserTriggered, List<SiteSuggestion> suggestions) {
             mHasReceivedData = true;
             mCachedSuggestions = new ArrayList<>(suggestions);
-            if (mOuterObserver != null) {
-                mOuterObserver.onSiteSuggestionsAvailable(
-                        isUserTriggered,
-                        filterForMode(suggestions, NtpUtil.getTopSitesDisplayMode()));
-            }
+            publish(isUserTriggered, filterForMode(suggestions, NtpUtil.getTopSitesDisplayMode()));
         }
 
         @Override
