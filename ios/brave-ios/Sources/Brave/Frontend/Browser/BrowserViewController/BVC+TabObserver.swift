@@ -162,9 +162,9 @@ extension BrowserViewController: TabObserver {
     )
     tab.browserData?.reportPageLoad(to: rewards)
 
-    if tab.visibleURL?.isLocal == false {
+    if let url = tab.lastCommittedURL, !url.isLocal {
       // Set rewards inter site url as new page load url.
-      tab.rewardsXHRLoadURL = tab.visibleURL
+      tab.rewardsXHRLoadURL = url
     }
 
     if let lastCommittedURL = tab.lastCommittedURL {
@@ -220,7 +220,7 @@ extension BrowserViewController: TabObserver {
     }
 
     // Rewards reporting
-    if let url = tab.visibleURL, !url.isLocal {
+    if let url = tab.lastCommittedURL, !url.isLocal {
       // Notify Brave Rewards library of the same document navigation.
       if let tab = tabManager.selectedTab,
         let rewardsURL = tab.rewardsXHRLoadURL,

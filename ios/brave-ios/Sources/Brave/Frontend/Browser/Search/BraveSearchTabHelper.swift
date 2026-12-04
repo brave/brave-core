@@ -375,7 +375,7 @@ class BraveSearchTabHelper: TabObserver, TabPolicyDecider, BraveSearchMakeDefaul
 
         var queryResult = "null"
 
-        if let url = tab.visibleURL,
+        if let url = tab.lastCommittedURL,
           BraveSearchManager.isValidURL(url),
           let result = self.braveSearchManager?.fallbackQueryResult
         {
