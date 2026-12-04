@@ -1,11 +1,13 @@
 include_rules = [
   "+brave/components/restricted_web_contents_delegate",
   "+brave/components/text_recognition/common",
-  "+brave/components/vector_icons",
   "+third_party/blink/public/strings",
 ]
 
 specific_include_rules = {
+ "ai_chat_notification_helper\\.cc": [
+    "+brave/components/vector_icons/vector_icons.h",
+ ],
  "tab_management_tool\\.cc": [
     "+brave/components/history_embeddings/content/open_tab_passages.h",
  ],
