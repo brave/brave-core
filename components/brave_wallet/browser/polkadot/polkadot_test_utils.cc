@@ -429,6 +429,10 @@ void PolkadotMockRpc::SetExpectedExtrinsic(std::string extrinsic) {
   expected_extrinsic_ = std::move(extrinsic);
 }
 
+void PolkadotMockRpc::SetExpectedMockExtrinsic(std::string extrinsic) {
+  expected_mock_extrinsic_ = std::move(extrinsic);
+}
+
 void PolkadotMockRpc::SetSubmittedExtrinsicHash(std::string extrinsic_hash) {
   submitted_extrinsic_hash_ = std::move(extrinsic_hash);
 }
@@ -1387,6 +1391,19 @@ bool PolkadotMockRpc::HandlePaymentInfoRequest(
             url_loader_factory_->AddResponse(req.url.spec(),
                                              std::string(kRpcErrorResponse));
             return true;
+          }
+
+          if (expected_mock_extrinsic_.has_value()) {
+            if (extrinsic != expected_mock_extrinsic_.value()) {
+              ADD_FAILURE()
+                  << "TransactionPaymentApi_query_info mock extrinsic mismatch"
+                  << "\n  expected: " << *expected_mock_extrinsic_
+                  << "\n    actual: " << extrinsic;
+
+              url_loader_factory_->AddResponse(req.url.spec(),
+                                               std::string(kRpcErrorResponse));
+              return true;
+            }
           }
 
           if (null_payment_info_) {

@@ -34,7 +34,7 @@ export interface SignerPayloadJSON {
   withSignedTransaction?: boolean
 }
 
-const FAKE_SIGNATURE = new Uint8Array(256).fill(1)
+const FAKE_SIGNATURE = new Uint8Array(1 /* 0x01 denotes sr25519 */ + 64).fill(1)
 
 function buildMockExtrinsic(
   registry: TypeRegistry,
