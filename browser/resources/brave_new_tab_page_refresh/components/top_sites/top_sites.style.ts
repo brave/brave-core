@@ -247,12 +247,14 @@ export const style = scoped.css`
   }
 
   .page-nav {
-    --leo-navdots-active-color: #fff;
-    --leo-navdots-active-color-hover: #fff;
-    --leo-navdots-color: #fff;
-    --leo-navdots-color-hover: #fff;
+    --leo-navdots-active-color: var(--leo-color-white);
+    --leo-navdots-active-color-hover: var(--leo-color-material-regular);
+    --leo-navdots-color: var(--leo-color-material-regular);
+    --leo-navdots-color-hover: var(--leo-color-white);
+    --leo-navdots-size: 10px;
+    --leo-navdots-spacing: 12px;
 
-    margin-top: 16px;
+    margin-top: 12px;
     opacity: 1;
     transition: opacity 500ms;
 
