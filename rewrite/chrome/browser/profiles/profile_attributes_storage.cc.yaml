@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Treat an oversized or undecodable custom profile image as missing, so the
+      avatar falls back to the preset instead of upstream's error image.
+    add_before_line:
+      line: 'gfx::Image image = gfx::Image::CreateFrom1xPNGBytes('
+      code: |2-
+          if (!BraveIsUsableAvatarPicture(image_path, image_data)) {
+            return gfx::Image();
+          }
