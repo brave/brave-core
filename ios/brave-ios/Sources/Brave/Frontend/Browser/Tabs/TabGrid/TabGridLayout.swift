@@ -59,9 +59,11 @@ class TabGridCollectionViewLayout: UICollectionViewCompositionalLayout {
     let attributes =
       super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath)
       ?? .init(forCellWith: itemIndexPath)
-    if let cell = collectionView?.cellForItem(at: itemIndexPath) as? TabGridItemCell,
-      cell.model.swipeToDeleteGestureState != nil
-    {
+    let cell = collectionView?.cellForItem(at: itemIndexPath)
+    let isSwipeClosing =
+      (cell as? TabGridItemCell)?.model.swipeToDeleteGestureState != nil
+      || (cell as? TabGridGroupCell)?.swipeToDeleteGestureState != nil
+    if let cell, isSwipeClosing {
       // Ensure we keep the transform, center & alpha for cell being swiped away
       attributes.transform = cell.transform
       attributes.center.x = cell.center.x
