@@ -83,6 +83,7 @@ nala_icons = [
   "leo.file.svg",
   "leo.file.warning.svg",
   "leo.filter.settings.svg",
+  "leo.finger.swipe-left.svg",
   "leo.folder.svg",
   "leo.folder.download.svg",
   "leo.folder.exchange.svg",
