@@ -10,6 +10,7 @@
 #include <optional>
 #include <vector>
 
+#include "base/containers/span.h"
 #include "chrome/browser/ui/views/tabs/browser_tab_strip_controller.h"
 
 class BraveTab;
@@ -98,7 +99,7 @@ class BraveBrowserTabStripController : public BrowserTabStripController {
   // Shows the promo offering to turn on duplicate tab highlighting, anchored to
   // the first of |tab_views|, unless it was already shown and dismissed.
   void MaybeShowDuplicateTabHighlightPromo(
-      const std::vector<BraveTab*>& tab_views);
+      base::span<BraveTab* const> tab_views);
 
   std::unique_ptr<DuplicateTabShimmerController>
       duplicate_tab_shimmer_controller_;

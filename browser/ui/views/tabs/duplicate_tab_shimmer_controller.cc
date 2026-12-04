@@ -23,7 +23,7 @@ namespace {
 // Marks the contents of every tab a controller has seen. It moves along with
 // the tab, so a tab moved in from another window isn't mistaken for a newly
 // opened one, even if it's still on its first page.
-const char kSeenByDuplicateTabShimmerControllerKey[] =
+constexpr char kSeenByDuplicateTabShimmerControllerKey[] =
     "SeenByDuplicateTabShimmerController";
 
 bool WasSeenBefore(content::WebContents* contents) {
@@ -158,20 +158,21 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
     return;
   }
 
-  auto duplicates = GetDuplicatesOf(tab);
+  auto duplicates = GetDuplicatesOf(tab, url);
   if (!duplicates.empty()) {
     callback_.Run(tab, duplicates);
   }
 }
 
 std::vector<tabs::TabInterface*> DuplicateTabShimmerController::GetDuplicatesOf(
-    tabs::TabInterface* tab) const {
-  // Same matching as brave::HasDuplicatesOfActiveTab().
+    tabs::TabInterface* tab,
+    const GURL& url) const {
+  // Compare the committed URLs, so a tab with a pending navigation isn't
+  // matched for a page it hasn't loaded yet.
   std::vector<tabs::TabInterface*> duplicates;
-  const GURL& url = tab->GetContents()->GetVisibleURL();
   for (tabs::TabInterface* other : *model_) {
     if (other != tab && other->GetContents() &&
-        other->GetContents()->GetVisibleURL() == url) {
+        other->GetContents()->GetLastCommittedURL() == url) {
       duplicates.push_back(other);
     }
   }

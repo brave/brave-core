@@ -33,12 +33,16 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/referrer.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "net/test/embedded_test_server/controllable_http_response.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/gfx/scoped_animation_duration_scale_mode.h"
 #include "ui/views/view_utils.h"
@@ -56,6 +60,12 @@ class DuplicateTabShimmerControllerBrowserTest : public InProcessBrowserTest {
 
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
+    pending_response_ =
+        std::make_unique<net::test_server::ControllableHttpResponse>(
+            embedded_test_server(), "/pending");
+    new_tab_response_ =
+        std::make_unique<net::test_server::ControllableHttpResponse>(
+            embedded_test_server(), "/pending");
     ASSERT_TRUE(embedded_test_server()->Start());
     controller_ = std::make_unique<DuplicateTabShimmerController>(
         tab_strip_model(),
@@ -104,6 +114,12 @@ class DuplicateTabShimmerControllerBrowserTest : public InProcessBrowserTest {
 
   std::unique_ptr<DuplicateTabShimmerController> controller_;
   std::vector<std::vector<tabs::TabInterface*>> reported_;
+
+ protected:
+  // The first and the second request for "/pending" never complete, unless the
+  // test sends a response.
+  std::unique_ptr<net::test_server::ControllableHttpResponse> pending_response_;
+  std::unique_ptr<net::test_server::ControllableHttpResponse> new_tab_response_;
 };
 
 IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
@@ -245,6 +261,31 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
   ASSERT_TRUE(duplicate);
   ASSERT_TRUE(content::WaitForLoadStop(duplicate));
   EXPECT_EQ(2, tab_strip_model()->count());
+  EXPECT_THAT(reported(), IsEmpty());
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
+                       TabWithPendingNavigationIsNotADuplicate) {
+  const GURL pending = GetURL("/pending");
+  NavigateActiveTab(GetURL("/title1.html"));
+
+  // The first tab is still on its first page, but is about to move to
+  // |pending|.
+  content::WebContents* first = tab_strip_model()->GetActiveWebContents();
+  first->GetController().LoadURL(pending, content::Referrer(),
+                                 ui::PAGE_TRANSITION_TYPED, std::string());
+  pending_response_->WaitForRequest();
+
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), pending, WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_NO_WAIT);
+  new_tab_response_->WaitForRequest();
+  new_tab_response_->Send(
+      "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<title>x</title>");
+  new_tab_response_->Done();
+  ASSERT_TRUE(content::WaitForLoadStop(
+      tab_strip_model()->GetActiveWebContents()));
+
   EXPECT_THAT(reported(), IsEmpty());
 }
 

@@ -235,9 +235,6 @@ class BraveTab : public Tab
 
   void PaintDuplicateShimmer(gfx::Canvas* canvas) const;
 
-  // Returns how long the duplicate highlight lasts, which depends on the tab
-  // strip orientation.
-
 #if BUILDFLAG(ENABLE_CONTAINERS)
   // Starts observing container list changes if not already observing.
   void MaybeObserveContainerChanges();
@@ -260,7 +257,6 @@ class BraveTab : public Tab
   raw_ptr<SmallAccentIconView> small_accent_icon_view_ = nullptr;  // not owned
 
   gfx::LinearAnimation duplicate_shimmer_animation_{this};
-  // Length of the duplicate highlight that's playing, set when it starts.
   bool is_duplicate_highlight_promo_anchor_ = false;
 
 #if BUILDFLAG(ENABLE_CONTAINERS)

@@ -32,7 +32,6 @@ BASE_DECLARE_FEATURE(kBraveScrollableTabStrip);
 
 BASE_DECLARE_FEATURE(kBraveBringAllTabsToThisWindow);
 
-// Briefly highlights tabs that duplicate a page just opened in another tab.
 BASE_DECLARE_FEATURE(kBraveDuplicateTabShimmer);
 
 bool HorizontalTabsUpdateEnabled();
