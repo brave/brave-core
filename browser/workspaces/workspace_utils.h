@@ -55,6 +55,14 @@ std::optional<std::vector<std::unique_ptr<sessions::SessionCommand>>>
 ReadWorkspaceFromDisk(const base::FilePath& workspace_path,
                       scoped_refptr<sessions::CommandStorageBackend> backend);
 
+// Deletes the session directories under |workspaces_path| that the first
+// version of workspaces wrote, which are named by an 8-digit hex hash of the
+// workspace name. Anything else, including current UUID-named directories, is
+// left alone.
+//
+// Must run on a background sequenced task runner.
+void DeleteLegacyWorkspaceDirectories(const base::FilePath& workspaces_path);
+
 // Parses one entry of the workspace metadata dict, whose key is the
 // workspace's UUID. Returns nullopt when |key| is not a UUID or |value| is not
 // a workspace entry, which is how metadata written before workspaces were

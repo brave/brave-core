@@ -51,9 +51,37 @@ WorkspaceService::WorkspaceService(Profile& profile)
           ProfileBrowserCollection::GetForProfile(base::to_address(profile_))) {
     browser_collection_observation_.Observe(collection);
   }
+  // Runs before any window exists, so before anything can be saved. The two
+  // versions cannot collide anyway: current workspaces are keyed by UUID.
+  RemoveLegacyWorkspaces();
 }
 
 WorkspaceService::~WorkspaceService() = default;
+
+void WorkspaceService::RemoveLegacyWorkspaces() {
+  // Anything not keyed by UUID is unreadable by this version. Collected first
+  // so the pref is only written when there is something to drop, which after
+  // the first run is never.
+  std::vector<std::string> legacy_keys;
+  for (const auto [key, value] :
+       pref_service_->GetDict(kWorkspacesMetadataPref)) {
+    if (!base::Uuid::ParseLowercase(key).is_valid()) {
+      legacy_keys.push_back(key);
+    }
+  }
+  if (!legacy_keys.empty()) {
+    ScopedDictPrefUpdate update(*pref_service_, kWorkspacesMetadataPref);
+    for (const std::string& key : legacy_keys) {
+      update->Remove(key);
+    }
+  }
+
+  // Swept from disk rather than from the keys above, so session files left
+  // without a pref entry are removed too.
+  io_task_runner_->PostTask(
+      FROM_HERE,
+      base::BindOnce(&DeleteLegacyWorkspaceDirectories, workspaces_path_));
+}
 
 std::vector<WorkspaceMetadata> WorkspaceService::ListWorkspaces() const {
   return ListWorkspacesFromDict(

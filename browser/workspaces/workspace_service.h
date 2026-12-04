@@ -202,6 +202,11 @@ class WorkspaceService : public KeyedService,
   void WillCloseAllTabs(TabStripModel* tab_strip_model) override;
 
  private:
+  // Drops workspaces saved by the first version of this feature, which keyed
+  // them by a hash of their name. Nothing reads them anymore, so without this
+  // their metadata and session files would stay in the profile forever.
+  void RemoveLegacyWorkspaces();
+
   // Serializes |window|'s tabs and writes them to disk as workspace |id|,
   // updating its tab count and modified time.  Does nothing if |id| is
   // unknown.

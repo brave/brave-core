@@ -150,6 +150,38 @@ TEST_F(WorkspaceServiceTest, ListWorkspaces_SkipsNonUuidKeys) {
   EXPECT_TRUE(service_->ListWorkspaces().empty());
 }
 
+// Workspaces saved by the first version, keyed by a hash of their name, are
+// dropped along with their session files when the service starts. Current
+// workspaces, and directories that merely share the parent, are untouched.
+TEST_F(WorkspaceServiceTest, Startup_RemovesLegacyWorkspaces) {
+  const base::FilePath workspaces_path =
+      profile_->GetPath().AppendASCII("workspaces");
+  const WorkspaceMetadata current = MakeMeta("Current", 2, base::Time::Now());
+  const std::string current_key = current.id.AsLowercaseString();
+  const base::FilePath legacy_dir = workspaces_path.AppendASCII("deadbeef");
+  const base::FilePath current_dir = workspaces_path.AppendASCII(current_key);
+  const base::FilePath unrelated_dir = workspaces_path.AppendASCII("notes");
+  ASSERT_TRUE(base::CreateDirectory(legacy_dir));
+  ASSERT_TRUE(base::CreateDirectory(current_dir));
+  ASSERT_TRUE(base::CreateDirectory(unrelated_dir));
+
+  base::DictValue dict;
+  dict.Set("deadbeef", base::DictValue().Set("name", "Legacy"));
+  dict.Set(current_key, WorkspaceMetadataToDictEntry(current));
+  profile_->GetPrefs()->SetDict(kWorkspacesMetadataPref, std::move(dict));
+
+  service_ = std::make_unique<WorkspaceService>(*profile_);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return !base::PathExists(legacy_dir); }));
+
+  EXPECT_TRUE(base::PathExists(current_dir));
+  EXPECT_TRUE(base::PathExists(unrelated_dir));
+  const base::DictValue& after =
+      profile_->GetPrefs()->GetDict(kWorkspacesMetadataPref);
+  EXPECT_FALSE(after.contains("deadbeef"));
+  EXPECT_TRUE(after.contains(current_key));
+}
+
 // ---- Create / rename / lookup ----------------------------------------------
 
 // A newly created workspace is listed and has no tabs yet.
