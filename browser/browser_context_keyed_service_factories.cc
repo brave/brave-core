@@ -120,6 +120,7 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
 #include "brave/browser/brave_news/brave_news_controller_factory.h"
+#include "brave/browser/brave_news/brave_news_sync_service_factory.h"
 #endif
 
 #if BUILDFLAG(ENABLE_PSST)
@@ -178,6 +179,7 @@ void EnsureBrowserContextKeyedServiceFactoriesBuilt() {
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
   brave_news::BraveNewsControllerFactory::GetInstance();
+  brave_news::BraveNewsSyncServiceFactory::GetInstance();
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)

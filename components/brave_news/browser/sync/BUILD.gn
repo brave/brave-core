@@ -9,18 +9,28 @@ assert(enable_brave_news)
 
 source_set("sync") {
   sources = [
+    "brave_news_sync_bridge.cc",
+    "brave_news_sync_bridge.h",
     "brave_news_sync_conversions.cc",
     "brave_news_sync_conversions.h",
+    "brave_news_sync_service.cc",
+    "brave_news_sync_service.h",
   ]
 
   public_deps = [
     "//base",
+    "//brave/components/brave_news/browser",
+    "//components/keyed_service/core",
+    "//components/sync/model",
     "//components/sync/protocol",
   ]
 
   deps = [
     "//brave/components/brave_news/common",
     "//components/prefs",
+    "//components/sync/base",
+    "//components/sync/protocol:util",
+    "//components/version_info",
     "//url",
   ]
 }
@@ -28,7 +38,10 @@ source_set("sync") {
 source_set("unit_tests") {
   testonly = true
 
-  sources = [ "brave_news_sync_conversions_unittest.cc" ]
+  sources = [
+    "brave_news_sync_bridge_unittest.cc",
+    "brave_news_sync_conversions_unittest.cc",
+  ]
 
   deps = [
     ":sync",
@@ -37,7 +50,13 @@ source_set("unit_tests") {
     "//brave/components/brave_news/browser",
     "//brave/components/brave_news/common",
     "//components/prefs",
+    "//components/sync:test_support",
+    "//components/sync/base",
+    "//components/sync/model",
+    "//components/sync/protocol",
+    "//components/sync/protocol:util",
     "//components/sync_preferences:test_support",
+    "//testing/gmock",
     "//testing/gtest",
     "//url",
   ]
