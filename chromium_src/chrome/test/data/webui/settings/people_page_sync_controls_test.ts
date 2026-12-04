@@ -27,13 +27,17 @@ import {isVisible, microtasksFinished} from 'chrome://webui-test/test_util.js'
 import {getSyncAllPrefs} from './sync_test_util.js'
 import {TestSyncBrowserProxy} from './test_sync_browser_proxy.js'
 
-// Brave removes the payments toggle and adds an AI Chat one with a
-// lit_mangler. Check the result, since it applies silently if upstream changes
+// Brave removes the payments toggle and adds AI Chat and Brave News ones with
+// a lit_mangler. Check the result, since it applies silently if upstream changes
 // the template.
 suite('BraveSyncControls', () => {
   // The AI Chat label is only registered in builds with AI Chat.
   const hasAiChat = loadTimeData.valueExists('aiChatCheckboxLabel')
   const aiChatTest = hasAiChat ? test : test.skip
+  // Likewise, the Brave News label is only registered in builds with Brave
+  // News.
+  const hasBraveNews = loadTimeData.valueExists('braveNewsSyncCheckboxLabel')
+  const braveNewsTest = hasBraveNews ? test : test.skip
 
   let syncControls: SettingsSyncControlsElement
   let browserProxy: TestSyncBrowserProxy
@@ -66,6 +70,13 @@ suite('BraveSyncControls', () => {
            }).onChange_({checked: !toggle.checked})
   }
 
+  function getBraveNewsToggle(): CrToggleElement {
+    const toggle = syncControls.shadowRoot.querySelector<CrToggleElement>(
+        'cr-toggle[data-pref="braveNewsSynced"]')
+    assertTrue(!!toggle)
+    return toggle
+  }
+
   function getAiChatToggle(): CrToggleElement {
     const toggle = syncControls.shadowRoot.querySelector<CrToggleElement>(
         'cr-toggle[data-pref="aiChatSynced"]')
@@ -77,6 +88,9 @@ suite('BraveSyncControls', () => {
     // The AI Chat toggle is only rendered when sync of it is enabled.
     if (hasAiChat) {
       loadTimeData.overrideValues({isBraveSyncAIChatEnabled: true})
+    }
+    if (hasBraveNews) {
+      loadTimeData.overrideValues({isBraveSyncBraveNewsEnabled: true})
     }
 
     browserProxy = new TestSyncBrowserProxy()
@@ -136,6 +150,42 @@ suite('BraveSyncControls', () => {
     await flipToggle(getAiChatToggle())
     const [type, value] = await browserProxy.whenCalled('setSyncDatatype')
     assertEquals(UserSelectableType.AI_CHAT, type)
+    assertFalse(value)
+  })
+
+  braveNewsTest('the Brave News toggle is shown with its label', () => {
+    const row = getBraveNewsToggle().parentElement!
+    assertTrue(isVisible(row))
+    assertEquals(
+        loadTimeData.getString('braveNewsSyncCheckboxLabel'),
+        row.querySelector('#braveNewsCheckboxLabel')!.textContent.trim())
+  })
+
+  braveNewsTest('the Brave News toggle reflects its pref', async () => {
+    assertTrue(getBraveNewsToggle().checked)
+    await setPrefs({braveNewsSynced: false})
+    assertFalse(getBraveNewsToggle().checked)
+  })
+
+  braveNewsTest('the Brave News toggle is hidden when unregistered',
+      async () => {
+    await setPrefs({braveNewsRegistered: false})
+    assertFalse(isVisible(getBraveNewsToggle().parentElement))
+  })
+
+  braveNewsTest('the Brave News toggle is disabled when it is managed',
+      async () => {
+    assertFalse(getBraveNewsToggle().disabled)
+    await setPrefs({braveNewsManaged: true})
+    assertTrue(getBraveNewsToggle().disabled)
+  })
+
+  braveNewsTest('the account page writes the Brave News data type',
+      async () => {
+    await setAccountSettingsPage(true)
+    await flipToggle(getBraveNewsToggle())
+    const [type, value] = await browserProxy.whenCalled('setSyncDatatype')
+    assertEquals(UserSelectableType.BRAVE_NEWS, type)
     assertFalse(value)
   })
 })
