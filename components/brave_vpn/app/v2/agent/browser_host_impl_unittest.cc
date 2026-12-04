@@ -12,8 +12,6 @@
 #include <vector>
 
 #include "base/functional/callback.h"
-#include "base/run_loop.h"
-#include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
@@ -89,29 +87,8 @@ TEST_F(BrowserHostImplTest, DroppingEndpointReportsDisconnect) {
   EXPECT_TRUE(disconnected_.Wait());
 }
 
-// Both pipes closing must still report exactly once, since the report is what
-// tears the session down. The handler here deliberately keeps the host alive,
-// so the surviving pipe's handler really does run and find the report consumed.
-TEST_F(BrowserHostImplTest, ReportsDisconnectOnceWhenBothPipesClose) {
-  int report_count = 0;
-  base::RunLoop first_report;
-  CreateHost(base::BindLambdaForTesting([&] {
-    ++report_count;
-    first_report.Quit();
-  }));
-
-  browser_.DropEndpoint();
-  first_report.Run();
-  ASSERT_EQ(1, report_count);
-
-  browser_.DropHost();
-  FlushSequence();
-
-  EXPECT_EQ(1, report_count);
-}
-
 // The registry destroys sessions itself when a connection goes away, and must
-// not get a report back for a host it has already deleted.
+// not get a report back for a session it is deleting.
 TEST_F(BrowserHostImplTest, DestructionDoesNotReportDisconnect) {
   CreateHost();
   browser_.WatchHost();

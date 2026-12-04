@@ -7,8 +7,6 @@
 
 #include <utility>
 
-#include "base/functional/bind.h"
-
 namespace brave_vpn::v2 {
 
 BrowserHostImpl::BrowserHostImpl(
@@ -16,14 +14,12 @@ BrowserHostImpl::BrowserHostImpl(
     mojo::PendingRemote<mojom::BrowserEndpoint> browser_endpoint,
     mojo::PendingReceiver<mojom::BrowserHost> receiver,
     base::OnceClosure disconnect_handler)
-    : connection_manager_(connection_manager),
-      disconnect_handler_(std::move(disconnect_handler)),
+    : ClientSessionBase(std::move(disconnect_handler)),
+      connection_manager_(connection_manager),
       browser_endpoint_(std::move(browser_endpoint)),
       receiver_(this, std::move(receiver)) {
-  browser_endpoint_.set_disconnect_handler(base::BindOnce(
-      &BrowserHostImpl::OnPipeDisconnected, base::Unretained(this)));
-  receiver_.set_disconnect_handler(base::BindOnce(
-      &BrowserHostImpl::OnPipeDisconnected, base::Unretained(this)));
+  browser_endpoint_.set_disconnect_handler(MakePipeDisconnectHandler());
+  receiver_.set_disconnect_handler(MakePipeDisconnectHandler());
   connection_manager_observation_.Observe(&connection_manager);
 
   // The browser learns the current state without asking; every later change
@@ -40,18 +36,6 @@ BrowserHostImpl::BrowserHostImpl(
 }
 
 BrowserHostImpl::~BrowserHostImpl() = default;
-
-void BrowserHostImpl::OnPipeDisconnected() {
-  // Whichever pipe closes first reports the session as gone. The other pipe's
-  // handler is destroyed along with this object, so this normally runs once;
-  // the guard covers a caller whose handler leaves this object alive.
-  if (!disconnect_handler_) {
-    return;
-  }
-
-  // May delete this: nothing below may touch members.
-  std::move(disconnect_handler_).Run();
-}
 
 void BrowserHostImpl::Connect() {
   connection_manager_->Connect();

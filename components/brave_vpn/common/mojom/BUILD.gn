@@ -37,3 +37,9 @@ mojom("agent") {
 
   deps = [ ":handshake" ]
 }
+
+mojom("helper") {
+  sources = [ "agent_helper.mojom" ]
+
+  deps = [ ":handshake" ]
+}

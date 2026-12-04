@@ -17,6 +17,8 @@ assert(enable_brave_vpn_v2_apps)
 
 source_set("core") {
   sources = [
+    "agent_host_impl.cc",
+    "agent_host_impl.h",
     "helper_app.cc",
     "helper_app.h",
   ]
@@ -24,6 +26,8 @@ source_set("core") {
   public_deps = [
     "//base",
     "//brave/components/brave_vpn/app/v2/shared",
+    "//brave/components/brave_vpn/common/mojom:helper",
+    "//mojo/public/cpp/bindings",
   ]
 }
 
@@ -129,4 +133,18 @@ if (is_mac) {
         [ "{{bundle_contents_dir}}/Library/LaunchDaemons/{{source_file_part}}" ]
     public_deps = [ ":brave_vpn_helper_launchd_plist" ]
   }
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "agent_host_impl_unittest.cc" ]
+
+  deps = [
+    ":core",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_vpn/common/mojom:helper",
+    "//mojo/public/cpp/bindings",
+    "//testing/gtest",
+  ]
 }
