@@ -22,6 +22,7 @@
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "base/uuid.h"
+#include "brave/browser/workspaces/workspace_service_factory.h"
 #include "brave/browser/workspaces/workspace_session_utils.h"
 #include "brave/browser/workspaces/workspace_utils.h"
 #include "chrome/browser/profiles/profile.h"
@@ -551,7 +552,12 @@ void WorkspaceService::ClosePutAwayWindows() {
     // prompt naming their tabs would come out of nowhere; the person answered
     // for the window they were actually looking at. This is the same signal
     // WindowClosingConfirmController sets once its dialog is accepted.
-    UnloadController::From(browser)->set_confirmed_to_close(true);
+    auto* unload_controller = UnloadController::From(browser);
+    unload_controller->set_confirmed_to_close(true);
+    // The download warning has already been put to the person on a window
+    // they could see, so a second one here would be both redundant and
+    // invisible.
+    unload_controller->set_force_skip_warning_user_on_close(true);
     browser->GetWindow()->Close();
   }
 }
@@ -584,6 +590,11 @@ void WorkspaceService::WillCloseAllTabs(TabStripModel* tab_strip_model) {
   if (id && !workspaces_pending_delete_.contains(*id)) {
     SaveWorkspaceFromWindow(*id, window);
   }
+}
+
+bool WorkspaceService::IsWindowPutAway(
+    const BrowserWindowInterface* window) const {
+  return put_away_windows_.contains(window->GetSessionID());
 }
 
 void WorkspaceService::NoteWindowCloseRequested(
@@ -678,4 +689,12 @@ void WorkspaceService::OnBrowserClosed(BrowserWindowInterface* browser) {
         FROM_HERE,
         base::BindOnce(&WorkspaceService::ClosePutAwayWindows, GetWeakPtr()));
   }
+}
+
+bool IsWindowPutAwayByWorkspaces(BrowserWindowInterface* window) {
+  // Must not build the service: this runs while windows are closing, and on
+  // profiles that never had a workspace.
+  auto* service =
+      WorkspaceServiceFactory::GetForProfileIfExists(window->GetProfile());
+  return service && service->IsWindowPutAway(window);
 }
