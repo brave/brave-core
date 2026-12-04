@@ -93,6 +93,7 @@ extension BraveSyncAPI {
     Preferences.Chromium.syncHistoryEnabled.value = false
     Preferences.Chromium.syncPasswordsEnabled.value = FeatureList.kBraveSyncDefaultPasswords.enabled
     Preferences.Chromium.syncOpenTabsEnabled.value = false
+    Preferences.Chromium.syncSavedTabGroupsEnabled.value = false
 
     resetSync()
   }
@@ -114,6 +115,13 @@ extension BraveSyncAPI {
 
     if Preferences.Chromium.syncOpenTabsEnabled.value {
       syncProfileService.userSelectedTypes.update(with: .TABS)
+    }
+
+    // Not registered while tab groups are off. SetSelectedTypes aborts on it.
+    if Preferences.Chromium.syncSavedTabGroupsEnabled.value,
+      FeatureList.kTabGroupsEnabled.enabled
+    {
+      syncProfileService.userSelectedTypes.update(with: .SAVED_TAB_GROUPS)
     }
   }
 

@@ -30,6 +30,8 @@ class SyncSettingsTableViewController: SyncViewController, UITableViewDelegate,
     case history
     case passwords
     case openTabs
+    case automaticallyOpenTabGroups
+    case savedTabGroups
 
     var title: String {
       switch self {
@@ -41,6 +43,22 @@ class SyncSettingsTableViewController: SyncViewController, UITableViewDelegate,
         return Strings.passwordsMenuItem
       case .openTabs:
         return Strings.openTabsMenuItem
+      case .automaticallyOpenTabGroups:
+        return Strings.automaticallyOpenTabGroupsMenuItem
+      case .savedTabGroups:
+        return Strings.savedTabGroupsMenuItem
+      }
+    }
+  }
+
+  //Remove this filter once kTabGroupsEnabled no longer gates the tab groups.
+  private var syncDataTypes: [SyncDataTypes] {
+    SyncDataTypes.allCases.filter {
+      switch $0 {
+      case .automaticallyOpenTabGroups, .savedTabGroups:
+        return FeatureList.kTabGroupsEnabled.enabled
+      default:
+        return true
       }
     }
   }
@@ -119,6 +137,8 @@ class SyncSettingsTableViewController: SyncViewController, UITableViewDelegate,
     tableView.do {
       $0.dataSource = self
       $0.delegate = self
+      $0.estimatedRowHeight = 44
+      $0.rowHeight = UITableView.automaticDimension
       $0.tableHeaderView = makeInformationHeaderTextView(with: Strings.Sync.settingsHeader)
     }
 
@@ -309,6 +329,15 @@ class SyncSettingsTableViewController: SyncViewController, UITableViewDelegate,
         Preferences.Chromium.syncPasswordsEnabled.value = !toggleExistingStatus
       case .openTabs:
         Preferences.Chromium.syncOpenTabsEnabled.value = !toggleExistingStatus
+      case .automaticallyOpenTabGroups:
+        guard FeatureList.kTabGroupsEnabled.enabled else { return }
+        braveCoreMain.profile.prefs.set(
+          !toggleExistingStatus,
+          forPath: kAutomaticallyOpenTabGroupsEnabled
+        )
+        return
+      case .savedTabGroups:
+        Preferences.Chromium.syncSavedTabGroupsEnabled.value = !toggleExistingStatus
       }
 
       syncAPI.enableSyncTypes(syncProfileService: syncProfileService)
@@ -434,7 +463,8 @@ extension SyncSettingsTableViewController {
     case Sections.deviceList.rawValue:
       return devices.count + 1
     case Sections.syncTypes.rawValue:
-      return SyncDataTypes.allCases.count
+      //Revert to SyncDataTypes.allCases.count kTabGroupsEnabled no longer gates the tab groups.
+      return syncDataTypes.count
     case Sections.otherActions.rawValue:
       return 2
     default:
@@ -504,7 +534,7 @@ extension SyncSettingsTableViewController {
     case Sections.otherActions.rawValue:
       configureButtonCell(cell, atIndexPath: indexPath)
     case Sections.syncTypes.rawValue:
-      configureToggleCell(cell, for: SyncDataTypes(rawValue: indexPath.row) ?? .bookmarks)
+      configureToggleCell(cell, for: syncDataTypes[safe: indexPath.row] ?? .bookmarks)
     default:
       Logger.module.error("Section index out of bounds.")
     }
@@ -543,6 +573,7 @@ extension SyncSettingsTableViewController {
 
     cell.do {
       $0.textLabel?.text = syncType.title
+      $0.textLabel?.numberOfLines = 0
       $0.accessoryView = toggle
       $0.selectionStyle = .none
     }
@@ -559,6 +590,10 @@ extension SyncSettingsTableViewController {
         return Preferences.Chromium.syncPasswordsEnabled.value
       case .openTabs:
         return Preferences.Chromium.syncOpenTabsEnabled.value
+      case .automaticallyOpenTabGroups:
+        return braveCoreMain.profile.prefs.boolean(forPath: kAutomaticallyOpenTabGroupsEnabled)
+      case .savedTabGroups:
+        return Preferences.Chromium.syncSavedTabGroupsEnabled.value
       }
     }
   }
