@@ -69,6 +69,18 @@ OrderExtractionPatternsInfo BuildExpectedConversionConfig() {
       .validation_pattern_overrides[kQuxExampleDomain] =
       R"RE2(^[A-Za-z0-9]{9}$)RE2";
   expected_conversion_config.id
+      .validation_pattern_overrides[kBarExampleDomain] =
+      R"RE2(^[A-Fa-f0-9]{24}$)RE2";
+  expected_conversion_config.id
+      .validation_pattern_overrides[kGarplyBazExampleDomain] =
+      R"RE2(^[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}$)RE2";
+  expected_conversion_config.id
+      .validation_pattern_overrides[kQuuxExampleDomain] =
+      R"RE2(^[0-9]{10}$)RE2";
+  expected_conversion_config.id
+      .validation_pattern_overrides[kCorgeExampleDomain] =
+      R"RE2(^[0-9]{14}$)RE2";
+  expected_conversion_config.id
       .number_of_descendant_levels_to_search_overrides[kFooExampleDomain] = 33;
   expected_conversion_config.id
       .max_combined_text_length_to_search_overrides[kFooExampleDomain] = 16384;
@@ -93,22 +105,18 @@ OrderExtractionPatternsInfo BuildExpectedConversionConfig() {
   portal_baz_id_selector.selector = "script:not([src])";
   portal_baz_id_selector.pattern =
       R"RE2((?i)xvpn:sub:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))RE2";
-  portal_baz_id_selector.validation_pattern =
-      R"RE2(^[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}$)RE2";
   expected_conversion_config.id
       .selectors[kGarplyBazExampleDomain][OrderExtractionPageType::kThankYou] =
       {portal_baz_id_selector};
 
   OrderExtractionSelectorInfo quux_id_selector;
   quux_id_selector.selector = R"([data-testid="order-id"] [role="button"] div)";
-  quux_id_selector.validation_pattern = "^[0-9]{10}$";
   expected_conversion_config.id
       .selectors[kQuuxExampleDomain][OrderExtractionPageType::kThankYou] = {
       quux_id_selector};
 
   OrderExtractionSelectorInfo corge_id_selector;
   corge_id_selector.selector = R"([data-testid="orderNumber"])";
-  corge_id_selector.validation_pattern = "^[0-9]{14}$";
   expected_conversion_config.id
       .selectors[kCorgeExampleDomain][OrderExtractionPageType::kThankYou] = {
       corge_id_selector};

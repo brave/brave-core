@@ -100,6 +100,9 @@
             ]
           },
           "id": {
+            "validation": {
+              "pattern": "^[A-Fa-f0-9]{24}$"
+            },
             "checkout": [
               {
                 "selector": "[data-shopping-cart-id]",
@@ -122,13 +125,13 @@
         },
         "garply.baz.example": {
           "id": {
+            "validation": {
+              "pattern": "^[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}$"
+            },
             "thankYou": [
               {
                 "selector": "script:not([src])",
-                "pattern": "(?i)xvpn:sub:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})",
-                "validation": {
-                  "pattern": "^[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}$"
-                }
+                "pattern": "(?i)xvpn:sub:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})"
               }
             ]
           }
@@ -156,24 +159,24 @@
             ]
           },
           "id": {
+            "validation": {
+              "pattern": "^[0-9]{10}$"
+            },
             "thankYou": [
               {
-                "selector": "[data-testid=\"order-id\"] [role=\"button\"] div",
-                "validation": {
-                  "pattern": "^[0-9]{10}$"
-                }
+                "selector": "[data-testid=\"order-id\"] [role=\"button\"] div"
               }
             ]
           }
         },
         "corge.example": {
           "id": {
+            "validation": {
+              "pattern": "^[0-9]{14}$"
+            },
             "thankYou": [
               {
-                "selector": "[data-testid=\"orderNumber\"]",
-                "validation": {
-                  "pattern": "^[0-9]{14}$"
-                }
+                "selector": "[data-testid=\"orderNumber\"]"
               }
             ]
           }
