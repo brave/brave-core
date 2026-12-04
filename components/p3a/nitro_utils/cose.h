@@ -51,8 +51,8 @@ class CoseSign1 : bssl::VerifyCertificateChainDelegate {
   bool AcceptPreCertificates() override;
   std::optional<MTCCosigner> GetMTCCosigner(
       bssl::Span<const uint8_t> cosigner_id) override;
-  bool IsCosignatureVerificationResultAcceptable(
-      const bssl::MTCAnchor* mtc_anchor,
+  bool IsMTCCosignatureVerificationResultAcceptable(
+      const bssl::ParsedCertificate& mtc_ca_cert,
       std::vector<std::vector<uint8_t>> valid_additional_cosigners) override;
   bool IsDebugLogEnabled() override;
   void DebugLog(std::string_view msg) override;
