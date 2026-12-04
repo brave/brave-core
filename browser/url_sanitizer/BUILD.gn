@@ -5,6 +5,9 @@
 
 source_set("url_sanitizer") {
   sources = [
+    "share_service_url_sanitizer.cc",
+    "url_sanitizer_js_helper.cc",
+    "url_sanitizer_js_helper.h",
     "url_sanitizer_service_factory.cc",
     "url_sanitizer_service_factory.h",
   ]
@@ -13,11 +16,14 @@ source_set("url_sanitizer") {
 
   deps = [
     "//base",
+    "//brave/browser:brave_browser_features",
     "//brave/browser:browser_process",
     "//brave/components/url_sanitizer/core/browser",
     "//chrome/browser/profiles",
     "//chrome/browser/profiles:profile",
     "//components/keyed_service/core",
+    "//content/public/browser",
+    "//url",
   ]
 
   if (is_android) {
@@ -49,4 +55,17 @@ source_set("browser_tests") {
     "//testing/gtest",
     "//ui/base/clipboard:clipboard_test_support",
   ]
+
+  # The Web Share API (ShareServiceImpl) is built on Windows, macOS and
+  # ChromeOS upstream, but Brave does not ship a ChromeOS build, and only macOS
+  # exposes a test callback that hands us the URL forwarded to the platform
+  # share operation, so the clean-link hook is verified end-to-end there.
+  if (is_mac) {
+    sources += [ "share_service_sanitizer_browsertest.cc" ]
+    deps += [
+      "//chrome/browser/webshare",
+      "//third_party/blink/public/mojom:mojom_platform",
+      "//url",
+    ]
+  }
 }
