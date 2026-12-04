@@ -252,9 +252,7 @@ Profile* TorProfileManager::GetTorProfile(Profile* profile) {
   tor::TorProfileService* service =
       TorProfileServiceFactory::GetForContext(tor_profile);
   DCHECK(service);
-  // TorLauncherFactory relies on OnExecutableReady to launch tor process so
-  // we need to make sure tor binary is there every time
-  service->RegisterTorClientUpdater();
+  service->StartTor();
 
   return tor_profile;
 }
