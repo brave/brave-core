@@ -1090,8 +1090,7 @@ IN_PROC_BROWSER_TEST_F(
                         /*has_user_gesture=*/true);
 
   // Act & Assert
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderValueResolved).Times(0);
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
   mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns =
       mojom::OrderExtractionPatternsInfo::New();
   mojom_order_patterns->should_extract_id = true;
@@ -1135,8 +1134,7 @@ IN_PROC_BROWSER_TEST_F(
 
   // Act & Assert: the reload bumped the request ID, so the first page's
   // stale callback resolving late must be discarded, not acted on.
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderValueResolved).Times(0);
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
   mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns =
       mojom::OrderExtractionPatternsInfo::New();
   mojom_order_patterns->should_extract_id = true;
@@ -1234,8 +1232,7 @@ IN_PROC_BROWSER_TEST_F(
   ASSERT_TRUE(first_page_callback);
 
   // Act & Assert
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderValueResolved).Times(0);
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .Times(::testing::AnyNumber());
 
@@ -1327,12 +1324,16 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
             mojom_order_patterns->should_extract_value = true;
             std::move(callback).Run(std::move(mojom_order_patterns));
           }));
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
   EXPECT_CALL(
       GetAdsServiceMock(),
-      NotifyOrderValueResolved(
+      NotifyOrderExtractionHasResolved(
           TabId(),
           RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/false,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/true,
           /*value=*/std::optional<std::string>(std::nullopt),
           /*currency=*/std::optional<std::string>(std::nullopt)))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
@@ -1374,10 +1375,16 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
           std::move(second_mojom_order_patterns)));
   EXPECT_CALL(
       GetAdsServiceMock(),
-      NotifyOrderIdResolved(
+      NotifyOrderExtractionHasResolved(
           TabId(),
           RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
-          /*id=*/std::optional<std::string>("Welcome to Your Adventure")))
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>("Welcome to Your Adventure"),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
@@ -1407,15 +1414,14 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
   // Act & Assert
   EXPECT_CALL(
       GetAdsServiceMock(),
-      NotifyOrderIdResolved(
+      NotifyOrderExtractionHasResolved(
           TabId(),
           RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
-          /*id=*/std::optional<std::string>(std::nullopt)));
-  EXPECT_CALL(
-      GetAdsServiceMock(),
-      NotifyOrderValueResolved(
-          TabId(),
-          RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/true,
           /*value=*/std::optional<std::string>(std::nullopt),
           /*currency=*/std::optional<std::string>(std::nullopt)))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
@@ -1462,15 +1468,14 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
           }));
   EXPECT_CALL(
       GetAdsServiceMock(),
-      NotifyOrderIdResolved(
+      NotifyOrderExtractionHasResolved(
           TabId(),
           RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
-          /*id=*/std::optional<std::string>("Welcome to Your Adventure")));
-  EXPECT_CALL(
-      GetAdsServiceMock(),
-      NotifyOrderValueResolved(
-          TabId(),
-          RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>("Welcome to Your Adventure"),
+          /*value_requested=*/true,
           /*value=*/std::optional<std::string>(std::nullopt),
           /*currency=*/std::optional<std::string>(std::nullopt)))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));

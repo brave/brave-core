@@ -263,7 +263,8 @@ void AdsImpl::MaybeGetOrderPatterns(
              mojom::OrderIdExtractionPatternsInfoPtr id_extraction_patterns,
              bool should_extract_value,
              mojom::OrderValueExtractionPatternsInfoPtr
-                 value_extraction_patterns) {
+                 value_extraction_patterns,
+             std::vector<std::string> campaign_ids) {
             mojom::OrderExtractionPatternsInfoPtr order_extraction_patterns =
                 mojom::OrderExtractionPatternsInfo::New();
             order_extraction_patterns->id = std::move(id_extraction_patterns);
@@ -272,6 +273,10 @@ void AdsImpl::MaybeGetOrderPatterns(
                 std::move(value_extraction_patterns);
             order_extraction_patterns->should_extract_value =
                 should_extract_value;
+            order_extraction_patterns->id_extraction_campaign_ids =
+                campaign_ids;
+            order_extraction_patterns->value_extraction_campaign_ids =
+                std::move(campaign_ids);
             std::move(callback).Run(std::move(order_extraction_patterns));
           },
           std::move(callback)));

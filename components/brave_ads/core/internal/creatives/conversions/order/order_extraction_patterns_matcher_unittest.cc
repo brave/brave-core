@@ -170,8 +170,10 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
       ad_events,
       /*url=*/GURL("https://brave.com/order"));
 
-  // Assert: the ID-only campaign matched as checkout, so only checkout's
-  // ID selectors apply, not thank you's from the value-only campaign.
+  // Assert
+
+  // The ID-only campaign matched as checkout, so only checkout should
+  // contribute ID selectors, never thank you from the value-only campaign.
   EXPECT_EQ((base::flat_set<OrderExtractionPageType>{
                 OrderExtractionPageType::kCheckout}),
             order_extraction.matched_id_page_types);
@@ -275,8 +277,10 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
        DoesNotRequestOrderExtractionForNonCryptographicUrl) {
-  // Arrange: extraction is never attempted for a non-HTTPS page, so a
-  // conversion must not be left waiting on extraction that never occurs.
+  // Arrange
+
+  // Extraction is never attempted for a non-HTTPS page, so a conversion
+  // must not be left waiting on extraction that will never occur.
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
       /*thank_you_url_pattern=*/"http://brave.com/thank-you",

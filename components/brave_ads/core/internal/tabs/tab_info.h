@@ -7,8 +7,10 @@
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_TABS_TAB_INFO_H_
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
+#include "base/containers/flat_map.h"
 #include "brave/components/brave_ads/core/internal/tabs/extracted_order_info.h"
 #include "url/gurl.h"
 
@@ -36,7 +38,14 @@ struct TabInfo final {
   std::vector<GURL> redirect_chain;
   bool is_playing_media = false;
 
-  ExtractedOrderInfo extracted_order;
+  // Each campaign's own extracted order, so a purchase for one campaign
+  // never inherits or leaks details tied to another. A campaign's own entry
+  // is cleared only once that campaign's conversion succeeds; an abandoned
+  // purchase that never converts is not actively cleaned up, it is left
+  // until that campaign's next real extraction overwrites it, or a domain
+  // change or tab close clears it.
+  base::flat_map</*campaign_id*/ std::string, ExtractedOrderInfo>
+      extracted_orders_by_campaign_id;
 };
 
 }  // namespace brave_ads

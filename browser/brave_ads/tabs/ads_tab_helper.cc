@@ -421,12 +421,17 @@ void AdsTabHelper::MaybeGetOrderPatternsCallback(
 
   order_fetcher_->FetchOrder(
       *mojom_order_extraction_patterns,
-      base::BindOnce(&AdsTabHelper::FetchOrderCallback,
-                     weak_factory_.GetWeakPtr(), order_extraction_url));
+      base::BindOnce(
+          &AdsTabHelper::FetchOrderCallback, weak_factory_.GetWeakPtr(),
+          order_extraction_url,
+          mojom_order_extraction_patterns->id_extraction_campaign_ids,
+          mojom_order_extraction_patterns->value_extraction_campaign_ids));
 }
 
 void AdsTabHelper::FetchOrderCallback(
     const GURL& order_extraction_url,
+    std::vector<std::string> id_extraction_campaign_ids,
+    std::vector<std::string> value_extraction_campaign_ids,
     bool should_extract_id,
     bool should_extract_value,
     mojom::ExtractedOrderInfoPtr mojom_extracted_order) {
@@ -477,18 +482,12 @@ void AdsTabHelper::FetchOrderCallback(
     return;
   }
 
-  if (should_extract_id) {
-    ads_service_->NotifyOrderIdResolved(/*tab_id=*/session_id_.id(),
-                                        order_extraction_url,
-                                        std::move(extracted_order_id_));
-  }
-
-  if (should_extract_value) {
-    ads_service_->NotifyOrderValueResolved(
-        /*tab_id=*/session_id_.id(), order_extraction_url,
-        std::move(extracted_order_value_),
-        std::move(extracted_order_currency_));
-  }
+  ads_service_->NotifyOrderExtractionHasResolved(
+      /*tab_id=*/session_id_.id(), order_extraction_url,
+      std::move(id_extraction_campaign_ids),
+      std::move(value_extraction_campaign_ids), should_extract_id,
+      std::move(extracted_order_id_), should_extract_value,
+      std::move(extracted_order_value_), std::move(extracted_order_currency_));
 
   // Cleared now that this page's order has been reported, so the next
   // extraction attempt starts from a clean slate.

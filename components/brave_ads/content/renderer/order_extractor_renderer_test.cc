@@ -878,12 +878,16 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
   base::test::TestFuture<void> disconnect_future;
   remote.set_disconnect_handler(disconnect_future.GetCallback());
 
-  // Act: a same-process navigation installs a new document in the same
+  // Act
+
+  // A same-process navigation installs a new document in the same
   // `RenderFrame`, without destroying `OrderExtractor` itself.
   LoadHTML(R"HTML(<span>Order Number: XYZ999999</span>)HTML");
 
-  // Assert: the receiver bound to the page just left must be closed, so a
-  // reply already in flight for it can never be attributed to this new page.
+  // Assert
+
+  // The receiver bound to the page just left must be closed, so a reply
+  // already in flight for it can never be attributed to this new page.
   ASSERT_TRUE(disconnect_future.Wait());
   EXPECT_FALSE(remote.is_connected());
 }

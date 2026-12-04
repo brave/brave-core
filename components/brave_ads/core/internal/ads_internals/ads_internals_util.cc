@@ -14,6 +14,7 @@
 
 #include "base/barrier_closure.h"
 #include "base/containers/flat_set.h"
+#include "base/containers/map_util.h"
 #include "base/functional/bind.h"
 #include "base/time/time.h"
 #include "base/types/optional_ref.h"
@@ -102,29 +103,48 @@ void SetExtractedOrderField(
     std::string_view key,
     base::optional_ref<const std::string> extracted_value,
     bool should_extract) {
-  if (extracted_value) {
-    dict.Set(key, *extracted_value);
-  } else if (should_extract) {
-    dict.Set(key, "");
+  if (!should_extract) {
+    // Omitted even when a value is still cached from before this campaign
+    // stopped requesting the field, so the panel never implies it's live.
+    return;
   }
+
+  dict.Set(key, extracted_value ? *extracted_value : "");
 }
 
-// Shows which campaign asked for which field, rather than only the
-// aggregate outcome, which could not say why a field was requested.
+// Shows which campaign asked for which field, and that campaign's own
+// extracted order, rather than one combined outcome for the whole tab.
 base::ListValue BuildMatchingCampaignConversions(
     const std::vector<MatchingCampaignConversionInfo>&
-        matching_campaign_conversions) {
+        matching_campaign_conversions,
+    const base::flat_map<std::string, ExtractedOrderInfo>&
+        extracted_orders_by_campaign_id) {
   base::ListValue list;
   list.reserve(matching_campaign_conversions.size());
 
   for (const auto& matching_campaign_conversion :
        matching_campaign_conversions) {
-    list.Append(
+    base::DictValue dict =
         base::DictValue()
             .Set("Campaign ID", matching_campaign_conversion.campaign_id)
             .Set("Order ID", matching_campaign_conversion.should_extract_id)
             .Set("Order Value",
-                 matching_campaign_conversion.should_extract_value));
+                 matching_campaign_conversion.should_extract_value);
+
+    if (const auto* const extracted_order =
+            base::FindOrNull(extracted_orders_by_campaign_id,
+                             matching_campaign_conversion.campaign_id)) {
+      SetExtractedOrderField(dict, "Extracted Order ID", extracted_order->id,
+                             matching_campaign_conversion.should_extract_id);
+      SetExtractedOrderField(dict, "Extracted Order Value",
+                             extracted_order->value,
+                             matching_campaign_conversion.should_extract_value);
+      SetExtractedOrderField(dict, "Extracted Order Currency",
+                             extracted_order->currency,
+                             matching_campaign_conversion.should_extract_value);
+    }
+
+    list.Append(std::move(dict));
   }
 
   return list;
@@ -151,15 +171,10 @@ base::ListValue BuildOrderExtractions(
             .Set("URL", tab.redirect_chain.empty()
                             ? ""
                             : tab.redirect_chain.back().spec());
-    SetExtractedOrderField(dict, "Order ID", tab.extracted_order.id,
-                           order_extraction.should_extract_id);
-    SetExtractedOrderField(dict, "Order Value", tab.extracted_order.value,
-                           order_extraction.should_extract_value);
-    SetExtractedOrderField(dict, "Order Currency", tab.extracted_order.currency,
-                           order_extraction.should_extract_value);
     dict.Set("Matching Campaigns",
              BuildMatchingCampaignConversions(
-                 order_extraction.matching_campaign_conversions));
+                 order_extraction.matching_campaign_conversions,
+                 tab.extracted_orders_by_campaign_id));
     list.Append(std::move(dict));
   }
 

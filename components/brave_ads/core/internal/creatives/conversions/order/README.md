@@ -33,9 +33,11 @@ matching as checkout can't pull in a selector meant for a value-only
 campaign matching the same page as thank you.
 
 `should_extract_id`/`should_extract_value` both false, or no match, means no
-DOM walk happens at all
-(`Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback` and
-`Conversions::MaybeGetOrderPatternsForAdEventsCallback` short-circuit).
+DOM walk happens at all.
+`Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback` and
+`Conversions::MaybeGetOrderPatternsForAdEventsCallback` short-circuit before
+patterns are even sent, and `AdsTabHelper::MaybeGetOrderPatternsCallback`
+returns early too, so no renderer round trip happens either way.
 
 ## Where does the configuration come from?
 
@@ -170,12 +172,21 @@ same-site enforcement for `checkout_url_pattern`/`thank_you_url_pattern` is.
 
 ## What happens to the result?
 
-A validated ID/value/currency is cached on the tab
-(`TabInfo::extracted_order`, `AdsTabHelper::FetchOrderCallback` →
-`AdsService::NotifyOrderIdResolved`/`NotifyOrderValueResolved`). It's keyed
-implicitly to the tab's current domain: `TabManager` clears it whenever the
-tab navigates to a different domain or closes
-(`tabs/tab_util.h`'s `IsSameDomain`/`HasExtractedOrder`/
+A validated ID/value/currency is cached on the tab, keyed by campaign ID
+(`TabInfo::extracted_orders_by_campaign_id`, `AdsTabHelper::FetchOrderCallback`
+→ `AdsService::NotifyOrderExtractionHasResolved` →
+`TabManager::OnNotifyOrderExtractionHasResolved`). Each resolved field is
+written only into the slots of the campaigns that asked for that field
+(`id_extraction_campaign_ids`/`value_extraction_campaign_ids`), so an order
+extracted for one campaign can never attach to a different, unrelated
+campaign matching the same tab.
+
+The cache is keyed implicitly to the tab's current domain: `TabManager`
+clears every campaign's slot whenever the tab navigates to a different
+domain or closes (`tabs/tab_util.h`'s `IsSameDomainOrHost`/
 `ShouldClearExtractedOrder`), and clears it only *after* notifying
 observers of the navigation, so a conversion flushed by that same
 navigation still sees the order that was there before the domain changed.
+`Conversions::Convert` only attaches a cached field to a converting ad
+event if that event's own campaign has a slot in the cache, and only the
+field that campaign's conversion setting actually asked for.

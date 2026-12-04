@@ -9,12 +9,14 @@ When launching campaigns, advertisers select specific actions. When a user trigg
 
 ## Architecture
 
-This diagram shows how a page visit becomes an attributed conversion, including reading the order ID and order value from the checkout or thank you page when a campaign's own conversion settings ask for it.
+This diagram shows how a page visit becomes an attributed conversion,
+including reading the order ID and order value from the checkout or thank
+you page when a campaign's own conversion settings ask for it.
 
 `CampaignConversionInfo`, `AdEventInfo`, the confirmation queue, and the
-last successfully validated conversion patterns are persisted and survive
-a browser restart. The `TabInfo` order ID/value cache below is in-memory
-only and does not survive a browser restart or tab close, but that is not data
+last successfully validated conversion patterns are persisted and survive a
+browser restart. The `TabInfo` order ID/value cache below is in-memory only
+and does not survive a browser restart or tab close, but that is not data
 loss, since revisiting a matching page before converting re-extracts it,
 including when a restored tab reopens the same page on browser launch.
 
@@ -23,6 +25,12 @@ in-memory, unpersisted cache until that tab's order ID/value resolves. If
 the tab navigates away or closes first, the held-back conversion still
 reports, but with whatever order data resolved by then, since extraction
 for the page it was waiting on can never resolve afterward.
+
+The cache also remembers which campaigns requested the extraction it holds,
+so a conversion only attaches a cached field when its own campaign is one
+of them and actually asked for that field. A later extraction request from
+a non-overlapping set of campaigns clears the cache first, since that is a
+different purchase on the same tab, not a refinement of this one.
 
 A solid arrow is a direct dependency or control flow step. A dashed arrow
 is a secondary, asynchronous, or optional relationship, such as config
@@ -46,6 +54,7 @@ flowchart TB
   subgraph Browser["browser/brave_ads/"]
     TabHelper["AdsTabHelper"]
     CreditCardObserver["CreditCardFieldFocusObserver"]
+    TagCampaigns["Tag the cache with the requesting campaign IDs"]
   end
 
   subgraph ConversionsCore["core/internal/user_engagement/conversions/"]
@@ -53,10 +62,12 @@ flowchart TB
     UrlPatternMatch{"Does the page's URL match a campaign's thank you URL pattern?"}
     Matched{"Matched ad event within the observation window?"}
     RecordAdEvent["Record the conversion ad event"]
-    BuildConversion["Build the ConversionInfo, attaching the cached order ID/value"]
+    BuildConversion["Build the ConversionInfo, attaching whichever cached order fields passed the gates"]
     NoMatch(["Not a conversion"])
     Pending{"Order extraction still pending for this tab?"}
     DeferredCache["Deferred conversions (in-memory, not persisted)"]
+    CampaignGate{"Is the converting ad event's campaign tagged on the cache?"}
+    FieldGate{"Did this campaign ask for this field?"}
   end
 
   subgraph OrderExtractionGroup["core/internal/creatives/conversions/order/"]
@@ -109,14 +120,16 @@ flowchart TB
   CampaignMatch -->|Yes| ExtractIdGate
   CampaignMatch -->|Yes| ExtractValueGate
   ExtractIdGate -->|No| NoId
-  ExtractIdGate -->|Yes| Fetcher
+  ExtractIdGate -->|Yes| TagCampaigns
   ExtractValueGate -->|No| NoValue
-  ExtractValueGate -->|Yes| Fetcher
+  ExtractValueGate -->|Yes| TagCampaigns
+  TagCampaigns -.-> TabManagerNode
+  TabManagerNode -.-> TabInfoCache
+  TagCampaigns --> Fetcher
   Schema -.-> Fetcher
   Fetcher <--> Extractor
   Fetcher --> TabHelper
   TabHelper --> TabManagerNode
-  TabManagerNode -.-> TabInfoCache
 
   %% Conversion recording, on the tab's own navigation notification,
   %% independent of the extraction gate above.
@@ -130,7 +143,11 @@ flowchart TB
   Pending -->|No| RecordAdEvent
   Pending -->|Yes| DeferredCache
   RecordAdEvent --> BuildConversion
-  TabInfoCache --> BuildConversion
+  TabInfoCache --> CampaignGate
+  CampaignGate -->|No| BuildConversion
+  CampaignGate -->|Yes| FieldGate
+  FieldGate -->|No| BuildConversion
+  FieldGate -->|Yes| BuildConversion
   BuildConversion --> AdHandlerNode
   DeferredCache --> RecordAdEvent
   TabManagerNode -.-> DeferredCache

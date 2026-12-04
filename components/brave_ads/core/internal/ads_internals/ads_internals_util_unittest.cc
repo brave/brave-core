@@ -7,6 +7,7 @@
 
 #include <optional>
 
+#include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/time/time.h"
@@ -36,6 +37,7 @@
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_event_info.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_events_database_table.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/test/ad_event_test_util.h"
+#include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversions_feature.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 #include "brave/components/brave_ads/core/public/ad_units/ad_info.h"
 #include "url/gurl.h"
@@ -43,6 +45,27 @@
 // pnpm test brave_unit_tests --filter=BraveAdsAdsInternalsUtil*
 
 namespace brave_ads {
+
+namespace {
+
+// Order extraction requires at least one requested field.
+CampaignConversionInfo BuildAndSaveCampaignConversionRequiringOrderExtraction(
+    const std::string& campaign_id,
+    const std::string& thank_you_url_pattern,
+    base::TimeDelta observation_window,
+    bool should_extract_id,
+    bool should_extract_value) {
+  CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
+      campaign_id, thank_you_url_pattern, observation_window);
+  campaign_conversion.should_extract_id = should_extract_id;
+  campaign_conversion.should_extract_value = should_extract_value;
+
+  database::SaveCampaignConversions({campaign_conversion});
+
+  return campaign_conversion;
+}
+
+}  // namespace
 
 class BraveAdsAdsInternalsUtilTest : public test::TestBase {};
 
@@ -79,14 +102,33 @@ TEST_F(BraveAdsAdsInternalsUtilTest,
 TEST_F(BraveAdsAdsInternalsUtilTest,
        BuildAdsInternalsContainsOrderExtractionJsonKeys) {
   // Arrange
+
+  // Caps further campaign conversions, so the recorded click is held for
+  // order extraction rather than converting, with no confirmation token.
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndEnableFeatureWithParameters(
+      kConversionsFeature, {{"campaign_conversion_cap", "1"}});
+
+  BuildAndSaveCampaignConversionRequiringOrderExtraction(
+      /*campaign_id=*/"campaign-id",
+      /*thank_you_url_pattern=*/"https://www.brave.com/*",
+      /*observation_window=*/base::Days(7), /*should_extract_id=*/true,
+      /*should_extract_value=*/true);
+
+  AdInfo ad =
+      test::BuildAd(mojom::AdType::kNotificationAd, /*use_random_uuids=*/false);
+  ad.campaign_id = "campaign-id";
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kConversion);
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kClicked);
+
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://www.brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  ads_client_notifier_.NotifyOrderIdResolved(
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://www.brave.com"),
-      /*id=*/"336121537");
-  ads_client_notifier_.NotifyOrderValueResolved(
-      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://www.brave.com"),
+      /*id_extraction_campaign_ids=*/{"campaign-id"},
+      /*value_extraction_campaign_ids=*/{"campaign-id"},
+      /*id_requested=*/true, /*id=*/"336121537", /*value_requested=*/true,
       /*value=*/"4.98", /*currency=*/"EUR");
 
   // Act
@@ -98,18 +140,138 @@ TEST_F(BraveAdsAdsInternalsUtilTest,
   ASSERT_TRUE(internals);
   const base::ListValue* const order_extractions =
       internals->FindList("orderExtractions");
-  ASSERT_TRUE(order_extractions);
-  ASSERT_EQ(1u, order_extractions->size());
-  const base::DictValue* const order_extraction =
-      (*order_extractions)[0].GetIfDict();
-  ASSERT_TRUE(order_extraction);
-  EXPECT_THAT(*order_extraction,
-              base::test::DictionaryHasValues(base::test::ParseJsonDict(R"JSON(
+  EXPECT_THAT(order_extractions,
+              ::testing::Pointee(::testing::ElementsAre(base::test::IsJson(
+                  R"JSON(
                   {
-                    "Order ID": "336121537",
-                    "Order Value": "4.98",
-                    "Order Currency": "EUR"
-                  })JSON")));
+                    "Tab ID": 1,
+                    "URL": "https://www.brave.com/",
+                    "Matching Campaigns": [{
+                      "Campaign ID": "campaign-id",
+                      "Order ID": true,
+                      "Order Value": true,
+                      "Extracted Order ID": "336121537",
+                      "Extracted Order Value": "4.98",
+                      "Extracted Order Currency": "EUR"
+                    }]
+                  })JSON"))));
+}
+
+TEST_F(BraveAdsAdsInternalsUtilTest,
+       BuildAdsInternalsContainsMatchingCampaignsForOrderExtraction) {
+  // Arrange
+
+  // Caps further campaign conversions, so the recorded click is held for
+  // order extraction rather than converting, with no confirmation token.
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndEnableFeatureWithParameters(
+      kConversionsFeature, {{"campaign_conversion_cap", "1"}});
+
+  BuildAndSaveCampaignConversionRequiringOrderExtraction(
+      /*campaign_id=*/"campaign-id",
+      /*thank_you_url_pattern=*/"https://www.brave.com/*",
+      /*observation_window=*/base::Days(7), /*should_extract_id=*/true,
+      /*should_extract_value=*/false);
+
+  AdInfo ad =
+      test::BuildAd(mojom::AdType::kNotificationAd, /*use_random_uuids=*/false);
+  ad.campaign_id = "campaign-id";
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kConversion);
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kClicked);
+
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://www.brave.com/thanks")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1,
+      /*extracted_for_url=*/GURL("https://www.brave.com/thanks"),
+      /*id_extraction_campaign_ids=*/{"campaign-id"},
+      /*value_extraction_campaign_ids=*/{},
+      /*id_requested=*/true, /*id=*/std::nullopt, /*value_requested=*/false,
+      /*value=*/std::nullopt, /*currency=*/std::nullopt);
+
+  // Act
+  base::test::TestFuture<std::optional<base::DictValue>> test_future;
+  BuildAdsInternals(test_future.GetCallback());
+  const auto& internals = test_future.Get();
+
+  // Assert
+  ASSERT_TRUE(internals);
+  const base::ListValue* const order_extractions =
+      internals->FindList("orderExtractions");
+  EXPECT_THAT(order_extractions,
+              ::testing::Pointee(::testing::ElementsAre(base::test::IsJson(
+                  R"JSON(
+                  {
+                    "Tab ID": 1,
+                    "URL": "https://www.brave.com/thanks",
+                    "Matching Campaigns": [{
+                      "Campaign ID": "campaign-id",
+                      "Order ID": true,
+                      "Order Value": false,
+                      "Extracted Order ID": ""
+                    }]
+                  })JSON"))));
+}
+
+TEST_F(BraveAdsAdsInternalsUtilTest,
+       BuildAdsInternalsOmitsMatchingCampaignsForNonMatchingPage) {
+  // Arrange
+
+  // Caps further campaign conversions, so the recorded click is held for
+  // order extraction rather than converting, with no confirmation token.
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndEnableFeatureWithParameters(
+      kConversionsFeature, {{"campaign_conversion_cap", "1"}});
+
+  BuildAndSaveCampaignConversionRequiringOrderExtraction(
+      /*campaign_id=*/"campaign-id",
+      /*thank_you_url_pattern=*/"https://www.brave.com/thank-you",
+      /*observation_window=*/base::Days(7), /*should_extract_id=*/true,
+      /*should_extract_value=*/false);
+
+  AdInfo ad =
+      test::BuildAd(mojom::AdType::kNotificationAd, /*use_random_uuids=*/false);
+  ad.campaign_id = "campaign-id";
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kConversion);
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kClicked);
+
+  // An earlier page left a concluded extraction attempt behind, so the tab
+  // is still tracked after moving to a page matching no campaign.
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1,
+      /*redirect_chain=*/{GURL("https://www.brave.com/thank-you")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1,
+      /*extracted_for_url=*/GURL("https://www.brave.com/thank-you"),
+      /*id_extraction_campaign_ids=*/{"campaign-id"},
+      /*value_extraction_campaign_ids=*/{},
+      /*id_requested=*/true, /*id=*/std::nullopt, /*value_requested=*/false,
+      /*value=*/std::nullopt, /*currency=*/std::nullopt);
+
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1,
+      /*redirect_chain=*/{GURL("https://www.brave.com/unrelated")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // Act
+  base::test::TestFuture<std::optional<base::DictValue>> test_future;
+  BuildAdsInternals(test_future.GetCallback());
+  const auto& internals = test_future.Get();
+
+  // Assert
+  ASSERT_TRUE(internals);
+  const base::ListValue* const order_extractions =
+      internals->FindList("orderExtractions");
+  EXPECT_THAT(order_extractions,
+              ::testing::Pointee(::testing::ElementsAre(base::test::IsJson(
+                  R"JSON(
+                  {
+                    "Tab ID": 1,
+                    "URL": "https://www.brave.com/unrelated",
+                    "Matching Campaigns": []
+                  })JSON"))));
 }
 
 TEST_F(BraveAdsAdsInternalsUtilTest, BuildAdsInternalsContainsAdEventJsonKeys) {
@@ -237,6 +399,71 @@ TEST_F(BraveAdsAdsInternalsUtilTest, BuildAdsInternalsContainsTransactions) {
   EXPECT_EQ(1u, transactions->size());
 }
 
+TEST_F(BraveAdsAdsInternalsUtilTest,
+       BuildAdsInternalsOmitsFieldCachedBeforeCampaignStoppedRequestingIt) {
+  // Arrange
+
+  // Caps further campaign conversions, so the recorded click is held for
+  // order extraction rather than converting, with no confirmation token.
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndEnableFeatureWithParameters(
+      kConversionsFeature, {{"campaign_conversion_cap", "1"}});
+
+  // Only the order ID is requested now, as if the campaign conversion's
+  // own config had been updated to drop the order value field.
+  BuildAndSaveCampaignConversionRequiringOrderExtraction(
+      /*campaign_id=*/"campaign-id",
+      /*thank_you_url_pattern=*/"https://www.brave.com/*",
+      /*observation_window=*/base::Days(7), /*should_extract_id=*/true,
+      /*should_extract_value=*/false);
+
+  AdInfo ad =
+      test::BuildAd(mojom::AdType::kNotificationAd, /*use_random_uuids=*/false);
+  ad.campaign_id = "campaign-id";
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kConversion);
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kClicked);
+
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://www.brave.com/thanks")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // The order value was resolved and cached while the campaign still
+  // requested it, before its own config dropped that request.
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1,
+      /*extracted_for_url=*/GURL("https://www.brave.com/thanks"),
+      /*id_extraction_campaign_ids=*/{"campaign-id"},
+      /*value_extraction_campaign_ids=*/{"campaign-id"},
+      /*id_requested=*/true, /*id=*/"336121537", /*value_requested=*/true,
+      /*value=*/"4.98", /*currency=*/"EUR");
+
+  // Act
+  base::test::TestFuture<std::optional<base::DictValue>> test_future;
+  BuildAdsInternals(test_future.GetCallback());
+  const auto& internals = test_future.Get();
+
+  // Assert
+  ASSERT_TRUE(internals);
+  const base::ListValue* const order_extractions =
+      internals->FindList("orderExtractions");
+
+  // The still-cached order value and currency must not display as if the
+  // campaign were still requesting them.
+  EXPECT_THAT(order_extractions,
+              ::testing::Pointee(::testing::ElementsAre(base::test::IsJson(
+                  R"JSON(
+                  {
+                    "Tab ID": 1,
+                    "URL": "https://www.brave.com/thanks",
+                    "Matching Campaigns": [{
+                      "Campaign ID": "campaign-id",
+                      "Order ID": true,
+                      "Order Value": false,
+                      "Extracted Order ID": "336121537"
+                    }]
+                  })JSON"))));
+}
+
 TEST_F(
     BraveAdsAdsInternalsUtilTest,
     BuildAdsInternalsLabelsCheckoutPageFieldAsNotFoundRatherThanNotRequested) {
@@ -265,8 +492,12 @@ TEST_F(
 
   // Only the order value has resolved so far, which is also what puts this
   // tab into the extracted-orders list at all.
-  ads_client_notifier_.NotifyOrderValueResolved(
-      /*tab_id=*/1, checkout_url, /*value=*/"4.98", /*currency=*/"USD");
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/checkout_url,
+      /*id_extraction_campaign_ids=*/{"campaign-id"},
+      /*value_extraction_campaign_ids=*/{"campaign-id"},
+      /*id_requested=*/true, /*id=*/std::nullopt, /*value_requested=*/true,
+      /*value=*/"4.98", /*currency=*/"USD");
 
   // Act
   base::test::TestFuture<std::optional<base::DictValue>> test_future;
@@ -277,19 +508,24 @@ TEST_F(
   ASSERT_TRUE(internals);
   const base::ListValue* const order_extractions =
       internals->FindList("orderExtractions");
-  ASSERT_TRUE(order_extractions);
-  ASSERT_EQ(1u, order_extractions->size());
-  const base::DictValue* const order_extraction =
-      (*order_extractions)[0].GetIfDict();
-  ASSERT_TRUE(order_extraction);
 
   // Requested but not yet found, not "not requested", even though this page
   // only matches the campaign's checkout pattern, not its thank-you one.
-  const std::string* const order_id = order_extraction->FindString("Order ID");
-  ASSERT_TRUE(order_id);
-  EXPECT_TRUE(order_id->empty());
-
-  EXPECT_EQ("4.98", *order_extraction->FindString("Order Value"));
+  EXPECT_THAT(order_extractions,
+              ::testing::Pointee(::testing::ElementsAre(base::test::IsJson(
+                  R"JSON(
+                  {
+                    "Tab ID": 1,
+                    "URL": "https://brave.com/checkout",
+                    "Matching Campaigns": [{
+                      "Campaign ID": "campaign-id",
+                      "Order ID": true,
+                      "Order Value": true,
+                      "Extracted Order ID": "",
+                      "Extracted Order Value": "4.98",
+                      "Extracted Order Currency": "USD"
+                    }]
+                  })JSON"))));
 }
 
 TEST_F(BraveAdsAdsInternalsUtilTest,

@@ -6,6 +6,8 @@
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager.h"
 
 #include "base/check.h"
+#include "base/containers/flat_set.h"
+#include "base/containers/map_util.h"
 #include "base/containers/span.h"
 #include "base/hash/hash.h"
 #include "brave/components/brave_ads/core/internal/ads_client/ads_client_util.h"
@@ -70,7 +72,7 @@ std::vector<TabInfo> TabManager::GetOrderExtractions() const {
   std::vector<TabInfo> order_extractions;
 
   for (const auto& [tab_id, tab] : tabs_) {
-    if (HasExtractedOrder(tab)) {
+    if (HasOrderExtractionActivity(tab)) {
       order_extractions.push_back(tab);
     }
   }
@@ -98,6 +100,12 @@ TabInfo& TabManager::GetOrCreateForId(int32_t tab_id) {
 void TabManager::RemoveForId(int32_t tab_id) {
   tabs_.erase(tab_id);
 
+  // Safe to erase: a future extraction for a reused `tab_id` (a discard
+  // reuses it; see `AdsTabHelper::OnDiscardContents`) draws a fresh
+  // sequence number from `next_extracted_order_sequence_number_`, never
+  // one already captured by a pending callback.
+  extracted_order_sequence_number_by_campaign_id_by_tab_id_.erase(tab_id);
+
   if (tabs_.empty()) {
     BLOG(2, "There are no tabs");
 
@@ -110,6 +118,11 @@ void TabManager::RemoveForId(int32_t tab_id) {
     // If the removed tab was the visible one, clear the visible tab id.
     visible_tab_id_.reset();
   }
+}
+
+void TabManager::ClearExtractedOrdersForTab(TabInfo& tab) {
+  tab.extracted_orders_by_campaign_id.clear();
+  extracted_order_sequence_number_by_campaign_id_by_tab_id_.erase(tab.id);
 }
 
 void TabManager::NotifyDidOpenNewTab(const TabInfo& tab) {
@@ -132,11 +145,11 @@ void TabManager::NotifyTabDidChange(const TabInfo& tab) {
   observers_.Notify(&TabManagerObserver::OnTabDidChange, tab);
 }
 
-void TabManager::NotifyTabExtractedOrder(
-    const TabInfo& tab,
-    ExtractedOrderFieldType extracted_order_field_type) {
-  observers_.Notify(&TabManagerObserver::OnTabExtractedOrder, tab,
-                    extracted_order_field_type);
+void TabManager::NotifyTabExtractedOrder(const TabInfo& tab,
+                                         bool id_requested,
+                                         bool value_requested) {
+  observers_.Notify(&TabManagerObserver::OnTabExtractedOrder, tab, id_requested,
+                    value_requested);
 }
 
 void TabManager::NotifyTextContentDidChange(
@@ -221,7 +234,7 @@ void TabManager::OnNotifyTabDidChange(int32_t tab_id,
   // Applied only after observers are notified, so a conversion deferred for
   // the page just left can still see its own extracted order.
   const bool should_clear_extracted_order =
-      ShouldClearExtractedOrder(does_exist, tab, redirect_chain);
+      ShouldClearExtractedOrder(tab, redirect_chain);
 
   // Update the tab.
   tab.is_visible = is_visible;
@@ -239,7 +252,7 @@ void TabManager::OnNotifyTabDidChange(int32_t tab_id,
 
   if (is_restoring) {
     if (should_clear_extracted_order) {
-      tab.extracted_order = ExtractedOrderInfo();
+      ClearExtractedOrdersForTab(tab);
     }
     return BLOG(2, "Restored " << (is_visible ? "focused" : "occluded")
                                << " tab with id " << tab_id);
@@ -263,7 +276,7 @@ void TabManager::OnNotifyTabDidChange(int32_t tab_id,
   }
 
   if (should_clear_extracted_order) {
-    tab.extracted_order = ExtractedOrderInfo();
+    ClearExtractedOrdersForTab(tab);
   }
 }
 
@@ -298,50 +311,115 @@ void TabManager::OnNotifyOrderExtractionWillNotResolve(int32_t tab_id) {
   NotifyTabOrderExtractionWillNotResolve(tab_id);
 }
 
-void TabManager::OnNotifyOrderIdResolved(
+void TabManager::OnNotifyOrderExtractionHasResolved(
     int32_t tab_id,
     const GURL& extracted_for_url,
-    base::optional_ref<const std::string> id) {
-  if (!DoesExistForId(tab_id)) {
-    return;
-  }
-
-  TabInfo& tab = GetOrCreateForId(tab_id);
-  if (!IsSameDomain(tab, extracted_for_url)) {
-    return;
-  }
-
-  if (id) {
-    // Never downgrade a value an earlier page already found to unknown,
-    // since a later page may simply lack the matching selector.
-    tab.extracted_order.id = id.CopyAsOptional();
-  }
-
-  NotifyTabExtractedOrder(tab, ExtractedOrderFieldType::kId);
-}
-
-void TabManager::OnNotifyOrderValueResolved(
-    int32_t tab_id,
-    const GURL& extracted_for_url,
+    base::span<const std::string> id_extraction_campaign_ids,
+    base::span<const std::string> value_extraction_campaign_ids,
+    bool id_requested,
+    base::optional_ref<const std::string> id,
+    bool value_requested,
     base::optional_ref<const std::string> value,
     base::optional_ref<const std::string> currency) {
-  if (!DoesExistForId(tab_id)) {
+  TabInfo* const tab = base::FindOrNull(tabs_, tab_id);
+  if (!tab || !IsSameDomainOrHost(*tab, extracted_for_url)) {
     return;
   }
 
-  TabInfo& tab = GetOrCreateForId(tab_id);
-  if (!IsSameDomain(tab, extracted_for_url)) {
+  // Tracks which campaigns this call wrote to, so each is bumped once below.
+  base::flat_set<std::string> campaign_ids_to_bump;
+
+  // Each campaign keeps its own slot, gated by its own requested fields, so
+  // a newly matching campaign can never inherit another campaign's order.
+  //
+  // A missing `id`/`value` does not clear what's already resolved, since a
+  // later page in the flow may simply lack the matching selector. A
+  // concluded attempt still tags the campaign's slot even when it found
+  // nothing, so `HasOrderExtractionActivity` can tell extraction happened.
+  //
+  // Bumped only when the order ID or order value is actually written, not
+  // merely touched, so reading an unchanged slot still allows a later clear.
+  if (id_requested) {
+    for (const std::string& campaign_id : id_extraction_campaign_ids) {
+      const auto [iter, did_insert] =
+          tab->extracted_orders_by_campaign_id.try_emplace(campaign_id);
+      if (id) {
+        iter->second.id = id.CopyAsOptional();
+      }
+      if (did_insert || id) {
+        campaign_ids_to_bump.insert(campaign_id);
+      }
+    }
+  }
+  if (value_requested) {
+    for (const std::string& campaign_id : value_extraction_campaign_ids) {
+      const auto [iter, did_insert] =
+          tab->extracted_orders_by_campaign_id.try_emplace(campaign_id);
+      if (value) {
+        iter->second.value = value.CopyAsOptional();
+        iter->second.currency = currency.CopyAsOptional();
+      }
+      if (did_insert || value) {
+        campaign_ids_to_bump.insert(campaign_id);
+      }
+    }
+  }
+
+  // Each bumped campaign draws a fresh sequence number from a single
+  // ever-increasing counter, not an increment of its own prior number, so
+  // a number is never reissued even once an entry is erased and recreated.
+  base::flat_map<std::string, size_t>&
+      extracted_order_sequence_number_by_campaign_id =
+          extracted_order_sequence_number_by_campaign_id_by_tab_id_[tab_id];
+  for (const std::string& campaign_id : campaign_ids_to_bump) {
+    extracted_order_sequence_number_by_campaign_id[campaign_id] =
+        ++next_extracted_order_sequence_number_;
+  }
+
+  NotifyTabExtractedOrder(*tab, id_requested, value_requested);
+}
+
+std::optional<size_t>
+TabManager::MaybeGetExtractedOrderSequenceNumberForCampaign(
+    int32_t tab_id,
+    const std::string& campaign_id) const {
+  const auto* const extracted_order_sequence_number_by_campaign_id =
+      base::FindOrNull(
+          extracted_order_sequence_number_by_campaign_id_by_tab_id_, tab_id);
+  if (!extracted_order_sequence_number_by_campaign_id) {
+    return std::nullopt;
+  }
+
+  const size_t* const sequence_number = base::FindOrNull(
+      *extracted_order_sequence_number_by_campaign_id, campaign_id);
+  if (!sequence_number) {
+    return std::nullopt;
+  }
+
+  return *sequence_number;
+}
+
+void TabManager::ClearExtractedOrderForCampaignIfUnchanged(
+    int32_t tab_id,
+    const std::string& campaign_id,
+    size_t expected_sequence_number) {
+  if (MaybeGetExtractedOrderSequenceNumberForCampaign(tab_id, campaign_id) !=
+      expected_sequence_number) {
+    // Something has written to this campaign's cache entry since it was
+    // read, so clearing now could destroy a different purchase's details.
     return;
   }
 
-  if (value) {
-    // Never downgrade a value an earlier page already found to unknown,
-    // since a later page may simply lack the matching selector.
-    tab.extracted_order.value = value.CopyAsOptional();
-    tab.extracted_order.currency = currency.CopyAsOptional();
+  if (TabInfo* const tab = base::FindOrNull(tabs_, tab_id)) {
+    tab->extracted_orders_by_campaign_id.erase(campaign_id);
   }
 
-  NotifyTabExtractedOrder(tab, ExtractedOrderFieldType::kValue);
+  if (auto* const extracted_order_sequence_number_by_campaign_id =
+          base::FindOrNull(
+              extracted_order_sequence_number_by_campaign_id_by_tab_id_,
+              tab_id)) {
+    extracted_order_sequence_number_by_campaign_id->erase(campaign_id);
+  }
 }
 
 }  // namespace brave_ads

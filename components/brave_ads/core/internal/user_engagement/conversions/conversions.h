@@ -20,7 +20,6 @@
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_patterns_resource.h"
-#include "brave/components/brave_ads/core/internal/tabs/extracted_order_field_type.h"
 #include "brave/components/brave_ads/core/internal/tabs/extracted_order_info.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager_observer.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_event_info.h"
@@ -56,11 +55,13 @@ class Conversions final : public TabManagerObserver {
 
   // `should_extract_id`/`should_extract_value` are the campaign's own
   // request. Each patterns struct is empty unless its flag is true.
+  // `campaign_ids` are every campaign requesting extraction for this page.
   using MaybeGetOrderPatternsCallback = base::OnceCallback<void(
       bool should_extract_id,
       mojom::OrderIdExtractionPatternsInfoPtr id_extraction_patterns,
       bool should_extract_value,
-      mojom::OrderValueExtractionPatternsInfoPtr value_extraction_patterns)>;
+      mojom::OrderValueExtractionPatternsInfoPtr value_extraction_patterns,
+      std::vector<std::string> campaign_ids)>;
 
   // `detected_language` comes from Translate's page detection, supplied by
   // the caller; with no value, tries every language in schema order.
@@ -177,9 +178,9 @@ class Conversions final : public TabManagerObserver {
   // TabManagerObserver:
   void OnDidOpenNewTab(const TabInfo& tab) override;
   void OnTabDidChange(const TabInfo& tab) override;
-  void OnTabExtractedOrder(
-      const TabInfo& tab,
-      ExtractedOrderFieldType extracted_order_field_type) override;
+  void OnTabExtractedOrder(const TabInfo& tab,
+                           bool id_requested,
+                           bool value_requested) override;
   void OnDidCloseTab(int32_t tab_id) override;
   void OnTabOrderExtractionWillNotResolve(int32_t tab_id) override;
 

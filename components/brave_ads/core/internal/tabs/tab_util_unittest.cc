@@ -13,17 +13,17 @@
 
 namespace brave_ads {
 
-TEST(BraveAdsTabUtilTest, IsSameDomainForMatchingHost) {
+TEST(BraveAdsTabUtilTest, IsSameDomainOrHostForMatchingHost) {
   // Arrange
   const TabInfo tab(/*id=*/1, /*is_visible=*/true,
                     /*redirect_chain=*/{GURL("https://brave.com/checkout")},
                     /*is_playing_media=*/false);
 
   // Act & Assert
-  EXPECT_TRUE(IsSameDomain(tab, GURL("https://brave.com/thank-you")));
+  EXPECT_TRUE(IsSameDomainOrHost(tab, GURL("https://brave.com/thank-you")));
 }
 
-TEST(BraveAdsTabUtilTest, IsSameDomainForMatchingRegistrableDomain) {
+TEST(BraveAdsTabUtilTest, IsSameDomainOrHostForMatchingRegistrableDomain) {
   // Arrange
   const TabInfo tab(
       /*id=*/1, /*is_visible=*/true,
@@ -31,50 +31,60 @@ TEST(BraveAdsTabUtilTest, IsSameDomainForMatchingRegistrableDomain) {
       /*is_playing_media=*/false);
 
   // Act & Assert
-  EXPECT_TRUE(IsSameDomain(tab, GURL("https://brave.com/thank-you")));
+  EXPECT_TRUE(IsSameDomainOrHost(tab, GURL("https://brave.com/thank-you")));
 }
 
-TEST(BraveAdsTabUtilTest, DoesNotHaveSameDomainForDifferentDomain) {
+TEST(BraveAdsTabUtilTest, DoesNotHaveSameDomainOrHostForDifferentDomain) {
   // Arrange
   const TabInfo tab(/*id=*/1, /*is_visible=*/true,
                     /*redirect_chain=*/{GURL("https://brave.com/checkout")},
                     /*is_playing_media=*/false);
 
   // Act & Assert
-  EXPECT_FALSE(
-      IsSameDomain(tab, GURL("https://basicattentiontoken.org/thank-you")));
+  EXPECT_FALSE(IsSameDomainOrHost(
+      tab, GURL("https://basicattentiontoken.org/thank-you")));
 }
 
-TEST(BraveAdsTabUtilTest, DoesNotHaveSameDomainForEmptyRedirectChain) {
+TEST(BraveAdsTabUtilTest, DoesNotHaveSameDomainOrHostForEmptyRedirectChain) {
   // Arrange
   const TabInfo tab(/*id=*/1, /*is_visible=*/true,
                     /*redirect_chain=*/{}, /*is_playing_media=*/false);
 
   // Act & Assert
-  EXPECT_FALSE(IsSameDomain(tab, GURL("https://brave.com/thank-you")));
+  EXPECT_FALSE(IsSameDomainOrHost(tab, GURL("https://brave.com/thank-you")));
 }
 
-TEST(BraveAdsTabUtilTest, HasExtractedOrderForId) {
+TEST(BraveAdsTabUtilTest, HasOrderExtractionActivityForResolvedId) {
   // Arrange
   TabInfo tab;
-  tab.extracted_order.id = "336121537";
+  tab.extracted_orders_by_campaign_id["campaign-id"].id = "336121537";
 
   // Act & Assert
-  EXPECT_TRUE(HasExtractedOrder(tab));
+  EXPECT_TRUE(HasOrderExtractionActivity(tab));
 }
 
-TEST(BraveAdsTabUtilTest, HasExtractedOrderForValue) {
+TEST(BraveAdsTabUtilTest, HasOrderExtractionActivityForResolvedValue) {
   // Arrange
   TabInfo tab;
-  tab.extracted_order.value = "4.98";
+  tab.extracted_orders_by_campaign_id["campaign-id"].value = "4.98";
 
   // Act & Assert
-  EXPECT_TRUE(HasExtractedOrder(tab));
+  EXPECT_TRUE(HasOrderExtractionActivity(tab));
 }
 
-TEST(BraveAdsTabUtilTest, DoesNotHaveExtractedOrder) {
+TEST(BraveAdsTabUtilTest,
+     HasOrderExtractionActivityForTaggedCampaignsWithNothingResolved) {
+  // Arrange
+  TabInfo tab;
+  tab.extracted_orders_by_campaign_id["campaign-id"] = ExtractedOrderInfo();
+
   // Act & Assert
-  EXPECT_FALSE(HasExtractedOrder(TabInfo()));
+  EXPECT_TRUE(HasOrderExtractionActivity(tab));
+}
+
+TEST(BraveAdsTabUtilTest, DoesNotHaveOrderExtractionActivity) {
+  // Act & Assert
+  EXPECT_FALSE(HasOrderExtractionActivity(TabInfo()));
 }
 
 TEST(BraveAdsTabUtilTest,
@@ -86,7 +96,7 @@ TEST(BraveAdsTabUtilTest,
 
   // Act & Assert
   EXPECT_TRUE(ShouldClearExtractedOrder(
-      /*does_exist=*/true, tab,
+      tab,
       /*new_redirect_chain=*/{GURL("https://basicattentiontoken.org")}));
 }
 
@@ -99,19 +109,19 @@ TEST(BraveAdsTabUtilTest,
 
   // Act & Assert
   EXPECT_FALSE(ShouldClearExtractedOrder(
-      /*does_exist=*/true, tab,
+      tab,
       /*new_redirect_chain=*/{GURL("https://brave.com/thank-you")}));
 }
 
-TEST(BraveAdsTabUtilTest, DoesNotClearExtractedOrderForTabThatDoesNotExist) {
-  // Arrange
-  const TabInfo tab(/*id=*/1, /*is_visible=*/true,
-                    /*redirect_chain=*/{GURL("https://brave.com/checkout")},
-                    /*is_playing_media=*/false);
+TEST(BraveAdsTabUtilTest,
+     DoesNotClearExtractedOrderForTabWithNoPreviousRedirectChain) {
+  // Arrange: a tab can exist with no redirect chain yet, e.g. one only known
+  // to `TabManager` because media started playing before any navigation.
+  const TabInfo tab;
 
   // Act & Assert
   EXPECT_FALSE(ShouldClearExtractedOrder(
-      /*does_exist=*/false, tab,
+      tab,
       /*new_redirect_chain=*/{GURL("https://basicattentiontoken.org")}));
 }
 

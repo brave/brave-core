@@ -199,6 +199,11 @@ struct OrderExtractionPatternsInfo {
   bool should_extract_id;
   OrderValueExtractionPatternsInfo value;
   bool should_extract_value;
+
+  // Campaign IDs requesting each field for this page, kept separate so a
+  // campaign only requesting one field never receives the other.
+  array<string> id_extraction_campaign_ids;
+  array<string> value_extraction_campaign_ids;
 };
 
 enum NotificationAdEventType {

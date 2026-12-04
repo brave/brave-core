@@ -273,17 +273,16 @@ class AdsService : public KeyedService {
   // Called when a browser tab with the specified `tab_id` is closed.
   virtual void NotifyDidCloseTab(int32_t tab_id) = 0;
 
-  // `id` has no value if not found. `extracted_for_url` must be the URL
-  // extraction ran against, not the tab's current URL.
-  virtual void NotifyOrderIdResolved(int32_t tab_id,
-                                     const GURL& extracted_for_url,
-                                     std::optional<std::string> id) = 0;
-
-  // `value`/`currency` independently have no value if unmatched; see
-  // `NotifyOrderIdResolved` for `extracted_for_url`.
-  virtual void NotifyOrderValueResolved(
+  // Called when order extraction for `tab_id` resolves; `extracted_for_url`
+  // is the URL extraction ran against, not the tab's current URL.
+  virtual void NotifyOrderExtractionHasResolved(
       int32_t tab_id,
       const GURL& extracted_for_url,
+      std::vector<std::string> id_extraction_campaign_ids,
+      std::vector<std::string> value_extraction_campaign_ids,
+      bool id_requested,
+      std::optional<std::string> id,
+      bool value_requested,
       std::optional<std::string> value,
       std::optional<std::string> currency) = 0;
 

@@ -295,7 +295,19 @@ void Conversions::Convert(int32_t tab_id,
   ExtractedOrderInfo extracted_order;
   if (std::optional<TabInfo> tab =
           TabManager::GetInstance().MaybeGetForId(tab_id)) {
-    extracted_order = tab->extracted_order;
+    // Scoped to this campaign, so an order extracted for an unrelated
+    // campaign on the same tab can never attach to this conversion.
+    if (const auto* const campaign_extracted_order =
+            base::FindOrNull(tab->extracted_orders_by_campaign_id,
+                             conversion_attempt.ad_event.campaign_id)) {
+      if (conversion_attempt.should_extract_id) {
+        extracted_order.id = campaign_extracted_order->id;
+      }
+      if (conversion_attempt.should_extract_value) {
+        extracted_order.value = campaign_extracted_order->value;
+        extracted_order.currency = campaign_extracted_order->currency;
+      }
+    }
   }
 
   AdEventInfo rebuilt_ad_event = RebuildAdEvent(
@@ -371,7 +383,8 @@ void Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback(
         /*should_extract_id=*/false,
         mojom::OrderIdExtractionPatternsInfo::New(),
         /*should_extract_value=*/false,
-        mojom::OrderValueExtractionPatternsInfo::New());
+        mojom::OrderValueExtractionPatternsInfo::New(),
+        /*campaign_ids=*/{});
   }
 
   ad_events_database_table_.GetUnexpired(
@@ -395,7 +408,8 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
         /*should_extract_id=*/false,
         mojom::OrderIdExtractionPatternsInfo::New(),
         /*should_extract_value=*/false,
-        mojom::OrderValueExtractionPatternsInfo::New());
+        mojom::OrderValueExtractionPatternsInfo::New(),
+        /*campaign_ids=*/{});
   }
 
   const OrderExtractionInfo order_extraction =
@@ -406,7 +420,8 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
         /*should_extract_id=*/false,
         mojom::OrderIdExtractionPatternsInfo::New(),
         /*should_extract_value=*/false,
-        mojom::OrderValueExtractionPatternsInfo::New());
+        mojom::OrderValueExtractionPatternsInfo::New(),
+        /*campaign_ids=*/{});
   }
 
   // Falls back to the compiled-in default patterns until the component
@@ -453,16 +468,25 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
         /*should_extract_id=*/false,
         mojom::OrderIdExtractionPatternsInfo::New(),
         /*should_extract_value=*/false,
-        mojom::OrderValueExtractionPatternsInfo::New());
+        mojom::OrderValueExtractionPatternsInfo::New(),
+        /*campaign_ids=*/{});
   }
 
   MarkOrderExtractionPending(tab_id, order_extraction.should_extract_id,
                              order_extraction.should_extract_value);
 
+  std::vector<std::string> campaign_ids;
+  campaign_ids.reserve(order_extraction.matching_campaign_conversions.size());
+  for (const auto& matching_campaign_conversion :
+       order_extraction.matching_campaign_conversions) {
+    campaign_ids.push_back(matching_campaign_conversion.campaign_id);
+  }
+
   std::move(callback).Run(order_extraction.should_extract_id,
                           std::move(order_id_extraction_patterns),
                           order_extraction.should_extract_value,
-                          std::move(order_value_extraction_patterns));
+                          std::move(order_value_extraction_patterns),
+                          std::move(campaign_ids));
 }
 
 void Conversions::MarkOrderExtractionPending(int32_t tab_id,
@@ -579,20 +603,16 @@ void Conversions::OnTabDidChange(const TabInfo& tab) {
   MaybeConvert(tab.id, tab.redirect_chain);
 }
 
-void Conversions::OnTabExtractedOrder(
-    const TabInfo& tab,
-    ExtractedOrderFieldType extracted_order_field_type) {
-  switch (extracted_order_field_type) {
-    case ExtractedOrderFieldType::kId: {
-      tab_ids_awaiting_extracted_order_id_.erase(tab.id);
-      tab_ids_with_resolved_extracted_order_id_.insert(tab.id);
-      break;
-    }
-    case ExtractedOrderFieldType::kValue: {
-      tab_ids_awaiting_extracted_order_value_.erase(tab.id);
-      tab_ids_with_resolved_extracted_order_value_.insert(tab.id);
-      break;
-    }
+void Conversions::OnTabExtractedOrder(const TabInfo& tab,
+                                      bool id_requested,
+                                      bool value_requested) {
+  if (id_requested) {
+    tab_ids_awaiting_extracted_order_id_.erase(tab.id);
+    tab_ids_with_resolved_extracted_order_id_.insert(tab.id);
+  }
+  if (value_requested) {
+    tab_ids_awaiting_extracted_order_value_.erase(tab.id);
+    tab_ids_with_resolved_extracted_order_value_.insert(tab.id);
   }
 
   FlushDeferredConversionsForTab(tab.id);

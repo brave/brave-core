@@ -34,6 +34,8 @@ class TabManagerObserverMock : public TabManagerObserver {
 
   MOCK_METHOD(void, OnTabDidChange, (const TabInfo&));
 
+  MOCK_METHOD(void, OnTabExtractedOrder, (const TabInfo&, bool, bool));
+
   MOCK_METHOD(void,
               OnTextContentDidChange,
               (int32_t, base::span<const GURL>, const std::string&));

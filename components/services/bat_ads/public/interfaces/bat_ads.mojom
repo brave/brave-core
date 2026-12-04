@@ -52,13 +52,15 @@ interface BatAdsClientNotifier {
                    int32 http_status_code);
   NotifyTabDidFailToLoad(int32 tab_id);
   NotifyDidCloseTab(int32 tab_id);
-  NotifyOrderIdResolved(int32 tab_id,
-                         url.mojom.Url extracted_for_url,
-                         string? id);
-  NotifyOrderValueResolved(int32 tab_id,
-                            url.mojom.Url extracted_for_url,
-                            string? value,
-                            string? currency);
+  NotifyOrderExtractionHasResolved(int32 tab_id,
+                                   url.mojom.Url extracted_for_url,
+                                   array<string> id_extraction_campaign_ids,
+                                   array<string> value_extraction_campaign_ids,
+                                   bool id_requested,
+                                   string? id,
+                                   bool value_requested,
+                                   string? value,
+                                   string? currency);
   NotifyOrderExtractionWillNotResolve(int32 tab_id);
 
   NotifyUserGestureEventTriggered(int32 page_transition);

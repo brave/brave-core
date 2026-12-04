@@ -13,23 +13,20 @@
 
 namespace brave_ads {
 
-bool IsSameDomain(const TabInfo& tab, const GURL& extracted_for_url) {
+bool IsSameDomainOrHost(const TabInfo& tab, const GURL& extracted_for_url) {
   return !tab.redirect_chain.empty() &&
          SameDomainOrHost(extracted_for_url, tab.redirect_chain.back());
 }
 
-bool HasExtractedOrder(const TabInfo& tab) {
-  return tab.extracted_order.id.has_value() ||
-         tab.extracted_order.value.has_value();
+bool HasOrderExtractionActivity(const TabInfo& tab) {
+  return !tab.extracted_orders_by_campaign_id.empty();
 }
 
-bool ShouldClearExtractedOrder(bool does_exist,
-                               const TabInfo& tab,
+bool ShouldClearExtractedOrder(const TabInfo& tab,
                                const std::vector<GURL>& new_redirect_chain) {
-  // Independent of whether this is a new navigation, so back/forward cannot
-  // leak an order value/ID into an unrelated conversion either.
-  return does_exist && !tab.redirect_chain.empty() &&
-         tab.redirect_chain != new_redirect_chain &&
+  // Domain-only, independent of navigation type, so even back/forward to an
+  // unrelated domain clears the previous order id/value.
+  return !tab.redirect_chain.empty() &&
          !SameDomainOrHost(tab.redirect_chain.back(),
                            new_redirect_chain.back());
 }

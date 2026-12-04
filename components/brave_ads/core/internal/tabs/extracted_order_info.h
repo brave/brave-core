@@ -11,7 +11,10 @@
 
 namespace brave_ads {
 
+// One campaign's own order details, keyed by campaign id in
+// `TabInfo::extracted_orders_by_campaign_id`.
 struct ExtractedOrderInfo final {
+  // Needed for `ConversionInfo`'s own defaulted `operator==`, used by tests.
   bool operator==(const ExtractedOrderInfo&) const = default;
 
   std::optional<std::string> id;

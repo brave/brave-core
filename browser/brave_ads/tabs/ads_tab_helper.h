@@ -106,10 +106,13 @@ class AdsTabHelper final :
       const GURL& order_extraction_url,
       size_t order_extraction_patterns_request_id,
       mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns);
-  void FetchOrderCallback(const GURL& order_extraction_url,
-                          bool should_extract_id,
-                          bool should_extract_value,
-                          mojom::ExtractedOrderInfoPtr mojom_extracted_order);
+  void FetchOrderCallback(
+      const GURL& order_extraction_url,
+      std::vector<std::string> id_extraction_campaign_ids,
+      std::vector<std::string> value_extraction_campaign_ids,
+      bool should_extract_id,
+      bool should_extract_value,
+      mojom::ExtractedOrderInfoPtr mojom_extracted_order);
   bool MaybeRetryFetchOrder();
 
   bool IsPlayingMediaWithAudio(const content::MediaPlayerId& id);

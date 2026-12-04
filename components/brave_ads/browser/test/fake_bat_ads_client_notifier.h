@@ -76,13 +76,14 @@ class FakeBatAdsClientNotifier : public bat_ads::mojom::BatAdsClientNotifier {
                         int32_t /*http_status_code*/) override {}
   void NotifyTabDidFailToLoad(int32_t /*tab_id*/) override {}
   void NotifyDidCloseTab(int32_t /*tab_id*/) override {}
-  void NotifyOrderIdResolved(
+  void NotifyOrderExtractionHasResolved(
       int32_t /*tab_id*/,
       const GURL& /*extracted_for_url*/,
-      const std::optional<std::string>& /*id*/) override {}
-  void NotifyOrderValueResolved(
-      int32_t /*tab_id*/,
-      const GURL& /*extracted_for_url*/,
+      const std::vector<std::string>& /*id_extraction_campaign_ids*/,
+      const std::vector<std::string>& /*value_extraction_campaign_ids*/,
+      bool /*id_requested*/,
+      const std::optional<std::string>& /*id*/,
+      bool /*value_requested*/,
       const std::optional<std::string>& /*value*/,
       const std::optional<std::string>& /*currency*/) override {}
   void NotifyOrderExtractionWillNotResolve(int32_t /*tab_id*/) override {}
