@@ -216,15 +216,20 @@ const gin::WrapperInfo* JSCardanoProvider::wrapper_info() const {
 }
 
 // static
-void JSCardanoProvider::Install(content::RenderFrame* render_frame) {
+void JSCardanoProvider::Install(
+    base::WeakPtr<content::RenderFrame> weak_render_frame) {
   // TODO(https://github.com/brave/brave-browser/issues/46369): Add proxy object
   // handler script
-  CHECK(render_frame);
+
+  // An earlier installer's page script may have removed the frame.
+  if (!weak_render_frame) {
+    return;
+  }
   v8::Isolate* isolate =
-      render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
+      weak_render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
   v8::HandleScope handle_scope(isolate);
   v8::Local<v8::Context> context =
-      render_frame->GetWebFrame()->MainWorldScriptContext();
+      weak_render_frame->GetWebFrame()->MainWorldScriptContext();
   if (context.IsEmpty()) {
     return;
   }
@@ -247,9 +252,13 @@ void JSCardanoProvider::Install(content::RenderFrame* render_frame) {
                            gin::StringToV8(isolate, kCardano), true);
   }
 
+  if (!weak_render_frame) {
+    return;
+  }
   JSCardanoProvider* cardano_brave_provider =
       cppgc::MakeGarbageCollected<JSCardanoProvider>(
-          isolate->GetCppHeap()->GetAllocationHandle(), render_frame);
+          isolate->GetCppHeap()->GetAllocationHandle(),
+          weak_render_frame.get());
 
   v8::Local<v8::Object> cardano_brave_provider_object =
       cardano_brave_provider->GetWrapper(isolate).ToLocalChecked();
