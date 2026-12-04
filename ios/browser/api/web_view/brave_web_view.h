@@ -96,12 +96,15 @@ CWV_EXPORT
 - (void)webViewDidRedirectNavigation:(CWVWebView*)webView;
 // An alternative to -[id<CWVNavigationDelegate>
 // webView:decidePolicyForNavigationAction:decisionHandler:] which provides
-// additional request info found in WebPolicyDecider
+// additional request info found in WebPolicyDecider. Passing a non-nil error
+// with `CWVNavigationActionPolicyCancel` displays an error page for that error
+// in place of the navigation's URL.
 - (void)webView:(CWVWebView*)webView
     decidePolicyForBraveNavigationAction:
         (BraveNavigationAction*)navigationAction
-                         decisionHandler:(void (^)(CWVNavigationActionPolicy))
-                                             decisionHandler;
+                         decisionHandler:
+                             (void (^)(CWVNavigationActionPolicy,
+                                       NSError* _Nullable))decisionHandler;
 /// Noifies the delegate that a navigation did commit on the same document
 /// (reference fragment navigations, pushState/replaceState, same document
 /// history navigation)

@@ -73,7 +73,7 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
   public func webView(
     _ webView: CWVWebView,
     decidePolicyFor navigationAction: BraveNavigationAction,
-    decisionHandler: @escaping (CWVNavigationActionPolicy) -> Void
+    decisionHandler: @escaping (CWVNavigationActionPolicy, Error?) -> Void
   ) {
     guard let tab else { return }
     let navigationType: WebNavigationType = {
@@ -105,7 +105,14 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
           hasUserTappedRecently: navigationAction.hasTappedRecently
         )
       )
-      decisionHandler(policy == .allow ? .allow : .cancel)
+      switch policy {
+      case .allow:
+        decisionHandler(.allow, nil)
+      case .cancel:
+        decisionHandler(.cancel, nil)
+      case .cancelAndDisplayError(let error):
+        decisionHandler(.cancel, error)
+      }
     }
   }
 

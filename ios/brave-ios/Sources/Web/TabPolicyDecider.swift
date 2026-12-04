@@ -98,9 +98,12 @@ class AnyTabPolicyDecider: TabPolicyDecider, Hashable, CustomDebugStringConverti
 }
 
 /// The policy to pass back to a policy decider
-public enum WebPolicyDecision {
+public enum WebPolicyDecision: Equatable {
   case allow
   case cancel
+  /// Cancels the navigation and displays an error page for `error` in its place. Only applies to
+  /// request decisions; treated as `cancel` for responses.
+  case cancelAndDisplayError(NSError)
 }
 
 /// The type of action triggering a navigation
