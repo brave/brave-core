@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_vpn/browser/v2/brave_vpn_service_impl.h"
 
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -18,12 +19,16 @@
 #include "base/strings/strcat.h"
 #include "base/task/thread_pool/thread_pool_instance.h"
 #include "base/test/bind.h"
+#include "base/test/metrics/histogram_tester.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
+#include "base/time/time.h"
 #include "base/values.h"
+#include "brave/components/brave_vpn/browser/v2/metrics_reporter.h"
+#include "brave/components/brave_vpn/browser/v2/test/fake_uptime_monitor.h"
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/features.h"
@@ -208,7 +213,7 @@ class BraveVpnServiceImplTest : public testing::Test {
   void CreateService() {
     service_ = std::make_unique<BraveVpnServiceImpl>(
         &local_pref_service_, &profile_pref_service_,
-        url_loader_factory_.GetSafeWeakWrapper(),
+        uptime_monitor_.GetWeakPtr(), url_loader_factory_.GetSafeWeakWrapper(),
         base::BindRepeating(&BraveVpnServiceImplTest::GetSkusService,
                             base::Unretained(this)));
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
@@ -265,6 +270,11 @@ class BraveVpnServiceImplTest : public testing::Test {
         }));
   }
 #else  // BUILDFLAG(IS_ANDROID)
+  void SetPurchasedState(mojom::PurchasedState state) {
+    service_->SetPurchasedStateForTesting(service_->GetCurrentEnvironment(),
+                                          state);
+  }
+
   // (available, enabled)
   std::tuple<bool, bool> GetAutoReconnectState() {
     base::test::TestFuture<bool, bool> future;
@@ -408,6 +418,7 @@ class BraveVpnServiceImplTest : public testing::Test {
   network::TestURLLoaderFactory url_loader_factory_;
   skus::FakeSkusService fake_skus_service_;
   int skus_bind_count_ = 0;
+  FakeUptimeMonitor uptime_monitor_;
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   FakeAgent fake_agent_;
   FakeAgentLauncher::Record launch_record_;
@@ -491,6 +502,7 @@ TEST_F(BraveVpnServiceImplTest, SafeDefaultsAfterShutdown) {
   }
   CallEveryAgentAction();
   ExpectAgentSettingsUnavailable();
+  service_->RecordWidgetUsageMetrics(/*new_usage=*/true);
 #else   // !BUILDFLAG(IS_ANDROID)
   // The API client is gone, so no request goes out.
   EXPECT_THAT(GetAllRegionNames(), testing::IsEmpty());
@@ -506,6 +518,8 @@ TEST_F(BraveVpnServiceImplTest, SafeDefaultsAfterShutdown) {
     EXPECT_THAT(*payload, base::test::DictionaryHasValue(
                               "package", base::Value(kTestPackage)));
   }
+  service_->RecordAllMetrics();
+  service_->RecordAndroidBackgroundP3A(-1, -1);
 #endif  // !BUILDFLAG(IS_ANDROID)
 }
 
@@ -585,6 +599,22 @@ TEST_F(BraveVpnServiceImplTest, AllRegionsAreEmptyWhenFetchFails) {
   EXPECT_THAT(GetAllRegionNames(), testing::IsEmpty());
 }
 
+TEST_F(BraveVpnServiceImplTest, ForegroundSessionIsReportedAsUsage) {
+  CreateService();
+  service_->RecordAllMetrics();
+  EXPECT_FALSE(
+      local_pref_service_.GetTime(prefs::kBraveVPNLastUseTime).is_null());
+}
+
+TEST_F(BraveVpnServiceImplTest, BackgroundSessionIsReportedAsUsage) {
+  CreateService();
+  const int64_t now = base::Time::Now().InMillisecondsSinceUnixEpoch();
+  service_->RecordAndroidBackgroundP3A(/*session_start_time_ms=*/now - 1,
+                                       /*session_end_time_ms=*/now);
+  EXPECT_FALSE(
+      local_pref_service_.GetTime(prefs::kBraveVPNLastUseTime).is_null());
+}
+
 #else  // BUILDFLAG(IS_ANDROID)
 
 // With no agent session, in any desktop build, the agent's settings read as
@@ -601,6 +631,27 @@ TEST_F(BraveVpnServiceImplTest, SupportDataDescribesThisBrowser) {
   EXPECT_EQ(std::get<0>(support_data),
             version_info::GetBraveVersionWithoutChromiumMajorVersion());
   EXPECT_EQ(std::get<1>(support_data), version_info::GetOSType());
+}
+
+TEST_F(BraveVpnServiceImplTest, WidgetUsageIsReported) {
+  base::HistogramTester histogram_tester;
+  CreateService();
+  service_->RecordWidgetUsageMetrics(/*new_usage=*/true);
+  histogram_tester.ExpectUniqueSample(kWidgetUsageHistogramName, 0, 1);
+}
+
+// The connected share of the browser usage time is reported to purchased users
+// only, starting with the purchase.
+TEST_F(BraveVpnServiceImplTest, PurchaseStartsConnectedDurationReports) {
+  base::HistogramTester histogram_tester;
+  CreateService();
+  histogram_tester.ExpectTotalCount(kConnectedDurationHistogramName, 0);
+
+  SetPurchasedState(mojom::PurchasedState::PURCHASED);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return histogram_tester.GetBucketCount(kConnectedDurationHistogramName,
+                                           0) == 1;
+  }));
 }
 
 #endif  // BUILDFLAG(IS_ANDROID)
@@ -824,6 +875,20 @@ TEST_F(BraveVpnServiceImplTest, AgentReportedConnectionStateIsPublished) {
     EXPECT_EQ(connection_state(), test_case.expected)
         << "reported " << test_case.reported;
   }
+}
+
+// Only an established connection counts as a VPN usage.
+TEST_F(BraveVpnServiceImplTest, AgentReportedConnectionIsReportedAsUsage) {
+  CreateService();
+  NotifyAgentConnected();
+
+  ReportAgentConnectionState(mojom::VpnConnectionState::kConnecting);
+  EXPECT_TRUE(
+      local_pref_service_.GetTime(prefs::kBraveVPNLastUseTime).is_null());
+
+  ReportAgentConnectionState(mojom::VpnConnectionState::kConnected);
+  EXPECT_FALSE(
+      local_pref_service_.GetTime(prefs::kBraveVPNLastUseTime).is_null());
 }
 
 TEST_F(BraveVpnServiceImplTest, AgentReportedErrorIsTheLastConnectionError) {

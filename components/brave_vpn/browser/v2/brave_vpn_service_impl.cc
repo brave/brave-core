@@ -17,6 +17,7 @@
 #include "base/sequence_checker.h"
 #include "base/types/to_address.h"
 #include "brave/components/brave_vpn/browser/v2/api/brave_vpn_api_client.h"
+#include "brave/components/brave_vpn/browser/v2/metrics_reporter.h"
 #include "brave/components/brave_vpn/browser/v2/purchased_state_manager.h"
 #include "brave/components/brave_vpn/browser/v2/skus_service_client.h"
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
@@ -69,13 +70,18 @@ mojom::ConnectionState ToConnectionState(mojom::VpnConnectionState state) {
 BraveVpnServiceImpl::BraveVpnServiceImpl(
     PrefService* local_prefs,
     PrefService* profile_prefs,
+    base::WeakPtr<misc_metrics::UptimeMonitor> uptime_monitor,
     scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
     GetSkusServiceCallback skus_service_getter)
     : profile_prefs_(CHECK_DEREF(profile_prefs)),
       api_client_(
           std::make_unique<BraveVpnApiClient>(std::move(url_loader_factory))),
       skus_client_(
-          std::make_unique<SkusServiceClient>(std::move(skus_service_getter))) {
+          std::make_unique<SkusServiceClient>(std::move(skus_service_getter))),
+      metrics_reporter_(
+          std::make_unique<MetricsReporter>(local_prefs,
+                                            profile_prefs,
+                                            std::move(uptime_monitor))) {
   DCHECK(IsBraveVPNFeatureEnabled());
 #if BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
   agent_client_ = std::make_unique<AgentClient>(this);
@@ -137,6 +143,7 @@ void BraveVpnServiceImpl::Shutdown() {
   agent_client_.reset();
   agent_state_.reset();
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+  metrics_reporter_.reset();
   purchased_state_manager_.reset();
   api_client_.reset();
   skus_client_->Reset();
@@ -152,6 +159,9 @@ void BraveVpnServiceImpl::OnPurchasedStateChanged(
   UpdateAgentConnection(state);
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
 
+  if (metrics_reporter_) {
+    metrics_reporter_->OnPurchasedStateChanged(IsPurchased());
+  }
   NotifyPurchasedStateChanged(state, description);
 
   // TODO: If purchased state changed to PURCHASED on desktop, we can attempt to

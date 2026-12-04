@@ -26,6 +26,10 @@
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
 
+namespace misc_metrics {
+class UptimeMonitor;
+}  // namespace misc_metrics
+
 namespace network {
 class SharedURLLoaderFactory;
 }  // namespace network
@@ -35,6 +39,7 @@ class PrefService;
 namespace brave_vpn::v2 {
 
 class BraveVpnApiClient;
+class MetricsReporter;
 class PurchasedStateManager;
 
 class BraveVpnServiceImpl : public BraveVpnService
@@ -48,6 +53,7 @@ class BraveVpnServiceImpl : public BraveVpnService
   BraveVpnServiceImpl(
       PrefService* local_prefs,
       PrefService* profile_prefs,
+      base::WeakPtr<misc_metrics::UptimeMonitor> uptime_monitor,
       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
       GetSkusServiceCallback skus_service_getter);
   ~BraveVpnServiceImpl() override;
@@ -138,7 +144,7 @@ class BraveVpnServiceImpl : public BraveVpnService
   void RecordAllMetrics() override;
   void RecordAndroidBackgroundP3A(int64_t session_start_time_ms,
                                   int64_t session_end_time_ms) override;
-#endif  // BUILDFLAG(IS_ANDROID)
+#endif  // !BUILDFLAG(IS_ANDROID)
 
  private:
   friend class BraveVpnServiceImplTest;
@@ -226,6 +232,7 @@ class BraveVpnServiceImpl : public BraveVpnService
   std::unique_ptr<AgentLauncher> agent_launcher_;
   std::optional<AgentState> agent_state_;
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS)
+  std::unique_ptr<MetricsReporter> metrics_reporter_;
   std::unique_ptr<PurchasedStateManager> purchased_state_manager_;
 #if !BUILDFLAG(IS_ANDROID)
   mojom::ConnectionState connection_state_ =

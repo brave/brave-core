@@ -15,6 +15,8 @@ static_library("browser") {
     "credential_store.h",
     "credential_summary.cc",
     "credential_summary.h",
+    "metrics_reporter.cc",
+    "metrics_reporter.h",
     "purchased_state_manager.cc",
     "purchased_state_manager.h",
     "skus_service_client.cc",
@@ -41,6 +43,8 @@ static_library("browser") {
     "//brave/components/brave_vpn/common/mojom:agent",
     "//brave/components/skus/browser",
     "//brave/components/skus/common:mojom",
+    "//brave/components/time_period_storage",
+    "//components/prefs",
     "//mojo/public/cpp/bindings",
   ]
 
@@ -52,15 +56,31 @@ static_library("browser") {
     "api",
     "//base",
     "//brave/components/brave_vpn/common",
+    "//brave/components/constants",
+    "//brave/components/misc_metrics",
+    "//brave/components/p3a_utils",
     "//brave/components/resources:strings",
     "//brave/components/version_info",
-    "//components/prefs",
     "//components/version_info",
     "//net",
     "//services/network/public/cpp",
     "//third_party/icu",
     "//ui/base",
     "//url",
+  ]
+}
+
+source_set("test_support") {
+  testonly = true
+
+  sources = [
+    "test/fake_uptime_monitor.cc",
+    "test/fake_uptime_monitor.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/misc_metrics",
   ]
 }
 
@@ -73,6 +93,7 @@ source_set("unit_tests") {
     "credential_store_test_util.h",
     "credential_store_unittest.cc",
     "credential_summary_unittest.cc",
+    "metrics_reporter_unittest.cc",
     "purchased_state_manager_unittest.cc",
     "skus_service_client_unittest.cc",
   ]
@@ -83,6 +104,7 @@ source_set("unit_tests") {
 
   deps = [
     ":browser",
+    ":test_support",
     "api",
     "//base",
     "//base:i18n",
@@ -90,11 +112,14 @@ source_set("unit_tests") {
     "//brave/components/brave_vpn/common",
     "//brave/components/brave_vpn/common/mojom",
     "//brave/components/brave_vpn/common/mojom:agent",
+    "//brave/components/constants",
     "//brave/components/endpoint_client:test_support",
     "//brave/components/resources:strings",
     "//brave/components/skus/browser",
     "//brave/components/skus/browser:test_support",
     "//brave/components/skus/common",
+    "//brave/components/time_period_storage",
+    "//brave/components/time_period_storage:test_support",
     "//brave/components/version_info",
     "//components/prefs:test_support",
     "//components/sync_preferences:test_support",

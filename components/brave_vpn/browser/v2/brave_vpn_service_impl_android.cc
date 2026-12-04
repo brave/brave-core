@@ -16,12 +16,12 @@
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/logging.h"
-#include "base/notimplemented.h"
 #include "base/types/expected.h"
 #include "base/values.h"
 #include "brave/components/brave_vpn/browser/brave_vpn_region_data_parser.h"
 #include "brave/components/brave_vpn/browser/v2/api/brave_vpn_api_client.h"
 #include "brave/components/brave_vpn/browser/v2/api/transport_protocol.h"
+#include "brave/components/brave_vpn/browser/v2/metrics_reporter.h"
 #include "brave/components/brave_vpn/browser/v2/purchased_state_manager.h"
 #include "brave/components/brave_vpn/common/pref_names.h"
 #include "components/prefs/pref_service.h"
@@ -229,13 +229,18 @@ void BraveVpnServiceImpl::GetSubscriberCredentialV12(
 }
 
 void BraveVpnServiceImpl::RecordAllMetrics() {
-  NOTIMPLEMENTED();
+  if (metrics_reporter_) {
+    metrics_reporter_->RecordAllMetrics(/*new_usage=*/true);
+  }
 }
 
 void BraveVpnServiceImpl::RecordAndroidBackgroundP3A(
     int64_t session_start_time_ms,
     int64_t session_end_time_ms) {
-  NOTIMPLEMENTED();
+  if (metrics_reporter_) {
+    metrics_reporter_->RecordAndroidBackgroundP3A(session_start_time_ms,
+                                                  session_end_time_ms);
+  }
 }
 
 }  // namespace brave_vpn::v2

@@ -11,11 +11,11 @@
 
 #include "base/functional/bind.h"
 #include "base/logging.h"
-#include "base/notimplemented.h"
 #include "base/notreached.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_vpn/browser/v2/api/brave_vpn_api_client.h"
 #include "brave/components/brave_vpn/browser/v2/brave_vpn_service_impl.h"
+#include "brave/components/brave_vpn/browser/v2/metrics_reporter.h"
 #include "brave/components/brave_vpn/browser/v2/purchased_state_manager.h"
 #include "brave/components/brave_vpn/common/brave_vpn_constants.h"
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
@@ -102,7 +102,9 @@ std::string BraveVpnServiceImpl::GetLastConnectionError() const {
 }
 
 void BraveVpnServiceImpl::RecordWidgetUsageMetrics(bool new_usage) {
-  NOTIMPLEMENTED();
+  if (metrics_reporter_) {
+    metrics_reporter_->RecordWidgetUsage(new_usage);
+  }
 }
 
 void BraveVpnServiceImpl::GetConnectionState(
@@ -326,6 +328,10 @@ void BraveVpnServiceImpl::UpdateConnectionState(
   connection_state_ = state;
   if (connection_error) {
     last_connection_error_ = std::move(*connection_error);
+  }
+  if (metrics_reporter_) {
+    metrics_reporter_->OnConnectionStateChanged(
+        state == mojom::ConnectionState::CONNECTED);
   }
   NotifyConnectionStateChanged(state);
 }
