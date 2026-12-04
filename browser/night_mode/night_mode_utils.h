@@ -40,8 +40,8 @@ bool IsActiveForURL(const PrefService& prefs,
                     const HostContentSettingsMap& map,
                     const GURL& url);
 
-// Turns Night Mode on for `url`. If it's off, it's enabled and `url`'s host is
-// no longer excluded. If it's on, `url`'s host exclusion is toggled.
+// Toggles Night Mode for `url`'s host. If Night Mode is off, enables it and
+// clears the host's exclusion. Otherwise, toggles the host's exclusion.
 void ToggleForURL(PrefService& prefs,
                   HostContentSettingsMap& map,
                   const GURL& url);

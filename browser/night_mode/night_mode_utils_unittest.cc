@@ -5,6 +5,7 @@
 
 #include "brave/browser/night_mode/night_mode_utils.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -117,10 +118,18 @@ TEST_F(NightModeUtilsTest, ToggleForURLTurnsOnNightMode) {
 }
 
 TEST_F(NightModeUtilsTest, ParseSiteInput) {
-  EXPECT_EQ(ParseSiteInput("example.com")->host(), "example.com");
-  EXPECT_EQ(ParseSiteInput("  https://mail.example.com/inbox  ")->host(),
-            "mail.example.com");
-  EXPECT_EQ(ParseSiteInput("http://192.168.0.1:8080")->host(), "192.168.0.1");
+  std::optional<GURL> result = ParseSiteInput("example.com");
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result->host(), "example.com");
+
+  result = ParseSiteInput("  https://mail.example.com/inbox  ");
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result->host(), "mail.example.com");
+
+  result = ParseSiteInput("http://192.168.0.1:8080");
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result->host(), "192.168.0.1");
+
   EXPECT_FALSE(ParseSiteInput(""));
   EXPECT_FALSE(ParseSiteInput("   "));
   EXPECT_FALSE(ParseSiteInput("chrome://settings"));
