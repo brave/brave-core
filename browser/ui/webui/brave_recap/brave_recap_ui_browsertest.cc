@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -181,6 +182,17 @@ IN_PROC_BROWSER_TEST_F(BraveRecapUIBrowserTest, LoadsAllImages) {
             content::EvalJs(web_contents(),
                             content::JsReplace(
                                 kLoadImages, base::Value(std::move(images)))));
+}
+
+IN_PROC_BROWSER_TEST_F(BraveRecapUIBrowserTest, UnavailableInPrivateProfile) {
+  GetProfile()->GetPrefs()->SetUint64(brave_shields::prefs::kAdsBlocked, 1000);
+
+  // Created directly so desktop's navigator can't move it to a regular window.
+  std::unique_ptr<content::WebContents> private_contents =
+      content::WebContents::Create(content::WebContents::CreateParams(
+          GetProfile()->GetPrimaryOTRProfile(/*create_if_needed=*/true)));
+  EXPECT_FALSE(content::NavigateToURL(private_contents.get(), GURL(kRecapUrl)));
+  EXPECT_FALSE(private_contents->GetWebUI());
 }
 
 class BraveRecapUIDisabledBrowserTest : public PlatformBrowserTest {
