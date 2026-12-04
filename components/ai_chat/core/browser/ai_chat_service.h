@@ -153,6 +153,9 @@ class AIChatService : public KeyedService,
                             const std::string& entry_uuid,
                             size_t event_order,
                             mojom::ToolUseEventPtr tool_use) override;
+  void OnConversationEntryUploadedFilesChanged(
+      ConversationHandler* handler,
+      const mojom::ConversationTurn& entry) override;
   void OnClientConnectionChanged(ConversationHandler* handler) override;
   void OnConversationTitleChanged(const std::string& conversation_uuid,
                                   const std::string& title) override;
