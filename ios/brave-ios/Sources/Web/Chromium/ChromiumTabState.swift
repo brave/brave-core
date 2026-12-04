@@ -321,9 +321,10 @@ class ChromiumTabState: TabState, TabStateImpl {
     virtualURL ?? webView?.visibleURL
   }
   var lastCommittedURL: URL? {
-    webView?.lastCommittedURL ?? virtualURL
+    webView?.lastCommittedURL
   }
   var previousCommittedURL: URL?
+  var restoreURL: URL?
   var contentsMimeType: String? {
     webView?.contentsMIMEType
   }
@@ -399,6 +400,7 @@ class ChromiumTabState: TabState, TabStateImpl {
 
   func setVirtualURL(_ url: URL?) {
     virtualURL = url
+    restoreURL = url
   }
 
   func reload() {

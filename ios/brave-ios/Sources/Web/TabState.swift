@@ -154,6 +154,9 @@ public protocol TabState: AnyObject {
   var lastCommittedURL: URL? { get }
   /// The URL associated with the previous navigation that committed
   var previousCommittedURL: URL? { get }
+  /// The URL passed to `setVirtualURL` for a tab that hasn't committed a navigation yet, such as one
+  /// awaiting or in the middle of a restore. `nil` once a navigation commits.
+  var restoreURL: URL? { get }
   /// The MIME type for the current page
   var contentsMimeType: String? { get }
   /// The title for the page

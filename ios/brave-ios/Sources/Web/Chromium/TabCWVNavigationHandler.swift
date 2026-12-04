@@ -119,6 +119,7 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
     }
 
     tab.isRestoring = false
+    tab.restoreURL = nil
     tab.didCommitNavigation()
   }
 
