@@ -861,6 +861,9 @@
   <message name="IDS_AI_CHAT_DICTATION_ERROR" desc="The message shown below Leo's message box when dictation stops because of an unexpected problem" formatter_data="webui=AiChat">
     Dictation stopped because of a problem. Try again.
   </message>
+  <message name="IDS_AI_CHAT_DICTATION_LANGUAGE_BUTTON_LABEL" desc="The label for the button next to the microphone in Leo's message box. The button opens a menu of the languages that dictation can use, and the user selects the language that they speak." formatter_data="webui=AiChat">
+    Dictation language
+  </message>
   <message name="IDS_AI_CHAT_MENU_TITLE_CUSTOM_MODELS" desc="The menu section label for custom models added by the user" formatter_data="webui=AiChat">
     Custom models
   </message>
