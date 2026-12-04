@@ -5302,6 +5302,20 @@ extension Strings {
       value: "Open links from Ask Brave and Brave Search in preview tabs",
       comment: "The description of the toggle for user to turn on open link in quick view mode."
     )
+    public static let enableToolbarGesturesTitle = NSLocalizedString(
+      "tabs.settings.enableToolbarGesturesTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Enable Toolbar Gestures",
+      comment: "A title next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar"
+    )
+    public static let enableToolbarGesturesDescription = NSLocalizedString(
+      "tabs.settings.enableToolbarGesturesDescription",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Quickly switch tabs by swiping left or right on the bottom toolbar",
+      comment: "A description next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar. Describes what gestures the user can perform and what will happen"
+    )
   }
 }
 
