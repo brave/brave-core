@@ -16,6 +16,7 @@
 #include "brave/browser/image_metadata_stripper/file_upload_controller.h"
 #include "brave/browser/misc_metrics/captcha_metrics.h"
 #include "brave/browser/misc_metrics/page_metrics_tab_helper.h"
+#include "brave/browser/night_mode/night_mode_tab_helper.h"
 #include "brave/browser/onboarding/onboarding_tab_helper.h"
 #include "brave/browser/serp_metrics/serp_metrics_tab_helper.h"
 #include "brave/browser/ui/side_panel/brave_side_panel_utils.h"
@@ -355,6 +356,8 @@ void BraveTabFeatures::Init(TabInterface& tab, Profile* profile) {
 
   brave_shields_tab_helper_ =
       std::make_unique<brave_shields::BraveShieldsTabHelper>(tab);
+  night_mode_tab_helper_ =
+      std::make_unique<night_mode::NightModeTabHelper>(tab);
   perf_predictor_tab_helper_ =
       std::make_unique<brave_perf_predictor::PerfPredictorTabHelper>(tab);
 
