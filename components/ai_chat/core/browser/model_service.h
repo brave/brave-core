@@ -149,7 +149,12 @@ class ModelService : public KeyedService {
   // changes. Ref-counted rather than boolean, since a side panel in one
   // window and a full-page tab in another can be visible simultaneously. On
   // a 0->1 transition, fetches immediately and starts a self-rescheduling
-  // refresh timer; on a 1->0 transition, stops it.
+  // refresh timer; on a 1->0 transition, stops it. Every Hidden() must pair
+  // with an earlier Visible(); an unmatched Hidden() hits
+  // `CHECK_GT(remote_models_visible_surface_count_, 0u)`. When
+  // `kAIChatRemoteModelsConfig` is disabled there is no
+  // `remote_models_provider_`, and these calls only adjust the count and
+  // never fetch.
   void OnRemoteModelsSurfaceVisible();
   void OnRemoteModelsSurfaceHidden();
 

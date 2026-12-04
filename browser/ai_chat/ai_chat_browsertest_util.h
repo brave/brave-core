@@ -6,17 +6,13 @@
 #ifndef BRAVE_BROWSER_AI_CHAT_AI_CHAT_BROWSERTEST_UTIL_H_
 #define BRAVE_BROWSER_AI_CHAT_AI_CHAT_BROWSERTEST_UTIL_H_
 
-#include "brave/browser/ai_chat/model_service_factory.h"
-#include "brave/components/ai_chat/core/browser/model_service.h"
-#include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+class BrowserWindowInterface;
 
 namespace ai_chat {
 
-inline ModelService* GetModelServiceForBrowserTest(
-    BrowserWindowInterface* browser) {
-  return ModelServiceFactory::GetForBrowserContext(browser->GetProfile());
-}
+class ModelService;
+
+ModelService* GetModelServiceForBrowserTest(BrowserWindowInterface* browser);
 
 }  // namespace ai_chat
 

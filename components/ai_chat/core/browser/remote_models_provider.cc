@@ -7,6 +7,7 @@
 
 #include <utility>
 
+#include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/location.h"
@@ -33,11 +34,7 @@ void RemoteModelsProvider::GetModels(GetModelsCallback callback) {
   if (last_fetch_time_.has_value() &&
       base::Time::Now() - *last_fetch_time_ <
           features::kRemoteModelsCacheTTL.Get()) {
-    std::vector<mojom::ModelPtr> clone;
-    clone.reserve(last_fetched_models_.size());
-    for (const auto& model : last_fetched_models_) {
-      clone.push_back(model.Clone());
-    }
+    auto clone = base::ToVector(last_fetched_models_, &mojom::ModelPtr::Clone);
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(std::move(callback), std::move(clone)));
     return;

@@ -1061,6 +1061,34 @@ class ModelServiceRemoteModelsRefreshTest : public ::testing::Test {
             });
   }
 
+  void CaptureNextRequest() {
+    EXPECT_CALL(*GetMockAPIRequestHelper(), Request(_, _, _, _, _, _, _, _))
+        .WillOnce(
+            [this](
+                const std::string& method, const GURL& url,
+                const std::string& body, const std::string& content_type,
+                ResultCallback result_callback,
+                const base::flat_map<std::string, std::string>& headers,
+                const api_request_helper::APIRequestOptions& options,
+                api_request_helper::APIRequestHelper::ResponseConversionCallback
+                    conversion_callback) {
+              captured_request_callback_ = std::move(result_callback);
+              return Ticket();
+            });
+  }
+
+  bool HasCapturedRequest() const {
+    return !captured_request_callback_.is_null();
+  }
+
+  void RunCapturedRequest(const std::vector<mojom::ModelPtr>& models) {
+    std::string response = MakeModelsResponse(models);
+    base::Value response_body = base::test::ParseJson(response);
+    std::move(captured_request_callback_)
+        .Run(api_request_helper::APIRequestResult(
+            net::HTTP_OK, std::move(response_body), {}, net::OK, GURL()));
+  }
+
  protected:
   base::test::TaskEnvironment task_environment_{
       base::test::TaskEnvironment::TimeSource::MOCK_TIME};
@@ -1072,6 +1100,7 @@ class ModelServiceRemoteModelsRefreshTest : public ::testing::Test {
           /*is_sync_for_unittests=*/true);
 
  private:
+  ResultCallback captured_request_callback_;
   std::unique_ptr<ModelService> service_;
 };
 
@@ -1143,9 +1172,10 @@ TEST_F(ModelServiceRemoteModelsRefreshTest,
   models.push_back(MakeRemoteTestModel("remote-model-1"));
   RespondWith(&models);
 
-  // Hide immediately to stop the freshly-armed refresh timer before waiting
-  // on the disk write below: under MOCK_TIME, RunUntil() fast-forwards
-  // through an armed timer to reach an idle point, firing it prematurely.
+  // Hide immediately to stop the freshly-armed refresh timer before
+  // RunUntil() waits for the cache-timestamp pref write. Under MOCK_TIME,
+  // RunUntil() fast-forwards through an armed timer to reach an idle point,
+  // firing it prematurely.
   service()->OnRemoteModelsSurfaceVisible();
   service()->OnRemoteModelsSurfaceHidden();
   ASSERT_TRUE(base::test::RunUntil([&] {
@@ -1158,8 +1188,9 @@ TEST_F(ModelServiceRemoteModelsRefreshTest,
 
   // Cache hit: no network fetch, and the cache timestamp stays ~1h old
   // (unchanged). Waits via OnModelListUpdated() + RunLoop rather than
-  // RunUntil() on the timer's state, for the same MOCK_TIME reason as
-  // above -- this fires before the next timer gets (re)armed.
+  // RunUntil() on the timer's state. Under MOCK_TIME, RunUntil()
+  // fast-forwards through an armed timer. OnModelListUpdated() fires
+  // before the next timer is armed.
   EXPECT_CALL(*GetMockAPIRequestHelper(), Request(_, _, _, _, _, _, _, _))
       .Times(0);
   base::RunLoop run_loop;
@@ -1178,12 +1209,7 @@ TEST_F(ModelServiceRemoteModelsRefreshTest,
   std::vector<mojom::ModelPtr> refreshed;
   refreshed.push_back(MakeRemoteTestModel("remote-model-2"));
   RespondWith(&refreshed);
-  base::RunLoop run_loop2;
-  EXPECT_CALL(observer, OnModelListUpdated()).WillOnce([&] {
-    run_loop2.Quit();
-  });
   task_environment_.FastForwardBy(base::Hours(23) + base::Minutes(30));
-  run_loop2.Run();
   EXPECT_TRUE(service()->GetModel("remote-model-2"));
 }
 
@@ -1191,9 +1217,9 @@ TEST_F(ModelServiceRemoteModelsRefreshTest,
        FailedRefreshReschedulesAtFullTTLRatherThanRetryingImmediately) {
   RespondWith(nullptr);
 
-  // Resolves synchronously; a failed fetch never writes the disk cache, so
-  // waiting via RunUntil() here would fast-forward through the now-armed
-  // refresh timer instead (see the MOCK_TIME note above).
+  // Resolves synchronously; a failed fetch never writes the disk cache.
+  // Under MOCK_TIME, RunUntil() fast-forwards through an armed timer, so
+  // this does not wait.
   service()->OnRemoteModelsSurfaceVisible();
   ASSERT_TRUE(service()->IsRemoteModelsRefreshTimerRunningForTesting());
 
@@ -1211,6 +1237,39 @@ TEST_F(ModelServiceRemoteModelsRefreshTest,
   RespondWith(&retry_models);
   task_environment_.FastForwardBy(base::Minutes(2));
   EXPECT_TRUE(service()->GetModel("remote-model-1"));
+}
+
+TEST_F(ModelServiceRemoteModelsRefreshTest,
+       HiddenWhileRefreshInFlightDoesNotRearmTimer) {
+  std::vector<mojom::ModelPtr> models;
+  models.push_back(MakeRemoteTestModel("remote-model-1"));
+  CaptureNextRequest();
+
+  service()->OnRemoteModelsSurfaceVisible();
+  ASSERT_TRUE(base::test::RunUntil([&] { return HasCapturedRequest(); }));
+
+  service()->OnRemoteModelsSurfaceHidden();
+  RunCapturedRequest(models);
+
+  EXPECT_TRUE(service()->GetModel("remote-model-1"));
+  EXPECT_FALSE(service()->IsRemoteModelsRefreshTimerRunningForTesting());
+}
+
+TEST_F(ModelServiceRemoteModelsRefreshTest,
+       ReshowWhileRefreshInFlightDoesNotFetchAgain) {
+  std::vector<mojom::ModelPtr> models;
+  models.push_back(MakeRemoteTestModel("remote-model-1"));
+  CaptureNextRequest();
+
+  service()->OnRemoteModelsSurfaceVisible();
+  ASSERT_TRUE(base::test::RunUntil([&] { return HasCapturedRequest(); }));
+
+  service()->OnRemoteModelsSurfaceHidden();
+  service()->OnRemoteModelsSurfaceVisible();
+  RunCapturedRequest(models);
+
+  EXPECT_TRUE(service()->GetModel("remote-model-1"));
+  EXPECT_TRUE(service()->IsRemoteModelsRefreshTimerRunningForTesting());
 }
 
 }  // namespace ai_chat

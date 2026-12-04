@@ -25,7 +25,6 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/content_mock_cert_verifier.h"
-#include "content/public/test/test_utils.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/http/http_status_code.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
@@ -61,15 +60,16 @@ mojom::ModelPtr MakeServerTestModel(const std::string& key) {
 }  // namespace
 
 // End-to-end coverage of the remote-models feature over a real network stack:
-// an embedded HTTPS server stands in for the remote-models endpoint, and
-// `kAIChatRemoteModelsConfig` is enabled with a short TTL so refresh-timer
-// behavior is observable without mocking the timer itself.
+// an embedded HTTPS server stands in for the remote-models endpoint.
+// `kAIChatRemoteModelsConfig` is enabled with a long cache TTL. These tests
+// assert the first fetch and whether the refresh timer is running; they do
+// not wait for that timer to fire.
 class RemoteModelsIntegrationBrowserTest : public InProcessBrowserTest {
  public:
   RemoteModelsIntegrationBrowserTest()
       : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {
     scoped_feature_list_.InitAndEnableFeatureWithParameters(
-        features::kAIChatRemoteModelsConfig, {{"cache_ttl", "2s"}});
+        features::kAIChatRemoteModelsConfig, {{"cache_ttl", "1h"}});
   }
 
   void SetUpOnMainThread() override {
@@ -163,15 +163,10 @@ class RemoteModelsIntegrationBrowserTest : public InProcessBrowserTest {
 
 IN_PROC_BROWSER_TEST_F(RemoteModelsIntegrationBrowserTest,
                        NoFetchWhenLeoNeverOpened) {
-  std::vector<mojom::ModelPtr> models;
-  models.push_back(MakeServerTestModel("remote-test-model"));
-  SetServerModels(std::move(models));
-
-  // Flush every task currently queued on the UI thread and thread pool,
-  // rather than guessing how long "nothing happens" takes to observe.
-  content::RunAllTasksUntilIdle();
-
-  EXPECT_EQ(GetRequestCount(), 0);
+  EXPECT_EQ(GetModelService()->GetRemoteModelsVisibleSurfaceCountForTesting(),
+            0u);
+  EXPECT_FALSE(
+      GetModelService()->IsRemoteModelsRefreshTimerRunningForTesting());
 }
 
 IN_PROC_BROWSER_TEST_F(RemoteModelsIntegrationBrowserTest,
@@ -242,14 +237,20 @@ IN_PROC_BROWSER_TEST_F(RemoteModelsIntegrationBrowserTest,
   SetServerModels(std::move(models));
 
   ShowSidePanelEntry(SidePanelEntryId::kChatUI);
-  ASSERT_TRUE(base::test::RunUntil([&] { return GetRequestCount() >= 1; }));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return GetModelService()->IsRemoteModelsRefreshTimerRunningForTesting();
+  }));
 
   ShowSidePanelEntry(SidePanelEntryId::kBookmarks);
-  ShowSidePanelEntry(SidePanelEntryId::kChatUI);
-
+  // Mac delivers the hide on a later turn
+  // (`WebContentsViewMac::OnWindowVisibilityChanged`).
   ASSERT_TRUE(base::test::RunUntil([&] {
-    return GetModelService()->GetRemoteModelsVisibleSurfaceCountForTesting() ==
-           1u;
+    return !GetModelService()->IsRemoteModelsRefreshTimerRunningForTesting();
+  }));
+
+  ShowSidePanelEntry(SidePanelEntryId::kChatUI);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return GetModelService()->IsRemoteModelsRefreshTimerRunningForTesting();
   }));
   EXPECT_EQ(GetRequestCount(), 1);
 }

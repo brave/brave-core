@@ -390,8 +390,7 @@ IN_PROC_BROWSER_TEST_F(AIChatUIBrowserTest,
 // `WebContents` alive rather than destroying it
 // (`SidePanelEntry::CacheView()`), so `~AIChatUI()` doesn't run and can't be
 // relied on to signal "no longer visible" -- only `OnVisibilityChanged()`
-// does. This is the scenario Phase 3's visibility-based (not
-// construction/destruction-based) design exists for.
+// does.
 IN_PROC_BROWSER_TEST_F(
     AIChatUIBrowserTest,
     SwitchingSidePanelEntryHidesSurfaceWithoutDestroyingWebContents) {
