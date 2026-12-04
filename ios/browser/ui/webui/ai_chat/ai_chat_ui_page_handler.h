@@ -142,10 +142,6 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
       associated_content_delegate_observation_{this};
   std::unique_ptr<ChatContextObserver> chat_context_observer_;
 
-  // Conversations are not content associated either in standalone mode or in
-  // global side panel mode, to the owner_web_contents_.
-  bool conversations_are_content_associated_ = false;
-
   base::WeakPtrFactory<AIChatUIPageHandler> weak_ptr_factory_{this};
 };
 
