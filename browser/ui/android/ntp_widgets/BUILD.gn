@@ -4,10 +4,12 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//build/config/android/rules.gni")
+import("//third_party/jni_zero/jni_zero.gni")
 
 android_library("java") {
   sources = [
     "java/src/org/chromium/chrome/browser/ntp/NtpUtil.java",
+    "java/src/org/chromium/chrome/browser/ntp/SponsoredSite.java",
     "java/src/org/chromium/chrome/browser/settings/BraveRadioButtonGroupTopSitesDisplayModePreference.java",
   ]
 
@@ -20,7 +22,11 @@ android_library("java") {
     "//components/browser_ui/widget/android:java",
     "//content/public/android:content_full_java",
     "//third_party/androidx:androidx_preference_preference_java",
+    "//third_party/jni_zero:jni_zero_java",
+    "//url:gurl_java",
   ]
+
+  srcjar_deps = [ ":jni_headers" ]
 
   resources_package = "org.chromium.brave.browser.ntp_widgets"
 }
@@ -29,4 +35,8 @@ android_resources("java_resources") {
   sources = [
     "java/res/layout/radio_button_group_top_sites_display_mode_preference.xml",
   ]
+}
+
+generate_jni("jni_headers") {
+  sources = [ "java/src/org/chromium/chrome/browser/ntp/SponsoredSite.java" ]
 }

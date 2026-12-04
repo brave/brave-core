@@ -18,11 +18,13 @@
 #include "base/json/json_reader.h"
 #include "base/memory/raw_ptr.h"
 #include "base/path_service.h"
+#include "base/strings/strcat.h"
 #include "base/test/scoped_command_line.h"
 #include "base/test/task_environment.h"
 #include "base/test/values_test_util.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_component_updater/browser/mock_on_demand_updater.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_data.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service_waiter.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/ntp_sponsored_content_data.h"
@@ -37,6 +39,9 @@
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace ntp_background_images {
+
+constexpr char kTestSponsoredSitesUrlPrefix[] =
+    "chrome://sponsored-site-image/";
 
 constexpr char kTestEmptyComponent[] = R"(
     {
@@ -415,6 +420,11 @@ class NTPBackgroundImagesServiceForTesting : public NTPBackgroundImagesService {
     sponsored_content_installed_dir_ = dir;
   }
 
+  void SetSponsoredSitesDataForTesting(
+      std::unique_ptr<NTPSponsoredSitesData> sponsored_sites_data) {
+    sponsored_sites_data_ = std::move(sponsored_sites_data);
+  }
+
   bool sponsored_images_component_started = false;
   bool background_images_component_started = false;
 };
@@ -479,13 +489,40 @@ class NTPBackgroundImagesServiceTest : public testing::Test {
     // Sponsored content only loads once something has subscribed to it.
     service_->RegisterSponsoredImagesComponent();
 
+    const base::FilePath image_dir = CreateSponsoredSiteImage();
+
+    // Parsing sponsored sites checks referenced image files on disk, so it
+    // runs on the `ThreadPool`; wait for it to reply.
+    NTPBackgroundImagesServiceWaiter waiter(*service_);
+    sponsored_content_service_->NotifySponsoredSiteContent(
+        installed_dir_.GetPath(), BuildSponsoredSitesDict());
+    waiter.WaitForOnSponsoredSitesDataDidUpdate();
+
+    return image_dir;
+  }
+
+  void SetUpSponsoredSiteWithImageUrlPrefix(const std::string& url_prefix) {
+    CreateSponsoredSiteImage();
+
+    auto sites_data = std::make_unique<NTPSponsoredSitesData>(
+        BuildSponsoredSitesDict(), installed_dir_.GetPath(), url_prefix);
+    CHECK(sites_data->IsValid());
+    service_->SetSponsoredSitesDataForTesting(std::move(sites_data));
+    service_->SetSponsoredImagesInstalledDirForTesting(
+        installed_dir_.GetPath());
+  }
+
+  base::FilePath CreateSponsoredSiteImage() {
     CHECK(installed_dir_.CreateUniqueTempDir());
     const base::FilePath image_dir =
         installed_dir_.GetPath().AppendASCII("tiles");
     CHECK(base::CreateDirectory(image_dir));
     CHECK(base::WriteFile(image_dir.AppendASCII("image.webp"), ""));
+    return image_dir;
+  }
 
-    const base::DictValue dict = base::test::ParseJsonDict(R"(
+  static base::DictValue BuildSponsoredSitesDict() {
+    return base::test::ParseJsonDict(R"(
         {
           "schemaVersion": 1,
           "tiles": [
@@ -500,14 +537,6 @@ class NTPBackgroundImagesServiceTest : public testing::Test {
             }
           ]
         })");
-    // Parsing sponsored sites checks referenced image files on disk, so it
-    // runs on the `ThreadPool`; wait for it to reply.
-    NTPBackgroundImagesServiceWaiter waiter(*service_);
-    sponsored_content_service_->NotifySponsoredSiteContent(
-        installed_dir_.GetPath(), dict.Clone());
-    waiter.WaitForOnSponsoredSitesDataDidUpdate();
-
-    return image_dir;
   }
 
  protected:
@@ -936,6 +965,74 @@ TEST_F(NTPBackgroundImagesServiceTest,
 
   EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(
       base::FilePath::FromUTF8Unsafe("../tiles/image.webp")));
+}
+
+TEST_F(NTPBackgroundImagesServiceTest,
+       MaybeGetSponsoredSiteImageFilePathRejectsImageWithUnexpectedHost) {
+  Init();
+
+  SetUpSponsoredSiteWithImageUrlPrefix("https://foo.com/");
+
+  EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(
+      base::FilePath::FromUTF8Unsafe("tiles/image.webp")));
+}
+
+TEST_F(NTPBackgroundImagesServiceTest,
+       MaybeGetSponsoredSiteImageFilePathRejectsImageWithUnexpectedScheme) {
+  Init();
+
+  SetUpSponsoredSiteWithImageUrlPrefix("https://sponsored-site-image/");
+
+  EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(
+      base::FilePath::FromUTF8Unsafe("tiles/image.webp")));
+}
+
+TEST_F(NTPBackgroundImagesServiceTest,
+       MaybeGetSponsoredSiteImageFilePathReturnsPathForSponsoredSite) {
+  Init();
+
+  const base::FilePath image_dir = SetUpSponsoredSiteWithImage();
+  const NTPSponsoredSitesData* const sites_data =
+      service_->GetSponsoredSitesData();
+  ASSERT_TRUE(sites_data);
+  ASSERT_THAT(sites_data->sites, ::testing::SizeIs(1));
+
+  std::optional<base::FilePath> image_file_path =
+      service_->MaybeGetSponsoredSiteImageFilePath(*mojom::SponsoredSite::New(
+          sites_data->sites[0].relative_image_url_spec, /*title=*/"",
+          /*ad_disclosure=*/"", /*target_url=*/"",
+          /*has_genuine_visit=*/false));
+
+  EXPECT_THAT(image_file_path,
+              ::testing::Optional(image_dir.AppendASCII("image.webp")));
+}
+
+TEST_F(NTPBackgroundImagesServiceTest,
+       MaybeGetSponsoredSiteImageFilePathRejectsInvalidSponsoredSiteImage) {
+  struct TestCase {
+    std::string name;
+    std::string relative_image_url;
+  };
+  const TestCase test_cases[] = {
+      {"WithEmptyUrl", ""},
+      {"WithUnknownImage",
+       base::StrCat({kTestSponsoredSitesUrlPrefix, "tiles/unknown.webp"})},
+      {"WithUnexpectedHost", "https://foo.com/tiles/image.webp"},
+      {"WithUnexpectedScheme", "https://sponsored-site-image/tiles/image.webp"},
+      {"WithEmptyPath", kTestSponsoredSitesUrlPrefix},
+  };
+
+  Init();
+
+  SetUpSponsoredSiteWithImage();
+
+  for (const auto& test_case : test_cases) {
+    SCOPED_TRACE(test_case.name);
+    mojom::SponsoredSite sponsored_site;
+    sponsored_site.relative_image_url = test_case.relative_image_url;
+
+    EXPECT_FALSE(service_->MaybeGetSponsoredSiteImageFilePath(sponsored_site));
+  }
 }
 
 TEST_F(
