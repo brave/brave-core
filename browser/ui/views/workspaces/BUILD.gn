@@ -5,6 +5,8 @@
 
 source_set("workspaces") {
   sources = [
+    "workspace_button_text.cc",
+    "workspace_button_text.h",
     "workspace_dialog.cc",
     "workspace_dialog.h",
     "workspace_row_view.cc",
@@ -16,9 +18,10 @@ source_set("workspaces") {
   ]
 
   # The create dialog is made only through the controller, so it stays
-  # private. The controller is the entry point used by the tab strip region
-  # views; the bubble and row views are referenced by browser tests.
+  # private. The controller and the button text are used by the tab strip
+  # region views; the bubble and row views are referenced by browser tests.
   public = [
+    "workspace_button_text.h",
     "workspace_row_view.h",
     "workspaces_bubble_controller.h",
     "workspaces_bubble_view.h",
@@ -39,6 +42,7 @@ source_set("workspaces") {
     "//chrome/browser/ui/tabs:tab_strip",
     "//components/constrained_window",
     "//ui/base",
+    "//ui/gfx",
   ]
 }
 
