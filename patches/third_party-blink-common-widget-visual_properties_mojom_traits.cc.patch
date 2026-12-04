@@ -1,0 +1,14 @@
+diff --git a/third_party/blink/common/widget/visual_properties_mojom_traits.cc b/third_party/blink/common/widget/visual_properties_mojom_traits.cc
+index 984eefe4494ce495122c6570361ad7d14fbe18e0..364bd868572e7d2c4ab027f039244b434574cdfe 100644
+--- a/third_party/blink/common/widget/visual_properties_mojom_traits.cc
++++ b/third_party/blink/common/widget/visual_properties_mojom_traits.cc
+@@ -16,6 +16,9 @@ bool StructTraits<
+     blink::VisualProperties>::Read(blink::mojom::VisualPropertiesDataView data,
+                                    blink::VisualProperties* out) {
+   if (!data.ReadScreenInfos(&out->screen_infos) ||
++      // Brave: see VisualProperties::outermost_main_frame_size.
++      !data.ReadOutermostMainFrameSize(
++          &out->outermost_main_frame_size) ||
+       !data.ReadMinSizeForAutoResize(&out->min_size_for_auto_resize) ||
+       !data.ReadMaxSizeForAutoResize(&out->max_size_for_auto_resize) ||
+       !data.ReadNewSizeDevicePx(&out->new_size_device_px) ||

@@ -1,0 +1,16 @@
+diff --git a/third_party/blink/public/mojom/widget/visual_properties.mojom b/third_party/blink/public/mojom/widget/visual_properties.mojom
+index d3fe5b00d69675819c6f642cb05ce4f042fb11f3..8f5aed1b35ca414a26bcd89ed550ad7a32b916bf 100644
+--- a/third_party/blink/public/mojom/widget/visual_properties.mojom
++++ b/third_party/blink/public/mojom/widget/visual_properties.mojom
+@@ -14,6 +14,11 @@ import "ui/base/mojom/window_show_state.mojom";
+ 
+ // See public/common/widget/visual_properties.h
+ struct VisualProperties {
++  // Brave: the outermost main frame size in DIP. Populated for child
++  // frame widgets so a cross-site iframe can farble its window and
++  // device dimensions to the top frame's size before the asynchronous
++  // viewport intersection update arrives.
++  gfx.mojom.Size outermost_main_frame_size;
+   // Info about all screens, including the one currently showing the widget.
+   display.mojom.ScreenInfos screen_infos;
+ 

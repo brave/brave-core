@@ -1,8 +1,19 @@
 diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
-index 61e0a27104cc4f07f128332159b4af05206606ac..9956e76cf0a55bce9772d36c489027a9a1c536a1 100644
+index 61e0a27104cc4f07f128332159b4af05206606ac..96f274595ebd03e035f984aea2493c51f4d65e2c 100644
 --- a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
 +++ b/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
-@@ -5881,7 +5881,8 @@ void WebFrameWidgetImpl::DidUpdateSurfaceAndScreen(
+@@ -2012,6 +2012,10 @@ bool WebFrameWidgetImpl::ShouldAckSyntheticInputImmediately() {
+ 
+ void WebFrameWidgetImpl::UpdateVisualProperties(
+     const VisualProperties& properties) {
++  if (!ForMainFrame() && local_root_ && local_root_->GetFrame()) {
++    local_root_->GetFrame()->SeedOutermostMainFrameSizeForFarbling(
++        properties.outermost_main_frame_size);
++  }
+   VisualProperties visual_properties(properties);
+   if (browser_controls_top_height_override_) {
+     visual_properties.browser_controls_params.top_controls_height =
+@@ -5881,7 +5885,8 @@ void WebFrameWidgetImpl::DidUpdateSurfaceAndScreen(
          screen->UpdateDisplayId(effective_screen_infos.current().display_id);
          CoreInitializer::GetInstance().DidUpdateScreens(
              *local_frame->GetFrame(), effective_screen_infos);

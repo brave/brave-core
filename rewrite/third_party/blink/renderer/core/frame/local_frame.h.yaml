@@ -1,0 +1,27 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Necessary because of the use of `CORE_EXPORT` in the class declaration.
+blank_macros_for_ast_parsing: true
+
+substitutions:
+  - description: |-
+      Seed the replicated outermost main frame size for farbling.
+
+      A cross-site iframe reads GetOutermostMainFrameSize() on its first script
+      to farble window and device dimensions to the top frame's size. That value
+      normally arrives via an asynchronous viewport intersection update that can
+      lose the race on a warm reload, so the local root widget seeds it from its
+      VisualProperties. Only seeds while empty, so the real intersection update
+      (which excludes scrollbars) always wins once it lands.
+    add_to_public:
+      class_name: LocalFrame
+      code: |-
+        void SeedOutermostMainFrameSizeForFarbling(const gfx::Size& size) {
+          if (!size.IsEmpty() &&
+              intersection_state_.outermost_main_frame_size.IsEmpty()) {
+            intersection_state_.outermost_main_frame_size = size;
+          }
+        }
