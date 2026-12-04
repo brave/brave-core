@@ -18,7 +18,7 @@
 #include "base/sequence_checker.h"
 #include "base/timer/elapsed_timer.h"
 #include "brave/components/brave_vpn/app/v2/agent/browser_host_provider_impl.h"
-#include "brave/components/brave_vpn/app/v2/agent/browser_identity.h"
+#include "brave/components/brave_vpn/app/v2/shared/client_process_identity.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #include "components/named_mojo_ipc_server/connection_info.h"
 #include "components/named_mojo_ipc_server/ipc_server.h"
@@ -92,14 +92,14 @@ class BrowserRegistry : public BrowserHostProviderImpl::Delegate {
   // Per-connection state, keyed by BrowserHostProvider receiver id.
   struct Connection {
     ConnectionState state = ConnectionState::kIdentified;
-    scoped_refptr<BrowserIdentity> identity;
+    scoped_refptr<ClientProcessIdentity> identity;
     std::unique_ptr<BrowserHostImpl> host_session;
   };
 
   // A peer captured at accept time. Keyed by pid, so two connections from one
   // process share an identity.
   struct Peer {
-    scoped_refptr<BrowserIdentity> identity;
+    scoped_refptr<ClientProcessIdentity> identity;
     base::ElapsedTimer time_since_capture;
   };
 
@@ -134,13 +134,13 @@ class BrowserRegistry : public BrowserHostProviderImpl::Delegate {
   // |info|, or null if there is none to verify against. Called from
   // InitializeBrowser(), before any connection entry exists. Drops the capture
   // it looked at when that capture has expired or belongs to another process.
-  scoped_refptr<BrowserIdentity> ResolvePeer(
+  scoped_refptr<ClientProcessIdentity> ResolvePeer(
       const named_mojo_ipc_server::ConnectionInfo& info);
 
   // Second half of InitializeBrowser(): marks the connection verified and
   // answers the identity channel.
   void OnPeerVerified(PendingInit pending,
-                      BrowserIdentity::VerificationResult result);
+                      ClientProcessIdentity::VerificationResult result);
 
   // Drops expired entries, releasing the process references they pin.
   void RemoveExpiredPeers();

@@ -24,8 +24,6 @@ source_set("core") {
     "browser_host_impl.h",
     "browser_host_provider_impl.cc",
     "browser_host_provider_impl.h",
-    "browser_identity.cc",
-    "browser_identity.h",
     "browser_registry.cc",
     "browser_registry.h",
     "connection_api.cc",
@@ -38,27 +36,11 @@ source_set("core") {
   ]
 
   if (is_win) {
-    sources += [
-      "win/browser_identity_win.cc",
-      "win/single_instance_win.cc",
-    ]
+    sources += [ "win/single_instance_win.cc" ]
   }
 
   if (is_posix) {
     sources += [ "posix/single_instance_posix.cc" ]
-  }
-
-  if (is_linux) {
-    sources += [
-      "linux/browser_identity_linux.cc",
-      "linux/browser_identity_linux_internal.cc",
-      "linux/browser_identity_linux_internal.h",
-    ]
-  }
-
-  if (is_mac) {
-    sources += [ "mac/browser_identity_mac.cc" ]
-    libs = [ "bsm" ]
   }
 
   public_deps = [
@@ -181,8 +163,6 @@ source_set("test_support") {
     "test/fake_browser.h",
     "test/fake_browser_endpoint.cc",
     "test/fake_browser_endpoint.h",
-    "test/fake_browser_identity.cc",
-    "test/fake_browser_identity.h",
     "test/fake_connection_api.cc",
     "test/fake_connection_api.h",
     "test/fake_connection_manager.cc",
@@ -205,21 +185,17 @@ source_set("unit_tests") {
   sources = [
     "browser_host_impl_unittest.cc",
     "browser_host_provider_impl_unittest.cc",
-    "browser_identity_unittest.cc",
     "browser_registry_unittest.cc",
     "connection_manager_unittest.cc",
     "single_instance_unittest.cc",
   ]
-
-  if (is_linux) {
-    sources += [ "linux/browser_identity_linux_internal_unittest.cc" ]
-  }
 
   deps = [
     ":core",
     ":test_support",
     "//base",
     "//base/test:test_support",
+    "//brave/components/brave_vpn/app/v2/shared:test_support",
     "//brave/components/brave_vpn/common/mojom:agent",
     "//components/named_mojo_ipc_server:test_support",
     "//mojo/public/cpp/bindings",

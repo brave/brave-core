@@ -19,10 +19,10 @@
 #include "base/test/task_environment.h"
 #include "base/time/time.h"
 #include "brave/components/brave_vpn/app/v2/agent/browser_host_provider_impl.h"
-#include "brave/components/brave_vpn/app/v2/agent/browser_identity.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_browser.h"
-#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser_identity.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_manager.h"
+#include "brave/components/brave_vpn/app/v2/shared/client_process_identity.h"
+#include "brave/components/brave_vpn/app/v2/shared/test/fake_client_process_identity.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #include "components/named_mojo_ipc_server/connection_info.h"
 #include "components/named_mojo_ipc_server/fake_ipc_server.h"
@@ -43,20 +43,24 @@ class BrowserRegistryTest : public testing::Test {
  protected:
   BrowserRegistryTest()
       : identity_capture_callback_reset_(
-            SetBrowserIdentityCaptureCallbackForTesting(base::BindRepeating(
-                &BrowserRegistryTest::CaptureIdentityForConnection,
-                base::Unretained(this)))) {
+            SetClientProcessIdentityCaptureCallbackForTesting(
+                base::BindRepeating(
+                    &BrowserRegistryTest::CaptureIdentityForConnection,
+                    base::Unretained(this)))) {
     registry_ = BrowserRegistry::CreateForTesting(
         connection_manager_,
         std::make_unique<named_mojo_ipc_server::FakeIpcServer>(&server_state_));
   }
 
-  scoped_refptr<BrowserIdentity> CaptureIdentityForConnection(
-      const named_mojo_ipc_server::ConnectionInfo&) {
+  scoped_refptr<ClientProcessIdentity> CaptureIdentityForConnection(
+      const named_mojo_ipc_server::ConnectionInfo&,
+      ClientProcessIdentity::UserScope user_scope) {
+    // Browsers run as the agent's own user, in its session.
+    EXPECT_EQ(ClientProcessIdentity::UserScope::kSameUser, user_scope);
     if (identity_capture_fails_) {
       return nullptr;
     }
-    return base::MakeRefCounted<FakeBrowserIdentity>(
+    return base::MakeRefCounted<FakeClientProcessIdentity>(
         current_connection_pid_, base::BindLambdaForTesting([this]() {
           return identity_verification_result_;
         }),
@@ -167,9 +171,9 @@ class BrowserRegistryTest : public testing::Test {
   base::ProcessId current_connection_pid_ = base::kNullProcessId;
   bool identity_capture_fails_ = false;
   bool identity_is_same_process_ = true;
-  BrowserIdentity::VerificationResult identity_verification_result_ =
-      BrowserIdentity::VerificationResult::kAccepted;
-  base::AutoReset<BrowserIdentityCaptureCallback>
+  ClientProcessIdentity::VerificationResult identity_verification_result_ =
+      ClientProcessIdentity::VerificationResult::kAccepted;
+  base::AutoReset<ClientProcessIdentityCaptureCallback>
       identity_capture_callback_reset_;
   FakeConnectionManager connection_manager_;
   std::unique_ptr<BrowserRegistry> registry_;
@@ -622,7 +626,7 @@ TEST_F(BrowserRegistryTest, AllowsRebindingAfterTheCaptureExpires) {
   // The verdict belongs to the connection, so a rebind must not consult it
   // again: this would refuse if it did.
   identity_verification_result_ =
-      BrowserIdentity::VerificationResult::kRejected;
+      ClientProcessIdentity::VerificationResult::kRejected;
 
   FakeBrowser second;
   EXPECT_EQ(mojom::BindHostResult::kSuccess,
@@ -653,7 +657,7 @@ TEST_F(BrowserRegistryTest, ForgetsIdentityWhenTheConnectionGoesAway) {
 // on Initialize(), before it has handed over any session handles.
 TEST_F(BrowserRegistryTest, RejectsBrowserThatFailsVerification) {
   identity_verification_result_ =
-      BrowserIdentity::VerificationResult::kRejected;
+      ClientProcessIdentity::VerificationResult::kRejected;
 
   FakeBrowser browser;
   EXPECT_EQ(mojom::InitializeResult::kRejected,
@@ -665,7 +669,7 @@ TEST_F(BrowserRegistryTest, RejectsBrowserThatFailsVerification) {
 // replaced mid-update from going permanently unavailable.
 TEST_F(BrowserRegistryTest, ReportsInconclusiveVerificationAsRetryable) {
   identity_verification_result_ =
-      BrowserIdentity::VerificationResult::kInconclusive;
+      ClientProcessIdentity::VerificationResult::kInconclusive;
 
   FakeBrowser browser;
   EXPECT_EQ(mojom::InitializeResult::kInconclusive,
@@ -677,14 +681,14 @@ TEST_F(BrowserRegistryTest, ReportsInconclusiveVerificationAsRetryable) {
 // verify it again and again on one connection.
 TEST_F(BrowserRegistryTest, FailedVerificationSpendsTheConnection) {
   identity_verification_result_ =
-      BrowserIdentity::VerificationResult::kRejected;
+      ClientProcessIdentity::VerificationResult::kRejected;
 
   const mojo::ReceiverId connection = NextConnectionId();
   FakeBrowser first;
   ASSERT_EQ(mojom::InitializeResult::kRejected, Initialize(first, connection));
 
   identity_verification_result_ =
-      BrowserIdentity::VerificationResult::kAccepted;
+      ClientProcessIdentity::VerificationResult::kAccepted;
 
   // Asking again on the same connection is refused whatever the verdict would
   // now be, and no host can be bound either.

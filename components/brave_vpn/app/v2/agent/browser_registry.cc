@@ -24,7 +24,7 @@
 #include "base/time/time.h"
 #include "base/timer/elapsed_timer.h"
 #include "brave/components/brave_vpn/app/v2/agent/browser_host_impl.h"
-#include "brave/components/brave_vpn/app/v2/agent/browser_identity.h"
+#include "brave/components/brave_vpn/app/v2/shared/client_process_identity.h"
 #include "build/build_config.h"
 #include "components/named_mojo_ipc_server/named_mojo_ipc_server.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
@@ -49,6 +49,10 @@ constexpr uint32_t kMinSupportedProtocolVersion = 1;
 // calls BindBrowserHost() from pinning a process handle for the life of the
 // agent.
 constexpr base::TimeDelta kCapturedPeerIdleTimeout = base::Seconds(10);
+
+// Browsers run as the agent's own user, in its session.
+constexpr ClientProcessIdentity::UserScope kIdentityUserScope =
+    ClientProcessIdentity::UserScope::kSameUser;
 
 named_mojo_ipc_server::EndpointOptions GetEndpointOptions(
     mojo::NamedPlatformChannel::ServerName server_name) {
@@ -116,7 +120,8 @@ brave_vpn::mojom::BrowserHostProvider* BrowserRegistry::OnBrowserConnecting(
   // The only jobs are to reject peers that are cheap to rule out, and to pin
   // the peer so the expensive check later inspects the process that actually
   // connected rather than whatever holds its pid by then.
-  scoped_refptr<BrowserIdentity> identity = BrowserIdentity::Create(info);
+  scoped_refptr<ClientProcessIdentity> identity =
+      ClientProcessIdentity::Create(info, kIdentityUserScope);
   if (!identity) {
     return nullptr;
   }
@@ -142,13 +147,14 @@ brave_vpn::mojom::BrowserHostProvider* BrowserRegistry::OnBrowserConnecting(
   return &host_provider_;
 }
 
-scoped_refptr<BrowserIdentity> BrowserRegistry::ResolvePeer(
+scoped_refptr<ClientProcessIdentity> BrowserRegistry::ResolvePeer(
     const named_mojo_ipc_server::ConnectionInfo& info) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   // Capturing the dispatching peer is how its pid is read; this identity is
   // discarded, since the accept-time one is what pins the process.
-  scoped_refptr<BrowserIdentity> dispatching = BrowserIdentity::Create(info);
+  scoped_refptr<ClientProcessIdentity> dispatching =
+      ClientProcessIdentity::Create(info, kIdentityUserScope);
   if (!dispatching) {
     return nullptr;
   }
@@ -172,7 +178,7 @@ scoped_refptr<BrowserIdentity> BrowserRegistry::ResolvePeer(
   // capture cannot be allowed to resolve against a capture taken for whoever
   // inherited its pid afterwards. Refusing here is not a verdict about this
   // peer, so it reads as retryable.
-  scoped_refptr<BrowserIdentity> identity = connecting->second.identity;
+  scoped_refptr<ClientProcessIdentity> identity = connecting->second.identity;
   if (!identity->IsSameProcess(*dispatching)) {
     VLOG(1) << "Refusing " << dispatching->GetDescription()
             << ": capture held for pid belongs to another process ("
@@ -229,7 +235,7 @@ void BrowserRegistry::InitializeBrowser(
 
   // Resolve the peer now: the call arrives one round trip after the connection
   // was accepted, so the capture is all but certain to still be live.
-  scoped_refptr<BrowserIdentity> identity =
+  scoped_refptr<ClientProcessIdentity> identity =
       ResolvePeer(host_server_->current_connection_info());
   if (!identity) {
     VLOG(1) << "Refusing browser " << receiver_id
@@ -251,7 +257,7 @@ void BrowserRegistry::InitializeBrowser(
                       .identity_channel = std::move(identity_channel),
                       .reply = std::move(reply)};
 
-  // Verification may block, so it is BrowserIdentity's task to keep the
+  // Verification may block, so it is ClientProcessIdentity's task to keep the
   // blocking part off this sequence.
   identity->Verify(base::BindOnce(&BrowserRegistry::OnPeerVerified,
                                   weak_factory_.GetWeakPtr(),
@@ -302,7 +308,7 @@ void BrowserRegistry::BindBrowserHost(
 
 void BrowserRegistry::OnPeerVerified(
     PendingInit pending,
-    BrowserIdentity::VerificationResult result) {
+    ClientProcessIdentity::VerificationResult result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   const mojo::ReceiverId receiver_id = pending.receiver_id;
@@ -324,9 +330,9 @@ void BrowserRegistry::OnPeerVerified(
   DCHECK(!connection->host_session);
 
   switch (result) {
-    case BrowserIdentity::VerificationResult::kAccepted:
+    case ClientProcessIdentity::VerificationResult::kAccepted:
       break;
-    case BrowserIdentity::VerificationResult::kRejected:
+    case ClientProcessIdentity::VerificationResult::kRejected:
       // A verdict about this binary, which does not change while it runs. The
       // entry stays so a second Initialize() is refused rather than verifying
       // the same peer again.
@@ -334,7 +340,7 @@ void BrowserRegistry::OnPeerVerified(
               << connection->identity->GetDescription();
       std::move(pending.reply).Run(mojom::InitializeResult::kRejected);
       return;
-    case BrowserIdentity::VerificationResult::kInconclusive:
+    case ClientProcessIdentity::VerificationResult::kInconclusive:
       VLOG(1) << "Browser " << receiver_id << " could not be verified: "
               << connection->identity->GetDescription();
       std::move(pending.reply).Run(mojom::InitializeResult::kInconclusive);

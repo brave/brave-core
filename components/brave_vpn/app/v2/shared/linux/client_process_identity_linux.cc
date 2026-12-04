@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/components/brave_vpn/app/v2/agent/browser_identity.h"
+#include "brave/components/brave_vpn/app/v2/shared/client_process_identity.h"
 
 #include <sys/socket.h>
 #include <unistd.h>
@@ -19,32 +19,34 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/notimplemented.h"
 #include "base/process/process_handle.h"
-#include "brave/components/brave_vpn/app/v2/agent/linux/browser_identity_linux_internal.h"
+#include "brave/components/brave_vpn/app/v2/shared/linux/client_process_identity_linux_internal.h"
 #include "components/named_mojo_ipc_server/connection_info.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 
 namespace brave_vpn::v2 {
 namespace {
-BrowserIdentity::VerificationResult VerifyImpl(base::ProcessId /*pid*/) {
+ClientProcessIdentity::VerificationResult VerifyImpl(base::ProcessId /*pid*/) {
   // TODO(https://github.com/brave/brave-browser/issues/54635)
   // Implement the verification step on Linux.
-  // The passed arguments are copied from the BrowserIdentity object, so this
-  // function can be posted to a thread pool and run without any other context.
+  // The passed arguments are copied from the ClientProcessIdentity object, so
+  // this function can be posted to a thread pool and run without any other
+  // context.
   NOTIMPLEMENTED_LOG_ONCE()
       << "Identity verification is not yet implemented on Linux";
-  return BrowserIdentity::VerificationResult::kAccepted;
+  return ClientProcessIdentity::VerificationResult::kAccepted;
 }
 }  // namespace
 
 // static
-scoped_refptr<BrowserIdentity> BrowserIdentity::Capture(
-    const named_mojo_ipc_server::ConnectionInfo& info) {
+scoped_refptr<ClientProcessIdentity> ClientProcessIdentity::Capture(
+    const named_mojo_ipc_server::ConnectionInfo& info,
+    UserScope user_scope) {
   const ucred& credentials = info.credentials;
   const pid_t pid = credentials.pid;
   if (pid <= 0) {
     return nullptr;
   }
-  if (credentials.uid != geteuid()) {
+  if (user_scope == UserScope::kSameUser && credentials.uid != geteuid()) {
     VLOG(1) << "Peer process is not running as this user, pid=" << pid;
     return nullptr;
   }
@@ -54,7 +56,7 @@ scoped_refptr<BrowserIdentity> BrowserIdentity::Capture(
   // afterwards. If the peer exited and was reaped in between and its pid was
   // handed to a new process, the pidfd, and everything read through it,
   // describe that new process instead. The uid check rules out a new process of
-  // another user. One of this user's processes is not detected, and
+  // another user. One of the connecting user's processes is not detected, and
   // verification, which inspects the pinned process, cannot catch it either.
   // The same holds when the peer hands the connected socket to another process
   // (fork, SCM_RIGHTS) and exits. Reuse needs the cyclic pid allocator to wrap
@@ -83,8 +85,9 @@ scoped_refptr<BrowserIdentity> BrowserIdentity::Capture(
     VLOG(1) << "Cannot read peer uid, pid=" << pid;
     return nullptr;
   }
-  if (*pinned_uid != geteuid()) {
-    VLOG(1) << "Pinned process is not running as this user, pid=" << pid;
+  if (*pinned_uid != credentials.uid) {
+    VLOG(1) << "Pinned process is not running as the connecting user, pid="
+            << pid;
     return nullptr;
   }
 
@@ -96,23 +99,24 @@ scoped_refptr<BrowserIdentity> BrowserIdentity::Capture(
     return nullptr;
   }
 
-  return base::WrapRefCounted(new BrowserIdentity(
+  return base::WrapRefCounted(new ClientProcessIdentity(
       pid, PlatformData{.pidfd = std::move(pidfd),
                         .start_time_ticks = *start_time_ticks}));
 }
 
-std::string BrowserIdentity::GetDescription() const {
+std::string ClientProcessIdentity::GetDescription() const {
   return absl::StrFormat("pid=%d; start_time_ticks=%u", pid_,
                          platform_data_.start_time_ticks);
 }
 
-bool BrowserIdentity::IsSameProcess(const BrowserIdentity& other) const {
+bool ClientProcessIdentity::IsSameProcess(
+    const ClientProcessIdentity& other) const {
   return pid_ == other.pid_ && platform_data_.start_time_ticks ==
                                    other.platform_data_.start_time_ticks;
 }
 
-BrowserIdentity::VerificationRequestCallback
-BrowserIdentity::BindVerificationRequest() const {
+ClientProcessIdentity::VerificationRequestCallback
+ClientProcessIdentity::BindVerificationRequest() const {
   return base::BindOnce(&VerifyImpl, pid_);
 }
 

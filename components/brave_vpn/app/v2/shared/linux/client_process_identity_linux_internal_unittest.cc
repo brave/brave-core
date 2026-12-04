@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/components/brave_vpn/app/v2/agent/linux/browser_identity_linux_internal.h"
+#include "brave/components/brave_vpn/app/v2/shared/linux/client_process_identity_linux_internal.h"
 
 #include <signal.h>
 #include <sys/types.h>
@@ -63,24 +63,25 @@ pid_t UnusedPid() {
   return pid_max;
 }
 
-MULTIPROCESS_TEST_MAIN(BrowserIdentityLinuxInternalTestExitImmediately) {
+MULTIPROCESS_TEST_MAIN(ClientProcessIdentityLinuxInternalTestExitImmediately) {
   return 0;
 }
 
 }  // namespace
 
-TEST(BrowserIdentityLinuxInternalTest, ParsesStartTime) {
+TEST(ClientProcessIdentityLinuxInternalTest, ParsesStartTime) {
   EXPECT_EQ(ParseProcessStartTimeTicks(MakeStatLine("brave", "98765")), 98765u);
 }
 
-TEST(BrowserIdentityLinuxInternalTest, ParsesStartTimeDespiteHostileComm) {
+TEST(ClientProcessIdentityLinuxInternalTest,
+     ParsesStartTimeDespiteHostileComm) {
   for (std::string_view comm : {"a b", "a) b (", ")", "(", ") S 1 2 3"}) {
     SCOPED_TRACE(comm);
     EXPECT_EQ(ParseProcessStartTimeTicks(MakeStatLine(comm, "98765")), 98765u);
   }
 }
 
-TEST(BrowserIdentityLinuxInternalTest, RejectsMalformedStat) {
+TEST(ClientProcessIdentityLinuxInternalTest, RejectsMalformedStat) {
   EXPECT_EQ(ParseProcessStartTimeTicks(""), std::nullopt);
   EXPECT_EQ(ParseProcessStartTimeTicks("1234 brave S 1 1 1"), std::nullopt);
   EXPECT_EQ(ParseProcessStartTimeTicks("1234 (brave) S 1 1 1"), std::nullopt);
@@ -88,7 +89,7 @@ TEST(BrowserIdentityLinuxInternalTest, RejectsMalformedStat) {
             std::nullopt);
 }
 
-TEST(BrowserIdentityLinuxInternalTest, ReadsStartTimeOfCurrentProcess) {
+TEST(ClientProcessIdentityLinuxInternalTest, ReadsStartTimeOfCurrentProcess) {
   std::string stat_contents;
   ASSERT_TRUE(base::ReadFileToStringNonBlocking(
       base::FilePath("/proc/self/stat"), &stat_contents));
@@ -98,7 +99,7 @@ TEST(BrowserIdentityLinuxInternalTest, ReadsStartTimeOfCurrentProcess) {
   EXPECT_EQ(ReadProcessStartTimeTicks(getpid()), expected);
 }
 
-TEST(BrowserIdentityLinuxInternalTest, ProcessIsAliveUntilReaped) {
+TEST(ClientProcessIdentityLinuxInternalTest, ProcessIsAliveUntilReaped) {
   const base::ScopedFD self_pidfd = OpenPidfd(getpid());
   if (!self_pidfd.is_valid() && errno == ENOSYS) {
     GTEST_SKIP() << "pidfd_open() needs Linux 5.3+";
@@ -107,7 +108,7 @@ TEST(BrowserIdentityLinuxInternalTest, ProcessIsAliveUntilReaped) {
   EXPECT_TRUE(IsProcessAlive(self_pidfd));
 
   base::Process child = base::SpawnMultiProcessTestChild(
-      "BrowserIdentityLinuxInternalTestExitImmediately",
+      "ClientProcessIdentityLinuxInternalTestExitImmediately",
       base::GetMultiProcessTestChildBaseCommandLine(), base::LaunchOptions());
   ASSERT_TRUE(child.IsValid());
   const base::ScopedFD pidfd = OpenPidfd(child.Pid());
@@ -126,14 +127,15 @@ TEST(BrowserIdentityLinuxInternalTest, ProcessIsAliveUntilReaped) {
   EXPECT_FALSE(IsProcessAlive(pidfd));
 }
 
-TEST(BrowserIdentityLinuxInternalTest, ParsesEffectiveUid) {
+TEST(ClientProcessIdentityLinuxInternalTest, ParsesEffectiveUid) {
   // All four ids differ, so picking any but the effective one fails.
   EXPECT_EQ(ParseProcessEffectiveUid(
                 MakeStatus("brave", "Uid:\t1000\t1001\t1002\t1003")),
             1001u);
 }
 
-TEST(BrowserIdentityLinuxInternalTest, ParsesEffectiveUidDespiteHostileName) {
+TEST(ClientProcessIdentityLinuxInternalTest,
+     ParsesEffectiveUidDespiteHostileName) {
   // As the kernel prints a process that named itself "x\nUid:\t0\t0\t0\t0":
   // the newline arrives escaped, so the name stays on its own line.
   EXPECT_EQ(ParseProcessEffectiveUid(MakeStatus(
@@ -141,7 +143,7 @@ TEST(BrowserIdentityLinuxInternalTest, ParsesEffectiveUidDespiteHostileName) {
             1001u);
 }
 
-TEST(BrowserIdentityLinuxInternalTest, RejectsMalformedStatus) {
+TEST(ClientProcessIdentityLinuxInternalTest, RejectsMalformedStatus) {
   for (std::string_view uid_line : {
            "",                                    // No uid line.
            "Uid:",                                // No uids.
@@ -158,7 +160,7 @@ TEST(BrowserIdentityLinuxInternalTest, RejectsMalformedStatus) {
   EXPECT_EQ(ParseProcessEffectiveUid(""), std::nullopt);
 }
 
-TEST(BrowserIdentityLinuxInternalTest, RejectsStatusWithTwoUidLines) {
+TEST(ClientProcessIdentityLinuxInternalTest, RejectsStatusWithTwoUidLines) {
   // Cannot come from the kernel, which escapes newlines in the name; refused
   // rather than trusting either line.
   EXPECT_EQ(ParseProcessEffectiveUid(MakeStatus(
@@ -166,16 +168,18 @@ TEST(BrowserIdentityLinuxInternalTest, RejectsStatusWithTwoUidLines) {
             std::nullopt);
 }
 
-TEST(BrowserIdentityLinuxInternalTest, ReadsEffectiveUidOfCurrentProcess) {
+TEST(ClientProcessIdentityLinuxInternalTest,
+     ReadsEffectiveUidOfCurrentProcess) {
   // Checked against geteuid(), a source independent of the parser.
   EXPECT_EQ(ReadProcessEffectiveUid(getpid()), geteuid());
 }
 
-TEST(BrowserIdentityLinuxInternalTest, NoEffectiveUidForNonexistentProcess) {
+TEST(ClientProcessIdentityLinuxInternalTest,
+     NoEffectiveUidForNonexistentProcess) {
   EXPECT_EQ(ReadProcessEffectiveUid(UnusedPid()), std::nullopt);
 }
 
-TEST(BrowserIdentityLinuxInternalTest, NoStartTimeForNonexistentProcess) {
+TEST(ClientProcessIdentityLinuxInternalTest, NoStartTimeForNonexistentProcess) {
   EXPECT_EQ(ReadProcessStartTimeTicks(UnusedPid()), std::nullopt);
 }
 

@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/components/brave_vpn/app/v2/agent/linux/browser_identity_linux_internal.h"
+#include "brave/components/brave_vpn/app/v2/shared/linux/client_process_identity_linux_internal.h"
 
 #include <sys/syscall.h>
 #include <unistd.h>
