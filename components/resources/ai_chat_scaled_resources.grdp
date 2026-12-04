@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <grit-part>
-  <structure type="chrome_scaled_image" name="IDR_LEO_FAVICON_FULLHEIGHT_COLOR" file="leo_favicon_fullheight_color.png" />
+  <structure type="chrome_scaled_image" name="IDR_AI_CHAT_NOTIFICATION_ICON" file="ai_chat_notification_icon.png" />
 </grit-part>

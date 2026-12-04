@@ -66,7 +66,7 @@ void AIChatNotificationHelper::ShowCompletionNotification(
 
   auto notification = std::make_unique<message_center::Notification>(
       message_center::NOTIFICATION_TYPE_SIMPLE, notification_id, title, message,
-      ui::ImageModel::FromResourceId(IDR_LEO_FAVICON_FULLHEIGHT_COLOR),
+      ui::ImageModel::FromResourceId(IDR_AI_CHAT_NOTIFICATION_ICON),
       std::u16string(), GURL(),
       message_center::NotifierId(message_center::NotifierType::SYSTEM_COMPONENT,
                                  kAIChatNotifierId),
