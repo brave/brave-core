@@ -34,8 +34,8 @@
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
-#include "content/public/browser/referrer.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/common/referrer.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "net/test/embedded_test_server/controllable_http_response.h"
@@ -283,8 +283,8 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
   new_tab_response_->Send(
       "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<title>x</title>");
   new_tab_response_->Done();
-  ASSERT_TRUE(content::WaitForLoadStop(
-      tab_strip_model()->GetActiveWebContents()));
+  ASSERT_TRUE(
+      content::WaitForLoadStop(tab_strip_model()->GetActiveWebContents()));
 
   EXPECT_THAT(reported(), IsEmpty());
 }
