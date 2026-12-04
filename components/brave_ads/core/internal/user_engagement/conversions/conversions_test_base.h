@@ -6,8 +6,6 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_USER_ENGAGEMENT_CONVERSIONS_CONVERSIONS_TEST_BASE_H_
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_USER_ENGAGEMENT_CONVERSIONS_CONVERSIONS_TEST_BASE_H_
 
-#include <memory>
-
 #include "base/functional/callback.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/actions/conversion_action_types.h"
@@ -34,15 +32,18 @@ class BraveAdsConversionsTestBase : public TestBase {
  protected:
   BraveAdsConversionsTestBase();
 
+  // Tests share the real `AdHandler`'s own `Conversions` instance, since it
+  // observes the same `TabManager` singleton as this fixture's test
+  // notifications -- a second, standalone instance would also react to
+  // them and race the real one.
+  Conversions& GetConversions();
+
   void VerifyOnDidConvertAdExpectation(
       const AdInfo& ad,
       ConversionActionType action_type,
       base::OnceClosure did_convert_ad_closure);
 
   void VerifyOnDidNotConvertAdExpectation();
-
-
-  std::unique_ptr<Conversions> conversions_;
 
   ConversionsObserverMock conversions_observer_mock_;
 };

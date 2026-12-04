@@ -19,6 +19,7 @@ import {
 } from '../lib/format_time'
 import { useCopyToClipboard } from './copy_toast'
 import { computeDateRange, DateRangeFilter } from './date_range_filter'
+import { MatchIcon } from './match_icon'
 import { TabHeader } from './tab_header'
 
 // Matches the `ToString(mojom::AdType)` values baked into `adEvents` by
@@ -49,6 +50,11 @@ const TRUNCATED_COLUMNS = new Set<keyof AdEvent>([
   'Target URL',
 ])
 
+const BOOLEAN_COLUMNS = new Set<keyof AdEvent>([
+  'Has Order ID',
+  'Has Order Value',
+])
+
 // Explicit widths for every column (including the hardcoded "Time" column
 // below) so `table-layout: fixed` doesn't squeeze the short Ad Type/Event
 // Type/Time columns into whatever sliver is left over; sums to 100%. The ID
@@ -61,6 +67,8 @@ const COLUMN_WIDTH_CLASSES: Partial<Record<keyof AdEvent, string>> = {
   'Target URL': 'rule-column',
   'Ad Type': 'narrow-value-column',
   'Event Type': 'narrow-value-column',
+  'Has Order ID': 'narrow-value-column',
+  'Has Order Value': 'narrow-value-column',
 }
 
 function buildPlacementEventsMap(rows: AdEvent[]) {
@@ -162,6 +170,16 @@ export function AdEventTable(
                 TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
                 COLUMN_WIDTH_CLASSES[header] ?? '',
               ].join(' ').trim()
+              if (BOOLEAN_COLUMNS.has(header)) {
+                const value = row[header]
+                return (
+                  <td key={header} className={className}>
+                    {value === undefined
+                      ? <span className='diagnostic-muted'>&mdash;</span>
+                      : <MatchIcon isMatch={Boolean(value)} />}
+                  </td>
+                )
+              }
               if (!TRUNCATED_COLUMNS.has(header)) {
                 return <td key={header} className={className}>{row[header]}</td>
               }

@@ -8,11 +8,11 @@
 #include <utility>
 
 #include "base/test/gmock_callback_support.h"
+#include "brave/components/brave_ads/core/internal/ads_core/ads_core_util.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 #include "brave/components/brave_ads/core/internal/tabs/extracted_order_info.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/test/ad_event_test_util.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversion/conversion_info.h"  // IWYU pragma: keep
-#include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversions.h"
 #include "brave/components/brave_ads/core/public/ad_units/ad_info.h"
 
 namespace brave_ads::test {
@@ -21,15 +21,18 @@ BraveAdsConversionsTestBase::BraveAdsConversionsTestBase() = default;
 
 BraveAdsConversionsTestBase::~BraveAdsConversionsTestBase() = default;
 
+Conversions& BraveAdsConversionsTestBase::GetConversions() {
+  return GetAdHandler().GetConversions();
+}
+
 void BraveAdsConversionsTestBase::SetUp() {
   TestBase::SetUp();
 
-  conversions_ = std::make_unique<Conversions>();
-  conversions_->AddObserver(&conversions_observer_mock_);
+  GetConversions().AddObserver(&conversions_observer_mock_);
 }
 
 void BraveAdsConversionsTestBase::TearDown() {
-  conversions_->RemoveObserver(&conversions_observer_mock_);
+  GetConversions().RemoveObserver(&conversions_observer_mock_);
 
   TestBase::TearDown();
 }
