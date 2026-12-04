@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/views/chrome_layout_provider.h b/chrome/browser/ui/views/chrome_layout_provider.h
+index 53ddad1affc0468694e54b95c5d70ec8d40dd380..e78eeddbf14c188ce5d3a52a59b60a49a347e8fa 100644
+--- a/chrome/browser/ui/views/chrome_layout_provider.h
++++ b/chrome/browser/ui/views/chrome_layout_provider.h
+@@ -313,6 +313,9 @@ class ChromeLayoutProvider : public views::LayoutProvider {
+   // Returns whether to show the icon next to the title text on a dialog.
+   virtual bool ShouldShowWindowIcon() const;
+ 
++  static std::unique_ptr<views::LayoutProvider>
++  CreateLayoutProvider_ChromiumImpl();
++
+  private:
+   const ChromeTypographyProvider typography_provider_;
+ };

@@ -3,14 +3,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at http://mozilla.org/MPL/2.0/.
 
-#include "chrome/browser/ui/views/chrome_layout_provider.h"
+#include "ui/views/layout/layout_provider.h"
 
-// Replace LayoutProvider creation with our own function.
-// The definition is provided similarly by the override of
-// the header file.
-#define CreateLayoutProvider CreateLayoutProvider_ChromiumImpl
+namespace brave {
+
+// Forward declaration of the factory function. This let upstream code avoid
+// dependency to Brave target directly, and will be resolved in link time.
+// The factory function is in brave_layout_provider.{h,cc}
+std::unique_ptr<views::LayoutProvider> CreateBraveLayoutProvider();
+
+}  // namespace brave
+
 #include <chrome/browser/ui/views/chrome_layout_provider.cc>
-#undef CreateLayoutProvider
-
-// CreateLayoutProvider() is defined at brave_layout_provider.cc
-// to avoid brave dependencies.
