@@ -25,6 +25,7 @@
 #include "brave/components/sponsored_content/sponsored_content_on_demand_update.h"
 #include "components/component_updater/component_updater_service.h"
 #include "components/crx_file/id_util.h"
+#include "components/variations/pref_names.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 
 namespace sponsored_content {
@@ -54,9 +55,26 @@ SponsoredContentService::SponsoredContentService(
     : variations_service_(variations_service),
       component_update_service_(component_update_service) {}
 
+SponsoredContentService::SponsoredContentService(
+    variations::VariationsService* variations_service,
+    component_updater::ComponentUpdateService* component_update_service,
+    PrefService& local_state)
+    : SponsoredContentService(variations_service, component_update_service) {
+  pref_change_registrar_.Init(&local_state);
+  // Not a `WeakPtr` from `weak_factory_`, which gets invalidated while
+  // observers remain; `StartTearDown()` resets `pref_change_registrar_`.
+  pref_change_registrar_.Add(
+      variations::prefs::kVariationsCountry,
+      base::BindRepeating(
+          &SponsoredContentService::OnVariationsCountryPrefChanged,
+          base::Unretained(this)));
+}
+
 SponsoredContentService::~SponsoredContentService() = default;
 
 void SponsoredContentService::StartTearDown() {
+  pref_change_registrar_.Reset();
+
   // Otherwise the already-scheduled timer could still fire and call into
   // `component_update_service_` after it is cleared below.
   update_check_callback_.Reset();
@@ -71,11 +89,9 @@ void SponsoredContentService::AddObserver(
   CHECK(observer);
 
   if (observers_.HasObserver(observer)) {
-    // Already observing with sponsored content already loaded. Replay it,
+    // Already observing with sponsored content already loaded. Notify it,
     // rather than making this caller wait for the next update check.
-    if (installed_dir_) {
-      LoadAndNotifyContent(*installed_dir_);
-    }
+    NotifyNewObserverOfExistingContent(observer);
     return;
   }
 
@@ -85,10 +101,10 @@ void SponsoredContentService::AddObserver(
 
   if (was_empty) {
     RegisterSponsoredContentComponent();
-  } else if (installed_dir_) {
-    // Component already registered and loaded by another observer. Deliver
-    // the current sponsored content to the newly added observer too.
-    LoadAndNotifyContent(*installed_dir_);
+  } else {
+    // Component already registered and loaded by another observer. Notify
+    // only the new observer, not every already-up-to-date observer too.
+    NotifyNewObserverOfExistingContent(observer);
   }
 }
 
@@ -196,6 +212,10 @@ void SponsoredContentService::UnregisterSponsoredContentComponent() {
   weak_factory_.InvalidateWeakPtrs();
   installed_dir_.reset();
 
+  // Stale once unregistered; the next component's own load repopulates it.
+  last_sponsored_content_.reset();
+  last_sponsored_content_installed_dir_.reset();
+
   update_check_callback_.Reset();
   update_check_timer_.Stop();
 }
@@ -275,12 +295,34 @@ void SponsoredContentService::HandleSponsoredContentFilesDidLoad(
     return;
   }
 
+  // Keeps a copy so a newly added observer can be caught up later without
+  // another disk read.
+  last_sponsored_content_ = sponsored_content.Clone();
+  last_sponsored_content_installed_dir_ = installed_dir;
+
   HandleSponsoredNewTabTakeoverContentCallback(
       installed_dir, std::move(sponsored_content.new_tab_takeover_dict));
   HandleSponsoredSiteContentCallback(installed_dir,
                                      std::move(sponsored_content.site_dict));
   HandleSponsoredConversionConfigContentCallback(
       installed_dir, std::move(sponsored_content.conversion_config_dict));
+}
+
+void SponsoredContentService::NotifyNewObserverOfExistingContent(
+    SponsoredContentServiceObserver* const observer) {
+  if (!last_sponsored_content_ ||
+      last_sponsored_content_installed_dir_ != installed_dir_) {
+    // Nothing has loaded yet, or a reload is in flight and the cached
+    // content no longer matches the directory now being loaded.
+    return;
+  }
+
+  observer->OnSponsoredNewTabTakeoverContentDidUpdate(
+      *installed_dir_, last_sponsored_content_->new_tab_takeover_dict);
+  observer->OnSponsoredSiteContentDidUpdate(*installed_dir_,
+                                            last_sponsored_content_->site_dict);
+  observer->OnSponsoredConversionConfigContentDidUpdate(
+      *installed_dir_, last_sponsored_content_->conversion_config_dict);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -298,7 +340,13 @@ std::optional<base::DictValue> SponsoredContentService::MaybeReadJsonFile(
     return std::nullopt;
   }
 
-  return base::JSONReader::ReadDict(contents, base::JSON_PARSE_RFC);
+  std::optional<base::DictValue> dict =
+      base::JSONReader::ReadDict(contents, base::JSON_PARSE_RFC);
+  if (!dict) {
+    VLOG(6) << "Failed to parse Sponsored Content JSON file " << json_filename;
+  }
+
+  return dict;
 }
 
 // static
@@ -354,6 +402,12 @@ void SponsoredContentService::CheckComponentUpdate(
   QueueSponsoredContentComponentUpdate(component_id);
 
   ScheduleNextComponentUpdateCheck();
+}
+
+void SponsoredContentService::OnVariationsCountryPrefChanged() {
+  if (!observers_.empty()) {
+    RegisterSponsoredContentComponent();
+  }
 }
 
 }  // namespace sponsored_content

@@ -389,7 +389,7 @@ BraveBrowserProcessImpl::ntp_background_images_service() {
   if (!ntp_background_images_service_) {
     ntp_background_images_service_ =
         std::make_unique<NTPBackgroundImagesService>(
-            variations_service(), component_updater(), local_state());
+            component_updater(), *sponsored_content_service());
     ntp_background_images_service_->Init();
   }
 
@@ -401,7 +401,7 @@ BraveBrowserProcessImpl::sponsored_content_service() {
   if (!sponsored_content_service_) {
     sponsored_content_service_ =
         std::make_unique<sponsored_content::SponsoredContentService>(
-            variations_service(), component_updater());
+            variations_service(), component_updater(), *local_state());
   }
 
   return sponsored_content_service_.get();

@@ -36,6 +36,7 @@ static_library("sponsored_content") {
 
   public_deps = [
     "//components/component_updater",
+    "//components/prefs",
     "//crypto",
   ]
 }
