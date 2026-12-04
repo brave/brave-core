@@ -39,6 +39,21 @@ source_set("unit_tests") {
   ]
 }
 
+source_set("test_support") {
+  testonly = true
+  sources = [
+    "tor_test_utils.cc",
+    "tor_test_utils.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/components/constants",
+    "//chrome/common",
+    "//testing/gtest",
+  ]
+}
+
 source_set("browser_tests") {
   testonly = true
   sources = [
@@ -56,6 +71,7 @@ source_set("browser_tests") {
   ]
 
   deps = [
+    ":test_support",
     "//base",
     "//base/test:test_support",
     "//brave/app:brave_generated_resources_grit",
