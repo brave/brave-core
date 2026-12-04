@@ -127,16 +127,17 @@ void TabCyclingController::OnTabStripModelChanged(
     // commits. Promote it first, leaving Stop() to put the inserted tab ahead
     // of it.
     if (change.type() == TabStripModelChange::kInserted &&
-        selection.active_tab_changed() && selection.old_tab) {
-      PromoteTabInMRU(selection.old_tab->GetHandle());
+        selection.active_tab_changed() && selection.old_state.active_tab()) {
+      PromoteTabInMRU(selection.old_state.active_tab()->GetHandle());
     }
     Stop();
     return;
   }
 
   // Ignore intermediate preview activations while cycling.
-  if (!is_cycling() && selection.active_tab_changed() && selection.new_tab) {
-    PromoteTabInMRU(selection.new_tab->GetHandle());
+  if (!is_cycling() && selection.active_tab_changed() &&
+      selection.new_state.active_tab()) {
+    PromoteTabInMRU(selection.new_state.active_tab()->GetHandle());
   }
 }
 
