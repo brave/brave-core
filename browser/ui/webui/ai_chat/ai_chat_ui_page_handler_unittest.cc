@@ -737,8 +737,9 @@ TEST_F(AIChatUIPageHandlerGlobalSidePanelTest,
 
   // Simulate the active tab changing to |new_tab|.
   TabStripSelectionChange selection;
-  selection.old_contents = web_contents();
-  selection.new_contents = new_tab.get();
+  selection.old_state.SetActiveTab(
+      tabs::TabInterface::MaybeGetFromContents(web_contents()));
+  selection.new_state.SetActiveTab(&new_tab_interface);
   ASSERT_TRUE(selection.active_tab_changed());
 
   TabStripModelChange selection_only_change(
@@ -774,14 +775,15 @@ TEST_F(AIChatUIPageHandlerGlobalSidePanelTest,
 TEST_F(AIChatUIPageHandlerGlobalSidePanelTest,
        FollowsTabHelperContentAfterDiscard) {
   auto& fake_chat_ui = BindFakeChatUI();
-  content::WebContents* const old_contents = web_contents();
-
   content::WebContents* const new_contents = DiscardTabContents();
   FlushChatUI();
 
+  tabs::TabInterface* const tab =
+      tabs::TabInterface::MaybeGetFromContents(new_contents);
   TabStripSelectionChange selection;
-  selection.old_contents = old_contents;
-  selection.new_contents = new_contents;
+  selection.old_state.SetActiveTab(tab);
+  selection.new_state.SetActiveTab(tab);
+  selection.reason = TabStripModelObserver::CHANGE_REASON_REPLACED;
   ASSERT_TRUE(selection.active_tab_changed());
   TabStripModelChange selection_only_change(
       (TabStripModelChange::SelectionOnly()));
