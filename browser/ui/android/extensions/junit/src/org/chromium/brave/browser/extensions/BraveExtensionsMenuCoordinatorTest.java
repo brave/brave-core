@@ -63,6 +63,7 @@ import org.chromium.chrome.browser.ui.toolbar.InvocationSource;
 import org.chromium.chrome.browser.ui.toolbar.SiteAccess;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetContent;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
+import org.chromium.components.browser_ui.bottomsheet.BottomSheetController.ShowContentResult;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.ActivityWindowAndroid;
 import org.chromium.ui.display.DisplayAndroid;
@@ -109,6 +110,9 @@ public class BraveExtensionsMenuCoordinatorTest {
 
         when(mTab.getWebContents()).thenReturn(mWebContents);
         mTabSupplier.set(mTab);
+
+        when(mBottomSheetController.requestShowContentWithResult(any(), anyBoolean()))
+                .thenReturn(ShowContentResult.SHOWN);
 
         HoverCardState hoverCardState =
                 new HoverCardState(SiteAccess.ALL_EXTENSIONS_ALLOWED, "", "", AdminPolicy.NONE, "");
@@ -261,6 +265,24 @@ public class BraveExtensionsMenuCoordinatorTest {
     }
 
     @Test
+    public void testQueuedSheet_isDroppedAndCanReopen() {
+        when(mBottomSheetController.requestShowContentWithResult(any(), anyBoolean()))
+                .thenReturn(ShowContentResult.QUEUED);
+        mCoordinator.showSheet();
+        ArgumentCaptor<BottomSheetContent> queued =
+                ArgumentCaptor.forClass(BottomSheetContent.class);
+        verify(mBottomSheetController).requestShowContentWithResult(queued.capture(), eq(true));
+        verify(mBottomSheetController).hideContent(queued.getValue(), /* animate= */ false);
+        clearInvocations(mBottomSheetController);
+
+        when(mBottomSheetController.requestShowContentWithResult(any(), anyBoolean()))
+                .thenReturn(ShowContentResult.SHOWN);
+        BottomSheetContent reopened = showSheet();
+
+        assertNotEquals(queued.getValue(), reopened);
+    }
+
+    @Test
     public void testFeatureRemoved_releasesBridge() {
         showSheet();
 
@@ -277,7 +299,7 @@ public class BraveExtensionsMenuCoordinatorTest {
         ShadowLooper.idleMainLooper();
 
         verify(mBridge).executeUserAction(RUNNABLE_ID, InvocationSource.TOOLBAR_BUTTON);
-        verify(mBottomSheetController, never()).requestShowContent(any(), anyBoolean());
+        verify(mBottomSheetController, never()).requestShowContentWithResult(any(), anyBoolean());
     }
 
     @Test
@@ -308,7 +330,7 @@ public class BraveExtensionsMenuCoordinatorTest {
         mCoordinator.showSheet();
         ArgumentCaptor<BottomSheetContent> content =
                 ArgumentCaptor.forClass(BottomSheetContent.class);
-        verify(mBottomSheetController).requestShowContent(content.capture(), eq(true));
+        verify(mBottomSheetController).requestShowContentWithResult(content.capture(), eq(true));
         clearInvocations(mBottomSheetController);
         return content.getValue();
     }
