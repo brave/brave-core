@@ -17,7 +17,6 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/i18n/rtl.h"
-#include "base/strings/utf_string_conversions.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/app/vector_icons/vector_icons.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
@@ -32,6 +31,7 @@
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
 #include "brave/browser/ui/views/toolbar/side_panel_button.h"
+#include "brave/browser/ui/views/workspaces/workspace_button_text.h"
 #include "brave/browser/ui/views/workspaces/workspaces_bubble_controller.h"
 #include "brave/browser/workspaces/features.h"
 #include "brave/browser/workspaces/workspace_service.h"
@@ -817,8 +817,6 @@ void BraveToolbarView::CreateWorkspaceButtonIfNeeded() {
                          base::Unretained(this))),
                      *toggle_idx + 1);
   workspaces_button_->SetVectorIcon(kLeoSpacesIcon);
-  workspaces_button_->SetTooltipText(
-      l10n_util::GetStringUTF16(IDS_TOOLTIP_WORKSPACES_BUTTON));
   workspaces_button_->GetViewAccessibility().SetName(
       l10n_util::GetStringUTF16(IDS_ACCNAME_WORKSPACES_BUTTON));
   workspaces_button_->SetVisible(
@@ -840,19 +838,19 @@ void BraveToolbarView::UpdateWorkspaceButtonLabel() {
   auto* service =
       WorkspaceServiceFactory::GetForProfile(browser_->GetProfile());
   CHECK(service);
-  // An unmanaged window has no name, which clears the label back to the icon.
-  const std::optional<std::string> workspace_name =
-      service->GetWorkspaceNameForWindow(browser_->GetSessionID());
-  const std::u16string name =
-      workspace_name ? base::UTF8ToUTF16(*workspace_name) : std::u16string();
-  if (name == workspaces_button_->GetText()) {
+  const WorkspaceButtonText text = GetWorkspaceButtonText(
+      service->GetWorkspaceNameForWindow(browser_->GetSessionID()));
+  // Set every time: two long names can shorten to the same label.
+  workspaces_button_->SetTooltipText(text.tooltip);
+  if (text.label == workspaces_button_->GetText()) {
     return;
   }
   // ToolbarButton keeps SetText() to itself; SetHighlight() is how callers
   // give it a label. Passing an empty string clears it back to the icon.
   // Each call rebuilds the button's background and border, so it is worth
   // skipping when nothing changed.
-  workspaces_button_->SetHighlight(name, /*highlight_color=*/std::nullopt);
+  workspaces_button_->SetHighlight(text.label,
+                                   /*highlight_color=*/std::nullopt);
 }
 
 void BraveToolbarView::OnWorkspacesButtonPressed() {
