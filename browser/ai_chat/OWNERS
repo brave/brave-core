@@ -1,0 +1,2 @@
+# mojo interfaces should be implemented directly by the underlying classes
+per-file ai_chat_settings_helper.*=file:infra/great_infra:main:/gerrit/owners/AI_OWNERS

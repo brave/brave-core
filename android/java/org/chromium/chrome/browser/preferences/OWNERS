@@ -1,0 +1,4 @@
+# BravePrefServiceBridge.java is going to be retired soon. We
+# have that owners record temporary to avoid people adding
+# new things there
+per-file BravePrefServiceBridge.java=file:infra/great_infra:main:/gerrit/owners/ANDROID_OWNERS

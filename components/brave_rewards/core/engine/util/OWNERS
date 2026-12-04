@@ -1,0 +1,5 @@
+# Rewards
+per-file signer.cc=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+per-file signer.h=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+per-file request_signer.cc=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+per-file request_signer.h=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
