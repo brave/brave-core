@@ -41,6 +41,8 @@ static_library("tor") {
     "brave_tor_client_updater.h",
     "brave_tor_pluggable_transport_updater.cc",
     "brave_tor_pluggable_transport_updater.h",
+    "custom_proxy_checker.cc",
+    "custom_proxy_checker.h",
     "onion_location_navigation_throttle.cc",
     "onion_location_navigation_throttle.h",
     "onion_location_tab_helper.cc",
@@ -114,6 +116,7 @@ source_set("tor_unit_tests") {
   testonly = true
 
   sources = [
+    "custom_proxy_checker_unittest.cc",
     "tor_control_unittest.cc",
     "tor_file_watcher_unittest.cc",
     "tor_navigation_throttle_unittest.cc",
