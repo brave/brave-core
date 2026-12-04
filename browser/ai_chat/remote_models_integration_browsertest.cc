@@ -20,7 +20,6 @@
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -54,7 +53,7 @@ mojom::ModelPtr MakeServerTestModel(const std::string& key) {
   model->display_name = key + " Display";
   model->is_suggested_model = false;
   model->is_near_model = false;
-  model->supported_capabilities = {mojom::ConversationCapability::CHAT};
+  model->supported_capabilities = {};
   model->options = mojom::ModelOptions::NewLeoModelOptions(std::move(leo_opts));
   return model;
 }
