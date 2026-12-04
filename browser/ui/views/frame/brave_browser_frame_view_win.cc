@@ -16,7 +16,6 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/layout_constants.h"
-#include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/views/frame/browser_caption_button_container_win.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/win/titlebar_config.h"
@@ -28,14 +27,6 @@
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/transform.h"
 #include "ui/gfx/scoped_canvas.h"
-
-namespace {
-
-// Restored windows have a 1px border outline painted over the top of the
-// client area. See BrowserFrameViewWin::WindowTopY().
-constexpr int kFrameBorderOutlineThickness = 1;
-
-}  // namespace
 
 BraveBrowserFrameViewWin::BraveBrowserFrameViewWin(
     BrowserWidget* browser_widget,
@@ -101,6 +92,7 @@ void BraveBrowserFrameViewWin::OnPaint(gfx::Canvas* canvas) {
   gfx::Rect bounds_to_frame_graphic(bounds());
   if (!IsFrameCondensed()) {
     // Native frame has 1px top border outline.
+    constexpr int kFrameBorderOutlineThickness = 1;
     bounds_to_frame_graphic.Inset(
         gfx::Insets::VH(0, kFrameBorderOutlineThickness));
     canvas->ClipRect(bounds_to_frame_graphic);
@@ -251,12 +243,6 @@ void BraveBrowserFrameViewWin::LayoutCaptionButtons() {
     auto size = caption_button_container_->size();
     size.Enlarge(0, caption_button_container_height_delta);
     caption_button_container_->SetSize(size);
-  } else if (ShouldReserveTopBorderOutline(/*restored=*/false)) {
-    // GetFrameHeight() doesn't include the space reserved above the tab strip
-    // by FrameTopBorderThickness(). Extend to the bottom of the tab strip.
-    auto size = caption_button_container_->size();
-    size.Enlarge(0, kFrameBorderOutlineThickness);
-    caption_button_container_->SetSize(size);
   }
 
   // See the comment in BraveOpaqueBrowserFrameView::Layout().
@@ -279,31 +265,7 @@ int BraveBrowserFrameViewWin::FrameTopBorderThickness(bool restored) const {
     return 0;
   }
 
-  if (ShouldReserveTopBorderOutline(restored)) {
-    return kFrameBorderOutlineThickness;
-  }
-
   return BrowserFrameViewWin::FrameTopBorderThickness(restored);
-}
-
-bool BraveBrowserFrameViewWin::ShouldReserveTopBorderOutline(
-    bool restored) const {
-  // Brave's horizontal tabs have equal space above and below them. Keep the
-  // border outline from covering the space above.
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return false;
-  }
-
-  if ((browser_widget()->IsFullscreen() || IsMaximized()) && !restored) {
-    return false;
-  }
-
-  auto* browser = GetBrowserView()->browser();
-  if (VerticalTabController::From(browser)->ShouldShowBraveVerticalTabs()) {
-    return false;
-  }
-
-  return GetClientFrameElementInfo().tabstrip_preferred_height > 0;
 }
 
 void BraveBrowserFrameViewWin::OnFocusModeToggled(bool enabled) {
