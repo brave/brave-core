@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<grit-part>
+  <structure type="chrome_scaled_image" name="IDR_LEO_FAVICON_FULLHEIGHT_COLOR" file="leo_favicon_fullheight_color.png" />
+</grit-part>
