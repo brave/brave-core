@@ -1303,6 +1303,19 @@ class TabManager: NSObject {
     }
   }
 
+  @MainActor static func resetPrivateDataStoreIfNoPrivateTabs(
+    excluding excludedTabManager: TabManager? = nil
+  ) {
+    let privateTabsOpen = tabManagersInConnectedWindows.contains(where: {
+      $0 !== excludedTabManager && $0.tabsCountForMode(isPrivate: true) > 0
+    })
+    guard !privateTabsOpen else {
+      return
+    }
+    nonPersistentDataStore = nil
+    privateConfiguration = getNewConfiguration(isPrivate: true)
+  }
+
   private static var nonPersistentDataStore: WKWebsiteDataStore?
   static func sharedNonPersistentStore() -> WKWebsiteDataStore {
     if let dataStore = nonPersistentDataStore {

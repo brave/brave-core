@@ -190,6 +190,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
   func sceneDidDisconnect(_ scene: UIScene) {
     Logger.module.debug("[SCENE] - Scene Disconnected")
+    BrowserState.resetPrivateDataStoreIfNoPrivateTabs(excluding: scene)
   }
 
   func sceneDidBecomeActive(_ scene: UIScene) {
