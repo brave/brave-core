@@ -280,29 +280,6 @@ void PinnedTabResetController::ResetPinnedTab(tabs::TabInterface* tab) {
   }
 }
 
-// static
-void PinnedTabResetController::ResetToPinnedUrl(
-    content::WebContents* contents) {
-  const std::optional<GURL> pinned_url =
-      pinned_tab_reset::GetPinnedUrl(contents);
-  if (!pinned_url) {
-    return;
-  }
-
-  content::NavigationController& controller = contents->GetController();
-  const content::NavigationEntry* entry = controller.GetLastCommittedEntry();
-  if (entry && entry->GetURL() == *pinned_url &&
-      !controller.GetPendingEntry()) {
-    controller.PruneAllButLastCommitted();
-    return;
-  }
-
-  content::NavigationController::LoadURLParams params(*pinned_url);
-  params.transition_type = ui::PAGE_TRANSITION_AUTO_TOPLEVEL;
-  params.should_clear_history_list = true;
-  controller.LoadURLWithParams(params);
-}
-
 void PinnedTabResetController::RestorePinnedUrl(content::WebContents* contents,
                                                 const GURL& url) {
   TabStripModel* model = browser_->GetTabStripModel();
@@ -382,6 +359,29 @@ void PinnedTabResetController::RecordPinnedUrl(content::WebContents* contents) {
   } else {
     PinnedTabUrlData::AwaitFirstCommit(contents);
   }
+}
+
+// static
+void PinnedTabResetController::ResetToPinnedUrl(
+    content::WebContents* contents) {
+  const std::optional<GURL> pinned_url =
+      pinned_tab_reset::GetPinnedUrl(contents);
+  if (!pinned_url) {
+    return;
+  }
+
+  content::NavigationController& controller = contents->GetController();
+  const content::NavigationEntry* entry = controller.GetLastCommittedEntry();
+  if (entry && entry->GetURL() == *pinned_url &&
+      !controller.GetPendingEntry()) {
+    controller.PruneAllButLastCommitted();
+    return;
+  }
+
+  content::NavigationController::LoadURLParams params(*pinned_url);
+  params.transition_type = ui::PAGE_TRANSITION_AUTO_TOPLEVEL;
+  params.should_clear_history_list = true;
+  controller.LoadURLWithParams(params);
 }
 
 namespace pinned_tab_reset {
