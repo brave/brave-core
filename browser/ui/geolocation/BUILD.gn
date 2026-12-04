@@ -16,6 +16,27 @@ if (is_win || is_mac || is_linux) {
     ]
   }
 
+  source_set("geolocation_utils") {
+    sources = [ "geolocation_utils.h" ]
+
+    public_deps = [ "//base" ]
+
+    deps = [ "//brave/components/brave_geolocation_permission/common:brave_geolocation_permission" ]
+
+    if (is_win) {
+      sources += [ "geolocation_utils_win.cc" ]
+    }
+
+    if (is_mac) {
+      sources += [ "geolocation_utils_mac.mm" ]
+      frameworks = [ "CoreLocation.framework" ]
+    }
+
+    if (is_linux) {
+      sources += [ "geolocation_utils_linux.cc" ]
+    }
+  }
+
   source_set("impl") {
     visibility = [ "//brave/browser:core" ]
 
