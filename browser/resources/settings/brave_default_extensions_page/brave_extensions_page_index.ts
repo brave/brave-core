@@ -12,7 +12,7 @@ import type { CrViewManagerElement } from 'chrome://resources/cr_elements/cr_vie
 import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
 
 import { routes } from '../route.js';
-import { RouteObserverMixin } from '../router.js';
+import { RouteObserverMixin } from '../route_observer_mixin.js';
 import type { Route } from '../router.js';
 import type { SettingsPlugin } from '../settings_main/settings_plugin.js';
 import { SearchableViewContainerMixin } from '../settings_page/searchable_view_container_mixin.js';

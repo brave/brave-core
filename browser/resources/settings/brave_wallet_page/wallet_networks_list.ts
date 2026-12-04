@@ -11,11 +11,12 @@ import {BraveWalletBrowserProxyImpl} from './brave_wallet_browser_proxy.js'
 import type {NetworkInfo} from './brave_wallet_browser_proxy.js'
 
 import type {CrActionMenuElement} from 'chrome://resources/cr_elements/cr_action_menu/cr_action_menu.js'
+import '../site_settings/cr_lazy_render.js'
 import type {CrLazyRenderElement} from '../site_settings/cr_lazy_render.js'
 import type {IronListElement} from 'chrome://resources/polymer/v3_0/iron-list/iron-list.js'
 
 import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {RouteObserverMixin} from '../router.js'
+import {RouteObserverMixin} from '../route_observer_mixin.js'
 import type {Route} from '../router.js'
 import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 import {BaseMixin} from '../base_mixin.js'

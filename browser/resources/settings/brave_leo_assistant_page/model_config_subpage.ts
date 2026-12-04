@@ -11,11 +11,8 @@ import {
 } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
 import { routes } from '../route.js'
-import {
-  RouteObserverMixin,
-  RouteObserverMixinInterface,
-  Router
-} from '../router.js'
+import { RouteObserverMixin } from '../route_observer_mixin.js'
+import { RouteObserverMixinInterface, Router } from '../router.js'
 import type { Route } from '../router.js'
 import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
 import {

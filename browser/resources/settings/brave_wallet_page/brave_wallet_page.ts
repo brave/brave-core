@@ -13,7 +13,8 @@ import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
 import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
 import type {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js'
-import {RouteObserverMixin, Router} from '../router.js'
+import {RouteObserverMixin} from '../route_observer_mixin.js'
+import {Router} from '../router.js'
 import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js'
 
 import {
