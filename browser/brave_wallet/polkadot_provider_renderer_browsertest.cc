@@ -5,6 +5,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -42,6 +43,7 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gmock/include/gmock/gmock.h"
+#include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 
@@ -51,6 +53,32 @@ namespace {
 
 constexpr char kCheckPolkadotProviderScript[] =
     "!!window.injectedWeb3 && !!window.injectedWeb3['brave-wallet']";
+
+// Defines a getter for `property` on the window of a sandboxed iframe without
+// allow-scripts. A same-origin navigation with allow-scripts then reuses that
+// window and installs the providers, which reads the property. The getter
+// removes the iframe, resolves the returned promise and returns
+// `getter_result`.
+std::string RemoveFrameFromGetterScript(std::string_view property,
+                                        std::string_view getter_result) {
+  return absl::StrFormat(
+      R"(new Promise((resolve) => {
+           const f = document.createElement('iframe');
+           f.sandbox = 'allow-same-origin';
+           f.src = location.href;
+           document.body.appendChild(f);
+           Object.defineProperty(f.contentWindow, '%s', {
+             get() {
+               f.remove();
+               resolve(true);
+               return %s;
+             }
+           });
+           f.sandbox = 'allow-same-origin allow-scripts';
+           f.src = location.href + '?2';
+         }))",
+      property, getter_result);
+}
 
 class TestPolkadotApi : public mojom::PolkadotApi {
  public:
@@ -260,6 +288,40 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, AttachIfWalletCreated) {
   auto result =
       content::EvalJs(web_contents(browser()), kCheckPolkadotProviderScript);
   EXPECT_EQ(base::Value(true), result);
+}
+
+// Installing providers reads the page's window, so page script can run and
+// remove the frame, destroying its RenderFrame. Installing must not touch it
+// afterwards.
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       FrameRemovedByPageGetterDuringInstall) {
+  // The getters only run if these providers get installed.
+  ASSERT_EQ(base::Value(true), content::EvalJs(web_contents(browser()),
+                                               kCheckPolkadotProviderScript));
+  ASSERT_EQ(base::Value(true), content::EvalJs(web_contents(browser()),
+                                               "!!window.braveEthereum"));
+
+  const struct {
+    const char* property;
+    const char* getter_result;
+  } cases[] = {
+      // The Polkadot installer itself reads window.injectedWeb3.
+      {"injectedWeb3", "undefined"},
+      {"injectedWeb3", "{}"},
+      // An earlier installer removes the frame, so the Polkadot installer is
+      // entered without one.
+      {"braveEthereum", "1"},
+  };
+  for (const auto& c : cases) {
+    SCOPED_TRACE(testing::Message() << c.property << " -> " << c.getter_result);
+    EXPECT_EQ(base::Value(true),
+              content::EvalJs(
+                  web_contents(browser()),
+                  RemoveFrameFromGetterScript(c.property, c.getter_result)));
+    // The renderer must have survived the install.
+    EXPECT_EQ(
+        2, content::EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
+  }
 }
 
 IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, Version) {
