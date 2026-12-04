@@ -7,6 +7,7 @@
 
 #include <utility>
 
+#include "base/check_is_test.h"
 #include "brave/browser/brave_account/brave_account_service_factory.h"
 #include "brave/components/brave_account/brave_account_service.h"
 #include "brave/components/email_aliases/email_aliases_service.h"
@@ -58,8 +59,15 @@ EmailAliasesServiceFactory::BuildServiceInstanceForBrowserContext(
     return nullptr;
   }
 
+  auto* brave_account_service =
+      brave_account::BraveAccountServiceFactory::GetFor(context);
+  if (!brave_account_service) {
+    CHECK_IS_TEST();
+    return nullptr;
+  }
+
   mojo::PendingRemote<brave_account::mojom::Authentication> brave_account_auth;
-  brave_account::BraveAccountServiceFactory::GetFor(context)->BindInterface(
+  brave_account_service->BindInterface(
       brave_account_auth.InitWithNewPipeAndPassReceiver());
   return std::make_unique<EmailAliasesService>(
       std::move(brave_account_auth),
