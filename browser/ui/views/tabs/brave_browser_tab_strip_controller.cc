@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/containers/span.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
@@ -67,7 +68,7 @@ constexpr size_t kDuplicateHighlightMaxStaggerSteps = 4;
 
 // Plays the highlight on |tab_views| in order, the first one right away.
 void PlayDuplicateShimmers(
-    const std::vector<base::WeakPtr<BraveTab>>& tab_views) {
+    base::span<const base::WeakPtr<BraveTab>> tab_views) {
   for (size_t i = 0; i < tab_views.size(); ++i) {
     const base::TimeDelta delay =
         kDuplicateHighlightStagger *
@@ -156,7 +157,7 @@ void BraveBrowserTabStripController::ShimmerDuplicateTabs(
 }
 
 void BraveBrowserTabStripController::MaybeShowDuplicateTabHighlightPromo(
-    const std::vector<BraveTab*>& tab_views) {
+    base::span<BraveTab* const> tab_views) {
   const base::Feature& feature =
       feature_engagement::kIPHBraveDuplicateTabHighlightFeature;
   auto* user_education =
@@ -196,13 +197,9 @@ void BraveBrowserTabStripController::MaybeShowDuplicateTabHighlightPromo(
         PlayDuplicateShimmers(tab_views);
       },
       anchor->GetWeakPtr(), std::move(weak_tab_views));
-  params.close_callback = base::BindOnce(
-      [](base::WeakPtr<BraveTab> tab) {
-        if (tab) {
-          tab->set_is_duplicate_highlight_promo_anchor(false);
-        }
-      },
-      anchor->GetWeakPtr());
+  params.close_callback =
+      base::BindOnce(&BraveTab::set_is_duplicate_highlight_promo_anchor,
+                     anchor->GetWeakPtr(), false);
 
   if (!user_education->MaybeShowFeaturePromo(std::move(params))) {
     anchor->set_is_duplicate_highlight_promo_anchor(false);
