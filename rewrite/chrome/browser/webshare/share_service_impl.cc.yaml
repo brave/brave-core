@@ -9,15 +9,17 @@ substitutions:
 
       navigator.share() is a JS API that hands a page-supplied URL to the OS
       share sheet, so it is cleaned the same way a JS-driven clipboard write is,
-      reusing brave::SanitizeURLForJsApi via the MaybeSanitizeShareURL helper in
-      the chromium_src shadow. The original share_url is kept for the upstream
+      reusing brave::SanitizeURLForJsApi via the BraveMaybeSanitizeShareURL
+      hook (forward-declared in the chromium_src shadow and defined in the
+      //brave/browser/url_sanitizer target). The original share_url is kept for
+      the upstream
       scheme/bad-message validation; only the value forwarded to the platform
       share operation is replaced below.
     preempt_function_impl:
       function_name: ShareServiceImpl::Share
       code: |-
         const GURL sanitized_share_url =
-            MaybeSanitizeShareURL(render_frame_host(), share_url);
+            BraveMaybeSanitizeShareURL(render_frame_host(), share_url);
 
   - description: |-
       Forward the sanitized URL on the direct share path.

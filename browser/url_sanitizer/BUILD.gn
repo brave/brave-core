@@ -5,6 +5,7 @@
 
 source_set("url_sanitizer") {
   sources = [
+    "share_service_url_sanitizer.cc",
     "url_sanitizer_js_helper.cc",
     "url_sanitizer_js_helper.h",
     "url_sanitizer_service_factory.cc",

@@ -5,19 +5,14 @@
 
 #include "chrome/browser/webshare/share_service_impl.h"
 
-#include "brave/browser/url_sanitizer/url_sanitizer_js_helper.h"
 #include "content/public/browser/render_frame_host.h"
 #include "url/gurl.h"
 
-namespace {
-
-// Sanitizes the URL carried by a navigator.share() call.
-GURL MaybeSanitizeShareURL(content::RenderFrameHost& render_frame_host,
-                           const GURL& share_url) {
-  return brave::SanitizeURLForJsApi(&render_frame_host, share_url)
-      .value_or(share_url);
-}
-
-}  // namespace
+// Sanitizes the URL carried by a navigator.share() call. Defined in a Brave
+// target (//brave/browser/url_sanitizer) that is linked into the browser via
+// //brave/browser, so this upstream webshare target does not have to depend on
+// a Brave target.
+GURL BraveMaybeSanitizeShareURL(content::RenderFrameHost& render_frame_host,
+                                const GURL& share_url);
 
 #include <chrome/browser/webshare/share_service_impl.cc>
