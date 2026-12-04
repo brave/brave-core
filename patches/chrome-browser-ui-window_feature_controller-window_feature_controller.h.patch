@@ -1,12 +1,24 @@
 diff --git a/chrome/browser/ui/window_feature_controller/window_feature_controller.h b/chrome/browser/ui/window_feature_controller/window_feature_controller.h
-index 3e12ea5d95fe1e7a64f1bd19d959651359f9fda3..a72ee0a89ed255b7a83ab1b72018a3a6b3d3bd3b 100644
+index 3e12ea5d95fe1e7a64f1bd19d959651359f9fda3..0f6c72834c53025929ed06bcae06663864ea38ec 100644
 --- a/chrome/browser/ui/window_feature_controller/window_feature_controller.h
 +++ b/chrome/browser/ui/window_feature_controller/window_feature_controller.h
-@@ -69,6 +69,9 @@ class WindowFeatureController {
+@@ -5,6 +5,8 @@
+ #ifndef CHROME_BROWSER_UI_WINDOW_FEATURE_CONTROLLER_WINDOW_FEATURE_CONTROLLER_H_
+ #define CHROME_BROWSER_UI_WINDOW_FEATURE_CONTROLLER_WINDOW_FEATURE_CONTROLLER_H_
+ 
++#include <optional>
++
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/raw_ref.h"
+ #include "build/build_config.h"
+@@ -69,6 +71,12 @@ class WindowFeatureController {
    bool UsesImmersiveFullscreenTabbedMode() const;
  #endif
  
 + protected:
++  #if BUILDFLAG(IS_MAC)
++  mutable std::optional<bool> disabled_at_startup_;
++  #endif  // #if BUILDFLAG(IS_MAC)
 +  raw_ptr<ui::UnownedUserDataHost> unowned_user_data_host_;
 +
   private:
