@@ -25,6 +25,9 @@ struct RecoverWalletView: View {
   @State private var importedAccountsConfirmation: String = ""
   @State private var verifiedRecoveryPhrase: RecoveryPhraseInput?
   @State private var recoveryPhraseBeingVerified: RecoveryPhraseInput?
+  // Set synchronously so repeated taps can't start a second recovery before
+  // `keyringStore.isRecoveringWallet` is set inside the spawned task.
+  @State private var isRecoverInFlight: Bool = false
 
   private var currentRecoveryPhrase: RecoveryPhraseInput {
     .init(words: recoveryWords, isLegacyEthSeedFormat: isLegacyEthSeedFormat)
@@ -37,6 +40,7 @@ struct RecoverWalletView: View {
   private var isContinueDisabled: Bool {
     !recoveryWords.allSatisfy({ !$0.isEmpty })
       || keyringStore.isRecoveringWallet
+      || isRecoverInFlight
       || verifiedRecoveryPhrase != currentRecoveryPhrase
   }
 
@@ -45,9 +49,8 @@ struct RecoverWalletView: View {
   }
 
   private var hasConfirmedImportedAccountsRemoval: Bool {
-    importedAccountsConfirmation
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-      .caseInsensitiveCompare(importedAccountsConfirmationPhrase) == .orderedSame
+    // Exact match, like the desktop reset wallet confirmation.
+    importedAccountsConfirmation == importedAccountsConfirmationPhrase
   }
 
   private var isBiometricsAvailable: Bool {
@@ -134,7 +137,17 @@ struct RecoverWalletView: View {
       if isShowingBiometricSetup {
         keyringStore.passwordToSaveInBiometric = nil
       }
+      clearSensitiveState()
     }
+  }
+
+  /// Drops references to the recovery phrase and password once the view is hidden.
+  private func clearSensitiveState() {
+    recoveryWords = .init(repeating: "", count: recoveryWords.count)
+    verifiedRecoveryPhrase = nil
+    recoveryPhraseBeingVerified = nil
+    newPassword = nil
+    importedAccountsConfirmation = ""
   }
 
   private var importedAccountsWarningSheet: some View {
@@ -147,6 +160,8 @@ struct RecoverWalletView: View {
       HStack(spacing: 16) {
         Button {
           closeImportedAccountsWarning()
+          // Let the next Continue prompt for a password again.
+          newPassword = nil
         } label: {
           Text(Strings.CancelString)
             .frame(maxWidth: .infinity)
@@ -189,7 +204,7 @@ struct RecoverWalletView: View {
       text: $importedAccountsConfirmation
     )
     .textFieldStyle(BraveTextFieldStyle())
-    .textInputAutocapitalization(.never)
+    .textInputAutocapitalization(.sentences)
     .autocorrectionDisabled()
     .accessibilityLabel(confirmationPrompt)
   }
@@ -232,7 +247,10 @@ struct RecoverWalletView: View {
   }
 
   private func performRecover(password: String, allowImportedAccountRemoval: Bool) {
+    guard !isRecoverInFlight else { return }
+    isRecoverInFlight = true
     Task { @MainActor in
+      defer { isRecoverInFlight = false }
       newPassword = password
       phraseError = nil
       let shouldShowBiometricSetup = isBiometricsAvailable
