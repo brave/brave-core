@@ -224,10 +224,14 @@ IN_PROC_BROWSER_TEST_F(RemoteModelsIntegrationBrowserTest,
 
   ShowSidePanelEntry(SidePanelEntryId::kBookmarks);
 
-  // Hiding the last visible surface stops the timer directly; check that
-  // signal instead of waiting past the TTL to see whether a refresh fires.
-  EXPECT_FALSE(
-      GetModelService()->IsRemoteModelsRefreshTimerRunningForTesting());
+  // Hiding the last visible surface stops the timer. On Mac that hide is
+  // delivered from the Cocoa view on a later turn
+  // (`WebContentsViewMac::OnWindowVisibilityChanged`), so it is not visible
+  // to a check in the same turn as `Show()`. Wait for the timer to stop.
+  // That is still the hide signal, not a wait for the TTL.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !GetModelService()->IsRemoteModelsRefreshTimerRunningForTesting();
+  }));
   EXPECT_EQ(GetRequestCount(), 1);
 }
 

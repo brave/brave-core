@@ -405,6 +405,10 @@ IN_PROC_BROWSER_TEST_F(
   ASSERT_TRUE(ai_chat_web_contents);
 
   auto* side_panel_ui = SidePanelUI::From(browser());
+  // The outgoing entry stays attached, and its WebContents stays visible,
+  // until the incoming entry's content proxy is ready. Bookmarks does not
+  // become ready on the Mac bot before this wait times out.
+  side_panel_ui->SetNoDelaysForTesting(true);
   side_panel_ui->Show(SidePanelEntryId::kBookmarks);
   ASSERT_TRUE(base::test::RunUntil([&] {
     return model_service->GetRemoteModelsVisibleSurfaceCountForTesting() == 0u;
