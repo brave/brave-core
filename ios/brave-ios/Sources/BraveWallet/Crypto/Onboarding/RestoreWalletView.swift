@@ -78,6 +78,15 @@ struct RestoreWalletView: View {
         }
       }
     }
+    .onDisappear {
+      clearSensitiveState()
+    }
+  }
+
+  /// Drops references to the recovery phrase and password once the view is hidden.
+  private func clearSensitiveState() {
+    recoveryWords = .init(repeating: "", count: recoveryWords.count)
+    newPassword = nil
   }
 
   private func continueRestore() {
