@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Override the parameterless Toggle() in WebUIBrowserSidePanelUI.
+
+      This override is added to appease build failures we are getting due to
+      Webium having its own side panel now, that also derives from the same
+      base class. SidePanelUI gets a default no-op Toggle() from
+      rewrite/chrome/browser/ui/side_panel/side_panel_ui.h.yaml. For now we can
+      just provide an unimplemented version of Toggle(), but this may change if
+      we decide to use Webium.
+    add_to_public:
+      class_name: WebUIBrowserSidePanelUI
+      code: |-
+        void Toggle() override;
