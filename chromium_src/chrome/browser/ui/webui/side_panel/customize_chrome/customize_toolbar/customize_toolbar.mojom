@@ -15,6 +15,7 @@ enum ActionId {
   kShowSidePanel,
   kShowScreenshot,
   kShowVerticalTabToggleButton,
+  kShowNightMode,
 
   // Actions in the "Address bar" category.
   kShowReward,

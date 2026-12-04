@@ -26,6 +26,7 @@ class BraveVPNButton;
 
 class BraveBookmarkButton;
 class BrowserWindowInterface;
+class NightModeButton;
 class ScreenshotButton;
 class SidePanelButton;
 class TabStripComboButton;
@@ -46,6 +47,7 @@ class BraveToolbarView : public ToolbarView,
   WalletButton* wallet_button() const { return wallet_; }
   SidePanelButton* side_panel_button() const { return side_panel_; }
   ScreenshotButton* screenshot_button() const { return screenshot_button_; }
+  NightModeButton* night_mode_button() const { return night_mode_button_; }
   ToolbarButton* vertical_tab_toggle_button() const {
     return vertical_tab_toggle_;
   }
@@ -72,6 +74,7 @@ class BraveToolbarView : public ToolbarView,
   void OnLocationBarIsWideChanged();
   void OnShowBookmarksButtonChanged();
   void OnShowScreenshotButtonChanged();
+  void OnShowNightModeButtonChanged();
   void ShowBookmarkBubble(const GURL& url, bool already_bookmarked) override;
   void VisibilityChanged(views::View* starting_from, bool visible) override;
 
@@ -133,6 +136,9 @@ class BraveToolbarView : public ToolbarView,
 
   raw_ptr<ScreenshotButton> screenshot_button_ = nullptr;
   BooleanPrefMember show_screenshot_button_;
+
+  raw_ptr<NightModeButton> night_mode_button_ = nullptr;
+  BooleanPrefMember show_night_mode_button_;
 
   BooleanPrefMember show_wallet_button_;
   BooleanPrefMember wallet_disabled_by_policy_;

@@ -10,6 +10,7 @@
 
 #include "base/containers/fixed_flat_set.h"
 #include "base/test/scoped_feature_list.h"
+#include "brave/browser/night_mode/pref_names.h"
 #include "brave/browser/ui/screenshot/features.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
@@ -443,6 +444,28 @@ TEST_F(ListActionModifiersUnitTest,
 }
 
 TEST_F(ListActionModifiersUnitTest,
+       ApplyBraveSpecificModifications_NightModeAdded) {
+  auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
+      web_contents_.get(), GetBasicActions());
+  auto night_mode_it =
+      std::ranges::find(modified_actions, ActionId::kShowNightMode,
+                        &side_panel::customize_chrome::mojom::Action::id);
+  ASSERT_NE(night_mode_it, modified_actions.end());
+  EXPECT_EQ((*night_mode_it)->category,
+            side_panel::customize_chrome::mojom::CategoryId::kNavigation);
+  EXPECT_FALSE((*night_mode_it)->pinned);
+
+  prefs()->SetBoolean(night_mode::prefs::kShowNightModeButton, true);
+  modified_actions = customize_chrome::ApplyBraveSpecificModifications(
+      web_contents_.get(), GetBasicActions());
+  night_mode_it =
+      std::ranges::find(modified_actions, ActionId::kShowNightMode,
+                        &side_panel::customize_chrome::mojom::Action::id);
+  ASSERT_NE(night_mode_it, modified_actions.end());
+  EXPECT_TRUE((*night_mode_it)->pinned);
+}
+
+TEST_F(ListActionModifiersUnitTest,
        ApplyBraveSpecificModifications_VerticalTabToggleNotAddedByDefault) {
   ASSERT_FALSE(prefs()->GetBoolean(brave_tabs::kVerticalTabsEnabled));
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
@@ -505,8 +528,8 @@ TEST_F(ListActionModifiersUnitTest,
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
           EqId(ActionId::kShowVPN),
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-          EqId(ActionId::kShowScreenshot), EqId(ActionId::kShowBookmarks),
-          EqId(ActionId::kDevTools),
+          EqId(ActionId::kShowScreenshot), EqId(ActionId::kShowNightMode),
+          EqId(ActionId::kShowBookmarks), EqId(ActionId::kDevTools),
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
           EqId(ActionId::kShowReward),
 #endif

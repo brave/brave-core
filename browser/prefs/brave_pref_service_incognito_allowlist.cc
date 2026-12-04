@@ -17,6 +17,7 @@
 #include "chrome/common/pref_names.h"
 
 #if !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/night_mode/pref_names.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #endif
 
@@ -38,6 +39,7 @@ base::span<const base::cstring_view> GetBravePersistentPrefNames() {
       brave_wallet::kShowWalletIconOnToolbar,
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
       kShowScreenshotButton,
+      night_mode::prefs::kShowNightModeButton,
       prefs::kSidePanelHorizontalAlignment,
       kTabMuteIndicatorNotClickable,
       brave_tabs::kVerticalTabsExpandedWidth,

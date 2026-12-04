@@ -1,0 +1,43 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(!is_android && !is_ios)
+
+source_set("night_mode") {
+  if (toolkit_views) {
+    sources = [
+      "night_mode_button.cc",
+      "night_mode_button.h",
+    ]
+
+    public_deps = [
+      "//base",
+      "//chrome/browser:command_updater_impl",
+      "//chrome/browser/ui/views/toolbar",
+      "//components/content_settings/core/browser",
+      "//components/prefs",
+      "//ui/base",
+    ]
+
+    deps = [
+      "//brave/app:brave_generated_resources_grit_grit",
+      "//brave/app:command_ids",
+      "//brave/browser/night_mode",
+      "//brave/components/vector_icons",
+      "//chrome/browser/content_settings:content_settings_factory",
+      "//chrome/browser/profiles:profile",
+      "//chrome/browser/ui:browser_commands",
+      "//chrome/browser/ui/browser_window",
+      "//chrome/common:constants",
+      "//components/content_settings/core/common",
+      "//components/tabs:public",
+      "//content/public/browser",
+      "//ui/views",
+      "//url",
+    ]
+  }
+}
