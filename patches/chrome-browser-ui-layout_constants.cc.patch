@@ -1,0 +1,26 @@
+diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
+index 01c89d9f34609f6e53cc8a0ca09ca32d7772e714..171cd5b9b1697e845a0e58542bc45d9151d4b3c5 100644
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -18,6 +18,10 @@
+ #endif
+ 
+ int GetLayoutConstant(LayoutConstant constant) {
++  if (const std::optional<int> brave_constant =
++          GetBraveLayoutConstant(constant)) {
++    return brave_constant.value();
++  }
+   const bool touch_ui = ui::TouchUiController::Get()->touch_ui();
+   switch (constant) {
+     case LayoutConstant::kAppMenuProfileRowAvatarIconSize:
+@@ -200,6 +204,10 @@ int GetLayoutConstant(LayoutConstant constant) {
+ }
+ 
+ gfx::Insets GetLayoutInsets(LayoutInset inset) {
++  if (const std::optional<gfx::Insets> brave_insets =
++          GetBraveLayoutInsets(inset)) {
++    return brave_insets.value();
++  }
+   const bool touch_ui = ui::TouchUiController::Get()->touch_ui();
+   switch (inset) {
+     case DOWNLOAD_ICON:
