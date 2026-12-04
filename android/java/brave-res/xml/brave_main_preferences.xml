@@ -118,6 +118,12 @@
         android:order="17"
         android:icon="@drawable/ic_appearance"
         android:title="@string/prefs_appearance"/>
+    <!-- BraveMainPreferencesBase sets the icon to the current app icon. -->
+    <org.chromium.components.browser_ui.settings.ChromeBasePreference
+        android:fragment="org.chromium.chrome.browser.settings.BraveAppIconPreferences"
+        android:key="app_icon"
+        android:order="17"
+        android:title="@string/prefs_change_app_icon"/>
     <org.chromium.components.browser_ui.settings.ChromeBasePreference
         android:fragment="org.chromium.chrome.browser.settings.BackgroundImagesPreferences"
         android:key="background_images"

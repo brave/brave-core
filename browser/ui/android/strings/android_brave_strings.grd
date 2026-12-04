@@ -806,6 +806,12 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_PREFS_CLOSING_ALL_TABS_CLOSES_BRAVE" desc="Title for closing all tabs closes brave in controls section">
         Closing all tabs closes Brave
       </message>
+      <message name="IDS_PREFS_CHANGE_APP_ICON" desc="Title for the settings entry and screen that let the user choose the launcher icon.">
+        Change app icon
+      </message>
+      <message name="IDS_APP_ICON_BRAVE_ICONS_SECTION_TITLE" desc="Heading above the list of launcher icons designed by Brave.">
+        Brave icons
+      </message>
       <message name="IDS_APP_ICON_DEFAULT" desc="Name of the default Brave launcher icon.">
         Default
       </message>
@@ -844,6 +850,15 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       </message>
       <message name="IDS_APP_ICON_TERMINAL" desc="Name of the launcher icon that shows the Brave lion as green terminal text.">
         Terminal
+      </message>
+      <message name="IDS_CHANGE_APP_ICON_DIALOG_TITLE" desc="Title of the dialog that confirms changing the launcher icon.">
+        Change app icon?
+      </message>
+      <message name="IDS_CHANGE_APP_ICON_DIALOG_MESSAGE" desc="Message of the dialog that confirms changing the launcher icon, which restarts the app and may remove the home screen shortcut.">
+        Brave needs to restart to change its icon.\n\nYour home screen shortcut may be removed. If it is, open your app list, then touch and hold Brave to add it back.
+      </message>
+      <message name="IDS_CHANGE_APP_ICON_DIALOG_CONFIRM" desc="Button in the change app icon dialog that changes the icon and restarts the app.">
+        Restart
       </message>
       <message name="IDS_BRAVE_TABS_SETTINGS_GROUPS_SECTION_TITLE" desc="Section heading for tab group settings on the Tabs settings page.">
         Groups

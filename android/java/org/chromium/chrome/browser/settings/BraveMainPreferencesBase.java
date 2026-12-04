@@ -31,6 +31,7 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.accessibility.BraveAccessibilitySettings;
+import org.chromium.chrome.browser.app_icon.BraveAppIconManager;
 import org.chromium.chrome.browser.autofill.settings.AutofillAndPasswordsFragment;
 import org.chromium.chrome.browser.autofill.settings.options.BraveAutofillOptionsSearchIndex;
 import org.chromium.chrome.browser.autofill.settings.options.BraveAutofillOptionsSearchIndex.SettingsRoutes;
@@ -107,6 +108,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     private static final String PREF_TABS = "tabs";
     private static final String PREF_MEDIA = "media";
     private static final String PREF_APPEARANCE = "brave_appearance";
+    private static final String PREF_APP_ICON = "app_icon";
     private static final String PREF_NEW_TAB_PAGE = "background_images";
     private static final String PREF_ACCESSIBILITY = "accessibility";
     private static final String PREF_CONTENT_SETTINGS = "content_settings";
@@ -167,7 +169,9 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         return new BraveSettingsPreferenceGroupAdapter(preferenceScreen) {
             @Override
             protected boolean shouldClearIconTint(Preference preference) {
-                return BraveAccountSectionController.PREF_BRAVE_ACCOUNT.equals(preference.getKey());
+                String key = preference.getKey();
+                return BraveAccountSectionController.PREF_BRAVE_ACCOUNT.equals(key)
+                        || PREF_APP_ICON.equals(key);
             }
         };
     }
@@ -442,6 +446,16 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         setPreferenceOrder(PREF_TABS, ++displaySectionOrder);
         setPreferenceOrder(PREF_MEDIA, ++displaySectionOrder);
         setPreferenceOrder(PREF_APPEARANCE, ++displaySectionOrder);
+        setPreferenceOrder(PREF_APP_ICON, ++displaySectionOrder);
+        Preference appIcon = findPreference(PREF_APP_ICON);
+        if (appIcon != null) {
+            appIcon.setIcon(
+                    BraveAppIconPreferences.getIconDrawable(
+                            requireContext(),
+                            BraveAppIconManager.getIcon(),
+                            getResources()
+                                    .getDimensionPixelSize(R.dimen.app_icon_main_settings_size)));
+        }
         setPreferenceOrder(PREF_NEW_TAB_PAGE, ++displaySectionOrder);
         setPreferenceOrder(PREF_ACCESSIBILITY, ++displaySectionOrder);
         setPreferenceOrder(PREF_BRAVE_LANGUAGES, ++displaySectionOrder);
@@ -914,6 +928,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                 PREF_TABS,
                 PREF_MEDIA,
                 PREF_APPEARANCE,
+                PREF_APP_ICON,
                 PREF_NEW_TAB_PAGE,
                 PREF_ACCESSIBILITY,
                 PREF_BRAVE_LANGUAGES,

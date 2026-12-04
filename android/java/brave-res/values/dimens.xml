@@ -23,4 +23,6 @@
     <!-- Nala radius-l, as Leo menus use. -->
     <dimen name="brave_extension_menu_corner_radius">12dp</dimen>
     <dimen name="brave_extension_menu_margin">8dp</dimen>
+    <dimen name="app_icon_preference_size">40dp</dimen>
+    <dimen name="app_icon_main_settings_size">24dp</dimen>
 </resources>
