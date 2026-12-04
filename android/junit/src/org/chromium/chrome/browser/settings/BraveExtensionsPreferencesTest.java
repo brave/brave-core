@@ -21,9 +21,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.graphics.Bitmap;
+import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -31,6 +35,7 @@ import androidx.fragment.app.FragmentFactory;
 import androidx.fragment.app.testing.FragmentScenario;
 import androidx.lifecycle.Lifecycle;
 import androidx.preference.PreferenceCategory;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -366,6 +371,75 @@ public class BraveExtensionsPreferencesTest {
 
                             assertNull(fragment.getMenu());
                         });
+    }
+
+    @Test
+    public void testMoreButtonIsWithinItsRow() {
+        launch().onFragment(
+                        fragment -> {
+                            ShadowLooper.idleMainLooper();
+                            View view =
+                                    fragment.requireView().findViewById(R.id.extension_more_button);
+                            assertNotNull(view);
+                            assertTrue(view.getWidth() > 0);
+                            assertEquals(((View) view.getParent()).getHeight(), view.getHeight());
+
+                            // Otherwise part of the button toggles the row's switch.
+                            while (!(view.getParent() instanceof RecyclerView)) {
+                                View parent = (View) view.getParent();
+                                assertTrue(view.getLeft() >= 0);
+                                assertTrue(view.getRight() <= parent.getWidth());
+                                assertTrue(view.getTop() >= 0);
+                                assertTrue(view.getBottom() <= parent.getHeight());
+                                view = parent;
+                            }
+                        });
+    }
+
+    @Test
+    public void testTapInRowPaddingAboveMoreButtonOpensMenu() {
+        launch().onFragment(
+                        fragment -> {
+                            ShadowLooper.idleMainLooper();
+                            View moreButton =
+                                    fragment.requireView().findViewById(R.id.extension_more_button);
+                            ViewGroup row = (ViewGroup) moreButton.getParent();
+                            while (!(row.getParent() instanceof RecyclerView)) {
+                                row = (ViewGroup) row.getParent();
+                            }
+                            // As settings cards do, after the row is bound.
+                            row.setPadding(row.getPaddingLeft(), 40, row.getPaddingRight(), 40);
+                            row.measure(
+                                    View.MeasureSpec.makeMeasureSpec(
+                                            row.getWidth(), View.MeasureSpec.EXACTLY),
+                                    View.MeasureSpec.makeMeasureSpec(
+                                            0, View.MeasureSpec.UNSPECIFIED));
+                            row.layout(
+                                    row.getLeft(),
+                                    row.getTop(),
+                                    row.getRight(),
+                                    row.getTop() + row.getMeasuredHeight());
+                            Rect button =
+                                    new Rect(0, 0, moreButton.getWidth(), moreButton.getHeight());
+                            row.offsetDescendantRectToMyCoords(moreButton, button);
+                            assertTrue(button.top > 0);
+
+                            tap(row, button.centerX(), 1);
+
+                            assertNotNull(fragment.getMenu());
+                            verify(mNatives, never()).setEnabled(any(), anyString(), anyBoolean());
+                        });
+    }
+
+    private static void tap(View view, float x, float y) {
+        long time = SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, x, y, 0);
+        MotionEvent up = MotionEvent.obtain(time, time, MotionEvent.ACTION_UP, x, y, 0);
+        view.dispatchTouchEvent(down);
+        view.dispatchTouchEvent(up);
+        down.recycle();
+        up.recycle();
+        ShadowLooper.idleMainLooper();
     }
 
     // Opens the extension's menu and returns its view with the id.
