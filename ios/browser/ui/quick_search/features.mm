@@ -8,6 +8,6 @@
 namespace brave::features {
 
 // Whether or not the Brave Search Verticals feature is enabled
-BASE_FEATURE(kBraveSearchVerticalsEnabled, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kBraveSearchVerticalsEnabled, base::FEATURE_ENABLED_BY_DEFAULT);
 
 }  // namespace brave::features
