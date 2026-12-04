@@ -13,7 +13,8 @@ import { loadTimeData } from '../i18n_setup.js'
 import { PerformanceBrowserProxy, PerformanceBrowserProxyImpl } from '../performance_page/performance_browser_proxy.js'
 
 import { routes } from '../route.js';
-import { RouteObserverMixin, Router } from '../router.js';
+import { RouteObserverMixin } from '../route_observer_mixin.js';
+import { Router } from '../router.js';
 import type { Route } from '../router.js';
 import type { SettingsPlugin } from '../settings_main/settings_plugin.js';
 import { SearchableViewContainerMixin } from '../settings_page/searchable_view_container_mixin.js';

@@ -20,7 +20,8 @@ import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bu
 import {BaseMixin} from '../base_mixin.js'
 import {Route, Router} from '../router.js';
 import {routes} from '../route.js';
-import {RouteObserverMixin, RouteObserverMixinInterface} from '../router.js';
+import {RouteObserverMixin} from '../route_observer_mixin.js';
+import {RouteObserverMixinInterface} from '../router.js';
 import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
 import {SearchableViewContainerMixin, SearchableViewContainerMixinInterface} from '../settings_page/searchable_view_container_mixin.js';
 
