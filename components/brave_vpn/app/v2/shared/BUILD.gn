@@ -15,6 +15,8 @@ static_library("shared") {
     "app_utils.h",
     "client_process_identity.cc",
     "client_process_identity.h",
+    "client_registry_base.cc",
+    "client_registry_base.h",
     "client_session_base.cc",
     "client_session_base.h",
     "shutdown_handlers.cc",
@@ -22,15 +24,24 @@ static_library("shared") {
     "switches.h",
   ]
 
-  public_deps = [ "//base" ]
+  public_deps = [
+    "//base",
+    "//brave/components/brave_vpn/common/mojom:handshake",
+    "//components/named_mojo_ipc_server",
+    "//mojo/public/cpp/bindings",
+    "//mojo/public/cpp/platform",
+  ]
 
-  deps = [ "//components/named_mojo_ipc_server" ]
+  deps = []
 
   if (is_mac) {
     sources += [
       "mac/app_utils_mac.cc",
       "mac/client_process_identity_mac.cc",
     ]
+
+    deps += [ "//brave/components/brave_vpn/common/v2:common" ]
+
     libs = [ "bsm" ]
   }
 
@@ -87,6 +98,8 @@ source_set("test_support") {
   testonly = true
 
   sources = [
+    "test/client_registry_test_environment.cc",
+    "test/client_registry_test_environment.h",
     "test/fake_client_process_identity.cc",
     "test/fake_client_process_identity.h",
   ]
@@ -95,7 +108,10 @@ source_set("test_support") {
     ":shared",
     "//base",
     "//base/test:test_support",
+    "//components/named_mojo_ipc_server:test_support",
   ]
+
+  deps = [ "//testing/gtest" ]
 }
 
 source_set("unit_tests") {
@@ -104,6 +120,7 @@ source_set("unit_tests") {
     "app_base_unittest.cc",
     "app_utils_unittest.cc",
     "client_process_identity_unittest.cc",
+    "client_registry_base_unittest.cc",
     "client_session_base_unittest.cc",
     "crash_reporter_client_unittest.cc",
     "shutdown_handlers_unittest.cc",
@@ -119,7 +136,6 @@ source_set("unit_tests") {
     ":test_support",
     "//base",
     "//base/test:test_support",
-    "//components/named_mojo_ipc_server",
     "//testing/gtest",
   ]
 }
