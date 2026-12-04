@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Expose the JNI call to lazily create an AutofillProvider for the OS
+      credential fallback. Defined in the .cc, which already has the includes
+      the generated TabImpl_jni.h needs for TabImpl.java's other methods;
+      callers elsewhere (brave/browser/password_manager/android) only need
+      this plain C++ method, not the JNI header itself.
+    add_after_line:
+      line: 'base::android::ScopedJavaLocalRef<jobject> GetJavaObject() const;'
+      code: |2-
+
+          void EnsureAutofillProviderForOsCredentialFallback();

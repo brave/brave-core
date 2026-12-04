@@ -1,0 +1,187 @@
+diff --git a/components/android_autofill/browser/android_autofill_provider.cc b/components/android_autofill/browser/android_autofill_provider.cc
+index 88b2c1f0246b6c1b959ff1dd64bda1c1df9e63c6..7e51abba6a06fe7c7bcfd8b6cc93854faf671d6b 100644
+--- a/components/android_autofill/browser/android_autofill_provider.cc
++++ b/components/android_autofill/browser/android_autofill_provider.cc
+@@ -13,6 +13,7 @@
+ #include "base/debug/crash_logging.h"
+ #include "base/feature_list.h"
+ #include "base/functional/callback_helpers.h"
++#include "base/logging.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/notreached.h"
+ #include "components/android_autofill/browser/android_autofill_bridge_factory.h"
+@@ -185,10 +186,11 @@ void AndroidAutofillProvider::OnVisibilityChanged(
+ }
+ 
+ void AndroidAutofillProvider::OnAskForValuesToFill(
+-    AndroidAutofillManager* manager,
++    AutofillManager* manager,
+     const FormData& form,
+     const FormFieldData& field,
+     AutofillSuggestionTriggerSource /*unused_trigger_source*/) {
++  LOG(ERROR) << "BraveOsCredentialFallback: AndroidAutofillProvider::OnAskForValuesToFill called";
+   // The id isn't passed to Java side because Android API guarantees the
+   // response is always for current session, so we just use the current id
+   // in response, see OnAutofillAvailable.
+@@ -226,6 +228,9 @@ void AndroidAutofillProvider::OnAskForValuesToFill(
+   // field's origin differs from the current session's origin, start a new
+   // session so that suggestions from the previous origin's session cannot be
+   // filled under the new origin (crbug.com/578317115).
++LOG(ERROR) << "BraveOsCredentialFallback: IsLinkedForm="
++           << IsLinkedForm(form)
++           << " is_cross_origin_field=" << is_cross_origin_field;
+   if (!IsLinkedForm(form) || is_cross_origin_field) {
+     StartNewSession(manager, form, field);
+   }
+@@ -264,7 +269,7 @@ bool AndroidAutofillProvider::IsFormSimilarToCachedForm(
+   return cached_data_->cached_form->SimilarFormAs(form);
+ }
+ 
+-void AndroidAutofillProvider::StartNewSession(AndroidAutofillManager* manager,
++void AndroidAutofillProvider::StartNewSession(AutofillManager* manager,
+                                               const FormData& form,
+                                               const FormFieldData& field) {
+   // Create session state if it doesn't exist
+@@ -290,7 +295,7 @@ void AndroidAutofillProvider::StartNewSession(AndroidAutofillManager* manager,
+   session_state_->form = std::make_unique<FormDataAndroid>(
+       form, use_cached_form ? cached_data_->cached_form->session_id()
+                             : CreateSessionId());
+-  session_state_->manager = manager->GetWeakPtrToLeafClass();
++  session_state_->manager = manager->GetWeakPtr();
+ 
+   // Set the field type predictions in `session_state_->form`.
+   if (form_structure) {
+@@ -363,13 +368,15 @@ void AndroidAutofillProvider::StartNewSession(AndroidAutofillManager* manager,
+   }();
+ 
+   has_used_cached_form_ = true;
++LOG(ERROR) << "BraveOsCredentialFallback: StartNewSession calling "
++              "bridge_->StartAutofillSession";
+   bridge_->StartAutofillSession(
+       *session_state_->form, field_info,
+       manager->has_server_prediction(form.global_id()));
+ }
+ 
+ void AndroidAutofillProvider::UpdateCurrentField(
+-    AndroidAutofillManager* manager,
++    AutofillManager* manager,
+     const FormData& form,
+     const FormFieldData& field) {
+   if (!session_state_) {
+@@ -489,7 +496,7 @@ void AndroidAutofillProvider::OnTriggerPasskeyRequest() {
+ }
+ 
+ void AndroidAutofillProvider::OnTextFieldValueChanged(
+-    AndroidAutofillManager* manager,
++    AutofillManager* manager,
+     const FormData& form,
+     const FormFieldData& field,
+     const base::TimeTicks timestamp) {
+@@ -497,7 +504,7 @@ void AndroidAutofillProvider::OnTextFieldValueChanged(
+ }
+ 
+ void AndroidAutofillProvider::OnTextFieldDidScroll(
+-    AndroidAutofillManager* manager,
++    AutofillManager* manager,
+     const FormData& form,
+     const FormFieldData& field) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+@@ -517,7 +524,7 @@ void AndroidAutofillProvider::OnTextFieldDidScroll(
+ }
+ 
+ void AndroidAutofillProvider::OnSelectControlSelectionChanged(
+-    AndroidAutofillManager* manager,
++    AutofillManager* manager,
+     const FormData& form,
+     const FormFieldData& field) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+@@ -548,7 +555,7 @@ void AndroidAutofillProvider::FireSuccessfulSubmission(
+   Reset();
+ }
+ 
+-void AndroidAutofillProvider::OnFormSubmitted(AndroidAutofillManager* manager,
++void AndroidAutofillProvider::OnFormSubmitted(AutofillManager* manager,
+                                               const FormData& form,
+                                               SubmissionSource source) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+@@ -576,7 +583,7 @@ void AndroidAutofillProvider::OnFormSubmitted(AndroidAutofillManager* manager,
+ }
+ 
+ void AndroidAutofillProvider::OnFocusOnNonFormField(
+-    AndroidAutofillManager* manager) {
++    AutofillManager* manager) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+   if (!IsLinkedManager(manager)) {
+     return;
+@@ -586,7 +593,7 @@ void AndroidAutofillProvider::OnFocusOnNonFormField(
+ }
+ 
+ void AndroidAutofillProvider::OnFocusOnFormField(
+-    AndroidAutofillManager* manager,
++    AutofillManager* manager,
+     const FormData& form,
+     const FormFieldData& field) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+@@ -650,7 +657,7 @@ std::optional<FieldInfo> AndroidAutofillProvider::StartFocusChange(
+ }
+ 
+ void AndroidAutofillProvider::MaybeFireFormFieldDidChange(
+-    AndroidAutofillManager* manager,
++    AutofillManager* manager,
+     const FormData& form,
+     const FormFieldData& field) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+@@ -668,7 +675,7 @@ void AndroidAutofillProvider::MaybeFireFormFieldDidChange(
+   bridge_->OnFormFieldDidChange(field_info);
+ }
+ 
+-void AndroidAutofillProvider::OnDidAutofillForm(AndroidAutofillManager* manager,
++void AndroidAutofillProvider::OnDidAutofillForm(AutofillManager* manager,
+                                                 const FormData& form) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+   if (!session_state_ || manager != session_state_->manager.get() ||
+@@ -681,7 +688,7 @@ void AndroidAutofillProvider::OnDidAutofillForm(AndroidAutofillManager* manager,
+   bridge_->OnDidAutofillForm();
+ }
+ 
+-void AndroidAutofillProvider::OnHidePopup(AndroidAutofillManager* manager) {
++void AndroidAutofillProvider::OnHidePopup(AutofillManager* manager) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+   if (session_state_ && manager == session_state_->manager.get()) {
+     bridge_->HideDatalistPopup();
+@@ -689,7 +696,7 @@ void AndroidAutofillProvider::OnHidePopup(AndroidAutofillManager* manager) {
+ }
+ 
+ void AndroidAutofillProvider::OnServerPredictionsAvailable(
+-    AndroidAutofillManager& manager,
++    AutofillManager& manager,
+     FormGlobalId form_id) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+   MaybeSendPrefillRequest(manager, form_id);
+@@ -709,7 +716,7 @@ void AndroidAutofillProvider::OnServerPredictionsAvailable(
+ }
+ 
+ void AndroidAutofillProvider::OnManagerResetOrDestroyed(
+-    AndroidAutofillManager* manager) {
++    AutofillManager* manager) {
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+   if (!IsLinkedManager(manager)) {
+     return;
+@@ -837,7 +844,7 @@ void AndroidAutofillProvider::MaybeInitKeyboardSuppressor() {
+ }
+ 
+ bool AndroidAutofillProvider::IsLinkedManager(
+-    AndroidAutofillManager* manager) const {
++    AutofillManager* manager) const {
+   return session_state_ && manager == session_state_->manager.get();
+ }
+ 
+@@ -907,7 +914,7 @@ bool AndroidAutofillProvider::ArePrefillRequestsSupported() const {
+ }
+ 
+ void AndroidAutofillProvider::MaybeSendPrefillRequest(
+-    const AndroidAutofillManager& manager,
++    const AutofillManager& manager,
+     FormGlobalId form_id) {
+   if (!ArePrefillRequestsSupported()) {
+     return;
