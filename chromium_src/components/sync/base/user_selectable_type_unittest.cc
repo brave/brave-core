@@ -30,5 +30,27 @@ TEST_F(UserSelectableTypeTest, AIChatRoundTripsThroughValueList) {
   EXPECT_EQ(ValueListToUserSelectableTypeSet(value_list), input);
 }
 
+TEST_F(UserSelectableTypeTest, BraveNewsMapsToUserSelectableType) {
+  EXPECT_EQ(GetUserSelectableTypeFromDataType(BRAVE_NEWS_SUBSCRIPTION),
+            UserSelectableType::kBraveNews);
+}
+
+TEST_F(UserSelectableTypeTest, BraveNewsTypeName) {
+  EXPECT_STREQ(GetUserSelectableTypeName(UserSelectableType::kBraveNews),
+               "braveNews");
+}
+
+TEST_F(UserSelectableTypeTest, BraveNewsFromString) {
+  EXPECT_EQ(GetUserSelectableTypeFromString("braveNews"),
+            UserSelectableType::kBraveNews);
+}
+
+TEST_F(UserSelectableTypeTest, BraveNewsRoundTripsThroughValueList) {
+  const UserSelectableTypeSet input{UserSelectableType::kBraveNews};
+  const base::ListValue value_list = UserSelectableTypeSetToValueList(input);
+  EXPECT_EQ(value_list, base::ListValue().Append("braveNews"));
+  EXPECT_EQ(ValueListToUserSelectableTypeSet(value_list), input);
+}
+
 }  // namespace
 }  // namespace syncer
