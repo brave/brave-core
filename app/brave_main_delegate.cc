@@ -81,8 +81,14 @@ base::LazyInstance<BraveContentBrowserClient>::DestructorAtExit
 BraveMainDelegate::BraveMainDelegate() : ChromeMainDelegate() {}
 #endif
 
+#if BUILDFLAG(IS_WIN) && !defined(BUILDING_CHROME_RENDERER)
+BraveMainDelegate::BraveMainDelegate(const StartupTimestamps& timestamps,
+                                     bool launched_from_main_dll_loader)
+    : ChromeMainDelegate(timestamps, launched_from_main_dll_loader) {}
+#else
 BraveMainDelegate::BraveMainDelegate(const StartupTimestamps& timestamps)
     : ChromeMainDelegate(timestamps) {}
+#endif
 
 BraveMainDelegate::~BraveMainDelegate() {}
 
@@ -91,8 +97,14 @@ content::ContentBrowserClient* BraveMainDelegate::CreateContentBrowserClient() {
   return NULL;
 #else
   if (chrome_content_browser_client_ == nullptr) {
+#if BUILDFLAG(IS_WIN) && !defined(BUILDING_CHROME_RENDERER)
+    chrome_content_browser_client_ =
+        std::make_unique<BraveContentBrowserClient>(
+            launched_from_main_dll_loader_);
+#else
     chrome_content_browser_client_ =
         std::make_unique<BraveContentBrowserClient>();
+#endif
   }
   return chrome_content_browser_client_.get();
 #endif
