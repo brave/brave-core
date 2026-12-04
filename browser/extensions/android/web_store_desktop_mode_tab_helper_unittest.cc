@@ -79,8 +79,20 @@ TEST_P(WebStoreViewportMetaTest, WebStoreInDesktopMode) {
   EXPECT_EQ(GetParam(), IsViewportMetaEnabled());
 }
 
+TEST_P(WebStoreViewportMetaTest, LegacyWebStoreInDesktopMode) {
+  NavigateAndCommit(GURL("https://chrome.google.com/webstore"));
+  SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
+  EXPECT_EQ(GetParam(), IsViewportMetaEnabled());
+}
+
 TEST_P(WebStoreViewportMetaTest, WebStoreOverHttp) {
   NavigateAndCommit(GURL("http://chromewebstore.google.com/"));
+  SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
+  EXPECT_EQ(GetParam(), IsViewportMetaEnabled());
+}
+
+TEST_P(WebStoreViewportMetaTest, WebStoreLookalikeHost) {
+  NavigateAndCommit(GURL("https://chromewebstore.google.com.example.com/"));
   SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
   EXPECT_FALSE(IsViewportMetaEnabled());
 }

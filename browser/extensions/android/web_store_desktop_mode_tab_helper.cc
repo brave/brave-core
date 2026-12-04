@@ -17,27 +17,23 @@
 #include "third_party/blink/public/common/web_preferences/web_preferences.h"
 #include "url/gurl.h"
 #include "url/origin.h"
+#include "url/url_constants.h"
 
 namespace extensions {
 
 namespace {
 
-bool IsWebStoreOrigin(const url::Origin& origin) {
-  return origin.IsSameOriginWith(extension_urls::GetNewWebstoreLaunchURL());
-}
-
-// Match http and the legacy store URL too: both reach the store through a
-// redirect, which is too late to request desktop mode.
-bool IsWebStoreNavigationUrl(const GURL& url) {
-  if (!url.SchemeIsHTTPOrHTTPS()) {
-    return false;
+// Also matches http and the legacy store: typed URLs start as http, and both
+// reach the store through a redirect, which is too late to request desktop
+// mode.
+bool IsWebStoreUrl(const GURL& url) {
+  if (!url.SchemeIs(url::kHttpScheme)) {
+    return extension_urls::IsWebstoreOrigin(url::Origin::Create(url));
   }
-  if (url.host() == extension_urls::GetNewWebstoreLaunchURL().host()) {
-    return true;
-  }
-  const GURL legacy_url = extension_urls::GetWebstoreLaunchURL();
-  return url.host() == legacy_url.host() &&
-         url.path().starts_with(legacy_url.path());
+  GURL::Replacements replacements;
+  replacements.SetSchemeStr(url::kHttpsScheme);
+  return extension_urls::IsWebstoreOrigin(
+      url::Origin::Create(url.ReplaceComponents(replacements)));
 }
 
 }  // namespace
@@ -60,7 +56,7 @@ WebStoreDesktopModeTabHelper::~WebStoreDesktopModeTabHelper() = default;
 void WebStoreDesktopModeTabHelper::DidStartNavigation(
     content::NavigationHandle* navigation_handle) {
   if (!navigation_handle->IsInOutermostMainFrame() ||
-      !IsWebStoreNavigationUrl(navigation_handle->GetURL())) {
+      !IsWebStoreUrl(navigation_handle->GetURL())) {
     return;
   }
   // Chrome's RequestDesktopSiteWebContentsObserverAndroid also sets this flag
@@ -73,8 +69,8 @@ bool UpdateViewportMetaForWebStore(content::WebContents* web_contents,
                                    blink::web_pref::WebPreferences* prefs) {
   bool value;
   if (AreAndroidExtensionsAllowed() &&
-      IsWebStoreOrigin(
-          web_contents->GetPrimaryMainFrame()->GetLastCommittedOrigin())) {
+      IsWebStoreUrl(
+          web_contents->GetPrimaryMainFrame()->GetLastCommittedURL())) {
     value = true;
   } else {
     // Same as WebContentsImpl::ComputeWebPreferences on Android.
