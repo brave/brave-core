@@ -601,6 +601,12 @@ bool ShouldBlockOnionRequest(content::BrowserContext* browser_context,
 
 BraveContentBrowserClient::BraveContentBrowserClient() = default;
 
+#if BUILDFLAG(IS_WIN)
+BraveContentBrowserClient::BraveContentBrowserClient(
+    bool launched_from_main_dll_loader)
+    : ChromeContentBrowserClient(launched_from_main_dll_loader) {}
+#endif
+
 BraveContentBrowserClient::~BraveContentBrowserClient() = default;
 
 std::unique_ptr<content::BrowserMainParts>
