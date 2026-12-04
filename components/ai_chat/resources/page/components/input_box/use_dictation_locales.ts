@@ -13,6 +13,8 @@ import { useAIChat } from '../../state/ai_chat_context'
 // only there, and only desktop binds DictationHandler. On Android and iOS this
 // gives no locale. Their own mic button sends the speech as a message.
 export function useDictationLocales() {
+  // The locales that dictation can use now, in the order of the menu.
+  let locales: string[] = []
   // The locale to dictate in. Empty when dictation is not available.
   let selectedLocale = ''
   // <if expr="is_desktop">
@@ -20,6 +22,7 @@ export function useDictationLocales() {
   const dictationLocales = api.useGetDictationLocalesData()
   // Dictation also needs the Web Speech API in the page.
   if (window.SpeechRecognition) {
+    locales = dictationLocales.locales
     selectedLocale = dictationLocales.selectedLocale
   }
 
@@ -32,11 +35,19 @@ export function useDictationLocales() {
   // </if>
 
   return {
+    locales,
     selectedLocale,
     // Asks the browser for the locales again.
     refresh: () => {
       // <if expr="is_desktop">
       api.getDictationLocales.invalidate()
+      // </if>
+    },
+    // Saves `locale` as the user's choice, and uses it from the next session.
+    selectLocale: (locale: string) => {
+      // <if expr="is_desktop">
+      api.dictationHandler.setDictationLocale(locale)
+      api.getDictationLocales.update({ selectedLocale: locale })
       // </if>
     },
   }
