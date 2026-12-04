@@ -403,9 +403,7 @@ class QuickViewController: UIViewController {
         action: shieldsPanelActionHandler
       )
       weakShieldsPanelVC = shieldsPanelViewController
-      if UIDevice.current.userInterfaceIdiom == .pad {
-        shieldsPanelViewController.modalPresentationStyle = .popover
-      } else {
+      if traitCollection.horizontalSizeClass == .compact {
         // A sheet stacked on top of this one only nests behind it at the `.large` detent, otherwise
         // UIKit slides this one out of view for the duration of the presentation.
         expandToLargeDetentForStackedSheet()
@@ -414,12 +412,6 @@ class QuickViewController: UIViewController {
         toolbarHostingController.rootView.shieldBackgroundView.uiView
       shieldsPanelViewController.popoverPresentationController?.sourceRect =
         toolbarHostingController.rootView.shieldBackgroundView.uiView.bounds
-      shieldsPanelViewController.popoverPresentationController?.popoverLayoutMargins = .init(
-        equalInset: 4
-      )
-      shieldsPanelViewController.popoverPresentationController?.permittedArrowDirections = [
-        .up, .down,
-      ]
       self.present(shieldsPanelViewController, animated: true)
     } else {
       let popover = PopoverController(
