@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.cc b/chrome/browser/ui/views/tabs/common/tab_view.cc
-index a8339eda7c09bd8932d03fa99cab06900d144795..3c1a3bdeb8e5d1c10ba48d7110c8246d6950b929 100644
+index a8339eda7c09bd8932d03fa99cab06900d144795..9fbc7c64bb5d76ee89bba16d2ee288699ac1d8ba 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
 @@ -336,6 +336,7 @@ TabView::TabView(TabCollectionNode* collection_node)
@@ -10,7 +10,16 @@ index a8339eda7c09bd8932d03fa99cab06900d144795..3c1a3bdeb8e5d1c10ba48d7110c8246d
    tabs::TabInterface* tab = const_cast<tabs::TabInterface*>(GetTabInterface());
    BrowserWindowInterface* browser_window = tab->GetBrowserWindowInterface();
  
-@@ -1309,6 +1310,7 @@ void TabView::UpdateBorder() {
+@@ -660,6 +661,8 @@ bool TabView::OnKeyReleased(const ui::KeyEvent& event) {
+ }
+ 
+ bool TabView::OnMousePressed(const ui::MouseEvent& event) {
++  pinned_tab_reset::MaybeResetOnMousePressed(
++      const_cast<tabs::TabInterface*>(GetTabInterface()), event);
+   CHECK(collection_node_);
+ 
+   auto* controller = collection_node_->GetController();
+@@ -1309,6 +1312,7 @@ void TabView::UpdateBorder() {
  }
  
  void TabView::UpdateColors() {
