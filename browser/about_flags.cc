@@ -17,6 +17,7 @@
 #include "brave/components/brave_education/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_origin/features.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_rewards/core/features.h"
 #include "brave/components/brave_shields/core/common/features.h"
@@ -1279,7 +1280,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           "Enables brave://recap, a shareable summary of what Shields has "    \
           "blocked over the lifetime of the profile",                          \
           kOsAll,                                                              \
-          FEATURE_VALUE_TYPE(features::kBraveRecap),                           \
+          FEATURE_VALUE_TYPE(brave_recap::features::kBraveRecap),              \
       },                                                                       \
       {                                                                        \
           "brave-ntp-refresh-enabled",                                         \
