@@ -4,7 +4,8 @@ Claude Code skills are slash commands that automate common development tasks in
 `brave-core`. Skills are defined under `agents/skills/` (the checked-in source
 of truth) and linked into the generated `.claude/skills/` discovery dir by
 `agents/skills/setup.py` on every sync; best practices live in
-`docs/best-practices/`.
+`docs/best-practices/`. The same sync also links them into `.agents/skills/` for
+agent tools that discover skills under `.agents/skills/` (e.g. Codex).
 
 ## Available Skills
 
