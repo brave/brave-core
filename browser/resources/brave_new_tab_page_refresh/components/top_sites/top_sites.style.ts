@@ -262,6 +262,9 @@ export const style = scoped.css`
     margin-top: ${spacing.l};
     opacity: 1;
     transition: opacity ${duration.xl};
+    filter:
+      drop-shadow(0 1px 2px ${color.elevation.secondary})
+      drop-shadow(0 1px 3px ${color.elevation.secondary});
 
     @starting-style {
       opacity: 0;
