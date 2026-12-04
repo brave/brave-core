@@ -1,6 +1,7 @@
 include_rules = [
   "+brave/components/restricted_web_contents_delegate",
   "+brave/components/text_recognition/common",
+  "+brave/components/vector_icons",
   "+third_party/blink/public/strings",
 ]
 
