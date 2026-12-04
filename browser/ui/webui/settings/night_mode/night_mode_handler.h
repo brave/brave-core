@@ -6,7 +6,6 @@
 #ifndef BRAVE_BROWSER_UI_WEBUI_SETTINGS_NIGHT_MODE_NIGHT_MODE_HANDLER_H_
 #define BRAVE_BROWSER_UI_WEBUI_SETTINGS_NIGHT_MODE_NIGHT_MODE_HANDLER_H_
 
-#include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/values.h"
 #include "chrome/browser/ui/webui/settings/settings_page_ui_handler.h"

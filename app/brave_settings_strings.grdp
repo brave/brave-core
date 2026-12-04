@@ -98,7 +98,7 @@
     Remove <ph name="SITE">$1<ex>mail.example.com</ex></ph>
   </message>
   <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_DIALOG_PREVIEW" desc="Shown under the text field while the user types a site to exclude from Night Mode. It tells them which site will be excluded. The placeholder is the site, e.g. 'mail.example.com'.">
-    Every page on <ph name="SITE">$1<ex>mail.example.com</ex></ph> will be excluded
+    Night Mode won't change any page on <ph name="SITE">$1<ex>mail.example.com</ex></ph>
   </message>
   <message name="IDS_SETTINGS_BRAVE_NIGHT_MODE_EXCLUSIONS_DIALOG_INVALID" desc="Error shown under the text field when the text the user typed isn't a website that can be excluded from Night Mode">
     Enter a website address, like example.com

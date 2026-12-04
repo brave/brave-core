@@ -95,7 +95,7 @@ std::vector<std::string> GetExcludedHosts(const HostContentSettingsMap& map) {
     if (host.empty() || entry.primary_pattern.HasDomainWildcard()) {
       continue;
     }
-    const GURL url(base::StrCat({url::kHttpsScheme, "://", host}));
+    const GURL url(base::StrCat({url::kHttpsScheme, url::kStandardSchemeSeparator, host}));
     if (!CanExcludeURL(url) ||
         entry.primary_pattern != content_settings::CreateHostPattern(url)) {
       continue;
