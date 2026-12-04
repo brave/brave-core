@@ -13,6 +13,7 @@
 
 class BrowserWindowInterface;
 class GURL;
+class PeekContentsFeatures;
 class Profile;
 
 // Owns the WebContents shown in Peek and acts as its delegate. Same-tab
@@ -72,6 +73,8 @@ class PeekContents : public content::WebContentsDelegate {
 
  private:
   std::unique_ptr<content::WebContents> web_contents_;
+  // Declared after `web_contents_` so it is destroyed first.
+  std::unique_ptr<PeekContentsFeatures> features_;
   const raw_ref<BrowserWindowInterface> browser_;
   const raw_ref<Delegate> delegate_;
 };

@@ -11,9 +11,8 @@
 #include "base/check.h"
 #include "base/feature_list.h"
 #include "base/memory/weak_ptr.h"
+#include "brave/browser/ui/peek/peek_contents_features.h"
 #include "brave/components/containers/buildflags/buildflags.h"
-#include "chrome/browser/favicon/favicon_utils.h"
-#include "chrome/browser/history/history_tab_helper.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/tab_contents/tab_util.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -35,17 +34,6 @@
 #endif
 
 namespace {
-
-// Tab features are only created for contents in a tab, but Peek needs these
-// before then: the favicon is shown in the card and visits are recorded in
-// history. Once the contents are in a tab, the tab features reuse them.
-void AttachHelpersFromTabFeatures(content::WebContents& web_contents) {
-  favicon::CreateContentFaviconDriverForWebContents(&web_contents);
-  if (!Profile::FromBrowserContext(web_contents.GetBrowserContext())
-           ->IsOffTheRecord()) {
-    HistoryTabHelper::GetOrCreateForWebContents(&web_contents);
-  }
-}
 
 const content::StoragePartitionConfig& GetStoragePartitionConfig(
     content::WebContents& web_contents) {
@@ -100,7 +88,7 @@ PeekContents::PeekContents(BrowserWindowInterface& browser,
       browser_(browser),
       delegate_(delegate) {
   CHECK(web_contents_);
-  AttachHelpersFromTabFeatures(*web_contents_);
+  features_ = std::make_unique<PeekContentsFeatures>(*web_contents_);
   web_contents_->SetDelegate(this);
 }
 
