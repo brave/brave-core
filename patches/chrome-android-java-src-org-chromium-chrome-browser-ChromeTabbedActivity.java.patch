@@ -1,8 +1,24 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 44e33fe8aa4c8a87528330553ea11f776823912a..585f9c88f6c54263facf7a599f4c3926be7c5c0c 100644
+index 44e33fe8aa4c8a87528330553ea11f776823912a..256988fc27679b9d578806aa2ec25aac5be1ce38 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -998,6 +998,14 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -458,10 +458,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+     public static final String MAIN_LAUNCHER_ACTIVITY_NAME = "com.google.android.apps.chrome.Main";
+ 
+     public static final Set<String> TABBED_MODE_COMPONENT_NAMES =
+-            Set.of(
+-                    ChromeTabbedActivity.class.getName(),
+-                    ChromeTabbedActivity2.class.getName(),
+-                    MAIN_LAUNCHER_ACTIVITY_NAME);
++            org.chromium.chrome.browser.app_icon.BraveAppIconManager.withBraveLauncherAliases(
++                    Set.of(
++                            ChromeTabbedActivity.class.getName(),
++                            ChromeTabbedActivity2.class.getName(),
++                            MAIN_LAUNCHER_ACTIVITY_NAME));
+ 
+     public static final String HISTOGRAM_DRAGGED_TAB_OPENED_NEW_WINDOW =
+             "Android.MultiWindowMode.DraggedTabOpenedNewWindow";
+@@ -998,6 +999,14 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
                          private void closeIfNoTabsAndHomepageEnabled(
                                  boolean isPendingClosure, boolean shouldRemoveWindowWithZeroTabs) {
@@ -17,7 +33,7 @@ index 44e33fe8aa4c8a87528330553ea11f776823912a..585f9c88f6c54263facf7a599f4c3926
                              if (getTabModelSelector().getTotalTabCount() == 0) {
                                  if (shouldRemoveWindowWithZeroTabs) {
                                      mMultiInstanceManager.closeChromeWindowIfEmpty(mWindowId);
-@@ -4053,6 +4061,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -4053,6 +4062,11 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
                  new TabModelSelectorObserver() {
                      @Override
                      public void onTabStateInitialized() {
@@ -29,7 +45,7 @@ index 44e33fe8aa4c8a87528330553ea11f776823912a..585f9c88f6c54263facf7a599f4c3926
                          if (mMultiInstanceManager != null) {
                              mMultiInstanceManager.onTabStateInitialized();
                          }
-@@ -5593,6 +5606,9 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -5593,6 +5607,9 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
      public void onSaveInstanceState(Bundle outState) {
          try (TraceEvent e = TraceEvent.scoped("ChromeTabbedActivity.onSaveInstanceState")) {
              super.onSaveInstanceState(outState);

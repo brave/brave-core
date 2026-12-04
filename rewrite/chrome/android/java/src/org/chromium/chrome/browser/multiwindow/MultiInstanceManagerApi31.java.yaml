@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Track tasks opened from Brave's launcher aliases as instances.
+
+      Android reports a task's base activity by the alias it was launched
+      through, so the instance filter must accept Brave's launcher aliases as
+      well as the upstream .Main alias.
+    regex:
+      pattern: '|| TextUtils.equals(activityName, launchActivityName)'
+      replace: |-
+        || TextUtils.equals(activityName, launchActivityName)
+                                                    || org.chromium.chrome.browser.app_icon
+                                                            .BraveAppIconManager
+                                                            .isBraveLauncherAlias(activityName)

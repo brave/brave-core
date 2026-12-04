@@ -1,0 +1,22 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Resolve Brave's launcher aliases to ChromeTabbedActivity.
+
+      Like the upstream .Main alias, an activity opened from a Brave launcher
+      icon reports the alias as its component name. Intents built from it
+      should target ChromeTabbedActivity, not an alias that the user may
+      disable by choosing another icon.
+    regex:
+      re_pattern:
+        '(component\.getClassName\(\) != null\s+&&
+        TextUtils\.equals\(\s+component\.getClassName\(\),\s+ChromeTabbedActivity\.MAIN_LAUNCHER_ACTIVITY_NAME\))\)
+        \{'
+      replace: |-
+        (\1)
+                        || org.chromium.chrome.browser.app_icon.BraveAppIconManager
+                                .isBraveLauncherAlias(component.getClassName())) {

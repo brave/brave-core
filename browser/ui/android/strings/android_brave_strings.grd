@@ -806,6 +806,45 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_PREFS_CLOSING_ALL_TABS_CLOSES_BRAVE" desc="Title for closing all tabs closes brave in controls section">
         Closing all tabs closes Brave
       </message>
+      <message name="IDS_APP_ICON_DEFAULT" desc="Name of the default Brave launcher icon.">
+        Default
+      </message>
+      <message name="IDS_APP_ICON_ORIGIN_DARK" desc="Name of the dark Brave Origin launcher icon.">
+        Origin Dark
+      </message>
+      <message name="IDS_APP_ICON_ORIGIN_LIGHT" desc="Name of the light Brave Origin launcher icon.">
+        Origin Light
+      </message>
+      <message name="IDS_APP_ICON_3D" desc="Name of the launcher icon that shows the Brave lion in 3D.">
+        3D
+      </message>
+      <message name="IDS_APP_ICON_NEON" desc="Name of the launcher icon that shows the Brave lion as a neon sign.">
+        Neon
+      </message>
+      <message name="IDS_APP_ICON_80S" desc="Name of the launcher icon that shows the Brave lion in a retro 1980s chrome style.">
+        80s
+      </message>
+      <message name="IDS_APP_ICON_AQUA" desc="Name of the launcher icon that shows the Brave lion in glossy blue on a light background.">
+        Aqua
+      </message>
+      <message name="IDS_APP_ICON_BAT" desc="Name of the launcher icon that shows the Brave lion on the orange and purple colors of the Basic Attention Token.">
+        BAT
+      </message>
+      <message name="IDS_APP_ICON_HOLO" desc="Name of the launcher icon that shows the Brave lion on a holographic background.">
+        Holo
+      </message>
+      <message name="IDS_APP_ICON_NETSCAPE" desc="Name of the launcher icon that shows the Brave lion over a starry horizon, in the style of the Netscape browser icon.">
+        Netscape
+      </message>
+      <message name="IDS_APP_ICON_SUPERNOVA" desc="Name of the launcher icon that shows the Brave lion in front of a colorful starburst.">
+        Supernova
+      </message>
+      <message name="IDS_APP_ICON_WINDOWS" desc="Name of the launcher icon that shows the Brave lion on a teal background, like a classic computer desktop.">
+        Windows
+      </message>
+      <message name="IDS_APP_ICON_TERMINAL" desc="Name of the launcher icon that shows the Brave lion as green terminal text.">
+        Terminal
+      </message>
       <message name="IDS_BRAVE_TABS_SETTINGS_GROUPS_SECTION_TITLE" desc="Section heading for tab group settings on the Tabs settings page.">
         Groups
       </message>

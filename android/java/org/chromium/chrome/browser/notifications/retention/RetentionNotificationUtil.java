@@ -142,8 +142,12 @@ public class RetentionNotificationUtil {
         builder.setSmallIcon(R.drawable.ic_chrome);
         builder.setAutoCancel(true);
 
+        // Resolved when tapped rather than fixed to a component now: choosing another app icon
+        // disables the launcher entry that is enabled when the notification is posted.
         Intent launchIntent =
-                context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+                new Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_LAUNCHER)
+                        .setPackage(context.getPackageName());
         launchIntent.putExtra(NOTIFICATION_TYPE, notificationType);
         launchIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 

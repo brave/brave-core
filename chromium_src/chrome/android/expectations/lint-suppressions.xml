@@ -93,6 +93,11 @@
         <!-- Plastered at ToolbarPhone.java with R.dimen.brave_toolbar_edge_padding_ntp -->
         <ignore regexp="The resource `R.dimen.toolbar_edge_padding_ntp` appears to be unused" />
     </issue>
+    <issue id="IconDuplicates">
+        <!-- App icon layers may repeat across icons, such as an empty foreground or a shared
+             monochrome glyph. -->
+        <ignore regexp="brave-res/drawable-[a-z]+/app_icon_[a-z0-9_]+\.webp" />
+    </issue>
     <issue id="ImpliedQuantity">
         <ignore regexp="brave/build/android/android_brave_strings_grd"/>
     </issue>

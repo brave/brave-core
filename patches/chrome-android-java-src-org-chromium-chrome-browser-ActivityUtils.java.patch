@@ -1,0 +1,19 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ActivityUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/ActivityUtils.java
+index bd26118792d53c2affd715260b0b59201e869e73..9180b1f5d3d29f0fc5d8c951a48a246883071947 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ActivityUtils.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ActivityUtils.java
+@@ -75,10 +75,12 @@ public final class ActivityUtils {
+         if (!TextUtils.equals(component.getPackageName(), appContext.getPackageName())) {
+             return;
+         }
+-        if (component.getClassName() != null
++        if ((component.getClassName() != null
+                 && TextUtils.equals(
+                         component.getClassName(),
+-                        ChromeTabbedActivity.MAIN_LAUNCHER_ACTIVITY_NAME)) {
++                        ChromeTabbedActivity.MAIN_LAUNCHER_ACTIVITY_NAME))
++                || org.chromium.chrome.browser.app_icon.BraveAppIconManager
++                        .isBraveLauncherAlias(component.getClassName())) {
+             // Keep in sync with the activities that the .Main alias points to in
+             // AndroidManifest.xml.
+             intent.setClass(appContext, ChromeTabbedActivity.class);

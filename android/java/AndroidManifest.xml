@@ -197,3 +197,45 @@
 <activity android:name="org.chromium.chrome.browser.searchwidget.SearchWidgetProviderActivity"
     android:theme="@style/Theme.Chromium.SearchActivity"
     android:exported="true"/>
+
+<!-- Launcher entries with alternative app icons. BraveAppIconManager enables
+     one in place of the upstream .Main alias. Each mirrors .Main except for its
+     legacy VR intent filter. Keep in sync with BraveAppIconManager.AppIcon.
+     Only the Chrome manifest defines `channel` and ChromeTabbedActivity; other
+     manifests that include this file, such as brave_browser_tests, skip them. -->
+{% if channel is defined %}
+{% for alias, icon in [('ThreeDLauncherAlias', 'ic_launcher_3d'),
+                       ('EightiesLauncherAlias', 'ic_launcher_80s'),
+                       ('AquaLauncherAlias', 'ic_launcher_aqua'),
+                       ('BatLauncherAlias', 'ic_launcher_bat'),
+                       ('HoloLauncherAlias', 'ic_launcher_holo'),
+                       ('NeonLauncherAlias', 'ic_launcher_neon'),
+                       ('NetscapeLauncherAlias', 'ic_launcher_netscape'),
+                       ('OriginLightLauncherAlias', 'ic_launcher_origin_light'),
+                       ('OriginDarkLauncherAlias', 'ic_launcher_origin_dark'),
+                       ('SupernovaLauncherAlias', 'ic_launcher_supernova'),
+                       ('TerminalLauncherAlias', 'ic_launcher_terminal'),
+                       ('WindowsLauncherAlias', 'ic_launcher_windows')] %}
+<activity-alias android:name="org.chromium.chrome.browser.{{ alias }}"
+    android:targetActivity="org.chromium.chrome.browser.ChromeTabbedActivity"
+    android:icon="@drawable/{{ icon }}"
+    android:roundIcon="@drawable/{{ icon }}"
+    android:enabled="false"
+    android:exported="true">
+    <property android:name="android.window.PROPERTY_SUPPORTS_MULTI_INSTANCE_SYSTEM_UI"
+        android:value="true" />
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.LAUNCHER" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <category android:name="android.intent.category.APP_BROWSER" />
+        {% if channel in ['dev', 'canary', 'default'] %}
+        <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+        {% endif %}
+    </intent-filter>
+    <meta-data android:name="android.app.shortcuts"
+        android:resource="@xml/launchershortcuts" />
+</activity-alias>
+{% endfor %}
+{% endif %}
