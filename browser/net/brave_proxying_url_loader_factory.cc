@@ -652,8 +652,21 @@ void BraveProxyingURLLoaderFactory<
     // Since we overrode headers we should reparse them:
     // NavigationRequest::ComputePoliciesToCommit uses parsed headers to set
     // CSP, so if we don't reparse our CSP header changes won't work.
+    // Clear-Site-Data is stripped from headers sent over mojo, so reparsing
+    // can't see it. Keep the network service's decision to ignore
+    // Accept-CH/Critical-CH.
+    const bool client_hints_ignored =
+        current_response_head_->parsed_headers &&
+        current_response_head_->parsed_headers
+            ->client_hints_ignored_due_to_clear_site_data_header;
     current_response_head_->parsed_headers = network::PopulateParsedHeaders(
         current_response_head_->headers.get(), request_.url);
+    if (client_hints_ignored) {
+      auto& parsed_headers = current_response_head_->parsed_headers;
+      parsed_headers->client_hints_ignored_due_to_clear_site_data_header = true;
+      parsed_headers->accept_ch = std::nullopt;
+      parsed_headers->critical_ch = std::nullopt;
+    }
   }
 
   std::string redirect_location;
