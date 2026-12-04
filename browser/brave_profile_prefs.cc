@@ -136,6 +136,7 @@
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/night_mode/pref_names.h"
 #include "brave/browser/themes/pref_names.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/webui/brave_welcome_page/brave_welcome_page_prefs.h"
@@ -441,7 +442,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kShowSidePanelButton,
                                 !BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED));
   registry->RegisterBooleanPref(kShowScreenshotButton, false);
-  registry->RegisterBooleanPref(kShowNightModeButton, false);
+#if !BUILDFLAG(IS_ANDROID)
+  registry->RegisterBooleanPref(night_mode::prefs::kShowNightModeButton, false);
+#endif
   registry->RegisterBooleanPref(kLocationBarIsWide, false);
   registry->RegisterBooleanPref(kTabMuteIndicatorNotClickable, false);
 

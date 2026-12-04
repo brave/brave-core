@@ -8,6 +8,7 @@
 
 #include "base/containers/fixed_flat_map.h"
 #include "brave/app/vector_icons/vector_icons.h"
+#include "brave/browser/night_mode/pref_names.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
@@ -137,7 +138,7 @@ inline constexpr BraveAction kShowNightModeAction = {
     .display_name_resource_id = IDS_CUSTOMIZE_TOOLBAR_TOGGLE_NIGHT_MODE,
     .anchor = side_panel::customize_chrome::mojom::ActionId::kTabSearch,
     .category = side_panel::customize_chrome::mojom::CategoryId::kNavigation,
-    .pref_name = kShowNightModeButton,
+    .pref_name = night_mode::prefs::kShowNightModeButton,
     .icon = kLeoThemeDarkIcon};
 
 inline constexpr BraveAction kShowVerticalTabToggleButtonAction = {

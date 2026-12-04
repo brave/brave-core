@@ -14,13 +14,14 @@
 #include "base/memory/raw_ptr.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "brave/browser/night_mode/pref_names.h"
+#include "brave/browser/ui/night_mode/night_mode_button.h"
 #include "brave/browser/ui/tabs/brave_split_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
-#include "brave/browser/ui/views/toolbar/night_mode_button.h"
 #include "brave/browser/ui/views/toolbar/screenshot_button.h"
 #include "brave/browser/ui/views/toolbar/side_panel_button.h"
 #include "brave/browser/workspaces/features.h"
@@ -689,13 +690,13 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
   ASSERT_TRUE(button);
 
   // By default, the button should be hidden.
-  EXPECT_FALSE(prefs->GetBoolean(kShowNightModeButton));
+  EXPECT_FALSE(prefs->GetBoolean(night_mode::prefs::kShowNightModeButton));
   EXPECT_FALSE(button->GetVisible());
 
-  prefs->SetBoolean(kShowNightModeButton, true);
+  prefs->SetBoolean(night_mode::prefs::kShowNightModeButton, true);
   EXPECT_TRUE(button->GetVisible());
 
-  prefs->SetBoolean(kShowNightModeButton, false);
+  prefs->SetBoolean(night_mode::prefs::kShowNightModeButton, false);
   EXPECT_FALSE(button->GetVisible());
 }
 
@@ -705,7 +706,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonTogglesSite) {
   auto* prefs = browser()->GetProfile()->GetPrefs();
   NightModeButton* button = toolbar_view_->night_mode_button();
   ASSERT_TRUE(button);
-  prefs->SetBoolean(kShowNightModeButton, true);
+  prefs->SetBoolean(night_mode::prefs::kShowNightModeButton, true);
   prefs->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
 
   // The initial tab isn't an http(s) page, so the button is disabled.

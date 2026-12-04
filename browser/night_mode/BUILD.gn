@@ -9,6 +9,7 @@ source_set("night_mode") {
   sources = [
     "night_mode_tab_helper.h",
     "night_mode_utils.h",
+    "pref_names.h",
   ]
 
   public_deps = [

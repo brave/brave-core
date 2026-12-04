@@ -18,6 +18,8 @@
 #include "base/i18n/rtl.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/app/vector_icons/vector_icons.h"
+#include "brave/browser/night_mode/pref_names.h"
+#include "brave/browser/ui/night_mode/night_mode_button.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -29,7 +31,6 @@
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
-#include "brave/browser/ui/views/toolbar/night_mode_button.h"
 #include "brave/browser/ui/views/toolbar/side_panel_button.h"
 #include "brave/browser/ui/views/workspaces/workspaces_bubble_controller.h"
 #include "brave/browser/workspaces/features.h"
@@ -435,7 +436,7 @@ void BraveToolbarView::Init() {
                      *GetIndexOf(app_menu_button()) - 1);
   SetBraveButtonFlexBehavior(night_mode_button_);
   show_night_mode_button_.Init(
-      kShowNightModeButton, profile->GetPrefs(),
+      night_mode::prefs::kShowNightModeButton, profile->GetPrefs(),
       base::BindRepeating(&BraveToolbarView::OnShowNightModeButtonChanged,
                           base::Unretained(this)));
   night_mode_button_->SetVisible(show_night_mode_button_.GetValue());
