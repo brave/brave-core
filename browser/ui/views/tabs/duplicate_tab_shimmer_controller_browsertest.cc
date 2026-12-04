@@ -11,6 +11,7 @@
 
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
+#include "base/location.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -89,7 +90,9 @@ class DuplicateTabShimmerControllerBrowserTest : public InProcessBrowserTest {
     return embedded_test_server()->GetURL(path);
   }
 
-  void NavigateActiveTab(const GURL& url) {
+  void NavigateActiveTab(const GURL& url,
+                         base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   }
 
