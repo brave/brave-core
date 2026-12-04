@@ -1,0 +1,24 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Deliver the outermost main frame size to child frame widgets.
+
+      VisualProperties are applied synchronously when a child frame widget is
+      set up, before its first script runs, which lets a cross-site iframe
+      farble window and device dimensions to the top frame's size even on a warm
+      reload where the asynchronous viewport intersection update would lose the
+      race. The root view is the outermost main frame's view, whose bounds (in
+      DIP) equal the top frame's layout-pixel viewport.
+    regex:
+      re_pattern: '(visual_properties\.visible_viewport_size_device_px = viewport_device_px;)'
+      replace: |-
+        \1
+
+          if (is_subframe_widget && view_->GetRootView()) {
+            visual_properties.outermost_main_frame_size =
+                view_->GetRootView()->GetViewBounds().size();
+          }

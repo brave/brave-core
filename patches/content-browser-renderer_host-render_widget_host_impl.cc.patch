@@ -1,0 +1,16 @@
+diff --git a/content/browser/renderer_host/render_widget_host_impl.cc b/content/browser/renderer_host/render_widget_host_impl.cc
+index 6f98b9114e3f6db3da9cedd7ab459b9febe2b1e7..60ed07289ebd21ce08615e54f245809fec542329 100644
+--- a/content/browser/renderer_host/render_widget_host_impl.cc
++++ b/content/browser/renderer_host/render_widget_host_impl.cc
+@@ -1260,6 +1260,11 @@ blink::VisualProperties RenderWidgetHostImpl::GetVisualProperties() {
+   }
+   visual_properties.visible_viewport_size_device_px = viewport_device_px;
+ 
++  if (is_subframe_widget && view_->GetRootView()) {
++    visual_properties.outermost_main_frame_size =
++        view_->GetRootView()->GetViewBounds().size();
++  }
++
+   // The root widget's viewport segments are computed here - subframes just
+   // use the value provided from the parent.
+   if (!is_subframe_widget) {

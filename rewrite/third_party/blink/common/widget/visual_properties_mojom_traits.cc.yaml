@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Deserialize the outermost main frame size added to VisualProperties.
+    regex:
+      re_pattern: '(if \(!data\.ReadScreenInfos\(&out->screen_infos\) \|\|)'
+      replace: |-
+        \1
+              // Brave: see VisualProperties::outermost_main_frame_size.
+              !data.ReadOutermostMainFrameSize(
+                  &out->outermost_main_frame_size) ||
