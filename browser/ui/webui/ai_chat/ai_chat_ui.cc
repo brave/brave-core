@@ -254,7 +254,7 @@ void AIChatUI::BindInterface(
       *profile_, *g_browser_process->local_state(),
       std::move(pending_receiver));
 }
-#endif
+#endif  // !BUILDFLAG(IS_ANDROID)
 
 bool AIChatUIConfig::IsWebUIEnabled(content::BrowserContext* browser_context) {
   return ai_chat::IsAIChatEnabled(

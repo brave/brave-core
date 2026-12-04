@@ -39,7 +39,7 @@ void DictationHandler::GetDictationLocales(
 #if !BUILDFLAG(ENABLE_LOCAL_AI)
   // This build has no on-device speech recognition.
   std::move(callback).Run({}, std::string(), false);
-#else
+#else   // !BUILDFLAG(ENABLE_LOCAL_AI)
   std::vector<std::string> locales =
       local_ai::GetInstalledOnDeviceSpeechLocales();
   // The locale that the user chose, else the first.
@@ -51,7 +51,7 @@ void DictationHandler::GetDictationLocales(
   std::move(callback).Run(
       std::move(locales), std::move(selected_locale),
       local_ai::CanDownloadMoreOnDeviceSpeechLocales(&*local_state_));
-#endif
+#endif  // !BUILDFLAG(ENABLE_LOCAL_AI)
 }
 
 void DictationHandler::SetDictationLocale(const std::string& locale) {
@@ -61,7 +61,7 @@ void DictationHandler::SetDictationLocale(const std::string& locale) {
     return;
   }
   profile_->GetPrefs()->SetString(prefs::kBraveAIChatDictationLocale, locale);
-#endif
+#endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 }
 
 void DictationHandler::OpenDictationSettings() {
