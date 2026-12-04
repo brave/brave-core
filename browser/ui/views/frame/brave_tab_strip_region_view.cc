@@ -10,12 +10,12 @@
 
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
-#include "base/strings/utf_string_conversions.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/toolbars_small_icons.h"
 #include "brave/browser/ui/views/tabs/brave_tab_container.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip.h"
+#include "brave/browser/ui/views/workspaces/workspace_button_text.h"
 #include "brave/browser/ui/views/workspaces/workspaces_bubble_controller.h"
 #include "brave/browser/workspaces/features.h"
 #include "brave/browser/workspaces/workspace_service.h"
@@ -342,8 +342,6 @@ void BraveHorizontalTabStripRegionView::CreateWorkspaceButtonIfNeeded() {
       views::kFlexBehaviorKey,
       views::FlexSpecification(views::MinimumFlexSizeRule::kPreferred,
                                views::MaximumFlexSizeRule::kPreferred));
-  workspaces_button_->SetTooltipText(
-      l10n_util::GetStringUTF16(IDS_TOOLTIP_WORKSPACES_BUTTON));
   workspaces_button_->GetViewAccessibility().SetName(
       l10n_util::GetStringUTF16(IDS_ACCNAME_WORKSPACES_BUTTON));
 
@@ -364,11 +362,10 @@ void BraveHorizontalTabStripRegionView::UpdateWorkspaceButtonLabel() {
   auto* bwi = tab_strip_->GetBrowserWindowInterface();
   auto* service = WorkspaceServiceFactory::GetForProfile(bwi->GetProfile());
   CHECK(service);
-  // An unmanaged window has no name, which clears the label back to the icon.
-  const std::optional<std::string> workspace_name =
-      service->GetWorkspaceNameForWindow(bwi->GetSessionID());
-  workspaces_button_->SetText(
-      workspace_name ? base::UTF8ToUTF16(*workspace_name) : std::u16string());
+  const WorkspaceButtonText text = GetWorkspaceButtonText(
+      service->GetWorkspaceNameForWindow(bwi->GetSessionID()));
+  workspaces_button_->SetText(text.label);
+  workspaces_button_->SetTooltipText(text.tooltip);
 }
 
 void BraveHorizontalTabStripRegionView::
