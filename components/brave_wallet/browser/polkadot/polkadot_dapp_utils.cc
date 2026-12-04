@@ -93,7 +93,7 @@ bool PolkadotSignaturePayloadMatchesCall(
     return false;
   }
 
-  // The transaction extenions always follow the Call, so it must be longer.
+  // The transaction extensions always follow the Call, so it must be longer.
   return signature_payload.size() > call->size() &&
          std::ranges::equal(signature_payload.first(call->size()), *call);
 }
