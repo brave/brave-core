@@ -299,7 +299,8 @@ void BraveNewTabPageUI::BindInterface(
 void BraveNewTabPageUI::BindInterface(
     mojo::PendingReceiver<ai_chat::mojom::DictationHandler> pending_receiver) {
   dictation_handler_ = std::make_unique<ai_chat::DictationHandler>(
-      *Profile::FromWebUI(web_ui()), std::move(pending_receiver));
+      *Profile::FromWebUI(web_ui()), *g_browser_process->local_state(),
+      std::move(pending_receiver));
 }
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
 

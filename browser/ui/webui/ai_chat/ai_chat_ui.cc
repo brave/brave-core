@@ -34,6 +34,7 @@
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/version_info/version_info.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
@@ -250,7 +251,8 @@ void AIChatUI::BindInterface(
 void AIChatUI::BindInterface(
     mojo::PendingReceiver<ai_chat::mojom::DictationHandler> pending_receiver) {
   dictation_handler_ = std::make_unique<ai_chat::DictationHandler>(
-      *profile_, std::move(pending_receiver));
+      *profile_, *g_browser_process->local_state(),
+      std::move(pending_receiver));
 }
 #endif
 

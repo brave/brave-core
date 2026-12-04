@@ -16,6 +16,7 @@
 
 static_assert(!BUILDFLAG(IS_ANDROID));
 
+class PrefService;
 class Profile;
 
 namespace ai_chat {
@@ -23,7 +24,9 @@ namespace ai_chat {
 // Serves dictation in the Leo composer for one WebUI.
 class DictationHandler : public mojom::DictationHandler {
  public:
+  // `local_state` holds the Local AI switch.
   DictationHandler(Profile& profile,
+                   const PrefService& local_state,
                    mojo::PendingReceiver<mojom::DictationHandler> receiver);
   DictationHandler(const DictationHandler&) = delete;
   DictationHandler& operator=(const DictationHandler&) = delete;
@@ -36,6 +39,7 @@ class DictationHandler : public mojom::DictationHandler {
 
  private:
   const raw_ref<Profile> profile_;
+  const raw_ref<const PrefService> local_state_;
   mojo::Receiver<mojom::DictationHandler> receiver_;
 };
 

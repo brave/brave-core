@@ -15,8 +15,10 @@
 #include "brave/components/local_ai/core/features.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
 #include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
+#include "brave/components/local_ai/core/pref_names.h"
 #include "chrome/test/base/testing_profile.h"
 #include "components/prefs/pref_service.h"
+#include "components/prefs/testing_pref_service.h"
 #include "content/public/test/browser_task_environment.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -28,6 +30,10 @@ namespace ai_chat {
 // one.
 class DictationHandlerTest : public testing::Test {
  public:
+  DictationHandlerTest() {
+    local_ai::prefs::RegisterLocalStatePrefs(local_state_.registry());
+  }
+
   void TearDown() override {
     auto* state = local_ai::OnDeviceSpeechModelsState::GetInstance();
     state->SetInstallDir(local_ai::OnDeviceSpeechModel::kEnglish,
@@ -64,7 +70,8 @@ class DictationHandlerTest : public testing::Test {
       local_ai::kBraveOnDeviceSpeechMultilingual};
   content::BrowserTaskEnvironment task_environment_;
   TestingProfile profile_;
-  DictationHandler handler_{profile_,
+  TestingPrefServiceSimple local_state_;
+  DictationHandler handler_{profile_, local_state_,
                             mojo::PendingReceiver<mojom::DictationHandler>()};
 };
 
@@ -75,6 +82,13 @@ TEST_F(DictationHandlerTest, GetDictationLocales_NoModel) {
   EXPECT_THAT(result.locales, testing::IsEmpty());
   EXPECT_EQ(result.selected_locale, "");
   EXPECT_TRUE(result.can_download_more_locales);
+}
+
+TEST_F(DictationHandlerTest, GetDictationLocales_LocalAIOff) {
+  local_state_.SetBoolean(local_ai::prefs::kBraveLocalAIEnabled, false);
+
+  // With the Local AI switch off, Brave offers no model to download.
+  EXPECT_FALSE(GetDictationLocales().can_download_more_locales);
 }
 
 TEST_F(DictationHandlerTest, GetDictationLocales_EnglishModel) {

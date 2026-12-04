@@ -57,6 +57,7 @@ source_set("ai_chat") {
     "//brave/components/resources:strings_grit",
     "//brave/components/screenshot/core/browser",
     "//brave/components/version_info",
+    "//chrome/browser:browser_process",
     "//chrome/browser/bookmarks",
     "//chrome/browser/favicon",
     "//chrome/browser/history",
@@ -94,7 +95,6 @@ source_set("ai_chat") {
     ]
 
     deps += [
-      "//chrome/browser:browser_process",
       "//chrome/browser/ui:chrome_pages",
       "//chrome/browser/ui:singleton_tabs",
       "//chrome/browser/ui/tabs:tab_model",
@@ -163,6 +163,7 @@ source_set("unit_tests") {
     "//chrome/test:test_support",
     "//chrome/test/base:chrome_render_view_host_test_harness",
     "//components/prefs",
+    "//components/prefs:test_support",
     "//components/tabs:public",
     "//components/tabs:test_support",
     "//content/public/browser",

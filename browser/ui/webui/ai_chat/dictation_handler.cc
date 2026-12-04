@@ -12,7 +12,6 @@
 
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/local_ai/buildflags/buildflags.h"
-#include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/common/webui_url_constants.h"
@@ -27,8 +26,11 @@ namespace ai_chat {
 
 DictationHandler::DictationHandler(
     Profile& profile,
+    const PrefService& local_state,
     mojo::PendingReceiver<mojom::DictationHandler> receiver)
-    : profile_(profile), receiver_(this, std::move(receiver)) {}
+    : profile_(profile),
+      local_state_(local_state),
+      receiver_(this, std::move(receiver)) {}
 
 DictationHandler::~DictationHandler() = default;
 
@@ -46,9 +48,9 @@ void DictationHandler::GetDictationLocales(
   if (!std::ranges::contains(locales, selected_locale)) {
     selected_locale = locales.empty() ? std::string() : locales.front();
   }
-  std::move(callback).Run(std::move(locales), std::move(selected_locale),
-                          local_ai::CanDownloadMoreOnDeviceSpeechLocales(
-                              g_browser_process->local_state()));
+  std::move(callback).Run(
+      std::move(locales), std::move(selected_locale),
+      local_ai::CanDownloadMoreOnDeviceSpeechLocales(&*local_state_));
 #endif
 }
 
