@@ -239,6 +239,13 @@ def run_cargo_tree_inverse(args, path, spec):
                 '--offline',
             ],
             cwd=path,
+            env={
+                **os.environ,
+                'RUSTC': os.path.join(
+                    os.path.dirname(args.cargo_exe),
+                    'rustc.exe' if sys.platform.startswith('win') else 'rustc',
+                ),
+            },
             capture_output=True,
             encoding='utf-8',
             errors='replace',
