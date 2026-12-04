@@ -114,13 +114,12 @@ void FakeAgent::set_initialize_result(
 }
 
 void FakeAgent::set_bind_browser_host_result(
-    std::optional<mojom::BindBrowserHostResult> result) {
+    std::optional<mojom::BindHostResult> result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   bind_browser_host_result_ = result;
 }
 
-void FakeAgent::AnswerHeldBindBrowserHostRequest(
-    mojom::BindBrowserHostResult result) {
+void FakeAgent::AnswerHeldBindBrowserHostRequest(mojom::BindHostResult result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(held_bind_browser_host_reply_)
       << "No withheld BindBrowserHost() to answer";
@@ -295,7 +294,7 @@ void FakeAgent::BindBrowserHost(
     // The real agent has no per-connection entry to bind against until
     // Initialize() succeeds. Both handles go out of scope here, as they do
     // there.
-    std::move(callback).Run(mojom::BindBrowserHostResult::kUninitialized);
+    std::move(callback).Run(mojom::BindHostResult::kUninitialized);
     return;
   }
 
@@ -312,7 +311,7 @@ void FakeAgent::BindBrowserHost(
     return;
   }
 
-  if (*bind_browser_host_result_ == mojom::BindBrowserHostResult::kSuccess) {
+  if (*bind_browser_host_result_ == mojom::BindHostResult::kSuccess) {
     KeepSession(std::move(browser_endpoint), std::move(host));
   }
   // On any other reply both handles go out of scope here, as they do in the

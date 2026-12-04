@@ -48,12 +48,12 @@ class FakeBrowser {
   // sequence until the answer arrives.
   base::OnceCallback<void(mojom::InitializeResult)>
   GetInitializeReplyCallback();
-  base::OnceCallback<void(mojom::BindBrowserHostResult)>
+  base::OnceCallback<void(mojom::BindHostResult)>
   GetBindBrowserHostReplyCallback();
   bool has_initialize_reply() const;
   bool has_bind_browser_host_reply() const;
   mojom::InitializeResult WaitForInitializeReply();
-  mojom::BindBrowserHostResult WaitForBindBrowserHostReply();
+  mojom::BindHostResult WaitForBindBrowserHostReply();
 
   // Watch for the agent closing its end of either pipe, which is what a
   // destroyed session looks like from here. Call after the pipes are bound.
@@ -87,8 +87,7 @@ class FakeBrowser {
   mojo::PlatformChannel identity_channel_;
 
   base::test::TestFuture<mojom::InitializeResult> initialize_replied_;
-  base::test::TestFuture<mojom::BindBrowserHostResult>
-      bind_browser_host_replied_;
+  base::test::TestFuture<mojom::BindHostResult> bind_browser_host_replied_;
   base::test::TestFuture<void> host_closed_;
   base::test::TestFuture<void> endpoint_closed_;
 };

@@ -925,8 +925,7 @@ TEST_F(BraveVpnServiceImplTest, AgentReportSentBeforeBindReplyIsPublished) {
 
   fake_agent_.browser_endpoint()->OnConnectionStateChanged(
       mojom::VpnConnectionState::kConnected, std::nullopt);
-  fake_agent_.AnswerHeldBindBrowserHostRequest(
-      mojom::BindBrowserHostResult::kSuccess);
+  fake_agent_.AnswerHeldBindBrowserHostRequest(mojom::BindHostResult::kSuccess);
 
   ASSERT_TRUE(base::test::RunUntil([&] {
     return connection_state() == mojom::ConnectionState::CONNECTED;

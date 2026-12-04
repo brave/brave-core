@@ -405,7 +405,7 @@ void AgentClient::OnAgentVerified(AgentIdentity::VerificationResult result) {
                      weak_factory_.GetWeakPtr()));
 }
 
-void AgentClient::OnBindBrowserHostResult(mojom::BindBrowserHostResult result) {
+void AgentClient::OnBindBrowserHostResult(mojom::BindHostResult result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(state_ == State::kConnecting);
   handshake_timer_.Stop();
@@ -413,7 +413,7 @@ void AgentClient::OnBindBrowserHostResult(mojom::BindBrowserHostResult result) {
   // This value came off the wire, so it decides policy but never invariants:
   // no CHECK on the branches.
   switch (result) {
-    case mojom::BindBrowserHostResult::kSuccess:
+    case mojom::BindHostResult::kSuccess:
       if (session_pipe_dropped_) {
         // Bound, but one of the pipes the session runs on is already gone.
         // Treat it as a failed attempt rather than publishing a host that
@@ -440,12 +440,12 @@ void AgentClient::OnBindBrowserHostResult(mojom::BindBrowserHostResult result) {
       }
       return;
 
-    case mojom::BindBrowserHostResult::kUninitialized:
+    case mojom::BindHostResult::kUninitialized:
       VLOG(1) << "Agent reports the connection is not initialized";
       EnterUnavailable(Error::kUnexpectedBehavior);
       return;
 
-    case mojom::BindBrowserHostResult::kAlreadyBound:
+    case mojom::BindHostResult::kAlreadyBound:
       VLOG(1) << "Agent reports a host is already bound to the connection";
       EnterUnavailable(Error::kUnexpectedBehavior);
       return;

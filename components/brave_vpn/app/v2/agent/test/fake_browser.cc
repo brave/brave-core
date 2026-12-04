@@ -34,7 +34,7 @@ FakeBrowser::GetInitializeReplyCallback() {
   return initialize_replied_.GetCallback();
 }
 
-base::OnceCallback<void(mojom::BindBrowserHostResult)>
+base::OnceCallback<void(mojom::BindHostResult)>
 FakeBrowser::GetBindBrowserHostReplyCallback() {
   return bind_browser_host_replied_.GetCallback();
 }
@@ -51,7 +51,7 @@ mojom::InitializeResult FakeBrowser::WaitForInitializeReply() {
   return initialize_replied_.Get();
 }
 
-mojom::BindBrowserHostResult FakeBrowser::WaitForBindBrowserHostReply() {
+mojom::BindHostResult FakeBrowser::WaitForBindBrowserHostReply() {
   return bind_browser_host_replied_.Get();
 }
 

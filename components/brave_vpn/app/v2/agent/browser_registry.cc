@@ -261,7 +261,7 @@ void BrowserRegistry::InitializeBrowser(
 void BrowserRegistry::BindBrowserHost(
     mojo::PendingRemote<mojom::BrowserEndpoint> browser_endpoint,
     mojo::PendingReceiver<mojom::BrowserHost> host,
-    base::OnceCallback<void(mojom::BindBrowserHostResult)> callback) {
+    base::OnceCallback<void(mojom::BindHostResult)> callback) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   // Every reply is posted, never run inline.
@@ -278,7 +278,7 @@ void BrowserRegistry::BindBrowserHost(
   // entry and must not get a host.
   if (!connection || connection->state != ConnectionState::kVerified) {
     VLOG(1) << "Refusing browser " << receiver_id << ": not initialized";
-    std::move(reply).Run(mojom::BindBrowserHostResult::kUninitialized);
+    std::move(reply).Run(mojom::BindHostResult::kUninitialized);
     return;
   }
 
@@ -286,7 +286,7 @@ void BrowserRegistry::BindBrowserHost(
     // One BrowserHost per connection. A browser that drops its host may ask
     // again, and is not re-verified: the verdict belongs to the connection.
     VLOG(1) << "Refusing browser " << receiver_id << ": host already bound";
-    std::move(reply).Run(mojom::BindBrowserHostResult::kAlreadyBound);
+    std::move(reply).Run(mojom::BindHostResult::kAlreadyBound);
     return;
   }
 
@@ -297,7 +297,7 @@ void BrowserRegistry::BindBrowserHost(
 
   VLOG(1) << "Browser " << receiver_id
           << " bound host: " << connection->identity->GetDescription();
-  std::move(reply).Run(mojom::BindBrowserHostResult::kSuccess);
+  std::move(reply).Run(mojom::BindHostResult::kSuccess);
 }
 
 void BrowserRegistry::OnPeerVerified(

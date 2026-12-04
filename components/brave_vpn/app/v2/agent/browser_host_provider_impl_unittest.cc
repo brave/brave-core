@@ -81,7 +81,7 @@ class FakeBrowserHostProviderImplDelegate
     initialize_results_.insert_or_assign(protocol_version, result);
   }
 
-  void SetBindBrowserHostResult(mojom::BindBrowserHostResult result) {
+  void SetBindBrowserHostResult(mojom::BindHostResult result) {
     default_bind_browser_host_result_ = result;
   }
 
@@ -107,8 +107,7 @@ class FakeBrowserHostProviderImplDelegate
   void BindBrowserHost(
       mojo::PendingRemote<mojom::BrowserEndpoint> browser_endpoint,
       mojo::PendingReceiver<mojom::BrowserHost> host,
-      base::OnceCallback<void(mojom::BindBrowserHostResult)> callback)
-      override {
+      base::OnceCallback<void(mojom::BindHostResult)> callback) override {
     bind_browser_host_calls_.push_back(
         BindBrowserHostCall{.browser_endpoint = std::move(browser_endpoint),
                             .host = std::move(host)});
@@ -125,8 +124,8 @@ class FakeBrowserHostProviderImplDelegate
 
   mojom::InitializeResult default_initialize_result_ =
       mojom::InitializeResult::kSuccess;
-  mojom::BindBrowserHostResult default_bind_browser_host_result_ =
-      mojom::BindBrowserHostResult::kSuccess;
+  mojom::BindHostResult default_bind_browser_host_result_ =
+      mojom::BindHostResult::kSuccess;
   base::flat_map<uint32_t, mojom::InitializeResult> initialize_results_;
   std::vector<InitializeCall> initialize_calls_;
   std::vector<BindBrowserHostCall> bind_browser_host_calls_;
@@ -139,7 +138,7 @@ struct InitializeResultParam {
 };
 
 struct BindBrowserHostResultParam {
-  mojom::BindBrowserHostResult result;
+  mojom::BindHostResult result;
   const char* name;
 };
 
@@ -198,7 +197,7 @@ TEST_F(BrowserHostProviderImplTest, ForwardsBindBrowserHostToDelegate) {
   client->BindBrowserHost(browser.BindEndpoint(), browser.BindHost(),
                           browser.GetBindBrowserHostReplyCallback());
 
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             browser.WaitForBindBrowserHostReply());
   ASSERT_EQ(1u, delegate_.bind_browser_host_calls().size());
   FakeBrowserHostProviderImplDelegate::BindBrowserHostCall& call =
@@ -264,9 +263,9 @@ TEST_F(BrowserHostProviderImplTest, ServesConcurrentBindBrowserHostCalls) {
       second_browser.GetBindBrowserHostReplyCallback());
 
   // One reply per call, whichever order they were dispatched in.
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             first_browser.WaitForBindBrowserHostReply());
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
             second_browser.WaitForBindBrowserHostReply());
   ASSERT_EQ(2u, delegate_.bind_browser_host_calls().size());
 
@@ -345,13 +344,12 @@ class BrowserHostProviderImplBindBrowserHostResultTest
 INSTANTIATE_TEST_SUITE_P(
     ,
     BrowserHostProviderImplBindBrowserHostResultTest,
-    testing::Values(
-        BindBrowserHostResultParam{mojom::BindBrowserHostResult::kSuccess,
-                                   "Success"},
-        BindBrowserHostResultParam{mojom::BindBrowserHostResult::kUninitialized,
-                                   "Uninitialized"},
-        BindBrowserHostResultParam{mojom::BindBrowserHostResult::kAlreadyBound,
-                                   "AlreadyBound"}),
+    testing::Values(BindBrowserHostResultParam{mojom::BindHostResult::kSuccess,
+                                               "Success"},
+                    BindBrowserHostResultParam{
+                        mojom::BindHostResult::kUninitialized, "Uninitialized"},
+                    BindBrowserHostResultParam{
+                        mojom::BindHostResult::kAlreadyBound, "AlreadyBound"}),
     [](const testing::TestParamInfo<BindBrowserHostResultParam>& info) {
       return std::string(info.param.name);
     });
