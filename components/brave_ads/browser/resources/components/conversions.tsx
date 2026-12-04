@@ -7,7 +7,7 @@ import * as React from 'react'
 import Icon from '@brave/nala/react/icon'
 
 import { useAppState, useAppActions } from '../lib/app_context'
-import { ConversionUrlPattern, OrderExtraction } from '../lib/app_store'
+import { AdEvent, ConversionUrlPattern, OrderExtraction } from '../lib/app_store'
 import { CopyableSpan, renderCopyableText } from '../lib/copyable_text'
 import {
   formatRelativeDuration,
@@ -25,10 +25,12 @@ import { WildcardPattern } from './wildcard_pattern'
 const CONVERSION_EVENT_TYPE = 'conversion'
 
 // Every row here is already a conversion, so "Event Type" would just repeat
-// the section title rather than add information.
-const CONVERSION_EVENT_COLUMNS = AD_EVENT_COLUMNS.filter(
-  (column) => column !== 'Event Type',
-)
+// the section title, and the order flags are only meaningful here too.
+const CONVERSION_EVENT_COLUMNS: Array<keyof AdEvent> = [
+  ...AD_EVENT_COLUMNS.filter((column) => column !== 'Event Type'),
+  'Has Order ID',
+  'Has Order Value',
+]
 
 type ColumnKey = keyof ConversionUrlPattern
 
@@ -138,6 +140,7 @@ const ORDER_EXTRACTION_COLUMNS: Array<keyof OrderExtraction> = [
   'Order ID',
   'Order Value',
   'Order Currency',
+  'Matching Campaigns',
 ]
 
 // "URL" is a navigable link rather than click-to-copy, so it is truncated
@@ -159,6 +162,7 @@ const ORDER_EXTRACTION_WIDTH_CLASSES:
     'Order ID': 'narrow-value-column',
     'Order Value': 'narrow-value-column',
     'Order Currency': 'narrow-value-column',
+    'Matching Campaigns': 'value-column',
   }
 
 function orderExtractionClassName(header: keyof OrderExtraction) {
@@ -171,7 +175,7 @@ function orderExtractionClassName(header: keyof OrderExtraction) {
 // `undefined` means the matching campaign never asked to extract this
 // field; an empty string means it asked but nothing was found yet.
 function renderOrderExtractionValue(
-  header: keyof OrderExtraction,
+  header: Exclude<keyof OrderExtraction, 'Matching Campaigns'>,
   row: OrderExtraction,
   copy: (text: string) => void,
 ) {
@@ -190,6 +194,38 @@ function renderOrderExtractionValue(
       className='copyable-text'
       onCopy={copy}
     />
+  )
+}
+
+// Shows which of ID/Value each matching campaign asked for, so a reviewer
+// can see why a field was or was not requested without cross-referencing.
+function renderMatchingCampaigns(
+  row: OrderExtraction,
+  copy: (text: string) => void,
+) {
+  const matchingCampaigns = row['Matching Campaigns']
+  if (matchingCampaigns.length === 0) {
+    return <span className='diagnostic-muted'>&mdash;</span>
+  }
+  return (
+    <>
+      {matchingCampaigns.map((matchingCampaign, index) => (
+        <div key={matchingCampaign['Campaign ID']}>
+          {renderCopyableText(
+            matchingCampaign['Campaign ID'],
+            `matching-campaign-${index}`,
+            copy,
+          )}
+          {' '}
+          <span className='diagnostic-muted'>
+            ({[
+              matchingCampaign['Order ID'] ? 'ID' : '',
+              matchingCampaign['Order Value'] ? 'Value' : '',
+            ].filter(Boolean).join(', ')})
+          </span>
+        </div>
+      ))}
+    </>
   )
 }
 
@@ -225,7 +261,9 @@ function OrderExtractionTable({ data }: { data: OrderExtraction[] }) {
                         {row[header]}
                       </a>
                     )
-                    : renderOrderExtractionValue(header, row, copy)}
+                    : header === 'Matching Campaigns'
+                      ? renderMatchingCampaigns(row, copy)
+                      : renderOrderExtractionValue(header, row, copy)}
                 </td>
               ))}
             </tr>
@@ -353,7 +391,7 @@ export function Conversions() {
                 </h4>
                 <p>
                   Order IDs, values, and currencies extracted from the current
-                  page of each tab with a pending conversion.{' '}
+                  page of each tab that has any extracted order data.{' '}
                   <span className='inline-icon-value'>
                     <span className='diagnostic-muted'>&mdash;</span>
                   </span>{' '}

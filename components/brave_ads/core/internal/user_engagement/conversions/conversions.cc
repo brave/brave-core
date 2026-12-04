@@ -18,6 +18,7 @@
 #include "brave/components/brave_ads/core/internal/common/time/time_formatting_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_util.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_patterns_info.h"
@@ -165,47 +166,18 @@ void Conversions::CheckForConversions(
     }
     const auto& [campaign_id, campaign_conversion_bucket] = *iter;
 
-    // Have we exceeded the limit for campaign conversions?
-    if (campaign_conversion_cap > 0 &&
-        campaign_conversion_counts[campaign_id] == campaign_conversion_cap) {
+    const AdEventConversionResult result =
+        MaybeConvertAdEvent(tab_id, redirect_chain, ad_event, campaign_id,
+                            campaign_conversion_bucket, campaign_conversion_cap,
+                            campaign_conversion_counts);
+    if (result == AdEventConversionResult::kSkipped) {
+      // Not yet resolved, so an older ad event for this campaign still gets
+      // a chance.
       continue;
     }
 
-    // Yes, so are we allowed to convert this ad event?
-    if (!IsAllowedToConvertAdEvent(ad_event)) {
-      // No, so skip this ad event.
-      continue;
-    }
-
-    // Yes, so convert the ad event if it occurs within the observation
-    // window of any matching campaign conversion.
-    if (!HasCampaignConversionWithinObservationWindow(
-            campaign_conversion_bucket, ad_event)) {
-      continue;
-    }
-
-    // Skip this ad event if it already converted since the tab last
-    // matched the pattern, so a refresh cannot inflate the count.
-    const AttemptedAdEventKey ad_event_key = BuildAttemptedAdEventKey(ad_event);
-    const auto [_, did_insert] =
-        attempted_ad_event_keys_by_tab_id_[tab_id][campaign_id].insert(
-            ad_event_key);
-    if (did_insert) {
-      if (ShouldDeferConversionForOrderExtraction(tab_id, redirect_chain.back(),
-                                                  campaign_conversion_bucket)) {
-        // Hold the ad event back rather than convert it incomplete; flushed
-        // once `OnTabExtractedOrder` reports the order is ready.
-        deferred_ad_events_by_tab_id_[tab_id].emplace_back(ad_event,
-                                                           ad_event_key);
-      } else {
-        Convert(tab_id, ad_event, ad_event_key);
-      }
-
+    if (result == AdEventConversionResult::kConverted) {
       did_convert = true;
-
-      // Track the conversion count for this campaign so later checks can
-      // enforce the cap.
-      ++campaign_conversion_counts[campaign_id];
     }
 
     // Remove the bucket for this campaign now that its most recent
@@ -218,6 +190,73 @@ void Conversions::CheckForConversions(
   if (!did_convert) {
     BLOG(1, "There were no conversion matches");
   }
+}
+
+Conversions::AdEventConversionResult Conversions::MaybeConvertAdEvent(
+    int32_t tab_id,
+    const std::vector<GURL>& redirect_chain,
+    const AdEventInfo& ad_event,
+    const std::string& campaign_id,
+    const CampaignConversionList& campaign_conversion_bucket,
+    size_t campaign_conversion_cap,
+    CampaignConversionCountMap& campaign_conversion_counts) {
+  // Have we exceeded the limit for campaign conversions?
+  if (campaign_conversion_cap > 0 &&
+      campaign_conversion_counts[campaign_id] == campaign_conversion_cap) {
+    return AdEventConversionResult::kSkipped;
+  }
+
+  // Are we allowed to convert this ad event?
+  if (!IsAllowedToConvertAdEvent(ad_event)) {
+    return AdEventConversionResult::kSkipped;
+  }
+
+  // Convert the ad event only if it occurs within the observation window of
+  // any matching campaign conversion.
+  if (!HasCampaignConversionWithinObservationWindow(campaign_conversion_bucket,
+                                                    ad_event)) {
+    return AdEventConversionResult::kSkipped;
+  }
+
+  // Skip this ad event if it already converted since the tab last matched
+  // the pattern, so a refresh cannot inflate the count.
+  const AttemptedAdEventKey attempted_ad_event_key =
+      BuildAttemptedAdEventKey(ad_event);
+  const auto [_, did_insert] =
+      attempted_ad_event_keys_by_tab_id_[tab_id][campaign_id].insert(
+          attempted_ad_event_key);
+  if (!did_insert) {
+    return AdEventConversionResult::kAlreadyAttempted;
+  }
+
+  const bool should_extract_id = std::ranges::any_of(
+      campaign_conversion_bucket, &CampaignConversionInfo::should_extract_id);
+  const bool should_extract_value =
+      std::ranges::any_of(campaign_conversion_bucket,
+                          &CampaignConversionInfo::should_extract_value);
+
+  ConversionAttemptInfo conversion_attempt{
+      .ad_event = ad_event,
+      .attempted_ad_event_key = attempted_ad_event_key,
+      .should_extract_id = should_extract_id,
+      .should_extract_value = should_extract_value};
+
+  if (ShouldDeferConversionForOrderExtraction(tab_id, redirect_chain.back(),
+                                              should_extract_id,
+                                              should_extract_value)) {
+    // Hold the ad event back rather than convert it incomplete; flushed once
+    // `OnTabExtractedOrder` reports the order is ready.
+    deferred_ad_events_by_tab_id_[tab_id].push_back(
+        std::move(conversion_attempt));
+  } else {
+    Convert(tab_id, std::move(conversion_attempt));
+  }
+
+  // Track the conversion count for this campaign so later checks can
+  // enforce the cap.
+  ++campaign_conversion_counts[campaign_id];
+
+  return AdEventConversionResult::kConverted;
 }
 
 void Conversions::PruneAttemptedAdEventKeysForTab(
@@ -250,45 +289,48 @@ base::flat_set<AttemptedAdEventKey>* Conversions::FindAttemptedAdEventKeys(
 }
 
 void Conversions::Convert(int32_t tab_id,
-                          const AdEventInfo& ad_event,
-                          const AttemptedAdEventKey& ad_event_key) {
-  // Some checkout flows only show the order ID/value on an earlier page than
-  // the one that matches the conversion URL pattern, so by this point order
-  // extraction, if requested, has already resolved. Read it once here, not
-  // when `RecordAdEvent` below finishes, since a later extraction on this
-  // same tab could overwrite it first.
+                          ConversionAttemptInfo conversion_attempt) {
+  // Read once here, not when `RecordAdEvent` below finishes, since a later
+  // extraction on this same tab could overwrite it first.
   ExtractedOrderInfo extracted_order;
-  if (const std::optional<TabInfo> tab =
+  if (std::optional<TabInfo> tab =
           TabManager::GetInstance().MaybeGetForId(tab_id)) {
     extracted_order = tab->extracted_order;
   }
 
-  RecordAdEvent(RebuildAdEvent(ad_event, mojom::ConfirmationType::kConversion,
-                               /*created_at=*/base::Time::Now()),
-                base::BindOnce(&Conversions::ConvertCallback,
-                               weak_factory_.GetWeakPtr(), tab_id, ad_event,
-                               ad_event_key, std::move(extracted_order)));
+  AdEventInfo rebuilt_ad_event = RebuildAdEvent(
+      conversion_attempt.ad_event, mojom::ConfirmationType::kConversion,
+      /*created_at=*/base::Time::Now());
+  rebuilt_ad_event.has_order_id = extracted_order.id.has_value();
+  rebuilt_ad_event.has_order_value = extracted_order.value.has_value();
+
+  RecordAdEvent(
+      rebuilt_ad_event,
+      base::BindOnce(&Conversions::ConvertCallback, weak_factory_.GetWeakPtr(),
+                     tab_id, std::move(conversion_attempt),
+                     std::move(extracted_order)));
 }
 
-void Conversions::ConvertCallback(int32_t tab_id,
-                                  const AdEventInfo& ad_event,
-                                  const AttemptedAdEventKey& ad_event_key,
-                                  ExtractedOrderInfo extracted_order,
-                                  bool success) {
+void Conversions::ConvertCallback(
+    int32_t tab_id,
+    const ConversionAttemptInfo& conversion_attempt,
+    ExtractedOrderInfo extracted_order,
+    bool success) {
   if (!success) {
     BLOG(0, "Failed to record ad conversion event");
 
     // Remove the attempt so this ad event can be retried, without
     // resurrecting state for a tab that has since closed.
-    if (auto* const ad_event_keys =
-            FindAttemptedAdEventKeys(tab_id, ad_event.campaign_id)) {
-      ad_event_keys->erase(ad_event_key);
+    if (auto* const ad_event_keys = FindAttemptedAdEventKeys(
+            tab_id, conversion_attempt.ad_event.campaign_id)) {
+      ad_event_keys->erase(conversion_attempt.attempted_ad_event_key);
     }
 
-    return NotifyFailedToConvertAd(ad_event.creative_instance_id);
+    return NotifyFailedToConvertAd(
+        conversion_attempt.ad_event.creative_instance_id);
   }
 
-  ConversionInfo conversion = BuildConversion(ad_event);
+  ConversionInfo conversion = BuildConversion(conversion_attempt.ad_event);
   conversion.extracted_order = std::move(extracted_order);
 
   NotifyDidConvertAd(conversion);
@@ -434,15 +476,11 @@ void Conversions::MarkOrderExtractionPending(int32_t tab_id,
   }
 }
 
-bool Conversions::IsOrderExtractionPendingForTab(int32_t tab_id) const {
-  return tab_ids_awaiting_extracted_order_id_.contains(tab_id) ||
-         tab_ids_awaiting_extracted_order_value_.contains(tab_id);
-}
-
 bool Conversions::ShouldDeferConversionForOrderExtraction(
     int32_t tab_id,
     const GURL& url,
-    const CampaignConversionList& campaign_conversion_bucket) {
+    bool should_extract_id,
+    bool should_extract_value) {
   if (!url.SchemeIsCryptographic()) {
     // Extraction is never attempted for a non-HTTPS page, so a deferral
     // here could never resolve; see
@@ -460,12 +498,6 @@ bool Conversions::ShouldDeferConversionForOrderExtraction(
       tab->redirect_chain.back() != url) {
     return false;
   }
-
-  const bool should_extract_id = std::ranges::any_of(
-      campaign_conversion_bucket, &CampaignConversionInfo::should_extract_id);
-  const bool should_extract_value =
-      std::ranges::any_of(campaign_conversion_bucket,
-                          &CampaignConversionInfo::should_extract_value);
 
   // Checked before marking, so a field that already resolved for this page
   // -- even before this is the first call to ask about it -- isn't defeated
@@ -485,41 +517,60 @@ bool Conversions::ShouldDeferConversionForOrderExtraction(
 }
 
 void Conversions::FlushDeferredConversionsForTab(int32_t tab_id) {
-  tab_ids_awaiting_extracted_order_id_.erase(tab_id);
-  tab_ids_awaiting_extracted_order_value_.erase(tab_id);
-
   auto iter = deferred_ad_events_by_tab_id_.find(tab_id);
   if (iter == deferred_ad_events_by_tab_id_.cend()) {
     return;
   }
 
-  std::vector<std::pair<AdEventInfo, AttemptedAdEventKey>> deferred_ad_events =
+  std::vector<ConversionAttemptInfo> deferred_conversions =
       std::move(iter->second);
   deferred_ad_events_by_tab_id_.erase(iter);
 
-  // Converts with whatever order extraction resolved, if any, by now; see
-  // `OnTabDidChange` and `OnDidCloseTab` for the cases where it never does.
-  for (const auto& [ad_event, ad_event_key] : deferred_ad_events) {
-    Convert(tab_id, ad_event, ad_event_key);
+  // Releases only a deferred conversion whose own requested field the
+  // caller already cleared from the pending sets below, leaving one still
+  // awaiting its other field deferred rather than tying its release to an
+  // unrelated field.
+  std::vector<ConversionAttemptInfo> still_deferred_conversions;
+  for (auto& deferred_conversion : deferred_conversions) {
+    const bool is_awaiting_id =
+        deferred_conversion.should_extract_id &&
+        tab_ids_awaiting_extracted_order_id_.contains(tab_id);
+    const bool is_awaiting_value =
+        deferred_conversion.should_extract_value &&
+        tab_ids_awaiting_extracted_order_value_.contains(tab_id);
+    if (is_awaiting_id || is_awaiting_value) {
+      still_deferred_conversions.push_back(std::move(deferred_conversion));
+      continue;
+    }
+
+    Convert(tab_id, std::move(deferred_conversion));
+  }
+
+  if (!still_deferred_conversions.empty()) {
+    deferred_ad_events_by_tab_id_[tab_id] =
+        std::move(still_deferred_conversions);
   }
 }
 
 void Conversions::OnDidOpenNewTab(const TabInfo& tab) {
   // `TabManager` fires this, not `OnTabDidChange`, for a tab's very first
   // navigation, e.g. an ad opening straight into a new tab.
+  tab_ids_awaiting_extracted_order_id_.erase(tab.id);
+  tab_ids_awaiting_extracted_order_value_.erase(tab.id);
   tab_ids_with_resolved_extracted_order_id_.erase(tab.id);
   tab_ids_with_resolved_extracted_order_value_.erase(tab.id);
-
   FlushDeferredConversionsForTab(tab.id);
+
   MaybeConvert(tab.id, tab.redirect_chain);
 }
 
 void Conversions::OnTabDidChange(const TabInfo& tab) {
   // A conversion deferred for the page just navigated away from can never
   // resolve, so flush it best-effort rather than leave it stuck forever.
+  tab_ids_awaiting_extracted_order_id_.erase(tab.id);
+  tab_ids_awaiting_extracted_order_value_.erase(tab.id);
   tab_ids_with_resolved_extracted_order_id_.erase(tab.id);
   tab_ids_with_resolved_extracted_order_value_.erase(tab.id);
-
   FlushDeferredConversionsForTab(tab.id);
 
   // `TabManager` only calls this for a genuine new navigation, never a
@@ -544,11 +595,6 @@ void Conversions::OnTabExtractedOrder(
     }
   }
 
-  if (IsOrderExtractionPendingForTab(tab.id)) {
-    // Still waiting on the other field.
-    return;
-  }
-
   FlushDeferredConversionsForTab(tab.id);
 }
 
@@ -556,6 +602,8 @@ void Conversions::OnTabOrderExtractionWillNotResolve(int32_t tab_id) {
   // A reload or back/forward navigation abandons the page an outstanding
   // extraction was for, without `OnTabDidChange` ever firing for it; this
   // is the only other point that can report it will never resolve.
+  tab_ids_awaiting_extracted_order_id_.erase(tab_id);
+  tab_ids_awaiting_extracted_order_value_.erase(tab_id);
   tab_ids_with_resolved_extracted_order_id_.erase(tab_id);
   tab_ids_with_resolved_extracted_order_value_.erase(tab_id);
 
@@ -569,6 +617,8 @@ void Conversions::OnDidCloseTab(int32_t tab_id) {
 
   // A conversion deferred for the closed tab can never resolve either, so
   // flush it best-effort the same as `OnTabDidChange` rather than drop it.
+  tab_ids_awaiting_extracted_order_id_.erase(tab_id);
+  tab_ids_awaiting_extracted_order_value_.erase(tab_id);
   FlushDeferredConversionsForTab(tab_id);
 }
 

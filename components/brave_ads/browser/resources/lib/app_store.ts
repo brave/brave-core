@@ -46,6 +46,18 @@ export interface AdEvent {
   'Ad Type': string
   'Event Type': string
   'Created At': number
+  // Only present on a conversion event; whether an order ID/value was
+  // actually attached to it.
+  'Has Order ID'?: boolean
+  'Has Order Value'?: boolean
+}
+
+// One campaign conversion that matched this tab's page for order
+// extraction, and what it asked extraction to do.
+export interface MatchingCampaignConversion {
+  'Campaign ID': string
+  'Order ID': boolean
+  'Order Value': boolean
 }
 
 // Live per-tab order extraction state, cleared on tab close/navigation. A
@@ -56,6 +68,7 @@ export interface OrderExtraction {
   'Order ID'?: string
   'Order Value'?: string
   'Order Currency'?: string
+  'Matching Campaigns': MatchingCampaignConversion[]
 }
 
 export interface ConfirmationQueueItem {
