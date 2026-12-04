@@ -220,7 +220,7 @@ constexpr char kAssetHubPayloadJson[] =
 
 // The bytes `kAssetHubPayloadJson` signs over. Also carried from
 // polkadot_api_impl_unittest.cc, which checks the signature over these bytes
-// against against the one borne by the on-chain extrinsic linked from
+// against the one borne by the on-chain extrinsic linked from
 // `kAssetHubPayloadJson`. That makes this a real oracle rather than a snapshot:
 // if the frame ordered the signed extensions differently than the runtime
 // declares them, or encoded `method` with its compact length prefix, these
