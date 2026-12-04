@@ -3,7 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font } from '@brave/nala/tokens/css/variables'
+import {
+  color,
+  duration,
+  font,
+  spacing,
+} from '@brave/nala/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const collapsedTileColumnCount = 7
@@ -247,16 +252,16 @@ export const style = scoped.css`
   }
 
   .page-nav {
-    --leo-navdots-active-color: var(--leo-color-white);
-    --leo-navdots-active-color-hover: var(--leo-color-material-regular);
-    --leo-navdots-color: var(--leo-color-material-regular);
-    --leo-navdots-color-hover: var(--leo-color-white);
+    --leo-navdots-active-color: ${color.white};
+    --leo-navdots-active-color-hover: ${color.material.regular};
+    --leo-navdots-color: ${color.material.regular};
+    --leo-navdots-color-hover: ${color.white};
     --leo-navdots-size: 10px;
-    --leo-navdots-spacing: 12px;
+    --leo-navdots-spacing: ${spacing.l};
 
-    margin-top: 12px;
+    margin-top: ${spacing.l};
     opacity: 1;
-    transition: opacity 500ms;
+    transition: opacity ${duration.xl};
 
     @starting-style {
       opacity: 0;
