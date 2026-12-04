@@ -59,11 +59,11 @@ class NightModeButton : public ToolbarButton,
       const ContentSettingsPattern& secondary_pattern,
       ContentSettingsTypeSet content_type_set) override;
 
-  raw_ptr<BrowserWindowInterface> browser_window_interface_;
   State state_ = State::kOff;
   PrefChangeRegistrar pref_change_registrar_;
   base::ScopedObservation<HostContentSettingsMap, content_settings::Observer>
       content_settings_observation_{this};
+  raw_ptr<BrowserWindowInterface> browser_window_interface_;
 };
 
 #endif  // BRAVE_BROWSER_UI_NIGHT_MODE_NIGHT_MODE_BUTTON_H_
