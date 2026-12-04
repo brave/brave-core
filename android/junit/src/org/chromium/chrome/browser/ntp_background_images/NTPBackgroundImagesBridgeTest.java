@@ -1,0 +1,39 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+package org.chromium.chrome.browser.ntp_background_images;
+
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.chrome.browser.ntp.SponsoredSite;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+
+@RunWith(BaseRobolectricTestRunner.class)
+@Config(manifest = Config.NONE)
+public class NTPBackgroundImagesBridgeTest {
+    @Test
+    public void returnsNoSponsoredSitesWhenNativeBridgeIsUnavailable() {
+        NTPBackgroundImagesBridge ntpBackgroundImagesBridge =
+                new NTPBackgroundImagesBridge(/* nativeNTPBackgroundImagesBridge= */ 0);
+        AtomicReference<List<SponsoredSite>> sponsoredSites = new AtomicReference<>();
+
+        ntpBackgroundImagesBridge.getSponsoredSites(sponsoredSites::set);
+        assertNull(sponsoredSites.get());
+        ShadowLooper.idleMainLooper();
+
+        assertNotNull(sponsoredSites.get());
+        assertTrue(sponsoredSites.get().isEmpty());
+    }
+}

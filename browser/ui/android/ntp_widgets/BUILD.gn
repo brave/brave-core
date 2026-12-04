@@ -8,6 +8,7 @@ import("//build/config/android/rules.gni")
 android_library("java") {
   sources = [
     "java/src/org/chromium/chrome/browser/ntp/NtpUtil.java",
+    "java/src/org/chromium/chrome/browser/ntp/SponsoredSite.java",
     "java/src/org/chromium/chrome/browser/settings/BraveRadioButtonGroupTopSitesDisplayModePreference.java",
   ]
 
@@ -20,6 +21,7 @@ android_library("java") {
     "//components/browser_ui/widget/android:java",
     "//content/public/android:content_full_java",
     "//third_party/androidx:androidx_preference_preference_java",
+    "//url:gurl_java",
   ]
 
   resources_package = "org.chromium.brave.browser.ntp_widgets"

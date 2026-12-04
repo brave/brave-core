@@ -16,6 +16,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/observer_list.h"
 #include "base/timer/wall_clock_timer.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom-forward.h"
 #include "components/prefs/pref_change_registrar.h"
 
 namespace base {
@@ -90,6 +91,10 @@ class NTPBackgroundImagesService {
   // (e.g. "amazon.png"), or nullopt if unavailable or invalid.
   std::optional<base::FilePath> MaybeGetSponsoredSiteImageFilePath(
       const base::FilePath& request_path) const;
+  // Returns the absolute file path for `site`'s image, or nullopt if
+  // unavailable or invalid.
+  std::optional<base::FilePath> MaybeGetSponsoredSiteImageFilePath(
+      const mojom::SponsoredSite& site) const;
   const std::optional<std::string>& GetSponsoredImagesComponentId() const;
   virtual void RegisterSponsoredImagesComponent();
   virtual void UnregisterSponsoredImagesComponent();
