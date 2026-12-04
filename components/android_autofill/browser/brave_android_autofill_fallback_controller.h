@@ -9,7 +9,6 @@
 #include <map>
 #include <memory>
 
-#include "base/containers/span.h"
 #include "components/autofill/content/browser/content_autofill_driver_factory.h"
 #include "components/autofill/core/browser/foundations/autofill_manager.h"
 #include "content/public/browser/web_contents_user_data.h"
@@ -32,12 +31,10 @@ class BraveShadowAndroidAutofillManager;
 // per-driver "shadow" AndroidAutofillManager (never installed as any
 // AutofillDriver's owned manager) that drives the existing
 // AutofillProvider/Java pipeline the same way platform-autofill mode does.
-// See the design notes in the PR description for the full call sequence.
-//
-// When the real manager finishes an ask-for-values-to-fill cycle without
-// having shown any local suggestion, this additionally force-requests the
-// platform autofill service's own suggestion for that field (the same action
-// the existing long-press "Autofill" text-selection menu already triggers).
+// This is unconditional: the OS decides for itself, independently of Brave's
+// local manager, whether it has a matching credential for the field once
+// notified (confirmed working end-to-end, including fill-back), so there is
+// no need to gate the forwarding on a "local found nothing" signal.
 //
 // AndroidFormEventLogger metric deduplication is not yet implemented (see
 // BraveShadowAndroidAutofillManager) -- a known follow-up, not a PoC blocker.
@@ -74,12 +71,6 @@ class BraveAndroidAutofillFallbackController
                                   autofill::FormGlobalId form,
                                   autofill::FieldGlobalId field,
                                   const autofill::FormData& form_data) override;
-  void OnAfterAskForValuesToFill(autofill::AutofillManager& manager,
-                                 autofill::FormGlobalId form,
-                                 autofill::FieldGlobalId field) override;
-  void OnSuggestionsShown(autofill::AutofillManager& manager,
-                          base::span<const autofill::Suggestion> suggestions)
-      override;
   void OnAfterFocusOnFormField(autofill::AutofillManager& manager,
                                autofill::FormGlobalId form,
                                autofill::FieldGlobalId field) override;
@@ -95,23 +86,12 @@ class BraveAndroidAutofillFallbackController
   explicit BraveAndroidAutofillFallbackController(
       content::WebContents* web_contents);
 
-  // Per-driver state, keyed by the real AutofillDriver the shadow manager
-  // mirrors, so it can be found again from the AutofillDriver passed to
+  // Keyed by the real AutofillDriver this shadow manager mirrors, so it can
+  // be found again from the AutofillDriver passed to
   // OnContentAutofillDriverStateChanged.
-  struct DriverState {
-    DriverState();
-    ~DriverState();
-    DriverState(DriverState&&);
-    DriverState& operator=(DriverState&&);
-
-    std::unique_ptr<BraveShadowAndroidAutofillManager> shadow_manager;
-    // Whether a local Autofill suggestion was shown for the current
-    // OnAskForValuesToFill cycle. Reset in OnBeforeAskForValuesToFill, set in
-    // OnSuggestionsShown, checked in OnAfterAskForValuesToFill to decide
-    // whether to force-request the platform autofill service's suggestion.
-    bool had_local_suggestion = false;
-  };
-  std::map<autofill::AutofillDriver*, DriverState> driver_states_;
+  std::map<autofill::AutofillDriver*,
+           std::unique_ptr<BraveShadowAndroidAutofillManager>>
+      shadow_managers_;
 
   WEB_CONTENTS_USER_DATA_KEY_DECL();
 };

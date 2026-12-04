@@ -9,7 +9,6 @@
 
 #include "brave/components/android_autofill/browser/brave_shadow_android_autofill_manager.h"
 #include "brave/components/android_autofill/features.h"
-#include "components/android_autofill/browser/android_autofill_provider.h"
 #include "components/autofill/content/browser/content_autofill_driver.h"
 #include "components/autofill/core/browser/form_structure.h"
 #include "components/prefs/pref_service.h"
@@ -19,14 +18,6 @@
 #include "ui/gfx/geometry/rect.h"
 
 namespace brave_autofill {
-
-BraveAndroidAutofillFallbackController::DriverState::DriverState() = default;
-BraveAndroidAutofillFallbackController::DriverState::~DriverState() = default;
-BraveAndroidAutofillFallbackController::DriverState::DriverState(
-    DriverState&&) = default;
-BraveAndroidAutofillFallbackController::DriverState&
-BraveAndroidAutofillFallbackController::DriverState::operator=(DriverState&&) =
-    default;
 
 // static
 void BraveAndroidAutofillFallbackController::MaybeCreateForWebContents(
@@ -62,7 +53,7 @@ void BraveAndroidAutofillFallbackController::
         autofill::ContentAutofillDriverFactory& factory) {
   // Drop every shadow manager now rather than waiting for this
   // WebContentsUserData to be torn down with the WebContents.
-  driver_states_.clear();
+  shadow_managers_.clear();
 }
 
 void BraveAndroidAutofillFallbackController::OnContentAutofillDriverCreated(
@@ -72,7 +63,7 @@ void BraveAndroidAutofillFallbackController::OnContentAutofillDriverCreated(
   // any driver's owned manager. `driver` outlives the shadow manager: it is
   // only erased below in response to the driver's own kPendingDeletion
   // notification.
-  driver_states_[&driver].shadow_manager =
+  shadow_managers_[&driver] =
       std::make_unique<BraveShadowAndroidAutofillManager>(&driver);
   driver.GetAutofillManager().AddObserver(this);
 }
@@ -84,7 +75,7 @@ void BraveAndroidAutofillFallbackController::
         autofill::AutofillDriver::LifecycleState old_state,
         autofill::AutofillDriver::LifecycleState new_state) {
   if (new_state == autofill::AutofillDriver::LifecycleState::kPendingDeletion) {
-    driver_states_.erase(&driver);
+    shadow_managers_.erase(&driver);
   }
 }
 
@@ -93,55 +84,26 @@ void BraveAndroidAutofillFallbackController::OnBeforeAskForValuesToFill(
     autofill::FormGlobalId form,
     autofill::FieldGlobalId field,
     const autofill::FormData& form_data) {
-  auto it = driver_states_.find(&manager.driver());
-  if (it == driver_states_.end()) {
+  auto it = shadow_managers_.find(&manager.driver());
+  if (it == shadow_managers_.end()) {
     return;
   }
-  it->second.had_local_suggestion = false;
   // Forward unconditionally, with placeholder caret bounds/trigger
-  // source/password request, so the platform autofill service's view of the
-  // field stays current regardless of whether the local manager ends up
-  // finding anything (OnAfterAskForValuesToFill decides whether to also
-  // force-request its suggestion).
-  it->second.shadow_manager->OnAskForValuesToFill(
+  // source/password request: the OS decides for itself, independently of
+  // the local manager, whether it has a matching credential once notified.
+  it->second->OnAskForValuesToFill(
       form_data, field, gfx::Rect(),
       autofill::AutofillSuggestionTriggerSource::kUnspecified,
       /*password_request=*/std::nullopt,
       autofill::AutofillManager::RendererEventPassKey());
 }
 
-void BraveAndroidAutofillFallbackController::OnSuggestionsShown(
-    autofill::AutofillManager& manager,
-    base::span<const autofill::Suggestion> suggestions) {
-  auto it = driver_states_.find(&manager.driver());
-  if (it != driver_states_.end()) {
-    it->second.had_local_suggestion = true;
-  }
-}
-
-void BraveAndroidAutofillFallbackController::OnAfterAskForValuesToFill(
-    autofill::AutofillManager& manager,
-    autofill::FormGlobalId form,
-    autofill::FieldGlobalId field) {
-  auto it = driver_states_.find(&manager.driver());
-  if (it == driver_states_.end() || it->second.had_local_suggestion) {
-    return;
-  }
-  // The local manager found nothing to show for this field: force-request
-  // the platform autofill service's own suggestion, the same action the
-  // existing long-press "Autofill" text-selection menu already triggers.
-  if (auto* provider = autofill::AndroidAutofillProvider::FromWebContents(
-          &GetWebContents())) {
-    provider->RequestAutofillSuggestionNow();
-  }
-}
-
 void BraveAndroidAutofillFallbackController::OnAfterFocusOnFormField(
     autofill::AutofillManager& manager,
     autofill::FormGlobalId form,
     autofill::FieldGlobalId field) {
-  auto it = driver_states_.find(&manager.driver());
-  if (it == driver_states_.end()) {
+  auto it = shadow_managers_.find(&manager.driver());
+  if (it == shadow_managers_.end()) {
     return;
   }
   // The Observer hook only carries IDs; rebuild the FormData from the real
@@ -151,7 +113,7 @@ void BraveAndroidAutofillFallbackController::OnAfterFocusOnFormField(
   if (!form_structure) {
     return;
   }
-  it->second.shadow_manager->OnFocusOnFormField(
+  it->second->OnFocusOnFormField(
       form_structure->ToFormData(), field,
       autofill::AutofillManager::RendererEventPassKey());
 }
@@ -163,9 +125,9 @@ void BraveAndroidAutofillFallbackController::OnAutofillManagerStateChanged(
   if (new_state != autofill::AutofillDriver::LifecycleState::kPendingReset) {
     return;
   }
-  auto it = driver_states_.find(&manager.driver());
-  if (it != driver_states_.end()) {
-    it->second.shadow_manager->ResetForDriverLifecycleChange();
+  auto it = shadow_managers_.find(&manager.driver());
+  if (it != shadow_managers_.end()) {
+    it->second->ResetForDriverLifecycleChange();
   }
 }
 
