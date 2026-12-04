@@ -779,9 +779,10 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
       },
       base::NullCallback());
 
-  EXPECT_TRUE(ExclusiveAccessManager::From(browser())
-                  ->context()
-                  ->IsExclusiveAccessBubbleDisplayed());
+  // Upstream never shows it for browser fullscreen on Mac.
+  EXPECT_EQ(!BUILDFLAG(IS_MAC), ExclusiveAccessManager::From(browser())
+                                    ->context()
+                                    ->IsExclusiveAccessBubbleDisplayed());
 }
 
 // Ensure the bubble is shown for extension-initiated fullscreen when the
