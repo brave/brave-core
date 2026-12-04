@@ -134,26 +134,10 @@ std::optional<int> GetBraveLayoutConstant(LayoutConstant constant) {
 
 }  // namespace
 
-// Forward declaration
-gfx::Insets GetLayoutInsets_ChromiumImpl(LayoutInset inset);
-
-#define LayoutInset LayoutInset inset) {           \
-    const std::optional<gfx::Insets> braveOption = \
-        GetBraveLayoutInsets(inset);               \
-    if (braveOption) {                             \
-      return braveOption.value();                  \
-    }                                              \
-                                                   \
-    return GetLayoutInsets_ChromiumImpl(inset);    \
-  }                                                \
-                                                   \
-  gfx::Insets GetLayoutInsets_ChromiumImpl(LayoutInset
-
 // Use our own version of GetLayoutConstant to include Brave values.
 #define GetLayoutConstant GetLayoutConstant_ChromiumImpl
 #include <chrome/browser/ui/layout_constants.cc>
 #undef GetLayoutConstant
-#undef LayoutInset
 
 int GetLayoutConstant(LayoutConstant constant) {
   const std::optional<int> brave_option = GetBraveLayoutConstant(constant);
