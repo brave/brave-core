@@ -445,6 +445,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   ScopedProfileKeepAlive profile_keep_alive(
       profile, ProfileKeepAliveOrigin::kBrowserWindow);
   ui_test_utils::BrowserDestroyedObserver destroyed_observer(browser());
+  conversation_rfh_ = nullptr;
   chrome::CloseAllBrowsersWithProfile(profile);
   destroyed_observer.Wait();
   ASSERT_EQ(ProfileBrowserCollection::GetForProfile(profile)->GetSize(), 0u);
