@@ -11,7 +11,8 @@ import { PolymerElement } from
 
 import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from
   '../pref_service_observer_mixin.js'
-import { RouteObserverMixin, RouteObserverMixinInterface } from '../router.js'
+import { RouteObserverMixin } from '../route_observer_mixin.js'
+import { RouteObserverMixinInterface } from '../router.js'
 import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
 import {
   Customizations,

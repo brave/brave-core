@@ -14,7 +14,7 @@ import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
 import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
 import {loadTimeData} from '../i18n_setup.js'
-import {RouteObserverMixin} from '../router.js'
+import {RouteObserverMixin} from '../route_observer_mixin.js'
 
 import type {RequestBridgesDialog} from './brave_tor_bridges_dialog.js'
 

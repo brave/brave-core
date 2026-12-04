@@ -10,7 +10,8 @@ import { PrefServiceObserverMixin } from '../pref_service_observer_mixin.js'
 import { sendWithPromise } from 'chrome://resources/js/cr.js'
 import { loadTimeData } from "../i18n_setup.js"
 import { getTemplate } from './toolbar.html.js'
-import {Route, RouteObserverMixin, Router} from '../router.js';
+import {RouteObserverMixin} from '../route_observer_mixin.js';
+import {Route, Router} from '../router.js';
 import {routes} from '../route.js';
 
 // <if expr="enable_brave_wallet">
