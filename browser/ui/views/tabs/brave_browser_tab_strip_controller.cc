@@ -6,12 +6,20 @@
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <memory>
 #include <optional>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 
+#include "base/containers/span.h"
+#include "base/feature_list.h"
+#include "base/functional/bind.h"
+#include "base/location.h"
+#include "base/memory/weak_ptr.h"
+#include "base/task/sequenced_task_runner.h"
+#include "base/time/time.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -20,7 +28,9 @@
 #include "brave/browser/ui/tabs/tree_tab_model.h"
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip.h"
+#include "brave/browser/ui/views/tabs/duplicate_tab_shimmer_controller.h"
 #include "brave/components/tabs/public/tree_tab_node.h"
+#include "brave/grit/brave_generated_resources.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/defaults.h"
 #include "chrome/browser/profiles/profile.h"
@@ -30,23 +40,171 @@
 #include "chrome/browser/ui/tabs/split_tab_util.h"
 #include "chrome/browser/ui/tabs/tab_menu_model_delegate.h"
 #include "chrome/browser/ui/tabs/tab_muted_utils.h"
+#include "chrome/browser/ui/user_education/browser_user_education_interface.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/tabs/browser_tab_strip_controller.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
+#include "components/feature_engagement/public/feature_constants.h"
 #include "components/prefs/pref_service.h"
 #include "components/sessions/core/tab_restore_service.h"
 #include "components/split_tabs/split_tab_id.h"
 #include "components/tabs/public/tab_interface.h"
+#include "components/user_education/common/feature_promo/feature_promo_controller.h"
+#include "components/user_education/common/feature_promo/feature_promo_result.h"
+#include "components/user_education/common/help_bubble/help_bubble_params.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
+#include "ui/base/interaction/element_tracker.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "ui/events/event.h"
+#include "ui/views/interaction/element_tracker_views.h"
 #include "ui/views/view_utils.h"
+
+namespace {
+
+// Delay between the highlights of several duplicates, so they spread out from
+// the new page, capped so a long list doesn't trail on.
+constexpr base::TimeDelta kDuplicateHighlightStagger = base::Milliseconds(50);
+constexpr size_t kDuplicateHighlightMaxStaggerSteps = 4;
+
+// Plays the highlight on |tab_views| in order, the first one right away.
+void PlayDuplicateShimmers(
+    base::span<const base::WeakPtr<BraveTab>> tab_views) {
+  for (size_t i = 0; i < tab_views.size(); ++i) {
+    const base::TimeDelta delay =
+        kDuplicateHighlightStagger *
+        static_cast<int>(std::min(i, kDuplicateHighlightMaxStaggerSteps));
+    if (delay.is_zero()) {
+      if (tab_views[i]) {
+        tab_views[i]->PlayDuplicateShimmer();
+      }
+      continue;
+    }
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE,
+        base::BindOnce(&BraveTab::PlayDuplicateShimmer, tab_views[i]), delay);
+  }
+}
+
+}  // namespace
 
 BraveBrowserTabStripController::BraveBrowserTabStripController(
     TabStripModel* model,
     BrowserView* browser_view)
-    : BrowserTabStripController(model, browser_view) {}
+    : BrowserTabStripController(model, browser_view) {
+  if (base::FeatureList::IsEnabled(tabs::kBraveDuplicateTabShimmer)) {
+    duplicate_tab_shimmer_controller_ =
+        std::make_unique<DuplicateTabShimmerController>(
+            model, base::BindRepeating(
+                       &BraveBrowserTabStripController::ShimmerDuplicateTabs,
+                       base::Unretained(this)));
+  }
+}
 
 BraveBrowserTabStripController::~BraveBrowserTabStripController() = default;
+
+void BraveBrowserTabStripController::ShimmerDuplicateTabs(
+    tabs::TabInterface* source,
+    const std::vector<tabs::TabInterface*>& tabs) {
+  if (!tabstrip_) {
+    return;
+  }
+
+  const int source_index = model_->GetIndexOfTab(source);
+  std::vector<std::pair<int, BraveTab*>> nearby_views;
+  for (tabs::TabInterface* tab : tabs) {
+    const int index = model_->GetIndexOfTab(tab);
+    if (index == TabStripModel::kNoTab || index >= tabstrip_->GetTabCount()) {
+      continue;
+    }
+
+    // Skip tabs the user can't see, e.g. in a collapsed group or tree, or
+    // scrolled out of view.
+    auto* tab_view = views::AsViewClass<BraveTab>(tabstrip_->tab_at(index));
+    if (!tab_view || tab_view->closing() ||
+        tab_view->GetVisibleBounds().IsEmpty()) {
+      continue;
+    }
+
+    const int distance = source_index == TabStripModel::kNoTab
+                             ? 0
+                             : std::abs(index - source_index);
+    nearby_views.emplace_back(distance, tab_view);
+  }
+  if (nearby_views.empty()) {
+    return;
+  }
+
+  // Nearest to the new page first, so the highlight spreads out from it.
+  std::stable_sort(
+      nearby_views.begin(), nearby_views.end(),
+      [](const auto& a, const auto& b) { return a.first < b.first; });
+  std::vector<BraveTab*> tab_views;
+  for (const auto& nearby : nearby_views) {
+    tab_views.push_back(nearby.second);
+  }
+
+  if (brave_tabs::IsDuplicateTabShimmerEnabled(
+          GetBrowserWindowInterface()->GetProfile()->GetPrefs())) {
+    std::vector<base::WeakPtr<BraveTab>> weak_tab_views;
+    for (BraveTab* tab_view : tab_views) {
+      weak_tab_views.push_back(tab_view->GetWeakPtr());
+    }
+    PlayDuplicateShimmers(weak_tab_views);
+    return;
+  }
+
+  MaybeShowDuplicateTabHighlightPromo(tab_views);
+}
+
+void BraveBrowserTabStripController::MaybeShowDuplicateTabHighlightPromo(
+    base::span<BraveTab* const> tab_views) {
+  const base::Feature& feature =
+      feature_engagement::kIPHBraveDuplicateTabHighlightFeature;
+  auto* user_education =
+      BrowserUserEducationInterface::From(GetBrowserWindowInterface());
+  if (!user_education ||
+      user_education->HasFeaturePromoBeenDismissed(feature) ||
+      user_education->IsFeaturePromoQueued(feature) ||
+      user_education->IsFeaturePromoActive(feature)) {
+    return;
+  }
+
+  // The promo bubble anchors to the tab marked here, until it closes or fails
+  // to show.
+  BraveTab* anchor = tab_views.front();
+  anchor->set_is_duplicate_highlight_promo_anchor(true);
+
+  std::vector<base::WeakPtr<BraveTab>> weak_tab_views;
+  for (BraveTab* tab_view : tab_views) {
+    weak_tab_views.push_back(tab_view->GetWeakPtr());
+  }
+
+  user_education::FeaturePromoParams params(feature);
+  params.body_params =
+      l10n_util::GetStringUTF16(IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS);
+  // The promo may be queued, so only preview the highlight it offers to turn
+  // on once it actually shows.
+  params.show_promo_result_callback = base::BindOnce(
+      [](base::WeakPtr<BraveTab> anchor,
+         std::vector<base::WeakPtr<BraveTab>> tab_views,
+         user_education::FeaturePromoResult result) {
+        if (!result) {
+          if (anchor) {
+            anchor->set_is_duplicate_highlight_promo_anchor(false);
+          }
+          return;
+        }
+        PlayDuplicateShimmers(tab_views);
+      },
+      anchor->GetWeakPtr(), std::move(weak_tab_views));
+  params.close_callback =
+      base::BindOnce(&BraveTab::set_is_duplicate_highlight_promo_anchor,
+                     anchor->GetWeakPtr(), false);
+
+  if (!user_education->MaybeShowFeaturePromo(std::move(params))) {
+    anchor->set_is_duplicate_highlight_promo_anchor(false);
+  }
+}
 
 int BraveBrowserTabStripController::GetTreeHeight(
     const tree_tab::TreeTabNodeId& id) const {
@@ -502,3 +660,53 @@ void BraveBrowserTabStripController::ExpandAllCollapsedAncestors(
     SetTreeTabNodeCollapsed(target_ancestor, false);
   }
 }
+
+// Duplicate tab highlight promo hooks, forward-declared by
+// chromium_src/chrome/browser/ui/views/user_education/
+// browser_user_education_service.cc.
+namespace brave_tabs {
+
+namespace {
+
+const BraveTab* GetBraveTab(const ui::TrackedElement* element) {
+  const auto* view_element = element->AsA<views::TrackedElementViews>();
+  return view_element ? views::AsViewClass<BraveTab>(view_element->view())
+                      : nullptr;
+}
+
+}  // namespace
+
+ui::TrackedElement* GetDuplicateTabHighlightPromoAnchor(
+    const ui::ElementTracker::ElementList& elements) {
+  for (ui::TrackedElement* element : elements) {
+    if (const BraveTab* tab = GetBraveTab(element);
+        tab && tab->is_duplicate_highlight_promo_anchor()) {
+      return element;
+    }
+  }
+  return nullptr;
+}
+
+user_education::HelpBubbleArrow GetDuplicateTabHighlightPromoArrow(
+    const ui::TrackedElement* anchor_element) {
+  const BraveTab* tab = GetBraveTab(anchor_element);
+  auto* vtc = tab ? VerticalTabController::From(
+                        tab->controller()->GetBrowserWindowInterface())
+                  : nullptr;
+  if (!vtc || !vtc->ShouldShowBraveVerticalTabs()) {
+    return user_education::HelpBubbleArrow::kTopCenter;
+  }
+  // Point sideways at vertical tabs, from the web contents side.
+  return vtc->IsVerticalTabOnRight()
+             ? user_education::HelpBubbleArrow::kRightCenter
+             : user_education::HelpBubbleArrow::kLeftCenter;
+}
+
+void EnableDuplicateTabHighlight(BrowserWindowInterface* browser) {
+  if (browser) {
+    browser->GetProfile()->GetPrefs()->SetBoolean(kDuplicateTabShimmerEnabled,
+                                                  true);
+  }
+}
+
+}  // namespace brave_tabs

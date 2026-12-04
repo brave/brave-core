@@ -230,6 +230,12 @@
   <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_TABS_MIDDLE_CLICK_CLOSE_TAB" desc="The label for allowing middle button click to close tabs" formatter_data="webui=BraveSettings">
     Allow middle button click to close tabs
   </message>
+  <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_TABS_HIGHLIGHT_DUPLICATE_TABS" desc="The label for the setting that briefly highlights already open tabs that have the same page as one just opened or navigated to in another tab" formatter_data="webui=BraveSettings">
+    Highlight duplicate tabs
+  </message>
+  <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_TABS_HIGHLIGHT_DUPLICATE_TABS_DESC" desc="The description for the setting that briefly highlights already open tabs that have the same page as one just opened or navigated to in another tab" formatter_data="webui=BraveSettings">
+    When you open a page that's already open in this window, briefly highlight the existing tabs
+  </message>
   <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_TABS_USE_FLOATING_VERTICAL_TABS" desc="The label for enabling floating mode for vertical tab strip">
     Auto expand on hover when minimized
   </message>
