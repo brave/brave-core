@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Write a failed test's output into the xUnit result.
+
+      Upstream leaves the failure's details and stack trace out of the xUnit
+      XML, which Brave's CI needs to show each failed test from its report.
+    add_before_line:
+      line: >-
+        // The actual failure message is not propagated up to here, as it's too
+      code: |2-
+                fprintf(out_.get(),
+                        "      <failure message=\"[  FAILED  ] %s.%s\" "
+                        "type=\"\"><![CDATA[%s]]></failure>\n",
+                        testsuite_name.c_str(), result.GetTestName().c_str(),
+                        result.output_snippet.c_str());
