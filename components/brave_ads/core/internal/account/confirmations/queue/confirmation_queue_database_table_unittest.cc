@@ -7,6 +7,7 @@
 
 #include "base/test/test_future.h"
 #include "brave/components/brave_ads/core/internal/account/confirmations/confirmation_info.h"
+#include "brave/components/brave_ads/core/internal/account/confirmations/confirmations_feature.h"
 #include "brave/components/brave_ads/core/internal/account/confirmations/confirmations_util.h"
 #include "brave/components/brave_ads/core/internal/account/confirmations/queue/queue_item/confirmation_queue_item_builder.h"
 #include "brave/components/brave_ads/core/internal/account/confirmations/queue/queue_item/confirmation_queue_item_info.h"
@@ -75,6 +76,76 @@ TEST_F(BraveAdsConfirmationQueueDatabaseTableTest, SaveConfirmationQueueItems) {
   const auto [success, got_items] = test_future.Take();
   EXPECT_TRUE(success);
   EXPECT_EQ(confirmation_queue_items, got_items);
+}
+
+TEST_F(BraveAdsConfirmationQueueDatabaseTableTest,
+       PurgeExpiredConfirmationQueueItems) {
+  // Arrange
+  test::MockTokenGenerator(/*count=*/2);
+  test::RefillConfirmationTokens(/*count=*/2);
+
+  std::optional<ConfirmationInfo> confirmation_1 =
+      test::BuildRewardConfirmationWithoutDynamicUserData(
+          /*use_random_uuids=*/true);
+  ASSERT_TRUE(confirmation_1);
+  const ConfirmationQueueItemInfo confirmation_queue_item_1 =
+      BuildConfirmationQueueItem(*confirmation_1, /*process_at=*/test::Now());
+  test::SaveConfirmationQueueItems({confirmation_queue_item_1});
+
+  AdvanceClockBy(kRetainQueuedConfirmationFor.Get());
+
+  std::optional<ConfirmationInfo> confirmation_2 =
+      test::BuildRewardConfirmationWithoutDynamicUserData(
+          /*use_random_uuids=*/true);
+  ASSERT_TRUE(confirmation_2);
+  const ConfirmationQueueItemInfo confirmation_queue_item_2 =
+      BuildConfirmationQueueItem(*confirmation_2, /*process_at=*/test::Now());
+  test::SaveConfirmationQueueItems({confirmation_queue_item_2});
+
+  // Act
+  base::test::TestFuture<bool> purge_expired_test_future;
+  database_table_.PurgeExpired(purge_expired_test_future.GetCallback());
+  EXPECT_TRUE(purge_expired_test_future.Get());
+
+  // Assert
+  base::test::TestFuture<bool, ConfirmationQueueItemList> test_future;
+  database_table_.GetAll(
+      test_future.GetCallback<bool, const ConfirmationQueueItemList&>());
+  const auto [success, confirmation_queue_items] = test_future.Take();
+  EXPECT_TRUE(success);
+  EXPECT_THAT(confirmation_queue_items,
+              ::testing::ElementsAre(confirmation_queue_item_2));
+}
+
+TEST_F(BraveAdsConfirmationQueueDatabaseTableTest,
+       DoNotPurgeConfirmationQueueItemOnTheCuspOfExpiration) {
+  // Arrange
+  test::MockTokenGenerator(/*count=*/1);
+  test::RefillConfirmationTokens(/*count=*/1);
+
+  std::optional<ConfirmationInfo> confirmation =
+      test::BuildRewardConfirmationWithoutDynamicUserData(
+          /*use_random_uuids=*/true);
+  ASSERT_TRUE(confirmation);
+  const ConfirmationQueueItemInfo confirmation_queue_item =
+      BuildConfirmationQueueItem(*confirmation, /*process_at=*/test::Now());
+  test::SaveConfirmationQueueItems({confirmation_queue_item});
+
+  AdvanceClockBy(kRetainQueuedConfirmationFor.Get() - base::Milliseconds(1));
+
+  // Act
+  base::test::TestFuture<bool> purge_expired_test_future;
+  database_table_.PurgeExpired(purge_expired_test_future.GetCallback());
+  EXPECT_TRUE(purge_expired_test_future.Get());
+
+  // Assert
+  base::test::TestFuture<bool, ConfirmationQueueItemList> test_future;
+  database_table_.GetAll(
+      test_future.GetCallback<bool, const ConfirmationQueueItemList&>());
+  const auto [success, confirmation_queue_items] = test_future.Take();
+  EXPECT_TRUE(success);
+  EXPECT_THAT(confirmation_queue_items,
+              ::testing::ElementsAre(confirmation_queue_item));
 }
 
 TEST_F(BraveAdsConfirmationQueueDatabaseTableTest,
