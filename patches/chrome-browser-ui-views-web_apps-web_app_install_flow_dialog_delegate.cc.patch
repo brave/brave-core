@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/web_apps/web_app_install_flow_dialog_delegate.cc b/chrome/browser/ui/views/web_apps/web_app_install_flow_dialog_delegate.cc
+index c5ee24fe127ba0c0a5a4c89d04c98aade5c2f473..e6800c69cf906f26f9dc31183d3cfc9728882f53 100644
+--- a/chrome/browser/ui/views/web_apps/web_app_install_flow_dialog_delegate.cc
++++ b/chrome/browser/ui/views/web_apps/web_app_install_flow_dialog_delegate.cc
+@@ -1179,7 +1179,7 @@ WebAppInstallFlowDialogDelegate::Show(
+           &WebAppInstallFlowDialogDelegate::OnClose, delegate_weak_ptr))
+       .SetDialogDestroyingCallback(base::BindOnce(
+           &WebAppInstallFlowDialogDelegate::OnDestroyed, delegate_weak_ptr))
+-      .OverrideDefaultButton(ui::mojom::DialogButton::kCancel)
++      .OverrideDefaultButton(ui::mojom::DialogButton::kNone)
+       .AddCustomField(
+           std::make_unique<views::BubbleDialogModelHost::CustomView>(
+               std::move(intro_view),
