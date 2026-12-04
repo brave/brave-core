@@ -1,0 +1,5 @@
+include_rules = [
+  "+brave/components/body_sniffer",
+  "+services/network/public/mojom",
+  "+v8/include",
+]
