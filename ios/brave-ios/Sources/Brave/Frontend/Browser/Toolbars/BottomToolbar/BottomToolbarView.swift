@@ -51,6 +51,10 @@ class BottomToolbarView: UIView, ToolbarProtocol {
     contentView.addArrangedSubview(tabsButton)
     contentView.addArrangedSubview(menuButton)
 
+    addGestureRecognizer(
+      UIPanGestureRecognizer(target: self, action: #selector(didSwipeToolbar(_:)))
+    )
+
     contentView.axis = .horizontal
     contentView.distribution = .fillEqually
     contentView.snp.makeConstraints { make in
@@ -152,6 +156,31 @@ class BottomToolbarView: UIView, ToolbarProtocol {
 
   required init(coder aDecoder: NSCoder) {
     fatalError("init(coder:) has not been implemented")
+  }
+
+  private var previousX: CGFloat = 0.0
+  @objc private func didSwipeToolbar(_ pan: UIPanGestureRecognizer) {
+    switch pan.state {
+    case .began:
+      let velocity = pan.velocity(in: self)
+      if velocity.x > 100 {
+        tabToolbarDelegate?.tabToolbarDidSwipeToChangeTabs(self, direction: .right)
+      } else if velocity.x < -100 {
+        tabToolbarDelegate?.tabToolbarDidSwipeToChangeTabs(self, direction: .left)
+      }
+      previousX = pan.translation(in: self).x
+    case .changed:
+      let point = pan.translation(in: self)
+      if point.x > previousX + 50 {
+        tabToolbarDelegate?.tabToolbarDidSwipeToChangeTabs(self, direction: .right)
+        previousX = point.x
+      } else if point.x < previousX - 50 {
+        tabToolbarDelegate?.tabToolbarDidSwipeToChangeTabs(self, direction: .left)
+        previousX = point.x
+      }
+    default:
+      break
+    }
   }
 
   /// A slot in the toolbar that may be shared with more than one action depending on state
