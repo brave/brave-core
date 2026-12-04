@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/files/file_enumerator.h"
 #include "base/files/file_util.h"
 #include "base/json/values_util.h"
 #include "base/logging.h"
@@ -25,7 +26,26 @@ constexpr const char kWorkspaceName[] = "name";
 constexpr const char kWorkspaceTabCount[] = "number-of-tabs";
 constexpr const char kWorkspaceModifiedAt[] = "modified-at";
 
+// The first version named each workspace's directory after
+// base::PersistentHash() of its name, formatted as "%08x".
+bool IsLegacyWorkspaceDirectoryName(std::string_view name) {
+  return name.size() == 8 && std::ranges::all_of(name, [](char c) {
+           return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+         });
+}
+
 }  // namespace
+
+void DeleteLegacyWorkspaceDirectories(const base::FilePath& workspaces_path) {
+  base::FileEnumerator directories(workspaces_path, /*recursive=*/false,
+                                   base::FileEnumerator::DIRECTORIES);
+  for (base::FilePath directory = directories.Next(); !directory.empty();
+       directory = directories.Next()) {
+    if (IsLegacyWorkspaceDirectoryName(directory.BaseName().MaybeAsASCII())) {
+      base::DeletePathRecursively(directory);
+    }
+  }
+}
 
 std::optional<WorkspaceMetadata> WorkspaceMetadataFromDictEntry(
     std::string_view key,
