@@ -91,6 +91,7 @@ class WalletServiceObserver: BraveWalletBraveWalletServiceObserver {
   var _onDefaultEthereumWalletChanged: ((_ wallet: BraveWallet.DefaultWallet) -> Void)?
   var _onDefaultSolanaWalletChanged: ((_ wallet: BraveWallet.DefaultWallet) -> Void)?
   var _onDefaultCardanoWalletChanged: ((_ wallet: BraveWallet.DefaultWallet) -> Void)?
+  var _onDefaultPolkadotWalletChanged: ((_ wallet: BraveWallet.DefaultWallet) -> Void)?
   var _onDefaultBaseCurrencyChanged: ((_ currency: String) -> Void)?
   var _onNetworkListChanged: (() -> Void)?
   var _onDiscoverAssetsStarted: (() -> Void)?
@@ -102,6 +103,7 @@ class WalletServiceObserver: BraveWalletBraveWalletServiceObserver {
     _onDefaultEthereumWalletChanged: ((_ wallet: BraveWallet.DefaultWallet) -> Void)? = nil,
     _onDefaultSolanaWalletChanged: ((_ wallet: BraveWallet.DefaultWallet) -> Void)? = nil,
     _onDefaultCardanoWalletChanged: ((_ wallet: BraveWallet.DefaultWallet) -> Void)? = nil,
+    _onDefaultPolkadotWalletChanged: ((_ wallet: BraveWallet.DefaultWallet) -> Void)? = nil,
     _onDefaultBaseCurrencyChanged: ((_ currency: String) -> Void)? = nil,
     _onNetworkListChanged: (() -> Void)? = nil,
     _onDiscoverAssetsStarted: (() -> Void)? = nil,
@@ -112,6 +114,7 @@ class WalletServiceObserver: BraveWalletBraveWalletServiceObserver {
     self._onDefaultEthereumWalletChanged = _onDefaultEthereumWalletChanged
     self._onDefaultSolanaWalletChanged = _onDefaultSolanaWalletChanged
     self._onDefaultCardanoWalletChanged = _onDefaultCardanoWalletChanged
+    self._onDefaultPolkadotWalletChanged = _onDefaultPolkadotWalletChanged
     self._onDefaultBaseCurrencyChanged = _onDefaultBaseCurrencyChanged
     self._onNetworkListChanged = _onNetworkListChanged
     self._onDiscoverAssetsStarted = _onDiscoverAssetsStarted
@@ -130,6 +133,10 @@ class WalletServiceObserver: BraveWalletBraveWalletServiceObserver {
 
   func onDefaultCardanoWalletChanged(wallet: BraveWallet.DefaultWallet) {
     _onDefaultCardanoWalletChanged?(wallet)
+  }
+
+  func onDefaultPolkadotWalletChanged(wallet: BraveWallet.DefaultWallet) {
+    _onDefaultPolkadotWalletChanged?(wallet)
   }
 
   func onDefaultBaseCurrencyChanged(currency: String) {

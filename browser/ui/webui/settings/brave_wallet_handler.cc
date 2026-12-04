@@ -80,6 +80,10 @@ void BraveWalletHandler::RegisterMessages() {
       base::BindRepeating(&BraveWalletHandler::GetCardanoProviderOptions,
                           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "getPolkadotProviderOptions",
+      base::BindRepeating(&BraveWalletHandler::GetPolkadotProviderOptions,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "getTransactionSimulationOptInStatusOptions",
       base::BindRepeating(
           &BraveWalletHandler::GetTransactionSimulationOptInStatusOptions,
@@ -137,6 +141,10 @@ void BraveWalletHandler::RegisterMessages() {
       base::BindRepeating(&BraveWalletHandler::IsCardanoDAppSupportEnabled,
                           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "isPolkadotDAppSupportEnabled",
+      base::BindRepeating(&BraveWalletHandler::IsPolkadotDAppSupportEnabled,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "isTransactionSimulationsFeatureEnabled",
       base::BindRepeating(&BraveWalletHandler::IsTransactionSimulationsEnabled,
                           base::Unretained(this)));
@@ -180,6 +188,20 @@ void BraveWalletHandler::GetSolanaProviderOptions(const base::ListValue& args) {
 }
 
 void BraveWalletHandler::GetCardanoProviderOptions(
+    const base::ListValue& args) {
+  base::ListValue list;
+  list.Append(MakeSelectValue(
+      l10n_util::GetStringUTF16(IDS_BRAVE_WALLET_WEB3_PROVIDER_BRAVE),
+      ::brave_wallet::mojom::DefaultWallet::BraveWallet));
+  list.Append(MakeSelectValue(
+      l10n_util::GetStringUTF16(IDS_BRAVE_WALLET_WEB3_PROVIDER_NONE),
+      ::brave_wallet::mojom::DefaultWallet::None));
+  CHECK_EQ(args.size(), 1U);
+  AllowJavascript();
+  ResolveJavascriptCallback(args[0], list);
+}
+
+void BraveWalletHandler::GetPolkadotProviderOptions(
     const base::ListValue& args) {
   base::ListValue list;
   list.Append(MakeSelectValue(
@@ -441,6 +463,14 @@ void BraveWalletHandler::IsCardanoDAppSupportEnabled(
   AllowJavascript();
   ResolveJavascriptCallback(
       args[0], base::Value(::brave_wallet::IsCardanoDAppSupportEnabled()));
+}
+
+void BraveWalletHandler::IsPolkadotDAppSupportEnabled(
+    const base::ListValue& args) {
+  CHECK_EQ(args.size(), 1U);
+  AllowJavascript();
+  ResolveJavascriptCallback(
+      args[0], base::Value(::brave_wallet::IsPolkadotDAppSupportEnabled()));
 }
 
 void BraveWalletHandler::IsTransactionSimulationsEnabled(
