@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
-index a3f355e8e394a4082f818fa8716d1c32211b19af..e7f3ce379adac243423972640479c35fa084e67c 100644
+index a3f355e8e394a4082f818fa8716d1c32211b19af..9cdc9b0515c149aae8b85f230ef2961afad6c7eb 100644
 --- a/chrome/browser/ui/startup/BUILD.gn
 +++ b/chrome/browser/ui/startup/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,3 +18,11 @@ index a3f355e8e394a4082f818fa8716d1c32211b19af..e7f3ce379adac243423972640479c35f
  }
  
  source_set("startup") {
+@@ -496,6 +498,7 @@ if (!is_android) {
+       "//base",
+       "//base/test:test_support",
+       "//base/version_info",
++      "//brave/app:brave_generated_resources_grit",
+       "//build:buildflag_header_h",
+       "//chrome/app:command_ids",
+       "//chrome/app:generated_resources",

@@ -5,8 +5,10 @@
 
 substitutions:
   - description: |-
+      Add DELETE_LOCAL_FILE to the expected commands elements.
+
       Brave adds a DELETE_LOCAL_FILE quick action, so expect it alongside
       OPEN_WHEN_COMPLETE.
     regex:
-      re_pattern: '(DownloadCommands::Command::OPEN_WHEN_COMPLETE)\)'
-      replace: '\1,\n                           DownloadCommands::Command::DELETE_LOCAL_FILE)'
+      re_pattern: '(UnorderedElementsAre\([^;]*?DownloadCommands::Command::OPEN_WHEN_COMPLETE)\)'
+      replace: \1, DownloadCommands::Command::DELETE_LOCAL_FILE)

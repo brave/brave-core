@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include Brave specific header includes
+    add_include:
+      header:
+        - base/logging.h
+
+  - description: |-
+      Brave CI workaround: do not skip the test when the host is in dark mode.
+
+      TestBrowserUi doesn't want to run when the system is set to use dark
+      theme on Windows. Our CIs use light theme, but occasionally tests derived
+      from TestBrowserUi hit GTEST_SKIP, because another test running in
+      parallel switched the system to dark theme or a prior test left it there.
+      GTEST_SKIP doesn't fully exit the test: it skips the rest of
+      ShowAndVerifyUi and then the test continues (and typically fails on later
+      expectations). Upstream says light theme is needed because "Gold files
+      for pixel tests are for light mode", but it doesn't appear that all (any?)
+      tests deriving from TestBrowserUi use pixel tests. Those that don't care
+      can continue and succeed. Those that do care would fail, which is no
+      worse than how GTEST_SKIP works.
+    regex:
+      pattern: 'GTEST_SKIP() << "Host is in dark mode; skipping test";'
+      replace: |-
+        LOG(WARNING) << "Brave: forcing test to run. Original Chromium behavior: Host is in dark mode; skipping test";

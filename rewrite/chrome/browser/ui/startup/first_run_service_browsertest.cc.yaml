@@ -4,8 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description: |-
-      Include what the substitution below uses
+  - description: Include Brave specific header includes
     add_include:
       header:
         - brave/grit/brave_generated_resources.h
@@ -15,5 +14,5 @@ substitutions:
       "Work" (see first_run_service.cc.yaml), so expect the default profile
       name instead.
     regex:
-      re_pattern: '(l10n_util::GetStringUTF16\(\s*)IDS_SIGNIN_DICE_WEB_INTERCEPT_ENTERPRISE_PROFILE_NAME\)'
-      replace: '\1IDS_PROFILE_MENU_BRAVE_PLACEHOLDER_PROFILE_NAME)'
+      pattern: 'IDS_SIGNIN_DICE_WEB_INTERCEPT_ENTERPRISE_PROFILE_NAME'
+      replace: 'IDS_PROFILE_MENU_BRAVE_PLACEHOLDER_PROFILE_NAME'

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
-index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..45e7522f3a2a6c4753b3dc7bc8fc05b33b10a001 100644
+index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..1a03d90af559d515256e02c4153ff22e910d6ac9 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -9,6 +9,10 @@
@@ -21,25 +21,23 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..45e7522f3a2a6c4753b3dc7bc8fc05b3
  #include "components/strings/grit/components_strings.h"
  #include "components/web_distiller/core/web_distiller_features.h"
  #include "ui/base/accelerators/platform_accelerator_cocoa.h"
-@@ -131,7 +136,7 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
+@@ -131,6 +136,7 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
                Item(IDS_NEW_ISOLATED_WINDOW_MAC)
                    .command_id(IDC_NEW_ISOLATED_WINDOW)
                    .remove_if(is_pwa),
--              Item(IDS_REOPEN_CLOSED_TABS_MAC)
-+              Item(IDS_NEW_OFFTHERECORD_WINDOW_TOR).command_id(IDC_NEW_OFFTHERECORD_WINDOW_TOR).remove_if(!BUILDFLAG(ENABLE_TOR)), Item(IDS_REOPEN_CLOSED_TABS_MAC)
++Item(IDS_NEW_OFFTHERECORD_WINDOW_TOR).command_id(IDC_NEW_OFFTHERECORD_WINDOW_TOR).remove_if(!BUILDFLAG(ENABLE_TOR)),
+               Item(IDS_REOPEN_CLOSED_TABS_MAC)
                    .command_id(IDC_RESTORE_TAB)
                    .remove_if(is_pwa),
-               Item(IDS_OPEN_FILE_MAC)
-@@ -195,7 +200,7 @@ NSMenuItem* BuildEditMenu(NSApplication* nsapp,
+@@ -195,6 +201,7 @@ NSMenuItem* BuildEditMenu(NSApplication* nsapp,
                Item(IDS_COPY_MAC)
                    .tag(IDC_CONTENT_CONTEXT_COPY)
                    .action(@selector(copy:)),
--              Item(IDS_PASTE_MAC)
-+              Item(IDS_COPY_CLEAN_LINK).command_id(IDC_COPY_CLEAN_LINK).target(app_delegate), Item(IDS_PASTE_MAC)
++Item(IDS_COPY_CLEAN_LINK).command_id(IDC_COPY_CLEAN_LINK).target(app_delegate),
+               Item(IDS_PASTE_MAC)
                    .tag(IDC_CONTENT_CONTEXT_PASTE)
                    .action(@selector(paste:)),
-               Item(IDS_PASTE_MATCH_STYLE_MAC)
-@@ -301,13 +306,13 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
+@@ -301,13 +308,13 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
                Item(IDS_CONTEXT_MENU_SHOW_FULL_URLS)
                    .command_id(IDC_SHOW_FULL_URLS),
                Item(IDS_CONTEXT_MENU_SHOW_GOOGLE_LENS_SHORTCUT)
@@ -56,39 +54,35 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..45e7522f3a2a6c4753b3dc7bc8fc05b3
                 Item(IDS_SWITCH_TO_VERTICAL_TAB_MAC)
                     .command_id(IDC_TOGGLE_VERTICAL_TABS),
                Item(IDS_VERTICAL_TABS_VIEW_MENU_TOGGLE_COLLAPSE)
-@@ -341,7 +346,7 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
+@@ -341,6 +348,7 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
                Item(IDS_TEXT_SMALLER_MAC)
                    .command_id(IDC_ZOOM_MINUS),
                Item().is_separator(),
--              Item(IDS_MEDIA_ROUTER_MENU_ITEM_TITLE)
-+              Item(IDS_IDC_COMMANDER).command_id(IDC_COMMANDER).remove_if(is_pwa || !commander::IsEnabled()), Item(IDS_MEDIA_ROUTER_MENU_ITEM_TITLE)
++Item(IDS_IDC_COMMANDER).command_id(IDC_COMMANDER).remove_if(is_pwa || !commander::IsEnabled()),
+               Item(IDS_MEDIA_ROUTER_MENU_ITEM_TITLE)
                    .command_id(IDC_ROUTE_MEDIA),
                Item().is_separator(),
-               Item(IDS_DEVELOPER_MENU_MAC)
-@@ -534,7 +539,7 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
+@@ -534,6 +542,7 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
                    .command_id(IDC_DUPLICATE_TARGET_TAB)
                    .is_alternate()
                    .key_equivalent(@"", NSEventModifierFlagOption),
--              Item(IDS_MUTE_SITE_MAC)
-+              Item(IDS_MUTE_TAB_MAC).command_id(IDC_TOGGLE_TAB_MUTE), Item(IDS_MUTE_SITE_MAC)
++Item(IDS_MUTE_TAB_MAC).command_id(IDC_TOGGLE_TAB_MUTE),
+               Item(IDS_MUTE_SITE_MAC)
                    .command_id(IDC_WINDOW_MUTE_SITE),
                Item(IDS_MUTE_TARGET_SITE_MAC)
-                   .command_id(IDC_MUTE_TARGET_SITE)
-@@ -552,7 +557,7 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
+@@ -552,6 +561,7 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
                    .command_id(IDC_GROUP_TARGET_TAB)
                    .is_alternate()
                    .key_equivalent(@"", NSEventModifierFlagOption),
--              Item(IDS_TAB_CXMENU_CLOSEOTHERTABS)
-+              Item(IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS).command_id(IDC_CLOSE_DUPLICATE_TABS), Item(IDS_TAB_CXMENU_CLOSEOTHERTABS)
++Item(IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS).command_id(IDC_CLOSE_DUPLICATE_TABS),
+               Item(IDS_TAB_CXMENU_CLOSEOTHERTABS)
                    .command_id(IDC_WINDOW_CLOSE_OTHER_TABS),
                Item(is_rtl ? IDS_TAB_CXMENU_CLOSETABSTOLEFT
-                           : IDS_TAB_CXMENU_CLOSETABSTORIGHT)
-@@ -596,7 +601,7 @@ NSMenuItem* BuildHelpMenu(NSApplication* nsapp,
+@@ -596,6 +606,7 @@ NSMenuItem* BuildHelpMenu(NSApplication* nsapp,
                          .command_id(IDC_REPORT_UNSAFE_SITE));
    }
  #endif
--  items.push_back(Item(IDS_HELP_MAC)
-+  items.push_back(Item(IDS_REPORT_BROKEN_SITE_MAC).command_id(IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER)); items.push_back(Item(IDS_HELP_MAC)
++items.push_back(Item(IDS_REPORT_BROKEN_SITE_MAC).command_id(IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER));
+   items.push_back(Item(IDS_HELP_MAC)
                        .string_format_1(product_name)
                        .command_id(IDC_HELP_PAGE_VIA_MENU));
-   NSMenuItem* item =
