@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/managed_ui.cc b/chrome/browser/ui/managed_ui.cc
+index 386b52e8665da2b53522d995fe82d2cf9b92612b..10f8d7712bb2408f9b6439cbf9978cf88d9c610e 100644
+--- a/chrome/browser/ui/managed_ui.cc
++++ b/chrome/browser/ui/managed_ui.cc
+@@ -106,6 +106,7 @@ ManagementStringType GetManagementStringType(Profile* profile) {
+ }  // namespace
+ 
+ bool ShouldDisplayManagedUi(Profile* profile) {
++  if (BraveShouldHideManagedUi(profile)) return false;
+ #if BUILDFLAG(IS_CHROMEOS)
+   // Don't show the UI in demo mode.
+   if (ash::demo_mode::IsDeviceInDemoMode()) {
