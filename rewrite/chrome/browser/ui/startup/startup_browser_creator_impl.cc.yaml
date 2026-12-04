@@ -26,3 +26,13 @@ substitutions:
     preempt_function_impl:
       function_name: StartupBrowserCreatorImpl::MaybeShowNonMilestoneUpdateToast
       code: if ((true)) return;
+
+  - description: |-
+      Use BraveStartupTabProviderImpl to compute the startup tabs.
+
+      BraveStartupTabProviderImpl comes from
+      brave/browser/ui/startup/brave_startup_tab_provider_impl.h, which the
+      chromium_src shadow includes before the upstream file.
+    rename_class:
+      class_name: StartupTabProviderImpl
+      rename: BraveStartupTabProviderImpl

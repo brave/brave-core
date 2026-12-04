@@ -1,8 +1,46 @@
 diff --git a/chrome/browser/ui/startup/infobar_utils.cc b/chrome/browser/ui/startup/infobar_utils.cc
-index 94d977bdfcc44454f27542ac3cd8d7f72055d7da..e5593367c4b6f043e26af6cad8935ba075d3dfef 100644
+index 94d977bdfcc44454f27542ac3cd8d7f72055d7da..744e748fc609a7e8938fe0db971dd59ce56bba55 100644
 --- a/chrome/browser/ui/startup/infobar_utils.cc
 +++ b/chrome/browser/ui/startup/infobar_utils.cc
-@@ -218,7 +218,7 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+@@ -132,9 +132,11 @@ void MaybeShowOSCryptAsyncAvailabilityInfoBar(BrowserWindowInterface* browser) {
+         if (!web_contents) {
+           return;
+         }
+-        if (infobars::IsInfoBarMigrated(
++        if ((infobars::IsInfoBarMigrated(
+                 infobars::InfoBarDelegate::
+-                    OSCRYPTASYNC_AVAILABILITY_INFOBAR_DELEGATE)) {
++                    OSCRYPTASYNC_AVAILABILITY_INFOBAR_DELEGATE) && !IsBraveLegacyStartupInfoBar(
++                infobars::InfoBarDelegate::
++                    OSCRYPTASYNC_AVAILABILITY_INFOBAR_DELEGATE))) {
+           auto* browser_infobar_manager =
+               infobars::BrowserInfoBarManager::From(g_browser_process);
+           tabs::TabInterface* tab =
+@@ -181,8 +183,9 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+   if (show_bad_flags_security_warnings) {
+ #if BUILDFLAG(CHROME_FOR_TESTING)
+     if (!IsGpuTest()) {
+-      if (infobars::IsInfoBarMigrated(
+-              infobars::InfoBarDelegate::CHROME_FOR_TESTING_INFOBAR_DELEGATE)) {
++      if ((infobars::IsInfoBarMigrated(
++              infobars::InfoBarDelegate::CHROME_FOR_TESTING_INFOBAR_DELEGATE) && !IsBraveLegacyStartupInfoBar(
++              infobars::InfoBarDelegate::CHROME_FOR_TESTING_INFOBAR_DELEGATE))) {
+         auto* browser_infobar_manager =
+             infobars::BrowserInfoBarManager::From(g_browser_process);
+         if (browser_infobar_manager) {
+@@ -196,8 +199,9 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+ #endif
+ 
+     if (IsAutomationEnabled()) {
+-      if (infobars::IsInfoBarMigrated(
+-              infobars::InfoBarDelegate::AUTOMATION_INFOBAR_DELEGATE)) {
++      if ((infobars::IsInfoBarMigrated(
++              infobars::InfoBarDelegate::AUTOMATION_INFOBAR_DELEGATE) && !IsBraveLegacyStartupInfoBar(
++              infobars::InfoBarDelegate::AUTOMATION_INFOBAR_DELEGATE))) {
+         infobars::BrowserInfoBarManager::From(g_browser_process)
+             ->ShowGlobally(
+                 infobars::InfoBarDelegate::AUTOMATION_INFOBAR_DELEGATE);
+@@ -218,7 +222,7 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
        !is_web_app && HasPendingUncleanExit(browser->GetProfile());
    base::UmaHistogramBoolean("Startup.CrashBubbleShown", should_display_bubble);
    if (should_display_bubble) {
@@ -10,4 +48,46 @@ index 94d977bdfcc44454f27542ac3cd8d7f72055d7da..e5593367c4b6f043e26af6cad8935ba0
 +    ShowSessionCrashedBubbleIfNotOffTheRecordProfileBrave(
          browser,
          /*skip_tab_checking=*/false);
+   }
+@@ -254,8 +258,9 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+       infobars::ContentInfoBarManager::FromWebContents(web_contents);
+ 
+   if (!google_apis::HasAPIKeyConfigured()) {
+-    if (infobars::IsInfoBarMigrated(
+-            infobars::InfoBarDelegate::GOOGLE_API_KEYS_INFOBAR_DELEGATE)) {
++    if ((infobars::IsInfoBarMigrated(
++            infobars::InfoBarDelegate::GOOGLE_API_KEYS_INFOBAR_DELEGATE) && !IsBraveLegacyStartupInfoBar(
++            infobars::InfoBarDelegate::GOOGLE_API_KEYS_INFOBAR_DELEGATE))) {
+       if (auto* manager =
+               infobars::BrowserInfoBarManager::From(g_browser_process)) {
+         manager->Show(
+@@ -263,7 +268,7 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+             infobars::InfoBarDelegate::GOOGLE_API_KEYS_INFOBAR_DELEGATE);
+       }
+     } else {
+-      GoogleApiKeysInfoBarDelegate::Create(infobar_manager);
++      BraveGoogleKeysInfoBarDelegate::Create(infobar_manager);
+     }
+   }
+ 
+@@ -271,8 +276,9 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+     PrefService* local_state = g_browser_process->local_state();
+     if (!local_state ||
+         !local_state->GetBoolean(prefs::kSuppressUnsupportedOSWarning)) {
+-      if (infobars::IsInfoBarMigrated(
+-              infobars::InfoBarDelegate::OBSOLETE_SYSTEM_INFOBAR_DELEGATE)) {
++      if ((infobars::IsInfoBarMigrated(
++              infobars::InfoBarDelegate::OBSOLETE_SYSTEM_INFOBAR_DELEGATE) && !IsBraveLegacyStartupInfoBar(
++              infobars::InfoBarDelegate::OBSOLETE_SYSTEM_INFOBAR_DELEGATE))) {
+         if (auto* manager =
+                 infobars::BrowserInfoBarManager::From(g_browser_process)) {
+           manager->Show(
+@@ -280,7 +286,7 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+               infobars::InfoBarDelegate::OBSOLETE_SYSTEM_INFOBAR_DELEGATE);
+         }
+       } else {
+-        ObsoleteSystemInfoBarDelegate::Create(infobar_manager);
++        PlatformObsoleteSystemInfoBarDelegate::Create(infobar_manager);
+       }
+     }
    }
