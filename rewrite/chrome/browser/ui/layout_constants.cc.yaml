@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Let Brave override layout insets before the upstream switch runs.
+
+      GetBraveLayoutInsets() lives in the chromium_src shadow, above the
+      re-included upstream file, and returns nullopt for insets Brave does not
+      handle. GetLayoutConstant() is intentionally not handled here: the shadow
+      still renames it, because upstream's own calls to it must keep returning
+      upstream values.
+    preempt_function_impl:
+      function_name: GetLayoutInsets
+      code: |-
+        if (const std::optional<gfx::Insets> brave_insets =
+                GetBraveLayoutInsets(inset)) {
+          return brave_insets.value();
+        }
