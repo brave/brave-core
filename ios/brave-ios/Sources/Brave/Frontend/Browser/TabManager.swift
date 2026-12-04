@@ -347,7 +347,7 @@ class TabManager: NSObject {
         tabId: $0.id,
         interactionState: $0.sessionData ?? Data(),
         title: $0.title ?? "",
-        url: $0.visibleURL ?? TabManager.ntpInteralURL
+        url: $0.committedOrRestoredURL ?? TabManager.ntpInteralURL
       )
     })
 
@@ -759,7 +759,10 @@ class TabManager: NSObject {
       synchronously: synchronously,
       tabs: tabs.compactMap({
         if let sessionData = $0.sessionData {
-          return ($0.id, sessionData, $0.title ?? "", $0.visibleURL ?? TabManager.ntpInteralURL)
+          return (
+            $0.id, sessionData, $0.title ?? "",
+            $0.committedOrRestoredURL ?? TabManager.ntpInteralURL
+          )
         }
         return nil
       })
@@ -776,7 +779,7 @@ class TabManager: NSObject {
       tabId: tab.id,
       interactionState: tab.sessionData ?? Data(),
       title: tab.title ?? "",
-      url: tab.visibleURL ?? TabManager.ntpInteralURL
+      url: tab.committedOrRestoredURL ?? TabManager.ntpInteralURL
     )
     if saveOrder {
       saveTabOrder()
