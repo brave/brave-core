@@ -24,6 +24,8 @@ class BraveTorHandler : public settings::SettingsPageUIHandler {
   ~BraveTorHandler() override;
 
  private:
+  friend class BraveTorHandlerUnitTest;
+
   // SettingsPageUIHandler overrides:
   void RegisterMessages() override;
   void OnJavascriptAllowed() override {}
@@ -37,6 +39,9 @@ class BraveTorHandler : public settings::SettingsPageUIHandler {
   void SendResultToJavascript(bool reset_request,
                               const base::Value& callback_id,
                               const base::Value& response);
+
+  void GetCustomProxy(const base::ListValue& args);
+  void SetCustomProxy(const base::ListValue& args);
 
   void SetTorEnabled(const base::ListValue& args);
   void IsTorEnabled(const base::ListValue& args);
