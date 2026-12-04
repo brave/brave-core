@@ -321,7 +321,7 @@ class ChromiumTabState: TabState, TabStateImpl {
     virtualURL ?? webView?.visibleURL
   }
   var lastCommittedURL: URL? {
-    webView?.lastCommittedURL
+    webView?.lastCommittedURL ?? virtualURL
   }
   var previousCommittedURL: URL?
   var contentsMimeType: String? {

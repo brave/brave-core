@@ -99,9 +99,6 @@ class TabBrowserData: NSObject, TabObserver {
 
   var lastTitle: String?
 
-  /// The URL a zombie tab was created with, until its web view commits a navigation
-  var restoredURL: URL?
-
   /// Whether or not an HTTP authentication prompt is being presented for an origin other than the
   /// one currently visible
   var isDisplayingCrossOriginBasicAuthPrompt = false
