@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java b/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java
+index 36402ce66dc23a5b9e41739ae8deb7526f45a2bc..cf73d903c24e77d30ccb3d6088777672f1ac9718 100644
+--- a/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java
++++ b/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java
+@@ -21,6 +21,7 @@ import org.chromium.chrome.browser.actor.ui.ActorUiTabController;
+ import org.chromium.chrome.browser.content.ContentUtils;
+ import org.chromium.chrome.browser.content.WebContentsFactory;
+ import org.chromium.chrome.browser.desktop_site.DesktopSiteUtils;
++import org.chromium.chrome.browser.ephemeral_storage.EphemeralTabHelpersBridge;
+ import org.chromium.chrome.browser.feature_engagement.TrackerFactory;
+ import org.chromium.chrome.browser.profiles.Profile;
+ import org.chromium.chrome.browser.profiles.ProfileManager;
+@@ -313,6 +314,7 @@ public class EphemeralTabCoordinator implements View.OnLayoutChangeListener {
+                         shouldUseDesktopUserAgent,
+                         /* reloadOnChange= */ false,
+                         /* skipOnInitialNavigation= */ false);
++        EphemeralTabHelpersBridge.attachPrivacySensitiveTabHelpers(mWebContents);
+     }
+ 
+     /** Destroys the ephemeral tab coordinator and tears down any open sheet. */
