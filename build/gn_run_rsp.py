@@ -15,9 +15,65 @@ Example response file:
 """
 
 import os
+import re
 import subprocess
 import shlex
 import sys
+import time
+
+# On Windows, a third-party process (indexer, filesystem minifilter, EDR, etc.)
+# may briefly open a freshly created file or directory without
+# FILE_SHARE_DELETE. Tools like rustc then fail to remove their temporary
+# directories with ERROR_SHARING_VIOLATION, e.g.:
+#   error: failed to build archive at `...rlib`: failed to remove temporary
+#   directory: The process cannot access the file because it is being used by
+#   another process. (os error 32) at path "...\.tmpI4gjQx.temp-archive"
+# Such failures are transient, so the command is retried when it happens.
+_SHARING_VIOLATION_RE = re.compile(rb'\(os error 32\)')
+_MAX_ATTEMPTS = 3
+_RETRY_DELAY_SECONDS = 5
+
+
+def _run(args, env):
+    """Runs the command, forwarding its output, and returns the exit code."""
+    if sys.platform != 'win32':
+        return subprocess.call(args, env=env)
+
+    for attempt in range(1, _MAX_ATTEMPTS + 1):
+        result = subprocess.run(
+            args,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+        sys.stdout.buffer.write(result.stdout)
+        sys.stdout.flush()
+        sys.stderr.buffer.write(result.stderr)
+        sys.stderr.flush()
+
+        if result.returncode == 0 or not _SHARING_VIOLATION_RE.search(
+            result.stdout + result.stderr
+        ):
+            break
+        if attempt < _MAX_ATTEMPTS:
+            print(
+                f'gn_run_rsp.py: sharing violation (os error 32) detected, '
+                f'retrying in {_RETRY_DELAY_SECONDS}s '
+                f'(attempt {attempt + 1}/{_MAX_ATTEMPTS})',
+                file=sys.stderr,
+                flush=True,
+            )
+            time.sleep(_RETRY_DELAY_SECONDS)
+        else:
+            print(
+                f'gn_run_rsp.py: sharing violation (os error 32) persisted '
+                f'after {_MAX_ATTEMPTS} attempts, giving up',
+                file=sys.stderr,
+                flush=True,
+            )
+
+    return result.returncode
 
 
 # Paths prefixed with abs@ will be converted to absolute paths.
@@ -77,7 +133,7 @@ def main():
     env = os.environ.copy()
     env.update(env_vars)
 
-    ret = subprocess.call(args, env=env)
+    ret = _run(args, env)
     if ret != 0:
         if ret <= -100:
             # Windows error codes such as 0xC0000005 and 0xC0000409 are much

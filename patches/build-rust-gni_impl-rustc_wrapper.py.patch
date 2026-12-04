@@ -1,0 +1,12 @@
+diff --git a/build/rust/gni_impl/rustc_wrapper.py b/build/rust/gni_impl/rustc_wrapper.py
+index b20c9fb185efd96a33bb4a23d69bb1c89e5de8eb..9fefe5eac4e2b08c566849bbd7ee7385c3a667bd 100755
+--- a/build/rust/gni_impl/rustc_wrapper.py
++++ b/build/rust/gni_impl/rustc_wrapper.py
+@@ -464,5 +464,7 @@ def main():
+             output.write("\n".join(final_depfile_lines).encode("utf-8"))
+ 
+ 
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
+ if __name__ == '__main__':
+     sys.exit(main())

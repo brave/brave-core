@@ -184,6 +184,7 @@ def __adjust_handlers(ctx, step_config, handlers):
                 "blink",
                 "grit",
                 "mojo",
+                "rust",
                 "webui",
         )):
             __set_rule_timeout(rule, "15m")
