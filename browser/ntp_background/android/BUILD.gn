@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/brave_ads/buildflags/buildflags.gni")
+
 assert(is_android)
 
 source_set("android") {
@@ -16,12 +18,27 @@ source_set("android") {
     "//brave/browser:browser_process",
     "//brave/browser/ntp_background",
     "//brave/build/android:jni_headers",
+    "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_ads/core/mojom",
     "//brave/components/brave_referrals/browser",
+    "//brave/components/brave_rewards/core",
+    "//brave/components/brave_rewards/core/buildflags",
     "//brave/components/brave_stats/browser",
     "//brave/components/ntp_background_images/browser",
+    "//brave/components/ntp_background_images/browser/mojom",
+    "//brave/components/ntp_background_images/common",
+    "//chrome/browser/history",
     "//chrome/browser/profiles:profile",
+    "//components/history/core/browser",
     "//components/keyed_service/content",
+    "//components/keyed_service/core",
+    "//components/prefs",
     "//content/public/browser",
+    "//third_party/jni_zero",
+    "//url",
   ]
+
+  if (enable_brave_ads) {
+    deps += [ "//brave/components/brave_ads/core/public:headers" ]
+  }
 }

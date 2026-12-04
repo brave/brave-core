@@ -18,22 +18,46 @@
 #include "base/android/jni_string.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "base/no_destructor.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/values.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/ntp_background/view_counter_service_factory.h"
+#include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 #include "brave/components/brave_referrals/browser/brave_referrals_service.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_stats/browser/brave_stats_updater_util.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_data.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/ntp_sponsored_content_data.h"
+#include "brave/components/ntp_background_images/browser/sponsored_content/site/sponsored_sites_provider.h"
 #include "brave/components/ntp_background_images/browser/url_constants.h"
 #include "brave/components/ntp_background_images/browser/view_counter_service.h"
-#include "chrome/android/chrome_jni_headers/NTPBackgroundImagesBridge_jni.h"
+#include "brave/components/ntp_background_images/common/pref_names.h"
+#include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
+#include "components/history/core/browser/history_service.h"
 #include "components/keyed_service/content/browser_context_dependency_manager.h"
+#include "components/keyed_service/core/service_access_type.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_thread.h"
+#include "third_party/jni_zero/default_conversions.h"
+#include "url/android/gurl_android.h"
+#include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
+
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+#include "brave/components/brave_rewards/core/pref_names.h"
+#endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
+
+// Must come after all headers that specialize FromJniType() / ToJniType().
+#include "chrome/android/chrome_jni_headers/NTPBackgroundImagesBridge_jni.h"
 
 using base::android::AttachCurrentThread;
 using base::android::ConvertUTF8ToJavaString;
@@ -47,7 +71,9 @@ namespace ntp_background_images {
 NTPBackgroundImagesBridgeFactory::NTPBackgroundImagesBridgeFactory()
     : BrowserContextKeyedServiceFactory(
           "NTPBackgroundImagesBridge",
-          BrowserContextDependencyManager::GetInstance()) {}
+          BrowserContextDependencyManager::GetInstance()) {
+  DependsOn(HistoryServiceFactory::GetInstance());
+}
 NTPBackgroundImagesBridgeFactory::~NTPBackgroundImagesBridgeFactory() {}
 
 // static
@@ -78,6 +104,41 @@ bool NTPBackgroundImagesBridgeFactory::ServiceIsCreatedWithBrowserContext()
 
 }  // namespace ntp_background_images
 
+namespace {
+
+void GetSponsoredSitesCallback(
+    base::android::ScopedJavaGlobalRef<jobject> callback,
+    std::vector<ntp_background_images::mojom::SponsoredSitePtr>
+        sponsored_sites) {
+  DCHECK_CURRENTLY_ON(BrowserThread::UI);
+  JNIEnv* env = AttachCurrentThread();
+
+  base::android::ScopedJavaLocalRef<jobject> java_sponsored_sites =
+      Java_NTPBackgroundImagesBridge_createSponsoredSiteList(env);
+  ntp_background_images::NTPBackgroundImagesService* const
+      background_images_service =
+          g_brave_browser_process->ntp_background_images_service();
+  if (background_images_service) {
+    for (const auto& sponsored_site : sponsored_sites) {
+      std::optional<base::FilePath> image_file_path =
+          background_images_service->MaybeGetSponsoredSiteImageFilePath(
+              *sponsored_site);
+      if (!image_file_path) {
+        continue;
+      }
+
+      Java_NTPBackgroundImagesBridge_addSponsoredSite(
+          env, java_sponsored_sites, sponsored_site->title,
+          sponsored_site->ad_disclosure, GURL(sponsored_site->target_url),
+          image_file_path->value(), sponsored_site->has_genuine_visit);
+    }
+  }
+
+  base::android::RunObjectCallbackAndroid(callback, java_sponsored_sites);
+}
+
+}  // namespace
+
 NTPBackgroundImagesBridge::NTPBackgroundImagesBridge(Profile* profile)
     : profile_(profile),
       view_counter_service_(
@@ -91,19 +152,61 @@ NTPBackgroundImagesBridge::NTPBackgroundImagesBridge(Profile* profile)
     ntp_background_images_service_observation_.Observe(
         g_brave_browser_process->ntp_background_images_service());
   }
+
+  history::HistoryService* const history_service =
+      HistoryServiceFactory::GetForProfile(profile_,
+                                           ServiceAccessType::EXPLICIT_ACCESS);
+  if (!history_service) {
+    return;
+  }
+
+  sponsored_sites_provider_ =
+      std::make_unique<ntp_background_images::SponsoredSitesProvider>(
+          *profile_->GetPrefs(),
+          g_brave_browser_process->ntp_background_images_service(),
+          *history_service);
+  const base::RepeatingClosure sponsored_sites_updated_callback =
+      base::BindRepeating(
+          &NTPBackgroundImagesBridge::SponsoredSitesUpdatedCallback,
+          weak_ptr_factory_.GetWeakPtr());
+  sponsored_sites_provider_->SetSitesUpdatedCallback(
+      sponsored_sites_updated_callback);
+
+  pref_change_registrar_.Init(profile_->GetPrefs());
+  pref_change_registrar_.Add(
+      ntp_background_images::prefs::kNewTabPageShowBackgroundImage,
+      sponsored_sites_updated_callback);
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+  pref_change_registrar_.Add(brave_ads::prefs::kSponsoredEnabled,
+                             sponsored_sites_updated_callback);
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+  pref_change_registrar_.Add(brave_rewards::prefs::kExternalWalletType,
+                             sponsored_sites_updated_callback);
+#endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
 }
 
 NTPBackgroundImagesBridge::~NTPBackgroundImagesBridge() {
   Java_NTPBackgroundImagesBridge_destroy(AttachCurrentThread(), java_object_);
 }
 
+void NTPBackgroundImagesBridge::Shutdown() {
+  pref_change_registrar_.RemoveAll();
+  sponsored_sites_provider_.reset();
+  ntp_background_images_service_observation_.Reset();
+}
+
 static base::android::ScopedJavaLocalRef<jobject>
 JNI_NTPBackgroundImagesBridge_GetInstance(JNIEnv* env,
                                           const JavaRef<jobject>& j_profile) {
   auto* profile = Profile::FromJavaObject(j_profile);
-  return ntp_background_images::NTPBackgroundImagesBridgeFactory::GetInstance()
-      ->GetForProfile(profile)
-      ->GetJavaObject();
+  NTPBackgroundImagesBridge* const bridge =
+      ntp_background_images::NTPBackgroundImagesBridgeFactory::GetInstance()
+          ->GetForProfile(profile);
+  if (!bridge) {
+    return nullptr;
+  }
+  return bridge->GetJavaObject();
 }
 
 base::android::ScopedJavaLocalRef<jobject>
@@ -246,6 +349,31 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaperCallback(
       is_background ? CreateWallpaper(*data)
                     : CreateNewTabTakeoverWallpaper(*data);
   base::android::RunObjectCallbackAndroid(callback, wallpaper);
+}
+
+void NTPBackgroundImagesBridge::GetSponsoredSites(
+    JNIEnv* env,
+    const JavaRef<jobject>& obj,
+    const JavaRef<jobject>& jcallback) {
+  DCHECK_CURRENTLY_ON(BrowserThread::UI);
+  base::android::ScopedJavaGlobalRef<jobject> callback(jcallback);
+  if (!sponsored_sites_provider_) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(
+            &GetSponsoredSitesCallback, std::move(callback),
+            std::vector<ntp_background_images::mojom::SponsoredSitePtr>()));
+    return;
+  }
+
+  sponsored_sites_provider_->GetSites(
+      base::BindOnce(&GetSponsoredSitesCallback, std::move(callback)));
+}
+
+void NTPBackgroundImagesBridge::SponsoredSitesUpdatedCallback() {
+  DCHECK_CURRENTLY_ON(BrowserThread::UI);
+  Java_NTPBackgroundImagesBridge_onSponsoredSitesUpdated(AttachCurrentThread(),
+                                                         java_object_);
 }
 
 void NTPBackgroundImagesBridge::OnBackgroundImagesDataDidUpdate(
