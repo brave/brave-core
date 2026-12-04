@@ -1352,36 +1352,9 @@ bool AIChatDatabase::AddConversationEntry(
     }
   }
 
-  if (entry->uploaded_files.has_value()) {
-    for (size_t i = 0; i < entry->uploaded_files->size(); ++i) {
-      const mojom::UploadedFilePtr& uploaded_file =
-          entry->uploaded_files->at(i);
-      sql::Statement uploaded_file_statement(GetDB().GetCachedStatement(
-          SQL_FROM_HERE,
-          "INSERT INTO conversation_entry_uploaded_files"
-          "(file_order, filename, filesize, data, type,"
-          " extracted_text, conversation_entry_uuid)"
-          " VALUES(?, ?, ?, ?, ?, ?, ?)"));
-      CHECK(uploaded_file_statement.is_valid());
-      uploaded_file_statement.BindInt(0, static_cast<int>(i));
-      if (!BindAndEncryptString(uploaded_file_statement, 1,
-                                uploaded_file->filename)) {
-        return false;
-      }
-      uploaded_file_statement.BindInt64(2, uploaded_file->filesize);
-      if (!BindAndEncryptString(
-              uploaded_file_statement, 3,
-              base::as_string_view(base::span(uploaded_file->data)))) {
-        return false;
-      }
-      uploaded_file_statement.BindInt(4, static_cast<int>(uploaded_file->type));
-      BindAndEncryptOptionalString(uploaded_file_statement, 5,
-                                   uploaded_file->extracted_text);
-      uploaded_file_statement.BindString(6, entry->uuid.value());
-      if (!uploaded_file_statement.Run()) {
-        return false;
-      }
-    }
+  if (entry->uploaded_files.has_value() &&
+      !AddUploadedFiles(entry->uuid.value(), *entry->uploaded_files)) {
+    return false;
   }
 
   if (!transaction.Commit()) {
@@ -1390,6 +1363,70 @@ bool AIChatDatabase::AddConversationEntry(
     return false;
   }
 
+  return true;
+}
+
+bool AIChatDatabase::UpdateUploadedFiles(
+    std::string_view entry_uuid,
+    std::vector<mojom::UploadedFilePtr> uploaded_files) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  DVLOG(4) << __func__ << " for entry_uuid " << entry_uuid;
+  if (!LazyInit()) {
+    return false;
+  }
+
+  sql::Transaction transaction(&GetDB());
+  if (!transaction.Begin()) {
+    DVLOG(0) << "Transaction cannot begin";
+    return false;
+  }
+
+  static constexpr char kDeleteUploadedFilesQuery[] =
+      "DELETE FROM conversation_entry_uploaded_files"
+      " WHERE conversation_entry_uuid=?";
+  sql::Statement delete_statement(
+      GetDB().GetCachedStatement(SQL_FROM_HERE, kDeleteUploadedFilesQuery));
+  CHECK(delete_statement.is_valid());
+  delete_statement.BindString(0, entry_uuid);
+  if (!delete_statement.Run() ||
+      !AddUploadedFiles(entry_uuid, uploaded_files)) {
+    return false;
+  }
+
+  return transaction.Commit();
+}
+
+bool AIChatDatabase::AddUploadedFiles(
+    std::string_view entry_uuid,
+    base::span<const mojom::UploadedFilePtr> uploaded_files) {
+  for (size_t i = 0; i < uploaded_files.size(); ++i) {
+    const mojom::UploadedFilePtr& uploaded_file = uploaded_files[i];
+    sql::Statement uploaded_file_statement(GetDB().GetCachedStatement(
+        SQL_FROM_HERE,
+        "INSERT INTO conversation_entry_uploaded_files"
+        "(file_order, filename, filesize, data, type,"
+        " extracted_text, conversation_entry_uuid)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?)"));
+    CHECK(uploaded_file_statement.is_valid());
+    uploaded_file_statement.BindInt(0, static_cast<int>(i));
+    if (!BindAndEncryptString(uploaded_file_statement, 1,
+                              uploaded_file->filename)) {
+      return false;
+    }
+    uploaded_file_statement.BindInt64(2, uploaded_file->filesize);
+    if (!BindAndEncryptString(
+            uploaded_file_statement, 3,
+            base::as_string_view(base::span(uploaded_file->data)))) {
+      return false;
+    }
+    uploaded_file_statement.BindInt(4, static_cast<int>(uploaded_file->type));
+    BindAndEncryptOptionalString(uploaded_file_statement, 5,
+                                 uploaded_file->extracted_text);
+    uploaded_file_statement.BindString(6, entry_uuid);
+    if (!uploaded_file_statement.Run()) {
+      return false;
+    }
+  }
   return true;
 }
 

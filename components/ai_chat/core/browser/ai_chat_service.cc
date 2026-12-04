@@ -55,6 +55,7 @@
 #include "components/sync/model/client_tag_based_data_type_processor.h"
 #include "components/sync/model/data_type_controller_delegate.h"
 #include "components/sync/model/proxy_data_type_controller_delegate.h"
+#include "mojo/public/cpp/bindings/clone_traits.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/struct_ptr.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -1535,6 +1536,28 @@ void AIChatService::OnToolUseEventOutput(ConversationHandler* handler,
                              sync_backend_, handler->get_conversation_uuid(),
                              entry_uuid));
     }
+  }
+}
+
+void AIChatService::OnConversationEntryUploadedFilesChanged(
+    ConversationHandler* handler,
+    const mojom::ConversationTurn& entry) {
+  CHECK(entry.uuid.has_value());
+  if (!ai_chat_db_ || handler->GetIsTemporary()) {
+    return;
+  }
+  ai_chat_db_
+      .AsyncCall(base::IgnoreResult(&AIChatDatabase::UpdateUploadedFiles))
+      .WithArgs(*entry.uuid, entry.uploaded_files
+                                 ? mojo::Clone(*entry.uploaded_files)
+                                 : std::vector<mojom::UploadedFilePtr>());
+  if (sync_backend_) {
+    CHECK_DEREF(db_task_runner_)
+        .PostTask(
+            FROM_HERE,
+            base::BindOnce(&AIChatSyncBackend::OnConversationEntryModified,
+                           sync_backend_, handler->get_conversation_uuid(),
+                           *entry.uuid));
   }
 }
 
