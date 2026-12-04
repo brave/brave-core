@@ -85,13 +85,14 @@ int TopViewportWidth(const LocalDOMWindow* window) {
   // outermost main frame size replicated from the parent via viewport
   // intersection.  However, it's asynchronously filled in so we may not always
   // have the value available even after the frame's first script runs (for e.g.
-  // during cold starts). In that case fall back to the frame's own innerWidth.
+  // during cold starts). In that case fall back to the unfarbled Chromium
+  // outerWidth.
   if (LocalFrame* frame = window->GetFrame()) {
     const gfx::Size outermost = frame->GetOutermostMainFrameSize();
     if (!outermost.IsEmpty()) {
       return CssPixelsFromOutermostLayoutSize(frame, outermost.width());
     }
-    return window->innerWidth();
+    return window->outerWidth_ChromiumImpl();
   }
   return 0;
 }
@@ -106,7 +107,7 @@ int TopViewportHeight(const LocalDOMWindow* window) {
     if (!outermost.IsEmpty()) {
       return CssPixelsFromOutermostLayoutSize(frame, outermost.height());
     }
-    return window->innerHeight();
+    return window->outerHeight_ChromiumImpl();
   }
   return 0;
 }

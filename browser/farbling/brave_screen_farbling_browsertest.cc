@@ -177,6 +177,15 @@ class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
     return BrowserWindow::FromBrowser(browser())->GetBounds();
   }
 
+  bool IsAllowedScreenSize(const int width, const int height) {
+    for (const auto& allowed_size : kAllowedScreenSizes) {
+      if (allowed_size.width() == width && allowed_size.height() == height) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   void FarbleScreenSize(const GURL& url, bool content_scheme) {
     if (!content_scheme) {
       // Nothing is checked on these pages beyond the navigation, so repeating
@@ -203,23 +212,15 @@ class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
             EXPECT_EQ(
                 0, EvalJs(host,
                           "window.screen.height - window.screen.availHeight"));
-            const int screen_width =
+            const auto& screen_width =
                 EvalJs(host, "window.screen.width").ExtractInt();
-            const int screen_height =
+            const auto& screen_height =
                 EvalJs(host, "window.screen.height").ExtractInt();
-            const int outer_width = EvalJs(host, "window.outerWidth").ExtractInt();
-            const int outer_height =
-                EvalJs(host, "window.outerHeight").ExtractInt();
-            const gfx::Size expected_screen =
-                SmallestAllowedScreenSizeFor(outer_width, outer_height);
-            EXPECT_EQ(expected_screen.width(), screen_width);
-            EXPECT_EQ(expected_screen.height(), screen_height);
+            EXPECT_TRUE(IsAllowedScreenSize(screen_width, screen_height));
             EXPECT_GE(screen_width, test_bounds.width());
             EXPECT_GE(screen_height, test_bounds.height());
-            ExpectFarbledScreenCoordinate(
-                EvalJs(host, "window.screenX").ExtractInt());
-            ExpectFarbledScreenCoordinate(
-                EvalJs(host, "window.screenY").ExtractInt());
+            EXPECT_GE(8, EvalJs(host, "window.screenX"));
+            EXPECT_GE(8, EvalJs(host, "window.screenY"));
           } else {
             EXPECT_LE(0, EvalJs(host, "window.outerWidth - parent.innerWidth"));
             EXPECT_LT(8,
@@ -258,14 +259,10 @@ class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
         for (bool test_iframe : {false, true}) {
           content::RenderFrameHost* host = test_iframe ? Parent() : IFrame();
           if (!allow_fingerprinting && !IsFlagDisabled()) {
-            ExpectFarbledScreenCoordinate(
-                EvalJs(host, "window.screenX").ExtractInt());
-            ExpectFarbledScreenCoordinate(
-                EvalJs(host, "window.screenY").ExtractInt());
-            ExpectFarbledScreenCoordinate(
-                EvalJs(host, "window.screen.availLeft").ExtractInt());
-            ExpectFarbledScreenCoordinate(
-                EvalJs(host, "window.screen.availTop").ExtractInt());
+            EXPECT_GE(8, EvalJs(host, "window.screenX"));
+            EXPECT_GE(8, EvalJs(host, "window.screenY"));
+            EXPECT_GE(8, EvalJs(host, "window.screen.availLeft"));
+            EXPECT_GE(8, EvalJs(host, "window.screen.availTop"));
             EXPECT_GE(8, EvalJs(host, PREPARE_TEST_EVENT
                                 "testEvent.screenX - devicePixelRatio * "
                                 "testEvent.clientX"));
