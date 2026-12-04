@@ -4,9 +4,13 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "base/command_line.h"
+#include "base/feature_list.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "base/path_service.h"
 #include "base/run_loop.h"
 #include "base/strings/string_util.h"
@@ -17,6 +21,8 @@
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/browser/web_contents.h"
@@ -150,8 +156,11 @@ class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
 
   // Shares `input_url` from the active page and asserts the URL the platform
   // share operation ultimately received equals `expected_url`.
-  void ShareAndExpectForwardedURL(const std::string& input_url,
-                                  const std::string& expected_url) {
+  void ShareAndExpectForwardedURL(
+      const std::string& input_url,
+      const std::string& expected_url,
+      const base::Location& location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     last_shared_url_.clear();
     auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
     const std::string script =

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/webshare/share_service_impl.cc b/chrome/browser/webshare/share_service_impl.cc
-index c23c883bab88c2d59bfc5fb531d924dbac51f8d1..b432b6af5ae9de28de301baf893342c297431f64 100644
+index c23c883bab88c2d59bfc5fb531d924dbac51f8d1..8504945d8b899e1e2054a765279b2044c531a17c 100644
 --- a/chrome/browser/webshare/share_service_impl.cc
 +++ b/chrome/browser/webshare/share_service_impl.cc
 @@ -201,6 +201,8 @@ void ShareServiceImpl::Share(const std::string& title,
@@ -7,7 +7,7 @@ index c23c883bab88c2d59bfc5fb531d924dbac51f8d1..b432b6af5ae9de28de301baf893342c2
                               std::vector<blink::mojom::SharedFilePtr> files,
                               ShareCallback callback) {
 +  const GURL sanitized_share_url =
-+      MaybeSanitizeShareURL(render_frame_host(), share_url);
++      BraveMaybeSanitizeShareURL(render_frame_host(), share_url);
    UMA_HISTOGRAM_ENUMERATION(kWebShareApiCountMetric, WebShareMethod::kShare);
  
    if (!render_frame_host().IsActive()) {
