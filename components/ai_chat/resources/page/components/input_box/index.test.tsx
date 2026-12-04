@@ -17,6 +17,7 @@ import {
   UploadedFileType,
   TaskState,
   ConversationCapability,
+  type Model,
 } from '../../../common/mojom'
 import { MockContext } from '../../state/mock_context'
 import InputBox, { InputBoxProps, type InputBoxHandle } from '.'
@@ -169,6 +170,64 @@ describe('input box', () => {
     expect(
       container.querySelector('img[src*="//favicon2"]'),
     ).not.toBeInTheDocument()
+  })
+
+  describe('tools attachments', () => {
+    const websiteWithTools = {
+      contentId: 1,
+      contentType: ContentType.PageContent,
+      contentUsedPercentage: 100,
+      title: 'Website With Tools',
+      url: { url: 'https://example.com' },
+      uuid: 'website-uuid',
+      conversationTurnUuid: 'turn-1',
+      toolsAttached: true,
+    }
+    const workspaceWithTools = {
+      contentId: 2,
+      contentType: ContentType.Workspace,
+      contentUsedPercentage: 100,
+      title: 'Workspace Title',
+      url: { url: 'workspace://abc' },
+      uuid: 'workspace-uuid',
+      conversationTurnUuid: 'turn-1',
+      toolsAttached: true,
+    }
+
+    const renderWithTools = (
+      associatedContentInfo: InputBoxProps['context']['associatedContentInfo'],
+    ) =>
+      renderInputBox(
+        <MockContext
+          conversationOverrides={{
+            currentModel: { supportsTools: true } as Model,
+          }}
+        >
+          <InputBox
+            context={{ ...testContext, associatedContentInfo }}
+            conversationStarted
+          />
+        </MockContext>,
+      )
+
+    it('shows website tools but not workspace tools', async () => {
+      await renderWithTools([websiteWithTools, workspaceWithTools])
+
+      expect(screen.getByText('CHAT_UI_TOOLS_ATTACHMENT_LABEL')).toBeVisible()
+      expect(screen.getAllByText('Website With Tools').length).toBeGreaterThan(
+        0,
+      )
+      expect(screen.queryByText('Workspace Title')).not.toBeInTheDocument()
+    })
+
+    it('hides the tools section when only a workspace has tools', async () => {
+      await renderWithTools([workspaceWithTools])
+
+      expect(
+        screen.queryByText('CHAT_UI_TOOLS_ATTACHMENT_LABEL'),
+      ).not.toBeInTheDocument()
+      expect(screen.queryByText('Workspace Title')).not.toBeInTheDocument()
+    })
   })
 
   it('send button is disabled when the input text is empty', async () => {

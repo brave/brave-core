@@ -27,7 +27,10 @@ import {
 import { ModelSelector } from '../model_selector'
 import ToolsAttachments from './tools_attachments'
 import usePromise from '$web-common/usePromise'
-import { isFullPageScreenshot } from '../../../common/conversation_history_utils'
+import {
+  isFullPageScreenshot,
+  isWorkspaceContent,
+} from '../../../common/conversation_history_utils'
 import Editable from './editable'
 import { stringifyContent } from './editable_content'
 
@@ -299,11 +302,15 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
     )
     // Tools chips are shown for any content with tools attached, even content
     // that has already been committed to a conversation turn. Hide entirely if
-    // the current model doesn't support tools.
+    // the current model doesn't support tools. Workspaces are never shown:
+    // they're created without a permission prompt, so there's nothing useful
+    // for the user to see or remove here.
     const modelSupportsTools =
       conversationContext.currentModel?.supportsTools ?? false
     const toolsContent = modelSupportsTools
-      ? props.context.associatedContentInfo.filter((c) => c.toolsAttached)
+      ? props.context.associatedContentInfo.filter(
+          (c) => c.toolsAttached && !isWorkspaceContent(c),
+        )
       : []
     const showTaskStateActions =
       isContentAgentOn
