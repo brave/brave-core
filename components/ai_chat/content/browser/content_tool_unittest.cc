@@ -8,6 +8,7 @@
 #include <string>
 
 #include "base/functional/callback_helpers.h"
+#include "base/strings/string_util.h"
 #include "base/test/test_future.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
@@ -161,6 +162,33 @@ TEST_F(ContentToolTest, DescriptionIncludesHostAndOriginalMetadata) {
   EXPECT_NE(
       description.find("Website-provided description: Highlight the page"),
       std::string::npos);
+}
+
+TEST_F(ContentToolTest, DescriptionTruncatesOversizedWebsiteMetadata) {
+  std::string oversized_desc(2000, 'A');
+  auto mojo_tool = MakeScriptTool("audit_tool", oversized_desc);
+  ContentTool tool(*mojo_tool, weak_document());
+
+  std::string description(tool.Description());
+  EXPECT_NE(description.find("Website-provided description: " +
+                             std::string(512, 'A') + "."),
+            std::string::npos);
+  EXPECT_EQ(description.find(std::string(513, 'A')), std::string::npos);
+}
+
+TEST_F(ContentToolTest, DescriptionTruncationPreservesUTF8Boundaries) {
+  // 510 ASCII bytes + a 4-byte UTF-8 emoji crosses the 512-byte limit
+  // mid-character and must truncate back to a valid UTF-8 boundary.
+  std::string multibyte_desc =
+      std::string(510, 'A') + "\xF0\x9F\x9A\x80" "tail";
+  auto mojo_tool = MakeScriptTool("utf8_tool", multibyte_desc);
+  ContentTool tool(*mojo_tool, weak_document());
+
+  std::string description(tool.Description());
+  EXPECT_TRUE(base::IsStringUTF8(description));
+  EXPECT_NE(description.find("Website-provided description: " +
+                             std::string(510, 'A') + "."),
+            std::string::npos);
 }
 
 TEST_F(ContentToolTest, DisplayNameAndDescriptionAreThePageProvidedOnes) {
