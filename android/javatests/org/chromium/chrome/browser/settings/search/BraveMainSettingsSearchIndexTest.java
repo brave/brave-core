@@ -79,6 +79,7 @@ public class BraveMainSettingsSearchIndexTest {
     public void testDisplaySectionHeaders() {
         assertHeader(R.string.prefs_section_display, "tabs");
         assertHeader(R.string.prefs_section_display, "accessibility");
+        assertHeader(R.string.prefs_section_display, "app_icon");
         assertHeader(R.string.prefs_section_display, MainSettings.PREF_AUTOFILL_AND_PASSWORDS);
     }
 

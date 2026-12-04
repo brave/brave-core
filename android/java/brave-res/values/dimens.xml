@@ -27,4 +27,6 @@
     <dimen name="brave_extension_menu_margin">8dp</dimen>
     <!-- Upstream's menu_item_text_padding_start, which is internal to the app menu. -->
     <dimen name="brave_app_menu_item_text_padding_start">12dp</dimen>
+    <dimen name="app_icon_preference_size">40dp</dimen>
+    <dimen name="app_icon_main_settings_size">24dp</dimen>
 </resources>
