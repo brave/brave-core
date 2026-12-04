@@ -9,11 +9,11 @@
 #include <string>
 
 #include "base/strings/strcat.h"
-#include "brave/grit/brave_theme_resources.h"
 #include "chrome/browser/notifications/notification_display_service.h"
 #include "chrome/browser/notifications/notification_display_service_factory.h"
 #include "chrome/browser/notifications/notification_handler.h"
 #include "chrome/browser/profiles/profile.h"
+#include "components/grit/brave_components_scaled_resources.h"
 #include "components/grit/brave_components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/image_model.h"

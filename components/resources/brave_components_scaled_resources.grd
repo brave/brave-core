@@ -13,6 +13,7 @@
     <structures fallback_to_low_resolution="true">
       <if expr="not is_android">
         <part file="brave_new_tab_page_scaled_resources.grdp" />
+        <part file="ai_chat_scaled_resources.grdp" />
       </if>
     </structures>
   </release>
