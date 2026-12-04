@@ -110,7 +110,7 @@ public class BraveUndoBarControllerTest {
                 /* isAllTabs= */ false,
                 TabRestoreEntryId.INVALID_TAB_RESTORE_ENTRY_ID,
                 TabClosingSource.UNKNOWN,
-                /* undoRunnable= */ null);
+                /* undoCallback= */ null);
     }
 
     private static UndoClosureSnapshot.ClosedTab closedTab(int id, String title) {
