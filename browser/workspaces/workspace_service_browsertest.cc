@@ -164,37 +164,47 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
          "opened from, not close it and quit the browser";
 }
 
-// The mirror of the test above. Closing a space's window outright is a
-// request to close it, not to go back to the window the space came from --
-// and once the tabs are gone the two look identical, so the service is told
-// which it was while the tabs are still there.
+// Closing a space's window while another window stays open also closes the
+// unmanaged window it was opened from. Left alone, that window would stay
+// hidden with nothing pointing back to it, holding tabs nobody can reach.
 IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
-                       ClosingASpaceWindowDoesNotReturnToTheUnmanagedWindow) {
-  ASSERT_TRUE(service());
+                       ClosingASpaceWindowAlsoClosesItsUnmanagedWindow) {
+  // Held from the start: this test closes browser(), after which service()
+  // would read a destroyed window. The service belongs to the profile, which
+  // outlives it.
+  WorkspaceService* workspaces = service();
+  ASSERT_TRUE(workspaces);
 
   // A second window keeps the browser reachable, so closing the space's
-  // window does not start the retire-everything sweep and this test can look
-  // at what happened to the first window.
-  ASSERT_TRUE(CreateBrowser(browser()->GetProfile()));
+  // window is not a quit.
+  BrowserWindowInterface* other_window = CreateBrowser(browser()->GetProfile());
+  ASSERT_TRUE(other_window);
+  const SessionID other_window_id = other_window->GetSessionID();
 
+  BrowserWindowInterface* unmanaged_window = browser();
   WorkspaceMetadata workspace =
-      service()->CreateWorkspaceInWindow("Work", browser());
+      workspaces->CreateWorkspaceInWindow("Work", unmanaged_window);
   BrowserWindowInterface* workspace_window = WindowFor(workspace.id);
   ASSERT_TRUE(workspace_window);
-  ASSERT_FALSE(IsVisible(browser()));
+  ASSERT_FALSE(IsVisible(unmanaged_window));
 
   // What BraveBrowserView::OnWindowCloseRequested() reports when the person
   // closes the window themselves: the tabs are still present at that point.
   ASSERT_GT(workspace_window->GetTabStripModel()->count(), 0);
-  service()->NoteWindowCloseRequested(workspace_window);
+  workspaces->NoteWindowCloseRequested(workspace_window);
 
-  ui_test_utils::BrowserDestroyedObserver destroyed(workspace_window);
+  ui_test_utils::BrowserDestroyedObserver workspace_destroyed(workspace_window);
+  ui_test_utils::BrowserDestroyedObserver unmanaged_destroyed(unmanaged_window);
   workspace_window->GetTabStripModel()->CloseAllTabs();
-  destroyed.Wait();
+  workspace_destroyed.Wait();
+  unmanaged_destroyed.Wait();
 
-  EXPECT_FALSE(IsVisible(browser()))
-      << "Closing a space's window should not bring back the window it was "
-         "opened from; that is what losing its last tab does";
+  // The other window is untouched and the browser keeps running.
+  BrowserWindowInterface* still_open =
+      BrowserWindowInterface::FromSessionID(other_window_id);
+  ASSERT_TRUE(still_open);
+  EXPECT_TRUE(IsVisible(still_open));
+  EXPECT_FALSE(workspaces->GetWindowForWorkspace(workspace.id));
 }
 
 // A workspace is written when its window goes off screen, not only when the
