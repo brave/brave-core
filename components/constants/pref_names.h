@@ -42,7 +42,6 @@ inline constexpr char kAskEnableWidvine[] = "brave.ask_widevine_install";
 inline constexpr char kShowBookmarksButton[] = "brave.show_bookmarks_button";
 inline constexpr char kShowSidePanelButton[] = "brave.show_side_panel_button";
 inline constexpr char kShowScreenshotButton[] = "brave.show_screenshot_button";
-inline constexpr char kShowNightModeButton[] = "brave.show_night_mode_button";
 inline constexpr char kLocationBarIsWide[] = "brave.location_bar_is_wide";
 inline constexpr char kReferralDownloadID[] = "brave.referral.download_id";
 inline constexpr char kReferralTimestamp[] = "brave.referral.timestamp";
