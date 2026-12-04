@@ -1,0 +1,36 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include the response body rewriter for the $replace feature.
+    add_after_line:
+      line: '#include "third_party/blink/renderer/platform/loader/fetch/body_text_decoder.h"'
+      code: |-
+        #include "third_party/blink/renderer/platform/loader/fetch/response_body_rewriter.h"
+
+  - description: |-
+      Rewrite the navigation body when the browser process asked for it.
+
+      The rules are in `response_head->brave_body_replace_rules`, a dedicated
+      `URLResponseHead` field (see
+      services/network/public/mojom/url_response_head.mojom), not an HTTP
+      header, so they are invisible to `Response.headers()`/`XHR` and to a
+      service worker's `fetch` event. The browser process alone decides whether
+      and how to rewrite; this only executes that decision.
+    regex:
+      pattern: |2-
+            navigation_params->response.SetHttpStatusCode(200);
+
+          if (url_loader_client_endpoints) {
+            navigation_params->body_loader.reset(new NavigationBodyLoader(
+      replace: |2-
+            navigation_params->response.SetHttpStatusCode(200);
+
+          if (url_loader_client_endpoints) {
+            if (response_head->brave_body_replace_rules) {
+              response_body = MaybeRewriteResponseBody(
+                  *response_head->brave_body_replace_rules, std::move(response_body));
+            }
+            navigation_params->body_loader.reset(new NavigationBodyLoader(

@@ -3,19 +3,30 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-static_library("renderer") {
+# Also used by Blink, so it must not depend on anything above //base and //v8.
+source_set("response_body_rewriter") {
   sources = [
-    "ad_block_replace_body_handler.cc",
-    "ad_block_replace_body_handler.h",
     "response_body_rewriter.cc",
     "response_body_rewriter.h",
   ]
 
   deps = [
     "//base",
+    "//v8",
+  ]
+}
+
+static_library("renderer") {
+  sources = [
+    "ad_block_replace_body_handler.cc",
+    "ad_block_replace_body_handler.h",
+  ]
+
+  deps = [
+    ":response_body_rewriter",
+    "//base",
     "//brave/components/body_sniffer",
     "//services/network/public/mojom",
     "//url",
-    "//v8",
   ]
 }

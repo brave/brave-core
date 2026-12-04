@@ -37,7 +37,8 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateOnionDomainThrottle(
 #endif
 }
 
-// Only subresources are supported, documents are not rewritten.
+// Documents are rewritten when the navigation commits, see
+// WebNavigationBodyLoader::FillNavigationParamsResponseAndBodyLoader().
 std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateAdBlockReplaceThrottle(
     bool is_frame_resource,
     scoped_refptr<base::SequencedTaskRunner> main_thread_task_runner) {
