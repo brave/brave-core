@@ -1,0 +1,43 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Launch through BraveStartupBrowserCreatorImpl.
+
+      The Brave subclass is defined in the chromium_src shadow, above the
+      re-included upstream file. It switches to the Tor profile for --tor
+      before calling StartupBrowserCreatorImpl::Launch().
+    rename_class:
+      class_name: StartupBrowserCreatorImpl
+      rename: BraveStartupBrowserCreatorImpl
+
+  - description: |-
+      Show the Brave Origin purchase validation dialog before startup.
+
+      BraveMaybeShowStartupDialog() lives in the chromium_src shadow. For Brave
+      Origin branded builds it shows a purchase validation dialog before any
+      browser window or profile picker opens, and returns true so Start() ends
+      here. When the dialog closes with a successful validation its callback
+      calls Start() again to continue the normal startup flow. Everywhere else
+      it returns false and Start() runs unchanged.
+    preempt_function_impl:
+      function_name: StartupBrowserCreator::Start
+      code: |-
+        if (BraveMaybeShowStartupDialog(first_run_tabs_, cmd_line, cur_dir,
+                                        profile_info, last_opened_profiles)) {
+          return true;
+        }
+
+  - description: |-
+      Ignore second launches while the Brave Origin startup dialog is showing.
+
+      A second launch goes through ProcessCommandLineAlreadyRunning() rather
+      than Start(), bypassing the dialog guard and opening a browser window
+      directly. BraveIsStartupDialogShowing() lives in the chromium_src shadow
+      and is always false when the dialog doesn't exist.
+    preempt_function_impl:
+      function_name: StartupBrowserCreator::ProcessCommandLineAlreadyRunning
+      return_if: 'BraveIsStartupDialogShowing()'
