@@ -177,6 +177,19 @@ int GetHorizontalTabStripHeight() {
   return GetHorizontalTabHeight() + (GetHorizontalTabVerticalSpacing() * 2);
 }
 
+int GetHorizontalTabGap() {
+  // Matches the vertical spacing so tabs are evenly spaced on all sides.
+  return GetHorizontalTabVerticalSpacing();
+}
+
+int GetHorizontalTabInset() {
+  return (GetHorizontalTabGap() + kHorizontalTabOverlap) / 2;
+}
+
+int GetHorizontalTabStripLeftMargin() {
+  return GetHorizontalTabGap() - GetHorizontalTabInset();
+}
+
 int GetHorizontalTabPadding() {
   return UseCompactHorizontalTabs() ? 4 : 8;
 }
