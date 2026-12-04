@@ -34,10 +34,4 @@ bool IsURLAllowedInIncognitoBraveImpl(const GURL& url) {
 
 }  // namespace
 
-#define BRAVE_IS_URL_ALLOWED_IN_INCOGNITO     \
-  if (!IsURLAllowedInIncognitoBraveImpl(url)) \
-    return false;
-
 #include <chrome/browser/ui/incognito_allowed_url.cc>
-
-#undef BRAVE_IS_URL_ALLOWED_IN_INCOGNITO
