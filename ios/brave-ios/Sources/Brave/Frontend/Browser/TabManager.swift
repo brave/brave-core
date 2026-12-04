@@ -347,7 +347,7 @@ class TabManager: NSObject {
         tabId: $0.id,
         interactionState: $0.sessionData ?? Data(),
         title: $0.title ?? "",
-        url: $0.lastCommittedURL ?? TabManager.ntpInteralURL
+        url: $0.urlToSaveForRestore
       )
     })
 
@@ -759,7 +759,7 @@ class TabManager: NSObject {
         if let sessionData = $0.sessionData {
           return (
             $0.id, sessionData, $0.title ?? "",
-            $0.lastCommittedURL ?? TabManager.ntpInteralURL
+            $0.urlToSaveForRestore
           )
         }
         return nil
@@ -777,7 +777,7 @@ class TabManager: NSObject {
       tabId: tab.id,
       interactionState: tab.sessionData ?? Data(),
       title: tab.title ?? "",
-      url: tab.lastCommittedURL ?? TabManager.ntpInteralURL
+      url: tab.urlToSaveForRestore
     )
     if saveOrder {
       saveTabOrder()
