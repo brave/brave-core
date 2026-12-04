@@ -2051,3 +2051,12 @@ extension WKWebsiteDataStore {
     return types
   }
 }
+
+extension TabState {
+  /// The url that should be used to save this tab.
+  /// Priority is `lastCommittedURL`, with fallback to `visibleURL` for the
+  /// case where user enters a url but nothing has committed yet, otherwise NTP
+  fileprivate var urlToSaveForRestore: URL {
+    lastCommittedURL ?? visibleURL ?? TabManager.ntpInteralURL
+  }
+}

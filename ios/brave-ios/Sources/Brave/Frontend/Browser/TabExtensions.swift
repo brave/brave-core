@@ -13,13 +13,6 @@ import UIKit
 import Web
 
 extension TabState {
-  /// The url that should be used to save this tab.
-  /// Priority is `lastCommittedURL`, with fallback to `visibleURL` for the
-  /// case where user enters a url but nothing has committed yet, otherwise NTP
-  var urlToSaveForRestore: URL {
-    lastCommittedURL ?? visibleURL ?? TabManager.ntpInteralURL
-  }
-
   var displayTitle: String {
     if let url = self.visibleURL, url.isNewTabURL {
       return Strings.Hotkey.newTabTitle
