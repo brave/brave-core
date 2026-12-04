@@ -398,6 +398,7 @@ source_set("unit_tests") {
       "//chrome/browser/actor:test_support",
       "//chrome/browser/actor/ui:test_support",
       "//chrome/test/base:testing_browser_process",
+      "//components/actor/core:actor_surface",
       "//components/actor/core:task_id",
       "//components/optimization_guide/content/browser",
       "//components/optimization_guide/proto:optimization_guide_proto",
