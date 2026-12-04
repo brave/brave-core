@@ -6,6 +6,4 @@
 #include "brave/browser/ui/views/tabs/brave_tab_hover_card_controller.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 
-#define TabHoverCardController BraveTabHoverCardController
 #include <chrome/browser/ui/views/tabs/tab_unittest.cc>
-#undef TabHoverCardController

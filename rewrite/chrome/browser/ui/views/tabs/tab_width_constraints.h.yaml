@@ -1,0 +1,33 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add accessors used by BraveTabStripLayoutHelper.
+    add_to_public:
+      class_name: TabWidthConstraints
+      code: |-
+        void set_is_tab_in_group(bool in_group) {
+          is_tab_in_group_ = in_group;
+        }
+        bool is_tab_in_group() const {
+          return is_tab_in_group_;
+        }
+        const TabLayoutState& state() const {
+          return state_;
+        }
+        TabLayoutState& state() {
+          return state_;
+        }
+        const TabSizeInfo& size_info() const {
+          return size_info_;
+        }
+
+  - description: |-
+      Add the is_tab_in_group_ flag.
+    add_to_protected:
+      class_name: TabWidthConstraints
+      code: |-
+        bool is_tab_in_group_ = false;
