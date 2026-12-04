@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/browser/ui/views/toolbar/night_mode_button.h"
+#include "brave/browser/ui/night_mode/night_mode_button.h"
 
 #include "base/functional/bind.h"
 #include "brave/app/brave_command_ids.h"

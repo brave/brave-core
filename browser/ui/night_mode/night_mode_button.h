@@ -3,8 +3,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_BROWSER_UI_VIEWS_TOOLBAR_NIGHT_MODE_BUTTON_H_
-#define BRAVE_BROWSER_UI_VIEWS_TOOLBAR_NIGHT_MODE_BUTTON_H_
+#ifndef BRAVE_BROWSER_UI_NIGHT_MODE_NIGHT_MODE_BUTTON_H_
+#define BRAVE_BROWSER_UI_NIGHT_MODE_NIGHT_MODE_BUTTON_H_
 
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
@@ -66,4 +66,4 @@ class NightModeButton : public ToolbarButton,
       content_settings_observation_{this};
 };
 
-#endif  // BRAVE_BROWSER_UI_VIEWS_TOOLBAR_NIGHT_MODE_BUTTON_H_
+#endif  // BRAVE_BROWSER_UI_NIGHT_MODE_NIGHT_MODE_BUTTON_H_

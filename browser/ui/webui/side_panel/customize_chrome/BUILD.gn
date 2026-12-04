@@ -20,6 +20,7 @@ source_set("customize_chrome") {
   deps = [
     "//base",
     "//brave/app/vector_icons",
+    "//brave/browser/night_mode",
     "//brave/browser/ui:brave_tab_prefs",
     "//brave/browser/ui/screenshot",
     "//brave/components/ai_chat/core/common/buildflags",
@@ -109,6 +110,7 @@ source_set("unit_tests") {
     ":customize_chrome",
     "//base",
     "//brave/app/vector_icons",
+    "//brave/browser/night_mode",
     "//brave/browser/ui:brave_tab_prefs",
     "//brave/browser/ui/screenshot",
     "//brave/components/ai_chat/core/common/buildflags",
@@ -117,7 +119,6 @@ source_set("unit_tests") {
     "//brave/components/brave_rewards/core/buildflags",
     "//brave/components/brave_vpn/common/buildflags",
     "//brave/components/brave_wallet/common/buildflags",
-    "//brave/components/constants",
     "//brave/components/l10n/common:test_support",
     "//brave/components/resources:strings_grit",
     "//brave/components/skus/common",

@@ -10,6 +10,7 @@
 
 #include "base/containers/fixed_flat_set.h"
 #include "base/test/scoped_feature_list.h"
+#include "brave/browser/night_mode/pref_names.h"
 #include "brave/browser/ui/screenshot/features.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
@@ -17,7 +18,6 @@
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
-#include "brave/components/constants/pref_names.h"
 #include "brave/components/l10n/common/test/scoped_default_locale.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
@@ -455,7 +455,7 @@ TEST_F(ListActionModifiersUnitTest,
             side_panel::customize_chrome::mojom::CategoryId::kNavigation);
   EXPECT_FALSE((*night_mode_it)->pinned);
 
-  prefs()->SetBoolean(kShowNightModeButton, true);
+  prefs()->SetBoolean(night_mode::prefs::kShowNightModeButton, true);
   modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
   night_mode_it =
