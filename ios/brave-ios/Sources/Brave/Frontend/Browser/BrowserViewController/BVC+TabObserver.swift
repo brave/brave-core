@@ -270,6 +270,10 @@ extension BrowserViewController {
       RequestBlockingContentScriptHandler(shieldStats: shieldStats),
     ]
 
+    if !FeatureList.kUseProfileWebViewConfiguration.enabled && !tab.isPrivate {
+      injectedScripts.append(AdsTextContentDistillerScriptHandler())
+    }
+
     if let contentBlocker = tab.contentBlocker {
       injectedScripts.append(contentBlocker)
     }
