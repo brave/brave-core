@@ -2420,4 +2420,140 @@ TEST_F(SolanaTxManagerUnitTest,
             mojom::TransactionStatus::Rejected);
 }
 
+TEST_F(SolanaTxManagerUnitTest,
+       ApproveTransaction_PermissionRevokedDuringBlockHeightFetch) {
+  // Prove that revoking permission during an inflight blockhash fetch persists
+  // the rejected status of the rejection.
+
+  const auto& from_account = sol_account();
+  std::string to_account = "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV";
+  std::vector<mojom::SolanaAccountMetaPtr> account_metas;
+  account_metas.push_back(mojom::SolanaAccountMeta::New(from_account->address,
+                                                        nullptr, true, true));
+  account_metas.push_back(
+      mojom::SolanaAccountMeta::New(to_account, nullptr, false, true));
+
+  auto instruction = mojom::SolanaInstruction::New(
+      mojom::kSolanaSystemProgramId, std::move(account_metas),
+      std::vector<uint8_t>({2, 0, 0, 0, 128, 150, 152, 0, 0, 0, 0, 0}),
+      nullptr);
+  std::vector<mojom::SolanaInstructionPtr> instructions;
+  instructions.push_back(std::move(instruction));
+
+  auto solana_tx_data = mojom::SolanaTxData::New(
+      latest_blockhash1_, last_valid_block_height1_, from_account->address,
+      to_account, "", 10000000, 0, mojom::TransactionType::SolanaSystemTransfer,
+      std::move(instructions), mojom::SolanaMessageVersion::kLegacy,
+      mojom::SolanaMessageHeader::New(1, 0, 1),
+      std::vector<std::string>(
+          {from_account->address, to_account, mojom::kSolanaSystemProgramId}),
+      std::vector<mojom::SolanaMessageAddressTableLookupPtr>(), nullptr,
+      nullptr, nullptr);
+
+  SetInterceptor(latest_blockhash1_, last_valid_block_height1_, tx_hash1_, "",
+                 false, last_valid_block_height1_);
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      add_tx_future;
+  solana_tx_manager()->AddUnapprovedSolanaTransaction(
+      mojom::kSolanaMainnet, std::move(solana_tx_data), from_account,
+      GetOrigin(), nullptr, add_tx_future.GetCallback());
+  auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  solana_tx_manager()->ApproveTransaction(tx_meta_id,
+                                          approve_future.GetCallback());
+
+  // Synthetic rejection of dapp origin permissions. Should be passively set
+  // when RejectUnapprovedTransactionsWithoutPermission() runs, but we use a
+  // mock here instead of instantiating a real OriginPermissionChecker.
+  // This is normally run by BraveWalletService::OnContentSettingChanged().
+  permission_granted_ = false;
+  tx_service_->RejectUnapprovedTransactionsWithoutPermission();
+  ASSERT_EQ(solana_tx_manager()->GetTxForTesting(tx_meta_id)->status(),
+            mojom::TransactionStatus::Rejected);
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  auto tx_meta = solana_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Rejected);
+  EXPECT_TRUE(tx_meta->tx()->wired_tx().empty());
+  EXPECT_TRUE(tx_meta->tx_hash().empty());
+}
+
+TEST_F(SolanaTxManagerUnitTest,
+       GetSolTransactionMessageToSign_RejectedDuringBlockHeightFetch) {
+  // Prove that rejecting the transaction explicitly via the panel persists the
+  // rejection when there's an inflight GetSolTransactionMessageToSign() call.
+
+  const auto& from_account = sol_account();
+  std::string to_account = "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV";
+  std::vector<mojom::SolanaAccountMetaPtr> account_metas;
+  account_metas.push_back(mojom::SolanaAccountMeta::New(from_account->address,
+                                                        nullptr, true, true));
+  account_metas.push_back(
+      mojom::SolanaAccountMeta::New(to_account, nullptr, false, true));
+
+  auto instruction = mojom::SolanaInstruction::New(
+      mojom::kSolanaSystemProgramId, std::move(account_metas),
+      std::vector<uint8_t>({2, 0, 0, 0, 128, 150, 152, 0, 0, 0, 0, 0}),
+      nullptr);
+  std::vector<mojom::SolanaInstructionPtr> instructions;
+  instructions.push_back(std::move(instruction));
+
+  auto solana_tx_data = mojom::SolanaTxData::New(
+      latest_blockhash1_, last_valid_block_height1_, from_account->address,
+      to_account, "", 10000000, 0, mojom::TransactionType::SolanaSystemTransfer,
+      std::move(instructions), mojom::SolanaMessageVersion::kLegacy,
+      mojom::SolanaMessageHeader::New(1, 0, 1),
+      std::vector<std::string>(
+          {from_account->address, to_account, mojom::kSolanaSystemProgramId}),
+      std::vector<mojom::SolanaMessageAddressTableLookupPtr>(), nullptr,
+      nullptr, nullptr);
+
+  SetInterceptor(latest_blockhash1_, last_valid_block_height1_, tx_hash1_, "",
+                 false, last_valid_block_height1_);
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      add_tx_future;
+  solana_tx_manager()->AddUnapprovedSolanaTransaction(
+      mojom::kSolanaMainnet, std::move(solana_tx_data), from_account,
+      GetOrigin(), nullptr, add_tx_future.GetCallback());
+  auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  base::test::TestFuture<const std::optional<std::vector<uint8_t>>&>
+      message_future;
+  solana_tx_manager()->GetSolTransactionMessageToSign(
+      tx_meta_id, message_future.GetCallback());
+
+  // The getBlockHeight request is in flight; the user rejects in the panel.
+  base::test::TestFuture<bool> reject_future;
+  solana_tx_manager()->RejectTransaction(tx_meta_id,
+                                         reject_future.GetCallback());
+  ASSERT_TRUE(reject_future.Get());
+
+  // No message to sign should be handed to the device.
+  EXPECT_FALSE(message_future.Get().has_value());
+
+  auto tx_meta = solana_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Rejected);
+
+  // Prove that ProcessSolanaHardwareSignature() validates the tx before doing
+  // anything. In this case, it should see that the transaction was explicitly
+  // rejected.
+  TestProcessSolanaHardwareSignature(
+      tx_meta_id, std::vector<uint8_t>(), false,
+      mojom::SolanaProviderError::kInternalError,
+      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+
+  auto final_meta = solana_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(final_meta);
+  EXPECT_EQ(final_meta->status(), mojom::TransactionStatus::Rejected);
+  EXPECT_TRUE(final_meta->tx_hash().empty());
+}
+
 }  // namespace brave_wallet

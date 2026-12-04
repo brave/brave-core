@@ -412,6 +412,53 @@ class EthTxManagerUnitTest : public testing::Test {
         std::move(callback));
   }
 
+  // Adds a dApp transaction with no nonce, so that ApproveTransaction() has to
+  // make an eth_getTransactionCount request and the test gets control back
+  // while that request is still in flight.
+  std::string AddUnapprovedDappTxWithoutNonce() {
+    auto tx_data =
+        mojom::TxData::New("0x1", "" /* nonce */, "0x09184e72a000", "0x0974",
+                           "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c",
+                           "0x016345785d8a0000", data_);
+
+    base::test::TestFuture<bool, const std::string&, const std::string&>
+        add_tx_future;
+    eth_tx_manager()->AddUnapprovedEvmDappTransaction(
+        std::move(tx_data), from(), GetOrigin(), false,
+        add_tx_future.GetCallback());
+    auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+    EXPECT_TRUE(added);
+    return tx_meta_id;
+  }
+
+  void AddSubmittedDappTx(const std::string& orig_meta_id,
+                          const std::string& nonce) {
+    auto tx_data = mojom::TxData::New(
+        mojom::kMainnetChainId, nonce, "0x2540BE4000" /* 160 gwei */, "0x0974",
+        "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c", "0x016345785d8a0000",
+        data_);
+    auto tx = EthTransaction::FromTxData(tx_data, false);
+    ASSERT_TRUE(tx);
+
+    EthTxMeta meta(from(), std::make_unique<EthTransaction>(*tx));
+    meta.set_id(orig_meta_id);
+    meta.set_chain_id(mojom::kMainnetChainId);
+    meta.set_status(mojom::TransactionStatus::Submitted);
+    meta.set_dapp_origin(GetOrigin());
+    ASSERT_TRUE(eth_tx_manager()->tx_state_manager().AddOrUpdateTx(meta));
+  }
+
+  std::string DoSpeedupOrCancel(const std::string& orig_meta_id, bool cancel) {
+    std::string tx_meta_id;
+    bool callback_called = false;
+    eth_tx_manager()->SpeedupOrCancelTransaction(
+        orig_meta_id, cancel,
+        base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
+                       &callback_called, &tx_meta_id));
+    EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+    return tx_meta_id;
+  }
+
   void TestMakeERC1155TransferFromDataTxType(
       const std::string& from,
       const std::string& to,
@@ -2671,6 +2718,217 @@ TEST_F(EthTxManagerUnitTest,
 
   EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
             mojom::TransactionStatus::Rejected);
+}
+
+TEST_F(EthTxManagerUnitTest,
+       ApproveTransaction_PermissionRevokedDuringNonceFetch) {
+  // Simulate a dapp having its permission revoked, which causes transactions
+  // without a approval to be explicitly rejected.
+
+  std::string tx_meta_id = AddUnapprovedDappTxWithoutNonce();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+
+  // Synthetic rejection of dapp origin permissions. Should be passively set
+  // when RejectUnapprovedTransactionsWithoutPermission() runs, but we use a
+  // mock here instead of instantiating a real OriginPermissionChecker.
+  // This is normally run by BraveWalletService::OnContentSettingChanged().
+  permission_granted_ = false;
+  tx_service_->RejectUnapprovedTransactionsWithoutPermission();
+  ASSERT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  EXPECT_EQ(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
+}
+
+TEST_F(EthTxManagerUnitTest,
+       ApproveTransaction_PermissionRevokedWithoutSweepStillRejects) {
+  // Revoke dapp permission and test that we explicitly reject the transaction,
+  // even before the RejectUnapprovedTransactionsWithoutPermission() is hit due
+  // to the BraveWalletService::OnContentSettingChanged().
+
+  std::string tx_meta_id = AddUnapprovedDappTxWithoutNonce();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+
+  permission_granted_ = false;
+  ASSERT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Unapproved);
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  EXPECT_EQ(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
+}
+
+TEST_F(EthTxManagerUnitTest, ApproveTransaction_RejectedDuringNonceFetch) {
+  // Simulate the user rejecting a transaction in the panel.
+
+  std::string tx_meta_id = AddUnapprovedDappTxWithoutNonce();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+
+  base::test::TestFuture<bool> reject_future;
+  eth_tx_manager()->RejectTransaction(tx_meta_id, reject_future.GetCallback());
+  ASSERT_TRUE(reject_future.Get());
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  EXPECT_EQ(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
+}
+
+TEST_F(EthTxManagerUnitTest,
+       ApproveTransaction_WalletOriginatedIgnoresDappPermission) {
+  // Prove that wallet-initiated transactions are not subject to origin
+  // permission checks.
+
+  auto params = mojom::NewEvmTransactionParams::New();
+  params->chain_id = mojom::kMainnetChainId;
+  params->from = from();
+  params->to = "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c";
+  params->value = "0x016345785d8a0000";
+  params->data = std::vector<uint8_t>({0x00, 0x01, 0x02});
+
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      add_tx_future;
+  eth_tx_manager()->AddUnapprovedEvmTransaction(std::move(params),
+                                                add_tx_future.GetCallback());
+  auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  permission_granted_ = false;
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_TRUE(approved);
+  EXPECT_NE(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
+}
+
+TEST_F(EthTxManagerUnitTest,
+       GetNonceForHardwareTransaction_RejectedDuringNonceFetch) {
+  // Prove that rejecting a transaction in the middle of a nonce fetch for a
+  // hardware transaction doesn't override the previous reject.
+
+  std::string tx_meta_id = AddUnapprovedDappTxWithoutNonce();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<const std::optional<std::string>&> nonce_future;
+  eth_tx_manager()->GetNonceForHardwareTransaction(tx_meta_id,
+                                                   nonce_future.GetCallback());
+
+  base::test::TestFuture<bool> reject_future;
+  eth_tx_manager()->RejectTransaction(tx_meta_id, reject_future.GetCallback());
+  ASSERT_TRUE(reject_future.Get());
+
+  EXPECT_FALSE(nonce_future.Get().has_value());
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  ASSERT_TRUE(eth_tx_manager()->GetTxForTesting(tx_meta_id));
+  EXPECT_FALSE(
+      eth_tx_manager()->GetTxForTesting(tx_meta_id)->tx()->nonce().has_value());
+}
+
+TEST_F(EthTxManagerUnitTest, CancelTransaction_AllowedAfterDappDisconnect) {
+  // Test the edge case where we submit a transaction through a dapp and then
+  // disconnect the site, revoking its permissions. The transaction is still in
+  // its submitted state and a user should always be able to cancel it.
+
+  AddSubmittedDappTx("001", "0x06");
+
+  // Simulates revocation of the site.
+  permission_granted_ = false;
+
+  std::string tx_meta_id = DoSpeedupOrCancel("001", true);
+  ASSERT_FALSE(tx_meta_id.empty());
+  ASSERT_NE(tx_meta_id, "001");
+
+  auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+
+  // The cancel transaction no longer carries the dapp origin so that it gets
+  // excluded by our origin checking.
+  EXPECT_FALSE(tx_meta->dapp_origin().has_value());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_TRUE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Submitted);
+  EXPECT_TRUE(eth_tx_manager()->GetSignedTransaction(tx_meta_id).has_value());
+}
+
+TEST_F(EthTxManagerUnitTest, SpeedupTransaction_BlockedAfterDappDisconnect) {
+  // Prove that if a user submits a transaction through dapp and then we revoke
+  // the permission for that site that attempting to speed it up still fails
+  // origin permission checking.
+
+  AddSubmittedDappTx("001", "0x06");
+
+  // Simulates revocation of the site.
+  permission_granted_ = false;
+
+  std::string tx_meta_id = DoSpeedupOrCancel("001", false);
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->dapp_origin(), GetOrigin());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  EXPECT_EQ(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
 }
 
 }  //  namespace brave_wallet
