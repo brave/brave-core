@@ -613,7 +613,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
       // Reload the tabs. This will also trigger an update of the brave icon in `TabLocationView` if
       // the setting changed is the global `.AllOff` shield
       browser.tabManager.allTabs.forEach {
-        if $0.lastCommittedURL?.baseDomain == currentDomain {
+        if $0.committedOrRestoredURL?.baseDomain == currentDomain {
           $0.reload()
           // Domain specific shield setting changed, reset selectors cache.
           $0.cosmeticFilteringTabHelper?.resetSelectorsCache()

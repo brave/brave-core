@@ -13,6 +13,11 @@ import UIKit
 import Web
 
 extension TabState {
+  /// Falls back to the restored URL until the first commit, which never reflects a pending navigation.
+  var committedOrRestoredURL: URL? {
+    lastCommittedURL ?? data.browserData?.restoredURL
+  }
+
   var displayTitle: String {
     if let url = self.visibleURL, url.isNewTabURL {
       return Strings.Hotkey.newTabTitle

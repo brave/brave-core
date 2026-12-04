@@ -279,7 +279,7 @@ class TabManager: NSObject {
       tabManagersInConnectedWindows
       .flatMap { $0.tabs(isPrivate: isPrivate) }
       .filter { $0 !== excludedTab }
-      .compactMap { $0.lastCommittedURL }
+      .compactMap { $0.committedOrRestoredURL }
     let dormantWindowIds = Self.dormantWindowIds.filter { !excludedWindowIds.contains($0) }
     let dormantURLs =
       dormantWindowIds.isEmpty
@@ -732,8 +732,10 @@ class TabManager: NSObject {
       // Set virtual urls for unrealized/zombie tabs
       if let request = request {
         tab.setVirtualURL(request.url)
+        tab.restoredURL = request.url
       } else if !isPopup {
         tab.setVirtualURL(TabManager.ntpInteralURL)
+        tab.restoredURL = TabManager.ntpInteralURL
       }
     }
 
@@ -998,7 +1000,7 @@ class TabManager: NSObject {
     where shouldClose: @escaping (URL) -> Bool
   ) -> [any TabState] {
     let tabsToClose = tabs(isPrivate: isPrivate).filter {
-      $0.lastCommittedURL.map(shouldClose) ?? false
+      $0.committedOrRestoredURL.map(shouldClose) ?? false
     }
     return removeTabsToShred(tabsToClose)
   }
@@ -1056,7 +1058,7 @@ class TabManager: NSObject {
   /// Shreds data for a set of tabs and returns tabs that are to be shredded/removed.
   @MainActor func shredDataForTabs(_ tabs: [any TabState]) -> Set<TabState.ID> {
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
-    let urlsToShred = Set(tabs.compactMap(\.lastCommittedURL?.urlToShred))
+    let urlsToShred = Set(tabs.compactMap(\.committedOrRestoredURL?.urlToShred))
     let tabsToRemove = closeTabsToShredInAllWindows(isPrivate: isPrivateBrowsing) {
       $0.urlToShred.map(urlsToShred.contains) ?? false
     }
@@ -1069,7 +1071,7 @@ class TabManager: NSObject {
   @MainActor func shredAllTabsForCurrentMode() {
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
     let urlsToShred = Set(
-      tabs(isPrivate: isPrivateBrowsing).compactMap(\.lastCommittedURL?.urlToShred)
+      tabs(isPrivate: isPrivateBrowsing).compactMap(\.committedOrRestoredURL?.urlToShred)
     )
     let baseDomainsToShred = Set(urlsToShred.compactMap(\.baseDomain))
     isBulkDeleting = true
@@ -1206,7 +1208,7 @@ class TabManager: NSObject {
       return
     }
 
-    if let url = tab.lastCommittedURL {
+    if let url = tab.committedOrRestoredURL {
       // Check if this data needs to be forgotten
       forgetDataIfNeeded(for: url, in: tab)
     }
