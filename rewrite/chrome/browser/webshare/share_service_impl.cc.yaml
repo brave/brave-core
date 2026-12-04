@@ -28,5 +28,7 @@ substitutions:
   - description: |-
       Forward the sanitized URL on the Safe Browsing deferral path.
     regex:
-      re_pattern: '(&ShareServiceImpl::RunShareOperation,\s+weak_factory_\.GetWeakPtr\(\), title, text, )share_url'
+      re_pattern:
+        '(&ShareServiceImpl::RunShareOperation,\s+weak_factory_\.GetWeakPtr\(\),
+        title, text, )share_url'
       replace: '\1sanitized_share_url'
