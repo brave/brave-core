@@ -1,5 +1,5 @@
 diff --git a/chrome/installer/linux/common/installer.py b/chrome/installer/linux/common/installer.py
-index 24e379aba76a0f79a0944ccec79c3716b1a4783e..4f9de536711d0f864da8c4d829451a071b96d86e 100644
+index 24e379aba76a0f79a0944ccec79c3716b1a4783e..839317426d9a2de0851b9348c251adb4c751cb9f 100644
 --- a/chrome/installer/linux/common/installer.py
 +++ b/chrome/installer/linux/common/installer.py
 @@ -218,6 +218,8 @@ def gen_changelog(
@@ -27,8 +27,9 @@ index 24e379aba76a0f79a0944ccec79c3716b1a4783e..4f9de536711d0f864da8c4d829451a07
  
          icon_sizes = [16, 24, 32, 48, 64, 128, 256]
          logo_resources_png = []
-@@ -1413,3 +1417,4 @@ def compute_repo_package_hash_for_presubmit(
+@@ -1413,3 +1417,5 @@ def compute_repo_package_hash_for_presubmit(
              return hashlib.sha256(f.read()).hexdigest()
      finally:
          os.umask(old_umask)
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())

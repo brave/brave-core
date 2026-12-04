@@ -1,11 +1,12 @@
 diff --git a/third_party/blink/renderer/build/scripts/make_instrumenting_probes.py b/third_party/blink/renderer/build/scripts/make_instrumenting_probes.py
-index 3838d5031901804f10de380fe0f7aaaed2aaf85a..0205912cb18a0e70ae19d1081569f17de48a060f 100644
+index 3838d5031901804f10de380fe0f7aaaed2aaf85a..3472b35b650bff18c342cb95eccefa28bcf66e62 100644
 --- a/third_party/blink/renderer/build/scripts/make_instrumenting_probes.py
 +++ b/third_party/blink/renderer/build/scripts/make_instrumenting_probes.py
-@@ -319,5 +319,6 @@ def main():
+@@ -319,5 +319,7 @@ def main():
          h_file.close()
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == "__main__":
      main()

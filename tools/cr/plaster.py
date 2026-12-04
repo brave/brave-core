@@ -869,6 +869,9 @@ _NAMESPACES: Final = (
     RewriterNamespace(
         name='ts', ast_grep_language='ts', suffixes=frozenset({'.ts'})
     ),
+    RewriterNamespace(
+        name='py', ast_grep_language='python', suffixes=frozenset({'.py'})
+    ),
 )
 
 _NAMESPACE_BY_NAME: Final = MappingProxyType(
@@ -4395,6 +4398,152 @@ class TsDropCustomElementRegistrationRewriter(_AstGrepRewriter):
             )
 
 
+class PyInlineChromiumSrcOverrideRewriter(_AstGrepRewriter):
+    """Inject Brave's `sys.path` adjuster and `chromium_src` override loader."""
+
+    NAME: Final = 'inline_chromium_src_override'
+    OP_ID: Final = 'py.insert_before_main_guard'
+    SUMMARY: Final = (
+        "Inject Brave's `sys.path` adjuster and `chromium_src` override loader."
+    )
+    # Authored in Markdown; `Help` renders it with rich.
+    HELP: Final = r"""
+        Injects a `pathlib.Path`-based `sys.path` lookup for `brave/script`
+        together with a `brave_chromium_utils` call to load Brave's
+        `chromium_src` override for this `.py` file.
+
+        If the file has a top-level `if __name__ == '__main__':` guard (with
+        either quote style or operand order), the snippet is inserted right
+        before it so overrides take effect before `main()` runs; otherwise it
+        is appended at the end of the file.
+
+        Fields:
+
+        - `file` — optional workspace path (e.g.
+          `//brave/chromium_src/chrome/installer/mac/signing/pipeline.py`).
+          When omitted, calls `inline_chromium_src_override(globals(),
+          locals())`; when provided, calls `inline_file("<file>", globals(),
+          locals())` instead.
+
+        Example:
+
+        ```yaml
+        substitutions:
+          - description: Load the Brave chromium_src override.
+            inline_chromium_src_override: {}
+        ```
+
+        ```diff
+           return
+
+
+        +import pathlib, sys; sys.path.append(str(next(p / 'brave/script' ...)))
+        +from brave_chromium_utils import inline_chromium_src_override; ...
+         if __name__ == '__main__':
+           main(sys.argv[1:])
+        ```
+    """
+
+    _SYS_PATH_SNIPPET: Final = (
+        'import pathlib, sys; sys.path.append(str(next('
+        "p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents "
+        "if (p / 'brave/script').is_dir())))"
+    )
+
+    def __init__(self, *, override_file: str = ''):
+        super().__init__()
+        self._override_file = override_file
+
+    @classmethod
+    def validate_count(cls, count: int, description: str) -> None:
+        # The override loader is injected once, so no other count means
+        # anything here.
+        if count != 1:
+            raise ValueError(
+                f'{cls.NAME} injects the override exactly once and '
+                f'does not accept a count other than 1 '
+                f'(in "{description}")'
+            )
+
+    def _inline_call(self) -> str:
+        if self._override_file:
+            return (
+                'from brave_chromium_utils import inline_file; '
+                f'inline_file({json.dumps(self._override_file)}, '
+                'globals(), locals())'
+            )
+        return (
+            'from brave_chromium_utils import '
+            'inline_chromium_src_override; '
+            'inline_chromium_src_override(globals(), locals())'
+        )
+
+    def _snippet(self) -> str:
+        return f'{self._SYS_PATH_SNIPPET}\n{self._inline_call()}'
+
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions(),
+    ) -> tuple[str, list[str]]:
+        del count  # Rejected by `validate_count`; always applies once.
+        del blank_for_parse  # Python does not use C++ macro blanking.
+        marker = (
+            self._inline_call()
+            if self._override_file
+            else 'inline_chromium_src_override'
+        )
+        if marker in contents:
+            return contents, [
+                f'{self.NAME} found override call already present '
+                f'(in "{description}")'
+            ]
+        snippet = self._snippet()
+        engine = AstRewriter(RewritersEval.load(), contents)
+        op = Operation(
+            self.OP_ID,
+            {'code': snippet.replace('\\', '\\\\')},
+            MatchExpectation.exactly(1),
+        )
+        if engine.run(op):
+            return engine.content, []
+
+        if not contents:
+            return f'{snippet}\n', []
+        separator = '' if contents.endswith('\n') else '\n'
+        return f'{contents}{separator}{snippet}\n', []
+
+    @classmethod
+    def parse(
+        cls, body: object, *, description: str
+    ) -> PyInlineChromiumSrcOverrideRewriter:
+        """Validate an `inline_chromium_src_override:` body."""
+        if body is None:
+            return cls()
+        if not isinstance(body, dict):
+            raise ValueError(
+                f'"{cls.NAME}" must be a mapping or empty (in "{description}")'
+            )
+        unknown = sorted(set(body) - {'file'})
+        if unknown:
+            raise ValueError(
+                f'Unrecognised {cls.NAME} arg(s): '
+                f'{", ".join(repr(k) for k in unknown)} (in "{description}")'
+            )
+        override_file = body.get('file', '')
+        if 'file' in body and (
+            not isinstance(override_file, str) or not override_file
+        ):
+            raise ValueError(
+                f'{cls.NAME} `file` must be a non-empty string '
+                f'(in "{description}")'
+            )
+        return cls(override_file=override_file)
+
+
 # The hand-written rewriters. `_REWRITERS` is assembled from these plus the
 # ones generated from `rewriters.pyl` for `RegexMacro`.
 _DECLARED_REWRITERS: Final = (
@@ -4418,6 +4567,7 @@ _DECLARED_REWRITERS: Final = (
     GnAppendToTargetRewriter,
     TsAddImportRewriter,
     TsDropCustomElementRegistrationRewriter,
+    PyInlineChromiumSrcOverrideRewriter,
 )
 
 
