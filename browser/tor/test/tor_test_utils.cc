@@ -19,8 +19,8 @@ namespace tor::test {
 void DownloadTorComponent(const std::string& component_id) {
   base::ScopedAllowBlockingForTesting allow_blocking;
 
-  base::FilePath test_data_dir;
-  base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);
+  const base::FilePath test_data_dir =
+      base::PathService::CheckedGet(brave::DIR_TEST_DATA);
 
 #if BUILDFLAG(IS_WIN)
   const char platform[] = "win";
@@ -36,8 +36,8 @@ void DownloadTorComponent(const std::string& component_id) {
                                  .AppendASCII(component_id);
   ASSERT_TRUE(base::PathExists(component_dir)) << component_dir;
 
-  base::FilePath user_data_dir;
-  base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir);
+  const base::FilePath user_data_dir =
+      base::PathService::CheckedGet(chrome::DIR_USER_DATA);
 
   ASSERT_TRUE(base::CopyDirectory(
       component_dir, user_data_dir.AppendASCII(component_id), true));
