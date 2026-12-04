@@ -2048,10 +2048,6 @@ void BraveWalletService::DiscoverEthAllowances(
       std::move(callback));
 }
 
-void BraveWalletService::IsPrivateWindow(IsPrivateWindowCallback callback) {
-  std::move(callback).Run(delegate_->IsPrivateWindow());
-}
-
 void BraveWalletService::GetTransactionSimulationOptInStatus(
     GetTransactionSimulationOptInStatusCallback callback) {
   std::move(callback).Run(GetTransactionSimulationOptInStatusSync());
