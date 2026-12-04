@@ -85,13 +85,12 @@ struct UnlockWalletView: View {
             .disabled(!isPasswordValid)
 
             NavigationLink(
-              destination: RestoreWalletView(
+              destination: RecoverWalletView(
                 keyringStore: keyringStore,
-                setupSelections: .init(setupOption: .restore, networks: []),
                 dismissAction: dismissAction
               )
             ) {
-              Text(Strings.Wallet.restoreWalletButtonTitle)
+              Text(Strings.Wallet.recoverWalletButtonTitle)
                 .fontWeight(.semibold)
                 .foregroundColor(Color(braveSystemName: .textInteractive))
                 .padding(.vertical, 10)

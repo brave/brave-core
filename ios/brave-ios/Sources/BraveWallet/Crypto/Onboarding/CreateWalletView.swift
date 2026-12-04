@@ -141,6 +141,7 @@ struct CreateWalletView: View {
   private var isContinueDisabled: Bool {
     validationError != nil || password.isEmpty || repeatedPassword.isEmpty
       || keyringStore.isCreatingWallet || keyringStore.isRestoringWallet
+      || keyringStore.isRecoveringWallet
   }
 
   var body: some View {
