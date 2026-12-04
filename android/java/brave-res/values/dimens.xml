@@ -18,6 +18,8 @@
     <dimen name="mvt_container_top_margin">23dp</dimen>
     <dimen name="brave_bottom_toolbar_height">@dimen/min_touch_target_size</dimen>
     <dimen name="brave_extension_icon_size">24dp</dimen>
+    <!-- Lines the more button's icon up with the row's end padding. -->
+    <dimen name="brave_extension_more_button_overhang">12dp</dimen>
     <dimen name="brave_extension_menu_icon_size">18dp</dimen>
     <dimen name="brave_extension_menu_min_width">280dp</dimen>
     <!-- Nala radius-l, as Leo menus use. -->
