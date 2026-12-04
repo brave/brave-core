@@ -176,6 +176,14 @@ class WorkspaceService : public KeyedService,
       const std::string& name,
       BrowserWindowInterface* from_window);
 
+  // True when |window| is one this service hid in order to show another.
+  //
+  // Chromium asks this, through IsWindowPutAwayByWorkspaces() below, before
+  // deciding whether a window being closed is the last one. A put-away
+  // window is on screen for nobody, so it must not make the window the
+  // person is actually looking at appear not to be the last.
+  bool IsWindowPutAway(const BrowserWindowInterface* window) const;
+
   // Called when |window| has been asked to close, before it does. Lets the
   // service tell a close the person asked for apart from one that happens
   // because the tab strip ran empty -- the two should not end the same way,
@@ -315,5 +323,10 @@ class WorkspaceService : public KeyedService,
 
   base::WeakPtrFactory<WorkspaceService> weak_ptr_factory_{this};
 };
+
+// True when |window| belongs to a profile whose workspaces service has put
+// it away. Declared again in chromium_src/chrome/browser/ui/
+// unload_controller.cc, which cannot include this header.
+bool IsWindowPutAwayByWorkspaces(BrowserWindowInterface* window);
 
 #endif  // BRAVE_BROWSER_WORKSPACES_WORKSPACE_SERVICE_H_

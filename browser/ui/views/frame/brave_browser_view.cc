@@ -675,8 +675,8 @@ views::CloseRequestResult BraveBrowserView::OnWindowCloseRequested() {
   // Recorded only once the close is going ahead. Workspaces needs to know a
   // close came from the person rather than from the tab strip emptying, and
   // the tabs are still here to tell them apart.
-  if (auto* service =
-          WorkspaceServiceFactory::GetForProfile(browser()->GetProfile())) {
+  if (auto* service = WorkspaceServiceFactory::GetForProfileIfExists(
+          browser()->GetProfile())) {
     service->NoteWindowCloseRequested(browser());
   }
 
