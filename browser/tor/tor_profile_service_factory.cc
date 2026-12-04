@@ -10,6 +10,7 @@
 #include <string>
 #include <string_view>
 
+#include "base/check_is_test.h"
 #include "base/no_destructor.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/tor/tor_profile_manager.h"
@@ -120,8 +121,31 @@ void TorProfileServiceFactory::SetTorCustomProxy(std::string_view address,
   }
   TorProfileManager::GetInstance().CloseAllTorWindows();
   PrefService* local_state = g_browser_process->local_state();
+  const bool was_bundled_tor = !tor::GetCustomProxy(*local_state);
   local_state->SetString(tor::prefs::kCustomProxyAddress, address);
   local_state->SetInteger(tor::prefs::kCustomProxyPort, port);
+
+  // The user's own Tor proxy replaces the bundled Tor, so its components stop
+  // updating and their files go. Switching back fetches them again.
+  if (!was_bundled_tor || !tor::GetCustomProxy(*local_state)) {
+    return;
+  }
+  if (!g_brave_browser_process) {
+    CHECK_IS_TEST();
+    return;
+  }
+  if (auto* tor_client_updater =
+          g_brave_browser_process->tor_client_updater()) {
+    tor_client_updater->Remove();
+  } else {
+    CHECK_IS_TEST();
+  }
+  if (auto* pluggable_transport_updater =
+          g_brave_browser_process->tor_pluggable_transport_updater()) {
+    pluggable_transport_updater->Remove();
+  } else {
+    CHECK_IS_TEST();
+  }
 }
 
 // static
