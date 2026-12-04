@@ -5,18 +5,30 @@
 
 #include "brave/browser/ai_chat/ai_chat_notification_helper.h"
 
+#include <iterator>
 #include <memory>
 #include <string>
 
 #include "base/strings/strcat.h"
+#include "brave/components/vector_icons/vector_icons.h"
+#include "cc/paint/paint_flags.h"
+#include "cc/paint/paint_shader.h"
 #include "chrome/browser/notifications/notification_display_service.h"
 #include "chrome/browser/notifications/notification_display_service_factory.h"
 #include "chrome/browser/notifications/notification_handler.h"
 #include "chrome/browser/profiles/profile.h"
-#include "components/grit/brave_components_scaled_resources.h"
 #include "components/grit/brave_components_strings.h"
+#include "third_party/skia/include/core/SkBlendMode.h"
+#include "third_party/skia/include/core/SkColor.h"
+#include "third_party/skia/include/core/SkPoint.h"
+#include "third_party/skia/include/core/SkTileMode.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/image_model.h"
+#include "ui/gfx/canvas.h"
+#include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/size.h"
+#include "ui/gfx/image/canvas_image_source.h"
+#include "ui/gfx/paint_vector_icon.h"
 #include "ui/message_center/public/cpp/notification.h"
 #include "ui/message_center/public/cpp/notification_types.h"
 #include "ui/message_center/public/cpp/notifier_id.h"
@@ -28,6 +40,42 @@ namespace {
 
 constexpr char kAIChatNotificationIdPrefix[] = "ai_chat.";
 constexpr char kAIChatNotifierId[] = "brave.ai_chat";
+
+// macOS shows notification images at 32pt; padding draws the logo at 24pt.
+constexpr int kIconImageSize = 48;
+constexpr int kIconSize = 36;
+
+// Nala's --leo-gradient-icons-active at 321.5deg; Nala has no Skia gradients.
+constexpr SkPoint kGradientPoints[] = {{39.74f, 43.79f}, {8.26f, 4.21f}};
+constexpr SkColor4f kGradientColors[] = {{0.9804f, 0.4471f, 0.3137f, 1},
+                                         {1, 0.0941f, 0.5765f, 1},
+                                         {0.6549f, 0.5412f, 1, 1}};
+constexpr SkScalar kGradientPositions[] = {0.03f, 0.40f, 0.99f};
+
+class AIChatNotificationIconSource : public gfx::CanvasImageSource {
+ public:
+  AIChatNotificationIconSource()
+      : gfx::CanvasImageSource(gfx::Size(kIconImageSize, kIconImageSize)) {}
+
+  void Draw(gfx::Canvas* canvas) override {
+    const gfx::Rect icon_bounds(size());
+    gfx::Rect logo_bounds = icon_bounds;
+    logo_bounds.ClampToCenteredSize(gfx::Size(kIconSize, kIconSize));
+
+    canvas->Save();
+    canvas->Translate(logo_bounds.OffsetFromOrigin());
+    gfx::PaintVectorIcon(canvas, kLeoSocialLeoFaviconFullheightColorIcon,
+                         kIconSize, SK_ColorBLACK);
+    canvas->Restore();
+
+    cc::PaintFlags flags;
+    flags.setBlendMode(SkBlendMode::kSrcIn);
+    flags.setShader(cc::PaintShader::MakeLinearGradient(
+        kGradientPoints, kGradientColors, kGradientPositions,
+        std::size(kGradientColors), SkTileMode::kClamp));
+    canvas->DrawRect(icon_bounds, flags);
+  }
+};
 
 std::string GetAIChatNotificationId(const std::string& conversation_uuid) {
   return base::StrCat({kAIChatNotificationIdPrefix, conversation_uuid});
@@ -66,7 +114,8 @@ void AIChatNotificationHelper::ShowCompletionNotification(
 
   auto notification = std::make_unique<message_center::Notification>(
       message_center::NOTIFICATION_TYPE_SIMPLE, notification_id, title, message,
-      ui::ImageModel::FromResourceId(IDR_AI_CHAT_NOTIFICATION_ICON),
+      ui::ImageModel::FromImageSkia(gfx::CanvasImageSource::MakeImageSkia<
+                                    AIChatNotificationIconSource>()),
       std::u16string(), GURL(),
       message_center::NotifierId(message_center::NotifierType::SYSTEM_COMPONENT,
                                  kAIChatNotifierId),
