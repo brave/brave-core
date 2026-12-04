@@ -8,8 +8,15 @@
 
 #include <chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h>  // IWYU pragma: export
 
+#include <optional>
+
+#include "base/callback_list.h"
+#include "base/scoped_observation.h"
+#include "brave/browser/ui/focus_mode/focus_mode_controller.h"
+
 class VerticalTabStripRegionView
-    : public VerticalTabStripRegionView_ChromiumImpl {
+    : public VerticalTabStripRegionView_ChromiumImpl,
+      public FocusModeController::Observer {
   METADATA_HEADER(VerticalTabStripRegionView,
                   VerticalTabStripRegionView_ChromiumImpl)
 
@@ -37,7 +44,12 @@ class VerticalTabStripRegionView
       const BrowserRootView::DropIndex& drop_index,
       DropArrow::Direction* direction) override;
 
+  // FocusModeController::Observer:
+  void OnFocusModeToggled(bool enabled) override;
+
  private:
+  void ObserveFloatingMode();
+  void UpdateFloatingMode();
   void ObserveHideCompletelyPref();
   void OnHideCompletelyPrefChanged();
   bool IsMouseInHotCorner() const;
@@ -51,6 +63,13 @@ class VerticalTabStripRegionView
   PrefChangeRegistrar hide_completely_pref_registrar_;
   PrefChangeRegistrar vertical_tab_on_right_pref_registrar_;
   PrefChangeRegistrar show_toggle_button_pref_registrar_;
+
+  // Collapsed state to restore when the strip stops floating (focus mode or
+  // browser fullscreen).
+  std::optional<bool> collapsed_before_floating_;
+  base::ScopedObservation<FocusModeController, FocusModeController::Observer>
+      focus_mode_observation_{this};
+  base::CallbackListSubscription fullscreen_subscription_;
 };
 
 #endif  // BRAVE_CHROMIUM_SRC_CHROME_BROWSER_UI_VIEWS_FRAME_VERTICAL_TAB_STRIP_REGION_VIEW_H_
