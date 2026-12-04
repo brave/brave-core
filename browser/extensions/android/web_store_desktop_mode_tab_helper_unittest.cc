@@ -24,7 +24,6 @@ namespace extensions {
 
 namespace {
 
-constexpr char kWebStoreUrl[] = "https://chromewebstore.google.com/";
 constexpr char kOtherUrl[] = "https://example.com/";
 
 }  // namespace
@@ -73,28 +72,28 @@ class WebStoreViewportMetaTest : public ChromeRenderViewHostTestHarness,
   base::test::ScopedFeatureList feature_list_;
 };
 
-TEST_P(WebStoreViewportMetaTest, WebStoreInDesktopMode) {
-  NavigateAndCommit(GURL(kWebStoreUrl));
-  SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
-  EXPECT_EQ(GetParam(), IsViewportMetaEnabled());
-}
-
-TEST_P(WebStoreViewportMetaTest, LegacyWebStoreInDesktopMode) {
-  NavigateAndCommit(GURL("https://chrome.google.com/webstore"));
-  SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
-  EXPECT_EQ(GetParam(), IsViewportMetaEnabled());
-}
-
-TEST_P(WebStoreViewportMetaTest, WebStoreOverHttp) {
-  NavigateAndCommit(GURL("http://chromewebstore.google.com/"));
-  SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
-  EXPECT_EQ(GetParam(), IsViewportMetaEnabled());
-}
-
-TEST_P(WebStoreViewportMetaTest, WebStoreLookalikeHost) {
-  NavigateAndCommit(GURL("https://chromewebstore.google.com.example.com/"));
-  SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
-  EXPECT_FALSE(IsViewportMetaEnabled());
+TEST_P(WebStoreViewportMetaTest, WebStoreUrlsInDesktopMode) {
+  constexpr struct {
+    const char* url;
+    bool is_web_store;
+  } kCases[] = {
+      {"https://chromewebstore.google.com/", true},
+      {"https://chromewebstore.google.com/detail/name/id", true},
+      {"http://chromewebstore.google.com/", true},
+      {"https://chrome.google.com/webstore", true},
+      {"https://chrome.google.com/webstore/detail/name/id", true},
+      {"http://chrome.google.com/webstore", true},
+      {"https://chromewebstore.google.com:8443/", false},
+      {"http://chromewebstore.google.com:8080/", false},
+      {"https://sub.chromewebstore.google.com/", false},
+      {"https://chromewebstore.google.com.example.com/", false},
+  };
+  for (const auto& test_case : kCases) {
+    SCOPED_TRACE(test_case.url);
+    NavigateAndCommit(GURL(test_case.url));
+    SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
+    EXPECT_EQ(GetParam() && test_case.is_web_store, IsViewportMetaEnabled());
+  }
 }
 
 TEST_P(WebStoreViewportMetaTest, DesktopMode) {
