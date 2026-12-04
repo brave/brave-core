@@ -287,6 +287,11 @@ class WorkspaceService : public KeyedService,
   // nobody can see never keep the browser running.
   void ClosePutAwayWindows();
 
+  // Closes the unmanaged window a space was opened from, once the person has
+  // closed that space's window while another window stays open. Left alone it
+  // would stay hidden with nothing pointing back to it.
+  void CloseUnmanagedWindow(SessionID window_id);
+
   raw_ref<Profile> profile_;
   const base::FilePath workspaces_path_;
   raw_ref<PrefService> pref_service_;
