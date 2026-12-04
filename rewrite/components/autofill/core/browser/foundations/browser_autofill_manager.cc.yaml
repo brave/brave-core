@@ -1,0 +1,38 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Declare the Brave hook called below. Forward-declared rather than
+      included so this upstream target keeps no dependency on //brave/...
+      (the symbol resolves at final link).
+    add_after_includes:
+      code: |-
+        namespace brave_autofill {
+        void MaybeRelayAskForValuesToFillToPlatform(
+            autofill::AutofillManager& manager,
+            const autofill::FormData& form,
+            const autofill::FieldGlobalId& field_id);
+        }  // namespace brave_autofill
+
+  - description: |-
+      Relay the event to the platform autofill service so the OS can offer
+      its own credentials alongside the local password manager.
+
+      This has to happen here, at the top of the *Impl(), and not from an
+      Observer::OnBeforeAskForValuesToFill() hook: that is exactly where
+      AndroidAutofillManager::OnAskForValuesToFillImpl() relays it in
+      platform-autofill mode, i.e. strictly after AutofillManager has
+      notified its OnBefore observers. Relaying earlier starts the
+      provider's session (setting its `has_used_cached_form_`) before
+      TouchToFillKeyboardSuppressor evaluates IntendsToShowBottomSheet(),
+      which requires `!has_used_cached_form_` -- so nothing gets suppressed
+      and the platform falls back to inline keyboard suggestions instead of
+      showing its bottom sheet.
+    preempt_function_impl:
+      function_name: BrowserAutofillManager::OnAskForValuesToFillImpl
+      code: |-
+        brave_autofill::MaybeRelayAskForValuesToFillToPlatform(*this, form,
+                                                               field_id);

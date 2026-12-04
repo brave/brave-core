@@ -1,0 +1,27 @@
+diff --git a/components/autofill/core/browser/foundations/browser_autofill_manager.cc b/components/autofill/core/browser/foundations/browser_autofill_manager.cc
+index b8cf10d4414acf67740bbdac9455fb8fb141d7e1..dd4050442ddc3c9c85c6361a41ae4e8f263a8a87 100644
+--- a/components/autofill/core/browser/foundations/browser_autofill_manager.cc
++++ b/components/autofill/core/browser/foundations/browser_autofill_manager.cc
+@@ -178,6 +178,13 @@
+ #include "ui/gfx/image/image.h"
+ #include "url/origin.h"
+ 
++namespace brave_autofill {
++void MaybeRelayAskForValuesToFillToPlatform(
++    autofill::AutofillManager& manager,
++    const autofill::FormData& form,
++    const autofill::FieldGlobalId& field_id);
++}  // namespace brave_autofill
++
+ namespace autofill {
+ 
+ using mojom::SubmissionSource;
+@@ -1184,6 +1191,8 @@ void BrowserAutofillManager::OnAskForValuesToFillImpl(
+     AutofillSuggestionTriggerSource trigger_source,
+     std::optional<PasswordSuggestionRequest> password_request,
+     base::ScopedClosureRunner scoped_on_after) {
++  brave_autofill::MaybeRelayAskForValuesToFillToPlatform(*this, form,
++                                                         field_id);
+   base::TimeTicks suggestion_generation_start_time = base::TimeTicks::Now();
+ 
+   const FormFieldData& field = CHECK_DEREF(form.FindFieldByGlobalId(field_id));

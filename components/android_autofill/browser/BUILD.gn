@@ -9,7 +9,6 @@ source_set("browser") {
   sources = [
     "brave_android_autofill_fallback_controller.cc",
     "brave_android_autofill_fallback_controller.h",
-    "brave_shadow_android_autofill_manager.h",
   ]
 
   deps = [
@@ -20,6 +19,5 @@ source_set("browser") {
     "//components/prefs",
     "//components/user_prefs",
     "//content/public/browser",
-    "//ui/gfx/geometry",
   ]
 }

@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Derive the platform's prefill hints from the locally computed field type
+      when there are no crowdsourcing predictions.
+
+      Brave ships kAutofillServerCommunication disabled, so server
+      predictions never arrive and getServerPredictionsString() always yields
+      the literal "NO_SERVER_DATA" placeholder. Sending that as the only
+      autofill hint tells the platform nothing about the fields, so it never
+      requests a view structure for the prefill request and therefore never
+      offers its fill dialog -- the user only ever gets inline keyboard
+      suggestions.
+
+      The overall type is computed locally (heuristics plus the password form
+      parser's username/password overrides), and lower-cased its name matches
+      the Android autofill hint constants for the types that matter here:
+      USERNAME -> "username", PASSWORD -> "password".
+    regex:
+      pattern: "            String joinedServerPredictions =\n                    mForm.mFields\n                            .get(i)\n                            .getServerPredictionsString()\n                            .toLowerCase(Locale.getDefault());"
+      replace: "            FormFieldData prefillField = mForm.mFields.get(i);\n            String[] serverPredictions = prefillField.getServerPredictions();\n            String hints = prefillField.getServerPredictionsString();\n            if (serverPredictions == null || serverPredictions.length == 0) {\n                String overallType = prefillField.getOverallType();\n                if (overallType != null && !overallType.isEmpty()) {\n                    hints = overallType;\n                }\n            }\n            String joinedServerPredictions = hints.toLowerCase(Locale.getDefault());"
