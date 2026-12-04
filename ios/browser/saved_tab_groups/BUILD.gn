@@ -22,12 +22,21 @@ source_set("features") {
 source_set("sync_delegate") {
   # The upstream factory calls into this target. The BraveCore framework
   # depends on it so the hooks link, and the framework template also
-  # forwards that dep to its generated bundle targets.
-  visibility = [ "//brave/ios:*" ]
+  # forwards that dep to its generated bundle targets. Unit tests depend on
+  # it directly, and that target lives outside //brave/ios/BUILD.gn.
+  visibility = [
+    ":unit_tests",
+    "//brave/ios:*",
+  ]
   sources = [
+    "brave_tab_group_sync_bridge.h",
+    "brave_tab_group_sync_bridge.mm",
     "brave_tab_group_sync_delegate.h",
     "brave_tab_group_sync_delegate.mm",
     "brave_tab_group_sync_model.h",
+    "saved_tab_url.cc",
+    "saved_tab_url.h",
+    "tab_group_sync_bridge.h",
     "tab_group_sync_service_hook.mm",
   ]
   deps = [
@@ -45,9 +54,13 @@ source_set("sync_delegate") {
 
 source_set("unit_tests") {
   testonly = true
-  sources = [ "tab_group_id_unittest.mm" ]
+  sources = [
+    "saved_tab_url_unittest.cc",
+    "tab_group_id_unittest.mm",
+  ]
   deps = [
     ":features",
+    ":sync_delegate",
     "//base",
     "//base/test:test_support",
     "//testing/gtest",
