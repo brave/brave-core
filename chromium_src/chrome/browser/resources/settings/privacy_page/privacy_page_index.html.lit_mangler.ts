@@ -45,8 +45,8 @@ mangle(
         </settings-brave-tor-subpage>
       \` : ''}
 
-      <settings-brave-data-collection-subpage id="dataCollection" slot="view">
-      </settings-brave-data-collection-subpage>
+      <settings-brave-data-collection-page id="dataCollection" slot="view">
+      </settings-brave-data-collection-page>
 
       \${this.showBraveGoogleSignInView_() &&
           this.shouldRenderView_(this.routes_.SITE_SETTINGS_GOOGLE_SIGN_IN) ? html\`
