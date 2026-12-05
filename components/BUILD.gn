@@ -137,6 +137,10 @@ test("brave_components_unittests") {
   }
 
   if (use_blink) {
+    if (!is_android) {
+      deps +=
+          [ "//brave/components/background_web_contents/content:unit_tests" ]
+    }
     if (enable_local_ai) {
       deps += [
         "//brave/components/history_embeddings:unit_tests",

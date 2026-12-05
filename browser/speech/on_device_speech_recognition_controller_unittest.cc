@@ -29,7 +29,7 @@
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "base/time/time.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
 #include "brave/components/local_ai/core/on_device_speech_recognition.mojom.h"
 #include "chrome/browser/profiles/profile.h"
@@ -119,7 +119,8 @@ class FakeSpeechRecognitionFactory
 // Stand-in for the worker's BackgroundWebContents. Needs no renderer; runs an
 // on-destroyed closure so the fixture can observe teardown, and can simulate an
 // unexpected renderer loss.
-class FakeBackgroundWebContents : public local_ai::BackgroundWebContents {
+class FakeBackgroundWebContents
+    : public background_web_contents::BackgroundWebContents {
  public:
   FakeBackgroundWebContents(Delegate* delegate, base::OnceClosure on_destroyed)
       : delegate_(delegate), on_destroyed_(std::move(on_destroyed)) {}
@@ -191,8 +192,9 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
   // production async pipeline produces: synchronous success, an async creation
   // failure, and a captured (deferred) reply for stale-reply tests.
   void CreateFakeBwc(
-      base::WeakPtr<local_ai::BackgroundWebContents::Delegate> delegate,
-      local_ai::BackgroundWebContentsCreatedCallback created) {
+      base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+          delegate,
+      background_web_contents::BackgroundWebContentsCreatedCallback created) {
     ++bwc_created_count_;
     if (capture_created_) {
       // Hold the reply plus delegate so a test can deliver a stale reply after
@@ -207,9 +209,10 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
       // Start() finishes queuing before the teardown happens.
       base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
           FROM_HERE,
-          base::BindOnce(std::move(created),
-                         std::unique_ptr<local_ai::BackgroundWebContents>(),
-                         nullptr));
+          base::BindOnce(
+              std::move(created),
+              std::unique_ptr<background_web_contents::BackgroundWebContents>(),
+              nullptr));
       return;
     }
     std::move(created).Run(MakeFakeBwc(delegate, &last_bwc_), &otr_profile_);
@@ -218,7 +221,8 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
   // Builds a fake worker BackgroundWebContents that nulls `*tracker` when the
   // controller drops it, so a test can observe teardown.
   std::unique_ptr<FakeBackgroundWebContents> MakeFakeBwc(
-      base::WeakPtr<local_ai::BackgroundWebContents::Delegate> delegate,
+      base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+          delegate,
       raw_ptr<FakeBackgroundWebContents>* tracker) {
     auto bwc = std::make_unique<FakeBackgroundWebContents>(
         delegate.get(),
@@ -379,8 +383,10 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
   // When set, CreateFakeBwc captures the reply plus delegate instead of
   // completing creation, so a test can deliver a stale reply later.
   bool capture_created_ = false;
-  base::WeakPtr<local_ai::BackgroundWebContents::Delegate> captured_delegate_;
-  local_ai::BackgroundWebContentsCreatedCallback captured_created_;
+  base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+      captured_delegate_;
+  background_web_contents::BackgroundWebContentsCreatedCallback
+      captured_created_;
   int bwc_created_count_ = 0;
   int bwc_destroyed_count_ = 0;
   std::unique_ptr<OnDeviceSpeechRecognitionController> controller_;

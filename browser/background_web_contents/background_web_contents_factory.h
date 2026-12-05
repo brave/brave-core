@@ -3,21 +3,21 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_BROWSER_LOCAL_AI_BACKGROUND_WEB_CONTENTS_FACTORY_H_
-#define BRAVE_BROWSER_LOCAL_AI_BACKGROUND_WEB_CONTENTS_FACTORY_H_
+#ifndef BRAVE_BROWSER_BACKGROUND_WEB_CONTENTS_BACKGROUND_WEB_CONTENTS_FACTORY_H_
+#define BRAVE_BROWSER_BACKGROUND_WEB_CONTENTS_BACKGROUND_WEB_CONTENTS_FACTORY_H_
 
 #include <memory>
 #include <optional>
 
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
 #include "services/network/public/mojom/web_sandbox_flags.mojom-shared.h"
 
 class GURL;
 class Profile;
 
-namespace local_ai {
+namespace background_web_contents {
 
 // Reply for CreateBackgroundWebContents(). Hands back the created worker
 // environment and the guest OTR profile it lives in (both null on failure).
@@ -44,6 +44,6 @@ void CreateBackgroundWebContents(
     base::WeakPtr<BackgroundWebContents::Delegate> delegate,
     BackgroundWebContentsCreatedCallback created);
 
-}  // namespace local_ai
+}  // namespace background_web_contents
 
-#endif  // BRAVE_BROWSER_LOCAL_AI_BACKGROUND_WEB_CONTENTS_FACTORY_H_
+#endif  // BRAVE_BROWSER_BACKGROUND_WEB_CONTENTS_BACKGROUND_WEB_CONTENTS_FACTORY_H_

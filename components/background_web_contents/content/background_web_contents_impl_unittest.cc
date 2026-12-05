@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/components/local_ai/content/background_web_contents_impl.h"
+#include "brave/components/background_web_contents/content/background_web_contents_impl.h"
 
 #include <memory>
 #include <optional>
@@ -18,7 +18,7 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
-namespace local_ai {
+namespace background_web_contents {
 
 class MockDelegate : public BackgroundWebContents::Delegate {
  public:
@@ -116,4 +116,4 @@ TEST_F(BackgroundWebContentsImplTest, OverriddenSandboxFlags) {
   EXPECT_FALSE(rfh->IsSandboxed(network::mojom::WebSandboxFlags::kOrigin));
 }
 
-}  // namespace local_ai
+}  // namespace background_web_contents

@@ -79,7 +79,8 @@ if (enable_local_ai) {
     deps = [
       "//base",
       "//brave/app:brave_generated_resources_grit",
-      "//brave/browser/local_ai",
+      "//brave/browser/background_web_contents",
+      "//brave/components/background_web_contents/core",
       "//brave/components/local_ai/core",
       "//brave/components/local_ai/core:speech_recognition_mojom",
       "//chrome/browser:browser_process",
@@ -160,6 +161,7 @@ if (enable_local_ai) {
       "//base",
       "//base/test:test_support",
       "//brave/app:brave_generated_resources_grit",
+      "//brave/components/background_web_contents/core",
       "//brave/components/brave_component_updater/browser:test_support",
       "//brave/components/local_ai/core",
       "//brave/components/local_ai/core:features",

@@ -3,15 +3,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_COMPONENTS_LOCAL_AI_CONTENT_BACKGROUND_WEB_CONTENTS_IMPL_H_
-#define BRAVE_COMPONENTS_LOCAL_AI_CONTENT_BACKGROUND_WEB_CONTENTS_IMPL_H_
+#ifndef BRAVE_COMPONENTS_BACKGROUND_WEB_CONTENTS_CONTENT_BACKGROUND_WEB_CONTENTS_IMPL_H_
+#define BRAVE_COMPONENTS_BACKGROUND_WEB_CONTENTS_CONTENT_BACKGROUND_WEB_CONTENTS_IMPL_H_
 
 #include <memory>
 #include <optional>
 
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
 #include "brave/components/restricted_web_contents_delegate/restricted_web_contents_delegate.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "services/network/public/mojom/web_sandbox_flags.mojom-shared.h"
@@ -21,7 +21,7 @@ namespace content {
 class BrowserContext;
 }  // namespace content
 
-namespace local_ai {
+namespace background_web_contents {
 
 // Content-layer implementation of BackgroundWebContents. Manages a hidden
 // WebContents that runs in the background without any visible UI, modeled
@@ -81,6 +81,6 @@ class BackgroundWebContentsImpl : public BackgroundWebContents,
   std::unique_ptr<content::WebContents> web_contents_;
 };
 
-}  // namespace local_ai
+}  // namespace background_web_contents
 
-#endif  // BRAVE_COMPONENTS_LOCAL_AI_CONTENT_BACKGROUND_WEB_CONTENTS_IMPL_H_
+#endif  // BRAVE_COMPONENTS_BACKGROUND_WEB_CONTENTS_CONTENT_BACKGROUND_WEB_CONTENTS_IMPL_H_
