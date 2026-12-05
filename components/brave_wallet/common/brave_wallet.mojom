@@ -1230,6 +1230,11 @@ interface KeyringService {
       string mnemonic, string password, bool is_legacy_eth_seed_format)
       => (bool is_valid_mnemonic);
 
+  // Verifies that a mnemonic matches the existing locked wallet without
+  // changing wallet state.
+  VerifyMnemonicForRecovery(string mnemonic, bool is_legacy_eth_seed_format)
+      => (RecoverWalletResult result);
+
   // Recovers access to an existing locked wallet using its mnemonic and a new
   // password. Imported accounts cannot be recovered from the mnemonic, so if
   // any exist this returns kImportedAccountsPresent unless
