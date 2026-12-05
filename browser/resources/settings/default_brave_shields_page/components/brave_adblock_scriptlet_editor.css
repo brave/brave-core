@@ -1,0 +1,52 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+   This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file,
+   You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=//resources/cr_elements/cr_shared_style_lit.css.js
+ * #import=../../settings_shared_lit.css.js
+ * #include=cr-shared-style-lit settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+div[slot=body] {
+  overflow: hidden;
+}
+
+.flex {
+  display: grid;
+  grid-template-columns: 1fr 70%;
+  align-items: baseline;
+}
+
+.content {
+  margin-bottom: 5px;
+}
+
+textarea {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: scroll;
+  width: 100%;
+  min-height: 350px;
+  max-height: 700px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+textarea::placeholder {
+  white-space: pre-line;
+  color: var(--leo-color-systemfeedback-error-text);
+}
+
+.input-affix {
+  color: var(--cr-secondary-text-color);
+  background: var(--cr-hover-background-color);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+  white-space: nowrap;
+}
