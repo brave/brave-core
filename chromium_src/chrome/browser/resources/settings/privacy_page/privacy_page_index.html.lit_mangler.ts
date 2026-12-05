@@ -80,10 +80,10 @@ mangle(
 
       \${this.showBraveWalletViews_() &&
           this.shouldRenderView_(this.routes_.SITE_SETTINGS_ETHEREUM) ? html\`
-        <site-settings-ethereum-page slot="view" id="ethereum"
+        <site-settings-ethereum slot="view" id="ethereum"
             data-parent-view-id="privacy"
             route-path="\${this.routes_.SITE_SETTINGS_ETHEREUM.path}">
-        </site-settings-ethereum-page>
+        </site-settings-ethereum>
       \` : ''}
 
       \${this.showBraveWalletViews_() &&
