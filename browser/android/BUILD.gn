@@ -10,6 +10,7 @@ import("//brave/components/brave_rewards/core/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/components/web_discovery/buildflags/buildflags.gni")
+import("//extensions/buildflags/buildflags.gni")
 import("//third_party/widevine/cdm/widevine.gni")
 
 assert(is_android)
@@ -115,8 +116,13 @@ source_set("tabs_impl") {
     "//brave/components/web_discovery/buildflags",
     "//chrome/browser/profiles:profile",
     "//content/public/browser",
+    "//extensions/buildflags",
     "//third_party/widevine/cdm:buildflags",
   ]
+
+  if (enable_extensions_core) {
+    deps += [ "//brave/browser/extensions" ]
+  }
 
   if (enable_web_discovery) {
     deps += [ "//brave/browser/web_discovery" ]
