@@ -1,0 +1,1 @@
+section_at_top_level.h.star:1:1: cxx.section("protected") cannot be declared in the top level

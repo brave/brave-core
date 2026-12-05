@@ -1,0 +1,1 @@
+type_declared_twice.h: cxx.type("Foo") is declared twice: at type_declared_twice.h.star:1:1 and at type_declared_twice.h.star:2:1

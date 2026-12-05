@@ -1,0 +1,1 @@
+scope_declared_twice.h: cxx.type("Foo") > cxx.method("Bar") is declared twice: at scope_declared_twice.h.star:2:5 and at scope_declared_twice.h.star:3:5

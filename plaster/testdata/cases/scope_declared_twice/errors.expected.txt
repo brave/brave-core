@@ -1,1 +1,0 @@
-foo.h: cxx.type("Foo") > cxx.method("Bar") is declared twice: at foo.h.star:2:5 and at foo.h.star:3:5

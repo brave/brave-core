@@ -51,13 +51,14 @@ The vocabulary (`cxx.rs`) never validates anything itself.
 
 ## Tests
 
-`tests/golden.rs` runs every case under `testdata/cases/<case>/`, a small
-tree whose files sit side by side:
+`tests/golden.rs` runs the cases in the flat directory `testdata/cases/`,
+in the manner of gn's format tests. A case is every file whose name starts
+with `<case>.`, and each case is its own graph:
 
-- `foo.h.star`: a plaster file;
-- `foo.h`: the pristine upstream it edits;
-- `foo.expected.h`: the golden edited source;
-- `errors.expected.txt`: the golden errors, when the case fails.
+- `<case>.h.star`: a plaster file, for the upstream file `<case>.h`;
+- `<case>.h`: the pristine upstream it edits;
+- `<case>.expected.h`: the golden edited source;
+- `<case>.errors.expected.txt`: the golden errors, when the case fails.
 
 ```sh
 cargo test --test golden                  # all cases

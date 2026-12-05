@@ -1,8 +1,8 @@
 Traceback (most recent call last):
-  * foo.h.star:3, in <module>
+  * scope_adopted_twice.h.star:3, in <module>
       cxx.type("Qux", BAR)
 error: cxx.method("Bar") is already part of another scope
- --> foo.h.star:3:1
+ --> scope_adopted_twice.h.star:3:1
   |
 3 | cxx.type("Qux", BAR)
   | ^^^^^^^^^^^^^^^^^^^^

@@ -1,1 +1,0 @@
-foo.h.star:1:1: cxx.type("Foo") matches 2 times in foo.h

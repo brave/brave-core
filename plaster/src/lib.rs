@@ -86,10 +86,16 @@ pub fn upstream_file(rewrite_root: &Path, star: &Path) -> Result<String> {
 
 /// Evaluates every plaster file under `rewrite_root` and builds their graph.
 pub fn build_graph(rewrite_root: &Path) -> Result<Graph> {
+    build_graph_from(rewrite_root, &star_files(rewrite_root)?)
+}
+
+/// Evaluates the plaster files `stars`, under `rewrite_root`, and builds
+/// their graph.
+pub fn build_graph_from(rewrite_root: &Path, stars: &[PathBuf]) -> Result<Graph> {
     let mut files = Vec::new();
-    for star in star_files(rewrite_root)? {
-        let file = upstream_file(rewrite_root, &star)?;
-        let source = std::fs::read_to_string(&star)
+    for star in stars {
+        let file = upstream_file(rewrite_root, star)?;
+        let source = std::fs::read_to_string(star)
             .with_context(|| format!("reading {}", star.display()))?;
         // Labelled by the rewrite-relative path, so messages do not depend
         // on where plaster runs from.
