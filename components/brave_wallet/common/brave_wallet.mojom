@@ -2160,6 +2160,8 @@ enum ZCashAddressError {
   kNotZCashAccount,
   kInvalidSenderType,
   kInvalidRecipientType,
+  // Shielded recipient requires Ironwood, which is disabled.
+  kIronwoodRecipientNotSupported,
 };
 
 struct ZCashOrchardNoteInfo {

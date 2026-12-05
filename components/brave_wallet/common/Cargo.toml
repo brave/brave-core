@@ -16,6 +16,7 @@ ciborium = "0.2.2"
 parity-scale-codec = "3.7.5"
 crc32fast = "1.5.0"
 memchr = "2.7.6"
+orchard = { version = "0.15", default-features = false }
 
 [lib]
 name = "brave_wallet"
