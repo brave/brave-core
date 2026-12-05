@@ -24,48 +24,50 @@
  * Preview.
  */
 import '//resources/cr_elements/cr_input/cr_input.js';
-import '//resources/cr_elements/cr_hidden_style.css.js';
 import '//resources/cr_elements/icons.html.js';
-import '//resources/cr_elements/cr_shared_style.css.js';
 import '//resources/cr_elements/cr_shared_vars.css.js';
 import '//resources/polymer/v3_0/iron-dropdown/iron-dropdown.js';
 import '//resources/polymer/v3_0/iron-icon/iron-icon.js';
 import '//resources/polymer/v3_0/paper-spinner/paper-spinner-lite.js';
 
 import type {CrInputElement} from '//resources/cr_elements/cr_input/cr_input.js';
+import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
+import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 import type {IronDropdownElement} from '//resources/polymer/v3_0/iron-dropdown/iron-dropdown.js';
-import type {DomRepeatEvent} from '//resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {PolymerElement} from '//resources/polymer/v3_0/polymer/polymer_bundled.min.js';
 
-import {getTemplate} from './searchable_drop_down_cros.html.js';
+import {getCss} from './searchable_drop_down_cros.css.js';
+import {getHtml} from './searchable_drop_down_cros.html.js';
 
-export interface SearchableDropDownElement {
+export interface SearchableDropDownCrosElement {
   $: {
     search: CrInputElement,
     dropdown: IronDropdownElement,
   };
 }
 
-export class SearchableDropDownElement extends PolymerElement {
+export class SearchableDropDownCrosElement extends CrLitElement {
   static get is() {
-    return 'searchable-drop-down';
+    return 'searchable-drop-down-cros';
   }
 
-  static get template() {
-    return getTemplate();
+  static override get styles() {
+    return getCss();
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)();
+  }
+
+  static override get properties() {
     return {
       autofocus: {
         type: Boolean,
-        value: false,
-        reflectToAttribute: true,
+        reflect: true,
       },
 
       readonly: {
         type: Boolean,
-        reflectToAttribute: true,
+        reflect: true,
       },
 
       /**
@@ -74,22 +76,21 @@ export class SearchableDropDownElement extends PolymerElement {
        */
       errorMessageAllowed: {
         type: Boolean,
-        value: false,
-        reflectToAttribute: true,
+        reflect: true,
       },
 
       /**
        * When |errorMessage| is set, the text field is highlighted red and
        * |errorMessage| is displayed beneath it.
        */
-      errorMessage: String,
+      errorMessage: {type: String},
 
       /**
        * Message to display next to the loading spinner.
        */
-      loadingMessage: String,
+      loadingMessage: {type: String},
 
-      placeholder: String,
+      placeholder: {type: String},
 
       /**
        * Used to track in real time if the |value| in cr-searchable-drop-down
@@ -101,36 +102,20 @@ export class SearchableDropDownElement extends PolymerElement {
        */
       invalid: {
         type: Boolean,
-        value: false,
         notify: true,
       },
 
-      items: {
-        type: Array,
-        observer: 'onItemsChanged_',
-      },
+      items: {type: Array},
 
       value: {
         type: String,
         notify: true,
-        observer: 'updateInvalid_',
       },
 
-      label: {
-        type: String,
-        value: '',
-      },
-
-      updateValueOnInput: Boolean,
-
-      showLoading: {
-        type: Boolean,
-        value: false,
-      },
-
-      searchTerm_: String,
-
-      dropdownRefitPending_: Boolean,
+      label: {type: String},
+      updateValueOnInput: {type: Boolean},
+      showLoading: {type: Boolean},
+      searchTerm_: {type: String},
 
       /**
        * Whether the dropdown is currently open. Should only be used by CSS
@@ -138,53 +123,69 @@ export class SearchableDropDownElement extends PolymerElement {
        */
       opened_: {
         type: Boolean,
-        value: false,
-        reflectToAttribute: true,
+        reflect: true,
       },
     };
   }
 
-  declare autofocus: boolean;
-  declare readonly: boolean;
-  declare errorMessageAllowed: boolean;
-  declare errorMessage: string;
-  declare loadingMessage: string;
-  declare placeholder: string;
-  declare invalid: boolean;
-  declare items: string[];
-  declare value: string;
-  declare label: string;
-  declare updateValueOnInput: boolean;
-  declare showLoading: boolean;
+  override accessor autofocus: boolean = false;
+  accessor readonly: boolean = false;
+  accessor errorMessageAllowed: boolean = false;
+  accessor errorMessage: string = '';
+  accessor loadingMessage: string = '';
+  accessor placeholder: string = '';
+  accessor invalid: boolean = false;
+  accessor items: string[] = [];
+  accessor value: string = '';
+  accessor label: string = '';
+  accessor updateValueOnInput: boolean = false;
+  accessor showLoading: boolean = false;
 
-  private declare searchTerm_: string;
-  private declare dropdownRefitPending_: boolean;
-  private declare opened_: boolean;
+  private accessor searchTerm_: string = '';
+  private accessor opened_: boolean = false;
+  private dropdownRefitPending_: boolean = false;
   private openDropdownTimeoutId_: number = 0;
-  private resizeObserver_: ResizeObserver|null = null;
-  private pointerDownListener_: (e: Event) => void;
+  private resizeObserver_: ResizeObserver = new ResizeObserver(() => {
+    this.resizeDropdown_();
+  });
+  private pointerDownListener_: (e: Event) => void =
+      this.onPointerDown_.bind(this);
 
   override connectedCallback() {
     super.connectedCallback();
 
-    this.pointerDownListener_ = this.onPointerDown_.bind(this);
     document.addEventListener('pointerdown', this.pointerDownListener_);
-    this.resizeObserver_ = new ResizeObserver(() => {
-      this.resizeDropdown_();
-    });
-    this.resizeObserver_.observe(this.$.search);
-  }
-
-  override ready() {
-    super.ready();
-    this.addEventListener('mousemove', this.onMouseMove_.bind(this));
+    if (this.hasUpdated) {
+      this.resizeObserver_.observe(this.$.search);
+    }
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
 
     document.removeEventListener('pointerdown', this.pointerDownListener_);
-    this.resizeObserver_!.unobserve(this.$.search);
+    this.resizeObserver_.unobserve(this.$.search);
+  }
+
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties);
+    this.addEventListener('mousemove', this.onMouseMove_.bind(this));
+    this.resizeObserver_.observe(this.$.search);
+  }
+
+  override updated(changedProperties: PropertyValues<this>) {
+    super.updated(changedProperties);
+
+    if (changedProperties.has('value')) {
+      this.updateInvalid_();
+    }
+
+    if (changedProperties.has('items')) {
+      // Refit the iron-dropdown so that it can expand as neccessary to
+      // accommodate new items. Refitting is done on a new task because the
+      // change notification might not yet have propagated to the iron-dropdown.
+      this.enqueueDropdownRefit_();
+    }
   }
 
   /**
@@ -241,14 +242,7 @@ export class SearchableDropDownElement extends PolymerElement {
     this.openDropdownTimeoutId_ = setTimeout(this.openDropdown_.bind(this));
   }
 
-  private onItemsChanged_() {
-    // Refit the iron-dropdown so that it can expand as neccessary to
-    // accommodate new items. Refitting is done on a new task because the change
-    // notification might not yet have propagated to the iron-dropdown.
-    this.enqueueDropdownRefit_();
-  }
-
-  private onFocus_() {
+  protected onFocus_() {
     if (this.readonly) {
       return;
     }
@@ -307,7 +301,7 @@ export class SearchableDropDownElement extends PolymerElement {
     }
   }
 
-  private onKeyDown_(event: KeyboardEvent) {
+  protected onKeydown_(event: KeyboardEvent) {
     const dropdown = this.$.dropdown;
     if (!dropdown.opened) {
       if (this.readonly) {
@@ -344,10 +338,8 @@ export class SearchableDropDownElement extends PolymerElement {
           break;
         }
         selected.removeAttribute('selected_');
-        this.value = (dropdown.querySelector('dom-repeat')!.modelForElement(
-                          selected) as unknown as {
-                       item: string,
-                     }).item;
+        const index = Number(selected.dataset['index']);
+        this.value = this.getFilteredItems_()[index];
         this.searchTerm_ = '';
         this.closeDropdown_();
         // Stop the default submit action.
@@ -399,7 +391,7 @@ export class SearchableDropDownElement extends PolymerElement {
     items[nextIndex].scrollIntoViewIfNeeded();
   }
 
-  private onInput_() {
+  protected onInput_() {
     this.searchTerm_ = this.$.search.value;
 
     if (this.updateValueOnInput) {
@@ -425,10 +417,11 @@ export class SearchableDropDownElement extends PolymerElement {
     this.updateInvalid_();
   }
 
-  private onSelect_(event: DomRepeatEvent<string>) {
+  protected onClick_(event: Event) {
     this.closeDropdown_();
 
-    this.value = event.model.item;
+    const index = Number((event.currentTarget as HTMLElement).dataset['index']);
+    this.value = this.getFilteredItems_()[index];
     this.searchTerm_ = '';
 
     const selected = this.findSelectedItem_();
@@ -438,26 +431,23 @@ export class SearchableDropDownElement extends PolymerElement {
     }
   }
 
-  private filterItems_(searchTerm: string): ((s: string) => boolean)|null {
-    if (!searchTerm) {
-      return null;
+  protected getFilteredItems_(): string[] {
+    if (!this.searchTerm_) {
+      return this.items;
     }
-    return function(item) {
-      return item.toLowerCase().includes(searchTerm.toLowerCase());
-    };
+    const searchTerm = this.searchTerm_.toLowerCase();
+    return this.items.filter(item => item.toLowerCase().includes(searchTerm));
   }
 
-  private shouldShowErrorMessage_(
-      errorMessage: string, errorMessageAllowed: boolean): boolean {
-    return !!this.getErrorMessage_(errorMessage, errorMessageAllowed);
+  protected shouldShowErrorMessage_(): boolean {
+    return !!this.getErrorMessage_();
   }
 
-  private getErrorMessage_(errorMessage: string, errorMessageAllowed: boolean):
-      string {
-    if (!errorMessageAllowed) {
+  protected getErrorMessage_(): string {
+    if (!this.errorMessageAllowed) {
       return '';
     }
-    return errorMessage;
+    return this.errorMessage;
   }
 
   /**
@@ -467,7 +457,7 @@ export class SearchableDropDownElement extends PolymerElement {
    * updateValueOnInput is false. When updateValueOnInput is true, it is ok to
    * leave the user's text in the dropdown search bar when focus is changed.
    */
-  private onBlur_() {
+  protected onBlur_() {
     if (!this.updateValueOnInput) {
       this.$.search.value = this.value;
     }
@@ -488,9 +478,9 @@ export class SearchableDropDownElement extends PolymerElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'searchable-drop-down': SearchableDropDownElement;
+    'searchable-drop-down-cros': SearchableDropDownCrosElement;
   }
 }
 
 customElements.define(
-    SearchableDropDownElement.is, SearchableDropDownElement);
+    SearchableDropDownCrosElement.is, SearchableDropDownCrosElement);

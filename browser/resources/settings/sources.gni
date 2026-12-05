@@ -43,10 +43,11 @@ brave_settings_web_component_files = [
   "default_brave_shields_page/shields_page_index.ts",
   "getting_started_page/getting_started.ts",
   "getting_started_page/getting_started_page_index.ts",
-  "ui/searchable_drop_down_cros.ts",
 ]
 
 brave_settings_ts_files = [
+  "ui/searchable_drop_down_cros.html.ts",
+  "ui/searchable_drop_down_cros.ts",
   "brave_content_page/content_page_index.html.ts",
   "brave_content_page/content_page_index.ts",
   "brave_content_page/content.html.ts",
@@ -162,6 +163,7 @@ brave_settings_ts_files = [
 ]
 
 brave_settings_local_css_files = [
+  "ui/searchable_drop_down_cros.css",
   "brave_content_page/content_page_index.css",
   "brave_content_page/content.css",
   "brave_default_extensions_page/brave_extensions_page_index.css",
