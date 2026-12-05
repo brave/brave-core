@@ -21,7 +21,6 @@ import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
 import * as BraveOriginMojom from '../brave_origin_settings.mojom-webui.js';
 import {getCss} from './brave_origin_page.css.js';
 import {getHtml} from './brave_origin_page.html.js';
-import type {OriginToggleButtonElement} from './origin_toggle_button.js';
 
 const SettingsBraveOriginPageElementBase = RelaunchMixinLit(CrLitElement);
 
@@ -114,18 +113,17 @@ export class SettingsBraveOriginPageElement
 
     // Turn off all toggles that are currently on
     for (const toggle of toggles) {
-      const toggleElement = toggle as OriginToggleButtonElement;
-      if (toggleElement.checked) {
+      if (toggle.checked) {
         // Set to off (accounting for inverted toggles)
-        const valueToSet = toggleElement.inverted ? true : false;
+        const valueToSet = toggle.inverted ? true : false;
         await this.braveOriginHandler_.setPolicyValue(
-            toggleElement.policyKey, valueToSet);
+            toggle.policyKey, valueToSet);
       }
     }
 
     // Reload all toggle states
     for (const toggle of toggles) {
-      await (toggle as OriginToggleButtonElement).loadPolicyValue_();
+      await toggle.loadPolicyValue_();
     }
 
     // Check if restart is needed after reset
