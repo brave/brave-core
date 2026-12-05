@@ -1,0 +1,17 @@
+diff --git a/third_party/blink/public/common/widget/visual_properties.h b/third_party/blink/public/common/widget/visual_properties.h
+index 3760f6f3a01310e9a3301c233dad45f484e2bcc6..de11787850b91d20190d2ab08f8a1dd0eba0bf04 100644
+--- a/third_party/blink/public/common/widget/visual_properties.h
++++ b/third_party/blink/public/common/widget/visual_properties.h
+@@ -53,6 +53,12 @@ namespace blink {
+ // updated page properties from (1) but are still seeing old widget properties.
+ 
+ struct BLINK_COMMON_EXPORT VisualProperties {
++  // Brave: the outermost main frame size in DIP. Populated for child
++  // frame widgets so a cross-site iframe can farble its window and
++  // device dimensions to the top frame's size before the asynchronous
++  // viewport intersection update arrives. Empty for the outermost main
++  // frame widget, which already knows its own size.
++  gfx::Size outermost_main_frame_size;
+   // Info about all screens, including the one currently showing the widget.
+   display::ScreenInfos screen_infos;
+ 

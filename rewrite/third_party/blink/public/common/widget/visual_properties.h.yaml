@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Mirror the outermost main frame size added to the VisualProperties mojom.
+
+      See the matching field in visual_properties.mojom: it is populated for
+      child frame widgets so a cross-site iframe can farble window and device
+      dimensions to the top frame's size before the asynchronous viewport
+      intersection update arrives.
+    regex:
+      re_pattern: '(struct BLINK_COMMON_EXPORT VisualProperties \{)'
+      replace: |-
+        \1
+          // Brave: the outermost main frame size in DIP. Populated for child
+          // frame widgets so a cross-site iframe can farble its window and
+          // device dimensions to the top frame's size before the asynchronous
+          // viewport intersection update arrives. Empty for the outermost main
+          // frame widget, which already knows its own size.
+          gfx::Size outermost_main_frame_size;

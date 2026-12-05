@@ -1,0 +1,16 @@
+diff --git a/third_party/blink/public/common/widget/visual_properties_mojom_traits.h b/third_party/blink/public/common/widget/visual_properties_mojom_traits.h
+index ead61863cb6af4bbbd9666ac8caa4fc684272ca8..3037f16240ba6c6793a01c48eecf292a64a943e7 100644
+--- a/third_party/blink/public/common/widget/visual_properties_mojom_traits.h
++++ b/third_party/blink/public/common/widget/visual_properties_mojom_traits.h
+@@ -18,6 +18,11 @@ namespace mojo {
+ template <>
+ struct BLINK_COMMON_EXPORT StructTraits<blink::mojom::VisualPropertiesDataView,
+                                         blink::VisualProperties> {
++  // Brave: see VisualProperties::outermost_main_frame_size.
++  static const gfx::Size& outermost_main_frame_size(
++      const blink::VisualProperties& r) {
++    return r.outermost_main_frame_size;
++  }
+   static const display::ScreenInfos& screen_infos(
+       const blink::VisualProperties& r) {
+     return r.screen_infos;

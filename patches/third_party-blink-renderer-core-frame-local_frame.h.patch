@@ -1,0 +1,18 @@
+diff --git a/third_party/blink/renderer/core/frame/local_frame.h b/third_party/blink/renderer/core/frame/local_frame.h
+index e0244fb02f2aae1496f471542c85efdb5e4a1cf3..8fe618806455eaeb28e2300c401b613ad35b1010 100644
+--- a/third_party/blink/renderer/core/frame/local_frame.h
++++ b/third_party/blink/renderer/core/frame/local_frame.h
+@@ -1026,6 +1026,13 @@ class CORE_EXPORT LocalFrame final
+ #if BUILDFLAG(IS_ANDROID)
+   void PerformFullContentSpellCheck();
+ #endif  // BUILDFLAG(IS_ANDROID)
++  void SeedOutermostMainFrameSizeForFarbling(const gfx::Size& size) {
++    if (!size.IsEmpty() &&
++        intersection_state_.outermost_main_frame_size.IsEmpty()) {
++      intersection_state_.outermost_main_frame_size = size;
++    }
++  }
++
+  private:
+   friend class FrameNavigationDisabler;
+   // LocalFrameMojoHandler is a part of LocalFrame.

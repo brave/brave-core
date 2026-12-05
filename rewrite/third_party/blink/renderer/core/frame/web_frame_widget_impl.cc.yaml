@@ -15,3 +15,20 @@ substitutions:
       replace: |-
         if (window_screen_has_changed &&
                     RuntimeEnabledFeatures::BraveWindowManagementEnabled()) {
+
+  - description: |-
+      Seed the local root's outermost main frame size for farbling.
+
+      VisualProperties are applied synchronously when a child frame widget is
+      set up, before any script runs in the frame, so this gives a cross-site
+      iframe the top frame's size for farbling window and device dimensions even
+      on a warm reload, where the asynchronous viewport intersection update
+      would lose the race. For the outermost main frame this is empty and
+      GetOutermostMainFrameSize() ignores it anyway.
+    preempt_function_impl:
+      function_name: WebFrameWidgetImpl::UpdateVisualProperties
+      code: |-
+        if (!ForMainFrame() && local_root_ && local_root_->GetFrame()) {
+          local_root_->GetFrame()->SeedOutermostMainFrameSizeForFarbling(
+              properties.outermost_main_frame_size);
+        }

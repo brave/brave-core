@@ -1,0 +1,24 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Carry the outermost main frame size in VisualProperties.
+
+      A child frame widget receives its VisualProperties synchronously as it is
+      set up, before any script runs in the frame. Delivering the outermost main
+      frame size here lets a cross-site iframe farble window and device
+      dimensions to the top frame's size on its first script, rather than
+      leaking near-zero values until the asynchronous viewport intersection
+      update arrives.
+    regex:
+      re_pattern: '(struct VisualProperties \{)'
+      replace: |-
+        \1
+          // Brave: the outermost main frame size in DIP. Populated for child
+          // frame widgets so a cross-site iframe can farble its window and
+          // device dimensions to the top frame's size before the asynchronous
+          // viewport intersection update arrives.
+          gfx.mojom.Size outermost_main_frame_size;
