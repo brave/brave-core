@@ -5,20 +5,18 @@
 
 import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
 
-import '../settings_shared.css.js';
-
 import type { CrViewManagerElement } from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
-import { RouteObserverMixin } from '../route_observer_mixin.js';
 import type { Route } from '../router.js';
+import { RouteObserverMixinLit } from '../router.js';
 import { routes } from '../route.js';
 
 import type { SettingsPlugin } from '../settings_main/settings_plugin.js';
-import { SearchableViewContainerMixin } from '../settings_page/searchable_view_container_mixin.js';
+import { SearchableViewContainerMixinLit } from '../settings_page/searchable_view_container_mixin_lit.js';
 
-import { getTemplate } from './content_page_index.html.js';
-import {loadTimeData} from '../i18n_setup.js'
+import { getCss } from './content_page_index.css.js';
+import { getHtml } from './content_page_index.html.js';
 
 import {pageVisibility} from '../page_visibility.js';
 import type {PageVisibility} from '../page_visibility.js';
@@ -30,7 +28,7 @@ export interface SettingsBraveContentPageIndexElement {
 }
 
 const SettingsBraveContentPageIndexElementBase =
-  SearchableViewContainerMixin(RouteObserverMixin(PolymerElement));
+  SearchableViewContainerMixinLit(RouteObserverMixinLit(CrLitElement));
 
 export class SettingsBraveContentPageIndexElement extends
 SettingsBraveContentPageIndexElementBase implements SettingsPlugin {
@@ -38,22 +36,21 @@ SettingsBraveContentPageIndexElementBase implements SettingsPlugin {
     return 'settings-brave-content-page-index';
   }
 
-  static get template() {
-    return getTemplate();
+  static override get styles() {
+    return getCss();
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)();
+  }
+
+  static override get properties() {
     return {
-      pageVisibility_: {
-        type: Object,
-        value() {
-          return pageVisibility || {};
-        },
-      },
+      pageVisibility_: {type: Object},
     };
   }
 
-  declare private pageVisibility_: PageVisibility;
+  protected accessor pageVisibility_: PageVisibility = pageVisibility || {};
 
   private showDefaultViews_() {
     const views = ['parent'];
@@ -78,7 +75,7 @@ SettingsBraveContentPageIndexElementBase implements SettingsPlugin {
     this.$.viewManager.switchViews(views, 'no-animation', 'no-animation');
   }
 
-  private showPage_(visibility?: boolean): boolean {
+  protected showPage_(visibility?: boolean): boolean {
     return visibility !== false;
   }
 
