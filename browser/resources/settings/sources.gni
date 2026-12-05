@@ -34,7 +34,6 @@ brave_settings_preprocessor_defines = [
 ]
 
 brave_settings_web_component_files = [
-  "brave_content_page/content_page_index.ts",
   "default_brave_shields_page/brave_adblock_subpage.ts",
   "default_brave_shields_page/components/brave_adblock_editor.ts",
   "default_brave_shields_page/components/brave_adblock_scriptlet_editor.ts",
@@ -48,6 +47,8 @@ brave_settings_web_component_files = [
 ]
 
 brave_settings_ts_files = [
+  "brave_content_page/content_page_index.html.ts",
+  "brave_content_page/content_page_index.ts",
   "brave_content_page/content.html.ts",
   "brave_content_page/content.ts",
   "brave_default_extensions_page/brave_extensions_page_index.html.ts",
@@ -161,6 +162,7 @@ brave_settings_ts_files = [
 ]
 
 brave_settings_local_css_files = [
+  "brave_content_page/content_page_index.css",
   "brave_content_page/content.css",
   "brave_default_extensions_page/brave_extensions_page_index.css",
   "brave_default_extensions_page/brave_extensions_manifest_v2_subpage.css",
