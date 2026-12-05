@@ -36,7 +36,6 @@ brave_settings_preprocessor_defines = [
 brave_settings_web_component_files = [
   "brave_content_page/content.ts",
   "brave_content_page/content_page_index.ts",
-  "brave_data_collection_page/brave_data_collection_page.ts",
   "brave_default_extensions_page/brave_default_extensions_page.ts",
   "brave_default_extensions_page/brave_extensions_manifest_v2_subpage.ts",
   "brave_origin_page/brave_origin_onboarding.ts",
@@ -67,6 +66,8 @@ brave_settings_web_component_files = [
 ]
 
 brave_settings_ts_files = [
+  "brave_data_collection_page/brave_data_collection_page.html.ts",
+  "brave_data_collection_page/brave_data_collection_page.ts",
   "brave_clear_browsing_data_dialog/brave_clear_browsing_data_on_exit_page.html.ts",
   "brave_clear_browsing_data_dialog/brave_clear_browsing_data_on_exit_page.ts",
   "brave_appearance_page/toolbar.html.ts",
@@ -142,6 +143,7 @@ brave_settings_ts_files = [
 ]
 
 brave_settings_local_css_files = [
+  "brave_data_collection_page/brave_data_collection_page.css",
   "brave_clear_browsing_data_dialog/brave_clear_browsing_data_on_exit_page.css",
   "brave_appearance_page/toolbar.css",
   "brave_appearance_page/tabs.css",
