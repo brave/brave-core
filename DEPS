@@ -273,3 +273,4 @@ include_rules = [
   "+brave/base",
   "+brave/components/brave_domains",
 ]
+
