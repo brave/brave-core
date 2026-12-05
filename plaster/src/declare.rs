@@ -78,23 +78,15 @@ fn declare<'v>(
     name: &str,
     actions: Vec<Action>,
     children: &[Value<'v>],
-    allowed_children: &[Kind],
 ) -> Result<Node> {
     let registry = registry(eval);
     let mut adopted = Vec::new();
-    let mut seen = HashSet::new();
     for child in children {
         let node = child
             .downcast_ref::<Node>()
             .ok_or_else(|| anyhow!("{}: expected a scope, got `{child}`", kind.as_str()))?;
-        if !allowed_children.contains(&node.decl.kind) {
-            bail!("{} cannot contain {node}", kind.as_str());
-        }
         if !registry.adopted.borrow_mut().insert(node.id) {
             bail!("{node} is already part of another scope");
-        }
-        if !seen.insert(node.decl.key()) {
-            bail!("{node} is declared twice in {}({name:?})", kind.as_str());
         }
         adopted.push(node.decl.clone());
     }
@@ -110,6 +102,25 @@ fn declare<'v>(
     Ok(Node { id: nodes.len() - 1, decl })
 }
 
+/// A class-like scope: `cxx.type`, `cxx.struct` or `cxx.union`.
+fn declare_type<'v>(
+    eval: &mut Evaluator<'v, '_, '_>,
+    kind: Kind,
+    name: &str,
+    children: UnpackTuple<Value<'v>>,
+    rename: Option<&str>,
+    friend: Option<&str>,
+) -> Result<Node> {
+    let mut actions = Vec::new();
+    if let Some(rename) = rename {
+        actions.push(Action::Rename(rename.to_owned()));
+    }
+    if let Some(friend) = friend {
+        actions.push(Action::Friend(friend.to_owned()));
+    }
+    declare(eval, kind, name, actions, &children.items)
+}
+
 #[starlark_module]
 fn cxx_members(builder: &mut GlobalsBuilder) {
     /// A class, struct or union, by its upstream name.
@@ -120,21 +131,29 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] friend: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut actions = Vec::new();
-        if let Some(rename) = rename {
-            actions.push(Action::Rename(rename.to_owned()));
-        }
-        if let Some(friend) = friend {
-            actions.push(Action::Friend(friend.to_owned()));
-        }
-        declare(
-            eval,
-            Kind::Type,
-            name,
-            actions,
-            &children.items,
-            &[Kind::Method, Kind::Section],
-        )
+        declare_type(eval, Kind::Type, name, children, rename, friend)
+    }
+
+    /// A struct, by its upstream name.
+    fn r#struct<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] rename: Option<&str>,
+        #[starlark(require = named)] friend: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        declare_type(eval, Kind::Struct, name, children, rename, friend)
+    }
+
+    /// A union, by its upstream name.
+    fn union<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] rename: Option<&str>,
+        #[starlark(require = named)] friend: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        declare_type(eval, Kind::Union, name, children, rename, friend)
     }
 
     /// A member function declared in the enclosing type.
@@ -148,7 +167,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         } else {
             vec![]
         };
-        declare(eval, Kind::Method, name, actions, &[], &[])
+        declare(eval, Kind::Method, name, actions, &[])
     }
 
     /// An access section of the enclosing type.
@@ -163,7 +182,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         let actions = add_member
             .map(|code| vec![Action::AddMember(code.to_owned())])
             .unwrap_or_default();
-        declare(eval, Kind::Section, access, actions, &[], &[])
+        declare(eval, Kind::Section, access, actions, &[])
     }
 }
 
@@ -185,7 +204,8 @@ fn globals() -> Globals {
 }
 
 /// Evaluates the plaster file `filename` and returns its top-level
-/// declarations, in declaration order.
+/// declarations, in declaration order. Whether they form a valid graph is
+/// `Graph::build`'s to check.
 pub fn evaluate(filename: &str, source: String) -> Result<Vec<Decl>> {
     let ast = AstModule::parse(filename, source, &plaster_dialect())
         .map_err(|e| e.into_anyhow())?;
@@ -215,22 +235,14 @@ pub fn evaluate(filename: &str, source: String) -> Result<Vec<Decl>> {
                 bound.insert(node.id);
             }
         }
-        let mut roots: Vec<Decl> = Vec::new();
-        for (id, decl) in registry.nodes.borrow().iter().enumerate() {
-            if adopted.contains(&id) || bound.contains(&id) {
-                continue;
-            }
-            if let Some(other) = roots.iter().find(|root| root.key() == decl.key()) {
-                bail!(
-                    "{}({:?}) is declared twice: at {} and at {}",
-                    decl.kind.as_str(),
-                    decl.name,
-                    other.origin,
-                    decl.origin
-                );
-            }
-            roots.push(decl.clone());
-        }
+        let roots = registry
+            .nodes
+            .borrow()
+            .iter()
+            .enumerate()
+            .filter(|(id, _)| !adopted.contains(id) && !bound.contains(id))
+            .map(|(_, decl)| decl.clone())
+            .collect();
         Ok(roots)
     })
 }

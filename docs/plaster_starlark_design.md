@@ -32,13 +32,16 @@ The same runtime would also serve the infra configuration we have been writing
 in Python that already imitates Starlark (the commit queue, Gerrit and builder
 configs), so plaster need not carry the cost alone.
 
-Execution is deliberately simple: the graph lowers to a batch of operations
-per upstream file, each of which is either an ast-grep matcher (the default)
-or a regex matcher (the fallback), with span edits anchored on them. That
-batch is the IR. `gn edit` is dropped as a backend.
+Execution is deliberately simple: resolving a file runs its scopes' matchers
+against pristine upstream, either ast-grep rules (the default) or scoped
+regexes (the fallback), and records on the graph the spans each scope
+matched and the edits it owns. Every invariant is then a check on the graph;
+the vocabulary validates nothing itself. There is no intermediate
+representation between the graph and the edits, and nothing generated is
+committed besides the patches. `gn edit` is dropped as a backend.
 
 This document covers the model (phases and graphs), the invariants it allows,
-the backends and the IR, what to adopt from lucicfg, Bazel and Copybara, the
+the backends and resolution, what to adopt from lucicfg, Bazel and Copybara, the
 engine's architecture, replacing the Lit mangler, a full vocabulary catalogue for C++, Objective-C++,
 Java, TypeScript, Python, GN and the minor languages, and a mapping from
 today's rewriters and regexes onto that vocabulary.
@@ -74,7 +77,7 @@ structured rewriter ran first.
 
 1. **It is a compiler, not a script.** The first proposal executed nested
    scopes against the source. Here evaluation produces nodes and nothing
-   else; lowering, matching and editing are later phases with their own error
+   else; resolution, checking and editing are later phases with their own error
    reporting. A plaster file can be validated without a Chromium checkout.
 2. **The interesting invariants are between files.** A plaster file today is
    a closed world. In the tree, Brave's changes are features that cut across
@@ -98,27 +101,22 @@ each error carries a `.star` location; later phases add an upstream location.
 
 | Phase | Input | Output | Needs upstream? | Fails on |
 |---|---|---|---|---|
-| 1. Evaluate | `.star` files | frozen declaration nodes per file | no | unknown kwargs, bad types, mutually exclusive attrs, dialect violations, duplicate keys within a file |
-| 2. Finalise | all nodes | one frozen graph | no | dangling symbol references, duplicate declarations across files, cycles, inconsistent cross-file declarations |
-| 3. Lower | frozen graph | one operation batch per upstream file (the IR), written to `rewrite/generated/` and checked in | no | a scope or action with no lowering for the target language; under `--check`, a stale or orphaned generated file |
-| 4. Execute | generated batches + pristine upstream (git HEAD) | span edits per upstream file | yes | unmatched or ambiguous matchers, overlapping edits, an edit escaping its scope, failed assertions, output that no longer parses |
+| 1. Evaluate | `.star` files | frozen declaration nodes per file | no | unknown kwargs, bad types, dialect violations, a scope adopted twice or never attached |
+| 2. Finalise | all nodes | one frozen declaration graph | no | duplicate keys, invalid nesting, two plasters for one file, dangling symbol references, inconsistent cross-file declarations |
+| 3. Resolve | graph + pristine upstream (git HEAD) | spans and edits recorded on the graph | yes | nothing: resolution only records what it finds |
+| 4. Check | the resolved graph | – | yes | a scope matching nothing or more than once, a child outside its parent, two scopes on one construct, an edit outside its scope, overlapping or no-op edits, output that no longer parses |
 | 5. Emit | edits | rewritten text and `.patch` files | yes | nothing new; output must match the committed patch under `check` |
 
-Phases 1 to 3 are cheap and hermetic: presubmit can run them on every
-changed `.star` file, an editor integration can run them on each keystroke,
-and the IR they produce can be golden-tested without a Chromium checkout.
-Their output is committed, as `infra/config/generated` and `cq/generated`
-are today: `plaster generate` writes the batches, and `plaster generate
---check` in presubmit fails on a batch that is stale or whose plaster no
-longer exists. Phases 4 and 5 read only the generated batches, never the
-`.star` files, and replace what `plaster.py apply` does today. Patches,
-`.patchinfo` and `brockit` stay as they are; the emitted output format does
-not change.
+Phases 1 and 2 are cheap and hermetic: presubmit can run them on every
+changed `.star` file, and an editor integration can run them on each
+keystroke, without a Chromium checkout. Phases 3 to 5 replace what
+`plaster.py apply` does today. Patches, `.patchinfo` and `brockit` stay as
+they are; the emitted output format does not change.
 
-This is the lucicfg structure (execute, check edges, run generators), with a
-lowering step in the middle: lucicfg's generators emit config files directly;
-plaster's lowering emits a batch of matching and editing operations, which a
-deliberately small backend then executes (see "Backends and the IR").
+The whole pipeline is one pure function, `patches = emit(check(resolve(
+finalise(evaluate(.star files)), upstream)))`. This is the lucicfg structure
+(execute, check edges, run generators): plaster's "generator" resolves
+against upstream and checks before it emits.
 
 ### The graphs
 
@@ -183,21 +181,29 @@ every import resolves to exactly one export, either in another plaster or (in
 phase 4) in upstream itself. This is lucicfg's `DanglingEdgeError`, applied to
 source symbols.
 
-**3. The operation batches** (phase 3). Lowering turns each file's tree into
-a flat batch of matchers, edits, queries and assertions (the IR, described
-below). A scope becomes a matcher constrained to lie inside its parent's
-matcher; an action becomes an edit anchored on a matcher. Cross-file values,
-such as the ordinal a mirrored enum entry must take, become a query in one
-batch and a reference in another.
+**3. The resolved graph** (phase 3). Resolving a file runs every matcher of
+its scopes against the pristine file in one ast-grep scan, and records two
+kinds of fact on the graph: each scope node's bindings, the spans it
+matched within its parent's, and edit nodes, each owned by a scope, with
+the span it replaces (empty for an insertion) and the scope it must stay
+within. Every match is made against pristine upstream, never against the
+output of another edit. That single rule eliminates the seven
+order-dependent regexes and every "targets the already-renamed class"
+comment. Renames rewrite only upstream tokens, never inserted text;
+indentation is read from upstream at the edit's position, never captured.
+Resolution may look at what upstream contains to choose an edit (open a
+`protected:` section only if there is none), but never decides whether
+what it found is acceptable.
 
-**4. The bindings** (phase 4). Executing a batch binds each matcher to the
-byte spans it matched in pristine upstream, never in the output of another
-edit. That single rule eliminates the seven order-dependent regexes and
-every "targets the already-renamed class" comment. Edits are then computed
-from the bindings, sorted by offset and checked for overlap. Renames, which
-are token-level and may touch spans that other edits also touch, are
-defined to rewrite only upstream tokens, never inserted text; indentation is
-derived from the binding, never captured.
+**4. The checks** (phase 4). Every invariant is a check on the resolved
+graph, and every violation in every file is reported together, with the
+`.star` location of the scope involved. Scopes an action depends on but no
+plaster declares are implied: `friend` needs the type's `private:`
+section, so the graph gains an implied, required `cxx.section("private")`
+node, and its absence is reported like a declared scope's. A scope an edit
+may create (`protected:` with `add_member`) may be unbound only if an edit
+actually creates it. Only the outermost unmatched scope is reported, since
+its children cannot match without it.
 
 **5. The output graph** (phase 5). Upstream file → plaster file → patch file,
 with the repository mapping from `patches/.repositories.cfg`. This is what
@@ -241,7 +247,7 @@ is handled today.
 | No two edits overlap; order is irrelevant | 4 | Edits are cumulative, and order is meaningful |
 | An edit stays within its scope's span | 4 | `.*?` under DOTALL can overrun |
 | The rewritten file parses with no more syntax errors than upstream | 4 | `gn edit` guaranteed this for its three rewriters only; regexes not at all |
-| Evaluation and lowering are hermetic and reproducible | 1–3 | YAML is hermetic; `rewriters.pyl` is `literal_eval`'d, also hermetic |
+| Evaluation is hermetic and reproducible | 1–2 | YAML is hermetic; `rewriters.pyl` is `literal_eval`'d, also hermetic |
 
 Three of these deserve emphasis, because they are the case for a graph rather
 than for better syntax.
@@ -270,9 +276,9 @@ ts.enum("UserSelectableType",
 )
 ```
 
-`mirror()` imports the C++ enumerator. Lowering turns it into a query in the
-C++ batch (the enumerators of the pristine enum, plus the entries inserted
-before `kLastType`) and a reference in the TypeScript batch, which writes
+`mirror()` imports the C++ enumerator. Resolving the C++ file records the
+enumerator's ordinal on the graph (its position in the pristine enum, plus
+the entries inserted before `kLastType`), and the TypeScript entry writes
 `AI_CHAT = <ordinal>`, or fails if
 the TypeScript enum's existing ordinals do not already agree with the C++
 ones. Upstream adding a type no longer silently breaks the mirror.
@@ -286,10 +292,10 @@ either declare the same parameter or the finalise step fails with both
 locations.
 
 **Order independence.** The rule that every scope binds against pristine
-upstream is only enforceable if every matcher in a batch runs before any
-edit is applied, which the batch form makes structural. Today `add_friend`
-and `rename_class` produce text that later regexes match; under the batch
-model every matcher, regex or ast-grep, sees upstream text only, and an edit
+upstream is only enforceable if every matcher of a file runs before any
+edit is applied, which resolving in one scan makes structural. Today
+`add_friend` and `rename_class` produce text that later regexes match;
+under this model every matcher, regex or ast-grep, sees upstream text only, and an edit
 that needs the renamed name refers to the *upstream* name, which is the only
 one that exists when matching.
 
@@ -317,8 +323,7 @@ file uses is loaded from the module that defines it. "No top-level
 restriction Bazel places on BUILD files, which likewise forbid `def`.
 
 Globals: plaster files see `cxx`, `java`, `ts`, `py`, `gn`, `xml`, ... and
-the helpers; library files additionally see the lowering API (matchers,
-edits, queries) and `plaster.macro()`.
+the helpers; library files additionally see `plaster.macro()`.
 
 String concatenation, `%` formatting and comprehensions cannot be switched
 off by the dialect. A syntax-tree lint in phase 1 rejects them in plaster
@@ -328,10 +333,9 @@ over the Starlark AST that the evaluator has already parsed. This keeps
 plaster files greppable: `brave_settings_ts_files` appears literally in the
 file that uses it.
 
-Library files hold the vocabulary itself: each scope and action is a
-lowering rule in a library file (see "Backends and the IR"). They are also
-where new compound vocabulary is defined without touching the engine, as
-*macros* modelled on Bazel's symbolic macros: a macro has a typed attribute
+The vocabulary itself is part of the engine (see "Why there is no IR").
+Library files hold shared constants and compound vocabulary built from it,
+as *macros* modelled on Bazel's symbolic macros: a macro has a typed attribute
 schema, returns nothing, may not inspect sibling nodes, and may only declare
 nodes under its own key path in the calling file. For example, a
 `sync_data_type()` macro could declare the enumerator, the histogram entry
@@ -353,10 +357,10 @@ explicitly.
 
 ### Two backends, ast-grep first
 
-The backend executes exactly two kinds of matching operation:
+Resolution uses exactly two kinds of matcher:
 
 - **ast-grep matchers**, the default. Every scope in every language with a
-  tree-sitter grammar lowers to an ast-grep rule. Plaster already relies on
+  tree-sitter grammar matches with an ast-grep rule. Plaster already relies on
   ast-grep for every structured C++, GN, TypeScript, JSON5 and Python
   rewriter (`rewriters.pyl`'s `ast.matcher` entries), and ships
   `tree-sitter-gn` as a custom language (`third_party/ast-grep/*/sgconfig.yml`).
@@ -369,13 +373,13 @@ The backend executes exactly two kinds of matching operation:
   resort.
 
 `gn edit` is dropped as a backend. Its three rewriters (`insert_into_list`,
-`set_attribute`, `remove_attribute`; 49 entries) lower to ast-grep matchers
+`set_attribute`, `remove_attribute`; 49 entries) become ast-grep matchers
 over `tree-sitter-gn`, like the rest of the GN vocabulary. This removes the
 temporary `BUILD.gn` sandbox, the dependency on a newer `gn` binary
 (the `package.json` override, brave.dev/b/58378), and the refusal to edit
 conditional attributes. The two things `gn edit` provided are kept
-explicitly: where upstream keeps a list sorted, lowering computes the sorted
-insertion point from the list's elements; and the output must parse, which
+explicitly: where upstream keeps a list sorted, resolution computes the
+sorted insertion point from the list's elements; and the output must parse, which
 the backend now checks for every language (below), not only for GN.
 
 Grammar coverage:
@@ -401,217 +405,78 @@ Grammar coverage:
 
 Adding a custom grammar is a `customLanguages` entry and a shared library,
 as `tree-sitter-gn` already is. A grammar is worth adding once a language
-has enough plasters to justify it; until then its vocabulary lowers to regex
-matchers, and the plaster files do not change when the grammar arrives.
+has enough plasters to justify it; until then its vocabulary resolves with
+regex matchers, and the plaster files do not change when the grammar arrives.
 
-### The IR: an operation batch per file
+### Resolution
 
-The IR is not the declaration graph; it is the batch of operations that the
-graph lowers to, with each matcher being one of the two backends. In memory
-the batch is a Starlark value: frozen objects built from the `sg`, `re` and
-`edit` modules (next section). On disk it is a generated file per upstream
-file, `rewrite/generated/<upstream path>.yaml`, in which every ast-grep
-matcher is written in ast-grep's own rule format and the regex matchers,
-edits, queries and assertions sit alongside in a small schema of their
-own. One batch, as the lowering builds it:
+A scope kind, in the engine, knows two things: the matcher that finds its
+construct within its parent's, and how its actions become edits once
+matched. Resolving a file:
 
-```py
-batch(
-    file = "components/sync/service/sync_prefs.cc",
-    language = "cpp",
-    matchers = {
-        "m1": sg.match(cxx_sg.function_definition("SyncPrefs::GetPrefNameForType")),
-        "m2": sg.match(
-            sg.rule(kind = "switch_statement",
-                    has = sg.field("condition", pattern = "(type)")),
-            inside = "m1"),
-    },
-    queries = {
-        "q1": query.symbol("cxx:UserSelectableType::kAIChat"),
-    },
-    edits = [
-        edit.insert(
-            at = anchor.inner_end("m2", "body"),
-            text = """
-case UserSelectableType::kAIChat:
-  return prefs::internal::kSyncAIChat;
-""",
-            indent = indent.of("m2", "body"),
-            origin = "sync_prefs.cc.star:4:5"),
-    ],
-)
-```
+1. Builds the matchers of every scope of the file. A scope's rule is
+   constrained to its parent with `inside: {matches: <parent>}`, so
+   ast-grep itself does the narrowing; the rules share one `utils` map.
+2. Runs them all against the pristine file in one pass: one `ast-grep scan`
+   of the vendored binary, with each matcher an inline rule document.
+3. Binds each scope node to the spans it matched inside its parent's
+   bindings, and records the edits its actions make. A scoped regex runs
+   over the pristine text of its scope's binding, with offsets translated
+   back to the file.
+4. Hands the resolved graph to the checks (phase 4), and only then applies
+   the edits, sorted by offset, insertions at one offset in declaration
+   order.
+5. Re-parses the result with the same grammar, and fails if it contains
+   syntax errors that upstream did not.
 
-Its vocabulary is small and closed:
+`plaster explain FILE` prints the rules a file's resolution runs, as
+ast-grep rule documents that can be replayed by hand with `ast-grep scan`.
 
-| IR element | Fields | Meaning |
-|---|---|---|
-| `sg.match` matcher | `rule` (an `sg.rule` value), `inside` (a parent matcher), `expect` | Bind spans and named captures (`$NAME`) by syntax |
-| `re.match` matcher | `pattern` (an `re.pattern` value), `within` (a matcher, or the file), `expect` | Bind spans and named groups by text, inside the parent's pristine text |
-| `edit` | `kind` (`insert`, `replace`, `delete`), `at` (an anchor), `text`, `indent`, `origin` | A span edit |
-| anchor | `m.start`, `m.end`, `m.inner_start`, `m.inner_end`, `m.$CAPTURE`, `m.group(n)` | Positions within a binding |
-| `query` | `matcher`, `extract` (`text`, `count`, `ordinal`, `elements`), `export` | A value computed from pristine text, usable by other batches |
-| `assert` | an expression over queries | An execution-time invariant (ordinals agree, a switch covers a new entry) |
+### Why there is no IR
 
-`expect` replaces `count:` (`1` by default; `n`, or `1+`), and every element
-carries the `.star` location it came from.
+The graph could instead be lowered to a batch of matchers and edits per
+file, committed under `generated/`, with the vocabulary written as Starlark
+lowering rules. None of the properties this design is after depends on such
+a step: purity comes from the dialect and freezing, the invariants from the
+graph and its checks, order independence from matching pristine upstream
+before any edit. Prototyping it showed what the boundary costs:
 
-Lowering a scope chain is mechanical. Each scope becomes its own matcher,
-whose rule is the scope's pattern combined with
-`inside: { matches: <parent>, stopBy: end }` over shared `utils`, so ast-grep
-itself does the narrowing, and each scope's uniqueness is checked on its own
-matcher. A scoped regex becomes a `regex` matcher whose `within` is the
-innermost ast-grep matcher.
+- Lowering cannot read upstream, so every choice that depends on upstream
+  (open a section or append to it, insert in sorted position, extend an
+  enum with or without a sentinel) had to be encoded as alternatives for
+  the executor to pick between.
+- The committed batches duplicated what review already gets from the
+  committed patches, at the cost of a second schema and a freshness check
+  over about 1,200 more files.
+- Vocabulary written in Starlark needed complex Starlark values, frozen
+  heaps shared between modules, and an IR API exposed to library files,
+  which pays off only if people other than the engine's authors write
+  vocabulary.
 
-Execution of a batch:
+The internal matcher and edit types remain, as an implementation detail of
+resolution.
 
-1. Run every ast-grep matcher of the batch against the pristine file in one
-   pass (one `scan` with all rules, or one in-process `ast-grep-core` call).
-2. Check each binding's `expect`, and that each child lies inside its
-   parent's binding.
-3. Run each `regex` matcher over its parent's pristine text, translating
-   offsets back to the file.
-4. Evaluate queries (all batches' queries complete before any batch edits),
-   then assertions.
-5. Compute edits from anchors, sort, reject overlaps, apply once.
-6. Re-parse the result with the same grammar and fail if it contains syntax
-   errors that upstream did not.
+### Matchers and regexes
 
-Every edit must change the text it covers; an edit whose result equals its
-input is an error, as is a matcher that matches nothing. Errors do not stop
-execution: every failure in every batch is collected and reported together,
-each with its `.star` trace and its upstream location.
+Matchers are ast-grep rule objects, built by the engine; a raw ast-grep
+rule is also available inside a scope for structural edits the vocabulary
+does not name yet. Regexes are written with `re.literal("...")` or
+`re.pattern(r"...")`, and are compiled when the plaster file is evaluated,
+so an invalid regex is an evaluation error with a location. Named groups
+replace `\1`; captured indentation (50 entries replay it today) and
+tempered patterns that stop at a class end are never needed, because edits
+take their indent from upstream and a regex only sees its scope's text.
 
-Three consequences of this shape:
+The Rust engine uses the `regex` crate, whose guaranteed linear time suits
+patterns applied to every upstream file, and `fancy-regex` only for
+patterns that ask for lookaround or backreferences
+(`re.pattern(..., fancy = True)`); ten entries use lookaround today.
 
-- **The vocabulary lives in the frontend.** Each scope and action is a
-  lowering rule written in a library `.star` file (for example
-  `tools/plaster/lib/cxx.star`), turning declaration nodes into matchers and
-  edits. This is what `rewriters.pyl` is today, with a type-checked
-  language instead of `literal_eval` and string templates. Adding
-  vocabulary does not touch the backend.
-- **The backend stays small.** It knows two matcher kinds, anchors, edits,
-  queries and assertions, and nothing about classes, targets or switches.
-  It is also the natural seam for a staged migration: today's `plaster.py`
-  already applies a regex inside an ast-grep match (`AstRewriter.run`) and
-  could execute batches before the new backend exists.
-- **The IR is inspectable and reviewed.** Every `sg.rule` serialises
-  one-to-one to an ast-grep rule, so any matcher in a generated file can be
-  replayed by hand with `ast-grep scan`. Because the generated files are
-  committed, a change to a plaster file or to the vocabulary shows its
-  lowered effect in review as a diff of matchers and edits, before any
-  patch changes; a vocabulary refactor that should change nothing is shown
-  to change nothing.
-- **Execution needs no Starlark.** Applying plasters (in `brockit`, in sync,
-  in CI) reads generated batches and upstream only. The evaluator is needed
-  only when a `.star` file or the vocabulary changes, and the generated
-  files depend on nothing else: an upstream rebase changes patches, never
-  batches.
-
-### Matchers as Starlark configuration
-
-Today the matchers are YAML embedded in Python string literals in
-`rewriters.pyl`, with `{placeholder}` substitution, inferred inputs and a
-`captures` mini-language; regexes are strings in YAML whose escaping must be
-reasoned about through two quoting layers. Both become high-level Starlark
-configuration: constructors in two library modules, `sg` for ast-grep rules
-and `re` for regular expressions, whose values are frozen, typed and
-validated when the library file is evaluated, not when a rule first runs
-against upstream.
-
-`sg` mirrors ast-grep's rule object exactly, so that nothing is lost in
-translation and the ast-grep documentation remains the reference:
-
-| ast-grep | `sg` |
-|---|---|
-| atomic: `pattern`, `kind`, `regex`, `nthChild`, `range` | `sg.rule(pattern =, kind =, regex =, nth_child =)` |
-| `pattern` with `context`/`selector` | `sg.pattern(context, selector =)` |
-| relational: `inside`, `has`, `follows`, `precedes`, with `stopBy`, `field` | `sg.inside(...)`, `sg.has(...)`, `sg.follows(...)`, `sg.precedes(...)`, `stop_by = sg.END`, `sg.field(name, ...)` |
-| composite: `all`, `any`, `not`, `matches` | `sg.all(...)`, `sg.any(...)`, `sg.not_(...)`, a Starlark value in place of `matches` |
-| `utils` | ordinary Starlark constants and functions, shared through `load()` |
-| `constraints`, `transform` | `sg.constraints({...})`, `sg.transform(...)` |
-
-On top of that one-to-one layer, library functions name the idioms that are
-copied by hand in `rewriters.pyl` today. `cxx.find_function_body`, a
-38-line YAML template, becomes:
-
-```py
-# tools/plaster/lib/cxx/sg.star
-load("@plaster//sg.star", "sg")
-
-def optional_capture(field = None, kind = None, capture = None):
-    """Binds `capture` if the child exists, and matches either way."""
-    child = sg.has(field = field, kind = kind, pattern = capture)
-    return sg.any(child, sg.not_(sg.has(field = field, kind = kind)))
-
-def function_definition(name):
-    return sg.rule(
-        kind = "function_definition",
-        all = [
-            sg.has(kind = "function_declarator", stop_by = sg.END, all = [
-                sg.field("declarator", pattern = "$FUNCTION", regex = sg.exact(name)),
-                optional_capture(kind = "trailing_return_type", capture = "$TRAILING_RETURN_TYPE"),
-            ]),
-            optional_capture(field = "type", capture = "$RETURN_TYPE"),
-            optional_capture(kind = "type_qualifier", capture = "$LEADING_QUALIFIER"),
-        ],
-    )
-
-def function_body(name):
-    return sg.rule(kind = "compound_statement",
-                   inside = sg.field("body", parent = function_definition(name)))
-```
-
-What expressing matchers in Starlark buys, beyond readability:
-
-- **Validation against the grammar, at evaluation time.** Each grammar
-  ships `node-types.json`, which lists every node kind and the fields each
-  kind has. `sg.rule(kind = "function_defintion")`, or
-  `sg.field("declarator")` under a kind with no such field, fails when the
-  library file is evaluated, with its location; today it fails silently,
-  as a rule that matches nothing.
-- **No string templating.** `sg.exact(name)` escapes a name once, in one
-  place, instead of each template remembering to; inputs are function
-  parameters, with names and types, instead of placeholders inferred from a
-  template.
-- **Metavariables are checked.** A matcher's value knows which `$NAME`s it
-  binds, and which only optionally; an edit that references a metavariable
-  its matcher cannot bind is an error during lowering. This is the check
-  `RewritersEval` performs today over `captures`, moved to the point where
-  the mistake is written.
-- **Composition through `load()`.** ast-grep's `utils` exist because YAML
-  has no functions; Starlark does, so shared sub-rules are functions in a
-  library module, frozen once and reused by every rule that loads them.
-- **One language from top to bottom.** Plaster files, vocabulary, matchers,
-  and the dumped IR are all Starlark, formatted by buildifier and covered
-  by the same lints, tests and editor support.
-
-`re` does the same for regexes:
-
-| Today | `re` |
-|---|---|
-| `pattern:` (escaped for you) vs `re_pattern:` | `re.literal("...")` vs `re.pattern(r"...")`; 127 of today's `re_pattern:` entries are literal |
-| `re_flags: [DOTALL]` | `re.pattern(..., dotall = True)` |
-| `\1`, `\g<1>` in `replace:` | named groups, referenced by name in an edit: `edit.replace(group = "count", text = ...)` |
-| captured indentation replayed with `\2` (50 entries) | never needed: edits take their indent from the anchor |
-| tempered `(?:(?!\n\};\n).)*?` to stop at a class end | never needed: `within` the class's `sg.match` |
-
-Patterns are compiled when the library or plaster file is evaluated, so an
-invalid regex is an evaluation error with a location. The Rust backend uses
-the `regex` crate, whose guaranteed linear time suits patterns applied to
-every upstream file, and `fancy-regex` for patterns that need lookaround or
-backreferences; ten entries use lookaround today, and with scoping most of
-those become unnecessary. A pattern that needs `fancy-regex` must say so
-(`re.pattern(..., fancy = True)`), so the expensive engine is never chosen
-by accident.
-
-This also gives a structured rung on the escape-hatch ladder. In order of
-preference, a plaster file uses:
+In order of preference, a plaster file uses:
 
 1. vocabulary (`cxx.function("X", prepend = ...)`);
-2. a raw ast-grep matcher inside a scope
-   (`cxx.function("X", sg.match(sg.rule(...), insert_after = ...))`), for a
-   structural edit the vocabulary does not yet name;
+2. a raw ast-grep rule inside a scope, for a structural edit the vocabulary
+   does not yet name;
 3. a scoped regex (`cxx.function("X", re.match(re.pattern(...), ...))`);
 4. a file-wide regex.
 
@@ -631,7 +496,7 @@ prior art for plaster, and in places a warning.
 
 | Mechanism | Source | Plaster |
 |---|---|---|
-| Phases with enforced access; graph mutation outside execution and graph queries before finalisation are runtime errors | lucicfg `graph.star:29`, `graph.go:343`; Bazel loading/analysis/execution | Each phase has its own globals and `Evaluator::extra` context. Plaster files may only declare; lowering may only read the frozen graph and emit batches; only execution reads upstream |
+| Phases with enforced access; graph mutation outside execution and graph queries before finalisation are runtime errors | lucicfg `graph.star:29`, `graph.go:343`; Bazel loading/analysis/execution | Each phase has its own globals and `Evaluator::extra` context. Plaster files may only declare; only resolution reads upstream, and only the checks judge what it found |
 | Keys as `(kind, id)` paths with a leading namespace and private kinds | lucicfg `graph/key.go`, `common.star:73,243` | `("@src", path, "cxx.type", "Foo", ...)`; `_edit` for anonymous actions |
 | References as titled edges, addable before their target; every dangling edge reported at finalisation with the reference's trace | lucicfg `graph.go:93-116, 263-345` | The symbol graph's import edges (`"imports"`, `"mirrors"`) |
 | Short and full ref nodes; ambiguity reported with candidates | lucicfg `builder_ref.add`/`follow`, `common.star:249-283` | Short and qualified symbol nodes |
@@ -640,16 +505,16 @@ prior art for plaster, and in places a warning.
 | Finalisers: logic that needs to see everything runs after all declarations | Bazel `finalizer = True`; lucicfg generators | Cross-file checks run after finalisation, never inside a macro |
 | One schema per rule, from which validation, defaults and documentation are derived | lucicfg's own TODO (`builder.star:254`) on duplicated validators; Bazel `attr.*` | A single schema per scope and action drives argument checking, error messages, generated reference documentation and editor completion |
 | Non-fatal errors that accumulate, de-duplicated by trace, with `fail()` kept for malformed arguments | lucicfg `error.star`, `state.go:130` | All unmatched, ambiguous and overlapping matchers in a run are reported together |
-| A traceback on every node and edge | lucicfg `CapturedStacktrace`; Bazel `generator_function` | Every IR element carries its `.star` call stack: the plaster file line and the library frame |
+| A traceback on every node and edge | lucicfg `CapturedStacktrace`; Bazel `generator_function` | Every graph node and edit carries its `.star` call stack: the plaster file line and any macro frame |
 | A matcher or transform that changes nothing is an error | Copybara `noop_behavior`, `verify_match`; buildozer exit code 3 | `expect` defaults to exactly one match, and an edit whose result equals its input is an error; opting out is named and explicit |
-| Experiments keyed by a bug, auto-enabled by a minimum version; a shipped behaviour is never changed in place | lucicfg `experiments.go`, `experiments.star` | Changes to a lowering that would alter patches ship as experiments, so they can be rolled out per directory and their patch diffs reviewed in batches |
+| Experiments keyed by a bug, auto-enabled by a minimum version; a shipped behaviour is never changed in place | lucicfg `experiments.go`, `experiments.star` | Changes to a vocabulary item that would alter patches ship as experiments, so they can be rolled out per directory and their patch diffs reviewed in batches |
 | A sandboxed package file declaring name, minimum version, lint checks and entry points | lucicfg `PACKAGE.star`, `pkg/pkgdef.go:190-258` | `rewrite/PACKAGE.star` pins the vocabulary version and the lint configuration for the tree |
-| Golden tests in `.star` comment blocks (`# Expect configs:`, `# Expect errors like:`), traces normalised, regenerated by an environment variable; examples compared byte for byte | lucicfg `starlark_core_test.go`, `examples_test.go` | `# Expect batch:`, `# Expect patch:`, `# Expect errors like:` blocks for vocabulary tests |
-| Expected-failure tests of rule implementations | Bazel `analysistest` with `expect_failure` | Each lowering rule is tested for its diagnostics as well as its output |
-| Query tools per phase, and a differ for the action graph | Bazel `query`, `cquery`, `aquery`, `aquery_differ` | `plaster query` (declarations), `plaster query --finalised` (symbols), `plaster lower --dump` (IR), `plaster lower --diff` (prove a vocabulary refactor leaves every batch unchanged) |
-| Memoisation keyed on content hashes, with change pruning | Bazel Skyframe | Lowering keyed on the `.star` file, its loads and the vocabulary version; execution keyed on the batch and the pristine upstream file. Identical batches skip execution. This replaces `needs_apply`'s mtimes |
+| Golden tests in `.star` comment blocks (`# Expect configs:`, `# Expect errors like:`), traces normalised, regenerated by an environment variable; examples compared byte for byte | lucicfg `starlark_core_test.go`, `examples_test.go` | Golden cases laid out as small trees: `foo.h`, `foo.h.star`, `foo.expected.h` or `errors.expected.txt` side by side, regenerated by `PLASTER_REGEN=1` |
+| Expected-failure tests of rule implementations | Bazel `analysistest` with `expect_failure` | Each scope kind is tested for its diagnostics as well as its output |
+| Query tools per phase, and a differ for the action graph | Bazel `query`, `cquery`, `aquery`, `aquery_differ` | `plaster query` (declarations), `plaster query --finalised` (symbols), `plaster explain` (a file's ast-grep rules); replaying the tree's plasters shows that a vocabulary refactor leaves every patch unchanged |
+| Memoisation keyed on content hashes, with change pruning | Bazel Skyframe | Resolution keyed on the file's declarations, the vocabulary version and the pristine upstream file. This replaces `needs_apply`'s mtimes |
 | Lint with `+check`/`-check` sets and inline suppressions | buildifier `--warnings`, `# buildifier: disable=`; starlark-rust `AstModuleLint` | starlark-rust's lints plus plaster's own (string construction, a missing rationale comment, a file-wide regex, a regex where structured vocabulary exists); suppressions require a reason |
-| Committed generated output, checked for freshness in presubmit; tracked files, with stale outputs deleted | lucicfg `generate`/`validate`, `tracked_files`; `infra/config/generated` | `rewrite/generated/` holds the lowered batches; `plaster generate --check` fails on stale batches and on batches whose plaster was deleted (brave-browser#46880) |
+| Tracked files, with stale outputs deleted | lucicfg `tracked_files` | `plaster check` fails on a patch whose plaster was deleted (brave-browser#46880) |
 | Structural selectors for build-file edits, batched per file | buildozer | Confirms dropping `gn edit`: GN operations select targets by name and kind and are batched with everything else |
 | Formatting by buildifier | lucicfg `fmt`, Bazel | `plaster fmt` runs buildifier over `.star` files |
 
@@ -709,7 +574,7 @@ is the end-to-end version. Patterns worth copying:
 4. **Phase-guarded contexts.** `require_bzl()`, `require_macro()` and
    `require_rule_impl()` read the phase from `Evaluator::extra`, so an API
    is only callable where it is meaningful. Plaster's equivalents are
-   "plaster file", "library file" and "lowering rule".
+   "plaster file", "library file" and "resolution".
 5. **A memoising, thread-safe loader** with cycle detection and preloaded
    builtin modules (`//builtins:*.scl`).
 6. **Host error mapping.** Starlark spans become GN `InputFile` locations,
@@ -733,13 +598,13 @@ And the costs to avoid:
             .star files ──────────────┐
                                       ▼
   ┌──────────────── Rust ─────────────────────────────────────┐
-  │ plaster_eval     dialect, globals, schemas, loader,       │
-  │                  freezing, phase-1 lints                  │
-  │ plaster_graph    node keys, symbol graph, finalise        │
-  │ plaster_lower    runs the library lowering rules          │
-  │ plaster_ir       the operation batch (serialisable)       │
-  │ plaster_exec     ast-grep-core matchers, regex matchers,  │
-  │                  queries, asserts, edits, re-parse check  │
+  │ declare     dialect, globals, schemas, loader, freezing,  │
+  │             phase-1 lints                                 │
+  │ graph       node keys, symbol graph, finalise, every      │
+  │             invariant as a check                          │
+  │ cxx, java…  per-language scopes: matchers, bindings,      │
+  │             edits                                         │
+  │ ast_grep    the vendored ast-grep binary; scoped regexes  │
   └───────────────────────────────────────────────────────────┘
                  ▲ traits: Repository, Diagnostics
                  │ (crubit or cxx bridge)
@@ -751,15 +616,14 @@ And the costs to avoid:
 
 Notes:
 
-- **The generated batch is the contract** between frontend and backend:
-  a committed file with a versioned schema. The frontend (evaluator,
-  finaliser, lowering) and the backend (executor) can be separate binaries,
-  released and migrated independently, and the backend can be built before
-  the frontend exists (see "Migration").
-- **ast-grep in-process.** ast-grep is itself Rust; linking `ast-grep-core`
-  with statically linked grammars removes the per-substitution subprocess
-  that `run_ast_grep` spawns today, and lets one parse of a file serve every
-  matcher in its batch. The CLI remains a debugging aid for dumped batches.
+- **Dependencies run one way.** Declarations depend on nothing; the graph
+  on declarations; each language's vocabulary on the graph; nothing on the
+  vocabulary but the pipeline. No shared ownership: each phase owns its
+  output and hands it on.
+- **The vendored ast-grep binary,** not the crates: it already carries the
+  custom GN grammar, is what the tree ships for every platform, and runs a
+  file's matchers in one scan, replacing the subprocess per substitution
+  that `run_ast_grep` spawns today.
 - **C++ and `//base`** for the host: git plumbing, file I/O, patch
   generation and threading are already solved there, and building inside
   Chromium's GN puts the tool on the same toolchain as everything else.
@@ -768,15 +632,14 @@ Notes:
   vendored and would have to be added through `gnrt`. Whether the host is
   C++ at all, or the whole tool is Rust with a thin launcher, is an open
   question below; the trait boundary makes it a late decision.
-- **Incrementality.** Lowering is keyed on the hash of the `.star` file, its
-  loads and the vocabulary version; execution on the hash of the generated
-  batch and of the pristine upstream file. A `.star` edit that lowers to an
-  identical batch leaves its generated file untouched and skips execution,
-  as does an upstream change to a file no plaster touches.
-- **Parallelism.** Phases 1 to 3 are per file and then global; phase 4 has
-  one global barrier (queries before edits) and is otherwise per upstream
-  file. Presubmit batching (`CheckPlasterFiles` splits into eight batches)
-  becomes unnecessary.
+- **Incrementality.** Resolution is keyed on the hash of the file's
+  declarations, the vocabulary version and the pristine upstream file; an
+  upstream change to a file no plaster touches costs nothing.
+- **Parallelism.** Phases 1 and 2 are per file and then global; phases 3 to
+  5 are per upstream file, after one global step that records the values
+  other files' checks need (ordinals of mirrored enums). Presubmit
+  batching (`CheckPlasterFiles` splits into eight batches) becomes
+  unnecessary.
 
 ## Vocabulary
 
@@ -1096,7 +959,7 @@ Unchanged in spirit from the first proposal; listed for completeness.
 | `retype = "component"` | regex (`source_set(` → `component(`) |
 | `and_condition`, `set_condition` | 15 regexes (`enable_desktop_android_extensions`) |
 
-Every GN action lowers to ast-grep matchers over `tree-sitter-gn`. A query
+Every GN action resolves with ast-grep matchers over `tree-sitter-gn`. A query
 on the imported Brave `.gni` checks that each `gn.var` exists there, which
 replaces finding out at `gn gen`.
 
@@ -1110,10 +973,10 @@ replaces finding out at `gn gen`.
 | IDL (`idl`) | `interface(name)`, `attribute(name)` | `add_extended_attribute`, `add_members` |
 | Text (`text`) | `file()`, `line(text)`, `region(start, end)` | `insert_before`, `insert_after`, `replace`, `regex`; `add_after_line`, `add_before_line`, `add_at_end_of_the_file` |
 
-XML, JSON5, proto and IDL scopes lower to ast-grep once their grammars are
-added, and to regex matchers until then; the plaster files are the same
+XML, JSON5, proto and IDL scopes resolve with ast-grep once their grammars
+are added, and with regex matchers until then; the plaster files are the same
 either way. `text` is for files with no grammar at all (`.tmpl`,
-`.version`, `.txt`) and lowers only to regex matchers. Its `region` scope
+`.version`, `.txt`) and resolves only with regex matchers. Its `region` scope
 still bounds them, which is the main improvement over a file-wide regex.
 
 ## Coverage
@@ -1159,8 +1022,8 @@ a new rewriter:
 | No rewriter replaces a callee (`tab_icon.cc`) | `cxx.call(..., replace_callee = ...)` |
 | No single-call-site expression change (`permission_dashboard_controller.cc`) | `cxx.call(..., nth = ...)` with `replace` |
 | A mid-function insertion that `preempt_function_impl` cannot express (`tab_strip_layout_helper.cc`) | `cxx.function(..., insert_after(...))` |
-| `after_function_impl` fails with macros before the function | Matchers run on the AST with the macro blanked; `blank_macros_for_ast_parsing` becomes a batch preprocessing step chosen by lowering, not a plaster field |
-| `gn edit` refuses conditional attributes | `gn.condition(...)` scope, lowered to ast-grep |
+| `after_function_impl` fails with macros before the function | Matchers run on the AST with the macro blanked; `blank_macros_for_ast_parsing` becomes a preprocessing step resolution chooses, not a plaster field |
+| `gn edit` refuses conditional attributes | `gn.condition(...)` scope, matched with ast-grep |
 | No `private:` section rewriter (`url_request_http_job.h`, `html_canvas_element.h`) | `cxx.section("private")` |
 
 ### Regex clusters
@@ -1243,8 +1106,8 @@ such binding in any `.html.ts` under `chrome/browser/resources`,
 executor masks substitutions itself: it finds `template_substitution` nodes
 with the TypeScript grammar, replaces each with inert text of the same
 length, and runs the HTML matchers over the masked text, so offsets are
-unchanged. This is the same technique as `CxxMacrosEraser`, and is the
-"embedded matcher" element of the IR:
+unchanged. This is the same technique as `CxxMacrosEraser`: an embedded
+matcher, which the `ts.template` scope uses for its `html` children:
 
 ```py
 sg.match(rule, language = "html", within = "m_template",
@@ -1259,7 +1122,7 @@ sg.match(rule, language = "html", within = "m_template",
 | jsdom re-serialises each mangled template: attribute names are lowercased (`propertyCases` cache to recover `.camelCase`), unquoted `${}` attributes are force-quoted by regex, nested templates inside attribute values are dropped, `setAttribute` rejects `?`/`@` names so bindings are spliced through `outerHTML` | Span edits: upstream text outside an edit is never re-serialised, so every round-trip limitation in `docs/webui_overriding.md` disappears. `settings_ui.ts`'s runtime workaround for an un-round-trippable template can become a plaster |
 | A missing template throws; a missing element is caught only by hand-written `throw new Error` (103 of them in 43 files); `mangleAll`, `?.` and `if (el)` skip silently (codehealth `lit-mangler-guards.md`) | Every scope must match exactly once and every edit must change something, by default; the opt-outs are named |
 | Runs after `<if expr>` stripping, so per-platform elements may be absent (`a11y_page_index`'s deliberate `?.`), and 8 manglers are skipped by the snapshot test | Runs on pristine upstream, where `<if expr>` blocks are scopes: `html.if_expr("is_linux", html.element("#captions", remove = True))` |
-| The snapshot test needs a built output directory and its own "Update Lit mangler snapshot." commits | The committed patch is the snapshot; the generated batch shows the lowered edit |
+| The snapshot test needs a built output directory and its own "Update Lit mangler snapshot." commits | The committed patch is the snapshot |
 | Imports a mangled template needs come from a separate plaster file | One `.star` file holds the template edits and the imports, with the import checked as used |
 | A template is selected by a text predicate (`t.text.includes('id="..."')`) | A template is a scope: `ts.template(method = "render")`, or the template containing a given element |
 | `obsolete.py` and `dead-overrides.md` look for manglers whose target is gone | A plaster whose upstream file or scope is gone fails at sync |
@@ -1271,7 +1134,7 @@ it applies, XML:
 
 | Mangler (DOM API) | Uses | `html` |
 |---|---|---|
-| `querySelector(sel)`, `getElementById(id)` | 94 | `html.element(selector)`: a CSS selector subset (tag, `#id`, `.class`, `[attr]`, `[attr="v"]`, descendant and child combinators), lowered to `sg` rules (`inside`, `has`) |
+| `querySelector(sel)`, `getElementById(id)` | 94 | `html.element(selector)`: a CSS selector subset (tag, `#id`, `.class`, `[attr]`, `[attr="v"]`, descendant and child combinators), compiled to ast-grep rules (`inside`, `has`) |
 | `closest(sel)` | 6 | nesting: the outer scope is the ancestor |
 | `insertAdjacentHTML('beforebegin' \| 'afterbegin' \| 'beforeend' \| 'afterend', html)` | 36 | `insert_before`, `prepend`, `append`, `insert_after` |
 | `.remove()` | 34 | `remove = True` |
@@ -1333,61 +1196,49 @@ starlark-rust and the FFI boundary over all of them, and means that every
 configuration in the organisation is formatted by buildifier and read in the
 same idiom.
 
-Plaster is the hardest of the four, because only it has a lowering step and
-an execution phase against an external tree; the other three go straight from finalise to
-generators. Starting the shared crate with `cq` (the smallest, and already
+Plaster is the hardest of the four, because only it resolves against an
+external tree; the other three go straight from finalise to generators. Starting the shared crate with `cq` (the smallest, and already
 written to "keep to what Starlark allows") would prove the graph and
 diagnostics layers before plaster depends on them.
 
 ## Migration
 
 1. **Retire `gn edit`.** Re-express `insert_into_list`, `set_attribute` and
-   `remove_attribute` as ast-grep ops in `rewriters.pyl`, since the IR has no
-   `gn edit` operation. This is the only step that may change patches before
-   the IR exists (49 entries); those diffs are reviewed once.
-2. **IR first.** Define the generated batch schema. Lower today's YAML to
-   batches in `rewrite/generated/` (mechanical: each `rewriters.pyl` op is
-   already an ast-grep matcher plus a regex edit within it, and `regex:` is
-   a regex matcher on the file) and teach `plaster.py` to execute generated
-   batches. No behavioural change; the committed patches are the oracle,
-   and every patch must be byte-identical.
-3. **Evaluator.** Land the Rust evaluator and lowering (phases 1 to 3)
-   generating the same files from `.star`, so the generated tree itself is
-   the oracle: converting a plaster from YAML to `.star` must leave its
-   generated batch byte-identical. Convert YAML to `.star`
-   mechanically, again verified by byte-identical patches. YAML becomes
-   deprecated: both front ends accept input, a switch disables YAML, and the
-   YAML path is deleted once the tree has no YAML left.
-4. **Native backend.** Replace `plaster.py`'s execution with the Rust
-   backend (in-process `ast-grep-core`), keeping byte-identical output; then
-   add the overlap, containment and re-parse checks.
-5. **Narrow the regexes.** Move each regex into the narrowest scope that
+   `remove_attribute` as ast-grep ops in `rewriters.pyl`. This may change
+   patches (49 entries); those diffs are reviewed once.
+2. **Evaluator and engine.** Land the Rust engine, and a converter from
+   today's YAML to `.star` for the vocabulary it covers. Replaying the
+   converted plasters against the tree, every patch must be byte-identical
+   to the committed one; the count of identical patches per rewriter tracks
+   progress. YAML becomes deprecated: both front ends accept input, a switch
+   disables YAML, and the YAML path is deleted once the tree has no YAML
+   left.
+3. **Vocabulary in usage order.** Add vocabulary in the order the tree uses
+   it, each item done when its real patches reproduce.
+4. **Narrow the regexes.** Move each regex into the narrowest scope that
    contains it; then replace the clusters above with structured actions.
    This step is incremental and can be done per directory.
-6. **Turn on cross-file invariants.** Symbol checks start as warnings, then
+5. **Turn on cross-file invariants.** Symbol checks start as warnings, then
    become errors once the tree is clean.
 
-Steps 2 to 4 change no patch. Step 5 changes patches only in whitespace that
-the plaster previously captured and replayed by hand; those changes are
-reviewed once.
+Step 2 changes no patch. Step 4 changes patches only in whitespace that YAML
+plasters capture and replay by hand; those changes are reviewed once.
 
 ## Open questions
 
 1. **Host language.** C++ with `//base` puts the tool on Chromium's
    toolchain and reuses its git and file plumbing; an all-Rust tool avoids a
-   bridge entirely, since evaluation, lowering and execution (ast-grep) are
-   all Rust. With committed generated batches the frontend and backend
-   are separate programs, so the choice can differ between them: the
-   executor, which runs everywhere patches are applied, is the one that
-   most benefits from `//base`.
+   bridge entirely, since evaluation, the graph and resolution are all
+   Rust.
 2. **starlark-rust in Chromium.** Vendoring it through `gnrt` adds about a
    dozen crates. Should it live in `brave/third_party/rust`, and is the GN
    fork's reason (constructing records from Rust) avoidable for plaster?
 3. **Symbol identity.** Dual short and qualified symbol nodes (above) make
    the common case checkable in phase 2. The qualified name of an upstream
-   symbol is only known after matching, in phase 4; should lowering require
-   plaster files to spell qualified names where a short one is ambiguous, or
-   should phase 4 resolve the ambiguity from upstream namespaces?
+   symbol is only known after matching, in phase 3; should finalisation
+   require plaster files to spell qualified names where a short one is
+   ambiguous, or should resolution settle the ambiguity from upstream
+   namespaces?
 4. **Edges into Brave sources.** `friend("class TestLauncher")` and
    `replace_construction("TabGroupsPane", "BraveTabGroupsPane")` depend on
    classes in `chromium_src` and Brave's Java tree. Should phase 4 also query
@@ -1398,8 +1249,8 @@ reviewed once.
 6. **Per-platform feature defaults.** `set_default` cannot inject `#if`
    today, and per-platform defaults use a plain regex. Should `set_default`
    accept `per_platform({...})`, and which form should it emit?
-7. **Library rules.** How much compound vocabulary belongs in library
-   `.star` files rather than in the engine? A `sync_data_type()` rule is
+7. **Library macros.** How much compound vocabulary belongs in library
+   `.star` macros rather than in the engine? A `sync_data_type()` rule is
    compelling; a rule per Brave feature is not.
 8. **Grammars.** Which custom grammars are worth adding, and in what order?
    XML (9 files, 24 regexes) and JSON5 are the obvious candidates; proto and
@@ -1410,8 +1261,3 @@ reviewed once.
    should one be written? (For Lit templates the equivalent question is
    answered: ast-grep's language injection reaches them; see "Replacing the
    Lit mangler".)
-10. **Generated file layout.** One file per upstream file mirrors `rewrite/`
-    and keeps diffs local, at the cost of about 1,200 more committed files.
-    Should ast-grep matchers be split into separate rule files, so that
-    `ast-grep scan --rule` runs them unmodified, or kept in one document per
-    batch with the regex matchers and edits?

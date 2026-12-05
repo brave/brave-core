@@ -1,0 +1,1 @@
+foo.h.star:2:1: cxx.struct("Foo") matches nothing in foo.h

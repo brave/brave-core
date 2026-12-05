@@ -1,0 +1,3 @@
+struct Foo {
+  void Bar();
+};

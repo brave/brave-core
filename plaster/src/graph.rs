@@ -1,0 +1,391 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! The graph of every plaster's declarations, and every invariant plaster
+//! enforces, as checks on it.
+//!
+//! Finalising builds the graph from all files' declarations and checks its
+//! structure. Resolving a file against upstream only records facts on it:
+//! the spans each scope node matched, and the edits each node owns. `check`
+//! then validates those facts. Vocabulary code never validates anything.
+
+use std::collections::{BTreeMap, HashMap};
+use std::fmt;
+use std::ops::Range;
+
+use anyhow::{Result, bail};
+
+use crate::decl::{Action, Decl, Kind};
+
+pub type NodeId = usize;
+
+/// A node's identity: its upstream file and its path of scopes in it.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Key {
+    pub file: String,
+    pub path: Vec<(Kind, String)>,
+}
+
+impl fmt::Display for Key {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let path: Vec<String> = self
+            .path
+            .iter()
+            .map(|(kind, name)| format!("{}({name:?})", kind.as_str()))
+            .collect();
+        write!(f, "{}: {}", self.file, path.join(" > "))
+    }
+}
+
+#[derive(Debug)]
+pub struct Node {
+    pub key: Key,
+    pub kind: Kind,
+    pub name: String,
+    pub actions: Vec<Action>,
+    /// The declaring call, or for an implied node, the call that implies it.
+    pub origin: String,
+    pub parent: Option<NodeId>,
+    pub children: Vec<NodeId>,
+    /// Whether the node must match upstream. An implied node that only
+    /// serves as a fallback anchor need not.
+    pub required: bool,
+    /// Whether an edit may create the node when upstream lacks it.
+    pub creatable: bool,
+    /// For a node no plaster declares, the action that needs it.
+    pub implied_by: Option<&'static str>,
+}
+
+impl Node {
+    pub fn describe(&self) -> String {
+        format!("{}({:?})", self.kind.as_str(), self.name)
+    }
+
+    /// Why the node exists, for a node no plaster declares.
+    fn because(&self) -> String {
+        self.implied_by
+            .map(|action| format!(" (needed by `{action}`)"))
+            .unwrap_or_default()
+    }
+}
+
+/// Which kinds a kind may be nested in; `None` is the top level of a file.
+fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
+    const TYPES: &[Option<Kind>] = &[Some(Kind::Type), Some(Kind::Struct), Some(Kind::Union)];
+    match kind {
+        Kind::Type | Kind::Struct | Kind::Union => &[None],
+        Kind::Method | Kind::Section => TYPES,
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct Graph {
+    pub nodes: Vec<Node>,
+    by_key: HashMap<Key, NodeId>,
+    /// Each file's top-level nodes, in declaration order.
+    roots: BTreeMap<String, Vec<NodeId>>,
+}
+
+/// Reports every violation found, not only the first.
+fn report(errors: Vec<String>) -> Result<()> {
+    if errors.is_empty() {
+        return Ok(());
+    }
+    bail!("{}", errors.join("\n"))
+}
+
+impl Graph {
+    /// Builds the graph from each file's declarations, and checks its
+    /// structure: one plaster per file, unique keys, valid nesting.
+    pub fn build(files: Vec<(String, String, Vec<Decl>)>) -> Result<Graph> {
+        let mut graph = Graph::default();
+        let mut errors = Vec::new();
+        let mut plasters: HashMap<String, String> = HashMap::new();
+        for (file, plaster, decls) in files {
+            if let Some(other) = plasters.insert(file.clone(), plaster.clone()) {
+                errors.push(format!("{file} is patched by both {other} and {plaster}"));
+                continue;
+            }
+            graph.roots.insert(file.clone(), Vec::new());
+            for decl in &decls {
+                graph.add(&file, None, decl, &mut errors);
+            }
+        }
+        graph.imply_scopes();
+        report(errors)?;
+        Ok(graph)
+    }
+
+    fn add(&mut self, file: &str, parent: Option<NodeId>, decl: &Decl, errors: &mut Vec<String>) {
+        let parent_kind = parent.map(|p| self.nodes[p].kind);
+        if !allowed_parents(decl.kind).contains(&parent_kind) {
+            let place = match parent {
+                Some(p) => self.nodes[p].describe(),
+                None => "the top level".to_owned(),
+            };
+            errors.push(format!(
+                "{}: {}({:?}) cannot be declared in {place}",
+                decl.origin,
+                decl.kind.as_str(),
+                decl.name
+            ));
+            return;
+        }
+        let mut path = parent.map(|p| self.nodes[p].key.path.clone()).unwrap_or_default();
+        path.push((decl.kind, decl.name.clone()));
+        let key = Key {
+            file: file.to_owned(),
+            path,
+        };
+        if let Some(&existing) = self.by_key.get(&key) {
+            errors.push(format!(
+                "{key} is declared twice: at {} and at {}",
+                self.nodes[existing].origin, decl.origin
+            ));
+            return;
+        }
+        let id = self.push(Node {
+            key,
+            kind: decl.kind,
+            name: decl.name.clone(),
+            actions: decl.actions.clone(),
+            origin: decl.origin.clone(),
+            parent,
+            children: Vec::new(),
+            required: true,
+            creatable: decl.kind == Kind::Section
+                && decl.actions.iter().any(|a| matches!(a, Action::AddMember(_))),
+            implied_by: None,
+        });
+        match parent {
+            Some(p) => self.nodes[p].children.push(id),
+            None => self.roots.get_mut(file).expect("file is registered").push(id),
+        }
+        for child in &decl.children {
+            self.add(file, Some(id), child, errors);
+        }
+    }
+
+    fn push(&mut self, node: Node) -> NodeId {
+        let id = self.nodes.len();
+        self.by_key.insert(node.key.clone(), id);
+        self.nodes.push(node);
+        id
+    }
+
+    /// Adds the scopes actions depend on. `friend` needs the type's private
+    /// section; adding to a protected section that may not exist needs the
+    /// private section as a fallback anchor.
+    fn imply_scopes(&mut self) {
+        for id in 0..self.nodes.len() {
+            let node = &self.nodes[id];
+            let needs_private = match node.kind {
+                kind if kind.is_type() => node
+                    .actions
+                    .iter()
+                    .find(|a| matches!(a, Action::Friend(_)))
+                    .map(|_| (id, true, "friend")),
+                Kind::Section if node.creatable => {
+                    Some((node.parent.expect("sections have a type"), false, "add_member"))
+                }
+                _ => None,
+            };
+            if let Some((type_id, required, action)) = needs_private {
+                let origin = self.nodes[id].origin.clone();
+                self.imply(type_id, Kind::Section, "private", origin, required, action);
+            }
+        }
+    }
+
+    fn imply(
+        &mut self,
+        parent: NodeId,
+        kind: Kind,
+        name: &str,
+        origin: String,
+        required: bool,
+        action: &'static str,
+    ) {
+        let mut key = self.nodes[parent].key.clone();
+        key.path.push((kind, name.to_owned()));
+        if let Some(&existing) = self.by_key.get(&key) {
+            let node = &mut self.nodes[existing];
+            if required && !node.required {
+                node.required = true;
+                node.origin = origin;
+                node.implied_by = node.implied_by.map(|_| action);
+            }
+            return;
+        }
+        let id = self.push(Node {
+            key,
+            kind,
+            name: name.to_owned(),
+            actions: Vec::new(),
+            origin,
+            parent: Some(parent),
+            children: Vec::new(),
+            required,
+            creatable: false,
+            implied_by: Some(action),
+        });
+        self.nodes[parent].children.push(id);
+    }
+
+    pub fn files(&self) -> impl Iterator<Item = &str> {
+        self.roots.keys().map(String::as_str)
+    }
+
+    /// The nodes of `file`, parents before children.
+    pub fn file_nodes(&self, file: &str) -> Vec<NodeId> {
+        let mut order = Vec::new();
+        let mut pending: Vec<NodeId> = self
+            .roots
+            .get(file)
+            .map(|r| r.iter().rev().copied().collect())
+            .unwrap_or_default();
+        while let Some(id) = pending.pop() {
+            order.push(id);
+            pending.extend(self.nodes[id].children.iter().rev());
+        }
+        order
+    }
+
+    pub fn child(&self, parent: NodeId, kind: Kind, name: &str) -> Option<NodeId> {
+        self.nodes[parent]
+            .children
+            .iter()
+            .copied()
+            .find(|&c| self.nodes[c].kind == kind && self.nodes[c].name == name)
+    }
+
+    /// Checks what resolving `file` against `source` recorded.
+    pub fn check(&self, file: &str, resolution: &Resolution, source: &str) -> Result<()> {
+        let mut errors = Vec::new();
+        let bound = |id: NodeId| resolution.bindings.get(&id).map(Vec::as_slice).unwrap_or(&[]);
+        let single = |id: NodeId| match bound(id) {
+            [range] => Some(range.clone()),
+            _ => None,
+        };
+
+        for id in self.file_nodes(file) {
+            let node = &self.nodes[id];
+            let place = match node.parent {
+                Some(p) => self.nodes[p].describe(),
+                None => file.to_owned(),
+            };
+            // Only the outermost unmatched scope is reported; its children
+            // cannot match without it.
+            if node.parent.is_some_and(|p| single(p).is_none()) {
+                continue;
+            }
+            let created = resolution.edits.iter().any(|e| e.creates == Some(id));
+            match bound(id).len() {
+                1 => {}
+                0 if !node.required => {}
+                0 if node.creatable && created => {}
+                0 if node.creatable => errors.push(format!(
+                    "{}: {} is not in {place}, and there is nowhere to create it",
+                    node.origin,
+                    node.describe()
+                )),
+                0 => errors.push(format!(
+                    "{}: {} matches nothing in {place}{}",
+                    node.origin,
+                    node.describe(),
+                    node.because()
+                )),
+                n => errors.push(format!(
+                    "{}: {} matches {n} times in {place}{}",
+                    node.origin,
+                    node.describe(),
+                    node.because()
+                )),
+            }
+            if let (Some(parent), Some(range)) = (node.parent, single(id))
+                && let Some(outer) = single(parent)
+                && (range.start < outer.start || outer.end < range.end)
+            {
+                errors.push(format!(
+                    "{}: {} lies outside {place}",
+                    node.origin,
+                    node.describe()
+                ));
+            }
+        }
+
+        // Two scopes declaring the same upstream construct, e.g. `cxx.type`
+        // and `cxx.struct` of one struct, would each edit it independently.
+        let mut claimed: HashMap<Range<usize>, NodeId> = HashMap::new();
+        for id in self.file_nodes(file) {
+            let Some(range) = single(id) else {
+                continue;
+            };
+            if let Some(&other) = claimed.get(&range) {
+                errors.push(format!(
+                    "{}: {} and {} at {} are the same construct",
+                    self.nodes[id].origin,
+                    self.nodes[id].describe(),
+                    self.nodes[other].describe(),
+                    self.nodes[other].origin
+                ));
+            } else {
+                claimed.insert(range, id);
+            }
+        }
+
+        for edit in &resolution.edits {
+            if let Some(within) = edit.within
+                && let Some(outer) = single(within)
+                && (edit.range.start < outer.start || outer.end < edit.range.end)
+            {
+                errors.push(format!(
+                    "{}: an edit lies outside {}",
+                    edit.origin,
+                    self.nodes[within].describe()
+                ));
+            }
+            if !edit.range.is_empty() && source[edit.range.clone()] == edit.text {
+                errors.push(format!(
+                    "{}: replacing `{}` with itself changes nothing",
+                    edit.origin, edit.text
+                ));
+            }
+        }
+        for (i, a) in resolution.edits.iter().enumerate() {
+            for b in &resolution.edits[i + 1..] {
+                let overlaps = a.range.start < b.range.end && b.range.start < a.range.end;
+                let inside = |p: &Edit, q: &Edit| {
+                    p.range.start < q.range.start && q.range.start < p.range.end
+                };
+                if overlaps || inside(a, b) || inside(b, a) {
+                    errors.push(format!("edits overlap: {} and {}", a.origin, b.origin));
+                }
+            }
+        }
+        report(errors)
+    }
+}
+
+/// An edit a node owns: replace `range` (empty for an insertion) with `text`.
+#[derive(Clone, Debug)]
+pub struct Edit {
+    pub range: Range<usize>,
+    pub text: String,
+    /// The node whose span the edit must lie within, if any.
+    pub within: Option<NodeId>,
+    /// The node the edit creates, if it creates one.
+    pub creates: Option<NodeId>,
+    pub origin: String,
+}
+
+/// What resolving one file against upstream found.
+#[derive(Debug, Default)]
+pub struct Resolution {
+    /// Every span each node matched within its parent's.
+    pub bindings: HashMap<NodeId, Vec<Range<usize>>>,
+    /// In declaration order, which orders insertions at the same offset.
+    pub edits: Vec<Edit>,
+}

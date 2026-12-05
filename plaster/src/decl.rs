@@ -10,15 +10,25 @@ use allocative::Allocative;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
 pub enum Kind {
+    /// A class, struct or union.
     Type,
+    Struct,
+    Union,
     Method,
     Section,
 }
 
 impl Kind {
+    /// Whether the kind is a class-like declaration.
+    pub fn is_type(self) -> bool {
+        matches!(self, Kind::Type | Kind::Struct | Kind::Union)
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Kind::Type => "cxx.type",
+            Kind::Struct => "cxx.struct",
+            Kind::Union => "cxx.union",
             Kind::Method => "cxx.method",
             Kind::Section => "cxx.section",
         }
@@ -42,10 +52,4 @@ pub struct Decl {
     pub children: Vec<Decl>,
     /// Where the declaring call is, as `file:line:column`.
     pub origin: String,
-}
-
-impl Decl {
-    pub fn key(&self) -> (Kind, &str) {
-        (self.kind, &self.name)
-    }
 }

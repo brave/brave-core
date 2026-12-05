@@ -1,0 +1,1 @@
+foo.h.star:3:5: cxx.section("protected") is not in cxx.type("Foo"), and there is nowhere to create it

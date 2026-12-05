@@ -1,0 +1,152 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! Runs rules through the vendored ast-grep binary.
+
+use std::collections::HashMap;
+use std::io::Write;
+use std::ops::Range;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+
+use anyhow::{Context, Result, ensure};
+use serde::Deserialize;
+
+/// The ast-grep binary and the project config that registers its custom
+/// languages.
+pub struct AstGrep {
+    pub binary: PathBuf,
+    pub config: PathBuf,
+}
+
+/// An ast-grep rule object, under an id. Rules of one scan may refer to each
+/// other with `matches: <id>`.
+#[derive(Clone, Debug)]
+pub struct Rule {
+    pub id: String,
+    pub rule: serde_yaml::Value,
+}
+
+#[derive(Clone, Debug)]
+pub struct Match {
+    pub range: Range<usize>,
+    pub captures: HashMap<String, Range<usize>>,
+}
+
+/// Each rule's matches, in source order.
+pub type Matches = HashMap<String, Vec<Match>>;
+
+#[derive(Deserialize)]
+struct JsonMatch {
+    #[serde(rename = "ruleId")]
+    rule_id: String,
+    range: JsonRange,
+    #[serde(rename = "metaVariables", default)]
+    meta_variables: JsonMetaVariables,
+}
+
+#[derive(Deserialize)]
+struct JsonRange {
+    #[serde(rename = "byteOffset")]
+    byte_offset: JsonOffsets,
+}
+
+#[derive(Deserialize)]
+struct JsonOffsets {
+    start: usize,
+    end: usize,
+}
+
+#[derive(Default, Deserialize)]
+struct JsonMetaVariables {
+    single: HashMap<String, JsonCapture>,
+}
+
+#[derive(Deserialize)]
+struct JsonCapture {
+    range: JsonRange,
+}
+
+/// The inline rule documents for `rules`, as `ast-grep scan` reads them.
+pub fn documents(language: &str, rules: &[Rule]) -> Result<String> {
+    let utils: serde_yaml::Mapping = rules
+        .iter()
+        .map(|r| (r.id.clone().into(), r.rule.clone()))
+        .collect();
+    let mut documents = Vec::new();
+    for rule in rules {
+        let mut document = serde_yaml::Mapping::new();
+        document.insert("id".into(), rule.id.clone().into());
+        document.insert("language".into(), language.into());
+        document.insert("utils".into(), utils.clone().into());
+        document.insert("rule".into(), rule.rule.clone());
+        documents.push(serde_yaml::to_string(&document)?);
+    }
+    Ok(documents.join("---\n"))
+}
+
+impl AstGrep {
+    /// Runs every rule over `source` in one scan.
+    pub fn scan(&self, language: &str, rules: &[Rule], source: &str) -> Result<Matches> {
+        let output = self.run(&documents(language, rules)?, source)?;
+        let mut matches: Matches = rules.iter().map(|r| (r.id.clone(), Vec::new())).collect();
+        for line in output.lines() {
+            let found: JsonMatch = serde_json::from_str(line)
+                .with_context(|| format!("parsing ast-grep output: {line}"))?;
+            let captures = found
+                .meta_variables
+                .single
+                .into_iter()
+                .map(|(name, capture)| {
+                    let offsets = capture.range.byte_offset;
+                    (name, offsets.start..offsets.end)
+                })
+                .collect();
+            let offsets = found.range.byte_offset;
+            matches.entry(found.rule_id).or_default().push(Match {
+                range: offsets.start..offsets.end,
+                captures,
+            });
+        }
+        for list in matches.values_mut() {
+            list.sort_by_key(|m| (m.range.start, m.range.end));
+        }
+        Ok(matches)
+    }
+
+    /// Counts the syntax errors tree-sitter finds in `source`.
+    pub fn count_errors(&self, language: &str, source: &str) -> Result<usize> {
+        let rule = format!("id: errors\nlanguage: {language}\nrule:\n  kind: ERROR\n");
+        Ok(self.run(&rule, source)?.lines().count())
+    }
+
+    fn run(&self, rules: &str, source: &str) -> Result<String> {
+        let mut child = Command::new(&self.binary)
+            .arg("scan")
+            .arg("--config")
+            .arg(&self.config)
+            .arg("--inline-rules")
+            .arg(rules)
+            .arg("--stdin")
+            .arg("--json=stream")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .with_context(|| format!("running {}", self.binary.display()))?;
+        child
+            .stdin
+            .take()
+            .expect("stdin is piped")
+            .write_all(source.as_bytes())?;
+        let output = child.wait_with_output()?;
+        ensure!(
+            output.status.success(),
+            "ast-grep failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        Ok(String::from_utf8(output.stdout)?)
+    }
+}

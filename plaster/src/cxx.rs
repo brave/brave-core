@@ -1,0 +1,311 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! The C++ vocabulary: the ast-grep rules each kind of scope matches with,
+//! and how its actions become edits once matched. It records what it finds
+//! on the graph's resolution; `Graph::check` decides whether that is valid.
+
+use anyhow::Result;
+use serde_json::{Value, json};
+
+use crate::ast_grep::{Match, Matches, Rule};
+use crate::decl::{Action, Kind};
+use crate::edit::{line_indent, next_line_indent};
+use crate::graph::{Edit, Graph, NodeId, Resolution};
+
+/// Escapes `text` for an ast-grep (Rust `regex`) pattern.
+fn escape_regex(text: &str) -> String {
+    let mut escaped = String::with_capacity(text.len());
+    for c in text.chars() {
+        if "\\.+*?()|[]{}^$#&-~".contains(c) {
+            escaped.push('\\');
+        }
+        escaped.push(c);
+    }
+    escaped
+}
+
+fn exact(text: &str) -> String {
+    format!("^{}$", escape_regex(text))
+}
+
+/// Converts a rule written with `json!` to YAML, keeping key order.
+fn to_yaml(value: Value) -> serde_yaml::Value {
+    match value {
+        Value::Null => serde_yaml::Value::Null,
+        Value::Bool(b) => b.into(),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => i.into(),
+            None => n.as_f64().expect("rules hold plain numbers").into(),
+        },
+        Value::String(s) => s.into(),
+        Value::Array(items) => items.into_iter().map(to_yaml).collect(),
+        Value::Object(map) => serde_yaml::Value::Mapping(
+            map.into_iter().map(|(k, v)| (k.into(), to_yaml(v))).collect(),
+        ),
+    }
+}
+
+/// The id of a node's rule, from its path: `type_Foo__method_Bar`.
+fn rule_id(graph: &Graph, id: NodeId) -> String {
+    let segments: Vec<String> = graph.nodes[id]
+        .key
+        .path
+        .iter()
+        .map(|(kind, name)| {
+            let kind = kind.as_str().split_once('.').map_or("", |(_, k)| k);
+            format!("{kind}_{name}")
+        })
+        .collect();
+    segments.join("__")
+}
+
+fn tokens_id(graph: &Graph, type_id: NodeId) -> String {
+    format!("{}__name_tokens", rule_id(graph, type_id))
+}
+
+/// The rules resolving `file`'s nodes needs, all run in one scan.
+pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
+    let mut rules = Vec::new();
+    for id in graph.file_nodes(file) {
+        let node = &graph.nodes[id];
+        let parent = node.parent.map(|p| rule_id(graph, p));
+        let rule = match node.kind {
+            // A definition, not a declaration.
+            kind @ (Kind::Type | Kind::Struct | Kind::Union) => json!({
+                "any": match kind {
+                    Kind::Struct => vec![json!({"kind": "struct_specifier"})],
+                    Kind::Union => vec![json!({"kind": "union_specifier"})],
+                    _ => vec![
+                        json!({"kind": "class_specifier"}),
+                        json!({"kind": "struct_specifier"}),
+                        json!({"kind": "union_specifier"}),
+                    ],
+                },
+                "all": [
+                    {"has": {"field": "name", "regex": exact(&node.name)}},
+                    {"has": {"field": "body", "kind": "field_declaration_list"}},
+                ],
+            }),
+            Kind::Method => {
+                let mut all = vec![
+                    json!({"any": [
+                        {"kind": "field_declaration"},
+                        {"kind": "declaration"},
+                        {"all": [
+                            {"kind": "function_definition"},
+                            {"not": {"inside": {"kind": "template_declaration", "stopBy": "end"}}},
+                        ]},
+                    ]}),
+                    json!({"has": {
+                        "kind": "function_declarator",
+                        "stopBy": "end",
+                        "has": {"field": "declarator", "regex": exact(&node.name)},
+                    }}),
+                ];
+                if node.actions.contains(&Action::MakeVirtual) {
+                    // `virtual` goes before the return type, or before the
+                    // declarator of a destructor, which has none.
+                    all.push(json!({"any": [
+                        {"has": {"field": "type", "pattern": "$VIRTUAL_AT"}},
+                        {"all": [
+                            {"not": {"has": {"field": "type", "pattern": "$_"}}},
+                            {"has": {"field": "declarator", "pattern": "$VIRTUAL_AT"}},
+                        ]},
+                    ]}));
+                }
+                json!({"all": all, "inside": {"matches": parent, "stopBy": "end"}})
+            }
+            // Directly in the type: its body's parent is the type.
+            Kind::Section => json!({
+                "kind": "access_specifier",
+                "regex": exact(&node.name),
+                "inside": {
+                    "kind": "field_declaration_list",
+                    "inside": {"matches": parent},
+                },
+            }),
+        };
+        rules.push(Rule {
+            id: rule_id(graph, id),
+            rule: to_yaml(rule),
+        });
+        if node.kind.is_type()
+            && node.actions.iter().any(|a| matches!(a, Action::Rename(_)))
+        {
+            // Every code token spelling the name, file-wide, so out-of-line
+            // definitions and uses outside the class follow.
+            rules.push(Rule {
+                id: tokens_id(graph, id),
+                rule: to_yaml(json!({
+                    "regex": exact(&node.name),
+                    "any": [
+                        {"kind": "type_identifier"},
+                        {"kind": "namespace_identifier"},
+                        {"kind": "identifier"},
+                        {"all": [
+                            {"kind": "field_identifier"},
+                            {"nthChild": 1},
+                            {"inside": {"kind": "field_initializer"}},
+                        ]},
+                    ],
+                })),
+            });
+        }
+    }
+    rules
+}
+
+struct Resolver<'a> {
+    graph: &'a Graph,
+    source: &'a str,
+    matches: &'a Matches,
+    resolution: Resolution,
+}
+
+impl Resolver<'_> {
+    fn matches_of(&self, rule: &str) -> &[Match] {
+        self.matches.get(rule).map(Vec::as_slice).unwrap_or(&[])
+    }
+
+    /// The node's single binding, with its captures, if it has exactly one.
+    fn single(&self, id: NodeId) -> Option<&Match> {
+        let [range] = self.resolution.bindings.get(&id)?.as_slice() else {
+            return None;
+        };
+        self.matches_of(&rule_id(self.graph, id))
+            .iter()
+            .find(|m| m.range == *range)
+    }
+
+    fn bind(&mut self, id: NodeId) {
+        let node = &self.graph.nodes[id];
+        let whole_file = 0..self.source.len();
+        let parents = match node.parent {
+            Some(p) => self.resolution.bindings.get(&p).map_or(&[][..], Vec::as_slice),
+            None => std::slice::from_ref(&whole_file),
+        };
+        let mut found: Vec<_> = self
+            .matches_of(&rule_id(self.graph, id))
+            .iter()
+            .map(|m| m.range.clone())
+            .filter(|r| parents.iter().any(|p| p.start <= r.start && r.end <= p.end))
+            .collect();
+        // A class may reopen a section; the first one is the section.
+        if node.kind == Kind::Section {
+            found.truncate(1);
+        }
+        self.resolution.bindings.insert(id, found);
+    }
+
+    fn edit(&mut self, range: std::ops::Range<usize>, text: String, within: Option<NodeId>, origin: &str) {
+        self.resolution.edits.push(crate::graph::Edit {
+            range,
+            text,
+            within,
+            creates: None,
+            origin: origin.to_owned(),
+        });
+    }
+
+    /// The offset just past the `:` ending an access specifier.
+    fn after_colon(&self, specifier: &Match) -> Option<usize> {
+        self.source[specifier.range.end..]
+            .starts_with(':')
+            .then_some(specifier.range.end + 1)
+    }
+
+    fn plan(&mut self, id: NodeId) {
+        let graph = self.graph;
+        let node = &graph.nodes[id];
+        for action in &node.actions {
+            match (node.kind, action) {
+                (kind, Action::Rename(rename)) if kind.is_type() => {
+                    let tokens: Vec<_> = self
+                        .matches_of(&tokens_id(graph, id))
+                        .iter()
+                        .map(|m| m.range.clone())
+                        .collect();
+                    for range in tokens {
+                        self.edit(range, rename.clone(), None, &node.origin);
+                    }
+                }
+                (kind, Action::Friend(friend)) if kind.is_type() => {
+                    let Some(private) = graph.child(id, Kind::Section, "private") else {
+                        continue;
+                    };
+                    let Some(at) = self.single(private).and_then(|m| self.after_colon(m)) else {
+                        continue;
+                    };
+                    let text = format!("\n{}friend {friend};", next_line_indent(self.source, at));
+                    self.edit(at..at, text, Some(id), &node.origin);
+                }
+                (Kind::Method, Action::MakeVirtual) => {
+                    let Some(at) = self
+                        .single(id)
+                        .and_then(|m| m.captures.get("VIRTUAL_AT"))
+                        .map(|r| r.start)
+                    else {
+                        continue;
+                    };
+                    self.edit(at..at, "virtual ".to_owned(), Some(id), &node.origin);
+                }
+                (Kind::Section, Action::AddMember(code)) => self.add_member(id, code),
+                _ => unreachable!("declare only builds valid actions"),
+            }
+        }
+    }
+
+    fn add_member(&mut self, section: NodeId, code: &str) {
+        let graph = self.graph;
+        let node = &graph.nodes[section];
+        let type_id = node.parent.expect("sections have a type");
+        if let Some(at) = self.single(section).and_then(|m| self.after_colon(m)) {
+            // At the head of the existing section.
+            let text = format!("\n{}{code}", next_line_indent(self.source, at));
+            self.edit(at..at, text, Some(type_id), &node.origin);
+            return;
+        }
+        // Or a new section, opened before the private one.
+        let Some(private) = graph.child(type_id, Kind::Section, "private") else {
+            return;
+        };
+        let Some(at) = self.single(private).map(|m| m.range.start) else {
+            return;
+        };
+        let text = format!(
+            "{}:\n{}{code}\n\n{}",
+            node.name,
+            next_line_indent(self.source, at),
+            line_indent(self.source, at)
+        );
+        self.resolution.edits.push(Edit {
+            range: at..at,
+            text,
+            within: Some(type_id),
+            creates: Some(section),
+            origin: node.origin.clone(),
+        });
+    }
+}
+
+/// Records, on a resolution of `file`, what each node matched in `source`
+/// and the edits its actions make.
+pub fn resolve(graph: &Graph, file: &str, source: &str, matches: &Matches) -> Result<Resolution> {
+    let mut resolver = Resolver {
+        graph,
+        source,
+        matches,
+        resolution: Resolution::default(),
+    };
+    let nodes = graph.file_nodes(file);
+    for &id in &nodes {
+        resolver.bind(id);
+    }
+    for &id in &nodes {
+        resolver.plan(id);
+    }
+    Ok(resolver.resolution)
+}

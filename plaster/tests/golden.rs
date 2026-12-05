@@ -3,102 +3,106 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-//! Golden tests. Each directory under `testdata/cases/` holds:
+//! Golden tests. Each directory under `testdata/cases/` is a small tree, its
+//! files side by side:
 //!
-//! - `rewrite/<path>.star`: the plaster files;
-//! - `upstream/<path>`: the pristine sources they edit;
-//! - `expected/`: the edited sources, or `errors.txt` when a plaster fails.
+//! - `<path>.star`: a plaster file;
+//! - `<path>`: the pristine upstream source it edits;
+//! - `<path with .expected before its extension>`: the golden edited source,
+//!   e.g. `foo.expected.h` for `foo.h`;
+//! - `errors.expected.txt`: the golden errors, when the case fails.
 //!
 //! `cargo test --test golden [FILTER]` runs the cases whose name contains
-//! FILTER; `PLASTER_REGEN=1` rewrites `expected/` from the actual output.
+//! FILTER; `PLASTER_REGEN=1` rewrites the goldens from the actual output.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 
-/// A case's output: file contents keyed by path relative to `expected/`.
+/// A case's output: file contents keyed by path relative to the case.
 type Output = BTreeMap<String, String>;
 
-fn files_under(root: &Path) -> Result<Vec<PathBuf>> {
-    let mut found = Vec::new();
-    let mut pending = vec![root.to_owned()];
+const ERRORS: &str = "errors.expected.txt";
+
+/// Where the golden for `file` lives: `.expected` before its extension.
+fn expected_name(file: &str) -> String {
+    let (dir, base) = file.rsplit_once('/').map_or(("", file), |(d, b)| (d, b));
+    let golden = match base.rsplit_once('.') {
+        Some((stem, extension)) if !stem.is_empty() => format!("{stem}.expected.{extension}"),
+        _ => format!("{base}.expected"),
+    };
+    if dir.is_empty() {
+        golden
+    } else {
+        format!("{dir}/{golden}")
+    }
+}
+
+fn goldens(case: &Path) -> Result<Output> {
+    let mut found = Output::new();
+    let mut pending = vec![case.to_owned()];
     while let Some(dir) = pending.pop() {
-        if !dir.exists() {
-            continue;
-        }
         for entry in std::fs::read_dir(&dir)? {
             let path = entry?.path();
             if path.is_dir() {
                 pending.push(path);
-            } else {
-                found.push(path);
+                continue;
+            }
+            let name = path.file_name().unwrap().to_string_lossy();
+            if name.contains(".expected.") || name.ends_with(".expected") {
+                let relative = path.strip_prefix(case)?.to_string_lossy().into_owned();
+                found.insert(relative, std::fs::read_to_string(&path)?);
             }
         }
     }
-    found.sort();
     Ok(found)
 }
 
-fn read_tree(root: &Path) -> Result<Output> {
-    let mut tree = Output::new();
-    for path in files_under(root)? {
-        let relative = path.strip_prefix(root)?.to_string_lossy().into_owned();
-        tree.insert(relative, std::fs::read_to_string(&path)?);
-    }
-    Ok(tree)
-}
-
-/// Runs every plaster file of the case, returning the edited sources, or
-/// the errors if any plaster failed.
-fn actual_output(case: &Path) -> Result<Output> {
-    let rewrite = case.join("rewrite");
-    let mut edited = Output::new();
-    let mut errors = Vec::new();
-    for star in files_under(&rewrite)? {
-        let result = (|| -> Result<(String, String)> {
-            let batch = plaster::lower_file(&rewrite, &star)?;
-            let upstream_path = case.join("upstream").join(&batch.file);
-            let upstream = std::fs::read_to_string(&upstream_path)
-                .with_context(|| format!("reading {}", upstream_path.display()))?;
-            let output =
-                plaster::execute::execute(&plaster::vendored_ast_grep(), &batch, &upstream)?;
-            Ok((batch.file, output))
-        })();
-        match result {
-            Ok((file, output)) => {
-                edited.insert(file, output);
+/// Builds the case's graph and applies it to every plastered file, returning
+/// the edited sources, or the errors.
+fn actual_output(case: &Path) -> Output {
+    let result = (|| -> Result<Output> {
+        let graph = plaster::build_graph(case)?;
+        let ast_grep = plaster::vendored_ast_grep();
+        let mut edited = Output::new();
+        let mut errors = Vec::new();
+        for file in graph.files() {
+            let upstream = std::fs::read_to_string(case.join(file))
+                .with_context(|| format!("reading upstream {file}"))?;
+            match plaster::apply(&ast_grep, &graph, file, &upstream) {
+                Ok(output) => {
+                    edited.insert(expected_name(file), output);
+                }
+                Err(error) => errors.push(format!("{error:#}")),
             }
-            Err(error) => errors.push(format!("{error:#}")),
         }
-    }
-    if errors.is_empty() {
-        return Ok(edited);
-    }
-    let mut text = errors.join("\n\n");
-    text.push('\n');
-    Ok(Output::from([("errors.txt".to_owned(), text)]))
+        if errors.is_empty() {
+            Ok(edited)
+        } else {
+            anyhow::bail!("{}", errors.join("\n\n"))
+        }
+    })();
+    result.unwrap_or_else(|error| Output::from([(ERRORS.to_owned(), format!("{error:#}\n"))]))
 }
 
-fn regenerate(expected_root: &Path, actual: &Output) -> Result<()> {
-    if expected_root.exists() {
-        std::fs::remove_dir_all(expected_root)?;
+fn regenerate(case: &Path, old: &Output, actual: &Output) -> Result<()> {
+    for relative in old.keys() {
+        std::fs::remove_file(case.join(relative))?;
     }
     for (relative, text) in actual {
-        let path = expected_root.join(relative);
-        std::fs::create_dir_all(path.parent().expect("expected files have a parent"))?;
-        std::fs::write(path, text)?;
+        std::fs::write(case.join(relative), text)?;
     }
     Ok(())
 }
 
 /// Describes how `actual` differs from `expected`, or `None` if it does not.
 fn mismatch(expected: &Output, actual: &Output) -> Option<String> {
+    let mut paths: Vec<&String> = expected.keys().chain(actual.keys()).collect();
+    paths.sort();
+    paths.dedup();
     let mut report = String::new();
-    for path in expected.keys().chain(actual.keys()) {
-        if report.contains(&format!("`{path}`")) {
-            continue;
-        }
+    for path in paths {
         match (expected.get(path), actual.get(path)) {
             (Some(want), Some(got)) if want == got => {}
             (Some(want), Some(got)) => {
@@ -136,14 +140,14 @@ fn main() -> Result<()> {
             continue;
         }
         ran += 1;
-        let actual = actual_output(&case)?;
-        let expected_root = case.join("expected");
+        let expected = goldens(&case)?;
+        let actual = actual_output(&case);
         if regen {
-            regenerate(&expected_root, &actual)?;
+            regenerate(&case, &expected, &actual)?;
             println!("test {name} ... regenerated");
             continue;
         }
-        match mismatch(&read_tree(&expected_root)?, &actual) {
+        match mismatch(&expected, &actual) {
             None => println!("test {name} ... ok"),
             Some(report) => {
                 failures += 1;
