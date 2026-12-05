@@ -38,7 +38,6 @@ brave_settings_web_component_files = [
   "brave_content_page/content_page_index.ts",
   "brave_default_extensions_page/brave_default_extensions_page.ts",
   "brave_default_extensions_page/brave_extensions_manifest_v2_subpage.ts",
-  "brave_privacy_page/brave_personalization_options.ts",
   "brave_search_engines_page/brave_search_engines_page.ts",
   "brave_search_engines_page/normal_search_engine_list_dialog.ts",
   "brave_search_engines_page/private_search_engine_list_dialog.ts",
@@ -64,6 +63,8 @@ brave_settings_web_component_files = [
 ]
 
 brave_settings_ts_files = [
+  "brave_privacy_page/brave_personalization_options.html.ts",
+  "brave_privacy_page/brave_personalization_options.ts",
   "brave_origin_page/brave_origin_onboarding.html.ts",
   "brave_origin_page/brave_origin_onboarding.ts",
   "brave_origin_page/origin_toggle_button.html.ts",
@@ -145,6 +146,7 @@ brave_settings_ts_files = [
 ]
 
 brave_settings_local_css_files = [
+  "brave_privacy_page/brave_personalization_options.css",
   "brave_origin_page/brave_origin_onboarding.css",
   "brave_origin_page/origin_toggle_button.css",
   "brave_data_collection_page/brave_data_collection_page.css",
