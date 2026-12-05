@@ -34,6 +34,7 @@
 namespace ai_chat {
 
 class ConversationHandler;
+class PageScreenshotTool;
 
 using PageContents = std::vector<std::reference_wrapper<const PageContent>>;
 using PageContentsMap = base::flat_map<std::string, PageContents>;
@@ -141,6 +142,10 @@ class AssociatedContentManager : public ToolProvider,
 
   // Uuids of the pages with no text, which need screenshots to be seen.
   std::vector<std::string> GetContentUuidsRequiringScreenshots() const;
+
+  // Uuids of the live pages with text, which the model can ask to see
+  // screenshots of. Pages with no text are screenshotted automatically.
+  std::vector<std::string> GetScreenshottablePageUuids() const;
 
   // Gets screenshots of the content with |content_uuids|, with the uuid of the
   // content each set is of. Content that gives no screenshots is left out.
@@ -333,6 +338,8 @@ class AssociatedContentManager : public ToolProvider,
       content_observations_{this};
 
   std::unique_ptr<base::OneShotEvent> on_page_text_fetch_complete_ = nullptr;
+
+  const std::unique_ptr<PageScreenshotTool> page_screenshot_tool_;
 
   base::WeakPtrFactory<AssociatedContentManager> weak_ptr_factory_{this};
 };

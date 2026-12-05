@@ -20,6 +20,7 @@
 #include "base/containers/span.h"
 #include "base/functional/callback.h"
 #include "base/functional/callback_forward.h"
+#include "base/functional/callback_helpers.h"
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
@@ -274,6 +275,35 @@ class ConversationHandler : public mojom::ConversationHandler,
   // the next human entry, like any other staged content.
   void AssociateContentWithToolUseEntry(std::string_view content_uuid);
 
+  // At most this many screenshots are added per TakeScreenshotsForTool() call,
+  // and it never uses the last kImagesKeptForUser of the mojom::MAX_IMAGES
+  // the conversation can have, so the user can still attach images.
+  static constexpr size_t kMaxToolScreenshotsPerCall = 10;
+  static constexpr size_t kImagesKeptForUser = 5;
+
+  // How TakeScreenshotsForTool() went.
+  enum class ToolScreenshotsResult {
+    // Screenshots were added to the human entries the pages were sent with.
+    kAdded,
+    // The top of each page was added, and the rest of some pages left out to
+    // stay within the image limits.
+    kAddedSome,
+    // Screenshots of some pages were added, and other pages left out to stay
+    // within the image limits.
+    kAddedSomePages,
+    // Those entries already have screenshots of every page.
+    kAlreadyAdded,
+    // The conversation has no room for more images from the tool.
+    kImageLimitReached,
+    // No screenshots could be taken.
+    kNone,
+  };
+  // Takes screenshots of the attached pages with text that have none yet, and
+  // adds them to the human entry each was first sent with, as automatic
+  // screenshots are, so they reach the model in the user's message.
+  void TakeScreenshotsForTool(
+      base::OnceCallback<void(ToolScreenshotsResult)> callback);
+
   void OnUserOptedIn();
   size_t GetConversationHistorySize() override;
   void GetScreenshots(GetScreenshotsCallback callback) override;
@@ -368,6 +398,11 @@ class ConversationHandler : public mojom::ConversationHandler,
     for (auto& entry : chat_history_) {
       OnConversationEntryAdded(entry);
     }
+  }
+
+  void OnAutoScreenshotsTakenForTesting(
+      AssociatedContentManager::ContentScreenshots content_screenshots) {
+    OnAutoScreenshotsTaken(base::DoNothing(), std::move(content_screenshots));
   }
 
   AssociatedContentManager* associated_content_manager() {
@@ -556,6 +591,12 @@ class ConversationHandler : public mojom::ConversationHandler,
   // Whether the human entry the content with |content_uuid| was first sent
   // with has screenshots of it, automatic ones or e.g. ones the user took.
   bool HasScreenshotsOfContent(const std::string& content_uuid);
+  // Like HasScreenshotsOfContent(), but only counts screenshots of this page:
+  // an entry's automatic screenshots may be of another page sent with it.
+  bool HasScreenshotsOfPage(const std::string& content_uuid);
+  // The images and screenshots in the history the next request is sent with,
+  // which count towards mojom::MAX_IMAGES.
+  size_t GetImageCountForRequest();
   // Adds each content's screenshots to the human entry it was first sent with.
   void OnAutoScreenshotsTaken(
       base::OnceClosure callback,
@@ -571,6 +612,12 @@ class ConversationHandler : public mojom::ConversationHandler,
   void OnAutoScreenshotsDecided(base::OnceClosure callback,
                                 std::vector<std::string> content_uuids,
                                 bool send_images);
+  // Adds the screenshots TakeScreenshotsForTool() took of the content with
+  // |content_uuids| to their human entries, then runs |callback|.
+  void OnToolScreenshotsTaken(
+      std::vector<std::string> content_uuids,
+      base::OnceCallback<void(ToolScreenshotsResult)> callback,
+      AssociatedContentManager::ContentScreenshots content_screenshots);
 
   void OnEngineCompletionDataReceived(
       const std::optional<std::string>& thread_uuid,

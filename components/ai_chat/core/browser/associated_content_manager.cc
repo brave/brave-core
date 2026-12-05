@@ -31,6 +31,7 @@
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
 #include "brave/components/ai_chat/core/browser/model_service.h"
+#include "brave/components/ai_chat/core/browser/tools/page_screenshot_tool.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
 
@@ -61,7 +62,9 @@ void AnswerWithNoScreenshots(
 
 AssociatedContentManager::AssociatedContentManager(
     ConversationHandler* conversation)
-    : conversation_(conversation) {}
+    : conversation_(conversation),
+      page_screenshot_tool_(
+          std::make_unique<PageScreenshotTool>(*conversation)) {}
 
 AssociatedContentManager::~AssociatedContentManager() {
   DVLOG(1) << __func__;
@@ -650,6 +653,26 @@ AssociatedContentManager::GetContentUuidsRequiringScreenshots() const {
   return content_uuids;
 }
 
+std::vector<std::string> AssociatedContentManager::GetScreenshottablePageUuids()
+    const {
+  std::vector<std::string> content_uuids;
+  for (AssociatedContentDelegate* delegate : content_delegates_) {
+    // Owned content, e.g. an archive of a closed tab, has no page to capture.
+    if (std::ranges::any_of(owned_content_, [delegate](const auto& owned) {
+          return owned.get() == delegate;
+        })) {
+      continue;
+    }
+    const PageContent& page_content = delegate->cached_page_content();
+    if (page_content.content_type == mojom::ContentType::PageContent &&
+        !base::TrimWhitespaceASCII(page_content.content, base::TRIM_ALL)
+             .empty()) {
+      content_uuids.push_back(delegate->uuid());
+    }
+  }
+  return content_uuids;
+}
+
 void AssociatedContentManager::GetScreenshotsOfContent(
     const std::vector<std::string>& content_uuids,
     GetScreenshotsOfContentCallback callback) {
@@ -960,7 +983,11 @@ void AssociatedContentManager::RunContentToolsAddedCallbacks(
 
 std::vector<base::WeakPtr<Tool>> AssociatedContentManager::GetTools() {
   std::vector<base::WeakPtr<Tool>> tool_ptrs;
-  tool_ptrs.reserve(tools_.size());
+  tool_ptrs.reserve(tools_.size() + 1);
+  // Only offered while there's a page it can take screenshots of.
+  if (!GetScreenshottablePageUuids().empty()) {
+    tool_ptrs.push_back(page_screenshot_tool_->GetWeakPtr());
+  }
   for (const auto& entry : tools_) {
     tool_ptrs.push_back(entry.tool->GetWeakPtr());
   }
