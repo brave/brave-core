@@ -27,6 +27,10 @@ bool IsVerticalTabToggleEnabled(BrowserWindowInterface* browser);
 std::pair<int, int> GetLeadingTrailingCaptionButtonWidth(
     const BrowserWidget* frame);
 
+// Returns true when the vertical tab strip should float regardless of
+// vertical tab mode preferences, such as in focus mode or fullscreen.
+bool BraveIsVerticalTabFloatingModeForced(BrowserWindowInterface* browser);
+
 }  // namespace tabs::utils
 
 #endif  // BRAVE_BROWSER_UI_VIEWS_TABS_VERTICAL_TAB_UTILS_H_

@@ -11,6 +11,8 @@
 #include "base/functional/bind.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
+#include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
+#include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
@@ -26,6 +28,11 @@
 bool BraveIsInVerticalTabHotCorner(const gfx::PointF& point_in_screen,
                                    BrowserView* browser_view,
                                    bool is_on_right);
+
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+namespace tabs::utils {
+bool BraveIsVerticalTabFloatingModeForced(BrowserWindowInterface* browser);
+}  // namespace tabs::utils
 
 namespace {
 
@@ -58,9 +65,51 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
   ObserveHideCompletelyPref();
   ObserveVerticalTabOnRightPref();
   ObserveShowToggleButtonPref();
+  ObserveFloatingMode();
 }
 
-VerticalTabStripRegionView::~VerticalTabStripRegionView() {}
+VerticalTabStripRegionView::~VerticalTabStripRegionView() = default;
+
+void VerticalTabStripRegionView::OnFocusModeToggled(bool enabled) {
+  UpdateFloatingMode();
+}
+
+void VerticalTabStripRegionView::ObserveFloatingMode() {
+  BrowserWindowInterface* browser = browser_view()->browser();
+  if (auto* controller = FocusModeController::From(browser)) {
+    focus_mode_observation_.Observe(controller);
+  }
+  if (auto* manager = ExclusiveAccessManager::From(browser)) {
+    fullscreen_subscription_ =
+        manager->fullscreen_controller()->RegisterOnFullscreenStateChanged(
+            base::BindRepeating(&VerticalTabStripRegionView::UpdateFloatingMode,
+                                base::Unretained(this)));
+  }
+  UpdateFloatingMode();
+}
+
+// In focus mode and browser fullscreen the strip floats: it's collapsed and
+// hidden completely, and revealed on hover. The state controller doesn't
+// persist the collapsed state meanwhile, so other windows aren't affected.
+void VerticalTabStripRegionView::UpdateFloatingMode() {
+  const bool floating = tabs::utils::BraveIsVerticalTabFloatingModeForced(
+      browser_view()->browser());
+  if (floating == collapsed_before_floating_.has_value()) {
+    return;
+  }
+  if (floating) {
+    collapsed_before_floating_ = state_controller_->IsCollapsed();
+    RequestCollapse(true);
+  } else {
+    const bool collapsed = *collapsed_before_floating_;
+    collapsed_before_floating_.reset();
+    RequestCollapse(collapsed);
+  }
+  OnExpandOnHoverEnabledChanged(state_controller_->IsExpandOnHoverEnabled());
+  MaybeUpdateVisibility(state_controller_, this);
+  InvalidateLayout();
+  PreferredSizeChanged();
+}
 
 int VerticalTabStripRegionView_ChromiumImpl::GetCollapsedWidth() const {
   return state_controller_->ShouldHideCompletelyWhenCollapsed()
@@ -86,6 +135,8 @@ void VerticalTabStripRegionView::OnAnimationProgressed(
 }
 
 void VerticalTabStripRegionView::Layout(PassKey pass_key) {
+  // Collapsed state could have changed without an animation callback.
+  MaybeUpdateVisibility(state_controller_, this);
   LayoutSuperclass<VerticalTabStripRegionView_ChromiumImpl>(this);
 
   // Put resize area leading position when the vertical tab strip is not
