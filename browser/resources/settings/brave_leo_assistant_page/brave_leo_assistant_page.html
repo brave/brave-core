@@ -70,13 +70,22 @@ You can obtain one at https://mozilla.org/MPL/2.0/. -->
             label="$i18n{braveLeoAssistantTabOrganizationSendPageContentLabel}"
             sub-label-with-link=
                 "$i18n{braveLeoAssistantTabOrganizationSendPageContentDesc}"
-            on-sub-label-link-clicked="openHistorySettings_"
+            on-sub-label-link-clicked="openPrivacySettings_"
             disabled="[[!historyEmbeddingsEnabledPref_.value]]">
           </settings-toggle-button>
         </template>
       </template>
     </if>
   </template>
+  <if expr="enable_local_ai">
+    <template is="dom-if" if="[[isOnDeviceSpeechModelAvailable_]]">
+      <cr-link-row class="hr"
+        label="$i18n{braveLeoAssistantDictationLabel}"
+        sub-label="$i18n{braveLeoAssistantDictationDesc}"
+        on-click="openPrivacySettings_">
+      </cr-link-row>
+    </template>
+  </if>
   <cr-link-row class="hr"
     label="$i18n{braveLeoAssistantAutocompleteLink}"
     on-click="openAutocompleteSetting_">

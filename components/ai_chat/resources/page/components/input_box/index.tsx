@@ -42,6 +42,7 @@ import { DictationError, useSpeechRecognition } from './use_speech_recognition'
 import { useDictationLocales } from './use_dictation_locales'
 import DictationRecorder from './dictation_recorder'
 import DictationLocaleMenu from './dictation_locale_menu'
+import DictationSetupMenu from './dictation_setup_menu'
 
 const LEARN_MORE_CONTENT_AGENT_URL =
   'https://support.brave.app/hc/en-us/articles/41240379376909'
@@ -588,16 +589,28 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
                   >
                     <Icon name='microphone' />
                   </Button>
-                  {dictationLocales.locales.length > 1 && (
+                  {(dictationLocales.locales.length > 1
+                    || dictationLocales.canDownloadMoreLocales) && (
                     <DictationLocaleMenu
                       locales={dictationLocales.locales}
                       selectedLocale={dictationLocales.selectedLocale}
+                      canDownloadMoreLocales={
+                        dictationLocales.canDownloadMoreLocales
+                      }
                       isDisabled={props.context.shouldDisableUserInput}
                       onSelect={dictationLocales.selectLocale}
+                      onOpenSettings={dictationLocales.openSettings}
                     />
                   )}
                 </div>
               )}
+              {!dictationLocales.selectedLocale
+                && dictationLocales.canDownloadMoreLocales && (
+                  <DictationSetupMenu
+                    isDisabled={props.context.shouldDisableUserInput}
+                    onOpenSettings={dictationLocales.openSettings}
+                  />
+                )}
               {showContentAgentButton && (
                 <Button
                   fab

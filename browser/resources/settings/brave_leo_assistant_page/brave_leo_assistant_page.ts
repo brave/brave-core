@@ -67,6 +67,13 @@ class BraveLeoAssistantPageElement extends BraveLeoAssistantPageBase {
           value: () => loadTimeData.getBoolean(
             'isWorkspaceToolsFeatureEnabled')
         },
+        // <if expr="enable_local_ai">
+        isOnDeviceSpeechModelAvailable_: {
+          type: Boolean,
+          value: () => loadTimeData.getBoolean(
+            'isOnDeviceSpeechModelAvailable')
+        },
+        // </if>
       }
     }
 
@@ -80,6 +87,9 @@ class BraveLeoAssistantPageElement extends BraveLeoAssistantPageBase {
     declare isTabOrganizationFeatureEnabled_: boolean
     declare isHistoryEmbeddingsFeatureEnabled_: boolean
     declare isWorkspaceToolsFeatureEnabled_: boolean
+    // <if expr="enable_local_ai">
+    declare isOnDeviceSpeechModelAvailable_: boolean
+    // </if>
     declare leoAssistantShowOnToolbar_: boolean
     premiumStatus_: PremiumStatus = PremiumStatus.Unknown
     browserProxy_: BraveLeoAssistantBrowserProxy =
@@ -159,7 +169,8 @@ class BraveLeoAssistantPageElement extends BraveLeoAssistantPageBase {
       window.open(this.manageUrl_, "_self", "noopener noreferrer")
     }
 
-    openHistorySettings_() {
+    // Semantic history search and on-device speech recognition are there.
+    openPrivacySettings_() {
       Router.getInstance().navigateTo(routes.PRIVACY)
     }
 
