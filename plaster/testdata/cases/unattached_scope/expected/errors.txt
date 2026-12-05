@@ -1,0 +1,1 @@
+foo.h.star:1:7: cxx.method("Bar") is assigned to `BAR` but never attached

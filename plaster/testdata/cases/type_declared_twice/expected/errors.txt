@@ -1,0 +1,1 @@
+cxx.type("Foo") is declared twice: at foo.h.star:1:1 and at foo.h.star:2:1

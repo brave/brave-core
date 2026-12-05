@@ -10,5 +10,17 @@ edition = "2024"
 publish = false
 
 [dependencies]
+allocative = "0.3"
 anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml = "0.9"
 starlark = "0.14"
+tempfile = "3"
+
+[dev-dependencies]
+similar = "2"
+
+[[test]]
+name = "golden"
+harness = false

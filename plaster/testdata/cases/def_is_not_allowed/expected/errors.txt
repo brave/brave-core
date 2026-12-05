@@ -1,0 +1,7 @@
+error: `def` is not allowed in this dialect
+ --> foo.h.star:1:1
+  |
+1 | / def f():
+2 | |     return 1
+  |
+

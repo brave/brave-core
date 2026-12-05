@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  * foo.h.star:1, in <module>
+      cxx.type("Foo",
+error: cxx.method("Bar") is declared twice in cxx.type("Foo")
+ --> foo.h.star:1:1
+  |
+1 | / cxx.type("Foo",
+2 | |     cxx.method("Bar"),
+3 | |     cxx.method("Bar"),
+4 | | )
+  | |_^
+  |
+

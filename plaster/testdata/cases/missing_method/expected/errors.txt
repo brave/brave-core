@@ -1,0 +1,1 @@
+foo.h.star:2:5: `type_Foo__method_Missing` expects One match, found 0
