@@ -1,1 +1,1 @@
-overloaded_method.h.star:2:5: cxx.method("Bar") matches 2 times in cxx.type("Foo")
+overloaded_method.h.star:3:5: cxx.method("Bar") matches 2 times in cxx.type("Foo")

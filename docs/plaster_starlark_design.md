@@ -235,7 +235,7 @@ is handled today.
 | Every attribute has the right type; required attributes are present; exclusive ones are not combined (`code` xor `return_if`) | 1 | Hand-written checks in each rewriter class |
 | No computation in plaster files: no `def`, `lambda`, loops, top-level `if`, f-strings, string concatenation | 1 | n/a (YAML) |
 | A plaster declares each scope once | 1 | Not checked; the same class can be targeted by many entries |
-| Every top-level declaration states why it exists | 1 | `description:` is required, but its form is convention |
+| Every call that edits states what it does and why | 2 | `description:` is required, but its form is convention |
 | A plaster only edits its own upstream file | 1 | Implied by the path |
 | Every symbol referenced across files is exported exactly once | 2 | Not checked; a typo surfaces at compile time or not at all |
 | Declaration and definition change together (a parameter added in `.h` is added in `.cc`; a class renamed in `.h` is renamed in the `.cc` definitions) | 2 | Not checked; two plasters must agree by hand (`tab_strip_model.{h,cc}`, `device_info.{h,cc}`) |
@@ -346,11 +346,16 @@ Hermeticity: the evaluator has no file, environment or clock access. The
 only I/O is `load()`, served by the engine from the repository. No `print`
 handler is installed in production.
 
-Every top-level declaration requires a `why` comment immediately above it
-(lint, phase 1). Comments are kept rather than a `why =` attribute, so that
-rationale reads as code commentary; the lint is what turns the convention
-into an invariant. This is the cost of dropping `description:` paid
-explicitly.
+Every call carrying actions requires a comment directly above it, without
+a blank line between, saying what it does and why; a call only holding
+other scopes needs none. Comments are kept rather than a `description =`
+attribute, so that rationale reads as code commentary, and Starlark has no
+decorators to attach one with. Starlark keeps no comments, so the engine
+reads the comment above each call from the file, by the call's line, and
+finalising the graph rejects a call without one: no separate lint is
+needed, and errors can quote a call's description. Converted plasters keep
+each YAML `description:` verbatim, those of substitutions merged into one
+call joined as paragraphs.
 
 ## Backends and the IR
 
@@ -831,6 +836,8 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `java.field(name)` | a field | – |
 | `java.intdef(name)` | an `@IntDef` annotation together with its `@interface` constants | – |
 | `java.enum(name)` | a Java enum | – |
+| `java.anonymous(type)` | an anonymous class instantiating `type`, within a method, constructor or field | `args =` |
+| `java.construction(type)` | the sites constructing `type`: `new Type(...)` and `Type::new` | `expect =` |
 | `java.annotation(name)` | an annotation on the enclosing declaration | – |
 | `java.condition(expr)`, `java.switch(expr)`, `java.case(label)` | as in C++ | as in C++ |
 | `java.call(callee)` | call sites (`List.of`, `setVisibility`) | `nth`, `where_arg` |
@@ -844,13 +851,13 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `visibility = "public" \| "protected" \| "package"` | type, method, field | ~20 |
 | `drop_modifiers = ["final", ...]` / `add_modifiers = ["abstract"]` | type, method, field | ~5 |
 | `extends = name` / `add_implements = name` | type | 2 |
-| `replace_construction(old, new, import = True)` | any scope | 24 (`new X(` → `new BraveX(`) |
-| `add_entries = [...]` | intdef (renumbers `NUM_ENTRIES`, updates both lists) | 8 |
+| `replace = new` | construction, in any scope or the file; a qualified name needs no import | 24 (`new X(` → `new BraveX(`) |
+| `add_entries = [...]` | intdef: constants take `NUM_ENTRIES`'s value onwards and it follows them, and the `@IntDef` list gains them; enum: constants after the last | 8 |
 | `add` / `remove` | imports: each where google-java-format's AOSP order puts it, joining its group or as a new one | 13 |
 | `return_if`, `prepend`, `append` | method, constructor (after its `super(...)` or `this(...)`); `prepend`, `append` members of a type | 20 |
 | `set_value = expr` | field | 2 |
 | `rename_to_impl(wrapper = ...)` | method | 3 (each re-emits the signature twice) |
-| `add_annotation = "@Nullable"` / `remove_annotation` | declarations | – |
+| `add_annotation = "@Nullable"` / `remove_annotation` | declarations: on a line of its own, inline on a field | – |
 | `append_element` | initialiser, `List.of` call | 3 |
 
 ```py

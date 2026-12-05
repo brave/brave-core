@@ -1,0 +1,2 @@
+description_missing.h.star:3:5: cxx.method("Run") has no description: say what it does and why in a comment directly above it
+description_missing.h.star:6:5: cxx.method("Stop") has no description: say what it does and why in a comment directly above it

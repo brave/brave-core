@@ -1,3 +1,4 @@
+# Exercises java.imports().
 java.imports(
     # Into existing groups, and as new groups where AOSP orders them.
     add = [

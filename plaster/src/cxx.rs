@@ -212,7 +212,11 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::JavaType
             | Kind::JavaMethod
             | Kind::JavaConstructor
-            | Kind::JavaField => {
+            | Kind::JavaField
+            | Kind::JavaEnum
+            | Kind::JavaIntDef
+            | Kind::JavaAnonymous
+            | Kind::JavaConstruction => {
                 unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
             }
         };

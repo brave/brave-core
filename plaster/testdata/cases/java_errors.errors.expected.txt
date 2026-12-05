@@ -1,5 +1,5 @@
-java_errors.java.star:3:5: java.method("update") matches 2 times in java.type("Foo")
-java_errors.java.star:5:5: java.method("missing") matches nothing in java.type("Foo")
-java_errors.java.star:1:1: java.type("Foo"): is already public
-java_errors.java.star:2:5: java.field("mValue"): is not final
-java_errors.java.star:4:5: java.method("run"): has no body
+java_errors.java.star:6:5: java.method("update") matches 2 times in java.type("Foo")
+java_errors.java.star:10:5: java.method("missing") matches nothing in java.type("Foo")
+java_errors.java.star:2:1: java.type("Foo"): is already public
+java_errors.java.star:4:5: java.field("mValue"): is not final
+java_errors.java.star:8:5: java.method("run"): has no body

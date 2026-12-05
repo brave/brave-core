@@ -63,6 +63,12 @@ static MODIFIER_TOKEN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"@[\w.]+(?:\s*\((?:[^()]|\([^()]*\))*\))?|\b[a-z]+(?:-[a-z]+)?\b").expect("valid")
 });
 
+/// The name an entry declares: `BRAVE` of `BRAVE = 100` or `BRAVE(3)`.
+fn entry_name(entry: &str) -> &str {
+    let end = entry.find(|c: char| !c.is_alphanumeric() && c != '_').unwrap_or(entry.len());
+    &entry[..end]
+}
+
 fn exact(text: &str) -> String {
     format!("^{}$", regex::escape(text))
 }
@@ -81,15 +87,23 @@ fn body_of(owner: Value) -> Value {
     ]})
 }
 
-/// The declaration a node is, within its enclosing type's body.
+/// The declaration a node is: a member directly in its enclosing type's
+/// body, or a construct anywhere within its enclosing scope.
 fn declaration(graph: &Graph, id: NodeId) -> Value {
     let node = &graph.nodes[id];
+    let within_code = matches!(node.kind, Kind::JavaAnonymous | Kind::JavaConstruction);
     let inside = match node.parent {
-        Some(parent) => body_of(declaration(graph, parent)),
-        None => json!({"kind": "program"}),
+        Some(parent) if within_code => {
+            let mut owner = declaration(graph, parent);
+            owner["stopBy"] = json!("end");
+            Some(owner)
+        }
+        Some(parent) => Some(body_of(declaration(graph, parent))),
+        None if within_code => None,
+        None => Some(json!({"kind": "program"})),
     };
     let name = json!({"field": "name", "regex": exact(&node.name)});
-    match node.kind {
+    let mut rule = match node.kind {
         Kind::JavaType => json!({
             "any": [
                 {"kind": "class_declaration"},
@@ -99,17 +113,40 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
                 {"kind": "annotation_type_declaration"},
             ],
             "has": name,
-            "inside": inside,
         }),
-        Kind::JavaMethod => json!({"kind": "method_declaration", "has": name, "inside": inside}),
-        Kind::JavaConstructor => json!({"kind": "constructor_declaration", "inside": inside}),
-        Kind::JavaField => json!({
-            "kind": "field_declaration",
-            "has": {"field": "declarator", "has": name},
-            "inside": inside,
+        Kind::JavaEnum => json!({"kind": "enum_declaration", "has": name}),
+        Kind::JavaIntDef => json!({"kind": "annotation_type_declaration", "has": name}),
+        Kind::JavaMethod => json!({"kind": "method_declaration", "has": name}),
+        Kind::JavaConstructor => json!({"kind": "constructor_declaration"}),
+        Kind::JavaField => {
+            json!({"kind": "field_declaration", "has": {"field": "declarator", "has": name}})
+        }
+        Kind::JavaAnonymous => json!({
+            "kind": "object_creation_expression",
+            "has": {"field": "type", "regex": format!("^{}(<.*>)?$", regex::escape(&node.name))},
+        }),
+        // The type constructed, or the type a constructor reference names.
+        Kind::JavaConstruction => json!({
+            "regex": exact(&node.name),
+            "all": [{"any": [
+                {"kind": "type_identifier"},
+                {"kind": "scoped_type_identifier"},
+                {"kind": "identifier"},
+                {"kind": "scoped_identifier"},
+                {"kind": "field_access"},
+            ]}],
+            "any": [
+                {"inside": {"kind": "object_creation_expression", "field": "type"}},
+                {"inside": {"kind": "generic_type", "inside": {"kind": "object_creation_expression", "field": "type"}}},
+                {"nthChild": 1, "inside": {"kind": "method_reference", "regex": "::\\s*new$"}},
+            ],
         }),
         _ => unreachable!("only Java declarations have a declaration rule"),
+    };
+    if let Some(inside) = inside {
+        rule["inside"] = inside;
     }
+    rule
 }
 
 /// The node's rule, capturing what its actions edit.
@@ -126,8 +163,8 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
             json!({"field": field, "pattern": "$_"}),
         )
     };
-    rule["all"] = match node.kind {
-        Kind::JavaType => json!([
+    let captures = match node.kind {
+        Kind::JavaType | Kind::JavaEnum | Kind::JavaIntDef => json!([
             {"has": {"field": "name", "pattern": "$NAME"}},
             {"has": {"field": "body", "pattern": "$BODY"}},
             modifiers,
@@ -145,9 +182,67 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
                 "all": [optional("value", "VALUE")],
             }},
         ]),
+        Kind::JavaAnonymous => json!([
+            {"has": {"kind": "class_body", "pattern": "$BODY"}},
+            {"has": {"field": "arguments", "pattern": "$ARGS"}},
+        ]),
+        Kind::JavaConstruction => json!(null),
         _ => unreachable!("only Java declarations have a scope rule"),
     };
+    if !captures.is_null() {
+        rule["all"] = captures;
+    }
     Rule::new(&format!("node_{id}"), rule)
+}
+
+/// The constants of an enum, or of an `@IntDef` annotation type.
+fn constants_rule(graph: &Graph, id: NodeId) -> Rule {
+    let owner = declaration(graph, id);
+    let rule = match graph.nodes[id].kind {
+        Kind::JavaEnum => json!({
+            "kind": "enum_constant",
+            "inside": {"kind": "enum_body", "inside": owner},
+        }),
+        _ => json!({
+            "kind": "constant_declaration",
+            "inside": {"kind": "annotation_type_body", "inside": owner},
+            "all": [{"has": {
+                "field": "declarator",
+                "all": [
+                    {"has": {"field": "name", "pattern": "$NAME"}},
+                    {"has": {"field": "value", "pattern": "$VALUE"}},
+                ],
+            }}],
+        }),
+    };
+    Rule::new(&format!("node_{id}_constants"), rule)
+}
+
+/// The values an `@IntDef` lists, and comments among them.
+fn intdef_values_rule(graph: &Graph, id: NodeId) -> Rule {
+    Rule::new(
+        &format!("node_{id}_values"),
+        json!({
+            "any": [
+                {"kind": "field_access"},
+                {"kind": "identifier"},
+                {"kind": "scoped_identifier"},
+                {"kind": "line_comment"},
+                {"kind": "block_comment"},
+            ],
+            "inside": {
+                "kind": "element_value_array_initializer",
+                "inside": {
+                    "kind": "annotation_argument_list",
+                    "inside": {
+                        "kind": "annotation",
+                        "has": {"field": "name", "regex": "^IntDef$"},
+                        "inside": {"kind": "modifiers", "inside": declaration(graph, id)},
+                    },
+                },
+            },
+        }),
+    )
 }
 
 /// The parameters of each declaration the node may be.
@@ -255,6 +350,10 @@ impl Resolver<'_> {
             .filter(|m| parent.start <= m.range.start && m.range.end <= parent.end)
             .filter(|m| match &node.qualifier {
                 None => true,
+                Some(wanted) if node.kind == Kind::JavaAnonymous => {
+                    let args = &self.source[m.captures["ARGS"].clone()];
+                    collapse(args.trim_start_matches('(').trim_end_matches(')')) == *wanted
+                }
                 Some(wanted) => {
                     let types: Vec<String> = params
                         .iter()
@@ -606,6 +705,197 @@ impl Resolver<'_> {
         }
     }
 
+    /// The node's matches of an auxiliary rule within its binding, in order.
+    fn within(&self, id: NodeId, rule: &str) -> Vec<Match> {
+        let Some(found) = self.single(id) else {
+            return Vec::new();
+        };
+        let range = found.range.clone();
+        let mut inner: Vec<Match> = self
+            .matches(&format!("node_{id}_{rule}"))
+            .iter()
+            .filter(|m| range.start <= m.range.start && m.range.end <= range.end)
+            .cloned()
+            .collect();
+        inner.sort_by_key(|m| m.range.start);
+        inner
+    }
+
+    /// Whether code precedes `offset` on its line.
+    fn follows_code(&self, offset: usize) -> bool {
+        !self.source[self.line_start(offset)..offset].trim().is_empty()
+    }
+
+    /// Entries after `last`, the last of a comma-separated list: on its line
+    /// if the list is written on one, else each on a line of its own, in the
+    /// list's trailing comma style.
+    fn append_to_list(
+        &mut self,
+        id: NodeId,
+        index: usize,
+        last: &Range<usize>,
+        entries: &[String],
+    ) {
+        let rest = &self.source[last.end..];
+        let spaces = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+        let trailing = rest[spaces..].starts_with(',');
+        if self.follows_code(last.start) && !trailing {
+            let text: String = entries.iter().map(|e| format!(", {e}")).collect();
+            self.edit(id, index, last.end..last.end, text);
+            return;
+        }
+        let indent = line_indent(self.source, last.start).to_owned();
+        if trailing {
+            let text: String = entries.iter().map(|e| format!("\n{indent}{e},")).collect();
+            let at = last.end + spaces + 1;
+            self.edit(id, index, at..at, text);
+        } else {
+            let lines: Vec<String> = entries.iter().map(|e| format!("\n{indent}{e}")).collect();
+            self.edit(id, index, last.end..last.end, format!(",{}", lines.join(",")));
+        }
+    }
+
+    fn add_enum_constants(&mut self, id: NodeId, index: usize, entries: &[String]) {
+        let constants = self.within(id, "constants");
+        let Some(last) = constants.last().map(|m| m.range.clone()) else {
+            if self.single(id).is_some() {
+                self.conflict(id, "has no constants".to_owned());
+            }
+            return;
+        };
+        self.append_to_list(id, index, &last, entries);
+    }
+
+    /// The constants, each taking `NUM_ENTRIES`'s value onwards if there is
+    /// one, which then follows them; and their `@IntDef` values.
+    fn add_intdef_entries(&mut self, id: NodeId, index: usize, entries: &[String]) {
+        if self.single(id).is_none() {
+            return;
+        }
+        let constants = self.within(id, "constants");
+        let text = |m: &Match, capture: &str| self.source[m.captures[capture].clone()].to_owned();
+        let values: Vec<Match> = self
+            .within(id, "values")
+            .into_iter()
+            .filter(|m| {
+                let value = &self.source[m.range.clone()];
+                !value.starts_with("//") && !value.starts_with("/*")
+            })
+            .collect();
+        let (Some(last_constant), Some(last_value)) = (constants.last(), values.last()) else {
+            self.conflict(id, "has no constants or no `@IntDef` list".to_owned());
+            return;
+        };
+        let count = constants.iter().find(|c| text(c, "NAME") == "NUM_ENTRIES");
+        let mut previous = match count {
+            Some(count) => Some(text(count, "VALUE")),
+            None => Some(format!("{} + 1", text(last_constant, "NAME"))),
+        };
+        let mut lines = Vec::new();
+        let mut last_name = String::new();
+        for entry in entries {
+            let (name, value) = match entry.split_once('=') {
+                Some((name, value)) => (name.trim().to_owned(), value.trim().to_owned()),
+                None => (entry.trim().to_owned(), previous.take().expect("set each turn")),
+            };
+            lines.push(format!("int {name} = {value};"));
+            previous = Some(format!("{name} + 1"));
+            last_name = name;
+        }
+        match count {
+            Some(count) => {
+                let indent = line_indent(self.source, count.range.start).to_owned();
+                // Above the comments that sit on `NUM_ENTRIES`.
+                let mut at = self.line_start(count.range.start);
+                while at > 0 {
+                    let above = self.line_start(at - 1);
+                    let line = self.source[above..at].trim_start();
+                    if !(line.starts_with("//") || line.starts_with("/*") || line.starts_with('*'))
+                    {
+                        break;
+                    }
+                    at = above;
+                }
+                let block: String = lines.iter().map(|l| format!("{indent}{l}\n")).collect();
+                self.edit(id, index, at..at, block);
+                let value = count.captures["VALUE"].clone();
+                self.edit(id, index, value, format!("{last_name} + 1"));
+            }
+            None => {
+                let indent = line_indent(self.source, last_constant.range.start).to_owned();
+                let block: String = lines.iter().map(|l| format!("\n{indent}{l}")).collect();
+                let end = last_constant.range.end;
+                self.edit(id, index, end..end, block);
+            }
+        }
+        let spelled = &self.source[last_value.range.clone()];
+        let qualifier = spelled.rsplit_once('.').map_or(String::new(), |(q, _)| format!("{q}."));
+        let listed: Vec<String> =
+            entries.iter().map(|e| format!("{qualifier}{}", entry_name(e))).collect();
+        let last = last_value.range.clone();
+        self.append_to_list(id, index, &last, &listed);
+    }
+
+    /// The annotations among the declaration's modifiers, by name.
+    fn annotations(&self, found: &Match) -> Vec<(String, Range<usize>)> {
+        let Some(modifiers) = found.captures.get("MODIFIERS") else {
+            return Vec::new();
+        };
+        MODIFIER_TOKEN
+            .find_iter(&self.source[modifiers.clone()])
+            .filter(|t| t.as_str().starts_with('@'))
+            .map(|t| {
+                let name = t.as_str()[1..].split(|c: char| c == '(' || c.is_whitespace()).next();
+                let range = modifiers.start + t.start()..modifiers.start + t.end();
+                (name.unwrap_or_default().to_owned(), range)
+            })
+            .collect()
+    }
+
+    fn add_annotation(&mut self, id: NodeId, index: usize, annotation: &str) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let name = annotation[1..]
+            .split(|c: char| c == '(' || c.is_whitespace())
+            .next()
+            .unwrap_or_default();
+        if self.annotations(&found).iter().any(|(n, _)| n == name) {
+            self.conflict(id, format!("is already annotated `@{name}`"));
+            return;
+        }
+        // On a line of its own, as Java style has it, except on a field.
+        let at = found.range.start;
+        let text = match self.graph.nodes[id].kind {
+            Kind::JavaField => format!("{annotation} "),
+            _ => format!("{annotation}\n{}", line_indent(self.source, at)),
+        };
+        self.edit(id, index, at..at, text);
+    }
+
+    fn remove_annotation(&mut self, id: NodeId, index: usize, name: &str) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let wanted = name.split('(').next().unwrap_or(name);
+        let Some((_, range)) = self.annotations(&found).into_iter().find(|(n, _)| n == wanted)
+        else {
+            self.conflict(id, format!("is not annotated `@{wanted}`"));
+            return;
+        };
+        // With the blanks, and the line break and indent, after it.
+        let rest = &self.source[range.end..];
+        let end = range.end + rest.len() - rest.trim_start().len();
+        self.edit(id, index, range.start..end, String::new());
+    }
+
+    fn replace_construction(&mut self, id: NodeId, index: usize, with: &str) {
+        let sites = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
+        for site in sites {
+            self.edit(id, index, site, with.to_owned());
+        }
+    }
+
     fn plan(&mut self, id: NodeId) {
         let node = &self.graph.nodes[id];
         for (index, action) in node.actions.iter().enumerate() {
@@ -623,6 +913,15 @@ impl Resolver<'_> {
                 }
                 Action::SetValue(value) => self.set_value(id, index, value),
                 Action::AddImports(names) => self.add_imports(id, index, names),
+                Action::AddAnnotation(annotation) => self.add_annotation(id, index, annotation),
+                Action::RemoveAnnotation(name) => self.remove_annotation(id, index, name),
+                Action::ReplaceConstruction { with, .. } => {
+                    self.replace_construction(id, index, with)
+                }
+                Action::AddEntries { entries, .. } if node.kind == Kind::JavaEnum => {
+                    self.add_enum_constants(id, index, entries)
+                }
+                Action::AddEntries { entries, .. } => self.add_intdef_entries(id, index, entries),
                 Action::RemoveImports(names) => self.remove_imports(id, index, names),
                 // Resolved by `text`, once the scopes are bound.
                 Action::Regex { .. } => {}
@@ -653,6 +952,12 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         }
         if node.kind == Kind::JavaConstructor {
             rules.push(invocation_rule(graph, id));
+        }
+        if matches!(node.kind, Kind::JavaEnum | Kind::JavaIntDef) {
+            rules.push(constants_rule(graph, id));
+        }
+        if node.kind == Kind::JavaIntDef {
+            rules.push(intdef_values_rule(graph, id));
         }
     }
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;

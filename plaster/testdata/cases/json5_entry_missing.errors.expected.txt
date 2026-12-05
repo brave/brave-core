@@ -1,1 +1,1 @@
-json5_entry_missing.json5.star:1:1: json5.entry("Added"): the entry has no `base_feature`
+json5_entry_missing.json5.star:2:1: json5.entry("Added"): the entry has no `base_feature`

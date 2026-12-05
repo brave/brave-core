@@ -45,6 +45,14 @@ pub enum Kind {
     JavaConstructor,
     /// A Java field.
     JavaField,
+    /// A Java enum.
+    JavaEnum,
+    /// An `@IntDef` annotation type with its constants.
+    JavaIntDef,
+    /// An anonymous class, by the type it instantiates.
+    JavaAnonymous,
+    /// The sites constructing a type: `new X(...)` and `X::new`.
+    JavaConstruction,
     /// A GN target, by the name it is declared with.
     GnTarget,
     /// A GN `template()`, by name.
@@ -104,7 +112,11 @@ impl Kind {
             | Kind::JavaType
             | Kind::JavaMethod
             | Kind::JavaConstructor
-            | Kind::JavaField => Some("java"),
+            | Kind::JavaField
+            | Kind::JavaEnum
+            | Kind::JavaIntDef
+            | Kind::JavaAnonymous
+            | Kind::JavaConstruction => Some("java"),
             Kind::Regex => None,
         }
     }
@@ -135,6 +147,10 @@ impl Kind {
             Kind::JavaMethod => "java.method",
             Kind::JavaConstructor => "java.constructor",
             Kind::JavaField => "java.field",
+            Kind::JavaEnum => "java.enum",
+            Kind::JavaIntDef => "java.intdef",
+            Kind::JavaAnonymous => "java.anonymous",
+            Kind::JavaConstruction => "java.construction",
             Kind::GnTarget => "gn.target",
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
@@ -276,6 +292,15 @@ pub enum Action {
     AddImplements(Vec<String>),
     /// Sets the value a field is initialised with.
     SetValue(String),
+    /// Adds an annotation to a declaration.
+    AddAnnotation(String),
+    /// Removes an annotation from a declaration, by its name.
+    RemoveAnnotation(String),
+    /// Replaces the type constructed at each of `expect` sites.
+    ReplaceConstruction {
+        with: String,
+        expect: Expect,
+    },
     /// Sets a field an object has to a JSON5 value, as written.
     SetField {
         name: String,
@@ -304,4 +329,6 @@ pub struct Decl {
     pub qualifier: Option<String>,
     /// Where the declaring call is, as `file:line:column`.
     pub origin: String,
+    /// What the call does and why: the comment directly above it.
+    pub description: Option<String>,
 }

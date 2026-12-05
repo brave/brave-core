@@ -1,3 +1,4 @@
+# Exercises gn.target("lib").
 gn.target("lib",
     set = {
         "allow_unsafe": True,

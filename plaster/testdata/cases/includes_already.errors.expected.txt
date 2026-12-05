@@ -1,1 +1,1 @@
-includes_already.cc.star:1:1: cxx.includes(): "base/check.h" is already included
+includes_already.cc.star:2:1: cxx.includes(): "base/check.h" is already included

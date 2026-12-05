@@ -1,5 +1,8 @@
 java.type("Tiles",
+    # Exercises java.field("MAX_TILE_COUNT").
     java.field("MAX_TILE_COUNT", set_value = "12"),
+    # Exercises java.field("mTiles").
     java.field("mTiles", visibility = "protected", drop_modifiers = "final"),
+    # Exercises java.field("sName").
     java.field("sName", visibility = "public", set_value = "\"brave\""),
 )

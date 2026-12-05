@@ -1,1 +1,1 @@
-after_includes_none.h.star:1:1: cxx.includes(): the file opens with no directive to insert after
+after_includes_none.h.star:2:1: cxx.includes(): the file opens with no directive to insert after

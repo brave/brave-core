@@ -1,1 +1,1 @@
-gn_ambiguous_target.gn.star:1:1: gn.target("browser") matches 2 times in gn_ambiguous_target.gn
+gn_ambiguous_target.gn.star:2:1: gn.target("browser") matches 2 times in gn_ambiguous_target.gn

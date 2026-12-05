@@ -44,6 +44,8 @@ pub struct Node {
     pub actions: Vec<Action>,
     /// The declaring call, or for an implied node, the call that implies it.
     pub origin: String,
+    /// What the declaring call does and why; an implied node has none.
+    pub description: Option<String>,
     pub parent: Option<NodeId>,
     pub children: Vec<NodeId>,
     /// Whether the node must match upstream. An implied node that only
@@ -96,6 +98,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::JavaMethod),
         Some(Kind::JavaConstructor),
         Some(Kind::JavaField),
+        Some(Kind::JavaEnum),
+        Some(Kind::JavaIntDef),
+        Some(Kind::JavaAnonymous),
     ];
     match kind {
         Kind::Type
@@ -112,8 +117,28 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Json5Entry
         | Kind::Json5List
         | Kind::JavaImports => &[None],
-        Kind::JavaType => &[None, Some(Kind::JavaType)],
-        Kind::JavaMethod | Kind::JavaConstructor | Kind::JavaField => &[Some(Kind::JavaType)],
+        Kind::JavaType | Kind::JavaEnum | Kind::JavaIntDef => {
+            &[None, Some(Kind::JavaType), Some(Kind::JavaEnum)]
+        }
+        Kind::JavaMethod | Kind::JavaField => {
+            &[Some(Kind::JavaType), Some(Kind::JavaEnum), Some(Kind::JavaAnonymous)]
+        }
+        Kind::JavaConstructor => &[Some(Kind::JavaType), Some(Kind::JavaEnum)],
+        Kind::JavaAnonymous => &[
+            Some(Kind::JavaMethod),
+            Some(Kind::JavaConstructor),
+            Some(Kind::JavaField),
+            Some(Kind::JavaAnonymous),
+        ],
+        Kind::JavaConstruction => &[
+            None,
+            Some(Kind::JavaType),
+            Some(Kind::JavaEnum),
+            Some(Kind::JavaMethod),
+            Some(Kind::JavaConstructor),
+            Some(Kind::JavaField),
+            Some(Kind::JavaAnonymous),
+        ],
         Kind::Method | Kind::Section => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],
@@ -184,6 +209,15 @@ impl Graph {
             ));
             return;
         }
+        // What a plaster changes is reviewed by why it does: a call that
+        // edits says so in a comment directly above it.
+        if !decl.actions.is_empty() && decl.description.is_none() {
+            errors.push(format!(
+                "{}: {} has no description: say what it does and why in a comment directly above it",
+                decl.origin,
+                describe(decl.kind, &decl.name)
+            ));
+        }
         let mut path = parent.map(|p| self.nodes[p].key.path.clone()).unwrap_or_default();
         // A qualifier tells scopes of one name apart, so it is part of the key.
         let name = match &decl.qualifier {
@@ -205,6 +239,7 @@ impl Graph {
             name: decl.name.clone(),
             actions: decl.actions.clone(),
             origin: decl.origin.clone(),
+            description: decl.description.clone(),
             parent,
             children: Vec::new(),
             required: true,
@@ -222,7 +257,8 @@ impl Graph {
                 .find_map(|a| match a {
                     Action::Regex { expect, .. }
                     | Action::SetDefault { expect, .. }
-                    | Action::MakeVirtual { expect } => Some(*expect),
+                    | Action::MakeVirtual { expect }
+                    | Action::ReplaceConstruction { expect, .. } => Some(*expect),
                     _ => None,
                 })
                 .unwrap_or(if decl.kind == Kind::Name {
@@ -300,6 +336,7 @@ impl Graph {
             name: name.to_owned(),
             actions: Vec::new(),
             origin,
+            description: None,
             parent: Some(parent),
             children: Vec::new(),
             required,

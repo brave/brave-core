@@ -1,1 +1,1 @@
-enum_last_mismatch.h.star:1:1: cxx.enum("Colour"): the enum ends in `kGreen`, not in `kMaxValue`
+enum_last_mismatch.h.star:2:1: cxx.enum("Colour"): the enum ends in `kGreen`, not in `kMaxValue`

@@ -51,6 +51,8 @@ impl<'v> StarlarkValue<'v> for Node {}
 /// Every node created while evaluating one file, and which were adopted.
 #[derive(Default, ProvidesStaticType)]
 struct Registry {
+    /// The file's lines, for the comments describing its calls.
+    lines: Vec<String>,
     nodes: RefCell<Vec<Decl>>,
     adopted: RefCell<HashSet<usize>>,
 }
@@ -66,6 +68,31 @@ fn origin(eval: &Evaluator) -> String {
         .map(|span| span.resolve_span().begin.to_string())
         .map(|begin| format!("{}:{}", eval_file(eval), begin))
         .unwrap_or_default()
+}
+
+/// The comment directly above the call being evaluated: the `#` lines
+/// up to it, without a blank line between, their markers removed.
+fn description(eval: &Evaluator) -> Option<String> {
+    let line = eval.call_stack_top_location()?.resolve_span().begin.line;
+    let lines = &registry(eval).lines;
+    let comments: Vec<&str> = lines[..line.min(lines.len())]
+        .iter()
+        .rev()
+        .map(|l| l.trim_start())
+        .take_while(|l| l.starts_with('#'))
+        .collect();
+    if comments.is_empty() {
+        return None;
+    }
+    let text: Vec<&str> = comments
+        .iter()
+        .rev()
+        .map(|l| {
+            let text = l.trim_start_matches('#');
+            text.strip_prefix(' ').unwrap_or(text).trim_end()
+        })
+        .collect();
+    Some(text.join("\n").trim().to_owned()).filter(|d| !d.is_empty())
 }
 
 fn eval_file(eval: &Evaluator) -> String {
@@ -98,6 +125,7 @@ fn declare<'v>(
         children: adopted,
         qualifier: None,
         origin: origin(eval),
+        description: description(eval),
     };
     let mut nodes = registry.nodes.borrow_mut();
     nodes.push(decl.clone());
@@ -761,6 +789,36 @@ fn modifier_actions<'v>(
     Ok(actions)
 }
 
+/// The actions the annotation arguments of a Java scope ask for.
+fn annotation_actions<'v>(
+    what: &str,
+    add: Option<Value<'v>>,
+    remove: Option<Value<'v>>,
+) -> Result<Vec<Action>> {
+    let mut actions = Vec::new();
+    for annotation in strings(what, "add_annotation", add)? {
+        let annotation = annotation.trim_start_matches('@');
+        if annotation.is_empty() {
+            bail!("{what}: `add_annotation` is empty");
+        }
+        actions.push(Action::AddAnnotation(format!("@{annotation}")));
+    }
+    for annotation in strings(what, "remove_annotation", remove)? {
+        actions.push(Action::RemoveAnnotation(annotation.trim_start_matches('@').to_owned()));
+    }
+    Ok(actions)
+}
+
+/// Enum or `@IntDef` entries: `NAME`, or `NAME = value`.
+fn entries<'v>(what: &str, add_entries: Option<Value<'v>>) -> Result<Vec<String>> {
+    let entries = strings(what, "add_entries", add_entries)?;
+    let name = regex::Regex::new(r"^[A-Za-z_]\w*").expect("valid");
+    if let Some(bad) = entries.iter().find(|e| !name.is_match(e)) {
+        bail!("{what}: `{bad}` is not an entry");
+    }
+    Ok(entries)
+}
+
 /// The actions a Java method or constructor's body arguments ask for.
 fn body_actions(
     what: &str,
@@ -838,9 +896,12 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] add_implements: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
+        #[starlark(require = named)] add_annotation: Option<Value<'v>>,
+        #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = modifier_actions("java.type", visibility, add_modifiers, drop_modifiers)?;
+        actions.extend(annotation_actions("java.type", add_annotation, remove_annotation)?);
         if let Some(base) = extends {
             actions.push(Action::SetExtends(base.to_owned()));
         }
@@ -872,10 +933,13 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] return_if: Option<&str>,
         #[starlark(require = named)] return_value: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
+        #[starlark(require = named)] add_annotation: Option<Value<'v>>,
+        #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
             modifier_actions("java.method", visibility, add_modifiers, drop_modifiers)?;
+        actions.extend(annotation_actions("java.method", add_annotation, remove_annotation)?);
         actions.extend(body_actions("java.method", prepend, return_if, return_value, append)?);
         let node = declare(eval, Kind::JavaMethod, name, actions, &children.items)?;
         qualify_by_params(eval, node, params)
@@ -894,10 +958,13 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] return_if: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
+        #[starlark(require = named)] add_annotation: Option<Value<'v>>,
+        #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
             modifier_actions("java.constructor", visibility, add_modifiers, drop_modifiers)?;
+        actions.extend(annotation_actions("java.constructor", add_annotation, remove_annotation)?);
         actions.extend(body_actions("java.constructor", prepend, return_if, None, append)?);
         let node = declare(eval, Kind::JavaConstructor, "", actions, &children.items)?;
         qualify_by_params(eval, node, params)
@@ -905,6 +972,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
 
     /// A field of the enclosing type. `set_value` sets the value it is
     /// initialised with.
+    #[allow(clippy::too_many_arguments)]
     fn field<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -912,14 +980,110 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] set_value: Option<&str>,
+        #[starlark(require = named)] add_annotation: Option<Value<'v>>,
+        #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
             modifier_actions("java.field", visibility, add_modifiers, drop_modifiers)?;
+        actions.extend(annotation_actions("java.field", add_annotation, remove_annotation)?);
         if let Some(value) = set_value {
             actions.push(Action::SetValue(value.to_owned()));
         }
         declare(eval, Kind::JavaField, name, actions, &children.items)
+    }
+
+    /// An enum, nested in the type it is declared in. `add_entries` appends
+    /// constants, e.g. `"BRAVE"` or `"BRAVE(3)"`, after its last one.
+    #[allow(clippy::too_many_arguments)]
+    fn r#enum<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_entries: Option<Value<'v>>,
+        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] add_annotation: Option<Value<'v>>,
+        #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = modifier_actions("java.enum", visibility, add_modifiers, drop_modifiers)?;
+        actions.extend(annotation_actions("java.enum", add_annotation, remove_annotation)?);
+        let added = entries("java.enum", add_entries)?;
+        if !added.is_empty() {
+            actions.push(Action::AddEntries { entries: added, last: None });
+        }
+        declare(eval, Kind::JavaEnum, name, actions, &children.items)
+    }
+
+    /// An `@IntDef` annotation type. `add_entries` adds constants,
+    /// `"BRAVE"` or `"BRAVE = 100"`, to it and to its `@IntDef` list; with a
+    /// `NUM_ENTRIES`, they take its value onwards and it follows them.
+    fn intdef<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_entries: Option<Value<'v>>,
+        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions =
+            modifier_actions("java.intdef", visibility, add_modifiers, drop_modifiers)?;
+        let added = entries("java.intdef", add_entries)?;
+        if !added.is_empty() {
+            actions.push(Action::AddEntries { entries: added, last: None });
+        }
+        declare(eval, Kind::JavaIntDef, name, actions, &children.items)
+    }
+
+    /// An anonymous class instantiating `type`, within the enclosing
+    /// method, constructor or field; `args`, its constructor arguments as
+    /// written, tells several apart. `prepend` and `append` add members.
+    fn anonymous<'v>(
+        #[starlark(require = pos)] r#type: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] args: Option<&str>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(code) = prepend {
+            actions.push(Action::Prepend(code.to_owned()));
+        }
+        if let Some(code) = append {
+            actions.push(Action::Append(vec![code.to_owned()]));
+        }
+        let mut node = declare(eval, Kind::JavaAnonymous, r#type, actions, &children.items)?;
+        if let Some(args) = args {
+            node.decl.qualifier = Some(args.split_whitespace().collect::<Vec<_>>().join(" "));
+            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        }
+        Ok(node)
+    }
+
+    /// The sites constructing `type` within the enclosing scope, or the
+    /// file: `new Type(...)` and `Type::new`. `replace` constructs another
+    /// type there instead. `expect` is the number of sites, or "1+".
+    fn construction<'v>(
+        #[starlark(require = pos)] r#type: &str,
+        #[starlark(require = named)] replace: &str,
+        #[starlark(require = named)] expect: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let expect = match expect {
+            None => Expect::AtLeastOne,
+            Some(value) if value.unpack_str() == Some("1+") => Expect::AtLeastOne,
+            Some(value) => match value.unpack_i32() {
+                Some(n) if n > 0 => Expect::Exactly(n as u32),
+                _ => bail!(
+                    "java.construction: `expect` is a positive count or \"1+\", got `{value}`"
+                ),
+            },
+        };
+        let action = Action::ReplaceConstruction { with: replace.to_owned(), expect };
+        declare(eval, Kind::JavaConstruction, r#type, vec![action], &[])
     }
 }
 
@@ -939,10 +1103,11 @@ fn globals() -> Globals {
 /// declarations, in declaration order. Whether they form a valid graph is
 /// `Graph::build`'s to check.
 pub fn evaluate(filename: &str, source: String) -> Result<Vec<Decl>> {
+    let lines = source.lines().map(str::to_owned).collect();
     let ast =
         AstModule::parse(filename, source, &plaster_dialect()).map_err(|e| e.into_anyhow())?;
     let globals = globals();
-    let registry = Registry::default();
+    let registry = Registry { lines, ..Registry::default() };
     Module::with_temp_heap(|module| {
         {
             let mut eval = Evaluator::new(&module);

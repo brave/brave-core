@@ -1,1 +1,1 @@
-regex_noop.h.star:1:1: replacing `FooBar` with itself changes nothing
+regex_noop.h.star:2:1: replacing `FooBar` with itself changes nothing

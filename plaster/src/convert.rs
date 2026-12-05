@@ -84,7 +84,9 @@ struct GnTarget {
     comments: Vec<String>,
     add: Lists,
     extend: Lists,
-    conditions: Vec<(String, Lists)>,
+    /// Each condition, what it adds, and the descriptions of the
+    /// substitutions adding it.
+    conditions: Vec<(String, Lists, Vec<String>)>,
     /// `append_to_target`'s code, in order.
     append: Vec<String>,
     /// `insert_into_list`'s values.
@@ -420,12 +422,16 @@ fn one_or_list(values: &[String]) -> String {
     }
 }
 
-fn gn_import(file: &mut File, path: &str) {
+/// Imports `path`, for the substitution `description` describes.
+fn gn_import(file: &mut File, path: &str, description: &str) {
     if file.gn_imports.is_empty() {
         file.items.push(Item::GnImports);
     }
     if !file.gn_imports.iter().any(|p| p == path) {
         file.gn_imports.push(path.to_owned());
+    }
+    if !file.gn_import_comments.iter().any(|c| c == description) {
+        file.gn_import_comments.push(description.to_owned());
     }
 }
 
@@ -450,7 +456,10 @@ fn render_gn_target(target: &GnTarget, indent: &str) -> String {
         out.push_str(&comment(c, indent));
     }
     out.push_str(&format!("{indent}gn.target({},\n", quote(&target.name)));
-    for (condition, lists) in &target.conditions {
+    for (condition, lists, comments) in &target.conditions {
+        for c in comments {
+            out.push_str(&comment(c, &format!("{indent}    ")));
+        }
         out.push_str(&format!(
             "{indent}    gn.condition({}, add = {}),\n",
             quote(condition),
@@ -684,26 +693,35 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             let index =
                 gn_target(file, optional("template"), string(body, "target")?, optional("type"));
             let target = &mut file.gn_targets[index];
-            target.comments.push(description);
             match (optional("conditional"), body.get("assume_defined").and_then(Value::as_bool)) {
                 (Some(_), Some(true)) => {
                     bail!("add_literal_to_list with both conditional and assume_defined")
                 }
+                // The condition's own call carries the description.
                 (Some(condition), _) => {
-                    match target.conditions.iter_mut().find(|(c, _)| *c == condition) {
-                        Some((_, lists)) => add_to(lists, &list, &literal),
+                    match target.conditions.iter_mut().find(|(c, _, _)| *c == condition) {
+                        Some((_, lists, comments)) => {
+                            add_to(lists, &list, &literal);
+                            comments.push(description.clone());
+                        }
                         None => {
                             let mut lists = Lists::new();
                             add_to(&mut lists, &list, &literal);
-                            target.conditions.push((condition, lists));
+                            target.conditions.push((condition, lists, vec![description.clone()]));
                         }
                     }
                 }
-                (None, Some(true)) => add_to(&mut target.extend, &list, &literal),
-                (None, _) => add_to(&mut target.add, &list, &literal),
+                (None, Some(true)) => {
+                    add_to(&mut target.extend, &list, &literal);
+                    target.comments.push(description.clone());
+                }
+                (None, _) => {
+                    add_to(&mut target.add, &list, &literal);
+                    target.comments.push(description.clone());
+                }
             }
             if let Some(import) = optional("import") {
-                gn_import(file, &import);
+                gn_import(file, &import, &description);
             }
         }
         "insert_into_list" => {
@@ -786,7 +804,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 }
             };
             let variable = &mut file.gn_variables[index];
-            variable.comments.push(description);
+            variable.comments.push(description.clone());
             variable.imported |= imported;
             if key == "add_literal_to_variable" {
                 variable.add.push(literal);
@@ -794,7 +812,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 variable.subtract.push(literal);
             }
             if let Some(import) = body.get("import").and_then(Value::as_str) {
-                gn_import(file, import);
+                gn_import(file, import, &description);
             }
         }
         // TypeScript's `add_import` takes an `entry`.
@@ -841,8 +859,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
         }
         "add_import" => {
             single("add_import")?;
-            gn_import(file, &string(body, "import")?);
-            file.gn_import_comments.push(description);
+            gn_import(file, &string(body, "import")?, &description);
         }
         "set_feature_flag_default_state" => {
             // A count is the number of definitions, one per `#if` branch.

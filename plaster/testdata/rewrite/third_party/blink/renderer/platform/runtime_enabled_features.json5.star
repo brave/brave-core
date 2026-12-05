@@ -1,3 +1,8 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
 # Declare the brave_base_feature_overridden parameter.
 #
 # `set_blink_runtime_enabled_feature_state` marks the entries it
@@ -58,6 +63,7 @@ json5.entry("ControlledFrame", set_runtime_feature_state = "disabled")
 json5.entry("ExtensionScriptTagging", set_runtime_feature_state = "disabled")
 
 # Give FencedFrames a backing base::Feature.
+#
 # Ship the fenced frames API disabled.
 json5.entry("FencedFrames",
     set = {"base_feature": '"FencedFramesRuntime"'},
@@ -93,6 +99,7 @@ json5.entry("UserMediaElement", set_runtime_feature_state = "disabled")
 json5.entry("WebAppInstallation", set_runtime_feature_state = "disabled")
 
 # Ship the WebMCP API base feature enabled.
+#
 # Ship the WebMCP runtime flag stable.
 json5.entry("WebMCP",
     set = {"status": '"stable"'},

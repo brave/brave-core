@@ -1,1 +1,1 @@
-regex_expect_count.h.star:2:5: re.match("kOld\\w") matches 2 times in cxx.type("Foo"), expected 3
+regex_expect_count.h.star:3:5: re.match("kOld\\w") matches 2 times in cxx.type("Foo"), expected 3

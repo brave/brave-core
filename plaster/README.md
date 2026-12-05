@@ -75,8 +75,9 @@ patches are a function of the declarations and upstream. Every invariant is a
 check in `graph.rs`, on one of two graphs:
 
 - **The declaration graph**, built from every plaster file: one plaster per
-  file, unique keys, valid nesting, and only the vocabulary of the file's
-  language (regexes go anywhere). Scopes an action depends on are implied
+  file, unique keys, valid nesting, only the vocabulary of the file's
+  language (regexes go anywhere), and a description on every call that
+  edits. Scopes an action depends on are implied
   (`friend` needs the type's `private:` section), so they are checked like
   declared ones.
 - **The resolved graph**: resolving a file only records, on the graph, the
@@ -96,6 +97,25 @@ Where one action's values depend on each other's placement (a second
 include joining the group a first one opened), they are placed in turn
 against the text the earlier ones left, but recorded as insertions into
 pristine upstream, so the graph checks them like any other edit.
+
+## Descriptions
+
+What a call edits, and why, is the comment directly above it, without a
+blank line between. The engine reads it from the file, since Starlark keeps
+no comments, and building the graph fails for a call carrying actions that
+has none; a call only holding other scopes needs none. The converter writes
+each YAML substitution's description above the calls it becomes, joining
+the descriptions of substitutions merged into one call as paragraphs.
+
+```py
+java.type("BottomBarCoordinator",
+    # Instantiate Brave's bottom bar button manager.
+    #
+    # BraveBottomBarButtonManager makes Brave's search accelerator the centre
+    # button, in place of upstream's new tab button.
+    java.construction("BottomBarButtonManager", replace = "BraveBottomBarButtonManager"),
+)
+```
 
 ## Regexes
 
