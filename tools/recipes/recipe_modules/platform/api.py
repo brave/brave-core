@@ -15,7 +15,7 @@ import psutil
 from recipe_api import RecipeApi
 
 if TYPE_CHECKING:
-    from recipe_modules import platform as platform_mod
+    from recipe_modules.browser import platform as platform_mod
 
 
 def norm_bits(arch: str | int) -> int:

@@ -6,9 +6,9 @@
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.git_cache.properties import EnvProperties
+from PB.recipe_modules.browser.git_cache.properties import EnvProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     env,
     git,
     path,

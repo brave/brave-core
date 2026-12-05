@@ -17,11 +17,12 @@ vpython3 tools/recipes/engine.py toolchains/rust/package_rust \
     --properties '{ "brave_subrevision": 2, "chromium_ref": "refs/tags/151.0.7917.1" }'
 ```
 
-The recipe name is a `/`-separated path under `recipes/`. `--properties` is a
-JSON object decoded into the recipe's `PROPERTIES` message (see
-[Properties](#properties)); `--properties-file` reads the same object from a
-file, or from stdin given `-`. `--output` and `--output-result-json` write what
-the recipe produced (see [Results and output properties](#results)).
+The recipe name is a `/`-separated path under `recipes/` of the main
+[repository](#repositories). `--properties` is a JSON object decoded into the
+recipe's `PROPERTIES` message (see [Properties](#properties));
+`--properties-file` reads the same object from a file, or from stdin given `-`.
+`--output` and `--output-result-json` write what the recipe produced (see
+[Results and output properties](#results)).
 
 To run straight from a pipeline without a checkout, `engine_bootstrap.py`
 shallow-clones the engine from brave-core and forwards to `engine.py`:
@@ -44,13 +45,13 @@ inherits from `RecipeScriptApi`, with one field per module, annotated with that
 module's `API`. It may also declare a `@dataclass` named `TEST_DEPS` that
 inherits from `RecipeTestApi`, naming the module `TEST_API`s its `GenTests` uses
 (without it, `GenTests` gets every module in `DEPS`). This is ordinary Python,
-so IDEs and type checkers see what `api` holds:
+so the recipe shows what `api` holds:
 
 ```python
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import path, platform, step
+from recipe_modules.browser import path, platform, step
 from recipe_test_api import RecipeTestApi
 
 
@@ -79,6 +80,29 @@ local name `api` uses and may differ from the module's. The classes only
 describe `api`: the engine instantiates them, so they may not define methods. A
 recipe module declares its own `DEPS` in its `__init__.py` the same way.
 
+## Repositories
+
+Recipes and recipe modules belong to a repository, and are identified by the
+repository and their name. brave-core's repository is `browser`, rooted at
+`tools/recipes`. A module is imported as `recipe_modules.<repo>.<module>` and a
+recipe as `recipes.<repo>.<recipe>`, which the engine maps to
+`recipe_modules/<module>/` and `recipes/<recipe>.py` under the repository's
+root. The repository is in the name only, not in the directory layout; the
+repositories are registered in `recipes_repo.py`.
+
+In a `DEPS` dataclass, a module of another repository is imported from that
+repository's package, `from recipe_modules.<repo> import <module>`. In the list
+form, `DEPS = ['path', '<repo>/step']`, a bare name is a module of the
+repository the recipe or module is in, and `<repo>/<module>` one of another.
+
+Proto packages name the repository too, as `recipes.<repo>.<recipe>` and
+`recipe_modules.<repo>.<module>`, and a `.proto` imports another by that path,
+e.g. `import "recipe_modules/browser/artefacts/artefacts.proto";`.
+
+The mapping exists only once the engine has installed it, so code that imports
+recipe modules outside the engine, such as a unit test, calls
+`recipes_repo.install()` first. Static analysers do not see it.
+
 ## Properties
 
 A recipe observes its input by defining protobuf messages and setting them as
@@ -88,7 +112,7 @@ sibling `.proto` file:
 ```proto
 // recipes/toolchains/rust/package_rust.proto
 syntax = "proto3";
-package recipes.brave.toolchains.rust.package_rust;
+package recipes.browser.toolchains.rust.package_rust;
 
 message InputProperties {
   int32 brave_subrevision = 1;
@@ -100,7 +124,7 @@ Then import the generated message from the `PB` namespace and assign it:
 
 ```python
 # recipes/toolchains/rust/package_rust.py
-from PB.recipes.brave.toolchains.rust.package_rust import InputProperties
+from PB.recipes.browser.toolchains.rust.package_rust import InputProperties
 
 PROPERTIES = InputProperties
 
@@ -115,7 +139,7 @@ An `ENV_PROPERTIES` is very similar to a regular property. An example of a an
 ```proto
 // recipe_modules/git_cache/properties.proto
 syntax = "proto3";
-package recipe_modules.brave.git_cache;
+package recipe_modules.browser.git_cache;
 
 message EnvProperties {
   string GIT_CACHE_PATH = 1;  // All envvar keys must be capitalized.
@@ -162,13 +186,12 @@ def GenTests(api):
 A recipe _module_ can declare its own `PROPERTIES` (and optionally
 `ENV_PROPERTIES`) too, so it observes typed input without threading it through
 every recipe. Declare the messages in a sibling `.proto`, with the package set
-to the module's namespace (the file name is dropped -- the single-repo analogue
-of upstream's `$repo/module`):
+to the module's, `recipe_modules.<repo>.<module>` (the file name is dropped):
 
 ```proto
 // recipe_modules/hello/properties.proto
 syntax = "proto3";
-package recipe_modules.brave.hello;
+package recipe_modules.browser.hello;
 
 message InputProperties {
   string target = 1;
@@ -180,7 +203,7 @@ Assign the message as `PROPERTIES` in the module's `__init__.py` (next to
 
 ```python
 # recipe_modules/hello/__init__.py
-from PB.recipe_modules.brave.hello.properties import InputProperties
+from PB.recipe_modules.browser.hello.properties import InputProperties
 
 @dataclass
 class DEPS(RecipeScriptApi):
@@ -759,7 +782,7 @@ back as that message.
 ```proto
 // recipe_modules/artefacts/artefacts.proto
 syntax = "proto3";
-package recipe_modules.brave.artefacts;
+package recipe_modules.browser.artefacts;
 
 message Artefact {
   string url = 1;
@@ -778,13 +801,13 @@ def RunSteps(api: DEPS) -> None:
 ```proto
 // recipes/test.proto, the consumer
 syntax = "proto3";
-package recipes.brave.test;
+package recipes.browser.test;
 
-import "recipe_modules/brave/artefacts/artefacts.proto";
+import "recipe_modules/browser/artefacts/artefacts.proto";
 
 message InputProperties {
   string got_revision = 1;
-  recipe_modules.brave.artefacts.Artefact artefact = 2;
+  recipe_modules.browser.artefacts.Artefact artefact = 2;
 }
 ```
 
@@ -828,10 +851,11 @@ vpython3 tools/recipes/engine.py test run --filter package_rust
 ```
 
 On a full (unfiltered) `run` or `train`, the runner also enforces 100% line
-coverage of all `recipes/` and `recipe_modules/` source, reports any module with
-no test coverage at all, and (on `run`) flags orphaned expectation files -- any
-of which fails the run. Production-only I/O backends (the `_Real*` seams, never
-exercised by simulation) are marked `# pragma: no cover`.
+coverage of the repository's `recipes/` and `recipe_modules/` source, reports
+any module with no test coverage at all, and (on `run`) flags orphaned
+expectation files -- any of which fails the run. Production-only I/O backends
+(the `_Real*` seams, never exercised by simulation) are marked
+`# pragma: no cover`.
 
 Simulation is possible because the seam modules, such as `step`, `path`, `env`,
 `platform`, are the only ones that touch the outside world, and in test mode

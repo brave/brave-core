@@ -7,7 +7,7 @@
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import context
+from recipe_modules.browser import context
 
 from .api import PathApi as API
 from .test_api import PathTestApi as TEST_API

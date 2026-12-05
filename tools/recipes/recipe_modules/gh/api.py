@@ -16,7 +16,7 @@ from recipe_api import RecipeApi
 from .types import Comment, Issue, IssueState, Label, StateReason
 
 if TYPE_CHECKING:
-    from recipe_modules import gh
+    from recipe_modules.browser import gh
 
 
 class GhApi(RecipeApi):

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import types
 
-from PB.recipe_modules.brave.brave_tests_builder_config.properties import (
+from PB.recipe_modules.browser.brave_tests_builder_config.properties import (
     BuilderConfig as BuilderConfigProto,
     BuilderSpec as BuilderSpecProto,
 )

@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.cipd;
+package recipe_modules.browser.cipd;
 
 message EnvProperties {
   // The machine's CIPD cache, which `cipd` reads itself: the packages it has

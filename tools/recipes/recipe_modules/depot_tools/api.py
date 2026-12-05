@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 from recipe_api import RecipeApi
 
 if TYPE_CHECKING:
-    from recipe_modules import depot_tools
+    from recipe_modules.browser import depot_tools
 
 # the urls we clone from
 DEPOT_TOOLS_URL = 'https://chromium.googlesource.com/chromium/tools/depot_tools'

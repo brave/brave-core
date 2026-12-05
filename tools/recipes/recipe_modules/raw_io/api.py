@@ -31,7 +31,7 @@ from recipe_api import (
 )
 
 if TYPE_CHECKING:
-    from recipe_modules import raw_io
+    from recipe_modules.browser import raw_io
 
 # What an output placeholder renders to under simulation. Steps never really run
 # there, so a fixed, obviously-fake path keeps expectations stable (and makes an

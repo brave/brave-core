@@ -7,7 +7,7 @@
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import json, raw_io, step
+from recipe_modules.browser import json, raw_io, step
 
 from .api import GhApi as API
 from .test_api import GhTestApi as TEST_API
