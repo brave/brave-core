@@ -92,6 +92,15 @@ void MigrateLastUsedProfileFromLocalStatePrefs(PrefService* local_state);
 std::optional<net::IPEndPoint> ParseCustomProxy(std::string_view address,
                                                 uint16_t port);
 
+// Returns the port stored in `tor.custom_proxy.port`, or 0 if `local_state`
+// holds one a uint16_t can't represent, e.g. from a hand-edited Local State
+// file.
+uint16_t GetCustomProxyPort(const PrefService& local_state);
+
+// Returns the custom Tor proxy stored in `local_state`, or nullopt if none is
+// set or the stored one is refused by ParseCustomProxy().
+std::optional<net::IPEndPoint> GetCustomProxy(const PrefService& local_state);
+
 }  // namespace tor
 
 #endif  // BRAVE_COMPONENTS_TOR_TOR_UTILS_H_
