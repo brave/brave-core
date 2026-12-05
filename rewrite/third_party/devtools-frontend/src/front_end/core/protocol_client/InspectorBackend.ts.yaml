@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Register Brave's `Network.requestAdblockInfoReceived` event.
+
+      The event is Brave's own, so the generated protocol commands don't
+      declare it, and the frontend would otherwise drop it. It is registered
+      at the end of the `InspectorBackend` constructor, with the generated
+      commands.
+    regex:
+      re_pattern:
+        '(export class InspectorBackend\b[^{]*\{.*?\n  constructor\(\)
+        \{.*?)(\n  \}\n)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            this.registerEvent('Network.requestAdblockInfoReceived' as QualifiedName, ['requestId', 'info']);\2
