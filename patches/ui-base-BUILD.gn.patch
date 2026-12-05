@@ -1,5 +1,5 @@
 diff --git a/ui/base/BUILD.gn b/ui/base/BUILD.gn
-index e8432d33f69299ce5a7c9d9eb8fc1d39e89ec223..c0adf98b9c7df534159e24a7ddf73b66add56c1a 100644
+index d325eaa85d881b477a13d5ce8f1e74ed924115ff..81e7b959c437c9e9cb63c4786490900fa2e8e7cd 100644
 --- a/ui/base/BUILD.gn
 +++ b/ui/base/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index e8432d33f69299ce5a7c9d9eb8fc1d39e89ec223..c0adf98b9c7df534159e24a7ddf73b66
  import("//build/buildflag_header.gni")
  import("//build/config/compiler/compiler.gni")
  import("//build/config/dcheck_always_on.gni")
-@@ -515,6 +516,7 @@ component("base") {
+@@ -517,6 +518,7 @@ component("base") {
      "//ui/webui/resources:resources_grit",
      "//url",
    ]

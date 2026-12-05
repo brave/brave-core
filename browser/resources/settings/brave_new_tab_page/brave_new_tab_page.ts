@@ -1,49 +1,48 @@
 // Copyright (c) 2020 The Brave Authors. All rights reserved.
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
-// you can obtain one at https://mozilla.org/MPL/2.0/.
+// You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {WebUiListenerMixin, WebUiListenerMixinInterface} from '../web_ui_listener_mixin.js';
-import {BaseMixin} from '../base_mixin.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import {NewTabOption, BraveNewTabBrowserProxy, BraveNewTabBrowserProxyImpl} from './brave_new_tab_browser_proxy.js'
-import '../site_settings/md_select.css.js'
-import {getTemplate} from './brave_new_tab_page.html.js'
+import {getCss} from './brave_new_tab_page.css.js'
+import {getHtml} from './brave_new_tab_page.html.js'
 
 /**
  * 'settings-brave-new-tab-page' is the settings page containing
  * brave's new tab features.
  */
 
-const SettingsBraveNewTabPageElementBase =
-  WebUiListenerMixin(BaseMixin(PolymerElement)) as {
-    new(): PolymerElement & WebUiListenerMixinInterface
-  }
+const SettingsBraveNewTabPageElementBase = WebUiListenerMixinLit(CrLitElement)
 
 export class SettingsBraveNewTabPageElement extends SettingsBraveNewTabPageElementBase {
   static get is() {
     return 'settings-brave-new-tab-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      newTabShowOptions_: Array,
-      showNewTabDashboardSettings_: Boolean,
+      newTabShowOptions_: {type: Array},
+      showNewTabDashboardSettings_: {type: Boolean},
     };
   }
 
-  private declare newTabShowOptions_: NewTabOption[];
-  private declare showNewTabDashboardSettings_: boolean;
+  protected accessor newTabShowOptions_: NewTabOption[] = []
+  protected accessor showNewTabDashboardSettings_: boolean = false
 
   browserProxy_: BraveNewTabBrowserProxy = BraveNewTabBrowserProxyImpl.getInstance();
 
-  override ready() {
-    super.ready()
-    this.openNewTabPage_ = this.openNewTabPage_.bind(this)
+  override connectedCallback() {
+    super.connectedCallback()
 
     this.browserProxy_.getNewTabShowsOptionsList().then((list: NewTabOption[]) => {
       this.newTabShowOptions_ = list
@@ -57,8 +56,14 @@ export class SettingsBraveNewTabPageElement extends SettingsBraveNewTabPageEleme
     })
   }
 
-  openNewTabPage_() {
+  protected onCustomizeWidgetsClick_() {
     window.open("chrome://newTab?openSettings=1", "_self")
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-new-tab-page': SettingsBraveNewTabPageElement
   }
 }
 

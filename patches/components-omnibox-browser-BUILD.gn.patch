@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/BUILD.gn b/components/omnibox/browser/BUILD.gn
-index 978ae44418de7624102b3ea2d5875ad6e5143ad0..50b852eccca0d8b1e868e10012f2b236489ee452 100644
+index f6cb25a8be519329d9548ffbaee8f26ea22953ca..1a596a35664a1a5c0b09b1212a73cc6795cca772 100644
 --- a/components/omnibox/browser/BUILD.gn
 +++ b/components/omnibox/browser/BUILD.gn
 @@ -383,6 +383,7 @@ static_library("browser") {
@@ -10,15 +10,15 @@ index 978ae44418de7624102b3ea2d5875ad6e5143ad0..50b852eccca0d8b1e868e10012f2b236
  
    public_deps = [
      ":aim_eligibility_service_features",
-@@ -410,6 +411,7 @@ static_library("browser") {
-     "//third_party/tflite_support:tflite_support_proto",
+@@ -409,6 +410,7 @@ static_library("browser") {
+     "//third_party/tflite:tflite_public_headers",
      "//url",
    ]
 +  public_deps += brave_components_omnibox_browser_public_deps
  
    deps = [
      "//build:android_buildflags",
-@@ -457,6 +459,7 @@ static_library("browser") {
+@@ -456,6 +458,7 @@ static_library("browser") {
      "//ui/gfx",
      "//ui/webui:buildflags",
    ]

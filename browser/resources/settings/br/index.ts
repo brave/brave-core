@@ -9,7 +9,6 @@
 // where it is not consistant due to "network" responses) and
 // optimized (rollup controls the order in which modules are executed).
 
-import './config.js'
 import '../site_settings/constants.js'
 import './all_sites.js'
 import './about_page.js'

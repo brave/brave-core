@@ -1,5 +1,5 @@
 diff --git a/chrome/version.gni b/chrome/version.gni
-index f84460cf10a9937d7dddab39122566be2bd981fe..33165f888a21df0898619243347465088ac8e47d 100644
+index 4fe99a0c481f5458d323b7572013b69f9a9d539c..87ad99ba972d4c5e2349e146f208a5fab2c8b244 100644
 --- a/chrome/version.gni
 +++ b/chrome/version.gni
 @@ -17,6 +17,8 @@

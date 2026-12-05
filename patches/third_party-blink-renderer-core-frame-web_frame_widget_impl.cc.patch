@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc b/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
-index c2567e37ce75ecdc3a81e185d677b8fe2edaa582..4d75eb0e01a1659a2cd270e1a07e7db8368cb4e4 100644
+index 705c1cf5f32308cedaed38aad16ca7d6c996ac55..c450afa61f2db1c33e2b7d7dd4702df455cbd8d9 100644
 --- a/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
 +++ b/third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
-@@ -6021,7 +6021,8 @@ void WebFrameWidgetImpl::DidUpdateSurfaceAndScreen(
+@@ -6095,7 +6095,8 @@ void WebFrameWidgetImpl::DidUpdateSurfaceAndScreen(
          screen->UpdateDisplayId(effective_screen_infos.current().display_id);
          CoreInitializer::GetInstance().DidUpdateScreens(
              *local_frame->GetFrame(), effective_screen_infos);

@@ -16,14 +16,12 @@ namespace brave_ads {
 // See https://www.amazon.com/gp/navigation-country/select-country.
 inline constexpr auto kAmazonSearchEngineDomainExtensions =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {"ae",     "ca",     "cn", "co.jp", "co.uk", "com", "com.au",
          "com.br", "com.mx", "de", "eg",    "es",    "fr",  "in",
          "it",     "nl",     "pl", "sa",    "se",    "sp",  "tr"});
 
 inline constexpr auto kGoogleSearchEngineDomainExtensions =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {"ac",     "ad",     "ae",     "al",     "am",     "as",     "at",
          "az",     "ba",     "be",     "bf",     "bg",     "bi",     "bj",
          "bs",     "bt",     "ca",     "cat",    "cd",     "cf",     "cg",
@@ -54,8 +52,7 @@ inline constexpr auto kGoogleSearchEngineDomainExtensions =
          "tt",     "vg",     "vu",     "ws"});
 
 inline constexpr auto kMojeekSearchEngineDomainExtensions =
-    base::MakeFixedFlatSet<std::string_view>(base::sorted_unique,
-                                             {"co.uk", "com"});
+    base::MakeFixedFlatSet<std::string_view>({"co.uk", "com"});
 
 }  // namespace brave_ads
 

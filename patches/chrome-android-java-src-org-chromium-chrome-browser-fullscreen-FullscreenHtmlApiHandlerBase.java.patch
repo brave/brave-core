@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/FullscreenHtmlApiHandlerBase.java b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/FullscreenHtmlApiHandlerBase.java
-index ae983ed4f83d3c257a59406b3c0e567558f580dc..ab96d63ce7f52022f7e21f590a6c8381a9ca9f4e 100644
+index 38badeb0d74df594f6522983f5d5a5039ac53c3c..1bd8b07407f4bb75caaa0c7ec476dcda2f07c150 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/FullscreenHtmlApiHandlerBase.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/FullscreenHtmlApiHandlerBase.java
 @@ -387,6 +387,11 @@ public abstract class FullscreenHtmlApiHandlerBase
@@ -11,10 +11,10 @@ index ae983ed4f83d3c257a59406b3c0e567558f580dc..ab96d63ce7f52022f7e21f590a6c8381
 +                                .maybeSkipExitFullscreenOnTabHidden(mActivity, reason)) {
 +                            return;
 +                        }
-                         // FullscreenManagerDelegate#onExitFullscreen exits all fullscreen modes
-                         // (including browser immersive mode) when given `null`, whereas passing a
-                         // non-null `tab` only exits tab-initiated fullscreen for that tab. On tab
-@@ -1135,6 +1140,10 @@ public abstract class FullscreenHtmlApiHandlerBase
+                         if (reason == TabHidingType.ACTIVITY_HIDDEN
+                                 && isPersistentImmersiveModeEnabled()
+                                 && mActivity.isChangingConfigurations()
+@@ -1172,6 +1177,10 @@ public abstract class FullscreenHtmlApiHandlerBase
      @Override
      public void onActivityStateChange(Activity activity, int newState) {
          if (newState == ActivityState.STOPPED && mExitFullscreenOnStop) {
@@ -22,6 +22,6 @@ index ae983ed4f83d3c257a59406b3c0e567558f580dc..ab96d63ce7f52022f7e21f590a6c8381
 +                        .shouldPreservePersistentFullscreenForPictureInPicture(activity)) {
 +                return;
 +            }
-             // Exit fullscreen in onStop to ensure the system UI flags are set
-             // correctly when
-             // showing again (on JB MR2+ builds, the omnibox would be covered by the
+             if (isPersistentImmersiveModeEnabled()
+                     && activity.isChangingConfigurations()
+                     && mIsBrowserImmersiveSessionActive) {

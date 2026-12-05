@@ -68,6 +68,10 @@ export class BraveSyncBrowserProxy {
   getWordsCount(syncCode: string): Promise<number> {
     return sendWithPromise('SyncGetWordsCount', syncCode);
   }
+  static setInstance(obj: BraveSyncBrowserProxy) {
+    instance = obj
+  }
+
   static getInstance() {
     return instance || (instance = new BraveSyncBrowserProxy())
   }

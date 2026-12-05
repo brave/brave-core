@@ -3,14 +3,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
 import '../brave_account_compact_row.js';
 import '../controls/settings_toggle_button.js';
 import '../settings_page/settings_subpage.js';
 import '../settings_page/settings_section.js';
 import {EmailAliasesStrings} from '../brave_components_webui_strings.js'
-import {getTemplate} from './email_aliases_page.html.js';
+import {getHtml} from './email_aliases_page.html.js';
 
 // Unfortunately, our current WebPack build does not support ESModule output and
 // it expects loadTimeData to be on the globalThis. The settings page has been
@@ -18,48 +19,37 @@ import {getTemplate} from './email_aliases_page.html.js';
 // now, this provides a shim between the old and the new system.
 window.loadTimeData = loadTimeData
 
-interface SettingsEmailAliasesPageElement {
+export interface SettingsEmailAliasesPageElement {
   $: {
     signInRoot: HTMLElement,
     manageSection: HTMLElement,
   }
 }
 
-class SettingsEmailAliasesPageElement extends PolymerElement {
+export class SettingsEmailAliasesPageElement extends CrLitElement {
   static get is() {
     return 'settings-email-aliases-page';
   }
 
-  static get template() {
-    return getTemplate();
+  override render() {
+    return getHtml.bind(this)();
   }
 
-  static get properties() {
+  static override get properties() {
     return {
-      pageTitle_: {
-        type: String,
-        value: () => loadTimeData.getString(
-            EmailAliasesStrings.SETTINGS_EMAIL_ALIASES_LABEL),
-      },
-      autofillSuggestionToggleLabel_: {
-        type: String,
-        value: () => loadTimeData.getString(
-          EmailAliasesStrings.SETTINGS_EMAIL_ALIASES_AUTOFILL_SUGGESTION_LABEL
-        ),
-      },
-      showEmailAliasesSettings_: {
-        type: Boolean,
-        value: false,
-      },
+      showEmailAliasesSettings_: {type: Boolean},
     };
   }
 
-  declare pageTitle_: string;
-  declare autofillSuggestionToggleLabel_: string;
-  declare showEmailAliasesSettings_: boolean;
+  protected readonly pageTitle_: string = loadTimeData.getString(
+      EmailAliasesStrings.SETTINGS_EMAIL_ALIASES_LABEL);
+  protected readonly autofillSuggestionToggleLabel_: string =
+      loadTimeData.getString(
+          EmailAliasesStrings.SETTINGS_EMAIL_ALIASES_AUTOFILL_SUGGESTION_LABEL);
+  protected accessor showEmailAliasesSettings_: boolean = false;
 
-  override ready() {
-    super.ready();
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties);
 
     customElements.whenDefined('brave-account-compact-row').then(() => {
       const bundlePath = '/email_aliases.bundle.js'

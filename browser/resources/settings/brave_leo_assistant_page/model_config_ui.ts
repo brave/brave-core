@@ -7,120 +7,79 @@ import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import 'chrome://resources/cr_elements/icons.html.js'
 
 import { sendWithPromise } from 'chrome://resources/js/cr.js'
-import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { I18nMixinLit } from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type { PropertyValues } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import * as mojom from './brave_leo_assistant_browser_proxy.js'
-import { BaseMixin } from '../base_mixin.js'
-import { getTemplate } from './model_config_ui.html.js'
+import { getCss } from './model_config_ui.css.js'
+import { getHtml } from './model_config_ui.html.js'
 
 // Leo control events forward their detail object as the event payload directly.
 type LeoInputEvent = { value: string; valueAsNumber?: number }
 type LeoToggleEvent = { checked: boolean }
 
-const ModelConfigUIBase = I18nMixin(BaseMixin(PolymerElement))
+const ModelConfigUIBase = I18nMixinLit(CrLitElement)
 
-export class ModelConfigUI extends ModelConfigUIBase {
+export class ModelConfigUiElement extends ModelConfigUIBase {
   static get is() {
     return 'model-config-ui'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      label: {
-        type: String
-      },
-      modelRequestName: {
-        type: String
-      },
-      contextSize: {
-        type: Number
-      },
-      modelSystemPrompt: {
-        type: String,
-        value: ''
-      },
-      promptTokensEstimate: {
-        type: Number,
-        value: 0
-      },
-      promptTokensEstimateString: {
-        type: String,
-        value: ''
-      },
-      endpointUrl: {
-        type: String,
-        value: ''
-      },
-      apiKey: {
-        type: String,
-        value: ''
-      },
-      isUrlInvalid: {
-        type: Boolean,
-        value: false,
-      },
-      shouldShowUnsafeEndpointModal: {
-        type: Boolean,
-        value: false,
-      },
-      shouldShowUnsafeEndpointLabel: {
-        type: Boolean,
-        value: false,
-      },
-      invalidUrlErrorMessage: {
-        type: String,
-        value: ''
-      },
-      modelItem: {
-        type: Object,
-        value: null,
-        notify: true,
-        observer: 'onModelItemChange_'
-      },
-      isEditing_: {
-        type: Boolean,
-        value: false,
-        readOnly: true,
-        computed: 'computeIsEditing_(modelItem)'
-      },
-      buttonLabel_: {
-        type: String,
-        computed: 'computeButtonLabel_(isEditing_)'
-      },
-      hasVisionSupport : {
-        type: Boolean
-      },
-      supportsTools: {
-        type: Boolean
-      }
+      label: {type: String},
+      modelRequestName: {type: String},
+      contextSize: {type: Number},
+      modelSystemPrompt: {type: String},
+      promptTokensEstimate: {type: Number},
+      promptTokensEstimateString: {type: String},
+      endpointUrl: {type: String},
+      apiKey: {type: String},
+      isUrlInvalid: {type: Boolean},
+      shouldShowUnsafeEndpointModal: {type: Boolean},
+      shouldShowUnsafeEndpointLabel: {type: Boolean},
+      invalidUrlErrorMessage: {type: String},
+      modelItem: {type: Object},
+      hasVisionSupport: {type: Boolean},
+      supportsTools: {type: Boolean},
     }
   }
 
-  declare label: string
-  declare modelRequestName: string
-  declare contextSize: number
-  declare modelSystemPrompt: string | null
-  declare promptTokensEstimate: number
-  declare promptTokensEstimateString: string
-  declare endpointUrl: string
-  declare apiKey: string
-  declare modelItem: mojom.Model | null
-  declare isEditing_: boolean
-  declare buttonLabel_: string
-  declare isUrlInvalid: boolean
-  declare shouldShowUnsafeEndpointLabel: boolean
-  isValidAsPrivateEndpoint: boolean
-  declare shouldShowUnsafeEndpointModal: boolean
-  declare invalidUrlErrorMessage: string
-  declare hasVisionSupport: boolean
-  declare supportsTools: boolean
+  accessor label: string = ''
+  accessor modelRequestName: string = ''
+  accessor contextSize!: number
+  accessor modelSystemPrompt: string | null = ''
+  accessor promptTokensEstimate: number = 0
+  accessor promptTokensEstimateString: string = ''
+  accessor endpointUrl: string = ''
+  accessor apiKey: string = ''
+  accessor modelItem: mojom.Model | null = null
+  accessor isUrlInvalid: boolean = false
+  accessor shouldShowUnsafeEndpointLabel: boolean = false
+  isValidAsPrivateEndpoint: boolean = false
+  accessor shouldShowUnsafeEndpointModal: boolean = false
+  accessor invalidUrlErrorMessage: string = ''
+  accessor hasVisionSupport: boolean = false
+  accessor supportsTools: boolean = false
 
-  override ready() {
-    super.ready()
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties)
+
+    if (changedProperties.has('modelItem')) {
+      this.onModelItemChange_(this.modelItem)
+    }
+  }
+
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
     // If a user previously had --brave-ai-chat-allow-private-ips enabled, but
     // now has it disabled, they should be notified of invalid endpoints
     // immediately upon opening the config view of an impacted model. We should
@@ -129,7 +88,7 @@ export class ModelConfigUI extends ModelConfigUIBase {
     this.checkEndpointValidity_()
   }
 
-  handleClick_() {
+  protected onSaveClick_() {
     // If the user is attempting to use a private endpoint, we should show a
     // modal warning instructing them to enable the optional feature in order
     // to proceed
@@ -177,36 +136,40 @@ export class ModelConfigUI extends ModelConfigUIBase {
     this.fire('save', {modelConfig})
   }
 
-  handleCloseClick_() {
+  protected onCancelClick_() {
     this.fire('close')
   }
 
-  onModelLabelChange_(e: LeoInputEvent) {
+  protected onModelLabelChange_(e: LeoInputEvent) {
     this.label = e.value
   }
 
-  onModelRequestNameChange_(e: LeoInputEvent) {
+  protected onModelRequestNameChange_(e: LeoInputEvent) {
     this.modelRequestName = e.value
   }
 
-  onModelSystemPromptChange_(e: LeoInputEvent) {
+  protected onModelSystemPromptChange_(e: LeoInputEvent) {
     this.modelSystemPrompt = e.value;
   }
 
-  onContextSizeChange_(e: LeoInputEvent) {
+  protected onContextSizeChange_(e: LeoInputEvent) {
     this.contextSize = e.valueAsNumber!
   }
 
-  onModelServerEndpointChange_(e: LeoInputEvent) {
+  protected onModelServerEndpointChange_(e: LeoInputEvent) {
     this.endpointUrl = e.value
     this.checkEndpointValidity_()
   }
 
-  onModelApiKeyChange_(e: LeoInputEvent) {
+  protected onModelApiKeyChange_(e: LeoInputEvent) {
     this.apiKey = e.value
   }
 
-  constructTokenEstimateString_(e?: LeoInputEvent) {
+  protected onSystemPromptInput_(e: LeoInputEvent) {
+    this.constructTokenEstimateString_(e)
+  }
+
+  private constructTokenEstimateString_(e?: LeoInputEvent) {
     let charsLength = 0
     let tokensLength = 0
 
@@ -225,15 +188,15 @@ export class ModelConfigUI extends ModelConfigUIBase {
     )
   }
 
-  onVisionSupportChanged_(e: LeoToggleEvent) {
+  protected onVisionSupportChange_(e: LeoToggleEvent) {
     this.hasVisionSupport = e.checked
   }
 
-  onSupportsToolsChanged_(e: LeoToggleEvent) {
+  protected onSupportsToolsChange_(e: LeoToggleEvent) {
     this.supportsTools = e.checked
   }
 
-  private saveEnabled_() {
+  protected saveEnabled_() {
     // Make sure all required fields are filled
     return !!this.label?.trim()
         && !!this.modelRequestName?.trim()
@@ -277,15 +240,21 @@ export class ModelConfigUI extends ModelConfigUIBase {
     this.constructTokenEstimateString_()
   }
 
-  private computeIsEditing_(modelItem: mojom.Model | null) {
-    return !!modelItem
+  private get isEditing_(): boolean {
+    return !!this.modelItem
   }
 
-  private computeButtonLabel_(isEditing: boolean) {
-    return isEditing
+  protected buttonLabel_(): string {
+    return this.isEditing_
       ? this.i18n('braveLeoAssistantSaveModelButtonLabel')
       : this.i18n('braveLeoAssistantAddModelButtonLabel')
   }
 }
 
-customElements.define(ModelConfigUI.is, ModelConfigUI)
+declare global {
+  interface HTMLElementTagNameMap {
+    'model-config-ui': ModelConfigUiElement
+  }
+}
+
+customElements.define(ModelConfigUiElement.is, ModelConfigUiElement)

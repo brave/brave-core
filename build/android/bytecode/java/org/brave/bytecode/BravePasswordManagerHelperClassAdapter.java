@@ -16,9 +16,6 @@ public class BravePasswordManagerHelperClassAdapter extends BraveClassVisitor {
     BravePasswordManagerHelperClassAdapter(ClassVisitor visitor) {
         super(visitor);
 
-        deleteField(sBravePasswordManagerHelperClassName, "sProfileMap");
-        makeProtectedField(sChromePasswordManagerHelperClassName, "sProfileMap");
-
         changeMethodOwner(
                 sChromePasswordManagerHelperClassName,
                 "getForProfile",

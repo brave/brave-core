@@ -4,18 +4,16 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import { PrefService } from '/shared/settings/prefs2/pref_service.js'
-import { BaseMixin } from '../base_mixin.js'
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import { loadTimeData } from '../i18n_setup.js'
 
-import '../settings_shared.css.js'
-import '../settings_vars.css.js'
 import '../controls/settings_checkbox.js'
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import 'chrome://resources/cr_elements/cr_icon/cr_icon.js'
 import '../icons.html.js'
 
-import { getTemplate } from './brave_clear_browsing_data_on_exit_page.html.js'
+import { getCss } from './brave_clear_browsing_data_on_exit_page.css.js'
+import { getHtml } from './brave_clear_browsing_data_on_exit_page.html.js'
 import { BrowsingDataType } from '../clear_browsing_data_dialog/clear_browsing_data_browser_proxy.js'
 import { ALL_BROWSING_DATATYPES_LIST, BrowsingDataTypeOption, getDataTypeLabel, getDataTypePrefName } from '../clear_browsing_data_dialog/clear_browsing_data_dialog.js'
 
@@ -33,60 +31,40 @@ export interface SettingsBraveClearBrowsingDataOnExitPageElement {
   }
 }
 
-const SettingsBraveClearBrowsingDataOnExitPageElementBase =
-  BaseMixin(PolymerElement)
-
 export class SettingsBraveClearBrowsingDataOnExitPageElement
-  extends SettingsBraveClearBrowsingDataOnExitPageElementBase {
+  extends CrLitElement {
   static get is() {
     return 'settings-brave-clear-browsing-data-on-exit-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      isModified_: {
-        type: Boolean,
-        value: false,
-      },
-
-      isChildAccount_: {
-        type: Boolean,
-        value() {
-          return loadTimeData.getBoolean('isChildAccount')
-        },
-      },
-
-      browsingDataTypeOptionsList_: {
-        type: Array,
-        value: [],
-      },
-
-      // <if expr="enable_ai_chat">
-      isLeoAssistantAndHistoryAllowed_: {
-        type: Boolean,
-        value() {
-          return loadTimeData.getBoolean('isLeoAssistantAllowed')
-            && loadTimeData.getBoolean('isLeoAssistantHistoryAllowed')
-        },
-      }
-      // </if>
+      isModified_: {type: Boolean},
+      browsingDataTypeOptionsList_: {type: Array},
     }
   }
 
-  declare isModified_: boolean
-  declare private browsingDataTypeOptionsList_: BrowsingDataTypeOption[]
+  accessor isModified_: boolean = false
+  protected accessor browsingDataTypeOptionsList_: BrowsingDataTypeOption[] = []
 
-  declare private isChildAccount_: boolean
+  private readonly isChildAccount_: boolean =
+      loadTimeData.getBoolean('isChildAccount')
   // <if expr="enable_ai_chat">
-  declare private isLeoAssistantAndHistoryAllowed_: boolean
+  private readonly isLeoAssistantAndHistoryAllowed_: boolean =
+      loadTimeData.getBoolean('isLeoAssistantAllowed')
+        && loadTimeData.getBoolean('isLeoAssistantHistoryAllowed')
   // </if>
 
-  override ready() {
-    super.ready()
+  override connectedCallback() {
+    super.connectedCallback()
 
     PrefService.getInstance().whenInitialized().then(() => {
       this.setUpDataTypeOptionLists_();
@@ -174,6 +152,13 @@ export class SettingsBraveClearBrowsingDataOnExitPageElement
       this.isModified_ = modified
       this.fire('clear-data-on-exit-page-change')
     }
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-clear-browsing-data-on-exit-page':
+        SettingsBraveClearBrowsingDataOnExitPageElement
   }
 }
 

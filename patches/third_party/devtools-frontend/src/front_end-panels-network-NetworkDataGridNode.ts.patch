@@ -1,8 +1,8 @@
 diff --git a/front_end/panels/network/NetworkDataGridNode.ts b/front_end/panels/network/NetworkDataGridNode.ts
-index e68574143ffae48e89441218237c871c5b972d8d..8d87048ac911ff4a41f378bbd863e465203f1ca9 100644
+index 791ccae920347ea2c2520718e4e1dfb69f70078a..356b8310f3e51c8a6916593a5ced1dc61d6647c5 100644
 --- a/front_end/panels/network/NetworkDataGridNode.ts
 +++ b/front_end/panels/network/NetworkDataGridNode.ts
-@@ -1966,6 +1966,7 @@ export class NetworkRequestNode extends NetworkNode {
+@@ -2076,6 +2076,7 @@ export class NetworkRequestNode extends NetworkNode {
    }
  }
  

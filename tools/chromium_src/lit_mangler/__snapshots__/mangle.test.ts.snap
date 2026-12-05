@@ -412,23 +412,23 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/settings/appearance_page/appearance_page_index.html.ts
 +++ gen/chrome/browser/resources/settings/preprocessed/appearance_page/appearance_page_index.html.ts
-@@ -3,16 +3,16 @@
+@@ -3,10 +3,9 @@
  import type {SettingsAppearancePageIndexElement} from './appearance_page_index.js';
  
  export function getHtml(this: SettingsAppearancePageIndexElement) {
    return html\`<!--_html_template_start_-->
 -<cr-view-manager id="viewManager" class="cr-centered-card-container"
 -    ?show-all="\${this.shouldShowAll}">
--  <settings-appearance-page slot="view" id="parent"
--      route-path="\${this.routes_.APPEARANCE.path}">
 +<cr-view-manager id="viewManager" class="cr-centered-card-container" ?show-all="\${this.shouldShowAll}">
-+  <settings-appearance-page slot="view" id="parent" route-path="\${this.routes_.APPEARANCE.path}">
-   </settings-appearance-page>
- 
--  <settings-appearance-fonts-page slot="view" id="fonts"
--      data-parent-view-id="parent" route-path="\${this.routes_.FONTS.path}">
-+  <settings-appearance-fonts-page slot="view" id="fonts" data-parent-view-id="parent" route-path="\${this.routes_.FONTS.path}">
-   </settings-appearance-fonts-page>
+   \${this.settingsRefresh2026Enabled_ ? html\`
+     <settings-appearance-page-v2 slot="view" id="parent"
+         route-path="\${this.routes_.APPEARANCE.path}">
+     </settings-appearance-page-v2>
+@@ -18,7 +17,10 @@
+     <settings-appearance-fonts-page slot="view" id="fonts"
+         data-parent-view-id="parent" route-path="\${this.routes_.FONTS.path}">
+     </settings-appearance-fonts-page>
+   \`}
 -</cr-view-manager>
 +<settings-brave-appearance-tabs id="tabs" slot="view">
 +     </settings-brave-appearance-tabs>
@@ -1555,6 +1555,145 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "
 `;
 
+exports[`mangled files should have up to date snapshots ./chromium_src/chrome/browser/resources/settings/privacy_page/privacy_page_index.html.lit_mangler.ts should match snapshot 1`] = `
+"===================================================================
+--- ../chrome/browser/resources/settings/privacy_page/privacy_page_index.html
++++ gen/chrome/browser/resources/settings/preprocessed/privacy_page/privacy_page_index.html
+@@ -1,29 +1,15 @@
+-<cr-view-manager id="viewManager" class="cr-centered-card-container"
+-    ?show-all="\${this.shouldShowAll}">
++<cr-view-manager id="viewManager" class="cr-centered-card-container" ?show-all="\${this.shouldShowAll}">
+ 
+   \${this.isPrivacyGuideAvailable ? html\`
+     <settings-section slot="view" id="privacyGuidePromo" page-title=""
+         ?hidden="\${!this.showPrivacyGuidePromo_}">
+       <settings-privacy-guide-promo></settings-privacy-guide-promo>
+     </settings-section>
+   \` : ''}
+ 
+-  \${this.shouldShowPage_(this.pageVisibility_.safetyHub) ? html\`
+-    \${this.shouldRenderView_(this.routes_.PRIVACY) ? html\`
+-      <settings-safety-hub-entry-point slot="view" id="safetyHubEntryPoint">
+-      </settings-safety-hub-entry-point>
+-    \` : ''}
++  
+ 
+-    \${this.shouldRenderView_(this.routes_.SAFETY_HUB) ? html\`
+-      <!-- TODO(crbug.com/40267370): Make the page searchable.-->
+-      <settings-safety-hub-page slot="view" id="safetyHub" no-search
+-          data-parent-view-id="safetyHubEntryPoint"
+-          route-path="\${this.routes_.SAFETY_HUB.path}">
+-      </settings-safety-hub-page>
+-    \` : ''}
+-  \` : ''}
+-
+   \${this.shouldRenderPrivacyView_() ? html\`
+     <settings-privacy-page slot="view" id="privacy"
+         route-path="\${this.routes_.PRIVACY.path}">
+     </settings-privacy-page>
+@@ -349,29 +335,12 @@
+         route-path="\${this.routes_.SITE_SETTINGS_SERIAL_PORTS.path}">
+     </settings-serial-ports-page>
+   \` : ''}
+ 
+-<if expr="enable_smart_card">
+-  \${this.enableSmartCardReadersContentSetting_ &&
+-      this.shouldRenderView_(
+-          this.routes_.SITE_SETTINGS_SMART_CARD_READERS) ? html\`
+-    <settings-smart-card-readers-page slot="view"
+-        id="siteSettingsSmartCardReaders" data-parent-view-id="privacy"
+-        route-path="\${this.routes_.SITE_SETTINGS_SMART_CARD_READERS.path}">
+-    </settings-smart-card-readers-page>
+-  \` : ''}
+-</if>
+ 
+-<if expr="is_chromeos">
+-  \${this.enableWebPrintingContentSetting_ &&
+-      this.shouldRenderView_(this.routes_.SITE_SETTINGS_WEB_PRINTING) ? html\`
+-    <settings-web-printing-page slot="view"
+-        id="siteSettingsWebPrinting" data-parent-view-id="privacy"
+-        route-path="\${this.routes_.SITE_SETTINGS_WEB_PRINTING.path}">
+-    </settings-web-printing-page>
+-  \` : ''}
+-</if>
+ 
++
++
+   \${this.shouldRenderView_(this.routes_.SITE_SETTINGS_SOUND) ? html\`
+     <settings-sound-page slot="view"
+         id="siteSettingsSound" data-parent-view-id="privacy"
+         route-path="\${this.routes_.SITE_SETTINGS_SOUND.path}">
+@@ -435,5 +404,66 @@
+         route-path="\${this.routes_.SITE_SETTINGS_ZOOM_LEVELS.path}">
+     </zoom-levels>
+   \` : ''}
+ 
+-</cr-view-manager>
++\${this.showBraveTorView_() ? html\`
++        <settings-brave-tor-subpage id="tor" slot="view">
++        </settings-brave-tor-subpage>
++      \` : ''}
++
++      <settings-brave-data-collection-page id="dataCollection" slot="view">
++      </settings-brave-data-collection-page>
++
++      \${this.showBraveGoogleSignInView_() &&
++          this.shouldRenderView_(this.routes_.SITE_SETTINGS_GOOGLE_SIGN_IN) ? html\`
++        <site-settings-google slot="view" id="googleSignIn" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_GOOGLE_SIGN_IN.path}">
++        </site-settings-google>
++      \` : ''}
++
++      \${this.shouldRenderView_(this.routes_.SITE_SETTINGS_SHIELDS_STATUS) ? html\`
++        <site-settings-shields slot="view" id="braveShields" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_SHIELDS_STATUS.path}">
++        </site-settings-shields>
++      \` : ''}
++
++      \${this.shouldRenderView_(this.routes_.SITE_SETTINGS_AUTOPLAY) ? html\`
++        <site-settings-autoplay slot="view" id="autoplay" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_AUTOPLAY.path}">
++        </site-settings-autoplay>
++      \` : ''}
++
++      \${this.showBraveAIChatView_() &&
++          this.shouldRenderView_(this.routes_.SITE_SETTINGS_BRAVE_OPEN_AI_CHAT) ? html\`
++        <site-settings-brave-ai slot="view" id="braveOpenAIChat" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_BRAVE_OPEN_AI_CHAT.path}">
++        </site-settings-brave-ai>
++      \` : ''}
++
++      \${this.showBraveWalletViews_() &&
++          this.shouldRenderView_(this.routes_.SITE_SETTINGS_ETHEREUM) ? html\`
++        <site-settings-ethereum slot="view" id="ethereum" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_ETHEREUM.path}">
++        </site-settings-ethereum>
++      \` : ''}
++
++      \${this.showBraveWalletViews_() &&
++          this.shouldRenderView_(this.routes_.SITE_SETTINGS_SOLANA) ? html\`
++        <site-settings-solana slot="view" id="solana" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_SOLANA.path}">
++        </site-settings-solana>
++      \` : ''}
++
++      \${this.showBraveCardanoView_() &&
++          this.shouldRenderView_(this.routes_.SITE_SETTINGS_CARDANO) ? html\`
++        <site-settings-cardano slot="view" id="cardano" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_CARDANO.path}">
++        </site-settings-cardano>
++      \` : ''}
++
++      \${this.shouldShowPage_(this.pageVisibility_.safetyHub) ? html\`
++    \${this.shouldRenderView_(this.routes_.PRIVACY) ? html\`
++      <settings-safety-hub-entry-point slot="view" id="safetyHubEntryPoint">
++      </settings-safety-hub-entry-point>
++    \` : ''}
++
++    \${this.shouldRenderView_(this.routes_.SAFETY_HUB) ? html\`
++      <!-- TODO(crbug.com/40267370): Make the page searchable.-->
++      <settings-safety-hub-page slot="view" id="safetyHub" no-search
++          data-parent-view-id="safetyHubEntryPoint"
++          route-path="\${this.routes_.SAFETY_HUB.path}">
++      </settings-safety-hub-page>
++    \` : ''}
++  \` : ''}</cr-view-manager>
+"
+`;
+
 exports[`mangled files should have up to date snapshots ./chromium_src/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts.lit_mangler.ts should match snapshot 1`] = `
 "===================================================================
 --- ../chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
@@ -1781,8 +1920,8 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -<if expr="not is_chromeos">
 +
    \${this.shouldShowRelaunchDialog ? html\`
-     <relaunch-confirmation-dialog
-         @close="\${this.onRelaunchDialogClose}" is-version-update>
+     <relaunch-confirmation-dialog @close="\${this.onRelaunchDialogClose}"
+         is-version-update>
      </relaunch-confirmation-dialog>
    \` : ''}
 -</if>
@@ -1850,7 +1989,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -          label="$i18n{searchEnginesManageSiteSearch}"
 -          @click="\${this.onManageSearchEnginesClick_}"
 -          role-description="$i18n{subpageArrowRoleDescription}">
-+      <settings-brave-search-page></settings-brave-search-page><cr-link-row class="hr" id="enginesSubpageTrigger" label="$i18n{searchEnginesManageSiteSearch}" @click="\${this.onManageSearchEnginesClick_}" role-description="$i18n{subpageArrowRoleDescription}">
++      <settings-brave-search-engines-page></settings-brave-search-engines-page><cr-link-row class="hr" id="enginesSubpageTrigger" label="$i18n{searchEnginesManageSiteSearch}" @click="\${this.onManageSearchEnginesClick_}" role-description="$i18n{subpageArrowRoleDescription}">
        </cr-link-row>
      \` : ''}
    </div>
@@ -2088,7 +2227,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
        <a role="menuitem" id="home" href="/"
            ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.home)}"
            class="cr-nav-menu-item menu-item">
-@@ -28,72 +77,41 @@
+@@ -27,72 +76,41 @@
          <span class="menu-label">$i18n{peoplePageTitle}</span>
          <cr-ripple></cr-ripple>
        </a>
@@ -2177,7 +2316,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
        <span class="menu-label">$i18n{languagesPageTitle}</span>
        <cr-ripple></cr-ripple>
      </a>
-@@ -105,39 +123,30 @@
+@@ -104,39 +122,30 @@
          <span class="menu-label">$i18n{downloadsPageTitle}</span>
          <cr-ripple></cr-ripple>
        </a>
@@ -2222,7 +2361,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
            ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.reset)}"
            class="cr-nav-menu-item menu-item">
          <cr-icon icon="\${this.getRouteIcon_(routes.RESET)}"></cr-icon>
-@@ -146,24 +155,21 @@
+@@ -145,24 +154,21 @@
        </a>
      \`}
      <div ?hidden="\${this.hideBottomMenuSeparator_()}" class="menu-separator">
@@ -2428,6 +2567,91 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "
 `;
 
+exports[`mangled files should have up to date snapshots ./chromium_src/chrome/browser/resources/settings/site_settings/site_settings_page.html.lit_mangler.ts should match snapshot 1`] = `
+"===================================================================
+--- ../chrome/browser/resources/settings/site_settings/site_settings_page.html
++++ gen/chrome/browser/resources/settings/preprocessed/site_settings/site_settings_page.html
+@@ -1,7 +1,5 @@
+-  <settings-subpage page-title="$i18n{siteSettings}"
+-      learn-more-url="$i18n{exceptionsLearnMoreURL}"
+-      route-path="\${this.routePath}">
++<settings-subpage page-title="$i18n{siteSettings}" learn-more-url="$i18n{exceptionsLearnMoreURL}" route-path="\${this.routePath}">
+     \${this.showUnusedSitePermissions_ ? html\`
+       <div class="cr-row first">
+         <h2>$i18n{safetyHub}</h2>
+       </div>
+@@ -17,55 +15,41 @@
+     \` : ''}
+     <div class="cr-row first">
+       <h2>$i18n{siteSettingsRecentPermissionsSectionLabel}</h2>
+     </div>
+-    <settings-recent-site-permissions id="recentSitePermissions"
+-        @no-recent-permissions-changed="\${this.onNoRecentPermissionsChanged_}">
++    <settings-recent-site-permissions id="recentSitePermissions" @no-recent-permissions-changed="\${this.onNoRecentPermissionsChanged_}">
+     </settings-recent-site-permissions>
+ 
+-    <cr-link-row id="allSites"
+-        class="\${this.getClassForSiteSettingsAllLink_()}"
+-        label="$i18n{siteSettingsAllSitesDescription}"
+-        @click="\${this.onSiteSettingsAllClick_}"
+-        role-description="$i18n{subpageArrowRoleDescription}"></cr-link-row>
++    <cr-link-row id="allSites" class="\${this.getClassForSiteSettingsAllLink_()}" label="$i18n{siteSettingsAllSitesDescription}" @click="\${this.onSiteSettingsAllClick_}" role-description="$i18n{subpageArrowRoleDescription}"></cr-link-row><div class="cr-row first line-only">
++        <h2 id="braveShields">$i18n{siteSettingsShields}</h2>
++      </div>
++      <settings-site-settings-list id="basicShieldsList" .categoryList="\${this.getBraveShieldsList_()}">
++      </settings-site-settings-list>
+     <div class="cr-row first line-only">
+       <h2>$i18n{siteSettingsPermissions}</h2>
+     </div>
+ 
+-    <settings-site-settings-list id="basicPermissionsList"
+-        .categoryList="\${this.lists_.permissionsBasic}">
++    <settings-site-settings-list id="basicPermissionsList" .categoryList="\${this.lists_.permissionsBasic}">
+     </settings-site-settings-list>
+-    <cr-expand-button class="cr-row"
+-        ?expanded="\${this.permissionsExpanded_}"
+-        @expanded-changed="\${this.onPermissionsExpandedChanged_}">
++    <cr-expand-button class="cr-row" ?expanded="\${this.permissionsExpanded_}" @expanded-changed="\${this.onPermissionsExpandedChanged_}">
+       <div>$i18n{siteSettingsPermissionsMore}</div>
+     </cr-expand-button>
+     <cr-collapse ?opened="\${this.permissionsExpanded_}">
+-      <settings-site-settings-list id="advancedPermissionsList"
+-          .categoryList="\${this.lists_.permissionsAdvanced}">
++      <settings-site-settings-list id="advancedPermissionsList" .categoryList="\${this.lists_.permissionsAdvanced}">
+       </settings-site-settings-list>
+     </cr-collapse>
+ 
+     <div class="cr-row first line-only">
+       <h2>$i18n{siteSettingsContent}</h2>
+     </div>
+-    <settings-site-settings-list id="basicContentList"
+-        .categoryList="\${this.lists_.contentBasic}">
++    <settings-site-settings-list id="basicContentList" .categoryList="\${this.lists_.contentBasic}">
+     </settings-site-settings-list>
+-    <cr-expand-button id="expandContent" class="cr-row"
+-        ?expanded="\${this.contentExpanded_}"
+-        @expanded-changed="\${this.onContentExpandedChanged_}">
++    <cr-expand-button id="expandContent" class="cr-row" ?expanded="\${this.contentExpanded_}" @expanded-changed="\${this.onContentExpandedChanged_}">
+       <div>$i18n{siteSettingsContentMore}</div>
+     </cr-expand-button>
+     <cr-collapse ?opened="\${this.contentExpanded_}">
+-      <settings-site-settings-list id="advancedContentList"
+-          .categoryList="\${this.lists_.contentAdvanced}">
++      <settings-site-settings-list id="advancedContentList" .categoryList="\${this.lists_.contentAdvanced}">
+       </settings-site-settings-list>
+     </cr-collapse>
+-    <settings-toggle-button
+-        id="unusedSitePermissionsRevocationToggle"
+-        pref-key="safety_hub.unused_site_permissions_revocation.enabled"
+-        label="$i18n{safetyHubUnusedSitePermissionsSettingLabel}"
+-        sub-label=
+-            "$i18n{safetyHubUnusedSitePermissionsSettingSublabel}">
++    <settings-toggle-button id="unusedSitePermissionsRevocationToggle" pref-key="safety_hub.unused_site_permissions_revocation.enabled" label="$i18n{safetyHubUnusedSitePermissionsSettingLabel}" sub-label="$i18n{safetyHubUnusedSitePermissionsSettingSublabel}">
+     </settings-toggle-button>
+   </settings-subpage>
+"
+`;
+
 exports[`mangled files should have up to date snapshots ./chromium_src/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_app.html.ts.lit_mangler.ts should match snapshot 1`] = `
 "===================================================================
 --- ../chrome/browser/resources/side_panel/bookmarks/power_bookmarks_app.html.ts
@@ -2610,8 +2834,8 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +        <cr-icon icon="window-edit" slot="prefix-icon"></cr-icon>
        </cr-button>
      \` : ''}
-     \${this.ntpNextFeaturesEnabled_ && this.ntpNextDisablementEnabled_ &&
-             this.aimPolicyEnabled_ && this.isSourceTabFirstPartyNtp_() ?
+     \${this.isSourceTabFirstPartyNtp_() ? html\`
+       <hr class="sp-cards-separator">
 "
 `;
 
@@ -2619,7 +2843,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/side_panel/customize_chrome/appearance.html.ts
 +++ gen/chrome/browser/resources/side_panel/customize_chrome/preprocessed/appearance.html.ts
-@@ -3,77 +3,52 @@
+@@ -3,67 +3,30 @@
  import type {AppearanceElement} from './appearance.js';
  
  export function getHtml(this: AppearanceElement) {
@@ -2694,13 +2918,9 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +  <cr-toggle id="followThemeToggleControl" title="$i18n{followThemeToggle}" ?checked="\${!!this.theme_ && this.theme_.followDeviceTheme}" @change="\${this.onFollowThemeToggleChange_}">
    </cr-toggle>
  </div>
--<customize-chrome-hover-button id="setClassicChromeButton"
--    ?hidden="\${!this.showClassicChromeButton_}"
--    label="$i18n{resetToClassicChrome}"
--    @click="\${this.onSetClassicChromeClick_}">
-+<customize-chrome-hover-button id="setClassicChromeButton" ?hidden="\${!this.showClassicChromeButton_}" label="$i18n{resetToClassicChrome}" @click="\${this.onSetClassicChromeClick_}">
- </customize-chrome-hover-button>
- \${this.showManagedDialog_ ? html\`
+ \${this.customizeChromeRefreshEnabled_ ? html\`
+   <cr-button id="setClassicChromeButton" class="floating-button"
+@@ -85,6 +48,21 @@
    <managed-dialog @close="\${this.onManagedDialogClose_}"
        title="$i18n{managedColorsTitle}" body="$i18n{managedColorsBody}">
    </managed-dialog>
@@ -2839,7 +3059,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/signin/profile_picker/profile_card.html.ts
 +++ gen/chrome/browser/resources/signin/profile_picker/preprocessed/profile_card.html.ts
-@@ -5,63 +5,39 @@
+@@ -5,65 +5,41 @@
  
  export function getHtml(this: ProfileCardElement) {
    return html\`<!--_html_template_start_-->
@@ -2887,20 +3107,23 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -        auto-validate spellcheck="false"
 -        @pointerenter="\${this.onNameInputPointerenter_}"
 -        @pointerleave="\${this.onNameInputPointerleave_}"
--        ?disabled="\${isGlicVersion() || this.profileState.hasEnterpriseLabel}"
+-        ?disabled="\${isGlicVersion() || isOmniboxEverywhereVersion() ||
+-            this.profileState.hasEnterpriseLabel}"
 -        required>
-+    <cr-input class="profile-card-info prominent-text" id="nameInput" aria-label="$i18n{profileCardInputLabel}" .value="\${this.profileState.localProfileName}" @change="\${this.onProfileNameChange_}" @keydown="\${this.onProfileNameKeydown_}" @blur="\${this.onProfileNameInputBlur_}" pattern="\${this.pattern_}" auto-validate="" spellcheck="false" @pointerenter="\${this.onNameInputPointerenter_}" @pointerleave="\${this.onNameInputPointerleave_}" ?disabled="\${isGlicVersion() || this.profileState.hasEnterpriseLabel}" required="">
++    <cr-input class="profile-card-info prominent-text" id="nameInput" aria-label="$i18n{profileCardInputLabel}" .value="\${this.profileState.localProfileName}" @change="\${this.onProfileNameChange_}" @keydown="\${this.onProfileNameKeydown_}" @blur="\${this.onProfileNameInputBlur_}" pattern="\${this.pattern_}" auto-validate="" spellcheck="false" @pointerenter="\${this.onNameInputPointerenter_}" @pointerleave="\${this.onNameInputPointerleave_}" ?disabled="\${isGlicVersion() || isOmniboxEverywhereVersion() ||
++            this.profileState.hasEnterpriseLabel}" required="">
      </cr-input>
 -    <div id="hoverUnderline"
--        ?hidden="\${isGlicVersion() || this.profileState.hasEnterpriseLabel}">
-+    <div id="hoverUnderline" ?hidden="\${isGlicVersion() || this.profileState.hasEnterpriseLabel}">
+-        ?hidden="\${isGlicVersion() || isOmniboxEverywhereVersion() ||
++    <div id="hoverUnderline" ?hidden="\${isGlicVersion() || isOmniboxEverywhereVersion() ||
+             this.profileState.hasEnterpriseLabel}">
      </div>
    </div>
 -  <profile-card-menu .profileState="\${this.profileState}"
 -      .profileIndex="\${this.profileIndex}"
 -      .profilesCount="\${this.profilesCount}" .disabled="\${this.disabled}"
--      ?hidden="\${isGlicVersion()}">
-+  <profile-card-menu .profileState="\${this.profileState}" .profileIndex="\${this.profileIndex}" .profilesCount="\${this.profilesCount}" .disabled="\${this.disabled}" ?hidden="\${isGlicVersion()}">
+-      ?hidden="\${isGlicVersion() || isOmniboxEverywhereVersion()}">
++  <profile-card-menu .profileState="\${this.profileState}" .profileIndex="\${this.profileIndex}" .profilesCount="\${this.profilesCount}" .disabled="\${this.disabled}" ?hidden="\${isGlicVersion() || isOmniboxEverywhereVersion()}">
    </profile-card-menu>
  </div>
 -<cr-tooltip id="gaiaNameTooltip" for="gaiaName" manual-mode offset="0"

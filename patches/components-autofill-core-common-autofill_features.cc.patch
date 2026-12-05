@@ -1,5 +1,5 @@
 diff --git a/components/autofill/core/common/autofill_features.cc b/components/autofill/core/common/autofill_features.cc
-index a30de79c61457bb0129e0ff36d0ed4a698680ecb..cb1eef4f797d834aaac13ccbc0ff762f87df0cc9 100644
+index 96ad389a91be7a91a301f83cfa50f0bc6955eb80..1c65f94e3ddb238c89b29e8f3df9c233c4033712 100644
 --- a/components/autofill/core/common/autofill_features.cc
 +++ b/components/autofill/core/common/autofill_features.cc
 @@ -266,7 +266,7 @@ BASE_FEATURE_PARAM(

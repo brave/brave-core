@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
-index 34746c5f8c6418c2f81934d75c6866c9ece76354..f048266b45601f956faea2f90011262a4873bdcd 100644
+index d0668778f8efef8ffc89b540df09c3d99f215ac8..2bdece8aa24e9f2471fb05fecf48a153d8427516 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
-@@ -161,7 +161,7 @@ public class SwipeRefreshHandler extends TabWebContentsUserData
+@@ -168,7 +168,7 @@ public class SwipeRefreshHandler extends TabWebContentsUserData
       * @param tab The Tab where the swipe occurs.
       * @param swipeRefreshLayoutCreator Creates {@link SwipeRefreshLayout}.
       */

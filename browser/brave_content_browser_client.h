@@ -48,6 +48,9 @@ class BraveProxyingWebSocket;
 class BraveContentBrowserClient : public ChromeContentBrowserClient {
  public:
   BraveContentBrowserClient();
+#if BUILDFLAG(IS_WIN)
+  explicit BraveContentBrowserClient(bool launched_from_main_dll_loader);
+#endif
   BraveContentBrowserClient(const BraveContentBrowserClient&) = delete;
   BraveContentBrowserClient& operator=(const BraveContentBrowserClient&) =
       delete;

@@ -1131,9 +1131,7 @@ vpython3 tools/cr/autolift/autolift.py ci-failures <N>
   - The checks ran on the branch as GitHub has it, before this run's rebase and
     lift (the summary names the commit). Check that each failure still happens
     on this run's branch first: the rebase or the lift may have fixed it, or
-    changed the code it names. CI's builds have DCHECKs on and `out/Component`
-    doesn't, so a test failing on a `DCHECK failed` (cr160:
-    `AreRefreshTokensLoaded()`) passes locally: judge it from CI's output.
+    changed the code it names.
   - Commit as in a lift (see [Commits](#commits)), not only as fixups.
   - Rerun no check: step 12's push starts CI again for the whole branch. Report
     an infra failure or a flake rather than rerunning it.
@@ -1526,6 +1524,9 @@ headers that lost the include
   element's `RegisterPolymerComponentToIgnore`. Hook pre-render setup on
   `willUpdate()`: custom elements take `connectedCallback()` from the prototype
   at `define()`, so patching it is a no-op (cr161).
+- **Origin builds** (no Leo, Wallet, Tor) build the settings tests: guard
+  shadows with `<if expr>`, runners with buildflags; check in
+  `-C OriginCheck --gn=is_brave_origin_branded:true`.
 - **Templates restructured into nested `${...}` templates**: a mangler can't
   move elements between templates. Remove upstream's element where it is
   (`mangleAll` with a predicate on the nested template) and insert Brave's own

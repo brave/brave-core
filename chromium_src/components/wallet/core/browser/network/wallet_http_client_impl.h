@@ -9,8 +9,9 @@
 // We don't want to send wallet requests as Brave doesn't support Google wallet.
 // Seems easier to replace upstream's class completely.
 
-#include <string>
+#include <string_view>
 
+#include "base/i18n/language_tag.h"
 #include "base/memory/scoped_refptr.h"
 #include "components/wallet/core/browser/network/wallet_http_client.h"
 
@@ -29,7 +30,7 @@ class WalletHttpClientImpl : public WalletHttpClient {
   WalletHttpClientImpl(
       signin::IdentityManager* identity_manager,
       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-      std::string app_locale);
+      base::i18n::LanguageTag app_locale);
   ~WalletHttpClientImpl() override;
 
   WalletHttpClientImpl(const WalletHttpClientImpl&) = delete;

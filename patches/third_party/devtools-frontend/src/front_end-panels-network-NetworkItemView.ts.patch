@@ -1,8 +1,8 @@
 diff --git a/front_end/panels/network/NetworkItemView.ts b/front_end/panels/network/NetworkItemView.ts
-index 82c3b0fab7281cbcf07c98ac3e3e0971b4a92959..8c55d8ccbbef09e6d1084d5bed2fce25b9cea101 100644
+index a7046510b84a334211b39da07c5ce459bde3499c..05072dcc25e0f9aeb4bd8627e4e2337bdeff9b43 100644
 --- a/front_end/panels/network/NetworkItemView.ts
 +++ b/front_end/panels/network/NetworkItemView.ts
-@@ -459,6 +459,7 @@ export class NetworkItemView extends UI.Widget.VBox {
+@@ -464,6 +464,7 @@ export class NetworkItemView extends UI.Widget.VBox {
        NetworkForward.UIRequestLocation.UIRequestTabs.INITIATOR,
        NetworkForward.UIRequestLocation.UIRequestTabs.TIMING,
      ]);
@@ -10,7 +10,7 @@ index 82c3b0fab7281cbcf07c98ac3e3e0971b4a92959..8c55d8ccbbef09e6d1084d5bed2fce25
      if (this.#hasPayload) {
        availableTabs.add(NetworkForward.UIRequestLocation.UIRequestTabs.PAYLOAD);
      }
-@@ -556,3 +557,4 @@ export class NetworkItemView extends UI.Widget.VBox {
+@@ -563,3 +564,4 @@ export class NetworkItemView extends UI.Widget.VBox {
      this.#viewOutput.revealHeader?.(section, header);
    }
  }

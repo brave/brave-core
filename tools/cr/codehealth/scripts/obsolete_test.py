@@ -489,6 +489,29 @@ class TestFiltersTest(unittest.TestCase):
             ['copied into new DrivePickerUtilTest, GlicNewTest'], check('f:1')
         )
 
+    def test_names_many_suites_define_are_not_followed_into_copies(self):
+        shared = [
+            f'IN_PROC_BROWSER_TEST_F(Dialog{i}Test, InvokeUi_default) {{'
+            for i in range(5)
+        ]
+        filters = TestFilters(
+            FakeRange(),
+            TestIndex(shared),
+            TestIndex(
+                shared
+                + ['IN_PROC_BROWSER_TEST_F(NewDialogTest, InvokeUi_default) {']
+            ),
+        )
+        self.assertEqual(
+            [],
+            filters.check(
+                test_filters.Entry.parse(
+                    '-Dialog0Test.InvokeUi_default',
+                    'test/filters/browser_tests.filter:1',
+                )
+            ),
+        )
+
     def test_new_subclass_suite_of_a_filtered_fixture(self):
         brave = FakeGit({(None, 'test/filters/a.filter'): '-FooTest.*\n'})
         log = (

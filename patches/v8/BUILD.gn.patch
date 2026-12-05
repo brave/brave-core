@@ -1,5 +1,5 @@
 diff --git a/BUILD.gn b/BUILD.gn
-index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b28e2806b 100644
+index 182f120f3b993bc67e7b117048207810a32dcf82..056bd2c826048c455a86048a719ff484598b66d5 100644
 --- a/BUILD.gn
 +++ b/BUILD.gn
 @@ -4,6 +4,8 @@
@@ -11,7 +11,7 @@ index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b
  import("//build/config/android/config.gni")
  import("//build/config/arm.gni")
  import("//build/config/c++/c++.gni")
-@@ -1026,6 +1028,9 @@ config("internal_config_base") {
+@@ -1019,6 +1021,9 @@ config("internal_config_base") {
      "$target_gen_dir",
      "$target_gen_dir/include",
    ]
@@ -21,7 +21,7 @@ index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b
  }
  
  config("internal_config") {
-@@ -2611,6 +2616,7 @@ if (v8_use_metagen) {
+@@ -2600,6 +2605,7 @@ if (v8_use_metagen) {
      # define must re-run the driver even though the action command is
      # unchanged.
      deps = [ ":v8_dump_build_config" ]
@@ -29,7 +29,7 @@ index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b
  
      if (v8_generate_external_defines_header) {
        # v8config.h includes the generated v8-gn.h in this configuration.
-@@ -4117,6 +4123,7 @@ v8_header_set("v8_headers") {
+@@ -4131,6 +4137,7 @@ v8_header_set("v8_headers") {
      "include/v8-weak-callback-info.h",
      "include/v8.h",
    ]
@@ -37,7 +37,7 @@ index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b
  
    sources += [
      # The following headers cannot be platform-specific. The include validation
-@@ -4127,6 +4134,7 @@ v8_header_set("v8_headers") {
+@@ -4141,6 +4148,7 @@ v8_header_set("v8_headers") {
    ]
  
    public_deps = [ ":v8_config_headers" ]
@@ -45,7 +45,7 @@ index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b
  
    deps = [
      ":cppgc_headers",
-@@ -9028,6 +9036,9 @@ if (is_component_build) {
+@@ -9054,6 +9062,9 @@ if (is_component_build) {
        ":v8_libplatform",
        "src/inspector:inspector_headers",
      ]
@@ -55,7 +55,7 @@ index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b
  
      configs = [ ":internal_config" ]
      v8_add_configs += [ "//build/config/compiler:thinlto_optimize_max" ]
-@@ -9109,6 +9120,9 @@ if (is_component_build) {
+@@ -9135,6 +9146,9 @@ if (is_component_build) {
        ":v8_libplatform",
        "src/inspector:inspector_headers",
      ]

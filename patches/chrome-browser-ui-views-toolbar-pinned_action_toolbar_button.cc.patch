@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
-index 5d7ce619d6d950ba20e904594edcb8935e37f559..9128b33f26e3fa98b0aa984544e691cf692cf33d 100644
+index 6a60c287d8cfc2dcc311b8a44e66f540700c3b16..247e2de8f7bb4eb563f5fdf6a98a9593b2144ad7 100644
 --- a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
 +++ b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
-@@ -263,6 +263,10 @@ int PinnedActionToolbarButton::GetIconSize() const {
+@@ -277,6 +277,10 @@ int PinnedActionToolbarButton::GetIconSize() const {
  }
  
  void PinnedActionToolbarButton::UpdateIcon() {

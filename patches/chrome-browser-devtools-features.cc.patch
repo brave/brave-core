@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/devtools/features.cc b/chrome/browser/devtools/features.cc
-index 87ab70a112098e941142f9d19a79ea181c65dc97..5f001ecc70885dc525b5153a41cd24e422f6957c 100644
+index d1eb97c3eb8cd266d2a865000e7371f83faece75..78a7a6b3a71ee3975979bb9bef0c32ecab22cbba 100644
 --- a/chrome/browser/devtools/features.cc
 +++ b/chrome/browser/devtools/features.cc
 @@ -12,7 +12,13 @@ namespace features {

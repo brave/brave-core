@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.cc b/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.cc
-index 1aeab948b68ec80bc4fc85daa4d0c607868a8736..131478253dfe163dd827889614440e0f1b25a133 100644
+index 9a7c862c95e4286d0a153447cf79712b5130f67d..766fc5a99e10c72d1af791aed16246416316eabe 100644
 --- a/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.cc
 +++ b/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.cc
 @@ -100,13 +100,13 @@ gfx::Size GetPreviewImageSize(gfx::Size preview_size,
@@ -239,7 +239,7 @@ index 1aeab948b68ec80bc4fc85daa4d0c607868a8736..131478253dfe163dd827889614440e0f
      const views::SizeBounds& available_size) const {
    const int width = tab_style_->GetPreviewImageSize().width();
    const int height =
-@@ -827,13 +828,13 @@ gfx::Size TabHoverCardBubbleView::CalculatePreferredSize(
+@@ -829,13 +830,13 @@ gfx::Size TabHoverCardBubbleView::CalculatePreferredSize(
  // animations, reacting to changes to the anchor view can cause visual
  // flickering with the hover card bounds.
  // See crbug.com/486948335 for an example.
@@ -255,7 +255,7 @@ index 1aeab948b68ec80bc4fc85daa4d0c607868a8736..131478253dfe163dd827889614440e0f
      views::Widget::InitParams* params,
      views::Widget* widget) const {
    BubbleDialogDelegateView::OnBeforeBubbleWidgetInit(params, widget);
-@@ -845,5 +846,5 @@ void TabHoverCardBubbleView::OnBeforeBubbleWidgetInit(
+@@ -847,5 +848,5 @@ void TabHoverCardBubbleView::OnBeforeBubbleWidgetInit(
  #endif
  }
  

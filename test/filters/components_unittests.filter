@@ -398,6 +398,8 @@
 # to return an empty list, so GetOrderedAccountsForDisplay(), which orders the
 # cookie jar's accounts, returns none.
 -AccountPreviewOrderedAccountsTest.*
+-CrossDeviceTabsServiceImplTest.GetSnapshotWebPromoHandlesNullOptionalDependencies
+-CrossDeviceTabsServiceImplTest.GetSnapshotWebPromoSelectsFirstCookieOrPreferredAccount
 
 # #soda-brave-only-locales
 # These tests pin how upstream resolves "fr-CA", which has no SODA language
@@ -421,7 +423,6 @@
 -AggregatableTriggerConfigTest.Serialize
 -All/OhttpKeyServiceEsbTest.GetOhttpKey_EnhancedProtectionWithoutBackgroundLookups/0
 -All/PasswordFormManagerTest.Autofill/*
--All/PrivacySandboxAttestationsTest.*
 -All/WellKnownChangePasswordStateTest.PrefetchCallbackTriggersOnProcessingFinished/*
 -AutocompleteProviderTest.AllowExactKeywordMatch
 -AutocompleteProviderTest.CurbDefaultSuggestions

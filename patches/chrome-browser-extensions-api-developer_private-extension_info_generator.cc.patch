@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/api/developer_private/extension_info_generator.cc b/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
-index cf39476643b89683562598341f710fe849dba3bc..325aacde5d0f0ba49d754c78f843aaa9763422eb 100644
+index ddd57a451f204bc8fa54ff297a7976d83054b2ee..5ec3f2062afde15cacd33cd37523355e29d24b4c 100644
 --- a/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
 +++ b/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
-@@ -564,7 +564,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
+@@ -565,7 +565,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
                                                    extension_prefs_);
    switch (blocklist_state) {
      case BitMapBlocklistState::BLOCKLISTED_MALWARE:
@@ -11,7 +11,7 @@ index cf39476643b89683562598341f710fe849dba3bc..325aacde5d0f0ba49d754c78f843aaa9
        break;
      case BitMapBlocklistState::BLOCKLISTED_SECURITY_VULNERABILITY:
        blocklist_text = IDS_EXTENSIONS_BLOCKLISTED_SECURITY_VULNERABILITY;
-@@ -750,6 +750,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
+@@ -751,6 +751,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
  #else
    info.incognito_access_pending_change = false;
  #endif
@@ -19,7 +19,7 @@ index cf39476643b89683562598341f710fe849dba3bc..325aacde5d0f0ba49d754c78f843aaa9
  
    // User Scripts toggle.
    info.user_scripts_access.is_enabled =
-@@ -904,6 +905,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
+@@ -905,6 +906,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
    CHECK(mv2_handler);
    info.is_affected_by_mv2_deprecation =
        mv2_handler->IsExtensionAffected(extension);

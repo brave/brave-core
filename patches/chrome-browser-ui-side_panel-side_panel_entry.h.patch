@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/side_panel/side_panel_entry.h b/chrome/browser/ui/side_panel/side_panel_entry.h
-index 692b8a6dced10768b35de6a81cec3d451392b5e1..dd55d68accee34278fbff9062a11b4f8b4737f8b 100644
+index 06f53cb3b79681c4a4269c1fd98a8528d9068bd6..6509b14748448ba6ea227dd05ba4414077302a7e 100644
 --- a/chrome/browser/ui/side_panel/side_panel_entry.h
 +++ b/chrome/browser/ui/side_panel/side_panel_entry.h
 @@ -33,7 +33,7 @@ enum class SidePanelEntryHideReason;

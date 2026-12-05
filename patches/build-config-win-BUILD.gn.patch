@@ -1,5 +1,5 @@
 diff --git a/build/config/win/BUILD.gn b/build/config/win/BUILD.gn
-index 1edf10346da4406a7ffb64fd9bca30f30117b66b..dcf4279da32b6f82f0b15cc210e8284368678d91 100644
+index 9b794b932194d1c2c378d9866e1097c9f43dbbb3..3bff497cacf542dae11cca8074c381c675c0936b 100644
 --- a/build/config/win/BUILD.gn
 +++ b/build/config/win/BUILD.gn
 @@ -229,6 +229,12 @@ config("compiler") {

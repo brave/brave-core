@@ -1,5 +1,5 @@
 diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SiteSettingsCategory.java b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SiteSettingsCategory.java
-index 6e9e7fffc78934af457d0cea32b809eb74de3fe5..c41bf138e6d526f4a92f397ebe07f7588ea183df 100644
+index 7bd84581b65d59d361bd562130fa185109a2e948..2594eaef1cec3510f2eada3d39420d1c17e5246f 100644
 --- a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SiteSettingsCategory.java
 +++ b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/SiteSettingsCategory.java
 @@ -83,6 +83,8 @@ public class SiteSettingsCategory {

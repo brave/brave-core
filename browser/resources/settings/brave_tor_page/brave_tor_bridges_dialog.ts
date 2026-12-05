@@ -6,73 +6,76 @@
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
 import 'chrome://resources/cr_elements/cr_input/cr_input.js'
-import '../settings_shared.css.js'
 
 import type {CrDialogElement} from 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import {getTemplate} from './brave_tor_bridges_dialog.html.js'
+import {getCss} from './brave_tor_bridges_dialog.css.js'
+import {getHtml} from './brave_tor_bridges_dialog.html.js'
 
 import {
   BraveTorBrowserProxy,
   BraveTorBrowserProxyImpl
 } from './brave_tor_browser_proxy.js'
 
-export interface RequestBridgesDialog {
+export interface BraveTorBridgesDialogElement {
   $: {
     dialog: CrDialogElement,
   }
 }
 
-const RequestBridgesDialogBase = I18nMixin(PolymerElement)
+const BraveTorBridgesDialogElementBase = I18nMixinLit(CrLitElement)
 
-export class RequestBridgesDialog extends RequestBridgesDialogBase {
+export class BraveTorBridgesDialogElement extends
+    BraveTorBridgesDialogElementBase {
   static get is() {
-    return 'request-bridges-dialog'
+    return 'brave-tor-bridges-dialog'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      status_: String,
-      captcha_: String,
-      captchaResolve_: String,
-      renewDisabled_: {
-        type: Boolean,
-        value: true
-      },
-      submitDisabled_: {
-        type: Boolean,
-        value: true,
-        computed: 'computeSubmitDisabled_(captchaResolve_)'
-      },
-      bridges_: Array
+      status_: {type: String},
+      captcha_: {type: String},
+      captchaResolve_: {type: String},
+      renewDisabled_: {type: Boolean},
     }
   }
 
-  private declare status_: string
-  private declare captcha_: string
-  private declare captchaResolve_: string
-  private declare renewDisabled_: boolean
-  private declare submitDisabled_: boolean
-  public declare bridges_: Object[]
+  protected accessor status_: string =
+    this.i18n('torRequestBridgeDialogWaiting')
+  protected accessor captcha_: string = ''
+  protected accessor captchaResolve_: string = ''
+  protected accessor renewDisabled_: boolean = true
+  public bridges_: Object[] = []
 
   private browserProxy_: BraveTorBrowserProxy =
     BraveTorBrowserProxyImpl.getInstance()
 
-  override ready() {
-    super.ready()
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
 
-    this.status_ = this.i18n('torRequestBridgeDialogWaiting')
-    this.bridges_ = []
     this.requestCaptcha_()
   }
 
-  private submitClicked_() {
+  protected submitDisabled_(): boolean {
+    return this.captchaResolve_.length === 0
+  }
+
+  protected onCaptchaResolveValueChanged_(e: CustomEvent<{value: string}>) {
+    this.captchaResolve_ = e.detail.value
+  }
+
+  protected onSubmitClick_() {
     this.browserProxy_.resolveBridgesCaptcha(this.captchaResolve_).then(
       (response: { bridges: Object[] }) => {
         this.bridges_ = response.bridges
@@ -86,8 +89,12 @@ export class RequestBridgesDialog extends RequestBridgesDialogBase {
     this.captchaResolve_ = ''
   }
 
-  private cancelClicked_() {
+  protected onCancelClick_() {
     this.$.dialog.cancel()
+  }
+
+  protected onRenewClick_() {
+    this.requestCaptcha_()
   }
 
   private requestCaptcha_() {
@@ -105,17 +112,13 @@ export class RequestBridgesDialog extends RequestBridgesDialogBase {
       this.renewDisabled_ = false
     })
   }
-
-  private computeSubmitDisabled_(captchaResolve: String) {
-    return captchaResolve.length === 0
-  }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'request-bridges-dialog': RequestBridgesDialog
+    'brave-tor-bridges-dialog': BraveTorBridgesDialogElement
   }
 }
 
 customElements.define(
-  RequestBridgesDialog.is, RequestBridgesDialog)
+  BraveTorBridgesDialogElement.is, BraveTorBridgesDialogElement)

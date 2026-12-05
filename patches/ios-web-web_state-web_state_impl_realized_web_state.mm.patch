@@ -1,8 +1,34 @@
 diff --git a/ios/web/web_state/web_state_impl_realized_web_state.mm b/ios/web/web_state/web_state_impl_realized_web_state.mm
-index c17aeb449a8e46dfea81a643991ea1be7822ee06..05cba4544c42ca5c3fd624239a11ed1509d66377 100644
+index 64cef76a7d425de256073744bf1377fb19db6827..fc9d0de307558e123e8a86de0cad9f1ce82aa99e 100644
 --- a/ios/web/web_state/web_state_impl_realized_web_state.mm
 +++ b/ios/web/web_state/web_state_impl_realized_web_state.mm
-@@ -339,7 +339,7 @@ void WebStateImpl::RealizedWebState::OnNavigationFinished(
+@@ -82,15 +82,12 @@ class WebStateImpl::RealizedWebState::MainFrameMojoCapability {
+   WebState::InterfaceBinder* interface_binder() { return &interface_binder_; }
+ 
+  private:
+-  // `interface_binder_` must be declared before `mojo_facade_` so it outlives
+-  // `mojo_facade_` during teardown.
+   WebState::InterfaceBinder interface_binder_;
+-  MojoFacade mojo_facade_;
+ };
+ 
+ WebStateImpl::RealizedWebState::MainFrameMojoCapability::
+     MainFrameMojoCapability(WebState* web_state)
+-    : interface_binder_(web_state), mojo_facade_(web_state) {}
++    : interface_binder_(web_state) {}
+ 
+ WebStateImpl::RealizedWebState::MainFrameMojoCapability::
+     ~MainFrameMojoCapability() = default;
+@@ -313,7 +310,7 @@ void WebStateImpl::RealizedWebState::RevokeMainFrameMojoCapability() {
+   // Destroy any active `web_ui_` before revoking `mojo_capability_` so the
+   // controller destructor still sees a valid `InterfaceBinder` when removing
+   // Mojo interfaces.
+-  web_ui_.reset();
++  web_uis_.clear();
+   mojo_capability_.reset();
+ }
+ 
+@@ -386,7 +383,7 @@ void WebStateImpl::RealizedWebState::OnNavigationFinished(
  
    // Clear provisional WebUI if the navigation was cancelled/failed, or if it
    // committed to a non-WebUI page.
@@ -11,30 +37,49 @@ index c17aeb449a8e46dfea81a643991ea1be7822ee06..05cba4544c42ca5c3fd624239a11ed15
                    !web::GetWebClient()->IsAppSpecificURL(context->GetUrl()))) {
      ClearWebUI();
    }
-@@ -425,22 +425,22 @@ void WebStateImpl::RealizedWebState::OnFaviconUrlUpdated(
+@@ -472,36 +469,31 @@ void WebStateImpl::RealizedWebState::OnFaviconUrlUpdated(
  }
  
  void WebStateImpl::RealizedWebState::CreateWebUI(const GURL& url) {
 -  if (HasWebUI()) {
--    if (web_ui_->GetController()->GetHost() == url.GetHost()) {
--      // Don't recreate webUI for the same host.
+-    WebUIIOSController* controller = web_ui_->GetController();
+-    if (controller && controller->GetHost() == url.GetHost() &&
+-        HasMainFrameMojoCapability()) {
+-      // Don't recreate WebUI for the same host.
 -      return;
 -    }
 -    ClearWebUI();
 +  const std::string_view host = url.host();
 +  if (web_uis_.contains(host)) {
 +    return;
+   }
+-
+-  // Stash any active standalone capability while attempting to construct a
+-  // WebUI so a non-WebUI or unknown URL does not revoke it.
+-  std::unique_ptr<MainFrameMojoCapability> previous_capability =
+-      std::move(mojo_capability_);
+-  mojo_capability_ = std::make_unique<MainFrameMojoCapability>(owner_);
+-  web_ui_ = CreateWebUIIOS(url);
+-  if (!web_ui_) {
+-    mojo_capability_ = std::move(previous_capability);
++  const bool had_mojo_capability = HasMainFrameMojoCapability();
++  if (!had_mojo_capability) {
++    mojo_capability_ = std::make_unique<MainFrameMojoCapability>(owner_);
 +  }
 +  std::unique_ptr<WebUIIOS> web_ui = CreateWebUIIOS(url);
 +  if (web_ui) {
 +    web_uis_.insert({std::string(host), std::move(web_ui)});
++  } else if (!had_mojo_capability) {
++    mojo_capability_.reset();
    }
--  web_ui_ = CreateWebUIIOS(url);
  }
  
  void WebStateImpl::RealizedWebState::ClearWebUI() {
--  web_ui_.reset();
-+  web_uis_.clear();
+-  if (!web_ui_) {
++  if (!HasWebUI()) {
+     return;
+   }
+   RevokeMainFrameMojoCapability();
  }
  
  bool WebStateImpl::RealizedWebState::HasWebUI() const {
@@ -43,7 +88,7 @@ index c17aeb449a8e46dfea81a643991ea1be7822ee06..05cba4544c42ca5c3fd624239a11ed15
  }
  
  void WebStateImpl::RealizedWebState::HandleWebUIMessage(
-@@ -450,7 +450,10 @@ void WebStateImpl::RealizedWebState::HandleWebUIMessage(
+@@ -511,7 +503,10 @@ void WebStateImpl::RealizedWebState::HandleWebUIMessage(
    if (!HasWebUI()) {
      return;
    }
@@ -55,12 +100,12 @@ index c17aeb449a8e46dfea81a643991ea1be7822ee06..05cba4544c42ca5c3fd624239a11ed15
  }
  
  void WebStateImpl::RealizedWebState::SetContentsMimeType(
-@@ -1141,7 +1144,7 @@ std::unique_ptr<WebUIIOS> WebStateImpl::RealizedWebState::CreateWebUIIOS(
+@@ -1203,7 +1198,7 @@ std::unique_ptr<WebUIIOS> WebStateImpl::RealizedWebState::CreateWebUIIOS(
    if (!factory) {
      return nullptr;
    }
 -  std::unique_ptr<WebUIIOS> web_ui = std::make_unique<WebUIIOSImpl>(owner_);
 +  std::unique_ptr<WebUIIOS> web_ui = std::make_unique<WebUIIOSImpl>(owner_, url.GetHost());
-   auto controller = factory->CreateWebUIIOSControllerForURL(web_ui.get(), url);
+   std::unique_ptr<WebUIIOSController> controller =
+       factory->CreateWebUIIOSControllerForURL(web_ui.get(), url);
    if (!controller) {
-     return nullptr;

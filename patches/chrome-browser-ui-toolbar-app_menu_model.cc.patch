@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
-index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..0846bff6eb4f4ed2c14c75ad55222a19034a7956 100644
+index fca2680d5b4f18d17bc6540d2d86e6f91454542a..4bf7ecc087b609f99473b6952e4b84246c2b9cf0 100644
 --- a/chrome/browser/ui/toolbar/app_menu_model.cc
 +++ b/chrome/browser/ui/toolbar/app_menu_model.cc
-@@ -2212,7 +2212,7 @@ void AppMenuModel::Build() {
+@@ -2207,7 +2207,7 @@ void AppMenuModel::Build() {
    // available, it will be shown in disabled state. (crbug.com/40703208)
    if (!browser_->GetProfile()->IsGuestSession()) {
      AddItemWithStringIdAndVectorIcon(
@@ -11,7 +11,7 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..0846bff6eb4f4ed2c14c75ad55222a19
          features::IsRoundedIconsEnabled() ? kIncognitoIcon
                                            : kIncognitoRefreshMenuOldIcon);
      SetElementIdentifierAt(
-@@ -2267,7 +2267,7 @@ void AppMenuModel::Build() {
+@@ -2262,7 +2262,7 @@ void AppMenuModel::Build() {
  
    if (!browser_->GetProfile()->IsOffTheRecord()) {
      auto recent_tabs_sub_menu =
@@ -20,7 +20,7 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..0846bff6eb4f4ed2c14c75ad55222a19
      recent_tabs_sub_menu->RegisterLogMenuMetricsCallback(base::BindRepeating(
          &AppMenuModel::LogMenuMetrics, base::Unretained(this)));
      sub_menus_.push_back(std::move(recent_tabs_sub_menu));
-@@ -2484,7 +2484,7 @@ void AppMenuModel::Build() {
+@@ -2479,7 +2479,7 @@ void AppMenuModel::Build() {
    sub_menus_.push_back(
        std::make_unique<SaveAndShareSubMenuModel>(this, browser_));
    int string_id = media_router::MediaRouterEnabled(browser()->GetProfile())

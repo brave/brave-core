@@ -316,7 +316,8 @@ void BraveRewardsActionView::OnTabStripModelChanged(
     const TabStripModelChange& change,
     const TabStripSelectionChange& selection) {
   if (selection.active_tab_changed()) {
-    UpdateTabHelper(selection.old_tab, selection.new_tab);
+    UpdateTabHelper(selection.old_state.active_tab(),
+                    selection.new_state.active_tab());
   }
 }
 

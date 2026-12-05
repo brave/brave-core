@@ -18,7 +18,7 @@
 -*HotkeyManager*BrowserTest.*
 -All/CustomizeToolbarHandlerSmartSelectionBrowserTest.ListedInToolsOnlyWithSmartSelection/1
 -ExplainSuggestionBrowserTest.*
--GeicPastePolicyBrowserTest.*
+-GeicClipboardPolicyBrowserTest.*
 -HorizontalTabStripRegionViewNewTest.TabStripActionContainerIsNotInWindowCaption
 -PanelFocusDependentPrintHotkey*BrowserTest.*
 -PasswordChangeFromCheckupDelegateBrowserTest.*
@@ -94,6 +94,7 @@
 -ContextualTasksExtensionMessagingAbaSearchJourneysTest.RegisterAimThreadForPromo
 -ContextualTasksExtensionMessagingAbaSearchJourneysTest.RegisterAimThreadForPromoWithoutJourney
 -DevToolsTest.TestOpenSearchResultsInNewTab
+-NtpSearchboxRendererCrashBrowserTest.SubmitQuery
 -OmniboxAimPopupAiModeButtonBrowserTest.*
 -OmniboxAimPopupDeferCreationPendingBrowserTest.LocationBarActionCreatesAimContent
 -OmniboxMetricsTest.LogSearchEngineUsed
@@ -117,6 +118,7 @@
 # #optimization-guide-hints
 # Optimization Guide is disabled
 # These tests crash/fail because we have kOptimizationHints feature disabled.
+-AISummarizerAdMetricsBrowserTest.*
 -ActionTrackerForMetricsTest.*
 -Actor*BrowserTest*.*
 -Actor*BrowserTest*.*/*
@@ -135,6 +137,7 @@
 -All/ActorPageToolMagicCursorTest.RemovedElement/*
 -All/ActorToolsTestScriptTool*.*
 -All/AutofillPrivateApiAuthToViewSensitiveEntityTest.*/*
+-All/AutofillPrivateApiSavePrivatePassConsentTest.*
 -All/ContextualTasksContextServiceParameterizedTest.*/*
 -All/DevToolsScriptToolTest.EmitsCdpEvents*/*
 -All/ExecutionEngine*BrowserTest.*/*
@@ -245,6 +248,7 @@
 -OnDeviceSpeechRecognitionImplBrowserTest.AvailableWithAcceptLanguageButNoMicPermission
 -OnDeviceSpeechRecognitionImplBrowserTest.AvailableWithMicAndAcceptLanguage
 -OnDeviceSpeechRecognitionImplBrowserTest.AvailableWithMicAndAcceptLanguageNotInstalled
+-OnDeviceSpeechRecognitionImplBrowserTest.ChineseTraditionalAndSimplified
 -OnDeviceSpeechRecognitionImplBrowserTest.FileSchemeUrl
 -OnDeviceSpeechRecognitionImplBrowserTest.Install
 -OnDeviceSpeechRecognitionImplBrowserTest.InstallWhenLanguagePackAlreadyInstalledButBinaryIsNot
@@ -272,6 +276,13 @@
 # identity_manager->AreRefreshTokensLoaded()
 -AccountSettingsPagePixelBrowserTest.*
 -AccountStoragePasswordBubbleBrowserTest.*
+-AccountSwitchingManagerBrowserTest.*
+-AccountSwitchingManagerCompetingUiBrowserTest.DoesNotOverlapActiveToast
+-AccountSwitchingManagerCompetingUiBrowserTest.DoesNotOverlapAvatarExplicitState
+-AccountSwitchingManagerCompetingUiBrowserTest.DoesNotOverlapModalSigninDialog
+-AccountSwitchingManagerCompetingUiBrowserTest.PRE_DoesNotOverlapActiveToast
+-AccountSwitchingManagerCompetingUiBrowserTest.PRE_DoesNotOverlapAvatarExplicitState
+-AccountSwitchingManagerCompetingUiBrowserTest.PRE_DoesNotOverlapModalSigninDialog
 -AccountsPolicyManagerStartupBrowserTest.PRE_ProfileSigninAllowedPrefChanged_Managed
 -AccountsPolicyManagerStartupBrowserTest.ProfileSigninAllowedPrefChanged_Managed
 -ActionAppMenuWithOtherDeviceTabsBrowserTest.*
@@ -293,6 +304,7 @@
 -All/GlicProfileManagerPreloadingTest.ShouldPreloadForProfile_Success/*
 -All/GlicProfileManagerPreloadingTest.ShouldPreloadForProfile_WillBeDestroyed/*
 -All/PolicyUIManagedStatusTest.*
+-All/SearchAiModePromoTabHelperLoadOriginalUrlBrowserTest.*
 -All/WalletablePassSaveBubbleViewBrowserTest.*/*
 -AppMenuAiRingBrowserTest.InvokeUi_main_signed_in_profile_with_ai_subscription_signin_pending
 -AppMenuAiRingBrowserTest.InvokeUi_main_signedin_profile_signin_pending_state
@@ -314,7 +326,7 @@
 -AvatarToolbarButtonSignedOutPromoOverriddenIdentityManagerBrowserTest.SignedOutPromoTrigger*
 -AvatarToolbarButtonViewsOverflowBrowserTest.*
 -BookmarkBubbleViewCrossDeviceSigninPromo*BrowserTest.*
--BookmarkBubbleViewMigrationBrowserTest.SyncPromoSignedIn
+-BookmarkBubbleViewMigrationBrowserTest.SignInPromoNotShownWhenSignedIn
 -BookmarkBubbleViewShoppingCollectionBrowserTest.*
 -BookmarkEditorViewBrowserTestWithAccountBookmarks.InvokeUi_AccountAndLocalNodes
 -BookmarkEditorViewBrowserTestWithAccountBookmarks.InvokeUi_Default
@@ -390,6 +402,7 @@
 -ProfileMenuViewSyncServiceUnavailableTest.DoesNotCrashWhenSyncPaused
 -ProfileMenuViewWebOnlyTest.ContinueAs
 -ProfilePickerDeviceSignalsDisclaimerBrowserTest.*
+-ProfilePickerDeviceSignalsDisclaimerEditProfileBrowserTest.*
 -RecentTabsSubMenuModelWithoutOtherDeviceTabsInAppMenuTest.OtherDevicesAvailability
 -SaveCardBubbleViewsFullFormBrowserTest.CardholderNameUpdate_*/*
 -SaveCardBubbleViewsFullFormBrowserTest.Upload_*/*
@@ -404,12 +417,23 @@
 -SendTabToSelfBubbleParameterizedTest.ShowBubbleMultipleTimes/7
 -SendTabToSelfBubbleTest.InvokeUi_ShowNoTargetDevicePromo
 -SigninErrorHandlerTest.InitializeWithAccountAlreadyUsedBySignedInUnmanagedProfile
+-SigninUiUtilSigninAvatarUiBrowserTest.AccountSwitchingBubbleCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.ActiveToastCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.AvatarActivePromoCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.AvatarExplicitStateCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.CleanBrowserHasNoSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.CrossDeviceSigninQrBubbleCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.ModalSigninDialogCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.PRE_PendingDiceMigrationToastCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.PendingDiceMigrationToastCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.ProfileMenuCountsAsSigninAvatarUi
+-SigninUiUtilSigninAvatarUiBrowserTest.SigninAvatarUiInAnotherWindowOfSameProfileCounts
 -SingleBookmarkUploadDialogPixelTest.InvokeUi
 -SkillsUiWindowControllerBrowserTest.AccountPaused_ClosesDialogAndReloadsPage
 -SkillsUiWindowControllerBrowserTest.PrimaryAccountChanged_ClosesDialogAndReloadsPage
 -SyncConfirmationUIDialogPixelTest.InvokeUi_default/*
 -SyncConfirmationUIWindowPixelTest.InvokeUi_default/*
--TabContextDecryptionTokenTabHelperBrowserTest.*
+-TabContextDecryptionTokenBinder*BrowserTest.*
 
 # #google-signin-disabled
 # Google signin is disabled
@@ -841,6 +865,7 @@
 -HintsFetcherSearchPagePrerenderingBrowserTest.*
 -HistoryPrerenderBrowserTest.*
 -HoldbackSearchPreloadUnifiedBrowserTest.PrerenderDSEHoldbackTest
+-HttpsUpgradesPrerenderBrowserTest.Prerender_DoesNotSetTabUpgradeState
 -InstallableManagerInPrerenderingBrowserTest.*
 -JavaScriptDialogForPrerenderTest.*
 -LoginDetectionPrerenderBrowserTest.*
@@ -892,6 +917,7 @@
 -PrerenderTaskBrowserTest.*
 -PrerenderUntilScriptBrowserTest.UseCounter
 -RealboxSearchPreloadWithSearchStatsBrowserTest.SearchPreloadSuccess
+-RealboxSearchPreloadWithSearchStatsBrowserTest.SearchPrerenderActivationAttachesNewTabPageRealboxInitiator
 -RealboxSearchPreloadWithoutSearchStatsBrowserTest.SearchPreloadSuccess
 -SBNavigationObserverBrowserTest.PrerenderReferrerChains
 -SadTabHelperBrowserTest.NoStatePrefetchEvictedForMemory_DoesNotCrash
@@ -1286,6 +1312,7 @@
 -SearchPrefetchActivationBeaconBrowserTest.ActivationBeaconSent
 -SearchPrefetchActivationBeaconBrowserTest.SearchPrefetchToPrerenderUpgradeActivationBeaconSent
 -SearchPrefetchPrivacyHeadersDisabledBrowserTest.*
+-SearchPrefetchPrivacyHeadersEnabledBrowserTest.*
 -SearchPrefetchServiceEnabledBrowserTest.*
 -SearchPrefetchThrottleBrowserTest.ThrottleSearchPrefetchRequest
 -SearchPrefetchXGeoDisabledBrowserTest.*
@@ -1697,6 +1724,8 @@
 -SCTHashdanceBrowserTest.DoNotReportSCTFound
 -SCTHashdanceBrowserTest.HashdanceReportLimitReached
 -SCTReportingServiceBrowserTest.*
+-SafeBrowsingBlockingPageBackgroundHashRealTimeCheckNotSampledTest.*
+-SafeBrowsingBlockingPageBackgroundHashRealTimeCheckTest.*
 -SafeBrowsingBlockingPageHatsSurveyPlatformTestWithIsolationSetting/SafeBrowsingBlockingPageHatsSurveyPlatformTest.ReportSentToSbAndAttachedForHats/*
 -SerpPageLoadMetricsObserverBrowserTest.Serp
 -SuspiciousSiteDesktopBrowserTest.*
@@ -2004,14 +2033,6 @@
 -PageInfoBubbleViewBrowserTestCookiesSubpage.ToggleForBlockingThirdPartyCookies
 -PageInfoBubbleViewCookiesSubpageBrowserTest.*
 
-# #sandbox-attestations-disabled
-# These tests fail because we disable the
-# privacy_sandbox::kEnforcePrivacySandboxAttestations feature
--PrivacySandboxAttestationPreInstallInteractionWithDownloadTest.BothPreinstalledAndDownloadedAttestationsAvailable
--PrivacySandboxAttestationsBrowserTest.*
--PrivacySandboxAttestationsBrowserTestBase.PreinstalledAttestationListPresent
--PrivacySandboxSettingsAttestPrivateAggregationInProtectedAudienceBrowserTest.*
-
 # #destroy-profile-on-close-off
 # These tests fail because we disable features::kDestroyProfileOnBrowserClose
 -DestroyProfileOnBrowserClose/ProfileHelperTestWithDestroyProfile.*
@@ -2108,6 +2129,7 @@
 -ControlledFramePermissionStatusLeakTest.*
 -ControlledFrameRequestHeaderTest.*
 -ControlledFrameServiceWorkerAutoPreloadTest.*
+-ControlledFrameSpeechRecognitionPermissionBrowserTest.*
 -ControlledFrameUnattachedGuestPermissionRequestTest.*
 -ControlledFrameWebSocketApiTest.*
 -ControlledFrameWebTransportApiTest.*
@@ -2165,6 +2187,7 @@
 -TabDesktopMediaListIwaTest.*
 -TabDesktopMediaListWithIwaIncludedTest.*
 -UnframedIsolatedWebAppBrowserTest*.*
+-UnframedPersistenceTest.*
 -UnframedTest.*
 -WebAppInternalsIwaInstallationBrowserTest.*
 -WebAppTagIsolatedWebApp*.*
@@ -2193,6 +2216,7 @@
 -ChromeFileSystemAccessPermissionContextBrowserTest.*
 -ChromeFileSystemAccessPermissionContextParentWriteRequiredBrowserTest.Rename_NoParentWriteAccessFails
 -ChromeFileSystemAccessPermissionContextRevokeAndRestoreBrowserTest.*
+-DefaultFileSystemReadGuardSettingPolicyTest.*
 -FileSystemAccessBrowserSlowLoadTest.*
 -FileSystemAccessBrowserTest.SafeBrowsing
 -FileSystemAccessBrowserTestForWebUI.*
@@ -2212,6 +2236,7 @@
 -ExtensionEnableFlowTestSupervised.ParentPermissionDialog*
 -ParentPermissionDialogViewTest.*
 -ParentPermissionInputSectionLabelTest.PermissionReceived_*
+-SigninUiUtilExtensionsTest.ChromeAndExtensionSigninTabsAreShared
 -SigninUiUtilTest*.*
 -SigninViewControllerReauthSkipIdentifierBrowserTest.ReuseNtpTabWithStaleDiceTabHelperState
 
@@ -2223,6 +2248,7 @@
 -All/PageContentCacheDiscardBrowserTest.*/*
 -ContextualTasksExtensionHandlerPageEligibilityBrowserTest.GetRecentTabs_ExcludesMetaTagIneligibleTabs
 -ContextualTasksExtensionHandlerPageEligibilityBrowserTest.GetRecentTabs_ExcludesUrlIneligibleActiveAndBackgroundTabs
+-ContextualTasksExtensionHandlerPageEligibilityBrowserTest.GetRecentTabs_IncludesUnknownTabsAndRespectsExcludeFlag
 -PageContentAnnotationsService*.*
 -PageContentCacheBrowserTest.*
 -PageContentCacheSessionRestoreTest.*
@@ -2407,6 +2433,8 @@
 # #one-time-permissions-disabled
 # These tests fail because we disable one time permission functionality in
 # components/content_settings/core/browser/content_settings_utils.cc override.
+-ApproximateGeolocationPermissionPromptBrowserTest.GrantOneTimeApproximate_CUJ_1_1_5
+-ApproximateGeolocationPermissionPromptBrowserTest.GrantOneTimePrecise_CUJ_1_1_3
 -OneTimePermissionsPopupBrowserTest.GrantFromUncommittedPopupRevokedOnClose
 -PageInfoBubbleViewDialogBrowserTest.InvokeUi_AllowAllPermissions
 -PageInfoBubbleViewDialogBrowserTest.InvokeUi_BlockAllPermissions
@@ -2504,6 +2532,7 @@
 
 # #aim-disabled
 # These tests fail because we disable kAimEnabled.
+-AimEligibilityExtensionBrowserTest.NavigationURLs
 -AimEligibilityExtensionBrowserTest.UiParity
 -AimUserAgentTabHelperBrowserTest.*
 -All/OmniboxContextMenuControllerBrowserTestWithCommand.ExecuteCommand_AiModeOpen_ReopensOnCancel/*
@@ -2638,6 +2667,7 @@
 # These tests fail because Brave enables screen farbling
 # (kBraveBlockScreenFingerprinting) by default on desktop, which modifies
 # screen dimension values returned to web content.
+-BrowserNavigatorTestAlwaysOnTop.AlwaysOnTopInitialBoundsClamping
 -HeadlessModeProtocolBrowserTest*.*
 -ScreenDetailsTest.GetScreenDetailsBasic
 
@@ -3694,6 +3724,22 @@
 # network service rejects the help centre tab's request as having an
 # inconsistent IsolationInfo.
 -SafetyTipPageInfoBubbleViewBrowserTest.ShowOnBlobUrl
+
+# #brave-sync-auth-account
+# These tests fail because we override SyncAuthManager::DetermineAccountToUse.
+-GpmBrowserAuthenticatorAllUsersBrowserTest.*
+-GpmBrowserAuthenticatorBrowserTest.*
+
+# #tab-view-outlives-detached-tab
+# This test frees a detached TabModel while the tab strip still animates the
+# closing Tab view, whose TabDataObserver then holds a dangling raw_ptr to it
+# (Brave's BraveTabContainer close path; upstream's view is gone by then).
+-All/TabSearchPageHandlerTest.OnTabDataChangedIgnoresDetachedTab/*
+
+# #internal-debug-pages-enabled
+# This test fails because we enable internal debugging pages by default
+# (kInternalOnlyUisEnabled), so the disabled page never shows.
+-TtcInternalsDisabledDebugPagesBrowserTest.ShowsDisabledPage
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.

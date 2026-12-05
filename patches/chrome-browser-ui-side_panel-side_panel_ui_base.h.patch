@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/side_panel/side_panel_ui_base.h b/chrome/browser/ui/side_panel/side_panel_ui_base.h
-index 49ed68b03c18e16be49a1195607021528c8bf895..594edc0dbf1f1e379fa5f00062301ae04ba27a72 100644
+index b42549c94ea8ea5ac0fe15cf72995be0751cbecb..048963bf679c86e5744beb369b1ede4d72855d8b 100644
 --- a/chrome/browser/ui/side_panel/side_panel_ui_base.h
 +++ b/chrome/browser/ui/side_panel/side_panel_ui_base.h
-@@ -166,6 +166,7 @@ class SidePanelUIBase : public SidePanelUI {
+@@ -167,6 +167,7 @@ class SidePanelUIBase : public SidePanelUI {
    SidePanelEntryWaiter* waiter() const;
  
   private:

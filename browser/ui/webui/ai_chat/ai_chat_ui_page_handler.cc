@@ -615,10 +615,9 @@ void AIChatUIPageHandler::OnTabStripModelChanged(
   chat_context_observer_.reset();
   active_chat_tab_helper_ = nullptr;
 
-  auto* new_contents = selection.new_contents.get();
-  if (new_contents) {
-    auto* active_chat_tab_helper = ai_chat::AIChatTabHelper::From(
-        tabs::TabInterface::MaybeGetFromContents(new_contents));
+  if (tabs::TabInterface* const new_tab = selection.new_state.active_tab()) {
+    content::WebContents* const new_contents = new_tab->GetContents();
+    auto* active_chat_tab_helper = ai_chat::AIChatTabHelper::From(new_tab);
     if (active_chat_tab_helper) {
       active_chat_tab_helper_ = active_chat_tab_helper;
       associated_content_delegate_observation_.Observe(

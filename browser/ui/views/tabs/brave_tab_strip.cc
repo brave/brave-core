@@ -55,6 +55,7 @@
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/views/layout/flex_layout.h"
+#include "ui/views/view_hierarchy_changed_details.h"
 #include "ui/views/view_utils.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)

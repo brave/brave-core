@@ -30,6 +30,7 @@ import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ui.extensions.ExtensionActionPopupContents;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetContent;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
+import org.chromium.components.browser_ui.bottomsheet.BottomSheetController.ShowContentResult;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetType;
 import org.chromium.components.embedder_support.view.ContentView;
 import org.chromium.components.thinwebview.ThinWebView;
@@ -399,7 +400,13 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
         public void onLoaded() {
             mLoaded = true;
             updateZoom();
-            mBottomSheetController.requestShowContent(BraveExtensionPopupSheet.this, true);
+            if (mBottomSheetController.requestShowContentWithResult(
+                            BraveExtensionPopupSheet.this, /* animate= */ true)
+                    != ShowContentResult.SHOWN) {
+                // Don't let a queued popup show later against a stale page.
+                hide(/* animate= */ false);
+                return;
+            }
             mContentView.requestFocus();
         }
 

@@ -29,6 +29,13 @@ export class BraveVPNBrowserProxyImpl implements BraveVPNBrowserProxy {
     chrome.send('setShowInSystemTray', [value])
   }
 
+  static setInstance(obj: BraveVPNBrowserProxy) {
+
+    instance = obj
+
+  }
+
+
   static getInstance(): BraveVPNBrowserProxy {
     return instance || (instance = new BraveVPNBrowserProxyImpl())
   }

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/side_panel/side_panel.h b/chrome/browser/ui/views/side_panel/side_panel.h
-index e491e24c75c1b8c9c9c4433fb3f7bbbe29f91614..38800eb9ec68bfff5b3036b2e8c45f6f6cfa373f 100644
+index 1b4dee8d28df686940e5da55c8bf25222e1f440e..0eeb2bdf865300b7585b144191896e4149be6622 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel.h
 +++ b/chrome/browser/ui/views/side_panel/side_panel.h
-@@ -130,6 +130,8 @@ class SidePanel : public views::AccessiblePaneView,
+@@ -155,6 +155,8 @@ class SidePanel : public views::AccessiblePaneView,
    void SetClipToVisibleArea(
        const std::optional<gfx::Rect>& clip_to_visible_area);
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/side_panel/side_panel_entry_id.h b/chrome/browser/ui/side_panel/side_panel_entry_id.h
-index 3e9dc27c0b3e393ecef67e31ce2f5a73e1cccab7..abc95e5994a754868f6ca5962e6d7621b8cbc356 100644
+index 6935af471e33e5faaae5118faaa5c3318521c53a..7caabd85e9a5c5a1a590177a33bdb0459b97234e 100644
 --- a/chrome/browser/ui/side_panel/side_panel_entry_id.h
 +++ b/chrome/browser/ui/side_panel/side_panel_entry_id.h
-@@ -30,6 +30,7 @@
+@@ -34,6 +34,7 @@
    V(kSideSearch, kActionSidePanelShowSideSearch, "SideSearch")                \
    V(kLens, kActionSidePanelShowLens, "Lens")                                  \
    V(kAssistant, kActionSidePanelShowAssistant, "Assistant")                   \

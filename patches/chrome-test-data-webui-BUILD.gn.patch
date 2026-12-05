@@ -1,5 +1,5 @@
 diff --git a/chrome/test/data/webui/BUILD.gn b/chrome/test/data/webui/BUILD.gn
-index c9baeabcdf2d21547738d43e2f5a7c4761379421..bb84cf780a14f08da52f6db752a0f9d046554471 100644
+index ce7f8acc7f995e4ebc724d5eeeb391742cead52f..196b2d10b3028c5e6542ce8538c310fa6f17aa6d 100644
 --- a/chrome/test/data/webui/BUILD.gn
 +++ b/chrome/test/data/webui/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index c9baeabcdf2d21547738d43e2f5a7c4761379421..bb84cf780a14f08da52f6db752a0f9d0
  import("//build/config/ui.gni")
  import("//chrome/common/features.gni")
  import("//chrome/test/include_js_tests.gni")
-@@ -1156,6 +1157,8 @@ generate_grd("build_grd") {
+@@ -1166,6 +1167,8 @@ generate_grd("build_grd") {
  
    manifest_files =
        filter_include(get_target_outputs(":build_ts"), [ "*_manifest.json" ])
@@ -18,4 +18,4 @@ index c9baeabcdf2d21547738d43e2f5a7c4761379421..bb84cf780a14f08da52f6db752a0f9d0
 +  grdp_files += brave_webui_test_grdp_files
  }
  
- if (!is_android) {
+ # Used by cr_components_browsertest.cc (including Desktop Android) and

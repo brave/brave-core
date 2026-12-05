@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip.cc b/chrome/browser/ui/views/tabs/tab_strip.cc
-index 5b5a47cf5fccb9d721d72f4d8d9f09e06dd3dd62..0570af46a22cb15b7102c0bd6930755be029d258 100644
+index 88648766bf7bf92e293ca0aa9be68d3752032e64..5bfcb63b2e1bf37cde0427cf504868404c2045b7 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip.cc
 +++ b/chrome/browser/ui/views/tabs/tab_strip.cc
 @@ -123,9 +123,9 @@ ui::mojom::DragEventSource EventSourceFromEvent(const ui::LocatedEvent& event) {
@@ -34,7 +34,7 @@ index 5b5a47cf5fccb9d721d72f4d8d9f09e06dd3dd62..0570af46a22cb15b7102c0bd6930755b
      CHECK(!views.empty()) << "The views vector must not be empty.";
  
      std::vector<gfx::Rect> bounds;
-@@ -1009,6 +1013,14 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
+@@ -1008,6 +1012,14 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
          continue;
        }
  
@@ -49,7 +49,7 @@ index 5b5a47cf5fccb9d721d72f4d8d9f09e06dd3dd62..0570af46a22cb15b7102c0bd6930755b
        // If there's a group header here, and we're dragging a group, we might
        // end up on either side of that header. Check both cases to find the
        // best option.
-@@ -1178,7 +1190,7 @@ END_METADATA
+@@ -1177,7 +1189,7 @@ END_METADATA
  
  TabStrip::TabStrip(
      std::unique_ptr<TabStripController> controller,
@@ -58,7 +58,7 @@ index 5b5a47cf5fccb9d721d72f4d8d9f09e06dd3dd62..0570af46a22cb15b7102c0bd6930755b
      : controller_(std::move(controller)),
        hover_card_controller_(std::move(hover_card_controller)),
        drag_context_(*AddChildView(std::make_unique<TabDragContextImpl>(this))),
-@@ -1334,7 +1346,7 @@ void TabStrip::AddTabsAt(const std::vector<AddTabData>& tabs_data) {
+@@ -1333,7 +1345,7 @@ void TabStrip::AddTabsAt(const std::vector<AddTabData>& tabs_data) {
      CHECK(IsValidModelIndex(tab_data.index))
          << "Attempted to add a tab with an invalid model index.";
      TabContainer::TabInsertionParams param(
@@ -67,7 +67,7 @@ index 5b5a47cf5fccb9d721d72f4d8d9f09e06dd3dd62..0570af46a22cb15b7102c0bd6930755b
          tab_data.is_pinned ? TabPinned::kPinned : TabPinned::kUnpinned);
      tabs_params.push_back(std::move(param));
    }
-@@ -1599,7 +1611,7 @@ void TabStrip::SetSelection(const ui::ListSelectionModel& new_selection) {
+@@ -1622,7 +1634,7 @@ void TabStrip::SetSelection(const ui::ListSelectionModel& new_selection) {
        const tab_groups::TabGroupId new_group = selected_tab->group().value();
        // If the tab that is about to be selected is in a collapsed group,
        // automatically expand the group.

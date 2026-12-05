@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/file_system_access/chrome_file_system_access_permission_context_browsertest.cc b/chrome/browser/file_system_access/chrome_file_system_access_permission_context_browsertest.cc
+index 4c6ead7c60a056664111e3f447528e7205f0d80d..8f53238b8323e0b5c6e68a429f96ea437cd298e1 100644
+--- a/chrome/browser/file_system_access/chrome_file_system_access_permission_context_browsertest.cc
++++ b/chrome/browser/file_system_access/chrome_file_system_access_permission_context_browsertest.cc
+@@ -309,9 +309,7 @@ class ChromeFileSystemAccessPermissionContextBrowserTest
+   ChromeFileSystemAccessPermissionContextBrowserTest() {
+     scoped_feature_list_.InitWithFeatures(
+         {features::kFileSystemAccessPersistentPermissions,
+-         features::kFileSystemAccessMoveWithOverwrite,
+-         // Exposes `move()` on directory handles.
+-         blink::features::kFileSystemAccessAPIExperimental},
++         features::kFileSystemAccessMoveWithOverwrite,},
+         {});
+   }
+   ~ChromeFileSystemAccessPermissionContextBrowserTest() override = default;

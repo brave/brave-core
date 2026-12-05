@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resources/settings/router.ts
-index 6694608bcf3d10a92dc4444097507e3c5e3da7f9..5005e4997ebabbaaa0fc2da9d8781c876af775d4 100644
+index 0426447c12929c4cb3e486739c0953691cbd19ee..0bfd19d7b08a2b1d70da339c541d3365a4a7bd6d 100644
 --- a/chrome/browser/resources/settings/router.ts
 +++ b/chrome/browser/resources/settings/router.ts
-@@ -132,6 +132,7 @@ export interface SettingsRoutes {
+@@ -130,6 +130,7 @@ export interface SettingsRoutes {
    IMPORT_DATA: Route;
    SIGN_OUT: Route;
    // </if>

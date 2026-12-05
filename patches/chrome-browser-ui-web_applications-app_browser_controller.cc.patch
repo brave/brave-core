@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/web_applications/app_browser_controller.cc b/chrome/browser/ui/web_applications/app_browser_controller.cc
-index 5a3ee4ec391f5990555c7a885d5573f2bd651b17..08fcd2858c015d03165afa500082b1f8a3ec7da2 100644
+index 7d78210352942b37e59bc66d425fb2dd610451be..6f8f5f03332b92f8510fb0b4bb21a98371674c54 100644
 --- a/chrome/browser/ui/web_applications/app_browser_controller.cc
 +++ b/chrome/browser/ui/web_applications/app_browser_controller.cc
 @@ -267,6 +267,7 @@ AppBrowserController::FindTopLevelBrowsingContextForWebApp(

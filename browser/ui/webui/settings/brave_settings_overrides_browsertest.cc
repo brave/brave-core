@@ -50,6 +50,10 @@ IN_PROC_BROWSER_TEST_F(BraveSettingsOverridesWebUITest, PrivacyPage) {
   RunTest("settings/privacy_page_test.js", "runMochaSuite('BravePrivacyPage')");
 }
 
+IN_PROC_BROWSER_TEST_F(BraveSettingsOverridesWebUITest, SiteDetails) {
+  RunTest("settings/site_details_test.js", "runMochaSuite('BraveSiteDetails')");
+}
+
 IN_PROC_BROWSER_TEST_F(BraveSettingsOverridesWebUITest,
                        ClearBrowsingDataOnExitPage) {
   RunTest("settings/clear_browsing_data_dialog_test.js",

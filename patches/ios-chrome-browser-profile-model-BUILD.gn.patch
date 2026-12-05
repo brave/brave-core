@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/profile/model/BUILD.gn b/ios/chrome/browser/profile/model/BUILD.gn
-index 414534f266852843f3ac570ccd339c0d0f443a3f..084218c67ddf65a0da4d2f14a42eacd7d548b0f7 100644
+index d478a8526e9eafa99af63e632152595a0915ed3f..6caf8e869dda1763b876411706be4784dcc6b274 100644
 --- a/ios/chrome/browser/profile/model/BUILD.gn
 +++ b/ios/chrome/browser/profile/model/BUILD.gn
-@@ -285,6 +285,7 @@ source_set("keyed_service_factories") {
+@@ -284,6 +284,7 @@ source_set("keyed_service_factories") {
      "//ios/public/provider/chrome/browser/cobalt:cobalt_api",
      "//ios/web/common:features",
    ]

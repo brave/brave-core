@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/page_content_annotations/BUILD.gn b/chrome/browser/page_content_annotations/BUILD.gn
-index d0cff9b33fc99ea101fbf4c6d153aa746f78e60c..f12720a0bc4dd04e679f7d6157645737a43411c5 100644
+index 412c1a8be8243ba63753776a84c966da9e61a0fe..d23232e69deba4af4c7c3a8d94ab27c4e776e550 100644
 --- a/chrome/browser/page_content_annotations/BUILD.gn
 +++ b/chrome/browser/page_content_annotations/BUILD.gn
 @@ -2,6 +2,7 @@

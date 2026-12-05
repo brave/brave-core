@@ -603,6 +603,8 @@ class TestFilters:
 
     # Test names shorter than this are too common to follow into new suites.
     _COPIED_MIN = 12
+    # Nor are names this many suites already define (`InvokeUi_default`).
+    _COPIED_MAX_SHARED = 5
     # `class Derived [final] : public [ns::]Base`, which can wrap before `:`.
     _SUBCLASS = re.compile(
         r'\bclass\s+(\w+)(?:\s+final)?\s*:\s*public\s+(?:\w+::)*(\w+)'
@@ -702,7 +704,12 @@ class TestFilters:
             now = {d for _, d in new[entry.test]}
             if was == {True} and False in now:
                 found.append('DISABLED_ dropped upstream')
-        if '*' not in entry.test and len(entry.test) >= self._COPIED_MIN:
+        if (
+            '*' not in entry.test
+            and len(entry.test) >= self._COPIED_MIN
+            and sum(entry.test in names for names in self._old.suites.values())
+            < self._COPIED_MAX_SHARED
+        ):
             binary = self._binary_kind(entry)
             copies = sorted(
                 suite

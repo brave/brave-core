@@ -1,5 +1,5 @@
 diff --git a/ui/views/bubble/bubble_dialog_delegate_view.h b/ui/views/bubble/bubble_dialog_delegate_view.h
-index d1aab66ebaece69b02b1835ee326bd72998d64ef..47038be2aae2f23ec8da4a11a8933266ac7e6406 100644
+index f3949ad61b8303f157806b63e5cdf5c77041919c..99368955f46f5bfa9f796d38cffb33b39759b975 100644
 --- a/ui/views/bubble/bubble_dialog_delegate_view.h
 +++ b/ui/views/bubble/bubble_dialog_delegate_view.h
 @@ -46,6 +46,20 @@
@@ -32,7 +32,7 @@ index d1aab66ebaece69b02b1835ee326bd72998d64ef..47038be2aae2f23ec8da4a11a8933266
  class TestBubbleView;
  class ToolbarActionHoverCardBubbleView;
  class ScreenshotSurfaceTestDialog;
-@@ -906,6 +920,15 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
+@@ -907,6 +921,15 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
    gfx::Size GetMaximumSize() const final;
  
   private:
@@ -48,7 +48,7 @@ index d1aab66ebaece69b02b1835ee326bd72998d64ef..47038be2aae2f23ec8da4a11a8933266
    FRIEND_TEST_ALL_PREFIXES(BubbleDelegateTest, CreateDelegate);
    FRIEND_TEST_ALL_PREFIXES(BubbleDelegateTest, NonClientHitTest);
  
-@@ -944,7 +967,7 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
+@@ -945,7 +968,7 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
    friend class ::RemoveSuggestionBubbleDialogDelegateView;
    friend class ::StoragePressureBubbleView;
    friend class ::TabGroupEditorBubbleView;

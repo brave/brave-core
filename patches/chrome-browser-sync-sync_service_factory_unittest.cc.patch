@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sync/sync_service_factory_unittest.cc b/chrome/browser/sync/sync_service_factory_unittest.cc
-index 99fb50e9f3c48585fa69db812bbd349c87408414..9a2a983d15340c74969836d085568ff9ff5022f7 100644
+index d7ebcd2253b96d726eb85dc1e00bf1346a2f89bd..ccad52e85780dda2f16a54bbfca5b6a81e75a6f3 100644
 --- a/chrome/browser/sync/sync_service_factory_unittest.cc
 +++ b/chrome/browser/sync/sync_service_factory_unittest.cc
 @@ -119,7 +119,7 @@ class SyncServiceFactoryTest : public testing::Test {

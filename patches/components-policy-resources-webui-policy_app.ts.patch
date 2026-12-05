@@ -1,5 +1,5 @@
 diff --git a/components/policy/resources/webui/policy_app.ts b/components/policy/resources/webui/policy_app.ts
-index 3da453ab477ae6cc3658265fa0ae16e893bc73e9..47628081eb955994fc239e8bfdce9d275dd052e0 100644
+index 8df837c1193aa78b38f6442a1587fae8a2b27884..34246299a77ca0acd2503c9c74d30326f6c5e652 100644
 --- a/components/policy/resources/webui/policy_app.ts
 +++ b/components/policy/resources/webui/policy_app.ts
 @@ -257,7 +257,7 @@ export class PolicyAppElement extends CrLitElement {

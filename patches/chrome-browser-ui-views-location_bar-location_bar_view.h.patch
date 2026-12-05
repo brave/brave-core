@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index ed670840a80e133a218ed12f8172de093c38891b..49d006e636bfac4dbe482c714fdc164f82c54b30 100644
+index 86e74af6f266f4230d20e38b3d4c9a12021bc9e0..342b9f08ac66e32c9c16cd2721bdc2ab476052e9 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -133,11 +133,11 @@ class LocationBarView
+@@ -129,11 +129,11 @@ class LocationBarView
    ~LocationBarView() override;
  
    // Returns the location bar border radius in DIPs.
@@ -16,7 +16,7 @@ index ed670840a80e133a218ed12f8172de093c38891b..49d006e636bfac4dbe482c714fdc164f
  
    bool in_popup_state_transition() const override;
  
-@@ -279,7 +279,7 @@ class LocationBarView
+@@ -275,7 +275,7 @@ class LocationBarView
  
    void OnOmniboxFocused();
    void OpenOmniboxPopup(bool query_zps = true);
@@ -25,7 +25,7 @@ index ed670840a80e133a218ed12f8172de093c38891b..49d006e636bfac4dbe482c714fdc164f
    // Returns true if Full WebUI Omnibox is enabled and ready to handle focus.
    bool IsFullWebUiOmniboxReady() const;
    // Returns whether the toolbar containing this location bar is visible.
-@@ -329,7 +329,12 @@ class LocationBarView
+@@ -325,7 +325,12 @@ class LocationBarView
  
    OmniboxPopupUI* GetOmniboxPopupUI();
  
@@ -38,7 +38,7 @@ index ed670840a80e133a218ed12f8172de093c38891b..49d006e636bfac4dbe482c714fdc164f
    FRIEND_TEST_ALL_PREFIXES(SecurityIndicatorTest, CheckIndicatorText);
    FRIEND_TEST_ALL_PREFIXES(TouchLocationBarViewBrowserTest,
                             OmniboxViewViewsSize);
-@@ -352,7 +357,7 @@ class LocationBarView
+@@ -348,7 +353,7 @@ class LocationBarView
    int GetMinimumLeadingWidth() const;
  
    // Returns the amount of space required to the right of the omnibox text.
@@ -47,7 +47,7 @@ index ed670840a80e133a218ed12f8172de093c38891b..49d006e636bfac4dbe482c714fdc164f
  
    // The LocationBarView bounds, without the ends which have a border radius.
    // E.g., if the LocationBarView was 50dip long, and the border radius was 2,
-@@ -360,7 +365,7 @@ class LocationBarView
+@@ -356,7 +361,7 @@ class LocationBarView
    gfx::Rect GetLocalBoundsWithoutEndcaps() const;
  
    // Updates the background on a theme change, or dropdown state change.
@@ -56,7 +56,7 @@ index ed670840a80e133a218ed12f8172de093c38891b..49d006e636bfac4dbe482c714fdc164f
  
    // Updates the visibility state of the content setting icons to reflect what
    // is blocked or actively in use on the current page. Returns true if the
-@@ -500,7 +505,7 @@ class LocationBarView
+@@ -496,7 +501,7 @@ class LocationBarView
    void AnimationCanceled(const gfx::Animation* animation) override;
    void OnChildViewRemoved(View* observed_view, View* child) override;
  

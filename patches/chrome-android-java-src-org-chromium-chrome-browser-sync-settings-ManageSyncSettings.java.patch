@@ -1,9 +1,9 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
-index cd3db2fc4409d91fdddd4892e1016435e11c4531..4993cb24ef29a60f8e802e7a3297e1e0ef9dcb51 100644
+index 60d82a34243f294aed0a41800c2f33db4988b936..61a2278212be67c2880f1182107910c57fc5533e 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
-@@ -209,10 +209,10 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
-     private boolean mShouldUpdatePrefs;
+@@ -201,10 +201,10 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+     private SyncService mSyncService;
  
      /** Maps {@link UserSelectableType} to the corresponding preference. */
 -    private SparseArray<ChromeSwitchPreference> mSyncTypeSwitchPreferencesMap = new SparseArray<>();
@@ -16,7 +16,7 @@ index cd3db2fc4409d91fdddd4892e1016435e11c4531..4993cb24ef29a60f8e802e7a3297e1e0
      private @Nullable SignoutButtonPreference mSignOutPreference;
  
      private final SettableMonotonicObservableSupplier<String> mPageTitle =
-@@ -321,6 +321,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+@@ -313,6 +313,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
  
      @Override
      public boolean onPreferenceChange(Preference preference, Object newValue) {
@@ -24,7 +24,7 @@ index cd3db2fc4409d91fdddd4892e1016435e11c4531..4993cb24ef29a60f8e802e7a3297e1e0
          if (mSyncService.isUsingExplicitPassphrase()
                  && preference
                          .getKey()
-@@ -399,6 +400,9 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+@@ -391,6 +392,9 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
      }
  
      private void setupCentralAccountCardPreference(Profile profile) {
@@ -34,7 +34,7 @@ index cd3db2fc4409d91fdddd4892e1016435e11c4531..4993cb24ef29a60f8e802e7a3297e1e0
          CentralAccountCardPreference centralAccountCardPreference =
                  findPreference(PREF_CENTRAL_ACCOUNT_CARD_PREFERENCE);
          IdentityManager identityManager = getIdentityManager(profile);
-@@ -610,7 +614,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+@@ -602,7 +606,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
       * this state.
       */
      private void updateSyncPreferences() {
@@ -43,7 +43,7 @@ index cd3db2fc4409d91fdddd4892e1016435e11c4531..4993cb24ef29a60f8e802e7a3297e1e0
          // May happen if account is removed from the device while this screen is shown.
          if (primaryAccount == null) {
              finishCurrentSettings();
-@@ -1050,6 +1054,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+@@ -1015,6 +1019,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
  
      /** Whether there is no primary account, leaving this page with nothing to describe. */
      private boolean isSignedOut() {

@@ -1,5 +1,5 @@
 diff --git a/ios/web/web_state/web_state_impl.h b/ios/web/web_state/web_state_impl.h
-index 3181ad9ed9092f9085b8e22e4d18405b700f9ca9..38b1e7c599b0525cec033e739621b2d5a2a79af6 100644
+index 2600fa55441e6a19cc4e3ec5a4e7321d5be74c70..ab804b018ebca8346d3beb0b920f64eb881b6fd2 100644
 --- a/ios/web/web_state/web_state_impl.h
 +++ b/ios/web/web_state/web_state_impl.h
 @@ -32,6 +32,10 @@

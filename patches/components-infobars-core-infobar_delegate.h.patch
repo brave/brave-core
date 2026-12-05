@@ -1,5 +1,5 @@
 diff --git a/components/infobars/core/infobar_delegate.h b/components/infobars/core/infobar_delegate.h
-index e932f20ff035edf1fdd51bf40f0c1070c6022774..5b1065ef15d2ea1d752177e9d90a9c61d3ae2f27 100644
+index 3ee75e37fad79f95db764183740fe9d9ed3fec7c..d7700aedf29a7c8d1986e3e7553a90d2afbfde28 100644
 --- a/components/infobars/core/infobar_delegate.h
 +++ b/components/infobars/core/infobar_delegate.h
 @@ -219,6 +219,19 @@ class InfoBarDelegate {

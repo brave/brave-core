@@ -17,4 +17,7 @@ specific_include_rules = {
  "content_agent_tool_provider\\.cc": [
     "+components/actor/core/task_source_info.h",
  ],
+ "content_agent_tool_base_test\\.cc": [
+    "+components/actor/core/actor_surface_handle.h",
+ ],
 }

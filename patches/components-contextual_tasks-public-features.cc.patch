@@ -1,8 +1,8 @@
 diff --git a/components/contextual_tasks/public/features.cc b/components/contextual_tasks/public/features.cc
-index a4c48723cecdb4c7f3c907106cb9bde805dcaf5d..0302b428bfe4ddd6c3d11925cae6445f6a925041 100644
+index 7403e97a56c852232dc7dcbfd016ef651f756ac9..c1c8aef7fd3d42a994674ff70ccfc331604edc73 100644
 --- a/components/contextual_tasks/public/features.cc
 +++ b/components/contextual_tasks/public/features.cc
-@@ -36,7 +36,7 @@ std::optional<bool> g_sticky_conversation_enabled_override;
+@@ -88,7 +88,7 @@ std::optional<bool> g_sticky_conversation_enabled_override;
  namespace contextual_tasks {
  
  // Enables the contextual tasks side panel while browsing.
@@ -11,7 +11,7 @@ index a4c48723cecdb4c7f3c907106cb9bde805dcaf5d..0302b428bfe4ddd6c3d11925cae6445f
  BASE_FEATURE(kContextualTasksPrivateApiNoAnimation,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -360,7 +360,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
+@@ -412,7 +412,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables prefetching of cookies for contextual tasks.

@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java
-index 01fc23887db77be9a7e5a6b14c6fde95ae196842..a0cbcfaa594d564cefcc54f3dc30ad6df7bab800 100644
+index 736cf1d86202bfe737d9cb2a0bb49b750abbb0b0..48a4c82e9f5a9f80124e6963b811f7c441955ada 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java
-@@ -182,7 +182,7 @@ public class TabContextMenuCoordinator extends TabStripReorderingHelper<AnchorIn
+@@ -184,7 +184,7 @@ public class TabContextMenuCoordinator extends TabStripReorderingHelper<AnchorIn
      private final @Nullable Runnable mOnMenuDismissedCallback;
      private @Nullable ExtensionTabContextMenuBridge mExtensionTabContextMenuBridge;
  
@@ -11,7 +11,7 @@ index 01fc23887db77be9a7e5a6b14c6fde95ae196842..a0cbcfaa594d564cefcc54f3dc30ad6d
              Supplier<TabModel> tabModelSupplier,
              @Nullable TabGroupListBottomSheetCoordinator tabGroupListBottomSheetCoordinator,
              TabGroupCreationCallback tabGroupCreationCallback,
-@@ -288,7 +288,7 @@ public class TabContextMenuCoordinator extends TabStripReorderingHelper<AnchorIn
+@@ -290,7 +290,7 @@ public class TabContextMenuCoordinator extends TabStripReorderingHelper<AnchorIn
          CollaborationService collaborationService =
                  CollaborationServiceFactory.getForProfile(profile);
  

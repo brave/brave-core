@@ -149,7 +149,7 @@ are declared in tools/grit/grit_args.gni.
         </if>
       <if expr="not use_titlecase">
         </if>
-      <if expr="not is_android or enable_extensions_core">
+      <if expr="not is_android or enable_extensions_core or enable_webui_bookmarks">
         <if expr="is_macosx">
           </if>
         <if expr="not is_macosx">
@@ -214,6 +214,13 @@ are declared in tools/grit/grit_args.gni.
         </message>
         <if expr="is_win or is_macosx or is_linux">
           </if>
+        <if expr="not use_titlecase">
+          </if>
+        <if expr="use_titlecase">
+          </if>
+      </if>
+
+      <if expr="not is_android or enable_webui_bookmarks">
         <if expr="not use_titlecase">
           </if>
         <if expr="use_titlecase">
@@ -617,6 +624,9 @@ are declared in tools/grit/grit_args.gni.
         </if>
       <if expr="not use_titlecase">
         </if>
+      <if expr="not is_android">
+        </if>
+
       <if expr="use_titlecase">
         </if>
       <if expr="not use_titlecase">

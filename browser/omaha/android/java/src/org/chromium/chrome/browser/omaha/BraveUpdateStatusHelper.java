@@ -26,7 +26,7 @@ public class BraveUpdateStatusHelper {
                     // Matches the patched VersionNumberGetter.getCurrentlyUsedVersion(). The
                     // "0.0.0." prefix is needed as VersionNumber only parses a.b.c.d.
                     OmahaPrefUtils.getSharedPreferences()
-                            .edit()
+                            .getEditor()
                             .putString(OmahaPrefUtils.PREF_LATEST_VERSION, "0.0.0." + versionCode)
                             .putString(OmahaPrefUtils.PREF_MARKET_URL, marketUrl)
                             .apply();
@@ -38,7 +38,7 @@ public class BraveUpdateStatusHelper {
                 TaskTraits.BEST_EFFORT_MAY_BLOCK,
                 () ->
                         OmahaPrefUtils.getSharedPreferences()
-                                .edit()
+                                .getEditor()
                                 .remove(OmahaPrefUtils.PREF_LATEST_VERSION)
                                 .apply());
     }

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/side_panel/BUILD.gn b/chrome/browser/ui/views/side_panel/BUILD.gn
-index 474f5a179c49f47c3cfd6196aa436b27d6ca2446..69ecd65bc523d13537149d774eff2584938150d2 100644
+index b722cad877cb103a1639bea38ccfa1f86d79b8e3..7d727ddcd6fcb7d8e104cc04ee7c172ce379949d 100644
 --- a/chrome/browser/ui/views/side_panel/BUILD.gn
 +++ b/chrome/browser/ui/views/side_panel/BUILD.gn
 @@ -2,6 +2,8 @@
@@ -11,7 +11,7 @@ index 474f5a179c49f47c3cfd6196aa436b27d6ca2446..69ecd65bc523d13537149d774eff2584
  assert(is_win || is_mac || is_linux || is_chromeos)
  
  import("//chrome/common/features.gni")
-@@ -90,6 +92,7 @@ source_set("side_panel") {
+@@ -92,6 +94,7 @@ source_set("side_panel") {
      "//ui/webui/resources/cr_components/history:mojo_bindings",
      "//url",
    ]
@@ -19,7 +19,7 @@ index 474f5a179c49f47c3cfd6196aa436b27d6ca2446..69ecd65bc523d13537149d774eff2584
    deps = [
      "//base:i18n",
      "//chrome/app:generated_resources",
-@@ -176,6 +179,7 @@ source_set("side_panel") {
+@@ -179,6 +182,7 @@ source_set("side_panel") {
      "//ui/gfx/geometry:geometry_skia",
      "//ui/webui",
    ]

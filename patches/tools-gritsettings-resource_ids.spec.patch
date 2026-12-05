@@ -1,5 +1,5 @@
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
-index babc605a472a3c141af803d0d23dd67e1a35a7e2..8dcff6e4e5bcfa931f25fcdcaeccdf67474229ed 100644
+index b6a4eb215e9c8c606073f64562f9a28971484b63..d08ad33f8c0884e25215b6cf556514b85d5d4d76 100644
 --- a/tools/gritsettings/resource_ids.spec
 +++ b/tools/gritsettings/resource_ids.spec
 @@ -38,6 +38,12 @@
@@ -15,7 +15,7 @@ index babc605a472a3c141af803d0d23dd67e1a35a7e2..8dcff6e4e5bcfa931f25fcdcaeccdf67
    "chrome/app/google_chrome_strings.grd": {
      "messages": [800],
    },
-@@ -498,7 +504,7 @@
+@@ -491,7 +497,7 @@
      "includes": [3900],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/extensions/resources.grd": {
@@ -24,7 +24,7 @@ index babc605a472a3c141af803d0d23dd67e1a35a7e2..8dcff6e4e5bcfa931f25fcdcaeccdf67
      "includes": [3920],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/extensions_zero_state_promo/resources.grd": {
-@@ -542,7 +548,7 @@
+@@ -539,7 +545,7 @@
      "includes": [4035],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/history/resources.grd": {
@@ -33,16 +33,16 @@ index babc605a472a3c141af803d0d23dd67e1a35a7e2..8dcff6e4e5bcfa931f25fcdcaeccdf67
      "includes": [4040],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/indigo/resources.grd": {
-@@ -750,7 +756,7 @@
+@@ -747,7 +753,7 @@
      "includes": [4730],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/settings/resources.grd": {
--    "META": {"sizes": {"includes": [800],}},
-+    "META": {"sizes": {"includes": [1060],}},
+-    "META": {"sizes": {"includes": [900],}},
++    "META": {"sizes": {"includes": [1160],}},
      "includes": [4740],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/settings_shared/resources.grd": {
-@@ -1241,6 +1247,12 @@
+@@ -1247,6 +1253,12 @@
      "META": {"join": 2},
      "messages": [7020],
    },
@@ -55,7 +55,7 @@ index babc605a472a3c141af803d0d23dd67e1a35a7e2..8dcff6e4e5bcfa931f25fcdcaeccdf67
    "components/components_google_chrome_strings.grd": {
      "messages": [7020],
    },
-@@ -1777,11 +1789,11 @@
+@@ -1783,11 +1795,11 @@
      "includes": [9980],
    },
    "<(SHARED_INTERMEDIATE_DIR)/ui/webui/resources/webui_code_cache_resources.grd": {

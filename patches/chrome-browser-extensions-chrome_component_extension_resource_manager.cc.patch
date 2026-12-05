@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/chrome_component_extension_resource_manager.cc b/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
-index 2f5f748741ce0c0359f7a2197325e42456ea3f3c..07a1f99767511c75011b1f42adc3597b3e8d7db4 100644
+index a36a1a078abfba68e9671e05a5ddfb974aad7b6d..c0565a51b92645623f4a1b2c656f9fed11bf1c93 100644
 --- a/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
 +++ b/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
-@@ -108,6 +108,8 @@ class ChromeComponentExtensionResourceManager::Data {
+@@ -111,6 +111,8 @@ class ChromeComponentExtensionResourceManager::Data {
  };
  
  ChromeComponentExtensionResourceManager::Data::Data() {
@@ -11,7 +11,7 @@ index 2f5f748741ce0c0359f7a2197325e42456ea3f3c..07a1f99767511c75011b1f42adc3597b
    static const webui::ResourcePath kExtraComponentExtensionResources[] = {
  #if BUILDFLAG(IS_CHROMEOS)
      {"web_store/webstore_icon_128.png", IDR_WEBSTORE_APP_ICON_128},
-@@ -122,9 +124,12 @@ ChromeComponentExtensionResourceManager::Data::Data() {
+@@ -125,9 +127,12 @@ ChromeComponentExtensionResourceManager::Data::Data() {
      {"chrome_app/chrome_app_icon_192.png", IDR_CHROME_APP_ICON_192},
  #endif  // BUILDFLAG(IS_CHROMEOS)
    };
@@ -24,7 +24,7 @@ index 2f5f748741ce0c0359f7a2197325e42456ea3f3c..07a1f99767511c75011b1f42adc3597b
    if (base::FeatureList::IsEnabled(
            omnibox::kAimEligibilityComponentExtension)) {
      AddComponentResourceEntries(kAimEligibilityExtensionResources);
-@@ -204,6 +209,11 @@ ChromeComponentExtensionResourceManager::Data::Data() {
+@@ -210,6 +215,11 @@ ChromeComponentExtensionResourceManager::Data::Data() {
          std::move(pdf_viewer_replacements);
    }
  #endif
