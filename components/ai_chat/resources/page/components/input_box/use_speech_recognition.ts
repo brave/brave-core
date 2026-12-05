@@ -64,8 +64,9 @@ export type DictationPhase =
 export interface SpeechRecognitionCallbacks {
   // The microphone started to record.
   onStart: () => void
-  // The full transcript so far. It can still come after `stop()`.
-  onTranscript: (transcript: string) => void
+  // The full transcript so far, and the locale of the session. It can still
+  // come after `stop()`.
+  onTranscript: (transcript: string, locale: string) => void
   // The speech model on the device no longer serves the locale.
   onUnavailable: () => void
 }
@@ -111,8 +112,9 @@ export function useSpeechRecognition(
       return
     }
     setError(null)
+    const sessionLocale = localeRef.current
     const recognition = new window.SpeechRecognition!()
-    recognition.lang = localeRef.current
+    recognition.lang = sessionLocale
     recognition.processLocally = true
     recognition.quality = 'dictation'
     recognition.continuous = true
@@ -127,6 +129,7 @@ export function useSpeechRecognition(
     recognition.onresult = (event) => {
       callbacksRef.current.onTranscript(
         Array.from(event.results, (result) => result[0].transcript).join(''),
+        sessionLocale,
       )
     }
     recognition.onerror = (event) => {
