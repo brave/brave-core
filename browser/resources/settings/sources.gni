@@ -291,15 +291,17 @@ if (enable_tor) {
 if (enable_brave_wallet) {
   brave_settings_web_component_files += [
     "brave_wallet_page/brave_wallet_page.ts",
-    "brave_wallet_page/wallet_networks_subpage.ts",
     "brave_wallet_page/wallet_page_index.ts",
   ]
   brave_settings_local_css_files += [
+    "brave_wallet_page/wallet_networks_subpage.css",
     "brave_wallet_page/wallet_networks_list.css",
     "brave_wallet_page/add_wallet_network_dialog.css",
     "brave_web3_domains_page/brave_web3_domains_page.css",
   ]
   brave_settings_ts_files += [
+    "brave_wallet_page/wallet_networks_subpage.html.ts",
+    "brave_wallet_page/wallet_networks_subpage.ts",
     "brave_wallet_page/wallet_networks_list.html.ts",
     "brave_wallet_page/wallet_networks_list.ts",
     "brave_wallet_page/add_wallet_network_dialog.html.ts",
