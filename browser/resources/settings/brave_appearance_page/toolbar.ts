@@ -3,27 +3,23 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { afterNextRender, PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import { I18nMixin, I18nMixinInterface } from 'chrome://resources/cr_elements/i18n_mixin.js'
-import { WebUiListenerMixin } from '../web_ui_listener_mixin.js'
-import { PrefServiceObserverMixin } from '../pref_service_observer_mixin.js'
+import { I18nMixinLit } from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import { WebUiListenerMixinLit } from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import { PrefServiceObserverMixinLit } from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
 import { sendWithPromise } from 'chrome://resources/js/cr.js'
 import { loadTimeData } from "../i18n_setup.js"
-import { getTemplate } from './toolbar.html.js'
-import {RouteObserverMixin} from '../route_observer_mixin.js';
-import {Route, Router} from '../router.js';
+import { getCss } from './toolbar.css.js'
+import { getHtml } from './toolbar.html.js'
+import {Route, RouteObserverMixinLit, Router} from '../router.js';
 import {routes} from '../route.js';
 
 // <if expr="enable_brave_wallet">
 import { BraveWalletBrowserProxy, BraveWalletBrowserProxyImpl } from '../brave_wallet_page/brave_wallet_browser_proxy.js';
 // </if>
 
-
-import '../settings_shared.css.js'
-import '../settings_vars.css.js'
-
-const SettingsBraveAppearanceToolbarElementBase = WebUiListenerMixin(RouteObserverMixin(
-  I18nMixin(PrefServiceObserverMixin(PolymerElement))
+const SettingsBraveAppearanceToolbarElementBase = WebUiListenerMixinLit(RouteObserverMixinLit(
+  I18nMixinLit(PrefServiceObserverMixinLit(CrLitElement))
 ))
 
 type PrefObject<T> = chrome.settingsPrivate.PrefObject<T>
@@ -32,41 +28,42 @@ type PrefObject<T> = chrome.settingsPrivate.PrefObject<T>
  * 'settings-brave-appearance-toolbar' is the settings page area containing
  * brave's appearance settings related to the toolbar.
  */
-class SettingsBraveAppearanceToolbarElement extends SettingsBraveAppearanceToolbarElementBase {
+export class SettingsBraveAppearanceToolbarElement extends SettingsBraveAppearanceToolbarElementBase {
   static get is() {
     return 'settings-brave-appearance-toolbar'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      isShowBraveShieldsInPageInfoEnabled_: {
-        type: Boolean,
-        value: loadTimeData.getBoolean('isShowBraveShieldsInPageInfoEnabled'),
-      },
-      compactModeToggleEnabled_: {
-        type: Boolean,
-        value: true,
-      },
-      showHomeButtonPref_: Object,
-      homepageIsNewTabPagePref_: Object,
-      homepagePref_: Object,
-      autocompleteEnabledPref_: Object,
+      compactModeToggleEnabled_: {type: Boolean},
+      pageVisibility: {type: Object},
+      showHomeButtonPref_: {type: Object},
+      homepageIsNewTabPagePref_: {type: Object},
+      homepagePref_: {type: Object},
+      autocompleteEnabledPref_: {type: Object},
     }
   }
 
-  private declare isShowBraveShieldsInPageInfoEnabled_: boolean
-  private declare compactModeToggleEnabled_: boolean
+  protected readonly isShowBraveShieldsInPageInfoEnabled_: boolean =
+      loadTimeData.getBoolean('isShowBraveShieldsInPageInfoEnabled')
+  protected accessor compactModeToggleEnabled_: boolean = true
+  // Never assigned by the parent page, so the home button controls stay hidden.
+  protected accessor pageVisibility: {homeButton?: boolean}|undefined
   // Mirrored from the global PrefService, purely so this element's own
-  // template can read the current values for sub-labels and dom-if
-  // conditions. The controls themselves read/write via `pref-key` directly.
-  private declare showHomeButtonPref_: PrefObject<boolean>|undefined
-  private declare homepageIsNewTabPagePref_: PrefObject<boolean>|undefined
-  private declare homepagePref_: PrefObject<string>|undefined
-  private declare autocompleteEnabledPref_: PrefObject<boolean>|undefined
+  // template can read the current values for sub-labels and conditions.
+  // The controls themselves read/write via `pref-key` directly.
+  protected accessor showHomeButtonPref_: PrefObject<boolean>|undefined
+  protected accessor homepageIsNewTabPagePref_: PrefObject<boolean>|undefined
+  protected accessor homepagePref_: PrefObject<string>|undefined
+  protected accessor autocompleteEnabledPref_: PrefObject<boolean>|undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -87,7 +84,7 @@ class SettingsBraveAppearanceToolbarElement extends SettingsBraveAppearanceToolb
   /**
    * RouteObserverMixin
    */
-  override currentRouteChanged(route: Route) {
+  override async currentRouteChanged(route: Route) {
     if (route !== routes.APPEARANCE) {
       return;
     }
@@ -96,12 +93,15 @@ class SettingsBraveAppearanceToolbarElement extends SettingsBraveAppearanceToolb
       return;
     }
 
-    const elem = this.shadowRoot?.querySelector(elemToHighlight)
+    // The first call happens before the initial render.
+    await this.updateComplete
+
+    const elem = this.shadowRoot.querySelector(elemToHighlight)
     if (!elem) {
       return
     }
 
-    afterNextRender(this, () => elem?.scrollIntoView())
+    requestAnimationFrame(() => elem.scrollIntoView())
   }
 
   /**
@@ -109,8 +109,9 @@ class SettingsBraveAppearanceToolbarElement extends SettingsBraveAppearanceToolb
  * @param isNtp Whether to use the NTP as the home page.
  * @param homepageValue If not using NTP, use this URL.
  */
-  private getShowHomeSubLabel_(
-    showHomepage: boolean, isNtp: boolean, homepageValue: string): string {
+  protected getShowHomeSubLabel_(
+    showHomepage: boolean|undefined, isNtp: boolean|undefined,
+    homepageValue: string|undefined): string {
     if (!showHomepage) {
       return this.i18n('homeButtonDisabled');
     }
@@ -129,13 +130,19 @@ class SettingsBraveAppearanceToolbarElement extends SettingsBraveAppearanceToolb
   }
 
   // <if expr="enable_ai_chat">
-  private showLeoAssistant_() {
+  protected showLeoAssistant_() {
     return loadTimeData.getBoolean('isLeoAssistantAllowed')
   }
   // </if>
 
-  private showCommandsInOmnibox_() {
+  protected showCommandsInOmnibox_() {
     return loadTimeData.getBoolean('showCommandsInOmnibox')
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-appearance-toolbar': SettingsBraveAppearanceToolbarElement
   }
 }
 
