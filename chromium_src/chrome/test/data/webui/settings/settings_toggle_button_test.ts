@@ -198,8 +198,7 @@ suite('BraveMdSelectStyle', () => {
     document.body.appendChild(page)
     await microtasksFinished()
 
-    const select =
-        page.shadowRoot!.querySelector<HTMLSelectElement>('#adControlType')
+    const select = page.$.adControlType
     assertTrue(!!select)
     const style = getComputedStyle(select)
     // Brave's rules.
