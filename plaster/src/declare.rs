@@ -21,6 +21,8 @@ use starlark::eval::Evaluator;
 use starlark::starlark_module;
 use starlark::starlark_simple_value;
 use starlark::syntax::{AstModule, Dialect};
+use starlark::values::UnpackValue;
+use starlark::values::list_or_tuple::UnpackListOrTuple;
 use starlark::values::tuple::UnpackTuple;
 use starlark::values::{NoSerialize, StarlarkValue, Value, ValueLike, starlark_value};
 
@@ -203,6 +205,23 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Feature, name, vec![action], &[])
     }
 
+    /// The includes the file opens with. `add` lists headers to include,
+    /// paths or `<system>` headers, each where clang-format sorts it.
+    fn includes<'v>(
+        #[starlark(require = named)] add: UnpackListOrTuple<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let headers: Vec<String> = add.items.into_iter().map(str::to_owned).collect();
+        if headers.is_empty() {
+            bail!("cxx.includes: `add` lists no header");
+        }
+        let mut seen = std::collections::HashSet::new();
+        if let Some(twice) = headers.iter().find(|h| !seen.insert(*h)) {
+            bail!("cxx.includes: `add` lists {twice} twice");
+        }
+        declare(eval, Kind::Includes, "", vec![Action::AddIncludes(headers)], &[])
+    }
+
     /// A member function declared in the enclosing type.
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
@@ -224,7 +243,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     fn section<'v>(
         #[starlark(require = pos)] access: &str,
         #[starlark(require = named)] prepend: Option<&str>,
-        #[starlark(require = named)] append: Option<&str>,
+        #[starlark(require = named)] append: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         if !matches!(access, "public" | "protected" | "private") {
@@ -234,8 +253,19 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = prepend {
             actions.push(Action::Prepend(code.to_owned()));
         }
-        if let Some(code) = append {
-            actions.push(Action::Append(code.to_owned()));
+        if let Some(append) = append {
+            let blocks = match append.unpack_str() {
+                Some(code) => vec![code.to_owned()],
+                None => UnpackListOrTuple::<&str>::unpack_value(append)
+                    .ok()
+                    .flatten()
+                    .ok_or_else(|| anyhow!("cxx.section: `append` is a string or a list of strings"))?
+                    .items
+                    .into_iter()
+                    .map(str::to_owned)
+                    .collect(),
+            };
+            actions.push(Action::Append(blocks));
         }
         declare(eval, Kind::Section, access, actions, &[])
     }

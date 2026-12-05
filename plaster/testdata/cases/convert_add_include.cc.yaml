@@ -1,0 +1,9 @@
+substitutions:
+  - description: Two entries merge into one cxx.includes, in order.
+    add_include:
+      header:
+        - brave/browser/brave_foo.h
+  - description: The second.
+    add_include:
+      header:
+        - <map>

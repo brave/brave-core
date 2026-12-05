@@ -62,6 +62,9 @@ pub struct Node {
 
 impl Node {
     pub fn describe(&self) -> String {
+        if self.name.is_empty() {
+            return format!("{}()", self.kind.as_str());
+        }
         format!("{}({:?})", self.kind.as_str(), self.name)
     }
 
@@ -86,9 +89,13 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::Function),
     ];
     match kind {
-        Kind::Type | Kind::Struct | Kind::Union | Kind::Name | Kind::Function | Kind::Feature => {
-            &[None]
-        }
+        Kind::Type
+        | Kind::Struct
+        | Kind::Union
+        | Kind::Name
+        | Kind::Function
+        | Kind::Feature
+        | Kind::Includes => &[None],
         Kind::Method | Kind::Section => TYPES,
         Kind::Regex => ANYWHERE,
     }
@@ -390,6 +397,11 @@ impl Graph {
                 ));
             }
         }
+        for (id, conflict) in &resolution.conflicts {
+            let node = &self.nodes[*id];
+            errors.push(format!("{}: {}: {conflict}", node.origin, node.describe()));
+        }
+
         // An action on a scope that matched must change something; one that
         // made no edit is a bug in the vocabulary, not in the plaster. Only
         // checked once everything else holds, since a scope that failed to
@@ -450,4 +462,7 @@ pub struct Resolution {
     pub bindings: HashMap<NodeId, Vec<Range<usize>>>,
     /// In declaration order, which orders insertions at the same offset.
     pub edits: Vec<Edit>,
+    /// What resolution found that keeps a node's action from applying, e.g.
+    /// a header already included.
+    pub conflicts: Vec<(NodeId, String)>,
 }

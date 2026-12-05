@@ -3,6 +3,7 @@ class Foo {
   void Bar();
 
   void First();
+
   void Second();
 
  private:

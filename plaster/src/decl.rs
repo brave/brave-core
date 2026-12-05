@@ -21,6 +21,8 @@ pub enum Kind {
     Function,
     /// A `BASE_FEATURE` definition, by the feature's name.
     Feature,
+    /// The includes a source opens with.
+    Includes,
     /// A name's tokens across the file, whether or not it is defined there.
     Name,
     /// A regex, matched within the enclosing scope or the whole file.
@@ -42,6 +44,7 @@ impl Kind {
             Kind::Section => "cxx.section",
             Kind::Function => "cxx.function",
             Kind::Feature => "cxx.feature",
+            Kind::Includes => "cxx.includes",
             Kind::Name => "cxx.name",
             Kind::Regex => "re.match",
         }
@@ -73,10 +76,13 @@ pub enum Action {
     /// Inserts code at the start of a scope: a function's first statements,
     /// a section's first members.
     Prepend(String),
-    /// Inserts code at the end of a scope: a section's last members.
-    Append(String),
+    /// Inserts code at the end of a scope: a section's last members. Each
+    /// block is placed as if appended on its own.
+    Append(Vec<String>),
     /// Overrides a feature's default state.
     SetDefault(String),
+    /// Includes each header where clang-format sorts it, in turn.
+    AddIncludes(Vec<String>),
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
         pattern: Pattern,

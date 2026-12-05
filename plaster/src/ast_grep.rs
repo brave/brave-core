@@ -27,6 +27,36 @@ pub struct AstGrep {
 pub struct Rule {
     pub id: String,
     pub rule: serde_yaml::Value,
+    /// Named sub-rules only this rule uses, by `matches`.
+    pub utils: Vec<(String, serde_yaml::Value)>,
+}
+
+impl Rule {
+    pub fn new(id: &str, rule: serde_json::Value) -> Rule {
+        Rule {
+            id: id.to_owned(),
+            rule: to_yaml(rule),
+            utils: Vec::new(),
+        }
+    }
+}
+
+/// Converts a rule written with `json!` to YAML, keeping key order.
+pub fn to_yaml(value: serde_json::Value) -> serde_yaml::Value {
+    use serde_json::Value as J;
+    match value {
+        J::Null => serde_yaml::Value::Null,
+        J::Bool(b) => b.into(),
+        J::Number(n) => match n.as_i64() {
+            Some(i) => i.into(),
+            None => n.as_f64().expect("rules hold plain numbers").into(),
+        },
+        J::String(s) => s.into(),
+        J::Array(items) => items.into_iter().map(to_yaml).collect(),
+        J::Object(map) => serde_yaml::Value::Mapping(
+            map.into_iter().map(|(k, v)| (k.into(), to_yaml(v))).collect(),
+        ),
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -95,6 +125,9 @@ pub fn documents(language: &str, rules: &[Rule]) -> Result<String> {
     let mut documents = Vec::new();
     for rule in rules {
         let mut utils = serde_yaml::Mapping::new();
+        for (name, util) in &rule.utils {
+            utils.insert(name.clone().into(), util.clone());
+        }
         let mut pending = Vec::new();
         referenced(&rule.rule, &mut pending);
         while let Some(id) = pending.pop() {

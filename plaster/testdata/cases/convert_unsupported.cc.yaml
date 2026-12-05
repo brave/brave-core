@@ -1,4 +1,4 @@
 substitutions:
   - description: Not converted yet.
-    add_include:
-      header: ['brave/foo.h']
+    drop_final:
+      class_name: Foo

@@ -10,7 +10,7 @@
 use anyhow::Result;
 use serde_json::{Value, json};
 
-use crate::ast_grep::{Match, Matches, Rule};
+use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
@@ -36,22 +36,6 @@ fn exact(text: &str) -> String {
     format!("^{}$", escape_regex(text))
 }
 
-/// Converts a rule written with `json!` to YAML, keeping key order.
-fn to_yaml(value: Value) -> serde_yaml::Value {
-    match value {
-        Value::Null => serde_yaml::Value::Null,
-        Value::Bool(b) => b.into(),
-        Value::Number(n) => match n.as_i64() {
-            Some(i) => i.into(),
-            None => n.as_f64().expect("rules hold plain numbers").into(),
-        },
-        Value::String(s) => s.into(),
-        Value::Array(items) => items.into_iter().map(to_yaml).collect(),
-        Value::Object(map) => serde_yaml::Value::Mapping(
-            map.into_iter().map(|(k, v)| (k.into(), to_yaml(v))).collect(),
-        ),
-    }
-}
 
 /// The id of a node's rule, from its path: `type_Foo__method_Bar`.
 fn rule_id(graph: &Graph, id: NodeId) -> String {
@@ -100,6 +84,10 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
         let node = &graph.nodes[id];
         // Matched by regex, in `resolve`.
         if matches!(node.kind, Kind::Regex | Kind::Feature) {
+            continue;
+        }
+        // Matched, with their own rules, as each header is placed.
+        if node.kind == Kind::Includes {
             continue;
         }
         let parent = node.parent.map(|p| rule_id(graph, p));
@@ -158,12 +146,9 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 },
                 "all": [{"has": {"field": "body", "pattern": "$BODY"}}],
             }),
-            Kind::Regex | Kind::Feature => unreachable!("skipped above"),
+            Kind::Regex | Kind::Feature | Kind::Includes => unreachable!("skipped above"),
         };
-        rules.push(Rule {
-            id: rule_id(graph, id),
-            rule: to_yaml(rule),
-        });
+        rules.push(Rule::new(&rule_id(graph, id), rule));
         if node.kind.is_type()
             && node.children.iter().any(|&c| {
                 graph.nodes[c].kind == Kind::Section
@@ -173,32 +158,31 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             // Every access specifier directly in the type, so a section's
             // end is where the next one starts.
             let id_rule = rule_id(graph, id);
-            rules.push(Rule {
-                id: access_id(graph, id),
-                rule: to_yaml(json!({
+            rules.push(Rule::new(
+                &access_id(graph, id),
+                json!({
                     "kind": "access_specifier",
                     "inside": {
                         "kind": "field_declaration_list",
                         "inside": {"matches": id_rule},
                     },
-                })),
-            });
+                }),
+            ));
         }
         if node.kind.is_type()
             && node.actions.iter().any(|a| matches!(a, Action::Rename(_)))
         {
             // File-wide, so out-of-line definitions and uses outside the
             // class follow.
-            rules.push(Rule {
-                id: tokens_id(graph, id),
-                rule: to_yaml(name_tokens(&node.name)),
-            });
+            rules.push(Rule::new(&tokens_id(graph, id), name_tokens(&node.name)));
         }
     }
     rules
 }
 
 struct Resolver<'a> {
+    ast_grep: &'a AstGrep,
+    language: &'a str,
     graph: &'a Graph,
     source: &'a str,
     matches: &'a Matches,
@@ -333,8 +317,29 @@ impl Resolver<'_> {
                     );
                     self.edit(range, text, Some(id), &node.origin);
                 }
+                (Kind::Includes, Action::AddIncludes(headers)) => {
+                    match crate::include::add(self.ast_grep, self.language, self.source, headers) {
+                        Ok(added) => {
+                            for header in &added.already {
+                                self.resolution
+                                    .conflicts
+                                    .push((id, format!("{header} is already included")));
+                            }
+                            for header in &added.nowhere {
+                                self.resolution.conflicts.push((
+                                    id,
+                                    format!("there is nowhere to include {header}: the file opens with code"),
+                                ));
+                            }
+                            for (at, text) in added.insertions {
+                                self.edit(at..at, text, None, &node.origin);
+                            }
+                        }
+                        Err(error) => self.resolution.conflicts.push((id, format!("{error:#}"))),
+                    }
+                }
                 (Kind::Section, Action::Prepend(code)) => self.prepend_member(id, code),
-                (Kind::Section, Action::Append(code)) => self.append_member(id, code),
+                (Kind::Section, Action::Append(blocks)) => self.append_member(id, blocks),
                 (Kind::Function, Action::Prepend(code)) => {
                     let Some(found) = self.single(id) else {
                         continue;
@@ -384,12 +389,12 @@ impl Resolver<'_> {
         self.source[..offset].rfind('\n').map_or(0, |i| i + 1)
     }
 
-    fn append_member(&mut self, section: NodeId, code: &str) {
+    fn append_member(&mut self, section: NodeId, blocks: &[String]) {
         let graph = self.graph;
         let node = &graph.nodes[section];
         let type_id = node.parent.expect("sections have a type");
         let Some(binding) = self.single(section).map(|m| m.range.clone()) else {
-            self.create_section(section, code);
+            self.create_section(section, &blocks.join("\n"));
             return;
         };
         let Some(type_match) = self.single(type_id).cloned() else {
@@ -408,7 +413,10 @@ impl Resolver<'_> {
         if let Some(next) = next {
             let at = self.line_start(next);
             let member = format!("{} ", line_indent(self.source, next));
-            let text = format!("{}\n\n", indent_lines(code, &member));
+            let text: String = blocks
+                .iter()
+                .map(|code| format!("{}\n\n", indent_lines(code, &member)))
+                .collect();
             self.edit(at..at, text, Some(type_id), &node.origin);
             return;
         }
@@ -419,7 +427,10 @@ impl Resolver<'_> {
         let close = body.end - 1;
         let at = self.line_start(close);
         let member = format!("{}  ", line_indent(self.source, close));
-        let text = format!("{}\n", indent_lines(code, &member));
+        let text: String = blocks
+            .iter()
+            .map(|code| format!("{}\n", indent_lines(code, &member)))
+            .collect();
         self.edit(at..at, text, Some(type_id), &node.origin);
     }
 
@@ -479,8 +490,17 @@ fn feature_pattern(name: &str) -> regex::Regex {
 
 /// Records, on a resolution of `file`, what each node matched in `source`
 /// and the edits its actions make.
-pub fn resolve(graph: &Graph, file: &str, source: &str, matches: &Matches) -> Result<Resolution> {
+pub fn resolve(
+    ast_grep: &AstGrep,
+    language: &str,
+    graph: &Graph,
+    file: &str,
+    source: &str,
+    matches: &Matches,
+) -> Result<Resolution> {
     let mut resolver = Resolver {
+        ast_grep,
+        language,
         graph,
         source,
         matches,
@@ -493,7 +513,10 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, matches: &Matches) -> Re
         .filter(|&id| graph.nodes[id].kind != Kind::Regex)
         .collect();
     for &id in &nodes {
-        if graph.nodes[id].kind == Kind::Feature {
+        if graph.nodes[id].kind == Kind::Includes {
+            // The whole file: the preamble it adds to is found per header.
+            resolver.resolution.bindings.insert(id, std::iter::once(0..source.len()).collect());
+        } else if graph.nodes[id].kind == Kind::Feature {
             let found = feature_pattern(&graph.nodes[id].name)
                 .find_iter(source)
                 .map(|m| m.range())

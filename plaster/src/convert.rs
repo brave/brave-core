@@ -60,6 +60,7 @@ struct Function {
 enum Item {
     Type(usize),
     Function(usize),
+    Includes,
     Regex { comment: String, call: String },
 }
 
@@ -68,6 +69,9 @@ struct File {
     items: Vec<Item>,
     types: Vec<Type>,
     functions: Vec<Function>,
+    /// Every `add_include`'s headers, in order, and their descriptions.
+    includes: Vec<String>,
+    include_comments: Vec<String>,
     /// Renamed spelling to upstream name.
     renamed: HashMap<String, String>,
 }
@@ -394,6 +398,21 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 ),
             });
         }
+        "add_include" => {
+            single("add_include")?;
+            let headers = body
+                .get("header")
+                .and_then(Value::as_sequence)
+                .ok_or_else(|| anyhow!("add_include needs a `header` list"))?;
+            if file.includes.is_empty() {
+                file.items.push(Item::Includes);
+            }
+            for header in headers {
+                let header = header.as_str().ok_or_else(|| anyhow!("headers are strings"))?;
+                file.includes.push(header.to_owned());
+            }
+            file.include_comments.push(description);
+        }
         "set_feature_flag_default_state" => {
             single("set_feature_flag_default_state")?;
             file.items.push(Item::Regex {
@@ -453,6 +472,13 @@ fn render(file: &File) -> Result<String> {
                 out.push_str(&comment(c, ""));
                 out.push_str(call);
                 out.push('\n');
+            }
+            Item::Includes => {
+                for c in &file.include_comments {
+                    out.push_str(&comment(c, ""));
+                }
+                let headers: Vec<String> = file.includes.iter().map(|h| quote(h)).collect();
+                out.push_str(&format!("cxx.includes(add = [{}])\n", headers.join(", ")));
             }
             Item::Function(index) => {
                 let function = &file.functions[*index];
@@ -517,12 +543,17 @@ fn render(file: &File) -> Result<String> {
                     for (_, c) in &ty.public {
                         out.push_str(&comment(c, "    "));
                     }
-                    // Each appends after the previous one, so they keep order.
-                    let code: Vec<&str> = ty.public.iter().map(|(code, _)| code.as_str()).collect();
-                    out.push_str(&format!(
-                        "    cxx.section(\"public\", append = {}),\n",
-                        quote(&code.join("\n"))
-                    ));
+                    // Each appends after the previous one, so they keep order,
+                    // and each is placed as its own block.
+                    let append = match ty.public.as_slice() {
+                        [(code, _)] => quote(code),
+                        blocks => {
+                            let quoted: Vec<String> =
+                                blocks.iter().map(|(code, _)| quote(code)).collect();
+                            format!("[{}]", quoted.join(", "))
+                        }
+                    };
+                    out.push_str(&format!("    cxx.section(\"public\", append = {append}),\n"));
                 }
                 if let Some(rename) = &ty.rename {
                     out.push_str(&format!("    rename = {},\n", quote(rename)));

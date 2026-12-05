@@ -20,6 +20,7 @@ pub mod decl;
 pub mod declare;
 pub mod edit;
 pub mod graph;
+pub mod include;
 pub mod patch;
 pub mod replay;
 pub mod text;
@@ -137,7 +138,7 @@ pub fn apply(ast_grep: &ast_grep::AstGrep, graph: &Graph, file: &str, source: &s
         Some(language) => {
             let rules = cxx::rules(graph, file);
             let matches = ast_grep.scan(language, &rules, source)?;
-            cxx::resolve(graph, file, source, &matches)?
+            cxx::resolve(ast_grep, language, graph, file, source, &matches)?
         }
         None => {
             if let Some(&id) = graph
