@@ -1024,7 +1024,7 @@ a new rewriter:
 | No rewriter replaces a callee (`tab_icon.cc`) | `cxx.call(..., replace_callee = ...)` |
 | No single-call-site expression change (`permission_dashboard_controller.cc`) | `cxx.call(..., nth = ...)` with `replace` |
 | A mid-function insertion that `preempt_function_impl` cannot express (`tab_strip_layout_helper.cc`) | `cxx.function(..., insert_after(...))` |
-| `after_function_impl` fails with macros before the function | Matchers run on the AST with the macro blanked; `blank_macros_for_ast_parsing` becomes a preprocessing step resolution chooses, not a plaster field |
+| `after_function_impl` fails with macros before the function | Scopes are always matched against a copy with export macros, conditionals, macros next to string literals and Views metadata macros blanked byte for byte, so the three `blank_*` flags are not plaster fields |
 | `gn edit` refuses conditional attributes | `gn.condition(...)` scope, matched with ast-grep |
 | No `private:` section rewriter (`url_request_http_job.h`, `html_canvas_element.h`) | `cxx.section("private")` |
 

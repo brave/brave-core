@@ -36,7 +36,7 @@ Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_friend`, `drop_final`,
 `add_to_protected`, `add_to_public`, `preempt_function_impl`,
 `set_feature_flag_default_state`, `add_include`, `add_after_includes`,
-`add_enum_entries`, `after_function_impl`, and
+`add_enum_entries`, `after_function_impl`, the `blank_*` flags, and
 for GN, `add_literal_to_list`, `add_import`, `append_to_target`,
 `add_literal_to_variable`, `insert_into_list`, `set_attribute` and
 `remove_attribute`. The last three ran through `gn edit`; the prototype
@@ -51,6 +51,12 @@ and a class only renamed becomes `cxx.name`. A YAML
 plaster whose substitutions depend on each other's output is rejected by the
 graph (overlapping edits, or a scope matching renamed text) and needs
 converting by hand.
+
+The three `blank_*` flags need no conversion: C++ scopes are always matched
+against a copy of upstream with the macros tree-sitter cannot parse (export
+macros, conditionals, macros next to string literals, Views metadata macros)
+blanked byte for byte, so offsets into it are offsets into upstream, which
+edits read.
 
 Indentation always comes from upstream: a prologue is aligned with the
 function body's first statement. Where a YAML plaster's fixed indentation
@@ -116,6 +122,7 @@ can already be edited with regexes.
 | `text` | regexes: bindings and edits | `graph` |
 | `gn` | GN rules, bindings and edits | `graph`, `edit`, `ast_grep`, `sequence` |
 | `include` | `#include` placement | `ast_grep`, `sequence` |
+| `blank` | the macro-blanked copy C++ scopes are matched against | – |
 | `sequence` | values placed in turn, recorded against upstream | `graph` |
 | `convert` | YAML plasters to `.star` | – |
 | `replay` | convert and apply the tree, compare patches | everything |

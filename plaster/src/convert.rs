@@ -1072,6 +1072,8 @@ pub fn convert(yaml: &str) -> Converted {
     let mut rewriters = BTreeSet::new();
     let star = (|| -> Result<String> {
         let document: Value = serde_yaml::from_str(yaml)?;
+        // Scopes are always matched with macros blanked, so the flags need no
+        // conversion.
         for flag in [
             "blank_macros_for_ast_parsing",
             "blank_string_adjacent_macros_for_ast_parsing",
@@ -1100,9 +1102,6 @@ pub fn convert(yaml: &str) -> Converted {
             {
                 failure = Some(error);
             }
-        }
-        if let Some(flag) = rewriters.iter().find(|r| r.starts_with("blank_")) {
-            bail!("no support for `{flag}` yet");
         }
         if let Some(error) = failure {
             return Err(error);

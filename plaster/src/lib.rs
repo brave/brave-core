@@ -14,6 +14,7 @@
 //! and `patch` stand alone.
 
 pub mod ast_grep;
+pub mod blank;
 pub mod convert;
 pub mod cxx;
 pub mod decl;
@@ -142,7 +143,7 @@ pub fn apply(ast_grep: &ast_grep::AstGrep, graph: &Graph, file: &str, source: &s
         Some("gn") => gn::resolve(ast_grep, graph, file, source)?,
         Some(language) => {
             let rules = cxx::rules(graph, file);
-            let matches = ast_grep.scan(language, &rules, source)?;
+            let matches = ast_grep.scan(language, &rules, &blank::for_parsing(source))?;
             cxx::resolve(ast_grep, language, graph, file, source, &matches)?
         }
         None => {

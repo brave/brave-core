@@ -1,0 +1,7 @@
+blank_macros_for_ast_parsing: true
+
+substitutions:
+  - description: Scopes are always matched with macros blanked.
+    make_virtual:
+      class_name: Delegate
+      method_name: Run

@@ -517,11 +517,12 @@ impl Resolver<'_> {
                     // or one level in from the definition if it has none.
                     let at = body.start + 1;
                     let inner = &self.source[at..body.end.saturating_sub(1)];
-                    // Preprocessor lines sit at column 0, so they do not count.
-                    let statement = inner
-                        .lines()
-                        .skip(1)
-                        .find(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'));
+                    // Preprocessor lines, and comments ahead of them, may sit
+                    // at column 0, so they do not count.
+                    let statement = inner.lines().skip(1).find(|l| {
+                        let line = l.trim_start();
+                        !line.is_empty() && !line.starts_with('#') && !line.starts_with("//")
+                    });
                     let indent = match statement {
                         Some(line) => line[..line.len() - line.trim_start().len()].to_owned(),
                         None => format!("{}  ", line_indent(self.source, found.range.start)),
