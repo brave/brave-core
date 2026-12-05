@@ -12,11 +12,6 @@ features:
   can_be_recommended: false
   dynamic_refresh: false
   per_profile: true
-items:
-- caption: Example of setting a host
-  value: https://sync-v2.brave.com/v2
-- caption: Default to Brave's sync service
-  value: null
 owners:
 - alexey@brave.com
 - anthony@brave.com
