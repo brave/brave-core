@@ -17,3 +17,29 @@ substitutions:
       replace: |-
         explicit WebUIIOSImpl(WebState* web_state,
                                 const std::string& webui_host = std::string());
+
+  - description: |-
+      Give each WebUIIOSImpl a MojoFacade for its host's frame.
+
+      Upstream's single facade lives in the WebState's main-frame Mojo
+      capability and serves the main frame only. Brave's per-host WebUIs each
+      need one serving their own frame, and the capability keeps the binder
+      alone (see the web_state_impl_realized_web_state.mm plaster). Declared
+      after `web_state_` and before `handlers_` and `controller_`, so the
+      facade outlives the controller, which may remove Mojo interfaces when
+      it is destroyed.
+    regex:
+      re_pattern: '(raw_ptr<WebState> web_state_;)'
+      replace: |-
+        \1
+
+          // `MojoFacade` serving the frame of this WebUI's host.
+          std::unique_ptr<MojoFacade> mojo_facade_;
+
+  - description: Forward declare the facade the member above holds.
+    regex:
+      re_pattern: '(namespace web \{\n)(\nclass WebUIIOSImpl\b)'
+      replace: |-
+        \1
+        class MojoFacade;
+        \2
