@@ -9,3 +9,11 @@ substitutions:
       the page.
     add_import:
       entry: import './br/index.js';
+
+  - description: |
+      Export Brave's browser proxies to the settings tests
+
+      The tests import only from settings.js, and fake the proxies with
+      `setInstance()`.
+    add_import:
+      entry: export * from './br/exports.js';
