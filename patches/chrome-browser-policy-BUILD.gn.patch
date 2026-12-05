@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/policy/BUILD.gn b/chrome/browser/policy/BUILD.gn
-index 0bfc18fe22d654f575a75394e738b85729399f1c..a5e130e9eb161576f633176eb57d1b48ab5da5e4 100644
+index 85968cac0e68ce901cb271f25bb27b812669689e..c10de710c3a6db13e8ebdaeaaef2441c3e10e8a6 100644
 --- a/chrome/browser/policy/BUILD.gn
 +++ b/chrome/browser/policy/BUILD.gn
-@@ -1349,6 +1349,7 @@ source_set("impl") {
-     "//components/variations/service",
+@@ -1401,6 +1401,7 @@ source_set("impl") {
      "//services/device/public/cpp:device_features",
+     "//third_party/blink/public/common",
    ]
 +  deps += [ "//brave/browser/policy:brave_simple_policy_map" ]
  

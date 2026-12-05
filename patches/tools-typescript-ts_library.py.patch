@@ -1,8 +1,8 @@
 diff --git a/tools/typescript/ts_library.py b/tools/typescript/ts_library.py
-index f357d341974ab0bad6b1d1dbf5eeebacd24b611f..ffeb9330ba5fdace9859d37ec412662fd21a67be 100644
+index 6866c6a66ea2f95a4d1e1fa20ebca0236b83cbd9..b71cb9546528915bdc95016ad3cd755dd4ca732f 100644
 --- a/tools/typescript/ts_library.py
 +++ b/tools/typescript/ts_library.py
-@@ -370,5 +370,7 @@ def main(argv):
+@@ -380,5 +380,7 @@ def main(argv):
        json.dump(manifest_data, manifest_file)
  
  

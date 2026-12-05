@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-index a3c5c93eac794f4ded5b2792dd1622ca1f788fe8..6a3fe0a44c6cec004365360ea12352d505534d35 100644
+index 90ef97b1a494882fcfbbb8f3b7784e92077840b5..b6dd3533ce72f015b5317dbd4634958983d90aad 100644
 --- a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
 +++ b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-@@ -85,7 +85,7 @@ ChromeWebContentsViewDelegateViews::BuildMenu(
+@@ -87,7 +87,7 @@ ChromeWebContentsViewDelegateViews::BuildMenu(
      content::RenderFrameHost& render_frame_host,
      const content::ContextMenuParams& params) {
    std::unique_ptr<RenderViewContextMenuBase> menu =

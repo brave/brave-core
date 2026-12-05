@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/translate/translate_bubble_view.cc b/chrome/browser/ui/views/translate/translate_bubble_view.cc
-index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4509dc725 100644
+index f0ca2c210e67364d5d4469fa530fbbc8169c229e..b7894087f74a3c5e46181f946cce4f8dcf36ad81 100644
 --- a/chrome/browser/ui/views/translate/translate_bubble_view.cc
 +++ b/chrome/browser/ui/views/translate/translate_bubble_view.cc
 @@ -155,7 +155,7 @@ void OpenLanguageSettings(TranslateBubbleModel* model_,
@@ -157,7 +157,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    // Recreate the menu model as translated languages can change while the menu
    // is not showing, which invalidates these text strings.
    options_menu_model_ = std::make_unique<ui::SimpleMenuModel>(this);
-@@ -463,7 +463,7 @@ void TranslateBubbleView::ShowOptionsMenu(views::Button* source) {
+@@ -462,7 +462,7 @@ void TranslateBubbleView::ShowOptionsMenu(views::Button* source) {
                                    ui::mojom::MenuSourceType::kMouse);
  }
  
@@ -166,7 +166,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    switch (command_id) {
      case static_cast<int>(OptionsMenuItem::kNeverTranslateLanguage):
        return should_never_translate_language_;
-@@ -476,11 +476,11 @@ bool TranslateBubbleView::IsCommandIdChecked(int command_id) const {
+@@ -475,11 +475,11 @@ bool TranslateBubbleView::IsCommandIdChecked(int command_id) const {
    }
  }
  
@@ -180,7 +180,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    switch (command_id) {
      case static_cast<int>(OptionsMenuItem::kAlwaysTranslateLanguage):
        should_always_translate_ = !should_always_translate_;
-@@ -536,11 +536,11 @@ void TranslateBubbleView::ExecuteCommand(int command_id, int event_flags) {
+@@ -535,11 +535,11 @@ void TranslateBubbleView::ExecuteCommand(int command_id, int event_flags) {
    }
  }
  
@@ -194,7 +194,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
                                         translate::TranslateErrors error_type) {
    if (step == translate::TRANSLATE_STEP_TRANSLATE_ERROR) {
      SwitchToErrorView(error_type);
-@@ -551,7 +551,7 @@ void TranslateBubbleView::SetViewState(translate::TranslateStep step,
+@@ -550,7 +550,7 @@ void TranslateBubbleView::SetViewState(translate::TranslateStep step,
    }
  }
  
@@ -203,7 +203,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    switch (GetViewState()) {
      case TranslateBubbleModel::VIEW_STATE_BEFORE_TRANSLATE:
      case TranslateBubbleModel::VIEW_STATE_TRANSLATING:
-@@ -567,19 +567,19 @@ views::View* TranslateBubbleView::GetCurrentView() const {
+@@ -566,19 +566,19 @@ views::View* TranslateBubbleView::GetCurrentView() const {
    NOTREACHED();
  }
  
@@ -226,7 +226,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    model_->SetAlwaysTranslate(should_always_translate_);
    if (model_->IsPageTranslatedInCurrentLanguages()) {
      SwitchView(TranslateBubbleModel::VIEW_STATE_AFTER_TRANSLATE);
-@@ -596,7 +596,7 @@ void TranslateBubbleView::ConfirmAdvancedOptions() {
+@@ -595,7 +595,7 @@ void TranslateBubbleView::ConfirmAdvancedOptions() {
    }
  }
  
@@ -235,7 +235,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    model_->ReportUIInteraction(translate::UIInteraction::kChangeSourceLanguage);
    const int source_language_index =
        source_language_combobox_->GetSelectedIndex().value();
-@@ -612,18 +612,18 @@ void TranslateBubbleView::SourceLanguageChanged() {
+@@ -611,18 +611,18 @@ void TranslateBubbleView::SourceLanguageChanged() {
    UpdateAdvancedView();
  }
  
@@ -257,7 +257,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    should_always_translate_ = GetAlwaysTranslateCheckbox()->GetChecked();
    // In the tab UI the always translate button should apply immediately
    // except for in an advanced view.
-@@ -636,7 +636,7 @@ void TranslateBubbleView::AlwaysTranslatePressed() {
+@@ -635,7 +635,7 @@ void TranslateBubbleView::AlwaysTranslatePressed() {
    }
  }
  
@@ -266,7 +266,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    const bool has_valid_source_language =
        model_->GetSourceLanguageCode() !=
        language_detection::kUnknownLanguageCode;
-@@ -680,7 +680,7 @@ void TranslateBubbleView::UpdateChildVisibilities() {
+@@ -679,7 +679,7 @@ void TranslateBubbleView::UpdateChildVisibilities() {
    }
  }
  
@@ -275,7 +275,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    auto pane = std::make_unique<views::View>();
    pane->SetBorder(
        views::CreateEmptyBorder(ChromeLayoutProvider::Get()->GetInsetsMetric(
-@@ -688,7 +688,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateEmptyPane() {
+@@ -687,7 +687,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateEmptyPane() {
    return pane;
  }
  
@@ -284,7 +284,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    std::u16string source_language_name;
    std::u16string target_language_name;
    UpdateLanguageNames(&source_language_name, &target_language_name);
-@@ -741,7 +741,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
+@@ -740,7 +740,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
          l10n_util::GetStringFUTF16(
              IDS_TRANSLATE_BUBBLE_ALWAYS_TRANSLATE_LANG,
              model_->GetSourceLanguageNameAt(model_->GetSourceLanguageIndex())),
@@ -293,7 +293,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
                              base::Unretained(this)));
      before_always_translate_checkbox->SetID(BUTTON_ID_ALWAYS_TRANSLATE);
      always_translate_checkbox_ =
-@@ -749,7 +749,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
+@@ -748,7 +748,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
    }
    if (base::FeatureList::IsEnabled(translate::kTranslateLanguageSearchUI)) {
      auto choose_language_button = std::make_unique<HoverButton>(
@@ -302,7 +302,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
                              base::Unretained(this),
                              TranslateBubbleModel::VIEW_STATE_TARGET_LANGUAGE),
          /*icon_view=*/nullptr,
-@@ -799,13 +799,13 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
+@@ -798,13 +798,13 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateView() {
  
  // TODO(crbug.com/40336858): Revise this later to show a specific message for
  // each error.
@@ -318,7 +318,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
        base::Unretained(translate_options_button.get())));
    std::u16string translate_options_button_label(
        l10n_util::GetStringUTF16(IDS_TRANSLATE_BUBBLE_OPTIONS_MENU_BUTTON));
-@@ -817,7 +817,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewError() {
+@@ -816,7 +816,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewError() {
    return CreateViewErrorNoTitle(std::move(translate_options_button));
  }
  
@@ -327,7 +327,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
      std::unique_ptr<views::Button> advanced_button) {
    const ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
    auto view = std::make_unique<views::View>();
-@@ -869,7 +869,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewErrorNoTitle(
+@@ -868,7 +868,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewErrorNoTitle(
    return view;
  }
  
@@ -336,7 +336,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    // Bubble title
    std::unique_ptr<views::Label> source_language_title_label =
        std::make_unique<views::Label>(
-@@ -892,27 +892,27 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedSource() {
+@@ -891,27 +891,27 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedSource() {
    if (!is_in_incognito_window_) {
      advanced_always_translate_checkbox = std::make_unique<views::Checkbox>(
          l10n_util::GetStringUTF16(IDS_TRANSLATE_BUBBLE_ALWAYS),
@@ -368,7 +368,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
                            base::Unretained(this)),
        l10n_util::GetStringUTF16(IDS_DONE));
    advanced_done_button->SetID(BUTTON_ID_DONE);
-@@ -929,7 +929,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedSource() {
+@@ -928,7 +928,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedSource() {
  }
  
  std::unique_ptr<views::View>
@@ -377,7 +377,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    // Get the list of recent target languages from translate prefs.
    Profile* profile =
        Profile::FromBrowserContext(web_contents()->GetBrowserContext());
-@@ -943,7 +943,7 @@ TranslateBubbleView::CreateSearchTargetLanguageView() {
+@@ -942,7 +942,7 @@ TranslateBubbleView::CreateSearchTargetLanguageView() {
        std::make_unique<TranslateLanguageSearchView>(
            model_.get(), recent_target_codes,
            base::BindRepeating(
@@ -386,7 +386,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
                base::Unretained(this)));
    translate_language_search_view->SetProperty(views::kElementIdentifierKey,
                                                kTargetLanguageCombobox);
-@@ -952,7 +952,7 @@ TranslateBubbleView::CreateSearchTargetLanguageView() {
+@@ -951,7 +951,7 @@ TranslateBubbleView::CreateSearchTargetLanguageView() {
  }
  
  std::unique_ptr<views::View>
@@ -395,7 +395,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    int target_default_index = model_->GetTargetLanguageIndex();
    auto target_language_combobox_model =
        std::make_unique<TargetLanguageComboboxModel>(target_default_index,
-@@ -963,7 +963,7 @@ TranslateBubbleView::CreateTargetLanguageComboboxView() {
+@@ -962,7 +962,7 @@ TranslateBubbleView::CreateTargetLanguageComboboxView() {
                                          kTargetLanguageCombobox);
  
    target_language_combobox->SetCallback(base::BindRepeating(
@@ -404,7 +404,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    target_language_combobox->GetViewAccessibility().SetName(
        l10n_util::GetStringUTF16(
            IDS_TRANSLATE_BUBBLE_TARGET_LANG_COMBOBOX_ACCNAME));
-@@ -971,7 +971,7 @@ TranslateBubbleView::CreateTargetLanguageComboboxView() {
+@@ -970,7 +970,7 @@ TranslateBubbleView::CreateTargetLanguageComboboxView() {
    return target_language_combobox;
  }
  
@@ -413,7 +413,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    std::unique_ptr<views::View> child_view;
  
    // Create the searchable target language view if the feature flag is enabled,
-@@ -982,14 +982,14 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedTarget() {
+@@ -981,14 +981,14 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedTarget() {
            : CreateTargetLanguageComboboxView();
  
    auto advanced_reset_button = std::make_unique<views::MdTextButton>(
@@ -430,7 +430,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
                            base::Unretained(this)),
        l10n_util::GetStringUTF16(IDS_DONE));
    advanced_done_button->SetID(BUTTON_ID_DONE);
-@@ -1013,7 +1013,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedTarget() {
+@@ -1012,7 +1012,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvancedTarget() {
                              std::move(advanced_done_button), nullptr);
  }
  
@@ -439,7 +439,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
      std::unique_ptr<views::View> child_view,
      std::unique_ptr<views::Label> language_title_label,
      std::unique_ptr<views::Button> advanced_reset_button,
-@@ -1103,7 +1103,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvanced(
+@@ -1102,7 +1102,7 @@ std::unique_ptr<views::View> TranslateBubbleView::CreateViewAdvanced(
    return view;
  }
  
@@ -448,7 +448,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    const int language_icon_id = IDR_TRANSLATE_BUBBLE_ICON;
    std::unique_ptr<views::ImageView> language_icon =
        std::make_unique<views::ImageView>();
-@@ -1111,7 +1111,7 @@ std::unique_ptr<views::ImageView> TranslateBubbleView::CreateTranslateIcon() {
+@@ -1110,7 +1110,7 @@ std::unique_ptr<views::ImageView> TranslateBubbleView::CreateTranslateIcon() {
    return language_icon;
  }
  
@@ -457,7 +457,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    // Three dots options menu button
    auto tab_translate_options_button =
        views::CreateVectorImageButtonWithNativeTheme(
-@@ -1119,7 +1119,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateOptionsMenuButton() {
+@@ -1118,7 +1118,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateOptionsMenuButton() {
                                                  ? kMoreVertIcon
                                                  : kBrowserToolsOldIcon);
    tab_translate_options_button->SetCallback(base::BindRepeating(
@@ -466,7 +466,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
        base::Unretained(tab_translate_options_button.get())));
    InstallCircleHighlightPathGenerator(tab_translate_options_button.get());
    std::u16string translate_options_button_label(
-@@ -1133,7 +1133,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateOptionsMenuButton() {
+@@ -1132,7 +1132,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateOptionsMenuButton() {
    return tab_translate_options_button;
  }
  
@@ -475,7 +475,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    auto close_button =
        views::BubbleFrameView::CreateCloseButton(base::BindRepeating(
            [](View* view) {
-@@ -1147,7 +1147,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateCloseButton() {
+@@ -1146,7 +1146,7 @@ std::unique_ptr<views::Button> TranslateBubbleView::CreateCloseButton() {
    return close_button;
  }
  
@@ -484,7 +484,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    const TranslateBubbleModel::ViewState state = GetViewState();
    if (state == TranslateBubbleModel::VIEW_STATE_SOURCE_LANGUAGE ||
        state == TranslateBubbleModel::VIEW_STATE_TARGET_LANGUAGE) {
-@@ -1159,7 +1159,7 @@ views::Checkbox* TranslateBubbleView::GetAlwaysTranslateCheckbox() {
+@@ -1158,7 +1158,7 @@ views::Checkbox* TranslateBubbleView::GetAlwaysTranslateCheckbox() {
    return always_translate_checkbox_;
  }
  
@@ -493,7 +493,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
      TranslateBubbleModel::ViewState view_state) {
    switch (view_state) {
      case TranslateBubbleModel::VIEW_STATE_BEFORE_TRANSLATE:
-@@ -1183,13 +1183,13 @@ void TranslateBubbleView::SetWindowTitle(
+@@ -1182,13 +1182,13 @@ void TranslateBubbleView::SetWindowTitle(
    }
  }
  
@@ -509,7 +509,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
      TranslateBubbleModel::ViewState view_state) {
    UpdateInsets(view_state);
  
-@@ -1240,12 +1240,12 @@ void TranslateBubbleView::SwitchView(
+@@ -1239,12 +1239,12 @@ void TranslateBubbleView::SwitchView(
    }
  }
  
@@ -524,7 +524,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
      TranslateBubbleModel::ViewState view_state) {
    if ((view_state == TranslateBubbleModel::VIEW_STATE_AFTER_TRANSLATE ||
         view_state == TranslateBubbleModel::VIEW_STATE_TRANSLATING) &&
-@@ -1263,14 +1263,14 @@ void TranslateBubbleView::SwitchTabForViewState(
+@@ -1262,14 +1262,14 @@ void TranslateBubbleView::SwitchTabForViewState(
    }
  }
  
@@ -541,7 +541,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    if (advanced_done_button_source_) {
      advanced_done_button_source_->SetText(
          l10n_util::GetStringUTF16(model_->IsPageTranslatedInCurrentLanguages()
-@@ -1289,7 +1289,7 @@ void TranslateBubbleView::UpdateAdvancedView() {
+@@ -1288,7 +1288,7 @@ void TranslateBubbleView::UpdateAdvancedView() {
    }
  }
  
@@ -550,7 +550,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
      std::u16string* source_language_name,
      std::u16string* target_language_name) {
    CHECK(source_language_name && target_language_name,
-@@ -1302,7 +1302,7 @@ void TranslateBubbleView::UpdateLanguageNames(
+@@ -1301,7 +1301,7 @@ void TranslateBubbleView::UpdateLanguageNames(
        model_->GetTargetLanguageNameAt(previous_target_language_index_);
  }
  
@@ -559,7 +559,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
    const int horizontal_spacing =
        provider->GetDistanceMetric(views::DISTANCE_RELATED_CONTROL_HORIZONTAL);
-@@ -1321,7 +1321,7 @@ void TranslateBubbleView::UpdateInsets(TranslateBubbleModel::ViewState state) {
+@@ -1320,7 +1320,7 @@ void TranslateBubbleView::UpdateInsets(TranslateBubbleModel::ViewState state) {
    }
  }
  
@@ -568,7 +568,7 @@ index 669dd1dc627f94e35e056e85b8889e7f113edcbf..c4e325dd4293fbdc1efe19468b1fccc4
    if (model_->IsPageTranslatedInCurrentLanguages()) {
      model_->RevertTranslation();
    } else {
-@@ -1330,5 +1330,5 @@ void TranslateBubbleView::RevertOrDeclineTranslation() {
+@@ -1329,5 +1329,5 @@ void TranslateBubbleView::RevertOrDeclineTranslation() {
    GetWidget()->Close();
  }
  

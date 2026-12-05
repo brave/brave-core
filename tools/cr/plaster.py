@@ -11,6 +11,7 @@ import argparse
 import ast
 from collections.abc import Iterator, KeysView, Mapping
 from dataclasses import dataclass, field
+import difflib
 import hashlib
 import itertools
 import logging
@@ -61,6 +62,11 @@ PLASTER_EXTENSION = '.yaml'
 # The file listing every repository brave-core patches.
 REPOSITORIES_FILE = PATCHES_PATH / '.repositories.cfg'
 
+# The chromium paths `update_patches` writes no patch for.
+UPDATE_PATCHES_EXCLUSIONS_FILE = (
+    repository.brave.root / 'build' / 'update_patches_exclusions.cfg'
+)
+
 # A particular gitattributes file that is used to ensure we get deterministic
 # patch output across platforms and git versions.
 PLASTER_GITATTRIBUTES_PATH = Path(__file__).parent / 'plaster_gitattributes'
@@ -103,6 +109,66 @@ class RewritersSchemaError(PlasterError):
 
 class RepositoriesFileError(PlasterError):
     """Raised when `patches/.repositories.cfg` is missing or malformed."""
+
+
+class ExcludedPlasterError(PlasterError):
+    """Raised for plaster files whose source `update_patches` excludes.
+
+    `update_patches` writes no patch for an excluded path, so an unscoped run
+    deletes the patch such a plaster writes.
+    """
+
+
+class UpdatePatchesExclusions:
+    """The chromium paths `update_patches` writes no patch for.
+
+    Read from `build/update_patches_exclusions.cfg` as `exclusionsFilter()` in
+    `build/commands/lib/updatePatches.ts` reads it: each line is `+<pattern>`,
+    excluding the paths it matches, or `-<pattern>`, keeping them whichever `+`
+    line also matches. A pattern is a path, a `<prefix>*` or a `*<suffix>`.
+    """
+
+    # Process-wide instance, loaded once by `load`.
+    _instance: ClassVar[UpdatePatchesExclusions | None] = None
+
+    def __init__(self, content: str):
+        self._excluded: list[str] = []
+        self._kept: list[str] = []
+        for number, line in enumerate(content.splitlines(), 1):
+            entry = line.split('#', 1)[0].strip()
+            if not entry:
+                continue
+            sign, pattern = entry[0], entry[1:].strip()
+            if sign not in ('+', '-'):
+                raise PlasterError(
+                    f'{UPDATE_PATCHES_EXCLUSIONS_FILE.name} line {number} '
+                    f'must start with + or -: {entry}'
+                )
+            (self._excluded if sign == '+' else self._kept).append(pattern)
+
+    @classmethod
+    def load(cls) -> UpdatePatchesExclusions:
+        """Return the process-wide exclusions, reading the file once."""
+        if cls._instance is None:
+            cls._instance = cls(
+                UPDATE_PATCHES_EXCLUSIONS_FILE.read_text(encoding='utf-8')
+            )
+        return cls._instance
+
+    @staticmethod
+    def _matches(pattern: str, path: str) -> bool:
+        if pattern.startswith('*'):
+            return path.endswith(pattern[1:])
+        if pattern.endswith('*'):
+            return path.startswith(pattern[:-1])
+        return path == pattern
+
+    def excludes(self, path: PurePath) -> bool:
+        """Whether `update_patches` writes no patch for chromium's `path`."""
+        posix = path.as_posix()
+        return not any(
+            self._matches(pattern, posix) for pattern in self._kept
+        ) and any(self._matches(pattern, posix) for pattern in self._excluded)
 
 
 class Repositories:
@@ -1507,7 +1573,8 @@ class CxxMakeVirtualRewriter(_AstGrepRewriter):
         - `method_name` — the method's name. Quote a destructor
           (`'~Foo'`), since a leading `~` is YAML null.
 
-        Each overload sharing the name is one change, so an overloaded method
+        Static declarations can't be virtual, and are never changed. Each
+        other overload sharing the name is one change, so an overloaded method
         needs a matching `count`.
 
         Example:
@@ -4970,12 +5037,14 @@ _GN_EDIT_INPUT_SCHEMA = {
 }
 
 # A `gn edit` op: the two arguments `gn edit` takes, as templates over the op's
-# declared `inputs`.
+# declared `inputs`. `additive` marks an op that only adds to the build file,
+# so an edit that takes anything out of it is refused.
 _GN_EDIT_SCHEMA = {
     'description': _NON_EMPTY_STR,
     'inputs': [_GN_EDIT_INPUT_SCHEMA],
     'pattern': _NON_EMPTY_STR,
     'command': _NON_EMPTY_STR,
+    schema.Optional('additive'): bool,
 }
 
 # Top-level schema for rewriters.pyl.
@@ -6215,13 +6284,52 @@ class GnEditSandbox:
         self._tempdir = None
         self._build_file = None
 
-    def run(self, *, command: str, pattern: str) -> GnEditOutcome:
+    # What a build file is made of, for telling whether an edit took anything
+    # out of it whatever the layout: a string, a comment, a name or number, or
+    # any other character on its own.
+    _TOKEN: Final = re.compile(
+        r'"(?:\\.|[^"\\])*"|#[^\n]*|[A-Za-z_][\w.]*|\d+|\S'
+    )
+
+    def _removed_by(self, contents: str) -> list[str]:
+        """The tokens the edit that produced `contents` took out of the file.
+
+        The edit is compared with the original as `gn format` writes it, which
+        sorts a list and spreads out a one-line one, as `gn edit` does when it
+        adds to either, so only a value that has gone from where it was counts.
+        Commas are left out: a list gains them as it grows.
+        """
+        try:
+            formatted = terminal.run(
+                [GN_BIN, 'format', '--stdin'],
+                cwd=_BRAVE_CORE_DIR,
+                stdin=self._contents,
+            ).stdout
+        except subprocess.CalledProcessError as e:
+            detail = ((e.stdout or '') + (e.stderr or '')).strip()
+            raise GnEditError(
+                f'gn format failed ({e.returncode}): {detail}'
+            ) from e
+        before = self._TOKEN.findall(formatted)
+        after = self._TOKEN.findall(contents)
+        removed = []
+        for tag, start, end, _, _ in difflib.SequenceMatcher(
+            None, before, after, autojunk=False
+        ).get_opcodes():
+            if tag in ('delete', 'replace'):
+                removed += [t for t in before[start:end] if t != ',']
+        return removed
+
+    def run(
+        self, *, command: str, pattern: str, additive: bool = False
+    ) -> GnEditOutcome:
         """Run `gn edit <command> <pattern>` and report what it did.
 
         Raises `GnEditError` when gn refuses the edit, which covers both a
         malformed command and a pattern matching no target, either way an error
-        in the plaster that named it, and when gn leaves a note in place of the
-        edit (see `_AMBIGUITY_NOTE`).
+        in the plaster that named it, when gn leaves a note in place of the
+        edit (see `_AMBIGUITY_NOTE`), and when an `additive` edit takes
+        something out of the file.
         """
         assert self._build_file is not None
         root = self._build_file.parent
@@ -6252,6 +6360,15 @@ class GnEditSandbox:
                 'gn edit left a note rather than editing, which it does where '
                 'the attribute is conditional; that edit has to be made by '
                 'hand'
+            )
+        removed = self._removed_by(contents) if additive else []
+        if removed:
+            raise GnEditError(
+                f'gn edit took {", ".join(removed)} out of the file instead of '
+                f'only adding, which it does for a value the target already '
+                f'adds under a condition, moving it out of that condition; add '
+                f'the value with `add_literal_to_list`, naming that condition '
+                f'with `conditional:`, or drop the entry'
             )
         return GnEditOutcome(
             contents=contents, changed=contents != self._contents
@@ -6291,6 +6408,7 @@ class GnEditEngine:
             outcome = sandbox.run(
                 command=spec['command'].format(**inputs),
                 pattern=spec['pattern'].format(**inputs),
+                additive=spec.get('additive', False),
             )
         self._source = outcome.contents
         return outcome
@@ -6508,7 +6626,43 @@ def get_plaster_files(filepaths: list[str] | None = None) -> list[PlasterFile]:
     every plaster targets, returns all of them.
 
     If no file paths are provided, all plaster files are returned.
+
+    Raises:
+        ExcludedPlasterError: if any of them targets a chromium path
+            `update_patches` excludes.
     """
+    plaster_files = _select_plaster_files(filepaths)
+    _refuse_excluded_sources(plaster_files)
+    return plaster_files
+
+
+def _refuse_excluded_sources(plaster_files: list[PlasterFile]) -> None:
+    """Raises for the plaster files whose chromium source `update_patches`
+    excludes, all of them at once."""
+    exclusions = UpdatePatchesExclusions.load()
+    excluded = []
+    for plaster_file in plaster_files:
+        target = PlasterTarget.resolve(plaster_file.path)
+        if target.repository.is_chromium and exclusions.excludes(target.source):
+            excluded.append(
+                f'  {plaster_file.path.relative_to(repository.brave.root)}'
+                f' targets {target.source.as_posix()}'
+            )
+    if excluded:
+        raise ExcludedPlasterError(
+            f'{UPDATE_PATCHES_EXCLUSIONS_FILE.name} excludes the sources of '
+            'these plaster files, so update_patches would delete their '
+            'patches:\n'
+            + '\n'.join(excluded)
+            + '\nRemove the plaster file, or keep its source in patches with '
+            'a `-<path>` line.'
+        )
+
+
+def _select_plaster_files(
+    filepaths: list[str] | None = None,
+) -> list[PlasterFile]:
+    """The plaster files `get_plaster_files` returns, before any check."""
     if not filepaths:
         return PlasterFile.find_all()
 

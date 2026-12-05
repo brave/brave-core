@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TabSwitcherActionMenuCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TabSwitcherActionMenuCoordinator.java
-index 3faf8a98ed08e39e5c2b0de5f56040374b252b2b..34da59f102824e63226f45678408a23a892beccb 100644
+index 06b534b8626a08669636ce0fcdcb60878583e022..ddab368b4488140feacfdf13d5bacc038bcfacd8 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TabSwitcherActionMenuCoordinator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TabSwitcherActionMenuCoordinator.java
-@@ -99,7 +99,7 @@ public class TabSwitcherActionMenuCoordinator {
+@@ -100,7 +100,7 @@ public class TabSwitcherActionMenuCoordinator {
              MonotonicObservableSupplier<TabModelSelector> tabModelSelectorSupplier,
              TabGroupExistenceChecker tabGroupExistenceChecker) {
          return createOnLongClickListener(

@@ -18,6 +18,7 @@
 #include "brave/components/containers/buildflags/buildflags.h"
 #include "chrome/browser/actor/actor_keyed_service.h"
 #include "chrome/browser/actor/actor_task.h"
+#include "chrome/browser/actor/tools/tool_result.h"
 #include "components/optimization_guide/content/browser/page_content_proto_provider.h"
 
 namespace actor::ui {
@@ -58,6 +59,10 @@ class ContentAgentToolProvider : public ToolProvider,
   void ExecuteActions(optimization_guide::proto::Actions actions,
                       Tool::UseToolCallback callback) override;
 
+  // Upstream doesn't implicitly grant a navigate target's origin anymore, and
+  // our tasks have no delegate to confirm new origins, so grant it explicitly.
+  static void GrantNavigateOrigins(optimization_guide::proto::Actions& actions);
+
   tabs::TabHandle GetTaskTabHandleForTesting() const {
     return task_tab_handle_;
   }
@@ -87,7 +92,7 @@ class ContentAgentToolProvider : public ToolProvider,
                       actor::mojom::ActionResultPtr result);
   void OnActionsFinished(
       Tool::UseToolCallback callback,
-      std::vector<actor::ActionResultWithLatencyInfo> action_results,
+      std::vector<actor::ToolResultWithLatencyInfo> action_results,
       actor::TabObservationStrategy observation_strategy);
   void ReceivedAnnotatedPageContent(
       Tool::UseToolCallback callback,

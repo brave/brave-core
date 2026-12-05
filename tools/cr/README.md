@@ -30,6 +30,8 @@ These are the user-facing scripts in this directory:
   `oldest..newest` git commit range.
 - `prune_test_filters.py` — Detects and (optionally) removes obsolete entries
   from the current platform's test-filter files.
+- `test_filters.py` — Finds, adds, removes, retargets and checks the entries of
+  the test filter files, keeping each sorted under the reason for it.
 - `autolift/autolift.py` — Helpers for the autonomous lift in
   [autolift/SKILL.md](autolift/SKILL.md): build log summaries, culprit lookup,
   culprit hash verification, the autofix run's CI report and fixup push, and

@@ -7,30 +7,27 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -BackgroundSyncManagerTest.WakeBrowserCalledForOneShotSync
+-BtmServiceHistogramTest.Deletion_Enforced
+-BtmServiceStateRemovalTest.BrowsingDataDeletion_Enabled
+-BtmServiceStateRemovalTest.BrowsingDataDeletion_RespectsStorageAccessGrantExceptions
+-IndexedDBTest.PutWithInvalidBlob/LevelDB
+-IndexedDBTest.PutWithInvalidBlob/SQLite
+-InputRouterImplTest.TimeoutMonitorStopWithMainThreadTouchAction
+-MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/0
+-MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/1
+-MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/2
+-MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/3
+-MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/4
+-PrefetchCanaryCheckerTest.NetworkConnectionShardsCache
+-RenderWidgetHostViewAuraOverscrollTest.ReverseFlingCancelsOverscroll
+-RendererWebAudioDeviceImplBufferSizeTest.ExactLatency_HighHardwareBufferSize_CapsAtMaxBufferSize
+-WebContentsImplTest.NoEarlyStop
 
 # 99.0% flake rate over 30 days per LUCI Analysis (125 passed, 1 failed, 12114 flaky).
 -BrowserMainLoopTest.PostCreateThreadsResultAbortsStartup
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--BtmServiceHistogramTest.Deletion_Enforced
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--BtmServiceStateRemovalTest.BrowsingDataDeletion_Enabled
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--BtmServiceStateRemovalTest.BrowsingDataDeletion_RespectsStorageAccessGrantExceptions
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--IndexedDBTest.PutWithInvalidBlob/LevelDB
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--IndexedDBTest.PutWithInvalidBlob/SQLite
-
 # 4.2% flake rate over 30 days per LUCI Analysis (23 passed, 0 failed, 1 flaky).
 -InputRouterImplTest.GestureTypesIgnoringAck
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--InputRouterImplTest.TimeoutMonitorStopWithMainThreadTouchAction
 
 # 68.4% flake rate over 30 days per LUCI Analysis (7260 passed, 0 failed, 15718 flaky).
 -LevelDbBackingStoreTest.CompactionTaskTiming
@@ -38,44 +35,17 @@
 # 76.1% flake rate over 30 days per LUCI Analysis (5489 passed, 0 failed, 17489 flaky).
 -LevelDbBackingStoreTest.TombstoneSweeperTiming
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/0
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/1
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/2
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/3
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--MediaStreamManagerCapturedSurfaceControlActionTest.FailsIfSelfCapture/4
-
 # 1.2% flake rate over 30 days per LUCI Analysis (22707 passed, 5 failed, 267 flaky).
 -NavigationURLLoaderImplTest.ForceAsyncInterceptorForRedirect
 
 # 1.4% flake rate over 30 days per LUCI Analysis (22649 passed, 5 failed, 325 flaky).
 -NavigationURLLoaderImplTest.ForceAsyncParseHeaders
 
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--PrefetchCanaryCheckerTest.NetworkConnectionShardsCache
-
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 14 failed, 0 flaky).
 -PrerenderHostRegistryTest.CreateAndStartHost_WhenPendingPrerendersExist
 
 # 2.2% flake rate over 30 days per LUCI Analysis (22472 passed, 5 failed, 503 flaky).
 -RenderFrameHostImplTest.CalculateStorageKeyFirstPartyOverride
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--RenderWidgetHostViewAuraOverscrollTest.ReverseFlingCancelsOverscroll
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--RendererWebAudioDeviceImplBufferSizeTest.ExactLatency_HighHardwareBufferSize_CapsAtMaxBufferSize
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--WebContentsImplTest.NoEarlyStop
 
 # 5.3% flake rate over 30 days per LUCI Analysis (24118 passed, 5 failed, 1357 flaky).
 -WebRtcInternalsMessageHandlerTest.DontRunJSBeforeNavigationCommitted

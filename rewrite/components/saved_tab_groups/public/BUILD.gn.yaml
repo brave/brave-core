@@ -7,9 +7,9 @@ substitutions:
   - description: |-
       Expose the saved tab groups proto to dependants
 
-      `gn edit` moves the label out of `deps` as it adds it here.
-    insert_into_list:
+      The label stays in the target's `deps` too, as GN allows it in both
+      lists.
+    add_literal_to_list:
       target: public
       list_name: public_deps
-      values:
-        - //components/saved_tab_groups/proto
+      literal: '[ "//components/saved_tab_groups/proto" ]'

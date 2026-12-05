@@ -1,8 +1,8 @@
 diff --git a/content/browser/web_contents/web_contents_impl.h b/content/browser/web_contents/web_contents_impl.h
-index 31c5a06b2260892af90c4f65b2f03f0617394a5a..1d8f4ae780d49879adb3e064e9a76cb39e2075a2 100644
+index 2c89577b71075d12152020fe1389d0086710035d..4e47ea28f788c6058f84bd0669db67ee444489c9 100644
 --- a/content/browser/web_contents/web_contents_impl.h
 +++ b/content/browser/web_contents/web_contents_impl.h
-@@ -1722,6 +1722,8 @@ class CONTENT_EXPORT WebContentsImpl
+@@ -1726,6 +1726,8 @@ class CONTENT_EXPORT WebContentsImpl
    // base::trace_event::TraceSessionObserver implementation:
    void OnStart(const perfetto::DataSourceBase::StartArgs&) override;
  
