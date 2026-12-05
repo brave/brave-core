@@ -31,10 +31,10 @@ namespace brave_news {
 // channel, publisher or direct feed.
 //
 // The subscription prefs remain the source of truth: local changes are picked
-// up by observing them and sent to sync. The DataTypeStore holds the sync
-// metadata and the last version of each subscription known to sync, which is
-// what local changes are diffed against. Changes from other devices aren't
-// applied yet (https://github.com/brave/brave-browser/issues/23054).
+// up by observing them, and remote changes are written back to them. The
+// DataTypeStore holds the sync metadata and the last version of each
+// subscription known to sync, which is what local changes are diffed against.
+// Conflicts go to whichever side changed most recently (`changed_at`).
 class BraveNewsSyncBridge : public syncer::DataTypeSyncBridge,
                             public BraveNewsPrefManager::PrefObserver {
  public:
@@ -63,6 +63,9 @@ class BraveNewsSyncBridge : public syncer::DataTypeSyncBridge,
       const syncer::EntityData& entity_data) const override;
   std::string GetStorageKey(
       const syncer::EntityData& entity_data) const override;
+  syncer::ConflictResolution ResolveConflict(
+      const std::string& storage_key,
+      const syncer::EntityData& remote_data) const override;
   void ApplyDisableSyncChanges(std::unique_ptr<syncer::MetadataChangeList>
                                    delete_metadata_change_list) override;
   sync_pb::EntitySpecifics TrimAllSupportedFieldsFromRemoteSpecifics(
@@ -110,6 +113,9 @@ class BraveNewsSyncBridge : public syncer::DataTypeSyncBridge,
 
   std::unique_ptr<syncer::DataTypeStore> store_;
 
+  // Set while remote changes are written to prefs, so they aren't mistaken for
+  // local changes.
+  bool applying_remote_changes_ = false;
 
   base::ScopedObservation<BraveNewsPrefManager,
                           BraveNewsPrefManager::PrefObserver>
