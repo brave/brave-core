@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.ci_issues;
+package recipe_modules.browser.ci_issues;
 
 // Where CI files what a build found. Each repository is CI's to give: none
 // files nothing of that kind.

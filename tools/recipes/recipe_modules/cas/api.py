@@ -10,7 +10,7 @@ import contextlib
 from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING
 
-from PB.recipe_modules.brave.cas.properties import (
+from PB.recipe_modules.browser.cas.properties import (
     EnvProperties,
     InputProperties,
 )
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     import config_types
-    from recipe_modules import cas
+    from recipe_modules.browser import cas
 
 # The remote execution client's package, which `remotetool` comes in.
 REMOTETOOL_PACKAGE = 'infra/rbe/client/${platform}'

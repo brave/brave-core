@@ -7,8 +7,8 @@ syntax = "proto3";
 
 // A module's own PROPERTIES proto declares the package as the module's
 // namespace (the file name is dropped), so the message imports from
-// PB.recipe_modules.brave.hello.properties.
-package recipe_modules.brave.hello;
+// PB.recipe_modules.browser.hello.properties.
+package recipe_modules.browser.hello;
 
 message InputProperties {
   // Who to greet. Fed into the config system as the `TARGET` default via

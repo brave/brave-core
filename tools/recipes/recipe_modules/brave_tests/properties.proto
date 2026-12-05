@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.brave_tests;
+package recipe_modules.browser.brave_tests;
 
 message InputProperties {
   // A directory to write each suite's JUnit XML report to, as

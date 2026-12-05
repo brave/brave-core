@@ -18,7 +18,7 @@ from dataclasses import dataclass
 import enum
 from typing import Any
 
-from recipe_modules.ci_issues import Action, Filed, Filing, Where
+from recipe_modules.browser.ci_issues import Action, Filed, Filing, Where
 
 
 class Audience(enum.StrEnum):

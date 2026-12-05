@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import sanitizer_findings
+from recipe_modules.browser import sanitizer_findings
 from recipe_test_api import RecipeTestApi
 from sanitizer_reports import ReportParser, RunReports
 

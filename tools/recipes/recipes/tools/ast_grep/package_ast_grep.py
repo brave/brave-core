@@ -8,9 +8,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipes.brave.tools.ast_grep.package_ast_grep import InputProperties
+from PB.recipes.browser.tools.ast_grep.package_ast_grep import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     brave_core_checkout,
     chromium_checkout,
     depot_tools,

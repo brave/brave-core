@@ -33,7 +33,7 @@ from engine_types import PerGreenletStateRegistry
 from recipe_api import RecipeApi
 
 if TYPE_CHECKING:
-    from recipe_modules import futures as futures_mod
+    from recipe_modules.browser import futures as futures_mod
 
 T = TypeVar('T')
 

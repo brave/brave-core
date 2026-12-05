@@ -8,13 +8,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.step.tests.output_properties import (
+from PB.recipe_modules.browser.step.tests.output_properties import (
     Artefact,
     InputProperties,
 )
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import step
+from recipe_modules.browser import step
 from recipe_test_api import RecipeTestApi
 
 

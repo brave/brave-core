@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     claude_cli,
     env,
     path,

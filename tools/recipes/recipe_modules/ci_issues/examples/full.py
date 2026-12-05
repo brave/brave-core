@@ -10,11 +10,11 @@ from dataclasses import dataclass
 import string
 
 import post_process
-from PB.recipe_modules.brave.ci_issues.examples.full import InputProperties
+from PB.recipe_modules.browser.ci_issues.examples.full import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import ci_issues, gh
-from recipe_modules.ci_issues import policy, requests
-from recipe_modules.sanitizer_findings import Findings
+from recipe_modules.browser import ci_issues, gh
+from recipe_modules.browser.ci_issues import policy, requests
+from recipe_modules.browser.sanitizer_findings import Findings
 from recipe_test_api import RecipeTestApi
 from sanitizer_reports import Frame, Report, RunReports, Sanitizer
 from test_results import SuiteOutcome, TestFailure

@@ -10,10 +10,10 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from PB.recipe_modules.brave.ci_issues.properties import InputProperties
+from PB.recipe_modules.browser.ci_issues.properties import InputProperties
 from recipe_api import RecipeApi
-from recipe_modules.gh import Issue, IssueState, Label
-from recipe_modules.sanitizer_findings import Findings
+from recipe_modules.browser.gh import Issue, IssueState, Label
+from recipe_modules.browser.sanitizer_findings import Findings
 from test_results import SuiteOutcome
 
 from . import policy, requests
@@ -21,7 +21,7 @@ from .policy import Action, Kind, Where
 from .requests import IssueRequest
 
 if TYPE_CHECKING:
-    from recipe_modules import ci_issues
+    from recipe_modules.browser import ci_issues
 
 # The output property what was filed is reported in.
 OUTPUT_PROPERTY = 'ci_issues'

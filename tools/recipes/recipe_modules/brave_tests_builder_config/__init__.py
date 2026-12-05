@@ -9,7 +9,7 @@ A trimmed port of upstream's `chromium_tests_builder_config`.
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.brave_tests_builder_config.properties import (
+from PB.recipe_modules.browser.brave_tests_builder_config.properties import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi

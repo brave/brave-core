@@ -5,9 +5,9 @@
 
 syntax = "proto3";
 
-package recipes.brave.cr.autolift;
+package recipes.browser.cr.autolift;
 
-import "recipes/brave/cr/commit.proto";
+import "recipes/browser/cr/commit.proto";
 
 message InputProperties {
   // The milestone of the `cr<N>` branch to lift; the latest `cr<N>` branch on
@@ -35,7 +35,7 @@ message InputProperties {
 message ReviewCommit {
   // The branch it was pushed to, e.g. `cr159` or `cr157.x-on-1.100.x`.
   string branch = 1;
-  recipes.brave.cr.commit.Commit commit = 2;
+  recipes.browser.cr.commit.Commit commit = 2;
   // The commit on GitHub.
   string url = 3;
 }

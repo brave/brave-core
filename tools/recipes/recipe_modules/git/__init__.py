@@ -7,7 +7,7 @@
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import step
+from recipe_modules.browser import step
 
 from .api import GitApi as API
 

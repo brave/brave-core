@@ -43,7 +43,7 @@ from recipe_test_api import StepTestData
 from step_data import StepData
 
 if TYPE_CHECKING:
-    from recipe_modules import file
+    from recipe_modules.browser import file
 
 ProtoMessage = TypeVar('ProtoMessage', bound=Message)
 

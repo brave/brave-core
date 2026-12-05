@@ -13,9 +13,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipes.brave.isolates.run import InputProperties
+from PB.recipes.browser.isolates.run import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import cas, context, depot_tools, path, step
+from recipe_modules.browser import cas, context, depot_tools, path, step
 from recipe_test_api import RecipeTestApi
 
 

@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.git_cache;
+package recipe_modules.browser.git_cache;
 
 message EnvProperties {
   // The env with the path for the git cache repos.

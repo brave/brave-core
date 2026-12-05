@@ -10,14 +10,14 @@ import logging
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from PB.recipe_modules.brave.cipd.properties import EnvProperties
+from PB.recipe_modules.browser.cipd.properties import EnvProperties
 from recipe_api import RecipeApi
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     import config_types
-    from recipe_modules import cipd
+    from recipe_modules.browser import cipd
 
 
 class CipdApi(RecipeApi):

@@ -37,7 +37,7 @@ from engine_types import PerGreenletState
 from recipe_api import RecipeApi
 
 if TYPE_CHECKING:
-    from recipe_modules import context
+    from recipe_modules.browser import context
 
 
 def _check_type(

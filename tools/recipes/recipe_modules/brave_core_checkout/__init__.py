@@ -6,11 +6,11 @@
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.brave_core_checkout.properties import (
+from PB.recipe_modules.browser.brave_core_checkout.properties import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     chromium_checkout,
     context,
     depot_tools,

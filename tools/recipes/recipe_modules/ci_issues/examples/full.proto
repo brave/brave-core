@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.ci_issues.examples.full;
+package recipe_modules.browser.ci_issues.examples.full;
 
 message InputProperties {
   // How many more tests than the example's own fail, each for a reason of

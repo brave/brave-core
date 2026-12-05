@@ -14,9 +14,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipes.brave.isolates.archive import InputProperties
+from PB.recipes.browser.isolates.archive import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import cas, context, depot_tools, file, path, step
+from recipe_modules.browser import cas, context, depot_tools, file, path, step
 from recipe_test_api import RecipeTestApi
 
 # Brave's suites, on top of Chromium's.

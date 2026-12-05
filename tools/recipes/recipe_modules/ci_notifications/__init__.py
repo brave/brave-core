@@ -8,7 +8,7 @@ it."""
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import step
+from recipe_modules.browser import step
 
 from .api import CiNotificationsApi as API
 from .notifications import Audience, Notification

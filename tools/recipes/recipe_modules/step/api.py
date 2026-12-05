@@ -26,7 +26,7 @@ from resource_semaphore import ResourceWaiter
 from step_data import StepData
 
 if TYPE_CHECKING:
-    from recipe_modules import step as step_mod
+    from recipe_modules.browser import step as step_mod
 
 # _UNSET_COST means "the caller said nothing about cost", and the default,
 # which is also different from an explicit `cost=None`, which opts the step out

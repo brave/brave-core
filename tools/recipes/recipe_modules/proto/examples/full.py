@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.proto.examples.full import Config
+from PB.recipe_modules.browser.proto.examples.full import Config
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     path,
     proto,
     step,

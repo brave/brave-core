@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PB.recipe_modules.brave.hello.properties import InputProperties
+from PB.recipe_modules.browser.hello.properties import InputProperties
 from recipe_api import RecipeApi
 
 if TYPE_CHECKING:
-    from recipe_modules import hello
+    from recipe_modules.browser import hello
 
 
 class HelloApi(RecipeApi):

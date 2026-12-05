@@ -27,7 +27,7 @@ import config_types
 from recipe_api import OutputPlaceholder, RecipeApi, returns_placeholder
 
 if TYPE_CHECKING:
-    from recipe_modules import json as json_mod
+    from recipe_modules.browser import json as json_mod
 
 # JSON is meant to be read by whoever debugs a build, so anything encoded here
 # gets the same treatment: stable key order and a real indent.

@@ -12,7 +12,7 @@ File content travels in and out of the step through placeholders (see
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     depot_tools,
     json,
     path,

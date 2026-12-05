@@ -6,9 +6,9 @@
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.ci_issues.properties import InputProperties
+from PB.recipe_modules.browser.ci_issues.properties import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import gh, step
+from recipe_modules.browser import gh, step
 
 from .api import CiIssuesApi as API
 from .api import Filed, Filing

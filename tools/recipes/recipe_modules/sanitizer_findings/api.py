@@ -16,7 +16,7 @@ from sanitizer_reports import RunReports
 from .findings import Findings
 
 if TYPE_CHECKING:
-    from recipe_modules import sanitizer_findings
+    from recipe_modules.browser import sanitizer_findings
 
 # The output property the findings are reported in.
 OUTPUT_PROPERTY = 'sanitizer_findings'

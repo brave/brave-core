@@ -19,7 +19,7 @@ from dataclasses import dataclass
 import hashlib
 import re
 
-from recipe_modules.sanitizer_findings import Finding, Findings
+from recipe_modules.browser.sanitizer_findings import Finding, Findings
 from sanitizer_reports import Sanitizer
 from test_results import SuiteOutcome, TestFailure, trim_output
 

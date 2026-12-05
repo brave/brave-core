@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from post_process import DropExpectation, StepCommandRE
 from recipe_api import RecipeScriptApi
-from recipe_modules import hello
+from recipe_modules.browser import hello
 from recipe_test_api import RecipeTestApi
 
 

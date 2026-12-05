@@ -18,7 +18,7 @@ from dataclasses import dataclass
 import enum
 import re
 
-from recipe_modules.gh import IssueState, Label, StateReason
+from recipe_modules.browser.gh import IssueState, Label, StateReason
 
 
 class Action(enum.StrEnum):

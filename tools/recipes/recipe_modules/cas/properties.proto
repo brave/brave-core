@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.cas;
+package recipe_modules.browser.cas;
 
 message InputProperties {
   // The remote execution service whose CAS trees go to, with its port, e.g.

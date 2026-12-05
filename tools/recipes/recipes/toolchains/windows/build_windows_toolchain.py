@@ -9,11 +9,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipes.brave.toolchains.windows.build_windows_toolchain import (
+from PB.recipes.browser.toolchains.windows.build_windows_toolchain import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     brave_core_checkout,
     depot_tools,
     git,

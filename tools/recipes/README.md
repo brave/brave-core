@@ -50,7 +50,7 @@ so IDEs and type checkers see what `api` holds:
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import path, platform, step
+from recipe_modules.browser import path, platform, step
 from recipe_test_api import RecipeTestApi
 
 
@@ -88,7 +88,7 @@ sibling `.proto` file:
 ```proto
 // recipes/toolchains/rust/package_rust.proto
 syntax = "proto3";
-package recipes.brave.toolchains.rust.package_rust;
+package recipes.browser.toolchains.rust.package_rust;
 
 message InputProperties {
   int32 brave_subrevision = 1;
@@ -100,7 +100,7 @@ Then import the generated message from the `PB` namespace and assign it:
 
 ```python
 # recipes/toolchains/rust/package_rust.py
-from PB.recipes.brave.toolchains.rust.package_rust import InputProperties
+from PB.recipes.browser.toolchains.rust.package_rust import InputProperties
 
 PROPERTIES = InputProperties
 
@@ -115,7 +115,7 @@ An `ENV_PROPERTIES` is very similar to a regular property. An example of a an
 ```proto
 // recipe_modules/git_cache/properties.proto
 syntax = "proto3";
-package recipe_modules.brave.git_cache;
+package recipe_modules.browser.git_cache;
 
 message EnvProperties {
   string GIT_CACHE_PATH = 1;  // All envvar keys must be capitalized.
@@ -168,7 +168,7 @@ of upstream's `$repo/module`):
 ```proto
 // recipe_modules/hello/properties.proto
 syntax = "proto3";
-package recipe_modules.brave.hello;
+package recipe_modules.browser.hello;
 
 message InputProperties {
   string target = 1;
@@ -180,7 +180,7 @@ Assign the message as `PROPERTIES` in the module's `__init__.py` (next to
 
 ```python
 # recipe_modules/hello/__init__.py
-from PB.recipe_modules.brave.hello.properties import InputProperties
+from PB.recipe_modules.browser.hello.properties import InputProperties
 
 @dataclass
 class DEPS(RecipeScriptApi):
@@ -759,7 +759,7 @@ back as that message.
 ```proto
 // recipe_modules/artefacts/artefacts.proto
 syntax = "proto3";
-package recipe_modules.brave.artefacts;
+package recipe_modules.browser.artefacts;
 
 message Artefact {
   string url = 1;
@@ -778,13 +778,13 @@ def RunSteps(api: DEPS) -> None:
 ```proto
 // recipes/test.proto, the consumer
 syntax = "proto3";
-package recipes.brave.test;
+package recipes.browser.test;
 
-import "recipe_modules/brave/artefacts/artefacts.proto";
+import "recipe_modules/browser/artefacts/artefacts.proto";
 
 message InputProperties {
   string got_revision = 1;
-  recipe_modules.brave.artefacts.Artefact artefact = 2;
+  recipe_modules.browser.artefacts.Artefact artefact = 2;
 }
 ```
 
