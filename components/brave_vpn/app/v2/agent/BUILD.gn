@@ -197,7 +197,6 @@ source_set("unit_tests") {
     "//base/test:test_support",
     "//brave/components/brave_vpn/app/v2/shared:test_support",
     "//brave/components/brave_vpn/common/mojom:agent",
-    "//components/named_mojo_ipc_server:test_support",
     "//mojo/public/cpp/bindings",
     "//net:test_support",
     "//testing/gtest",

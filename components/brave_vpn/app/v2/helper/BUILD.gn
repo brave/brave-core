@@ -19,6 +19,10 @@ source_set("core") {
   sources = [
     "agent_host_impl.cc",
     "agent_host_impl.h",
+    "agent_host_provider_impl.cc",
+    "agent_host_provider_impl.h",
+    "agent_registry.cc",
+    "agent_registry.h",
     "helper_app.cc",
     "helper_app.h",
   ]
@@ -27,6 +31,7 @@ source_set("core") {
     "//base",
     "//brave/components/brave_vpn/app/v2/shared",
     "//brave/components/brave_vpn/common/mojom:helper",
+    "//components/named_mojo_ipc_server",
     "//mojo/public/cpp/bindings",
   ]
 }
@@ -135,14 +140,38 @@ if (is_mac) {
   }
 }
 
+source_set("test_support") {
+  testonly = true
+
+  sources = [
+    "test/fake_agent_endpoint.cc",
+    "test/fake_agent_endpoint.h",
+    "test/fake_agent_peer.cc",
+    "test/fake_agent_peer.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_vpn/common/mojom:helper",
+    "//mojo/public/cpp/platform",
+  ]
+}
+
 source_set("unit_tests") {
   testonly = true
-  sources = [ "agent_host_impl_unittest.cc" ]
+  sources = [
+    "agent_host_impl_unittest.cc",
+    "agent_host_provider_impl_unittest.cc",
+    "agent_registry_unittest.cc",
+  ]
 
   deps = [
     ":core",
+    ":test_support",
     "//base",
     "//base/test:test_support",
+    "//brave/components/brave_vpn/app/v2/shared:test_support",
     "//brave/components/brave_vpn/common/mojom:helper",
     "//mojo/public/cpp/bindings",
     "//testing/gtest",
