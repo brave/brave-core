@@ -4,25 +4,26 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
+import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
 import 'chrome://resources/cr_elements/cr_radio_button/cr_radio_button.js'
 import 'chrome://resources/cr_elements/cr_radio_group/cr_radio_group.js'
-import 'chrome://resources/cr_elements/cr_shared_style.css.js'
 import 'chrome://resources/cr_elements/cr_shared_vars.css.js'
 import '../search_page/search_engine_icon.js';
-import '../settings_shared.css.js'
 import '../site_favicon.js'
 
 import type {CrDialogElement} from 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
 import {assert} from 'chrome://resources/js/assert.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import {loadTimeData} from '../i18n_setup.js'
 
 import type {SearchEngine} from '../search_page/search_engines_browser_proxy.js'
 import type {BraveSearchEnginesPageBrowserProxy} from './brave_search_engines_page_browser_proxy.js'
 import {BraveSearchEnginesPageBrowserProxyImpl} from './brave_search_engines_page_browser_proxy.js'
 
-import {getTemplate} from './private_search_engine_list_dialog.html.js'
+import {getCss} from './private_search_engine_list_dialog.css.js'
+import {getHtml} from './private_search_engine_list_dialog.html.js'
 
 export interface SettingsPrivateSearchEngineListDialogElement {
   $: {
@@ -31,7 +32,7 @@ export interface SettingsPrivateSearchEngineListDialogElement {
 }
 
 const SettingsPrivateSearchEngineListDialogElementBase =
-  WebUiListenerMixin(PolymerElement)
+  WebUiListenerMixinLit(CrLitElement)
 
 export class SettingsPrivateSearchEngineListDialogElement extends
     SettingsPrivateSearchEngineListDialogElementBase {
@@ -39,64 +40,70 @@ export class SettingsPrivateSearchEngineListDialogElement extends
     return 'settings-private-search-engine-list-dialog'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
       /**
        * List of search engines available.
        */
-      searchEngines: {
-        type: Array,
-        observer: 'searchEnginesChanged_',
-      },
+      searchEngines: {type: Array},
 
       /**
        * The id of the search engine that is selected by the user.
        */
-      selectedEngineId_: {
-        type: String,
-        value: '',
-      },
+      selectedEngineId_: {type: String},
 
       /**
        * Promoted search engine
        */
-       promotedEngine_: {
-         type: Object,
-         computed: 'computePromotedEngine_(searchEngines)',
-       },
+      promotedEngine_: {type: Object},
     }
   }
 
-  declare searchEngines: SearchEngine[]
+  accessor searchEngines: SearchEngine[] = []
 
-  private declare promotedEngine_: SearchEngine|undefined
-  private declare selectedEngineId_: string
+  protected accessor promotedEngine_: SearchEngine|undefined
+  protected accessor selectedEngineId_: string = ''
   private browserProxy_: BraveSearchEnginesPageBrowserProxy =
       BraveSearchEnginesPageBrowserProxyImpl.getInstance()
 
-  private onSetAsDefaultClick_() {
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties)
+
+    if (changedProperties.has('searchEngines')) {
+      this.promotedEngine_ = this.computePromotedEngine_(this.searchEngines)
+      this.searchEnginesChanged_()
+    }
+  }
+
+  protected onSetAsDefaultClick_() {
     const searchEngine = this.searchEngines.find(
       engine => engine.id === this.selectedEngineId_)
     assert(searchEngine)
 
     this.browserProxy_.setDefaultPrivateSearchEngine(searchEngine.id)
 
-    this.dispatchEvent(new CustomEvent('private-search-engine-changed', {
-      bubbles: true,
-      composed: true,
-      detail: {
-        searchEngine: searchEngine,
-      },
-    }))
+    this.fire('private-search-engine-changed', {searchEngine: searchEngine})
     this.$.dialog.close()
   }
 
-  private onCancelClick_() {
+  protected onCancel_() {
     this.$.dialog.close()
+  }
+
+  protected onCancelClick_() {
+    this.$.dialog.close()
+  }
+
+  protected onRadioGroupSelectedChanged_(e: CustomEvent<{value: string}>) {
+    this.selectedEngineId_ = e.detail.value
   }
 
   private searchEnginesChanged_() {
@@ -110,7 +117,7 @@ export class SettingsPrivateSearchEngineListDialogElement extends
     this.selectedEngineId_ = defaultSearchEngine.id
   }
 
-  private isPromotedEngine_(engine: SearchEngine): boolean {
+  protected isPromotedEngine_(engine: SearchEngine): boolean {
     return this.promotedEngine_ === engine
   }
 
