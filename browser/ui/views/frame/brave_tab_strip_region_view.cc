@@ -536,7 +536,7 @@ void BraveHorizontalTabStripRegionView::UpdateTabStripMargin() {
     bool is_frame_condensed =
         browser_frame_view && browser_frame_view->IsFrameCondensed();
     if (!is_frame_condensed && !vertical_tabs) {
-      margins.set_left(tabs::kHorizontalTabStripLeftMargin);
+      margins.set_left(tabs::GetHorizontalTabStripLeftMargin());
     } else {
       margins.set_left(0);
     }

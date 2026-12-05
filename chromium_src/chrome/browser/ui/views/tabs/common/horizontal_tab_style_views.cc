@@ -199,7 +199,7 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
     // rectangle.
     aligned_bounds.Inset(
         gfx::InsetsF::VH(tabs::GetHorizontalTabVerticalSpacing() * scale,
-                         tabs::kHorizontalTabInset * scale));
+                         tabs::GetHorizontalTabInset() * scale));
 
     // For hit testing, expand the rectangle so that the visual margins around
     // tabs can be used to select the tab. This will ensure that there is no
@@ -208,7 +208,7 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
     if (path_type == TabStyle::PathType::kHitTest) {
       auto hit_test_outsets =
           gfx::OutsetsF::VH(tabs::GetHorizontalTabVerticalSpacing() * scale,
-                            tabs::kHorizontalTabGap / 2 * scale);
+                            tabs::GetHorizontalTabGap() / 2 * scale);
 
       // Note that upstream's `ShouldExtendHitTest` does not currently take into
       // account some "condensed" frame scenarios on Linux.
@@ -230,9 +230,9 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
       if (frame_condensed && tab_container &&
           tab_container->GetModelIndexOf(tab()) == 0) {
         if (tab()->GetMirrored()) {
-          hit_test_outsets.set_right(tabs::kHorizontalTabInset * scale);
+          hit_test_outsets.set_right(tabs::GetHorizontalTabInset() * scale);
         } else {
-          hit_test_outsets.set_left(tabs::kHorizontalTabInset * scale);
+          hit_test_outsets.set_left(tabs::GetHorizontalTabInset() * scale);
         }
       }
 
@@ -630,11 +630,11 @@ gfx::Insets BraveVerticalTabStyle::GetInsetsInSplitTile() const {
   const int padding = GetPaddingInSplitTile();
 
   if (!ShouldShowVerticalTabs()) {
-    // The tab's shape is already inset by kHorizontalTabInset horizontally, the
-    // same as the tile's bounding box, which leaves kHorizontalTabGap between
-    // adjacent tabs. Adjust the inner edge so that the gap between split tabs
-    // matches the padding.
-    const int inner = (padding - tabs::kHorizontalTabGap) / 2;
+    // The tab's shape is already inset by GetHorizontalTabInset()
+    // horizontally, the same as the tile's bounding box, which leaves
+    // GetHorizontalTabGap() between adjacent tabs. Adjust the inner edge so
+    // that the gap between split tabs matches the padding.
+    const int inner = (padding - tabs::GetHorizontalTabGap()) / 2;
     // The tab's shape is already inset vertically by
     // GetHorizontalTabVerticalSpacing() while the tile's bounding box is inset
     // by kHorizontalSplitViewTileVerticalMargin.

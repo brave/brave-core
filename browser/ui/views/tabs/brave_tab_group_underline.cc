@@ -60,7 +60,7 @@ gfx::Insets BraveTabGroupUnderline::GetInsetsForUnderline(
   // For horizontal tabs, the underline should be inset slightly within the
   // visual edges of the tab.
   int horizontal_inset =
-      TabGroupUnderline::kStrokeThickness + tabs::kHorizontalTabInset;
+      TabGroupUnderline::kStrokeThickness + tabs::GetHorizontalTabInset();
 
   return gfx::Insets::VH(0, horizontal_inset);
 }
@@ -119,7 +119,7 @@ int BraveTabGroupUnderline::GetStrokeInset() {
   if (!tabs::HorizontalTabsUpdateEnabled()) {
     return TabGroupUnderline::GetStrokeInset();
   }
-  return tabs::kHorizontalTabInset;
+  return tabs::GetHorizontalTabInset();
 }
 
 BEGIN_METADATA(BraveTabGroupUnderline)

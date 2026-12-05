@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_group_style.cc b/chrome/browser/ui/views/tabs/common/tab_group_style.cc
-index d1da139046c12d61ab53de2dc643eee450759d32..11d63c996a87d55b375c84383b415913fe32c3f1 100644
+index d1da139046c12d61ab53de2dc643eee450759d32..504516e7bcc31ccd32484930e4bda728ee2d0c0e 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_group_style.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_group_style.cc
 @@ -8,6 +8,7 @@
@@ -22,7 +22,7 @@ index d1da139046c12d61ab53de2dc643eee450759d32..11d63c996a87d55b375c84383b415913
    return gfx::Point(GetLeadingGroupHeaderPadding(), total_space / 2);
 +  }();
 +  if (tabs::HorizontalTabsUpdateEnabled()) {
-+    offset.set_x(tabs::kHorizontalTabInset);
++    offset.set_x(tabs::GetHorizontalTabInset());
 +  }
 +  return offset;
  }

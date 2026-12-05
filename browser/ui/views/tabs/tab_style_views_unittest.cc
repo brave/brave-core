@@ -329,7 +329,7 @@ class BraveTabStyleSplitTabTest : public BraveTabStyleIsHoveringTest {
     // Matches the bounding box painted by BraveTabContainer.
     gfx::RectF tile(gfx::UnionRects(tab1->bounds(), tab2->bounds()));
     tile.Inset(gfx::InsetsF::VH(tabs::kHorizontalSplitViewTileVerticalMargin,
-                                tabs::kHorizontalTabInset));
+                                tabs::GetHorizontalTabInset()));
 
     const gfx::RectF shape1 = GetShapeBoundsInParent(tab1);
     const gfx::RectF shape2 = GetShapeBoundsInParent(tab2);
