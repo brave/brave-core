@@ -2,7 +2,8 @@
   "disabled_checks": {
     // Checks defined in the //PRESUBMIT.py global scope.
     "//PRESUBMIT.py": [
-      // We don't use OWNERS files.
+      // Our OWNERS files, like .github/CODEOWNERS, have their own rules for
+      // security-sensitive files.
       "CheckSecurityOwners",
       // This validates added strings with screenshot tests which we don't use.
       "CheckStrings",
@@ -21,7 +22,8 @@
     "canned": [
       // Disable Chromium license check. We use our own checker.
       "CheckLicense",
-      // We don't use OWNERS files.
+      // Gerrit's code-owners plugin checks owners itself, and imports lists of
+      // owners from another project, which these checks cannot read.
       "CheckOwnersFormat",
       "CheckOwners",
       // We don't use AUTHORS file.

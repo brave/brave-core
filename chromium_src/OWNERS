@@ -1,0 +1,8 @@
+file:infra/great_infra:main:/gerrit/owners/CHROMIUM_SRC_REVIEWERS_OWNERS
+
+# chromium_src Typescript and CSS overrides
+per-file *.css=file:infra/great_infra:main:/gerrit/owners/CHROMIUM_SRC_WEB_REVIEWERS_OWNERS
+per-file *.ts=file:infra/great_infra:main:/gerrit/owners/CHROMIUM_SRC_WEB_REVIEWERS_OWNERS
+
+# include_rules
+per-file DEPS=file:infra/great_infra:main:/gerrit/owners/DEPS_REVIEWERS_OWNERS

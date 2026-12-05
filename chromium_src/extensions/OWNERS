@@ -1,0 +1,2 @@
+# Chromium Extension API modifications
+per-file *_features.json=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS

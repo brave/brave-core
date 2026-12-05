@@ -1,0 +1,2 @@
+# BravePrefServiceBridge is deprecated
+per-file brave_pref_service_bridge.cc=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
