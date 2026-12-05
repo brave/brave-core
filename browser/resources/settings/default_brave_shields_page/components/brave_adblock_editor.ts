@@ -5,36 +5,42 @@
 
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 
-import {PrefServiceObserverMixin} from '../../pref_service_observer_mixin.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import {BaseMixin} from '../../base_mixin.js'
+import {getCss} from './brave_adblock_editor.css.js'
+import {getHtml} from './brave_adblock_editor.html.js'
 
-import {getTemplate} from './brave_adblock_editor.html.js'
+const AdblockEditorElementBase =
+  PrefServiceObserverMixinLit(I18nMixinLit(CrLitElement))
 
-const AdBlockFiltersEditorBase = PrefServiceObserverMixin(I18nMixin(BaseMixin(PolymerElement)))
-
-class AdBlockFiltersEditor extends AdBlockFiltersEditorBase {
+export class AdblockEditorElement extends AdblockEditorElementBase {
   static get is() {
-    return 'adblock-filter-editor'
+    return 'adblock-editor'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
       value: {
-        type: String
+        type: String,
+        notify: true,
       },
-      developerModePref_: Object
+      developerModePref_: {type: Object},
     }
   }
 
-  private declare value: string
-  private declare developerModePref_: chrome.settingsPrivate.PrefObject<boolean>
+  accessor value: string = ''
+  protected accessor developerModePref_:
+    chrome.settingsPrivate.PrefObject<boolean> | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -42,13 +48,19 @@ class AdBlockFiltersEditor extends AdBlockFiltersEditorBase {
     this.mirrorPref('brave.ad_block.developer_mode', 'developerModePref_')
   }
 
-  handleInputChange_(e: Event) {
+  protected onInput_(e: Event) {
     this.value = (e.target as HTMLInputElement).value
   }
 
-  handleSave_() {
+  protected onSaveClick_() {
     this.fire('save', { value: this.value })
   }
 }
 
-customElements.define(AdBlockFiltersEditor.is, AdBlockFiltersEditor)
+declare global {
+  interface HTMLElementTagNameMap {
+    'adblock-editor': AdblockEditorElement;
+  }
+}
+
+customElements.define(AdblockEditorElement.is, AdblockEditorElement)
