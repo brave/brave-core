@@ -64,6 +64,13 @@ export class BraveDefaultExtensionsBrowserProxyImpl implements BraveDefaultExten
     return sendWithPromise<boolean>('removeExtensionManifestV2', id)
   }
 
+  static setInstance(obj: BraveDefaultExtensionsBrowserProxy) {
+
+    instance = obj
+
+  }
+
+
   static getInstance(): BraveDefaultExtensionsBrowserProxy {
     return instance || (instance = new BraveDefaultExtensionsBrowserProxyImpl())
   }
