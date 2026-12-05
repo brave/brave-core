@@ -10,6 +10,7 @@
 #include "chrome/browser/ui/views/frame/browser_frame_view_win.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
+#include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/browser/win/titlebar_config.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/prefs/pref_service.h"
@@ -102,6 +103,15 @@ IN_PROC_BROWSER_TEST_P(BraveBrowserFrameViewWinLayoutTest,
       << ") must be window top (" << window_screen.y() << ") + WindowTopY ("
       << frame->WindowTopY() << ") in " << (GetParam() ? "compact" : "default")
       << " mode";
+
+  // 3. The tab strip must start below the top border outline so that the
+  //    outline doesn't cover the space above tabs.
+  const gfx::Rect tab_strip_screen =
+      browser_view()->horizontal_tab_strip_for_testing()->GetBoundsInScreen();
+  EXPECT_EQ(tab_strip_screen.y(), window_screen.y() + frame->WindowTopY())
+      << "Tab strip top (" << tab_strip_screen.y() << ") must be window top ("
+      << window_screen.y() << ") + WindowTopY (" << frame->WindowTopY()
+      << ") in " << (GetParam() ? "compact" : "default") << " mode";
 }
 
 INSTANTIATE_TEST_SUITE_P(,
@@ -159,6 +169,15 @@ IN_PROC_BROWSER_TEST_P(BraveBrowserFrameViewWinVerticalTabsLayoutTest,
   //    - Without title: aligns with top_container bottom (content area top).
   const gfx::Rect top_container_screen =
       browser_view()->top_container()->GetBoundsInScreen();
+
+  // 3. Without title, the toolbar must start below the top border outline so
+  //    that the outline doesn't cover it.
+  if (!show_title && !frame->GetWidget()->IsMaximized()) {
+    EXPECT_EQ(top_container_screen.y(), window_screen.y() + frame->WindowTopY())
+        << "top_container top (" << top_container_screen.y()
+        << ") must be window top (" << window_screen.y() << ") + WindowTopY ("
+        << frame->WindowTopY() << ") in " << mode;
+  }
 
   // 1px overlapped.
   const int expected_bottom = show_title ? top_container_screen.y()

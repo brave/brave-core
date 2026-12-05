@@ -28,6 +28,14 @@
 #include "ui/gfx/geometry/transform.h"
 #include "ui/gfx/scoped_canvas.h"
 
+namespace {
+
+// Restored windows have a 1px border outline painted over the top of the
+// client area. See BrowserFrameViewWin::WindowTopY().
+constexpr int kFrameBorderOutlineThickness = 1;
+
+}  // namespace
+
 BraveBrowserFrameViewWin::BraveBrowserFrameViewWin(
     BrowserWidget* browser_widget,
     BrowserView* browser_view)
@@ -92,7 +100,6 @@ void BraveBrowserFrameViewWin::OnPaint(gfx::Canvas* canvas) {
   gfx::Rect bounds_to_frame_graphic(bounds());
   if (!IsFrameCondensed()) {
     // Native frame has 1px top border outline.
-    constexpr int kFrameBorderOutlineThickness = 1;
     bounds_to_frame_graphic.Inset(
         gfx::Insets::VH(0, kFrameBorderOutlineThickness));
     canvas->ClipRect(bounds_to_frame_graphic);
@@ -106,7 +113,8 @@ int BraveBrowserFrameViewWin::GetTopInset(bool restored) const {
   if (vtc->ShouldShowBraveVerticalTabs() &&
       !vtc->ShouldShowWindowTitleForVerticalTabs()) {
     if (auto* widget = GetWidget(); !widget || !widget->IsMaximized()) {
-      return 0;
+      // Keep the top border outline from covering the toolbar.
+      return FrameTopBorderThickness(restored);
     }
 
     // In case maximized with Mica enabled, we should return system borders
@@ -258,6 +266,10 @@ int BraveBrowserFrameViewWin::FrameTopBorderThickness(bool restored) const {
     return BrowserFrameViewWin::FrameTopBorderThickness(restored);
   }
 
+  if (ShouldReserveTopBorderOutline(restored)) {
+    return kFrameBorderOutlineThickness;
+  }
+
   auto* browser = GetBrowserView()->browser();
   if (auto* vtc = VerticalTabController::From(browser);
       vtc->ShouldShowBraveVerticalTabs() &&
@@ -266,6 +278,36 @@ int BraveBrowserFrameViewWin::FrameTopBorderThickness(bool restored) const {
   }
 
   return BrowserFrameViewWin::FrameTopBorderThickness(restored);
+}
+
+int BraveBrowserFrameViewWin::GetFrameHeight() const {
+  int height = BrowserFrameViewWin::GetFrameHeight();
+
+  // Without a tab strip, the base height is derived from TitlebarHeight(),
+  // which already includes FrameTopBorderThickness().
+  if (GetClientFrameElementInfo().tabstrip_preferred_height > 0 &&
+      ShouldReserveTopBorderOutline(/*restored=*/false)) {
+    // The base height doesn't include the space reserved above the tab strip.
+    // Extend the caption buttons to the bottom of the tab strip.
+    height += kFrameBorderOutlineThickness;
+  }
+  return height;
+}
+
+bool BraveBrowserFrameViewWin::ShouldReserveTopBorderOutline(
+    bool restored) const {
+  if ((browser_widget()->IsFullscreen() || IsMaximized()) && !restored) {
+    return false;
+  }
+
+  auto* browser = GetBrowserView()->browser();
+  if (auto* vtc = VerticalTabController::From(browser);
+      vtc->ShouldShowBraveVerticalTabs()) {
+    // With the window title, the title bar area is reserved already.
+    return !vtc->ShouldShowWindowTitleForVerticalTabs();
+  }
+
+  return GetClientFrameElementInfo().tabstrip_preferred_height > 0;
 }
 
 void BraveBrowserFrameViewWin::OnFocusModeToggled(bool enabled) {

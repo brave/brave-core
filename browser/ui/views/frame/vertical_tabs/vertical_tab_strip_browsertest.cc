@@ -363,7 +363,13 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, WindowTitle) {
   EXPECT_FALSE(VerticalTabController::From(browser())
                    ->ShouldShowWindowTitleForVerticalTabs());
   EXPECT_FALSE(browser_view()->ShouldShowWindowTitle());
-#if !BUILDFLAG(IS_LINUX)
+#if BUILDFLAG(IS_WIN)
+  // Restored windows reserve the 1px top border outline so that it doesn't
+  // cover the toolbar.
+  ASSERT_FALSE(browser_view()->GetWidget()->IsMaximized());
+  EXPECT_EQ(1,
+            browser_non_client_frame_view()->GetTopInset(/*restored=*/false));
+#elif !BUILDFLAG(IS_LINUX)
   // TODO(sko) For now, we can't hide window title bar entirely on Linux.
   // We're using a minimum height for it.
   EXPECT_EQ(0,
