@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Hide the managed UI when the profile is only managed by Brave policies.
+
+      BraveShouldHideManagedUi() is defined in the chromium_src shadow, above
+      the re-included upstream file. Upstream would report the profile as
+      managed whenever any policy is set, so the early `false` is equivalent to
+      calling upstream first and then filtering its positive result.
+    preempt_function_impl:
+      function_name: ShouldDisplayManagedUi
+      return_if: 'BraveShouldHideManagedUi(profile)'
+      return_value: 'false'

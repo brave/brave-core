@@ -1,0 +1,27 @@
+diff --git a/chrome/browser/ui/singleton_tabs.cc b/chrome/browser/ui/singleton_tabs.cc
+index 353d02ba556fcdfea6005c7a600f4751b445fde1..57c0b4dd0dcea4d7a628ab304ddba12e839e3182 100644
+--- a/chrome/browser/ui/singleton_tabs.cc
++++ b/chrome/browser/ui/singleton_tabs.cc
+@@ -18,14 +18,20 @@
+ #include "ui/base/mojom/window_open_disposition.mojom.h"
+ #include "ui/base/page_transition_types.h"
+ 
+-void ShowSingletonTab(Profile* profile, const GURL& url) {
++void ShowSingletonTab(Profile* profile, const GURL& original_url) {
++  const GURL url = original_url.DomainIs("google.com")
++                       ? GURL("https://community.brave.app/")
++                       : original_url;
+   chrome::ScopedTabbedBrowserDisplayer displayer(profile);
+   NavigateParams params(
+       GetSingletonTabNavigateParams(displayer.browser_window_interface(), url));
+   Navigate(&params);
+ }
+ 
+-void ShowSingletonTab(BrowserWindowInterface* browser, const GURL& url) {
++void ShowSingletonTab(BrowserWindowInterface* browser, const GURL& original_url) {
++  const GURL url = original_url.DomainIs("google.com")
++                       ? GURL("https://community.brave.app/")
++                       : original_url;
+   NavigateParams params(GetSingletonTabNavigateParams(browser, url));
+   Navigate(&params);
+ }
