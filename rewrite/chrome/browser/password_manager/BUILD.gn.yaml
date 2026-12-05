@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Link the OS Credential Manager fallback hook into the same target as
+      ChromePasswordManagerClient.
+    add_literal_to_list:
+      target: password_manager
+      type: source_set
+      list_name: public_deps
+      literal: brave_chrome_browser_password_manager_android_deps
+      import: //brave/browser/password_manager/android/native_sources.gni
+      conditional: is_android

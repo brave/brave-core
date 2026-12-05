@@ -1,0 +1,30 @@
+diff --git a/components/autofill/core/browser/foundations/browser_autofill_manager.cc b/components/autofill/core/browser/foundations/browser_autofill_manager.cc
+index b8cf10d4414acf67740bbdac9455fb8fb141d7e1..ebeaab34ba725880ae646ba2aa46a474884195db 100644
+--- a/components/autofill/core/browser/foundations/browser_autofill_manager.cc
++++ b/components/autofill/core/browser/foundations/browser_autofill_manager.cc
+@@ -3632,4 +3632,25 @@ BrowserAutofillManager::GetBrowserAutofillManagerWeakPtr() {
+   return weak_ptr_factory_.GetWeakPtr();
+ }
+ 
++#if BUILDFLAG(IS_ANDROID)
++void BrowserAutofillManager::ApplyPlatformAutofillFill(
++    FormData form,
++    const url::Origin& triggered_origin) {
++  std::vector<FormFieldData> fields = form.ExtractFields();
++  std::erase_if(fields, [&](const FormFieldData& field) {
++    return !field.is_autofilled_according_to_renderer() ||
++           field.value().empty();
++  });
++  absl::flat_hash_map<FieldGlobalId, FieldType> field_type_map;
++  field_type_map.reserve(fields.size());
++  for (const FormFieldData& field : fields) {
++    field_type_map.emplace(field.global_id(), UNKNOWN_TYPE);
++  }
++  driver().ApplyFormAction(mojom::FormActionType::kFill,
++                           mojom::ActionPersistence::kFill, fields,
++                           FillId::Create(), /*supports_refill=*/false,
++                           triggered_origin, field_type_map);
++}
++#endif  // BUILDFLAG(IS_ANDROID)
++
+ }  // namespace autofill

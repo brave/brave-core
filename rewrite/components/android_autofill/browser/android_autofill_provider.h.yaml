@@ -1,0 +1,27 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Accept any AutofillManager, matching the widened AutofillProvider
+      interface. See autofill_provider.h.yaml.
+    count: 14
+    regex:
+      pattern: 'AndroidAutofillManager* manager'
+      replace: 'AutofillManager* manager'
+
+  - description: Accept any AutofillManager for the by-reference overrides.
+    count: 2
+    regex:
+      pattern: 'AndroidAutofillManager& manager'
+      replace: 'AutofillManager& manager'
+
+  - description: |-
+      Hold the session's manager as the base type, so a session can be owned
+      by whichever manager the driver actually has.
+    count: 1
+    regex:
+      pattern: 'WeakPtr<AndroidAutofillManager>'
+      replace: 'WeakPtr<AutofillManager>'

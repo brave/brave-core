@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Default for the server-prediction hook added in autofill_manager.h.
+
+      Defined out of line because the chromium-style plugin rejects inline
+      virtual methods with non-empty bodies. Only AndroidAutofillManager
+      tracks server predictions; every other manager reports none.
+    regex:
+      pattern: '}  // namespace autofill'
+      replace: |-
+        bool AutofillManager::has_server_prediction(FormGlobalId form) const {
+          return false;
+        }
+
+        }  // namespace autofill

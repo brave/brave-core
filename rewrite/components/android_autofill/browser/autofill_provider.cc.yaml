@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Accept any AutofillManager, matching the widened declarations.
+    count: 2
+    regex:
+      pattern: 'AndroidAutofillManager* manager'
+      replace: 'AutofillManager* manager'
+
+  - description: |-
+      Route the fill through the base-class hook.
+
+      AndroidAutofillManager::FillOrPreviewForm is not on the base class, so
+      it is reached via ApplyPlatformAutofillFill, which AndroidAutofillManager
+      overrides to preserve its metrics loggers.
+    regex:
+      re_pattern:
+        'manager->FillOrPreviewForm\(mojom::ActionPersistence::kFill,\s+form_data,\s+triggered_origin\);'
+      replace: 'manager->ApplyPlatformAutofillFill(form_data, triggered_origin);'

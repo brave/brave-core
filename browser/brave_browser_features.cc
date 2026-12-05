@@ -90,6 +90,12 @@ BASE_FEATURE(kBraveAndroidMergeInstallPwaAndCreateShortcut,
 
 // Enable browser extensions on Android.
 BASE_FEATURE(kBraveAndroidExtensions, base::FEATURE_DISABLED_BY_DEFAULT);
+
+// Kill switch for falling back to the Android Autofill Framework (which
+// surfaces Google Password Manager and any other registered autofill
+// service) when Brave's own password manager has no saved credential for
+// the focused login form.
+BASE_FEATURE(kBraveOsCredentialFallback, base::FEATURE_ENABLED_BY_DEFAULT);
 #endif  // BUILDFLAG(IS_ANDROID)
 
 // The variant of the "day zero" experiment. i.e. A, B, C, D, etc.

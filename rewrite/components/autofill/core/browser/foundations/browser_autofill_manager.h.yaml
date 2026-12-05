@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Let a platform (OS/Android Autofill Framework) fill be applied through
+      the same manager Brave's password manager uses, so a credential
+      obtained via the AutofillProvider fallback path can be applied without
+      switching the tab to AndroidAutofillManager. See
+      brave/browser/password_manager/android/ for the caller.
+    add_to_public:
+      class_name: BrowserAutofillManager
+      code: |-
+        #if BUILDFLAG(IS_ANDROID)
+        void ApplyPlatformAutofillFill(FormData form,
+                                       const url::Origin& triggered_origin) override;
+        #endif  // BUILDFLAG(IS_ANDROID)

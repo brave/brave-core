@@ -1,0 +1,13 @@
+diff --git a/components/autofill/core/browser/foundations/autofill_manager.cc b/components/autofill/core/browser/foundations/autofill_manager.cc
+index 4c07d5a04dcc15661498905a12a471f099434c16..ff8347e33645c0046d9c678bbd61afe1782a8db4 100644
+--- a/components/autofill/core/browser/foundations/autofill_manager.cc
++++ b/components/autofill/core/browser/foundations/autofill_manager.cc
+@@ -1182,4 +1182,8 @@ void AutofillManager::SubscribeToMlModelChanges(
+   }
+ }
+ 
++bool AutofillManager::has_server_prediction(FormGlobalId form) const {
++  return false;
++}
++
+ }  // namespace autofill

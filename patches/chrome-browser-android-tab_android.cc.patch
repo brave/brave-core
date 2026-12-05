@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/android/tab_android.cc b/chrome/browser/android/tab_android.cc
+index 5f19f6050c7fc3ee2bdda34141c92a6cc472f7be..4383c1a3b1e0cab63e8bc95d34b9332170aea049 100644
+--- a/chrome/browser/android/tab_android.cc
++++ b/chrome/browser/android/tab_android.cc
+@@ -232,6 +232,10 @@ base::android::ScopedJavaLocalRef<jobject> TabAndroid::GetJavaObject() const {
+   return GetJavaObject(AttachCurrentThread());
+ }
+ 
++void TabAndroid::EnsureAutofillProviderForOsCredentialFallback() {
++  Java_TabImpl_ensureAutofillProviderForOsCredentialFallback(
++      AttachCurrentThread(), GetJavaObject());
++}
+ scoped_refptr<cc::slim::Layer> TabAndroid::GetContentLayer() {
+   if (!content_layer_) {
+     content_layer_ = cc::slim::Layer::Create();

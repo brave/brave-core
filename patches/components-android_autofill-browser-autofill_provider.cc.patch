@@ -1,0 +1,23 @@
+diff --git a/components/android_autofill/browser/autofill_provider.cc b/components/android_autofill/browser/autofill_provider.cc
+index 93cdc76043c9e1b4557aa0e9f591c79ea396633b..bf9e724be2170f3005c1a64efa065ad64bdbc247 100644
+--- a/components/android_autofill/browser/autofill_provider.cc
++++ b/components/android_autofill/browser/autofill_provider.cc
+@@ -18,15 +18,14 @@ AutofillProvider::AutofillProvider(content::WebContents* web_contents)
+ 
+ AutofillProvider::~AutofillProvider() = default;
+ 
+-void AutofillProvider::FillOrPreviewForm(AndroidAutofillManager* manager,
++void AutofillProvider::FillOrPreviewForm(AutofillManager* manager,
+                                          const FormData& form_data,
+                                          const url::Origin& triggered_origin) {
+-  manager->FillOrPreviewForm(mojom::ActionPersistence::kFill, form_data,
+-                             triggered_origin);
++  manager->ApplyPlatformAutofillFill(form_data, triggered_origin);
+ }
+ 
+ void AutofillProvider::RendererShouldAcceptDataListSuggestion(
+-    AndroidAutofillManager* manager,
++    AutofillManager* manager,
+     const FieldGlobalId& field_id,
+     const std::u16string& value) {
+   manager->driver().RendererShouldAcceptDataListSuggestion(field_id, value);

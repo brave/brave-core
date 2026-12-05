@@ -1,0 +1,31 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Out-of-line bodies for the two AutofillManager hooks this class now
+      implements.
+
+      has_server_prediction moves here because the chromium-style plugin
+      forbids inline virtual methods with non-empty bodies.
+      ApplyPlatformAutofillFill is the entry point AutofillProvider uses to
+      apply a fill; delegating to FillOrPreviewForm retains the metrics
+      loggers that live there.
+    regex:
+      pattern: '}  // namespace autofill'
+      replace: |-
+        bool AndroidAutofillManager::has_server_prediction(
+            FormGlobalId form) const {
+          return forms_with_server_predictions_.contains(form);
+        }
+
+        void AndroidAutofillManager::ApplyPlatformAutofillFill(
+            FormData form,
+            const url::Origin& triggered_origin) {
+          FillOrPreviewForm(mojom::ActionPersistence::kFill, std::move(form),
+                            triggered_origin);
+        }
+
+        }  // namespace autofill

@@ -1,0 +1,54 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
+index 31f8c30cc2a86d623532efd6b0e75847ea591d21..4a683774c32d2609f85c0de106580db3a732c9ef 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
+@@ -242,6 +242,7 @@ class TabImpl implements Tab {
+     private @Nullable @ColorInt Integer mCustomViewBackgroundColor;
+ 
+     @Nullable AutofillProvider mAutofillProvider;
++    @Nullable AutofillProvider mBraveOsCredentialAutofillProvider;
+     private @Nullable PrefChangeRegistrar mPrefChangeRegistrar;
+ 
+     private @Nullable CompositeSelectionActionMenuDelegate mSelectionActionMenuDelegate;
+@@ -2998,6 +2999,30 @@ class TabImpl implements Tab {
+         updateContentViewAutofillImportance(prepareAutofillProvider(webContents));
+     }
+ 
++    @CalledByNative
++    private void ensureAutofillProviderForOsCredentialFallback() {
++        // TODO(crbug.com/TODO): Remove once verified working on-device.
++        Log.e(TAG, "BraveOsCredentialFallback: ensureAutofillProviderForOsCredentialFallback called, "
++                + "mAutofillProvider=" + mAutofillProvider
++                + " mBraveOsCredentialAutofillProvider=" + mBraveOsCredentialAutofillProvider);
++        if (mAutofillProvider != null || mBraveOsCredentialAutofillProvider != null) {
++            return;
++        }
++        WebContents webContents = getWebContents();
++        if (webContents == null || mContentView == null || !isInitialized()) {
++            Log.e(TAG, "BraveOsCredentialFallback: bailing: webContents=" + webContents
++                    + " mContentView=" + mContentView + " isInitialized=" + isInitialized());
++            return;
++        }
++        mBraveOsCredentialAutofillProvider =
++                new AutofillProvider(
++                        new WeakReference<>(getContext()),
++                        mContentView,
++                        webContents,
++                        getContext().getString(R.string.app_name));
++        mContentView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
++        Log.e(TAG, "BraveOsCredentialFallback: created new provider");
++    }
+     private void maybeLogAutofillProviderDoesntUseVirtualStructureMetric() {
+         if (sLoggedAutofillProviderDoesntUseVirtualStructureMetric || providesAutofillStructure()) {
+             return;
+@@ -3267,6 +3292,10 @@ class TabImpl implements Tab {
+             mAutofillProvider.destroy();
+             mAutofillProvider = null;
+         }
++        if (mBraveOsCredentialAutofillProvider != null) {
++            mBraveOsCredentialAutofillProvider.destroy();
++            mBraveOsCredentialAutofillProvider = null;
++        }
+         // mSelectionActionMenuDelegate needs to be null'ed out because a new web contents will add
+         // more providers to it.
+         mSelectionActionMenuDelegate = null;

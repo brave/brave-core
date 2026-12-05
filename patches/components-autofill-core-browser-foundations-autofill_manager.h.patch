@@ -1,0 +1,27 @@
+diff --git a/components/autofill/core/browser/foundations/autofill_manager.h b/components/autofill/core/browser/foundations/autofill_manager.h
+index c59dd557b43b86e949202874f157590554406071..ecdca092f97a65c5a8512ed1fab4f2f2fa72160d 100644
+--- a/components/autofill/core/browser/foundations/autofill_manager.h
++++ b/components/autofill/core/browser/foundations/autofill_manager.h
+@@ -490,6 +490,22 @@ class AutofillManager
+   // Password Manager.
+   void SubscribeToMlModelChanges(FieldClassificationModelHandler& handler);
+ 
++  // Whether server predictions have arrived for `form`. Only
++  // AndroidAutofillManager tracks this.
++  virtual bool has_server_prediction(FormGlobalId form) const;
++
++  // Records that Autofill suggestions were shown for `field_id`. This is
++  // metrics-only and inert outside AndroidAutofillManager.
++  virtual void OnDidShowSuggestions(const FormGlobalId& form_id,
++                                    const FieldGlobalId& field_id) {}
++
++  // Applies a fill that originated from the Android Autofill framework.
++  // Managers that can be driven by an AutofillProvider override this;
++  // for everyone else a platform fill cannot occur, so it is inert.
++  virtual void ApplyPlatformAutofillFill(
++      FormData form,
++      const url::Origin& triggered_origin) {}
++
+  protected:
+   explicit AutofillManager(AutofillDriver* driver);
+ 

@@ -1,0 +1,24 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Accept any AutofillManager, not just AndroidAutofillManager.
+
+      An AutofillDriver owns exactly one AutofillManager, so typing these
+      entry points to AndroidAutofillManager makes the Android Autofill
+      framework mutually exclusive with BrowserAutofillManager. Brave needs
+      both so the OS can be consulted while its own password manager stays
+      active. The hooks the provider needs now live on the base class.
+    count: 12
+    regex:
+      pattern: 'AndroidAutofillManager* manager'
+      replace: 'AutofillManager* manager'
+
+  - description: Accept any AutofillManager for the by-reference entry points.
+    count: 1
+    regex:
+      pattern: 'AndroidAutofillManager& manager'
+      replace: 'AutofillManager& manager'

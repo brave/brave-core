@@ -1,0 +1,69 @@
+diff --git a/components/android_autofill/browser/autofill_provider.h b/components/android_autofill/browser/autofill_provider.h
+index 92a73da9e0945671f81383b1c4771ca073a8c5d2..3ef6b9db49b922e068ef5e57e9c4626b8ba1a330 100644
+--- a/components/android_autofill/browser/autofill_provider.h
++++ b/components/android_autofill/browser/autofill_provider.h
+@@ -32,37 +32,37 @@ class AutofillProvider : public content::WebContentsUserData<AutofillProvider> {
+   // These events come from AutofillDriver.
+   // See autofill_driver.mojom for documentation.
+   virtual void OnAskForValuesToFill(
+-      AndroidAutofillManager* manager,
++      AutofillManager* manager,
+       const FormData& form,
+       const FormFieldData& field,
+       AutofillSuggestionTriggerSource trigger_source) = 0;
+-  virtual void OnTextFieldValueChanged(AndroidAutofillManager* manager,
++  virtual void OnTextFieldValueChanged(AutofillManager* manager,
+                                        const FormData& form,
+                                        const FormFieldData& field,
+                                        const base::TimeTicks timestamp) = 0;
+-  virtual void OnTextFieldDidScroll(AndroidAutofillManager* manager,
++  virtual void OnTextFieldDidScroll(AutofillManager* manager,
+                                     const FormData& form,
+                                     const FormFieldData& field) = 0;
+-  virtual void OnSelectControlSelectionChanged(AndroidAutofillManager* manager,
++  virtual void OnSelectControlSelectionChanged(AutofillManager* manager,
+                                                const FormData& form,
+                                                const FormFieldData& field) = 0;
+-  virtual void OnFormSubmitted(AndroidAutofillManager* manager,
++  virtual void OnFormSubmitted(AutofillManager* manager,
+                                const FormData& form,
+                                mojom::SubmissionSource source) = 0;
+-  virtual void OnFocusOnNonFormField(AndroidAutofillManager* manager) = 0;
+-  virtual void OnFocusOnFormField(AndroidAutofillManager* manager,
++  virtual void OnFocusOnNonFormField(AutofillManager* manager) = 0;
++  virtual void OnFocusOnFormField(AutofillManager* manager,
+                                   const FormData& form,
+                                   const FormFieldData& field) = 0;
+-  virtual void OnDidAutofillForm(AndroidAutofillManager* manager,
++  virtual void OnDidAutofillForm(AutofillManager* manager,
+                                  const FormData& form) = 0;
+-  virtual void OnHidePopup(AndroidAutofillManager* manager) = 0;
++  virtual void OnHidePopup(AutofillManager* manager) = 0;
+ 
+-  virtual void OnServerPredictionsAvailable(AndroidAutofillManager& manager,
++  virtual void OnServerPredictionsAvailable(AutofillManager& manager,
+                                             FormGlobalId form_id) = 0;
+ 
+   // Reacts to a reset or destruction of `manager`, e.g., by submitting forms
+   // for suspected navigations.
+-  virtual void OnManagerResetOrDestroyed(AndroidAutofillManager* manager) = 0;
++  virtual void OnManagerResetOrDestroyed(AutofillManager* manager) = 0;
+ 
+   // Returns autofilled state from AutofillProvider's cache.
+   virtual bool GetCachedIsAutofilled(const FormFieldData& field) const = 0;
+@@ -73,13 +73,13 @@ class AutofillProvider : public content::WebContentsUserData<AutofillProvider> {
+ 
+   virtual void MaybeInitKeyboardSuppressor() = 0;
+ 
+-  void FillOrPreviewForm(AndroidAutofillManager* manager,
++  void FillOrPreviewForm(AutofillManager* manager,
+                          const FormData& form_data,
+                          const url::Origin& triggered_origin);
+ 
+   // Notifies the renderer should accept the datalist suggestion given by
+   // |value| and fill the input field indified by |field_id|.
+-  void RendererShouldAcceptDataListSuggestion(AndroidAutofillManager* manager,
++  void RendererShouldAcceptDataListSuggestion(AutofillManager* manager,
+                                               const FieldGlobalId& field_id,
+                                               const std::u16string& value);
+ 

@@ -1,0 +1,39 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Mark the server-prediction accessor as an override.
+
+      It now implements the AutofillManager hook that AutofillProvider calls,
+      so it must say `override`, and the chromium-style plugin forbids inline
+      virtual methods with non-empty bodies; the body moves to the .cc.
+    regex:
+      re_pattern:
+        'bool has_server_prediction\(FormGlobalId form\) const \{\s*return
+        forms_with_server_predictions_\.contains\(form\);\s*\}'
+      replace: 'bool has_server_prediction(FormGlobalId form) const override;'
+
+  - description: |-
+      Mark the suggestions-shown hook as an override; it now implements the
+      AutofillManager hook that AutofillProvider calls.
+    regex:
+      re_pattern:
+        '(void OnDidShowSuggestions\(const FormGlobalId& form_id,\s*const
+        FieldGlobalId& field_id\));'
+      replace: '\1 override;'
+
+  - description: |-
+      Keep platform fills going through FillOrPreviewForm.
+
+      AutofillProvider now reaches the manager via the base-class
+      ApplyPlatformAutofillFill hook, so forward it to the existing
+      implementation to retain this class's metrics loggers.
+    add_to_public:
+      class_name: AndroidAutofillManager
+      code: |-
+        void ApplyPlatformAutofillFill(
+            FormData form,
+            const url::Origin& triggered_origin) override;

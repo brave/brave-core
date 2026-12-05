@@ -5,6 +5,24 @@
 
 import("//build/config/android/rules.gni")
 
+source_set("os_credential_fallback") {
+  sources = [
+    "brave_os_credential_fallback.cc",
+    "brave_os_credential_fallback.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/browser:brave_browser_features",
+    "//chrome/browser/android:resource_mapper",
+    "//components/android_autofill/browser",
+    "//components/autofill/content/browser",
+    "//components/autofill/core/common",
+    "//components/password_manager/content/browser",
+    "//content/public/browser",
+  ]
+}
+
 source_set("android") {
   sources = [
     "password_ui_view_android.cc",
