@@ -64,10 +64,10 @@ mangle(
       \` : ''}
 
       \${this.shouldRenderView_(this.routes_.SITE_SETTINGS_AUTOPLAY) ? html\`
-        <site-settings-autoplay-page slot="view" id="autoplay"
+        <site-settings-autoplay slot="view" id="autoplay"
             data-parent-view-id="privacy"
             route-path="\${this.routes_.SITE_SETTINGS_AUTOPLAY.path}">
-        </site-settings-autoplay-page>
+        </site-settings-autoplay>
       \` : ''}
 
       \${this.showBraveAIChatView_() &&
