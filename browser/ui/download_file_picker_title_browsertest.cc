@@ -22,7 +22,6 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/shell_dialogs/fake_select_file_dialog.h"
-#include "ui/shell_dialogs/select_file_dialog.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -39,11 +38,6 @@ class DownloadFilePickerTitleBrowserTest : public PlatformBrowserTest {
         prefs::kPromptForDownload, true);
   }
 
-  void TearDownOnMainThread() override {
-    ui::SelectFileDialog::SetFactory(nullptr);
-    PlatformBrowserTest::TearDownOnMainThread();
-  }
-
   content::WebContents* web_contents() {
     return chrome_test_utils::GetActiveWebContents(this);
   }
@@ -57,10 +51,9 @@ IN_PROC_BROWSER_TEST_F(DownloadFilePickerTitleBrowserTest,
   content::DownloadTestObserverTerminal download_observer(
       chrome_test_utils::GetProfile(this)->GetDownloadManager(), 1,
       content::DownloadTestObserver::ON_DANGEROUS_DOWNLOAD_FAIL);
-  ui::FakeSelectFileDialog::Factory* factory =
-      ui::FakeSelectFileDialog::RegisterFactory();
+  ui::FakeSelectFileDialog::ScopedFactory factory;
   base::RunLoop run_loop;
-  factory->SetOpenCallback(run_loop.QuitClosure());
+  factory.SetOpenCallback(run_loop.QuitClosure());
   ASSERT_TRUE(content::ExecJs(web_contents(), R"(
     const link = document.createElement('a');
     link.href = '/downloads/a_zip_file.zip';
@@ -70,7 +63,7 @@ IN_PROC_BROWSER_TEST_F(DownloadFilePickerTitleBrowserTest,
   )"));
   run_loop.Run();
 
-  ui::FakeSelectFileDialog* dialog = factory->GetLastDialog();
+  ui::FakeSelectFileDialog* dialog = factory.GetLastDialog();
   ASSERT_TRUE(dialog);
   // The download's caller is its own same-origin URL.
   const url::Origin page_origin = url::Origin::Create(page_url);
