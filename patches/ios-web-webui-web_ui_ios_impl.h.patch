@@ -1,9 +1,13 @@
 diff --git a/ios/web/webui/web_ui_ios_impl.h b/ios/web/webui/web_ui_ios_impl.h
-index 9a5ef11df41afd38629e0c19ff9323c5d289fde0..3578ca26042d01276f34acd8821d2021139da626 100644
+index 2aab1a3094a9873cc1a68dc4e7ce59da55ea8e0c..9c0616dd02a39751c86385c6883cef99b2bdece6 100644
 --- a/ios/web/webui/web_ui_ios_impl.h
 +++ b/ios/web/webui/web_ui_ios_impl.h
-@@ -21,7 +21,8 @@ class MojoFacade;
+@@ -16,9 +16,12 @@
  
+ namespace web {
+ 
++class MojoFacade;
++
  class WebUIIOSImpl : public web::WebUIIOS {
   public:
 -  explicit WebUIIOSImpl(WebState* web_state);
@@ -12,3 +16,13 @@ index 9a5ef11df41afd38629e0c19ff9323c5d289fde0..3578ca26042d01276f34acd8821d2021
  
    WebUIIOSImpl(const WebUIIOSImpl&) = delete;
    WebUIIOSImpl& operator=(const WebUIIOSImpl&) = delete;
+@@ -55,6 +58,9 @@ class WebUIIOSImpl : public web::WebUIIOS {
+   // Non-owning pointer to the WebState this WebUIIOS is associated with.
+   raw_ptr<WebState> web_state_;
+ 
++  // `MojoFacade` serving the frame of this WebUI's host.
++  std::unique_ptr<MojoFacade> mojo_facade_;
++
+   // A map of message name -> message handling callback.
+   using MessageCallbackMap =
+       std::map<std::string, MessageCallback, std::less<>>;
