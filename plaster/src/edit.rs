@@ -34,9 +34,10 @@ pub fn line_indent(source: &str, offset: usize) -> &str {
     indent_of(&source[start..])
 }
 
-/// `code` with `indent` before each of its non-blank lines.
+/// `code` with `indent` before each of its non-blank lines. A trailing line
+/// break, as a YAML or triple-quoted block carries, is not a line.
 pub fn indent_lines(code: &str, indent: &str) -> String {
-    code.split('\n')
+    code.lines()
         .map(|line| {
             if line.trim().is_empty() {
                 String::new()

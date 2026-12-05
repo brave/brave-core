@@ -33,7 +33,7 @@ writes every file's outcome to the report. `convert` writes the converted
 
 Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_before_line`, `rename_class`, `make_virtual`, `add_friend`,
-`add_to_protected` and `preempt_function_impl`. YAML substitutions run on each other's output, while
+`add_to_protected`, `add_to_public` and `preempt_function_impl`. YAML substitutions run on each other's output, while
 `.star` scopes match pristine upstream, so substitutions on one class merge
 into one `cxx.type`, a class named by its renamed spelling is mapped back to
 its upstream name, and a class only renamed becomes `cxx.name`. A YAML

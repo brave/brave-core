@@ -67,6 +67,10 @@ fn rule_id(graph: &Graph, id: NodeId) -> String {
     segments.join("__")
 }
 
+fn access_id(graph: &Graph, type_id: NodeId) -> String {
+    format!("{}__access_specifiers", rule_id(graph, type_id))
+}
+
 fn tokens_id(graph: &Graph, type_id: NodeId) -> String {
     format!("{}__name_tokens", rule_id(graph, type_id))
 }
@@ -112,7 +116,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 },
                 "all": [
                     {"has": {"field": "name", "regex": exact(&node.name)}},
-                    {"has": {"field": "body", "kind": "field_declaration_list"}},
+                    {"has": {"field": "body", "kind": "field_declaration_list", "pattern": "$BODY"}},
                 ],
             }),
             Kind::Method => {
@@ -159,6 +163,26 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             id: rule_id(graph, id),
             rule: to_yaml(rule),
         });
+        if node.kind.is_type()
+            && node.children.iter().any(|&c| {
+                graph.nodes[c].kind == Kind::Section
+                    && graph.nodes[c].actions.iter().any(|a| matches!(a, Action::Append(_)))
+            })
+        {
+            // Every access specifier directly in the type, so a section's
+            // end is where the next one starts.
+            let id_rule = rule_id(graph, id);
+            rules.push(Rule {
+                id: access_id(graph, id),
+                rule: to_yaml(json!({
+                    "kind": "access_specifier",
+                    "inside": {
+                        "kind": "field_declaration_list",
+                        "inside": {"matches": id_rule},
+                    },
+                })),
+            });
+        }
         if node.kind.is_type()
             && node.actions.iter().any(|a| matches!(a, Action::Rename(_)))
         {
@@ -215,7 +239,13 @@ impl Resolver<'_> {
         self.resolution.bindings.insert(id, found);
     }
 
-    fn edit(&mut self, range: std::ops::Range<usize>, text: String, within: Option<NodeId>, origin: &str) {
+    fn edit(
+        &mut self,
+        range: std::ops::Range<usize>,
+        text: String,
+        within: Option<NodeId>,
+        origin: &str,
+    ) {
         self.resolution.edits.push(crate::graph::Edit {
             range,
             text,
@@ -275,7 +305,8 @@ impl Resolver<'_> {
                         self.edit(range, rename.clone(), None, &node.origin);
                     }
                 }
-                (Kind::Section, Action::AddMember(code)) => self.add_member(id, code),
+                (Kind::Section, Action::Prepend(code)) => self.prepend_member(id, code),
+                (Kind::Section, Action::Append(code)) => self.append_member(id, code),
                 (Kind::Function, Action::Prepend(code)) => {
                     let Some(found) = self.single(id) else {
                         continue;
@@ -306,7 +337,7 @@ impl Resolver<'_> {
         }
     }
 
-    fn add_member(&mut self, section: NodeId, code: &str) {
+    fn prepend_member(&mut self, section: NodeId, code: &str) {
         let graph = self.graph;
         let node = &graph.nodes[section];
         let type_id = node.parent.expect("sections have a type");
@@ -317,7 +348,61 @@ impl Resolver<'_> {
             self.edit(at..at, text, Some(type_id), &node.origin);
             return;
         }
-        // Or a new section, opened before the private one.
+        self.create_section(section, code);
+    }
+
+    /// The offset where the line holding `offset` starts.
+    fn line_start(&self, offset: usize) -> usize {
+        self.source[..offset].rfind('\n').map_or(0, |i| i + 1)
+    }
+
+    fn append_member(&mut self, section: NodeId, code: &str) {
+        let graph = self.graph;
+        let node = &graph.nodes[section];
+        let type_id = node.parent.expect("sections have a type");
+        let Some(binding) = self.single(section).map(|m| m.range.clone()) else {
+            self.create_section(section, code);
+            return;
+        };
+        let Some(type_match) = self.single(type_id).cloned() else {
+            return;
+        };
+        // Before the next section, a blank line apart, one column in from
+        // its specifier.
+        let next = self
+            .matches_of(&access_id(graph, type_id))
+            .iter()
+            .map(|m| m.range.start)
+            .filter(|&start| {
+                type_match.range.start <= start && start < type_match.range.end && start > binding.end
+            })
+            .min();
+        if let Some(next) = next {
+            let at = self.line_start(next);
+            let member = format!("{} ", line_indent(self.source, next));
+            let text = format!("{}\n\n", indent_lines(code, &member));
+            self.edit(at..at, text, Some(type_id), &node.origin);
+            return;
+        }
+        // Or, as the last section, before the type's closing brace.
+        let Some(body) = type_match.captures.get("BODY") else {
+            return;
+        };
+        let close = body.end - 1;
+        let at = self.line_start(close);
+        let member = format!("{}  ", line_indent(self.source, close));
+        let text = format!("{}\n", indent_lines(code, &member));
+        self.edit(at..at, text, Some(type_id), &node.origin);
+    }
+
+    /// Opens a new section with `code`, before the type's private one.
+    fn create_section(&mut self, section: NodeId, code: &str) {
+        let graph = self.graph;
+        let node = &graph.nodes[section];
+        if !node.creatable {
+            return;
+        }
+        let type_id = node.parent.expect("sections have a type");
         let Some(private) = graph.child(type_id, Kind::Section, "private") else {
             return;
         };
@@ -325,11 +410,20 @@ impl Resolver<'_> {
             return;
         };
         let indent = line_indent(self.source, at);
-        let text = format!(
-            "{}:\n{}\n\n{indent}",
-            node.name,
-            indent_lines(code, &format!("{indent} "))
-        );
+        let members = indent_lines(code, &format!("{indent} "));
+        // A second action on the same new section joins its members.
+        if let Some(existing) = self
+            .resolution
+            .edits
+            .iter_mut()
+            .find(|e| e.creates == Some(section))
+        {
+            let tail = format!("\n\n{indent}");
+            let head = existing.text.strip_suffix(&tail).expect("built below").to_owned();
+            existing.text = format!("{head}\n{members}{tail}");
+            return;
+        }
+        let text = format!("{}:\n{members}\n\n{indent}", node.name);
         self.resolution.edits.push(Edit {
             range: at..at,
             text,

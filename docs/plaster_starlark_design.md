@@ -158,7 +158,7 @@ written by hand:
 | `add_entries` on an enum | one `enumerator` per entry, with its position |
 | `add_parameter` on a function | a new signature for that function key |
 | `make_virtual` on a method | `cxx.virtual:Class::Method` |
-| `add_member` with a declaration | the member's name, in its section |
+| `prepend` or `append` on a section, with a declaration | the member's name, in its section |
 | `add_entries` on a `java.intdef` | the constant and its ordinal |
 
 Symbols are graph nodes of their own, as lucicfg's `builder_ref` nodes are.
@@ -201,7 +201,7 @@ graph, and every violation in every file is reported together, with the
 plaster declares are implied: `friend` needs the type's `private:`
 section, so the graph gains an implied, required `cxx.section("private")`
 node, and its absence is reported like a declared scope's. A scope an edit
-may create (`protected:` with `add_member`) may be unbound only if an edit
+may create (`protected:` with `prepend` or `append`) may be unbound only if an edit
 actually creates it. Only the outermost unmatched scope is reported, since
 its children cannot match without it.
 
@@ -737,7 +737,7 @@ call rather than its text.
 | `drop_final = True` | type; method (`final` → `override`) | `drop_final` (6); 3 regexes for methods |
 | `drop_const = True` | field, method | regex (no rewriter; `translate_bubble_view.h` notes the gap) |
 | `friend = "class X"` / `friend_test = ("Suite", "Name")` | type | `add_friend` (107); 6 `FRIEND_TEST_ALL_PREFIXES` regexes |
-| `add_member = code` | section | `add_to_public` (115), `add_to_protected` (41); private: regex only |
+| `prepend = code` / `append = code` | section: at its head, or at its end before the next section or the closing brace | `add_to_protected` (41), `add_to_public` (115); private: regex only |
 | `add_include = [...]` | `includes()` | `add_include` (58) |
 | `forward_declare = [...]` | `includes()` or namespace | `add_after_includes` (18) |
 | `wrap_body(then = code, result = "r")` | function | `after_function_impl` (57) |
@@ -764,7 +764,7 @@ cxx.type("TestLauncher",
     cxx.method("MaybeSaveSummaryAsJSON", make_virtual = True),
     # OnTestFinished routes recorded results through this hook.
     cxx.section("protected",
-        add_member = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;"),
+        prepend = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;"),
     rename = "TestLauncher_ChromiumImpl",
     friend = "class TestLauncher",
 )
@@ -997,7 +997,7 @@ generic action:
 | `preempt_function_impl` | `cxx.function(..., prepend = ...)` or `cxx.function(..., return_if = ..., return_value = ...)` |
 | `after_function_impl` | `cxx.function(..., wrap_body(...))` |
 | `rename_class` | `cxx.type(..., rename = ...)` |
-| `add_to_protected`, `add_to_public` | `cxx.section(..., add_member = ...)` |
+| `add_to_protected`, `add_to_public` | `cxx.section("protected", prepend = ...)`, `cxx.section("public", append = ...)` |
 | `add_enum_entries` | `cxx.enum(..., add_entries = ...)` |
 | `add_include`, `add_after_includes` | `cxx.includes(add_include = ..., forward_declare = ...)` |
 | `set_blink_runtime_enabled_feature_state` | `json5.entry(..., set_runtime_feature_state = ...)` |
@@ -1046,7 +1046,7 @@ Clustering all 880 regex entries by intent (counts accurate to about ±10%):
 | 10 | Change a literal or adjust a number | 34 | cc 15, h 8, spec 5, others 6 | `set_value`, `adjust` |
 | 11 | Change modifiers | 27 | java 23, h 4 | `visibility`, `drop_modifiers`, `drop_final` |
 | 12 | Add an `&&`/`\|\|` clause | 26 | cc 23, java 2, gn 1 | `and_condition`, `or_condition` |
-| 13 | Add a class member or friend test | 23 | h 17, others 6 | `add_member`, `friend_test` |
+| 13 | Add a class member or friend test | 23 | h 17, others 6 | section `prepend`/`append`, `friend_test` |
 | 14 | Add enum entries (IntDef, TS, proto, kMaxValue) | 22 | h 11, java 8, others 3 | `add_entries`, `java.intdef` |
 | 15 | Append at the end of a function | 22 | cc 11, mm 6, others 5 | `append`, `before_return` |
 | 16 | Feature default | 19 | cc 14, others 5 | `set_default` |

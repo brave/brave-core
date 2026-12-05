@@ -205,18 +205,26 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Method, name, actions, &[])
     }
 
-    /// An access section of the enclosing type.
+    /// An access section of the enclosing type: the first `public:`,
+    /// `protected:` or `private:` in it. `prepend` inserts members at its
+    /// start, `append` at its end. A protected section that does not exist
+    /// is created before the private one.
     fn section<'v>(
         #[starlark(require = pos)] access: &str,
-        #[starlark(require = named)] add_member: Option<&str>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        if access != "protected" {
-            bail!("cxx.section: only \"protected\" is supported yet, got {access:?}");
+        if !matches!(access, "public" | "protected" | "private") {
+            bail!("cxx.section: the access is \"public\", \"protected\" or \"private\", got {access:?}");
         }
-        let actions = add_member
-            .map(|code| vec![Action::AddMember(code.to_owned())])
-            .unwrap_or_default();
+        let mut actions = Vec::new();
+        if let Some(code) = prepend {
+            actions.push(Action::Prepend(code.to_owned()));
+        }
+        if let Some(code) = append {
+            actions.push(Action::Append(code.to_owned()));
+        }
         declare(eval, Kind::Section, access, actions, &[])
     }
 }

@@ -168,7 +168,11 @@ impl Graph {
             children: Vec::new(),
             required: true,
             creatable: decl.kind == Kind::Section
-                && decl.actions.iter().any(|a| matches!(a, Action::AddMember(_))),
+                && decl.name == "protected"
+                && decl
+                    .actions
+                    .iter()
+                    .any(|a| matches!(a, Action::Prepend(_) | Action::Append(_))),
             implied_by: None,
             expect: decl
                 .actions
@@ -212,7 +216,7 @@ impl Graph {
                     .find(|a| matches!(a, Action::Friend(_)))
                     .map(|_| (id, true, "friend")),
                 Kind::Section if node.creatable => {
-                    Some((node.parent.expect("sections have a type"), false, "add_member"))
+                    Some((node.parent.expect("sections have a type"), false, "a new protected section"))
                 }
                 _ => None,
             };

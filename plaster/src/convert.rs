@@ -30,6 +30,7 @@ struct Type {
     friend: Option<String>,
     methods: Vec<(String, String)>,
     protected: Vec<(String, String)>,
+    public: Vec<(String, String)>,
 }
 
 /// What `preempt_function_impl` inserts: code, or an early return.
@@ -346,9 +347,16 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             ty.comments.push(description);
         }
         "add_to_protected" => {
+            single("add_to_protected")?;
             let class = string(body, "class_name")?;
             let code = string(body, "code")?;
             file.type_mut(&class).protected.push((code, description));
+        }
+        "add_to_public" => {
+            single("add_to_public")?;
+            let class = string(body, "class_name")?;
+            let code = string(body, "code")?;
+            file.type_mut(&class).public.push((code, description));
         }
         "regex" => {
             let replace = string(body, "replace")?;
@@ -464,7 +472,10 @@ fn render(file: &File) -> Result<String> {
                     out.push_str(&comment(c, ""));
                 }
                 // Only renamed: the class need not be defined in the file.
-                if ty.methods.is_empty() && ty.protected.is_empty() && ty.friend.is_none()
+                if ty.methods.is_empty()
+                    && ty.protected.is_empty()
+                    && ty.public.is_empty()
+                    && ty.friend.is_none()
                     && let Some(rename) = &ty.rename
                 {
                     out.push_str(&format!("cxx.name({}, rename = {})\n", quote(&ty.name), quote(rename)));
@@ -487,7 +498,18 @@ fn render(file: &File) -> Result<String> {
                     let code: Vec<&str> =
                         ty.protected.iter().rev().map(|(code, _)| code.as_str()).collect();
                     out.push_str(&format!(
-                        "    cxx.section(\"protected\", add_member = {}),\n",
+                        "    cxx.section(\"protected\", prepend = {}),\n",
+                        quote(&code.join("\n"))
+                    ));
+                }
+                if !ty.public.is_empty() {
+                    for (_, c) in &ty.public {
+                        out.push_str(&comment(c, "    "));
+                    }
+                    // Each appends after the previous one, so they keep order.
+                    let code: Vec<&str> = ty.public.iter().map(|(code, _)| code.as_str()).collect();
+                    out.push_str(&format!(
+                        "    cxx.section(\"public\", append = {}),\n",
                         quote(&code.join("\n"))
                     ));
                 }

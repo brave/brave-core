@@ -1,0 +1,10 @@
+substitutions:
+  - description: The first Brave method.
+    add_to_public:
+      class_name: Foo
+      code: 'void First();'
+  - description: The second, which YAML appends after the first.
+    add_to_public:
+      class_name: Foo
+      code: |
+        void Second();

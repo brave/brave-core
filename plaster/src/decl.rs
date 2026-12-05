@@ -67,9 +67,11 @@ pub enum Action {
     Rename(String),
     Friend(String),
     MakeVirtual,
-    AddMember(String),
-    /// Inserts code as the first statements of a function's body.
+    /// Inserts code at the start of a scope: a function's first statements,
+    /// a section's first members.
     Prepend(String),
+    /// Inserts code at the end of a scope: a section's last members.
+    Append(String),
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
         pattern: Pattern,

@@ -11,7 +11,7 @@ cxx.type("TestLauncher",
     # The hook the Brave subclass overrides; OnTestFinished routes recorded
     # results through it.
     cxx.section("protected",
-        add_member = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;"),
+        prepend = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;"),
     rename = "TestLauncher_ChromiumImpl",
     friend = "class TestLauncher",
 )
