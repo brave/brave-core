@@ -57,7 +57,7 @@ class SearchQuickEnginesViewController: UITableViewController {
   private var quickSearchItems: [QuickSearchItem] {
     QuickSearchItem.quickSearchCatalog(
       from: searchEngines.orderedEngines,
-      excludingDefault: searchEngines.defaultEngine(forType: .standard)
+      excludingDefault: nil
     )
   }
 

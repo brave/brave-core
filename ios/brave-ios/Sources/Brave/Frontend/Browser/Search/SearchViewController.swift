@@ -1111,6 +1111,35 @@ extension SearchViewController {
 extension SearchViewController: SearchQuickEnginesViewControllerDelegate {
   func searchQuickEnginesUpdated() {
     reloadSearchEngines()
+    updateQuickSearchView()
+  }
+
+  private func updateQuickSearchView() {
+    let shouldShow = dataSource.isAIChatAvailable || dataSource.hasQuickSearchEngines
+    let isShowing = quickSearchHostingController.parent != nil
+
+    if shouldShow, !isShowing {
+      addChild(quickSearchHostingController)
+      view.addSubview(quickSearchHostingController.view)
+      view.addSubview(quickSearchSeparator)
+      quickSearchHostingController.didMove(toParent: self)
+
+      quickSearchHostingController.view.translatesAutoresizingMaskIntoConstraints = false
+      quickSearchHostingController.view.backgroundColor = browserColors.chromeBackground
+
+      layoutQuickSearchView()
+      quickSearchSeparator.snp.remakeConstraints {
+        $0.bottom.equalTo(quickSearchHostingController.view.snp.top)
+        $0.leading.trailing.equalTo(view)
+      }
+    } else if !shouldShow, isShowing {
+      quickSearchHostingController.willMove(toParent: nil)
+      quickSearchHostingController.view.removeFromSuperview()
+      quickSearchHostingController.removeFromParent()
+      quickSearchSeparator.removeFromSuperview()
+    }
+
+    layoutCollectionView()
   }
 }
 
