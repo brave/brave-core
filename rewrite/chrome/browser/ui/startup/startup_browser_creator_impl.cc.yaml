@@ -18,3 +18,12 @@ substitutions:
             if (BraveIsScheduledForCleanup(tab.url, profile_)) {
               continue;
             }
+
+  - description: |-
+      Never show the non-milestone update toast.
+
+      Brave does not show this toast. This used to be a virtual override in
+      BraveStartupBrowserCreatorImpl.
+    preempt_function_impl:
+      function_name: StartupBrowserCreatorImpl::MaybeShowNonMilestoneUpdateToast
+      return_if: 'true'
