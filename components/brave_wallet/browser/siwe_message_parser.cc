@@ -306,10 +306,20 @@ bool SIWEMessageParser::ParseStatement(std::string_view& msg_view,
     return false;
   }
   if (msg_view[1] == '\n') {
-    // jump forward "\n\n"
-    CHECK(ShrinkMessage(msg_view, 2));
+    // The statement is fenced by blank lines and `statement = *( reserved /
+    // unreserved / " " )` permits zero characters, so the run of LFs here is
+    // two when `[ statement LF ]` is absent and three when it is present but
+    // empty. Any longer run is not in the grammar.
+    std::string::size_type lf_count = msg_view.find_first_not_of('\n');
+    if (lf_count == std::string::npos) {
+      lf_count = msg_view.size();
+    }
+    if (lf_count > 3) {
+      return false;
+    }
+    CHECK(ShrinkMessage(msg_view, lf_count));
     state_ = State::kURI;
-    // no statement
+    // Neither form carries statement text, so the field stays unset.
     return true;
   }
   std::string::size_type stmt_lf = msg_view.find('\n', 1);
