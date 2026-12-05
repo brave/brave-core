@@ -204,7 +204,6 @@ if (enable_brave_wallet) {
     "brave_wallet_page/wallet_networks_subpage.ts",
     "brave_wallet_page/wallet_page_index.ts",
     "brave_web3_domains_page/brave_web3_domains_page.ts",
-    "site_settings/site_settings_solana.ts",
   ]
   brave_settings_ts_files += [
     "brave_wallet_page/brave_wallet_browser_proxy.ts",
@@ -213,6 +212,8 @@ if (enable_brave_wallet) {
     "site_settings/site_settings_cardano.ts",
     "site_settings/site_settings_ethereum.html.ts",
     "site_settings/site_settings_ethereum.ts",
+    "site_settings/site_settings_solana.html.ts",
+    "site_settings/site_settings_solana.ts",
   ]
 }
 
