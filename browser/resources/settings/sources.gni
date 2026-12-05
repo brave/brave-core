@@ -262,9 +262,13 @@ if (enable_brave_wallet) {
     "brave_wallet_page/wallet_networks_list.ts",
     "brave_wallet_page/wallet_networks_subpage.ts",
     "brave_wallet_page/wallet_page_index.ts",
-    "brave_web3_domains_page/brave_web3_domains_page.ts",
+  ]
+  brave_settings_local_css_files += [
+    "brave_web3_domains_page/brave_web3_domains_page.css",
   ]
   brave_settings_ts_files += [
+    "brave_web3_domains_page/brave_web3_domains_page.html.ts",
+    "brave_web3_domains_page/brave_web3_domains_page.ts",
     "brave_wallet_page/brave_wallet_browser_proxy.ts",
     "brave_web3_domains_page/brave_web3_domains_browser_proxy.ts",
     "site_settings/site_settings_cardano.html.ts",
