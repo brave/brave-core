@@ -447,7 +447,6 @@
 -AggregatableTriggerConfigTest.Serialize
 -All/OhttpKeyServiceEsbTest.GetOhttpKey_EnhancedProtectionWithoutBackgroundLookups/0
 -All/PasswordFormManagerTest.Autofill/*
--All/PrivacySandboxAttestationsTest.*
 -All/WellKnownChangePasswordStateTest.PrefetchCallbackTriggersOnProcessingFinished/*
 -AutocompleteProviderTest.AllowExactKeywordMatch
 -AutocompleteProviderTest.CurbDefaultSuggestions

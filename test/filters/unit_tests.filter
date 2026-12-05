@@ -480,12 +480,6 @@
 # These tests fail because we disable the privacy sandbox
 -PrivacySandboxServiceTest.*
 
-# #sandbox-attestations-disabled
-# These tests fail because we disable the
-# privacy_sandbox::kEnforcePrivacySandboxAttestations feature
--PrivacySandboxAttestationsHistograms/PrivacySandboxAttestationsHistogramsTest.*/*
--PrivacySandboxAttestationsInstallerFeatureEnabledTest.*
-
 # #fedcm-disabled
 # This test fails because we intentionally disable the Federated Credential
 # Management API via features::kFedCm
@@ -607,7 +601,6 @@
 -ProfileDynamicMenuTest.BuildSyncSection_SignedInProfile
 -ProfileDynamicMenuTest.BuildSyncSection_SyncError
 -ProfileReportGeneratorTest.SignedInProfile
--SendTabToSelfPromoBubbleViewTest.LoadsAccountAwareDesign
 -ShowPromoTest.*
 -SigninUtilHistorySyncOptinTest.*
 -TabStripActionContainerTest.OrdersButtonsCorrectlyAtConstruction
