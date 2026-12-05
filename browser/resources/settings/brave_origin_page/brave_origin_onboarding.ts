@@ -4,20 +4,18 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'chrome://resources/cr_elements/cr_button/cr_button.js';
-import '../settings_shared.css.js';
 
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js';
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js';
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
-import {BaseMixin} from '../base_mixin.js';
-import {getTemplate} from './brave_origin_onboarding.html.js';
+// <if expr="is_linux">
 import * as BraveOriginMojom from '../brave_origin_settings.mojom-webui.js';
+// </if>
+import {getCss} from './brave_origin_onboarding.css.js';
+import {getHtml} from './brave_origin_onboarding.html.js';
 
-const SettingsBraveOriginOnboardingElementBase =
-    BaseMixin(I18nMixin(PolymerElement)) as {
-      new (): PolymerElement & I18nMixinInterface
-    };
+const SettingsBraveOriginOnboardingElementBase = I18nMixinLit(CrLitElement);
 
 /**
  * 'settings-brave-origin-onboarding' is the settings section for
@@ -29,37 +27,43 @@ export class SettingsBraveOriginOnboardingElement extends
     return 'settings-brave-origin-onboarding';
   }
 
-  static get template() {
-    return getTemplate();
+  static override get styles() {
+    return getCss();
   }
 
-  private onBuyNowClick_() {
+  override render() {
+    return getHtml.bind(this)();
+  }
+
+  protected onBuyNowClick_() {
     window.open(
         loadTimeData.getString('braveOriginBuyUrl'),
         '_blank',
         'noopener');
   }
 
-  private onRestorePurchaseClick_() {
+  protected onRestorePurchaseClick_() {
     window.open(
         loadTimeData.getString('braveOriginRestoreUrl'),
         '_blank',
         'noopener');
   }
 
-  private onLearnMoreClick_() {
+  protected onLearnMoreClick_() {
     window.open(
         'https://support.brave.app/hc/en-us/articles/38561489788173',
         '_blank',
         'noopener');
   }
 
-  private async onProceedFreeClick_() {
+  // <if expr="is_linux">
+  protected async onProceedFreeClick_() {
     const handler =
         BraveOriginMojom.BraveOriginSettingsHandler.getRemote();
     await handler.proceedFree();
     window.location.assign('chrome://settings/origin');
   }
+  // </if>
 }
 
 declare global {
