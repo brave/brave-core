@@ -68,8 +68,9 @@ recursedeps = [
 hooks = [
   {
     # Link Brave's checked-in agent skills (agents/skills/) into the Claude Code
-    # discovery dir (.claude/skills/) so every developer discovers them with no
-    # manual step. Idempotent; the generated links are gitignored. See
+    # discovery dir (.claude/skills/) and .agents/skills/ (for agent tools that
+    # discover skills there, e.g. Codex) so every developer discovers them with
+    # no manual step. Idempotent; the generated links are gitignored. See
     # agents/skills/setup.py.
     'name': 'link_agent_skills',
     'pattern': '.',
