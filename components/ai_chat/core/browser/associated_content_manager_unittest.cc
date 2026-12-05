@@ -344,6 +344,47 @@ TEST_F(AssociatedContentManagerUnitTest,
   EXPECT_EQ(content_screenshots[1].second[0]->filename, "second.png");
 }
 
+TEST_F(AssociatedContentManagerUnitTest,
+       GetScreenshotsOfContent_AnswersWhenCallbackIsDropped) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> dropping_content;
+  NiceMock<MockAssociatedContent> other_content;
+  manager->AddContent(&dropping_content);
+  manager->AddContent(&other_content);
+
+  // As when its tab is closed, or another capture replaces this one, before
+  // the capture finishes.
+  mojom::ConversationHandler::GetScreenshotsCallback dropped_callback;
+  EXPECT_CALL(dropping_content, GetScreenshots)
+      .WillOnce(
+          [&](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            dropped_callback = std::move(callback);
+          });
+  EXPECT_CALL(other_content, GetScreenshots)
+      .WillOnce(
+          [](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            std::vector<mojom::UploadedFilePtr> screenshots;
+            screenshots.push_back(mojom::UploadedFile::New(
+                "other.png", 1, std::vector<uint8_t>{1},
+                mojom::UploadedFileType::kScreenshot, std::nullopt));
+            std::move(callback).Run(std::move(screenshots));
+          });
+  base::test::TestFuture<AssociatedContentManager::ContentScreenshots> future;
+  manager->GetScreenshotsOfContent(
+      {dropping_content.uuid(), other_content.uuid()}, future.GetCallback());
+  ASSERT_FALSE(future.IsReady());
+  dropped_callback.Reset();
+
+  // The answer is posted, as the content drops the callback while it's being
+  // destroyed.
+  EXPECT_FALSE(future.IsReady());
+
+  // The dropped content is left out, and the other's screenshots still come.
+  auto content_screenshots = future.Take();
+  ASSERT_EQ(content_screenshots.size(), 1u);
+  EXPECT_EQ(content_screenshots[0].first, other_content.uuid());
+}
+
 TEST_F(AssociatedContentManagerUnitTest, RemoveContentAssociatedWithTurns) {
   auto* manager = conversation_handler_->associated_content_manager();
   NiceMock<MockAssociatedContent> human_content;
