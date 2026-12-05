@@ -1,4 +1,3 @@
-#![doc(html_root_url = "https://docs.rs/ipnet/2.12.2")]
 //! Types for IPv4 and IPv6 network addresses.
 //!
 //! This module provides types and useful methods for working with IPv4
@@ -125,10 +124,10 @@
 
 #![no_std]
 
-#[cfg(feature = "std")]
+#[cfg(any(feature = "std", test))]
 extern crate std;
 
-#[cfg_attr(test, macro_use)]
+#[cfg(feature = "alloc")]
 extern crate alloc;
 
 #[cfg(feature = "schemars08")]

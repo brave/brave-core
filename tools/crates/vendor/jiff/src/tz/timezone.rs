@@ -137,8 +137,8 @@ use self::repr::Repr;
 /// primary identifier is unavailable, then the time zone's IANA identifier
 /// is used instead.
 /// * Two TZif time zones whose `iana_name()` is `None` are equivalent only
-/// when their underlying checksums of the TZif data are equivalent. * In all
-/// other cases, time zones are unequal.
+/// when their underlying checksums of the TZif data are equivalent.
+/// * In all other cases, time zones are unequal.
 ///
 /// Time zone equality is, for example, used in APIs like
 /// [`ZonedDateTime::since`] when asking for spans with calendar units. Namely,
@@ -347,9 +347,6 @@ impl TimeZone {
 
     /// Returns the system configured time zone, if available.
     ///
-    /// If the system's default time zone could not be determined, or if the
-    /// `tz-system` crate feature is not enabled, then this returns an error.
-    ///
     /// Detection of a system's default time zone is generally heuristic
     /// based and platform specific.
     ///
@@ -359,6 +356,11 @@ impl TimeZone {
     /// what is recommended by [relevant standards such as
     /// freedesktop.org][freedesktop-org-localtime]. Conversely, this routine
     /// is useful if detection of a system's default time zone is critical.
+    ///
+    /// # Errors
+    ///
+    /// If the system's default time zone could not be determined, or if the
+    /// `tz-system` crate feature is not enabled, then this returns an error.
     ///
     /// # Platform behavior
     ///
@@ -405,7 +407,65 @@ impl TimeZone {
         }
         #[cfg(feature = "tz-system")]
         {
-            crate::tz::system::get(crate::tz::db())
+            crate::tz::system::get(crate::tz::db(), None)
+        }
+    }
+
+    /// This is like [`TimeZone::try_system`], except instead of reading the
+    /// `TZ` environment variable, this will use the provided value instead.
+    ///
+    /// The custom environment variable value is an `Option` so that callers
+    /// can simulate what happens when no `TZ` environment variable is set.
+    ///
+    /// The provided value is expected to be in an ASCII-compatible
+    /// encoding. It is supported and encouraged for callers to use
+    /// `OsStr::as_encoded_bytes` if you have an `OsStr`.
+    ///
+    /// # Errors
+    ///
+    /// If the system's default time zone could not be determined, or if the
+    /// `tz-system` crate feature is not enabled, then this returns an error.
+    ///
+    /// # Platform behavior
+    ///
+    /// The platform specific documentation for [`TimeZone::try_system`]
+    /// applies here too, with one change: instead of reading the `TZ`
+    /// environment variable, the provided value is used instead and no
+    /// environment variables are consulted.
+    ///
+    /// Similarly, if `None` is provided, then this routine behaves like
+    /// `TimeZone::try_system` when the `TZ` environment variable is not set.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use jiff::tz::TimeZone;
+    ///
+    /// let tz = TimeZone::try_system_with_tz_env(
+    ///     Some(b"America/New_York"),
+    /// )?;
+    /// assert_eq!(tz.iana_name(), Some("America/New_York"));
+    ///
+    /// // It's also OK to pass POSIX time zone rules:
+    /// let tz = TimeZone::try_system_with_tz_env(
+    ///     Some(b"PST8PDT,M3.2.0,M11.1.0"),
+    /// )?;
+    /// assert_eq!(tz.iana_name(), None);
+    ///
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[inline]
+    pub fn try_system_with_tz_env(
+        tz_env_value: Option<&[u8]>,
+    ) -> Result<TimeZone, Error> {
+        #[cfg(not(feature = "tz-system"))]
+        {
+            Err(Error::from(crate::error::CrateFeatureError::TzSystem)
+                .context(E::FailedSystem))
+        }
+        #[cfg(feature = "tz-system")]
+        {
+            crate::tz::system::get(crate::tz::db(), Some(tz_env_value))
         }
     }
 
@@ -2364,11 +2424,10 @@ mod repr {
     ///   (Allocating for TZif at runtime is the intended common case, and
     ///   corresponds to reading `/usr/share/zoneinfo` entries.)
     ///
-    /// We achieve this through pointer tagging and careful use of a strict
-    /// provenance polyfill (because of MSRV). We use the lower 4 bits of a
-    /// pointer to indicate which variant we have. This is sound because we
-    /// require all types that we allocate for to have a minimum alignment of
-    /// 8 bytes.
+    /// We achieve this through pointer tagging and careful use of strict
+    /// provenance. We use the lower 4 bits of a pointer to indicate which
+    /// variant we have. This is sound because we require all types that we
+    /// allocate for to have a minimum alignment of 8 bytes.
     pub(super) struct Repr {
         ptr: *const u8,
     }
@@ -4227,6 +4286,47 @@ mod tests {
         // being found here, despite the fact that it existed and was found
         // by `preceding`.
         assert_eq!(transitions, last4);
+    }
+
+    /// This tests that `TimeZone::following` stops after the last time zone
+    /// transition when there is no POSIX TZ string to defer to.
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn time_zone_following_no_posix_tz() {
+        use alloc::{vec, vec::Vec};
+
+        let test_file = TzifTestFile::get("America/Boa_Vista");
+        // Parse this as V1 data, which has no POSIX TZ footer.
+        let mut data = test_file.data.to_vec();
+        data[4] = 0;
+        let tz = TimeZone::tzif(test_file.name, &data).unwrap();
+        let last4: Vec<Timestamp> = vec![
+            "1999-10-03T04Z".parse().unwrap(),
+            "2000-02-27T03Z".parse().unwrap(),
+            "2000-10-08T04Z".parse().unwrap(),
+            "2000-10-15T03Z".parse().unwrap(),
+        ];
+
+        let start: Timestamp = "2001-01-01T00Z".parse().unwrap();
+        let mut transitions: Vec<Timestamp> =
+            tz.preceding(start).take(4).map(|t| t.timestamp()).collect();
+        transitions.reverse();
+        assert_eq!(transitions, last4);
+
+        let start: Timestamp = "1999-01-01T00Z".parse().unwrap();
+        // The regression here was that the last transition was returned
+        // forever, so bound the iterator to make this fail instead of hang.
+        let transitions: Vec<Timestamp> =
+            tz.following(start).take(5).map(|t| t.timestamp()).collect();
+        assert_eq!(transitions, last4);
+
+        // With no transitions at all, the dummy first transition was
+        // returned forever.
+        let test_file = TzifTestFile::get("UTC");
+        let mut data = test_file.data.to_vec();
+        data[4] = 0;
+        let tz = TimeZone::tzif(test_file.name, &data).unwrap();
+        assert_eq!(tz.following(start).take(1).count(), 0);
     }
 
     #[cfg(feature = "alloc")]

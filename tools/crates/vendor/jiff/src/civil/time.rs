@@ -319,6 +319,7 @@ impl Time {
     /// assert_eq!(BEDTIME.subsec_nanosecond(), 123_456_789);
     /// ```
     #[inline]
+    #[track_caller]
     pub const fn constant(
         hour: i8,
         minute: i8,
@@ -598,6 +599,7 @@ impl Time {
     /// );
     /// ```
     #[inline]
+    #[track_caller]
     pub const fn on(self, year: i16, month: i8, day: i8) -> DateTime {
         DateTime::from_parts(Date::constant(year, month, day), self)
     }

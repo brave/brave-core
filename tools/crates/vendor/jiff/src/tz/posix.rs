@@ -46,6 +46,80 @@ impl<'a> defmt::Format for TimeZoneFormatter<'a> {
 mod tests {
     use super::*;
 
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/748>.
+    #[test]
+    fn fold_across_year_boundary() {
+        let tz = crate::tz::TimeZone::posix("EST1EDT,M10.1.0,0/0").unwrap();
+        let dt = crate::civil::date(2021, 12, 31).at(23, 30, 0, 0);
+        let earlier = "2021-12-31T23:30:00Z".parse().unwrap();
+        let later = "2022-01-01T00:30:00Z".parse().unwrap();
+        assert_eq!(tz.to_offset(earlier), crate::tz::offset(0));
+        assert_eq!(tz.to_offset(later), crate::tz::offset(-1));
+        for ts in [earlier, later] {
+            assert_eq!(tz.to_offset(ts).to_datetime(ts), dt);
+        }
+        let ambiguous = tz.to_ambiguous_timestamp(dt);
+        assert_eq!(
+            ambiguous.offset(),
+            crate::tz::AmbiguousOffset::Fold {
+                before: crate::tz::offset(0),
+                after: crate::tz::offset(-1),
+            },
+        );
+        assert_eq!(ambiguous.earlier().unwrap(), earlier);
+        assert_eq!(ambiguous.later().unwrap(), later);
+        assert!(ambiguous.unambiguous().is_err());
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/747>.
+    #[test]
+    fn transition_in_adjacent_utc_year() {
+        let tz = crate::tz::TimeZone::posix("STD-10DST,J1/0,J60/0").unwrap();
+        let start = "2025-07-01T00:00Z".parse().unwrap();
+        let expected = "2025-12-31T14:00:00Z".parse().unwrap();
+        let next = tz.following(start).next().unwrap();
+        assert_eq!(next.timestamp(), expected);
+        assert_eq!(next.offset(), crate::tz::offset(11));
+        assert_eq!(next.abbreviation(), "DST");
+
+        let before = expected - crate::SignedDuration::from_nanos(1);
+        assert_eq!(tz.to_offset(before), crate::tz::offset(10));
+        assert_eq!(tz.to_offset(expected), crate::tz::offset(11));
+
+        let after = "2025-12-31T20:00Z".parse().unwrap();
+        let info = tz.to_offset_info(after);
+        assert_eq!(info.offset(), crate::tz::offset(11));
+        assert_eq!(info.abbreviation(), "DST");
+        assert!(info.dst().is_dst());
+        assert_eq!(tz.preceding(after).next().unwrap().timestamp(), expected);
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/746>.
+    #[test]
+    fn all_year_dst() {
+        for (spec, offset, abbreviation) in [
+            ("XXX3EDT4,0/0,J365/23", crate::tz::offset(-4), "EDT"),
+            ("XXX-2<+01>-1,0/0,J365/23", crate::tz::offset(1), "+01"),
+        ] {
+            let tz = crate::tz::TimeZone::posix(spec).unwrap();
+            for input in [
+                "2030-01-01T02:00Z",
+                "2030-07-01T00:00Z",
+                "2087-12-31T23:59:59.999999999Z",
+                "2088-12-31T23:59:59.999999999Z",
+            ] {
+                let ts = input.parse().unwrap();
+                let info = tz.to_offset_info(ts);
+                assert_eq!(info.offset(), offset, "{spec}: {ts}");
+                assert_eq!(info.abbreviation(), abbreviation);
+                assert!(info.dst().is_dst());
+                assert_eq!(tz.to_offset(ts), offset);
+                assert!(tz.preceding(ts).next().is_none());
+                assert!(tz.following(ts).next().is_none());
+            }
+        }
+    }
+
     /// Assert that converting the TZ back to a string matches what we got. In
     /// the original version of the POSIX TZ parser, we were very meticulous
     /// about capturing the exact AST of the time zone. But I've since

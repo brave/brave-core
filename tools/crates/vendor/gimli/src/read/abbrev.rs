@@ -1,7 +1,6 @@
 //! Functions for parsing DWARF debugging abbreviations.
 
 use alloc::collections::btree_map;
-use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::convert::TryFrom;
 use core::fmt::{self, Debug};
@@ -11,9 +10,7 @@ use core::ops::Deref;
 use crate::common::{DebugAbbrevOffset, Encoding, SectionId};
 use crate::constants;
 use crate::endianity::Endianity;
-use crate::read::{
-    DebugInfoUnitHeadersIter, EndianSlice, Error, Reader, ReaderOffset, Result, Section, UnitHeader,
-};
+use crate::read::{EndianSlice, Error, Reader, Result, Section, UnitHeader};
 
 /// The `DebugAbbrev` struct represents the abbreviations describing
 /// `DebuggingInformationEntry`s' attribute names and forms found in the
@@ -66,7 +63,17 @@ impl<T> DebugAbbrev<T> {
     ///
     /// This is useful when `R` implements `Reader` but `T` does not.
     ///
-    /// Used by `DwarfSections::borrow`.
+    /// ## Example Usage
+    ///
+    /// ```rust,no_run
+    /// # let load_section = || unimplemented!();
+    /// // Read the DWARF section into a `Vec` with whatever object loader you're using.
+    /// let owned_section: gimli::DebugAbbrev<Vec<u8>> = load_section();
+    /// // Create a reference to the DWARF section.
+    /// let section = owned_section.borrow(|section| {
+    ///     gimli::EndianSlice::new(&section, gimli::LittleEndian)
+    /// });
+    /// ```
     pub fn borrow<'a, F, R>(&'a self, mut borrow: F) -> DebugAbbrev<R>
     where
         F: FnMut(&'a T) -> R,
@@ -89,110 +96,6 @@ impl<R> From<R> for DebugAbbrev<R> {
     fn from(debug_abbrev_section: R) -> Self {
         DebugAbbrev {
             debug_abbrev_section,
-        }
-    }
-}
-
-/// The strategy to use for caching abbreviations.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum AbbreviationsCacheStrategy {
-    /// Cache abbreviations that are used more than once.
-    ///
-    /// This is useful if the units in the `.debug_info` section will be parsed only once.
-    Duplicates,
-    /// Cache all abbreviations.
-    ///
-    /// This is useful if the units in the `.debug_info` section will be parsed more than once.
-    All,
-}
-
-/// A cache of previously parsed `Abbreviations`.
-#[derive(Debug, Default)]
-pub struct AbbreviationsCache {
-    abbreviations: btree_map::BTreeMap<u64, Result<Arc<Abbreviations>>>,
-}
-
-impl AbbreviationsCache {
-    /// Create an empty abbreviations cache.
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    /// Parse abbreviations and store them in the cache.
-    ///
-    /// This will iterate over the given units to determine the abbreviations
-    /// offsets. Any existing cache entries are discarded.
-    ///
-    /// Errors during parsing abbreviations are also stored in the cache.
-    /// Errors during iterating over the units are ignored.
-    pub fn populate<R: Reader>(
-        &mut self,
-        strategy: AbbreviationsCacheStrategy,
-        debug_abbrev: &DebugAbbrev<R>,
-        mut units: DebugInfoUnitHeadersIter<R>,
-    ) {
-        let mut offsets = Vec::new();
-        match strategy {
-            AbbreviationsCacheStrategy::Duplicates => {
-                while let Ok(Some(unit)) = units.next() {
-                    offsets.push(unit.debug_abbrev_offset());
-                }
-                offsets.sort_unstable_by_key(|offset| offset.0);
-                let mut prev_offset = R::Offset::from_u8(0);
-                let mut count = 0;
-                offsets.retain(|offset| {
-                    if count == 0 || prev_offset != offset.0 {
-                        prev_offset = offset.0;
-                        count = 1;
-                    } else {
-                        count += 1;
-                    }
-                    count == 2
-                });
-            }
-            AbbreviationsCacheStrategy::All => {
-                while let Ok(Some(unit)) = units.next() {
-                    offsets.push(unit.debug_abbrev_offset());
-                }
-                offsets.sort_unstable_by_key(|offset| offset.0);
-                offsets.dedup();
-            }
-        }
-        self.abbreviations = offsets
-            .into_iter()
-            .map(|offset| {
-                (
-                    offset.0.into_u64(),
-                    debug_abbrev.abbreviations(offset).map(Arc::new),
-                )
-            })
-            .collect();
-    }
-
-    /// Set an entry in the abbreviations cache.
-    ///
-    /// This is only required if you want to manually populate the cache.
-    pub fn set<R: Reader>(
-        &mut self,
-        offset: DebugAbbrevOffset<R::Offset>,
-        abbreviations: Arc<Abbreviations>,
-    ) {
-        self.abbreviations
-            .insert(offset.0.into_u64(), Ok(abbreviations));
-    }
-
-    /// Parse the abbreviations at the given offset.
-    ///
-    /// This uses the cache if possible, but does not update it.
-    pub fn get<R: Reader>(
-        &self,
-        debug_abbrev: &DebugAbbrev<R>,
-        offset: DebugAbbrevOffset<R::Offset>,
-    ) -> Result<Arc<Abbreviations>> {
-        match self.abbreviations.get(&offset.0.into_u64()) {
-            Some(entry) => entry.clone(),
-            None => debug_abbrev.abbreviations(offset).map(Arc::new),
         }
     }
 }
@@ -267,9 +170,8 @@ impl Abbreviations {
         let mut abbrevs = Abbreviations::empty();
 
         while let Some(abbrev) = Abbreviation::parse(input)? {
-            let code = abbrev.code;
             if abbrevs.insert(abbrev).is_err() {
-                return Err(Error::DuplicateAbbreviationCode(code));
+                return Err(Error::DuplicateAbbreviationCode);
             }
         }
 
@@ -349,7 +251,7 @@ impl Abbreviation {
         if val == constants::DW_CHILDREN_no || val == constants::DW_CHILDREN_yes {
             Ok(val)
         } else {
-            Err(Error::InvalidAbbreviationChildren(val))
+            Err(Error::BadHasChildren)
         }
     }
 
@@ -368,12 +270,6 @@ impl Abbreviation {
     /// Parse an abbreviation. Return `None` for the null abbreviation, `Some`
     /// for an actual abbreviation.
     fn parse<R: Reader>(input: &mut R) -> Result<Option<Abbreviation>> {
-        if input.is_empty() {
-            // Try to recover from missing null terminator.
-            // If the input was actually truncated, then we'll return an error later
-            // when trying to find the missing abbreviation.
-            return Ok(None);
-        }
         let code = input.read_uleb128()?;
         if code == 0 {
             return Ok(None);
@@ -414,7 +310,7 @@ impl Attributes {
     /// Pushes a new value onto this list of attributes.
     fn push(&mut self, attr: AttributeSpecification) {
         match self {
-            Attributes::Heap(list) => list.push(attr),
+            Attributes::Heap(list) => return list.push(attr),
             Attributes::Inline {
                 buf,
                 len: MAX_ATTRIBUTES_INLINE,
@@ -433,13 +329,13 @@ impl Attributes {
 
 impl Debug for Attributes {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        (**self).fmt(f)
+        (&**self).fmt(f)
     }
 }
 
 impl PartialEq for Attributes {
     fn eq(&self, other: &Attributes) -> bool {
-        **self == **other
+        &**self == &**other
     }
 }
 
@@ -464,7 +360,7 @@ impl FromIterator<AttributeSpecification> for Attributes {
         for item in iter {
             list.push(item);
         }
-        list
+        return list;
     }
 }
 
@@ -533,19 +429,32 @@ impl AttributeSpecification {
         get_attribute_size(self.form, header.encoding()).map(usize::from)
     }
 
+    /// Parse an attribute's form.
+    fn parse_form<R: Reader>(input: &mut R) -> Result<constants::DwForm> {
+        let val = input.read_uleb128_u16()?;
+        if val == 0 {
+            Err(Error::AttributeFormZero)
+        } else {
+            Ok(constants::DwForm(val))
+        }
+    }
+
     /// Parse an attribute specification. Returns `None` for the null attribute
     /// specification, `Some` for an actual attribute specification.
     fn parse<R: Reader>(input: &mut R) -> Result<Option<AttributeSpecification>> {
         let name = input.read_uleb128_u16()?;
-        let form = input.read_uleb128_u16()?;
-        match (name, form) {
-            (0, 0) => return Ok(None),
-            (0, _) => return Err(Error::AttributeNameZero),
-            (_, 0) => return Err(Error::AttributeFormZero),
-            (_, _) => {}
+        if name == 0 {
+            // Parse the null attribute specification.
+            let form = input.read_uleb128_u16()?;
+            return if form == 0 {
+                Ok(None)
+            } else {
+                Err(Error::ExpectedZero)
+            };
         }
+
         let name = constants::DwAt(name);
-        let form = constants::DwForm(form);
+        let form = Self::parse_form(input)?;
         let implicit_const_value = if form == constants::DW_FORM_implicit_const {
             Some(input.read_sleb128()?)
         } else {
@@ -561,7 +470,8 @@ pub(crate) fn get_attribute_size(form: constants::DwForm, encoding: Encoding) ->
     match form {
         constants::DW_FORM_addr => Some(encoding.address_size),
 
-        constants::DW_FORM_implicit_const | constants::DW_FORM_flag_present => Some(0),
+        constants::DW_FORM_implicit_const |
+        constants::DW_FORM_flag_present => Some(0),
 
         constants::DW_FORM_data1
         | constants::DW_FORM_flag
@@ -587,7 +497,7 @@ pub(crate) fn get_attribute_size(form: constants::DwForm, encoding: Encoding) ->
         | constants::DW_FORM_ref_sig8
         | constants::DW_FORM_ref_sup8 => Some(8),
 
-        constants::DW_FORM_data16 => Some(16),
+        constants::DW_FORM_data16  => Some(16),
 
         constants::DW_FORM_sec_offset
         | constants::DW_FORM_GNU_ref_alt
@@ -608,16 +518,16 @@ pub(crate) fn get_attribute_size(form: constants::DwForm, encoding: Encoding) ->
         }
 
         // Variably sized forms.
-        constants::DW_FORM_block
-        | constants::DW_FORM_block1
-        | constants::DW_FORM_block2
-        | constants::DW_FORM_block4
-        | constants::DW_FORM_exprloc
-        | constants::DW_FORM_ref_udata
-        | constants::DW_FORM_string
-        | constants::DW_FORM_sdata
-        | constants::DW_FORM_udata
-        | constants::DW_FORM_indirect => None,
+        constants::DW_FORM_block |
+        constants::DW_FORM_block1 |
+        constants::DW_FORM_block2 |
+        constants::DW_FORM_block4 |
+        constants::DW_FORM_exprloc |
+        constants::DW_FORM_ref_udata |
+        constants::DW_FORM_string |
+        constants::DW_FORM_sdata |
+        constants::DW_FORM_udata |
+        constants::DW_FORM_indirect |
 
         // We don't know the size of unknown forms.
         _ => None,
@@ -625,7 +535,7 @@ pub(crate) fn get_attribute_size(form: constants::DwForm, encoding: Encoding) ->
 }
 
 #[cfg(test)]
-pub(crate) mod tests {
+pub mod tests {
     use super::*;
     use crate::constants;
     use crate::endianity::LittleEndian;
@@ -837,7 +747,7 @@ pub(crate) mod tests {
             .append_bytes(&expected_rest)
             .get_contents()
             .unwrap();
-        let rest = &mut EndianSlice::new(&buf, LittleEndian);
+        let rest = &mut EndianSlice::new(&*buf, LittleEndian);
 
         let abbrev1 = Abbreviation::new(
             1,
@@ -892,10 +802,10 @@ pub(crate) mod tests {
             .append_bytes(&expected_rest)
             .get_contents()
             .unwrap();
-        let buf = &mut EndianSlice::new(&buf, LittleEndian);
+        let buf = &mut EndianSlice::new(&*buf, LittleEndian);
 
         match Abbreviations::parse(buf) {
-            Err(Error::DuplicateAbbreviationCode(1)) => {}
+            Err(Error::DuplicateAbbreviationCode) => {}
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -928,7 +838,7 @@ pub(crate) mod tests {
         let val = Abbreviation::parse_has_children(rest).expect("Should parse children");
         assert_eq!(val, constants::DW_CHILDREN_yes);
         match Abbreviation::parse_has_children(rest) {
-            Err(Error::InvalidAbbreviationChildren(constants::DwChildren(2))) => {}
+            Err(Error::BadHasChildren) => {}
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -943,7 +853,7 @@ pub(crate) mod tests {
             .append_bytes(&expected_rest)
             .get_contents()
             .unwrap();
-        let rest = &mut EndianSlice::new(&buf, LittleEndian);
+        let rest = &mut EndianSlice::new(&*buf, LittleEndian);
 
         let expect = Some(Abbreviation::new(
             1,
@@ -972,7 +882,7 @@ pub(crate) mod tests {
             .append_bytes(&expected_rest)
             .get_contents()
             .unwrap();
-        let rest = &mut EndianSlice::new(&buf, LittleEndian);
+        let rest = &mut EndianSlice::new(&*buf, LittleEndian);
 
         let expect = Some(Abbreviation::new(
             1,
@@ -998,7 +908,7 @@ pub(crate) mod tests {
             .abbrev_attr(constants::DW_AT_name, constants::DW_FORM_implicit_const)
             .get_contents()
             .unwrap();
-        let buf = &mut EndianSlice::new(&buf, LittleEndian);
+        let buf = &mut EndianSlice::new(&*buf, LittleEndian);
 
         match Abbreviation::parse(buf) {
             Err(Error::UnexpectedEof(_)) => {}
@@ -1014,11 +924,30 @@ pub(crate) mod tests {
             .append_bytes(&expected_rest)
             .get_contents()
             .unwrap();
-        let rest = &mut EndianSlice::new(&buf, LittleEndian);
+        let rest = &mut EndianSlice::new(&*buf, LittleEndian);
 
         let abbrev = Abbreviation::parse(rest).expect("Should parse null abbreviation");
         assert!(abbrev.is_none());
         assert_eq!(*rest, EndianSlice::new(&expected_rest, LittleEndian));
+    }
+
+    #[test]
+    fn test_parse_attribute_form_ok() {
+        let buf = [0x01, 0x02];
+        let rest = &mut EndianSlice::new(&buf, LittleEndian);
+        let tag = AttributeSpecification::parse_form(rest).expect("Should parse form");
+        assert_eq!(tag, constants::DW_FORM_addr);
+        assert_eq!(*rest, EndianSlice::new(&buf[1..], LittleEndian));
+    }
+
+    #[test]
+    fn test_parse_attribute_form_zero() {
+        let buf = [0x00];
+        let buf = &mut EndianSlice::new(&buf, LittleEndian);
+        match AttributeSpecification::parse_form(buf) {
+            Err(Error::AttributeFormZero) => {}
+            otherwise => panic!("Unexpected result: {:?}", otherwise),
+        };
     }
 
     #[test]
@@ -1036,7 +965,7 @@ pub(crate) mod tests {
         let buf = [0x00, 0x01, 0x00, 0x00];
         let buf = &mut EndianSlice::new(&buf, LittleEndian);
         match AttributeSpecification::parse(buf) {
-            Err(Error::AttributeNameZero) => {}
+            Err(Error::ExpectedZero) => {}
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }

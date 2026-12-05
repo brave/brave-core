@@ -411,7 +411,7 @@ impl<'a> TargetInfo<'a> {
             // WASI targets contain the preview version in them too. Should've
             // been `wasi-p1`/`wasi-p2`, but that's probably too late now.
             os if os.starts_with("wasi") => {
-                env = os.strip_prefix("wasi").unwrap();
+                env = &os["wasi".len()..];
                 "wasi"
             }
             // FIXME(madsmtm): Badly named targets `*-linux-androideabi`,

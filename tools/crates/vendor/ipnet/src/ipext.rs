@@ -502,12 +502,12 @@ impl Iterator for Ipv4AddrRange {
                 // so need to explicitly check for overflow.
                 // 'usize::MAX as u32' is okay here - if usize is 64 bits,
                 // value truncates to u32::MAX
-                if count <= core::usize::MAX as u32 {
+                if count <= usize::MAX as u32 {
                     count as usize + 1
                 // count overflows usize
                 } else {
                     // emulate standard overflow/panic behavior
-                    core::usize::MAX + 2 + count as usize
+                    usize::MAX + 2 + count as usize
                 }
             },
             Some(Equal) => 1,
@@ -552,8 +552,8 @@ impl Iterator for Ipv4AddrRange {
 
     fn size_hint(&self) -> (usize, Option<usize>) {
         let count = self.count_u64();
-        if count > core::usize::MAX as u64 {
-            (core::usize::MAX, None)
+        if count > usize::MAX as u64 {
+            (usize::MAX, None)
         } else {
             let count = count as usize;
             (count, Some(count))
@@ -582,12 +582,12 @@ impl Iterator for Ipv6AddrRange {
     fn count(self) -> usize {
         let count = self.count_u128();
         // count fits in usize
-        if count <= core::usize::MAX as u128 {
+        if count <= usize::MAX as u128 {
             count as usize
         // count does not fit in usize
         } else {
             // emulate standard overflow/panic behavior
-            core::usize::MAX + 1 + count as usize
+            usize::MAX + 1 + count as usize
         }
     }
 
@@ -637,14 +637,14 @@ impl Iterator for Ipv6AddrRange {
     fn size_hint(&self) -> (usize, Option<usize>) {
         if self.can_count_u128() {
             let count = self.count_u128();
-            if count > core::usize::MAX as u128 {
-                (core::usize::MAX, None)
+            if count > usize::MAX as u128 {
+                (usize::MAX, None)
             } else {
                 let count = count as usize;
                 (count, Some(count))
             }
         } else {
-            (core::usize::MAX, None)
+            (usize::MAX, None)
         }
     }
 }
@@ -743,7 +743,8 @@ impl FusedIterator for Ipv6AddrRange {}
 
 #[cfg(test)]
 mod tests {
-    use alloc::vec::Vec;
+    use std::vec::Vec;
+    use std::vec;
     use core::str::FromStr;
     #[cfg(not(feature = "std"))]
     use core::net::{IpAddr, Ipv4Addr, Ipv6Addr};
@@ -901,7 +902,7 @@ mod tests {
             Ipv6Addr::from_str("::").unwrap(),
             Ipv6Addr::from_str("8000::").unwrap(),
         );
-        assert_eq!(i.size_hint(), (core::usize::MAX, None));
+        assert_eq!(i.size_hint(), (usize::MAX, None));
 
         // Min, Max, Last
         let i = Ipv4AddrRange::new(

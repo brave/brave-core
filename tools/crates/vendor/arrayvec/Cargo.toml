@@ -13,7 +13,7 @@
 edition = "2018"
 rust-version = "1.51"
 name = "arrayvec"
-version = "0.7.8"
+version = "0.7.9"
 authors = ["bluss"]
 build = false
 autolib = false
@@ -75,6 +75,11 @@ path = "benches/arraystring.rs"
 harness = false
 
 [[bench]]
+name = "clone"
+path = "benches/clone.rs"
+harness = false
+
+[[bench]]
 name = "extend"
 path = "benches/extend.rs"
 harness = false
@@ -104,6 +109,9 @@ version = "0.1"
 version = "1.0"
 
 [build-dependencies]
+
+[lints.clippy]
+while_let_on_iterator = "allow"
 
 [profile.bench]
 debug = 2

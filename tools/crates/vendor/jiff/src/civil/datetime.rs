@@ -372,6 +372,7 @@ impl DateTime {
     /// assert_eq!(dt.nanosecond(), 789);
     /// ```
     #[inline]
+    #[track_caller]
     pub const fn constant(
         year: i16,
         month: i8,
@@ -3579,27 +3580,24 @@ impl DateTimeRound {
         let increment =
             Increment::for_datetime(self.smallest, self.increment)?;
         let time_nanos = dt.time().to_duration();
-        let sign = Sign::from(dt.date().year());
         let time_rounded = increment.round(self.mode, time_nanos)?;
         let (days, time_nanos) = time_rounded.as_civil_days_with_remainder();
-        // OK because `abs(days)` here can never be greater than 1. Namely,
-        // rounding time increments are limited to values that divide evenly
-        // into the corresponding maximal value. And a `day` increment is
-        // limited to `1`. So even starting with the maximal `dt.time()` value
-        // (the last nanosecond in a civil day), we can never round past 1 day.
-        let days = sign * days;
         // OK because `time_nanos` is guaranteed to be less than a single full
         // civil day.
         let time = Time::from_duration(time_nanos).unwrap();
 
-        // OK because `abs(days) <= 1` (see above comment) and
+        // The day carry is always 0 or 1, regardless of the year. Rounding
+        // time increments must divide evenly into the corresponding maximal
+        // value, and a `day` increment is limited to `1`. So even starting
+        // with the last nanosecond in a civil day, we cannot round past 1 day.
+        //
+        // OK because `days <= 1` (see above comment) and
         // `dt.date().day()` can never exceed `31`. So the result always fits
         // into an `i64`.
         let days_len = (i64::from(dt.date().day()) - 1) + days;
         let start = dt.date().first_of_month();
-        // `abs(days)` is always <= 1, and so `days_len` should
-        // always be at most 1 greater (or less) than where we started. If we
-        // started at, e.g., `DateTime::MAX`, then this could overflow.
+        // Adding the day carry could overflow if we started at, e.g.,
+        // `DateTime::MAX`.
         let date = start
             .checked_add(Span::new().days(days_len))
             .context(E::FailedAddDays)?;
@@ -4408,12 +4406,45 @@ mod tests {
     use std::io::Cursor;
 
     use crate::{
-        RoundMode, ToSpan, Unit,
+        RoundMode, ToSpan, Unit, ZonedDateTimeRound,
         civil::{date, time},
         span::span_eq,
+        tz::TimeZone,
     };
 
     use super::*;
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/739>.
+    #[test]
+    fn add_large_duration() {
+        let start = date(-6030, 1, 1).at(0, 0, 0, 0);
+        let end = date(2000, 1, 1).at(0, 0, 0, 0);
+        let duration = SignedDuration::from_hours(2_932_897 * 24);
+        assert_eq!(start.checked_add(duration).unwrap(), end);
+        assert_eq!(end.checked_sub(duration).unwrap(), start);
+        assert_eq!(start.checked_add((2_932_897 * 24).hours()).unwrap(), end);
+
+        let duration = DateTime::MIN.duration_until(DateTime::MAX);
+        assert_eq!(
+            DateTime::MIN.checked_add(duration).unwrap(),
+            DateTime::MAX
+        );
+        assert_eq!(
+            DateTime::MAX.checked_sub(duration).unwrap(),
+            DateTime::MIN
+        );
+        assert_eq!(
+            DateTime::MIN.checked_add(duration.unsigned_abs()).unwrap(),
+            DateTime::MAX,
+        );
+        assert_eq!(
+            DateTime::MAX.checked_sub(duration.unsigned_abs()).unwrap(),
+            DateTime::MIN,
+        );
+        let too_large = duration + SignedDuration::from_nanos(1);
+        assert!(DateTime::MIN.checked_add(too_large).is_err());
+        assert!(DateTime::MAX.checked_sub(too_large).is_err());
+    }
 
     #[test]
     fn from_temporal_docs() {
@@ -4443,6 +4474,99 @@ mod tests {
         let expected =
             DateTime::from_parts(date(1995, 12, 7), time(3, 0, 0, 0));
         assert_eq!(got, expected);
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/732>.
+    #[test]
+    fn round_day_non_positive_years() {
+        let cases = [
+            (RoundMode::Ceil, [20, 20, 20]),
+            (RoundMode::Floor, [19, 19, 19]),
+            (RoundMode::Expand, [20, 20, 20]),
+            (RoundMode::Trunc, [19, 19, 19]),
+            (RoundMode::HalfCeil, [19, 20, 20]),
+            (RoundMode::HalfFloor, [19, 19, 20]),
+            (RoundMode::HalfExpand, [19, 20, 20]),
+            (RoundMode::HalfTrunc, [19, 19, 20]),
+            (RoundMode::HalfEven, [19, 19, 20]),
+        ];
+        for year in [-9999, -2024, -1, 0, 1, 2024, 9999] {
+            assert_eq!(
+                date(year, 6, 19).at(15, 0, 0, 0).round(Unit::Day).unwrap(),
+                date(year, 6, 20).at(0, 0, 0, 0),
+            );
+            for (mode, days) in cases {
+                for (hour, day) in [11, 12, 15].into_iter().zip(days) {
+                    let dt = date(year, 6, 19).at(hour, 0, 0, 0);
+                    let expected = date(year, 6, day).at(0, 0, 0, 0);
+                    let options =
+                        DateTimeRound::new().smallest(Unit::Day).mode(mode);
+                    assert_eq!(
+                        dt.round(options).unwrap(),
+                        expected,
+                        "{dt}, {mode:?}",
+                    );
+                    let zdt = dt.to_zoned_datetime(TimeZone::UTC).unwrap();
+                    let options = ZonedDateTimeRound::new()
+                        .smallest(Unit::Day)
+                        .mode(mode);
+                    assert_eq!(
+                        zdt.round(options).unwrap().datetime(),
+                        expected,
+                        "zoned {dt}, {mode:?}",
+                    );
+                }
+            }
+        }
+    }
+
+    /// Rounding can carry into the next day with any unit, even in BCE years.
+    #[test]
+    fn round_balance_non_positive_years() {
+        let cases = [
+            (date(-2024, 6, 19), date(-2024, 6, 20)),
+            (date(-1, 6, 19), date(-1, 6, 20)),
+            (date(0, 6, 19), date(0, 6, 20)),
+            (date(-4, 2, 28), date(-4, 2, 29)),
+            (date(-1, 2, 28), date(-1, 3, 1)),
+            (date(0, 2, 28), date(0, 2, 29)),
+            (date(0, 2, 29), date(0, 3, 1)),
+            (date(-1, 12, 31), date(0, 1, 1)),
+            (date(0, 12, 31), date(1, 1, 1)),
+        ];
+        let options = [
+            (Unit::Day, 1),
+            (Unit::Hour, 1),
+            (Unit::Minute, 1),
+            (Unit::Second, 1),
+            (Unit::Millisecond, 1),
+            (Unit::Microsecond, 1),
+            (Unit::Nanosecond, 2),
+        ];
+        for (unit, increment) in options {
+            // This civil datetime is outside the range of UTC timestamps.
+            let dt = date(-9999, 1, 1).at(23, 59, 59, 999_999_999);
+            assert_eq!(
+                dt.round((unit, increment)).unwrap(),
+                date(-9999, 1, 2).at(0, 0, 0, 0),
+                "{dt}, {unit:?}, increment {increment}",
+            );
+            for (start, end) in cases {
+                let dt = start.at(23, 59, 59, 999_999_999);
+                let expected = end.at(0, 0, 0, 0);
+                assert_eq!(
+                    dt.round((unit, increment)).unwrap(),
+                    expected,
+                    "{dt}, {unit:?}, increment {increment}",
+                );
+                let zdt = dt.to_zoned_datetime(TimeZone::UTC).unwrap();
+                assert_eq!(
+                    zdt.round((unit, increment)).unwrap().datetime(),
+                    expected,
+                    "zoned {dt}, {unit:?}, increment {increment}",
+                );
+            }
+        }
     }
 
     #[test]

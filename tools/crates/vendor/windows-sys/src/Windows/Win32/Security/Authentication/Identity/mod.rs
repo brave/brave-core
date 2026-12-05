@@ -1,152 +1,200 @@
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn AcceptSecurityContext(phcredential : *const super::super::Credentials:: SecHandle, phcontext : *const super::super::Credentials:: SecHandle, pinput : *const SecBufferDesc, fcontextreq : ASC_REQ_FLAGS, targetdatarep : u32, phnewcontext : *mut super::super::Credentials:: SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn AcceptSecurityContext(phcredential : *const super::super::Credentials::SecHandle, phcontext : *const super::super::Credentials::SecHandle, pinput : *const SecBufferDesc, fcontextreq : ASC_REQ_FLAGS, targetdatarep : u32, phnewcontext : *mut super::super::Credentials::SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn AcquireCredentialsHandleA(pszprincipal : windows_sys::core::PCSTR, pszpackage : windows_sys::core::PCSTR, fcredentialuse : SECPKG_CRED, pvlogonid : *const core::ffi::c_void, pauthdata : *const core::ffi::c_void, pgetkeyfn : SEC_GET_KEY_FN, pvgetkeyargument : *const core::ffi::c_void, phcredential : *mut super::super::Credentials:: SecHandle, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn AcquireCredentialsHandleA(pszprincipal : windows_sys::core::PCSTR, pszpackage : windows_sys::core::PCSTR, fcredentialuse : SECPKG_CRED, pvlogonid : *const core::ffi::c_void, pauthdata : *const core::ffi::c_void, pgetkeyfn : SEC_GET_KEY_FN, pvgetkeyargument : *const core::ffi::c_void, phcredential : *mut super::super::Credentials::SecHandle, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn AcquireCredentialsHandleW(pszprincipal : windows_sys::core::PCWSTR, pszpackage : windows_sys::core::PCWSTR, fcredentialuse : SECPKG_CRED, pvlogonid : *const core::ffi::c_void, pauthdata : *const core::ffi::c_void, pgetkeyfn : SEC_GET_KEY_FN, pvgetkeyargument : *const core::ffi::c_void, phcredential : *mut super::super::Credentials:: SecHandle, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn AcquireCredentialsHandleW(pszprincipal : windows_sys::core::PCWSTR, pszpackage : windows_sys::core::PCWSTR, fcredentialuse : SECPKG_CRED, pvlogonid : *const core::ffi::c_void, pauthdata : *const core::ffi::c_void, pgetkeyfn : SEC_GET_KEY_FN, pvgetkeyargument : *const core::ffi::c_void, phcredential : *mut super::super::Credentials::SecHandle, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn AddCredentialsA(hcredentials : *const super::super::Credentials:: SecHandle, pszprincipal : windows_sys::core::PCSTR, pszpackage : windows_sys::core::PCSTR, fcredentialuse : u32, pauthdata : *const core::ffi::c_void, pgetkeyfn : SEC_GET_KEY_FN, pvgetkeyargument : *const core::ffi::c_void, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn AddCredentialsA(hcredentials : *const super::super::Credentials::SecHandle, pszprincipal : windows_sys::core::PCSTR, pszpackage : windows_sys::core::PCSTR, fcredentialuse : u32, pauthdata : *const core::ffi::c_void, pgetkeyfn : SEC_GET_KEY_FN, pvgetkeyargument : *const core::ffi::c_void, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn AddCredentialsW(hcredentials : *const super::super::Credentials:: SecHandle, pszprincipal : windows_sys::core::PCWSTR, pszpackage : windows_sys::core::PCWSTR, fcredentialuse : u32, pauthdata : *const core::ffi::c_void, pgetkeyfn : SEC_GET_KEY_FN, pvgetkeyargument : *const core::ffi::c_void, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn AddCredentialsW(hcredentials : *const super::super::Credentials::SecHandle, pszprincipal : windows_sys::core::PCWSTR, pszpackage : windows_sys::core::PCWSTR, fcredentialuse : u32, pauthdata : *const core::ffi::c_void, pgetkeyfn : SEC_GET_KEY_FN, pvgetkeyargument : *const core::ffi::c_void, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn AddSecurityPackageA(pszpackagename : windows_sys::core::PCSTR, poptions : *const SECURITY_PACKAGE_OPTIONS) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn AddSecurityPackageW(pszpackagename : windows_sys::core::PCWSTR, poptions : *const SECURITY_PACKAGE_OPTIONS) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn ApplyControlToken(phcontext : *const super::super::Credentials:: SecHandle, pinput : *const SecBufferDesc) -> windows_sys::core::HRESULT);
-windows_link::link!("advapi32.dll" "system" fn AuditComputeEffectivePolicyBySid(psid : super::super:: PSID, psubcategoryguids : *const windows_sys::core::GUID, dwpolicycount : u32, ppauditpolicy : *mut *mut AUDIT_POLICY_INFORMATION) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditComputeEffectivePolicyByToken(htokenhandle : super::super::super::Foundation:: HANDLE, psubcategoryguids : *const windows_sys::core::GUID, dwpolicycount : u32, ppauditpolicy : *mut *mut AUDIT_POLICY_INFORMATION) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditEnumerateCategories(ppauditcategoriesarray : *mut *mut windows_sys::core::GUID, pdwcountreturned : *mut u32) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditEnumeratePerUserPolicy(ppauditsidarray : *mut *mut POLICY_AUDIT_SID_ARRAY) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditEnumerateSubCategories(pauditcategoryguid : *const windows_sys::core::GUID, bretrieveallsubcategories : bool, ppauditsubcategoriesarray : *mut *mut windows_sys::core::GUID, pdwcountreturned : *mut u32) -> bool);
+windows_link::link!("secur32.dll" "system" fn ApplyControlToken(phcontext : *const super::super::Credentials::SecHandle, pinput : *const SecBufferDesc) -> windows_sys::core::HRESULT);
+windows_link::link!("advapi32.dll" "system" fn AuditComputeEffectivePolicyBySid(psid : super::super::PSID, psubcategoryguids : *const windows_sys::core::GUID, dwpolicycount : u32, ppauditpolicy : *mut *mut AUDIT_POLICY_INFORMATION) -> u8);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn AuditComputeEffectivePolicyByToken(htokenhandle : super::super::super::Foundation::HANDLE, psubcategoryguids : *const windows_sys::core::GUID, dwpolicycount : u32, ppauditpolicy : *mut *mut AUDIT_POLICY_INFORMATION) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditEnumerateCategories(ppauditcategoriesarray : *mut *mut windows_sys::core::GUID, pdwcountreturned : *mut u32) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditEnumeratePerUserPolicy(ppauditsidarray : *mut *mut POLICY_AUDIT_SID_ARRAY) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditEnumerateSubCategories(pauditcategoryguid : *const windows_sys::core::GUID, bretrieveallsubcategories : u8, ppauditsubcategoriesarray : *mut *mut windows_sys::core::GUID, pdwcountreturned : *mut u32) -> u8);
 windows_link::link!("advapi32.dll" "system" fn AuditFree(buffer : *const core::ffi::c_void));
-windows_link::link!("advapi32.dll" "system" fn AuditLookupCategoryGuidFromCategoryId(auditcategoryid : POLICY_AUDIT_EVENT_TYPE, pauditcategoryguid : *mut windows_sys::core::GUID) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditLookupCategoryIdFromCategoryGuid(pauditcategoryguid : *const windows_sys::core::GUID, pauditcategoryid : *mut POLICY_AUDIT_EVENT_TYPE) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditLookupCategoryNameA(pauditcategoryguid : *const windows_sys::core::GUID, ppszcategoryname : *mut windows_sys::core::PSTR) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditLookupCategoryNameW(pauditcategoryguid : *const windows_sys::core::GUID, ppszcategoryname : *mut windows_sys::core::PWSTR) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditLookupSubCategoryNameA(pauditsubcategoryguid : *const windows_sys::core::GUID, ppszsubcategoryname : *mut windows_sys::core::PSTR) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditLookupSubCategoryNameW(pauditsubcategoryguid : *const windows_sys::core::GUID, ppszsubcategoryname : *mut windows_sys::core::PWSTR) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditQueryGlobalSaclA(objecttypename : windows_sys::core::PCSTR, acl : *mut *mut super::super:: ACL) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditQueryGlobalSaclW(objecttypename : windows_sys::core::PCWSTR, acl : *mut *mut super::super:: ACL) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditQueryPerUserPolicy(psid : super::super:: PSID, psubcategoryguids : *const windows_sys::core::GUID, dwpolicycount : u32, ppauditpolicy : *mut *mut AUDIT_POLICY_INFORMATION) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditQuerySecurity(securityinformation : super::super:: OBJECT_SECURITY_INFORMATION, ppsecuritydescriptor : *mut super::super:: PSECURITY_DESCRIPTOR) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditQuerySystemPolicy(psubcategoryguids : *const windows_sys::core::GUID, dwpolicycount : u32, ppauditpolicy : *mut *mut AUDIT_POLICY_INFORMATION) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditSetGlobalSaclA(objecttypename : windows_sys::core::PCSTR, acl : *const super::super:: ACL) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditSetGlobalSaclW(objecttypename : windows_sys::core::PCWSTR, acl : *const super::super:: ACL) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditSetPerUserPolicy(psid : super::super:: PSID, pauditpolicy : *const AUDIT_POLICY_INFORMATION, dwpolicycount : u32) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditSetSecurity(securityinformation : super::super:: OBJECT_SECURITY_INFORMATION, psecuritydescriptor : super::super:: PSECURITY_DESCRIPTOR) -> bool);
-windows_link::link!("advapi32.dll" "system" fn AuditSetSystemPolicy(pauditpolicy : *const AUDIT_POLICY_INFORMATION, dwpolicycount : u32) -> bool);
-windows_link::link!("secur32.dll" "system" fn ChangeAccountPasswordA(pszpackagename : *const i8, pszdomainname : *const i8, pszaccountname : *const i8, pszoldpassword : *const i8, psznewpassword : *const i8, bimpersonating : bool, dwreserved : u32, poutput : *mut SecBufferDesc) -> windows_sys::core::HRESULT);
-windows_link::link!("secur32.dll" "system" fn ChangeAccountPasswordW(pszpackagename : *const u16, pszdomainname : *const u16, pszaccountname : *const u16, pszoldpassword : *const u16, psznewpassword : *const u16, bimpersonating : bool, dwreserved : u32, poutput : *mut SecBufferDesc) -> windows_sys::core::HRESULT);
+windows_link::link!("advapi32.dll" "system" fn AuditLookupCategoryGuidFromCategoryId(auditcategoryid : POLICY_AUDIT_EVENT_TYPE, pauditcategoryguid : *mut windows_sys::core::GUID) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditLookupCategoryIdFromCategoryGuid(pauditcategoryguid : *const windows_sys::core::GUID, pauditcategoryid : *mut POLICY_AUDIT_EVENT_TYPE) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditLookupCategoryNameA(pauditcategoryguid : *const windows_sys::core::GUID, ppszcategoryname : *mut windows_sys::core::PSTR) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditLookupCategoryNameW(pauditcategoryguid : *const windows_sys::core::GUID, ppszcategoryname : *mut windows_sys::core::PWSTR) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditLookupSubCategoryNameA(pauditsubcategoryguid : *const windows_sys::core::GUID, ppszsubcategoryname : *mut windows_sys::core::PSTR) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditLookupSubCategoryNameW(pauditsubcategoryguid : *const windows_sys::core::GUID, ppszsubcategoryname : *mut windows_sys::core::PWSTR) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditQueryGlobalSaclA(objecttypename : windows_sys::core::PCSTR, acl : *mut *mut super::super::ACL) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditQueryGlobalSaclW(objecttypename : windows_sys::core::PCWSTR, acl : *mut *mut super::super::ACL) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditQueryPerUserPolicy(psid : super::super::PSID, psubcategoryguids : *const windows_sys::core::GUID, dwpolicycount : u32, ppauditpolicy : *mut *mut AUDIT_POLICY_INFORMATION) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditQuerySecurity(securityinformation : super::super::OBJECT_SECURITY_INFORMATION, ppsecuritydescriptor : *mut super::super::PSECURITY_DESCRIPTOR) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditQuerySystemPolicy(psubcategoryguids : *const windows_sys::core::GUID, dwpolicycount : u32, ppauditpolicy : *mut *mut AUDIT_POLICY_INFORMATION) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditSetGlobalSaclA(objecttypename : windows_sys::core::PCSTR, acl : *const super::super::ACL) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditSetGlobalSaclW(objecttypename : windows_sys::core::PCWSTR, acl : *const super::super::ACL) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditSetPerUserPolicy(psid : super::super::PSID, pauditpolicy : *const AUDIT_POLICY_INFORMATION, dwpolicycount : u32) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditSetSecurity(securityinformation : super::super::OBJECT_SECURITY_INFORMATION, psecuritydescriptor : super::super::PSECURITY_DESCRIPTOR) -> u8);
+windows_link::link!("advapi32.dll" "system" fn AuditSetSystemPolicy(pauditpolicy : *const AUDIT_POLICY_INFORMATION, dwpolicycount : u32) -> u8);
+windows_link::link!("secur32.dll" "system" fn ChangeAccountPasswordA(pszpackagename : *const i8, pszdomainname : *const i8, pszaccountname : *const i8, pszoldpassword : *const i8, psznewpassword : *const i8, bimpersonating : u8, dwreserved : u32, poutput : *mut SecBufferDesc) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn ChangeAccountPasswordW(pszpackagename : *const u16, pszdomainname : *const u16, pszaccountname : *const u16, pszoldpassword : *const u16, psznewpassword : *const u16, bimpersonating : u8, dwreserved : u32, poutput : *mut SecBufferDesc) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn CompleteAuthToken(phcontext : *const super::super::Credentials:: SecHandle, ptoken : *const SecBufferDesc) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn CompleteAuthToken(phcontext : *const super::super::Credentials::SecHandle, ptoken : *const SecBufferDesc) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
+windows_link::link!("secur32.dll" "system" fn CredMarshalTargetInfo(intargetinfo : *const super::super::Credentials::CREDENTIAL_TARGET_INFORMATIONW, buffer : *mut *mut u16, buffersize : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
+windows_link::link!("secur32.dll" "system" fn CredUnmarshalTargetInfo(buffer : *const u16, buffersize : u32, rettargetinfo : *mut *mut super::super::Credentials::CREDENTIAL_TARGET_INFORMATIONW, retactualsize : *mut u32) -> super::super::super::Foundation::NTSTATUS);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn CredMarshalTargetInfo(intargetinfo : *const super::super::Credentials:: CREDENTIAL_TARGET_INFORMATIONW, buffer : *mut *mut u16, buffersize : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
+windows_link::link!("secur32.dll" "system" fn DecryptMessage(phcontext : *const super::super::Credentials::SecHandle, pmessage : *const SecBufferDesc, messageseqno : u32, pfqop : *mut u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn CredUnmarshalTargetInfo(buffer : *const u16, buffersize : u32, rettargetinfo : *mut *mut super::super::Credentials:: CREDENTIAL_TARGET_INFORMATIONW, retactualsize : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-#[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn DecryptMessage(phcontext : *const super::super::Credentials:: SecHandle, pmessage : *const SecBufferDesc, messageseqno : u32, pfqop : *mut u32) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn DeleteSecurityContext(phcontext : *const super::super::Credentials:: SecHandle) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn DeleteSecurityContext(phcontext : *const super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn DeleteSecurityPackageA(pszpackagename : windows_sys::core::PCSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn DeleteSecurityPackageW(pszpackagename : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn EncryptMessage(phcontext : *const super::super::Credentials:: SecHandle, fqop : u32, pmessage : *const SecBufferDesc, messageseqno : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn EncryptMessage(phcontext : *const super::super::Credentials::SecHandle, fqop : u32, pmessage : *const SecBufferDesc, messageseqno : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn EnumerateSecurityPackagesA(pcpackages : *mut u32, pppackageinfo : *mut *mut SecPkgInfoA) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn EnumerateSecurityPackagesW(pcpackages : *mut u32, pppackageinfo : *mut *mut SecPkgInfoW) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn ExportSecurityContext(phcontext : *const super::super::Credentials:: SecHandle, fflags : EXPORT_SECURITY_CONTEXT_FLAGS, ppackedcontext : *mut SecBuffer, ptoken : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn ExportSecurityContext(phcontext : *const super::super::Credentials::SecHandle, fflags : EXPORT_SECURITY_CONTEXT_FLAGS, ppackedcontext : *mut SecBuffer, ptoken : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn FreeContextBuffer(pvcontextbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn FreeCredentialsHandle(phcredential : *const super::super::Credentials:: SecHandle) -> windows_sys::core::HRESULT);
-windows_link::link!("secur32.dll" "system" fn GetComputerObjectNameA(nameformat : EXTENDED_NAME_FORMAT, lpnamebuffer : windows_sys::core::PSTR, nsize : *mut u32) -> bool);
-windows_link::link!("secur32.dll" "system" fn GetComputerObjectNameW(nameformat : EXTENDED_NAME_FORMAT, lpnamebuffer : windows_sys::core::PWSTR, nsize : *mut u32) -> bool);
-windows_link::link!("secur32.dll" "system" fn GetUserNameExA(nameformat : EXTENDED_NAME_FORMAT, lpnamebuffer : windows_sys::core::PSTR, nsize : *mut u32) -> bool);
-windows_link::link!("secur32.dll" "system" fn GetUserNameExW(nameformat : EXTENDED_NAME_FORMAT, lpnamebuffer : windows_sys::core::PWSTR, nsize : *mut u32) -> bool);
+windows_link::link!("secur32.dll" "system" fn FreeCredentialsHandle(phcredential : *const super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn GetComputerObjectNameA(nameformat : EXTENDED_NAME_FORMAT, lpnamebuffer : windows_sys::core::PSTR, nsize : *mut u32) -> u8);
+windows_link::link!("secur32.dll" "system" fn GetComputerObjectNameW(nameformat : EXTENDED_NAME_FORMAT, lpnamebuffer : windows_sys::core::PWSTR, nsize : *mut u32) -> u8);
+windows_link::link!("secur32.dll" "system" fn GetUserNameExA(nameformat : EXTENDED_NAME_FORMAT, lpnamebuffer : windows_sys::core::PSTR, nsize : *mut u32) -> u8);
+windows_link::link!("secur32.dll" "system" fn GetUserNameExW(nameformat : EXTENDED_NAME_FORMAT, lpnamebuffer : windows_sys::core::PWSTR, nsize : *mut u32) -> u8);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn ImpersonateSecurityContext(phcontext : *const super::super::Credentials:: SecHandle) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn ImpersonateSecurityContext(phcontext : *const super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn ImportSecurityContextA(pszpackage : windows_sys::core::PCSTR, ppackedcontext : *const SecBuffer, token : *const core::ffi::c_void, phcontext : *mut super::super::Credentials:: SecHandle) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn ImportSecurityContextA(pszpackage : windows_sys::core::PCSTR, ppackedcontext : *const SecBuffer, token : *const core::ffi::c_void, phcontext : *mut super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn ImportSecurityContextW(pszpackage : windows_sys::core::PCWSTR, ppackedcontext : *const SecBuffer, token : *const core::ffi::c_void, phcontext : *mut super::super::Credentials:: SecHandle) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn ImportSecurityContextW(pszpackage : windows_sys::core::PCWSTR, ppackedcontext : *const SecBuffer, token : *const core::ffi::c_void, phcontext : *mut super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
 windows_link::link!("secur32.dll" "system" fn InitSecurityInterfaceA() -> *mut SecurityFunctionTableA);
 #[cfg(feature = "Win32_Security_Credentials")]
 windows_link::link!("secur32.dll" "system" fn InitSecurityInterfaceW() -> *mut SecurityFunctionTableW);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn InitializeSecurityContextA(phcredential : *const super::super::Credentials:: SecHandle, phcontext : *const super::super::Credentials:: SecHandle, psztargetname : *const i8, fcontextreq : ISC_REQ_FLAGS, reserved1 : u32, targetdatarep : u32, pinput : *const SecBufferDesc, reserved2 : u32, phnewcontext : *mut super::super::Credentials:: SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn InitializeSecurityContextA(phcredential : *const super::super::Credentials::SecHandle, phcontext : *const super::super::Credentials::SecHandle, psztargetname : *const i8, fcontextreq : ISC_REQ_FLAGS, reserved1 : u32, targetdatarep : u32, pinput : *const SecBufferDesc, reserved2 : u32, phnewcontext : *mut super::super::Credentials::SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn InitializeSecurityContextW(phcredential : *const super::super::Credentials:: SecHandle, phcontext : *const super::super::Credentials:: SecHandle, psztargetname : *const u16, fcontextreq : ISC_REQ_FLAGS, reserved1 : u32, targetdatarep : u32, pinput : *const SecBufferDesc, reserved2 : u32, phnewcontext : *mut super::super::Credentials:: SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
-windows_link::link!("advapi32.dll" "system" fn LsaAddAccountRights(policyhandle : LSA_HANDLE, accountsid : super::super:: PSID, userrights : *const LSA_UNICODE_STRING, countofrights : u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaCallAuthenticationPackage(lsahandle : super::super::super::Foundation:: HANDLE, authenticationpackage : u32, protocolsubmitbuffer : *const core::ffi::c_void, submitbufferlength : u32, protocolreturnbuffer : *mut *mut core::ffi::c_void, returnbufferlength : *mut u32, protocolstatus : *mut i32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaClose(objecthandle : LSA_HANDLE) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaConnectUntrusted(lsahandle : *mut super::super::super::Foundation:: HANDLE) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaCreateTrustedDomainEx(policyhandle : LSA_HANDLE, trusteddomaininformation : *const TRUSTED_DOMAIN_INFORMATION_EX, authenticationinformation : *const TRUSTED_DOMAIN_AUTH_INFORMATION, desiredaccess : u32, trusteddomainhandle : *mut LSA_HANDLE) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaDeleteTrustedDomain(policyhandle : LSA_HANDLE, trusteddomainsid : super::super:: PSID) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaDeregisterLogonProcess(lsahandle : super::super::super::Foundation:: HANDLE) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaEnumerateAccountRights(policyhandle : LSA_HANDLE, accountsid : super::super:: PSID, userrights : *mut *mut LSA_UNICODE_STRING, countofrights : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaEnumerateAccountsWithUserRight(policyhandle : LSA_HANDLE, userright : *const LSA_UNICODE_STRING, buffer : *mut *mut core::ffi::c_void, countreturned : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaEnumerateLogonSessions(logonsessioncount : *mut u32, logonsessionlist : *mut *mut super::super::super::Foundation:: LUID) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaEnumerateTrustedDomains(policyhandle : LSA_HANDLE, enumerationcontext : *mut u32, buffer : *mut *mut core::ffi::c_void, preferedmaximumlength : u32, countreturned : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaEnumerateTrustedDomainsEx(policyhandle : LSA_HANDLE, enumerationcontext : *mut u32, buffer : *mut *mut core::ffi::c_void, preferedmaximumlength : u32, countreturned : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaFreeMemory(buffer : *const core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaFreeReturnBuffer(buffer : *const core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaGetAppliedCAPIDs(systemname : *const LSA_UNICODE_STRING, capids : *mut *mut super::super:: PSID, capidcount : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaGetLogonSessionData(logonid : *const super::super::super::Foundation:: LUID, pplogonsessiondata : *mut *mut SECURITY_LOGON_SESSION_DATA) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaLogonUser(lsahandle : super::super::super::Foundation:: HANDLE, originname : *const LSA_STRING, logontype : SECURITY_LOGON_TYPE, authenticationpackage : u32, authenticationinformation : *const core::ffi::c_void, authenticationinformationlength : u32, localgroups : *const super::super:: TOKEN_GROUPS, sourcecontext : *const super::super:: TOKEN_SOURCE, profilebuffer : *mut *mut core::ffi::c_void, profilebufferlength : *mut u32, logonid : *mut super::super::super::Foundation:: LUID, token : *mut super::super::super::Foundation:: HANDLE, quotas : *mut super::super:: QUOTA_LIMITS, substatus : *mut i32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaLookupAuthenticationPackage(lsahandle : super::super::super::Foundation:: HANDLE, packagename : *const LSA_STRING, authenticationpackage : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaLookupNames(policyhandle : LSA_HANDLE, count : u32, names : *const LSA_UNICODE_STRING, referenceddomains : *mut *mut LSA_REFERENCED_DOMAIN_LIST, sids : *mut *mut LSA_TRANSLATED_SID) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaLookupNames2(policyhandle : LSA_HANDLE, flags : u32, count : u32, names : *const LSA_UNICODE_STRING, referenceddomains : *mut *mut LSA_REFERENCED_DOMAIN_LIST, sids : *mut *mut LSA_TRANSLATED_SID2) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaLookupSids(policyhandle : LSA_HANDLE, count : u32, sids : *const super::super:: PSID, referenceddomains : *mut *mut LSA_REFERENCED_DOMAIN_LIST, names : *mut *mut LSA_TRANSLATED_NAME) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaLookupSids2(policyhandle : LSA_HANDLE, lookupoptions : u32, count : u32, sids : *const super::super:: PSID, referenceddomains : *mut *mut LSA_REFERENCED_DOMAIN_LIST, names : *mut *mut LSA_TRANSLATED_NAME) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaNtStatusToWinError(status : super::super::super::Foundation:: NTSTATUS) -> u32);
-windows_link::link!("advapi32.dll" "system" fn LsaOpenPolicy(systemname : *const LSA_UNICODE_STRING, objectattributes : *const LSA_OBJECT_ATTRIBUTES, desiredaccess : u32, policyhandle : *mut LSA_HANDLE) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaOpenTrustedDomainByName(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, desiredaccess : u32, trusteddomainhandle : *mut LSA_HANDLE) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaQueryCAPs(capids : *const super::super:: PSID, capidcount : u32, caps : *mut *mut CENTRAL_ACCESS_POLICY, capcount : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaQueryDomainInformationPolicy(policyhandle : LSA_HANDLE, informationclass : POLICY_DOMAIN_INFORMATION_CLASS, buffer : *mut *mut core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaQueryForestTrustInformation(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, foresttrustinfo : *mut *mut LSA_FOREST_TRUST_INFORMATION) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaQueryForestTrustInformation2(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, highestrecordtype : LSA_FOREST_TRUST_RECORD_TYPE, foresttrustinfo : *mut *mut LSA_FOREST_TRUST_INFORMATION2) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaQueryInformationPolicy(policyhandle : LSA_HANDLE, informationclass : POLICY_INFORMATION_CLASS, buffer : *mut *mut core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaQueryTrustedDomainInfo(policyhandle : LSA_HANDLE, trusteddomainsid : super::super:: PSID, informationclass : TRUSTED_INFORMATION_CLASS, buffer : *mut *mut core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaQueryTrustedDomainInfoByName(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, informationclass : TRUSTED_INFORMATION_CLASS, buffer : *mut *mut core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaRegisterLogonProcess(logonprocessname : *const LSA_STRING, lsahandle : *mut super::super::super::Foundation:: HANDLE, securitymode : *mut u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaRegisterPolicyChangeNotification(informationclass : POLICY_NOTIFICATION_INFORMATION_CLASS, notificationeventhandle : super::super::super::Foundation:: HANDLE) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaRemoveAccountRights(policyhandle : LSA_HANDLE, accountsid : super::super:: PSID, allrights : bool, userrights : *const LSA_UNICODE_STRING, countofrights : u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaRetrievePrivateData(policyhandle : LSA_HANDLE, keyname : *const LSA_UNICODE_STRING, privatedata : *mut *mut LSA_UNICODE_STRING) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaSetCAPs(capdns : *const LSA_UNICODE_STRING, capdncount : u32, flags : u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaSetDomainInformationPolicy(policyhandle : LSA_HANDLE, informationclass : POLICY_DOMAIN_INFORMATION_CLASS, buffer : *const core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaSetForestTrustInformation(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, foresttrustinfo : *const LSA_FOREST_TRUST_INFORMATION, checkonly : bool, collisioninfo : *mut *mut LSA_FOREST_TRUST_COLLISION_INFORMATION) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaSetForestTrustInformation2(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, highestrecordtype : LSA_FOREST_TRUST_RECORD_TYPE, foresttrustinfo : *const LSA_FOREST_TRUST_INFORMATION2, checkonly : bool, collisioninfo : *mut *mut LSA_FOREST_TRUST_COLLISION_INFORMATION) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaSetInformationPolicy(policyhandle : LSA_HANDLE, informationclass : POLICY_INFORMATION_CLASS, buffer : *const core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaSetTrustedDomainInfoByName(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, informationclass : TRUSTED_INFORMATION_CLASS, buffer : *const core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaSetTrustedDomainInformation(policyhandle : LSA_HANDLE, trusteddomainsid : super::super:: PSID, informationclass : TRUSTED_INFORMATION_CLASS, buffer : *const core::ffi::c_void) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" fn LsaStorePrivateData(policyhandle : LSA_HANDLE, keyname : *const LSA_UNICODE_STRING, privatedata : *const LSA_UNICODE_STRING) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("secur32.dll" "system" fn LsaUnregisterPolicyChangeNotification(informationclass : POLICY_NOTIFICATION_INFORMATION_CLASS, notificationeventhandle : super::super::super::Foundation:: HANDLE) -> super::super::super::Foundation:: NTSTATUS);
+windows_link::link!("secur32.dll" "system" fn InitializeSecurityContextW(phcredential : *const super::super::Credentials::SecHandle, phcontext : *const super::super::Credentials::SecHandle, psztargetname : *const u16, fcontextreq : ISC_REQ_FLAGS, reserved1 : u32, targetdatarep : u32, pinput : *const SecBufferDesc, reserved2 : u32, phnewcontext : *mut super::super::Credentials::SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaAddAccountRights(policyhandle : LSA_HANDLE, accountsid : super::super::PSID, userrights : *const LSA_UNICODE_STRING, countofrights : u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaCallAuthenticationPackage(lsahandle : super::super::super::Foundation::HANDLE, authenticationpackage : u32, protocolsubmitbuffer : *const core::ffi::c_void, submitbufferlength : u32, protocolreturnbuffer : *mut *mut core::ffi::c_void, returnbufferlength : *mut u32, protocolstatus : *mut i32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaClose(objecthandle : LSA_HANDLE) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaConnectUntrusted(lsahandle : *mut super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaCreateTrustedDomainEx(policyhandle : LSA_HANDLE, trusteddomaininformation : *const TRUSTED_DOMAIN_INFORMATION_EX, authenticationinformation : *const TRUSTED_DOMAIN_AUTH_INFORMATION, desiredaccess : u32, trusteddomainhandle : *mut LSA_HANDLE) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaDeleteTrustedDomain(policyhandle : LSA_HANDLE, trusteddomainsid : super::super::PSID) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaDeregisterLogonProcess(lsahandle : super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaEnumerateAccountRights(policyhandle : LSA_HANDLE, accountsid : super::super::PSID, userrights : *mut *mut LSA_UNICODE_STRING, countofrights : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaEnumerateAccountsWithUserRight(policyhandle : LSA_HANDLE, userright : *const LSA_UNICODE_STRING, buffer : *mut *mut core::ffi::c_void, countreturned : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaEnumerateLogonSessions(logonsessioncount : *mut u32, logonsessionlist : *mut *mut super::super::super::Foundation::LUID) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaEnumerateTrustedDomains(policyhandle : LSA_HANDLE, enumerationcontext : *mut u32, buffer : *mut *mut core::ffi::c_void, preferedmaximumlength : u32, countreturned : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaEnumerateTrustedDomainsEx(policyhandle : LSA_HANDLE, enumerationcontext : *mut u32, buffer : *mut *mut core::ffi::c_void, preferedmaximumlength : u32, countreturned : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaFreeMemory(buffer : *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaFreeReturnBuffer(buffer : *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaGetAppliedCAPIDs(systemname : *const LSA_UNICODE_STRING, capids : *mut *mut super::super::PSID, capidcount : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaGetLogonSessionData(logonid : *const super::super::super::Foundation::LUID, pplogonsessiondata : *mut *mut SECURITY_LOGON_SESSION_DATA) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaLogonUser(lsahandle : super::super::super::Foundation::HANDLE, originname : *const LSA_STRING, logontype : SECURITY_LOGON_TYPE, authenticationpackage : u32, authenticationinformation : *const core::ffi::c_void, authenticationinformationlength : u32, localgroups : *const super::super::TOKEN_GROUPS, sourcecontext : *const super::super::TOKEN_SOURCE, profilebuffer : *mut *mut core::ffi::c_void, profilebufferlength : *mut u32, logonid : *mut super::super::super::Foundation::LUID, token : *mut super::super::super::Foundation::HANDLE, quotas : *mut super::super::QUOTA_LIMITS, substatus : *mut i32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaLookupAuthenticationPackage(lsahandle : super::super::super::Foundation::HANDLE, packagename : *const LSA_STRING, authenticationpackage : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaLookupNames(policyhandle : LSA_HANDLE, count : u32, names : *const LSA_UNICODE_STRING, referenceddomains : *mut *mut LSA_REFERENCED_DOMAIN_LIST, sids : *mut *mut LSA_TRANSLATED_SID) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaLookupNames2(policyhandle : LSA_HANDLE, flags : u32, count : u32, names : *const LSA_UNICODE_STRING, referenceddomains : *mut *mut LSA_REFERENCED_DOMAIN_LIST, sids : *mut *mut LSA_TRANSLATED_SID2) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaLookupSids(policyhandle : LSA_HANDLE, count : u32, sids : *const super::super::PSID, referenceddomains : *mut *mut LSA_REFERENCED_DOMAIN_LIST, names : *mut *mut LSA_TRANSLATED_NAME) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaLookupSids2(policyhandle : LSA_HANDLE, lookupoptions : u32, count : u32, sids : *const super::super::PSID, referenceddomains : *mut *mut LSA_REFERENCED_DOMAIN_LIST, names : *mut *mut LSA_TRANSLATED_NAME) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaNtStatusToWinError(status : super::super::super::Foundation::NTSTATUS) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaOpenPolicy(systemname : *const LSA_UNICODE_STRING, objectattributes : *const LSA_OBJECT_ATTRIBUTES, desiredaccess : u32, policyhandle : *mut LSA_HANDLE) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaOpenTrustedDomainByName(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, desiredaccess : u32, trusteddomainhandle : *mut LSA_HANDLE) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaQueryCAPs(capids : *const super::super::PSID, capidcount : u32, caps : *mut *mut CENTRAL_ACCESS_POLICY, capcount : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaQueryDomainInformationPolicy(policyhandle : LSA_HANDLE, informationclass : POLICY_DOMAIN_INFORMATION_CLASS, buffer : *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaQueryForestTrustInformation(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, foresttrustinfo : *mut *mut LSA_FOREST_TRUST_INFORMATION) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaQueryForestTrustInformation2(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, highestrecordtype : LSA_FOREST_TRUST_RECORD_TYPE, foresttrustinfo : *mut *mut LSA_FOREST_TRUST_INFORMATION2) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaQueryInformationPolicy(policyhandle : LSA_HANDLE, informationclass : POLICY_INFORMATION_CLASS, buffer : *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaQueryTrustedDomainInfo(policyhandle : LSA_HANDLE, trusteddomainsid : super::super::PSID, informationclass : TRUSTED_INFORMATION_CLASS, buffer : *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaQueryTrustedDomainInfoByName(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, informationclass : TRUSTED_INFORMATION_CLASS, buffer : *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaRegisterLogonProcess(logonprocessname : *const LSA_STRING, lsahandle : *mut super::super::super::Foundation::HANDLE, securitymode : *mut u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaRegisterPolicyChangeNotification(informationclass : POLICY_NOTIFICATION_INFORMATION_CLASS, notificationeventhandle : super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaRemoveAccountRights(policyhandle : LSA_HANDLE, accountsid : super::super::PSID, allrights : u8, userrights : *const LSA_UNICODE_STRING, countofrights : u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaRetrievePrivateData(policyhandle : LSA_HANDLE, keyname : *const LSA_UNICODE_STRING, privatedata : *mut *mut LSA_UNICODE_STRING) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaSetCAPs(capdns : *const LSA_UNICODE_STRING, capdncount : u32, flags : u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaSetDomainInformationPolicy(policyhandle : LSA_HANDLE, informationclass : POLICY_DOMAIN_INFORMATION_CLASS, buffer : *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaSetForestTrustInformation(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, foresttrustinfo : *const LSA_FOREST_TRUST_INFORMATION, checkonly : u8, collisioninfo : *mut *mut LSA_FOREST_TRUST_COLLISION_INFORMATION) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaSetForestTrustInformation2(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, highestrecordtype : LSA_FOREST_TRUST_RECORD_TYPE, foresttrustinfo : *const LSA_FOREST_TRUST_INFORMATION2, checkonly : u8, collisioninfo : *mut *mut LSA_FOREST_TRUST_COLLISION_INFORMATION) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaSetInformationPolicy(policyhandle : LSA_HANDLE, informationclass : POLICY_INFORMATION_CLASS, buffer : *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaSetTrustedDomainInfoByName(policyhandle : LSA_HANDLE, trusteddomainname : *const LSA_UNICODE_STRING, informationclass : TRUSTED_INFORMATION_CLASS, buffer : *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaSetTrustedDomainInformation(policyhandle : LSA_HANDLE, trusteddomainsid : super::super::PSID, informationclass : TRUSTED_INFORMATION_CLASS, buffer : *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" fn LsaStorePrivateData(policyhandle : LSA_HANDLE, keyname : *const LSA_UNICODE_STRING, privatedata : *const LSA_UNICODE_STRING) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("secur32.dll" "system" fn LsaUnregisterPolicyChangeNotification(informationclass : POLICY_NOTIFICATION_INFORMATION_CLASS, notificationeventhandle : super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn MakeSignature(phcontext : *const super::super::Credentials:: SecHandle, fqop : u32, pmessage : *const SecBufferDesc, messageseqno : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn MakeSignature(phcontext : *const super::super::Credentials::SecHandle, fqop : u32, pmessage : *const SecBufferDesc, messageseqno : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn QueryContextAttributesA(phcontext : *const super::super::Credentials:: SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn QueryContextAttributesA(phcontext : *const super::super::Credentials::SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("sspicli.dll" "system" fn QueryContextAttributesExA(phcontext : *const super::super::Credentials:: SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *mut core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("sspicli.dll" "system" fn QueryContextAttributesExA(phcontext : *const super::super::Credentials::SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *mut core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("sspicli.dll" "system" fn QueryContextAttributesExW(phcontext : *const super::super::Credentials:: SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *mut core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("sspicli.dll" "system" fn QueryContextAttributesExW(phcontext : *const super::super::Credentials::SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *mut core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn QueryContextAttributesW(phcontext : *const super::super::Credentials:: SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn QueryContextAttributesW(phcontext : *const super::super::Credentials::SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn QueryCredentialsAttributesA(phcredential : *const super::super::Credentials:: SecHandle, ulattribute : u32, pbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn QueryCredentialsAttributesA(phcredential : *const super::super::Credentials::SecHandle, ulattribute : u32, pbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("sspicli.dll" "system" fn QueryCredentialsAttributesExA(phcredential : *const super::super::Credentials:: SecHandle, ulattribute : u32, pbuffer : *mut core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("sspicli.dll" "system" fn QueryCredentialsAttributesExA(phcredential : *const super::super::Credentials::SecHandle, ulattribute : u32, pbuffer : *mut core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("sspicli.dll" "system" fn QueryCredentialsAttributesExW(phcredential : *const super::super::Credentials:: SecHandle, ulattribute : u32, pbuffer : *mut core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("sspicli.dll" "system" fn QueryCredentialsAttributesExW(phcredential : *const super::super::Credentials::SecHandle, ulattribute : u32, pbuffer : *mut core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn QueryCredentialsAttributesW(phcredential : *const super::super::Credentials:: SecHandle, ulattribute : u32, pbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn QueryCredentialsAttributesW(phcredential : *const super::super::Credentials::SecHandle, ulattribute : u32, pbuffer : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn QuerySecurityContextToken(phcontext : *const super::super::Credentials:: SecHandle, token : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn QuerySecurityContextToken(phcontext : *const super::super::Credentials::SecHandle, token : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn QuerySecurityPackageInfoA(pszpackagename : windows_sys::core::PCSTR, pppackageinfo : *mut *mut SecPkgInfoA) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn QuerySecurityPackageInfoW(pszpackagename : windows_sys::core::PCWSTR, pppackageinfo : *mut *mut SecPkgInfoW) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn RevertSecurityContext(phcontext : *const super::super::Credentials:: SecHandle) -> windows_sys::core::HRESULT);
-windows_link::link!("advapi32.dll" "system" "SystemFunction041" fn RtlDecryptMemory(memory : *mut core::ffi::c_void, memorysize : u32, optionflags : u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" "SystemFunction040" fn RtlEncryptMemory(memory : *mut core::ffi::c_void, memorysize : u32, optionflags : u32) -> super::super::super::Foundation:: NTSTATUS);
-windows_link::link!("advapi32.dll" "system" "SystemFunction036" fn RtlGenRandom(randombuffer : *mut core::ffi::c_void, randombufferlength : u32) -> bool);
+windows_link::link!("secur32.dll" "system" fn RevertSecurityContext(phcontext : *const super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" "SystemFunction041" fn RtlDecryptMemory(memory : *mut core::ffi::c_void, memorysize : u32, optionflags : u32) -> super::super::super::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("advapi32.dll" "system" "SystemFunction040" fn RtlEncryptMemory(memory : *mut core::ffi::c_void, memorysize : u32, optionflags : u32) -> super::super::super::Foundation::NTSTATUS);
+windows_link::link!("advapi32.dll" "system" "SystemFunction036" fn RtlGenRandom(randombuffer : *mut core::ffi::c_void, randombufferlength : u32) -> u8);
 windows_link::link!("slcext.dll" "system" fn SLAcquireGenuineTicket(ppticketblob : *mut *mut core::ffi::c_void, pcbticketblob : *mut u32, pwsztemplateid : windows_sys::core::PCWSTR, pwszserverurl : windows_sys::core::PCWSTR, pwszclienttoken : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("slcext.dll" "system" fn SLActivateProduct(hslc : *const core::ffi::c_void, pproductskuid : *const windows_sys::core::GUID, cbappspecificdata : u32, pvappspecificdata : *const core::ffi::c_void, pactivationinfo : *const SL_ACTIVATION_INFO_HEADER, pwszproxyserver : windows_sys::core::PCWSTR, wproxyport : u16) -> windows_sys::core::HRESULT);
 windows_link::link!("slc.dll" "system" fn SLClose(hslc : *const core::ffi::c_void) -> windows_sys::core::HRESULT);
@@ -179,50 +227,52 @@ windows_link::link!("slc.dll" "system" fn SLInstallProofOfPurchase(hslc : *const
 windows_link::link!("slwga.dll" "system" fn SLIsGenuineLocal(pappid : *const windows_sys::core::GUID, pgenuinestate : *mut SL_GENUINE_STATE, puioptions : *mut SL_NONGENUINE_UI_OPTIONS) -> windows_sys::core::HRESULT);
 windows_link::link!("slc.dll" "system" fn SLOpen(phslc : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("api-ms-win-core-slapi-l1-1-0.dll" "system" fn SLQueryLicenseValueFromApp(valuename : windows_sys::core::PCWSTR, valuetype : *mut u32, databuffer : *mut core::ffi::c_void, datasize : u32, resultdatasize : *mut u32) -> windows_sys::core::HRESULT);
-windows_link::link!("slc.dll" "system" fn SLRegisterEvent(hslc : *const core::ffi::c_void, pwszeventid : windows_sys::core::PCWSTR, papplicationid : *const windows_sys::core::GUID, hevent : super::super::super::Foundation:: HANDLE) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("slc.dll" "system" fn SLRegisterEvent(hslc : *const core::ffi::c_void, pwszeventid : windows_sys::core::PCWSTR, papplicationid : *const windows_sys::core::GUID, hevent : super::super::super::Foundation::HANDLE) -> windows_sys::core::HRESULT);
 windows_link::link!("slc.dll" "system" fn SLSetCurrentProductKey(hslc : *const core::ffi::c_void, pproductskuid : *const windows_sys::core::GUID, pproductkeyid : *const windows_sys::core::GUID) -> windows_sys::core::HRESULT);
 windows_link::link!("slc.dll" "system" fn SLSetGenuineInformation(pqueryid : *const windows_sys::core::GUID, pwszvaluename : windows_sys::core::PCWSTR, edatatype : SLDATATYPE, cbvalue : u32, pbvalue : *const u8) -> windows_sys::core::HRESULT);
 windows_link::link!("slc.dll" "system" fn SLUninstallLicense(hslc : *const core::ffi::c_void, plicensefileid : *const windows_sys::core::GUID) -> windows_sys::core::HRESULT);
 windows_link::link!("slc.dll" "system" fn SLUninstallProofOfPurchase(hslc : *const core::ffi::c_void, ppkeyid : *const windows_sys::core::GUID) -> windows_sys::core::HRESULT);
-windows_link::link!("slc.dll" "system" fn SLUnregisterEvent(hslc : *const core::ffi::c_void, pwszeventid : windows_sys::core::PCWSTR, papplicationid : *const windows_sys::core::GUID, hevent : super::super::super::Foundation:: HANDLE) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("slc.dll" "system" fn SLUnregisterEvent(hslc : *const core::ffi::c_void, pwszeventid : windows_sys::core::PCWSTR, papplicationid : *const windows_sys::core::GUID, hevent : super::super::super::Foundation::HANDLE) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SaslAcceptSecurityContext(phcredential : *const super::super::Credentials:: SecHandle, phcontext : *const super::super::Credentials:: SecHandle, pinput : *const SecBufferDesc, fcontextreq : ASC_REQ_FLAGS, targetdatarep : u32, phnewcontext : *mut super::super::Credentials:: SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SaslAcceptSecurityContext(phcredential : *const super::super::Credentials::SecHandle, phcontext : *const super::super::Credentials::SecHandle, pinput : *const SecBufferDesc, fcontextreq : ASC_REQ_FLAGS, targetdatarep : u32, phnewcontext : *mut super::super::Credentials::SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SaslEnumerateProfilesA(profilelist : *mut windows_sys::core::PSTR, profilecount : *mut u32) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SaslEnumerateProfilesW(profilelist : *mut windows_sys::core::PWSTR, profilecount : *mut u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SaslGetContextOption(contexthandle : *const super::super::Credentials:: SecHandle, option : u32, value : *mut core::ffi::c_void, size : u32, needed : *mut u32) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SaslGetContextOption(contexthandle : *const super::super::Credentials::SecHandle, option : u32, value : *mut core::ffi::c_void, size : u32, needed : *mut u32) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SaslGetProfilePackageA(profilename : windows_sys::core::PCSTR, packageinfo : *mut *mut SecPkgInfoA) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SaslGetProfilePackageW(profilename : windows_sys::core::PCWSTR, packageinfo : *mut *mut SecPkgInfoW) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SaslIdentifyPackageA(pinput : *const SecBufferDesc, packageinfo : *mut *mut SecPkgInfoA) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SaslIdentifyPackageW(pinput : *const SecBufferDesc, packageinfo : *mut *mut SecPkgInfoW) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SaslInitializeSecurityContextA(phcredential : *const super::super::Credentials:: SecHandle, phcontext : *const super::super::Credentials:: SecHandle, psztargetname : windows_sys::core::PCSTR, fcontextreq : ISC_REQ_FLAGS, reserved1 : u32, targetdatarep : u32, pinput : *const SecBufferDesc, reserved2 : u32, phnewcontext : *mut super::super::Credentials:: SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SaslInitializeSecurityContextA(phcredential : *const super::super::Credentials::SecHandle, phcontext : *const super::super::Credentials::SecHandle, psztargetname : windows_sys::core::PCSTR, fcontextreq : ISC_REQ_FLAGS, reserved1 : u32, targetdatarep : u32, pinput : *const SecBufferDesc, reserved2 : u32, phnewcontext : *mut super::super::Credentials::SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SaslInitializeSecurityContextW(phcredential : *const super::super::Credentials:: SecHandle, phcontext : *const super::super::Credentials:: SecHandle, psztargetname : windows_sys::core::PCWSTR, fcontextreq : ISC_REQ_FLAGS, reserved1 : u32, targetdatarep : u32, pinput : *const SecBufferDesc, reserved2 : u32, phnewcontext : *mut super::super::Credentials:: SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SaslInitializeSecurityContextW(phcredential : *const super::super::Credentials::SecHandle, phcontext : *const super::super::Credentials::SecHandle, psztargetname : windows_sys::core::PCWSTR, fcontextreq : ISC_REQ_FLAGS, reserved1 : u32, targetdatarep : u32, pinput : *const SecBufferDesc, reserved2 : u32, phnewcontext : *mut super::super::Credentials::SecHandle, poutput : *mut SecBufferDesc, pfcontextattr : *mut u32, ptsexpiry : *mut i64) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SaslSetContextOption(contexthandle : *const super::super::Credentials:: SecHandle, option : u32, value : *const core::ffi::c_void, size : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SaslSetContextOption(contexthandle : *const super::super::Credentials::SecHandle, option : u32, value : *const core::ffi::c_void, size : u32) -> windows_sys::core::HRESULT);
 windows_link::link!("sas.dll" "system" fn SendSAS(asuser : windows_sys::core::BOOL));
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SetContextAttributesA(phcontext : *const super::super::Credentials:: SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *const core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SetContextAttributesA(phcontext : *const super::super::Credentials::SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *const core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SetContextAttributesW(phcontext : *const super::super::Credentials:: SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *const core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SetContextAttributesW(phcontext : *const super::super::Credentials::SecHandle, ulattribute : SECPKG_ATTR, pbuffer : *const core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SetCredentialsAttributesA(phcredential : *const super::super::Credentials:: SecHandle, ulattribute : u32, pbuffer : *const core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SetCredentialsAttributesA(phcredential : *const super::super::Credentials::SecHandle, ulattribute : u32, pbuffer : *const core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn SetCredentialsAttributesW(phcredential : *const super::super::Credentials:: SecHandle, ulattribute : u32, pbuffer : *const core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_Security_Cryptography")]
+windows_link::link!("secur32.dll" "system" fn SetCredentialsAttributesW(phcredential : *const super::super::Credentials::SecHandle, ulattribute : u32, pbuffer : *const core::ffi::c_void, cbbuffer : u32) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 windows_link::link!("schannel.dll" "system" fn SslCrackCertificate(pbcertificate : *mut u8, cbcertificate : u32, dwflags : u32, ppcertificate : *mut *mut X509Certificate) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Security_Cryptography")]
-windows_link::link!("schannel.dll" "system" fn SslDeserializeCertificateStore(serializedcertificatestore : super::super::Cryptography:: CRYPT_INTEGER_BLOB, ppcertcontext : *mut *mut super::super::Cryptography:: CERT_CONTEXT) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
+windows_link::link!("schannel.dll" "system" fn SslDeserializeCertificateStore(serializedcertificatestore : super::super::Cryptography::CRYPT_INTEGER_BLOB, ppcertcontext : *mut *mut super::super::Cryptography::CERT_CONTEXT) -> windows_sys::core::HRESULT);
 windows_link::link!("schannel.dll" "system" fn SslEmptyCacheA(psztargetname : windows_sys::core::PCSTR, dwflags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("schannel.dll" "system" fn SslEmptyCacheW(psztargetname : windows_sys::core::PCWSTR, dwflags : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 windows_link::link!("schannel.dll" "system" fn SslFreeCertificate(pcertificate : *mut X509Certificate));
 windows_link::link!("schannel.dll" "system" fn SslGenerateRandomBits(prandomdata : *mut u8, crandomdata : i32));
 windows_link::link!("schannel.dll" "system" fn SslGetExtensions(clienthello : *const u8, clienthellobytesize : u32, genericextensions : *mut SCH_EXTENSION_DATA, genericextensionscount : u8, bytestoread : *mut u32, flags : SchGetExtensionsOptions) -> windows_sys::core::HRESULT);
 windows_link::link!("schannel.dll" "system" fn SslGetMaximumKeySize(reserved : u32) -> u32);
 windows_link::link!("schannel.dll" "system" fn SslGetServerIdentity(clienthello : *const u8, clienthellosize : u32, serveridentity : *mut *mut u8, serveridentitysize : *mut u32, flags : u32) -> windows_sys::core::HRESULT);
-windows_link::link!("secur32.dll" "system" fn SspiCompareAuthIdentities(authidentity1 : *const core::ffi::c_void, authidentity2 : *const core::ffi::c_void, samesupplieduser : *mut bool, samesuppliedidentity : *mut bool) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn SspiCompareAuthIdentities(authidentity1 : *const core::ffi::c_void, authidentity2 : *const core::ffi::c_void, samesupplieduser : *mut u8, samesuppliedidentity : *mut u8) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SspiCopyAuthIdentity(authdata : *const core::ffi::c_void, authdatacopy : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SspiDecryptAuthIdentity(encryptedauthdata : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("sspicli.dll" "system" fn SspiDecryptAuthIdentityEx(options : u32, encryptedauthdata : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
@@ -233,8 +283,8 @@ windows_link::link!("sspicli.dll" "system" fn SspiEncryptAuthIdentityEx(options 
 windows_link::link!("secur32.dll" "system" fn SspiExcludePackage(authidentity : *const core::ffi::c_void, pszpackagename : windows_sys::core::PCWSTR, ppnewauthidentity : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SspiFreeAuthIdentity(authdata : *const core::ffi::c_void));
 windows_link::link!("secur32.dll" "system" fn SspiGetTargetHostName(psztargetname : windows_sys::core::PCWSTR, pszhostname : *mut windows_sys::core::PWSTR) -> windows_sys::core::HRESULT);
-windows_link::link!("secur32.dll" "system" fn SspiIsAuthIdentityEncrypted(encryptedauthdata : *const core::ffi::c_void) -> bool);
-windows_link::link!("credui.dll" "system" fn SspiIsPromptingNeeded(errororntstatus : u32) -> bool);
+windows_link::link!("secur32.dll" "system" fn SspiIsAuthIdentityEncrypted(encryptedauthdata : *const core::ffi::c_void) -> u8);
+windows_link::link!("credui.dll" "system" fn SspiIsPromptingNeeded(errororntstatus : u32) -> u8);
 windows_link::link!("secur32.dll" "system" fn SspiLocalFree(databuffer : *const core::ffi::c_void));
 windows_link::link!("secur32.dll" "system" fn SspiMarshalAuthIdentity(authidentity : *const core::ffi::c_void, authidentitylength : *mut u32, authidentitybytearray : *mut *mut i8) -> windows_sys::core::HRESULT);
 windows_link::link!("secur32.dll" "system" fn SspiPrepareForCredRead(authidentity : *const core::ffi::c_void, psztargetname : windows_sys::core::PCWSTR, pcredmancredentialtype : *mut u32, ppszcredmantargetname : *mut windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
@@ -255,16 +305,16 @@ windows_link::link!("tokenbinding.dll" "system" fn TokenBindingGetHighestSupport
 windows_link::link!("tokenbinding.dll" "system" fn TokenBindingGetKeyTypesClient(keytypes : *mut *mut TOKENBINDING_KEY_TYPES) -> windows_sys::core::HRESULT);
 windows_link::link!("tokenbinding.dll" "system" fn TokenBindingGetKeyTypesServer(keytypes : *mut *mut TOKENBINDING_KEY_TYPES) -> windows_sys::core::HRESULT);
 windows_link::link!("tokenbinding.dll" "system" fn TokenBindingVerifyMessage(tokenbindingmessage : *const core::ffi::c_void, tokenbindingmessagesize : u32, keytype : TOKENBINDING_KEY_PARAMETERS_TYPE, tlsekm : *const core::ffi::c_void, tlsekmsize : u32, resultlist : *mut *mut TOKENBINDING_RESULT_LIST) -> windows_sys::core::HRESULT);
-windows_link::link!("secur32.dll" "system" fn TranslateNameA(lpaccountname : windows_sys::core::PCSTR, accountnameformat : EXTENDED_NAME_FORMAT, desirednameformat : EXTENDED_NAME_FORMAT, lptranslatedname : windows_sys::core::PSTR, nsize : *mut u32) -> bool);
-windows_link::link!("secur32.dll" "system" fn TranslateNameW(lpaccountname : windows_sys::core::PCWSTR, accountnameformat : EXTENDED_NAME_FORMAT, desirednameformat : EXTENDED_NAME_FORMAT, lptranslatedname : windows_sys::core::PWSTR, nsize : *mut u32) -> bool);
+windows_link::link!("secur32.dll" "system" fn TranslateNameA(lpaccountname : windows_sys::core::PCSTR, accountnameformat : EXTENDED_NAME_FORMAT, desirednameformat : EXTENDED_NAME_FORMAT, lptranslatedname : windows_sys::core::PSTR, nsize : *mut u32) -> u8);
+windows_link::link!("secur32.dll" "system" fn TranslateNameW(lpaccountname : windows_sys::core::PCWSTR, accountnameformat : EXTENDED_NAME_FORMAT, desirednameformat : EXTENDED_NAME_FORMAT, lptranslatedname : windows_sys::core::PWSTR, nsize : *mut u32) -> u8);
 #[cfg(feature = "Win32_Security_Credentials")]
-windows_link::link!("secur32.dll" "system" fn VerifySignature(phcontext : *const super::super::Credentials:: SecHandle, pmessage : *const SecBufferDesc, messageseqno : u32, pfqop : *mut u32) -> windows_sys::core::HRESULT);
+windows_link::link!("secur32.dll" "system" fn VerifySignature(phcontext : *const super::super::Credentials::SecHandle, pmessage : *const SecBufferDesc, messageseqno : u32, pfqop : *mut u32) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type ACCEPT_SECURITY_CONTEXT_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: *mut super::super::Credentials::SecHandle, param2: *mut SecBufferDesc, param3: u32, param4: u32, param5: *mut super::super::Credentials::SecHandle, param6: *mut SecBufferDesc, param7: *mut u32, param8: *mut i64) -> windows_sys::core::HRESULT>;
-pub const ACCOUNT_ADJUST_PRIVILEGES: i32 = 2i32;
-pub const ACCOUNT_ADJUST_QUOTAS: i32 = 4i32;
-pub const ACCOUNT_ADJUST_SYSTEM_ACCESS: i32 = 8i32;
-pub const ACCOUNT_VIEW: i32 = 1i32;
+pub const ACCOUNT_ADJUST_PRIVILEGES: i32 = 2;
+pub const ACCOUNT_ADJUST_QUOTAS: i32 = 4;
+pub const ACCOUNT_ADJUST_SYSTEM_ACCESS: i32 = 8;
+pub const ACCOUNT_VIEW: i32 = 1;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type ACQUIRE_CREDENTIALS_HANDLE_FN_A = Option<unsafe extern "system" fn(param0: *mut i8, param1: *mut i8, param2: u32, param3: *mut core::ffi::c_void, param4: *mut core::ffi::c_void, param5: SEC_GET_KEY_FN, param6: *mut core::ffi::c_void, param7: *mut super::super::Credentials::SecHandle, param8: *mut i64) -> windows_sys::core::HRESULT>;
 #[cfg(feature = "Win32_Security_Credentials")]
@@ -275,60 +325,60 @@ pub type ADD_CREDENTIALS_FN_A = Option<unsafe extern "system" fn(param0: *mut su
 pub type ADD_CREDENTIALS_FN_W = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: *mut u16, param2: *mut u16, param3: u32, param4: *mut core::ffi::c_void, param5: SEC_GET_KEY_FN, param6: *mut core::ffi::c_void, param7: *mut i64) -> windows_sys::core::HRESULT>;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type APPLY_CONTROL_TOKEN_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: *mut SecBufferDesc) -> windows_sys::core::HRESULT>;
-pub const ASC_REQ_ALLOCATE_MEMORY: ASC_REQ_FLAGS = 256u32;
-pub const ASC_REQ_ALLOW_CONTEXT_REPLAY: ASC_REQ_FLAGS = 4194304u32;
-pub const ASC_REQ_ALLOW_MISSING_BINDINGS: ASC_REQ_FLAGS = 268435456u32;
-pub const ASC_REQ_ALLOW_NON_USER_LOGONS: ASC_REQ_FLAGS = 2097152u32;
-pub const ASC_REQ_ALLOW_NULL_SESSION: ASC_REQ_FLAGS = 1048576u32;
-pub const ASC_REQ_CALL_LEVEL: ASC_REQ_FLAGS = 4096u32;
-pub const ASC_REQ_CONFIDENTIALITY: ASC_REQ_FLAGS = 16u32;
-pub const ASC_REQ_CONNECTION: ASC_REQ_FLAGS = 2048u32;
-pub const ASC_REQ_DATAGRAM: ASC_REQ_FLAGS = 1024u32;
-pub const ASC_REQ_DELEGATE: ASC_REQ_FLAGS = 1u32;
-pub const ASC_REQ_EXTENDED_ERROR: ASC_REQ_FLAGS = 32768u32;
+pub const ASC_REQ_ALLOCATE_MEMORY: ASC_REQ_FLAGS = 256;
+pub const ASC_REQ_ALLOW_CONTEXT_REPLAY: ASC_REQ_FLAGS = 4194304;
+pub const ASC_REQ_ALLOW_MISSING_BINDINGS: ASC_REQ_FLAGS = 268435456;
+pub const ASC_REQ_ALLOW_NON_USER_LOGONS: ASC_REQ_FLAGS = 2097152;
+pub const ASC_REQ_ALLOW_NULL_SESSION: ASC_REQ_FLAGS = 1048576;
+pub const ASC_REQ_CALL_LEVEL: ASC_REQ_FLAGS = 4096;
+pub const ASC_REQ_CONFIDENTIALITY: ASC_REQ_FLAGS = 16;
+pub const ASC_REQ_CONNECTION: ASC_REQ_FLAGS = 2048;
+pub const ASC_REQ_DATAGRAM: ASC_REQ_FLAGS = 1024;
+pub const ASC_REQ_DELEGATE: ASC_REQ_FLAGS = 1;
+pub const ASC_REQ_EXTENDED_ERROR: ASC_REQ_FLAGS = 32768;
 pub type ASC_REQ_FLAGS = u32;
-pub const ASC_REQ_FRAGMENT_SUPPLIED: ASC_REQ_FLAGS = 8192u32;
-pub const ASC_REQ_FRAGMENT_TO_FIT: ASC_REQ_FLAGS = 8388608u32;
+pub const ASC_REQ_FRAGMENT_SUPPLIED: ASC_REQ_FLAGS = 8192;
+pub const ASC_REQ_FRAGMENT_TO_FIT: ASC_REQ_FLAGS = 8388608;
 pub type ASC_REQ_HIGH_FLAGS = u64;
-pub const ASC_REQ_IDENTIFY: ASC_REQ_FLAGS = 524288u32;
-pub const ASC_REQ_INTEGRITY: ASC_REQ_FLAGS = 131072u32;
-pub const ASC_REQ_LICENSING: ASC_REQ_FLAGS = 262144u32;
-pub const ASC_REQ_MESSAGES: ASC_REQ_HIGH_FLAGS = 4294967296u64;
-pub const ASC_REQ_MUTUAL_AUTH: ASC_REQ_FLAGS = 2u32;
-pub const ASC_REQ_NO_TOKEN: ASC_REQ_FLAGS = 16777216u32;
-pub const ASC_REQ_PROXY_BINDINGS: ASC_REQ_FLAGS = 67108864u32;
-pub const ASC_REQ_REPLAY_DETECT: ASC_REQ_FLAGS = 4u32;
-pub const ASC_REQ_SEQUENCE_DETECT: ASC_REQ_FLAGS = 8u32;
-pub const ASC_REQ_SESSION_TICKET: ASC_REQ_FLAGS = 64u32;
-pub const ASC_REQ_STREAM: ASC_REQ_FLAGS = 65536u32;
-pub const ASC_REQ_USE_DCE_STYLE: ASC_REQ_FLAGS = 512u32;
-pub const ASC_REQ_USE_SESSION_KEY: ASC_REQ_FLAGS = 32u32;
-pub const ASC_RET_ALLOCATED_MEMORY: u32 = 256u32;
-pub const ASC_RET_ALLOW_CONTEXT_REPLAY: u32 = 4194304u32;
-pub const ASC_RET_ALLOW_NON_USER_LOGONS: u32 = 2097152u32;
-pub const ASC_RET_CALL_LEVEL: u32 = 8192u32;
-pub const ASC_RET_CONFIDENTIALITY: u32 = 16u32;
-pub const ASC_RET_CONNECTION: u32 = 2048u32;
-pub const ASC_RET_DATAGRAM: u32 = 1024u32;
-pub const ASC_RET_DELEGATE: u32 = 1u32;
-pub const ASC_RET_EXTENDED_ERROR: u32 = 32768u32;
-pub const ASC_RET_FRAGMENT_ONLY: u32 = 8388608u32;
-pub const ASC_RET_IDENTIFY: u32 = 524288u32;
-pub const ASC_RET_INTEGRITY: u32 = 131072u32;
-pub const ASC_RET_LICENSING: u32 = 262144u32;
-pub const ASC_RET_MESSAGES: u64 = 4294967296u64;
-pub const ASC_RET_MUTUAL_AUTH: u32 = 2u32;
-pub const ASC_RET_NO_ADDITIONAL_TOKEN: u32 = 33554432u32;
-pub const ASC_RET_NO_TOKEN: u32 = 16777216u32;
-pub const ASC_RET_NULL_SESSION: u32 = 1048576u32;
-pub const ASC_RET_REPLAY_DETECT: u32 = 4u32;
-pub const ASC_RET_SEQUENCE_DETECT: u32 = 8u32;
-pub const ASC_RET_SESSION_TICKET: u32 = 64u32;
-pub const ASC_RET_STREAM: u32 = 65536u32;
-pub const ASC_RET_THIRD_LEG_FAILED: u32 = 16384u32;
-pub const ASC_RET_USED_DCE_STYLE: u32 = 512u32;
-pub const ASC_RET_USE_SESSION_KEY: u32 = 32u32;
-pub const AUDIT_ENUMERATE_USERS: u32 = 16u32;
+pub const ASC_REQ_IDENTIFY: ASC_REQ_FLAGS = 524288;
+pub const ASC_REQ_INTEGRITY: ASC_REQ_FLAGS = 131072;
+pub const ASC_REQ_LICENSING: ASC_REQ_FLAGS = 262144;
+pub const ASC_REQ_MESSAGES: ASC_REQ_HIGH_FLAGS = 4294967296;
+pub const ASC_REQ_MUTUAL_AUTH: ASC_REQ_FLAGS = 2;
+pub const ASC_REQ_NO_TOKEN: ASC_REQ_FLAGS = 16777216;
+pub const ASC_REQ_PROXY_BINDINGS: ASC_REQ_FLAGS = 67108864;
+pub const ASC_REQ_REPLAY_DETECT: ASC_REQ_FLAGS = 4;
+pub const ASC_REQ_SEQUENCE_DETECT: ASC_REQ_FLAGS = 8;
+pub const ASC_REQ_SESSION_TICKET: ASC_REQ_FLAGS = 64;
+pub const ASC_REQ_STREAM: ASC_REQ_FLAGS = 65536;
+pub const ASC_REQ_USE_DCE_STYLE: ASC_REQ_FLAGS = 512;
+pub const ASC_REQ_USE_SESSION_KEY: ASC_REQ_FLAGS = 32;
+pub const ASC_RET_ALLOCATED_MEMORY: u32 = 256;
+pub const ASC_RET_ALLOW_CONTEXT_REPLAY: u32 = 4194304;
+pub const ASC_RET_ALLOW_NON_USER_LOGONS: u32 = 2097152;
+pub const ASC_RET_CALL_LEVEL: u32 = 8192;
+pub const ASC_RET_CONFIDENTIALITY: u32 = 16;
+pub const ASC_RET_CONNECTION: u32 = 2048;
+pub const ASC_RET_DATAGRAM: u32 = 1024;
+pub const ASC_RET_DELEGATE: u32 = 1;
+pub const ASC_RET_EXTENDED_ERROR: u32 = 32768;
+pub const ASC_RET_FRAGMENT_ONLY: u32 = 8388608;
+pub const ASC_RET_IDENTIFY: u32 = 524288;
+pub const ASC_RET_INTEGRITY: u32 = 131072;
+pub const ASC_RET_LICENSING: u32 = 262144;
+pub const ASC_RET_MESSAGES: u64 = 4294967296;
+pub const ASC_RET_MUTUAL_AUTH: u32 = 2;
+pub const ASC_RET_NO_ADDITIONAL_TOKEN: u32 = 33554432;
+pub const ASC_RET_NO_TOKEN: u32 = 16777216;
+pub const ASC_RET_NULL_SESSION: u32 = 1048576;
+pub const ASC_RET_REPLAY_DETECT: u32 = 4;
+pub const ASC_RET_SEQUENCE_DETECT: u32 = 8;
+pub const ASC_RET_SESSION_TICKET: u32 = 64;
+pub const ASC_RET_STREAM: u32 = 65536;
+pub const ASC_RET_THIRD_LEG_FAILED: u32 = 16384;
+pub const ASC_RET_USED_DCE_STYLE: u32 = 512;
+pub const ASC_RET_USE_SESSION_KEY: u32 = 32;
+pub const AUDIT_ENUMERATE_USERS: u32 = 16;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct AUDIT_POLICY_INFORMATION {
@@ -336,34 +386,34 @@ pub struct AUDIT_POLICY_INFORMATION {
     pub AuditingInformation: u32,
     pub AuditCategoryGuid: windows_sys::core::GUID,
 }
-pub const AUDIT_QUERY_MISC_POLICY: u32 = 64u32;
-pub const AUDIT_QUERY_SYSTEM_POLICY: u32 = 2u32;
-pub const AUDIT_QUERY_USER_POLICY: u32 = 8u32;
-pub const AUDIT_SET_MISC_POLICY: u32 = 32u32;
-pub const AUDIT_SET_SYSTEM_POLICY: u32 = 1u32;
-pub const AUDIT_SET_USER_POLICY: u32 = 4u32;
-pub const AUTH_REQ_ALLOW_ENC_TKT_IN_SKEY: u32 = 32u32;
-pub const AUTH_REQ_ALLOW_FORWARDABLE: u32 = 1u32;
-pub const AUTH_REQ_ALLOW_NOADDRESS: u32 = 16u32;
-pub const AUTH_REQ_ALLOW_POSTDATE: u32 = 4u32;
-pub const AUTH_REQ_ALLOW_PROXIABLE: u32 = 2u32;
-pub const AUTH_REQ_ALLOW_RENEWABLE: u32 = 8u32;
-pub const AUTH_REQ_ALLOW_S4U_DELEGATE: u32 = 2048u32;
-pub const AUTH_REQ_ALLOW_VALIDATE: u32 = 64u32;
-pub const AUTH_REQ_OK_AS_DELEGATE: u32 = 256u32;
-pub const AUTH_REQ_PREAUTH_REQUIRED: u32 = 512u32;
-pub const AUTH_REQ_TRANSITIVE_TRUST: u32 = 1024u32;
-pub const AUTH_REQ_VALIDATE_CLIENT: u32 = 128u32;
-pub const AccountDomainInformation: LSA_LOOKUP_DOMAIN_INFO_CLASS = 5i32;
-pub const AuditCategoryAccountLogon: POLICY_AUDIT_EVENT_TYPE = 8i32;
-pub const AuditCategoryAccountManagement: POLICY_AUDIT_EVENT_TYPE = 6i32;
-pub const AuditCategoryDetailedTracking: POLICY_AUDIT_EVENT_TYPE = 4i32;
-pub const AuditCategoryDirectoryServiceAccess: POLICY_AUDIT_EVENT_TYPE = 7i32;
-pub const AuditCategoryLogon: POLICY_AUDIT_EVENT_TYPE = 1i32;
-pub const AuditCategoryObjectAccess: POLICY_AUDIT_EVENT_TYPE = 2i32;
-pub const AuditCategoryPolicyChange: POLICY_AUDIT_EVENT_TYPE = 5i32;
-pub const AuditCategoryPrivilegeUse: POLICY_AUDIT_EVENT_TYPE = 3i32;
-pub const AuditCategorySystem: POLICY_AUDIT_EVENT_TYPE = 0i32;
+pub const AUDIT_QUERY_MISC_POLICY: u32 = 64;
+pub const AUDIT_QUERY_SYSTEM_POLICY: u32 = 2;
+pub const AUDIT_QUERY_USER_POLICY: u32 = 8;
+pub const AUDIT_SET_MISC_POLICY: u32 = 32;
+pub const AUDIT_SET_SYSTEM_POLICY: u32 = 1;
+pub const AUDIT_SET_USER_POLICY: u32 = 4;
+pub const AUTH_REQ_ALLOW_ENC_TKT_IN_SKEY: u32 = 32;
+pub const AUTH_REQ_ALLOW_FORWARDABLE: u32 = 1;
+pub const AUTH_REQ_ALLOW_NOADDRESS: u32 = 16;
+pub const AUTH_REQ_ALLOW_POSTDATE: u32 = 4;
+pub const AUTH_REQ_ALLOW_PROXIABLE: u32 = 2;
+pub const AUTH_REQ_ALLOW_RENEWABLE: u32 = 8;
+pub const AUTH_REQ_ALLOW_S4U_DELEGATE: u32 = 2048;
+pub const AUTH_REQ_ALLOW_VALIDATE: u32 = 64;
+pub const AUTH_REQ_OK_AS_DELEGATE: u32 = 256;
+pub const AUTH_REQ_PREAUTH_REQUIRED: u32 = 512;
+pub const AUTH_REQ_TRANSITIVE_TRUST: u32 = 1024;
+pub const AUTH_REQ_VALIDATE_CLIENT: u32 = 128;
+pub const AccountDomainInformation: LSA_LOOKUP_DOMAIN_INFO_CLASS = 5;
+pub const AuditCategoryAccountLogon: POLICY_AUDIT_EVENT_TYPE = 8;
+pub const AuditCategoryAccountManagement: POLICY_AUDIT_EVENT_TYPE = 6;
+pub const AuditCategoryDetailedTracking: POLICY_AUDIT_EVENT_TYPE = 4;
+pub const AuditCategoryDirectoryServiceAccess: POLICY_AUDIT_EVENT_TYPE = 7;
+pub const AuditCategoryLogon: POLICY_AUDIT_EVENT_TYPE = 1;
+pub const AuditCategoryObjectAccess: POLICY_AUDIT_EVENT_TYPE = 2;
+pub const AuditCategoryPolicyChange: POLICY_AUDIT_EVENT_TYPE = 5;
+pub const AuditCategoryPrivilegeUse: POLICY_AUDIT_EVENT_TYPE = 3;
+pub const AuditCategorySystem: POLICY_AUDIT_EVENT_TYPE = 0;
 pub const Audit_AccountLogon: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x69979850_797a_11d9_bed3_505054503030);
 pub const Audit_AccountLogon_CredentialValidation: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x0cce923f_69ae_11d9_bed3_505054503030);
 pub const Audit_AccountLogon_KerbCredentialValidation: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x0cce9242_69ae_11d9_bed3_505054503030);
@@ -467,11 +517,11 @@ impl Default for CENTRAL_ACCESS_POLICY_ENTRY {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CENTRAL_ACCESS_POLICY_OWNER_RIGHTS_PRESENT_FLAG: u32 = 1u32;
-pub const CENTRAL_ACCESS_POLICY_STAGED_FLAG: u32 = 65536u32;
-pub const CENTRAL_ACCESS_POLICY_STAGED_OWNER_RIGHTS_PRESENT_FLAG: u32 = 256u32;
-pub type CHANGE_PASSWORD_FN_A = Option<unsafe extern "system" fn(param0: *mut i8, param1: *mut i8, param2: *mut i8, param3: *mut i8, param4: *mut i8, param5: bool, param6: u32, param7: *mut SecBufferDesc) -> windows_sys::core::HRESULT>;
-pub type CHANGE_PASSWORD_FN_W = Option<unsafe extern "system" fn(param0: *mut u16, param1: *mut u16, param2: *mut u16, param3: *mut u16, param4: *mut u16, param5: bool, param6: u32, param7: *mut SecBufferDesc) -> windows_sys::core::HRESULT>;
+pub const CENTRAL_ACCESS_POLICY_OWNER_RIGHTS_PRESENT_FLAG: u32 = 1;
+pub const CENTRAL_ACCESS_POLICY_STAGED_FLAG: u32 = 65536;
+pub const CENTRAL_ACCESS_POLICY_STAGED_OWNER_RIGHTS_PRESENT_FLAG: u32 = 256;
+pub type CHANGE_PASSWORD_FN_A = Option<unsafe extern "system" fn(param0: *mut i8, param1: *mut i8, param2: *mut i8, param3: *mut i8, param4: *mut i8, param5: u8, param6: u32, param7: *mut SecBufferDesc) -> windows_sys::core::HRESULT>;
+pub type CHANGE_PASSWORD_FN_W = Option<unsafe extern "system" fn(param0: *mut u16, param1: *mut u16, param2: *mut u16, param3: *mut u16, param4: *mut u16, param5: u8, param6: u32, param7: *mut SecBufferDesc) -> windows_sys::core::HRESULT>;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct CLEAR_BLOCK {
@@ -482,20 +532,20 @@ impl Default for CLEAR_BLOCK {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CLEAR_BLOCK_LENGTH: u32 = 8u32;
+pub const CLEAR_BLOCK_LENGTH: u32 = 8;
 pub const CLOUDAP_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("CloudAP");
 pub const CLOUDAP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("CloudAP");
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type COMPLETE_AUTH_TOKEN_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: *mut SecBufferDesc) -> windows_sys::core::HRESULT>;
-pub const CREDP_FLAGS_CLEAR_PASSWORD: u32 = 8u32;
-pub const CREDP_FLAGS_DONT_CACHE_TI: u32 = 4u32;
-pub const CREDP_FLAGS_IN_PROCESS: u32 = 1u32;
-pub const CREDP_FLAGS_TRUSTED_CALLER: u32 = 32u32;
-pub const CREDP_FLAGS_USER_ENCRYPTED_PASSWORD: u32 = 16u32;
-pub const CREDP_FLAGS_USE_MIDL_HEAP: u32 = 2u32;
-pub const CREDP_FLAGS_VALIDATE_PROXY_TARGET: u32 = 64u32;
+pub const CREDP_FLAGS_CLEAR_PASSWORD: u32 = 8;
+pub const CREDP_FLAGS_DONT_CACHE_TI: u32 = 4;
+pub const CREDP_FLAGS_IN_PROCESS: u32 = 1;
+pub const CREDP_FLAGS_TRUSTED_CALLER: u32 = 32;
+pub const CREDP_FLAGS_USER_ENCRYPTED_PASSWORD: u32 = 16;
+pub const CREDP_FLAGS_USE_MIDL_HEAP: u32 = 2;
+pub const CREDP_FLAGS_VALIDATE_PROXY_TARGET: u32 = 64;
 pub type CRED_FETCH = i32;
-pub const CRED_MARSHALED_TI_SIZE_SIZE: u32 = 12u32;
+pub const CRED_MARSHALED_TI_SIZE_SIZE: u32 = 12;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct CRYPTO_SETTINGS {
@@ -511,23 +561,24 @@ impl Default for CRYPTO_SETTINGS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CYPHER_BLOCK_LENGTH: u32 = 8u32;
-pub const CertHashInfo: KERB_CERTIFICATE_INFO_TYPE = 1i32;
+pub const CYPHER_BLOCK_LENGTH: u32 = 8;
+pub const CertHashInfo: KERB_CERTIFICATE_INFO_TYPE = 1;
 pub const ClOUDAP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("CloudAP");
-pub const CollisionOther: LSA_FOREST_TRUST_COLLISION_RECORD_TYPE = 2i32;
-pub const CollisionTdo: LSA_FOREST_TRUST_COLLISION_RECORD_TYPE = 0i32;
-pub const CollisionXref: LSA_FOREST_TRUST_COLLISION_RECORD_TYPE = 1i32;
-pub const CredFetchDPAPI: CRED_FETCH = 1i32;
-pub const CredFetchDefault: CRED_FETCH = 0i32;
-pub const CredFetchForced: CRED_FETCH = 2i32;
-#[cfg(feature = "Win32_Security_Credentials")]
+pub const CollisionOther: LSA_FOREST_TRUST_COLLISION_RECORD_TYPE = 2;
+pub const CollisionTdo: LSA_FOREST_TRUST_COLLISION_RECORD_TYPE = 0;
+pub const CollisionXref: LSA_FOREST_TRUST_COLLISION_RECORD_TYPE = 1;
+pub const CredFetchDPAPI: CRED_FETCH = 1;
+pub const CredFetchDefault: CRED_FETCH = 0;
+pub const CredFetchForced: CRED_FETCH = 2;
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
 pub type CredFreeCredentialsFn = Option<unsafe extern "system" fn(count: u32, credentials: *mut *mut ENCRYPTED_CREDENTIALW)>;
-#[cfg(feature = "Win32_Security_Credentials")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
 pub type CredReadDomainCredentialsFn = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, credflags: u32, targetinfo: *const super::super::Credentials::CREDENTIAL_TARGET_INFORMATIONW, flags: u32, count: *mut u32, credential: *mut *mut *mut ENCRYPTED_CREDENTIALW) -> super::super::super::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_Security_Credentials")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
 pub type CredReadFn = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, credflags: u32, targetname: windows_sys::core::PCWSTR, r#type: u32, flags: u32, credential: *mut *mut ENCRYPTED_CREDENTIALW) -> super::super::super::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_Security_Credentials")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
 pub type CredWriteFn = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, credflags: u32, credential: *const ENCRYPTED_CREDENTIALW, flags: u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type CrediUnmarshalandDecodeStringFn = Option<unsafe extern "system" fn(marshaledstring: windows_sys::core::PCWSTR, blob: *mut *mut u8, blobsize: *mut u32, isfailurefatal: *mut u8) -> super::super::super::Foundation::NTSTATUS>;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type DECRYPT_MESSAGE_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: *mut SecBufferDesc, param2: u32, param3: *mut u32) -> windows_sys::core::HRESULT>;
@@ -536,9 +587,9 @@ pub const DEFAULT_TLS_SSP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::
 pub const DEFAULT_TLS_SSP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Default TLS SSP");
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type DELETE_SECURITY_CONTEXT_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT>;
-pub const DOMAIN_LOCKOUT_ADMINS: DOMAIN_PASSWORD_PROPERTIES = 8u32;
-pub const DOMAIN_NO_LM_OWF_CHANGE: i32 = 64i32;
-pub const DOMAIN_PASSWORD_COMPLEX: DOMAIN_PASSWORD_PROPERTIES = 1u32;
+pub const DOMAIN_LOCKOUT_ADMINS: DOMAIN_PASSWORD_PROPERTIES = 8;
+pub const DOMAIN_NO_LM_OWF_CHANGE: i32 = 64;
+pub const DOMAIN_PASSWORD_COMPLEX: DOMAIN_PASSWORD_PROPERTIES = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct DOMAIN_PASSWORD_INFORMATION {
@@ -548,20 +599,20 @@ pub struct DOMAIN_PASSWORD_INFORMATION {
     pub MaxPasswordAge: i64,
     pub MinPasswordAge: i64,
 }
-pub const DOMAIN_PASSWORD_NO_ANON_CHANGE: DOMAIN_PASSWORD_PROPERTIES = 2u32;
-pub const DOMAIN_PASSWORD_NO_CLEAR_CHANGE: DOMAIN_PASSWORD_PROPERTIES = 4u32;
+pub const DOMAIN_PASSWORD_NO_ANON_CHANGE: DOMAIN_PASSWORD_PROPERTIES = 2;
+pub const DOMAIN_PASSWORD_NO_CLEAR_CHANGE: DOMAIN_PASSWORD_PROPERTIES = 4;
 pub type DOMAIN_PASSWORD_PROPERTIES = u32;
-pub const DOMAIN_PASSWORD_STORE_CLEARTEXT: DOMAIN_PASSWORD_PROPERTIES = 16u32;
-pub const DOMAIN_REFUSE_PASSWORD_CHANGE: DOMAIN_PASSWORD_PROPERTIES = 32u32;
-pub const DS_INET_ADDRESS: KERB_ADDRESS_TYPE = 1u32;
-pub const DS_NETBIOS_ADDRESS: KERB_ADDRESS_TYPE = 2u32;
-pub const DS_UNKNOWN_ADDRESS_TYPE: u32 = 0u32;
-pub const DeprecatedIUMCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 1i32;
-pub const DnsDomainInformation: LSA_LOOKUP_DOMAIN_INFO_CLASS = 12i32;
-pub const DomainUserCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 2i32;
-pub const ENABLE_TLS_CLIENT_EARLY_START: u32 = 1u32;
+pub const DOMAIN_PASSWORD_STORE_CLEARTEXT: DOMAIN_PASSWORD_PROPERTIES = 16;
+pub const DOMAIN_REFUSE_PASSWORD_CHANGE: DOMAIN_PASSWORD_PROPERTIES = 32;
+pub const DS_INET_ADDRESS: KERB_ADDRESS_TYPE = 1;
+pub const DS_NETBIOS_ADDRESS: KERB_ADDRESS_TYPE = 2;
+pub const DS_UNKNOWN_ADDRESS_TYPE: u32 = 0;
+pub const DeprecatedIUMCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 1;
+pub const DnsDomainInformation: LSA_LOOKUP_DOMAIN_INFO_CLASS = 12;
+pub const DomainUserCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 2;
+pub const ENABLE_TLS_CLIENT_EARLY_START: u32 = 1;
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Credentials")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
 #[derive(Clone, Copy, Default)]
 pub struct ENCRYPTED_CREDENTIALW {
     pub Cred: super::super::Credentials::CREDENTIALW,
@@ -576,17 +627,17 @@ pub type EXPORT_SECURITY_CONTEXT_FLAGS = u32;
 pub type EXPORT_SECURITY_CONTEXT_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: u32, param2: *mut SecBuffer, param3: *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT>;
 pub type EXTENDED_NAME_FORMAT = i32;
 pub const E_RM_UNKNOWN_ERROR: windows_sys::core::HRESULT = 0xC004FC03_u32 as _;
-pub const ExternallySuppliedCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 4i32;
-pub const FACILITY_SL_ITF: u32 = 4u32;
+pub const ExternallySuppliedCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 4;
+pub const FACILITY_SL_ITF: u32 = 4;
 pub type FREE_CONTEXT_BUFFER_FN = Option<unsafe extern "system" fn(param0: *mut core::ffi::c_void) -> windows_sys::core::HRESULT>;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type FREE_CREDENTIALS_HANDLE_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT>;
-pub const ForestTrustBinaryInfo: LSA_FOREST_TRUST_RECORD_TYPE = 3i32;
-pub const ForestTrustDomainInfo: LSA_FOREST_TRUST_RECORD_TYPE = 2i32;
-pub const ForestTrustRecordTypeLast: LSA_FOREST_TRUST_RECORD_TYPE = 4i32;
-pub const ForestTrustScannerInfo: LSA_FOREST_TRUST_RECORD_TYPE = 4i32;
-pub const ForestTrustTopLevelName: LSA_FOREST_TRUST_RECORD_TYPE = 0i32;
-pub const ForestTrustTopLevelNameEx: LSA_FOREST_TRUST_RECORD_TYPE = 1i32;
+pub const ForestTrustBinaryInfo: LSA_FOREST_TRUST_RECORD_TYPE = 3;
+pub const ForestTrustDomainInfo: LSA_FOREST_TRUST_RECORD_TYPE = 2;
+pub const ForestTrustRecordTypeLast: LSA_FOREST_TRUST_RECORD_TYPE = 4;
+pub const ForestTrustScannerInfo: LSA_FOREST_TRUST_RECORD_TYPE = 4;
+pub const ForestTrustTopLevelName: LSA_FOREST_TRUST_RECORD_TYPE = 0;
+pub const ForestTrustTopLevelNameEx: LSA_FOREST_TRUST_RECORD_TYPE = 1;
 pub const ID_CAP_SLAPI: windows_sys::core::PCWSTR = windows_sys::core::w!("slapiQueryLicenseValue");
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type IMPERSONATE_SECURITY_CONTEXT_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT>;
@@ -602,72 +653,73 @@ pub type INITIALIZE_SECURITY_CONTEXT_FN_W = Option<unsafe extern "system" fn(par
 pub type INIT_SECURITY_INTERFACE_A = Option<unsafe extern "system" fn() -> *mut SecurityFunctionTableA>;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type INIT_SECURITY_INTERFACE_W = Option<unsafe extern "system" fn() -> *mut SecurityFunctionTableW>;
-pub const ISC_REQ_ALLOCATE_MEMORY: ISC_REQ_FLAGS = 256u32;
-pub const ISC_REQ_CALL_LEVEL: ISC_REQ_FLAGS = 4096u32;
-pub const ISC_REQ_CONFIDENTIALITY: ISC_REQ_FLAGS = 16u32;
-pub const ISC_REQ_CONFIDENTIALITY_ONLY: ISC_REQ_FLAGS = 1073741824u32;
-pub const ISC_REQ_CONNECTION: ISC_REQ_FLAGS = 2048u32;
-pub const ISC_REQ_DATAGRAM: ISC_REQ_FLAGS = 1024u32;
-pub const ISC_REQ_DEFERRED_CRED_VALIDATION: ISC_REQ_HIGH_FLAGS = 8589934592u64;
-pub const ISC_REQ_DELEGATE: ISC_REQ_FLAGS = 1u32;
-pub const ISC_REQ_EXTENDED_ERROR: ISC_REQ_FLAGS = 16384u32;
+pub const ISC_REQ_ALLOCATE_MEMORY: ISC_REQ_FLAGS = 256;
+pub const ISC_REQ_CALL_LEVEL: ISC_REQ_FLAGS = 4096;
+pub const ISC_REQ_CONFIDENTIALITY: ISC_REQ_FLAGS = 16;
+pub const ISC_REQ_CONFIDENTIALITY_ONLY: ISC_REQ_FLAGS = 1073741824;
+pub const ISC_REQ_CONNECTION: ISC_REQ_FLAGS = 2048;
+pub const ISC_REQ_DATAGRAM: ISC_REQ_FLAGS = 1024;
+pub const ISC_REQ_DEFERRED_CRED_VALIDATION: ISC_REQ_HIGH_FLAGS = 8589934592;
+pub const ISC_REQ_DELEGATE: ISC_REQ_FLAGS = 1;
+pub const ISC_REQ_EXTENDED_ERROR: ISC_REQ_FLAGS = 16384;
 pub type ISC_REQ_FLAGS = u32;
-pub const ISC_REQ_FORWARD_CREDENTIALS: ISC_REQ_FLAGS = 4194304u32;
-pub const ISC_REQ_FRAGMENT_SUPPLIED: ISC_REQ_FLAGS = 8192u32;
-pub const ISC_REQ_FRAGMENT_TO_FIT: ISC_REQ_FLAGS = 2097152u32;
+pub const ISC_REQ_FORWARD_CREDENTIALS: ISC_REQ_FLAGS = 4194304;
+pub const ISC_REQ_FRAGMENT_SUPPLIED: ISC_REQ_FLAGS = 8192;
+pub const ISC_REQ_FRAGMENT_TO_FIT: ISC_REQ_FLAGS = 2097152;
 pub type ISC_REQ_HIGH_FLAGS = u64;
-pub const ISC_REQ_IDENTIFY: ISC_REQ_FLAGS = 131072u32;
-pub const ISC_REQ_INTEGRITY: ISC_REQ_FLAGS = 65536u32;
-pub const ISC_REQ_MANUAL_CRED_VALIDATION: ISC_REQ_FLAGS = 524288u32;
-pub const ISC_REQ_MESSAGES: ISC_REQ_HIGH_FLAGS = 4294967296u64;
-pub const ISC_REQ_MUTUAL_AUTH: ISC_REQ_FLAGS = 2u32;
-pub const ISC_REQ_NO_INTEGRITY: ISC_REQ_FLAGS = 8388608u32;
-pub const ISC_REQ_NO_POST_HANDSHAKE_AUTH: ISC_REQ_HIGH_FLAGS = 17179869184u64;
-pub const ISC_REQ_NULL_SESSION: ISC_REQ_FLAGS = 262144u32;
-pub const ISC_REQ_PROMPT_FOR_CREDS: ISC_REQ_FLAGS = 64u32;
-pub const ISC_REQ_REPLAY_DETECT: ISC_REQ_FLAGS = 4u32;
-pub const ISC_REQ_RESERVED1: ISC_REQ_FLAGS = 1048576u32;
-pub const ISC_REQ_SEQUENCE_DETECT: ISC_REQ_FLAGS = 8u32;
-pub const ISC_REQ_STREAM: ISC_REQ_FLAGS = 32768u32;
-pub const ISC_REQ_UNVERIFIED_TARGET_NAME: ISC_REQ_FLAGS = 536870912u32;
-pub const ISC_REQ_USE_DCE_STYLE: ISC_REQ_FLAGS = 512u32;
-pub const ISC_REQ_USE_HTTP_STYLE: ISC_REQ_FLAGS = 16777216u32;
-pub const ISC_REQ_USE_SESSION_KEY: ISC_REQ_FLAGS = 32u32;
-pub const ISC_REQ_USE_SUPPLIED_CREDS: ISC_REQ_FLAGS = 128u32;
-pub const ISC_RET_ALLOCATED_MEMORY: u32 = 256u32;
-pub const ISC_RET_CALL_LEVEL: u32 = 8192u32;
-pub const ISC_RET_CONFIDENTIALITY: u32 = 16u32;
-pub const ISC_RET_CONFIDENTIALITY_ONLY: u32 = 1073741824u32;
-pub const ISC_RET_CONNECTION: u32 = 2048u32;
-pub const ISC_RET_DATAGRAM: u32 = 1024u32;
-pub const ISC_RET_DEFERRED_CRED_VALIDATION: u64 = 8589934592u64;
-pub const ISC_RET_DELEGATE: u32 = 1u32;
-pub const ISC_RET_EXTENDED_ERROR: u32 = 16384u32;
-pub const ISC_RET_FORWARD_CREDENTIALS: u32 = 4194304u32;
-pub const ISC_RET_FRAGMENT_ONLY: u32 = 2097152u32;
-pub const ISC_RET_IDENTIFY: u32 = 131072u32;
-pub const ISC_RET_INTEGRITY: u32 = 65536u32;
-pub const ISC_RET_INTERMEDIATE_RETURN: u32 = 4096u32;
-pub const ISC_RET_MANUAL_CRED_VALIDATION: u32 = 524288u32;
-pub const ISC_RET_MESSAGES: u64 = 4294967296u64;
-pub const ISC_RET_MUTUAL_AUTH: u32 = 2u32;
-pub const ISC_RET_NO_ADDITIONAL_TOKEN: u32 = 33554432u32;
-pub const ISC_RET_NO_POST_HANDSHAKE_AUTH: u64 = 17179869184u64;
-pub const ISC_RET_NULL_SESSION: u32 = 262144u32;
-pub const ISC_RET_REAUTHENTICATION: u32 = 134217728u32;
-pub const ISC_RET_REPLAY_DETECT: u32 = 4u32;
-pub const ISC_RET_RESERVED1: u32 = 1048576u32;
-pub const ISC_RET_SEQUENCE_DETECT: u32 = 8u32;
-pub const ISC_RET_STREAM: u32 = 32768u32;
-pub const ISC_RET_USED_COLLECTED_CREDS: u32 = 64u32;
-pub const ISC_RET_USED_DCE_STYLE: u32 = 512u32;
-pub const ISC_RET_USED_HTTP_STYLE: u32 = 16777216u32;
-pub const ISC_RET_USED_SUPPLIED_CREDS: u32 = 128u32;
-pub const ISC_RET_USE_SESSION_KEY: u32 = 32u32;
-pub const ISSP_LEVEL: u32 = 32u32;
-pub const ISSP_MODE: u32 = 1u32;
-pub const InvalidCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 0i32;
+pub const ISC_REQ_IDENTIFY: ISC_REQ_FLAGS = 131072;
+pub const ISC_REQ_INTEGRITY: ISC_REQ_FLAGS = 65536;
+pub const ISC_REQ_MANUAL_CRED_VALIDATION: ISC_REQ_FLAGS = 524288;
+pub const ISC_REQ_MESSAGES: ISC_REQ_HIGH_FLAGS = 4294967296;
+pub const ISC_REQ_MUTUAL_AUTH: ISC_REQ_FLAGS = 2;
+pub const ISC_REQ_NO_INTEGRITY: ISC_REQ_FLAGS = 8388608;
+pub const ISC_REQ_NO_POST_HANDSHAKE_AUTH: ISC_REQ_HIGH_FLAGS = 17179869184;
+pub const ISC_REQ_NULL_SESSION: ISC_REQ_FLAGS = 262144;
+pub const ISC_REQ_PROMPT_FOR_CREDS: ISC_REQ_FLAGS = 64;
+pub const ISC_REQ_REPLAY_DETECT: ISC_REQ_FLAGS = 4;
+pub const ISC_REQ_RESERVED1: ISC_REQ_FLAGS = 1048576;
+pub const ISC_REQ_SEQUENCE_DETECT: ISC_REQ_FLAGS = 8;
+pub const ISC_REQ_STREAM: ISC_REQ_FLAGS = 32768;
+pub const ISC_REQ_UNVERIFIED_TARGET_NAME: ISC_REQ_FLAGS = 536870912;
+pub const ISC_REQ_USE_DCE_STYLE: ISC_REQ_FLAGS = 512;
+pub const ISC_REQ_USE_HTTP_STYLE: ISC_REQ_FLAGS = 16777216;
+pub const ISC_REQ_USE_SESSION_KEY: ISC_REQ_FLAGS = 32;
+pub const ISC_REQ_USE_SUPPLIED_CREDS: ISC_REQ_FLAGS = 128;
+pub const ISC_RET_ALLOCATED_MEMORY: u32 = 256;
+pub const ISC_RET_CALL_LEVEL: u32 = 8192;
+pub const ISC_RET_CONFIDENTIALITY: u32 = 16;
+pub const ISC_RET_CONFIDENTIALITY_ONLY: u32 = 1073741824;
+pub const ISC_RET_CONNECTION: u32 = 2048;
+pub const ISC_RET_DATAGRAM: u32 = 1024;
+pub const ISC_RET_DEFERRED_CRED_VALIDATION: u64 = 8589934592;
+pub const ISC_RET_DELEGATE: u32 = 1;
+pub const ISC_RET_EXTENDED_ERROR: u32 = 16384;
+pub const ISC_RET_FORWARD_CREDENTIALS: u32 = 4194304;
+pub const ISC_RET_FRAGMENT_ONLY: u32 = 2097152;
+pub const ISC_RET_IDENTIFY: u32 = 131072;
+pub const ISC_RET_INTEGRITY: u32 = 65536;
+pub const ISC_RET_INTERMEDIATE_RETURN: u32 = 4096;
+pub const ISC_RET_MANUAL_CRED_VALIDATION: u32 = 524288;
+pub const ISC_RET_MESSAGES: u64 = 4294967296;
+pub const ISC_RET_MUTUAL_AUTH: u32 = 2;
+pub const ISC_RET_NO_ADDITIONAL_TOKEN: u32 = 33554432;
+pub const ISC_RET_NO_POST_HANDSHAKE_AUTH: u64 = 17179869184;
+pub const ISC_RET_NULL_SESSION: u32 = 262144;
+pub const ISC_RET_REAUTHENTICATION: u32 = 134217728;
+pub const ISC_RET_REPLAY_DETECT: u32 = 4;
+pub const ISC_RET_RESERVED1: u32 = 1048576;
+pub const ISC_RET_SEQUENCE_DETECT: u32 = 8;
+pub const ISC_RET_STREAM: u32 = 32768;
+pub const ISC_RET_USED_COLLECTED_CREDS: u32 = 64;
+pub const ISC_RET_USED_DCE_STYLE: u32 = 512;
+pub const ISC_RET_USED_HTTP_STYLE: u32 = 16777216;
+pub const ISC_RET_USED_SUPPLIED_CREDS: u32 = 128;
+pub const ISC_RET_USE_SESSION_KEY: u32 = 32;
+pub const ISSP_LEVEL: u32 = 32;
+pub const ISSP_MODE: u32 = 1;
+pub const InvalidCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 0;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KDC_PROXY_CACHE_ENTRY_DATA {
     pub SinceLastUsed: u64,
@@ -678,12 +730,12 @@ pub struct KDC_PROXY_CACHE_ENTRY_DATA {
     pub LogonId: super::super::super::Foundation::LUID,
     pub CredUserName: LSA_UNICODE_STRING,
     pub CredDomainName: LSA_UNICODE_STRING,
-    pub GlobalCache: bool,
+    pub GlobalCache: u8,
 }
-pub const KDC_PROXY_SETTINGS_FLAGS_FORCEPROXY: u32 = 1u32;
-pub const KDC_PROXY_SETTINGS_V1: u32 = 1u32;
-pub const KERBEROS_REVISION: u32 = 6u32;
-pub const KERBEROS_VERSION: u32 = 5u32;
+pub const KDC_PROXY_SETTINGS_FLAGS_FORCEPROXY: u32 = 1;
+pub const KDC_PROXY_SETTINGS_V1: u32 = 1;
+pub const KERBEROS_REVISION: u32 = 6;
+pub const KERBEROS_VERSION: u32 = 5;
 pub type KERB_ADDRESS_TYPE = u32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -703,6 +755,7 @@ pub struct KERB_ADD_BINDING_CACHE_ENTRY_REQUEST {
     pub AddressType: KERB_ADDRESS_TYPE,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_ADD_CREDENTIALS_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -713,12 +766,14 @@ pub struct KERB_ADD_CREDENTIALS_REQUEST {
     pub Flags: KERB_REQUEST_FLAGS,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct KERB_ADD_CREDENTIALS_REQUEST_EX {
     pub Credentials: KERB_ADD_CREDENTIALS_REQUEST,
     pub PrincipalNameCount: u32,
     pub PrincipalNames: [LSA_UNICODE_STRING; 1],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for KERB_ADD_CREDENTIALS_REQUEST_EX {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -777,8 +832,8 @@ impl Default for KERB_CERTIFICATE_LOGON {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KERB_CERTIFICATE_LOGON_FLAG_CHECK_DUPLICATES: u32 = 1u32;
-pub const KERB_CERTIFICATE_LOGON_FLAG_USE_CERTIFICATE_INFO: u32 = 2u32;
+pub const KERB_CERTIFICATE_LOGON_FLAG_CHECK_DUPLICATES: u32 = 1;
+pub const KERB_CERTIFICATE_LOGON_FLAG_USE_CERTIFICATE_INFO: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct KERB_CERTIFICATE_S4U_LOGON {
@@ -794,11 +849,12 @@ impl Default for KERB_CERTIFICATE_S4U_LOGON {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KERB_CERTIFICATE_S4U_LOGON_FLAG_CHECK_DUPLICATES: u32 = 1u32;
-pub const KERB_CERTIFICATE_S4U_LOGON_FLAG_CHECK_LOGONHOURS: u32 = 2u32;
-pub const KERB_CERTIFICATE_S4U_LOGON_FLAG_FAIL_IF_NT_AUTH_POLICY_REQUIRED: u32 = 4u32;
-pub const KERB_CERTIFICATE_S4U_LOGON_FLAG_IDENTIFY: u32 = 8u32;
+pub const KERB_CERTIFICATE_S4U_LOGON_FLAG_CHECK_DUPLICATES: u32 = 1;
+pub const KERB_CERTIFICATE_S4U_LOGON_FLAG_CHECK_LOGONHOURS: u32 = 2;
+pub const KERB_CERTIFICATE_S4U_LOGON_FLAG_FAIL_IF_NT_AUTH_POLICY_REQUIRED: u32 = 4;
+pub const KERB_CERTIFICATE_S4U_LOGON_FLAG_IDENTIFY: u32 = 8;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_CERTIFICATE_UNLOCK_LOGON {
     pub Logon: KERB_CERTIFICATE_LOGON,
@@ -812,33 +868,34 @@ pub struct KERB_CHANGEPASSWORD_REQUEST {
     pub AccountName: LSA_UNICODE_STRING,
     pub OldPassword: LSA_UNICODE_STRING,
     pub NewPassword: LSA_UNICODE_STRING,
-    pub Impersonating: bool,
+    pub Impersonating: u8,
 }
-pub const KERB_CHECKSUM_CRC32: u32 = 1u32;
-pub const KERB_CHECKSUM_DES_MAC: i32 = -133i32;
-pub const KERB_CHECKSUM_DES_MAC_MD5: i32 = -134i32;
-pub const KERB_CHECKSUM_HMAC_MD5: i32 = -138i32;
-pub const KERB_CHECKSUM_HMAC_SHA1_96_AES128: u32 = 15u32;
-pub const KERB_CHECKSUM_HMAC_SHA1_96_AES128_Ki: i32 = -150i32;
-pub const KERB_CHECKSUM_HMAC_SHA1_96_AES256: u32 = 16u32;
-pub const KERB_CHECKSUM_HMAC_SHA1_96_AES256_Ki: i32 = -151i32;
-pub const KERB_CHECKSUM_KRB_DES_MAC: u32 = 4u32;
-pub const KERB_CHECKSUM_KRB_DES_MAC_K: u32 = 5u32;
-pub const KERB_CHECKSUM_LM: i32 = -130i32;
-pub const KERB_CHECKSUM_MD25: i32 = -135i32;
-pub const KERB_CHECKSUM_MD4: u32 = 2u32;
-pub const KERB_CHECKSUM_MD5: u32 = 7u32;
-pub const KERB_CHECKSUM_MD5_DES: u32 = 8u32;
-pub const KERB_CHECKSUM_MD5_HMAC: i32 = -137i32;
-pub const KERB_CHECKSUM_NONE: u32 = 0u32;
-pub const KERB_CHECKSUM_RC4_MD5: i32 = -136i32;
-pub const KERB_CHECKSUM_REAL_CRC32: i32 = -132i32;
-pub const KERB_CHECKSUM_SHA1: i32 = -131i32;
-pub const KERB_CHECKSUM_SHA1_NEW: u32 = 14u32;
-pub const KERB_CHECKSUM_SHA256: i32 = -139i32;
-pub const KERB_CHECKSUM_SHA384: i32 = -140i32;
-pub const KERB_CHECKSUM_SHA512: i32 = -141i32;
+pub const KERB_CHECKSUM_CRC32: u32 = 1;
+pub const KERB_CHECKSUM_DES_MAC: i32 = -133;
+pub const KERB_CHECKSUM_DES_MAC_MD5: i32 = -134;
+pub const KERB_CHECKSUM_HMAC_MD5: i32 = -138;
+pub const KERB_CHECKSUM_HMAC_SHA1_96_AES128: u32 = 15;
+pub const KERB_CHECKSUM_HMAC_SHA1_96_AES128_Ki: i32 = -150;
+pub const KERB_CHECKSUM_HMAC_SHA1_96_AES256: u32 = 16;
+pub const KERB_CHECKSUM_HMAC_SHA1_96_AES256_Ki: i32 = -151;
+pub const KERB_CHECKSUM_KRB_DES_MAC: u32 = 4;
+pub const KERB_CHECKSUM_KRB_DES_MAC_K: u32 = 5;
+pub const KERB_CHECKSUM_LM: i32 = -130;
+pub const KERB_CHECKSUM_MD25: i32 = -135;
+pub const KERB_CHECKSUM_MD4: u32 = 2;
+pub const KERB_CHECKSUM_MD5: u32 = 7;
+pub const KERB_CHECKSUM_MD5_DES: u32 = 8;
+pub const KERB_CHECKSUM_MD5_HMAC: i32 = -137;
+pub const KERB_CHECKSUM_NONE: u32 = 0;
+pub const KERB_CHECKSUM_RC4_MD5: i32 = -136;
+pub const KERB_CHECKSUM_REAL_CRC32: i32 = -132;
+pub const KERB_CHECKSUM_SHA1: i32 = -131;
+pub const KERB_CHECKSUM_SHA1_NEW: u32 = 14;
+pub const KERB_CHECKSUM_SHA256: i32 = -139;
+pub const KERB_CHECKSUM_SHA384: i32 = -140;
+pub const KERB_CHECKSUM_SHA512: i32 = -141;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_CLEANUP_MACHINE_PKINIT_CREDS_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -854,8 +911,9 @@ pub struct KERB_CLOUD_KERBEROS_DEBUG_DATA {
 pub struct KERB_CLOUD_KERBEROS_DEBUG_DATA_V0 {
     pub _bitfield: u32,
 }
-pub const KERB_CLOUD_KERBEROS_DEBUG_DATA_VERSION: u32 = 1u32;
+pub const KERB_CLOUD_KERBEROS_DEBUG_DATA_VERSION: u32 = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_CLOUD_KERBEROS_DEBUG_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -894,8 +952,9 @@ pub struct KERB_CRYPTO_KEY32 {
     pub Offset: u32,
 }
 pub type KERB_CRYPTO_KEY_TYPE = i32;
-pub const KERB_DECRYPT_FLAG_DEFAULT_KEY: u32 = 1u32;
+pub const KERB_DECRYPT_FLAG_DEFAULT_KEY: u32 = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct KERB_DECRYPT_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -909,6 +968,7 @@ pub struct KERB_DECRYPT_REQUEST {
     pub InitialVector: *mut u8,
     pub EncryptedData: *mut u8,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for KERB_DECRYPT_REQUEST {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -924,45 +984,45 @@ impl Default for KERB_DECRYPT_RESPONSE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KERB_ETYPE_AES128_CTS_HMAC_SHA1_96: u32 = 17u32;
-pub const KERB_ETYPE_AES128_CTS_HMAC_SHA1_96_PLAIN: i32 = -148i32;
-pub const KERB_ETYPE_AES256_CTS_HMAC_SHA1_96: u32 = 18u32;
-pub const KERB_ETYPE_AES256_CTS_HMAC_SHA1_96_PLAIN: i32 = -149i32;
-pub const KERB_ETYPE_DEFAULT: u32 = 0u32;
-pub const KERB_ETYPE_DES3_CBC_MD5: u32 = 5u32;
-pub const KERB_ETYPE_DES3_CBC_SHA1: u32 = 7u32;
-pub const KERB_ETYPE_DES3_CBC_SHA1_KD: u32 = 16u32;
-pub const KERB_ETYPE_DES_CBC_CRC: KERB_CRYPTO_KEY_TYPE = 1i32;
-pub const KERB_ETYPE_DES_CBC_MD4: KERB_CRYPTO_KEY_TYPE = 2i32;
-pub const KERB_ETYPE_DES_CBC_MD5: KERB_CRYPTO_KEY_TYPE = 3i32;
-pub const KERB_ETYPE_DES_CBC_MD5_NT: u32 = 20u32;
-pub const KERB_ETYPE_DES_EDE3_CBC_ENV: u32 = 15u32;
-pub const KERB_ETYPE_DES_PLAIN: i32 = -132i32;
-pub const KERB_ETYPE_DSA_SHA1_CMS: u32 = 9u32;
-pub const KERB_ETYPE_DSA_SIGN: u32 = 8u32;
-pub const KERB_ETYPE_NULL: KERB_CRYPTO_KEY_TYPE = 0i32;
-pub const KERB_ETYPE_PKCS7_PUB: u32 = 13u32;
-pub const KERB_ETYPE_RC2_CBC_ENV: u32 = 12u32;
-pub const KERB_ETYPE_RC4_HMAC_NT: KERB_CRYPTO_KEY_TYPE = 23i32;
-pub const KERB_ETYPE_RC4_HMAC_NT_EXP: u32 = 24u32;
-pub const KERB_ETYPE_RC4_HMAC_OLD: i32 = -133i32;
-pub const KERB_ETYPE_RC4_HMAC_OLD_EXP: i32 = -135i32;
-pub const KERB_ETYPE_RC4_LM: i32 = -130i32;
-pub const KERB_ETYPE_RC4_MD4: KERB_CRYPTO_KEY_TYPE = -128i32;
-pub const KERB_ETYPE_RC4_PLAIN: i32 = -140i32;
-pub const KERB_ETYPE_RC4_PLAIN2: i32 = -129i32;
-pub const KERB_ETYPE_RC4_PLAIN_EXP: i32 = -141i32;
-pub const KERB_ETYPE_RC4_PLAIN_OLD: i32 = -134i32;
-pub const KERB_ETYPE_RC4_PLAIN_OLD_EXP: i32 = -136i32;
-pub const KERB_ETYPE_RC4_SHA: i32 = -131i32;
-pub const KERB_ETYPE_RSA_ENV: u32 = 13u32;
-pub const KERB_ETYPE_RSA_ES_OEAP_ENV: u32 = 14u32;
-pub const KERB_ETYPE_RSA_MD5_CMS: u32 = 10u32;
-pub const KERB_ETYPE_RSA_PRIV: u32 = 9u32;
-pub const KERB_ETYPE_RSA_PUB: u32 = 10u32;
-pub const KERB_ETYPE_RSA_PUB_MD5: u32 = 11u32;
-pub const KERB_ETYPE_RSA_PUB_SHA1: u32 = 12u32;
-pub const KERB_ETYPE_RSA_SHA1_CMS: u32 = 11u32;
+pub const KERB_ETYPE_AES128_CTS_HMAC_SHA1_96: u32 = 17;
+pub const KERB_ETYPE_AES128_CTS_HMAC_SHA1_96_PLAIN: i32 = -148;
+pub const KERB_ETYPE_AES256_CTS_HMAC_SHA1_96: u32 = 18;
+pub const KERB_ETYPE_AES256_CTS_HMAC_SHA1_96_PLAIN: i32 = -149;
+pub const KERB_ETYPE_DEFAULT: u32 = 0;
+pub const KERB_ETYPE_DES3_CBC_MD5: u32 = 5;
+pub const KERB_ETYPE_DES3_CBC_SHA1: u32 = 7;
+pub const KERB_ETYPE_DES3_CBC_SHA1_KD: u32 = 16;
+pub const KERB_ETYPE_DES_CBC_CRC: KERB_CRYPTO_KEY_TYPE = 1;
+pub const KERB_ETYPE_DES_CBC_MD4: KERB_CRYPTO_KEY_TYPE = 2;
+pub const KERB_ETYPE_DES_CBC_MD5: KERB_CRYPTO_KEY_TYPE = 3;
+pub const KERB_ETYPE_DES_CBC_MD5_NT: u32 = 20;
+pub const KERB_ETYPE_DES_EDE3_CBC_ENV: u32 = 15;
+pub const KERB_ETYPE_DES_PLAIN: i32 = -132;
+pub const KERB_ETYPE_DSA_SHA1_CMS: u32 = 9;
+pub const KERB_ETYPE_DSA_SIGN: u32 = 8;
+pub const KERB_ETYPE_NULL: KERB_CRYPTO_KEY_TYPE = 0;
+pub const KERB_ETYPE_PKCS7_PUB: u32 = 13;
+pub const KERB_ETYPE_RC2_CBC_ENV: u32 = 12;
+pub const KERB_ETYPE_RC4_HMAC_NT: KERB_CRYPTO_KEY_TYPE = 23;
+pub const KERB_ETYPE_RC4_HMAC_NT_EXP: u32 = 24;
+pub const KERB_ETYPE_RC4_HMAC_OLD: i32 = -133;
+pub const KERB_ETYPE_RC4_HMAC_OLD_EXP: i32 = -135;
+pub const KERB_ETYPE_RC4_LM: i32 = -130;
+pub const KERB_ETYPE_RC4_MD4: KERB_CRYPTO_KEY_TYPE = -128;
+pub const KERB_ETYPE_RC4_PLAIN: i32 = -140;
+pub const KERB_ETYPE_RC4_PLAIN2: i32 = -129;
+pub const KERB_ETYPE_RC4_PLAIN_EXP: i32 = -141;
+pub const KERB_ETYPE_RC4_PLAIN_OLD: i32 = -134;
+pub const KERB_ETYPE_RC4_PLAIN_OLD_EXP: i32 = -136;
+pub const KERB_ETYPE_RC4_SHA: i32 = -131;
+pub const KERB_ETYPE_RSA_ENV: u32 = 13;
+pub const KERB_ETYPE_RSA_ES_OEAP_ENV: u32 = 14;
+pub const KERB_ETYPE_RSA_MD5_CMS: u32 = 10;
+pub const KERB_ETYPE_RSA_PRIV: u32 = 9;
+pub const KERB_ETYPE_RSA_PUB: u32 = 10;
+pub const KERB_ETYPE_RSA_PUB_MD5: u32 = 11;
+pub const KERB_ETYPE_RSA_PUB_SHA1: u32 = 12;
+pub const KERB_ETYPE_RSA_SHA1_CMS: u32 = 11;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct KERB_EXTERNAL_NAME {
@@ -1029,13 +1089,14 @@ pub struct KERB_INTERACTIVE_PROFILE {
     pub UserFlags: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_INTERACTIVE_UNLOCK_LOGON {
     pub Logon: KERB_INTERACTIVE_LOGON,
     pub LogonId: super::super::super::Foundation::LUID,
 }
-pub const KERB_LOGON_FLAG_ALLOW_EXPIRED_TICKET: u32 = 1u32;
-pub const KERB_LOGON_FLAG_REDIRECTED: u32 = 2u32;
+pub const KERB_LOGON_FLAG_ALLOW_EXPIRED_TICKET: u32 = 1;
+pub const KERB_LOGON_FLAG_REDIRECTED: u32 = 2;
 pub type KERB_LOGON_SUBMIT_TYPE = i32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1062,13 +1123,14 @@ impl Default for KERB_NET_ADDRESSES {
 }
 pub type KERB_PROFILE_BUFFER_TYPE = i32;
 pub type KERB_PROTOCOL_MESSAGE_TYPE = i32;
-pub const KERB_PURGE_ALL_TICKETS: u32 = 1u32;
+pub const KERB_PURGE_ALL_TICKETS: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_PURGE_BINDING_CACHE_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_PURGE_KDC_PROXY_CACHE_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1082,6 +1144,7 @@ pub struct KERB_PURGE_KDC_PROXY_CACHE_RESPONSE {
     pub CountOfPurged: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_PURGE_TKT_CACHE_EX_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1090,6 +1153,7 @@ pub struct KERB_PURGE_TKT_CACHE_EX_REQUEST {
     pub TicketTemplate: KERB_TICKET_CACHE_INFO_EX,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_PURGE_TKT_CACHE_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1129,8 +1193,9 @@ pub struct KERB_QUERY_DOMAIN_EXTENDED_POLICIES_RESPONSE {
     pub ExtendedPolicies: u32,
     pub DsFlags: u32,
 }
-pub const KERB_QUERY_DOMAIN_EXTENDED_POLICIES_RESPONSE_FLAG_DAC_DISABLED: u32 = 1u32;
+pub const KERB_QUERY_DOMAIN_EXTENDED_POLICIES_RESPONSE_FLAG_DAC_DISABLED: u32 = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_QUERY_KDC_PROXY_CACHE_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1138,18 +1203,21 @@ pub struct KERB_QUERY_KDC_PROXY_CACHE_REQUEST {
     pub LogonId: super::super::super::Foundation::LUID,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct KERB_QUERY_KDC_PROXY_CACHE_RESPONSE {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
     pub CountOfEntries: u32,
     pub Entries: *mut KDC_PROXY_CACHE_ENTRY_DATA,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for KERB_QUERY_KDC_PROXY_CACHE_RESPONSE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_QUERY_S4U2PROXY_CACHE_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1157,12 +1225,14 @@ pub struct KERB_QUERY_S4U2PROXY_CACHE_REQUEST {
     pub LogonId: super::super::super::Foundation::LUID,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct KERB_QUERY_S4U2PROXY_CACHE_RESPONSE {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
     pub CountOfCreds: u32,
     pub Creds: *mut KERB_S4U2PROXY_CRED,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for KERB_QUERY_S4U2PROXY_CACHE_RESPONSE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1205,6 +1275,7 @@ impl Default for KERB_QUERY_TKT_CACHE_EX_RESPONSE {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_QUERY_TKT_CACHE_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1222,8 +1293,8 @@ impl Default for KERB_QUERY_TKT_CACHE_RESPONSE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KERB_REFRESH_POLICY_KDC: u32 = 2u32;
-pub const KERB_REFRESH_POLICY_KERBEROS: u32 = 1u32;
+pub const KERB_REFRESH_POLICY_KDC: u32 = 2;
+pub const KERB_REFRESH_POLICY_KERBEROS: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_REFRESH_POLICY_REQUEST {
@@ -1236,9 +1307,10 @@ pub struct KERB_REFRESH_POLICY_RESPONSE {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
     pub Flags: u32,
 }
-pub const KERB_REFRESH_SCCRED_GETTGT: u32 = 1u32;
-pub const KERB_REFRESH_SCCRED_RELEASE: u32 = 0u32;
+pub const KERB_REFRESH_SCCRED_GETTGT: u32 = 1;
+pub const KERB_REFRESH_SCCRED_RELEASE: u32 = 0;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_REFRESH_SCCRED_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1246,10 +1318,10 @@ pub struct KERB_REFRESH_SCCRED_REQUEST {
     pub LogonId: super::super::super::Foundation::LUID,
     pub Flags: u32,
 }
-pub const KERB_REQUEST_ADD_CREDENTIAL: KERB_REQUEST_FLAGS = 1u32;
+pub const KERB_REQUEST_ADD_CREDENTIAL: KERB_REQUEST_FLAGS = 1;
 pub type KERB_REQUEST_FLAGS = u32;
-pub const KERB_REQUEST_REMOVE_CREDENTIAL: KERB_REQUEST_FLAGS = 4u32;
-pub const KERB_REQUEST_REPLACE_CREDENTIAL: KERB_REQUEST_FLAGS = 2u32;
+pub const KERB_REQUEST_REMOVE_CREDENTIAL: KERB_REQUEST_FLAGS = 4;
+pub const KERB_REQUEST_REPLACE_CREDENTIAL: KERB_REQUEST_FLAGS = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_RETRIEVE_KEY_TAB_REQUEST {
@@ -1271,16 +1343,16 @@ impl Default for KERB_RETRIEVE_KEY_TAB_RESPONSE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KERB_RETRIEVE_TICKET_AS_KERB_CRED: u32 = 8u32;
-pub const KERB_RETRIEVE_TICKET_CACHE_TICKET: u32 = 32u32;
-pub const KERB_RETRIEVE_TICKET_DEFAULT: u32 = 0u32;
-pub const KERB_RETRIEVE_TICKET_DONT_USE_CACHE: u32 = 1u32;
-pub const KERB_RETRIEVE_TICKET_MAX_LIFETIME: u32 = 64u32;
-pub const KERB_RETRIEVE_TICKET_USE_CACHE_ONLY: u32 = 2u32;
-pub const KERB_RETRIEVE_TICKET_USE_CREDHANDLE: u32 = 4u32;
-pub const KERB_RETRIEVE_TICKET_WITH_SEC_CRED: u32 = 16u32;
+pub const KERB_RETRIEVE_TICKET_AS_KERB_CRED: u32 = 8;
+pub const KERB_RETRIEVE_TICKET_CACHE_TICKET: u32 = 32;
+pub const KERB_RETRIEVE_TICKET_DEFAULT: u32 = 0;
+pub const KERB_RETRIEVE_TICKET_DONT_USE_CACHE: u32 = 1;
+pub const KERB_RETRIEVE_TICKET_MAX_LIFETIME: u32 = 64;
+pub const KERB_RETRIEVE_TICKET_USE_CACHE_ONLY: u32 = 2;
+pub const KERB_RETRIEVE_TICKET_USE_CREDHANDLE: u32 = 4;
+pub const KERB_RETRIEVE_TICKET_WITH_SEC_CRED: u32 = 16;
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Credentials")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_RETRIEVE_TKT_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1297,6 +1369,7 @@ pub struct KERB_RETRIEVE_TKT_RESPONSE {
     pub Ticket: KERB_EXTERNAL_TICKET,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_S4U2PROXY_CACHE_ENTRY_INFO {
     pub ServerName: LSA_UNICODE_STRING,
@@ -1304,8 +1377,9 @@ pub struct KERB_S4U2PROXY_CACHE_ENTRY_INFO {
     pub LastStatus: super::super::super::Foundation::NTSTATUS,
     pub Expiry: i64,
 }
-pub const KERB_S4U2PROXY_CACHE_ENTRY_INFO_FLAG_NEGATIVE: u32 = 1u32;
+pub const KERB_S4U2PROXY_CACHE_ENTRY_INFO_FLAG_NEGATIVE: u32 = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct KERB_S4U2PROXY_CRED {
     pub UserName: LSA_UNICODE_STRING,
@@ -1316,12 +1390,13 @@ pub struct KERB_S4U2PROXY_CRED {
     pub CountOfEntries: u32,
     pub Entries: *mut KERB_S4U2PROXY_CACHE_ENTRY_INFO,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for KERB_S4U2PROXY_CRED {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KERB_S4U2PROXY_CRED_FLAG_NEGATIVE: u32 = 1u32;
+pub const KERB_S4U2PROXY_CRED_FLAG_NEGATIVE: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_S4U_LOGON {
@@ -1330,10 +1405,10 @@ pub struct KERB_S4U_LOGON {
     pub ClientUpn: LSA_UNICODE_STRING,
     pub ClientRealm: LSA_UNICODE_STRING,
 }
-pub const KERB_S4U_LOGON_FLAG_CHECK_LOGONHOURS: u32 = 2u32;
-pub const KERB_S4U_LOGON_FLAG_IDENTIFY: u32 = 8u32;
+pub const KERB_S4U_LOGON_FLAG_CHECK_LOGONHOURS: u32 = 2;
+pub const KERB_S4U_LOGON_FLAG_IDENTIFY: u32 = 8;
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Credentials")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_SETPASSWORD_EX_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1345,12 +1420,12 @@ pub struct KERB_SETPASSWORD_EX_REQUEST {
     pub Password: LSA_UNICODE_STRING,
     pub ClientRealm: LSA_UNICODE_STRING,
     pub ClientName: LSA_UNICODE_STRING,
-    pub Impersonating: bool,
+    pub Impersonating: u8,
     pub KdcAddress: LSA_UNICODE_STRING,
     pub KdcAddressType: u32,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Credentials")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials"))]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_SETPASSWORD_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1361,8 +1436,8 @@ pub struct KERB_SETPASSWORD_REQUEST {
     pub AccountName: LSA_UNICODE_STRING,
     pub Password: LSA_UNICODE_STRING,
 }
-pub const KERB_SETPASS_USE_CREDHANDLE: u32 = 2u32;
-pub const KERB_SETPASS_USE_LOGONID: u32 = 1u32;
+pub const KERB_SETPASS_USE_CREDHANDLE: u32 = 2;
+pub const KERB_SETPASS_USE_LOGONID: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct KERB_SMART_CARD_LOGON {
@@ -1389,12 +1464,14 @@ impl Default for KERB_SMART_CARD_PROFILE {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_SMART_CARD_UNLOCK_LOGON {
     pub Logon: KERB_SMART_CARD_LOGON,
     pub LogonId: super::super::super::Foundation::LUID,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_SUBMIT_TKT_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1461,23 +1538,23 @@ pub struct KERB_TICKET_CACHE_INFO_EX3 {
     pub KdcCalled: LSA_UNICODE_STRING,
 }
 pub type KERB_TICKET_FLAGS = u32;
-pub const KERB_TICKET_FLAGS_cname_in_pa_data: u32 = 262144u32;
-pub const KERB_TICKET_FLAGS_enc_pa_rep: u32 = 65536u32;
-pub const KERB_TICKET_FLAGS_forwardable: KERB_TICKET_FLAGS = 1073741824u32;
-pub const KERB_TICKET_FLAGS_forwarded: KERB_TICKET_FLAGS = 536870912u32;
-pub const KERB_TICKET_FLAGS_hw_authent: KERB_TICKET_FLAGS = 1048576u32;
-pub const KERB_TICKET_FLAGS_initial: KERB_TICKET_FLAGS = 4194304u32;
-pub const KERB_TICKET_FLAGS_invalid: KERB_TICKET_FLAGS = 16777216u32;
-pub const KERB_TICKET_FLAGS_may_postdate: KERB_TICKET_FLAGS = 67108864u32;
-pub const KERB_TICKET_FLAGS_name_canonicalize: u32 = 65536u32;
-pub const KERB_TICKET_FLAGS_ok_as_delegate: KERB_TICKET_FLAGS = 262144u32;
-pub const KERB_TICKET_FLAGS_postdated: KERB_TICKET_FLAGS = 33554432u32;
-pub const KERB_TICKET_FLAGS_pre_authent: KERB_TICKET_FLAGS = 2097152u32;
-pub const KERB_TICKET_FLAGS_proxiable: KERB_TICKET_FLAGS = 268435456u32;
-pub const KERB_TICKET_FLAGS_proxy: KERB_TICKET_FLAGS = 134217728u32;
-pub const KERB_TICKET_FLAGS_renewable: KERB_TICKET_FLAGS = 8388608u32;
-pub const KERB_TICKET_FLAGS_reserved: KERB_TICKET_FLAGS = 2147483648u32;
-pub const KERB_TICKET_FLAGS_reserved1: KERB_TICKET_FLAGS = 1u32;
+pub const KERB_TICKET_FLAGS_cname_in_pa_data: u32 = 262144;
+pub const KERB_TICKET_FLAGS_enc_pa_rep: u32 = 65536;
+pub const KERB_TICKET_FLAGS_forwardable: KERB_TICKET_FLAGS = 1073741824;
+pub const KERB_TICKET_FLAGS_forwarded: KERB_TICKET_FLAGS = 536870912;
+pub const KERB_TICKET_FLAGS_hw_authent: KERB_TICKET_FLAGS = 1048576;
+pub const KERB_TICKET_FLAGS_initial: KERB_TICKET_FLAGS = 4194304;
+pub const KERB_TICKET_FLAGS_invalid: KERB_TICKET_FLAGS = 16777216;
+pub const KERB_TICKET_FLAGS_may_postdate: KERB_TICKET_FLAGS = 67108864;
+pub const KERB_TICKET_FLAGS_name_canonicalize: u32 = 65536;
+pub const KERB_TICKET_FLAGS_ok_as_delegate: KERB_TICKET_FLAGS = 262144;
+pub const KERB_TICKET_FLAGS_postdated: KERB_TICKET_FLAGS = 33554432;
+pub const KERB_TICKET_FLAGS_pre_authent: KERB_TICKET_FLAGS = 2097152;
+pub const KERB_TICKET_FLAGS_proxiable: KERB_TICKET_FLAGS = 268435456;
+pub const KERB_TICKET_FLAGS_proxy: KERB_TICKET_FLAGS = 134217728;
+pub const KERB_TICKET_FLAGS_renewable: KERB_TICKET_FLAGS = 8388608;
+pub const KERB_TICKET_FLAGS_reserved: KERB_TICKET_FLAGS = 2147483648;
+pub const KERB_TICKET_FLAGS_reserved1: KERB_TICKET_FLAGS = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct KERB_TICKET_LOGON {
@@ -1500,13 +1577,15 @@ pub struct KERB_TICKET_PROFILE {
     pub SessionKey: KERB_CRYPTO_KEY,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_TICKET_UNLOCK_LOGON {
     pub Logon: KERB_TICKET_LOGON,
     pub LogonId: super::super::super::Foundation::LUID,
 }
-pub const KERB_TRANSFER_CRED_CLEANUP_CREDENTIALS: u32 = 2u32;
+pub const KERB_TRANSFER_CRED_CLEANUP_CREDENTIALS: u32 = 2;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct KERB_TRANSFER_CRED_REQUEST {
     pub MessageType: KERB_PROTOCOL_MESSAGE_TYPE,
@@ -1514,26 +1593,26 @@ pub struct KERB_TRANSFER_CRED_REQUEST {
     pub DestinationLogonId: super::super::super::Foundation::LUID,
     pub Flags: u32,
 }
-pub const KERB_TRANSFER_CRED_WITH_TICKETS: u32 = 1u32;
-pub const KERB_USE_DEFAULT_TICKET_FLAGS: u32 = 0u32;
-pub const KERB_WRAP_NO_ENCRYPT: u32 = 2147483649u32;
-pub const KERN_CONTEXT_CERT_INFO_V1: u32 = 0u32;
+pub const KERB_TRANSFER_CRED_WITH_TICKETS: u32 = 1;
+pub const KERB_USE_DEFAULT_TICKET_FLAGS: u32 = 0;
+pub const KERB_WRAP_NO_ENCRYPT: u32 = 2147483649;
+pub const KERN_CONTEXT_CERT_INFO_V1: u32 = 0;
 pub const KRB_ANONYMOUS_STRING: windows_sys::core::PCWSTR = windows_sys::core::w!("ANONYMOUS");
-pub const KRB_NT_ENTERPRISE_PRINCIPAL: u32 = 10u32;
-pub const KRB_NT_ENT_PRINCIPAL_AND_ID: i32 = -130i32;
-pub const KRB_NT_MS_BRANCH_ID: i32 = -133i32;
-pub const KRB_NT_MS_PRINCIPAL: i32 = -128i32;
-pub const KRB_NT_MS_PRINCIPAL_AND_ID: i32 = -129i32;
-pub const KRB_NT_PRINCIPAL: u32 = 1u32;
-pub const KRB_NT_PRINCIPAL_AND_ID: i32 = -131i32;
-pub const KRB_NT_SRV_HST: u32 = 3u32;
-pub const KRB_NT_SRV_INST: u32 = 2u32;
-pub const KRB_NT_SRV_INST_AND_ID: i32 = -132i32;
-pub const KRB_NT_SRV_XHST: u32 = 4u32;
-pub const KRB_NT_UID: u32 = 5u32;
-pub const KRB_NT_UNKNOWN: u32 = 0u32;
-pub const KRB_NT_WELLKNOWN: u32 = 11u32;
-pub const KRB_NT_X500_PRINCIPAL: u32 = 6u32;
+pub const KRB_NT_ENTERPRISE_PRINCIPAL: u32 = 10;
+pub const KRB_NT_ENT_PRINCIPAL_AND_ID: i32 = -130;
+pub const KRB_NT_MS_BRANCH_ID: i32 = -133;
+pub const KRB_NT_MS_PRINCIPAL: i32 = -128;
+pub const KRB_NT_MS_PRINCIPAL_AND_ID: i32 = -129;
+pub const KRB_NT_PRINCIPAL: u32 = 1;
+pub const KRB_NT_PRINCIPAL_AND_ID: i32 = -131;
+pub const KRB_NT_SRV_HST: u32 = 3;
+pub const KRB_NT_SRV_INST: u32 = 2;
+pub const KRB_NT_SRV_INST_AND_ID: i32 = -132;
+pub const KRB_NT_SRV_XHST: u32 = 4;
+pub const KRB_NT_UID: u32 = 5;
+pub const KRB_NT_UNKNOWN: u32 = 0;
+pub const KRB_NT_WELLKNOWN: u32 = 11;
+pub const KRB_NT_X500_PRINCIPAL: u32 = 6;
 pub const KRB_WELLKNOWN_STRING: windows_sys::core::PCWSTR = windows_sys::core::w!("WELLKNOWN");
 pub type KSEC_CONTEXT_TYPE = i32;
 #[repr(C)]
@@ -1552,82 +1631,94 @@ impl Default for KSEC_LIST_ENTRY {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const KSecNonPaged: KSEC_CONTEXT_TYPE = 1i32;
-pub const KSecPaged: KSEC_CONTEXT_TYPE = 0i32;
-pub const KerbAddBindingCacheEntryExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 27i32;
-pub const KerbAddBindingCacheEntryMessage: KERB_PROTOCOL_MESSAGE_TYPE = 10i32;
-pub const KerbAddExtraCredentialsExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 22i32;
-pub const KerbAddExtraCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 17i32;
-pub const KerbCertificateLogon: KERB_LOGON_SUBMIT_TYPE = 13i32;
-pub const KerbCertificateS4ULogon: KERB_LOGON_SUBMIT_TYPE = 14i32;
-pub const KerbCertificateUnlockLogon: KERB_LOGON_SUBMIT_TYPE = 15i32;
-pub const KerbChangeMachinePasswordMessage: KERB_PROTOCOL_MESSAGE_TYPE = 2i32;
-pub const KerbChangePasswordMessage: KERB_PROTOCOL_MESSAGE_TYPE = 7i32;
-pub const KerbCleanupMachinePkinitCredsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 26i32;
-pub const KerbDebugRequestMessage: KERB_PROTOCOL_MESSAGE_TYPE = 0i32;
-pub const KerbDecryptDataMessage: KERB_PROTOCOL_MESSAGE_TYPE = 9i32;
-pub const KerbInteractiveLogon: KERB_LOGON_SUBMIT_TYPE = 2i32;
-pub const KerbInteractiveProfile: KERB_PROFILE_BUFFER_TYPE = 2i32;
-pub const KerbLuidLogon: KERB_LOGON_SUBMIT_TYPE = 84i32;
-pub const KerbNoElevationLogon: KERB_LOGON_SUBMIT_TYPE = 83i32;
-pub const KerbPinKdcMessage: KERB_PROTOCOL_MESSAGE_TYPE = 30i32;
-pub const KerbPrintCloudKerberosDebugMessage: KERB_PROTOCOL_MESSAGE_TYPE = 36i32;
-pub const KerbProxyLogon: KERB_LOGON_SUBMIT_TYPE = 9i32;
-pub const KerbPurgeBindingCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 29i32;
-pub const KerbPurgeKdcProxyCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 24i32;
-pub const KerbPurgeTicketCacheExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 15i32;
-pub const KerbPurgeTicketCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 6i32;
-pub const KerbQueryBindingCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 28i32;
-pub const KerbQueryDomainExtendedPoliciesMessage: KERB_PROTOCOL_MESSAGE_TYPE = 32i32;
-pub const KerbQueryKdcProxyCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 23i32;
-pub const KerbQueryS4U2ProxyCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 33i32;
-pub const KerbQuerySupplementalCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 18i32;
-pub const KerbQueryTicketCacheEx2Message: KERB_PROTOCOL_MESSAGE_TYPE = 20i32;
-pub const KerbQueryTicketCacheEx3Message: KERB_PROTOCOL_MESSAGE_TYPE = 25i32;
-pub const KerbQueryTicketCacheExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 14i32;
-pub const KerbQueryTicketCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 1i32;
-pub const KerbRefreshPolicyMessage: KERB_PROTOCOL_MESSAGE_TYPE = 35i32;
-pub const KerbRefreshSmartcardCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 16i32;
-pub const KerbRetrieveEncodedTicketMessage: KERB_PROTOCOL_MESSAGE_TYPE = 8i32;
-pub const KerbRetrieveKeyTabMessage: KERB_PROTOCOL_MESSAGE_TYPE = 34i32;
-pub const KerbRetrieveTicketMessage: KERB_PROTOCOL_MESSAGE_TYPE = 4i32;
-pub const KerbS4ULogon: KERB_LOGON_SUBMIT_TYPE = 12i32;
-pub const KerbSetPasswordExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 12i32;
-pub const KerbSetPasswordMessage: KERB_PROTOCOL_MESSAGE_TYPE = 11i32;
-pub const KerbSmartCardLogon: KERB_LOGON_SUBMIT_TYPE = 6i32;
-pub const KerbSmartCardProfile: KERB_PROFILE_BUFFER_TYPE = 4i32;
-pub const KerbSmartCardUnlockLogon: KERB_LOGON_SUBMIT_TYPE = 8i32;
-pub const KerbSubmitTicketMessage: KERB_PROTOCOL_MESSAGE_TYPE = 21i32;
-pub const KerbTicketLogon: KERB_LOGON_SUBMIT_TYPE = 10i32;
-pub const KerbTicketProfile: KERB_PROFILE_BUFFER_TYPE = 6i32;
-pub const KerbTicketUnlockLogon: KERB_LOGON_SUBMIT_TYPE = 11i32;
-pub const KerbTransferCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 19i32;
-pub const KerbUnpinAllKdcsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 31i32;
-pub const KerbUpdateAddressesMessage: KERB_PROTOCOL_MESSAGE_TYPE = 5i32;
-pub const KerbVerifyCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 13i32;
-pub const KerbVerifyPacMessage: KERB_PROTOCOL_MESSAGE_TYPE = 3i32;
-pub const KerbWorkstationUnlockLogon: KERB_LOGON_SUBMIT_TYPE = 7i32;
+pub const KSecNonPaged: KSEC_CONTEXT_TYPE = 1;
+pub const KSecPaged: KSEC_CONTEXT_TYPE = 0;
+pub const KerbAddBindingCacheEntryExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 27;
+pub const KerbAddBindingCacheEntryMessage: KERB_PROTOCOL_MESSAGE_TYPE = 10;
+pub const KerbAddExtraCredentialsExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 22;
+pub const KerbAddExtraCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 17;
+pub const KerbCertificateLogon: KERB_LOGON_SUBMIT_TYPE = 13;
+pub const KerbCertificateS4ULogon: KERB_LOGON_SUBMIT_TYPE = 14;
+pub const KerbCertificateUnlockLogon: KERB_LOGON_SUBMIT_TYPE = 15;
+pub const KerbChangeMachinePasswordMessage: KERB_PROTOCOL_MESSAGE_TYPE = 2;
+pub const KerbChangePasswordMessage: KERB_PROTOCOL_MESSAGE_TYPE = 7;
+pub const KerbCleanupMachinePkinitCredsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 26;
+pub const KerbDebugRequestMessage: KERB_PROTOCOL_MESSAGE_TYPE = 0;
+pub const KerbDecryptDataMessage: KERB_PROTOCOL_MESSAGE_TYPE = 9;
+pub const KerbInteractiveLogon: KERB_LOGON_SUBMIT_TYPE = 2;
+pub const KerbInteractiveProfile: KERB_PROFILE_BUFFER_TYPE = 2;
+pub const KerbLuidLogon: KERB_LOGON_SUBMIT_TYPE = 84;
+pub const KerbNoElevationLogon: KERB_LOGON_SUBMIT_TYPE = 83;
+pub const KerbPinKdcMessage: KERB_PROTOCOL_MESSAGE_TYPE = 30;
+pub const KerbPrintCloudKerberosDebugMessage: KERB_PROTOCOL_MESSAGE_TYPE = 36;
+pub const KerbProxyLogon: KERB_LOGON_SUBMIT_TYPE = 9;
+pub const KerbPurgeBindingCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 29;
+pub const KerbPurgeKdcProxyCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 24;
+pub const KerbPurgeTicketCacheExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 15;
+pub const KerbPurgeTicketCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 6;
+pub const KerbQueryBindingCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 28;
+pub const KerbQueryDomainExtendedPoliciesMessage: KERB_PROTOCOL_MESSAGE_TYPE = 32;
+pub const KerbQueryKdcProxyCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 23;
+pub const KerbQueryS4U2ProxyCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 33;
+pub const KerbQuerySupplementalCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 18;
+pub const KerbQueryTicketCacheEx2Message: KERB_PROTOCOL_MESSAGE_TYPE = 20;
+pub const KerbQueryTicketCacheEx3Message: KERB_PROTOCOL_MESSAGE_TYPE = 25;
+pub const KerbQueryTicketCacheExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 14;
+pub const KerbQueryTicketCacheMessage: KERB_PROTOCOL_MESSAGE_TYPE = 1;
+pub const KerbRefreshPolicyMessage: KERB_PROTOCOL_MESSAGE_TYPE = 35;
+pub const KerbRefreshSmartcardCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 16;
+pub const KerbRetrieveEncodedTicketMessage: KERB_PROTOCOL_MESSAGE_TYPE = 8;
+pub const KerbRetrieveKeyTabMessage: KERB_PROTOCOL_MESSAGE_TYPE = 34;
+pub const KerbRetrieveTicketMessage: KERB_PROTOCOL_MESSAGE_TYPE = 4;
+pub const KerbS4ULogon: KERB_LOGON_SUBMIT_TYPE = 12;
+pub const KerbSetPasswordExMessage: KERB_PROTOCOL_MESSAGE_TYPE = 12;
+pub const KerbSetPasswordMessage: KERB_PROTOCOL_MESSAGE_TYPE = 11;
+pub const KerbSmartCardLogon: KERB_LOGON_SUBMIT_TYPE = 6;
+pub const KerbSmartCardProfile: KERB_PROFILE_BUFFER_TYPE = 4;
+pub const KerbSmartCardUnlockLogon: KERB_LOGON_SUBMIT_TYPE = 8;
+pub const KerbSubmitTicketMessage: KERB_PROTOCOL_MESSAGE_TYPE = 21;
+pub const KerbTicketLogon: KERB_LOGON_SUBMIT_TYPE = 10;
+pub const KerbTicketProfile: KERB_PROFILE_BUFFER_TYPE = 6;
+pub const KerbTicketUnlockLogon: KERB_LOGON_SUBMIT_TYPE = 11;
+pub const KerbTransferCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 19;
+pub const KerbUnpinAllKdcsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 31;
+pub const KerbUpdateAddressesMessage: KERB_PROTOCOL_MESSAGE_TYPE = 5;
+pub const KerbVerifyCredentialsMessage: KERB_PROTOCOL_MESSAGE_TYPE = 13;
+pub const KerbVerifyPacMessage: KERB_PROTOCOL_MESSAGE_TYPE = 3;
+pub const KerbWorkstationUnlockLogon: KERB_LOGON_SUBMIT_TYPE = 7;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspCompleteTokenFn = Option<unsafe extern "system" fn(contextid: usize, token: *const SecBufferDesc) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspDeleteContextFn = Option<unsafe extern "system" fn(contextid: usize, lsacontextid: *mut usize) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspGetTokenFn = Option<unsafe extern "system" fn(contextid: usize, impersonationtoken: *mut super::super::super::Foundation::HANDLE, rawtoken: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspInitContextFn = Option<unsafe extern "system" fn(contextid: usize, contextdata: *const SecBuffer, newcontextid: *mut usize) -> super::super::super::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 pub type KspInitPackageFn = Option<unsafe extern "system" fn(functiontable: *const SECPKG_KERNEL_FUNCTIONS) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspMakeSignatureFn = Option<unsafe extern "system" fn(contextid: usize, fqop: u32, message: *const SecBufferDesc, messageseqno: u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspMapHandleFn = Option<unsafe extern "system" fn(contextid: usize, lsacontextid: *mut usize) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspQueryAttributesFn = Option<unsafe extern "system" fn(contextid: usize, attribute: u32, buffer: *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspSealMessageFn = Option<unsafe extern "system" fn(contextid: usize, fqop: u32, message: *const SecBufferDesc, messageseqno: u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspSerializeAuthDataFn = Option<unsafe extern "system" fn(pvauthdata: *const core::ffi::c_void, size: *mut u32, serializeddata: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
-pub type KspSetPagingModeFn = Option<unsafe extern "system" fn(pagingmode: bool) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type KspSetPagingModeFn = Option<unsafe extern "system" fn(pagingmode: u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspUnsealMessageFn = Option<unsafe extern "system" fn(contextid: usize, message: *const SecBufferDesc, messageseqno: u32, pfqop: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type KspVerifySignatureFn = Option<unsafe extern "system" fn(contextid: usize, message: *const SecBufferDesc, messageseqno: u32, pfqop: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
-pub const LCRED_CRED_EXISTS: u32 = 1u32;
-pub const LCRED_STATUS_NOCRED: u32 = 0u32;
-pub const LCRED_STATUS_UNKNOWN_ISSUER: u32 = 2u32;
-pub const LOGON_CACHED_ACCOUNT: MSV_SUB_AUTHENTICATION_FILTER = 4u32;
-pub const LOGON_EXTRA_SIDS: MSV_SUB_AUTHENTICATION_FILTER = 32u32;
-pub const LOGON_GRACE_LOGON: u32 = 16777216u32;
-pub const LOGON_GUEST: MSV_SUB_AUTHENTICATION_FILTER = 1u32;
+pub const LCRED_CRED_EXISTS: u32 = 1;
+pub const LCRED_STATUS_NOCRED: u32 = 0;
+pub const LCRED_STATUS_UNKNOWN_ISSUER: u32 = 2;
+pub const LOGON_CACHED_ACCOUNT: MSV_SUB_AUTHENTICATION_FILTER = 4;
+pub const LOGON_EXTRA_SIDS: MSV_SUB_AUTHENTICATION_FILTER = 32;
+pub const LOGON_GRACE_LOGON: u32 = 16777216;
+pub const LOGON_GUEST: MSV_SUB_AUTHENTICATION_FILTER = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct LOGON_HOURS {
@@ -1639,30 +1730,30 @@ impl Default for LOGON_HOURS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LOGON_LM_V2: u32 = 4096u32;
-pub const LOGON_MANAGED_SERVICE: u32 = 524288u32;
-pub const LOGON_NOENCRYPTION: MSV_SUB_AUTHENTICATION_FILTER = 2u32;
-pub const LOGON_NO_ELEVATION: u32 = 262144u32;
-pub const LOGON_NO_OPTIMIZED: u32 = 131072u32;
-pub const LOGON_NTLMV2_ENABLED: u32 = 256u32;
-pub const LOGON_NTLM_V2: u32 = 8192u32;
-pub const LOGON_NT_V2: u32 = 2048u32;
-pub const LOGON_OPTIMIZED: u32 = 16384u32;
-pub const LOGON_PKINIT: u32 = 65536u32;
-pub const LOGON_PROFILE_PATH_RETURNED: MSV_SUB_AUTHENTICATION_FILTER = 1024u32;
-pub const LOGON_RESOURCE_GROUPS: MSV_SUB_AUTHENTICATION_FILTER = 512u32;
-pub const LOGON_SERVER_TRUST_ACCOUNT: MSV_SUB_AUTHENTICATION_FILTER = 128u32;
-pub const LOGON_SUBAUTH_SESSION_KEY: MSV_SUB_AUTHENTICATION_FILTER = 64u32;
-pub const LOGON_USED_LM_PASSWORD: MSV_SUB_AUTHENTICATION_FILTER = 8u32;
-pub const LOGON_WINLOGON: u32 = 32768u32;
-pub const LOOKUP_TRANSLATE_NAMES: u32 = 2048u32;
-pub const LOOKUP_VIEW_LOCAL_INFORMATION: u32 = 1u32;
-pub const LSAD_AES_BLOCK_SIZE: u32 = 16u32;
-pub const LSAD_AES_CRYPT_SHA512_HASH_SIZE: u32 = 64u32;
-pub const LSAD_AES_KEY_SIZE: u32 = 16u32;
-pub const LSAD_AES_SALT_SIZE: u32 = 16u32;
-pub const LSASETCAPS_RELOAD_FLAG: u32 = 1u32;
-pub const LSASETCAPS_VALID_FLAG_MASK: u32 = 1u32;
+pub const LOGON_LM_V2: u32 = 4096;
+pub const LOGON_MANAGED_SERVICE: u32 = 524288;
+pub const LOGON_NOENCRYPTION: MSV_SUB_AUTHENTICATION_FILTER = 2;
+pub const LOGON_NO_ELEVATION: u32 = 262144;
+pub const LOGON_NO_OPTIMIZED: u32 = 131072;
+pub const LOGON_NTLMV2_ENABLED: u32 = 256;
+pub const LOGON_NTLM_V2: u32 = 8192;
+pub const LOGON_NT_V2: u32 = 2048;
+pub const LOGON_OPTIMIZED: u32 = 16384;
+pub const LOGON_PKINIT: u32 = 65536;
+pub const LOGON_PROFILE_PATH_RETURNED: MSV_SUB_AUTHENTICATION_FILTER = 1024;
+pub const LOGON_RESOURCE_GROUPS: MSV_SUB_AUTHENTICATION_FILTER = 512;
+pub const LOGON_SERVER_TRUST_ACCOUNT: MSV_SUB_AUTHENTICATION_FILTER = 128;
+pub const LOGON_SUBAUTH_SESSION_KEY: MSV_SUB_AUTHENTICATION_FILTER = 64;
+pub const LOGON_USED_LM_PASSWORD: MSV_SUB_AUTHENTICATION_FILTER = 8;
+pub const LOGON_WINLOGON: u32 = 32768;
+pub const LOOKUP_TRANSLATE_NAMES: u32 = 2048;
+pub const LOOKUP_VIEW_LOCAL_INFORMATION: u32 = 1;
+pub const LSAD_AES_BLOCK_SIZE: u32 = 16;
+pub const LSAD_AES_CRYPT_SHA512_HASH_SIZE: u32 = 64;
+pub const LSAD_AES_KEY_SIZE: u32 = 16;
+pub const LSAD_AES_SALT_SIZE: u32 = 16;
+pub const LSASETCAPS_RELOAD_FLAG: u32 = 1;
+pub const LSASETCAPS_VALID_FLAG_MASK: u32 = 1;
 pub const LSA_ADT_LEGACY_SECURITY_SOURCE_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Security");
 pub const LSA_ADT_SECURITY_SOURCE_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft-Windows-Security-Auditing");
 pub const LSA_AP_NAME_CALL_PACKAGE: windows_sys::core::PCSTR = windows_sys::core::s!("LsaApCallPackage\u{0}");
@@ -1673,6 +1764,7 @@ pub const LSA_AP_NAME_LOGON_TERMINATED: windows_sys::core::PCSTR = windows_sys::
 pub const LSA_AP_NAME_LOGON_USER: windows_sys::core::PCSTR = windows_sys::core::s!("LsaApLogonUser\u{0}");
 pub const LSA_AP_NAME_LOGON_USER_EX: windows_sys::core::PCSTR = windows_sys::core::s!("LsaApLogonUserEx\u{0}");
 pub const LSA_AP_NAME_LOGON_USER_EX2: windows_sys::core::PCSTR = windows_sys::core::s!("LsaApLogonUserEx2\u{0}");
+#[cfg(feature = "Win32_Foundation")]
 pub type LSA_AP_POST_LOGON_USER = Option<unsafe extern "system" fn(postlogonuserinfo: *const SECPKG_POST_LOGON_USER_INFO) -> super::super::super::Foundation::NTSTATUS>;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1688,8 +1780,9 @@ impl Default for LSA_AUTH_INFORMATION {
     }
 }
 pub type LSA_AUTH_INFORMATION_AUTH_TYPE = u32;
-pub const LSA_CALL_LICENSE_SERVER: u32 = 2147483648u32;
+pub const LSA_CALL_LICENSE_SERVER: u32 = 2147483648;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct LSA_DISPATCH_TABLE {
     pub CreateLogonSession: PLSA_CREATE_LOGON_SESSION,
@@ -1831,7 +1924,7 @@ impl Default for LSA_FOREST_TRUST_RECORD2_0 {
     }
 }
 pub type LSA_FOREST_TRUST_RECORD_TYPE = i32;
-pub const LSA_FOREST_TRUST_RECORD_TYPE_UNRECOGNIZED: u32 = 2147483648u32;
+pub const LSA_FOREST_TRUST_RECORD_TYPE_UNRECOGNIZED: u32 = 2147483648;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct LSA_FOREST_TRUST_SCANNER_INFO {
@@ -1844,9 +1937,9 @@ impl Default for LSA_FOREST_TRUST_SCANNER_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LSA_FTRECORD_DISABLED_REASONS: i32 = 65535i32;
+pub const LSA_FTRECORD_DISABLED_REASONS: i32 = 65535;
 pub const LSA_GLOBAL_SECRET_PREFIX: windows_sys::core::PCWSTR = windows_sys::core::w!("G$");
-pub const LSA_GLOBAL_SECRET_PREFIX_LENGTH: u32 = 2u32;
+pub const LSA_GLOBAL_SECRET_PREFIX_LENGTH: u32 = 2;
 pub type LSA_HANDLE = isize;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -1856,21 +1949,22 @@ pub struct LSA_LAST_INTER_LOGON_INFO {
     pub FailedAttemptCountSinceLastSuccessfulLogon: u32,
 }
 pub const LSA_LOCAL_SECRET_PREFIX: windows_sys::core::PCWSTR = windows_sys::core::w!("L$");
-pub const LSA_LOCAL_SECRET_PREFIX_LENGTH: u32 = 2u32;
-pub const LSA_LOOKUP_DISALLOW_CONNECTED_ACCOUNT_INTERNET_SID: u32 = 2147483648u32;
+pub const LSA_LOCAL_SECRET_PREFIX_LENGTH: u32 = 2;
+pub const LSA_LOOKUP_DISALLOW_CONNECTED_ACCOUNT_INTERNET_SID: u32 = 2147483648;
 pub type LSA_LOOKUP_DOMAIN_INFO_CLASS = i32;
-pub const LSA_LOOKUP_ISOLATED_AS_LOCAL: u32 = 2147483648u32;
-pub const LSA_LOOKUP_PREFER_INTERNET_NAMES: u32 = 1073741824u32;
+pub const LSA_LOOKUP_ISOLATED_AS_LOCAL: u32 = 2147483648;
+pub const LSA_LOOKUP_PREFER_INTERNET_NAMES: u32 = 1073741824;
 pub const LSA_MACHINE_SECRET_PREFIX: windows_sys::core::PCWSTR = windows_sys::core::w!("M$");
-pub const LSA_MAXIMUM_ENUMERATION_LENGTH: u32 = 32000u32;
-pub const LSA_MAXIMUM_SID_COUNT: i32 = 256i32;
-pub const LSA_MODE_INDIVIDUAL_ACCOUNTS: i32 = 2i32;
-pub const LSA_MODE_LOG_FULL: i32 = 8i32;
-pub const LSA_MODE_MANDATORY_ACCESS: i32 = 4i32;
-pub const LSA_MODE_PASSWORD_PROTECTED: i32 = 1i32;
-pub const LSA_NB_DISABLED_ADMIN: i32 = 4i32;
-pub const LSA_NB_DISABLED_CONFLICT: i32 = 8i32;
+pub const LSA_MAXIMUM_ENUMERATION_LENGTH: u32 = 32000;
+pub const LSA_MAXIMUM_SID_COUNT: i32 = 256;
+pub const LSA_MODE_INDIVIDUAL_ACCOUNTS: i32 = 2;
+pub const LSA_MODE_LOG_FULL: i32 = 8;
+pub const LSA_MODE_MANDATORY_ACCESS: i32 = 4;
+pub const LSA_MODE_PASSWORD_PROTECTED: i32 = 1;
+pub const LSA_NB_DISABLED_ADMIN: i32 = 4;
+pub const LSA_NB_DISABLED_CONFLICT: i32 = 8;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct LSA_OBJECT_ATTRIBUTES {
     pub Length: u32,
@@ -1880,12 +1974,13 @@ pub struct LSA_OBJECT_ATTRIBUTES {
     pub SecurityDescriptor: *mut core::ffi::c_void,
     pub SecurityQualityOfService: *mut core::ffi::c_void,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for LSA_OBJECT_ATTRIBUTES {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LSA_QUERY_CLIENT_PRELOGON_SESSION_ID: u32 = 1u32;
+pub const LSA_QUERY_CLIENT_PRELOGON_SESSION_ID: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct LSA_REFERENCED_DOMAIN_LIST {
@@ -1897,10 +1992,10 @@ impl Default for LSA_REFERENCED_DOMAIN_LIST {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LSA_SCANNER_INFO_ADMIN_ALL_FLAGS: i32 = 1i32;
-pub const LSA_SCANNER_INFO_DISABLE_AUTH_TARGET_VALIDATION: i32 = 1i32;
+pub const LSA_SCANNER_INFO_ADMIN_ALL_FLAGS: i32 = 1;
+pub const LSA_SCANNER_INFO_DISABLE_AUTH_TARGET_VALIDATION: i32 = 1;
 #[repr(C)]
-#[cfg(all(feature = "Win32_Security_Credentials", feature = "Win32_System_Threading"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials", feature = "Win32_System_Threading"))]
 #[derive(Clone, Copy, Default)]
 pub struct LSA_SECPKG_FUNCTION_TABLE {
     pub CreateLogonSession: PLSA_CREATE_LOGON_SESSION,
@@ -1968,10 +2063,10 @@ pub struct LSA_SECPKG_FUNCTION_TABLE {
     pub SetAppModeInfo: PLSA_SET_APP_MODE_INFO,
     pub GetClientInfoEx: PLSA_GET_CLIENT_INFO_EX,
 }
-pub const LSA_SECRET_MAXIMUM_COUNT: i32 = 4096i32;
-pub const LSA_SECRET_MAXIMUM_LENGTH: i32 = 512i32;
-pub const LSA_SID_DISABLED_ADMIN: i32 = 1i32;
-pub const LSA_SID_DISABLED_CONFLICT: i32 = 2i32;
+pub const LSA_SECRET_MAXIMUM_COUNT: i32 = 4096;
+pub const LSA_SECRET_MAXIMUM_LENGTH: i32 = 512;
+pub const LSA_SID_DISABLED_ADMIN: i32 = 1;
+pub const LSA_SID_DISABLED_CONFLICT: i32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct LSA_STRING {
@@ -1984,9 +2079,9 @@ impl Default for LSA_STRING {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LSA_TLN_DISABLED_ADMIN: i32 = 2i32;
-pub const LSA_TLN_DISABLED_CONFLICT: i32 = 4i32;
-pub const LSA_TLN_DISABLED_NEW: i32 = 1i32;
+pub const LSA_TLN_DISABLED_ADMIN: i32 = 2;
+pub const LSA_TLN_DISABLED_CONFLICT: i32 = 4;
+pub const LSA_TLN_DISABLED_NEW: i32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct LSA_TOKEN_INFORMATION_NULL {
@@ -2000,6 +2095,7 @@ impl Default for LSA_TOKEN_INFORMATION_NULL {
 }
 pub type LSA_TOKEN_INFORMATION_TYPE = i32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct LSA_TOKEN_INFORMATION_V1 {
     pub ExpirationTime: i64,
@@ -2010,12 +2106,14 @@ pub struct LSA_TOKEN_INFORMATION_V1 {
     pub Owner: super::super::TOKEN_OWNER,
     pub DefaultDacl: super::super::TOKEN_DEFAULT_DACL,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for LSA_TOKEN_INFORMATION_V1 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct LSA_TOKEN_INFORMATION_V3 {
     pub ExpirationTime: i64,
@@ -2029,6 +2127,7 @@ pub struct LSA_TOKEN_INFORMATION_V3 {
     pub DeviceClaims: super::super::TOKEN_DEVICE_CLAIMS,
     pub DeviceGroups: *mut super::super::TOKEN_GROUPS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for LSA_TOKEN_INFORMATION_V3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -2084,37 +2183,37 @@ impl Default for LSA_UNICODE_STRING {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LocalUserCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 3i32;
-pub const LsaTokenInformationNull: LSA_TOKEN_INFORMATION_TYPE = 0i32;
-pub const LsaTokenInformationV1: LSA_TOKEN_INFORMATION_TYPE = 1i32;
-pub const LsaTokenInformationV2: LSA_TOKEN_INFORMATION_TYPE = 2i32;
-pub const LsaTokenInformationV3: LSA_TOKEN_INFORMATION_TYPE = 3i32;
+pub const LocalUserCredKey: MSV1_0_CREDENTIAL_KEY_TYPE = 3;
+pub const LsaTokenInformationNull: LSA_TOKEN_INFORMATION_TYPE = 0;
+pub const LsaTokenInformationV1: LSA_TOKEN_INFORMATION_TYPE = 1;
+pub const LsaTokenInformationV2: LSA_TOKEN_INFORMATION_TYPE = 2;
+pub const LsaTokenInformationV3: LSA_TOKEN_INFORMATION_TYPE = 3;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type MAKE_SIGNATURE_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: u32, param2: *mut SecBufferDesc, param3: u32) -> windows_sys::core::HRESULT>;
-pub const MAXIMUM_CAPES_PER_CAP: u32 = 127u32;
-pub const MAX_CRED_SIZE: u32 = 1024u32;
-pub const MAX_PROTOCOL_ID_SIZE: u32 = 255u32;
-pub const MAX_RECORDS_IN_FOREST_TRUST_INFO: u32 = 4000u32;
-pub const MAX_USER_RECORDS: u32 = 1000u32;
+pub const MAXIMUM_CAPES_PER_CAP: u32 = 127;
+pub const MAX_CRED_SIZE: u32 = 1024;
+pub const MAX_PROTOCOL_ID_SIZE: u32 = 255;
+pub const MAX_RECORDS_IN_FOREST_TRUST_INFO: u32 = 4000;
+pub const MAX_USER_RECORDS: u32 = 1000;
 pub const MICROSOFT_KERBEROS_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Kerberos");
 pub const MICROSOFT_KERBEROS_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("Kerberos");
 pub const MICROSOFT_KERBEROS_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Kerberos");
 pub type MSV1_0 = u32;
-pub const MSV1_0_ALLOW_FORCE_GUEST: u32 = 8192u32;
-pub const MSV1_0_ALLOW_MSVCHAPV2: u32 = 65536u32;
-pub const MSV1_0_ALLOW_SERVER_TRUST_ACCOUNT: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 32u32;
-pub const MSV1_0_ALLOW_WORKSTATION_TRUST_ACCOUNT: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 2048u32;
+pub const MSV1_0_ALLOW_FORCE_GUEST: u32 = 8192;
+pub const MSV1_0_ALLOW_MSVCHAPV2: u32 = 65536;
+pub const MSV1_0_ALLOW_SERVER_TRUST_ACCOUNT: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 32;
+pub const MSV1_0_ALLOW_WORKSTATION_TRUST_ACCOUNT: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 2048;
 pub type MSV1_0_AVID = i32;
-pub const MSV1_0_AV_FLAG_FORCE_GUEST: u32 = 1u32;
-pub const MSV1_0_AV_FLAG_MIC_HANDSHAKE_MESSAGES: u32 = 2u32;
-pub const MSV1_0_AV_FLAG_UNVERIFIED_TARGET: u32 = 4u32;
+pub const MSV1_0_AV_FLAG_FORCE_GUEST: u32 = 1;
+pub const MSV1_0_AV_FLAG_MIC_HANDSHAKE_MESSAGES: u32 = 2;
+pub const MSV1_0_AV_FLAG_UNVERIFIED_TARGET: u32 = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct MSV1_0_AV_PAIR {
     pub AvId: u16,
     pub AvLen: u16,
 }
-pub const MSV1_0_CHALLENGE_LENGTH: u32 = 8u32;
+pub const MSV1_0_CHALLENGE_LENGTH: u32 = 8;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct MSV1_0_CHANGEPASSWORD_REQUEST {
@@ -2123,18 +2222,18 @@ pub struct MSV1_0_CHANGEPASSWORD_REQUEST {
     pub AccountName: LSA_UNICODE_STRING,
     pub OldPassword: LSA_UNICODE_STRING,
     pub NewPassword: LSA_UNICODE_STRING,
-    pub Impersonating: bool,
+    pub Impersonating: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct MSV1_0_CHANGEPASSWORD_RESPONSE {
     pub MessageType: MSV1_0_PROTOCOL_MESSAGE_TYPE,
-    pub PasswordInfoValid: bool,
+    pub PasswordInfoValid: u8,
     pub DomainPasswordInfo: DOMAIN_PASSWORD_INFORMATION,
 }
-pub const MSV1_0_CHECK_LOGONHOURS_FOR_S4U: u32 = 262144u32;
-pub const MSV1_0_CLEARTEXT_PASSWORD_ALLOWED: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 2u32;
-pub const MSV1_0_CLEARTEXT_PASSWORD_SUPPLIED: u32 = 16384u32;
+pub const MSV1_0_CHECK_LOGONHOURS_FOR_S4U: u32 = 262144;
+pub const MSV1_0_CLEARTEXT_PASSWORD_ALLOWED: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 2;
+pub const MSV1_0_CLEARTEXT_PASSWORD_SUPPLIED: u32 = 16384;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MSV1_0_CREDENTIAL_KEY {
@@ -2145,24 +2244,24 @@ impl Default for MSV1_0_CREDENTIAL_KEY {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MSV1_0_CREDENTIAL_KEY_LENGTH: u32 = 20u32;
+pub const MSV1_0_CREDENTIAL_KEY_LENGTH: u32 = 20;
 pub type MSV1_0_CREDENTIAL_KEY_TYPE = i32;
-pub const MSV1_0_CRED_CREDKEY_PRESENT: u32 = 8u32;
-pub const MSV1_0_CRED_LM_PRESENT: MSV_SUPPLEMENTAL_CREDENTIAL_FLAGS = 1u32;
-pub const MSV1_0_CRED_NT_PRESENT: MSV_SUPPLEMENTAL_CREDENTIAL_FLAGS = 2u32;
-pub const MSV1_0_CRED_REMOVED: u32 = 4u32;
-pub const MSV1_0_CRED_SHA_PRESENT: u32 = 16u32;
-pub const MSV1_0_CRED_VERSION: MSV_SUPPLEMENTAL_CREDENTIAL_FLAGS = 0u32;
-pub const MSV1_0_CRED_VERSION_ARSO: u32 = 4294901763u32;
-pub const MSV1_0_CRED_VERSION_INVALID: u32 = 4294967295u32;
-pub const MSV1_0_CRED_VERSION_IUM: u32 = 4294901761u32;
-pub const MSV1_0_CRED_VERSION_REMOTE: u32 = 4294901762u32;
-pub const MSV1_0_CRED_VERSION_RESERVED_1: u32 = 4294967294u32;
-pub const MSV1_0_CRED_VERSION_V2: u32 = 2u32;
-pub const MSV1_0_CRED_VERSION_V3: u32 = 4u32;
-pub const MSV1_0_DISABLE_PERSONAL_FALLBACK: u32 = 4096u32;
-pub const MSV1_0_DONT_TRY_GUEST_ACCOUNT: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 16u32;
-pub const MSV1_0_GUEST_LOGON: MSV1_0 = 2u32;
+pub const MSV1_0_CRED_CREDKEY_PRESENT: u32 = 8;
+pub const MSV1_0_CRED_LM_PRESENT: MSV_SUPPLEMENTAL_CREDENTIAL_FLAGS = 1;
+pub const MSV1_0_CRED_NT_PRESENT: MSV_SUPPLEMENTAL_CREDENTIAL_FLAGS = 2;
+pub const MSV1_0_CRED_REMOVED: u32 = 4;
+pub const MSV1_0_CRED_SHA_PRESENT: u32 = 16;
+pub const MSV1_0_CRED_VERSION: MSV_SUPPLEMENTAL_CREDENTIAL_FLAGS = 0;
+pub const MSV1_0_CRED_VERSION_ARSO: u32 = 4294901763;
+pub const MSV1_0_CRED_VERSION_INVALID: u32 = 4294967295;
+pub const MSV1_0_CRED_VERSION_IUM: u32 = 4294901761;
+pub const MSV1_0_CRED_VERSION_REMOTE: u32 = 4294901762;
+pub const MSV1_0_CRED_VERSION_RESERVED_1: u32 = 4294967294;
+pub const MSV1_0_CRED_VERSION_V2: u32 = 2;
+pub const MSV1_0_CRED_VERSION_V3: u32 = 4;
+pub const MSV1_0_DISABLE_PERSONAL_FALLBACK: u32 = 4096;
+pub const MSV1_0_DONT_TRY_GUEST_ACCOUNT: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 16;
+pub const MSV1_0_GUEST_LOGON: MSV1_0 = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct MSV1_0_INTERACTIVE_LOGON {
@@ -2191,7 +2290,7 @@ pub struct MSV1_0_INTERACTIVE_PROFILE {
     pub LogonServer: LSA_UNICODE_STRING,
     pub UserFlags: u32,
 }
-pub const MSV1_0_INTERNET_DOMAIN: u32 = 524288u32;
+pub const MSV1_0_INTERNET_DOMAIN: u32 = 524288;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MSV1_0_IUM_SUPPLEMENTAL_CREDENTIAL {
@@ -2204,7 +2303,7 @@ impl Default for MSV1_0_IUM_SUPPLEMENTAL_CREDENTIAL {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MSV1_0_LANMAN_SESSION_KEY_LENGTH: u32 = 8u32;
+pub const MSV1_0_LANMAN_SESSION_KEY_LENGTH: u32 = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MSV1_0_LM20_LOGON {
@@ -2241,10 +2340,10 @@ impl Default for MSV1_0_LM20_LOGON_PROFILE {
     }
 }
 pub type MSV1_0_LOGON_SUBMIT_TYPE = i32;
-pub const MSV1_0_MAX_AVL_SIZE: u32 = 64000u32;
-pub const MSV1_0_MAX_NTLM3_LIFE: u32 = 1800u32;
-pub const MSV1_0_MNS_LOGON: u32 = 16777216u32;
-pub const MSV1_0_NTLM3_OWF_LENGTH: u32 = 16u32;
+pub const MSV1_0_MAX_AVL_SIZE: u32 = 64000;
+pub const MSV1_0_MAX_NTLM3_LIFE: u32 = 1800;
+pub const MSV1_0_MNS_LOGON: u32 = 16777216;
+pub const MSV1_0_NTLM3_OWF_LENGTH: u32 = 16;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MSV1_0_NTLM3_RESPONSE {
@@ -2263,8 +2362,8 @@ impl Default for MSV1_0_NTLM3_RESPONSE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MSV1_0_NTLM3_RESPONSE_LENGTH: u32 = 16u32;
-pub const MSV1_0_OWF_PASSWORD_LENGTH: u32 = 16u32;
+pub const MSV1_0_NTLM3_RESPONSE_LENGTH: u32 = 16;
+pub const MSV1_0_OWF_PASSWORD_LENGTH: u32 = 16;
 pub const MSV1_0_PACKAGE_NAME: windows_sys::core::PCSTR = windows_sys::core::s!("MICROSOFT_AUTHENTICATION_PACKAGE_V1_0");
 pub const MSV1_0_PACKAGE_NAMEW: windows_sys::core::PCWSTR = windows_sys::core::w!("MICROSOFT_AUTHENTICATION_PACKAGE_V1_0");
 #[repr(C)]
@@ -2295,7 +2394,7 @@ impl Default for MSV1_0_PASSTHROUGH_RESPONSE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MSV1_0_PASSTHRU: MSV1_0 = 1u32;
+pub const MSV1_0_PASSTHRU: MSV1_0 = 1;
 pub type MSV1_0_PROFILE_BUFFER_TYPE = i32;
 pub type MSV1_0_PROTOCOL_MESSAGE_TYPE = i32;
 #[repr(C, packed(1))]
@@ -2313,10 +2412,10 @@ impl Default for MSV1_0_REMOTE_SUPPLEMENTAL_CREDENTIAL {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MSV1_0_RETURN_PASSWORD_EXPIRY: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 64u32;
-pub const MSV1_0_RETURN_PROFILE_PATH: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 512u32;
-pub const MSV1_0_RETURN_USER_PARAMETERS: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 8u32;
-pub const MSV1_0_S4U2SELF: u32 = 131072u32;
+pub const MSV1_0_RETURN_PASSWORD_EXPIRY: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 64;
+pub const MSV1_0_RETURN_PROFILE_PATH: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 512;
+pub const MSV1_0_RETURN_USER_PARAMETERS: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 8;
+pub const MSV1_0_S4U2SELF: u32 = 131072;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct MSV1_0_S4U_LOGON {
@@ -2325,20 +2424,20 @@ pub struct MSV1_0_S4U_LOGON {
     pub UserPrincipalName: LSA_UNICODE_STRING,
     pub DomainName: LSA_UNICODE_STRING,
 }
-pub const MSV1_0_S4U_LOGON_FLAG_CHECK_LOGONHOURS: u32 = 2u32;
-pub const MSV1_0_SHA_PASSWORD_LENGTH: u32 = 20u32;
-pub const MSV1_0_SUBAUTHENTICATION_DLL: u32 = 4278190080u32;
-pub const MSV1_0_SUBAUTHENTICATION_DLL_EX: u32 = 1048576u32;
-pub const MSV1_0_SUBAUTHENTICATION_DLL_IIS: u32 = 132u32;
-pub const MSV1_0_SUBAUTHENTICATION_DLL_RAS: u32 = 2u32;
-pub const MSV1_0_SUBAUTHENTICATION_DLL_SHIFT: u32 = 24u32;
-pub const MSV1_0_SUBAUTHENTICATION_FLAGS: u32 = 4278190080u32;
+pub const MSV1_0_S4U_LOGON_FLAG_CHECK_LOGONHOURS: u32 = 2;
+pub const MSV1_0_SHA_PASSWORD_LENGTH: u32 = 20;
+pub const MSV1_0_SUBAUTHENTICATION_DLL: u32 = 4278190080;
+pub const MSV1_0_SUBAUTHENTICATION_DLL_EX: u32 = 1048576;
+pub const MSV1_0_SUBAUTHENTICATION_DLL_IIS: u32 = 132;
+pub const MSV1_0_SUBAUTHENTICATION_DLL_RAS: u32 = 2;
+pub const MSV1_0_SUBAUTHENTICATION_DLL_SHIFT: u32 = 24;
+pub const MSV1_0_SUBAUTHENTICATION_FLAGS: u32 = 4278190080;
 pub const MSV1_0_SUBAUTHENTICATION_KEY: windows_sys::core::PCSTR = windows_sys::core::s!("SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0");
 pub const MSV1_0_SUBAUTHENTICATION_VALUE: windows_sys::core::PCSTR = windows_sys::core::s!("Auth");
-pub const MSV1_0_SUBAUTH_ACCOUNT_DISABLED: u32 = 1u32;
-pub const MSV1_0_SUBAUTH_ACCOUNT_EXPIRY: u32 = 16u32;
-pub const MSV1_0_SUBAUTH_ACCOUNT_TYPE: u32 = 64u32;
-pub const MSV1_0_SUBAUTH_LOCKOUT: u32 = 128u32;
+pub const MSV1_0_SUBAUTH_ACCOUNT_DISABLED: u32 = 1;
+pub const MSV1_0_SUBAUTH_ACCOUNT_EXPIRY: u32 = 16;
+pub const MSV1_0_SUBAUTH_ACCOUNT_TYPE: u32 = 64;
+pub const MSV1_0_SUBAUTH_LOCKOUT: u32 = 128;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MSV1_0_SUBAUTH_LOGON {
@@ -2357,9 +2456,9 @@ impl Default for MSV1_0_SUBAUTH_LOGON {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MSV1_0_SUBAUTH_LOGON_HOURS: u32 = 8u32;
-pub const MSV1_0_SUBAUTH_PASSWORD: u32 = 2u32;
-pub const MSV1_0_SUBAUTH_PASSWORD_EXPIRY: u32 = 32u32;
+pub const MSV1_0_SUBAUTH_LOGON_HOURS: u32 = 8;
+pub const MSV1_0_SUBAUTH_PASSWORD: u32 = 2;
+pub const MSV1_0_SUBAUTH_PASSWORD_EXPIRY: u32 = 32;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MSV1_0_SUBAUTH_REQUEST {
@@ -2385,7 +2484,7 @@ impl Default for MSV1_0_SUBAUTH_RESPONSE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MSV1_0_SUBAUTH_WORKSTATIONS: u32 = 4u32;
+pub const MSV1_0_SUBAUTH_WORKSTATIONS: u32 = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MSV1_0_SUPPLEMENTAL_CREDENTIAL {
@@ -2427,12 +2526,12 @@ impl Default for MSV1_0_SUPPLEMENTAL_CREDENTIAL_V3 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MSV1_0_TRY_GUEST_ACCOUNT_ONLY: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 256u32;
-pub const MSV1_0_TRY_SPECIFIED_DOMAIN_ONLY: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 1024u32;
-pub const MSV1_0_UPDATE_LOGON_STATISTICS: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 4u32;
-pub const MSV1_0_USER_SESSION_KEY_LENGTH: u32 = 16u32;
-pub const MSV1_0_USE_CLIENT_CHALLENGE: u32 = 128u32;
-pub const MSV1_0_USE_DOMAIN_FOR_ROUTING_ONLY: u32 = 32768u32;
+pub const MSV1_0_TRY_GUEST_ACCOUNT_ONLY: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 256;
+pub const MSV1_0_TRY_SPECIFIED_DOMAIN_ONLY: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 1024;
+pub const MSV1_0_UPDATE_LOGON_STATISTICS: MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = 4;
+pub const MSV1_0_USER_SESSION_KEY_LENGTH: u32 = 16;
+pub const MSV1_0_USE_CLIENT_CHALLENGE: u32 = 128;
+pub const MSV1_0_USE_DOMAIN_FOR_ROUTING_ONLY: u32 = 32768;
 #[repr(C)]
 #[cfg(feature = "Win32_System_PasswordManagement")]
 #[derive(Clone, Copy, Default)]
@@ -2442,74 +2541,75 @@ pub struct MSV1_0_VALIDATION_INFO {
     pub LogonServer: LSA_UNICODE_STRING,
     pub LogonDomainName: LSA_UNICODE_STRING,
     pub SessionKey: USER_SESSION_KEY,
-    pub Authoritative: bool,
+    pub Authoritative: u8,
     pub UserFlags: u32,
     pub WhichFields: u32,
     pub UserId: u32,
 }
-pub const MSV1_0_VALIDATION_KICKOFF_TIME: u32 = 2u32;
-pub const MSV1_0_VALIDATION_LOGOFF_TIME: u32 = 1u32;
-pub const MSV1_0_VALIDATION_LOGON_DOMAIN: u32 = 8u32;
-pub const MSV1_0_VALIDATION_LOGON_SERVER: u32 = 4u32;
-pub const MSV1_0_VALIDATION_SESSION_KEY: u32 = 16u32;
-pub const MSV1_0_VALIDATION_USER_FLAGS: u32 = 32u32;
-pub const MSV1_0_VALIDATION_USER_ID: u32 = 64u32;
+pub const MSV1_0_VALIDATION_KICKOFF_TIME: u32 = 2;
+pub const MSV1_0_VALIDATION_LOGOFF_TIME: u32 = 1;
+pub const MSV1_0_VALIDATION_LOGON_DOMAIN: u32 = 8;
+pub const MSV1_0_VALIDATION_LOGON_SERVER: u32 = 4;
+pub const MSV1_0_VALIDATION_SESSION_KEY: u32 = 16;
+pub const MSV1_0_VALIDATION_USER_FLAGS: u32 = 32;
+pub const MSV1_0_VALIDATION_USER_ID: u32 = 64;
 pub type MSV_SUBAUTH_LOGON_PARAMETER_CONTROL = u32;
 pub type MSV_SUB_AUTHENTICATION_FILTER = u32;
 pub type MSV_SUPPLEMENTAL_CREDENTIAL_FLAGS = u32;
-pub const MsV1_0CacheLogon: MSV1_0_PROTOCOL_MESSAGE_TYPE = 8i32;
-pub const MsV1_0CacheLookup: MSV1_0_PROTOCOL_MESSAGE_TYPE = 11i32;
-pub const MsV1_0CacheLookupEx: MSV1_0_PROTOCOL_MESSAGE_TYPE = 17i32;
-pub const MsV1_0ChangeCachedPassword: MSV1_0_PROTOCOL_MESSAGE_TYPE = 6i32;
-pub const MsV1_0ChangePassword: MSV1_0_PROTOCOL_MESSAGE_TYPE = 5i32;
-pub const MsV1_0ClearCachedCredentials: MSV1_0_PROTOCOL_MESSAGE_TYPE = 14i32;
-pub const MsV1_0ConfigLocalAliases: MSV1_0_PROTOCOL_MESSAGE_TYPE = 13i32;
-pub const MsV1_0DecryptDpapiMasterKey: MSV1_0_PROTOCOL_MESSAGE_TYPE = 20i32;
-pub const MsV1_0DeleteTbalSecrets: MSV1_0_PROTOCOL_MESSAGE_TYPE = 24i32;
-pub const MsV1_0DeriveCredential: MSV1_0_PROTOCOL_MESSAGE_TYPE = 10i32;
-pub const MsV1_0EnumerateUsers: MSV1_0_PROTOCOL_MESSAGE_TYPE = 2i32;
-pub const MsV1_0GenericPassthrough: MSV1_0_PROTOCOL_MESSAGE_TYPE = 7i32;
-pub const MsV1_0GetCredentialKey: MSV1_0_PROTOCOL_MESSAGE_TYPE = 18i32;
-pub const MsV1_0GetStrongCredentialKey: MSV1_0_PROTOCOL_MESSAGE_TYPE = 21i32;
-pub const MsV1_0GetUserInfo: MSV1_0_PROTOCOL_MESSAGE_TYPE = 3i32;
-pub const MsV1_0InteractiveLogon: MSV1_0_LOGON_SUBMIT_TYPE = 2i32;
-pub const MsV1_0InteractiveProfile: MSV1_0_PROFILE_BUFFER_TYPE = 2i32;
-pub const MsV1_0Lm20ChallengeRequest: MSV1_0_PROTOCOL_MESSAGE_TYPE = 0i32;
-pub const MsV1_0Lm20GetChallengeResponse: MSV1_0_PROTOCOL_MESSAGE_TYPE = 1i32;
-pub const MsV1_0Lm20Logon: MSV1_0_LOGON_SUBMIT_TYPE = 3i32;
-pub const MsV1_0Lm20LogonProfile: MSV1_0_PROFILE_BUFFER_TYPE = 3i32;
-pub const MsV1_0LookupToken: MSV1_0_PROTOCOL_MESSAGE_TYPE = 15i32;
-pub const MsV1_0LuidLogon: MSV1_0_LOGON_SUBMIT_TYPE = 84i32;
-pub const MsV1_0NetworkLogon: MSV1_0_LOGON_SUBMIT_TYPE = 4i32;
-pub const MsV1_0NoElevationLogon: MSV1_0_LOGON_SUBMIT_TYPE = 83i32;
-pub const MsV1_0ProvisionTbal: MSV1_0_PROTOCOL_MESSAGE_TYPE = 23i32;
-pub const MsV1_0ReLogonUsers: MSV1_0_PROTOCOL_MESSAGE_TYPE = 4i32;
-pub const MsV1_0S4ULogon: MSV1_0_LOGON_SUBMIT_TYPE = 12i32;
-pub const MsV1_0SetProcessOption: MSV1_0_PROTOCOL_MESSAGE_TYPE = 12i32;
-pub const MsV1_0SetThreadOption: MSV1_0_PROTOCOL_MESSAGE_TYPE = 19i32;
-pub const MsV1_0SmartCardProfile: MSV1_0_PROFILE_BUFFER_TYPE = 4i32;
-pub const MsV1_0SubAuth: MSV1_0_PROTOCOL_MESSAGE_TYPE = 9i32;
-pub const MsV1_0SubAuthLogon: MSV1_0_LOGON_SUBMIT_TYPE = 5i32;
-pub const MsV1_0TransferCred: MSV1_0_PROTOCOL_MESSAGE_TYPE = 22i32;
-pub const MsV1_0ValidateAuth: MSV1_0_PROTOCOL_MESSAGE_TYPE = 16i32;
-pub const MsV1_0VirtualLogon: MSV1_0_LOGON_SUBMIT_TYPE = 82i32;
-pub const MsV1_0WorkstationUnlockLogon: MSV1_0_LOGON_SUBMIT_TYPE = 7i32;
-pub const MsvAvChannelBindings: MSV1_0_AVID = 10i32;
-pub const MsvAvDnsComputerName: MSV1_0_AVID = 3i32;
-pub const MsvAvDnsDomainName: MSV1_0_AVID = 4i32;
-pub const MsvAvDnsTreeName: MSV1_0_AVID = 5i32;
-pub const MsvAvEOL: MSV1_0_AVID = 0i32;
-pub const MsvAvFlags: MSV1_0_AVID = 6i32;
-pub const MsvAvNbComputerName: MSV1_0_AVID = 1i32;
-pub const MsvAvNbDomainName: MSV1_0_AVID = 2i32;
-pub const MsvAvRestrictions: MSV1_0_AVID = 8i32;
-pub const MsvAvTargetName: MSV1_0_AVID = 9i32;
-pub const MsvAvTimestamp: MSV1_0_AVID = 7i32;
+pub const MsV1_0CacheLogon: MSV1_0_PROTOCOL_MESSAGE_TYPE = 8;
+pub const MsV1_0CacheLookup: MSV1_0_PROTOCOL_MESSAGE_TYPE = 11;
+pub const MsV1_0CacheLookupEx: MSV1_0_PROTOCOL_MESSAGE_TYPE = 17;
+pub const MsV1_0ChangeCachedPassword: MSV1_0_PROTOCOL_MESSAGE_TYPE = 6;
+pub const MsV1_0ChangePassword: MSV1_0_PROTOCOL_MESSAGE_TYPE = 5;
+pub const MsV1_0ClearCachedCredentials: MSV1_0_PROTOCOL_MESSAGE_TYPE = 14;
+pub const MsV1_0ConfigLocalAliases: MSV1_0_PROTOCOL_MESSAGE_TYPE = 13;
+pub const MsV1_0DecryptDpapiMasterKey: MSV1_0_PROTOCOL_MESSAGE_TYPE = 20;
+pub const MsV1_0DeleteTbalSecrets: MSV1_0_PROTOCOL_MESSAGE_TYPE = 24;
+pub const MsV1_0DeriveCredential: MSV1_0_PROTOCOL_MESSAGE_TYPE = 10;
+pub const MsV1_0EnumerateUsers: MSV1_0_PROTOCOL_MESSAGE_TYPE = 2;
+pub const MsV1_0GenericPassthrough: MSV1_0_PROTOCOL_MESSAGE_TYPE = 7;
+pub const MsV1_0GetCredentialKey: MSV1_0_PROTOCOL_MESSAGE_TYPE = 18;
+pub const MsV1_0GetStrongCredentialKey: MSV1_0_PROTOCOL_MESSAGE_TYPE = 21;
+pub const MsV1_0GetUserInfo: MSV1_0_PROTOCOL_MESSAGE_TYPE = 3;
+pub const MsV1_0InteractiveLogon: MSV1_0_LOGON_SUBMIT_TYPE = 2;
+pub const MsV1_0InteractiveProfile: MSV1_0_PROFILE_BUFFER_TYPE = 2;
+pub const MsV1_0Lm20ChallengeRequest: MSV1_0_PROTOCOL_MESSAGE_TYPE = 0;
+pub const MsV1_0Lm20GetChallengeResponse: MSV1_0_PROTOCOL_MESSAGE_TYPE = 1;
+pub const MsV1_0Lm20Logon: MSV1_0_LOGON_SUBMIT_TYPE = 3;
+pub const MsV1_0Lm20LogonProfile: MSV1_0_PROFILE_BUFFER_TYPE = 3;
+pub const MsV1_0LookupToken: MSV1_0_PROTOCOL_MESSAGE_TYPE = 15;
+pub const MsV1_0LuidLogon: MSV1_0_LOGON_SUBMIT_TYPE = 84;
+pub const MsV1_0NetworkLogon: MSV1_0_LOGON_SUBMIT_TYPE = 4;
+pub const MsV1_0NoElevationLogon: MSV1_0_LOGON_SUBMIT_TYPE = 83;
+pub const MsV1_0ProvisionTbal: MSV1_0_PROTOCOL_MESSAGE_TYPE = 23;
+pub const MsV1_0ReLogonUsers: MSV1_0_PROTOCOL_MESSAGE_TYPE = 4;
+pub const MsV1_0S4ULogon: MSV1_0_LOGON_SUBMIT_TYPE = 12;
+pub const MsV1_0SetProcessOption: MSV1_0_PROTOCOL_MESSAGE_TYPE = 12;
+pub const MsV1_0SetThreadOption: MSV1_0_PROTOCOL_MESSAGE_TYPE = 19;
+pub const MsV1_0SmartCardProfile: MSV1_0_PROFILE_BUFFER_TYPE = 4;
+pub const MsV1_0SubAuth: MSV1_0_PROTOCOL_MESSAGE_TYPE = 9;
+pub const MsV1_0SubAuthLogon: MSV1_0_LOGON_SUBMIT_TYPE = 5;
+pub const MsV1_0TransferCred: MSV1_0_PROTOCOL_MESSAGE_TYPE = 22;
+pub const MsV1_0ValidateAuth: MSV1_0_PROTOCOL_MESSAGE_TYPE = 16;
+pub const MsV1_0VirtualLogon: MSV1_0_LOGON_SUBMIT_TYPE = 82;
+pub const MsV1_0WorkstationUnlockLogon: MSV1_0_LOGON_SUBMIT_TYPE = 7;
+pub const MsvAvChannelBindings: MSV1_0_AVID = 10;
+pub const MsvAvDnsComputerName: MSV1_0_AVID = 3;
+pub const MsvAvDnsDomainName: MSV1_0_AVID = 4;
+pub const MsvAvDnsTreeName: MSV1_0_AVID = 5;
+pub const MsvAvEOL: MSV1_0_AVID = 0;
+pub const MsvAvFlags: MSV1_0_AVID = 6;
+pub const MsvAvNbComputerName: MSV1_0_AVID = 1;
+pub const MsvAvNbDomainName: MSV1_0_AVID = 2;
+pub const MsvAvRestrictions: MSV1_0_AVID = 8;
+pub const MsvAvTargetName: MSV1_0_AVID = 9;
+pub const MsvAvTimestamp: MSV1_0_AVID = 7;
 pub const NEGOSSP_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Negotiate");
 pub const NEGOSSP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("Negotiate");
 pub const NEGOSSP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Negotiate");
-pub const NEGOTIATE_ALLOW_NTLM: u32 = 268435456u32;
+pub const NEGOTIATE_ALLOW_NTLM: u32 = 268435456;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct NEGOTIATE_CALLER_NAME_REQUEST {
     pub MessageType: u32,
@@ -2526,9 +2626,9 @@ impl Default for NEGOTIATE_CALLER_NAME_RESPONSE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const NEGOTIATE_MAX_PREFIX: u32 = 32u32;
+pub const NEGOTIATE_MAX_PREFIX: u32 = 32;
 pub type NEGOTIATE_MESSAGES = i32;
-pub const NEGOTIATE_NEG_NTLM: u32 = 536870912u32;
+pub const NEGOTIATE_NEG_NTLM: u32 = 536870912;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct NEGOTIATE_PACKAGE_PREFIX {
@@ -2598,67 +2698,69 @@ pub struct NETLOGON_SERVICE_INFO {
     pub LmOwfPassword: super::super::super::System::PasswordManagement::LM_OWF_PASSWORD,
     pub NtOwfPassword: super::super::super::System::PasswordManagement::LM_OWF_PASSWORD,
 }
-pub const NGC_DATA_FLAG_IS_CLOUD_TRUST_CRED: u32 = 8u32;
-pub const NGC_DATA_FLAG_IS_SMARTCARD_DATA: u32 = 4u32;
-pub const NGC_DATA_FLAG_KERB_CERTIFICATE_LOGON_FLAG_CHECK_DUPLICATES: u32 = 1u32;
-pub const NGC_DATA_FLAG_KERB_CERTIFICATE_LOGON_FLAG_USE_CERTIFICATE_INFO: u32 = 2u32;
-pub const NOTIFIER_FLAG_NEW_THREAD: u32 = 1u32;
-pub const NOTIFIER_FLAG_ONE_SHOT: u32 = 2u32;
-pub const NOTIFIER_FLAG_SECONDS: u32 = 2147483648u32;
-pub const NOTIFIER_TYPE_HANDLE_WAIT: u32 = 2u32;
-pub const NOTIFIER_TYPE_IMMEDIATE: u32 = 16u32;
-pub const NOTIFIER_TYPE_INTERVAL: u32 = 1u32;
-pub const NOTIFIER_TYPE_NOTIFY_EVENT: u32 = 4u32;
-pub const NOTIFIER_TYPE_STATE_CHANGE: u32 = 3u32;
-pub const NOTIFY_CLASS_DOMAIN_CHANGE: u32 = 3u32;
-pub const NOTIFY_CLASS_PACKAGE_CHANGE: u32 = 1u32;
-pub const NOTIFY_CLASS_REGISTRY_CHANGE: u32 = 4u32;
-pub const NOTIFY_CLASS_ROLE_CHANGE: u32 = 2u32;
-pub const NO_LONG_NAMES: u32 = 2u32;
+pub const NGC_DATA_FLAG_IS_CLOUD_TRUST_CRED: u32 = 8;
+pub const NGC_DATA_FLAG_IS_SMARTCARD_DATA: u32 = 4;
+pub const NGC_DATA_FLAG_KERB_CERTIFICATE_LOGON_FLAG_CHECK_DUPLICATES: u32 = 1;
+pub const NGC_DATA_FLAG_KERB_CERTIFICATE_LOGON_FLAG_USE_CERTIFICATE_INFO: u32 = 2;
+pub const NOTIFIER_FLAG_NEW_THREAD: u32 = 1;
+pub const NOTIFIER_FLAG_ONE_SHOT: u32 = 2;
+pub const NOTIFIER_FLAG_SECONDS: u32 = 2147483648;
+pub const NOTIFIER_TYPE_HANDLE_WAIT: u32 = 2;
+pub const NOTIFIER_TYPE_IMMEDIATE: u32 = 16;
+pub const NOTIFIER_TYPE_INTERVAL: u32 = 1;
+pub const NOTIFIER_TYPE_NOTIFY_EVENT: u32 = 4;
+pub const NOTIFIER_TYPE_STATE_CHANGE: u32 = 3;
+pub const NOTIFY_CLASS_DOMAIN_CHANGE: u32 = 3;
+pub const NOTIFY_CLASS_PACKAGE_CHANGE: u32 = 1;
+pub const NOTIFY_CLASS_REGISTRY_CHANGE: u32 = 4;
+pub const NOTIFY_CLASS_ROLE_CHANGE: u32 = 2;
+pub const NO_LONG_NAMES: u32 = 2;
 pub const NTLMSP_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("NTLM");
 pub const NTLMSP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("NTLM");
-pub const NameCanonical: EXTENDED_NAME_FORMAT = 7i32;
-pub const NameCanonicalEx: EXTENDED_NAME_FORMAT = 9i32;
-pub const NameDisplay: EXTENDED_NAME_FORMAT = 3i32;
-pub const NameDnsDomain: EXTENDED_NAME_FORMAT = 12i32;
-pub const NameFullyQualifiedDN: EXTENDED_NAME_FORMAT = 1i32;
-pub const NameGivenName: EXTENDED_NAME_FORMAT = 13i32;
-pub const NameSamCompatible: EXTENDED_NAME_FORMAT = 2i32;
-pub const NameServicePrincipal: EXTENDED_NAME_FORMAT = 10i32;
-pub const NameSurname: EXTENDED_NAME_FORMAT = 14i32;
-pub const NameUniqueId: EXTENDED_NAME_FORMAT = 6i32;
-pub const NameUnknown: EXTENDED_NAME_FORMAT = 0i32;
-pub const NameUserPrincipal: EXTENDED_NAME_FORMAT = 8i32;
-pub const NegCallPackageMax: NEGOTIATE_MESSAGES = 4i32;
-pub const NegEnumPackagePrefixes: NEGOTIATE_MESSAGES = 0i32;
-pub const NegGetCallerName: NEGOTIATE_MESSAGES = 1i32;
-pub const NegMsgReserved1: NEGOTIATE_MESSAGES = 3i32;
-pub const NegTransferCredentials: NEGOTIATE_MESSAGES = 2i32;
-pub const NetlogonGenericInformation: NETLOGON_LOGON_INFO_CLASS = 4i32;
-pub const NetlogonInteractiveInformation: NETLOGON_LOGON_INFO_CLASS = 1i32;
-pub const NetlogonInteractiveTransitiveInformation: NETLOGON_LOGON_INFO_CLASS = 5i32;
-pub const NetlogonNetworkInformation: NETLOGON_LOGON_INFO_CLASS = 2i32;
-pub const NetlogonNetworkTransitiveInformation: NETLOGON_LOGON_INFO_CLASS = 6i32;
-pub const NetlogonServiceInformation: NETLOGON_LOGON_INFO_CLASS = 3i32;
-pub const NetlogonServiceTransitiveInformation: NETLOGON_LOGON_INFO_CLASS = 7i32;
+pub const NameCanonical: EXTENDED_NAME_FORMAT = 7;
+pub const NameCanonicalEx: EXTENDED_NAME_FORMAT = 9;
+pub const NameDisplay: EXTENDED_NAME_FORMAT = 3;
+pub const NameDnsDomain: EXTENDED_NAME_FORMAT = 12;
+pub const NameFullyQualifiedDN: EXTENDED_NAME_FORMAT = 1;
+pub const NameGivenName: EXTENDED_NAME_FORMAT = 13;
+pub const NameSamCompatible: EXTENDED_NAME_FORMAT = 2;
+pub const NameServicePrincipal: EXTENDED_NAME_FORMAT = 10;
+pub const NameSurname: EXTENDED_NAME_FORMAT = 14;
+pub const NameUniqueId: EXTENDED_NAME_FORMAT = 6;
+pub const NameUnknown: EXTENDED_NAME_FORMAT = 0;
+pub const NameUserPrincipal: EXTENDED_NAME_FORMAT = 8;
+pub const NegCallPackageMax: NEGOTIATE_MESSAGES = 4;
+pub const NegEnumPackagePrefixes: NEGOTIATE_MESSAGES = 0;
+pub const NegGetCallerName: NEGOTIATE_MESSAGES = 1;
+pub const NegMsgReserved1: NEGOTIATE_MESSAGES = 3;
+pub const NegTransferCredentials: NEGOTIATE_MESSAGES = 2;
+pub const NetlogonGenericInformation: NETLOGON_LOGON_INFO_CLASS = 4;
+pub const NetlogonInteractiveInformation: NETLOGON_LOGON_INFO_CLASS = 1;
+pub const NetlogonInteractiveTransitiveInformation: NETLOGON_LOGON_INFO_CLASS = 5;
+pub const NetlogonNetworkInformation: NETLOGON_LOGON_INFO_CLASS = 2;
+pub const NetlogonNetworkTransitiveInformation: NETLOGON_LOGON_INFO_CLASS = 6;
+pub const NetlogonServiceInformation: NETLOGON_LOGON_INFO_CLASS = 3;
+pub const NetlogonServiceTransitiveInformation: NETLOGON_LOGON_INFO_CLASS = 7;
 pub const PCT1SP_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft PCT 1.0");
 pub const PCT1SP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("Microsoft PCT 1.0");
 pub const PCT1SP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft PCT 1.0");
-pub const PER_USER_AUDIT_FAILURE_EXCLUDE: u32 = 8u32;
-pub const PER_USER_AUDIT_FAILURE_INCLUDE: u32 = 4u32;
-pub const PER_USER_AUDIT_NONE: u32 = 16u32;
-pub const PER_USER_AUDIT_SUCCESS_EXCLUDE: u32 = 2u32;
-pub const PER_USER_AUDIT_SUCCESS_INCLUDE: u32 = 1u32;
-pub const PER_USER_POLICY_UNCHANGED: u32 = 0u32;
+pub const PER_USER_AUDIT_FAILURE_EXCLUDE: u32 = 8;
+pub const PER_USER_AUDIT_FAILURE_INCLUDE: u32 = 4;
+pub const PER_USER_AUDIT_NONE: u32 = 16;
+pub const PER_USER_AUDIT_SUCCESS_EXCLUDE: u32 = 2;
+pub const PER_USER_AUDIT_SUCCESS_INCLUDE: u32 = 1;
+pub const PER_USER_POLICY_UNCHANGED: u32 = 0;
 pub type PKSEC_CREATE_CONTEXT_LIST = Option<unsafe extern "system" fn(r#type: KSEC_CONTEXT_TYPE) -> *mut core::ffi::c_void>;
 #[cfg(feature = "Win32_System_Kernel")]
 pub type PKSEC_DEREFERENCE_LIST_ENTRY = Option<unsafe extern "system" fn(entry: *const KSEC_LIST_ENTRY, delete: *mut u8)>;
 #[cfg(feature = "Win32_System_Kernel")]
 pub type PKSEC_INSERT_LIST_ENTRY = Option<unsafe extern "system" fn(list: *const core::ffi::c_void, entry: *const KSEC_LIST_ENTRY)>;
 pub type PKSEC_LOCATE_PKG_BY_ID = Option<unsafe extern "system" fn(packageid: u32) -> *mut core::ffi::c_void>;
-#[cfg(feature = "Win32_System_Kernel")]
-pub type PKSEC_REFERENCE_LIST_ENTRY = Option<unsafe extern "system" fn(entry: *const KSEC_LIST_ENTRY, signature: u32, removenoref: bool) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
+pub type PKSEC_REFERENCE_LIST_ENTRY = Option<unsafe extern "system" fn(entry: *const KSEC_LIST_ENTRY, signature: u32, removenoref: u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PKSEC_SERIALIZE_SCHANNEL_AUTH_DATA = Option<unsafe extern "system" fn(pvauthdata: *const core::ffi::c_void, size: *mut u32, serializeddata: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PKSEC_SERIALIZE_WINNT_AUTH_DATA = Option<unsafe extern "system" fn(pvauthdata: *const core::ffi::c_void, size: *mut u32, serializeddata: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2694,19 +2796,29 @@ pub type PKU2U_LOGON_SUBMIT_TYPE = i32;
 pub const PKU2U_PACKAGE_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("pku2u");
 pub const PKU2U_PACKAGE_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("pku2u");
 pub const PKU2U_PACKAGE_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("pku2u");
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_ADD_CREDENTIAL = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, authenticationpackage: u32, primarykeyvalue: *const LSA_STRING, credentials: *const LSA_STRING) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_ALLOCATE_CLIENT_BUFFER = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, lengthrequired: u32, clientbaseaddress: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
 pub type PLSA_ALLOCATE_LSA_HEAP = Option<unsafe extern "system" fn(length: u32) -> *mut core::ffi::c_void>;
 pub type PLSA_ALLOCATE_PRIVATE_HEAP = Option<unsafe extern "system" fn(length: usize) -> *mut core::ffi::c_void>;
 pub type PLSA_ALLOCATE_SHARED_MEMORY = Option<unsafe extern "system" fn(sharedmem: *const core::ffi::c_void, size: u32) -> *mut core::ffi::c_void>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_CALL_PACKAGE = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, protocolsubmitbuffer: *const core::ffi::c_void, clientbufferbase: *const core::ffi::c_void, submitbufferlength: u32, protocolreturnbuffer: *mut *mut core::ffi::c_void, returnbufferlength: *mut u32, protocolstatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_CALL_PACKAGE_PASSTHROUGH = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, protocolsubmitbuffer: *const core::ffi::c_void, clientbufferbase: *const core::ffi::c_void, submitbufferlength: u32, protocolreturnbuffer: *mut *mut core::ffi::c_void, returnbufferlength: *mut u32, protocolstatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_INITIALIZE_PACKAGE = Option<unsafe extern "system" fn(authenticationpackageid: u32, lsadispatchtable: *const LSA_DISPATCH_TABLE, database: *const LSA_STRING, confidentiality: *const LSA_STRING, authenticationpackagename: *mut *mut LSA_STRING) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_LOGON_TERMINATED = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_LOGON_USER = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, logontype: SECURITY_LOGON_TYPE, authenticationinformation: *const core::ffi::c_void, clientauthenticationbase: *const core::ffi::c_void, authenticationinformationlength: u32, profilebuffer: *mut *mut core::ffi::c_void, profilebufferlength: *mut u32, logonid: *mut super::super::super::Foundation::LUID, substatus: *mut i32, tokeninformationtype: *mut LSA_TOKEN_INFORMATION_TYPE, tokeninformation: *mut *mut core::ffi::c_void, accountname: *mut *mut LSA_UNICODE_STRING, authenticatingauthority: *mut *mut LSA_UNICODE_STRING) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_LOGON_USER_EX = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, logontype: SECURITY_LOGON_TYPE, authenticationinformation: *const core::ffi::c_void, clientauthenticationbase: *const core::ffi::c_void, authenticationinformationlength: u32, profilebuffer: *mut *mut core::ffi::c_void, profilebufferlength: *mut u32, logonid: *mut super::super::super::Foundation::LUID, substatus: *mut i32, tokeninformationtype: *mut LSA_TOKEN_INFORMATION_TYPE, tokeninformation: *mut *mut core::ffi::c_void, accountname: *mut *mut LSA_UNICODE_STRING, authenticatingauthority: *mut *mut LSA_UNICODE_STRING, machinename: *mut *mut LSA_UNICODE_STRING) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_LOGON_USER_EX2 =
     Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, logontype: SECURITY_LOGON_TYPE, protocolsubmitbuffer: *const core::ffi::c_void, clientbufferbase: *const core::ffi::c_void, submitbuffersize: u32, profilebuffer: *mut *mut core::ffi::c_void, profilebuffersize: *mut u32, logonid: *mut super::super::super::Foundation::LUID, substatus: *mut i32, tokeninformationtype: *mut LSA_TOKEN_INFORMATION_TYPE, tokeninformation: *mut *mut core::ffi::c_void, accountname: *mut *mut LSA_UNICODE_STRING, authenticatingauthority: *mut *mut LSA_UNICODE_STRING, machinename: *mut *mut LSA_UNICODE_STRING, primarycredentials: *mut SECPKG_PRIMARY_CRED, supplementalcredentials: *mut *mut SECPKG_SUPPLEMENTAL_CRED_ARRAY) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_LOGON_USER_EX3 = Option<
     unsafe extern "system" fn(
         clientrequest: *const *const core::ffi::c_void,
@@ -2728,6 +2840,7 @@ pub type PLSA_AP_LOGON_USER_EX3 = Option<
         supplementalcredentials: *mut *mut SECPKG_SUPPLEMENTAL_CRED_ARRAY,
     ) -> super::super::super::Foundation::NTSTATUS,
 >;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_POST_LOGON_USER_SURROGATE = Option<
     unsafe extern "system" fn(
         clientrequest: *const *const core::ffi::c_void,
@@ -2750,66 +2863,115 @@ pub type PLSA_AP_POST_LOGON_USER_SURROGATE = Option<
         supplementalcredentials: *const SECPKG_SUPPLEMENTAL_CRED_ARRAY,
     ) -> super::super::super::Foundation::NTSTATUS,
 >;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AP_PRE_LOGON_USER_SURROGATE = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, logontype: SECURITY_LOGON_TYPE, protocolsubmitbuffer: *const core::ffi::c_void, clientbufferbase: *const core::ffi::c_void, submitbuffersize: u32, surrogatelogon: *mut SECPKG_SURROGATE_LOGON, substatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
-pub type PLSA_AUDIT_ACCOUNT_LOGON = Option<unsafe extern "system" fn(auditid: u32, success: bool, source: *const LSA_UNICODE_STRING, clientname: *const LSA_UNICODE_STRING, mappedname: *const LSA_UNICODE_STRING, status: super::super::super::Foundation::NTSTATUS) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PLSA_AUDIT_ACCOUNT_LOGON = Option<unsafe extern "system" fn(auditid: u32, success: u8, source: *const LSA_UNICODE_STRING, clientname: *const LSA_UNICODE_STRING, mappedname: *const LSA_UNICODE_STRING, status: super::super::super::Foundation::NTSTATUS) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AUDIT_LOGON = Option<unsafe extern "system" fn(status: super::super::super::Foundation::NTSTATUS, substatus: super::super::super::Foundation::NTSTATUS, accountname: *const LSA_UNICODE_STRING, authenticatingauthority: *const LSA_UNICODE_STRING, workstationname: *const LSA_UNICODE_STRING, usersid: super::super::PSID, logontype: SECURITY_LOGON_TYPE, tokensource: *const super::super::TOKEN_SOURCE, logonid: *const super::super::super::Foundation::LUID)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_AUDIT_LOGON_EX = Option<unsafe extern "system" fn(status: super::super::super::Foundation::NTSTATUS, substatus: super::super::super::Foundation::NTSTATUS, accountname: *const LSA_UNICODE_STRING, authenticatingauthority: *const LSA_UNICODE_STRING, workstationname: *const LSA_UNICODE_STRING, usersid: super::super::PSID, logontype: SECURITY_LOGON_TYPE, impersonationlevel: super::super::SECURITY_IMPERSONATION_LEVEL, tokensource: *const super::super::TOKEN_SOURCE, logonid: *const super::super::super::Foundation::LUID)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CALLBACK_FUNCTION = Option<unsafe extern "system" fn(argument1: usize, argument2: usize, inputbuffer: *mut SecBuffer, outputbuffer: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CALL_PACKAGE = Option<unsafe extern "system" fn(authenticationpackage: *const LSA_UNICODE_STRING, protocolsubmitbuffer: *const core::ffi::c_void, submitbufferlength: u32, protocolreturnbuffer: *mut *mut core::ffi::c_void, returnbufferlength: *mut u32, protocolstatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CALL_PACKAGEEX = Option<unsafe extern "system" fn(authenticationpackage: *const LSA_UNICODE_STRING, clientbufferbase: *const core::ffi::c_void, protocolsubmitbuffer: *const core::ffi::c_void, submitbufferlength: u32, protocolreturnbuffer: *mut *mut core::ffi::c_void, returnbufferlength: *mut u32, protocolstatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CALL_PACKAGE_PASSTHROUGH = Option<unsafe extern "system" fn(authenticationpackage: *const LSA_UNICODE_STRING, clientbufferbase: *const core::ffi::c_void, protocolsubmitbuffer: *const core::ffi::c_void, submitbufferlength: u32, protocolreturnbuffer: *mut *mut core::ffi::c_void, returnbufferlength: *mut u32, protocolstatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CANCEL_NOTIFICATION = Option<unsafe extern "system" fn(notifyhandle: super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS>;
-pub type PLSA_CHECK_PROTECTED_USER_BY_TOKEN = Option<unsafe extern "system" fn(usertoken: super::super::super::Foundation::HANDLE, protecteduser: *mut bool) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PLSA_CHECK_PROTECTED_USER_BY_TOKEN = Option<unsafe extern "system" fn(usertoken: super::super::super::Foundation::HANDLE, protecteduser: *mut u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CLIENT_CALLBACK = Option<unsafe extern "system" fn(callback: windows_sys::core::PCSTR, argument1: usize, argument2: usize, input: *const SecBuffer, output: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CLOSE_SAM_USER = Option<unsafe extern "system" fn(userhandle: *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CONVERT_AUTH_DATA_TO_TOKEN = Option<unsafe extern "system" fn(userauthdata: *const core::ffi::c_void, userauthdatasize: u32, impersonationlevel: super::super::SECURITY_IMPERSONATION_LEVEL, tokensource: *const super::super::TOKEN_SOURCE, logontype: SECURITY_LOGON_TYPE, authorityname: *const LSA_UNICODE_STRING, token: *mut super::super::super::Foundation::HANDLE, logonid: *mut super::super::super::Foundation::LUID, accountname: *mut LSA_UNICODE_STRING, substatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_COPY_FROM_CLIENT_BUFFER = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, length: u32, buffertocopy: *mut core::ffi::c_void, clientbaseaddress: *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_COPY_TO_CLIENT_BUFFER = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, length: u32, clientbaseaddress: *mut core::ffi::c_void, buffertocopy: *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
-pub type PLSA_CRACK_SINGLE_NAME = Option<unsafe extern "system" fn(formatoffered: u32, performatgc: bool, nameinput: *const LSA_UNICODE_STRING, prefix: *const LSA_UNICODE_STRING, requestedformat: u32, crackedname: *mut LSA_UNICODE_STRING, dnsdomainname: *mut LSA_UNICODE_STRING, substatus: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PLSA_CRACK_SINGLE_NAME = Option<unsafe extern "system" fn(formatoffered: u32, performatgc: u8, nameinput: *const LSA_UNICODE_STRING, prefix: *const LSA_UNICODE_STRING, requestedformat: u32, crackedname: *mut LSA_UNICODE_STRING, dnsdomainname: *mut LSA_UNICODE_STRING, substatus: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CREATE_LOGON_SESSION = Option<unsafe extern "system" fn(logonid: *mut super::super::super::Foundation::LUID) -> super::super::super::Foundation::NTSTATUS>;
 pub type PLSA_CREATE_SHARED_MEMORY = Option<unsafe extern "system" fn(maxsize: u32, initialsize: u32) -> *mut core::ffi::c_void>;
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 pub type PLSA_CREATE_THREAD = Option<unsafe extern "system" fn(securityattributes: *const super::super::SECURITY_ATTRIBUTES, stacksize: u32, startfunction: super::super::super::System::Threading::LPTHREAD_START_ROUTINE, threadparameter: *const core::ffi::c_void, creationflags: u32, threadid: *mut u32) -> super::super::super::Foundation::HANDLE>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CREATE_TOKEN = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, tokensource: *const super::super::TOKEN_SOURCE, logontype: SECURITY_LOGON_TYPE, impersonationlevel: super::super::SECURITY_IMPERSONATION_LEVEL, tokeninformationtype: LSA_TOKEN_INFORMATION_TYPE, tokeninformation: *const core::ffi::c_void, tokengroups: *const super::super::TOKEN_GROUPS, accountname: *const LSA_UNICODE_STRING, authorityname: *const LSA_UNICODE_STRING, workstation: *const LSA_UNICODE_STRING, profilepath: *const LSA_UNICODE_STRING, token: *mut super::super::super::Foundation::HANDLE, substatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_CREATE_TOKEN_EX = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, tokensource: *const super::super::TOKEN_SOURCE, logontype: SECURITY_LOGON_TYPE, impersonationlevel: super::super::SECURITY_IMPERSONATION_LEVEL, tokeninformationtype: LSA_TOKEN_INFORMATION_TYPE, tokeninformation: *const core::ffi::c_void, tokengroups: *const super::super::TOKEN_GROUPS, workstation: *const LSA_UNICODE_STRING, profilepath: *const LSA_UNICODE_STRING, sessioninformation: *const core::ffi::c_void, sessioninformationtype: SECPKG_SESSIONINFO_TYPE, token: *mut super::super::super::Foundation::HANDLE, substatus: *mut i32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_DELETE_CREDENTIAL = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, authenticationpackage: u32, primarykeyvalue: *const LSA_STRING) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_DELETE_LOGON_SESSION = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID) -> super::super::super::Foundation::NTSTATUS>;
-pub type PLSA_DELETE_SHARED_MEMORY = Option<unsafe extern "system" fn(sharedmem: *const core::ffi::c_void) -> bool>;
+pub type PLSA_DELETE_SHARED_MEMORY = Option<unsafe extern "system" fn(sharedmem: *const core::ffi::c_void) -> u8>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_DUPLICATE_HANDLE = Option<unsafe extern "system" fn(sourcehandle: super::super::super::Foundation::HANDLE, destionationhandle: *mut super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_EXPAND_AUTH_DATA_FOR_DOMAIN = Option<unsafe extern "system" fn(userauthdata: *const u8, userauthdatasize: u32, reserved: *const core::ffi::c_void, expandedauthdata: *mut *mut u8, expandedauthdatasize: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_FREE_CLIENT_BUFFER = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, clientbaseaddress: *const core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
 pub type PLSA_FREE_LSA_HEAP = Option<unsafe extern "system" fn(base: *const core::ffi::c_void)>;
 pub type PLSA_FREE_PRIVATE_HEAP = Option<unsafe extern "system" fn(base: *const core::ffi::c_void)>;
 pub type PLSA_FREE_SHARED_MEMORY = Option<unsafe extern "system" fn(sharedmem: *const core::ffi::c_void, memory: *mut core::ffi::c_void)>;
-pub type PLSA_GET_APP_MODE_INFO = Option<unsafe extern "system" fn(userfunction: *mut u32, argument1: *mut usize, argument2: *mut usize, userdata: *mut SecBuffer, returntolsa: *mut bool) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PLSA_GET_APP_MODE_INFO = Option<unsafe extern "system" fn(userfunction: *mut u32, argument1: *mut usize, argument2: *mut usize, userdata: *mut SecBuffer, returntolsa: *mut u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_GET_AUTH_DATA_FOR_USER = Option<unsafe extern "system" fn(name: *const SECURITY_STRING, nametype: SECPKG_NAME_TYPE, prefix: *const SECURITY_STRING, userauthdata: *mut *mut u8, userauthdatasize: *mut u32, userflatname: *mut LSA_UNICODE_STRING) -> super::super::super::Foundation::NTSTATUS>;
-pub type PLSA_GET_CALL_INFO = Option<unsafe extern "system" fn(info: *mut SECPKG_CALL_INFO) -> bool>;
+pub type PLSA_GET_CALL_INFO = Option<unsafe extern "system" fn(info: *mut SECPKG_CALL_INFO) -> u8>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_GET_CLIENT_INFO = Option<unsafe extern "system" fn(clientinfo: *mut SECPKG_CLIENT_INFO) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_GET_CLIENT_INFO_EX = Option<unsafe extern "system" fn(clientinfo: *mut SECPKG_CLIENT_INFO_EX, structsize: u32) -> super::super::super::Foundation::NTSTATUS>;
-pub type PLSA_GET_CREDENTIALS = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, authenticationpackage: u32, querycontext: *mut u32, retrieveallcredentials: bool, primarykeyvalue: *const LSA_STRING, primarykeylength: *mut u32, credentials: *const LSA_STRING) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PLSA_GET_CREDENTIALS = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, authenticationpackage: u32, querycontext: *mut u32, retrieveallcredentials: u8, primarykeyvalue: *const LSA_STRING, primarykeylength: *mut u32, credentials: *const LSA_STRING) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_GET_EXTENDED_CALL_FLAGS = Option<unsafe extern "system" fn(flags: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_GET_SERVICE_ACCOUNT_PASSWORD = Option<unsafe extern "system" fn(accountname: *const LSA_UNICODE_STRING, domainname: *const LSA_UNICODE_STRING, credfetch: CRED_FETCH, filetimeexpiry: *mut super::super::super::Foundation::FILETIME, currentpassword: *mut LSA_UNICODE_STRING, previouspassword: *mut LSA_UNICODE_STRING, filetimecurrpwdvalidforoutbound: *mut super::super::super::Foundation::FILETIME) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_GET_USER_AUTH_DATA = Option<unsafe extern "system" fn(userhandle: *const core::ffi::c_void, userauthdata: *mut *mut u8, userauthdatasize: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_GET_USER_CREDENTIALS = Option<unsafe extern "system" fn(userhandle: *const core::ffi::c_void, primarycreds: *mut *mut core::ffi::c_void, primarycredssize: *mut u32, supplementalcreds: *mut *mut core::ffi::c_void, supplementalcredssize: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_IMPERSONATE_CLIENT = Option<unsafe extern "system" fn() -> super::super::super::Foundation::NTSTATUS>;
 pub type PLSA_LOCATE_PKG_BY_ID = Option<unsafe extern "system" fn(packgeid: u32) -> *mut core::ffi::c_void>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_MAP_BUFFER = Option<unsafe extern "system" fn(inputbuffer: *const SecBuffer, outputbuffer: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
-pub type PLSA_OPEN_SAM_USER = Option<unsafe extern "system" fn(name: *const SECURITY_STRING, nametype: SECPKG_NAME_TYPE, prefix: *const SECURITY_STRING, allowguest: bool, reserved: u32, userhandle: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PLSA_OPEN_SAM_USER = Option<unsafe extern "system" fn(name: *const SECURITY_STRING, nametype: SECPKG_NAME_TYPE, prefix: *const SECURITY_STRING, allowguest: u8, reserved: u32, userhandle: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_OPEN_TOKEN_BY_LOGON_ID = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, rettokenhandle: *mut super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS>;
 pub type PLSA_PROTECT_MEMORY = Option<unsafe extern "system" fn(buffer: *mut core::ffi::c_void, buffersize: u32)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_QUERY_CLIENT_REQUEST = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, querytype: u32, replybuffer: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_REDIRECTED_LOGON_CALLBACK = Option<unsafe extern "system" fn(redirectedlogonhandle: super::super::super::Foundation::HANDLE, buffer: *mut core::ffi::c_void, bufferlength: u32, returnbuffer: *mut *mut core::ffi::c_void, returnbufferlength: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_REDIRECTED_LOGON_CLEANUP_CALLBACK = Option<unsafe extern "system" fn(redirectedlogonhandle: super::super::super::Foundation::HANDLE)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_REDIRECTED_LOGON_GET_LOGON_CREDS = Option<unsafe extern "system" fn(redirectedlogonhandle: super::super::super::Foundation::HANDLE, logonbuffer: *mut *mut u8, logonbufferlength: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_REDIRECTED_LOGON_GET_SID = Option<unsafe extern "system" fn(redirectedlogonhandle: super::super::super::Foundation::HANDLE, sid: *mut super::super::PSID) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_REDIRECTED_LOGON_GET_SUPP_CREDS = Option<unsafe extern "system" fn(redirectedlogonhandle: super::super::super::Foundation::HANDLE, supplementalcredentials: *mut *mut SECPKG_SUPPLEMENTAL_CRED_ARRAY) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_REDIRECTED_LOGON_INIT = Option<unsafe extern "system" fn(redirectedlogonhandle: super::super::super::Foundation::HANDLE, packagename: *const LSA_UNICODE_STRING, sessionid: u32, logonid: *const super::super::super::Foundation::LUID) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_REGISTER_CALLBACK = Option<unsafe extern "system" fn(callbackid: u32, callback: PLSA_CALLBACK_FUNCTION) -> super::super::super::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_System_Threading")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Threading"))]
 pub type PLSA_REGISTER_NOTIFICATION = Option<unsafe extern "system" fn(startfunction: super::super::super::System::Threading::LPTHREAD_START_ROUTINE, parameter: *const core::ffi::c_void, notificationtype: u32, notificationclass: u32, notificationflags: u32, intervalminutes: u32, waitevent: super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::HANDLE>;
-pub type PLSA_SAVE_SUPPLEMENTAL_CREDENTIALS = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, supplementalcredsize: u32, supplementalcreds: *const core::ffi::c_void, synchronous: bool) -> super::super::super::Foundation::NTSTATUS>;
-pub type PLSA_SET_APP_MODE_INFO = Option<unsafe extern "system" fn(userfunction: u32, argument1: usize, argument2: usize, userdata: *const SecBuffer, returntolsa: bool) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PLSA_SAVE_SUPPLEMENTAL_CREDENTIALS = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, supplementalcredsize: u32, supplementalcreds: *const core::ffi::c_void, synchronous: u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PLSA_SET_APP_MODE_INFO = Option<unsafe extern "system" fn(userfunction: u32, argument1: usize, argument2: usize, userdata: *const SecBuffer, returntolsa: u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_UNLOAD_PACKAGE = Option<unsafe extern "system" fn() -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PLSA_UPDATE_PRIMARY_CREDENTIALS = Option<unsafe extern "system" fn(primarycredentials: *const SECPKG_PRIMARY_CRED, credentials: *const SECPKG_SUPPLEMENTAL_CRED_ARRAY) -> super::super::super::Foundation::NTSTATUS>;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2836,7 +2998,7 @@ impl Default for POLICY_AUDIT_CATEGORIES_INFO {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct POLICY_AUDIT_EVENTS_INFO {
-    pub AuditingMode: bool,
+    pub AuditingMode: u8,
     pub EventAuditingOptions: *mut u32,
     pub MaximumAuditEventCount: u32,
 }
@@ -2845,30 +3007,30 @@ impl Default for POLICY_AUDIT_EVENTS_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const POLICY_AUDIT_EVENT_FAILURE: i32 = 2i32;
-pub const POLICY_AUDIT_EVENT_NONE: i32 = 4i32;
-pub const POLICY_AUDIT_EVENT_SUCCESS: i32 = 1i32;
+pub const POLICY_AUDIT_EVENT_FAILURE: i32 = 2;
+pub const POLICY_AUDIT_EVENT_NONE: i32 = 4;
+pub const POLICY_AUDIT_EVENT_SUCCESS: i32 = 1;
 pub type POLICY_AUDIT_EVENT_TYPE = i32;
-pub const POLICY_AUDIT_EVENT_UNCHANGED: i32 = 0i32;
+pub const POLICY_AUDIT_EVENT_UNCHANGED: i32 = 0;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct POLICY_AUDIT_FULL_QUERY_INFO {
-    pub ShutDownOnFull: bool,
-    pub LogIsFull: bool,
+    pub ShutDownOnFull: u8,
+    pub LogIsFull: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct POLICY_AUDIT_FULL_SET_INFO {
-    pub ShutDownOnFull: bool,
+    pub ShutDownOnFull: u8,
 }
-pub const POLICY_AUDIT_LOG_ADMIN: i32 = 512i32;
+pub const POLICY_AUDIT_LOG_ADMIN: i32 = 512;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct POLICY_AUDIT_LOG_INFO {
     pub AuditLogPercentFull: u32,
     pub MaximumLogSize: u32,
     pub AuditRetentionPeriod: i64,
-    pub AuditLogFullShutdownInProgress: bool,
+    pub AuditLogFullShutdownInProgress: u8,
     pub TimeToShutdown: i64,
     pub NextAuditRecordId: u32,
 }
@@ -2894,9 +3056,9 @@ impl Default for POLICY_AUDIT_SUBCATEGORIES_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const POLICY_CREATE_ACCOUNT: i32 = 16i32;
-pub const POLICY_CREATE_PRIVILEGE: i32 = 64i32;
-pub const POLICY_CREATE_SECRET: i32 = 32i32;
+pub const POLICY_CREATE_ACCOUNT: i32 = 16;
+pub const POLICY_CREATE_PRIVILEGE: i32 = 64;
+pub const POLICY_CREATE_SECRET: i32 = 32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct POLICY_DEFAULT_QUOTA_INFO {
@@ -2938,10 +3100,10 @@ pub struct POLICY_DOMAIN_KERBEROS_TICKET_INFO {
     pub MaxClockSkew: i64,
     pub Reserved: i64,
 }
-pub const POLICY_GET_PRIVATE_INFORMATION: i32 = 4i32;
+pub const POLICY_GET_PRIVATE_INFORMATION: i32 = 4;
 pub type POLICY_INFORMATION_CLASS = i32;
-pub const POLICY_KERBEROS_VALIDATE_CLIENT: u32 = 128u32;
-pub const POLICY_LOOKUP_NAMES: i32 = 2048i32;
+pub const POLICY_KERBEROS_VALIDATE_CLIENT: u32 = 128;
+pub const POLICY_LOOKUP_NAMES: i32 = 2048;
 pub type POLICY_LSA_SERVER_ROLE = i32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -2977,7 +3139,7 @@ pub struct POLICY_MODIFICATION_INFO {
     pub ModifiedId: i64,
     pub DatabaseCreationTime: i64,
 }
-pub const POLICY_NOTIFICATION: i32 = 4096i32;
+pub const POLICY_NOTIFICATION: i32 = 4096;
 pub type POLICY_NOTIFICATION_INFORMATION_CLASS = i32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -2995,58 +3157,61 @@ impl Default for POLICY_PRIMARY_DOMAIN_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const POLICY_QOS_ALLOW_LOCAL_ROOT_CERT_STORE: u32 = 32u32;
-pub const POLICY_QOS_DHCP_SERVER_ALLOWED: u32 = 128u32;
-pub const POLICY_QOS_INBOUND_CONFIDENTIALITY: u32 = 16u32;
-pub const POLICY_QOS_INBOUND_INTEGRITY: u32 = 8u32;
-pub const POLICY_QOS_OUTBOUND_CONFIDENTIALITY: u32 = 4u32;
-pub const POLICY_QOS_OUTBOUND_INTEGRITY: u32 = 2u32;
-pub const POLICY_QOS_RAS_SERVER_ALLOWED: u32 = 64u32;
-pub const POLICY_QOS_SCHANNEL_REQUIRED: u32 = 1u32;
+pub const POLICY_QOS_ALLOW_LOCAL_ROOT_CERT_STORE: u32 = 32;
+pub const POLICY_QOS_DHCP_SERVER_ALLOWED: u32 = 128;
+pub const POLICY_QOS_INBOUND_CONFIDENTIALITY: u32 = 16;
+pub const POLICY_QOS_INBOUND_INTEGRITY: u32 = 8;
+pub const POLICY_QOS_OUTBOUND_CONFIDENTIALITY: u32 = 4;
+pub const POLICY_QOS_OUTBOUND_INTEGRITY: u32 = 2;
+pub const POLICY_QOS_RAS_SERVER_ALLOWED: u32 = 64;
+pub const POLICY_QOS_SCHANNEL_REQUIRED: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct POLICY_REPLICA_SOURCE_INFO {
     pub ReplicaSource: LSA_UNICODE_STRING,
     pub ReplicaAccountName: LSA_UNICODE_STRING,
 }
-pub const POLICY_SERVER_ADMIN: i32 = 1024i32;
-pub const POLICY_SET_AUDIT_REQUIREMENTS: i32 = 256i32;
-pub const POLICY_SET_DEFAULT_QUOTA_LIMITS: i32 = 128i32;
-pub const POLICY_TRUST_ADMIN: i32 = 8i32;
-pub const POLICY_VIEW_AUDIT_INFORMATION: i32 = 2i32;
-pub const POLICY_VIEW_LOCAL_INFORMATION: i32 = 1i32;
-pub const PRIMARY_CRED_ARSO_LOGON: u32 = 2097152u32;
-pub const PRIMARY_CRED_AUTH_ID: u32 = 512u32;
-pub const PRIMARY_CRED_CACHED_INTERACTIVE_LOGON: u32 = 262144u32;
-pub const PRIMARY_CRED_CACHED_LOGON: u32 = 8u32;
-pub const PRIMARY_CRED_CLEAR_PASSWORD: u32 = 1u32;
-pub const PRIMARY_CRED_DO_NOT_SPLIT: u32 = 1024u32;
-pub const PRIMARY_CRED_ENCRYPTED_CREDGUARD_PASSWORD: u32 = 131072u32;
-pub const PRIMARY_CRED_ENTERPRISE_INTERNET_USER: u32 = 65536u32;
-pub const PRIMARY_CRED_EX: u32 = 4096u32;
-pub const PRIMARY_CRED_FOR_PASSWORD_CHANGE: u32 = 8388608u32;
-pub const PRIMARY_CRED_INTERACTIVE_FIDO_LOGON: u32 = 1048576u32;
-pub const PRIMARY_CRED_INTERACTIVE_NGC_LOGON: u32 = 524288u32;
-pub const PRIMARY_CRED_INTERACTIVE_SMARTCARD_LOGON: u32 = 64u32;
-pub const PRIMARY_CRED_INTERNET_USER: u32 = 256u32;
-pub const PRIMARY_CRED_LOGON_LUA: u32 = 32u32;
-pub const PRIMARY_CRED_LOGON_NO_TCB: u32 = 16u32;
-pub const PRIMARY_CRED_LOGON_PACKAGE_SHIFT: u32 = 24u32;
-pub const PRIMARY_CRED_OWF_PASSWORD: u32 = 2u32;
-pub const PRIMARY_CRED_PACKAGE_MASK: u32 = 4278190080u32;
-pub const PRIMARY_CRED_PACKED_CREDS: u32 = 32768u32;
-pub const PRIMARY_CRED_PROTECTED_USER: u32 = 2048u32;
-pub const PRIMARY_CRED_REFRESH_NEEDED: u32 = 128u32;
-pub const PRIMARY_CRED_RESTRICTED_TS: u32 = 16384u32;
-pub const PRIMARY_CRED_SUPPLEMENTAL: u32 = 4194304u32;
-pub const PRIMARY_CRED_TRANSFER: u32 = 8192u32;
-pub const PRIMARY_CRED_UPDATE: u32 = 4u32;
+pub const POLICY_SERVER_ADMIN: i32 = 1024;
+pub const POLICY_SET_AUDIT_REQUIREMENTS: i32 = 256;
+pub const POLICY_SET_DEFAULT_QUOTA_LIMITS: i32 = 128;
+pub const POLICY_TRUST_ADMIN: i32 = 8;
+pub const POLICY_VIEW_AUDIT_INFORMATION: i32 = 2;
+pub const POLICY_VIEW_LOCAL_INFORMATION: i32 = 1;
+pub const PRIMARY_CRED_ARSO_LOGON: u32 = 2097152;
+pub const PRIMARY_CRED_AUTH_ID: u32 = 512;
+pub const PRIMARY_CRED_CACHED_INTERACTIVE_LOGON: u32 = 262144;
+pub const PRIMARY_CRED_CACHED_LOGON: u32 = 8;
+pub const PRIMARY_CRED_CLEAR_PASSWORD: u32 = 1;
+pub const PRIMARY_CRED_DO_NOT_SPLIT: u32 = 1024;
+pub const PRIMARY_CRED_ENCRYPTED_CREDGUARD_PASSWORD: u32 = 131072;
+pub const PRIMARY_CRED_ENTERPRISE_INTERNET_USER: u32 = 65536;
+pub const PRIMARY_CRED_EX: u32 = 4096;
+pub const PRIMARY_CRED_FOR_PASSWORD_CHANGE: u32 = 8388608;
+pub const PRIMARY_CRED_INTERACTIVE_FIDO_LOGON: u32 = 1048576;
+pub const PRIMARY_CRED_INTERACTIVE_NGC_LOGON: u32 = 524288;
+pub const PRIMARY_CRED_INTERACTIVE_SMARTCARD_LOGON: u32 = 64;
+pub const PRIMARY_CRED_INTERNET_USER: u32 = 256;
+pub const PRIMARY_CRED_LOGON_LUA: u32 = 32;
+pub const PRIMARY_CRED_LOGON_NO_TCB: u32 = 16;
+pub const PRIMARY_CRED_LOGON_PACKAGE_SHIFT: u32 = 24;
+pub const PRIMARY_CRED_OWF_PASSWORD: u32 = 2;
+pub const PRIMARY_CRED_PACKAGE_MASK: u32 = 4278190080;
+pub const PRIMARY_CRED_PACKED_CREDS: u32 = 32768;
+pub const PRIMARY_CRED_PROTECTED_USER: u32 = 2048;
+pub const PRIMARY_CRED_REFRESH_NEEDED: u32 = 128;
+pub const PRIMARY_CRED_RESTRICTED_TS: u32 = 16384;
+pub const PRIMARY_CRED_SUPPLEMENTAL: u32 = 4194304;
+pub const PRIMARY_CRED_TRANSFER: u32 = 8192;
+pub const PRIMARY_CRED_UPDATE: u32 = 4;
 pub type PSAM_CREDENTIAL_UPDATE_FREE_ROUTINE = Option<unsafe extern "system" fn(p: *const core::ffi::c_void)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PSAM_CREDENTIAL_UPDATE_NOTIFY_ROUTINE = Option<unsafe extern "system" fn(clearpassword: *const LSA_UNICODE_STRING, oldcredentials: *const core::ffi::c_void, oldcredentialsize: u32, useraccountcontrol: u32, upn: *const LSA_UNICODE_STRING, username: *const LSA_UNICODE_STRING, netbiosdomainname: *const LSA_UNICODE_STRING, dnsdomainname: *const LSA_UNICODE_STRING, newcredentials: *mut *mut core::ffi::c_void, newcredentialsize: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PSAM_CREDENTIAL_UPDATE_REGISTER_MAPPED_ENTRYPOINTS_ROUTINE = Option<unsafe extern "system" fn(table: *mut SAM_REGISTER_MAPPING_TABLE) -> super::super::super::Foundation::NTSTATUS>;
-pub type PSAM_CREDENTIAL_UPDATE_REGISTER_ROUTINE = Option<unsafe extern "system" fn(credentialname: *mut LSA_UNICODE_STRING) -> bool>;
-pub type PSAM_INIT_NOTIFICATION_ROUTINE = Option<unsafe extern "system" fn() -> bool>;
-pub type PSAM_PASSWORD_FILTER_ROUTINE = Option<unsafe extern "system" fn(accountname: *const LSA_UNICODE_STRING, fullname: *const LSA_UNICODE_STRING, password: *const LSA_UNICODE_STRING, setoperation: bool) -> bool>;
+pub type PSAM_CREDENTIAL_UPDATE_REGISTER_ROUTINE = Option<unsafe extern "system" fn(credentialname: *mut LSA_UNICODE_STRING) -> u8>;
+pub type PSAM_INIT_NOTIFICATION_ROUTINE = Option<unsafe extern "system" fn() -> u8>;
+pub type PSAM_PASSWORD_FILTER_ROUTINE = Option<unsafe extern "system" fn(accountname: *const LSA_UNICODE_STRING, fullname: *const LSA_UNICODE_STRING, password: *const LSA_UNICODE_STRING, setoperation: u8) -> u8>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PSAM_PASSWORD_NOTIFICATION_ROUTINE = Option<unsafe extern "system" fn(username: *mut LSA_UNICODE_STRING, relativeid: u32, newpassword: *mut LSA_UNICODE_STRING) -> super::super::super::Foundation::NTSTATUS>;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3060,37 +3225,37 @@ impl Default for PctPublicKey {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const Pku2uCertificateS4ULogon: PKU2U_LOGON_SUBMIT_TYPE = 14i32;
-pub const PolicyAccountDomainInformation: POLICY_INFORMATION_CLASS = 5i32;
-pub const PolicyAuditEventsInformation: POLICY_INFORMATION_CLASS = 2i32;
-pub const PolicyAuditFullQueryInformation: POLICY_INFORMATION_CLASS = 11i32;
-pub const PolicyAuditFullSetInformation: POLICY_INFORMATION_CLASS = 10i32;
-pub const PolicyAuditLogInformation: POLICY_INFORMATION_CLASS = 1i32;
-pub const PolicyDefaultQuotaInformation: POLICY_INFORMATION_CLASS = 8i32;
-pub const PolicyDnsDomainInformation: POLICY_INFORMATION_CLASS = 12i32;
-pub const PolicyDnsDomainInformationInt: POLICY_INFORMATION_CLASS = 13i32;
-pub const PolicyDomainEfsInformation: POLICY_DOMAIN_INFORMATION_CLASS = 2i32;
-pub const PolicyDomainKerberosTicketInformation: POLICY_DOMAIN_INFORMATION_CLASS = 3i32;
-pub const PolicyLastEntry: POLICY_INFORMATION_CLASS = 17i32;
-pub const PolicyLocalAccountDomainInformation: POLICY_INFORMATION_CLASS = 14i32;
-pub const PolicyLsaServerRoleInformation: POLICY_INFORMATION_CLASS = 6i32;
-pub const PolicyMachineAccountInformation: POLICY_INFORMATION_CLASS = 15i32;
-pub const PolicyMachineAccountInformation2: POLICY_INFORMATION_CLASS = 16i32;
-pub const PolicyModificationInformation: POLICY_INFORMATION_CLASS = 9i32;
-pub const PolicyNotifyAccountDomainInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 2i32;
-pub const PolicyNotifyAuditEventsInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 1i32;
-pub const PolicyNotifyDnsDomainInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 4i32;
-pub const PolicyNotifyDomainEfsInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 5i32;
-pub const PolicyNotifyDomainKerberosTicketInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 6i32;
-pub const PolicyNotifyGlobalSaclInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 8i32;
-pub const PolicyNotifyMachineAccountPasswordInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 7i32;
-pub const PolicyNotifyMax: POLICY_NOTIFICATION_INFORMATION_CLASS = 9i32;
-pub const PolicyNotifyServerRoleInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 3i32;
-pub const PolicyPdAccountInformation: POLICY_INFORMATION_CLASS = 4i32;
-pub const PolicyPrimaryDomainInformation: POLICY_INFORMATION_CLASS = 3i32;
-pub const PolicyReplicaSourceInformation: POLICY_INFORMATION_CLASS = 7i32;
-pub const PolicyServerRoleBackup: POLICY_LSA_SERVER_ROLE = 2i32;
-pub const PolicyServerRolePrimary: POLICY_LSA_SERVER_ROLE = 3i32;
+pub const Pku2uCertificateS4ULogon: PKU2U_LOGON_SUBMIT_TYPE = 14;
+pub const PolicyAccountDomainInformation: POLICY_INFORMATION_CLASS = 5;
+pub const PolicyAuditEventsInformation: POLICY_INFORMATION_CLASS = 2;
+pub const PolicyAuditFullQueryInformation: POLICY_INFORMATION_CLASS = 11;
+pub const PolicyAuditFullSetInformation: POLICY_INFORMATION_CLASS = 10;
+pub const PolicyAuditLogInformation: POLICY_INFORMATION_CLASS = 1;
+pub const PolicyDefaultQuotaInformation: POLICY_INFORMATION_CLASS = 8;
+pub const PolicyDnsDomainInformation: POLICY_INFORMATION_CLASS = 12;
+pub const PolicyDnsDomainInformationInt: POLICY_INFORMATION_CLASS = 13;
+pub const PolicyDomainEfsInformation: POLICY_DOMAIN_INFORMATION_CLASS = 2;
+pub const PolicyDomainKerberosTicketInformation: POLICY_DOMAIN_INFORMATION_CLASS = 3;
+pub const PolicyLastEntry: POLICY_INFORMATION_CLASS = 17;
+pub const PolicyLocalAccountDomainInformation: POLICY_INFORMATION_CLASS = 14;
+pub const PolicyLsaServerRoleInformation: POLICY_INFORMATION_CLASS = 6;
+pub const PolicyMachineAccountInformation: POLICY_INFORMATION_CLASS = 15;
+pub const PolicyMachineAccountInformation2: POLICY_INFORMATION_CLASS = 16;
+pub const PolicyModificationInformation: POLICY_INFORMATION_CLASS = 9;
+pub const PolicyNotifyAccountDomainInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 2;
+pub const PolicyNotifyAuditEventsInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 1;
+pub const PolicyNotifyDnsDomainInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 4;
+pub const PolicyNotifyDomainEfsInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 5;
+pub const PolicyNotifyDomainKerberosTicketInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 6;
+pub const PolicyNotifyGlobalSaclInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 8;
+pub const PolicyNotifyMachineAccountPasswordInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 7;
+pub const PolicyNotifyMax: POLICY_NOTIFICATION_INFORMATION_CLASS = 9;
+pub const PolicyNotifyServerRoleInformation: POLICY_NOTIFICATION_INFORMATION_CLASS = 3;
+pub const PolicyPdAccountInformation: POLICY_INFORMATION_CLASS = 4;
+pub const PolicyPrimaryDomainInformation: POLICY_INFORMATION_CLASS = 3;
+pub const PolicyReplicaSourceInformation: POLICY_INFORMATION_CLASS = 7;
+pub const PolicyServerRoleBackup: POLICY_LSA_SERVER_ROLE = 2;
+pub const PolicyServerRolePrimary: POLICY_LSA_SERVER_ROLE = 3;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type QUERY_CONTEXT_ATTRIBUTES_EX_FN_A = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: u32, param2: *mut core::ffi::c_void, param3: u32) -> windows_sys::core::HRESULT>;
 #[cfg(feature = "Win32_Security_Credentials")]
@@ -3111,20 +3276,20 @@ pub type QUERY_CREDENTIALS_ATTRIBUTES_FN_W = Option<unsafe extern "system" fn(pa
 pub type QUERY_SECURITY_CONTEXT_TOKEN_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT>;
 pub type QUERY_SECURITY_PACKAGE_INFO_FN_A = Option<unsafe extern "system" fn(param0: *mut i8, param1: *mut *mut SecPkgInfoA) -> windows_sys::core::HRESULT>;
 pub type QUERY_SECURITY_PACKAGE_INFO_FN_W = Option<unsafe extern "system" fn(param0: *mut u16, param1: *mut *mut SecPkgInfoW) -> windows_sys::core::HRESULT>;
-pub const RCRED_CRED_EXISTS: u32 = 1u32;
-pub const RCRED_STATUS_NOCRED: u32 = 0u32;
-pub const RCRED_STATUS_UNKNOWN_ISSUER: u32 = 2u32;
+pub const RCRED_CRED_EXISTS: u32 = 1;
+pub const RCRED_STATUS_NOCRED: u32 = 0;
+pub const RCRED_STATUS_UNKNOWN_ISSUER: u32 = 2;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type REVERT_SECURITY_CONTEXT_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle) -> windows_sys::core::HRESULT>;
-pub const RTL_ENCRYPT_MEMORY_SIZE: u32 = 8u32;
-pub const RTL_ENCRYPT_OPTION_CROSS_PROCESS: u32 = 1u32;
-pub const RTL_ENCRYPT_OPTION_FOR_SYSTEM: u32 = 4u32;
-pub const RTL_ENCRYPT_OPTION_SAME_LOGON: u32 = 2u32;
+pub const RTL_ENCRYPT_MEMORY_SIZE: u32 = 8;
+pub const RTL_ENCRYPT_OPTION_CROSS_PROCESS: u32 = 1;
+pub const RTL_ENCRYPT_OPTION_FOR_SYSTEM: u32 = 4;
+pub const RTL_ENCRYPT_OPTION_SAME_LOGON: u32 = 2;
 pub const SAM_CREDENTIAL_UPDATE_FREE_ROUTINE: windows_sys::core::PCSTR = windows_sys::core::s!("CredentialUpdateFree");
 pub const SAM_CREDENTIAL_UPDATE_NOTIFY_ROUTINE: windows_sys::core::PCSTR = windows_sys::core::s!("CredentialUpdateNotify");
 pub const SAM_CREDENTIAL_UPDATE_REGISTER_MAPPED_ENTRYPOINTS_ROUTINE: windows_sys::core::PCSTR = windows_sys::core::s!("RegisterMappedEntrypoints");
 pub const SAM_CREDENTIAL_UPDATE_REGISTER_ROUTINE: windows_sys::core::PCSTR = windows_sys::core::s!("CredentialUpdateRegister");
-pub const SAM_DAYS_PER_WEEK: u32 = 7u32;
+pub const SAM_DAYS_PER_WEEK: u32 = 7;
 pub const SAM_INIT_NOTIFICATION_ROUTINE: windows_sys::core::PCSTR = windows_sys::core::s!("InitializeChangeNotify");
 pub const SAM_PASSWORD_CHANGE_NOTIFY_ROUTINE: windows_sys::core::PCSTR = windows_sys::core::s!("PasswordChangeNotify");
 pub const SAM_PASSWORD_FILTER_ROUTINE: windows_sys::core::PCSTR = windows_sys::core::s!("PasswordFilter");
@@ -3133,7 +3298,7 @@ pub const SAM_PASSWORD_FILTER_ROUTINE: windows_sys::core::PCSTR = windows_sys::c
 pub struct SAM_REGISTER_MAPPING_ELEMENT {
     pub Original: windows_sys::core::PSTR,
     pub Mapped: windows_sys::core::PSTR,
-    pub Continuable: bool,
+    pub Continuable: u8,
 }
 impl Default for SAM_REGISTER_MAPPING_ELEMENT {
     fn default() -> Self {
@@ -3163,11 +3328,11 @@ impl Default for SAM_REGISTER_MAPPING_TABLE {
     }
 }
 pub type SASL_AUTHZID_STATE = i32;
-pub const SASL_OPTION_AUTHZ_PROCESSING: u32 = 4u32;
-pub const SASL_OPTION_AUTHZ_STRING: u32 = 3u32;
-pub const SASL_OPTION_RECV_SIZE: u32 = 2u32;
-pub const SASL_OPTION_SEND_SIZE: u32 = 1u32;
-pub const SCHANNEL_ALERT: u32 = 2u32;
+pub const SASL_OPTION_AUTHZ_PROCESSING: u32 = 4;
+pub const SASL_OPTION_AUTHZ_STRING: u32 = 3;
+pub const SASL_OPTION_RECV_SIZE: u32 = 2;
+pub const SASL_OPTION_SEND_SIZE: u32 = 1;
+pub const SCHANNEL_ALERT: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SCHANNEL_ALERT_TOKEN {
@@ -3220,7 +3385,7 @@ impl Default for SCHANNEL_CLIENT_SIGNATURE {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 #[derive(Clone, Copy)]
 pub struct SCHANNEL_CRED {
     pub dwVersion: u32,
@@ -3238,21 +3403,21 @@ pub struct SCHANNEL_CRED {
     pub dwFlags: SCHANNEL_CRED_FLAGS,
     pub dwCredFormat: u32,
 }
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 impl Default for SCHANNEL_CRED {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type SCHANNEL_CRED_FLAGS = u32;
-pub const SCHANNEL_CRED_VERSION: u32 = 4u32;
+pub const SCHANNEL_CRED_VERSION: u32 = 4;
 pub const SCHANNEL_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Schannel");
 pub const SCHANNEL_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("Schannel");
 pub const SCHANNEL_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Schannel");
-pub const SCHANNEL_RENEGOTIATE: u32 = 0u32;
-pub const SCHANNEL_SECRET_PRIVKEY: u32 = 2u32;
-pub const SCHANNEL_SECRET_TYPE_CAPI: u32 = 1u32;
-pub const SCHANNEL_SESSION: u32 = 3u32;
+pub const SCHANNEL_RENEGOTIATE: u32 = 0;
+pub const SCHANNEL_SECRET_PRIVKEY: u32 = 2;
+pub const SCHANNEL_SECRET_TYPE_CAPI: u32 = 1;
+pub const SCHANNEL_SESSION: u32 = 3;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SCHANNEL_SESSION_TOKEN {
@@ -3260,8 +3425,8 @@ pub struct SCHANNEL_SESSION_TOKEN {
     pub dwFlags: SCHANNEL_SESSION_TOKEN_FLAGS,
 }
 pub type SCHANNEL_SESSION_TOKEN_FLAGS = u32;
-pub const SCHANNEL_SHUTDOWN: u32 = 1u32;
-pub const SCH_ALLOW_NULL_ENCRYPTION: u32 = 33554432u32;
+pub const SCHANNEL_SHUTDOWN: u32 = 1;
+pub const SCH_ALLOW_NULL_ENCRYPTION: u32 = 33554432;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SCH_CRED {
@@ -3278,7 +3443,7 @@ impl Default for SCH_CRED {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 #[derive(Clone, Copy)]
 pub struct SCH_CREDENTIALS {
     pub dwVersion: u32,
@@ -3293,36 +3458,36 @@ pub struct SCH_CREDENTIALS {
     pub cTlsParameters: u32,
     pub pTlsParameters: *mut TLS_PARAMETERS,
 }
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 impl Default for SCH_CREDENTIALS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SCH_CREDENTIALS_VERSION: u32 = 5u32;
-pub const SCH_CRED_AUTO_CRED_VALIDATION: SCHANNEL_CRED_FLAGS = 32u32;
-pub const SCH_CRED_CACHE_ONLY_URL_RETRIEVAL: u32 = 32768u32;
-pub const SCH_CRED_CACHE_ONLY_URL_RETRIEVAL_ON_CREATE: SCHANNEL_CRED_FLAGS = 131072u32;
-pub const SCH_CRED_CERT_CONTEXT: u32 = 3u32;
-pub const SCH_CRED_DEFERRED_CRED_VALIDATION: u32 = 67108864u32;
-pub const SCH_CRED_DISABLE_RECONNECTS: u32 = 128u32;
-pub const SCH_CRED_FORMAT_CERT_CONTEXT: u32 = 0u32;
-pub const SCH_CRED_FORMAT_CERT_HASH: u32 = 1u32;
-pub const SCH_CRED_FORMAT_CERT_HASH_STORE: u32 = 2u32;
-pub const SCH_CRED_IGNORE_NO_REVOCATION_CHECK: SCHANNEL_CRED_FLAGS = 2048u32;
-pub const SCH_CRED_IGNORE_REVOCATION_OFFLINE: SCHANNEL_CRED_FLAGS = 4096u32;
-pub const SCH_CRED_MANUAL_CRED_VALIDATION: SCHANNEL_CRED_FLAGS = 8u32;
-pub const SCH_CRED_MAX_STORE_NAME_SIZE: u32 = 128u32;
-pub const SCH_CRED_MAX_SUPPORTED_ALGS: u32 = 256u32;
-pub const SCH_CRED_MAX_SUPPORTED_ALPN_IDS: u32 = 16u32;
-pub const SCH_CRED_MAX_SUPPORTED_CERTS: u32 = 100u32;
-pub const SCH_CRED_MAX_SUPPORTED_CHAINING_MODES: u32 = 16u32;
-pub const SCH_CRED_MAX_SUPPORTED_CRYPTO_SETTINGS: u32 = 16u32;
-pub const SCH_CRED_MAX_SUPPORTED_PARAMETERS: u32 = 16u32;
-pub const SCH_CRED_MEMORY_STORE_CERT: u32 = 65536u32;
-pub const SCH_CRED_NO_DEFAULT_CREDS: SCHANNEL_CRED_FLAGS = 16u32;
-pub const SCH_CRED_NO_SERVERNAME_CHECK: SCHANNEL_CRED_FLAGS = 4u32;
-pub const SCH_CRED_NO_SYSTEM_MAPPER: SCHANNEL_CRED_FLAGS = 2u32;
+pub const SCH_CREDENTIALS_VERSION: u32 = 5;
+pub const SCH_CRED_AUTO_CRED_VALIDATION: SCHANNEL_CRED_FLAGS = 32;
+pub const SCH_CRED_CACHE_ONLY_URL_RETRIEVAL: u32 = 32768;
+pub const SCH_CRED_CACHE_ONLY_URL_RETRIEVAL_ON_CREATE: SCHANNEL_CRED_FLAGS = 131072;
+pub const SCH_CRED_CERT_CONTEXT: u32 = 3;
+pub const SCH_CRED_DEFERRED_CRED_VALIDATION: u32 = 67108864;
+pub const SCH_CRED_DISABLE_RECONNECTS: u32 = 128;
+pub const SCH_CRED_FORMAT_CERT_CONTEXT: u32 = 0;
+pub const SCH_CRED_FORMAT_CERT_HASH: u32 = 1;
+pub const SCH_CRED_FORMAT_CERT_HASH_STORE: u32 = 2;
+pub const SCH_CRED_IGNORE_NO_REVOCATION_CHECK: SCHANNEL_CRED_FLAGS = 2048;
+pub const SCH_CRED_IGNORE_REVOCATION_OFFLINE: SCHANNEL_CRED_FLAGS = 4096;
+pub const SCH_CRED_MANUAL_CRED_VALIDATION: SCHANNEL_CRED_FLAGS = 8;
+pub const SCH_CRED_MAX_STORE_NAME_SIZE: u32 = 128;
+pub const SCH_CRED_MAX_SUPPORTED_ALGS: u32 = 256;
+pub const SCH_CRED_MAX_SUPPORTED_ALPN_IDS: u32 = 16;
+pub const SCH_CRED_MAX_SUPPORTED_CERTS: u32 = 100;
+pub const SCH_CRED_MAX_SUPPORTED_CHAINING_MODES: u32 = 16;
+pub const SCH_CRED_MAX_SUPPORTED_CRYPTO_SETTINGS: u32 = 16;
+pub const SCH_CRED_MAX_SUPPORTED_PARAMETERS: u32 = 16;
+pub const SCH_CRED_MEMORY_STORE_CERT: u32 = 65536;
+pub const SCH_CRED_NO_DEFAULT_CREDS: SCHANNEL_CRED_FLAGS = 16;
+pub const SCH_CRED_NO_SERVERNAME_CHECK: SCHANNEL_CRED_FLAGS = 4;
+pub const SCH_CRED_NO_SYSTEM_MAPPER: SCHANNEL_CRED_FLAGS = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SCH_CRED_PUBLIC_CERTCHAIN {
@@ -3335,11 +3500,11 @@ impl Default for SCH_CRED_PUBLIC_CERTCHAIN {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SCH_CRED_RESTRICTED_ROOTS: u32 = 8192u32;
-pub const SCH_CRED_REVOCATION_CHECK_CACHE_ONLY: u32 = 16384u32;
-pub const SCH_CRED_REVOCATION_CHECK_CHAIN: SCHANNEL_CRED_FLAGS = 512u32;
-pub const SCH_CRED_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT: SCHANNEL_CRED_FLAGS = 1024u32;
-pub const SCH_CRED_REVOCATION_CHECK_END_CERT: SCHANNEL_CRED_FLAGS = 256u32;
+pub const SCH_CRED_RESTRICTED_ROOTS: u32 = 8192;
+pub const SCH_CRED_REVOCATION_CHECK_CACHE_ONLY: u32 = 16384;
+pub const SCH_CRED_REVOCATION_CHECK_CHAIN: SCHANNEL_CRED_FLAGS = 512;
+pub const SCH_CRED_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT: SCHANNEL_CRED_FLAGS = 1024;
+pub const SCH_CRED_REVOCATION_CHECK_END_CERT: SCHANNEL_CRED_FLAGS = 256;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SCH_CRED_SECRET_CAPI {
@@ -3359,17 +3524,17 @@ impl Default for SCH_CRED_SECRET_PRIVKEY {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SCH_CRED_SNI_CREDENTIAL: u32 = 524288u32;
-pub const SCH_CRED_SNI_ENABLE_OCSP: u32 = 1048576u32;
-pub const SCH_CRED_USE_DEFAULT_CREDS: SCHANNEL_CRED_FLAGS = 64u32;
-pub const SCH_CRED_V1: u32 = 1u32;
-pub const SCH_CRED_V2: u32 = 2u32;
-pub const SCH_CRED_V3: u32 = 3u32;
-pub const SCH_CRED_VERSION: u32 = 2u32;
-pub const SCH_CRED_X509_CAPI: u32 = 2u32;
-pub const SCH_CRED_X509_CERTCHAIN: u32 = 1u32;
-pub const SCH_DISABLE_RECONNECTS: SCHANNEL_CRED_FLAGS = 128u32;
-pub const SCH_EXTENSIONS_OPTIONS_NONE: SchGetExtensionsOptions = 0i32;
+pub const SCH_CRED_SNI_CREDENTIAL: u32 = 524288;
+pub const SCH_CRED_SNI_ENABLE_OCSP: u32 = 1048576;
+pub const SCH_CRED_USE_DEFAULT_CREDS: SCHANNEL_CRED_FLAGS = 64;
+pub const SCH_CRED_V1: u32 = 1;
+pub const SCH_CRED_V2: u32 = 2;
+pub const SCH_CRED_V3: u32 = 3;
+pub const SCH_CRED_VERSION: u32 = 2;
+pub const SCH_CRED_X509_CAPI: u32 = 2;
+pub const SCH_CRED_X509_CERTCHAIN: u32 = 1;
+pub const SCH_DISABLE_RECONNECTS: SCHANNEL_CRED_FLAGS = 128;
+pub const SCH_EXTENSIONS_OPTIONS_NONE: SchGetExtensionsOptions = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SCH_EXTENSION_DATA {
@@ -3382,55 +3547,55 @@ impl Default for SCH_EXTENSION_DATA {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SCH_MACHINE_CERT_HASH: u32 = 1u32;
-pub const SCH_MAX_EXT_SUBSCRIPTIONS: u32 = 2u32;
-pub const SCH_NO_RECORD_HEADER: SchGetExtensionsOptions = 1i32;
-pub const SCH_SEND_AUX_RECORD: SCHANNEL_CRED_FLAGS = 2097152u32;
-pub const SCH_SEND_ROOT_CERT: SCHANNEL_CRED_FLAGS = 262144u32;
-pub const SCH_USE_DTLS_ONLY: u32 = 16777216u32;
-pub const SCH_USE_PRESHAREDKEY_ONLY: SCHANNEL_CRED_FLAGS = 8388608u32;
-pub const SCH_USE_STRONG_CRYPTO: SCHANNEL_CRED_FLAGS = 4194304u32;
-pub const SECBUFFER_ALERT: u32 = 17u32;
-pub const SECBUFFER_APPLICATION_PROTOCOLS: u32 = 18u32;
-pub const SECBUFFER_ATTRMASK: u32 = 4026531840u32;
-pub const SECBUFFER_CERTIFICATE_REQUEST_CONTEXT: u32 = 29u32;
-pub const SECBUFFER_CHANGE_PASS_RESPONSE: u32 = 15u32;
-pub const SECBUFFER_CHANNEL_BINDINGS: u32 = 14u32;
-pub const SECBUFFER_CHANNEL_BINDINGS_RESULT: u32 = 30u32;
-pub const SECBUFFER_DATA: u32 = 1u32;
-pub const SECBUFFER_DTLS_MTU: u32 = 24u32;
-pub const SECBUFFER_EMPTY: u32 = 0u32;
-pub const SECBUFFER_EXTRA: u32 = 5u32;
-pub const SECBUFFER_FLAGS: u32 = 27u32;
-pub const SECBUFFER_KERNEL_MAP: u32 = 536870912u32;
-pub const SECBUFFER_MECHLIST: u32 = 11u32;
-pub const SECBUFFER_MECHLIST_SIGNATURE: u32 = 12u32;
-pub const SECBUFFER_MISSING: u32 = 4u32;
-pub const SECBUFFER_NEGOTIATION_INFO: u32 = 8u32;
-pub const SECBUFFER_PADDING: u32 = 9u32;
-pub const SECBUFFER_PKG_PARAMS: u32 = 3u32;
-pub const SECBUFFER_PRESHARED_KEY: u32 = 22u32;
-pub const SECBUFFER_PRESHARED_KEY_IDENTITY: u32 = 23u32;
-pub const SECBUFFER_READONLY: u32 = 2147483648u32;
-pub const SECBUFFER_READONLY_WITH_CHECKSUM: u32 = 268435456u32;
-pub const SECBUFFER_RESERVED: u32 = 1610612736u32;
-pub const SECBUFFER_SEND_GENERIC_TLS_EXTENSION: u32 = 25u32;
-pub const SECBUFFER_SRTP_MASTER_KEY_IDENTIFIER: u32 = 20u32;
-pub const SECBUFFER_SRTP_PROTECTION_PROFILES: u32 = 19u32;
-pub const SECBUFFER_STREAM: u32 = 10u32;
-pub const SECBUFFER_STREAM_HEADER: u32 = 7u32;
-pub const SECBUFFER_STREAM_TRAILER: u32 = 6u32;
-pub const SECBUFFER_SUBSCRIBE_GENERIC_TLS_EXTENSION: u32 = 26u32;
-pub const SECBUFFER_TARGET: u32 = 13u32;
-pub const SECBUFFER_TARGET_HOST: u32 = 16u32;
-pub const SECBUFFER_TOKEN: u32 = 2u32;
-pub const SECBUFFER_TOKEN_BINDING: u32 = 21u32;
-pub const SECBUFFER_TRAFFIC_SECRETS: u32 = 28u32;
-pub const SECBUFFER_UNMAPPED: u32 = 1073741824u32;
-pub const SECBUFFER_VERSION: u32 = 0u32;
-pub const SECPKGCONTEXT_CIPHERINFO_V1: u32 = 1u32;
-pub const SECPKGCONTEXT_CONNECTION_INFO_EX_V1: u32 = 1u32;
-pub const SECPKG_ANSI_ATTRIBUTE: u32 = 0u32;
+pub const SCH_MACHINE_CERT_HASH: u32 = 1;
+pub const SCH_MAX_EXT_SUBSCRIPTIONS: u32 = 2;
+pub const SCH_NO_RECORD_HEADER: SchGetExtensionsOptions = 1;
+pub const SCH_SEND_AUX_RECORD: SCHANNEL_CRED_FLAGS = 2097152;
+pub const SCH_SEND_ROOT_CERT: SCHANNEL_CRED_FLAGS = 262144;
+pub const SCH_USE_DTLS_ONLY: u32 = 16777216;
+pub const SCH_USE_PRESHAREDKEY_ONLY: SCHANNEL_CRED_FLAGS = 8388608;
+pub const SCH_USE_STRONG_CRYPTO: SCHANNEL_CRED_FLAGS = 4194304;
+pub const SECBUFFER_ALERT: u32 = 17;
+pub const SECBUFFER_APPLICATION_PROTOCOLS: u32 = 18;
+pub const SECBUFFER_ATTRMASK: u32 = 4026531840;
+pub const SECBUFFER_CERTIFICATE_REQUEST_CONTEXT: u32 = 29;
+pub const SECBUFFER_CHANGE_PASS_RESPONSE: u32 = 15;
+pub const SECBUFFER_CHANNEL_BINDINGS: u32 = 14;
+pub const SECBUFFER_CHANNEL_BINDINGS_RESULT: u32 = 30;
+pub const SECBUFFER_DATA: u32 = 1;
+pub const SECBUFFER_DTLS_MTU: u32 = 24;
+pub const SECBUFFER_EMPTY: u32 = 0;
+pub const SECBUFFER_EXTRA: u32 = 5;
+pub const SECBUFFER_FLAGS: u32 = 27;
+pub const SECBUFFER_KERNEL_MAP: u32 = 536870912;
+pub const SECBUFFER_MECHLIST: u32 = 11;
+pub const SECBUFFER_MECHLIST_SIGNATURE: u32 = 12;
+pub const SECBUFFER_MISSING: u32 = 4;
+pub const SECBUFFER_NEGOTIATION_INFO: u32 = 8;
+pub const SECBUFFER_PADDING: u32 = 9;
+pub const SECBUFFER_PKG_PARAMS: u32 = 3;
+pub const SECBUFFER_PRESHARED_KEY: u32 = 22;
+pub const SECBUFFER_PRESHARED_KEY_IDENTITY: u32 = 23;
+pub const SECBUFFER_READONLY: u32 = 2147483648;
+pub const SECBUFFER_READONLY_WITH_CHECKSUM: u32 = 268435456;
+pub const SECBUFFER_RESERVED: u32 = 1610612736;
+pub const SECBUFFER_SEND_GENERIC_TLS_EXTENSION: u32 = 25;
+pub const SECBUFFER_SRTP_MASTER_KEY_IDENTIFIER: u32 = 20;
+pub const SECBUFFER_SRTP_PROTECTION_PROFILES: u32 = 19;
+pub const SECBUFFER_STREAM: u32 = 10;
+pub const SECBUFFER_STREAM_HEADER: u32 = 7;
+pub const SECBUFFER_STREAM_TRAILER: u32 = 6;
+pub const SECBUFFER_SUBSCRIBE_GENERIC_TLS_EXTENSION: u32 = 26;
+pub const SECBUFFER_TARGET: u32 = 13;
+pub const SECBUFFER_TARGET_HOST: u32 = 16;
+pub const SECBUFFER_TOKEN: u32 = 2;
+pub const SECBUFFER_TOKEN_BINDING: u32 = 21;
+pub const SECBUFFER_TRAFFIC_SECRETS: u32 = 28;
+pub const SECBUFFER_UNMAPPED: u32 = 1073741824;
+pub const SECBUFFER_VERSION: u32 = 0;
+pub const SECPKGCONTEXT_CIPHERINFO_V1: u32 = 1;
+pub const SECPKGCONTEXT_CONNECTION_INFO_EX_V1: u32 = 1;
+pub const SECPKG_ANSI_ATTRIBUTE: u32 = 0;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_APP_MODE_INFO {
@@ -3438,110 +3603,110 @@ pub struct SECPKG_APP_MODE_INFO {
     pub Argument1: usize,
     pub Argument2: usize,
     pub UserData: SecBuffer,
-    pub ReturnToLsa: bool,
+    pub ReturnToLsa: u8,
 }
 pub type SECPKG_ATTR = u32;
-pub const SECPKG_ATTR_ACCESS_TOKEN: SECPKG_ATTR = 18u32;
-pub const SECPKG_ATTR_APPLICATION_PROTOCOL: u32 = 35u32;
-pub const SECPKG_ATTR_APP_DATA: SECPKG_ATTR = 94u32;
-pub const SECPKG_ATTR_AUTHENTICATION_ID: u32 = 20u32;
-pub const SECPKG_ATTR_AUTHORITY: SECPKG_ATTR = 6u32;
-pub const SECPKG_ATTR_CC_POLICY_RESULT: u32 = 97u32;
-pub const SECPKG_ATTR_CERT_CHECK_RESULT: u32 = 113u32;
-pub const SECPKG_ATTR_CERT_CHECK_RESULT_INPROC: u32 = 114u32;
-pub const SECPKG_ATTR_CERT_TRUST_STATUS: SECPKG_ATTR = 2147483780u32;
-pub const SECPKG_ATTR_CIPHER_INFO: u32 = 100u32;
-pub const SECPKG_ATTR_CIPHER_STRENGTHS: u32 = 87u32;
-pub const SECPKG_ATTR_CLIENT_CERT_POLICY: u32 = 96u32;
-pub const SECPKG_ATTR_CLIENT_SPECIFIED_TARGET: SECPKG_ATTR = 27u32;
-pub const SECPKG_ATTR_CONNECTION_INFO: SECPKG_ATTR = 90u32;
-pub const SECPKG_ATTR_CONNECTION_INFO_EX: u32 = 110u32;
-pub const SECPKG_ATTR_CONTEXT_DELETED: u32 = 33u32;
-pub const SECPKG_ATTR_CREDENTIAL_NAME: u32 = 16u32;
-pub const SECPKG_ATTR_CREDS: SECPKG_ATTR = 2147483776u32;
-pub const SECPKG_ATTR_CREDS_2: SECPKG_ATTR = 2147483782u32;
-pub const SECPKG_ATTR_C_ACCESS_TOKEN: SECPKG_ATTR = 2147483666u32;
-pub const SECPKG_ATTR_C_FULL_ACCESS_TOKEN: SECPKG_ATTR = 2147483778u32;
-pub const SECPKG_ATTR_DCE_INFO: SECPKG_ATTR = 3u32;
-pub const SECPKG_ATTR_DTLS_MTU: SECPKG_ATTR = 34u32;
-pub const SECPKG_ATTR_EAP_KEY_BLOCK: SECPKG_ATTR = 91u32;
-pub const SECPKG_ATTR_EAP_PRF_INFO: SECPKG_ATTR = 101u32;
-pub const SECPKG_ATTR_EARLY_START: SECPKG_ATTR = 105u32;
-pub const SECPKG_ATTR_ENDPOINT_BINDINGS: SECPKG_ATTR = 26u32;
-pub const SECPKG_ATTR_FLAGS: SECPKG_ATTR = 14u32;
-pub const SECPKG_ATTR_ISSUER_LIST: u32 = 80u32;
-pub const SECPKG_ATTR_ISSUER_LIST_EX: SECPKG_ATTR = 89u32;
-pub const SECPKG_ATTR_IS_LOOPBACK: u32 = 37u32;
-pub const SECPKG_ATTR_KEYING_MATERIAL: u32 = 107u32;
-pub const SECPKG_ATTR_KEYING_MATERIAL_INFO: SECPKG_ATTR = 106u32;
-pub const SECPKG_ATTR_KEYING_MATERIAL_INPROC: u32 = 112u32;
-pub const SECPKG_ATTR_KEYING_MATERIAL_TOKEN_BINDING: u32 = 111u32;
-pub const SECPKG_ATTR_KEY_INFO: SECPKG_ATTR = 5u32;
-pub const SECPKG_ATTR_LAST_CLIENT_TOKEN_STATUS: SECPKG_ATTR = 30u32;
+pub const SECPKG_ATTR_ACCESS_TOKEN: SECPKG_ATTR = 18;
+pub const SECPKG_ATTR_APPLICATION_PROTOCOL: u32 = 35;
+pub const SECPKG_ATTR_APP_DATA: SECPKG_ATTR = 94;
+pub const SECPKG_ATTR_AUTHENTICATION_ID: u32 = 20;
+pub const SECPKG_ATTR_AUTHORITY: SECPKG_ATTR = 6;
+pub const SECPKG_ATTR_CC_POLICY_RESULT: u32 = 97;
+pub const SECPKG_ATTR_CERT_CHECK_RESULT: u32 = 113;
+pub const SECPKG_ATTR_CERT_CHECK_RESULT_INPROC: u32 = 114;
+pub const SECPKG_ATTR_CERT_TRUST_STATUS: SECPKG_ATTR = 2147483780;
+pub const SECPKG_ATTR_CIPHER_INFO: u32 = 100;
+pub const SECPKG_ATTR_CIPHER_STRENGTHS: u32 = 87;
+pub const SECPKG_ATTR_CLIENT_CERT_POLICY: u32 = 96;
+pub const SECPKG_ATTR_CLIENT_SPECIFIED_TARGET: SECPKG_ATTR = 27;
+pub const SECPKG_ATTR_CONNECTION_INFO: SECPKG_ATTR = 90;
+pub const SECPKG_ATTR_CONNECTION_INFO_EX: u32 = 110;
+pub const SECPKG_ATTR_CONTEXT_DELETED: u32 = 33;
+pub const SECPKG_ATTR_CREDENTIAL_NAME: u32 = 16;
+pub const SECPKG_ATTR_CREDS: SECPKG_ATTR = 2147483776;
+pub const SECPKG_ATTR_CREDS_2: SECPKG_ATTR = 2147483782;
+pub const SECPKG_ATTR_C_ACCESS_TOKEN: SECPKG_ATTR = 2147483666;
+pub const SECPKG_ATTR_C_FULL_ACCESS_TOKEN: SECPKG_ATTR = 2147483778;
+pub const SECPKG_ATTR_DCE_INFO: SECPKG_ATTR = 3;
+pub const SECPKG_ATTR_DTLS_MTU: SECPKG_ATTR = 34;
+pub const SECPKG_ATTR_EAP_KEY_BLOCK: SECPKG_ATTR = 91;
+pub const SECPKG_ATTR_EAP_PRF_INFO: SECPKG_ATTR = 101;
+pub const SECPKG_ATTR_EARLY_START: SECPKG_ATTR = 105;
+pub const SECPKG_ATTR_ENDPOINT_BINDINGS: SECPKG_ATTR = 26;
+pub const SECPKG_ATTR_FLAGS: SECPKG_ATTR = 14;
+pub const SECPKG_ATTR_ISSUER_LIST: u32 = 80;
+pub const SECPKG_ATTR_ISSUER_LIST_EX: SECPKG_ATTR = 89;
+pub const SECPKG_ATTR_IS_LOOPBACK: u32 = 37;
+pub const SECPKG_ATTR_KEYING_MATERIAL: u32 = 107;
+pub const SECPKG_ATTR_KEYING_MATERIAL_INFO: SECPKG_ATTR = 106;
+pub const SECPKG_ATTR_KEYING_MATERIAL_INPROC: u32 = 112;
+pub const SECPKG_ATTR_KEYING_MATERIAL_TOKEN_BINDING: u32 = 111;
+pub const SECPKG_ATTR_KEY_INFO: SECPKG_ATTR = 5;
+pub const SECPKG_ATTR_LAST_CLIENT_TOKEN_STATUS: SECPKG_ATTR = 30;
 pub type SECPKG_ATTR_LCT_STATUS = i32;
-pub const SECPKG_ATTR_LIFESPAN: SECPKG_ATTR = 2u32;
-pub const SECPKG_ATTR_LOCAL_CERT_CONTEXT: SECPKG_ATTR = 84u32;
-pub const SECPKG_ATTR_LOCAL_CERT_INFO: u32 = 99u32;
-pub const SECPKG_ATTR_LOCAL_CRED: SECPKG_ATTR = 82u32;
-pub const SECPKG_ATTR_LOGOFF_TIME: u32 = 21u32;
-pub const SECPKG_ATTR_MAPPED_CRED_ATTR: u32 = 92u32;
-pub const SECPKG_ATTR_NAMES: SECPKG_ATTR = 1u32;
-pub const SECPKG_ATTR_NATIVE_NAMES: SECPKG_ATTR = 13u32;
-pub const SECPKG_ATTR_NEGOTIATED_TLS_EXTENSIONS: u32 = 36u32;
-pub const SECPKG_ATTR_NEGOTIATION_INFO: SECPKG_ATTR = 12u32;
-pub const SECPKG_ATTR_NEGOTIATION_PACKAGE: SECPKG_ATTR = 2147483777u32;
-pub const SECPKG_ATTR_NEGO_INFO_FLAG_NO_KERBEROS: u32 = 1u32;
-pub const SECPKG_ATTR_NEGO_INFO_FLAG_NO_NTLM: u32 = 2u32;
-pub const SECPKG_ATTR_NEGO_KEYS: u32 = 22u32;
-pub const SECPKG_ATTR_NEGO_PKG_INFO: u32 = 31u32;
-pub const SECPKG_ATTR_NEGO_STATUS: u32 = 32u32;
-pub const SECPKG_ATTR_PACKAGE_INFO: SECPKG_ATTR = 10u32;
-pub const SECPKG_ATTR_PASSWORD_EXPIRY: SECPKG_ATTR = 8u32;
-pub const SECPKG_ATTR_PROMPTING_NEEDED: u32 = 24u32;
-pub const SECPKG_ATTR_PROTO_INFO: u32 = 7u32;
-pub const SECPKG_ATTR_REMOTE_CERTIFICATES: u32 = 95u32;
-pub const SECPKG_ATTR_REMOTE_CERT_CHAIN: u32 = 103u32;
-pub const SECPKG_ATTR_REMOTE_CERT_CONTEXT: SECPKG_ATTR = 83u32;
-pub const SECPKG_ATTR_REMOTE_CRED: u32 = 81u32;
-pub const SECPKG_ATTR_ROOT_STORE: SECPKG_ATTR = 85u32;
-pub const SECPKG_ATTR_SASL_CONTEXT: u32 = 65536u32;
-pub const SECPKG_ATTR_SERIALIZED_REMOTE_CERT_CONTEXT: u32 = 117u32;
-pub const SECPKG_ATTR_SERIALIZED_REMOTE_CERT_CONTEXT_INPROC: u32 = 116u32;
-pub const SECPKG_ATTR_SERVER_AUTH_FLAGS: SECPKG_ATTR = 2147483779u32;
-pub const SECPKG_ATTR_SESSION_INFO: SECPKG_ATTR = 93u32;
-pub const SECPKG_ATTR_SESSION_KEY: SECPKG_ATTR = 9u32;
-pub const SECPKG_ATTR_SESSION_TICKET_KEYS: u32 = 115u32;
-pub const SECPKG_ATTR_SIZES: SECPKG_ATTR = 0u32;
-pub const SECPKG_ATTR_SRTP_PARAMETERS: u32 = 108u32;
-pub const SECPKG_ATTR_STREAM_SIZES: SECPKG_ATTR = 4u32;
-pub const SECPKG_ATTR_SUBJECT_SECURITY_ATTRIBUTES: SECPKG_ATTR = 124u32;
-pub const SECPKG_ATTR_SUPPORTED_ALGS: u32 = 86u32;
-pub const SECPKG_ATTR_SUPPORTED_PROTOCOLS: u32 = 88u32;
-pub const SECPKG_ATTR_SUPPORTED_SIGNATURES: SECPKG_ATTR = 102u32;
-pub const SECPKG_ATTR_TARGET: u32 = 19u32;
-pub const SECPKG_ATTR_TARGET_INFORMATION: SECPKG_ATTR = 17u32;
-pub const SECPKG_ATTR_THUNK_ALL: u32 = 65536u32;
-pub const SECPKG_ATTR_TOKEN_BINDING: u32 = 109u32;
-pub const SECPKG_ATTR_UI_INFO: u32 = 104u32;
-pub const SECPKG_ATTR_UNIQUE_BINDINGS: SECPKG_ATTR = 25u32;
-pub const SECPKG_ATTR_USER_FLAGS: u32 = 11u32;
-pub const SECPKG_ATTR_USE_NCRYPT: u32 = 98u32;
-pub const SECPKG_ATTR_USE_VALIDATED: u32 = 15u32;
+pub const SECPKG_ATTR_LIFESPAN: SECPKG_ATTR = 2;
+pub const SECPKG_ATTR_LOCAL_CERT_CONTEXT: SECPKG_ATTR = 84;
+pub const SECPKG_ATTR_LOCAL_CERT_INFO: u32 = 99;
+pub const SECPKG_ATTR_LOCAL_CRED: SECPKG_ATTR = 82;
+pub const SECPKG_ATTR_LOGOFF_TIME: u32 = 21;
+pub const SECPKG_ATTR_MAPPED_CRED_ATTR: u32 = 92;
+pub const SECPKG_ATTR_NAMES: SECPKG_ATTR = 1;
+pub const SECPKG_ATTR_NATIVE_NAMES: SECPKG_ATTR = 13;
+pub const SECPKG_ATTR_NEGOTIATED_TLS_EXTENSIONS: u32 = 36;
+pub const SECPKG_ATTR_NEGOTIATION_INFO: SECPKG_ATTR = 12;
+pub const SECPKG_ATTR_NEGOTIATION_PACKAGE: SECPKG_ATTR = 2147483777;
+pub const SECPKG_ATTR_NEGO_INFO_FLAG_NO_KERBEROS: u32 = 1;
+pub const SECPKG_ATTR_NEGO_INFO_FLAG_NO_NTLM: u32 = 2;
+pub const SECPKG_ATTR_NEGO_KEYS: u32 = 22;
+pub const SECPKG_ATTR_NEGO_PKG_INFO: u32 = 31;
+pub const SECPKG_ATTR_NEGO_STATUS: u32 = 32;
+pub const SECPKG_ATTR_PACKAGE_INFO: SECPKG_ATTR = 10;
+pub const SECPKG_ATTR_PASSWORD_EXPIRY: SECPKG_ATTR = 8;
+pub const SECPKG_ATTR_PROMPTING_NEEDED: u32 = 24;
+pub const SECPKG_ATTR_PROTO_INFO: u32 = 7;
+pub const SECPKG_ATTR_REMOTE_CERTIFICATES: u32 = 95;
+pub const SECPKG_ATTR_REMOTE_CERT_CHAIN: u32 = 103;
+pub const SECPKG_ATTR_REMOTE_CERT_CONTEXT: SECPKG_ATTR = 83;
+pub const SECPKG_ATTR_REMOTE_CRED: u32 = 81;
+pub const SECPKG_ATTR_ROOT_STORE: SECPKG_ATTR = 85;
+pub const SECPKG_ATTR_SASL_CONTEXT: u32 = 65536;
+pub const SECPKG_ATTR_SERIALIZED_REMOTE_CERT_CONTEXT: u32 = 117;
+pub const SECPKG_ATTR_SERIALIZED_REMOTE_CERT_CONTEXT_INPROC: u32 = 116;
+pub const SECPKG_ATTR_SERVER_AUTH_FLAGS: SECPKG_ATTR = 2147483779;
+pub const SECPKG_ATTR_SESSION_INFO: SECPKG_ATTR = 93;
+pub const SECPKG_ATTR_SESSION_KEY: SECPKG_ATTR = 9;
+pub const SECPKG_ATTR_SESSION_TICKET_KEYS: u32 = 115;
+pub const SECPKG_ATTR_SIZES: SECPKG_ATTR = 0;
+pub const SECPKG_ATTR_SRTP_PARAMETERS: u32 = 108;
+pub const SECPKG_ATTR_STREAM_SIZES: SECPKG_ATTR = 4;
+pub const SECPKG_ATTR_SUBJECT_SECURITY_ATTRIBUTES: SECPKG_ATTR = 124;
+pub const SECPKG_ATTR_SUPPORTED_ALGS: u32 = 86;
+pub const SECPKG_ATTR_SUPPORTED_PROTOCOLS: u32 = 88;
+pub const SECPKG_ATTR_SUPPORTED_SIGNATURES: SECPKG_ATTR = 102;
+pub const SECPKG_ATTR_TARGET: u32 = 19;
+pub const SECPKG_ATTR_TARGET_INFORMATION: SECPKG_ATTR = 17;
+pub const SECPKG_ATTR_THUNK_ALL: u32 = 65536;
+pub const SECPKG_ATTR_TOKEN_BINDING: u32 = 109;
+pub const SECPKG_ATTR_UI_INFO: u32 = 104;
+pub const SECPKG_ATTR_UNIQUE_BINDINGS: SECPKG_ATTR = 25;
+pub const SECPKG_ATTR_USER_FLAGS: u32 = 11;
+pub const SECPKG_ATTR_USE_NCRYPT: u32 = 98;
+pub const SECPKG_ATTR_USE_VALIDATED: u32 = 15;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_BYTE_VECTOR {
     pub ByteArrayOffset: u32,
     pub ByteArrayLength: u16,
 }
-pub const SECPKG_CALLFLAGS_APPCONTAINER: u32 = 1u32;
-pub const SECPKG_CALLFLAGS_APPCONTAINER_AUTHCAPABLE: u32 = 2u32;
-pub const SECPKG_CALLFLAGS_APPCONTAINER_UPNCAPABLE: u32 = 8u32;
-pub const SECPKG_CALLFLAGS_FORCE_SUPPLIED: u32 = 4u32;
-pub const SECPKG_CALL_ANSI: u32 = 2u32;
-pub const SECPKG_CALL_ASYNC_UPDATE: u32 = 4096u32;
-pub const SECPKG_CALL_BUFFER_MARSHAL: u32 = 65536u32;
-pub const SECPKG_CALL_CLEANUP: u32 = 32u32;
-pub const SECPKG_CALL_CLOUDAP_CONNECT: u32 = 262144u32;
+pub const SECPKG_CALLFLAGS_APPCONTAINER: u32 = 1;
+pub const SECPKG_CALLFLAGS_APPCONTAINER_AUTHCAPABLE: u32 = 2;
+pub const SECPKG_CALLFLAGS_APPCONTAINER_UPNCAPABLE: u32 = 8;
+pub const SECPKG_CALLFLAGS_FORCE_SUPPLIED: u32 = 4;
+pub const SECPKG_CALL_ANSI: u32 = 2;
+pub const SECPKG_CALL_ASYNC_UPDATE: u32 = 4096;
+pub const SECPKG_CALL_BUFFER_MARSHAL: u32 = 65536;
+pub const SECPKG_CALL_CLEANUP: u32 = 32;
+pub const SECPKG_CALL_CLOUDAP_CONNECT: u32 = 262144;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SECPKG_CALL_INFO {
@@ -3556,12 +3721,12 @@ impl Default for SECPKG_CALL_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_CALL_IN_PROC: u32 = 16u32;
-pub const SECPKG_CALL_IS_TCB: u32 = 512u32;
-pub const SECPKG_CALL_KERNEL_MODE: u32 = 1u32;
-pub const SECPKG_CALL_NEGO: u32 = 16384u32;
-pub const SECPKG_CALL_NEGO_EXTENDER: u32 = 32768u32;
-pub const SECPKG_CALL_NETWORK_ONLY: u32 = 1024u32;
+pub const SECPKG_CALL_IN_PROC: u32 = 16;
+pub const SECPKG_CALL_IS_TCB: u32 = 512;
+pub const SECPKG_CALL_KERNEL_MODE: u32 = 1;
+pub const SECPKG_CALL_NEGO: u32 = 16384;
+pub const SECPKG_CALL_NEGO_EXTENDER: u32 = 32768;
+pub const SECPKG_CALL_NETWORK_ONLY: u32 = 1024;
 pub type SECPKG_CALL_PACKAGE_MESSAGE_TYPE = i32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -3573,6 +3738,7 @@ pub struct SECPKG_CALL_PACKAGE_PIN_DC_REQUEST {
     pub DcFlags: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_CALL_PACKAGE_TRANSFER_CRED_REQUEST {
     pub MessageType: u32,
@@ -3580,68 +3746,72 @@ pub struct SECPKG_CALL_PACKAGE_TRANSFER_CRED_REQUEST {
     pub DestinationLogonId: super::super::super::Foundation::LUID,
     pub Flags: u32,
 }
-pub const SECPKG_CALL_PACKAGE_TRANSFER_CRED_REQUEST_FLAG_CLEANUP_CREDENTIALS: u32 = 2u32;
-pub const SECPKG_CALL_PACKAGE_TRANSFER_CRED_REQUEST_FLAG_OPTIMISTIC_LOGON: u32 = 1u32;
-pub const SECPKG_CALL_PACKAGE_TRANSFER_CRED_REQUEST_FLAG_TO_SSO_SESSION: u32 = 4u32;
+pub const SECPKG_CALL_PACKAGE_TRANSFER_CRED_REQUEST_FLAG_CLEANUP_CREDENTIALS: u32 = 2;
+pub const SECPKG_CALL_PACKAGE_TRANSFER_CRED_REQUEST_FLAG_OPTIMISTIC_LOGON: u32 = 1;
+pub const SECPKG_CALL_PACKAGE_TRANSFER_CRED_REQUEST_FLAG_TO_SSO_SESSION: u32 = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_CALL_PACKAGE_UNPIN_ALL_DCS_REQUEST {
     pub MessageType: u32,
     pub Flags: u32,
 }
-pub const SECPKG_CALL_PROCESS_TERM: u32 = 256u32;
-pub const SECPKG_CALL_RECURSIVE: u32 = 8u32;
-pub const SECPKG_CALL_SYSTEM_PROC: u32 = 8192u32;
-pub const SECPKG_CALL_THREAD_TERM: u32 = 128u32;
-pub const SECPKG_CALL_UNLOCK: u32 = 131072u32;
-pub const SECPKG_CALL_URGENT: u32 = 4u32;
-pub const SECPKG_CALL_WINLOGON: u32 = 2048u32;
-pub const SECPKG_CALL_WOWA32: u32 = 262144u32;
-pub const SECPKG_CALL_WOWCLIENT: u32 = 64u32;
-pub const SECPKG_CALL_WOWX86: u32 = 64u32;
+pub const SECPKG_CALL_PROCESS_TERM: u32 = 256;
+pub const SECPKG_CALL_RECURSIVE: u32 = 8;
+pub const SECPKG_CALL_SYSTEM_PROC: u32 = 8192;
+pub const SECPKG_CALL_THREAD_TERM: u32 = 128;
+pub const SECPKG_CALL_UNLOCK: u32 = 131072;
+pub const SECPKG_CALL_URGENT: u32 = 4;
+pub const SECPKG_CALL_WINLOGON: u32 = 2048;
+pub const SECPKG_CALL_WOWA32: u32 = 262144;
+pub const SECPKG_CALL_WOWCLIENT: u32 = 64;
+pub const SECPKG_CALL_WOWX86: u32 = 64;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECPKG_CLIENT_INFO {
     pub LogonId: super::super::super::Foundation::LUID,
     pub ProcessID: u32,
     pub ThreadID: u32,
-    pub HasTcbPrivilege: bool,
-    pub Impersonating: bool,
-    pub Restricted: bool,
+    pub HasTcbPrivilege: u8,
+    pub Impersonating: u8,
+    pub Restricted: u8,
     pub ClientFlags: u8,
     pub ImpersonationLevel: super::super::SECURITY_IMPERSONATION_LEVEL,
     pub ClientToken: super::super::super::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECPKG_CLIENT_INFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECPKG_CLIENT_INFO_EX {
     pub LogonId: super::super::super::Foundation::LUID,
     pub ProcessID: u32,
     pub ThreadID: u32,
-    pub HasTcbPrivilege: bool,
-    pub Impersonating: bool,
-    pub Restricted: bool,
+    pub HasTcbPrivilege: u8,
+    pub Impersonating: u8,
+    pub Restricted: u8,
     pub ClientFlags: u8,
     pub ImpersonationLevel: super::super::SECURITY_IMPERSONATION_LEVEL,
     pub ClientToken: super::super::super::Foundation::HANDLE,
     pub IdentificationLogonId: super::super::super::Foundation::LUID,
     pub IdentificationToken: super::super::super::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECPKG_CLIENT_INFO_EX {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_CLIENT_PROCESS_TERMINATED: u32 = 1u32;
-pub const SECPKG_CLIENT_THREAD_TERMINATED: u32 = 2u32;
-pub const SECPKG_CONTEXT_EXPORT_DELETE_OLD: EXPORT_SECURITY_CONTEXT_FLAGS = 2u32;
-pub const SECPKG_CONTEXT_EXPORT_RESET_NEW: EXPORT_SECURITY_CONTEXT_FLAGS = 1u32;
-pub const SECPKG_CONTEXT_EXPORT_TO_KERNEL: EXPORT_SECURITY_CONTEXT_FLAGS = 4u32;
+pub const SECPKG_CLIENT_PROCESS_TERMINATED: u32 = 1;
+pub const SECPKG_CLIENT_THREAD_TERMINATED: u32 = 2;
+pub const SECPKG_CONTEXT_EXPORT_DELETE_OLD: EXPORT_SECURITY_CONTEXT_FLAGS = 2;
+pub const SECPKG_CONTEXT_EXPORT_RESET_NEW: EXPORT_SECURITY_CONTEXT_FLAGS = 1;
+pub const SECPKG_CONTEXT_EXPORT_TO_KERNEL: EXPORT_SECURITY_CONTEXT_FLAGS = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SECPKG_CONTEXT_THUNKS {
@@ -3655,6 +3825,7 @@ impl Default for SECPKG_CONTEXT_THUNKS {
 }
 pub type SECPKG_CRED = u32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECPKG_CREDENTIAL {
     pub Version: u64,
@@ -3672,29 +3843,31 @@ pub struct SECPKG_CREDENTIAL {
     pub PackageList: SECPKG_BYTE_VECTOR,
     pub MarshaledSuppliedCreds: SECPKG_BYTE_VECTOR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECPKG_CREDENTIAL {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_CREDENTIAL_ATTRIBUTE: u32 = 0u32;
-pub const SECPKG_CREDENTIAL_FLAGS_CALLER_HAS_TCB: u32 = 1u32;
-pub const SECPKG_CREDENTIAL_FLAGS_CREDMAN_CRED: u32 = 2u32;
-pub const SECPKG_CREDENTIAL_VERSION: u32 = 201u32;
-pub const SECPKG_CRED_ATTR_CERT: u32 = 4u32;
-pub const SECPKG_CRED_ATTR_KDC_PROXY_SETTINGS: u32 = 3u32;
-pub const SECPKG_CRED_ATTR_NAMES: u32 = 1u32;
-pub const SECPKG_CRED_ATTR_PAC_BYPASS: u32 = 5u32;
-pub const SECPKG_CRED_ATTR_SSI_PROVIDER: u32 = 2u32;
-pub const SECPKG_CRED_AUTOLOGON_RESTRICTED: u32 = 16u32;
-pub const SECPKG_CRED_BOTH: u32 = 3u32;
+pub const SECPKG_CREDENTIAL_ATTRIBUTE: u32 = 0;
+pub const SECPKG_CREDENTIAL_FLAGS_CALLER_HAS_TCB: u32 = 1;
+pub const SECPKG_CREDENTIAL_FLAGS_CREDMAN_CRED: u32 = 2;
+pub const SECPKG_CREDENTIAL_VERSION: u32 = 201;
+pub const SECPKG_CRED_ATTR_CERT: u32 = 4;
+pub const SECPKG_CRED_ATTR_KDC_PROXY_SETTINGS: u32 = 3;
+pub const SECPKG_CRED_ATTR_NAMES: u32 = 1;
+pub const SECPKG_CRED_ATTR_PAC_BYPASS: u32 = 5;
+pub const SECPKG_CRED_ATTR_SSI_PROVIDER: u32 = 2;
+pub const SECPKG_CRED_AUTOLOGON_RESTRICTED: u32 = 16;
+pub const SECPKG_CRED_BOTH: u32 = 3;
 pub type SECPKG_CRED_CLASS = i32;
-pub const SECPKG_CRED_DEFAULT: u32 = 4u32;
-pub const SECPKG_CRED_INBOUND: SECPKG_CRED = 1u32;
-pub const SECPKG_CRED_OUTBOUND: SECPKG_CRED = 2u32;
-pub const SECPKG_CRED_PROCESS_POLICY_ONLY: u32 = 32u32;
-pub const SECPKG_CRED_RESERVED: u32 = 4026531840u32;
+pub const SECPKG_CRED_DEFAULT: u32 = 4;
+pub const SECPKG_CRED_INBOUND: SECPKG_CRED = 1;
+pub const SECPKG_CRED_OUTBOUND: SECPKG_CRED = 2;
+pub const SECPKG_CRED_PROCESS_POLICY_ONLY: u32 = 32;
+pub const SECPKG_CRED_RESERVED: u32 = 4026531840;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_DLL_FUNCTIONS {
     pub AllocateHeap: PLSA_ALLOCATE_LSA_HEAP,
@@ -3767,34 +3940,34 @@ impl Default for SECPKG_EXTRA_OIDS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_FLAG_ACCEPT_WIN32_NAME: u32 = 512u32;
-pub const SECPKG_FLAG_APPCONTAINER_CHECKS: u32 = 8388608u32;
-pub const SECPKG_FLAG_APPCONTAINER_PASSTHROUGH: u32 = 4194304u32;
-pub const SECPKG_FLAG_APPLY_LOOPBACK: u32 = 33554432u32;
-pub const SECPKG_FLAG_ASCII_BUFFERS: u32 = 16384u32;
-pub const SECPKG_FLAG_CLIENT_ONLY: u32 = 64u32;
-pub const SECPKG_FLAG_CONNECTION: u32 = 16u32;
-pub const SECPKG_FLAG_CREDENTIAL_ISOLATION_ENABLED: u32 = 16777216u32;
-pub const SECPKG_FLAG_DATAGRAM: u32 = 8u32;
-pub const SECPKG_FLAG_DELEGATION: u32 = 131072u32;
-pub const SECPKG_FLAG_EXTENDED_ERROR: u32 = 128u32;
-pub const SECPKG_FLAG_FRAGMENT: u32 = 32768u32;
-pub const SECPKG_FLAG_GSS_COMPATIBLE: u32 = 4096u32;
-pub const SECPKG_FLAG_IMPERSONATION: u32 = 256u32;
-pub const SECPKG_FLAG_INTEGRITY: u32 = 1u32;
-pub const SECPKG_FLAG_LOGON: u32 = 8192u32;
-pub const SECPKG_FLAG_MULTI_REQUIRED: u32 = 32u32;
-pub const SECPKG_FLAG_MUTUAL_AUTH: u32 = 65536u32;
-pub const SECPKG_FLAG_NEGOTIABLE: u32 = 2048u32;
-pub const SECPKG_FLAG_NEGOTIABLE2: u32 = 2097152u32;
-pub const SECPKG_FLAG_NEGO_EXTENDER: u32 = 1048576u32;
-pub const SECPKG_FLAG_PRIVACY: u32 = 2u32;
-pub const SECPKG_FLAG_READONLY_WITH_CHECKSUM: u32 = 262144u32;
-pub const SECPKG_FLAG_RESTRICTED_TOKENS: u32 = 524288u32;
-pub const SECPKG_FLAG_STREAM: u32 = 1024u32;
-pub const SECPKG_FLAG_TOKEN_ONLY: u32 = 4u32;
+pub const SECPKG_FLAG_ACCEPT_WIN32_NAME: u32 = 512;
+pub const SECPKG_FLAG_APPCONTAINER_CHECKS: u32 = 8388608;
+pub const SECPKG_FLAG_APPCONTAINER_PASSTHROUGH: u32 = 4194304;
+pub const SECPKG_FLAG_APPLY_LOOPBACK: u32 = 33554432;
+pub const SECPKG_FLAG_ASCII_BUFFERS: u32 = 16384;
+pub const SECPKG_FLAG_CLIENT_ONLY: u32 = 64;
+pub const SECPKG_FLAG_CONNECTION: u32 = 16;
+pub const SECPKG_FLAG_CREDENTIAL_ISOLATION_ENABLED: u32 = 16777216;
+pub const SECPKG_FLAG_DATAGRAM: u32 = 8;
+pub const SECPKG_FLAG_DELEGATION: u32 = 131072;
+pub const SECPKG_FLAG_EXTENDED_ERROR: u32 = 128;
+pub const SECPKG_FLAG_FRAGMENT: u32 = 32768;
+pub const SECPKG_FLAG_GSS_COMPATIBLE: u32 = 4096;
+pub const SECPKG_FLAG_IMPERSONATION: u32 = 256;
+pub const SECPKG_FLAG_INTEGRITY: u32 = 1;
+pub const SECPKG_FLAG_LOGON: u32 = 8192;
+pub const SECPKG_FLAG_MULTI_REQUIRED: u32 = 32;
+pub const SECPKG_FLAG_MUTUAL_AUTH: u32 = 65536;
+pub const SECPKG_FLAG_NEGOTIABLE: u32 = 2048;
+pub const SECPKG_FLAG_NEGOTIABLE2: u32 = 2097152;
+pub const SECPKG_FLAG_NEGO_EXTENDER: u32 = 1048576;
+pub const SECPKG_FLAG_PRIVACY: u32 = 2;
+pub const SECPKG_FLAG_READONLY_WITH_CHECKSUM: u32 = 262144;
+pub const SECPKG_FLAG_RESTRICTED_TOKENS: u32 = 524288;
+pub const SECPKG_FLAG_STREAM: u32 = 1024;
+pub const SECPKG_FLAG_TOKEN_ONLY: u32 = 4;
 #[repr(C)]
-#[cfg(all(feature = "Win32_Security_Credentials", feature = "Win32_System_Threading"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials", feature = "Win32_System_Threading"))]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_FUNCTION_TABLE {
     pub InitializePackage: PLSA_AP_INITIALIZE_PACKAGE,
@@ -3852,20 +4025,20 @@ impl Default for SECPKG_GSS_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_ID_NONE: u32 = 65535u32;
-pub const SECPKG_INTERFACE_VERSION: u32 = 65536u32;
-pub const SECPKG_INTERFACE_VERSION_10: u32 = 33554432u32;
-pub const SECPKG_INTERFACE_VERSION_11: u32 = 67108864u32;
-pub const SECPKG_INTERFACE_VERSION_2: u32 = 131072u32;
-pub const SECPKG_INTERFACE_VERSION_3: u32 = 262144u32;
-pub const SECPKG_INTERFACE_VERSION_4: u32 = 524288u32;
-pub const SECPKG_INTERFACE_VERSION_5: u32 = 1048576u32;
-pub const SECPKG_INTERFACE_VERSION_6: u32 = 2097152u32;
-pub const SECPKG_INTERFACE_VERSION_7: u32 = 4194304u32;
-pub const SECPKG_INTERFACE_VERSION_8: u32 = 8388608u32;
-pub const SECPKG_INTERFACE_VERSION_9: u32 = 16777216u32;
+pub const SECPKG_ID_NONE: u32 = 65535;
+pub const SECPKG_INTERFACE_VERSION: u32 = 65536;
+pub const SECPKG_INTERFACE_VERSION_10: u32 = 33554432;
+pub const SECPKG_INTERFACE_VERSION_11: u32 = 67108864;
+pub const SECPKG_INTERFACE_VERSION_2: u32 = 131072;
+pub const SECPKG_INTERFACE_VERSION_3: u32 = 262144;
+pub const SECPKG_INTERFACE_VERSION_4: u32 = 524288;
+pub const SECPKG_INTERFACE_VERSION_5: u32 = 1048576;
+pub const SECPKG_INTERFACE_VERSION_6: u32 = 2097152;
+pub const SECPKG_INTERFACE_VERSION_7: u32 = 4194304;
+pub const SECPKG_INTERFACE_VERSION_8: u32 = 8388608;
+pub const SECPKG_INTERFACE_VERSION_9: u32 = 16777216;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_KERNEL_FUNCTIONS {
     pub AllocateHeap: PLSA_ALLOCATE_LSA_HEAP,
@@ -3879,7 +4052,7 @@ pub struct SECPKG_KERNEL_FUNCTIONS {
     pub LocatePackageById: PKSEC_LOCATE_PKG_BY_ID,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Kernel")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Kernel"))]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_KERNEL_FUNCTION_TABLE {
     pub Initialize: KspInitPackageFn,
@@ -3899,9 +4072,9 @@ pub struct SECPKG_KERNEL_FUNCTION_TABLE {
     pub SerializeAuthData: KspSerializeAuthDataFn,
 }
 pub const SECPKG_LSAMODEINIT_NAME: windows_sys::core::PCSTR = windows_sys::core::s!("SpLsaModeInitialize");
-pub const SECPKG_MAX_OID_LENGTH: u32 = 32u32;
-pub const SECPKG_MSVAV_FLAGS_VALID: u32 = 1u32;
-pub const SECPKG_MSVAV_TIMESTAMP_VALID: u32 = 2u32;
+pub const SECPKG_MAX_OID_LENGTH: u32 = 32;
+pub const SECPKG_MSVAV_FLAGS_VALID: u32 = 1;
+pub const SECPKG_MSVAV_TIMESTAMP_VALID: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_MUTUAL_AUTH_LEVEL {
@@ -3919,12 +4092,13 @@ impl Default for SECPKG_NEGO2_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_NEGOTIATION_COMPLETE: u32 = 0u32;
-pub const SECPKG_NEGOTIATION_DIRECT: u32 = 3u32;
-pub const SECPKG_NEGOTIATION_IN_PROGRESS: u32 = 2u32;
-pub const SECPKG_NEGOTIATION_OPTIMISTIC: u32 = 1u32;
-pub const SECPKG_NEGOTIATION_TRY_MULTICRED: u32 = 4u32;
+pub const SECPKG_NEGOTIATION_COMPLETE: u32 = 0;
+pub const SECPKG_NEGOTIATION_DIRECT: u32 = 3;
+pub const SECPKG_NEGOTIATION_IN_PROGRESS: u32 = 2;
+pub const SECPKG_NEGOTIATION_OPTIMISTIC: u32 = 1;
+pub const SECPKG_NEGOTIATION_TRY_MULTICRED: u32 = 4;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECPKG_NTLM_TARGETINFO {
     pub Flags: u32,
@@ -3937,19 +4111,20 @@ pub struct SECPKG_NTLM_TARGETINFO {
     pub MsvAvTimestamp: super::super::super::Foundation::FILETIME,
     pub MsvAvTargetName: windows_sys::core::PWSTR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECPKG_NTLM_TARGETINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_OPTIONS_PERMANENT: u32 = 1u32;
-pub const SECPKG_OPTIONS_TYPE_LSA: SECURITY_PACKAGE_OPTIONS_TYPE = 1u32;
-pub const SECPKG_OPTIONS_TYPE_SSPI: SECURITY_PACKAGE_OPTIONS_TYPE = 2u32;
-pub const SECPKG_OPTIONS_TYPE_UNKNOWN: SECURITY_PACKAGE_OPTIONS_TYPE = 0u32;
-pub const SECPKG_PACKAGE_CHANGE_LOAD: SECPKG_PACKAGE_CHANGE_TYPE = 0u32;
-pub const SECPKG_PACKAGE_CHANGE_SELECT: SECPKG_PACKAGE_CHANGE_TYPE = 2u32;
+pub const SECPKG_OPTIONS_PERMANENT: u32 = 1;
+pub const SECPKG_OPTIONS_TYPE_LSA: SECURITY_PACKAGE_OPTIONS_TYPE = 1;
+pub const SECPKG_OPTIONS_TYPE_SSPI: SECURITY_PACKAGE_OPTIONS_TYPE = 2;
+pub const SECPKG_OPTIONS_TYPE_UNKNOWN: SECURITY_PACKAGE_OPTIONS_TYPE = 0;
+pub const SECPKG_PACKAGE_CHANGE_LOAD: SECPKG_PACKAGE_CHANGE_TYPE = 0;
+pub const SECPKG_PACKAGE_CHANGE_SELECT: SECPKG_PACKAGE_CHANGE_TYPE = 2;
 pub type SECPKG_PACKAGE_CHANGE_TYPE = u32;
-pub const SECPKG_PACKAGE_CHANGE_UNLOAD: SECPKG_PACKAGE_CHANGE_TYPE = 1u32;
+pub const SECPKG_PACKAGE_CHANGE_UNLOAD: SECPKG_PACKAGE_CHANGE_TYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SECPKG_PARAMETERS {
@@ -3967,6 +4142,7 @@ impl Default for SECPKG_PARAMETERS {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_POST_LOGON_USER_INFO {
     pub Flags: u32,
@@ -3974,6 +4150,7 @@ pub struct SECPKG_POST_LOGON_USER_INFO {
     pub LinkedLogonId: super::super::super::Foundation::LUID,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECPKG_PRIMARY_CRED {
     pub LogonId: super::super::super::Foundation::LUID,
@@ -3991,12 +4168,14 @@ pub struct SECPKG_PRIMARY_CRED {
     pub Spare3: LSA_UNICODE_STRING,
     pub Spare4: LSA_UNICODE_STRING,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECPKG_PRIMARY_CRED {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECPKG_PRIMARY_CRED_EX {
     pub LogonId: super::super::super::Foundation::LUID,
@@ -4017,13 +4196,15 @@ pub struct SECPKG_PRIMARY_CRED_EX {
     pub PrevLogonId: super::super::super::Foundation::LUID,
     pub FlagsEx: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECPKG_PRIMARY_CRED_EX {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_PRIMARY_CRED_EX_FLAGS_EX_DELEGATION_TOKEN: u32 = 1u32;
+pub const SECPKG_PRIMARY_CRED_EX_FLAGS_EX_DELEGATION_TOKEN: u32 = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECPKG_REDIRECTED_LOGON_BUFFER {
     pub RedirectedLogonGuid: windows_sys::core::GUID,
@@ -4035,6 +4216,7 @@ pub struct SECPKG_REDIRECTED_LOGON_BUFFER {
     pub GetSupplementalCreds: PLSA_REDIRECTED_LOGON_GET_SUPP_CREDS,
     pub GetRedirectedLogonSid: PLSA_REDIRECTED_LOGON_GET_SID,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECPKG_REDIRECTED_LOGON_BUFFER {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4060,13 +4242,13 @@ pub struct SECPKG_SHORT_VECTOR {
     pub ShortArrayOffset: u32,
     pub ShortArrayCount: u16,
 }
-pub const SECPKG_STATE_CRED_ISOLATION_ENABLED: u32 = 32u32;
-pub const SECPKG_STATE_DOMAIN_CONTROLLER: u32 = 4u32;
-pub const SECPKG_STATE_ENCRYPTION_PERMITTED: u32 = 1u32;
-pub const SECPKG_STATE_RESERVED_1: u32 = 2147483648u32;
-pub const SECPKG_STATE_STANDALONE: u32 = 16u32;
-pub const SECPKG_STATE_STRONG_ENCRYPTION_PERMITTED: u32 = 2u32;
-pub const SECPKG_STATE_WORKSTATION: u32 = 8u32;
+pub const SECPKG_STATE_CRED_ISOLATION_ENABLED: u32 = 32;
+pub const SECPKG_STATE_DOMAIN_CONTROLLER: u32 = 4;
+pub const SECPKG_STATE_ENCRYPTION_PERMITTED: u32 = 1;
+pub const SECPKG_STATE_RESERVED_1: u32 = 2147483648;
+pub const SECPKG_STATE_STANDALONE: u32 = 16;
+pub const SECPKG_STATE_STRONG_ENCRYPTION_PERMITTED: u32 = 2;
+pub const SECPKG_STATE_WORKSTATION: u32 = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SECPKG_SUPPLEMENTAL_CRED {
@@ -4101,6 +4283,7 @@ pub struct SECPKG_SUPPLIED_CREDENTIAL {
     pub CredFlags: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECPKG_SURROGATE_LOGON {
     pub Version: u32,
@@ -4108,6 +4291,7 @@ pub struct SECPKG_SURROGATE_LOGON {
     pub EntryCount: u32,
     pub Entries: *mut SECPKG_SURROGATE_LOGON_ENTRY,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECPKG_SURROGATE_LOGON {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4124,7 +4308,7 @@ impl Default for SECPKG_SURROGATE_LOGON_ENTRY {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_SURROGATE_LOGON_VERSION_1: u32 = 1u32;
+pub const SECPKG_SURROGATE_LOGON_VERSION_1: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SECPKG_TARGETINFO {
@@ -4136,9 +4320,10 @@ impl Default for SECPKG_TARGETINFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECPKG_UNICODE_ATTRIBUTE: u32 = 2147483648u32;
+pub const SECPKG_UNICODE_ATTRIBUTE: u32 = 2147483648;
 pub const SECPKG_USERMODEINIT_NAME: windows_sys::core::PCSTR = windows_sys::core::s!("SpUserModeInitialize");
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct SECPKG_USER_FUNCTION_TABLE {
     pub InstanceInit: SpInstanceInitFn,
@@ -4162,16 +4347,17 @@ pub struct SECPKG_USER_FUNCTION_TABLE {
 pub struct SECPKG_WOW_CLIENT_DLL {
     pub WowClientDllPath: SECURITY_STRING,
 }
-pub const SECQOP_WRAP_NO_ENCRYPT: u32 = 2147483649u32;
-pub const SECQOP_WRAP_OOB_DATA: u32 = 1073741824u32;
-pub const SECRET_QUERY_VALUE: i32 = 2i32;
-pub const SECRET_SET_VALUE: i32 = 1i32;
+pub const SECQOP_WRAP_NO_ENCRYPT: u32 = 2147483649;
+pub const SECQOP_WRAP_OOB_DATA: u32 = 1073741824;
+pub const SECRET_QUERY_VALUE: i32 = 2;
+pub const SECRET_SET_VALUE: i32 = 1;
 pub const SECURITY_ENTRYPOINT: windows_sys::core::PCWSTR = windows_sys::core::w!("INITSECURITYINTERFACEA");
 pub const SECURITY_ENTRYPOINT16: windows_sys::core::PCSTR = windows_sys::core::s!("INITSECURITYINTERFACEA");
 pub const SECURITY_ENTRYPOINT_ANSI: windows_sys::core::PCWSTR = windows_sys::core::w!("InitSecurityInterfaceW");
 pub const SECURITY_ENTRYPOINT_ANSIA: windows_sys::core::PCSTR = windows_sys::core::s!("InitSecurityInterfaceA");
 pub const SECURITY_ENTRYPOINT_ANSIW: windows_sys::core::PCSTR = windows_sys::core::s!("InitSecurityInterfaceW");
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SECURITY_LOGON_SESSION_DATA {
     pub Size: u32,
@@ -4198,6 +4384,7 @@ pub struct SECURITY_LOGON_SESSION_DATA {
     pub PasswordCanChange: i64,
     pub PasswordMustChange: i64,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SECURITY_LOGON_SESSION_DATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4207,22 +4394,22 @@ impl Default for SECURITY_LOGON_SESSION_DATA {
 #[derive(Clone, Copy)]
 pub struct SECURITY_LOGON_TYPE(pub i32);
 impl SECURITY_LOGON_TYPE {
-    pub const UndefinedLogonType: Self = Self(0i32);
-    pub const Interactive: Self = Self(2i32);
-    pub const Network: Self = Self(3i32);
-    pub const Batch: Self = Self(4i32);
-    pub const Service: Self = Self(5i32);
-    pub const Proxy: Self = Self(6i32);
-    pub const Unlock: Self = Self(7i32);
-    pub const NetworkCleartext: Self = Self(8i32);
-    pub const NewCredentials: Self = Self(9i32);
-    pub const RemoteInteractive: Self = Self(10i32);
-    pub const CachedInteractive: Self = Self(11i32);
-    pub const CachedRemoteInteractive: Self = Self(12i32);
-    pub const CachedUnlock: Self = Self(13i32);
+    pub const UndefinedLogonType: Self = Self(0);
+    pub const Interactive: Self = Self(2);
+    pub const Network: Self = Self(3);
+    pub const Batch: Self = Self(4);
+    pub const Service: Self = Self(5);
+    pub const Proxy: Self = Self(6);
+    pub const Unlock: Self = Self(7);
+    pub const NetworkCleartext: Self = Self(8);
+    pub const NewCredentials: Self = Self(9);
+    pub const RemoteInteractive: Self = Self(10);
+    pub const CachedInteractive: Self = Self(11);
+    pub const CachedRemoteInteractive: Self = Self(12);
+    pub const CachedUnlock: Self = Self(13);
 }
-pub const SECURITY_NATIVE_DREP: u32 = 16u32;
-pub const SECURITY_NETWORK_DREP: u32 = 0u32;
+pub const SECURITY_NATIVE_DREP: u32 = 16;
+pub const SECURITY_NETWORK_DREP: u32 = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SECURITY_PACKAGE_OPTIONS {
@@ -4250,11 +4437,11 @@ impl Default for SECURITY_STRING {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION: u32 = 1u32;
-pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_2: u32 = 2u32;
-pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_3: u32 = 3u32;
-pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_4: u32 = 4u32;
-pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_5: u32 = 5u32;
+pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION: u32 = 1;
+pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_2: u32 = 2;
+pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_3: u32 = 3;
+pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_4: u32 = 4;
+pub const SECURITY_SUPPORT_PROVIDER_INTERFACE_VERSION_5: u32 = 5;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SECURITY_USER_DATA {
@@ -4316,7 +4503,7 @@ pub struct SEC_CHANNEL_BINDINGS {
     pub cbApplicationDataLength: u32,
     pub dwApplicationDataOffset: u32,
 }
-pub const SEC_CHANNEL_BINDINGS_AUDIT_BINDINGS: u32 = 1u32;
+pub const SEC_CHANNEL_BINDINGS_AUDIT_BINDINGS: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SEC_CHANNEL_BINDINGS_EX {
@@ -4338,14 +4525,14 @@ pub struct SEC_CHANNEL_BINDINGS_EX {
 pub struct SEC_CHANNEL_BINDINGS_RESULT {
     pub flags: u32,
 }
-pub const SEC_CHANNEL_BINDINGS_RESULT_ABSENT: u32 = 2u32;
-pub const SEC_CHANNEL_BINDINGS_RESULT_CLIENT_SUPPORT: u32 = 1u32;
-pub const SEC_CHANNEL_BINDINGS_RESULT_NOTVALID_MISMATCH: u32 = 4u32;
-pub const SEC_CHANNEL_BINDINGS_RESULT_NOTVALID_MISSING: u32 = 8u32;
-pub const SEC_CHANNEL_BINDINGS_RESULT_VALID_MATCHED: u32 = 16u32;
-pub const SEC_CHANNEL_BINDINGS_RESULT_VALID_MISSING: u32 = 64u32;
-pub const SEC_CHANNEL_BINDINGS_RESULT_VALID_PROXY: u32 = 32u32;
-pub const SEC_CHANNEL_BINDINGS_VALID_FLAGS: u32 = 1u32;
+pub const SEC_CHANNEL_BINDINGS_RESULT_ABSENT: u32 = 2;
+pub const SEC_CHANNEL_BINDINGS_RESULT_CLIENT_SUPPORT: u32 = 1;
+pub const SEC_CHANNEL_BINDINGS_RESULT_NOTVALID_MISMATCH: u32 = 4;
+pub const SEC_CHANNEL_BINDINGS_RESULT_NOTVALID_MISSING: u32 = 8;
+pub const SEC_CHANNEL_BINDINGS_RESULT_VALID_MATCHED: u32 = 16;
+pub const SEC_CHANNEL_BINDINGS_RESULT_VALID_MISSING: u32 = 64;
+pub const SEC_CHANNEL_BINDINGS_RESULT_VALID_PROXY: u32 = 32;
+pub const SEC_CHANNEL_BINDINGS_VALID_FLAGS: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SEC_DTLS_MTU {
@@ -4458,9 +4645,9 @@ pub struct SEC_WINNT_AUTH_IDENTITY32 {
     pub PasswordLength: u32,
     pub Flags: u32,
 }
-pub const SEC_WINNT_AUTH_IDENTITY_ENCRYPT_FOR_SYSTEM: u32 = 4u32;
-pub const SEC_WINNT_AUTH_IDENTITY_ENCRYPT_SAME_LOGON: u32 = 1u32;
-pub const SEC_WINNT_AUTH_IDENTITY_ENCRYPT_SAME_PROCESS: u32 = 2u32;
+pub const SEC_WINNT_AUTH_IDENTITY_ENCRYPT_FOR_SYSTEM: u32 = 4;
+pub const SEC_WINNT_AUTH_IDENTITY_ENCRYPT_SAME_LOGON: u32 = 1;
+pub const SEC_WINNT_AUTH_IDENTITY_ENCRYPT_SAME_PROCESS: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SEC_WINNT_AUTH_IDENTITY_EX2 {
@@ -4532,20 +4719,20 @@ impl Default for SEC_WINNT_AUTH_IDENTITY_EXW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_ID_PROVIDER: u32 = 524288u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_NULL_DOMAIN: u32 = 262144u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_NULL_USER: u32 = 131072u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_PROCESS_ENCRYPTED: u32 = 16u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_RESERVED: u32 = 65536u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_CREDPROV_DO_NOT_LOAD: u32 = 268435456u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_CREDPROV_DO_NOT_SAVE: u32 = 2147483648u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_NO_CHECKBOX: u32 = 536870912u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_SAVE_CRED_BY_CALLER: u32 = 2147483648u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_SAVE_CRED_CHECKED: u32 = 1073741824u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_USE_MASK: u32 = 4278190080u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SYSTEM_ENCRYPTED: u32 = 128u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SYSTEM_PROTECTED: u32 = 32u32;
-pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_USER_PROTECTED: u32 = 64u32;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_ID_PROVIDER: u32 = 524288;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_NULL_DOMAIN: u32 = 262144;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_NULL_USER: u32 = 131072;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_PROCESS_ENCRYPTED: u32 = 16;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_RESERVED: u32 = 65536;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_CREDPROV_DO_NOT_LOAD: u32 = 268435456;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_CREDPROV_DO_NOT_SAVE: u32 = 2147483648;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_NO_CHECKBOX: u32 = 536870912;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_SAVE_CRED_BY_CALLER: u32 = 2147483648;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_SAVE_CRED_CHECKED: u32 = 1073741824;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SSPIPFC_USE_MASK: u32 = 4278190080;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SYSTEM_ENCRYPTED: u32 = 128;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_SYSTEM_PROTECTED: u32 = 32;
+pub const SEC_WINNT_AUTH_IDENTITY_FLAGS_USER_PROTECTED: u32 = 64;
 #[repr(C)]
 #[cfg(feature = "Win32_System_Rpc")]
 #[derive(Clone, Copy)]
@@ -4562,10 +4749,10 @@ impl Default for SEC_WINNT_AUTH_IDENTITY_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SEC_WINNT_AUTH_IDENTITY_MARSHALLED: u32 = 4u32;
-pub const SEC_WINNT_AUTH_IDENTITY_ONLY: u32 = 8u32;
-pub const SEC_WINNT_AUTH_IDENTITY_VERSION: u32 = 512u32;
-pub const SEC_WINNT_AUTH_IDENTITY_VERSION_2: u32 = 513u32;
+pub const SEC_WINNT_AUTH_IDENTITY_MARSHALLED: u32 = 4;
+pub const SEC_WINNT_AUTH_IDENTITY_ONLY: u32 = 8;
+pub const SEC_WINNT_AUTH_IDENTITY_VERSION: u32 = 512;
+pub const SEC_WINNT_AUTH_IDENTITY_VERSION_2: u32 = 513;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SEND_GENERIC_TLS_EXTENSION {
@@ -4580,8 +4767,8 @@ impl Default for SEND_GENERIC_TLS_EXTENSION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SESSION_TICKET_INFO_V0: u32 = 0u32;
-pub const SESSION_TICKET_INFO_VERSION: u32 = 0u32;
+pub const SESSION_TICKET_INFO_V0: u32 = 0;
+pub const SESSION_TICKET_INFO_VERSION: u32 = 0;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type SET_CONTEXT_ATTRIBUTES_FN_A = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: u32, param2: *mut core::ffi::c_void, param3: u32) -> windows_sys::core::HRESULT>;
 #[cfg(feature = "Win32_Security_Credentials")]
@@ -4615,7 +4802,7 @@ impl Default for SE_ADT_CLAIMS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SE_ADT_OBJECT_ONLY: u32 = 1u32;
+pub const SE_ADT_OBJECT_ONLY: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SE_ADT_OBJECT_TYPE {
@@ -4624,8 +4811,8 @@ pub struct SE_ADT_OBJECT_TYPE {
     pub Level: u16,
     pub AccessMask: u32,
 }
-pub const SE_ADT_PARAMETERS_SELF_RELATIVE: u32 = 1u32;
-pub const SE_ADT_PARAMETERS_SEND_TO_LSA: u32 = 2u32;
+pub const SE_ADT_PARAMETERS_SELF_RELATIVE: u32 = 1;
+pub const SE_ADT_PARAMETERS_SEND_TO_LSA: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SE_ADT_PARAMETER_ARRAY {
@@ -4674,11 +4861,11 @@ impl Default for SE_ADT_PARAMETER_ARRAY_EX {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SE_ADT_PARAMETER_EXTENSIBLE_AUDIT: u32 = 4u32;
-pub const SE_ADT_PARAMETER_GENERIC_AUDIT: u32 = 8u32;
+pub const SE_ADT_PARAMETER_EXTENSIBLE_AUDIT: u32 = 4;
+pub const SE_ADT_PARAMETER_GENERIC_AUDIT: u32 = 8;
 pub type SE_ADT_PARAMETER_TYPE = i32;
-pub const SE_ADT_PARAMETER_WRITE_SYNCHRONOUS: u32 = 16u32;
-pub const SE_ADT_POLICY_AUDIT_EVENT_TYPE_EX_BEGIN: u32 = 100u32;
+pub const SE_ADT_PARAMETER_WRITE_SYNCHRONOUS: u32 = 16;
+pub const SE_ADT_POLICY_AUDIT_EVENT_TYPE_EX_BEGIN: u32 = 100;
 pub const SE_BATCH_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeBatchLogonRight");
 pub const SE_DENY_BATCH_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeDenyBatchLogonRight");
 pub const SE_DENY_INTERACTIVE_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeDenyInteractiveLogonRight");
@@ -4686,8 +4873,8 @@ pub const SE_DENY_NETWORK_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::c
 pub const SE_DENY_REMOTE_INTERACTIVE_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeDenyRemoteInteractiveLogonRight");
 pub const SE_DENY_SERVICE_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeDenyServiceLogonRight");
 pub const SE_INTERACTIVE_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeInteractiveLogonRight");
-pub const SE_MAX_AUDIT_PARAMETERS: u32 = 32u32;
-pub const SE_MAX_GENERIC_AUDIT_PARAMETERS: u32 = 28u32;
+pub const SE_MAX_AUDIT_PARAMETERS: u32 = 32;
+pub const SE_MAX_GENERIC_AUDIT_PARAMETERS: u32 = 28;
 pub const SE_NETWORK_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeNetworkLogonRight");
 pub const SE_REMOTE_INTERACTIVE_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeRemoteInteractiveLogonRight");
 pub const SE_SERVICE_LOGON_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SeServiceLogonRight");
@@ -4702,8 +4889,8 @@ pub struct SL_ACTIVATION_INFO_HEADER {
     pub r#type: SL_ACTIVATION_TYPE,
 }
 pub type SL_ACTIVATION_TYPE = i32;
-pub const SL_ACTIVATION_TYPE_ACTIVE_DIRECTORY: SL_ACTIVATION_TYPE = 1i32;
-pub const SL_ACTIVATION_TYPE_DEFAULT: SL_ACTIVATION_TYPE = 0i32;
+pub const SL_ACTIVATION_TYPE_ACTIVE_DIRECTORY: SL_ACTIVATION_TYPE = 1;
+pub const SL_ACTIVATION_TYPE_DEFAULT: SL_ACTIVATION_TYPE = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SL_AD_ACTIVATION_INFO {
@@ -4716,13 +4903,13 @@ impl Default for SL_AD_ACTIVATION_INFO {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SL_CLIENTAPI_ZONE: u32 = 61440u32;
-pub const SL_DATA_BINARY: SLDATATYPE = 3u32;
-pub const SL_DATA_DWORD: SLDATATYPE = 4u32;
-pub const SL_DATA_MULTI_SZ: SLDATATYPE = 7u32;
-pub const SL_DATA_NONE: SLDATATYPE = 0u32;
-pub const SL_DATA_SUM: SLDATATYPE = 100u32;
-pub const SL_DATA_SZ: SLDATATYPE = 1u32;
+pub const SL_CLIENTAPI_ZONE: u32 = 61440;
+pub const SL_DATA_BINARY: SLDATATYPE = 3;
+pub const SL_DATA_DWORD: SLDATATYPE = 4;
+pub const SL_DATA_MULTI_SZ: SLDATATYPE = 7;
+pub const SL_DATA_NONE: SLDATATYPE = 0;
+pub const SL_DATA_SUM: SLDATATYPE = 100;
+pub const SL_DATA_SZ: SLDATATYPE = 1;
 pub const SL_DEFAULT_MIGRATION_ENCRYPTOR_URI: windows_sys::core::PCWSTR = windows_sys::core::w!("msft:spp/migrationencryptor/tokenact/1.0");
 pub const SL_EVENT_LICENSING_STATE_CHANGED: windows_sys::core::PCWSTR = windows_sys::core::w!("msft:rm/event/licensingstatechanged");
 pub const SL_EVENT_POLICY_CHANGED: windows_sys::core::PCWSTR = windows_sys::core::w!("msft:rm/event/policychanged");
@@ -5012,20 +5199,20 @@ pub const SL_E_VL_NOT_WINDOWS_SLP: windows_sys::core::HRESULT = 0xC004F035_u32 a
 pub const SL_E_WINDOWS_INVALID_LICENSE_STATE: windows_sys::core::HRESULT = 0xC004F024_u32 as _;
 pub const SL_E_WINDOWS_VERSION_MISMATCH: windows_sys::core::HRESULT = 0xC004E027_u32 as _;
 pub type SL_GENUINE_STATE = i32;
-pub const SL_GEN_STATE_INVALID_LICENSE: SL_GENUINE_STATE = 1i32;
-pub const SL_GEN_STATE_IS_GENUINE: SL_GENUINE_STATE = 0i32;
-pub const SL_GEN_STATE_LAST: SL_GENUINE_STATE = 4i32;
-pub const SL_GEN_STATE_OFFLINE: SL_GENUINE_STATE = 3i32;
-pub const SL_GEN_STATE_TAMPERED: SL_GENUINE_STATE = 2i32;
-pub const SL_ID_ALL_LICENSES: SLIDTYPE = 5i32;
-pub const SL_ID_ALL_LICENSE_FILES: SLIDTYPE = 6i32;
-pub const SL_ID_APPLICATION: SLIDTYPE = 0i32;
-pub const SL_ID_LAST: SLIDTYPE = 8i32;
-pub const SL_ID_LICENSE: SLIDTYPE = 3i32;
-pub const SL_ID_LICENSE_FILE: SLIDTYPE = 2i32;
-pub const SL_ID_PKEY: SLIDTYPE = 4i32;
-pub const SL_ID_PRODUCT_SKU: SLIDTYPE = 1i32;
-pub const SL_ID_STORE_TOKEN: SLIDTYPE = 7i32;
+pub const SL_GEN_STATE_INVALID_LICENSE: SL_GENUINE_STATE = 1;
+pub const SL_GEN_STATE_IS_GENUINE: SL_GENUINE_STATE = 0;
+pub const SL_GEN_STATE_LAST: SL_GENUINE_STATE = 4;
+pub const SL_GEN_STATE_OFFLINE: SL_GENUINE_STATE = 3;
+pub const SL_GEN_STATE_TAMPERED: SL_GENUINE_STATE = 2;
+pub const SL_ID_ALL_LICENSES: SLIDTYPE = 5;
+pub const SL_ID_ALL_LICENSE_FILES: SLIDTYPE = 6;
+pub const SL_ID_APPLICATION: SLIDTYPE = 0;
+pub const SL_ID_LAST: SLIDTYPE = 8;
+pub const SL_ID_LICENSE: SLIDTYPE = 3;
+pub const SL_ID_LICENSE_FILE: SLIDTYPE = 2;
+pub const SL_ID_PKEY: SLIDTYPE = 4;
+pub const SL_ID_PRODUCT_SKU: SLIDTYPE = 1;
+pub const SL_ID_STORE_TOKEN: SLIDTYPE = 7;
 pub const SL_INFO_KEY_ACTIVE_PLUGINS: windows_sys::core::PCWSTR = windows_sys::core::w!("ActivePlugins");
 pub const SL_INFO_KEY_AUTHOR: windows_sys::core::PCWSTR = windows_sys::core::w!("Author");
 pub const SL_INFO_KEY_BIOS_OA2_MINOR_VERSION: windows_sys::core::PCWSTR = windows_sys::core::w!("BiosOA2MinorVersion");
@@ -5061,7 +5248,7 @@ pub const SL_INFO_KEY_SECURE_STORE_ID: windows_sys::core::PCWSTR = windows_sys::
 pub const SL_INFO_KEY_SYSTEM_STATE: windows_sys::core::PCWSTR = windows_sys::core::w!("SystemState");
 pub const SL_INFO_KEY_USE_LICENSE_ACTIVATION_URL: windows_sys::core::PCWSTR = windows_sys::core::w!("EULURL");
 pub const SL_INFO_KEY_VERSION: windows_sys::core::PCWSTR = windows_sys::core::w!("Version");
-pub const SL_INTERNAL_ZONE: u32 = 57344u32;
+pub const SL_INTERNAL_ZONE: u32 = 57344;
 pub const SL_I_NONGENUINE_GRACE_PERIOD: windows_sys::core::HRESULT = 0x4004F065_u32 as _;
 pub const SL_I_NONGENUINE_GRACE_PERIOD_2: windows_sys::core::HRESULT = 0x4004F068_u32 as _;
 pub const SL_I_OOB_GRACE_PERIOD: windows_sys::core::HRESULT = 0x4004F00C_u32 as _;
@@ -5080,13 +5267,13 @@ pub struct SL_LICENSING_STATUS {
     pub hrReason: windows_sys::core::HRESULT,
     pub qwValidityExpiration: u64,
 }
-pub const SL_LICENSING_STATUS_IN_GRACE_PERIOD: SLLICENSINGSTATUS = 2i32;
-pub const SL_LICENSING_STATUS_LAST: SLLICENSINGSTATUS = 4i32;
-pub const SL_LICENSING_STATUS_LICENSED: SLLICENSINGSTATUS = 1i32;
-pub const SL_LICENSING_STATUS_NOTIFICATION: SLLICENSINGSTATUS = 3i32;
-pub const SL_LICENSING_STATUS_UNLICENSED: SLLICENSINGSTATUS = 0i32;
-pub const SL_MDOLLAR_ZONE: u32 = 40960u32;
-pub const SL_MSCH_ZONE: u32 = 49152u32;
+pub const SL_LICENSING_STATUS_IN_GRACE_PERIOD: SLLICENSINGSTATUS = 2;
+pub const SL_LICENSING_STATUS_LAST: SLLICENSINGSTATUS = 4;
+pub const SL_LICENSING_STATUS_LICENSED: SLLICENSINGSTATUS = 1;
+pub const SL_LICENSING_STATUS_NOTIFICATION: SLLICENSINGSTATUS = 3;
+pub const SL_LICENSING_STATUS_UNLICENSED: SLLICENSINGSTATUS = 0;
+pub const SL_MDOLLAR_ZONE: u32 = 40960;
+pub const SL_MSCH_ZONE: u32 = 49152;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SL_NONGENUINE_UI_OPTIONS {
@@ -5113,12 +5300,12 @@ pub const SL_PROP_LAST_ACT_ATTEMPT_HRESULT: windows_sys::core::PCWSTR = windows_
 pub const SL_PROP_LAST_ACT_ATTEMPT_SERVER_FLAGS: windows_sys::core::PCWSTR = windows_sys::core::w!("SL_LAST_ACT_ATTEMPT_SERVER_FLAGS");
 pub const SL_PROP_LAST_ACT_ATTEMPT_TIME: windows_sys::core::PCWSTR = windows_sys::core::w!("SL_LAST_ACT_ATTEMPT_TIME");
 pub const SL_PROP_NONGENUINE_GRACE_FLAG: windows_sys::core::PCWSTR = windows_sys::core::w!("SL_NONGENUINE_GRACE_FLAG");
-pub const SL_REARM_REBOOT_REQUIRED: u32 = 1u32;
-pub const SL_REFERRALTYPE_APPID: SLREFERRALTYPE = 1i32;
-pub const SL_REFERRALTYPE_BEST_MATCH: SLREFERRALTYPE = 4i32;
-pub const SL_REFERRALTYPE_OVERRIDE_APPID: SLREFERRALTYPE = 3i32;
-pub const SL_REFERRALTYPE_OVERRIDE_SKUID: SLREFERRALTYPE = 2i32;
-pub const SL_REFERRALTYPE_SKUID: SLREFERRALTYPE = 0i32;
+pub const SL_REARM_REBOOT_REQUIRED: u32 = 1;
+pub const SL_REFERRALTYPE_APPID: SLREFERRALTYPE = 1;
+pub const SL_REFERRALTYPE_BEST_MATCH: SLREFERRALTYPE = 4;
+pub const SL_REFERRALTYPE_OVERRIDE_APPID: SLREFERRALTYPE = 3;
+pub const SL_REFERRALTYPE_OVERRIDE_SKUID: SLREFERRALTYPE = 2;
+pub const SL_REFERRALTYPE_SKUID: SLREFERRALTYPE = 0;
 pub const SL_REMAPPING_MDOLLAR_CIDIID_INVALID_CHECK_DIGITS: windows_sys::core::HRESULT = 0x803FA090_u32 as _;
 pub const SL_REMAPPING_MDOLLAR_CIDIID_INVALID_DATA: windows_sys::core::HRESULT = 0x803FA08E_u32 as _;
 pub const SL_REMAPPING_MDOLLAR_CIDIID_INVALID_DATA_LENGTH: windows_sys::core::HRESULT = 0x803FA08F_u32 as _;
@@ -5234,7 +5421,7 @@ pub const SL_REMAPPING_SP_STATUS_INVALID_SPAPI_VERSION: windows_sys::core::HRESU
 pub const SL_REMAPPING_SP_STATUS_NO_MORE_DATA: windows_sys::core::HRESULT = 0xC004D10C_u32 as _;
 pub const SL_REMAPPING_SP_STATUS_PUSHKEY_CONFLICT: windows_sys::core::HRESULT = 0xC004D701_u32 as _;
 pub const SL_REMAPPING_SP_STATUS_SYSTEM_TIME_SKEWED: windows_sys::core::HRESULT = 0x8004D102_u32 as _;
-pub const SL_SERVER_ZONE: u32 = 45056u32;
+pub const SL_SERVER_ZONE: u32 = 45056;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SL_SYSTEM_POLICY_INFORMATION {
@@ -5246,40 +5433,40 @@ impl Default for SL_SYSTEM_POLICY_INFORMATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SL_SYSTEM_STATE_REBOOT_POLICY_FOUND: u32 = 1u32;
-pub const SL_SYSTEM_STATE_TAMPERED: u32 = 2u32;
-pub const SPP_MIGRATION_GATHER_ACTIVATED_WINDOWS_STATE: u32 = 2u32;
-pub const SPP_MIGRATION_GATHER_ALL: u32 = 4294967295u32;
-pub const SPP_MIGRATION_GATHER_MIGRATABLE_APPS: u32 = 1u32;
+pub const SL_SYSTEM_STATE_REBOOT_POLICY_FOUND: u32 = 1;
+pub const SL_SYSTEM_STATE_TAMPERED: u32 = 2;
+pub const SPP_MIGRATION_GATHER_ACTIVATED_WINDOWS_STATE: u32 = 2;
+pub const SPP_MIGRATION_GATHER_ALL: u32 = 4294967295;
+pub const SPP_MIGRATION_GATHER_MIGRATABLE_APPS: u32 = 1;
 pub const SP_ACCEPT_CREDENTIALS_NAME: windows_sys::core::PCSTR = windows_sys::core::s!("SpAcceptCredentials\u{0}");
-pub const SP_PROT_ALL: u32 = 4294967295u32;
-pub const SP_PROT_DTLS1_0_CLIENT: u32 = 131072u32;
-pub const SP_PROT_DTLS1_0_SERVER: u32 = 65536u32;
-pub const SP_PROT_DTLS1_2_CLIENT: u32 = 524288u32;
-pub const SP_PROT_DTLS1_2_SERVER: u32 = 262144u32;
-pub const SP_PROT_DTLS_CLIENT: u32 = 131072u32;
-pub const SP_PROT_DTLS_SERVER: u32 = 65536u32;
-pub const SP_PROT_NONE: u32 = 0u32;
-pub const SP_PROT_PCT1_CLIENT: u32 = 2u32;
-pub const SP_PROT_PCT1_SERVER: u32 = 1u32;
-pub const SP_PROT_SSL2_CLIENT: u32 = 8u32;
-pub const SP_PROT_SSL2_SERVER: u32 = 4u32;
-pub const SP_PROT_SSL3_CLIENT: u32 = 32u32;
-pub const SP_PROT_SSL3_SERVER: u32 = 16u32;
-pub const SP_PROT_TLS1_0_CLIENT: u32 = 128u32;
-pub const SP_PROT_TLS1_0_SERVER: u32 = 64u32;
-pub const SP_PROT_TLS1_1_CLIENT: u32 = 512u32;
-pub const SP_PROT_TLS1_1_SERVER: u32 = 256u32;
-pub const SP_PROT_TLS1_2_CLIENT: u32 = 2048u32;
-pub const SP_PROT_TLS1_2_SERVER: u32 = 1024u32;
-pub const SP_PROT_TLS1_3PLUS_CLIENT: u32 = 8192u32;
-pub const SP_PROT_TLS1_3PLUS_SERVER: u32 = 4096u32;
-pub const SP_PROT_TLS1_3_CLIENT: u32 = 8192u32;
-pub const SP_PROT_TLS1_3_SERVER: u32 = 4096u32;
-pub const SP_PROT_TLS1_CLIENT: u32 = 128u32;
-pub const SP_PROT_TLS1_SERVER: u32 = 64u32;
-pub const SP_PROT_UNI_CLIENT: u32 = 2147483648u32;
-pub const SP_PROT_UNI_SERVER: u32 = 1073741824u32;
+pub const SP_PROT_ALL: u32 = 4294967295;
+pub const SP_PROT_DTLS1_0_CLIENT: u32 = 131072;
+pub const SP_PROT_DTLS1_0_SERVER: u32 = 65536;
+pub const SP_PROT_DTLS1_2_CLIENT: u32 = 524288;
+pub const SP_PROT_DTLS1_2_SERVER: u32 = 262144;
+pub const SP_PROT_DTLS_CLIENT: u32 = 131072;
+pub const SP_PROT_DTLS_SERVER: u32 = 65536;
+pub const SP_PROT_NONE: u32 = 0;
+pub const SP_PROT_PCT1_CLIENT: u32 = 2;
+pub const SP_PROT_PCT1_SERVER: u32 = 1;
+pub const SP_PROT_SSL2_CLIENT: u32 = 8;
+pub const SP_PROT_SSL2_SERVER: u32 = 4;
+pub const SP_PROT_SSL3_CLIENT: u32 = 32;
+pub const SP_PROT_SSL3_SERVER: u32 = 16;
+pub const SP_PROT_TLS1_0_CLIENT: u32 = 128;
+pub const SP_PROT_TLS1_0_SERVER: u32 = 64;
+pub const SP_PROT_TLS1_1_CLIENT: u32 = 512;
+pub const SP_PROT_TLS1_1_SERVER: u32 = 256;
+pub const SP_PROT_TLS1_2_CLIENT: u32 = 2048;
+pub const SP_PROT_TLS1_2_SERVER: u32 = 1024;
+pub const SP_PROT_TLS1_3PLUS_CLIENT: u32 = 8192;
+pub const SP_PROT_TLS1_3PLUS_SERVER: u32 = 4096;
+pub const SP_PROT_TLS1_3_CLIENT: u32 = 8192;
+pub const SP_PROT_TLS1_3_SERVER: u32 = 4096;
+pub const SP_PROT_TLS1_CLIENT: u32 = 128;
+pub const SP_PROT_TLS1_SERVER: u32 = 64;
+pub const SP_PROT_UNI_CLIENT: u32 = 2147483648;
+pub const SP_PROT_UNI_SERVER: u32 = 1073741824;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SR_SECURITY_DESCRIPTOR {
@@ -5297,7 +5484,7 @@ pub const SSL2SP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Micr
 pub const SSL3SP_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft SSL 3.0");
 pub const SSL3SP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("Microsoft SSL 3.0");
 pub const SSL3SP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft SSL 3.0");
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 pub type SSL_CRACK_CERTIFICATE_FN = Option<unsafe extern "system" fn(pbcertificate: *mut u8, cbcertificate: u32, verifysignature: windows_sys::core::BOOL, ppcertificate: *mut *mut X509Certificate) -> windows_sys::core::BOOL>;
 pub const SSL_CRACK_CERTIFICATE_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SslCrackCertificate");
 #[repr(C)]
@@ -5316,17 +5503,17 @@ impl Default for SSL_CREDENTIAL_CERTIFICATE {
 }
 pub type SSL_EMPTY_CACHE_FN_A = Option<unsafe extern "system" fn(psztargetname: windows_sys::core::PCSTR, dwflags: u32) -> windows_sys::core::BOOL>;
 pub type SSL_EMPTY_CACHE_FN_W = Option<unsafe extern "system" fn(psztargetname: windows_sys::core::PCWSTR, dwflags: u32) -> windows_sys::core::BOOL>;
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 pub type SSL_FREE_CERTIFICATE_FN = Option<unsafe extern "system" fn(pcertificate: *mut X509Certificate)>;
 pub const SSL_FREE_CERTIFICATE_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("SslFreeCertificate");
-pub const SSL_SESSION_DISABLE_RECONNECTS: SCHANNEL_SESSION_TOKEN_FLAGS = 2u32;
-pub const SSL_SESSION_ENABLE_RECONNECTS: SCHANNEL_SESSION_TOKEN_FLAGS = 1u32;
-pub const SSL_SESSION_RECONNECT: u32 = 1u32;
-pub const SSPIPFC_CREDPROV_DO_NOT_LOAD: u32 = 4u32;
-pub const SSPIPFC_CREDPROV_DO_NOT_SAVE: u32 = 1u32;
-pub const SSPIPFC_NO_CHECKBOX: u32 = 2u32;
-pub const SSPIPFC_SAVE_CRED_BY_CALLER: u32 = 1u32;
-pub const SSPIPFC_USE_CREDUIBROKER: u32 = 8u32;
+pub const SSL_SESSION_DISABLE_RECONNECTS: SCHANNEL_SESSION_TOKEN_FLAGS = 2;
+pub const SSL_SESSION_ENABLE_RECONNECTS: SCHANNEL_SESSION_TOKEN_FLAGS = 1;
+pub const SSL_SESSION_RECONNECT: u32 = 1;
+pub const SSPIPFC_CREDPROV_DO_NOT_LOAD: u32 = 4;
+pub const SSPIPFC_CREDPROV_DO_NOT_SAVE: u32 = 1;
+pub const SSPIPFC_NO_CHECKBOX: u32 = 2;
+pub const SSPIPFC_SAVE_CRED_BY_CALLER: u32 = 1;
+pub const SSPIPFC_USE_CREDUIBROKER: u32 = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SUBSCRIBE_GENERIC_TLS_EXTENSION {
@@ -5339,52 +5526,52 @@ impl Default for SUBSCRIBE_GENERIC_TLS_EXTENSION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SZ_ALG_MAX_SIZE: u32 = 64u32;
-pub const Sasl_AuthZIDForbidden: SASL_AUTHZID_STATE = 0i32;
-pub const Sasl_AuthZIDProcessed: SASL_AUTHZID_STATE = 1i32;
+pub const SZ_ALG_MAX_SIZE: u32 = 64;
+pub const Sasl_AuthZIDForbidden: SASL_AUTHZID_STATE = 0;
+pub const Sasl_AuthZIDProcessed: SASL_AUTHZID_STATE = 1;
 pub type SchGetExtensionsOptions = i32;
-pub const SeAdtParmTypeAccessMask: SE_ADT_PARAMETER_TYPE = 7i32;
-pub const SeAdtParmTypeAccessReason: SE_ADT_PARAMETER_TYPE = 29i32;
-pub const SeAdtParmTypeClaims: SE_ADT_PARAMETER_TYPE = 32i32;
-pub const SeAdtParmTypeDateTime: SE_ADT_PARAMETER_TYPE = 22i32;
-pub const SeAdtParmTypeDuration: SE_ADT_PARAMETER_TYPE = 18i32;
-pub const SeAdtParmTypeFileSpec: SE_ADT_PARAMETER_TYPE = 2i32;
-pub const SeAdtParmTypeGuid: SE_ADT_PARAMETER_TYPE = 13i32;
-pub const SeAdtParmTypeHexInt64: SE_ADT_PARAMETER_TYPE = 15i32;
-pub const SeAdtParmTypeHexUlong: SE_ADT_PARAMETER_TYPE = 10i32;
-pub const SeAdtParmTypeLogonHours: SE_ADT_PARAMETER_TYPE = 25i32;
-pub const SeAdtParmTypeLogonId: SE_ADT_PARAMETER_TYPE = 5i32;
-pub const SeAdtParmTypeLogonIdAsSid: SE_ADT_PARAMETER_TYPE = 33i32;
-pub const SeAdtParmTypeLogonIdEx: SE_ADT_PARAMETER_TYPE = 35i32;
-pub const SeAdtParmTypeLogonIdNoSid: SE_ADT_PARAMETER_TYPE = 26i32;
-pub const SeAdtParmTypeLuid: SE_ADT_PARAMETER_TYPE = 14i32;
-pub const SeAdtParmTypeMessage: SE_ADT_PARAMETER_TYPE = 21i32;
-pub const SeAdtParmTypeMultiSzString: SE_ADT_PARAMETER_TYPE = 34i32;
-pub const SeAdtParmTypeNoLogonId: SE_ADT_PARAMETER_TYPE = 6i32;
-pub const SeAdtParmTypeNoUac: SE_ADT_PARAMETER_TYPE = 20i32;
-pub const SeAdtParmTypeNone: SE_ADT_PARAMETER_TYPE = 0i32;
-pub const SeAdtParmTypeObjectTypes: SE_ADT_PARAMETER_TYPE = 9i32;
-pub const SeAdtParmTypePrivs: SE_ADT_PARAMETER_TYPE = 8i32;
-pub const SeAdtParmTypePtr: SE_ADT_PARAMETER_TYPE = 11i32;
-pub const SeAdtParmTypeResourceAttribute: SE_ADT_PARAMETER_TYPE = 31i32;
-pub const SeAdtParmTypeSD: SE_ADT_PARAMETER_TYPE = 24i32;
-pub const SeAdtParmTypeSid: SE_ADT_PARAMETER_TYPE = 4i32;
-pub const SeAdtParmTypeSidList: SE_ADT_PARAMETER_TYPE = 17i32;
-pub const SeAdtParmTypeSockAddr: SE_ADT_PARAMETER_TYPE = 23i32;
-pub const SeAdtParmTypeSockAddrNoPort: SE_ADT_PARAMETER_TYPE = 28i32;
-pub const SeAdtParmTypeStagingReason: SE_ADT_PARAMETER_TYPE = 30i32;
-pub const SeAdtParmTypeString: SE_ADT_PARAMETER_TYPE = 1i32;
-pub const SeAdtParmTypeStringList: SE_ADT_PARAMETER_TYPE = 16i32;
-pub const SeAdtParmTypeTime: SE_ADT_PARAMETER_TYPE = 12i32;
-pub const SeAdtParmTypeUlong: SE_ADT_PARAMETER_TYPE = 3i32;
-pub const SeAdtParmTypeUlongNoConv: SE_ADT_PARAMETER_TYPE = 27i32;
-pub const SeAdtParmTypeUserAccountControl: SE_ADT_PARAMETER_TYPE = 19i32;
-pub const SecApplicationProtocolNegotiationExt_ALPN: SEC_APPLICATION_PROTOCOL_NEGOTIATION_EXT = 2i32;
-pub const SecApplicationProtocolNegotiationExt_NPN: SEC_APPLICATION_PROTOCOL_NEGOTIATION_EXT = 1i32;
-pub const SecApplicationProtocolNegotiationExt_None: SEC_APPLICATION_PROTOCOL_NEGOTIATION_EXT = 0i32;
-pub const SecApplicationProtocolNegotiationStatus_None: SEC_APPLICATION_PROTOCOL_NEGOTIATION_STATUS = 0i32;
-pub const SecApplicationProtocolNegotiationStatus_SelectedClientOnly: SEC_APPLICATION_PROTOCOL_NEGOTIATION_STATUS = 2i32;
-pub const SecApplicationProtocolNegotiationStatus_Success: SEC_APPLICATION_PROTOCOL_NEGOTIATION_STATUS = 1i32;
+pub const SeAdtParmTypeAccessMask: SE_ADT_PARAMETER_TYPE = 7;
+pub const SeAdtParmTypeAccessReason: SE_ADT_PARAMETER_TYPE = 29;
+pub const SeAdtParmTypeClaims: SE_ADT_PARAMETER_TYPE = 32;
+pub const SeAdtParmTypeDateTime: SE_ADT_PARAMETER_TYPE = 22;
+pub const SeAdtParmTypeDuration: SE_ADT_PARAMETER_TYPE = 18;
+pub const SeAdtParmTypeFileSpec: SE_ADT_PARAMETER_TYPE = 2;
+pub const SeAdtParmTypeGuid: SE_ADT_PARAMETER_TYPE = 13;
+pub const SeAdtParmTypeHexInt64: SE_ADT_PARAMETER_TYPE = 15;
+pub const SeAdtParmTypeHexUlong: SE_ADT_PARAMETER_TYPE = 10;
+pub const SeAdtParmTypeLogonHours: SE_ADT_PARAMETER_TYPE = 25;
+pub const SeAdtParmTypeLogonId: SE_ADT_PARAMETER_TYPE = 5;
+pub const SeAdtParmTypeLogonIdAsSid: SE_ADT_PARAMETER_TYPE = 33;
+pub const SeAdtParmTypeLogonIdEx: SE_ADT_PARAMETER_TYPE = 35;
+pub const SeAdtParmTypeLogonIdNoSid: SE_ADT_PARAMETER_TYPE = 26;
+pub const SeAdtParmTypeLuid: SE_ADT_PARAMETER_TYPE = 14;
+pub const SeAdtParmTypeMessage: SE_ADT_PARAMETER_TYPE = 21;
+pub const SeAdtParmTypeMultiSzString: SE_ADT_PARAMETER_TYPE = 34;
+pub const SeAdtParmTypeNoLogonId: SE_ADT_PARAMETER_TYPE = 6;
+pub const SeAdtParmTypeNoUac: SE_ADT_PARAMETER_TYPE = 20;
+pub const SeAdtParmTypeNone: SE_ADT_PARAMETER_TYPE = 0;
+pub const SeAdtParmTypeObjectTypes: SE_ADT_PARAMETER_TYPE = 9;
+pub const SeAdtParmTypePrivs: SE_ADT_PARAMETER_TYPE = 8;
+pub const SeAdtParmTypePtr: SE_ADT_PARAMETER_TYPE = 11;
+pub const SeAdtParmTypeResourceAttribute: SE_ADT_PARAMETER_TYPE = 31;
+pub const SeAdtParmTypeSD: SE_ADT_PARAMETER_TYPE = 24;
+pub const SeAdtParmTypeSid: SE_ADT_PARAMETER_TYPE = 4;
+pub const SeAdtParmTypeSidList: SE_ADT_PARAMETER_TYPE = 17;
+pub const SeAdtParmTypeSockAddr: SE_ADT_PARAMETER_TYPE = 23;
+pub const SeAdtParmTypeSockAddrNoPort: SE_ADT_PARAMETER_TYPE = 28;
+pub const SeAdtParmTypeStagingReason: SE_ADT_PARAMETER_TYPE = 30;
+pub const SeAdtParmTypeString: SE_ADT_PARAMETER_TYPE = 1;
+pub const SeAdtParmTypeStringList: SE_ADT_PARAMETER_TYPE = 16;
+pub const SeAdtParmTypeTime: SE_ADT_PARAMETER_TYPE = 12;
+pub const SeAdtParmTypeUlong: SE_ADT_PARAMETER_TYPE = 3;
+pub const SeAdtParmTypeUlongNoConv: SE_ADT_PARAMETER_TYPE = 27;
+pub const SeAdtParmTypeUserAccountControl: SE_ADT_PARAMETER_TYPE = 19;
+pub const SecApplicationProtocolNegotiationExt_ALPN: SEC_APPLICATION_PROTOCOL_NEGOTIATION_EXT = 2;
+pub const SecApplicationProtocolNegotiationExt_NPN: SEC_APPLICATION_PROTOCOL_NEGOTIATION_EXT = 1;
+pub const SecApplicationProtocolNegotiationExt_None: SEC_APPLICATION_PROTOCOL_NEGOTIATION_EXT = 0;
+pub const SecApplicationProtocolNegotiationStatus_None: SEC_APPLICATION_PROTOCOL_NEGOTIATION_STATUS = 0;
+pub const SecApplicationProtocolNegotiationStatus_SelectedClientOnly: SEC_APPLICATION_PROTOCOL_NEGOTIATION_STATUS = 2;
+pub const SecApplicationProtocolNegotiationStatus_Success: SEC_APPLICATION_PROTOCOL_NEGOTIATION_STATUS = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SecBuffer {
@@ -5410,22 +5597,22 @@ impl Default for SecBufferDesc {
     }
 }
 pub type SecDelegationType = i32;
-pub const SecDirectory: SecDelegationType = 3i32;
-pub const SecFull: SecDelegationType = 0i32;
-pub const SecNameAlternateId: SECPKG_NAME_TYPE = 1i32;
-pub const SecNameDN: SECPKG_NAME_TYPE = 3i32;
-pub const SecNameFlat: SECPKG_NAME_TYPE = 2i32;
-pub const SecNameSPN: SECPKG_NAME_TYPE = 4i32;
-pub const SecNameSamCompatible: SECPKG_NAME_TYPE = 0i32;
-pub const SecObject: SecDelegationType = 4i32;
-pub const SecPkgAttrLastClientTokenMaybe: SECPKG_ATTR_LCT_STATUS = 2i32;
-pub const SecPkgAttrLastClientTokenNo: SECPKG_ATTR_LCT_STATUS = 1i32;
-pub const SecPkgAttrLastClientTokenYes: SECPKG_ATTR_LCT_STATUS = 0i32;
-pub const SecPkgCallPackageMaxMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1026i32;
-pub const SecPkgCallPackageMinMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1024i32;
-pub const SecPkgCallPackagePinDcMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1024i32;
-pub const SecPkgCallPackageTransferCredMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1026i32;
-pub const SecPkgCallPackageUnpinAllDcsMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1025i32;
+pub const SecDirectory: SecDelegationType = 3;
+pub const SecFull: SecDelegationType = 0;
+pub const SecNameAlternateId: SECPKG_NAME_TYPE = 1;
+pub const SecNameDN: SECPKG_NAME_TYPE = 3;
+pub const SecNameFlat: SECPKG_NAME_TYPE = 2;
+pub const SecNameSPN: SECPKG_NAME_TYPE = 4;
+pub const SecNameSamCompatible: SECPKG_NAME_TYPE = 0;
+pub const SecObject: SecDelegationType = 4;
+pub const SecPkgAttrLastClientTokenMaybe: SECPKG_ATTR_LCT_STATUS = 2;
+pub const SecPkgAttrLastClientTokenNo: SECPKG_ATTR_LCT_STATUS = 1;
+pub const SecPkgAttrLastClientTokenYes: SECPKG_ATTR_LCT_STATUS = 0;
+pub const SecPkgCallPackageMaxMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1026;
+pub const SecPkgCallPackageMinMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1024;
+pub const SecPkgCallPackagePinDcMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1024;
+pub const SecPkgCallPackageTransferCredMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1026;
+pub const SecPkgCallPackageUnpinAllDcsMessage: SECPKG_CALL_PACKAGE_MESSAGE_TYPE = 1025;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SecPkgContext_AccessToken {
@@ -6081,10 +6268,12 @@ impl Default for SecPkgContext_TokenBinding {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SecPkgContext_UiInfo {
     pub hParentWindow: super::super::super::Foundation::HWND,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SecPkgContext_UiInfo {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6095,11 +6284,11 @@ impl Default for SecPkgContext_UiInfo {
 pub struct SecPkgContext_UserFlags {
     pub UserFlags: u32,
 }
-pub const SecPkgCredClass_Ephemeral: SECPKG_CRED_CLASS = 10i32;
-pub const SecPkgCredClass_Explicit: SECPKG_CRED_CLASS = 40i32;
-pub const SecPkgCredClass_None: SECPKG_CRED_CLASS = 0i32;
-pub const SecPkgCredClass_PersistedGeneric: SECPKG_CRED_CLASS = 20i32;
-pub const SecPkgCredClass_PersistedSpecific: SECPKG_CRED_CLASS = 30i32;
+pub const SecPkgCredClass_Ephemeral: SECPKG_CRED_CLASS = 10;
+pub const SecPkgCredClass_Explicit: SECPKG_CRED_CLASS = 40;
+pub const SecPkgCredClass_None: SECPKG_CRED_CLASS = 0;
+pub const SecPkgCredClass_PersistedGeneric: SECPKG_CRED_CLASS = 20;
+pub const SecPkgCredClass_PersistedSpecific: SECPKG_CRED_CLASS = 30;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SecPkgCred_CipherStrengths {
@@ -6261,19 +6450,19 @@ impl Default for SecPkgInfoW {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SecService: SecDelegationType = 1i32;
-pub const SecSessionPrimaryCred: SECPKG_SESSIONINFO_TYPE = 0i32;
-pub const SecTrafficSecret_Client: SEC_TRAFFIC_SECRET_TYPE = 1i32;
-pub const SecTrafficSecret_None: SEC_TRAFFIC_SECRET_TYPE = 0i32;
-pub const SecTrafficSecret_Server: SEC_TRAFFIC_SECRET_TYPE = 2i32;
-pub const SecTree: SecDelegationType = 2i32;
-pub const SecpkgContextThunks: SECPKG_EXTENDED_INFORMATION_CLASS = 2i32;
-pub const SecpkgExtraOids: SECPKG_EXTENDED_INFORMATION_CLASS = 5i32;
-pub const SecpkgGssInfo: SECPKG_EXTENDED_INFORMATION_CLASS = 1i32;
-pub const SecpkgMaxInfo: SECPKG_EXTENDED_INFORMATION_CLASS = 6i32;
-pub const SecpkgMutualAuthLevel: SECPKG_EXTENDED_INFORMATION_CLASS = 3i32;
-pub const SecpkgNego2Info: SECPKG_EXTENDED_INFORMATION_CLASS = 7i32;
-pub const SecpkgWowClientDll: SECPKG_EXTENDED_INFORMATION_CLASS = 4i32;
+pub const SecService: SecDelegationType = 1;
+pub const SecSessionPrimaryCred: SECPKG_SESSIONINFO_TYPE = 0;
+pub const SecTrafficSecret_Client: SEC_TRAFFIC_SECRET_TYPE = 1;
+pub const SecTrafficSecret_None: SEC_TRAFFIC_SECRET_TYPE = 0;
+pub const SecTrafficSecret_Server: SEC_TRAFFIC_SECRET_TYPE = 2;
+pub const SecTree: SecDelegationType = 2;
+pub const SecpkgContextThunks: SECPKG_EXTENDED_INFORMATION_CLASS = 2;
+pub const SecpkgExtraOids: SECPKG_EXTENDED_INFORMATION_CLASS = 5;
+pub const SecpkgGssInfo: SECPKG_EXTENDED_INFORMATION_CLASS = 1;
+pub const SecpkgMaxInfo: SECPKG_EXTENDED_INFORMATION_CLASS = 6;
+pub const SecpkgMutualAuthLevel: SECPKG_EXTENDED_INFORMATION_CLASS = 3;
+pub const SecpkgNego2Info: SECPKG_EXTENDED_INFORMATION_CLASS = 7;
+pub const SecpkgWowClientDll: SECPKG_EXTENDED_INFORMATION_CLASS = 4;
 #[repr(C)]
 #[cfg(feature = "Win32_Security_Credentials")]
 #[derive(Clone, Copy)]
@@ -6360,89 +6549,133 @@ impl Default for SecurityFunctionTableW {
         unsafe { core::mem::zeroed() }
     }
 }
+#[cfg(feature = "Win32_Foundation")]
 pub type SpAcceptCredentialsFn = Option<unsafe extern "system" fn(logontype: SECURITY_LOGON_TYPE, accountname: *const LSA_UNICODE_STRING, primarycredentials: *const SECPKG_PRIMARY_CRED, supplementalcredentials: *const SECPKG_SUPPLEMENTAL_CRED) -> super::super::super::Foundation::NTSTATUS>;
-pub type SpAcceptLsaModeContextFn = Option<unsafe extern "system" fn(credentialhandle: usize, contexthandle: usize, inputbuffer: *const SecBufferDesc, contextrequirements: u32, targetdatarep: u32, newcontexthandle: *mut usize, outputbuffer: *mut SecBufferDesc, contextattributes: *mut u32, expirationtime: *mut i64, mappedcontext: *mut bool, contextdata: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type SpAcceptLsaModeContextFn = Option<unsafe extern "system" fn(credentialhandle: usize, contexthandle: usize, inputbuffer: *const SecBufferDesc, contextrequirements: u32, targetdatarep: u32, newcontexthandle: *mut usize, outputbuffer: *mut SecBufferDesc, contextattributes: *mut u32, expirationtime: *mut i64, mappedcontext: *mut u8, contextdata: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpAcquireCredentialsHandleFn = Option<unsafe extern "system" fn(principalname: *const LSA_UNICODE_STRING, credentialuseflags: u32, logonid: *const super::super::super::Foundation::LUID, authorizationdata: *const core::ffi::c_void, getkeyfunciton: *const core::ffi::c_void, getkeyargument: *const core::ffi::c_void, credentialhandle: *mut usize, expirationtime: *mut i64) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpAddCredentialsFn = Option<unsafe extern "system" fn(credentialhandle: usize, principalname: *const LSA_UNICODE_STRING, package: *const LSA_UNICODE_STRING, credentialuseflags: u32, authorizationdata: *const core::ffi::c_void, getkeyfunciton: *const core::ffi::c_void, getkeyargument: *const core::ffi::c_void, expirationtime: *mut i64) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpApplyControlTokenFn = Option<unsafe extern "system" fn(contexthandle: usize, controltoken: *const SecBufferDesc) -> super::super::super::Foundation::NTSTATUS>;
-pub type SpChangeAccountPasswordFn = Option<unsafe extern "system" fn(pdomainname: *const LSA_UNICODE_STRING, paccountname: *const LSA_UNICODE_STRING, poldpassword: *const LSA_UNICODE_STRING, pnewpassword: *const LSA_UNICODE_STRING, impersonating: bool, poutput: *mut SecBufferDesc) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type SpChangeAccountPasswordFn = Option<unsafe extern "system" fn(pdomainname: *const LSA_UNICODE_STRING, paccountname: *const LSA_UNICODE_STRING, poldpassword: *const LSA_UNICODE_STRING, pnewpassword: *const LSA_UNICODE_STRING, impersonating: u8, poutput: *mut SecBufferDesc) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpCompleteAuthTokenFn = Option<unsafe extern "system" fn(contexthandle: usize, inputbuffer: *const SecBufferDesc) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpDeleteContextFn = Option<unsafe extern "system" fn(contexthandle: usize) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpDeleteCredentialsFn = Option<unsafe extern "system" fn(credentialhandle: usize, key: *const SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpExchangeMetaDataFn = Option<unsafe extern "system" fn(credentialhandle: usize, targetname: *const LSA_UNICODE_STRING, contextrequirements: u32, metadatalength: u32, metadata: *const u8, contexthandle: *mut usize) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpExportSecurityContextFn = Option<unsafe extern "system" fn(phcontext: usize, fflags: u32, ppackedcontext: *mut SecBuffer, ptoken: *mut super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpExtractTargetInfoFn = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, protocolsubmitbuffer: *const core::ffi::c_void, clientbufferbase: *const core::ffi::c_void, submitbufferlength: u32, ppvtargetinfo: *mut *mut core::ffi::c_void, pcbtargetinfo: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpFormatCredentialsFn = Option<unsafe extern "system" fn(credentials: *const SecBuffer, formattedcredentials: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpFreeCredentialsHandleFn = Option<unsafe extern "system" fn(credentialhandle: usize) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetContextTokenFn = Option<unsafe extern "system" fn(contexthandle: usize, impersonationtoken: *mut super::super::super::Foundation::HANDLE) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetCredUIContextFn = Option<unsafe extern "system" fn(contexthandle: usize, credtype: *const windows_sys::core::GUID, flatcreduicontextlength: *mut u32, flatcreduicontext: *mut *mut u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetCredentialsFn = Option<unsafe extern "system" fn(credentialhandle: usize, credentials: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetExtendedInformationFn = Option<unsafe extern "system" fn(class: SECPKG_EXTENDED_INFORMATION_CLASS, ppinformation: *mut *mut SECPKG_EXTENDED_INFORMATION) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetInfoFn = Option<unsafe extern "system" fn(packageinfo: *mut SecPkgInfoA) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetRemoteCredGuardLogonBufferFn = Option<unsafe extern "system" fn(credhandle: usize, contexthandle: usize, targetname: *const LSA_UNICODE_STRING, redirectedlogonhandle: *mut super::super::super::Foundation::HANDLE, callback: *mut PLSA_REDIRECTED_LOGON_CALLBACK, cleanupcallback: *mut PLSA_REDIRECTED_LOGON_CLEANUP_CALLBACK, logonbuffersize: *mut u32, logonbuffer: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetRemoteCredGuardSupplementalCredsFn = Option<unsafe extern "system" fn(credhandle: usize, targetname: *const LSA_UNICODE_STRING, redirectedlogonhandle: *mut super::super::super::Foundation::HANDLE, callback: *mut PLSA_REDIRECTED_LOGON_CALLBACK, cleanupcallback: *mut PLSA_REDIRECTED_LOGON_CLEANUP_CALLBACK, supplementalcredssize: *mut u32, supplementalcreds: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetTbalSupplementalCredsFn = Option<unsafe extern "system" fn(logonid: super::super::super::Foundation::LUID, supplementalcredssize: *mut u32, supplementalcreds: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpGetUserInfoFn = Option<unsafe extern "system" fn(logonid: *const super::super::super::Foundation::LUID, flags: u32, userdata: *mut *mut SECURITY_USER_DATA) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpImportSecurityContextFn = Option<unsafe extern "system" fn(ppackedcontext: *const SecBuffer, token: super::super::super::Foundation::HANDLE, phcontext: *mut usize) -> super::super::super::Foundation::NTSTATUS>;
-pub type SpInitLsaModeContextFn = Option<unsafe extern "system" fn(credentialhandle: usize, contexthandle: usize, targetname: *const LSA_UNICODE_STRING, contextrequirements: u32, targetdatarep: u32, inputbuffers: *const SecBufferDesc, newcontexthandle: *mut usize, outputbuffers: *mut SecBufferDesc, contextattributes: *mut u32, expirationtime: *mut i64, mappedcontext: *mut bool, contextdata: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type SpInitLsaModeContextFn = Option<unsafe extern "system" fn(credentialhandle: usize, contexthandle: usize, targetname: *const LSA_UNICODE_STRING, contextrequirements: u32, targetdatarep: u32, inputbuffers: *const SecBufferDesc, newcontexthandle: *mut usize, outputbuffers: *mut SecBufferDesc, contextattributes: *mut u32, expirationtime: *mut i64, mappedcontext: *mut u8, contextdata: *mut SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpInitUserModeContextFn = Option<unsafe extern "system" fn(contexthandle: usize, packedcontext: *const SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
-#[cfg(all(feature = "Win32_Security_Credentials", feature = "Win32_System_Threading"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials", feature = "Win32_System_Threading"))]
 pub type SpInitializeFn = Option<unsafe extern "system" fn(packageid: usize, parameters: *const SECPKG_PARAMETERS, functiontable: *const LSA_SECPKG_FUNCTION_TABLE) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpInstanceInitFn = Option<unsafe extern "system" fn(version: u32, functiontable: *const SECPKG_DLL_FUNCTIONS, userfunctions: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
-#[cfg(all(feature = "Win32_Security_Credentials", feature = "Win32_System_Threading"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Credentials", feature = "Win32_System_Threading"))]
 pub type SpLsaModeInitializeFn = Option<unsafe extern "system" fn(lsaversion: u32, packageversion: *mut u32, pptables: *mut *mut SECPKG_FUNCTION_TABLE, pctables: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpMakeSignatureFn = Option<unsafe extern "system" fn(contexthandle: usize, qualityofprotection: u32, messagebuffers: *const SecBufferDesc, messagesequencenumber: u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpMarshalAttributeDataFn = Option<unsafe extern "system" fn(attributeinfo: u32, attribute: u32, attributedatasize: u32, attributedata: *const u8, marshaledattributedatasize: *mut u32, marshaledattributedata: *mut *mut u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpMarshallSupplementalCredsFn = Option<unsafe extern "system" fn(credentialsize: u32, credentials: *const u8, marshalledcredsize: *mut u32, marshalledcreds: *mut *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpQueryContextAttributesFn = Option<unsafe extern "system" fn(contexthandle: usize, contextattribute: u32, buffer: *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpQueryCredentialsAttributesFn = Option<unsafe extern "system" fn(credentialhandle: usize, credentialattribute: u32, buffer: *mut core::ffi::c_void) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpQueryMetaDataFn = Option<unsafe extern "system" fn(credentialhandle: usize, targetname: *const LSA_UNICODE_STRING, contextrequirements: u32, metadatalength: *mut u32, metadata: *mut *mut u8, contexthandle: *mut usize) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpSaveCredentialsFn = Option<unsafe extern "system" fn(credentialhandle: usize, credentials: *const SecBuffer) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpSealMessageFn = Option<unsafe extern "system" fn(contexthandle: usize, qualityofprotection: u32, messagebuffers: *const SecBufferDesc, messagesequencenumber: u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpSetContextAttributesFn = Option<unsafe extern "system" fn(contexthandle: usize, contextattribute: u32, buffer: *const core::ffi::c_void, buffersize: u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpSetCredentialsAttributesFn = Option<unsafe extern "system" fn(credentialhandle: usize, credentialattribute: u32, buffer: *const core::ffi::c_void, buffersize: u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpSetExtendedInformationFn = Option<unsafe extern "system" fn(class: SECPKG_EXTENDED_INFORMATION_CLASS, info: *const SECPKG_EXTENDED_INFORMATION) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpShutdownFn = Option<unsafe extern "system" fn() -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpUnsealMessageFn = Option<unsafe extern "system" fn(contexthandle: usize, messagebuffers: *const SecBufferDesc, messagesequencenumber: u32, qualityofprotection: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpUpdateCredentialsFn = Option<unsafe extern "system" fn(contexthandle: usize, credtype: *const windows_sys::core::GUID, flatcreduicontextlength: u32, flatcreduicontext: *const u8) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpUserModeInitializeFn = Option<unsafe extern "system" fn(lsaversion: u32, packageversion: *mut u32, pptables: *mut *mut SECPKG_USER_FUNCTION_TABLE, pctables: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpValidateTargetInfoFn = Option<unsafe extern "system" fn(clientrequest: *const *const core::ffi::c_void, protocolsubmitbuffer: *const core::ffi::c_void, clientbufferbase: *const core::ffi::c_void, submitbufferlength: u32, targetinfo: *const SECPKG_TARGETINFO) -> super::super::super::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type SpVerifySignatureFn = Option<unsafe extern "system" fn(contexthandle: usize, messagebuffers: *const SecBufferDesc, messagesequencenumber: u32, qualityofprotection: *mut u32) -> super::super::super::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 pub type SslDeserializeCertificateStoreFn = Option<unsafe extern "system" fn(serializedcertificatestore: super::super::Cryptography::CRYPT_INTEGER_BLOB, ppcertcontext: *mut *mut super::super::Cryptography::CERT_CONTEXT) -> windows_sys::core::HRESULT>;
 pub type SslGetExtensionsFn = Option<unsafe extern "system" fn(clienthello: *const u8, clienthellobytesize: u32, genericextensions: *mut SCH_EXTENSION_DATA, genericextensionscount: u8, bytestoread: *mut u32, flags: SchGetExtensionsOptions) -> windows_sys::core::HRESULT>;
 pub type SslGetServerIdentityFn = Option<unsafe extern "system" fn(clienthello: *const u8, clienthellosize: u32, serveridentity: *mut *mut u8, serveridentitysize: *mut u32, flags: u32) -> windows_sys::core::HRESULT>;
 pub const TLS1SP_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft TLS 1.0");
 pub const TLS1SP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("Microsoft TLS 1.0");
 pub const TLS1SP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft TLS 1.0");
-pub const TLS1_ALERT_ACCESS_DENIED: u32 = 49u32;
-pub const TLS1_ALERT_BAD_CERTIFICATE: u32 = 42u32;
-pub const TLS1_ALERT_BAD_RECORD_MAC: u32 = 20u32;
-pub const TLS1_ALERT_CERTIFICATE_EXPIRED: u32 = 45u32;
-pub const TLS1_ALERT_CERTIFICATE_REVOKED: u32 = 44u32;
-pub const TLS1_ALERT_CERTIFICATE_UNKNOWN: u32 = 46u32;
-pub const TLS1_ALERT_CLOSE_NOTIFY: u32 = 0u32;
-pub const TLS1_ALERT_DECODE_ERROR: u32 = 50u32;
-pub const TLS1_ALERT_DECOMPRESSION_FAIL: u32 = 30u32;
-pub const TLS1_ALERT_DECRYPTION_FAILED: u32 = 21u32;
-pub const TLS1_ALERT_DECRYPT_ERROR: u32 = 51u32;
-pub const TLS1_ALERT_EXPORT_RESTRICTION: u32 = 60u32;
-pub const TLS1_ALERT_FATAL: SCHANNEL_ALERT_TOKEN_ALERT_TYPE = 2u32;
-pub const TLS1_ALERT_HANDSHAKE_FAILURE: u32 = 40u32;
-pub const TLS1_ALERT_ILLEGAL_PARAMETER: u32 = 47u32;
-pub const TLS1_ALERT_INSUFFIENT_SECURITY: u32 = 71u32;
-pub const TLS1_ALERT_INTERNAL_ERROR: u32 = 80u32;
-pub const TLS1_ALERT_NO_APP_PROTOCOL: u32 = 120u32;
-pub const TLS1_ALERT_NO_RENEGOTIATION: u32 = 100u32;
-pub const TLS1_ALERT_PROTOCOL_VERSION: u32 = 70u32;
-pub const TLS1_ALERT_RECORD_OVERFLOW: u32 = 22u32;
-pub const TLS1_ALERT_UNEXPECTED_MESSAGE: u32 = 10u32;
-pub const TLS1_ALERT_UNKNOWN_CA: u32 = 48u32;
-pub const TLS1_ALERT_UNKNOWN_PSK_IDENTITY: u32 = 115u32;
-pub const TLS1_ALERT_UNSUPPORTED_CERT: u32 = 43u32;
-pub const TLS1_ALERT_UNSUPPORTED_EXT: u32 = 110u32;
-pub const TLS1_ALERT_USER_CANCELED: u32 = 90u32;
-pub const TLS1_ALERT_WARNING: SCHANNEL_ALERT_TOKEN_ALERT_TYPE = 1u32;
+pub const TLS1_ALERT_ACCESS_DENIED: u32 = 49;
+pub const TLS1_ALERT_BAD_CERTIFICATE: u32 = 42;
+pub const TLS1_ALERT_BAD_RECORD_MAC: u32 = 20;
+pub const TLS1_ALERT_CERTIFICATE_EXPIRED: u32 = 45;
+pub const TLS1_ALERT_CERTIFICATE_REVOKED: u32 = 44;
+pub const TLS1_ALERT_CERTIFICATE_UNKNOWN: u32 = 46;
+pub const TLS1_ALERT_CLOSE_NOTIFY: u32 = 0;
+pub const TLS1_ALERT_DECODE_ERROR: u32 = 50;
+pub const TLS1_ALERT_DECOMPRESSION_FAIL: u32 = 30;
+pub const TLS1_ALERT_DECRYPTION_FAILED: u32 = 21;
+pub const TLS1_ALERT_DECRYPT_ERROR: u32 = 51;
+pub const TLS1_ALERT_EXPORT_RESTRICTION: u32 = 60;
+pub const TLS1_ALERT_FATAL: SCHANNEL_ALERT_TOKEN_ALERT_TYPE = 2;
+pub const TLS1_ALERT_HANDSHAKE_FAILURE: u32 = 40;
+pub const TLS1_ALERT_ILLEGAL_PARAMETER: u32 = 47;
+pub const TLS1_ALERT_INSUFFIENT_SECURITY: u32 = 71;
+pub const TLS1_ALERT_INTERNAL_ERROR: u32 = 80;
+pub const TLS1_ALERT_NO_APP_PROTOCOL: u32 = 120;
+pub const TLS1_ALERT_NO_RENEGOTIATION: u32 = 100;
+pub const TLS1_ALERT_PROTOCOL_VERSION: u32 = 70;
+pub const TLS1_ALERT_RECORD_OVERFLOW: u32 = 22;
+pub const TLS1_ALERT_UNEXPECTED_MESSAGE: u32 = 10;
+pub const TLS1_ALERT_UNKNOWN_CA: u32 = 48;
+pub const TLS1_ALERT_UNKNOWN_PSK_IDENTITY: u32 = 115;
+pub const TLS1_ALERT_UNSUPPORTED_CERT: u32 = 43;
+pub const TLS1_ALERT_UNSUPPORTED_EXT: u32 = 110;
+pub const TLS1_ALERT_USER_CANCELED: u32 = 90;
+pub const TLS1_ALERT_WARNING: SCHANNEL_ALERT_TOKEN_ALERT_TYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct TLS_EXTENSION_SUBSCRIPTION {
@@ -6464,19 +6697,19 @@ impl Default for TLS_PARAMETERS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const TLS_PARAMS_OPTIONAL: u32 = 1u32;
+pub const TLS_PARAMS_OPTIONAL: u32 = 1;
 pub type TOKENBINDING_EXTENSION_FORMAT = i32;
-pub const TOKENBINDING_EXTENSION_FORMAT_UNDEFINED: TOKENBINDING_EXTENSION_FORMAT = 0i32;
+pub const TOKENBINDING_EXTENSION_FORMAT_UNDEFINED: TOKENBINDING_EXTENSION_FORMAT = 0;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct TOKENBINDING_IDENTIFIER {
     pub keyType: u8,
 }
 pub type TOKENBINDING_KEY_PARAMETERS_TYPE = i32;
-pub const TOKENBINDING_KEY_PARAMETERS_TYPE_ANYEXISTING: TOKENBINDING_KEY_PARAMETERS_TYPE = 255i32;
-pub const TOKENBINDING_KEY_PARAMETERS_TYPE_ECDSAP256: TOKENBINDING_KEY_PARAMETERS_TYPE = 2i32;
-pub const TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PKCS: TOKENBINDING_KEY_PARAMETERS_TYPE = 0i32;
-pub const TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PSS: TOKENBINDING_KEY_PARAMETERS_TYPE = 1i32;
+pub const TOKENBINDING_KEY_PARAMETERS_TYPE_ANYEXISTING: TOKENBINDING_KEY_PARAMETERS_TYPE = 255;
+pub const TOKENBINDING_KEY_PARAMETERS_TYPE_ECDSAP256: TOKENBINDING_KEY_PARAMETERS_TYPE = 2;
+pub const TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PKCS: TOKENBINDING_KEY_PARAMETERS_TYPE = 0;
+pub const TOKENBINDING_KEY_PARAMETERS_TYPE_RSA2048_PSS: TOKENBINDING_KEY_PARAMETERS_TYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct TOKENBINDING_KEY_TYPES {
@@ -6515,8 +6748,8 @@ impl Default for TOKENBINDING_RESULT_LIST {
     }
 }
 pub type TOKENBINDING_TYPE = i32;
-pub const TOKENBINDING_TYPE_PROVIDED: TOKENBINDING_TYPE = 0i32;
-pub const TOKENBINDING_TYPE_REFERRED: TOKENBINDING_TYPE = 1i32;
+pub const TOKENBINDING_TYPE_PROVIDED: TOKENBINDING_TYPE = 0;
+pub const TOKENBINDING_TYPE_REFERRED: TOKENBINDING_TYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct TRUSTED_CONTROLLERS_INFO {
@@ -6614,82 +6847,82 @@ pub struct TRUSTED_PASSWORD_INFO {
 pub struct TRUSTED_POSIX_OFFSET_INFO {
     pub Offset: u32,
 }
-pub const TRUSTED_QUERY_AUTH: i32 = 64i32;
-pub const TRUSTED_QUERY_CONTROLLERS: i32 = 2i32;
-pub const TRUSTED_QUERY_DOMAIN_NAME: i32 = 1i32;
-pub const TRUSTED_QUERY_POSIX: i32 = 8i32;
-pub const TRUSTED_SET_AUTH: i32 = 32i32;
-pub const TRUSTED_SET_CONTROLLERS: i32 = 4i32;
-pub const TRUSTED_SET_POSIX: i32 = 16i32;
-pub const TRUST_ATTRIBUTES_USER: u32 = 4278190080u32;
-pub const TRUST_ATTRIBUTES_VALID: u32 = 4278386687u32;
-pub const TRUST_ATTRIBUTE_CROSS_ORGANIZATION: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 16u32;
-pub const TRUST_ATTRIBUTE_CROSS_ORGANIZATION_ENABLE_TGT_DELEGATION: u32 = 2048u32;
-pub const TRUST_ATTRIBUTE_CROSS_ORGANIZATION_NO_TGT_DELEGATION: u32 = 512u32;
-pub const TRUST_ATTRIBUTE_DISABLE_AUTH_TARGET_VALIDATION: u32 = 4096u32;
-pub const TRUST_ATTRIBUTE_FILTER_SIDS: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 4u32;
-pub const TRUST_ATTRIBUTE_FOREST_TRANSITIVE: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 8u32;
-pub const TRUST_ATTRIBUTE_NON_TRANSITIVE: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 1u32;
-pub const TRUST_ATTRIBUTE_PIM_TRUST: u32 = 1024u32;
-pub const TRUST_ATTRIBUTE_QUARANTINED_DOMAIN: u32 = 4u32;
-pub const TRUST_ATTRIBUTE_TREAT_AS_EXTERNAL: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 64u32;
-pub const TRUST_ATTRIBUTE_TREE_PARENT: u32 = 4194304u32;
-pub const TRUST_ATTRIBUTE_TREE_ROOT: u32 = 8388608u32;
-pub const TRUST_ATTRIBUTE_TRUST_USES_AES_KEYS: u32 = 256u32;
-pub const TRUST_ATTRIBUTE_TRUST_USES_RC4_ENCRYPTION: u32 = 128u32;
-pub const TRUST_ATTRIBUTE_UPLEVEL_ONLY: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 2u32;
-pub const TRUST_ATTRIBUTE_WITHIN_FOREST: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 32u32;
-pub const TRUST_AUTH_TYPE_CLEAR: LSA_AUTH_INFORMATION_AUTH_TYPE = 2u32;
-pub const TRUST_AUTH_TYPE_NONE: LSA_AUTH_INFORMATION_AUTH_TYPE = 0u32;
-pub const TRUST_AUTH_TYPE_NT4OWF: LSA_AUTH_INFORMATION_AUTH_TYPE = 1u32;
-pub const TRUST_AUTH_TYPE_VERSION: LSA_AUTH_INFORMATION_AUTH_TYPE = 3u32;
-pub const TRUST_DIRECTION_BIDIRECTIONAL: TRUSTED_DOMAIN_TRUST_DIRECTION = 3u32;
-pub const TRUST_DIRECTION_DISABLED: TRUSTED_DOMAIN_TRUST_DIRECTION = 0u32;
-pub const TRUST_DIRECTION_INBOUND: TRUSTED_DOMAIN_TRUST_DIRECTION = 1u32;
-pub const TRUST_DIRECTION_OUTBOUND: TRUSTED_DOMAIN_TRUST_DIRECTION = 2u32;
-pub const TRUST_TYPE_AAD: u32 = 5u32;
-pub const TRUST_TYPE_DCE: TRUSTED_DOMAIN_TRUST_TYPE = 4u32;
-pub const TRUST_TYPE_DOWNLEVEL: TRUSTED_DOMAIN_TRUST_TYPE = 1u32;
-pub const TRUST_TYPE_MIT: TRUSTED_DOMAIN_TRUST_TYPE = 3u32;
-pub const TRUST_TYPE_UPLEVEL: TRUSTED_DOMAIN_TRUST_TYPE = 2u32;
-pub const TlsHashAlgorithm_Md5: eTlsHashAlgorithm = 1i32;
-pub const TlsHashAlgorithm_None: eTlsHashAlgorithm = 0i32;
-pub const TlsHashAlgorithm_Sha1: eTlsHashAlgorithm = 2i32;
-pub const TlsHashAlgorithm_Sha224: eTlsHashAlgorithm = 3i32;
-pub const TlsHashAlgorithm_Sha256: eTlsHashAlgorithm = 4i32;
-pub const TlsHashAlgorithm_Sha384: eTlsHashAlgorithm = 5i32;
-pub const TlsHashAlgorithm_Sha512: eTlsHashAlgorithm = 6i32;
-pub const TlsParametersCngAlgUsageCertSig: eTlsAlgorithmUsage = 4i32;
-pub const TlsParametersCngAlgUsageCipher: eTlsAlgorithmUsage = 2i32;
-pub const TlsParametersCngAlgUsageDigest: eTlsAlgorithmUsage = 3i32;
-pub const TlsParametersCngAlgUsageKeyExchange: eTlsAlgorithmUsage = 0i32;
-pub const TlsParametersCngAlgUsageSignature: eTlsAlgorithmUsage = 1i32;
-pub const TlsSignatureAlgorithm_Anonymous: eTlsSignatureAlgorithm = 0i32;
-pub const TlsSignatureAlgorithm_Dsa: eTlsSignatureAlgorithm = 2i32;
-pub const TlsSignatureAlgorithm_Ecdsa: eTlsSignatureAlgorithm = 3i32;
-pub const TlsSignatureAlgorithm_Rsa: eTlsSignatureAlgorithm = 1i32;
-pub const TrustedControllersInformation: TRUSTED_INFORMATION_CLASS = 2i32;
-pub const TrustedDomainAuthInformation: TRUSTED_INFORMATION_CLASS = 7i32;
-pub const TrustedDomainAuthInformationInternal: TRUSTED_INFORMATION_CLASS = 9i32;
-pub const TrustedDomainAuthInformationInternalAes: TRUSTED_INFORMATION_CLASS = 14i32;
-pub const TrustedDomainFullInformation: TRUSTED_INFORMATION_CLASS = 8i32;
-pub const TrustedDomainFullInformation2Internal: TRUSTED_INFORMATION_CLASS = 12i32;
-pub const TrustedDomainFullInformationInternal: TRUSTED_INFORMATION_CLASS = 10i32;
-pub const TrustedDomainFullInformationInternalAes: TRUSTED_INFORMATION_CLASS = 15i32;
-pub const TrustedDomainInformationBasic: TRUSTED_INFORMATION_CLASS = 5i32;
-pub const TrustedDomainInformationEx: TRUSTED_INFORMATION_CLASS = 6i32;
-pub const TrustedDomainInformationEx2Internal: TRUSTED_INFORMATION_CLASS = 11i32;
-pub const TrustedDomainNameInformation: TRUSTED_INFORMATION_CLASS = 1i32;
-pub const TrustedDomainSupportedEncryptionTypes: TRUSTED_INFORMATION_CLASS = 13i32;
-pub const TrustedPasswordInformation: TRUSTED_INFORMATION_CLASS = 4i32;
-pub const TrustedPosixOffsetInformation: TRUSTED_INFORMATION_CLASS = 3i32;
-pub const UNDERSTANDS_LONG_NAMES: u32 = 1u32;
+pub const TRUSTED_QUERY_AUTH: i32 = 64;
+pub const TRUSTED_QUERY_CONTROLLERS: i32 = 2;
+pub const TRUSTED_QUERY_DOMAIN_NAME: i32 = 1;
+pub const TRUSTED_QUERY_POSIX: i32 = 8;
+pub const TRUSTED_SET_AUTH: i32 = 32;
+pub const TRUSTED_SET_CONTROLLERS: i32 = 4;
+pub const TRUSTED_SET_POSIX: i32 = 16;
+pub const TRUST_ATTRIBUTES_USER: u32 = 4278190080;
+pub const TRUST_ATTRIBUTES_VALID: u32 = 4278386687;
+pub const TRUST_ATTRIBUTE_CROSS_ORGANIZATION: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 16;
+pub const TRUST_ATTRIBUTE_CROSS_ORGANIZATION_ENABLE_TGT_DELEGATION: u32 = 2048;
+pub const TRUST_ATTRIBUTE_CROSS_ORGANIZATION_NO_TGT_DELEGATION: u32 = 512;
+pub const TRUST_ATTRIBUTE_DISABLE_AUTH_TARGET_VALIDATION: u32 = 4096;
+pub const TRUST_ATTRIBUTE_FILTER_SIDS: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 4;
+pub const TRUST_ATTRIBUTE_FOREST_TRANSITIVE: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 8;
+pub const TRUST_ATTRIBUTE_NON_TRANSITIVE: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 1;
+pub const TRUST_ATTRIBUTE_PIM_TRUST: u32 = 1024;
+pub const TRUST_ATTRIBUTE_QUARANTINED_DOMAIN: u32 = 4;
+pub const TRUST_ATTRIBUTE_TREAT_AS_EXTERNAL: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 64;
+pub const TRUST_ATTRIBUTE_TREE_PARENT: u32 = 4194304;
+pub const TRUST_ATTRIBUTE_TREE_ROOT: u32 = 8388608;
+pub const TRUST_ATTRIBUTE_TRUST_USES_AES_KEYS: u32 = 256;
+pub const TRUST_ATTRIBUTE_TRUST_USES_RC4_ENCRYPTION: u32 = 128;
+pub const TRUST_ATTRIBUTE_UPLEVEL_ONLY: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 2;
+pub const TRUST_ATTRIBUTE_WITHIN_FOREST: TRUSTED_DOMAIN_TRUST_ATTRIBUTES = 32;
+pub const TRUST_AUTH_TYPE_CLEAR: LSA_AUTH_INFORMATION_AUTH_TYPE = 2;
+pub const TRUST_AUTH_TYPE_NONE: LSA_AUTH_INFORMATION_AUTH_TYPE = 0;
+pub const TRUST_AUTH_TYPE_NT4OWF: LSA_AUTH_INFORMATION_AUTH_TYPE = 1;
+pub const TRUST_AUTH_TYPE_VERSION: LSA_AUTH_INFORMATION_AUTH_TYPE = 3;
+pub const TRUST_DIRECTION_BIDIRECTIONAL: TRUSTED_DOMAIN_TRUST_DIRECTION = 3;
+pub const TRUST_DIRECTION_DISABLED: TRUSTED_DOMAIN_TRUST_DIRECTION = 0;
+pub const TRUST_DIRECTION_INBOUND: TRUSTED_DOMAIN_TRUST_DIRECTION = 1;
+pub const TRUST_DIRECTION_OUTBOUND: TRUSTED_DOMAIN_TRUST_DIRECTION = 2;
+pub const TRUST_TYPE_AAD: u32 = 5;
+pub const TRUST_TYPE_DCE: TRUSTED_DOMAIN_TRUST_TYPE = 4;
+pub const TRUST_TYPE_DOWNLEVEL: TRUSTED_DOMAIN_TRUST_TYPE = 1;
+pub const TRUST_TYPE_MIT: TRUSTED_DOMAIN_TRUST_TYPE = 3;
+pub const TRUST_TYPE_UPLEVEL: TRUSTED_DOMAIN_TRUST_TYPE = 2;
+pub const TlsHashAlgorithm_Md5: eTlsHashAlgorithm = 1;
+pub const TlsHashAlgorithm_None: eTlsHashAlgorithm = 0;
+pub const TlsHashAlgorithm_Sha1: eTlsHashAlgorithm = 2;
+pub const TlsHashAlgorithm_Sha224: eTlsHashAlgorithm = 3;
+pub const TlsHashAlgorithm_Sha256: eTlsHashAlgorithm = 4;
+pub const TlsHashAlgorithm_Sha384: eTlsHashAlgorithm = 5;
+pub const TlsHashAlgorithm_Sha512: eTlsHashAlgorithm = 6;
+pub const TlsParametersCngAlgUsageCertSig: eTlsAlgorithmUsage = 4;
+pub const TlsParametersCngAlgUsageCipher: eTlsAlgorithmUsage = 2;
+pub const TlsParametersCngAlgUsageDigest: eTlsAlgorithmUsage = 3;
+pub const TlsParametersCngAlgUsageKeyExchange: eTlsAlgorithmUsage = 0;
+pub const TlsParametersCngAlgUsageSignature: eTlsAlgorithmUsage = 1;
+pub const TlsSignatureAlgorithm_Anonymous: eTlsSignatureAlgorithm = 0;
+pub const TlsSignatureAlgorithm_Dsa: eTlsSignatureAlgorithm = 2;
+pub const TlsSignatureAlgorithm_Ecdsa: eTlsSignatureAlgorithm = 3;
+pub const TlsSignatureAlgorithm_Rsa: eTlsSignatureAlgorithm = 1;
+pub const TrustedControllersInformation: TRUSTED_INFORMATION_CLASS = 2;
+pub const TrustedDomainAuthInformation: TRUSTED_INFORMATION_CLASS = 7;
+pub const TrustedDomainAuthInformationInternal: TRUSTED_INFORMATION_CLASS = 9;
+pub const TrustedDomainAuthInformationInternalAes: TRUSTED_INFORMATION_CLASS = 14;
+pub const TrustedDomainFullInformation: TRUSTED_INFORMATION_CLASS = 8;
+pub const TrustedDomainFullInformation2Internal: TRUSTED_INFORMATION_CLASS = 12;
+pub const TrustedDomainFullInformationInternal: TRUSTED_INFORMATION_CLASS = 10;
+pub const TrustedDomainFullInformationInternalAes: TRUSTED_INFORMATION_CLASS = 15;
+pub const TrustedDomainInformationBasic: TRUSTED_INFORMATION_CLASS = 5;
+pub const TrustedDomainInformationEx: TRUSTED_INFORMATION_CLASS = 6;
+pub const TrustedDomainInformationEx2Internal: TRUSTED_INFORMATION_CLASS = 11;
+pub const TrustedDomainNameInformation: TRUSTED_INFORMATION_CLASS = 1;
+pub const TrustedDomainSupportedEncryptionTypes: TRUSTED_INFORMATION_CLASS = 13;
+pub const TrustedPasswordInformation: TRUSTED_INFORMATION_CLASS = 4;
+pub const TrustedPosixOffsetInformation: TRUSTED_INFORMATION_CLASS = 3;
+pub const UNDERSTANDS_LONG_NAMES: u32 = 1;
 pub const UNISP_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft Unified Security Protocol Provider");
 pub const UNISP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("Microsoft Unified Security Protocol Provider");
 pub const UNISP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("Microsoft Unified Security Protocol Provider");
-pub const UNISP_RPC_ID: u32 = 14u32;
-pub const USER_ACCOUNT_AUTO_LOCKED: u32 = 1024u32;
-pub const USER_ACCOUNT_DISABLED: u32 = 1u32;
+pub const UNISP_RPC_ID: u32 = 14;
+pub const USER_ACCOUNT_AUTO_LOCKED: u32 = 1024;
+pub const USER_ACCOUNT_DISABLED: u32 = 1;
 #[repr(C, packed(4))]
 #[derive(Clone, Copy, Default)]
 pub struct USER_ALL_INFORMATION {
@@ -6722,25 +6955,25 @@ pub struct USER_ALL_INFORMATION {
     pub LogonCount: u16,
     pub CountryCode: u16,
     pub CodePage: u16,
-    pub LmPasswordPresent: bool,
-    pub NtPasswordPresent: bool,
-    pub PasswordExpired: bool,
-    pub PrivateDataSensitive: bool,
+    pub LmPasswordPresent: u8,
+    pub NtPasswordPresent: u8,
+    pub PasswordExpired: u8,
+    pub PrivateDataSensitive: u8,
 }
-pub const USER_ALL_PARAMETERS: u32 = 2097152u32;
-pub const USER_DONT_EXPIRE_PASSWORD: u32 = 512u32;
-pub const USER_DONT_REQUIRE_PREAUTH: u32 = 65536u32;
-pub const USER_ENCRYPTED_TEXT_PASSWORD_ALLOWED: u32 = 2048u32;
-pub const USER_HOME_DIRECTORY_REQUIRED: u32 = 2u32;
-pub const USER_INTERDOMAIN_TRUST_ACCOUNT: u32 = 64u32;
-pub const USER_MNS_LOGON_ACCOUNT: u32 = 32u32;
-pub const USER_NORMAL_ACCOUNT: u32 = 16u32;
-pub const USER_NOT_DELEGATED: u32 = 16384u32;
-pub const USER_NO_AUTH_DATA_REQUIRED: u32 = 524288u32;
-pub const USER_PARTIAL_SECRETS_ACCOUNT: u32 = 1048576u32;
-pub const USER_PASSWORD_EXPIRED: u32 = 131072u32;
-pub const USER_PASSWORD_NOT_REQUIRED: u32 = 4u32;
-pub const USER_SERVER_TRUST_ACCOUNT: u32 = 256u32;
+pub const USER_ALL_PARAMETERS: u32 = 2097152;
+pub const USER_DONT_EXPIRE_PASSWORD: u32 = 512;
+pub const USER_DONT_REQUIRE_PREAUTH: u32 = 65536;
+pub const USER_ENCRYPTED_TEXT_PASSWORD_ALLOWED: u32 = 2048;
+pub const USER_HOME_DIRECTORY_REQUIRED: u32 = 2;
+pub const USER_INTERDOMAIN_TRUST_ACCOUNT: u32 = 64;
+pub const USER_MNS_LOGON_ACCOUNT: u32 = 32;
+pub const USER_NORMAL_ACCOUNT: u32 = 16;
+pub const USER_NOT_DELEGATED: u32 = 16384;
+pub const USER_NO_AUTH_DATA_REQUIRED: u32 = 524288;
+pub const USER_PARTIAL_SECRETS_ACCOUNT: u32 = 1048576;
+pub const USER_PASSWORD_EXPIRED: u32 = 131072;
+pub const USER_PASSWORD_NOT_REQUIRED: u32 = 4;
+pub const USER_SERVER_TRUST_ACCOUNT: u32 = 256;
 #[repr(C)]
 #[cfg(feature = "Win32_System_PasswordManagement")]
 #[derive(Clone, Copy)]
@@ -6753,13 +6986,13 @@ impl Default for USER_SESSION_KEY {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const USER_SMARTCARD_REQUIRED: u32 = 4096u32;
-pub const USER_TEMP_DUPLICATE_ACCOUNT: u32 = 8u32;
-pub const USER_TRUSTED_FOR_DELEGATION: u32 = 8192u32;
-pub const USER_TRUSTED_TO_AUTHENTICATE_FOR_DELEGATION: u32 = 262144u32;
-pub const USER_USE_AES_KEYS: u32 = 2097152u32;
-pub const USER_USE_DES_KEY_ONLY: u32 = 32768u32;
-pub const USER_WORKSTATION_TRUST_ACCOUNT: u32 = 128u32;
+pub const USER_SMARTCARD_REQUIRED: u32 = 4096;
+pub const USER_TEMP_DUPLICATE_ACCOUNT: u32 = 8;
+pub const USER_TRUSTED_FOR_DELEGATION: u32 = 8192;
+pub const USER_TRUSTED_TO_AUTHENTICATE_FOR_DELEGATION: u32 = 262144;
+pub const USER_USE_AES_KEYS: u32 = 2097152;
+pub const USER_USE_DES_KEY_ONLY: u32 = 32768;
+pub const USER_WORKSTATION_TRUST_ACCOUNT: u32 = 128;
 #[cfg(feature = "Win32_Security_Credentials")]
 pub type VERIFY_SIGNATURE_FN = Option<unsafe extern "system" fn(param0: *mut super::super::Credentials::SecHandle, param1: *mut SecBufferDesc, param2: u32, param3: *mut u32) -> windows_sys::core::HRESULT>;
 pub const WDIGEST_SP_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("WDigest");
@@ -6767,7 +7000,7 @@ pub const WDIGEST_SP_NAME_A: windows_sys::core::PCSTR = windows_sys::core::s!("W
 pub const WDIGEST_SP_NAME_W: windows_sys::core::PCWSTR = windows_sys::core::w!("WDigest");
 pub const WINDOWS_SLID: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x55c92734_d682_4d71_983e_d6ec3f16059f);
 #[repr(C)]
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 #[derive(Clone, Copy)]
 pub struct X509Certificate {
     pub Version: u32,
@@ -6779,13 +7012,13 @@ pub struct X509Certificate {
     pub pszSubject: windows_sys::core::PSTR,
     pub pPublicKey: *mut PctPublicKey,
 }
-#[cfg(feature = "Win32_Security_Cryptography")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security_Cryptography"))]
 impl Default for X509Certificate {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const _FACILITY_WINDOWS_STORE: u32 = 63u32;
+pub const _FACILITY_WINDOWS_STORE: u32 = 63;
 pub type _HMAPPER = isize;
 pub type eTlsAlgorithmUsage = i32;
 pub type eTlsHashAlgorithm = i32;

@@ -28,6 +28,7 @@ impl Offset {
     /// Creates a new time zone offset in a `const` context from a given number
     /// of hours.
     #[inline]
+    #[track_caller]
     pub const fn constant(hours: i8) -> Offset {
         unwrapr!(Offset::from_hours(hours), "invalid time zone offset hours")
     }
@@ -35,6 +36,7 @@ impl Offset {
     /// Creates a new time zone offset in a `const` context from a given number
     /// of seconds.
     #[inline]
+    #[track_caller]
     pub const fn constant_seconds(seconds: i32) -> Offset {
         unwrapr!(
             Offset::from_seconds(seconds),
