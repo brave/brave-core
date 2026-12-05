@@ -66,6 +66,7 @@
 #include "components/sync/model/data_type_controller_delegate.h"
 #include "components/sync/model/type_entities_count.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "mojo/public/cpp/bindings/clone_traits.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "services/network/public/cpp/network_context_getter.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -290,6 +291,11 @@ class MockAIChatDatabase : public AIChatDatabase {
   MOCK_METHOD(bool,
               UpdateThreadTokenInfo,
               (std::string_view, uint64_t, uint64_t),
+              (override));
+
+  MOCK_METHOD(bool,
+              UpdateUploadedFiles,
+              (std::string_view, std::vector<mojom::UploadedFilePtr>),
               (override));
 
   MOCK_METHOD(bool, DeleteConversationEntry, (std::string_view), (override));
@@ -1135,6 +1141,59 @@ TEST_P(AIChatServiceUnitTest, GetConversation_AfterRestart) {
     ExpectConversationHistoryEquals(
         FROM_HERE, conversation_handler->GetConversationHistory(), history);
   }
+}
+
+// Screenshots added to an entry once it was persisted, e.g. automatic ones,
+// are persisted with it.
+TEST_P(AIChatServiceUnitTest, ScreenshotsAddedAfterEntryArePersisted) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  NiceMock<MockAssociatedContent> associated_content;
+  associated_content.SetTextContent("");
+  auto history = CreateSampleChatHistory(1u);
+  std::string uuid;
+  {
+    ConversationHandler* conversation_handler = CreateConversation();
+    uuid = conversation_handler->get_conversation_uuid();
+    conversation_handler->associated_content_manager()->AddContent(
+        &associated_content);
+    auto client = CreateConversationClient(conversation_handler);
+    conversation_handler->SetChatHistoryForTesting(CloneHistory(history));
+    FlushDatabase();
+
+    history[0]->uploaded_files.emplace();
+    for (uint8_t i = 0; i < 2; ++i) {
+      history[0]->uploaded_files->push_back(mojom::UploadedFile::New(
+          "screenshot.png", 1, std::vector<uint8_t>{i},
+          mojom::UploadedFileType::kScreenshot, std::nullopt));
+    }
+    AssociatedContentManager::ContentScreenshots content_screenshots;
+    content_screenshots.emplace_back(associated_content.uuid(),
+                                     mojo::Clone(*history[0]->uploaded_files));
+    conversation_handler->OnAutoScreenshotsTakenForTesting(
+        std::move(content_screenshots));
+    ASSERT_TRUE(
+        conversation_handler->GetConversationHistory()[0]->uploaded_files);
+
+    conversation_handler->associated_content_manager()->ClearContent();
+    DisconnectConversationClient(client.get());
+    WaitForConversationUnload();
+  }
+
+  FlushDatabase();
+  ResetService();
+
+  base::test::TestFuture<ConversationHandler*> future;
+  ai_chat_service_->GetConversation(uuid, future.GetCallback());
+  ConversationHandler* conversation_handler = future.Get();
+  ASSERT_TRUE(conversation_handler);
+  const auto& restored = conversation_handler->GetConversationHistory();
+  ASSERT_FALSE(restored.empty());
+  ASSERT_TRUE(restored[0]->uploaded_files);
+  ASSERT_EQ(restored[0]->uploaded_files->size(), 2u);
+  EXPECT_EQ(restored[0]->uploaded_files->at(0)->type,
+            mojom::UploadedFileType::kScreenshot);
 }
 
 TEST_P(AIChatServiceUnitTest, MaybeInitStorage_DisableStoragePref) {
@@ -2122,6 +2181,7 @@ TEST_P(AIChatServiceUnitTest, TemporaryConversation_NoDatabaseInteraction) {
   EXPECT_CALL(*mock_db_ptr, UpdateThreadTokenInfo(_, _, _)).Times(0);
   EXPECT_CALL(*mock_db_ptr, DeleteConversationEntry(_)).Times(0);
   EXPECT_CALL(*mock_db_ptr, DeleteConversation(_)).Times(0);
+  EXPECT_CALL(*mock_db_ptr, UpdateUploadedFiles(_, _)).Times(0);
 
   // Replace the real database with our mock
   ai_chat_service_->SetDatabaseForTesting(std::move(mock_db));
@@ -2144,6 +2204,10 @@ TEST_P(AIChatServiceUnitTest, TemporaryConversation_NoDatabaseInteraction) {
 
   // Test removing a message
   ai_chat_service_->OnConversationEntryRemoved(conversation, "uuid");
+
+  // Test screenshots added to an entry once it was sent
+  ai_chat_service_->OnConversationEntryUploadedFilesChanged(
+      conversation, *conversation->GetConversationHistory()[0]);
 
   DisconnectConversationClient(client.get());
 

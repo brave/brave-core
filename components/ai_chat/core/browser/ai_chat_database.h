@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "base/containers/flat_set.h"
+#include "base/containers/span.h"
 #include "base/sequence_checker.h"
 #include "base/thread_annotations.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom-forward.h"
@@ -100,6 +101,12 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual bool UpdateToolUseEvent(std::string_view entry_uuid,
                                   size_t event_order,
                                   mojom::ToolUseEventPtr tool_use_event);
+
+  // Replaces the uploaded files of the entry with |entry_uuid|, e.g. after
+  // screenshots were added to it once it was persisted.
+  virtual bool UpdateUploadedFiles(
+      std::string_view entry_uuid,
+      std::vector<mojom::UploadedFilePtr> uploaded_files);
 
   // Updates the title of the conversation with the provided UUID
   virtual bool UpdateConversationTitle(std::string_view conversation_uuid,
@@ -229,6 +236,12 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
                             std::string_view value);
 
   bool CreateSchema();
+
+  // Inserts |uploaded_files| for the entry with |entry_uuid|, in order. Must be
+  // called within a transaction.
+  bool AddUploadedFiles(
+      std::string_view entry_uuid,
+      base::span<const mojom::UploadedFilePtr> uploaded_files);
 
   // Deletes a conversation entry, everything that belongs to it, and
   // transitively each of its edits. Also deletes each thread which originates

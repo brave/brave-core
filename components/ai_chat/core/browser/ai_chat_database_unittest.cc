@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "base/check.h"
+#include "base/containers/extend.h"
 #include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
 #include "base/files/scoped_temp_dir.h"
@@ -30,10 +31,12 @@
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "brave/components/ai_chat/core/common/test_utils.h"
 #include "components/os_crypt/async/browser/test_utils.h"
 #include "components/sync/model/metadata_batch.h"
 #include "components/sync/protocol/data_type_state.pb.h"
 #include "components/sync/protocol/entity_metadata.pb.h"
+#include "mojo/public/cpp/bindings/clone_traits.h"
 #include "sql/init_status.h"
 #include "sql/meta_table.h"
 #include "sql/statement.h"
@@ -1088,6 +1091,37 @@ TEST_P(AIChatDatabaseTest, UploadFile) {
   // Delete the whole conversation contains uploaded image
   EXPECT_TRUE(db_->DeleteConversation(kUUID));
   EXPECT_EQ(db_->GetAllConversations().size(), 0u);
+}
+
+TEST_P(AIChatDatabaseTest, UpdateUploadedFiles) {
+  constexpr char kUUID[] = "update_uploaded_files_uuid";
+  mojom::ConversationPtr metadata = mojom::Conversation::New(
+      kUUID, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
+      0, false, std::vector<mojom::AssociatedContentPtr>());
+  // Two question and answer pairs, each question with one uploaded image.
+  auto history = CreateSampleChatHistory(2u, 0, 1u);
+  ASSERT_EQ(history.size(), 4u);
+  EXPECT_TRUE(db_->AddConversation(metadata->Clone(), {}, history[0]->Clone()));
+  for (size_t i = 1; i < history.size(); ++i) {
+    EXPECT_TRUE(db_->AddConversationEntry(kUUID, history[i]->Clone()));
+  }
+
+  // Screenshots added to the first question once it was persisted join its
+  // own file, and the other entries are left as they are.
+  ASSERT_TRUE(history[0]->uploaded_files);
+  base::Extend(
+      *history[0]->uploaded_files,
+      CreateSampleUploadedFiles(2, mojom::UploadedFileType::kScreenshot));
+  EXPECT_TRUE(db_->UpdateUploadedFiles(
+      history[0]->uuid.value(), mojo::Clone(*history[0]->uploaded_files)));
+  ExpectConversationHistoryEquals(
+      FROM_HERE, db_->GetConversationData(kUUID)->entries, history);
+
+  // Replacing with no files removes them.
+  history[2]->uploaded_files.reset();
+  EXPECT_TRUE(db_->UpdateUploadedFiles(history[2]->uuid.value(), {}));
+  ExpectConversationHistoryEquals(
+      FROM_HERE, db_->GetConversationData(kUUID)->entries, history);
 }
 
 TEST_P(AIChatDatabaseTest, UpdateConversationTitle) {

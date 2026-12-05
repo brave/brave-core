@@ -3455,9 +3455,12 @@ void ConversationHandler::OnAutoScreenshotsTaken(
       updated_turns.push_back(turn);
     }
   }
-  // Notify UI about the updated conversation turns
+  // Notify UI about the updated conversation turns, and have them persisted,
+  // as they were persisted before the screenshots were added.
   for (const mojom::ConversationTurn* turn : updated_turns) {
     OnHistoryUpdate(turn->Clone());
+    observers_.Notify(&Observer::OnConversationEntryUploadedFilesChanged, this,
+                      *turn);
   }
 
   // Store the calculated visual content percentage for UI display
