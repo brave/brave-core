@@ -83,9 +83,10 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::Union),
         Some(Kind::Method),
         Some(Kind::Section),
+        Some(Kind::Function),
     ];
     match kind {
-        Kind::Type | Kind::Struct | Kind::Union | Kind::Name => &[None],
+        Kind::Type | Kind::Struct | Kind::Union | Kind::Name | Kind::Function => &[None],
         Kind::Method | Kind::Section => TYPES,
         Kind::Regex => ANYWHERE,
     }

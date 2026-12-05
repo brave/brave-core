@@ -1,0 +1,16 @@
+substitutions:
+  - description: The first prologue.
+    preempt_function_impl:
+      function_name: 'Foo::Run'
+      code: |-
+          // Indented by the author to compensate for a fixed indent.
+          BraveFirst(value);
+  - description: The second, which YAML places above the first.
+    preempt_function_impl:
+      function_name: 'Foo::Run'
+      code: 'BraveSecond();'
+  - description: An early return with a value.
+    preempt_function_impl:
+      function_name: 'Foo::IsEnabled'
+      return_if: 'IsBraveForced()'
+      return_value: 'true'

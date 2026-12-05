@@ -31,6 +31,8 @@ const OTHER_REPOSITORIES: &[&str] = &[
 pub enum Status {
     Identical,
     Different,
+    /// The patches differ only in whitespace within lines.
+    Whitespace,
     /// The committed patch is against an older upstream than the checkout's.
     Stale,
     Failed,
@@ -39,8 +41,9 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 6] = [
+    pub const ALL: [Status; 7] = [
         Status::Identical,
+        Status::Whitespace,
         Status::Different,
         Status::Stale,
         Status::Failed,
@@ -52,6 +55,7 @@ impl Status {
         match self {
             Status::Identical => "identical",
             Status::Different => "different",
+            Status::Whitespace => "whitespace only",
             Status::Stale => "stale patch",
             Status::Failed => "failed",
             Status::Unsupported => "unsupported",
@@ -67,6 +71,23 @@ pub struct Outcome {
     /// Why it is not identical, if it is not.
     pub detail: String,
     pub star: Option<String>,
+}
+
+/// Whether two patches make the same changes but for whitespace: their
+/// added and removed lines are equal once whitespace is removed.
+fn same_but_whitespace(a: &str, b: &str) -> bool {
+    let changes = |patch: &str| -> Vec<String> {
+        patch
+            .lines()
+            .filter(|l| {
+                (l.starts_with('+') || l.starts_with('-'))
+                    && !l.starts_with("+++")
+                    && !l.starts_with("---")
+            })
+            .map(|l| l.chars().filter(|c| !c.is_whitespace()).collect())
+            .collect()
+    };
+    changes(a) == changes(b)
 }
 
 fn yaml_files(dir: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
@@ -139,6 +160,9 @@ fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path) -> Result<Outcom
         Ok((_, _, true)) => {
             outcome.status = Status::Stale;
             outcome.detail = "the committed patch is against an older upstream".to_owned();
+        }
+        Ok((produced, committed, false)) if same_but_whitespace(&produced, &committed) => {
+            outcome.status = Status::Whitespace;
         }
         Ok((produced, committed, false)) => {
             outcome.status = Status::Different;

@@ -16,6 +16,9 @@ pub enum Kind {
     Union,
     Method,
     Section,
+    /// A function's definition: a free function, or `Class::Method` out of
+    /// line.
+    Function,
     /// A name's tokens across the file, whether or not it is defined there.
     Name,
     /// A regex, matched within the enclosing scope or the whole file.
@@ -35,6 +38,7 @@ impl Kind {
             Kind::Union => "cxx.union",
             Kind::Method => "cxx.method",
             Kind::Section => "cxx.section",
+            Kind::Function => "cxx.function",
             Kind::Name => "cxx.name",
             Kind::Regex => "re.match",
         }
@@ -64,6 +68,8 @@ pub enum Action {
     Friend(String),
     MakeVirtual,
     AddMember(String),
+    /// Inserts code as the first statements of a function's body.
+    Prepend(String),
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
         pattern: Pattern,

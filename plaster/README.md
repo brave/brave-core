@@ -32,14 +32,19 @@ writes every file's outcome to the report. `convert` writes the converted
 `.star` files, to read or apply by hand.
 
 Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
-`add_before_line`, `rename_class`, `make_virtual`, `add_friend` and
-`add_to_protected`. YAML substitutions run on each other's output, while
+`add_before_line`, `rename_class`, `make_virtual`, `add_friend`,
+`add_to_protected` and `preempt_function_impl`. YAML substitutions run on each other's output, while
 `.star` scopes match pristine upstream, so substitutions on one class merge
 into one `cxx.type`, a class named by its renamed spelling is mapped back to
 its upstream name, and a class only renamed becomes `cxx.name`. A YAML
 plaster whose substitutions depend on each other's output is rejected by the
 graph (overlapping edits, or a scope matching renamed text) and needs
 converting by hand.
+
+Indentation always comes from upstream: a prologue is aligned with the
+function body's first statement. Where a YAML plaster's fixed indentation
+misplaced code, the replay reports the patch as "whitespace only" rather
+than identical.
 
 ## Invariants are graph checks
 

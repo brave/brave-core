@@ -1,5 +1,4 @@
 substitutions:
   - description: Not converted yet.
-    preempt_function_impl:
-      function_name: Foo
-      code: 'return;'
+    add_include:
+      header: ['brave/foo.h']

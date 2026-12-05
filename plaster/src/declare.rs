@@ -166,6 +166,31 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Name, name, vec![Action::Rename(rename.to_owned())], &[])
     }
 
+    /// A function's definition, by its name as written there: `Foo` or
+    /// `Class::Method`. `prepend` inserts code as its first statements;
+    /// `return_if` (with an optional `return_value`) inserts an early return.
+    fn function<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] return_if: Option<&str>,
+        #[starlark(require = named)] return_value: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let code = match (prepend, return_if, return_value) {
+            (Some(_), Some(_), _) => bail!("cxx.function: give `prepend` or `return_if`, not both"),
+            (Some(_), None, Some(_)) => bail!("cxx.function: `return_value` needs `return_if`"),
+            (Some(code), None, None) => Some(code.to_owned()),
+            (None, Some(condition), value) => Some(match value {
+                Some(value) => format!("if ({condition}) return {value};"),
+                None => format!("if ({condition}) return;"),
+            }),
+            (None, None, Some(_)) => bail!("cxx.function: `return_value` needs `return_if`"),
+            (None, None, None) => None,
+        };
+        let actions = code.map(Action::Prepend).into_iter().collect();
+        declare(eval, Kind::Function, name, actions, &[])
+    }
+
     /// A member function declared in the enclosing type.
     fn method<'v>(
         #[starlark(require = pos)] name: &str,

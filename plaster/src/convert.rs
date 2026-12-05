@@ -32,8 +32,33 @@ struct Type {
     protected: Vec<(String, String)>,
 }
 
+/// What `preempt_function_impl` inserts: code, or an early return.
+enum Prologue {
+    Code(String),
+    ReturnIf { condition: String, value: Option<String> },
+}
+
+impl Prologue {
+    fn code(&self) -> String {
+        match self {
+            Prologue::Code(code) => code.clone(),
+            Prologue::ReturnIf { condition, value: Some(value) } => {
+                format!("if ({condition}) return {value};")
+            }
+            Prologue::ReturnIf { condition, value: None } => format!("if ({condition}) return;"),
+        }
+    }
+}
+
+struct Function {
+    name: String,
+    comments: Vec<String>,
+    prologues: Vec<Prologue>,
+}
+
 enum Item {
     Type(usize),
+    Function(usize),
     Regex { comment: String, call: String },
 }
 
@@ -41,6 +66,7 @@ enum Item {
 struct File {
     items: Vec<Item>,
     types: Vec<Type>,
+    functions: Vec<Function>,
     /// Renamed spelling to upstream name.
     renamed: HashMap<String, String>,
 }
@@ -65,6 +91,20 @@ impl File {
         };
         &mut self.types[index]
     }
+}
+
+/// `code` with the indentation all its non-blank lines share removed.
+fn dedent(code: &str) -> String {
+    let common = code
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| l.len() - l.trim_start().len())
+        .min()
+        .unwrap_or(0);
+    code.lines()
+        .map(|l| if l.trim().is_empty() { "" } else { &l[common..] })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// A Starlark string literal for `text`.
@@ -346,6 +386,38 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 ),
             });
         }
+        "preempt_function_impl" => {
+            single("preempt_function_impl")?;
+            let name = string(body, "function_name")?;
+            let prologue = match (body.get("code"), body.get("return_if")) {
+                // Indentation comes from upstream, so the author's own,
+                // compensating for a fixed indent, is dropped.
+                (Some(Value::String(code)), None) => Prologue::Code(dedent(code)),
+                (None, Some(Value::String(condition))) => Prologue::ReturnIf {
+                    condition: condition.clone(),
+                    value: body
+                        .get("return_value")
+                        .and_then(Value::as_str)
+                        .filter(|v| !v.is_empty())
+                        .map(str::to_owned),
+                },
+                _ => bail!("preempt_function_impl needs one of `code` and `return_if`"),
+            };
+            let index = match file.functions.iter().position(|f| f.name == name) {
+                Some(index) => index,
+                None => {
+                    file.functions.push(Function {
+                        name,
+                        comments: Vec::new(),
+                        prologues: Vec::new(),
+                    });
+                    file.items.push(Item::Function(file.functions.len() - 1));
+                    file.functions.len() - 1
+                }
+            };
+            file.functions[index].comments.push(description);
+            file.functions[index].prologues.push(prologue);
+        }
         other => bail!("no vocabulary for `{other}` yet"),
     }
     Ok(key)
@@ -362,6 +434,29 @@ fn render(file: &File) -> Result<String> {
                 out.push_str(&comment(c, ""));
                 out.push_str(call);
                 out.push('\n');
+            }
+            Item::Function(index) => {
+                let function = &file.functions[*index];
+                for c in &function.comments {
+                    out.push_str(&comment(c, ""));
+                }
+                let action = match function.prologues.as_slice() {
+                    [Prologue::ReturnIf { condition, value }] => match value {
+                        Some(value) => format!(
+                            "return_if = {}, return_value = {}",
+                            quote(condition),
+                            quote(value)
+                        ),
+                        None => format!("return_if = {}", quote(condition)),
+                    },
+                    // In YAML each runs on the previous one's output and goes
+                    // to the top of the body, so the last comes first.
+                    prologues => {
+                        let code: Vec<String> = prologues.iter().rev().map(Prologue::code).collect();
+                        format!("prepend = {}", quote(&code.join("\n")))
+                    }
+                };
+                out.push_str(&format!("cxx.function({}, {action})\n", quote(&function.name)));
             }
             Item::Type(index) => {
                 let ty = &file.types[*index];

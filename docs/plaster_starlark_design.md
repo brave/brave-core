@@ -994,7 +994,7 @@ generic action:
 | `add_after_line`, `add_before_line`, `add_at_end_of_the_file`, `add_after_copyright_notice` | `insert_after`/`insert_before` with a `text.line` anchor; `text.file(append = ...)` |
 | `set_feature_flag_default_state` | `cxx.feature(name, set_default = ...)` |
 | `make_virtual`, `drop_final`, `add_friend` | specialised actions on `cxx.type`/`cxx.method` |
-| `preempt_function_impl` | `cxx.function(..., prepend = ... \| return_if(...))` |
+| `preempt_function_impl` | `cxx.function(..., prepend = ...)` or `cxx.function(..., return_if = ..., return_value = ...)` |
 | `after_function_impl` | `cxx.function(..., wrap_body(...))` |
 | `rename_class` | `cxx.type(..., rename = ...)` |
 | `add_to_protected`, `add_to_public` | `cxx.section(..., add_member = ...)` |

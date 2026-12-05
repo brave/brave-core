@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  * function_prepend_and_return_if.cc.star:1, in <module>
+      cxx.function("Run", prepend = "Brave();", return_if = "done")
+error: cxx.function: give `prepend` or `return_if`, not both
+ --> function_prepend_and_return_if.cc.star:1:1
+  |
+1 | cxx.function("Run", prepend = "Brave();", return_if = "done")
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+

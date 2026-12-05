@@ -143,6 +143,16 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 },
             }),
             Kind::Name => name_tokens(&node.name),
+            // The definition, named by its declarator as written there.
+            Kind::Function => json!({
+                "kind": "function_definition",
+                "has": {
+                    "kind": "function_declarator",
+                    "stopBy": "end",
+                    "has": {"field": "declarator", "regex": exact(&node.name)},
+                },
+                "all": [{"has": {"field": "body", "pattern": "$BODY"}}],
+            }),
             Kind::Regex => unreachable!("skipped above"),
         };
         rules.push(Rule {
@@ -266,6 +276,29 @@ impl Resolver<'_> {
                     }
                 }
                 (Kind::Section, Action::AddMember(code)) => self.add_member(id, code),
+                (Kind::Function, Action::Prepend(code)) => {
+                    let Some(found) = self.single(id) else {
+                        continue;
+                    };
+                    let Some(body) = found.captures.get("BODY") else {
+                        continue;
+                    };
+                    // After the body's `{`, aligned with its first statement,
+                    // or one level in from the definition if it has none.
+                    let at = body.start + 1;
+                    let inner = &self.source[at..body.end.saturating_sub(1)];
+                    // Preprocessor lines sit at column 0, so they do not count.
+                    let statement = inner
+                        .lines()
+                        .skip(1)
+                        .find(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'));
+                    let indent = match statement {
+                        Some(line) => line[..line.len() - line.trim_start().len()].to_owned(),
+                        None => format!("{}  ", line_indent(self.source, found.range.start)),
+                    };
+                    let text = format!("\n{}", indent_lines(code, &indent));
+                    self.edit(at..at, text, Some(id), &node.origin);
+                }
                 // Resolved by `text`, once the scopes are bound.
                 (Kind::Regex, Action::Regex { .. }) => {}
                 _ => unreachable!("declare only builds valid actions"),
