@@ -1,0 +1,9 @@
+cargo_crate("lib") {
+  crate_name = "foo"
+  allow_unsafe = true
+  sources = [
+    "//brave/third_party/rust/foo/v1/crate/src/brave_override_lib.rs",
+  ]
+
+  edition = "2021"
+}

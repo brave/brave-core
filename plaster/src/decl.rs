@@ -31,6 +31,9 @@ pub enum Kind {
     GnCondition,
     /// A GN file's imports.
     GnImports,
+    /// A GN variable the file assigns at the top level, or one an import
+    /// supplies.
+    GnVariable,
     /// A name's tokens across the file, whether or not it is defined there.
     Name,
     /// A regex, matched within the enclosing scope or the whole file.
@@ -57,6 +60,7 @@ impl Kind {
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
             Kind::GnImports => "gn.imports",
+            Kind::GnVariable => "gn.variable",
             Kind::Name => "cxx.name",
             Kind::Regex => "re.match",
         }
@@ -71,6 +75,13 @@ pub struct Pattern {
     pub multiline: bool,
     /// Whether it needs `fancy-regex`, for lookaround or backreferences.
     pub fancy: bool,
+}
+
+/// A GN value as written in GN: `true`, `42`, `"text"`, or a list.
+#[derive(Clone, Debug, PartialEq, Allocative)]
+pub enum GnValue {
+    Scalar(String),
+    List(Vec<String>),
 }
 
 /// How many times a node must match.
@@ -103,6 +114,18 @@ pub enum Action {
     ExtendList { list: String, value: String },
     /// Imports a `.gni` at the top of the file.
     Import(String),
+    /// Removes `value` from a GN list variable: `list -= value`.
+    SubtractFromList { list: String, value: String },
+    /// Appends GN code at the end of a target's body.
+    AppendCode(String),
+    /// Inserts `value` into a GN target's list literal where `gn format`
+    /// sorts it, or as a new assignment where the style guide orders it.
+    InsertIntoList { list: String, value: String },
+    /// Sets a GN target's attribute, a GN expression or, with `list`, a list
+    /// of those.
+    SetAttribute { name: String, value: GnValue },
+    /// Removes a GN target's assignments of an attribute.
+    RemoveAttribute(String),
     /// Inserts code ahead of a function's body wrapped by `Then`, so an early
     /// return in it skips the `Then` code.
     Before(String),

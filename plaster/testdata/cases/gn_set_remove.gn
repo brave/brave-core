@@ -1,0 +1,9 @@
+cargo_crate("lib") {
+  crate_name = "foo"
+  allow_unsafe = false
+  sources = [ "lib.rs" ]
+
+  testonly = true
+
+  edition = "2021"
+}

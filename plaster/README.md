@@ -35,10 +35,17 @@ Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_before_line`, `rename_class`, `make_virtual`, `add_friend`,
 `add_to_protected`, `add_to_public`, `preempt_function_impl`,
 `set_feature_flag_default_state`, `add_include`, `after_function_impl`, and
-for GN, `add_literal_to_list` and `add_import`. YAML substitutions run on each other's output, while
-`.star` scopes match pristine upstream, so substitutions on one class merge
-into one `cxx.type`, a class named by its renamed spelling is mapped back to
-its upstream name, and a class only renamed becomes `cxx.name`. A YAML
+for GN, `add_literal_to_list`, `add_import`, `append_to_target`,
+`add_literal_to_variable`, `insert_into_list`, `set_attribute` and
+`remove_attribute`. The last three ran through `gn edit`; the prototype
+reproduces its result (`gn format`'s list sorting and line breaking, the
+style guide's attribute order) with ast-grep, without running `gn`, but not
+its re-formatting of the rest of the file.
+
+YAML substitutions run on each other's output, while `.star` scopes match
+pristine upstream, so substitutions on one class merge into one `cxx.type`,
+a class named by its renamed spelling is mapped back to its upstream name,
+and a class only renamed becomes `cxx.name`. A YAML
 plaster whose substitutions depend on each other's output is rejected by the
 graph (overlapping edits, or a scope matching renamed text) and needs
 converting by hand.

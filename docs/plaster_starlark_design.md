@@ -952,11 +952,11 @@ them: `py.dict_key("deps", py.dict_key("mac_toolchain", set = {"condition": "'Fa
 |---|---|
 | `add = {list: value or [values]}`: after the list's assignment, or a new one; in written order | `add_literal_to_list` (238) |
 | `extend = {list: value}`: at the end of the body, for a list defined elsewhere (`set_defaults`) | `add_literal_to_list` with `assume_defined` |
-| `insert = {list: ["//label"]}` (sorted insertion where upstream is sorted) | `insert_into_list` (44), via `gn edit` today |
-| `set = {attr: value}` / `unset = [attr]` | `set_attribute`, `remove_attribute`, via `gn edit` today |
-| `append = code` | `append_to_target` (31) |
+| `insert = {list: values}`: into the list literal where `gn format` sorts it (moving a `public_deps` value out of `deps`), or a new assignment at the style guide's position | `insert_into_list` (44), via `gn edit` today |
+| `set = {attr: value}` / `remove = [attr]` | `set_attribute`, `remove_attribute`, via `gn edit` today |
+| `append = code` (code, or a list of blocks, closing the body) | `append_to_target` (31) |
 | `gn.imports(add = [...])`: above the first statement, joining any imports | `add_import` (18), `add_literal_to_list`'s `import` |
-| `add` / `subtract` on `gn.variable` | `add_literal_to_variable` (15), `subtract_literal_from_variable` (0) |
+| `add` / `subtract` on `gn.variable`, `imported = True` for one an import supplies | `add_literal_to_variable` (15), `subtract_literal_from_variable` (0) |
 | `retype = "component"` | regex (`source_set(` → `component(`) |
 | `and_condition`, `set_condition` | 15 regexes (`enable_desktop_android_extensions`) |
 

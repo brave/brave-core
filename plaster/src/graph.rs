@@ -103,7 +103,7 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Includes => &[None],
         Kind::Method | Kind::Section => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
-        Kind::GnTemplate | Kind::GnImports => &[None],
+        Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],
         Kind::GnCondition => &[Some(Kind::GnTarget)],
         Kind::Regex => ANYWHERE,
     }
@@ -163,7 +163,12 @@ impl Graph {
             return;
         }
         let mut path = parent.map(|p| self.nodes[p].key.path.clone()).unwrap_or_default();
-        path.push((decl.kind, decl.name.clone()));
+        // A qualifier tells scopes of one name apart, so it is part of the key.
+        let name = match &decl.qualifier {
+            Some(qualifier) => format!("{} ({qualifier})", decl.name),
+            None => decl.name.clone(),
+        };
+        path.push((decl.kind, name));
         let key = Key {
             file: file.to_owned(),
             path,

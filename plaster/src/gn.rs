@@ -12,20 +12,28 @@
 //! an insertion into pristine upstream, as `sequence` describes.
 
 use std::collections::HashMap;
+use std::ops::Range;
 
 use anyhow::Result;
 use regex::Regex;
 use serde_json::{Value, json};
 
 use crate::ast_grep::{AstGrep, Match, Rule};
-use crate::decl::{Action, Kind};
+use crate::decl::{Action, GnValue, Kind};
 use crate::edit::line_indent;
+use crate::gn_list;
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::sequence::Sequence;
 
 const LANGUAGE: &str = "gn";
 static IMPORT: std::sync::LazyLock<Regex> =
     std::sync::LazyLock::new(|| Regex::new(r"^import\s*\(").expect("valid"));
+
+/// Replacements of upstream ranges.
+type Edits = Vec<(Range<usize>, String)>;
+
+/// What an action plans, or the conflict keeping it from applying.
+type Planned<T> = std::result::Result<T, String>;
 
 /// A pattern no text matches, to switch off a branch of an `any`.
 const NEVER: &str = r"\b\B";
@@ -111,6 +119,15 @@ fn template_rule(name: &str) -> Value {
     }}})
 }
 
+/// The file's last `import()`.
+fn last_import_rule() -> Value {
+    json!({
+        "kind": "import_statement",
+        "inside": {"kind": "source_file"},
+        "nthChild": {"position": 1, "reverse": true, "ofRule": {"kind": "import_statement"}},
+    })
+}
+
 /// The file's first statement, which an import goes above.
 fn first_statement_rule() -> Value {
     let statement = json!([
@@ -137,7 +154,8 @@ fn before_closing_line(text: &str, block: &Match) -> usize {
     text[..close].rfind('\n').unwrap_or(close)
 }
 
-/// Values added to one list by one scope, placed together, in order.
+/// Values added to one list by one scope, placed together, in order, or
+/// code appended to the body.
 struct Step {
     owner: NodeId,
     actions: Vec<usize>,
@@ -145,6 +163,8 @@ struct Step {
     extend: bool,
     list: String,
     values: Vec<String>,
+    /// Code appended at the end of the body, for `append`.
+    code: Option<String>,
 }
 
 impl Step {
@@ -175,14 +195,15 @@ fn place(
     sequence: &mut Sequence,
 ) -> Result<Option<String>> {
     let list = step.list.as_str();
-    let mut rules = vec![
-        ("body", body_rule(scope)),
-        ("assignment", assignment_rule(scope, list)),
-    ];
-    if let Some(condition) = &step.condition {
-        rules.push(("condition", condition_rule(scope, &exact(condition))));
-    } else {
-        rules.push(("conditions", condition_rule(scope, ".")));
+    let mut rules = vec![("body", body_rule(scope))];
+    // Code needs only the body; values need the list's assignment too.
+    if step.code.is_none() {
+        rules.push(("assignment", assignment_rule(scope, list)));
+        if let Some(condition) = &step.condition {
+            rules.push(("condition", condition_rule(scope, &exact(condition))));
+        } else {
+            rules.push(("conditions", condition_rule(scope, ".")));
+        }
     }
     let found = scan(ast_grep, &rules, working)?;
     let none = Vec::new();
@@ -213,6 +234,12 @@ fn place(
         step.insert(sequence, assignment.range.end, &text);
         return Ok(None);
     }
+    if let Some(code) = &step.code {
+        let indent = format!("{}  ", line_indent(working, body.range.end - 1));
+        let text = format!("\n{}", crate::edit::indent_lines(code, &indent));
+        step.insert(sequence, before_closing_line(working, body), &text);
+        return Ok(None);
+    }
     if step.extend {
         let indent = line_indent(working, body.range.end - 1);
         let text = step.appends(&format!("{indent}  "));
@@ -238,6 +265,323 @@ fn place(
     let text = format!("\n{indent}{list} = {first}{rest}");
     step.insert(sequence, body.range.start + 1, &text);
     Ok(None)
+}
+
+/// The statements directly in a target's body.
+fn statements_rule(scope: &Scope) -> Value {
+    json!({
+        "any": [
+            {"kind": "assignment_statement"}, {"kind": "if_statement"},
+            {"kind": "foreach_statement"}, {"kind": "primary_expression"},
+        ],
+        "inside": {"kind": "block", "inside": body_holder(scope)},
+    })
+}
+
+static ASSIGNED: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r"(?m)^\s*(\w+)\s*[-+]?=").expect("valid"));
+
+/// The style guide's order of a statement in a target: its attribute's, or
+/// for a conditional, the one attribute it assigns (last if several).
+fn statement_order(text: &str) -> Option<u32> {
+    if text.starts_with("if") {
+        let mut names: Vec<&str> = ASSIGNED.captures_iter(text).map(|c| c.get(1).unwrap().as_str()).collect();
+        names.sort();
+        names.dedup();
+        return match names.as_slice() {
+            [] => None,
+            [name] => gn_list::attribute_order(name),
+            _ => Some(u32::MAX),
+        };
+    }
+    let name = text.split(['=', '+', '-']).next()?.trim();
+    gn_list::attribute_order(name)
+}
+
+/// A list, as `gn format` writes it at `indent`.
+fn render_list(items: &[String], indent: &str) -> String {
+    match items {
+        [] => "[]".to_owned(),
+        [item] => format!("[ {item} ]"),
+        items => {
+            let lines: String = items.iter().map(|i| format!("{indent}  {i},\n")).collect();
+            format!("[\n{lines}{indent}]")
+        }
+    }
+}
+
+/// `gn edit add` moves a value to `public_deps` out of `deps`, and to
+/// `public` out of `sources`: the edits removing `tokens` from the target's
+/// own assignments of that list.
+fn moved_out(
+    ast_grep: &AstGrep,
+    source: &str,
+    scope: &Scope,
+    list: &str,
+    tokens: &[String],
+) -> Result<Vec<(Range<usize>, String)>> {
+    let from = match list {
+        "public_deps" => "deps",
+        "public" => "sources",
+        _ => return Ok(Vec::new()),
+    };
+    let found = scan(ast_grep, &[("from", assignment_rule(scope, from))], source)?;
+    let mut edits = Vec::new();
+    for assignment in found.get("from").into_iter().flatten() {
+        let Some(span) = gn_list::first_list(&source[assignment.range.clone()]) else {
+            continue;
+        };
+        let span = assignment.range.start + span.start..assignment.range.start + span.end;
+        let parsed = gn_list::items(&source[span.clone()]);
+        if !parsed.items.iter().any(|item| tokens.contains(item)) {
+            continue;
+        }
+        if !source[span.clone()].contains('\n') {
+            let kept: Vec<String> = parsed.items.into_iter().filter(|i| !tokens.contains(i)).collect();
+            let indent = line_indent(source, assignment.range.start);
+            edits.push((span, render_list(&kept, indent)));
+            continue;
+        }
+        // A list left with one item, or none, is written on one line.
+        let kept: Vec<String> = parsed.items.iter().filter(|i| !tokens.contains(i)).cloned().collect();
+        if kept.len() <= 1 {
+            let indent = line_indent(source, assignment.range.start);
+            edits.push((span, render_list(&kept, indent)));
+            continue;
+        }
+        // Otherwise the lines naming a moved value go, line breaks included.
+        let mut offset = span.start;
+        for line in source[span.clone()].split_inclusive('\n') {
+            let item = line.trim().trim_end_matches(',').trim();
+            if tokens.iter().any(|t| t == item) {
+                edits.push((offset..offset + line.len(), String::new()));
+            }
+            offset += line.len();
+        }
+    }
+    Ok(edits)
+}
+
+/// Inserts `values` into `list` in the target, as `gn edit add` does.
+/// Returns the edits, or why it cannot.
+fn insert_values(
+    ast_grep: &AstGrep,
+    source: &str,
+    scope: &Scope,
+    list: &str,
+    values: &[String],
+) -> Result<Planned<Edits>> {
+    let rules = [
+        ("body", body_rule(scope)),
+        ("assignment", assignment_rule(scope, list)),
+        ("conditions", condition_rule(scope, ".")),
+        ("statements", statements_rule(scope)),
+    ];
+    let found = scan(ast_grep, &rules, source)?;
+    let none = Vec::new();
+    let get = |id: &str| found.get(id).unwrap_or(&none);
+    let [body] = get("body").as_slice() else {
+        return Ok(Ok(Vec::new()));
+    };
+    let sort = gn_list::sort_of(list);
+    let mut tokens: Vec<String> = values.iter().map(|v| gn_list::token(sort, v)).collect();
+
+    let Some(assignment) = get("assignment").first() else {
+        let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(list)))?;
+        if get("conditions").iter().any(|b| assigns.is_match(&source[b.range.clone()])) {
+            return Ok(Err(format!(
+                "`{list}` is only assigned inside a conditional in the target, which gn edit would rewrite"
+            )));
+        }
+        // A new assignment, where the style guide orders it.
+        if sort != gn_list::Sort::None {
+            tokens.sort_by(|a, b| gn_list::compare(sort, a, b));
+        }
+        let indent = format!("{}  ", line_indent(source, body.range.end - 1));
+        let value = render_list(&tokens, &indent);
+        return Ok(Ok(vec![new_statement(source, body, get("statements"), list, &value)]));
+    };
+
+    let mut edits = moved_out(ast_grep, source, scope, list, &tokens)?;
+    let text = &source[assignment.range.clone()];
+    let Some(span) = gn_list::first_list(text) else {
+        return Ok(Err(format!("`{list}` is not assigned a list literal")));
+    };
+    let span = assignment.range.start + span.start..assignment.range.start + span.end;
+    let parsed = gn_list::items(&source[span.clone()]);
+    if let Some(present) = tokens.iter().find(|t| parsed.items.contains(t)) {
+        return Ok(Err(format!("{present} is already in `{list}`")));
+    }
+    let sorts = sort != gn_list::Sort::None && parsed.sortable;
+    if sorts {
+        tokens.sort_by(|a, b| gn_list::compare(sort, a, b));
+    }
+    let indent = line_indent(source, assignment.range.start);
+
+    if !source[span.clone()].contains('\n') {
+        // A one-line list gaining an item is written one item per line.
+        let mut items = parsed.items.clone();
+        items.extend(tokens);
+        if sorts {
+            items.sort_by(|a, b| gn_list::compare(sort, a, b));
+        }
+        edits.push((span, render_list(&items, indent)));
+        return Ok(Ok(edits));
+    }
+
+    // Each item's line, and the line closing the list.
+    let mut lines = Vec::new();
+    let mut offset = span.start;
+    for line in source[span.clone()].split_inclusive('\n') {
+        lines.push((offset, line));
+        offset += line.len();
+    }
+    let item_lines: Vec<(usize, &str)> = lines[1..lines.len() - 1]
+        .iter()
+        .filter(|(_, line)| !line.trim().is_empty() && !line.trim().starts_with('#'))
+        .copied()
+        .collect();
+    let close = lines.last().map_or(span.end - 1, |(offset, _)| *offset);
+    let item_indent = item_lines
+        .first()
+        .map(|(_, line)| line[..line.len() - line.trim_start().len()].to_owned())
+        .unwrap_or_else(|| format!("{indent}  "));
+    for token in tokens {
+        let at = if sorts {
+            item_lines
+                .iter()
+                .enumerate()
+                .skip(parsed.last_group)
+                .find(|(_, (_, line))| {
+                    let item = line.trim().trim_end_matches(',').trim();
+                    gn_list::compare(sort, item, &token) == std::cmp::Ordering::Greater
+                })
+                .map_or(close, |(_, (offset, _))| *offset)
+        } else {
+            close
+        };
+        let line = format!("{item_indent}{token},\n");
+        match edits.iter_mut().find(|(range, _)| range.start == at) {
+            Some((_, text)) => text.push_str(&line),
+            None => edits.push((at..at, line)),
+        }
+    }
+    Ok(Ok(edits))
+}
+
+/// A new statement in the target, placed where the style guide orders its
+/// attribute: before the first statement ordered at or after it, or last.
+fn new_statement(source: &str, body: &Match, statements: &[Match], name: &str, value: &str) -> (Range<usize>, String) {
+    let indent = format!("{}  ", line_indent(source, body.range.end - 1));
+    let statement = format!("{name} = {value}");
+    let order = gn_list::attribute_order(name);
+    let before = order.and_then(|order| {
+        statements
+            .iter()
+            .find(|s| statement_order(&source[s.range.clone()]).is_some_and(|o| o >= order))
+    });
+    match before {
+        Some(next) => {
+            let at = source[..next.range.start].rfind('\n').map_or(0, |i| i + 1);
+            (at..at, format!("{indent}{statement}\n"))
+        }
+        None => {
+            let at = before_closing_line(source, body);
+            (at..at, format!("\n{indent}{statement}"))
+        }
+    }
+}
+
+/// A set value as `gn format` writes it in `{indent}{name} = ...`: a list
+/// of one stays on one line unless that passes 80 columns.
+fn render_value(value: &GnValue, indent: &str, name: &str) -> String {
+    match value {
+        GnValue::Scalar(text) => text.clone(),
+        GnValue::List(items) => {
+            let one_line = render_list(items, indent);
+            if items.len() == 1 && indent.len() + name.len() + 3 + one_line.len() > 80 {
+                format!("[\n{indent}  {},\n{indent}]", items[0])
+            } else {
+                one_line
+            }
+        }
+    }
+}
+
+/// Sets `name` in the target, as `gn edit set` does: the first
+/// unconditional assignment's value is replaced, or a new one added.
+fn set_attribute(
+    ast_grep: &AstGrep,
+    source: &str,
+    scope: &Scope,
+    name: &str,
+    value: &GnValue,
+) -> Result<Planned<(Range<usize>, String)>> {
+    let rules = [
+        ("body", body_rule(scope)),
+        ("assignment", assignment_rule(scope, name)),
+        ("statements", statements_rule(scope)),
+    ];
+    let found = scan(ast_grep, &rules, source)?;
+    let none = Vec::new();
+    let get = |id: &str| found.get(id).unwrap_or(&none);
+    let [body] = get("body").as_slice() else {
+        return Ok(Err("the target is not declared once".to_owned()));
+    };
+    let Some(assignment) = get("assignment").first() else {
+        let indent = format!("{}  ", line_indent(source, body.range.end - 1));
+        let rendered = render_value(value, &indent, name);
+        return Ok(Ok(new_statement(source, body, get("statements"), name, &rendered)));
+    };
+    let text = &source[assignment.range.clone()];
+    let operator = text.find('=').expect("an assignment has `=`");
+    let rest = &text[operator + 1..];
+    let start = assignment.range.start + operator + 1 + (rest.len() - rest.trim_start().len());
+    let indent = line_indent(source, assignment.range.start);
+    let rendered = render_value(value, indent, name);
+    if source[start..assignment.range.end] == rendered {
+        return Ok(Err(format!("`{name}` is already set to {rendered}")));
+    }
+    Ok(Ok((start..assignment.range.end, rendered)))
+}
+
+/// Removes `name`'s unconditional assignments from the target, as `gn edit
+/// remove` does: each statement's line, and a blank line after it that
+/// `gn format` would otherwise fold away.
+fn remove_attribute(
+    ast_grep: &AstGrep,
+    source: &str,
+    scope: &Scope,
+    name: &str,
+) -> Result<Planned<Edits>> {
+    let rules = [
+        ("assignment", assignment_rule(scope, name)),
+        ("conditions", condition_rule(scope, ".")),
+    ];
+    let found = scan(ast_grep, &rules, source)?;
+    let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(name)))?;
+    if found.get("conditions").into_iter().flatten().any(|b| assigns.is_match(&source[b.range.clone()])) {
+        return Ok(Err(format!(
+            "`{name}` is also assigned inside a conditional, which gn edit leaves for manual review"
+        )));
+    }
+    let mut edits = Vec::new();
+    for assignment in found.get("assignment").into_iter().flatten() {
+        let start = source[..assignment.range.start].rfind('\n').map_or(0, |i| i + 1);
+        let mut end = source[assignment.range.end..]
+            .find('\n')
+            .map_or(source.len(), |i| assignment.range.end + i + 1);
+        let previous = source[..start.saturating_sub(1)]
+            .rsplit('\n')
+            .next()
+            .unwrap_or("");
+        let next_blank = source[end..].starts_with('\n');
+        if next_blank && (previous.trim().is_empty() || previous.trim_end().ends_with('{')) {
+            end += 1;
+        }
+        edits.push((start..end, String::new()));
+    }
+    Ok(Ok(edits))
 }
 
 fn scope_of(graph: &Graph, id: NodeId) -> Scope {
@@ -269,6 +613,12 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 let target = node.parent.expect("conditions are in a target");
                 condition_rule(&scope_of(graph, target), &exact(&node.name))
             }
+            Kind::GnVariable if node.qualifier.as_deref() == Some("imported") => last_import_rule(),
+            Kind::GnVariable => json!({
+                "kind": "assignment_statement",
+                "pattern": format!("{} = $VALUE", node.name),
+                "inside": {"kind": "source_file"},
+            }),
             _ => continue,
         };
         rules.push((format!("node_{id}"), rule));
@@ -311,7 +661,8 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                list: &str,
                                value: &str| {
                     if let Some(step) = steps.iter_mut().find(|s| {
-                        s.owner == owner
+                        s.code.is_none()
+                            && s.owner == owner
                             && s.condition == condition
                             && s.extend == extend
                             && s.list == list
@@ -327,13 +678,20 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         extend,
                         list: list.to_owned(),
                         values: vec![value.to_owned()],
+                        code: None,
                     });
                 };
+                let mut code_steps = Vec::new();
                 for (index, action) in node.actions.iter().enumerate() {
                     match action {
                         Action::AddToList { list, value } => add(id, index, None, false, list, value),
                         Action::ExtendList { list, value } => add(id, index, None, true, list, value),
-                        _ => unreachable!("gn.target takes list actions"),
+                        Action::AppendCode(code) => code_steps.push((index, code.clone())),
+                        // On pristine upstream, after the steps below.
+                        Action::InsertIntoList { .. }
+                        | Action::SetAttribute { .. }
+                        | Action::RemoveAttribute(_) => {}
+                        _ => unreachable!("gn.target takes list and code actions"),
                     }
                 }
                 for &child in &node.children {
@@ -348,10 +706,81 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         add(child, index, Some(child_node.name.clone()), false, list, value);
                     }
                 }
+                // Code closes the body, after any values extending it.
+                for (index, code) in code_steps {
+                    steps.push(Step {
+                        owner: id,
+                        actions: vec![index],
+                        condition: None,
+                        extend: true,
+                        list: String::new(),
+                        values: Vec::new(),
+                        code: Some(code),
+                    });
+                }
                 for step in &steps {
                     let working = sequence.render(source);
                     if let Some(conflict) = place(ast_grep, &working, &scope, step, &mut sequence)? {
                         resolution.conflicts.push((step.owner, conflict));
+                    }
+                }
+                // Values inserted into a list, a list at a time.
+                let mut inserts: Vec<(String, Vec<usize>, Vec<String>)> = Vec::new();
+                for (index, action) in node.actions.iter().enumerate() {
+                    if let Action::InsertIntoList { list, value } = action {
+                        match inserts.iter_mut().find(|(l, _, _)| l == list) {
+                            Some((_, indices, values)) => {
+                                indices.push(index);
+                                values.push(value.clone());
+                            }
+                            None => inserts.push((list.clone(), vec![index], vec![value.clone()])),
+                        }
+                    }
+                }
+                let record = |resolution: &mut Resolution, index: usize, range: Range<usize>, text: String| {
+                    resolution.edits.push(Edit {
+                        range,
+                        text,
+                        within: Some(id),
+                        creates: None,
+                        made_by: vec![(id, index)],
+                        origin: node.origin.clone(),
+                    });
+                };
+                for (index, action) in node.actions.iter().enumerate() {
+                    match action {
+                        Action::SetAttribute { name, value } => {
+                            match set_attribute(ast_grep, source, &scope, name, value)? {
+                                Ok((range, text)) => record(&mut resolution, index, range, text),
+                                Err(conflict) => resolution.conflicts.push((id, conflict)),
+                            }
+                        }
+                        Action::RemoveAttribute(name) => match remove_attribute(ast_grep, source, &scope, name)? {
+                            Ok(edits) => {
+                                for (range, text) in edits {
+                                    record(&mut resolution, index, range, text);
+                                }
+                            }
+                            Err(conflict) => resolution.conflicts.push((id, conflict)),
+                        },
+                        _ => {}
+                    }
+                }
+                for (list, indices, values) in inserts {
+                    match insert_values(ast_grep, source, &scope, &list, &values)? {
+                        Ok(edits) => {
+                            for (range, text) in edits {
+                                resolution.edits.push(Edit {
+                                    range,
+                                    text,
+                                    within: Some(id),
+                                    creates: None,
+                                    made_by: indices.iter().map(|&i| (id, i)).collect(),
+                                    origin: node.origin.clone(),
+                                });
+                            }
+                        }
+                        Err(conflict) => resolution.conflicts.push((id, conflict)),
                     }
                 }
             }
@@ -385,6 +814,24 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         sequence.insert(first.range.start, "", maker);
                     }
                     sequence.insert(first.range.start, &text, (id, 0));
+                }
+            }
+            Kind::GnVariable => {
+                let Some([binding]) = resolution.bindings.get(&id).map(Vec::as_slice) else {
+                    continue;
+                };
+                let at = binding.end;
+                // After the assignment, or the last import supplying it.
+                for (index, action) in node.actions.iter().enumerate() {
+                    let (operator, value) = match action {
+                        Action::AddToList { value, .. } => ("+=", value),
+                        Action::SubtractFromList { value, .. } => ("-=", value),
+                        _ => unreachable!("gn.variable takes list actions"),
+                    };
+                    let text = format!("\n{} {operator} {value}", node.name);
+                    let rendered = sequence.render(source);
+                    let offset = at + (rendered.len() - source.len());
+                    sequence.insert(offset, &text, (id, index));
                 }
             }
             _ => continue,

@@ -1,0 +1,7 @@
+import("//build/config/features.gni")
+
+brave_sources = [ "a.cc" ]
+
+source_set("browser") {
+  sources = brave_sources
+}

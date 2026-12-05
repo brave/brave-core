@@ -81,6 +81,22 @@ struct GnTarget {
     add: Lists,
     extend: Lists,
     conditions: Vec<(String, Lists)>,
+    /// `append_to_target`'s code, in order.
+    append: Vec<String>,
+    /// `insert_into_list`'s values.
+    insert: Lists,
+    /// `set_attribute`'s attributes and values, as Starlark.
+    set: Vec<(String, String)>,
+    remove: Vec<String>,
+}
+
+#[derive(Default)]
+struct GnVariable {
+    name: String,
+    comments: Vec<String>,
+    add: Vec<String>,
+    subtract: Vec<String>,
+    imported: bool,
 }
 
 enum Item {
@@ -88,6 +104,7 @@ enum Item {
     Function(usize),
     Includes,
     GnImports,
+    GnVariable(usize),
     /// The GN targets of one template, or of none.
     GnTemplate(Option<String>),
     Regex { comment: String, call: String },
@@ -99,6 +116,7 @@ struct File {
     types: Vec<Type>,
     functions: Vec<Function>,
     gn_targets: Vec<GnTarget>,
+    gn_variables: Vec<GnVariable>,
     gn_imports: Vec<String>,
     gn_import_comments: Vec<String>,
     /// Every `add_include`'s headers, in order, and their descriptions.
@@ -340,6 +358,44 @@ fn regex_call(pattern: &str, flags: &[String], replace: &str, count: Option<i64>
     ))
 }
 
+/// The GN target `name`, declared by `kind`, in `template`.
+fn gn_target(file: &mut File, template: Option<String>, name: String, kind: Option<String>) -> usize {
+    if !file.items.iter().any(|i| matches!(i, Item::GnTemplate(t) if *t == template)) {
+        file.items.push(Item::GnTemplate(template.clone()));
+    }
+    // An entry naming no type means whichever call declares the target, so
+    // it is the same target as one that names it.
+    if let Some(index) = file.gn_targets.iter().position(|t| {
+        t.template == template
+            && t.name == name
+            && (t.kind == kind || t.kind.is_none() || kind.is_none())
+    }) {
+        let target = &mut file.gn_targets[index];
+        if target.kind.is_none() {
+            target.kind = kind;
+        }
+        return index;
+    }
+    file.gn_targets.push(GnTarget {
+        template,
+        name,
+        kind,
+        ..GnTarget::default()
+    });
+    file.gn_targets.len() - 1
+}
+
+/// A Starlark value for one string or several.
+fn one_or_list(values: &[String]) -> String {
+    match values {
+        [value] => quote(value),
+        values => {
+            let quoted: Vec<String> = values.iter().map(|v| quote(v)).collect();
+            format!("[{}]", quoted.join(", "))
+        }
+    }
+}
+
 fn gn_import(file: &mut File, path: &str) {
     if file.gn_imports.is_empty() {
         file.items.push(Item::GnImports);
@@ -385,6 +441,20 @@ fn render_gn_target(target: &GnTarget, indent: &str) -> String {
     }
     if !target.extend.is_empty() {
         out.push_str(&format!("{indent}    extend = {},\n", render_lists(&target.extend)));
+    }
+    if !target.insert.is_empty() {
+        out.push_str(&format!("{indent}    insert = {},\n", render_lists(&target.insert)));
+    }
+    if !target.set.is_empty() {
+        let entries: Vec<String> =
+            target.set.iter().map(|(name, value)| format!("{}: {value}", quote(name))).collect();
+        out.push_str(&format!("{indent}    set = {{{}}},\n", entries.join(", ")));
+    }
+    if !target.remove.is_empty() {
+        out.push_str(&format!("{indent}    remove = {},\n", one_or_list(&target.remove)));
+    }
+    if !target.append.is_empty() {
+        out.push_str(&format!("{indent}    append = {},\n", one_or_list(&target.append)));
     }
     out.push_str(&format!("{indent})"));
     out
@@ -518,30 +588,9 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                     .filter(|v| !v.is_empty())
                     .map(str::to_owned)
             };
-            let template = optional("template");
-            let name = string(body, "target")?;
-            let kind = optional("type");
             let list = string(body, "list_name")?;
             let literal = string(body, "literal")?;
-            if !file.items.iter().any(|i| matches!(i, Item::GnTemplate(t) if *t == template)) {
-                file.items.push(Item::GnTemplate(template.clone()));
-            }
-            let index = match file
-                .gn_targets
-                .iter()
-                .position(|t| t.template == template && t.name == name && t.kind == kind)
-            {
-                Some(index) => index,
-                None => {
-                    file.gn_targets.push(GnTarget {
-                        template,
-                        name,
-                        kind,
-                        ..GnTarget::default()
-                    });
-                    file.gn_targets.len() - 1
-                }
-            };
+            let index = gn_target(file, optional("template"), string(body, "target")?, optional("type"));
             let target = &mut file.gn_targets[index];
             target.comments.push(description);
             match (optional("conditional"), body.get("assume_defined").and_then(Value::as_bool)) {
@@ -562,6 +611,108 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             if let Some(import) = optional("import") {
                 gn_import(file, &import);
             }
+        }
+        "insert_into_list" => {
+            single("insert_into_list")?;
+            let optional = |field: &str| {
+                body.get(field)
+                    .and_then(Value::as_str)
+                    .filter(|v| !v.is_empty())
+                    .map(str::to_owned)
+            };
+            let list = string(body, "list_name")?;
+            // `values` is a list, or a single value.
+            let values: Vec<String> = match body.get("values") {
+                Some(Value::String(value)) => vec![value.clone()],
+                Some(Value::Sequence(values)) => values
+                    .iter()
+                    .map(|v| v.as_str().map(str::to_owned).ok_or_else(|| anyhow!("values are strings")))
+                    .collect::<Result<_>>()?,
+                _ => bail!("insert_into_list needs `values`"),
+            };
+            let index = gn_target(file, optional("template"), string(body, "target")?, optional("type"));
+            let target = &mut file.gn_targets[index];
+            target.comments.push(description);
+            for value in &values {
+                add_to(&mut target.insert, &list, value);
+            }
+        }
+        "set_attribute" | "remove_attribute" => {
+            single(&key)?;
+            let optional = |field: &str| {
+                body.get(field)
+                    .and_then(Value::as_str)
+                    .filter(|v| !v.is_empty())
+                    .map(str::to_owned)
+            };
+            let index = gn_target(file, optional("template"), string(body, "target")?, optional("type"));
+            let target = &mut file.gn_targets[index];
+            target.comments.push(description);
+            let attribute = string(body, "attribute")?;
+            if key == "remove_attribute" {
+                target.remove.push(attribute);
+                return Ok(key);
+            }
+            // `gn edit set`: `name:list` sets a list; a single value is a
+            // bool or an int if it reads as one, else a string.
+            let scalar = |text: &str| match text {
+                "true" => "True".to_owned(),
+                "false" => "False".to_owned(),
+                text if text.parse::<i64>().is_ok() => text.to_owned(),
+                text => quote(text),
+            };
+            let value = string(body, "value")?;
+            let (name, starlark) = match attribute.split_once(':') {
+                Some((name, "list")) => (name.to_owned(), format!("[{}]", quote(&value))),
+                Some((_, other)) => bail!("set_attribute of kind `{other}`"),
+                None => (attribute.clone(), scalar(&value)),
+            };
+            target.set.push((name, starlark));
+        }
+        "append_to_target" => {
+            single("append_to_target")?;
+            let optional = |field: &str| {
+                body.get(field)
+                    .and_then(Value::as_str)
+                    .filter(|v| !v.is_empty())
+                    .map(str::to_owned)
+            };
+            let index = gn_target(file, optional("template"), string(body, "target")?, optional("type"));
+            let target = &mut file.gn_targets[index];
+            target.comments.push(description);
+            target.append.push(dedent(&string(body, "code")?));
+        }
+        "add_literal_to_variable" | "subtract_literal_from_variable" => {
+            single(&key)?;
+            let name = string(body, "variable")?;
+            let literal = string(body, "literal")?;
+            let imported = body.get("assume_defined").and_then(Value::as_bool) == Some(true);
+            let index = match file.gn_variables.iter().position(|v| v.name == name) {
+                Some(index) => index,
+                None => {
+                    file.gn_variables.push(GnVariable {
+                        name,
+                        ..GnVariable::default()
+                    });
+                    file.items.push(Item::GnVariable(file.gn_variables.len() - 1));
+                    file.gn_variables.len() - 1
+                }
+            };
+            let variable = &mut file.gn_variables[index];
+            variable.comments.push(description);
+            variable.imported |= imported;
+            if key == "add_literal_to_variable" {
+                variable.add.push(literal);
+            } else {
+                variable.subtract.push(literal);
+            }
+            if let Some(import) = body.get("import").and_then(Value::as_str) {
+                gn_import(file, import);
+            }
+        }
+        // TypeScript's `add_import` takes an `entry`.
+        "add_import" if body.get("entry").is_some() => {
+            bail!("no vocabulary for TypeScript `add_import` yet")
         }
         "add_import" => {
             single("add_import")?;
@@ -645,6 +796,23 @@ fn render(file: &File) -> Result<String> {
                 out.push_str(&comment(c, ""));
                 out.push_str(call);
                 out.push('\n');
+            }
+            Item::GnVariable(index) => {
+                let variable = &file.gn_variables[*index];
+                for c in &variable.comments {
+                    out.push_str(&comment(c, ""));
+                }
+                let mut arguments = vec![quote(&variable.name)];
+                if !variable.add.is_empty() {
+                    arguments.push(format!("add = {}", one_or_list(&variable.add)));
+                }
+                if !variable.subtract.is_empty() {
+                    arguments.push(format!("subtract = {}", one_or_list(&variable.subtract)));
+                }
+                if variable.imported {
+                    arguments.push("imported = True".to_owned());
+                }
+                out.push_str(&format!("gn.variable({})\n", arguments.join(", ")));
             }
             Item::GnImports => {
                 for c in &file.gn_import_comments {

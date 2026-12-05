@@ -1,0 +1,22 @@
+source_set("browser") {
+  sources = [
+    "brave_browser.cc",
+    "browser.cc",
+  ]
+  public_deps = [
+    ":buildflags",
+    "//base",
+    "//brave/browser:core",
+    "//components/prefs",
+  ]
+  deps = [ "//content" ]
+}
+
+executable("app") {
+  sources = [ "app.cc" ]
+  deps = [
+    "//base",
+    "//brave/app",
+  ]
+  data_deps = [ ":data" ]
+}

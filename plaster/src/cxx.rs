@@ -168,7 +168,11 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 ],
             }),
             Kind::Regex | Kind::Feature | Kind::Includes => unreachable!("skipped above"),
-            Kind::GnTarget | Kind::GnTemplate | Kind::GnCondition | Kind::GnImports => {
+            Kind::GnTarget
+            | Kind::GnTemplate
+            | Kind::GnCondition
+            | Kind::GnImports
+            | Kind::GnVariable => {
                 unreachable!("GN files are resolved by `gn`")
             }
         };

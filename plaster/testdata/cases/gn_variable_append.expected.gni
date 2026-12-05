@@ -1,0 +1,14 @@
+import("//build/config/features.gni")
+locales += brave_locales
+
+brave_sources = [ "a.cc" ]
+brave_sources += [ "b.cc" ]
+brave_sources += [ "c.cc" ]
+brave_sources -= [ "a.cc" ]
+
+source_set("browser") {
+  sources = brave_sources
+  if (is_win) {
+    sources += [ "win.cc" ]
+  }
+}

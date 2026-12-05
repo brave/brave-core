@@ -27,7 +27,7 @@ use starlark::values::list_or_tuple::UnpackListOrTuple;
 use starlark::values::tuple::UnpackTuple;
 use starlark::values::{NoSerialize, StarlarkValue, Value, ValueLike, starlark_value};
 
-use crate::decl::{Action, Decl, Expect, Kind, Pattern};
+use crate::decl::{Action, Decl, Expect, GnValue, Kind, Pattern};
 
 /// The value a scope call returns: a frozen declaration and the identity its
 /// registry knows it by.
@@ -387,6 +387,47 @@ fn re_members(builder: &mut GlobalsBuilder) {
     }
 }
 
+/// A Starlark value as the GN value it sets: a bool, an int, a string (as
+/// a GN string), or a list of those.
+fn gn_value(value: Value) -> Result<GnValue> {
+    fn scalar(value: Value) -> Result<String> {
+        if let Some(b) = value.unpack_bool() {
+            return Ok(b.to_string());
+        }
+        if let Some(i) = value.unpack_i32() {
+            return Ok(i.to_string());
+        }
+        if let Some(s) = value.unpack_str() {
+            return Ok(format!("\"{}\"", s.replace('"', "\\\"").replace('$', "\\$")));
+        }
+        bail!("gn.target: `set` takes bools, ints, strings or lists of them, got `{value}`")
+    }
+    match UnpackListOrTuple::<Value>::unpack_value(value).ok().flatten() {
+        Some(list) if value.unpack_str().is_none() => {
+            Ok(GnValue::List(list.items.into_iter().map(scalar).collect::<Result<_>>()?))
+        }
+        _ => Ok(GnValue::Scalar(scalar(value)?)),
+    }
+}
+
+/// A string, or a list of strings, as `[]`.
+fn strings<'v>(what: &str, field: &str, value: Option<Value<'v>>) -> Result<Vec<String>> {
+    let Some(value) = value else {
+        return Ok(Vec::new());
+    };
+    if let Some(text) = value.unpack_str() {
+        return Ok(vec![text.to_owned()]);
+    }
+    Ok(UnpackListOrTuple::<&str>::unpack_value(value)
+        .ok()
+        .flatten()
+        .ok_or_else(|| anyhow!("{what}: `{field}` is a string or a list of strings"))?
+        .items
+        .into_iter()
+        .map(str::to_owned)
+        .collect())
+}
+
 /// The lists a GN action adds to: `{list: value}`, where a value may be a
 /// list of values, added in order.
 fn list_values<'v>(
@@ -422,19 +463,42 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// a name declared more than once. `add` adds each value to its list,
     /// after the list's assignment or as a new one; `extend` appends at the
     /// end of the body, for a list defined elsewhere.
+    // One parameter per keyword argument the scope takes.
+    #[allow(clippy::too_many_arguments)]
     fn target<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] r#type: Option<&str>,
         #[starlark(require = named)] add: Option<DictRef<'v>>,
         #[starlark(require = named)] extend: Option<DictRef<'v>>,
+        #[starlark(require = named)] append: Option<Value<'v>>,
+        #[starlark(require = named)] insert: Option<DictRef<'v>>,
+        #[starlark(require = named)] set: Option<DictRef<'v>>,
+        #[starlark(require = named)] remove: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = list_values("gn.target", add, |list, value| Action::AddToList { list, value })?;
+        actions.extend(list_values("gn.target", insert, |list, value| Action::InsertIntoList {
+            list,
+            value,
+        })?);
         actions.extend(list_values("gn.target", extend, |list, value| Action::ExtendList {
             list,
             value,
         })?);
+        for code in strings("gn.target", "append", append)? {
+            actions.push(Action::AppendCode(code));
+        }
+        for (name, value) in set.iter().flat_map(|d| d.iter()) {
+            let name = name
+                .unpack_str()
+                .ok_or_else(|| anyhow!("gn.target: attribute names are strings"))?
+                .to_owned();
+            actions.push(Action::SetAttribute { name, value: gn_value(value)? });
+        }
+        for name in strings("gn.target", "remove", remove)? {
+            actions.push(Action::RemoveAttribute(name));
+        }
         let mut node = declare(eval, Kind::GnTarget, name, actions, &children.items)?;
         node.decl.qualifier = r#type.map(str::to_owned);
         registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
@@ -460,6 +524,38 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let actions = list_values("gn.condition", add, |list, value| Action::AddToList { list, value })?;
         declare(eval, Kind::GnCondition, condition, actions, &[])
+    }
+
+    /// A list variable the file assigns at the top level: `add` appends
+    /// each value after the assignment, `subtract` removes each. With
+    /// `imported = True`, an import supplies it, and values are appended
+    /// after the last import.
+    fn variable<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] add: Option<Value<'v>>,
+        #[starlark(require = named)] subtract: Option<Value<'v>>,
+        #[starlark(require = named, default = false)] imported: bool,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions: Vec<Action> = strings("gn.variable", "add", add)?
+            .into_iter()
+            .map(|value| Action::AddToList { list: name.to_owned(), value })
+            .collect();
+        let subtract = strings("gn.variable", "subtract", subtract)?;
+        if imported && !subtract.is_empty() {
+            bail!("gn.variable: an imported variable can only be added to");
+        }
+        actions.extend(
+            subtract
+                .into_iter()
+                .map(|value| Action::SubtractFromList { list: name.to_owned(), value }),
+        );
+        let mut node = declare(eval, Kind::GnVariable, name, actions, &[])?;
+        if imported {
+            node.decl.qualifier = Some("imported".to_owned());
+            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        }
+        Ok(node)
     }
 
     /// The file's imports. `add` imports each `.gni` at the top of the file.
