@@ -6,10 +6,10 @@
 """Host linker wrapper that drives `clang` with the hermetic `ld64.lld`.
 
 Used as `CARGO_TARGET_<host>_LINKER` for cargo builds that cross-compile to
-another target (e.g. wasm-pack's `wasm32-unknown-unknown` build) while still
-building some dependencies (serde, libc, ...) for the macOS host. Without this,
-clang's host link step runs `xcrun -find ld` and reaches into the local Xcode
-installation instead of the hermetic toolchain.
+another target (e.g. `rust_to_wasm`'s `wasm32-unknown-unknown` build) while
+still building some dependencies (serde, libc, ...) for the macOS host. Without
+this, clang's host link step runs `xcrun -find ld` and reaches into the local
+Xcode installation instead of the hermetic toolchain.
 
 The obvious fix (passing `--ld-path` via rustflags) doesn't work here:
 - `CARGO_TARGET_<host>_RUSTFLAGS` stops applying to build scripts once

@@ -31,12 +31,7 @@ def maybe_abspath(value):
     return os.pathsep.join(entries)
 
 
-def main():
-    if len(sys.argv) < 2:
-        print('Usage: python3 gn_run_rsp.py <file.rsp>', file=sys.stderr)
-        sys.exit(1)
-
-    response_file = sys.argv[1]
+def read_response_file(response_file):
     try:
         with open(response_file, 'r', encoding='utf-8') as f:
             content = f.read()
@@ -76,6 +71,17 @@ def main():
 
     env = os.environ.copy()
     env.update(env_vars)
+
+    return env, args
+
+
+def main():
+    if len(sys.argv) < 2:
+        print('Usage: python3 gn_run_rsp.py <file.rsp>', file=sys.stderr)
+        sys.exit(1)
+
+    response_file = sys.argv[1]
+    env, args = read_response_file(response_file)
 
     ret = subprocess.call(args, env=env)
     if ret != 0:
