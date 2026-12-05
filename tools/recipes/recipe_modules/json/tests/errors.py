@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import json
+from recipe_modules.browser import json
 from recipe_test_api import RecipeTestApi
 
 

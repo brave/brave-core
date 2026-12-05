@@ -26,7 +26,7 @@ from recipe_test_api import PlaceholderTestData
 from . import codec as codecs
 
 if TYPE_CHECKING:
-    from recipe_modules import proto
+    from recipe_modules.browser import proto
 
 
 class ProtoOutputPlaceholder(OutputPlaceholder):

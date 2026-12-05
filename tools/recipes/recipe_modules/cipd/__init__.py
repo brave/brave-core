@@ -6,9 +6,9 @@
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.cipd.properties import EnvProperties
+from PB.recipe_modules.browser.cipd.properties import EnvProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import depot_tools, path, platform, raw_io, step
+from recipe_modules.browser import depot_tools, path, platform, raw_io, step
 
 from .api import CipdApi as API
 

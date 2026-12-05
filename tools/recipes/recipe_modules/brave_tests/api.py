@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PB.recipe_modules.brave.brave_tests.properties import InputProperties
+from PB.recipe_modules.browser.brave_tests.properties import InputProperties
 from recipe_api import RecipeApi
 from sanitizer_reports import RunReports
 from test_results import SuiteOutcome
@@ -20,8 +20,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     import config_types
-    from recipe_modules import brave_tests
-    from recipe_modules.brave_tests_builder_config import BuilderId
+    from recipe_modules.browser import brave_tests
+    from recipe_modules.browser.brave_tests_builder_config import BuilderId
 
 
 # The names of the `json.output()`s each suite's results come back in.

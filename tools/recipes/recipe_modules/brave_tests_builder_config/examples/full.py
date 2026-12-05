@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipe_modules.brave.brave_tests_builder_config.properties import (
+from PB.recipe_modules.browser.brave_tests_builder_config.properties import (
     BuilderConfig,
     BuilderDatabase,
     BuilderID,
@@ -17,7 +17,7 @@ from PB.recipe_modules.brave.brave_tests_builder_config.properties import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules import brave_tests_builder_config, step
+from recipe_modules.browser import brave_tests_builder_config, step
 from recipe_test_api import RecipeTestApi
 
 

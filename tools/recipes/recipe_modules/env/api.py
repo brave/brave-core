@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 from recipe_api import RecipeApi
 
 if TYPE_CHECKING:
-    from recipe_modules import env
+    from recipe_modules.browser import env
 
 
 class _RealEnv:  # pragma: no cover - production env backend, not simulated.

@@ -46,17 +46,13 @@ from engine_types import MAX_SUMMARY_MARKDOWN_SIZE
 import proto_support
 from recipe_api import RecipeApi, RecipeScriptApi, StepFailure
 from recipe_test_api import RecipeTestApi
+import recipes_repo
+from recipes_repo import ModuleId
 from step_stack import StepStack
 
 if typing.TYPE_CHECKING:
     from PB.recipe_engine import result as result_pb
     from step_data import StepData
-
-# Root of the recipes tree (this file's directory). Recipe modules live under
-# `recipe_modules/<name>/` and recipes under `recipes/<name>.py`.
-RECIPES_ROOT = Path(__file__).resolve().parent
-MODULES_PKG = 'recipe_modules'
-RECIPES_PKG = 'recipes'
 
 # The variables a job's temp dir is given in, as luciexe's `TempDirEnvVars`:
 # Python reads `TMPDIR`, `TEMP` and `TMP`; Windows' `GetTempPath()` reads `TMP`
@@ -68,10 +64,16 @@ RECIPES_ENGINE_ENV_VAR = 'BRAVE_RECIPES_ENGINE'
 
 
 def _ensure_on_sys_path() -> None:
-    """Put the recipes root on `sys.path` so modules import as packages."""
-    root = str(RECIPES_ROOT)
+    """Make the engine's modules importable, and the recipes repositories'.
+
+    The engine's own modules (`recipe_api`, `config_types`, ...) are top-level
+    modules in its directory. Recipe modules and recipes import as
+    `recipe_modules.<repo>.<module>` and `recipes.<repo>.<recipe>`.
+    """
+    root = str(recipes_repo.BROWSER.root)
     if root not in sys.path:
         sys.path.insert(0, root)
+    recipes_repo.install()
 
 
 # Set once the `PB` proto package has been compiled and put on `sys.path`.
@@ -82,7 +84,7 @@ def _ensure_protos() -> None:
     """Compile the repo's `.proto` files and make the `PB` package importable.
 
     Recipes import their typed `PROPERTIES`/`ENV_PROPERTIES` messages from `PB`
-    (e.g. `from PB.recipes.brave... import InputProperties`), so this must run
+    (e.g. `from PB.recipes.browser... import InputProperties`), so this must run
     before any recipe is imported. Idempotent: the compile is a no-op fast path
     when nothing changed, and `PB` is added to `sys.path` exactly once.
     """
@@ -134,7 +136,7 @@ def _find_test_api_class(
 
 
 def _module_api_class(
-    package: types.ModuleType, module_name: str
+    package: types.ModuleType, module_id: ModuleId
 ) -> type[RecipeApi]:
     """Return a module's `RecipeApi` subclass.
 
@@ -147,16 +149,16 @@ def _module_api_class(
             isinstance(api_class, type) and issubclass(api_class, RecipeApi)
         ):
             raise RuntimeError(
-                f"recipe module '{module_name}' exports API which is not a "
+                f"recipe module '{module_id.name}' exports API which is not a "
                 'subclass of RecipeApi'
             )
         return api_class
-    api_module = importlib.import_module(f'{MODULES_PKG}.{module_name}.api')
-    return _find_api_class(api_module, module_name)
+    api_module = importlib.import_module(f'{module_id.package}.api')
+    return _find_api_class(api_module, module_id.name)
 
 
 def _module_test_api_class(
-    package: types.ModuleType, module_name: str
+    package: types.ModuleType, module_id: ModuleId
 ) -> type[RecipeTestApi]:
     """Return a module's `RecipeTestApi` subclass, or the base class.
 
@@ -170,17 +172,16 @@ def _module_test_api_class(
             and issubclass(test_api_class, RecipeTestApi)
         ):
             raise RuntimeError(
-                f"recipe module '{module_name}' exports TEST_API which is not "
-                'a subclass of RecipeTestApi'
+                f"recipe module '{module_id.name}' exports TEST_API which is "
+                'not a subclass of RecipeTestApi'
             )
         return test_api_class
-    if not (RECIPES_ROOT / MODULES_PKG / module_name / 'test_api.py').exists():
+    module_dir = recipes_repo.get(module_id.repo).modules_dir / module_id.name
+    if not (module_dir / 'test_api.py').exists():
         # Modules without a test_api.py contribute the base api (no helpers).
         return RecipeTestApi
-    test_module = importlib.import_module(
-        f'{MODULES_PKG}.{module_name}.test_api'
-    )
-    return _find_test_api_class(test_module, module_name)
+    test_module = importlib.import_module(f'{module_id.package}.test_api')
+    return _find_test_api_class(test_module, module_id.name)
 
 
 # Field names from the base api classes, which are not DEPS.
@@ -190,37 +191,52 @@ _BASE_API_FIELDS: frozenset[str] = frozenset(
 )
 
 
-def parse_deps_spec(deps_spec: object, *, source: str) -> dict[str, str]:
+def parse_deps_spec(
+    deps_spec: object, *, source: str, repo: str
+) -> dict[str, ModuleId]:
     """Normalise a `DEPS` (or `TEST_DEPS`) specification.
 
     Two forms are accepted:
 
-        DEPS = ['module', 'other_module']
+        DEPS = ['module', 'repo/other_module']
 
         @dataclass
         class DEPS(RecipeScriptApi):
             module: module.API
             other_name: other_module.API
 
+    A module is named `module` in the repository the recipe or module is in,
+    and `repo/module` in another. Either way its local name is `module`.
+
     Args:
       deps_spec: The deps specification.
       source: Source file where the specification lives, for errors.
+      repo: The repository the recipe or module is in.
 
-    Returns `{local_name: module_name}`.
+    Returns `{local_name: module}`.
     """
     if dataclasses.is_dataclass(deps_spec):
         return _parse_deps_class(deps_spec, source)
     if not deps_spec:
         return {}
     if isinstance(deps_spec, Sequence) and not isinstance(deps_spec, str):
-        return {name: name for name in deps_spec}
+        deps: dict[str, ModuleId] = {}
+        for spec in deps_spec:
+            module_id = ModuleId.parse(spec, repo)
+            if module_id.name in deps:
+                raise ValueError(
+                    f'You specified two dependencies with the name '
+                    f'{module_id.name} in {source}'
+                )
+            deps[module_id.name] = module_id
+        return deps
     raise TypeError(
         f'DEPS in {source} must be a list of module names or a dataclass; '
         f'got {deps_spec!r}'
     )
 
 
-def _parse_deps_class(deps_spec: type, source: str) -> dict[str, str]:
+def _parse_deps_class(deps_spec: type, source: str) -> dict[str, ModuleId]:
     """Validate a `DEPS`/`TEST_DEPS` dataclass and return its deps.
 
     Each field's annotation must be a class from a recipe module (normally
@@ -246,32 +262,52 @@ def _parse_deps_class(deps_spec: type, source: str) -> dict[str, str]:
     for field_name, ann in typing.get_type_hints(deps_spec).items():
         if field_name in _BASE_API_FIELDS:
             continue
-        parts = getattr(ann, '__module__', '').split('.')
-        if len(parts) >= 2 and parts[0] == MODULES_PKG:
-            deps[field_name] = parts[1]
-        else:
+        module_id = ModuleId.from_package(getattr(ann, '__module__', ''))
+        if module_id is None:
             raise ValueError(
                 f"Cannot infer DEPS path from {ann!r} in field '{field_name}' "
                 f'of {deps_spec.__name__} in {source}'
             )
+        deps[field_name] = module_id
     return deps
 
 
-def _module_deps(package: types.ModuleType) -> dict[str, str]:
+def _repo_of(module: types.ModuleType) -> str:
+    """The name of the repository a recipe or recipe module is in.
+
+    Modules that are in none, such as a test's stand-ins, are in the main
+    repository.
+    """
+    parts = module.__name__.split('.')
+    if len(parts) >= 3 and parts[0] in (
+        recipes_repo.MODULES_PKG,
+        recipes_repo.RECIPES_PKG,
+    ):
+        return parts[1]
+    return recipes_repo.BROWSER.name
+
+
+def _module_deps(package: types.ModuleType) -> dict[str, ModuleId]:
     """A recipe module's normalised `DEPS`."""
     return parse_deps_spec(
-        getattr(package, 'DEPS', ()), source=str(package.__file__)
+        getattr(package, 'DEPS', ()),
+        source=str(package.__file__),
+        repo=_repo_of(package),
     )
 
 
-def recipe_test_deps(recipe: types.ModuleType) -> dict[str, str]:
+def recipe_test_deps(recipe: types.ModuleType) -> dict[str, ModuleId]:
     """A recipe's normalised `TEST_DEPS`, falling back to its `DEPS`."""
     spec = getattr(recipe, 'TEST_DEPS', None) or getattr(recipe, 'DEPS', ())
-    return parse_deps_spec(spec, source=str(recipe.__file__))
+    return parse_deps_spec(
+        spec, source=str(recipe.__file__), repo=_repo_of(recipe)
+    )
 
 
 def instantiate_test_module(
-    name: str, chain: list[str], cache: dict[str, RecipeTestApi]
+    module_id: ModuleId,
+    chain: list[ModuleId],
+    cache: dict[ModuleId, RecipeTestApi],
 ) -> RecipeTestApi:
     """Instantiate a module's TEST_API, wiring its DEPS onto `.m` (cached).
 
@@ -280,23 +316,23 @@ def instantiate_test_module(
     simulation (`step_test_data=`), so the attribute has to be there in
     production too.
     """
-    if name in cache:
-        return cache[name]
-    if name in chain:
-        cycle = ' -> '.join(chain + [name])
+    if module_id in cache:
+        return cache[module_id]
+    if module_id in chain:
+        cycle = ' -> '.join(str(m) for m in [*chain, module_id])
         raise RuntimeError(f'cyclical DEPS detected: {cycle}')
 
     _ensure_protos()
-    package = importlib.import_module(f'{MODULES_PKG}.{name}')
-    inst = _module_test_api_class(package, name)(module=name)
-    for local_name, dep_name in _module_deps(package).items():
+    package = importlib.import_module(module_id.package)
+    inst = _module_test_api_class(package, module_id)(module=module_id.name)
+    for local_name, dep_id in _module_deps(package).items():
         setattr(
             inst.m,
             local_name,
-            instantiate_test_module(dep_name, chain + [name], cache),
+            instantiate_test_module(dep_id, [*chain, module_id], cache),
         )
-    setattr(inst.m, name, inst)
-    cache[name] = inst
+    setattr(inst.m, module_id.name, inst)
+    cache[module_id] = inst
     return inst
 
 
@@ -306,7 +342,7 @@ def build_root_test_api(recipe: types.ModuleType) -> RecipeTestApi:
     Each of the recipe's `TEST_DEPS` (or, absent those, `DEPS`) is injected
     under its local name. A dataclass `TEST_DEPS` is instantiated with them.
     """
-    cache: dict[str, RecipeTestApi] = {}
+    cache: dict[ModuleId, RecipeTestApi] = {}
     deps = {
         local_name: instantiate_test_module(dep_name, [], cache)
         for local_name, dep_name in recipe_test_deps(recipe).items()
@@ -320,7 +356,7 @@ def build_root_test_api(recipe: types.ModuleType) -> RecipeTestApi:
     return root
 
 
-def _load_config_ctx(module_name: str):
+def _load_config_ctx(module_id: ModuleId):
     """Return the `ConfigContext` from a module's `config.py`, or None.
 
     A module opts into the config system by defining a `config.py` that assigns
@@ -328,15 +364,14 @@ def _load_config_ctx(module_name: str):
     CONFIG_CTX). Modules without a `config.py` return None (they have no
     config). See the "Configs" section of README.md.
     """
-    config_path = RECIPES_ROOT / MODULES_PKG / module_name / 'config.py'
+    repo = recipes_repo.get(module_id.repo)
+    config_path = repo.modules_dir / module_id.name / 'config.py'
     if not config_path.exists():
         return None
     _ensure_protos()
     from config import ConfigContext
 
-    config_module = importlib.import_module(
-        f'{MODULES_PKG}.{module_name}.config'
-    )
+    config_module = importlib.import_module(f'{module_id.package}.config')
     contexts = [
         value
         for value in vars(config_module).values()
@@ -344,7 +379,7 @@ def _load_config_ctx(module_name: str):
     ]
     if len(contexts) != 1:
         raise RuntimeError(
-            f"recipe module '{module_name}' has a config.py but defines "
+            f"recipe module '{module_id.name}' has a config.py but defines "
             f'{len(contexts)} config contexts; expected exactly one '
             '(from config_item_context(...))'
         )
@@ -352,7 +387,7 @@ def _load_config_ctx(module_name: str):
 
 
 class _Engine:
-    """Resolves DEPS and instantiates module APIs, caching by module name."""
+    """Resolves DEPS and instantiates module APIs, caching by module."""
 
     def __init__(
         self, workspace: str | Path | None = None, test: object | None = None
@@ -392,11 +427,11 @@ class _Engine:
         # The build's output properties, as exported by the steps closed so
         # far; a later step's value for a key replaces an earlier one's.
         self.output_properties: dict[str, object] = {}
-        # module name -> instantiated RecipeApi (one instance per run).
-        self._cache: dict[str, RecipeApi] = {}
-        # module name -> instantiated RecipeTestApi, attached to each module as
-        # its `test_api` (see `instantiate_test_module`).
-        self._test_api_cache: dict[str, RecipeTestApi] = {}
+        # module -> instantiated RecipeApi (one instance per run).
+        self._cache: dict[ModuleId, RecipeApi] = {}
+        # module -> instantiated RecipeTestApi, attached to each module as its
+        # `test_api` (see `instantiate_test_module`).
+        self._test_api_cache: dict[ModuleId, RecipeTestApi] = {}
 
     def _finalise_step(
         self, step_data: StepData, properties: dict[str, object]
@@ -409,7 +444,7 @@ class _Engine:
             )
 
     def _module_property_args(
-        self, name: str, package: types.ModuleType
+        self, module_id: ModuleId, package: types.ModuleType
     ) -> list[object]:
         """Bind a module's declared `PROPERTIES`/`ENV_PROPERTIES` messages.
 
@@ -425,11 +460,10 @@ class _Engine:
             ENV_PROPERTIES          -> API(env_properties)
 
         A module's `PROPERTIES` are namespaced: they are read from the
-        `$<module_name>` block of the input property JSON (the single-repo
-        analogue of upstream's `$<repo>/<module>` key), so per-module input is
-        kept separate from the recipe's own top-level properties. `ENV_PROPERTIES`
-        are read from the environment with keys upper-cased. Both decode with
-        unknown fields ignored.
+        `$<module_name>` block of the input property JSON, so per-module input
+        is kept separate from the recipe's own top-level properties.
+        `ENV_PROPERTIES` are read from the environment with keys upper-cased.
+        Both decode with unknown fields ignored.
         """
         properties_def = getattr(package, 'PROPERTIES', None)
         env_properties_def = getattr(package, 'ENV_PROPERTIES', None)
@@ -438,10 +472,10 @@ class _Engine:
         if properties_def is not None:
             if not proto_support.is_message_class(properties_def):
                 raise TypeError(
-                    f"module '{name}' PROPERTIES must be a protobuf message "
-                    f'class; got {properties_def!r}'
+                    f"module '{module_id.name}' PROPERTIES must be a protobuf "
+                    f'message class; got {properties_def!r}'
                 )
-            block = self._properties.get(f'${name}', {})
+            block = self._properties.get(f'${module_id.name}', {})
             args.append(
                 jsonpb.ParseDict(
                     block, properties_def(), ignore_unknown_fields=True
@@ -457,37 +491,41 @@ class _Engine:
             )
         return args
 
-    def _instantiate_module(self, name: str, chain: list[str]) -> RecipeApi:
-        if name in self._cache:
-            return self._cache[name]
-        if name in chain:
-            cycle = ' -> '.join(chain + [name])
+    def _instantiate_module(
+        self, module_id: ModuleId, chain: list[ModuleId]
+    ) -> RecipeApi:
+        if module_id in self._cache:
+            return self._cache[module_id]
+        if module_id in chain:
+            cycle = ' -> '.join(str(m) for m in [*chain, module_id])
             raise RuntimeError(f'cyclical DEPS detected: {cycle}')
 
         # A module's __init__.py/api.py may import its typed PROPERTIES message
         # from `PB`, so the proto package must exist before we import it.
         _ensure_protos()
-        package = importlib.import_module(f'{MODULES_PKG}.{name}')
-        api_class = _module_api_class(package, name)
+        package = importlib.import_module(module_id.package)
+        api_class = _module_api_class(package, module_id)
 
-        inst = api_class(*self._module_property_args(name, package))
+        inst = api_class(*self._module_property_args(module_id, package))
         # Seed engine-provided values (workspace, and the
         # module's name and config context) so modules can use them. setattr
         # keeps the engine out of the instance's protected members directly.
         setattr(inst, '_workspace', self._workspace)
         setattr(inst, '_step_stack', self._step_stack)
-        setattr(inst, '_module_name', name)
+        setattr(inst, '_module_name', module_id.name)
         setattr(inst, '_module_dir', Path(package.__file__).resolve().parent)
-        setattr(inst, '_config_ctx', _load_config_ctx(name))
-        inst.test_api = instantiate_test_module(name, [], self._test_api_cache)
-        for local_name, dep_name in _module_deps(package).items():
+        setattr(inst, '_config_ctx', _load_config_ctx(module_id))
+        inst.test_api = instantiate_test_module(
+            module_id, [], self._test_api_cache
+        )
+        for local_name, dep_id in _module_deps(package).items():
             setattr(
                 inst.m,
                 local_name,
-                self._instantiate_module(dep_name, chain + [name]),
+                self._instantiate_module(dep_id, [*chain, module_id]),
             )
         # A module can reach itself via `self.m.<own_name>`.
-        setattr(inst.m, name, inst)
+        setattr(inst.m, module_id.name, inst)
 
         # Seed the simulation context (test mode only) after DEPS are wired but
         # before initialise(), so a module's initialise() can already use the
@@ -496,14 +534,15 @@ class _Engine:
             setattr(inst, '_test', self._test)
 
         inst.initialise()
-        self._cache[name] = inst
+        self._cache[module_id] = inst
         return inst
 
     def use_temp_dir(self) -> None:
         """Gives the job its own temp dir, the path module's `temp_dir`, as a
         luciexe host does: every step inherits it, and the engine's own
         temporary files go there too."""
-        temp_dir = Path(self._instantiate_module('path', []).temp_dir)
+        path_id = ModuleId(recipes_repo.BROWSER.name, 'path')
+        temp_dir = Path(self._instantiate_module(path_id, []).temp_dir)
         temp_dir.mkdir(parents=True, exist_ok=True)
         for var in TEMP_DIR_ENV_VARS:
             os.environ[var] = str(temp_dir)
@@ -557,9 +596,9 @@ class _Engine:
         deps_spec = getattr(recipe, 'DEPS', ())
         try:
             deps = {
-                local_name: self._instantiate_module(dep_name, [])
-                for local_name, dep_name in parse_deps_spec(
-                    deps_spec, source=str(recipe_file)
+                local_name: self._instantiate_module(dep_id, [])
+                for local_name, dep_id in parse_deps_spec(
+                    deps_spec, source=str(recipe_file), repo=_repo_of(recipe)
                 ).items()
             }
             if dataclasses.is_dataclass(deps_spec):
@@ -632,22 +671,15 @@ class _Engine:
         return result
 
 
-def _module_names() -> set[str]:
-    """Names of the recipe modules under `recipe_modules/`."""
-    modules_dir = RECIPES_ROOT / MODULES_PKG
-    return {
-        entry.name
-        for entry in modules_dir.iterdir()
-        if entry.is_dir() and (entry / '__init__.py').exists()
-    }
-
-
-def _import_recipe(recipe_name: str) -> types.ModuleType:
-    """Import a recipe by its `/`-separated id.
+def _import_recipe(
+    recipe_name: str, repo: recipes_repo.RecipesRepo = recipes_repo.BROWSER
+) -> types.ModuleType:
+    """Import a recipe by its `/`-separated id, from a repository.
 
     Ids whose first segment is a recipe module (e.g. `step/examples/full`) load
     from `recipe_modules/`; all others load from `recipes/` (e.g.
-    `toolchains/rust/package_rust`).
+    `toolchains/rust/package_rust`). The ids on the command line are the main
+    repository's.
     """
     _ensure_on_sys_path()
     # Recipes import their PROPERTIES/ENV_PROPERTIES messages from `PB`, so the
@@ -655,8 +687,12 @@ def _import_recipe(recipe_name: str) -> types.ModuleType:
     _ensure_protos()
     module_path = recipe_name.replace('/', '.')
     first = recipe_name.split('/', 1)[0]
-    pkg = MODULES_PKG if first in _module_names() else RECIPES_PKG
-    return importlib.import_module(f'{pkg}.{module_path}')
+    pkg = (
+        recipes_repo.MODULES_PKG
+        if first in repo.module_names()
+        else recipes_repo.RECIPES_PKG
+    )
+    return importlib.import_module(f'{pkg}.{repo.name}.{module_path}')
 
 
 def _run_steps(

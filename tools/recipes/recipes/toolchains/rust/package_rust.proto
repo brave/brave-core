@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipes.brave.toolchains.rust.package_rust;
+package recipes.browser.toolchains.rust.package_rust;
 
 message InputProperties {
   // Brave's monotonic sub-revision within a given Chromium ref, used to

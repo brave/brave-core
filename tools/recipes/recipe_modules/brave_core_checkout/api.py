@@ -15,21 +15,21 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 import config_types
-from PB.recipe_modules.brave.brave_core_checkout.properties import (
+from PB.recipe_modules.browser.brave_core_checkout.properties import (
     InputProperties,
 )
 from recipe_api import RecipeApi
-from recipe_modules.git.api import RefKind
+from recipe_modules.browser.git.api import RefKind
 
 from .config import validate_config
 
 if TYPE_CHECKING:
-    from recipe_modules import brave_core_checkout
-    from recipe_modules.brave_tests_builder_config import (
+    from recipe_modules.browser import brave_core_checkout
+    from recipe_modules.browser.brave_tests_builder_config import (
         BuilderConfig,
         BuilderId,
     )
-    from recipe_modules.git.api import GitRef
+    from recipe_modules.browser.git.api import GitRef
 
 # Default SSH remote for the brave-core repository.
 REPO_URL = 'git@github.com:brave/brave-core.git'

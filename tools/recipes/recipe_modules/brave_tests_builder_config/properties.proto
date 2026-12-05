@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.brave_tests_builder_config;
+package recipe_modules.browser.brave_tests_builder_config;
 
 // Mirrors upstream's `$build/chromium_tests_builder_config` properties, which
 // `bots.py snapshot` generates into each builder's `properties.json`, as

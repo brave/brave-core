@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import cipd, platform, step
+from recipe_modules.browser import cipd, platform, step
 from recipe_test_api import RecipeTestApi
 
 PACKAGE = 'infra/rbe/client/${platform}'
