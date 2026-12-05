@@ -38,11 +38,6 @@ BASE_FEATURE(kBraveReportingAPI, base::FEATURE_DISABLED_BY_DEFAULT);
 // Enables protection against fingerprinting via high-resolution time stamps.
 BASE_FEATURE(kBraveRoundTimeStamps, base::FEATURE_DISABLED_BY_DEFAULT);
 
-// Enables protection against WebGL debug info fingerprinting on balanced
-// farbling.
-BASE_FEATURE(kWebGLBalancedFingerprintingProtection,
-             base::FEATURE_DISABLED_BY_DEFAULT);
-
 // Enables the Global Privacy Control header and navigator APIs.
 BASE_FEATURE(kBraveGlobalPrivacyControl, base::FEATURE_ENABLED_BY_DEFAULT);
 
