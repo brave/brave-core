@@ -365,16 +365,37 @@ void TxService::AddUnapprovedZCashTransaction(
     return;
   }
 
-  if (BlockchainRegistry::GetInstance()->IsRestrictedAddress(params->to)) {
-    std::move(callback).Run(false, "", WalletInternalErrorMessage());
-    return;
+  std::optional<std::string> transparent_part;
+  if (IsUnifiedAddress(params->to)) {
+    const bool testnet = IsZCashTestnetKeyring(params->from->keyring_id);
+    auto receivers = ParseZCashUnifiedAddress(params->to, testnet);
+    if (!receivers.has_value()) {
+      int message_id = IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS;
+      if (receivers.error() ==
+          mojom::ZCashAddressError::kInvalidRecipientType) {
+        message_id = IDS_BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE;
+      } else if (receivers.error() ==
+                 mojom::ZCashAddressError::kInvalidAddressNetworkMismatch) {
+        message_id = IDS_BRAVE_WALLET_ZCASH_INVALID_ADDRESS_NETWORK_MISMATCH;
+      } else if (receivers.error() ==
+                 mojom::ZCashAddressError::
+                     kInvalidUnifiedAddressMissingOrchardPart) {
+        message_id =
+            IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS_MISSING_ORCHARD_PART;
+      }
+      std::move(callback).Run(false, "", l10n_util::GetStringUTF8(message_id));
+      return;
+    }
+
+    auto transparent = GetTransparentReceiverAddress(*receivers, testnet);
+    if (transparent.has_value()) {
+      transparent_part = std::move(*transparent);
+    }
   }
 
-  auto transparent_part = ExtractTransparentPart(
-      params->to, IsZCashTestnetKeyring(params->from->keyring_id));
-  if (transparent_part &&
-      BlockchainRegistry::GetInstance()->IsRestrictedAddress(
-          *transparent_part)) {
+  auto* registry = BlockchainRegistry::GetInstance();
+  if (registry->IsRestrictedAddress(params->to) ||
+      (transparent_part && registry->IsRestrictedAddress(*transparent_part))) {
     std::move(callback).Run(false, "", WalletInternalErrorMessage());
     return;
   }
