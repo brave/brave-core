@@ -7,6 +7,8 @@
 //! file whose name starts with `<case>.`:
 //!
 //! - `<case>.h.star`: a plaster file, for the upstream file `<case>.h`;
+//! - or `<case>.h.yaml`: a YAML plaster, whose conversion is the golden
+//!   `<case>.h.expected.star` and is then applied like a `.star` file;
 //! - `<case>.h`: the pristine upstream source it edits;
 //! - `<case>.expected.h`: the golden edited source;
 //! - `<case>.errors.expected.txt`: the golden errors, when the case fails.
@@ -38,11 +40,24 @@ fn expected_name(file: &str) -> String {
 
 /// Builds the case's graph and applies it to every plastered file, returning
 /// the edited sources, or the errors.
-fn actual_output(dir: &Path, case: &str, stars: &[PathBuf]) -> Output {
-    let result = (|| -> Result<Output> {
-        let graph = plaster::build_graph_from(dir, stars)?;
+fn actual_output(dir: &Path, case: &str, plasters: &[PathBuf]) -> Output {
+    let mut edited = Output::new();
+    let result = (|| -> Result<()> {
+        let mut sources = Vec::new();
+        for path in plasters {
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            let text = std::fs::read_to_string(path)?;
+            if let Some(file) = name.strip_suffix(".yaml") {
+                let star = plaster::convert::convert(&text).star?;
+                edited.insert(expected_name(&format!("{file}.star")), star.clone());
+                sources.push((file.to_owned(), star));
+            } else {
+                let file = name.strip_suffix(".star").expect("plasters are .star or .yaml");
+                sources.push((file.to_owned(), text));
+            }
+        }
+        let graph = plaster::build_graph_from_sources(sources)?;
         let ast_grep = plaster::vendored_ast_grep();
-        let mut edited = Output::new();
         let mut errors = Vec::new();
         for file in graph.files() {
             let upstream = std::fs::read_to_string(dir.join(file))
@@ -55,14 +70,18 @@ fn actual_output(dir: &Path, case: &str, stars: &[PathBuf]) -> Output {
             }
         }
         if errors.is_empty() {
-            Ok(edited)
+            Ok(())
         } else {
             anyhow::bail!("{}", errors.join("\n\n"))
         }
     })();
-    result.unwrap_or_else(|error| {
-        Output::from([(format!("{case}.errors.expected.txt"), format!("{error:#}\n"))])
-    })
+    if let Err(error) = result {
+        // A conversion that succeeded stays a golden, so the errors it leads
+        // to are read next to it.
+        edited.retain(|name, _| name.ends_with(".expected.star"));
+        edited.insert(format!("{case}.errors.expected.txt"), format!("{error:#}\n"));
+    }
+    edited
 }
 
 /// Describes how `actual` differs from `expected`, or `None` if it does not.
@@ -102,10 +121,10 @@ fn read_cases(dir: &Path) -> Result<BTreeMap<String, Case>> {
         let path = entry?.path();
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         let case = cases.entry(case_of(&name).to_owned()).or_default();
-        if name.ends_with(".star") {
-            case.stars.push(path);
-        } else if name.contains(".expected.") || name.ends_with(".expected") {
+        if name.contains(".expected.") || name.ends_with(".expected") {
             case.goldens.insert(name, std::fs::read_to_string(&path)?);
+        } else if name.ends_with(".star") || name.ends_with(".yaml") {
+            case.stars.push(path);
         }
     }
     for case in cases.values_mut() {
@@ -129,7 +148,7 @@ fn main() -> Result<()> {
             continue;
         }
         if case.stars.is_empty() {
-            println!("test {name} ... FAILED\n  no `{name}.*.star` plaster file");
+            println!("test {name} ... FAILED\n  no `{name}.*.star` or `.yaml` plaster file");
             failures += 1;
             continue;
         }

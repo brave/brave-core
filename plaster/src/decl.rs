@@ -16,6 +16,8 @@ pub enum Kind {
     Union,
     Method,
     Section,
+    /// A name's tokens across the file, whether or not it is defined there.
+    Name,
     /// A regex, matched within the enclosing scope or the whole file.
     Regex,
 }
@@ -33,6 +35,7 @@ impl Kind {
             Kind::Union => "cxx.union",
             Kind::Method => "cxx.method",
             Kind::Section => "cxx.section",
+            Kind::Name => "cxx.name",
             Kind::Regex => "re.match",
         }
     }

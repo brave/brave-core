@@ -11,6 +11,8 @@ export PATH="$(realpath ../../third_party/rust-toolchain/bin):$PATH"
 cargo test
 cargo run -- patch testdata/rewrite ../..
 cargo run -- explain testdata/rewrite base/test/launcher/test_launcher.h
+cargo run --release -- replay ../rewrite ../.. /tmp/replay.tsv
+cargo run --release -- convert ../rewrite /tmp/converted
 ```
 
 `patch` evaluates every `.star` file under the rewrite directory, builds the
@@ -19,6 +21,25 @@ graph of their declarations, applies it to the checkout's pristine upstream
 byte-identical to `patches/base-test-launcher-test_launcher.h.patch`.
 `explain` prints the ast-grep rules resolving a file runs, to replay with
 `ast-grep scan`.
+
+## Replaying the tree
+
+`replay` converts every YAML plaster under `rewrite/` to `.star` (for the
+rewriters there is vocabulary for), applies it alone to pristine upstream,
+and compares the patch with the committed one. It prints, per rewriter, how
+many plasters come out identical, different, failed or unsupported, and
+writes every file's outcome to the report. `convert` writes the converted
+`.star` files, to read or apply by hand.
+
+Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
+`add_before_line`, `rename_class`, `make_virtual`, `add_friend` and
+`add_to_protected`. YAML substitutions run on each other's output, while
+`.star` scopes match pristine upstream, so substitutions on one class merge
+into one `cxx.type`, a class named by its renamed spelling is mapped back to
+its upstream name, and a class only renamed becomes `cxx.name`. A YAML
+plaster whose substitutions depend on each other's output is rejected by the
+graph (overlapping edits, or a scope matching renamed text) and needs
+converting by hand.
 
 ## Invariants are graph checks
 
@@ -67,6 +88,8 @@ can already be edited with regexes.
 | `edit` | apply checked edits; indentation | `graph` |
 | `cxx` | C++ rules, bindings and edits | `graph`, `edit`, `ast_grep` |
 | `text` | regexes: bindings and edits | `graph` |
+| `convert` | YAML plasters to `.star` | – |
+| `replay` | convert and apply the tree, compare patches | everything |
 | `ast_grep` | run the vendored ast-grep | – |
 | `patch` | read upstream, diff | – |
 
@@ -77,6 +100,8 @@ in the manner of gn's format tests. A case is every file whose name starts
 with `<case>.`, and each case is its own graph:
 
 - `<case>.h.star`: a plaster file, for the upstream file `<case>.h`;
+- or `<case>.h.yaml`: a YAML plaster, whose conversion is the golden
+  `<case>.h.expected.star`, then applied like a `.star` file;
 - `<case>.h`: the pristine upstream it edits;
 - `<case>.expected.h`: the golden edited source;
 - `<case>.errors.expected.txt`: the golden errors, when the case fails.

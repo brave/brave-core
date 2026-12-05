@@ -19,7 +19,7 @@ fn reproduces_the_committed_patches() {
     let ast_grep = plaster::vendored_ast_grep();
     for file in graph.files() {
         let upstream = patch::read_upstream(&chromium_src, file).unwrap();
-        let edited = plaster::apply(&ast_grep, &graph, file, &upstream).unwrap();
+        let edited = plaster::apply(&ast_grep, &graph, file, &upstream.text).unwrap();
         let produced = patch::diff(file, &upstream, &edited, &plaster::gitattributes()).unwrap();
         let committed = std::fs::read_to_string(
             chromium_src

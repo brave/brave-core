@@ -156,6 +156,16 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare_type(eval, Kind::Union, name, children, rename, friend)
     }
 
+    /// Every code token spelling `name` in the file, for a name used but not
+    /// defined there: out-of-line definitions, forward declarations, uses.
+    fn name<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] rename: &str,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        declare(eval, Kind::Name, name, vec![Action::Rename(rename.to_owned())], &[])
+    }
+
     /// A member function declared in the enclosing type.
     fn method<'v>(
         #[starlark(require = pos)] name: &str,

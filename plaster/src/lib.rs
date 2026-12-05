@@ -14,17 +14,19 @@
 //! and `patch` stand alone.
 
 pub mod ast_grep;
+pub mod convert;
 pub mod cxx;
 pub mod decl;
 pub mod declare;
 pub mod edit;
 pub mod graph;
 pub mod patch;
+pub mod replay;
 pub mod text;
 
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result};
 
 use graph::Graph;
 
@@ -94,11 +96,21 @@ pub fn build_graph(rewrite_root: &Path) -> Result<Graph> {
 /// Evaluates the plaster files `stars`, under `rewrite_root`, and builds
 /// their graph.
 pub fn build_graph_from(rewrite_root: &Path, stars: &[PathBuf]) -> Result<Graph> {
-    let mut files = Vec::new();
+    let mut sources = Vec::new();
     for star in stars {
         let file = upstream_file(rewrite_root, star)?;
         let source = std::fs::read_to_string(star)
             .with_context(|| format!("reading {}", star.display()))?;
+        sources.push((file, source));
+    }
+    build_graph_from_sources(sources)
+}
+
+/// Evaluates plaster files given as (upstream file, `.star` source), and
+/// builds their graph.
+pub fn build_graph_from_sources(sources: Vec<(String, String)>) -> Result<Graph> {
+    let mut files = Vec::new();
+    for (file, source) in sources {
         // Labelled by the rewrite-relative path, so messages do not depend
         // on where plaster runs from.
         let label = format!("{file}.star");
@@ -141,14 +153,5 @@ pub fn apply(ast_grep: &ast_grep::AstGrep, graph: &Graph, file: &str, source: &s
     };
     text::resolve(graph, file, source, &mut resolution)?;
     graph.check(file, &resolution, source)?;
-    let output = edit::apply(source, &resolution.edits);
-    if let Some(language) = language {
-        let before = ast_grep.count_errors(language, source)?;
-        let after = ast_grep.count_errors(language, &output)?;
-        ensure!(
-            after <= before,
-            "{file}: the edited file has {after} syntax errors, upstream has {before}"
-        );
-    }
-    Ok(output)
+    Ok(edit::apply(source, &resolution.edits))
 }

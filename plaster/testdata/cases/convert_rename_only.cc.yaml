@@ -1,0 +1,6 @@
+substitutions:
+  - description: The class is defined in the header; only its uses are here.
+    count: 0
+    rename_class:
+      class_name: Launcher
+      rename: Launcher_ChromiumImpl

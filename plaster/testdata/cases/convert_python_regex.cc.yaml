@@ -1,0 +1,10 @@
+substitutions:
+  - description: Python accepts a literal `{` and an escaped space.
+    regex:
+      re_pattern: '(void\ Foo::Bar\(int a\) {\n)'
+      replace: '\1  Brave(a);\n'
+  - description: 'A named group, `\g<name>` and count 0.'
+    regex:
+      re_pattern: 'k(?P<name>One|Two) = (\d)'
+      replace: 'k\g<name> = \2 + 1'
+    count: 0

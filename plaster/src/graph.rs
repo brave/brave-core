@@ -85,7 +85,7 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::Section),
     ];
     match kind {
-        Kind::Type | Kind::Struct | Kind::Union => &[None],
+        Kind::Type | Kind::Struct | Kind::Union | Kind::Name => &[None],
         Kind::Method | Kind::Section => TYPES,
         Kind::Regex => ANYWHERE,
     }
@@ -176,7 +176,11 @@ impl Graph {
                     Action::Regex { expect, .. } => Some(*expect),
                     _ => None,
                 })
-                .unwrap_or(Expect::Exactly(1)),
+                .unwrap_or(if decl.kind == Kind::Name {
+                    Expect::AtLeastOne
+                } else {
+                    Expect::Exactly(1)
+                }),
         });
         match parent {
             Some(p) => self.nodes[p].children.push(id),

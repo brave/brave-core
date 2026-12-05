@@ -10,7 +10,9 @@ use anyhow::{Result, bail};
 const USAGE: &str = "\
 usage:
   plaster patch REWRITE_DIR CHROMIUM_SRC [FILE...]
-  plaster explain REWRITE_DIR FILE";
+  plaster explain REWRITE_DIR FILE
+  plaster replay YAML_REWRITE_DIR CHROMIUM_SRC [REPORT]
+  plaster convert YAML_REWRITE_DIR OUT_DIR";
 
 /// Prints the patch for each file, or for every plastered file.
 fn patch(rewrite: &Path, chromium_src: &Path, files: &[&str]) -> Result<()> {
@@ -19,7 +21,7 @@ fn patch(rewrite: &Path, chromium_src: &Path, files: &[&str]) -> Result<()> {
     let all: Vec<&str> = graph.files().collect();
     for file in if files.is_empty() { &all } else { files } {
         let upstream = plaster::patch::read_upstream(chromium_src, file)?;
-        let edited = plaster::apply(&ast_grep, &graph, file, &upstream)?;
+        let edited = plaster::apply(&ast_grep, &graph, file, &upstream.text)?;
         print!(
             "{}",
             plaster::patch::diff(file, &upstream, &edited, &plaster::gitattributes())?
@@ -43,12 +45,48 @@ fn explain(rewrite: &Path, file: &str) -> Result<()> {
     Ok(())
 }
 
+/// Converts and applies every YAML plaster, and summarises how many patches
+/// come out identical. `report` lists every file's outcome.
+fn replay(rewrite: &Path, chromium_src: &Path, report: Option<&Path>) -> Result<()> {
+    let outcomes = plaster::replay::replay(rewrite, chromium_src)?;
+    print!("{}", plaster::replay::summary(&outcomes));
+    if let Some(report) = report {
+        let lines: Vec<String> = outcomes
+            .iter()
+            .map(|o| format!("{}\t{}\t{}", o.status.as_str(), o.file, o.detail))
+            .collect();
+        std::fs::write(report, lines.join("\n") + "\n")?;
+    }
+    Ok(())
+}
+
+/// Writes the `.star` conversion of every YAML plaster that converts.
+fn convert(rewrite: &Path, out: &Path) -> Result<()> {
+    let mut written = 0;
+    for outcome in plaster::replay::convert_all(rewrite)? {
+        let Some(star) = outcome.star else {
+            continue;
+        };
+        let path = out.join(format!("{}.star", outcome.file));
+        std::fs::create_dir_all(path.parent().expect("plaster paths have a parent"))?;
+        std::fs::write(path, star)?;
+        written += 1;
+    }
+    println!("wrote {written} plaster files to {}", out.display());
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["patch", rewrite, src, files @ ..] => patch(Path::new(rewrite), Path::new(src), files),
         ["explain", rewrite, file] => explain(Path::new(rewrite), file),
+        ["convert", rewrite, out] => convert(Path::new(rewrite), Path::new(out)),
+        ["replay", rewrite, src] => replay(Path::new(rewrite), Path::new(src), None),
+        ["replay", rewrite, src, report] => {
+            replay(Path::new(rewrite), Path::new(src), Some(Path::new(report)))
+        }
         _ => bail!("{USAGE}"),
     }
 }

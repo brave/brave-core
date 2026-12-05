@@ -69,18 +69,49 @@ struct JsonCapture {
     range: JsonRange,
 }
 
+/// The ids `value` refers to with `matches`.
+fn referenced(value: &serde_yaml::Value, found: &mut Vec<String>) {
+    match value {
+        serde_yaml::Value::Mapping(map) => {
+            for (key, value) in map {
+                if key.as_str() == Some("matches")
+                    && let Some(id) = value.as_str()
+                {
+                    found.push(id.to_owned());
+                }
+                referenced(value, found);
+            }
+        }
+        serde_yaml::Value::Sequence(items) => items.iter().for_each(|v| referenced(v, found)),
+        _ => {}
+    }
+}
+
 /// The inline rule documents for `rules`, as `ast-grep scan` reads them.
+/// Each carries only the utils it refers to, directly or through others.
 pub fn documents(language: &str, rules: &[Rule]) -> Result<String> {
-    let utils: serde_yaml::Mapping = rules
-        .iter()
-        .map(|r| (r.id.clone().into(), r.rule.clone()))
-        .collect();
+    let by_id: std::collections::HashMap<&str, &Rule> =
+        rules.iter().map(|r| (r.id.as_str(), r)).collect();
     let mut documents = Vec::new();
     for rule in rules {
+        let mut utils = serde_yaml::Mapping::new();
+        let mut pending = Vec::new();
+        referenced(&rule.rule, &mut pending);
+        while let Some(id) = pending.pop() {
+            if utils.contains_key(id.as_str()) {
+                continue;
+            }
+            if let Some(util) = by_id.get(id.as_str()) {
+                referenced(&util.rule, &mut pending);
+                utils.insert(id.into(), util.rule.clone());
+            }
+        }
         let mut document = serde_yaml::Mapping::new();
         document.insert("id".into(), rule.id.clone().into());
         document.insert("language".into(), language.into());
-        document.insert("utils".into(), utils.clone().into());
+        if !utils.is_empty() {
+            document.insert("utils".into(), utils.into());
+        }
         document.insert("rule".into(), rule.rule.clone());
         documents.push(serde_yaml::to_string(&document)?);
     }
@@ -117,12 +148,6 @@ impl AstGrep {
             list.sort_by_key(|m| (m.range.start, m.range.end));
         }
         Ok(matches)
-    }
-
-    /// Counts the syntax errors tree-sitter finds in `source`.
-    pub fn count_errors(&self, language: &str, source: &str) -> Result<usize> {
-        let rule = format!("id: errors\nlanguage: {language}\nrule:\n  kind: ERROR\n");
-        Ok(self.run(&rule, source)?.lines().count())
     }
 
     fn run(&self, rules: &str, source: &str) -> Result<String> {

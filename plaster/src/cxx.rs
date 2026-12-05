@@ -12,8 +12,13 @@ use serde_json::{Value, json};
 
 use crate::ast_grep::{Match, Matches, Rule};
 use crate::decl::{Action, Kind};
-use crate::edit::{line_indent, next_line_indent};
+use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
+
+/// Leading `[[attributes]]`, which `virtual` goes after.
+static ATTRIBUTES: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r"^(?:\[\[.*?\]\]\s*)*").expect("the pattern is valid")
+});
 
 /// Escapes `text` for an ast-grep (Rust `regex`) pattern.
 fn escape_regex(text: &str) -> String {
@@ -66,6 +71,24 @@ fn tokens_id(graph: &Graph, type_id: NodeId) -> String {
     format!("{}__name_tokens", rule_id(graph, type_id))
 }
 
+/// Every code token spelling `name`: types, namespaces, identifiers, and
+/// member initialisers naming a base.
+fn name_tokens(name: &str) -> Value {
+    json!({
+        "regex": exact(name),
+        "any": [
+            {"kind": "type_identifier"},
+            {"kind": "namespace_identifier"},
+            {"kind": "identifier"},
+            {"all": [
+                {"kind": "field_identifier"},
+                {"nthChild": 1},
+                {"inside": {"kind": "field_initializer"}},
+            ]},
+        ],
+    })
+}
+
 /// The rules resolving `file`'s nodes needs, all run in one scan.
 pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
     let mut rules = Vec::new();
@@ -93,7 +116,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 ],
             }),
             Kind::Method => {
-                let mut all = vec![
+                let all = vec![
                     json!({"any": [
                         {"kind": "field_declaration"},
                         {"kind": "declaration"},
@@ -108,17 +131,6 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                         "has": {"field": "declarator", "regex": exact(&node.name)},
                     }}),
                 ];
-                if node.actions.contains(&Action::MakeVirtual) {
-                    // `virtual` goes before the return type, or before the
-                    // declarator of a destructor, which has none.
-                    all.push(json!({"any": [
-                        {"has": {"field": "type", "pattern": "$VIRTUAL_AT"}},
-                        {"all": [
-                            {"not": {"has": {"field": "type", "pattern": "$_"}}},
-                            {"has": {"field": "declarator", "pattern": "$VIRTUAL_AT"}},
-                        ]},
-                    ]}));
-                }
                 json!({"all": all, "inside": {"matches": parent, "stopBy": "end"}})
             }
             // Directly in the type: its body's parent is the type.
@@ -130,6 +142,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     "inside": {"matches": parent},
                 },
             }),
+            Kind::Name => name_tokens(&node.name),
             Kind::Regex => unreachable!("skipped above"),
         };
         rules.push(Rule {
@@ -139,23 +152,11 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
         if node.kind.is_type()
             && node.actions.iter().any(|a| matches!(a, Action::Rename(_)))
         {
-            // Every code token spelling the name, file-wide, so out-of-line
-            // definitions and uses outside the class follow.
+            // File-wide, so out-of-line definitions and uses outside the
+            // class follow.
             rules.push(Rule {
                 id: tokens_id(graph, id),
-                rule: to_yaml(json!({
-                    "regex": exact(&node.name),
-                    "any": [
-                        {"kind": "type_identifier"},
-                        {"kind": "namespace_identifier"},
-                        {"kind": "identifier"},
-                        {"all": [
-                            {"kind": "field_identifier"},
-                            {"nthChild": 1},
-                            {"inside": {"kind": "field_initializer"}},
-                        ]},
-                    ],
-                })),
+                rule: to_yaml(name_tokens(&node.name)),
             });
         }
     }
@@ -243,18 +244,26 @@ impl Resolver<'_> {
                     let Some(at) = self.single(private).and_then(|m| self.after_colon(m)) else {
                         continue;
                     };
-                    let text = format!("\n{}friend {friend};", next_line_indent(self.source, at));
+                    let member = format!("{} ", line_indent(self.source, at));
+                    let text = format!("\n{}", indent_lines(&format!("friend {friend};"), &member));
                     self.edit(at..at, text, Some(id), &node.origin);
                 }
                 (Kind::Method, Action::MakeVirtual) => {
-                    let Some(at) = self
-                        .single(id)
-                        .and_then(|m| m.captures.get("VIRTUAL_AT"))
-                        .map(|r| r.start)
-                    else {
+                    // At the start of the declaration, after any attributes.
+                    let Some(start) = self.single(id).map(|m| m.range.start) else {
                         continue;
                     };
+                    let at = start
+                        + ATTRIBUTES
+                            .find(&self.source[start..])
+                            .map_or(0, |m| m.end());
                     self.edit(at..at, "virtual ".to_owned(), Some(id), &node.origin);
+                }
+                (Kind::Name, Action::Rename(rename)) => {
+                    let tokens = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                    for range in tokens {
+                        self.edit(range, rename.clone(), None, &node.origin);
+                    }
                 }
                 (Kind::Section, Action::AddMember(code)) => self.add_member(id, code),
                 // Resolved by `text`, once the scopes are bound.
@@ -270,7 +279,8 @@ impl Resolver<'_> {
         let type_id = node.parent.expect("sections have a type");
         if let Some(at) = self.single(section).and_then(|m| self.after_colon(m)) {
             // At the head of the existing section.
-            let text = format!("\n{}{code}", next_line_indent(self.source, at));
+            let member = format!("{} ", line_indent(self.source, at));
+            let text = format!("\n{}", indent_lines(code, &member));
             self.edit(at..at, text, Some(type_id), &node.origin);
             return;
         }
@@ -281,11 +291,11 @@ impl Resolver<'_> {
         let Some(at) = self.single(private).map(|m| m.range.start) else {
             return;
         };
+        let indent = line_indent(self.source, at);
         let text = format!(
-            "{}:\n{}{code}\n\n{}",
+            "{}:\n{}\n\n{indent}",
             node.name,
-            next_line_indent(self.source, at),
-            line_indent(self.source, at)
+            indent_lines(code, &format!("{indent} "))
         );
         self.resolution.edits.push(Edit {
             range: at..at,

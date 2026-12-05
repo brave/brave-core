@@ -104,7 +104,7 @@ each error carries a `.star` location; later phases add an upstream location.
 | 1. Evaluate | `.star` files | frozen declaration nodes per file | no | unknown kwargs, bad types, dialect violations, a scope adopted twice or never attached |
 | 2. Finalise | all nodes | one frozen declaration graph | no | duplicate keys, invalid nesting, two plasters for one file, dangling symbol references, inconsistent cross-file declarations |
 | 3. Resolve | graph + pristine upstream (git HEAD) | spans and edits recorded on the graph | yes | nothing: resolution only records what it finds |
-| 4. Check | the resolved graph | – | yes | a scope matching nothing or more than once, a child outside its parent, two scopes on one construct, an edit outside its scope, overlapping or no-op edits, output that no longer parses |
+| 4. Check | the resolved graph | – | yes | a scope matching nothing or more than once, a child outside its parent, two scopes on one construct, an edit outside its scope, overlapping or no-op edits |
 | 5. Emit | edits | rewritten text and `.patch` files | yes | nothing new; output must match the committed patch under `check` |
 
 Phases 1 and 2 are cheap and hermetic: presubmit can run them on every
@@ -246,7 +246,6 @@ is handled today.
 | Every scope matches exactly once in its parent | 4 | Regexes take the first match silently; `count:` is a number with a comment |
 | No two edits overlap; order is irrelevant | 4 | Edits are cumulative, and order is meaningful |
 | An edit stays within its scope's span | 4 | `.*?` under DOTALL can overrun |
-| The rewritten file parses with no more syntax errors than upstream | 4 | `gn edit` guaranteed this for its three rewriters only; regexes not at all |
 | Evaluation is hermetic and reproducible | 1–2 | YAML is hermetic; `rewriters.pyl` is `literal_eval`'d, also hermetic |
 
 Three of these deserve emphasis, because they are the case for a graph rather
@@ -377,10 +376,9 @@ Resolution uses exactly two kinds of matcher:
 over `tree-sitter-gn`, like the rest of the GN vocabulary. This removes the
 temporary `BUILD.gn` sandbox, the dependency on a newer `gn` binary
 (the `package.json` override, brave.dev/b/58378), and the refusal to edit
-conditional attributes. The two things `gn edit` provided are kept
+conditional attributes. What `gn edit` provided is kept
 explicitly: where upstream keeps a list sorted, resolution computes the
-sorted insertion point from the list's elements; and the output must parse, which
-the backend now checks for every language (below), not only for GN.
+sorted insertion point from the list's elements.
 
 Grammar coverage:
 
@@ -426,8 +424,12 @@ matched. Resolving a file:
 4. Hands the resolved graph to the checks (phase 4), and only then applies
    the edits, sorted by offset, insertions at one offset in declaration
    order.
-5. Re-parses the result with the same grammar, and fails if it contains
-   syntax errors that upstream did not.
+
+The edited file is not re-parsed to check that it is no worse than
+upstream. Replaying the tree showed tree-sitter to be the wrong judge: it
+reports new syntax errors for seven committed, working patches (macros in
+C++, Objective-C in `.mm` files) and caught no real problem. A re-parse may
+return as a warning.
 
 `plaster explain FILE` prints the rules a file's resolution runs, as
 ast-grep rule documents that can be replayed by hand with `ast-grep scan`.

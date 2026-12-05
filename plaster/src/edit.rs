@@ -34,12 +34,16 @@ pub fn line_indent(source: &str, offset: usize) -> &str {
     indent_of(&source[start..])
 }
 
-/// The indentation of the first non-blank line after the one `offset` is on.
-pub fn next_line_indent(source: &str, offset: usize) -> &str {
-    let rest = &source[offset..];
-    let next = rest.find('\n').map_or(rest.len(), |i| i + 1);
-    rest[next..]
-        .split_inclusive('\n')
-        .find(|line| !line.trim().is_empty())
-        .map_or("", indent_of)
+/// `code` with `indent` before each of its non-blank lines.
+pub fn indent_lines(code: &str, indent: &str) -> String {
+    code.split('\n')
+        .map(|line| {
+            if line.trim().is_empty() {
+                String::new()
+            } else {
+                format!("{indent}{line}")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }

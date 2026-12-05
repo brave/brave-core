@@ -1,0 +1,245 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! Replays the tree's YAML plasters through the prototype: converts each,
+//! applies it to pristine upstream and compares the patch with the committed
+//! one. The count of identical patches per rewriter measures how much of the
+//! tree the prototype reproduces.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+use anyhow::{Context, Result};
+
+use crate::convert;
+use crate::graph::Graph;
+
+/// Upstream files in other repositories, which `git show` on the Chromium
+/// checkout cannot read.
+const OTHER_REPOSITORIES: &[&str] = &[
+    "v8/",
+    "third_party/catapult/",
+    "third_party/devtools-frontend/src/",
+    "third_party/ffmpeg/",
+    "third_party/search_engines_data/resources/",
+];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Status {
+    Identical,
+    Different,
+    /// The committed patch is against an older upstream than the checkout's.
+    Stale,
+    Failed,
+    Unsupported,
+    OtherRepository,
+}
+
+impl Status {
+    pub const ALL: [Status; 6] = [
+        Status::Identical,
+        Status::Different,
+        Status::Stale,
+        Status::Failed,
+        Status::Unsupported,
+        Status::OtherRepository,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Status::Identical => "identical",
+            Status::Different => "different",
+            Status::Stale => "stale patch",
+            Status::Failed => "failed",
+            Status::Unsupported => "unsupported",
+            Status::OtherRepository => "other repo",
+        }
+    }
+}
+
+pub struct Outcome {
+    pub file: String,
+    pub rewriters: BTreeSet<String>,
+    pub status: Status,
+    /// Why it is not identical, if it is not.
+    pub detail: String,
+    pub star: Option<String>,
+}
+
+fn yaml_files(dir: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
+    for entry in std::fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {
+        let path = entry?.path();
+        if path.is_dir() {
+            yaml_files(&path, found)?;
+        } else if path.extension().is_some_and(|e| e == "yaml") {
+            found.push(path);
+        }
+    }
+    Ok(())
+}
+
+/// The line saying what went wrong: a Starlark error's `error:` line, past
+/// its traceback, or else the first line.
+fn first_line(error: &anyhow::Error) -> String {
+    let text = format!("{error:#}");
+    text.lines()
+        .find(|line| line.starts_with("error: "))
+        .or_else(|| text.lines().next())
+        .unwrap_or_default()
+        .to_owned()
+}
+
+fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path) -> Result<Outcome> {
+    let relative = yaml.strip_prefix(rewrite)?.to_string_lossy().into_owned();
+    let file = relative.trim_end_matches(".yaml").to_owned();
+    let converted = convert::convert(&std::fs::read_to_string(yaml)?);
+    let mut outcome = Outcome {
+        file: file.clone(),
+        rewriters: converted.rewriters,
+        status: Status::Unsupported,
+        detail: String::new(),
+        star: None,
+    };
+    if OTHER_REPOSITORIES.iter().any(|r| file.starts_with(r)) {
+        outcome.status = Status::OtherRepository;
+        return Ok(outcome);
+    }
+    let star = match converted.star {
+        Ok(star) => star,
+        Err(error) => {
+            outcome.detail = first_line(&error);
+            return Ok(outcome);
+        }
+    };
+    outcome.star = Some(star.clone());
+    let result = (|| -> Result<(String, String, bool)> {
+        let label = format!("{file}.star");
+        let decls = crate::declare::evaluate(&label, star)?;
+        let graph = Graph::build(vec![(file.clone(), label, decls)])?;
+        let upstream = crate::patch::read_upstream(chromium_src, &file)?;
+        let edited = crate::apply(&crate::vendored_ast_grep(), &graph, &file, &upstream.text)?;
+        let produced = crate::patch::diff(&file, &upstream, &edited, &crate::gitattributes())?;
+        let committed = std::fs::read_to_string(
+            chromium_src
+                .join("brave/patches")
+                .join(format!("{}.patch", file.replace('/', "-"))),
+        )
+        .context("reading the committed patch")?;
+        let stale = !committed
+            .lines()
+            .find(|l| l.starts_with("index "))
+            .is_some_and(|l| l["index ".len()..].starts_with(&upstream.blob));
+        Ok((produced, committed, stale))
+    })();
+    match result {
+        Ok((produced, committed, _)) if produced == committed => outcome.status = Status::Identical,
+        Ok((_, _, true)) => {
+            outcome.status = Status::Stale;
+            outcome.detail = "the committed patch is against an older upstream".to_owned();
+        }
+        Ok((produced, committed, false)) => {
+            outcome.status = Status::Different;
+            let changed = produced
+                .lines()
+                .zip(committed.lines())
+                .position(|(a, b)| a != b)
+                .map_or_else(|| "length differs".to_owned(), |n| format!("first differs at line {}", n + 1));
+            outcome.detail = changed;
+        }
+        Err(error) => {
+            outcome.status = Status::Failed;
+            outcome.detail = first_line(&error);
+        }
+    }
+    Ok(outcome)
+}
+
+/// Converts every YAML plaster under `rewrite`, without applying them.
+pub fn convert_all(rewrite: &Path) -> Result<Vec<Outcome>> {
+    let mut yamls = Vec::new();
+    yaml_files(rewrite, &mut yamls)?;
+    yamls.sort();
+    yamls
+        .iter()
+        .map(|yaml| {
+            let relative = yaml.strip_prefix(rewrite)?.to_string_lossy().into_owned();
+            let converted = convert::convert(&std::fs::read_to_string(yaml)?);
+            let (star, detail) = match converted.star {
+                Ok(star) => (Some(star), String::new()),
+                Err(error) => (None, first_line(&error)),
+            };
+            Ok(Outcome {
+                file: relative.trim_end_matches(".yaml").to_owned(),
+                rewriters: converted.rewriters,
+                status: Status::Unsupported,
+                detail,
+                star,
+            })
+        })
+        .collect()
+}
+
+/// Replays every YAML plaster under `rewrite` against `chromium_src`.
+pub fn replay(rewrite: &Path, chromium_src: &Path) -> Result<Vec<Outcome>> {
+    let mut yamls = Vec::new();
+    yaml_files(rewrite, &mut yamls)?;
+    yamls.sort();
+    let next = Mutex::new(yamls.iter());
+    let outcomes = Mutex::new(Vec::new());
+    let workers = std::thread::available_parallelism().map_or(4, |n| n.get());
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                loop {
+                    let Some(yaml) = next.lock().unwrap().next() else {
+                        break;
+                    };
+                    let outcome = replay_one(rewrite, yaml, chromium_src).unwrap_or_else(|error| Outcome {
+                        file: yaml.display().to_string(),
+                        rewriters: BTreeSet::new(),
+                        status: Status::Failed,
+                        detail: first_line(&error),
+                        star: None,
+                    });
+                    outcomes.lock().unwrap().push(outcome);
+                }
+            });
+        }
+    });
+    let mut outcomes = outcomes.into_inner().unwrap();
+    outcomes.sort_by(|a, b| a.file.cmp(&b.file));
+    Ok(outcomes)
+}
+
+/// A table of statuses per rewriter, and in total.
+pub fn summary(outcomes: &[Outcome]) -> String {
+    let mut by_rewriter: BTreeMap<&str, BTreeMap<Status, usize>> = BTreeMap::new();
+    let mut total: BTreeMap<Status, usize> = BTreeMap::new();
+    for outcome in outcomes {
+        *total.entry(outcome.status).or_default() += 1;
+        for rewriter in &outcome.rewriters {
+            *by_rewriter
+                .entry(rewriter)
+                .or_default()
+                .entry(outcome.status)
+                .or_default() += 1;
+        }
+    }
+    let header: Vec<&str> = Status::ALL.iter().map(|s| s.as_str()).collect();
+    let mut out = format!("| plasters using | {} |\n|---|{}\n", header.join(" | "), "---|".repeat(header.len()));
+    let row = |name: &str, counts: &BTreeMap<Status, usize>| {
+        let cells: Vec<String> = Status::ALL
+            .iter()
+            .map(|s| counts.get(s).copied().unwrap_or(0).to_string())
+            .collect();
+        format!("| {name} | {} |\n", cells.join(" | "))
+    };
+    for (rewriter, counts) in &by_rewriter {
+        out += &row(rewriter, counts);
+    }
+    out += &row("**all plasters**", &total);
+    out
+}

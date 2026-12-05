@@ -1,0 +1,23 @@
+substitutions:
+  - description: Rename the upstream class.
+    rename_class:
+      class_name: Launcher
+      rename: Launcher_ChromiumImpl
+  - description: Later entries name the class by its new name.
+    make_virtual:
+      class_name: Launcher_ChromiumImpl
+      method_name: OnFinished
+  - description: The first hook.
+    add_to_protected:
+      class_name: Launcher_ChromiumImpl
+      code: 'virtual void First() = 0;'
+  - description: The second hook, which YAML places above the first.
+    add_to_protected:
+      class_name: Launcher_ChromiumImpl
+      code: |-
+        virtual void Second(
+            int value) = 0;
+  - description: Befriend the Brave subclass.
+    add_friend:
+      class_name: Launcher_ChromiumImpl
+      friend_type: class Launcher

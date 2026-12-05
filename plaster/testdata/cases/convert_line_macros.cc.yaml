@@ -1,0 +1,9 @@
+substitutions:
+  - description: After the namespace opens.
+    add_after_line:
+      line: 'namespace foo {'
+      code: '#include "brave/foo.h"'
+  - description: Before the registration, indented as the code says.
+    add_before_line:
+      line: 'Register();'
+      code: '  BraveRegister();'

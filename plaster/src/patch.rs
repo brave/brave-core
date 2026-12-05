@@ -33,16 +33,34 @@ fn run(mut command: Command) -> Result<String> {
     Ok(String::from_utf8(output.stdout)?)
 }
 
-/// The text of `file` at the checkout's HEAD, which is pristine upstream.
-pub fn read_upstream(checkout: &Path, file: &str) -> Result<String> {
-    let mut command = git(checkout);
-    command.arg("show").arg(format!("HEAD:{file}"));
-    run(command).with_context(|| format!("reading upstream {file}"))
+/// A file at the checkout's HEAD, which is pristine upstream.
+pub struct Upstream {
+    pub text: String,
+    pub executable: bool,
+    /// Its blob id, as a patch's `index` line names it.
+    pub blob: String,
+}
+
+pub fn read_upstream(checkout: &Path, file: &str) -> Result<Upstream> {
+    let mut tree = git(checkout);
+    tree.args(["ls-tree", "HEAD", "--", file]);
+    let entry = run(tree).with_context(|| format!("listing upstream {file}"))?;
+    let mut fields = entry.split_whitespace();
+    let (Some(mode), Some(_), Some(blob)) = (fields.next(), fields.next(), fields.next()) else {
+        anyhow::bail!("{file} is not in the checkout's HEAD");
+    };
+    let mut show = git(checkout);
+    show.arg("show").arg(format!("HEAD:{file}"));
+    Ok(Upstream {
+        text: run(show).with_context(|| format!("reading upstream {file}"))?,
+        executable: mode == "100755",
+        blob: blob.to_owned(),
+    })
 }
 
 /// The patch from `original` to `edited` for `file`, in the format of
 /// `patches/*.patch`.
-pub fn diff(file: &str, original: &str, edited: &str, attributes: &Path) -> Result<String> {
+pub fn diff(file: &str, original: &Upstream, edited: &str, attributes: &Path) -> Result<String> {
     let dir = tempfile::tempdir()?;
     let path = dir.path().join(file);
     std::fs::create_dir_all(path.parent().expect("file has a parent"))?;
@@ -50,15 +68,21 @@ pub fn diff(file: &str, original: &str, edited: &str, attributes: &Path) -> Resu
     let mut init = git(dir.path());
     init.args(["init", "--quiet"]);
     run(init)?;
-    std::fs::write(&path, original)?;
+    std::fs::write(&path, &original.text)?;
     let mut add = git(dir.path());
     add.args(["add", "--", file]);
     run(add)?;
+    if original.executable {
+        let mut chmod = git(dir.path());
+        chmod.args(["update-index", "--chmod=+x", "--", file]);
+        run(chmod)?;
+    }
     std::fs::write(&path, edited)?;
 
     let mut diff = git(dir.path());
-    diff.arg("-c")
-        .arg(format!("core.attributesFile={}", attributes.display()))
+    // The mode comes from the index, which has upstream's.
+    diff.args(["-c", "core.fileMode=false", "-c"]);
+    diff.arg(format!("core.attributesFile={}", attributes.display()))
         .args([
             "-c",
             "diff.algorithm=histogram",
