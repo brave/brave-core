@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_ads/buildflags/buildflags.gni")
 import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
@@ -82,8 +83,8 @@ source_set("browser_tests") {
     sources = [
       "brave_manage_profile_browsertest.cc",
       "brave_settings_general_mocha_browsertest.cc",
-      "brave_settings_leo_mocha_browsertest.cc",
       "brave_settings_overrides_browsertest.cc",
+      "brave_settings_pages_mocha_browsertest.cc",
       "brave_settings_search_mocha_browsertest.cc",
       "brave_settings_shields_mocha_browsertest.cc",
       "brave_settings_sync_mocha_browsertest.cc",
@@ -93,6 +94,8 @@ source_set("browser_tests") {
 
     deps = [
       "//base/test:test_support",
+      "//brave/components/brave_wallet/common/buildflags",
+      "//brave/components/tor/buildflags",
       "//brave/ui/webui/custom_profile_image/buildflags",
       "//chrome/browser/ui/webui/settings",
       "//chrome/test:test_support",
@@ -103,6 +106,10 @@ source_set("browser_tests") {
 
     if (enable_brave_custom_profile_image_webui) {
       deps += [ "//brave/browser/ui/webui/custom_profile_image" ]
+    }
+
+    if (enable_ai_chat) {
+      sources += [ "brave_settings_leo_mocha_browsertest.cc" ]
     }
 
     if (enable_email_aliases) {

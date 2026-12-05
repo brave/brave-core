@@ -30,7 +30,9 @@ brave_settings_preprocessor_defines = [
   "enable_ai_chat=$enable_ai_chat",
   "enable_brave_ads=$enable_brave_ads",
   "enable_brave_rewards=$enable_brave_rewards",
+  "enable_brave_wallet=$enable_brave_wallet",
   "enable_email_aliases=$enable_email_aliases",
+  "enable_tor=$enable_tor",
 ]
 
 brave_settings_web_component_files = []
@@ -289,10 +291,8 @@ if (enable_tor) {
 }
 
 if (enable_brave_wallet) {
-  brave_settings_web_component_files += [
-    "brave_wallet_page/wallet_page_index.ts",
-  ]
   brave_settings_local_css_files += [
+    "brave_wallet_page/wallet_page_index.css",
     "brave_wallet_page/brave_wallet_page.css",
     "brave_wallet_page/wallet_networks_subpage.css",
     "brave_wallet_page/wallet_networks_list.css",
@@ -300,6 +300,8 @@ if (enable_brave_wallet) {
     "brave_web3_domains_page/brave_web3_domains_page.css",
   ]
   brave_settings_ts_files += [
+    "brave_wallet_page/wallet_page_index.html.ts",
+    "brave_wallet_page/wallet_page_index.ts",
     "brave_wallet_page/brave_wallet_page.html.ts",
     "brave_wallet_page/brave_wallet_page.ts",
     "brave_wallet_page/wallet_networks_subpage.html.ts",
