@@ -38,7 +38,6 @@ brave_settings_web_component_files = [
   "brave_content_page/content_page_index.ts",
   "brave_default_extensions_page/brave_default_extensions_page.ts",
   "brave_default_extensions_page/brave_extensions_manifest_v2_subpage.ts",
-  "brave_sync_page/brave_sync_code_dialog.ts",
   "brave_sync_page/brave_sync_configure.ts",
   "brave_sync_page/brave_sync_page_index.ts",
   "brave_sync_page/brave_sync_setup.ts",
@@ -58,6 +57,8 @@ brave_settings_web_component_files = [
 ]
 
 brave_settings_ts_files = [
+  "brave_sync_page/brave_sync_code_dialog.html.ts",
+  "brave_sync_page/brave_sync_code_dialog.ts",
   "brave_sync_page/brave_sync_delete_account_dialog.html.ts",
   "brave_sync_page/brave_sync_delete_account_dialog.ts",
   "brave_sync_page/brave_sync_manage_devices_page.html.ts",
@@ -151,6 +152,7 @@ brave_settings_ts_files = [
 ]
 
 brave_settings_local_css_files = [
+  "brave_sync_page/brave_sync_code_dialog.css",
   "brave_sync_page/brave_sync_delete_account_dialog.css",
   "brave_sync_page/brave_sync_manage_devices_page.css",
   "brave_search_engines_page/brave_search_engines_page.css",
