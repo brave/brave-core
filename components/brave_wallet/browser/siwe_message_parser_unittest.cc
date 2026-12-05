@@ -273,8 +273,22 @@ TEST_F(SIWEMessageParserTest, Statement) {
     EXPECT_FALSE(parser_.Parse(message));
     EXPECT_EQ(parser_.state(), State::kStatement);
   }
+  // `[ statement LF ]` accounts for at most one LF beyond the two that fence
+  // it, so a fourth consecutive LF after `address LF` is never in the grammar.
+  const std::string too_many_lfs = base::StrCat(
+      {valid_address_prefix(), "\n\n\n\n", valid_statement_suffix()});
+  SCOPED_TRACE(testing::Message() << "\"" << too_many_lfs << "\"");
+  EXPECT_FALSE(parser_.Parse(too_many_lfs));
+  EXPECT_EQ(parser_.state(), State::kStatement);
+
   for (const std::string& valid_case : {
+           // `[ statement LF ]` omitted.
            "\n\n",
+           // `statement = *( reserved / unreserved / " " )` matches zero
+           // characters, so the statement line can be present and empty. This
+           // has to parse so that the message still gets checked for a domain
+           // mismatch instead of falling back to EIP-191.
+           "\n\n\n",
            "\nexample statement\n\n",
        }) {
     const std::string message = base::StrCat(
@@ -282,11 +296,13 @@ TEST_F(SIWEMessageParserTest, Statement) {
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
     auto result = parser_.Parse(message);
     ASSERT_TRUE(result);
-    if (valid_case == "\n\n") {
-      EXPECT_FALSE(result->statement);
-    } else {
+    EXPECT_EQ(parser_.state(), State::kEnd);
+    if (valid_case == "\nexample statement\n\n") {
       ASSERT_TRUE(result->statement);
       EXPECT_EQ(*(result->statement), "example statement");
+    } else {
+      // An omitted statement and an empty one both leave the field unset.
+      EXPECT_FALSE(result->statement);
     }
     // rest of the fields
     EXPECT_EQ(result->origin, url::Origin::Create(GURL("https://example.com")));
@@ -347,6 +363,13 @@ TEST_F(SIWEMessageParserTest, CommonErrors) {
                            "\n"}),  // ex. URI:https://example.com/login
          }) {
       std::string message;
+      // A lone LF in front of "URI: " is the empty-statement form ("\n\n\n"
+      // after `address LF`), so this one parses past the URI. See Statement.
+      if (state_info.state == State::kURI &&
+          invalid_case ==
+              base::StrCat({"\n", state_info.token, state_info.value, "\n"})) {
+        continue;
+      }
       if (state_info.state == State::kOptionalFields) {
         // This is valid for optional field
         if (invalid_case ==
