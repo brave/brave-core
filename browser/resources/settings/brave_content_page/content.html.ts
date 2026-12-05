@@ -1,5 +1,14 @@
-<style include="cr-shared-style settings-shared md-select"></style>
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import {html} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+
+import type {SettingsBraveContentContentElement} from './content.js'
+
+export function getHtml(this: SettingsBraveContentContentElement) {
+  return html`<!--_html_template_start_-->
 <settings-section
   id="content"
   page-title="$i18n{contentSettingsContentSection}">
@@ -10,25 +19,25 @@
     </div>
     <settings-dropdown-menu id="defaultFontSize" label="$i18n{fontSize}"
         pref-key="webkit.webprefs.default_font_size"
-        menu-options="[[fontSizeOptions_]]">
+        .menuOptions="${this.fontSizeOptions_}">
     </settings-dropdown-menu>
 </div>
 <cr-link-row class="hr" id="customize-fonts-subpage-trigger"
-    label="$i18n{customizeFonts}" on-click="onCustomizeFontsClick_"
+    label="$i18n{customizeFonts}" @click="${this.onCustomizeFontsClick_}"
     role-description="$i18n{subpageArrowRoleDescription}">
 </cr-link-row>
-<div class="cr-row" hidden="[[!pageVisibility.pageZoom]]">
+<div class="cr-row">
     <div id="pageZoom" class="flex cr-padded-text" aria-hidden="true">
         $i18n{pageZoom}
     </div>
     <select id="zoomLevel" class="md-select" aria-labelledby="pageZoom"
-        on-change="onZoomLevelChange_">
-        <template is="dom-repeat" items="[[pageZoomLevels_]]">
-            <option value="[[item]]"
-                selected="[[zoomValuesEqual_(item, defaultZoom_)]]">
-                [[formatZoom_(item)]]%
+        @change="${this.onZoomLevelChange_}">
+        ${this.pageZoomLevels_.map(item => html`
+            <option value="${item}"
+                ?selected="${this.zoomValuesEqual_(item, this.defaultZoom_)}">
+                ${this.formatZoom_(item)}%
             </option>
-        </template>
+        `)}
     </select>
 </div>
 <settings-toggle-button
@@ -52,16 +61,18 @@
     class="cr-row"
     pref-key="brave.wayback_machine_enabled"
     label="$i18n{braveWaybackMachineLabel}"
-    hidden="[[isWaybackMachineManaged_(waybackMachineEnabledPref_)]]">
+    ?hidden="${this.isWaybackMachineManaged_(this.waybackMachineEnabledPref_)}">
   </settings-toggle-button>
   <settings-toggle-button
     class="cr-row"
     pref-key="brave.wayback_machine_auto_check_enabled"
     label="$i18n{braveWaybackMachineAutoCheckLabel}"
-    hidden="[[!shouldShowWaybackMachineAutoCheck_(
-        isWaybackMachineAutoCheckFeatureEnabled_,
-        waybackMachineEnabledPref_.value)]]">
+    ?hidden="${!this.shouldShowWaybackMachineAutoCheck_(
+        this.isWaybackMachineAutoCheckFeatureEnabled_,
+        this.waybackMachineEnabledPref_?.value)}">
   </settings-toggle-button>
 </if>
 
 </settings-section>
+<!--_html_template_end_-->`
+}
