@@ -1,0 +1,46 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+   This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file,
+   You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=//resources/cr_elements/cr_shared_style_lit.css.js
+ * #import=../settings_shared_lit.css.js
+ * #include=cr-shared-style-lit settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+div[slot=body] {
+  overflow: hidden;
+}
+
+#status {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+#captcha {
+  display: flex;
+  justify-content: center;
+}
+
+#captchaImage {
+  min-width: 400px;
+  min-height: 125px;
+}
+
+#captchaInputBox {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+  height: 32px;
+}
+
+#captchaResolve {
+  width: 80%;
+}
+
+#renew {
+  --cr-icon-button-size: 32px;
+  --cr-icon-image: url(chrome://resources/images/icon_refresh.svg);
+}
