@@ -92,6 +92,10 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::GnTemplate),
         Some(Kind::GnCondition),
         Some(Kind::TsCall),
+        Some(Kind::JavaType),
+        Some(Kind::JavaMethod),
+        Some(Kind::JavaConstructor),
+        Some(Kind::JavaField),
     ];
     match kind {
         Kind::Type
@@ -106,7 +110,10 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::TsImports
         | Kind::TsCall
         | Kind::Json5Entry
-        | Kind::Json5List => &[None],
+        | Kind::Json5List
+        | Kind::JavaImports => &[None],
+        Kind::JavaType => &[None, Some(Kind::JavaType)],
+        Kind::JavaMethod | Kind::JavaConstructor | Kind::JavaField => &[Some(Kind::JavaType)],
         Kind::Method | Kind::Section => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],

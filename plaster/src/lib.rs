@@ -26,6 +26,7 @@ pub mod gn;
 pub mod gn_list;
 pub mod graph;
 pub mod include;
+pub mod java;
 pub mod json5;
 pub mod patch;
 pub mod py;
@@ -140,6 +141,7 @@ pub fn apply(
         Some("python") => py::resolve(ast_grep, graph, file, source)?,
         Some("typescript") => ts::resolve(ast_grep, graph, file, source)?,
         Some("json5") => json5::resolve(ast_grep, graph, file, source)?,
+        Some("java") => java::resolve(ast_grep, graph, file, source)?,
         Some("cpp") => {
             let language = "cpp";
             let rules = cxx::rules(graph, file);

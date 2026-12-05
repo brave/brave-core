@@ -207,7 +207,12 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::TsImports
             | Kind::TsCall
             | Kind::Json5Entry
-            | Kind::Json5List => {
+            | Kind::Json5List
+            | Kind::JavaImports
+            | Kind::JavaType
+            | Kind::JavaMethod
+            | Kind::JavaConstructor
+            | Kind::JavaField => {
                 unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
             }
         };

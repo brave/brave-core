@@ -717,6 +717,212 @@ fn json5_members(builder: &mut GlobalsBuilder) {
     }
 }
 
+const MODIFIERS: &[&str] = &[
+    "abstract",
+    "static",
+    "final",
+    "transient",
+    "volatile",
+    "synchronized",
+    "native",
+    "strictfp",
+    "default",
+    "sealed",
+    "non-sealed",
+];
+
+/// The actions the modifier arguments of a Java scope ask for.
+fn modifier_actions<'v>(
+    what: &str,
+    visibility: Option<&str>,
+    add: Option<Value<'v>>,
+    drop: Option<Value<'v>>,
+) -> Result<Vec<Action>> {
+    let mut actions = Vec::new();
+    if let Some(visibility) = visibility {
+        if !matches!(visibility, "public" | "protected" | "private" | "package") {
+            bail!("{what}: `visibility` is \"public\", \"protected\", \"private\" or \"package\"");
+        }
+        actions.push(Action::SetVisibility(visibility.to_owned()));
+    }
+    for (field, values) in [("add_modifiers", add), ("drop_modifiers", drop)] {
+        let values = strings(what, field, values)?;
+        if let Some(unknown) = values.iter().find(|m| !MODIFIERS.contains(&m.as_str())) {
+            bail!("{what}: `{unknown}` is not a modifier; access is set with `visibility`");
+        }
+        if values.is_empty() {
+            continue;
+        }
+        actions.push(match field {
+            "add_modifiers" => Action::AddModifiers(values),
+            _ => Action::DropModifiers(values),
+        });
+    }
+    Ok(actions)
+}
+
+/// The actions a Java method or constructor's body arguments ask for.
+fn body_actions(
+    what: &str,
+    prepend: Option<&str>,
+    return_if: Option<&str>,
+    return_value: Option<&str>,
+    append: Option<&str>,
+) -> Result<Vec<Action>> {
+    let mut actions = Vec::new();
+    match (prepend, return_if, return_value) {
+        (Some(_), Some(_), _) => bail!("{what}: give `prepend` or `return_if`, not both"),
+        (_, None, Some(_)) => bail!("{what}: `return_value` needs `return_if`"),
+        (Some(code), None, None) => actions.push(Action::Prepend(code.to_owned())),
+        (None, Some(condition), value) => actions.push(Action::Prepend(match value {
+            Some(value) => format!("if ({condition}) return {value};"),
+            None => format!("if ({condition}) return;"),
+        })),
+        (None, None, None) => {}
+    }
+    if let Some(code) = append {
+        actions.push(Action::Append(vec![code.to_owned()]));
+    }
+    Ok(actions)
+}
+
+/// Qualifies a Java method or constructor scope by its parameter types.
+fn qualify_by_params(eval: &Evaluator, mut node: Node, params: Option<Value>) -> Result<Node> {
+    if let Some(params) = params {
+        let types = UnpackListOrTuple::<&str>::unpack_value(params)
+            .ok()
+            .flatten()
+            .ok_or_else(|| anyhow!("`params` lists the parameter types"))?;
+        node.decl.qualifier = Some(types.items.join(", "));
+        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+    }
+    Ok(node)
+}
+
+#[starlark_module]
+fn java_members(builder: &mut GlobalsBuilder) {
+    /// The file's imports. `add` imports each name, e.g.
+    /// `"org.chromium.Foo"` or `"static org.chromium.Foo.bar"`, where
+    /// google-java-format orders it; `remove` removes imports.
+    fn imports<'v>(
+        #[starlark(require = named)] add: Option<Value<'v>>,
+        #[starlark(require = named)] remove: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        let add = strings("java.imports", "add", add)?;
+        if !add.is_empty() {
+            actions.push(Action::AddImports(add));
+        }
+        let remove = strings("java.imports", "remove", remove)?;
+        if !remove.is_empty() {
+            actions.push(Action::RemoveImports(remove));
+        }
+        if actions.is_empty() {
+            bail!("java.imports: neither `add` nor `remove` given");
+        }
+        declare(eval, Kind::JavaImports, "", actions, &[])
+    }
+
+    /// A class, interface, enum, record or annotation type, nested in the
+    /// type it is declared in. `prepend` and `append` add members at the
+    /// start and end of its body.
+    #[allow(clippy::too_many_arguments)]
+    fn r#type<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] extends: Option<&str>,
+        #[starlark(require = named)] add_implements: Option<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = modifier_actions("java.type", visibility, add_modifiers, drop_modifiers)?;
+        if let Some(base) = extends {
+            actions.push(Action::SetExtends(base.to_owned()));
+        }
+        let interfaces = strings("java.type", "add_implements", add_implements)?;
+        if !interfaces.is_empty() {
+            actions.push(Action::AddImplements(interfaces));
+        }
+        if let Some(code) = prepend {
+            actions.push(Action::Prepend(code.to_owned()));
+        }
+        if let Some(code) = append {
+            actions.push(Action::Append(vec![code.to_owned()]));
+        }
+        declare(eval, Kind::JavaType, name, actions, &children.items)
+    }
+
+    /// A method of the enclosing type; `params` lists its parameter types,
+    /// as written, to tell overloads apart. `prepend` and `return_if` insert
+    /// code at the start of its body, `append` at its end.
+    #[allow(clippy::too_many_arguments)]
+    fn method<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] params: Option<Value<'v>>,
+        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] return_if: Option<&str>,
+        #[starlark(require = named)] return_value: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions =
+            modifier_actions("java.method", visibility, add_modifiers, drop_modifiers)?;
+        actions.extend(body_actions("java.method", prepend, return_if, return_value, append)?);
+        let node = declare(eval, Kind::JavaMethod, name, actions, &children.items)?;
+        qualify_by_params(eval, node, params)
+    }
+
+    /// A constructor of the enclosing type; `params` as for `java.method`.
+    /// `prepend` and `return_if` insert code after any `super(...)` or
+    /// `this(...)` call opening it.
+    #[allow(clippy::too_many_arguments)]
+    fn constructor<'v>(
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] params: Option<Value<'v>>,
+        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] return_if: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions =
+            modifier_actions("java.constructor", visibility, add_modifiers, drop_modifiers)?;
+        actions.extend(body_actions("java.constructor", prepend, return_if, None, append)?);
+        let node = declare(eval, Kind::JavaConstructor, "", actions, &children.items)?;
+        qualify_by_params(eval, node, params)
+    }
+
+    /// A field of the enclosing type. `set_value` sets the value it is
+    /// initialised with.
+    fn field<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
+        #[starlark(require = named)] set_value: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions =
+            modifier_actions("java.field", visibility, add_modifiers, drop_modifiers)?;
+        if let Some(value) = set_value {
+            actions.push(Action::SetValue(value.to_owned()));
+        }
+        declare(eval, Kind::JavaField, name, actions, &children.items)
+    }
+}
+
 fn globals() -> Globals {
     GlobalsBuilder::standard()
         .with_namespace("cxx", cxx_members)
@@ -725,6 +931,7 @@ fn globals() -> Globals {
         .with_namespace("py", py_members)
         .with_namespace("ts", ts_members)
         .with_namespace("json5", json5_members)
+        .with_namespace("java", java_members)
         .build()
 }
 

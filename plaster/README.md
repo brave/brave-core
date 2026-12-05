@@ -130,6 +130,7 @@ can already be edited with regexes.
 | `py` | Python rules, bindings and edits | `graph`, `ast_grep` |
 | `ts` | TypeScript rules, bindings and edits | `graph`, `ast_grep` |
 | `json5` | JSON5 rules, bindings and edits, with the JavaScript grammar | `graph`, `edit`, `ast_grep` |
+| `java` | Java rules, bindings and edits | `graph`, `edit`, `ast_grep` |
 | `blank` | the macro-blanked copy C++ scopes are matched against | – |
 | `sequence` | values placed in turn, recorded against upstream | `graph` |
 | `convert` | YAML plasters to `.star` | – |
@@ -157,5 +158,6 @@ PLASTER_REGEN=1 cargo test --test golden  # rewrite the goldens
 ```
 
 `tests/tree.rs` checks the real tree: applying `testdata/rewrite/`
-reproduces the committed patches. It holds plasters converted by hand, whose
-YAML substitutions depend on each other's output.
+reproduces the committed patches, reporting every file that differs. It
+holds plasters converted by hand: those whose YAML substitutions depend on
+each other's output, and Java plasters, whose YAML is all regexes.

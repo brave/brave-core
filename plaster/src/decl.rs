@@ -35,6 +35,16 @@ pub enum Kind {
     Json5Entry,
     /// A list a JSON5 file's top-level object holds, by its key.
     Json5List,
+    /// A Java file's imports.
+    JavaImports,
+    /// A Java class, interface, enum, record or annotation type.
+    JavaType,
+    /// A Java method, qualified by its parameter types.
+    JavaMethod,
+    /// A Java constructor, qualified by its parameter types.
+    JavaConstructor,
+    /// A Java field.
+    JavaField,
     /// A GN target, by the name it is declared with.
     GnTarget,
     /// A GN `template()`, by name.
@@ -62,6 +72,7 @@ pub fn language_of(file: &str) -> Option<&'static str> {
         "py" => Some("python"),
         "ts" => Some("typescript"),
         "json5" => Some("json5"),
+        "java" => Some("java"),
         _ => None,
     }
 }
@@ -89,6 +100,11 @@ impl Kind {
             Kind::PyOverride => Some("python"),
             Kind::TsImports | Kind::TsCall => Some("typescript"),
             Kind::Json5Entry | Kind::Json5List => Some("json5"),
+            Kind::JavaImports
+            | Kind::JavaType
+            | Kind::JavaMethod
+            | Kind::JavaConstructor
+            | Kind::JavaField => Some("java"),
             Kind::Regex => None,
         }
     }
@@ -114,6 +130,11 @@ impl Kind {
             Kind::TsCall => "ts.call",
             Kind::Json5Entry => "json5.entry",
             Kind::Json5List => "json5.list",
+            Kind::JavaImports => "java.imports",
+            Kind::JavaType => "java.type",
+            Kind::JavaMethod => "java.method",
+            Kind::JavaConstructor => "java.constructor",
+            Kind::JavaField => "java.field",
             Kind::GnTarget => "gn.target",
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
@@ -240,6 +261,21 @@ pub enum Action {
     PrependElements(Vec<String>),
     /// Inserts elements at the end of a list, in order.
     AppendElements(Vec<String>),
+    /// Removes imports, by the name each imports.
+    RemoveImports(Vec<String>),
+    /// Sets a Java declaration's access: `public`, `protected`, `private`,
+    /// or `package` for none.
+    SetVisibility(String),
+    /// Adds modifiers, e.g. `abstract`, where Java orders them.
+    AddModifiers(Vec<String>),
+    /// Drops modifiers, e.g. `final`.
+    DropModifiers(Vec<String>),
+    /// Sets the class a Java class extends.
+    SetExtends(String),
+    /// Adds interfaces a Java class implements.
+    AddImplements(Vec<String>),
+    /// Sets the value a field is initialised with.
+    SetValue(String),
     /// Sets a field an object has to a JSON5 value, as written.
     SetField {
         name: String,

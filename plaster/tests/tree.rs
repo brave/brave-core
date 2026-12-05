@@ -17,14 +17,26 @@ fn reproduces_the_committed_patches() {
     }
     let graph = plaster::build_graph(&plaster::crate_dir().join("testdata/rewrite")).unwrap();
     let ast_grep = plaster::vendored_ast_grep();
+    let mut failures = Vec::new();
     for file in graph.files() {
         let upstream = patch::read_upstream(&chromium_src, file).unwrap();
-        let edited = plaster::apply(&ast_grep, &graph, file, &upstream.text).unwrap();
-        let produced = patch::diff(file, &upstream, &edited, &plaster::gitattributes()).unwrap();
+        let produced = plaster::apply(&ast_grep, &graph, file, &upstream.text)
+            .and_then(|edited| patch::diff(file, &upstream, &edited, &plaster::gitattributes()));
         let committed = std::fs::read_to_string(
             chromium_src.join("brave/patches").join(format!("{}.patch", file.replace('/', "-"))),
         )
         .unwrap();
-        assert_eq!(produced, committed, "{file}");
+        match produced {
+            Ok(produced) if produced == committed => {}
+            Ok(produced) => {
+                let diff = similar::TextDiff::from_lines(&committed, &produced)
+                    .unified_diff()
+                    .header("committed", "produced")
+                    .to_string();
+                failures.push(format!("{file} differs\n{diff}"));
+            }
+            Err(error) => failures.push(format!("{file} failed: {error:#}")),
+        }
     }
+    assert!(failures.is_empty(), "\n{}", failures.join("\n"));
 }

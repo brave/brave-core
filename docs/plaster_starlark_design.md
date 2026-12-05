@@ -825,7 +825,7 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | Scope | Matches | Disambiguation |
 |---|---|---|
 | `java.imports()` | the import block | – |
-| `java.type(name)` | class, interface, record or enum | nested `"Outer.Inner"` |
+| `java.type(name)` | class, interface, record, enum or annotation type | nested in the scope of its enclosing type |
 | `java.method(name)` | a method | `params = ["Context"]` for overloads |
 | `java.constructor()` | a constructor | `params =` |
 | `java.field(name)` | a field | – |
@@ -846,8 +846,9 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `extends = name` / `add_implements = name` | type | 2 |
 | `replace_construction(old, new, import = True)` | any scope | 24 (`new X(` → `new BraveX(`) |
 | `add_entries = [...]` | intdef (renumbers `NUM_ENTRIES`, updates both lists) | 8 |
-| `add_import` / `remove_import` | imports | 13 |
-| `return_if`, `prepend`, `append` | method, constructor | 20 |
+| `add` / `remove` | imports: each where google-java-format's AOSP order puts it, joining its group or as a new one | 13 |
+| `return_if`, `prepend`, `append` | method, constructor (after its `super(...)` or `this(...)`); `prepend`, `append` members of a type | 20 |
+| `set_value = expr` | field | 2 |
 | `rename_to_impl(wrapper = ...)` | method | 3 (each re-emits the signature twice) |
 | `add_annotation = "@Nullable"` / `remove_annotation` | declarations | – |
 | `append_element` | initialiser, `List.of` call | 3 |
