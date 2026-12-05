@@ -58,7 +58,7 @@ suite('BraveAppearanceTabsFullscreen', () => {
         await sendWithPromise<boolean>('getIsVerticalTabsToggleEnabled'))
     await microtasksFinished()
 
-    const toggle = tabs.shadowRoot!.querySelector<SettingsToggleButtonElement>(
+    const toggle = tabs.shadowRoot.querySelector<SettingsToggleButtonElement>(
         'settings-toggle-button.first')
     assertTrue(!!toggle)
     assertFalse(toggle.checked)
