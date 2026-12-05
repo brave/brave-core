@@ -52,12 +52,15 @@ export function getLocaleNames(locales: string[], uiLocale?: string) {
   )
 }
 
-// Selects the locale of the next dictation session.
+// Selects the locale of the next dictation session. When another speech model
+// serves more locales, the last item opens the setting of the model.
 export default function DictationLocaleMenu(props: {
   locales: string[]
   selectedLocale: string
+  canDownloadMoreLocales: boolean
   isDisabled: boolean
   onSelect: (locale: string) => void
+  onOpenSettings: () => void
 }) {
   // The composer renders again on each keystroke, so the names are made only
   // when the locales change.
@@ -114,6 +117,17 @@ export default function DictationLocaleMenu(props: {
           </leo-menu-item>
         )
       })}
+      {props.canDownloadMoreLocales && (
+        <leo-menu-item
+          onClick={props.onOpenSettings}
+          data-testid='dictation-more-languages-item'
+        >
+          <div className={styles.item}>
+            <span>{getLocale(S.AI_CHAT_DICTATION_MORE_LANGUAGES_LABEL)}</span>
+            <Icon name='launch' />
+          </div>
+        </leo-menu-item>
+      )}
     </ButtonMenu>
   )
 }
