@@ -1,0 +1,47 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+   This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file,
+   You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #include=settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+.dialog-title
+{
+  display: block;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.dialog-subtitle
+{
+  display: block;
+  font-size: 90%;
+  line-height: 1.4;
+  margin-top: 10px;
+}
+
+.button-group > *
+{
+  margin-inline-end: 8px;
+}
+
+.button-group:last-child
+{
+  margin-inline-end: 0;
+}
+
+.delete-account-error
+{
+  color: red;
+}
+
+.delete-account-in-progress
+{
+  color: gray;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
