@@ -353,7 +353,11 @@ if (enable_traffic_control) {
 }
 
 if (enable_speedreader) {
-  brave_settings_web_component_files += [ "brave_content_page/speedreader.ts" ]
+  brave_settings_ts_files += [
+    "brave_content_page/speedreader.html.ts",
+    "brave_content_page/speedreader.ts",
+  ]
+  brave_settings_local_css_files += [ "brave_content_page/speedreader.css" ]
 }
 
 if (enable_email_aliases) {
