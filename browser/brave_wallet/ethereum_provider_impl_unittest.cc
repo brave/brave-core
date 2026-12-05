@@ -560,19 +560,23 @@ class EthereumProviderImplUnitTest : public testing::Test {
                         error_message_out);
   }
 
+  // `statement_block` is everything between the address line and "URI: ";
+  // "\n\n" means no statement.
   std::string GetSIWEMessage(const std::string& domain,
                              const std::string& account,
                              const std::string& uri,
-                             const std::string& network) {
+                             const std::string& network,
+                             std::string_view statement_block = "\n\n") {
     return absl::StrFormat(
         "%s wants you to sign in with your Ethereum account:\n"
-        "%s\n\n\n"
+        "%s\n"
+        "%s"
         "URI: %s\n"
         "Version: 1\n"
         "Chain ID: %s\n"
         "Nonce: 32891756\n"
         "Issued At: 2021-09-30T16:25:24Z)",
-        domain, account, uri, network);
+        domain, account, statement_block, uri, network);
   }
 
   void SignMessageHardware(
@@ -1794,6 +1798,7 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
     std::optional<std::string> chain_id;
     mojom::ProviderError provider_err;
     std::string provider_err_msg;
+    std::string statement_block = "\n\n";
   } cases[]{
       {"https://brave.com", account_0->address, "https://brave.com/login",
        "5566", mojom::SignMessageErrorType::kChainIdMismatched,
@@ -1842,11 +1847,23 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
        std::nullopt, mojom::ProviderError::kInternalError,
        l10n_util::GetStringFUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_DOMAIN_MISMATCH,
                                  u"https://example.com")},
+      // An empty statement line parses, so the domain still has to be checked
+      // rather than the message being written off as malformed SIWE.
+      {"https://example.com", account_0->address, "https://brave.com/login",
+       "1", mojom::SignMessageErrorType::kDomainMismatched,
+       l10n_util::GetStringFUTF8(
+           IDS_BRAVE_WALLET_SIGN_MESSAGE_MISMATCH_ERR,
+           l10n_util::GetStringUTF16(IDS_BRAVE_WALLET_DOMAIN),
+           u"https://example.com"),
+       std::nullopt, mojom::ProviderError::kInternalError,
+       l10n_util::GetStringFUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_DOMAIN_MISMATCH,
+                                 u"https://example.com"),
+       "\n\n\n"},
   };
   for (const auto& invalid_case : cases) {
-    const std::string& siwe_message =
-        GetSIWEMessage(invalid_case.domain, invalid_case.address,
-                       invalid_case.uri, invalid_case.network);
+    const std::string& siwe_message = GetSIWEMessage(
+        invalid_case.domain, invalid_case.address, invalid_case.uri,
+        invalid_case.network, invalid_case.statement_block);
     SCOPED_TRACE(siwe_message);
     SignMessage(true, account_0->address, ToHex(siwe_message), &signature,
                 &error, &error_message);
@@ -1904,8 +1921,8 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumMalformedIsRejected) {
       // Non-ASCII statement.
       make_siwe_message("\nSign in to app.example \xe2\x80\x94 caf\xc3\xa9\n\n",
                         "1", ""),
-      // Extra blank line before URI:.
-      make_siwe_message("\n\n\n", "1", ""),
+      // Two blank lines before URI:, one more than an empty statement allows.
+      make_siwe_message("\n\n\n\n", "1", ""),
       // Resources entry missing the "- " prefix.
       make_siwe_message("\n\n", "1", "\nResources:\nhttps://a.com"),
       // Trailing bare "-" after a Resources entry.
