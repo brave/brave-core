@@ -36,6 +36,10 @@ export interface BraveTorBrowserProxy {
 }
 
 export class BraveTorBrowserProxyImpl implements BraveTorBrowserProxy {
+  static setInstance(obj: BraveTorBrowserProxy) {
+    instance = obj
+  }
+
   static getInstance() {
     return instance || (instance = new BraveTorBrowserProxyImpl());
   }

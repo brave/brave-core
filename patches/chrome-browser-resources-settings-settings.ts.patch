@@ -1,11 +1,12 @@
 diff --git a/chrome/browser/resources/settings/settings.ts b/chrome/browser/resources/settings/settings.ts
-index 82c0cef5af0d1d6c3cac2ffc8b6a9d8f32dccd7d..19ec923d1fdc8e0629659b16c0afcf6564b16f22 100644
+index 4efb43a5ac36327f9cd183b4d9c356b3887d0daa..7994a34c5de1c3265aa74b940721c9fb086d3ec4 100644
 --- a/chrome/browser/resources/settings/settings.ts
 +++ b/chrome/browser/resources/settings/settings.ts
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,8 @@
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
++export * from './br/exports.js';
 +import './br/index.js';
  import './settings_ui/settings_ui.js';
  

@@ -22,6 +22,13 @@ export class SettingsPinShortcutPageBrowserProxyImpl {
     chrome.send('pinShortcut');
   }
 
+  static setInstance(obj: SettingsPinShortcutPageBrowserProxy) {
+
+    instance = obj
+
+  }
+
+
   static getInstance(): SettingsPinShortcutPageBrowserProxy {
     return instance || (instance = new SettingsPinShortcutPageBrowserProxyImpl())
   }

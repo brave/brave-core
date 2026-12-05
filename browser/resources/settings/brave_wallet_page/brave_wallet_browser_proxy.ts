@@ -168,6 +168,13 @@ export class BraveWalletBrowserProxyImpl implements BraveWalletBrowserProxy {
     return sendWithPromise<boolean>('setWalletInPrivateWindowsEnabled', value)
   }
 
+  static setInstance(obj: BraveWalletBrowserProxy) {
+
+    instance = obj
+
+  }
+
+
   static getInstance() {
     return instance || (instance = new BraveWalletBrowserProxyImpl())
   }
