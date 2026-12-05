@@ -6,6 +6,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/files/file_path.h"
 #include "base/path_service.h"
@@ -20,6 +21,7 @@
 #include "brave/components/ai_chat/core/browser/associated_content_manager.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
+#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -163,12 +165,18 @@ class WebMcpBrowserTest : public InProcessBrowserTest {
 
   // Drives an empty new-generation-loop on the manager so it re-fetches the
   // current set of tools, then returns them.
+  // The page_screenshot tool is left out: the manager offers it for any page
+  // with text, whether or not the page registers tools.
   std::vector<base::WeakPtr<Tool>> RefreshAndGetTools(
       AssociatedContentManager* manager) {
     base::test::TestFuture<void> done;
     manager->UpdateToolsForNewGenerationLoop(done.GetCallback());
     EXPECT_TRUE(done.Wait());
-    return manager->GetTools();
+    std::vector<base::WeakPtr<Tool>> tools = manager->GetTools();
+    std::erase_if(tools, [](const base::WeakPtr<Tool>& tool) {
+      return tool && tool->Name() == mojom::kPageScreenshotToolName;
+    });
+    return tools;
   }
 
   net::EmbeddedTestServer* https_server() { return &https_server_; }

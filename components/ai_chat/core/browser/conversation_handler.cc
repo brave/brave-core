@@ -29,6 +29,7 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
+#include "base/functional/callback_helpers.h"
 #include "base/logging.h"
 #include "base/memory/weak_ptr.h"
 #include "base/notreached.h"
@@ -2362,6 +2363,42 @@ bool ConversationHandler::HasScreenshotsOfContent(
              });
 }
 
+bool ConversationHandler::HasScreenshotsOfPage(
+    const std::string& content_uuid) {
+  if (associated_content_manager_->HasAutoScreenshots(content_uuid)) {
+    return true;
+  }
+  if (!HasScreenshotsOfContent(content_uuid)) {
+    return false;
+  }
+  // The entry has screenshots. Automatic ones are of the page they were taken
+  // of, and are recorded for it. Otherwise they're ones the user took, which
+  // are of every page attached at the time.
+  const std::optional<std::string> turn_uuid =
+      associated_content_manager_->GetContentTurnUuid(content_uuid);
+  return std::ranges::none_of(
+      associated_content_manager_->GetAssociatedContent(),
+      [&](const mojom::AssociatedContentPtr& content) {
+        return content->conversation_turn_uuid == turn_uuid &&
+               associated_content_manager_->HasAutoScreenshots(content->uuid);
+      });
+}
+
+size_t ConversationHandler::GetImageCountForRequest() {
+  const EngineConsumer::ConversationHistoryView history =
+      MaybeCheckValidThread(thread_uuid_in_progress_)
+          ? BuildConversationHistoryViewForRequest(thread_uuid_in_progress_)
+          : EngineConsumer::ToHistoryView(chat_history_);
+  size_t image_count = 0;
+  for (const mojom::ConversationTurn* turn : history) {
+    if (turn->uploaded_files) {
+      image_count += static_cast<size_t>(
+          std::ranges::count_if(*turn->uploaded_files, &IsImageOrScreenshot));
+    }
+  }
+  return image_count;
+}
+
 void ConversationHandler::OnEngineCompletionDataReceived(
     const std::optional<std::string>& thread_uuid,
     EngineConsumer::GenerationResultData result) {
@@ -3411,17 +3448,22 @@ void ConversationHandler::OnAutoScreenshotsTaken(
     total_screenshots += screenshots.size();
   }
 
+  // Images already in the conversation, e.g. ones the user uploaded, use up
+  // part of the MAX_IMAGES limit.
+  const size_t image_budget =
+      mojom::MAX_IMAGES -
+      std::min<size_t>(GetImageCountForRequest(), mojom::MAX_IMAGES);
+
   // Apply MAX_IMAGES limit for automatic screenshots
-  if (total_screenshots > mojom::MAX_IMAGES) {
-    size_t discarded_count = total_screenshots - mojom::MAX_IMAGES;
+  if (total_screenshots > image_budget) {
+    size_t discarded_count = total_screenshots - image_budget;
 
     // Calculate visual content percentage
     calculated_visual_percentage = base::checked_cast<uint32_t>(
-        base::checked_cast<float>(mojom::MAX_IMAGES) * 100.0f /
-        total_screenshots);
+        base::checked_cast<float>(image_budget) * 100.0f / total_screenshots);
 
-    // Truncate to MAX_IMAGES limit, keeping the first pages' screenshots.
-    size_t remaining = mojom::MAX_IMAGES;
+    // Truncate to the remaining budget, keeping the first pages' screenshots.
+    size_t remaining = image_budget;
     for (auto& [_content_uuid, screenshots] : content_screenshots) {
       screenshots.resize(std::min(screenshots.size(), remaining));
       remaining -= screenshots.size();
@@ -3430,7 +3472,7 @@ void ConversationHandler::OnAutoScreenshotsTaken(
                   [](const auto& entry) { return entry.second.empty(); });
 
     DVLOG(1) << "Image truncation details - Total captured: "
-             << total_screenshots << ", Sent to model: " << mojom::MAX_IMAGES
+             << total_screenshots << ", Sent to model: " << image_budget
              << ", Discarded: " << discarded_count;
   }
 
@@ -3471,6 +3513,85 @@ void ConversationHandler::OnAutoScreenshotsTaken(
 
   // Continue with the original callback
   std::move(callback).Run();
+}
+
+void ConversationHandler::TakeScreenshotsForTool(
+    base::OnceCallback<void(ToolScreenshotsResult)> callback) {
+  std::vector<std::string> content_uuids =
+      associated_content_manager_->GetScreenshottablePageUuids();
+  std::erase_if(content_uuids, [this](const std::string& content_uuid) {
+    return HasScreenshotsOfPage(content_uuid);
+  });
+  if (content_uuids.empty()) {
+    std::move(callback).Run(ToolScreenshotsResult::kAlreadyAdded);
+    return;
+  }
+  if (GetImageCountForRequest() + kImagesKeptForUser >= mojom::MAX_IMAGES) {
+    std::move(callback).Run(ToolScreenshotsResult::kImageLimitReached);
+    return;
+  }
+  associated_content_manager_->GetScreenshotsOfContent(
+      content_uuids,
+      base::BindOnce(&ConversationHandler::OnToolScreenshotsTaken,
+                     weak_ptr_factory_.GetWeakPtr(), content_uuids,
+                     std::move(callback)));
+}
+
+void ConversationHandler::OnToolScreenshotsTaken(
+    std::vector<std::string> content_uuids,
+    base::OnceCallback<void(ToolScreenshotsResult)> callback,
+    AssociatedContentManager::ContentScreenshots content_screenshots) {
+  // Keep the first screenshots of each page, so one long page can't use the
+  // conversation's whole image budget and leave none for the user. The budget
+  // is shared out a screenshot per page at a time, so each page gets its
+  // first before any gets a second.
+  const size_t max_images = mojom::MAX_IMAGES;
+  const size_t used_images =
+      std::min(max_images, GetImageCountForRequest() + kImagesKeptForUser);
+  size_t remaining =
+      std::min(kMaxToolScreenshotsPerCall, max_images - used_images);
+  std::vector<size_t> kept(content_screenshots.size(), 0);
+  for (bool any_kept = true; remaining > 0 && any_kept;) {
+    any_kept = false;
+    for (size_t i = 0; i < content_screenshots.size() && remaining > 0; ++i) {
+      if (kept[i] < content_screenshots[i].second.size()) {
+        ++kept[i];
+        --remaining;
+        any_kept = true;
+      }
+    }
+  }
+  bool part_left_out = false;
+  bool page_left_out = false;
+  for (size_t i = 0; i < content_screenshots.size(); ++i) {
+    auto& screenshots = content_screenshots[i].second;
+    if (kept[i] == 0) {
+      page_left_out = true;
+    } else if (kept[i] < screenshots.size()) {
+      part_left_out = true;
+    }
+    screenshots.resize(kept[i]);
+  }
+  std::erase_if(content_screenshots,
+                [](const auto& entry) { return entry.second.empty(); });
+
+  // Joined to the human entries the same way as automatic screenshots, so
+  // they're recorded as taken.
+  OnAutoScreenshotsTaken(base::DoNothing(), std::move(content_screenshots));
+  const bool added = std::ranges::any_of(
+      content_uuids, [this](const std::string& content_uuid) {
+        return associated_content_manager_->HasAutoScreenshots(content_uuid);
+      });
+  if (!added) {
+    std::move(callback).Run(ToolScreenshotsResult::kNone);
+    return;
+  }
+  if (page_left_out) {
+    std::move(callback).Run(ToolScreenshotsResult::kAddedSomePages);
+    return;
+  }
+  std::move(callback).Run(part_left_out ? ToolScreenshotsResult::kAddedSome
+                                        : ToolScreenshotsResult::kAdded);
 }
 
 }  // namespace ai_chat
