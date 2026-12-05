@@ -35,12 +35,13 @@ brave_settings_preprocessor_defines = [
 
 brave_settings_web_component_files = [
   "default_brave_shields_page/brave_adblock_subpage.ts",
-  "default_brave_shields_page/components/brave_adblock_scriptlet_editor.ts",
   "default_brave_shields_page/default_brave_shields_page.ts",
   "default_brave_shields_page/shields_page_index.ts",
 ]
 
 brave_settings_ts_files = [
+  "default_brave_shields_page/components/brave_adblock_scriptlet_editor.html.ts",
+  "default_brave_shields_page/components/brave_adblock_scriptlet_editor.ts",
   "default_brave_shields_page/components/brave_adblock_scriptlet_list.html.ts",
   "default_brave_shields_page/components/brave_adblock_scriptlet_list.ts",
   "default_brave_shields_page/components/brave_adblock_editor.html.ts",
@@ -168,6 +169,7 @@ brave_settings_ts_files = [
 ]
 
 brave_settings_local_css_files = [
+  "default_brave_shields_page/components/brave_adblock_scriptlet_editor.css",
   "default_brave_shields_page/components/brave_adblock_scriptlet_list.css",
   "default_brave_shields_page/components/brave_adblock_editor.css",
   "default_brave_shields_page/components/brave_adblock_subscribe_dropdown.css",
