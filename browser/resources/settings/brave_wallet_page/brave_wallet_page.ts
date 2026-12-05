@@ -8,14 +8,14 @@ import './wallet_networks_subpage.js'
 import type {CrInputElement} from 'chrome://resources/cr_elements/cr_input/cr_input.js'
 
 import {PrefService} from '/shared/settings/prefs2/pref_service.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
 import type {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js'
-import {RouteObserverMixin} from '../route_observer_mixin.js'
 import {Router} from '../router.js'
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js'
+import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js'
 
 import {
   BraveWalletBrowserProxy,
@@ -30,9 +30,10 @@ import type {
 
 import {assert} from 'chrome://resources/js/assert.js'
 
-import {getTemplate} from './brave_wallet_page.html.js'
+import {getCss} from './brave_wallet_page.css.js'
+import {getHtml} from './brave_wallet_page.html.js'
 
-interface SettingsBraveWalletPage {
+export interface SettingsBraveWalletPageElement {
   $: {
     walletAutoLockMinutes: CrInputElement
   }
@@ -43,93 +44,54 @@ interface CurrencyType {
   value: string,
 }
 
-const SettingsBraveWalletPageBase =
-  WebUiListenerMixin(I18nMixin(RouteObserverMixin(SettingsViewMixin(PolymerElement))))
+const SettingsBraveWalletPageElementBase =
+  WebUiListenerMixinLit(I18nMixinLit(SettingsViewMixinLit(CrLitElement)))
 
-class SettingsBraveWalletPage extends SettingsBraveWalletPageBase {
+export class SettingsBraveWalletPageElement extends
+    SettingsBraveWalletPageElementBase {
   static get is() {
     return 'settings-brave-wallet-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      ethereum_provider_options_: {
-        type: Array,
-        value() {
-          return []
-        }
-      },
-
-      solana_provider_options_: {
-        type: Array,
-        value() {
-          return []
-        }
-      },
-
-      cardano_provider_options_: {
-        type: Array,
-        value() {
-          return []
-        }
-      },
-
-      transaction_simulation_opt_in_options_: {
-        type: Array,
-        value() {
-          return []
-        }
-      },
-
-      currency_list_: {
-        type: Array,
-        value() {
-          return []
-        }
-      },
-
-      isCardanoDAppSupportEnabled_: {
-        type: Boolean
-      },
-
-      isTransactionSimulationsFeatureEnabled: {
-        type: Boolean,
-        value: false,
-      },
-
-      isPrivateWindowsEnabled_: Boolean,
-
-      showRestartToast_: {
-        type: Boolean,
-        value: false,
-      },
-
-      isZCashShieldedTxEnabled_: {
-        type: Boolean
-      },
+      ethereum_provider_options_: {type: Array},
+      solana_provider_options_: {type: Array},
+      cardano_provider_options_: {type: Array},
+      transaction_simulation_opt_in_options_: {type: Array},
+      currency_list_: {type: Array},
+      isCardanoDAppSupportEnabled_: {type: Boolean},
+      isTransactionSimulationsFeatureEnabled: {type: Boolean},
+      isPrivateWindowsEnabled_: {type: Boolean},
+      showRestartToast_: {type: Boolean},
+      isZCashShieldedTxEnabled_: {type: Boolean},
     }
   }
 
-  private declare ethereum_provider_options_: Option[]
-  private declare solana_provider_options_: SolanaProvider[]
-  private declare cardano_provider_options_: CardanoProvider[]
-  private declare transaction_simulation_opt_in_options_: Option[]
-  private declare currency_list_: CurrencyType[]
-  private declare isTransactionSimulationsFeatureEnabled: boolean
-  private declare isPrivateWindowsEnabled_: boolean
-  private declare showRestartToast_: boolean
-  private declare isZCashShieldedTxEnabled_: boolean
-  private declare isCardanoDAppSupportEnabled_: boolean
+  protected accessor ethereum_provider_options_: Option[] = []
+  protected accessor solana_provider_options_: SolanaProvider[] = []
+  protected accessor cardano_provider_options_: CardanoProvider[] = []
+  protected accessor transaction_simulation_opt_in_options_: Option[] = []
+  protected accessor currency_list_: CurrencyType[] = []
+  protected accessor isTransactionSimulationsFeatureEnabled: boolean = false
+  protected accessor isPrivateWindowsEnabled_: boolean = false
+  protected accessor showRestartToast_: boolean = false
+  protected accessor isZCashShieldedTxEnabled_: boolean = false
+  protected accessor isCardanoDAppSupportEnabled_: boolean = false
 
   private browserProxy_: BraveWalletBrowserProxy =
     BraveWalletBrowserProxyImpl.getInstance()
 
-  override ready() {
-    super.ready()
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
     this.browserProxy_.getWeb3ProviderList().then(list => {
       // TODO(petemill): provide wallets type
       this.ethereum_provider_options_ = JSON.parse(list)
@@ -217,13 +179,13 @@ class SettingsBraveWalletPage extends SettingsBraveWalletPageBase {
   override getAssociatedControlFor(childViewId: string): HTMLElement {
     switch (childViewId) {
       case 'networks':
-        return this.shadowRoot!.querySelector('#walletNetworksLinkRow')!;
+        return this.shadowRoot.querySelector('#walletNetworksLinkRow')!;
       default:
         throw new Error(`Unknown child view id: ${childViewId}`)
     }
   }
 
-  private onInputAutoLockMinutes_() {
+  protected onAutoLockMinutesInput_() {
     let value = Number(this.$.walletAutoLockMinutes.value)
     if (Number.isNaN(value) || value < 1 || value > 10080) {
       return
@@ -231,12 +193,12 @@ class SettingsBraveWalletPage extends SettingsBraveWalletPageBase {
     PrefService.getInstance().setPrefValue('brave.wallet.auto_lock_minutes', value)
   }
 
-  private onWalletNetworksEditorClick_() {
+  protected onWalletNetworksEditorClick_() {
     const router = Router.getInstance()
     router.navigateTo(router.getRoutes().BRAVE_WALLET_NETWORKS)
   }
 
-  private onResetWallet_() {
+  protected onResetWalletClick_() {
     const message = this.i18n('walletResetConfirmation')
     if (window.prompt(message) !== this.i18n('walletResetConfirmationPhrase')) {
       return
@@ -245,7 +207,7 @@ class SettingsBraveWalletPage extends SettingsBraveWalletPageBase {
     window.alert(this.i18n('walletResetConfirmed'))
   }
 
-  private onResetZCashSyncState_() {
+  protected onResetZCashSyncStateClick_() {
     const message = this.i18n('resetZCashSyncStateConfirmation')
     if (window.prompt(message) !== this.i18n('walletResetConfirmationPhrase')) {
       return
@@ -254,7 +216,7 @@ class SettingsBraveWalletPage extends SettingsBraveWalletPageBase {
     window.alert(this.i18n('resetZCashSyncStateConfirmed'))
   }
 
-  private onResetTransactionInfo_() {
+  protected onResetTransactionInfoClick_() {
     const message = this.i18n('walletResetTransactionInfoConfirmation')
     if (window.prompt(message) !== this.i18n('walletResetConfirmationPhrase')) {
       return
@@ -263,7 +225,7 @@ class SettingsBraveWalletPage extends SettingsBraveWalletPageBase {
     window.alert(this.i18n('walletResetTransactionInfoConfirmed'))
   }
 
-  private onPrivateWindowsEnabled_(e: Event) {
+  protected onPrivateWindowsSettingsBooleanControlChange_(e: Event) {
     // Reflect the switch in the UI, but don't update the pref until restart.
     this.isPrivateWindowsEnabled_ =
       (e.target as SettingsToggleButtonElement).checked
@@ -282,7 +244,7 @@ class SettingsBraveWalletPage extends SettingsBraveWalletPageBase {
     })
   }
 
-  private applyPrefChangesAndRestart(e: Event) {
+  protected onRestartClick_(e: Event) {
     this.browserProxy_.setWalletInPrivateWindowsEnabled(
       this.isPrivateWindowsEnabled_
     ).then(() => {
@@ -295,5 +257,11 @@ class SettingsBraveWalletPage extends SettingsBraveWalletPageBase {
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-wallet-page': SettingsBraveWalletPageElement;
+  }
+}
+
 customElements.define(
-  SettingsBraveWalletPage.is, SettingsBraveWalletPage)
+  SettingsBraveWalletPageElement.is, SettingsBraveWalletPageElement)
