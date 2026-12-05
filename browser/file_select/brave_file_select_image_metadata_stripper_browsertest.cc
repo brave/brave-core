@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -45,7 +46,6 @@
 #include "net/test/embedded_test_server/http_response.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/shell_dialogs/fake_select_file_dialog.h"
-#include "ui/shell_dialogs/select_file_dialog.h"
 
 namespace brave {
 
@@ -86,7 +86,7 @@ class FileSelectImageMetadataStripperBase : public InProcessBrowserTest {
   }
 
   void TearDownOnMainThread() override {
-    ui::SelectFileDialog::SetFactory(nullptr);
+    dialog_factory_.reset();
     InProcessBrowserTest::TearDownOnMainThread();
   }
 
@@ -106,11 +106,12 @@ class FileSelectImageMetadataStripperBase : public InProcessBrowserTest {
   }
 
   ui::FakeSelectFileDialog* OpenFilePicker(content::WebContents* web_contents) {
-    ui::FakeSelectFileDialog::Factory* factory =
-        ui::FakeSelectFileDialog::RegisterFactory();
+    // A fresh factory, so that GetLastDialog() is null until this picker opens.
+    ui::FakeSelectFileDialog::ScopedFactory& factory =
+        dialog_factory_.emplace();
     // FakeSelectFileDialog unconditionally runs this closure when the picker
     // opens, so it must be non-null
-    factory->SetOpenCallback(base::DoNothing());
+    factory.SetOpenCallback(base::DoNothing());
 
     // 1. Register listener for change event to drive WaitForFileChange()
     // 2. Click the file input. This should open the file picker dialog which we
@@ -132,8 +133,8 @@ class FileSelectImageMetadataStripperBase : public InProcessBrowserTest {
 
     // Waits for the dialog.
     EXPECT_TRUE(base::test::RunUntil(
-        [&]() { return factory->GetLastDialog() != nullptr; }));
-    return factory->GetLastDialog();
+        [&]() { return factory.GetLastDialog() != nullptr; }));
+    return factory.GetLastDialog();
   }
 
   int WaitForFileSelected(content::WebContents* web_contents) {
@@ -277,6 +278,7 @@ class FileSelectImageMetadataStripperBase : public InProcessBrowserTest {
   base::Lock lock_;
   std::string uploaded_body_ GUARDED_BY(lock_);
 
+  std::optional<ui::FakeSelectFileDialog::ScopedFactory> dialog_factory_;
   base::test::ScopedFeatureList feature_list_;
 };
 
