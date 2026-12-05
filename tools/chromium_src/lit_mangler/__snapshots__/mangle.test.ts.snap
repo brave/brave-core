@@ -1679,8 +1679,8 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +
 +      \${this.showBraveWalletViews_() &&
 +          this.shouldRenderView_(this.routes_.SITE_SETTINGS_ETHEREUM) ? html\`
-+        <site-settings-ethereum-page slot="view" id="ethereum" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_ETHEREUM.path}">
-+        </site-settings-ethereum-page>
++        <site-settings-ethereum slot="view" id="ethereum" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_ETHEREUM.path}">
++        </site-settings-ethereum>
 +      \` : ''}
 +
 +      \${this.showBraveWalletViews_() &&
