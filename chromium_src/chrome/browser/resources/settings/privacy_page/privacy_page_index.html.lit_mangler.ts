@@ -57,10 +57,10 @@ mangle(
       \` : ''}
 
       \${this.shouldRenderView_(this.routes_.SITE_SETTINGS_SHIELDS_STATUS) ? html\`
-        <site-settings-shields-page slot="view" id="braveShields"
+        <site-settings-shields slot="view" id="braveShields"
             data-parent-view-id="privacy"
             route-path="\${this.routes_.SITE_SETTINGS_SHIELDS_STATUS.path}">
-        </site-settings-shields-page>
+        </site-settings-shields>
       \` : ''}
 
       \${this.shouldRenderView_(this.routes_.SITE_SETTINGS_AUTOPLAY) ? html\`
