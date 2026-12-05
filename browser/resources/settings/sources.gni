@@ -233,9 +233,6 @@ if (enable_brave_wallet) {
 }
 
 if (enable_ai_chat) {
-  brave_settings_web_component_files += [
-    "brave_leo_assistant_page/model_config_subpage.ts",
-  ]
   brave_settings_ts_files += [
     "brave_leo_assistant_page/brave_leo_assistant_browser_proxy.ts",
     "brave_leo_assistant_page/brave_leo_assistant_page.html.ts",
@@ -248,6 +245,8 @@ if (enable_ai_chat) {
     "brave_leo_assistant_page/memory_section.ts",
     "brave_leo_assistant_page/model_config_ui.html.ts",
     "brave_leo_assistant_page/model_config_ui.ts",
+    "brave_leo_assistant_page/model_config_subpage.html.ts",
+    "brave_leo_assistant_page/model_config_subpage.ts",
     "brave_leo_assistant_page/model_icons.ts",
     "brave_leo_assistant_page/model_list_section.html.ts",
     "brave_leo_assistant_page/model_list_section.ts",
@@ -261,6 +260,7 @@ if (enable_ai_chat) {
     "brave_leo_assistant_page/brave_leo_assistant_page_index.css",
     "brave_leo_assistant_page/customization_subpage.css",
     "brave_leo_assistant_page/memory_section.css",
+    "brave_leo_assistant_page/model_config_subpage.css",
     "brave_leo_assistant_page/model_config_ui.css",
     "brave_leo_assistant_page/model_list_section.css",
     "brave_leo_assistant_page/model_selector.css",
