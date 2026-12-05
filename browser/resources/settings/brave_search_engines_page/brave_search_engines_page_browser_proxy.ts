@@ -18,6 +18,10 @@ export class BraveSearchEnginesPageBrowserProxyImpl implements BraveSearchEngine
   setDefaultPrivateSearchEngine(id: string) {
     chrome.send('setDefaultPrivateSearchEngine', [id])
   }
+  static setInstance(obj: BraveSearchEnginesPageBrowserProxy) {
+    instance = obj
+  }
+
   static getInstance() {
     return instance || (instance = new BraveSearchEnginesPageBrowserProxyImpl())
   }
