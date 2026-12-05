@@ -5,30 +5,26 @@
 
 import './brave_extensions_manifest_v2_subpage.js';
 
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from '../pref_service_observer_mixin.js';
-import {WebUiListenerMixin, WebUiListenerMixinInterface} from '../web_ui_listener_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import type {CrViewManagerElement} from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
+import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
 import {SettingsCheckboxElement} from '../controls/settings_checkbox.js';
 import {loadTimeData} from '../i18n_setup.js';
 import {Router} from '../router.js';
 
-import {SettingsViewMixin, SettingsViewMixinInterface} from '../settings_page/settings_view_mixin.js';
-import {SearchableViewContainerMixin, SearchableViewContainerMixinInterface} from '../settings_page/searchable_view_container_mixin.js';
+import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js';
 
 import {BraveDefaultExtensionsBrowserProxyImpl} from './brave_default_extensions_browser_proxy.js'
-import {getTemplate} from './brave_default_extensions_page.html.js'
+import {getCss} from './brave_default_extensions_page.css.js'
+import {getHtml} from './brave_default_extensions_page.html.js'
 
-const SettingBraveDefaultExtensionsPageElementBase =
-  SearchableViewContainerMixin(SettingsViewMixin(WebUiListenerMixin(PrefServiceObserverMixin(PolymerElement)))) as {
-  new (): PolymerElement & WebUiListenerMixinInterface & PrefServiceObserverMixinInterface & SearchableViewContainerMixinInterface & SettingsViewMixinInterface
-}
+const SettingsBraveDefaultExtensionsPageElementBase =
+  SettingsViewMixinLit(WebUiListenerMixinLit(PrefServiceObserverMixinLit(CrLitElement)))
 
-export interface SettingBraveDefaultExtensionsPageElement {
+export interface SettingsBraveDefaultExtensionsPageElement {
   $: {
     widevineEnabled: SettingsCheckboxElement,
-    viewManager: CrViewManagerElement,
   }
 }
 
@@ -36,33 +32,37 @@ export interface SettingBraveDefaultExtensionsPageElement {
  * 'settings-brave-default-extensions-page' is the settings page containing
  * brave's default extensions.
  */
-export class SettingBraveDefaultExtensionsPageElement extends SettingBraveDefaultExtensionsPageElementBase {
+export class SettingsBraveDefaultExtensionsPageElement extends SettingsBraveDefaultExtensionsPageElementBase {
   static get is() {
     return 'settings-brave-default-extensions-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      showRestartToast_: Boolean,
-      googleLoginPref_: Object,
-      mediaRouterPref_: Object,
-      widevineEnabled_: Boolean,
-      isExtensionsManifestV2FeatureEnabled_: {
-        value: () => loadTimeData.getBoolean('extensionsManifestV2Feature'),
-      }
+      showRestartToast_: {type: Boolean},
+      googleLoginPref_: {type: Object},
+      mediaRouterPref_: {type: Object},
+      widevineEnabled_: {type: Boolean},
     }
   }
 
   private browserProxy_ = BraveDefaultExtensionsBrowserProxyImpl.getInstance()
-  declare showRestartToast_: boolean
-  declare googleLoginPref_: chrome.settingsPrivate.PrefObject<boolean>
-  declare mediaRouterPref_: chrome.settingsPrivate.PrefObject<boolean>
-  declare widevineEnabled_: boolean
-  declare isExtensionsManifestV2FeatureEnabled_: boolean
+  protected accessor showRestartToast_: boolean = false
+  protected accessor googleLoginPref_:
+      chrome.settingsPrivate.PrefObject<boolean> | undefined
+  protected accessor mediaRouterPref_:
+      chrome.settingsPrivate.PrefObject<boolean> | undefined
+  protected accessor widevineEnabled_: boolean = false
+  protected readonly isExtensionsManifestV2FeatureEnabled_: boolean =
+      loadTimeData.getBoolean('extensionsManifestV2Feature')
 
   override connectedCallback() {
     super.connectedCallback()
@@ -71,10 +71,6 @@ export class SettingBraveDefaultExtensionsPageElement extends SettingBraveDefaul
       'signin.allowed_on_next_startup': 'googleLoginPref_',
       'brave.enable_media_router_on_restart': 'mediaRouterPref_',
     })
-  }
-
-  override ready() {
-    super.ready()
 
     this.addWebUiListener(
       'brave-needs-restart-changed', (needsRestart: boolean) => {
@@ -94,46 +90,54 @@ export class SettingBraveDefaultExtensionsPageElement extends SettingBraveDefaul
   override getAssociatedControlFor(childViewId: string): HTMLElement {
     switch (childViewId) {
       case 'manageV2Extensions':
-        return this.shadowRoot!.querySelector('#manageV2Extensions')!;
+        return this.shadowRoot.querySelector('#manageV2Extensions')!;
       default:
         throw new Error(`Unknown child view id: ${childViewId}`)
     }
   }
 
-  restartBrowser_(e: Event) {
+  protected onRestartBrowserClick_(e: Event) {
     e.stopPropagation()
     window.open("chrome://restart", "_self")
   }
 
-  onWidevineEnabledChange_() {
+  protected onWidevineEnabledSettingsBooleanControlChange_() {
     this.browserProxy_.setWidevineEnabled(this.$.widevineEnabled.checked)
   }
 
-  openManageV2ExtensionPage_() {
+  protected onOpenManageV2ExtensionPageClick_() {
     const router = Router.getInstance();
     router.navigateTo(router.getRoutes().EXTENSIONS_V2);
   }
 
-  openExtensionsPage_() {
+  protected onOpenExtensionsPageClick_() {
     window.open("chrome://extensions", "_self")
   }
 
-  openKeyboardShortcutsPage_() {
+  protected onOpenKeyboardShortcutsPageClick_() {
     window.open("chrome://extensions/shortcuts", "_self")
   }
 
-  openWebStoreUrl_() {
+  protected onOpenWebStoreUrlClick_() {
     window.open(loadTimeData.getString('getMoreExtensionsUrl'), undefined, 'noreferrer')
   }
 
-  shouldShowRestartForGoogleLogin_(value: boolean) {
-    return this.browserProxy_.wasSignInEnabledAtStartup() != value
+  protected shouldShowRestartForGoogleLogin_(value: boolean | undefined) {
+    return value !== undefined &&
+        this.browserProxy_.wasSignInEnabledAtStartup() != value
   }
 
-  shouldShowRestartForMediaRouter_(value: boolean) {
-    return this.browserProxy_.isMediaRouterEnabled() != value
+  protected shouldShowRestartForMediaRouter_(value: boolean | undefined) {
+    return value !== undefined &&
+        this.browserProxy_.isMediaRouterEnabled() != value
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-default-extensions-page': SettingsBraveDefaultExtensionsPageElement
   }
 }
 
 customElements.define(
-  SettingBraveDefaultExtensionsPageElement.is, SettingBraveDefaultExtensionsPageElement)
+  SettingsBraveDefaultExtensionsPageElement.is, SettingsBraveDefaultExtensionsPageElement)
