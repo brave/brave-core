@@ -1680,6 +1680,7 @@ public class BytecodeTest {
                         HomeButtonCoordinator.class,
                         TopControlsStacker.class,
                         BrowserControlsVisibilityManager.class,
+                        NonNullObservableSupplier.class,
                         Supplier.class,
                         MonotonicObservableSupplier.class,
                         OneshotSupplier.class,
