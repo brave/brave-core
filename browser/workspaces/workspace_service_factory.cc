@@ -26,6 +26,13 @@ WorkspaceService* WorkspaceServiceFactory::GetForProfile(Profile* profile) {
       GetInstance()->GetServiceForBrowserContext(profile, /*create=*/true));
 }
 
+// static
+WorkspaceService* WorkspaceServiceFactory::GetForProfileIfExists(
+    Profile* profile) {
+  return static_cast<WorkspaceService*>(
+      GetInstance()->GetServiceForBrowserContext(profile, /*create=*/false));
+}
+
 WorkspaceServiceFactory::WorkspaceServiceFactory()
     : ProfileKeyedServiceFactory("WorkspaceService",
                                  ProfileSelections::BuildForRegularProfile()) {}

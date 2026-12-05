@@ -73,3 +73,15 @@ substitutions:
         \1  if (MaybeHandleSharedPinnedTabsClosing(browser_)) {
             return;
           }
+  - description: |
+      Ignore windows Brave's workspaces feature has put away
+
+      A put-away window is hidden, so counting it would make the window the
+      person is looking at seem not to be the last one, skipping the download
+      warning and cancelling the download without anyone being asked.
+    add_before_line:
+      line: 'last_window = false;'
+      code: |2
+                if (IsWindowPutAwayByWorkspaces(other_browser)) {
+                  return true;
+                }
