@@ -4,18 +4,18 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-import '../settings_shared.css.js';
 
 import type {CrViewManagerElement} from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
 import {routes} from '../route.js';
-import {RouteObserverMixin} from '../route_observer_mixin.js';
 import type {Route} from '../router.js';
+import {RouteObserverMixinLit} from '../router.js';
 import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
-import {SearchableViewContainerMixin} from '../settings_page/searchable_view_container_mixin.js';
+import {SearchableViewContainerMixinLit} from '../settings_page/searchable_view_container_mixin_lit.js';
 
-import {getTemplate} from './brave_leo_assistant_page_index.html.js';
+import {getCss} from './brave_leo_assistant_page_index.css.js';
+import {getHtml} from './brave_leo_assistant_page_index.html.js';
 
 // Subpages
 import './brave_leo_assistant_page.js';
@@ -29,7 +29,7 @@ export interface BraveLeoAssistantPageIndexElement {
 }
 
 const BraveLeoAssistantPageIndexElementBase =
-    SearchableViewContainerMixin(RouteObserverMixin(PolymerElement));
+    SearchableViewContainerMixinLit(RouteObserverMixinLit(CrLitElement));
 
 export class BraveLeoAssistantPageIndexElement extends
     BraveLeoAssistantPageIndexElementBase implements SettingsPlugin {
@@ -37,8 +37,12 @@ export class BraveLeoAssistantPageIndexElement extends
     return 'settings-brave-leo-assistant-page-index';
   }
 
-  static get template() {
-    return getTemplate();
+  static override get styles() {
+    return getCss();
+  }
+
+  override render() {
+    return getHtml.bind(this)();
   }
 
   private showDefaultViews_() {
@@ -86,4 +90,3 @@ declare global {
 
 customElements.define(
   BraveLeoAssistantPageIndexElement.is, BraveLeoAssistantPageIndexElement);
-
