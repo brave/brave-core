@@ -8,16 +8,18 @@ import 'chrome://resources/cr_elements/cr_icon/cr_icon.js'
 import 'chrome://resources/cr_elements/icons.html.js'
 import 'chrome://resources/brave/leo.bundle.js'
 
-import { PrefServiceObserverMixin } from '../pref_service_observer_mixin.js'
-import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { PrefServiceObserverMixinLit } from
+  '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import { I18nMixinLit } from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type { PropertyValues } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import { BaseMixin } from '../base_mixin.js'
 import { routes } from '../route.js'
 import { Router } from '../router.js'
-import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
+import { SettingsViewMixinLit } from '../settings_page/settings_view_mixin_lit.js'
 
-import { getTemplate } from './model_list_section.html.js'
+import { getCss } from './model_list_section.css.js'
+import { getHtml } from './model_list_section.html.js'
 import { OLLAMA_ENDPOINT } from '../ollama.mojom-webui.js'
 import { BraveLeoAssistantBrowserProxyImpl } from './brave_leo_assistant_browser_proxy.js'
 import type {
@@ -26,35 +28,36 @@ import type {
 } from './brave_leo_assistant_browser_proxy.js'
 
 const ModelListSectionBase =
-  PrefServiceObserverMixin(I18nMixin(BaseMixin(SettingsViewMixin(PolymerElement))))
+  PrefServiceObserverMixinLit(
+    I18nMixinLit(SettingsViewMixinLit(CrLitElement)))
 
-class ModelListSection extends ModelListSectionBase {
+export class ModelListSectionElement extends ModelListSectionBase {
   static get is() {
     return 'model-list-section'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      customModelsList_: {
-        type: Array
-      },
-      isOllamaConnected_: {
-        type: Boolean,
-        value: false
-      },
-      ollamaFetchEnabledPref_: Object,
+      customModelsList_: {type: Array},
+      isOllamaConnected_: {type: Boolean},
+      ollamaFetchEnabledPref_: {type: Object},
     }
   }
 
   browserProxy_: BraveLeoAssistantBrowserProxy =
     BraveLeoAssistantBrowserProxyImpl.getInstance()
-  declare customModelsList_: Model[]
-  declare isOllamaConnected_: boolean
-  private declare ollamaFetchEnabledPref_:
+  // Undefined until the list has been fetched.
+  protected accessor customModelsList_: Model[] | undefined
+  protected accessor isOllamaConnected_: boolean = false
+  protected accessor ollamaFetchEnabledPref_:
     chrome.settingsPrivate.PrefObject<boolean> | undefined
 
   override connectedCallback() {
@@ -63,8 +66,8 @@ class ModelListSection extends ModelListSectionBase {
                     'ollamaFetchEnabledPref_')
   }
 
-  override ready() {
-    super.ready()
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
 
     const settingsHelper = this.browserProxy_.getSettingsHelper()
 
@@ -85,13 +88,19 @@ class ModelListSection extends ModelListSectionBase {
   override getAssociatedControlFor(childViewId: string): HTMLElement {
     switch (childViewId) {
       case 'add-model':
-        return this.shadowRoot!.querySelector('#addNewModel')!;
+        return this.shadowRoot.querySelector('#addNewModel')!;
       default:
         throw new Error(`Unknown child view id: ${childViewId}`)
     }
   }
 
-  handleDelete_(e: Event & {model: {index: number}}) {
+  // Returns the index of the model row that owns the button which dispatched
+  // `e`.
+  private getModelIndexForEvent_(e: Event): number {
+    return Number((e.currentTarget as HTMLElement).dataset['index'])
+  }
+
+  protected onDeleteClick_(e: Event) {
     const messageText = this.i18n('braveLeoAssistantDeleteModelConfirmation')
     const shouldDeleteModel = confirm(messageText)
 
@@ -99,21 +108,22 @@ class ModelListSection extends ModelListSectionBase {
       return
     }
 
-    this.browserProxy_.getSettingsHelper().deleteCustomModel(e.model.index)
+    this.browserProxy_.getSettingsHelper().deleteCustomModel(
+      this.getModelIndexForEvent_(e))
   }
 
-  handleEdit_(e: Event & {model: {index: number}}) {
+  protected onEditClick_(e: Event) {
     Router.getInstance().navigateTo(
       routes.BRAVE_LEO_ADD_MODEL,
-      new URLSearchParams({index: String(e.model.index)})
+      new URLSearchParams({index: String(this.getModelIndexForEvent_(e))})
     )
   }
 
-  handleAddNewModel_() {
+  protected onAddNewModelClick_() {
     Router.getInstance().navigateTo(routes.BRAVE_LEO_ADD_MODEL)
   }
 
-  private hasCustomModels_(customModelsList: Model[]) {
+  protected hasCustomModels_(customModelsList: Model[]) {
     return customModelsList.length > 0
   }
 
@@ -127,7 +137,7 @@ class ModelListSection extends ModelListSectionBase {
     }
   }
 
-  private isOllamaManagedModel_(
+  protected isOllamaManagedModel_(
       model: Model, ollamaSyncEnabled: boolean,
       isOllamaConnected: boolean): boolean {
     // Only consider it managed if all three:
@@ -140,4 +150,11 @@ class ModelListSection extends ModelListSectionBase {
   }
 }
 
-customElements.define(ModelListSection.is, ModelListSection)
+declare global {
+  interface HTMLElementTagNameMap {
+    'model-list-section': ModelListSectionElement
+  }
+}
+
+customElements.define(
+    ModelListSectionElement.is, ModelListSectionElement)
