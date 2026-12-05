@@ -50,10 +50,10 @@ mangle(
 
       \${this.showBraveGoogleSignInView_() &&
           this.shouldRenderView_(this.routes_.SITE_SETTINGS_GOOGLE_SIGN_IN) ? html\`
-        <site-settings-google-page slot="view" id="googleSignIn"
+        <site-settings-google slot="view" id="googleSignIn"
             data-parent-view-id="privacy"
             route-path="\${this.routes_.SITE_SETTINGS_GOOGLE_SIGN_IN.path}">
-        </site-settings-google-page>
+        </site-settings-google>
       \` : ''}
 
       \${this.shouldRenderView_(this.routes_.SITE_SETTINGS_SHIELDS_STATUS) ? html\`
