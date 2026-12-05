@@ -12,7 +12,7 @@ namespace wallet {
 WalletHttpClientImpl::WalletHttpClientImpl(
     signin::IdentityManager* identity_manager,
     scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    std::string app_locale) {}
+    base::i18n::LanguageTag app_locale) {}
 
 WalletHttpClientImpl::~WalletHttpClientImpl() = default;
 
