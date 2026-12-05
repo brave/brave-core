@@ -260,6 +260,7 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "brave/components/ai_chat/core/common/mojom/bookmarks.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/customization_settings.mojom.h"
+#include "brave/components/ai_chat/core/common/mojom/dictation.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/history.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/ollama.mojom.h"
@@ -777,6 +778,9 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
         .Add<ai_chat::mojom::TabTrackerService>()
         .Add<ai_chat::mojom::BookmarksPageHandler>()
         .Add<ai_chat::mojom::HistoryUIHandler>();
+#if !BUILDFLAG(IS_ANDROID)
+    registry.ForWebUI<AIChatUI>().Add<ai_chat::mojom::DictationHandler>();
+#endif
     registry.ForWebUI<AIChatUntrustedConversationUI>()
         .Add<ai_chat::mojom::UntrustedUIHandler>()
         .Add<ai_chat::mojom::UntrustedService>();
@@ -856,6 +860,7 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
         .Add<ai_chat::mojom::TabTrackerService>()
         .Add<ai_chat::mojom::BookmarksPageHandler>()
         .Add<ai_chat::mojom::HistoryUIHandler>();
+    ntp_refresh_registration.Add<ai_chat::mojom::DictationHandler>();
   }
 #endif
 

@@ -14,6 +14,7 @@
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/bookmarks.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "brave/components/ai_chat/core/common/mojom/dictation.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/history.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/tab_tracker.mojom.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
@@ -31,6 +32,7 @@ namespace ai_chat {
 class AIChatFullPageLinkObserver;
 class AIChatUIPageHandlerBrowserTest;
 class BookmarksPageHandler;
+class DictationHandler;
 }  // namespace ai_chat
 
 namespace content {
@@ -57,6 +59,10 @@ class AIChatUI : public ui::MojoWebUIController {
                          pending_receiver);
   void BindInterface(
       mojo::PendingReceiver<ai_chat::mojom::HistoryUIHandler> pending_receiver);
+#if !BUILDFLAG(IS_ANDROID)
+  void BindInterface(
+      mojo::PendingReceiver<ai_chat::mojom::DictationHandler> pending_receiver);
+#endif
 
   // Set by WebUIContentsWrapperT. TopChromeWebUIController provides default
   // implementation for this but we don't use it.
@@ -75,6 +81,9 @@ class AIChatUI : public ui::MojoWebUIController {
   std::unique_ptr<ai_chat::AIChatUIPageHandler> page_handler_;
   std::unique_ptr<ai_chat::BookmarksPageHandler> bookmarks_page_handler_;
   std::unique_ptr<ai_chat::HistoryUIHandler> history_ui_handler_;
+#if !BUILDFLAG(IS_ANDROID)
+  std::unique_ptr<ai_chat::DictationHandler> dictation_handler_;
+#endif
 
   // Moves a full-page conversation into the side panel when a link in it opens
   // a new tab. Only created when `kAIChatMoveFullPageToSidePanel` is enabled,

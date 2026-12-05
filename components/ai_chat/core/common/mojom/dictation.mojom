@@ -1,0 +1,26 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module ai_chat.mojom;
+
+// Dictation in the Leo composer, on Brave's on-device speech recognition. Only
+// desktop binds it. Builds without local AI give no locales.
+interface DictationHandler {
+  // The locales that dictation can use now, which are the ones that the speech
+  // model on the device serves, in the order of the menu. `selected_locale` is
+  // the one to use: the one that the user chose, else the first of `locales`.
+  // It is empty when `locales` is empty. `can_download_more_locales` tells
+  // whether Brave can download a model that serves more locales.
+  GetDictationLocales() => (array<string> locales,
+                            string selected_locale,
+                            bool can_download_more_locales);
+
+  // Saves `locale` as the dictation locale that the user chose. Does nothing
+  // when `locale` is not a locale of Brave's on-device speech recognition.
+  SetDictationLocale(string locale);
+
+  // Opens the settings where the user chooses the on-device speech model.
+  OpenDictationSettings();
+};
