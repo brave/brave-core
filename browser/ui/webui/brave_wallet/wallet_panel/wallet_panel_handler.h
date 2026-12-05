@@ -46,6 +46,7 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
   void Focus() override;
   void RequestPermission(brave_wallet::mojom::AccountIdPtr account_id,
                          RequestPermissionCallback callback) override;
+  void IsPrivateWindow(IsPrivateWindowCallback callback) override;
 
  private:
   // content::WebContentsObserver:
