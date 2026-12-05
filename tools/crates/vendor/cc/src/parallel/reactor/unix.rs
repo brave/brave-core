@@ -244,7 +244,7 @@ impl Reactor {
     }
 
     pub(crate) fn wait_with_timeout(&self, timeout: Duration) -> io::Result<()> {
-        let timeout = timeout.as_millis().try_into().unwrap();
+        let timeout = timeout.as_millis().try_into().unwrap_or(0);
         let result = cell_modify(&self.poll_fds, |poll_fds| {
             let ret = unsafe {
                 libc::poll(

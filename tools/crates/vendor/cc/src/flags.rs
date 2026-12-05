@@ -302,6 +302,10 @@ impl RustcCodegenFlags {
         self.target_cpu.as_deref()
     }
 
+    pub(crate) fn dwarf_version(&self) -> Option<u32> {
+        self.dwarf_version
+    }
+
     // Rust and clang/cc don't agree on what equivalent flags should look like.
     pub(crate) fn cc_flags(
         &self,
@@ -311,6 +315,8 @@ impl RustcCodegenFlags {
         flag_support_key: &mut Option<CompilerFlag>,
     ) {
         let family = tool.family;
+        // Whether cc compiles with the nvcc it found.
+        let nvcc = tool.cuda;
         // Push `flag` to `flags` if it is supported by the currently used CC
         // Takes a `Cow`, so that a literal is only copied when it is pushed
         // and a formatted flag isn't copied at all.
@@ -319,7 +325,7 @@ impl RustcCodegenFlags {
                 .is_flag_supported_inner(OsStr::new(&*flag), tool, target, flag_support_key)
                 .unwrap_or(false)
             {
-                tool.args.push(flag.into_owned().into());
+                tool.push_cc_arg(flag.into_owned().into());
             } else {
                 build.cargo_output.print_warning(&format!(
                     "Inherited flag {flag:?} is not supported by the currently used CC"
@@ -404,11 +410,9 @@ impl RustcCodegenFlags {
                 };
                 push_if_supported(cc_flag.into());
             }
-            // https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-gdwarf-2
-            // https://gcc.gnu.org/onlinedocs/gcc/Debugging-Options.html#index-gdwarf
-            if let Some(value) = self.dwarf_version {
-                push_if_supported(format!("-gdwarf-{value}").into());
-            }
+            // `-Cdwarf-version` is not forwarded here: it only picks the
+            // version of debug info that is already on, so it goes through
+            // `Build::get_dwarf_version` and is passed with the `-g` flag.
             // https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-fstack-protector
             // https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html#index-fstack-protector
             if let Some(value) = self.stack_protector.as_deref() {
@@ -456,7 +460,10 @@ impl RustcCodegenFlags {
                 }
 
                 // https://doc.rust-lang.org/rustc/linker-plugin-lto.html
-                if self.linker_plugin_lto() {
+                //
+                // Not with nvcc: the host compiler's objects would be LLVM
+                // bitcode, which nvcc's `--device-link` step may not take.
+                if self.linker_plugin_lto() && !nvcc {
                     // https://clang.llvm.org/docs/ClangCommandLineReference.html#cmdoption-clang-flto
                     // In order to use linker-plugin-lto to achieve cross-lang lto, cc has to use thin LTO
                     // to compile the c/c++ libraries because llvm linker plugin/lld uses thin LTO by default.

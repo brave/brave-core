@@ -11,7 +11,7 @@ Run with:
   python3 gn_run_rsp.py <file.rsp>
 
 Example response file:
-  PATH=./ wasm-pack build
+  PATH=./ ./wasm-opt in.wasm -o out.wasm -O
 """
 
 import os

@@ -70,6 +70,18 @@
 //! * `CFLAGS` - a series of space separated flags passed to compilers. Note that
 //!   individual flags cannot currently contain spaces, so doing
 //!   something like: `-L=foo\ bar` is not possible.
+//!   Flags in `CFLAGS`, `CPPFLAGS` or `CXXFLAGS` that change the ABI, such as
+//!   `-D_TIME_BITS=64` and `-D_FILE_OFFSET_BITS=64` on 32-bit glibc targets,
+//!   are passed as given. `cc` can't tell which ABI the Rust code expects, so
+//!   the Rust side has to be built to match. The `libc` crate, for example,
+//!   keeps a 32-bit `time_t` and `off_t` on those targets unless it is
+//!   configured for 64-bit ones.
+//! * `CPPFLAGS` - flags for the C preprocessor, such as `-D` and `-I`, split
+//!   like `CFLAGS`. They are passed for both C and C++, right before the flags
+//!   from `CFLAGS` or `CXXFLAGS`, so that those can override them, and they
+//!   reach assembly files and [`Build::get_compiler`] like `CFLAGS`. Unlike
+//!   `CFLAGS`, setting it doesn't turn off the default flags of
+//!   [`Build::warnings`].
 //! * `CC` - the actual C compiler used. Note that this supports passing a known
 //!   wrapper via `sccache cc`. This compiler must understand the `-c` flag. For
 //!   certain `TARGET`s, it also is assumed to know about other flags (most
@@ -176,14 +188,15 @@
 //! for any additional variables it may use.
 //!
 //! `CC`, `CXX`, `AR`, `RANLIB`, `NVCC`, `CC_MASM_ASM`, `CXXSTDLIB`,
-//! `CXXSTDLIB_STATIC` and the flags variables `CFLAGS`, `CXXFLAGS`, `ARFLAGS`
-//! and `RANLIBFLAGS` can also be supplied with certain prefixes and suffixes, in
-//! the following prioritized order:
+//! `CXXSTDLIB_STATIC` and the flags variables `CFLAGS`, `CPPFLAGS`, `CXXFLAGS`,
+//! `ARFLAGS` and `RANLIBFLAGS` can also be supplied with certain prefixes and
+//! suffixes, in the following prioritized order:
 //!
 //!   1. `<var>_<target>` - for example, `CC_x86_64-unknown-linux-gnu` or `CC_thumbv8m.main-none-eabi`
 //!   2. `<var>_<target_with_underscores>` - for example, `CC_x86_64_unknown_linux_gnu` or `CC_thumbv8m_main_none_eabi` (both dashes and periods are replaced)
 //!   3. `<build-kind>_<var>` - for example, `HOST_CC` or `TARGET_CFLAGS`
-//!   4. `<var>` - a plain `CC`, `AR` as above.
+//!   4. `<var>` - a plain `CC`, `AR` as above (ignored by [`Build::build_for_host`]
+//!      when Cargo's target differs from the host).
 //!
 //! For the flags variables, every form that is set is used, in the reverse of
 //! this order, so the more specific flags come last. The other variables listed
@@ -289,6 +302,7 @@
 //! ```
 //!
 //! For C++ libraries, the `CXX` and `CXXFLAGS` environment variables are used instead of `CC` and `CFLAGS`.
+//! `CPPFLAGS` is used for both.
 //!
 //! The C++ standard library may be linked to the crate target. By default it's `libc++` for macOS, FreeBSD, and OpenBSD, `libc++_shared` for Android, nothing for MSVC, and `libstdc++` for anything else.
 //!
@@ -369,6 +383,7 @@
 //! files if the sources are unchanged.
 
 #![doc(html_root_url = "https://docs.rs/cc/1.0")]
+#![warn(clippy::unwrap_used, clippy::expect_used)]
 
 use std::borrow::Cow;
 use std::env;
@@ -501,8 +516,17 @@ struct CompilerFlag {
     compiler: Box<Path>,
     target: Option<Arc<str>>,
     host: Option<Arc<str>>,
+    build_for_host: bool,
     cpp: bool,
     cuda: bool,
+    /// Whether `compiler` is the nvcc that cc found itself (`Tool::cuda`),
+    /// which the probe finds the same way and gives the flag after
+    /// `-Xcompiler`.
+    found_nvcc: bool,
+    /// A CUDA probe finds the host compiler of nvcc and its `-ccbin` with
+    /// these.
+    ccbin: bool,
+    prefer_clang_cl_over_msvc: bool,
     /// The `Build`'s snapshot of the inherited environment, shared rather than
     /// copied. The probe runs in this and `explicit`, so the key and the
     /// probe's environment can't differ.
@@ -532,7 +556,7 @@ struct BuildCache {
 /// Add `value` to `emitted` unless it is already there, and tell whether it
 /// was added.
 fn push_if_new(emitted: &Mutex<Vec<Box<str>>>, value: &str) -> bool {
-    let mut emitted = emitted.lock().unwrap();
+    let mut emitted = emitted.unpoisoned_lock();
     let new = !emitted.iter().any(|emitted| **emitted == *value);
     if new {
         emitted.push(value.into());
@@ -568,6 +592,7 @@ pub struct Build {
     no_default_flags: bool,
     files: Vec<Arc<Path>>,
     source_root: Option<Arc<Path>>,
+    trim_paths_roots: Vec<(Arc<Path>, Arc<Path>)>,
     source_path_remaps: Vec<(Arc<Path>, Arc<Path>)>,
     cpp: bool,
     cpp_link_stdlib: Option<Option<Arc<str>>>,
@@ -582,6 +607,7 @@ pub struct Build {
     ///
     /// Try to not access this directly, and instead prefer `cfg!(...)`.
     host: Option<Arc<str>>,
+    build_for_host: bool,
     out_dir: Option<Arc<Path>>,
     opt_level: Option<Arc<str>>,
     debug: Option<Arc<str>>,
@@ -605,7 +631,7 @@ pub struct Build {
     build_cache: Arc<BuildCache>,
     inherit_rustflags: bool,
     inherit_trim_paths: bool,
-    reproducible_codeview: bool,
+    reproducible_codeview: Option<bool>,
     prefer_clang_cl_over_msvc: bool,
 }
 
@@ -719,6 +745,7 @@ impl Build {
             no_default_flags: false,
             files: Vec::new(),
             source_root: None,
+            trim_paths_roots: Vec::new(),
             source_path_remaps: Vec::new(),
             shared_flag: None,
             static_flag: None,
@@ -732,6 +759,7 @@ impl Build {
             std: None,
             target: None,
             host: None,
+            build_for_host: false,
             out_dir: None,
             opt_level: None,
             debug: None,
@@ -753,7 +781,7 @@ impl Build {
             build_cache: Arc::default(),
             inherit_rustflags: true,
             inherit_trim_paths: true,
-            reproducible_codeview: false,
+            reproducible_codeview: None,
             prefer_clang_cl_over_msvc: false,
         }
     }
@@ -936,6 +964,10 @@ impl Build {
     ///
     /// The flag keeps its place among the flags added with [`Build::flag`].
     ///
+    /// On a CUDA build (see [`Build::cuda`]) where cc finds nvcc itself, the
+    /// flag is for the host compiler: nvcc gets it after `-Xcompiler`, and it
+    /// is checked that way.
+    ///
     /// # Example
     ///
     /// ```no_run
@@ -1086,6 +1118,52 @@ impl Build {
         self
     }
 
+    /// Add a source-path mapping to Cargo's inherited trim-paths rules.
+    ///
+    /// This is useful for external source trees not covered by Cargo's
+    /// own mappings. The mapping uses the same remapping scopes as Cargo
+    /// and has no effect when trim-paths inheritance is disabled or when
+    /// the selected scope does not remap paths in C/C++.
+    ///
+    /// Like [`Build::remap_source_path`], the prefixes are passed to the
+    /// compiler as-is. For identical source prefixes, these mappings
+    /// override Cargo's mappings, and the last registration wins.
+    /// Mappings from [`Build::remap_source_path`] take precedence over both.
+    ///
+    /// Distinct source prefixes should not overlap, since compilers differ
+    /// in how they resolve overlapping prefix-map rules.
+    ///
+    /// Unlike [`Build::source_root`], this does not change object filenames.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// cc::Build::new()
+    ///     .trim_paths_root("/external/compiler-rt", ".")
+    ///     .file("/external/compiler-rt/lib/builtins/absvdi2.c")
+    ///     .compile("compiler-rt");
+    /// ```
+    pub fn trim_paths_root<P: AsRef<Path>, Q: AsRef<Path>>(
+        &mut self,
+        from: P,
+        to: Q,
+    ) -> &mut Build {
+        let from = from.as_ref();
+        let to = to.as_ref();
+        assert!(
+            !from.as_os_str().is_empty(),
+            "trim-paths source prefix must not be empty"
+        );
+        assert!(
+            !from.as_os_str().to_string_lossy().contains('='),
+            "trim-paths source prefix must not contain '=': {}",
+            from.display()
+        );
+
+        self.trim_paths_roots.push((from.into(), to.into()));
+        self
+    }
+
     /// Remap a source-path prefix in C/C++ debug information and macros.
     ///
     /// `from` is the prefix to replace, and `to` is its replacement.
@@ -1119,6 +1197,10 @@ impl Build {
     /// Native MSVC does not support these flags, so no remapping is applied
     /// for that compiler.
     ///
+    /// For identical source prefixes, these mappings override inherited
+    /// trim-paths mappings, and the last registration wins.
+    /// Distinct overlapping prefixes remain compiler-dependent.
+    ///
     /// This is independent of `source_root`, which controls object filenames.
     pub fn remap_source_path<P: AsRef<Path>, Q: AsRef<Path>>(
         &mut self,
@@ -1136,19 +1218,19 @@ impl Build {
         self
     }
 
-    /// Normalize build-directory-dependent `CodeView` records emitted by clang-cl.
+    /// Normalize build-directory-dependent `CodeView` records emitted by Clang.
     ///
     /// Uses the generated object's filename for the `CodeView` object-name record,
     /// omits the embedded compiler command line, and sets the debug compilation
     /// directory to `.`.
     ///
-    /// This option is disabled by default and currently applies only to
-    /// clang-cl compilation of C and C++ sources.
+    /// This option is disabled by default. It applies to C and C++ sources
+    /// compiled with clang-cl or with plain clang targeting the MSVC ABI.
     ///
     /// Source paths embedded in debug information or predefined macros must
     /// still be remapped separately.
     pub fn reproducible_codeview(&mut self, enabled: bool) -> &mut Build {
-        self.reproducible_codeview = enabled;
+        self.reproducible_codeview = Some(enabled);
         self
     }
 
@@ -1484,6 +1566,44 @@ impl Build {
     /// ```
     pub fn host(&mut self, host: &str) -> &mut Build {
         self.host = Some(host.into());
+        self
+    }
+
+    /// Configures whether this build targets the host platform rather than
+    /// Cargo's `TARGET`.
+    ///
+    /// When enabled, the host triple (from [`Build::host`] or the `HOST`
+    /// environment variable) is used as the compilation target. `TARGET_*`
+    /// variables are ignored. Unsuffixed variables such as `CC`, `CFLAGS`, and
+    /// `AR` are only used when Cargo's `TARGET` matches the host.
+    /// Host-specific variables such as `HOST_CC`, `HOST_CFLAGS`, and
+    /// `<var>_<host>` are still honored, as are explicit builder methods like
+    /// [`Build::compiler`].
+    ///
+    /// This is useful when cross-compiling and a build script needs to compile
+    /// a helper program to run on the host, where unsuffixed `CC` or `CFLAGS`
+    /// may point to the cross-compilation toolchain.
+    ///
+    /// [`Build::compile`] still emits Cargo link directives by default. Use
+    /// [`cargo_metadata(false)`](Build::cargo_metadata) when building a library
+    /// for a host tool that Cargo should not link into the target crate.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// let status = cc::Build::new()
+    ///     .build_for_host(true)
+    ///     .get_compiler()
+    ///     .to_command()
+    ///     .arg("src/host_tool.c")
+    ///     .arg("-o")
+    ///     .arg("host_tool")
+    ///     .status()
+    ///     .unwrap();
+    /// assert!(status.success());
+    /// ```
+    pub fn build_for_host(&mut self, host: bool) -> &mut Build {
+        self.build_for_host = host;
         self
     }
 
@@ -1949,9 +2069,18 @@ impl Build {
     /// It may return error if it's unable to run the compiler with a test file
     /// (e.g. the compiler is missing or a write to the `out_dir` failed).
     ///
+    /// On a CUDA build (see [`Build::cuda`]) where cc finds nvcc itself, this
+    /// checks a flag for the host compiler: nvcc gets it after `-Xcompiler`, as
+    /// with [`Build::flag_if_supported`]. [`Build::flag`] passes a flag to nvcc
+    /// as it is, so add a flag checked here with
+    /// `.flag("-Xcompiler").flag(flag)` or with `flag_if_supported`.
+    ///
     /// Note: Once computed, the result of this call is cached, and the cache
     /// is shared with clones of this `Build`. It is reused for the same
-    /// compiler, flag, target, host, language and environment.
+    /// compiler, flag, target, host, [`Build::build_for_host`], language,
+    /// environment, [`Build::ccbin`] and [`Build::prefer_clang_cl_over_msvc`].
+    /// An nvcc set with [`Build::compiler`] doesn't share answers with one
+    /// that cc finds.
     pub fn is_flag_supported(&self, flag: impl AsRef<OsStr>) -> Result<bool, Error> {
         self.is_flag_supported_inner(
             flag.as_ref(),
@@ -1974,8 +2103,7 @@ impl Build {
 
     fn write_flag_check_src(file: &mut fs::File) -> io::Result<()> {
         write!(file, "int main(void) {{ return 0; }}")?;
-        file.flush()?;
-        file.sync_data()
+        file.flush()
     }
 
     fn ensure_check_file(&self) -> Result<PathBuf, Error> {
@@ -2013,13 +2141,21 @@ impl Build {
 
                 let mut tmp_src =
                     crate::tempfile::NamedTempfile::new(&dir, self.flag_check_src_name())?;
-                let mut tmp_file = tmp_src.take_file().unwrap();
+                let mut tmp_file = tmp_src.take_file().ok_or_else(|| {
+                    Error::new(
+                        ErrorKind::IOError,
+                        "temporary flag check source file was already taken",
+                    )
+                })?;
                 Self::write_flag_check_src(&mut tmp_file)?;
                 // Close the handle before invoking the compiler; Windows
                 // cannot open a file that another handle still holds.
                 drop(tmp_file);
 
-                let mut tmp_obj = crate::tempfile::NamedTempfile::new(&dir, "flag_check")?;
+                // With an extension, so that `cl.exe` writes to this path
+                // instead of adding `.obj` to it, which would leave the
+                // object behind when the tempfile is removed.
+                let mut tmp_obj = crate::tempfile::NamedTempfile::new(&dir, "flag_check.o")?;
                 // Same as the source file: the compiler must be able to
                 // overwrite this path, so drop the open handle first.
                 drop(tmp_obj.take_file());
@@ -2043,8 +2179,12 @@ impl Build {
             compiler: tool.path().into(),
             target: self.target.clone(),
             host: self.host.clone(),
+            build_for_host: self.build_for_host,
             cpp: self.cpp,
             cuda: self.cuda,
+            found_nvcc: tool.cuda,
+            ccbin: self.ccbin,
+            prefer_clang_cl_over_msvc: self.prefer_clang_cl_over_msvc,
             inherited: self.env.inherited().clone(),
             explicit: self.env.explicit.clone().into_boxed_slice(),
         }
@@ -2066,8 +2206,7 @@ impl Build {
         if let Some(is_supported) = self
             .build_cache
             .known_flag_support_status_cache
-            .read()
-            .unwrap()
+            .unpoisoned_read()
             .get(key)
             .and_then(|answers| answers.get(flag))
             .copied()
@@ -2085,14 +2224,25 @@ impl Build {
 
         let mut compiler = {
             let mut cfg = Build::new();
+            if tool.cuda {
+                // cc found nvcc and gave it the family and `-ccbin` of the host
+                // compiler it found, so the probe finds both the same way. A
+                // flag that passes the check goes to nvcc after `-Xcompiler`
+                // (`push_cc_arg`), so it is checked that way.
+                cfg.flag("-Xcompiler");
+            } else {
+                cfg.compiler(tool.path());
+            }
             cfg.flag(flag)
-                .compiler(tool.path())
                 .cargo_metadata(self.cargo_output.metadata)
                 .cargo_warnings(self.cargo_output.warnings)
                 .opt_level(0)
                 .debug(false)
                 .cpp(self.cpp)
                 .cuda(self.cuda)
+                .ccbin(self.ccbin)
+                .prefer_clang_cl_over_msvc(self.prefer_clang_cl_over_msvc)
+                .build_for_host(self.build_for_host)
                 .out_dir(&*probe.dir)
                 .inherit_rustflags(false)
                 .inherit_trim_paths(false)
@@ -2120,11 +2270,19 @@ impl Build {
             }
             cfg.try_get_compiler()?
         };
+        debug_assert_eq!(
+            (compiler.path(), compiler.cuda),
+            (tool.path(), tool.cuda),
+            "the probe must run the compiler it checks"
+        );
+        // Like a probe given its compiler, one that finds nvcc runs it without
+        // the compiler cache from `RUSTC_WRAPPER`.
+        compiler.cc_wrapper_path = None;
 
         // Clang uses stderr for verbose output, which yields a false positive
         // result if the CFLAGS/CXXFLAGS include -v to aid in debugging.
         if compiler.family.verbose_stderr() {
-            compiler.remove_arg("-v".into());
+            compiler.remove_arg(OsStr::new("-v"));
         }
         if compiler.is_like_clang() {
             // Avoid reporting that the arg is unsupported just because the
@@ -2181,8 +2339,7 @@ impl Build {
         let mut cache = self
             .build_cache
             .known_flag_support_status_cache
-            .write()
-            .unwrap();
+            .unpoisoned_write();
         // Only clone the key the first time it is seen.
         match cache.get_mut(key) {
             Some(answers) => {
@@ -2634,7 +2791,14 @@ impl Build {
                 is_arm,
             },
         );
-        if self.reproducible_codeview && compiler.is_like_clang_cl() && !is_asm && !self.cuda {
+        let supports_codeview = compiler.is_like_clang_cl() || (compiler.is_like_clang() && msvc);
+        if supports_codeview
+            && !is_asm
+            && !self.cuda
+            && self
+                .reproducible_codeview
+                .unwrap_or_else(|| self.get_env_boolean("CC_REPRODUCIBLE_CODEVIEW"))
+        {
             // The destination filename is already derived by objects_from_files()
             // using stable, collision-aware source identities.
             // Do not embed OUT_DIR or other absolute output paths in CodeView.
@@ -2647,8 +2811,10 @@ impl Build {
 
             cmd.arg("-Xclang");
             cmd.arg(name_flag);
-            cmd.arg("/clang:-gno-codeview-command-line");
-            cmd.arg("/clang:-fdebug-compilation-dir=.");
+            // Both drivers accept -Xclang. Forward the flags directly so the
+            // driver doesn't warn about an unused argument with debug info off.
+            cmd.args(["-Xclang", "-gno-codeview-command-line"]);
+            cmd.args(["-Xclang", "-fdebug-compilation-dir=."]);
         }
 
         // armasm and armasm64 don't require -c option
@@ -2866,7 +3032,9 @@ impl Build {
         // If warnings and/or extra_warnings haven't been explicitly set,
         // then we set them only if the environment doesn't already have
         // CFLAGS/CXXFLAGS, since those variables presumably already contain
-        // the desired set of warnings flags.
+        // the desired set of warnings flags. CPPFLAGS doesn't count: it holds
+        // preprocessor flags such as `-D` and `-I`, for C and C++ alike.
+        let cppflags = self.envflags("CPPFLAGS")?;
         let envflags = self.envflags(if self.cpp { "CXXFLAGS" } else { "CFLAGS" })?;
         match self.warnings {
             Some(true) => {
@@ -2890,18 +3058,13 @@ impl Build {
             }
         }
 
-        // Add cc flags inherited from matching rustc flags.
-        if self.inherit_rustflags {
+        // Add cc flags inherited from matching rustc flags. Cargo's RUSTFLAGS are for
+        // its own target, so they're left out when compiling for another one.
+        if self.inherit_rustflags && self.is_cargo_target() {
             self.add_inherited_rustflags(&mut cmd, &target, &mut flag_support_key)?;
         }
 
-        // Add path remap flags inherited from cargo's `-Ztrim-paths`.
-        if self.inherit_trim_paths {
-            self.add_trim_paths_flags(&mut cmd, &target, &mut flag_support_key)?;
-        }
-
-        // Add explicit source-path remappings configured by the caller.
-        self.add_source_path_remap_flags(&mut cmd, &target, &mut flag_support_key)?;
+        self.add_path_remap_flags(&mut cmd, &target, &mut flag_support_key)?;
 
         // Set flags configured in the builder (do this second-to-last, to allow these to override
         // everything above).
@@ -2930,7 +3093,9 @@ impl Build {
         }
 
         // Set flags from the environment (do this last, to allow these to override everything else).
-        if let Some(flags) = &envflags {
+        // CPPFLAGS comes first, so that CFLAGS/CXXFLAGS can override it.
+        for flags in [&cppflags, &envflags] {
+            let Some(flags) = flags else { continue };
             let (flags, linker_flags) = split_off_msvc_linker_flags(cmd.family, flags);
             ignored_flags.extend(linker_flags.iter().map(OsStr::new));
             for arg in flags {
@@ -3155,6 +3320,13 @@ impl Build {
         // Target flags
         match cmd.family {
             ToolFamily::Clang { .. } => {
+                if target.env == "msvc" {
+                    // Clang's spelling of MSVC's `-Brepro` (see below): avoid
+                    // putting a timestamp into the COFF object, which clang
+                    // does by default for MSVC targets.
+                    cmd.push_cc_str("-mno-incremental-linker-compatible");
+                }
+
                 if !(cmd.has_internal_target_arg
                     || (target.os == "android"
                         && android_clang_compiler_uses_target_arg_internally(&cmd.path)))
@@ -3534,6 +3706,33 @@ impl Build {
         Ok(())
     }
 
+    /// Extract the source prefix without losing non-Unicode path data.
+    fn prefix_map_source(mapping: &OsStr) -> Option<OsString> {
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::{OsStrExt, OsStringExt};
+
+            let bytes = mapping.as_bytes();
+            let pos = bytes.iter().position(|&b| b == b'=')?;
+            Some(OsString::from_vec(bytes[..pos].to_vec()))
+        }
+
+        #[cfg(windows)]
+        {
+            use std::os::windows::ffi::{OsStrExt, OsStringExt};
+
+            let wide: Vec<_> = mapping.encode_wide().collect();
+            let pos = wide.iter().position(|&c| c == b'=' as u16)?;
+            Some(OsString::from_wide(&wide[..pos]))
+        }
+
+        #[cfg(not(any(unix, windows)))]
+        {
+            let (from, _) = mapping.to_str()?.split_once('=')?;
+            Some(OsString::from(from))
+        }
+    }
+
     /// Append supported prefix-map options for a `from=to` mapping.
     ///
     /// The caller is responsible for checking flag support.
@@ -3566,38 +3765,10 @@ impl Build {
         }
     }
 
-    /// Add explicit caller-provided path remappings.
-    fn add_source_path_remap_flags(
-        &self,
-        cmd: &mut Tool,
-        target: &TargetInfo<'_>,
-        flag_support_key: &mut Option<CompilerFlag>,
-    ) -> Result<(), Error> {
-        if self.source_path_remaps.is_empty() || (cmd.is_like_msvc() && !cmd.is_like_clang_cl()) {
-            return Ok(());
-        }
-
-        let macro_supported =
-            self.probe_prefix_map_flag(PrefixMapFlag::Macro, cmd, target, flag_support_key);
-        let debug_supported =
-            self.probe_prefix_map_flag(PrefixMapFlag::Debug, cmd, target, flag_support_key);
-
-        for (from, to) in &self.source_path_remaps {
-            Self::push_prefix_map_flags(
-                cmd,
-                &[from.as_os_str(), OsStr::new("="), to.as_os_str()],
-                macro_supported,
-                debug_supported,
-            );
-        }
-
-        Ok(())
-    }
-
-    /// The CPU named by `-Ctarget-cpu`, if cc-rs [inherits rustflags](Build::inherit_rustflags)
-    /// and rustc is given one.
+    /// The CPU named by `-Ctarget-cpu`, if cc-rs [inherits rustflags](Build::inherit_rustflags),
+    /// compiles for Cargo's target, and rustc is given one.
     fn rustc_target_cpu(&self) -> Option<&str> {
-        if !self.inherit_rustflags {
+        if !self.inherit_rustflags || !self.is_cargo_target() {
             return None;
         }
         // Flags that don't parse are left for `add_inherited_rustflags` to report.
@@ -3607,73 +3778,104 @@ impl Build {
         }
     }
 
-    /// Translate cargo's `-Ztrim-paths` remap rules into compiler flags.
-    ///
-    /// [`trim-paths`]: https://doc.rust-lang.org/nightly/cargo/reference/unstable.html#profile-trim-paths-option
-    fn add_trim_paths_flags(
+    /// The version named by `-Cdwarf-version`, if cc-rs [inherits rustflags](Build::inherit_rustflags),
+    /// compiles for Cargo's target, and rustc is given one.
+    fn rustc_dwarf_version(&self) -> Option<u32> {
+        if !self.inherit_rustflags || !self.is_cargo_target() {
+            return None;
+        }
+        // Flags that don't parse are left for `add_inherited_rustflags` to report.
+        match self.env.inherited().rustc_codegen_flags() {
+            Ok(Some(flags)) => flags.dwarf_version(),
+            _ => None,
+        }
+    }
+
+    /// Add inherited and explicit path remappings.
+    fn add_path_remap_flags(
         &self,
         cmd: &mut Tool,
         target: &TargetInfo<'_>,
         flag_support_key: &mut Option<CompilerFlag>,
     ) -> Result<(), Error> {
-        // Native MSVC has no documented equivalent of the `-f*-prefix-map` flag family.
-        // clang-cl parses Clang driver options when wrapped in `/clang:`.
         if cmd.is_like_msvc() && !cmd.is_like_clang_cl() {
             return Ok(());
         }
-        let Some(scope) = self.get_cargo_env("CARGO_TRIM_PATHS_SCOPE") else {
-            return Ok(());
-        };
-        let Some(remap) = self.get_cargo_env("CARGO_TRIM_PATHS_REMAP") else {
-            return Ok(());
-        };
 
-        // * `macro` scope -> `-fmacro-prefix-map`
-        // * `object` scope -> `-fmacro-prefix-map` + `-fdebug-prefix-map`
-        // * `all` scope -> both
-        // * `diagnostics` and `none` scopes have no C equivalent
         let mut macro_scope = false;
-        let mut object_scope = false;
-        for scope in scope.to_string_lossy().split(',') {
-            match scope {
-                "all" => {
-                    macro_scope = true;
-                    object_scope = true;
-                    break;
+        let mut debug_scope = false;
+        let mut mappings = Vec::new();
+
+        if self.inherit_trim_paths {
+            if let (Some(scope), Some(remap)) = (
+                self.get_cargo_env("CARGO_TRIM_PATHS_SCOPE"),
+                self.get_cargo_env("CARGO_TRIM_PATHS_REMAP"),
+            ) {
+                for scope in scope.to_string_lossy().split(',') {
+                    match scope {
+                        "all" | "object" => {
+                            macro_scope = true;
+                            debug_scope = true;
+                        }
+                        "macro" => macro_scope = true,
+                        _ => {}
+                    }
                 }
-                // `__FILE__` and friends
-                "macro" => macro_scope = true,
-                // Everything embedded in object files.
-                // rustc defines this scope as macro + debuginfo.
-                // Both `__FILE__` strings and debug info end up in the object,
-                // so the C analogue must remap both as well.
-                "object" => {
-                    macro_scope = true;
-                    object_scope = true;
-                    break;
+
+                if macro_scope {
+                    for pair in env::split_paths(&remap) {
+                        if !pair.as_os_str().is_empty() {
+                            let source = Self::prefix_map_source(pair.as_os_str());
+                            mappings.push((source, pair.into_os_string(), false));
+                        }
+                    }
                 }
-                _ => {}
             }
         }
 
-        let macro_scope = macro_scope
-            && self.probe_prefix_map_flag(PrefixMapFlag::Macro, cmd, target, flag_support_key);
-        let object_scope = object_scope
-            && self.probe_prefix_map_flag(PrefixMapFlag::Debug, cmd, target, flag_support_key);
-
-        if !macro_scope && !object_scope {
-            return Ok(());
-        }
-
-        for pair in env::split_paths(&remap) {
-            let pair = pair.as_os_str();
-
-            if pair.is_empty() {
+        // Collect mappings in increasing order of precedence.
+        for (roots, explicit) in [
+            (&self.trim_paths_roots, false),
+            (&self.source_path_remaps, true),
+        ] {
+            if !explicit && !macro_scope {
                 continue;
             }
 
-            Self::push_prefix_map_flags(cmd, &[pair], macro_scope, object_scope);
+            for (from, to) in roots {
+                let source = from.as_os_str().to_os_string();
+                let mut mapping = source.clone();
+                mapping.push("=");
+                mapping.push(to.as_os_str());
+                mappings.push((Some(source), mapping, explicit));
+            }
         }
+
+        let explicit = !self.source_path_remaps.is_empty();
+        let macro_supported = (macro_scope || explicit)
+            && self.probe_prefix_map_flag(PrefixMapFlag::Macro, cmd, target, flag_support_key);
+        let debug_supported = (debug_scope || explicit)
+            && self.probe_prefix_map_flag(PrefixMapFlag::Debug, cmd, target, flag_support_key);
+
+        // Keep the last mapping for each identical source prefix, independent
+        // of how the compiler resolves duplicate prefix-map flags.
+        let mut seen = std::collections::HashSet::new();
+        mappings.reverse();
+        mappings.retain(|(source, _, _)| {
+            source
+                .as_ref()
+                .map_or(true, |source| seen.insert(source.clone()))
+        });
+
+        for (_, mapping, explicit) in mappings.into_iter().rev() {
+            Self::push_prefix_map_flags(
+                cmd,
+                &[mapping.as_os_str()],
+                macro_supported && (macro_scope || explicit),
+                debug_supported && (debug_scope || explicit),
+            );
+        }
+
         Ok(())
     }
 
@@ -4013,7 +4215,14 @@ impl Build {
                 for obj in objs {
                     match obj.strip_prefix(dir) {
                         Ok(relative) => cmd.arg(relative),
-                        Err(_) if obj.is_relative() => cmd.arg(current_dir.join(obj)),
+                        // A relative object that exists from the current
+                        // directory is passed by its absolute path. Any other
+                        // name is passed as given, so the archiver looks for it
+                        // in the folder it runs in and then along `LIB`, where it
+                        // finds system libraries such as `Ole32.lib`.
+                        Err(_) if obj.is_relative() && obj.exists() => {
+                            cmd.arg(current_dir.join(obj))
+                        }
                         Err(_) => cmd.arg(obj),
                     };
                 }
@@ -4206,13 +4415,21 @@ impl Build {
 
     /// Whether to look for `clang` (or `clang++`) first when no compiler is
     /// set, so that C and C++ code can take part in rustc's linker-plugin LTO.
+    /// Not for CUDA: nvcc gets no `-flto=thin`, so a Clang found then would
+    /// only change nvcc's host compiler.
     fn prefer_clang(&self) -> bool {
+        // Cargo's RUSTFLAGS are for its own target. Without `inherit_rustflags`
+        // there's no `-flto=thin` either, so clang wouldn't take part in LTO.
+        if !self.inherit_rustflags || !self.is_cargo_target() {
+            return false;
+        }
         // Flags that don't parse are left for rustc and
         // `add_inherited_rustflags` to report.
-        matches!(
-            self.env.inherited().rustc_codegen_flags(),
-            Ok(Some(flags)) if flags.linker_plugin_lto()
-        )
+        !self.cuda
+            && matches!(
+                self.env.inherited().rustc_codegen_flags(),
+                Ok(Some(flags)) if flags.linker_plugin_lto()
+            )
     }
 
     fn get_base_compiler(&self) -> Result<Tool, Error> {
@@ -4395,22 +4612,17 @@ impl Build {
                 Err(_) => PathBuf::from("nvcc"),
                 Ok(nvcc) => PathBuf::from(nvcc),
             };
-            let mut nvcc_tool = Tool::with_features(
-                nvcc,
-                vec![],
-                self.cuda,
-                &self.env,
-                &self.build_cache.cached_compiler_family,
-                &self.cargo_output,
-                out_dir,
-            );
+            // The flags cc picks by family are the host compiler's, which nvcc
+            // passes on with `-Xcompiler`, so nvcc gets the host compiler's
+            // family. Detecting nvcc's own would run it without `-ccbin`.
+            let mut nvcc_tool = Tool::with_family(nvcc, tool.family, self.env.inherited().clone());
+            nvcc_tool.cuda = true;
             if self.ccbin {
                 nvcc_tool
                     .args
                     .push(format!("-ccbin={}", tool.path.display()).into());
             }
             self.apply_rustc_wrapper_fallback(&mut nvcc_tool);
-            nvcc_tool.family = tool.family;
             nvcc_tool
         } else {
             tool
@@ -4430,7 +4642,13 @@ impl Build {
         if cfg!(windows) && android_clang_compiler_uses_target_arg_internally(&tool.path) {
             if let Some(path) = tool.path.file_name() {
                 let file_name = path.to_string_lossy().to_ascii_lowercase();
-                let (target, clang) = file_name.split_at(file_name.rfind('-').unwrap());
+                let Some(split_idx) = file_name.rfind('-') else {
+                    return Err(Error::new(
+                        ErrorKind::InvalidArgument,
+                        format!("android clang compiler name {file_name} has no `-` separator"),
+                    ));
+                };
+                let (target, clang) = file_name.split_at(split_idx);
 
                 tool.has_internal_target_arg = true;
                 tool.path.set_file_name(clang.trim_start_matches('-'));
@@ -4440,10 +4658,12 @@ impl Build {
                 // Additionally, shell scripts for target i686-linux-android versions 16 to 24
                 // pass the `mstackrealign` option so we do that here as well.
                 if target.contains("i686-linux-android") {
-                    let (_, version) = target.split_at(target.rfind('d').unwrap() + 1);
-                    if let Ok(version) = version.parse::<u32>() {
-                        if version > 15 && version < 25 {
-                            tool.push_arg_str("-mstackrealign");
+                    if let Some(idx) = target.rfind('d') {
+                        let (_, version) = target.split_at(idx + 1);
+                        if let Ok(version) = version.parse::<u32>() {
+                            if version > 15 && version < 25 {
+                                tool.push_arg_str("-mstackrealign");
+                            }
                         }
                     }
                 }
@@ -4890,20 +5110,28 @@ impl Build {
                     // here.
 
                     let compiler = self.get_base_compiler()?;
-                    if let Some(lib) = self.find_llvm_tool_next_to_clang_cl(&compiler, "llvm-lib") {
+
+                    let mut cmd = if let Some(lib) =
+                        self.find_llvm_tool_next_to_clang_cl(&compiler, "llvm-lib")
+                    {
                         name = lib;
                         self.cmd(&name)
                     } else {
                         name = PathBuf::from("lib.exe");
-                        let mut cmd = match self.find_msvc_tools_find(&target, "lib.exe") {
+                        match self.find_msvc_tools_find(&target, "lib.exe") {
                             Some(t) => t,
                             None => self.cmd("lib.exe"),
-                        };
-                        if target.full_arch == "arm64ec" {
-                            cmd.arg("/machine:arm64ec");
                         }
-                        cmd
+                    };
+
+                    // `lib.exe` and `llvm-lib` seem to infer `arm64` for `arm64ec` objects, so we
+                    // need to explicitly specify `/machine:arm64ec` instead of relying on inferred
+                    // machine type.
+                    if target.full_arch == "arm64ec" {
+                        cmd.arg("/machine:arm64ec");
                     }
+
+                    cmd
                 } else if target.os == "illumos" {
                     // The default 'ar' on illumos uses a non-standard flags,
                     // but the OS comes bundled with a GNU-compatible variant.
@@ -5137,6 +5365,10 @@ impl Build {
         // CROSS_COMPILE is of the form: "arm-linux-gnueabi-"
         self.get_env("CROSS_COMPILE")
             .map(|s| s.to_string_lossy().trim_end_matches('-').to_owned())
+            // An empty `CROSS_COMPILE`, as a Makefile that doesn't set it
+            // exports, means no prefix, not the prefix `""`: `-gcc` is no
+            // compiler, and the fallbacks below still apply.
+            .filter(|prefix| !prefix.is_empty())
             .map(Cow::Owned)
             .or_else(|| {
                 // Put aside RUSTC_LINKER's prefix to be used as second choice, after CROSS_COMPILE
@@ -5192,22 +5424,23 @@ impl Build {
     }
 
     fn get_target(&self) -> Result<TargetInfo<'_>, Error> {
-        match &self.target {
-            Some(t) if Some(OsStr::new(&**t)) != self.get_cargo_env("TARGET") => {
-                TargetInfo::from_rustc_target(t)
-            }
-            // Fetch target information from environment if not set, or if the
-            // target was the same as the TARGET environment variable, in
-            // case the user did `build.target(&env::var("TARGET").unwrap())`.
-            _ => self.env.inherited().cargo_target(),
+        let target = self.get_raw_target()?;
+        if Some(OsStr::new(target)) == self.get_cargo_env("TARGET") {
+            self.env.inherited().cargo_target()
+        } else {
+            TargetInfo::from_rustc_target(target)
         }
     }
 
     /// Returns true if this build configuration is targeting Cargo's `TARGET`.
     ///
-    /// When `target` is overridden to something else (e.g., `HOST`), Cargo's
-    /// `CARGO_CFG_*` target-feature environment variables do not apply.
+    /// When `target` is overridden to something else (e.g., `HOST`) or
+    /// [`Build::build_for_host`] is enabled, Cargo's `CARGO_CFG_*`
+    /// target-feature environment variables do not apply.
     fn is_cargo_target(&self) -> bool {
+        if self.build_for_host {
+            return false;
+        }
         match &self.target {
             Some(t) => Some(OsStr::new(&**t)) == self.get_cargo_env("TARGET"),
             None => true,
@@ -5215,9 +5448,13 @@ impl Build {
     }
 
     fn get_raw_target(&self) -> Result<&str, Error> {
-        match self.target.as_deref() {
-            Some(t) => Ok(t),
-            None => self.get_cargo_env_str("TARGET"),
+        if self.build_for_host {
+            self.get_host()
+        } else {
+            match self.target.as_deref() {
+                Some(t) => Ok(t),
+                None => self.get_cargo_env_str("TARGET"),
+            }
         }
     }
 
@@ -5267,6 +5504,11 @@ impl Build {
     }
 
     fn get_dwarf_version(&self) -> Option<u32> {
+        // `-Cdwarf-version` only picks the version, it doesn't turn debug info
+        // on, so this is only used together with the `-g` flag.
+        if let Some(version) = self.rustc_dwarf_version() {
+            return Some(version);
+        }
         // Tentatively matches the DWARF version defaults as of rustc 1.62.
         let target = self.get_target().ok()?;
         if matches!(
@@ -5341,8 +5583,16 @@ impl Build {
     /// variables that are `CC`-specific such as `CC_FORCE_DISABLE`
     /// (`Build::env` applies to child processes, not to `cc` itself).
     fn get_env_overridable(&self, key: &str) -> Option<&Arc<OsStr>> {
-        // Try to look up in overrides first.
-        if let Some((_key, val)) = self.env.explicit.iter().find(|(k, _)| k.as_ref() == key) {
+        // Try to look up in overrides first. Like the tools cc runs, take
+        // the last value a key was given, and compare keys the way the OS
+        // does, so that `Path` and `PATH` are one variable on Windows.
+        if let Some((_key, val)) = self
+            .env
+            .explicit
+            .iter()
+            .rev()
+            .find(|(k, _)| build_env::is_same_key(k, OsStr::new(key)))
+        {
             return Some(val);
         }
 
@@ -5472,7 +5722,7 @@ impl Build {
     }
 
     /// The list of environment variables to check for a given env, in order of priority.
-    fn target_envs(&self, env: &str) -> Result<[String; 4], Error> {
+    fn target_envs(&self, env: &str) -> Result<Vec<String>, Error> {
         let target = self.get_raw_target()?;
         let kind = if self.get_is_cross_compile()? {
             "TARGET"
@@ -5482,12 +5732,14 @@ impl Build {
         // A `&str` pattern, like the others, rather than another instance.
         let target_u = target.replace("-", "_").replace(".", "_");
 
-        Ok([
-            format!("{env}_{target}"),
-            format!("{env}_{target_u}"),
-            format!("{kind}_{env}"),
-            env.to_string(),
-        ])
+        let mut envs = Vec::with_capacity(4);
+        envs.push(format!("{env}_{target}"));
+        envs.push(format!("{env}_{target_u}"));
+        envs.push(format!("{kind}_{env}"));
+        if !self.build_for_host || Some(OsStr::new(target)) == self.get_cargo_env("TARGET") {
+            envs.push(env.to_string());
+        }
+        Ok(envs)
     }
 
     /// Get a single-valued environment variable with target variants.
@@ -5604,8 +5856,7 @@ impl Build {
         if let Some(ret) = self
             .build_cache
             .apple_sdk_root_cache
-            .read()
-            .expect("apple_sdk_root_cache lock failed")
+            .unpoisoned_read()
             .get(sdk)
             .cloned()
         {
@@ -5614,8 +5865,7 @@ impl Build {
         let sdk_path = self.apple_sdk_root_inner(sdk)?;
         self.build_cache
             .apple_sdk_root_cache
-            .write()
-            .expect("apple_sdk_root_cache lock failed")
+            .unpoisoned_write()
             .insert(sdk, sdk_path.clone());
         Ok(sdk_path)
     }
@@ -5625,8 +5875,7 @@ impl Build {
         if let Some(ret) = self
             .build_cache
             .apple_versions_cache
-            .read()
-            .expect("apple_versions_cache lock failed")
+            .unpoisoned_read()
             .get(sdk)
             .cloned()
         {
@@ -5736,8 +5985,7 @@ impl Build {
 
         self.build_cache
             .apple_versions_cache
-            .write()
-            .expect("apple_versions_cache lock failed")
+            .unpoisoned_write()
             .insert(sdk, version.clone());
 
         version

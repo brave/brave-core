@@ -17,18 +17,31 @@ pub struct CapturedMetadataWhiteBalanceGains {
     pub G: f32,
     pub B: f32,
 }
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_DLNACAP: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 16 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_DLNADOC: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 15 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_MaxVolume: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 19 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_PacketWakeSupported: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 0 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_SendPacketWakeSupported: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 1 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_SinkProtocolInfo: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 14 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_SupportsAudio: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 8 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_SupportsImages: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 10 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_SupportsMute: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 18 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_SupportsSearch: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 17 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_SupportsSetNextAVT: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 20 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_SupportsVideo: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 9 };
+#[cfg(feature = "Win32_Foundation")]
 pub const DEVPKEY_Device_UDN: super::super::Foundation::DEVPROPKEY = super::super::Foundation::DEVPROPKEY { fmtid: windows_sys::core::GUID::from_u128(0x88ad39db_0d0c_4a38_8435_4043826b5c91), pid: 6 };
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -45,6 +58,7 @@ pub struct FaceCharacterizationBlobHeader {
     pub Count: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct FaceRectInfo {
     pub Region: super::super::Foundation::RECT,
@@ -73,6 +87,7 @@ pub struct HistogramDataHeader {
     pub Linear: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct HistogramGrid {
     pub Width: u32,
@@ -80,6 +95,7 @@ pub struct HistogramGrid {
     pub Region: super::super::Foundation::RECT,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct HistogramHeader {
     pub Size: u32,
@@ -89,12 +105,12 @@ pub struct HistogramHeader {
     pub Grid: HistogramGrid,
 }
 pub type MF_MEDIASOURCE_STATUS_INFO = i32;
-pub const MF_MEDIASOURCE_STATUS_INFO_FULLYSUPPORTED: MF_MEDIASOURCE_STATUS_INFO = 0i32;
-pub const MF_MEDIASOURCE_STATUS_INFO_UNKNOWN: MF_MEDIASOURCE_STATUS_INFO = 1i32;
-pub const MF_TRANSFER_VIDEO_FRAME_DEFAULT: MF_TRANSFER_VIDEO_FRAME_FLAGS = 0i32;
+pub const MF_MEDIASOURCE_STATUS_INFO_FULLYSUPPORTED: MF_MEDIASOURCE_STATUS_INFO = 0;
+pub const MF_MEDIASOURCE_STATUS_INFO_UNKNOWN: MF_MEDIASOURCE_STATUS_INFO = 1;
+pub const MF_TRANSFER_VIDEO_FRAME_DEFAULT: MF_TRANSFER_VIDEO_FRAME_FLAGS = 0;
 pub type MF_TRANSFER_VIDEO_FRAME_FLAGS = i32;
-pub const MF_TRANSFER_VIDEO_FRAME_IGNORE_PAR: MF_TRANSFER_VIDEO_FRAME_FLAGS = 2i32;
-pub const MF_TRANSFER_VIDEO_FRAME_STRETCH: MF_TRANSFER_VIDEO_FRAME_FLAGS = 1i32;
+pub const MF_TRANSFER_VIDEO_FRAME_IGNORE_PAR: MF_TRANSFER_VIDEO_FRAME_FLAGS = 2;
+pub const MF_TRANSFER_VIDEO_FRAME_STRETCH: MF_TRANSFER_VIDEO_FRAME_FLAGS = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct MetadataTimeStamps {

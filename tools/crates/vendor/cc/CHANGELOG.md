@@ -7,6 +7,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0](https://github.com/rust-lang/cc-rs/compare/cc-v1.12.0...cc-v1.13.0) - 2026-12-04
+
+### Added
+
+- add Build::build_for_host ([#2145](https://github.com/rust-lang/cc-rs/pull/2145))
+- support reproducible CodeView for non-cl clang ([#2137](https://github.com/rust-lang/cc-rs/pull/2137))
+- enable reproducible CodeView with `CC_REPRODUCIBLE_CODEVIEW` ([#2136](https://github.com/rust-lang/cc-rs/pull/2136))
+
+### Changed
+
+- inherit RUSTFLAGS only when compiling for Cargo's target ([#2130](https://github.com/rust-lang/cc-rs/pull/2130))
+
+### Fixed
+
+- don't write a timestamp into objects from clang for MSVC targets ([#2141](https://github.com/rust-lang/cc-rs/pull/2141))
+- ban unwrap/expect in library code ([#2138](https://github.com/rust-lang/cc-rs/pull/2138))
+- give Build::env's last value for a variable to what cc reads ([#2134](https://github.com/rust-lang/cc-rs/pull/2134))
+- forward -Cdwarf-version only when debug info is on ([#2133](https://github.com/rust-lang/cc-rs/pull/2133))
+- treat an empty CROSS_COMPILE as no prefix ([#2132](https://github.com/rust-lang/cc-rs/pull/2132))
+- *(msvc)* don't leave the flag probe's object in the temp dir ([#2131](https://github.com/rust-lang/cc-rs/pull/2131))
+- match OUT_DIR and CARGO_MANIFEST_DIR by path component in object names ([#2129](https://github.com/rust-lang/cc-rs/pull/2129))
+- *(cuda)* don't look for clang first as nvcc's host compiler ([#2126](https://github.com/rust-lang/cc-rs/pull/2126))
+- *(cuda)* run flag checks with nvcc the way the compile does ([#2124](https://github.com/rust-lang/cc-rs/pull/2124))
+- *(cuda)* don't detect the compiler family of nvcc ([#2122](https://github.com/rust-lang/cc-rs/pull/2122))
+
+### Other
+
+- extend trim-paths inheritance to external source roots ([#2146](https://github.com/rust-lang/cc-rs/pull/2146))
+- Regenerate target info ([#2143](https://github.com/rust-lang/cc-rs/pull/2143))
+- fewer processes and syscalls per build ([#2135](https://github.com/rust-lang/cc-rs/pull/2135))
+
+## [1.12.0](https://github.com/rust-lang/cc-rs/compare/cc-v1.11.3...cc-v1.12.0) - 2026-11-27
+
+### Added
+
+- pass `CPPFLAGS` to C and C++ compiles ([#2115](https://github.com/rust-lang/cc-rs/pull/2115))
+
+### Fixed
+
+- *(find-msvc-tools)* guard null BSTR UB and COM enumerator infinite loop ([#2119](https://github.com/rust-lang/cc-rs/pull/2119))
+- *(msvc)* let the archiver find `Ole32.lib` and other objects given by name ([#2114](https://github.com/rust-lang/cc-rs/pull/2114))
+- *(arm64ec)* explicitly specify `/machine:arm64ec` for `arm64ec-pc-windows-msvc` ([#2111](https://github.com/rust-lang/cc-rs/pull/2111))
+
+### Other
+
+- Regenerate target info ([#2118](https://github.com/rust-lang/cc-rs/pull/2118))
+
 ## [1.11.3](https://github.com/rust-lang/cc-rs/compare/cc-v1.11.2...cc-v1.11.3) - 2026-11-20
 
 ### Other

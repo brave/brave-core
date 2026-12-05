@@ -394,10 +394,7 @@ mod impl_ {
         }?;
         let mut attributes = Default::default();
         if unsafe {
-            get_machine_type_attributes(
-                IMAGE_FILE_MACHINE_AMD64.try_into().unwrap(),
-                &mut attributes,
-            )
+            get_machine_type_attributes(IMAGE_FILE_MACHINE_AMD64.try_into().ok()?, &mut attributes)
         } == S_OK
         {
             Some((attributes & UserEnabled) != 0)
@@ -1050,8 +1047,9 @@ mod impl_ {
         let prev = prev.as_ref().map(AsRef::as_ref).unwrap_or_default();
         let prev = env::split_paths(&prev);
         let new = paths.into_iter().chain(prev);
-        tool.env
-            .push((env.to_string().into(), env::join_paths(new).unwrap()));
+        if let Ok(joined) = env::join_paths(new) {
+            tool.env.push((env.to_string().into(), joined));
+        }
     }
 
     // Given a possible MSVC installation directory, we look for the linker and
@@ -1114,8 +1112,8 @@ mod impl_ {
                     .unwrap_or(false)
             })
             .max()?;
-        let version = max_libdir.components().next_back().unwrap();
-        let version = version.as_os_str().to_str().unwrap().to_string();
+        let version = max_libdir.components().next_back()?;
+        let version = version.as_os_str().to_str()?.to_string();
         Some((root.into(), version))
     }
 
@@ -1157,8 +1155,8 @@ mod impl_ {
             .into_iter()
             .rev()
             .find(|dir| dir.join("um").join("x64").join("kernel32.lib").is_file())?;
-        let version = dir.components().next_back().unwrap();
-        let version = version.as_os_str().to_str().unwrap().to_string();
+        let version = dir.components().next_back()?;
+        let version = version.as_os_str().to_str()?.to_string();
         Some((root.into(), version))
     }
 

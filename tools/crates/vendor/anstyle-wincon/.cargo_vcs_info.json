@@ -1,6 +1,6 @@
 {
   "git": {
-    "sha1": "368a8719474357f9d54be800b4163c9074561e37"
+    "sha1": "88429fc3375ea2fa02eefbb4951dd3d6eb92c319"
   },
   "path_in_vcs": "crates/anstyle-wincon"
 }

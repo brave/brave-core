@@ -738,14 +738,7 @@ impl UnixEpochDay {
         // Ref: https://www.benjoffe.com/fast-day-of-week
         let result = Weekday::from_monday_one_offset({
             const M: u32 = {
-                // MSRV(1.73): Just use `n.div_ceil` instead.
-                const fn div_ceil(lhs: u64, rhs: u64) -> u64 {
-                    let d = lhs / rhs;
-                    let r = lhs % rhs;
-                    if r > 0 { d + 1 } else { d }
-                }
-
-                let n = div_ceil(1u64 << 32, 7) as u32;
+                let n = (1u64 << 32).div_ceil(7) as u32;
                 assert!(n == 613_566_757);
                 n
             };

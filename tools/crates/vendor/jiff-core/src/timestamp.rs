@@ -59,12 +59,12 @@ impl Timestamp {
             debug_assert!(nanos > 0);
             // Never wraps because adding +1 to a negative i64 never overflows.
             //
-            // MSRV(1.79): Consider using `unchecked_add` here.
+            // Consider using `unchecked_add` here.
             secs += 1;
             // Never wraps because subtracting +1_000_000_000 from a positive
             // i32 never overflows.
             //
-            // MSRV(1.79): Consider using `unchecked_sub` here.
+            // Consider using `unchecked_sub` here.
             nanos -= c::NANOS_PER_SEC_32;
         } else {
             debug_assert!(secs > 0);
@@ -72,12 +72,12 @@ impl Timestamp {
             // Never wraps because subtracting +1 from a positive i64 never
             // overflows.
             //
-            // MSRV(1.79): Consider using `unchecked_add` here.
+            // Consider using `unchecked_add` here.
             secs -= 1;
             // Never wraps because adding +1_000_000_000 to a negative i32
             // never overflows.
             //
-            // MSRV(1.79): Consider using `unchecked_add` here.
+            // Consider using `unchecked_add` here.
             nanos += c::NANOS_PER_SEC_32;
         }
         Ok(Timestamp::new_unchecked(secs, nanos))
@@ -89,6 +89,7 @@ impl Timestamp {
     /// `Timestamp::new` would return an error. This can be more convenient in
     /// a `const` context where unwrapping a `Result` is not ergonomic.
     #[inline]
+    #[track_caller]
     pub const fn constant(second: i64, nanosecond: i32) -> Timestamp {
         unwrapr!(Timestamp::new(second, nanosecond), "invalid timestamp")
     }

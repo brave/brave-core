@@ -5,8 +5,8 @@ windows_link::link!("ntdll.dll" "system" fn RtlInterlockedPopEntrySList(listhead
 windows_link::link!("ntdll.dll" "system" fn RtlInterlockedPushEntrySList(listhead : *mut SLIST_HEADER, listentry : *mut SLIST_ENTRY) -> *mut SLIST_ENTRY);
 windows_link::link!("ntdll.dll" "system" fn RtlInterlockedPushListSListEx(listhead : *mut SLIST_HEADER, list : *mut SLIST_ENTRY, listend : *mut SLIST_ENTRY, count : u32) -> *mut SLIST_ENTRY);
 windows_link::link!("ntdll.dll" "system" fn RtlQueryDepthSList(listhead : *const SLIST_HEADER) -> u16);
-pub const BackOffice: SUITE_TYPE = 2i32;
-pub const Blade: SUITE_TYPE = 10i32;
+pub const BackOffice: SUITE_TYPE = 2;
+pub const Blade: SUITE_TYPE = 10;
 pub type COMPARTMENT_ID = i32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20,34 +20,34 @@ impl Default for CSTRING {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CommunicationServer: SUITE_TYPE = 3i32;
-pub const ComputeServer: SUITE_TYPE = 14i32;
-pub const DEFAULT_COMPARTMENT_ID: COMPARTMENT_ID = 1i32;
-pub const DataCenter: SUITE_TYPE = 7i32;
+pub const CommunicationServer: SUITE_TYPE = 3;
+pub const ComputeServer: SUITE_TYPE = 14;
+pub const DEFAULT_COMPARTMENT_ID: COMPARTMENT_ID = 1;
+pub const DataCenter: SUITE_TYPE = 7;
 pub type EVENT_TYPE = i32;
 pub type EXCEPTION_DISPOSITION = i32;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Diagnostics_Debug")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Diagnostics_Debug"))]
 #[derive(Clone, Copy)]
 pub struct EXCEPTION_REGISTRATION_RECORD {
-    pub Next: *mut EXCEPTION_REGISTRATION_RECORD,
+    pub Next: *mut Self,
     pub Handler: EXCEPTION_ROUTINE,
 }
-#[cfg(feature = "Win32_System_Diagnostics_Debug")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Diagnostics_Debug"))]
 impl Default for EXCEPTION_REGISTRATION_RECORD {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-#[cfg(feature = "Win32_System_Diagnostics_Debug")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Diagnostics_Debug"))]
 pub type EXCEPTION_ROUTINE = Option<unsafe extern "system" fn(exceptionrecord: *mut super::Diagnostics::Debug::EXCEPTION_RECORD, establisherframe: *const core::ffi::c_void, contextrecord: *mut super::Diagnostics::Debug::CONTEXT, dispatchercontext: *const core::ffi::c_void) -> EXCEPTION_DISPOSITION>;
-pub const EmbeddedNT: SUITE_TYPE = 6i32;
-pub const EmbeddedRestricted: SUITE_TYPE = 11i32;
-pub const Enterprise: SUITE_TYPE = 1i32;
-pub const ExceptionCollidedUnwind: EXCEPTION_DISPOSITION = 3i32;
-pub const ExceptionContinueExecution: EXCEPTION_DISPOSITION = 0i32;
-pub const ExceptionContinueSearch: EXCEPTION_DISPOSITION = 1i32;
-pub const ExceptionNestedException: EXCEPTION_DISPOSITION = 2i32;
+pub const EmbeddedNT: SUITE_TYPE = 6;
+pub const EmbeddedRestricted: SUITE_TYPE = 11;
+pub const Enterprise: SUITE_TYPE = 1;
+pub const ExceptionCollidedUnwind: EXCEPTION_DISPOSITION = 3;
+pub const ExceptionContinueExecution: EXCEPTION_DISPOSITION = 0;
+pub const ExceptionContinueSearch: EXCEPTION_DISPOSITION = 1;
+pub const ExceptionNestedException: EXCEPTION_DISPOSITION = 2;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -91,8 +91,8 @@ impl Default for FLOATING_SAVE_AREA {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct LIST_ENTRY {
-    pub Flink: *mut LIST_ENTRY,
-    pub Blink: *mut LIST_ENTRY,
+    pub Flink: *mut Self,
+    pub Blink: *mut Self,
 }
 impl Default for LIST_ENTRY {
     fn default() -> Self {
@@ -111,14 +111,14 @@ pub struct LIST_ENTRY64 {
     pub Flink: u64,
     pub Blink: u64,
 }
-pub const MAXUCHAR: u32 = 255u32;
-pub const MAXULONG: u32 = 4294967295u32;
-pub const MAXUSHORT: u32 = 65535u32;
-pub const MaxSuiteType: SUITE_TYPE = 18i32;
-pub const MultiUserTS: SUITE_TYPE = 17i32;
+pub const MAXUCHAR: u32 = 255;
+pub const MAXULONG: u32 = 4294967295;
+pub const MAXUSHORT: u32 = 65535;
+pub const MaxSuiteType: SUITE_TYPE = 18;
+pub const MultiUserTS: SUITE_TYPE = 17;
 pub type NT_PRODUCT_TYPE = i32;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Diagnostics_Debug")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Diagnostics_Debug"))]
 #[derive(Clone, Copy)]
 pub struct NT_TIB {
     pub ExceptionList: *mut EXCEPTION_REGISTRATION_RECORD,
@@ -127,40 +127,40 @@ pub struct NT_TIB {
     pub SubSystemTib: *mut core::ffi::c_void,
     pub Anonymous: NT_TIB_0,
     pub ArbitraryUserPointer: *mut core::ffi::c_void,
-    pub Self_: *mut NT_TIB,
+    pub Self_: *mut Self,
 }
-#[cfg(feature = "Win32_System_Diagnostics_Debug")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Diagnostics_Debug"))]
 impl Default for NT_TIB {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Diagnostics_Debug")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Diagnostics_Debug"))]
 #[derive(Clone, Copy)]
 pub union NT_TIB_0 {
     pub FiberData: *mut core::ffi::c_void,
     pub Version: u32,
 }
-#[cfg(feature = "Win32_System_Diagnostics_Debug")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Diagnostics_Debug"))]
 impl Default for NT_TIB_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const NULL64: u32 = 0u32;
-pub const NotificationEvent: EVENT_TYPE = 0i32;
-pub const NotificationTimer: TIMER_TYPE = 0i32;
-pub const NtProductLanManNt: NT_PRODUCT_TYPE = 2i32;
-pub const NtProductServer: NT_PRODUCT_TYPE = 3i32;
-pub const NtProductWinNt: NT_PRODUCT_TYPE = 1i32;
+pub const NULL64: u32 = 0;
+pub const NotificationEvent: EVENT_TYPE = 0;
+pub const NotificationTimer: TIMER_TYPE = 0;
+pub const NtProductLanManNt: NT_PRODUCT_TYPE = 2;
+pub const NtProductServer: NT_PRODUCT_TYPE = 3;
+pub const NtProductWinNt: NT_PRODUCT_TYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct OBJECTID {
     pub Lineage: windows_sys::core::GUID,
     pub Uniquifier: u32,
 }
-pub const OBJ_HANDLE_TAGBITS: i32 = 3i32;
+pub const OBJ_HANDLE_TAGBITS: i32 = 3;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct PROCESSOR_NUMBER {
@@ -168,8 +168,8 @@ pub struct PROCESSOR_NUMBER {
     pub Number: u8,
     pub Reserved: u8,
 }
-pub const Personal: SUITE_TYPE = 9i32;
-pub const PhoneNT: SUITE_TYPE = 16i32;
+pub const Personal: SUITE_TYPE = 9;
+pub const PhoneNT: SUITE_TYPE = 16;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct QUAD {
@@ -235,11 +235,11 @@ impl Default for RTL_BALANCED_NODE_1 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const RTL_BALANCED_NODE_RESERVED_PARENT_MASK: u32 = 3u32;
+pub const RTL_BALANCED_NODE_RESERVED_PARENT_MASK: u32 = 3;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SINGLE_LIST_ENTRY {
-    pub Next: *mut SINGLE_LIST_ENTRY,
+    pub Next: *mut Self,
 }
 impl Default for SINGLE_LIST_ENTRY {
     fn default() -> Self {
@@ -254,7 +254,7 @@ pub struct SINGLE_LIST_ENTRY32 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SLIST_ENTRY {
-    pub Next: *mut SLIST_ENTRY,
+    pub Next: *mut Self,
 }
 impl Default for SLIST_ENTRY {
     fn default() -> Self {
@@ -363,18 +363,18 @@ pub struct STRING64 {
     pub Buffer: u64,
 }
 pub type SUITE_TYPE = i32;
-pub const SecurityAppliance: SUITE_TYPE = 12i32;
-pub const SingleUserTS: SUITE_TYPE = 8i32;
-pub const SmallBusiness: SUITE_TYPE = 0i32;
-pub const SmallBusinessRestricted: SUITE_TYPE = 5i32;
-pub const StorageServer: SUITE_TYPE = 13i32;
-pub const SynchronizationEvent: EVENT_TYPE = 1i32;
-pub const SynchronizationTimer: TIMER_TYPE = 1i32;
+pub const SecurityAppliance: SUITE_TYPE = 12;
+pub const SingleUserTS: SUITE_TYPE = 8;
+pub const SmallBusiness: SUITE_TYPE = 0;
+pub const SmallBusinessRestricted: SUITE_TYPE = 5;
+pub const StorageServer: SUITE_TYPE = 13;
+pub const SynchronizationEvent: EVENT_TYPE = 1;
+pub const SynchronizationTimer: TIMER_TYPE = 1;
 pub type TIMER_TYPE = i32;
-pub const TerminalServer: SUITE_TYPE = 4i32;
-pub const UNSPECIFIED_COMPARTMENT_ID: COMPARTMENT_ID = 0i32;
+pub const TerminalServer: SUITE_TYPE = 4;
+pub const UNSPECIFIED_COMPARTMENT_ID: COMPARTMENT_ID = 0;
 pub type WAIT_TYPE = i32;
-pub const WHServer: SUITE_TYPE = 15i32;
+pub const WHServer: SUITE_TYPE = 15;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WNF_STATE_NAME {
@@ -385,8 +385,8 @@ impl Default for WNF_STATE_NAME {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WaitAll: WAIT_TYPE = 0i32;
-pub const WaitAny: WAIT_TYPE = 1i32;
-pub const WaitDequeue: WAIT_TYPE = 3i32;
-pub const WaitDpc: WAIT_TYPE = 4i32;
-pub const WaitNotification: WAIT_TYPE = 2i32;
+pub const WaitAll: WAIT_TYPE = 0;
+pub const WaitAny: WAIT_TYPE = 1;
+pub const WaitDequeue: WAIT_TYPE = 3;
+pub const WaitDpc: WAIT_TYPE = 4;
+pub const WaitNotification: WAIT_TYPE = 2;
