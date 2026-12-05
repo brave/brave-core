@@ -25,6 +25,8 @@ pub enum Kind {
     Includes,
     /// A named enum.
     Enum,
+    /// A Python file, which loads Brave's `chromium_src` override.
+    PyOverride,
     /// A GN target, by the name it is declared with.
     GnTarget,
     /// A GN `template()`, by name.
@@ -42,7 +44,41 @@ pub enum Kind {
     Regex,
 }
 
+/// The ast-grep language of an upstream file, if plaster has vocabulary for
+/// it. Files without one can only be edited with regexes.
+pub fn language_of(file: &str) -> Option<&'static str> {
+    let extension = file.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
+    match extension {
+        "h" | "cc" | "cpp" | "mm" => Some("cpp"),
+        "gn" | "gni" => Some("gn"),
+        "py" => Some("python"),
+        _ => None,
+    }
+}
+
 impl Kind {
+    /// The language of the files the kind can be declared for; a regex can
+    /// be declared for any.
+    pub fn language(self) -> Option<&'static str> {
+        match self {
+            Kind::Type
+            | Kind::Struct
+            | Kind::Union
+            | Kind::Method
+            | Kind::Section
+            | Kind::Function
+            | Kind::Feature
+            | Kind::Includes
+            | Kind::Enum
+            | Kind::Name => Some("cpp"),
+            Kind::GnTarget | Kind::GnTemplate | Kind::GnCondition | Kind::GnImports | Kind::GnVariable => {
+                Some("gn")
+            }
+            Kind::PyOverride => Some("python"),
+            Kind::Regex => None,
+        }
+    }
+
     /// Whether the kind is a class-like declaration.
     pub fn is_type(self) -> bool {
         matches!(self, Kind::Type | Kind::Struct | Kind::Union)
@@ -59,6 +95,7 @@ impl Kind {
             Kind::Feature => "cxx.feature",
             Kind::Includes => "cxx.includes",
             Kind::Enum => "cxx.enum",
+            Kind::PyOverride => "py.inline_chromium_src_override",
             Kind::GnTarget => "gn.target",
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
@@ -148,6 +185,9 @@ pub enum Action {
         result_var: Option<String>,
         return_type: Option<String>,
     },
+    /// Loads Brave's override of a Python file: its `chromium_src`
+    /// counterpart, or the file given.
+    InlineOverride(Option<String>),
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
         pattern: Pattern,

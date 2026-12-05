@@ -933,7 +933,7 @@ ts.enum("UserSelectableType",
 | `add_argument` | call | regex (`pipeline.py`) |
 | `insert_after`, `prepend`, `append` | function | regex |
 | `add_import` | imports | – |
-| `inline_chromium_src_override(file = None)` | file | `inline_chromium_src_override` (40) |
+| `py.inline_chromium_src_override(file = None)` | file: before the last top-level `__main__` guard, or at the end | `inline_chromium_src_override` (40) |
 | `add_decorator` | function, method | – |
 
 `DEPS` and `resource_ids.spec` are Python literals, so `py.dict_key` covers

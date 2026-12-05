@@ -118,7 +118,8 @@ enum Item {
     GnVariable(usize),
     /// The GN targets of one template, or of none.
     GnTemplate(Option<String>),
-    Regex { comment: String, call: String },
+    /// A call of its own, such as a regex.
+    Call { comment: String, call: String },
 }
 
 #[derive(Default)]
@@ -549,7 +550,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             single("add_at_end_of_the_file")?;
             let code = string(body, "code")?.replace('$', "$$");
             // After the last line, which a missing final line break ends.
-            file.items.push(Item::Regex {
+            file.items.push(Item::Call {
                 comment: description,
                 call: format!(
                     "re.match(re.pattern(r\"\\n?\\z\"), replace = {})",
@@ -582,7 +583,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 _ => bail!("regex needs one of `pattern` and `re_pattern`"),
             };
             let call = regex_call(&pattern, &flags, &replace, count)?;
-            file.items.push(Item::Regex {
+            file.items.push(Item::Call {
                 comment: description,
                 call,
             });
@@ -595,7 +596,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             } else {
                 (format!(r"^([ \t]*{line}[ \t]*)$"), format!("{code}\n${{1}}"))
             };
-            file.items.push(Item::Regex {
+            file.items.push(Item::Call {
                 comment: description,
                 call: format!(
                     "re.match(re.pattern({}, multiline = True), replace = {}{})",
@@ -659,6 +660,17 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 });
                 file.items.push(Item::Enum(file.enums.len() - 1));
             }
+        }
+        "inline_chromium_src_override" => {
+            single("inline_chromium_src_override")?;
+            let call = match body.get("file").and_then(Value::as_str) {
+                Some(path) => format!("py.inline_chromium_src_override(file = {})", quote(path)),
+                None => "py.inline_chromium_src_override()".to_owned(),
+            };
+            file.items.push(Item::Call {
+                comment: description,
+                call,
+            });
         }
         "add_literal_to_list" => {
             single("add_literal_to_list")?;
@@ -806,7 +818,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 Some(n) if n > 1 => format!(", expect = {n}"),
                 Some(n) => bail!("set_feature_flag_default_state with count {n}"),
             };
-            file.items.push(Item::Regex {
+            file.items.push(Item::Call {
                 comment: description,
                 call: format!(
                     "cxx.feature({}, set_default = {}{expect})",
@@ -877,7 +889,7 @@ fn render(file: &File) -> Result<String> {
             out.push('\n');
         }
         match item {
-            Item::Regex { comment: c, call } => {
+            Item::Call { comment: c, call } => {
                 out.push_str(&comment(c, ""));
                 out.push_str(call);
                 out.push('\n');

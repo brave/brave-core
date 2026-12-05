@@ -26,7 +26,9 @@ byte-identical to `patches/base-test-launcher-test_launcher.h.patch`.
 
 `replay` converts every YAML plaster under `rewrite/` to `.star` (for the
 rewriters there is vocabulary for), applies it alone to pristine upstream,
-and compares the patch with the committed one. It prints, per rewriter, how
+and compares the patch with the committed one. Files in the repositories
+`patches/.repositories.cfg` lists are read from those repositories, and
+compared with their patches under `patches/<repository>/`. It prints, per rewriter, how
 many plasters come out identical, different, failed or unsupported, and
 writes every file's outcome to the report. `convert` writes the converted
 `.star` files, to read or apply by hand.
@@ -36,7 +38,8 @@ Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_friend`, `drop_final`,
 `add_to_protected`, `add_to_public`, `preempt_function_impl`,
 `set_feature_flag_default_state`, `add_include`, `add_after_includes`,
-`add_enum_entries`, `after_function_impl`, the `blank_*` flags, and
+`add_enum_entries`, `after_function_impl`, the `blank_*` flags,
+`inline_chromium_src_override`, and
 for GN, `add_literal_to_list`, `add_import`, `append_to_target`,
 `add_literal_to_variable`, `insert_into_list`, `set_attribute` and
 `remove_attribute`. The last three ran through `gn edit`; the prototype
@@ -71,7 +74,8 @@ patches are a function of the declarations and upstream. Every invariant is a
 check in `graph.rs`, on one of two graphs:
 
 - **The declaration graph**, built from every plaster file: one plaster per
-  file, unique keys, valid nesting. Scopes an action depends on are implied
+  file, unique keys, valid nesting, and only the vocabulary of the file's
+  language (regexes go anywhere). Scopes an action depends on are implied
   (`friend` needs the type's `private:` section), so they are checked like
   declared ones.
 - **The resolved graph**: resolving a file only records, on the graph, the
@@ -122,6 +126,7 @@ can already be edited with regexes.
 | `text` | regexes: bindings and edits | `graph` |
 | `gn` | GN rules, bindings and edits | `graph`, `edit`, `ast_grep`, `sequence` |
 | `include` | `#include` placement | `ast_grep`, `sequence` |
+| `py` | Python rules, bindings and edits | `graph`, `ast_grep` |
 | `blank` | the macro-blanked copy C++ scopes are matched against | – |
 | `sequence` | values placed in turn, recorded against upstream | `graph` |
 | `convert` | YAML plasters to `.star` | – |

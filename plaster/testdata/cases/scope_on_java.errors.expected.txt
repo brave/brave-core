@@ -1,1 +1,1 @@
-scope_on_java.java.star:1:1: cxx.type("Foo") has no vocabulary for scope_on_java.java
+scope_on_java.java.star:1:1: cxx.type("Foo") cannot be declared for scope_on_java.java

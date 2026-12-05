@@ -13,6 +13,8 @@
 //! `edit` on `graph`; `cxx` on `graph`, `edit` and `ast_grep`. `ast_grep`
 //! and `patch` stand alone.
 
+pub use decl::language_of;
+
 pub mod ast_grep;
 pub mod blank;
 pub mod convert;
@@ -25,6 +27,7 @@ pub mod gn_list;
 pub mod graph;
 pub mod include;
 pub mod patch;
+pub mod py;
 pub mod replay;
 pub mod sequence;
 pub mod text;
@@ -125,38 +128,20 @@ pub fn build_graph_from_sources(sources: Vec<(String, String)>) -> Result<Graph>
     Graph::build(files)
 }
 
-/// The ast-grep language of an upstream file, if plaster has vocabulary for
-/// it. Files without one can only be edited with regexes.
-pub fn language_of(file: &str) -> Option<&'static str> {
-    let extension = file.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
-    match extension {
-        "h" | "cc" | "cpp" | "mm" => Some("cpp"),
-        "gn" | "gni" => Some("gn"),
-        _ => None,
-    }
-}
-
 /// Applies the graph's edits for `file` to `source`, its pristine upstream.
 pub fn apply(ast_grep: &ast_grep::AstGrep, graph: &Graph, file: &str, source: &str) -> Result<String> {
     let language = language_of(file);
     let mut resolution = match language {
         Some("gn") => gn::resolve(ast_grep, graph, file, source)?,
-        Some(language) => {
+        Some("python") => py::resolve(ast_grep, graph, file, source)?,
+        Some("cpp") => {
+            let language = "cpp";
             let rules = cxx::rules(graph, file);
             let matches = ast_grep.scan(language, &rules, &blank::for_parsing(source))?;
             cxx::resolve(ast_grep, language, graph, file, source, &matches)?
         }
-        None => {
-            if let Some(&id) = graph
-                .file_nodes(file)
-                .iter()
-                .find(|&&id| graph.nodes[id].kind != decl::Kind::Regex)
-            {
-                let node = &graph.nodes[id];
-                anyhow::bail!("{}: {} has no vocabulary for {file}", node.origin, node.describe());
-            }
-            graph::Resolution::default()
-        }
+        // `Graph::build` allows only regexes in other files.
+        _ => graph::Resolution::default(),
     };
     text::resolve(graph, file, source, &mut resolution)?;
     graph.check(file, &resolution, source)?;

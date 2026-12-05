@@ -1,0 +1,3 @@
+substitutions:
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override: {}

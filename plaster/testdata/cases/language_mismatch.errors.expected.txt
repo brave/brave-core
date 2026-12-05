@@ -1,0 +1,2 @@
+language_mismatch.h.star:1:1: py.inline_chromium_src_override() cannot be declared for language_mismatch.h
+language_mismatch.h.star:2:1: gn.target("foo") cannot be declared for language_mismatch.h

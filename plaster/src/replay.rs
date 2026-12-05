@@ -17,15 +17,21 @@ use anyhow::{Context, Result};
 use crate::convert;
 use crate::graph::Graph;
 
-/// Upstream files in other repositories, which `git show` on the Chromium
-/// checkout cannot read.
-const OTHER_REPOSITORIES: &[&str] = &[
-    "v8/",
-    "third_party/catapult/",
-    "third_party/devtools-frontend/src/",
-    "third_party/ffmpeg/",
-    "third_party/search_engines_data/resources/",
-];
+/// The repositories `patches/.repositories.cfg` lists inside Chromium's, as
+/// path prefixes, innermost first. Their files are read with git in that
+/// repository, and their patches are under `patches/<repository>/`.
+fn repositories(chromium_src: &Path) -> Result<Vec<String>> {
+    let config = std::fs::read_to_string(chromium_src.join("brave/patches/.repositories.cfg"))
+        .context("reading patches/.repositories.cfg")?;
+    let mut prefixes: Vec<String> = config
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("//"))
+        .filter(|path| !path.is_empty())
+        .map(|path| format!("{path}/"))
+        .collect();
+    prefixes.sort_by_key(|p| std::cmp::Reverse(p.len()));
+    Ok(prefixes)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Status {
@@ -37,18 +43,16 @@ pub enum Status {
     Stale,
     Failed,
     Unsupported,
-    OtherRepository,
 }
 
 impl Status {
-    pub const ALL: [Status; 7] = [
+    pub const ALL: [Status; 6] = [
         Status::Identical,
         Status::Whitespace,
         Status::Different,
         Status::Stale,
         Status::Failed,
         Status::Unsupported,
-        Status::OtherRepository,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -59,7 +63,6 @@ impl Status {
             Status::Stale => "stale patch",
             Status::Failed => "failed",
             Status::Unsupported => "unsupported",
-            Status::OtherRepository => "other repo",
         }
     }
 }
@@ -103,7 +106,7 @@ fn first_line(error: &anyhow::Error) -> String {
         .to_owned()
 }
 
-fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path) -> Result<Outcome> {
+fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path, repositories: &[String]) -> Result<Outcome> {
     let relative = yaml.strip_prefix(rewrite)?.to_string_lossy().into_owned();
     let file = relative.trim_end_matches(".yaml").to_owned();
     let converted = convert::convert(&std::fs::read_to_string(yaml)?);
@@ -114,10 +117,6 @@ fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path) -> Result<Outcom
         detail: String::new(),
         star: None,
     };
-    if OTHER_REPOSITORIES.iter().any(|r| file.starts_with(r)) {
-        outcome.status = Status::OtherRepository;
-        return Ok(outcome);
-    }
     let star = match converted.star {
         Ok(star) => star,
         Err(error) => {
@@ -130,13 +129,18 @@ fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path) -> Result<Outcom
         let label = format!("{file}.star");
         let decls = crate::declare::evaluate(&label, star)?;
         let graph = Graph::build(vec![(file.clone(), label, decls)])?;
-        let upstream = crate::patch::read_upstream(chromium_src, &file)?;
+        let (repository, path) = match repositories.iter().find(|r| file.starts_with(r.as_str())) {
+            Some(r) => (r.as_str(), &file[r.len()..]),
+            None => ("", file.as_str()),
+        };
+        let upstream = crate::patch::read_upstream(&chromium_src.join(repository), path)?;
         let edited = crate::apply(&crate::vendored_ast_grep(), &graph, &file, &upstream.text)?;
-        let produced = crate::patch::diff(&file, &upstream, &edited, &crate::gitattributes())?;
+        let produced = crate::patch::diff(path, &upstream, &edited, &crate::gitattributes())?;
         let committed = std::fs::read_to_string(
             chromium_src
                 .join("brave/patches")
-                .join(format!("{}.patch", file.replace('/', "-"))),
+                .join(repository)
+                .join(format!("{}.patch", path.replace('/', "-"))),
         )
         .context("reading the committed patch")?;
         let stale = !committed
@@ -148,7 +152,7 @@ fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path) -> Result<Outcom
         // a patch's lines but not the code.
         let whitespace = !stale
             && produced != committed
-            && crate::patch::apply(&file, &upstream, &committed)
+            && crate::patch::apply(path, &upstream, &committed)
                 .is_ok_and(|theirs| same_but_whitespace(&edited, &theirs));
         Ok((produced, committed, stale, whitespace))
     })();
@@ -208,6 +212,7 @@ pub fn replay(rewrite: &Path, chromium_src: &Path) -> Result<Vec<Outcome>> {
     let mut yamls = Vec::new();
     yaml_files(rewrite, &mut yamls)?;
     yamls.sort();
+    let repositories = repositories(chromium_src)?;
     let next = Mutex::new(yamls.iter());
     let outcomes = Mutex::new(Vec::new());
     let workers = std::thread::available_parallelism().map_or(4, |n| n.get());
@@ -218,7 +223,7 @@ pub fn replay(rewrite: &Path, chromium_src: &Path) -> Result<Vec<Outcome>> {
                     let Some(yaml) = next.lock().unwrap().next() else {
                         break;
                     };
-                    let outcome = replay_one(rewrite, yaml, chromium_src).unwrap_or_else(|error| Outcome {
+                    let outcome = replay_one(rewrite, yaml, chromium_src, &repositories).unwrap_or_else(|error| Outcome {
                         file: yaml.display().to_string(),
                         rewriters: BTreeSet::new(),
                         status: Status::Failed,

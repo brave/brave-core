@@ -17,7 +17,7 @@ use std::ops::Range;
 
 use anyhow::{Result, bail};
 
-use crate::decl::{Action, Decl, Expect, Kind};
+use crate::decl::{Action, Decl, Expect, Kind, language_of};
 
 pub type NodeId = usize;
 
@@ -62,12 +62,16 @@ pub struct Node {
     pub qualifier: Option<String>,
 }
 
+fn describe(kind: Kind, name: &str) -> String {
+    if name.is_empty() {
+        return format!("{}()", kind.as_str());
+    }
+    format!("{}({name:?})", kind.as_str())
+}
+
 impl Node {
     pub fn describe(&self) -> String {
-        if self.name.is_empty() {
-            return format!("{}()", self.kind.as_str());
-        }
-        format!("{}({:?})", self.kind.as_str(), self.name)
+        describe(self.kind, &self.name)
     }
 
     /// Why the node exists, for a node no plaster declares.
@@ -101,7 +105,8 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Function
         | Kind::Feature
         | Kind::Includes
-        | Kind::Enum => &[None],
+        | Kind::Enum
+        | Kind::PyOverride => &[None],
         Kind::Method | Kind::Section => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],
@@ -156,10 +161,19 @@ impl Graph {
                 None => "the top level".to_owned(),
             };
             errors.push(format!(
-                "{}: {}({:?}) cannot be declared in {place}",
+                "{}: {} cannot be declared in {place}",
                 decl.origin,
-                decl.kind.as_str(),
-                decl.name
+                describe(decl.kind, &decl.name)
+            ));
+            return;
+        }
+        if let Some(language) = decl.kind.language()
+            && language_of(file) != Some(language)
+        {
+            errors.push(format!(
+                "{}: {} cannot be declared for {file}",
+                decl.origin,
+                describe(decl.kind, &decl.name)
             ));
             return;
         }

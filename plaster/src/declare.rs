@@ -615,11 +615,29 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     }
 }
 
+#[starlark_module]
+fn py_members(builder: &mut GlobalsBuilder) {
+    /// Loads Brave's override of the file before its `__main__` guard, or
+    /// at its end: its `chromium_src` counterpart, or `file`, a workspace
+    /// path.
+    fn inline_chromium_src_override<'v>(
+        #[starlark(require = named)] file: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        if file == Some("") {
+            bail!("py.inline_chromium_src_override: `file` is empty");
+        }
+        let action = Action::InlineOverride(file.map(str::to_owned));
+        declare(eval, Kind::PyOverride, "", vec![action], &[])
+    }
+}
+
 fn globals() -> Globals {
     GlobalsBuilder::standard()
         .with_namespace("cxx", cxx_members)
         .with_namespace("re", re_members)
         .with_namespace("gn", gn_members)
+        .with_namespace("py", py_members)
         .build()
 }
 

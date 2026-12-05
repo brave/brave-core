@@ -201,8 +201,9 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::GnTemplate
             | Kind::GnCondition
             | Kind::GnImports
-            | Kind::GnVariable => {
-                unreachable!("GN files are resolved by `gn`")
+            | Kind::GnVariable
+            | Kind::PyOverride => {
+                unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
             }
         };
         rules.push(Rule::new(&rule_id(graph, id), rule));
