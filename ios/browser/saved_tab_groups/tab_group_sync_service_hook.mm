@@ -9,6 +9,7 @@
 #include "brave/ios/browser/saved_tab_groups/brave_tab_group_sync_delegate.h"
 #import "brave/ios/browser/saved_tab_groups/brave_tab_group_sync_model.h"
 #include "brave/ios/browser/saved_tab_groups/features.h"
+#import "brave/ios/browser/saved_tab_groups/tab_group_sync_bridge.h"
 #include "components/saved_tab_groups/public/tab_group_sync_service.h"
 
 namespace brave {
@@ -19,8 +20,14 @@ bool BraveTabGroupSyncServiceEnabled() {
 
 void BraveInstallTabGroupSyncDelegate(
     tab_groups::TabGroupSyncService* service) {
-  service->SetTabGroupSyncDelegate(std::make_unique<BraveTabGroupSyncDelegate>(
-      [BraveTabGroupSyncLocalModels sharedModel]));
+  id<BraveTabGroupSyncLocalModel> model =
+      [BraveTabGroupSyncLocalModels sharedModel];
+  // The bridge is registered first. The service notifies observers in
+  // registration order, and local groups have to be added before the
+  // delegate's startup close.
+  InstallTabGroupSyncBridge(service, model);
+  service->SetTabGroupSyncDelegate(
+      std::make_unique<BraveTabGroupSyncDelegate>(model));
 }
 
 }  // namespace brave
