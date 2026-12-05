@@ -1,0 +1,28 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Import the Brave accessibility toolbar-lock override.
+    add_after_line:
+      line: 'import org.chromium.cc.input.BrowserControlsState;'
+      code:
+        'import
+        org.chromium.chrome.browser.accessibility.BraveAccessibilityUtils;'
+
+  - description: |-
+      Let the user decide whether an accessibility service locks the
+      toolbar visible.
+
+      Any OEM accessibility service that merely declares touch-exploration
+      or gesture-performing capabilities trips this check, pinning the
+      toolbar even when the user never asked for that.
+      See https://github.com/brave/brave-browser/issues/45836.
+    regex:
+      re_pattern:
+        '(if \(ChromeAccessibilityUtil\.get\(\)\.isAccessibilityEnabled\(\))\)'
+      replace: |-
+        \1
+                        && BraveAccessibilityUtils.shouldLockToolbarForAccessibility())
