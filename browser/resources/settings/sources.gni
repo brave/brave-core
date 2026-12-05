@@ -223,9 +223,12 @@ if (!is_mac) {
 }
 
 if (enable_brave_vpn_wireguard) {
-  brave_settings_web_component_files +=
-      [ "brave_system_page/brave_vpn_page.ts" ]
-  brave_settings_ts_files += [ "brave_system_page/brave_vpn_browser_proxy.ts" ]
+  brave_settings_local_css_files += [ "brave_system_page/brave_vpn_page.css" ]
+  brave_settings_ts_files += [
+    "brave_system_page/brave_vpn_browser_proxy.ts",
+    "brave_system_page/brave_vpn_page.html.ts",
+    "brave_system_page/brave_vpn_page.ts",
+  ]
 }
 
 if (enable_pin_shortcut) {
