@@ -3,24 +3,36 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {AdBlockOnlyModeMixin} from './ad_block_only_mode_mixin.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {AdBlockOnlyModeMixinLit} from './ad_block_only_mode_mixin_lit.js'
 
-import {getTemplate} from './ad_block_only_mode_alert.html.js'
+import {getCss} from './ad_block_only_mode_alert.css.js'
+import {getHtml} from './ad_block_only_mode_alert.html.js'
 
-class BraveSettingsAdBlockOnlyModeAlert extends AdBlockOnlyModeMixin(PolymerElement) {
+export class BraveSettingsAdBlockOnlyModeAlertElement extends AdBlockOnlyModeMixinLit(CrLitElement) {
   static get is() {
     return 'settings-ad-block-only-mode-alert'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  onTurnOffAdBlockOnlyMode_() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  protected onTurnOffAdBlockOnlyModeClick_() {
     this.setAdBlockOnlyModeEnabled(false)
   }
 }
 
-customElements.define(BraveSettingsAdBlockOnlyModeAlert.is,
-                      BraveSettingsAdBlockOnlyModeAlert);
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-ad-block-only-mode-alert':
+        BraveSettingsAdBlockOnlyModeAlertElement
+  }
+}
+
+customElements.define(BraveSettingsAdBlockOnlyModeAlertElement.is,
+                      BraveSettingsAdBlockOnlyModeAlertElement);
