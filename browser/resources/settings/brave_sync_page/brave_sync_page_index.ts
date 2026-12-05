@@ -1,33 +1,30 @@
-/* Copyright (c) 2020 The Brave Authors. All rights reserved.
- * This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at https://mozilla.org/MPL/2.0/. */
+// Copyright (c) 2020 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
 import 'chrome://resources/cr_elements/icons.html.js';
 import '../settings_page/settings_subpage.js';
-import '../settings_shared.css.js';
 import '../settings_vars.css.js';
 import './brave_sync_subpage.js';
 import './brave_sync_manage_devices_page.js';
 import type {CrViewManagerElement} from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
 
 import {SyncBrowserProxy, SyncBrowserProxyImpl, SyncPrefs} from '/shared/settings/people_page/sync_browser_proxy.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {WebUiListenerMixin, WebUiListenerMixinInterface} from '../web_ui_listener_mixin.js';
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
-import {BaseMixin} from '../base_mixin.js'
-import {Route, Router} from '../router.js';
+import {Route} from '../router.js';
 import {routes} from '../route.js';
-import {RouteObserverMixin} from '../route_observer_mixin.js';
-import {RouteObserverMixinInterface} from '../router.js';
 import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
-import {SearchableViewContainerMixin, SearchableViewContainerMixinInterface} from '../settings_page/searchable_view_container_mixin.js';
+import {SearchableViewContainerMixinLit} from '../settings_page/searchable_view_container_mixin_lit.js';
 
 
 import {BraveSyncBrowserProxy, BraveSyncStatus} from './brave_sync_browser_proxy.js';
-import {getTemplate} from './brave_sync_page_index.html.js'
+import {getCss} from './brave_sync_page_index.css.js'
+import {getHtml} from './brave_sync_page_index.html.js'
 
 /**
  * @fileoverview
@@ -35,57 +32,45 @@ import {getTemplate} from './brave_sync_page_index.html.js'
  * custom sync.
  */
 
-const SettingsBraveSyncPageElementBase =
-SearchableViewContainerMixin(RouteObserverMixin(I18nMixin(WebUiListenerMixin(BaseMixin(PolymerElement))))) as {
-    new(): PolymerElement
-      & WebUiListenerMixinInterface
-      & I18nMixinInterface
-      & RouteObserverMixinInterface
-      & SearchableViewContainerMixinInterface
-  }
+const SettingsBraveSyncPageIndexElementBase =
+  SearchableViewContainerMixinLit(I18nMixinLit(WebUiListenerMixinLit(CrLitElement)))
 
-export interface SettingsBraveSyncPageElement {
+export interface SettingsBraveSyncPageIndexElement {
   $: {
     viewManager: CrViewManagerElement,
   };
 }
 
-export class SettingsBraveSyncPageElement extends SettingsBraveSyncPageElementBase implements SettingsPlugin {
+export class SettingsBraveSyncPageIndexElement extends SettingsBraveSyncPageIndexElementBase implements SettingsPlugin {
   static get is() {
     return 'settings-brave-sync-page-index'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
       /**
        * The current sync status, supplied by SyncBrowserProxy.
-       * @type {?SyncStatus}
        */
-      syncStatus_: Object,
-      isEncryptionSet_: {
-        type: Boolean,
-        value: false
-      },
-      syncLabel_: {
-        type: String,
-        computed: 'computeSyncLabel_(syncStatus_)'
-      },
+      syncStatus_: {type: Object},
+      isEncryptionSet_: {type: Boolean},
     };
   }
 
-
-  private declare syncStatus_: BraveSyncStatus;
-  private declare isEncryptionSet_: boolean;
-  private declare syncLabel_: string;
+  protected accessor syncStatus_: BraveSyncStatus | undefined = undefined;
+  private accessor isEncryptionSet_: boolean = false;
 
   browserProxy_: SyncBrowserProxy = SyncBrowserProxyImpl.getInstance();
   braveBrowserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance();
 
-  computeSyncLabel_() {
+  protected syncLabel_(): string {
     if (this.syncStatus_ !== undefined &&
         this.syncStatus_.hasSyncWordsDecryptionError) {
         return this.i18n('braveSyncCouldNotSyncActionLabel');
@@ -151,5 +136,11 @@ export class SettingsBraveSyncPageElement extends SettingsBraveSyncPageElementBa
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-sync-page-index': SettingsBraveSyncPageIndexElement;
+  }
+}
+
 customElements.define(
-  SettingsBraveSyncPageElement.is, SettingsBraveSyncPageElement)
+  SettingsBraveSyncPageIndexElement.is, SettingsBraveSyncPageIndexElement)
