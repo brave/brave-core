@@ -222,6 +222,9 @@ CHAR_LIMIT guidelines:
       <message name="IDS_PREFS_GROUP_SUPPORT" desc="Name of the group of top-level settings for general browser use and information, such as languages, downloads, accessibility and About Brave. This is not customer help or a help center. Shown as a header in settings search results. [CHAR_LIMIT=32]">
         Support
       </message>
+      <message name="IDS_SETTINGS_ACCESSIBILITY_LABEL_PARTS" is_accessibility_with_no_ui="true" desc="Read by screen readers only, not shown. Joins two parts of a settings row's spoken label, such as the name of the group the row starts and the row's own label, or a row's title and its summary.">
+        <ph name="FIRST_PART">%1$s<ex>Safety and protection</ex></ph>, <ph name="SECOND_PART">%2$s<ex>Autofill and passwords</ex></ph>
+      </message>
       <message name="IDS_PREFS_SUMMARY_PRIVACY" desc="One line summary below the &quot;Privacy and security&quot; row on the main settings page, listing what the page contains. &quot;Safety check&quot; is the name of a settings page. [CHAR_LIMIT=50]">
         Browsing data, safety check
       </message>
@@ -1388,8 +1391,11 @@ Your Brave account may have other forms of browsing history like searches and ac
           =1 {1 key browsing action}
           other {# key browsing actions}}
       </message>
-      <message name="IDS_HISTORY_CRITICAL_ACTIONS_TITLE" desc="Title of the list of key actions (e.g. filling a form or using a saved password) Gemini performed during a visit, shown when tapping the visit's history item." translateable="false">
+      <message name="IDS_HISTORY_CRITICAL_ACTIONS_TITLE" desc="Title of the list of key actions (e.g. filling a form or using a saved password) Gemini performed during a visit, shown below the visit's history item when it's expanded, where the title doesn't open the visit's conversation with Gemini (i.e. in Page Info)." translateable="false">
         Gemini actions
+      </message>
+      <message name="IDS_HISTORY_CRITICAL_ACTIONS_OPEN_IN_GEMINI" desc="Header of the list of key actions (e.g. filling a form or using a saved password) Gemini performed during a visit, shown below the visit's history item when it's expanded. Tapping it opens the visit's conversation with Gemini, or the user's Gemini activity." translateable="false">
+        Open the history in Gemini
       </message>
 
       <!-- Privacy Guide -->
@@ -4089,9 +4095,8 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       </message>
 
       <!-- Android Desktop Account Menu -->
-      <!-- TODO(crbug.com/546299633): Make translateable once the multi-profile UI is finalized. -->
-      <message name="IDS_ACCOUNT_MENU_ADD_PROFILE" desc="Title of the account menu item that creates a new profile." translateable="false">
-        **Add**
+      <message name="IDS_ACCOUNT_MENU_ADD_CHROME_PROFILE" desc="The text label of the account menu item that creates a new Brave profile. Same as IDS_PROFILE_MENU_ADD_PROFILE on desktop.">
+        Add Brave profile
       </message>
       <message name="IDS_ACCOUNT_MENU_PROMO_CARD_DESCRIPTION" desc="Subtitle of the promo card in the account menu when signed out.">
         Sign in to get your bookmarks, passwords, and more on all your devices
@@ -6323,6 +6328,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_KEYBOARD_SHORTCUT_RESET_ZOOM" desc="A text label that appears next to the keyboard shortcut that will reset the zoom back to the original size. The shortcut description is shown in a system dialog along with all other supported shortcuts. [CHAR_LIMIT=55]">
         Reset zoom
       </message>
+      <message name="IDS_KEYBOARD_SHORTCUT_TOGGLE_FULLSCREEN" desc="A text label that appears next to the keyboard shortcut that will enter or exit full screen. The shortcut description is shown in a system dialog along with all other supported shortcuts. [CHAR_LIMIT=55]">
+        Enter or exit full screen
+      </message>
       <message name="IDS_KEYBOARD_SHORTCUT_RELOAD_PAGE" desc="A text label that appears next to the keyboard shortcut that will reload the current page. The shortcut description is shown in a system dialog along with all other supported shortcuts. [CHAR_LIMIT=55]">
         Reload the current page
       </message>
@@ -6620,6 +6628,11 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_EXTENSIONS_MENU_MANAGE_TOOLBAR_IPH" desc="IPH message pointing to the extension puzzle piece shown after a user installs their first extension explaining they can manage their extensions in the toolbar.">
         Manage your extensions in the toolbar
       </message>
+      <if expr="enable_extensions_core">
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_IPH" desc="IPH message pointing to the extensions puzzle piece shown on a site where a newly installed extension has its host permissions withheld on click, explaining how to change site access permissions in the extensions menu.">
+          Select “Only when you click” under <ph name="EXTENSION_NAME">%1$s<ex>Sample Extension</ex></ph> in this menu to change how a site can access your data.
+        </message>
+      </if>
 
       <!-- Search Widget strings -->
       <message name="IDS_SEARCH_WIDGET_DEFAULT" desc="Default text for the search widget">
@@ -8240,6 +8253,12 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_GLIC_MIC_DISABLED_SNACKBAR" desc="Snackbar message shown when the microphone is disabled and unable to prompt user for permission.">
         Enable mic to use voice
       </message>
+      <message name="IDS_SETTINGS_GLIC_PERMISSIONS_CAMERA_TOGGLE" desc="Title of the setting in Gemini in Brave settings that lets Gemini use the device camera, for example to take a photo to share in a chat. [CHAR_LIMIT=32]">
+        Camera
+      </message>
+      <message name="IDS_SETTINGS_GLIC_PERMISSIONS_CAMERA_TOGGLE_SUBLABEL" desc="Sublabel under the Camera setting in Gemini in Brave settings, explaining that it lets the user take photos with the device camera and share them with Gemini, that those photos are saved in Gemini History if it is on, and that the user's data is not used to improve the model.">
+        Use your camera to take and share photos with Gemini. When you take photos with Gemini, the photos are stored in Gemini History (if it’s on). Your data is not used to improve generative AI models.
+      </message>
       <message name="IDS_GLIC_MIC_PERMISSION_DIALOG_TITLE" desc="Title for dialog asking user for microphone permission for Gemini.">
         Gemini wants to use your microphone
       </message>
@@ -8272,11 +8291,14 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_TTC_SESSION_END_DESCRIPTION" desc="Accessibility description of the TTC session pill. Tapping it ends the session." translateable="false">
         End TTC session
       </message>
-      <message name="IDS_TTC_VOICE_PLATE_PAUSE" desc="Accessibility label and tooltip of the button that pauses (mutes) the microphone, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
-        Pause microphone
+      <message name="IDS_TTC_VOICE_PLATE_MUTE" desc="Accessibility label and tooltip of the button that mutes the microphone, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
+        Mute microphone
       </message>
-      <message name="IDS_TTC_VOICE_PLATE_RESUME" desc="Accessibility label and tooltip of the button that resumes (unmutes) the microphone, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
-        Resume microphone
+      <message name="IDS_TTC_VOICE_PLATE_UNMUTE" desc="Accessibility label and tooltip of the button that unmutes the microphone, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
+        Unmute microphone
+      </message>
+      <message name="IDS_TTC_VOICE_PLATE_SAVE_TRACE" desc="Accessibility label and tooltip of a debug-only button, shown to developers and dogfooders, that saves a trace of the session to a file, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
+        Save trace
       </message>
       <message name="IDS_TTC_VOICE_PLATE_TITLE" desc="Placeholder accessibility pane title and label of the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
         TTC

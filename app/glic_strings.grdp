@@ -143,43 +143,83 @@
     Relaunch Brave
   </message>
   <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_GEMINI_HEADER" desc="Headline on the notice shown in the Gemini Enterprise side panel when an administrator has turned off Gemini Enterprise and Brave must be relaunched to apply the change.">
-    Gemini Enterprise not available for Gemini in Brave
+    Gemini Enterprise in Brave isn't available
   </message>
   <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_GEMINI_BODY_1" desc="First paragraph of the body text on the notice shown in the Gemini Enterprise side panel when an administrator has turned off Gemini Enterprise but still allows Gemini in Brave, and Brave must be relaunched to switch to Gemini in Brave. Explains why Gemini Enterprise is unavailable.">
     Gemini Enterprise in Brave isn't available due to your organization's policies.
   </message>
-  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_GEMINI_BODY_2" desc="Second paragraph of the body text on the notice shown in the Gemini Enterprise side panel when an administrator has turned off Gemini Enterprise but still allows Gemini in Brave. Explains what changes after switching to Gemini in Brave.">
-    You can continue using Gemini in Brave, but it will no longer find or reference information managed by your organization. Your chat history may not carry over.
-  </message>
-  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_GEMINI_BODY_3" desc="Third paragraph of the body text on the notice shown in the Gemini Enterprise side panel when an administrator has turned off Gemini Enterprise but still allows Gemini in Brave. Shown above a 'Relaunch Brave' button.">
-    Switching requires relaunching Brave.
-  </message>
   <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_OTHER_GEIC_HEADER" desc="Headline on the notice shown in the Gemini Enterprise side panel when an administrator has changed the Gemini Enterprise configuration and Brave must be relaunched to apply the change.">
-    Relaunch required to continue browsing with Gemini
+    Relaunch to continue browsing with Gemini
   </message>
   <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_OTHER_GEIC_BODY" desc="Body text on the notice shown in the Gemini Enterprise side panel when an administrator has changed the Gemini Enterprise configuration and Brave must be relaunched to apply the change.">
-    Your organization has updated policies and requires you to relaunch Brave to continue using Gemini Enterprise in Brave
+    Your organization has updated its policies for Gemini Enterprise in Brave and requires you to relaunch your browser to continue.
   </message>
-  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEMINI_TO_GEIC_HEADER" desc="Headline on the notice shown in the Gemini side panel after an administrator configured Gemini Enterprise and Brave switched to it.">
-    You're now browsing with Gemini Enterprise
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_GEIC_TO_OTHER_GEIC_BODY_2" desc="Second paragraph of the body text on the notice shown in the Gemini Enterprise side panel when an administrator has changed the Gemini Enterprise configuration and Brave must be relaunched to apply the change. Shown above a 'Relaunch Brave' button.">
+    Your chat history or settings might be affected.
   </message>
-  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEMINI_TO_GEIC_BODY" desc="Body text on the notice shown in the Gemini side panel after an administrator configured Gemini Enterprise and Brave switched to it.">
-    Your organization set up Gemini Enterprise in Brave. Ask Gemini about anything as you browse, and get answers grounded in files and services across your organization.
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEMINI_TO_GEIC_HEADER" desc="Headline on the notice shown in the Gemini side panel after an administrator configured Gemini Enterprise and Brave switched to it. Also shown, above a 'Relaunch Brave' button, when an administrator configures Gemini Enterprise during a session for a prior user of Gemini in Brave.">
+    Welcome to Gemini Enterprise in Brave
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEMINI_TO_GEIC_BODY_1" desc="First paragraph of the body text on the notice shown in the Gemini side panel after an administrator configured Gemini Enterprise and Brave switched to it. Also shown, above a 'Relaunch Brave' button, when an administrator configures Gemini Enterprise during a session for a prior user of Gemini in Brave. Explains how Gemini Enterprise works.">
+    You can now browse with Gemini that's built for work. It can find info or provide answers grounded in your organization's files and services.
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEMINI_TO_GEIC_BODY_2" desc="Second paragraph of the body text on the notice shown in the Gemini side panel after an administrator configured Gemini Enterprise and Brave switched to it. Also shown, above a 'Relaunch Brave' button, when an administrator configures Gemini Enterprise during a session for a prior user of Gemini in Brave. Explains that prior chat history does not transfer.">
+    Your chat history won't transfer over.
   </message>
   <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_GEMINI_HEADER" desc="Headline on the notice shown in the Gemini side panel after an administrator turned off Gemini Enterprise and Brave switched to Gemini in Brave.">
-    Gemini Enterprise is no longer available
+    Gemini Enterprise in Brave isn't available
   </message>
-  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_GEMINI_BODY" desc="Body text on the notice shown in the Gemini side panel after an administrator turned off Gemini Enterprise and Brave switched to Gemini in Brave.">
-    Your organization turned off Gemini Enterprise in Brave. You can continue using Gemini in Brave, but it will no longer find or reference information managed by your organization. Your chat history may not carry over.
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_GEMINI_BODY_1" desc="First paragraph of the body text on the notice shown in the Gemini side panel after an administrator turned off Gemini Enterprise and Brave switched to Gemini in Brave. Explains why Gemini Enterprise is unavailable and what changes.">
+    Gemini Enterprise in Brave isn't available due to your organization's policies. You can continue browsing and working with Gemini, but it isn't connected to your organization's sources. Answers won't be grounded in your organization's files and services.
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_GEMINI_BODY_2" desc="Second paragraph of the body text on the notice shown in the Gemini side panel after an administrator turned off Gemini Enterprise and Brave switched to Gemini in Brave. Explains that prior chat history does not transfer.">
+    Your chat history won't transfer over.
   </message>
   <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_OTHER_GEIC_HEADER" desc="Headline on the notice shown in the Gemini side panel after an administrator changed the Gemini Enterprise configuration and Brave applied it.">
-    Gemini Enterprise was updated
+    Your organization has updated its policies for Gemini Enterprise in Brave
   </message>
   <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_GEIC_TO_OTHER_GEIC_BODY" desc="Body text on the notice shown in the Gemini side panel after an administrator changed the Gemini Enterprise configuration and Brave applied it.">
-    Your organization updated its policies for Gemini Enterprise in Brave. Your chat history may not carry over.
+    Your chat history or settings might be affected
   </message>
   <message name="IDS_GLIC_PROVIDER_SWITCH_NOTICE_ACTION_BUTTON" desc="Button label on the notice shown in the Gemini side panel after Brave switched provider for the user. Dismisses the notice and loads the new provider.">
     Continue
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_PROVIDER_SWITCH_GEMINI_TO_GEIC_BODY_3" desc="Third paragraph of the body text on the notice shown in the Gemini side panel when a Gemini in Brave user is switched to Gemini Enterprise in Brave by their administrator during a session and Brave must be relaunched to apply the transition. Shown above a 'Relaunch Brave' button.">
+    Relaunch Brave to start browsing with Gemini Enterprise.
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_PROVIDER_SWITCH_GEIC_TO_GEMINI_BODY_2" desc="Second paragraph of the body text on the notice shown in the Gemini Enterprise side panel above a 'Relaunch Brave' button when an administrator disables Gemini Enterprise while still allowing Gemini in Brave during an active session. Explains what changes after switching.">
+    You can continue browsing and working with Gemini, but it isn't connected to your organization's sources. Answers won't be grounded in your organization's files and services, and your chat history won't transfer over.
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_PROVIDER_SWITCH_GEIC_TO_GEMINI_BODY_3" desc="Third paragraph of the body text on the notice shown in the Gemini Enterprise side panel above a 'Relaunch Brave' button when an administrator disables Gemini Enterprise while still allowing Gemini in Brave during an active session. Prompts the user to relaunch Brave.">
+    Relaunch Brave to continue browsing with Gemini.
+  </message>
+  <!-- TODO(crbug.com/592254672): Pre-landed for M160 translation freeze; to be wired in follow-up CLs. -->
+  <message name="IDS_GLIC_PROVIDER_SWITCH_CHOICE_GEIC_AVAILABLE_HEADER" desc="Headline on the prompt shown in the Gemini side panel when the administrator of a managed browser has enabled Gemini Enterprise in Brave and the user can choose whether to switch to it.">
+    Gemini Enterprise in Brave now available
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_CHOICE_GEIC_AVAILABLE_BODY_1" desc="First paragraph of the body text on the prompt shown in the Gemini side panel when the administrator of a managed browser has enabled Gemini Enterprise in Brave and the user can choose whether to switch to it. DOMAIN is the managing organization's domain name (e.g. example.com) or the fallback phrase 'your organization'.">
+    The administrator of this browser has enabled Gemini Enterprise in Brave. It's set up by <ph name="DOMAIN">$1<ex>example.com</ex></ph> for work. It can find info or provide answers grounded in the organization's files and services.
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_CHOICE_GEIC_AVAILABLE_BODY_2" desc="Second paragraph of the body text on the prompt shown in the Gemini side panel when the administrator of a managed browser has enabled Gemini Enterprise in Brave and the user can choose whether to switch to it. Explains chat history and settings reversibility.">
+    If you switch, your chat history won't transfer over, but you can switch back anytime in settings.
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_CHOICE_ACCEPT_BUTTON" desc="Primary button label on the prompt allowing the user to switch to Gemini Enterprise in Brave.">
+    Switch to Gemini Enterprise
+  </message>
+  <message name="IDS_GLIC_PROVIDER_SWITCH_CHOICE_DISMISS_BUTTON" desc="Secondary button label on the prompt allowing the user to decline switching to Gemini Enterprise in Brave for now.">
+    Not now
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_SWITCH_TO_GEIC_HEADER" desc="Headline on the notice shown in the Gemini side panel when the user chose to switch to Gemini Enterprise in Brave and Brave must be relaunched.">
+    Relaunch to start browsing with Gemini Enterprise in Brave
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_SWITCH_TO_GEIC_BODY" desc="Body text on the notice shown in the Gemini side panel above a 'Relaunch Brave' button when the user chose to switch to Gemini Enterprise in Brave and Brave must be relaunched.">
+    Your chat history won't transfer over, but you can still find it at <ph name="GEMINI_URL">gemini.google.com<ex>gemini.google.com</ex></ph>. You can also switch back to the Gemini originally associated with your Brave sync chain anytime in settings.
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_KEEP_GEMINI_HEADER" desc="Headline on the notice shown in the Gemini side panel when the user chose to continue using the Gemini associated with their Brave sync chain instead of Gemini Enterprise in Brave and Brave must be relaunched.">
+    Relaunch to continue using your current Gemini
+  </message>
+  <message name="IDS_GLIC_RELAUNCH_REQUIRED_KEEP_GEMINI_BODY" desc="Body text on the notice shown in the Gemini side panel above a 'Relaunch Brave' button when the user chose to continue using the Gemini associated with their Brave sync chain instead of Gemini Enterprise in Brave and Brave must be relaunched.">
+    Brave needs to relaunch to continue browsing with the Gemini originally associated with your Brave sync chain
   </message>
 
   <message name="IDS_GLIC_MANAGED_BY_ORGANIZATION" desc="Text shown when the feature is managed by the organization but not disabled." formatter_data="android_java">
@@ -572,6 +612,12 @@
   <message name="IDS_GLIC_BUTTON_CXMENU_UNPIN" desc="Name of the Glic button context menu item for unpinning Glic." formatter_data="android_java">
     Unpin
   </message>
+  <message name="IDS_GLIC_BUTTON_CXMENU_RECORD_SKILL" desc="Temporary label of the Glic button context menu item for starting skill recording." translateable="false">
+    Record a skill
+  </message>
+  <message name="IDS_GLIC_BUTTON_CXMENU_STOP_RECORDING" desc="Temporary label of the Glic button context menu item for stopping skill recording." translateable="false">
+    Stop recording
+  </message>
 
   <!-- Gemini tab strip button label -->
   <message name="IDS_GLIC_SETTING_LABEL" desc="Label in setting list used to open Gemini in Brave settings." formatter_data="android_java">
@@ -673,6 +719,15 @@
   </message>
   <message name="IDS_GLIC_SELECTION_SWITCH_PROVIDER_TOOLTIP" desc="Tooltip and accessibility label/description for the provider icon and prompt input box in the selection overlay explaining how to switch providers. '(Tab)' refers to the keyboard Tab key, not a browser tab.">
     Switch provider (Tab)
+  </message>
+  <message name="IDS_GLIC_SELECTION_START_VOICE_INPUT" desc="Tooltip and accessibility label for the microphone button in the selection prompt box that starts voice dictation input. [CHAR_LIMIT=30]">
+    Use voice input
+  </message>
+  <message name="IDS_GLIC_SELECTION_STOP_VOICE_INPUT" desc="Tooltip and accessibility label for the stop button in the selection prompt box that stops voice dictation input and inserts the transcribed text into the input box without submitting. [CHAR_LIMIT=30]">
+    Stop voice input
+  </message>
+  <message name="IDS_GLIC_SELECTION_VOICE_INPUT_LISTENING" desc="Placeholder text shown in the selection prompt box while Brave is actively listening for voice dictation input. [CHAR_LIMIT=30]">
+    Listening...
   </message>
   <message name="IDS_GLIC_SELECTION_FETCHING_PAGE_CONTENT" desc="Tooltip for the disabled arrow button in the selection prompt box while Brave is still getting the page content to send with the prompt.">
     Fetching the page content
@@ -835,5 +890,55 @@
   </message>
   <message name="IDS_SETTINGS_GLIC_SWITCH_TO_GEIC_CONSIDER_2" desc="Second bullet under 'Things to consider' in the assistant-switching section on a consumer Gemini settings subpage noting that different data privacy terms may apply when switching to Gemini Enterprise.">
     Different data privacy terms may apply
+  </message>
+
+  <!-- Glic Tab Picker modal strings -->
+  <message name="IDS_GLIC_TAB_PICKER_TITLE_WITH_ORIGIN" desc="Title of the Gemini in Brave tab picker modal dialog when opened by a web page, asking the user which open browser tabs to share with that site. ORIGIN is the formatted host or origin requesting tab access (e.g. gemini.google.com).">
+    Share tabs with <ph name="ORIGIN">$1<ex>gemini.google.com</ex></ph>
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_TITLE_DEFAULT" desc="Default title of the Gemini in Brave tab picker modal dialog when opened without a specific web origin (such as from the Gemini side panel), asking the user which open browser tabs to share with Gemini.">
+    Share tabs with Gemini
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_OPEN_TABS_ARIA_LABEL" desc="Accessible region label for the left-hand pane of the Gemini in Brave tab picker modal dialog listing open browser tabs that can be selected for sharing.">
+    Open tabs
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_SEARCH_PLACEHOLDER" desc="Placeholder text and accessible label for the search input field in the Gemini in Brave tab picker modal dialog used to filter open tabs by title, domain, or tab group.">
+    Search open tabs
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_CLEAR_SEARCH_ARIA_LABEL" desc="Accessible label and tooltip for the 'x' button inside the search input field of the Gemini in Brave tab picker modal dialog that clears the current search query.">
+    Clear search
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_CURRENT_WINDOW_HEADING" desc="Section header in the Gemini in Brave tab picker modal dialog above the list of open tabs belonging to the current browser window.">
+    Current window
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_OTHER_WINDOWS_HEADING" desc="Section header in the Gemini in Brave tab picker modal dialog above the list of open tabs belonging to other browser windows.">
+    Other windows
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_PREVIEW_HEADING" desc="Header and accessible region label for the right-hand pane of the Gemini in Brave tab picker modal dialog showing a live thumbnail preview of the hovered or selected tab.">
+    Preview
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_EMPTY_SEARCH_TITLE" desc="Empty-state message shown in the tab list of the Gemini in Brave tab picker modal dialog when no open tabs match the user's search query.">
+    No matching tabs
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_EMPTY_TABS_TITLE" desc="Empty-state message shown in the tab list of the Gemini in Brave tab picker modal dialog when there are no eligible open browser tabs available to share.">
+    No open tabs available
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_PREVIEW_EMPTY_HINT" desc="Hint text shown beneath the placeholder illustration in the preview pane of the Gemini in Brave tab picker modal dialog when no tab is currently previewed.">
+    Hover or select a tab to preview
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_PRIVACY_NOTE" desc="Privacy disclosure subtitle below the title of the Gemini in Brave tab picker modal dialog when opened by a web page, reassuring the user that only the tabs they check will be shared with that site.">
+    Site only sees selected tabs
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_PRIVACY_NOTE_DEFAULT" desc="Default privacy disclosure subtitle below the title of the Gemini in Brave tab picker modal dialog when opened without a specific web origin, reassuring the user that only the tabs they check will be shared with Gemini.">
+    Gemini only sees selected tabs
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_CANCEL_BUTTON" desc="Label for the Cancel button in the footer of the Gemini in Brave tab picker modal dialog that closes the dialog without changing shared tabs.">
+    Cancel
+  </message>
+  <message name="IDS_GLIC_TAB_PICKER_SHARE_WITH_COUNT_BUTTON" desc="Label for the primary confirmation button (verb action) in the footer of the Gemini in Brave tab picker modal dialog. COUNT is the number of selected tabs (e.g. 0 shows 'Share', 2 shows 'Share (2)').">
+    {COUNT, plural,
+      =0 {Share}
+      =1 {Share (1)}
+      other {Share (#)}}
   </message>
 </grit-part>
