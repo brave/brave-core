@@ -44,7 +44,7 @@ export abstract class BraveAccountRowBaseElement<
   // `& object` is only here to satisfy the @webui-eslint/lit-property-accessor
   // lint rule, which expects Object reactive properties to be typed as objects.
   // The actual shape of `state` is defined by the `State` constraint above.
-  protected accessor state!: State & object
+  accessor state!: State & object
 
   // Tags the bare per-state intent into the union the service expects.
   protected abstract makeVerificationIntent(intent: Intent): VerificationIntent
