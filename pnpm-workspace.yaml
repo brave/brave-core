@@ -71,9 +71,9 @@ overrides:
   'body-parser': '1.20.9'
   'glob': '14.0.6'
   'http-proxy-middleware': '2.0.12'
-  'minimatch': '11.0.8'
+  'minimatch': '11.0.10'
   'terser': '5.51.4'
-  'websocket-driver': '0.8.1'
+  'websocket-driver': '0.8.3'
   'ws': '8.23.1'
   # Pinned per major line: consumers span all three and the fixes were backported.
   'brace-expansion@1': '1.1.21'
