@@ -100,7 +100,6 @@ def add_dependencies():
         'cargo-audit',
         'wasm-bindgen-cli',
         'wasm-opt',
-        'wasm-pack',
     ]
     dict = vars(versions)
     for dep in dependencies:

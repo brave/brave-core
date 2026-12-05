@@ -12,12 +12,10 @@ build_crate("wasm_crates") {
   crates = [
     "wasm-bindgen-cli",
     "wasm-opt",
-    "wasm-pack",
   ]
 
   executable_outputs = [
     "wasm-bindgen",
     "wasm-opt",
-    "wasm-pack",
   ]
 }
