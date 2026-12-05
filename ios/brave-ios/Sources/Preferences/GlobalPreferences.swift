@@ -197,6 +197,11 @@ extension Preferences {
       key: "chromium.sync.openTabsEnabled",
       default: false
     )
+    /// The sync type saved tab groups enabled for the device in sync chain.
+    public static let syncSavedTabGroupsEnabled = Option<Bool>(
+      key: "chromium.sync.syncSavedTabGroupsEnabled",
+      default: false
+    )
     /// Node Id for last bookmark folder
     public static let lastBookmarksFolderNodeId = Option<Int?>(
       key: "chromium.last.bookmark.folder.node.id",

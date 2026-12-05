@@ -5,17 +5,22 @@
 
 #include "brave/ios/browser/saved_tab_groups/brave_tab_group_sync_delegate.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "base/containers/span.h"
 #include "base/no_destructor.h"
 #include "base/strings/sys_string_conversions.h"
 #include "base/synchronization/lock.h"
+#include "base/uuid.h"
 #import "brave/ios/browser/saved_tab_groups/brave_tab_group_sync_model.h"
 #include "brave/ios/browser/saved_tab_groups/saved_tab_url.h"
 #include "brave/ios/browser/saved_tab_groups/tab_group_id.h"
+#include "components/prefs/pref_service.h"
 #include "components/saved_tab_groups/public/saved_tab_group_tab.h"
+#include "components/saved_tab_groups/public/tab_group_sync_service.h"
 #include "components/tab_groups/tab_group_color.h"
+#include "ios/chrome/browser/shared/model/prefs/pref_names.h"
 #include "url/gurl.h"
 
 namespace brave {
@@ -68,11 +73,74 @@ std::vector<int> SyncTabIDs(NSArray<NSNumber*>* numbers) {
   return ids;
 }
 
+NSUUID* UuidForBaseUuid(const base::Uuid& uuid) {
+  if (!uuid.is_valid()) {
+    return nil;
+  }
+  return [[NSUUID alloc]
+      initWithUUIDString:base::SysUTF8ToNSString(uuid.AsLowercaseString())];
+}
+
+base::Uuid BaseUuidForNSUUID(NSUUID* uuid) {
+  if (!uuid) {
+    return base::Uuid();
+  }
+  return base::Uuid::ParseCaseInsensitive(
+      base::SysNSStringToUTF8(uuid.UUIDString));
+}
+
+// Saved tabs in model order. A tab this device has not mapped keeps sync id 0.
+NSArray<BraveTabGroupSyncRemoteTab*>* RemoteTabs(
+    const tab_groups::SavedTabGroup& group) {
+  NSMutableArray<BraveTabGroupSyncRemoteTab*>* tabs = [NSMutableArray array];
+  for (const tab_groups::SavedTabGroupTab& saved : group.saved_tabs()) {
+    NSUUID* saved_id = UuidForBaseUuid(saved.saved_tab_guid());
+    if (!saved_id) {
+      continue;
+    }
+    const int32_t sync_tab_id =
+        saved.local_tab_id().has_value() && *saved.local_tab_id() > 0
+            ? static_cast<int32_t>(*saved.local_tab_id())
+            : 0;
+    NSURL* url = nil;
+    if (saved.url().is_valid()) {
+      url = [NSURL URLWithString:base::SysUTF8ToNSString(saved.url().spec())];
+    }
+    [tabs
+        addObject:[[BraveTabGroupSyncRemoteTab alloc]
+                      initWithSavedTabID:saved_id
+                                   title:base::SysUTF16ToNSString(saved.title())
+                                     URL:url
+                               syncTabID:sync_tab_id]];
+  }
+  return tabs;
+}
+
+void WriteLocalTabIds(tab_groups::TabGroupSyncService* service,
+                      const tab_groups::LocalTabGroupID& local_id,
+                      NSArray<BraveTabGroupSyncRemoteTab*>* tabs) {
+  if (!service) {
+    return;
+  }
+  for (BraveTabGroupSyncRemoteTab* tab in tabs) {
+    if (tab.syncTabID <= 0) {
+      continue;
+    }
+    const base::Uuid saved_tab_id = BaseUuidForNSUUID(tab.savedTabID);
+    if (!saved_tab_id.is_valid()) {
+      continue;
+    }
+    service->UpdateLocalTabId(local_id, saved_tab_id, tab.syncTabID);
+  }
+}
+
 }  // namespace
 
 BraveTabGroupSyncDelegate::BraveTabGroupSyncDelegate(
-    id<BraveTabGroupSyncLocalModel> model)
-    : model_(model) {}
+    id<BraveTabGroupSyncLocalModel> model,
+    tab_groups::TabGroupSyncService* service,
+    PrefService* pref_service)
+    : model_(model), service_(service), pref_service_(pref_service) {}
 BraveTabGroupSyncDelegate::~BraveTabGroupSyncDelegate() = default;
 
 std::unique_ptr<tab_groups::TabGroupSyncDelegate::ScopedBatchOperation>
@@ -93,10 +161,50 @@ BraveTabGroupSyncDelegate::CreateScopedLocalObserverPauser() {
 }
 
 void BraveTabGroupSyncDelegate::CreateLocalTabGroup(
-    const tab_groups::SavedTabGroup& tab_group) {}
+    const tab_groups::SavedTabGroup& tab_group) {
+  // The setting defaults off, so a remote group stays closed until it is on.
+  if (!pref_service_ ||
+      !pref_service_->GetBoolean(prefs::kAutomaticallyOpenTabGroupsEnabled)) {
+    return;
+  }
+  if (tab_group.saved_tabs().empty()) {
+    return;
+  }
+  if (tab_group.local_group_id().has_value() &&
+      [[model_ localGroupIDs]
+          containsObject:UuidForGroup(*tab_group.local_group_id())]) {
+    return;
+  }
+
+  std::unique_ptr<tab_groups::ScopedLocalObservationPauser> pauser =
+      CreateScopedLocalObserverPauser();
+  (void)pauser;
+  NSArray<BraveTabGroupSyncRemoteTab*>* tabs = RemoteTabs(tab_group);
+  if (tabs.count == 0) {
+    return;
+  }
+  NSUUID* group_id = [model_
+      createRemoteGroupWithTitle:base::SysUTF16ToNSString(tab_group.title())
+                           color:static_cast<int16_t>(tab_group.color())
+                            tabs:tabs];
+  std::optional<tab_groups::LocalTabGroupID> local_id = GroupForUuid(group_id);
+  if (!local_id || !service_) {
+    return;
+  }
+  service_->UpdateLocalTabGroupMapping(
+      tab_group.saved_guid(), *local_id,
+      tab_groups::OpeningSource::kAutoOpenedFromSync);
+  WriteLocalTabIds(service_, *local_id, tabs);
+}
 
 void BraveTabGroupSyncDelegate::CloseLocalTabGroup(
-    const tab_groups::LocalTabGroupID& local_id) {}
+    const tab_groups::LocalTabGroupID& local_id) {
+  std::unique_ptr<tab_groups::ScopedLocalObservationPauser> pauser =
+      CreateScopedLocalObserverPauser();
+  (void)pauser;
+  [model_ closeRemoteGroupWithID:UuidForGroup(local_id)
+                         ungroup:ShouldUngroup(local_id)];
+}
 
 void BraveTabGroupSyncDelegate::ConnectLocalTabGroup(
     const tab_groups::SavedTabGroup& group) {}
@@ -105,7 +213,29 @@ void BraveTabGroupSyncDelegate::DisconnectLocalTabGroup(
     const tab_groups::LocalTabGroupID& local_id) {}
 
 void BraveTabGroupSyncDelegate::UpdateLocalTabGroup(
-    const tab_groups::SavedTabGroup& group) {}
+    const tab_groups::SavedTabGroup& group) {
+  if (!group.local_group_id().has_value()) {
+    return;
+  }
+  std::unique_ptr<tab_groups::ScopedLocalObservationPauser> pauser =
+      CreateScopedLocalObserverPauser();
+  (void)pauser;
+  NSArray<BraveTabGroupSyncRemoteTab*>* tabs = RemoteTabs(group);
+  [model_ updateRemoteGroupWithID:UuidForGroup(*group.local_group_id())
+                            title:base::SysUTF16ToNSString(group.title())
+                            color:static_cast<int16_t>(group.color())
+                             tabs:tabs];
+  WriteLocalTabIds(service_, *group.local_group_id(), tabs);
+}
+
+bool BraveTabGroupSyncDelegate::ShouldUngroup(
+    const tab_groups::LocalTabGroupID& local_id) const {
+  if (!service_ ||
+      std::ranges::contains(service_->GetDeletedGroupIds(), local_id)) {
+    return false;
+  }
+  return !service_->GetGroup(local_id).has_value();
+}
 
 std::vector<tab_groups::LocalTabGroupID>
 BraveTabGroupSyncDelegate::GetLocalTabGroupIds() {
@@ -198,6 +328,23 @@ base::Lock& ModelLock() {
 id<BraveTabGroupSyncLocalModel> g_model = nil;
 
 }  // namespace
+
+@implementation BraveTabGroupSyncRemoteTab
+
+- (instancetype)initWithSavedTabID:(NSUUID*)savedTabID
+                             title:(NSString*)title
+                               URL:(NSURL*)URL
+                         syncTabID:(int32_t)syncTabID {
+  if ((self = [super init])) {
+    _savedTabID = [savedTabID copy];
+    _title = [title copy];
+    _URL = [URL copy];
+    _syncTabID = syncTabID;
+  }
+  return self;
+}
+
+@end
 
 @implementation BraveTabGroupSyncLocalModels
 

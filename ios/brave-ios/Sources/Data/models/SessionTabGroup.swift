@@ -44,7 +44,8 @@ public final class SessionTabGroup: NSManagedObject, CRUD {
     sessionWindow: SessionWindow,
     index: Int32,
     title: String,
-    groupId: UUID = UUID()
+    groupId: UUID = UUID(),
+    color: Int16 = 0
   ) {
     guard let entity = NSEntityDescription.entity(forEntityName: "SessionTabGroup", in: context)
     else {
@@ -58,7 +59,7 @@ public final class SessionTabGroup: NSManagedObject, CRUD {
     self.index = index
     self.groupId = groupId
     self.title = title
-    self.color = 0
+    self.color = (0...8).contains(color) ? color : 0
     self.collapsed = false
   }
 
@@ -79,7 +80,13 @@ extension SessionTabGroup {
   /// Creates a group in the given window containing the given tabs. Tabs that are already in
   /// another group are moved, and any group left empty by that is deleted. Nothing is created if
   /// the window doesn't exist, or if a group with the same `groupId` already does.
-  public static func create(groupId: UUID, windowId: UUID, title: String, tabIds: [UUID]) {
+  public static func create(
+    groupId: UUID,
+    windowId: UUID,
+    title: String,
+    tabIds: [UUID],
+    color: Int16 = 0
+  ) {
     DataController.perform { context in
       guard let window = SessionWindow.from(windowId: windowId, in: context),
         from(groupId: groupId, in: context) == nil
@@ -94,9 +101,18 @@ extension SessionTabGroup {
         sessionWindow: window,
         index: lastIndex.map { $0 + 1 } ?? 0,
         title: title,
-        groupId: groupId
+        groupId: groupId,
+        color: color
       )
       move(tabs, to: group, in: context)
+    }
+  }
+
+  /// Stores a `TabGroupColorId`. An unknown value is grey.
+  public static func setColor(groupId: UUID, color: Int16) {
+    DataController.perform { context in
+      guard let group = from(groupId: groupId, in: context) else { return }
+      group.color = (0...8).contains(color) ? color : 0
     }
   }
 

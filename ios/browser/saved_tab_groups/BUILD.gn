@@ -25,6 +25,7 @@ source_set("sync_delegate") {
   # forwards that dep to its generated bundle targets. Unit tests depend on
   # it directly, and that target lives outside //brave/ios/BUILD.gn.
   visibility = [
+    ":sync_tab_helper",
     ":unit_tests",
     "//brave/ios:*",
   ]
@@ -40,7 +41,9 @@ source_set("sync_delegate") {
     "tab_group_sync_service_hook.mm",
   ]
   deps = [
+    "//components/prefs",
     "//components/tab_groups",
+    "//ios/chrome/browser/shared/model/prefs:pref_names",
     "//url",
   ]
   public_deps = [
@@ -50,6 +53,23 @@ source_set("sync_delegate") {
     "//components/saved_tab_groups/public",
   ]
   frameworks = [ "Foundation.framework" ]
+}
+
+source_set("sync_tab_helper") {
+  sources = [
+    "brave_tab_group_sync_tab_helper.h",
+    "brave_tab_group_sync_tab_helper.mm",
+  ]
+  deps = [
+    ":sync_delegate",
+    "//ios/chrome/browser/saved_tab_groups/model",
+    "//net",
+  ]
+  public_deps = [
+    "//base",
+    "//components/saved_tab_groups/public",
+    "//ios/web/public",
+  ]
 }
 
 source_set("unit_tests") {
