@@ -4,30 +4,30 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import './brave_adblock_subpage.js'
-import '../site_settings/md_select.css.js'
 
-import {PolymerElement} from '//resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
-import {AdBlockOnlyModeMixin} from '../ad_block_only_mode_page/ad_block_only_mode_mixin.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {AdBlockOnlyModeMixinLit} from '../ad_block_only_mode_page/ad_block_only_mode_mixin_lit.js'
 
 import {loadTimeData} from '../i18n_setup.js'
 import { Router} from '../router.js'
 import {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js'
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js';
+import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js'
 
 import {
   DefaultBraveShieldsBrowserProxy,
   DefaultBraveShieldsBrowserProxyImpl
 } from './default_brave_shields_browser_proxy.js'
 
-import {getTemplate} from './default_brave_shields_page.html.js'
+import {getCss} from './default_brave_shields_page.css.js'
+import {getHtml} from './default_brave_shields_page.html.js'
 
 import '../ad_block_only_mode_page/ad_block_only_mode_alert.js'
 import '../social_blocking_page/social_blocking_page.js';
 
-interface BraveShieldsPage {
+export interface BraveShieldsPageElement {
   $: {
     adControlType: HTMLSelectElement,
     cookieControlType: HTMLSelectElement,
@@ -46,157 +46,102 @@ type ControlType = {
   value: string
 }
 
-const BraveShieldsPageBase =
-  AdBlockOnlyModeMixin(WebUiListenerMixin(I18nMixin(SettingsViewMixin(PolymerElement))))
+const BraveShieldsPageElementBase =
+  AdBlockOnlyModeMixinLit(
+    WebUiListenerMixinLit(I18nMixinLit(SettingsViewMixinLit(CrLitElement))))
 
 /**
  * 'settings-default-brave-shields-page' is the settings page containing brave's
  * default shields.
  */
-class BraveShieldsPage extends BraveShieldsPageBase {
+export class BraveShieldsPageElement extends BraveShieldsPageElementBase {
   static get is () {
     return 'settings-default-brave-shields-page'
   }
 
-  static get template () {
-    return getTemplate()
+  static override get styles () {
+    return getCss()
   }
 
-  static get properties () {
+  override render () {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties () {
     return {
-      adControlTypes_: {
-        readOnly: true,
-        type: Array,
-        value: function () {
-          return [
-            {
-              value: 'block',
-              name: loadTimeData.getString('blockAdsTrackersAggressive'),
-            },
-            {
-              value: 'block_third_party',
-              name: loadTimeData.getString('blockAdsTrackersStandard'),
-            },
-            {
-              value: 'allow',
-              name: loadTimeData.getString('allowAdsTrackers'),
-            }
-          ]
-        }
-      },
-      fingerprintingControlTypes_: {
-          readOnly: true,
-          type: Array,
-          value: function () {
-            return [
-              {
-                value: 'block',
-                name: loadTimeData.getString('strictFingerprinting'),
-              },
-              {
-                value: 'default',
-                name: loadTimeData.getString('standardFingerprinting'),
-              },
-              {
-                value: 'allow',
-                name: loadTimeData.getString('allowAllFingerprinting'),
-              }
-            ]
-          }
-      },
-      httpsUpgradeControlTypes_: {
-          readOnly: true,
-          type: Array,
-          value: function () {
-            return [
-                { value: 'block',
-                  name: loadTimeData.getString('strictHttpsUpgrade') },
-                { value: 'block_third_party',
-                  name: loadTimeData.getString('standardHttpsUpgrade') },
-                { value: 'allow',
-                  name: loadTimeData.getString('disabledHttpsUpgrade') }
-            ]
-          }
-      },
-      adControlType_: String,
-      cookieControlTypes_: Array,
-      cookieControlType_: {
-        type: String,
-        value: 'block_third_party'
-      },
-      fingerprintingControlType_: String,
-      httpsUpgradeControlType_: String,
-      isAdBlockRoute_: {
-        type: Boolean,
-        value: false
-      },
-      isShowBraveShieldsInPageInfoEnabled_: {
-        type: Boolean,
-        value: loadTimeData.getBoolean('isShowBraveShieldsInPageInfoEnabled')
-      },
-      isHttpsByDefaultEnabled_: {
-        type: Boolean,
-        value: loadTimeData.getBoolean('isHttpsByDefaultEnabled')
-      },
-      showStrictFingerprintingMode_: {
-        type: Boolean,
-        value: loadTimeData.getBoolean('showStrictFingerprintingMode')
-      },
-      isForgetFirstPartyStorageFeatureEnabled_: {
-        type: Boolean,
-        value: loadTimeData.getBoolean('isForgetFirstPartyStorageFeatureEnabled')
-      },
-      isNoScriptEnabled_: {
-        type: Boolean,
-        value: false,
-      },
-      isForgetFirstPartyStorageEnabled_: {
-        type: Boolean,
-        value: false,
-      },
-      isFingerprintingEnabled_: {
-        type: Boolean,
-        value: true,
-      },
-      isContactInfoSaveFlagEnabled_: {
-        type: Boolean,
-        value: true,
-      },
-      isBlockElementFeatureEnabled_: {
-        type: Boolean,
-        value: loadTimeData.getBoolean('isBlockElementFeatureEnabled')
-      },
-      isAllowElementBlockerInPrivateModeEnabled_: {
-        type: Boolean,
-        value: true,
-      }
+      adControlType_: {type: String},
+      cookieControlTypes_: {type: Array},
+      cookieControlType_: {type: String},
+      fingerprintingControlType_: {type: String},
+      httpsUpgradeControlType_: {type: String},
+      isNoScriptEnabled_: {type: Boolean},
+      isForgetFirstPartyStorageEnabled_: {type: Boolean},
+      isFingerprintingEnabled_: {type: Boolean},
+      isContactInfoSaveFlagEnabled_: {type: Boolean},
+      isAllowElementBlockerInPrivateModeEnabled_: {type: Boolean},
     }
   }
 
-  private declare adControlTypes_: ControlType[]
-  private declare adControlType_: 'allow' | 'block' | 'block_third_party'
-  private declare isAdBlockRoute_: boolean
-  private declare cookieControlTypes_: ControlType[]
-  private declare cookieControlType_: string
-  private declare httpsUpgradeControlType_: string
-  private declare isNoScriptEnabled_: boolean
-  private declare isForgetFirstPartyStorageEnabled_: boolean
-  private declare isFingerprintingEnabled_: boolean
-  private declare isContactInfoSaveFlagEnabled_: boolean
-  private declare isAllowElementBlockerInPrivateModeEnabled_: boolean
-  private declare fingerprintingControlTypes_: ControlType[]
-  private declare fingerprintingControlType_: string
-  private declare httpsUpgradeControlTypes_: ControlType[]
-  private declare isHttpsByDefaultEnabled_: boolean
-  private declare showStrictFingerprintingMode_: boolean
-  private declare isBlockElementFeatureEnabled_: boolean
-  private declare isForgetFirstPartyStorageFeatureEnabled_: boolean
-  private declare isShowBraveShieldsInPageInfoEnabled_: boolean
+  protected readonly adControlTypes_: ControlType[] = [
+    {
+      value: 'block',
+      name: loadTimeData.getString('blockAdsTrackersAggressive'),
+    },
+    {
+      value: 'block_third_party',
+      name: loadTimeData.getString('blockAdsTrackersStandard'),
+    },
+    {
+      value: 'allow',
+      name: loadTimeData.getString('allowAdsTrackers'),
+    }
+  ]
+  protected readonly fingerprintingControlTypes_: ControlType[] = [
+    {
+      value: 'block',
+      name: loadTimeData.getString('strictFingerprinting'),
+    },
+    {
+      value: 'default',
+      name: loadTimeData.getString('standardFingerprinting'),
+    },
+    {
+      value: 'allow',
+      name: loadTimeData.getString('allowAllFingerprinting'),
+    }
+  ]
+  protected readonly httpsUpgradeControlTypes_: ControlType[] = [
+    { value: 'block',
+      name: loadTimeData.getString('strictHttpsUpgrade') },
+    { value: 'block_third_party',
+      name: loadTimeData.getString('standardHttpsUpgrade') },
+    { value: 'allow',
+      name: loadTimeData.getString('disabledHttpsUpgrade') }
+  ]
+  protected readonly isShowBraveShieldsInPageInfoEnabled_: boolean =
+    loadTimeData.getBoolean('isShowBraveShieldsInPageInfoEnabled')
+  protected readonly isHttpsByDefaultEnabled_: boolean =
+    loadTimeData.getBoolean('isHttpsByDefaultEnabled')
+  protected readonly showStrictFingerprintingMode_: boolean =
+    loadTimeData.getBoolean('showStrictFingerprintingMode')
+  protected readonly isForgetFirstPartyStorageFeatureEnabled_: boolean =
+    loadTimeData.getBoolean('isForgetFirstPartyStorageFeatureEnabled')
+  protected readonly isBlockElementFeatureEnabled_: boolean =
+    loadTimeData.getBoolean('isBlockElementFeatureEnabled')
+
+  protected accessor adControlType_: string = ''
+  protected accessor cookieControlTypes_: ControlType[] = []
+  protected accessor cookieControlType_: string = 'block_third_party'
+  protected accessor fingerprintingControlType_: string = ''
+  protected accessor httpsUpgradeControlType_: string = ''
+  protected accessor isNoScriptEnabled_: boolean = false
+  protected accessor isForgetFirstPartyStorageEnabled_: boolean = false
+  protected accessor isFingerprintingEnabled_: boolean = true
+  protected accessor isContactInfoSaveFlagEnabled_: boolean = true
+  protected accessor isAllowElementBlockerInPrivateModeEnabled_: boolean = true
 
   private browserProxy_: DefaultBraveShieldsBrowserProxy =
     DefaultBraveShieldsBrowserProxyImpl.getInstance()
-
-  private hasConnectedBefore_ = false
 
   override connectedCallback () {
     super.connectedCallback()
@@ -206,41 +151,27 @@ class BraveShieldsPage extends BraveShieldsPageBase {
     this.onShieldsSettingsChanged_()
     this.addWebUiListener('brave-shields-settings-changed',
       () => { this.onShieldsSettingsChanged_() })
-
-    // dom-repeat re-inserts its <option>s on reconnect, which resets each
-    // <select> to its last option without Polymer's `selected` bindings
-    // noticing. Wait for the re-insertion, then resync.
-    if (this.hasConnectedBefore_) {
-      queueMicrotask(() => {
-        this.$.adControlType.value = this.adControlType_
-        this.$.httpsUpgradeControlType.value = this.httpsUpgradeControlType_
-        this.$.fingerprintingSelectControlType.value =
-          this.fingerprintingControlType_
-        this.$.cookieControlType.value = this.cookieControlType_
-      })
-    }
-    this.hasConnectedBefore_ = true
   }
 
   override getAssociatedControlFor(childViewId: string): HTMLElement {
     switch (childViewId) {
       case 'adblock':
-        return this.shadowRoot!.querySelector('#contentFiltersRow')!;
+        return this.shadowRoot.querySelector('#contentFiltersRow')!;
       default:
         throw new Error(`Unknown child view id: ${childViewId}`)
     }
   }
 
-  onAdblockPageClick_() {
+  protected onAdblockPageClick_() {
     const router = Router.getInstance()
     router.navigateTo(router.getRoutes().SHIELDS_ADBLOCK)
   }
 
-  controlEqual_ (val1: unknown, val2: unknown) {
+  protected controlEqual_ (val1: unknown, val2: unknown) {
     return val1 === val2
   }
 
-  onShieldsSettingsChanged_ () {
+  private onShieldsSettingsChanged_ () {
     Promise.all([
       this.browserProxy_.isAdControlEnabled(),
       this.browserProxy_.isFirstPartyCosmeticFilteringEnabled()
@@ -259,18 +190,19 @@ class BraveShieldsPage extends BraveShieldsPageBase {
     })
 
     this.browserProxy_.getHideBlockAllCookieTogle().then(value => {
-      this.cookieControlTypes_ = [
+      const cookieControlTypes = [
         { value: 'block_third_party',
           name: loadTimeData.getString('block3rdPartyCookies') },
         { value: 'allow',
           name: loadTimeData.getString('allowAllCookies') }
       ]
       if (!value) {
-        this.cookieControlTypes_.unshift({
+        cookieControlTypes.unshift({
           value: 'block',
           name: loadTimeData.getString('blockAllCookies')
         })
       }
+      this.cookieControlTypes_ = cookieControlTypes
     })
 
     this.browserProxy_.getFingerprintingControlType().then(value => {
@@ -299,55 +231,61 @@ class BraveShieldsPage extends BraveShieldsPageBase {
     })
   }
 
-  onAdControlChange_ () {
+  protected onAdControlChange_ () {
     const setting = this.$.adControlType.value
     const adControlType = (setting !== 'allow')
     this.browserProxy_.setAdControlType(adControlType)
     this.browserProxy_.setCosmeticFilteringControlType(setting)
   }
 
-  onCookieControlChange_ () {
+  protected onCookieControlChange_ () {
     this.browserProxy_.setCookieControlType(this.$.cookieControlType.value)
   }
 
-  onFingerprintingSelectControlChange_ () {
+  protected onFingerprintingSelectControlChange_ () {
     this.browserProxy_.
       setFingerprintingControlType(this.$.fingerprintingSelectControlType.value)
   }
 
-  onFingerprintingToggleControlChange_ () {
+  protected onFingerprintingToggleSettingsBooleanControlChange_ () {
     this.browserProxy_.setFingerprintingBlockEnabled(
       this.$.fingerprintingToggleControlType.checked)
   }
 
-  onHttpsUpgradeControlChange_ () {
+  protected onHttpsUpgradeControlChange_ () {
     this.browserProxy_.setHttpsUpgradeControlType(
       this.$.httpsUpgradeControlType.value)
   }
 
-  onNoScriptControlChange_ () {
+  protected onNoScriptSettingsBooleanControlChange_ () {
     this.browserProxy_.
       setNoScriptControlType(this.$.noScriptControlToggle.checked)
   }
 
-  onForgetFirstPartyStorageToggleChange_ () {
+  protected onForgetFirstPartyStorageToggleSettingsBooleanControlChange_ () {
     this.browserProxy_.setForgetFirstPartyStorageEnabled(
       this.$.forgetFirstPartyStorageControlType.checked
     )
   }
 
-  onAllowElementBlockerInPrivateModeToggle_ () {
+  protected onAllowElementBlockerInPrivateModeSettingsBooleanControlChange_ () {
     this.browserProxy_.setAllowElementBlockerInPrivateModeEnabled(
       this.$.allowElementBlockerInPrivateModeToggle.checked
     )
   }
 
-  onSaveContactInfoToggle_() {
+  protected onSaveContactInfoSettingsBooleanControlChange_() {
     this.browserProxy_.setContactInfoSaveFlag(
       this.$.setContactInfoSaveFlagToggle.checked
     )
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-default-brave-shields-page': BraveShieldsPageElement
+  }
+}
+
 customElements.define(
-  BraveShieldsPage.is, BraveShieldsPage)
+  BraveShieldsPageElement.is, BraveShieldsPageElement)
