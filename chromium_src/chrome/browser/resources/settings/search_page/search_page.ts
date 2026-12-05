@@ -5,7 +5,7 @@
 
 import '../brave_search_engines_page/brave_search_engines_page.js'
 import '../brave_search_engines_page/normal_search_engine_list_dialog.js'
-// settings-brave-search-page's own template references this, but doesn't
+// settings-brave-search-engines-page's own template references this, but doesn't
 // import it itself -- it relies on whoever registers it to also pull this in.
 import '../brave_search_engines_page/private_search_engine_list_dialog.js'
 

@@ -52,5 +52,5 @@ mangle((root) => {
   }
   enginesSubpageTrigger.insertAdjacentHTML(
     'beforebegin',
-    '<settings-brave-search-page></settings-brave-search-page>')
+    '<settings-brave-search-engines-page></settings-brave-search-engines-page>')
 }, (t) => t.text.includes('enginesSubpageTrigger'))
