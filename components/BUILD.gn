@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
+import("//brave/components/brave_news/common/buildflags/buildflags.gni")
 import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wayback_machine/buildflags/buildflags.gni")
@@ -147,6 +148,9 @@ test("brave_components_unittests") {
     }
     if (enable_ai_chat) {
       deps += [ "//brave/components/ai_chat/content/browser:unit_tests" ]
+    }
+    if (enable_brave_news) {
+      deps += [ "//brave/components/brave_news/browser/sync:unit_tests" ]
     }
     if (enable_playlist) {
       deps += [ "//brave/components/playlist/content/browser:unit_tests" ]
