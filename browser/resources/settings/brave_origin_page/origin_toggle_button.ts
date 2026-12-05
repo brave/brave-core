@@ -6,63 +6,55 @@
 import 'chrome://resources/cr_elements/cr_toggle/cr_toggle.js';
 import 'chrome://resources/cr_elements/cr_icon/cr_icon.js';
 import 'chrome://resources/brave/leo.bundle.js';
-import '../settings_shared.css.js';
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {getTemplate} from './origin_toggle_button.html.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import * as BraveOriginMojom from '../brave_origin_settings.mojom-webui.js';
+import {getCss} from './origin_toggle_button.css.js';
+import {getHtml} from './origin_toggle_button.html.js';
 
-export class OriginToggleButtonElement extends PolymerElement {
+export class OriginToggleButtonElement extends CrLitElement {
   static get is() {
     return 'origin-toggle-button';
   }
 
-  static get template() {
-    return getTemplate();
+  static override get styles() {
+    return getCss();
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)();
+  }
+
+  static override get properties() {
     return {
       policyKey: {
         type: String,
-        reflectToAttribute: true,
+        reflect: true,
       },
-      inverted: {
-        type: Boolean,
-        value: false,
-      },
-      label: String,
-      subLabel: String,
-      icon: String,
-      checked_: {
-        type: Boolean,
-        value: false,
-        observer: 'onCheckedChanged_',
-      },
+      inverted: {type: Boolean},
+      label: {type: String},
+      subLabel: {type: String},
+      icon: {type: String},
+      checked_: {type: Boolean},
     };
   }
 
-  declare policyKey: string;
-  declare inverted: boolean;
-  declare label: string;
-  declare subLabel: string;
-  declare icon: string;
-  declare checked_: boolean;
+  accessor policyKey: string = '';
+  accessor inverted: boolean = false;
+  accessor label: string = '';
+  accessor subLabel: string = '';
+  accessor icon: string = '';
+  protected accessor checked_: boolean = false;
   private braveOriginHandler_:
-      BraveOriginMojom.BraveOriginSettingsHandlerRemote;
+      BraveOriginMojom.BraveOriginSettingsHandlerRemote =
+          BraveOriginMojom.BraveOriginSettingsHandler.getRemote();
 
   get checked(): boolean {
     return this.checked_;
   }
 
-  override ready() {
-    super.ready();
-    // Set defaults immediately so element renders
-    this.checked_ = false;
-    // Initialize the mojo handler
-    this.braveOriginHandler_ =
-        BraveOriginMojom.BraveOriginSettingsHandler.getRemote();
-    // Then load actual values
+  override connectedCallback() {
+    super.connectedCallback();
     this.loadPolicyValue_();
   }
 
@@ -84,18 +76,14 @@ export class OriginToggleButtonElement extends PolymerElement {
     }
   }
 
-  private onRowClick_() {
-    // handleToggleChange_ will be called by the observer
+  protected onRowClick_() {
     this.checked_ = !this.checked_;
+    this.handleToggleChange_();
   }
 
-  private async onCheckedChanged_(_newValue: boolean, oldValue: boolean) {
-    // Skip during initialization when oldValue is undefined
-    if (oldValue === undefined) {
-      return;
-    }
-
-    await this.handleToggleChange_();
+  protected onToggleChange_(e: CustomEvent<boolean>) {
+    this.checked_ = e.detail;
+    this.handleToggleChange_();
   }
 
   private async handleToggleChange_() {
@@ -103,7 +91,6 @@ export class OriginToggleButtonElement extends PolymerElement {
       return;
     }
 
-    // The checked_ value has already been updated by Polymer's two-way binding
     // Apply inversion when setting the value
     const valueToSet = this.inverted ? !this.checked_ : this.checked_;
 
@@ -114,16 +101,19 @@ export class OriginToggleButtonElement extends PolymerElement {
       if (!success) {
         this.checked_ = !this.checked_;
       } else {
-        this.dispatchEvent(new CustomEvent('policy-value-changed', {
-          bubbles: true,
-          composed: true,
-        }));
+        this.fire('policy-value-changed');
       }
     } catch (error) {
       console.error(
           'origin-toggle-button: Error setting policy value', error);
       this.checked_ = !this.checked_;
     }
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'origin-toggle-button': OriginToggleButtonElement;
   }
 }
 
