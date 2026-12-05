@@ -42,7 +42,7 @@ class JSPolkadotProvider final : public gin::Wrappable<JSPolkadotProvider>,
       v8::Isolate* isolate) override;
   const gin::WrapperInfo* wrapper_info() const override;
 
-  static void Install(content::RenderFrame* render_frame);
+  static void Install(base::WeakPtr<content::RenderFrame> weak_render_frame);
 
  private:
   bool EnsureConnected();

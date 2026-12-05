@@ -42,7 +42,7 @@ class JSEthereumProvider final : public gin::Wrappable<JSEthereumProvider>,
 
   static void Install(bool install_ethereum_provider,
                       bool allow_overwrite_window_ethereum_provider,
-                      content::RenderFrame* render_frame);
+                      base::WeakPtr<content::RenderFrame> weak_render_frame);
 
   // gin::WrappableBase
   gin::ObjectTemplateBuilder GetObjectTemplateBuilder(

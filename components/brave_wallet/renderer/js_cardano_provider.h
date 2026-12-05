@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "base/memory/weak_ptr.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "content/public/renderer/render_frame.h"
 #include "content/public/renderer/render_frame_observer.h"
@@ -41,7 +42,7 @@ class JSCardanoProvider final : public gin::Wrappable<JSCardanoProvider>,
       v8::Isolate* isolate) override;
   const gin::WrapperInfo* wrapper_info() const override;
 
-  static void Install(content::RenderFrame* render_frame);
+  static void Install(base::WeakPtr<content::RenderFrame> weak_render_frame);
 
  private:
   bool EnsureConnected();

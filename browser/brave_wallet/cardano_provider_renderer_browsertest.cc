@@ -99,6 +99,32 @@ std::string NonWriteableScriptProperty(const std::string& property) {
       property, property);
 }
 
+// Defines a getter for `property` on the window of a sandboxed iframe without
+// allow-scripts. A same-origin navigation with allow-scripts then reuses that
+// window and installs the providers, which reads the property. The getter
+// removes the iframe, resolves the returned promise and returns
+// `getter_result`.
+std::string RemoveFrameFromGetterScript(std::string_view property,
+                                        std::string_view getter_result) {
+  return absl::StrFormat(
+      R"(new Promise((resolve) => {
+           const f = document.createElement('iframe');
+           f.sandbox = 'allow-same-origin';
+           f.src = location.href;
+           document.body.appendChild(f);
+           Object.defineProperty(f.contentWindow, '%s', {
+             get() {
+               f.remove();
+               resolve(true);
+               return %s;
+             }
+           });
+           f.sandbox = 'allow-same-origin allow-scripts';
+           f.src = location.href + '?2';
+         }))",
+      property, getter_result);
+}
+
 class TestCardanoProvider : public brave_wallet::mojom::CardanoProvider {
  public:
   TestCardanoProvider() = default;
@@ -382,6 +408,38 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, AttachIfWalletCreated) {
   auto result = EvalJs(web_contents(browser()), kCheckCardanoProviderScript);
   EXPECT_EQ(base::Value(true), result);
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
+}
+
+// Installing providers reads the page's window, so page script can run and
+// remove the frame, destroying its RenderFrame. Installing must not touch it
+// afterwards.
+IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest,
+                       FrameRemovedByPageGetterDuringInstall) {
+  // The getters only run if these providers get installed.
+  ASSERT_EQ(base::Value(true),
+            EvalJs(web_contents(browser()), kCheckCardanoProviderScript));
+  ASSERT_EQ(base::Value(true),
+            EvalJs(web_contents(browser()), "!!window.braveEthereum"));
+
+  const struct {
+    const char* property;
+    const char* getter_result;
+  } cases[] = {
+      // The Cardano installer itself reads window.cardano.
+      {"cardano", "undefined"},
+      {"cardano", "{}"},
+      // An earlier installer removes the frame, so the Cardano installer is
+      // entered without one.
+      {"braveEthereum", "1"},
+  };
+  for (const auto& c : cases) {
+    SCOPED_TRACE(testing::Message() << c.property << " -> " << c.getter_result);
+    EXPECT_EQ(base::Value(true),
+              EvalJs(web_contents(browser()),
+                     RemoveFrameFromGetterScript(c.property, c.getter_result)));
+    // The renderer must have survived the install.
+    EXPECT_EQ(2, EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
+  }
 }
 
 IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, NonWritableCardanoBrave) {

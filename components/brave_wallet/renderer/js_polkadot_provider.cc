@@ -9,7 +9,6 @@
 #include <tuple>
 #include <utility>
 
-#include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/types/pass_key.h"
 #include "brave/components/brave_wallet/renderer/js_polkadot_injected.h"
@@ -92,16 +91,19 @@ const gin::WrapperInfo* JSPolkadotProvider::wrapper_info() const {
 }
 
 // static
-void JSPolkadotProvider::Install(content::RenderFrame* render_frame) {
-  CHECK(render_frame);
-
+void JSPolkadotProvider::Install(
+    base::WeakPtr<content::RenderFrame> weak_render_frame) {
+  // An earlier installer's page script may have removed the frame.
+  if (!weak_render_frame) {
+    return;
+  }
   v8::Isolate* isolate =
-      render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
+      weak_render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
 
   v8::HandleScope handle_scope(isolate);
 
   v8::Local<v8::Context> context =
-      render_frame->GetWebFrame()->MainWorldScriptContext();
+      weak_render_frame->GetWebFrame()->MainWorldScriptContext();
   if (context.IsEmpty()) {
     return;
   }
@@ -152,9 +154,13 @@ void JSPolkadotProvider::Install(content::RenderFrame* render_frame) {
         context, gin::StringToV8(isolate, kInjectedWeb3), injected_web3_desc);
   }
 
+  if (!weak_render_frame) {
+    return;
+  }
   JSPolkadotProvider* polkadot_provider =
       cppgc::MakeGarbageCollected<JSPolkadotProvider>(
-          isolate->GetCppHeap()->GetAllocationHandle(), render_frame);
+          isolate->GetCppHeap()->GetAllocationHandle(),
+          weak_render_frame.get());
 
   v8::Local<v8::Object> polkadot_provider_object =
       polkadot_provider->GetWrapper(isolate).ToLocalChecked();
