@@ -655,7 +655,6 @@ source_set("ui") {
       "views/bookmarks/brave_bookmark_bar_view.h",
       "views/bookmarks/saved_tab_groups/brave_saved_tab_group_button.cc",
       "views/bookmarks/saved_tab_groups/brave_saved_tab_group_button.h",
-      "views/commands/default_accelerators_views.cc",
       "views/crash_report_permission_ask_dialog_view.cc",
       "views/crash_report_permission_ask_dialog_view.h",
       "views/dialog_footnote_utils.cc",
@@ -845,10 +844,6 @@ source_set("ui") {
 
     if (is_mac) {
       sources += [
-        "commands/accelerator_menu_coordinator_mac.h",
-        "commands/accelerator_menu_coordinator_mac.mm",
-        "views/commands/default_accelerators_mac.h",
-        "views/commands/default_accelerators_mac.mm",
         "views/frame/brave_browser_frame_view_mac.h",
         "views/frame/brave_browser_frame_view_mac.mm",
         "views/frame/brave_browser_native_widget_mac.h",
@@ -1340,14 +1335,8 @@ source_set("ui") {
   }
 
   if (!is_android) {
-    sources += [
-      "commands/accelerator_service.cc",
-      "commands/accelerator_service.h",
-      "commands/accelerator_service_factory.cc",
-      "commands/accelerator_service_factory.h",
-      "commands/default_accelerators.h",
-    ]
     deps += [
+      "//brave/browser/ui/commands",
       "//brave/components/commands/browser",
       "//brave/components/constants",
       "//brave/components/resources:strings_grit",
