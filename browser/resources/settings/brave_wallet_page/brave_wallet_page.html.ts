@@ -1,75 +1,14 @@
-<style include="settings-shared md-select">
-  .settings-row:not(:first-child) {
-    border-top: var(--cr-separator-line);
-  }
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
 
-  .flex {
-    align-self: center;
-    flex: 1 1 auto;
-  }
+import { html, nothing } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-  .flex-container {
-    display: flex;
-    padding: 8px 1em;
-  }
+import type { SettingsBraveWalletPageElement } from './brave_wallet_page.js'
 
-  .hidden {
-    display: none;
-  }
-
-  .reset-wallet {
-    cursor: pointer;
-    color: red;
-  }
-
-  .reset-transaction-info {
-    cursor: pointer;
-  }
-
-  #needsRestart {
-    background-color: #fff;
-    bottom: 0;
-    box-shadow: 0 -2px 2px 0 var(--shadow-color);
-    box-sizing: border-box;
-    left: 0;
-    opacity: 1;
-    padding: 16px;
-    position: fixed;
-    transform: translate(0);
-    transition: all 225ms var(--ease-in-out);
-    width: 100%;
-    z-index: 10;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    #needsRestart {
-      background-color: rgb(22, 23, 25);
-    }
-
-    button.primary {
-      color: white;
-    }
-  }
-
-  #needsRestart .flex:last-child {
-    text-align: right;
-    /* csschecker-disable-line left-right */
-  }
-
-  .restart-notice {
-    font-size: .9375rem;
-    line-height: 1.4;
-  }
-
-  button.primary {
-    background: var(--interactive-color);
-    border: 0;
-    border-radius: 3px;
-    font-size: .875rem;
-    padding: 14px 38px;
-  }
-</style>
-
+export function getHtml(this: SettingsBraveWalletPageElement) {
+  return html`<!--_html_template_start_-->
 <settings-section
   id="web3"
   page-title="$i18n{braveWallet}">
@@ -78,22 +17,22 @@
     <div class="start">$i18n{defaultEthereumWalletDesc}</div>
     <settings-dropdown-menu id="defaultEthereumWalletType"
       pref-key="brave.wallet.default_wallet2"
-      menu-options="[[ethereum_provider_options_]]">
+      .menuOptions="${this.ethereum_provider_options_}">
     </settings-dropdown-menu>
   </div>
   <div class="settings-box">
     <div class="start">$i18n{defaultSolanaWalletDesc}</div>
     <settings-dropdown-menu id="defaultSolanaWalletType"
       pref-key="brave.wallet.default_solana_wallet"
-      menu-options="[[solana_provider_options_]]">
+      .menuOptions="${this.solana_provider_options_}">
     </settings-dropdown-menu>
   </div>
-  <div hidden="[[!isCardanoDAppSupportEnabled_]]">
+  <div ?hidden="${!this.isCardanoDAppSupportEnabled_}">
     <div class="settings-box">
       <div class="start">$i18n{defaultCardanoWalletDesc}</div>
       <settings-dropdown-menu id="defaultCardanoWalletType"
         pref-key="brave.wallet.default_cardano_wallet"
-        menu-options="[[cardano_provider_options_]]">
+        .menuOptions="${this.cardano_provider_options_}">
       </settings-dropdown-menu>
     </div>
   </div>
@@ -101,14 +40,15 @@
     <div class="start">$i18n{defaultBaseCurrencyDesc}</div>
     <settings-dropdown-menu id="defaultBaseCurrencyType"
       pref-key="brave.wallet.default_base_currency"
-      menu-options="[[currency_list_]]">
+      .menuOptions="${this.currency_list_}">
     </settings-dropdown-menu>
   </div>
-  <div class="settings-box" hidden="[[!isTransactionSimulationsFeatureEnabled]]">
+  <div class="settings-box"
+      ?hidden="${!this.isTransactionSimulationsFeatureEnabled}">
     <div class="start">$i18nRaw{transactionSimulationDesc}</div>
     <settings-dropdown-menu id="transactionSimulationOptInStatus"
       pref-key="brave.wallet.transaction_simulation_opt_in_status"
-      menu-options="[[transaction_simulation_opt_in_options_]]">
+      .menuOptions="${this.transaction_simulation_opt_in_options_}">
     </settings-dropdown-menu>
   </div>
   <settings-toggle-button id="enableNftDiscovery"
@@ -120,8 +60,8 @@
   </settings-toggle-button>
   <settings-toggle-button id="enablePrivateWindows"
     class="cr-row"
-    checked="[[isPrivateWindowsEnabled_]]"
-    on-settings-boolean-control-change="onPrivateWindowsEnabled_"
+    .checked="${this.isPrivateWindowsEnabled_}"
+    @settings-boolean-control-change="${this.onPrivateWindowsSettingsBooleanControlChange_}"
     label="$i18n{enablePrivateWindowsLabel}"
     sub-label="$i18n{enablePrivateWindowsDesc}">
   </settings-toggle-button>
@@ -134,48 +74,51 @@
       id="walletAutoLockMinutes" type="number"
       class="flex-container"
       value="$i18n{autoLockMinutesValue}"
-      on-input="onInputAutoLockMinutes_"
+      @input="${this.onAutoLockMinutesInput_}"
       min="1"
       max="10080">
     </cr-input>
   </div>
-  <template is="dom-if" if="{{ showRestartToast_ }}">
+  ${this.showRestartToast_ ? html`
     <div id="needsRestart">
       <div class="flex-container">
         <div class="flex restart-notice" jstcache="0">$i18n{restartNotice}</div>
         <div class="flex">
-          <button id="restartButton" class="primary" tabindex="9" on-click="applyPrefChangesAndRestart">
+          <button id="restartButton" class="primary" tabindex="9"
+              @click="${this.onRestartClick_}">
             $i18n{relaunchButtonLabel}
           </button>
         </div>
       </div>
     </div>
-  </template>
+  ` : nothing}
   <cr-link-row id="walletNetworksLinkRow"
     class="hr" label="$i18n{walletNetworksLinkTitle}"
     sub-label="$i18n{walletNetworksItemDesc}"
-    on-click="onWalletNetworksEditorClick_"
+    @click="${this.onWalletNetworksEditorClick_}"
     role-description="$i18n{subpageArrowRoleDescription}">
   </cr-link-row>
 
-  <template is="dom-if" if="[[isZCashShieldedTxEnabled_]]">
-    <div class="settings-box " on-click="onResetZCashSyncState_">
+  ${this.isZCashShieldedTxEnabled_ ? html`
+    <div class="settings-box " @click="${this.onResetZCashSyncStateClick_}">
       <div class="flex cr-padded-text reset-transaction-info">
         <div>$i18n{resetZCashSyncStateInfo}</div>
         <div class="secondary">$i18n{resetZCashSyncStateDesc}</div>
       </div>
     </div>
-  </template>
-  <div class="settings-box " on-click="onResetTransactionInfo_">
+  ` : nothing}
+  <div class="settings-box " @click="${this.onResetTransactionInfoClick_}">
     <div class="flex cr-padded-text reset-transaction-info">
       <div>$i18n{resetTransactionInfo}</div>
       <div class="secondary">$i18n{resetTransactionInfoDesc}</div>
     </div>
   </div>
-  <div class="settings-box " on-click="onResetWallet_">
+  <div class="settings-box " @click="${this.onResetWalletClick_}">
     <div class="flex cr-padded-text reset-wallet">
       <div>$i18n{resetWallet}</div>
     </div>
   </div>
 
 </settings-section>
+<!--_html_template_end_-->`
+}
