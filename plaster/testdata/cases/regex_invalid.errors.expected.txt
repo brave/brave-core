@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  * regex_invalid.h.star:1, in <module>
+      re.match(re.pattern(r"(unclosed"), replace = "")
+error: regex parse error:
+    (unclosed
+    ^
+error: unclosed group
+ --> regex_invalid.h.star:1:10
+  |
+1 | re.match(re.pattern(r"(unclosed"), replace = "")
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+

@@ -90,6 +90,9 @@ pub fn documents(language: &str, rules: &[Rule]) -> Result<String> {
 impl AstGrep {
     /// Runs every rule over `source` in one scan.
     pub fn scan(&self, language: &str, rules: &[Rule], source: &str) -> Result<Matches> {
+        if rules.is_empty() {
+            return Ok(Matches::new());
+        }
         let output = self.run(&documents(language, rules)?, source)?;
         let mut matches: Matches = rules.iter().map(|r| (r.id.clone(), Vec::new())).collect();
         for line in output.lines() {

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  * regex_lookaround_needs_fancy.h.star:1, in <module>
+      re.match(re.pattern(r"Foo(?=Bar)"), replace = "Baz")
+error: regex parse error:
+    Foo(?=Bar)
+       ^^^
+error: look-around, including look-ahead and look-behind, is not supported
+lookaround and backreferences need `re.pattern(..., fancy = True)`
+ --> regex_lookaround_needs_fancy.h.star:1:10
+  |
+1 | re.match(re.pattern(r"Foo(?=Bar)"), replace = "Baz")
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+

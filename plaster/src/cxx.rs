@@ -71,6 +71,9 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
     let mut rules = Vec::new();
     for id in graph.file_nodes(file) {
         let node = &graph.nodes[id];
+        if node.kind == Kind::Regex {
+            continue;
+        }
         let parent = node.parent.map(|p| rule_id(graph, p));
         let rule = match node.kind {
             // A definition, not a declaration.
@@ -127,6 +130,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     "inside": {"matches": parent},
                 },
             }),
+            Kind::Regex => unreachable!("skipped above"),
         };
         rules.push(Rule {
             id: rule_id(graph, id),
@@ -253,6 +257,8 @@ impl Resolver<'_> {
                     self.edit(at..at, "virtual ".to_owned(), Some(id), &node.origin);
                 }
                 (Kind::Section, Action::AddMember(code)) => self.add_member(id, code),
+                // Resolved by `text`, once the scopes are bound.
+                (Kind::Regex, Action::Regex { .. }) => {}
                 _ => unreachable!("declare only builds valid actions"),
             }
         }
@@ -300,7 +306,11 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, matches: &Matches) -> Re
         matches,
         resolution: Resolution::default(),
     };
-    let nodes = graph.file_nodes(file);
+    let nodes: Vec<NodeId> = graph
+        .file_nodes(file)
+        .into_iter()
+        .filter(|&id| graph.nodes[id].kind != Kind::Regex)
+        .collect();
     for &id in &nodes {
         resolver.bind(id);
     }

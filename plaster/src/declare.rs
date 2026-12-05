@@ -24,7 +24,7 @@ use starlark::syntax::{AstModule, Dialect};
 use starlark::values::tuple::UnpackTuple;
 use starlark::values::{NoSerialize, StarlarkValue, Value, ValueLike, starlark_value};
 
-use crate::decl::{Action, Decl, Kind};
+use crate::decl::{Action, Decl, Expect, Kind, Pattern};
 
 /// The value a scope call returns: a frozen declaration and the identity its
 /// registry knows it by.
@@ -197,9 +197,91 @@ pub fn plaster_dialect() -> Dialect {
     }
 }
 
+/// A regex, as `re.pattern` or `re.literal` returns it: compiled once, when
+/// the plaster file is evaluated, so an invalid one fails with a location.
+#[derive(Debug, ProvidesStaticType, NoSerialize, Allocative)]
+struct PatternValue(Pattern);
+
+impl fmt::Display for PatternValue {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "re.pattern({:?})", self.0.source)
+    }
+}
+
+starlark_simple_value!(PatternValue);
+
+#[starlark_value(type = "re.pattern")]
+impl<'v> StarlarkValue<'v> for PatternValue {}
+
+fn checked(pattern: Pattern) -> Result<PatternValue> {
+    crate::text::compile(&pattern)?;
+    Ok(PatternValue(pattern))
+}
+
+#[starlark_module]
+fn re_members(builder: &mut GlobalsBuilder) {
+    /// A regular expression, in the syntax of Rust's `regex` crate, or of
+    /// `fancy-regex` with `fancy = True`.
+    fn pattern(
+        #[starlark(require = pos)] source: &str,
+        #[starlark(require = named, default = false)] dotall: bool,
+        #[starlark(require = named, default = false)] multiline: bool,
+        #[starlark(require = named, default = false)] fancy: bool,
+    ) -> anyhow::Result<PatternValue> {
+        checked(Pattern {
+            source: source.to_owned(),
+            dotall,
+            multiline,
+            fancy,
+        })
+    }
+
+    /// A regex matching `text` literally.
+    fn literal(#[starlark(require = pos)] text: &str) -> anyhow::Result<PatternValue> {
+        checked(Pattern {
+            source: regex::escape(text),
+            dotall: false,
+            multiline: false,
+            fancy: false,
+        })
+    }
+
+    /// Replaces each match of `pattern` within the enclosing scope, or the
+    /// whole file at the top level. `expect` is the number of matches, or
+    /// "1+" for at least one.
+    fn r#match<'v>(
+        #[starlark(require = pos)] pattern: Value<'v>,
+        #[starlark(require = named)] replace: &str,
+        #[starlark(require = named)] expect: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let pattern = pattern
+            .downcast_ref::<PatternValue>()
+            .ok_or_else(|| anyhow!("re.match: expected re.pattern() or re.literal(), got `{pattern}`"))?
+            .0
+            .clone();
+        let expect = match expect {
+            None => Expect::Exactly(1),
+            Some(value) if value.unpack_str() == Some("1+") => Expect::AtLeastOne,
+            Some(value) => match value.unpack_i32() {
+                Some(n) if n > 0 => Expect::Exactly(n as u32),
+                _ => bail!("re.match: `expect` is a positive count or \"1+\", got `{value}`"),
+            },
+        };
+        let name = pattern.source.clone();
+        let action = Action::Regex {
+            pattern,
+            replace: replace.to_owned(),
+            expect,
+        };
+        declare(eval, Kind::Regex, &name, vec![action], &[])
+    }
+}
+
 fn globals() -> Globals {
     GlobalsBuilder::standard()
         .with_namespace("cxx", cxx_members)
+        .with_namespace("re", re_members)
         .build()
 }
 

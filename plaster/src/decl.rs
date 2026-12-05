@@ -16,6 +16,8 @@ pub enum Kind {
     Union,
     Method,
     Section,
+    /// A regex, matched within the enclosing scope or the whole file.
+    Regex,
 }
 
 impl Kind {
@@ -31,8 +33,26 @@ impl Kind {
             Kind::Union => "cxx.union",
             Kind::Method => "cxx.method",
             Kind::Section => "cxx.section",
+            Kind::Regex => "re.match",
         }
     }
+}
+
+/// A regular expression, as written.
+#[derive(Clone, Debug, PartialEq, Allocative)]
+pub struct Pattern {
+    pub source: String,
+    pub dotall: bool,
+    pub multiline: bool,
+    /// Whether it needs `fancy-regex`, for lookaround or backreferences.
+    pub fancy: bool,
+}
+
+/// How many times a node must match.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
+pub enum Expect {
+    Exactly(u32),
+    AtLeastOne,
 }
 
 #[derive(Clone, Debug, PartialEq, Allocative)]
@@ -41,6 +61,12 @@ pub enum Action {
     Friend(String),
     MakeVirtual,
     AddMember(String),
+    /// Replaces each match, with `$name` and `${1}` expanded.
+    Regex {
+        pattern: Pattern,
+        replace: String,
+        expect: Expect,
+    },
 }
 
 /// A scope and what to do in it.

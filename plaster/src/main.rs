@@ -34,7 +34,11 @@ fn explain(rewrite: &Path, file: &str) -> Result<()> {
     let rules = plaster::cxx::rules(&graph, file);
     print!(
         "{}",
-        plaster::ast_grep::documents(plaster::language_of(file)?, &rules)?
+        plaster::ast_grep::documents(
+            plaster::language_of(file)
+                .ok_or_else(|| anyhow::anyhow!("{file} has no ast-grep vocabulary"))?,
+            &rules
+        )?
     );
     Ok(())
 }

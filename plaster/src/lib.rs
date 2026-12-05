@@ -9,8 +9,9 @@
 //! evaluation is pure, and every invariant is a check on the graph.
 //!
 //! Modules depend on each other in one direction only: `decl` on nothing;
-//! `declare` and `graph` on `decl`; `edit` on `graph`; `cxx` on `graph`,
-//! `edit` and `ast_grep`. `ast_grep` and `patch` stand alone.
+//! `graph` on `decl`; `text` on `graph`; `declare` on `decl` and `text`;
+//! `edit` on `graph`; `cxx` on `graph`, `edit` and `ast_grep`. `ast_grep`
+//! and `patch` stand alone.
 
 pub mod ast_grep;
 pub mod cxx;
@@ -19,6 +20,7 @@ pub mod declare;
 pub mod edit;
 pub mod graph;
 pub mod patch;
+pub mod text;
 
 use std::path::{Path, PathBuf};
 
@@ -106,28 +108,47 @@ pub fn build_graph_from(rewrite_root: &Path, stars: &[PathBuf]) -> Result<Graph>
     Graph::build(files)
 }
 
-/// The ast-grep language of an upstream file.
-pub fn language_of(file: &str) -> Result<&'static str> {
+/// The ast-grep language of an upstream file, if plaster has vocabulary for
+/// it. Files without one can only be edited with regexes.
+pub fn language_of(file: &str) -> Option<&'static str> {
     let extension = file.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
     match extension {
-        "h" | "cc" | "cpp" | "mm" => Ok("cpp"),
-        _ => anyhow::bail!("{file}: no vocabulary for `.{extension}` files yet"),
+        "h" | "cc" | "cpp" | "mm" => Some("cpp"),
+        _ => None,
     }
 }
 
 /// Applies the graph's edits for `file` to `source`, its pristine upstream.
 pub fn apply(ast_grep: &ast_grep::AstGrep, graph: &Graph, file: &str, source: &str) -> Result<String> {
-    let language = language_of(file)?;
-    let rules = cxx::rules(graph, file);
-    let matches = ast_grep.scan(language, &rules, source)?;
-    let resolution = cxx::resolve(graph, file, source, &matches)?;
+    let language = language_of(file);
+    let mut resolution = match language {
+        Some(language) => {
+            let rules = cxx::rules(graph, file);
+            let matches = ast_grep.scan(language, &rules, source)?;
+            cxx::resolve(graph, file, source, &matches)?
+        }
+        None => {
+            if let Some(&id) = graph
+                .file_nodes(file)
+                .iter()
+                .find(|&&id| graph.nodes[id].kind != decl::Kind::Regex)
+            {
+                let node = &graph.nodes[id];
+                anyhow::bail!("{}: {} has no vocabulary for {file}", node.origin, node.describe());
+            }
+            graph::Resolution::default()
+        }
+    };
+    text::resolve(graph, file, source, &mut resolution)?;
     graph.check(file, &resolution, source)?;
     let output = edit::apply(source, &resolution.edits);
-    let before = ast_grep.count_errors(language, source)?;
-    let after = ast_grep.count_errors(language, &output)?;
-    ensure!(
-        after <= before,
-        "{file}: the edited file has {after} syntax errors, upstream has {before}"
-    );
+    if let Some(language) = language {
+        let before = ast_grep.count_errors(language, source)?;
+        let after = ast_grep.count_errors(language, &output)?;
+        ensure!(
+            after <= before,
+            "{file}: the edited file has {after} syntax errors, upstream has {before}"
+        );
+    }
     Ok(output)
 }

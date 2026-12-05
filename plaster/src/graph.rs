@@ -17,7 +17,7 @@ use std::ops::Range;
 
 use anyhow::{Result, bail};
 
-use crate::decl::{Action, Decl, Kind};
+use crate::decl::{Action, Decl, Expect, Kind};
 
 pub type NodeId = usize;
 
@@ -56,6 +56,8 @@ pub struct Node {
     pub creatable: bool,
     /// For a node no plaster declares, the action that needs it.
     pub implied_by: Option<&'static str>,
+    /// How many times it must match: once for a scope.
+    pub expect: Expect,
 }
 
 impl Node {
@@ -74,9 +76,18 @@ impl Node {
 /// Which kinds a kind may be nested in; `None` is the top level of a file.
 fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
     const TYPES: &[Option<Kind>] = &[Some(Kind::Type), Some(Kind::Struct), Some(Kind::Union)];
+    const ANYWHERE: &[Option<Kind>] = &[
+        None,
+        Some(Kind::Type),
+        Some(Kind::Struct),
+        Some(Kind::Union),
+        Some(Kind::Method),
+        Some(Kind::Section),
+    ];
     match kind {
         Kind::Type | Kind::Struct | Kind::Union => &[None],
         Kind::Method | Kind::Section => TYPES,
+        Kind::Regex => ANYWHERE,
     }
 }
 
@@ -158,6 +169,14 @@ impl Graph {
             creatable: decl.kind == Kind::Section
                 && decl.actions.iter().any(|a| matches!(a, Action::AddMember(_))),
             implied_by: None,
+            expect: decl
+                .actions
+                .iter()
+                .find_map(|a| match a {
+                    Action::Regex { expect, .. } => Some(*expect),
+                    _ => None,
+                })
+                .unwrap_or(Expect::Exactly(1)),
         });
         match parent {
             Some(p) => self.nodes[p].children.push(id),
@@ -230,6 +249,7 @@ impl Graph {
             required,
             creatable: false,
             implied_by: Some(action),
+            expect: Expect::Exactly(1),
         });
         self.nodes[parent].children.push(id);
     }
@@ -282,31 +302,33 @@ impl Graph {
                 continue;
             }
             let created = resolution.edits.iter().any(|e| e.creates == Some(id));
-            match bound(id).len() {
-                1 => {}
-                0 if !node.required => {}
-                0 if node.creatable && created => {}
-                0 if node.creatable => errors.push(format!(
-                    "{}: {} is not in {place}, and there is nowhere to create it",
-                    node.origin,
-                    node.describe()
-                )),
-                0 => errors.push(format!(
-                    "{}: {} matches nothing in {place}{}",
-                    node.origin,
-                    node.describe(),
-                    node.because()
-                )),
-                n => errors.push(format!(
-                    "{}: {} matches {n} times in {place}{}",
-                    node.origin,
-                    node.describe(),
-                    node.because()
-                )),
+            let count = bound(id).len();
+            let expected = match node.expect {
+                Expect::Exactly(n) => count == n as usize,
+                Expect::AtLeastOne => count > 0,
+            };
+            let problem = match count {
+                _ if expected => None,
+                0 if !node.required => None,
+                0 if node.creatable && created => None,
+                0 if node.creatable => {
+                    Some(format!("is not in {place}, and there is nowhere to create it"))
+                }
+                0 => Some(format!("matches nothing in {place}{}", node.because())),
+                n => Some(match node.expect {
+                    Expect::Exactly(1) | Expect::AtLeastOne => {
+                        format!("matches {n} times in {place}{}", node.because())
+                    }
+                    Expect::Exactly(m) => format!("matches {n} times in {place}, expected {m}"),
+                }),
+            };
+            if let Some(problem) = problem {
+                errors.push(format!("{}: {} {problem}", node.origin, node.describe()));
             }
-            if let (Some(parent), Some(range)) = (node.parent, single(id))
-                && let Some(outer) = single(parent)
-                && (range.start < outer.start || outer.end < range.end)
+            if let Some(outer) = node.parent.and_then(single)
+                && bound(id)
+                    .iter()
+                    .any(|range| range.start < outer.start || outer.end < range.end)
             {
                 errors.push(format!(
                     "{}: {} lies outside {place}",
@@ -320,6 +342,9 @@ impl Graph {
         // and `cxx.struct` of one struct, would each edit it independently.
         let mut claimed: HashMap<Range<usize>, NodeId> = HashMap::new();
         for id in self.file_nodes(file) {
+            if self.nodes[id].kind == Kind::Regex {
+                continue;
+            }
             let Some(range) = single(id) else {
                 continue;
             };

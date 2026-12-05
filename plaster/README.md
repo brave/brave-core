@@ -37,15 +37,36 @@ check in `graph.rs`, on one of two graphs:
   scope, and edits not to overlap or change nothing. Every violation is
   reported, and only the outermost unmatched scope.
 
-The vocabulary (`cxx.rs`) never validates anything itself.
+The vocabulary (`cxx.rs`, `text.rs`) never validates anything itself.
+
+## Regexes
+
+A regex is the fallback matcher, and is scoped like everything else: it
+only searches the pristine text of its enclosing scope, or the whole file at
+the top level, and its matches are graph bindings, checked against
+`expect`.
+
+```py
+cxx.type("Foo",
+    re.match(re.pattern(r"kOld(\w)"), replace = "kNew${1}", expect = 2),
+)
+re.match(re.literal("IDS_OLD"), replace = "IDS_NEW", expect = "1+")
+```
+
+Patterns use the syntax of Rust's `regex` crate (`dotall`, `multiline`;
+`$name` and `${1}` in replacements), or of `fancy-regex` with
+`fancy = True` for lookaround and backreferences. They are compiled when
+the plaster file is evaluated. Files without vocabulary, such as `.java`,
+can already be edited with regexes.
 
 | Module | Role | Depends on |
 |---|---|---|
 | `decl` | declarations, independent of Starlark | – |
-| `declare` | evaluate `.star` files | `decl` |
+| `declare` | evaluate `.star` files | `decl`, `text` |
 | `graph` | the graph, and every invariant | `decl` |
 | `edit` | apply checked edits; indentation | `graph` |
 | `cxx` | C++ rules, bindings and edits | `graph`, `edit`, `ast_grep` |
+| `text` | regexes: bindings and edits | `graph` |
 | `ast_grep` | run the vendored ast-grep | – |
 | `patch` | read upstream, diff | – |
 

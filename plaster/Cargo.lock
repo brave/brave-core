@@ -974,6 +974,8 @@ version = "0.1.0"
 dependencies = [
  "allocative",
  "anyhow",
+ "fancy-regex",
+ "regex",
  "serde",
  "serde_json",
  "serde_yaml",
