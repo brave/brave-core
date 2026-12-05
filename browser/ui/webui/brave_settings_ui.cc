@@ -365,6 +365,9 @@ void BraveSettingsUI::AddResources(content::WebUIDataSource* html_source,
   html_source->AddBoolean(
       "isScrollableHorizontalTabStripEnabled",
       base::FeatureList::IsEnabled(tabs::kBraveScrollableTabStrip));
+  html_source->AddBoolean(
+      "isDuplicateTabShimmerFlagEnabled",
+      base::FeatureList::IsEnabled(tabs::kBraveDuplicateTabShimmer));
   html_source->AddString("braveSearchEngineName",
                          TemplateURLPrepopulateData::brave_search.name);
   html_source->AddBoolean("isLocaleJapan", IsLocaleJapan(profile));

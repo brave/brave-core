@@ -13,6 +13,8 @@ namespace feature_engagement {
 BASE_FEATURE(kIPHBraveShieldsInPageInfoFeature,
              "IPH_BraveShieldsInPageInfo",
              base::FEATURE_ENABLED_BY_DEFAULT);
+BASE_FEATURE(kIPHBraveDuplicateTabHighlightFeature,
+             base::FEATURE_ENABLED_BY_DEFAULT);
 #endif
 
 }  // namespace feature_engagement

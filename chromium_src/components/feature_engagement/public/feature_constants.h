@@ -16,6 +16,9 @@ namespace feature_engagement {
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
 // IPH for notifying users that Brave Shields settings have moved to Page Info.
 FEATURE_CONSTANTS_DECLARE_FEATURE(kIPHBraveShieldsInPageInfoFeature);
+// IPH offering to turn on duplicate tab highlighting the first time duplicates
+// are detected.
+FEATURE_CONSTANTS_DECLARE_FEATURE(kIPHBraveDuplicateTabHighlightFeature);
 #endif
 
 }  // namespace feature_engagement

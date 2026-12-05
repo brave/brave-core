@@ -32,6 +32,8 @@ BASE_DECLARE_FEATURE(kBraveScrollableTabStrip);
 
 BASE_DECLARE_FEATURE(kBraveBringAllTabsToThisWindow);
 
+BASE_DECLARE_FEATURE(kBraveDuplicateTabShimmer);
+
 bool HorizontalTabsUpdateEnabled();
 
 bool IsUpstreamVerticalTabsForceEnabled();

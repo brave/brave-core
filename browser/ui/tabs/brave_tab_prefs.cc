@@ -56,6 +56,9 @@ void RegisterBraveProfilePrefs(PrefRegistrySimple* registry) {
                                 static_cast<int>(TabMinWidthMode::kMinimum));
   registry->RegisterBooleanPref(kScrollableHorizontalTabStrip, false);
   registry->RegisterBooleanPref(kAlwaysUseMiniAccentIcon, false);
+  // Off until the user turns it on, e.g. from the promo shown the first time
+  // duplicate tabs are detected.
+  registry->RegisterBooleanPref(kDuplicateTabShimmerEnabled, false);
 }
 
 void MigrateBraveProfilePrefs(PrefService* prefs) {
@@ -122,6 +125,11 @@ bool AreCardPreviewsEnabled(PrefService* prefs) {
 bool IsScrollableHorizontalTabStripEnabled(const PrefService* prefs) {
   return base::FeatureList::IsEnabled(tabs::kBraveScrollableTabStrip) &&
          prefs->GetBoolean(kScrollableHorizontalTabStrip);
+}
+
+bool IsDuplicateTabShimmerEnabled(const PrefService* prefs) {
+  return base::FeatureList::IsEnabled(tabs::kBraveDuplicateTabShimmer) &&
+         prefs->GetBoolean(kDuplicateTabShimmerEnabled);
 }
 
 }  // namespace brave_tabs
