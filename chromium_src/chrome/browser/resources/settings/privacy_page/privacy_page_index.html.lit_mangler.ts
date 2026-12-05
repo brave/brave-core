@@ -72,10 +72,10 @@ mangle(
 
       \${this.showBraveAIChatView_() &&
           this.shouldRenderView_(this.routes_.SITE_SETTINGS_BRAVE_OPEN_AI_CHAT) ? html\`
-        <site-settings-brave-ai-page slot="view" id="braveOpenAIChat"
+        <site-settings-brave-ai slot="view" id="braveOpenAIChat"
             data-parent-view-id="privacy"
             route-path="\${this.routes_.SITE_SETTINGS_BRAVE_OPEN_AI_CHAT.path}">
-        </site-settings-brave-ai-page>
+        </site-settings-brave-ai>
       \` : ''}
 
       \${this.showBraveWalletViews_() &&
