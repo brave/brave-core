@@ -96,10 +96,10 @@ mangle(
 
       \${this.showBraveCardanoView_() &&
           this.shouldRenderView_(this.routes_.SITE_SETTINGS_CARDANO) ? html\`
-        <site-settings-cardano-page slot="view" id="cardano"
+        <site-settings-cardano slot="view" id="cardano"
             data-parent-view-id="privacy"
             route-path="\${this.routes_.SITE_SETTINGS_CARDANO.path}">
-        </site-settings-cardano-page>
+        </site-settings-cardano>
       \` : ''}
 
       ${safetyHubViews}`,

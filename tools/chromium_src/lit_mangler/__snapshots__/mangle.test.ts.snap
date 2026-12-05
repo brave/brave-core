@@ -1691,8 +1691,8 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +
 +      \${this.showBraveCardanoView_() &&
 +          this.shouldRenderView_(this.routes_.SITE_SETTINGS_CARDANO) ? html\`
-+        <site-settings-cardano-page slot="view" id="cardano" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_CARDANO.path}">
-+        </site-settings-cardano-page>
++        <site-settings-cardano slot="view" id="cardano" data-parent-view-id="privacy" route-path="\${this.routes_.SITE_SETTINGS_CARDANO.path}">
++        </site-settings-cardano>
 +      \` : ''}
 +
 +      \${this.shouldShowPage_(this.pageVisibility_.safetyHub) ? html\`
