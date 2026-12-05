@@ -1,0 +1,7 @@
+# Copyright 2026 The Chromium Authors
+
+import("//brave/a.gni")
+import("//brave/b.gni")
+
+source_set("browser") {
+}

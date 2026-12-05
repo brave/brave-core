@@ -168,6 +168,9 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 ],
             }),
             Kind::Regex | Kind::Feature | Kind::Includes => unreachable!("skipped above"),
+            Kind::GnTarget | Kind::GnTemplate | Kind::GnCondition | Kind::GnImports => {
+                unreachable!("GN files are resolved by `gn`")
+            }
         };
         rules.push(Rule::new(&rule_id(graph, id), rule));
         if node.kind.is_type()
@@ -254,14 +257,13 @@ impl Resolver<'_> {
         within: Option<NodeId>,
         origin: &str,
     ) {
-        let (owner, action) = self.current;
+        let made_by = vec![self.current];
         self.resolution.edits.push(crate::graph::Edit {
             range,
             text,
             within,
             creates: None,
-            owner,
-            actions: vec![action],
+            made_by,
             origin: origin.to_owned(),
         });
     }
@@ -339,7 +341,13 @@ impl Resolver<'_> {
                     self.edit(range, text, Some(id), &node.origin);
                 }
                 (Kind::Includes, Action::AddIncludes(headers)) => {
-                    match crate::include::add(self.ast_grep, self.language, self.source, headers) {
+                    match crate::include::add(
+                        self.ast_grep,
+                        self.language,
+                        self.source,
+                        headers,
+                        self.current,
+                    ) {
                         Ok(added) => {
                             for header in &added.already {
                                 self.resolution
@@ -352,8 +360,9 @@ impl Resolver<'_> {
                                     format!("there is nowhere to include {header}: the file opens with code"),
                                 ));
                             }
-                            for (at, text) in added.insertions {
-                                self.edit(at..at, text, None, &node.origin);
+                            for insertion in added.insertions.into_insertions() {
+                                let at = insertion.at;
+                                self.edit(at..at, insertion.text, None, &node.origin);
                             }
                         }
                         Err(error) => self.resolution.conflicts.push((id, format!("{error:#}"))),
@@ -540,18 +549,17 @@ impl Resolver<'_> {
             let tail = format!("\n\n{indent}");
             let head = existing.text.strip_suffix(&tail).expect("built below").to_owned();
             existing.text = format!("{head}\n{members}{tail}");
-            existing.actions.push(self.current.1);
+            existing.made_by.push(self.current);
             return;
         }
         let text = format!("{}:\n{members}\n\n{indent}", node.name);
-        let (owner, action) = self.current;
+        let made_by = vec![self.current];
         self.resolution.edits.push(Edit {
             range: at..at,
             text,
             within: Some(type_id),
             creates: Some(section),
-            owner,
-            actions: vec![action],
+            made_by,
             origin: node.origin.clone(),
         });
     }

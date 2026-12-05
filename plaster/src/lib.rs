@@ -19,10 +19,12 @@ pub mod cxx;
 pub mod decl;
 pub mod declare;
 pub mod edit;
+pub mod gn;
 pub mod graph;
 pub mod include;
 pub mod patch;
 pub mod replay;
+pub mod sequence;
 pub mod text;
 
 use std::path::{Path, PathBuf};
@@ -127,6 +129,7 @@ pub fn language_of(file: &str) -> Option<&'static str> {
     let extension = file.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
     match extension {
         "h" | "cc" | "cpp" | "mm" => Some("cpp"),
+        "gn" | "gni" => Some("gn"),
         _ => None,
     }
 }
@@ -135,6 +138,7 @@ pub fn language_of(file: &str) -> Option<&'static str> {
 pub fn apply(ast_grep: &ast_grep::AstGrep, graph: &Graph, file: &str, source: &str) -> Result<String> {
     let language = language_of(file);
     let mut resolution = match language {
+        Some("gn") => gn::resolve(ast_grep, graph, file, source)?,
         Some(language) => {
             let rules = cxx::rules(graph, file);
             let matches = ast_grep.scan(language, &rules, source)?;

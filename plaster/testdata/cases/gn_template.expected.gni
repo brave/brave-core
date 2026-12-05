@@ -1,0 +1,12 @@
+template("generate_bindings") {
+  action(target_name) {
+    inputs = [ "a.idl" ]
+    inputs += brave_inputs
+  }
+}
+
+template("other_bindings") {
+  action(target_name) {
+    inputs = [ "b.idl" ]
+  }
+}

@@ -1,0 +1,10 @@
+if (is_win) {
+  source_set("browser") {
+    sources = [ "win.cc" ]
+  }
+} else {
+  static_library("browser") {
+    deps = brave_deps
+    sources = [ "other.cc" ]
+  }
+}

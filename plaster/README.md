@@ -34,7 +34,8 @@ writes every file's outcome to the report. `convert` writes the converted
 Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_before_line`, `rename_class`, `make_virtual`, `add_friend`,
 `add_to_protected`, `add_to_public`, `preempt_function_impl`,
-`set_feature_flag_default_state`, `add_include` and `after_function_impl`. YAML substitutions run on each other's output, while
+`set_feature_flag_default_state`, `add_include`, `after_function_impl`, and
+for GN, `add_literal_to_list` and `add_import`. YAML substitutions run on each other's output, while
 `.star` scopes match pristine upstream, so substitutions on one class merge
 into one `cxx.type`, a class named by its renamed spelling is mapped back to
 its upstream name, and a class only renamed becomes `cxx.name`. A YAML
@@ -66,7 +67,15 @@ check in `graph.rs`, on one of two graphs:
   matched scope to have made an edit. Every violation is reported, and only
   the outermost unmatched scope.
 
-The vocabulary (`cxx.rs`, `text.rs`) never validates anything itself.
+The vocabulary (`cxx.rs`, `gn.rs`, `text.rs`) never validates anything
+itself: what keeps an action from applying (a header already included, a
+list only a conditional assigns) is recorded as a conflict, which the check
+reports.
+
+Where one action's values depend on each other's placement (a second
+include joining the group a first one opened), they are placed in turn
+against the text the earlier ones left, but recorded as insertions into
+pristine upstream, so the graph checks them like any other edit.
 
 ## Regexes
 
@@ -96,6 +105,9 @@ can already be edited with regexes.
 | `edit` | apply checked edits; indentation | `graph` |
 | `cxx` | C++ rules, bindings and edits | `graph`, `edit`, `ast_grep` |
 | `text` | regexes: bindings and edits | `graph` |
+| `gn` | GN rules, bindings and edits | `graph`, `edit`, `ast_grep`, `sequence` |
+| `include` | `#include` placement | `ast_grep`, `sequence` |
+| `sequence` | values placed in turn, recorded against upstream | `graph` |
 | `convert` | YAML plasters to `.star` | – |
 | `replay` | convert and apply the tree, compare patches | everything |
 | `ast_grep` | run the vendored ast-grep | – |

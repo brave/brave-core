@@ -1,0 +1,17 @@
+# Copyright 2026 The Chromium Authors
+
+import("//build/config/features.gni")
+
+source_set("browser") {
+  sources = [ "browser.cc" ]
+  deps = [
+    "//base",
+  ]
+  if (is_android) {
+    deps += [ "//android" ]
+  }
+}
+
+static_library("other") {
+  sources = [ "other.cc" ]
+}

@@ -23,6 +23,14 @@ pub enum Kind {
     Feature,
     /// The includes a source opens with.
     Includes,
+    /// A GN target, by the name it is declared with.
+    GnTarget,
+    /// A GN `template()`, by name.
+    GnTemplate,
+    /// An `if` block directly in a GN target, by its condition.
+    GnCondition,
+    /// A GN file's imports.
+    GnImports,
     /// A name's tokens across the file, whether or not it is defined there.
     Name,
     /// A regex, matched within the enclosing scope or the whole file.
@@ -45,6 +53,10 @@ impl Kind {
             Kind::Function => "cxx.function",
             Kind::Feature => "cxx.feature",
             Kind::Includes => "cxx.includes",
+            Kind::GnTarget => "gn.target",
+            Kind::GnTemplate => "gn.template",
+            Kind::GnCondition => "gn.condition",
+            Kind::GnImports => "gn.imports",
             Kind::Name => "cxx.name",
             Kind::Regex => "re.match",
         }
@@ -83,6 +95,14 @@ pub enum Action {
     SetDefault(String),
     /// Includes each header where clang-format sorts it, in turn.
     AddIncludes(Vec<String>),
+    /// Adds `value` to a GN list: appended after its assignment, or as a
+    /// new assignment if the scope has none.
+    AddToList { list: String, value: String },
+    /// Appends `value` to a GN list at the end of the target's body, for a
+    /// list defined elsewhere, e.g. by `set_defaults`.
+    ExtendList { list: String, value: String },
+    /// Imports a `.gni` at the top of the file.
+    Import(String),
     /// Inserts code ahead of a function's body wrapped by `Then`, so an early
     /// return in it skips the `Then` code.
     Before(String),
@@ -109,6 +129,9 @@ pub struct Decl {
     pub name: String,
     pub actions: Vec<Action>,
     pub children: Vec<Decl>,
+    /// What tells the scope apart from others of its name, e.g. the call
+    /// declaring a GN target.
+    pub qualifier: Option<String>,
     /// Where the declaring call is, as `file:line:column`.
     pub origin: String,
 }

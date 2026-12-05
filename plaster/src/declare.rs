@@ -22,6 +22,7 @@ use starlark::starlark_module;
 use starlark::starlark_simple_value;
 use starlark::syntax::{AstModule, Dialect};
 use starlark::values::UnpackValue;
+use starlark::values::dict::DictRef;
 use starlark::values::list_or_tuple::UnpackListOrTuple;
 use starlark::values::tuple::UnpackTuple;
 use starlark::values::{NoSerialize, StarlarkValue, Value, ValueLike, starlark_value};
@@ -97,6 +98,7 @@ fn declare<'v>(
         name: name.to_owned(),
         actions,
         children: adopted,
+        qualifier: None,
         origin: origin(eval),
     };
     let mut nodes = registry.nodes.borrow_mut();
@@ -385,10 +387,96 @@ fn re_members(builder: &mut GlobalsBuilder) {
     }
 }
 
+/// The lists a GN action adds to: `{list: value}`, where a value may be a
+/// list of values, added in order.
+fn list_values<'v>(
+    what: &str,
+    dict: Option<DictRef<'v>>,
+    make: fn(String, String) -> Action,
+) -> Result<Vec<Action>> {
+    let mut actions = Vec::new();
+    for (list, value) in dict.iter().flat_map(|d| d.iter()) {
+        let list = list
+            .unpack_str()
+            .ok_or_else(|| anyhow!("{what}: list names are strings, got `{list}`"))?;
+        let values: Vec<String> = match value.unpack_str() {
+            Some(value) => vec![value.to_owned()],
+            None => UnpackListOrTuple::<&str>::unpack_value(value)
+                .ok()
+                .flatten()
+                .ok_or_else(|| anyhow!("{what}: `{list}` takes a value or a list of values"))?
+                .items
+                .into_iter()
+                .map(str::to_owned)
+                .collect(),
+        };
+        actions.extend(values.into_iter().map(|value| make(list.to_owned(), value)));
+    }
+    Ok(actions)
+}
+
+#[starlark_module]
+fn gn_members(builder: &mut GlobalsBuilder) {
+    /// A GN target, by the name it is declared with (`target_name` inside a
+    /// template). `type` names the call declaring it, e.g. `source_set`, for
+    /// a name declared more than once. `add` adds each value to its list,
+    /// after the list's assignment or as a new one; `extend` appends at the
+    /// end of the body, for a list defined elsewhere.
+    fn target<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] r#type: Option<&str>,
+        #[starlark(require = named)] add: Option<DictRef<'v>>,
+        #[starlark(require = named)] extend: Option<DictRef<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = list_values("gn.target", add, |list, value| Action::AddToList { list, value })?;
+        actions.extend(list_values("gn.target", extend, |list, value| Action::ExtendList {
+            list,
+            value,
+        })?);
+        let mut node = declare(eval, Kind::GnTarget, name, actions, &children.items)?;
+        node.decl.qualifier = r#type.map(str::to_owned);
+        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        Ok(node)
+    }
+
+    /// A `template()`, by name, for the targets it declares.
+    fn template<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        declare(eval, Kind::GnTemplate, name, vec![], &children.items)
+    }
+
+    /// An `if` block directly in the enclosing target, by its condition as
+    /// written. `add` adds each value at the end of the block, which is
+    /// created after the list's assignment if the target has none.
+    fn condition<'v>(
+        #[starlark(require = pos)] condition: &str,
+        #[starlark(require = named)] add: Option<DictRef<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = list_values("gn.condition", add, |list, value| Action::AddToList { list, value })?;
+        declare(eval, Kind::GnCondition, condition, actions, &[])
+    }
+
+    /// The file's imports. `add` imports each `.gni` at the top of the file.
+    fn imports<'v>(
+        #[starlark(require = named)] add: UnpackListOrTuple<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = add.items.into_iter().map(|path| Action::Import(path.to_owned())).collect();
+        declare(eval, Kind::GnImports, "", actions, &[])
+    }
+}
+
 fn globals() -> Globals {
     GlobalsBuilder::standard()
         .with_namespace("cxx", cxx_members)
         .with_namespace("re", re_members)
+        .with_namespace("gn", gn_members)
         .build()
 }
 

@@ -62,10 +62,34 @@ struct Function {
     before: Vec<Prologue>,
 }
 
+/// Values a GN scope adds to its lists: (list, values), in order.
+type Lists = Vec<(String, Vec<String>)>;
+
+fn add_to(lists: &mut Lists, list: &str, value: &str) {
+    match lists.iter_mut().find(|(name, _)| name == list) {
+        Some((_, values)) => values.push(value.to_owned()),
+        None => lists.push((list.to_owned(), vec![value.to_owned()])),
+    }
+}
+
+#[derive(Default)]
+struct GnTarget {
+    template: Option<String>,
+    name: String,
+    kind: Option<String>,
+    comments: Vec<String>,
+    add: Lists,
+    extend: Lists,
+    conditions: Vec<(String, Lists)>,
+}
+
 enum Item {
     Type(usize),
     Function(usize),
     Includes,
+    GnImports,
+    /// The GN targets of one template, or of none.
+    GnTemplate(Option<String>),
     Regex { comment: String, call: String },
 }
 
@@ -74,6 +98,9 @@ struct File {
     items: Vec<Item>,
     types: Vec<Type>,
     functions: Vec<Function>,
+    gn_targets: Vec<GnTarget>,
+    gn_imports: Vec<String>,
+    gn_import_comments: Vec<String>,
     /// Every `add_include`'s headers, in order, and their descriptions.
     includes: Vec<String>,
     include_comments: Vec<String>,
@@ -313,6 +340,56 @@ fn regex_call(pattern: &str, flags: &[String], replace: &str, count: Option<i64>
     ))
 }
 
+fn gn_import(file: &mut File, path: &str) {
+    if file.gn_imports.is_empty() {
+        file.items.push(Item::GnImports);
+    }
+    if !file.gn_imports.iter().any(|p| p == path) {
+        file.gn_imports.push(path.to_owned());
+    }
+}
+
+/// `{list: value}`, with a list of values where a list has several.
+fn render_lists(lists: &Lists) -> String {
+    let entries: Vec<String> = lists
+        .iter()
+        .map(|(list, values)| match values.as_slice() {
+            [value] => format!("{}: {}", quote(list), quote(value)),
+            values => {
+                let quoted: Vec<String> = values.iter().map(|v| quote(v)).collect();
+                format!("{}: [{}]", quote(list), quoted.join(", "))
+            }
+        })
+        .collect();
+    format!("{{{}}}", entries.join(", "))
+}
+
+fn render_gn_target(target: &GnTarget, indent: &str) -> String {
+    let mut out = String::new();
+    for c in &target.comments {
+        out.push_str(&comment(c, indent));
+    }
+    out.push_str(&format!("{indent}gn.target({},\n", quote(&target.name)));
+    for (condition, lists) in &target.conditions {
+        out.push_str(&format!(
+            "{indent}    gn.condition({}, add = {}),\n",
+            quote(condition),
+            render_lists(lists)
+        ));
+    }
+    if let Some(kind) = &target.kind {
+        out.push_str(&format!("{indent}    type = {},\n", quote(kind)));
+    }
+    if !target.add.is_empty() {
+        out.push_str(&format!("{indent}    add = {},\n", render_lists(&target.add)));
+    }
+    if !target.extend.is_empty() {
+        out.push_str(&format!("{indent}    extend = {},\n", render_lists(&target.extend)));
+    }
+    out.push_str(&format!("{indent})"));
+    out
+}
+
 fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
     let description = item
         .get("description")
@@ -433,6 +510,64 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             }
             file.include_comments.push(description);
         }
+        "add_literal_to_list" => {
+            single("add_literal_to_list")?;
+            let optional = |field: &str| {
+                body.get(field)
+                    .and_then(Value::as_str)
+                    .filter(|v| !v.is_empty())
+                    .map(str::to_owned)
+            };
+            let template = optional("template");
+            let name = string(body, "target")?;
+            let kind = optional("type");
+            let list = string(body, "list_name")?;
+            let literal = string(body, "literal")?;
+            if !file.items.iter().any(|i| matches!(i, Item::GnTemplate(t) if *t == template)) {
+                file.items.push(Item::GnTemplate(template.clone()));
+            }
+            let index = match file
+                .gn_targets
+                .iter()
+                .position(|t| t.template == template && t.name == name && t.kind == kind)
+            {
+                Some(index) => index,
+                None => {
+                    file.gn_targets.push(GnTarget {
+                        template,
+                        name,
+                        kind,
+                        ..GnTarget::default()
+                    });
+                    file.gn_targets.len() - 1
+                }
+            };
+            let target = &mut file.gn_targets[index];
+            target.comments.push(description);
+            match (optional("conditional"), body.get("assume_defined").and_then(Value::as_bool)) {
+                (Some(_), Some(true)) => bail!("add_literal_to_list with both conditional and assume_defined"),
+                (Some(condition), _) => {
+                    match target.conditions.iter_mut().find(|(c, _)| *c == condition) {
+                        Some((_, lists)) => add_to(lists, &list, &literal),
+                        None => {
+                            let mut lists = Lists::new();
+                            add_to(&mut lists, &list, &literal);
+                            target.conditions.push((condition, lists));
+                        }
+                    }
+                }
+                (None, Some(true)) => add_to(&mut target.extend, &list, &literal),
+                (None, _) => add_to(&mut target.add, &list, &literal),
+            }
+            if let Some(import) = optional("import") {
+                gn_import(file, &import);
+            }
+        }
+        "add_import" => {
+            single("add_import")?;
+            gn_import(file, &string(body, "import")?);
+            file.gn_import_comments.push(description);
+        }
         "set_feature_flag_default_state" => {
             single("set_feature_flag_default_state")?;
             file.items.push(Item::Regex {
@@ -510,6 +645,35 @@ fn render(file: &File) -> Result<String> {
                 out.push_str(&comment(c, ""));
                 out.push_str(call);
                 out.push('\n');
+            }
+            Item::GnImports => {
+                for c in &file.gn_import_comments {
+                    out.push_str(&comment(c, ""));
+                }
+                // YAML places each import above the previous one, so its
+                // result lists them in reverse.
+                let paths: Vec<String> = file.gn_imports.iter().rev().map(|p| quote(p)).collect();
+                out.push_str(&format!("gn.imports(add = [{}])\n", paths.join(", ")));
+            }
+            Item::GnTemplate(template) => {
+                let targets: Vec<&GnTarget> =
+                    file.gn_targets.iter().filter(|t| t.template == *template).collect();
+                match template {
+                    None => {
+                        let rendered: Vec<String> =
+                            targets.iter().map(|t| render_gn_target(t, "")).collect();
+                        out.push_str(&rendered.join("\n\n"));
+                        out.push('\n');
+                    }
+                    Some(name) => {
+                        out.push_str(&format!("gn.template({},\n", quote(name)));
+                        for target in targets {
+                            out.push_str(&render_gn_target(target, "    "));
+                            out.push_str(",\n");
+                        }
+                        out.push_str(")\n");
+                    }
+                }
             }
             Item::Includes => {
                 for c in &file.include_comments {

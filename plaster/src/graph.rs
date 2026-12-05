@@ -58,6 +58,8 @@ pub struct Node {
     pub implied_by: Option<&'static str>,
     /// How many times it must match: once for a scope.
     pub expect: Expect,
+    /// What tells the scope apart from others of its name.
+    pub qualifier: Option<String>,
 }
 
 impl Node {
@@ -87,6 +89,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::Method),
         Some(Kind::Section),
         Some(Kind::Function),
+        Some(Kind::GnTarget),
+        Some(Kind::GnTemplate),
+        Some(Kind::GnCondition),
     ];
     match kind {
         Kind::Type
@@ -97,6 +102,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Feature
         | Kind::Includes => &[None],
         Kind::Method | Kind::Section => TYPES,
+        Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
+        Kind::GnTemplate | Kind::GnImports => &[None],
+        Kind::GnCondition => &[Some(Kind::GnTarget)],
         Kind::Regex => ANYWHERE,
     }
 }
@@ -176,12 +184,13 @@ impl Graph {
             parent,
             children: Vec::new(),
             required: true,
-            creatable: decl.kind == Kind::Section
+            creatable: (decl.kind == Kind::Section
                 && decl.name == "protected"
                 && decl
                     .actions
                     .iter()
-                    .any(|a| matches!(a, Action::Prepend(_) | Action::Append(_))),
+                    .any(|a| matches!(a, Action::Prepend(_) | Action::Append(_))))
+                || (decl.kind == Kind::GnCondition && !decl.actions.is_empty()),
             implied_by: None,
             expect: decl
                 .actions
@@ -195,6 +204,7 @@ impl Graph {
                 } else {
                     Expect::Exactly(1)
                 }),
+            qualifier: decl.qualifier.clone(),
         });
         match parent {
             Some(p) => self.nodes[p].children.push(id),
@@ -268,6 +278,7 @@ impl Graph {
             creatable: false,
             implied_by: Some(action),
             expect: Expect::Exactly(1),
+            qualifier: None,
         });
         self.nodes[parent].children.push(id);
     }
@@ -317,6 +328,10 @@ impl Graph {
             // Only the outermost unmatched scope is reported; its children
             // cannot match without it.
             if node.parent.is_some_and(|p| single(p).is_none()) {
+                continue;
+            }
+            // A conflict says why better than a count would.
+            if resolution.conflicts.iter().any(|(c, _)| *c == id) {
                 continue;
             }
             let created = resolution.edits.iter().any(|e| e.creates == Some(id));
@@ -413,7 +428,7 @@ impl Graph {
                     if !resolution
                         .edits
                         .iter()
-                        .any(|e| e.owner == id && e.actions.contains(&index))
+                        .any(|e| e.made_by.contains(&(id, index)))
                     {
                         errors.push(format!(
                             "{}: {action:?} on {} made no edit",
@@ -449,9 +464,8 @@ pub struct Edit {
     pub within: Option<NodeId>,
     /// The node the edit creates, if it creates one.
     pub creates: Option<NodeId>,
-    /// The node, and the indices of its actions, that made the edit.
-    pub owner: NodeId,
-    pub actions: Vec<usize>,
+    /// The nodes, and the indices of their actions, that made the edit.
+    pub made_by: Vec<(NodeId, usize)>,
     pub origin: String,
 }
 

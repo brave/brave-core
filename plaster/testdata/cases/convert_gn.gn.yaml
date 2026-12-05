@@ -1,0 +1,19 @@
+substitutions:
+  - description: Depend on Brave's additions.
+    add_literal_to_list:
+      target: browser
+      list_name: deps
+      literal: brave_deps
+      import: //brave/browser/sources.gni
+  - description: And on Android.
+    add_literal_to_list:
+      target: browser
+      list_name: deps
+      literal: brave_android_deps
+      conditional: is_android
+  - description: Brave's config, which set_defaults defines.
+    add_literal_to_list:
+      target: browser
+      list_name: configs
+      literal: brave_config
+      assume_defined: true

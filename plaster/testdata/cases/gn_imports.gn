@@ -1,0 +1,4 @@
+# Copyright 2026 The Chromium Authors
+
+source_set("browser") {
+}

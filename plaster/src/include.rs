@@ -11,7 +11,6 @@
 //! recorded as an insertion into pristine upstream, which the graph checks
 //! like any other edit.
 
-use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use anyhow::Result;
@@ -19,6 +18,8 @@ use regex::Regex;
 use serde_json::{Value, json};
 
 use crate::ast_grep::{AstGrep, Match, Rule};
+use crate::graph::NodeId;
+use crate::sequence::Sequence;
 
 const ANY_INCLUDE: &str = r"^#[ \t]*(?:include|import)";
 const ANY_DIRECTIVE: &str = "^#";
@@ -266,45 +267,10 @@ fn place(source: &str, includes: &[Match], directives: &[Match], header: &str) -
     }
 }
 
-/// Text inserted into pristine upstream, by pristine offset.
-type Insertions = BTreeMap<usize, String>;
-
-fn render(source: &str, insertions: &Insertions) -> String {
-    let mut out = String::with_capacity(source.len());
-    let mut cursor = 0;
-    for (&at, text) in insertions {
-        out.push_str(&source[cursor..at]);
-        out.push_str(text);
-        cursor = at;
-    }
-    out.push_str(&source[cursor..]);
-    out
-}
-
-/// Records an insertion of `text` at offset `at` of the rendered text, as
-/// an insertion into pristine upstream.
-fn record(source_len: usize, insertions: &mut Insertions, at: usize, text: &str) {
-    let mut shift = 0;
-    for (&pristine, inserted) in insertions.iter_mut() {
-        let start = pristine + shift;
-        if at < start {
-            break;
-        }
-        if at <= start + inserted.len() {
-            inserted.insert_str(at - start, text);
-            return;
-        }
-        shift += inserted.len();
-    }
-    let pristine = at - shift;
-    debug_assert!(pristine <= source_len);
-    insertions.entry(pristine).or_default().insert_str(0, text);
-}
-
 /// What adding headers found.
 #[derive(Default)]
 pub struct Added {
-    pub insertions: Insertions,
+    pub insertions: Sequence,
     /// Headers the file already includes.
     pub already: Vec<String>,
     /// Headers there was nowhere to include, in a file opening with code.
@@ -312,12 +278,18 @@ pub struct Added {
 }
 
 /// Adds `headers`, one after another, to `source`.
-pub fn add(ast_grep: &AstGrep, language: &str, source: &str, headers: &[String]) -> Result<Added> {
+pub fn add(
+    ast_grep: &AstGrep,
+    language: &str,
+    source: &str,
+    headers: &[String],
+    maker: (NodeId, usize),
+) -> Result<Added> {
     let mut added = Added::default();
     let rules = rules();
     for header in headers {
         let header = decorate(header);
-        let working = render(source, &added.insertions);
+        let working = added.insertions.render(source);
         let included = Regex::new(&format!(
             r"(?m)^[ \t]*#[ \t]*(?:include|import)[ \t]*{}",
             regex::escape(&header)
@@ -331,7 +303,7 @@ pub fn add(ast_grep: &AstGrep, language: &str, source: &str, headers: &[String])
         let includes = matches.get(INCLUDES).unwrap_or(&none);
         let directives = matches.get(DIRECTIVES).unwrap_or(&none);
         match place(&working, includes, directives, &header) {
-            Some((at, text)) => record(source.len(), &mut added.insertions, at, &text),
+            Some((at, text)) => added.insertions.insert(at, &text, maker),
             None => added.nowhere.push(header),
         }
     }

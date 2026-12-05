@@ -1,0 +1,21 @@
+# Copyright 2026 The Chromium Authors
+
+import("//brave/browser/sources.gni")
+import("//build/config/features.gni")
+
+source_set("browser") {
+  sources = [ "browser.cc" ]
+  deps = [
+    "//base",
+  ]
+  deps += brave_deps
+  if (is_android) {
+    deps += [ "//android" ]
+    deps += brave_android_deps
+  }
+  configs += brave_config
+}
+
+static_library("other") {
+  sources = [ "other.cc" ]
+}

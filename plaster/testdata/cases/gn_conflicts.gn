@@ -1,0 +1,7 @@
+import("//brave/browser/sources.gni")
+
+source_set("browser") {
+  if (is_android) {
+    deps = [ "//android" ]
+  }
+}
