@@ -1,0 +1,69 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=//resources/cr_elements/cr_shared_style_lit.css.js
+ * #import=../settings_shared_lit.css.js
+ * #import=//resources/cr_elements/md_select_lit.css.js
+ * #include=cr-shared-style-lit settings-shared-lit md-select-lit
+ * #css_wrapper_metadata_end */
+
+.header {
+  padding: var(--leo-spacing-2xl) var(--leo-spacing-2xl) 0 var(--leo-spacing-2xl);
+}
+
+.main-header {
+  font: var(--leo-font-heading-h4);
+}
+
+.description {
+  font: var(--leo-font-default-regular);
+  color: var(--leo-color-text-secondary);
+  margin-top: var(--leo-spacing-m);
+}
+
+.leo-customization-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--leo-spacing-2xl);
+  align-self: stretch;
+  padding: var(--leo-spacing-m) var(--leo-spacing-2xl) 0 var(--leo-spacing-2xl);
+}
+
+.leo-customization-form .actions {
+  display: flex;
+  flex-direction: row;
+  padding: 0 0 var(--leo-spacing-xl) 0;
+}
+
+.leo-customization-form leo-input {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--leo-spacing-s);
+  align-self: stretch;
+  width: 100%;
+  display: block;
+}
+
+.label-text {
+  margin-bottom: var(--leo-spacing-s);
+  font-weight: 600;
+}
+
+settings-toggle-button {
+  padding: var(--leo-spacing-l) var(--leo-spacing-2xl);
+}
+
+.error-message {
+  --leo-icon-color: var(--leo-color-systemfeedback-error-icon);
+
+  display: flex;
+  align-items: center;
+  gap: var(--leo-spacing-s);
+  color: var(--leo-color-systemfeedback-error-text);
+  font: var(--leo-font-small-regular);
+}
