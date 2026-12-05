@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Point the bookmarks Help Center command at the Brave community.
+
+      It opens without a referrer, so the site isn't told it came from the
+      bookmarks manager.
+    regex:
+      re_pattern: |-
+        (case Command\.HELP_CENTER:\s*)window\.open\('[^']*'\);
+      replace: |-
+        \1window.open('https://community.brave.app', undefined, 'noreferrer');
