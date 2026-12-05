@@ -43,3 +43,17 @@ substitutions:
       replace: |-
         \1boolean expectedSecureState =
         \1        isScreenshotBlocked() || BraveBrowserLockManager.shouldForceSecureWindow();
+  - description: |-
+      Ensures BraveBrowserLockManager's "Entire application" lock +
+      "Prevent capture" combination will block screenshots, not
+      just the per-tab/enterprise-policy logic.
+
+      Part of Brave's Browser Lock feature: this static method's only caller
+      gates the share sheet's "Long screenshot" option. It re-renders the page
+      via paint preview instead of capturing the window — so it needs its own
+      check rather than relying on updateScreenshotProtectionState()'s
+      FLAG_SECURE handling above.
+    add_before_line:
+      line: 'return !DataProtectionBridge.isScreenshotAllowed(tab);'
+      code: |2-
+                if (BraveBrowserLockManager.shouldForceSecureWindow()) return true;

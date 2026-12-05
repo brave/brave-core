@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/android/screenshot_protection/java/src/org/chromium/chrome/browser/screenshot_protection/ScreenshotProtectionController.java b/chrome/browser/android/screenshot_protection/java/src/org/chromium/chrome/browser/screenshot_protection/ScreenshotProtectionController.java
-index c466ebd8b03f93063c8a1282d535c4d71dc42e8e..68699335542e4582e8fbd474af04d5cd61197129 100644
+index c466ebd8b03f93063c8a1282d535c4d71dc42e8e..1fef4b9f4dcdf290cb3c8ccbc0f60bb9a7536694 100644
 --- a/chrome/browser/android/screenshot_protection/java/src/org/chromium/chrome/browser/screenshot_protection/ScreenshotProtectionController.java
 +++ b/chrome/browser/android/screenshot_protection/java/src/org/chromium/chrome/browser/screenshot_protection/ScreenshotProtectionController.java
 @@ -4,6 +4,7 @@
@@ -19,7 +19,15 @@ index c466ebd8b03f93063c8a1282d535c4d71dc42e8e..68699335542e4582e8fbd474af04d5cd
      }
  
      /**
-@@ -281,7 +284,8 @@ public class ScreenshotProtectionController
+@@ -153,6 +156,7 @@ public class ScreenshotProtectionController
+         if (shouldBlockIncognito(tab.isIncognito())) {
+             return true;
+         }
++        if (BraveBrowserLockManager.shouldForceSecureWindow()) return true;
+         return !DataProtectionBridge.isScreenshotAllowed(tab);
+     }
+ 
+@@ -281,7 +285,8 @@ public class ScreenshotProtectionController
                  (attributes.flags & WindowManager.LayoutParams.FLAG_SECURE)
                          == WindowManager.LayoutParams.FLAG_SECURE;
  
