@@ -24,9 +24,16 @@ export class BraveNewTabBrowserProxyImpl implements BraveNewTabBrowserProxy {
     return sendWithPromise<boolean>('shouldShowNewTabDashboardSettings')
   }
 
-  static getInstance(): BraveNewTabBrowserProxyImpl {
+  static setInstance(obj: BraveNewTabBrowserProxy) {
+
+    instance = obj
+
+  }
+
+
+  static getInstance(): BraveNewTabBrowserProxy {
     return instance || (instance = new BraveNewTabBrowserProxyImpl())
   }
 }
 
-let instance: BraveNewTabBrowserProxyImpl|null = null
+let instance: BraveNewTabBrowserProxy|null = null

@@ -62,6 +62,10 @@ export interface BraveAdblockBrowserProxy {
 }
 
 export class BraveAdblockBrowserProxyImpl implements BraveAdblockBrowserProxy {
+  static setInstance(obj: BraveAdblockBrowserProxy) {
+    instance = obj
+  }
+
   static getInstance() {
     return instance || (instance = new BraveAdblockBrowserProxyImpl())
   }
