@@ -55,6 +55,10 @@ fn access_id(graph: &Graph, type_id: NodeId) -> String {
     format!("{}__access_specifiers", rule_id(graph, type_id))
 }
 
+fn last_entry_id(graph: &Graph, enum_id: NodeId) -> String {
+    format!("{}__last_entry", rule_id(graph, enum_id))
+}
+
 fn final_id(graph: &Graph, type_id: NodeId) -> String {
     format!("{}__final", rule_id(graph, type_id))
 }
@@ -102,6 +106,27 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
         }
         // Matched, with their own rules, as each header is placed.
         if node.kind == Kind::Includes {
+            continue;
+        }
+        if node.kind == Kind::Enum {
+            let id_rule = rule_id(graph, id);
+            rules.push(Rule::new(
+                &id_rule,
+                json!({
+                    "kind": "enum_specifier",
+                    "has": {"field": "name", "regex": exact(&node.name)},
+                    "all": [{"has": {"field": "body", "kind": "enumerator_list"}}],
+                }),
+            ));
+            // Its last entry, which comments after it do not displace.
+            rules.push(Rule::new(
+                &last_entry_id(graph, id),
+                json!({
+                    "kind": "enumerator",
+                    "nthChild": {"position": 1, "reverse": true, "ofRule": {"kind": "enumerator"}},
+                    "inside": {"kind": "enumerator_list", "inside": {"matches": id_rule}},
+                }),
+            ));
             continue;
         }
         let parent = node.parent.map(|p| rule_id(graph, p));
@@ -171,7 +196,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                         json!({"kind": "type_qualifier"})),
                 ],
             }),
-            Kind::Regex | Kind::Feature | Kind::Includes => unreachable!("skipped above"),
+            Kind::Regex | Kind::Feature | Kind::Includes | Kind::Enum => unreachable!("skipped above"),
             Kind::GnTarget
             | Kind::GnTemplate
             | Kind::GnCondition
@@ -468,6 +493,17 @@ impl Resolver<'_> {
                     let at = body.start + 1;
                     self.edit(at..at, format!("\n{}", indent_lines(code, &indent)), Some(id), &node.origin);
                 }
+                (Kind::Includes, Action::AfterIncludes(code)) => {
+                    match crate::include::after(self.ast_grep, self.language, self.source, code) {
+                        Ok(Some((at, text))) => self.edit(at..at, text, None, &node.origin),
+                        Ok(None) => self.resolution.conflicts.push((
+                            id,
+                            "the file opens with no directive to insert after".to_owned(),
+                        )),
+                        Err(error) => self.resolution.conflicts.push((id, format!("{error:#}"))),
+                    }
+                }
+                (Kind::Enum, Action::AddEntries { entries, last }) => self.add_entries(id, entries, last.as_deref()),
                 (Kind::Section, Action::Prepend(code)) => self.prepend_member(id, code),
                 (Kind::Section, Action::Append(blocks)) => self.append_member(id, blocks),
                 (Kind::Function, Action::Prepend(code)) => {
@@ -496,6 +532,61 @@ impl Resolver<'_> {
                 // Resolved by `text`, once the scopes are bound.
                 (Kind::Regex, Action::Regex { .. }) => {}
                 _ => unreachable!("declare only builds valid actions"),
+            }
+        }
+    }
+
+    fn add_entries(&mut self, id: NodeId, entries: &[String], last: Option<&str>) {
+        let graph = self.graph;
+        let node = &graph.nodes[id];
+        let Some(enum_range) = self.single(id).map(|m| m.range.clone()) else {
+            return;
+        };
+        let Some(entry) = self
+            .matches_of(&last_entry_id(graph, id))
+            .iter()
+            .map(|m| m.range.clone())
+            .find(|r| enum_range.start <= r.start && r.end <= enum_range.end)
+        else {
+            self.resolution.conflicts.push((id, "the enum has no entries".to_owned()));
+            return;
+        };
+        let text = &self.source[entry.clone()];
+        let name: String = text.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+        let indent = line_indent(self.source, entry.start).to_owned();
+        let block = entries.join(&format!(",\n{indent}")) + ",";
+        match last {
+            Some(sentinel) => {
+                if name != sentinel {
+                    self.resolution
+                        .conflicts
+                        .push((id, format!("the enum ends in `{name}`, not in `{sentinel}`")));
+                    return;
+                }
+                // The sentinel stays last; one carrying a value follows the
+                // last new entry.
+                let value = if text.contains('=') {
+                    let new_last: String = entries[entries.len() - 1]
+                        .chars()
+                        .take_while(|c| c.is_alphanumeric() || *c == '_')
+                        .collect();
+                    format!(" = {new_last}")
+                } else {
+                    String::new()
+                };
+                let replacement = format!("{block}\n{indent}{name}{value}");
+                self.edit(entry, replacement, Some(id), &node.origin);
+            }
+            None => {
+                // After the last entry and its comma, if it has one.
+                let rest = &self.source[entry.end..];
+                let comma = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+                let (at, lead) = if rest[comma..].starts_with(',') {
+                    (entry.end + comma + 1, "")
+                } else {
+                    (entry.end, ",")
+                };
+                self.edit(at..at, format!("{lead}\n{indent}{block}"), Some(id), &node.origin);
             }
         }
     }

@@ -100,7 +100,8 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Name
         | Kind::Function
         | Kind::Feature
-        | Kind::Includes => &[None],
+        | Kind::Includes
+        | Kind::Enum => &[None],
         Kind::Method | Kind::Section => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],

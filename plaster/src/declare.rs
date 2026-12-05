@@ -248,18 +248,49 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// The includes the file opens with. `add` lists headers to include,
     /// paths or `<system>` headers, each where clang-format sorts it.
     fn includes<'v>(
-        #[starlark(require = named)] add: UnpackListOrTuple<&str>,
+        #[starlark(require = named)] add: Option<UnpackListOrTuple<&str>>,
+        #[starlark(require = named)] after: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let headers: Vec<String> = add.items.into_iter().map(str::to_owned).collect();
-        if headers.is_empty() {
-            bail!("cxx.includes: `add` lists no header");
+        let mut actions = Vec::new();
+        if let Some(add) = add {
+            let headers: Vec<String> = add.items.into_iter().map(str::to_owned).collect();
+            if headers.is_empty() {
+                bail!("cxx.includes: `add` lists no header");
+            }
+            let mut seen = std::collections::HashSet::new();
+            if let Some(twice) = headers.iter().find(|h| !seen.insert(*h)) {
+                bail!("cxx.includes: `add` lists {twice} twice");
+            }
+            actions.push(Action::AddIncludes(headers));
         }
-        let mut seen = std::collections::HashSet::new();
-        if let Some(twice) = headers.iter().find(|h| !seen.insert(*h)) {
-            bail!("cxx.includes: `add` lists {twice} twice");
+        if let Some(code) = after {
+            actions.push(Action::AfterIncludes(code.to_owned()));
         }
-        declare(eval, Kind::Includes, "", vec![Action::AddIncludes(headers)], &[])
+        if actions.is_empty() {
+            bail!("cxx.includes: neither `add` nor `after` given");
+        }
+        declare(eval, Kind::Includes, "", actions, &[])
+    }
+
+    /// A named enum. `add_entries` appends entries after its last one, or
+    /// before `last`, the sentinel kept last, which is re-pointed at the
+    /// last new entry if it carries a value.
+    fn r#enum<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] add_entries: Value<'v>,
+        #[starlark(require = named)] last: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let entries = strings("cxx.enum", "add_entries", Some(add_entries))?;
+        if entries.is_empty() {
+            bail!("cxx.enum: `add_entries` lists no entry");
+        }
+        let action = Action::AddEntries {
+            entries,
+            last: last.map(str::to_owned),
+        };
+        declare(eval, Kind::Enum, name, vec![action], &[])
     }
 
     /// A member function declared in the enclosing type.

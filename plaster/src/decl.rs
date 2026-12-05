@@ -23,6 +23,8 @@ pub enum Kind {
     Feature,
     /// The includes a source opens with.
     Includes,
+    /// A named enum.
+    Enum,
     /// A GN target, by the name it is declared with.
     GnTarget,
     /// A GN `template()`, by name.
@@ -56,6 +58,7 @@ impl Kind {
             Kind::Function => "cxx.function",
             Kind::Feature => "cxx.feature",
             Kind::Includes => "cxx.includes",
+            Kind::Enum => "cxx.enum",
             Kind::GnTarget => "gn.target",
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
@@ -108,6 +111,12 @@ pub enum Action {
     SetDefault { value: String, expect: Expect },
     /// Includes each header where clang-format sorts it, in turn.
     AddIncludes(Vec<String>),
+    /// Inserts code after a source's leading directives, e.g. forward
+    /// declarations.
+    AfterIncludes(String),
+    /// Appends enum entries after the last one, or before `last`, which is
+    /// re-pointed at the last new entry if it carries a value.
+    AddEntries { entries: Vec<String>, last: Option<String> },
     /// Adds `value` to a GN list: appended after its assignment, or as a
     /// new assignment if the scope has none.
     AddToList { list: String, value: String },

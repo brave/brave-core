@@ -738,8 +738,9 @@ call rather than its text.
 | `drop_const = True` | field, method | regex (no rewriter; `translate_bubble_view.h` notes the gap) |
 | `friend = "class X"` / `friend_test = ("Suite", "Name")` | type | `add_friend` (107); 6 `FRIEND_TEST_ALL_PREFIXES` regexes |
 | `prepend = code` / `append = code` | section: at its head, or at its end before the next section or the closing brace | `add_to_protected` (41), `add_to_public` (115); private: regex only |
-| `add_include = [...]` | `includes()` | `add_include` (58) |
-| `forward_declare = [...]` | `includes()` or namespace | `add_after_includes` (18) |
+| `add = [...]` | `includes()`: each header where clang-format sorts it | `add_include` (58) |
+| `after = code` | `includes()`: after the leading directives, e.g. forward declarations | `add_after_includes` (18) |
+| `add_entries = [...]`, `last = name` | enum: after its last entry, or before the sentinel `last`, re-pointed at the last new entry if it carries a value | `add_enum_entries` (10) |
 | `wrap_body(then = code, result = "r")` | function | `after_function_impl` (57) |
 | `rename_to_impl(suffix = "_ChromiumImpl", wrapper = code)` | function | 7 regexes |
 | `replace_construction(old, new)` | any scope | 48 `make_unique<X>`/`unique_ptr<X>`/`new X` regexes |
@@ -998,7 +999,7 @@ generic action:
 | `rename_class` | `cxx.type(..., rename = ...)` |
 | `add_to_protected`, `add_to_public` | `cxx.section("protected", prepend = ...)`, `cxx.section("public", append = ...)` |
 | `add_enum_entries` | `cxx.enum(..., add_entries = ...)` |
-| `add_include`, `add_after_includes` | `cxx.includes(add_include = ..., forward_declare = ...)` |
+| `add_include`, `add_after_includes` | `cxx.includes(add = ..., after = ...)` |
 | `set_blink_runtime_enabled_feature_state` | `json5.entry(..., set_runtime_feature_state = ...)` |
 | `add_literal_to_list`, `insert_into_list`, `set_attribute`, `remove_attribute`, `append_to_target`, `add_import` (gn), `add_literal_to_variable`, `subtract_literal_from_variable` | `gn.target`/`gn.variable` with `add`, `insert`, `set`, `unset`, `append`, `subtract` |
 | `add_import` (ts), `drop_custom_element_registration` | `ts.imports`, `ts.call(..., remove = True)` |

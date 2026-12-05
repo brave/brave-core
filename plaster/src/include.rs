@@ -267,6 +267,17 @@ fn place(source: &str, includes: &[Match], directives: &[Match], header: &str) -
     }
 }
 
+/// Where code following the leading directives goes, and its text: after
+/// the last directive's line, a blank line apart, as a paragraph.
+pub fn after(ast_grep: &AstGrep, language: &str, source: &str, code: &str) -> Result<Option<(usize, String)>> {
+    let matches = ast_grep.scan(language, &[preamble_rule(DIRECTIVES, ANY_DIRECTIVE)], source)?;
+    let Some(last) = matches.get(DIRECTIVES).and_then(|m| m.last()) else {
+        return Ok(None);
+    };
+    let (at, trail) = rest_of_line(source, last.range.end);
+    Ok(Some((at, format!("\n{}\n{trail}", code.trim_matches('\n')))))
+}
+
 /// What adding headers found.
 #[derive(Default)]
 pub struct Added {

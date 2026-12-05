@@ -1,5 +1,5 @@
 substitutions:
   - description: Not converted yet.
-    add_enum_entries:
-      enum_name: Foo
-      entries: kBar
+    set_blink_runtime_enabled_feature_state:
+      feature_name: Foo
+      value: disabled

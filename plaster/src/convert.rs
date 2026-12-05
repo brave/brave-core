@@ -102,8 +102,16 @@ struct GnVariable {
     imported: bool,
 }
 
+struct Enum {
+    name: String,
+    comments: Vec<String>,
+    entries: Vec<String>,
+    last: Option<String>,
+}
+
 enum Item {
     Type(usize),
+    Enum(usize),
     Function(usize),
     Includes,
     GnImports,
@@ -125,6 +133,9 @@ struct File {
     /// Every `add_include`'s headers, in order, and their descriptions.
     includes: Vec<String>,
     include_comments: Vec<String>,
+    /// `add_after_includes`'s code.
+    after_includes: Option<String>,
+    enums: Vec<Enum>,
     /// Renamed spelling to upstream name.
     renamed: HashMap<String, String>,
 }
@@ -609,6 +620,46 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             }
             file.include_comments.push(description);
         }
+        "add_after_includes" => {
+            single("add_after_includes")?;
+            if file.after_includes.is_some() {
+                bail!("add_after_includes twice in one file");
+            }
+            if file.includes.is_empty() {
+                file.items.push(Item::Includes);
+            }
+            file.after_includes = Some(string(body, "code")?);
+            file.include_comments.push(description);
+        }
+        "add_enum_entries" => {
+            single("add_enum_entries")?;
+            let name = string(body, "enum_name")?;
+            let entries = match body.get("entries") {
+                Some(Value::String(entry)) => vec![entry.clone()],
+                Some(Value::Sequence(entries)) => entries
+                    .iter()
+                    .map(|e| e.as_str().map(str::to_owned).ok_or_else(|| anyhow!("entries are strings")))
+                    .collect::<Result<_>>()?,
+                _ => bail!("add_enum_entries needs `entries`"),
+            };
+            let last = body.get("max_value").and_then(Value::as_str).map(str::to_owned);
+            // Each adds after the previous one's entries, so they merge.
+            if let Some(existing) = file.enums.iter_mut().find(|e| e.name == name) {
+                if existing.last != last {
+                    bail!("add_enum_entries for {name} with different `max_value`s");
+                }
+                existing.comments.push(description);
+                existing.entries.extend(entries);
+            } else {
+                file.enums.push(Enum {
+                name,
+                comments: vec![description],
+                entries,
+                    last,
+                });
+                file.items.push(Item::Enum(file.enums.len() - 1));
+            }
+        }
         "add_literal_to_list" => {
             single("add_literal_to_list")?;
             let optional = |field: &str| {
@@ -881,8 +932,29 @@ fn render(file: &File) -> Result<String> {
                 for c in &file.include_comments {
                     out.push_str(&comment(c, ""));
                 }
-                let headers: Vec<String> = file.includes.iter().map(|h| quote(h)).collect();
-                out.push_str(&format!("cxx.includes(add = [{}])\n", headers.join(", ")));
+                let mut arguments = Vec::new();
+                if !file.includes.is_empty() {
+                    let headers: Vec<String> = file.includes.iter().map(|h| quote(h)).collect();
+                    arguments.push(format!("add = [{}]", headers.join(", ")));
+                }
+                if let Some(code) = &file.after_includes {
+                    arguments.push(format!("after = {}", quote(code)));
+                }
+                out.push_str(&format!("cxx.includes({})\n", arguments.join(", ")));
+            }
+            Item::Enum(index) => {
+                let entry = &file.enums[*index];
+                for c in &entry.comments {
+                    out.push_str(&comment(c, ""));
+                }
+                let mut arguments = vec![
+                    quote(&entry.name),
+                    format!("add_entries = {}", one_or_list(&entry.entries)),
+                ];
+                if let Some(last) = &entry.last {
+                    arguments.push(format!("last = {}", quote(last)));
+                }
+                out.push_str(&format!("cxx.enum({})\n", arguments.join(", ")));
             }
             Item::Function(index) => {
                 let function = &file.functions[*index];

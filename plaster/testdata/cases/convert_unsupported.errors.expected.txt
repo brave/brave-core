@@ -1,1 +1,1 @@
-no vocabulary for `add_enum_entries` yet
+no vocabulary for `set_blink_runtime_enabled_feature_state` yet
