@@ -11,6 +11,7 @@ repo."""
 import argparse
 import json
 import os
+import re
 import subprocess
 import shutil
 import sys
@@ -61,6 +62,8 @@ def main():
 
     args = parse_args()
     args.source_root = os.path.abspath(args.source_root)
+    # cargo's path must be absolute for `cargo tree` to run in other workspaces
+    args.cargo_exe = os.path.abspath(args.cargo_exe)
     errors = 0
 
     if args.input_dir:
@@ -194,6 +197,90 @@ def pnpm_audit_deps(path, args):
     return 0
 
 
+def parse_cargo_audit_findings(output):
+    """Extract (crate, version) -> [urls] from `cargo audit' output."""
+    findings = {}
+    crate = None
+    version = None
+    for line in output.splitlines():
+        match = re.match(r'^Crate:\s+(.+)$', line)
+        if match:
+            crate = match.group(1).strip()
+            version = None
+            continue
+        match = re.match(r'^Version:\s+(.+)$', line)
+        if match and crate:
+            # Register findings without URLs too (e.g. yanked warnings);
+            # the tree delimiter just omits the URL.
+            version = match.group(1).strip()
+            findings.setdefault((crate, version), [])
+            continue
+        match = re.match(r'^URL:\s+(\S+)\s*$', line)
+        if match and crate and version:
+            urls = findings.setdefault((crate, version), [])
+            if match.group(1) not in urls:
+                urls.append(match.group(1))
+    return findings
+
+
+def run_cargo_tree_inverse(args, path, spec):
+    """Run `cargo tree -i <spec>' for the workspace at path."""
+    try:
+        result = subprocess.run(
+            [
+                args.cargo_exe,
+                'tree',
+                '-i',
+                spec,
+                '--target',
+                'all',
+                '--locked',
+                '--offline',
+            ],
+            cwd=path,
+            env={
+                **os.environ,
+                'RUSTC': os.path.join(
+                    os.path.dirname(args.cargo_exe),
+                    'rustc.exe' if sys.platform.startswith('win') else 'rustc',
+                ),
+            },
+            capture_output=True,
+            encoding='utf-8',
+            errors='replace',
+            check=False,
+        )
+    except OSError as error:
+        print(f'cargo tree -i {spec} failed to run: {error}')
+        return
+    if result.stdout:
+        print(result.stdout, end='' if result.stdout.endswith('\n') else '\n')
+    if result.returncode != 0:
+        print(f'cargo tree -i {spec} failed (exit {result.returncode}):')
+        if result.stderr:
+            print(
+                result.stderr, end='' if result.stderr.endswith('\n') else '\n'
+            )
+
+
+def print_cargo_tree_inverses(path, findings, args):
+    """Print inverse dependency trees for findings found in path's lockfile."""
+    if not findings:
+        return
+    rel_path = os.path.relpath(path, args.source_root).replace(os.sep, '/')
+    workspace_marker = f'[workspace: {rel_path}/]'
+    for (crate, version), urls in findings.items():
+        spec = f'{crate}@{version}'
+        if urls:
+            for url in urls:
+                print(f'=== cargo-tree-i {spec} {url} ===')
+        else:
+            # No URL in the audit output (e.g. yanked warnings).
+            print(f'=== cargo-tree-i {spec} ===')
+        print(workspace_marker)
+        run_cargo_tree_inverse(args, path, spec)
+
+
 def cargo_audit_deps(path, args):
     """Run `cargo audit' in the specified path."""
     cargo_args = []
@@ -205,7 +292,17 @@ def cargo_audit_deps(path, args):
         cargo_args.append("--ignore")
         cargo_args.append(advisory)
 
-    return subprocess.call(cargo_args)
+    with subprocess.Popen(cargo_args, stdout=subprocess.PIPE) as audit_process:
+        output, _ = audit_process.communicate()
+
+    # Print cargo-audit's output verbatim followed by dep tree analysis
+    output = output.decode('utf-8', errors='replace')
+    print(output, end='' if output.endswith('\n') else '\n')
+
+    findings = parse_cargo_audit_findings(output)
+    print_cargo_tree_inverses(path, findings, args)
+
+    return audit_process.returncode
 
 
 def extract_resolutions(result):
@@ -248,6 +345,11 @@ def parse_args():
         help='Full path of the src/brave directory',
     )
     parser.add_argument('--cargo_audit_exe', required=True)
+    parser.add_argument(
+        '--cargo_exe',
+        required=True,
+        help='Path to the cargo executable, used for `cargo tree`',
+    )
     parser.add_argument(
         '--audit_dev_deps', action='store_true', help='Audit dev dependencies'
     )
