@@ -135,7 +135,7 @@ SidebarAddItemBubbleDelegateView::SidebarAddItemBubbleDelegateView(
   });
 
   set_margins(gfx::Insets());
-  set_title_margins(gfx::Insets());
+  set_frame_margins({.title = gfx::Insets()});
   SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
 
   if (const ui::ColorProvider* color_provider =

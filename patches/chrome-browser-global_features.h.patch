@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/global_features.h b/chrome/browser/global_features.h
-index 71c24f2345ab2c2dd4a59af4d23441a6090dbe8f..925c813f2115068f814008923664b17b136d3073 100644
+index d4b279cd0bcc1cc1ea983692f770355d82f5c0ae..1114679522ef7ecb2f29837e3a5af329cc683224 100644
 --- a/chrome/browser/global_features.h
 +++ b/chrome/browser/global_features.h
 @@ -15,6 +15,8 @@
@@ -11,9 +11,9 @@ index 71c24f2345ab2c2dd4a59af4d23441a6090dbe8f..925c813f2115068f814008923664b17b
  #if !BUILDFLAG(IS_ANDROID)
  namespace infobars {
  class BrowserInfoBarManager;
-@@ -285,7 +287,12 @@ class GlobalFeatures {
- #endif
- #endif
+@@ -294,7 +296,12 @@ class GlobalFeatures {
+     return browser_histogram_reporting_coordinator_.get();
+   }
  
 +  BraveGlobalFeatures* brave_global_features() {
 +    return brave_global_features_.get();

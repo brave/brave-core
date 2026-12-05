@@ -38,19 +38,21 @@ with the differences it lists.
    stalled. For a TeamCity build, try `--failed-step` first: it writes the end
    of the step that failed, or each failed test's whole output when only tests
    failed, in seconds, while the whole log of a build with thousands of tests (a
-   test build) takes many minutes to download.
-   `vpython3 tools/cr/ci/cli.py checks <branch>`, with the run's branch
-   (`cr<N>`), lists every check. It takes a branch or a pull request number, so
-   `<N>` alone names another pull request.
+   test build) takes many minutes to download. For a Jenkins test whose excerpt
+   cuts what you need, `--test '<Suite>.*'` writes the whole output of each
+   failed test the glob matches, from the run's test report, instead of its log
+   (tens of MB). `vpython3 tools/cr/ci/cli.py checks <branch>`, with the run's
+   branch (`cr<N>`), lists every check. It takes a branch or a pull request
+   number, so `<N>` alone names another pull request.
 3. Triage each failed build. Its `infra`, `tests` or `build` label is a hint
    from the log; check it against the log tail.
    - **Infra** (the CI machine or its workspace: disk, agent, a workspace built
      another way): no commit. Rerun the check once with
-     `vpython3 tools/cr/ci/cli.py rerun <check URL>`, adding `--wipe-workspace`
-     on Jenkins when the workspace is the problem. TeamCity has no wipe through
-     the CLI yet: when a plain rerun can't clear the workspace, report it for
-     the CI owners (cr159: Android's "Run gn clean before switching from ninja
-     to siso").
+     `vpython3 tools/cr/ci/cli.py rerun <check URL>`. When the out dir is the
+     problem (stale generated files, a build that switched tools: cr159:
+     Android's "Run gn clean before switching from ninja to siso"), add
+     `--remove-src-out`; when the rest of the workspace is, `--wipe-workspace`,
+     which takes much longer.
    - **Tests**: a test failing on several platforms, on every retry (TeamCity's
      "2 of 2 runs"), or since earlier builds ("failing since build", "failing
      for N builds") is broken, not flaky: fix it, unless its "History" lines
@@ -81,9 +83,10 @@ with the differences it lists.
      `check-upstream-flake.py <Suite.Test>` instead: a variant over the
      generated lists' threshold (1% over 30 days) counts as confirmed. One
      confirmed upstream goes in
-     `test/filters/generated/<binary>-<platform>.filter`, edited by hand in that
-     file's format, as the lists lag behind. One stable upstream has a Brave
-     cause to name in `test/filters/<binary>-<platform>.filter` (cr157:
+     `test/filters/generated/<binary>-<platform>.filter`, as the lists lag
+     behind, under `--tag upstream-flake`, with its flake rate in the commit
+     body. One stable upstream has a Brave cause to name in
+     `test/filters/<binary>-<platform>.filter` (cr157:
      `AutofillCounterTest.TimeRanges` hangs as it does on Linux). A Glic test
      goes in `<binary>.filter`, for every platform: Brave doesn't ship Glic.
      Glic tests include suites that don't say Glic, which `-*Glic*` misses:
@@ -105,12 +108,18 @@ with the differences it lists.
      `SyncingProfile`). A parameter suffix can be an enum-set bitstring, which
      shrinks when upstream drops an enum value, with no tracker lead
      (`SetCookieFromStringCrossOrigin/SCRIPT_000100` became `_00010`); check the
-     suite's `INSTANTIATE_TEST_SUITE_P` name generator. Then retarget the entry
-     at the new name, as the tracker's task says, rather than adding one beside
-     it, and tick that task. A test whose suite was filtered before is filtered
-     again under its new name. With no lead, find why it fails before filtering
-     it, and say why in the commit body. Act only on the tests CI reported: the
-     tracker's other filter tasks wait for the lift, or for CI to fail on them.
+     suite's `INSTANTIATE_TEST_SUITE_P` name generator. Then `retarget` the
+     entry at the new name, as the tracker's task says, rather than adding one
+     beside it, and tick that task. A test whose suite was filtered before is
+     filtered again under its new name. With no lead, find why it fails before
+     filtering it, and say why in the commit body. Act only on the tests CI
+     reported: the tracker's other filter tasks wait for the lift, or for CI to
+     fail on them. A network service bad message ("Validation failed for
+     network.mojom.URLLoaderFactory.0") in a test with a
+     `ScopedFindDomainGraphForTesting` can be the two processes' PSLs
+     disagreeing: the frozen list is only the browser's, and the real one makes
+     `brave.app` a private registry, so a request to `support.brave.app` fails
+     `IsolationInfo` validation (cr160: `#brave-help-center-psl`).
    - **Tracked in `M<N>.md`**, whatever the label: fix it, as
      [Scope](SKILL.md#scope) says.
    - **Build** (a compile, `gn`, lint or storybook step): reproduce it with the
@@ -148,9 +157,8 @@ with the differences it lists.
    `brave_component_loader.cc` ("invalid Brave Extension manifest") rather than
    where CI failed. Check filter entries by running the reported tests with step
    4's `runtest.py`, which applies every filter that does on CI, and checking
-   that none of them runs: `--gtest_list_tests` ignores the filter file, so
-   comparing lists shows nothing. Once fixes are committed, run the presubmit as
-   in [step 7](SKILL.md#7-presubmit), and address its errors as fixups.
+   that none of them runs. Once fixes are committed, run the presubmit as in
+   [step 7](SKILL.md#7-presubmit), and address its errors as fixups.
 6. Publish without a rebase, in the background, as a bare command (see
    [step 12](SKILL.md#12-publish)):
    `vpython3 tools/cr/autolift/autolift.py publish <N> --no-rebase`. As in

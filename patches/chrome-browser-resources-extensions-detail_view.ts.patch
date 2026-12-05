@@ -1,0 +1,17 @@
+diff --git a/chrome/browser/resources/extensions/detail_view.ts b/chrome/browser/resources/extensions/detail_view.ts
+index 034fa8b8e2395f70e09f153c83f6293d255ea9fe..79e233788858a1f9c5d963ba56b2f35d783ae8d3 100644
+--- a/chrome/browser/resources/extensions/detail_view.ts
++++ b/chrome/browser/resources/extensions/detail_view.ts
+@@ -282,12 +282,6 @@ export class ExtensionsDetailViewElement extends
+                                     'itemAllowIncognito');
+   }
+ 
+-  protected getIncognitoInfoWarningString_(): string {
+-    return this.i18n(
+-        this.isolatedModeEnabled_ ? 'isolatedModeInfoWarning' :
+-                                    'incognitoInfoWarning');
+-  }
+-
+   protected showUserScriptSectionToggle_(): boolean {
+     return this.data.userScriptsAccess.isEnabled;
+   }

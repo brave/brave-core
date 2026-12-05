@@ -1,0 +1,30 @@
+diff --git a/third_party/blink/renderer/core/page/create_window.cc b/third_party/blink/renderer/core/page/create_window.cc
+index 8dc7bc9531dfbf6d8be2a25e0e9d28ee02c76cde..6fe3da0aba86e5367227c6f5d1fa5c82b5ce0b6f 100644
+--- a/third_party/blink/renderer/core/page/create_window.cc
++++ b/third_party/blink/renderer/core/page/create_window.cc
+@@ -308,12 +308,16 @@ WebWindowFeatures ParseWindowFeatures(const String& feature_string,
+ 
+ WebWindowFeatures GetWindowFeaturesFromString(const String& feature_string,
+                                               LocalDOMWindow* dom_window) {
++  WebWindowFeatures window_features = [&]() -> WebWindowFeatures {
+   return ParseWindowFeatures(feature_string, dom_window,
+                              WindowFeaturesSource::kWindowOpen);
++  }();
++  return FarbleWindowFeatures(window_features, dom_window);
+ }
+ 
+ WebWindowFeatures GetWindowFeaturesFromAttribute(const String& feature_string,
+                                                  LocalDOMWindow* dom_window) {
++  WebWindowFeatures window_features = [&]() -> WebWindowFeatures {
+   if (!feature_string.IsNull() &&
+       RuntimeEnabledFeatures::WindowOpenSplitTabEnabled(dom_window)) {
+     UseCounter::Count(dom_window,
+@@ -321,6 +325,8 @@ WebWindowFeatures GetWindowFeaturesFromAttribute(const String& feature_string,
+   }
+   return ParseWindowFeatures(feature_string, dom_window,
+                              WindowFeaturesSource::kAttribute);
++  }();
++  return FarbleWindowFeatures(window_features, dom_window);
+ }
+ 
+ static void MaybeLogWindowOpen(LocalFrame& opener_frame) {

@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-index e71d4a3e8f234fee75ff00c64174f6996c04dbbc..3b6da0b8e416f72f4169a3b32d5803607f3a8e97 100644
+index 6657973a58e2a7a59a9d17efb8f69c695065d859..2621ea9b285741a8e8936918af587dd5d293130b 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -280,6 +280,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -281,6 +281,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              Action.ASK_GEMINI_IMAGE,
              Action.ASK_GOOGLE_ABOUT_PAGE,
              Action.ASK_GOOGLE_ABOUT_IMAGE,
@@ -10,7 +10,7 @@ index e71d4a3e8f234fee75ff00c64174f6996c04dbbc..3b6da0b8e416f72f4169a3b32d580360
          })
          @Retention(RetentionPolicy.SOURCE)
          public @interface Action {
-@@ -346,7 +347,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -347,7 +348,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              int ASK_GEMINI_IMAGE = 60;
              int ASK_GOOGLE_ABOUT_PAGE = 61;
              int ASK_GOOGLE_ABOUT_IMAGE = 62;
@@ -19,12 +19,12 @@ index e71d4a3e8f234fee75ff00c64174f6996c04dbbc..3b6da0b8e416f72f4169a3b32d580360
 +            int NUM_ENTRIES = COPY_CLEAN_LINK + 1;
          }
  
-         // LINT.ThenChange(/tools/metrics/histograms/enums.xml:ContextMenuOptionAndroid)
-@@ -743,6 +745,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+         // LINT.ThenChange(//tools/metrics/histograms/metadata/android/enums.xml:ContextMenuOptionAndroid)
+@@ -751,6 +753,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              if (!MailTo.isMailTo(mParams.getLinkUrl().getSpec())
                      && !UrlUtilities.isTelScheme(mParams.getLinkUrl())) {
                  linkGroup.add(createListItem(Item.COPY_LINK_ADDRESS));
 +                linkGroup.add(createListItem(Item.COPY_CLEAN_LINK));
-                 if (!mParams.getLinkText().trim().isEmpty() && !mParams.isImage()) {
-                     linkGroup.add(createListItem(Item.COPY_LINK_TEXT));
-                 }
+                 if (!mParams.getLinkText().trim().isEmpty()
+                         && !mParams.isImage()
+                         && !mParams.isCanvas()) {

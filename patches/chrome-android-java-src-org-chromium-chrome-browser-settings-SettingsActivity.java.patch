@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
-index b63756ead3cb0dbaf880f4d26ef0b6ca008cc032..e1f23a0e32f647ef21020bf8e62c2b153974a079 100644
+index 5d0f35fc2e7e4fe7dd2320967b48402a58fd85cb..31bf1ae7cbb68d88b6fde1176b78c309d6d5412c 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
 @@ -61,6 +61,7 @@ import org.chromium.chrome.browser.init.ChromeBrowserInitializer;

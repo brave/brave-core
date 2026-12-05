@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc b/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
-index 008fe2c9c727983f17c33d1c475f1ee522008996..d3f71206e97f7cf63757e80d08dced0d03639398 100644
+index 73811afa82447998674993f535df22ce0da8814c..158061ec6546bbba7632f1e47592ce3aabffdf3f 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
 @@ -415,7 +415,8 @@ void ExtensionsMenuDelegateDesktop::OnUserPermissionsSettingsChanged() {

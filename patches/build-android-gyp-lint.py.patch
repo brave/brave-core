@@ -1,9 +1,9 @@
 diff --git a/build/android/gyp/lint.py b/build/android/gyp/lint.py
-index ae65becef9cb8e3a948dc7f0b3ef0c4460ff1131..2b73ec2f9bad2e6f4134923c93fc56c91f7b260b 100755
+index f6b7116b24a481ddc294030bd6d363a294f4099c..9a4ae44df19a7e31b3a079bfa00672635b7163c5 100755
 --- a/build/android/gyp/lint.py
 +++ b/build/android/gyp/lint.py
-@@ -548,5 +548,7 @@ def main():
-     server_utils.MaybeTouch(args.stamp)
+@@ -998,5 +998,7 @@ def main():
+     build_utils.Touch(args.stamp)
  
  
 +import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))

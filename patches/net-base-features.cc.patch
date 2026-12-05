@@ -1,8 +1,8 @@
 diff --git a/net/base/features.cc b/net/base/features.cc
-index 8a0219c4356981ae1e43fd4b4bcba97c21aa7cab..cdd60b18b5117505994c347d49addd8ccdedf859 100644
+index 5677a770cbcf8737eaa2b50587005c55db6b12c1..029666c12b7d1ddc39689922ada7b3f81a855889 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -233,8 +233,8 @@ BASE_FEATURE(kSplitCacheByNetworkIsolationKey,
+@@ -264,8 +264,8 @@ BASE_FEATURE(kSplitCacheByNetworkIsolationKey,
  BASE_FEATURE(kSplitCodeCacheByNetworkIsolationKey,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -13,21 +13,3 @@ index 8a0219c4356981ae1e43fd4b4bcba97c21aa7cab..cdd60b18b5117505994c347d49addd8c
  
  BASE_FEATURE(kSplitHostCacheByNetworkAnonymizationKey,
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -473,7 +473,7 @@ BASE_FEATURE(kForceThirdPartyCookieBlocking,
- 
- BASE_FEATURE(kEnableEarlyHintsOnHttp11, base::FEATURE_DISABLED_BY_DEFAULT);
- 
--BASE_FEATURE(kEnableWebTransportDraft07, base::FEATURE_DISABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kEnableWebTransportDraft07, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kWebTransportFineGrainedThrottling,
-              base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -790,7 +790,7 @@ BASE_FEATURE(kRestrictAbusePorts, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kRestrictAbusePortsOnLocalhost, base::FEATURE_ENABLED_BY_DEFAULT);
- 
--BASE_FEATURE(kTLSTrustAnchorIDs, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kTLSTrustAnchorIDs, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kNonMtcTrustAnchorIDs, base::FEATURE_ENABLED_BY_DEFAULT);
- 

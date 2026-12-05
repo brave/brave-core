@@ -4,22 +4,40 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: |-
+      Add the import for the build type check below.
+
+      Anchored on the package statement rather than on neighbouring imports, so
+      an upstream import churn cannot break this.
+    regex:
+      re_pattern: |-
+        ^(package org\.chromium\.chrome\.browser\.base;)$
+      re_flags: [MULTILINE]
+      replace: |-
+        \1
+
+        import org.chromium.base.version_info.VersionInfo;
+
   - description: |
-      Defer early feature list init on first run for non-Chrome-branded builds.
+      Wait for the first run variations seed on official builds.
 
-      Since IS_CHROME_BRANDED = false for Brave, the upstream condition
-      `!IS_CHROME_BRANDED || !shouldFetchSeed()` always short-circuits to true,
-      causing the feature list to be initialized early without the variations seed
-      on first run. This prevents the native VariationsService from applying the
-      seed in the same launch, requiring a restart.
+      Upstream asks whether there is a seed server to fetch from, and uses
+      `IS_CHROME_BRANDED` to answer it, since only branded Chrome builds have
+      one. Brave has a seed server in every build
+      (`brave/components/variations/buildflags.gni` asserts the URL is not
+      empty), but `IS_CHROME_BRANDED` is false for us and the switch that would
+      satisfy the other half of upstream's check is appended in native, in
+      `AppendBraveCommandLineOptions`
+      (`brave/components/variations/command_line_utils.cc`), after this check
+      has run. So without this the feature list is initialized early on the
+      first run, and the seed the native VariationsService fetches cannot apply
+      until the next launch.
 
-      Replacing IS_CHROME_BRANDED with true makes the short-circuit always false,
-      so Brave behaves identically to Chrome-branded builds: early feature list
-      init is skipped on first run, letting the native VariationsService fetch and
-      apply the seed immediately.
+      `VersionInfo.isOfficialBuild()` is the same gate the fetch itself uses in
+      `AsyncInitTaskRunner.shouldFetchVariationsSeedDuringFirstRun()`, so the
+      wait happens exactly when there is a fetch to wait for.
 
       See https://source.chromium.org/chromium/chromium/src/+/f00d1a3a65153510d612597de0dde2a4365ca130
     regex:
       pattern: 'BuildConfig.IS_CHROME_BRANDED'
-      replace: 'true /* BuildConfig.IS_CHROME_BRANDED override for Brave */'
-    count: 1
+      replace: 'VersionInfo.isOfficialBuild()'

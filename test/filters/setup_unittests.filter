@@ -5,13 +5,16 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #hardcoded-clsid
 # This test hardcodes kCommandExecuteImplClsid in a non-easily-replaceable way.
 -LegacyCleanupsTest.Do
 
+# #google-update-names
 # This test hardcodes "GoogleUpdateIsMachine" in a non-easily-replaceable way,
 # when we would need "BraveUpdateIsMachine".
 -MiniInstallerConfigurationTest.IsSystemLevel
 
+# #ci-admin-account
 # This test fails on CI because it runs under Admin account: the failure is due
 # to how the two SIDs are formatted, not because of the ACL.The test builds
 # expected_dir_dacl from token.User().ToSddlString(), which gives the full SID
