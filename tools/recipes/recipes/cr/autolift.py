@@ -13,9 +13,9 @@ import re
 from google.protobuf import json_format
 import post_process
 from PB.recipe_engine import result as result_pb
-from PB.recipes.brave.cr.autolift import InputProperties, Outcome
+from PB.recipes.browser.cr.autolift import InputProperties, Outcome
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     brave_core_checkout,
     chromium_checkout,
     claude_cli,

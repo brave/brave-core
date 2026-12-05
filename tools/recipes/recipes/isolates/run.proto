@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipes.brave.isolates.run;
+package recipes.browser.isolates.run;
 
 message InputProperties {
   // The tree's digest, as `<hash>/<size>`, from `isolates/archive`.

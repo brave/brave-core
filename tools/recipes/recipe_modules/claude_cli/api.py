@@ -20,7 +20,7 @@ from recipe_api import RecipeApi
 from step_data import StepData
 
 if TYPE_CHECKING:
-    from recipe_modules import claude_cli
+    from recipe_modules.browser import claude_cli
 
 # Where `run` keeps Claude's whole stream, in the run's log directory.
 STREAM_LOG = 'claude.jsonl'

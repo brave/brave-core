@@ -42,9 +42,13 @@ import engine
 from engine_types import PerGreenletStateRegistry
 import simulation
 from recipe_test_api import TestData
+import recipes_repo
 
 if TYPE_CHECKING:
     import coverage
+
+# The repository whose recipes are tested: the main one.
+_REPO = recipes_repo.BROWSER
 
 # -- Recipe discovery ---------------------------------------------------------
 
@@ -61,17 +65,16 @@ def _is_resource(path: Path) -> bool:
 
 def _iter_recipe_ids() -> list[str]:
     """Every candidate recipe id, from `recipes/` and module examples/tests."""
-    root = engine.RECIPES_ROOT
     ids: list[str] = []
 
-    recipes_root = root / engine.RECIPES_PKG
+    recipes_root = _REPO.recipes_dir
     for path in sorted(recipes_root.rglob('*.py')):
         if path.name == '__init__.py' or _is_resource(path):
             continue
         ids.append(path.relative_to(recipes_root).with_suffix('').as_posix())
 
-    modules_root = root / engine.MODULES_PKG
-    for module in sorted(engine._module_names()):  # pylint: disable=protected-access
+    modules_root = _REPO.modules_dir
+    for module in sorted(_REPO.module_names()):
         for sub in ('examples', 'tests'):
             directory = modules_root / module / sub
             if not directory.is_dir():
@@ -89,7 +92,8 @@ def _testable_recipes() -> list[tuple[str, object]]:
     """(id, module) for every recipe defining both RunSteps and GenTests."""
     recipes = []
     for recipe_id in _iter_recipe_ids():
-        recipe = engine._import_recipe(recipe_id)  # pylint: disable=protected-access
+        # pylint: disable-next=protected-access
+        recipe = engine._import_recipe(recipe_id, _REPO)
         if hasattr(recipe, 'RunSteps') and hasattr(recipe, 'GenTests'):
             recipes.append((recipe_id, recipe))
     return recipes
@@ -126,7 +130,7 @@ def _write_expectation(path: Path, text: str) -> None:
 
 def _rel(path: Path) -> str:
     try:
-        return str(path.relative_to(engine.RECIPES_ROOT))
+        return str(path.relative_to(_REPO.root))
     except ValueError:
         return str(path)
 
@@ -311,7 +315,6 @@ def _start_coverage() -> coverage.Coverage:
     """
     import coverage  # Local import: only the full-run path needs the wheel.
 
-    root = engine.RECIPES_ROOT
     cov = coverage.Coverage(
         config_file=False,
         data_file=None,
@@ -322,8 +325,8 @@ def _start_coverage() -> coverage.Coverage:
         # recipes-py's own `runner.py`.
         concurrency='gevent',
         include=[
-            str(root / engine.RECIPES_PKG / '*'),
-            str(root / engine.MODULES_PKG / '*'),
+            str(_REPO.recipes_dir / '*'),
+            str(_REPO.modules_dir / '*'),
         ],
     )
     # `if TYPE_CHECKING:` blocks never execute at runtime; the default
@@ -356,9 +359,9 @@ def _report_coverage(cov: coverage.Coverage) -> bool:
 
 def _uncovered_modules() -> list[str]:
     """Modules with no test coverage at all (no examples/tests, not exempt)."""
-    modules_root = engine.RECIPES_ROOT / engine.MODULES_PKG
+    modules_root = _REPO.modules_dir
     uncovered: list[str] = []
-    for module in sorted(engine._module_names()):  # pylint: disable=protected-access
+    for module in sorted(_REPO.module_names()):
         mod_dir = modules_root / module
         has_tests = any(
             (mod_dir / sub).is_dir()
@@ -369,7 +372,9 @@ def _uncovered_modules() -> list[str]:
         )
         if has_tests:
             continue
-        package = importlib.import_module(f'{engine.MODULES_PKG}.{module}')
+        package = importlib.import_module(
+            recipes_repo.ModuleId(_REPO.name, module).package
+        )
         if getattr(package, 'DISABLE_STRICT_COVERAGE', False):
             continue
         uncovered.append(module)
@@ -377,10 +382,9 @@ def _uncovered_modules() -> list[str]:
 
 
 def _all_expectation_files() -> list[Path]:
-    root = engine.RECIPES_ROOT
     files: list[Path] = []
-    for base in (engine.RECIPES_PKG, engine.MODULES_PKG):
-        for expect_dir in (root / base).rglob('*.expected'):
+    for base in (_REPO.recipes_dir, _REPO.modules_dir):
+        for expect_dir in base.rglob('*.expected'):
             if expect_dir.is_dir():
                 files.extend(expect_dir.glob('*.json'))
     return files

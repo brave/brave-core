@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.file.examples.full;
+package recipe_modules.browser.file.examples.full;
 
 // A message for `full.py` to round-trip through `read_proto`/`write_proto`.
 message Greeting {

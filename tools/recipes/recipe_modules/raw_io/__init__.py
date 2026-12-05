@@ -7,7 +7,7 @@
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import path
+from recipe_modules.browser import path
 
 from .api import RawIOApi as API
 from .test_api import RawIOTestApi as TEST_API

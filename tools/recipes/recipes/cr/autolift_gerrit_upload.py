@@ -19,11 +19,11 @@ import re
 from google.protobuf import json_format
 import post_process
 from PB.recipe_engine import result as result_pb
-from PB.recipes.brave.cr.autolift import Outcome, ReviewCommit
-from PB.recipes.brave.cr.autolift_gerrit_upload import InputProperties, Review
-from PB.recipes.brave.cr.commit import Commit
+from PB.recipes.browser.cr.autolift import Outcome, ReviewCommit
+from PB.recipes.browser.cr.autolift_gerrit_upload import InputProperties, Review
+from PB.recipes.browser.cr.commit import Commit
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     brave_core_checkout,
     brave_gerrit,
     chromium_checkout,

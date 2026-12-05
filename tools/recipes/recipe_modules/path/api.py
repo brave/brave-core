@@ -18,7 +18,7 @@ import config_types
 from recipe_api import RecipeApi
 
 if TYPE_CHECKING:
-    from recipe_modules import path as path_mod
+    from recipe_modules.browser import path as path_mod
 
 
 class _RealFs:  # pragma: no cover - production filesystem backend.
