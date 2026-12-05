@@ -124,6 +124,33 @@ public class BraveManageSyncSettingsTest {
                 "AI Chat preference should not exist when feature is disabled", prefAiChat);
     }
 
+    @Test
+    @SmallTest
+    @Feature({"Sync"})
+    @EnableFeatures(BraveFeatureList.BRAVE_SYNC_BRAVE_NEWS)
+    public void braveNewsToggleIsVisibleWhenFeatureEnabled() {
+        setupMockSyncService();
+        BraveManageSyncSettings fragment = startManageSyncPreferences();
+
+        Preference prefBraveNews = fragment.findPreference("account_section_brave_news_toggle");
+        Assert.assertNotNull(
+                "Brave News preference should exist when feature is enabled", prefBraveNews);
+        Assert.assertTrue("Brave News toggle should be visible", prefBraveNews.isVisible());
+    }
+
+    @Test
+    @SmallTest
+    @Feature({"Sync"})
+    @DisableFeatures(BraveFeatureList.BRAVE_SYNC_BRAVE_NEWS)
+    public void braveNewsToggleIsAbsentWhenFeatureDisabled() {
+        setupMockSyncService();
+        BraveManageSyncSettings fragment = startManageSyncPreferences();
+
+        Preference prefBraveNews = fragment.findPreference("account_section_brave_news_toggle");
+        Assert.assertNull(
+                "Brave News preference should not exist when feature is disabled", prefBraveNews);
+    }
+
     void syncPasswordsOverridden(Boolean isChromeOS, Boolean handlerShouldBeOverridden) {
         setupMockSyncService();
 

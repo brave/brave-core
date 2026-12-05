@@ -17,7 +17,8 @@ server needs to know the specifics field to store them (brave/go-sync).
 
 ## Where things live
 
-| Piece                      | Location                                                           |
-| -------------------------- | ------------------------------------------------------------------ |
-| Proto                      | `brave/components/sync/protocol/brave_news_specifics.proto`        |
-| Data type, toggle and pref | `rewrite/components/sync/**` and `chromium_src/components/sync/**` |
+| Piece                      | Location                                                                 |
+| -------------------------- | ------------------------------------------------------------------------ |
+| Proto                      | `brave/components/sync/protocol/brave_news_specifics.proto`              |
+| Data type, toggle and pref | `rewrite/components/sync/**` and `chromium_src/components/sync/**`       |
+| Settings toggle            | `sync_controls` overrides (desktop), `BraveManageSyncSettings` (Android) |

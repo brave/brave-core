@@ -42,7 +42,7 @@ substitutions:
       replace: '\1this.syncPrefs?.syncAllDataTypes;'
 
   - description: |-
-      Declare the AI Chat sync toggle's reactive properties.
+      Declare the AI Chat and Brave News sync toggles' reactive properties.
     regex:
       re_pattern:
         '(static override get properties\(\) \{\n *return \{.*?\n)( *)(\};\n
@@ -52,13 +52,16 @@ substitutions:
         \1
               isAiChatSyncEnabled_: {type: Boolean},
               aiChatCheckboxLabel_: {type: String},
+              isBraveNewsSyncEnabled_: {type: Boolean},
+              braveNewsCheckboxLabel_: {type: String},
         \2\3
 
   - description: |-
-      Initialize the AI Chat sync toggle's state and label.
+      Initialize the AI Chat and Brave News sync toggles' state and labels.
 
-      Read at runtime because the AI Chat strings aren't registered in builds
-      without AI Chat, so $i18n{} can't be used in the template.
+      Read at runtime because the AI Chat and Brave News strings aren't
+      registered in builds without them, so $i18n{} can't be used in the
+      template.
     regex:
       re_pattern: '(\n)( *)(override connectedCallback\(\) \{)'
       replace: |-
@@ -68,6 +71,13 @@ substitutions:
         \2protected accessor aiChatCheckboxLabel_: string =
         \2    this.isAiChatSyncEnabled_ ?
         \2    loadTimeData.getString('aiChatCheckboxLabel') :
+        \2    '';
+        \2protected accessor isBraveNewsSyncEnabled_: boolean =
+        \2    loadTimeData.valueExists('isBraveSyncBraveNewsEnabled') &&
+        \2    loadTimeData.getBoolean('isBraveSyncBraveNewsEnabled');
+        \2protected accessor braveNewsCheckboxLabel_: string =
+        \2    this.isBraveNewsSyncEnabled_ ?
+        \2    loadTimeData.getString('braveNewsSyncCheckboxLabel') :
         \2    '';
 
         \2\3

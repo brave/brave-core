@@ -88,6 +88,7 @@
     BRAVE_WEB_DISCOVERY_FLAG                                                   \
     BRAVE_VPN_FLAG                                                             \
     EMAIL_ALIASES_FLAG                                                         \
+    &brave_news::features::kBraveSyncBraveNews,                                \
     &brave_rewards::features::kBraveRewards,                                   \
     &brave_search_conversion::features::kOmniboxBanner,                        \
     &playlist::features::kPlaylist,                                            \

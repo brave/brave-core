@@ -5,8 +5,9 @@
 
 import { mangle } from 'lit_mangler'
 
-// Brave Sync doesn't support payments, so drop its toggle and add one for AI
-// Chat. isAiChatSyncEnabled_ and aiChatCheckboxLabel_ come from
+// Brave Sync doesn't support payments, so drop its toggle and add ones for AI
+// Chat and Brave News. isAiChatSyncEnabled_, aiChatCheckboxLabel_,
+// isBraveNewsSyncEnabled_ and braveNewsCheckboxLabel_ come from
 // rewrite/.../sync_controls.ts.yaml.
 mangle((root) => {
   const paymentsToggle = root.querySelector('#paymentsCheckbox')
@@ -36,6 +37,24 @@ mangle((root) => {
             aria-labelledby="aiChatCheckboxLabel"
             data-type="\${UserSelectableType.AI_CHAT}"
             data-pref="aiChatSynced">
+        </cr-toggle>
+      </div>
+    \` : ''}
+    \${this.isBraveNewsSyncEnabled_ ? html\`
+      <div class="list-item"
+          ?hidden="\${!this.syncPrefs?.braveNewsRegistered}">
+        <div id="braveNewsCheckboxLabel">\${this.braveNewsCheckboxLabel_}</div>
+        <cr-policy-indicator indicator-type="userPolicy"
+            ?hidden="\${!this.showPolicyIndicator_(
+                this.syncPrefs?.braveNewsManaged)}">
+        </cr-policy-indicator>
+        <cr-toggle .checked="\${!!this.syncPrefs?.braveNewsSynced}"
+            @change="\${this.onSingleSyncDataTypeChange_}"
+            ?disabled="\${this.disableTypeCheckBox_(
+                this.syncPrefs?.braveNewsManaged)}"
+            aria-labelledby="braveNewsCheckboxLabel"
+            data-type="\${UserSelectableType.BRAVE_NEWS}"
+            data-pref="braveNewsSynced">
         </cr-toggle>
       </div>
     \` : ''}`)
