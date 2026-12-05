@@ -22,9 +22,7 @@ fn reproduces_the_committed_patches() {
         let edited = plaster::apply(&ast_grep, &graph, file, &upstream.text).unwrap();
         let produced = patch::diff(file, &upstream, &edited, &plaster::gitattributes()).unwrap();
         let committed = std::fs::read_to_string(
-            chromium_src
-                .join("brave/patches")
-                .join(format!("{}.patch", file.replace('/', "-"))),
+            chromium_src.join("brave/patches").join(format!("{}.patch", file.replace('/', "-"))),
         )
         .unwrap();
         assert_eq!(produced, committed, "{file}");

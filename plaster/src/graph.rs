@@ -15,9 +15,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::ops::Range;
 
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 
-use crate::decl::{Action, Decl, Expect, Kind, language_of};
+use crate::decl::{language_of, Action, Decl, Expect, Kind};
 
 pub type NodeId = usize;
 
@@ -30,11 +30,8 @@ pub struct Key {
 
 impl fmt::Display for Key {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let path: Vec<String> = self
-            .path
-            .iter()
-            .map(|(kind, name)| format!("{}({name:?})", kind.as_str()))
-            .collect();
+        let path: Vec<String> =
+            self.path.iter().map(|(kind, name)| format!("{}({name:?})", kind.as_str())).collect();
         write!(f, "{}: {}", self.file, path.join(" > "))
     }
 }
@@ -76,9 +73,7 @@ impl Node {
 
     /// Why the node exists, for a node no plaster declares.
     fn because(&self) -> String {
-        self.implied_by
-            .map(|action| format!(" (needed by `{action}`)"))
-            .unwrap_or_default()
+        self.implied_by.map(|action| format!(" (needed by `{action}`)")).unwrap_or_default()
     }
 }
 
@@ -187,10 +182,7 @@ impl Graph {
             None => decl.name.clone(),
         };
         path.push((decl.kind, name));
-        let key = Key {
-            file: file.to_owned(),
-            path,
-        };
+        let key = Key { file: file.to_owned(), path };
         if let Some(&existing) = self.by_key.get(&key) {
             errors.push(format!(
                 "{key} is declared twice: at {} and at {}",
@@ -219,7 +211,9 @@ impl Graph {
                 .actions
                 .iter()
                 .find_map(|a| match a {
-                    Action::Regex { expect, .. } | Action::SetDefault { expect, .. } => Some(*expect),
+                    Action::Regex { expect, .. } | Action::SetDefault { expect, .. } => {
+                        Some(*expect)
+                    }
                     _ => None,
                 })
                 .unwrap_or(if decl.kind == Kind::Name {
@@ -257,9 +251,11 @@ impl Graph {
                     .iter()
                     .find(|a| matches!(a, Action::Friend(_)))
                     .map(|_| (id, true, "friend")),
-                Kind::Section if node.creatable => {
-                    Some((node.parent.expect("sections have a type"), false, "a new protected section"))
-                }
+                Kind::Section if node.creatable => Some((
+                    node.parent.expect("sections have a type"),
+                    false,
+                    "a new protected section",
+                )),
                 _ => None,
             };
             if let Some((type_id, required, action)) = needs_private {
@@ -313,11 +309,8 @@ impl Graph {
     /// The nodes of `file`, parents before children.
     pub fn file_nodes(&self, file: &str) -> Vec<NodeId> {
         let mut order = Vec::new();
-        let mut pending: Vec<NodeId> = self
-            .roots
-            .get(file)
-            .map(|r| r.iter().rev().copied().collect())
-            .unwrap_or_default();
+        let mut pending: Vec<NodeId> =
+            self.roots.get(file).map(|r| r.iter().rev().copied().collect()).unwrap_or_default();
         while let Some(id) = pending.pop() {
             order.push(id);
             pending.extend(self.nodes[id].children.iter().rev());
@@ -382,15 +375,9 @@ impl Graph {
                 errors.push(format!("{}: {} {problem}", node.origin, node.describe()));
             }
             if let Some(outer) = node.parent.and_then(single)
-                && bound(id)
-                    .iter()
-                    .any(|range| range.start < outer.start || outer.end < range.end)
+                && bound(id).iter().any(|range| range.start < outer.start || outer.end < range.end)
             {
-                errors.push(format!(
-                    "{}: {} lies outside {place}",
-                    node.origin,
-                    node.describe()
-                ));
+                errors.push(format!("{}: {} lies outside {place}", node.origin, node.describe()));
             }
         }
 
@@ -448,11 +435,7 @@ impl Graph {
             for id in self.file_nodes(file) {
                 let node = &self.nodes[id];
                 for (index, action) in node.actions.iter().enumerate() {
-                    if !resolution
-                        .edits
-                        .iter()
-                        .any(|e| e.made_by.contains(&(id, index)))
-                    {
+                    if !resolution.edits.iter().any(|e| e.made_by.contains(&(id, index))) {
                         errors.push(format!(
                             "{}: {action:?} on {} made no edit",
                             node.origin,

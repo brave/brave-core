@@ -14,18 +14,18 @@ use std::collections::HashSet;
 use std::fmt;
 
 use allocative::Allocative;
-use anyhow::{Result, anyhow, bail};
+use anyhow::{anyhow, bail, Result};
 use starlark::any::ProvidesStaticType;
 use starlark::environment::{Globals, GlobalsBuilder, Module};
 use starlark::eval::Evaluator;
 use starlark::starlark_module;
 use starlark::starlark_simple_value;
 use starlark::syntax::{AstModule, Dialect};
-use starlark::values::UnpackValue;
 use starlark::values::dict::DictRef;
 use starlark::values::list_or_tuple::UnpackListOrTuple;
 use starlark::values::tuple::UnpackTuple;
-use starlark::values::{NoSerialize, StarlarkValue, Value, ValueLike, starlark_value};
+use starlark::values::UnpackValue;
+use starlark::values::{starlark_value, NoSerialize, StarlarkValue, Value, ValueLike};
 
 use crate::decl::{Action, Decl, Expect, GnValue, Kind, Pattern};
 
@@ -69,9 +69,7 @@ fn origin(eval: &Evaluator) -> String {
 }
 
 fn eval_file(eval: &Evaluator) -> String {
-    eval.call_stack_top_location()
-        .map(|span| span.filename().to_owned())
-        .unwrap_or_default()
+    eval.call_stack_top_location().map(|span| span.filename().to_owned()).unwrap_or_default()
 }
 
 /// Registers `decl`, adopting `children`, and returns its node.
@@ -286,10 +284,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         if entries.is_empty() {
             bail!("cxx.enum: `add_entries` lists no entry");
         }
-        let action = Action::AddEntries {
-            entries,
-            last: last.map(str::to_owned),
-        };
+        let action = Action::AddEntries { entries, last: last.map(str::to_owned) };
         declare(eval, Kind::Enum, name, vec![action], &[])
     }
 
@@ -299,11 +294,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] make_virtual: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let actions = if make_virtual {
-            vec![Action::MakeVirtual]
-        } else {
-            vec![]
-        };
+        let actions = if make_virtual { vec![Action::MakeVirtual] } else { vec![] };
         declare(eval, Kind::Method, name, actions, &[])
     }
 
@@ -330,7 +321,9 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
                 None => UnpackListOrTuple::<&str>::unpack_value(append)
                     .ok()
                     .flatten()
-                    .ok_or_else(|| anyhow!("cxx.section: `append` is a string or a list of strings"))?
+                    .ok_or_else(|| {
+                        anyhow!("cxx.section: `append` is a string or a list of strings")
+                    })?
                     .items
                     .into_iter()
                     .map(str::to_owned)
@@ -384,12 +377,7 @@ fn re_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] multiline: bool,
         #[starlark(require = named, default = false)] fancy: bool,
     ) -> anyhow::Result<PatternValue> {
-        checked(Pattern {
-            source: source.to_owned(),
-            dotall,
-            multiline,
-            fancy,
-        })
+        checked(Pattern { source: source.to_owned(), dotall, multiline, fancy })
     }
 
     /// A regex matching `text` literally.
@@ -413,7 +401,9 @@ fn re_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let pattern = pattern
             .downcast_ref::<PatternValue>()
-            .ok_or_else(|| anyhow!("re.match: expected re.pattern() or re.literal(), got `{pattern}`"))?
+            .ok_or_else(|| {
+                anyhow!("re.match: expected re.pattern() or re.literal(), got `{pattern}`")
+            })?
             .0
             .clone();
         let expect = match expect {
@@ -425,11 +415,7 @@ fn re_members(builder: &mut GlobalsBuilder) {
             },
         };
         let name = pattern.source.clone();
-        let action = Action::Regex {
-            pattern,
-            replace: replace.to_owned(),
-            expect,
-        };
+        let action = Action::Regex { pattern, replace: replace.to_owned(), expect };
         declare(eval, Kind::Regex, &name, vec![action], &[])
     }
 }
@@ -524,7 +510,8 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] remove: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut actions = list_values("gn.target", add, |list, value| Action::AddToList { list, value })?;
+        let mut actions =
+            list_values("gn.target", add, |list, value| Action::AddToList { list, value })?;
         actions.extend(list_values("gn.target", insert, |list, value| Action::InsertIntoList {
             list,
             value,
@@ -569,7 +556,8 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] add: Option<DictRef<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let actions = list_values("gn.condition", add, |list, value| Action::AddToList { list, value })?;
+        let actions =
+            list_values("gn.condition", add, |list, value| Action::AddToList { list, value })?;
         declare(eval, Kind::GnCondition, condition, actions, &[])
     }
 
@@ -678,16 +666,15 @@ fn globals() -> Globals {
 /// declarations, in declaration order. Whether they form a valid graph is
 /// `Graph::build`'s to check.
 pub fn evaluate(filename: &str, source: String) -> Result<Vec<Decl>> {
-    let ast = AstModule::parse(filename, source, &plaster_dialect())
-        .map_err(|e| e.into_anyhow())?;
+    let ast =
+        AstModule::parse(filename, source, &plaster_dialect()).map_err(|e| e.into_anyhow())?;
     let globals = globals();
     let registry = Registry::default();
     Module::with_temp_heap(|module| {
         {
             let mut eval = Evaluator::new(&module);
             eval.extra = Some(&registry);
-            eval.eval_module(ast, &globals)
-                .map_err(|e| e.into_anyhow())?;
+            eval.eval_module(ast, &globals).map_err(|e| e.into_anyhow())?;
         }
         let adopted = registry.adopted.borrow();
         let mut bound = HashSet::new();

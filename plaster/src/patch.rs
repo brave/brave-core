@@ -9,7 +9,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{ensure, Context, Result};
 
 fn git(dir: &Path) -> Command {
     let mut command = Command::new("git");
@@ -25,11 +25,7 @@ fn git(dir: &Path) -> Command {
 
 fn run(mut command: Command) -> Result<String> {
     let output = command.output().context("running git")?;
-    ensure!(
-        output.status.success(),
-        "git failed: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
+    ensure!(output.status.success(), "git failed: {}", String::from_utf8_lossy(&output.stderr));
     Ok(String::from_utf8(output.stdout)?)
 }
 
@@ -82,19 +78,18 @@ pub fn diff(file: &str, original: &Upstream, edited: &str, attributes: &Path) ->
     let mut diff = git(dir.path());
     // The mode comes from the index, which has upstream's.
     diff.args(["-c", "core.fileMode=false", "-c"]);
-    diff.arg(format!("core.attributesFile={}", attributes.display()))
-        .args([
-            "-c",
-            "diff.algorithm=histogram",
-            "diff",
-            "--no-ext-diff",
-            "--src-prefix=a/",
-            "--dst-prefix=b/",
-            "--default-prefix",
-            "--full-index",
-            "--",
-            file,
-        ]);
+    diff.arg(format!("core.attributesFile={}", attributes.display())).args([
+        "-c",
+        "diff.algorithm=histogram",
+        "diff",
+        "--no-ext-diff",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        "--default-prefix",
+        "--full-index",
+        "--",
+        file,
+    ]);
     run(diff)
 }
 

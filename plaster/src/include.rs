@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 
 use anyhow::Result;
 use regex::Regex;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::graph::NodeId;
@@ -104,12 +104,26 @@ fn preamble_rule(id: &str, selector: &str) -> Rule {
     // What may follow the directives at file scope, ERROR nodes included,
     // since they only show up where code is.
     let kinds: Vec<Value> = [
-        "declaration", "function_definition", "linkage_specification", "type_definition",
-        "class_specifier", "struct_specifier", "union_specifier", "enum_specifier",
-        "namespace_definition", "namespace_alias_definition", "concept_definition",
-        "using_declaration", "alias_declaration", "static_assert_declaration",
-        "template_declaration", "template_instantiation", "expression_statement",
-        "compound_statement", "attributed_statement", "ERROR",
+        "declaration",
+        "function_definition",
+        "linkage_specification",
+        "type_definition",
+        "class_specifier",
+        "struct_specifier",
+        "union_specifier",
+        "enum_specifier",
+        "namespace_definition",
+        "namespace_alias_definition",
+        "concept_definition",
+        "using_declaration",
+        "alias_declaration",
+        "static_assert_declaration",
+        "template_declaration",
+        "template_instantiation",
+        "expression_statement",
+        "compound_statement",
+        "attributed_statement",
+        "ERROR",
     ]
     .iter()
     .map(|kind| json!({"kind": kind}))
@@ -206,7 +220,12 @@ fn rest_of_line(source: &str, end: usize) -> (usize, &'static str) {
 }
 
 /// Where `header` goes in `source`, as an insertion: `(offset, text)`.
-fn place(source: &str, includes: &[Match], directives: &[Match], header: &str) -> Option<(usize, String)> {
+fn place(
+    source: &str,
+    includes: &[Match],
+    directives: &[Match],
+    header: &str,
+) -> Option<(usize, String)> {
     let line = format!("#include {header}\n");
     let key = sort_key(header);
     let priority = key.0;
@@ -241,10 +260,7 @@ fn place(source: &str, includes: &[Match], directives: &[Match], header: &str) -
     let has_priority = |group: &[Include]| group.iter().any(|i| i.key().0 == priority);
     // The header joins the region already holding its kind of include, or
     // else the first one.
-    let region = regions
-        .iter()
-        .find(|r| r.iter().any(|g| has_priority(g)))
-        .unwrap_or(&regions[0]);
+    let region = regions.iter().find(|r| r.iter().any(|g| has_priority(g))).unwrap_or(&regions[0]);
     let same: Vec<&Vec<Include>> = region.iter().filter(|g| has_priority(g)).collect();
     if let Some(&last_same) = same.last() {
         let group = same
@@ -258,10 +274,7 @@ fn place(source: &str, includes: &[Match], directives: &[Match], header: &str) -
         });
     }
     // A new group, ordered among the others by its priority.
-    match region
-        .iter()
-        .find(|g| g.iter().map(|i| i.key().0).min().unwrap_or(u8::MAX) > priority)
-    {
+    match region.iter().find(|g| g.iter().map(|i| i.key().0).min().unwrap_or(u8::MAX) > priority) {
         Some(successor) => Some((successor[0].start, format!("{line}\n"))),
         None => Some(paragraph_after(region.last().unwrap().last().unwrap().end)),
     }
@@ -269,7 +282,12 @@ fn place(source: &str, includes: &[Match], directives: &[Match], header: &str) -
 
 /// Where code following the leading directives goes, and its text: after
 /// the last directive's line, a blank line apart, as a paragraph.
-pub fn after(ast_grep: &AstGrep, language: &str, source: &str, code: &str) -> Result<Option<(usize, String)>> {
+pub fn after(
+    ast_grep: &AstGrep,
+    language: &str,
+    source: &str,
+    code: &str,
+) -> Result<Option<(usize, String)>> {
     let matches = ast_grep.scan(language, &[preamble_rule(DIRECTIVES, ANY_DIRECTIVE)], source)?;
     let Some(last) = matches.get(DIRECTIVES).and_then(|m| m.last()) else {
         return Ok(None);

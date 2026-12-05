@@ -11,7 +11,7 @@ use std::ops::Range;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{ensure, Context, Result};
 use serde::Deserialize;
 
 /// The ast-grep binary and the project config that registers its custom
@@ -33,11 +33,7 @@ pub struct Rule {
 
 impl Rule {
     pub fn new(id: &str, rule: serde_json::Value) -> Rule {
-        Rule {
-            id: id.to_owned(),
-            rule: to_yaml(rule),
-            utils: Vec::new(),
-        }
+        Rule { id: id.to_owned(), rule: to_yaml(rule), utils: Vec::new() }
     }
 }
 
@@ -172,10 +168,10 @@ impl AstGrep {
                 })
                 .collect();
             let offsets = found.range.byte_offset;
-            matches.entry(found.rule_id).or_default().push(Match {
-                range: offsets.start..offsets.end,
-                captures,
-            });
+            matches
+                .entry(found.rule_id)
+                .or_default()
+                .push(Match { range: offsets.start..offsets.end, captures });
         }
         for list in matches.values_mut() {
             list.sort_by_key(|m| (m.range.start, m.range.end));
@@ -197,11 +193,7 @@ impl AstGrep {
             .stderr(Stdio::piped())
             .spawn()
             .with_context(|| format!("running {}", self.binary.display()))?;
-        child
-            .stdin
-            .take()
-            .expect("stdin is piped")
-            .write_all(source.as_bytes())?;
+        child.stdin.take().expect("stdin is piped").write_all(source.as_bytes())?;
         let output = child.wait_with_output()?;
         ensure!(
             output.status.success(),

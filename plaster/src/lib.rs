@@ -53,13 +53,8 @@ pub fn vendored_ast_grep() -> ast_grep::AstGrep {
     } else {
         "linux"
     };
-    let dir = crate_dir()
-        .join("../third_party/ast-grep")
-        .join(format!("ast-grep-{platform}"));
-    ast_grep::AstGrep {
-        binary: dir.join("bin/ast-grep"),
-        config: dir.join("sgconfig.yml"),
-    }
+    let dir = crate_dir().join("../third_party/ast-grep").join(format!("ast-grep-{platform}"));
+    ast_grep::AstGrep { binary: dir.join("bin/ast-grep"), config: dir.join("sgconfig.yml") }
 }
 
 /// The gitattributes file patches are diffed with.
@@ -72,7 +67,9 @@ pub fn star_files(dir: &Path) -> Result<Vec<PathBuf>> {
     let mut found = Vec::new();
     let mut pending = vec![dir.to_owned()];
     while let Some(dir) = pending.pop() {
-        for entry in std::fs::read_dir(&dir).with_context(|| format!("reading {}", dir.display()))? {
+        for entry in
+            std::fs::read_dir(&dir).with_context(|| format!("reading {}", dir.display()))?
+        {
             let path = entry?.path();
             if path.is_dir() {
                 pending.push(path);
@@ -108,8 +105,8 @@ pub fn build_graph_from(rewrite_root: &Path, stars: &[PathBuf]) -> Result<Graph>
     let mut sources = Vec::new();
     for star in stars {
         let file = upstream_file(rewrite_root, star)?;
-        let source = std::fs::read_to_string(star)
-            .with_context(|| format!("reading {}", star.display()))?;
+        let source =
+            std::fs::read_to_string(star).with_context(|| format!("reading {}", star.display()))?;
         sources.push((file, source));
     }
     build_graph_from_sources(sources)
@@ -130,7 +127,12 @@ pub fn build_graph_from_sources(sources: Vec<(String, String)>) -> Result<Graph>
 }
 
 /// Applies the graph's edits for `file` to `source`, its pristine upstream.
-pub fn apply(ast_grep: &ast_grep::AstGrep, graph: &Graph, file: &str, source: &str) -> Result<String> {
+pub fn apply(
+    ast_grep: &ast_grep::AstGrep,
+    graph: &Graph,
+    file: &str,
+    source: &str,
+) -> Result<String> {
     let language = language_of(file);
     let mut resolution = match language {
         Some("gn") => gn::resolve(ast_grep, graph, file, source)?,

@@ -76,11 +76,7 @@ impl Sequence {
     pub fn into_insertions(self) -> Vec<Insertion> {
         self.by_offset
             .into_iter()
-            .map(|(at, inserted)| Insertion {
-                at,
-                text: inserted.text,
-                made_by: inserted.made_by,
-            })
+            .map(|(at, inserted)| Insertion { at, text: inserted.text, made_by: inserted.made_by })
             .collect()
     }
 }

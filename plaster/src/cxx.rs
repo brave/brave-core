@@ -8,7 +8,7 @@
 //! on the graph's resolution; `Graph::check` decides whether that is valid.
 
 use anyhow::Result;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::decl::{Action, Kind};
@@ -35,7 +35,6 @@ fn escape_regex(text: &str) -> String {
 fn exact(text: &str) -> String {
     format!("^{}$", escape_regex(text))
 }
-
 
 /// The id of a node's rule, from its path: `type_Foo__method_Bar`.
 fn rule_id(graph: &Graph, id: NodeId) -> String {
@@ -196,7 +195,9 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                         json!({"kind": "type_qualifier"})),
                 ],
             }),
-            Kind::Regex | Kind::Feature | Kind::Includes | Kind::Enum => unreachable!("skipped above"),
+            Kind::Regex | Kind::Feature | Kind::Includes | Kind::Enum => {
+                unreachable!("skipped above")
+            }
             Kind::GnTarget
             | Kind::GnTemplate
             | Kind::GnCondition
@@ -241,9 +242,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 }),
             ));
         }
-        if node.kind.is_type()
-            && node.actions.iter().any(|a| matches!(a, Action::Rename(_)))
-        {
+        if node.kind.is_type() && node.actions.iter().any(|a| matches!(a, Action::Rename(_))) {
             // File-wide, so out-of-line definitions and uses outside the
             // class follow.
             rules.push(Rule::new(&tokens_id(graph, id), name_tokens(&node.name)));
@@ -273,9 +272,7 @@ impl Resolver<'_> {
         let [range] = self.resolution.bindings.get(&id)?.as_slice() else {
             return None;
         };
-        self.matches_of(&rule_id(self.graph, id))
-            .iter()
-            .find(|m| m.range == *range)
+        self.matches_of(&rule_id(self.graph, id)).iter().find(|m| m.range == *range)
     }
 
     fn bind(&mut self, id: NodeId) {
@@ -318,9 +315,7 @@ impl Resolver<'_> {
 
     /// The offset just past the `:` ending an access specifier.
     fn after_colon(&self, specifier: &Match) -> Option<usize> {
-        self.source[specifier.range.end..]
-            .starts_with(':')
-            .then_some(specifier.range.end + 1)
+        self.source[specifier.range.end..].starts_with(':').then_some(specifier.range.end + 1)
     }
 
     fn plan(&mut self, id: NodeId) {
@@ -355,10 +350,7 @@ impl Resolver<'_> {
                     let Some(start) = self.single(id).map(|m| m.range.start) else {
                         continue;
                     };
-                    let at = start
-                        + ATTRIBUTES
-                            .find(&self.source[start..])
-                            .map_or(0, |m| m.end());
+                    let at = start + ATTRIBUTES.find(&self.source[start..]).map_or(0, |m| m.end());
                     self.edit(at..at, "virtual ".to_owned(), Some(id), &node.origin);
                 }
                 (Kind::Name, Action::Rename(rename)) => {
@@ -371,21 +363,21 @@ impl Resolver<'_> {
                     // In every definition, one per `#if` branch.
                     let ranges = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
                     for range in ranges {
-                    let captures = feature_pattern(&node.name)
-                        .captures(&self.source[range.clone()])
-                        .expect("the binding is a match");
-                    let group = |i| captures.get(i).map_or("", |m| m.as_str());
-                    // The arguments before the default, and their layout, are
-                    // kept; only the default and the macro change.
-                    let text = format!(
-                        "{}BASE_OVERRIDDEN_FEATURE({}{}{}{value}{}",
-                        group(1),
-                        group(2),
-                        group(3),
-                        group(4),
-                        group(5)
-                    );
-                    self.edit(range, text, Some(id), &node.origin);
+                        let captures = feature_pattern(&node.name)
+                            .captures(&self.source[range.clone()])
+                            .expect("the binding is a match");
+                        let group = |i| captures.get(i).map_or("", |m| m.as_str());
+                        // The arguments before the default, and their layout,
+                        // are kept; only the default and the macro change.
+                        let text = format!(
+                            "{}BASE_OVERRIDDEN_FEATURE({}{}{}{value}{}",
+                            group(1),
+                            group(2),
+                            group(3),
+                            group(4),
+                            group(5)
+                        );
+                        self.edit(range, text, Some(id), &node.origin);
                     }
                 }
                 (kind, Action::DropFinal) if kind.is_type() => {
@@ -494,7 +486,12 @@ impl Resolver<'_> {
                     // One level in from the definition, outside the lambda.
                     let indent = format!("{}  ", line_indent(self.source, found.range.start));
                     let at = body.start + 1;
-                    self.edit(at..at, format!("\n{}", indent_lines(code, &indent)), Some(id), &node.origin);
+                    self.edit(
+                        at..at,
+                        format!("\n{}", indent_lines(code, &indent)),
+                        Some(id),
+                        &node.origin,
+                    );
                 }
                 (Kind::Includes, Action::AfterIncludes(code)) => {
                     match crate::include::after(self.ast_grep, self.language, self.source, code) {
@@ -506,7 +503,9 @@ impl Resolver<'_> {
                         Err(error) => self.resolution.conflicts.push((id, format!("{error:#}"))),
                     }
                 }
-                (Kind::Enum, Action::AddEntries { entries, last }) => self.add_entries(id, entries, last.as_deref()),
+                (Kind::Enum, Action::AddEntries { entries, last }) => {
+                    self.add_entries(id, entries, last.as_deref())
+                }
                 (Kind::Section, Action::Prepend(code)) => self.prepend_member(id, code),
                 (Kind::Section, Action::Append(blocks)) => self.append_member(id, blocks),
                 (Kind::Function, Action::Prepend(code)) => {
@@ -632,16 +631,16 @@ impl Resolver<'_> {
             .iter()
             .map(|m| m.range.start)
             .filter(|&start| {
-                type_match.range.start <= start && start < type_match.range.end && start > binding.end
+                type_match.range.start <= start
+                    && start < type_match.range.end
+                    && start > binding.end
             })
             .min();
         if let Some(next) = next {
             let at = self.line_start(next);
             let member = format!("{} ", line_indent(self.source, next));
-            let text: String = blocks
-                .iter()
-                .map(|code| format!("{}\n\n", indent_lines(code, &member)))
-                .collect();
+            let text: String =
+                blocks.iter().map(|code| format!("{}\n\n", indent_lines(code, &member))).collect();
             self.edit(at..at, text, Some(type_id), &node.origin);
             return;
         }
@@ -652,10 +651,8 @@ impl Resolver<'_> {
         let close = body.end - 1;
         let at = self.line_start(close);
         let member = format!("{}  ", line_indent(self.source, close));
-        let text: String = blocks
-            .iter()
-            .map(|code| format!("{}\n", indent_lines(code, &member)))
-            .collect();
+        let text: String =
+            blocks.iter().map(|code| format!("{}\n", indent_lines(code, &member))).collect();
         self.edit(at..at, text, Some(type_id), &node.origin);
     }
 
@@ -676,11 +673,8 @@ impl Resolver<'_> {
         let indent = line_indent(self.source, at);
         let members = indent_lines(code, &format!("{indent} "));
         // A second action on the same new section joins its members.
-        if let Some(existing) = self
-            .resolution
-            .edits
-            .iter_mut()
-            .find(|e| e.creates == Some(section))
+        if let Some(existing) =
+            self.resolution.edits.iter_mut().find(|e| e.creates == Some(section))
         {
             let tail = format!("\n\n{indent}");
             let head = existing.text.strip_suffix(&tail).expect("built below").to_owned();

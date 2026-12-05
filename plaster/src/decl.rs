@@ -76,9 +76,11 @@ impl Kind {
             | Kind::Includes
             | Kind::Enum
             | Kind::Name => Some("cpp"),
-            Kind::GnTarget | Kind::GnTemplate | Kind::GnCondition | Kind::GnImports | Kind::GnVariable => {
-                Some("gn")
-            }
+            Kind::GnTarget
+            | Kind::GnTemplate
+            | Kind::GnCondition
+            | Kind::GnImports
+            | Kind::GnVariable => Some("gn"),
             Kind::PyOverride => Some("python"),
             Kind::TsImports | Kind::TsCall => Some("typescript"),
             Kind::Regex => None,
@@ -153,7 +155,10 @@ pub enum Action {
     /// block is placed as if appended on its own.
     Append(Vec<String>),
     /// Overrides a feature's default state, in each of `expect` definitions.
-    SetDefault { value: String, expect: Expect },
+    SetDefault {
+        value: String,
+        expect: Expect,
+    },
     /// Includes each header where clang-format sorts it, in turn.
     AddIncludes(Vec<String>),
     /// Inserts code after a source's leading directives, e.g. forward
@@ -161,25 +166,43 @@ pub enum Action {
     AfterIncludes(String),
     /// Appends enum entries after the last one, or before `last`, which is
     /// re-pointed at the last new entry if it carries a value.
-    AddEntries { entries: Vec<String>, last: Option<String> },
+    AddEntries {
+        entries: Vec<String>,
+        last: Option<String>,
+    },
     /// Adds `value` to a GN list: appended after its assignment, or as a
     /// new assignment if the scope has none.
-    AddToList { list: String, value: String },
+    AddToList {
+        list: String,
+        value: String,
+    },
     /// Appends `value` to a GN list at the end of the target's body, for a
     /// list defined elsewhere, e.g. by `set_defaults`.
-    ExtendList { list: String, value: String },
+    ExtendList {
+        list: String,
+        value: String,
+    },
     /// Imports a `.gni` at the top of the file.
     Import(String),
     /// Removes `value` from a GN list variable: `list -= value`.
-    SubtractFromList { list: String, value: String },
+    SubtractFromList {
+        list: String,
+        value: String,
+    },
     /// Appends GN code at the end of a target's body.
     AppendCode(String),
     /// Inserts `value` into a GN target's list literal where `gn format`
     /// sorts it, or as a new assignment where the style guide orders it.
-    InsertIntoList { list: String, value: String },
+    InsertIntoList {
+        list: String,
+        value: String,
+    },
     /// Sets a GN target's attribute, a GN expression or, with `list`, a list
     /// of those.
-    SetAttribute { name: String, value: GnValue },
+    SetAttribute {
+        name: String,
+        value: GnValue,
+    },
     /// Removes a GN target's assignments of an attribute.
     RemoveAttribute(String),
     /// Inserts code ahead of a function's body wrapped by `Then`, so an early

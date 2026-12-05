@@ -82,7 +82,9 @@ pub fn attribute_order(name: &str) -> Option<u32> {
         "inputs" => 240,
         "outputs" => 250,
         "depfile" | "response_file_contents" => 260,
-        "defines" | "include_dirs" | "asmflags" | "ldflags" | "arflags" | "data" | "rustflags" => 300,
+        "defines" | "include_dirs" | "asmflags" | "ldflags" | "arflags" | "data" | "rustflags" => {
+            300
+        }
         name if name.starts_with("cflags") || name.ends_with("configs") => 300,
         "public_deps" => 400,
         "deps" => 410,
@@ -156,15 +158,13 @@ pub fn items(list: &str) -> Items {
                 continue;
             }
             let item = item.split(" #").next().unwrap_or(item).trim().to_owned();
-            if !(item.starts_with('"') || item.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '.')) {
+            if !(item.starts_with('"')
+                || item.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '.'))
+            {
                 sortable = false;
             }
             items.push(item);
         }
     }
-    Items {
-        items,
-        last_group,
-        sortable,
-    }
+    Items { items, last_group, sortable }
 }

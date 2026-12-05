@@ -13,7 +13,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use anyhow::{Result, anyhow, bail};
+use anyhow::{anyhow, bail, Result};
 use serde_yaml::{Mapping, Value};
 
 /// The rewriter keys a YAML plaster uses, and its `.star` conversion.
@@ -120,7 +120,10 @@ enum Item {
     /// The GN targets of one template, or of none.
     GnTemplate(Option<String>),
     /// A call of its own, such as a regex.
-    Call { comment: String, call: String },
+    Call {
+        comment: String,
+        call: String,
+    },
 }
 
 #[derive(Default)]
@@ -171,10 +174,7 @@ impl File {
         let index = match self.types.iter().position(|t| t.name == name) {
             Some(index) => index,
             None => {
-                self.types.push(Type {
-                    name,
-                    ..Type::default()
-                });
+                self.types.push(Type { name, ..Type::default() });
                 self.items.push(Item::Type(self.types.len() - 1));
                 self.types.len() - 1
             }
@@ -297,9 +297,7 @@ fn is_repetition(rest: &str) -> bool {
 /// whether it needs `fancy-regex`. Python takes a `{` that is not a
 /// repetition literally, and any punctuation escaped; Rust takes neither.
 pub fn python_pattern(pattern: &str) -> (String, bool) {
-    let fancy = ["(?=", "(?!", "(?<=", "(?<!", "(?P="]
-        .iter()
-        .any(|p| pattern.contains(p))
+    let fancy = ["(?=", "(?!", "(?<=", "(?<!", "(?P="].iter().any(|p| pattern.contains(p))
         || has_backreference(pattern);
     let mut out = String::with_capacity(pattern.len());
     let mut chars = pattern.char_indices().peekable();
@@ -355,7 +353,12 @@ fn expect_call(count: Option<i64>) -> String {
     }
 }
 
-fn regex_call(pattern: &str, flags: &[String], replace: &str, count: Option<i64>) -> Result<String> {
+fn regex_call(
+    pattern: &str,
+    flags: &[String],
+    replace: &str,
+    count: Option<i64>,
+) -> Result<String> {
     let (pattern, fancy) = python_pattern(pattern);
     let mut options = String::new();
     let mut prefix = String::new();
@@ -379,7 +382,12 @@ fn regex_call(pattern: &str, flags: &[String], replace: &str, count: Option<i64>
 }
 
 /// The GN target `name`, declared by `kind`, in `template`.
-fn gn_target(file: &mut File, template: Option<String>, name: String, kind: Option<String>) -> usize {
+fn gn_target(
+    file: &mut File,
+    template: Option<String>,
+    name: String,
+    kind: Option<String>,
+) -> usize {
     if !file.items.iter().any(|i| matches!(i, Item::GnTemplate(t) if *t == template)) {
         file.items.push(Item::GnTemplate(template.clone()));
     }
@@ -396,12 +404,7 @@ fn gn_target(file: &mut File, template: Option<String>, name: String, kind: Opti
         }
         return index;
     }
-    file.gn_targets.push(GnTarget {
-        template,
-        name,
-        kind,
-        ..GnTarget::default()
-    });
+    file.gn_targets.push(GnTarget { template, name, kind, ..GnTarget::default() });
     file.gn_targets.len() - 1
 }
 
@@ -481,11 +484,7 @@ fn render_gn_target(target: &GnTarget, indent: &str) -> String {
 }
 
 fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
-    let description = item
-        .get("description")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_owned();
+    let description = item.get("description").and_then(Value::as_str).unwrap_or("").to_owned();
     let count = item.get("count").and_then(Value::as_i64);
     let (key, body) = item
         .iter()
@@ -536,7 +535,9 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 Some(Value::String(friend)) => vec![friend.clone()],
                 Some(Value::Sequence(friends)) => friends
                     .iter()
-                    .map(|f| f.as_str().map(str::to_owned).ok_or_else(|| anyhow!("friends are strings")))
+                    .map(|f| {
+                        f.as_str().map(str::to_owned).ok_or_else(|| anyhow!("friends are strings"))
+                    })
                     .collect::<Result<_>>()?,
                 _ => bail!("add_friend needs `friend_type`"),
             };
@@ -588,10 +589,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 _ => bail!("regex needs one of `pattern` and `re_pattern`"),
             };
             let call = regex_call(&pattern, &flags, &replace, count)?;
-            file.items.push(Item::Call {
-                comment: description,
-                call,
-            });
+            file.items.push(Item::Call { comment: description, call });
         }
         "add_after_line" | "add_before_line" => {
             let line = regex::escape(&string(body, "line")?);
@@ -644,7 +642,9 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 Some(Value::String(entry)) => vec![entry.clone()],
                 Some(Value::Sequence(entries)) => entries
                     .iter()
-                    .map(|e| e.as_str().map(str::to_owned).ok_or_else(|| anyhow!("entries are strings")))
+                    .map(|e| {
+                        e.as_str().map(str::to_owned).ok_or_else(|| anyhow!("entries are strings"))
+                    })
                     .collect::<Result<_>>()?,
                 _ => bail!("add_enum_entries needs `entries`"),
             };
@@ -657,12 +657,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 existing.comments.push(description);
                 existing.entries.extend(entries);
             } else {
-                file.enums.push(Enum {
-                name,
-                comments: vec![description],
-                entries,
-                    last,
-                });
+                file.enums.push(Enum { name, comments: vec![description], entries, last });
                 file.items.push(Item::Enum(file.enums.len() - 1));
             }
         }
@@ -672,26 +667,23 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 Some(path) => format!("py.inline_chromium_src_override(file = {})", quote(path)),
                 None => "py.inline_chromium_src_override()".to_owned(),
             };
-            file.items.push(Item::Call {
-                comment: description,
-                call,
-            });
+            file.items.push(Item::Call { comment: description, call });
         }
         "add_literal_to_list" => {
             single("add_literal_to_list")?;
             let optional = |field: &str| {
-                body.get(field)
-                    .and_then(Value::as_str)
-                    .filter(|v| !v.is_empty())
-                    .map(str::to_owned)
+                body.get(field).and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_owned)
             };
             let list = string(body, "list_name")?;
             let literal = string(body, "literal")?;
-            let index = gn_target(file, optional("template"), string(body, "target")?, optional("type"));
+            let index =
+                gn_target(file, optional("template"), string(body, "target")?, optional("type"));
             let target = &mut file.gn_targets[index];
             target.comments.push(description);
             match (optional("conditional"), body.get("assume_defined").and_then(Value::as_bool)) {
-                (Some(_), Some(true)) => bail!("add_literal_to_list with both conditional and assume_defined"),
+                (Some(_), Some(true)) => {
+                    bail!("add_literal_to_list with both conditional and assume_defined")
+                }
                 (Some(condition), _) => {
                     match target.conditions.iter_mut().find(|(c, _)| *c == condition) {
                         Some((_, lists)) => add_to(lists, &list, &literal),
@@ -712,10 +704,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
         "insert_into_list" => {
             single("insert_into_list")?;
             let optional = |field: &str| {
-                body.get(field)
-                    .and_then(Value::as_str)
-                    .filter(|v| !v.is_empty())
-                    .map(str::to_owned)
+                body.get(field).and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_owned)
             };
             let list = string(body, "list_name")?;
             // `values` is a list, or a single value.
@@ -723,11 +712,14 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 Some(Value::String(value)) => vec![value.clone()],
                 Some(Value::Sequence(values)) => values
                     .iter()
-                    .map(|v| v.as_str().map(str::to_owned).ok_or_else(|| anyhow!("values are strings")))
+                    .map(|v| {
+                        v.as_str().map(str::to_owned).ok_or_else(|| anyhow!("values are strings"))
+                    })
                     .collect::<Result<_>>()?,
                 _ => bail!("insert_into_list needs `values`"),
             };
-            let index = gn_target(file, optional("template"), string(body, "target")?, optional("type"));
+            let index =
+                gn_target(file, optional("template"), string(body, "target")?, optional("type"));
             let target = &mut file.gn_targets[index];
             target.comments.push(description);
             for value in &values {
@@ -737,12 +729,10 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
         "set_attribute" | "remove_attribute" => {
             single(&key)?;
             let optional = |field: &str| {
-                body.get(field)
-                    .and_then(Value::as_str)
-                    .filter(|v| !v.is_empty())
-                    .map(str::to_owned)
+                body.get(field).and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_owned)
             };
-            let index = gn_target(file, optional("template"), string(body, "target")?, optional("type"));
+            let index =
+                gn_target(file, optional("template"), string(body, "target")?, optional("type"));
             let target = &mut file.gn_targets[index];
             target.comments.push(description);
             let attribute = string(body, "attribute")?;
@@ -769,12 +759,10 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
         "append_to_target" => {
             single("append_to_target")?;
             let optional = |field: &str| {
-                body.get(field)
-                    .and_then(Value::as_str)
-                    .filter(|v| !v.is_empty())
-                    .map(str::to_owned)
+                body.get(field).and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_owned)
             };
-            let index = gn_target(file, optional("template"), string(body, "target")?, optional("type"));
+            let index =
+                gn_target(file, optional("template"), string(body, "target")?, optional("type"));
             let target = &mut file.gn_targets[index];
             target.comments.push(description);
             target.append.push(dedent(&string(body, "code")?));
@@ -787,10 +775,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             let index = match file.gn_variables.iter().position(|v| v.name == name) {
                 Some(index) => index,
                 None => {
-                    file.gn_variables.push(GnVariable {
-                        name,
-                        ..GnVariable::default()
-                    });
+                    file.gn_variables.push(GnVariable { name, ..GnVariable::default() });
                     file.items.push(Item::GnVariable(file.gn_variables.len() - 1));
                     file.gn_variables.len() - 1
                 }
@@ -814,7 +799,9 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 Some(Value::String(entry)) => vec![entry.clone()],
                 Some(Value::Sequence(entries)) => entries
                     .iter()
-                    .map(|e| e.as_str().map(str::to_owned).ok_or_else(|| anyhow!("entries are strings")))
+                    .map(|e| {
+                        e.as_str().map(str::to_owned).ok_or_else(|| anyhow!("entries are strings"))
+                    })
                     .collect::<Result<_>>()?,
                 _ => bail!("add_import needs `entry`"),
             };
@@ -861,10 +848,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             single("after_function_impl")?;
             let name = string(body, "function_name")?;
             let optional = |field: &str| {
-                body.get(field)
-                    .and_then(Value::as_str)
-                    .filter(|v| !v.is_empty())
-                    .map(str::to_owned)
+                body.get(field).and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_owned)
             };
             let then = (
                 dedent(&string(body, "code")?),
@@ -1023,12 +1007,14 @@ fn render(file: &File) -> Result<String> {
                     // In YAML each runs on the previous one's output and goes
                     // to the top of the body, so the last comes first.
                     prologues => {
-                        let code: Vec<String> = prologues.iter().rev().map(Prologue::code).collect();
+                        let code: Vec<String> =
+                            prologues.iter().rev().map(Prologue::code).collect();
                         actions.push(format!("prepend = {}", quote(&code.join("\n"))));
                     }
                 }
                 if !function.before.is_empty() {
-                    let code: Vec<String> = function.before.iter().rev().map(Prologue::code).collect();
+                    let code: Vec<String> =
+                        function.before.iter().rev().map(Prologue::code).collect();
                     actions.push(format!("before = {}", quote(&code.join("\n"))));
                 }
                 if let Some((code, result_var, return_type)) = &function.then {
@@ -1059,7 +1045,11 @@ fn render(file: &File) -> Result<String> {
                     && !ty.drop_final
                     && let Some(rename) = &ty.rename
                 {
-                    out.push_str(&format!("cxx.name({}, rename = {})\n", quote(&ty.name), quote(rename)));
+                    out.push_str(&format!(
+                        "cxx.name({}, rename = {})\n",
+                        quote(&ty.name),
+                        quote(rename)
+                    ));
                     continue;
                 }
                 out.push_str(&format!("cxx.type({},\n", quote(&ty.name)));
@@ -1139,9 +1129,8 @@ pub fn convert(yaml: &str) -> Converted {
         let mut failure = None;
         for item in substitutions {
             let item = item.as_mapping().ok_or_else(|| anyhow!("malformed substitution"))?;
-            if let Some((key, _)) = item
-                .iter()
-                .find(|(k, _)| !matches!(k.as_str(), Some("description" | "count")))
+            if let Some((key, _)) =
+                item.iter().find(|(k, _)| !matches!(k.as_str(), Some("description" | "count")))
             {
                 rewriters.insert(key.as_str().unwrap_or_default().to_owned());
             }

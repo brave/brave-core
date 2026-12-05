@@ -9,7 +9,7 @@
 
 use std::ops::Range;
 
-use anyhow::{Result, anyhow};
+use anyhow::{anyhow, Result};
 
 use crate::decl::{Action, Kind, Pattern};
 use crate::graph::{Edit, Graph, Resolution};
@@ -37,9 +37,9 @@ pub fn compile(pattern: &Pattern) -> Result<Compiled> {
         return Ok(Compiled::Fancy(fancy_regex::Regex::new(&source)?));
     }
     regex::Regex::new(&source).map(Compiled::Plain).map_err(|error| match error {
-        regex::Error::Syntax(message) if message.contains("look-around") => anyhow!(
-            "{message}\nlookaround and backreferences need `re.pattern(..., fancy = True)`"
-        ),
+        regex::Error::Syntax(message) if message.contains("look-around") => {
+            anyhow!("{message}\nlookaround and backreferences need `re.pattern(..., fancy = True)`")
+        }
         other => other.into(),
     })
 }

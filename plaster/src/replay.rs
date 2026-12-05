@@ -78,9 +78,7 @@ pub struct Outcome {
 
 /// Whether two texts are the same but for whitespace.
 fn same_but_whitespace(a: &str, b: &str) -> bool {
-    a.chars()
-        .filter(|c| !c.is_whitespace())
-        .eq(b.chars().filter(|c| !c.is_whitespace()))
+    a.chars().filter(|c| !c.is_whitespace()).eq(b.chars().filter(|c| !c.is_whitespace()))
 }
 
 fn yaml_files(dir: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
@@ -106,7 +104,12 @@ fn first_line(error: &anyhow::Error) -> String {
         .to_owned()
 }
 
-fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path, repositories: &[String]) -> Result<Outcome> {
+fn replay_one(
+    rewrite: &Path,
+    yaml: &Path,
+    chromium_src: &Path,
+    repositories: &[String],
+) -> Result<Outcome> {
     let relative = yaml.strip_prefix(rewrite)?.to_string_lossy().into_owned();
     let file = relative.trim_end_matches(".yaml").to_owned();
     let converted = convert::convert(&std::fs::read_to_string(yaml)?);
@@ -167,11 +170,11 @@ fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path, repositories: &[
         Ok((_, _, false, true)) => outcome.status = Status::Whitespace,
         Ok((produced, committed, false, false)) => {
             outcome.status = Status::Different;
-            let changed = produced
-                .lines()
-                .zip(committed.lines())
-                .position(|(a, b)| a != b)
-                .map_or_else(|| "length differs".to_owned(), |n| format!("first differs at line {}", n + 1));
+            let changed =
+                produced.lines().zip(committed.lines()).position(|(a, b)| a != b).map_or_else(
+                    || "length differs".to_owned(),
+                    |n| format!("first differs at line {}", n + 1),
+                );
             outcome.detail = changed;
         }
         Err(error) => {
@@ -218,20 +221,19 @@ pub fn replay(rewrite: &Path, chromium_src: &Path) -> Result<Vec<Outcome>> {
     let workers = std::thread::available_parallelism().map_or(4, |n| n.get());
     std::thread::scope(|scope| {
         for _ in 0..workers {
-            scope.spawn(|| {
-                loop {
-                    let Some(yaml) = next.lock().unwrap().next() else {
-                        break;
-                    };
-                    let outcome = replay_one(rewrite, yaml, chromium_src, &repositories).unwrap_or_else(|error| Outcome {
+            scope.spawn(|| loop {
+                let Some(yaml) = next.lock().unwrap().next() else {
+                    break;
+                };
+                let outcome = replay_one(rewrite, yaml, chromium_src, &repositories)
+                    .unwrap_or_else(|error| Outcome {
                         file: yaml.display().to_string(),
                         rewriters: BTreeSet::new(),
                         status: Status::Failed,
                         detail: first_line(&error),
                         star: None,
                     });
-                    outcomes.lock().unwrap().push(outcome);
-                }
+                outcomes.lock().unwrap().push(outcome);
             });
         }
     });
@@ -247,20 +249,18 @@ pub fn summary(outcomes: &[Outcome]) -> String {
     for outcome in outcomes {
         *total.entry(outcome.status).or_default() += 1;
         for rewriter in &outcome.rewriters {
-            *by_rewriter
-                .entry(rewriter)
-                .or_default()
-                .entry(outcome.status)
-                .or_default() += 1;
+            *by_rewriter.entry(rewriter).or_default().entry(outcome.status).or_default() += 1;
         }
     }
     let header: Vec<&str> = Status::ALL.iter().map(|s| s.as_str()).collect();
-    let mut out = format!("| plasters using | {} |\n|---|{}\n", header.join(" | "), "---|".repeat(header.len()));
+    let mut out = format!(
+        "| plasters using | {} |\n|---|{}\n",
+        header.join(" | "),
+        "---|".repeat(header.len())
+    );
     let row = |name: &str, counts: &BTreeMap<Status, usize>| {
-        let cells: Vec<String> = Status::ALL
-            .iter()
-            .map(|s| counts.get(s).copied().unwrap_or(0).to_string())
-            .collect();
+        let cells: Vec<String> =
+            Status::ALL.iter().map(|s| counts.get(s).copied().unwrap_or(0).to_string()).collect();
         format!("| {name} | {} |\n", cells.join(" | "))
     };
     for (rewriter, counts) in &by_rewriter {

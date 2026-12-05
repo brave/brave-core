@@ -38,13 +38,7 @@ pub fn line_indent(source: &str, offset: usize) -> &str {
 /// break, as a YAML or triple-quoted block carries, is not a line.
 pub fn indent_lines(code: &str, indent: &str) -> String {
     code.lines()
-        .map(|line| {
-            if line.trim().is_empty() {
-                String::new()
-            } else {
-                format!("{indent}{line}")
-            }
-        })
+        .map(|line| if line.trim().is_empty() { String::new() } else { format!("{indent}{line}") })
         .collect::<Vec<_>>()
         .join("\n")
 }

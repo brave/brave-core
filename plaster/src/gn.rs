@@ -16,7 +16,7 @@ use std::ops::Range;
 
 use anyhow::Result;
 use regex::Regex;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::decl::{Action, GnValue, Kind};
@@ -142,7 +142,11 @@ fn first_statement_rule() -> Value {
     })
 }
 
-fn scan(ast_grep: &AstGrep, rules: &[(&str, Value)], text: &str) -> Result<HashMap<String, Vec<Match>>> {
+fn scan(
+    ast_grep: &AstGrep,
+    rules: &[(&str, Value)],
+    text: &str,
+) -> Result<HashMap<String, Vec<Match>>> {
     let rules: Vec<Rule> = rules.iter().map(|(id, rule)| Rule::new(id, rule.clone())).collect();
     ast_grep.scan(LANGUAGE, &rules, text)
 }
@@ -170,10 +174,7 @@ struct Step {
 impl Step {
     /// `list += value` for each value, a line each at `indent`.
     fn appends(&self, indent: &str) -> String {
-        self.values
-            .iter()
-            .map(|value| format!("\n{indent}{} += {value}", self.list))
-            .collect()
+        self.values.iter().map(|value| format!("\n{indent}{} += {value}", self.list)).collect()
     }
 
     /// Records `text` at `at` as made by every action of the step.
@@ -285,7 +286,8 @@ static ASSIGNED: std::sync::LazyLock<Regex> =
 /// for a conditional, the one attribute it assigns (last if several).
 fn statement_order(text: &str) -> Option<u32> {
     if text.starts_with("if") {
-        let mut names: Vec<&str> = ASSIGNED.captures_iter(text).map(|c| c.get(1).unwrap().as_str()).collect();
+        let mut names: Vec<&str> =
+            ASSIGNED.captures_iter(text).map(|c| c.get(1).unwrap().as_str()).collect();
         names.sort();
         names.dedup();
         return match names.as_slice() {
@@ -337,13 +339,15 @@ fn moved_out(
             continue;
         }
         if !source[span.clone()].contains('\n') {
-            let kept: Vec<String> = parsed.items.into_iter().filter(|i| !tokens.contains(i)).collect();
+            let kept: Vec<String> =
+                parsed.items.into_iter().filter(|i| !tokens.contains(i)).collect();
             let indent = line_indent(source, assignment.range.start);
             edits.push((span, render_list(&kept, indent)));
             continue;
         }
         // A list left with one item, or none, is written on one line.
-        let kept: Vec<String> = parsed.items.iter().filter(|i| !tokens.contains(i)).cloned().collect();
+        let kept: Vec<String> =
+            parsed.items.iter().filter(|i| !tokens.contains(i)).cloned().collect();
         if kept.len() <= 1 {
             let indent = line_indent(source, assignment.range.start);
             edits.push((span, render_list(&kept, indent)));
@@ -471,7 +475,13 @@ fn insert_values(
 
 /// A new statement in the target, placed where the style guide orders its
 /// attribute: before the first statement ordered at or after it, or last.
-fn new_statement(source: &str, body: &Match, statements: &[Match], name: &str, value: &str) -> (Range<usize>, String) {
+fn new_statement(
+    source: &str,
+    body: &Match,
+    statements: &[Match],
+    name: &str,
+    value: &str,
+) -> (Range<usize>, String) {
     let indent = format!("{}  ", line_indent(source, body.range.end - 1));
     let statement = format!("{name} = {value}");
     let order = gn_list::attribute_order(name);
@@ -554,13 +564,16 @@ fn remove_attribute(
     scope: &Scope,
     name: &str,
 ) -> Result<Planned<Edits>> {
-    let rules = [
-        ("assignment", assignment_rule(scope, name)),
-        ("conditions", condition_rule(scope, ".")),
-    ];
+    let rules =
+        [("assignment", assignment_rule(scope, name)), ("conditions", condition_rule(scope, "."))];
     let found = scan(ast_grep, &rules, source)?;
     let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(name)))?;
-    if found.get("conditions").into_iter().flatten().any(|b| assigns.is_match(&source[b.range.clone()])) {
+    if found
+        .get("conditions")
+        .into_iter()
+        .flatten()
+        .any(|b| assigns.is_match(&source[b.range.clone()]))
+    {
         return Ok(Err(format!(
             "`{name}` is also assigned inside a conditional, which gn edit leaves for manual review"
         )));
@@ -571,10 +584,7 @@ fn remove_attribute(
         let mut end = source[assignment.range.end..]
             .find('\n')
             .map_or(source.len(), |i| assignment.range.end + i + 1);
-        let previous = source[..start.saturating_sub(1)]
-            .rsplit('\n')
-            .next()
-            .unwrap_or("");
+        let previous = source[..start.saturating_sub(1)].rsplit('\n').next().unwrap_or("");
         let next_blank = source[end..].starts_with('\n');
         if next_blank && (previous.trim().is_empty() || previous.trim_end().ends_with('{')) {
             end += 1;
@@ -623,7 +633,8 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         };
         rules.push((format!("node_{id}"), rule));
     }
-    let rule_refs: Vec<(&str, Value)> = rules.iter().map(|(id, r)| (id.as_str(), r.clone())).collect();
+    let rule_refs: Vec<(&str, Value)> =
+        rules.iter().map(|(id, r)| (id.as_str(), r.clone())).collect();
     let found = scan(ast_grep, &rule_refs, source)?;
     for &id in &nodes {
         let node = &graph.nodes[id];
@@ -684,8 +695,12 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 let mut code_steps = Vec::new();
                 for (index, action) in node.actions.iter().enumerate() {
                     match action {
-                        Action::AddToList { list, value } => add(id, index, None, false, list, value),
-                        Action::ExtendList { list, value } => add(id, index, None, true, list, value),
+                        Action::AddToList { list, value } => {
+                            add(id, index, None, false, list, value)
+                        }
+                        Action::ExtendList { list, value } => {
+                            add(id, index, None, true, list, value)
+                        }
                         Action::AppendCode(code) => code_steps.push((index, code.clone())),
                         // On pristine upstream, after the steps below.
                         Action::InsertIntoList { .. }
@@ -720,7 +735,8 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 }
                 for step in &steps {
                     let working = sequence.render(source);
-                    if let Some(conflict) = place(ast_grep, &working, &scope, step, &mut sequence)? {
+                    if let Some(conflict) = place(ast_grep, &working, &scope, step, &mut sequence)?
+                    {
                         resolution.conflicts.push((step.owner, conflict));
                     }
                 }
@@ -737,7 +753,10 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         }
                     }
                 }
-                let record = |resolution: &mut Resolution, index: usize, range: Range<usize>, text: String| {
+                let record = |resolution: &mut Resolution,
+                              index: usize,
+                              range: Range<usize>,
+                              text: String| {
                     resolution.edits.push(Edit {
                         range,
                         text,
@@ -755,14 +774,16 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                 Err(conflict) => resolution.conflicts.push((id, conflict)),
                             }
                         }
-                        Action::RemoveAttribute(name) => match remove_attribute(ast_grep, source, &scope, name)? {
-                            Ok(edits) => {
-                                for (range, text) in edits {
-                                    record(&mut resolution, index, range, text);
+                        Action::RemoveAttribute(name) => {
+                            match remove_attribute(ast_grep, source, &scope, name)? {
+                                Ok(edits) => {
+                                    for (range, text) in edits {
+                                        record(&mut resolution, index, range, text);
+                                    }
                                 }
+                                Err(conflict) => resolution.conflicts.push((id, conflict)),
                             }
-                            Err(conflict) => resolution.conflicts.push((id, conflict)),
-                        },
+                        }
                         _ => {}
                     }
                 }
@@ -803,7 +824,9 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 if !makers.is_empty() {
                     let found = scan(ast_grep, &[("first", first_statement_rule())], source)?;
                     let Some(first) = found.get("first").and_then(|m| m.first()) else {
-                        resolution.conflicts.push((id, "there is no statement to import above".to_owned()));
+                        resolution
+                            .conflicts
+                            .push((id, "there is no statement to import above".to_owned()));
                         continue;
                     };
                     // Imports join the imports below them, but stand apart

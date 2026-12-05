@@ -69,9 +69,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 None => "inline_chromium_src_override",
             };
             if source.contains(marker) {
-                resolution
-                    .conflicts
-                    .push((id, "the file already loads its override".to_owned()));
+                resolution.conflicts.push((id, "the file already loads its override".to_owned()));
                 continue;
             }
             // Before the last guard, so the override applies before `main()`

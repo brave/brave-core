@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 
 const USAGE: &str = "\
 usage:
@@ -22,10 +22,7 @@ fn patch(rewrite: &Path, chromium_src: &Path, files: &[&str]) -> Result<()> {
     for file in if files.is_empty() { &all } else { files } {
         let upstream = plaster::patch::read_upstream(chromium_src, file)?;
         let edited = plaster::apply(&ast_grep, &graph, file, &upstream.text)?;
-        print!(
-            "{}",
-            plaster::patch::diff(file, &upstream, &edited, &plaster::gitattributes())?
-        );
+        print!("{}", plaster::patch::diff(file, &upstream, &edited, &plaster::gitattributes())?);
     }
     Ok(())
 }

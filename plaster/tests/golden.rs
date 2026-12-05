@@ -134,10 +134,8 @@ fn read_cases(dir: &Path) -> Result<BTreeMap<String, Case>> {
 }
 
 fn main() -> Result<()> {
-    let filter: Vec<String> = std::env::args()
-        .skip(1)
-        .filter(|arg| !arg.starts_with('-'))
-        .collect();
+    let filter: Vec<String> =
+        std::env::args().skip(1).filter(|arg| !arg.starts_with('-')).collect();
     let regen = std::env::var_os("PLASTER_REGEN").is_some();
     let dir = plaster::crate_dir().join("testdata/cases");
 

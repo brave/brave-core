@@ -6,7 +6,7 @@
 //! TypeScript vocabulary: bindings and edits, recorded on the graph.
 
 use anyhow::Result;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Rule};
 use crate::decl::{Action, Kind};
@@ -74,7 +74,11 @@ fn attached_comments(source: &str, at: usize) -> usize {
         }
         start = line_start;
     }
-    if start == 0 { at } else { start }
+    if start == 0 {
+        at
+    } else {
+        start
+    }
 }
 
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
@@ -119,9 +123,9 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     // apart from code by a blank line.
                     let opening = &source[first.range.clone()];
                     let joins = ["import", "export"].iter().any(|k| {
-                        opening
-                            .strip_prefix(k)
-                            .is_some_and(|rest| !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
+                        opening.strip_prefix(k).is_some_and(|rest| {
+                            !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_')
+                        })
                     });
                     let separator = if joins { "" } else { "\n" };
                     let text = format!("{}\n{separator}", statements.join("\n"));
