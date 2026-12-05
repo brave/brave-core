@@ -1,78 +1,16 @@
-<style include="cr-shared-style settings-shared">
-  .container {
-    width: 100%;
-    padding: 16px 0;
-  }
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
 
-  .input-container {
-    margin-bottom: var(--leo-spacing-2xl);
-  }
+import {html, nothing} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-  .custom-label {
-    font: var(--leo-font-small-semibold);
-    color: var(--leo-color-text-primary);
-    margin-bottom: var(--leo-spacing-s);
-    display: flex;
-    gap: 5px;
-    flex-direction: column;
-  }
+import type {ModelConfigUiElement} from './model_config_ui.js'
 
-  .label-text {
-    display: flex;
-    gap: var(--leo-spacing-s);
-    align-items: center;
-  }
-
-  .required {
-    color: var(--leo-color-systemfeedback-error-text);
-    font: var(--leo-font-small-regular);
-  }
-
-  .helper-text {
-    color: var(--leo-color-text-secondary);
-    font: var(--leo-font-small-regular);
-    margin-top: var(--leo-spacing-s);
-  }
-
-  .inline-note {
-    color: var(--leo-color-text-tertiary);
-    font: var(--leo-font-small-regular);
-    margin-top: var(--leo-spacing-s);
-  }
-
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    gap: var(--leo-spacing-xl);
-  }
-
-  .toggle-row .toggle-content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .toggle-row .toggle-title {
-    color: var(--leo-color-text-primary);
-    font: var(--leo-font-default-regular);
-  }
-
-  .toggle-row .helper-text {
-    margin-top: 0;
-  }
-
-  .actions-container leo-button:first-of-type {
-    margin-right: 5px;
-  }
-
-  .unsafe-endpoint-label {
-    display: flex;
-    justify-content: center;
-    margin-top: var(--leo-spacing-s);
-  }
-</style>
-
+export function getHtml(this: ModelConfigUiElement) {
+  return html`<!--_html_template_start_-->
 <!-- warning message against potentially unsafe endpoints -->
-<template is="dom-if" if="[[shouldShowUnsafeEndpointModal]]">
+${this.shouldShowUnsafeEndpointModal ? html`
   <cr-dialog show-close-button show-on-attach>
     <div slot="title">
       <span class="dialog-title">
@@ -84,7 +22,7 @@
       <p>$i18n{braveLeoAssistantEndpointValidAsPrivateIp_Instructions}</p>
     </div>
   </cr-dialog>
-</template>
+` : nothing}
 
 <div class="settings-box">
   <div class="container">
@@ -99,8 +37,8 @@
         required
         auto-validate
         type="text"
-        value="[[label]]"
-        on-change="onModelLabelChange_"
+        value="${this.label}"
+        @change="${this.onModelLabelChange_}"
       ></leo-input>
       <div class="helper-text">
         $i18n{braveLeoAssistantInputModelLabelTooltipInfo}
@@ -117,8 +55,8 @@
         required
         auto-validate
         type="text"
-        value="[[modelRequestName]]"
-        on-change="onModelRequestNameChange_"
+        value="${this.modelRequestName}"
+        @change="${this.onModelRequestNameChange_}"
       ></leo-input>
       <div class="helper-text">
         $i18n{braveLeoAssistantInputModelRequestNameTooltipInfo}
@@ -135,24 +73,24 @@
         id="endpointInput"
         required
         type="url"
-        value="[[endpointUrl]]"
-        on-change="onModelServerEndpointChange_"
-        show-errors="[[isUrlInvalid]]"
+        value="${this.endpointUrl}"
+        @change="${this.onModelServerEndpointChange_}"
+        ?showErrors="${this.isUrlInvalid}"
       >
-        <div slot="errors">[[invalidUrlErrorMessage]]</div>
+        <div slot="errors">${this.invalidUrlErrorMessage}</div>
       </leo-input>
       <div class="helper-text">
         $i18n{braveLeoAssistantInputModelServerEndpointTooltipInfo}
         $i18n{braveLeoAssistantProxyNote}
       </div>
-      <template is="dom-if" if="[[shouldShowUnsafeEndpointLabel]]">
+      ${this.shouldShowUnsafeEndpointLabel ? html`
         <div class="unsafe-endpoint-label">
           <leo-label mode="loud" color="red">
             <leo-icon name="lock-open" slot="icon-before"></leo-icon>
             $i18n{braveLeoAssistantEndpointPotentiallyUnsafeError}
           </leo-label>
         </div>
-      </template>
+      ` : nothing}
     </div>
 
     <div class="input-container">
@@ -162,9 +100,9 @@
       <leo-input
         auto-validate
         type="number"
-        value="[[contextSize]]"
+        value="${this.contextSize}"
         placeholder="$i18n{braveLeoAssistantInputDefaultContextSize}"
-        on-change="onContextSizeChange_"
+        @change="${this.onContextSizeChange_}"
       ></leo-input>
       <div class="helper-text">
         $i18n{braveLeoAssistantInputContextSizeTooltipInfo}
@@ -177,8 +115,8 @@
       <leo-input
         auto-validate
         type="text"
-        value="[[apiKey]]"
-        on-change="onModelApiKeyChange_"
+        value="${this.apiKey}"
+        @change="${this.onModelApiKeyChange_}"
       >
       </leo-input>
       <div class="helper-text">
@@ -196,8 +134,8 @@
         </div>
       </div>
       <leo-toggle
-          checked="{{hasVisionSupport}}"
-          on-change="onVisionSupportChanged_">
+          ?checked="${this.hasVisionSupport}"
+          @change="${this.onVisionSupportChange_}">
       </leo-toggle>
     </div>
     <div class="input-container toggle-row">
@@ -210,8 +148,8 @@
         </div>
       </div>
       <leo-toggle
-          checked="{{supportsTools}}"
-          on-change="onSupportsToolsChanged_">
+          ?checked="${this.supportsTools}"
+          @change="${this.onSupportsToolsChange_}">
       </leo-toggle>
     </div>
 
@@ -220,33 +158,35 @@
         <span>$i18n{braveLeoAssistantModelSystemPromptTitle}</span>
       </div>
       <leo-textarea
-        value="[[modelSystemPrompt]]"
+        value="${this.modelSystemPrompt}"
         rows="4"
         placeholder="$i18n{braveLeoAssistantModelSystemPromptPlaceholder}"
-        on-change="onModelSystemPromptChange_"
-        on-input="constructTokenEstimateString_"
+        @change="${this.onModelSystemPromptChange_}"
+        @input="${this.onSystemPromptInput_}"
       ></leo-textarea>
       <div class="helper-text">
         $i18n{braveLeoAssistantModelSystemPromptDesc}
       </div>
       <div class="inline-note">
-        [[promptTokensEstimateString]]
+        ${this.promptTokensEstimateString}
       </div>
     </div>
 
     <div class="actions-container">
       <leo-button
-        isDisabled$="[[!saveEnabled_(label, modelRequestName, endpointUrl, isUrlInvalid)]]"
-        on-click="handleClick_"
+        ?isDisabled="${!this.saveEnabled_()}"
+        @click="${this.onSaveClick_}"
       >
-        [[buttonLabel_]]
+        ${this.buttonLabel_()}
       </leo-button>
       <leo-button
         kind="plain-faint"
-        on-click="handleCloseClick_"
+        @click="${this.onCancelClick_}"
       >
         $i18n{cancel}
       </leo-button>
     </div>
   </div>
 </div>
+<!--_html_template_end_-->`
+}
