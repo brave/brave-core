@@ -14,6 +14,7 @@
 #include "base/check_is_test.h"
 #include "base/containers/span.h"
 #include "base/functional/callback_helpers.h"
+#include "base/strings/string_util.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_ironwood_to_ironwood_transaction_task.h"
@@ -34,7 +35,35 @@
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "components/grit/brave_components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
+
 namespace brave_wallet {
+
+namespace {
+
+std::optional<std::string> ResolveTransparentRecipientForShieldedSender(
+    const std::string& address,
+    bool testnet) {
+  if (!IsUnifiedAddress(address)) {
+    if (ValidateTransparentRecipientAddress(testnet, address).has_value()) {
+      return address;
+    }
+    return std::nullopt;
+  }
+
+  auto receivers = ParseZCashUnifiedAddress(address, testnet);
+  // An Orchard receiver takes precedence for shielded senders.
+  if (!receivers.has_value() ||
+      receivers->back().first == ZCashAddrType::kOrchard) {
+    return std::nullopt;
+  }
+  auto transparent = GetTransparentReceiverAddress(*receivers, testnet);
+  if (!transparent.has_value()) {
+    return std::nullopt;
+  }
+  return std::move(*transparent);
+}
+
+}  // namespace
 
 void ZCashWalletService::Bind(
     mojo::PendingReceiver<mojom::ZCashWalletService> receiver) {
@@ -494,7 +523,9 @@ bool ZCashWalletService::IsOwnInternalShieldAddress(
     }
     auto zcash_account_info =
         keyring_service_->GetZCashAccountInfo(account_info->account_id);
-    if (zcash_account_info->orchard_internal_address == addr) {
+    if (zcash_account_info->orchard_internal_address &&
+        base::EqualsCaseInsensitiveASCII(
+            *zcash_account_info->orchard_internal_address, addr)) {
       return true;
     }
   }
@@ -535,21 +566,46 @@ ZCashWalletService::GetTransactionType(const mojom::AccountIdPtr& account_id,
   if (!IsZCashAccount(account_id)) {
     return base::unexpected(mojom::ZCashAddressError::kNotZCashAccount);
   }
-  bool testnet = IsZCashTestnetKeyring(account_id->keyring_id);
-  const bool ironwood_enabled = IsZCashIronwoodEnabled();
-
-  // Sending from the Ironwood pool requires the Ironwood feature.
-  if (from_token_type == mojom::ZCashTokenType::kIronwood &&
-      !ironwood_enabled) {
-    return base::unexpected(mojom::ZCashAddressError::kInvalidSenderType);
+  const bool testnet = IsZCashTestnetKeyring(account_id->keyring_id);
+  using AddressError = mojom::ZCashAddressError;
+  using ValidationResult = base::expected<void, AddressError>;
+  const bool is_unified = IsUnifiedAddress(addr);
+  bool has_orchard = false;
+  // For a Unified Address this is its transparent receiver, if supported.
+  base::expected<std::string, AddressError> transparent_recipient = addr;
+  if (is_unified) {
+    auto receivers = ParseZCashUnifiedAddress(addr, testnet);
+    if (!receivers.has_value()) {
+      return base::unexpected(receivers.error());
+    }
+    has_orchard = receivers->back().first == ZCashAddrType::kOrchard;
+    transparent_recipient = GetTransparentReceiverAddress(*receivers, testnet);
   }
 
-  if (IsZCashShieldedTransactionsEnabled()) {
-    if (from_token_type == mojom::ZCashTokenType::kOrchard ||
-        from_token_type == mojom::ZCashTokenType::kIronwood) {
-      auto orchard_validation_result =
-          ValidateOrchardRecipientAddress(testnet, addr);
-      if (orchard_validation_result.has_value()) {
+  const bool ironwood_enabled = IsZCashIronwoodEnabled();
+  const bool shielded_enabled = IsZCashShieldedTransactionsEnabled();
+  const bool shielded_sender =
+      from_token_type == mojom::ZCashTokenType::kOrchard ||
+      from_token_type == mojom::ZCashTokenType::kIronwood;
+  if ((!shielded_enabled && shielded_sender) ||
+      (from_token_type == mojom::ZCashTokenType::kIronwood &&
+       !ironwood_enabled)) {
+    return base::unexpected(AddressError::kInvalidSenderType);
+  }
+
+  const auto validate_transparent_recipient = [&]() -> ValidationResult {
+    if (!is_unified) {
+      return ValidateTransparentRecipientAddress(testnet, addr);
+    }
+    if (!transparent_recipient.has_value()) {
+      return base::unexpected(transparent_recipient.error());
+    }
+    return base::ok();
+  };
+
+  if (shielded_enabled) {
+    if (shielded_sender) {
+      if (has_orchard) {
         if (!ironwood_enabled) {
           return base::unexpected(
               mojom::ZCashAddressError::kInvalidRecipientType);
@@ -571,26 +627,27 @@ ZCashWalletService::GetTransactionType(const mojom::AccountIdPtr& account_id,
         }
         auto zcash_account_info =
             keyring_service_->GetZCashAccountInfo(account_info->account_id);
-        if (zcash_account_info->next_transparent_receive_address
-                ->address_string == addr) {
+        if (transparent_recipient.has_value() &&
+            zcash_account_info->next_transparent_receive_address
+                    ->address_string == *transparent_recipient) {
           return base::ok(from_token_type == mojom::ZCashTokenType::kIronwood
                               ? mojom::ZCashTxType::kUnshieldingIronwood
                               : mojom::ZCashTxType::kUnshieldingOrchard);
         }
       }
 
-      auto transparent_validation_result =
-          ValidateTransparentRecipientAddress(testnet, addr);
-      if (transparent_validation_result.has_value()) {
+      if (validate_transparent_recipient().has_value()) {
         return base::ok(from_token_type == mojom::ZCashTokenType::kIronwood
                             ? mojom::ZCashTxType::kIronwoodToTransparent
                             : mojom::ZCashTxType::kOrchardToTransparent);
       }
 
-      return base::unexpected(orchard_validation_result.error());
+      return base::unexpected(
+          is_unified ? AddressError::kInvalidUnifiedAddressMissingOrchardPart
+                     : AddressError::kInvalidUnifiedAddress);
     }
 
-    if (ValidateOrchardRecipientAddress(testnet, addr).has_value()) {
+    if (has_orchard) {
       if (!ironwood_enabled) {
         return base::unexpected(
             mojom::ZCashAddressError::kInvalidRecipientType);
@@ -602,12 +659,7 @@ ZCashWalletService::GetTransactionType(const mojom::AccountIdPtr& account_id,
     }
   }
 
-  if (from_token_type == mojom::ZCashTokenType::kOrchard ||
-      from_token_type == mojom::ZCashTokenType::kIronwood) {
-    return base::unexpected(mojom::ZCashAddressError::kInvalidSenderType);
-  }
-
-  auto validation_result = ValidateTransparentRecipientAddress(testnet, addr);
+  auto validation_result = validate_transparent_recipient();
   if (validation_result.has_value()) {
     return base::ok(mojom::ZCashTxType::kTransparentToTransparent);
   }
@@ -895,11 +947,9 @@ void ZCashWalletService::CreateOrchardToTransparentTransaction(
     CreateTransactionCallback callback) {
   CHECK(IsZCashShieldedTransactionsEnabled());
 
-  // Validate the transparent address
-  bool testnet = IsZCashTestnetKeyring(account_id->keyring_id);
-  auto validation_result =
-      ValidateTransparentRecipientAddress(testnet, address_to);
-  if (!validation_result.has_value()) {
+  auto recipient_address = ResolveTransparentRecipientForShieldedSender(
+      address_to, IsZCashTestnetKeyring(account_id->keyring_id));
+  if (!recipient_address) {
     std::move(callback).Run(base::unexpected(WalletInternalErrorMessage()));
     return;
   }
@@ -908,7 +958,7 @@ void ZCashWalletService::CreateOrchardToTransparentTransaction(
       create_orchard_to_transparent_transaction_tasks_.insert(
           std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
               base::PassKey<ZCashWalletService>(), *this,
-              CreateActionContext(account_id), address_to, amount));
+              CreateActionContext(account_id), *recipient_address, amount));
   CHECK(inserted);
   auto* task_ptr = task_it->get();
 
@@ -1057,11 +1107,9 @@ void ZCashWalletService::CreateIronwoodToTransparentTransaction(
         l10n_util::GetStringUTF8(IDS_WALLET_METHOD_NOT_SUPPORTED_ERROR)));
     return;
   }
-
-  bool testnet = IsZCashTestnetKeyring(account_id->keyring_id);
-  auto validation_result =
-      ValidateTransparentRecipientAddress(testnet, address_to);
-  if (!validation_result.has_value()) {
+  auto recipient_address = ResolveTransparentRecipientForShieldedSender(
+      address_to, IsZCashTestnetKeyring(account_id->keyring_id));
+  if (!recipient_address) {
     std::move(callback).Run(base::unexpected(WalletInternalErrorMessage()));
     return;
   }
@@ -1070,7 +1118,7 @@ void ZCashWalletService::CreateIronwoodToTransparentTransaction(
       create_ironwood_to_transparent_transaction_tasks_.insert(
           std::make_unique<ZCashCreateIronwoodToTransparentTransactionTask>(
               base::PassKey<ZCashWalletService>(), *this,
-              CreateActionContext(account_id), address_to, amount));
+              CreateActionContext(account_id), *recipient_address, amount));
   CHECK(inserted);
   auto* task_ptr = task_it->get();
   task_ptr->Start(base::BindOnce(

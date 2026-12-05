@@ -6,6 +6,7 @@
 #include "brave/components/brave_wallet/common/hash_utils.h"
 
 #include <array>
+#include <numeric>
 #include <vector>
 
 #include "base/containers/span.h"
@@ -115,6 +116,23 @@ TEST(HashUtilsUnitTest, Blake2bHash) {
   auto span_c = span_abc.subspan(2u, 1u);
   EXPECT_EQ(base::HexEncode(Blake2bHash<4>({span_a, span_b, span_c})),
             "63906248");
+}
+
+TEST(HashUtilsUnitTest, Blake2s256Hash) {
+  constexpr std::array<uint8_t, kBlake2sPersonalizerLength> kNoPersonalizer{};
+  // RFC 7693, Appendix B.
+  EXPECT_EQ(base::HexEncodeLower(Blake2s256Hash(
+                base::byte_span_from_cstring("abc"), kNoPersonalizer)),
+            "508c5e8c327c14e2e1a72ba34eeb452f"
+            "37458b209ed63a294d999b4c86675982");
+
+  std::array<uint8_t, 75> input;
+  std::iota(input.begin(), input.end(), uint8_t{0});
+  // hashlib.blake2s(bytes(range(75)), person=b'Zcash_gd').hexdigest()
+  EXPECT_EQ(base::HexEncodeLower(Blake2s256Hash(
+                input, base::byte_span_from_cstring("Zcash_gd"))),
+            "d1cf851704924b3a10ace3d4dcb19309c"
+            "7d2f856da211a53ad191fcfd8166e2e");
 }
 
 }  // namespace brave_wallet

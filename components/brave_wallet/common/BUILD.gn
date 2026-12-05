@@ -24,6 +24,7 @@ static_library("common") {
     "bech32.h",
     "bitcoin_utils.cc",
     "bitcoin_utils.h",
+    "blake2s.cc",
     "brave_wallet_response_helpers.cc",
     "brave_wallet_response_helpers.h",
     "brave_wallet_types.cc",
@@ -75,6 +76,7 @@ static_library("common") {
     "//brave/net/base:utils",
     "//brave/third_party/argon2",
     "//brave/third_party/bitcoin-core",
+    "//brave/third_party/blake2s",
     "//brave/third_party/ethash",
     "//components/base32",
     "//components/prefs",
@@ -208,6 +210,8 @@ rust_static_library("rust_lib") {
     "//brave/third_party/rust/bls_signatures/v0_15:lib",
     "//brave/third_party/rust/ciborium/v0_2:lib",
     "//brave/third_party/rust/curve25519_dalek/v4:lib",
+    "//brave/third_party/rust/jubjub/v0_10:lib",
+    "//brave/third_party/rust/orchard/v0_15:lib",
     "//third_party/rust/crc32fast/v1:lib",
   ]
 }
