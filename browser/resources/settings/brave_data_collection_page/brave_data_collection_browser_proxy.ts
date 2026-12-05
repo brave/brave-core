@@ -19,6 +19,10 @@ export interface BraveDataCollectionBrowserProxy {
 export class BraveDataCollectionBrowserProxyImpl
 implements BraveDataCollectionBrowserProxy
 {
+  static setInstance(obj: BraveDataCollectionBrowserProxy) {
+    instance = obj
+  }
+
   static getInstance() {
     return instance || (instance = new BraveDataCollectionBrowserProxyImpl())
   }

@@ -89,6 +89,7 @@ brave_settings_ts_files = [
   "site_settings/cr_lazy_render.ts",
   "web_ui_listener_mixin.ts",
   "br/all_sites.ts",
+  "br/exports.ts",
   "br/about_page.ts",
   "br/basic_page.ts",
   "br/cookies_page.ts",
