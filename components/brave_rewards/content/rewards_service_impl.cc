@@ -248,8 +248,6 @@ RewardsServiceImpl::RewardsServiceImpl(
   if (base::FeatureList::IsEnabled(features::kVerboseLoggingFeature)) {
     persist_log_level_ = kDiagnosticLogMaxVerboseLevel;
   }
-
-  p3a::RecordAdTypesEnabled(prefs_);
 }
 
 RewardsServiceImpl::~RewardsServiceImpl() {
@@ -328,6 +326,9 @@ void RewardsServiceImpl::CheckPreferences() {
   if (!IsSupported(prefs_)) {
     return;
   }
+
+  p3a::RecordAdTypesEnabled(prefs_);
+  conversion_monitor_.Start();
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
   if (prefs_->GetBoolean(brave_ads::prefs::kNotificationsEnabled)) {
@@ -649,6 +650,8 @@ std::string RewardsServiceImpl::UrlMethodToRequestType(
 }
 
 void RewardsServiceImpl::Shutdown() {
+  conversion_monitor_.Stop();
+
   engine_.reset();
   receiver_.reset();
 
