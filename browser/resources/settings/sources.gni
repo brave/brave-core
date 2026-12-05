@@ -67,7 +67,6 @@ brave_settings_web_component_files = [
   "default_brave_shields_page/shields_page_index.ts",
   "getting_started_page/getting_started.ts",
   "getting_started_page/getting_started_page_index.ts",
-  "social_blocking_page/social_blocking_page.ts",
   "ui/searchable_drop_down_cros.ts",
 ]
 
@@ -126,6 +125,8 @@ brave_settings_ts_files = [
   "getting_started_page/brave_account_page.html.ts",
   "getting_started_page/brave_account_page.ts",
   "shortcuts_page/shortcuts_page.ts",
+  "social_blocking_page/social_blocking_page.html.ts",
+  "social_blocking_page/social_blocking_page.ts",
   "site_settings/site_settings_autoplay.html.ts",
   "site_settings/site_settings_autoplay.ts",
   "site_settings/site_settings_brave_ai.html.ts",
@@ -143,6 +144,7 @@ brave_settings_local_css_files = [
   "brave_new_tab_page/brave_new_tab_page.css",
   "brave_origin_page/brave_origin_page.css",
   "settings_shared.css",
+  "social_blocking_page/social_blocking_page.css",
   "site_settings/md_select.css",
   "site_settings/search_highlight_style.css",
 ]
