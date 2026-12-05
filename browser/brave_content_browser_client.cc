@@ -162,6 +162,7 @@
 #include "services/service_manager/public/cpp/binder_registry.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_registry.h"
 #include "third_party/blink/public/common/features.h"
+#include "third_party/blink/public/common/loader/resource_type_util.h"
 #include "third_party/blink/public/common/loader/url_loader_throttle.h"
 #include "third_party/blink/public/common/switches.h"
 #include "third_party/blink/public/common/web_preferences/web_preferences.h"
@@ -1299,6 +1300,18 @@ BraveContentBrowserClient::CreateURLLoaderThrottles(
     result.push_back(std::move(query_filter_throttle));
   }
 
+  // It must go before the body sniffer throttle, which clones the response
+  // head it receives. Worker scripts are not supported.
+  if (blink::IsRequestDestinationFrame(request.destination) &&
+      base::FeatureList::IsEnabled(
+          brave_shields::features::kBraveAdblockReplaceRules)) {
+    for (auto& throttle :
+         brave_shields::CreateAdBlockReplaceRulesThrottles(
+             g_brave_browser_process->ad_block_service(), request)) {
+      result.push_back(std::move(throttle));
+    }
+  }
+
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   // Not in the `contents` check: worker scripts load with no WebContents.
   if (auto throttle = local_ai::NoNetworkConnectionAllowlistThrottle::
@@ -1401,7 +1414,7 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
     network::mojom::URLLoaderFactoryOverridePtr* factory_override,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
     bool is_for_network_service) {
-  // Only subresources are supported, documents are not rewritten.
+  // Documents get the replace rules in CreateURLLoaderThrottles().
   if (type == URLLoaderFactoryType::kDocumentSubResource &&
       base::FeatureList::IsEnabled(
           brave_shields::features::kBraveAdblockReplaceRules)) {

@@ -1,0 +1,23 @@
+diff --git a/third_party/blink/renderer/platform/loader/fetch/url_loader/navigation_body_loader.cc b/third_party/blink/renderer/platform/loader/fetch/url_loader/navigation_body_loader.cc
+index 7699f1e04600a..8fbf6753774b0 100644
+--- a/third_party/blink/renderer/platform/loader/fetch/url_loader/navigation_body_loader.cc
++++ b/third_party/blink/renderer/platform/loader/fetch/url_loader/navigation_body_loader.cc
+@@ -35,6 +35,7 @@
+ #include "third_party/blink/public/platform/web_url_response.h"
+ #include "third_party/blink/public/web/web_navigation_params.h"
+ #include "third_party/blink/renderer/platform/loader/fetch/body_text_decoder.h"
++#include "third_party/blink/renderer/platform/loader/fetch/response_body_rewriter.h"
+ #include "third_party/blink/renderer/platform/scheduler/public/post_cross_thread_task.h"
+ #include "third_party/blink/renderer/platform/scheduler/public/worker_pool.h"
+ #include "third_party/blink/renderer/platform/wtf/cross_thread_functional.h"
+@@ -698,6 +699,10 @@ void WebNavigationBodyLoader::FillNavigationParamsResponseAndBodyLoader(
+     navigation_params->response.SetHttpStatusCode(200);
+ 
+   if (url_loader_client_endpoints) {
++    if (response_head->brave_body_replace_rules) {
++      response_body = MaybeRewriteResponseBody(
++          *response_head->brave_body_replace_rules, std::move(response_body));
++    }
+     navigation_params->body_loader.reset(new NavigationBodyLoader(
+         original_url, std::move(response_head), std::move(response_body),
+         std::move(url_loader_client_endpoints), task_runner,

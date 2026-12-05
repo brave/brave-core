@@ -47,9 +47,19 @@ std::unique_ptr<HttpResponse> HandleRequest(const HttpRequest& request) {
   } else if (path == "/script_page.html") {
     content_type = "text/html";
     content = "<script src=\"/replace-test/script.js\"></script>";
+  } else if (path == "/iframe_page.html") {
+    content_type = "text/html";
+    content = "<iframe src=\"/replace-test/document.html\"></iframe>";
   } else if (path == "/replace-test/document.html") {
     content_type = "text/html";
     content = "<body>foo</body>";
+  } else if (path == "/replace-test/latin1.html") {
+    content_type = "text/html; charset=iso-8859-1";
+    content = "<body>foo</body>";
+  } else if (path == "/replace-test/too_large.html") {
+    content_type = "text/html";
+    content = base::StrCat(
+        {"<body>foo", std::string(kMaxBodySize + 1, ' '), "foo</body>"});
   } else if (path == "/replace-test/script.js") {
     content_type = "application/javascript";
     content = "window.value = 'foo';";
@@ -165,12 +175,14 @@ IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, Utf8BodyIsRewritten) {
             FetchText("/replace-test/utf8.txt"));
 }
 
-IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, NonUtf8CharsetIsNotRewritten) {
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
+                       NonUtf8CharsetIsNotRewritten) {
   EXPECT_EQ(kText, FetchText("/replace-test/latin1.txt"));
 }
 
 // fetch() decodes the body as UTF-8, so "\xE9" becomes U+FFFD.
-IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, InvalidUtf8BodyIsNotRewritten) {
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
+                       InvalidUtf8BodyIsNotRewritten) {
   EXPECT_EQ("foo \xEF\xBF\xBD", FetchText("/replace-test/invalid_utf8.txt"));
 }
 
@@ -185,15 +197,51 @@ IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, TooLargeBodyIsNotRewritten) {
             FetchSummary("/replace-test/too_large.txt"));
 }
 
-IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, DocumentIsNotRewritten) {
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, DocumentIsRewritten) {
   ASSERT_TRUE(content::NavigateToURL(
       web_contents(),
       embedded_test_server()->GetURL("/replace-test/document.html")));
+  EXPECT_EQ("bar",
+            content::EvalJs(web_contents(), "document.body.textContent"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
+                       NonUtf8CharsetDocumentIsNotRewritten) {
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents(),
+      embedded_test_server()->GetURL("/replace-test/latin1.html")));
   EXPECT_EQ("foo",
             content::EvalJs(web_contents(), "document.body.textContent"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, SubframeDocumentIsRewritten) {
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents(), embedded_test_server()->GetURL("/iframe_page.html")));
+  EXPECT_EQ("bar", content::EvalJs(web_contents(),
+                                   "document.querySelector('iframe')"
+                                   ".contentDocument.body.textContent"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
+                       TooLargeDocumentIsNotRewritten) {
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents(),
+      embedded_test_server()->GetURL("/replace-test/too_large.html")));
+  EXPECT_EQ("foofoo", content::EvalJs(web_contents(),
+                                      "(t => t.slice(0, 3) + t.slice(-3))("
+                                      "document.body.textContent.trim())"));
 }
 
 IN_PROC_BROWSER_TEST_F(AdBlockReplaceDisabledBrowserTest,
                        BodyIsNotRewrittenWhenFeatureIsDisabled) {
   EXPECT_EQ(kText, FetchText("/replace-test/text.txt"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceDisabledBrowserTest,
+                       DocumentIsNotRewrittenWhenFeatureIsDisabled) {
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents(),
+      embedded_test_server()->GetURL("/replace-test/document.html")));
+  EXPECT_EQ("foo",
+            content::EvalJs(web_contents(), "document.body.textContent"));
 }
