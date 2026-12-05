@@ -41,11 +41,12 @@ brave_settings_web_component_files = [
   "default_brave_shields_page/components/brave_adblock_subscribe_dropdown.ts",
   "default_brave_shields_page/default_brave_shields_page.ts",
   "default_brave_shields_page/shields_page_index.ts",
-  "getting_started_page/getting_started.ts",
   "getting_started_page/getting_started_page_index.ts",
 ]
 
 brave_settings_ts_files = [
+  "getting_started_page/getting_started.html.ts",
+  "getting_started_page/getting_started.ts",
   "ui/searchable_drop_down_cros.html.ts",
   "ui/searchable_drop_down_cros.ts",
   "brave_content_page/content_page_index.html.ts",
@@ -163,6 +164,7 @@ brave_settings_ts_files = [
 ]
 
 brave_settings_local_css_files = [
+  "getting_started_page/getting_started.css",
   "ui/searchable_drop_down_cros.css",
   "brave_content_page/content_page_index.css",
   "brave_content_page/content.css",
