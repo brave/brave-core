@@ -1,0 +1,38 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+   This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file,
+   You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #include=settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+.sync-setup
+{
+  /* break out of indent for the setup only */
+  display: grid;
+  grid-template-columns: 30% auto;
+  grid-template-rows: auto;
+  column-gap: 20px;
+}
+
+.graphic img
+{
+  max-width: 100%;
+}
+
+.actions
+{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+paper-spinner-lite
+{
+  width: 16px;
+  height: 16px;
+}
