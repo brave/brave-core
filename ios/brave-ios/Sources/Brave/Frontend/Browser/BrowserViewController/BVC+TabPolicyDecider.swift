@@ -24,6 +24,7 @@ extension BrowserViewController: TabPolicyDecider {
     shouldAllowResponse response: URLResponse,
     responseInfo: WebResponseInfo
   ) async -> WebPolicyDecision {
+    tab.receiveOnionLocationResponse(response, isMainFrame: responseInfo.isForMainFrame)
     let responseURL = response.url
 
     // Store the response in the tab
@@ -70,6 +71,12 @@ extension BrowserViewController: TabPolicyDecider {
   ) async -> WebPolicyDecision {
     guard let requestURL = request.url else {
       return .cancel
+    }
+    if !tab.isTor {
+      if Preferences.Privacy.onlyOnionInTor.value,
+        requestURL.host?.lowercased().hasSuffix(".onion") == true { return .cancel }
+      do { try await TorOnionPolicy.install(on: tab) }
+      catch { return .cancel }
     }
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
 
@@ -209,27 +216,44 @@ extension BrowserViewController: TabPolicyDecider {
           considerAllShieldsOption: true
         ) ?? true
 
-      // On iOS 27+ this is applied in place via `tab(_:alternateRequestFor:request:)`
+      // On iOS 27+ Chromium tabs use `tab(_:alternateRequestFor:)`, while Tor tabs
+      // use WKWebView directly and still apply debouncing/stripping here.
+      var shouldResetInternalRedirect = false
+      let modifiedRequest: URLRequest?
       if #unavailable(iOS 27) {
-        if let modifiedRequest = getInternalRedirect(
+        shouldResetInternalRedirect = true
+        modifiedRequest = getInternalRedirect(
           from: request,
           isMainFrame: requestInfo.isMainFrame,
           in: tab,
           isAdBlockEnabled: isAdBlockEnabled
-        ) {
-          tab.isInternalRedirect = true
-          tab.loadRequest(modifiedRequest)
-
-          if let url = modifiedRequest.url {
-            Logger.module.debug(
-              "Redirected to `\(url.absoluteString, privacy: .private)`"
+        )
+      } else if tab.isTor {
+        shouldResetInternalRedirect = true
+        modifiedRequest = requestInfo.isMainFrame
+          ? debouncedOrStrippedRequest(
+              from: request,
+              in: tab,
+              isAdBlockEnabled: isAdBlockEnabled
             )
-          }
+          : nil
+      } else {
+        modifiedRequest = nil
+      }
 
-          return .cancel
-        } else {
-          tab.isInternalRedirect = false
+      if let modifiedRequest {
+        tab.isInternalRedirect = true
+        tab.loadRequest(modifiedRequest)
+
+        if let url = modifiedRequest.url {
+          Logger.module.debug(
+            "Redirected to `\(url.absoluteString, privacy: .private)`"
+          )
         }
+
+        return .cancel
+      } else if shouldResetInternalRedirect {
+        tab.isInternalRedirect = false
       }
 
       // Set some additional user scripts
