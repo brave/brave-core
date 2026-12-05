@@ -88,10 +88,10 @@ mangle(
 
       \${this.showBraveWalletViews_() &&
           this.shouldRenderView_(this.routes_.SITE_SETTINGS_SOLANA) ? html\`
-        <site-settings-solana-page slot="view" id="solana"
+        <site-settings-solana slot="view" id="solana"
             data-parent-view-id="privacy"
             route-path="\${this.routes_.SITE_SETTINGS_SOLANA.path}">
-        </site-settings-solana-page>
+        </site-settings-solana>
       \` : ''}
 
       \${this.showBraveCardanoView_() &&
