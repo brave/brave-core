@@ -6,52 +6,53 @@
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import 'chrome://resources/cr_elements/icons.html.js'
 
-import { PrefServiceObserverMixin } from '../../pref_service_observer_mixin.js'
-import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { PrefServiceObserverMixinLit } from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import { I18nMixinLit } from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type { PropertyValues } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import { BaseMixin } from '../../base_mixin.js'
-
-import { getTemplate } from './brave_adblock_scriptlet_list.html.js'
+import { getCss } from './brave_adblock_scriptlet_list.css.js'
+import { getHtml } from './brave_adblock_scriptlet_list.html.js'
 
 import { loadTimeData } from '../../i18n_setup.js'
 
 import {
   Scriptlet,
-  BraveAdblockBrowserProxyImpl,
-  ErrorCode
+  BraveAdblockBrowserProxyImpl
 } from '../brave_adblock_browser_proxy.js'
 
 import './brave_adblock_scriptlet_editor.js'
 
-const AdblockScriptletListBase = PrefServiceObserverMixin(
-  I18nMixin(BaseMixin(PolymerElement))
+const AdblockScriptletListElementBase = PrefServiceObserverMixinLit(
+  I18nMixinLit(CrLitElement)
 )
 
-class AdblockScriptletList extends AdblockScriptletListBase {
+export class AdblockScriptletListElement
+    extends AdblockScriptletListElementBase {
   static get is() {
     return 'adblock-scriptlet-list'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      customScriptletsList_: {
-        type: Array
-      },
-      editingScriptlet_: Scriptlet,
-      isEditing_: Boolean,
-      developerModePref_: Object
+      customScriptletsList_: { type: Array },
+      editingScriptlet_: { type: Object },
+      developerModePref_: { type: Object }
     }
   }
 
-  declare customScriptletsList_: Scriptlet[]
-  declare editingScriptlet_: Scriptlet | null
-  declare isEditing_: boolean
-  declare developerModePref_: chrome.settingsPrivate.PrefObject<boolean>
+  protected accessor customScriptletsList_: Scriptlet[] = []
+  protected accessor editingScriptlet_: Scriptlet | null = null
+  protected accessor developerModePref_:
+    chrome.settingsPrivate.PrefObject<boolean> | undefined
 
   browserProxy_ = BraveAdblockBrowserProxyImpl.getInstance()
 
@@ -59,17 +60,16 @@ class AdblockScriptletList extends AdblockScriptletListBase {
     super.connectedCallback()
 
     this.mirrorPref('brave.ad_block.developer_mode', 'developerModePref_')
-  }
-
-  override ready() {
-    super.ready()
 
     if (loadTimeData.getBoolean('shouldExposeElementsForTesting')) {
       window.testing = window.testing || {};
       window.testing[`adblockScriptletList`] = this.shadowRoot;
     }
+  }
 
-    this.isEditing_ = false
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
+
     this.browserProxy_.getCustomScriptlets().then((scriptlets) => {
       this.customScriptletsList_ = scriptlets
     })
@@ -84,17 +84,16 @@ class AdblockScriptletList extends AdblockScriptletListBase {
     )
   }
 
-  handleAdd_(_: Event) {
+  protected onAddClick_() {
     this.editingScriptlet_ = new Scriptlet()
-    this.isEditing_ = true
   }
 
-  handleEdit_(e: Event & {model: {index: number}}) {
-    this.editingScriptlet_ = this.customScriptletsList_[e.model.index]
-    this.isEditing_ = true
+  protected onEditClick_(e: Event) {
+    const index = Number((e.currentTarget as HTMLElement).dataset['index'])
+    this.editingScriptlet_ = this.customScriptletsList_[index]
   }
 
-  handleDelete_(e: Event & {model: {index: number}}) {
+  protected onDeleteClick_(e: Event) {
     if (!loadTimeData.getBoolean('shouldExposeElementsForTesting')) {
       const messageText = this.i18n('adblockCustomScriptletDeleteConfirmation')
       if (!confirm(messageText)) {
@@ -102,15 +101,22 @@ class AdblockScriptletList extends AdblockScriptletListBase {
       }
     }
 
+    const index = Number((e.currentTarget as HTMLElement).dataset['index'])
     this.browserProxy_.removeCustomScriptlet(
-      this.customScriptletsList_[e.model.index].name,
+      this.customScriptletsList_[index].name,
     )
   }
 
-  scriptletEditorClosed_(_: Event) {
+  protected onScriptletEditorClose_() {
     this.editingScriptlet_ = null
-    this.isEditing_ = false
   }
 }
 
-customElements.define(AdblockScriptletList.is, AdblockScriptletList)
+declare global {
+  interface HTMLElementTagNameMap {
+    'adblock-scriptlet-list': AdblockScriptletListElement
+  }
+}
+
+customElements.define(
+  AdblockScriptletListElement.is, AdblockScriptletListElement)
