@@ -1,0 +1,10 @@
+{
+  data: [
+    {
+      name: "AIPromptAPI",
+      brave_base_feature_overridden: true,
+      base_feature_status: "disabled",
+      status: "test",
+    },
+  ],
+}

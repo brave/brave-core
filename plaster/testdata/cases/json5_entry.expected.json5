@@ -1,0 +1,22 @@
+{
+  data: [
+    {
+      name: "Added",
+      brave_base_feature_overridden: true,
+      base_feature_status: "disabled",
+      status: "stable",
+    },
+    {
+      // A comment ahead of the name.
+      name: "Existing",
+      status: "experimental",
+      brave_base_feature_overridden: true,
+      base_feature_status: "disabled",
+      copied_from_base_feature_if: "overridden",
+    },
+    {
+      name: "Backed",
+      base_feature: "BackedRuntime",
+    },
+  ],
+}

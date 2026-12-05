@@ -392,7 +392,7 @@ Grammar coverage:
 | `.js` | `javascript` | built in | – |
 | `.py`, `DEPS`, `.spec`, `.pydeps` | `python` | built in | – |
 | `.gn`, `.gni` | `gn` | custom, shipped | – |
-| `.json5` | `json5` | custom, to add | until added |
+| `.json5` | `javascript`, as `tools/cr/plaster.py` does: the top-level object parses as an expression | built in | a dedicated grammar, if comments or unquoted keys confuse it |
 | `.xml` | `xml` | custom, to add | `AndroidManifest.xml` (Jinja) |
 | `.proto` | `proto` | custom, to add | until added |
 | `.idl` | `webidl` | custom, to add | until added |
@@ -709,7 +709,7 @@ call rather than its text.
 | `cxx.namespace(name)` | a namespace; `""` is the anonymous namespace | `nth` |
 | `cxx.type(name)` | class, struct or union | nested path `"Outer::Inner"` |
 | `cxx.section("public" \| "protected" \| "private")` | an access section within a type; created if missing | `nth` |
-| `cxx.method(name)` | a member declaration within a type | `signature =` |
+| `cxx.method(name)` | a member declaration within a type | `signature =`; `expect = n` for all `n` overloads |
 | `cxx.constructor()` / `cxx.destructor()` | within a type, or out-of-line within a file | `signature =` |
 | `cxx.field(name)` | a data member | – |
 | `cxx.function(name)` | a free function, or an out-of-line definition (`Class::Method`) | `signature =` for overloads |
@@ -970,7 +970,7 @@ replaces finding out at `gn gen`.
 | Language | Scopes | Actions |
 |---|---|---|
 | XML (`xml`) | `element(tag, where = {attr: value})`, `jinja_block(name)`, `region(after_comment, before_comment)` | `set_attribute`, `remove_attribute`, `rename_tag`, `append_child` (handles self-closing tags), `comment_out`, `wrap = jinja_if(...)` |
-| JSON5 (`json5`) | `entry(name = ...)` in Blink's `runtime_enabled_features`, `list(key)` | `set`, `append_element`; `set_runtime_feature_state` (22) |
+| JSON5 (`json5`) | `entry(name)`: the list entry with that `name`, as in Blink's `runtime_enabled_features`; `list(key)`: a list the top-level object holds | `set = {field: value}`; `prepend`/`append` elements; `set_runtime_feature_state` (22) |
 | Proto (`proto`) | `imports()`, `message(name)`, `enum(name)` | `add_import`, `add_field` (checks the field number is unused), `add_entries` |
 | IDL (`idl`) | `interface(name)`, `attribute(name)` | `add_extended_attribute`, `add_members` |
 | Text (`text`) | `file()`, `line(text)`, `region(start, end)` | `insert_before`, `insert_after`, `replace`, `regex`; `add_after_line`, `add_before_line`, `add_at_end_of_the_file` |

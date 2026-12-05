@@ -292,9 +292,18 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named, default = false)] make_virtual: bool,
+        #[starlark(require = named)] expect: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let actions = if make_virtual { vec![Action::MakeVirtual] } else { vec![] };
+        let expect = match expect {
+            None => Expect::Exactly(1),
+            Some(n) if n > 0 && make_virtual => Expect::Exactly(n as u32),
+            Some(n) if n > 0 => {
+                bail!("cxx.method: `expect` counts the overloads `make_virtual` changes")
+            }
+            Some(_) => bail!("cxx.method: `expect` is the number of overloads, at least 1"),
+        };
+        let actions = if make_virtual { vec![Action::MakeVirtual { expect }] } else { vec![] };
         declare(eval, Kind::Method, name, actions, &[])
     }
 
@@ -652,6 +661,62 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     }
 }
 
+#[starlark_module]
+fn json5_members(builder: &mut GlobalsBuilder) {
+    /// The entry of a list whose `name` is `name`, e.g. a Blink runtime
+    /// feature. `set` sets fields it has to JSON5 values, as written.
+    /// `set_runtime_feature_state`, `"enabled"` or `"disabled"`, forces the
+    /// state of the `base::Feature` the feature generates.
+    fn entry<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] set: Option<DictRef<'v>>,
+        #[starlark(require = named)] set_runtime_feature_state: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        for (field, value) in set.iter().flat_map(|d| d.iter()) {
+            let (Some(field), Some(value)) = (field.unpack_str(), value.unpack_str()) else {
+                bail!("json5.entry: `set` maps field names to values, as written");
+            };
+            actions.push(Action::SetField { name: field.to_owned(), value: value.to_owned() });
+        }
+        if let Some(state) = set_runtime_feature_state {
+            if !matches!(state, "enabled" | "disabled") {
+                bail!("json5.entry: `set_runtime_feature_state` is \"enabled\" or \"disabled\"");
+            }
+            actions.push(Action::SetRuntimeFeatureState(state.to_owned()));
+        }
+        if actions.is_empty() {
+            bail!("json5.entry: neither `set` nor `set_runtime_feature_state` given");
+        }
+        declare(eval, Kind::Json5Entry, name, actions, &[])
+    }
+
+    /// The list the file's top-level object holds under `key`. `prepend`
+    /// inserts elements at its start, after the comments opening it;
+    /// `append` at its end. Each element is written without its comma.
+    fn list<'v>(
+        #[starlark(require = pos)] key: &str,
+        #[starlark(require = named)] prepend: Option<Value<'v>>,
+        #[starlark(require = named)] append: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        let prepend = strings("json5.list", "prepend", prepend)?;
+        if !prepend.is_empty() {
+            actions.push(Action::PrependElements(prepend));
+        }
+        let append = strings("json5.list", "append", append)?;
+        if !append.is_empty() {
+            actions.push(Action::AppendElements(append));
+        }
+        if actions.is_empty() {
+            bail!("json5.list: neither `prepend` nor `append` given");
+        }
+        declare(eval, Kind::Json5List, key, actions, &[])
+    }
+}
+
 fn globals() -> Globals {
     GlobalsBuilder::standard()
         .with_namespace("cxx", cxx_members)
@@ -659,6 +724,7 @@ fn globals() -> Globals {
         .with_namespace("gn", gn_members)
         .with_namespace("py", py_members)
         .with_namespace("ts", ts_members)
+        .with_namespace("json5", json5_members)
         .build()
 }
 

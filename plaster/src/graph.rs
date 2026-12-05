@@ -104,7 +104,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Enum
         | Kind::PyOverride
         | Kind::TsImports
-        | Kind::TsCall => &[None],
+        | Kind::TsCall
+        | Kind::Json5Entry
+        | Kind::Json5List => &[None],
         Kind::Method | Kind::Section => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],
@@ -211,9 +213,9 @@ impl Graph {
                 .actions
                 .iter()
                 .find_map(|a| match a {
-                    Action::Regex { expect, .. } | Action::SetDefault { expect, .. } => {
-                        Some(*expect)
-                    }
+                    Action::Regex { expect, .. }
+                    | Action::SetDefault { expect, .. }
+                    | Action::MakeVirtual { expect } => Some(*expect),
                     _ => None,
                 })
                 .unwrap_or(if decl.kind == Kind::Name {

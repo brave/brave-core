@@ -1,0 +1,22 @@
+{
+  parameters: {
+    data: {},
+  },
+
+  data: [
+    // Entries go here.
+    {
+      name: "BraveFirst",
+    },
+    {
+      name: "BraveSecond",
+    },
+    {
+      name: "Upstream",
+    },
+    {
+      name: "BraveLast",
+      public: true,
+    },
+  ],
+}

@@ -26,6 +26,7 @@ pub mod gn;
 pub mod gn_list;
 pub mod graph;
 pub mod include;
+pub mod json5;
 pub mod patch;
 pub mod py;
 pub mod replay;
@@ -138,6 +139,7 @@ pub fn apply(
         Some("gn") => gn::resolve(ast_grep, graph, file, source)?,
         Some("python") => py::resolve(ast_grep, graph, file, source)?,
         Some("typescript") => ts::resolve(ast_grep, graph, file, source)?,
+        Some("json5") => json5::resolve(ast_grep, graph, file, source)?,
         Some("cpp") => {
             let language = "cpp";
             let rules = cxx::rules(graph, file);

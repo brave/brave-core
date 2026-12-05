@@ -31,7 +31,8 @@ struct Type {
     /// of the section, above the earlier ones.
     friends: Vec<String>,
     drop_final: bool,
-    methods: Vec<(String, String)>,
+    /// Methods made virtual, their descriptions and how many overloads.
+    methods: Vec<(String, String, i64)>,
     protected: Vec<(String, String)>,
     public: Vec<(String, String)>,
 }
@@ -511,7 +512,11 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             file.renamed.insert(rename, upstream);
         }
         "make_virtual" => {
-            single("make_virtual")?;
+            let overloads = match count {
+                None => 1,
+                Some(n) if n > 0 => n,
+                Some(n) => bail!("make_virtual with count {n}"),
+            };
             let class = string(body, "class_name")?;
             let mut method = string(body, "method_name")?;
             // A constructor or destructor named by the class's new spelling
@@ -524,10 +529,10 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 }
             }
             let ty = file.type_mut(&class);
-            if ty.methods.iter().any(|(m, _)| *m == method) {
+            if ty.methods.iter().any(|(m, _, _)| *m == method) {
                 bail!("{method} is made virtual twice");
             }
-            ty.methods.push((method, description));
+            ty.methods.push((method, description, overloads));
         }
         "add_friend" => {
             let class = string(body, "class_name")?;
@@ -813,6 +818,17 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             file.ts_imports.splice(0..0, entries);
             file.ts_import_comments.push(description);
         }
+        "set_blink_runtime_enabled_feature_state" => {
+            single("set_blink_runtime_enabled_feature_state")?;
+            file.items.push(Item::Call {
+                comment: description,
+                call: format!(
+                    "json5.entry({}, set_runtime_feature_state = {})",
+                    quote(&string(body, "feature_name")?),
+                    quote(&string(body, "value")?)
+                ),
+            });
+        }
         "drop_custom_element_registration" => {
             single("drop_custom_element_registration")?;
             file.items.push(Item::Call {
@@ -1053,10 +1069,14 @@ fn render(file: &File) -> Result<String> {
                     continue;
                 }
                 out.push_str(&format!("cxx.type({},\n", quote(&ty.name)));
-                for (method, c) in &ty.methods {
+                for (method, c, overloads) in &ty.methods {
                     out.push_str(&comment(c, "    "));
+                    let expect = match overloads {
+                        1 => String::new(),
+                        n => format!(", expect = {n}"),
+                    };
                     out.push_str(&format!(
-                        "    cxx.method({}, make_virtual = True),\n",
+                        "    cxx.method({}, make_virtual = True{expect}),\n",
                         quote(method)
                     ));
                 }

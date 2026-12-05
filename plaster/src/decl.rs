@@ -31,6 +31,10 @@ pub enum Kind {
     TsImports,
     /// A TypeScript call statement, by its callee, qualified by an argument.
     TsCall,
+    /// An entry of a JSON5 list, by its `name`.
+    Json5Entry,
+    /// A list a JSON5 file's top-level object holds, by its key.
+    Json5List,
     /// A GN target, by the name it is declared with.
     GnTarget,
     /// A GN `template()`, by name.
@@ -57,6 +61,7 @@ pub fn language_of(file: &str) -> Option<&'static str> {
         "gn" | "gni" => Some("gn"),
         "py" => Some("python"),
         "ts" => Some("typescript"),
+        "json5" => Some("json5"),
         _ => None,
     }
 }
@@ -83,6 +88,7 @@ impl Kind {
             | Kind::GnVariable => Some("gn"),
             Kind::PyOverride => Some("python"),
             Kind::TsImports | Kind::TsCall => Some("typescript"),
+            Kind::Json5Entry | Kind::Json5List => Some("json5"),
             Kind::Regex => None,
         }
     }
@@ -106,6 +112,8 @@ impl Kind {
             Kind::PyOverride => "py.inline_chromium_src_override",
             Kind::TsImports => "ts.imports",
             Kind::TsCall => "ts.call",
+            Kind::Json5Entry => "json5.entry",
+            Kind::Json5List => "json5.list",
             Kind::GnTarget => "gn.target",
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
@@ -147,7 +155,10 @@ pub enum Action {
     Friend(String),
     /// Drops `final` from a class head, so the class can be subclassed.
     DropFinal,
-    MakeVirtual,
+    /// Makes each of `expect` overloads virtual.
+    MakeVirtual {
+        expect: Expect,
+    },
     /// Inserts code at the start of a scope: a function's first statements,
     /// a section's first members.
     Prepend(String),
@@ -224,6 +235,19 @@ pub enum Action {
     AddImports(Vec<String>),
     /// Removes a statement, and the line break ending its line.
     Remove,
+    /// Inserts elements at the start of a list, after the comments opening
+    /// it, in order.
+    PrependElements(Vec<String>),
+    /// Inserts elements at the end of a list, in order.
+    AppendElements(Vec<String>),
+    /// Sets a field an object has to a JSON5 value, as written.
+    SetField {
+        name: String,
+        value: String,
+    },
+    /// Sets a Blink runtime feature's `base_feature_status`, `enabled` or
+    /// `disabled`, and marks it `brave_base_feature_overridden`.
+    SetRuntimeFeatureState(String),
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
         pattern: Pattern,

@@ -40,7 +40,7 @@ Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `set_feature_flag_default_state`, `add_include`, `add_after_includes`,
 `add_enum_entries`, `after_function_impl`, the `blank_*` flags,
 `inline_chromium_src_override`, `drop_custom_element_registration`, the
-TypeScript `add_import`, and
+TypeScript `add_import`, `set_blink_runtime_enabled_feature_state`, and
 for GN, `add_literal_to_list`, `add_import`, `append_to_target`,
 `add_literal_to_variable`, `insert_into_list`, `set_attribute` and
 `remove_attribute`. The last three ran through `gn edit`; the prototype
@@ -129,6 +129,7 @@ can already be edited with regexes.
 | `include` | `#include` placement | `ast_grep`, `sequence` |
 | `py` | Python rules, bindings and edits | `graph`, `ast_grep` |
 | `ts` | TypeScript rules, bindings and edits | `graph`, `ast_grep` |
+| `json5` | JSON5 rules, bindings and edits, with the JavaScript grammar | `graph`, `edit`, `ast_grep` |
 | `blank` | the macro-blanked copy C++ scopes are matched against | – |
 | `sequence` | values placed in turn, recorded against upstream | `graph` |
 | `convert` | YAML plasters to `.star` | – |
@@ -156,4 +157,5 @@ PLASTER_REGEN=1 cargo test --test golden  # rewrite the goldens
 ```
 
 `tests/tree.rs` checks the real tree: applying `testdata/rewrite/`
-reproduces the committed patches.
+reproduces the committed patches. It holds plasters converted by hand, whose
+YAML substitutions depend on each other's output.

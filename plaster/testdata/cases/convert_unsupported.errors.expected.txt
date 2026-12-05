@@ -1,1 +1,1 @@
-no vocabulary for `set_blink_runtime_enabled_feature_state` yet
+make_virtual with count 0

@@ -1,0 +1,19 @@
+{
+  data: [
+    {
+      name: "Added",
+      status: "stable",
+    },
+    {
+      // A comment ahead of the name.
+      name: "Existing",
+      status: "experimental",
+      base_feature_status: "enabled",
+      copied_from_base_feature_if: "overridden",
+    },
+    {
+      name: "Backed",
+      base_feature: "none",
+    },
+  ],
+}

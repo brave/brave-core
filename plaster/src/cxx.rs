@@ -205,7 +205,9 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::GnVariable
             | Kind::PyOverride
             | Kind::TsImports
-            | Kind::TsCall => {
+            | Kind::TsCall
+            | Kind::Json5Entry
+            | Kind::Json5List => {
                 unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
             }
         };
@@ -345,13 +347,15 @@ impl Resolver<'_> {
                     let text = format!("\n{}", indent_lines(&format!("friend {friend};"), &member));
                     self.edit(at..at, text, Some(id), &node.origin);
                 }
-                (Kind::Method, Action::MakeVirtual) => {
-                    // At the start of the declaration, after any attributes.
-                    let Some(start) = self.single(id).map(|m| m.range.start) else {
-                        continue;
-                    };
-                    let at = start + ATTRIBUTES.find(&self.source[start..]).map_or(0, |m| m.end());
-                    self.edit(at..at, "virtual ".to_owned(), Some(id), &node.origin);
+                (Kind::Method, Action::MakeVirtual { .. }) => {
+                    // At the start of each overload's declaration, after any
+                    // attributes; the graph checks their number.
+                    let ranges = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                    for range in ranges {
+                        let at = range.start
+                            + ATTRIBUTES.find(&self.source[range.start..]).map_or(0, |m| m.end());
+                        self.edit(at..at, "virtual ".to_owned(), Some(id), &node.origin);
+                    }
                 }
                 (Kind::Name, Action::Rename(rename)) => {
                     let tokens = self.resolution.bindings.get(&id).cloned().unwrap_or_default();

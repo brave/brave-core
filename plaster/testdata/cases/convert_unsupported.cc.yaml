@@ -1,5 +1,6 @@
 substitutions:
-  - description: Not converted yet.
-    set_blink_runtime_enabled_feature_state:
-      feature_name: Foo
-      value: disabled
+  - description: A count of 0 means "one or more", which has no conversion.
+    count: 0
+    make_virtual:
+      class_name: Foo
+      method_name: Bar

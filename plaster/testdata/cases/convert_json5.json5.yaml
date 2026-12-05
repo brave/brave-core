@@ -1,0 +1,5 @@
+substitutions:
+  - description: Ship the Prompt API's base feature disabled.
+    set_blink_runtime_enabled_feature_state:
+      feature_name: AIPromptAPI
+      value: disabled
