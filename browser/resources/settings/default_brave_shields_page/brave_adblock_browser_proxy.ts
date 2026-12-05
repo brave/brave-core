@@ -29,6 +29,7 @@ export interface SubscriptionInfo {
   subscription_url: string
   last_update_attempt: number
   last_successful_update_attempt: number
+  last_updated_pretty_text?: string
   enabled: boolean
   title?: string
   homepage?: string
