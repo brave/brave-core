@@ -191,6 +191,18 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Function, name, actions, &[])
     }
 
+    /// The `BASE_FEATURE` defining `name`. `set_default` overrides its default
+    /// state, e.g. `"base::FEATURE_DISABLED_BY_DEFAULT"`, turning it into a
+    /// `BASE_OVERRIDDEN_FEATURE`.
+    fn feature<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] set_default: &str,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let action = Action::SetDefault(set_default.to_owned());
+        declare(eval, Kind::Feature, name, vec![action], &[])
+    }
+
     /// A member function declared in the enclosing type.
     fn method<'v>(
         #[starlark(require = pos)] name: &str,

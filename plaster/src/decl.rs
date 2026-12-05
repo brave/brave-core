@@ -19,6 +19,8 @@ pub enum Kind {
     /// A function's definition: a free function, or `Class::Method` out of
     /// line.
     Function,
+    /// A `BASE_FEATURE` definition, by the feature's name.
+    Feature,
     /// A name's tokens across the file, whether or not it is defined there.
     Name,
     /// A regex, matched within the enclosing scope or the whole file.
@@ -39,6 +41,7 @@ impl Kind {
             Kind::Method => "cxx.method",
             Kind::Section => "cxx.section",
             Kind::Function => "cxx.function",
+            Kind::Feature => "cxx.feature",
             Kind::Name => "cxx.name",
             Kind::Regex => "re.match",
         }
@@ -72,6 +75,8 @@ pub enum Action {
     Prepend(String),
     /// Inserts code at the end of a scope: a section's last members.
     Append(String),
+    /// Overrides a feature's default state.
+    SetDefault(String),
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
         pattern: Pattern,

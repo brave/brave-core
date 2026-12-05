@@ -98,7 +98,8 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
     let mut rules = Vec::new();
     for id in graph.file_nodes(file) {
         let node = &graph.nodes[id];
-        if node.kind == Kind::Regex {
+        // Matched by regex, in `resolve`.
+        if matches!(node.kind, Kind::Regex | Kind::Feature) {
             continue;
         }
         let parent = node.parent.map(|p| rule_id(graph, p));
@@ -157,7 +158,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 },
                 "all": [{"has": {"field": "body", "pattern": "$BODY"}}],
             }),
-            Kind::Regex => unreachable!("skipped above"),
+            Kind::Regex | Kind::Feature => unreachable!("skipped above"),
         };
         rules.push(Rule {
             id: rule_id(graph, id),
@@ -202,6 +203,8 @@ struct Resolver<'a> {
     source: &'a str,
     matches: &'a Matches,
     resolution: Resolution,
+    /// The node and action being planned, which own the edits made.
+    current: (NodeId, usize),
 }
 
 impl Resolver<'_> {
@@ -246,11 +249,14 @@ impl Resolver<'_> {
         within: Option<NodeId>,
         origin: &str,
     ) {
+        let (owner, action) = self.current;
         self.resolution.edits.push(crate::graph::Edit {
             range,
             text,
             within,
             creates: None,
+            owner,
+            actions: vec![action],
             origin: origin.to_owned(),
         });
     }
@@ -265,7 +271,8 @@ impl Resolver<'_> {
     fn plan(&mut self, id: NodeId) {
         let graph = self.graph;
         let node = &graph.nodes[id];
-        for action in &node.actions {
+        for (index, action) in node.actions.iter().enumerate() {
+            self.current = (id, index);
             match (node.kind, action) {
                 (kind, Action::Rename(rename)) if kind.is_type() => {
                     let tokens: Vec<_> = self
@@ -304,6 +311,27 @@ impl Resolver<'_> {
                     for range in tokens {
                         self.edit(range, rename.clone(), None, &node.origin);
                     }
+                }
+                (Kind::Feature, Action::SetDefault(value)) => {
+                    let Some([range]) = self.resolution.bindings.get(&id).map(Vec::as_slice) else {
+                        continue;
+                    };
+                    let range = range.clone();
+                    let captures = feature_pattern(&node.name)
+                        .captures(&self.source[range.clone()])
+                        .expect("the binding is a match");
+                    let group = |i| captures.get(i).map_or("", |m| m.as_str());
+                    // The arguments before the default, and their layout, are
+                    // kept; only the default and the macro change.
+                    let text = format!(
+                        "{}BASE_OVERRIDDEN_FEATURE({}{}{}{value}{}",
+                        group(1),
+                        group(2),
+                        group(3),
+                        group(4),
+                        group(5)
+                    );
+                    self.edit(range, text, Some(id), &node.origin);
                 }
                 (Kind::Section, Action::Prepend(code)) => self.prepend_member(id, code),
                 (Kind::Section, Action::Append(code)) => self.append_member(id, code),
@@ -421,17 +449,32 @@ impl Resolver<'_> {
             let tail = format!("\n\n{indent}");
             let head = existing.text.strip_suffix(&tail).expect("built below").to_owned();
             existing.text = format!("{head}\n{members}{tail}");
+            existing.actions.push(self.current.1);
             return;
         }
         let text = format!("{}:\n{members}\n\n{indent}", node.name);
+        let (owner, action) = self.current;
         self.resolution.edits.push(Edit {
             range: at..at,
             text,
             within: Some(type_id),
             creates: Some(section),
+            owner,
+            actions: vec![action],
             origin: node.origin.clone(),
         });
     }
+}
+
+/// A `BASE_FEATURE` defining `name`, from its indentation to its `);`. The
+/// groups are the indentation, the name, any arguments before the default,
+/// the whitespace before the default, and the closing `);`.
+fn feature_pattern(name: &str) -> regex::Regex {
+    regex::Regex::new(&format!(
+        r"([ \t]*)BASE_FEATURE\((\s*{}\s*,)([^;]*,)?(\s*)[^;]*?(\);)",
+        regex::escape(name)
+    ))
+    .expect("the pattern is valid")
 }
 
 /// Records, on a resolution of `file`, what each node matched in `source`
@@ -442,6 +485,7 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, matches: &Matches) -> Re
         source,
         matches,
         resolution: Resolution::default(),
+        current: (0, 0),
     };
     let nodes: Vec<NodeId> = graph
         .file_nodes(file)
@@ -449,7 +493,15 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, matches: &Matches) -> Re
         .filter(|&id| graph.nodes[id].kind != Kind::Regex)
         .collect();
     for &id in &nodes {
-        resolver.bind(id);
+        if graph.nodes[id].kind == Kind::Feature {
+            let found = feature_pattern(&graph.nodes[id].name)
+                .find_iter(source)
+                .map(|m| m.range())
+                .collect();
+            resolver.resolution.bindings.insert(id, found);
+        } else {
+            resolver.bind(id);
+        }
     }
     for &id in &nodes {
         resolver.plan(id);

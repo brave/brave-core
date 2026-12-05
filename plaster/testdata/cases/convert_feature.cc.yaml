@@ -1,0 +1,5 @@
+substitutions:
+  - description: Ship kShort disabled.
+    set_feature_flag_default_state:
+      feature_name: kShort
+      value: base::FEATURE_DISABLED_BY_DEFAULT

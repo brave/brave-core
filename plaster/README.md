@@ -33,7 +33,8 @@ writes every file's outcome to the report. `convert` writes the converted
 
 Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_before_line`, `rename_class`, `make_virtual`, `add_friend`,
-`add_to_protected`, `add_to_public` and `preempt_function_impl`. YAML substitutions run on each other's output, while
+`add_to_protected`, `add_to_public`, `preempt_function_impl` and
+`set_feature_flag_default_state`. YAML substitutions run on each other's output, while
 `.star` scopes match pristine upstream, so substitutions on one class merge
 into one `cxx.type`, a class named by its renamed spelling is mapped back to
 its upstream name, and a class only renamed becomes `cxx.name`. A YAML
@@ -60,8 +61,9 @@ check in `graph.rs`, on one of two graphs:
   spans each scope matched and the edits each owns. The check then requires
   every scope to match exactly once inside its parent (or be created by an
   edit), no two scopes to be the same construct, edits to stay inside their
-  scope, and edits not to overlap or change nothing. Every violation is
-  reported, and only the outermost unmatched scope.
+  scope, edits not to overlap or change nothing, and every action of a
+  matched scope to have made an edit. Every violation is reported, and only
+  the outermost unmatched scope.
 
 The vocabulary (`cxx.rs`, `text.rs`) never validates anything itself.
 

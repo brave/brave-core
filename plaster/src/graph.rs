@@ -86,7 +86,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::Function),
     ];
     match kind {
-        Kind::Type | Kind::Struct | Kind::Union | Kind::Name | Kind::Function => &[None],
+        Kind::Type | Kind::Struct | Kind::Union | Kind::Name | Kind::Function | Kind::Feature => {
+            &[None]
+        }
         Kind::Method | Kind::Section => TYPES,
         Kind::Regex => ANYWHERE,
     }
@@ -388,6 +390,29 @@ impl Graph {
                 ));
             }
         }
+        // An action on a scope that matched must change something; one that
+        // made no edit is a bug in the vocabulary, not in the plaster. Only
+        // checked once everything else holds, since a scope that failed to
+        // match makes no edits by rights.
+        if errors.is_empty() {
+            for id in self.file_nodes(file) {
+                let node = &self.nodes[id];
+                for (index, action) in node.actions.iter().enumerate() {
+                    if !resolution
+                        .edits
+                        .iter()
+                        .any(|e| e.owner == id && e.actions.contains(&index))
+                    {
+                        errors.push(format!(
+                            "{}: {action:?} on {} made no edit",
+                            node.origin,
+                            node.describe()
+                        ));
+                    }
+                }
+            }
+        }
+
         for (i, a) in resolution.edits.iter().enumerate() {
             for b in &resolution.edits[i + 1..] {
                 let overlaps = a.range.start < b.range.end && b.range.start < a.range.end;
@@ -412,6 +437,9 @@ pub struct Edit {
     pub within: Option<NodeId>,
     /// The node the edit creates, if it creates one.
     pub creates: Option<NodeId>,
+    /// The node, and the indices of its actions, that made the edit.
+    pub owner: NodeId,
+    pub actions: Vec<usize>,
     pub origin: String,
 }
 

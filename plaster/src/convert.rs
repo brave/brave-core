@@ -394,6 +394,17 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 ),
             });
         }
+        "set_feature_flag_default_state" => {
+            single("set_feature_flag_default_state")?;
+            file.items.push(Item::Regex {
+                comment: description,
+                call: format!(
+                    "cxx.feature({}, set_default = {})",
+                    quote(&string(body, "feature_name")?),
+                    quote(&string(body, "value")?)
+                ),
+            });
+        }
         "preempt_function_impl" => {
             single("preempt_function_impl")?;
             let name = string(body, "function_name")?;

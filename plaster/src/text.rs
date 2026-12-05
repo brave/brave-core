@@ -99,6 +99,8 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolut
                 text,
                 within: node.parent,
                 creates: None,
+                owner: id,
+                actions: vec![0],
                 origin: node.origin.clone(),
             });
         }
