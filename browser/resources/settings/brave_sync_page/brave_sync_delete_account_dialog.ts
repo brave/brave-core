@@ -3,17 +3,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import '../settings_shared.css.js';
-
 import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
 import 'chrome://resources/cr_elements/cr_button/cr_button.js';
 import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {BaseMixin} from '../base_mixin.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import {BraveSyncBrowserProxy} from './brave_sync_browser_proxy.js';
-import {getTemplate} from './brave_sync_delete_account_dialog.html.js'
+import {getCss} from './brave_sync_delete_account_dialog.css.js'
+import {getHtml} from './brave_sync_delete_account_dialog.html.js'
 
 /**
  * @fileoverview
@@ -23,59 +21,53 @@ import {getTemplate} from './brave_sync_delete_account_dialog.html.js'
  */
 
 const SettingsBraveSyncDeleteAccountDialogElementBase =
-  I18nMixin(BaseMixin(PolymerElement)) as {
-    new(): PolymerElement & I18nMixinInterface
-  }
+  I18nMixinLit(CrLitElement)
 
-export class SettingsBraveSyncCodeDialogElement
+export class SettingsBraveSyncDeleteAccountDialogElement
              extends SettingsBraveSyncDeleteAccountDialogElementBase {
   static get is() {
     return 'settings-brave-sync-delete-account-dialog'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
       /**
        * When true current dialog is displayed
        */
       doingDeleteAccount: {
         type: Boolean,
-        notify: true
+        notify: true,
       },
 
       /**
        * String representing error of account deletion if any present
        */
-      deleteAccountError: {
-        type: String,
-        value: '',
-        notify: true
-      },
+      deleteAccountError: {type: String},
 
       /**
        * Flag indicating that right now delete account was sent, but response
        * is not yet received. Used to hide controls.
        */
-      deleteIsInProgress: {
-        type: Boolean,
-        value: false,
-        notify: true
-      },
+      deleteIsInProgress: {type: Boolean},
     };
   }
 
-  private declare deleteAccountError: string;
-  private declare deleteIsInProgress: boolean;
-  private declare doingDeleteAccount: boolean;
+  protected accessor deleteAccountError: string = '';
+  protected accessor deleteIsInProgress: boolean = false;
+  accessor doingDeleteAccount: boolean = false;
 
   syncBrowserProxy_: BraveSyncBrowserProxy =
                                             BraveSyncBrowserProxy.getInstance();
 
-  async handleDeleteAccount_() {
+  protected async onDeleteAccountClick_() {
     let errorText = ''
     this.deleteIsInProgress = true
     this.deleteAccountError = ''
@@ -93,10 +85,17 @@ export class SettingsBraveSyncCodeDialogElement
     }
   }
 
-  handleCancel_() {
+  protected onCancelClick_() {
     this.doingDeleteAccount = false
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-sync-delete-account-dialog': SettingsBraveSyncDeleteAccountDialogElement;
+  }
+}
+
 customElements.define(
-  SettingsBraveSyncCodeDialogElement.is, SettingsBraveSyncCodeDialogElement)
+  SettingsBraveSyncDeleteAccountDialogElement.is,
+  SettingsBraveSyncDeleteAccountDialogElement)
