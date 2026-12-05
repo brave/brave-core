@@ -15,16 +15,19 @@
 #include "base/check_op.h"
 #include "base/containers/extend.h"
 #include "base/containers/span.h"
-#include "base/numerics/byte_conversions.h"
-#include "base/numerics/safe_conversions.h"
-#include "base/strings/strcat.h"
+#include "base/containers/span_reader.h"
+#include "base/containers/span_rust.h"
+#include "base/containers/to_vector.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/string_util.h"
 #include "brave/components/brave_wallet/common/bech32.h"
 #include "brave/components/brave_wallet/common/btc_like_serializer_stream.h"
 #include "brave/components/brave_wallet/common/encoding_utils.h"
 #include "brave/components/brave_wallet/common/f4_jumble.h"
+#include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/hash_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
+#include "brave/components/brave_wallet/common/lib.rs.h"
 #include "brave/components/brave_wallet/common/value_conversion_utils.h"
 #include "brave/third_party/bitcoin-core/src/src/base58.h"
 
@@ -36,6 +39,11 @@ constexpr char kMainnetHRP[] = "u";
 constexpr size_t kPaddedHrpSize = 16u;
 constexpr size_t kPubKeyHashSize = 20u;
 constexpr size_t kPrefixSize = 2u;
+constexpr size_t kSaplingDiversifierSize = 11u;
+constexpr size_t kSaplingReceiverSize = 43u;
+constexpr uint32_t kMaxCompactSize = 0x02000000;
+constexpr size_t kMaxKnownReceiverSize =
+    std::max(kOrchardRawBytesSize, kSaplingReceiverSize);
 
 std::array<uint8_t, kPaddedHrpSize> GetPaddedHRP(std::string_view hrp) {
   CHECK_LE(hrp.size(), kPaddedHrpSize);
@@ -44,29 +52,20 @@ std::array<uint8_t, kPaddedHrpSize> GetPaddedHRP(std::string_view hrp) {
   return padded_hrp;
 }
 
-// https://btcinformation.org/en/developer-reference#compactsize-unsigned-integers
-std::optional<uint64_t> ReadCompactSize(base::span<const uint8_t>& data) {
-  uint64_t value;
-  if (data.size() == 0) {
-    return std::nullopt;
+bool IsValidUnifiedReceiver(const ParsedAddress& receiver) {
+  const auto& [type, bytes] = receiver;
+  switch (type) {
+    case ZCashAddrType::kP2PKH:
+    case ZCashAddrType::kP2PSH:
+      return bytes.size() == kPubKeyHashSize;
+    case ZCashAddrType::kSapling:
+      return features::kZCashSaplingReceiverValidationEnabled.Get()
+                 ? ValidateSaplingReceiver(bytes)
+                 : bytes.size() == kSaplingReceiverSize;
+    case ZCashAddrType::kOrchard:
+      return ValidateOrchardReceiver(bytes);
   }
-  uint8_t type = data[0];
-  if (data.size() > 0 && data[0] < 253) {
-    value = type;
-    data = data.subspan(1u);
-  } else if (type == 253 && data.size() >= 3) {
-    value = base::U16FromBigEndian(data.subspan<1, 2u>());
-    data = data.subspan(1u + 2);
-  } else if (type <= 254 && data.size() >= 5) {
-    value = base::U32FromBigEndian(data.subspan<1, 4u>());
-    data = data.subspan(1u + 4);
-  } else if (data.size() >= 9) {
-    value = base::U64FromBigEndian(data.subspan<1, 8u>());
-    data = data.subspan(1u + 8);
-  } else {
-    return std::nullopt;
-  }
-  return value;
+  return false;
 }
 
 std::vector<uint8_t> SerializeUnifiedAddress(
@@ -79,25 +78,82 @@ std::vector<uint8_t> SerializeUnifiedAddress(
   return std::move(stream).Take();
 }
 
-std::optional<std::vector<ParsedAddress>> ParseUnifiedAddressBody(
-    base::span<const uint8_t> dejumbled_data) {
-  std::vector<ParsedAddress> result;
-  while (!dejumbled_data.empty()) {
-    auto type = ReadCompactSize(dejumbled_data);
-    if (!type || *type > ZCashAddrType::kMaxValue) {
-      return std::nullopt;
-    }
-    auto size = ReadCompactSize(dejumbled_data);
-    if (!size || size == 0 || size > dejumbled_data.size()) {
-      return std::nullopt;
-    }
-    ParsedAddress addr;
-    addr.first = static_cast<ZCashAddrType>(*type);
-    addr.second =
-        std::vector(dejumbled_data.begin(), dejumbled_data.begin() + *size);
-    result.push_back(std::move(addr));
-    dejumbled_data = dejumbled_data.subspan(base::checked_cast<size_t>(*size));
+// ZIP-316 uses canonical CompactSize values for both typecodes and lengths.
+std::optional<uint32_t> ReadUnifiedAddressCompactSize(
+    base::SpanReader<const uint8_t>& reader) {
+  auto prefix = reader.ReadU8LittleEndian();
+  if (!prefix) {
+    return std::nullopt;
   }
+  if (*prefix < 253) {
+    return *prefix;
+  }
+  if (*prefix == 253) {
+    auto value = reader.ReadU16LittleEndian();
+    if (value && *value >= 253) {
+      return *value;
+    }
+  } else if (*prefix == 254) {
+    auto value = reader.ReadU32LittleEndian();
+    if (value && *value > 0xffff && *value <= kMaxCompactSize) {
+      return value;
+    }
+  }
+  // Canonical 0xff values exceed the CompactSize limit.
+  return std::nullopt;
+}
+
+base::expected<std::vector<ParsedAddress>, mojom::ZCashAddressError>
+ParseUnifiedAddressBody(base::span<const uint8_t> dejumbled_data) {
+  using AddressError = mojom::ZCashAddressError;
+  const auto malformed =
+      base::unexpected(AddressError::kInvalidUnifiedAddress);
+  base::SpanReader<const uint8_t> reader(dejumbled_data);
+  std::optional<uint32_t> previous_typecode;
+  bool has_unsupported_receiver = false;
+  std::vector<ParsedAddress> result;
+  while (reader.remaining() != 0) {
+    auto typecode = ReadUnifiedAddressCompactSize(reader);
+    auto size = ReadUnifiedAddressCompactSize(reader);
+    if (!typecode || !size) {
+      return malformed;
+    }
+    auto receiver = reader.Read(*size);
+    if (!receiver) {
+      return malformed;
+    }
+    // ZIP-316 requires strictly ascending numerical order for all typecodes,
+    // including unknown ones. Equal typecodes are duplicates.
+    if (previous_typecode && *typecode <= *previous_typecode) {
+      return malformed;
+    }
+    previous_typecode = typecode;
+
+    // Deliberately stricter than ZIP-316, which says to ignore unknown
+    // typecodes: the wallet refuses addresses it cannot fully interpret.
+    if (*typecode > ZCashAddrType::kMaxValue) {
+      has_unsupported_receiver = true;
+      continue;
+    }
+    if (*size > kMaxKnownReceiverSize) {
+      return malformed;
+    }
+    result.emplace_back(static_cast<ZCashAddrType>(*typecode),
+                        base::ToVector(*receiver));
+  }
+
+  // In canonical order the transparent typecodes, if present, come first.
+  if (!previous_typecode || *previous_typecode < ZCashAddrType::kSapling ||
+      (result.size() >= 2 && result[0].first == ZCashAddrType::kP2PKH &&
+       result[1].first == ZCashAddrType::kP2PSH) ||
+      !std::ranges::all_of(result, IsValidUnifiedReceiver)) {
+    return malformed;
+  }
+  if (has_unsupported_receiver) {
+    return base::unexpected(AddressError::kInvalidRecipientType);
+  }
+  // Callers rely on front()/back() being valid.
+  CHECK(!result.empty());
   return result;
 }
 
@@ -107,6 +163,34 @@ std::vector<uint8_t> GetNetworkPrefix(bool is_testnet) {
 }
 
 }  // namespace
+
+bool ValidateOrchardReceiver(base::span<const uint8_t> receiver) {
+  return receiver.size() == kOrchardRawBytesSize &&
+         validate_orchard_receiver(base::SpanToRustSlice(receiver));
+}
+
+bool ValidateSaplingReceiver(base::span<const uint8_t> receiver) {
+  if (receiver.size() != kSaplingReceiverSize) {
+    return false;
+  }
+
+  // https://zips.z.cash/protocol/protocol.pdf#concretegrouphashjubjub
+  constexpr char kGroupHashFirstBlock[] =
+      "096b36a5804bfacef1691e173c366a47ff5ba84a44f26ddd7e8d9f79d5b42df0";
+  constexpr char kPersonalizer[] = "Zcash_gd";
+  auto [diversifier, key] =
+      receiver.first<kSaplingReceiverSize>().split_at<kSaplingDiversifierSize>();
+  const auto first_block = base::byte_span_from_cstring(kGroupHashFirstBlock);
+  constexpr size_t kFirstBlockSize = decltype(first_block)::extent;
+  std::array<uint8_t, kFirstBlockSize + kSaplingDiversifierSize> input;
+  auto [prefix, diversifier_bytes] = base::span(input).split_at<kFirstBlockSize>();
+  prefix.copy_from(first_block);
+  diversifier_bytes.copy_from(diversifier);
+  const auto digest =
+      Blake2s256Hash(input, base::byte_span_from_cstring(kPersonalizer));
+  return validate_sapling_receiver(base::SpanToRustSlice(base::span(digest)),
+                                   base::SpanToRustSlice(key));
+}
 
 base::DictValue OrchardNote::ToValue() const {
   base::DictValue dict;
@@ -127,13 +211,13 @@ base::DictValue OrchardNote::ToValue() const {
 base::expected<void, mojom::ZCashAddressError>
 ValidateTransparentRecipientAddress(bool testnet, const std::string& addr) {
   if (IsUnifiedAddress(addr)) {
-    if (IsUnifiedTestnetAddress(addr) != testnet) {
-      return base::unexpected(
-          mojom::ZCashAddressError::kInvalidAddressNetworkMismatch);
+    auto parts = ParseZCashUnifiedAddress(addr, testnet);
+    if (!parts.has_value()) {
+      return base::unexpected(parts.error());
     }
-    if (!ExtractTransparentPart(addr, testnet)) {
-      return base::unexpected(mojom::ZCashAddressError::
-                                  kInvalidUnifiedAddressMissingTransparentPart);
+    auto transparent = GetTransparentReceiverAddress(*parts, testnet);
+    if (!transparent.has_value()) {
+      return base::unexpected(transparent.error());
     }
     return base::ok();
   }
@@ -159,12 +243,12 @@ base::expected<void, mojom::ZCashAddressError> ValidateOrchardRecipientAddress(
     return base::unexpected(mojom::ZCashAddressError::kInvalidUnifiedAddress);
   }
 
-  if (IsUnifiedTestnetAddress(addr) != testnet) {
-    return base::unexpected(
-        mojom::ZCashAddressError::kInvalidAddressNetworkMismatch);
+  auto parts = ParseZCashUnifiedAddress(addr, testnet);
+  if (!parts.has_value()) {
+    return base::unexpected(parts.error());
   }
 
-  if (!ExtractOrchardPart(addr, testnet)) {
+  if (parts->back().first != ZCashAddrType::kOrchard) {
     return base::unexpected(
         mojom::ZCashAddressError::kInvalidUnifiedAddressMissingOrchardPart);
   }
@@ -318,13 +402,10 @@ bool OutputZCashTransparentAddressSupported(const std::string& address,
   return true;
 }
 
-bool IsUnifiedAddress(const std::string& address) {
-  return address.starts_with(base::StrCat({kTestnetHRP, "1"})) ||
-         address.starts_with(base::StrCat({kMainnetHRP, "1"}));
-}
-
-bool IsUnifiedTestnetAddress(const std::string& address) {
-  return address.starts_with("utest1");
+bool IsUnifiedAddress(std::string_view address) {
+  return base::StartsWith(address, "u1", base::CompareCase::INSENSITIVE_ASCII) ||
+         base::StartsWith(address, "utest1",
+                          base::CompareCase::INSENSITIVE_ASCII);
 }
 
 std::string PubkeyToTransparentAddress(base::span<const uint8_t> pubkey,
@@ -398,90 +479,100 @@ std::optional<std::vector<uint8_t>> ZCashAddressToScriptPubkey(
   return std::move(stream).Take();
 }
 
-std::optional<std::vector<ParsedAddress>> ExtractParsedAddresses(
-    const std::string& unified_address,
-    bool is_testnet) {
+base::expected<std::vector<ParsedAddress>, mojom::ZCashAddressError>
+ParseZCashUnifiedAddress(std::string_view unified_address, bool is_testnet) {
+  const auto malformed =
+      base::unexpected(mojom::ZCashAddressError::kInvalidUnifiedAddress);
   auto bech_result = bech32::Decode(unified_address);
-  if (!bech_result) {
-    return std::nullopt;
+  if (!bech_result || bech_result->encoding != bech32::Encoding::kBech32m) {
+    return malformed;
   }
 
-  if (bech_result->encoding != bech32::Encoding::kBech32m) {
-    return std::nullopt;
-  }
-
-  std::string expected_hrp = is_testnet ? kTestnetHRP : kMainnetHRP;
-  if (bech_result->hrp != expected_hrp) {
-    return std::nullopt;
+  const std::string& hrp = bech_result->hrp;
+  if (hrp != kMainnetHRP && hrp != kTestnetHRP) {
+    return malformed;
   }
 
   auto reverted = RevertF4Jumble(bech_result->data);
-  // HRP with 16 bytes padding which is appended to the end of message
   if (!reverted || reverted->size() < kPaddedHrpSize) {
-    return std::nullopt;
+    return malformed;
   }
 
   auto [body, padded_hrp] =
       base::span(*reverted).split_at(reverted->size() - kPaddedHrpSize);
 
-  // Check that HRP equals padded HRP
-  if (GetPaddedHRP(expected_hrp) != padded_hrp) {
-    return std::nullopt;
+  if (GetPaddedHRP(hrp) != padded_hrp) {
+    return malformed;
   }
 
-  return ParseUnifiedAddressBody(body);
+  auto parts = ParseUnifiedAddressBody(body);
+  // Malformed addresses are reported first; a network mismatch takes
+  // precedence over an unsupported receiver type.
+  if (!parts.has_value() &&
+      parts.error() != mojom::ZCashAddressError::kInvalidRecipientType) {
+    return base::unexpected(parts.error());
+  }
+  if ((hrp == kTestnetHRP) != is_testnet) {
+    return base::unexpected(
+        mojom::ZCashAddressError::kInvalidAddressNetworkMismatch);
+  }
+  return parts;
+}
+
+base::expected<std::string, mojom::ZCashAddressError>
+GetTransparentReceiverAddress(base::span<const ParsedAddress> receivers,
+                              bool is_testnet) {
+  if (!receivers.empty() && receivers.front().first == ZCashAddrType::kP2PSH) {
+    return base::unexpected(mojom::ZCashAddressError::kInvalidRecipientType);
+  }
+  // Typecodes are sorted, so a P2PKH receiver can only be the first one.
+  if (receivers.empty() || receivers.front().first != ZCashAddrType::kP2PKH) {
+    return base::unexpected(
+        mojom::ZCashAddressError::kInvalidUnifiedAddressMissingTransparentPart);
+  }
+  auto address =
+      PubkeyHashToTransparentAddress(receivers.front().second, is_testnet);
+  if (!address) {
+    return base::unexpected(mojom::ZCashAddressError::kInvalidUnifiedAddress);
+  }
+  return std::move(*address);
 }
 
 // https://zips.z.cash/zip-0316#encoding-of-unified-addresses
 std::optional<std::string> ExtractTransparentPart(
     const std::string& unified_address,
     bool is_testnet) {
-  auto transparent_bytes = GetTransparentRawBytes(unified_address, is_testnet);
-  if (transparent_bytes) {
-    return PubkeyHashToTransparentAddress(transparent_bytes.value(),
-                                          is_testnet);
+  auto parts = ParseZCashUnifiedAddress(unified_address, is_testnet);
+  if (!parts.has_value()) {
+    return std::nullopt;
   }
-  return std::nullopt;
+  auto address = GetTransparentReceiverAddress(*parts, is_testnet);
+  if (!address.has_value()) {
+    return std::nullopt;
+  }
+  return std::move(*address);
 }
 
 std::optional<OrchardAddrRawPart> GetOrchardRawBytes(
     const std::string& unified_address,
     bool is_testnet) {
-  auto parts = ExtractParsedAddresses(unified_address, is_testnet);
-
-  if (!parts.has_value()) {
+  auto parts = ParseZCashUnifiedAddress(unified_address, is_testnet);
+  if (!parts.has_value() || parts->back().first != ZCashAddrType::kOrchard) {
     return std::nullopt;
   }
-
-  for (const auto& part : parts.value()) {
-    if (part.first == ZCashAddrType::kOrchard) {
-      if (part.second.size() != kOrchardRawBytesSize) {
-        return std::nullopt;
-      }
-      OrchardAddrRawPart result;
-      std::ranges::copy(part.second, result.begin());
-      return result;
-    }
-  }
-
-  return std::nullopt;
+  OrchardAddrRawPart result;
+  base::span(result).copy_from(parts->back().second);
+  return result;
 }
 
 std::optional<std::vector<uint8_t>> GetTransparentRawBytes(
     const std::string& unified_address,
     bool is_testnet) {
-  auto parts = ExtractParsedAddresses(unified_address, is_testnet);
-  if (!parts.has_value()) {
+  auto parts = ParseZCashUnifiedAddress(unified_address, is_testnet);
+  if (!parts.has_value() || parts->front().first != ZCashAddrType::kP2PKH) {
     return std::nullopt;
   }
-
-  for (const auto& part : parts.value()) {
-    if (part.first == ZCashAddrType::kP2PKH) {
-      return part.second;
-    }
-  }
-
-  return std::nullopt;
+  return std::move(parts->front().second);
 }
 
 std::optional<std::string> ExtractOrchardPart(

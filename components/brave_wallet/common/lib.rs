@@ -82,7 +82,30 @@ mod ffi {
         fn bls_sign_message(private_key: &[u8], message_cid: &[u8]) -> Vec<u8>;
 
         fn validate_byron_address(bytes: &[u8]) -> bool;
+        fn validate_orchard_receiver(bytes: &[u8]) -> bool;
+        fn validate_sapling_receiver(diversifier_hash: &[u8], key: &[u8]) -> bool;
     }
+}
+
+fn validate_orchard_receiver(bytes: &[u8]) -> bool {
+    let Ok(bytes) = <&[u8; 43]>::try_from(bytes) else {
+        return false;
+    };
+    bool::from(orchard::Address::from_raw_address_bytes(bytes).is_some())
+}
+
+fn validate_sapling_receiver(diversifier_hash: &[u8], key: &[u8]) -> bool {
+    let (Ok(diversifier_hash), Ok(key)) = (
+        <[u8; 32]>::try_from(diversifier_hash),
+        <[u8; 32]>::try_from(key),
+    ) else {
+        return false;
+    };
+    let diversifier_point = Option::from(jubjub::AffinePoint::from_bytes(diversifier_hash));
+    let key_point = Option::from(jubjub::AffinePoint::from_bytes(key));
+    diversifier_point.is_some_and(|p: jubjub::AffinePoint| {
+        !bool::from(p.mul_by_cofactor().is_identity())
+    }) && key_point.is_some_and(|p: jubjub::AffinePoint| bool::from(p.is_prime_order()))
 }
 
 #[derive(Debug)]

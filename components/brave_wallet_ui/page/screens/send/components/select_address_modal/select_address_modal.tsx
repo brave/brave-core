@@ -867,6 +867,11 @@ const processZCashAddress = (
     return AddressMessageInfoIds.zcashInvalidUnifiedAddressError
   }
   if (
+    zcashAddressError === BraveWallet.ZCashAddressError.kInvalidRecipientType
+  ) {
+    return AddressMessageInfoIds.zcashInvalidRecipientTypeError
+  }
+  if (
     zcashAddressError
     === BraveWallet.ZCashAddressError.kInvalidTransparentAddress
   ) {

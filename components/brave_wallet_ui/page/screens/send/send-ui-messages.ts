@@ -88,6 +88,13 @@ export const ZCashInvalidUnifiedAddressErrorMessage: AddressMessageInfo = {
   id: AddressMessageInfoIds.zcashInvalidUnifiedAddressError,
 }
 
+export const ZCashInvalidRecipientTypeErrorMessage: AddressMessageInfo = {
+  title: '',
+  description: S.BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE,
+  type: 'error',
+  id: AddressMessageInfoIds.zcashInvalidRecipientTypeError,
+}
+
 export const ZCashInvalidUnifiedAddressMissingOrchardPartErrorMessage: AddressMessageInfo =
   {
     title: '',
@@ -135,6 +142,7 @@ export const AddressValidationMessages = [
   InvalidDomainExtensionMessage,
   ZCashInvalidTransparentAddressErrorMessage,
   ZCashInvalidUnifiedAddressErrorMessage,
+  ZCashInvalidRecipientTypeErrorMessage,
   ZCashInvalidUnifiedAddressMissingOrchardPartErrorMessage,
   ZCashInvalidUnifiedAddressMissingTransparentPartErrorMessage,
   ZCashInvalidAddressNetworkMismatchErrorMessage,
