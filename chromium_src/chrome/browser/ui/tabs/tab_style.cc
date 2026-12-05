@@ -18,38 +18,23 @@ namespace {
 class BraveTabStyle : public TabStyle {
  public:
   int GetTabOverlap() const override {
-    if (!tabs::HorizontalTabsUpdateEnabled()) {
-      return TabStyle::GetTabOverlap();
-    }
     return tabs::kHorizontalTabOverlap;
   }
 
   int GetTopCornerRadius() const override {
-    if (!tabs::HorizontalTabsUpdateEnabled()) {
-      return TabStyle::GetTopCornerRadius();
-    }
     return tabs::kTabBorderRadius;
   }
 
   int GetBottomCornerRadius() const override {
-    if (!tabs::HorizontalTabsUpdateEnabled()) {
-      return TabStyle::GetBottomCornerRadius();
-    }
     return tabs::kTabBorderRadius;
   }
 
   gfx::Insets GetContentsInsets() const override {
-    if (!tabs::HorizontalTabsUpdateEnabled()) {
-      return TabStyle::GetContentsInsets();
-    }
     return gfx::Insets::VH(
         0, tabs::GetHorizontalTabPadding() + tabs::kHorizontalTabInset);
   }
 
   int GetPinnedWidth(const bool is_split) const override {
-    if (!tabs::HorizontalTabsUpdateEnabled()) {
-      return TabStyle::GetPinnedWidth(is_split);
-    }
     // We can ignore |is_split| because we're always using same width.
     return tabs::GetHorizontalTabHeight() + tabs::kHorizontalTabInset * 2;
   }

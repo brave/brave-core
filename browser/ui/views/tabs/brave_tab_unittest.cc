@@ -186,35 +186,9 @@ TEST_F(BraveTabTest, TabStyleTest) {
 // GetBottomCornerRadius() on each side, so the layout width must leave a usable
 // content region (including a favicon) after that inset.
 
-// With kBraveHorizontalTabsUpdate off, GetPinnedWidth() and GetContentsInsets()
-// follow Chromium: pinned width is kTabPinnedContentWidth plus the horizontal
-// content insets (see TabStyle::GetPinnedWidth() in tab_style.cc).
-TEST_F(BraveTabTest, PinnedTabWidthDelegatesUpstreamWhenHorizontalUpdateOff) {
-  base::test::ScopedFeatureList feature_list;
-  feature_list.InitAndDisableFeature(tabs::kBraveHorizontalTabsUpdate);
-
-  const auto* tab_style = TabStyle::Get();
-
-  constexpr int kTabPinnedContentWidth = 24;
-  const auto insets = tab_style->GetContentsInsets();
-  const int expected_unsplit =
-      kTabPinnedContentWidth + insets.left() + insets.right();
-  EXPECT_EQ(expected_unsplit, tab_style->GetPinnedWidth(/*is_split=*/false));
-
-  EXPECT_EQ(expected_unsplit - tab_style->GetTabOverlap() / 2,
-            tab_style->GetPinnedWidth(/*is_split=*/true));
-
-  EXPECT_GE(tab_style->GetPinnedWidth(/*is_split=*/false) -
-                2 * tab_style->GetBottomCornerRadius(),
-            gfx::kFaviconSize);
-}
-
-// With kBraveHorizontalTabsUpdate on, Brave uses its horizontal tab layout for
-// pinned width (see BraveTabStyle::GetPinnedWidth in tab_style.cc).
-TEST_F(BraveTabTest, PinnedTabWidthMatchesBraveLayoutWhenHorizontalUpdateOn) {
-  base::test::ScopedFeatureList feature_list;
-  feature_list.InitAndEnableFeature(tabs::kBraveHorizontalTabsUpdate);
-
+// Brave uses its horizontal tab layout for pinned width (see
+// BraveTabStyle::GetPinnedWidth in tab_style.cc).
+TEST_F(BraveTabTest, PinnedTabWidthMatchesBraveLayout) {
   const auto* tab_style = TabStyle::Get();
   const int expected =
       tabs::GetHorizontalTabHeight() + tabs::kHorizontalTabInset * 2;

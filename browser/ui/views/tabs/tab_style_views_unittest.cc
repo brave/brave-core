@@ -356,9 +356,6 @@ class BraveTabStyleSplitTabTest : public BraveTabStyleIsHoveringTest {
       }
     }
   }
-
-  // These tests check the layout of the updated horizontal tab style.
-  base::test::ScopedFeatureList feature_list_{tabs::kBraveHorizontalTabsUpdate};
 };
 
 // Verifies that pinned tabs in a horizontal split view tile are evenly inset in

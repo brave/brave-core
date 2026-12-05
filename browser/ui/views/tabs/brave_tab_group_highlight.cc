@@ -15,13 +15,7 @@
 BraveTabGroupHighlight::~BraveTabGroupHighlight() = default;
 
 SkPath BraveTabGroupHighlight::GetPath() const {
-  auto* vtc = VerticalTabController::From(
-      tab_group_views_->GetBrowserWindowInterface());
-  if ((!vtc || !vtc->ShouldShowBraveVerticalTabs()) &&
-      !tabs::HorizontalTabsUpdateEnabled()) {
-    return TabGroupHighlight::GetPath();
-  }
-
+  // Return an empty path to skip upstream tab group highlight rendering.
   return {};
 }
 

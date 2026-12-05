@@ -667,13 +667,6 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           FEATURE_VALUE_TYPE(tabs::kBraveSharedPinnedTabs),                   \
       },                                                                      \
       {                                                                       \
-          "brave-horizontal-tabs-update",                                     \
-          "Updated horizontal tabs design",                                   \
-          "Updates the look and feel or horizontal tabs",                     \
-          kOsWin | kOsMac | kOsLinux,                                         \
-          FEATURE_VALUE_TYPE(tabs::kBraveHorizontalTabsUpdate),               \
-      },                                                                      \
-      {                                                                       \
           "brave-vertical-tab-scroll-bar",                                    \
           "Show scroll bar on vertical tab strip",                            \
           "Shows scroll bar on vertical tab strip when it overflows",         \

@@ -26,7 +26,6 @@
 
 namespace {
 
-using tabs::HorizontalTabsUpdateEnabled;
 
 // Returns a value indicating if the browser frame view is "condensed", i.e.
 // that its frame border is somehow collapsed, as in fullscreen or when
@@ -169,10 +168,6 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
                                       float scale,
                                       const TabPathFlags& flags,
                                       bool inset_tab_accent_area) const {
-  if (!HorizontalTabsUpdateEnabled() && !ShouldShowVerticalTabs()) {
-    return HorizontalTabStyleViews::GetPath(path_type, scale, flags);
-  }
-
   const int stroke_thickness = GetStrokeThickness();
   gfx::RectF aligned_bounds =
       ScaleAndAlignBounds(tab()->bounds(), scale, stroke_thickness);
@@ -331,22 +326,11 @@ gfx::Insets BraveVerticalTabStyle::GetContentsInsets() const {
            gfx::Insets::TLBR(split_insets.top(), 0, split_insets.bottom(), 0);
   }
 
-  if (HorizontalTabsUpdateEnabled()) {
-    return insets;
-  }
-
-  auto result = HorizontalTabStyleViews::GetContentsInsets();
-  add_left_padding_for_accent_icon(result);
-  add_extra_left_padding(result);
-  return result;
+  return insets;
 }
 
 TabStyle::SeparatorBounds BraveVerticalTabStyle::GetSeparatorBounds(
     float scale) const {
-  if (!HorizontalTabsUpdateEnabled()) {
-    return HorizontalTabStyleViews::GetSeparatorBounds(scale);
-  }
-
   gfx::SizeF size(tab_style()->GetSeparatorSize());
   size.Scale(scale);
   const gfx::RectF aligned_bounds =
@@ -381,10 +365,6 @@ float BraveVerticalTabStyle::GetSeparatorOpacity(bool for_layout,
   const auto is_next_tab_tiled = IsSplitTab(next_tab);
   if (is_next_tab_tiled) {
     return 0;
-  }
-
-  if (!HorizontalTabsUpdateEnabled()) {
-    return HorizontalTabStyleViews::GetSeparatorOpacity(for_layout, leading);
   }
 
   if (leading) {
@@ -426,9 +406,6 @@ float BraveVerticalTabStyle::GetSeparatorOpacity(bool for_layout,
 }
 
 int BraveVerticalTabStyle::GetStrokeThickness() const {
-  if (!HorizontalTabsUpdateEnabled() && !ShouldShowVerticalTabs()) {
-    return HorizontalTabStyleViews::GetStrokeThickness();
-  }
   return 0;
 }
 
@@ -450,12 +427,6 @@ void BraveVerticalTabStyle::PaintTab(gfx::Canvas* canvas) const {
   }
 
   const bool should_paint_tab_accent = brave_tab->ShouldPaintTabAccent();
-  if (!HorizontalTabsUpdateEnabled() && !ShouldShowVerticalTabs() &&
-      !should_paint_tab_accent) {
-    // No additional painting is needed.
-    return;
-  }
-
   // Paint a stroke for pinned tabs.
   if (tab()->data().pinned) {
     const auto* widget = tab()->GetWidget();

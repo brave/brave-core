@@ -53,10 +53,6 @@ gfx::Insets BraveTabGroupUnderline::GetInsetsForUnderline(
     return {};
   }
 
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return TabGroupUnderline::GetInsetsForUnderline(sibling_view);
-  }
-
   // For horizontal tabs, the underline should be inset slightly within the
   // visual edges of the tab.
   int horizontal_inset =
@@ -91,10 +87,6 @@ gfx::Rect BraveTabGroupUnderline::CalculateTabGroupUnderlineBounds(
 }
 
 void BraveTabGroupUnderline::OnPaint(gfx::Canvas* canvas) {
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return TabGroupUnderline::OnPaint(canvas);
-  }
-
   SkColor color = tab_group_views_->GetGroupColor();
   if (!ShouldShowBraveVerticalTabs()) {
     color = SkColorSetA(color, 0.6 * 255);
@@ -116,9 +108,6 @@ bool BraveTabGroupUnderline::ShouldShowBraveVerticalTabs() const {
 
 // static
 int BraveTabGroupUnderline::GetStrokeInset() {
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return TabGroupUnderline::GetStrokeInset();
-  }
   return tabs::kHorizontalTabInset;
 }
 

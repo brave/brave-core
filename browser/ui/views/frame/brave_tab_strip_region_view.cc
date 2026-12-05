@@ -528,18 +528,16 @@ void BraveHorizontalTabStripRegionView::UpdateTabStripMargin() {
   // When we are in a fullscreen/condensed mode, we want the tabstrip to meet
   // the frame edge so that the leftmost tab can be selected at the edge of the
   // screen.
-  if (tabs::HorizontalTabsUpdateEnabled()) {
-    BrowserView* browser_view =
-        BrowserView::GetBrowserViewForBrowser(browser_window_interface);
-    BrowserFrameView* browser_frame_view =
-        browser_view ? browser_view->browser_widget()->GetFrameView() : nullptr;
-    bool is_frame_condensed =
-        browser_frame_view && browser_frame_view->IsFrameCondensed();
-    if (!is_frame_condensed && !vertical_tabs) {
-      margins.set_left(tabs::kHorizontalTabStripLeftMargin);
-    } else {
-      margins.set_left(0);
-    }
+  BrowserView* browser_view =
+      BrowserView::GetBrowserViewForBrowser(browser_window_interface);
+  BrowserFrameView* browser_frame_view =
+      browser_view ? browser_view->browser_widget()->GetFrameView() : nullptr;
+  bool is_frame_condensed =
+      browser_frame_view && browser_frame_view->IsFrameCondensed();
+  if (!is_frame_condensed && !vertical_tabs) {
+    margins.set_left(tabs::kHorizontalTabStripLeftMargin);
+  } else {
+    margins.set_left(0);
   }
 
   // Keep the invalidation inside the tab strip. This runs from Layout(), and an

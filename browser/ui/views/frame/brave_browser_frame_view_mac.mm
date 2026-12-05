@@ -114,26 +114,10 @@ void BraveBrowserFrameViewMac::OnPaint(gfx::Canvas* canvas) {
 }
 
 int BraveBrowserFrameViewMac::GetTopInset(bool restored) const {
-  constexpr int kMinimumTopInsetForTitleBar = 30;
-  if (VerticalTabController::From(GetBrowserView()->browser())
-          ->ShouldShowBraveVerticalTabs()) {
-    if (ShouldShowWindowTitleForVerticalTabs()) {
-      // Set minimum top inset to show caption buttons on frame.
-      return kMinimumTopInsetForTitleBar;
-    }
-
-    // Bypassing BrowserFrameViewMac's implementation so that we don't have any
-    // inset when hiding title bar.
-    return 0;
-  }
-
   if (ShouldShowWindowTitleForVerticalTabs()) {
-    // Upstream vertical tabs: only reserve the title bar area.
+    // Set minimum top inset to show caption buttons on frame.
+    constexpr int kMinimumTopInsetForTitleBar = 30;
     return kMinimumTopInsetForTitleBar;
-  }
-
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return BrowserFrameViewMac::GetTopInset(restored);
   }
 
   return 0;

@@ -361,10 +361,6 @@ std::optional<SkColor> BraveTab::GetGroupColor() const {
     return {};
   }
 
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return Tab::GetGroupColor();
-  }
-
   // Unlike upstream, tabs that are within a group are not given a border color.
   return {};
 }
@@ -658,13 +654,6 @@ void BraveTab::Layout(PassKey) {
 
 void BraveTab::CenterIconsInPinnedSplitTab() {
   if (!data().pinned || !split().has_value() || ShouldRenderAsNormalTab()) {
-    return;
-  }
-
-  auto* vtc =
-      VerticalTabController::From(controller()->GetBrowserWindowInterface());
-  if (!tabs::HorizontalTabsUpdateEnabled() &&
-      (!vtc || !vtc->ShouldShowBraveVerticalTabs())) {
     return;
   }
 
