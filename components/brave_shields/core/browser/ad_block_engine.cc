@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/check_is_test.h"
 #include "base/containers/to_vector.h"
 #include "base/json/json_reader.h"
 #include "base/logging.h"
@@ -113,6 +114,37 @@ std::optional<std::string> AdBlockEngine::GetCspDirectives(
   } else {
     return std::optional<std::string>(std::string(result));
   }
+}
+
+std::vector<adblock::ReplaceRule> AdBlockEngine::GetReplaceRules(
+    const GURL& url,
+    AdBlockRequestType request_type,
+    const url::Origin& first_party_origin,
+    const std::string& method) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // Only the rules added by tests are returned. To be replaced by a call to
+  // `ad_block_client_` once the Rust engine supports `$replace`.
+  std::vector<adblock::ReplaceRule> rules;
+  for (const auto& [url_substring, rule] : replace_rules_for_testing_) {
+    if (url.spec().find(url_substring) != std::string::npos) {
+      rules.push_back(rule);
+    }
+  }
+  return rules;
+}
+
+void AdBlockEngine::AddReplaceRuleForTesting(std::string url_substring,
+                                             adblock::ReplaceRule rule) {
+  CHECK_IS_TEST();
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  replace_rules_for_testing_.emplace_back(std::move(url_substring),
+                                          std::move(rule));
+}
+
+void AdBlockEngine::ClearReplaceRulesForTesting() {
+  CHECK_IS_TEST();
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  replace_rules_for_testing_.clear();
 }
 
 void AdBlockEngine::UseResources(
