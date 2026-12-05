@@ -147,7 +147,7 @@ suite('BraveSettingsToggleButtonPagesRender', () => {
   const pages = [
     'settings-brave-content-playlist',
     'settings-brave-content-speedreader',
-    'settings-brave-data-collection-subpage',
+    'settings-brave-data-collection-page',
     'settings-brave-default-extensions-page',
     'brave-extensions-v2-subpage',
     'settings-brave-leo-assistant-page',
