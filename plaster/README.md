@@ -34,7 +34,7 @@ writes every file's outcome to the report. `convert` writes the converted
 Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_before_line`, `rename_class`, `make_virtual`, `add_friend`,
 `add_to_protected`, `add_to_public`, `preempt_function_impl`,
-`set_feature_flag_default_state` and `add_include`. YAML substitutions run on each other's output, while
+`set_feature_flag_default_state`, `add_include` and `after_function_impl`. YAML substitutions run on each other's output, while
 `.star` scopes match pristine upstream, so substitutions on one class merge
 into one `cxx.type`, a class named by its renamed spelling is mapped back to
 its upstream name, and a class only renamed becomes `cxx.name`. A YAML
@@ -45,7 +45,8 @@ converting by hand.
 Indentation always comes from upstream: a prologue is aligned with the
 function body's first statement. Where a YAML plaster's fixed indentation
 misplaced code, the replay reports the patch as "whitespace only" rather
-than identical.
+than identical: the files the two patches produce differ in whitespace
+alone.
 
 ## Invariants are graph checks
 

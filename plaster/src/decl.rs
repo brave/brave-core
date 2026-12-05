@@ -83,6 +83,17 @@ pub enum Action {
     SetDefault(String),
     /// Includes each header where clang-format sorts it, in turn.
     AddIncludes(Vec<String>),
+    /// Inserts code ahead of a function's body wrapped by `Then`, so an early
+    /// return in it skips the `Then` code.
+    Before(String),
+    /// Wraps a function's body in a lambda and runs `code` after it, with
+    /// the body's value in `result_var` if given. `return_type` overrides
+    /// the lambda's, which is otherwise the function's.
+    Then {
+        code: String,
+        result_var: Option<String>,
+        return_type: Option<String>,
+    },
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
         pattern: Pattern,

@@ -73,21 +73,11 @@ pub struct Outcome {
     pub star: Option<String>,
 }
 
-/// Whether two patches make the same changes but for whitespace: their
-/// added and removed lines are equal once whitespace is removed.
+/// Whether two texts are the same but for whitespace.
 fn same_but_whitespace(a: &str, b: &str) -> bool {
-    let changes = |patch: &str| -> Vec<String> {
-        patch
-            .lines()
-            .filter(|l| {
-                (l.starts_with('+') || l.starts_with('-'))
-                    && !l.starts_with("+++")
-                    && !l.starts_with("---")
-            })
-            .map(|l| l.chars().filter(|c| !c.is_whitespace()).collect())
-            .collect()
-    };
-    changes(a) == changes(b)
+    a.chars()
+        .filter(|c| !c.is_whitespace())
+        .eq(b.chars().filter(|c| !c.is_whitespace()))
 }
 
 fn yaml_files(dir: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
@@ -136,7 +126,7 @@ fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path) -> Result<Outcom
         }
     };
     outcome.star = Some(star.clone());
-    let result = (|| -> Result<(String, String, bool)> {
+    let result = (|| -> Result<(String, String, bool, bool)> {
         let label = format!("{file}.star");
         let decls = crate::declare::evaluate(&label, star)?;
         let graph = Graph::build(vec![(file.clone(), label, decls)])?;
@@ -153,18 +143,25 @@ fn replay_one(rewrite: &Path, yaml: &Path, chromium_src: &Path) -> Result<Outcom
             .lines()
             .find(|l| l.starts_with("index "))
             .is_some_and(|l| l["index ".len()..].starts_with(&upstream.blob));
-        Ok((produced, committed, stale))
+        // Whether the two results differ only in whitespace, comparing the
+        // files the patches produce, as a line moved by indentation changes
+        // a patch's lines but not the code.
+        let whitespace = !stale
+            && produced != committed
+            && crate::patch::apply(&file, &upstream, &committed)
+                .is_ok_and(|theirs| same_but_whitespace(&edited, &theirs));
+        Ok((produced, committed, stale, whitespace))
     })();
     match result {
-        Ok((produced, committed, _)) if produced == committed => outcome.status = Status::Identical,
-        Ok((_, _, true)) => {
+        Ok((produced, committed, _, _)) if produced == committed => {
+            outcome.status = Status::Identical
+        }
+        Ok((_, _, true, _)) => {
             outcome.status = Status::Stale;
             outcome.detail = "the committed patch is against an older upstream".to_owned();
         }
-        Ok((produced, committed, false)) if same_but_whitespace(&produced, &committed) => {
-            outcome.status = Status::Whitespace;
-        }
-        Ok((produced, committed, false)) => {
+        Ok((_, _, false, true)) => outcome.status = Status::Whitespace,
+        Ok((produced, committed, false, false)) => {
             outcome.status = Status::Different;
             let changed = produced
                 .lines()

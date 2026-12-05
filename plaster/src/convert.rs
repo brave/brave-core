@@ -55,6 +55,11 @@ struct Function {
     name: String,
     comments: Vec<String>,
     prologues: Vec<Prologue>,
+    /// An `after_function_impl`: its code, result variable and return type.
+    then: Option<(String, Option<String>, Option<String>)>,
+    /// Prologues that came after the `after_function_impl`, so outside its
+    /// lambda.
+    before: Vec<Prologue>,
 }
 
 enum Item {
@@ -77,6 +82,21 @@ struct File {
 }
 
 impl File {
+    fn function(&mut self, name: &str) -> usize {
+        if let Some(index) = self.functions.iter().position(|f| f.name == name) {
+            return index;
+        }
+        self.functions.push(Function {
+            name: name.to_owned(),
+            comments: Vec::new(),
+            prologues: Vec::new(),
+            then: None,
+            before: Vec::new(),
+        });
+        self.items.push(Item::Function(self.functions.len() - 1));
+        self.functions.len() - 1
+    }
+
     fn upstream_name(&self, name: &str) -> String {
         self.renamed.get(name).cloned().unwrap_or_else(|| name.to_owned())
     }
@@ -424,6 +444,28 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 ),
             });
         }
+        "after_function_impl" => {
+            single("after_function_impl")?;
+            let name = string(body, "function_name")?;
+            let optional = |field: &str| {
+                body.get(field)
+                    .and_then(Value::as_str)
+                    .filter(|v| !v.is_empty())
+                    .map(str::to_owned)
+            };
+            let then = (
+                dedent(&string(body, "code")?),
+                optional("result_var"),
+                optional("lambda_return_type"),
+            );
+            let index = file.function(&name);
+            let function = &mut file.functions[index];
+            if function.then.is_some() {
+                bail!("{name} has several after_function_impl");
+            }
+            function.comments.push(description);
+            function.then = Some(then);
+        }
         "preempt_function_impl" => {
             single("preempt_function_impl")?;
             let name = string(body, "function_name")?;
@@ -441,20 +483,16 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 },
                 _ => bail!("preempt_function_impl needs one of `code` and `return_if`"),
             };
-            let index = match file.functions.iter().position(|f| f.name == name) {
-                Some(index) => index,
-                None => {
-                    file.functions.push(Function {
-                        name,
-                        comments: Vec::new(),
-                        prologues: Vec::new(),
-                    });
-                    file.items.push(Item::Function(file.functions.len() - 1));
-                    file.functions.len() - 1
-                }
-            };
-            file.functions[index].comments.push(description);
-            file.functions[index].prologues.push(prologue);
+            let index = file.function(&name);
+            let function = &mut file.functions[index];
+            function.comments.push(description);
+            // After an `after_function_impl`, YAML inserts it ahead of the
+            // lambda; before one, inside it.
+            if function.then.is_some() {
+                function.before.push(prologue);
+            } else {
+                function.prologues.push(prologue);
+            }
         }
         other => bail!("no vocabulary for `{other}` yet"),
     }
@@ -485,23 +523,42 @@ fn render(file: &File) -> Result<String> {
                 for c in &function.comments {
                     out.push_str(&comment(c, ""));
                 }
-                let action = match function.prologues.as_slice() {
-                    [Prologue::ReturnIf { condition, value }] => match value {
+                let mut actions = Vec::new();
+                match function.prologues.as_slice() {
+                    [] => {}
+                    [Prologue::ReturnIf { condition, value }] => actions.push(match value {
                         Some(value) => format!(
                             "return_if = {}, return_value = {}",
                             quote(condition),
                             quote(value)
                         ),
                         None => format!("return_if = {}", quote(condition)),
-                    },
+                    }),
                     // In YAML each runs on the previous one's output and goes
                     // to the top of the body, so the last comes first.
                     prologues => {
                         let code: Vec<String> = prologues.iter().rev().map(Prologue::code).collect();
-                        format!("prepend = {}", quote(&code.join("\n")))
+                        actions.push(format!("prepend = {}", quote(&code.join("\n"))));
                     }
-                };
-                out.push_str(&format!("cxx.function({}, {action})\n", quote(&function.name)));
+                }
+                if !function.before.is_empty() {
+                    let code: Vec<String> = function.before.iter().rev().map(Prologue::code).collect();
+                    actions.push(format!("before = {}", quote(&code.join("\n"))));
+                }
+                if let Some((code, result_var, return_type)) = &function.then {
+                    actions.push(format!("then = {}", quote(code)));
+                    if let Some(var) = result_var {
+                        actions.push(format!("result_var = {}", quote(var)));
+                    }
+                    if let Some(ty) = return_type {
+                        actions.push(format!("return_type = {}", quote(ty)));
+                    }
+                }
+                out.push_str(&format!(
+                    "cxx.function({}, {})\n",
+                    quote(&function.name),
+                    actions.join(", ")
+                ));
             }
             Item::Type(index) => {
                 let ty = &file.types[*index];

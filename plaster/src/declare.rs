@@ -171,13 +171,22 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// A function's definition, by its name as written there: `Foo` or
     /// `Class::Method`. `prepend` inserts code as its first statements;
     /// `return_if` (with an optional `return_value`) inserts an early return.
+    // One parameter per keyword argument the scope takes.
+    #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] return_if: Option<&str>,
         #[starlark(require = named)] return_value: Option<&str>,
+        #[starlark(require = named)] before: Option<&str>,
+        #[starlark(require = named)] then: Option<&str>,
+        #[starlark(require = named)] result_var: Option<&str>,
+        #[starlark(require = named)] return_type: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        if then.is_none() && (result_var.is_some() || return_type.is_some() || before.is_some()) {
+            bail!("cxx.function: `before`, `result_var` and `return_type` need `then`");
+        }
         let code = match (prepend, return_if, return_value) {
             (Some(_), Some(_), _) => bail!("cxx.function: give `prepend` or `return_if`, not both"),
             (Some(_), None, Some(_)) => bail!("cxx.function: `return_value` needs `return_if`"),
@@ -189,7 +198,20 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             (None, None, Some(_)) => bail!("cxx.function: `return_value` needs `return_if`"),
             (None, None, None) => None,
         };
-        let actions = code.map(Action::Prepend).into_iter().collect();
+        // In the order their insertions after the body's `{` come: `before`,
+        // then the wrapping lambda's head, then `prepend` inside it.
+        let mut actions = Vec::new();
+        if let Some(code) = before {
+            actions.push(Action::Before(code.to_owned()));
+        }
+        if let Some(code) = then {
+            actions.push(Action::Then {
+                code: code.to_owned(),
+                result_var: result_var.map(str::to_owned),
+                return_type: return_type.map(str::to_owned),
+            });
+        }
+        actions.extend(code.map(Action::Prepend));
         declare(eval, Kind::Function, name, actions, &[])
     }
 

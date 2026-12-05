@@ -1,0 +1,21 @@
+substitutions:
+  - description: Before the after_function_impl, so inside its lambda.
+    preempt_function_impl:
+      function_name: 'Foo::Inside'
+      return_if: 'skip_'
+  - description: Log after the body.
+    after_function_impl:
+      function_name: 'Foo::Inside'
+      code: 'Log();'
+  - description: Log after the body, keeping its value.
+    after_function_impl:
+      function_name: 'Foo::Outside'
+      result_var: result
+      code: |-
+        Log(result);
+        return result;
+  - description: After the after_function_impl, so ahead of its lambda.
+    preempt_function_impl:
+      function_name: 'Foo::Outside'
+      return_if: 'skip_'
+      return_value: 'false'

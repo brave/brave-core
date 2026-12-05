@@ -59,6 +59,16 @@ fn tokens_id(graph: &Graph, type_id: NodeId) -> String {
     format!("{}__name_tokens", rule_id(graph, type_id))
 }
 
+/// Binds a child matching `with` if there is one, and matches either way.
+fn optional_capture(with: Value, without: Value) -> Value {
+    json!({"any": [{"has": with}, {"not": {"has": without}}]})
+}
+
+/// Collapses runs of whitespace to single spaces, and trims.
+fn collapse(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// Every code token spelling `name`: types, namespaces, identifiers, and
 /// member initialisers naming a base.
 fn name_tokens(name: &str) -> Value {
@@ -136,15 +146,26 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 },
             }),
             Kind::Name => name_tokens(&node.name),
-            // The definition, named by its declarator as written there.
+            // The definition, named by its declarator as written there. The
+            // optional captures give the function's return type.
             Kind::Function => json!({
                 "kind": "function_definition",
-                "has": {
-                    "kind": "function_declarator",
-                    "stopBy": "end",
-                    "has": {"field": "declarator", "regex": exact(&node.name)},
-                },
-                "all": [{"has": {"field": "body", "pattern": "$BODY"}}],
+                "all": [
+                    {"has": {"field": "body", "pattern": "$BODY"}},
+                    {"has": {
+                        "kind": "function_declarator",
+                        "stopBy": "end",
+                        "all": [
+                            {"has": {"field": "declarator", "pattern": "$FUNCTION", "regex": exact(&node.name)}},
+                            optional_capture(json!({"kind": "trailing_return_type", "has": {"kind": "type_descriptor", "pattern": "$TRAILING_RETURN_TYPE"}}),
+                                json!({"kind": "trailing_return_type"})),
+                        ],
+                    }},
+                    optional_capture(json!({"field": "type", "pattern": "$RETURN_TYPE"}),
+                        json!({"field": "type", "pattern": "$_"})),
+                    optional_capture(json!({"kind": "type_qualifier", "pattern": "$LEADING_QUALIFIER"}),
+                        json!({"kind": "type_qualifier"})),
+                ],
             }),
             Kind::Regex | Kind::Feature | Kind::Includes => unreachable!("skipped above"),
         };
@@ -337,6 +358,65 @@ impl Resolver<'_> {
                         }
                         Err(error) => self.resolution.conflicts.push((id, format!("{error:#}"))),
                     }
+                }
+                (Kind::Function, Action::Then { code, result_var, return_type }) => {
+                    let Some(found) = self.single(id).cloned() else {
+                        continue;
+                    };
+                    let (Some(body), Some(function)) =
+                        (found.captures.get("BODY"), found.captures.get("FUNCTION"))
+                    else {
+                        continue;
+                    };
+                    // What the lambda returns: the trailing return type, or
+                    // the type (and a leading qualifier) up to the name.
+                    let span = |name: &str| {
+                        found
+                            .captures
+                            .get(name)
+                            .map(|r| collapse(&self.source[r.start..function.start]))
+                    };
+                    let return_type = return_type
+                        .clone()
+                        .or_else(|| {
+                            found
+                                .captures
+                                .get("TRAILING_RETURN_TYPE")
+                                .map(|r| collapse(&self.source[r.clone()]))
+                        })
+                        .or_else(|| span("LEADING_QUALIFIER"))
+                        .or_else(|| span("RETURN_TYPE"))
+                        .unwrap_or_else(|| "void".to_owned());
+                    let declaration = result_var
+                        .as_ref()
+                        .map(|var| format!("{return_type} {var} = "))
+                        .unwrap_or_default();
+                    let indent = format!("{}  ", line_indent(self.source, found.range.start));
+                    // The upstream body is wrapped as it is, not reindented:
+                    // the lambda opens after its `{`, and closes, followed by
+                    // the code, on the line of its `}`.
+                    let head = body.start + 1;
+                    self.edit(
+                        head..head,
+                        format!("\n{indent}{declaration}[&]() -> {return_type} {{"),
+                        Some(id),
+                        &node.origin,
+                    );
+                    let tail = self.line_start(body.end - 1);
+                    let text = format!("{indent}}}();\n{}\n", indent_lines(code, &indent));
+                    self.edit(tail..tail, text, Some(id), &node.origin);
+                }
+                (Kind::Function, Action::Before(code)) => {
+                    let Some(found) = self.single(id).cloned() else {
+                        continue;
+                    };
+                    let Some(body) = found.captures.get("BODY") else {
+                        continue;
+                    };
+                    // One level in from the definition, outside the lambda.
+                    let indent = format!("{}  ", line_indent(self.source, found.range.start));
+                    let at = body.start + 1;
+                    self.edit(at..at, format!("\n{}", indent_lines(code, &indent)), Some(id), &node.origin);
                 }
                 (Kind::Section, Action::Prepend(code)) => self.prepend_member(id, code),
                 (Kind::Section, Action::Append(blocks)) => self.append_member(id, blocks),

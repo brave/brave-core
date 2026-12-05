@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  * function_result_var_needs_then.cc.star:1, in <module>
+      cxx.function("Foo", result_var = "result")
+error: cxx.function: `before`, `result_var` and `return_type` need `then`
+ --> function_result_var_needs_then.cc.star:1:1
+  |
+1 | cxx.function("Foo", result_var = "result")
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+

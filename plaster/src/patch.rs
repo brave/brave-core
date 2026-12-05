@@ -97,3 +97,16 @@ pub fn diff(file: &str, original: &Upstream, edited: &str, attributes: &Path) ->
         ]);
     run(diff)
 }
+
+/// `original` with the patch `patch` for `file` applied.
+pub fn apply(file: &str, original: &Upstream, patch: &str) -> Result<String> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join(file);
+    std::fs::create_dir_all(path.parent().expect("file has a parent"))?;
+    std::fs::write(&path, &original.text)?;
+    std::fs::write(dir.path().join("change.patch"), patch)?;
+    let mut apply = git(dir.path());
+    apply.args(["apply", "--whitespace=nowarn", "change.patch"]);
+    run(apply)?;
+    Ok(std::fs::read_to_string(&path)?)
+}
