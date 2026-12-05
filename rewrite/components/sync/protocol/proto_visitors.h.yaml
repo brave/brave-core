@@ -19,14 +19,18 @@ substitutions:
         VISIT_PROTO_FIELDS(const sync_pb::SharingSpecificFields& proto) {
 
   - description: |-
-      Account for Brave's extra data type in the GetNumDataTypes static_assert.
-      Add one to the upstream count rather than matching its value, so the
+      Account for Brave's extra data types (AI_CHAT_CONVERSATION and
+      BRAVE_NEWS_SUBSCRIPTION) in the GetNumDataTypes static_assert. Add them
+      to the upstream count rather than matching its value, so the
       assert is undisturbed when upstream adds or removes data types.
     regex:
       re_pattern: 'static_assert\((\d+) == GetNumDataTypes\(\),'
-      replace: 'static_assert(\1 + 1 == GetNumDataTypes(),'
+      replace: 'static_assert(\1 + 2 == GetNumDataTypes(),'
 
-  - description: 'Visit the AI Chat conversation field in EntitySpecifics.'
+  - description: |-
+      Visit the AI Chat conversation and Brave News subscription fields in
+      EntitySpecifics.
     regex:
       re_pattern: '(\n[ \t]*)VISIT\(gemini_thread\);'
-      replace: '\1VISIT(gemini_thread);\1VISIT(ai_chat_conversation);'
+      replace: >-
+        \1VISIT(gemini_thread);\1VISIT(ai_chat_conversation);\1VISIT(brave_news_subscription);

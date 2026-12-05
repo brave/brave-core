@@ -381,6 +381,15 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
           "Show a Brave News entry in the sidebar that opens a side panel.",   \
           kOsDesktop,                                                          \
           FEATURE_VALUE_TYPE(brave_news::features::kBraveNewsSidebar),         \
+      },                                                                       \
+      {                                                                        \
+          "brave-sync-brave-news",                                             \
+          "Sync Brave News subscriptions",                                     \
+          "Sync the channels, publishers and feeds you follow in Brave News "  \
+          "with Brave Sync. Requires server support for the Brave News sync "  \
+          "type.",                                                             \
+          kOsDesktop | kOsAndroid,                                             \
+          FEATURE_VALUE_TYPE(brave_news::features::kBraveSyncBraveNews),       \
       })
 #else
 #define BRAVE_NEWS_FEATURE_ENTRIES

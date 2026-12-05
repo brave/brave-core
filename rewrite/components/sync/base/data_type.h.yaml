@@ -5,19 +5,22 @@
 
 substitutions:
   - description: |-
-      Append AI_CHAT_CONVERSATION as the last user DataType and make it the new
-      LAST_USER_DATA_TYPE. Anchored on LAST_USER_DATA_TYPE value-agnostically so
+      Append AI_CHAT_CONVERSATION and BRAVE_NEWS_SUBSCRIPTION as the last user
+      DataTypes and make the latter the new LAST_USER_DATA_TYPE. Anchored on LAST_USER_DATA_TYPE value-agnostically so
       it does not depend on which type is currently last.
     regex:
       re_pattern: '(\n[ \t]*)LAST_USER_DATA_TYPE = \w+,'
-      replace:
-        '\1AI_CHAT_CONVERSATION,\1LAST_USER_DATA_TYPE = AI_CHAT_CONVERSATION,'
+      replace: >-
+        \1AI_CHAT_CONVERSATION,\1BRAVE_NEWS_SUBSCRIPTION,\1LAST_USER_DATA_TYPE =
+        BRAVE_NEWS_SUBSCRIPTION,
 
   - description: |-
-      Append the AI Chat histogram value and make it the new kMaxValue. Anchored
-      on kMaxValue value-agnostically. Also, grab the numeric value of the
-      enrtry prior to kMaxValue and assign that value + 1 to AI Chat entry.
+      Append the AI Chat and Brave News histogram values and make the latter
+      the new kMaxValue. Anchored on kMaxValue value-agnostically. Also, grab
+      the numeric value of the entry prior to kMaxValue and number the Brave
+      entries after it.
     regex:
       re_pattern: '(=\s+([0-9]+),)(\n[ \t]*)kMaxValue = \w+,'
-      replace:
-        '\1\3kAIChatConversation = \2 + 1,\3kMaxValue = kAIChatConversation,'
+      replace: >-
+        \1\3kAIChatConversation = \2 + 1,\3kBraveNewsSubscription = \2 +
+        2,\3kMaxValue = kBraveNewsSubscription,

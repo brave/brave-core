@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sync/sync_service_factory_unittest.cc b/chrome/browser/sync/sync_service_factory_unittest.cc
-index ffda7e08e9b9f52ebc3e479f405d4ef27328a5b4..c512b32d4af31cffc7c6674b8eee5660b9456672 100644
+index ffda7e08e9b9f52ebc3e479f405d4ef27328a5b4..9d66fa133a53a400bc77402c3203dd3c6f10a95c 100644
 --- a/chrome/browser/sync/sync_service_factory_unittest.cc
 +++ b/chrome/browser/sync/sync_service_factory_unittest.cc
 @@ -118,7 +118,7 @@ class SyncServiceFactoryTest : public testing::Test {
@@ -7,7 +7,7 @@ index ffda7e08e9b9f52ebc3e479f405d4ef27328a5b4..c512b32d4af31cffc7c6674b8eee5660
    // Returns the collection of default datatypes.
    syncer::DataTypeSet DefaultDatatypes() {
 -    static_assert(64 == syncer::GetNumDataTypes(),
-+    static_assert(64 + 1 == syncer::GetNumDataTypes(),
++    static_assert(64 + 2 == syncer::GetNumDataTypes(),
                    "When adding a new type, you probably want to add it here as "
                    "well (assuming it is already enabled). Check similar "
                    "function in "

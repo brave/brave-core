@@ -1,30 +1,34 @@
 diff --git a/components/sync/service/sync_prefs.cc b/components/sync/service/sync_prefs.cc
-index 962e0f9ef4684ffbed3d58c8c1e22caf4764d004..c7e8566db1fadda7ae8f41faa0a9307cb03f1637 100644
+index 962e0f9ef4684ffbed3d58c8c1e22caf4764d004..428a568c6011ec01c49ba59e5dc05d29283a4136 100644
 --- a/components/sync/service/sync_prefs.cc
 +++ b/components/sync/service/sync_prefs.cc
-@@ -672,6 +672,8 @@ const char* SyncPrefs::GetPrefNameForType(UserSelectableType type) {
+@@ -672,6 +672,10 @@ const char* SyncPrefs::GetPrefNameForType(UserSelectableType type) {
        return prefs::internal::kSyncProductComparison;
      case UserSelectableType::kCookies:
        return prefs::internal::kSyncCookies;
 +    case UserSelectableType::kAIChat:
 +      return prefs::internal::kSyncAIChat;
++    case UserSelectableType::kBraveNews:
++      return prefs::internal::kSyncBraveNews;
    }
    NOTREACHED();
  }
-@@ -740,6 +742,8 @@ bool SyncPrefs::IsTypeSupportedInTransportMode(UserSelectableType type) {
+@@ -740,6 +744,9 @@ bool SyncPrefs::IsTypeSupportedInTransportMode(UserSelectableType type) {
        // ChromeOS-only type.
        return false;
  #endif
 +    case UserSelectableType::kAIChat:
++    case UserSelectableType::kBraveNews:
 +      return true;
    }
    NOTREACHED();
  }
-@@ -1062,6 +1066,8 @@ bool SyncPrefs::IsTypeSelectedByDefaultInTransportMode(
+@@ -1062,6 +1069,9 @@ bool SyncPrefs::IsTypeSelectedByDefaultInTransportMode(
      case UserSelectableType::kExtensions:
        return IsExtensionsSelectedByDefaultInTransportMode(*pref_service_,
                                                            gaia_id);
 +    case UserSelectableType::kAIChat:
++    case UserSelectableType::kBraveNews:
 +      return true;
    }
    NOTREACHED();

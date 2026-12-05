@@ -22,6 +22,8 @@ BASE_DECLARE_FEATURE(kBraveNewsFeedUpdate);
 
 // When enabled, first-run users are automatically opted into Brave News.
 BASE_DECLARE_FEATURE(kBraveNewsNewUserOptIn);
+
+BASE_DECLARE_FEATURE(kBraveSyncBraveNews);
 // The minimum number of cards (following the hero) in a block.
 extern const base::FeatureParam<int> kBraveNewsMinBlockCards;
 
