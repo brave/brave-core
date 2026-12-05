@@ -129,6 +129,13 @@ implements DefaultBraveShieldsBrowserProxy {
     chrome.send('setAllowElementBlockerInPrivateModeEnabled', [value])
   }
 
+  static setInstance(obj: DefaultBraveShieldsBrowserProxy) {
+
+    instance = obj
+
+  }
+
+
   static getInstance(): DefaultBraveShieldsBrowserProxy {
     return instance || (instance = new DefaultBraveShieldsBrowserProxyImpl())
   }

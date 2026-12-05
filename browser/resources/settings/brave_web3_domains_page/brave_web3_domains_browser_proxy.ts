@@ -23,6 +23,13 @@ export class BraveWeb3DomainsBrowserProxyImpl
     return sendWithPromise<DropdownMenuOptionList>('getEnsOffchainResolveMethodList')
   }
 
+  static setInstance(obj: BraveWeb3DomainsBrowserProxy) {
+
+    instance = obj
+
+  }
+
+
   static getInstance(): BraveWeb3DomainsBrowserProxy {
     return instance || (instance = new BraveWeb3DomainsBrowserProxyImpl())
   }
