@@ -1,0 +1,96 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+   This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file,
+   You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #include=settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+h1
+{
+  font-weight: 600;
+  margin-top: 0;
+}
+
+.device-list
+{
+  border-collapse: collapse;
+  font-family: Poppins, sans-serif;
+  font-weight: 500;
+  margin: 24px 0;
+  min-width: 100%;
+  text-align: left;  /* csschecker-disable-line left-right */
+}
+
+thead
+{
+  border-bottom: 1px solid rgb(228, 232, 236);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+tbody
+{
+  font-size: 14px;
+}
+
+th,
+ td
+{
+  padding: 12px 0;
+}
+
+th:first-child,
+td:first-child
+{
+  padding-inline-start: 12px;
+}
+
+th:last-child,
+td:last-child
+{
+  padding-inline-end: 12px;
+}
+
+
+.device-name
+{
+  display: block;
+  max-width: 30ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-actions
+{
+  column-gap: 8px;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto;
+  justify-content: end;
+}
+
+.delete-button
+{
+  height: 24px;
+  margin: 0;
+  width: 24px;
+}
+
+section
+{
+  margin-top: 20px;
+}
+
+.chain-actions
+{
+  column-gap: 8px;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto;
+  justify-content: start;
+}
