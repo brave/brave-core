@@ -3,44 +3,37 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js';
-import {ChooserType, ContentSettingsTypes} from '../site_settings/constants.js';
+import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js';
+import {ContentSettingsTypes} from '../site_settings/constants.js';
 
-import {getTemplate} from './site_settings_solana.html.js';
+import {getHtml} from './site_settings_solana.html.js';
 
-const SiteSettingsSolanaPageBase = SettingsViewMixin(PolymerElement);
+const SiteSettingsSolanaElementBase = SettingsViewMixinLit(CrLitElement);
 
-export class SiteSettingsSolanaPage extends SiteSettingsSolanaPageBase {
+export class SiteSettingsSolanaElement extends SiteSettingsSolanaElementBase {
   static get is() {
-    return 'site-settings-solana-page';
+    return 'site-settings-solana';
   }
 
-  static get template() {
-    return getTemplate();
+  override render() {
+    return getHtml.bind(this)();
   }
 
-  static get properties() {
-    return {
-      // Expose ContentSettingsTypes enum to the HTML template.
-      contentSettingsTypesEnum_: {
-        type: Object,
-        value: ContentSettingsTypes,
-      },
-    };
-  }
+  // Expose ContentSettingsTypes enum to the HTML template.
+  protected readonly contentSettingsTypesEnum_ = ContentSettingsTypes;
 
   // SettingsViewMixin implementation.
   override focusBackButton() {
-    this.shadowRoot!.querySelector('settings-subpage')!.focusBackButton();
+    this.shadowRoot.querySelector('settings-subpage')!.focusBackButton();
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'site-settings-solana-page': SiteSettingsSolanaPage;
+    'site-settings-solana': SiteSettingsSolanaElement;
   }
 }
 
-customElements.define(SiteSettingsSolanaPage.is, SiteSettingsSolanaPage);
+customElements.define(SiteSettingsSolanaElement.is, SiteSettingsSolanaElement);
