@@ -295,12 +295,13 @@ extension BrowserViewController {
       }
     }
     if BraveCore.FeatureList.kBraveShredFeature.enabled {
-      let isShredAvailable = tabManager.selectedTab?.lastCommittedURL?.isShredAvailable ?? false
+      let isShredAvailable =
+        tabManager.selectedTab?.shredSiteURL?.isShredAvailable ?? false
       actions.append(
         .init(id: .shredData, attributes: isShredAvailable ? [] : [.disabled]) {
           @MainActor [unowned self] _ in
           self.dismiss(animated: true) {
-            guard let tab = self.tabManager.selectedTab, let url = tab.lastCommittedURL else {
+            guard let tab = self.tabManager.selectedTab, let url = tab.shredSiteURL else {
               return
             }
             let alert = UIAlertController.shredDataAlert(url: url) { _ in

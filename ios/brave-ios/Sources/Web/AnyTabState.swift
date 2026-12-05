@@ -78,6 +78,7 @@ public class AnyTabState: TabState {
   public var visibleURL: URL? { tab.visibleURL }
   public var lastCommittedURL: URL? { tab.lastCommittedURL }
   public var previousCommittedURL: URL? { tab.previousCommittedURL }
+  public var restoreURL: URL? { tab.restoreURL }
   public var contentsMimeType: String? { tab.contentsMimeType }
   public var title: String? { tab.title }
   public var isLoading: Bool { tab.isLoading }

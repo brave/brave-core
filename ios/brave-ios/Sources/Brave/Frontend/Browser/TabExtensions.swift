@@ -13,6 +13,11 @@ import UIKit
 import Web
 
 extension TabState {
+  /// Falls back to the restore URL for tabs that haven't committed yet, never to a pending navigation.
+  var shredSiteURL: URL? {
+    lastCommittedURL ?? restoreURL
+  }
+
   var displayTitle: String {
     if let url = self.visibleURL, url.isNewTabURL {
       return Strings.Hotkey.newTabTitle
