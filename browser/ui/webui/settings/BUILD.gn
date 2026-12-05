@@ -87,6 +87,7 @@ source_set("browser_tests") {
       "brave_settings_leo_mocha_browsertest.cc",
       "brave_settings_overrides_browsertest.cc",
       "brave_settings_search_mocha_browsertest.cc",
+      "brave_settings_shields_mocha_browsertest.cc",
       "brave_settings_sync_mocha_browsertest.cc",
       "brave_settings_toggle_browsertest.cc",
       "settings_secure_dns_handler_browsertest.cc",

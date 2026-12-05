@@ -33,11 +33,11 @@ brave_settings_preprocessor_defines = [
   "enable_email_aliases=$enable_email_aliases",
 ]
 
-brave_settings_web_component_files = [
-  "default_brave_shields_page/shields_page_index.ts",
-]
+brave_settings_web_component_files = []
 
 brave_settings_ts_files = [
+  "default_brave_shields_page/shields_page_index.html.ts",
+  "default_brave_shields_page/shields_page_index.ts",
   "default_brave_shields_page/default_brave_shields_page.html.ts",
   "default_brave_shields_page/default_brave_shields_page.ts",
   "default_brave_shields_page/brave_adblock_subpage.html.ts",
@@ -170,6 +170,7 @@ brave_settings_ts_files = [
 ]
 
 brave_settings_local_css_files = [
+  "default_brave_shields_page/shields_page_index.css",
   "default_brave_shields_page/default_brave_shields_page.css",
   "default_brave_shields_page/brave_adblock_subpage.css",
   "default_brave_shields_page/components/brave_adblock_scriptlet_editor.css",
