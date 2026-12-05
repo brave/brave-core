@@ -1423,6 +1423,21 @@
   <message name="IDS_SETTINGS_TOR_USE_BRIDGES_DESC" desc="">
     Bridges help you access the Tor Network in places where Tor is blocked. Depending on where you're located, one bridge may work better than others.
   </message>
+  <message name="IDS_SETTINGS_TOR_USE_CUSTOM_PROXY_TITLE" desc="Label of the settings toggle that makes Private Windows with Tor connect through a Tor proxy the person runs themselves, instead of the Tor service built into Brave.">
+    Use your own Tor proxy
+  </message>
+  <message name="IDS_SETTINGS_TOR_USE_CUSTOM_PROXY_DESC" desc="Description under the settings toggle that makes Private Windows with Tor connect through a Tor proxy the person runs themselves.">
+    Private Windows with Tor connect through a Tor SOCKS5 proxy on your local network. Brave's built-in Tor isn't used. Changing this closes open Tor windows.
+  </message>
+  <message name="IDS_SETTINGS_TOR_CUSTOM_PROXY_LABEL" desc="Label of the text field where the person types the IP address of their own Tor proxy.">
+    Tor proxy IP address
+  </message>
+  <message name="IDS_SETTINGS_TOR_CUSTOM_PROXY_PORT_LABEL" desc="Label of the number field, next to the Tor proxy IP address, where the person types the proxy's port number.">
+    Port
+  </message>
+  <message name="IDS_SETTINGS_TOR_INVALID_CUSTOM_PROXY_ERROR" desc="Error shown under the Tor proxy IP address and port fields when the typed proxy can't be used.">
+    Tor can't use this proxy. Enter an IP address on your local network, such as 192.168.1.2, and its port.
+  </message>
   <message name="IDS_SETTINGS_TOR_CONNECTION_SETTINGS_TITLE" desc="">
     Tor connection settings
   </message>

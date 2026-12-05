@@ -5,6 +5,7 @@
 
 #include "brave/browser/ui/webui/settings/brave_tor_handler.h"
 
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -21,6 +22,7 @@
 #include "base/json/json_writer.h"
 #include "base/memory/ref_counted_memory.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/values.h"
 #include "brave/browser/tor/tor_profile_service_factory.h"
 #include "brave/components/tor/pref_names.h"
@@ -54,6 +56,10 @@ constexpr char kTorBridgesCheckUrl[] =
 constexpr char kMoatVersion[] = "0.1.0";
 
 constexpr char kMoatShimToken[] = "LVOippNS8UiKLH6kXf1D8pI1clLc";
+
+// Keys of the custom proxy object, see brave_tor_browser_proxy.ts.
+constexpr char kCustomProxyAddressKey[] = "address";
+constexpr char kCustomProxyPortKey[] = "port";
 
 constexpr net::NetworkTrafficAnnotationTag kTorBridgesMoatAnnotation =
     net::DefineNetworkTrafficAnnotation("brave_tor_bridges", R"(
@@ -316,6 +322,14 @@ void BraveTorHandler::RegisterMessages() {
       base::BindRepeating(&BraveTorHandler::ResolveBridgesCaptcha,
                           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "brave_tor.getCustomProxy",
+      base::BindRepeating(&BraveTorHandler::GetCustomProxy,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "brave_tor.setCustomProxy",
+      base::BindRepeating(&BraveTorHandler::SetCustomProxy,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "brave_tor.setTorEnabled",
       base::BindRepeating(&BraveTorHandler::SetTorEnabled,
                           base::Unretained(this)));
@@ -408,6 +422,48 @@ void BraveTorHandler::SendResultToJavascript(bool reset_request,
   if (reset_request) {
     request_.reset();
   }
+}
+
+void BraveTorHandler::GetCustomProxy(const base::ListValue& args) {
+  CHECK_EQ(1u, args.size());
+  AllowJavascript();
+  base::DictValue proxy;
+  proxy.Set(kCustomProxyAddressKey,
+            TorProfileServiceFactory::GetTorCustomProxyAddress());
+  proxy.Set(kCustomProxyPortKey,
+            TorProfileServiceFactory::GetTorCustomProxyPort());
+  ResolveJavascriptCallback(args[0], base::Value(std::move(proxy)));
+}
+
+// Called from brave://settings/privacy with `{address, port}`, or an empty
+// address to go back to the bundled Tor. Rejects, storing nothing, a proxy
+// tor::ParseCustomProxy() refuses.
+void BraveTorHandler::SetCustomProxy(const base::ListValue& args) {
+  CHECK_EQ(2u, args.size());
+  AllowJavascript();
+
+  const base::DictValue* proxy = args[1].GetIfDict();
+  const std::string* address =
+      proxy ? proxy->FindString(kCustomProxyAddressKey) : nullptr;
+  const std::optional<int> port =
+      proxy ? proxy->FindInt(kCustomProxyPortKey) : std::nullopt;
+  if (!address || !port) {
+    RejectJavascriptCallback(args[0], base::Value());
+    return;
+  }
+  if (address->empty()) {
+    TorProfileServiceFactory::SetTorCustomProxy({}, 0);
+    ResolveJavascriptCallback(args[0], base::Value());
+    return;
+  }
+  if (!base::IsValueInRangeForNumericType<uint16_t>(*port) ||
+      !tor::ParseCustomProxy(*address, base::checked_cast<uint16_t>(*port))) {
+    RejectJavascriptCallback(args[0], base::Value());
+    return;
+  }
+  TorProfileServiceFactory::SetTorCustomProxy(
+      *address, base::checked_cast<uint16_t>(*port));
+  ResolveJavascriptCallback(args[0], base::Value());
 }
 
 void BraveTorHandler::SetTorEnabled(const base::ListValue& args) {
