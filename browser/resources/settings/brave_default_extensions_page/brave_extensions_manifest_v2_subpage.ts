@@ -6,51 +6,49 @@
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import 'chrome://resources/cr_elements/icons.html.js'
 
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import {BaseMixin} from '../base_mixin.js'
 import {loadTimeData} from '../i18n_setup.js'
 
 import {BraveDefaultExtensionsBrowserProxyImpl, ExtensionV2} from './brave_default_extensions_browser_proxy.js'
-import {getTemplate} from './brave_extensions_manifest_v2_subpage.html.js'
+import {getCss} from './brave_extensions_manifest_v2_subpage.css.js'
+import {getHtml} from './brave_extensions_manifest_v2_subpage.html.js'
 
-const BraveExtensionsV2SubpageBase =
-  WebUiListenerMixin(I18nMixin(BaseMixin(PolymerElement)))
+const BraveExtensionsManifestV2SubpageElementBase =
+  WebUiListenerMixinLit(I18nMixinLit(CrLitElement))
 
-class BraveExtensionsV2Subpage extends BraveExtensionsV2SubpageBase {
+export class BraveExtensionsManifestV2SubpageElement extends BraveExtensionsManifestV2SubpageElementBase {
   static get is() {
-    return 'brave-extensions-v2-subpage'
+    return 'brave-extensions-manifest-v2-subpage'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      braveV2Extensions_: {
-        type: Array,
-        value: []
-      },
-      showErrorToast_: {
-        type: Boolean,
-        value: false,
-      },
-      toastMessage_: String,
-      installInProgress_: Boolean,
+      braveV2Extensions_: {type: Array},
+      showErrorToast_: {type: Boolean},
+      toastMessage_: {type: String},
+      installInProgress_: {type: Boolean},
     }
   }
 
   browserProxy_ = BraveDefaultExtensionsBrowserProxyImpl.getInstance()
-  declare braveV2Extensions_: Array<ExtensionV2>
-  declare showErrorToast_: boolean
-  declare toastMessage_: string
-  declare installInProgress_: boolean
+  protected accessor braveV2Extensions_: ExtensionV2[] = []
+  protected accessor showErrorToast_: boolean = false
+  protected accessor toastMessage_: string = ''
+  protected accessor installInProgress_: boolean = false
 
-  override ready() {
-    super.ready()
+  override connectedCallback() {
+    super.connectedCallback()
 
     if (!loadTimeData.getBoolean('extensionsManifestV2Feature')) {
       return;
@@ -67,8 +65,9 @@ class BraveExtensionsV2Subpage extends BraveExtensionsV2SubpageBase {
   }
 
   getExtensions_() {
-    this.browserProxy_.getExtensionsManifestV2().then((extensions) => {
+    return this.browserProxy_.getExtensionsManifestV2().then((extensions) => {
       this.braveV2Extensions_ = extensions
+      return extensions
     })
   }
 
@@ -76,7 +75,7 @@ class BraveExtensionsV2Subpage extends BraveExtensionsV2SubpageBase {
     this.getExtensions_()
   }
 
-  onExtensionV2EnabledChange_(e: Event) {
+  protected onExtensionV2EnabledSettingsBooleanControlChange_(e: Event) {
     e.stopPropagation()
 
     const target = e.target as HTMLInputElement
@@ -91,22 +90,40 @@ class BraveExtensionsV2Subpage extends BraveExtensionsV2SubpageBase {
       })
       .finally(() => {
         this.installInProgress_ = false
-        this.getExtensions_()
+        // A failed or cancelled install leaves the list's state unchanged,
+        // which Lit sees as no change to `.checked`, so sync the toggle by
+        // hand.
+        this.getExtensions_().then((extensions) => {
+          target.checked =
+              !!extensions.find((ext) => ext.id === target.id)?.enabled
+        })
       })
   }
 
-  removeExtension_(e: Event) {
+  protected onRemoveExtensionClick_(e: Event) {
     e.stopPropagation()
     this.browserProxy_.removeExtensionManifestV2((e.target as HTMLElement).id)
   }
 
-  showRemoveButton_(ext: ExtensionV2): boolean {
+  protected showRemoveButton_(ext: ExtensionV2): boolean {
     return ext.installed && !ext.enabled
   }
 
-  closeToast_() {
+  protected onCloseToastClick_() {
+    this.closeToast_()
+  }
+
+  private closeToast_() {
     this.showErrorToast_ = false
   }
 }
 
-customElements.define(BraveExtensionsV2Subpage.is, BraveExtensionsV2Subpage)
+declare global {
+  interface HTMLElementTagNameMap {
+    'brave-extensions-manifest-v2-subpage': BraveExtensionsManifestV2SubpageElement
+  }
+}
+
+customElements.define(
+  BraveExtensionsManifestV2SubpageElement.is,
+  BraveExtensionsManifestV2SubpageElement)
