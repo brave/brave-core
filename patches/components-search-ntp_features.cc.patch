@@ -1,5 +1,5 @@
 diff --git a/components/search/ntp_features.cc b/components/search/ntp_features.cc
-index 480fc3c08201c2f28c5f435f2ff8e6c26e6fc69e..2ad3016c6afde8a733da18fee5f286c48ff24389 100644
+index b128e35454de12866bf206d05cccbda8856cfdc3..e0d99919d2c95c307274baeb40ea5636fcd2ac83 100644
 --- a/components/search/ntp_features.cc
 +++ b/components/search/ntp_features.cc
 @@ -23,17 +23,13 @@ BASE_FEATURE(kCustomizeChromeRefresh, base::FEATURE_DISABLED_BY_DEFAULT);

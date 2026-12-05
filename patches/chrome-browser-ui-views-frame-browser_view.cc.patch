@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..d2069cea4401ba12eaa5484b9dbc9e7f4c860634 100644
+index f14dafeaa39d144d3ae264e4f3cbea20183d98bc..5ab05f9835f86665649591574b89da31dba363a3 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -726,15 +726,15 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+@@ -729,15 +729,15 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
    top_container_insertion_index_ = GetIndexOf(top_container_.get());
  
    toolbar_ = top_container_->AddChildView(
@@ -21,7 +21,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..d2069cea4401ba12eaa5484b9dbc9e7f
    multi_contents_view_ = AddChildView(std::move(multi_contents_view));
  
    set_contents_view(multi_contents_view_);
-@@ -742,7 +742,7 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+@@ -745,7 +745,7 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
    // InfoBarContainer needs to be added as a child here for drop-shadow, but
    // needs to come after toolbar in focus order (see EnsureFocusOrder()).
    infobar_container_ =
@@ -30,7 +30,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..d2069cea4401ba12eaa5484b9dbc9e7f
  
    // This frames some/all of the top container plus infobars, contents, and
    // contents-height side panel when the toolbar-height side panel is visible.
-@@ -1842,6 +1842,16 @@ void BrowserView::OnActiveTabChanged(content::WebContents* old_contents,
+@@ -1887,6 +1887,16 @@ void BrowserView::OnActiveTabChanged(content::WebContents* old_contents,
  #else
    will_restore_focus &= GetWidget()->IsActive();
  #endif
@@ -47,7 +47,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..d2069cea4401ba12eaa5484b9dbc9e7f
    // Update various elements that are interested in knowing the current
    // WebContents.
  
-@@ -5263,7 +5273,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
+@@ -5369,7 +5379,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
    }
  
    if (!bookmark_bar_view_) {

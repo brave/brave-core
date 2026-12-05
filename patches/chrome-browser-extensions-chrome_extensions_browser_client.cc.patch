@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/chrome_extensions_browser_client.cc b/chrome/browser/extensions/chrome_extensions_browser_client.cc
-index 74f77e42d3b6d8b742b05d0daff6a55ce7e366b0..bed474d35389e8024a620b2b586f5141cd80875a 100644
+index a430b9dfc76072c8b71fc7bebcb5c8df087e3479..711867851484ea1e718d2422a6bca160f1cdb71e 100644
 --- a/chrome/browser/extensions/chrome_extensions_browser_client.cc
 +++ b/chrome/browser/extensions/chrome_extensions_browser_client.cc
 @@ -292,7 +292,7 @@ bool RegisterTransformers() {

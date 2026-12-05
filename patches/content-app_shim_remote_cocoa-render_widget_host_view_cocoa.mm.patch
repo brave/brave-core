@@ -1,8 +1,8 @@
 diff --git a/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm b/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
-index 593a58f174e8a8fdefbb7b13d8aee7ba6f81375d..9e393e126766a35962362600ed0a83d9610d23cc 100644
+index 2e169dcd17c1beac8189dc16a5dd0999e4c4255f..f38a27e40eed9a207bc658ab2a19ee2762a98463 100644
 --- a/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
 +++ b/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
-@@ -2577,6 +2577,7 @@ static NSWindow* __weak _deferredResignKeyWindow;
+@@ -2600,6 +2600,7 @@ static NSWindow* __weak _deferredResignKeyWindow;
  }
  
  - (id)accessibilityParent {

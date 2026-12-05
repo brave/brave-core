@@ -1,8 +1,8 @@
 diff --git a/components/feature_engagement/public/feature_list.h b/components/feature_engagement/public/feature_list.h
-index ef9604cba813678b7fc8aba73d7476c4ffae31ca..d87d74a0dd5bea6c8bc0f6ee854e51262f588fef 100644
+index 2237987223a4e2f643b93ea38e7d5bbae42f033e..01a410f1c2dbb5e655e07f9dd5c1881d784319e8 100644
 --- a/components/feature_engagement/public/feature_list.h
 +++ b/components/feature_engagement/public/feature_list.h
-@@ -681,12 +681,15 @@ DEFINE_VARIATION_PARAM(kIPHExtensionsPinnedByDefaultFeature,
+@@ -685,12 +685,15 @@ DEFINE_VARIATION_PARAM(kIPHExtensionsPinnedByDefaultFeature,
                         "IPH_ExtensionsPinnedByDefault");
  #endif
  

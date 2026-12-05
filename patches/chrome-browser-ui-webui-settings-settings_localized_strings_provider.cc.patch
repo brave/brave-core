@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad37a579be2 100644
+index 11e396f7414ba13cf9fc2c30429fcec937288952..1f1c5999fa1e0b30ca07a0fdc8c8bfe713fd59ec 100644
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -650,8 +650,8 @@ void AddAppearanceStrings(content::WebUIDataSource* html_source,
+@@ -648,8 +648,8 @@ void AddAppearanceStrings(content::WebUIDataSource* html_source,
        {"minimumFont", IDS_SETTINGS_MINIMUM_FONT_SIZE_LABEL},
        {"tiny", IDS_SETTINGS_TINY_FONT_SIZE},
        {"huge", IDS_SETTINGS_HUGE_FONT_SIZE},
@@ -13,7 +13,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
        {"uiFeatureAlignSide", IDS_SETTINGS_UI_FEATURE_ALIGN_SIDE},
        {"uiFeatureAlignTop", IDS_SETTINGS_UI_FEATURE_ALIGN_TOP},
        {"resetToDefault", IDS_SETTINGS_RESET_TO_DEFAULT},
-@@ -2302,9 +2302,9 @@ void AddPersonalizationOptionsStrings(content::WebUIDataSource* html_source) {
+@@ -2294,9 +2294,9 @@ void AddPersonalizationOptionsStrings(content::WebUIDataSource* html_source) {
        {"signinAllowedTitle", IDS_SETTINGS_SIGNIN_ALLOWED},
        {"signinAllowedDescription", IDS_SETTINGS_SIGNIN_ALLOWED_DESC_2},
  #endif
@@ -25,7 +25,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
        {"spellingDescription", IDS_SETTINGS_SPELLING_PREF_DESC},
        {"searchSuggestPref", IDS_SETTINGS_SUGGEST_PREF},
        {"searchSuggestPrefDesc", IDS_SETTINGS_SUGGEST_PREF_DESC},
-@@ -2367,7 +2367,7 @@ void AddBrowserSyncPageStrings(content::WebUIDataSource* html_source) {
+@@ -2359,7 +2359,7 @@ void AddBrowserSyncPageStrings(content::WebUIDataSource* html_source) {
         IDS_SETTINGS_PEOPLE_EXPLICIT_SIGN_IN_PROMPT_SECONDARY_WITH_NO_ACCOUNT_WITH_BOOKMARKS},
  #endif
        {"passwordsCheckboxLabel",
@@ -34,7 +34,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
    };
    html_source->AddLocalizedStrings(kLocalizedStrings);
  
-@@ -2403,7 +2403,7 @@ void AddSyncControlsStrings(content::WebUIDataSource* html_source) {
+@@ -2395,7 +2395,7 @@ void AddSyncControlsStrings(content::WebUIDataSource* html_source) {
        {"historyTabsCheckboxSubLabelOff",
         IDS_SETTINGS_ACCOUNT_HISTORY_TOGGLE_SUB_LABEL_OFF},
  
@@ -43,7 +43,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
        {"historyCheckboxLabel", IDS_SETTINGS_HISTORY_CHECKBOX_LABEL},
        {"extensionsCheckboxLabel", IDS_SETTINGS_EXTENSIONS_CHECKBOX_LABEL},
        {"openTabsCheckboxLabel", IDS_SETTINGS_OPEN_TABS_CHECKBOX_LABEL},
-@@ -2415,7 +2415,7 @@ void AddSyncControlsStrings(content::WebUIDataSource* html_source) {
+@@ -2407,7 +2407,7 @@ void AddSyncControlsStrings(content::WebUIDataSource* html_source) {
         IDS_SETTINGS_WIFI_CONFIGURATIONS_CHECKBOX_LABEL},
        {"syncEverythingCheckboxLabel",
         IDS_SETTINGS_SYNC_EVERYTHING_CHECKBOX_LABEL},
@@ -52,7 +52,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
        {"nonPersonalizedServicesSectionLabel",
         IDS_SETTINGS_NON_PERSONALIZED_SERVICES_SECTION_LABEL},
        {"customizeSyncLabel", IDS_SETTINGS_CUSTOMIZE_SYNC},
-@@ -2486,8 +2486,8 @@ void AddPeopleStrings(content::WebUIDataSource* html_source, Profile* profile) {
+@@ -2479,8 +2479,8 @@ void AddPeopleStrings(content::WebUIDataSource* html_source, Profile* profile) {
        {"peopleSignInPromptSecondaryWithNoAccount",
         IDS_SETTINGS_PEOPLE_SIGN_IN_PROMPT_SECONDARY_WITH_ACCOUNT},
  #else
@@ -63,7 +63,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
        {"peopleSignInPrompt",
         IDS_SETTINGS_PEOPLE_SIGNIN_SECTION_SIGNED_OUT_TITLE},
        {"peopleSignInPromptSecondaryWithNoAccount",
-@@ -2695,7 +2695,7 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2681,7 +2681,7 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"safeBrowsingEnhancedThingsToConsiderBulThree",
         IDS_SETTINGS_SAFEBROWSING_ENHANCED_THINGS_TO_CONSIDER_BULLET_THREE},
        {"safeBrowsingStandard", IDS_SETTINGS_SAFEBROWSING_STANDARD},
@@ -72,7 +72,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
        {"safeBrowsingStandardDescProxy",
         IDS_SETTINGS_SAFEBROWSING_STANDARD_DESC_PROXY},
-@@ -2705,7 +2705,7 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2691,7 +2691,7 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"safeBrowsingStandardBulOne",
         IDS_SETTINGS_SAFEBROWSING_STANDARD_BULLET_ONE},
        {"safeBrowsingStandardBulTwo",
@@ -81,7 +81,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
        {"safeBrowsingStandardBulTwoProxy",
         IDS_SETTINGS_SAFEBROWSING_STANDARD_BULLET_TWO_PROXY},
-@@ -2713,7 +2713,7 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
+@@ -2699,7 +2699,7 @@ void AddPrivacyStrings(content::WebUIDataSource* html_source,
        {"safeBrowsingStandardReportingLabel",
         IDS_SETTINGS_SAFEBROWSING_STANDARD_HELP_IMPROVE},
        {"safeBrowsingNone", IDS_SETTINGS_SAFEBROWSING_NONE},
@@ -90,7 +90,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
        {"safeBrowsingDisableDialog",
         IDS_SETTINGS_SAFEBROWSING_DISABLE_DIALOG_TITLE},
        {"safeBrowsingDisableDialogDesc",
-@@ -3082,7 +3082,7 @@ void AddSearchStrings(content::WebUIDataSource* html_source, Profile* profile) {
+@@ -3068,7 +3068,7 @@ void AddSearchStrings(content::WebUIDataSource* html_source, Profile* profile) {
        {"searchExplanationLearnMore",
         IDS_SETTINGS_SEARCH_EXPLANATION_LEARN_MORE},
        {"searchEngineChoiceEntryPointSubtitle",
@@ -99,7 +99,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
        {"searchEnginesChange",
         IDS_SEARCH_ENGINE_CHOICE_SETTINGS_CHANGE_DEFAULT_ENGINE},
        {"searchEnginesSetAsDefaultButton",
-@@ -3282,7 +3282,7 @@ void AddSiteSettingsStrings(content::WebUIDataSource* html_source,
+@@ -3268,7 +3268,7 @@ void AddSiteSettingsStrings(content::WebUIDataSource* html_source,
        {"thirdPartyCookiesPageTitle",
         IDS_SETTINGS_THIRD_PARTY_COOKIES_PAGE_TITLE},
        {"thirdPartyCookiesLinkRowLabel",
@@ -108,7 +108,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
        {"thirdPartyCookiesAndSiteDataPageTitle",
         IDS_SETTINGS_THIRD_PARTY_COOKIES_AND_SITE_DATA_PAGE_TITLE},
        {"thirdPartyCookiesAndSiteDataLinkRowLabel",
-@@ -4538,6 +4538,7 @@ std::string GetPeopleSignInPromptSecondaryWithAccountForTesting(
+@@ -4517,6 +4517,7 @@ std::string GetPeopleSignInPromptSecondaryWithAccountForTesting(
  
  void AddLocalizedStrings(content::WebUIDataSource* html_source,
                           Profile* profile) {
@@ -116,7 +116,7 @@ index 417b0088bfee2aaebd3ce51f478fd1e124a94eb8..2a179101d6410d735ccfab1090575ad3
    AddA11yStrings(html_source);
    AddAboutStrings(html_source, profile);
    AddAiStrings(html_source);
-@@ -4577,6 +4578,8 @@ void AddLocalizedStrings(content::WebUIDataSource* html_source,
+@@ -4556,6 +4557,8 @@ void AddLocalizedStrings(content::WebUIDataSource* html_source,
    AddSecurityKeysStrings(html_source);
  
    html_source->UseStringsJs();

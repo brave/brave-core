@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/navigator/browser_navigator_params_utils.cc b/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
-index 32528693dfdab93af1eb7e00e25795813c7fa107..143505e1eb1876ada8a990d941b4e3ac06a97bbc 100644
+index affdeb7ce68f80e87d584c3f62b86daf7f574ab2..d904b62844ba2acc52b214a46d14e5552cbd24ce 100644
 --- a/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
-@@ -94,7 +94,6 @@ std::unique_ptr<ChromeNavigationUIData> CreateMainFrameNavigationUIData(
+@@ -95,7 +95,6 @@ std::unique_ptr<ChromeNavigationUIData> CreateMainFrameNavigationUIData(
    }
  
    const bool force_no_https_upgrade =

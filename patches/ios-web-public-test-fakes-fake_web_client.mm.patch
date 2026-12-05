@@ -1,5 +1,5 @@
 diff --git a/ios/web/public/test/fakes/fake_web_client.mm b/ios/web/public/test/fakes/fake_web_client.mm
-index 18dcd9f21468ebe37131b5be6f586fd8f567affc..8be8c7fa8c46907f54ab9fc404498faef956c996 100644
+index fef331ef2675e2388a77f96db39b1e571a87edf9..db14f30fc73809e0d6db98e05958026bd8bfb1f8 100644
 --- a/ios/web/public/test/fakes/fake_web_client.mm
 +++ b/ios/web/public/test/fakes/fake_web_client.mm
 @@ -24,8 +24,11 @@ FakeWebClient::FakeWebClient() = default;

@@ -1,5 +1,5 @@
 diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
-index e519de7acc66f8820e8189e5e0ac65bfc73eb4d5..4d316fc5dd32ea5ed1b79afa7a456391a9e8c9c2 100644
+index ae645d07bd73475261df7a81739de5c87c1e32cf..5fe970bb98ffe1b02fbca5126ea36af5af9d319e 100644
 --- a/ui/base/ui_base_features.cc
 +++ b/ui/base/ui_base_features.cc
 @@ -519,7 +519,7 @@ BASE_FEATURE(kGlassFrame, base::FEATURE_DISABLED_BY_DEFAULT);

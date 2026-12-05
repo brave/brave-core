@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/shared/model/prefs/browser_prefs.mm b/ios/chrome/browser/shared/model/prefs/browser_prefs.mm
-index 2fac81144043be7ae58eaecd98ba4b32a4484786..a3956e40aa17b059851c0582bf1d4f447440de6c 100644
+index 769e506901d876bd835d96bf1d53f588b65862bd..572b138e5ea4fb17b15c34578141a493711bb0a9 100644
 --- a/ios/chrome/browser/shared/model/prefs/browser_prefs.mm
 +++ b/ios/chrome/browser/shared/model/prefs/browser_prefs.mm
-@@ -513,6 +513,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+@@ -512,6 +512,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
  
    // Deprecated 11/2026.
    registry->RegisterUint64Pref(kPumaRcClientId, 0u);

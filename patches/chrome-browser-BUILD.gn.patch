@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 6685f31e8e4bc327e44c63faf04cfaa298826edc..8b53715a0513fca289a3d684080dc35074bd2696 100644
+index 1e19865ad748c1987e3a19b75e1830a731fe3fce..07f650bc7b0eebd177801c8dc63786eb40317875 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1462,6 +1462,7 @@ source_set("core") {
+@@ -1470,6 +1470,7 @@ source_set("core") {
      "//ui/webui/resources/cr_components/color_change_listener:mojom",
      "//ui/webui/tracked_element",
    ]
@@ -10,7 +10,7 @@ index 6685f31e8e4bc327e44c63faf04cfaa298826edc..8b53715a0513fca289a3d684080dc350
  
    if (enable_webui_ntp) {
      deps += [
-@@ -2236,6 +2237,7 @@ source_set("browser") {
+@@ -2264,6 +2265,7 @@ source_set("browser") {
      ":browser_features",
      ":buildflags",
      ":primitives",
@@ -18,7 +18,7 @@ index 6685f31e8e4bc327e44c63faf04cfaa298826edc..8b53715a0513fca289a3d684080dc350
      "//chrome/browser/accessibility/accessibility_prefs",
      "//chrome/browser/browsing_data",
      "//chrome/browser/download",
-@@ -4144,7 +4146,7 @@ source_set("browser") {
+@@ -4174,7 +4176,7 @@ source_set("browser") {
  
    # TODO(https://crbug.com/356905053): Add more dependencies here and merge this
    # block with the `enable_extensions` block above.

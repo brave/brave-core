@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/html/html_capability_element_base.cc b/third_party/blink/renderer/core/html/html_capability_element_base.cc
-index c4e7ff56bc17224cfd34a77959d9eb578d3bcdf4..6ab188e5a2306168a94e679ca62f9cab3e627f2f 100644
+index 3f43af34f5ea449247f2916459193eb6c3d93e1a..631a5bae54883d3cfe1a0f2b5894e9e679012176 100644
 --- a/third_party/blink/renderer/core/html/html_capability_element_base.cc
 +++ b/third_party/blink/renderer/core/html/html_capability_element_base.cc
 @@ -716,6 +716,12 @@ bool HTMLCapabilityElementBase::MaybeRegisterPageEmbeddedPermissionControl() {

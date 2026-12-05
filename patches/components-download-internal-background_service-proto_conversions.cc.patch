@@ -1,5 +1,5 @@
 diff --git a/components/download/internal/background_service/proto_conversions.cc b/components/download/internal/background_service/proto_conversions.cc
-index 5479193df8f1370b21c9a4e5df1da3f55a877f3d..f2216b611ac06a87bc28add9875b53e2097867e9 100644
+index c423fd6b8d91320b727fc879525b1bf96636869f..c5c1507c2c3475aa5b027f6815eaef3042e8aa53 100644
 --- a/components/download/internal/background_service/proto_conversions.cc
 +++ b/components/download/internal/background_service/proto_conversions.cc
 @@ -56,6 +56,8 @@ Entry::State ProtoConversions::RequestStateFromProto(

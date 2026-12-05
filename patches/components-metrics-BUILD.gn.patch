@@ -1,5 +1,5 @@
 diff --git a/components/metrics/BUILD.gn b/components/metrics/BUILD.gn
-index 4c30ae7df1ab3e7d1065c0ef1184092b9e8d35e3..2f330cc7c70c2c16bdbea8e4c34678c10fab683c 100644
+index 9348a80767c5007b289de06cfaadf9bb85b7fdf7..32c2058792627847c373180dc5fd6e054f9e5293 100644
 --- a/components/metrics/BUILD.gn
 +++ b/components/metrics/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 4c30ae7df1ab3e7d1065c0ef1184092b9e8d35e3..2f330cc7c70c2c16bdbea8e4c34678c1
  import("//build/config/cronet/config.gni")
  import("//build/config/features.gni")
  import("//testing/test.gni")
-@@ -315,6 +316,7 @@ if (!is_cronet_build || is_ios) {
+@@ -313,6 +314,7 @@ if (!is_cronet_build || is_ios) {
        "//ui/base",
        "//url",
      ]

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
-index ce603d5375a2a90756d126d1442a4769261e8a00..88783c89b1469e0dfa96db4c4f824259a8ae7081 100644
+index d08fbbdc0cad4309e34386b2273b3982f6a7cf09..8fe5b3eb4e582148e56f30e09304cae064dc267f 100644
 --- a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 +++ b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 @@ -90,6 +90,7 @@ PermissionPromptBubbleBaseView::~PermissionPromptBubbleBaseView() = default;

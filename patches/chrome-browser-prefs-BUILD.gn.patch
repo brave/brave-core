@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
-index 69141d4c13d14f5ce400cf6de4956f7d1eae1c5d..4305cf6a167539bd94eb1c4abee9ccab54061e0a 100644
+index c7e8a8a0734e1028bcb6bb74da8307f5a617e8de..b8e4df38dc369ba46a981706bc3d92ed869afcf1 100644
 --- a/chrome/browser/prefs/BUILD.gn
 +++ b/chrome/browser/prefs/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,7 +18,7 @@ index 69141d4c13d14f5ce400cf6de4956f7d1eae1c5d..4305cf6a167539bd94eb1c4abee9ccab
  
    if (enable_print_preview) {
      deps += [
-@@ -534,6 +536,7 @@ source_set("util_impl") {
+@@ -535,6 +537,7 @@ source_set("util_impl") {
    deps = [
      ":util",
      "//base",

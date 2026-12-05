@@ -1,5 +1,5 @@
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
-index cdccb1bdb5a25cf45de9c025a9770c97e5d71de5..ea8bf7977340fd59de261eb9253eff5442a7835d 100644
+index 777054c82fb91a1725a0aaf77bc0545d7fe32c73..879cbb67d0113a0408f6d1708795692d86efb48f 100644
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
 @@ -308,13 +308,8 @@ BASE_FEATURE(kDeviceBoundSessionTerminationEvictBackForwardCache,
@@ -51,7 +51,7 @@ index cdccb1bdb5a25cf45de9c025a9770c97e5d71de5..ea8bf7977340fd59de261eb9253eff54
  
  // Puts network quality estimate related Web APIs in the holdback mode. When the
  // holdback is enabled the related Web APIs return network quality estimate
-@@ -900,7 +895,7 @@ const base::FeatureParam<bool>
+@@ -907,7 +902,7 @@ const base::FeatureParam<bool>
  BASE_FEATURE(kPrefetchPrivacyHeaders, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // If explicitly disabled, prefetch proxy is not used.
@@ -60,7 +60,7 @@ index cdccb1bdb5a25cf45de9c025a9770c97e5d71de5..ea8bf7977340fd59de261eb9253eff54
  
  // Make `PrefetchRequestStatusListener` notifications async.
  // https://crbug.com/496807663
-@@ -948,7 +943,7 @@ BASE_FEATURE(kPreviewHandwritingGesture, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -955,7 +950,7 @@ BASE_FEATURE(kPreviewHandwritingGesture, base::FEATURE_ENABLED_BY_DEFAULT);
  // Enables exposure of ads APIs in the renderer: Attribution Reporting,
  // FLEDGE, Topics, along with a number of other features actively in development
  // within these APIs.
@@ -69,7 +69,7 @@ index cdccb1bdb5a25cf45de9c025a9770c97e5d71de5..ea8bf7977340fd59de261eb9253eff54
  
  // When enabled, ProcessSelectionDeferringConditions will be run. This allows
  // the embedder to provide conditions that may delay the final process selection
-@@ -1145,7 +1140,7 @@ constexpr base::FeatureParam<double> kProcessPerSiteMainFrameTotalMemoryLimit{
+@@ -1152,7 +1147,7 @@ constexpr base::FeatureParam<double> kProcessPerSiteMainFrameTotalMemoryLimit{
  // it doesn't require a developer opt-in.
  //
  // crbug.com/1472634 for more details.
@@ -78,7 +78,7 @@ index cdccb1bdb5a25cf45de9c025a9770c97e5d71de5..ea8bf7977340fd59de261eb9253eff54
  
  // Improve ServiceWorkerAutoPreload coverage by using more accurate web request
  // proxy detection.
-@@ -1233,7 +1228,7 @@ BASE_FEATURE(kUserMediaCaptureOnFocus, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1240,7 +1235,7 @@ BASE_FEATURE(kUserMediaCaptureOnFocus, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // This is intended as a kill switch for the WebOTP Service feature. To enable
  // this feature, the experimental web platform features flag should be set.
@@ -87,7 +87,7 @@ index cdccb1bdb5a25cf45de9c025a9770c97e5d71de5..ea8bf7977340fd59de261eb9253eff54
  
  // Trial to disable synchronous draw for synchronous compositor (ie Android
  // WebView).
-@@ -1657,7 +1652,13 @@ BASE_FEATURE(kIOThreadInteractiveThreadType, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1664,7 +1659,13 @@ BASE_FEATURE(kIOThreadInteractiveThreadType, base::FEATURE_DISABLED_BY_DEFAULT);
  const base::FeatureParam<int> kNavigationCapturingIPHGuardrailStorageDuration{
      &kPwaNavigationCapturing, "link_capturing_guardrail_storage_duration", 30};
  

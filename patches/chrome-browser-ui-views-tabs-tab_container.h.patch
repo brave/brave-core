@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_container.h b/chrome/browser/ui/views/tabs/tab_container.h
-index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd15591227 100644
+index c0bb3646383afd68d6f5ca5902e26c003e27cd98..d74d8e16b7ff56058e8fe2a155cc71a703be78f9 100644
 --- a/chrome/browser/ui/views/tabs/tab_container.h
 +++ b/chrome/browser/ui/views/tabs/tab_container.h
 @@ -81,12 +81,12 @@ class TabContainer : public views::View,

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
-index 190d6d848b737b859ed056d9f6b4c04956ac87f3..ea5702693b831d66dcbea32512d2e04bd2219fc9 100644
+index 6bf627aa632acc25d7b5904291cd38b97f067bd8..f74d85bd3b029ca36ebf3c7a0eacab5f41a6b7c8 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
 @@ -67,8 +67,8 @@ enum class NtpChromeWebStoreOpen {
@@ -39,7 +39,7 @@ index 190d6d848b737b859ed056d9f6b4c04956ac87f3..ea5702693b831d66dcbea32512d2e04b
  
    // Passes ScrollToSection calls to the CustomizeChromePage.
    void ScrollToSection(CustomizeChromeSection section);
-@@ -162,6 +162,7 @@ class CustomizeChromePageHandler
+@@ -160,6 +160,7 @@ class CustomizeChromePageHandler
    void UpdateNtpManagedByName() override;
  
   private:
@@ -47,7 +47,7 @@ index 190d6d848b737b859ed056d9f6b4c04956ac87f3..ea5702693b831d66dcbea32512d2e04b
    void MaybeDisableExtensionOverridingNtp();
    void NotifyCustomizationApplied();
    void LogEvent(NTPLoggingEventType event);
-@@ -268,12 +269,12 @@ class CustomizeChromePageHandler
+@@ -266,12 +267,12 @@ class CustomizeChromePageHandler
  #endif  // BUILDFLAG(IS_ANDROID)
  
    mojo::Remote<side_panel::mojom::CustomizeChromePage> page_;

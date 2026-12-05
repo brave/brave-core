@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/autofill/chrome_autofill_client.cc b/chrome/browser/ui/autofill/chrome_autofill_client.cc
-index 94e1bfb832ea60cb779029a4a1c17f519a607114..e0961e7267cfa6188f73a2a31c7e12290b3f5248 100644
+index 91d0885bdb739f58616b6130b4ad320d1abfd70d..7a8981c691873764b99edd3a5144e9791fc143f7 100644
 --- a/chrome/browser/ui/autofill/chrome_autofill_client.cc
 +++ b/chrome/browser/ui/autofill/chrome_autofill_client.cc
-@@ -313,6 +313,12 @@ void ShowEmailVerificationSettings(
+@@ -315,6 +315,12 @@ void ShowEmailVerificationSettings(
  // static
  void ChromeAutofillClient::CreateForWebContents(
      content::WebContents* web_contents) {

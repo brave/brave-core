@@ -1,5 +1,5 @@
 diff --git a/third_party/tflite/BUILD.gn b/third_party/tflite/BUILD.gn
-index 779be24c275bbf83fe57b825b947d5f4dab48dfa..615780533016c7266c63cf6fd3295f8244196142 100644
+index b36b14913095861cefd104126eb3f09aa429f1c7..5741f9b087fa6d6918d1690c0222aab865548f31 100644
 --- a/third_party/tflite/BUILD.gn
 +++ b/third_party/tflite/BUILD.gn
 @@ -401,6 +401,7 @@ if (!use_litert_tflite) {

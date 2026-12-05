@@ -1,5 +1,5 @@
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
-index 47833d707e822dc4f0f13dbbc77cc4a93f9458f7..f74cbff1871b65167e3e2896d5f24ecc653a5a19 100644
+index a3f6411a417fc78a9d148f36bf3dab0adb3563c7..5556f00e191794dfb7c6f2de9d9a861cbb0d502d 100644
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
 @@ -30,6 +30,7 @@

@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
-index f9f49a281c032e2ba04d59c12eee78cd60409d70..1c9235c3014a685f5085c3e0b612fa06b118c7a5 100644
+index 60d82a34243f294aed0a41800c2f33db4988b936..61a2278212be67c2880f1182107910c57fc5533e 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
 @@ -201,10 +201,10 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment

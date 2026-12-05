@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
-index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c92663827a22 100644
+index 2b4d1a67e0af69fe39808624da5d4d6669f339dd..3a3a8364121dc2be0e5f595331d03feb24b19577 100644
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
 @@ -62,7 +62,9 @@ by a child template that "extends" this file.
@@ -71,7 +71,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
  
      <!-- Permission for using Android 14's credential management framework. -->
      <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS"/>
-@@ -173,11 +187,14 @@ by a child template that "extends" this file.
+@@ -180,11 +194,14 @@ by a child template that "extends" this file.
      <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
      <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT"/>
  
@@ -86,7 +86,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
      {% block extra_uses_permissions %}
      {% endblock %}
  
-@@ -394,6 +411,7 @@ by a child template that "extends" this file.
+@@ -408,6 +425,7 @@ by a child template that "extends" this file.
              <intent-filter>
                  <action android:name="com.sec.android.airview.HOVER" />
              </intent-filter>
@@ -94,7 +94,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
              <meta-data android:name="android.app.searchable"
                  android:resource="@xml/searchable" />
          </activity-alias>
-@@ -1000,6 +1018,7 @@ by a child template that "extends" this file.
+@@ -1014,6 +1032,7 @@ by a child template that "extends" this file.
          </service>
  
          <!-- Quick Action Search widget -->
@@ -102,7 +102,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
          <receiver
              android:name="org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch"
              android:label="@string/quick_action_search_widget_title"
-@@ -1030,6 +1049,8 @@ by a child template that "extends" this file.
+@@ -1044,6 +1063,8 @@ by a child template that "extends" this file.
                  android:resource="@xml/quick_action_search_widget_dino_info" />
          </receiver>
  
@@ -111,7 +111,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
          <!-- Bookmarks widget -->
          <receiver android:name="com.google.android.apps.chrome.appwidget.bookmarks.BookmarkThumbnailWidgetProvider"
              android:label="@string/bookmark_widget_title"
-@@ -1251,7 +1272,7 @@ by a child template that "extends" this file.
+@@ -1270,7 +1291,7 @@ by a child template that "extends" this file.
  
          <service android:name="org.chromium.chrome.browser.media.MediaCaptureNotificationService"
              {% if enable_screen_capture == "true" %}
@@ -120,7 +120,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
              {% else %}
              android:foregroundServiceType="camera|microphone"
              {% endif %}
-@@ -1344,6 +1365,7 @@ by a child template that "extends" this file.
+@@ -1363,6 +1384,7 @@ by a child template that "extends" this file.
            </activity>
          {% endif %}
  

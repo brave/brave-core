@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_delegate.cc b/chrome/browser/android/selection/chrome_selection_dropdown_menu_delegate.cc
-index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..802e256d804974530595c8ac80f5a7f55746e1ae 100644
+index 68ab496e8bac9c044e5d44c8318102da3dbeafa7..4e690ea38dd49be74815928066cdcccfe654abde 100644
 --- a/chrome/browser/android/selection/chrome_selection_dropdown_menu_delegate.cc
 +++ b/chrome/browser/android/selection/chrome_selection_dropdown_menu_delegate.cc
 @@ -41,7 +41,7 @@

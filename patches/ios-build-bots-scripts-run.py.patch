@@ -1,8 +1,8 @@
 diff --git a/ios/build/bots/scripts/run.py b/ios/build/bots/scripts/run.py
-index 8bff7138b540493591141885d0cd59f2a13fc04c..b8a718f50df6c88e0819f4e4e19c2eba06ad3cb9 100755
+index 5280af470c7ee8f7ae73dd2889c25b04b683ddd4..7886c9a1ba968c15f36a10a14576431e219df52b 100755
 --- a/ios/build/bots/scripts/run.py
 +++ b/ios/build/bots/scripts/run.py
-@@ -817,7 +817,7 @@ def main(args):
+@@ -828,7 +828,7 @@ def main(args):
    logging.basicConfig(
      format='[%(asctime)s:%(levelname)s] %(message)s',
      level=logging.DEBUG,

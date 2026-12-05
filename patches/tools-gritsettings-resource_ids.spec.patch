@@ -1,5 +1,5 @@
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
-index 746aa38cd07f3f300b7edee134a298563e848189..8a7490cbadd6c62043664ed68a6efae7088df6fb 100644
+index b6a4eb215e9c8c606073f64562f9a28971484b63..d08ad33f8c0884e25215b6cf556514b85d5d4d76 100644
 --- a/tools/gritsettings/resource_ids.spec
 +++ b/tools/gritsettings/resource_ids.spec
 @@ -38,6 +38,12 @@
@@ -24,7 +24,7 @@ index 746aa38cd07f3f300b7edee134a298563e848189..8a7490cbadd6c62043664ed68a6efae7
      "includes": [3920],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/extensions_zero_state_promo/resources.grd": {
-@@ -535,7 +541,7 @@
+@@ -539,7 +545,7 @@
      "includes": [4035],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/history/resources.grd": {
@@ -33,7 +33,7 @@ index 746aa38cd07f3f300b7edee134a298563e848189..8a7490cbadd6c62043664ed68a6efae7
      "includes": [4040],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/indigo/resources.grd": {
-@@ -743,7 +749,7 @@
+@@ -747,7 +753,7 @@
      "includes": [4730],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/settings/resources.grd": {
@@ -42,7 +42,7 @@ index 746aa38cd07f3f300b7edee134a298563e848189..8a7490cbadd6c62043664ed68a6efae7
      "includes": [4740],
    },
    "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/settings_shared/resources.grd": {
-@@ -1238,6 +1244,12 @@
+@@ -1247,6 +1253,12 @@
      "META": {"join": 2},
      "messages": [7020],
    },
@@ -55,7 +55,7 @@ index 746aa38cd07f3f300b7edee134a298563e848189..8a7490cbadd6c62043664ed68a6efae7
    "components/components_google_chrome_strings.grd": {
      "messages": [7020],
    },
-@@ -1774,11 +1786,11 @@
+@@ -1783,11 +1795,11 @@
      "includes": [9980],
    },
    "<(SHARED_INTERMEDIATE_DIR)/ui/webui/resources/webui_code_cache_resources.grd": {

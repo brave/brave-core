@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4ba501d874 100644
+index 0cdd850d361aac47d231e3e51ff5b4f91189e7ea..0159b512336411843d1faaf2cfa06ac547d6cf8a 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
 @@ -128,7 +128,7 @@ BASE_FEATURE_PARAM(int,
@@ -45,7 +45,7 @@ index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4b
  
  BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -438,7 +433,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -433,7 +428,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kRespectShouldTriggerSessionRestoreOnDesktop,
               base::FEATURE_ENABLED_BY_DEFAULT);
  

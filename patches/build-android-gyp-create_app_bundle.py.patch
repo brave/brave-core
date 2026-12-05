@@ -1,5 +1,5 @@
 diff --git a/build/android/gyp/create_app_bundle.py b/build/android/gyp/create_app_bundle.py
-index b749630ffb664819d89eba93f15a77377d343410..bfe8067acce7c16bf9dfdfdcb75d2920ca4320d5 100755
+index d7f05f892c310aad849d447545f54dd9ce50358e..f3edc20a7869dc8ade2dee8d676ed67ba4c11ef1 100755
 --- a/build/android/gyp/create_app_bundle.py
 +++ b/build/android/gyp/create_app_bundle.py
 @@ -94,6 +94,7 @@ _ALLOWLISTED_NON_BASE_SERVICES = {

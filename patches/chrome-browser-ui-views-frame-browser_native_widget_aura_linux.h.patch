@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h b/chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h
-index dd9c65ec8afb9c04f70d650b5c702d6e1ddf82dd..e3ce24526118a5aec8a8ac7b635a7b7f08d1a05f 100644
+index ba360a7d8bbb56b19f340f128798842f0c1bac15..191f82dd2e71061b66b5e3d2488f77507fdb1fef 100644
 --- a/chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h
 +++ b/chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h
-@@ -45,6 +45,7 @@ class BrowserNativeWidgetAuraLinux : public BrowserNativeWidgetAura {
+@@ -50,6 +50,7 @@ class BrowserNativeWidgetAuraLinux : public BrowserNativeWidgetAura {
    void ClientDestroyedWidget() override;
  
   private:

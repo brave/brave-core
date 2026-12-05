@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
-index 44d9c9b7c4b60e700a29bb52909d15d8d30618d5..876acb57f955a27b05fee829159268b6a219d7bf 100644
+index 8ec64b9c62455a7e8a8350db31664895548b9ed0..012896ecc2990b2c39e88acf33e5c421fcb344c6 100644
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 44d9c9b7c4b60e700a29bb52909d15d8d30618d5..876acb57f955a27b05fee829159268b6
  import("//build/config/chromebox_for_meetings/buildflags.gni")
  import("//build/config/features.gni")
  import("//build/config/ozone.gni")
-@@ -686,6 +687,7 @@ source_set("extensions") {
+@@ -687,6 +688,7 @@ source_set("extensions") {
      "//ui/native_window_tracker",
      "//ui/shell_dialogs",
    ]
@@ -18,7 +18,7 @@ index 44d9c9b7c4b60e700a29bb52909d15d8d30618d5..876acb57f955a27b05fee829159268b6
    public_deps = [
      ":profile_util",
      ":settings_api_helpers",
-@@ -745,7 +747,7 @@ source_set("extensions") {
+@@ -746,7 +748,7 @@ source_set("extensions") {
        "//ui/android",
      ]
  
@@ -62,7 +62,7 @@ index 44d9c9b7c4b60e700a29bb52909d15d8d30618d5..876acb57f955a27b05fee829159268b6
  source_set("browser_tests") {
    testonly = true
  
-@@ -3352,6 +3359,7 @@ source_set("browser_tests") {
+@@ -3337,6 +3344,7 @@ source_set("browser_tests") {
    deps +=
        [ "//chrome/browser/extensions/api/image_writer_private:browser_tests" ]
  }

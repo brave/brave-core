@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/exclusive_access/browser_view_exclusive_access_context.cc b/chrome/browser/ui/exclusive_access/browser_view_exclusive_access_context.cc
-index e61cc605a118de1dba05a1758de08569f6e78db2..faa8c96b47d4c443c446bed208e8f52843b069e5 100644
+index f6ebffe371f9d335dadc59d1d7f63e4dd3fc26e6..308ee3bcd72f7cb8c89ab1365da98b0ea68c12b4 100644
 --- a/chrome/browser/ui/exclusive_access/browser_view_exclusive_access_context.cc
 +++ b/chrome/browser/ui/exclusive_access/browser_view_exclusive_access_context.cc
 @@ -118,6 +118,9 @@ void BrowserViewExclusiveAccessContext::ExitFullscreen() {

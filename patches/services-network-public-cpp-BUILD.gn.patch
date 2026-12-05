@@ -1,5 +1,5 @@
 diff --git a/services/network/public/cpp/BUILD.gn b/services/network/public/cpp/BUILD.gn
-index 1cb180f6a3c0b58dfbf8f930de347ccc75113b7f..f207128163f4df7a94631042f0e17b4a3c20887c 100644
+index 5c53ff6c7e1ce7f9d72c4763eeaa9538c826246c..04ae8be83635a8d499bfd58a972a1f40226a868c 100644
 --- a/services/network/public/cpp/BUILD.gn
 +++ b/services/network/public/cpp/BUILD.gn
 @@ -248,6 +248,7 @@ component("cpp") {

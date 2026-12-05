@@ -1,8 +1,8 @@
 diff --git a/build/config/android/rules.gni b/build/config/android/rules.gni
-index 23d44688d36f248868f33342d1359febc28a5d52..7377c8d97c3a4c01b164d6ebd9b4327ab028914c 100644
+index 053f4fcfd03bf02e4aa3f2ae5caee0a65dc37fda..fafdcb840dd87dccd13c10a8055fbaa9f09b3b42 100644
 --- a/build/config/android/rules.gni
 +++ b/build/config/android/rules.gni
-@@ -415,6 +415,11 @@ if (!is_robolectric && enable_java_templates) {
+@@ -419,6 +419,11 @@ if (!is_robolectric && enable_java_templates) {
    #     output = "$target_gen_dir/AndroidManifest.xml"
    #   }
    template("jinja_template") {

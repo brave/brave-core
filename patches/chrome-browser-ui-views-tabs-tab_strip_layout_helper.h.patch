@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip_layout_helper.h b/chrome/browser/ui/views/tabs/tab_strip_layout_helper.h
-index 00515dfa66b5efc6a796b533f3394657d4d63820..034ffb3fcd52ddca45c35a60a0d119976b7f128e 100644
+index a8447dcc15d5ade297f8c85c251e2be90f85cba6..c3b8089540bb5c8f5b4516e80af97bc91b776d67 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip_layout_helper.h
 +++ b/chrome/browser/ui/views/tabs/tab_strip_layout_helper.h
 @@ -103,7 +103,25 @@ class TabStripLayoutHelper {

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
-index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be381d5ec394 100644
+index be2fda3ce88d7f7dbfb1c172824cd5d386179c96..d188ccbbd07aed7aa6ba163a193103ce0e3abc91 100644
 --- a/chrome/browser/ui/views/frame/browser_view.h
 +++ b/chrome/browser/ui/views/frame/browser_view.h
-@@ -203,7 +203,7 @@ class BrowserView : public BrowserWindow,
+@@ -197,7 +197,7 @@ class BrowserView : public BrowserWindow,
  
    // Returns information about elements that want to render in the top window
    // frame area.
@@ -11,7 +11,7 @@ index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be38
  
    // Returns the preferred size of the Web App Frame Toolbar. Used for example
    // to determine the height of the title bar.
-@@ -327,10 +327,10 @@ class BrowserView : public BrowserWindow,
+@@ -321,10 +321,10 @@ class BrowserView : public BrowserWindow,
    TabSearchBubbleHost* GetTabSearchBubbleHost();
  
    // Setter for the BrowserView's TabSearchBubbleHost instance.
@@ -24,7 +24,7 @@ index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be38
  
    // Returns true if the top UI should be drawn.
    // On macOS, it is possible that the top UI is drawn but hidden.
-@@ -343,7 +343,7 @@ class BrowserView : public BrowserWindow,
+@@ -337,7 +337,7 @@ class BrowserView : public BrowserWindow,
    bool ShouldDrawWebAppFrameToolbar() const;
  
    // Returns whether or not strokes should be drawn around and under the tabs.
@@ -33,7 +33,7 @@ index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be38
  
    // Returns whether the vertical tabstrip is collapsed.
    bool IsVerticalTabStripCollapsed() const;
-@@ -687,7 +687,7 @@ class BrowserView : public BrowserWindow,
+@@ -681,7 +681,7 @@ class BrowserView : public BrowserWindow,
    views::ClientView* CreateClientView(views::Widget* widget) override;
    std::unique_ptr<views::View> CreateOverlayView() override;
  #if BUILDFLAG(IS_MAC)
@@ -42,7 +42,7 @@ index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be38
  #endif
    void OnWindowBeginUserBoundsChange() override;
    void OnWindowEndUserBoundsChange() override;
-@@ -838,6 +838,7 @@ class BrowserView : public BrowserWindow,
+@@ -832,6 +832,7 @@ class BrowserView : public BrowserWindow,
    void DeleteBrowserWindow() final;
  
   private:
@@ -50,7 +50,7 @@ index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be38
    friend class BrowserViewExclusiveAccessContext;
  
    // Do not friend BrowserViewLayout. Use the BrowserViewLayoutDelegate
-@@ -871,11 +872,11 @@ class BrowserView : public BrowserWindow,
+@@ -865,11 +866,11 @@ class BrowserView : public BrowserWindow,
  
    // Display the current active split view as a series of multiple side-by-side
    // web contents.
@@ -64,7 +64,7 @@ index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be38
  
    // Update the index of the active split based on the active tab's web
    // contents.
-@@ -934,12 +935,12 @@ class BrowserView : public BrowserWindow,
+@@ -928,12 +929,12 @@ class BrowserView : public BrowserWindow,
  
    // Prepare and update the split view for the specified WebContents. Returns
    // true if split view is updated and needs a layout.
@@ -79,7 +79,7 @@ index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be38
  
    // Updates various optional child Views, e.g. Bookmarks Bar, Info Bar
    // in response to a change notification from the specified
-@@ -981,7 +982,7 @@ class BrowserView : public BrowserWindow,
+@@ -975,7 +976,7 @@ class BrowserView : public BrowserWindow,
  
    // Copy the accelerator table from the app resources into something we can
    // use.
@@ -88,7 +88,7 @@ index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be38
  
    // Retrieves the command id for the specified Windows app command.
    int GetCommandIDForAppCommandID(int app_command_id) const;
-@@ -1013,7 +1014,7 @@ class BrowserView : public BrowserWindow,
+@@ -1007,7 +1008,7 @@ class BrowserView : public BrowserWindow,
    void ReparentTopContainerToOverlayViewIfNeeded();
  
    // Reparents |top_container_| back to the browser view.

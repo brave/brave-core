@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceOrchestratorImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceOrchestratorImpl.java
-index 3e4dce0de9c066ac36553332783f30ac7d6f23b2..80e10e1a129f4d142d56b9383b98dd13bb8745d4 100644
+index e0eab302949db746023e805861d87006e99cd07b..366a0e747b04e7159f2d68b67dac09b253c027ba 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceOrchestratorImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceOrchestratorImpl.java
 @@ -56,7 +56,7 @@ import java.util.function.Supplier;

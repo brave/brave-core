@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeManager.java b/chrome/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeManager.java
-index 7408b28d20ad09889e7f8c7b77b8904df2f5ee1a..e909197f9c6762ef290b4b537e60c5cba66f88e4 100644
+index 1735a2d02e85764b7bae2f4c3fdc854b94d790f9..3e705c8c17f48a25d45b0f808f618a75d4b51000 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeManager.java
 @@ -224,7 +224,7 @@ public class ReaderModeManager extends TabWebContentsUserData
