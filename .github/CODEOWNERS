@@ -220,3 +220,8 @@ content_settings_types.mojom @brave/content-settings-reviewers
 # New functionality should use URLLoaderThrottle, NavigationThrottle or
 # rule sets that can be applied with DocumentSubresourceFilter
 brave/browser/net/brave_request_handler.cc @brave/brave-core-owners
+
+# Privacy features: Shields, query filter
+browser/brave_shields/ @brave/privacy-brave-core-dev-team
+components/brave_shields/ @brave/privacy-brave-core-dev-team
+components/query_filter/ @brave/privacy-brave-core-dev-team
