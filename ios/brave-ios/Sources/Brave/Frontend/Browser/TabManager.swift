@@ -279,7 +279,7 @@ class TabManager: NSObject {
       tabManagersInConnectedWindows
       .flatMap { $0.tabs(isPrivate: isPrivate) }
       .filter { $0 !== excludedTab }
-      .compactMap { $0.visibleURL }
+      .compactMap { $0.shredSiteURL }
     let dormantWindowIds = Self.dormantWindowIds.filter { !excludedWindowIds.contains($0) }
     let dormantURLs =
       dormantWindowIds.isEmpty
@@ -347,7 +347,7 @@ class TabManager: NSObject {
         tabId: $0.id,
         interactionState: $0.sessionData ?? Data(),
         title: $0.title ?? "",
-        url: $0.visibleURL ?? TabManager.ntpInteralURL
+        url: $0.urlToSaveForRestore
       )
     })
 
@@ -757,7 +757,10 @@ class TabManager: NSObject {
       synchronously: synchronously,
       tabs: tabs.compactMap({
         if let sessionData = $0.sessionData {
-          return ($0.id, sessionData, $0.title ?? "", $0.visibleURL ?? TabManager.ntpInteralURL)
+          return (
+            $0.id, sessionData, $0.title ?? "",
+            $0.urlToSaveForRestore
+          )
         }
         return nil
       })
@@ -774,7 +777,7 @@ class TabManager: NSObject {
       tabId: tab.id,
       interactionState: tab.sessionData ?? Data(),
       title: tab.title ?? "",
-      url: tab.visibleURL ?? TabManager.ntpInteralURL
+      url: tab.urlToSaveForRestore
     )
     if saveOrder {
       saveTabOrder()
@@ -998,7 +1001,7 @@ class TabManager: NSObject {
     where shouldClose: @escaping (URL) -> Bool
   ) -> [any TabState] {
     let tabsToClose = tabs(isPrivate: isPrivate).filter {
-      $0.visibleURL.map(shouldClose) ?? false
+      $0.shredSiteURL.map(shouldClose) ?? false
     }
     return removeTabsToShred(tabsToClose)
   }
@@ -1056,7 +1059,7 @@ class TabManager: NSObject {
   /// Shreds data for a set of tabs and returns tabs that are to be shredded/removed.
   @MainActor func shredDataForTabs(_ tabs: [any TabState]) -> Set<TabState.ID> {
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
-    let urlsToShred = Set(tabs.compactMap(\.visibleURL?.urlToShred))
+    let urlsToShred = Set(tabs.compactMap(\.shredSiteURL?.urlToShred))
     let tabsToRemove = closeTabsToShredInAllWindows(isPrivate: isPrivateBrowsing) {
       $0.urlToShred.map(urlsToShred.contains) ?? false
     }
@@ -1068,7 +1071,9 @@ class TabManager: NSObject {
 
   @MainActor func shredAllTabsForCurrentMode() {
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
-    let urlsToShred = Set(tabs(isPrivate: isPrivateBrowsing).compactMap(\.visibleURL?.urlToShred))
+    let urlsToShred = Set(
+      tabs(isPrivate: isPrivateBrowsing).compactMap(\.shredSiteURL?.urlToShred)
+    )
     let baseDomainsToShred = Set(urlsToShred.compactMap(\.baseDomain))
     isBulkDeleting = true
     removeTabsToShred(tabs(isPrivate: isPrivateBrowsing))
@@ -1204,7 +1209,7 @@ class TabManager: NSObject {
       return
     }
 
-    if let url = tab.visibleURL {
+    if let url = tab.shredSiteURL {
       // Check if this data needs to be forgotten
       forgetDataIfNeeded(for: url, in: tab)
     }
@@ -2046,5 +2051,14 @@ extension WKWebsiteDataStore {
     types.insert("_WKWebsiteDataTypePrivateClickMeasurements")
     types.insert("_WKWebsiteDataTypeAlternativeServices")
     return types
+  }
+}
+
+extension TabState {
+  /// The url that should be used to save this tab.
+  /// Priority is `lastCommittedURL`, with fallback to `visibleURL` for the
+  /// case where user enters a url but nothing has committed yet, otherwise NTP
+  fileprivate var urlToSaveForRestore: URL {
+    lastCommittedURL ?? visibleURL ?? TabManager.ntpInteralURL
   }
 }

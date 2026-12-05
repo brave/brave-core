@@ -194,7 +194,7 @@ class QuickViewController: UIViewController {
 
   private func updateViewModel() {
     // update shield button status
-    refreshShieldStatus(url: currentTab?.visibleURL ?? url)
+    refreshShieldStatus(url: currentTab?.lastCommittedURL ?? url)
     // update action buttons
     toolbarViewModel.onActionButton = { [weak self] button in
       switch button {
@@ -563,7 +563,7 @@ class QuickViewController: UIViewController {
     }
 
     // Update shield status, reload the this tab, reset selectors cache in quickview mode
-    refreshShieldStatus(url: currentTab?.visibleURL ?? url)
+    refreshShieldStatus(url: currentTab?.lastCommittedURL ?? url)
     currentTab?.reload()
     currentTab?.cosmeticFilteringTabHelper?.resetSelectorsCache()
   }
@@ -927,7 +927,7 @@ extension QuickViewController: TabObserver {
   }
 
   func tabDidUpdateURL(_ tab: some TabState) {
-    refreshShieldStatus(url: tab.visibleURL ?? url)
+    refreshShieldStatus(url: tab.lastCommittedURL ?? url)
     if tab.visibleURL?.isInternalURL(for: .readermode) != true {
       hideReaderModeBar()
     }

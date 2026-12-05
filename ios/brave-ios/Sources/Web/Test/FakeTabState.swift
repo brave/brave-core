@@ -57,6 +57,7 @@ public final class FakeTabState: TabState {
   public var visibleURL: URL?
   public var lastCommittedURL: URL?
   public var previousCommittedURL: URL? { nil }
+  public var restoreURL: URL?
   public var contentsMimeType: String? { nil }
   public var title: String?
   public var isLoading: Bool { false }
@@ -70,7 +71,10 @@ public final class FakeTabState: TabState {
   // MARK: - Interaction
 
   public func loadRequest(_ request: URLRequest) {}
-  public func setVirtualURL(_ url: URL?) { visibleURL = url }
+  public func setVirtualURL(_ url: URL?) {
+    visibleURL = url
+    restoreURL = url
+  }
   public func reload() {}
   public func reloadWithUserAgentType(_ userAgentType: UserAgentType) {}
   public func stopLoading() {}
