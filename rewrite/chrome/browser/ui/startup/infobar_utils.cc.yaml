@@ -12,3 +12,22 @@ substitutions:
     regex:
       pattern: 'ShowSessionCrashedBubbleIfNotOffTheRecordProfile('
       replace: 'ShowSessionCrashedBubbleIfNotOffTheRecordProfileBrave('
+
+  - description: |-
+      Never show the Google API keys infobar.
+
+      BraveGoogleKeysInfoBarDelegate is defined in the chromium_src shadow,
+      above the re-included upstream file, and its Create() does nothing.
+    rename_class:
+      class_name: GoogleApiKeysInfoBarDelegate
+      rename: BraveGoogleKeysInfoBarDelegate
+
+  - description: |-
+      Show Brave's obsolete system infobar.
+
+      BraveObsoleteSystemInfoBarDelegate comes from
+      brave/browser/ui/startup/brave_obsolete_system_infobar_delegate.h, which
+      the chromium_src shadow includes before the upstream file.
+    rename_class:
+      class_name: ObsoleteSystemInfoBarDelegate
+      rename: BraveObsoleteSystemInfoBarDelegate
