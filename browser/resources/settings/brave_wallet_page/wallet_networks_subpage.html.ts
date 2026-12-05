@@ -1,42 +1,52 @@
-<style include="cr-shared-style" >
-</style>
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import { html, nothing } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+
+import type { SettingsWalletNetworksSubpageElement } from './wallet_networks_subpage.js'
+
+export function getHtml(this: SettingsWalletNetworksSubpageElement) {
+  return html`<!--_html_template_start_-->
 <settings-subpage page-title="$i18n{walletNetworksLinkTitle}">
   <wallet-networks-list id="eth-networks-section"
-                        coin="[[ethCoin]]"
+                        .coin="${this.ethCoin}"
                         add-new-allowed
                         list-title="$i18n{walletEthNetworksListTitle}">
   </wallet-networks-list>
   <wallet-networks-list id="fil-networks-section"
-                        coin="[[filCoin]]"
+                        .coin="${this.filCoin}"
                         list-title="$i18n{walletFilNetworksListTitle}">
   </wallet-networks-list>
   <wallet-networks-list id="sol-networks-section"
-                        coin="[[solCoin]]"
+                        .coin="${this.solCoin}"
                         list-title="$i18n{walletSolNetworksListTitle}">
   </wallet-networks-list>
-  <template is="dom-if" if="[[isBitcoinEnabled]]" restamp>
+  ${this.isBitcoinEnabled ? html`
     <wallet-networks-list id="btc-networks-section"
-                          coin="[[btcCoin]]"
+                          .coin="${this.btcCoin}"
                           list-title="$i18n{walletBtcNetworksListTitle}">
     </wallet-networks-list>
-  </template>
-  <template is="dom-if" if="[[isZCashEnabled]]" restamp>
+  ` : nothing}
+  ${this.isZCashEnabled ? html`
     <wallet-networks-list id="zec-networks-section"
-                          coin="[[zecCoin]]"
+                          .coin="${this.zecCoin}"
                           list-title="$i18n{walletZecNetworksListTitle}">
     </wallet-networks-list>
-  </template>
-  <template is="dom-if" if="[[isCardanoEnabled]]" restamp>
+  ` : nothing}
+  ${this.isCardanoEnabled ? html`
     <wallet-networks-list id="ada-networks-section"
-                          coin="[[adaCoin]]"
+                          .coin="${this.adaCoin}"
                           list-title="$i18n{walletCardanoNetworksListTitle}">
     </wallet-networks-list>
-  </template>
-  <template is="dom-if" if="[[isPolkadotEnabled]]" restamp>
+  ` : nothing}
+  ${this.isPolkadotEnabled ? html`
     <wallet-networks-list id="dot-networks-section"
-                          coin="[[dotCoin]]"
+                          .coin="${this.dotCoin}"
                           list-title="$i18n{walletCardanoNetworksListTitle}">
     </wallet-networks-list>
-  </template>
+  ` : nothing}
 </settings-subpage>
+<!--_html_template_end_-->`
+}
