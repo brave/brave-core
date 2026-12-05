@@ -34,6 +34,9 @@ export default function createAIChatApi(
   bookmarksService: Closable<Mojom.BookmarksPageHandlerInterface>,
   historyService: Closable<Mojom.HistoryUIHandlerInterface>,
   metrics: Closable<Mojom.MetricsInterface>,
+  // <if expr="is_desktop">
+  dictationHandler: Closable<Mojom.DictationHandlerInterface>,
+  // </if>
 ) {
   // Hang on to some receiver references as in some cases we're passed
   // the remote from an event on another receiver.
@@ -124,6 +127,19 @@ export default function createAIChatApi(
         },
       }),
 
+      // <if expr="is_desktop">
+      ...endpointsFor(dictationHandler, {
+        getDictationLocales: {
+          response: (result) => result,
+          placeholderData: {
+            locales: [] as string[],
+            selectedLocale: '',
+            canDownloadMoreLocales: false,
+          },
+        },
+      }),
+      // </if>
+
       ...endpointsFor(bookmarksService, {
         getBookmarks: {
           response: (result) => result.bookmarks,
@@ -181,6 +197,12 @@ export default function createAIChatApi(
         Mojom.MetricsInterface,
         VoidMethodKeys<Mojom.MetricsInterface>
       >,
+      // <if expr="is_desktop">
+      dictationHandler: dictationHandler as Pick<
+        Mojom.DictationHandlerInterface,
+        VoidMethodKeys<Mojom.DictationHandlerInterface>
+      >,
+      // </if>
     },
 
     // Events are subscribable data and offer an easy hook to wrap the subscription

@@ -20,6 +20,11 @@ import FullPage from '../components/full_page'
 import Loading from '../components/loading'
 import Main from '../components/main'
 import ACTIONS_LIST from './story_utils/actions'
+import {
+  FAKE_DICTATION_OUTCOMES,
+  FakeDictationOutcome,
+  installFakeSpeechRecognition,
+} from './story_utils/fake_speech_recognition'
 import styles from './style.module.scss'
 import StorybookConversationEntries from './story_utils/ConversationEntries'
 import UntrustedMockContext from '../../untrusted_conversation_frame/mock_untrusted_conversation_context'
@@ -403,6 +408,9 @@ type CustomArgs = {
   skillDialog: Mojom.Skill | null
   selectedActionType: Mojom.ActionType | undefined
   selectedSkill: Mojom.Skill | undefined
+  // 'off' is no speech model, so the desktop mic does not show. The other
+  // values say what happens after the mic starts.
+  dictation: 'off' | FakeDictationOutcome
 }
 
 const args: CustomArgs = {
@@ -461,6 +469,7 @@ const args: CustomArgs = {
   skillDialog: null,
   selectedActionType: undefined,
   selectedSkill: undefined,
+  dictation: 'off',
 }
 
 const CONVERSATION_ID_CONTROL = {
@@ -506,6 +515,10 @@ const meta: Meta<CustomArgs> = {
     generatingConversationId: CONVERSATION_ID_CONTROL,
     completedNotViewedConversationId: CONVERSATION_ID_CONTROL,
     awaitingUserInputConversationId: CONVERSATION_ID_CONTROL,
+    dictation: {
+      options: ['off', ...FAKE_DICTATION_OUTCOMES],
+      control: { type: 'select' },
+    },
     ratingTurnUuid: {
       options: [{ isLiked: true, turnUuid: 'turn-uuid' }],
       control: { type: 'select' },
@@ -639,6 +652,21 @@ function StoryContext(
   const getConversationHistory = () =>
     getConversationContent(argsRef.current.conversation_content)
 
+  React.useEffect(
+    () =>
+      installFakeSpeechRecognition(() =>
+        argsRef.current.dictation === 'off'
+          ? 'speech'
+          : argsRef.current.dictation,
+      ),
+    [],
+  )
+
+  // The composer text, so that dictation can change it. The inputText arg
+  // sets it again.
+  const [inputText, setInputText] = React.useState(args.inputText)
+  React.useEffect(() => setInputText(args.inputText), [args.inputText])
+
   return (
     <MockContext
       service={{
@@ -673,6 +701,14 @@ function StoryContext(
             history: argsRef.current.isHistoryEnabled
               ? SAMPLE_HISTORY_ENTRIES
               : [],
+          }),
+      }}
+      dictationHandler={{
+        getDictationLocales: () =>
+          Promise.resolve({
+            locales: argsRef.current.dictation === 'off' ? [] : ['en-US'],
+            selectedLocale: argsRef.current.dictation === 'off' ? '' : 'en-US',
+            canDownloadMoreLocales: false,
           }),
       }}
       initialState={React.useMemo(
@@ -748,7 +784,8 @@ function StoryContext(
       conversationOverrides={{
         isFeedbackFormVisible: args.isFeedbackFormVisible,
         ratingTurnUuid: args.ratingTurnUuid,
-        inputText: args.inputText,
+        inputText,
+        setInputText,
         selectedActionType: args.selectedActionType,
         selectedSkill: args.selectedSkill,
         attachmentsDialog: args.attachmentsDialog,
@@ -862,6 +899,11 @@ export const _WithSearch = GetPanelStory({
 export const _WithSearching = GetPanelStory({
   conversation_content: 'SEARCHING',
   isGenerating: true,
+})
+
+export const _WithDictation = GetPanelStory({
+  conversation_content: 'ALL',
+  dictation: 'speech',
 })
 
 export const _WithMemory = GetPanelStory({
