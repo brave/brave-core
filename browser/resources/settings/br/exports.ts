@@ -25,7 +25,7 @@ export {BraveSyncBrowserProxy} from '../brave_sync_page/brave_sync_browser_proxy
 export type {BraveDeviceInfo, BraveSyncStatus} from '../brave_sync_page/brave_sync_browser_proxy.js';
 
 // <if expr="enable_ai_chat">
-export {BraveLeoAssistantBrowserProxyImpl} from '../brave_leo_assistant_page/brave_leo_assistant_browser_proxy.js';
+export {BraveLeoAssistantBrowserProxyImpl, OperationResult, PremiumStatus} from '../brave_leo_assistant_page/brave_leo_assistant_browser_proxy.js';
 export type {BraveLeoAssistantBrowserProxy} from '../brave_leo_assistant_page/brave_leo_assistant_browser_proxy.js';
 // </if>
 
