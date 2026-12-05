@@ -89,6 +89,14 @@ class BraveRequestInfo {
   const std::optional<url::Origin>& request_initiator() const;
   void set_request_initiator(const std::optional<url::Origin>& value);
 
+  // The origin to treat as first party when matching adblock rules against this
+  // request, set by `MakeCTX()`. Shields ignores sandboxing, so an opaque
+  // origin is replaced by its precursor origin when it has one. Use it only for
+  // adblock rule matching. If it is opaque, `GetURL()` on it returns an empty
+  // GURL.
+  const url::Origin& first_party_origin_for_adblock_rules() const;
+  void set_first_party_origin_for_adblock_rules(const url::Origin& value);
+
   bool internal_redirect() const;
   void set_internal_redirect(bool value);
 
@@ -223,6 +231,7 @@ class BraveRequestInfo {
   GURL tab_origin_;
   GURL tab_url_;
   std::optional<url::Origin> request_initiator_;
+  url::Origin first_party_origin_for_adblock_rules_;
 
   bool internal_redirect_ = false;
   GURL redirect_source_;
