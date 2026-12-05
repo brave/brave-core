@@ -5,11 +5,11 @@
 
 import './brave_sync_code_dialog.js';
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {BaseMixin} from '../base_mixin.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import {BraveSyncBrowserProxy} from './brave_sync_browser_proxy.js';
-import {getTemplate} from './brave_sync_setup.html.js'
+import {getCss} from './brave_sync_setup.css.js'
+import {getHtml} from './brave_sync_setup.html.js'
 
 /**
  * @fileoverview
@@ -17,25 +17,28 @@ import {getTemplate} from './brave_sync_setup.html.js'
  * settings.
  */
 
-const SettingsBraveSyncSetupElementBase =
-  I18nMixin(BaseMixin(PolymerElement)) as {
-    new(): PolymerElement & I18nMixinInterface
-  }
+const SettingsBraveSyncSetupElementBase = I18nMixinLit(CrLitElement)
+
+type SyncCodeDialogType = 'qr' | 'words' | 'input' | 'choose' | null
 
 export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElementBase {
   static get is() {
     return 'settings-brave-sync-setup'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
       syncCode: {
         type: String,
-        notify: true
+        notify: true,
       },
       /**
       * Sync code dialog type. Can only have 1 at a time, so use a single property.
@@ -45,30 +48,34 @@ export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElement
         type: String,
         notify: true,
       },
-      isSubmittingSyncCode_: {
-        type: Boolean,
-        value: false,
-      },
-      isGettingSyncCode_: {
-        type: Boolean,
-        value: false,
-      },
-      syncCodeValidationError_: {
-        type: String,
-        value: '',
-      }
+      isSubmittingSyncCode_: {type: Boolean},
+      isGettingSyncCode_: {type: Boolean},
+      syncCodeValidationError_: {type: String},
     };
   }
 
-  private declare syncCode: string | undefined;
-  private declare syncCodeDialogType: 'qr' | 'words' | 'input' | 'choose' | null;
-  private declare isSubmittingSyncCode_: boolean;
-  private declare isGettingSyncCode_: boolean;
-  private declare syncCodeValidationError_: string;
+  accessor syncCode: string | undefined = undefined;
+  accessor syncCodeDialogType: SyncCodeDialogType = null;
+  private accessor isSubmittingSyncCode_: boolean = false;
+  protected accessor isGettingSyncCode_: boolean = false;
+  protected accessor syncCodeValidationError_: string = '';
 
   syncBrowserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance();
 
-  async handleStartSyncChain_() {
+  protected onCodeTypeChanged_(e: CustomEvent<{value: SyncCodeDialogType}>) {
+    this.syncCodeDialogType = e.detail.value
+  }
+
+  protected onSyncCodeChanged_(e: CustomEvent<{value: string | undefined}>) {
+    this.syncCode = e.detail.value
+  }
+
+  protected onSyncCodeValidationErrorChanged_(
+      e: CustomEvent<{value: string}>) {
+    this.syncCodeValidationError_ = e.detail.value
+  }
+
+  protected async onStartSyncChainClick_() {
     this.isGettingSyncCode_ = true
     const syncCode = await this.syncBrowserProxy_.getSyncCode()
     this.isGettingSyncCode_ = false
@@ -76,12 +83,12 @@ export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElement
     this.syncCodeDialogType = 'choose'
   }
 
-  handleJoinSyncChain_() {
+  protected onJoinSyncChainClick_() {
     this.syncCode = undefined
     this.syncCodeDialogType = 'input'
   }
 
-  handleSyncCodeDialogDone_() {
+  protected onSyncCodeDialogDone_() {
     if (this.syncCodeDialogType === 'input') {
       const messageText = this.i18n('braveSyncFinalSecurityWarning')
       const shouldProceed = confirm(messageText)
@@ -108,6 +115,12 @@ export class SettingsBraveSyncSetupElement extends SettingsBraveSyncSetupElement
       this.syncCodeDialogType = null
       this.dispatchEvent(new CustomEvent('setup-success'))
     }
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-sync-setup': SettingsBraveSyncSetupElement;
   }
 }
 
