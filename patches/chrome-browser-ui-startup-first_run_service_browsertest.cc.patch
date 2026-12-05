@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/startup/first_run_service_browsertest.cc b/chrome/browser/ui/startup/first_run_service_browsertest.cc
+index 6d038b4eefa9a2bc4bc4eb6f0194136ea38569dd..92d3c381f47efd91680213f341b89fdeec28e486 100644
+--- a/chrome/browser/ui/startup/first_run_service_browsertest.cc
++++ b/chrome/browser/ui/startup/first_run_service_browsertest.cc
+@@ -16,6 +16,7 @@
+ #include "base/test/metrics/histogram_tester.h"
+ #include "base/test/scoped_feature_list.h"
+ #include "base/test/test_future.h"
++#include "brave/grit/brave_generated_resources.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/policy/chrome_browser_policy_connector.h"
+ #include "chrome/browser/profiles/profile_test_util.h"
+@@ -347,7 +348,7 @@ IN_PROC_BROWSER_TEST_P(FirstRunServicePolicyBrowserTest, OpenFirstRunIfNeeded) {
+   // finalisation is not expected to happen, so the default name should remain.
+   if (!GetParam().should_open_fre && !signin_util::IsForceSigninEnabled()) {
+     expected_profile_name = l10n_util::GetStringUTF16(
+-        IDS_SIGNIN_DICE_WEB_INTERCEPT_ENTERPRISE_PROFILE_NAME);
++        IDS_PROFILE_MENU_BRAVE_PLACEHOLDER_PROFILE_NAME);
+   }
+ 
+   if (expected_profile_name.has_value()) {
