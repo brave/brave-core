@@ -3,231 +3,170 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { PrefServiceObserverMixinLit } from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import { WebUiListenerMixinLit } from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import {
-  PrefServiceObserverMixin,
-  PrefServiceObserverMixinInterface,
-} from '../pref_service_observer_mixin.js'
-import {
-  WebUiListenerMixin,
-  WebUiListenerMixinInterface,
-} from '../web_ui_listener_mixin.js'
 import { loadTimeData } from '../i18n_setup.js'
 
-import { getTemplate } from './brave_personalization_options.html.js'
+import { getCss } from './brave_personalization_options.css.js'
+import { getHtml } from './brave_personalization_options.html.js'
 import {
   BravePrivacyBrowserProxy,
   BravePrivacyBrowserProxyImpl,
 } from './brave_privacy_page_browser_proxy.js'
 
 import { assert } from 'chrome://resources/js/assert.js'
+import type { DropdownMenuOptionList } from '../controls/settings_dropdown_menu.js'
 import { SettingsToggleButtonElement } from '../controls/settings_toggle_button.js'
 
-import '../site_settings/md_select.css.js'
 import 'chrome://resources/cr_elements/cr_icon/cr_icon.js'
 import '../controls/settings_dropdown_menu.js'
 import '../privacy_page/do_not_track_toggle.js'
 
-const SettingsBravePersonalizationOptionsBase = WebUiListenerMixin(
-  PrefServiceObserverMixin(PolymerElement),
-) as {
-  new (): PolymerElement &
-    WebUiListenerMixinInterface &
-    PrefServiceObserverMixinInterface
-}
+const SettingsBravePersonalizationOptionsElementBase = WebUiListenerMixinLit(
+  PrefServiceObserverMixinLit(CrLitElement),
+)
 
-export class SettingsBravePersonalizationOptions extends SettingsBravePersonalizationOptionsBase {
+export class SettingsBravePersonalizationOptionsElement extends SettingsBravePersonalizationOptionsElementBase {
   static get is() {
     return 'settings-brave-personalization-options'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      webRTCPolicies_: {
-        readOnly: true,
-        type: Array,
-        value: function () {
-          return [
-            { value: 'default', name: loadTimeData.getString('webRTCDefault') },
-            {
-              value: 'default_public_and_private_interfaces',
-              name: loadTimeData.getString('defaultPublicAndPrivateInterfaces'),
-            },
-            {
-              value: 'default_public_interface_only',
-              name: loadTimeData.getString('defaultPublicInterfaceOnly'),
-            },
-            {
-              value: 'disable_non_proxied_udp',
-              name: loadTimeData.getString('disableNonProxiedUdp'),
-            },
-          ]
-        },
-      },
-      webRTCPolicy_: String,
-      historyRetentionOptions_: {
-        readOnly: true,
-        type: Array,
-        value: function () {
-          return [
-            { value: 1, name: loadTimeData.getString('historyRetentionOneDay') },
-            {
-              value: 7,
-              name: loadTimeData.getString('historyRetentionOneWeek'),
-            },
-            {
-              value: 30,
-              name: loadTimeData.getString('historyRetentionOneMonth'),
-            },
-            {
-              value: 90,
-              name: loadTimeData.getString('historyRetentionThreeMonths'),
-            },
-            {
-              value: 180,
-              name: loadTimeData.getString('historyRetentionSixMonths'),
-            },
-            {
-              value: 365,
-              name: loadTimeData.getString('historyRetentionOneYear'),
-            },
-            {
-              value: 365 * 5,
-              name: loadTimeData.getString('historyRetentionFiveYears'),
-            },
-            {
-              value: -1,
-              name: loadTimeData.getString('historyRetentionForever'),
-            },
-          ]
-        },
-      },
-      isDebounceFeatureEnabled_: {
-        readOnly: true,
-        type: Boolean,
-        value: function () {
-          return loadTimeData.getBoolean('isDebounceFeatureEnabled')
-        },
-      },
-      isRequestOTRFeatureEnabled_: {
-        readOnly: true,
-        type: Boolean,
-        value: function () {
-          return loadTimeData.getBoolean('isRequestOTRFeatureEnabled')
-        },
-      },
-      isPsstFeatureEnabled_: {
-        readOnly: true,
-        type: Boolean,
-        value: function () {
-          return loadTimeData.getBoolean('isPsstFeatureEnabled')
-        },
-      },
       // <if expr="enable_local_ai">
-      isSemanticHistorySearchAvailable_: {
-        readOnly: true,
-        type: Boolean,
-        value: function () {
-          return loadTimeData.getBoolean('isSemanticHistorySearchAvailable')
-        },
-      },
-      isOnDeviceSpeechModelAvailable_: {
-        readOnly: true,
-        type: Boolean,
-        value: function () {
-          return loadTimeData.getBoolean('isOnDeviceSpeechModelAvailable')
-        },
-      },
-      semanticHistorySearchPref_: Object,
-      // The values of `local_ai::OnDeviceSpeechModel`, and 0 for no model. The
-      // multilingual model also serves English.
-      onDeviceSpeechModelOptions_: {
-        readOnly: true,
-        type: Array,
-        value: function () {
-          const options = [
-            { value: 0, name: loadTimeData.getString('onDeviceSpeechModelOff') },
-            {
-              value: 1,
-              name: loadTimeData.getString('onDeviceSpeechModelEnglish'),
-            },
-          ]
-          if (
-            loadTimeData.getBoolean('isOnDeviceSpeechMultilingualModelAvailable')
-          ) {
-            options.push({
-              value: 2,
-              name: loadTimeData.getString('onDeviceSpeechModelMultilingual'),
-            })
-          }
-          return options
-        },
-      },
+      semanticHistorySearchPref_: { type: Object },
       // </if>
-      requestOTRActions_: {
-        readOnly: true,
-        type: Array,
-        value: function () {
-          return [
-            { value: 0, name: loadTimeData.getString('requestOTRDefault') },
-            { value: 1, name: loadTimeData.getString('requestOTRAlways') },
-            { value: 2, name: loadTimeData.getString('requestOTRNever') },
-          ]
-        },
-      },
-      requestOTRAction_: String,
-      pushMessagingPref_: Object,
-      isWindowsRecallAvailable_: {
-        readOnly: true,
-        type: Boolean,
-        value: () => {
-          return loadTimeData.getBoolean('isWindowsRecallAvailable')
-        },
-      },
-      windowsRecallDisabled_: Boolean,
+      pushMessagingPref_: { type: Object },
+      // <if expr="is_win">
+      windowsRecallDisabled_: { type: Boolean },
+      // </if>
     }
   }
 
-  declare private webRTCPolicies_: Object[]
-  declare private webRTCPolicy_: String
-  declare private historyRetentionOptions_: Object[]
-  declare private isDebounceFeatureEnabled_: boolean
-  declare private isRequestOTRFeatureEnabled_: boolean
-  declare private isPsstFeatureEnabled_: boolean
-  // <if expr="enable_local_ai">
-  declare private isSemanticHistorySearchAvailable_: boolean
-  declare private isOnDeviceSpeechModelAvailable_: boolean
-  declare private semanticHistorySearchPref_: chrome.settingsPrivate.PrefObject<boolean>
-  declare private onDeviceSpeechModelOptions_: Object[]
+  protected readonly webRTCPolicies_: DropdownMenuOptionList = [
+    { value: 'default', name: loadTimeData.getString('webRTCDefault') },
+    {
+      value: 'default_public_and_private_interfaces',
+      name: loadTimeData.getString('defaultPublicAndPrivateInterfaces'),
+    },
+    {
+      value: 'default_public_interface_only',
+      name: loadTimeData.getString('defaultPublicInterfaceOnly'),
+    },
+    {
+      value: 'disable_non_proxied_udp',
+      name: loadTimeData.getString('disableNonProxiedUdp'),
+    },
+  ]
+  protected readonly historyRetentionOptions_: DropdownMenuOptionList = [
+    { value: 1, name: loadTimeData.getString('historyRetentionOneDay') },
+    {
+      value: 7,
+      name: loadTimeData.getString('historyRetentionOneWeek'),
+    },
+    {
+      value: 30,
+      name: loadTimeData.getString('historyRetentionOneMonth'),
+    },
+    {
+      value: 90,
+      name: loadTimeData.getString('historyRetentionThreeMonths'),
+    },
+    {
+      value: 180,
+      name: loadTimeData.getString('historyRetentionSixMonths'),
+    },
+    {
+      value: 365,
+      name: loadTimeData.getString('historyRetentionOneYear'),
+    },
+    {
+      value: 365 * 5,
+      name: loadTimeData.getString('historyRetentionFiveYears'),
+    },
+    {
+      value: -1,
+      name: loadTimeData.getString('historyRetentionForever'),
+    },
+  ]
+  protected readonly isDebounceFeatureEnabled_: boolean =
+    loadTimeData.getBoolean('isDebounceFeatureEnabled')
+  protected readonly isRequestOTRFeatureEnabled_: boolean =
+    loadTimeData.getBoolean('isRequestOTRFeatureEnabled')
+  // <if expr="enable_psst">
+  protected readonly isPsstFeatureEnabled_: boolean =
+    loadTimeData.getBoolean('isPsstFeatureEnabled')
   // </if>
-  declare private requestOTRActions_: Object[]
-  declare private requestOTRAction_: String
-  declare private pushMessagingPref_: chrome.settingsPrivate.PrefObject<boolean>
-  declare private isWindowsRecallAvailable_: boolean
-  declare private windowsRecallDisabled_: boolean
+  // <if expr="enable_local_ai">
+  protected readonly isSemanticHistorySearchAvailable_: boolean =
+    loadTimeData.getBoolean('isSemanticHistorySearchAvailable')
+  protected readonly isOnDeviceSpeechModelAvailable_: boolean =
+    loadTimeData.getBoolean('isOnDeviceSpeechModelAvailable')
+  protected accessor semanticHistorySearchPref_:
+    | chrome.settingsPrivate.PrefObject<boolean>
+    | undefined
+  // The values of `local_ai::OnDeviceSpeechModel`, and 0 for no model. The
+  // multilingual model also serves English.
+  protected readonly onDeviceSpeechModelOptions_: DropdownMenuOptionList = (() => {
+    const options = [
+      { value: 0, name: loadTimeData.getString('onDeviceSpeechModelOff') },
+      {
+        value: 1,
+        name: loadTimeData.getString('onDeviceSpeechModelEnglish'),
+      },
+    ]
+    if (loadTimeData.getBoolean('isOnDeviceSpeechMultilingualModelAvailable')) {
+      options.push({
+        value: 2,
+        name: loadTimeData.getString('onDeviceSpeechModelMultilingual'),
+      })
+    }
+    return options
+  })()
+  // </if>
+  protected readonly requestOTRActions_: DropdownMenuOptionList = [
+    { value: 0, name: loadTimeData.getString('requestOTRDefault') },
+    { value: 1, name: loadTimeData.getString('requestOTRAlways') },
+    { value: 2, name: loadTimeData.getString('requestOTRNever') },
+  ]
+  protected accessor pushMessagingPref_:
+    | chrome.settingsPrivate.PrefObject<boolean>
+    | undefined
+  // <if expr="is_win">
+  protected readonly isWindowsRecallAvailable_: boolean =
+    loadTimeData.getBoolean('isWindowsRecallAvailable')
+  protected accessor windowsRecallDisabled_: boolean | undefined
+  // </if>
 
   browserProxy_: BravePrivacyBrowserProxy =
     BravePrivacyBrowserProxyImpl.getInstance()
 
-  shouldShowRestart_(enabled: boolean) {
+  protected shouldShowRestart_(enabled: boolean) {
     return enabled != this.browserProxy_.wasPushMessagingEnabledAtStartup()
   }
 
-  shouldShowRestartWindowsRecall_(disabled: boolean) {
+  // <if expr="is_win">
+  protected shouldShowRestartWindowsRecall_(disabled: boolean) {
     return disabled != this.browserProxy_.wasWindowsRecallDisabledAtStartup()
   }
+  // </if>
 
   // <if expr="enable_local_ai">
   // The index is built at profile setup, so the toggle only takes effect on
   // the next launch. `semanticHistorySearchEnabledAtStartup` is the value the
   // embedding services were built with and is fixed for the session, so
   // comparing against it survives a reload of this page.
-  shouldShowRestartSemanticHistorySearch_(enabled: boolean) {
+  protected shouldShowRestartSemanticHistorySearch_(enabled: boolean) {
     return (
       enabled !=
       loadTimeData.getBoolean('semanticHistorySearchEnabledAtStartup')
@@ -235,17 +174,19 @@ export class SettingsBravePersonalizationOptions extends SettingsBravePersonaliz
   }
   // </if>
 
-  windowsRecallDisabledChange_(event: Event) {
+  // <if expr="is_win">
+  protected onWindowsRecallSettingsBooleanControlChange_(event: Event) {
     const target = event.target
     assert(target instanceof SettingsToggleButtonElement)
     this.browserProxy_.setWindowsRecallDisabled(target.checked)
   }
 
-  setWindowsRecallDisabled_(disabled: boolean) {
+  private setWindowsRecallDisabled_(disabled: boolean) {
     this.windowsRecallDisabled_ = disabled
   }
+  // </if>
 
-  restartBrowser_(e: Event) {
+  protected onRestartClick_(e: Event) {
     e.stopPropagation()
     window.open('chrome://restart', '_self')
   }
@@ -260,11 +201,8 @@ export class SettingsBravePersonalizationOptions extends SettingsBravePersonaliz
       'semanticHistorySearchPref_',
     )
     // </if>
-  }
 
-  override ready() {
-    super.ready()
-
+    // <if expr="is_win">
     if (this.isWindowsRecallAvailable_) {
       this.addWebUiListener(
         'windows-recall-disabled-changed',
@@ -274,10 +212,18 @@ export class SettingsBravePersonalizationOptions extends SettingsBravePersonaliz
         .isWindowsRecallDisabled()
         .then(this.setWindowsRecallDisabled_.bind(this))
     }
+    // </if>
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-personalization-options':
+      SettingsBravePersonalizationOptionsElement
   }
 }
 
 customElements.define(
-  SettingsBravePersonalizationOptions.is,
-  SettingsBravePersonalizationOptions,
+  SettingsBravePersonalizationOptionsElement.is,
+  SettingsBravePersonalizationOptionsElement,
 )
