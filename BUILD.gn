@@ -237,8 +237,12 @@ if (!is_ios) {
       data_deps += [ ":brave_vpn_data_deps" ]
     }
 
-    if (!is_ios) {
+    if (is_mac) {
+      # the framework copies these paks into Resources.
       deps += [ ":packed_resources" ]
+    } else if (!is_ios) {
+      # Runtime files only. See //chrome:chrome_initial.
+      data_deps += [ ":packed_resources" ]
     }
   }
 
@@ -443,6 +447,12 @@ if (!is_ios) {
       copy_data_to_bundle = true
     } else {
       output_dir = root_out_dir
+
+      # Puts the pak paths in data, which runtime_deps collects. Mac uses
+      # copy_data_to_bundle instead. Same as //chrome:packed_resources.
+      if (!is_android) {
+        mark_as_data = true
+      }
     }
   }
 }

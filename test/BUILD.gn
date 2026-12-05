@@ -655,7 +655,10 @@ test("brave_unit_tests") {
   }
 
   if (is_linux || is_chromeos || is_win) {
-    data_deps += [ "//chrome:packed_resources" ]
+    data_deps += [
+      "//brave:packed_resources",
+      "//chrome:packed_resources",
+    ]
   }
 
   if (is_mac) {
@@ -881,14 +884,17 @@ if (!is_android) {
 
     sources = [ "//chrome/test/base/interactive_ui_tests_main.cc" ]
 
+    data_deps = [
+      "//brave:packed_resources",
+      "//chrome:packed_resources",
+    ]
+
     deps = [
       ":browser_test_support",
-      "//brave:packed_resources",
       "//brave/browser/ui/sidebar:interactive_ui_tests",
       "//brave/browser/ui/views/frame/vertical_tabs:interactive_ui_tests",
       "//brave/browser/ui/views/tabs/dragging:interactive_ui_tests",
       "//brave/browser/ui/webui/brave_shields:interactive_ui_tests",
-      "//chrome:packed_resources",
       "//chrome/browser",
       "//chrome/test:test_support",
       "//chrome/test:test_support_ui",
@@ -946,6 +952,8 @@ if (!is_android) {
 
     public_deps = [ ":browser_tests_runner" ]
 
+    data_deps = [ "//chrome:packed_resources" ]
+
     deps = [
       "//base",
       "//brave/base/test:test_vendor_is_brave",
@@ -953,7 +961,6 @@ if (!is_android) {
       "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/components/brave_ads/buildflags",
       "//brave/components/brave_rewards/core/buildflags",
-      "//chrome:packed_resources",
       "//chrome:resources",
       "//chrome:strings",
       "//chrome/browser",
@@ -1635,8 +1642,12 @@ test("brave_browser_tests") {
       "//brave/browser/ui/browser_navigator_browsertest.cc",
       "//brave/browser/ui/toolbar/brave_location_bar_model_delegate_browsertest.cc",
     ]
-    deps += [
+    data_deps = [
       "//brave:packed_resources",
+      "//chrome:packed_resources",
+    ]
+
+    deps += [
       "//brave/app/theme:brave_theme_resources_grit",
       "//brave/app/theme:brave_unscaled_resources_grit",
       "//brave/browser/banners:browser_tests",
@@ -1654,7 +1665,6 @@ test("brave_browser_tests") {
       "//brave/browser/ui/whats_new:browser_test",
       "//brave/browser/url_sanitizer:browser_tests",
       "//brave/components/vector_icons",
-      "//chrome:packed_resources",
       "//chrome/browser/apps/app_service",
       "//chrome/browser/password_manager",
       "//chrome/browser/themes",
