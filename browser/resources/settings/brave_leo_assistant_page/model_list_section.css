@@ -1,0 +1,87 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+   This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file,
+   You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=//resources/cr_elements/cr_shared_style_lit.css.js
+ * #import=../settings_shared_lit.css.js
+ * #include=cr-shared-style-lit settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+.ollama-toggle {
+  margin-bottom: var(--leo-spacing-xl);
+  border-top: none !important;
+  border-bottom: 1px solid var(--leo-color-divider-subtle);
+  --iron-icon-width: 20px;
+  --iron-icon-height: 20px;
+  --iron-icon-fill-color: var(--leo-color-icon-default);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 1px solid var(--leo-color-divider-subtle);
+  border-radius: var(--leo-radius-m);
+}
+
+.model {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--leo-spacing-l) var(--leo-spacing-xl);
+  border-bottom: 1px solid var(--leo-color-divider-subtle);
+}
+
+.model:last-of-type {
+  border-bottom: none;
+}
+
+.model-info {
+  display: flex;
+  align-items: center;
+  gap: var(--leo-spacing-l);
+  min-width: 0;
+}
+
+.model-text {
+  min-width: 0;
+}
+
+.model-icon {
+  --iron-icon-width: 20px;
+  --iron-icon-height: 20px;
+  --iron-icon-fill-color: var(--leo-color-icon-default);
+  flex-shrink: 0;
+}
+
+.list-container {
+  padding: 0 var(--leo-spacing-xl) var(--leo-spacing-xl) var(--leo-spacing-xl);
+}
+
+.action-box {
+  padding: var(--leo-spacing-xl);
+}
+
+.model-text .label {
+  font: var(--leo-font-default-regular);
+}
+
+.label-secondary {
+  font: var(--leo-font-small-regular);
+  color: var(--leo-color-text-secondary);
+}
+
+.header {
+  padding: var(--leo-spacing-2xl);
+}
+
+.main-header {
+  font: var(--leo-font-heading-h4);
+}
+
+cr-icon-button.size-20 {
+  --iron-icon-width: 20px;
+}
