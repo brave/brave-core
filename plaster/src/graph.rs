@@ -79,6 +79,23 @@ impl Node {
     }
 }
 
+/// The Java scopes code is found in, and the top level of the file.
+const JAVA_CODE: &[Option<Kind>] = &[
+    None,
+    Some(Kind::JavaType),
+    Some(Kind::JavaEnum),
+    Some(Kind::JavaMethod),
+    Some(Kind::JavaConstructor),
+    Some(Kind::JavaField),
+    Some(Kind::JavaAnonymous),
+    Some(Kind::JavaStaticBlock),
+    Some(Kind::JavaCondition),
+    Some(Kind::JavaCase),
+    Some(Kind::JavaCall),
+    Some(Kind::JavaStatement),
+    Some(Kind::JavaInitialiser),
+];
+
 /// Which kinds a kind may be nested in; `None` is the top level of a file.
 fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
     const TYPES: &[Option<Kind>] = &[Some(Kind::Type), Some(Kind::Struct), Some(Kind::Union)];
@@ -101,6 +118,13 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::JavaEnum),
         Some(Kind::JavaIntDef),
         Some(Kind::JavaAnonymous),
+        Some(Kind::JavaStaticBlock),
+        Some(Kind::JavaCondition),
+        Some(Kind::JavaCase),
+        Some(Kind::JavaCall),
+        Some(Kind::JavaStatement),
+        Some(Kind::JavaInitialiser),
+        Some(Kind::JavaSwitch),
     ];
     match kind {
         Kind::Type
@@ -124,21 +148,15 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
             &[Some(Kind::JavaType), Some(Kind::JavaEnum), Some(Kind::JavaAnonymous)]
         }
         Kind::JavaConstructor => &[Some(Kind::JavaType), Some(Kind::JavaEnum)],
-        Kind::JavaAnonymous => &[
-            Some(Kind::JavaMethod),
-            Some(Kind::JavaConstructor),
-            Some(Kind::JavaField),
-            Some(Kind::JavaAnonymous),
-        ],
-        Kind::JavaConstruction => &[
-            None,
-            Some(Kind::JavaType),
-            Some(Kind::JavaEnum),
-            Some(Kind::JavaMethod),
-            Some(Kind::JavaConstructor),
-            Some(Kind::JavaField),
-            Some(Kind::JavaAnonymous),
-        ],
+        Kind::JavaAnonymous
+        | Kind::JavaConstruction
+        | Kind::JavaCall
+        | Kind::JavaStatement
+        | Kind::JavaCondition
+        | Kind::JavaInitialiser
+        | Kind::JavaSwitch => JAVA_CODE,
+        Kind::JavaCase => &[Some(Kind::JavaSwitch)],
+        Kind::JavaStaticBlock => &[Some(Kind::JavaType), Some(Kind::JavaEnum)],
         Kind::Method | Kind::Section => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],

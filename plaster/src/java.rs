@@ -42,22 +42,6 @@ const ORDER: &[&str] = &[
 
 const VISIBILITY: &[&str] = &["public", "protected", "private"];
 
-/// google-java-format's AOSP import groups, after the static imports;
-/// imports matching none come last.
-const IMPORT_GROUPS: &[&str] = &[
-    "android",
-    "androidx",
-    "com.android",
-    "dalvik",
-    "libcore",
-    "com",
-    "junit",
-    "net",
-    "org",
-    "java",
-    "javax",
-];
-
 /// An annotation, which a modifier list may hold, or a keyword.
 static MODIFIER_TOKEN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"@[\w.]+(?:\s*\((?:[^()]|\([^()]*\))*\))?|\b[a-z]+(?:-[a-z]+)?\b").expect("valid")
@@ -71,6 +55,46 @@ fn entry_name(entry: &str) -> &str {
 
 fn exact(text: &str) -> String {
     format!("^{}$", regex::escape(text))
+}
+
+/// A regex matching `text` whatever whitespace separates its characters.
+fn spaced(text: &str) -> String {
+    let body: String = text
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .map(|c| format!("{}\\s*", regex::escape(&c.to_string())))
+        .collect();
+    format!("^{}$", body.strip_suffix("\\s*").unwrap_or(&body))
+}
+
+/// A regex matching `(text)`, whitespace aside.
+fn parenthesised(text: &str) -> String {
+    let inner = spaced(text);
+    format!("^\\(\\s*{}\\s*\\)$", &inner[1..inner.len() - 1])
+}
+
+fn statement_kinds() -> Value {
+    let kinds = [
+        "expression_statement",
+        "local_variable_declaration",
+        "return_statement",
+        "if_statement",
+        "for_statement",
+        "enhanced_for_statement",
+        "while_statement",
+        "do_statement",
+        "try_statement",
+        "try_with_resources_statement",
+        "throw_statement",
+        "break_statement",
+        "continue_statement",
+        "yield_statement",
+        "switch_expression",
+        "synchronized_statement",
+        "labeled_statement",
+        "assert_statement",
+    ];
+    json!(kinds.iter().map(|k| json!({"kind": k})).collect::<Vec<_>>())
 }
 
 fn optional_capture(with: Value, without: Value) -> Value {
@@ -91,8 +115,20 @@ fn body_of(owner: Value) -> Value {
 /// body, or a construct anywhere within its enclosing scope.
 fn declaration(graph: &Graph, id: NodeId) -> Value {
     let node = &graph.nodes[id];
-    let within_code = matches!(node.kind, Kind::JavaAnonymous | Kind::JavaConstruction);
+    let within_code = matches!(
+        node.kind,
+        Kind::JavaAnonymous
+            | Kind::JavaConstruction
+            | Kind::JavaCall
+            | Kind::JavaStatement
+            | Kind::JavaCondition
+            | Kind::JavaInitialiser
+            | Kind::JavaSwitch
+    );
     let inside = match node.parent {
+        Some(parent) if node.kind == Kind::JavaCase => {
+            Some(json!({"kind": "switch_block", "inside": declaration(graph, parent)}))
+        }
         Some(parent) if within_code => {
             let mut owner = declaration(graph, parent);
             owner["stopBy"] = json!("end");
@@ -141,6 +177,54 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
                 {"nthChild": 1, "inside": {"kind": "method_reference", "regex": "::\\s*new$"}},
             ],
         }),
+        Kind::JavaCall => {
+            let (object, method) = match node.name.rsplit_once('.') {
+                Some((object, method)) => (Some(object), method),
+                None => (None, node.name.as_str()),
+            };
+            let mut all = vec![json!({"has": {"field": "name", "regex": exact(method)}})];
+            if let Some(object) = object {
+                all.push(json!({"has": {"field": "object", "regex": spaced(object)}}));
+            }
+            if let Some(argument) = &node.qualifier {
+                all.push(
+                    json!({"has": {"field": "arguments", "has": {"regex": spaced(argument)}}}),
+                );
+            }
+            json!({"kind": "method_invocation", "all": all})
+        }
+        // By its start: the graph requires a single match.
+        Kind::JavaStatement => {
+            let text = spaced(&node.name);
+            json!({"any": statement_kinds(), "regex": &text[..text.len() - 1]})
+        }
+        Kind::JavaCondition => json!({
+            "kind": "if_statement",
+            "has": {"field": "condition", "regex": parenthesised(&node.name)},
+        }),
+        Kind::JavaInitialiser => json!({
+            "kind": "variable_declarator",
+            "has": {"field": "name", "regex": exact(&node.name)},
+        }),
+        Kind::JavaSwitch => json!({
+            "kind": "switch_expression",
+            "has": {"field": "condition", "regex": parenthesised(&node.name)},
+        }),
+        Kind::JavaCase => {
+            let label = match node.name.as_str() {
+                "default" => "^default$".to_owned(),
+                label => {
+                    let label = spaced(label);
+                    let label = &label[1..label.len() - 1];
+                    format!(r"^case\s+(?:.*,\s*)?{label}(?:,.*)?$")
+                }
+            };
+            json!({
+                "any": [{"kind": "switch_block_statement_group"}, {"kind": "switch_rule"}],
+                "has": {"kind": "switch_label", "regex": label},
+            })
+        }
+        Kind::JavaStaticBlock => json!({"kind": "static_initializer"}),
         _ => unreachable!("only Java declarations have a declaration rule"),
     };
     if let Some(inside) = inside {
@@ -172,7 +256,33 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
             optional("interfaces", "INTERFACES"),
             optional("type_parameters", "TYPE_PARAMETERS"),
         ]),
-        Kind::JavaMethod | Kind::JavaConstructor => json!([modifiers, optional("body", "BODY")]),
+        Kind::JavaMethod => json!([
+            modifiers,
+            optional("body", "BODY"),
+            {"has": {"field": "name", "pattern": "$NAME"}},
+        ]),
+        Kind::JavaConstructor => json!([modifiers, optional("body", "BODY")]),
+        Kind::JavaCall => json!([
+            {"has": {"field": "name", "pattern": "$NAME"}},
+            {"has": {"field": "arguments", "pattern": "$ARGS"}},
+            optional("object", "OBJECT"),
+        ]),
+        Kind::JavaCondition => json!([
+            {"has": {"field": "condition", "pattern": "$CONDITION"}},
+            optional_capture(
+                json!({"field": "consequence", "kind": "block", "pattern": "$BODY"}),
+                json!({"field": "consequence", "kind": "block"}),
+            ),
+        ]),
+        Kind::JavaInitialiser => json!([{"has": {
+            "field": "value",
+            "pattern": "$VALUE",
+            "any": [{"kind": "array_initializer"}, {"kind": "method_invocation"}],
+            "all": [optional("arguments", "ARGS")],
+        }}]),
+        Kind::JavaSwitch => json!([{"has": {"field": "body", "pattern": "$BODY"}}]),
+        Kind::JavaStaticBlock => json!([{"has": {"kind": "block", "pattern": "$BODY"}}]),
+        Kind::JavaStatement | Kind::JavaCase => json!(null),
         Kind::JavaField => json!([
             modifiers,
             {"has": {
@@ -189,10 +299,38 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
         Kind::JavaConstruction => json!(null),
         _ => unreachable!("only Java declarations have a scope rule"),
     };
-    if !captures.is_null() {
-        rule["all"] = captures;
+    if let Some(captures) = captures.as_array() {
+        // After the declaration's own conditions, if it has any.
+        let mut all = rule["all"].as_array().cloned().unwrap_or_default();
+        all.extend(captures.iter().cloned());
+        rule["all"] = json!(all);
     }
     Rule::new(&format!("node_{id}"), rule)
+}
+
+/// The statements holding the call: the innermost is its statement.
+fn statement_rule(graph: &Graph, id: NodeId) -> Rule {
+    let mut call = declaration(graph, id);
+    call["stopBy"] = json!("end");
+    Rule::new(&format!("node_{id}_statement"), json!({"any": statement_kinds(), "has": call}))
+}
+
+/// The labels of a case, and the cases and labels of a switch.
+fn labels_rule(graph: &Graph, id: NodeId) -> Rule {
+    Rule::new(
+        &format!("node_{id}_labels"),
+        json!({"kind": "switch_label", "inside": declaration(graph, id)}),
+    )
+}
+
+fn groups_rule(graph: &Graph, id: NodeId) -> Rule {
+    Rule::new(
+        &format!("node_{id}_groups"),
+        json!({
+            "any": [{"kind": "switch_block_statement_group"}, {"kind": "switch_rule"}],
+            "inside": {"kind": "switch_block", "inside": declaration(graph, id)},
+        }),
+    )
 }
 
 /// The constants of an enum, or of an `@IntDef` annotation type.
@@ -271,16 +409,71 @@ fn invocation_rule(graph: &Graph, id: NodeId) -> Rule {
     )
 }
 
+/// The elements of the comma-separated list in `region`, each without the
+/// blanks and comments around it.
+fn list_elements(source: &str, region: Range<usize>) -> Vec<Range<usize>> {
+    let bytes = source.as_bytes();
+    let mut elements = Vec::new();
+    let (mut first, mut last) = (None, 0);
+    let mut depth = 0usize;
+    let mut i = region.start;
+    while i < region.end {
+        let c = bytes[i];
+        let rest = &source[i..region.end];
+        if rest.starts_with("//") {
+            i += rest.find('\n').unwrap_or(rest.len());
+            continue;
+        }
+        if rest.starts_with("/*") {
+            i += rest.find("*/").map_or(rest.len(), |e| e + 2);
+            continue;
+        }
+        match c {
+            b'"' | b'\'' => {
+                let mut j = i + 1;
+                while j < region.end && bytes[j] != c {
+                    j += if bytes[j] == b'\\' { 2 } else { 1 };
+                }
+                first.get_or_insert(i);
+                last = (j + 1).min(region.end);
+                i = last;
+                continue;
+            }
+            b'(' | b'[' | b'{' => depth += 1,
+            b')' | b']' | b'}' => depth = depth.saturating_sub(1),
+            b',' if depth == 0 => {
+                if let Some(start) = first.take() {
+                    elements.push(start..last);
+                }
+                i += 1;
+                continue;
+            }
+            _ => {}
+        }
+        if !c.is_ascii_whitespace() {
+            first.get_or_insert(i);
+            last = i + 1;
+        }
+        i += 1;
+    }
+    if let Some(start) = first {
+        elements.push(start..last);
+    }
+    elements
+}
+
 fn collapse(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// An import as written: whether it is static, and the name it imports.
+/// An import as written, ordered as Chromium's google-java-format orders
+/// imports: static ones first, then Android's, third parties', Chromium's
+/// and Java's, each by name.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Import {
-    group: usize,
-    name: String,
     is_static: bool,
+    category: u8,
+    name: String,
 }
 
 impl Import {
@@ -290,24 +483,31 @@ impl Import {
             Some(name) => (true, name.trim().to_owned()),
             None => (false, spelling),
         };
-        // The longest matching prefix decides, so `com.android` is not `com`.
-        let group = if is_static {
+        let starts = |prefixes: &[&str]| prefixes.iter().any(|p| name.starts_with(p));
+        let category = if starts(&["android.", "androidx.", "dalvik.", "libcore.", "com.android."])
+        {
             0
+        } else if starts(&["org.chromium.", "com.google.android.apps.chrome"]) {
+            2
+        } else if starts(&["java.", "javax."]) {
+            3
         } else {
-            IMPORT_GROUPS
-                .iter()
-                .enumerate()
-                .filter(|(_, prefix)| name == **prefix || name.starts_with(&format!("{prefix}.")))
-                .max_by_key(|(_, prefix)| prefix.len())
-                .map_or(IMPORT_GROUPS.len() + 1, |(rank, _)| rank + 1)
+            1
         };
-        Import { group, name, is_static }
+        // `false` sorts first, as static imports do.
+        Import { is_static: !is_static, category, name }
+    }
+
+    /// The imports a blank line does not separate: of one kind, one
+    /// category and one top-level package.
+    fn group(&self) -> (bool, u8, &str) {
+        (self.is_static, self.category, self.name.split('.').next().unwrap_or_default())
     }
 
     fn statement(&self) -> String {
         match self.is_static {
-            true => format!("import static {};", self.name),
-            false => format!("import {};", self.name),
+            false => format!("import static {};", self.name),
+            true => format!("import {};", self.name),
         }
     }
 }
@@ -350,6 +550,8 @@ impl Resolver<'_> {
             .filter(|m| parent.start <= m.range.start && m.range.end <= parent.end)
             .filter(|m| match &node.qualifier {
                 None => true,
+                // Matched by its rule.
+                Some(_) if node.kind == Kind::JavaCall => true,
                 Some(wanted) if node.kind == Kind::JavaAnonymous => {
                     let args = &self.source[m.captures["ARGS"].clone()];
                     collapse(args.trim_start_matches('(').trim_end_matches(')')) == *wanted
@@ -638,15 +840,16 @@ impl Resolver<'_> {
         added.sort();
         // Insertions at one offset, in order; a new group's lines are kept
         // together as a block.
-        let mut insertions: BTreeMap<usize, Vec<(usize, String, bool)>> = BTreeMap::new();
+        type Group = (bool, u8, String);
+        let mut insertions: BTreeMap<usize, Vec<(Group, String, bool)>> = BTreeMap::new();
         for import in added {
             let same_group: Vec<&(Import, Range<usize>)> =
-                existing.iter().filter(|(e, _)| e.group == import.group).collect();
+                existing.iter().filter(|(e, _)| e.group() == import.group()).collect();
             let at = if let Some((_, range)) = same_group.iter().find(|(e, _)| *e > import) {
                 self.line_start(range.start)
             } else if let Some((_, range)) = same_group.last() {
                 range.end
-            } else if let Some((_, range)) = existing.iter().find(|(e, _)| e.group > import.group) {
+            } else if let Some((_, range)) = existing.iter().find(|(e, _)| *e > import) {
                 self.line_start(range.start)
             } else if let Some((_, range)) = existing.last() {
                 range.end
@@ -657,14 +860,16 @@ impl Resolver<'_> {
                 return;
             };
             let new_group = same_group.is_empty();
-            insertions.entry(at).or_default().push((import.group, import.statement(), new_group));
+            let (is_static, category, top) = import.group();
+            let group = (is_static, category, top.to_owned());
+            insertions.entry(at).or_default().push((group, import.statement(), new_group));
         }
         for (at, lines) in insertions {
             let before = self.source[at..].starts_with("import");
             let mut text = String::new();
-            let mut previous: Option<usize> = None;
+            let mut previous: Option<&Group> = None;
             for (group, statement, new_group) in &lines {
-                let starts_group = previous != Some(*group);
+                let starts_group = previous != Some(group);
                 if before {
                     if starts_group && previous.is_some() {
                         text.push('\n');
@@ -675,7 +880,7 @@ impl Resolver<'_> {
                     text.push_str(if *new_group && starts_group { "\n\n" } else { "\n" });
                     text.push_str(statement);
                 }
-                previous = Some(*group);
+                previous = Some(group);
             }
             // A new group ahead of an existing one is set apart from it.
             if before && lines.last().is_some_and(|(_, _, new_group)| *new_group) {
@@ -697,7 +902,7 @@ impl Resolver<'_> {
             let start = self.line_start(range.start);
             let mut end = (range.end + 1).min(self.source.len());
             // The last of its group takes a blank line around it along.
-            let alone = existing.iter().filter(|(e, _)| e.group == import.group).count() == 1;
+            let alone = existing.iter().filter(|(e, _)| e.group() == import.group()).count() == 1;
             if alone && self.source[end..].starts_with('\n') {
                 end += 1;
             }
@@ -896,6 +1101,343 @@ impl Resolver<'_> {
         }
     }
 
+    /// The statement a scope's insertions go around: its own, or for a
+    /// call, the innermost statement holding it.
+    fn statement_of(&self, id: NodeId) -> Option<Range<usize>> {
+        let found = self.single(id)?.range.clone();
+        if self.graph.nodes[id].kind != Kind::JavaCall {
+            return Some(found);
+        }
+        self.matches(&format!("node_{id}_statement"))
+            .iter()
+            .map(|m| m.range.clone())
+            .filter(|r| r.start <= found.start && found.end <= r.end)
+            .min_by_key(|r| r.end - r.start)
+    }
+
+    fn insert_around(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
+        let Some(statement) = self.statement_of(id) else {
+            if self.single(id).is_some() {
+                self.conflict(id, "is not in a statement".to_owned());
+            }
+            return;
+        };
+        let indent = line_indent(self.source, statement.start).to_owned();
+        let code = indent_lines(code, &indent);
+        // Beside the statement, so not within the scope.
+        if after {
+            self.edit_beside(id, index, statement.end..statement.end, format!("\n{code}"));
+        } else {
+            let at = self.line_start(statement.start);
+            self.edit_beside(id, index, at..at, format!("{code}\n"));
+        }
+    }
+
+    fn edit_beside(&mut self, id: NodeId, index: usize, range: Range<usize>, text: String) {
+        self.edit(id, index, range, text);
+        self.resolution.edits.last_mut().expect("just added").within = None;
+    }
+
+    fn replace_statement(&mut self, id: NodeId, index: usize, code: Option<&str>) {
+        let Some(statement) = self.statement_of(id) else {
+            return;
+        };
+        match code {
+            Some(code) => {
+                let indent = line_indent(self.source, statement.start).to_owned();
+                let code = indent_lines(code, &indent);
+                self.edit(id, index, statement, code.trim_start().to_owned());
+            }
+            // Its lines, when it has them to itself.
+            None => {
+                let line_start = self.line_start(statement.start);
+                let rest = &self.source[statement.end..];
+                let line_end = rest.find('\n').map_or(self.source.len(), |e| statement.end + e + 1);
+                let alone = !self.follows_code(statement.start)
+                    && self.source[statement.end..line_end].trim().is_empty();
+                let range = if alone { line_start..line_end } else { statement };
+                self.edit_beside(id, index, range, String::new());
+            }
+        }
+    }
+
+    /// Extends the condition with `joint clause`, parenthesising either
+    /// side that would otherwise bind differently.
+    fn extend_condition(&mut self, id: NodeId, index: usize, joint: &str, clause: &str) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let condition = &found.captures["CONDITION"];
+        let inner = condition.start + 1..condition.end - 1;
+        let existing = self.source[inner.clone()].trim();
+        let loose =
+            |text: &str, joint: &str| text.contains('?') || (joint == "&&" && text.contains("||"));
+        let clause = if loose(clause, joint) { format!("({clause})") } else { clause.to_owned() };
+        if loose(existing, joint) {
+            self.edit(id, index, inner, format!("({existing}) {joint} {clause}"));
+        } else {
+            let end = inner.start + self.source[inner.clone()].trim_end().len();
+            self.edit(id, index, end..end, format!(" {joint} {clause}"));
+        }
+    }
+
+    fn add_argument(&mut self, id: NodeId, index: usize, argument: &str) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let args = &found.captures["ARGS"];
+        let close = args.end - 1;
+        let empty = self.source[args.start + 1..close].trim().is_empty();
+        let text = if empty { argument.to_owned() } else { format!(", {argument}") };
+        let at = if empty { args.start + 1 } else { close };
+        self.edit(id, index, at..close.max(at), text);
+    }
+
+    fn replace_callee(&mut self, id: NodeId, index: usize, callee: &str) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let name = found.captures["NAME"].clone();
+        let start = match (self.graph.nodes[id].name.contains('.'), found.captures.get("OBJECT")) {
+            (true, Some(object)) => object.start,
+            _ => name.start,
+        };
+        self.edit(id, index, start..name.end, callee.to_owned());
+    }
+
+    /// The span of the initialiser's elements: within its braces or its
+    /// call's parentheses.
+    fn initialiser_region(&self, found: &Match) -> Range<usize> {
+        let list = found.captures.get("ARGS").unwrap_or(&found.captures["VALUE"]);
+        list.start + 1..list.end - 1
+    }
+
+    fn append_elements(&mut self, id: NodeId, index: usize, added: &[String]) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let region = self.initialiser_region(&found);
+        let removed: Vec<String> = self.graph.nodes[id]
+            .actions
+            .iter()
+            .filter_map(|a| match a {
+                Action::RemoveElements(names) => Some(names.iter().map(|n| collapse(n))),
+                _ => None,
+            })
+            .flatten()
+            .collect();
+        // After the last element, removed or not, as removing one takes the
+        // comma before it; at the start if none remains.
+        let elements = list_elements(self.source, region.clone());
+        let kept = elements.iter().any(|e| !removed.contains(&collapse(&self.source[e.clone()])));
+        match elements.last() {
+            Some(last) if kept => {
+                let last = last.clone();
+                self.append_to_list(id, index, &last, added);
+            }
+            _ => self.edit(id, index, region.start..region.start, added.join(", ")),
+        }
+    }
+
+    fn replace_elements(&mut self, id: NodeId, index: usize, replaced: &[(String, String)]) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let elements = list_elements(self.source, self.initialiser_region(&found));
+        for (old, new) in replaced {
+            let wanted = collapse(old);
+            match elements.iter().find(|e| collapse(&self.source[(*e).clone()]) == wanted) {
+                Some(element) => self.edit(id, index, element.clone(), new.clone()),
+                None => self.conflict(id, format!("has no element `{wanted}`")),
+            }
+        }
+    }
+
+    fn remove_elements(&mut self, id: NodeId, index: usize, names: &[String]) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let elements = list_elements(self.source, self.initialiser_region(&found));
+        for name in names {
+            let wanted = collapse(name);
+            let Some(position) =
+                elements.iter().position(|e| collapse(&self.source[e.clone()]) == wanted)
+            else {
+                self.conflict(id, format!("has no element `{wanted}`"));
+                continue;
+            };
+            // With the comma and what lies between it and the previous
+            // element, so neighbours removed together do not overlap; the
+            // first takes the comma after it instead.
+            let range = match (position.checked_sub(1), elements.get(position + 1)) {
+                (Some(previous), _) => elements[previous].end..elements[position].end,
+                (None, Some(next)) => elements[position].start..next.start,
+                (None, None) => elements[position].clone(),
+            };
+            self.edit(id, index, range, String::new());
+        }
+    }
+
+    /// The cases, ahead of `default` or after the last, written as the
+    /// switch's cases are: with `:` and a label per line, or with `->`.
+    fn add_cases(&mut self, id: NodeId, index: usize, cases: &[(String, String)]) {
+        if self.single(id).is_none() {
+            return;
+        }
+        let groups = self.within(id, "groups");
+        let Some(first) = groups.first() else {
+            self.conflict(id, "has no cases to add to".to_owned());
+            return;
+        };
+        let arrow = Regex::new(r"^(?:case\b[^:]*?|default)\s*->")
+            .expect("valid")
+            .is_match(&self.source[first.range.clone()]);
+        let label_indent = line_indent(self.source, first.range.start).to_owned();
+        let body_indent = groups
+            .iter()
+            .find_map(|g| {
+                let text = &self.source[g.range.clone()];
+                text.lines()
+                    .nth(1)
+                    .filter(|l| !l.trim().is_empty())
+                    .map(|l| l[..l.len() - l.trim_start().len()].to_owned())
+            })
+            .unwrap_or_else(|| format!("{label_indent}    "));
+        let mut blocks = Vec::new();
+        for (labels, body) in cases {
+            let labels: Vec<&str> = labels.split(',').map(str::trim).collect();
+            blocks.push(if arrow {
+                let body = body.trim();
+                if body.lines().count() == 1 {
+                    format!("{label_indent}case {} -> {body}", labels.join(", "))
+                } else {
+                    format!(
+                        "{label_indent}case {} -> {{\n{}\n{label_indent}}}",
+                        labels.join(", "),
+                        indent_lines(body, &body_indent)
+                    )
+                }
+            } else {
+                let heads: Vec<String> =
+                    labels.iter().map(|l| format!("{label_indent}case {l}:")).collect();
+                format!("{}\n{}", heads.join("\n"), indent_lines(body, &body_indent))
+            });
+        }
+        let default = groups.iter().find(|g| self.source[g.range.clone()].starts_with("default"));
+        match default {
+            Some(default) => {
+                let at = self.line_start(default.range.start);
+                let text: String = blocks.iter().map(|b| format!("{b}\n")).collect();
+                self.edit(id, index, at..at, text);
+            }
+            None => {
+                let end = groups.last().expect("not empty").range.end;
+                let text: String = blocks.iter().map(|b| format!("\n{b}")).collect();
+                self.edit(id, index, end..end, text);
+            }
+        }
+    }
+
+    /// Labels after the case's last, on lines of their own or, for an
+    /// arrow case, in its list.
+    fn add_labels(&mut self, id: NodeId, index: usize, labels: &[String]) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let Some(last) = self.within(id, "labels").last().map(|l| l.range.clone()) else {
+            return;
+        };
+        let rest = &self.source[last.end..found.range.end];
+        let blanks = rest.len() - rest.trim_start().len();
+        if rest[blanks..].starts_with(':') {
+            let at = last.end + blanks + 1;
+            let indent = line_indent(self.source, last.start);
+            let text: String = labels.iter().map(|l| format!("\n{indent}case {l}:")).collect();
+            self.edit(id, index, at..at, text);
+        } else {
+            let text: String = labels.iter().map(|l| format!(", {l}")).collect();
+            self.edit(id, index, last.end..last.end, text);
+        }
+    }
+
+    /// Statements after the case's labels.
+    fn prepend_case(&mut self, id: NodeId, index: usize, code: &str) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let Some(label) = self.within(id, "labels").last().map(|l| l.range.end) else {
+            return;
+        };
+        let rest = &self.source[label..found.range.end];
+        let blanks = rest.len() - rest.trim_start().len();
+        if !rest[blanks..].starts_with(':') {
+            self.conflict(id, "is an arrow case, with no statements to prepend to".to_owned());
+            return;
+        }
+        let at = label + blanks + 1;
+        let label_indent = line_indent(self.source, found.range.start);
+        let indent = self.source[at..found.range.end]
+            .lines()
+            .nth(1)
+            .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with("case "))
+            .map(|l| l[..l.len() - l.trim_start().len()].to_owned())
+            .unwrap_or_else(|| format!("{label_indent}    "));
+        self.edit(id, index, at..at, format!("\n{}", indent_lines(code, &indent)));
+    }
+
+    /// A method with the original's signature and `wrapper` as its body,
+    /// ahead of the original, renamed and given `visibility` if any.
+    fn rename_to_impl(
+        &mut self,
+        id: NodeId,
+        index: usize,
+        name: &str,
+        wrapper: &str,
+        visibility: Option<&str>,
+    ) {
+        let Some(found) = self.single(id).cloned() else {
+            return;
+        };
+        let Some(body) = found.captures.get("BODY").cloned() else {
+            self.conflict(id, "has no body".to_owned());
+            return;
+        };
+        let head_start = self
+            .annotations(&found)
+            .last()
+            .map(|(_, r)| {
+                let rest = &self.source[r.end..];
+                r.end + rest.len() - rest.trim_start().len()
+            })
+            .unwrap_or(found.range.start);
+        let method_name = found.captures["NAME"].clone();
+        let keywords: Vec<(String, Range<usize>)> =
+            self.keywords(&found).into_iter().filter(|(_, r)| r.start >= head_start).collect();
+        // The impl's head: the original's, renamed, with its new access.
+        let mut pieces: Vec<(Range<usize>, String)> = vec![(method_name, name.to_owned())];
+        if let Some(visibility) = visibility {
+            let current = keywords.iter().find(|(k, _)| VISIBILITY.contains(&k.as_str()));
+            match (current, visibility) {
+                (Some((_, range)), "package") => {
+                    pieces.push((self.with_blanks(range), String::new()))
+                }
+                (Some((_, range)), v) => pieces.push((range.clone(), v.to_owned())),
+                (None, "package") => {}
+                (None, v) => pieces.push((head_start..head_start, format!("{v} "))),
+            }
+        }
+        pieces.sort_by_key(|(r, _)| std::cmp::Reverse(r.start));
+        let mut head = self.source[head_start..body.start].to_owned();
+        for (range, text) in pieces {
+            head.replace_range(range.start - head_start..range.end - head_start, &text);
+        }
+        let outer = line_indent(self.source, found.range.start).to_owned();
+        let indent = self.inner_indent(&body).unwrap_or_else(|| format!("{outer}    "));
+        let at = body.start + 1;
+        let text = format!("\n{}\n{outer}}}\n\n{outer}{head}{{", indent_lines(wrapper, &indent));
+        self.edit(id, index, at..at, text);
+    }
+
     fn plan(&mut self, id: NodeId) {
         let node = &self.graph.nodes[id];
         for (index, action) in node.actions.iter().enumerate() {
@@ -905,7 +1447,26 @@ impl Resolver<'_> {
                 Action::DropModifiers(modifiers) => self.drop_modifiers(id, index, modifiers),
                 Action::SetExtends(base) => self.set_extends(id, index, base),
                 Action::AddImplements(interfaces) => self.add_implements(id, index, interfaces),
+                Action::Prepend(code) if node.kind == Kind::JavaCase => {
+                    self.prepend_case(id, index, code)
+                }
                 Action::Prepend(code) => self.insert_in_body(id, index, code, true),
+                Action::InsertBefore(code) => self.insert_around(id, index, code, false),
+                Action::InsertAfter(code) => self.insert_around(id, index, code, true),
+                Action::ReplaceStatement(code) => self.replace_statement(id, index, Some(code)),
+                Action::Remove => self.replace_statement(id, index, None),
+                Action::AddOr(clause) => self.extend_condition(id, index, "||", clause),
+                Action::AddAnd(clause) => self.extend_condition(id, index, "&&", clause),
+                Action::AddArgument(argument) => self.add_argument(id, index, argument),
+                Action::ReplaceCallee(callee) => self.replace_callee(id, index, callee),
+                Action::AppendElements(added) => self.append_elements(id, index, added),
+                Action::RemoveElements(names) => self.remove_elements(id, index, names),
+                Action::ReplaceElements(replaced) => self.replace_elements(id, index, replaced),
+                Action::AddCases(cases) => self.add_cases(id, index, cases),
+                Action::AddLabels(labels) => self.add_labels(id, index, labels),
+                Action::RenameToImpl { name, wrapper, visibility } => {
+                    self.rename_to_impl(id, index, name, wrapper, visibility.as_deref())
+                }
                 Action::Append(blocks) => {
                     for code in blocks {
                         self.insert_in_body(id, index, code, false);
@@ -958,6 +1519,12 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         }
         if node.kind == Kind::JavaIntDef {
             rules.push(intdef_values_rule(graph, id));
+        }
+        match node.kind {
+            Kind::JavaCall => rules.push(statement_rule(graph, id)),
+            Kind::JavaCase => rules.push(labels_rule(graph, id)),
+            Kind::JavaSwitch => rules.push(groups_rule(graph, id)),
+            _ => {}
         }
     }
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;

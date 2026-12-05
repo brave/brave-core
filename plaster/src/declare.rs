@@ -844,6 +844,18 @@ fn body_actions(
     Ok(actions)
 }
 
+/// The statements to insert around a Java scope's statement.
+fn around(before: Option<&str>, after: Option<&str>) -> Vec<Action> {
+    let mut actions = Vec::new();
+    if let Some(code) = before {
+        actions.push(Action::InsertBefore(code.to_owned()));
+    }
+    if let Some(code) = after {
+        actions.push(Action::InsertAfter(code.to_owned()));
+    }
+    actions
+}
+
 /// Qualifies a Java method or constructor scope by its parameter types.
 fn qualify_by_params(eval: &Evaluator, mut node: Node, params: Option<Value>) -> Result<Node> {
     if let Some(params) = params {
@@ -935,12 +947,34 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] append: Option<&str>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
+        #[starlark(require = named)] rename_to_impl: Option<&str>,
+        #[starlark(require = named)] wrapper: Option<&str>,
+        #[starlark(require = named)] impl_visibility: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
             modifier_actions("java.method", visibility, add_modifiers, drop_modifiers)?;
         actions.extend(annotation_actions("java.method", add_annotation, remove_annotation)?);
         actions.extend(body_actions("java.method", prepend, return_if, return_value, append)?);
+        match (rename_to_impl, wrapper) {
+            (Some(impl_name), Some(wrapper)) => {
+                if let Some(v) = impl_visibility
+                    && !matches!(v, "public" | "protected" | "private" | "package")
+                {
+                    bail!("java.method: `impl_visibility` is an access, or \"package\"");
+                }
+                actions.push(Action::RenameToImpl {
+                    name: impl_name.to_owned(),
+                    wrapper: wrapper.to_owned(),
+                    visibility: impl_visibility.map(str::to_owned),
+                });
+            }
+            (None, None) if impl_visibility.is_none() => {}
+            _ => bail!("java.method: `rename_to_impl` and `wrapper` go together, with an optional `impl_visibility`"),
+        }
+        actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::JavaMethod, name, actions, &children.items)?;
         qualify_by_params(eval, node, params)
     }
@@ -982,6 +1016,8 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] set_value: Option<&str>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
@@ -990,7 +1026,188 @@ fn java_members(builder: &mut GlobalsBuilder) {
         if let Some(value) = set_value {
             actions.push(Action::SetValue(value.to_owned()));
         }
+        actions.extend(around(insert_before, insert_after));
         declare(eval, Kind::JavaField, name, actions, &children.items)
+    }
+
+    /// A call within the enclosing scope, by its callee as written:
+    /// `"setVisibility"`, on any object, or `"linkGroup.add"`. `where_arg`,
+    /// an argument as written, tells calls apart. `insert_before` and
+    /// `insert_after` add statements around the statement holding it.
+    #[allow(clippy::too_many_arguments)]
+    fn call<'v>(
+        #[starlark(require = pos)] callee: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] where_arg: Option<&str>,
+        #[starlark(require = named)] add_argument: Option<&str>,
+        #[starlark(require = named)] replace_callee: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(argument) = add_argument {
+            actions.push(Action::AddArgument(argument.to_owned()));
+        }
+        if let Some(callee) = replace_callee {
+            actions.push(Action::ReplaceCallee(callee.to_owned()));
+        }
+        actions.extend(around(insert_before, insert_after));
+        let mut node = declare(eval, Kind::JavaCall, callee, actions, &children.items)?;
+        if let Some(argument) = where_arg {
+            node.decl.qualifier = Some(argument.split_whitespace().collect::<Vec<_>>().join(" "));
+            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        }
+        Ok(node)
+    }
+
+    /// A statement within the enclosing scope, by its text or the start of
+    /// it, whitespace aside. `replace` replaces it, `remove` removes its
+    /// lines.
+    #[allow(clippy::too_many_arguments)]
+    fn statement<'v>(
+        #[starlark(require = pos)] text: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] replace: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = around(insert_before, insert_after);
+        match (replace, remove) {
+            (Some(_), true) => bail!("java.statement: give `replace` or `remove`, not both"),
+            (Some(code), false) => actions.push(Action::ReplaceStatement(code.to_owned())),
+            (None, true) => actions.push(Action::Remove),
+            (None, false) => {}
+        }
+        let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        declare(eval, Kind::JavaStatement, &text, actions, &children.items)
+    }
+
+    /// An `if` within the enclosing scope, by its condition, whitespace
+    /// aside. `add_or` and `add_and` extend the condition; `prepend` adds
+    /// statements to its branch.
+    #[allow(clippy::too_many_arguments)]
+    fn condition<'v>(
+        #[starlark(require = pos)] expr: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_or: Option<&str>,
+        #[starlark(require = named)] add_and: Option<&str>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(clause) = add_or {
+            actions.push(Action::AddOr(clause.to_owned()));
+        }
+        if let Some(clause) = add_and {
+            actions.push(Action::AddAnd(clause.to_owned()));
+        }
+        if let Some(code) = prepend {
+            actions.push(Action::Prepend(code.to_owned()));
+        }
+        actions.extend(around(insert_before, insert_after));
+        let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
+        declare(eval, Kind::JavaCondition, &expr, actions, &children.items)
+    }
+
+    /// The array or `List.of(...)`-style call a variable or field named
+    /// `var` is initialised with. `append_element` adds elements at its end,
+    /// `remove_element` removes elements and `replace_element` replaces them
+    /// where they are, by their text.
+    fn initialiser<'v>(
+        #[starlark(require = pos)] var: &str,
+        #[starlark(require = named)] append_element: Option<Value<'v>>,
+        #[starlark(require = named)] remove_element: Option<Value<'v>>,
+        #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        let mut replaced = Vec::new();
+        for (old, new) in replace_element.iter().flat_map(|d| d.iter()) {
+            let (Some(old), Some(new)) = (old.unpack_str(), new.unpack_str()) else {
+                bail!("java.initialiser: `replace_element` maps elements to their replacements");
+            };
+            replaced.push((old.to_owned(), new.to_owned()));
+        }
+        if !replaced.is_empty() {
+            actions.push(Action::ReplaceElements(replaced));
+        }
+        let removed = strings("java.initialiser", "remove_element", remove_element)?;
+        if !removed.is_empty() {
+            actions.push(Action::RemoveElements(removed));
+        }
+        let appended = strings("java.initialiser", "append_element", append_element)?;
+        if !appended.is_empty() {
+            actions.push(Action::AppendElements(appended));
+        }
+        if actions.is_empty() {
+            bail!("java.initialiser: no `append_element`, `remove_element` or `replace_element` given");
+        }
+        declare(eval, Kind::JavaInitialiser, var, actions, &[])
+    }
+
+    /// A `switch` within the enclosing scope, by what it switches on.
+    /// `add_case` maps each new case's labels, e.g. `"Type.A, Type.B"`, to
+    /// its body, and adds them ahead of `default`, in the switch's style.
+    fn switch<'v>(
+        #[starlark(require = pos)] expr: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_case: Option<DictRef<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut cases = Vec::new();
+        for (labels, body) in add_case.iter().flat_map(|d| d.iter()) {
+            let (Some(labels), Some(body)) = (labels.unpack_str(), body.unpack_str()) else {
+                bail!("java.switch: `add_case` maps labels to bodies");
+            };
+            cases.push((labels.to_owned(), body.to_owned()));
+        }
+        let actions = if cases.is_empty() { Vec::new() } else { vec![Action::AddCases(cases)] };
+        let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
+        declare(eval, Kind::JavaSwitch, &expr, actions, &children.items)
+    }
+
+    /// A case of the enclosing switch, by one of its labels, or
+    /// `"default"`. `add_label` adds labels sharing its body; `prepend`
+    /// adds statements after its labels.
+    fn case<'v>(
+        #[starlark(require = pos)] label: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_label: Option<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        let labels = strings("java.case", "add_label", add_label)?;
+        if !labels.is_empty() {
+            actions.push(Action::AddLabels(labels));
+        }
+        if let Some(code) = prepend {
+            actions.push(Action::Prepend(code.to_owned()));
+        }
+        declare(eval, Kind::JavaCase, label, actions, &children.items)
+    }
+
+    /// The enclosing type's `static { ... }` block. `prepend` and `append`
+    /// add statements at its start and end.
+    fn static_block<'v>(
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(code) = prepend {
+            actions.push(Action::Prepend(code.to_owned()));
+        }
+        if let Some(code) = append {
+            actions.push(Action::Append(vec![code.to_owned()]));
+        }
+        declare(eval, Kind::JavaStaticBlock, "", actions, &children.items)
     }
 
     /// An enum, nested in the type it is declared in. `add_entries` appends

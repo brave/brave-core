@@ -839,10 +839,12 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `java.anonymous(type)` | an anonymous class instantiating `type`, within a method, constructor or field | `args =` |
 | `java.construction(type)` | the sites constructing `type`: `new Type(...)` and `Type::new` | `expect =` |
 | `java.annotation(name)` | an annotation on the enclosing declaration | – |
-| `java.condition(expr)`, `java.switch(expr)`, `java.case(label)` | as in C++ | as in C++ |
-| `java.call(callee)` | call sites (`List.of`, `setVisibility`) | `nth`, `where_arg` |
-| `java.initialiser(var)` | an array or collection initialiser | – |
-| `java.static_block()` | a static initialiser | `nth` |
+| `java.condition(expr)` | an `if`, by its condition, whitespace aside | – |
+| `java.switch(expr)`, `java.case(label)` | a `switch` by what it switches on; a case by one of its labels, or `"default"` | – |
+| `java.call(callee)` | a call, by its callee as written (`"setVisibility"` on any object, `"linkGroup.add"`) | `where_arg` |
+| `java.statement(text)` | a statement, by its text or the start of it, whitespace aside | – |
+| `java.initialiser(var)` | the array or `List.of(...)`-style call a variable or field is initialised with | – |
+| `java.static_block()` | a static initialiser | – |
 
 **Specialised actions**
 
@@ -856,9 +858,15 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `add` / `remove` | imports: each where google-java-format's AOSP order puts it, joining its group or as a new one | 13 |
 | `return_if`, `prepend`, `append` | method, constructor (after its `super(...)` or `this(...)`); `prepend`, `append` members of a type | 20 |
 | `set_value = expr` | field | 2 |
-| `rename_to_impl(wrapper = ...)` | method | 3 (each re-emits the signature twice) |
+| `rename_to_impl = name`, `wrapper = code`, `impl_visibility` | method: renamed, with a method of its signature and `wrapper` as body in its place | 3 (each re-emits the signature twice) |
+| `insert_before`, `insert_after` | statement, condition, call (its statement); method, field (as members) | ~25 |
+| `replace`, `remove = True` | statement | ~10 |
+| `add_or`, `add_and` | condition, parenthesising where precedence needs it; and `prepend` into its branch | ~5 |
+| `add_argument`, `replace_callee` | call | – |
+| `add_case = {labels: body}`, `add_label`, `prepend` | switch, ahead of `default` in its own style; case | – |
+| `replace_element`, `remove_element` | initialiser | 7 |
 | `add_annotation = "@Nullable"` / `remove_annotation` | declarations: on a line of its own, inline on a field | – |
-| `append_element` | initialiser, `List.of` call | 3 |
+| `append_element` | initialiser: after its last element, in its trailing comma style | 3 |
 
 ```py
 # chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuItem.java.star

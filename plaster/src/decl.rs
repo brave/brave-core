@@ -53,6 +53,20 @@ pub enum Kind {
     JavaAnonymous,
     /// The sites constructing a type: `new X(...)` and `X::new`.
     JavaConstruction,
+    /// A Java method call, by its callee, qualified by an argument.
+    JavaCall,
+    /// A Java statement, by its text.
+    JavaStatement,
+    /// A Java `if`, by its condition.
+    JavaCondition,
+    /// The array or `List.of(...)` a Java variable is initialised with.
+    JavaInitialiser,
+    /// A Java `switch`, by what it switches on.
+    JavaSwitch,
+    /// A case of a Java `switch`, by one of its labels.
+    JavaCase,
+    /// A Java type's `static { ... }` block.
+    JavaStaticBlock,
     /// A GN target, by the name it is declared with.
     GnTarget,
     /// A GN `template()`, by name.
@@ -116,7 +130,14 @@ impl Kind {
             | Kind::JavaEnum
             | Kind::JavaIntDef
             | Kind::JavaAnonymous
-            | Kind::JavaConstruction => Some("java"),
+            | Kind::JavaConstruction
+            | Kind::JavaCall
+            | Kind::JavaStatement
+            | Kind::JavaCondition
+            | Kind::JavaInitialiser
+            | Kind::JavaSwitch
+            | Kind::JavaCase
+            | Kind::JavaStaticBlock => Some("java"),
             Kind::Regex => None,
         }
     }
@@ -151,6 +172,13 @@ impl Kind {
             Kind::JavaIntDef => "java.intdef",
             Kind::JavaAnonymous => "java.anonymous",
             Kind::JavaConstruction => "java.construction",
+            Kind::JavaCall => "java.call",
+            Kind::JavaStatement => "java.statement",
+            Kind::JavaCondition => "java.condition",
+            Kind::JavaInitialiser => "java.initialiser",
+            Kind::JavaSwitch => "java.switch",
+            Kind::JavaCase => "java.case",
+            Kind::JavaStaticBlock => "java.static_block",
             Kind::GnTarget => "gn.target",
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
@@ -296,6 +324,36 @@ pub enum Action {
     AddAnnotation(String),
     /// Removes an annotation from a declaration, by its name.
     RemoveAnnotation(String),
+    /// Adds an argument at the end of a call's.
+    AddArgument(String),
+    /// Calls another method instead, with the call's arguments.
+    ReplaceCallee(String),
+    /// Inserts statements before the scope's statement.
+    InsertBefore(String),
+    /// Inserts statements after the scope's statement.
+    InsertAfter(String),
+    /// Replaces the scope's statement.
+    ReplaceStatement(String),
+    /// Extends a condition with `|| expr`.
+    AddOr(String),
+    /// Extends a condition with `&& expr`.
+    AddAnd(String),
+    /// Removes elements from a list, by their text.
+    RemoveElements(Vec<String>),
+    /// Replaces elements of a list where they are, by their text.
+    ReplaceElements(Vec<(String, String)>),
+    /// Adds labels to a case, sharing its body.
+    AddLabels(Vec<String>),
+    /// Adds cases to a switch, by their labels and bodies.
+    AddCases(Vec<(String, String)>),
+    /// Renames a method to `name`, optionally with another `visibility`,
+    /// and puts a method with its signature and `wrapper` as body in its
+    /// place.
+    RenameToImpl {
+        name: String,
+        wrapper: String,
+        visibility: Option<String>,
+    },
     /// Replaces the type constructed at each of `expect` sites.
     ReplaceConstruction {
         with: String,
