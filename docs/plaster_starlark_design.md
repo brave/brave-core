@@ -886,14 +886,14 @@ Two DOTALL regexes, one of which captures the old count to renumber
 
 | Action | On | Today |
 |---|---|---|
-| `add_import = "import {x} from '...';"` | imports | `add_import` (9) |
+| `add = [...]`: import statements in full, in order, joining the imports or set apart from code (and its doc comment) by a blank line | imports | `add_import` (9) |
 | `add_named_import(module, name)` | imports | regex (`{html}` → `{html, nothing}`) |
 | `add_members = [...]` | interface, class | regex |
 | `add_entries = [...]` (with `mirror`) | enum | regex |
 | `append_element` | array variable | regex |
 | `add_property(name, spec)` | properties | regex |
 | `set` | object key | regex |
-| `remove = True` on `ts.call("customElements.define", where_arg = "Class")` | call | `drop_custom_element_registration` (9) |
+| `remove = True` on `ts.call("customElements.define", where_arg = "Class")`: the statement's line, keeping the blank line above | call | `drop_custom_element_registration` (9) |
 | `prepend`, `return_if`, `append` | method, function | regex |
 
 ```py

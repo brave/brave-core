@@ -27,6 +27,10 @@ pub enum Kind {
     Enum,
     /// A Python file, which loads Brave's `chromium_src` override.
     PyOverride,
+    /// A TypeScript file's imports.
+    TsImports,
+    /// A TypeScript call statement, by its callee, qualified by an argument.
+    TsCall,
     /// A GN target, by the name it is declared with.
     GnTarget,
     /// A GN `template()`, by name.
@@ -52,6 +56,7 @@ pub fn language_of(file: &str) -> Option<&'static str> {
         "h" | "cc" | "cpp" | "mm" => Some("cpp"),
         "gn" | "gni" => Some("gn"),
         "py" => Some("python"),
+        "ts" => Some("typescript"),
         _ => None,
     }
 }
@@ -75,6 +80,7 @@ impl Kind {
                 Some("gn")
             }
             Kind::PyOverride => Some("python"),
+            Kind::TsImports | Kind::TsCall => Some("typescript"),
             Kind::Regex => None,
         }
     }
@@ -96,6 +102,8 @@ impl Kind {
             Kind::Includes => "cxx.includes",
             Kind::Enum => "cxx.enum",
             Kind::PyOverride => "py.inline_chromium_src_override",
+            Kind::TsImports => "ts.imports",
+            Kind::TsCall => "ts.call",
             Kind::GnTarget => "gn.target",
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
@@ -188,6 +196,11 @@ pub enum Action {
     /// Loads Brave's override of a Python file: its `chromium_src`
     /// counterpart, or the file given.
     InlineOverride(Option<String>),
+    /// Inserts import statements above a TypeScript file's first statement,
+    /// in order.
+    AddImports(Vec<String>),
+    /// Removes a statement, and the line break ending its line.
+    Remove,
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
         pattern: Pattern,

@@ -114,6 +114,7 @@ enum Item {
     Enum(usize),
     Function(usize),
     Includes,
+    TsImports,
     GnImports,
     GnVariable(usize),
     /// The GN targets of one template, or of none.
@@ -134,6 +135,10 @@ struct File {
     /// Every `add_include`'s headers, in order, and their descriptions.
     includes: Vec<String>,
     include_comments: Vec<String>,
+    /// Every TypeScript `add_import`'s statements, in the order they end
+    /// up in, and their descriptions.
+    ts_imports: Vec<String>,
+    ts_import_comments: Vec<String>,
     /// `add_after_includes`'s code.
     after_includes: Option<String>,
     enums: Vec<Enum>,
@@ -804,7 +809,32 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
         }
         // TypeScript's `add_import` takes an `entry`.
         "add_import" if body.get("entry").is_some() => {
-            bail!("no vocabulary for TypeScript `add_import` yet")
+            single("add_import")?;
+            let entries: Vec<String> = match body.get("entry") {
+                Some(Value::String(entry)) => vec![entry.clone()],
+                Some(Value::Sequence(entries)) => entries
+                    .iter()
+                    .map(|e| e.as_str().map(str::to_owned).ok_or_else(|| anyhow!("entries are strings")))
+                    .collect::<Result<_>>()?,
+                _ => bail!("add_import needs `entry`"),
+            };
+            if file.ts_imports.is_empty() {
+                file.items.push(Item::TsImports);
+            }
+            // Each goes above the file's first statement, so above the
+            // previous one's imports.
+            file.ts_imports.splice(0..0, entries);
+            file.ts_import_comments.push(description);
+        }
+        "drop_custom_element_registration" => {
+            single("drop_custom_element_registration")?;
+            file.items.push(Item::Call {
+                comment: description,
+                call: format!(
+                    "ts.call(\"customElements.define\", where_arg = {}, remove = True)",
+                    quote(&string(body, "class_name")?)
+                ),
+            });
         }
         "add_import" => {
             single("add_import")?;
@@ -953,6 +983,12 @@ fn render(file: &File) -> Result<String> {
                     arguments.push(format!("after = {}", quote(code)));
                 }
                 out.push_str(&format!("cxx.includes({})\n", arguments.join(", ")));
+            }
+            Item::TsImports => {
+                for c in &file.ts_import_comments {
+                    out.push_str(&comment(c, ""));
+                }
+                out.push_str(&format!("ts.imports(add = {})\n", one_or_list(&file.ts_imports)));
             }
             Item::Enum(index) => {
                 let entry = &file.enums[*index];

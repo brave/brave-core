@@ -39,7 +39,8 @@ Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_to_protected`, `add_to_public`, `preempt_function_impl`,
 `set_feature_flag_default_state`, `add_include`, `add_after_includes`,
 `add_enum_entries`, `after_function_impl`, the `blank_*` flags,
-`inline_chromium_src_override`, and
+`inline_chromium_src_override`, `drop_custom_element_registration`, the
+TypeScript `add_import`, and
 for GN, `add_literal_to_list`, `add_import`, `append_to_target`,
 `add_literal_to_variable`, `insert_into_list`, `set_attribute` and
 `remove_attribute`. The last three ran through `gn edit`; the prototype
@@ -127,6 +128,7 @@ can already be edited with regexes.
 | `gn` | GN rules, bindings and edits | `graph`, `edit`, `ast_grep`, `sequence` |
 | `include` | `#include` placement | `ast_grep`, `sequence` |
 | `py` | Python rules, bindings and edits | `graph`, `ast_grep` |
+| `ts` | TypeScript rules, bindings and edits | `graph`, `ast_grep` |
 | `blank` | the macro-blanked copy C++ scopes are matched against | – |
 | `sequence` | values placed in turn, recorded against upstream | `graph` |
 | `convert` | YAML plasters to `.star` | – |

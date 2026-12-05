@@ -632,12 +632,45 @@ fn py_members(builder: &mut GlobalsBuilder) {
     }
 }
 
+#[starlark_module]
+fn ts_members(builder: &mut GlobalsBuilder) {
+    /// The file's imports. `add` lists import statements, written in full,
+    /// inserted in order above the file's first statement.
+    fn imports<'v>(
+        #[starlark(require = named)] add: Value<'v>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let statements = strings("ts.imports", "add", Some(add))?;
+        if statements.is_empty() {
+            bail!("ts.imports: `add` lists no import");
+        }
+        declare(eval, Kind::TsImports, "", vec![Action::AddImports(statements)], &[])
+    }
+
+    /// A call statement by its callee, e.g. `customElements.define`, and an
+    /// identifier among its arguments. `remove = True` removes it.
+    fn call<'v>(
+        #[starlark(require = pos)] callee: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] where_arg: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = if remove { vec![Action::Remove] } else { Vec::new() };
+        let mut node = declare(eval, Kind::TsCall, callee, actions, &children.items)?;
+        node.decl.qualifier = where_arg.map(str::to_owned);
+        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        Ok(node)
+    }
+}
+
 fn globals() -> Globals {
     GlobalsBuilder::standard()
         .with_namespace("cxx", cxx_members)
         .with_namespace("re", re_members)
         .with_namespace("gn", gn_members)
         .with_namespace("py", py_members)
+        .with_namespace("ts", ts_members)
         .build()
 }
 

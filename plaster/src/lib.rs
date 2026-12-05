@@ -31,6 +31,7 @@ pub mod py;
 pub mod replay;
 pub mod sequence;
 pub mod text;
+pub mod ts;
 
 use std::path::{Path, PathBuf};
 
@@ -134,6 +135,7 @@ pub fn apply(ast_grep: &ast_grep::AstGrep, graph: &Graph, file: &str, source: &s
     let mut resolution = match language {
         Some("gn") => gn::resolve(ast_grep, graph, file, source)?,
         Some("python") => py::resolve(ast_grep, graph, file, source)?,
+        Some("typescript") => ts::resolve(ast_grep, graph, file, source)?,
         Some("cpp") => {
             let language = "cpp";
             let rules = cxx::rules(graph, file);

@@ -202,7 +202,9 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::GnCondition
             | Kind::GnImports
             | Kind::GnVariable
-            | Kind::PyOverride => {
+            | Kind::PyOverride
+            | Kind::TsImports
+            | Kind::TsCall => {
                 unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
             }
         };

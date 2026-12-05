@@ -1,0 +1,12 @@
+substitutions:
+  - description: The first imports.
+    add_import:
+      entry:
+        - import './brave_a.js';
+        - import './brave_b.js';
+  - description: Goes above the first ones.
+    add_import:
+      entry: import './brave_overrides.js';
+  - description: Free the tag for Brave's subclass.
+    drop_custom_element_registration:
+      class_name: Foo

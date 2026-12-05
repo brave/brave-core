@@ -96,6 +96,7 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::GnTarget),
         Some(Kind::GnTemplate),
         Some(Kind::GnCondition),
+        Some(Kind::TsCall),
     ];
     match kind {
         Kind::Type
@@ -106,7 +107,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Feature
         | Kind::Includes
         | Kind::Enum
-        | Kind::PyOverride => &[None],
+        | Kind::PyOverride
+        | Kind::TsImports
+        | Kind::TsCall => &[None],
         Kind::Method | Kind::Section => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],
