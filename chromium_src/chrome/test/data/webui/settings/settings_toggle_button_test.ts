@@ -149,7 +149,7 @@ suite('BraveSettingsToggleButtonPagesRender', () => {
     'settings-brave-content-speedreader',
     'settings-brave-data-collection-page',
     'settings-brave-default-extensions-page',
-    'brave-extensions-v2-subpage',
+    'brave-extensions-manifest-v2-subpage',
     'settings-brave-leo-assistant-page',
     'settings-brave-personalization-options',
     'settings-brave-vpn-page',
