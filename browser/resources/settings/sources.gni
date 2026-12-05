@@ -446,8 +446,10 @@ if (enable_speedreader) {
 }
 
 if (enable_email_aliases) {
-  brave_settings_web_component_files +=
-      [ "email_aliases_page/email_aliases_page.ts" ]
+  brave_settings_ts_files += [
+    "email_aliases_page/email_aliases_page.html.ts",
+    "email_aliases_page/email_aliases_page.ts",
+  ]
 }
 
 # Files preprocessed by :preprocess into Chromium's preprocessed/ folder.
