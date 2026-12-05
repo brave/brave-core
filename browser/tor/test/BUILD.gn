@@ -113,6 +113,7 @@ source_set("browser_tests") {
     "//components/autofill/core/common",
     "//components/bookmarks/browser",
     "//components/bookmarks/common",
+    "//components/component_updater",
     "//components/crx_file",
     "//components/favicon/core/test:test_support",
     "//components/image_fetcher/core",
