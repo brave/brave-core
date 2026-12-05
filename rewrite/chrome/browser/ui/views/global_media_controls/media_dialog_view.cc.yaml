@@ -1,0 +1,24 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Remember the profile MediaDialogView was created with
+
+      Needed by BuildDeviceSelector to skip Tor profiles; `profile_` is the
+      original profile.
+    preempt_function_impl:
+      function_name: MediaDialogView::MediaDialogView
+      code: profile_to_check_ = profile;
+
+  - description: |-
+      Pass profile_to_check_ to BuildDeviceSelector
+
+      regex is used because no rewriter edits call arguments.
+    regex:
+      re_pattern: '(BuildDeviceSelector\(.*?)(\))'
+      re_flags: [DOTALL]
+      replace: '\1, profile_to_check_\2'
+    count: 2

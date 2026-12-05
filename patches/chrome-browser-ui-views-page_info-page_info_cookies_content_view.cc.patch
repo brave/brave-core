@@ -1,12 +1,33 @@
 diff --git a/chrome/browser/ui/views/page_info/page_info_cookies_content_view.cc b/chrome/browser/ui/views/page_info/page_info_cookies_content_view.cc
-index c449dbf2fb10302053861d067de23afa45e89a83..ec0351ad0f479449b0349af97158d3a94e53e83a 100644
+index c449dbf2fb10302053861d067de23afa45e89a83..72e6bb6a7673e06f6dc67c179ddfe38efa072589 100644
 --- a/chrome/browser/ui/views/page_info/page_info_cookies_content_view.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_cookies_content_view.cc
-@@ -338,6 +338,7 @@ void PageInfoCookiesContentView::SetThirdPartyCookiesInfo(
+@@ -235,6 +235,7 @@ void PageInfoCookiesContentView::SyncSettingsLinkClicked(
+ }
+ 
+ void PageInfoCookiesContentView::SetCookieInfo(const CookiesInfo& cookie_info) {
++  [&]() -> void {
+   SetCookiesDescription();
+   SetThirdPartyCookiesInfo(cookie_info.controls_state, cookie_info.enforcement,
+                            cookie_info.expiration);
+@@ -258,6 +259,12 @@ void PageInfoCookiesContentView::SetCookieInfo(const CookiesInfo& cookie_info) {
+   if (!initialized_callback_.is_null()) {
+     std::move(initialized_callback_).Run();
+   }
++  }();
++  HideCookiesUI(cookies_description_wrapper_,
++      third_party_cookies_container_,
++      cookies_buttons_container_view_,
++      cookies_dialog_button_);
++  PreferredSizeChanged();
+ }
+ 
+ void PageInfoCookiesContentView::SetThirdPartyCookiesTitleAndDescription(
+@@ -338,6 +345,7 @@ void PageInfoCookiesContentView::SetThirdPartyCookiesInfo(
      CookieControlsState controls_state,
      CookieControlsEnforcement enforcement,
      base::Time expiration) {
-+  BRAVE_PAGE_INFO_COOKIES_CONTENT_VIEW_SET_THIRD_PARTY_COOKIES_INFO
++  controls_state = CookieControlsState::kHidden;
    if (controls_state == CookieControlsState::kHidden) {
      third_party_cookies_container_->SetVisible(false);
      return;

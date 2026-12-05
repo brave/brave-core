@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/chrome_layout_provider.cc b/chrome/browser/ui/views/chrome_layout_provider.cc
+index a87175f6a1f96407f6dbefbc04049ebf0b33790e..9bbbcb07740b1ad8df72113d1e015fb0b4907473 100644
+--- a/chrome/browser/ui/views/chrome_layout_provider.cc
++++ b/chrome/browser/ui/views/chrome_layout_provider.cc
+@@ -42,6 +42,7 @@ ChromeLayoutProvider* ChromeLayoutProvider::Get() {
+ // static
+ std::unique_ptr<views::LayoutProvider>
+ ChromeLayoutProvider::CreateLayoutProvider() {
++  if ((true)) return brave::CreateBraveLayoutProvider();
+   return std::make_unique<ChromeLayoutProvider>();
+ }
+ 
