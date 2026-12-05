@@ -3,17 +3,15 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { I18nMixin, I18nMixinInterface } from
-  'chrome://resources/cr_elements/i18n_mixin.js'
+import { I18nMixinLit } from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
 import { assertNotReachedCase } from 'chrome://resources/js/assert.js'
-import { PolymerElement } from
-  'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from
-  '../pref_service_observer_mixin.js'
-import { RouteObserverMixin } from '../route_observer_mixin.js'
-import { RouteObserverMixinInterface } from '../router.js'
-import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
+import { PrefServiceObserverMixinLit } from
+  '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import type { Route } from '../router.js'
+import { SettingsViewMixinLit } from
+  '../settings_page/settings_view_mixin_lit.js'
 import {
   Customizations,
   CustomizationOperationError
@@ -25,52 +23,38 @@ import {
   BraveLeoAssistantBrowserProxy,
   BraveLeoAssistantBrowserProxyImpl
 } from './brave_leo_assistant_browser_proxy.js'
-import { getTemplate } from './customization_subpage.html.js'
+import { getCss } from './customization_subpage.css.js'
+import { getHtml } from './customization_subpage.html.js'
 import './memory_section.js'
 
-const BraveLeoCustomizationSubpageBase =
-    SettingsViewMixin(PrefServiceObserverMixin(I18nMixin(RouteObserverMixin(PolymerElement)))) as {
-      new (): PolymerElement & PrefServiceObserverMixinInterface & I18nMixinInterface &
-        RouteObserverMixinInterface
-    }
+const BraveLeoCustomizationSubpageElementBase =
+    SettingsViewMixinLit(
+        PrefServiceObserverMixinLit(I18nMixinLit(CrLitElement)))
 
-class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
+export class BraveLeoCustomizationSubpageElement extends
+    BraveLeoCustomizationSubpageElementBase {
   static get is() {
     return 'leo-customization-subpage'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
       // Local properties for user input
-      nameInput_: {
-        type: String,
-        value: '',
-      },
-      jobInput_: {
-        type: String,
-        value: '',
-      },
-      toneInput_: {
-        type: String,
-        value: '',
-      },
-      otherInput_: {
-        type: String,
-        value: '',
-      },
-      changesSaved_: {
-        type: Boolean,
-        value: false,
-      },
-      isSaveDisabled_: {
-        type: Boolean,
-        value: true,
-      },
-      userCustomizationEnabledPref_: Object,
+      nameInput_: {type: String},
+      jobInput_: {type: String},
+      toneInput_: {type: String},
+      otherInput_: {type: String},
+      changesSaved_: {type: Boolean},
+      isSaveDisabled_: {type: Boolean},
+      userCustomizationEnabledPref_: {type: Object},
     }
   }
 
@@ -78,13 +62,13 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
     BraveLeoAssistantBrowserProxyImpl.getInstance()
 
   // Local input properties
-  declare nameInput_: string
-  declare jobInput_: string
-  declare toneInput_: string
-  declare otherInput_: string
-  declare changesSaved_: boolean
-  declare isSaveDisabled_: boolean
-  private declare userCustomizationEnabledPref_:
+  protected accessor nameInput_: string = ''
+  protected accessor jobInput_: string = ''
+  protected accessor toneInput_: string = ''
+  protected accessor otherInput_: string = ''
+  protected accessor changesSaved_: boolean = false
+  protected accessor isSaveDisabled_: boolean = true
+  protected accessor userCustomizationEnabledPref_:
     chrome.settingsPrivate.PrefObject<boolean> | undefined
 
   override connectedCallback() {
@@ -93,13 +77,10 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
                     'userCustomizationEnabledPref_')
   }
 
-  override ready() {
-    super.ready()
-    this.setupCallbacks_()
-    this.loadCustomizations_()
-  }
-
-  override currentRouteChanged() {
+  // SettingsViewMixinLit calls this on connection as well as on every route
+  // change.
+  override currentRouteChanged(newRoute: Route, oldRoute?: Route) {
+    super.currentRouteChanged(newRoute, oldRoute)
     this.changesSaved_ = false
     this.setupCallbacks_()
     this.loadCustomizations_()
@@ -130,7 +111,7 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
     this.otherInput_ = customizations.other
   }
 
-  onSave() {
+  protected onSaveClick_() {
     const handler = this.browserProxy_.getCustomizationSettingsHandler()
 
     // Reset the value to null if the input is empty string.
@@ -168,7 +149,7 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
     }
   }
 
-  private isTooLong(text: string): boolean {
+  protected isTooLong(text: string): boolean {
     return text.trim().length > MAX_MEMORY_RECORD_LENGTH
   }
 
@@ -185,20 +166,20 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
     )
   }
 
-  private onNameInputChanged_(event: { value: string }) {
+  protected onNameInput_(event: { value: string }) {
     this.nameInput_ = event.value
     this.handleSaveButtonState_()
   }
-  private onJobInputChanged_(event: { value: string }) {
+  protected onJobInput_(event: { value: string }) {
     this.jobInput_ = event.value
     this.handleSaveButtonState_()
   }
-  private onToneInputChanged_(event: { value: string }) {
+  protected onToneInput_(event: { value: string }) {
     this.toneInput_ = event.value
     this.handleSaveButtonState_()
   }
 
-  private onOtherInputChanged_(event: { value: string }) {
+  protected onOtherInput_(event: { value: string }) {
     this.otherInput_ = event.value
     this.handleSaveButtonState_()
   }
@@ -215,12 +196,18 @@ class BraveLeoCustomizationSubpage extends BraveLeoCustomizationSubpageBase {
            this.isTooLong(otherInput)
   }
 
-  private getSaveButtonText_(changesSaved: boolean): string {
-    return changesSaved
+  protected getSaveButtonText_(): string {
+    return this.changesSaved_
       ? this.i18n('braveLeoAssistantCustomizationChangesSaved')
       : this.i18n('braveLeoAssistantCustomizationSaveButton')
   }
 }
 
-customElements.define(BraveLeoCustomizationSubpage.is,
-  BraveLeoCustomizationSubpage)
+declare global {
+  interface HTMLElementTagNameMap {
+    'leo-customization-subpage': BraveLeoCustomizationSubpageElement
+  }
+}
+
+customElements.define(BraveLeoCustomizationSubpageElement.is,
+  BraveLeoCustomizationSubpageElement)
