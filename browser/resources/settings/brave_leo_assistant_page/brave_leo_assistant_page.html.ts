@@ -1,23 +1,16 @@
-<!-- Copyright (c) 2023 The Brave Authors. All rights reserved.
-This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. If a copy of the MPL was not distributed with this file,
-You can obtain one at https://mozilla.org/MPL/2.0/. -->
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import { html, nothing } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+
+import type { BraveLeoAssistantPageElement } from
+  './brave_leo_assistant_page.js'
+
+export function getHtml(this: BraveLeoAssistantPageElement) {
+  return html`<!--_html_template_start_-->
 <link rel="stylesheet" href="chrome://resources/brave/css/nala.css">
-<style include="settings-shared md-select">
-  .reset-leo {
-      cursor: pointer;
-      color: red;
-  }
-
-  .header {
-    padding: var(--leo-spacing-2xl);
-  }
-
-  .main-header {
-    font: var(--leo-font-heading-h4);
-  }
-</style>
 
 <settings-section
   id="leoAssistant"
@@ -33,71 +26,71 @@ You can obtain one at https://mozilla.org/MPL/2.0/. -->
   </div>
 
   <settings-toggle-button class="cr-row hr"
-    checked="[[leoAssistantShowOnToolbar_]]"
+    .checked="${this.leoAssistantShowOnToolbar_}"
     label="$i18n{braveLeoAssistantShowIconOnToolbarLabel}"
-    on-settings-boolean-control-change="onLeoAssistantShowOnToolbarChange_">
+    @settings-boolean-control-change="${this.onShowOnToolbarSettingsBooleanControlChange_}">
   </settings-toggle-button>
   <settings-toggle-button class="cr-row hr"
     pref-key="brave.ai_chat.context_menu_enabled"
     label="$i18n{braveLeoAssistantShowInContextMenuLabel}"
     sub-label="$i18n{braveLeoAssistantShowInContextMenuDesc}">
   </settings-toggle-button>
-  <template is="dom-if" if="[[isWorkspaceToolsFeatureEnabled_]]">
+  ${this.isWorkspaceToolsFeatureEnabled_ ? html`
     <settings-toggle-button id="workspaceCreationEnabled" class="cr-row hr"
       pref-key="brave.ai_chat.workspace_creation_enabled"
       label="$i18n{braveLeoAssistantWorkspaceCreationLabel}">
     </settings-toggle-button>
-  </template>
-  <template is="dom-if"
-    if="[[isTabOrganizationFeatureEnabled_]]">
+  ` : nothing}
+  ${this.isTabOrganizationFeatureEnabled_ ? html`
     <settings-toggle-button class="cr-row hr"
       pref-key="brave.ai_chat.tab_organization_enabled"
       label="$i18n{braveLeoAssistantTabOrganizationLabel}"
       sub-label-with-link="$i18n{braveLeoAssistantTabOrganizationDesc}"
-      on-sub-label-link-clicked="openTabOrganizationLearnMore_">
+      @sub-label-link-clicked="${this.onTabOrganizationSubLabelLinkClicked_}">
     </settings-toggle-button>
     <if expr="enable_local_ai">
-      <template is="dom-if"
-        if="[[tabOrganizationEnabledPref_.value]]">
+      ${this.tabOrganizationEnabledPref_?.value ? html`
         <!-- Requires Semantic history search
              (brave://settings/privacy), which is what builds the passage
              index, so there is nothing to send without it. Hidden outright
              when history embeddings is unavailable, since the Local AI master
              switch is the only thing that can turn it on. -->
-        <template is="dom-if" if="[[isHistoryEmbeddingsFeatureEnabled_]]">
+        ${this.isHistoryEmbeddingsFeatureEnabled_ ? html`
           <settings-toggle-button class="cr-row continuation list-frame"
             pref-key="brave.ai_chat.tab_organization_send_page_content"
             label="$i18n{braveLeoAssistantTabOrganizationSendPageContentLabel}"
             sub-label-with-link=
                 "$i18n{braveLeoAssistantTabOrganizationSendPageContentDesc}"
-            on-sub-label-link-clicked="openPrivacySettings_"
-            disabled="[[!historyEmbeddingsEnabledPref_.value]]">
+            @sub-label-link-clicked="${this.onSendPageContentSubLabelLinkClicked_}"
+            ?disabled="${!this.historyEmbeddingsEnabledPref_?.value}">
           </settings-toggle-button>
-        </template>
-      </template>
+        ` : nothing}
+      ` : nothing}
     </if>
-  </template>
+  ` : nothing}
   <if expr="enable_local_ai">
-    <template is="dom-if" if="[[isOnDeviceSpeechModelAvailable_]]">
+    ${this.isOnDeviceSpeechModelAvailable_ ? html`
       <cr-link-row class="hr"
         label="$i18n{braveLeoAssistantDictationLabel}"
         sub-label="$i18n{braveLeoAssistantDictationDesc}"
-        on-click="openPrivacySettings_">
+        @click="${this.onDictationClick_}">
       </cr-link-row>
-    </template>
+    ` : nothing}
   </if>
   <cr-link-row class="hr"
     label="$i18n{braveLeoAssistantAutocompleteLink}"
-    on-click="openAutocompleteSetting_">
+    @click="${this.onAutocompleteSettingClick_}">
   </cr-link-row>
-  <template is="dom-if" if="[[isPremiumUser_]]">
-    <cr-link-row on-click="openManageAccountPage_" external="true" class="hr" label="$i18n{braveLeoAssistantManageUrlLabel}"></cr-link-row>
-  </template>
-  <template is="dom-if" if="[[isHistoryFeatureEnabled_]]">
-    <div class="settings-box " on-click="onResetAssistantData_">
+  ${this.isPremiumUser_() ? html`
+    <cr-link-row @click="${this.onManageAccountPageClick_}" external class="hr" label="$i18n{braveLeoAssistantManageUrlLabel}"></cr-link-row>
+  ` : nothing}
+  ${this.isHistoryFeatureEnabled_ ? html`
+    <div class="settings-box " @click="${this.onResetAssistantDataClick_}">
       <div class="flex cr-padded-text reset-leo">
         <div>$i18n{braveLeoAssistantResetAndClearDataLabel}</div>
       </div>
     </div>
-  </template>
+  ` : nothing}
 </settings-section>
+<!--_html_template_end_-->`
+}
