@@ -7,6 +7,8 @@
 
 #include "base/command_line.h"
 #include "base/test/run_until.h"
+#include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_sync/test/test_sync_code.h"
 #include "brave/components/sync/service/brave_sync_service_impl.h"
 #include "chrome/browser/profiles/profile.h"
@@ -22,6 +24,12 @@
 #include "content/public/test/browser_test.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_NEWS)
+#include "brave/components/brave_news/browser/brave_news_pref_manager.h"
+#include "brave/components/brave_news/common/features.h"
+#include "components/sync/base/user_selectable_type.h"
+#endif
 
 // Smoke test for enabling Sync. It runs the real sync engine against an
 // in-process `fake_server::FakeServer`, so it needs neither Brave's sync
@@ -105,3 +113,65 @@ IN_PROC_BROWSER_TEST_F(BraveSyncSmokeBrowserTest, EnableSync) {
 
   EXPECT_TRUE(sync_service->IsSyncFeatureActive());
 }
+
+#if BUILDFLAG(ENABLE_BRAVE_NEWS)
+
+class BraveNewsSyncDisabledSmokeBrowserTest : public BraveSyncSmokeBrowserTest {
+ public:
+  BraveNewsSyncDisabledSmokeBrowserTest() {
+    feature_list_.InitAndDisableFeature(
+        brave_news::features::kBraveSyncBraveNews);
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(BraveNewsSyncDisabledSmokeBrowserTest,
+                       BraveNewsIsNotRegisteredWhenDisabled) {
+  auto* sync_service =
+      SyncServiceFactory::GetAsSyncServiceImplForProfileForTesting(
+          chrome_test_utils::GetProfile(this));
+  ASSERT_TRUE(sync_service);
+  EXPECT_FALSE(sync_service->GetRegisteredDataTypesForTest().Has(
+      syncer::BRAVE_NEWS_SUBSCRIPTION));
+}
+
+class BraveNewsSyncSmokeBrowserTest : public BraveSyncSmokeBrowserTest {
+ public:
+  BraveNewsSyncSmokeBrowserTest() {
+    feature_list_.InitAndEnableFeature(
+        brave_news::features::kBraveSyncBraveNews);
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(BraveNewsSyncSmokeBrowserTest, CommitsSubscriptions) {
+  Profile* profile = chrome_test_utils::GetProfile(this);
+  auto* sync_service = static_cast<syncer::BraveSyncServiceImpl*>(
+      SyncServiceFactory::GetAsSyncServiceImplForProfileForTesting(profile));
+  ASSERT_TRUE(sync_service);
+  EXPECT_TRUE(sync_service->GetRegisteredDataTypesForTest().Has(
+      syncer::BRAVE_NEWS_SUBSCRIPTION));
+
+  ASSERT_TRUE(sync_service->SetSyncCode(brave_sync::kValidSyncCode));
+  sync_service->GetUserSettings()->SetSelectedType(
+      syncer::UserSelectableType::kBraveNews, true);
+  sync_service->GetUserSettings()->SetInitialSyncFeatureSetupComplete();
+
+  brave_news::BraveNewsPrefManager pref_manager(*profile->GetPrefs());
+  pref_manager.SetChannelSubscribed("en_US", "Top News", true);
+
+  // The specifics are encrypted, so only check that the subscription arrived.
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return !fake_server_
+                ->GetSyncEntitiesByDataType(syncer::BRAVE_NEWS_SUBSCRIPTION)
+                .empty();
+  }));
+  EXPECT_TRUE(
+      sync_service->GetActiveDataTypes().Has(syncer::BRAVE_NEWS_SUBSCRIPTION));
+}
+
+#endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
