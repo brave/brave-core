@@ -137,7 +137,7 @@ void AdBlockPopupNavigationThrottle::MaybeCreateAndAdd(
   }
 
   registry.AddThrottle(std::make_unique<AdBlockPopupNavigationThrottle>(
-      registry, ad_block_service,
+      registry, ad_block_service, settings_service,
       AdBlockPopupOpener{
           .frame_token = state->opener_frame_token,
           .origin = state->opener_origin,
@@ -173,12 +173,14 @@ void AdBlockPopupNavigationThrottle::OnWindowOpened(
 AdBlockPopupNavigationThrottle::AdBlockPopupNavigationThrottle(
     content::NavigationThrottleRegistry& registry,
     AdBlockService* ad_block_service,
+    BraveShieldsSettingsService* settings_service,
     AdBlockPopupOpener opener,
     std::unique_ptr<Delegate> delegate)
     : content::NavigationThrottle(registry),
       opener_(std::move(opener)),
       delegate_(std::move(delegate)),
-      ad_block_service_(ad_block_service) {}
+      ad_block_service_(ad_block_service),
+      settings_service_(settings_service) {}
 
 AdBlockPopupNavigationThrottle::~AdBlockPopupNavigationThrottle() = default;
 
@@ -187,6 +189,10 @@ AdBlockPopupNavigationThrottle::WillStartRequest() {
   const GURL& url = navigation_handle()->GetURL();
 
   if (!url.SchemeIsHTTPOrHTTPS()) {
+    return PROCEED;
+  }
+
+  if (!settings_service_->IsBraveShieldsEnabled(url)) {
     return PROCEED;
   }
 

@@ -49,6 +49,7 @@ class AdBlockPopupNavigationThrottle : public content::NavigationThrottle {
 
   AdBlockPopupNavigationThrottle(content::NavigationThrottleRegistry& registry,
                                  AdBlockService* ad_block_service,
+                                 BraveShieldsSettingsService* settings_service,
                                  AdBlockPopupOpener opener,
                                  std::unique_ptr<Delegate> delegate);
   ~AdBlockPopupNavigationThrottle() override;
@@ -79,6 +80,7 @@ class AdBlockPopupNavigationThrottle : public content::NavigationThrottle {
   const AdBlockPopupOpener opener_;
   const std::unique_ptr<Delegate> delegate_;
   const raw_ptr<AdBlockService> ad_block_service_;
+  const raw_ptr<BraveShieldsSettingsService> settings_service_;
 
   base::WeakPtrFactory<AdBlockPopupNavigationThrottle> weak_ptr_factory_{this};
 };

@@ -524,21 +524,34 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, StandardMode) {
   EXPECT_TRUE(WindowOpenIsBlocked(Url("a.com")));
 }
 
-// Only the opener's Shields settings apply, as uBO only checks whether the
-// opener is trusted.
+// Shields down on the opener's page or for the popup's URL lets it through.
 IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, ShieldsSettings) {
   UpdateAdBlockInstanceWithRules("||b.com^$popup");
   NavigateToURL(Url("a.com"));
 
   settings()->SetBraveShieldsEnabled(false, Url("b.com"));
-  EXPECT_TRUE(WindowOpenIsBlocked(Url("b.com")));
+  EXPECT_FALSE(WindowOpenIsBlocked(Url("b.com")));
 
+  settings()->SetBraveShieldsEnabled(true, Url("b.com"));
   settings()->SetBraveShieldsEnabled(false, Url("a.com"));
   EXPECT_FALSE(WindowOpenIsBlocked(Url("b.com")));
 
   settings()->SetBraveShieldsEnabled(true, Url("a.com"));
   settings()->SetAdBlockMode(AdBlockMode::ALLOW, Url("a.com"));
   EXPECT_FALSE(WindowOpenIsBlocked(Url("b.com")));
+}
+
+// Each hop is checked with the Shields setting of its own URL.
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, RedirectTargetShieldsDown) {
+  UpdateAdBlockInstanceWithRules("||b.com^$popup");
+  NavigateToURL(Url("a.com"));
+  settings()->SetBraveShieldsEnabled(false, Url("b.com"));
+  EXPECT_FALSE(WindowOpenIsBlocked(RedirectUrl("c.com", "b.com")));
+  EXPECT_TRUE(WasRequested("b.com"));
+
+  settings()->SetBraveShieldsEnabled(true, Url("b.com"));
+  settings()->SetBraveShieldsEnabled(false, Url("c.com"));
+  EXPECT_TRUE(WindowOpenIsBlocked(RedirectUrl("c.com", "b.com")));
 }
 
 // A frame navigating the window it opened is checked against the frame, not its
