@@ -1,1 +1,1 @@
-no vocabulary for `drop_final` yet
+no vocabulary for `add_enum_entries` yet

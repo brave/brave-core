@@ -55,6 +55,10 @@ fn access_id(graph: &Graph, type_id: NodeId) -> String {
     format!("{}__access_specifiers", rule_id(graph, type_id))
 }
 
+fn final_id(graph: &Graph, type_id: NodeId) -> String {
+    format!("{}__final", rule_id(graph, type_id))
+}
+
 fn tokens_id(graph: &Graph, type_id: NodeId) -> String {
     format!("{}__name_tokens", rule_id(graph, type_id))
 }
@@ -197,6 +201,18 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 }),
             ));
         }
+        if node.kind.is_type() && node.actions.contains(&Action::DropFinal) {
+            // The class head's `final`, not a method's.
+            let type_rule = rule_id(graph, id);
+            rules.push(Rule::new(
+                &final_id(graph, id),
+                json!({
+                    "kind": "virtual_specifier",
+                    "regex": "^final$",
+                    "inside": {"matches": type_rule},
+                }),
+            ));
+        }
         if node.kind.is_type()
             && node.actions.iter().any(|a| matches!(a, Action::Rename(_)))
         {
@@ -323,11 +339,10 @@ impl Resolver<'_> {
                         self.edit(range, rename.clone(), None, &node.origin);
                     }
                 }
-                (Kind::Feature, Action::SetDefault(value)) => {
-                    let Some([range]) = self.resolution.bindings.get(&id).map(Vec::as_slice) else {
-                        continue;
-                    };
-                    let range = range.clone();
+                (Kind::Feature, Action::SetDefault { value, .. }) => {
+                    // In every definition, one per `#if` branch.
+                    let ranges = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                    for range in ranges {
                     let captures = feature_pattern(&node.name)
                         .captures(&self.source[range.clone()])
                         .expect("the binding is a match");
@@ -343,6 +358,28 @@ impl Resolver<'_> {
                         group(5)
                     );
                     self.edit(range, text, Some(id), &node.origin);
+                    }
+                }
+                (kind, Action::DropFinal) if kind.is_type() => {
+                    let Some(type_range) = self.single(id).map(|m| m.range.clone()) else {
+                        continue;
+                    };
+                    let found = self
+                        .matches_of(&final_id(graph, id))
+                        .iter()
+                        .map(|m| m.range.clone())
+                        .find(|r| type_range.start <= r.start && r.end <= type_range.end);
+                    let Some(specifier) = found else {
+                        self.resolution.conflicts.push((id, "the class is not final".to_owned()));
+                        continue;
+                    };
+                    // The space before `final` goes with it.
+                    let start = if self.source[..specifier.start].ends_with(' ') {
+                        specifier.start - 1
+                    } else {
+                        specifier.start
+                    };
+                    self.edit(start..specifier.end, String::new(), Some(id), &node.origin);
                 }
                 (Kind::Includes, Action::AddIncludes(headers)) => {
                     match crate::include::add(

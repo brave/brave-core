@@ -1,0 +1,1 @@
+type_not_final.h.star:2:1: cxx.type("Other"): the class is not final

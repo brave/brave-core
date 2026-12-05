@@ -1,4 +1,5 @@
 substitutions:
   - description: Not converted yet.
-    drop_final:
-      class_name: Foo
+    add_enum_entries:
+      enum_name: Foo
+      entries: kBar

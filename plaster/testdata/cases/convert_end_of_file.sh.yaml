@@ -1,0 +1,4 @@
+substitutions:
+  - description: After the last line.
+    add_at_end_of_the_file:
+      code: 'echo brave'

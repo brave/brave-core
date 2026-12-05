@@ -32,7 +32,8 @@ writes every file's outcome to the report. `convert` writes the converted
 `.star` files, to read or apply by hand.
 
 Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
-`add_before_line`, `rename_class`, `make_virtual`, `add_friend`,
+`add_before_line`, `add_at_end_of_the_file`, `rename_class`, `make_virtual`,
+`add_friend`, `drop_final`,
 `add_to_protected`, `add_to_public`, `preempt_function_impl`,
 `set_feature_flag_default_state`, `add_include`, `after_function_impl`, and
 for GN, `add_literal_to_list`, `add_import`, `append_to_target`,

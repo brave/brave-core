@@ -95,6 +95,8 @@ pub enum Expect {
 pub enum Action {
     Rename(String),
     Friend(String),
+    /// Drops `final` from a class head, so the class can be subclassed.
+    DropFinal,
     MakeVirtual,
     /// Inserts code at the start of a scope: a function's first statements,
     /// a section's first members.
@@ -102,8 +104,8 @@ pub enum Action {
     /// Inserts code at the end of a scope: a section's last members. Each
     /// block is placed as if appended on its own.
     Append(Vec<String>),
-    /// Overrides a feature's default state.
-    SetDefault(String),
+    /// Overrides a feature's default state, in each of `expect` definitions.
+    SetDefault { value: String, expect: Expect },
     /// Includes each header where clang-format sorts it, in turn.
     AddIncludes(Vec<String>),
     /// Adds `value` to a GN list: appended after its assignment, or as a

@@ -27,7 +27,10 @@ struct Type {
     name: String,
     comments: Vec<String>,
     rename: Option<String>,
-    friend: Option<String>,
+    /// Friends in the order they end up: each `add_friend` goes to the head
+    /// of the section, above the earlier ones.
+    friends: Vec<String>,
+    drop_final: bool,
     methods: Vec<(String, String)>,
     protected: Vec<(String, String)>,
     public: Vec<(String, String)>,
@@ -494,7 +497,16 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
         "make_virtual" => {
             single("make_virtual")?;
             let class = string(body, "class_name")?;
-            let method = string(body, "method_name")?;
+            let mut method = string(body, "method_name")?;
+            // A constructor or destructor named by the class's new spelling
+            // is upstream's.
+            if let Some(upstream) = file.renamed.get(&class) {
+                if method == class {
+                    method = upstream.clone();
+                } else if method.strip_prefix('~') == Some(class.as_str()) {
+                    method = format!("~{upstream}");
+                }
+            }
             let ty = file.type_mut(&class);
             if ty.methods.iter().any(|(m, _)| *m == method) {
                 bail!("{method} is made virtual twice");
@@ -503,19 +515,36 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
         }
         "add_friend" => {
             let class = string(body, "class_name")?;
-            let friend = match body.get("friend_type") {
-                Some(Value::String(friend)) => friend.clone(),
-                Some(Value::Sequence(friends)) if friends.len() == 1 => {
-                    friends[0].as_str().unwrap_or_default().to_owned()
-                }
-                _ => bail!("add_friend with several friends"),
+            let friends: Vec<String> = match body.get("friend_type") {
+                Some(Value::String(friend)) => vec![friend.clone()],
+                Some(Value::Sequence(friends)) => friends
+                    .iter()
+                    .map(|f| f.as_str().map(str::to_owned).ok_or_else(|| anyhow!("friends are strings")))
+                    .collect::<Result<_>>()?,
+                _ => bail!("add_friend needs `friend_type`"),
             };
             let ty = file.type_mut(&class);
-            if ty.friend.is_some() {
-                bail!("{class} has several friends");
-            }
-            ty.friend = Some(friend);
+            ty.friends.splice(0..0, friends);
             ty.comments.push(description);
+        }
+        "drop_final" => {
+            single("drop_final")?;
+            let class = string(body, "class_name")?;
+            let ty = file.type_mut(&class);
+            ty.drop_final = true;
+            ty.comments.push(description);
+        }
+        "add_at_end_of_the_file" => {
+            single("add_at_end_of_the_file")?;
+            let code = string(body, "code")?.replace('$', "$$");
+            // After the last line, which a missing final line break ends.
+            file.items.push(Item::Regex {
+                comment: description,
+                call: format!(
+                    "re.match(re.pattern(r\"\\n?\\z\"), replace = {})",
+                    quote(&format!("\n{code}\n"))
+                ),
+            });
         }
         "add_to_protected" => {
             single("add_to_protected")?;
@@ -720,11 +749,16 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             file.gn_import_comments.push(description);
         }
         "set_feature_flag_default_state" => {
-            single("set_feature_flag_default_state")?;
+            // A count is the number of definitions, one per `#if` branch.
+            let expect = match count {
+                None | Some(1) => String::new(),
+                Some(n) if n > 1 => format!(", expect = {n}"),
+                Some(n) => bail!("set_feature_flag_default_state with count {n}"),
+            };
             file.items.push(Item::Regex {
                 comment: description,
                 call: format!(
-                    "cxx.feature({}, set_default = {})",
+                    "cxx.feature({}, set_default = {}{expect})",
                     quote(&string(body, "feature_name")?),
                     quote(&string(body, "value")?)
                 ),
@@ -901,7 +935,8 @@ fn render(file: &File) -> Result<String> {
                 if ty.methods.is_empty()
                     && ty.protected.is_empty()
                     && ty.public.is_empty()
-                    && ty.friend.is_none()
+                    && ty.friends.is_empty()
+                    && !ty.drop_final
                     && let Some(rename) = &ty.rename
                 {
                     out.push_str(&format!("cxx.name({}, rename = {})\n", quote(&ty.name), quote(rename)));
@@ -947,8 +982,11 @@ fn render(file: &File) -> Result<String> {
                 if let Some(rename) = &ty.rename {
                     out.push_str(&format!("    rename = {},\n", quote(rename)));
                 }
-                if let Some(friend) = &ty.friend {
-                    out.push_str(&format!("    friend = {},\n", quote(friend)));
+                if !ty.friends.is_empty() {
+                    out.push_str(&format!("    friend = {},\n", one_or_list(&ty.friends)));
+                }
+                if ty.drop_final {
+                    out.push_str("    drop_final = True,\n");
                 }
                 out.push_str(")\n");
             }

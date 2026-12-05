@@ -1,0 +1,11 @@
+substitutions:
+  - description: Two friends, in their listed order.
+    add_friend:
+      class_name: Foo
+      friend_type:
+        - class BraveFoo
+        - class BraveFooTest
+  - description: A third, which YAML places above the first two.
+    add_friend:
+      class_name: Foo
+      friend_type: class BraveFooBrowserTest

@@ -201,7 +201,7 @@ impl Graph {
                 .actions
                 .iter()
                 .find_map(|a| match a {
-                    Action::Regex { expect, .. } => Some(*expect),
+                    Action::Regex { expect, .. } | Action::SetDefault { expect, .. } => Some(*expect),
                     _ => None,
                 })
                 .unwrap_or(if decl.kind == Kind::Name {

@@ -113,14 +113,19 @@ fn declare_type<'v>(
     name: &str,
     children: UnpackTuple<Value<'v>>,
     rename: Option<&str>,
-    friend: Option<&str>,
+    friend: Option<Value<'v>>,
+    drop_final: bool,
 ) -> Result<Node> {
     let mut actions = Vec::new();
     if let Some(rename) = rename {
         actions.push(Action::Rename(rename.to_owned()));
     }
-    if let Some(friend) = friend {
-        actions.push(Action::Friend(friend.to_owned()));
+    // Several friends are declared in the order given.
+    for friend in strings(kind.as_str(), "friend", friend)? {
+        actions.push(Action::Friend(friend));
+    }
+    if drop_final {
+        actions.push(Action::DropFinal);
     }
     declare(eval, kind, name, actions, &children.items)
 }
@@ -132,10 +137,11 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
-        #[starlark(require = named)] friend: Option<&str>,
+        #[starlark(require = named)] friend: Option<Value<'v>>,
+        #[starlark(require = named, default = false)] drop_final: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare_type(eval, Kind::Type, name, children, rename, friend)
+        declare_type(eval, Kind::Type, name, children, rename, friend, drop_final)
     }
 
     /// A struct, by its upstream name.
@@ -143,10 +149,11 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
-        #[starlark(require = named)] friend: Option<&str>,
+        #[starlark(require = named)] friend: Option<Value<'v>>,
+        #[starlark(require = named, default = false)] drop_final: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare_type(eval, Kind::Struct, name, children, rename, friend)
+        declare_type(eval, Kind::Struct, name, children, rename, friend, drop_final)
     }
 
     /// A union, by its upstream name.
@@ -154,10 +161,11 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
-        #[starlark(require = named)] friend: Option<&str>,
+        #[starlark(require = named)] friend: Option<Value<'v>>,
+        #[starlark(require = named, default = false)] drop_final: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare_type(eval, Kind::Union, name, children, rename, friend)
+        declare_type(eval, Kind::Union, name, children, rename, friend, drop_final)
     }
 
     /// Every code token spelling `name` in the file, for a name used but not
@@ -223,9 +231,17 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     fn feature<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] set_default: &str,
+        #[starlark(require = named, default = 1)] expect: i32,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let action = Action::SetDefault(set_default.to_owned());
+        if expect < 1 {
+            bail!("cxx.feature: `expect` is the number of definitions, at least 1");
+        }
+        // A feature may be defined once per `#if` branch.
+        let action = Action::SetDefault {
+            value: set_default.to_owned(),
+            expect: Expect::Exactly(expect as u32),
+        };
         declare(eval, Kind::Feature, name, vec![action], &[])
     }
 
