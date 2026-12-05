@@ -276,7 +276,9 @@ dependencies = [
  "crc32fast",
  "curve25519-dalek",
  "cxx",
+ "jubjub",
  "memchr",
+ "orchard",
  "parity-scale-codec",
  "schnorrkel",
 ]

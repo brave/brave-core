@@ -25,6 +25,8 @@ inline constexpr size_t kKeccakHashLength = 32;
 inline constexpr size_t kRipemd160HashLength = 20;
 inline constexpr size_t kBlake2bPersonalizerLength = 16;
 inline constexpr size_t kBlake2bMaxLength = 64;
+inline constexpr size_t kBlake2sPersonalizerLength = 8;
+inline constexpr size_t kBlake2s256Length = 32;
 
 using KeccakHashArray = std::array<uint8_t, kKeccakHashLength>;
 using SHA256HashArray = std::array<uint8_t, crypto::hash::kSha256Size>;
@@ -64,6 +66,10 @@ std::array<uint8_t, T> Blake2bHash(
   Blake2bHash(payloads, result, personalizer);
   return result;
 }
+
+std::array<uint8_t, kBlake2s256Length> Blake2s256Hash(
+    base::span<const uint8_t> payload,
+    base::span<const uint8_t, kBlake2sPersonalizerLength> personalizer);
 
 }  // namespace brave_wallet
 
