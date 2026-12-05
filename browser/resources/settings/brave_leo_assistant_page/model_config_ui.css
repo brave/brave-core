@@ -1,0 +1,82 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+   This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file,
+   You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=//resources/cr_elements/cr_shared_style_lit.css.js
+ * #import=../settings_shared_lit.css.js
+ * #include=cr-shared-style-lit settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+.container {
+  width: 100%;
+  padding: 16px 0;
+}
+
+.input-container {
+  margin-bottom: var(--leo-spacing-2xl);
+}
+
+.custom-label {
+  font: var(--leo-font-small-semibold);
+  color: var(--leo-color-text-primary);
+  margin-bottom: var(--leo-spacing-s);
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
+}
+
+.label-text {
+  display: flex;
+  gap: var(--leo-spacing-s);
+  align-items: center;
+}
+
+.required {
+  color: var(--leo-color-systemfeedback-error-text);
+  font: var(--leo-font-small-regular);
+}
+
+.helper-text {
+  color: var(--leo-color-text-secondary);
+  font: var(--leo-font-small-regular);
+  margin-top: var(--leo-spacing-s);
+}
+
+.inline-note {
+  color: var(--leo-color-text-tertiary);
+  font: var(--leo-font-small-regular);
+  margin-top: var(--leo-spacing-s);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: var(--leo-spacing-xl);
+}
+
+.toggle-row .toggle-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle-row .toggle-title {
+  color: var(--leo-color-text-primary);
+  font: var(--leo-font-default-regular);
+}
+
+.toggle-row .helper-text {
+  margin-top: 0;
+}
+
+.actions-container leo-button:first-of-type {
+  margin-right: 5px;
+}
+
+.unsafe-endpoint-label {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--leo-spacing-s);
+}
