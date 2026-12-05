@@ -45,13 +45,11 @@ catalog:
 fetchTimeout: 300000
 
 # Minimum age (minutes) a published dependency version must have.
-minimumReleaseAge: 5040
+minimumReleaseAge: 2880
 
-# Security fix published within the age window; remove once it has matured.
+# Maintained exclusion: @brave/nala publishes frequently for internal UI work.
 minimumReleaseAgeExclude:
   - '@brave/nala'
-  - handlebars@4.7.10
-  - cross-spawn@7.1.2
 
 # Use isolated node_modules layout (no package hoisting).
 nodeLinker: isolated
