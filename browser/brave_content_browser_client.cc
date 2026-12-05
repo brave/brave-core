@@ -64,8 +64,10 @@
 #include "brave/components/brave_search/common/brave_search_default.mojom.h"
 #include "brave/components/brave_search/common/brave_search_fallback.mojom.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
+#include "brave/components/brave_shields/content/browser/ad_block_replace_rules_throttle.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/brave_shields/content/browser/domain_block_navigation_throttle.h"
+#include "brave/components/brave_shields/content/browser/throttling_url_loader_factory.h"
 #include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
@@ -1399,6 +1401,17 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
     network::mojom::URLLoaderFactoryOverridePtr* factory_override,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
     bool is_for_network_service) {
+  // Only subresources are supported, documents are not rewritten.
+  if (type == URLLoaderFactoryType::kDocumentSubResource &&
+      base::FeatureList::IsEnabled(
+          brave_shields::features::kBraveAdblockReplaceRules)) {
+    brave_shields::ThrottlingURLLoaderFactory::Append(
+        factory_builder, navigation_response_task_runner,
+        base::BindRepeating(
+            &brave_shields::CreateAdBlockReplaceRulesThrottles,
+            g_brave_browser_process->ad_block_service()));
+  }
+
   // TODO(iefremov): Skip proxying for certain requests?
   base::OnceCallback<void(bool)> set_bypass_redirect_checks;
   if (base::FeatureList::IsEnabled(features::kBraveRequestInfoUniquePtr)) {
