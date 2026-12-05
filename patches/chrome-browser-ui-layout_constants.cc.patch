@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
+index 01c89d9f34609f6e53cc8a0ca09ca32d7772e714..be56d60c3cfbef4c7fdbb80ed34620d8d6373b01 100644
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -200,6 +200,10 @@ int GetLayoutConstant(LayoutConstant constant) {
+ }
+ 
+ gfx::Insets GetLayoutInsets(LayoutInset inset) {
++  if (const std::optional<gfx::Insets> brave_insets =
++          GetBraveLayoutInsets(inset)) {
++    return brave_insets.value();
++  }
+   const bool touch_ui = ui::TouchUiController::Get()->touch_ui();
+   switch (inset) {
+     case DOWNLOAD_ICON:
