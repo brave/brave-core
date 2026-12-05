@@ -3,49 +3,47 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import '../settings_shared.css.js'
-import '../settings_vars.css.js'
-
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import {SettingsPinShortcutPageBrowserProxyImpl} from './pin_shortcut_page_browser_proxy.js'
-import {getTemplate} from './pin_shortcut_page.html.js'
+import {getCss} from './pin_shortcut_page.css.js'
+import {getHtml} from './pin_shortcut_page.html.js'
 
-const SettingsPinShortcutPageBase = WebUiListenerMixin(PolymerElement)
+const SettingsPinShortcutPageBase = WebUiListenerMixinLit(CrLitElement)
 
-class SettingsPinShortcutPage extends SettingsPinShortcutPageBase {
+export class SettingsPinShortcutPage extends SettingsPinShortcutPageBase {
   static get is() {
     return 'settings-pin-shortcut-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      pinned_: {
-        readOnly: false,
-        type: Boolean
-      }
+      pinned_: {type: Boolean},
     }
   }
 
-  declare private pinned_: boolean
+  protected accessor pinned_: boolean = false
 
   private browserProxy_: SettingsPinShortcutPageBrowserProxyImpl =
     SettingsPinShortcutPageBrowserProxyImpl.getInstance()
 
-  override ready() {
-    super.ready()
-    this.pinned_ = false
+  override connectedCallback() {
+    super.connectedCallback()
 
     this.browserProxy_.checkShortcutPinState()
     this.addWebUiListener('shortcut-pin-state-changed',
-      (pinned: boolean) => this.set('pinned_', pinned))
+      (pinned: boolean) => { this.pinned_ = pinned })
   }
 
-  onPinShortcutTap_() {
+  protected onPinShortcutTap_() {
     this.browserProxy_.pinShortcut()
   }
 }
