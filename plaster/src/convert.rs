@@ -90,6 +90,10 @@ struct GnTarget {
     name: String,
     kind: Option<String>,
     comments: Vec<String>,
+    /// The call to declare it with instead.
+    retype: Option<String>,
+    /// Regexes scoped to its body, with their descriptions.
+    regexes: Vec<(String, String)>,
     add: Lists,
     extend: Lists,
     /// Each condition, what it adds, and the descriptions of the
@@ -196,6 +200,8 @@ struct Pattern {
     dotall: bool,
     multiline: bool,
     fancy: bool,
+    /// The text matched and its replacement, when both are literal.
+    rewrite: Option<(String, String)>,
 }
 
 impl Pattern {
@@ -230,6 +236,8 @@ struct File {
     gn_variables: Vec<GnVariable>,
     gn_imports: Vec<String>,
     gn_import_comments: Vec<String>,
+    /// Regexes scoped to a GN template's body, by template.
+    gn_template_regexes: Vec<(String, (String, String))>,
     /// Every `add_include`'s headers, in order, and their descriptions.
     includes: Vec<String>,
     include_comments: Vec<String>,
@@ -485,7 +493,7 @@ fn regex_call(
         quote(&python_replacement(replace)?),
         expect_call(count)
     );
-    Ok((call, Pattern { source, dotall, multiline, fancy }))
+    Ok((call, Pattern { source, dotall, multiline, fancy, rewrite: None }))
 }
 
 /// The GN target `name`, declared by `kind`, in `template`.
@@ -560,6 +568,11 @@ fn render_gn_target(target: &GnTarget, indent: &str) -> String {
         out.push_str(&comment(c, indent));
     }
     out.push_str(&format!("{indent}gn.target({},\n", quote(&target.name)));
+    let inner = format!("{indent}    ");
+    for (c, call) in &target.regexes {
+        out.push_str(&comment(c, &inner));
+        out.push_str(&format!("{inner}{call},\n"));
+    }
     for (condition, lists, comments) in &target.conditions {
         for c in comments {
             out.push_str(&comment(c, &format!("{indent}    ")));
@@ -592,6 +605,9 @@ fn render_gn_target(target: &GnTarget, indent: &str) -> String {
     }
     if !target.append.is_empty() {
         out.push_str(&format!("{indent}    append = {},\n", one_or_list(&target.append)));
+    }
+    if let Some(function) = &target.retype {
+        out.push_str(&format!("{indent}    retype = {},\n", quote(function)));
     }
     out.push_str(&format!("{indent})"));
     out
@@ -707,7 +723,14 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 (None, Some(Value::String(pattern))) => pattern.clone(),
                 _ => bail!("regex needs one of `pattern` and `re_pattern`"),
             };
-            let (call, pattern) = regex_call(&pattern, &flags, &replace, count)?;
+            let literal = match body.get("pattern") {
+                Some(Value::String(literal)) => Some(literal.clone()),
+                _ => unescaped(&pattern),
+            };
+            let (call, mut pattern) = regex_call(&pattern, &flags, &replace, count)?;
+            if flags.is_empty() && !replace.contains('\\') {
+                pattern.rewrite = literal.map(|text| (text, replace.clone()));
+            }
             file.items.push(Item::Call { comment: description, call, pattern: Some(pattern) });
         }
         "add_after_line" | "add_before_line" => {
@@ -731,6 +754,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                     dotall: false,
                     multiline: true,
                     fancy: false,
+                    rewrite: None,
                 }),
             });
         }
@@ -1094,6 +1118,11 @@ fn render(file: &File) -> Result<String> {
                     }
                     Some(name) => {
                         out.push_str(&format!("gn.template({},\n", quote(name)));
+                        let regexes = file.gn_template_regexes.iter().filter(|(t, _)| t == name);
+                        for (_, (c, call)) in regexes {
+                            out.push_str(&comment(c, "    "));
+                            out.push_str(&format!("    {call},\n"));
+                        }
                         for target in targets {
                             out.push_str(&render_gn_target(target, "    "));
                             out.push_str(",\n");
@@ -1547,6 +1576,245 @@ fn py_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
     ))
 }
 
+/// `pattern`, a regex, as the text it matches, if it matches only that.
+fn unescaped(pattern: &str) -> Option<String> {
+    let mut text = String::new();
+    let mut chars = pattern.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => match chars.next()? {
+                c if c.is_ascii_alphanumeric() => return None,
+                c => text.push(c),
+            },
+            '.' | '^' | '$' | '*' | '+' | '?' | '(' | ')' | '[' | ']' | '{' | '}' | '|' => {
+                return None
+            }
+            c => text.push(c),
+        }
+    }
+    Some(text)
+}
+
+/// A GN target or template body: what declares it, and its span.
+struct GnBody {
+    function: String,
+    name: String,
+    template: Option<String>,
+    range: Range<usize>,
+}
+
+/// The target and template bodies in a GN file, each with the template it
+/// is declared in.
+fn gn_bodies(upstream: &Upstream) -> Result<Vec<GnBody>> {
+    static CALL: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r#"(\w+)\s*\(\s*("[^"\n]*"|\w+)\s*\)\s*$"#).expect("valid")
+    });
+    let rules = [Rule::new(
+        "bodies",
+        serde_json::json!({"kind": "block", "inside": {"kind": "primary_expression"}}),
+    )];
+    let found = upstream.ast_grep.scan("gn", &rules, upstream.source)?;
+    let mut bodies: Vec<GnBody> = found["bodies"]
+        .iter()
+        .filter_map(|m| {
+            let head = &upstream.source[m.range.start.saturating_sub(300)..m.range.start];
+            let call = CALL.captures(head)?;
+            Some(GnBody {
+                function: call[1].to_owned(),
+                name: call[2].trim_matches('"').to_owned(),
+                template: None,
+                range: m.range.clone(),
+            })
+        })
+        .collect();
+    let templates: Vec<(String, Range<usize>)> = bodies
+        .iter()
+        .filter(|b| b.function == "template")
+        .map(|b| (b.name.clone(), b.range.clone()))
+        .collect();
+    for body in &mut bodies {
+        body.template = templates
+            .iter()
+            .filter(|(_, r)| r.start < body.range.start && body.range.end <= r.end)
+            .min_by_key(|(_, r)| r.end - r.start)
+            .map(|(n, _)| n.clone());
+    }
+    Ok(bodies)
+}
+
+/// The vocabulary call a literal GN rewrite is, if upstream agrees: a
+/// condition rewritten, extended or set, or a target declared with another
+/// call.
+fn gn_rewrite(
+    file: &mut File,
+    upstream: &Upstream,
+    bodies: &[GnBody],
+    pattern: &Pattern,
+    comment: &str,
+) -> Result<Option<Item>> {
+    static CONDITION: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"^if \((.+)\) \{$").expect("valid"));
+    static TARGET: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r#"^(\w+)\("([^"]+)"\) \{$"#).expect("valid")
+    });
+    let Some((text, replace)) = &pattern.rewrite else {
+        return Ok(None);
+    };
+    let count = pattern.ranges(upstream.source).unwrap_or_default().len();
+    if count == 0 {
+        return Ok(None);
+    }
+    if let (Some(old), Some(new)) = (CONDITION.captures(text), CONDITION.captures(replace)) {
+        let (old, new) = (&old[1], &new[1]);
+        // Every `if` on the condition, as `gn.condition` binds them.
+        let rules = [Rule::new(
+            "conditions",
+            serde_json::json!({"kind": "if_statement", "has": {"field": "condition", "regex": crate::code::spaced(old)}}),
+        )];
+        let found = upstream.ast_grep.scan("gn", &rules, upstream.source)?;
+        if found["conditions"].len() != count {
+            return Ok(None);
+        }
+        let loose = |t: &str| t.contains("||") || t.contains('?');
+        let action = match (
+            new.strip_prefix(&format!("{old} && ")),
+            new.strip_prefix(&format!("{old} || ")),
+        ) {
+            (Some(clause), _) if !loose(old) && (!loose(clause) || clause.starts_with('(')) => {
+                format!("add_and = {}", quote(clause))
+            }
+            (_, Some(clause)) if !clause.contains('?') => format!("add_or = {}", quote(clause)),
+            _ => format!("set_condition = {}", quote(new)),
+        };
+        let expect = if count > 1 && action.starts_with("set_condition") {
+            format!(", expect = {count}")
+        } else if count > 1 {
+            return Ok(None);
+        } else {
+            String::new()
+        };
+        return Ok(Some(Item::Call {
+            comment: comment.to_owned(),
+            call: format!("gn.condition({}, {action}{expect})", quote(old)),
+            pattern: None,
+        }));
+    }
+    if let (Some(old), Some(new)) = (TARGET.captures(text), TARGET.captures(replace)) {
+        let (function, name) = (old[1].to_owned(), old[2].to_owned());
+        let declared = bodies.iter().filter(|b| b.name == name && b.function == function).count();
+        if new[2] != *name || new[1] == *function || count != 1 || declared != 1 {
+            return Ok(None);
+        }
+        let index = gn_target(file, None, name, Some(function));
+        file.gn_targets[index].retype = Some(new[1].to_owned());
+        file.gn_targets[index].comments.push(comment.to_owned());
+        return Ok(Some(Item::GnTemplate(None)));
+    }
+    Ok(None)
+}
+
+/// Turns literal GN rewrites into vocabulary, and moves each other regex
+/// matching only within one target's or template's body into its scope,
+/// where `gn.target` or `gn.template` binds it once.
+fn scope_gn_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
+    let bodies = gn_bodies(upstream)?;
+    let items = std::mem::take(&mut file.items);
+    for item in items {
+        let Item::Call { comment, call, pattern: Some(pattern) } = &item else {
+            file.items.push(item);
+            continue;
+        };
+        match gn_rewrite(file, upstream, &bodies, pattern, comment)? {
+            Some(Item::GnTemplate(None)) => {
+                if !file.items.iter().any(|i| matches!(i, Item::GnTemplate(None))) {
+                    file.items.push(Item::GnTemplate(None));
+                }
+                continue;
+            }
+            Some(rewritten) => {
+                file.items.push(rewritten);
+                continue;
+            }
+            None => {}
+        }
+        let ranges = pattern.ranges(upstream.source).unwrap_or_default();
+        let held = bodies
+            .iter()
+            .filter(|b| {
+                !ranges.is_empty()
+                    && ranges.iter().all(|r| b.range.start <= r.start && r.end <= b.range.end)
+            })
+            .min_by_key(|b| b.range.end - b.range.start);
+        let matches_alone = held.is_some_and(|b| {
+            let start = b.range.start;
+            let within: Vec<Range<usize>> = pattern
+                .ranges(&upstream.source[b.range.clone()])
+                .unwrap_or_default()
+                .into_iter()
+                .map(|r| start + r.start..start + r.end)
+                .collect();
+            within == ranges
+        });
+        let Some(held) = held.filter(|_| matches_alone) else {
+            file.items.push(item);
+            continue;
+        };
+        let regex = (comment.clone(), call.clone());
+        if held.function == "template" {
+            if bodies.iter().filter(|b| b.function == "template" && b.name == held.name).count()
+                != 1
+            {
+                file.items.push(item);
+                continue;
+            }
+            let template = Some(held.name.clone());
+            if !file.items.iter().any(|i| matches!(i, Item::GnTemplate(t) if *t == template)) {
+                file.items.push(Item::GnTemplate(template));
+            }
+            file.gn_template_regexes.push((held.name.clone(), regex));
+            continue;
+        }
+        // A target outside templates binds by name anywhere in the file;
+        // one in a template, within it. Its call tells twins apart.
+        let twins = |function: Option<&str>| {
+            bodies
+                .iter()
+                .filter(|b| b.function != "template" && b.name == held.name)
+                .filter(|b| held.template.is_none() || b.template == held.template)
+                .filter(|b| function.is_none_or(|f| b.function == f))
+                .count()
+        };
+        let kind = match (twins(None), twins(Some(&held.function))) {
+            (1, _) => None,
+            (_, 1) => Some(held.function.clone()),
+            _ => {
+                file.items.push(item);
+                continue;
+            }
+        };
+        // A target the file declares outside templates binds it already.
+        let unscoped = file.gn_targets.iter().position(|t| {
+            t.template.is_none() && t.name == held.name && (t.kind.is_none() || t.kind == kind)
+        });
+        let index = match unscoped {
+            Some(index) => index,
+            None => gn_target(file, held.template.clone(), held.name.clone(), kind),
+        };
+        file.gn_targets[index].regexes.push(regex);
+    }
+    // Each template's targets render once, where the first item puts them.
+    let mut seen = Vec::new();
+    file.items.retain(|item| match item {
+        Item::GnTemplate(template) if seen.contains(template) => false,
+        Item::GnTemplate(template) => {
+            seen.push(template.clone());
+            true
+        }
+        _ => true,
+    });
+    Ok(())
+}
+
 /// Moves each regex matching only within one of `definitions`, the
 /// innermost, into its scope, nested in the types holding it.
 fn scope_nested_regexes(file: &mut File, upstream: &Upstream, definitions: &[NestedDefinition]) {
@@ -1613,6 +1881,7 @@ fn scope_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
             scope_nested_regexes(file, upstream, &py_definitions(upstream)?);
             return Ok(());
         }
+        Some("gn") => return scope_gn_regexes(file, upstream),
         Some("cpp") => {}
         _ => return Ok(()),
     }

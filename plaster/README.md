@@ -59,6 +59,12 @@ regex matches its text alone as it does the whole file's, so a lookahead
 past its end leaves it unscoped. Scoped, a regex can no longer match
 elsewhere as the file changes upstream.
 
+A literal GN regex rewriting an `if`'s condition becomes `gn.condition`, with
+`add_and` or `add_or` where it only extends the condition, and one declaring a
+target with another call becomes `retype`, when upstream's `if`s and targets
+match it as the regex does. Other GN regexes are scoped to the target, or else
+the template, whose body they match only within.
+
 YAML substitutions run on each other's output, while `.star` scopes match
 pristine upstream, so substitutions on one class merge into one `cxx.type`,
 a class named by its renamed spelling is mapped back to its upstream name,

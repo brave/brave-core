@@ -1,0 +1,21 @@
+substitutions:
+  - description: A condition rewritten, so set.
+    regex:
+      pattern: "if (enable_desktop_android_extensions) {"
+      replace: "if (is_android && enable_extensions_core) {"
+  - description: A condition extended, so `add_and`.
+    regex:
+      re_pattern: 'if \(enable_service_discovery\) \{'
+      replace: "if (enable_service_discovery && (!is_android || is_desktop_android)) {"
+  - description: A target declared with another call, so retyped.
+    regex:
+      pattern: 'source_set("common") {'
+      replace: 'component("common") {'
+  - description: In one target, so scoped to it.
+    regex:
+      pattern: '"b.cc"'
+      replace: '"brave_b.cc"'
+  - description: In a template's target, so scoped to both.
+    regex:
+      pattern: '"run.py"'
+      replace: '"brave_run.py"'

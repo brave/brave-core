@@ -1,0 +1,17 @@
+if (enable_desktop_android_extensions) {
+  sources = [ "a.cc" ]
+}
+
+source_set("common") {
+  sources = [ "b.cc" ]
+}
+
+if (enable_service_discovery) {
+  sources += [ "mdns.cc" ]
+}
+
+template("wrapper") {
+  action(target_name) {
+    script = "run.py"
+  }
+}

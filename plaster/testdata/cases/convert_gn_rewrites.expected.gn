@@ -1,0 +1,17 @@
+if (is_android && enable_extensions_core) {
+  sources = [ "a.cc" ]
+}
+
+component("common") {
+  sources = [ "brave_b.cc" ]
+}
+
+if (enable_service_discovery && (!is_android || is_desktop_android)) {
+  sources += [ "mdns.cc" ]
+}
+
+template("wrapper") {
+  action(target_name) {
+    script = "brave_run.py"
+  }
+}
