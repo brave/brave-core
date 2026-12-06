@@ -323,6 +323,12 @@ void BraveHorizontalTabStripRegionView::CreateWorkspaceButtonIfNeeded() {
       bwi->GetProfile()->IsOffTheRecord()) {
     return;
   }
+  // The button only shows what the service knows, so without one there is
+  // nothing for it to do. Checked here so the label code can rely on it.
+  auto* service = WorkspaceServiceFactory::GetForProfile(bwi->GetProfile());
+  if (!service) {
+    return;
+  }
 
   // Insert before the tab strip so the button appears at the left edge of the
   // tab area, before the first tab.
@@ -345,13 +351,10 @@ void BraveHorizontalTabStripRegionView::CreateWorkspaceButtonIfNeeded() {
   workspaces_button_->GetViewAccessibility().SetName(
       l10n_util::GetStringUTF16(IDS_ACCNAME_WORKSPACES_BUTTON));
 
-  if (auto* service =
-          WorkspaceServiceFactory::GetForProfile(bwi->GetProfile())) {
-    workspaces_changed_subscription_ =
-        service->RegisterWorkspacesChanged(base::BindRepeating(
-            &BraveHorizontalTabStripRegionView::UpdateWorkspaceButtonLabel,
-            base::Unretained(this)));
-  }
+  workspaces_changed_subscription_ =
+      service->RegisterWorkspacesChanged(base::BindRepeating(
+          &BraveHorizontalTabStripRegionView::UpdateWorkspaceButtonLabel,
+          base::Unretained(this)));
   UpdateWorkspaceButtonLabel();
 }
 
@@ -360,6 +363,7 @@ void BraveHorizontalTabStripRegionView::UpdateWorkspaceButtonLabel() {
     return;
   }
   auto* bwi = tab_strip_->GetBrowserWindowInterface();
+  // The button is only created when the service exists.
   auto* service = WorkspaceServiceFactory::GetForProfile(bwi->GetProfile());
   CHECK(service);
   const WorkspaceButtonText text = GetWorkspaceButtonText(

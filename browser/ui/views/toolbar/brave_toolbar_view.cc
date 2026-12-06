@@ -806,6 +806,13 @@ void BraveToolbarView::CreateWorkspaceButtonIfNeeded() {
       browser_->GetProfile()->IsOffTheRecord()) {
     return;
   }
+  // The button only shows what the service knows, so without one there is
+  // nothing for it to do. Checked here so the label code can rely on it.
+  auto* service =
+      WorkspaceServiceFactory::GetForProfile(browser_->GetProfile());
+  if (!service) {
+    return;
+  }
 
   auto toggle_idx = GetIndexOf(vertical_tab_toggle_);
   CHECK(toggle_idx.has_value());
@@ -820,12 +827,9 @@ void BraveToolbarView::CreateWorkspaceButtonIfNeeded() {
   workspaces_button_->SetVisible(
       VerticalTabController::From(browser_)->ShouldShowBraveVerticalTabs());
 
-  if (auto* service =
-          WorkspaceServiceFactory::GetForProfile(browser_->GetProfile())) {
-    workspaces_changed_subscription_ = service->RegisterWorkspacesChanged(
-        base::BindRepeating(&BraveToolbarView::UpdateWorkspaceButtonLabel,
-                            base::Unretained(this)));
-  }
+  workspaces_changed_subscription_ = service->RegisterWorkspacesChanged(
+      base::BindRepeating(&BraveToolbarView::UpdateWorkspaceButtonLabel,
+                          base::Unretained(this)));
   UpdateWorkspaceButtonLabel();
 }
 
@@ -833,6 +837,7 @@ void BraveToolbarView::UpdateWorkspaceButtonLabel() {
   if (!workspaces_button_) {
     return;
   }
+  // The button is only created when the service exists.
   auto* service =
       WorkspaceServiceFactory::GetForProfile(browser_->GetProfile());
   CHECK(service);
