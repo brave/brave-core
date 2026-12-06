@@ -260,7 +260,22 @@ fn distance(a: &str, b: &str) -> usize {
 static SYNTAXES: LazyLock<SyntaxSet> = LazyLock::new(SyntaxSet::load_defaults_newlines);
 static THEMES: LazyLock<ThemeSet> = LazyLock::new(ThemeSet::load_defaults);
 
-/// `code`, highlighted as the fence's language says, Starlark as Python.
+/// Whether the terminal shows 24-bit colour, which a block's background
+/// needs.
+fn true_colour() -> bool {
+    std::env::var("COLORTERM").is_ok_and(|c| c == "truecolor" || c == "24bit")
+}
+
+/// The background of an added and a removed line of a diff.
+const ADDED: syntect::highlighting::Color =
+    syntect::highlighting::Color { r: 0x23, g: 0x3a, b: 0x2a, a: 0xff };
+const REMOVED: syntect::highlighting::Color =
+    syntect::highlighting::Color { r: 0x4a, g: 0x26, b: 0x2a, a: 0xff };
+
+/// `code` as a block: marked down its left by a bar, its language on its
+/// first line, highlighted as the language says, Starlark as Python, and in
+/// a terminal with 24-bit colour, on a background padded to the widest line,
+/// a diff's added and removed lines on green and red.
 fn highlight(code: &str, language: &str) -> String {
     let extension = match language {
         "" | "python" | "py" | "starlark" | "star" => "py",
@@ -273,14 +288,55 @@ fn highlight(code: &str, language: &str) -> String {
     let syntax = SYNTAXES
         .find_syntax_by_extension(extension)
         .unwrap_or_else(|| SYNTAXES.find_syntax_plain_text());
-    let mut lines = HighlightLines::new(syntax, &THEMES.themes["base16-ocean.dark"]);
-    let mut out = String::new();
-    for line in syntect::util::LinesWithEndings::from(code) {
+    let theme = &THEMES.themes["base16-ocean.dark"];
+    let background = theme.settings.background.unwrap_or(syntect::highlighting::Color::BLACK);
+    let panel = true_colour();
+    let label = match language {
+        "" => "python",
+        other => other,
+    };
+    let code = code.replace('\t', "    ");
+    let width = code.lines().map(|l| l.chars().count()).max().unwrap_or(0).max(label.len()) + 2;
+    let bar = Style::new().fg_color(Some(AnsiColor::Blue.into())).render();
+    let dim = Style::new().dimmed().render();
+    let reset = anstyle::Reset.render();
+    let on = |colour: syntect::highlighting::Color| match panel {
+        true => format!("\x1b[48;2;{};{};{}m", colour.r, colour.g, colour.b),
+        false => String::new(),
+    };
+    let pad = |used: usize, colour: syntect::highlighting::Color| match panel {
+        true => format!("{}{}", on(colour), " ".repeat(width.saturating_sub(used))),
+        false => String::new(),
+    };
+    let mut out = format!(
+        "  {bar}▌{reset}{} {dim}{label}{reset}{}{reset}\n",
+        on(background),
+        pad(label.len() + 1, background)
+    );
+    let mut lines = HighlightLines::new(syntax, theme);
+    for line in syntect::util::LinesWithEndings::from(&code) {
+        let text = line.trim_end_matches('\n');
+        let row = match (language, text.chars().next()) {
+            ("diff", Some('+')) => ADDED,
+            ("diff", Some('-')) => REMOVED,
+            _ => background,
+        };
         let ranges = lines.highlight_line(line, &SYNTAXES).unwrap_or_default();
-        out.push_str("    ");
-        out.push_str(&as_24_bit_terminal_escaped(&ranges, false));
+        // Each token's colour on the row's background.
+        let styled: Vec<(syntect::highlighting::Style, &str)> = ranges
+            .into_iter()
+            .map(|(mut style, part)| {
+                style.background = row;
+                (style, part.trim_end_matches('\n'))
+            })
+            .collect();
+        let tokens = as_24_bit_terminal_escaped(&styled, panel);
+        out.push_str(&format!(
+            "  {bar}▌{reset}{} {tokens}{}{reset}\n",
+            on(row),
+            pad(text.chars().count() + 1, row)
+        ));
     }
-    out.push_str("\x1b[0m");
     out
 }
 
