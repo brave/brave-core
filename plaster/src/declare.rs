@@ -1133,6 +1133,305 @@ fn py_members(builder: &mut GlobalsBuilder) {
         let action = Action::InlineOverride(file.map(str::to_owned));
         declare(eval, Kind::PyOverride, "", vec![action], &[])
     }
+
+    /// The file's imports. `add` lists import statements, written in full,
+    /// inserted in order after the last at the top level.
+    fn imports<'v>(
+        #[starlark(require = named)] add: Value<'v>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let statements = strings("py.imports", "add", Some(add))?;
+        if statements.is_empty() {
+            bail!("py.imports: `add` lists no import");
+        }
+        declare(eval, Kind::PyImports, "", vec![Action::AddImports(statements)], &[])
+    }
+
+    /// A class, at the top level or in the enclosing class. `insert_before`
+    /// and `insert_after` add definitions around it; `add_decorator`
+    /// decorates it.
+    fn r#type<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] add_decorator: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = py_definition_actions("py.type", None, append, add_decorator)?;
+        actions.extend(around(insert_before, insert_after));
+        declare(eval, Kind::PyType, name, actions, &children.items)
+    }
+
+    /// A function at the top level. `prepend` inserts statements at the
+    /// start of its body, after its docstring, `append` at its end;
+    /// `insert_before` and `insert_after` add definitions around it;
+    /// `add_decorator` decorates it.
+    #[allow(clippy::too_many_arguments)]
+    fn function<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] add_decorator: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = py_definition_actions("py.function", prepend, append, add_decorator)?;
+        actions.extend(around(insert_before, insert_after));
+        declare(eval, Kind::PyFunction, name, actions, &children.items)
+    }
+
+    /// A method of the enclosing class; as `py.function`, with `nth` for
+    /// a property's getter and setter.
+    #[allow(clippy::too_many_arguments)]
+    fn method<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] add_decorator: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = py_definition_actions("py.method", prepend, append, add_decorator)?;
+        actions.extend(around(insert_before, insert_after));
+        let node = declare(eval, Kind::PyMethod, name, actions, &children.items)?;
+        with_nth(eval, node, nth)
+    }
+
+    /// An assignment, augmented or not, by its target as written: at the
+    /// top level, or within the enclosing scope; `where_element`, an
+    /// element of what it assigns, tells assignments apart. `set` replaces
+    /// its value; the element arguments edit the list, tuple, set or dict
+    /// it assigns.
+    #[allow(clippy::too_many_arguments)]
+    fn assignment<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] where_element: Option<&str>,
+        #[starlark(require = named)] set: Option<&str>,
+        #[starlark(require = named)] prepend_element: Option<Value<'v>>,
+        #[starlark(require = named)] append_element: Option<Value<'v>>,
+        #[starlark(require = named)] remove_element: Option<Value<'v>>,
+        #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(value) = set {
+            actions.push(Action::SetValue(value.to_owned()));
+        }
+        let prepended = strings("py.assignment", "prepend_element", prepend_element)?;
+        if !prepended.is_empty() {
+            actions.push(Action::PrependElements(prepended));
+        }
+        actions.extend(element_actions(
+            "py.assignment",
+            append_element,
+            remove_element,
+            replace_element,
+        )?);
+        actions.extend(around(insert_before, insert_after));
+        let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+        let mut node = declare(eval, Kind::PyAssignment, &name, actions, &children.items)?;
+        if let Some(element) = where_element {
+            node.decl.qualifier = Some(element.split_whitespace().collect::<Vec<_>>().join(" "));
+            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        }
+        with_nth(eval, node, nth)
+    }
+
+    /// A call within the enclosing scope, by its callee as written;
+    /// `where_arg`, an argument as written, tells calls apart.
+    /// `add_argument` adds one after its last; `remove` removes the
+    /// statement holding it.
+    #[allow(clippy::too_many_arguments)]
+    fn call<'v>(
+        #[starlark(require = pos)] callee: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] where_arg: Option<&str>,
+        #[starlark(require = named)] add_argument: Option<&str>,
+        #[starlark(require = named)] replace_callee: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut node = call_scope(
+            eval,
+            Kind::PyCall,
+            callee,
+            &children.items,
+            where_arg,
+            add_argument,
+            replace_callee,
+            insert_before,
+            insert_after,
+            None,
+        )?;
+        if remove {
+            if !node.decl.actions.is_empty() {
+                bail!("py.call: a call removed takes no other action");
+            }
+            node.decl.actions.push(Action::Remove);
+            registry(eval).nodes.borrow_mut()[node.id].actions.push(Action::Remove);
+        }
+        with_nth(eval, node, nth)
+    }
+
+    /// A key of a dict literal within the enclosing scope, quoted or not.
+    /// `set` replaces its value, and the element arguments edit the list it
+    /// holds; `insert_after` adds entries, each `key: value`, after it.
+    #[allow(clippy::too_many_arguments)]
+    fn dict_key<'v>(
+        #[starlark(require = pos)] key: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] set: Option<&str>,
+        #[starlark(require = named)] append_element: Option<Value<'v>>,
+        #[starlark(require = named)] remove_element: Option<Value<'v>>,
+        #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
+        #[starlark(require = named)] insert_after: Option<Value<'v>>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(value) = set {
+            actions.push(Action::SetValue(value.to_owned()));
+        }
+        actions.extend(element_actions(
+            "py.dict_key",
+            append_element,
+            remove_element,
+            replace_element,
+        )?);
+        let entries = strings("py.dict_key", "insert_after", insert_after)?;
+        if !entries.is_empty() {
+            actions.push(Action::InsertElementsAfter(entries));
+        }
+        let node = declare(eval, Kind::PyDictKey, key, actions, &children.items)?;
+        with_nth(eval, node, nth)
+    }
+
+    /// A dict literal in a list within the enclosing scope, by the value of
+    /// its `key`, `'name'` unless given: a `DEPS` hook, for one.
+    fn entry<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] key: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut node = declare(eval, Kind::PyEntry, name, Vec::new(), &children.items)?;
+        if let Some(key) = key {
+            node.decl.qualifier = Some(key.to_owned());
+            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        }
+        Ok(node)
+    }
+
+    /// An `if` within the enclosing scope, by its condition, whitespace
+    /// aside. `add_or` and `add_and` extend the condition; `prepend` adds
+    /// statements to its branch.
+    #[allow(clippy::too_many_arguments)]
+    fn condition<'v>(
+        #[starlark(require = pos)] expr: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_or: Option<&str>,
+        #[starlark(require = named)] add_and: Option<&str>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let node = condition_scope(
+            eval,
+            Kind::PyCondition,
+            expr,
+            &children.items,
+            add_or,
+            add_and,
+            prepend,
+            insert_before,
+            insert_after,
+        )?;
+        with_nth(eval, node, nth)
+    }
+
+    /// The file's `if __name__ == '__main__':`. `prepend` adds statements
+    /// at the start of its branch; `insert_before` code above it.
+    fn main_guard<'v>(
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(code) = prepend {
+            actions.push(Action::Prepend(code.to_owned()));
+        }
+        actions.extend(around(insert_before, None));
+        declare(eval, Kind::PyMainGuard, "", actions, &children.items)
+    }
+
+    /// A statement within the enclosing scope, by its text or the start of
+    /// it, whitespace aside. `replace` replaces it, `remove` removes its
+    /// lines.
+    #[allow(clippy::too_many_arguments)]
+    fn statement<'v>(
+        #[starlark(require = pos)] text: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] replace: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let node = statement_scope(
+            eval,
+            Kind::PyStatement,
+            "py.statement",
+            text,
+            &children.items,
+            insert_before,
+            insert_after,
+            replace,
+            remove,
+        )?;
+        with_nth(eval, node, nth)
+    }
+}
+
+/// What a Python definition's body and decorator arguments ask for.
+fn py_definition_actions(
+    what: &str,
+    prepend: Option<&str>,
+    append: Option<&str>,
+    add_decorator: Option<&str>,
+) -> Result<Vec<Action>> {
+    let mut actions = Vec::new();
+    if let Some(code) = prepend {
+        actions.push(Action::Prepend(code.to_owned()));
+    }
+    if let Some(code) = append {
+        actions.push(Action::Append(vec![code.to_owned()]));
+    }
+    if let Some(decorator) = add_decorator {
+        let decorator = decorator.trim_start_matches('@');
+        if decorator.is_empty() {
+            bail!("{what}: `add_decorator` is empty");
+        }
+        actions.push(Action::AddDecorator(format!("@{decorator}")));
+    }
+    Ok(actions)
 }
 
 /// The statements a TypeScript function or method's body arguments ask for.

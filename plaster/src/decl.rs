@@ -27,6 +27,29 @@ pub enum Kind {
     Enum,
     /// A Python file, which loads Brave's `chromium_src` override.
     PyOverride,
+    /// A Python file's imports.
+    PyImports,
+    /// A Python class.
+    PyType,
+    /// A Python function at the top level.
+    PyFunction,
+    /// A method of a Python class.
+    PyMethod,
+    /// A Python assignment, augmented or not, by its target.
+    PyAssignment,
+    /// A Python call, by its callee, qualified by an argument.
+    PyCall,
+    /// A key of a Python dict literal.
+    PyDictKey,
+    /// A dict literal in a list, by the value of a key, qualified by the
+    /// key.
+    PyEntry,
+    /// A Python `if`, by its condition.
+    PyCondition,
+    /// A Python file's `if __name__ == '__main__':`.
+    PyMainGuard,
+    /// A Python statement, by its text or the start of it.
+    PyStatement,
     /// A TypeScript file's imports.
     TsImports,
     /// A TypeScript call, by its callee, qualified by an argument.
@@ -142,11 +165,16 @@ pub enum Kind {
 /// The ast-grep language of an upstream file, if plaster has vocabulary for
 /// it. Files without one can only be edited with regexes.
 pub fn language_of(file: &str) -> Option<&'static str> {
+    // Python literals, for gclient and grit.
+    let base = file.rsplit_once('/').map_or(file, |(_, b)| b);
+    if matches!(base, "DEPS" | "resource_ids.spec") {
+        return Some("python");
+    }
     let extension = file.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
     match extension {
         "h" | "cc" | "cpp" | "mm" => Some("cpp"),
         "gn" | "gni" => Some("gn"),
-        "py" => Some("python"),
+        "py" | "pyl" => Some("python"),
         "ts" => Some("typescript"),
         "json5" => Some("json5"),
         "java" => Some("java"),
@@ -192,7 +220,18 @@ impl Kind {
             | Kind::GnCondition
             | Kind::GnImports
             | Kind::GnVariable => Some("gn"),
-            Kind::PyOverride => Some("python"),
+            Kind::PyOverride
+            | Kind::PyImports
+            | Kind::PyType
+            | Kind::PyFunction
+            | Kind::PyMethod
+            | Kind::PyAssignment
+            | Kind::PyCall
+            | Kind::PyDictKey
+            | Kind::PyEntry
+            | Kind::PyCondition
+            | Kind::PyMainGuard
+            | Kind::PyStatement => Some("python"),
             Kind::TsImports
             | Kind::TsCall
             | Kind::TsType
@@ -242,6 +281,17 @@ impl Kind {
             Kind::Includes => "cxx.includes",
             Kind::Enum => "cxx.enum",
             Kind::PyOverride => "py.inline_chromium_src_override",
+            Kind::PyImports => "py.imports",
+            Kind::PyType => "py.type",
+            Kind::PyFunction => "py.function",
+            Kind::PyMethod => "py.method",
+            Kind::PyAssignment => "py.assignment",
+            Kind::PyCall => "py.call",
+            Kind::PyDictKey => "py.dict_key",
+            Kind::PyEntry => "py.entry",
+            Kind::PyCondition => "py.condition",
+            Kind::PyMainGuard => "py.main_guard",
+            Kind::PyStatement => "py.statement",
             Kind::TsImports => "ts.imports",
             Kind::TsCall => "ts.call",
             Kind::TsType => "ts.type",
@@ -430,6 +480,8 @@ pub enum Action {
     },
     /// Inserts elements after the scope's own, in its list.
     InsertElementsAfter(Vec<String>),
+    /// Decorates a Python function or class, nearest its `def`.
+    AddDecorator(String),
     /// Removes a statement, and the line break ending its line.
     Remove,
     /// Inserts elements at the start of a list, after the comments opening

@@ -943,32 +943,50 @@ ts.enum("UserSelectableType",
 
 ### Python (`py`)
 
+`DEPS`, `resource_ids.spec` and `.pyl` files are Python literals, and take
+the same vocabulary.
+
 **Scopes**
 
-| Scope | Matches |
-|---|---|
-| `py.imports()` | the import block |
-| `py.function(name)` / `py.type(name)` / `py.method(name)` | definitions |
-| `py.assignment(name)` | a module- or function-level assignment |
-| `py.call(callee)` | call sites |
-| `py.dict_key(key)` | a key within a dict literal |
-| `py.condition(expr)` | an `if` |
-| `py.main_guard()` | `if __name__ == '__main__':` |
+| Scope | Matches | Disambiguation |
+|---|---|---|
+| `py.imports()` | the import block | – |
+| `py.type(name)` | a class, at the top level or in the enclosing class, decorated or not | – |
+| `py.function(name)` | a function at the top level, decorated or not | – |
+| `py.method(name)` | a method of the enclosing class | `nth =` for a property's getter and setter |
+| `py.assignment(name)` | an assignment, augmented or annotated or not, by its target: at the top level, or within the enclosing scope | `where_element =`, `nth =` |
+| `py.call(callee)` | call sites within the enclosing scope | `where_arg =`, `nth =` |
+| `py.dict_key(key)` | a key, quoted or not, of a dict literal within the enclosing scope | `nth =` |
+| `py.entry(name, key = "name")` | a dict literal in a list, by the value of its `key`: a `DEPS` hook | – |
+| `py.condition(expr)` | an `if` within the enclosing scope | `nth =` |
+| `py.main_guard()` | `if __name__ == '__main__':` | – |
+| `py.statement(text)` | a statement within the enclosing scope, by its text or the start of it | `nth =` |
 
 **Actions**
 
 | Action | On | Today |
 |---|---|---|
-| `append_element` / `remove_element` | list, tuple or set assignment | regex (`dex.py`, `errorprone.py`, `proguard.py`) |
-| `set = value` | assignment, dict key | regex |
-| `add_argument` | call | regex (`pipeline.py`) |
-| `insert_after`, `prepend`, `append` | function | regex |
-| `add_import` | imports | – |
+| `prepend_element`, `append_element`, `remove_element`, `replace_element` | assignment, dict key: its list, tuple, set or dict; `prepend_element` ahead of the comments opening it | 4 regexes (`dex.py`, `errorprone.py`, `proguard.py`, `resource_ids.spec`) |
+| `set = value` | assignment, dict key | 3 regexes (`DEPS`, `css_to_wrapper.py`) |
+| `insert_after = [...]`: entries after it, their later lines at its indent | dict key | 2 regexes (`resource_ids.spec`) |
+| `add_argument`, `replace_callee`, `remove = True` | call | regex (`create_installer_archive.py`) |
+| `insert_before`, `insert_after` | statement, assignment, call, condition (statements); function, method, class (definitions, set apart as PEP 8 sets them) | `add_before_line`, `add_after_line` |
+| `prepend`, `append` | function, method (after its docstring), class, condition, main guard | regex |
+| `add_or`, `add_and`, parenthesising a looser side | condition | – |
+| `replace`, `remove = True` | statement | – |
+| `add = [...]`: after the last top-level import | imports | – |
 | `py.inline_chromium_src_override(file = None)` | file: before the last top-level `__main__` guard, or at the end | `inline_chromium_src_override` (40) |
-| `add_decorator` | function, method | – |
+| `add_decorator` | function, method, class: nearest its `def` | – |
 
-`DEPS` and `resource_ids.spec` are Python literals, so `py.dict_key` covers
-them: `py.dict_key("deps", py.dict_key("mac_toolchain", set = {"condition": "'False'"}))`.
+```py
+# DEPS.star
+py.assignment("hooks",
+    py.entry("mac_toolchain",
+        # Brave downloads its own hermetic toolchain.
+        py.dict_key("condition", set = "'False'"),
+    ),
+)
+```
 
 ### GN (`gn`)
 

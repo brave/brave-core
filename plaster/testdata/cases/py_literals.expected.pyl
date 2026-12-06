@@ -1,0 +1,18 @@
+{
+  'deps': {
+    'src/a': 'https://a',
+    'src/brave': {
+      'url': 'https://b',
+    },
+  },
+  'hooks': [
+    {
+      'name': 'mac_toolchain',
+      'condition': 'False',
+    },
+    {
+      'name': 'clang',
+      'condition': 'True',
+    },
+  ],
+}

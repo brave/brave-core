@@ -127,6 +127,21 @@ const TS_CODE: &[Option<Kind>] = &[
     Some(Kind::TsStatement),
 ];
 
+/// The Python scopes code is found in, and the top level of the file.
+const PY_CODE: &[Option<Kind>] = &[
+    None,
+    Some(Kind::PyType),
+    Some(Kind::PyFunction),
+    Some(Kind::PyMethod),
+    Some(Kind::PyCondition),
+    Some(Kind::PyMainGuard),
+    Some(Kind::PyStatement),
+    Some(Kind::PyCall),
+    Some(Kind::PyAssignment),
+    Some(Kind::PyDictKey),
+    Some(Kind::PyEntry),
+];
+
 /// Which kinds a kind may be nested in; `None` is the top level of a file.
 fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
     const TYPES: &[Option<Kind>] = &[Some(Kind::Type), Some(Kind::Struct), Some(Kind::Union)];
@@ -151,6 +166,16 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::TsFunction),
         Some(Kind::TsObjectKey),
         Some(Kind::TsStatement),
+        Some(Kind::PyType),
+        Some(Kind::PyFunction),
+        Some(Kind::PyMethod),
+        Some(Kind::PyAssignment),
+        Some(Kind::PyCall),
+        Some(Kind::PyDictKey),
+        Some(Kind::PyEntry),
+        Some(Kind::PyCondition),
+        Some(Kind::PyMainGuard),
+        Some(Kind::PyStatement),
         Some(Kind::JavaType),
         Some(Kind::JavaMethod),
         Some(Kind::JavaConstructor),
@@ -210,6 +235,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Kind::Includes
         | Kind::Enum
         | Kind::PyOverride
+        | Kind::PyImports
+        | Kind::PyFunction
+        | Kind::PyMainGuard
         | Kind::TsImports
         | Kind::TsType
         | Kind::TsInterface
@@ -218,6 +246,14 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Json5Entry
         | Kind::Json5List
         | Kind::JavaImports => &[None],
+        Kind::PyType => &[None, Some(Kind::PyType)],
+        Kind::PyMethod => &[Some(Kind::PyType)],
+        Kind::PyAssignment
+        | Kind::PyCall
+        | Kind::PyDictKey
+        | Kind::PyEntry
+        | Kind::PyCondition
+        | Kind::PyStatement => PY_CODE,
         Kind::TsMethod | Kind::TsProperties => &[Some(Kind::TsType)],
         Kind::TsCall | Kind::TsStatement | Kind::TsVariable => TS_CODE,
         Kind::TsObjectKey => &[

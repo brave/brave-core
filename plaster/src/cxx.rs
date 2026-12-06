@@ -467,6 +467,17 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::TsFunction
             | Kind::TsObjectKey
             | Kind::TsStatement
+            | Kind::PyImports
+            | Kind::PyType
+            | Kind::PyFunction
+            | Kind::PyMethod
+            | Kind::PyAssignment
+            | Kind::PyCall
+            | Kind::PyDictKey
+            | Kind::PyEntry
+            | Kind::PyCondition
+            | Kind::PyMainGuard
+            | Kind::PyStatement
             | Kind::Json5Entry
             | Kind::Json5List
             | Kind::JavaImports

@@ -29,6 +29,16 @@ pub fn parenthesised(text: &str) -> String {
 /// The elements of the comma-separated list in `region`, each without the
 /// blanks and comments around it.
 pub fn list_elements(source: &str, region: Range<usize>) -> Vec<Range<usize>> {
+    list_elements_in(source, region, "//")
+}
+
+/// `list_elements`, for a language whose line comments open with
+/// `line_comment`; only `//` languages have block comments.
+pub fn list_elements_in(
+    source: &str,
+    region: Range<usize>,
+    line_comment: &str,
+) -> Vec<Range<usize>> {
     let bytes = source.as_bytes();
     let mut elements = Vec::new();
     let (mut first, mut last) = (None, 0);
@@ -37,11 +47,11 @@ pub fn list_elements(source: &str, region: Range<usize>) -> Vec<Range<usize>> {
     while i < region.end {
         let c = bytes[i];
         let rest = &source[i..region.end];
-        if rest.starts_with("//") {
+        if rest.starts_with(line_comment) {
             i += rest.find('\n').unwrap_or(rest.len());
             continue;
         }
-        if rest.starts_with("/*") {
+        if line_comment == "//" && rest.starts_with("/*") {
             i += rest.find("*/").map_or(rest.len(), |e| e + 2);
             continue;
         }

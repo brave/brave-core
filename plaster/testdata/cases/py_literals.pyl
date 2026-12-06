@@ -1,0 +1,15 @@
+{
+  'deps': {
+    'src/a': 'https://a',
+  },
+  'hooks': [
+    {
+      'name': 'mac_toolchain',
+      'condition': 'checkout_mac',
+    },
+    {
+      'name': 'clang',
+      'condition': 'True',
+    },
+  ],
+}
