@@ -849,6 +849,18 @@
   <message name="IDS_AI_CHAT_DICTATION_DONE_BUTTON_LABEL" desc="The tooltip and accessible name of the icon-only button that stops recording speech in Leo's message box and keeps the transcribed text in the message box" formatter_data="webui=AiChat">
     Done
   </message>
+  <message name="IDS_AI_CHAT_DICTATION_UNAVAILABLE" desc="The message shown below Leo's message box when on-device speech recognition is not available, for example because it is turned off or does not support the user's language" formatter_data="webui=AiChat">
+    Dictation isn't available right now.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_MIC_UNAVAILABLE" desc="The message shown below Leo's message box when dictation cannot use the microphone, because the permission is blocked or no microphone works" formatter_data="webui=AiChat">
+    Leo can't use your microphone. Check that it's connected and allowed in Settings.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_NO_SPEECH" desc="The message shown below Leo's message box when dictation stopped because it did not hear any speech" formatter_data="webui=AiChat">
+    Leo didn't hear any speech. Try again.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_ERROR" desc="The message shown below Leo's message box when dictation stops because of an unexpected problem" formatter_data="webui=AiChat">
+    Dictation stopped because of a problem. Try again.
+  </message>
   <message name="IDS_AI_CHAT_MENU_TITLE_CUSTOM_MODELS" desc="The menu section label for custom models added by the user" formatter_data="webui=AiChat">
     Custom models
   </message>
