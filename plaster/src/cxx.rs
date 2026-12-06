@@ -10,6 +10,7 @@
 use anyhow::Result;
 use serde_json::{json, Value};
 
+use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{
     append_to_list, beside, collapse as collapse_list, element_removal, extended_condition,
@@ -729,7 +730,7 @@ impl Resolver<'_> {
         self.source[specifier.range.end..].starts_with(':').then_some(specifier.range.end + 1)
     }
 
-    fn plan(&mut self, id: NodeId) {
+    fn plan(&mut self, id: NodeId) -> Result<()> {
         let graph = self.graph;
         let node = &graph.nodes[id];
         for (index, action) in node.actions.iter().enumerate() {
@@ -771,7 +772,7 @@ impl Resolver<'_> {
                         continue;
                     };
                     let Some(clause) = found.captures.get("BASES").cloned() else {
-                        self.resolution.conflicts.push((id, "has no base classes".to_owned()));
+                        self.resolution.conflicts.push((id, Conflict::NoBaseClasses));
                         continue;
                     };
                     for (old, new) in bases {
@@ -795,7 +796,7 @@ impl Resolver<'_> {
                             None => self
                                 .resolution
                                 .conflicts
-                                .push((id, format!("does not derive from `{old}`"))),
+                                .push((id, Conflict::DoesNotDerive(old.clone()))),
                         }
                     }
                 }
@@ -804,7 +805,7 @@ impl Resolver<'_> {
                         continue;
                     };
                     let Some(qualifier) = found.captures.get("CONST").cloned() else {
-                        self.resolution.conflicts.push((id, "is not const".to_owned()));
+                        self.resolution.conflicts.push((id, Conflict::NotConst));
                         continue;
                     };
                     // A method's `const` with the blanks before it, a
@@ -905,7 +906,7 @@ impl Resolver<'_> {
                         .map(|m| m.range.clone())
                         .find(|r| type_range.start <= r.start && r.end <= type_range.end);
                     let Some(specifier) = found else {
-                        self.resolution.conflicts.push((id, "the class is not final".to_owned()));
+                        self.resolution.conflicts.push((id, Conflict::NotFinal));
                         continue;
                     };
                     // The space before `final` goes with it.
@@ -917,31 +918,22 @@ impl Resolver<'_> {
                     self.edit(start..specifier.end, String::new(), Some(id), &node.origin);
                 }
                 (Kind::Includes, Action::AddIncludes(headers)) => {
-                    match crate::include::add(
+                    let added = crate::include::add(
                         self.ast_grep,
                         Language::Cxx,
                         self.source,
                         headers,
                         self.current,
-                    ) {
-                        Ok(added) => {
-                            for header in &added.already {
-                                self.resolution
-                                    .conflicts
-                                    .push((id, format!("{header} is already included")));
-                            }
-                            for header in &added.nowhere {
-                                self.resolution.conflicts.push((
-                                    id,
-                                    format!("there is nowhere to include {header}: the file opens with code"),
-                                ));
-                            }
-                            for insertion in added.insertions.into_insertions() {
-                                let at = insertion.at;
-                                self.edit(at..at, insertion.text, None, &node.origin);
-                            }
-                        }
-                        Err(error) => self.resolution.conflicts.push((id, format!("{error:#}"))),
+                    )?;
+                    for header in added.already {
+                        self.resolution.conflicts.push((id, Conflict::AlreadyIncluded(header)));
+                    }
+                    for header in added.nowhere {
+                        self.resolution.conflicts.push((id, Conflict::NowhereToInclude(header)));
+                    }
+                    for insertion in added.insertions.into_insertions() {
+                        let at = insertion.at;
+                        self.edit(at..at, insertion.text, None, &node.origin);
                     }
                 }
                 (Kind::Function, Action::Then { code, result_var, return_type }) => {
@@ -1009,13 +1001,11 @@ impl Resolver<'_> {
                     );
                 }
                 (Kind::Includes, Action::AfterIncludes(code)) => {
-                    match crate::include::after(self.ast_grep, Language::Cxx, self.source, code) {
-                        Ok(Some((at, text))) => self.edit(at..at, text, None, &node.origin),
-                        Ok(None) => self.resolution.conflicts.push((
-                            id,
-                            "the file opens with no directive to insert after".to_owned(),
-                        )),
-                        Err(error) => self.resolution.conflicts.push((id, format!("{error:#}"))),
+                    match crate::include::after(self.ast_grep, Language::Cxx, self.source, code)? {
+                        Some((at, text)) => self.edit(at..at, text, None, &node.origin),
+                        None => {
+                            self.resolution.conflicts.push((id, Conflict::NoDirectiveToInsertAfter))
+                        }
                     }
                 }
                 (Kind::Enum, Action::AddEntries { entries, last }) => {
@@ -1077,7 +1067,7 @@ impl Resolver<'_> {
                     let Some(body) = found.captures.get("BODY").cloned() else {
                         self.resolution
                             .conflicts
-                            .push((id, "has no braces to prepend to".to_owned()));
+                            .push((id, Conflict::NoBraces));
                         continue;
                     };
                     let indent = self.first_statement_indent(&body).unwrap_or_else(|| {
@@ -1121,15 +1111,13 @@ impl Resolver<'_> {
                             Some(range) => self.edit(range, with.clone(), None, &node.origin),
                             None => self.resolution.conflicts.push((
                                 id,
-                                "constructs with `new`, which no factory call replaces".to_owned(),
+                                Conflict::ConstructsWithNew,
                             )),
                         }
                     }
                 }
                 (Kind::Switch, Action::AddCases(blocks)) => {
-                    if let Err(error) = self.add_cases(id, blocks) {
-                        self.resolution.conflicts.push((id, format!("{error:#}")));
-                    }
+                    self.add_cases(id, blocks)?;
                 }
                 (Kind::Case, Action::AddLabels(labels)) => {
                     let Some(at) = self.after_case_colon(id) else {
@@ -1246,7 +1234,7 @@ impl Resolver<'_> {
                         continue;
                     };
                     let Some(first) = list.entries.first() else {
-                        self.resolution.conflicts.push((id, "has no entries".to_owned()));
+                        self.resolution.conflicts.push((id, Conflict::NoEntries));
                         continue;
                     };
                     let indent = line_indent(self.source, first.start).to_owned();
@@ -1305,7 +1293,7 @@ impl Resolver<'_> {
                     let Some(namespace) = namespace else {
                         self.resolution
                             .conflicts
-                            .push((id, "is not in a namespace to move out of".to_owned()));
+                            .push((id, Conflict::NotInNamespace));
                         continue;
                     };
                     // The function with the comment lines directly above it.
@@ -1348,7 +1336,7 @@ impl Resolver<'_> {
                     let Some(number) = INTEGER.find(text) else {
                         self.resolution
                             .conflicts
-                            .push((id, "compares no integer to adjust".to_owned()));
+                            .push((id, Conflict::NoIntegerCompared));
                         continue;
                     };
                     let range = condition.start + number.start()..condition.start + number.end();
@@ -1361,6 +1349,7 @@ impl Resolver<'_> {
                 _ => unreachable!("declare only builds valid actions"),
             }
         }
+        Ok(())
     }
 
     fn add_entries(&mut self, id: NodeId, entries: &[String], last: Option<&str>) {
@@ -1375,7 +1364,7 @@ impl Resolver<'_> {
             .map(|m| m.range.clone())
             .find(|r| enum_range.start <= r.start && r.end <= enum_range.end)
         else {
-            self.resolution.conflicts.push((id, "the enum has no entries".to_owned()));
+            self.resolution.conflicts.push((id, Conflict::EnumHasNoEntries));
             return;
         };
         let text = &self.source[entry.clone()];
@@ -1387,7 +1376,7 @@ impl Resolver<'_> {
                 if name != sentinel {
                     self.resolution
                         .conflicts
-                        .push((id, format!("the enum ends in `{name}`, not in `{sentinel}`")));
+                        .push((id, Conflict::EnumEndsIn { last: name.to_string(), sentinel: sentinel.to_owned() }));
                     return;
                 }
                 // The sentinel stays last; one carrying a value follows the
@@ -1487,7 +1476,7 @@ impl Resolver<'_> {
         let origin = self.graph.nodes[id].origin.clone();
         let Some(statement) = self.statement_of(id) else {
             if self.single(id).is_some() {
-                self.resolution.conflicts.push((id, "is not in a statement".to_owned()));
+                self.resolution.conflicts.push((id, Conflict::NotInStatement));
             }
             return;
         };
@@ -1542,7 +1531,7 @@ impl Resolver<'_> {
             .cloned()
             .collect();
         let Some(first) = groups.first() else {
-            self.resolution.conflicts.push((id, "has no cases to add to".to_owned()));
+            self.resolution.conflicts.push((id, Conflict::NoCases));
             return Ok(());
         };
         let label_indent = line_indent(self.source, first.range.start).to_owned();
@@ -1561,13 +1550,13 @@ impl Resolver<'_> {
                 }
             };
             if let Some(present) = cases.labels.iter().find(|l| existing.contains(l)) {
-                self.resolution.conflicts.push((id, format!("already has a case `{present}`")));
+                self.resolution.conflicts.push((id, Conflict::AlreadyHasCase(present.clone())));
                 return Ok(());
             }
             if cases.falls_through {
                 self.resolution
                     .conflicts
-                    .push((id, "`add_case` ends in labels without statements".to_owned()));
+                    .push((id, Conflict::LabelsWithoutStatements));
                 return Ok(());
             }
             text.push_str(&format!("{}\n", indent_lines(block, &label_indent)));
@@ -1642,7 +1631,7 @@ impl Resolver<'_> {
                     let range = element_removal(&elements, position);
                     self.edit(range, String::new(), Some(id), &origin);
                 }
-                None => self.resolution.conflicts.push((id, format!("has no element `{wanted}`"))),
+                None => self.resolution.conflicts.push((id, Conflict::NoElement(wanted.clone()))),
             }
         }
     }
@@ -1656,7 +1645,7 @@ impl Resolver<'_> {
             let wanted = collapse_list(old);
             match elements.iter().find(|e| collapse_list(&self.source[(*e).clone()]) == wanted) {
                 Some(element) => self.edit(element.clone(), new.clone(), Some(id), &origin),
-                None => self.resolution.conflicts.push((id, format!("has no element `{wanted}`"))),
+                None => self.resolution.conflicts.push((id, Conflict::NoElement(wanted.clone()))),
             }
         }
     }
@@ -1813,7 +1802,7 @@ pub fn resolve(
         }
     }
     for &id in &nodes {
-        resolver.plan(id);
+        resolver.plan(id)?;
     }
     Ok(resolver.resolution)
 }

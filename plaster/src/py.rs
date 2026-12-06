@@ -10,6 +10,7 @@ use std::ops::Range;
 use anyhow::Result;
 use serde_json::{json, Value};
 
+use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{
     append_to_list, beside, collapse, element_removal, line_start, list_elements_in, removal,
@@ -329,8 +330,8 @@ impl Resolver<'_> {
         self.resolution.edits.last_mut().expect("just added").within = None;
     }
 
-    fn conflict(&mut self, id: NodeId, message: String) {
-        self.resolution.conflicts.push((id, message));
+    fn conflict(&mut self, id: NodeId, conflict: Conflict) {
+        self.resolution.conflicts.push((id, conflict));
     }
 
     fn inline_override(&mut self, id: NodeId, index: usize, file: Option<&str>) {
@@ -340,7 +341,7 @@ impl Resolver<'_> {
             None => "inline_chromium_src_override",
         };
         if self.source.contains(marker) {
-            self.conflict(id, "the file already loads its override".to_owned());
+            self.conflict(id, Conflict::AlreadyLoadsOverride);
             return;
         }
         // Before the last guard, so the override applies before `main()`
@@ -359,7 +360,7 @@ impl Resolver<'_> {
     /// statement but a docstring.
     fn add_imports(&mut self, id: NodeId, index: usize, statements: &[String]) {
         if let Some(present) = statements.iter().find(|s| self.source.contains(s.as_str())) {
-            self.conflict(id, format!("`{present}` is already imported"));
+            self.conflict(id, Conflict::AlreadyImported(present.to_string()));
             return;
         }
         let text = statements.join("\n");
@@ -377,7 +378,7 @@ impl Resolver<'_> {
                 let at = line_start(self.source, first.start);
                 self.edit(id, index, at..at, format!("{text}\n\n"));
             }
-            None => self.conflict(id, "the file has no statement to import above".to_owned()),
+            None => self.conflict(id, Conflict::NoStatementToImportAbove),
         }
     }
 
@@ -389,7 +390,7 @@ impl Resolver<'_> {
         }
         let statements = self.within(id, "statements");
         let (Some(first), Some(last)) = (statements.first(), statements.last()) else {
-            self.conflict(id, "has no block".to_owned());
+            self.conflict(id, Conflict::NoBlock);
             return;
         };
         let definition =
@@ -422,7 +423,7 @@ impl Resolver<'_> {
         }
         let Some(statement) = self.statement_of(id) else {
             if self.single(id).is_some() {
-                self.conflict(id, "is not in a statement".to_owned());
+                self.conflict(id, Conflict::NotInStatement);
             }
             return;
         };
@@ -525,7 +526,7 @@ impl Resolver<'_> {
     fn list_region(&mut self, id: NodeId) -> Option<Range<usize>> {
         let value = self.single(id)?.captures["VALUE"].clone();
         if !self.source[value.clone()].starts_with(['[', '(', '{']) {
-            self.conflict(id, "is not a list, tuple, set or dict".to_owned());
+            self.conflict(id, Conflict::NotCollection);
             return None;
         }
         Some(value.start + 1..value.end - 1)
@@ -585,7 +586,7 @@ impl Resolver<'_> {
             let wanted = collapse(old);
             match elements.iter().find(|e| collapse(&self.source[(*e).clone()]) == wanted) {
                 Some(element) => self.edit(id, index, element.clone(), new.clone()),
-                None => self.conflict(id, format!("has no element `{wanted}`")),
+                None => self.conflict(id, Conflict::NoElement(wanted.clone())),
             }
         }
     }
@@ -600,7 +601,7 @@ impl Resolver<'_> {
             let Some(position) =
                 elements.iter().position(|e| collapse(&self.source[e.clone()]) == wanted)
             else {
-                self.conflict(id, format!("has no element `{wanted}`"));
+                self.conflict(id, Conflict::NoElement(wanted.clone()));
                 continue;
             };
             let range = element_removal(&elements, position);

@@ -15,6 +15,7 @@ use serde_json::json;
 
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::{append_to_list, line_start};
+use crate::conflict::Conflict;
 use crate::decl::{Action, Guard, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
@@ -122,15 +123,15 @@ impl Planner<'_> {
         });
     }
 
-    fn conflict(&mut self, id: NodeId, message: &str) {
-        self.resolution.conflicts.push((id, message.to_owned()));
+    fn conflict(&mut self, id: NodeId, conflict: Conflict) {
+        self.resolution.conflicts.push((id, conflict));
     }
 
     /// The scope's lines, when it has them to itself.
     fn lines(&mut self, id: NodeId) -> Option<Range<usize>> {
         let range = self.span(id)?;
         if !alone(self.source, self.file, &range) {
-            self.conflict(id, "shares its lines with other code");
+            self.conflict(id, Conflict::SharesLines);
             return None;
         }
         Some(line_start(self.source, range.start)..next_line(self.source, range.end))
@@ -218,8 +219,13 @@ impl Planner<'_> {
                 let text = format!("{indent}if ({condition}) {{\n{inner}\n{indent}}}\n");
                 self.edit(id, index, lines, text);
             }
-            Guard::Preprocessor(_) => self.conflict(id, "`preprocessor_if` guards C++ only"),
-            Guard::Gn(_) => self.conflict(id, "`gn_if` guards GN only"),
+            Guard::Preprocessor(_) => self.conflict(
+                id,
+                Conflict::GuardsOnly { guard: "preprocessor_if", language: "C++" },
+            ),
+            Guard::Gn(_) => {
+                self.conflict(id, Conflict::GuardsOnly { guard: "gn_if", language: "GN" })
+            },
         }
     }
 
@@ -284,7 +290,7 @@ impl Planner<'_> {
             .find(|l| l.range.end == call.end && call.start <= l.range.start)
             .cloned()
         else {
-            self.conflict(id, "ends in no argument list");
+            self.conflict(id, Conflict::NoArgumentList);
             return Ok(());
         };
         // Its nodes, separators and comments among them.
@@ -303,9 +309,7 @@ impl Planner<'_> {
         let list = list.range;
         let open = list.start;
         if position > elements.len() {
-            let message =
-                format!("has {} arguments, too few for one at {position}", elements.len());
-            self.conflict(id, &message);
+            self.conflict(id, Conflict::TooFewArguments { count: elements.len(), position });
             return Ok(());
         }
         match elements.get(position) {
@@ -339,7 +343,7 @@ impl Planner<'_> {
         let Some((language, nested)) =
             Language::of(self.file).and_then(|l| Some((l, l.nested_function_kinds()?)))
         else {
-            self.conflict(id, "has no returns plaster can find");
+            self.conflict(id, Conflict::NoReturnsToFind);
             return Ok(());
         };
         let rules = [
@@ -367,19 +371,19 @@ impl Planner<'_> {
             .collect();
         returns.sort_by_key(|r| r.start);
         if returns.is_empty() {
-            self.conflict(id, "has no `return`");
+            self.conflict(id, Conflict::NoReturn);
         }
         for ret in returns {
             let start = line_start(self.source, ret.start);
             if !self.source[start..ret.start].trim().is_empty() {
-                self.conflict(id, "has a `return` sharing its line, which code cannot go before");
+                self.conflict(id, Conflict::ReturnSharesLine);
                 continue;
             }
             // A line before the body of an `if` or `else` without braces
             // would take its place.
             let above = self.source[..start].trim_end();
             if !language.indents_blocks() && (above.ends_with(')') || above.ends_with("else")) {
-                self.conflict(id, "has a `return` an `if` or `else` holds without braces");
+                self.conflict(id, Conflict::ReturnWithoutBraces);
                 continue;
             }
             let indent = line_indent(self.source, ret.start);

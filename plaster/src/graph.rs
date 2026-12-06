@@ -17,6 +17,7 @@ use std::ops::Range;
 
 use anyhow::{bail, Result};
 
+use crate::conflict::Conflict;
 use crate::decl::{Action, Decl, Expect, Kind};
 use crate::language::Language;
 
@@ -713,7 +714,7 @@ pub struct Resolution {
     pub edits: Vec<Edit>,
     /// What resolution found that keeps a node's action from applying, e.g.
     /// a header already included.
-    pub conflicts: Vec<(NodeId, String)>,
+    pub conflicts: Vec<(NodeId, Conflict)>,
     /// Spans moved elsewhere, taking the edits made within them along.
     pub moves: Vec<Move>,
 }

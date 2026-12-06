@@ -10,6 +10,7 @@ use std::ops::Range;
 use anyhow::Result;
 use serde_json::{json, Value};
 
+use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{
     append_to_list, beside, body_insertion, collapse, element_removal, line_start, list_elements,
@@ -340,8 +341,8 @@ impl Resolver<'_> {
         self.resolution.edits.last_mut().expect("just added").within = None;
     }
 
-    fn conflict(&mut self, id: NodeId, message: String) {
-        self.resolution.conflicts.push((id, message));
+    fn conflict(&mut self, id: NodeId, conflict: Conflict) {
+        self.resolution.conflicts.push((id, conflict));
     }
 
     /// The named imports from `module`, braces included.
@@ -365,7 +366,7 @@ impl Resolver<'_> {
                     if let Some(present) =
                         statements.iter().find(|s| self.source.contains(s.as_str()))
                     {
-                        self.conflict(id, format!("`{present}` is already imported"));
+                        self.conflict(id, Conflict::AlreadyImported(present.to_string()));
                         continue;
                     }
                     added.extend(statements.iter().cloned());
@@ -383,10 +384,8 @@ impl Resolver<'_> {
                             elements.iter().any(|e| collapse(&self.source[e.clone()]) == **n)
                         });
                         if let Some(present) = present {
-                            self.conflict(
-                                id,
-                                format!("`{present}` is already imported from `{module}`"),
-                            );
+                            let (name, module) = (present.to_string(), module.to_string());
+                            self.conflict(id, Conflict::AlreadyImportedFrom { name, module });
                             continue;
                         }
                         match elements.last() {
@@ -408,7 +407,7 @@ impl Resolver<'_> {
             return;
         }
         let Some(first) = self.matches(FIRST_STATEMENT).first().cloned() else {
-            self.conflict(id, "the file has no statement to import above".to_owned());
+            self.conflict(id, Conflict::NoStatementToImportAbove);
             return;
         };
         // Imports join an import or export block, and are set apart from
@@ -465,11 +464,11 @@ impl Resolver<'_> {
             .filter(|m| self.source[m.captures["NAME"].clone()] == *after)
             .collect();
         let [member] = named.as_slice() else {
-            let message = match named.len() {
-                0 => format!("has no member `{after}`"),
-                n => format!("has {n} members named `{after}`"),
+            let conflict = match named.len() {
+                0 => Conflict::NoMember(after.to_owned()),
+                count => Conflict::MembersNamed { count, name: after.to_owned() },
             };
-            self.conflict(id, message);
+            self.conflict(id, conflict);
             return;
         };
         // After its line, which holds the `;` ending it.
@@ -498,7 +497,7 @@ impl Resolver<'_> {
         }
         let Some(statement) = self.statement_of(id) else {
             if self.single(id).is_some() {
-                self.conflict(id, "is not in a statement".to_owned());
+                self.conflict(id, Conflict::NotInStatement);
             }
             return;
         };
@@ -563,7 +562,7 @@ impl Resolver<'_> {
         let list = match found.captures.get("OBJECT").or(found.captures.get("VALUE")) {
             Some(list) if self.source[list.clone()].starts_with(['[', '{']) => list.clone(),
             _ => {
-                self.conflict(id, "is not initialised with an array or an object".to_owned());
+                self.conflict(id, Conflict::NotArrayOrObject);
                 return None;
             }
         };
@@ -605,7 +604,7 @@ impl Resolver<'_> {
             let wanted = collapse(old);
             match elements.iter().find(|e| collapse(&self.source[(*e).clone()]) == wanted) {
                 Some(element) => self.edit(id, index, element.clone(), new.clone()),
-                None => self.conflict(id, format!("has no element `{wanted}`")),
+                None => self.conflict(id, Conflict::NoElement(wanted.clone())),
             }
         }
     }
@@ -620,7 +619,7 @@ impl Resolver<'_> {
             let Some(position) =
                 elements.iter().position(|e| collapse(&self.source[e.clone()]) == wanted)
             else {
-                self.conflict(id, format!("has no element `{wanted}`"));
+                self.conflict(id, Conflict::NoElement(wanted.clone()));
                 continue;
             };
             let range = element_removal(&elements, position);
@@ -631,7 +630,7 @@ impl Resolver<'_> {
     fn add_entries(&mut self, id: NodeId, index: usize, entries: &[String]) {
         let Some(last) = self.within(id, "entries").last().map(|m| m.range.clone()) else {
             if self.single(id).is_some() {
-                self.conflict(id, "has no entries".to_owned());
+                self.conflict(id, Conflict::NoEntries);
             }
             return;
         };

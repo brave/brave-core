@@ -13,6 +13,7 @@ use anyhow::Result;
 use regex::Regex;
 use serde_json::{json, Value};
 
+use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{
     append_to_list, beside, body_insertion, collapse, element_removal, extended_condition,
@@ -540,8 +541,8 @@ impl Resolver<'_> {
         });
     }
 
-    fn conflict(&mut self, id: NodeId, message: String) {
-        self.resolution.conflicts.push((id, message));
+    fn conflict(&mut self, id: NodeId, conflict: Conflict) {
+        self.resolution.conflicts.push((id, conflict));
     }
 
     /// The keywords among the declaration's modifiers, with their spans.
@@ -582,8 +583,8 @@ impl Resolver<'_> {
         let keywords = self.keywords(&found);
         let current = keywords.iter().find(|(k, _)| VISIBILITY.contains(&k.as_str()));
         match (current, visibility) {
-            (Some((k, _)), v) if k == v => self.conflict(id, format!("is already {v}")),
-            (None, "package") => self.conflict(id, "is already package-private".to_owned()),
+            (Some((k, _)), v) if k == v => self.conflict(id, Conflict::AlreadyIs(v.to_owned())),
+            (None, "package") => self.conflict(id, Conflict::AlreadyPackagePrivate),
             (Some((_, range)), "package") => {
                 let range = self.with_blanks(range);
                 self.edit(id, index, range, String::new());
@@ -607,7 +608,7 @@ impl Resolver<'_> {
         sorted.sort_by_key(|m| rank(m));
         for modifier in sorted {
             if keywords.iter().any(|(k, _)| k == modifier) {
-                self.conflict(id, format!("is already {modifier}"));
+                self.conflict(id, Conflict::AlreadyIs(modifier.to_string()));
                 continue;
             }
             let (at, text) = match keywords.iter().find(|(k, _)| rank(k) > rank(modifier)) {
@@ -632,7 +633,7 @@ impl Resolver<'_> {
                     let range = self.with_blanks(range);
                     self.edit(id, index, range, String::new());
                 }
-                None => self.conflict(id, format!("is not {modifier}")),
+                None => self.conflict(id, Conflict::IsNot(modifier.to_string())),
             }
         }
     }
@@ -684,7 +685,7 @@ impl Resolver<'_> {
             return;
         };
         let Some(body) = found.captures.get("BODY").cloned() else {
-            self.conflict(id, "has no body".to_owned());
+            self.conflict(id, Conflict::NoBody);
             return;
         };
         let start = at_start.then(|| {
@@ -738,7 +739,7 @@ impl Resolver<'_> {
         if let Some((import, _)) =
             all.iter().find(|(e, _)| names.iter().any(|n| Import::parse(n) == *e))
         {
-            self.conflict(id, format!("`{}` is already imported", import.statement()));
+            self.conflict(id, Conflict::AlreadyImported(import.statement()));
             return;
         }
         // Placed among the imports that remain.
@@ -748,7 +749,7 @@ impl Resolver<'_> {
         for name in names {
             let import = Import::parse(name);
             if added.contains(&import) {
-                self.conflict(id, format!("`{}` is already imported", import.statement()));
+                self.conflict(id, Conflict::AlreadyImported(import.statement()));
                 continue;
             }
             added.push(import);
@@ -772,7 +773,7 @@ impl Resolver<'_> {
             } else if let Some(package) = self.matches(PACKAGE).first() {
                 package.range.end
             } else {
-                self.conflict(id, "the file has no package or imports to add after".to_owned());
+                self.conflict(id, Conflict::NoPackageOrImports);
                 return;
             };
             let new_group = same_group.is_empty();
@@ -811,7 +812,7 @@ impl Resolver<'_> {
         for name in names {
             let import = Import::parse(name);
             let Some(position) = existing.iter().position(|(e, _)| *e == import) else {
-                self.conflict(id, format!("`{}` is not imported", import.statement()));
+                self.conflict(id, Conflict::NotImported(import.statement()));
                 continue;
             };
             let range = &existing[position].1;
@@ -857,7 +858,7 @@ impl Resolver<'_> {
         let constants = self.within(id, "constants");
         let Some(last) = constants.last().map(|m| m.range.clone()) else {
             if self.single(id).is_some() {
-                self.conflict(id, "has no constants".to_owned());
+                self.conflict(id, Conflict::NoConstants);
             }
             return;
         };
@@ -881,7 +882,7 @@ impl Resolver<'_> {
             })
             .collect();
         let (Some(last_constant), Some(last_value)) = (constants.last(), values.last()) else {
-            self.conflict(id, "has no constants or no `@IntDef` list".to_owned());
+            self.conflict(id, Conflict::NoConstantsOrIntDef);
             return;
         };
         let count = constants.iter().find(|c| text(c, "NAME") == "NUM_ENTRIES");
@@ -980,7 +981,7 @@ impl Resolver<'_> {
             .next()
             .unwrap_or_default();
         if self.annotations(&found).iter().any(|(n, _)| n == name) {
-            self.conflict(id, format!("is already annotated `@{name}`"));
+            self.conflict(id, Conflict::AlreadyAnnotated(name.to_string()));
             return;
         }
         // On a line of its own, as Java style has it, except on a field.
@@ -999,7 +1000,7 @@ impl Resolver<'_> {
         let wanted = name.split('(').next().unwrap_or(name);
         let Some((_, range)) = self.annotations(&found).into_iter().find(|(n, _)| n == wanted)
         else {
-            self.conflict(id, format!("is not annotated `@{wanted}`"));
+            self.conflict(id, Conflict::NotAnnotated(wanted.to_string()));
             return;
         };
         // With the blanks, and the line break and indent, after it.
@@ -1032,7 +1033,7 @@ impl Resolver<'_> {
     fn insert_around(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
         let Some(statement) = self.statement_of(id) else {
             if self.single(id).is_some() {
-                self.conflict(id, "is not in a statement".to_owned());
+                self.conflict(id, Conflict::NotInStatement);
             }
             return;
         };
@@ -1154,7 +1155,7 @@ impl Resolver<'_> {
             let wanted = collapse(old);
             match elements.iter().find(|e| collapse(&self.source[(*e).clone()]) == wanted) {
                 Some(element) => self.edit(id, index, element.clone(), new.clone()),
-                None => self.conflict(id, format!("has no element `{wanted}`")),
+                None => self.conflict(id, Conflict::NoElement(wanted.clone())),
             }
         }
     }
@@ -1169,7 +1170,7 @@ impl Resolver<'_> {
             let Some(position) =
                 elements.iter().position(|e| collapse(&self.source[e.clone()]) == wanted)
             else {
-                self.conflict(id, format!("has no element `{wanted}`"));
+                self.conflict(id, Conflict::NoElement(wanted.clone()));
                 continue;
             };
             let range = element_removal(&elements, position);
@@ -1184,7 +1185,7 @@ impl Resolver<'_> {
         }
         let groups = self.within(id, "groups");
         let Some(first) = groups.first() else {
-            self.conflict(id, "has no cases to add to".to_owned());
+            self.conflict(id, Conflict::NoCases);
             return Ok(());
         };
         let arrow = Regex::new(r"^(?:case\b[^:]*?|default)\s*->")
@@ -1203,18 +1204,17 @@ impl Resolver<'_> {
                 }
             };
             if cases.arrow != arrow {
-                let style = if arrow { "`case X ->`" } else { "`case X:`" };
-                self.conflict(id, format!("is written with {style} cases, as `add_case` must be"));
+                self.conflict(id, Conflict::CaseStyle { arrow });
                 return Ok(());
             }
             if let Some(present) =
                 cases.labels.iter().find(|l| labels.iter().flatten().any(|e| e == *l))
             {
-                self.conflict(id, format!("already has a case `{present}`"));
+                self.conflict(id, Conflict::AlreadyHasCase(present.clone()));
                 return Ok(());
             }
             if cases.falls_through {
-                self.conflict(id, "`add_case` ends in labels without statements".to_owned());
+                self.conflict(id, Conflict::LabelsWithoutStatements);
                 return Ok(());
             }
             text.push(indent_lines(block, &label_indent));
@@ -1259,7 +1259,7 @@ impl Resolver<'_> {
         let rest = &self.source[label..found.range.end];
         let blanks = rest.len() - rest.trim_start().len();
         if !rest[blanks..].starts_with(':') {
-            self.conflict(id, "is an arrow case, with no statements to prepend to".to_owned());
+            self.conflict(id, Conflict::ArrowCase);
             return;
         }
         let at = label + blanks + 1;
@@ -1287,7 +1287,7 @@ impl Resolver<'_> {
             return;
         };
         let Some(body) = found.captures.get("BODY").cloned() else {
-            self.conflict(id, "has no body".to_owned());
+            self.conflict(id, Conflict::NoBody);
             return;
         };
         let head_start = self
@@ -1326,7 +1326,7 @@ impl Resolver<'_> {
         self.edit(id, index, at..at, text);
     }
 
-    fn plan(&mut self, id: NodeId) {
+    fn plan(&mut self, id: NodeId) -> Result<()> {
         let node = &self.graph.nodes[id];
         for (index, action) in node.actions.iter().enumerate() {
             if action.is_shared() {
@@ -1357,9 +1357,7 @@ impl Resolver<'_> {
                 Action::RemoveElements(names) => self.remove_elements(id, index, names),
                 Action::ReplaceElements(replaced) => self.replace_elements(id, index, replaced),
                 Action::AddCases(blocks) => {
-                    if let Err(error) = self.add_cases(id, index, blocks) {
-                        self.conflict(id, format!("{error:#}"));
-                    }
+                    self.add_cases(id, index, blocks)?;
                 }
                 Action::AddLabels(labels) => self.add_labels(id, index, labels),
                 Action::RenameToImpl { name, wrapper, visibility } => {
@@ -1387,6 +1385,7 @@ impl Resolver<'_> {
                 _ => unreachable!("declare only builds valid Java actions"),
             }
         }
+        Ok(())
     }
 }
 
@@ -1438,7 +1437,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         }
     }
     for &id in &nodes {
-        resolver.plan(id);
+        resolver.plan(id)?;
     }
     Ok(resolver.resolution)
 }

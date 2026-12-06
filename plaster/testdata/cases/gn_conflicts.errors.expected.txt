@@ -1,3 +1,3 @@
-gn_conflicts.gn.star:2:1: gn.imports(): //brave/browser/sources.gni is already imported
+gn_conflicts.gn.star:2:1: gn.imports(): `//brave/browser/sources.gni` is already imported
 gn_conflicts.gn.star:5:1: gn.target("browser"): `deps` is only assigned inside a conditional in the target; add it there with gn.condition
 gn_conflicts.gn.star:8:5: gn.condition("is_win"): the target has no `if (is_win)`, nor an assignment of `deps` to add one after

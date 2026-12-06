@@ -21,6 +21,7 @@ pub mod ast_grep;
 pub mod blank;
 pub mod cases;
 pub mod code;
+pub mod conflict;
 pub mod convert;
 pub mod cxx;
 pub mod decl;

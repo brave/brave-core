@@ -12,6 +12,7 @@ use anyhow::Result;
 use fancy_regex::Regex;
 use serde_json::json;
 
+use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
@@ -172,7 +173,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         .iter()
                         .find(|m| bound.start <= m.range.start && m.range.end <= bound.end)
                     else {
-                        resolution.conflicts.push((id, format!("the entry has no `{name}`")));
+                        resolution.conflicts.push((id, Conflict::EntryLacks(name.clone())));
                         continue;
                     };
                     resolution.edits.push(edit(pair.captures["VALUE"].clone(), value.clone()));
@@ -201,7 +202,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     } else {
                         resolution
                             .conflicts
-                            .push((id, "the entry has no field to place the state by".to_owned()));
+                            .push((id, Conflict::NoFieldForState));
                     }
                 }
                 action if action.is_shared() => {}

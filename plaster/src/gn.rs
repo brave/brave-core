@@ -18,6 +18,7 @@ use anyhow::Result;
 use regex::Regex;
 use serde_json::{json, Value};
 
+use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::decl::{Action, GnValue, Kind};
 use crate::edit::line_indent;
@@ -34,7 +35,7 @@ static IMPORT: std::sync::LazyLock<Regex> =
 type Edits = Vec<(Range<usize>, String)>;
 
 /// What an action plans, or the conflict keeping it from applying.
-type Planned<T> = std::result::Result<T, String>;
+type Planned<T> = std::result::Result<T, Conflict>;
 
 /// A pattern no text matches, to switch off a branch of an `any`.
 const NEVER: &str = r"\b\B";
@@ -236,7 +237,7 @@ fn place(
     scope: &Scope,
     step: &Step,
     sequence: &mut Sequence,
-) -> Result<Option<String>> {
+) -> Result<Option<Conflict>> {
     let list = step.list.as_str();
     let mut rules = vec![("body", body_rule(scope))];
     // Code needs only the body; values need the list's assignment too.
@@ -265,9 +266,8 @@ fn place(
             return Ok(None);
         }
         let Some(assignment) = assignment else {
-            return Ok(Some(format!(
-                "the target has no `if ({condition})`, nor an assignment of `{list}` to add one after"
-            )));
+            let (condition, list) = (condition.clone(), list.to_owned());
+            return Ok(Some(Conflict::NoConditionOrAssignment { condition, list }));
         };
         let indent = line_indent(working, assignment.range.start);
         let text = format!(
@@ -298,9 +298,7 @@ fn place(
     // values in every configuration.
     let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(list)))?;
     if get("conditions").iter().any(|b| assigns.is_match(&working[b.range.clone()])) {
-        return Ok(Some(format!(
-            "`{list}` is only assigned inside a conditional in the target; add it there with gn.condition"
-        )));
+        return Ok(Some(Conflict::AssignedInConditional(list.to_owned())));
     }
     let indent = format!("{}  ", line_indent(working, body.range.end - 1));
     let (first, rest) = step.values.split_first().expect("a step has values");
@@ -437,9 +435,7 @@ fn insert_values(
     let Some(assignment) = get("assignment").first() else {
         let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(list)))?;
         if get("conditions").iter().any(|b| assigns.is_match(&source[b.range.clone()])) {
-            return Ok(Err(format!(
-                "`{list}` is only assigned inside a conditional in the target, which gn edit would rewrite"
-            )));
+            return Ok(Err(Conflict::AssignedInConditionalForGnEdit(list.to_owned())));
         }
         // A new assignment, where the style guide orders it.
         if sort != gn_list::Sort::None {
@@ -453,12 +449,12 @@ fn insert_values(
     let mut edits = moved_out(ast_grep, source, scope, list, &tokens)?;
     let text = &source[assignment.range.clone()];
     let Some(span) = gn_list::first_list(text) else {
-        return Ok(Err(format!("`{list}` is not assigned a list literal")));
+        return Ok(Err(Conflict::NotListLiteral(list.to_owned())));
     };
     let span = assignment.range.start + span.start..assignment.range.start + span.end;
     let parsed = gn_list::items(&source[span.clone()]);
     if let Some(present) = tokens.iter().find(|t| parsed.items.contains(t)) {
-        return Ok(Err(format!("{present} is already in `{list}`")));
+        return Ok(Err(Conflict::AlreadyInList { value: present.clone(), list: list.to_owned() }));
     }
     let sorts = sort != gn_list::Sort::None && parsed.sortable;
     if sorts {
@@ -580,7 +576,7 @@ fn set_attribute(
     let none = Vec::new();
     let get = |id: &str| found.get(id).unwrap_or(&none);
     let [body] = get("body").as_slice() else {
-        return Ok(Err("the target is not declared once".to_owned()));
+        return Ok(Err(Conflict::TargetNotDeclaredOnce));
     };
     let Some(assignment) = get("assignment").first() else {
         let indent = format!("{}  ", line_indent(source, body.range.end - 1));
@@ -594,7 +590,7 @@ fn set_attribute(
     let indent = line_indent(source, assignment.range.start);
     let rendered = render_value(value, indent, name);
     if source[start..assignment.range.end] == rendered {
-        return Ok(Err(format!("`{name}` is already set to {rendered}")));
+        return Ok(Err(Conflict::AlreadySet { name: name.to_owned(), value: rendered }));
     }
     Ok(Ok((start..assignment.range.end, rendered)))
 }
@@ -618,9 +614,7 @@ fn remove_attribute(
         .flatten()
         .any(|b| assigns.is_match(&source[b.range.clone()]))
     {
-        return Ok(Err(format!(
-            "`{name}` is also assigned inside a conditional, which gn edit leaves for manual review"
-        )));
+        return Ok(Err(Conflict::AlsoAssignedInConditional(name.to_owned())));
     }
     let mut edits = Vec::new();
     for assignment in found.get("assignment").into_iter().flatten() {
@@ -841,7 +835,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                 }),
                                 None => resolution
                                     .conflicts
-                                    .push((id, "its declaring call is not found".to_owned())),
+                                    .push((id, Conflict::DeclaringCallNotFound)),
                             }
                         }
                         Action::RemoveAttribute(name) => {
@@ -885,7 +879,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     };
                     let import = format!("import(\"{path}\")");
                     if source.contains(&import) {
-                        resolution.conflicts.push((id, format!("{path} is already imported")));
+                        resolution.conflicts.push((id, Conflict::AlreadyImported(path.clone())));
                         continue;
                     }
                     lines.push_str(&format!("{import}\n"));
@@ -896,7 +890,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     let Some(first) = found.get("first").and_then(|m| m.first()) else {
                         resolution
                             .conflicts
-                            .push((id, "there is no statement to import above".to_owned()));
+                            .push((id, Conflict::NoStatementToImportAbove));
                         continue;
                     };
                     // Imports join the imports below them, but stand apart

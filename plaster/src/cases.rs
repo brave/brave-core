@@ -9,6 +9,7 @@
 use anyhow::Result;
 use serde_json::json;
 
+use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::collapse;
 use crate::language::Language;
@@ -63,7 +64,7 @@ pub fn parse(
     ast_grep: &AstGrep,
     language: Language,
     block: &str,
-) -> Result<std::result::Result<Cases, String>> {
+) -> Result<std::result::Result<Cases, Conflict>> {
     let (open, close, groups) = match language {
         Language::Java => (
             "class A {\nvoid f() {\nswitch (x) {\n",
@@ -96,7 +97,7 @@ pub fn parse(
         !l.is_empty() && !l.starts_with("//") && !l.starts_with("/*") && !l.starts_with('*')
     });
     if groups.is_empty() || stray {
-        return Ok(Err("`add_case` holds code outside cases".to_owned()));
+        return Ok(Err(Conflict::CodeOutsideCases));
     }
     let texts: Vec<&str> = groups.iter().map(|g| &source[g.range.clone()]).collect();
     let arrow = texts.iter().any(|t| {
