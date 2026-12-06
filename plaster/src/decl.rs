@@ -172,14 +172,6 @@ pub enum Kind {
     /// The lines from the one holding a start text to the one holding an end
     /// text.
     TextRegion,
-    /// An Objective-C `@interface`, by its class.
-    ObjcInterface,
-    /// An Objective-C `@implementation`, by its class.
-    ObjcImplementation,
-    /// An Objective-C method, by its selector with its sign.
-    ObjcMethod,
-    /// An Objective-C `@property`, by its name.
-    ObjcProperty,
     /// A regex, matched within the enclosing scope or the whole file.
     Regex,
 }
@@ -283,10 +275,6 @@ impl Kind {
             | Kind::JavaCase
             | Kind::JavaStaticBlock
             | Kind::JavaAnnotation => Some("java"),
-            Kind::ObjcInterface
-            | Kind::ObjcImplementation
-            | Kind::ObjcMethod
-            | Kind::ObjcProperty => Some("cpp"),
             Kind::Token
             | Kind::Anchor
             | Kind::TextFile
@@ -306,10 +294,6 @@ impl Kind {
                 | Kind::TextFile
                 | Kind::TextLine
                 | Kind::TextRegion
-                | Kind::ObjcInterface
-                | Kind::ObjcImplementation
-                | Kind::ObjcMethod
-                | Kind::ObjcProperty
                 | Kind::Regex
         )
     }
@@ -401,10 +385,6 @@ impl Kind {
             Kind::TextFile => "text.file",
             Kind::TextLine => "text.line",
             Kind::TextRegion => "text.region",
-            Kind::ObjcInterface => "objc.interface",
-            Kind::ObjcImplementation => "objc.implementation",
-            Kind::ObjcMethod => "objc.method",
-            Kind::ObjcProperty => "objc.property",
             Kind::Regex => "re.match",
         }
     }

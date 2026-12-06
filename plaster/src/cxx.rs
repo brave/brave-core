@@ -217,10 +217,6 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 | Kind::TextFile
                 | Kind::TextLine
                 | Kind::TextRegion
-                | Kind::ObjcInterface
-                | Kind::ObjcImplementation
-                | Kind::ObjcMethod
-                | Kind::ObjcProperty
         ) {
             continue;
         }
@@ -563,15 +559,9 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::JavaAnnotation => {
                 unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
             }
-            Kind::Token
-            | Kind::Anchor
-            | Kind::TextFile
-            | Kind::TextLine
-            | Kind::TextRegion
-            | Kind::ObjcInterface
-            | Kind::ObjcImplementation
-            | Kind::ObjcMethod
-            | Kind::ObjcProperty => unreachable!("skipped above"),
+            Kind::Token | Kind::Anchor | Kind::TextFile | Kind::TextLine | Kind::TextRegion => {
+                unreachable!("skipped above")
+            }
         };
         // Within its parent: types and functions in a namespace, and code
         // anywhere within its scope. Sections, cases, fields and closures

@@ -212,10 +212,6 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::TextFile),
         Some(Kind::TextLine),
         Some(Kind::TextRegion),
-        Some(Kind::ObjcInterface),
-        Some(Kind::ObjcImplementation),
-        Some(Kind::ObjcMethod),
-        Some(Kind::ObjcProperty),
     ];
     match kind {
         Kind::Type | Kind::Struct | Kind::Union => {
@@ -305,10 +301,7 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
             &[None, Some(Kind::GnTarget), Some(Kind::GnTemplate), Some(Kind::GnCondition)]
         }
         Kind::Regex | Kind::Token | Kind::Anchor | Kind::TextLine | Kind::TextRegion => ANYWHERE,
-        Kind::TextFile | Kind::ObjcInterface | Kind::ObjcImplementation => &[None],
-        Kind::ObjcMethod | Kind::ObjcProperty => {
-            &[Some(Kind::ObjcInterface), Some(Kind::ObjcImplementation)]
-        }
+        Kind::TextFile => &[None],
     }
 }
 
