@@ -13,13 +13,13 @@
 
 use std::collections::BTreeMap;
 
-use crate::graph::NodeId;
+use crate::graph::ActionId;
 
 /// Text inserted at a pristine offset, and the actions that inserted it.
 #[derive(Default)]
 struct Inserted {
     text: String,
-    made_by: Vec<(NodeId, usize)>,
+    made_by: Vec<ActionId>,
 }
 
 /// One insertion into pristine upstream.
@@ -29,7 +29,7 @@ pub struct Insertion {
     /// What it inserts.
     pub text: String,
     /// The nodes and actions making it.
-    pub made_by: Vec<(NodeId, usize)>,
+    pub made_by: Vec<ActionId>,
 }
 
 /// Insertions planned one after another, each placed in the text the earlier
@@ -56,7 +56,7 @@ impl Sequence {
     /// Records `text` inserted at offset `at` of the rendered text, by
     /// `maker`, as an insertion into pristine upstream. An offset within an
     /// earlier insertion splices into it.
-    pub fn insert(&mut self, at: usize, text: &str, maker: (NodeId, usize)) {
+    pub fn insert(&mut self, at: usize, text: &str, maker: ActionId) {
         let mut shift = 0;
         for (&pristine, inserted) in self.by_offset.iter_mut() {
             let start = pristine + shift;

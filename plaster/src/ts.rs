@@ -10,12 +10,13 @@ use anyhow::Result;
 use serde_json::{json, Value};
 
 use crate::conflict::Conflict;
-use crate::ast_grep::{AstGrep, Match, Matches, Rule};
-use crate::code::{append_to_list, beside, body_insertion, collapse, element_removal, list_elements, removal, replacement, spaced};
+use crate::ast_grep::{AstGrep, Match, Rule};
+use crate::code::{append_to_list, body_insertion, collapse, list_elements, spaced};
 use crate::lines::{line_indent, line_start};
 use crate::decl::{Action, Code, Kind};
-use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::resolver::{aux_rule_id, rule_id, List, Resolver};
 use crate::span::Span;
 
 const LANGUAGE: Language = Language::TypeScript;
@@ -196,20 +197,20 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
     if !all.is_empty() {
         rule["all"] = json!(all);
     }
-    Rule::new(&format!("node_{id}"), rule)
+    Rule::new(&rule_id(graph, id), rule)
 }
 
 /// The statements holding the call: the innermost is its statement.
 fn statement_rule(graph: &Graph, id: NodeId) -> Rule {
     let mut call = declaration(graph, id);
     call["stopBy"] = json!("end");
-    Rule::new(&format!("node_{id}_statement"), json!({"any": statement_kinds(), "has": call}))
+    Rule::new(&aux_rule_id(graph, id, "statement"), json!({"any": statement_kinds(), "has": call}))
 }
 
 /// The members of a class or an interface, by name.
 fn members_rule(graph: &Graph, id: NodeId) -> Rule {
     Rule::new(
-        &format!("node_{id}_members"),
+        &aux_rule_id(graph, id, "members"),
         json!({
             "any": kinds(&[
                 "method_definition",
@@ -229,7 +230,7 @@ fn members_rule(graph: &Graph, id: NodeId) -> Rule {
 /// The entries of an enum: `NAME = value`, or `NAME`.
 fn entries_rule(graph: &Graph, id: NodeId) -> Rule {
     Rule::new(
-        &format!("node_{id}_entries"),
+        &aux_rule_id(graph, id, "entries"),
         json!({
             "any": kinds(&["enum_assignment", "property_identifier"]),
             "inside": {"kind": "enum_body", "inside": declaration(graph, id)},
@@ -263,88 +264,16 @@ fn line_end(source: &str, offset: usize) -> usize {
     source[offset..].find('\n').map_or(source.len(), |e| offset + e)
 }
 
-struct Resolver<'a> {
-    graph: &'a Graph,
-    source: &'a str,
-    found: &'a Matches,
-    resolution: Resolution,
+/// The TypeScript side of resolving a file.
+struct Ts<'a> {
+    r: Resolver<'a>,
 }
 
-impl Resolver<'_> {
-    fn matches(&self, rule: &str) -> &[Match] {
-        self.found.get(rule).map(Vec::as_slice).unwrap_or(&[])
-    }
-
-    /// The node's single binding, with its captures.
-    fn single(&self, id: NodeId) -> Option<&Match> {
-        let [range] = self.resolution.bindings.get(&id)?.as_slice() else {
-            return None;
-        };
-        self.matches(&format!("node_{id}")).iter().find(|m| m.range == *range)
-    }
-
-    fn bind(&mut self, id: NodeId) {
-        let node = &self.graph.nodes[id];
-        let parent = match node.parent {
-            Some(p) => self.single(p).map(|m| m.range),
-            None => Some(Span::up_to(self.source.len())),
-        };
-        let Some(parent) = parent else {
-            self.resolution.bindings.insert(id, Vec::new());
-            return;
-        };
-        let mut found: Vec<Span> = self
-            .matches(&format!("node_{id}"))
-            .iter()
-            .filter(|m| parent.contains(m.range))
-            .map(|m| m.range)
-            .collect();
-        if let Some(nth) = node.nth {
-            found.sort_by_key(|r| r.start);
-            found = found.into_iter().nth(nth as usize - 1).into_iter().collect();
-        }
-        self.resolution.bindings.insert(id, found);
-    }
-
-    /// The node's matches of an auxiliary rule within its binding, in order.
-    fn within(&self, id: NodeId, rule: &str) -> Vec<Match> {
-        let Some(found) = self.single(id) else {
-            return Vec::new();
-        };
-        let range = found.range;
-        let mut inner: Vec<Match> = self
-            .matches(&format!("node_{id}_{rule}"))
-            .iter()
-            .filter(|m| range.contains(m.range))
-            .cloned()
-            .collect();
-        inner.sort_by_key(|m| m.range.start);
-        inner
-    }
-
-    fn edit(&mut self, id: NodeId, index: usize, range: Span, text: String) {
-        self.resolution.edits.push(Edit {
-            range,
-            text,
-            within: Some(id),
-            creates: None,
-            made_by: vec![(id, index)],
-        });
-    }
-
-    fn edit_beside(&mut self, id: NodeId, index: usize, range: Span, text: String) {
-        self.edit(id, index, range, text);
-        self.resolution.edits.last_mut().expect("just added").within = None;
-    }
-
-    fn conflict(&mut self, id: NodeId, conflict: Conflict) {
-        self.resolution.conflicts.push((id, conflict));
-    }
-
+impl<'a> Ts<'a> {
     /// The named imports from `module`, braces included.
     fn named_imports_from(&self, module: &str) -> Option<Span> {
-        self.matches(IMPORTS).iter().find_map(|m| {
-            let source = &self.source[m.captures["SOURCE"]];
+        self.r.matches(IMPORTS).iter().find_map(|m| {
+            let source = &self.r.source[m.captures["SOURCE"]];
             let named = m.captures.get("NAMED")?;
             (source.trim_matches(['\'', '"']) == module).then_some(*named)
         })
@@ -353,47 +282,42 @@ impl Resolver<'_> {
     /// Imports statements in full, and names into the named imports from a
     /// module, or in a statement of their own if the file has none.
     fn plan_imports(&mut self, id: NodeId) {
-        let node = &self.graph.nodes[id];
+        let node = &self.r.graph.nodes[id];
+        let source = self.r.source;
         let mut added = Vec::new();
         let mut made_by = Vec::new();
         for (index, action) in node.actions.iter().enumerate() {
+            let act = ActionId::new(id, index);
             match action {
                 Action::AddImports(statements) => {
-                    if let Some(present) =
-                        statements.iter().find(|s| self.source.contains(s.as_str()))
-                    {
-                        self.conflict(id, Conflict::AlreadyImported(present.to_string()));
+                    if let Some(present) = statements.iter().find(|s| source.contains(s.as_str())) {
+                        self.r.conflict(id, Conflict::AlreadyImported(present.to_string()));
                         continue;
                     }
                     added.extend(statements.iter().cloned());
-                    made_by.push((id, index));
+                    made_by.push(act);
                 }
                 Action::AddNamedImports(named) => {
                     for (module, names) in named {
                         let Some(list) = self.named_imports_from(module) else {
                             added.push(format!("import {{{}}} from '{module}';", names.join(", ")));
-                            made_by.push((id, index));
+                            made_by.push(act);
                             continue;
                         };
-                        let elements = list_elements(self.source, list.inside());
-                        let present = names.iter().find(|n| {
-                            elements.iter().any(|e| collapse(&self.source[*e]) == **n)
-                        });
+                        let elements = list_elements(source, list.inside());
+                        let present = names
+                            .iter()
+                            .find(|n| elements.iter().any(|e| collapse(&source[*e]) == **n));
                         if let Some(present) = present {
                             let (name, module) = (present.to_string(), module.to_string());
-                            self.conflict(id, Conflict::AlreadyImportedFrom { name, module });
+                            self.r.conflict(id, Conflict::AlreadyImportedFrom { name, module });
                             continue;
                         }
-                        match elements.last() {
-                            Some(last) => {
-                                let (range, text) = append_to_list(self.source, *last, names);
-                                self.edit(id, index, range, text);
-                            }
-                            None => {
-                                let at = list.start + 1;
-                                self.edit(id, index, Span::empty(at), names.join(", "));
-                            }
-                        }
+                        let (range, text) = match elements.last() {
+                            Some(last) => append_to_list(source, *last, names),
+                            None => (Span::empty(list.start + 1), names.join(", ")),
+                        };
+                        self.r.edit(act, range, text);
                     }
                 }
                 _ => unreachable!("ts.imports takes imports"),
@@ -402,13 +326,13 @@ impl Resolver<'_> {
         if added.is_empty() {
             return;
         }
-        let Some(first) = self.matches(FIRST_STATEMENT).first().cloned() else {
-            self.conflict(id, Conflict::NoStatementToImportAbove);
+        let Some(first) = self.r.matches(FIRST_STATEMENT).first() else {
+            self.r.conflict(id, Conflict::NoStatementToImportAbove);
             return;
         };
         // Imports join an import or export block, and are set apart from
         // code by a blank line.
-        let opening = &self.source[first.range];
+        let opening = &source[first.range];
         let joins = ["import", "export"].iter().any(|k| {
             opening
                 .strip_prefix(k)
@@ -418,12 +342,8 @@ impl Resolver<'_> {
         let text = format!("{}\n{separator}", added.join("\n"));
         // Above code's doc comment; a comment above imports is the file's,
         // such as a `@fileoverview`.
-        let at = if joins {
-            first.range.start
-        } else {
-            attached_comments(self.source, first.range.start)
-        };
-        self.resolution.edits.push(Edit {
+        let at = if joins { first.range.start } else { attached_comments(source, first.range.start) };
+        self.r.resolution.edits.push(Edit {
             range: Span::empty(at),
             text,
             within: Some(id),
@@ -433,244 +353,175 @@ impl Resolver<'_> {
     }
 
     /// Code into the body of the node: at its start, or at its end.
-    fn insert_in_body(&mut self, id: NodeId, index: usize, code: &Code, at_start: bool) {
-        let Some(found) = self.single(id).cloned() else {
+    fn insert_in_body(&mut self, act: ActionId, code: &Code, at_start: bool) {
+        let Some(found) = self.r.single(act.node) else {
             return;
         };
         let body = found.captures["BODY"];
         let start = at_start.then_some(body.start + 1);
         let (range, text) =
-            body_insertion(self.source, found.range.start, body, code, start, INDENT);
-        self.edit(id, index, range, text);
+            body_insertion(self.r.source, found.range.start, body, code, start, INDENT);
+        self.r.edit(act, range, text);
     }
 
-    fn add_members(&mut self, id: NodeId, index: usize, members: &[Code], after: Option<&str>) {
+    fn add_members(&mut self, act: ActionId, members: &[Code], after: Option<&str>) {
         let code = Code::joined(members);
         let Some(after) = after else {
-            self.insert_in_body(id, index, &code, false);
-            return;
+            return self.insert_in_body(act, &code, false);
         };
-        if self.single(id).is_none() {
+        if self.r.span(act.node).is_none() {
             return;
         }
-        let named: Vec<Match> = self
-            .within(id, "members")
+        let source = self.r.source;
+        let named: Vec<&Match> = self
+            .r
+            .within(act.node, "members")
             .into_iter()
-            .filter(|m| self.source[m.captures["NAME"]] == *after)
+            .filter(|m| source[m.captures["NAME"]] == *after)
             .collect();
         let [member] = named.as_slice() else {
             let conflict = match named.len() {
                 0 => Conflict::NoMember(after.to_owned()),
                 count => Conflict::MembersNamed { count, name: after.to_owned() },
             };
-            self.conflict(id, conflict);
-            return;
+            return self.r.conflict(act.node, conflict);
         };
         // After its line, which holds the `;` ending it.
-        let end = line_end(self.source, member.range.end);
-        let indent = line_indent(self.source, member.range.start);
-        self.edit(id, index, Span::empty(end), format!("\n{}", code.indented(indent)));
+        let end = line_end(source, member.range.end);
+        let indent = line_indent(source, member.range.start);
+        self.r.edit(act, Span::empty(end), format!("\n{}", code.indented(indent)));
     }
 
     /// The statement a scope's insertions go around: its own, or for a
     /// call, the innermost statement holding it.
     fn statement_of(&self, id: NodeId) -> Option<Span> {
-        let found = self.single(id)?.range;
-        if self.graph.nodes[id].kind != Kind::TsCall {
-            return Some(found);
+        match self.r.graph.nodes[id].kind {
+            Kind::TsCall => self.r.enclosing_statement(id),
+            _ => self.r.span(id),
         }
-        self.matches(&format!("node_{id}_statement"))
-            .iter()
-            .map(|m| m.range)
-            .filter(|r| r.contains(found))
-            .min_by_key(|r| r.len())
     }
 
-    fn insert_around(&mut self, id: NodeId, index: usize, code: &Code, after: bool) {
-        if self.graph.nodes[id].kind == Kind::TsMethod {
-            return self.insert_beside_member(id, index, code, after);
+    fn insert_around(&mut self, act: ActionId, code: &Code, after: bool) {
+        if self.r.graph.nodes[act.node].kind == Kind::TsMethod {
+            return self.insert_beside_member(act, code, after);
         }
-        let Some(statement) = self.statement_of(id) else {
-            if self.single(id).is_some() {
-                self.conflict(id, Conflict::NotInStatement);
-            }
-            return;
-        };
-        let (range, text) = beside(self.source, statement, code, after);
-        self.edit_beside(id, index, range, text);
+        let statement = self.statement_of(act.node);
+        self.r.insert_around(act, statement, code, after);
     }
 
     /// Members before the member, above its doc comment, or after it.
-    fn insert_beside_member(&mut self, id: NodeId, index: usize, code: &Code, after: bool) {
-        let Some(found) = self.single(id).map(|m| m.range) else {
+    fn insert_beside_member(&mut self, act: ActionId, code: &Code, after: bool) {
+        let Some(found) = self.r.span(act.node) else {
             return;
         };
-        let code = code.indented(line_indent(self.source, found.start));
+        let source = self.r.source;
+        let code = code.indented(line_indent(source, found.start));
         if after {
-            let end = line_end(self.source, found.end);
-            self.edit_beside(id, index, Span::empty(end), format!("\n{code}"));
+            let end = line_end(source, found.end);
+            self.r.edit_beside(act, Span::empty(end), format!("\n{code}"));
         } else {
-            let at = attached_comments(self.source, line_start(self.source, found.start));
-            self.edit_beside(id, index, Span::empty(at), format!("{code}\n"));
+            let at = attached_comments(source, line_start(source, found.start));
+            self.r.edit_beside(act, Span::empty(at), format!("{code}\n"));
         }
     }
 
-    fn replace_statement(&mut self, id: NodeId, index: usize, code: Option<&Code>) {
-        let Some(statement) = self.statement_of(id) else {
-            return;
-        };
-        match code {
-            Some(code) => {
-                let text = replacement(self.source, code, statement);
-                self.edit_beside(id, index, statement, text);
-            }
-            None => {
-                let range = removal(self.source, statement);
-                self.edit_beside(id, index, range, String::new());
-            }
+    fn replace_statement(&mut self, act: ActionId, code: Option<&Code>) {
+        if let Some(statement) = self.statement_of(act.node) {
+            self.r.replace_statement(act, statement, code);
         }
     }
 
-    fn add_argument(&mut self, id: NodeId, index: usize, argument: &str) {
-        let Some(found) = self.single(id).cloned() else {
+    fn add_argument(&mut self, act: ActionId, argument: &str) {
+        let Some(found) = self.r.single(act.node) else {
             return;
         };
-        let args = &found.captures["ARGS"];
+        let args = found.captures["ARGS"];
         let close = args.end - 1;
-        let empty = self.source[args.start + 1..close].trim().is_empty();
+        let empty = self.r.source[args.inside()].trim().is_empty();
         let text = if empty { argument.to_owned() } else { format!(", {argument}") };
         let at = if empty { args.start + 1 } else { close };
-        self.edit(id, index, Span::new(at, close.max(at)), text);
+        self.r.edit(act, Span::new(at, close.max(at)), text);
     }
 
-    fn replace_callee(&mut self, id: NodeId, index: usize, callee: &str) {
-        let Some(found) = self.single(id).cloned() else {
-            return;
-        };
-        self.edit(id, index, found.captures["CALLEE"], callee.to_owned());
-    }
-
-    /// The span of a list's elements: within a variable's array or object,
-    /// or the object `properties` returns.
-    fn list_region(&mut self, id: NodeId) -> Option<Span> {
-        let found = self.single(id)?.clone();
+    /// A list's elements: within a variable's array or object, or the
+    /// object `properties` returns.
+    fn list(&mut self, id: NodeId) -> Option<List> {
+        let found = self.r.single(id)?;
         let list = match found.captures.get("OBJECT").or(found.captures.get("VALUE")) {
-            Some(list) if self.source[*list].starts_with(['[', '{']) => *list,
+            Some(list) if self.r.source[*list].starts_with(['[', '{']) => *list,
             _ => {
-                self.conflict(id, Conflict::NotArrayOrObject);
+                self.r.conflict(id, Conflict::NotArrayOrObject);
                 return None;
             }
         };
-        Some(list.inside())
+        let region = list.inside();
+        Some(List { region, elements: list_elements(self.r.source, region) })
     }
 
-    fn append_elements(&mut self, id: NodeId, index: usize, added: &[String]) {
-        let Some(region) = self.list_region(id) else {
-            return;
-        };
-        let removed: Vec<String> = self.graph.nodes[id]
-            .actions
-            .iter()
-            .filter_map(|a| match a {
-                Action::RemoveElements(names) => Some(names.iter().map(|n| collapse(n))),
-                _ => None,
-            })
-            .flatten()
-            .collect();
-        // After the last element, removed or not, as removing one takes the
-        // comma before it; at the start if none remains.
-        let elements = list_elements(self.source, region);
-        let kept = elements.iter().any(|e| !removed.contains(&collapse(&self.source[*e])));
-        match elements.last() {
-            Some(last) if kept => {
-                let (range, text) = append_to_list(self.source, *last, added);
-                self.edit(id, index, range, text);
-            }
-            _ => self.edit(id, index, Span::empty(region.start), added.join(", ")),
-        }
-    }
-
-    fn replace_elements(&mut self, id: NodeId, index: usize, replaced: &[(String, String)]) {
-        let Some(region) = self.list_region(id) else {
-            return;
-        };
-        let elements = list_elements(self.source, region);
-        for (old, new) in replaced {
-            let wanted = collapse(old);
-            match elements.iter().find(|e| collapse(&self.source[**e]) == wanted) {
-                Some(element) => self.edit(id, index, *element, new.clone()),
-                None => self.conflict(id, Conflict::NoElement(wanted.clone())),
-            }
-        }
-    }
-
-    fn remove_elements(&mut self, id: NodeId, index: usize, names: &[String]) {
-        let Some(region) = self.list_region(id) else {
-            return;
-        };
-        let elements = list_elements(self.source, region);
-        for name in names {
-            let wanted = collapse(name);
-            let Some(position) =
-                elements.iter().position(|e| collapse(&self.source[*e]) == wanted)
-            else {
-                self.conflict(id, Conflict::NoElement(wanted.clone()));
-                continue;
-            };
-            let range = element_removal(&elements, position);
-            self.edit(id, index, range, String::new());
-        }
-    }
-
-    fn add_entries(&mut self, id: NodeId, index: usize, entries: &[String]) {
-        let Some(last) = self.within(id, "entries").last().map(|m| m.range) else {
-            if self.single(id).is_some() {
-                self.conflict(id, Conflict::NoEntries);
+    fn add_entries(&mut self, act: ActionId, entries: &[String]) {
+        let Some(last) = self.r.within(act.node, "entries").last().map(|m| m.range) else {
+            if self.r.span(act.node).is_some() {
+                self.r.conflict(act.node, Conflict::NoEntries);
             }
             return;
         };
-        let (range, text) = append_to_list(self.source, last, entries);
-        self.edit(id, index, range, text);
+        let (range, text) = append_to_list(self.r.source, last, entries);
+        self.r.edit(act, range, text);
     }
 
     fn plan(&mut self, id: NodeId) {
-        let node = &self.graph.nodes[id];
+        let node = &self.r.graph.nodes[id];
         if node.kind == Kind::TsImports {
             return self.plan_imports(id);
         }
         for (index, action) in node.actions.iter().enumerate() {
-            if action.is_shared() {
-                continue;
-            }
+            let act = ActionId::new(id, index);
             match action {
+                _ if action.is_shared() => {}
                 Action::AddMembers { members, after } => {
-                    self.add_members(id, index, members, after.as_deref())
+                    self.add_members(act, members, after.as_deref())
                 }
-                Action::Prepend(code) => self.insert_in_body(id, index, code, true),
+                Action::Prepend(code) => self.insert_in_body(act, code, true),
                 Action::Append(blocks) => {
                     for code in blocks {
-                        self.insert_in_body(id, index, code, false);
+                        self.insert_in_body(act, code, false);
                     }
                 }
-                Action::InsertBefore(code) => self.insert_around(id, index, code, false),
-                Action::InsertAfter(code) => self.insert_around(id, index, code, true),
-                Action::ReplaceStatement(code) => self.replace_statement(id, index, Some(code)),
-                Action::Remove => self.replace_statement(id, index, None),
-                Action::AddArgument(argument) => self.add_argument(id, index, argument),
-                Action::ReplaceCallee(callee) => self.replace_callee(id, index, callee),
-                Action::AppendElements(added) => self.append_elements(id, index, added),
-                Action::RemoveElements(names) => self.remove_elements(id, index, names),
-                Action::ReplaceElements(replaced) => self.replace_elements(id, index, replaced),
-                Action::AddEntries { entries, .. } => self.add_entries(id, index, entries),
+                Action::InsertBefore(code) => self.insert_around(act, code, false),
+                Action::InsertAfter(code) => self.insert_around(act, code, true),
+                Action::ReplaceStatement(code) => self.replace_statement(act, Some(code)),
+                Action::Remove => self.replace_statement(act, None),
+                Action::AddArgument(argument) => self.add_argument(act, argument),
+                Action::ReplaceCallee(callee) => {
+                    if let Some(found) = self.r.single(id) {
+                        self.r.edit(act, found.captures["CALLEE"], callee.clone());
+                    }
+                }
+                Action::AppendElements(added) => {
+                    if let Some(list) = self.list(id) {
+                        self.r.append_elements(act, &list, added);
+                    }
+                }
+                Action::RemoveElements(names) => {
+                    if let Some(list) = self.list(id) {
+                        self.r.remove_elements(act, &list, names);
+                    }
+                }
+                Action::ReplaceElements(replaced) => {
+                    if let Some(list) = self.list(id) {
+                        self.r.replace_elements(act, &list, replaced);
+                    }
+                }
+                Action::AddEntries { entries, .. } => self.add_entries(act, entries),
                 Action::SetValue(value) => {
-                    if let Some(found) = self.single(id).cloned() {
-                        self.edit(id, index, found.captures["VALUE"], value.clone());
+                    if let Some(found) = self.r.single(id) {
+                        self.r.edit(act, found.captures["VALUE"], value.clone());
                     }
                 }
                 Action::InsertElementsAfter(entries) => {
-                    if let Some(found) = self.single(id).map(|m| m.range) {
-                        let (range, text) = append_to_list(self.source, found, entries);
-                        self.edit_beside(id, index, range, text);
+                    if let Some(found) = self.r.span(id) {
+                        let (range, text) = append_to_list(self.r.source, found, entries);
+                        self.r.edit_beside(act, range, text);
                     }
                 }
                 // Resolved by `text`, once the scopes are bound.
@@ -702,16 +553,15 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         rules.push(scope_rule(graph, id));
     }
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
-    let mut resolver = Resolver { graph, source, found: &found, resolution: Resolution::default() };
+    let mut ts = Ts { r: Resolver::new(graph, source, &found) };
     for &id in &nodes {
-        if graph.nodes[id].kind == Kind::TsImports {
-            resolver.resolution.bindings.insert(id, vec![Span::up_to(source.len())]);
-        } else {
-            resolver.bind(id);
+        match graph.nodes[id].kind {
+            Kind::TsImports => ts.r.bind_file(id),
+            _ => ts.r.bind(id, |_| true),
         }
     }
     for &id in &nodes {
-        resolver.plan(id);
+        ts.plan(id);
     }
-    Ok(resolver.resolution)
+    Ok(ts.r.resolution)
 }

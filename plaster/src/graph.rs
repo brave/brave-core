@@ -24,6 +24,23 @@ use crate::language::Language;
 /// A node, by its index in `Graph::nodes`.
 pub type NodeId = usize;
 
+/// One of a node's actions, by its index in `Node::actions`: what makes an
+/// edit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ActionId {
+    /// The node.
+    pub node: NodeId,
+    /// The action's index among the node's.
+    pub index: usize,
+}
+
+impl ActionId {
+    /// Action `index` of `node`.
+    pub fn new(node: NodeId, index: usize) -> ActionId {
+        ActionId { node, index }
+    }
+}
+
 /// A node's identity: its upstream file and its path of scopes in it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Key {
@@ -555,7 +572,7 @@ impl Graph {
 
     /// The node that made `edit`, or the first of them.
     fn maker(&self, edit: &Edit) -> &Node {
-        &self.nodes[edit.made_by.first().expect("every edit has a maker").0]
+        &self.nodes[edit.made_by.first().expect("every edit has a maker").node]
     }
 
     /// Checks what resolving `file` against `source` recorded.
@@ -668,7 +685,7 @@ impl Graph {
             for id in self.file_nodes(file) {
                 let node = &self.nodes[id];
                 for (index, action) in node.actions.iter().enumerate() {
-                    if !resolution.edits.iter().any(|e| e.made_by.contains(&(id, index))) {
+                    if !resolution.edits.iter().any(|e| e.made_by.contains(&ActionId::new(id, index))) {
                         errors.push(format!(
                             "{}: {action:?} on {} made no edit",
                             node.origin,
@@ -704,7 +721,7 @@ pub struct Edit {
     pub creates: Option<NodeId>,
     /// The nodes, and the indices of their actions, that made the edit;
     /// never empty.
-    pub made_by: Vec<(NodeId, usize)>,
+    pub made_by: Vec<ActionId>,
 }
 
 /// What resolving one file against upstream found.
@@ -734,5 +751,5 @@ pub struct Move {
     /// What goes ahead of it there.
     pub lead: String,
     /// The node and action moving it.
-    pub made_by: (NodeId, usize),
+    pub made_by: ActionId,
 }

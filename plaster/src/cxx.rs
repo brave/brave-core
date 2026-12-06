@@ -15,7 +15,7 @@ use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{append_to_list, beside, collapse as collapse_list, element_removal, extended_condition, extended_expression, list_elements, parenthesised, removal, replacement, spaced};
 use crate::decl::{Action, Code, Kind};
 use crate::lines::{indent_lines, line_indent};
-use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
 use crate::preprocessor;
@@ -644,7 +644,7 @@ struct Resolver<'a> {
     matches: &'a Matches,
     resolution: Resolution,
     /// The node and action being planned, which own the edits made.
-    current: (NodeId, usize),
+    current: ActionId,
 }
 
 impl Resolver<'_> {
@@ -730,7 +730,7 @@ impl Resolver<'_> {
         let graph = self.graph;
         let node = &graph.nodes[id];
         for (index, action) in node.actions.iter().enumerate() {
-            self.current = (id, index);
+            self.current = ActionId::new(id, index);
             if action.is_shared() {
                 continue;
             }
@@ -1760,7 +1760,7 @@ pub fn resolve(
         source,
         matches,
         resolution: Resolution::default(),
-        current: (0, 0),
+        current: ActionId::new(0, 0),
     };
     let nodes: Vec<NodeId> = graph
         .file_nodes(file)

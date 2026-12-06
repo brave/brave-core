@@ -10,7 +10,7 @@
 use anyhow::{anyhow, Result};
 
 use crate::decl::{Action, Code, Kind, Pattern};
-use crate::graph::{Edit, Graph, Resolution};
+use crate::graph::{ActionId, Edit, Graph, Resolution};
 use crate::span::Span;
 
 /// A regex, compiled with the engine its pattern needs.
@@ -227,7 +227,7 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolut
                         text,
                         within: None,
                         creates: None,
-                        made_by: vec![(id, index)],
+                        made_by: vec![ActionId::new(id, index)],
                     });
                 }
             }
@@ -258,7 +258,7 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolut
                 text,
                 within: node.parent,
                 creates: None,
-                made_by: vec![(id, 0)],
+                made_by: vec![ActionId::new(id, 0)],
             });
         }
         resolution.bindings.insert(id, bindings);

@@ -17,7 +17,7 @@ use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{append_to_list, beside, body_insertion, collapse, element_removal, extended_condition, inner_indent, list_elements, parenthesised, removal, replacement, spaced};
 use crate::decl::{Action, Code, Kind};
 use crate::lines::line_indent;
-use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
 
@@ -533,7 +533,7 @@ impl Resolver<'_> {
             text,
             within: Some(id),
             creates: None,
-            made_by: vec![(id, index)],
+            made_by: vec![ActionId::new(id, index)],
         });
     }
 

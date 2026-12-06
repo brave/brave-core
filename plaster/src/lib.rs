@@ -40,6 +40,7 @@ pub mod patch;
 pub mod preprocessor;
 pub mod py;
 pub mod replay;
+pub mod resolver;
 pub mod sequence;
 pub mod shared;
 pub mod span;

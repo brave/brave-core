@@ -16,7 +16,7 @@ use crate::code::append_to_list;
 use crate::lines::{indent_lines, line_indent, line_start, next_line};
 use crate::conflict::Conflict;
 use crate::decl::{Action, Code, Guard, Kind};
-use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
 
@@ -112,7 +112,7 @@ impl Planner<'_> {
             text,
             within: None,
             creates: None,
-            made_by: vec![(id, index)],
+            made_by: vec![ActionId::new(id, index)],
         });
     }
 

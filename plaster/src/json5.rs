@@ -16,7 +16,7 @@ use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::decl::{Action, Kind};
 use crate::lines::{indent_lines, line_indent};
-use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
 
@@ -151,7 +151,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 text,
                 within: Some(id),
                 creates: None,
-                made_by: vec![(id, index)],
+                made_by: vec![ActionId::new(id, index)],
             };
             let text = &source[*bound];
             match action {

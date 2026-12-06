@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::decl::Code;
-use crate::graph::NodeId;
+use crate::graph::ActionId;
 use crate::sequence::Sequence;
 
 const ANY_INCLUDE: &str = r"^#[ \t]*(?:include|import)";
@@ -320,7 +320,7 @@ pub fn add(
     language: Language,
     source: &str,
     headers: &[String],
-    maker: (NodeId, usize),
+    maker: ActionId,
 ) -> Result<Added> {
     let mut added = Added::default();
     let rules = rules();
