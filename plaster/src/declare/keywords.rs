@@ -10,11 +10,61 @@ use starlark::eval::Evaluator;
 use starlark::values::dict::DictRef;
 use starlark::values::list_or_tuple::UnpackListOrTuple;
 use starlark::values::UnpackValue;
-use starlark::values::Value;
+use starlark::values::{Value, ValueLike};
 
 use crate::decl::{Action, Code, Expect, GnValue, Qualifier, Shared, Statement};
 
+use super::values::GuardValue;
 use super::{actions_of, amend, Node};
+
+/// The keyword arguments every scope shares, of those a scope takes: each
+/// left at its default where the scope does not take it.
+#[derive(Default)]
+pub(super) struct SharedKeywords<'a, 'v> {
+    /// `remove`: delete the scope.
+    pub(super) remove: bool,
+    /// `rename`: rename the declaration and its tokens.
+    pub(super) rename: Option<&'a str>,
+    /// `disable`: keep the scope's lines out of the build.
+    pub(super) disable: bool,
+    /// `wrap`: surround the scope with a guard.
+    pub(super) wrap: Option<Value<'v>>,
+    /// `before_return`: code before each `return` of the body.
+    pub(super) before_return: Option<&'a str>,
+}
+
+impl SharedKeywords<'_, '_> {
+    /// The actions the keywords ask for, for the scope `what`.
+    pub(super) fn actions(self, what: &str) -> Result<Vec<Action>> {
+        let mut actions = Vec::new();
+        if self.remove {
+            actions.push(Action::Shared(Shared::Delete));
+        }
+        if let Some(name) = self.rename {
+            if !name.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '$') || name.is_empty()
+            {
+                bail!("{what}: `rename` is a name, got `{name}`");
+            }
+            actions.push(Action::Shared(Shared::RenameTo(name.to_owned())));
+        }
+        if self.disable {
+            actions.push(Action::Shared(Shared::Disable));
+        }
+        if let Some(wrap) = self.wrap {
+            let guard = wrap.downcast_ref::<GuardValue>().ok_or_else(|| {
+                anyhow!("{what}: `wrap` takes preprocessor_if() or gn_if(), got `{wrap}`")
+            })?;
+            actions.push(Action::Shared(Shared::Guard(guard.0.clone())));
+        }
+        if let Some(code) = self.before_return {
+            actions.push(Action::Shared(Shared::BeforeReturn(Code::new(code))));
+        }
+        if self.remove && actions.len() > 1 {
+            bail!("{what}: a scope removed takes nothing else");
+        }
+        Ok(actions)
+    }
+}
 
 /// The call, adding its `add_argument` at `position` among its arguments,
 /// from 0, rather than after the last.

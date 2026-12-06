@@ -16,10 +16,11 @@ use starlark::values::Value;
 use crate::code::collapse;
 use crate::decl::{Action, Code, Elements, Kind, Qualifier, Statement};
 
-use super::keywords::{around, qualify, strings, with_actions, with_argument_position, with_nth};
+use super::keywords::{
+    around, qualify, strings, with_actions, with_argument_position, with_nth, SharedKeywords,
+};
 use super::scopes::{call_scope, condition_scope, statement_scope};
 use super::ts::element_actions;
-use super::values::shared_actions;
 use super::{actions_of, declare, Node};
 
 #[starlark_module]
@@ -157,7 +158,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         let mut actions = py_definition_actions("py.type", None, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::PyType, name, actions, &children.items)?;
-        let shared = shared_actions("py.type", remove, rename, false, None, None)?;
+        let shared = SharedKeywords { remove, rename, ..Default::default() }.actions("py.type")?;
         with_actions(eval, node, shared)
     }
 
@@ -235,7 +236,9 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         let mut actions = py_definition_actions("py.function", prepend, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::PyFunction, name, actions, &children.items)?;
-        let shared = shared_actions("py.function", remove, rename, disable, None, before_return)?;
+        let shared =
+            SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
+                .actions("py.function")?;
         with_actions(eval, node, shared)
     }
 
@@ -307,7 +310,9 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::PyMethod, name, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("py.method", remove, rename, disable, None, before_return)?;
+        let shared =
+            SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
+                .actions("py.method")?;
         with_actions(eval, node, shared)
     }
 
@@ -411,7 +416,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         let node = declare(eval, Kind::PyAssignment, &name, actions, &children.items)?;
         let node = qualify(eval, node, where_element.map(|e| Qualifier::Element(collapse(e))));
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("py.assignment", remove, None, false, None, None)?;
+        let shared = SharedKeywords { remove, ..Default::default() }.actions("py.assignment")?;
         with_actions(eval, node, shared)
     }
 
@@ -491,7 +496,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         let node = with_actions(eval, node, remove.into_iter().collect())?;
         let node = with_nth(eval, node, nth)?;
         let node = with_argument_position(eval, node, argument_position)?;
-        let shared = shared_actions("py.call", false, None, disable, None, None)?;
+        let shared = SharedKeywords { disable, ..Default::default() }.actions("py.call")?;
         with_actions(eval, node, shared)
     }
 
@@ -581,7 +586,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         }
         let node = declare(eval, Kind::PyDictKey, key, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("py.dict_key", remove, None, false, None, None)?;
+        let shared = SharedKeywords { remove, ..Default::default() }.actions("py.dict_key")?;
         with_actions(eval, node, shared)
     }
 
@@ -626,7 +631,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = declare(eval, Kind::PyEntry, name, Vec::new(), &children.items)?;
         let node = qualify(eval, node, key.map(|k| Qualifier::Key(k.to_owned())));
-        let shared = shared_actions("py.entry", remove, None, false, None, None)?;
+        let shared = SharedKeywords { remove, ..Default::default() }.actions("py.entry")?;
         with_actions(eval, node, shared)
     }
 
@@ -700,7 +705,8 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
             insert_after,
         )?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("py.condition", remove, None, disable, None, None)?;
+        let shared =
+            SharedKeywords { remove, disable, ..Default::default() }.actions("py.condition")?;
         with_actions(eval, node, shared)
     }
 
@@ -802,7 +808,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
             remove,
         )?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("py.statement", false, None, disable, None, None)?;
+        let shared = SharedKeywords { disable, ..Default::default() }.actions("py.statement")?;
         with_actions(eval, node, shared)
     }
 }

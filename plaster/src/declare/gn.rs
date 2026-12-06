@@ -17,8 +17,9 @@ use starlark::values::Value;
 
 use crate::decl::{Action, Kind, Qualifier};
 
-use super::keywords::{codes, expect_count, gn_value, list_values, qualify, strings, with_actions};
-use super::values::shared_actions;
+use super::keywords::{
+    codes, expect_count, gn_value, list_values, qualify, strings, with_actions, SharedKeywords,
+};
 use super::{declare, Node};
 
 #[starlark_module]
@@ -140,7 +141,7 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
         }
         let node = declare(eval, Kind::GnTarget, name, actions, &children.items)?;
         let node = qualify(eval, node, r#type.map(|t| Qualifier::TargetType(t.to_owned())));
-        let shared = shared_actions("gn.target", false, None, false, wrap, None)?;
+        let shared = SharedKeywords { wrap, ..Default::default() }.actions("gn.target")?;
         with_actions(eval, node, shared)
     }
 
@@ -204,7 +205,8 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let node = declare(eval, Kind::GnTemplate, name, vec![], &children.items)?;
-        let shared = shared_actions("gn.template", remove, None, false, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, wrap, ..Default::default() }.actions("gn.template")?;
         with_actions(eval, node, shared)
     }
 
@@ -294,7 +296,8 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
         }
         let condition = condition.split_whitespace().collect::<Vec<_>>().join(" ");
         let node = declare(eval, Kind::GnCondition, &condition, actions, &children.items)?;
-        let shared = shared_actions("gn.condition", remove, None, false, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, wrap, ..Default::default() }.actions("gn.condition")?;
         with_actions(eval, node, shared)
     }
 

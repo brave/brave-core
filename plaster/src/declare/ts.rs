@@ -17,9 +17,9 @@ use crate::decl::{Action, Elements, Kind, Statement};
 
 use super::keywords::{
     around, body_actions, codes, entries, strings, with_actions, with_argument_position, with_nth,
+    SharedKeywords,
 };
 use super::scopes::{call_scope, statement_scope};
-use super::values::shared_actions;
 use super::{actions_of, declare, Node};
 
 /// The members `add_members` adds, after the member `after` names.
@@ -208,7 +208,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let actions = ts_members_action("ts.type", add_members, after)?;
         let node = declare(eval, Kind::TsType, name, actions, &children.items)?;
-        let shared = shared_actions("ts.type", remove, rename, false, None, None)?;
+        let shared = SharedKeywords { remove, rename, ..Default::default() }.actions("ts.type")?;
         with_actions(eval, node, shared)
     }
 
@@ -257,7 +257,9 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = ts_members_action("ts.interface", add_members, after)?;
-        actions.extend(shared_actions("ts.interface", remove, rename, false, None, None)?);
+        actions.extend(
+            SharedKeywords { remove, rename, ..Default::default() }.actions("ts.interface")?,
+        );
         if actions.is_empty() {
             bail!("ts.interface: none of `add_members`, `remove` and `rename` given");
         }
@@ -356,7 +358,9 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::TsMethod, name, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("ts.method", remove, rename, disable, None, before_return)?;
+        let shared =
+            SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
+                .actions("ts.method")?;
         with_actions(eval, node, shared)
     }
 
@@ -452,7 +456,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
             true => Vec::new(),
             false => vec![Action::AddEntries { entries, last: None }],
         };
-        actions.extend(shared_actions("ts.enum", remove, rename, false, None, None)?);
+        actions.extend(SharedKeywords { remove, rename, ..Default::default() }.actions("ts.enum")?);
         if actions.is_empty() {
             bail!("ts.enum: none of `add_entries`, `remove` and `rename` given");
         }
@@ -519,7 +523,8 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         let actions =
             element_actions("ts.variable", append_element, remove_element, replace_element)?;
         let node = declare(eval, Kind::TsVariable, name, actions, &children.items)?;
-        let shared = shared_actions("ts.variable", remove, rename, false, None, None)?;
+        let shared =
+            SharedKeywords { remove, rename, ..Default::default() }.actions("ts.variable")?;
         with_actions(eval, node, shared)
     }
 
@@ -571,7 +576,9 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let actions = body_actions(prepend, append);
         let node = declare(eval, Kind::TsFunction, name, actions, &children.items)?;
-        let shared = shared_actions("ts.function", remove, rename, disable, None, before_return)?;
+        let shared =
+            SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
+                .actions("ts.function")?;
         with_actions(eval, node, shared)
     }
 
@@ -631,7 +638,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         }
         let node = declare(eval, Kind::TsObjectKey, key, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("ts.object_key", remove, None, false, None, None)?;
+        let shared = SharedKeywords { remove, ..Default::default() }.actions("ts.object_key")?;
         with_actions(eval, node, shared)
     }
 
@@ -732,7 +739,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         let node = with_actions(eval, node, remove.into_iter().collect())?;
         let node = with_nth(eval, node, nth)?;
         let node = with_argument_position(eval, node, argument_position)?;
-        let shared = shared_actions("ts.call", false, None, disable, None, None)?;
+        let shared = SharedKeywords { disable, ..Default::default() }.actions("ts.call")?;
         with_actions(eval, node, shared)
     }
 
@@ -792,7 +799,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
             remove,
         )?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("ts.statement", false, None, disable, None, None)?;
+        let shared = SharedKeywords { disable, ..Default::default() }.actions("ts.statement")?;
         with_actions(eval, node, shared)
     }
 }

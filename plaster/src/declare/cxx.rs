@@ -18,13 +18,13 @@ use starlark::values::Value;
 use crate::decl::{Action, Code, Elements, Expect, Kind, Qualifier};
 
 use super::keywords::{
-    around, codes, qualify, strings, with_actions, with_argument_position, with_nth, with_signature,
+    around, codes, qualify, strings, with_actions, with_argument_position, with_nth,
+    with_signature, SharedKeywords,
 };
 use super::scopes::{
     call_scope, case_scope, condition_scope, construction_scope, initialiser_scope,
     statement_scope, switch_scope,
 };
-use super::values::shared_actions;
 use super::{declare, Node};
 
 /// A class-like scope: `cxx.type`, `cxx.struct` or `cxx.union`.
@@ -197,7 +197,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         let header = header.split_whitespace().collect::<Vec<_>>().join(" ");
         let node = declare(eval, Kind::Loop, &header, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("cxx.loop", remove, None, disable, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, disable, wrap, ..Default::default() }.actions("cxx.loop")?;
         with_actions(eval, node, shared)
     }
 
@@ -419,7 +420,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         };
         let containing = containing.split_whitespace().collect::<Vec<_>>().join(" ");
         let node = declare(eval, Kind::StaticAssert, &containing, actions, &children.items)?;
-        let shared = shared_actions("cxx.static_assert", remove, None, false, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.static_assert")?;
         with_actions(eval, node, shared)
     }
 
@@ -467,7 +469,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let node = declare(eval, Kind::Namespace, name, Vec::new(), &children.items)?;
-        let shared = shared_actions("cxx.namespace", remove, None, false, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.namespace")?;
         with_actions(eval, node, shared)
     }
 
@@ -545,7 +548,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             remove,
         )?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("cxx.statement", false, None, disable, wrap, None)?;
+        let shared =
+            SharedKeywords { disable, wrap, ..Default::default() }.actions("cxx.statement")?;
         with_actions(eval, node, shared)
     }
 
@@ -612,7 +616,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             insert_after,
         )?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("cxx.condition", remove, None, disable, wrap, None)?;
+        let shared = SharedKeywords { remove, disable, wrap, ..Default::default() }
+            .actions("cxx.condition")?;
         with_actions(eval, node, shared)
     }
 
@@ -685,7 +690,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         )?;
         let node = with_nth(eval, node, nth)?;
         let node = with_argument_position(eval, node, argument_position)?;
-        let shared = shared_actions("cxx.call", false, None, disable, None, None)?;
+        let shared = SharedKeywords { disable, ..Default::default() }.actions("cxx.call")?;
         with_actions(eval, node, shared)
     }
 
@@ -787,7 +792,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = switch_scope(eval, Kind::Switch, "cxx.switch", expr, &children.items, add_case)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("cxx.switch", remove, None, disable, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, disable, wrap, ..Default::default() }.actions("cxx.switch")?;
         with_actions(eval, node, shared)
     }
 
@@ -980,7 +986,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::DropConst);
         }
         let node = declare(eval, Kind::Field, name, actions, &children.items)?;
-        let shared = shared_actions("cxx.field", remove, None, false, wrap, None)?;
+        let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.field")?;
         with_actions(eval, node, shared)
     }
 
@@ -1046,7 +1052,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             children,
             TypeEdits { rename, friend, friend_test, drop_final, change_base },
         )?;
-        let shared = shared_actions("cxx.type", remove, None, false, wrap, None)?;
+        let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.type")?;
         with_actions(eval, node, shared)
     }
 
@@ -1101,7 +1107,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             children,
             TypeEdits { rename, friend, friend_test, drop_final, change_base },
         )?;
-        let shared = shared_actions("cxx.struct", remove, None, false, wrap, None)?;
+        let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.struct")?;
         with_actions(eval, node, shared)
     }
 
@@ -1158,7 +1164,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             children,
             TypeEdits { rename, friend, friend_test, drop_final, change_base },
         )?;
-        let shared = shared_actions("cxx.union", remove, None, false, wrap, None)?;
+        let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.union")?;
         with_actions(eval, node, shared)
     }
 
@@ -1317,7 +1323,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         }
         let node = declare(eval, Kind::Function, name, actions, &children.items)?;
         let node = with_signature(eval, node, signature)?;
-        let shared = shared_actions("cxx.function", remove, rename, disable, wrap, before_return)?;
+        let shared = SharedKeywords { remove, rename, disable, wrap, before_return }
+            .actions("cxx.function")?;
         with_actions(eval, node, shared)
     }
 
@@ -1372,7 +1379,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             None => Vec::new(),
         };
         let node = declare(eval, Kind::Feature, name, actions, &[])?;
-        let shared = shared_actions("cxx.feature", remove, None, false, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.feature")?;
         with_actions(eval, node, shared)
     }
 
@@ -1488,7 +1496,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         }
         let node = declare(eval, Kind::Enum, name, vec![action], &[])?;
         let node = qualify(eval, node, containing.map(|e| Qualifier::Entry(e.to_owned())));
-        let shared = shared_actions("cxx.enum", remove, None, false, None, None)?;
+        let shared = SharedKeywords { remove, ..Default::default() }.actions("cxx.enum")?;
         with_actions(eval, node, shared)
     }
 
@@ -1556,7 +1564,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         }
         let node = declare(eval, Kind::Method, name, actions, &[])?;
         let node = with_signature(eval, node, signature)?;
-        let shared = shared_actions("cxx.method", remove, rename, disable, wrap, None)?;
+        let shared = SharedKeywords { remove, rename, disable, wrap, ..Default::default() }
+            .actions("cxx.method")?;
         with_actions(eval, node, shared)
     }
 
@@ -1597,7 +1606,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = declare(eval, Kind::Constructor, "", Vec::new(), &children.items)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("cxx.constructor", remove, None, false, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.constructor")?;
         with_actions(eval, node, shared)
     }
 
@@ -1641,7 +1651,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             vec![]
         };
         let node = declare(eval, Kind::Destructor, "", actions, &children.items)?;
-        let shared = shared_actions("cxx.destructor", remove, None, false, wrap, None)?;
+        let shared =
+            SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.destructor")?;
         with_actions(eval, node, shared)
     }
 

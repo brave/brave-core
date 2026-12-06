@@ -14,8 +14,7 @@ use starlark::values::Value;
 
 use crate::decl::{Action, Elements, Kind};
 
-use super::keywords::strings;
-use super::values::shared_actions;
+use super::keywords::{strings, SharedKeywords};
 use super::{declare, Node};
 
 #[starlark_module]
@@ -89,7 +88,7 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
             }
             actions.push(Action::SetRuntimeFeatureState(state.to_owned()));
         }
-        actions.extend(shared_actions("json5.entry", remove, None, false, None, None)?);
+        actions.extend(SharedKeywords { remove, ..Default::default() }.actions("json5.entry")?);
         if actions.is_empty() {
             bail!("json5.entry: none of `set`, `set_runtime_feature_state` and `remove` given");
         }

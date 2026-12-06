@@ -13,8 +13,7 @@ use starlark::values::Value;
 
 use crate::decl::{Action, Code, Kind, Qualifier, Statement};
 
-use super::keywords::{around, body_actions, qualify, with_nth};
-use super::values::shared_actions;
+use super::keywords::{around, body_actions, qualify, with_nth, SharedKeywords};
 use super::{declare, Node};
 
 #[starlark_module]
@@ -91,7 +90,7 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = replace {
             actions.push(Action::Statement(Statement::Replace(Code::new(code))));
         }
-        actions.extend(shared_actions("text.line", remove, None, false, None, None)?);
+        actions.extend(SharedKeywords { remove, ..Default::default() }.actions("text.line")?);
         let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
         let node = declare(eval, Kind::TextLine, &text, actions, &children.items)?;
         with_nth(eval, node, nth)
@@ -162,7 +161,7 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = body_actions(prepend, append);
-        actions.extend(shared_actions("text.region", remove, None, false, None, None)?);
+        actions.extend(SharedKeywords { remove, ..Default::default() }.actions("text.region")?);
         let node = declare(eval, Kind::TextRegion, start, actions, &children.items)?;
         let node = qualify(eval, node, Some(Qualifier::End(end.to_owned())));
         with_nth(eval, node, nth)

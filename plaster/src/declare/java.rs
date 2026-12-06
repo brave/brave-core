@@ -18,13 +18,12 @@ use crate::decl::{Action, Code, Kind, Qualifier, Statement};
 
 use super::keywords::{
     around, body_actions, entries, qualify, qualify_by_params, strings, with_actions,
-    with_argument_position, with_nth,
+    with_argument_position, with_nth, SharedKeywords,
 };
 use super::scopes::{
     call_scope, case_scope, condition_scope, construction_scope, initialiser_scope,
     statement_scope, switch_scope,
 };
-use super::values::shared_actions;
 use super::{declare, Node};
 
 pub(super) const MODIFIERS: &[&str] = &[
@@ -265,7 +264,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::Append(vec![Code::new(code)]));
         }
         let node = declare(eval, Kind::JavaType, name, actions, &children.items)?;
-        let shared = shared_actions("java.type", remove, rename, false, None, None)?;
+        let shared =
+            SharedKeywords { remove, rename, ..Default::default() }.actions("java.type")?;
         with_actions(eval, node, shared)
     }
 
@@ -404,7 +404,9 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::JavaMethod, name, actions, &children.items)?;
         let node = qualify_by_params(eval, node, params)?;
-        let shared = shared_actions("java.method", remove, rename, disable, None, before_return)?;
+        let shared =
+            SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
+                .actions("java.method")?;
         with_actions(eval, node, shared)
     }
 
@@ -476,8 +478,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         actions.extend(body_actions(prepend, append));
         let node = declare(eval, Kind::JavaConstructor, "", actions, &children.items)?;
         let node = qualify_by_params(eval, node, params)?;
-        let shared =
-            shared_actions("java.constructor", remove, None, disable, None, before_return)?;
+        let shared = SharedKeywords { remove, disable, before_return, ..Default::default() }
+            .actions("java.constructor")?;
         with_actions(eval, node, shared)
     }
 
@@ -547,7 +549,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         }
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::JavaField, name, actions, &children.items)?;
-        let shared = shared_actions("java.field", remove, rename, false, None, None)?;
+        let shared =
+            SharedKeywords { remove, rename, ..Default::default() }.actions("java.field")?;
         with_actions(eval, node, shared)
     }
 
@@ -630,7 +633,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         )?;
         let node = with_nth(eval, node, nth)?;
         let node = with_argument_position(eval, node, argument_position)?;
-        let shared = shared_actions("java.call", false, None, disable, None, None)?;
+        let shared = SharedKeywords { disable, ..Default::default() }.actions("java.call")?;
         with_actions(eval, node, shared)
     }
 
@@ -698,7 +701,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             remove,
         )?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("java.statement", false, None, disable, None, None)?;
+        let shared = SharedKeywords { disable, ..Default::default() }.actions("java.statement")?;
         with_actions(eval, node, shared)
     }
 
@@ -775,7 +778,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             insert_after,
         )?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("java.condition", remove, None, disable, None, None)?;
+        let shared =
+            SharedKeywords { remove, disable, ..Default::default() }.actions("java.condition")?;
         with_actions(eval, node, shared)
     }
 
@@ -892,7 +896,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         let node =
             switch_scope(eval, Kind::JavaSwitch, "java.switch", expr, &children.items, add_case)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("java.switch", remove, None, disable, None, None)?;
+        let shared =
+            SharedKeywords { remove, disable, ..Default::default() }.actions("java.switch")?;
         with_actions(eval, node, shared)
     }
 
@@ -958,7 +963,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             prepend,
             false,
         )?;
-        let shared = shared_actions("java.case", remove, None, false, None, None)?;
+        let shared = SharedKeywords { remove, ..Default::default() }.actions("java.case")?;
         with_actions(eval, node, shared)
     }
 
@@ -1066,7 +1071,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::Append(vec![Code::new(code)]));
         }
         let node = declare(eval, Kind::JavaStaticBlock, "", actions, &children.items)?;
-        let shared = shared_actions("java.static_block", remove, None, false, None, None)?;
+        let shared =
+            SharedKeywords { remove, ..Default::default() }.actions("java.static_block")?;
         with_actions(eval, node, shared)
     }
 
@@ -1131,7 +1137,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::AddEntries { entries: added, last: None });
         }
         let node = declare(eval, Kind::JavaEnum, name, actions, &children.items)?;
-        let shared = shared_actions("java.enum", remove, rename, false, None, None)?;
+        let shared =
+            SharedKeywords { remove, rename, ..Default::default() }.actions("java.enum")?;
         with_actions(eval, node, shared)
     }
 
@@ -1199,7 +1206,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::AddEntries { entries: added, last: None });
         }
         let node = declare(eval, Kind::JavaIntDef, name, actions, &children.items)?;
-        let shared = shared_actions("java.intdef", remove, rename, false, None, None)?;
+        let shared =
+            SharedKeywords { remove, rename, ..Default::default() }.actions("java.intdef")?;
         with_actions(eval, node, shared)
     }
 
