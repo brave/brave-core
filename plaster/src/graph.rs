@@ -615,12 +615,8 @@ impl Graph {
             }
             let created = resolution.edits.iter().any(|e| e.creates == Some(id));
             let count = bound(id).len();
-            let expected = match node.expect {
-                Expect::Exactly(n) => count == n as usize,
-                Expect::AtLeastOne => count > 0,
-            };
             let problem = match count {
-                _ if expected => None,
+                _ if node.expect.admits(count) => None,
                 0 if node.presence == Presence::Optional => None,
                 0 if node.presence == Presence::Creatable && created => None,
                 0 if node.presence == Presence::Creatable => {

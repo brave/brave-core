@@ -202,25 +202,47 @@ fn before_closing_line(text: &str, block: &Match) -> usize {
     text[..close].rfind('\n').unwrap_or(close)
 }
 
-/// Values added to one list by one scope, placed together, in order, or
-/// code appended to the body.
+/// Where values for a list go in a target.
+#[derive(Clone, PartialEq)]
+enum Placement {
+    /// After the list's assignment, or in a new one opening the body.
+    Assignment,
+    /// At the end of the body, for a list defined elsewhere, e.g. by
+    /// `set_defaults`.
+    End,
+    /// In the target's `if (condition)` block, or a new one after the list's
+    /// assignment.
+    Condition(String),
+}
+
+/// What a step adds to a target.
+enum Addition {
+    /// Values for one list, placed together, in order.
+    Values {
+        /// The list.
+        list: String,
+        /// Its values, as GN writes them.
+        values: Vec<String>,
+        /// Where they go.
+        placement: Placement,
+    },
+    /// Code at the end of the body, for `append`.
+    Code(Code),
+}
+
+/// What one scope's actions add to its target, placed at once.
 struct Step {
     owner: NodeId,
     actions: Vec<usize>,
-    condition: Option<String>,
-    extend: bool,
-    list: String,
-    values: Vec<String>,
-    /// Code appended at the end of the body, for `append`.
-    code: Option<Code>,
+    addition: Addition,
+}
+
+/// `list += value` for each value, a line each at `indent`.
+fn appends(list: &str, values: &[String], indent: &str) -> String {
+    values.iter().map(|value| format!("\n{indent}{list} += {value}")).collect()
 }
 
 impl Step {
-    /// `list += value` for each value, a line each at `indent`.
-    fn appends(&self, indent: &str) -> String {
-        self.values.iter().map(|value| format!("\n{indent}{} += {value}", self.list)).collect()
-    }
-
     /// Records `text` at `at` as made by every action of the step.
     fn insert(&self, sequence: &mut Sequence, at: usize, text: &str) {
         sequence.insert(at, text, ActionId::new(self.owner, self.actions[0]));
@@ -239,73 +261,77 @@ fn place(
     step: &Step,
     sequence: &mut Sequence,
 ) -> Result<Option<Conflict>> {
-    let list = step.list.as_str();
-    let mut rules = vec![("body", body_rule(scope))];
-    // Code needs only the body; values need the list's assignment too.
-    if step.code.is_none() {
-        rules.push(("assignment", assignment_rule(scope, list)));
-        if let Some(condition) = &step.condition {
-            rules.push(("condition", condition_rule(scope, &exact(condition))));
-        } else {
-            rules.push(("conditions", condition_rule(scope, ".")));
+    let (list, values, placement) = match &step.addition {
+        Addition::Code(code) => {
+            let found = scan(ast_grep, &[("body", body_rule(scope))], working)?;
+            // The graph reports a target that is not declared exactly once.
+            if let Some([body]) = found.get("body").map(Vec::as_slice) {
+                let indent = format!("{}  ", line_indent(working, body.range.end - 1));
+                let text = format!("\n{}", code.indented(&indent));
+                step.insert(sequence, before_closing_line(working, body), &text);
+            }
+            return Ok(None);
+        }
+        Addition::Values { list, values, placement } => (list.as_str(), values, placement),
+    };
+    let mut rules = vec![("body", body_rule(scope)), ("assignment", assignment_rule(scope, list))];
+    match placement {
+        Placement::Condition(condition) => {
+            rules.push(("condition", condition_rule(scope, &exact(condition))))
+        }
+        Placement::Assignment | Placement::End => {
+            rules.push(("conditions", condition_rule(scope, ".")))
         }
     }
     let found = scan(ast_grep, &rules, working)?;
     let none = Vec::new();
     let get = |id: &str| found.get(id).unwrap_or(&none);
     let [body] = get("body").as_slice() else {
-        // The graph reports a target that is not declared exactly once.
         return Ok(None);
     };
     let assignment = get("assignment").first();
-
-    if let Some(condition) = &step.condition {
-        if let Some(block) = get("condition").first() {
-            let indent = line_indent(working, block.range.end - 1);
-            let at = before_closing_line(working, block);
-            step.insert(sequence, at, &step.appends(&format!("{indent}  ")));
-            return Ok(None);
+    match placement {
+        Placement::Condition(condition) => {
+            if let Some(block) = get("condition").first() {
+                let indent = line_indent(working, block.range.end - 1);
+                let at = before_closing_line(working, block);
+                step.insert(sequence, at, &appends(list, values, &format!("{indent}  ")));
+                return Ok(None);
+            }
+            let Some(assignment) = assignment else {
+                let (condition, list) = (condition.clone(), list.to_owned());
+                return Ok(Some(Conflict::NoConditionOrAssignment { condition, list }));
+            };
+            let indent = line_indent(working, assignment.range.start);
+            let inner = appends(list, values, &format!("{indent}  "));
+            let text = format!("\n{indent}if ({condition}) {{{inner}\n{indent}}}");
+            step.insert(sequence, assignment.range.end, &text);
         }
-        let Some(assignment) = assignment else {
-            let (condition, list) = (condition.clone(), list.to_owned());
-            return Ok(Some(Conflict::NoConditionOrAssignment { condition, list }));
-        };
-        let indent = line_indent(working, assignment.range.start);
-        let text = format!(
-            "\n{indent}if ({condition}) {{{}\n{indent}}}",
-            step.appends(&format!("{indent}  "))
-        );
-        step.insert(sequence, assignment.range.end, &text);
-        return Ok(None);
+        Placement::End => {
+            let indent = line_indent(working, body.range.end - 1);
+            let text = appends(list, values, &format!("{indent}  "));
+            step.insert(sequence, before_closing_line(working, body), &text);
+        }
+        Placement::Assignment => {
+            if let Some(assignment) = assignment {
+                let indent = line_indent(working, assignment.range.start);
+                step.insert(sequence, assignment.range.end, &appends(list, values, indent));
+                return Ok(None);
+            }
+            // Creating the list where only a conditional assigns it would
+            // apply the values in every configuration.
+            let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(list)))?;
+            if get("conditions").iter().any(|b| assigns.is_match(&working[b.range])) {
+                return Ok(Some(Conflict::AssignedInConditional(list.to_owned())));
+            }
+            let indent = format!("{}  ", line_indent(working, body.range.end - 1));
+            let (first, rest) = values.split_first().expect("a step has values");
+            let rest: String =
+                rest.iter().map(|value| format!("\n{indent}{list} += {value}")).collect();
+            let text = format!("\n{indent}{list} = {first}{rest}");
+            step.insert(sequence, body.range.start + 1, &text);
+        }
     }
-    if let Some(code) = &step.code {
-        let indent = format!("{}  ", line_indent(working, body.range.end - 1));
-        let text = format!("\n{}", code.indented(&indent));
-        step.insert(sequence, before_closing_line(working, body), &text);
-        return Ok(None);
-    }
-    if step.extend {
-        let indent = line_indent(working, body.range.end - 1);
-        let text = step.appends(&format!("{indent}  "));
-        step.insert(sequence, before_closing_line(working, body), &text);
-        return Ok(None);
-    }
-    if let Some(assignment) = assignment {
-        let indent = line_indent(working, assignment.range.start);
-        step.insert(sequence, assignment.range.end, &step.appends(indent));
-        return Ok(None);
-    }
-    // Creating the list where only a conditional assigns it would apply the
-    // values in every configuration.
-    let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(list)))?;
-    if get("conditions").iter().any(|b| assigns.is_match(&working[b.range])) {
-        return Ok(Some(Conflict::AssignedInConditional(list.to_owned())));
-    }
-    let indent = format!("{}  ", line_indent(working, body.range.end - 1));
-    let (first, rest) = step.values.split_first().expect("a step has values");
-    let rest: String = rest.iter().map(|value| format!("\n{indent}{list} += {value}")).collect();
-    let text = format!("\n{indent}{list} = {first}{rest}");
-    step.insert(sequence, body.range.start + 1, &text);
     Ok(None)
 }
 
@@ -697,41 +723,34 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 // The target's own values, then each condition's: a step per
                 // list, so a list's values stay together and in order.
                 let mut steps: Vec<Step> = Vec::new();
-                let mut add = |owner: NodeId,
-                               index: usize,
-                               condition: Option<String>,
-                               extend: bool,
-                               list: &str,
-                               value: &str| {
-                    if let Some(step) = steps.iter_mut().find(|s| {
-                        s.code.is_none()
-                            && s.owner == owner
-                            && s.condition == condition
-                            && s.extend == extend
-                            && s.list == list
-                    }) {
-                        step.actions.push(index);
-                        step.values.push(value.to_owned());
-                        return;
-                    }
-                    steps.push(Step {
-                        owner,
-                        actions: vec![index],
-                        condition,
-                        extend,
-                        list: list.to_owned(),
-                        values: vec![value.to_owned()],
-                        code: None,
-                    });
-                };
+                let mut add =
+                    |owner: NodeId, index: usize, placement: Placement, list: &str, value: &str| {
+                        for step in steps.iter_mut().filter(|s| s.owner == owner) {
+                            if let Addition::Values { list: l, values, placement: p } =
+                                &mut step.addition
+                                && *l == list
+                                && *p == placement
+                            {
+                                step.actions.push(index);
+                                values.push(value.to_owned());
+                                return;
+                            }
+                        }
+                        let addition = Addition::Values {
+                            list: list.to_owned(),
+                            values: vec![value.to_owned()],
+                            placement,
+                        };
+                        steps.push(Step { owner, actions: vec![index], addition });
+                    };
                 let mut code_steps = Vec::new();
                 for (index, action) in node.actions.iter().enumerate() {
                     match action {
                         Action::AddToList { list, value } => {
-                            add(id, index, None, false, list, value)
+                            add(id, index, Placement::Assignment, list, value)
                         }
                         Action::ExtendList { list, value } => {
-                            add(id, index, None, true, list, value)
+                            add(id, index, Placement::End, list, value)
                         }
                         Action::AppendCode(code) => code_steps.push((index, code.clone())),
                         // On pristine upstream, after the steps below.
@@ -752,7 +771,8 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     for (index, action) in child_node.actions.iter().enumerate() {
                         // Its condition's own edits are planned with it.
                         if let Action::AddToList { list, value } = action {
-                            add(child, index, Some(child_node.name.clone()), false, list, value);
+                            let placement = Placement::Condition(child_node.name.clone());
+                            add(child, index, placement, list, value);
                         }
                     }
                 }
@@ -761,11 +781,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     steps.push(Step {
                         owner: id,
                         actions: vec![index],
-                        condition: None,
-                        extend: true,
-                        list: String::new(),
-                        values: Vec::new(),
-                        code: Some(code),
+                        addition: Addition::Code(code),
                     });
                 }
                 for step in &steps {

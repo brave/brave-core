@@ -468,6 +468,16 @@ pub enum Expect {
     AtLeastOne,
 }
 
+impl Expect {
+    /// Whether matching `count` times is as many as expected.
+    pub fn admits(self, count: usize) -> bool {
+        match self {
+            Expect::Exactly(n) => count == n as usize,
+            Expect::AtLeastOne => count > 0,
+        }
+    }
+}
+
 /// An action every language shares, planned from its scope's binding once
 /// each language has bound its scopes.
 #[derive(Clone, Debug, PartialEq, Allocative)]

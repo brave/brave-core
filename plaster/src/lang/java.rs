@@ -20,6 +20,7 @@ use crate::code::{
 use crate::conflict::Conflict;
 use crate::decl::{Action, Code, Kind, Qualifier, Statement};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
+use crate::lang::cases::{self, CaseStyle};
 use crate::language::Language;
 use crate::lines::{line_indent, line_start};
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
@@ -1004,32 +1005,30 @@ impl<'a> Java<'a> {
             self.r.conflict(act.node, Conflict::NoCases);
             return Ok(());
         };
-        let arrow = Regex::new(r"^(?:case\b[^:]*?|default)\s*->")
-            .expect("valid")
-            .is_match(&self.r.source[first.range]);
+        let style = CaseStyle::of(&self.r.source[first.range]);
         let label_indent = line_indent(self.r.source, first.range.start).to_owned();
         let labels: Vec<Vec<String>> =
-            groups.iter().map(|g| crate::lang::cases::labels_of(&self.r.source[g.range])).collect();
+            groups.iter().map(|g| cases::labels_of(&self.r.source[g.range])).collect();
         let mut text = Vec::new();
         for block in blocks {
-            let cases = match crate::lang::cases::parse(self.ast_grep, LANGUAGE, block.as_str())? {
-                Ok(cases) => cases,
+            let parsed = match cases::parse(self.ast_grep, LANGUAGE, block.as_str())? {
+                Ok(parsed) => parsed,
                 Err(problem) => {
                     self.r.conflict(act.node, problem);
                     return Ok(());
                 }
             };
-            if cases.arrow != arrow {
-                self.r.conflict(act.node, Conflict::CaseStyle { arrow });
+            if parsed.style != style {
+                self.r.conflict(act.node, Conflict::CaseStyle(style));
                 return Ok(());
             }
             if let Some(present) =
-                cases.labels.iter().find(|l| labels.iter().flatten().any(|e| e == *l))
+                parsed.labels.iter().find(|l| labels.iter().flatten().any(|e| e == *l))
             {
                 self.r.conflict(act.node, Conflict::AlreadyHasCase(present.clone()));
                 return Ok(());
             }
-            if cases.falls_through {
+            if parsed.falls_through {
                 self.r.conflict(act.node, Conflict::LabelsWithoutStatements);
                 return Ok(());
             }

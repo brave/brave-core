@@ -10,6 +10,8 @@
 
 use std::fmt;
 
+use crate::lang::cases::CaseStyle;
+
 /// What keeps an action from applying, as found in upstream.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Conflict {
@@ -92,11 +94,8 @@ pub enum Conflict {
     CodeOutsideCases,
     /// The switch already has a case of the label.
     AlreadyHasCase(String),
-    /// The Java switch writes its cases in the other style.
-    CaseStyle {
-        /// Whether the switch's cases are arrow cases, `case X ->`.
-        arrow: bool,
-    },
+    /// The Java switch writes its cases in another style: this one.
+    CaseStyle(CaseStyle),
     /// An `add_case` block ends in labels that fall through to nothing.
     LabelsWithoutStatements,
     /// The case is an arrow case, with no statements to prepend to.
@@ -242,8 +241,7 @@ impl fmt::Display for Conflict {
             Conflict::NoCases => write!(f, "has no cases to add to"),
             Conflict::CodeOutsideCases => write!(f, "`add_case` holds code outside cases"),
             Conflict::AlreadyHasCase(label) => write!(f, "already has a case `{label}`"),
-            Conflict::CaseStyle { arrow } => {
-                let style = if *arrow { "`case X ->`" } else { "`case X:`" };
+            Conflict::CaseStyle(style) => {
                 write!(f, "is written with {style} cases, as `add_case` must be")
             }
             Conflict::LabelsWithoutStatements => {

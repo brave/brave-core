@@ -9,17 +9,48 @@
 use anyhow::Result;
 use serde_json::json;
 
+use std::fmt;
+
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::collapse;
 use crate::conflict::Conflict;
 use crate::language::Language;
 
+/// How a switch writes its cases.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CaseStyle {
+    /// `case X:`, whose statements fall into the next case's.
+    Colon,
+    /// `case X ->`, as Java may write them, each case on its own.
+    Arrow,
+}
+
+impl CaseStyle {
+    /// The style `case`, a case's text, is written in.
+    pub fn of(case: &str) -> CaseStyle {
+        let labelled = !labels_of(case).is_empty();
+        match case.split_once("->") {
+            Some((head, _)) if labelled && !head.contains(':') => CaseStyle::Arrow,
+            _ => CaseStyle::Colon,
+        }
+    }
+}
+
+impl fmt::Display for CaseStyle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            CaseStyle::Colon => f.write_str("`case X:`"),
+            CaseStyle::Arrow => f.write_str("`case X ->`"),
+        }
+    }
+}
+
 /// The cases a block holds, in order.
 pub struct Cases {
     /// Every label, `default` for a default case, whitespace collapsed.
     pub labels: Vec<String>,
-    /// Whether they are written `case X ->`.
-    pub arrow: bool,
+    /// How they are written.
+    pub style: CaseStyle,
     /// Whether the last case has no statements, so falls into the next.
     pub falls_through: bool,
 }
@@ -100,15 +131,15 @@ pub fn parse(
         return Ok(Err(Conflict::CodeOutsideCases));
     }
     let texts: Vec<&str> = groups.iter().map(|g| &source[g.range]).collect();
-    let arrow = texts.iter().any(|t| {
-        let labels = labels_of(t);
-        !labels.is_empty() && t.split_once("->").is_some_and(|(head, _)| !head.contains(':'))
-    });
+    let style = match texts.iter().any(|t| CaseStyle::of(t) == CaseStyle::Arrow) {
+        true => CaseStyle::Arrow,
+        false => CaseStyle::Colon,
+    };
     let last = texts.last().expect("not empty");
-    let falls_through = !arrow && statements_after_labels(last).is_empty();
+    let falls_through = style == CaseStyle::Colon && statements_after_labels(last).is_empty();
     Ok(Ok(Cases {
         labels: texts.iter().flat_map(|t| labels_of(t)).collect(),
-        arrow,
+        style,
         falls_through,
     }))
 }
