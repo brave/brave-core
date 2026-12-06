@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("ToolbarPhone",
+java.type(
+    "ToolbarPhone",
     # Let Brave update the NTP toolbar background color.
     #
     # The coordinator is in the same Java package, so package-private mutable access is sufficient.
@@ -34,18 +35,22 @@ java.type("ToolbarPhone",
     # Skip location bar layout when the Brave location bar is unavailable.
     #
     # Check the Brave location bar at the start of the expansion-layout update.
-    java.method("updateLocationBarLayoutForExpansionAnimation",
+    java.method(
+        "updateLocationBarLayoutForExpansionAnimation",
         return_if = "!BraveToolbarLayout.class.cast(this).isLocationBarValid(mLocationBar)",
     ),
-    java.method("drawWithoutBackground",
+    java.method(
+        "drawWithoutBackground",
         # Draw Brave's toolbar animation overlay with the Chromium toolbar buttons.
         #
         # Place the overlay before the tab-switcher button in the toolbar's custom draw pass.
-        re.match(re.pattern(r"(\n[ \t]*\n)([ \t]*// Draw the tab stack button and associated text if necessary\.)"),
+        re.match(
+            re.pattern(r"(\n[ \t]*\n)([ \t]*// Draw the tab stack button and associated text if necessary\.)"),
             replace = "${1}        BraveToolbarLayout.class.cast(this).drawAnimationOverlay(mToolbarButtonsContainer, canvas);\n${2}",
         ),
     ),
-    java.method("onHomeButtonIsEnabledUpdate",
+    java.method(
+        "onHomeButtonIsEnabledUpdate",
         # Keep the home button disabled in the Brave phone toolbar.
         #
         # Override Chromium's home-button state before updating button visibility.
@@ -54,7 +59,8 @@ java.type("ToolbarPhone",
     # Skip legacy focus animations when the Brave location bar is unavailable.
     #
     # Check the Brave location bar at the start of the legacy focus-animation setup.
-    java.method("createAndRunFocusAnimatorLegacy",
+    java.method(
+        "createAndRunFocusAnimatorLegacy",
         return_if = "!BraveToolbarLayout.class.cast(this).isLocationBarValid(mLocationBar)",
     ),
     # Require omnibox focus for the DSE icon focus-animation offset.

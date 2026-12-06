@@ -1,4 +1,5 @@
-cxx.function("Foo::Bar",
+cxx.function(
+    "Foo::Bar",
     # Python accepts a literal `{` and an escaped space.
     re.match(re.pattern(r"(void\ Foo::Bar\(int a\) \{\n)"), replace = "${1}  Brave(a);\n"),
 )

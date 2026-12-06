@@ -1,5 +1,6 @@
 # Exercises java.type("Foo").
-java.type("Foo",
+java.type(
+    "Foo",
     # Exercises java.field("mValue").
     java.field("mValue", add_annotation = "VisibleForTesting"),
     # Exercises java.method("getName").

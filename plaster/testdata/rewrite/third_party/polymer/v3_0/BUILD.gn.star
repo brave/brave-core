@@ -9,7 +9,8 @@
 gn.condition("is_chromeos", set_condition = "!is_android", expect = 3)
 
 # Let the Brave WebUI targets use Polymer.
-gn.target("library",
+gn.target(
+    "library",
     add = {"visibility": "brave_polymer_library_visibility"},
 )
 

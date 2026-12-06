@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("ChromeAuthenticatorFactory",
+java.type(
+    "ChromeAuthenticatorFactory",
     java.constructor(
         # Use Brave's autofill availability so the passkey mode matches native
         # platform autofill ("Autofill using another service" with Google as the
@@ -11,7 +12,8 @@ java.type("ChromeAuthenticatorFactory",
         # TouchToFill sheet without a password manager driver and crash.
         #
         # The bytecode redirect of this method doesn't apply to method references.
-        re.match(re.literal("AutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability"),
+        re.match(
+            re.literal("AutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability"),
             replace = "org.chromium.chrome.browser.autofill.BraveAutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability",
         ),
     ),

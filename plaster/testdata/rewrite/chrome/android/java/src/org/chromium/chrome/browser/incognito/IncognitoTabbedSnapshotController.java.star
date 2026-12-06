@@ -12,6 +12,7 @@
 # controller considers. Same package as the call site, so no import is
 # needed.
 java.construction("IncognitoTabbedSnapshotController", replace = "BraveIncognitoTabbedSnapshotController")
+
 # Mark the class abstract so it can no longer be constructed directly.
 #
 # Part of Brave's Browser Lock feature: this file's own factory method is

@@ -3,9 +3,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("ChromeFeatureList",
-    java.field("sAndroidTipsNotifications",
-        java.call("newMutableFlagWithSafeDefault",
+java.type(
+    "ChromeFeatureList",
+    java.field(
+        "sAndroidTipsNotifications",
+        java.call(
+            "newMutableFlagWithSafeDefault",
             # Ship the AndroidTipsNotifications safe default disabled.
             #
             # Matches the C++ default Brave sets for kAndroidTipsNotifications, so the

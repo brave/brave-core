@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-ts.function("getSyncAllPrefs",
+ts.function(
+    "getSyncAllPrefs",
     # Add the AI Chat flags to the getSyncAllPrefs() test fixture.
     #
     # Brave extends SyncPrefs with AI Chat fields, so this fixture must populate

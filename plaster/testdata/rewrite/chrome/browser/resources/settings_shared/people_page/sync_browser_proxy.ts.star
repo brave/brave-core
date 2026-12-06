@@ -7,7 +7,8 @@
 #
 # Brave adds an AI Chat sync data type, so its managed/registered/synced
 # flags must be part of SyncPrefs alongside the other data types.
-ts.interface("SyncPrefs",
+ts.interface(
+    "SyncPrefs",
     add_members = [
         "aiChatManaged: boolean;",
         "aiChatRegistered: boolean;",

@@ -6,12 +6,14 @@
 # Add the Brave permissions sources.
 # Add the Brave permissions deps.
 # Add the Brave permissions public deps.
-gn.target("permissions",
+gn.target(
+    "permissions",
     add = {"sources": "brave_components_permissions_sources", "deps": "brave_components_permissions_deps", "public_deps": "brave_components_permissions_public_deps"},
 )
 
 # Build the common permissions code as a component.
-gn.target("permissions_common",
+gn.target(
+    "permissions_common",
     type = "source_set",
     retype = "component",
 )

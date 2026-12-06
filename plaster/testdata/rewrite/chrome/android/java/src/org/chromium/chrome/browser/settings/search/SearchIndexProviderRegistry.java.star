@@ -19,7 +19,8 @@ java.imports(
     ],
 )
 
-java.type("SearchIndexProviderRegistry",
+java.type(
+    "SearchIndexProviderRegistry",
     # Use BraveMainPreferencesBase search index provider instead of MainSettings
     #
     # Remove AppearanceSettingsFragment provider (Brave uses AppearancePreferences instead)
@@ -29,7 +30,8 @@ java.type("SearchIndexProviderRegistry",
     # Remove PrivacySettings provider (Brave uses BravePrivacySettings instead)
     #
     # Append Brave settings search index providers at the end of ALL_PROVIDERS (using FQN to avoid adding imports)
-    java.initialiser("ALL_PROVIDERS",
+    java.initialiser(
+        "ALL_PROVIDERS",
         replace_element = {
             "MainSettings.SEARCH_INDEX_DATA_PROVIDER": "org.chromium.chrome.browser.settings.BraveMainPreferencesBase.SEARCH_INDEX_DATA_PROVIDER",
         },

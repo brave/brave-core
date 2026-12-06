@@ -9,8 +9,10 @@
 # an upstream import churn cannot break this.
 re.match(re.pattern(r"^(package org\.chromium\.chrome\.browser\.tab_ui\.undo_tab_close_snackbar;)$", multiline = True), replace = "${1}\n\nimport org.chromium.base.BravePreferenceKeys;\nimport org.chromium.chrome.browser.preferences.ChromeSharedPreferences;")
 
-java.type("UndoBarController",
-    java.method("showUndoBar",
+java.type(
+    "UndoBarController",
+    java.method(
+        "showUndoBar",
         # Honour Brave's "show undo when tabs closed" preference.
         #
         # With the preference off there is no snackbar left to dismiss, so the
@@ -20,7 +22,8 @@ java.type("UndoBarController",
         #
         # Anchored after the empty-entry early return that opens the method, so an
         # empty entry still returns before any commit.
-        java.condition("entry.mRemainingTabIds.isEmpty() && entry.mSnapshot.savedTabGroupSyncIds.isEmpty()",
+        java.condition(
+            "entry.mRemainingTabIds.isEmpty() && entry.mSnapshot.savedTabGroupSyncIds.isEmpty()",
             insert_after = """if (!ChromeSharedPreferences.getInstance()
         .readBoolean(BravePreferenceKeys.SHOW_UNDO_WHEN_TABS_CLOSED, true)) {
     for (@TabId int tabId : entry.mRemainingTabIds) {

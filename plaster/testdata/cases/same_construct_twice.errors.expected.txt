@@ -1,1 +1,1 @@
-same_construct_twice.h.star:4:1: cxx.struct("Foo") and cxx.type("Foo") at same_construct_twice.h.star:2:1 are the same construct
+same_construct_twice.h.star:5:1: cxx.struct("Foo") and cxx.type("Foo") at same_construct_twice.h.star:2:1 are the same construct

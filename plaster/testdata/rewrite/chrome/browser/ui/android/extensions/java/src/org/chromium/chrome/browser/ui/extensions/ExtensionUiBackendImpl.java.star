@@ -3,8 +3,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("ExtensionUiBackendImpl",
-    java.method("isEnabled",
+java.type(
+    "ExtensionUiBackendImpl",
+    java.method(
+        "isEnabled",
         # Show the extensions UI only on tablets with BraveAndroidExtensions on.
         #
         # The phone UI isn't supported yet.

@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("FullscreenVideoPictureInPictureController",
+java.type(
+    "FullscreenVideoPictureInPictureController",
     # Preserve background playback when screen lock stops the PiP activity.
     #
     # Chromium 153 added media suspension in onStop, treating an activity stop
@@ -25,7 +26,8 @@ java.type("FullscreenVideoPictureInPictureController",
         .maybeHandleResumeAfterScreenLock(mActivity)) {
     return;
 }"""),
-    java.method("attemptPictureInPicture",
+    java.method(
+        "attemptPictureInPicture",
         # Delegate YouTube PiP entry to Brave.
         #
         # Inserts a guarded early return just before the inline

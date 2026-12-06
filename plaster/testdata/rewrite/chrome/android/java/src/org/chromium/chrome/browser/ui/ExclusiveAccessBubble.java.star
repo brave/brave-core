@@ -7,7 +7,8 @@
 #
 # It replaces the bottom snackbar, which covers subtitles and video
 # controls and can outlive its timeout behind other snackbars.
-java.type("ExclusiveAccessBubble",
+java.type(
+    "ExclusiveAccessBubble",
     # Create the Brave notice with the bubble.
     java.constructor(prepend = "mBraveNotice = new BraveExclusiveAccessNotice(parentContext);"),
     # Show the Brave notice instead of the snackbar.

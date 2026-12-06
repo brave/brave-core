@@ -174,7 +174,7 @@ names a short symbol with more than one export is reported as ambiguous,
 listing the candidates, rather than resolved to the first.
 
 Imports arise from actions that reference a symbol structurally:
-`add_case("UserSelectableType::kAIChat")`, `mirror(...)`,
+the labels of an `add_case` snippet (`case UserSelectableType::kAIChat:`), `mirror(...)`,
 `friend = "class TestLauncher"`, a `.cc` definition scope named
 `TestLauncher_ChromiumImpl::OnTestFinished`. Finalising the graph checks that
 every import resolves to exactly one export, either in another plaster or (in
@@ -702,6 +702,7 @@ call rather than its text.
 | `unconditional_return(value)` | The `if ((true)) return X;` idiom, written once with its warning-suppression rationale |
 | `mirror(symbol, name)` | An entry that mirrors an exported symbol in another language |
 | `re(pattern, flags = [])` | A regex anchor |
+| `snippet("""...""")` | Code for any argument taking code, written in triple quotes on lines of their own at the plaster's indentation: it loses those lines and the indentation its lines share, and a blank line it opens or ends with sets it apart. A plain string is taken as written. |
 | `gn.var(name)` | A GN identifier, as opposed to a string |
 
 ### C++ (`cxx`)
@@ -758,8 +759,8 @@ call rather than its text.
 | `add_or`, `add_and`, `prepend` | condition; `prepend` also on `else_of` and loop | 36 regexes |
 | `append_element`, `remove_element`, `replace_element` | initialiser | 9 regexes |
 | `wrap = "fmt({})"` | call: in place of its `{}` | 3 regexes (`GetCustomGraphicSize().value_or(\1)`) |
-| `add_case = {labels: body}`, `before = label` | switch: ahead of the case labelled `before`, or of `default`, or before its closing brace | 41 regexes |
-| `add_label`, `prepend`, `remove = True` | case | |
+| `add_case = snippet(...)`: cases as code, or a list of them | switch: at its top, where no case falls into them; checked to be cases only, with labels the switch lacks, not ending in labels alone | 41 regexes |
+| `add_entries`, `prepend`, `remove = True` | case | |
 | `set_default(ENABLED \| DISABLED)` | feature | `set_feature_flag_default_state` (158) plus 14 regexes |
 | `adjust = n` | static_assert: its integer, written `N + n` so upstream's stays visible | 13 regexes |
 | `set_value = expr` | field: its default member initialiser | 21 regexes |
@@ -793,14 +794,14 @@ upstream names and are renamed by the same symbol, not by a second
 ```py
 # components/sync/service/sync_prefs.cc.star
 
-# Brave's AI Chat type uses its own pref and syncs in transport mode.
-cxx.function("SyncPrefs::GetPrefNameForType",
-    cxx.switch("type", add_case("UserSelectableType::kAIChat",
-        "return prefs::internal::kSyncAIChat;")))
-cxx.function("SyncPrefs::IsTypeSupportedInTransportMode",
-    cxx.switch("type", add_case("UserSelectableType::kAIChat", "return true;")))
-cxx.function("SyncPrefs::IsTypeSelectedByDefaultInTransportMode",
-    cxx.switch("type", add_case("UserSelectableType::kAIChat", "return true;")))
+cxx.function(
+    "SyncPrefs::GetPrefNameForType",
+    # Brave's AI Chat type uses its own pref.
+    cxx.switch("type", add_case = snippet("""
+        case UserSelectableType::kAIChat:
+          return prefs::internal::kSyncAIChat;
+    """)),
+)
 ```
 
 Each `add_case` imports `cxx:UserSelectableType::kAIChat`; deleting the enum
@@ -872,7 +873,7 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `replace`, `remove = True` | statement | ~10 |
 | `add_or`, `add_and` | condition, parenthesising where precedence needs it; and `prepend` into its branch | ~5 |
 | `add_argument`, `replace_callee` | call | – |
-| `add_case = {labels: body}`, `add_label`, `prepend` | switch, ahead of `default` in its own style; case | – |
+| `add_case = snippet(...)`, `add_entries`, `prepend` | switch: cases as code at its top, in its own style (`case X:` or `case X ->`); case | – |
 | `replace_element`, `remove_element` | initialiser | 7 |
 | `add_annotation = "@Nullable"` / `remove_annotation` | declarations: on a line of its own, inline on a field | – |
 | `append_element` | initialiser: after its last element, in its trailing comma style | 3 |

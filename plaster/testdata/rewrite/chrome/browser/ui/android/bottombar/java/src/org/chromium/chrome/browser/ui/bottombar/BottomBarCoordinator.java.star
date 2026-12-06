@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("BottomBarCoordinator",
+java.type(
+    "BottomBarCoordinator",
     # Let BraveBottomBarCoordinator override the bottom bar's button set.
     #
     # Brave's bottom navigation controls are off whenever the Android bottom bar

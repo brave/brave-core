@@ -1,5 +1,6 @@
 # Exercises gn.target("lib").
-gn.target("lib",
+gn.target(
+    "lib",
     set = {
         "allow_unsafe": True,
         # Past 80 columns on one line, so one item per line.

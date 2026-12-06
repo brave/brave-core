@@ -12,7 +12,8 @@
 #
 # The subclass needs access to the protected OnTestResult hook and to
 # private members of the upstream class.
-cxx.type("TestLauncher",
+cxx.type(
+    "TestLauncher",
     # Make OnTestFinished virtual so Brave can override it
     cxx.method("OnTestFinished", make_virtual = True),
     # Make MaybeSaveSummaryAsJSON virtual so Brave can override it
@@ -22,8 +23,10 @@ cxx.type("TestLauncher",
     # The Brave subclass overrides OnTestResult. The upstream `OnTestFinished`
     # body (also patched) routes recorded results through it. Targets the
     # already-renamed class, so it runs after the rename.
-    cxx.section("protected",
-        prepend = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;"),
+    cxx.section(
+        "protected",
+        prepend = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;",
+    ),
     rename = "TestLauncher_ChromiumImpl",
     friend = "class TestLauncher",
 )

@@ -1,5 +1,6 @@
 # Every scope names upstream's spelling, whatever the type is renamed to.
-cxx.type("Foo",
+cxx.type(
+    "Foo",
     # Exercises cxx.method("Bar").
     cxx.method("Bar", make_virtual = True),
     # Exercises cxx.method("~Foo").

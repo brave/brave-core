@@ -15,7 +15,8 @@
 # is disabled by default and the flag stays off. The `brave://flags` entry
 # toggles that base::Feature, and `UpdateStatusFromBaseFeatures()` copies it
 # into the flag at renderer startup.
-json5.list("data",
+json5.list(
+    "data",
     prepend = [
         """{
   name: "BraveWindowManagement",

@@ -3,7 +3,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-cxx.function("ChromeBrowsingDataRemoverDelegate::GetHistogramSuffix",
+cxx.function(
+    "ChromeBrowsingDataRemoverDelegate::GetHistogramSuffix",
     # Return the histogram suffix for the kIPFSCache task
-    cxx.switch("task", add_case = {"TracingDataType::kIPFSCache": "return \"IPFSCache\";"}, before = "TracingDataType::kSynchronous"),
+    cxx.switch("task", add_case = snippet("""
+        case TracingDataType::kIPFSCache:
+          return "IPFSCache";
+    """)),
 )

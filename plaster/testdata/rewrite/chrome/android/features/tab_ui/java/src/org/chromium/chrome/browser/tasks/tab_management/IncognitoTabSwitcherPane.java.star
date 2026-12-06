@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("IncognitoTabSwitcherPane",
+java.type(
+    "IncognitoTabSwitcherPane",
     # Let subclasses replace the pane's reference button data.
     #
     # BraveIncognitoTabSwitcherPane points this at Brave's private tab icon

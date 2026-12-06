@@ -1,10 +1,12 @@
-java.type("Foo",
+java.type(
+    "Foo",
     # After the `super(...)` call.
     java.constructor(params = ["Context"], prepend = "BraveFoo.init(context);"),
     # Exercises java.constructor().
     java.constructor(params = [], visibility = "package"),
     # Exercises java.method("isEnabled").
-    java.method("isEnabled",
+    java.method(
+        "isEnabled",
         visibility = "protected",
         return_if = "BraveFoo.isDisabled(profile)",
         return_value = "false",

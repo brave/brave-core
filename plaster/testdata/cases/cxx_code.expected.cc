@@ -20,6 +20,9 @@ int Widget::Build(int type) {
   menu_->AddItem(IDS_BRAVE_COPY, kBraveCopy);
   menu_->AddItem(IDS_PASTE, kPaste, kPasteIcon);
   switch (type) {
+    case kBraveC:
+    case kBraveD:
+      return 4;
     case kA:
     case kBraveA:
       RecordBrave(kA);
@@ -27,9 +30,6 @@ int Widget::Build(int type) {
       return 1;
     case kB:
       return 2;
-    case kBraveC:
-    case kBraveD:
-      return 4;
     default:
       return 3;
   }

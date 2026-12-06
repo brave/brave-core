@@ -3,9 +3,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("FullscreenHtmlApiHandlerBase",
-    java.method("initialize",
-        java.anonymous("TabModelSelectorTabObserver",
+java.type(
+    "FullscreenHtmlApiHandlerBase",
+    java.method(
+        "initialize",
+        java.anonymous(
+            "TabModelSelectorTabObserver",
             # Preserve fullscreen when a tab hide interrupts video PiP.
             #
             # The Brave hook preserves active YouTube sessions and any locked PiP with
@@ -17,7 +20,8 @@ java.type("FullscreenHtmlApiHandlerBase",
 }"""),
         ),
     ),
-    java.method("onActivityStateChange",
+    java.method(
+        "onActivityStateChange",
         # Preserve fullscreen when an activity stop interrupts video PiP.
         #
         # Exiting fullscreen on screen lock also suspends media. The Brave hook

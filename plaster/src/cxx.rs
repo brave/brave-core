@@ -1043,8 +1043,10 @@ impl Resolver<'_> {
                         }
                     }
                 }
-                (Kind::Switch, Action::AddCases { cases, before }) => {
-                    self.add_cases(id, cases, before.as_deref())
+                (Kind::Switch, Action::AddCases(blocks)) => {
+                    if let Err(error) = self.add_cases(id, blocks) {
+                        self.resolution.conflicts.push((id, format!("{error:#}")));
+                    }
                 }
                 (Kind::Case, Action::AddLabels(labels)) => {
                     let Some(at) = self.after_case_colon(id) else {
@@ -1399,76 +1401,53 @@ impl Resolver<'_> {
     }
 
     /// The cases, ahead of `default` or after the last, a label per line.
-    fn add_cases(&mut self, id: NodeId, cases: &[(String, String)], before: Option<&str>) {
-        let Some(switch) = self.single(id).map(|m| m.range.clone()) else {
-            return;
+    /// Cases, as code, at the top of the switch.
+    fn add_cases(&mut self, id: NodeId, blocks: &[String]) -> Result<()> {
+        let Some(switch) = self.single(id).cloned() else {
+            return Ok(());
         };
         let origin = self.graph.nodes[id].origin.clone();
         let groups: Vec<Match> = self
             .matches_of(&format!("{}__cases", rule_id(self.graph, id)))
             .iter()
-            .filter(|m| switch.start <= m.range.start && m.range.end <= switch.end)
+            .filter(|m| switch.range.start <= m.range.start && m.range.end <= switch.range.end)
             .cloned()
             .collect();
         let Some(first) = groups.first() else {
             self.resolution.conflicts.push((id, "has no cases to add to".to_owned()));
-            return;
+            return Ok(());
         };
         let label_indent = line_indent(self.source, first.range.start).to_owned();
-        let body_indent = groups
-            .iter()
-            .find_map(|g| {
-                let line = self.source[g.range.clone()].lines().nth(1)?;
-                (!line.trim().is_empty())
-                    .then(|| line[..line.len() - line.trim_start().len()].to_owned())
-            })
-            .unwrap_or_else(|| format!("{label_indent}  "));
-        let blocks: Vec<String> = cases
-            .iter()
-            .map(|(labels, body)| {
-                let heads: Vec<String> = labels
-                    .split(',')
-                    .map(|l| format!("{label_indent}case {}:", l.trim()))
-                    .collect();
-                format!("{}\n{}", heads.join("\n"), indent_lines(body, &body_indent))
-            })
-            .collect();
-        // Ahead of the case labelled `before`, or of `default`.
-        let label =
-            |g: &Match| g.captures.get("VALUE").map(|v| collapse_list(&self.source[v.clone()]));
-        let ahead = match before {
-            None | Some("default") => groups.iter().find(|g| label(g).is_none()),
-            Some(before) => {
-                groups.iter().find(|g| label(g).as_deref() == Some(collapse_list(before).as_str()))
-            }
+        let label = |g: &Match| match g.captures.get("VALUE") {
+            Some(v) => collapse_list(&self.source[v.clone()]),
+            None => "default".to_owned(),
         };
-        if let Some(before) = before
-            && ahead.is_none()
-        {
-            self.resolution
-                .conflicts
-                .push((id, format!("has no case `{before}` to add cases before")));
-            return;
-        }
-        match ahead {
-            Some(default) => {
-                let at = self.line_start(default.range.start);
-                let text: String = blocks.iter().map(|b| format!("{b}\n")).collect();
-                self.edit(at..at, text, Some(id), &origin);
+        let existing: Vec<String> = groups.iter().map(label).collect();
+        let mut text = String::new();
+        for block in blocks {
+            let cases = match crate::cases::parse(self.ast_grep, self.language, block)? {
+                Ok(cases) => cases,
+                Err(problem) => {
+                    self.resolution.conflicts.push((id, problem));
+                    return Ok(());
+                }
+            };
+            if let Some(present) = cases.labels.iter().find(|l| existing.contains(l)) {
+                self.resolution.conflicts.push((id, format!("already has a case `{present}`")));
+                return Ok(());
             }
-            // Ahead of the switch's `}`, past what follows the last case,
-            // such as the `#endif` of a case only some platforms have.
-            None => {
-                let body = self.single(id).expect("bound").captures["BODY"].clone();
-                let close = body.end - 1;
-                let at = match self.source[self.line_start(close)..close].trim().is_empty() {
-                    true => self.line_start(close),
-                    false => close,
-                };
-                let text: String = blocks.iter().map(|b| format!("{b}\n")).collect();
-                self.edit(at..at, text, Some(id), &origin);
+            if cases.falls_through {
+                self.resolution
+                    .conflicts
+                    .push((id, "`add_case` ends in labels without statements".to_owned()));
+                return Ok(());
             }
+            text.push_str(&format!("{}\n", indent_lines(block, &label_indent)));
         }
+        // At the top, where no case falls into them.
+        let at = self.line_start(first.range.start);
+        self.edit(at..at, text, Some(id), &origin);
+        Ok(())
     }
 
     /// Within the braced list the variable is initialised with, directly or

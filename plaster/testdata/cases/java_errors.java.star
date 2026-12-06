@@ -1,5 +1,6 @@
 # Exercises java.type("Foo").
-java.type("Foo",
+java.type(
+    "Foo",
     # Exercises java.field("mValue").
     java.field("mValue", drop_modifiers = "final"),
     # Exercises java.method("update").

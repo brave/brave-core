@@ -444,6 +444,7 @@ impl Import {
 }
 
 struct Resolver<'a> {
+    ast_grep: &'a AstGrep,
     graph: &'a Graph,
     source: &'a str,
     found: &'a Matches,
@@ -1131,87 +1132,53 @@ impl Resolver<'_> {
         }
     }
 
-    /// The cases, ahead of `default` or after the last, written as the
-    /// switch's cases are: with `:` and a label per line, or with `->`.
-    fn add_cases(
-        &mut self,
-        id: NodeId,
-        index: usize,
-        cases: &[(String, String)],
-        before: Option<&str>,
-    ) {
+    /// Cases, as code in the switch's style, at the top of the switch.
+    fn add_cases(&mut self, id: NodeId, index: usize, blocks: &[String]) -> Result<()> {
         if self.single(id).is_none() {
-            return;
+            return Ok(());
         }
         let groups = self.within(id, "groups");
         let Some(first) = groups.first() else {
             self.conflict(id, "has no cases to add to".to_owned());
-            return;
+            return Ok(());
         };
         let arrow = Regex::new(r"^(?:case\b[^:]*?|default)\s*->")
             .expect("valid")
             .is_match(&self.source[first.range.clone()]);
         let label_indent = line_indent(self.source, first.range.start).to_owned();
-        let body_indent = groups
-            .iter()
-            .find_map(|g| {
-                let text = &self.source[g.range.clone()];
-                text.lines()
-                    .nth(1)
-                    .filter(|l| !l.trim().is_empty())
-                    .map(|l| l[..l.len() - l.trim_start().len()].to_owned())
-            })
-            .unwrap_or_else(|| format!("{label_indent}    "));
-        let mut blocks = Vec::new();
-        for (labels, body) in cases {
-            let labels: Vec<&str> = labels.split(',').map(str::trim).collect();
-            blocks.push(if arrow {
-                let body = body.trim();
-                if body.lines().count() == 1 {
-                    format!("{label_indent}case {} -> {body}", labels.join(", "))
-                } else {
-                    format!(
-                        "{label_indent}case {} -> {{\n{}\n{label_indent}}}",
-                        labels.join(", "),
-                        indent_lines(body, &body_indent)
-                    )
+        let labels: Vec<Vec<String>> =
+            groups.iter().map(|g| crate::cases::labels_of(&self.source[g.range.clone()])).collect();
+        let mut text = Vec::new();
+        for block in blocks {
+            let cases = match crate::cases::parse(self.ast_grep, LANGUAGE, block)? {
+                Ok(cases) => cases,
+                Err(problem) => {
+                    self.conflict(id, problem);
+                    return Ok(());
                 }
-            } else {
-                let heads: Vec<String> =
-                    labels.iter().map(|l| format!("{label_indent}case {l}:")).collect();
-                format!("{}\n{}", heads.join("\n"), indent_lines(body, &body_indent))
-            });
-        }
-        // Ahead of the case labelled `before`, or of `default`.
-        let labelled = |g: &&Match, label: &str| {
-            let text = collapse(&self.source[g.range.clone()]);
-            match label {
-                "default" => text.starts_with("default"),
-                label => text
-                    .strip_prefix("case ")
-                    .and_then(|rest| rest.split([':', '-']).next())
-                    .is_some_and(|labels| labels.split(',').any(|l| l.trim() == label)),
+            };
+            if cases.arrow != arrow {
+                let style = if arrow { "`case X ->`" } else { "`case X:`" };
+                self.conflict(id, format!("is written with {style} cases, as `add_case` must be"));
+                return Ok(());
             }
-        };
-        let ahead = groups.iter().find(|g| labelled(g, before.unwrap_or("default")));
-        if let Some(before) = before
-            && ahead.is_none()
-        {
-            self.conflict(id, format!("has no case `{before}` to add cases before"));
-            return;
-        }
-        match ahead {
-            Some(default) => {
-                let at = self.line_start(default.range.start);
-                let text: String = blocks.iter().map(|b| format!("{b}\n")).collect();
-                self.edit(id, index, at..at, text);
+            if let Some(present) =
+                cases.labels.iter().find(|l| labels.iter().flatten().any(|e| e == *l))
+            {
+                self.conflict(id, format!("already has a case `{present}`"));
+                return Ok(());
             }
-            None => {
-                let end = groups.last().expect("not empty").range.end;
-                let text: String = blocks.iter().map(|b| format!("\n{b}")).collect();
-                self.edit(id, index, end..end, text);
+            if cases.falls_through {
+                self.conflict(id, "`add_case` ends in labels without statements".to_owned());
+                return Ok(());
             }
+            text.push(indent_lines(block, &label_indent));
         }
+        // At the top, where no case falls into them.
+        let at = self.line_start(first.range.start);
+        let text: String = text.iter().map(|b| format!("{b}\n")).collect();
+        self.edit(id, index, at..at, text);
+        Ok(())
     }
 
     /// Labels after the case's last, on lines of their own or, for an
@@ -1338,8 +1305,10 @@ impl Resolver<'_> {
                 Action::AppendElements(added) => self.append_elements(id, index, added),
                 Action::RemoveElements(names) => self.remove_elements(id, index, names),
                 Action::ReplaceElements(replaced) => self.replace_elements(id, index, replaced),
-                Action::AddCases { cases, before } => {
-                    self.add_cases(id, index, cases, before.as_deref())
+                Action::AddCases(blocks) => {
+                    if let Err(error) = self.add_cases(id, index, blocks) {
+                        self.conflict(id, format!("{error:#}"));
+                    }
                 }
                 Action::AddLabels(labels) => self.add_labels(id, index, labels),
                 Action::RenameToImpl { name, wrapper, visibility } => {
@@ -1406,7 +1375,8 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         }
     }
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
-    let mut resolver = Resolver { graph, source, found: &found, resolution: Resolution::default() };
+    let mut resolver =
+        Resolver { ast_grep, graph, source, found: &found, resolution: Resolution::default() };
     for &id in &nodes {
         if graph.nodes[id].kind == Kind::JavaImports {
             resolver.resolution.bindings.insert(id, std::iter::once(0..source.len()).collect());

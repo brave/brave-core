@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("LocationBarFocusScrimHandler",
+java.type(
+    "LocationBarFocusScrimHandler",
     # Apply the omnibox focus scrim to the navigation bar.
     #
     # Brave hides its bottom toolbar while the omnibox is focused. The system

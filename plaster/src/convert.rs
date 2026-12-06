@@ -1909,6 +1909,26 @@ fn scope_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
     Ok(())
 }
 
+/// `star` as `lucicfg fmt`, the formatter `git cl format` runs on `.star`
+/// files, formats it.
+fn format_star(star: &str) -> Result<String> {
+    use std::io::Write;
+    let lucicfg = if cfg!(windows) { "lucicfg.bat" } else { "lucicfg" };
+    let mut child = std::process::Command::new(lucicfg)
+        .args(["fmt", "-stdio", "plaster.star"])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .map_err(|e| anyhow!("running {lucicfg}, which depot_tools provides: {e}"))?;
+    child.stdin.take().expect("stdin is piped").write_all(star.as_bytes())?;
+    let output = child.wait_with_output()?;
+    if !output.status.success() {
+        bail!("{lucicfg} fmt failed: {}", String::from_utf8_lossy(&output.stderr));
+    }
+    Ok(String::from_utf8(output.stdout)?)
+}
+
 /// Converts the YAML plaster `yaml`.
 pub fn convert(yaml: &str) -> Converted {
     convert_in(yaml, None)
@@ -1956,7 +1976,7 @@ pub fn convert_in(yaml: &str, upstream: Option<&Upstream>) -> Converted {
         if let Some(upstream) = upstream {
             scope_regexes(&mut file, upstream)?;
         }
-        render(&file)
+        format_star(&render(&file)?)
     })();
     Converted { rewriters, star }
 }

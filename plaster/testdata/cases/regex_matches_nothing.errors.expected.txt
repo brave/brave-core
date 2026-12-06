@@ -1,1 +1,1 @@
-regex_matches_nothing.h.star:3:5: re.match("kOldB") matches nothing in cxx.type("Bar")
+regex_matches_nothing.h.star:4:5: re.match("kOldB") matches nothing in cxx.type("Bar")

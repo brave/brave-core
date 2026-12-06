@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-cxx.pp_if("BUILDFLAG(GOOGLE_CHROME_BRANDING)",
+cxx.pp_if(
+    "BUILDFLAG(GOOGLE_CHROME_BRANDING)",
     # Always provide real CDM host file paths
     #
     # Upstream only fills in CDM host file paths (needed for Widevine host

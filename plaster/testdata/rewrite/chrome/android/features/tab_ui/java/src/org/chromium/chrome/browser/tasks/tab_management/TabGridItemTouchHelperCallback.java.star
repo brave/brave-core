@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("TabGridItemTouchHelperCallback",
+java.type(
+    "TabGridItemTouchHelperCallback",
     # Let subclasses update the drag layout after construction.
     java.field("mLayoutType", visibility = "protected", drop_modifiers = "final"),
 )

@@ -5,13 +5,15 @@ gn.condition("enable_desktop_android_extensions", set_condition = "is_android &&
 gn.target("permissions_common", retype = "component")
 
 # Not on Android, unless desktop Android.
-gn.condition("enable_service_discovery",
+gn.condition(
+    "enable_service_discovery",
     # Scoped to the block.
     re.match(re.pattern(r"mdns\.cc"), replace = "brave_mdns.cc"),
     add_and = "(!is_android || is_desktop_android)",
 )
 
-gn.template("brave_template",
+gn.template(
+    "brave_template",
     # `&&` binds tighter, so the condition is parenthesised.
     gn.condition("is_win || is_mac", add_and = "!is_official_build"),
 )

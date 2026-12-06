@@ -1,5 +1,7 @@
-py.dict_key("hooks",
-    py.entry("mac_toolchain",
+py.dict_key(
+    "hooks",
+    py.entry(
+        "mac_toolchain",
         # The hook picked out by its name.
         py.dict_key("condition", set = "'False'"),
     ),

@@ -9,8 +9,10 @@ java.imports(add = [
     "org.chromium.components.image_fetcher.ImageFetcherFactory",
 ])
 
-java.type("AutofillImageFetcherFactory",
-    java.method("getForProfile",
+java.type(
+    "AutofillImageFetcherFactory",
+    java.method(
+        "getForProfile",
         # The native AutofillImageFetcher is disabled. Upstream UI expects a
         # non-null fetcher, so hand out a cache-only one. Prefetches only come
         # from native, so it never fetches anything.
@@ -24,7 +26,8 @@ java.type("AutofillImageFetcherFactory",
 return sBraveFetcher;"""),
     ),
     # Hold the cache-only fetcher.
-    java.field("sAutofillImageFetcherForTesting",
+    java.field(
+        "sAutofillImageFetcherForTesting",
         insert_after = "private @Nullable static AutofillImageFetcher sBraveFetcher;",
     ),
 )

@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("VersionInfo",
+java.type(
+    "VersionInfo",
     # Use old logic for getProductVersion() on Android.
     #
     # The Java counterpart of rewrite/base/version_info/version_info.cc.yaml:

@@ -1,0 +1,41 @@
+diff --git a/ios/web/js_messaging/origin_filter.mm b/ios/web/js_messaging/origin_filter.mm
+index 07b6ecbb55a129de4269ed8cdf9340cd691c20bc..c04f1a58f1103a5beba25901e29599b26ae28008 100644
+--- a/ios/web/js_messaging/origin_filter.mm
++++ b/ios/web/js_messaging/origin_filter.mm
+@@ -13,6 +13,36 @@ namespace web {
+ 
+ NSArray<NSString*>* GetOriginList(web::OriginFilter filter) {
+   switch (filter) {
++    case web::OriginFilter::kYouTube:
++      return @[
++        @"https://youtube.com",
++        @"https://www.youtube.com",
++        @"https://m.youtube.com",
++      ];
++    case web::OriginFilter::kBraveSearch:
++      return @[
++        @"https://safesearch.brave.com",
++        @"https://safesearch.brave.software",
++        @"https://safesearch.bravesoftware.com",
++        @"https://search-dev-local.brave.com",
++        @"https://search.brave.com",
++        @"https://search.brave.software",
++        @"https://search.bravesoftware.com",
++      ];
++    case web::OriginFilter::kBraveTalk:
++      return @[
++        @"https://talk.brave.com",
++        @"https://talk.bravesoftware.com",
++        @"https://talk.brave.software",
++        @"https://dev2.talk.brave.software",
++        @"https://dev3.talk.brave.software",
++      ];
++    case web::OriginFilter::kBraveAccount:
++      return @[
++        @"https://account.brave.com",
++        @"https://account.bravesoftware.com",
++        @"https://account.brave.software",
++      ];
+     case web::OriginFilter::kPublic:
+       return nil;
+     case web::OriginFilter::kValidTestOriginForTesting:

@@ -2,9 +2,9 @@
 
 Prototype of the design in
 [`docs/plaster_starlark_design.md`](../docs/plaster_starlark_design.md),
-independent of `tools/cr/plaster.py`. It is a standalone Cargo crate, built
-with the Rust toolchain that Chromium ships, and runs the ast-grep binary
-vendored in `third_party/ast-grep`:
+independent of `tools/cr/plaster.py`. It is a standalone Cargo crate, built with
+the Rust toolchain that Chromium ships, and runs the ast-grep binary vendored in
+`third_party/ast-grep`:
 
 ```sh
 export PATH="$(realpath ../../third_party/rust-toolchain/bin):$PATH"
@@ -18,46 +18,45 @@ cargo run --release -- convert ../rewrite /tmp/converted
 `patch` evaluates every `.star` file under the rewrite directory, builds the
 graph of their declarations, applies it to the checkout's pristine upstream
 (`git show HEAD:`) and prints the patches. For `test_launcher.h` the patch is
-byte-identical to `patches/base-test-launcher-test_launcher.h.patch`.
-`explain` prints the ast-grep rules resolving a file runs, to replay with
-`ast-grep scan`.
+byte-identical to `patches/base-test-launcher-test_launcher.h.patch`. `explain`
+prints the ast-grep rules resolving a file runs, to replay with `ast-grep scan`.
 
 ## Replaying the tree
 
 `replay` converts every YAML plaster under `rewrite/` to `.star` (for the
-rewriters there is vocabulary for), applies it alone to pristine upstream,
-and compares the patch with the committed one. Files in the repositories
-`patches/.repositories.cfg` lists are read from those repositories, and
-compared with their patches under `patches/<repository>/`. It prints, per rewriter, how
-many plasters come out identical, different, failed or unsupported, and
-writes every file's outcome to the report. `convert` writes the converted
-`.star` files, to read or apply by hand.
+rewriters there is vocabulary for), applies it alone to pristine upstream, and
+compares the patch with the committed one. Files in the repositories
+`patches/.repositories.cfg` lists are read from those repositories, and compared
+with their patches under `patches/<repository>/`. It prints, per rewriter, how
+many plasters come out identical, different, failed or unsupported, and writes
+every file's outcome to the report. `convert` writes the converted `.star`
+files, to read or apply by hand. Converted files are formatted with
+`lucicfg fmt`, as `git cl format` formats `.star` files, so `lucicfg` from
+depot_tools must be on `PATH`.
 
 Converted so far: `regex` (from Python `re` syntax), `add_after_line`,
 `add_before_line`, `add_at_end_of_the_file`, `rename_class`, `make_virtual`,
-`add_friend`, `drop_final`,
-`add_to_protected`, `add_to_public`, `preempt_function_impl`,
-`set_feature_flag_default_state`, `add_include`, `add_after_includes`,
-`add_enum_entries`, `after_function_impl`, the `blank_*` flags,
-`inline_chromium_src_override`, `drop_custom_element_registration`, the
-TypeScript `add_import`, `set_blink_runtime_enabled_feature_state`, and
-for GN, `add_literal_to_list`, `add_import`, `append_to_target`,
+`add_friend`, `drop_final`, `add_to_protected`, `add_to_public`,
+`preempt_function_impl`, `set_feature_flag_default_state`, `add_include`,
+`add_after_includes`, `add_enum_entries`, `after_function_impl`, the `blank_*`
+flags, `inline_chromium_src_override`, `drop_custom_element_registration`, the
+TypeScript `add_import`, `set_blink_runtime_enabled_feature_state`, and for GN,
+`add_literal_to_list`, `add_import`, `append_to_target`,
 `add_literal_to_variable`, `insert_into_list`, `set_attribute` and
 `remove_attribute`. The last three ran through `gn edit`; the prototype
-reproduces its result (`gn format`'s list sorting and line breaking, the
-style guide's attribute order) with ast-grep, without running `gn`, but not
-its re-formatting of the rest of the file.
+reproduces its result (`gn format`'s list sorting and line breaking, the style
+guide's attribute order) with ast-grep, without running `gn`, but not its
+re-formatting of the rest of the file.
 
-Given upstream (replay reads it, and `convert` takes the checkout as a
-third argument), a C++ regex is scoped to the function, or else the class,
-it matches only within; a Java regex to the method, or else the type,
-nested in the types holding it; and a TypeScript regex to the method, within
-its class, or else the class or function, as is a Python one: when that
-definition's name binds it alone, among its siblings for Java, TypeScript
-and Python, and the
-regex matches its text alone as it does the whole file's, so a lookahead
-past its end leaves it unscoped. Scoped, a regex can no longer match
-elsewhere as the file changes upstream.
+Given upstream (replay reads it, and `convert` takes the checkout as a third
+argument), a C++ regex is scoped to the function, or else the class, it matches
+only within; a Java regex to the method, or else the type, nested in the types
+holding it; and a TypeScript regex to the method, within its class, or else the
+class or function, as is a Python one: when that definition's name binds it
+alone, among its siblings for Java, TypeScript and Python, and the regex matches
+its text alone as it does the whole file's, so a lookahead past its end leaves
+it unscoped. Scoped, a regex can no longer match elsewhere as the file changes
+upstream.
 
 A literal GN regex rewriting an `if`'s condition becomes `gn.condition`, with
 `add_and` or `add_or` where it only extends the condition, and one declaring a
@@ -66,63 +65,59 @@ match it as the regex does. Other GN regexes are scoped to the target, or else
 the template, whose body they match only within.
 
 YAML substitutions run on each other's output, while `.star` scopes match
-pristine upstream, so substitutions on one class merge into one `cxx.type`,
-a class named by its renamed spelling is mapped back to its upstream name,
-and a class only renamed becomes `cxx.name`. A YAML
-plaster whose substitutions depend on each other's output is rejected by the
-graph (overlapping edits, or a scope matching renamed text) and needs
-converting by hand.
+pristine upstream, so substitutions on one class merge into one `cxx.type`, a
+class named by its renamed spelling is mapped back to its upstream name, and a
+class only renamed becomes `cxx.name`. A YAML plaster whose substitutions depend
+on each other's output is rejected by the graph (overlapping edits, or a scope
+matching renamed text) and needs converting by hand.
 
 The three `blank_*` flags need no conversion: C++ scopes are always matched
 against a copy of upstream with the macros tree-sitter cannot parse (export
 macros, conditionals, macros next to string literals, Views metadata macros)
-blanked byte for byte, so offsets into it are offsets into upstream, which
-edits read.
+blanked byte for byte, so offsets into it are offsets into upstream, which edits
+read.
 
-Indentation always comes from upstream: a prologue is aligned with the
-function body's first statement. Where a YAML plaster's fixed indentation
-misplaced code, the replay reports the patch as "whitespace only" rather
-than identical: the files the two patches produce differ in whitespace
-alone.
+Indentation always comes from upstream: a prologue is aligned with the function
+body's first statement. Where a YAML plaster's fixed indentation misplaced code,
+the replay reports the patch as "whitespace only" rather than identical: the
+files the two patches produce differ in whitespace alone.
 
 ## Invariants are graph checks
 
-Evaluation is pure: a `.star` file evaluates to frozen declarations, and
-patches are a function of the declarations and upstream. Every invariant is a
-check in `graph.rs`, on one of two graphs:
+Evaluation is pure: a `.star` file evaluates to frozen declarations, and patches
+are a function of the declarations and upstream. Every invariant is a check in
+`graph.rs`, on one of two graphs:
 
 - **The declaration graph**, built from every plaster file: one plaster per
-  file, unique keys, valid nesting, only the vocabulary of the file's
-  language (regexes go anywhere), and a description on every call that
-  edits. Scopes an action depends on are implied
-  (`friend` needs the type's `private:` section), so they are checked like
-  declared ones.
-- **The resolved graph**: resolving a file only records, on the graph, the
-  spans each scope matched and the edits each owns. The check then requires
-  every scope to match exactly once inside its parent (or be created by an
-  edit), no two scopes to be the same construct, edits to stay inside their
-  scope, edits not to overlap or change nothing, and every action of a
-  matched scope to have made an edit. Every violation is reported, and only
-  the outermost unmatched scope.
+  file, unique keys, valid nesting, only the vocabulary of the file's language
+  (regexes go anywhere), and a description on every call that edits. Scopes an
+  action depends on are implied (`friend` needs the type's `private:` section),
+  so they are checked like declared ones.
+- **The resolved graph**: resolving a file only records, on the graph, the spans
+  each scope matched and the edits each owns. The check then requires every
+  scope to match exactly once inside its parent (or be created by an edit), no
+  two scopes to be the same construct, edits to stay inside their scope, edits
+  not to overlap or change nothing, and every action of a matched scope to have
+  made an edit. Every violation is reported, and only the outermost unmatched
+  scope.
 
-The vocabulary (`cxx.rs`, `gn.rs`, `text.rs`) never validates anything
-itself: what keeps an action from applying (a header already included, a
-list only a conditional assigns) is recorded as a conflict, which the check
-reports.
+The vocabulary (`cxx.rs`, `gn.rs`, `text.rs`) never validates anything itself:
+what keeps an action from applying (a header already included, a list only a
+conditional assigns) is recorded as a conflict, which the check reports.
 
-Where one action's values depend on each other's placement (a second
-include joining the group a first one opened), they are placed in turn
-against the text the earlier ones left, but recorded as insertions into
-pristine upstream, so the graph checks them like any other edit.
+Where one action's values depend on each other's placement (a second include
+joining the group a first one opened), they are placed in turn against the text
+the earlier ones left, but recorded as insertions into pristine upstream, so the
+graph checks them like any other edit.
 
 ## Descriptions
 
-What a call edits, and why, is the comment directly above it, without a
-blank line between. The engine reads it from the file, since Starlark keeps
-no comments, and building the graph fails for a call carrying actions that
-has none; a call only holding other scopes needs none. The converter writes
-each YAML substitution's description above the calls it becomes, joining
-the descriptions of substitutions merged into one call as paragraphs.
+What a call edits, and why, is the comment directly above it, without a blank
+line between. The engine reads it from the file, since Starlark keeps no
+comments, and building the graph fails for a call carrying actions that has
+none; a call only holding other scopes needs none. The converter writes each
+YAML substitution's description above the calls it becomes, joining the
+descriptions of substitutions merged into one call as paragraphs.
 
 ```py
 java.type("BottomBarCoordinator",
@@ -136,10 +131,9 @@ java.type("BottomBarCoordinator",
 
 ## Regexes
 
-A regex is the fallback matcher, and is scoped like everything else: it
-only searches the pristine text of its enclosing scope, or the whole file at
-the top level, and its matches are graph bindings, checked against
-`expect`.
+A regex is the fallback matcher, and is scoped like everything else: it only
+searches the pristine text of its enclosing scope, or the whole file at the top
+level, and its matches are graph bindings, checked against `expect`.
 
 ```py
 cxx.type("Foo",
@@ -148,40 +142,40 @@ cxx.type("Foo",
 re.match(re.literal("IDS_OLD"), replace = "IDS_NEW", expect = "1+")
 ```
 
-Patterns use the syntax of Rust's `regex` crate (`dotall`, `multiline`;
-`$name` and `${1}` in replacements), or of `fancy-regex` with
-`fancy = True` for lookaround and backreferences. They are compiled when
-the plaster file is evaluated. Files without vocabulary, such as `.java`,
-can already be edited with regexes.
+Patterns use the syntax of Rust's `regex` crate (`dotall`, `multiline`; `$name`
+and `${1}` in replacements), or of `fancy-regex` with `fancy = True` for
+lookaround and backreferences. They are compiled when the plaster file is
+evaluated. Files without vocabulary, such as `.java`, can already be edited with
+regexes.
 
-| Module | Role | Depends on |
-|---|---|---|
-| `decl` | declarations, independent of Starlark | – |
-| `declare` | evaluate `.star` files | `decl`, `text` |
-| `graph` | the graph, and every invariant | `decl` |
-| `edit` | apply checked edits; indentation | `graph` |
-| `cxx` | C++ rules, bindings and edits | `graph`, `edit`, `code`, `preprocessor`, `ast_grep` |
-| `code` | edits to statements, lists and conditions that read alike across languages | `edit` |
-| `preprocessor` | directives, conditional branches, macro lists and metadata blocks, read from C++ text | – |
-| `text` | regexes: bindings and edits | `graph` |
-| `gn` | GN rules, bindings and edits | `graph`, `edit`, `ast_grep`, `sequence` |
-| `include` | `#include` placement | `ast_grep`, `sequence` |
-| `py` | Python rules, bindings and edits | `graph`, `ast_grep` |
-| `ts` | TypeScript rules, bindings and edits | `graph`, `ast_grep` |
-| `json5` | JSON5 rules, bindings and edits, with the JavaScript grammar | `graph`, `edit`, `ast_grep` |
-| `java` | Java rules, bindings and edits | `graph`, `edit`, `code`, `ast_grep` |
-| `blank` | the macro-blanked copy C++ scopes are matched against | – |
-| `sequence` | values placed in turn, recorded against upstream | `graph` |
-| `convert` | YAML plasters to `.star` | – |
-| `replay` | convert and apply the tree, compare patches | everything |
-| `ast_grep` | run the vendored ast-grep | – |
-| `patch` | read upstream, diff | – |
+| Module         | Role                                                                                  | Depends on                                          |
+| -------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `decl`         | declarations, independent of Starlark                                                 | –                                                   |
+| `declare`      | evaluate `.star` files                                                                | `decl`, `text`                                      |
+| `graph`        | the graph, and every invariant                                                        | `decl`                                              |
+| `edit`         | apply checked edits; indentation                                                      | `graph`                                             |
+| `cxx`          | C++ rules, bindings and edits                                                         | `graph`, `edit`, `code`, `preprocessor`, `ast_grep` |
+| `code`         | edits to statements, lists and conditions that read alike across languages            | `edit`                                              |
+| `preprocessor` | directives, conditional branches, macro lists and metadata blocks, read from C++ text | –                                                   |
+| `text`         | regexes: bindings and edits                                                           | `graph`                                             |
+| `gn`           | GN rules, bindings and edits                                                          | `graph`, `edit`, `ast_grep`, `sequence`             |
+| `include`      | `#include` placement                                                                  | `ast_grep`, `sequence`                              |
+| `py`           | Python rules, bindings and edits                                                      | `graph`, `ast_grep`                                 |
+| `ts`           | TypeScript rules, bindings and edits                                                  | `graph`, `ast_grep`                                 |
+| `json5`        | JSON5 rules, bindings and edits, with the JavaScript grammar                          | `graph`, `edit`, `ast_grep`                         |
+| `java`         | Java rules, bindings and edits                                                        | `graph`, `edit`, `code`, `ast_grep`                 |
+| `blank`        | the macro-blanked copy C++ scopes are matched against                                 | –                                                   |
+| `sequence`     | values placed in turn, recorded against upstream                                      | `graph`                                             |
+| `convert`      | YAML plasters to `.star`                                                              | –                                                   |
+| `replay`       | convert and apply the tree, compare patches                                           | everything                                          |
+| `ast_grep`     | run the vendored ast-grep                                                             | –                                                   |
+| `patch`        | read upstream, diff                                                                   | –                                                   |
 
 ## Tests
 
-`tests/golden.rs` runs the cases in the flat directory `testdata/cases/`,
-in the manner of gn's format tests. A case is every file whose name starts
-with `<case>.`, and each case is its own graph:
+`tests/golden.rs` runs the cases in the flat directory `testdata/cases/`, in the
+manner of gn's format tests. A case is every file whose name starts with
+`<case>.`, and each case is its own graph:
 
 - `<case>.h.star`: a plaster file, for the upstream file `<case>.h`;
 - or `<case>.h.yaml`: a YAML plaster, whose conversion is the golden
@@ -196,7 +190,7 @@ cargo test --test golden missing          # cases whose name contains `missing`
 PLASTER_REGEN=1 cargo test --test golden  # rewrite the goldens
 ```
 
-`tests/tree.rs` checks the real tree: applying `testdata/rewrite/`
-reproduces the committed patches, reporting every file that differs. It
-holds plasters converted by hand: those whose YAML substitutions depend on
-each other's output, and Java plasters, whose YAML is all regexes.
+`tests/tree.rs` checks the real tree: applying `testdata/rewrite/` reproduces
+the committed patches, reporting every file that differs. It holds plasters
+converted by hand: those whose YAML substitutions depend on each other's output,
+and Java plasters, whose YAML is all regexes.

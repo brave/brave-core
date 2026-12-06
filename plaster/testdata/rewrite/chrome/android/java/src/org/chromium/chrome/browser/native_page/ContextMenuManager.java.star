@@ -6,8 +6,10 @@
 # Hook for subclasses to customize the built menu model, e.g. adding extra
 # items or altering existing ones, after the standard items are added but
 # before the menu is shown. Default is a no-op.
-java.type("ContextMenuManager",
-    java.method("showListContextMenu",
+java.type(
+    "ContextMenuManager",
+    java.method(
+        "showListContextMenu",
         # Let subclasses customize the built menu model before showListContextMenu
         # checks whether it ended up empty. Part of NTP improvements in PR#39092
         java.condition("menuModel.isEmpty()", insert_before = "customizeMenuModel(menuModel, delegate);"),

@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("MultiWindowUtils",
+java.type(
+    "MultiWindowUtils",
     # Gate link navigation to a new window on Brave's multi-window preference.
     #
     # Replaces the BraveMultiWindowUtilsClassAdapter redirect, which matched by
@@ -27,7 +28,8 @@ java.type("MultiWindowUtils",
     # preference is off, leaving no way of turning multi-window back on. So the
     # guard goes into a wrapper and the upstream body is left untouched under a
     # second name.
-    java.method("isLinkNavigationToOtherWindowSupported",
+    java.method(
+        "isLinkNavigationToOtherWindowSupported",
         rename_to_impl = "isLinkNavigationToOtherWindowSupportedChromiumImpl",
         wrapper = "if (!BraveMultiWindowUtils.shouldEnableMultiWindows()) return false;\nreturn isLinkNavigationToOtherWindowSupportedChromiumImpl(activity);",
     ),

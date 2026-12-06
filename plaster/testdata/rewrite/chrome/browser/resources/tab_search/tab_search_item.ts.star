@@ -3,8 +3,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-ts.type("TabSearchItemElement",
-    ts.method("dataChanged_",
+ts.type(
+    "TabSearchItemElement",
+    ts.method(
+        "dataChanged_",
         # Display the brave:// scheme instead of chrome:// for internal tab URLs
         # in the Tab Search dialog.
         #

@@ -8,7 +8,8 @@
 # Needed by the two Browser Lock substitutions below.
 re.match(re.pattern(r"^(package [^;]+;\n)", multiline = True), replace = "${1}\nimport org.chromium.chrome.browser.privacy.BraveBrowserLockManager;")
 
-java.type("ScreenshotProtectionController",
+java.type(
+    "ScreenshotProtectionController",
     java.constructor(
         # Re-evaluate FLAG_SECURE immediately whenever BraveBrowserLockManager's
         # own screenshot mode changes.
@@ -21,7 +22,8 @@ java.type("ScreenshotProtectionController",
         java.statement("mTabModelSelector.addObserver(this);", insert_after = """BraveBrowserLockManager.addScreenshotModeObserver(
         activity, this::updateScreenshotProtectionState);"""),
     ),
-    java.method("updateScreenshotProtectionState",
+    java.method(
+        "updateScreenshotProtectionState",
         # Also require FLAG_SECURE for BraveBrowserLockManager's own "Entire
         # application" lock + "Prevent capture" combination, instead of only the
         # tab/policy-based decision.

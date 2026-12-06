@@ -1,4 +1,5 @@
-java.type("ContextMenuItem",
+java.type(
+    "ContextMenuItem",
     # Taking NUM_ENTRIES's value onwards, above its comment.
     java.intdef("Item", add_entries = ["COPY_CLEAN_LINK", "SHARE_CLEAN_LINK"]),
     # Without NUM_ENTRIES, after the last constant.

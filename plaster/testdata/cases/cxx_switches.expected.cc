@@ -8,10 +8,10 @@ std::unique_ptr<Delegate> Create(Mode mode, Kind kind) {
       break;
   }
   switch (mode) {
-    case Mode::kA:
-      return nullptr;
     case Mode::kBrave:
       break;
+    case Mode::kA:
+      return nullptr;
     default:
       break;
   }

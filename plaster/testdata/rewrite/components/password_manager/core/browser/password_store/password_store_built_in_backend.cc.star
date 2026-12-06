@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-cxx.pp_if("BUILDFLAG(IS_IOS)",
+cxx.pp_if(
+    "BUILDFLAG(IS_IOS)",
     # Handle kDeviceManagementError on Android too.
     #
     # SyncService::UserActionableError::kDeviceManagementError is declared for
@@ -14,7 +15,8 @@ cxx.pp_if("BUILDFLAG(IS_IOS)",
     nth = 1,
 )
 
-cxx.pp_if("BUILDFLAG(IS_IOS)",
+cxx.pp_if(
+    "BUILDFLAG(IS_IOS)",
     # Handle kDeviceManagementError on Android too.
     #
     # SyncService::UserActionableError::kDeviceManagementError is declared for
@@ -25,7 +27,8 @@ cxx.pp_if("BUILDFLAG(IS_IOS)",
     nth = 2,
 )
 
-cxx.pp_if("BUILDFLAG(IS_IOS)",
+cxx.pp_if(
+    "BUILDFLAG(IS_IOS)",
     # Handle kDeviceManagementError on Android too.
     #
     # SyncService::UserActionableError::kDeviceManagementError is declared for

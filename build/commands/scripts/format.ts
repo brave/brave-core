@@ -92,6 +92,11 @@ const getAllFiles = () => {
     .split('\n')
 }
 
+// Plaster's golden cases record upstream code as upstream writes it, and
+// the code plaster makes of it; only their .star plasters are formatted.
+const isFormatExcluded = (file: string) =>
+  file.startsWith('plaster/testdata/cases/') && !file.endsWith('.star')
+
 const formatOutput = (result: SpawnSyncReturns<string | NonSharedBuffer>) => {
   return [result.stdout, result.stderr]
     .filter((v) => v.length)
@@ -147,8 +152,21 @@ async function runFormat(
   const shouldRunPrettier = true
   const shouldRunMojomFormat = !options.onlyPrettier
 
-  if (shouldRunGitClFormat) {
-    const clFormatResult = util.run('git', [...args, ...paths], {
+  // git cl format and its formatters have no ignore files, so excluded
+  // files are left out of the paths it is given.
+  const changedFiles = util.getChangedFiles(
+    config.braveCoreDir,
+    options.base,
+    skipLogging,
+    paths,
+  )
+  const excluding = changedFiles.some(isFormatExcluded)
+  const clFormatPaths = excluding
+    ? changedFiles.filter((file) => !isFormatExcluded(file))
+    : paths
+
+  if (shouldRunGitClFormat && !(excluding && clFormatPaths.length === 0)) {
+    const clFormatResult = util.run('git', [...args, ...clFormatPaths], {
       ...cmdOptions,
       continueOnFail: true,
       skipLogging,
@@ -171,14 +189,7 @@ async function runFormat(
     }
   }
 
-  const filesToFormat = options.allFiles
-    ? getAllFiles()
-    : util.getChangedFiles(
-        config.braveCoreDir,
-        options.base,
-        skipLogging,
-        paths,
-      )
+  const filesToFormat = options.allFiles ? getAllFiles() : changedFiles
 
   if (shouldRunPrettier) {
     formatIssues.push(

@@ -3,8 +3,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("SuggestionsConfig",
-    java.field("MAX_TILE_COUNT",
+java.type(
+    "SuggestionsConfig",
+    java.field(
+        "MAX_TILE_COUNT",
         # Expand MAX_TILE_COUNT to 15
         #
         # We want 15 items for our NTP top site tiles on Android:

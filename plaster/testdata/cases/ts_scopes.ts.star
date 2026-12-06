@@ -14,17 +14,20 @@ ts.enum("SelectableType", add_entries = ["AI_CHAT = 2"])
 # The array's elements.
 ts.variable("synced", append_element = "'aiChatSynced'", remove_element = "'readingListSynced'")
 
-ts.function("getPrefs",
+ts.function(
+    "getPrefs",
     # After the key, in the object's trailing comma style.
     ts.object_key("tabsSynced", insert_after = ["aiChatSynced: true"]),
 )
 
 # A handler at the end of the class.
-ts.type("SyncControlsElement",
+ts.type(
+    "SyncControlsElement",
     # After the properties the class declares.
     ts.properties(add = {"aiChatEnabled_": "{type: Boolean}"}),
     # Above the method's doc comment.
-    ts.method("connectedCallback",
+    ts.method(
+        "connectedCallback",
         # Replaced whole.
         ts.statement("const options", replace = "const options = {passive: false};"),
         # The options passed on.

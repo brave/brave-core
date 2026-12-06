@@ -1,0 +1,31 @@
+diff --git a/components/sync/service/sync_prefs.cc b/components/sync/service/sync_prefs.cc
+index 962e0f9ef4684ffbed3d58c8c1e22caf4764d004..a812dd748bc618da5552f440e1798e347bfff79c 100644
+--- a/components/sync/service/sync_prefs.cc
++++ b/components/sync/service/sync_prefs.cc
+@@ -644,6 +644,8 @@ const char* SyncPrefs::GetPrefNameForTypeForTesting(UserSelectableType type) {
+ // static
+ const char* SyncPrefs::GetPrefNameForType(UserSelectableType type) {
+   switch (type) {
++    case UserSelectableType::kAIChat:
++      return prefs::internal::kSyncAIChat;
+     case UserSelectableType::kBookmarks:
+       return prefs::internal::kSyncBookmarks;
+     case UserSelectableType::kPreferences:
+@@ -699,6 +701,8 @@ bool SyncPrefs::IsTypeSupportedInTransportMode(UserSelectableType type) {
+   // Not all types are supported in transport mode, and many require one or more
+   // Features to be enabled.
+   switch (type) {
++    case UserSelectableType::kAIChat:
++      return true;
+     case UserSelectableType::kBookmarks:
+       return base::FeatureList::IsEnabled(
+           switches::kSyncEnableBookmarksInTransportMode);
+@@ -1036,6 +1040,8 @@ bool SyncPrefs::IsTypeSelectedByDefaultInTransportMode(
+     UserSelectableType type,
+     const GaiaId& gaia_id) const {
+   switch (type) {
++    case UserSelectableType::kAIChat:
++      return true;
+     case UserSelectableType::kPayments:
+     case UserSelectableType::kPasswords:
+     case UserSelectableType::kAutofill:

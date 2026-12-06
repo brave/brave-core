@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-ts.type("SettingsSyncControlsElement",
+ts.type(
+    "SettingsSyncControlsElement",
     ts.properties(
         # Declare the AI Chat sync toggle's reactive properties.
         re.match(re.pattern(r"(static override get properties\(\) \{\n *return \{.*?\n)( *)(\};\n *\})", dotall = True), replace = "${1}\n      isAiChatSyncEnabled_: {type: Boolean},\n      aiChatCheckboxLabel_: {type: String},\n${2}${3}"),
@@ -12,7 +13,8 @@ ts.type("SettingsSyncControlsElement",
     #
     # Read at runtime because the AI Chat strings aren't registered in builds
     # without AI Chat, so $i18n{} can't be used in the template.
-    ts.method("connectedCallback",
+    ts.method(
+        "connectedCallback",
         # Notify sync of the page visit from Brave's sync setup route.
         #
         # Brave hosts these controls under BRAVE_SYNC_SETUP, not SYNC_ADVANCED.
@@ -31,7 +33,8 @@ protected accessor aiChatCheckboxLabel_: string =
     #
     # Brave's sync page doesn't hand these controls a sync status, so the
     # upstream logic would leave every toggle disabled.
-    ts.method("disableTypeCheckBox_",
+    ts.method(
+        "disableTypeCheckBox_",
         # Drop the now-redundant `!!` on syncAllDataTypes.
         #
         # The guard above narrows syncPrefs to defined, so lint rejects the `!!`.

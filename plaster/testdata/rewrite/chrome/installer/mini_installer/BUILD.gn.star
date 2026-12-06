@@ -7,13 +7,16 @@
 gn.imports(add = ["//brave/chromium_src/chrome/installer/mini_installer/build.gni"])
 
 # Build the installer archive with the Brave dependencies.
-gn.target("mini_installer_archive",
+gn.target(
+    "mini_installer_archive",
     type = "action",
     retype = "brave_mini_installer_archive_action",
 )
 
-gn.template("generate_mini_installer",
-    gn.target("target_name",
+gn.template(
+    "generate_mini_installer",
+    gn.target(
+        "target_name",
         # Let `generate_mini_installer()` callers add deps.
         gn.condition("defined(invoker.extra_deps)", add = {"deps": "invoker.extra_deps"}),
         type = "executable",

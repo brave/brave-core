@@ -1,1 +1,1 @@
-method_overloads_count.h.star:3:5: cxx.method("RunMenu") matches 2 times in cxx.type("AppMenu")
+method_overloads_count.h.star:4:5: cxx.method("RunMenu") matches 2 times in cxx.type("AppMenu")

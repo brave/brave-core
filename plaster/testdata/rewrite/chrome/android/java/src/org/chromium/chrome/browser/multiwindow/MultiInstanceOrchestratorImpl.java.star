@@ -4,7 +4,8 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Remove final to allow BraveMultiInstanceOrchestratorImpl to extend it.
-java.type("MultiInstanceOrchestratorImpl",
+java.type(
+    "MultiInstanceOrchestratorImpl",
     # Make constructor package-private to allow BraveMultiInstanceOrchestratorImpl to call super().
     java.constructor(visibility = "package"),
     drop_modifiers = "final",

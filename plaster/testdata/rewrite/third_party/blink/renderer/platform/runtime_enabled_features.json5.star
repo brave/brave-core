@@ -65,7 +65,8 @@ json5.entry("ExtensionScriptTagging", set_runtime_feature_state = "disabled")
 # Give FencedFrames a backing base::Feature.
 #
 # Ship the fenced frames API disabled.
-json5.entry("FencedFrames",
+json5.entry(
+    "FencedFrames",
     set = {"base_feature": '"FencedFramesRuntime"'},
     set_runtime_feature_state = "disabled",
 )
@@ -101,7 +102,8 @@ json5.entry("WebAppInstallation", set_runtime_feature_state = "disabled")
 # Ship the WebMCP API base feature enabled.
 #
 # Ship the WebMCP runtime flag stable.
-json5.entry("WebMCP",
+json5.entry(
+    "WebMCP",
     set = {"status": '"stable"'},
     set_runtime_feature_state = "enabled",
 )

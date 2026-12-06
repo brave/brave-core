@@ -471,42 +471,41 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A `switch` within the enclosing scope, by what it switches on.
-    /// `add_case` maps each new case's labels, e.g. `"kA, kB"`, to its
-    /// body, and adds them ahead of the case labelled `before`, or of
-    /// `default`, or after the last.
+    /// `add_case` adds cases, written as code in the switch's style, at its
+    /// top; one block or a list of them.
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named)] add_case: Option<DictRef<'v>>,
-        #[starlark(require = named)] before: Option<&str>,
+        #[starlark(require = named)] add_case: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = switch_scope(
-            eval,
-            Kind::Switch,
-            "cxx.switch",
-            expr,
-            &children.items,
-            add_case,
-            before,
-        )?;
+        let node = switch_scope(eval, Kind::Switch, "cxx.switch", expr, &children.items, add_case)?;
         with_nth(eval, node, nth)
     }
 
     /// A case of the enclosing switch, by its label, or `"default"`.
-    /// `add_label` adds labels falling through to it; `prepend` adds
+    /// `add_entries` adds labels falling through to it; `prepend` adds
     /// statements after its label.
     #[allow(clippy::too_many_arguments)]
     fn case<'v>(
         #[starlark(require = pos)] label: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named)] add_label: Option<Value<'v>>,
+        #[starlark(require = named)] add_entries: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        case_scope(eval, Kind::Case, "cxx.case", label, &children.items, add_label, prepend, remove)
+        case_scope(
+            eval,
+            Kind::Case,
+            "cxx.case",
+            label,
+            &children.items,
+            add_entries,
+            prepend,
+            remove,
+        )
     }
 
     /// The braced list a variable named `var` is initialised with, directly
@@ -2247,36 +2246,27 @@ fn java_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A `switch` within the enclosing scope, by what it switches on.
-    /// `add_case` maps each new case's labels, e.g. `"Type.A, Type.B"`, to
-    /// its body, and adds them in the switch's style ahead of the case
-    /// labelled `before`, or of `default`, or after the last.
+    /// `add_case` adds cases, written as code in the switch's style, at its
+    /// top; one block or a list of them.
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named)] add_case: Option<DictRef<'v>>,
-        #[starlark(require = named)] before: Option<&str>,
+        #[starlark(require = named)] add_case: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = switch_scope(
-            eval,
-            Kind::JavaSwitch,
-            "java.switch",
-            expr,
-            &children.items,
-            add_case,
-            before,
-        )?;
+        let node =
+            switch_scope(eval, Kind::JavaSwitch, "java.switch", expr, &children.items, add_case)?;
         with_nth(eval, node, nth)
     }
 
     /// A case of the enclosing switch, by one of its labels, or
-    /// `"default"`. `add_label` adds labels sharing its body; `prepend`
+    /// `"default"`. `add_entries` adds labels sharing its body; `prepend`
     /// adds statements after its labels.
     fn case<'v>(
         #[starlark(require = pos)] label: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named)] add_label: Option<Value<'v>>,
+        #[starlark(require = named)] add_entries: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
@@ -2286,7 +2276,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
             "java.case",
             label,
             &children.items,
-            add_label,
+            add_entries,
             prepend,
             false,
         )
@@ -2525,28 +2515,18 @@ fn initialiser_scope<'v>(
     declare(eval, kind, var, actions, &[])
 }
 
-/// What a switch scope takes, in any language.
+/// What a switch scope takes, in any language: `add_case`, the code of
+/// cases added at its top.
 fn switch_scope<'v>(
     eval: &mut Evaluator<'v, '_, '_>,
     kind: Kind,
     what: &str,
     expr: &str,
     children: &[Value<'v>],
-    add_case: Option<DictRef<'v>>,
-    before: Option<&str>,
+    add_case: Option<Value<'v>>,
 ) -> Result<Node> {
-    let mut cases = Vec::new();
-    for (labels, body) in add_case.iter().flat_map(|d| d.iter()) {
-        let (Some(labels), Some(body)) = (labels.unpack_str(), body.unpack_str()) else {
-            bail!("{what}: `add_case` maps labels to bodies");
-        };
-        cases.push((labels.to_owned(), body.to_owned()));
-    }
-    let actions = match (cases.is_empty(), before) {
-        (true, Some(_)) => bail!("{what}: `before` places `add_case`'s cases"),
-        (true, None) => Vec::new(),
-        (false, before) => vec![Action::AddCases { cases, before: before.map(str::to_owned) }],
-    };
+    let cases = strings(what, "add_case", add_case)?;
+    let actions = if cases.is_empty() { Vec::new() } else { vec![Action::AddCases(cases)] };
     let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
     declare(eval, kind, &expr, actions, children)
 }
@@ -2559,18 +2539,18 @@ fn case_scope<'v>(
     what: &str,
     label: &str,
     children: &[Value<'v>],
-    add_label: Option<Value<'v>>,
+    add_entries: Option<Value<'v>>,
     prepend: Option<&str>,
     remove: bool,
 ) -> Result<Node> {
     let mut actions = Vec::new();
     if remove {
-        if add_label.is_some() || prepend.is_some() {
+        if add_entries.is_some() || prepend.is_some() {
             bail!("{what}: a case removed takes nothing else");
         }
         actions.push(Action::Remove);
     }
-    let labels = strings(what, "add_label", add_label)?;
+    let labels = strings(what, "add_entries", add_entries)?;
     if !labels.is_empty() {
         actions.push(Action::AddLabels(labels));
     }
@@ -2623,8 +2603,20 @@ fn expect_count(what: &str, expect: Option<Value>) -> Result<Expect> {
     }
 }
 
+#[starlark_module]
+fn plaster_globals(builder: &mut GlobalsBuilder) {
+    /// `text` as a snippet of code, for any argument taking code: written in
+    /// triple quotes on lines of their own, at the indentation of the
+    /// plaster, it loses those lines and the indentation its lines share.
+    /// Blank lines it opens or ends with set it apart.
+    fn snippet(#[starlark(require = pos)] text: &str) -> anyhow::Result<String> {
+        Ok(crate::code::snippet(text))
+    }
+}
+
 fn globals() -> Globals {
     GlobalsBuilder::standard()
+        .with(plaster_globals)
         .with_namespace("cxx", cxx_members)
         .with_namespace("re", re_members)
         .with_namespace("gn", gn_members)

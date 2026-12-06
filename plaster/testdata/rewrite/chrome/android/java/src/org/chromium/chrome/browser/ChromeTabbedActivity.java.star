@@ -3,11 +3,15 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("ChromeTabbedActivity",
-    java.method("initializeCompositor",
-        java.anonymous("TabModelSelectorTabModelObserver",
+java.type(
+    "ChromeTabbedActivity",
+    java.method(
+        "initializeCompositor",
+        java.anonymous(
+            "TabModelSelectorTabModelObserver",
             # Only remove a window with zero tabs when Brave allows it
-            java.method("closeIfNoTabsAndHomepageEnabled",
+            java.method(
+                "closeIfNoTabsAndHomepageEnabled",
                 rename_to_impl = "closeIfNoTabsAndHomepageEnabled_ChromiumImpl",
                 wrapper = """if (getTabModelSelector().getTotalTabCount() == 0) {
     shouldRemoveWindowWithZeroTabs = shouldRemoveWindowWithZeroTabs && org.chromium.chrome.browser.partnercustomizations.CloseBraveManager.shouldCloseAppWithZeroTabs();
@@ -16,17 +20,21 @@ closeIfNoTabsAndHomepageEnabled_ChromiumImpl(isPendingClosure, shouldRemoveWindo
             ),
         ),
     ),
-    java.method("createTabModels",
-        java.anonymous("TabModelSelectorObserver",
+    java.method(
+        "createTabModels",
+        java.anonymous(
+            "TabModelSelectorObserver",
             # Notify Brave once tab state has been initialized
-            java.method("onTabStateInitialized",
+            java.method(
+                "onTabStateInitialized",
                 rename_to_impl = "onTabStateInitialized_ChromiumImpl",
                 impl_visibility = "private",
                 wrapper = "onTabStateInitialized_ChromiumImpl();\nonTabStateInitializedHandler();",
             ),
         ),
     ),
-    java.method("onSaveInstanceState",
+    java.method(
+        "onSaveInstanceState",
         # Keep the Private tab cipher key when the activity is recreated.
         #
         # The key that encrypts Private tab state is only created the first time a

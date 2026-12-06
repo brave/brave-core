@@ -8,7 +8,8 @@ py.assignment("IGNORED", prepend_element = "r'.Brave'")
 py.assignment("DISABLED", append_element = "'d'", remove_element = "'b'")
 
 # A wrapper, set apart by two blank lines.
-py.function("build",
+py.function(
+    "build",
     # Elements, comments aside.
     py.assignment("cmd", where_element = "'tool'", remove_element = ["'--map-id-template'", "f'{options.name}'"]),
     # One more argument.
@@ -21,7 +22,8 @@ py.function("build",
     add_decorator = "brave_utils.traced",
 )
 
-py.type("Config",
+py.type(
+    "Config",
     # Ahead of the method.
     py.assignment("channel", insert_after = "branding: str = ''"),
     # At the start of the method.

@@ -6,12 +6,14 @@
 # Import Brave's routes so the Brave sections can be added to the router.
 ts.imports(add = "import addBraveRoutes from './brave_routes.js'")
 
-ts.function("createRoutes",
+ts.function(
+    "createRoutes",
     # Wire Brave's routes into the router `createRoutes()` builds.
     ts.statement("return r as unknown as SettingsRoutes;", insert_before = "addBraveRoutes(r);"),
 )
 
-ts.function("getTopLevelRoute",
+ts.function(
+    "getTopLevelRoute",
     # Make Brave's get-started route the top level route for non-guests.
     #
     # Brave has no People section; its profile and import routes live under

@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("IncognitoCustomTabSnapshotControllerTest",
+java.type(
+    "IncognitoCustomTabSnapshotControllerTest",
     # Construct via an empty anonymous subclass, since the class under test
     # is now abstract.
     #

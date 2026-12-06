@@ -1,10 +1,14 @@
-java.type("Outer",
-    java.method("draw",
+java.type(
+    "Outer",
+    java.method(
+        "draw",
         # In one method, so scoped to it.
         re.match(re.pattern(r"paint\(RED\);"), replace = "paint(BRAVE);"),
     ),
-    java.type("Inner",
-        java.method("go",
+    java.type(
+        "Inner",
+        java.method(
+            "go",
             # In an anonymous class's method, so scoped to the method holding it.
             re.match(re.pattern(r"step\(\);"), replace = "braveStep();"),
         ),

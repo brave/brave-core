@@ -1,6 +1,7 @@
 # Rename the upstream class.
 # Befriend the Brave subclass.
-cxx.type("Launcher",
+cxx.type(
+    "Launcher",
     # Later entries name the class by its new name.
     cxx.method("OnFinished", make_virtual = True),
     # The first hook.

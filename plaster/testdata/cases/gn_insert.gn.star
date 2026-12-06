@@ -5,6 +5,7 @@ gn.target("browser", insert = {
     # A one-line list gaining an item is written an item per line.
     "sources": "brave_browser.cc",
 })
+
 # Exercises gn.target("app").
 gn.target("app", insert = {
     # No `deps`: a new assignment, where the style guide orders it.

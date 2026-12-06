@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("ManageSyncSettings",
+java.type(
+    "ManageSyncSettings",
     # Make mSyncTypeSwitchPreferencesMap protected so BraveManageSyncSettings
     # can register the AI Chat toggle. Replaces the bytecode visibility tweak.
     java.field("mSyncTypeSwitchPreferencesMap", visibility = "protected"),
@@ -19,12 +20,14 @@ java.type("ManageSyncSettings",
     # BraveManageSyncSettingsClassAdapter, which used to widen these fields and
     # delete the subclass copies that shadowed them.
     java.field("mSyncEncryption", visibility = "protected"),
-    java.method("onPreferenceChange",
+    java.method(
+        "onPreferenceChange",
         # Skip the isUsingExplicitPassphrase() block in onPreferenceChange()
         #
         # It suppresses the "addresses not encrypted" warning, which is not
         # applicable to Brave's sync model.
-        java.statement("if (mSyncService.isUsingExplicitPassphrase()",
+        java.statement(
+            "if (mSyncService.isUsingExplicitPassphrase()",
             insert_before = "if (false)  // Suppress the \"addresses not encrypted\" warning (not applicable to Brave's sync model).",
         ),
     ),
@@ -46,13 +49,15 @@ java.type("ManageSyncSettings",
     # leaves BraveManageSyncSettings with a null preference screen. Returning
     # false restores the unconditional inflation this page had before.
     java.method("isSignedOut", prepend = "if (true) return false;  // Brave Sync never has a Chromium primary account."),
-    java.method("updateSyncPreferences",
+    java.method(
+        "updateSyncPreferences",
         # Use an account with stub AccountInfo for primaryAccount in updateSyncPreferences
         #
         # This forces the signed-in account name passed to
         # onGoogleActivityControlsClicked to be a stub "none" string, keeping Brave's Google
         # account details out of the activity controls flow.
-        re.match(re.literal("primaryAccount = getIdentityManager().getPrimaryAccountInfo()"),
+        re.match(
+            re.literal("primaryAccount = getIdentityManager().getPrimaryAccountInfo()"),
             replace = "primaryAccount = new AccountInfo.Builder(\"\", new org.chromium.google_apis.gaia.GaiaId(\"none\")).build()",
         ),
     ),

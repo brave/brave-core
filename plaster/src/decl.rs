@@ -541,12 +541,8 @@ pub enum Action {
     AddCapture(Vec<String>),
     /// Adds labels to a case, sharing its body.
     AddLabels(Vec<String>),
-    /// Adds cases to a switch, by their labels and bodies, ahead of the
-    /// case labelled `before`, or of `default`.
-    AddCases {
-        cases: Vec<(String, String)>,
-        before: Option<String>,
-    },
+    /// Adds cases, as code, at the top of a switch.
+    AddCases(Vec<String>),
     /// Renames a method to `name`, optionally with another `visibility`,
     /// and puts a method with its signature and `wrapper` as body in its
     /// place.

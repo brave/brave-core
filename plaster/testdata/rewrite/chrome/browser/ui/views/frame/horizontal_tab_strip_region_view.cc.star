@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-cxx.function("CreateTabStrip",
+cxx.function(
+    "CreateTabStrip",
     # Replace TabStrip construction with BraveTabStrip
     re.match(re.pattern(r"std::make_unique<TabStrip>"), replace = "std::make_unique<BraveTabStrip>"),
     # Declare the hover card controller as BraveTabHoverCardController
@@ -15,12 +16,14 @@ cxx.function("CreateTabStrip",
 # Use BraveBrowserTabStripController in place of BrowserTabStripController
 re.match(re.pattern(r"BrowserTabStripController"), replace = "BraveBrowserTabStripController", expect = 3)
 
-cxx.function("HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld",
+cxx.function(
+    "HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld",
     # Construct BraveNewTabButton instead of NewTabButton
     re.match(re.pattern(r"std::make_unique<NewTabButton>"), replace = "std::make_unique<BraveNewTabButton>"),
 )
 
-cxx.function("HorizontalTabStripRegionViewOld::UpdateButtonBorders",
+cxx.function(
+    "HorizontalTabStripRegionViewOld::UpdateButtonBorders",
     # Read the new tab button size from BraveNewTabButton::GetButtonSize()
     #
     # The Brave new tab button size varies with the tabs update feature flag,

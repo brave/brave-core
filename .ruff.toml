@@ -17,6 +17,7 @@ extend-exclude = [
 
   # Plaster's golden fixtures record a rewriter's exact output.
   "tools/cr/test/plasters",
+  "plaster/testdata/cases",
 ]
 
 [format]

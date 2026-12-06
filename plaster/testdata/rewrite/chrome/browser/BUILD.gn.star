@@ -4,12 +4,14 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Depend on the Brave browser core.
-gn.target("browser",
+gn.target(
+    "browser",
     insert = {"public_deps": "//brave/browser:core"},
 )
 
 # Our about_flags.cc override includes brave/browser/about_flags.cc, which directly includes the v8 buildflags header.
-gn.target("core",
+gn.target(
+    "core",
     add = {"deps": "[ \"//brave/components/v8/buildflags\" ]"},
 )
 

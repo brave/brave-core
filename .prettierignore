@@ -56,6 +56,10 @@ components/brave_wallet/resources/solana_web3_script.js
 # stays formatted the same way.
 /tools/cr/test/plasters/
 
+# Plaster's golden cases record upstream code as upstream writes it, and the
+# code plaster makes of it.
+/plaster/testdata/cases/
+
 # Ignore generated bots config output.
 /infra/config/generated/**/*.json
 

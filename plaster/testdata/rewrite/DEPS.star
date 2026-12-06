@@ -3,8 +3,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-py.assignment("hooks",
-    py.entry("mac_toolchain",
+py.assignment(
+    "hooks",
+    py.entry(
+        "mac_toolchain",
         # Disable the mac_toolchain hook by neutralising its condition.
         #
         # Brave has its own script to download the hermetic toolchain,

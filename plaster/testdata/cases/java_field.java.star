@@ -1,8 +1,10 @@
-java.type("Tiles",
+java.type(
+    "Tiles",
     # Exercises java.field("MAX_TILE_COUNT").
     java.field("MAX_TILE_COUNT", set_value = "12"),
     # Exercises java.field("mTiles").
-    java.field("mTiles",
+    java.field(
+        "mTiles",
         visibility = "protected",
         drop_modifiers = "final",
         insert_after = "private @Nullable List<Tile> mBraveTiles;",

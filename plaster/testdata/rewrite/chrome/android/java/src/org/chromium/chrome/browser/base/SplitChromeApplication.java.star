@@ -3,8 +3,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("SplitChromeApplication",
-    java.method("loadNativeLibraryAndInitFeatureList",
+java.type(
+    "SplitChromeApplication",
+    java.method(
+        "loadNativeLibraryAndInitFeatureList",
         # Defer early feature list init on first run for non-Chrome-branded builds.
         #
         # Since IS_CHROME_BRANDED = false for Brave, the upstream condition

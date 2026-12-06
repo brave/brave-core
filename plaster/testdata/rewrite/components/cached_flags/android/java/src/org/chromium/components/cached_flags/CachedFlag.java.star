@@ -3,7 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-java.type("CachedFlag",
+java.type(
+    "CachedFlag",
     # Make mDefaultValue protected and non-final so BraveCachedFlag can override it from the subclass constructor via maybeOverrideDefaultValue(), replacing the fragile bytecode deleteField/makeProtectedField approach.
     java.field("mDefaultValue", visibility = "protected", drop_modifiers = "final"),
 )

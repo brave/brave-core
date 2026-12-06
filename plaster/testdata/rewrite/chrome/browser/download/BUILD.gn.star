@@ -7,6 +7,7 @@
 gn.condition("is_android && !enable_desktop_android_extensions", set_condition = "is_android && !enable_extensions_core")
 
 # Add the deps the Brave download overrides need.
-gn.target("impl",
+gn.target(
+    "impl",
     add = {"deps": "[ \"//brave/components/brave_shields/core/browser\" ]"},
 )

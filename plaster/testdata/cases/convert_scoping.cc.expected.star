@@ -1,9 +1,11 @@
-cxx.function("Widget::Draw",
+cxx.function(
+    "Widget::Draw",
     # In one function, so scoped to it.
     re.match(re.pattern(r"Paint\(kRed\);"), replace = "Paint(kBrave);"),
 )
 
-cxx.type("Widget",
+cxx.type(
+    "Widget",
     # In a class, so scoped to it.
     re.match(re.pattern(r"int value_ = 1;"), replace = "int value_ = 2;"),
 )

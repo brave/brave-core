@@ -274,3 +274,48 @@ fn enclosed(text: &str) -> bool {
     }
     false
 }
+
+/// `text` as a snippet of code: without the line break it opens with and
+/// the blank line it closes with, as triple quotes on lines of their own
+/// frame it, and without the indentation its lines share. A blank line it
+/// ends with is kept as one.
+pub fn snippet(text: &str) -> String {
+    let body = text.strip_prefix('\n').unwrap_or(text);
+    let body = match body.rsplit_once('\n') {
+        Some((body, closing)) if closing.chars().all(|c| c == ' ' || c == '\t') => body,
+        _ => body,
+    };
+    let lines: Vec<&str> = body.split('\n').collect();
+    let shared = lines
+        .iter()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| l.len() - l.trim_start().len())
+        .min()
+        .unwrap_or(0);
+    let mut code =
+        lines.iter().map(|l| l.get(shared..).unwrap_or("")).collect::<Vec<_>>().join("\n");
+    // A trailing line break is not a line, so a closing blank line takes two.
+    if lines.len() > 1 && lines.last().is_some_and(|l| l.trim().is_empty()) {
+        code.push('\n');
+    }
+    code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::snippet;
+
+    #[test]
+    fn snippets_lose_their_framing_and_shared_indent() {
+        assert_eq!(
+            snippet("\n        if (x) {\n          y();\n        }\n    "),
+            "if (x) {\n  y();\n}"
+        );
+        assert_eq!(snippet("  a;"), "a;");
+    }
+
+    #[test]
+    fn blank_lines_around_a_snippet_are_kept() {
+        assert_eq!(snippet("\n\n    a;\n\n    "), "\na;\n\n");
+    }
+}

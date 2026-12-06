@@ -9,7 +9,8 @@
 # upstream SnackbarManager import — still needed elsewhere in this file.
 java.construction("SnackbarManager", replace = "org.chromium.chrome.browser.ui.messages.snackbar.BraveSnackbarManager")
 
-java.type("ChromeActivity",
+java.type(
+    "ChromeActivity",
     # Add a hook called once tab state has been restored.
     #
     # Lets Brave-side code act on it without having to patch every
