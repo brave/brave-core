@@ -22,44 +22,38 @@ pub struct Cases {
     pub falls_through: bool,
 }
 
-/// The labels a C++ or Java case group's text has.
+/// A case's label: `case X:`, past any `::` in `X`, `case X, Y ->`, or
+/// `default`, with what it labels.
+static LABEL: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
+    fancy_regex::Regex::new(r"^\s*(?:case\s+(?<labels>(?:[^:]|::)+?)|default)\s*(?:->|:(?!:))")
+        .expect("valid")
+});
+
+/// The labels a C++ or Java case group's text opens with, in order.
 pub fn labels_of(text: &str) -> Vec<String> {
     let mut labels = Vec::new();
-    let mut rest = text.trim_start();
-    loop {
-        if let Some(after) = rest.strip_prefix("default") {
-            labels.push("default".to_owned());
-            rest = after.trim_start().trim_start_matches([':', '-', '>']).trim_start();
-            continue;
+    let mut rest = text;
+    while let Ok(Some(label)) = LABEL.captures(rest) {
+        match label.name("labels") {
+            Some(list) => labels.extend(list.as_str().split(',').map(collapse)),
+            None => labels.push("default".to_owned()),
         }
-        let Some(after) = rest.strip_prefix("case") else {
-            break;
-        };
-        // Up to the `:` ending the label, past any `::` in it, or `->`.
-        let bytes = after.as_bytes();
-        let mut end = None;
-        let mut i = 0;
-        while i < bytes.len() {
-            match bytes[i] {
-                b':' if bytes.get(i + 1) == Some(&b':') => i += 2,
-                b':' => {
-                    end = Some((i, i + 1));
-                    break;
-                }
-                b'-' if bytes.get(i + 1) == Some(&b'>') => {
-                    end = Some((i, i + 2));
-                    break;
-                }
-                _ => i += 1,
-            }
-        }
-        let Some((label_end, next)) = end else {
-            break;
-        };
-        labels.extend(after[..label_end].split(',').map(collapse).filter(|l| !l.is_empty()));
-        rest = after[next..].trim_start();
+        rest = &rest[label.get(0).expect("whole match").end()..];
     }
     labels
+}
+
+/// A case group's text after its labels, comments aside.
+pub fn statements_after_labels(text: &str) -> String {
+    let mut rest = text;
+    while let Ok(Some(label)) = LABEL.captures(rest) {
+        rest = &rest[label.get(0).expect("whole match").end()..];
+    }
+    rest.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with("//"))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// The cases `block` holds, parsed in a switch of `language`, or what keeps
@@ -115,42 +109,6 @@ pub fn parse(
         arrow,
         falls_through,
     }))
-}
-
-/// A colon case group's text after its labels, comments aside.
-pub fn statements_after_labels(text: &str) -> String {
-    let mut rest = text.trim_start();
-    loop {
-        let label = if rest.starts_with("default") {
-            rest.find(':').map(|i| i + 1)
-        } else if let Some(after) = rest.strip_prefix("case") {
-            let bytes = after.as_bytes();
-            let mut i = 0;
-            let mut end = None;
-            while i < bytes.len() {
-                match bytes[i] {
-                    b':' if bytes.get(i + 1) == Some(&b':') => i += 2,
-                    b':' => {
-                        end = Some(4 + i + 1);
-                        break;
-                    }
-                    _ => i += 1,
-                }
-            }
-            end
-        } else {
-            None
-        };
-        let Some(end) = label else {
-            break;
-        };
-        rest = rest[end..].trim_start();
-    }
-    rest.lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with("//"))
-        .collect::<Vec<_>>()
-        .join("\n")
 }
 
 #[cfg(test)]

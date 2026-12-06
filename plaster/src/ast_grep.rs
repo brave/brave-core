@@ -59,6 +59,8 @@ pub fn to_yaml(value: serde_json::Value) -> serde_yaml::Value {
 pub struct Match {
     pub range: Range<usize>,
     pub captures: HashMap<String, Range<usize>>,
+    /// What each `$$$` metavariable matched, a node at a time.
+    pub multi: HashMap<String, Vec<Range<usize>>>,
 }
 
 /// Each rule's matches, in source order.
@@ -88,6 +90,8 @@ struct JsonOffsets {
 #[derive(Default, Deserialize)]
 struct JsonMetaVariables {
     single: HashMap<String, JsonCapture>,
+    #[serde(default)]
+    multi: HashMap<String, Vec<JsonCapture>>,
 }
 
 #[derive(Deserialize)]
@@ -158,20 +162,24 @@ impl AstGrep {
         for line in output.lines() {
             let found: JsonMatch = serde_json::from_str(line)
                 .with_context(|| format!("parsing ast-grep output: {line}"))?;
-            let captures = found
+            let range = |capture: JsonCapture| {
+                let offsets = capture.range.byte_offset;
+                offsets.start..offsets.end
+            };
+            let captures =
+                found.meta_variables.single.into_iter().map(|(n, c)| (n, range(c))).collect();
+            let multi = found
                 .meta_variables
-                .single
+                .multi
                 .into_iter()
-                .map(|(name, capture)| {
-                    let offsets = capture.range.byte_offset;
-                    (name, offsets.start..offsets.end)
-                })
+                .map(|(n, all)| (n, all.into_iter().map(range).collect()))
                 .collect();
             let offsets = found.range.byte_offset;
-            matches
-                .entry(found.rule_id)
-                .or_default()
-                .push(Match { range: offsets.start..offsets.end, captures });
+            matches.entry(found.rule_id).or_default().push(Match {
+                range: offsets.start..offsets.end,
+                captures,
+                multi,
+            });
         }
         for list in matches.values_mut() {
             list.sort_by_key(|m| (m.range.start, m.range.end));

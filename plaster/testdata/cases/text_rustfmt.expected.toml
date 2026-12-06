@@ -1,0 +1,9 @@
+edition = "2024"
+
+ignore = [
+  "third_party/rust/",
+  "tools/crates/vendor/",
+  "brave/third_party/",
+  "brave/tools/crates/vendor/",
+]
+skip_children = true  # Do not format submodules.

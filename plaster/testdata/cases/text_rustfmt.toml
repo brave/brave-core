@@ -1,0 +1,6 @@
+edition = "2024"
+
+ignore = [
+  "third_party/rust/",
+  "tools/crates/vendor/",
+]

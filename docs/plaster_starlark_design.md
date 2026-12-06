@@ -671,33 +671,31 @@ scopes always come first and the scope's own actions last.
 | Action | Accepted by | Meaning |
 |---|---|---|
 | `prepend = code` | bodies (function, method, target, block, element) | Insert at the start of the body |
-| `append = code` | bodies | Insert at the end of the body (before the closing brace or a trailing `return`, see `before_return`) |
-| `before_return = code` | function bodies | Insert before every `return` in the body |
-| `insert_before(anchor, code)` / `insert_after(anchor, code)` | any scope | Insert relative to an anchor unique within the scope |
-| `replace(old, new)` | any scope | Replace literal text unique within the scope |
-| `re.match(re.pattern(...), edit, expect = 1)` | any scope | Scoped regex; the escape hatch (see "Matchers as Starlark configuration") |
-| `remove = True` | any scope | Delete the scope's whole span |
-| `disable = True` | function, statement, block, element | Keep the text but neutralise it (`#if 0`, `if ((false))`, `<!-- -->`, `//`), language-defined |
-| `wrap = guard` | any scope | Surround with a guard: `preprocessor_if(...)`, `jinja_if(...)`, `gn_if(...)` |
-| `rename = name` | named scopes | Rename the declaration and its references in the file |
-| `replace_token(old, new)` | any scope | Whole-token replacement, outside strings and comments |
+| `append = code` | bodies | Insert at the end of the body |
+| `before_return = code` | functions and methods (C++, Java, TypeScript, Python) | Insert before every `return` of the body, those of nested functions and lambdas aside; a `return` sharing its line, or held by an `if` or `else` without braces, is a conflict |
+| `insert_before(anchor, code)` / `insert_after(anchor, code)` | within any scope, as children | Lines before or after the line holding `anchor`, a literal or an `re.pattern`, unique within the scope, at its indentation |
+| `re.match(re.pattern(...), replace = ..., expect = 1)` | any scope | Scoped regex; the escape hatch (see "Matchers as Starlark configuration") |
+| `remove = True` | declarations and code scopes in every language, and text lines and regions | Delete the scope's lines, with the comments directly above them |
+| `disable = True` | statements, calls, conditions, loops and functions | Keep the text but leave it out: `#if 0` in C++, line comments elsewhere |
+| `wrap = guard` | C++ declarations and code; GN targets | Surround with a guard: `preprocessor_if(...)`, `gn_if(...)` |
+| `rename = name` | named declarations | Rename the declaration and every code token of its name in the file, as a `chromium_src` `#define` does |
+| `replace_token(old, new)` | within any scope, as children | Every code token `old`, as the file's grammar reads tokens, strings and comments aside; whole words in a file with no grammar |
 | `add_entries = [...]` | enum-like scopes | Append entries, maintaining any sentinel |
 | `append_element = x` / `remove_element = x` | list-like scopes | Add to or remove from a list, array, tuple, initialiser |
 | `set = value` / `set = {key: value}` | value-bearing scopes | Replace a value or keyed values |
-| `add_argument(text, position = "last")` | call scopes | Add an argument at a call site |
-| `add_parameter(text, position = "last", default = None)` | function scopes | Add a parameter, keeping declaration and definition consistent |
-| `and_condition = expr` / `or_condition = expr` / `set_condition = expr` | condition-like scopes | Strengthen, weaken or replace a condition, parenthesising correctly |
+| `add_argument = text`, `argument_position = n` | call scopes | Add an argument at a call site: after the last, or at position `n`, from 0 |
+| `add_parameter(text, position = "last", default = None)` | function scopes | Add a parameter, keeping declaration and definition consistent (parked with the symbol graph) |
+| `add_and` / `add_or` / `set_condition` | condition-like scopes | Strengthen, weaken or replace a condition, parenthesising correctly |
 | `add_import = ...` | file and import scopes | Language-appropriate import |
 
-`anchor` arguments accept a literal (the default), `re(...)` for a pattern,
-or a nested scope, so `insert_after(cxx.call("Navigate"), "...")` anchors on a
-call rather than its text.
+Tokens, calls' arguments and returns are found with ast-grep in the file's
+grammar; text scopes, with the text.
 
 ### Shared helpers
 
 | Helper | Purpose |
 |---|---|
-| `preprocessor_if(cond)`, `jinja_if(cond)`, `gn_if(cond)` | Guards for `wrap` and for inserted code |
+| `preprocessor_if(cond)`, `gn_if(cond)` | Guards for `wrap`; `jinja_if(cond)` with the XML vocabulary |
 | `mirror(symbol, name)` | An entry that mirrors an exported symbol in another language |
 | `re(pattern, flags = [])` | A regex anchor |
 | `snippet("""...""")` | Code for any argument taking code, written in triple quotes on lines of their own at the plaster's indentation: it loses those lines and the indentation its lines share, and a blank line it opens or ends with sets it apart. A plain string is taken as written. |
@@ -1021,7 +1019,7 @@ replaces finding out at `gn gen`.
 | JSON5 (`json5`) | `entry(name)`: the list entry with that `name`, as in Blink's `runtime_enabled_features`; `list(key)`: a list the top-level object holds | `set = {field: value}`; `prepend`/`append` elements; `set_runtime_feature_state` (22) |
 | Proto (`proto`) | `imports()`, `message(name)`, `enum(name)` | `add_import`, `add_field` (checks the field number is unused), `add_entries` |
 | IDL (`idl`) | `interface(name)`, `attribute(name)` | `add_extended_attribute`, `add_members` |
-| Text (`text`) | `file()`, `line(text)`, `region(start, end)` | `insert_before`, `insert_after`, `replace`, `regex`; `add_after_line`, `add_before_line`, `add_at_end_of_the_file` |
+| Text (`text`) | `file()`, `line(text)` (whitespace aside), `region(start, end)`: from a line holding `start` to the next holding `end` | file: `prepend`, `append`; line: `insert_before`, `insert_after`, `replace`, `remove`; region: `prepend` after its first line, `append` before its last at the indentation within, `remove`; regexes and the shared children within any |
 
 XML, JSON5, proto and IDL scopes resolve with ast-grep once their grammars
 are added, and with regex matchers until then; the plaster files are the same

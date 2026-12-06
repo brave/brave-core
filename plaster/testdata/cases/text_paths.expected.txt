@@ -1,0 +1,6 @@
+# Brave's are appended below.
+-third_party/abseil-cpp/
+-third_party/boringssl/
+
+-brave/third_party/argon2/
+-brave/third_party/bip39wally-core-native/

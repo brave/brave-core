@@ -143,7 +143,7 @@ fn collapse(text: &str) -> String {
 
 /// Every code token spelling `name`: types, namespaces, identifiers, and
 /// member initialisers naming a base.
-fn name_tokens(name: &str) -> Value {
+pub fn name_tokens(name: &str) -> Value {
     json!({
         "regex": exact(name),
         "any": [

@@ -35,6 +35,7 @@ pub mod preprocessor;
 pub mod py;
 pub mod replay;
 pub mod sequence;
+pub mod shared;
 pub mod text;
 pub mod ts;
 
@@ -155,6 +156,7 @@ pub fn apply(
         _ => graph::Resolution::default(),
     };
     text::resolve(graph, file, source, &mut resolution)?;
+    shared::resolve(ast_grep, graph, file, source, &mut resolution)?;
     edit::apply_moves(&mut resolution, source);
     graph.check(file, &resolution, source)?;
     Ok(edit::apply(source, &resolution.edits))

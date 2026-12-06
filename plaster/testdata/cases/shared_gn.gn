@@ -1,0 +1,7 @@
+source_set("browser") {
+  sources = [ "browser.cc" ]
+}
+
+source_set("android_only") {
+  sources = [ "android.cc" ]
+}

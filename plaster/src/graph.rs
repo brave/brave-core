@@ -430,7 +430,7 @@ impl Graph {
                     | Action::SetCondition { expect, .. } => Some(*expect),
                     _ => None,
                 })
-                .unwrap_or(if decl.kind == Kind::Name {
+                .unwrap_or(if matches!(decl.kind, Kind::Name | Kind::Token) {
                     Expect::AtLeastOne
                 } else {
                     Expect::Exactly(1)
