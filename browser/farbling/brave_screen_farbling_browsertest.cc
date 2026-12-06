@@ -7,9 +7,12 @@
 #include <array>
 
 #include "base/files/file_path.h"
+#include "base/location.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/path_service.h"
 #include "base/run_loop.h"
+#include "base/strings/strcat.h"
+#include "base/strings/to_string.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/constants/brave_paths.h"
@@ -57,7 +60,10 @@ gfx::Size SmallestAllowedScreenSizeFor(int width, int height) {
 // Farbling spoofs screenX/screenY to [0, 8]. EXPECT_GE(8, value) is not
 // enough: it also passes for unfarbled negative coordinates (e.g. -189
 // on a secondary display).
-void ExpectFarbledScreenCoordinate(int value) {
+void ExpectFarbledScreenCoordinate(
+    int value,
+    base::Location location = base::Location::Current()) {
+  SCOPED_TRACE(location.ToString());
   EXPECT_GE(value, 0);
   EXPECT_LE(value, 8);
 }
@@ -372,6 +378,9 @@ class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
     for (const auto& test_bounds : kTestWindowBounds) {
       SetBounds(test_bounds);
       for (bool allow_fingerprinting : {false, true}) {
+        SCOPED_TRACE(base::StrCat(
+            {test_bounds.ToString(),
+             " allow_fingerprinting=", base::ToString(allow_fingerprinting)}));
         SetFingerprintingSetting(allow_fingerprinting);
         ASSERT_TRUE(
             ui_test_utils::NavigateToURL(browser(), cross_site_parent_url()));
