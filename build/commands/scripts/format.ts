@@ -129,6 +129,9 @@ async function runFormat(
 
   args.push('--python')
 
+  // Format Starlark files with lucicfg fmt (buildifier), as upstream does.
+  args.push('--lucicfg')
+
   // Disable clang-formatting .ts/.js files. We use prettier instead.
   args.push('--no-js')
 
