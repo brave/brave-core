@@ -50,9 +50,10 @@ its re-formatting of the rest of the file.
 
 Given upstream (replay reads it, and `convert` takes the checkout as a
 third argument), a C++ regex is scoped to the function, or else the class,
-it matches only within, and a Java regex to the method, or else the type,
-nested in the types holding it: when that definition's name binds it alone,
-among its siblings for Java, and the
+it matches only within; a Java regex to the method, or else the type,
+nested in the types holding it; and a TypeScript regex to the method, within
+its class, or else the class or function: when that definition's name binds
+it alone, among its siblings for Java and TypeScript, and the
 regex matches its text alone as it does the whole file's, so a lookahead
 past its end leaves it unscoped. Scoped, a regex can no longer match
 elsewhere as the file changes upstream.

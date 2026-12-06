@@ -130,8 +130,8 @@ enum Item {
     GnVariable(usize),
     /// The GN targets of one template, or of none.
     GnTemplate(Option<String>),
-    /// Java types holding scoped regexes, from the top level.
-    JavaScope(usize),
+    /// Java or TypeScript scopes holding scoped regexes, from the top level.
+    NestedScope(usize),
     /// A call of its own, such as a regex.
     Call {
         comment: String,
@@ -141,24 +141,25 @@ enum Item {
     },
 }
 
-/// A Java type or method regexes are scoped to, with those nested in it.
-struct JavaScope {
+/// A Java or TypeScript scope regexes are scoped to, with those nested in
+/// it.
+struct NestedScope {
     kind: &'static str,
     name: String,
-    children: Vec<JavaScope>,
+    children: Vec<NestedScope>,
     regexes: Vec<(String, String)>,
 }
 
-impl JavaScope {
+impl NestedScope {
     /// The scope at `path` below this one, created as needed.
-    fn at(&mut self, path: &[(&'static str, String)]) -> &mut JavaScope {
+    fn at(&mut self, path: &[(&'static str, String)]) -> &mut NestedScope {
         let Some(((kind, name), rest)) = path.split_first() else {
             return self;
         };
         let index = match self.children.iter().position(|c| c.kind == *kind && c.name == *name) {
             Some(index) => index,
             None => {
-                self.children.push(JavaScope {
+                self.children.push(NestedScope {
                     kind,
                     name: name.clone(),
                     children: Vec::new(),
@@ -237,7 +238,7 @@ struct File {
     ts_imports: Vec<String>,
     ts_import_comments: Vec<String>,
     /// Java types holding scoped regexes, from the top level.
-    java_scopes: Vec<JavaScope>,
+    nested_scopes: Vec<NestedScope>,
     /// `add_after_includes`'s code.
     after_includes: Option<String>,
     enums: Vec<Enum>,
@@ -1049,7 +1050,7 @@ fn render(file: &File) -> Result<String> {
             out.push('\n');
         }
         match item {
-            Item::JavaScope(index) => file.java_scopes[*index].render("", &mut out),
+            Item::NestedScope(index) => file.nested_scopes[*index].render("", &mut out),
             Item::Call { comment: c, call, .. } => {
                 out.push_str(&comment(c, ""));
                 out.push_str(call);
@@ -1369,9 +1370,9 @@ fn holding(
     (binds && within == ranges).then(|| held.name.clone())
 }
 
-/// A Java type or method a regex may be scoped to: its path of scopes
-/// from the top level, and its span.
-struct JavaDefinition {
+/// A Java or TypeScript definition a regex may be scoped to: its path of
+/// scopes from the top level, and its span.
+struct NestedDefinition {
     path: Vec<(&'static str, String)>,
     range: Range<usize>,
 }
@@ -1379,7 +1380,7 @@ struct JavaDefinition {
 /// The Java types and methods `java.type` and `java.method` bind alone:
 /// types declared at the top level or in a type, methods declared in a
 /// type, each named once among its siblings.
-fn java_definitions(upstream: &Upstream) -> Result<Vec<JavaDefinition>> {
+fn java_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
     let declarations = serde_json::json!({"any": [
         {"kind": "class_declaration"},
         {"kind": "interface_declaration"},
@@ -1409,13 +1410,26 @@ fn java_definitions(upstream: &Upstream) -> Result<Vec<JavaDefinition>> {
         ),
     ];
     let found = upstream.ast_grep.scan("java", &rules, upstream.source)?;
-    let named = |rule: &str| -> Vec<(String, Range<usize>)> {
-        found[rule]
-            .iter()
-            .map(|m| (upstream.source[m.captures["NAME"].clone()].to_owned(), m.range.clone()))
-            .collect()
-    };
-    let (types, methods) = (named("types"), named("methods"));
+    let named = |rule: &str| named_matches(upstream.source, &found[rule]);
+    Ok(nested_definitions("java.type", &named("types"), &[("java.method", named("methods"))]))
+}
+
+/// Definitions by name, with their spans.
+type Named = Vec<(String, Range<usize>)>;
+
+/// Each match's `$NAME`, with its span.
+fn named_matches(source: &str, found: &[crate::ast_grep::Match]) -> Named {
+    found.iter().map(|m| (source[m.captures["NAME"].clone()].to_owned(), m.range.clone())).collect()
+}
+
+/// The definitions a scope binds alone: the types, and the members of
+/// each kind, named once among their siblings, with the path of types
+/// holding each.
+fn nested_definitions(
+    type_kind: &'static str,
+    types: &[(String, Range<usize>)],
+    members: &[(&'static str, Named)],
+) -> Vec<NestedDefinition> {
     // The types holding a span, outermost first.
     let owners = |range: &Range<usize>| -> Vec<&(String, Range<usize>)> {
         let mut owners: Vec<_> = types
@@ -1439,24 +1453,66 @@ fn java_definitions(upstream: &Upstream) -> Result<Vec<JavaDefinition>> {
             .count();
         if twins == 1 && chain.iter().all(|(n, _)| !n.is_empty()) {
             let mut path: Vec<(&'static str, String)> =
-                chain.iter().map(|(n, _)| ("java.type", n.clone())).collect();
+                chain.iter().map(|(n, _)| (type_kind, n.clone())).collect();
             path.push((kind, name.to_owned()));
-            definitions.push(JavaDefinition { path, range: range.clone() });
+            definitions.push(NestedDefinition { path, range: range.clone() });
         }
     };
-    for (name, range) in &types {
-        add("java.type", name, range, &types);
+    for (name, range) in types {
+        add(type_kind, name, range, types);
     }
-    for (name, range) in &methods {
-        add("java.method", name, range, &methods);
+    for (kind, named) in members {
+        for (name, range) in named {
+            add(kind, name, range, named);
+        }
     }
-    Ok(definitions)
+    definitions
 }
 
-/// Moves each Java regex matching only within one method, or else one type,
-/// into its scope, nested in the types holding it.
-fn scope_java_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
-    let definitions = java_definitions(upstream)?;
+/// The TypeScript classes, their methods and the functions `ts.type`,
+/// `ts.method` and `ts.function` bind alone: classes and functions at the
+/// top level, exported or not, and methods named once in their class.
+fn ts_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
+    let top = serde_json::json!({"any": [
+        {"inside": {"kind": "program"}},
+        {"inside": {"kind": "export_statement", "inside": {"kind": "program"}}},
+    ]});
+    let classes = serde_json::json!({"any": [
+        {"kind": "class_declaration"},
+        {"kind": "abstract_class_declaration"},
+    ]});
+    let name = serde_json::json!({"has": {"field": "name", "pattern": "$NAME"}});
+    let mut types = classes.clone();
+    types["all"] = serde_json::json!([name, top]);
+    let mut owner = classes;
+    owner["all"] = serde_json::json!([top]);
+    let rules = [
+        Rule::new("types", types),
+        Rule::new(
+            "methods",
+            serde_json::json!({
+                "kind": "method_definition",
+                "inside": {"kind": "class_body", "inside": owner},
+                "all": [name],
+            }),
+        ),
+        Rule::new(
+            "functions",
+            serde_json::json!({"kind": "function_declaration", "all": [name, top]}),
+        ),
+    ];
+    let found = upstream.ast_grep.scan("typescript", &rules, upstream.source)?;
+    let named = |rule: &str| named_matches(upstream.source, &found[rule]);
+    Ok(nested_definitions(
+        "ts.type",
+        &named("types"),
+        &[("ts.method", named("methods")), ("ts.function", named("functions"))],
+    ))
+}
+
+/// Moves each regex matching only within one of `definitions`, the
+/// innermost, into its scope, nested in the types holding it.
+fn scope_nested_regexes(file: &mut File, upstream: &Upstream, definitions: &[NestedDefinition]) {
     let items = std::mem::take(&mut file.items);
     for item in items {
         let Item::Call { comment, call, pattern: Some(pattern) } = &item else {
@@ -1486,32 +1542,38 @@ fn scope_java_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
             continue;
         };
         let (top, rest) = held.path.split_first().expect("a path has a scope");
-        let index = match file.java_scopes.iter().position(|s| s.name == top.1) {
+        let index = match file.nested_scopes.iter().position(|s| s.kind == top.0 && s.name == top.1)
+        {
             Some(index) => index,
             None => {
-                file.java_scopes.push(JavaScope {
+                file.nested_scopes.push(NestedScope {
                     kind: top.0,
                     name: top.1.clone(),
                     children: Vec::new(),
                     regexes: Vec::new(),
                 });
-                file.items.push(Item::JavaScope(file.java_scopes.len() - 1));
-                file.java_scopes.len() - 1
+                file.items.push(Item::NestedScope(file.nested_scopes.len() - 1));
+                file.nested_scopes.len() - 1
             }
         };
-        file.java_scopes[index].at(rest).regexes.push((comment.clone(), call.clone()));
+        file.nested_scopes[index].at(rest).regexes.push((comment.clone(), call.clone()));
     }
-    Ok(())
 }
 
 /// Moves each regex matching only within one function, or else one type,
 /// into its scope, where `cxx.function` or `cxx.type` binds it once.
 fn scope_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
-    if crate::decl::language_of(upstream.file) == Some("java") {
-        return scope_java_regexes(file, upstream);
-    }
-    if crate::decl::language_of(upstream.file) != Some("cpp") {
-        return Ok(());
+    match crate::decl::language_of(upstream.file) {
+        Some("java") => {
+            scope_nested_regexes(file, upstream, &java_definitions(upstream)?);
+            return Ok(());
+        }
+        Some("typescript") => {
+            scope_nested_regexes(file, upstream, &ts_definitions(upstream)?);
+            return Ok(());
+        }
+        Some("cpp") => {}
+        _ => return Ok(()),
     }
     let (functions, types) = definitions(upstream)?;
     let items = std::mem::take(&mut file.items);
