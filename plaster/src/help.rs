@@ -259,9 +259,9 @@ fn distance(a: &str, b: &str) -> usize {
 static SYNTAXES: LazyLock<SyntaxSet> = LazyLock::new(SyntaxSet::load_defaults_newlines);
 static THEMES: LazyLock<ThemeSet> = LazyLock::new(ThemeSet::load_defaults);
 
-/// How many colours the terminal shows: 24-bit if `COLORTERM` says so,
-/// else 256 if `TERM` does, as macOS Terminal's `xterm-256color` does and
-/// SSH passes on, else the 16 of the ANSI palette.
+/// How many colours the terminal shows, for highlighting: 24-bit if `COLORTERM`
+/// says so, else 256 if `TERM` does, as macOS Terminal's `xterm-256color` does
+/// and SSH passes on, else the 16 of the ANSI palette.
 #[derive(Clone, Copy, PartialEq)]
 enum Depth {
     True,
@@ -305,27 +305,18 @@ fn palette_256(c: syntect::highlighting::Color) -> u8 {
     }
 }
 
-/// The escape setting `c` as the foreground, or the background, at `depth`;
-/// none at 16 colours, which keep the terminal's own.
-fn colour(c: syntect::highlighting::Color, background: bool, depth: Depth) -> String {
-    let layer = if background { 48 } else { 38 };
+/// The escape setting `c` as the foreground at `depth`; none at 16
+/// colours, which keep the terminal's own.
+fn colour(c: syntect::highlighting::Color, depth: Depth) -> String {
     match depth {
-        Depth::True => format!("\x1b[{layer};2;{};{};{}m", c.r, c.g, c.b),
-        Depth::Palette256 => format!("\x1b[{layer};5;{}m", palette_256(c)),
+        Depth::True => format!("\x1b[38;2;{};{};{}m", c.r, c.g, c.b),
+        Depth::Palette256 => format!("\x1b[38;5;{}m", palette_256(c)),
         Depth::Ansi16 => String::new(),
     }
 }
 
-/// The background of an added and a removed line of a diff.
-const ADDED: syntect::highlighting::Color =
-    syntect::highlighting::Color { r: 0x23, g: 0x3a, b: 0x2a, a: 0xff };
-const REMOVED: syntect::highlighting::Color =
-    syntect::highlighting::Color { r: 0x4a, g: 0x26, b: 0x2a, a: 0xff };
-
-/// `code` as a block: marked down its left by a bar, its language on its
-/// first line, highlighted as the language says, Starlark as Python, and on
-/// a terminal with 256 colours or more, on a background padded to the widest
-/// line, a diff's added and removed lines on green and red.
+/// `code` as a block: indented, under its language, dimmed, and
+/// highlighted as the language says, Starlark as Python.
 fn highlight(code: &str, language: &str) -> String {
     let extension = match language {
         "" | "python" | "py" | "starlark" | "star" => "py",
@@ -338,48 +329,23 @@ fn highlight(code: &str, language: &str) -> String {
     let syntax = SYNTAXES
         .find_syntax_by_extension(extension)
         .unwrap_or_else(|| SYNTAXES.find_syntax_plain_text());
-    let theme = &THEMES.themes["base16-ocean.dark"];
-    let background = theme.settings.background.unwrap_or(syntect::highlighting::Color::BLACK);
     let depth = depth();
-    let panel = depth != Depth::Ansi16;
     let label = match language {
         "" => "python",
         other => other,
     };
-    let code = code.replace('\t', "    ");
-    let width = code.lines().map(|l| l.chars().count()).max().unwrap_or(0).max(label.len()) + 2;
-    let bar = Style::new().fg_color(Some(AnsiColor::Blue.into())).render();
     let dim = Style::new().dimmed().render();
     let reset = anstyle::Reset.render();
-    let pad = |used: usize, row: syntect::highlighting::Color| match panel {
-        true => format!("{}{}", colour(row, true, depth), " ".repeat(width.saturating_sub(used))),
-        false => String::new(),
-    };
-    let mut out = format!(
-        "  {bar}▌{reset}{} {dim}{label}{reset}{}{reset}\n",
-        colour(background, true, depth),
-        pad(label.len() + 1, background)
-    );
-    let mut lines = HighlightLines::new(syntax, theme);
-    for line in syntect::util::LinesWithEndings::from(&code) {
-        let text = line.trim_end_matches('\n');
-        let row = match (language, text.chars().next()) {
-            ("diff", Some('+')) => ADDED,
-            ("diff", Some('-')) => REMOVED,
-            _ => background,
-        };
+    let mut out = format!("    {dim}{label}{reset}\n");
+    let mut lines = HighlightLines::new(syntax, &THEMES.themes["base16-ocean.dark"]);
+    for line in syntect::util::LinesWithEndings::from(code) {
         let ranges = lines.highlight_line(line, &SYNTAXES).unwrap_or_default();
-        let mut tokens = String::new();
+        out.push_str("    ");
         for (style, part) in ranges {
-            tokens.push_str(&colour(row, true, depth));
-            tokens.push_str(&colour(style.foreground, false, depth));
-            tokens.push_str(part.trim_end_matches('\n'));
+            out.push_str(&colour(style.foreground, depth));
+            out.push_str(part.trim_end_matches('\n'));
         }
-        out.push_str(&format!(
-            "  {bar}▌{reset}{} {tokens}{}{reset}\n",
-            colour(row, true, depth),
-            pad(text.chars().count() + 1, row)
-        ));
+        out.push_str(&format!("{reset}\n"));
     }
     out
 }
