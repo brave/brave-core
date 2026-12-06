@@ -1,0 +1,13 @@
+substitutions:
+  - description: In one function, so scoped to it.
+    regex:
+      pattern: "return ['a']"
+      replace: "return ['a', 'b']"
+  - description: In one method, decorated or not, so scoped to it, within its class.
+    regex:
+      pattern: paint('red')
+      replace: paint('brave')
+  - description: In a setter, whose name binds twice, so scoped to the class.
+    regex:
+      pattern: self._value = value
+      replace: self._value = value + 1

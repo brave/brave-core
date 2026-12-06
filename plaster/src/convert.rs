@@ -1510,6 +1510,43 @@ fn ts_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
     ))
 }
 
+/// The Python classes, their methods and the functions `py.type`,
+/// `py.method` and `py.function` bind alone: classes at the top level or
+/// in a class, functions at the top level, and methods named once in their
+/// class, decorated or not.
+fn py_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
+    let top = serde_json::json!({"any": [
+        {"inside": {"kind": "module"}},
+        {"inside": {"kind": "decorated_definition", "inside": {"kind": "module"}}},
+    ]});
+    let in_class = serde_json::json!({"any": [
+        {"inside": {"kind": "block", "inside": {"kind": "class_definition"}}},
+        {"inside": {"kind": "decorated_definition", "inside": {"kind": "block", "inside": {"kind": "class_definition"}}}},
+    ]});
+    let name = serde_json::json!({"has": {"field": "name", "pattern": "$NAME"}});
+    let rules = [
+        Rule::new(
+            "types",
+            serde_json::json!({"kind": "class_definition", "all": [name, {"any": [top, in_class]}]}),
+        ),
+        Rule::new(
+            "methods",
+            serde_json::json!({"kind": "function_definition", "all": [name, in_class]}),
+        ),
+        Rule::new(
+            "functions",
+            serde_json::json!({"kind": "function_definition", "all": [name, top]}),
+        ),
+    ];
+    let found = upstream.ast_grep.scan("python", &rules, upstream.source)?;
+    let named = |rule: &str| named_matches(upstream.source, &found[rule]);
+    Ok(nested_definitions(
+        "py.type",
+        &named("types"),
+        &[("py.method", named("methods")), ("py.function", named("functions"))],
+    ))
+}
+
 /// Moves each regex matching only within one of `definitions`, the
 /// innermost, into its scope, nested in the types holding it.
 fn scope_nested_regexes(file: &mut File, upstream: &Upstream, definitions: &[NestedDefinition]) {
@@ -1570,6 +1607,10 @@ fn scope_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
         }
         Some("typescript") => {
             scope_nested_regexes(file, upstream, &ts_definitions(upstream)?);
+            return Ok(());
+        }
+        Some("python") => {
+            scope_nested_regexes(file, upstream, &py_definitions(upstream)?);
             return Ok(());
         }
         Some("cpp") => {}
