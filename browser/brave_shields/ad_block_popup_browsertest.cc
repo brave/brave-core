@@ -12,7 +12,9 @@
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/location.h"
+#include "base/memory/raw_ptr.h"
 #include "base/run_loop.h"
+#include "base/scoped_observation.h"
 #include "base/strings/strcat.h"
 #include "base/synchronization/lock.h"
 #include "base/test/bind.h"
@@ -27,10 +29,11 @@
 #include "brave/components/brave_shields/core/common/shields_settings.mojom.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/browser/tab_list/tab_list_interface.h"
+#include "chrome/browser/tab_list/tab_list_interface_observer.h"
 #include "components/blocked_content/popup_blocker_tab_helper.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
@@ -91,6 +94,42 @@ bool WaitForBlocked(
   return destroyed.IsDestroyed();
 }
 
+// Waits for a tab to be added to `tab_list`.
+class TabAddedWaiter : public TabListInterfaceObserver {
+ public:
+  explicit TabAddedWaiter(TabListInterface* tab_list) {
+    observation_.Observe(tab_list);
+  }
+
+  content::WebContents* Wait() {
+    run_loop_.Run();
+    return tab_->GetContents();
+  }
+
+ private:
+  // TabListInterfaceObserver:
+  void OnTabAdded(TabListInterface& tab_list,
+                  tabs::TabInterface* tab,
+                  int index) override {
+    if (!tab_) {
+      tab_ = tab;
+      run_loop_.Quit();
+    }
+  }
+
+  raw_ptr<tabs::TabInterface> tab_ = nullptr;
+  base::RunLoop run_loop_;
+  base::ScopedObservation<TabListInterface, TabListInterfaceObserver>
+      observation_{this};
+};
+
+void CloseTab(TabListInterface* tab_list, content::WebContents* contents) {
+  content::WebContentsDestroyedWatcher destroyed(contents);
+  tab_list->CloseTab(
+      tabs::TabInterface::GetFromContents(contents)->GetHandle());
+  destroyed.Wait();
+}
+
 // The modifier that opens a link in a background tab.
 constexpr int kNewTabModifier =
 #if BUILDFLAG(IS_MAC)
@@ -134,8 +173,7 @@ class AdBlockPopupTestBase : public AdBlockServiceTest {
     PopupBlockerTabHelper* popup_blocker =
         PopupBlockerTabHelper::FromWebContents(opener);
     const size_t blocked_count = popup_blocker->GetBlockedPopupsCount();
-    TabStripModel* tabs = browser()->tab_strip_model();
-    const int tab_count = tabs->count();
+    const int tab_count = GetTabListInterface()->GetTabCount();
 
     content::WebContents* popup = WaitForPopup(opener, std::move(open));
     const bool blocked = WaitForBlocked(popup);
@@ -144,13 +182,12 @@ class AdBlockPopupTestBase : public AdBlockServiceTest {
       EXPECT_EQ(blocked_count + 1, popup_blocker->GetBlockedPopupsCount());
     } else {
       EXPECT_EQ(blocked_count, popup_blocker->GetBlockedPopupsCount());
-      // A popup window isn't in the tab strip.
       content::WebContentsDestroyedWatcher destroyed(popup);
       popup->Close();
       destroyed.Wait();
     }
 
-    EXPECT_EQ(tab_count, tabs->count());
+    EXPECT_EQ(tab_count, GetTabListInterface()->GetTabCount());
     return blocked;
   }
 
@@ -329,7 +366,7 @@ class AdBlockPopupTest : public AdBlockPopupTestBase {
   content::WebContents* OpenInNewTab(const std::string& id,
                                      blink::WebMouseEvent::Button button,
                                      int modifiers) {
-    ui_test_utils::TabAddedWaiter added(browser());
+    TabAddedWaiter added(GetTabListInterface());
     Click(id, button, modifiers);
     content::WebContents* tab = added.Wait();
     EXPECT_TRUE(content::WaitForLoadStop(tab));
@@ -433,7 +470,7 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, OpenFromBlockedPopupUI) {
   auto requests = popup_blocker->GetBlockedPopupRequests();
   ASSERT_EQ(1u, requests.size());
 
-  ui_test_utils::TabAddedWaiter added(browser());
+  TabAddedWaiter added(GetTabListInterface());
   popup_blocker->ShowBlockedPopup(requests.begin()->first,
                                   WindowOpenDisposition::kNewForegroundTab);
   content::WebContents* popup = added.Wait();
@@ -616,15 +653,11 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, NavigatesItselfAfterOpenerNavigates) {
 IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, NavigatesItselfAfterOpenerClosed) {
   UpdateAdBlockInstanceWithRules("||b.com^$popup,domain=a.com");
   NavigateToURL(Url("a.com"));
-  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), Url("a.com"), WindowOpenDisposition::kNewForegroundTab,
-      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
-  content::WebContents* tab = web_contents();
+  content::WebContents* tab =
+      GetTabListInterface()->OpenTab(Url("a.com"), -1)->GetContents();
+  ASSERT_TRUE(content::WaitForLoadStop(tab));
   content::WebContents* popup = OpenPopup(tab, Url("e.com"));
-  TabStripModel* tabs = browser()->tab_strip_model();
-  content::WebContentsDestroyedWatcher tab_closed(tab);
-  tabs->CloseWebContentsAt(tabs->GetIndexOfWebContents(tab), 0);
-  tab_closed.Wait();
+  CloseTab(GetTabListInterface(), tab);
   EXPECT_TRUE(NavigatesItselfIsBlocked(popup, Url("b.com")));
   EXPECT_FALSE(WasRequested("b.com"));
 }
@@ -823,8 +856,7 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, LinkOpenedInNewTab) {
 
       EXPECT_TRUE(content::NavigateToURLFromRenderer(tab, Url("d.com")));
       EXPECT_EQ(Url("d.com"), tab->GetLastCommittedURL());
-      TabStripModel* tabs = browser()->tab_strip_model();
-      tabs->CloseWebContentsAt(tabs->GetIndexOfWebContents(tab), 0);
+      CloseTab(GetTabListInterface(), tab);
     }
   }
 }
