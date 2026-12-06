@@ -341,6 +341,12 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// # Brave's Linux builds take the desktop path too.
     /// cxx.pp_if("BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)", add_or = "BUILDFLAG(IS_LINUX)")
     /// ```
+    ///
+    /// ```cpp upstream
+    /// #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+    /// #include "chrome/browser/ui/desktop_shortcuts.h"
+    /// #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn pp_if<'v>(
         #[starlark(require = pos)] condition: &str,
@@ -453,6 +459,16 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # The function after the block trips ast-grep, so the block goes last.
     /// cxx.metadata("HorizontalTabStripRegionViewNew", move_to_end = True)
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// BEGIN_METADATA(HorizontalTabStripRegionViewNew)
+    /// END_METADATA
+    ///
+    /// std::unique_ptr<views::View> CreateHorizontalTabStripRegionView(
+    ///     BrowserView* browser_view) {
+    ///   return std::make_unique<HorizontalTabStripRegionView>(browser_view);
+    /// }
     /// ```
     fn metadata<'v>(
         #[starlark(require = pos)] class: &str,
@@ -604,6 +620,13 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     # Only builds with extensions initialise them.
     ///     cxx.statement("InitializeExtensions(profile);", wrap = preprocessor_if("BUILDFLAG(ENABLE_EXTENSIONS)")),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// void ShowProfile(Profile* profile) {
+    ///   InitializeExtensions(profile);
+    ///   OpenWindow(profile);
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
@@ -1340,9 +1363,25 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// cxx.function("RegisterProfilePrefs", then = "brave::RegisterProfilePrefs(registry);")
     /// ```
     ///
+    /// ```cpp upstream
+    /// void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+    ///   registry->RegisterBooleanPref(prefs::kShowHomeButton, false);
+    /// }
+    /// ```
+    ///
     /// ```python
     /// # The chromium_src override calls upstream's under its new name.
     /// cxx.function("InitializeProfile", rename = "InitializeProfile_ChromiumImpl")
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// void InitializeProfile(Profile* profile) {
+    ///   InitializeExtensions(profile);
+    /// }
+    ///
+    /// void ShowProfile(Profile* profile) {
+    ///   InitializeProfile(profile);
+    /// }
     /// ```
     // One parameter per keyword argument the scope takes.
     #[allow(clippy::too_many_arguments)]
@@ -1538,6 +1577,17 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave's skip flag, among the anonymous ones.
     /// cxx.enum(containing = "kSkipDraw", add_entries = ["kSkipBraveShields = 1 << 2"])
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// namespace {
+    ///
+    /// enum {
+    ///   kSkipDraw = 1 << 0,
+    ///   kSkipLayout = 1 << 1,
+    /// };
+    ///
+    /// }  // namespace
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
@@ -2315,6 +2365,20 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// )
     /// ```
     ///
+    /// ```gn upstream
+    /// source_set("browser") {
+    ///   sources = [ "browser.cc" ]
+    ///   public_deps = [
+    ///     "//base",
+    ///     "//components/prefs",
+    ///   ]
+    ///   deps = [ "//ui/base" ]
+    ///   if (is_android) {
+    ///     deps += [ "//chrome/android:base" ]
+    ///   }
+    /// }
+    /// ```
+    ///
     /// ```python
     /// # Build the common permissions code as a component.
     /// gn.target("permissions_common", type = "source_set", retype = "component")
@@ -2398,6 +2462,18 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// )
     /// ```
     ///
+    /// ```gn upstream
+    /// template("generate_mini_installer") {
+    ///   executable(target_name) {
+    ///     sources = [ "mini_installer.cc" ]
+    ///     deps = [ ":lib" ]
+    ///     if (defined(invoker.extra_deps)) {
+    ///       sources += [ "extra.cc" ]
+    ///     }
+    ///   }
+    /// }
+    /// ```
+    ///
     /// ```python
     /// # Brave has no Chrome Labs bundles.
     /// gn.template("chrome_labs_bundle", remove = True)
@@ -2454,6 +2530,18 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     ///     set_condition = "is_android && enable_extensions_core",
     ///     expect = 2,
     /// )
+    /// ```
+    ///
+    /// ```gn upstream
+    /// if (enable_desktop_android_extensions) {
+    ///   sources = [ "android_extensions.cc" ]
+    /// }
+    ///
+    /// source_set("enums") {
+    ///   if (enable_desktop_android_extensions) {
+    ///     sources = [ "extension_enums.cc" ]
+    ///   }
+    /// }
     /// ```
     ///
     /// ```python
@@ -2536,6 +2624,14 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # An import supplies `locales`.
     /// gn.variable("locales", add = "brave_locales", imported = True)
+    /// ```
+    ///
+    /// ```gn upstream
+    /// import("//build/config/locales.gni")
+    ///
+    /// source_set("strings") {
+    ///   sources = [ "strings.cc" ]
+    /// }
     /// ```
     fn variable<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2628,6 +2724,15 @@ fn py_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Load Brave's override of the signing pipeline.
     /// py.inline_chromium_src_override(file = "//brave/chromium_src/chrome/installer/mac/signing/pipeline.py")
+    /// ```
+    ///
+    /// ```python upstream
+    /// def sign_all(config):
+    ///     return config
+    ///
+    ///
+    /// if __name__ == '__main__':
+    ///     sign_all(None)
     /// ```
     fn inline_chromium_src_override<'v>(
         #[starlark(require = named)] file: Option<&str>,
@@ -2775,6 +2880,14 @@ fn py_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Flush Brave's logs before each exit code.
     /// py.function("main", before_return = "brave_logging.flush()")
+    /// ```
+    ///
+    /// ```python upstream
+    /// def main(args):
+    ///     if not args:
+    ///         return 1
+    ///     run(args)
+    ///     return 0
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn function<'v>(
@@ -2924,6 +3037,18 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///         "f'{options.source_file} ({options.package_name})'",
     ///     ]),
     /// )
+    /// ```
+    ///
+    /// ```python upstream
+    /// def _OptimizeWithR8(options):
+    ///     cmd = [
+    ///         'r8',
+    ///         '--map-id-template',
+    ///         f'{options.source_file} ({options.package_name})',
+    ///         '--source-file-template',
+    ///         options.source_file,
+    ///     ]
+    ///     return cmd
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn assignment<'v>(
@@ -3098,6 +3223,15 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     # Grow the reserved id range, since Brave adds its own includes.
     ///     py.dict_key("sizes", py.dict_key("includes", replace_element = {"60": "63"})),
     /// )
+    /// ```
+    ///
+    /// ```python upstream
+    /// {
+    ///   "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/history/resources.grd": {
+    ///     "META": {"sizes": {"includes": [60]}},
+    ///     "includes": [4040],
+    ///   },
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn dict_key<'v>(
@@ -3459,6 +3593,14 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     /// # Import Lit's empty template value for the custom image row.
     /// ts.imports(add_named = {"//resources/lit/v3_0/lit.rollup.js": "nothing"})
     /// ```
+    ///
+    /// ```ts upstream
+    /// import {html} from '//resources/lit/v3_0/lit.rollup.js';
+    ///
+    /// export function getHtml() {
+    ///   return html`<div></div>`;
+    /// }
+    /// ```
     fn imports<'v>(
         #[starlark(require = named)] add: Option<Value<'v>>,
         #[starlark(require = named)] add_named: Option<DictRef<'v>>,
@@ -3538,6 +3680,18 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///         }
     ///     """)],
     /// )
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export class SyncControlsElement extends CrLitElement {
+    ///   static override get properties() {
+    ///     return {syncPrefs: {type: Object}};
+    ///   }
+    ///
+    ///   protected onSyncAllChange_() {
+    ///     this.syncPrefs!.syncAllDataTypes = true;
+    ///   }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
@@ -3673,6 +3827,14 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///         """),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export class SettingsScreen extends UI.Widget.VBox {
+    ///   static isSettingVisible(setting: Setting): boolean {
+    ///     return setting.visible;
+    ///   }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
@@ -3836,6 +3998,13 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///     "'autoplay'",
     ///     "'braveOpenAIChat'",
     /// ])
+    /// ```
+    ///
+    /// ```ts upstream
+    /// const CATEGORY_DEFAULT_SYNTHETIC_PREFS: string[] = [
+    ///   'ads',
+    ///   'ar',
+    /// ];
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn variable<'v>(
@@ -4023,6 +4192,15 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///         ts.call("this.addEventListener", add_argument = "{passive: true}"),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export class AppElement extends CrLitElement {
+    ///   override connectedCallback() {
+    ///     super.connectedCallback();
+    ///     this.addEventListener('scroll', this.onScroll_);
+    ///   }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn call<'v>(
@@ -4427,6 +4605,19 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     remove = "org.chromium.chrome.browser.preferences.ChromePreferenceKeys",
     /// )
     /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.toolbar;
+    ///
+    /// import org.chromium.base.Log;
+    /// import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
+    ///
+    /// public class ToolbarManager {
+    ///     void update() {
+    ///         Log.i(TAG, "update");
+    ///     }
+    /// }
+    /// ```
     fn imports<'v>(
         #[starlark(require = named)] add: Option<Value<'v>>,
         #[starlark(require = named)] remove: Option<Value<'v>>,
@@ -4503,6 +4694,16 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///         """),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.suggestions.tile;
+    ///
+    /// public class TileGroup {
+    ///     private static class PendingChanges {
+    ///         public boolean dataChanged;
+    ///     }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
@@ -4619,6 +4820,17 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///         wrapper = "return BraveAppMenuPropertiesDelegate.filter(buildMenuModelItemsChromium(delegate));",
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.app.appmenu;
+    ///
+    /// public class AppMenuPropertiesDelegateImpl {
+    ///     public MVCListAdapter.ModelList buildMenuModelItems(AppMenuDelegate delegate) {
+    ///         MVCListAdapter.ModelList modelList = new MVCListAdapter.ModelList();
+    ///         return modelList;
+    ///     }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
@@ -5556,6 +5768,16 @@ fn java_members(builder: &mut GlobalsBuilder) {
     /// # Instantiate Brave's tile interaction delegate, which adds items to the
     /// # tile long-press context menu.
     /// java.construction("TileInteractionDelegateImpl", replace = "BraveTileInteractionDelegateImpl")
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.suggestions.tile;
+    ///
+    /// public class TileGroupDelegateImpl {
+    ///     TileInteractionDelegate createInteractionDelegate(Tile tile) {
+    ///         return new TileInteractionDelegateImpl(mContext, tile);
+    ///     }
+    /// }
     /// ```
     ///
     /// ```python

@@ -720,6 +720,16 @@ cxx.enum("UserSelectableType", add_entries = ["kAIChat"], last = "kLastType")
 cxx.enum(containing = "kSkipDraw", add_entries = ["kSkipBraveShields = 1 << 2"])
 ```
 
+```diff
+ enum {
+   kSkipDraw = 1 << 0,
+   kSkipLayout = 1 << 1,
++  kSkipBraveShields = 1 << 2,
+ };
+ 
+ }  // namespace
+```
+
 
 ## cxx.feature
 
@@ -884,10 +894,31 @@ cxx.function("Navigator::Navigate", signature = "const GURL&, int", prepend = "b
 cxx.function("RegisterProfilePrefs", then = "brave::RegisterProfilePrefs(registry);")
 ```
 
+```diff
+ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
++  [&]() -> void {
+   registry->RegisterBooleanPref(prefs::kShowHomeButton, false);
++  }();
++  brave::RegisterProfilePrefs(registry);
+ }
+```
+
 
 ```python
 # The chromium_src override calls upstream's under its new name.
 cxx.function("InitializeProfile", rename = "InitializeProfile_ChromiumImpl")
+```
+
+```diff
+-void InitializeProfile(Profile* profile) {
++void InitializeProfile_ChromiumImpl(Profile* profile) {
+   InitializeExtensions(profile);
+ }
+ 
+ void ShowProfile(Profile* profile) {
+-  InitializeProfile(profile);
++  InitializeProfile_ChromiumImpl(profile);
+ }
 ```
 
 
@@ -1090,6 +1121,19 @@ cxx.metadata("TabStrip", append = "ADD_PROPERTY_METADATA(bool, BraveVerticalLayo
 cxx.metadata("HorizontalTabStripRegionViewNew", move_to_end = True)
 ```
 
+```diff
+-BEGIN_METADATA(HorizontalTabStripRegionViewNew)
+-END_METADATA
+-
+ std::unique_ptr<views::View> CreateHorizontalTabStripRegionView(
+     BrowserView* browser_view) {
+   return std::make_unique<HorizontalTabStripRegionView>(browser_view);
+ }
++
++BEGIN_METADATA(HorizontalTabStripRegionViewNew)
++END_METADATA
+```
+
 
 ## cxx.method
 
@@ -1274,6 +1318,13 @@ cxx.pp_if("BUILDFLAG(GOOGLE_CHROME_BRANDING)", set_condition = "defined(OFFICIAL
 cxx.pp_if("BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)", add_or = "BUILDFLAG(IS_LINUX)")
 ```
 
+```diff
+-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+ #include "chrome/browser/ui/desktop_shortcuts.h"
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+```
+
 
 ## cxx.section
 
@@ -1372,6 +1423,15 @@ cxx.function(
     # Only builds with extensions initialise them.
     cxx.statement("InitializeExtensions(profile);", wrap = preprocessor_if("BUILDFLAG(ENABLE_EXTENSIONS)")),
 )
+```
+
+```diff
+ void ShowProfile(Profile* profile) {
++#if BUILDFLAG(ENABLE_EXTENSIONS)
+   InitializeExtensions(profile);
++#endif  // BUILDFLAG(ENABLE_EXTENSIONS)
+   OpenWindow(profile);
+ }
 ```
 
 
@@ -1685,6 +1745,20 @@ gn.condition(
 )
 ```
 
+```diff
+-if (enable_desktop_android_extensions) {
++if (is_android && enable_extensions_core) {
+   sources = [ "android_extensions.cc" ]
+ }
+ 
+ source_set("enums") {
+-  if (enable_desktop_android_extensions) {
++  if (is_android && enable_extensions_core) {
+     sources = [ "extension_enums.cc" ]
+   }
+ }
+```
+
 
 ```python
 # Leave the mDNS API out on mobile Android.
@@ -1802,6 +1876,21 @@ gn.target(
 )
 ```
 
+```diff
+   sources = [ "browser.cc" ]
+   public_deps = [
+     "//base",
++    "//brave/browser:core",
+     "//components/prefs",
+   ]
+   deps = [ "//ui/base" ]
+   if (is_android) {
+     deps += [ "//chrome/android:base" ]
++    deps += brave_android_deps
+   }
+ }
+```
+
 
 ```python
 # Build the common permissions code as a component.
@@ -1844,6 +1933,16 @@ gn.template(
         type = "executable",
     ),
 )
+```
+
+```diff
+     deps = [ ":lib" ]
+     if (defined(invoker.extra_deps)) {
+       sources += [ "extra.cc" ]
++      deps += invoker.extra_deps
+     }
+   }
+ }
 ```
 
 
@@ -1903,6 +2002,14 @@ gn.variable("chrome_java_sources", add = "brave_java_sources", subtract = '[ "St
 ```python
 # An import supplies `locales`.
 gn.variable("locales", add = "brave_locales", imported = True)
+```
+
+```diff
+ import("//build/config/locales.gni")
++locales += brave_locales
+ 
+ source_set("strings") {
+   sources = [ "strings.cc" ]
 ```
 
 
@@ -2208,6 +2315,16 @@ import.
 java.construction("TileInteractionDelegateImpl", replace = "BraveTileInteractionDelegateImpl")
 ```
 
+```diff
+ 
+ public class TileGroupDelegateImpl {
+     TileInteractionDelegate createInteractionDelegate(Tile tile) {
+-        return new TileInteractionDelegateImpl(mContext, tile);
++        return new BraveTileInteractionDelegateImpl(mContext, tile);
+     }
+ }
+```
+
 
 ```python
 java.type(
@@ -2473,6 +2590,17 @@ java.imports(
 )
 ```
 
+```diff
+ package org.chromium.chrome.browser.toolbar;
+ 
+ import org.chromium.base.Log;
+-import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
++import org.chromium.chrome.browser.preferences.BravePref;
+ 
+ public class ToolbarManager {
+     void update() {
+```
+
 
 ## java.initialiser
 
@@ -2693,6 +2821,19 @@ java.type(
         wrapper = "return BraveAppMenuPropertiesDelegate.filter(buildMenuModelItemsChromium(delegate));",
     ),
 )
+```
+
+```diff
+ 
+ public class AppMenuPropertiesDelegateImpl {
+     public MVCListAdapter.ModelList buildMenuModelItems(AppMenuDelegate delegate) {
++        return BraveAppMenuPropertiesDelegate.filter(buildMenuModelItemsChromium(delegate));
++    }
++
++    public MVCListAdapter.ModelList buildMenuModelItemsChromium(AppMenuDelegate delegate) {
+         MVCListAdapter.ModelList modelList = new MVCListAdapter.ModelList();
+         return modelList;
+     }
 ```
 
 
@@ -2928,6 +3069,17 @@ java.type(
 )
 ```
 
+```diff
+ 
+ public class TileGroup {
+     private static class PendingChanges {
++        /** Whether the most recently stored update was user-triggered. */
++        public boolean isUserTriggered;
+         public boolean dataChanged;
+     }
+ }
+```
+
 
 ## json5.entry
 
@@ -3092,6 +3244,17 @@ py.function(
         "f'{options.source_file} ({options.package_name})'",
     ]),
 )
+```
+
+```diff
+ def _OptimizeWithR8(options):
+     cmd = [
+         'r8',
+-        '--map-id-template',
+-        f'{options.source_file} ({options.package_name})',
+         '--source-file-template',
+         options.source_file,
+     ]
 ```
 
 
@@ -3287,6 +3450,16 @@ py.dict_key(
 )
 ```
 
+```diff
+ {
+   "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/history/resources.grd": {
+-    "META": {"sizes": {"includes": [60]}},
++    "META": {"sizes": {"includes": [63]}},
+     "includes": [4040],
+   },
+ }
+```
+
 
 ## py.entry
 
@@ -3399,6 +3572,16 @@ py.function(
 py.function("main", before_return = "brave_logging.flush()")
 ```
 
+```diff
+ def main(args):
+     if not args:
++        brave_logging.flush()
+         return 1
+     run(args)
++    brave_logging.flush()
+     return 0
+```
+
 
 ## py.imports
 
@@ -3470,6 +3653,16 @@ py.inline_chromium_src_override()
 ```python
 # Load Brave's override of the signing pipeline.
 py.inline_chromium_src_override(file = "//brave/chromium_src/chrome/installer/mac/signing/pipeline.py")
+```
+
+```diff
+     return config
+ 
+ 
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_file; inline_file("//brave/chromium_src/chrome/installer/mac/signing/pipeline.py", globals(), locals())
+ if __name__ == '__main__':
+     sign_all(None)
 ```
 
 
@@ -4008,6 +4201,16 @@ ts.type(
 )
 ```
 
+```diff
+ export class AppElement extends CrLitElement {
+   override connectedCallback() {
+     super.connectedCallback();
+-    this.addEventListener('scroll', this.onScroll_);
++    this.addEventListener('scroll', this.onScroll_, {passive: true});
+   }
+ }
+```
+
 
 ## ts.enum
 
@@ -4137,6 +4340,14 @@ ts.imports(add = "import addBraveRoutes from './brave_routes.js';")
 ```python
 # Import Lit's empty template value for the custom image row.
 ts.imports(add_named = {"//resources/lit/v3_0/lit.rollup.js": "nothing"})
+```
+
+```diff
+-import {html} from '//resources/lit/v3_0/lit.rollup.js';
++import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
+ 
+ export function getHtml() {
+   return html`<div></div>`;
 ```
 
 
@@ -4277,6 +4488,17 @@ ts.type(
         """),
     ),
 )
+```
+
+```diff
+ export class SettingsScreen extends UI.Widget.VBox {
+   static isSettingVisible(setting: Setting): boolean {
++    if (setting.uiDescriptor.category === Common.Settings.SettingCategory.ACCOUNT) {
++      return false;
++    }
+     return setting.visible;
+   }
+ }
 ```
 
 
@@ -4491,6 +4713,17 @@ ts.type(
 )
 ```
 
+```diff
+   protected onSyncAllChange_() {
+     this.syncPrefs!.syncAllDataTypes = true;
+   }
++
++  private onAiChatToggle_() {
++    this.syncPrefs!.aiChatSynced = !this.syncPrefs!.aiChatSynced;
++  }
+ }
+```
+
 
 ## ts.variable
 
@@ -4547,5 +4780,14 @@ ts.variable("CATEGORY_DEFAULT_SYNTHETIC_PREFS", append_element = [
     "'autoplay'",
     "'braveOpenAIChat'",
 ])
+```
+
+```diff
+ const CATEGORY_DEFAULT_SYNTHETIC_PREFS: string[] = [
+   'ads',
+   'ar',
++  'autoplay',
++  'braveOpenAIChat',
+ ];
 ```
 

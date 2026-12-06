@@ -487,8 +487,8 @@ mod tests {
     }
 
     /// Each example is a plaster: it builds a graph, each call that edits
-    /// described; and the examples of each show what one does to upstream
-    /// code, applying cleanly and changing it.
+    /// described, and shows what it does to upstream code, applying cleanly
+    /// and changing it.
     #[test]
     fn examples_are_plasters() {
         let mut failures = Vec::new();
@@ -497,9 +497,14 @@ mod tests {
                 continue;
             };
             let examples = examples(&text);
-            if !examples.iter().any(|e| e.upstream.is_some()) {
-                failures
-                    .push(format!("{}: no example shows its effect on upstream code", entry.name));
+            for (i, example) in examples.iter().enumerate() {
+                if example.upstream.is_none() {
+                    failures.push(format!(
+                        "{} example {}: shows no effect on upstream code",
+                        entry.name,
+                        i + 1
+                    ));
+                }
             }
             for (i, example) in examples.iter().enumerate() {
                 let file = example_file(&entry.name);
