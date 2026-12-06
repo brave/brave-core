@@ -1,0 +1,347 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! `plaster help`: the vocabulary's documentation, taken from the doc
+//! comments of the functions declaring each scope, action and helper, as
+//! Markdown, rendered for a terminal with its code highlighted.
+
+use std::sync::LazyLock;
+
+use anstyle::{AnsiColor, Style};
+use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Parser, Tag, TagEnd};
+use starlark::docs::{DocFunction, DocItem, DocMember, DocParam};
+use syntect::easy::HighlightLines;
+use syntect::highlighting::ThemeSet;
+use syntect::parsing::SyntaxSet;
+use syntect::util::as_24_bit_terminal_escaped;
+
+/// A function a plaster can call, by the name it calls it with.
+pub struct Entry {
+    pub name: String,
+    pub function: DocFunction,
+}
+
+/// Every function of the vocabulary, namespaced ones as `cxx.function`.
+pub fn entries() -> Vec<Entry> {
+    let mut found = Vec::new();
+    for (name, item) in crate::declare::documentation().members {
+        match item {
+            DocItem::Member(DocMember::Function(function)) => found.push(Entry { name, function }),
+            DocItem::Module(module) => {
+                for (member, item) in module.members {
+                    if let DocItem::Member(DocMember::Function(function)) = item {
+                        found.push(Entry { name: format!("{name}.{member}"), function });
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    // Helpers first, then each namespace, each alphabetically.
+    found.sort_by(|a, b| (a.name.contains('.'), &a.name).cmp(&(b.name.contains('.'), &b.name)));
+    found
+}
+
+/// The parameters a function takes, as it is called: `*children` among
+/// them, each with its default if it has one.
+pub fn parameters(function: &DocFunction) -> Vec<(String, Option<String>)> {
+    let params = &function.params;
+    let plain = |p: &DocParam| (p.name.clone(), p.default_value.clone());
+    params
+        .pos_only
+        .iter()
+        .chain(&params.pos_or_named)
+        .map(plain)
+        .chain(params.args.iter().map(|p| (format!("*{}", p.name), None)))
+        .chain(params.named_only.iter().map(plain))
+        .collect()
+}
+
+fn signature(entry: &Entry) -> String {
+    let parameters: Vec<String> = parameters(&entry.function)
+        .into_iter()
+        // starlark-rust gives `...` for a default it cannot spell: an
+        // optional argument's, `None`.
+        .map(|(name, default)| match default.as_deref() {
+            Some("...") => format!("{name} = None"),
+            Some(value) => format!("{name} = {value}"),
+            None => name,
+        })
+        .collect();
+    match parameters.join(", ") {
+        joined if entry.name.len() + joined.len() < 78 => format!("{}({joined})", entry.name),
+        _ => format!("{}(\n    {},\n)", entry.name, parameters.join(",\n    ")),
+    }
+}
+
+/// The overview, of the whole vocabulary or one namespace: each function,
+/// with its summary.
+pub fn overview(namespace: Option<&str>) -> String {
+    let mut out = String::from("# Plaster vocabulary\n\n");
+    out.push_str("Run `plaster help NAME` for one of these, e.g. `plaster help cxx.function`.\n");
+    let mut current: Option<Option<String>> = None;
+    for entry in entries() {
+        let space = entry.name.split_once('.').map(|(space, _)| space.to_owned());
+        if namespace.is_some_and(|n| space.as_deref() != Some(n)) {
+            continue;
+        }
+        if current.as_ref() != Some(&space) {
+            let title = space.clone().unwrap_or_else(|| "Helpers".to_owned());
+            out.push_str(&format!("\n## {title}\n\n"));
+            current = Some(space);
+        }
+        let summary = entry.function.docs.as_ref().map_or("", |d| d.summary.as_str());
+        out.push_str(&format!("- `{}`: {summary}\n", entry.name));
+    }
+    out
+}
+
+/// Whether `name` is a namespace of the vocabulary, such as `cxx`.
+pub fn is_namespace(name: &str) -> bool {
+    entries().iter().any(|e| e.name.starts_with(&format!("{name}.")))
+}
+
+/// One function's page, or `None` if the vocabulary has no `name`.
+pub fn page(name: &str) -> Option<String> {
+    let entry = entries().into_iter().find(|e| e.name == name)?;
+    let mut out = format!("# {}\n\n```python\n{}\n```\n", entry.name, signature(&entry));
+    if let Some(docs) = &entry.function.docs {
+        out.push_str(&format!("\n{}\n", docs.summary));
+        if let Some(details) = &docs.details {
+            out.push_str(&format!("\n{details}\n"));
+        }
+        if let Some(examples) = &docs.examples {
+            out.push_str(&format!("\n## Examples\n\n{examples}\n"));
+        }
+    }
+    Some(out)
+}
+
+/// The vocabulary's names close to `name`, for one it does not have: those
+/// holding its last part, or a couple of letters from it.
+pub fn near(name: &str) -> Vec<String> {
+    let last = name.rsplit('.').next().unwrap_or(name);
+    entries()
+        .into_iter()
+        .map(|e| e.name)
+        .filter(|n| n.contains(last) || distance(n, name) <= 2)
+        .collect()
+}
+
+/// The Levenshtein distance between `a` and `b`.
+fn distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut previous: Vec<usize> = (0..=b.len()).collect();
+    for (i, x) in a.chars().enumerate() {
+        let mut current = vec![i + 1];
+        for (j, y) in b.iter().enumerate() {
+            let substitution = previous[j] + usize::from(x != *y);
+            current.push(substitution.min(previous[j + 1] + 1).min(current[j] + 1));
+        }
+        previous = current;
+    }
+    previous[b.len()]
+}
+
+static SYNTAXES: LazyLock<SyntaxSet> = LazyLock::new(SyntaxSet::load_defaults_newlines);
+static THEMES: LazyLock<ThemeSet> = LazyLock::new(ThemeSet::load_defaults);
+
+/// `code`, highlighted as the fence's language says, Starlark as Python.
+fn highlight(code: &str, language: &str) -> String {
+    let extension = match language {
+        "" | "python" | "py" | "starlark" | "star" => "py",
+        "cxx" | "cc" | "cpp" | "c++" | "h" => "cpp",
+        "ts" | "typescript" | "js" => "js",
+        "gn" | "gni" => "py",
+        other => other,
+    };
+    let syntax = SYNTAXES
+        .find_syntax_by_extension(extension)
+        .unwrap_or_else(|| SYNTAXES.find_syntax_plain_text());
+    let mut lines = HighlightLines::new(syntax, &THEMES.themes["base16-ocean.dark"]);
+    let mut out = String::new();
+    for line in syntect::util::LinesWithEndings::from(code) {
+        let ranges = lines.highlight_line(line, &SYNTAXES).unwrap_or_default();
+        out.push_str("    ");
+        out.push_str(&as_24_bit_terminal_escaped(&ranges, false));
+    }
+    out.push_str("\x1b[0m");
+    out
+}
+
+/// `markdown` for a terminal: headings, emphasis and inline code styled,
+/// lists bulleted and code blocks highlighted.
+pub fn render(markdown: &str) -> String {
+    let heading = Style::new().bold().underline();
+    let strong = Style::new().bold();
+    let emphasis = Style::new().italic();
+    let code = Style::new().fg_color(Some(AnsiColor::Cyan.into()));
+    let mut out = String::new();
+    let mut styles: Vec<Style> = Vec::new();
+    let mut lists: Vec<Option<u64>> = Vec::new();
+    let mut block: Option<(String, String)> = None;
+    let restyle = |out: &mut String, styles: &[Style]| {
+        out.push_str(&anstyle::Reset.render().to_string());
+        for style in styles {
+            out.push_str(&style.render().to_string());
+        }
+    };
+    for event in Parser::new(markdown) {
+        if let Some((language, text)) = &mut block {
+            match event {
+                Event::Text(t) => text.push_str(&t),
+                Event::End(TagEnd::CodeBlock) => {
+                    out.push_str(&highlight(text, language));
+                    out.push('\n');
+                    block = None;
+                }
+                _ => {}
+            }
+            continue;
+        }
+        match event {
+            Event::Start(Tag::Heading { level, .. }) => {
+                if level == HeadingLevel::H1 {
+                    out.push('\n');
+                }
+                styles.push(heading);
+                restyle(&mut out, &styles);
+            }
+            Event::End(TagEnd::Heading(_)) => {
+                styles.pop();
+                restyle(&mut out, &styles);
+                out.push_str("\n\n");
+            }
+            Event::End(TagEnd::Paragraph) => out.push_str(if lists.is_empty() { "\n\n" } else { "\n" }),
+            Event::Start(Tag::List(start)) => lists.push(start),
+            Event::End(TagEnd::List(_)) => {
+                lists.pop();
+                if lists.is_empty() {
+                    out.push('\n');
+                }
+            }
+            Event::Start(Tag::Item) => {
+                let depth = lists.len().saturating_sub(1);
+                let bullet = match lists.last_mut() {
+                    Some(Some(n)) => {
+                        *n += 1;
+                        format!("{}.", *n - 1)
+                    }
+                    _ => "•".to_owned(),
+                };
+                out.push_str(&format!("{}{bullet} ", "  ".repeat(depth + 1)));
+            }
+            Event::End(TagEnd::Item) => {
+                if !out.ends_with('\n') {
+                    out.push('\n');
+                }
+            }
+            Event::Start(Tag::Strong) => {
+                styles.push(strong);
+                restyle(&mut out, &styles);
+            }
+            Event::Start(Tag::Emphasis) => {
+                styles.push(emphasis);
+                restyle(&mut out, &styles);
+            }
+            Event::End(TagEnd::Strong | TagEnd::Emphasis) => {
+                styles.pop();
+                restyle(&mut out, &styles);
+            }
+            Event::Start(Tag::CodeBlock(kind)) => {
+                let language = match kind {
+                    CodeBlockKind::Fenced(info) => info.split_whitespace().next().unwrap_or("").to_owned(),
+                    CodeBlockKind::Indented => String::new(),
+                };
+                block = Some((language, String::new()));
+            }
+            Event::Code(text) => {
+                out.push_str(&code.render().to_string());
+                out.push_str(&text);
+                restyle(&mut out, &styles);
+            }
+            Event::Text(text) => out.push_str(&text),
+            Event::SoftBreak => out.push(' '),
+            Event::HardBreak => out.push('\n'),
+            _ => {}
+        }
+    }
+    out.push_str(&anstyle::Reset.render().to_string());
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every scope, action and helper is documented where it is declared:
+    /// a summary sentence, each argument it takes named, and an example.
+    #[test]
+    fn the_vocabulary_is_documented() {
+        let mut missing = Vec::new();
+        for entry in entries() {
+            let Some(docs) = &entry.function.docs else {
+                missing.push(format!("{}: no doc comment", entry.name));
+                continue;
+            };
+            if !docs.summary.ends_with('.') {
+                missing.push(format!("{}: the summary is not a sentence", entry.name));
+            }
+            let text = format!("{}\n{}", docs.summary, docs.details.as_deref().unwrap_or_default());
+            for (name, _) in parameters(&entry.function) {
+                let name = name.trim_start_matches('*');
+                if name != "children" && !text.contains(&format!("`{name}`")) {
+                    missing.push(format!("{}: `{name}` is not described", entry.name));
+                }
+            }
+            if !docs.examples.as_deref().is_some_and(|e| e.contains("```")) {
+                missing.push(format!("{}: no example", entry.name));
+            }
+        }
+        assert!(missing.is_empty(), "{} gaps:\n{}", missing.len(), missing.join("\n"));
+    }
+
+    /// The file an example of `name` plasters, of its namespace's language.
+    fn example_file(name: &str) -> &'static str {
+        match name.split_once('.').map_or(name, |(space, _)| space) {
+            "gn_if" => "BUILD.gn",
+            "java" => "Example.java",
+            "ts" => "example.ts",
+            "py" => "example.py",
+            "gn" => "BUILD.gn",
+            "json5" => "example.json5",
+            "text" => "example.txt",
+            _ => "example.cc",
+        }
+    }
+
+    /// Each example is a plaster: it evaluates and builds a graph, each
+    /// call that edits described.
+    #[test]
+    fn examples_are_plasters() {
+        let fence = regex::Regex::new(r"(?s)```python\n(.*?)```").expect("valid");
+        let mut failures = Vec::new();
+        for entry in entries() {
+            let Some(examples) = entry.function.docs.as_ref().and_then(|d| d.examples.clone()) else {
+                continue;
+            };
+            for (i, block) in fence.captures_iter(&examples).enumerate() {
+                let file = example_file(&entry.name);
+                let built = crate::build_graph_from_sources(vec![(file.to_owned(), block[1].to_owned())]);
+                if let Err(error) = built {
+                    failures.push(format!("{} example {}: {error:#}", entry.name, i + 1));
+                }
+            }
+        }
+        assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+    }
+
+    #[test]
+    fn pages_render() {
+        let page = page("cxx.function").expect("documented");
+        assert!(page.starts_with("# cxx.function\n"));
+        assert!(render(&page).contains("cxx.function"));
+    }
+}

@@ -9,3 +9,4 @@ export class AppElement extends CrLitElement {
   //   window.open('chrome://labs');
   // }
 }
+

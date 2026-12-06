@@ -9,6 +9,7 @@ use anyhow::{bail, Result};
 
 const USAGE: &str = "\
 usage:
+  plaster help [NAMESPACE | NAME]
   plaster patch REWRITE_DIR CHROMIUM_SRC [FILE...]
   plaster explain REWRITE_DIR FILE
   plaster replay YAML_REWRITE_DIR CHROMIUM_SRC [REPORT]
@@ -74,10 +75,32 @@ fn convert(rewrite: &Path, out: &Path, chromium_src: Option<&Path>) -> Result<()
     Ok(())
 }
 
+/// Prints the vocabulary's documentation: all of it, a namespace's, or one
+/// scope, action or helper's; rendered in a terminal, Markdown otherwise.
+fn help(name: Option<&str>) -> Result<()> {
+    use std::io::IsTerminal;
+    let markdown = match name {
+        None => plaster::help::overview(None),
+        Some(name) if plaster::help::is_namespace(name) => plaster::help::overview(Some(name)),
+        Some(name) => match plaster::help::page(name) {
+            Some(page) => page,
+            None => match plaster::help::near(name).as_slice() {
+                [] => bail!("plaster has no `{name}`; run `plaster help` for its vocabulary"),
+                near => bail!("plaster has no `{name}`; did you mean {}?", near.join(", ")),
+            },
+        },
+    };
+    let terminal = std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none();
+    print!("{}", if terminal { plaster::help::render(&markdown) } else { markdown });
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
+        ["help" | "--help" | "-h"] => help(None),
+        ["help" | "--help" | "-h", name] => help(Some(name)),
         ["patch", rewrite, src, files @ ..] => patch(Path::new(rewrite), Path::new(src), files),
         ["explain", rewrite, file] => explain(Path::new(rewrite), file),
         ["convert", rewrite, out] => convert(Path::new(rewrite), Path::new(out), None),

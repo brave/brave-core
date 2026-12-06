@@ -10,3 +10,10 @@ export class AppElement extends CrLitElement {
     window.open('chrome://labs');
   }
 }
+
+export enum LegacyMode {
+  OFF = 0,
+  ON = 1,
+}
+
+export const CHROME_LABS_URL = 'chrome://labs';

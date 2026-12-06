@@ -9,11 +9,21 @@ the Rust toolchain that Chromium ships, and runs the ast-grep binary vendored in
 ```sh
 export PATH="$(realpath ../../third_party/rust-toolchain/bin):$PATH"
 cargo test
+cargo run -- help
+cargo run -- help cxx.function
 cargo run -- patch testdata/rewrite ../..
 cargo run -- explain testdata/rewrite base/test/launcher/test_launcher.h
 cargo run --release -- replay ../rewrite ../.. /tmp/replay.tsv
 cargo run --release -- convert ../rewrite /tmp/converted
 ```
+
+`help` lists every scope, action and helper a plaster can call, by namespace,
+with its summary; `help NAMESPACE` lists one namespace, and `help NAME` shows
+one in full: its arguments, what each does, and examples. It renders for a
+terminal, with code highlighted, and prints Markdown when piped. The help is the
+doc comment of the function declaring each one in `src/declare.rs`, and the
+tests require every one to have a summary, each of its arguments described, and
+examples that build as plasters.
 
 `patch` evaluates every `.star` file under the rewrite directory, builds the
 graph of their declarations, applies it to the checkout's pristine upstream

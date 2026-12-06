@@ -206,8 +206,25 @@ fn declare_type<'v>(
 
 #[starlark_module]
 fn cxx_members(builder: &mut GlobalsBuilder) {
-    /// The `else` branch of the `if` whose condition is `expr`, whitespace
-    /// aside. `prepend` adds statements to it.
+    /// The `else` branch of the `if` with a condition.
+    ///
+    /// Matches the `else` of the `if` whose condition is `expr`, whitespace
+    /// aside, within the enclosing scope. Code scopes nest in it, matching
+    /// within the branch only.
+    ///
+    /// - `expr`: the `if`'s condition as written, without its parentheses.
+    /// - `prepend`: statements inserted at the start of the branch.
+    /// - `nth`: which of several matching branches, counting from 1.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "ProfileManager::GetLastUsedProfileDir",
+    ///     # Fall back on Brave's default profile directory.
+    ///     cxx.else_of("!local_state", prepend = "brave::RecordProfileFallback();"),
+    /// )
+    /// ```
     fn else_of<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -222,9 +239,34 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_nth(eval, node, nth)
     }
 
-    /// A `for` or `while` loop by its header, whitespace aside: `"int i =
-    /// 0; i < n; ++i"`, `"const auto& tab : tabs"` or `"!done"`. `prepend`
-    /// adds statements to its body.
+    /// A `for` or `while` loop, by its header.
+    ///
+    /// Matches a `for`, range `for` or `while` loop within the enclosing scope
+    /// by what its parentheses hold, whitespace aside: `"int i = 0; i < n;
+    /// ++i"`, `"const auto& tab : tabs"` or `"!done"`. Code scopes nest in it,
+    /// matching within its body.
+    ///
+    /// - `header`: what the loop's parentheses hold.
+    /// - `prepend`: statements inserted at the start of its body.
+    /// - `insert_before`: statements inserted on lines before the loop.
+    /// - `insert_after`: statements inserted on lines after the loop.
+    /// - `nth`: which of several matching loops, counting from 1.
+    /// - `remove`: removes the loop's lines, with the comments directly above
+    ///   them.
+    /// - `disable`: keeps the loop but leaves it out of the build, within `#if
+    ///   0`.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "TabStripModel::CloseAllTabs",
+    ///     # Skip the tabs Brave keeps open on close.
+    ///     cxx.loop("int i = count() - 1; i >= 0; --i", prepend = "if (brave::IsPinnedAcrossWindows(i)) continue;"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#loop<'v>(
         #[starlark(require = pos)] header: &str,
@@ -248,9 +290,33 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A branch of a preprocessor conditional, `#if` or `#elif`, by its
-    /// condition, whitespace aside. `set_condition` replaces it, in each of
-    /// `expect` branches; `add_or` and `add_and` extend it.
+    /// A branch of a preprocessor conditional, by its condition.
+    ///
+    /// Matches an `#if` or `#elif` branch by its condition, whitespace and
+    /// continued lines aside, read from the text. The branch runs from its
+    /// directive to the next directive of its conditional. Scopes read from
+    /// the text and features nest in it.
+    ///
+    /// - `condition`: the branch's condition as written after `#if` or `#elif`.
+    /// - `set_condition`: replaces the condition, and the `#else` and `#endif`
+    ///   comments naming it.
+    /// - `add_or`: extends the condition with `|| clause`.
+    /// - `add_and`: extends the condition with `&& clause`, parenthesising
+    ///   either side where needed.
+    /// - `expect`: how many branches `set_condition` sets: a count, or `"1+"`.
+    /// - `nth`: which of several matching branches, counting from 1.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Build the updater on Brave's official builds, not only branded ones.
+    /// cxx.pp_if("BUILDFLAG(GOOGLE_CHROME_BRANDING)", set_condition = "defined(OFFICIAL_BUILD)")
+    /// ```
+    ///
+    /// ```python
+    /// # Brave's Linux builds take the desktop path too.
+    /// cxx.pp_if("BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)", add_or = "BUILDFLAG(IS_LINUX)")
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn pp_if<'v>(
         #[starlark(require = pos)] condition: &str,
@@ -293,8 +359,22 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_nth(eval, node, nth)
     }
 
-    /// An X-macro list: the `#define` of `name` whose lines are entries.
-    /// `prepend` and `append` add entries, a line each.
+    /// An X-macro list, by the name its `#define` defines.
+    ///
+    /// Matches the `#define` of `name` whose continued lines are the entries
+    /// of a list, read from the text. Entries are added a line each, continued
+    /// as the list's other lines are.
+    ///
+    /// - `name`: the macro the list is defined as.
+    /// - `prepend`: entries, one or a list, added at the start of the list.
+    /// - `append`: entries, one or a list, added at the end of the list.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Register Brave's actions with the others.
+    /// cxx.macro_list("CHROME_COMMON_ACTION_IDS", append = ["E(kActionBraveSidebar, IDC_TOGGLE_SIDEBAR)"])
+    /// ```
     fn macro_list<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] prepend: Option<Value<'v>>,
@@ -316,9 +396,28 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::MacroList, name, actions, &[])
     }
 
-    /// The `BEGIN_METADATA(class ...) ... END_METADATA` block. `append`
-    /// adds lines, e.g. `ADD_PROPERTY_METADATA(...)`, ahead of its end;
-    /// `move_to_end` moves it to the end of the file.
+    /// A Views `BEGIN_METADATA ... END_METADATA` block, by its class.
+    ///
+    /// Matches the metadata block of `class`, read from the text. Regexes
+    /// nest in it.
+    ///
+    /// - `class`: the class the block declares metadata for.
+    /// - `append`: lines, one or a list, added ahead of `END_METADATA`, e.g.
+    ///   `ADD_PROPERTY_METADATA(...)`.
+    /// - `move_to_end`: moves the block to the end of the file, where a
+    ///   declaration after it no longer trips the parser.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Declare the property Brave's subclass reads.
+    /// cxx.metadata("TabStrip", append = "ADD_PROPERTY_METADATA(bool, BraveVerticalLayout)")
+    /// ```
+    ///
+    /// ```python
+    /// # The function after the block trips ast-grep, so the block goes last.
+    /// cxx.metadata("HorizontalTabStripRegionViewNew", move_to_end = True)
+    /// ```
     fn metadata<'v>(
         #[starlark(require = pos)] class: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -335,9 +434,24 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Metadata, class, actions, &children.items)
     }
 
-    /// A `static_assert` whose condition contains `containing`,
-    /// whitespace aside. `adjust` adds to the integer it compares, as
-    /// `N + adjust`, so upstream's number stays visible.
+    /// A `static_assert`, by what its condition contains.
+    ///
+    /// Matches a `static_assert` within the enclosing scope whose condition
+    /// contains `containing`, whitespace aside.
+    ///
+    /// - `containing`: text its condition contains.
+    /// - `adjust`: added to the integer it compares, written `N + adjust` so
+    ///   upstream's number stays visible.
+    /// - `remove`: removes the assertion's lines.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave adds one data type of its own.
+    /// cxx.static_assert("== syncer::GetNumDataTypes()", adjust = 1)
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn static_assert<'v>(
         #[starlark(require = pos)] containing: &str,
@@ -358,8 +472,26 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A namespace, by name, `"a::b"` for a nested one; `""` is the
-    /// anonymous namespace. Types, functions and code nest in it.
+    /// A namespace, by name.
+    ///
+    /// Matches a namespace by its name, `"a::b"` for a nested one; `""` is the
+    /// anonymous namespace. Types, functions, features, preprocessor branches
+    /// and code nest in it, matching within its body.
+    ///
+    /// - `name`: the namespace's name, or `""` for the anonymous one.
+    /// - `remove`: removes the namespace's lines, its closing comment included.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.namespace(
+    ///     "",
+    ///     # Move it out, where Brave's rules can call it.
+    ///     cxx.function("CanonicalizeHostForMatching", move_out = True),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn namespace<'v>(
         #[starlark(require = pos)] name: &str,
@@ -373,9 +505,41 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A statement within the enclosing scope, by its text or the start of
-    /// it, whitespace aside. `replace` replaces it, `remove` removes its
-    /// lines; `insert_before` and `insert_after` add statements around it.
+    /// A statement, by its text or the start of it.
+    ///
+    /// Matches a statement within the enclosing scope whose text starts with
+    /// `text`, whitespace aside; it must match once, or `nth` picks one. Code
+    /// scopes nest in it.
+    ///
+    /// - `text`: the statement's text, or the start of it.
+    /// - `insert_before`: statements inserted on lines before it, at its
+    ///   indentation.
+    /// - `insert_after`: statements inserted on lines after it.
+    /// - `replace`: code replacing the statement.
+    /// - `remove`: removes the statement's lines.
+    /// - `nth`: which of several matching statements, counting from 1.
+    /// - `disable`: keeps the statement but leaves it out of the build, within
+    ///   `#if 0`.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "CreateRoutes",
+    ///     # Wire Brave's routes into the router.
+    ///     cxx.statement("return r;", insert_before = "AddBraveRoutes(r);"),
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "ShowProfile",
+    ///     # Only builds with extensions initialise them.
+    ///     cxx.statement("InitializeExtensions(profile);", wrap = preprocessor_if("BUILDFLAG(ENABLE_EXTENSIONS)")),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
@@ -405,9 +569,34 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An `if` within the enclosing scope, by its condition, whitespace
-    /// aside. `add_or` and `add_and` extend the condition; `prepend` adds
-    /// statements to its branch.
+    /// An `if`, by its condition.
+    ///
+    /// Matches an `if` within the enclosing scope by its condition, whitespace
+    /// aside. Code scopes nest in it, matching within the `if`.
+    ///
+    /// - `expr`: the condition as written, without its parentheses.
+    /// - `add_or`: extends the condition with `|| clause`.
+    /// - `add_and`: extends the condition with `&& clause`, parenthesising
+    ///   either side where needed.
+    /// - `prepend`: statements inserted at the start of its branch.
+    /// - `insert_before`: statements inserted on lines before the `if`.
+    /// - `insert_after`: statements inserted on lines after the `if`.
+    /// - `nth`: which of several matching conditions, counting from 1.
+    /// - `remove`: removes the `if`'s lines.
+    /// - `disable`: keeps the `if` but leaves it out of the build, within `#if
+    ///   0`.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "ShouldShowWhatsNew",
+    ///     # Brave shows its own What's New.
+    ///     cxx.condition("!profile", add_or = "brave::IsWhatsNewDisabled()"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -439,10 +628,40 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A call within the enclosing scope, by its callee as written:
-    /// `"Foo"`, `"obj->Method"` or `"base::Bind"`. `where_arg`, an argument
-    /// as written, tells calls apart. `insert_before` and `insert_after`
-    /// add statements around the statement holding it.
+    /// A call, by its callee as written.
+    ///
+    /// Matches a call within the enclosing scope by its callee: `"Foo"`,
+    /// `"obj->Method"` or `"base::Bind"`; `where_arg` and `nth` tell calls
+    /// apart. Statement edits apply to the statement holding the call.
+    ///
+    /// - `callee`: the callee as written.
+    /// - `where_arg`: an argument the call has, as written, telling calls
+    ///   apart.
+    /// - `add_argument`: an argument added after the last, or at
+    ///   `argument_position`.
+    /// - `argument_position`: where `add_argument` goes among the arguments,
+    ///   from 0.
+    /// - `replace_callee`: calls this instead, with the same arguments.
+    /// - `insert_before`: statements inserted on lines before the call's
+    ///   statement.
+    /// - `insert_after`: statements inserted on lines after the call's
+    ///   statement.
+    /// - `wrap`: a format, `"f({})"`, the call is put in place of the `{}` of.
+    /// - `nth`: which of several matching calls, counting from 1.
+    /// - `disable`: keeps the call's statement but leaves it out of the build,
+    ///   within `#if 0`.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "RegisterSchemes",
+    ///     # Brave's bubble takes its delegate first.
+    ///     cxx.call("ShowWhatsNewBubble", add_argument = "brave::WhatsNewDelegate()", argument_position = 0),
+    ///     # Brave draws its own icon size.
+    ///     cxx.call("GetCustomGraphicSize", wrap = "brave::AdjustSize({})"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
@@ -476,11 +695,26 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// The sites constructing `type` within the enclosing scope, or the
-    /// file: `std::make_unique<Type>(...)` and its kin, and `new Type(...)`.
-    /// `replace` constructs another type there instead; `factory` calls a
-    /// function in place of `std::make_unique<Type>`. `expect` is the
-    /// number of sites, or "1+".
+    /// The sites constructing a type.
+    ///
+    /// Matches each `std::make_unique<Type>(...)` and its kin, and each
+    /// `new Type(...)`, within the enclosing scope or the file.
+    ///
+    /// - `type`: the type constructed, as written.
+    /// - `replace`: the type constructed there instead.
+    /// - `factory`: a function called in place of `std::make_unique<Type>`,
+    ///   with the same arguments.
+    /// - `expect`: how many sites there are: a count, or `"1+"`.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "CreateTabStrip",
+    ///     # Construct Brave's tab strip.
+    ///     cxx.construction("TabStrip", replace = "BraveTabStrip"),
+    /// )
+    /// ```
     fn construction<'v>(
         #[starlark(require = pos)] r#type: &str,
         #[starlark(require = named)] replace: Option<&str>,
@@ -499,9 +733,38 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         )
     }
 
-    /// A `switch` within the enclosing scope, by what it switches on.
-    /// `add_case` adds cases, written as code in the switch's style, at its
-    /// top; one block or a list of them.
+    /// A `switch`, by what it switches on.
+    ///
+    /// Matches a `switch` within the enclosing scope by its condition,
+    /// whitespace aside. Cases nest in it.
+    ///
+    /// Cases added with `add_case` are written as code in the switch's style
+    /// and go at its top, where no case falls into them. They are checked to
+    /// be cases alone, with labels the switch lacks, not ending in labels
+    /// without statements.
+    ///
+    /// - `expr`: what the switch switches on, without the parentheses.
+    /// - `add_case`: cases added at its top, as code: one `snippet` or a list
+    ///   of them.
+    /// - `nth`: which of several matching switches, counting from 1.
+    /// - `remove`: removes the switch's lines.
+    /// - `disable`: keeps the switch but leaves it out of the build, within
+    ///   `#if 0`.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "SyncPrefs::GetPrefNameForType",
+    ///     # Brave's AI Chat type keeps its own pref.
+    ///     cxx.switch("type", add_case = snippet("""
+    ///         case UserSelectableType::kAIChat:
+    ///           return prefs::internal::kSyncAIChat;
+    ///     """)),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -519,9 +782,29 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A case of the enclosing switch, by its label, or `"default"`.
-    /// `add_entries` adds labels falling through to it; `prepend` adds
-    /// statements after its label.
+    /// A case of the enclosing switch, by its label.
+    ///
+    /// Matches the case of the enclosing `cxx.switch` labelled `label`, or
+    /// `"default"`. Code scopes nest in it.
+    ///
+    /// - `label`: the case's label as written, or `"default"`.
+    /// - `add_entries`: labels, one or a list, added to fall through to the
+    ///   case.
+    /// - `prepend`: statements inserted after its label.
+    /// - `remove`: removes the case's lines.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "DataTypeTracker::IsBlocked",
+    ///     cxx.switch(
+    ///         "data_type",
+    ///         # AI Chat conversations are handled as suppressions are.
+    ///         cxx.case("AUTOFILL_ENTITY_SUPPRESSION", add_entries = "AI_CHAT_CONVERSATION"),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn case<'v>(
         #[starlark(require = pos)] label: &str,
@@ -543,10 +826,25 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         )
     }
 
-    /// The braced list a variable named `var` is initialised with, directly
-    /// or as a call's argument, e.g. `base::MakeFixedFlatMap<...>({...})`.
-    /// `append_element` adds elements at its end, `remove_element` removes
-    /// elements and `replace_element` replaces them, by their text.
+    /// The braced list a variable is initialised with.
+    ///
+    /// Matches the braced list the variable `var` is initialised with,
+    /// directly or as a call's argument, e.g.
+    /// `base::MakeFixedFlatMap<...>({...})`. Elements are matched by their
+    /// text, whitespace aside.
+    ///
+    /// - `var`: the variable's name.
+    /// - `append_element`: elements, one or a list, added after the last, in
+    ///   the list's style.
+    /// - `remove_element`: elements, one or a list, removed by their text.
+    /// - `replace_element`: a dict mapping elements to their replacements.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Allow Brave's schemes in the list.
+    /// cxx.initialiser("kAllowedSchemes", append_element = ["kBraveUIScheme", "kIPFSScheme"])
+    /// ```
     fn initialiser<'v>(
         #[starlark(require = pos)] var: &str,
         #[starlark(require = named)] append_element: Option<Value<'v>>,
@@ -565,8 +863,24 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         )
     }
 
-    /// The lambda a variable named `var` is initialised with; `lambda` is
-    /// reserved. `add_capture` adds captures, e.g. `"&tab"`.
+    /// The lambda a variable is initialised with.
+    ///
+    /// Matches the lambda the variable `var` is initialised with, within the
+    /// enclosing scope. Code scopes nest in it.
+    ///
+    /// - `var`: the variable's name.
+    /// - `add_capture`: captures, one or a list, added to its capture list,
+    ///   e.g. `"&tab"`.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "TabStripModel::CloseTabs",
+    ///     # The callback reads Brave's state.
+    ///     cxx.closure("callback", add_capture = "&brave_state"),
+    /// )
+    /// ```
     fn closure<'v>(
         #[starlark(require = pos)] var: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -579,9 +893,30 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Closure, var, actions, &children.items)
     }
 
-    /// A data member of the enclosing type. `set_value` sets its default
-    /// member initialiser; `insert_before` and `insert_after` add members
-    /// beside it.
+    /// A data member of the enclosing type, by name.
+    ///
+    /// Matches a data member of the enclosing `cxx.type`.
+    ///
+    /// - `name`: the member's name.
+    /// - `set_value`: its default member initialiser.
+    /// - `insert_before`: members inserted on lines before it.
+    /// - `insert_after`: members inserted on lines after it.
+    /// - `drop_const`: drops `const` from it.
+    /// - `remove`: removes its lines.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.type(
+    ///     "TranslateBubbleView",
+    ///     # Brave's subclass sets the model itself.
+    ///     cxx.field("model_", drop_const = True),
+    ///     # Brave starts with the bubble collapsed.
+    ///     cxx.field("is_expanded_", set_value = "false"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn field<'v>(
         #[starlark(require = pos)] name: &str,
@@ -608,6 +943,37 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A class, struct or union, by its upstream name.
+    ///
+    /// Matches the class, struct or union defined as `name`, at the top level,
+    /// in a namespace or in its enclosing type. Methods, sections, fields,
+    /// constructors, destructors, nested types and code nest in it.
+    ///
+    /// - `name`: its upstream name; nested types are scoped by their outer
+    ///   type.
+    /// - `rename`: renames it, and every code token of its name in the file, as
+    ///   a `chromium_src` `#define` does.
+    /// - `friend`: declarations, one or a list such as `"class BraveFoo"`,
+    ///   befriending it.
+    /// - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
+    ///   as `FRIEND_TEST_ALL_PREFIXES`.
+    /// - `drop_final`: drops `final`, so it can be subclassed.
+    /// - `change_base`: a dict mapping base classes to their replacements.
+    /// - `remove`: removes its lines.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's subclass reuses the name and reaches its privates.
+    /// cxx.type(
+    ///     "TestLauncher",
+    ///     # The subclass overrides it.
+    ///     cxx.method("OnTestFinished", make_virtual = True),
+    ///     rename = "TestLauncher_ChromiumImpl",
+    ///     friend = "class BraveTestLauncher",
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
@@ -633,6 +999,31 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A struct, by its upstream name.
+    ///
+    /// Matches the struct defined as `name`, at the top level, in a namespace
+    /// or in its enclosing type. Methods, sections, fields, constructors,
+    /// destructors, nested types and code nest in it.
+    ///
+    /// - `name`: its upstream name; nested types are scoped by their outer
+    ///   type.
+    /// - `rename`: renames it, and every code token of its name in the file, as
+    ///   a `chromium_src` `#define` does.
+    /// - `friend`: declarations, one or a list such as `"class BraveFoo"`,
+    ///   befriending it.
+    /// - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
+    ///   as `FRIEND_TEST_ALL_PREFIXES`.
+    /// - `drop_final`: drops `final`, so it can be subclassed.
+    /// - `change_base`: a dict mapping base classes to their replacements.
+    /// - `remove`: removes its lines.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's subclass extends the parameters.
+    /// cxx.struct("CreateParams", drop_final = True)
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#struct<'v>(
         #[starlark(require = pos)] name: &str,
@@ -658,6 +1049,31 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A union, by its upstream name.
+    ///
+    /// Matches the union defined as `name`, at the top level, in a namespace
+    /// or in its enclosing type. Methods, sections, fields, constructors,
+    /// destructors, nested types and code nest in it.
+    ///
+    /// - `name`: its upstream name; nested types are scoped by their outer
+    ///   type.
+    /// - `rename`: renames it, and every code token of its name in the file, as
+    ///   a `chromium_src` `#define` does.
+    /// - `friend`: declarations, one or a list such as `"class BraveFoo"`,
+    ///   befriending it.
+    /// - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
+    ///   as `FRIEND_TEST_ALL_PREFIXES`.
+    /// - `drop_final`: drops `final`, so it can be subclassed.
+    /// - `change_base`: a dict mapping base classes to their replacements.
+    /// - `remove`: removes its lines.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's code reads the union from its test.
+    /// cxx.union("Storage", friend_test = ("BraveStorageTest", "ReadsInline"))
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn union<'v>(
         #[starlark(require = pos)] name: &str,
@@ -682,8 +1098,20 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// Every code token spelling `name` in the file, for a name used but not
-    /// defined there: out-of-line definitions, forward declarations, uses.
+    /// Every code token spelling a name in the file.
+    ///
+    /// Matches each code token of `name` in the file, for a name used but not
+    /// defined there: out-of-line definitions, forward declarations and uses.
+    ///
+    /// - `name`: the name's spelling.
+    /// - `rename`: what each token is renamed to.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Defined by the class the header renames.
+    /// cxx.name("TabStripModel", rename = "TabStripModel_ChromiumImpl")
+    /// ```
     fn name<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] rename: &str,
@@ -692,10 +1120,55 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Name, name, vec![Action::Rename(rename.to_owned())], &[])
     }
 
-    /// A function's definition, by its name as written there: `Foo` or
-    /// `Class::Method`; `signature`, its parameters' types, picks an
-    /// overload. `prepend` inserts code as its first statements;
-    /// `move_out` moves it out of its namespace, to just after it.
+    /// A function's definition, by its name as written there.
+    ///
+    /// Matches the definition of `name`, a free function or `Class::Method`
+    /// out of line, at the top level or in a namespace; `signature` picks an
+    /// overload. Code scopes nest in it, matching within its body.
+    ///
+    /// `then` wraps the body in a lambda and runs code after it, so it runs
+    /// after every `return`; `before` runs ahead of the lambda, where an early
+    /// return in it skips `then`.
+    ///
+    /// - `name`: the function's name as written in its definition: `Foo` or
+    ///   `Class::Method`.
+    /// - `signature`: its parameters' types, names and defaults aside, e.g.
+    ///   `"const GURL&, int"`, to pick an overload.
+    /// - `prepend`: statements inserted as its first.
+    /// - `before`: statements inserted ahead of the body `then` wraps.
+    /// - `then`: statements run after the body, which is wrapped in a lambda.
+    /// - `result_var`: the variable holding the body's result, for `then`.
+    /// - `return_type`: the lambda's return type, when it is not the
+    ///   function's.
+    /// - `rename_to_impl`: renames the function to this, with `wrapper`.
+    /// - `wrapper`: the body of a function of the original's signature put in
+    ///   its place.
+    /// - `move_out`: moves it, with the comments above it, out of its namespace
+    ///   to just after it.
+    /// - `remove`: removes its lines, with the comments directly above them.
+    /// - `rename`: renames it, and every code token of its name in the file.
+    /// - `disable`: keeps it but leaves it out of the build, within `#if 0`.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    /// - `before_return`: statements inserted before each `return` of its body,
+    ///   those of lambdas aside.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave rewrites the URL of the overload taking flags.
+    /// cxx.function("Navigator::Navigate", signature = "const GURL&, int", prepend = "brave::RewriteURL(url);")
+    /// ```
+    ///
+    /// ```python
+    /// # Register Brave's prefs after upstream's.
+    /// cxx.function("RegisterProfilePrefs", then = "brave::RegisterProfilePrefs(registry);")
+    /// ```
+    ///
+    /// ```python
+    /// # The chromium_src override calls upstream's under its new name.
+    /// cxx.function("InitializeProfile", rename = "InitializeProfile_ChromiumImpl")
+    /// ```
     // One parameter per keyword argument the scope takes.
     #[allow(clippy::too_many_arguments)]
     fn function<'v>(
@@ -752,9 +1225,27 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// The `BASE_FEATURE` defining `name`. `set_default` overrides its default
-    /// state, e.g. `"base::FEATURE_DISABLED_BY_DEFAULT"`, turning it into a
-    /// `BASE_OVERRIDDEN_FEATURE`.
+    /// The `BASE_FEATURE` defining a feature.
+    ///
+    /// Matches the `BASE_FEATURE` of `name`, and known wrapper macros, at the
+    /// top level, in a namespace or in a preprocessor branch.
+    ///
+    /// - `name`: the feature's C++ name, e.g. `kChromeLabs`.
+    /// - `set_default`: overrides its default state, e.g.
+    ///   `"base::FEATURE_DISABLED_BY_DEFAULT"`, making it a
+    ///   `BASE_OVERRIDDEN_FEATURE`.
+    /// - `expect`: how many definitions `set_default` sets, one per `#if`
+    ///   branch.
+    /// - `remove`: removes its definition's lines.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave turns the feature off.
+    /// cxx.feature("kChromeLabs", set_default = "base::FEATURE_DISABLED_BY_DEFAULT")
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn feature<'v>(
         #[starlark(require = pos)] name: &str,
@@ -786,8 +1277,22 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// The includes the file opens with. `add` lists headers to include,
-    /// paths or `<system>` headers, each where clang-format sorts it.
+    /// The includes the file opens with.
+    ///
+    /// Matches the file's include preamble. Headers are placed where
+    /// clang-format sorts them.
+    ///
+    /// - `add`: headers to include, paths or `<system>` headers, each where
+    ///   clang-format sorts it.
+    /// - `after`: code inserted after the leading directives, e.g. forward
+    ///   declarations.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's subclass is created here.
+    /// cxx.includes(add = ["brave/browser/ui/views/tabs/brave_tab_strip.h"])
+    /// ```
     fn includes<'v>(
         #[starlark(require = named)] add: Option<UnpackListOrTuple<&str>>,
         #[starlark(require = named)] after: Option<&str>,
@@ -814,10 +1319,30 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Includes, "", actions, &[])
     }
 
-    /// An enum, by name, or with `containing`, by one of its entries, as an
-    /// anonymous one is. `add_entries` appends entries after its last one,
-    /// or before `last`, the sentinel kept last, which is re-pointed at the
-    /// last new entry if it carries a value.
+    /// An enum, by name or by one of its entries.
+    ///
+    /// Matches a named enum, or with `containing`, an anonymous one by one of
+    /// its entries, at the top level of the file.
+    ///
+    /// - `name`: the enum's name; left out for an anonymous one.
+    /// - `containing`: an entry of the anonymous enum to match.
+    /// - `add_entries`: entries, `NAME` or `NAME = value`, added after its
+    ///   last.
+    /// - `last`: the sentinel kept last, before which entries go; it is
+    ///   re-pointed at the last one added if it carries a value.
+    /// - `remove`: removes its lines.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's AI Chat type, before the count.
+    /// cxx.enum("UserSelectableType", add_entries = ["kAIChat"], last = "kLastType")
+    /// ```
+    ///
+    /// ```python
+    /// # Brave's skip flag, among the anonymous ones.
+    /// cxx.enum(containing = "kSkipDraw", add_entries = ["kSkipBraveShields = 1 << 2"])
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
         #[starlark(require = pos, default = "")] name: &str,
@@ -844,8 +1369,35 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A member function declared in the enclosing type; `signature`, its
-    /// parameters' types, picks an overload.
+    /// A member function declared in the enclosing type.
+    ///
+    /// Matches the declaration of `name` in the enclosing `cxx.type`;
+    /// `signature` picks an overload, or `expect` covers several.
+    ///
+    /// - `name`: the method's name; a destructor's is `"~Foo"`.
+    /// - `signature`: its parameters' types, names and defaults aside, to pick
+    ///   an overload.
+    /// - `make_virtual`: makes it virtual.
+    /// - `expect`: how many overloads `make_virtual` changes.
+    /// - `drop_const`: drops its `const`.
+    /// - `remove`: removes its lines.
+    /// - `rename`: renames it, and every code token of its name in the file,
+    ///   members' uses included.
+    /// - `disable`: keeps it but leaves it out of the build, within `#if 0`.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.type(
+    ///     "TabStripModel",
+    ///     # BraveTabStripModel overrides it.
+    ///     cxx.method("SelectNextTab", make_virtual = True),
+    ///     # Brave's override takes the flags.
+    ///     cxx.method("Navigate", signature = "const GURL&, int", make_virtual = True),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
@@ -877,7 +1429,26 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// The enclosing type's constructor; `nth` picks one of several.
+    /// A constructor declared in the enclosing type.
+    ///
+    /// Matches a constructor declared in the enclosing `cxx.type`; `nth` picks
+    /// one of several. Out of line, a constructor is
+    /// `cxx.function("Foo::Foo")`.
+    ///
+    /// - `nth`: which of several constructors, counting from 1.
+    /// - `remove`: removes its lines.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.type(
+    ///     "Foo",
+    ///     # Only desktop builds construct Foo.
+    ///     cxx.constructor(wrap = preprocessor_if("!BUILDFLAG(IS_ANDROID)")),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -892,7 +1463,25 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// The enclosing type's destructor. `make_virtual` makes it virtual.
+    /// The destructor declared in the enclosing type.
+    ///
+    /// Matches the destructor declared in the enclosing `cxx.type`. Out of
+    /// line, it is `cxx.function("Foo::~Foo")`.
+    ///
+    /// - `make_virtual`: makes it virtual, for a subclass.
+    /// - `remove`: removes its lines.
+    /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
+    ///   with.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.type(
+    ///     "DraggingTabsSession",
+    ///     # Brave's subclass is deleted through the base.
+    ///     cxx.destructor(make_virtual = True),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn destructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -911,10 +1500,26 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An access section of the enclosing type: the first `public:`,
-    /// `protected:` or `private:` in it. `prepend` inserts members at its
-    /// start, `append` at its end. A protected section that does not exist
-    /// is created before the private one.
+    /// An access section of the enclosing type.
+    ///
+    /// Matches the first `public:`, `protected:` or `private:` of the
+    /// enclosing `cxx.type`. A protected section it lacks is created before
+    /// the private one.
+    ///
+    /// - `access`: `"public"`, `"protected"` or `"private"`.
+    /// - `prepend`: members inserted at the start of the section.
+    /// - `append`: members inserted at its end, one block or a list of them,
+    ///   before the next section or the closing brace.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.type(
+    ///     "TestLauncher",
+    ///     # The hook BraveTestLauncher implements.
+    ///     cxx.section("protected", prepend = "virtual void OnBraveTestFinished() {}"),
+    /// )
+    /// ```
     fn section<'v>(
         #[starlark(require = pos)] access: &str,
         #[starlark(require = named)] prepend: Option<&str>,
@@ -1073,8 +1678,26 @@ fn checked(pattern: Pattern) -> Result<PatternValue> {
 
 #[starlark_module]
 fn text_members(builder: &mut GlobalsBuilder) {
-    /// The file as text, for one with no grammar or what no grammar
-    /// reaches. `prepend` adds lines at its top, `append` at its end.
+    /// The file as text, for a file with no grammar, or code no grammar
+    /// reaches.
+    ///
+    /// Binds the whole file. `text.line` and `text.region` scopes, regexes and
+    /// the shared children such as `replace_token` and `insert_after` nest in
+    /// it.
+    ///
+    /// - `prepend`: code, as lines at the top of the file.
+    /// - `append`: code, as lines at the end of the file.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Exempt Brave's vendored code from the unsafe-buffers checks.
+    /// text.file(append = snippet("""
+    ///
+    ///     -brave/third_party/argon2/
+    ///     -brave/third_party/bip39wally-core-native/
+    /// """))
+    /// ```
     fn file<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
@@ -1086,8 +1709,23 @@ fn text_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A line within the enclosing scope, by its text, whitespace aside.
-    /// `insert_before` and `insert_after` add lines around it at its
-    /// indentation, `replace` replaces it and `remove` removes it.
+    ///
+    /// Matches each line whose text, its whitespace collapsed, is `text`; it
+    /// must match once, or `nth` picks one.
+    ///
+    /// - `text`: the line's text.
+    /// - `insert_before`: code, as lines before the line, at its indentation.
+    /// - `insert_after`: code, as lines after the line, at its indentation.
+    /// - `replace`: code replacing the line, at its indentation.
+    /// - `remove`: removes the line.
+    /// - `nth`: which of the matching lines, from 1.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's paths come first.
+    /// text.line("-third_party/abseil-cpp/", insert_before = "-brave/third_party/argon2/")
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn line<'v>(
         #[starlark(require = pos)] text: &str,
@@ -1109,9 +1747,44 @@ fn text_members(builder: &mut GlobalsBuilder) {
         with_nth(eval, node, nth)
     }
 
-    /// The lines within the enclosing scope from one holding `start` to the
-    /// next holding `end`. `prepend` adds lines after the first, `append`
-    /// before the last; `remove` removes them all.
+    /// The lines from one holding `start` to the next holding `end`.
+    ///
+    /// Matches from the line holding `start` to the next line holding `end`
+    /// within the enclosing scope. `text.line` scopes, regexes and the shared
+    /// children nest in it.
+    ///
+    /// - `start`: text the region's first line holds.
+    /// - `end`: text its last line holds.
+    /// - `prepend`: code, as lines after the first line.
+    /// - `append`: code, as lines before the last line, at the indentation of
+    ///   the lines within.
+    /// - `remove`: removes the region's lines.
+    /// - `nth`: which of the matching regions, from 1.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Ignore Brave's vendored crates.
+    /// text.region(
+    ///     "ignore = [",
+    ///     "]",
+    ///     append = snippet("""
+    ///         "brave/third_party/",
+    ///         "brave/tools/crates/vendor/",
+    ///     """),
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// text.region(
+    ///     "#if !BUILDFLAG(IS_ANDROID)",
+    ///     "#endif",
+    ///     # Make PRODUCT_VERSION available on Android too.
+    ///     text.line("#if !BUILDFLAG(IS_ANDROID)", remove = True),
+    ///     # Its closing directive goes with it.
+    ///     text.line("#endif", remove = True),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn region<'v>(
         #[starlark(require = pos)] start: &str,
@@ -1134,8 +1807,24 @@ fn text_members(builder: &mut GlobalsBuilder) {
 
 #[starlark_module]
 fn re_members(builder: &mut GlobalsBuilder) {
-    /// A regular expression, in the syntax of Rust's `regex` crate, or of
-    /// `fancy-regex` with `fancy = True`.
+    /// A regular expression, for `re.match` or an anchor.
+    ///
+    /// Written in the syntax of Rust's `regex` crate, or with `fancy`, of
+    /// `fancy-regex`, for lookaround and backreferences. It is compiled when
+    /// the plaster is evaluated, so an invalid one fails with its location.
+    ///
+    /// - `source`: the regular expression.
+    /// - `dotall`: whether `.` also matches a line break.
+    /// - `multiline`: whether `^` and `$` match at each line's start and end.
+    /// - `fancy`: whether to use `fancy-regex`, for lookaround or
+    ///   backreferences.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Show brave:// for internal tab URLs.
+    /// re.match(re.pattern(r"(document\.createTextNode\(')chrome://('\))"), replace = "${1}brave://${2}")
+    /// ```
     fn pattern(
         #[starlark(require = pos)] source: &str,
         #[starlark(require = named, default = false)] dotall: bool,
@@ -1145,7 +1834,21 @@ fn re_members(builder: &mut GlobalsBuilder) {
         checked(Pattern { source: source.to_owned(), dotall, multiline, fancy })
     }
 
-    /// A regex matching `text` literally.
+    /// A regular expression matching `text` exactly.
+    ///
+    /// The text is escaped, so it matches only itself.
+    ///
+    /// - `text`: the text to match.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Use Brave's bundle identifier for the nightly channel.
+    /// re.match(
+    ///     re.literal('MAC_BROWSER_BUNDLE_IDENTIFIER_STRING ".canary"'),
+    ///     replace = 'MAC_BROWSER_BUNDLE_IDENTIFIER_STRING ".nightly"',
+    /// )
+    /// ```
     fn literal(#[starlark(require = pos)] text: &str) -> anyhow::Result<PatternValue> {
         checked(Pattern {
             source: regex::escape(text),
@@ -1155,9 +1858,32 @@ fn re_members(builder: &mut GlobalsBuilder) {
         })
     }
 
-    /// Replaces each match of `pattern` within the enclosing scope, or the
-    /// whole file at the top level. `expect` is the number of matches, or
-    /// "1+" for at least one.
+    /// Replaces each match of a pattern within the enclosing scope.
+    ///
+    /// The fallback when no scope or action expresses the edit: it searches
+    /// only its scope's pristine text, or the whole file at the top level, so
+    /// scoping it in the narrowest scope keeps it from matching elsewhere.
+    ///
+    /// - `pattern`: what to match, `re.pattern(...)` or `re.literal(...)`.
+    /// - `replace`: the replacement, with `${1}` or `$name` expanded to the
+    ///   match's groups and `$$` for a dollar sign.
+    /// - `expect`: how many matches there must be, a count or `"1+"`; once if
+    ///   not given.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "GetTopLevelRoute",
+    ///     # Brave's top level route is GET_STARTED.
+    ///     re.match(re.literal("routes.PEOPLE;"), replace = "routes.GET_STARTED;"),
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// # Every `return` of the helper reports to Brave.
+    /// re.match(re.pattern(r"return (\w+);"), replace = "return brave::Report(${1});", expect = "1+")
+    /// ```
     fn r#match<'v>(
         #[starlark(require = pos)] pattern: Value<'v>,
         #[starlark(require = named)] replace: &str,
@@ -1256,12 +1982,54 @@ fn list_values<'v>(
 
 #[starlark_module]
 fn gn_members(builder: &mut GlobalsBuilder) {
-    /// A GN target, by the name it is declared with (`target_name` inside a
-    /// template). `type` names the call declaring it, e.g. `source_set`, for
-    /// a name declared more than once. `add` adds each value to its list,
-    /// after the list's assignment or as a new one; `extend` appends at the
-    /// end of the body, for a list defined elsewhere. `retype` declares it
-    /// with another call, e.g. `component`.
+    /// A GN target, by the name it is declared with.
+    ///
+    /// Matches the body of the call declaring the target,
+    /// `source_set("browser")` or `component(target_name)` inside a template,
+    /// outside templates anywhere in the file and inside a `gn.template` only
+    /// there. `gn.condition` scopes nest in it for its `if` blocks, and regexes
+    /// for its body's text.
+    ///
+    /// - `name`: the name the target is declared with, as a string or an
+    ///   expression such as `target_name`.
+    /// - `type`: the call declaring it, e.g. `"source_set"`, which tells apart
+    ///   targets of one name.
+    /// - `add`: maps lists to a GN expression, or a list of them, each appended
+    ///   with `+=` after the list's assignment, or as a new assignment.
+    /// - `extend`: as `add`, at the end of the body, for a list the target does
+    ///   not assign, such as one `set_defaults` defines.
+    /// - `insert`: maps lists to a label, or a list of them, each placed in the
+    ///   list literal where `gn format` sorts it, or in a new assignment where
+    ///   the style guide orders it.
+    /// - `set`: maps attributes to their values, bools, ints, strings or lists
+    ///   of them, replacing any assignment.
+    /// - `remove`: an attribute, or a list of them, whose assignments are
+    ///   removed.
+    /// - `append`: code, or a list of blocks, closing the body.
+    /// - `retype`: declares the target with another call, e.g. `"component"`.
+    /// - `wrap`: a guard, `gn_if(...)`, surrounding the target.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Depend on Brave's additions to the browser.
+    /// gn.target("browser", add = {"deps": "brave_browser_deps"})
+    /// ```
+    ///
+    /// ```python
+    /// # Keep Brave's public dependency sorted among upstream's.
+    /// gn.target(
+    ///     "browser",
+    ///     # Brave's Android-only dependencies.
+    ///     gn.condition("is_android", add = {"deps": "brave_android_deps"}),
+    ///     insert = {"public_deps": "//brave/browser:core"},
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// # Build the common permissions code as a component.
+    /// gn.target("permissions_common", type = "source_set", retype = "component")
+    /// ```
     // One parameter per keyword argument the scope takes.
     #[allow(clippy::too_many_arguments)]
     fn target<'v>(
@@ -1312,6 +2080,33 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A `template()`, by name, for the targets it declares.
+    ///
+    /// Matches the template's body. `gn.target` scopes nest in it for the
+    /// targets it declares, usually named `target_name`, and `gn.condition`
+    /// scopes and regexes for its body.
+    ///
+    /// - `name`: the template's name, as `template()` declares it.
+    /// - `remove`: removes the template, with the comments directly above it.
+    /// - `wrap`: a guard, `gn_if(...)`, surrounding the template.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// gn.template(
+    ///     "generate_mini_installer",
+    ///     gn.target(
+    ///         "target_name",
+    ///         # Let callers add deps to the installer.
+    ///         gn.condition("defined(invoker.extra_deps)", add = {"deps": "invoker.extra_deps"}),
+    ///         type = "executable",
+    ///     ),
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// # Brave has no Chrome Labs bundles.
+    /// gn.template("chrome_labs_bundle", remove = True)
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn template<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1325,12 +2120,39 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An `if` block, by its condition, whitespace aside: directly in the
-    /// enclosing target, or anywhere within the enclosing template or
-    /// condition, or the file. `add` adds each value at the end of a
-    /// target's block, which is created after the list's assignment if the
-    /// target has none. `set_condition` replaces the condition, in each of
-    /// `expect` blocks; `add_and` and `add_or` extend it.
+    /// An `if` block, by its condition, whitespace aside.
+    ///
+    /// Directly in the enclosing `gn.target`, it is one of the target's own
+    /// blocks, created after the list's assignment when the target has none and
+    /// `add` needs it. At the top level, or in a `gn.template` or another
+    /// condition, it is any `if` within it. Regexes nest in it for its block.
+    ///
+    /// - `condition`: the condition, as written between the parentheses.
+    /// - `add`: maps lists to a GN expression, or a list of them, appended at
+    ///   the end of a target's block.
+    /// - `set_condition`: replaces the condition, in each of `expect` blocks.
+    /// - `add_and`: extends the condition with `&& clause`, parenthesising
+    ///   either side as precedence needs.
+    /// - `add_or`: extends the condition with `|| clause`.
+    /// - `expect`: how many blocks `set_condition` sets, a count or `"1+"`.
+    /// - `remove`: removes the block, its `if` line with it.
+    /// - `wrap`: a guard, `gn_if(...)`, surrounding the block.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Build the Android extension enums with the core.
+    /// gn.condition(
+    ///     "enable_desktop_android_extensions",
+    ///     set_condition = "is_android && enable_extensions_core",
+    ///     expect = 2,
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// # Leave the mDNS API out on mobile Android.
+    /// gn.condition("enable_service_discovery", add_and = "(!is_android || is_desktop_android)")
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] condition: &str,
@@ -1368,10 +2190,30 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A list variable the file assigns at the top level: `add` appends
-    /// each value after the assignment, `subtract` removes each. With
-    /// `imported = True`, an import supplies it, and values are appended
-    /// after the last import.
+    /// A list variable the file assigns at the top level.
+    ///
+    /// Matches the top-level assignment of `name`, or with `imported`, the
+    /// file's last `import()`, for a variable an import supplies.
+    ///
+    /// - `name`: the variable's name.
+    /// - `add`: a GN expression, or a list of them, each appended with `+=`
+    ///   after the assignment.
+    /// - `subtract`: a GN expression, or a list of them, each removed with `-=`
+    ///   after the assignment.
+    /// - `imported`: whether an import supplies the variable, so values follow
+    ///   the last import.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Add Brave's sources and drop upstream's stub.
+    /// gn.variable("chrome_java_sources", add = "brave_java_sources", subtract = '[ "Stub.java" ]')
+    /// ```
+    ///
+    /// ```python
+    /// # An import supplies `locales`.
+    /// gn.variable("locales", add = "brave_locales", imported = True)
+    /// ```
     fn variable<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] add: Option<Value<'v>>,
@@ -1400,7 +2242,20 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         Ok(node)
     }
 
-    /// The file's imports. `add` imports each `.gni` at the top of the file.
+    /// The file's imports, which `add` extends.
+    ///
+    /// Imports go above the file's first statement, joining any imports there,
+    /// or apart from code by a blank line. An import the file has already is a
+    /// conflict.
+    ///
+    /// - `add`: each `.gni` to import, by its source-absolute path.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Define the Brave source lists.
+    /// gn.imports(add = ["//brave/components/permissions/sources.gni"])
+    /// ```
     fn imports<'v>(
         #[starlark(require = named)] add: UnpackListOrTuple<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
@@ -1412,9 +2267,28 @@ fn gn_members(builder: &mut GlobalsBuilder) {
 
 #[starlark_module]
 fn py_members(builder: &mut GlobalsBuilder) {
-    /// Loads Brave's override of the file before its `__main__` guard, or
-    /// at its end: its `chromium_src` counterpart, or `file`, a workspace
-    /// path.
+    /// Loads Brave's override of the file before its `__main__` guard.
+    ///
+    /// Inserts the code loading Brave's `chromium_src` override of the file:
+    /// before its last top-level `if __name__ == '__main__':`, so the override
+    /// applies before `main()` runs, or at the end of a file without one. A
+    /// file already loading its override is a conflict.
+    ///
+    /// - `file`: the override to load, a workspace path such as
+    ///   `//brave/chromium_src/chrome/installer/mac/signing/pipeline.py`; the
+    ///   file's own `chromium_src` counterpart if not given.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Load the Brave chromium_src override.
+    /// py.inline_chromium_src_override()
+    /// ```
+    ///
+    /// ```python
+    /// # Load Brave's override of the signing pipeline.
+    /// py.inline_chromium_src_override(file = "//brave/chromium_src/chrome/installer/mac/signing/pipeline.py")
+    /// ```
     fn inline_chromium_src_override<'v>(
         #[starlark(require = named)] file: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
@@ -1426,8 +2300,21 @@ fn py_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::PyOverride, "", vec![action], &[])
     }
 
-    /// The file's imports. `add` lists import statements, written in full,
-    /// inserted in order after the last at the top level.
+    /// The file's imports.
+    ///
+    /// Adds import statements after the last import at the top level of the
+    /// file, or ahead of its first statement but a docstring if it has none. An
+    /// import already present is a conflict.
+    ///
+    /// - `add`: an import statement, or a list of them, written in full and
+    ///   inserted in order.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's helpers for the signing steps it adds.
+    /// py.imports(add = "from signing import brave_steps")
+    /// ```
     fn imports<'v>(
         #[starlark(require = named)] add: Value<'v>,
         eval: &mut Evaluator<'v, '_, '_>,
@@ -1439,9 +2326,32 @@ fn py_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::PyImports, "", vec![Action::AddImports(statements)], &[])
     }
 
-    /// A class, at the top level or in the enclosing class. `insert_before`
-    /// and `insert_after` add definitions around it; `add_decorator`
-    /// decorates it.
+    /// A class, at the top level or in the enclosing class.
+    ///
+    /// Matches a class by its name, decorated or not. Methods, nested classes,
+    /// code scopes and regexes nest in it.
+    ///
+    /// - `name`: the class's name.
+    /// - `insert_before`: definitions inserted before the class, above its
+    ///   decorators and comments, set apart as PEP 8 sets them.
+    /// - `insert_after`: definitions inserted after the class.
+    /// - `add_decorator`: a decorator added nearest the `class` line, with or
+    ///   without its `@`.
+    /// - `append`: code inserted at the end of the class body.
+    /// - `remove`: removes the class's lines, with the comment lines directly
+    ///   above them.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// py.type(
+    ///     "InstallerConfig",
+    ///     # Add `package_and_channel` field to `InstallerConfig`.
+    ///     py.assignment("include_setuid_sandbox", insert_after = 'package_and_channel: str = ""'),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1461,10 +2371,48 @@ fn py_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A function at the top level. `prepend` inserts statements at the
-    /// start of its body, after its docstring, `append` at its end;
-    /// `insert_before` and `insert_after` add definitions around it;
-    /// `add_decorator` decorates it.
+    /// A function at the top level of the file.
+    ///
+    /// Matches a function by its name, decorated or not. Code scopes,
+    /// assignments and regexes nest in it.
+    ///
+    /// - `name`: the function's name.
+    /// - `prepend`: code inserted at the start of the body, after its
+    ///   docstring.
+    /// - `append`: code inserted at the end of the body.
+    /// - `insert_before`: definitions inserted before the function, above its
+    ///   decorators and comments, set apart by two blank lines.
+    /// - `insert_after`: definitions inserted after the function.
+    /// - `add_decorator`: a decorator added nearest the `def` line, with or
+    ///   without its `@`.
+    /// - `remove`: removes the function's lines, with the comment lines
+    ///   directly above them.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    /// - `before_return`: code inserted on lines before each `return` of the
+    ///   body, those of nested functions aside.
+    /// - `disable`: comments the function's lines out, keeping their text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// py.function(
+    ///     "gen_changelog",
+    ///     # Omit the channel suffix from the changelog doc directory on stable.
+    ///     py.statement(
+    ///         "gzlog_dir.mkdir(parents=True, exist_ok=True)",
+    ///         insert_before = snippet("""
+    ///             if config.channel == "stable":
+    ///                 gzlog_dir = (config.staging_dir / f"usr/share/doc/{config.info_vars['PACKAGE']}")
+    ///         """),
+    ///     ),
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// # Flush Brave's logs before each exit code.
+    /// py.function("main", before_return = "brave_logging.flush()")
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1487,8 +2435,43 @@ fn py_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A method of the enclosing class; as `py.function`, with `nth` for
-    /// a property's getter and setter.
+    /// A method of the enclosing class.
+    ///
+    /// Matches a method of the enclosing `py.type` by its name, decorated or
+    /// not. A property's getter and setter share a name; `nth` tells them
+    /// apart. Code scopes, assignments and regexes nest in it.
+    ///
+    /// - `name`: the method's name.
+    /// - `prepend`: code inserted at the start of the body, after its
+    ///   docstring.
+    /// - `append`: code inserted at the end of the body.
+    /// - `insert_before`: definitions inserted before the method, above its
+    ///   decorators and comments, set apart by a blank line.
+    /// - `insert_after`: definitions inserted after the method.
+    /// - `add_decorator`: a decorator added nearest the `def` line, with or
+    ///   without its `@`.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `remove`: removes the method's lines, with the comment lines directly
+    ///   above them.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    /// - `before_return`: code inserted on lines before each `return` of the
+    ///   body, those of nested functions aside.
+    /// - `disable`: comments the method's lines out, keeping their text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// py.type(
+    ///     "InstallerConfig",
+    ///     py.method(
+    ///         "get_icon_artifacts",
+    ///         # Use Brave's channel icon suffixes for Brave brandings.
+    ///         py.condition('self.branding == "google_chrome"', insert_after = 'icon_suffix = BRAVE_ICON_SUFFIXES.get(self.channel, "")'),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1513,11 +2496,53 @@ fn py_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An assignment, augmented or not, by its target as written: at the
-    /// top level, or within the enclosing scope; `where_element`, an
-    /// element of what it assigns, tells assignments apart. `set` replaces
-    /// its value; the element arguments edit the list, tuple, set or dict
-    /// it assigns.
+    /// An assignment, augmented or annotated or not, by its target.
+    ///
+    /// Matches an assignment by its target as written: at the top level of the
+    /// file, or within the enclosing scope. An annotated one's target is its
+    /// name alone. `where_element` tells assignments of one target apart by an
+    /// element of what they assign; `nth` takes one of several. Its element
+    /// arguments edit the list, tuple, set or dict it assigns, comments aside.
+    /// Dict keys, entries and regexes nest in it.
+    ///
+    /// - `name`: the target as written, e.g. `cmd` or `self.channel`.
+    /// - `where_element`: an element, as written, of the list, tuple, set or
+    ///   dict the assignment must assign.
+    /// - `set`: an expression replacing the value assigned.
+    /// - `prepend_element`: an element, or a list of them, added at the start,
+    ///   ahead of the comments opening the list, as those describe its first
+    ///   elements.
+    /// - `append_element`: an element, or a list of them, added after the last,
+    ///   in the list's trailing comma style.
+    /// - `remove_element`: an element, or a list of them, removed by their
+    ///   text, whitespace aside.
+    /// - `replace_element`: a dict mapping elements to the elements replacing
+    ///   them.
+    /// - `insert_before`: statements inserted before the assignment's
+    ///   statement.
+    /// - `insert_after`: statements inserted after it.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `remove`: removes the assignment's lines, with the comment lines
+    ///   directly above them.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Ignore d8/r8 warnings coming from Brave classes.
+    /// py.assignment("DEFAULT_IGNORE_WARNINGS", prepend_element = "r'.Brave'")
+    /// ```
+    ///
+    /// ```python
+    /// py.function(
+    ///     "_OptimizeWithR8",
+    ///     # Never pass --map-id-template to R8.
+    ///     py.assignment("cmd", where_element = "'--map-id-template'", remove_element = [
+    ///         "'--map-id-template'",
+    ///         "f'{options.source_file} ({options.package_name})'",
+    ///     ]),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn assignment<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1560,10 +2585,40 @@ fn py_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A call within the enclosing scope, by its callee as written;
-    /// `where_arg`, an argument as written, tells calls apart.
-    /// `add_argument` adds one after its last; `remove` removes the
-    /// statement holding it.
+    /// A call within the enclosing scope, by its callee as written.
+    ///
+    /// Matches calls by their callee, e.g. `parser.add_option`, whitespace
+    /// aside: anywhere in the file at the top level, or within the enclosing
+    /// scope. `where_arg` tells calls of one callee apart; `nth` takes one of
+    /// several. Dict keys, entries and regexes nest in it.
+    ///
+    /// - `callee`: the callee as written, e.g. `parser.add_option`.
+    /// - `where_arg`: an argument, as written, the call must have.
+    /// - `add_argument`: an argument added after the last, or at
+    ///   `argument_position`.
+    /// - `replace_callee`: a callee calling instead, with the same arguments.
+    /// - `insert_before`: statements inserted before the statement holding the
+    ///   call.
+    /// - `insert_after`: statements inserted after the statement holding the
+    ///   call.
+    /// - `remove`: removes the statement holding the call. It takes no other
+    ///   action.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `disable`: comments the call's statement's lines out, keeping their
+    ///   text.
+    /// - `argument_position`: the position, counting from 0, at which
+    ///   `add_argument` inserts its argument, instead of after the last.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// py.function(
+    ///     "_ParseOptions",
+    ///     # Add `--skip_signing` CLI option for Brave installer builds.
+    ///     py.call("parser.add_option", where_arg = "'-v'", insert_after = "parser.add_option('--skip_signing', action='store_true', default=False)"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
@@ -1604,9 +2659,44 @@ fn py_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A key of a dict literal within the enclosing scope, quoted or not.
-    /// `set` replaces its value, and the element arguments edit the list it
-    /// holds; `insert_after` adds entries, each `key: value`, after it.
+    /// A key of a dict literal within the enclosing scope.
+    ///
+    /// Matches a pair of a dict literal by its key, quoted or not: anywhere in
+    /// the file at the top level, or within the enclosing scope. `DEPS`,
+    /// `resource_ids.spec` and `.pyl` files are dict literals. Its element
+    /// arguments edit the list its value is. Dict keys, entries and regexes
+    /// nest in it.
+    ///
+    /// - `key`: the key, without quotes.
+    /// - `set`: an expression replacing the key's value.
+    /// - `append_element`: an element, or a list of them, added after the last
+    ///   of the value's list.
+    /// - `remove_element`: an element, or a list of them, removed from the
+    ///   value's list by their text.
+    /// - `replace_element`: a dict mapping elements of the value's list to the
+    ///   elements replacing them.
+    /// - `insert_after`: an entry, `key: value`, or a list of them, added after
+    ///   the key; their later lines take the key's indentation.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `remove`: removes the key, with its value and the comma after it.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Register brave_strings.grd alongside chromium_strings.grd.
+    /// py.dict_key("chrome/app/chromium_strings.grd", insert_after = [
+    ///     '"chrome/app/brave_strings.grd": {\n  "messages": [800],\n}',
+    /// ])
+    /// ```
+    ///
+    /// ```python
+    /// py.dict_key(
+    ///     "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/history/resources.grd",
+    ///     # Grow the reserved id range, since Brave adds its own includes.
+    ///     py.dict_key("sizes", py.dict_key("includes", replace_element = {"60": "63"})),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn dict_key<'v>(
         #[starlark(require = pos)] key: &str,
@@ -1640,8 +2730,28 @@ fn py_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A dict literal in a list within the enclosing scope, by the value of
-    /// its `key`, `'name'` unless given: a `DEPS` hook, for one.
+    /// A dict literal in a list, by the value of its `name` key.
+    ///
+    /// Matches a dict, an element of a list or tuple within the enclosing
+    /// scope, whose `key`, `'name'` unless given, has the value `name`: a
+    /// `DEPS` hook, for one. Dict keys and regexes nest in it.
+    ///
+    /// - `name`: the value the dict's key has, without quotes.
+    /// - `key`: the key whose value tells the dicts apart; `name` if not given.
+    /// - `remove`: removes the dict, with the comma after it.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// py.assignment(
+    ///     "hooks",
+    ///     py.entry(
+    ///         "mac_toolchain",
+    ///         # Disable the mac_toolchain hook: Brave downloads its own toolchain.
+    ///         py.dict_key("condition", set = "'False'"),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1659,9 +2769,39 @@ fn py_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An `if` within the enclosing scope, by its condition, whitespace
-    /// aside. `add_or` and `add_and` extend the condition; `prepend` adds
-    /// statements to its branch.
+    /// An `if` within the enclosing scope, by its condition.
+    ///
+    /// Matches an `if` by its condition, whitespace aside: anywhere in the file
+    /// at the top level, or within the enclosing scope. `nth` takes one of
+    /// several. Code scopes and regexes nest in it.
+    ///
+    /// - `expr`: the condition as written.
+    /// - `add_or`: an expression the condition is extended with, as `or expr`,
+    ///   parenthesising either side that would bind differently.
+    /// - `add_and`: an expression the condition is extended with, as `and
+    ///   expr`, likewise.
+    /// - `prepend`: statements inserted at the start of its branch.
+    /// - `insert_before`: statements inserted before the `if`.
+    /// - `insert_after`: statements inserted after the whole `if`, at its
+    ///   indentation.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `remove`: removes the `if`'s lines, with the comment lines directly
+    ///   above them.
+    /// - `disable`: comments the `if`'s lines out, keeping their text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// py.type(
+    ///     "InstallerConfig",
+    ///     py.method(
+    ///         "get_icon_artifacts",
+    ///         # Use Brave's channel icon suffixes for Brave brandings.
+    ///         py.condition('self.branding == "google_chrome"', insert_after = 'icon_suffix = BRAVE_ICON_SUFFIXES.get(self.channel, "")'),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -1692,8 +2832,20 @@ fn py_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// The file's `if __name__ == '__main__':`. `prepend` adds statements
-    /// at the start of its branch; `insert_before` code above it.
+    /// The file's `if __name__ == '__main__':`.
+    ///
+    /// Matches the top-level `__main__` guard, either way round and possibly
+    /// parenthesised. Code scopes and regexes nest in it.
+    ///
+    /// - `prepend`: statements inserted at the start of its branch.
+    /// - `insert_before`: code inserted above the guard.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Set up Brave's environment before main runs.
+    /// py.main_guard(prepend = "brave_utils.setup()")
+    /// ```
     fn main_guard<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
@@ -1708,9 +2860,37 @@ fn py_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::PyMainGuard, "", actions, &children.items)
     }
 
-    /// A statement within the enclosing scope, by its text or the start of
-    /// it, whitespace aside. `replace` replaces it, `remove` removes its
-    /// lines.
+    /// A statement within the enclosing scope, by its text or its start.
+    ///
+    /// Matches a statement whose text starts with `text`, whitespace aside:
+    /// anywhere in the file at the top level, or within the enclosing scope.
+    /// `nth` takes one of several. Code scopes and regexes nest in it.
+    ///
+    /// - `text`: the statement's text, or the start of it.
+    /// - `insert_before`: statements inserted before it, at its indentation.
+    /// - `insert_after`: statements inserted after it.
+    /// - `replace`: code replacing the statement.
+    /// - `remove`: removes the statement's lines, with the comment lines
+    ///   directly above them.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `disable`: comments the statement's lines out, keeping their text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// py.function(
+    ///     "gen_changelog",
+    ///     # Omit the channel suffix from the changelog doc directory on stable.
+    ///     py.statement(
+    ///         "gzlog_dir.mkdir(parents=True, exist_ok=True)",
+    ///         insert_before = snippet("""
+    ///             if config.channel == "stable":
+    ///                 gzlog_dir = (config.staging_dir / f"usr/share/doc/{config.info_vars['PACKAGE']}")
+    ///         """),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
@@ -1810,10 +2990,29 @@ fn element_actions<'v>(
 
 #[starlark_module]
 fn ts_members(builder: &mut GlobalsBuilder) {
-    /// The file's imports. `add` lists import statements, written in full,
-    /// inserted in order above the file's first statement. `add_named` maps
-    /// modules to names joining the named imports from each, or imported in
-    /// a statement of their own.
+    /// The file's import statements.
+    ///
+    /// Adds imports to a TypeScript file: whole statements above its first
+    /// statement, joining an import block or set apart from code by a blank
+    /// line, and names joining the named imports from a module.
+    ///
+    /// - `add`: an import statement, or a list of them, written in full and
+    ///   inserted in order. An import already present is a conflict.
+    /// - `add_named`: a dict mapping each module to a name, or a list of names,
+    ///   added to its `{...}` named imports; a module not imported yet gets an
+    ///   import statement of its own.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Load Brave's routes so the router can add Brave's sections.
+    /// ts.imports(add = "import addBraveRoutes from './brave_routes.js';")
+    /// ```
+    ///
+    /// ```python
+    /// # Import Lit's empty template value for the custom image row.
+    /// ts.imports(add_named = {"//resources/lit/v3_0/lit.rollup.js": "nothing"})
+    /// ```
     fn imports<'v>(
         #[starlark(require = named)] add: Option<Value<'v>>,
         #[starlark(require = named)] add_named: Option<DictRef<'v>>,
@@ -1844,8 +3043,46 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::TsImports, "", actions, &[])
     }
 
-    /// A class, exported or not. `add_members` adds members, written in
-    /// full, after the member `after` names or at the end of its body.
+    /// A class, at the top level of the file, exported or not.
+    ///
+    /// Matches a class or abstract class by its name. Methods, the `static get
+    /// properties()` object, code scopes and regexes nest in it.
+    ///
+    /// - `name`: the class's name, e.g. `SettingsSyncControlsElement`.
+    /// - `add_members`: a member, or a list of them, written in full: added
+    ///   after the member `after` names, or at the end of the class body. A
+    ///   blank line a member opens with sets it apart.
+    /// - `after`: the name of the member `add_members` goes after.
+    /// - `remove`: removes the class's lines, with the comment lines directly
+    ///   above them.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// ts.type(
+    ///     "TabSearchItemElement",
+    ///     ts.method(
+    ///         "dataChanged_",
+    ///         # Display the brave:// scheme instead of chrome:// for internal tabs.
+    ///         re.match(re.pattern(r"(document\.createTextNode\(')chrome://('\))"), replace = "${1}brave://${2}"),
+    ///     ),
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// # A handler for Brave's toggle, at the end of the class.
+    /// ts.type(
+    ///     "SyncControlsElement",
+    ///     add_members = [snippet("""
+    ///
+    ///         private onAiChatToggle_() {
+    ///           this.syncPrefs!.aiChatSynced = !this.syncPrefs!.aiChatSynced;
+    ///         }
+    ///     """)],
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1862,7 +3099,34 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An interface, exported or not; `add_members` as for `ts.type`.
+    /// An interface, at the top level of the file, exported or not.
+    ///
+    /// Matches an interface by its name, to add members to it.
+    ///
+    /// - `name`: the interface's name, e.g. `SyncPrefs`.
+    /// - `add_members`: a member, or a list of them, written in full with their
+    ///   `;`, added after the member `after` names, or at the end of the
+    ///   interface. It is required.
+    /// - `after`: the name of the member `add_members` goes after.
+    /// - `remove`: removes the interface's lines, with the comment lines
+    ///   directly above them.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Add the AI Chat flags to SyncPrefs, alongside the other data types'.
+    /// ts.interface(
+    ///     "SyncPrefs",
+    ///     add_members = [
+    ///         "aiChatManaged: boolean;",
+    ///         "aiChatRegistered: boolean;",
+    ///         "aiChatSynced: boolean;",
+    ///     ],
+    ///     after = "wifiConfigurationsSynced",
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn interface<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1872,19 +3136,69 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let actions = ts_members_action("ts.interface", add_members, after)?;
+        let mut actions = ts_members_action("ts.interface", add_members, after)?;
+        actions.extend(shared_actions("ts.interface", remove, rename, false, None, None)?);
         if actions.is_empty() {
-            bail!("ts.interface: no `add_members` given");
+            bail!("ts.interface: none of `add_members`, `remove` and `rename` given");
         }
-        let node = declare(eval, Kind::TsInterface, name, actions, &[])?;
-        let shared = shared_actions("ts.interface", remove, rename, false, None, None)?;
-        with_actions(eval, node, shared)
+        declare(eval, Kind::TsInterface, name, actions, &[])
     }
 
-    /// A method of the enclosing class, a getter or static among them;
-    /// `nth` tells a getter and its setter apart. `prepend` inserts code at
-    /// the start of its body, `append` at its end;
-    /// `insert_before` and `insert_after` add members around it.
+    /// A method of the enclosing class, a getter or a static one among them.
+    ///
+    /// Matches a method of the enclosing `ts.type` by its name. A getter and
+    /// its setter share a name; `nth` tells them apart. Code scopes, object
+    /// keys and regexes nest in it.
+    ///
+    /// - `name`: the method's name, e.g. `connectedCallback`.
+    /// - `prepend`: code inserted at the start of the body.
+    /// - `append`: code inserted at the end of the body.
+    /// - `insert_before`: members inserted before the method, above its doc
+    ///   comment, at its indentation.
+    /// - `insert_after`: members inserted after the method.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `remove`: removes the method's lines, with the comment lines directly
+    ///   above them.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    /// - `before_return`: code inserted on lines before each `return` of the
+    ///   body, those of nested functions and arrow functions aside. A `return`
+    ///   sharing its line, or held by an `if` or `else` without braces, is a
+    ///   conflict.
+    /// - `disable`: comments the method's lines out, keeping their text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// ts.type(
+    ///     "SettingsSyncControlsElement",
+    ///     # Let toggles follow "Sync everything" when there is no sync status.
+    ///     ts.method(
+    ///         "disableTypeCheckBox_",
+    ///         prepend = snippet("""
+    ///             if (!this.syncStatus || !this.syncPrefs) {
+    ///               return !!this.syncPrefs?.syncAllDataTypes;
+    ///             }
+    ///         """),
+    ///     ),
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// ts.type(
+    ///     "SettingsScreen",
+    ///     # Hide the Account settings section.
+    ///     ts.method(
+    ///         "isSettingVisible",
+    ///         prepend = snippet("""
+    ///             if (setting.uiDescriptor.category === Common.Settings.SettingCategory.ACCOUNT) {
+    ///               return false;
+    ///             }
+    ///         """),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1908,9 +3222,27 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// The object the enclosing class's `static get properties()` returns,
-    /// Polymer's or Lit's. `add` maps property names to their declarations,
-    /// added after its last.
+    /// The object the enclosing class's `static get properties()` returns.
+    ///
+    /// Matches the object a Polymer `static get properties()` or a Lit `static
+    /// override get properties()` returns, in the enclosing `ts.type`. Object
+    /// keys and regexes nest in it.
+    ///
+    /// - `add`: a dict mapping each property's name to its declaration, added
+    ///   after the last property.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// ts.type(
+    ///     "SettingsSyncControlsElement",
+    ///     # Declare the AI Chat sync toggle's reactive properties.
+    ///     ts.properties(add = {
+    ///         "isAiChatSyncEnabled_": "{type: Boolean}",
+    ///         "aiChatCheckboxLabel_": "{type: String}",
+    ///     }),
+    /// )
+    /// ```
     fn properties<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add: Option<DictRef<'v>>,
@@ -1931,29 +3263,79 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::TsProperties, "", actions, &children.items)
     }
 
-    /// An enum, exported or not. `add_entries` adds entries, `NAME` or
-    /// `NAME = value`, after its last.
+    /// An enum, at the top level of the file, exported or not.
+    ///
+    /// Matches an enum by its name, to add entries after its last, in its
+    /// trailing comma style.
+    ///
+    /// - `name`: the enum's name, e.g. `UserSelectableType`.
+    /// - `add_entries`: an entry, `NAME` or `NAME = value`, or a list of them,
+    ///   added after the last entry. It is required.
+    /// - `remove`: removes the enum's lines, with the comment lines directly
+    ///   above them. A removed enum takes nothing else, so it cannot be
+    ///   combined with `add_entries`.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Append AI_CHAT, mirroring the C++ UserSelectableType.
+    /// ts.enum("UserSelectableType", add_entries = ["AI_CHAT = 14"])
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
         #[starlark(require = pos)] name: &str,
-        #[starlark(require = named)] add_entries: Value<'v>,
+        #[starlark(require = named)] add_entries: Option<Value<'v>>,
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let entries = entries("ts.enum", Some(add_entries))?;
-        if entries.is_empty() {
-            bail!("ts.enum: `add_entries` lists no entry");
+        let entries = entries("ts.enum", add_entries)?;
+        let mut actions = match entries.is_empty() {
+            true => Vec::new(),
+            false => vec![Action::AddEntries { entries, last: None }],
+        };
+        actions.extend(shared_actions("ts.enum", remove, rename, false, None, None)?);
+        if actions.is_empty() {
+            bail!("ts.enum: none of `add_entries`, `remove` and `rename` given");
         }
-        let action = Action::AddEntries { entries, last: None };
-        let node = declare(eval, Kind::TsEnum, name, vec![action], &[])?;
-        let shared = shared_actions("ts.enum", remove, rename, false, None, None)?;
-        with_actions(eval, node, shared)
+        declare(eval, Kind::TsEnum, name, actions, &[])
     }
 
-    /// A variable, by the name it declares, within the enclosing scope.
-    /// `append_element`, `remove_element` and `replace_element` edit the
-    /// array or object it is initialised with, as elements are written.
+    /// A `const`, `let` or `var` declaration within the enclosing scope.
+    ///
+    /// Matches a variable by the name it declares: anywhere in the file at the
+    /// top level, or within the enclosing method, function, call or statement.
+    /// Its element arguments edit the array or object it is initialised with.
+    /// Object keys and regexes nest in it.
+    ///
+    /// - `name`: the name the variable declares.
+    /// - `append_element`: an element, or a list of them, as written, added
+    ///   after the last, in the list's trailing comma style.
+    /// - `remove_element`: an element, or a list of them, removed by their
+    ///   text, whitespace aside.
+    /// - `replace_element`: a dict mapping elements to the elements replacing
+    ///   them.
+    /// - `remove`: removes the declaration's lines, with the comment lines
+    ///   directly above them.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Cache aiChatSynced with the other per-type prefs when "Sync All" is on.
+    /// ts.variable("syncPrefsIndividualDataTypes", append_element = "'aiChatSynced'")
+    /// ```
+    ///
+    /// ```python
+    /// # Add Brave's site-settings categories to the category default prefs.
+    /// ts.variable("CATEGORY_DEFAULT_SYNTHETIC_PREFS", append_element = [
+    ///     "'autoplay'",
+    ///     "'braveOpenAIChat'",
+    /// ])
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn variable<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1972,8 +3354,33 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A function declaration, exported or not; `prepend` and `append` as
-    /// for `ts.method`.
+    /// A function declaration at the top level of the file, exported or not.
+    ///
+    /// Matches a function declaration by its name. Code scopes, object keys and
+    /// regexes nest in it.
+    ///
+    /// - `name`: the function's name, e.g. `createRoutes`.
+    /// - `prepend`: code inserted at the start of the body.
+    /// - `append`: code inserted at the end of the body.
+    /// - `remove`: removes the function's lines, with the comment lines
+    ///   directly above them.
+    /// - `rename`: renames the declaration and every code token of its name in
+    ///   the file, as a `chromium_src` `#define` would.
+    /// - `before_return`: code inserted on lines before each `return` of the
+    ///   body, those of nested functions and arrow functions aside. A `return`
+    ///   sharing its line, or held by an `if` or `else` without braces, is a
+    ///   conflict.
+    /// - `disable`: comments the function's lines out, keeping their text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// ts.function(
+    ///     "createRoutes",
+    ///     # Wire Brave's routes into the router `createRoutes()` builds.
+    ///     ts.statement("return r as unknown as SettingsRoutes;", insert_before = "addBraveRoutes(r);"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1992,9 +3399,34 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A key of an object literal within the enclosing scope, quoted or
-    /// not. `set` replaces its value; `insert_after` adds entries, each
-    /// `key: value`, after it.
+    /// A key of an object literal within the enclosing scope.
+    ///
+    /// Matches a pair of an object literal by its key, quoted or not: anywhere
+    /// in the file at the top level, or within the enclosing scope. Object keys
+    /// and regexes nest in it.
+    ///
+    /// - `key`: the key, without quotes.
+    /// - `set`: an expression replacing the key's value.
+    /// - `insert_after`: an entry, `key: value`, or a list of them, added after
+    ///   the key, in the object's trailing comma style; their later lines take
+    ///   the key's indentation.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `remove`: removes the key, with its value and the comma after it.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// ts.function(
+    ///     "getSyncAllPrefs",
+    ///     # Add the AI Chat flags to the getSyncAllPrefs() test fixture.
+    ///     ts.object_key("wifiConfigurationsSynced", insert_after = [
+    ///         "aiChatManaged: false",
+    ///         "aiChatRegistered: true",
+    ///         "aiChatSynced: true",
+    ///     ]),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn object_key<'v>(
         #[starlark(require = pos)] key: &str,
@@ -2019,10 +3451,49 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A call within the enclosing scope, by its callee as written, e.g.
-    /// `customElements.define`; `where_arg`, an argument as written, tells
-    /// calls apart. `remove = True` removes the statement holding it;
-    /// `insert_before` and `insert_after` add statements around it.
+    /// A call within the enclosing scope, by its callee as written.
+    ///
+    /// Matches calls by their callee, e.g. `customElements.define` or
+    /// `this.addEventListener`, whitespace aside: anywhere in the file at the
+    /// top level, or within the enclosing scope. `where_arg` tells calls of one
+    /// callee apart; `nth` takes one of several. Object keys and regexes nest
+    /// in it.
+    ///
+    /// - `callee`: the callee as written, e.g. `customElements.define`.
+    /// - `where_arg`: an argument, as written, the call must have.
+    /// - `remove`: removes the statement holding the call. It takes no other
+    ///   action.
+    /// - `add_argument`: an argument added after the last, or at
+    ///   `argument_position`.
+    /// - `replace_callee`: a callee calling instead, with the same arguments.
+    /// - `insert_before`: statements inserted before the statement holding the
+    ///   call.
+    /// - `insert_after`: statements inserted after the statement holding the
+    ///   call.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `disable`: comments the call's statement's lines out, keeping their
+    ///   text.
+    /// - `argument_position`: the position, counting from 0, at which
+    ///   `add_argument` inserts its argument, instead of after the last.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Leave the element registration to Brave's override.
+    /// ts.call("customElements.define", where_arg = "SettingsPeoplePageElement", remove = True)
+    /// ```
+    ///
+    /// ```python
+    /// ts.type(
+    ///     "AppElement",
+    ///     ts.method(
+    ///         "connectedCallback",
+    ///         # Listen passively, as Brave's scroll handling expects.
+    ///         ts.call("this.addEventListener", add_argument = "{passive: true}"),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
@@ -2063,9 +3534,31 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A statement within the enclosing scope, by its text or the start of
-    /// it, whitespace aside. `replace` replaces it, `remove` removes its
-    /// lines.
+    /// A statement within the enclosing scope, by its text or its start.
+    ///
+    /// Matches a statement whose text starts with `text`, whitespace aside:
+    /// anywhere in the file at the top level, or within the enclosing scope.
+    /// `nth` takes one of several. Object keys and regexes nest in it.
+    ///
+    /// - `text`: the statement's text, or the start of it.
+    /// - `insert_before`: statements inserted before it, at its indentation.
+    /// - `insert_after`: statements inserted after it.
+    /// - `replace`: code replacing the statement.
+    /// - `remove`: removes the statement's lines, with the comment lines
+    ///   directly above them.
+    /// - `nth`: which of several matches in the enclosing scope to take,
+    ///   counting from 1.
+    /// - `disable`: comments the statement's lines out, keeping their text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// ts.function(
+    ///     "createRoutes",
+    ///     # Wire Brave's routes into the router `createRoutes()` builds.
+    ///     ts.statement("return r as unknown as SettingsRoutes;", insert_before = "addBraveRoutes(r);"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
@@ -2097,11 +3590,29 @@ fn ts_members(builder: &mut GlobalsBuilder) {
 
 #[starlark_module]
 fn json5_members(builder: &mut GlobalsBuilder) {
-    /// The entry of a list whose `name` is `name`, e.g. a Blink runtime
-    /// feature. `set` sets fields it has to JSON5 values, as written.
-    /// `set_runtime_feature_state`, `"enabled"` or `"disabled"`, forces the
-    /// state of the `base::Feature` the feature generates. `remove` removes
-    /// the entry, with its comma.
+    /// The entry of a list whose `name` is `name`.
+    ///
+    /// Matches an object in a list of the file whose `name` field is `name`,
+    /// e.g. a Blink runtime enabled feature.
+    ///
+    /// - `name`: the value of the entry's `name` field.
+    /// - `set`: maps fields to JSON5 values, as written, each replacing the
+    ///   field's value, or added after the entry's last field.
+    /// - `set_runtime_feature_state`: `"enabled"` or `"disabled"`, forcing the
+    ///   state of the `base::Feature` the feature generates.
+    /// - `remove`: removes the entry, with its comma.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Ship the feature on by default.
+    /// json5.entry("AIChat", set = {"status": '"stable"'})
+    /// ```
+    ///
+    /// ```python
+    /// # Brave has no Chrome Labs.
+    /// json5.entry("ChromeLabs", remove = True)
+    /// ```
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] set: Option<DictRef<'v>>,
@@ -2129,9 +3640,23 @@ fn json5_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Json5Entry, name, actions, &[])
     }
 
-    /// The list the file's top-level object holds under `key`. `prepend`
-    /// inserts elements at its start, after the comments opening it;
-    /// `append` at its end. Each element is written without its comma.
+    /// The list the file's top-level object holds under `key`.
+    ///
+    /// Matches the list value of `key` in the file's top-level object.
+    ///
+    /// - `key`: the key holding the list.
+    /// - `prepend`: an element, or a list of them, inserted at the list's
+    ///   start, after the comments opening it.
+    /// - `append`: an element, or a list of them, added at the list's end.
+    ///
+    /// Each element is written without its comma, which the list's style adds.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's features, after upstream's.
+    /// json5.list("data", append = ['{ name: "BraveShields", status: "stable" }'])
+    /// ```
     fn list<'v>(
         #[starlark(require = pos)] key: &str,
         #[starlark(require = named)] prepend: Option<Value<'v>>,
@@ -2290,9 +3815,33 @@ fn qualify_by_params(eval: &Evaluator, mut node: Node, params: Option<Value>) ->
 
 #[starlark_module]
 fn java_members(builder: &mut GlobalsBuilder) {
-    /// The file's imports. `add` imports each name, e.g.
-    /// `"org.chromium.Foo"` or `"static org.chromium.Foo.bar"`, where
-    /// google-java-format orders it; `remove` removes imports.
+    /// The file's imports, with names added or removed.
+    ///
+    /// Binds the file's import block. Each name added is placed where
+    /// google-java-format orders it: static imports first, then Android, third
+    /// party, Chromium and Java, joining its group or opening one apart by a
+    /// blank line. A name already imported, or one removed but not imported, is
+    /// a conflict.
+    ///
+    /// - `add`: a name, or a list of them, to import, as `"org.chromium.Foo"`
+    ///   or `"static org.chromium.Foo.bar"`.
+    /// - `remove`: a name, or a list of them, whose import is removed, written
+    ///   as for `add`.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave's feature list holds the flags this file reads.
+    /// java.imports(add = ["org.chromium.chrome.browser.flags.BraveFeatureList"])
+    /// ```
+    ///
+    /// ```python
+    /// # Brave reads its own preferences rather than upstream's helper.
+    /// java.imports(
+    ///     add = "org.chromium.chrome.browser.preferences.BravePref",
+    ///     remove = "org.chromium.chrome.browser.preferences.ChromePreferenceKeys",
+    /// )
+    /// ```
     fn imports<'v>(
         #[starlark(require = named)] add: Option<Value<'v>>,
         #[starlark(require = named)] remove: Option<Value<'v>>,
@@ -2313,9 +3862,55 @@ fn java_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::JavaImports, "", actions, &[])
     }
 
-    /// A class, interface, enum, record or annotation type, nested in the
-    /// type it is declared in. `prepend` and `append` add members at the
-    /// start and end of its body.
+    /// A class, interface, enum, record or annotation type, by its name.
+    ///
+    /// Binds a type declared at the top level, or within the enclosing type
+    /// when nested in a `java.type` or `java.enum`. Its members and code nest
+    /// in it: `java.method`, `java.field`, `java.constructor`,
+    /// `java.static_block`, `java.annotation`, nested types and the code
+    /// scopes.
+    ///
+    /// - `name`: the type's simple name, as declared.
+    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
+    ///   `"package"` for none.
+    /// - `add_modifiers`: modifiers to add, such as `"abstract"`, placed where
+    ///   Java orders them.
+    /// - `drop_modifiers`: modifiers to drop, such as `"final"`, so a Brave
+    ///   class can extend it.
+    /// - `extends`: the class it extends instead, or extends if it extends
+    ///   none.
+    /// - `add_implements`: an interface, or a list of them, it implements as
+    ///   well.
+    /// - `prepend`: members inserted at the start of its body.
+    /// - `append`: members inserted at the end of its body.
+    /// - `add_annotation`: an annotation, or a list of them, added on its own
+    ///   line above it, `@` optional.
+    /// - `remove_annotation`: the name of an annotation, or a list of them, to
+    ///   remove from it.
+    /// - `remove`: removes the type, with the comments directly above it.
+    /// - `rename`: renames the type and every code token of its name in the
+    ///   file.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # BraveToolbarManager extends it, so it cannot be final.
+    /// java.type("ToolbarManager", drop_modifiers = "final")
+    /// ```
+    ///
+    /// ```python
+    /// java.type(
+    ///     "TileGroup",
+    ///     # Track whether a pending tile-data update was user-triggered.
+    ///     java.type(
+    ///         "PendingChanges",
+    ///         prepend = snippet("""
+    ///             /** Whether the most recently stored update was user-triggered. */
+    ///             public boolean isUserTriggered;
+    ///         """),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2353,9 +3948,71 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A method of the enclosing type; `params` lists its parameter types,
-    /// as written, to tell overloads apart. `prepend` inserts code at the
-    /// start of its body, `append` at its end.
+    /// A method of the enclosing type, by its name.
+    ///
+    /// Binds a method declared directly in the enclosing `java.type`,
+    /// `java.enum` or `java.anonymous`; `params` tells overloads apart. Code
+    /// scopes nest in it: statements, calls, conditions, switches and the rest.
+    ///
+    /// - `name`: the method's name.
+    /// - `params`: its parameter types as written, a list such as `["Context",
+    ///   "int"]`, for an overloaded method.
+    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
+    ///   `"package"` for none.
+    /// - `add_modifiers`: modifiers to add, placed where Java orders them.
+    /// - `drop_modifiers`: modifiers to drop, such as `"final"` or `"static"`.
+    /// - `prepend`: statements inserted at the start of its body.
+    /// - `append`: statements inserted at the end of its body.
+    /// - `add_annotation`: an annotation, or a list of them, added above it,
+    ///   `@` optional.
+    /// - `remove_annotation`: the name of an annotation, or a list of them, to
+    ///   remove from it.
+    /// - `rename_to_impl`: renames it, so `wrapper` can take its place; goes
+    ///   with `wrapper`.
+    /// - `wrapper`: the body of a method of the original's signature, put where
+    ///   it was, which calls the renamed one.
+    /// - `impl_visibility`: the renamed method's access, if not the original's;
+    ///   needs `rename_to_impl`.
+    /// - `insert_before`: members inserted before it, at its indentation.
+    /// - `insert_after`: members inserted after it, at its indentation.
+    /// - `remove`: removes the method, with the comments directly above it.
+    /// - `rename`: renames the method and every code token of its name in the
+    ///   file.
+    /// - `before_return`: statements inserted before each `return` of its body,
+    ///   those of nested lambdas and classes aside.
+    /// - `disable`: comments the method out, keeping its text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "ToolbarManager",
+    ///     # BraveToolbarManager overrides it.
+    ///     java.method("updateButtonVisibility", visibility = "protected", drop_modifiers = "final"),
+    ///     # Brave keeps the home button hidden on the NTP.
+    ///     java.method(
+    ///         "isHomeButtonEnabled",
+    ///         prepend = snippet("""
+    ///             if (BraveToolbarManager.isNtp(mActivityTabProvider.get())) {
+    ///                 return false;
+    ///             }
+    ///         """),
+    ///     ),
+    /// )
+    /// ```
+    ///
+    /// ```python
+    /// java.type(
+    ///     "AppMenuPropertiesDelegateImpl",
+    ///     # Brave filters the menu Chromium builds.
+    ///     java.method(
+    ///         "buildMenuModelItems",
+    ///         params = ["AppMenuDelegate"],
+    ///         rename_to_impl = "buildMenuModelItemsChromium",
+    ///         wrapper = "return BraveAppMenuPropertiesDelegate.filter(buildMenuModelItemsChromium(delegate));",
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2406,9 +4063,43 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A constructor of the enclosing type; `params` as for `java.method`.
-    /// `prepend` inserts code after any `super(...)` or `this(...)` call
-    /// opening it.
+    /// A constructor of the enclosing type.
+    ///
+    /// Binds a constructor declared in the enclosing `java.type` or
+    /// `java.enum`; `params` tells several apart. Code inserted at its start
+    /// goes after any `super(...)` or `this(...)` call opening it. Code scopes
+    /// nest in it.
+    ///
+    /// - `params`: its parameter types as written, a list such as
+    ///   `["Context"]`, for a type with several constructors.
+    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
+    ///   `"package"` for none.
+    /// - `add_modifiers`: modifiers to add, placed where Java orders them.
+    /// - `drop_modifiers`: modifiers to drop.
+    /// - `prepend`: statements inserted at the start of its body, after any
+    ///   `super(...)` or `this(...)`.
+    /// - `append`: statements inserted at the end of its body.
+    /// - `add_annotation`: an annotation, or a list of them, added above it,
+    ///   `@` optional.
+    /// - `remove_annotation`: the name of an annotation, or a list of them, to
+    ///   remove from it.
+    /// - `remove`: removes the constructor, with the comments directly above
+    ///   it.
+    /// - `before_return`: statements inserted before each `return` of its body.
+    /// - `disable`: comments the constructor out, keeping its text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "BottomBarCoordinator",
+    ///     # BraveBottomBarCoordinator constructs it from its own package.
+    ///     java.constructor(
+    ///         visibility = "protected",
+    ///         append = "BraveBottomBarCoordinator.onCreated(this);",
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2436,8 +4127,40 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A field of the enclosing type. `set_value` sets the value it is
-    /// initialised with.
+    /// A field of the enclosing type, by its name.
+    ///
+    /// Binds a field declared directly in the enclosing `java.type`,
+    /// `java.enum` or `java.anonymous`. Code scopes nest in it, such as
+    /// `java.initialiser` for the value it is initialised with.
+    ///
+    /// - `name`: the field's name.
+    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
+    ///   `"package"` for none.
+    /// - `add_modifiers`: modifiers to add, placed where Java orders them.
+    /// - `drop_modifiers`: modifiers to drop, such as `"final"`.
+    /// - `set_value`: the value it is initialised with, replacing upstream's or
+    ///   added if it has none.
+    /// - `add_annotation`: an annotation, or a list of them, added inline
+    ///   before it, `@` optional.
+    /// - `remove_annotation`: the name of an annotation, or a list of them, to
+    ///   remove from it.
+    /// - `insert_before`: members inserted before it, at its indentation.
+    /// - `insert_after`: members inserted after it, at its indentation.
+    /// - `remove`: removes the field, with the comments directly above it.
+    /// - `rename`: renames the field and every code token of its name in the
+    ///   file.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "ToolbarPhone",
+    ///     # BraveToolbarPhone sets the NTP colour after construction.
+    ///     java.field("mToolbarBackgroundColorForNtp", visibility = "protected", drop_modifiers = "final"),
+    ///     # Brave shows the location bar from the start.
+    ///     java.field("mUrlFocusChangeInProgress", set_value = "false"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn field<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2466,10 +4189,45 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A call within the enclosing scope, by its callee as written:
-    /// `"setVisibility"`, on any object, or `"linkGroup.add"`. `where_arg`,
-    /// an argument as written, tells calls apart. `insert_before` and
-    /// `insert_after` add statements around the statement holding it.
+    /// A call within the enclosing scope, by its callee as written.
+    ///
+    /// Binds a method call within the enclosing scope, or the file. A bare
+    /// callee such as `"setVisibility"` matches the method on any object;
+    /// `"linkGroup.add"` matches it on that object only. `where_arg` and `nth`
+    /// tell several calls apart. Statements inserted around it go around the
+    /// innermost statement holding it.
+    ///
+    /// - `callee`: the method called, as written: `"name"` or `"object.name"`.
+    /// - `where_arg`: an argument of the call, as written, whitespace aside, to
+    ///   tell calls apart.
+    /// - `add_argument`: an argument added after the last, or at
+    ///   `argument_position`.
+    /// - `replace_callee`: the method called instead, with the same arguments.
+    /// - `insert_before`: statements inserted before the statement holding the
+    ///   call.
+    /// - `insert_after`: statements inserted after the statement holding the
+    ///   call.
+    /// - `nth`: which of the calls matching within the enclosing scope, from 1.
+    /// - `disable`: comments the statement holding the call out.
+    /// - `argument_position`: where `add_argument` goes among the arguments,
+    ///   from 0.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "ChromeContextMenuPopulator",
+    ///     java.method(
+    ///         "buildContextMenu",
+    ///         # Offer Copy Clean Link after Copy Link Address.
+    ///         java.call(
+    ///             "linkGroup.add",
+    ///             where_arg = "createListItem(Item.COPY_LINK_ADDRESS)",
+    ///             insert_after = "linkGroup.add(createListItem(Item.COPY_CLEAN_LINK));",
+    ///         ),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
@@ -2502,9 +4260,36 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A statement within the enclosing scope, by its text or the start of
-    /// it, whitespace aside. `replace` replaces it, `remove` removes its
-    /// lines.
+    /// A statement within the enclosing scope, by its text or the start of it.
+    ///
+    /// Binds a statement within the enclosing scope, matched by its text or the
+    /// start of it, whitespace aside; `nth` tells several apart. Scopes nest in
+    /// it, such as a `java.call` it holds.
+    ///
+    /// - `text`: the statement as written, or its start, whitespace aside.
+    /// - `insert_before`: statements inserted before it, at its indentation.
+    /// - `insert_after`: statements inserted after it, at its indentation.
+    /// - `replace`: code replacing the statement.
+    /// - `remove`: removes the statement's lines; not with `replace`.
+    /// - `nth`: which of the statements matching within the enclosing scope,
+    ///   from 1.
+    /// - `disable`: comments the statement out, keeping its text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "TileGroup",
+    ///     java.method(
+    ///         "onSiteSuggestionsAvailable",
+    ///         # Record isUserTriggered on PendingChanges for loadTiles() to use.
+    ///         java.statement(
+    ///             "mPendingChanges.siteSuggestions = new ArrayList<>(siteSuggestions);",
+    ///             insert_after = "mPendingChanges.isUserTriggered = isUserTriggered;",
+    ///         ),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
@@ -2533,9 +4318,41 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An `if` within the enclosing scope, by its condition, whitespace
-    /// aside. `add_or` and `add_and` extend the condition; `prepend` adds
-    /// statements to its branch.
+    /// An `if` within the enclosing scope, by its condition.
+    ///
+    /// Binds an `if` statement within the enclosing scope whose condition is
+    /// `expr`, whitespace aside; `nth` tells several apart. Extending the
+    /// condition parenthesises either side where precedence needs it. Scopes
+    /// nest in its branch.
+    ///
+    /// - `expr`: the condition, without its parentheses, whitespace aside.
+    /// - `add_or`: an expression the condition is extended with, as `|| expr`.
+    /// - `add_and`: an expression the condition is extended with, as `&& expr`.
+    /// - `prepend`: statements inserted at the start of its branch.
+    /// - `insert_before`: statements inserted before the `if`, at its
+    ///   indentation.
+    /// - `insert_after`: statements inserted after the `if`, at its
+    ///   indentation.
+    /// - `nth`: which of the conditions matching within the enclosing scope,
+    ///   from 1.
+    /// - `remove`: removes the `if`, with the comments directly above it.
+    /// - `disable`: comments the `if` out, keeping its text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "MultiWindowUtils",
+    ///     java.method(
+    ///         "isMoveToOtherWindowSupported",
+    ///         # Brave gates moving tabs on its own multi-window preference.
+    ///         java.condition(
+    ///             "!isMultiInstanceApi31Enabled()",
+    ///             add_or = "!BraveMultiWindowUtils.isEnabled()",
+    ///         ),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -2566,10 +4383,29 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// The array or `List.of(...)`-style call a variable or field named
-    /// `var` is initialised with. `append_element` adds elements at its end,
-    /// `remove_element` removes elements and `replace_element` replaces them
-    /// where they are, by their text.
+    /// The array or `List.of(...)` a variable or field is initialised with.
+    ///
+    /// Binds the array initialiser, or the call such as `List.of(...)`, that
+    /// the variable or field `var` is initialised with, within the enclosing
+    /// scope. Elements are found by their text, whitespace aside. Added
+    /// elements follow the last in the list's trailing comma style; removing an
+    /// element takes the comma before it.
+    ///
+    /// - `var`: the name of the variable or field initialised.
+    /// - `append_element`: an element, or a list of them, added after the last.
+    /// - `remove_element`: an element, or a list of them, removed, by its text.
+    /// - `replace_element`: a dict mapping elements to their replacements,
+    ///   replaced where they are.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "ChromeContextMenuItem",
+    ///     # Brave's Copy Clean Link item has a menu id of its own.
+    ///     java.initialiser("MENU_IDS", append_element = "R.id.contextmenu_copy_clean_link"),
+    /// )
+    /// ```
     fn initialiser<'v>(
         #[starlark(require = pos)] var: &str,
         #[starlark(require = named)] append_element: Option<Value<'v>>,
@@ -2589,8 +4425,39 @@ fn java_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A `switch` within the enclosing scope, by what it switches on.
-    /// `add_case` adds cases, written as code in the switch's style, at its
-    /// top; one block or a list of them.
+    ///
+    /// Binds a `switch` statement or expression within the enclosing scope
+    /// whose selector is `expr`, whitespace aside; `nth` tells several apart.
+    /// Cases added go at its top, where no case falls into them; they are
+    /// checked to be cases alone, written in the switch's style (`case X:` or
+    /// `case X ->`), with labels the switch lacks. `java.case` nests in it.
+    ///
+    /// - `expr`: what it switches on, without its parentheses, whitespace
+    ///   aside.
+    /// - `add_case`: the cases added, as code: a `snippet`, or a list of them.
+    /// - `nth`: which of the switches matching within the enclosing scope, from
+    ///   1.
+    /// - `remove`: removes the switch, with the comments directly above it.
+    /// - `disable`: comments the switch out, keeping its text.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "BottomBarView",
+    ///     java.method(
+    ///         "getIconForAction",
+    ///         # Brave's bookmark action has an icon of its own.
+    ///         java.switch(
+    ///             "actionId",
+    ///             add_case = snippet("""
+    ///                 case ActionId.BRAVE_BOOKMARK:
+    ///                     return R.drawable.brave_bookmark;
+    ///             """),
+    ///         ),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -2608,9 +4475,35 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// A case of the enclosing switch, by one of its labels, or
-    /// `"default"`. `add_entries` adds labels sharing its body; `prepend`
-    /// adds statements after its labels.
+    /// A case of the enclosing switch, by one of its labels.
+    ///
+    /// Binds the case group of the enclosing `java.switch` that holds the label
+    /// `label`, or the default case for `"default"`. Labels added share its
+    /// body: on lines of their own in a `case X:` switch, in its list in a
+    /// `case X ->` one. Scopes nest in its statements.
+    ///
+    /// - `label`: one of the case's labels as written, such as
+    ///   `"ActionId.GLIC"`, or `"default"`.
+    /// - `add_entries`: a label, or a list of them, sharing the case's body.
+    /// - `prepend`: statements inserted after its labels; a `case X ->` case
+    ///   has none to precede.
+    /// - `remove`: removes the case group; nothing else goes with it.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "BottomBarView",
+    ///     java.method(
+    ///         "getContainerForAction",
+    ///         java.switch(
+    ///             "actionId",
+    ///             # Brave's bookmark slot sits in GLIC's container.
+    ///             java.case("ActionId.GLIC", add_entries = "ActionId.BRAVE_BOOKMARK"),
+    ///         ),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn case<'v>(
         #[starlark(require = pos)] label: &str,
@@ -2634,9 +4527,37 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An annotation on the enclosing declaration, by its name, e.g.
-    /// `"VisibleForTesting"`. `remove` removes it; `replace` replaces it,
-    /// arguments and all.
+    /// An annotation on the enclosing declaration, by its name.
+    ///
+    /// Binds an annotation among the modifiers of the enclosing `java.type`,
+    /// `java.enum`, `java.intdef`, `java.method`, `java.constructor` or
+    /// `java.field`, marker or with arguments. Regexes nest in it, to edit its
+    /// arguments.
+    ///
+    /// - `name`: the annotation's name, such as `"VisibleForTesting"`, `@`
+    ///   optional.
+    /// - `remove`: removes the annotation, with its line if it has one to
+    ///   itself.
+    /// - `replace`: the annotation, arguments and all, that replaces it; not
+    ///   with `remove`.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "ToolbarManager",
+    ///     java.method(
+    ///         "updateButtonVisibility",
+    ///         # BraveToolbarManager calls it outside tests.
+    ///         java.annotation("VisibleForTesting", remove = True),
+    ///     ),
+    ///     java.field(
+    ///         "mVariant",
+    ///         # Brave adds a third toolbar variant.
+    ///         java.annotation("IntRange", replace = "@IntRange(from = 0, to = 3)"),
+    ///     ),
+    /// )
+    /// ```
     fn annotation<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2654,8 +4575,24 @@ fn java_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::JavaAnnotation, name, actions, &children.items)
     }
 
-    /// The enclosing type's `static { ... }` block. `prepend` and `append`
-    /// add statements at its start and end.
+    /// The enclosing type's `static { ... }` block.
+    ///
+    /// Binds the static initialiser of the enclosing `java.type` or
+    /// `java.enum`. Code scopes nest in it.
+    ///
+    /// - `prepend`: statements inserted at the start of the block.
+    /// - `append`: statements inserted at the end of the block.
+    /// - `remove`: removes the block, with the comments directly above it.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "ChromeFeatureList",
+    ///     # Register Brave's cached flags alongside upstream's.
+    ///     java.static_block(append = "BraveFeatureList.registerCachedFlags();"),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn static_block<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2676,8 +4613,36 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An enum, nested in the type it is declared in. `add_entries` appends
-    /// constants, e.g. `"BRAVE"` or `"BRAVE(3)"`, after its last one.
+    /// An enum, by its name, with constants added after its last.
+    ///
+    /// Binds an enum declared at the top level, or within the enclosing
+    /// `java.type` or `java.enum`. Constants added follow the last, in the
+    /// enum's style. Members nest in it, as in a `java.type`.
+    ///
+    /// - `name`: the enum's simple name.
+    /// - `add_entries`: a constant, or a list of them, added after the last,
+    ///   such as `"BRAVE"` or `"BRAVE(3)"`.
+    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
+    ///   `"package"` for none.
+    /// - `add_modifiers`: modifiers to add, placed where Java orders them.
+    /// - `drop_modifiers`: modifiers to drop.
+    /// - `add_annotation`: an annotation, or a list of them, added above it,
+    ///   `@` optional.
+    /// - `remove_annotation`: the name of an annotation, or a list of them, to
+    ///   remove from it.
+    /// - `remove`: removes the enum, with the comments directly above it.
+    /// - `rename`: renames the enum and every code token of its name in the
+    ///   file.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "SearchEngineAdapter",
+    ///     # Brave lists its private-window engines in a section of their own.
+    ///     java.enum("Section", add_entries = ["BRAVE_PRIVATE", "BRAVE_DEFAULT"]),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2703,9 +4668,36 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An `@IntDef` annotation type. `add_entries` adds constants,
-    /// `"BRAVE"` or `"BRAVE = 100"`, to it and to its `@IntDef` list; with a
-    /// `NUM_ENTRIES`, they take its value onwards and it follows them.
+    /// An `@IntDef` annotation type, with constants added to it and its list.
+    ///
+    /// Binds an `@interface` annotated with `@IntDef`, at the top level or
+    /// within the enclosing `java.type`. Constants added are declared in it and
+    /// listed in its `@IntDef`; with a `NUM_ENTRIES` constant they take its
+    /// value onwards, and it is re-pointed past them. Members nest in it.
+    ///
+    /// - `name`: the annotation type's name, such as `"Action"`.
+    /// - `add_entries`: a constant, or a list of them, as `"BRAVE"` or `"BRAVE
+    ///   = 100"`.
+    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
+    ///   `"package"` for none.
+    /// - `add_modifiers`: modifiers to add, placed where Java orders them.
+    /// - `drop_modifiers`: modifiers to drop.
+    /// - `remove`: removes the annotation type, with the comments directly
+    ///   above it.
+    /// - `rename`: renames it and every code token of its name in the file.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "ChromeContextMenuPopulator",
+    ///     java.type(
+    ///         "ContextMenuUma",
+    ///         # Register COPY_CLEAN_LINK at the end of the Action @IntDef list.
+    ///         java.intdef("Action", add_entries = "COPY_CLEAN_LINK"),
+    ///     ),
+    /// )
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn intdef<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2729,9 +4721,32 @@ fn java_members(builder: &mut GlobalsBuilder) {
         with_actions(eval, node, shared)
     }
 
-    /// An anonymous class instantiating `type`, within the enclosing
-    /// method, constructor or field; `args`, its constructor arguments as
-    /// written, tells several apart. `prepend` and `append` add members.
+    /// An anonymous class instantiating a type, within the enclosing scope.
+    ///
+    /// Binds a `new Type(...) { ... }` within the enclosing method, constructor
+    /// or field; `args`, its constructor arguments as written, tells several
+    /// apart. Its methods and fields nest in it.
+    ///
+    /// - `type`: the type the class instantiates, as written after `new`.
+    /// - `args`: its constructor arguments as written, without the parentheses.
+    /// - `prepend`: members inserted at the start of its body.
+    /// - `append`: members inserted at the end of its body.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// java.type(
+    ///     "TabListEditorManager",
+    ///     java.method(
+    ///         "createTabListEditor",
+    ///         java.anonymous(
+    ///             "TabListEditorController",
+    ///             # Brave closes the editor when the tab model changes.
+    ///             java.method("handleBackPress", prepend = "BraveTabListEditor.onBackPress();"),
+    ///         ),
+    ///     ),
+    /// )
+    /// ```
     fn anonymous<'v>(
         #[starlark(require = pos)] r#type: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2755,9 +4770,35 @@ fn java_members(builder: &mut GlobalsBuilder) {
         Ok(node)
     }
 
-    /// The sites constructing `type` within the enclosing scope, or the
-    /// file: `new Type(...)` and `Type::new`. `replace` constructs another
-    /// type there instead. `expect` is the number of sites, or "1+".
+    /// The sites constructing a type, with another type constructed instead.
+    ///
+    /// Binds each `new Type(...)` and `Type::new` within the enclosing scope,
+    /// or the file. The type is replaced at each; a qualified name needs no
+    /// import.
+    ///
+    /// - `type`: the type constructed, as written.
+    /// - `replace`: the type constructed instead.
+    /// - `expect`: the number of sites, or `"1+"` for at least one, the
+    ///   default.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Instantiate Brave's tile interaction delegate, which adds items to the
+    /// # tile long-press context menu.
+    /// java.construction("TileInteractionDelegateImpl", replace = "BraveTileInteractionDelegateImpl")
+    /// ```
+    ///
+    /// ```python
+    /// java.type(
+    ///     "TabSwitcherPaneCoordinator",
+    ///     java.method(
+    ///         "createTabListCoordinator",
+    ///         # Brave's tab list coordinator draws its own tab cards.
+    ///         java.construction("TabListCoordinator", replace = "BraveTabListCoordinator", expect = 1),
+    ///     ),
+    /// )
+    /// ```
     fn construction<'v>(
         #[starlark(require = pos)] r#type: &str,
         #[starlark(require = named)] replace: &str,
@@ -3015,26 +5056,90 @@ fn anchored<'v>(
 
 #[starlark_module]
 fn plaster_globals(builder: &mut GlobalsBuilder) {
-    /// `text` as a snippet of code, for any argument taking code: written in
-    /// triple quotes on lines of their own, at the indentation of the
-    /// plaster, it loses those lines and the indentation its lines share.
-    /// Blank lines it opens or ends with set it apart.
+    /// Code written as a block, for any argument taking code.
+    ///
+    /// Written in triple quotes on lines of their own, at the plaster's
+    /// indentation, the block loses its opening line break, its closing line of
+    /// blanks and the indentation its lines share, so it reads as the code it
+    /// inserts. A blank line it opens or ends with sets the code apart. A plain
+    /// string is taken as written.
+    ///
+    /// - `text`: the code, as a triple-quoted block.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "SyncPrefs::GetPrefNameForType",
+    ///     # Brave's AI Chat type uses its own pref.
+    ///     cxx.switch(
+    ///         "type",
+    ///         add_case = snippet("""
+    ///             case UserSelectableType::kAIChat:
+    ///               return prefs::internal::kSyncAIChat;
+    ///         """),
+    ///     ),
+    /// )
+    /// ```
     fn snippet(#[starlark(require = pos)] text: &str) -> anyhow::Result<String> {
         Ok(crate::code::snippet(text))
     }
 
-    /// A guard for `wrap`: `#if condition` ... `#endif` around C++ code.
+    /// A guard for `wrap`, surrounding C++ code with `#if` and `#endif`.
+    ///
+    /// The code is surrounded with `#if condition` and `#endif  // condition`
+    /// on lines of their own.
+    ///
+    /// - `condition`: the preprocessor condition.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "ShowProfile",
+    ///     # Only builds with extensions initialise them.
+    ///     cxx.statement("InitializeExtensions(profile);", wrap = preprocessor_if("BUILDFLAG(ENABLE_EXTENSIONS)")),
+    /// )
+    /// ```
     fn preprocessor_if(#[starlark(require = pos)] condition: &str) -> anyhow::Result<GuardValue> {
         Ok(GuardValue(crate::decl::Guard::Preprocessor(condition.to_owned())))
     }
 
-    /// A guard for `wrap`: `if (condition) { ... }` around GN code.
+    /// A guard for `wrap`, surrounding GN code with an `if` block.
+    ///
+    /// The code is surrounded with `if (condition) {` and `}`, and indented one
+    /// level further.
+    ///
+    /// - `condition`: the GN condition.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// # Brave builds these sources on Android only.
+    /// gn.target("android_only", wrap = gn_if("is_android"))
+    /// ```
     fn gn_if(#[starlark(require = pos)] condition: &str) -> anyhow::Result<GuardValue> {
         Ok(GuardValue(crate::decl::Guard::Gn(condition.to_owned())))
     }
 
-    /// Replaces each whole token `old` within the enclosing scope, or the
-    /// file, with `new`, strings and comments aside; at least once.
+    /// Replaces each code token `old` within the enclosing scope with `new`.
+    ///
+    /// Tokens are read as the file's grammar reads them, so strings and
+    /// comments are left alone; a file with no grammar has whole words
+    /// replaced. It must replace at least one.
+    ///
+    /// - `old`: the token to replace, one identifier.
+    /// - `new`: the token to put in its place.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "RegisterSchemes",
+    ///     # Register Brave's scheme in place of chrome:// for WebUI.
+    ///     replace_token("kChromeUIScheme", "kBraveUIScheme"),
+    /// )
+    /// ```
     fn replace_token<'v>(
         #[starlark(require = pos)] old: &str,
         #[starlark(require = pos)] new: &str,
@@ -3051,8 +5156,23 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Token, old, vec![Action::ReplaceToken(new.to_owned())], &[])
     }
 
-    /// Code on lines before the line holding `anchor`, a literal or an
-    /// `re.pattern`, unique within the enclosing scope, at its indentation.
+    /// Code on lines before the line holding an anchor.
+    ///
+    /// The anchor must match once within the enclosing scope; the code goes on
+    /// lines of its own before the anchor's line, at its indentation.
+    ///
+    /// - `anchor`: the text, or an `re.pattern(...)`, the line holds.
+    /// - `code`: the code to insert.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "RegisterSchemes",
+    ///     # Brave's scheme comes first.
+    ///     insert_before("url::AddStandardScheme(content::kChromeUIScheme", "url::AddStandardScheme(kBraveScheme, url::SCHEME_WITH_HOST);"),
+    /// )
+    /// ```
     fn insert_before<'v>(
         #[starlark(require = pos)] anchor: Value<'v>,
         #[starlark(require = pos)] code: &str,
@@ -3061,7 +5181,22 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
         anchored(eval, anchor, code, false)
     }
 
-    /// Code on lines after the line holding `anchor`; as `insert_before`.
+    /// Code on lines after the line holding an anchor.
+    ///
+    /// As `insert_before`, with the code after the anchor's line.
+    ///
+    /// - `anchor`: the text, or an `re.pattern(...)`, the line holds.
+    /// - `code`: the code to insert.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "RegisterSchemes",
+    ///     # Register brave:// alongside the WebUI schemes.
+    ///     insert_after("// Register the WebUI schemes.", "url::AddStandardScheme(kBraveScheme, url::SCHEME_WITH_HOST);"),
+    /// )
+    /// ```
     fn insert_after<'v>(
         #[starlark(require = pos)] anchor: Value<'v>,
         #[starlark(require = pos)] code: &str,
@@ -3071,8 +5206,14 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
     }
 }
 
-fn globals() -> Globals {
-    GlobalsBuilder::standard()
+/// The documentation of the vocabulary: every scope, action and helper a
+/// plaster can call, from the doc comments of the functions declaring them.
+pub fn documentation() -> starlark::docs::DocModule {
+    vocabulary(GlobalsBuilder::new()).build().documentation()
+}
+
+fn vocabulary(builder: GlobalsBuilder) -> GlobalsBuilder {
+    builder
         .with(plaster_globals)
         .with_namespace("cxx", cxx_members)
         .with_namespace("re", re_members)
@@ -3082,7 +5223,10 @@ fn globals() -> Globals {
         .with_namespace("json5", json5_members)
         .with_namespace("java", java_members)
         .with_namespace("text", text_members)
-        .build()
+}
+
+fn globals() -> Globals {
+    vocabulary(GlobalsBuilder::standard()).build()
 }
 
 /// Evaluates the plaster file `filename` and returns its top-level

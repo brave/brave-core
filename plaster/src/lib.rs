@@ -27,6 +27,7 @@ pub mod edit;
 pub mod gn;
 pub mod gn_list;
 pub mod graph;
+pub mod help;
 pub mod include;
 pub mod java;
 pub mod json5;

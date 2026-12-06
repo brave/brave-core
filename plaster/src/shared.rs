@@ -104,6 +104,33 @@ impl Planner<'_> {
                 let head = &self.source[start..range.start];
                 Some(start + head.len() - head.trim_start().len()..range.end)
             }
+            // With the keywords declaring it, and a variable with its `;`.
+            Kind::TsType
+            | Kind::TsInterface
+            | Kind::TsEnum
+            | Kind::TsFunction
+            | Kind::TsVariable => {
+                static KEYWORDS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(
+                    || {
+                        regex::Regex::new(r"^[ \t]*(?:(?:export|default|declare|abstract|async|const|let|var)[ \t]+)+$")
+                        .expect("valid")
+                    },
+                );
+                let line = line_start(self.source, range.start);
+                let head = &self.source[line..range.start];
+                let start = match KEYWORDS.is_match(head) {
+                    true => line + head.len() - head.trim_start().len(),
+                    false => range.start,
+                };
+                let rest = &self.source[range.end..];
+                let blanks = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+                let kind = self.graph.nodes[id].kind;
+                let end = match kind == Kind::TsVariable && rest[blanks..].starts_with(';') {
+                    true => range.end + blanks + 1,
+                    false => range.end,
+                };
+                Some(start..end)
+            }
             _ => Some(range),
         }
     }
