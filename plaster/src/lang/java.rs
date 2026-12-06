@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::code::{append_to_list, body_insertion, collapse, extended_condition, inner_indent, list_elements, parenthesised, removal, spaced};
-use crate::decl::{Action, Code, Kind};
+use crate::decl::{Action, Code, Kind, Statement};
 use crate::lines::{line_indent, line_start};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
@@ -1134,22 +1134,6 @@ impl<'a> Java<'a> {
         self.r.edit(act, Span::empty(at), text);
     }
 
-    /// The statement a scope's insertions go around: its own, or for a
-    /// call, the innermost statement holding it.
-    fn statement_of(&self, id: NodeId) -> Option<Span> {
-        match self.r.graph.nodes[id].kind {
-            Kind::JavaCall => self.r.enclosing_statement(id),
-            _ => self.r.span(id),
-        }
-    }
-
-    /// The initialiser's elements: within its braces or its call's
-    /// parentheses.
-    fn list(&self, id: NodeId) -> Option<List> {
-        let found = self.r.single(id)?;
-        let region = found.captures.get("ARGS").unwrap_or(&found.captures["VALUE"]).inside();
-        Some(List { region, elements: list_elements(self.r.source, region) })
-    }
 }
 
 impl<'a> Backend<'a> for Java<'a> {
@@ -1162,6 +1146,33 @@ impl<'a> Backend<'a> for Java<'a> {
             Kind::JavaImports => self.r.bind_file(id),
             _ => self.bind_qualified(id),
         }
+    }
+
+    /// The statement a scope's insertions go around: its own, or for a
+    /// call, the innermost statement holding it.
+    fn statement_of(&self, id: NodeId) -> Option<Span> {
+        match self.r.graph.nodes[id].kind {
+            Kind::JavaCall => self.r.enclosing_statement(id),
+            _ => self.r.span(id),
+        }
+    }
+
+    /// An annotation goes with its line, or the blanks after it.
+    fn plan_statement(&mut self, act: ActionId, action: &'a Statement) {
+        match action {
+            Statement::Remove if self.r.graph.nodes[act.node].kind == Kind::JavaAnnotation => {
+                self.remove_annotation_scope(act)
+            }
+            _ => resolver::plan_statement(self, act, action),
+        }
+    }
+
+    /// The initialiser's elements: within its braces or its call's
+    /// parentheses.
+    fn list(&mut self, id: NodeId) -> Option<List> {
+        let found = self.r.single(id)?;
+        let region = found.captures.get("ARGS").unwrap_or(&found.captures["VALUE"]).inside();
+        Some(List { region, elements: list_elements(self.r.source, region) })
     }
 
     fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
@@ -1177,40 +1188,10 @@ impl<'a> Backend<'a> for Java<'a> {
                 self.prepend_case(act, code)
             }
             Action::Prepend(code) => self.insert_in_body(act, code, true),
-            Action::InsertBefore(code) => self.r.insert_around(act, self.statement_of(id), code, false),
-            Action::InsertAfter(code) => self.r.insert_around(act, self.statement_of(id), code, true),
-            Action::ReplaceStatement(code) => {
-                if let Some(statement) = self.statement_of(id) {
-                    self.r.replace_statement(act, statement, Some(code));
-                }
-            }
-            Action::Remove if node.kind == Kind::JavaAnnotation => {
-                self.remove_annotation_scope(act)
-            }
-            Action::Remove => {
-                if let Some(statement) = self.statement_of(id) {
-                    self.r.replace_statement(act, statement, None);
-                }
-            }
             Action::AddOr(clause) => self.extend_condition(act, "||", clause),
             Action::AddAnd(clause) => self.extend_condition(act, "&&", clause),
             Action::AddArgument(argument) => self.add_argument(act, argument),
             Action::ReplaceCallee(callee) => self.replace_callee(act, callee),
-            Action::AppendElements(added) => {
-                if let Some(list) = self.list(id) {
-                    self.r.append_elements(act, &list, added);
-                }
-            }
-            Action::RemoveElements(names) => {
-                if let Some(list) = self.list(id) {
-                    self.r.remove_elements(act, &list, names);
-                }
-            }
-            Action::ReplaceElements(replaced) => {
-                if let Some(list) = self.list(id) {
-                    self.r.replace_elements(act, &list, replaced);
-                }
-            }
             Action::AddCases(blocks) => {
                 self.add_cases(act, blocks)?;
             }

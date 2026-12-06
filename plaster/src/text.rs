@@ -9,7 +9,7 @@
 
 use anyhow::{anyhow, Result};
 
-use crate::decl::{Action, Code, Kind, Pattern};
+use crate::decl::{Action, Code, Kind, Pattern, Statement};
 use crate::graph::{ActionId, Edit, Graph, Resolution};
 use crate::span::Span;
 
@@ -159,15 +159,15 @@ fn plan(
                 let text: String = blocks.iter().map(|c| format!("{}\n", c.as_str())).collect();
                 (Span::empty(source.len()), format!("{lead}{text}"))
             }
-            (Kind::TextLine | Kind::Anchor, Action::InsertBefore(code))
+            (Kind::TextLine | Kind::Anchor, Action::Statement(Statement::InsertBefore(code)))
             | (Kind::Anchor, Action::AnchorCode { code, after: false, .. }) => {
                 (Span::empty(before), format!("{}\n", lines_of(code)))
             }
-            (Kind::TextLine | Kind::Anchor, Action::InsertAfter(code))
+            (Kind::TextLine | Kind::Anchor, Action::Statement(Statement::InsertAfter(code)))
             | (Kind::Anchor, Action::AnchorCode { code, after: true, .. }) => {
                 (Span::empty(after), format!("\n{}", lines_of(code)))
             }
-            (Kind::TextLine, Action::ReplaceStatement(code)) => {
+            (Kind::TextLine, Action::Statement(Statement::Replace(code))) => {
                 (Span::new(before + indent.len(), after), lines_of(code).trim_start().to_owned())
             }
             // After the region's first line, and before its last.

@@ -13,7 +13,7 @@ use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::code::{append_to_list, body_insertion, collapse, list_elements, spaced};
 use crate::lines::{line_indent, line_start};
-use crate::decl::{Action, Code, Kind};
+use crate::decl::{Action, Code, Kind, Statement};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
@@ -392,23 +392,6 @@ impl<'a> Ts<'a> {
         self.r.edit(act, Span::empty(end), format!("\n{}", code.indented(indent)));
     }
 
-    /// The statement a scope's insertions go around: its own, or for a
-    /// call, the innermost statement holding it.
-    fn statement_of(&self, id: NodeId) -> Option<Span> {
-        match self.r.graph.nodes[id].kind {
-            Kind::TsCall => self.r.enclosing_statement(id),
-            _ => self.r.span(id),
-        }
-    }
-
-    fn insert_around(&mut self, act: ActionId, code: &Code, after: bool) {
-        if self.r.graph.nodes[act.node].kind == Kind::TsMethod {
-            return self.insert_beside_member(act, code, after);
-        }
-        let statement = self.statement_of(act.node);
-        self.r.insert_around(act, statement, code, after);
-    }
-
     /// Members before the member, above its doc comment, or after it.
     fn insert_beside_member(&mut self, act: ActionId, code: &Code, after: bool) {
         let Some(found) = self.r.span(act.node) else {
@@ -425,12 +408,6 @@ impl<'a> Ts<'a> {
         }
     }
 
-    fn replace_statement(&mut self, act: ActionId, code: Option<&Code>) {
-        if let Some(statement) = self.statement_of(act.node) {
-            self.r.replace_statement(act, statement, code);
-        }
-    }
-
     fn add_argument(&mut self, act: ActionId, argument: &str) {
         let Some(found) = self.r.single(act.node) else {
             return;
@@ -441,21 +418,6 @@ impl<'a> Ts<'a> {
         let text = if empty { argument.to_owned() } else { format!(", {argument}") };
         let at = if empty { args.start + 1 } else { close };
         self.r.edit(act, Span::new(at, close.max(at)), text);
-    }
-
-    /// A list's elements: within a variable's array or object, or the
-    /// object `properties` returns.
-    fn list(&mut self, id: NodeId) -> Option<List> {
-        let found = self.r.single(id)?;
-        let list = match found.captures.get("OBJECT").or(found.captures.get("VALUE")) {
-            Some(list) if self.r.source[*list].starts_with(['[', '{']) => *list,
-            _ => {
-                self.r.conflict(id, Conflict::NotArrayOrObject);
-                return None;
-            }
-        };
-        let region = list.inside();
-        Some(List { region, elements: list_elements(self.r.source, region) })
     }
 
     fn add_entries(&mut self, act: ActionId, entries: &[String]) {
@@ -492,6 +454,43 @@ impl<'a> Backend<'a> for Ts<'a> {
         }
     }
 
+    /// The statement a scope's insertions go around: its own, or for a
+    /// call, the innermost statement holding it.
+    fn statement_of(&self, id: NodeId) -> Option<Span> {
+        match self.r.graph.nodes[id].kind {
+            Kind::TsCall => self.r.enclosing_statement(id),
+            _ => self.r.span(id),
+        }
+    }
+
+    /// A method's members go before or after it rather than its statement.
+    fn plan_statement(&mut self, act: ActionId, action: &'a Statement) {
+        match action {
+            Statement::InsertBefore(code) | Statement::InsertAfter(code)
+                if self.r.graph.nodes[act.node].kind == Kind::TsMethod =>
+            {
+                let after = matches!(action, Statement::InsertAfter(_));
+                self.insert_beside_member(act, code, after);
+            }
+            _ => resolver::plan_statement(self, act, action),
+        }
+    }
+
+    /// A list's elements: within a variable's array or object, or the
+    /// object `properties` returns.
+    fn list(&mut self, id: NodeId) -> Option<List> {
+        let found = self.r.single(id)?;
+        let list = match found.captures.get("OBJECT").or(found.captures.get("VALUE")) {
+            Some(list) if self.r.source[*list].starts_with(['[', '{']) => *list,
+            _ => {
+                self.r.conflict(id, Conflict::NotArrayOrObject);
+                return None;
+            }
+        };
+        let region = list.inside();
+        Some(List { region, elements: list_elements(self.r.source, region) })
+    }
+
     fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
         let id = act.node;
         match action {
@@ -504,29 +503,10 @@ impl<'a> Backend<'a> for Ts<'a> {
                     self.insert_in_body(act, code, false);
                 }
             }
-            Action::InsertBefore(code) => self.insert_around(act, code, false),
-            Action::InsertAfter(code) => self.insert_around(act, code, true),
-            Action::ReplaceStatement(code) => self.replace_statement(act, Some(code)),
-            Action::Remove => self.replace_statement(act, None),
             Action::AddArgument(argument) => self.add_argument(act, argument),
             Action::ReplaceCallee(callee) => {
                 if let Some(found) = self.r.single(id) {
                     self.r.edit(act, found.captures["CALLEE"], callee.clone());
-                }
-            }
-            Action::AppendElements(added) => {
-                if let Some(list) = self.list(id) {
-                    self.r.append_elements(act, &list, added);
-                }
-            }
-            Action::RemoveElements(names) => {
-                if let Some(list) = self.list(id) {
-                    self.r.remove_elements(act, &list, names);
-                }
-            }
-            Action::ReplaceElements(replaced) => {
-                if let Some(list) = self.list(id) {
-                    self.r.replace_elements(act, &list, replaced);
                 }
             }
             Action::AddEntries { entries, .. } => self.add_entries(act, entries),

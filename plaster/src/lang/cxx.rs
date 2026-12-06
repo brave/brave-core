@@ -16,8 +16,8 @@ use serde_json::{json, Value};
 
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
-use crate::code::{collapse, extended_condition, extended_expression, list_elements, parenthesised, removal, spaced};
-use crate::decl::{Action, Code, Kind};
+use crate::code::{collapse, extended_condition, extended_expression, list_elements, parenthesised, spaced};
+use crate::decl::{Action, Code, Elements, Kind};
 use crate::lines::{indent_lines, line_indent, line_start};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
@@ -758,39 +758,6 @@ impl<'a> Cxx<'a> {
         self.r.edit(act, range, text);
     }
 
-    /// The statement a scope's insertions go around: its own, or for a
-    /// call, the innermost statement holding it.
-    fn statement_of(&self, id: NodeId) -> Option<Span> {
-        match self.r.graph.nodes[id].kind {
-            Kind::Call => self.r.enclosing_statement(id),
-            _ => self.r.span(id),
-        }
-    }
-
-    /// The elements of the braced list the variable is initialised with,
-    /// directly or as a call's single argument; or within the call's
-    /// parentheses.
-    fn list(&self, id: NodeId) -> Option<List> {
-        let found = self.r.single(id)?;
-        let source = self.r.source;
-        let value = found.captures["VALUE"];
-        let region = if source[value].starts_with('{') {
-            value.inside()
-        } else {
-            let inner = found.captures.get("ARGS").unwrap_or(&value).inside();
-            let text = &source[inner];
-            let trimmed = text.trim();
-            match trimmed.starts_with('{') && trimmed.ends_with('}') {
-                true => {
-                    let start = inner.start + (text.len() - text.trim_start().len());
-                    Span::new(start + 1, start + trimmed.len() - 1)
-                }
-                false => inner,
-            }
-        };
-        Some(List { region, elements: list_elements(source, region) })
-    }
-
     /// The indent of the first line after a block's `{` holding code.
     fn first_statement_indent(&self, block: &Span) -> Option<String> {
         self.r.source[block.start + 1..block.end.saturating_sub(1)]
@@ -973,6 +940,85 @@ impl<'a> Backend<'a> for Cxx<'a> {
         }
     }
 
+    /// The statement a scope's insertions go around: its own, or for a
+    /// call, the innermost statement holding it.
+    fn statement_of(&self, id: NodeId) -> Option<Span> {
+        match self.r.graph.nodes[id].kind {
+            Kind::Call => self.r.enclosing_statement(id),
+            _ => self.r.span(id),
+        }
+    }
+
+    /// The elements of the braced list the variable is initialised with,
+    /// directly or as a call's single argument; or within the call's
+    /// parentheses.
+    fn list(&mut self, id: NodeId) -> Option<List> {
+        let found = self.r.single(id)?;
+        let source = self.r.source;
+        let value = found.captures["VALUE"];
+        let region = if source[value].starts_with('{') {
+            value.inside()
+        } else {
+            let inner = found.captures.get("ARGS").unwrap_or(&value).inside();
+            let text = &source[inner];
+            let trimmed = text.trim();
+            match trimmed.starts_with('{') && trimmed.ends_with('}') {
+                true => {
+                    let start = inner.start + (text.len() - text.trim_start().len());
+                    Span::new(start + 1, start + trimmed.len() - 1)
+                }
+                false => inner,
+            }
+        };
+        Some(List { region, elements: list_elements(source, region) })
+    }
+
+    /// A macro list's entries and a metadata block's are its lines.
+    fn plan_elements(&mut self, act: ActionId, action: &'a Elements) {
+        let id = act.node;
+        let node = &self.r.graph.nodes[id];
+        match (node.kind, action) {
+            (Kind::MacroList, Elements::Prepend(entries) | Elements::Append(entries)) => {
+            let Some(range) = self.r.span(id) else {
+                return;
+            };
+            let Some(list) = preprocessor::macro_lists(self.r.source, &node.name)
+                .into_iter()
+                .find(|l| l.range == range)
+            else {
+                return;
+            };
+            let Some(first) = list.entries.first() else {
+                self.r.conflict(id, Conflict::NoEntries);
+                return;
+            };
+            let indent = line_indent(self.r.source, first.start).to_owned();
+            if matches!(action, Elements::Prepend(_)) {
+                let at = first.start;
+                let text: String =
+                    entries.iter().map(|e| format!("{indent}{e} \\\n")).collect();
+                self.r.edit(act, Span::empty(at), text);
+            } else {
+                let last = list.entries.last().expect("not empty").end;
+                let lines: Vec<String> =
+                    entries.iter().map(|e| format!("{indent}{e}")).collect();
+                self.r.edit(act, Span::empty(last), format!(" \\\n{}", lines.join(" \\\n")));
+            }
+            }
+            (Kind::Metadata, Elements::Append(lines)) => {
+            let Some(range) = self.r.span(id) else {
+                return;
+            };
+            let end = range.start
+                + self.r.source[range].rfind("END_METADATA").expect("found by it");
+            let at = line_start(self.r.source, end);
+            let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+            self.r.edit(act, Span::empty(at), text);
+            }
+            _ => resolver::plan_elements(self, act, action),
+        }
+    }
+
     fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
         let id = act.node;
         let graph = self.r.graph;
@@ -1061,13 +1107,6 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 };
                 let text = format.replacen("{}", &self.r.source[call], 1);
                 self.r.edit(act, call, text);
-            }
-            (Kind::Case, Action::Remove) => {
-                let Some(case) = self.r.single(id).map(|m| m.range) else {
-                    return Ok(());
-                };
-                let range = removal(self.r.source, case);
-                self.r.edit_beside(act, range, String::new());
             }
             (Kind::Function, Action::RenameToImpl { name, wrapper, .. }) => {
                 let Some(found) = self.r.single(id) else {
@@ -1263,22 +1302,6 @@ impl<'a> Backend<'a> for Cxx<'a> {
             }
             // Resolved by `text`, once the scopes are bound.
             (Kind::Regex, Action::Regex { .. }) => {}
-            (_, Action::InsertBefore(code)) => {
-                self.r.insert_around(act, self.statement_of(id), code, false)
-            }
-            (_, Action::InsertAfter(code)) => {
-                self.r.insert_around(act, self.statement_of(id), code, true)
-            }
-            (Kind::Statement, Action::ReplaceStatement(code)) => {
-                if let Some(statement) = self.r.span(id) {
-                    self.r.replace_statement(act, statement, Some(code));
-                }
-            }
-            (Kind::Statement, Action::Remove) => {
-                if let Some(statement) = self.r.span(id) {
-                    self.r.replace_statement(act, statement, None);
-                }
-            }
             (Kind::Condition, Action::AddOr(clause)) => self.extend_condition(act, "||", clause),
             (Kind::Condition, Action::AddAnd(clause)) => {
                 self.extend_condition(act, "&&", clause)
@@ -1360,21 +1383,6 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 };
                 self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
             }
-            (Kind::Initialiser, Action::AppendElements(added)) => {
-                if let Some(list) = self.list(id) {
-                    self.r.append_elements(act, &list, added);
-                }
-            }
-            (Kind::Initialiser, Action::RemoveElements(names)) => {
-                if let Some(list) = self.list(id) {
-                    self.r.remove_elements(act, &list, names);
-                }
-            }
-            (Kind::Initialiser, Action::ReplaceElements(replaced)) => {
-                if let Some(list) = self.list(id) {
-                    self.r.replace_elements(act, &list, replaced);
-                }
-            }
             (Kind::Closure, Action::AddCapture(captures)) => {
                 let Some(list) = self.r.single(id).map(|m| m.captures["CAPTURES"]) else {
                     return Ok(());
@@ -1433,46 +1441,6 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let condition = self.directive_argument(range.start);
                 let (range, text) = extended_expression(self.r.source, condition, joint, clause);
                 self.r.edit(act, range, text);
-            }
-            (
-                Kind::MacroList,
-                Action::PrependElements(entries) | Action::AppendElements(entries),
-            ) => {
-                let Some(range) = self.r.span(id) else {
-                    return Ok(());
-                };
-                let Some(list) = preprocessor::macro_lists(self.r.source, &node.name)
-                    .into_iter()
-                    .find(|l| l.range == range)
-                else {
-                    return Ok(());
-                };
-                let Some(first) = list.entries.first() else {
-                    self.r.conflict(id, Conflict::NoEntries);
-                    return Ok(());
-                };
-                let indent = line_indent(self.r.source, first.start).to_owned();
-                if matches!(action, Action::PrependElements(_)) {
-                    let at = first.start;
-                    let text: String =
-                        entries.iter().map(|e| format!("{indent}{e} \\\n")).collect();
-                    self.r.edit(act, Span::empty(at), text);
-                } else {
-                    let last = list.entries.last().expect("not empty").end;
-                    let lines: Vec<String> =
-                        entries.iter().map(|e| format!("{indent}{e}")).collect();
-                    self.r.edit(act, Span::empty(last), format!(" \\\n{}", lines.join(" \\\n")));
-                }
-            }
-            (Kind::Metadata, Action::AppendElements(lines)) => {
-                let Some(range) = self.r.span(id) else {
-                    return Ok(());
-                };
-                let end = range.start
-                    + self.r.source[range].rfind("END_METADATA").expect("found by it");
-                let at = line_start(self.r.source, end);
-                let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
-                self.r.edit(act, Span::empty(at), text);
             }
             (Kind::Metadata, Action::MoveToEnd) => {
                 let Some(range) = self.r.span(id) else {

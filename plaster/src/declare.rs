@@ -32,7 +32,7 @@ use starlark::values::tuple::UnpackTuple;
 use starlark::values::UnpackValue;
 use starlark::values::{starlark_value, NoSerialize, StarlarkValue, Value, ValueLike};
 
-use crate::decl::{Action, Code, Decl, Expect, GnValue, Kind, Origin, Pattern, Shared};
+use crate::decl::{Action, Code, Decl, Elements, Expect, GnValue, Kind, Origin, Pattern, Shared, Statement};
 
 /// The value a scope call returns: a frozen declaration and the identity its
 /// registry knows it by.
@@ -421,11 +421,11 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         let mut actions = Vec::new();
         let prepended = strings("cxx.macro_list", "prepend", prepend)?;
         if !prepended.is_empty() {
-            actions.push(Action::PrependElements(prepended));
+            actions.push(Action::Elements(Elements::Prepend(prepended)));
         }
         let appended = strings("cxx.macro_list", "append", append)?;
         if !appended.is_empty() {
-            actions.push(Action::AppendElements(appended));
+            actions.push(Action::Elements(Elements::Append(appended)));
         }
         if actions.is_empty() {
             bail!("cxx.macro_list: neither `prepend` nor `append` given");
@@ -480,7 +480,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let lines = strings("cxx.metadata", "append", append)?;
         let mut actions =
-            if lines.is_empty() { Vec::new() } else { vec![Action::AppendElements(lines)] };
+            if lines.is_empty() { Vec::new() } else { vec![Action::Elements(Elements::Append(lines))] };
         if move_to_end {
             actions.push(Action::MoveToEnd);
         }
@@ -1999,7 +1999,7 @@ fn text_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = around(insert_before, insert_after);
         if let Some(code) = replace {
-            actions.push(Action::ReplaceStatement(Code::new(code)));
+            actions.push(Action::Statement(Statement::Replace(Code::new(code))));
         }
         actions.extend(shared_actions("text.line", remove, None, false, None, None)?);
         let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -3037,7 +3037,7 @@ fn py_members(builder: &mut GlobalsBuilder) {
         }
         let prepended = strings("py.assignment", "prepend_element", prepend_element)?;
         if !prepended.is_empty() {
-            actions.push(Action::PrependElements(prepended));
+            actions.push(Action::Elements(Elements::Prepend(prepended)));
         }
         actions.extend(element_actions(
             "py.assignment",
@@ -3130,8 +3130,8 @@ fn py_members(builder: &mut GlobalsBuilder) {
             if !node.decl.actions.is_empty() {
                 bail!("py.call: a call removed takes no other action");
             }
-            node.decl.actions.push(Action::Remove);
-            registry(eval).nodes.borrow_mut()[node.id].actions.push(Action::Remove);
+            node.decl.actions.push(Action::Statement(Statement::Remove));
+            registry(eval).nodes.borrow_mut()[node.id].actions.push(Action::Statement(Statement::Remove));
         }
         let node = with_nth(eval, node, nth)?;
         let node = with_argument_position(eval, node, argument_position)?;
@@ -3509,15 +3509,15 @@ fn element_actions<'v>(
         replaced.push((old.to_owned(), new.to_owned()));
     }
     if !replaced.is_empty() {
-        actions.push(Action::ReplaceElements(replaced));
+        actions.push(Action::Elements(Elements::Replace(replaced)));
     }
     let removed = strings(what, "remove_element", remove_element)?;
     if !removed.is_empty() {
-        actions.push(Action::RemoveElements(removed));
+        actions.push(Action::Elements(Elements::Remove(removed)));
     }
     let appended = strings(what, "append_element", append_element)?;
     if !appended.is_empty() {
-        actions.push(Action::AppendElements(appended));
+        actions.push(Action::Elements(Elements::Append(appended)));
     }
     Ok(actions)
 }
@@ -3862,7 +3862,7 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         let actions = if properties.is_empty() {
             Vec::new()
         } else {
-            vec![Action::AppendElements(properties)]
+            vec![Action::Elements(Elements::Append(properties))]
         };
         declare(eval, Kind::TsProperties, "", actions, &children.items)
     }
@@ -4185,8 +4185,8 @@ fn ts_members(builder: &mut GlobalsBuilder) {
             if !node.decl.actions.is_empty() {
                 bail!("ts.call: a call removed takes no other action");
             }
-            node.decl.actions.push(Action::Remove);
-            registry(eval).nodes.borrow_mut()[node.id].actions.push(Action::Remove);
+            node.decl.actions.push(Action::Statement(Statement::Remove));
+            registry(eval).nodes.borrow_mut()[node.id].actions.push(Action::Statement(Statement::Remove));
         }
         let node = with_nth(eval, node, nth)?;
         let node = with_argument_position(eval, node, argument_position)?;
@@ -4367,11 +4367,11 @@ fn json5_members(builder: &mut GlobalsBuilder) {
         let mut actions = Vec::new();
         let prepend = strings("json5.list", "prepend", prepend)?;
         if !prepend.is_empty() {
-            actions.push(Action::PrependElements(prepend));
+            actions.push(Action::Elements(Elements::Prepend(prepend)));
         }
         let append = strings("json5.list", "append", append)?;
         if !append.is_empty() {
-            actions.push(Action::AppendElements(append));
+            actions.push(Action::Elements(Elements::Append(append)));
         }
         if actions.is_empty() {
             bail!("json5.list: neither `prepend` nor `append` given");
@@ -4493,10 +4493,10 @@ fn with_nth(eval: &Evaluator, mut node: Node, nth: Option<i32>) -> Result<Node> 
 fn around(before: Option<&str>, after: Option<&str>) -> Vec<Action> {
     let mut actions = Vec::new();
     if let Some(code) = before {
-        actions.push(Action::InsertBefore(Code::new(code)));
+        actions.push(Action::Statement(Statement::InsertBefore(Code::new(code))));
     }
     if let Some(code) = after {
-        actions.push(Action::InsertAfter(Code::new(code)));
+        actions.push(Action::Statement(Statement::InsertAfter(Code::new(code))));
     }
     actions
 }
@@ -5438,8 +5438,8 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let actions = match (remove, replace) {
             (true, Some(_)) => bail!("java.annotation: give `remove` or `replace`, not both"),
-            (true, None) => vec![Action::Remove],
-            (false, Some(code)) => vec![Action::ReplaceStatement(Code::new(code))],
+            (true, None) => vec![Action::Statement(Statement::Remove)],
+            (false, Some(code)) => vec![Action::Statement(Statement::Replace(Code::new(code)))],
             (false, None) => Vec::new(),
         };
         let name = name.trim_start_matches('@');
@@ -5773,8 +5773,8 @@ fn statement_scope<'v>(
     let mut actions = around(insert_before, insert_after);
     match (replace, remove) {
         (Some(_), true) => bail!("{what}: give `replace` or `remove`, not both"),
-        (Some(code), false) => actions.push(Action::ReplaceStatement(Code::new(code))),
-        (None, true) => actions.push(Action::Remove),
+        (Some(code), false) => actions.push(Action::Statement(Statement::Replace(Code::new(code)))),
+        (None, true) => actions.push(Action::Statement(Statement::Remove)),
         (None, false) => {}
     }
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -5862,15 +5862,15 @@ fn initialiser_scope<'v>(
         replaced.push((old.to_owned(), new.to_owned()));
     }
     if !replaced.is_empty() {
-        actions.push(Action::ReplaceElements(replaced));
+        actions.push(Action::Elements(Elements::Replace(replaced)));
     }
     let removed = strings(what, "remove_element", remove_element)?;
     if !removed.is_empty() {
-        actions.push(Action::RemoveElements(removed));
+        actions.push(Action::Elements(Elements::Remove(removed)));
     }
     let appended = strings(what, "append_element", append_element)?;
     if !appended.is_empty() {
-        actions.push(Action::AppendElements(appended));
+        actions.push(Action::Elements(Elements::Append(appended)));
     }
     if actions.is_empty() {
         bail!("{what}: no `append_element`, `remove_element` or `replace_element` given");
@@ -5910,7 +5910,7 @@ fn case_scope<'v>(
         if add_entries.is_some() || prepend.is_some() {
             bail!("{what}: a case removed takes nothing else");
         }
-        actions.push(Action::Remove);
+        actions.push(Action::Statement(Statement::Remove));
     }
     let labels = strings(what, "add_entries", add_entries)?;
     if !labels.is_empty() {

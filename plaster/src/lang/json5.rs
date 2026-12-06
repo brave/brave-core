@@ -14,7 +14,7 @@ use serde_json::json;
 
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
-use crate::decl::{Action, Kind};
+use crate::decl::{Action, Elements, Kind};
 use crate::lines::{indent_lines, line_indent};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
@@ -155,13 +155,13 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
             };
             let text = &source[*bound];
             match action {
-                Action::PrependElements(added) => {
+                Action::Elements(Elements::Prepend(added)) => {
                     let at = list_head(source, bound);
                     resolution
                         .edits
                         .push(edit(Span::empty(at), format!("\n{}", elements(source, bound.start, added))));
                 }
-                Action::AppendElements(added) => {
+                Action::Elements(Elements::Append(added)) => {
                     let at = list_tail(source, bound);
                     resolution
                         .edits

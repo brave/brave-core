@@ -14,7 +14,7 @@ use anyhow::Result;
 use crate::ast_grep::{Match, Matches};
 use crate::code::{append_to_list, beside, collapse, element_removal, removal, replacement};
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code};
+use crate::decl::{Action, Code, Elements, Statement};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::span::Span;
 
@@ -59,7 +59,27 @@ pub trait Backend<'a> {
         plan_actions(self, id)
     }
 
-    /// Plans one of the language's actions.
+    /// The statement the node is, or is in, that statement actions go
+    /// beside or replace.
+    fn statement_of(&self, id: NodeId) -> Option<Span>;
+
+    /// Plans an action on the node's statement: by default, code beside or
+    /// in place of `statement_of`'s.
+    fn plan_statement(&mut self, act: ActionId, action: &'a Statement) {
+        plan_statement(self, act, action);
+    }
+
+    /// The list the node holds, or none, with the conflict recorded, when
+    /// upstream's value is not one.
+    fn list(&mut self, id: NodeId) -> Option<List>;
+
+    /// Plans an action on the elements of the node's list: by default, on
+    /// those of `list`'s.
+    fn plan_elements(&mut self, act: ActionId, action: &'a Elements) {
+        plan_elements(self, act, action);
+    }
+
+    /// Plans one of the language's own actions.
     fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()>;
 }
 
@@ -85,11 +105,53 @@ pub fn run<'a>(backend: &mut impl Backend<'a>, nodes: &[NodeId]) -> Result<Resol
 pub fn plan_actions<'a>(backend: &mut (impl Backend<'a> + ?Sized), id: NodeId) -> Result<()> {
     let graph = backend.resolver().graph;
     for (index, action) in graph.nodes[id].actions.iter().enumerate() {
-        if !matches!(action, Action::Shared(_) | Action::Regex { .. }) {
-            backend.plan(ActionId::new(id, index), action)?;
+        let act = ActionId::new(id, index);
+        match action {
+            Action::Shared(_) | Action::Regex { .. } => {}
+            Action::Statement(action) => backend.plan_statement(act, action),
+            Action::Elements(action) => backend.plan_elements(act, action),
+            action => backend.plan(act, action)?,
         }
     }
     Ok(())
+}
+
+/// Plans `action` beside or in place of the node's statement, if it is or
+/// is in one.
+pub fn plan_statement<'a>(
+    backend: &mut (impl Backend<'a> + ?Sized),
+    act: ActionId,
+    action: &Statement,
+) {
+    let statement = backend.statement_of(act.node);
+    let r = backend.resolver();
+    match (action, statement) {
+        (Statement::InsertBefore(code), _) => r.insert_around(act, statement, code, false),
+        (Statement::InsertAfter(code), _) => r.insert_around(act, statement, code, true),
+        (Statement::Replace(code), Some(statement)) => {
+            r.replace_statement(act, statement, Some(code))
+        }
+        (Statement::Remove, Some(statement)) => r.replace_statement(act, statement, None),
+        (Statement::Replace(_) | Statement::Remove, None) => {}
+    }
+}
+
+/// Plans `action` on the elements of the node's list, if it holds one.
+pub fn plan_elements<'a>(
+    backend: &mut (impl Backend<'a> + ?Sized),
+    act: ActionId,
+    action: &Elements,
+) {
+    let Some(list) = backend.list(act.node) else {
+        return;
+    };
+    let r = backend.resolver();
+    match action {
+        Elements::Prepend(added) => r.prepend_elements(act, &list, added),
+        Elements::Append(added) => r.append_elements(act, &list, added),
+        Elements::Remove(names) => r.remove_elements(act, &list, names),
+        Elements::Replace(replaced) => r.replace_elements(act, &list, replaced),
+    }
 }
 
 /// A list a scope holds: the span within its brackets, and its elements.
@@ -261,6 +323,24 @@ impl<'a> Resolver<'a> {
         }
     }
 
+    /// `added` at the list's start, ahead of the comments opening it, as
+    /// those describe its first elements: on lines of their own, at its
+    /// first line's indentation, when it spans lines.
+    pub fn prepend_elements(&mut self, act: ActionId, list: &List, added: &[String]) {
+        let text = &self.source[list.region];
+        let at = Span::empty(list.region.start);
+        if !text.contains('\n') {
+            let rest = if text.trim().is_empty() { "" } else { ", " };
+            return self.edit(act, at, format!("{}{rest}", added.join(", ")));
+        }
+        let indent = text[1..]
+            .lines()
+            .find(|l| !l.trim().is_empty())
+            .map_or("", |l| &l[..l.len() - l.trim_start().len()]);
+        let lines: String = added.iter().map(|e| format!("\n{indent}{e},")).collect();
+        self.edit(act, at, lines);
+    }
+
     /// `added` after the list's last element, removed or not, as removing
     /// one takes the comma before it; at its start if none remains.
     pub fn append_elements(&mut self, act: ActionId, list: &List, added: &[String]) {
@@ -268,7 +348,7 @@ impl<'a> Resolver<'a> {
             .actions
             .iter()
             .filter_map(|a| match a {
-                Action::RemoveElements(names) => Some(names.iter().map(|n| collapse(n))),
+                Action::Elements(Elements::Remove(names)) => Some(names.iter().map(|n| collapse(n))),
                 _ => None,
             })
             .flatten()

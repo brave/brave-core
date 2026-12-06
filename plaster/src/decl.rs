@@ -495,6 +495,35 @@ pub enum Shared {
     },
 }
 
+/// An action on the statement a scope is, or is in: code beside it, or in
+/// its place.
+#[derive(Clone, Debug, PartialEq, Allocative)]
+pub enum Statement {
+    /// Inserts statements before it.
+    InsertBefore(Code),
+    /// Inserts statements after it.
+    InsertAfter(Code),
+    /// Replaces it.
+    Replace(Code),
+    /// Removes it, and the line break ending its line.
+    Remove,
+}
+
+/// An action on the elements of a list a scope holds, which it names by
+/// their text, blanks aside.
+#[derive(Clone, Debug, PartialEq, Allocative)]
+pub enum Elements {
+    /// Inserts elements at its start, ahead of the comments opening it, in
+    /// order.
+    Prepend(Vec<String>),
+    /// Inserts elements at its end, in order.
+    Append(Vec<String>),
+    /// Removes elements.
+    Remove(Vec<String>),
+    /// Replaces elements where they are.
+    Replace(Vec<(String, String)>),
+}
+
 /// What a scope does to the code it matches.
 #[derive(Clone, Debug, PartialEq, Allocative)]
 pub enum Action {
@@ -635,6 +664,10 @@ pub enum Action {
     MoveOut,
     /// One every language shares.
     Shared(Shared),
+    /// One on the statement the scope is, or is in.
+    Statement(Statement),
+    /// One on the elements of the list the scope holds.
+    Elements(Elements),
     /// Inserts code on lines before or after the anchor's line.
     AnchorCode {
         /// The anchor, as a pattern.
@@ -644,13 +677,6 @@ pub enum Action {
         /// Whether it goes after the anchor's line, rather than before.
         after: bool,
     },
-    /// Removes a statement, and the line break ending its line.
-    Remove,
-    /// Inserts elements at the start of a list, after the comments opening
-    /// it, in order.
-    PrependElements(Vec<String>),
-    /// Inserts elements at the end of a list, in order.
-    AppendElements(Vec<String>),
     /// Removes imports, by the name each imports.
     RemoveImports(Vec<String>),
     /// Sets a Java declaration's access: `public`, `protected`, `private`,
@@ -674,20 +700,10 @@ pub enum Action {
     AddArgument(String),
     /// Calls another method instead, with the call's arguments.
     ReplaceCallee(String),
-    /// Inserts statements before the scope's statement.
-    InsertBefore(Code),
-    /// Inserts statements after the scope's statement.
-    InsertAfter(Code),
-    /// Replaces the scope's statement.
-    ReplaceStatement(Code),
     /// Extends a condition with `|| expr`.
     AddOr(String),
     /// Extends a condition with `&& expr`.
     AddAnd(String),
-    /// Removes elements from a list, by their text.
-    RemoveElements(Vec<String>),
-    /// Replaces elements of a list where they are, by their text.
-    ReplaceElements(Vec<(String, String)>),
     /// Moves a construct to the end of its file.
     MoveToEnd,
     /// Sets a preprocessor condition, in each of `expect` branches.

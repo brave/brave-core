@@ -13,7 +13,7 @@ use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::{append_to_list, beside, list_elements_in, spaced};
 use crate::lines::{indent_lines, line_indent, line_start};
-use crate::decl::{Action, Code, Kind};
+use crate::decl::{Action, Code, Kind, Statement};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
@@ -335,23 +335,6 @@ impl<'a> Py<'a> {
         matches!(self.r.graph.nodes[id].kind, Kind::PyFunction | Kind::PyMethod | Kind::PyType)
     }
 
-    /// The statement a scope's insertions go around: its own, or the
-    /// innermost statement holding it.
-    fn statement_of(&self, id: NodeId) -> Option<Span> {
-        match self.r.graph.nodes[id].kind {
-            Kind::PyCall | Kind::PyAssignment => self.r.enclosing_statement(id),
-            _ => self.r.span(id),
-        }
-    }
-
-    fn insert_around(&mut self, act: ActionId, code: &Code, after: bool) {
-        if self.is_definition(act.node) {
-            return self.insert_beside_definition(act, code, after);
-        }
-        let statement = self.statement_of(act.node);
-        self.r.insert_around(act, statement, code, after);
-    }
-
     /// Definitions before or after the definition, set apart as PEP 8 sets
     /// them: by two blank lines at the top level, one in a class.
     fn insert_beside_definition(&mut self, act: ActionId, code: &Code, after: bool) {
@@ -378,12 +361,6 @@ impl<'a> Py<'a> {
         let at = line_start(self.r.source, found.start);
         let indent = line_indent(self.r.source, found.start);
         self.r.edit_beside(act, Span::empty(at), format!("{indent}{decorator}\n"));
-    }
-
-    fn replace_statement(&mut self, act: ActionId, code: Option<&Code>) {
-        if let Some(statement) = self.statement_of(act.node) {
-            self.r.replace_statement(act, statement, code);
-        }
     }
 
     fn extend_condition(&mut self, act: ActionId, joint: &str, clause: &str) {
@@ -423,38 +400,6 @@ impl<'a> Py<'a> {
         self.r.edit(act, range, text);
     }
 
-    /// The elements of the list, tuple, set or dict the node holds.
-    fn list(&mut self, id: NodeId) -> Option<List> {
-        let value = self.r.single(id)?.captures["VALUE"];
-        if !self.r.source[value].starts_with(['[', '(', '{']) {
-            self.r.conflict(id, Conflict::NotCollection);
-            return None;
-        }
-        let region = value.inside();
-        Some(List { region, elements: self.elements(region) })
-    }
-
-    /// Elements at the start of the list, before the comments opening it,
-    /// as those describe its first elements.
-    fn prepend_elements(&mut self, act: ActionId, added: &[String]) {
-        let Some(list) = self.list(act.node) else {
-            return;
-        };
-        let text = &self.r.source[list.region];
-        if !text.contains('\n') {
-            let rest = if text.trim().is_empty() { "" } else { ", " };
-            let text = format!("{}{rest}", added.join(", "));
-            return self.r.edit(act, Span::empty(list.region.start), text);
-        }
-        let first_line = text[1..]
-            .lines()
-            .map(str::trim_end)
-            .find(|l| !l.trim().is_empty())
-            .map_or(String::new(), |l| l[..l.len() - l.trim_start().len()].to_owned());
-        let lines: String = added.iter().map(|e| format!("\n{first_line}{e},")).collect();
-        self.r.edit(act, Span::empty(list.region.start), lines);
-    }
-
     /// Entries after the pair, their later lines at its indent.
     fn insert_entries_after(&mut self, act: ActionId, entries: &[String]) {
         let Some(found) = self.r.span(act.node) else {
@@ -480,6 +425,40 @@ impl<'a> Backend<'a> for Py<'a> {
         }
     }
 
+    /// The statement a scope's insertions go around: its own, or the
+    /// innermost statement holding it.
+    fn statement_of(&self, id: NodeId) -> Option<Span> {
+        match self.r.graph.nodes[id].kind {
+            Kind::PyCall | Kind::PyAssignment => self.r.enclosing_statement(id),
+            _ => self.r.span(id),
+        }
+    }
+
+    /// A definition's neighbours go before or after it, set apart as PEP 8
+    /// sets definitions apart, rather than beside its statement.
+    fn plan_statement(&mut self, act: ActionId, action: &'a Statement) {
+        match action {
+            Statement::InsertBefore(code) | Statement::InsertAfter(code)
+                if self.is_definition(act.node) =>
+            {
+                let after = matches!(action, Statement::InsertAfter(_));
+                self.insert_beside_definition(act, code, after);
+            }
+            _ => resolver::plan_statement(self, act, action),
+        }
+    }
+
+    /// The elements of the list, tuple, set or dict the node holds.
+    fn list(&mut self, id: NodeId) -> Option<List> {
+        let value = self.r.single(id)?.captures["VALUE"];
+        if !self.r.source[value].starts_with(['[', '(', '{']) {
+            self.r.conflict(id, Conflict::NotCollection);
+            return None;
+        }
+        let region = value.inside();
+        Some(List { region, elements: self.elements(region) })
+    }
+
     fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
         let id = act.node;
         match action {
@@ -491,11 +470,7 @@ impl<'a> Backend<'a> for Py<'a> {
                     self.insert_in_block(act, code, false);
                 }
             }
-            Action::InsertBefore(code) => self.insert_around(act, code, false),
-            Action::InsertAfter(code) => self.insert_around(act, code, true),
             Action::AddDecorator(decorator) => self.add_decorator(act, decorator),
-            Action::ReplaceStatement(code) => self.replace_statement(act, Some(code)),
-            Action::Remove => self.replace_statement(act, None),
             Action::AddOr(clause) => self.extend_condition(act, "or", clause),
             Action::AddAnd(clause) => self.extend_condition(act, "and", clause),
             Action::AddArgument(argument) => self.add_argument(act, argument),
@@ -507,22 +482,6 @@ impl<'a> Backend<'a> for Py<'a> {
             Action::SetValue(value) => {
                 if let Some(found) = self.r.single(id) {
                     self.r.edit(act, found.captures["VALUE"], value.clone());
-                }
-            }
-            Action::PrependElements(added) => self.prepend_elements(act, added),
-            Action::AppendElements(added) => {
-                if let Some(list) = self.list(id) {
-                    self.r.append_elements(act, &list, added);
-                }
-            }
-            Action::RemoveElements(names) => {
-                if let Some(list) = self.list(id) {
-                    self.r.remove_elements(act, &list, names);
-                }
-            }
-            Action::ReplaceElements(replaced) => {
-                if let Some(list) = self.list(id) {
-                    self.r.replace_elements(act, &list, replaced);
                 }
             }
             Action::InsertElementsAfter(entries) => self.insert_entries_after(act, entries),
