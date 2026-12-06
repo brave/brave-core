@@ -17,7 +17,7 @@ source_set("workspaces") {
     "workspaces_bubble_view.h",
   ]
 
-  # The create dialog is made only through the controller, so it stays
+  # The workspace dialog is made only through the controller, so it stays
   # private. The controller and the button text are used by the tab strip
   # region views; the bubble and row views are referenced by browser tests.
   public = [
