@@ -16,7 +16,7 @@ use crate::lines::{line_indent, line_start};
 use crate::decl::{Action, Code, Kind};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
-use crate::resolver::{aux_rule_id, rule_id, List, Resolver};
+use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
 
 const LANGUAGE: Language = Language::TypeScript;
@@ -468,78 +468,89 @@ impl<'a> Ts<'a> {
         let (range, text) = append_to_list(self.r.source, last, entries);
         self.r.edit(act, range, text);
     }
+}
 
-    fn plan(&mut self, id: NodeId) {
-        let node = &self.r.graph.nodes[id];
-        if node.kind == Kind::TsImports {
-            return self.plan_imports(id);
+impl<'a> Backend<'a> for Ts<'a> {
+    fn resolver(&mut self) -> &mut Resolver<'a> {
+        &mut self.r
+    }
+
+    fn bind(&mut self, id: NodeId) {
+        match self.r.graph.nodes[id].kind {
+            Kind::TsImports => self.r.bind_file(id),
+            _ => self.r.bind(id, |_| true),
         }
-        for (index, action) in node.actions.iter().enumerate() {
-            let act = ActionId::new(id, index);
-            match action {
-                _ if action.is_shared() => {}
-                Action::AddMembers { members, after } => {
-                    self.add_members(act, members, after.as_deref())
-                }
-                Action::Prepend(code) => self.insert_in_body(act, code, true),
-                Action::Append(blocks) => {
-                    for code in blocks {
-                        self.insert_in_body(act, code, false);
-                    }
-                }
-                Action::InsertBefore(code) => self.insert_around(act, code, false),
-                Action::InsertAfter(code) => self.insert_around(act, code, true),
-                Action::ReplaceStatement(code) => self.replace_statement(act, Some(code)),
-                Action::Remove => self.replace_statement(act, None),
-                Action::AddArgument(argument) => self.add_argument(act, argument),
-                Action::ReplaceCallee(callee) => {
-                    if let Some(found) = self.r.single(id) {
-                        self.r.edit(act, found.captures["CALLEE"], callee.clone());
-                    }
-                }
-                Action::AppendElements(added) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.append_elements(act, &list, added);
-                    }
-                }
-                Action::RemoveElements(names) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.remove_elements(act, &list, names);
-                    }
-                }
-                Action::ReplaceElements(replaced) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.replace_elements(act, &list, replaced);
-                    }
-                }
-                Action::AddEntries { entries, .. } => self.add_entries(act, entries),
-                Action::SetValue(value) => {
-                    if let Some(found) = self.r.single(id) {
-                        self.r.edit(act, found.captures["VALUE"], value.clone());
-                    }
-                }
-                Action::InsertElementsAfter(entries) => {
-                    if let Some(found) = self.r.span(id) {
-                        let (range, text) = append_to_list(self.r.source, found, entries);
-                        self.r.edit_beside(act, range, text);
-                    }
-                }
-                // Resolved by `text`, once the scopes are bound.
-                Action::Regex { .. } => {}
-                _ => unreachable!("declare only builds valid TypeScript actions"),
+    }
+
+    fn plan_node(&mut self, id: NodeId) -> Result<()> {
+        match self.r.graph.nodes[id].kind {
+            Kind::TsImports => {
+                self.plan_imports(id);
+                Ok(())
             }
+            _ => resolver::plan_actions(self, id),
         }
+    }
+
+    fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
+        let id = act.node;
+        match action {
+            Action::AddMembers { members, after } => {
+                self.add_members(act, members, after.as_deref())
+            }
+            Action::Prepend(code) => self.insert_in_body(act, code, true),
+            Action::Append(blocks) => {
+                for code in blocks {
+                    self.insert_in_body(act, code, false);
+                }
+            }
+            Action::InsertBefore(code) => self.insert_around(act, code, false),
+            Action::InsertAfter(code) => self.insert_around(act, code, true),
+            Action::ReplaceStatement(code) => self.replace_statement(act, Some(code)),
+            Action::Remove => self.replace_statement(act, None),
+            Action::AddArgument(argument) => self.add_argument(act, argument),
+            Action::ReplaceCallee(callee) => {
+                if let Some(found) = self.r.single(id) {
+                    self.r.edit(act, found.captures["CALLEE"], callee.clone());
+                }
+            }
+            Action::AppendElements(added) => {
+                if let Some(list) = self.list(id) {
+                    self.r.append_elements(act, &list, added);
+                }
+            }
+            Action::RemoveElements(names) => {
+                if let Some(list) = self.list(id) {
+                    self.r.remove_elements(act, &list, names);
+                }
+            }
+            Action::ReplaceElements(replaced) => {
+                if let Some(list) = self.list(id) {
+                    self.r.replace_elements(act, &list, replaced);
+                }
+            }
+            Action::AddEntries { entries, .. } => self.add_entries(act, entries),
+            Action::SetValue(value) => {
+                if let Some(found) = self.r.single(id) {
+                    self.r.edit(act, found.captures["VALUE"], value.clone());
+                }
+            }
+            Action::InsertElementsAfter(entries) => {
+                if let Some(found) = self.r.span(id) {
+                    let (range, text) = append_to_list(self.r.source, found, entries);
+                    self.r.edit_beside(act, range, text);
+                }
+            }
+            _ => unreachable!("declare only builds valid TypeScript actions"),
+        }
+        Ok(())
     }
 }
 
 /// Records, on a resolution of `file`, what each TypeScript node matched in
 /// `source` and the edits its actions make.
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
-    let nodes: Vec<NodeId> = graph
-        .file_nodes(file)
-        .into_iter()
-        .filter(|&id| !graph.nodes[id].kind.is_shared())
-        .collect();
+    let nodes = resolver::nodes(graph, file);
     let mut rules = vec![first_statement_rule(), imports_rule()];
     for &id in &nodes {
         let node = &graph.nodes[id];
@@ -553,15 +564,5 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         rules.push(scope_rule(graph, id));
     }
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
-    let mut ts = Ts { r: Resolver::new(graph, source, &found) };
-    for &id in &nodes {
-        match graph.nodes[id].kind {
-            Kind::TsImports => ts.r.bind_file(id),
-            _ => ts.r.bind(id, |_| true),
-        }
-    }
-    for &id in &nodes {
-        ts.plan(id);
-    }
-    Ok(ts.r.resolution)
+    resolver::run(&mut Ts { r: Resolver::new(graph, source, &found) }, &nodes)
 }

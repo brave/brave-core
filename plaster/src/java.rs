@@ -19,7 +19,7 @@ use crate::decl::{Action, Code, Kind};
 use crate::lines::{line_indent, line_start};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
-use crate::resolver::{aux_rule_id, rule_id, List, Resolver};
+use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
 
 const LANGUAGE: Language = Language::Java;
@@ -471,7 +471,8 @@ impl<'a> Java<'a> {
     /// Binds the node to its rule's matches that its qualifier, if it has
     /// one, tells apart: an overload by its parameters' types, an anonymous
     /// class by its arguments.
-    fn bind(&mut self, id: NodeId) {
+    /// Binds the node to its rule's matches of its qualifier, if any.
+    fn bind_qualified(&mut self, id: NodeId) {
         let node = &self.r.graph.nodes[id];
         let source = self.r.source;
         let params = self.r.matches(&aux_rule_id(self.r.graph, id, "params"));
@@ -1149,84 +1150,92 @@ impl<'a> Java<'a> {
         let region = found.captures.get("ARGS").unwrap_or(&found.captures["VALUE"]).inside();
         Some(List { region, elements: list_elements(self.r.source, region) })
     }
+}
 
-    fn plan(&mut self, id: NodeId) -> Result<()> {
+impl<'a> Backend<'a> for Java<'a> {
+    fn resolver(&mut self) -> &mut Resolver<'a> {
+        &mut self.r
+    }
+
+    fn bind(&mut self, id: NodeId) {
+        match self.r.graph.nodes[id].kind {
+            Kind::JavaImports => self.r.bind_file(id),
+            _ => self.bind_qualified(id),
+        }
+    }
+
+    fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
+        let id = act.node;
         let node = &self.r.graph.nodes[id];
-        for (index, action) in node.actions.iter().enumerate() {
-            let act = ActionId::new(id, index);
-            match action {
-                _ if action.is_shared() => {}
-                Action::SetVisibility(visibility) => self.set_visibility(act, visibility),
-                Action::AddModifiers(modifiers) => self.add_modifiers(act, modifiers),
-                Action::DropModifiers(modifiers) => self.drop_modifiers(act, modifiers),
-                Action::SetExtends(base) => self.set_extends(act, base),
-                Action::AddImplements(interfaces) => self.add_implements(act, interfaces),
-                Action::Prepend(code) if node.kind == Kind::JavaCase => {
-                    self.prepend_case(act, code)
-                }
-                Action::Prepend(code) => self.insert_in_body(act, code, true),
-                Action::InsertBefore(code) => self.r.insert_around(act, self.statement_of(id), code, false),
-                Action::InsertAfter(code) => self.r.insert_around(act, self.statement_of(id), code, true),
-                Action::ReplaceStatement(code) => {
-                    if let Some(statement) = self.statement_of(id) {
-                        self.r.replace_statement(act, statement, Some(code));
-                    }
-                }
-                Action::Remove if node.kind == Kind::JavaAnnotation => {
-                    self.remove_annotation_scope(act)
-                }
-                Action::Remove => {
-                    if let Some(statement) = self.statement_of(id) {
-                        self.r.replace_statement(act, statement, None);
-                    }
-                }
-                Action::AddOr(clause) => self.extend_condition(act, "||", clause),
-                Action::AddAnd(clause) => self.extend_condition(act, "&&", clause),
-                Action::AddArgument(argument) => self.add_argument(act, argument),
-                Action::ReplaceCallee(callee) => self.replace_callee(act, callee),
-                Action::AppendElements(added) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.append_elements(act, &list, added);
-                    }
-                }
-                Action::RemoveElements(names) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.remove_elements(act, &list, names);
-                    }
-                }
-                Action::ReplaceElements(replaced) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.replace_elements(act, &list, replaced);
-                    }
-                }
-                Action::AddCases(blocks) => {
-                    self.add_cases(act, blocks)?;
-                }
-                Action::AddLabels(labels) => self.add_labels(act, labels),
-                Action::RenameToImpl { name, wrapper, visibility } => {
-                    self.rename_to_impl(act, name, wrapper, visibility.as_deref())
-                }
-                Action::Append(blocks) => {
-                    for code in blocks {
-                        self.insert_in_body(act, code, false);
-                    }
-                }
-                Action::SetValue(value) => self.set_value(act, value),
-                Action::AddImports(names) => self.add_imports(act, names),
-                Action::AddAnnotation(annotation) => self.add_annotation(act, annotation),
-                Action::RemoveAnnotation(name) => self.remove_annotation(act, name),
-                Action::ReplaceConstruction { with, .. } => {
-                    self.replace_construction(act, with)
-                }
-                Action::AddEntries { entries, .. } if node.kind == Kind::JavaEnum => {
-                    self.add_enum_constants(act, entries)
-                }
-                Action::AddEntries { entries, .. } => self.add_intdef_entries(act, entries),
-                Action::RemoveImports(names) => self.remove_imports(act, names),
-                // Resolved by `text`, once the scopes are bound.
-                Action::Regex { .. } => {}
-                _ => unreachable!("declare only builds valid Java actions"),
+        match action {
+            Action::SetVisibility(visibility) => self.set_visibility(act, visibility),
+            Action::AddModifiers(modifiers) => self.add_modifiers(act, modifiers),
+            Action::DropModifiers(modifiers) => self.drop_modifiers(act, modifiers),
+            Action::SetExtends(base) => self.set_extends(act, base),
+            Action::AddImplements(interfaces) => self.add_implements(act, interfaces),
+            Action::Prepend(code) if node.kind == Kind::JavaCase => {
+                self.prepend_case(act, code)
             }
+            Action::Prepend(code) => self.insert_in_body(act, code, true),
+            Action::InsertBefore(code) => self.r.insert_around(act, self.statement_of(id), code, false),
+            Action::InsertAfter(code) => self.r.insert_around(act, self.statement_of(id), code, true),
+            Action::ReplaceStatement(code) => {
+                if let Some(statement) = self.statement_of(id) {
+                    self.r.replace_statement(act, statement, Some(code));
+                }
+            }
+            Action::Remove if node.kind == Kind::JavaAnnotation => {
+                self.remove_annotation_scope(act)
+            }
+            Action::Remove => {
+                if let Some(statement) = self.statement_of(id) {
+                    self.r.replace_statement(act, statement, None);
+                }
+            }
+            Action::AddOr(clause) => self.extend_condition(act, "||", clause),
+            Action::AddAnd(clause) => self.extend_condition(act, "&&", clause),
+            Action::AddArgument(argument) => self.add_argument(act, argument),
+            Action::ReplaceCallee(callee) => self.replace_callee(act, callee),
+            Action::AppendElements(added) => {
+                if let Some(list) = self.list(id) {
+                    self.r.append_elements(act, &list, added);
+                }
+            }
+            Action::RemoveElements(names) => {
+                if let Some(list) = self.list(id) {
+                    self.r.remove_elements(act, &list, names);
+                }
+            }
+            Action::ReplaceElements(replaced) => {
+                if let Some(list) = self.list(id) {
+                    self.r.replace_elements(act, &list, replaced);
+                }
+            }
+            Action::AddCases(blocks) => {
+                self.add_cases(act, blocks)?;
+            }
+            Action::AddLabels(labels) => self.add_labels(act, labels),
+            Action::RenameToImpl { name, wrapper, visibility } => {
+                self.rename_to_impl(act, name, wrapper, visibility.as_deref())
+            }
+            Action::Append(blocks) => {
+                for code in blocks {
+                    self.insert_in_body(act, code, false);
+                }
+            }
+            Action::SetValue(value) => self.set_value(act, value),
+            Action::AddImports(names) => self.add_imports(act, names),
+            Action::AddAnnotation(annotation) => self.add_annotation(act, annotation),
+            Action::RemoveAnnotation(name) => self.remove_annotation(act, name),
+            Action::ReplaceConstruction { with, .. } => {
+                self.replace_construction(act, with)
+            }
+            Action::AddEntries { entries, .. } if node.kind == Kind::JavaEnum => {
+                self.add_enum_constants(act, entries)
+            }
+            Action::AddEntries { entries, .. } => self.add_intdef_entries(act, entries),
+            Action::RemoveImports(names) => self.remove_imports(act, names),
+            _ => unreachable!("declare only builds valid Java actions"),
         }
         Ok(())
     }
@@ -1235,11 +1244,7 @@ impl<'a> Java<'a> {
 /// Records, on a resolution of `file`, what each Java node matched in `source`
 /// and the edits its actions make.
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
-    let nodes: Vec<NodeId> = graph
-        .file_nodes(file)
-        .into_iter()
-        .filter(|&id| !graph.nodes[id].kind.is_shared())
-        .collect();
+    let nodes = resolver::nodes(graph, file);
     let mut rules = vec![
         Rule::new(IMPORTS, json!({"kind": "import_declaration", "inside": {"kind": "program"}})),
         Rule::new(PACKAGE, json!({"kind": "package_declaration"})),
@@ -1270,15 +1275,5 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         }
     }
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
-    let mut java = Java { ast_grep, r: Resolver::new(graph, source, &found) };
-    for &id in &nodes {
-        match graph.nodes[id].kind {
-            Kind::JavaImports => java.r.bind_file(id),
-            _ => java.bind(id),
-        }
-    }
-    for &id in &nodes {
-        java.plan(id)?;
-    }
-    Ok(java.r.resolution)
+    resolver::run(&mut Java { ast_grep, r: Resolver::new(graph, source, &found) }, &nodes)
 }

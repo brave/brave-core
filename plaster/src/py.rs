@@ -16,7 +16,7 @@ use crate::lines::{indent_lines, line_indent, line_start};
 use crate::decl::{Action, Code, Kind};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
-use crate::resolver::{aux_rule_id, rule_id, List, Resolver};
+use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
 
 const LANGUAGE: Language = Language::Python;
@@ -466,72 +466,76 @@ impl<'a> Py<'a> {
         let (range, text) = append_to_list(self.r.source, found, &entries);
         self.r.edit_beside(act, range, text);
     }
+}
 
-    fn plan(&mut self, id: NodeId) {
-        let node = &self.r.graph.nodes[id];
-        for (index, action) in node.actions.iter().enumerate() {
-            let act = ActionId::new(id, index);
-            match action {
-                _ if action.is_shared() => {}
-                Action::InlineOverride(file) => self.inline_override(act, file.as_deref()),
-                Action::AddImports(statements) => self.add_imports(act, statements),
-                Action::Prepend(code) => self.insert_in_block(act, code, true),
-                Action::Append(blocks) => {
-                    for code in blocks {
-                        self.insert_in_block(act, code, false);
-                    }
-                }
-                Action::InsertBefore(code) => self.insert_around(act, code, false),
-                Action::InsertAfter(code) => self.insert_around(act, code, true),
-                Action::AddDecorator(decorator) => self.add_decorator(act, decorator),
-                Action::ReplaceStatement(code) => self.replace_statement(act, Some(code)),
-                Action::Remove => self.replace_statement(act, None),
-                Action::AddOr(clause) => self.extend_condition(act, "or", clause),
-                Action::AddAnd(clause) => self.extend_condition(act, "and", clause),
-                Action::AddArgument(argument) => self.add_argument(act, argument),
-                Action::ReplaceCallee(callee) => {
-                    if let Some(found) = self.r.single(id) {
-                        self.r.edit(act, found.captures["CALLEE"], callee.clone());
-                    }
-                }
-                Action::SetValue(value) => {
-                    if let Some(found) = self.r.single(id) {
-                        self.r.edit(act, found.captures["VALUE"], value.clone());
-                    }
-                }
-                Action::PrependElements(added) => self.prepend_elements(act, added),
-                Action::AppendElements(added) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.append_elements(act, &list, added);
-                    }
-                }
-                Action::RemoveElements(names) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.remove_elements(act, &list, names);
-                    }
-                }
-                Action::ReplaceElements(replaced) => {
-                    if let Some(list) = self.list(id) {
-                        self.r.replace_elements(act, &list, replaced);
-                    }
-                }
-                Action::InsertElementsAfter(entries) => self.insert_entries_after(act, entries),
-                // Resolved by `text`, once the scopes are bound.
-                Action::Regex { .. } => {}
-                _ => unreachable!("declare only builds valid Python actions"),
-            }
+impl<'a> Backend<'a> for Py<'a> {
+    fn resolver(&mut self) -> &mut Resolver<'a> {
+        &mut self.r
+    }
+
+    fn bind(&mut self, id: NodeId) {
+        match self.r.graph.nodes[id].kind {
+            Kind::PyOverride | Kind::PyImports => self.r.bind_file(id),
+            _ => self.r.bind(id, |_| true),
         }
+    }
+
+    fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
+        let id = act.node;
+        match action {
+            Action::InlineOverride(file) => self.inline_override(act, file.as_deref()),
+            Action::AddImports(statements) => self.add_imports(act, statements),
+            Action::Prepend(code) => self.insert_in_block(act, code, true),
+            Action::Append(blocks) => {
+                for code in blocks {
+                    self.insert_in_block(act, code, false);
+                }
+            }
+            Action::InsertBefore(code) => self.insert_around(act, code, false),
+            Action::InsertAfter(code) => self.insert_around(act, code, true),
+            Action::AddDecorator(decorator) => self.add_decorator(act, decorator),
+            Action::ReplaceStatement(code) => self.replace_statement(act, Some(code)),
+            Action::Remove => self.replace_statement(act, None),
+            Action::AddOr(clause) => self.extend_condition(act, "or", clause),
+            Action::AddAnd(clause) => self.extend_condition(act, "and", clause),
+            Action::AddArgument(argument) => self.add_argument(act, argument),
+            Action::ReplaceCallee(callee) => {
+                if let Some(found) = self.r.single(id) {
+                    self.r.edit(act, found.captures["CALLEE"], callee.clone());
+                }
+            }
+            Action::SetValue(value) => {
+                if let Some(found) = self.r.single(id) {
+                    self.r.edit(act, found.captures["VALUE"], value.clone());
+                }
+            }
+            Action::PrependElements(added) => self.prepend_elements(act, added),
+            Action::AppendElements(added) => {
+                if let Some(list) = self.list(id) {
+                    self.r.append_elements(act, &list, added);
+                }
+            }
+            Action::RemoveElements(names) => {
+                if let Some(list) = self.list(id) {
+                    self.r.remove_elements(act, &list, names);
+                }
+            }
+            Action::ReplaceElements(replaced) => {
+                if let Some(list) = self.list(id) {
+                    self.r.replace_elements(act, &list, replaced);
+                }
+            }
+            Action::InsertElementsAfter(entries) => self.insert_entries_after(act, entries),
+            _ => unreachable!("declare only builds valid Python actions"),
+        }
+        Ok(())
     }
 }
 
 /// Records, on a resolution of `file`, what each Python node matched in
 /// `source` and the edits its actions make.
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
-    let nodes: Vec<NodeId> = graph
-        .file_nodes(file)
-        .into_iter()
-        .filter(|&id| !graph.nodes[id].kind.is_shared())
-        .collect();
+    let nodes = resolver::nodes(graph, file);
     let mut rules = vec![
         Rule::new(MAIN_GUARD, main_guard()),
         Rule::new(
@@ -557,15 +561,5 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         }
     }
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
-    let mut py = Py { r: Resolver::new(graph, source, &found) };
-    for &id in &nodes {
-        match graph.nodes[id].kind {
-            Kind::PyOverride | Kind::PyImports => py.r.bind_file(id),
-            _ => py.r.bind(id, |_| true),
-        }
-    }
-    for &id in &nodes {
-        py.plan(id);
-    }
-    Ok(py.r.resolution)
+    resolver::run(&mut Py { r: Resolver::new(graph, source, &found) }, &nodes)
 }

@@ -9,6 +9,8 @@
 //! language, on statements and lists, are planned here once, from what the
 //! language finds of them.
 
+use anyhow::Result;
+
 use crate::ast_grep::{Match, Matches};
 use crate::code::{append_to_list, beside, collapse, element_removal, removal, replacement};
 use crate::conflict::Conflict;
@@ -39,6 +41,55 @@ pub fn rule_id(graph: &Graph, id: NodeId) -> String {
 /// The id of a rule finding something of a node's, such as its statement.
 pub fn aux_rule_id(graph: &Graph, id: NodeId, aux: &str) -> String {
     format!("{}__{aux}", rule_id(graph, id))
+}
+
+/// A language's side of resolving a file: binding its scopes and planning
+/// their actions. `Resolver` holds what every language shares.
+pub trait Backend<'a> {
+    /// The resolution being built.
+    fn resolver(&mut self) -> &mut Resolver<'a>;
+
+    /// Binds the node: by default, to the matches of its rule.
+    fn bind(&mut self, id: NodeId) {
+        self.resolver().bind(id, |_| true);
+    }
+
+    /// Plans the node's actions: by default, each in turn.
+    fn plan_node(&mut self, id: NodeId) -> Result<()> {
+        plan_actions(self, id)
+    }
+
+    /// Plans one of the language's actions.
+    fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()>;
+}
+
+/// The nodes of `file` its language's backend resolves: all but those of
+/// the shared vocabulary.
+pub fn nodes(graph: &Graph, file: &str) -> Vec<NodeId> {
+    graph.file_nodes(file).into_iter().filter(|&id| !graph.nodes[id].kind.is_shared()).collect()
+}
+
+/// Binds every one of `nodes`, parents first, then plans their actions.
+pub fn run<'a>(backend: &mut impl Backend<'a>, nodes: &[NodeId]) -> Result<Resolution> {
+    for &id in nodes {
+        backend.bind(id);
+    }
+    for &id in nodes {
+        backend.plan_node(id)?;
+    }
+    Ok(std::mem::take(&mut backend.resolver().resolution))
+}
+
+/// Plans each of the node's actions the language plans: shared actions are
+/// `shared`'s, and regexes `text`'s, once every scope is bound.
+pub fn plan_actions<'a>(backend: &mut (impl Backend<'a> + ?Sized), id: NodeId) -> Result<()> {
+    let graph = backend.resolver().graph;
+    for (index, action) in graph.nodes[id].actions.iter().enumerate() {
+        if !action.is_shared() && !matches!(action, Action::Regex { .. }) {
+            backend.plan(ActionId::new(id, index), action)?;
+        }
+    }
+    Ok(())
 }
 
 /// A list a scope holds: the span within its brackets, and its elements.
