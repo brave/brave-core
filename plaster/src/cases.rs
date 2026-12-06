@@ -11,6 +11,7 @@ use serde_json::json;
 
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::collapse;
+use crate::language::Language;
 
 /// The cases a block holds, in order.
 pub struct Cases {
@@ -60,11 +61,11 @@ pub fn statements_after_labels(text: &str) -> String {
 /// it from being cases alone.
 pub fn parse(
     ast_grep: &AstGrep,
-    language: &str,
+    language: Language,
     block: &str,
 ) -> Result<std::result::Result<Cases, String>> {
     let (open, close, groups) = match language {
-        "java" => (
+        Language::Java => (
             "class A {\nvoid f() {\nswitch (x) {\n",
             "\n}\n}\n}\n",
             json!({

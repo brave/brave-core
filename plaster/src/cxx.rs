@@ -18,6 +18,7 @@ use crate::code::{
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::language::Language;
 use crate::preprocessor;
 
 /// Leading `[[attributes]]`, which `virtual` goes after.
@@ -143,7 +144,7 @@ fn collapse(text: &str) -> String {
 
 /// Every code token spelling `name`: types, namespaces, identifiers, and
 /// member initialisers naming a base.
-pub fn name_tokens(name: &str) -> Value {
+fn name_tokens(name: &str) -> Value {
     json!({
         "regex": exact(name),
         "any": [
@@ -639,7 +640,6 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
 
 struct Resolver<'a> {
     ast_grep: &'a AstGrep,
-    language: &'a str,
     graph: &'a Graph,
     source: &'a str,
     matches: &'a Matches,
@@ -919,7 +919,7 @@ impl Resolver<'_> {
                 (Kind::Includes, Action::AddIncludes(headers)) => {
                     match crate::include::add(
                         self.ast_grep,
-                        self.language,
+                        Language::Cxx,
                         self.source,
                         headers,
                         self.current,
@@ -1009,7 +1009,7 @@ impl Resolver<'_> {
                     );
                 }
                 (Kind::Includes, Action::AfterIncludes(code)) => {
-                    match crate::include::after(self.ast_grep, self.language, self.source, code) {
+                    match crate::include::after(self.ast_grep, Language::Cxx, self.source, code) {
                         Ok(Some((at, text))) => self.edit(at..at, text, None, &node.origin),
                         Ok(None) => self.resolution.conflicts.push((
                             id,
@@ -1553,7 +1553,7 @@ impl Resolver<'_> {
         let existing: Vec<String> = groups.iter().map(label).collect();
         let mut text = String::new();
         for block in blocks {
-            let cases = match crate::cases::parse(self.ast_grep, self.language, block)? {
+            let cases = match crate::cases::parse(self.ast_grep, Language::Cxx, block)? {
                 Ok(cases) => cases,
                 Err(problem) => {
                     self.resolution.conflicts.push((id, problem));
@@ -1778,7 +1778,6 @@ fn text_scope(node: &crate::graph::Node, source: &str) -> Option<Vec<std::ops::R
 /// and the edits its actions make.
 pub fn resolve(
     ast_grep: &AstGrep,
-    language: &str,
     graph: &Graph,
     file: &str,
     source: &str,
@@ -1786,7 +1785,6 @@ pub fn resolve(
 ) -> Result<Resolution> {
     let mut resolver = Resolver {
         ast_grep,
-        language,
         graph,
         source,
         matches,

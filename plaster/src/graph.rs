@@ -17,7 +17,8 @@ use std::ops::Range;
 
 use anyhow::{bail, Result};
 
-use crate::decl::{language_of, Action, Decl, Expect, Kind};
+use crate::decl::{Action, Decl, Expect, Kind};
+use crate::language::Language;
 
 /// A node, by its index in `Graph::nodes`.
 pub type NodeId = usize;
@@ -371,7 +372,7 @@ impl Graph {
             return;
         }
         if let Some(language) = decl.kind.language()
-            && language_of(file) != Some(language)
+            && Language::of(file) != Some(language)
         {
             errors.push(format!(
                 "{}: {} cannot be declared for {file}",

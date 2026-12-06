@@ -16,8 +16,9 @@ use crate::ast_grep::{AstGrep, Rule};
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::language::Language;
 
-const LANGUAGE: &str = "javascript";
+const LANGUAGE: Language = Language::Json5;
 
 /// The field upstream may already set, with its indentation.
 static STATUS: LazyLock<Regex> = LazyLock::new(|| {

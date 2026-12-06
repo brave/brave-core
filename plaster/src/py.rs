@@ -18,8 +18,9 @@ use crate::code::{
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::language::Language;
 
-const LANGUAGE: &str = "python";
+const LANGUAGE: Language = Language::Python;
 const MAIN_GUARD: &str = "main_guard";
 const IMPORTS: &str = "imports";
 const TOP_STATEMENTS: &str = "top_statements";

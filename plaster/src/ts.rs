@@ -18,8 +18,9 @@ use crate::code::{
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::language::Language;
 
-const LANGUAGE: &str = "typescript";
+const LANGUAGE: Language = Language::TypeScript;
 const FIRST_STATEMENT: &str = "first_statement";
 const IMPORTS: &str = "imports";
 const INDENT: &str = "  ";

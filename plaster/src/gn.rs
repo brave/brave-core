@@ -23,9 +23,10 @@ use crate::decl::{Action, GnValue, Kind};
 use crate::edit::line_indent;
 use crate::gn_list;
 use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::language::Language;
 use crate::sequence::Sequence;
 
-const LANGUAGE: &str = "gn";
+const LANGUAGE: Language = Language::Gn;
 static IMPORT: std::sync::LazyLock<Regex> =
     std::sync::LazyLock::new(|| Regex::new(r"^import\s*\(").expect("valid"));
 

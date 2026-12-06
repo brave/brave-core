@@ -13,6 +13,7 @@
 
 use std::sync::LazyLock;
 
+use crate::language::Language;
 use anyhow::Result;
 use regex::Regex;
 use serde_json::{json, Value};
@@ -289,7 +290,7 @@ fn place(
 /// the last directive's line, a blank line apart, as a paragraph.
 pub fn after(
     ast_grep: &AstGrep,
-    language: &str,
+    language: Language,
     source: &str,
     code: &str,
 ) -> Result<Option<(usize, String)>> {
@@ -315,7 +316,7 @@ pub struct Added {
 /// Adds `headers`, one after another, to `source`.
 pub fn add(
     ast_grep: &AstGrep,
-    language: &str,
+    language: Language,
     source: &str,
     headers: &[String],
     maker: (NodeId, usize),

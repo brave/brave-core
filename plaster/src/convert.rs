@@ -18,6 +18,7 @@ use std::ops::Range;
 use anyhow::{anyhow, bail, Result};
 
 use crate::ast_grep::{AstGrep, Rule};
+use crate::language::Language;
 use serde_yaml::{Mapping, Value};
 
 /// The rewriter keys a YAML plaster uses, and its `.star` conversion.
@@ -1381,8 +1382,11 @@ fn definitions(upstream: &Upstream) -> Result<(Vec<Definition>, Vec<Definition>)
             }),
         ),
     ];
-    let found =
-        upstream.ast_grep.scan("cpp", &rules, &crate::blank::for_parsing(upstream.source))?;
+    let found = upstream.ast_grep.scan(
+        Language::Cxx,
+        &rules,
+        &Language::Cxx.parse_text(upstream.source),
+    )?;
     let text = |r: &Range<usize>| upstream.source[r.clone()].to_owned();
     let declarators: Vec<(String, Range<usize>)> =
         found["declarators"].iter().map(|m| (text(&m.captures["NAME"]), m.range.clone())).collect();
@@ -1477,7 +1481,7 @@ fn java_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
             }),
         ),
     ];
-    let found = upstream.ast_grep.scan("java", &rules, upstream.source)?;
+    let found = upstream.ast_grep.scan(Language::Java, &rules, upstream.source)?;
     let named = |rule: &str| named_matches(upstream.source, &found[rule]);
     Ok(nested_definitions("java.type", &named("types"), &[("java.method", named("methods"))]))
 }
@@ -1569,7 +1573,7 @@ fn ts_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
             serde_json::json!({"kind": "function_declaration", "all": [name, top]}),
         ),
     ];
-    let found = upstream.ast_grep.scan("typescript", &rules, upstream.source)?;
+    let found = upstream.ast_grep.scan(Language::TypeScript, &rules, upstream.source)?;
     let named = |rule: &str| named_matches(upstream.source, &found[rule]);
     Ok(nested_definitions(
         "ts.type",
@@ -1606,7 +1610,7 @@ fn py_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
             serde_json::json!({"kind": "function_definition", "all": [name, top]}),
         ),
     ];
-    let found = upstream.ast_grep.scan("python", &rules, upstream.source)?;
+    let found = upstream.ast_grep.scan(Language::Python, &rules, upstream.source)?;
     let named = |rule: &str| named_matches(upstream.source, &found[rule]);
     Ok(nested_definitions(
         "py.type",
@@ -1652,7 +1656,7 @@ fn gn_bodies(upstream: &Upstream) -> Result<Vec<GnBody>> {
         "bodies",
         serde_json::json!({"kind": "block", "inside": {"kind": "primary_expression"}}),
     )];
-    let found = upstream.ast_grep.scan("gn", &rules, upstream.source)?;
+    let found = upstream.ast_grep.scan(Language::Gn, &rules, upstream.source)?;
     let mut bodies: Vec<GnBody> = found["bodies"]
         .iter()
         .filter_map(|m| {
@@ -1710,7 +1714,7 @@ fn gn_rewrite(
             "conditions",
             serde_json::json!({"kind": "if_statement", "has": {"field": "condition", "regex": crate::code::spaced(old)}}),
         )];
-        let found = upstream.ast_grep.scan("gn", &rules, upstream.source)?;
+        let found = upstream.ast_grep.scan(Language::Gn, &rules, upstream.source)?;
         if found["conditions"].len() != count {
             return Ok(None);
         }
@@ -1907,21 +1911,21 @@ fn scope_nested_regexes(file: &mut File, upstream: &Upstream, definitions: &[Nes
 /// Moves each regex matching only within one function, or else one type,
 /// into its scope, where `cxx.function` or `cxx.type` binds it once.
 fn scope_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
-    match crate::decl::language_of(upstream.file) {
-        Some("java") => {
+    match Language::of(upstream.file) {
+        Some(Language::Java) => {
             scope_nested_regexes(file, upstream, &java_definitions(upstream)?);
             return Ok(());
         }
-        Some("typescript") => {
+        Some(Language::TypeScript) => {
             scope_nested_regexes(file, upstream, &ts_definitions(upstream)?);
             return Ok(());
         }
-        Some("python") => {
+        Some(Language::Python) => {
             scope_nested_regexes(file, upstream, &py_definitions(upstream)?);
             return Ok(());
         }
-        Some("gn") => return scope_gn_regexes(file, upstream),
-        Some("cpp") => {}
+        Some(Language::Gn) => return scope_gn_regexes(file, upstream),
+        Some(Language::Cxx) => {}
         _ => return Ok(()),
     }
     let (functions, types) = definitions(upstream)?;

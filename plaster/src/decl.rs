@@ -8,6 +8,8 @@
 
 use allocative::Allocative;
 
+use crate::language::Language;
+
 /// What a scope matches: one per scope the vocabulary declares.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
 pub enum Kind {
@@ -181,30 +183,10 @@ pub enum Kind {
     Regex,
 }
 
-/// The ast-grep language of an upstream file, if plaster has vocabulary for
-/// it. Files without one can only be edited with regexes.
-pub fn language_of(file: &str) -> Option<&'static str> {
-    // Python literals, for gclient and grit.
-    let base = file.rsplit_once('/').map_or(file, |(_, b)| b);
-    if matches!(base, "DEPS" | "resource_ids.spec") {
-        return Some("python");
-    }
-    let extension = file.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
-    match extension {
-        "h" | "cc" | "cpp" | "mm" => Some("cpp"),
-        "gn" | "gni" => Some("gn"),
-        "py" | "pyl" => Some("python"),
-        "ts" => Some("typescript"),
-        "json5" => Some("json5"),
-        "java" => Some("java"),
-        _ => None,
-    }
-}
-
 impl Kind {
-    /// The language of the files the kind can be declared for; a regex can
-    /// be declared for any.
-    pub fn language(self) -> Option<&'static str> {
+    /// The language of the files the kind can be declared for; one every
+    /// language shares can be declared for any file.
+    pub fn language(self) -> Option<Language> {
         match self {
             Kind::Type
             | Kind::Struct
@@ -233,12 +215,12 @@ impl Kind {
             | Kind::Constructor
             | Kind::Destructor
             | Kind::Else
-            | Kind::Loop => Some("cpp"),
+            | Kind::Loop => Some(Language::Cxx),
             Kind::GnTarget
             | Kind::GnTemplate
             | Kind::GnCondition
             | Kind::GnImports
-            | Kind::GnVariable => Some("gn"),
+            | Kind::GnVariable => Some(Language::Gn),
             Kind::PyOverride
             | Kind::PyImports
             | Kind::PyType
@@ -250,7 +232,7 @@ impl Kind {
             | Kind::PyEntry
             | Kind::PyCondition
             | Kind::PyMainGuard
-            | Kind::PyStatement => Some("python"),
+            | Kind::PyStatement => Some(Language::Python),
             Kind::TsImports
             | Kind::TsCall
             | Kind::TsType
@@ -261,8 +243,8 @@ impl Kind {
             | Kind::TsVariable
             | Kind::TsFunction
             | Kind::TsObjectKey
-            | Kind::TsStatement => Some("typescript"),
-            Kind::Json5Entry | Kind::Json5List => Some("json5"),
+            | Kind::TsStatement => Some(Language::TypeScript),
+            Kind::Json5Entry | Kind::Json5List => Some(Language::Json5),
             Kind::JavaImports
             | Kind::JavaType
             | Kind::JavaMethod
@@ -279,7 +261,7 @@ impl Kind {
             | Kind::JavaSwitch
             | Kind::JavaCase
             | Kind::JavaStaticBlock
-            | Kind::JavaAnnotation => Some("java"),
+            | Kind::JavaAnnotation => Some(Language::Java),
             Kind::Token
             | Kind::Anchor
             | Kind::TextFile

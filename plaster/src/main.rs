@@ -39,7 +39,7 @@ fn explain(rewrite: &Path, file: &str) -> Result<()> {
     print!(
         "{}",
         plaster::ast_grep::documents(
-            plaster::language_of(file)
+            plaster::Language::of(file)
                 .ok_or_else(|| anyhow::anyhow!("{file} has no ast-grep vocabulary"))?,
             &rules
         )?

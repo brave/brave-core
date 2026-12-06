@@ -15,9 +15,10 @@ use serde_json::json;
 
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::{append_to_list, line_start};
-use crate::decl::{language_of, Action, Guard, Kind};
+use crate::decl::{Action, Guard, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
+use crate::language::Language;
 
 /// Where the line holding `offset` ends, past its line break.
 fn next_line(source: &str, offset: usize) -> usize {
@@ -33,47 +34,22 @@ fn alone(source: &str, file: &str, range: &Range<usize>) -> bool {
         && (after.is_empty() || commented)
 }
 
-/// The line comment marker of `file`'s language.
+/// The line comment marker of `file`'s language, or `//` for text.
 fn comment_marker(file: &str) -> &'static str {
-    match language_of(file) {
-        Some("python" | "gn") => "#",
-        _ => "//",
-    }
+    Language::of(file).map_or("//", Language::line_comment)
 }
 
 /// How lines of comments open in `file`'s language; none for text.
 fn comment_starts(file: &str) -> &'static [&'static str] {
-    match language_of(file) {
-        Some("python" | "gn") => &["#"],
-        Some(_) => &["//", "/*", "*"],
-        None => &[],
-    }
+    Language::of(file).map_or(&[], Language::comment_starts)
 }
 
 /// The ast-grep rule for every code token spelling `name` in `language`,
-/// strings and comments aside, as `cxx.name` matches C++'s.
-fn token_rule(language: &str, name: &str) -> serde_json::Value {
-    let kinds: &[&str] = match language {
-        // `cxx.name`'s, and members' names as well.
-        "cpp" => {
-            return json!({"any": [
-                crate::cxx::name_tokens(name),
-                {"kind": "field_identifier", "regex": format!("^{}$", regex::escape(name))},
-            ]});
-        }
-        "java" => &["identifier", "type_identifier"],
-        "typescript" => &[
-            "identifier",
-            "property_identifier",
-            "type_identifier",
-            "shorthand_property_identifier",
-            "shorthand_property_identifier_pattern",
-        ],
-        _ => &["identifier"],
-    };
+/// strings and comments aside.
+fn token_rule(language: Language, name: &str) -> serde_json::Value {
     json!({
         "regex": format!("^{}$", regex::escape(name)),
-        "any": kinds.iter().map(|k| json!({"kind": k})).collect::<Vec<_>>(),
+        "any": language.token_kinds().iter().map(|k| json!({"kind": k})).collect::<Vec<_>>(),
     })
 }
 
@@ -204,7 +180,7 @@ impl Planner<'_> {
         let Some(lines) = self.lines(id) else {
             return;
         };
-        if language_of(self.file) == Some("cpp") {
+        if Language::of(self.file) == Some(Language::Cxx) {
             self.edit(id, index, lines.start..lines.start, "#if 0\n".to_owned());
             return self.edit(id, index, lines.end..lines.end, "#endif\n".to_owned());
         }
@@ -227,16 +203,16 @@ impl Planner<'_> {
     }
 
     fn guard(&mut self, id: NodeId, index: usize, guard: &Guard) {
-        let language = language_of(self.file);
+        let language = Language::of(self.file);
         let Some(lines) = self.lines(id) else {
             return;
         };
         match guard {
-            Guard::Preprocessor(condition) if language == Some("cpp") => {
+            Guard::Preprocessor(condition) if language == Some(Language::Cxx) => {
                 self.edit(id, index, lines.start..lines.start, format!("#if {condition}\n"));
                 self.edit(id, index, lines.end..lines.end, format!("#endif  // {condition}\n"));
             }
-            Guard::Gn(condition) if language == Some("gn") => {
+            Guard::Gn(condition) if language == Some(Language::Gn) => {
                 let indent = line_indent(self.source, lines.start).to_owned();
                 let inner = indent_lines(&self.source[lines.clone()], "  ");
                 let text = format!("{indent}if ({condition}) {{\n{inner}\n{indent}}}\n");
@@ -257,14 +233,11 @@ impl Planner<'_> {
         old: &str,
         new: &str,
     ) -> Result<Vec<Range<usize>>> {
-        let found: Vec<Range<usize>> = match language_of(self.file) {
+        let found: Vec<Range<usize>> = match Language::of(self.file) {
             Some(language) => {
-                let text = match language {
-                    "cpp" => crate::blank::for_parsing(self.source),
-                    _ => self.source.to_owned(),
-                };
                 let rules = [Rule::new("tokens", token_rule(language, old))];
-                let found = self.ast_grep.scan(language, &rules, &text)?;
+                let found =
+                    self.ast_grep.scan(language, &rules, &language.parse_text(self.source))?;
                 found.get("tokens").into_iter().flatten().map(|m| m.range.clone()).collect()
             }
             None => regex::Regex::new(&format!(r"\b{}\b", regex::escape(old)))
@@ -294,23 +267,16 @@ impl Planner<'_> {
         let Some(call) = self.single(id) else {
             return Ok(());
         };
-        let Some(language) = language_of(self.file) else {
+        let Some(language) = Language::of(self.file) else {
             return Ok(());
         };
         // The argument list ending the call, each argument as its own node.
-        let kind = match language {
-            "typescript" => "arguments",
-            _ => "argument_list",
-        };
+        let selector = language.argument_list_kind();
         let rules = [Rule::new(
             "lists",
-            json!({"pattern": {"context": "f($$$ARGUMENTS)", "selector": kind}}),
+            json!({"pattern": {"context": "f($$$ARGUMENTS)", "selector": selector}}),
         )];
-        let text = match language {
-            "cpp" => crate::blank::for_parsing(self.source),
-            _ => self.source.to_owned(),
-        };
-        let found = self.ast_grep.scan(language, &rules, &text)?;
+        let found = self.ast_grep.scan(language, &rules, &language.parse_text(self.source))?;
         let Some(list) = found
             .get("lists")
             .into_iter()
@@ -370,23 +336,11 @@ impl Planner<'_> {
         let Some(body) = self.single(id) else {
             return Ok(());
         };
-        let language = language_of(self.file).unwrap_or_default();
-        let nested = match language {
-            "cpp" => vec!["lambda_expression"],
-            "java" => vec!["lambda_expression", "class_body"],
-            "typescript" => vec![
-                "arrow_function",
-                "function_expression",
-                "function_declaration",
-                "generator_function_declaration",
-                "method_definition",
-                "class_body",
-            ],
-            "python" => vec!["function_definition", "lambda"],
-            _ => {
-                self.conflict(id, "has no returns plaster can find");
-                return Ok(());
-            }
+        let Some((language, nested)) =
+            Language::of(self.file).and_then(|l| Some((l, l.nested_function_kinds()?)))
+        else {
+            self.conflict(id, "has no returns plaster can find");
+            return Ok(());
         };
         let rules = [
             Rule::new("returns", json!({"kind": "return_statement"})),
@@ -395,11 +349,7 @@ impl Planner<'_> {
                 json!({"any": nested.iter().map(|k| json!({"kind": k})).collect::<Vec<_>>()}),
             ),
         ];
-        let text = match language {
-            "cpp" => crate::blank::for_parsing(self.source),
-            _ => self.source.to_owned(),
-        };
-        let found = self.ast_grep.scan(language, &rules, &text)?;
+        let found = self.ast_grep.scan(language, &rules, &language.parse_text(self.source))?;
         let within = |r: &Range<usize>| body.start <= r.start && r.end <= body.end;
         let nested: Vec<Range<usize>> = found
             .get("nested")
@@ -428,7 +378,7 @@ impl Planner<'_> {
             // A line before the body of an `if` or `else` without braces
             // would take its place.
             let above = self.source[..start].trim_end();
-            if language != "python" && (above.ends_with(')') || above.ends_with("else")) {
+            if !language.indents_blocks() && (above.ends_with(')') || above.ends_with("else")) {
                 self.conflict(id, "has a `return` an `if` or `else` holds without braces");
                 continue;
             }

@@ -14,6 +14,8 @@ use std::process::{Command, Stdio};
 use anyhow::{ensure, Context, Result};
 use serde::Deserialize;
 
+use crate::language::Language;
+
 /// The ast-grep binary and the project config that registers its custom
 /// languages.
 pub struct AstGrep {
@@ -127,7 +129,7 @@ fn referenced(value: &serde_yaml::Value, found: &mut Vec<String>) {
 
 /// The inline rule documents for `rules`, as `ast-grep scan` reads them.
 /// Each carries only the utils it refers to, directly or through others.
-pub fn documents(language: &str, rules: &[Rule]) -> Result<String> {
+pub fn documents(language: Language, rules: &[Rule]) -> Result<String> {
     let by_id: std::collections::HashMap<&str, &Rule> =
         rules.iter().map(|r| (r.id.as_str(), r)).collect();
     let mut documents = Vec::new();
@@ -149,7 +151,7 @@ pub fn documents(language: &str, rules: &[Rule]) -> Result<String> {
         }
         let mut document = serde_yaml::Mapping::new();
         document.insert("id".into(), rule.id.clone().into());
-        document.insert("language".into(), language.into());
+        document.insert("language".into(), language.grammar().into());
         if !utils.is_empty() {
             document.insert("utils".into(), utils.into());
         }
@@ -161,7 +163,7 @@ pub fn documents(language: &str, rules: &[Rule]) -> Result<String> {
 
 impl AstGrep {
     /// Runs every rule over `source` in one scan.
-    pub fn scan(&self, language: &str, rules: &[Rule], source: &str) -> Result<Matches> {
+    pub fn scan(&self, language: Language, rules: &[Rule], source: &str) -> Result<Matches> {
         if rules.is_empty() {
             return Ok(Matches::new());
         }

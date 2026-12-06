@@ -15,7 +15,7 @@
 
 #![warn(missing_docs)]
 
-pub use decl::language_of;
+pub use language::Language;
 
 pub mod ast_grep;
 pub mod blank;
@@ -33,6 +33,7 @@ pub mod help;
 pub mod include;
 pub mod java;
 pub mod json5;
+pub mod language;
 pub mod patch;
 pub mod preprocessor;
 pub mod py;
@@ -174,18 +175,17 @@ pub fn apply(
     file: &str,
     source: &str,
 ) -> Result<String> {
-    let language = language_of(file);
-    let mut resolution = match language {
-        Some("gn") => gn::resolve(ast_grep, graph, file, source)?,
-        Some("python") => py::resolve(ast_grep, graph, file, source)?,
-        Some("typescript") => ts::resolve(ast_grep, graph, file, source)?,
-        Some("json5") => json5::resolve(ast_grep, graph, file, source)?,
-        Some("java") => java::resolve(ast_grep, graph, file, source)?,
-        Some("cpp") => {
-            let language = "cpp";
+    let mut resolution = match Language::of(file) {
+        Some(Language::Gn) => gn::resolve(ast_grep, graph, file, source)?,
+        Some(Language::Python) => py::resolve(ast_grep, graph, file, source)?,
+        Some(Language::TypeScript) => ts::resolve(ast_grep, graph, file, source)?,
+        Some(Language::Json5) => json5::resolve(ast_grep, graph, file, source)?,
+        Some(Language::Java) => java::resolve(ast_grep, graph, file, source)?,
+        Some(Language::Cxx) => {
             let rules = cxx::rules(graph, file);
-            let matches = ast_grep.scan(language, &rules, &blank::for_parsing(source))?;
-            cxx::resolve(ast_grep, language, graph, file, source, &matches)?
+            let matches =
+                ast_grep.scan(Language::Cxx, &rules, &Language::Cxx.parse_text(source))?;
+            cxx::resolve(ast_grep, graph, file, source, &matches)?
         }
         // `Graph::build` allows only regexes in other files.
         _ => graph::Resolution::default(),
