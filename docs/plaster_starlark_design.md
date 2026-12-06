@@ -606,11 +606,16 @@ And the costs to avoid:
                                       ▼
   ┌──────────────── Rust ─────────────────────────────────────┐
   │ declare     dialect, globals, schemas, loader, freezing,  │
-  │             phase-1 lints                                 │
+  │             phase-1 lints; a module per namespace         │
   │ graph       node keys, symbol graph, finalise, every      │
   │             invariant as a check                          │
-  │ cxx, java…  per-language scopes: matchers, bindings,      │
-  │             edits                                         │
+  │ resolver    scopes bound to their matches, edits, and     │
+  │             the statement and list actions                │
+  │ lang/…      per-language backends: rules, bindings and    │
+  │             their own actions                             │
+  │ text        text scopes and regexes                       │
+  │ shared      the shared actions, once scopes are bound     │
+  │ edit        moves placed, checked edits applied           │
   │ ast_grep    the vendored ast-grep binary; scoped regexes  │
   └───────────────────────────────────────────────────────────┘
                  ▲ traits: Repository, Diagnostics
@@ -624,9 +629,10 @@ And the costs to avoid:
 Notes:
 
 - **Dependencies run one way.** Declarations depend on nothing; the graph
-  on declarations; each language's vocabulary on the graph; nothing on the
-  vocabulary but the pipeline. No shared ownership: each phase owns its
-  output and hands it on.
+  on declarations; the resolver on the graph; each language's backend on
+  the resolver; nothing on a backend but the pipeline. No shared ownership:
+  each phase owns its output and hands it on, as a type of its own, so a
+  later phase cannot be given an earlier one's output.
 - **The vendored ast-grep binary,** not the crates: it already carries the
   custom GN grammar, is what the tree ships for every platform, and runs a
   file's matchers in one scan, replacing the subprocess per substitution

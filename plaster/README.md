@@ -165,16 +165,35 @@ lookaround and backreferences. They are compiled when the plaster file is
 evaluated. Files without vocabulary, such as `.java`, can already be edited with
 regexes.
 
-## Modules
+## Architecture
 
-A plaster file evaluates to declarations (`declare`), which form the graph
-(`graph`). Resolving a file binds the graph's scopes against upstream and
-records the edits their actions make: the file's language backend (`lang`)
-binds its scopes and plans its own actions through `resolver`, `text` binds
-text scopes and regexes, and `shared` plans the actions every language shares.
-The graph checks what was recorded, and `edit` applies it. Every module uses
-the leaf modules `span`, `lines`, `language` and `conflict`, which the table
-leaves out.
+Applying plasters is a pipeline of stages, each producing a type of its own
+that only the next stage takes:
+
+1. `declare::evaluate` evaluates a `.star` file to `Decl`s: each scope, its
+   `Action`s and its `Qualifier`, and the `Origin` of its call.
+2. `Graph::build` makes the graph of every file's declarations and checks the
+   declaration invariants.
+3. Resolving an upstream file records a `Resolution` on its nodes: the spans
+   each scope binds, the `Edit`s each `ActionId` makes, and the `Conflict`s
+   that keep an action from applying. The file's language backend binds its
+   scopes and plans its actions through `resolver::run`, which plans the
+   `Statement` and `Elements` actions itself from what the backend finds;
+   `text` then binds text scopes and regexes, and `shared` plans the `Shared`
+   actions.
+4. `edit::place_moves` places the moves, giving a `Placed` resolution.
+5. `Graph::check` checks every invariant of the placed resolution, giving the
+   `Checked` edits, which `edit::apply` applies.
+
+A backend implements `Backend`: how it binds a scope, the statement a scope is
+or is in, the list a scope holds, and its own actions. `Resolver` holds what
+every backend shares: the rule matches, the bindings, and the edits and
+conflicts recorded so far. Spans of upstream text are `Span`s, and code a
+plaster inserts on lines of its own is `Code`, which takes the indentation of
+where it goes.
+
+The table leaves out the modules nearly every module uses: `span`, `lines`,
+`language` and `conflict`.
 
 | Module        | Role                                                                       | Depends on                     |
 | ------------- | -------------------------------------------------------------------------- | ------------------------------ |
