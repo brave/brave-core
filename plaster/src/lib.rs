@@ -18,40 +18,31 @@
 pub use language::Language;
 
 pub mod ast_grep;
-pub mod blank;
-pub mod cases;
 pub mod code;
 pub mod conflict;
 pub mod convert;
-pub mod cxx;
 pub mod decl;
 pub mod declare;
 pub mod edit;
-pub mod gn;
-pub mod gn_list;
 pub mod graph;
 pub mod help;
-pub mod include;
-pub mod java;
-pub mod json5;
+pub mod lang;
 pub mod language;
 pub mod lines;
 pub mod patch;
-pub mod preprocessor;
-pub mod py;
 pub mod replay;
 pub mod resolver;
 pub mod sequence;
 pub mod shared;
 pub mod span;
 pub mod text;
-pub mod ts;
 
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 
 use graph::Graph;
+use lang::{cxx, gn, java, json5, py, ts};
 
 /// The crate's directory, from which the vendored tools are found.
 pub fn crate_dir() -> PathBuf {

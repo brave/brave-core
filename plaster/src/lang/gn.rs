@@ -11,6 +11,8 @@
 //! a first one opened is appended after it). Every placement is recorded as
 //! an insertion into pristine upstream, as `sequence` describes.
 
+pub mod lists;
+
 use std::collections::HashMap;
 
 use anyhow::Result;
@@ -21,7 +23,6 @@ use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::decl::{Action, Code, GnValue, Kind};
 use crate::lines::line_indent;
-use crate::gn_list;
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
@@ -334,12 +335,12 @@ fn statement_order(text: &str) -> Option<u32> {
         names.dedup();
         return match names.as_slice() {
             [] => None,
-            [name] => gn_list::attribute_order(name),
+            [name] => lists::attribute_order(name),
             _ => Some(u32::MAX),
         };
     }
     let name = text.split(['=', '+', '-']).next()?.trim();
-    gn_list::attribute_order(name)
+    lists::attribute_order(name)
 }
 
 /// A list, as `gn format` writes it at `indent`.
@@ -372,11 +373,11 @@ fn moved_out(
     let found = scan(ast_grep, &[("from", assignment_rule(scope, from))], source)?;
     let mut edits = Vec::new();
     for assignment in found.get("from").into_iter().flatten() {
-        let Some(span) = gn_list::first_list(&source[assignment.range]) else {
+        let Some(span) = lists::first_list(&source[assignment.range]) else {
             continue;
         };
         let span = span.shifted(assignment.range.start);
-        let parsed = gn_list::items(&source[span]);
+        let parsed = lists::items(&source[span]);
         if !parsed.items.iter().any(|item| tokens.contains(item)) {
             continue;
         }
@@ -429,8 +430,8 @@ fn insert_values(
     let [body] = get("body").as_slice() else {
         return Ok(Ok(Vec::new()));
     };
-    let sort = gn_list::sort_of(list);
-    let mut tokens: Vec<String> = values.iter().map(|v| gn_list::token(sort, v)).collect();
+    let sort = lists::sort_of(list);
+    let mut tokens: Vec<String> = values.iter().map(|v| lists::token(sort, v)).collect();
 
     let Some(assignment) = get("assignment").first() else {
         let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(list)))?;
@@ -438,8 +439,8 @@ fn insert_values(
             return Ok(Err(Conflict::AssignedInConditionalForGnEdit(list.to_owned())));
         }
         // A new assignment, where the style guide orders it.
-        if sort != gn_list::Sort::None {
-            tokens.sort_by(|a, b| gn_list::compare(sort, a, b));
+        if sort != lists::Sort::None {
+            tokens.sort_by(|a, b| lists::compare(sort, a, b));
         }
         let indent = format!("{}  ", line_indent(source, body.range.end - 1));
         let value = render_list(&tokens, &indent);
@@ -448,17 +449,17 @@ fn insert_values(
 
     let mut edits = moved_out(ast_grep, source, scope, list, &tokens)?;
     let text = &source[assignment.range];
-    let Some(span) = gn_list::first_list(text) else {
+    let Some(span) = lists::first_list(text) else {
         return Ok(Err(Conflict::NotListLiteral(list.to_owned())));
     };
     let span = span.shifted(assignment.range.start);
-    let parsed = gn_list::items(&source[span]);
+    let parsed = lists::items(&source[span]);
     if let Some(present) = tokens.iter().find(|t| parsed.items.contains(t)) {
         return Ok(Err(Conflict::AlreadyInList { value: present.clone(), list: list.to_owned() }));
     }
-    let sorts = sort != gn_list::Sort::None && parsed.sortable;
+    let sorts = sort != lists::Sort::None && parsed.sortable;
     if sorts {
-        tokens.sort_by(|a, b| gn_list::compare(sort, a, b));
+        tokens.sort_by(|a, b| lists::compare(sort, a, b));
     }
     let indent = line_indent(source, assignment.range.start);
 
@@ -467,7 +468,7 @@ fn insert_values(
         let mut items = parsed.items.clone();
         items.extend(tokens);
         if sorts {
-            items.sort_by(|a, b| gn_list::compare(sort, a, b));
+            items.sort_by(|a, b| lists::compare(sort, a, b));
         }
         edits.push((span, render_list(&items, indent)));
         return Ok(Ok(edits));
@@ -498,7 +499,7 @@ fn insert_values(
                 .skip(parsed.last_group)
                 .find(|(_, (_, line))| {
                     let item = line.trim().trim_end_matches(',').trim();
-                    gn_list::compare(sort, item, &token) == std::cmp::Ordering::Greater
+                    lists::compare(sort, item, &token) == std::cmp::Ordering::Greater
                 })
                 .map_or(close, |(_, (offset, _))| *offset)
         } else {
@@ -524,7 +525,7 @@ fn new_statement(
 ) -> (Span, String) {
     let indent = format!("{}  ", line_indent(source, body.range.end - 1));
     let statement = format!("{name} = {value}");
-    let order = gn_list::attribute_order(name);
+    let order = lists::attribute_order(name);
     let before = order.and_then(|order| {
         statements
             .iter()

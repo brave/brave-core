@@ -1002,10 +1002,10 @@ impl<'a> Java<'a> {
             .is_match(&self.r.source[first.range]);
         let label_indent = line_indent(self.r.source, first.range.start).to_owned();
         let labels: Vec<Vec<String>> =
-            groups.iter().map(|g| crate::cases::labels_of(&self.r.source[g.range])).collect();
+            groups.iter().map(|g| crate::lang::cases::labels_of(&self.r.source[g.range])).collect();
         let mut text = Vec::new();
         for block in blocks {
-            let cases = match crate::cases::parse(self.ast_grep, LANGUAGE, block.as_str())? {
+            let cases = match crate::lang::cases::parse(self.ast_grep, LANGUAGE, block.as_str())? {
                 Ok(cases) => cases,
                 Err(problem) => {
                     self.r.conflict(act.node, problem);

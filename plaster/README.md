@@ -118,7 +118,7 @@ are a function of the declarations and upstream. Every invariant is a check in
   made an edit. Every violation is reported, and only the outermost unmatched
   scope.
 
-The vocabulary (`cxx.rs`, `gn.rs`, `text.rs`) never validates anything itself:
+The vocabulary (`lang/`, `text.rs`, `shared.rs`) never validates anything itself:
 what keeps an action from applying (a header already included, a list only a
 conditional assigns) is recorded as a conflict, which the check reports.
 
@@ -165,32 +165,41 @@ lookaround and backreferences. They are compiled when the plaster file is
 evaluated. Files without vocabulary, such as `.java`, can already be edited with
 regexes.
 
-| Module         | Role                                                                                  | Depends on                                          |
-| -------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `decl`         | declarations, independent of Starlark, and the code they insert                       | `lines`                                             |
-| `conflict`     | what upstream can hold that keeps an action from applying                             | –                                                   |
-| `declare`      | evaluate `.star` files                                                                | `decl`, `text`                                      |
-| `graph`        | the graph, and every invariant                                                        | `decl`                                              |
-| `edit`         | apply checked edits                                                                   | `graph`                                             |
-| `resolver`     | scopes bound to rule matches, their edits, and the statement and list actions         | `graph`, `code`                                     |
-| `cxx`          | C++ rules, bindings and edits                                                         | `resolver`, `code`, `preprocessor`, `ast_grep`      |
-| `code`         | edits to statements, lists and conditions that read alike across languages            | `decl`, `lines`                                     |
-| `preprocessor` | directives, conditional branches, macro lists and metadata blocks, read from C++ text | –                                                   |
-| `text`         | regexes: bindings and edits                                                           | `graph`                                             |
-| `gn`           | GN rules, bindings and edits                                                          | `graph`, `edit`, `ast_grep`, `sequence`             |
-| `include`      | `#include` placement                                                                  | `ast_grep`, `sequence`                              |
-| `py`           | Python rules, bindings and edits                                                      | `resolver`, `ast_grep`                              |
-| `ts`           | TypeScript rules, bindings and edits                                                  | `resolver`, `ast_grep`                              |
-| `json5`        | JSON5 rules, bindings and edits, with the JavaScript grammar                          | `graph`, `edit`, `ast_grep`                         |
-| `java`         | Java rules, bindings and edits                                                        | `resolver`, `code`, `ast_grep`                      |
-| `blank`        | the macro-blanked copy C++ scopes are matched against                                 | –                                                   |
-| `sequence`     | values placed in turn, recorded against upstream                                      | `graph`                                             |
-| `span`         | byte spans of upstream text, which bindings and edits record                          | –                                                   |
-| `lines`        | lines of text: their starts, ends and indentation                                     | –                                                   |
-| `convert`      | YAML plasters to `.star`                                                              | –                                                   |
-| `replay`       | convert and apply the tree, compare patches                                           | everything                                          |
-| `ast_grep`     | run the vendored ast-grep                                                             | –                                                   |
-| `patch`        | read upstream, diff                                                                   | –                                                   |
+## Modules
+
+A plaster file evaluates to declarations (`declare`), which form the graph
+(`graph`). Resolving a file binds the graph's scopes against upstream and
+records the edits their actions make: the file's language backend (`lang`)
+binds its scopes and plans its own actions through `resolver`, `text` binds
+text scopes and regexes, and `shared` plans the actions every language shares.
+The graph checks what was recorded, and `edit` applies it. Every module uses
+the leaf modules `span`, `lines`, `language` and `conflict`, which the table
+leaves out.
+
+| Module        | Role                                                                       | Depends on                     |
+| ------------- | -------------------------------------------------------------------------- | ------------------------------ |
+| `span`        | byte spans of upstream text, which bindings and edits record               | –                              |
+| `lines`       | lines of text: their starts, ends and indentation                          | –                              |
+| `language`    | the languages, and what matching their files needs                         | `lang::cxx::blank`             |
+| `conflict`    | what upstream can hold that keeps an action from applying                  | –                              |
+| `decl`        | declarations, independent of Starlark, and the code they insert            | –                              |
+| `declare`     | evaluate `.star` files to declarations                                     | `decl`, `code`, `text`         |
+| `help`        | the reference, from the doc comments in `declare`                          | `declare`                      |
+| `graph`       | the graph of declarations, and every invariant, as checks on it            | `decl`                         |
+| `resolver`    | scopes bound to rule matches, edits, and the statement and list actions    | `graph`, `code`, `ast_grep`    |
+| `code`        | edits to statements, lists and conditions that read alike across languages | `decl`                         |
+| `text`        | text scopes and regexes: bindings and edits                                | `graph`                        |
+| `shared`      | the actions every language shares, once its scopes are bound               | `graph`, `code`, `ast_grep`    |
+| `edit`        | apply checked edits, and moves                                             | `graph`                        |
+| `sequence`    | values placed in turn, recorded against upstream                           | `graph`                        |
+| `lang`        | each language's backend: its rules, bindings and own actions               | `resolver`, `code`, `ast_grep` |
+| `lang::cxx`   | C++, with its macro blanking, preprocessor and `#include` placement        | `lang::cases`, `sequence`      |
+| `lang::gn`    | GN, with `gn format`'s list sorting                                        | `sequence`                     |
+| `lang::cases` | switch cases, as C++ and Java write them                                   | `ast_grep`, `code`             |
+| `ast_grep`    | run the vendored ast-grep                                                  | –                              |
+| `patch`       | read upstream, diff                                                        | –                              |
+| `convert`     | YAML plasters to `.star`                                                   | `ast_grep`, `code`             |
+| `replay`      | convert and apply the tree, compare patches                                | everything                     |
 
 ## Tests
 

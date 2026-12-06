@@ -80,7 +80,7 @@ impl Language {
     /// cannot read blanked, offsets kept.
     pub fn parse_text(self, source: &str) -> Cow<'_, str> {
         match self {
-            Language::Cxx => Cow::Owned(crate::blank::for_parsing(source)),
+            Language::Cxx => Cow::Owned(crate::lang::cxx::blank::for_parsing(source)),
             _ => Cow::Borrowed(source),
         }
     }

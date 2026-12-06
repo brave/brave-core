@@ -35,7 +35,7 @@ fn patch(rewrite: &Path, chromium_src: &Path, files: &[&str]) -> Result<()> {
 /// Prints the ast-grep rules resolving `file` runs, to replay by hand.
 fn explain(rewrite: &Path, file: &str) -> Result<()> {
     let graph = plaster::build_graph(rewrite)?;
-    let rules = plaster::cxx::rules(&graph, file);
+    let rules = plaster::lang::cxx::rules(&graph, file);
     print!(
         "{}",
         plaster::ast_grep::documents(

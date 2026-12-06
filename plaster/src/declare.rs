@@ -4471,7 +4471,7 @@ fn body_actions(prepend: Option<&str>, append: Option<&str>) -> Vec<Action> {
 /// `cxx::parameter_types` reads them.
 fn with_signature(eval: &Evaluator, mut node: Node, signature: Option<&str>) -> Result<Node> {
     if let Some(signature) = signature {
-        node.decl.qualifier = Some(crate::cxx::parameter_types(signature));
+        node.decl.qualifier = Some(crate::lang::cxx::parameter_types(signature));
         registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
     }
     Ok(node)

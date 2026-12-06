@@ -7,6 +7,10 @@
 //! and how its actions become edits once matched. It records what it finds
 //! on the graph's resolution; `Graph::check` decides whether that is valid.
 
+pub mod blank;
+pub mod include;
+pub mod preprocessor;
+
 use anyhow::Result;
 use serde_json::{json, Value};
 
@@ -19,7 +23,6 @@ use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
-use crate::preprocessor;
 
 /// Leading `[[attributes]]`, which `virtual` goes after.
 /// An integer literal, not part of a name.
@@ -836,7 +839,7 @@ impl<'a> Cxx<'a> {
         let existing: Vec<String> = groups.iter().map(label).collect();
         let mut text = String::new();
         for block in blocks {
-            let cases = match crate::cases::parse(self.ast_grep, Language::Cxx, block.as_str())? {
+            let cases = match crate::lang::cases::parse(self.ast_grep, Language::Cxx, block.as_str())? {
                 Ok(cases) => cases,
                 Err(problem) => {
                     self.r.conflict(id, problem);
@@ -1149,7 +1152,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 self.r.edit(act, Span::new(start, specifier.end), String::new());
             }
             (Kind::Includes, Action::AddIncludes(headers)) => {
-                let added = crate::include::add(
+                let added = crate::lang::cxx::include::add(
                     self.ast_grep,
                     Language::Cxx,
                     self.r.source,
@@ -1222,7 +1225,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
             }
             (Kind::Includes, Action::AfterIncludes(code)) => {
-                match crate::include::after(self.ast_grep, Language::Cxx, self.r.source, code)? {
+                match crate::lang::cxx::include::after(self.ast_grep, Language::Cxx, self.r.source, code)? {
                     Some((at, text)) => self.r.edit_beside(act, Span::empty(at), text),
                     None => {
                         self.r.conflict(id, Conflict::NoDirectiveToInsertAfter)
