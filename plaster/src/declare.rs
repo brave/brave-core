@@ -225,6 +225,16 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     cxx.else_of("!local_state", prepend = "brave::RecordProfileFallback();"),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// base::FilePath ProfileManager::GetLastUsedProfileDir(PrefService* local_state) {
+    ///   if (!local_state) {
+    ///     return base::FilePath();
+    ///   } else {
+    ///     return local_state->GetFilePath(prefs::kProfileLastUsed);
+    ///   }
+    /// }
+    /// ```
     fn else_of<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -266,6 +276,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     # Skip the tabs Brave keeps open on close.
     ///     cxx.loop("int i = count() - 1; i >= 0; --i", prepend = "if (brave::IsPinnedAcrossWindows(i)) continue;"),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// void TabStripModel::CloseAllTabs() {
+    ///   for (int i = count() - 1; i >= 0; --i) {
+    ///     CloseWebContentsAt(i, TabCloseTypes::CLOSE_NONE);
+    ///   }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#loop<'v>(
@@ -311,6 +329,12 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Build the updater on Brave's official builds, not only branded ones.
     /// cxx.pp_if("BUILDFLAG(GOOGLE_CHROME_BRANDING)", set_condition = "defined(OFFICIAL_BUILD)")
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+    /// #include "chrome/updater/updater.h"
+    /// #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
     /// ```
     ///
     /// ```python
@@ -375,6 +399,12 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// # Register Brave's actions with the others.
     /// cxx.macro_list("CHROME_COMMON_ACTION_IDS", append = ["E(kActionBraveSidebar, IDC_TOGGLE_SIDEBAR)"])
     /// ```
+    ///
+    /// ```cpp upstream
+    /// #define CHROME_COMMON_ACTION_IDS \
+    ///   E(kActionNewTab, IDC_NEW_TAB) \
+    ///   E(kActionCloseTab, IDC_CLOSE_TAB)
+    /// ```
     fn macro_list<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] prepend: Option<Value<'v>>,
@@ -414,6 +444,12 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// cxx.metadata("TabStrip", append = "ADD_PROPERTY_METADATA(bool, BraveVerticalLayout)")
     /// ```
     ///
+    /// ```cpp upstream
+    /// BEGIN_METADATA(TabStrip)
+    /// ADD_PROPERTY_METADATA(int, TabCount)
+    /// END_METADATA
+    /// ```
+    ///
     /// ```python
     /// # The function after the block trips ast-grep, so the block goes last.
     /// cxx.metadata("HorizontalTabStripRegionViewNew", move_to_end = True)
@@ -451,6 +487,11 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave adds one data type of its own.
     /// cxx.static_assert("== syncer::GetNumDataTypes()", adjust = 1)
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// static_assert(42 == syncer::GetNumDataTypes(),
+    ///               "Update the data types below.");
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn static_assert<'v>(
@@ -492,6 +533,22 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     cxx.function("CanonicalizeHostForMatching", move_out = True),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// namespace {
+    ///
+    /// // Returns |path| with the trailing wildcard stripped if one existed.
+    /// std::string_view StripTrailingWildcard(std::string_view path) {
+    ///   return base::TrimString(path, "*", base::TRIM_TRAILING);
+    /// }
+    ///
+    /// // Removes trailing dot(s) from |host_piece| if any.
+    /// std::string_view CanonicalizeHostForMatching(std::string_view host_piece) {
+    ///   return base::TrimString(host_piece, ".", base::TRIM_TRAILING);
+    /// }
+    ///
+    /// }  // namespace
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn namespace<'v>(
         #[starlark(require = pos)] name: &str,
@@ -531,6 +588,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     # Wire Brave's routes into the router.
     ///     cxx.statement("return r;", insert_before = "AddBraveRoutes(r);"),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// SettingsRoutes CreateRoutes() {
+    ///   SettingsRoutes r;
+    ///   AddPrivacyRoutes(r);
+    ///   return r;
+    /// }
     /// ```
     ///
     /// ```python
@@ -597,6 +662,15 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     cxx.condition("!profile", add_or = "brave::IsWhatsNewDisabled()"),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// bool ShouldShowWhatsNew(Profile* profile) {
+    ///   if (!profile) {
+    ///     return false;
+    ///   }
+    ///   return whats_new::IsEnabled();
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -662,6 +736,13 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     cxx.call("GetCustomGraphicSize", wrap = "brave::AdjustSize({})"),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// void RegisterSchemes() {
+    ///   ShowWhatsNewBubble(browser, url);
+    ///   gfx::Size size = GetCustomGraphicSize();
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
@@ -715,6 +796,12 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     cxx.construction("TabStrip", replace = "BraveTabStrip"),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// std::unique_ptr<TabStrip> CreateTabStrip(Browser* browser) {
+    ///   return std::make_unique<TabStrip>(browser);
+    /// }
+    /// ```
     fn construction<'v>(
         #[starlark(require = pos)] r#type: &str,
         #[starlark(require = named)] replace: Option<&str>,
@@ -765,6 +852,16 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     """)),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// const char* SyncPrefs::GetPrefNameForType(UserSelectableType type) {
+    ///   switch (type) {
+    ///     case UserSelectableType::kBookmarks:
+    ///       return prefs::internal::kSyncBookmarks;
+    ///   }
+    ///   NOTREACHED();
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -804,6 +901,17 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///         cxx.case("AUTOFILL_ENTITY_SUPPRESSION", add_entries = "AI_CHAT_CONVERSATION"),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// bool DataTypeTracker::IsBlocked(DataType data_type) {
+    ///   switch (data_type) {
+    ///     case AUTOFILL_ENTITY_SUPPRESSION:
+    ///       return true;
+    ///     default:
+    ///       return false;
+    ///   }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn case<'v>(
@@ -845,6 +953,13 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// # Allow Brave's schemes in the list.
     /// cxx.initialiser("kAllowedSchemes", append_element = ["kBraveUIScheme", "kIPFSScheme"])
     /// ```
+    ///
+    /// ```cpp upstream
+    /// constexpr const char* kAllowedSchemes[] = {
+    ///     url::kHttpScheme,
+    ///     url::kHttpsScheme,
+    /// };
+    /// ```
     fn initialiser<'v>(
         #[starlark(require = pos)] var: &str,
         #[starlark(require = named)] append_element: Option<Value<'v>>,
@@ -881,6 +996,15 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     cxx.closure("callback", add_capture = "&brave_state"),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// void TabStripModel::CloseTabs(base::span<int> indices) {
+    ///   auto callback = [this](int index) {
+    ///     CloseWebContentsAt(index);
+    ///   };
+    ///   std::ranges::for_each(indices, callback);
+    /// }
+    /// ```
     fn closure<'v>(
         #[starlark(require = pos)] var: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -916,6 +1040,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     # Brave starts with the bubble collapsed.
     ///     cxx.field("is_expanded_", set_value = "false"),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// class TranslateBubbleView : public views::BubbleDialogDelegateView {
+    ///  private:
+    ///   const raw_ptr<TranslateBubbleModel> model_;
+    ///   bool is_expanded_ = true;
+    /// };
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn field<'v>(
@@ -974,6 +1106,17 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     friend = "class BraveTestLauncher",
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// class TestLauncher {
+    ///  public:
+    ///   TestLauncher();
+    ///   void OnTestFinished(const TestResult& result);
+    ///
+    ///  private:
+    ///   bool Init();
+    /// };
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1023,6 +1166,12 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave's subclass extends the parameters.
     /// cxx.struct("CreateParams", drop_final = True)
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// struct CreateParams final {
+    ///   bool incognito = false;
+    /// };
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#struct<'v>(
@@ -1074,6 +1223,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// # Brave's code reads the union from its test.
     /// cxx.union("Storage", friend_test = ("BraveStorageTest", "ReadsInline"))
     /// ```
+    ///
+    /// ```cpp upstream
+    /// union Storage {
+    ///  private:
+    ///   int inline_value;
+    ///   void* heap_value;
+    /// };
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn union<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1111,6 +1268,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Defined by the class the header renames.
     /// cxx.name("TabStripModel", rename = "TabStripModel_ChromiumImpl")
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// TabStripModel::TabStripModel(Profile* profile) : profile_(profile) {}
+    ///
+    /// int TabStripModel::count() const {
+    ///   return contents_data_.size();
+    /// }
     /// ```
     fn name<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1158,6 +1323,16 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave rewrites the URL of the overload taking flags.
     /// cxx.function("Navigator::Navigate", signature = "const GURL&, int", prepend = "brave::RewriteURL(url);")
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// void Navigator::Navigate(const GURL& url) {
+    ///   Navigate(url, 0);
+    /// }
+    ///
+    /// void Navigator::Navigate(const GURL& url, int flags) {
+    ///   DoNavigate(url, flags);
+    /// }
     /// ```
     ///
     /// ```python
@@ -1246,6 +1421,10 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// # Brave turns the feature off.
     /// cxx.feature("kChromeLabs", set_default = "base::FEATURE_DISABLED_BY_DEFAULT")
     /// ```
+    ///
+    /// ```cpp upstream
+    /// BASE_FEATURE(kChromeLabs, base::FEATURE_ENABLED_BY_DEFAULT);
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn feature<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1293,6 +1472,15 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// # Brave's subclass is created here.
     /// cxx.includes(add = ["brave/browser/ui/views/tabs/brave_tab_strip.h"])
     /// ```
+    ///
+    /// ```cpp upstream
+    /// #include "chrome/browser/ui/views/tabs/tab_strip.h"
+    ///
+    /// #include "base/logging.h"
+    /// #include "chrome/browser/ui/browser.h"
+    ///
+    /// namespace {
+    /// ```
     fn includes<'v>(
         #[starlark(require = named)] add: Option<UnpackListOrTuple<&str>>,
         #[starlark(require = named)] after: Option<&str>,
@@ -1337,6 +1525,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave's AI Chat type, before the count.
     /// cxx.enum("UserSelectableType", add_entries = ["kAIChat"], last = "kLastType")
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// enum class UserSelectableType {
+    ///   kBookmarks,
+    ///   kPreferences,
+    ///   kLastType = kPreferences
+    /// };
     /// ```
     ///
     /// ```python
@@ -1398,6 +1594,15 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     cxx.method("Navigate", signature = "const GURL&, int", make_virtual = True),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// class TabStripModel {
+    ///  public:
+    ///   void SelectNextTab();
+    ///   void Navigate(const GURL& url);
+    ///   void Navigate(const GURL& url, int flags);
+    /// };
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
@@ -1449,6 +1654,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     cxx.constructor(wrap = preprocessor_if("!BUILDFLAG(IS_ANDROID)")),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// class Foo {
+    ///  public:
+    ///   Foo();
+    ///   ~Foo();
+    /// };
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -1481,6 +1694,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     # Brave's subclass is deleted through the base.
     ///     cxx.destructor(make_virtual = True),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// class DraggingTabsSession {
+    ///  public:
+    ///   explicit DraggingTabsSession(Browser* browser);
+    ///   ~DraggingTabsSession();
+    /// };
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn destructor<'v>(
@@ -1519,6 +1740,16 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///     # The hook BraveTestLauncher implements.
     ///     cxx.section("protected", prepend = "virtual void OnBraveTestFinished() {}"),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// class TestLauncher {
+    ///  public:
+    ///   TestLauncher();
+    ///
+    ///  protected:
+    ///   void OnTestFinished(const TestResult& result);
+    /// };
     /// ```
     fn section<'v>(
         #[starlark(require = pos)] access: &str,
@@ -1698,6 +1929,11 @@ fn text_members(builder: &mut GlobalsBuilder) {
     ///     -brave/third_party/bip39wally-core-native/
     /// """))
     /// ```
+    ///
+    /// ```text upstream
+    /// -third_party/abseil-cpp/
+    /// -third_party/boringssl/
+    /// ```
     fn file<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
@@ -1725,6 +1961,11 @@ fn text_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave's paths come first.
     /// text.line("-third_party/abseil-cpp/", insert_before = "-brave/third_party/argon2/")
+    /// ```
+    ///
+    /// ```text upstream
+    /// -third_party/abseil-cpp/
+    /// -third_party/boringssl/
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn line<'v>(
@@ -1775,6 +2016,15 @@ fn text_members(builder: &mut GlobalsBuilder) {
     /// )
     /// ```
     ///
+    /// ```text upstream
+    /// edition = "2024"
+    ///
+    /// ignore = [
+    ///   "third_party/rust/",
+    ///   "tools/crates/vendor/",
+    /// ]
+    /// ```
+    ///
     /// ```python
     /// text.region(
     ///     "#if !BUILDFLAG(IS_ANDROID)",
@@ -1784,6 +2034,13 @@ fn text_members(builder: &mut GlobalsBuilder) {
     ///     # Its closing directive goes with it.
     ///     text.line("#endif", remove = True),
     /// )
+    /// ```
+    ///
+    /// ```text upstream
+    /// #define PRODUCT_NAME "@PRODUCT_FULLNAME@"
+    /// #if !BUILDFLAG(IS_ANDROID)
+    /// #define PRODUCT_VERSION "@MAJOR@.@MINOR@.@BUILD@.@PATCH@"
+    /// #endif
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn region<'v>(
@@ -1825,6 +2082,12 @@ fn re_members(builder: &mut GlobalsBuilder) {
     /// # Show brave:// for internal tab URLs.
     /// re.match(re.pattern(r"(document\.createTextNode\(')chrome://('\))"), replace = "${1}brave://${2}")
     /// ```
+    ///
+    /// ```cpp upstream
+    /// void Show() {
+    ///   ShowText("document.createTextNode('chrome://')");
+    /// }
+    /// ```
     fn pattern(
         #[starlark(require = pos)] source: &str,
         #[starlark(require = named, default = false)] dotall: bool,
@@ -1848,6 +2111,10 @@ fn re_members(builder: &mut GlobalsBuilder) {
     ///     re.literal('MAC_BROWSER_BUNDLE_IDENTIFIER_STRING ".canary"'),
     ///     replace = 'MAC_BROWSER_BUNDLE_IDENTIFIER_STRING ".nightly"',
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// #define BUNDLE_ID MAC_BROWSER_BUNDLE_IDENTIFIER_STRING ".canary"
     /// ```
     fn literal(#[starlark(require = pos)] text: &str) -> anyhow::Result<PatternValue> {
         checked(Pattern {
@@ -1880,9 +2147,24 @@ fn re_members(builder: &mut GlobalsBuilder) {
     /// )
     /// ```
     ///
+    /// ```cpp upstream
+    /// Route GetTopLevelRoute() {
+    ///   return routes.PEOPLE;
+    /// }
+    /// ```
+    ///
     /// ```python
     /// # Every `return` of the helper reports to Brave.
     /// re.match(re.pattern(r"return (\w+);"), replace = "return brave::Report(${1});", expect = "1+")
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// int Count(const List& list) {
+    ///   if (list.empty()) {
+    ///     return none;
+    ///   }
+    ///   return total;
+    /// }
     /// ```
     fn r#match<'v>(
         #[starlark(require = pos)] pattern: Value<'v>,
@@ -2016,6 +2298,13 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// gn.target("browser", add = {"deps": "brave_browser_deps"})
     /// ```
     ///
+    /// ```gn upstream
+    /// source_set("browser") {
+    ///   sources = [ "browser.cc" ]
+    ///   deps = [ "//base" ]
+    /// }
+    /// ```
+    ///
     /// ```python
     /// # Keep Brave's public dependency sorted among upstream's.
     /// gn.target(
@@ -2029,6 +2318,12 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Build the common permissions code as a component.
     /// gn.target("permissions_common", type = "source_set", retype = "component")
+    /// ```
+    ///
+    /// ```gn upstream
+    /// source_set("permissions_common") {
+    ///   sources = [ "permission_util.cc" ]
+    /// }
     /// ```
     // One parameter per keyword argument the scope takes.
     #[allow(clippy::too_many_arguments)]
@@ -2107,6 +2402,18 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// # Brave has no Chrome Labs bundles.
     /// gn.template("chrome_labs_bundle", remove = True)
     /// ```
+    ///
+    /// ```gn upstream
+    /// template("chrome_labs_bundle") {
+    ///   bundle_data(target_name) {
+    ///     sources = invoker.sources
+    ///   }
+    /// }
+    ///
+    /// source_set("browser") {
+    ///   sources = [ "browser.cc" ]
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn template<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2152,6 +2459,15 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Leave the mDNS API out on mobile Android.
     /// gn.condition("enable_service_discovery", add_and = "(!is_android || is_desktop_android)")
+    /// ```
+    ///
+    /// ```gn upstream
+    /// source_set("api") {
+    ///   sources = [ "api.cc" ]
+    ///   if (enable_service_discovery) {
+    ///     sources += [ "mdns_api.cc" ]
+    ///   }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
@@ -2210,6 +2526,13 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// gn.variable("chrome_java_sources", add = "brave_java_sources", subtract = '[ "Stub.java" ]')
     /// ```
     ///
+    /// ```gn upstream
+    /// chrome_java_sources = [
+    ///   "java/src/org/chromium/chrome/browser/Main.java",
+    ///   "Stub.java",
+    /// ]
+    /// ```
+    ///
     /// ```python
     /// # An import supplies `locales`.
     /// gn.variable("locales", add = "brave_locales", imported = True)
@@ -2256,6 +2579,14 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// # Define the Brave source lists.
     /// gn.imports(add = ["//brave/components/permissions/sources.gni"])
     /// ```
+    ///
+    /// ```gn upstream
+    /// import("//build/config/features.gni")
+    ///
+    /// source_set("permissions") {
+    ///   sources = [ "permission_manager.cc" ]
+    /// }
+    /// ```
     fn imports<'v>(
         #[starlark(require = named)] add: UnpackListOrTuple<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
@@ -2283,6 +2614,15 @@ fn py_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Load the Brave chromium_src override.
     /// py.inline_chromium_src_override()
+    /// ```
+    ///
+    /// ```python upstream
+    /// def main():
+    ///     return 0
+    ///
+    ///
+    /// if __name__ == '__main__':
+    ///     sys.exit(main())
     /// ```
     ///
     /// ```python
@@ -2314,6 +2654,15 @@ fn py_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave's helpers for the signing steps it adds.
     /// py.imports(add = "from signing import brave_steps")
+    /// ```
+    ///
+    /// ```python upstream
+    /// import os
+    /// from signing import commands
+    ///
+    ///
+    /// def sign_all(config):
+    ///     commands.run(config)
     /// ```
     fn imports<'v>(
         #[starlark(require = named)] add: Value<'v>,
@@ -2351,6 +2700,13 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     # Add `package_and_channel` field to `InstallerConfig`.
     ///     py.assignment("include_setuid_sandbox", insert_after = 'package_and_channel: str = ""'),
     /// )
+    /// ```
+    ///
+    /// ```python upstream
+    /// @dataclasses.dataclass
+    /// class InstallerConfig:
+    ///     channel: str = ""
+    ///     include_setuid_sandbox: bool = True
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
@@ -2407,6 +2763,13 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///         """),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```python upstream
+    /// def gen_changelog(config):
+    ///     gzlog_dir = config.staging_dir / "usr/share/doc"
+    ///     gzlog_dir.mkdir(parents=True, exist_ok=True)
+    ///     gzlog = gzlog_dir / "changelog.gz"
     /// ```
     ///
     /// ```python
@@ -2472,6 +2835,18 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```python upstream
+    /// class InstallerConfig:
+    ///     def get_icon_artifacts(self):
+    ///         icon_suffix = ""
+    ///         if self.branding == "google_chrome":
+    ///             if self.channel == "beta":
+    ///                 icon_suffix = "_beta"
+    ///
+    ///         icon_sizes = [16, 24, 32]
+    ///         return icon_sizes
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2531,6 +2906,13 @@ fn py_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Ignore d8/r8 warnings coming from Brave classes.
     /// py.assignment("DEFAULT_IGNORE_WARNINGS", prepend_element = "r'.Brave'")
+    /// ```
+    ///
+    /// ```python upstream
+    /// DEFAULT_IGNORE_WARNINGS = (
+    ///     # Warnings from R8's version check.
+    ///     r'Running R8 version main',
+    /// )
     /// ```
     ///
     /// ```python
@@ -2619,6 +3001,15 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     py.call("parser.add_option", where_arg = "'-v'", insert_after = "parser.add_option('--skip_signing', action='store_true', default=False)"),
     /// )
     /// ```
+    ///
+    /// ```python upstream
+    /// def _ParseOptions():
+    ///     parser = optparse.OptionParser()
+    ///     parser.add_option(
+    ///         '-v', '--verbose', action='store_true', dest='verbose', default=False
+    ///     )
+    ///     return parser.parse_args()
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
@@ -2690,6 +3081,17 @@ fn py_members(builder: &mut GlobalsBuilder) {
     /// ])
     /// ```
     ///
+    /// ```python upstream
+    /// {
+    ///   "chrome/app/chromium_strings.grd": {
+    ///     "messages": [800],
+    ///   },
+    ///   "chrome/app/generated_resources.grd": {
+    ///     "messages": [1000],
+    ///   },
+    /// }
+    /// ```
+    ///
     /// ```python
     /// py.dict_key(
     ///     "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/history/resources.grd",
@@ -2752,6 +3154,16 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```python upstream
+    /// hooks = [
+    ///   {
+    ///     'name': 'mac_toolchain',
+    ///     'pattern': '.',
+    ///     'condition': 'checkout_mac',
+    ///   },
+    /// ]
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2802,6 +3214,18 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```python upstream
+    /// class InstallerConfig:
+    ///     def get_icon_artifacts(self):
+    ///         icon_suffix = ""
+    ///         if self.branding == "google_chrome":
+    ///             if self.channel == "beta":
+    ///                 icon_suffix = "_beta"
+    ///
+    ///         icon_sizes = [16, 24, 32]
+    ///         return icon_sizes
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -2845,6 +3269,15 @@ fn py_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Set up Brave's environment before main runs.
     /// py.main_guard(prepend = "brave_utils.setup()")
+    /// ```
+    ///
+    /// ```python upstream
+    /// def main():
+    ///     return 0
+    ///
+    ///
+    /// if __name__ == '__main__':
+    ///     sys.exit(main())
     /// ```
     fn main_guard<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2890,6 +3323,13 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///         """),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```python upstream
+    /// def gen_changelog(config):
+    ///     gzlog_dir = config.staging_dir / "usr/share/doc"
+    ///     gzlog_dir.mkdir(parents=True, exist_ok=True)
+    ///     gzlog = gzlog_dir / "changelog.gz"
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
@@ -3009,6 +3449,12 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     /// ts.imports(add = "import addBraveRoutes from './brave_routes.js';")
     /// ```
     ///
+    /// ```ts upstream
+    /// import {Route, Router} from './router.js';
+    ///
+    /// export function createRoutes() {}
+    /// ```
+    ///
     /// ```python
     /// # Import Lit's empty template value for the custom image row.
     /// ts.imports(add_named = {"//resources/lit/v3_0/lit.rollup.js": "nothing"})
@@ -3071,6 +3517,16 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     /// )
     /// ```
     ///
+    /// ```ts upstream
+    /// export class TabSearchItemElement extends CrLitElement {
+    ///   private dataChanged_() {
+    ///     if (protocol === 'chrome:') {
+    ///       this.$.secondaryTextInner.prepend(document.createTextNode('chrome://'));
+    ///     }
+    ///   }
+    /// }
+    /// ```
+    ///
     /// ```python
     /// # A handler for Brave's toggle, at the end of the class.
     /// ts.type(
@@ -3106,7 +3562,7 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     /// - `name`: the interface's name, e.g. `SyncPrefs`.
     /// - `add_members`: a member, or a list of them, written in full with their
     ///   `;`, added after the member `after` names, or at the end of the
-    ///   interface. It is required.
+    ///   interface. One of `add_members`, `remove` and `rename` is given.
     /// - `after`: the name of the member `add_members` goes after.
     /// - `remove`: removes the interface's lines, with the comment lines
     ///   directly above them.
@@ -3126,6 +3582,14 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///     ],
     ///     after = "wifiConfigurationsSynced",
     /// )
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export interface SyncPrefs {
+    ///   typedUrlsSynced: boolean;
+    ///   wifiConfigurationsSynced: boolean;
+    ///   explicitPassphraseTime?: string;
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn interface<'v>(
@@ -3183,6 +3647,17 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///         """),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export class SettingsSyncControlsElement extends CrLitElement {
+    ///   protected disableTypeCheckBox_(dataTypeManaged: boolean): boolean {
+    ///     if (dataTypeManaged) {
+    ///       return true;
+    ///     }
+    ///     return false;
+    ///   }
+    /// }
     /// ```
     ///
     /// ```python
@@ -3243,6 +3718,16 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///     }),
     /// )
     /// ```
+    ///
+    /// ```ts upstream
+    /// export class SettingsSyncControlsElement extends CrLitElement {
+    ///   static override get properties() {
+    ///     return {
+    ///       syncPrefs: {type: Object},
+    ///     };
+    ///   }
+    /// }
+    /// ```
     fn properties<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add: Option<DictRef<'v>>,
@@ -3270,7 +3755,8 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///
     /// - `name`: the enum's name, e.g. `UserSelectableType`.
     /// - `add_entries`: an entry, `NAME` or `NAME = value`, or a list of them,
-    ///   added after the last entry. It is required.
+    ///   added after the last entry. One of `add_entries`, `remove` and
+    ///   `rename` is given.
     /// - `remove`: removes the enum's lines, with the comment lines directly
     ///   above them. A removed enum takes nothing else, so it cannot be
     ///   combined with `add_entries`.
@@ -3282,6 +3768,14 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Append AI_CHAT, mirroring the C++ UserSelectableType.
     /// ts.enum("UserSelectableType", add_entries = ["AI_CHAT = 14"])
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export enum UserSelectableType {
+    ///   BOOKMARKS = 0,
+    ///   PREFERENCES = 1,
+    ///   COOKIES = 13
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
@@ -3327,6 +3821,13 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Cache aiChatSynced with the other per-type prefs when "Sync All" is on.
     /// ts.variable("syncPrefsIndividualDataTypes", append_element = "'aiChatSynced'")
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export const syncPrefsIndividualDataTypes: string[] = [
+    ///   'appsSynced',
+    ///   'wifiConfigurationsSynced',
+    /// ];
     /// ```
     ///
     /// ```python
@@ -3381,6 +3882,14 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///     ts.statement("return r as unknown as SettingsRoutes;", insert_before = "addBraveRoutes(r);"),
     /// )
     /// ```
+    ///
+    /// ```ts upstream
+    /// function createRoutes(): SettingsRoutes {
+    ///   const r: Partial<SettingsRoutes> = {};
+    ///   r.BASIC = new Route('/');
+    ///   return r as unknown as SettingsRoutes;
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
@@ -3426,6 +3935,15 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///         "aiChatSynced: true",
     ///     ]),
     /// )
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export function getSyncAllPrefs(): SyncPrefs {
+    ///   return {
+    ///     typedUrlsSynced: true,
+    ///     wifiConfigurationsSynced: true,
+    ///   };
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn object_key<'v>(
@@ -3482,6 +4000,18 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Leave the element registration to Brave's override.
     /// ts.call("customElements.define", where_arg = "SettingsPeoplePageElement", remove = True)
+    /// ```
+    ///
+    /// ```ts upstream
+    /// export class SettingsPeoplePageElement extends CrLitElement {}
+    ///
+    /// declare global {
+    ///   interface HTMLElementTagNameMap {
+    ///     'settings-people-page': SettingsPeoplePageElement;
+    ///   }
+    /// }
+    ///
+    /// customElements.define(SettingsPeoplePageElement.is, SettingsPeoplePageElement);
     /// ```
     ///
     /// ```python
@@ -3559,6 +4089,14 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///     ts.statement("return r as unknown as SettingsRoutes;", insert_before = "addBraveRoutes(r);"),
     /// )
     /// ```
+    ///
+    /// ```ts upstream
+    /// function createRoutes(): SettingsRoutes {
+    ///   const r: Partial<SettingsRoutes> = {};
+    ///   r.BASIC = new Route('/');
+    ///   return r as unknown as SettingsRoutes;
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
@@ -3609,9 +4147,35 @@ fn json5_members(builder: &mut GlobalsBuilder) {
     /// json5.entry("AIChat", set = {"status": '"stable"'})
     /// ```
     ///
+    /// ```json5 upstream
+    /// {
+    ///   data: [
+    ///     {
+    ///       name: "AIChat",
+    ///       status: "test",
+    ///     },
+    ///   ],
+    /// }
+    /// ```
+    ///
     /// ```python
     /// # Brave has no Chrome Labs.
     /// json5.entry("ChromeLabs", remove = True)
+    /// ```
+    ///
+    /// ```json5 upstream
+    /// {
+    ///   data: [
+    ///     {
+    ///       name: "AIChat",
+    ///       status: "stable",
+    ///     },
+    ///     {
+    ///       name: "ChromeLabs",
+    ///       status: "stable",
+    ///     },
+    ///   ],
+    /// }
     /// ```
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
@@ -3656,6 +4220,14 @@ fn json5_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave's features, after upstream's.
     /// json5.list("data", append = ['{ name: "BraveShields", status: "stable" }'])
+    /// ```
+    ///
+    /// ```json5 upstream
+    /// {
+    ///   data: [
+    ///     { name: "AIChat", status: "stable" },
+    ///   ],
+    /// }
     /// ```
     fn list<'v>(
         #[starlark(require = pos)] key: &str,
@@ -3835,6 +4407,19 @@ fn java_members(builder: &mut GlobalsBuilder) {
     /// java.imports(add = ["org.chromium.chrome.browser.flags.BraveFeatureList"])
     /// ```
     ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.toolbar;
+    ///
+    /// import org.chromium.base.Log;
+    /// import org.chromium.chrome.browser.flags.ChromeFeatureList;
+    ///
+    /// public class ToolbarManager {
+    ///     void update() {
+    ///         Log.i(TAG, "update");
+    ///     }
+    /// }
+    /// ```
+    ///
     /// ```python
     /// # Brave reads its own preferences rather than upstream's helper.
     /// java.imports(
@@ -3896,6 +4481,14 @@ fn java_members(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # BraveToolbarManager extends it, so it cannot be final.
     /// java.type("ToolbarManager", drop_modifiers = "final")
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.toolbar;
+    ///
+    /// public final class ToolbarManager {
+    ///     void update() {}
+    /// }
     /// ```
     ///
     /// ```python
@@ -4001,6 +4594,20 @@ fn java_members(builder: &mut GlobalsBuilder) {
     /// )
     /// ```
     ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.toolbar;
+    ///
+    /// public class ToolbarManager {
+    ///     private final void updateButtonVisibility() {
+    ///         mHomeButton.setVisibility(View.VISIBLE);
+    ///     }
+    ///
+    ///     boolean isHomeButtonEnabled() {
+    ///         return HomepageManager.isHomepageEnabled();
+    ///     }
+    /// }
+    /// ```
+    ///
     /// ```python
     /// java.type(
     ///     "AppMenuPropertiesDelegateImpl",
@@ -4100,6 +4707,16 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.ui.bottombar;
+    ///
+    /// public class BottomBarCoordinator {
+    ///     BottomBarCoordinator(Context context) {
+    ///         mContext = context;
+    ///     }
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4160,6 +4777,15 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     # Brave shows the location bar from the start.
     ///     java.field("mUrlFocusChangeInProgress", set_value = "false"),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.toolbar.top;
+    ///
+    /// public class ToolbarPhone {
+    ///     private final int mToolbarBackgroundColorForNtp;
+    ///     private boolean mUrlFocusChangeInProgress = true;
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn field<'v>(
@@ -4228,6 +4854,19 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.contextmenu;
+    ///
+    /// public class ChromeContextMenuPopulator {
+    ///     public List<ModelList> buildContextMenu() {
+    ///         ModelList linkGroup = new ModelList();
+    ///         linkGroup.add(createListItem(Item.COPY_LINK_ADDRESS));
+    ///         linkGroup.add(createListItem(Item.COPY_LINK_TEXT));
+    ///         return groups;
+    ///     }
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
@@ -4289,6 +4928,17 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///         ),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.suggestions.tile;
+    ///
+    /// public class TileGroup {
+    ///     public void onSiteSuggestionsAvailable(List<SiteSuggestion> siteSuggestions, boolean isUserTriggered) {
+    ///         mPendingChanges.siteSuggestions = new ArrayList<>(siteSuggestions);
+    ///         loadTiles();
+    ///     }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
@@ -4353,6 +5003,19 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.multiwindow;
+    ///
+    /// public class MultiWindowUtils {
+    ///     public boolean isMoveToOtherWindowSupported(Activity activity) {
+    ///         if (!isMultiInstanceApi31Enabled()) {
+    ///             return false;
+    ///         }
+    ///         return true;
+    ///     }
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -4406,6 +5069,17 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     java.initialiser("MENU_IDS", append_element = "R.id.contextmenu_copy_clean_link"),
     /// )
     /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.contextmenu;
+    ///
+    /// public class ChromeContextMenuItem {
+    ///     private static final int[] MENU_IDS = {
+    ///         R.id.contextmenu_open_in_new_tab,
+    ///         R.id.contextmenu_copy_link_address,
+    ///     };
+    /// }
+    /// ```
     fn initialiser<'v>(
         #[starlark(require = pos)] var: &str,
         #[starlark(require = named)] append_element: Option<Value<'v>>,
@@ -4458,6 +5132,21 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.ui.bottombar;
+    ///
+    /// public class BottomBarView {
+    ///     int getIconForAction(int actionId) {
+    ///         switch (actionId) {
+    ///             case ActionId.HOME:
+    ///                 return R.drawable.home;
+    ///             default:
+    ///                 return 0;
+    ///         }
+    ///     }
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
@@ -4503,6 +5192,21 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///         ),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.ui.bottombar;
+    ///
+    /// public class BottomBarView {
+    ///     View getContainerForAction(int actionId) {
+    ///         switch (actionId) {
+    ///             case ActionId.GLIC:
+    ///                 return mGlicContainer;
+    ///             default:
+    ///                 return null;
+    ///         }
+    ///     }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn case<'v>(
@@ -4558,6 +5262,19 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.toolbar;
+    ///
+    /// public class ToolbarManager {
+    ///     @VisibleForTesting
+    ///     void updateButtonVisibility() {
+    ///         mHomeButton.setVisibility(View.VISIBLE);
+    ///     }
+    ///
+    ///     @IntRange(from = 0, to = 2) private int mVariant;
+    /// }
+    /// ```
     fn annotation<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4592,6 +5309,16 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     # Register Brave's cached flags alongside upstream's.
     ///     java.static_block(append = "BraveFeatureList.registerCachedFlags();"),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.flags;
+    ///
+    /// public class ChromeFeatureList {
+    ///     static {
+    ///         registerCachedFlags();
+    ///     }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn static_block<'v>(
@@ -4642,6 +5369,17 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     # Brave lists its private-window engines in a section of their own.
     ///     java.enum("Section", add_entries = ["BRAVE_PRIVATE", "BRAVE_DEFAULT"]),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.search_engines.settings;
+    ///
+    /// public class SearchEngineAdapter {
+    ///     enum Section {
+    ///         PREPOPULATED,
+    ///         RECENT
+    ///     }
+    /// }
     /// ```
     #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
@@ -4698,6 +5436,22 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.contextmenu;
+    ///
+    /// public class ChromeContextMenuPopulator {
+    ///     static class ContextMenuUma {
+    ///         @IntDef({Action.OPEN_IN_NEW_TAB, Action.COPY_LINK_ADDRESS, Action.NUM_ENTRIES})
+    ///         @Retention(RetentionPolicy.SOURCE)
+    ///         public @interface Action {
+    ///             int OPEN_IN_NEW_TAB = 0;
+    ///             int COPY_LINK_ADDRESS = 1;
+    ///             int NUM_ENTRIES = 2;
+    ///         }
+    ///     }
+    /// }
+    /// ```
     #[allow(clippy::too_many_arguments)]
     fn intdef<'v>(
         #[starlark(require = pos)] name: &str,
@@ -4746,6 +5500,21 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///         ),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.tasks.tab_management;
+    ///
+    /// public class TabListEditorManager {
+    ///     void createTabListEditor() {
+    ///         mController = new TabListEditorController() {
+    ///             @Override
+    ///             public boolean handleBackPress() {
+    ///                 return hide();
+    ///             }
+    ///         };
+    ///     }
+    /// }
     /// ```
     fn anonymous<'v>(
         #[starlark(require = pos)] r#type: &str,
@@ -4798,6 +5567,16 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///         java.construction("TabListCoordinator", replace = "BraveTabListCoordinator", expect = 1),
     ///     ),
     /// )
+    /// ```
+    ///
+    /// ```java upstream
+    /// package org.chromium.chrome.browser.tasks.tab_management;
+    ///
+    /// public class TabSwitcherPaneCoordinator {
+    ///     void createTabListCoordinator() {
+    ///         mTabListCoordinator = new TabListCoordinator(mContext, mModel);
+    ///     }
+    /// }
     /// ```
     fn construction<'v>(
         #[starlark(require = pos)] r#type: &str,
@@ -5081,6 +5860,16 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
     ///     ),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// const char* SyncPrefs::GetPrefNameForType(UserSelectableType type) {
+    ///   switch (type) {
+    ///     case UserSelectableType::kBookmarks:
+    ///       return prefs::internal::kSyncBookmarks;
+    ///   }
+    ///   NOTREACHED();
+    /// }
+    /// ```
     fn snippet(#[starlark(require = pos)] text: &str) -> anyhow::Result<String> {
         Ok(crate::code::snippet(text))
     }
@@ -5101,6 +5890,13 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
     ///     cxx.statement("InitializeExtensions(profile);", wrap = preprocessor_if("BUILDFLAG(ENABLE_EXTENSIONS)")),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// void ShowProfile(Profile* profile) {
+    ///   InitializeExtensions(profile);
+    ///   Show(profile);
+    /// }
+    /// ```
     fn preprocessor_if(#[starlark(require = pos)] condition: &str) -> anyhow::Result<GuardValue> {
         Ok(GuardValue(crate::decl::Guard::Preprocessor(condition.to_owned())))
     }
@@ -5117,6 +5913,16 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
     /// ```python
     /// # Brave builds these sources on Android only.
     /// gn.target("android_only", wrap = gn_if("is_android"))
+    /// ```
+    ///
+    /// ```gn upstream
+    /// source_set("browser") {
+    ///   sources = [ "browser.cc" ]
+    /// }
+    ///
+    /// source_set("android_only") {
+    ///   sources = [ "android.cc" ]
+    /// }
     /// ```
     fn gn_if(#[starlark(require = pos)] condition: &str) -> anyhow::Result<GuardValue> {
         Ok(GuardValue(crate::decl::Guard::Gn(condition.to_owned())))
@@ -5139,6 +5945,13 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
     ///     # Register Brave's scheme in place of chrome:// for WebUI.
     ///     replace_token("kChromeUIScheme", "kBraveUIScheme"),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// void RegisterSchemes() {
+    ///   url::AddStandardScheme(content::kChromeUIScheme, url::SCHEME_WITH_HOST);
+    ///   url::AddSecureScheme(content::kChromeUIScheme);
+    /// }
     /// ```
     fn replace_token<'v>(
         #[starlark(require = pos)] old: &str,
@@ -5173,6 +5986,12 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
     ///     insert_before("url::AddStandardScheme(content::kChromeUIScheme", "url::AddStandardScheme(kBraveScheme, url::SCHEME_WITH_HOST);"),
     /// )
     /// ```
+    ///
+    /// ```cpp upstream
+    /// void RegisterSchemes() {
+    ///   url::AddStandardScheme(content::kChromeUIScheme, url::SCHEME_WITH_HOST);
+    /// }
+    /// ```
     fn insert_before<'v>(
         #[starlark(require = pos)] anchor: Value<'v>,
         #[starlark(require = pos)] code: &str,
@@ -5196,6 +6015,13 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
     ///     # Register brave:// alongside the WebUI schemes.
     ///     insert_after("// Register the WebUI schemes.", "url::AddStandardScheme(kBraveScheme, url::SCHEME_WITH_HOST);"),
     /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// void RegisterSchemes() {
+    ///   // Register the WebUI schemes.
+    ///   url::AddStandardScheme(content::kChromeUIScheme, url::SCHEME_WITH_HOST);
+    /// }
     /// ```
     fn insert_after<'v>(
         #[starlark(require = pos)] anchor: Value<'v>,

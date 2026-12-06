@@ -5,11 +5,12 @@
 
 use std::path::Path;
 
-use anyhow::{bail, Result};
+use anyhow::{bail, Context, Result};
 
 const USAGE: &str = "\
 usage:
   plaster help [NAMESPACE | NAME]
+  plaster try PLASTER UPSTREAM
   plaster patch REWRITE_DIR CHROMIUM_SRC [FILE...]
   plaster explain REWRITE_DIR FILE
   plaster replay YAML_REWRITE_DIR CHROMIUM_SRC [REPORT]
@@ -95,12 +96,25 @@ fn help(name: Option<&str>) -> Result<()> {
     Ok(())
 }
 
+/// Prints what the plaster file `star` makes of the file `upstream`, as a
+/// diff; the language is `upstream`'s.
+fn try_plaster(star: &Path, upstream: &Path) -> Result<()> {
+    let read =
+        |p: &Path| std::fs::read_to_string(p).with_context(|| format!("reading {}", p.display()));
+    let file = upstream.file_name().and_then(|f| f.to_str()).unwrap_or("upstream");
+    let before = read(upstream)?;
+    let after = plaster::try_plaster(file, &read(star)?, &before)?;
+    print!("{}", plaster::diff_lines(&before, &after));
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["help" | "--help" | "-h"] => help(None),
         ["help" | "--help" | "-h", name] => help(Some(name)),
+        ["try", star, upstream] => try_plaster(Path::new(star), Path::new(upstream)),
         ["patch", rewrite, src, files @ ..] => patch(Path::new(rewrite), Path::new(src), files),
         ["explain", rewrite, file] => explain(Path::new(rewrite), file),
         ["convert", rewrite, out] => convert(Path::new(rewrite), Path::new(out), None),

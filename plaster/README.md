@@ -11,6 +11,7 @@ export PATH="$(realpath ../../third_party/rust-toolchain/bin):$PATH"
 cargo test
 cargo run -- help
 cargo run -- help cxx.function
+cargo run -- try plaster.star upstream.cc
 cargo run -- patch testdata/rewrite ../..
 cargo run -- explain testdata/rewrite base/test/launcher/test_launcher.h
 cargo run --release -- replay ../rewrite ../.. /tmp/replay.tsv
@@ -23,7 +24,9 @@ one in full: its arguments, what each does, and examples. It renders for a
 terminal, with code highlighted, and prints Markdown when piped. The help is the
 doc comment of the function declaring each one in `src/declare.rs`, and the
 tests require every one to have a summary, each of its arguments described, and
-examples that build as plasters.
+examples that build as plasters, and that each shows the diff it makes on a
+piece of upstream code. `try` prints that diff for any plaster and file: the
+language is the file's.
 
 `patch` evaluates every `.star` file under the rewrite directory, builds the
 graph of their declarations, applies it to the checkout's pristine upstream

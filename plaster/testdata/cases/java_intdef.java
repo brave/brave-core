@@ -18,4 +18,11 @@ public class ContextMenuItem {
         int SHARE = 0;
         int PRINT = 1;
     }
+
+    @IntDef({Mode.LIGHT, Mode.DARK, Mode.NUM_ENTRIES})
+    public @interface Mode {
+        int LIGHT = 0;
+        int DARK = 1;
+        int NUM_ENTRIES = 2;
+    }
 }

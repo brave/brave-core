@@ -16,15 +16,13 @@ anyhow = "1"
 fancy-regex = "0.16"
 pulldown-cmark = { version = "0.13", default-features = false }
 regex = "1"
+similar = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml = "0.9"
 starlark = "0.14"
 syntect = { version = "5", default-features = false, features = ["default-fancy"] }
 tempfile = "3"
-
-[dev-dependencies]
-similar = "2"
 
 [[test]]
 name = "golden"

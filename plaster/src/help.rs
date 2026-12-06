@@ -103,6 +103,77 @@ pub fn is_namespace(name: &str) -> bool {
     entries().iter().any(|e| e.name.starts_with(&format!("{name}.")))
 }
 
+/// The file an example of `name` plasters, of its namespace's language.
+pub fn example_file(name: &str) -> &'static str {
+    match name.split_once('.').map_or(name, |(space, _)| space) {
+        "gn_if" => "BUILD.gn",
+        "java" => "Example.java",
+        "ts" => "example.ts",
+        "py" => "example.py",
+        "gn" => "BUILD.gn",
+        "json5" => "example.json5",
+        "text" => "example.txt",
+        _ => "example.cc",
+    }
+}
+
+/// A plaster an example shows, and the upstream code it is shown editing
+/// if it is: a block fenced as `` ```LANGUAGE upstream `` right after it.
+pub struct Example {
+    pub plaster: String,
+    pub upstream: Option<String>,
+    /// Where the example is in the text it is read from.
+    pub range: std::ops::Range<usize>,
+}
+
+static EXAMPLE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"(?s)```python\n(.*?)```(?:[ \t]*\n\s*```\w+[ \t]+upstream[ \t]*\n(.*?)```)?",
+    )
+    .expect("valid")
+});
+
+/// The examples in `text`, in order.
+pub fn examples(text: &str) -> Vec<Example> {
+    EXAMPLE
+        .captures_iter(text)
+        .map(|c| Example {
+            plaster: c[1].to_owned(),
+            upstream: c.get(2).map(|u| u.as_str().to_owned()),
+            range: c.get(0).expect("whole match").range(),
+        })
+        .collect()
+}
+
+/// What an example of `name` does: the diff it makes on its upstream code.
+pub fn effect(name: &str, example: &Example) -> Option<anyhow::Result<String>> {
+    let upstream = example.upstream.as_ref()?;
+    let file = example_file(name);
+    Some(
+        crate::try_plaster(file, &example.plaster, upstream)
+            .map(|edited| crate::diff_lines(upstream, &edited)),
+    )
+}
+
+/// `text`'s examples with the diffs they make in place of their upstream
+/// code.
+fn with_effects(name: &str, text: &str) -> String {
+    let mut out = String::new();
+    let mut at = 0;
+    for example in examples(text) {
+        out.push_str(&text[at..example.range.start]);
+        out.push_str(&format!("```python\n{}```\n", example.plaster));
+        match effect(name, &example) {
+            Some(Ok(diff)) => out.push_str(&format!("\n```diff\n{diff}```\n")),
+            Some(Err(error)) => out.push_str(&format!("\n```\n{error:#}\n```\n")),
+            None => {}
+        }
+        at = example.range.end;
+    }
+    out.push_str(&text[at..]);
+    out
+}
+
 /// One function's page, or `None` if the vocabulary has no `name`.
 pub fn page(name: &str) -> Option<String> {
     let entry = entries().into_iter().find(|e| e.name == name)?;
@@ -113,7 +184,7 @@ pub fn page(name: &str) -> Option<String> {
             out.push_str(&format!("\n{details}\n"));
         }
         if let Some(examples) = &docs.examples {
-            out.push_str(&format!("\n## Examples\n\n{examples}\n"));
+            out.push_str(&format!("\n## Examples\n\n{}\n", with_effects(name, examples)));
         }
     }
     Some(out)
@@ -154,6 +225,7 @@ fn highlight(code: &str, language: &str) -> String {
         "" | "python" | "py" | "starlark" | "star" => "py",
         "cxx" | "cc" | "cpp" | "c++" | "h" => "cpp",
         "ts" | "typescript" | "js" => "js",
+        "diff" | "patch" => "diff",
         "gn" | "gni" => "py",
         other => other,
     };
@@ -214,7 +286,9 @@ pub fn render(markdown: &str) -> String {
                 restyle(&mut out, &styles);
                 out.push_str("\n\n");
             }
-            Event::End(TagEnd::Paragraph) => out.push_str(if lists.is_empty() { "\n\n" } else { "\n" }),
+            Event::End(TagEnd::Paragraph) => {
+                out.push_str(if lists.is_empty() { "\n\n" } else { "\n" })
+            }
             Event::Start(Tag::List(start)) => lists.push(start),
             Event::End(TagEnd::List(_)) => {
                 lists.pop();
@@ -252,7 +326,9 @@ pub fn render(markdown: &str) -> String {
             }
             Event::Start(Tag::CodeBlock(kind)) => {
                 let language = match kind {
-                    CodeBlockKind::Fenced(info) => info.split_whitespace().next().unwrap_or("").to_owned(),
+                    CodeBlockKind::Fenced(info) => {
+                        info.split_whitespace().next().unwrap_or("").to_owned()
+                    }
                     CodeBlockKind::Indented => String::new(),
                 };
                 block = Some((language, String::new()));
@@ -303,39 +379,43 @@ mod tests {
         assert!(missing.is_empty(), "{} gaps:\n{}", missing.len(), missing.join("\n"));
     }
 
-    /// The file an example of `name` plasters, of its namespace's language.
-    fn example_file(name: &str) -> &'static str {
-        match name.split_once('.').map_or(name, |(space, _)| space) {
-            "gn_if" => "BUILD.gn",
-            "java" => "Example.java",
-            "ts" => "example.ts",
-            "py" => "example.py",
-            "gn" => "BUILD.gn",
-            "json5" => "example.json5",
-            "text" => "example.txt",
-            _ => "example.cc",
-        }
-    }
-
-    /// Each example is a plaster: it evaluates and builds a graph, each
-    /// call that edits described.
+    /// Each example is a plaster: it builds a graph, each call that edits
+    /// described; and the examples of each show what one does to upstream
+    /// code, applying cleanly and changing it.
     #[test]
     fn examples_are_plasters() {
-        let fence = regex::Regex::new(r"(?s)```python\n(.*?)```").expect("valid");
         let mut failures = Vec::new();
         for entry in entries() {
-            let Some(examples) = entry.function.docs.as_ref().and_then(|d| d.examples.clone()) else {
+            let Some(text) = entry.function.docs.as_ref().and_then(|d| d.examples.clone()) else {
                 continue;
             };
-            for (i, block) in fence.captures_iter(&examples).enumerate() {
+            let examples = examples(&text);
+            if !examples.iter().any(|e| e.upstream.is_some()) {
+                failures
+                    .push(format!("{}: no example shows its effect on upstream code", entry.name));
+            }
+            for (i, example) in examples.iter().enumerate() {
                 let file = example_file(&entry.name);
-                let built = crate::build_graph_from_sources(vec![(file.to_owned(), block[1].to_owned())]);
+                let built = crate::build_graph_from_sources(vec![(
+                    file.to_owned(),
+                    example.plaster.clone(),
+                )]);
                 if let Err(error) = built {
                     failures.push(format!("{} example {}: {error:#}", entry.name, i + 1));
+                    continue;
+                }
+                match effect(&entry.name, example) {
+                    Some(Err(error)) => {
+                        failures.push(format!("{} example {}: {error:#}", entry.name, i + 1))
+                    }
+                    Some(Ok(diff)) if !diff.lines().any(|l| l.starts_with(['+', '-'])) => {
+                        failures.push(format!("{} example {}: changes nothing", entry.name, i + 1))
+                    }
+                    _ => {}
                 }
             }
         }
-        assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+        assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
     }
 
     #[test]

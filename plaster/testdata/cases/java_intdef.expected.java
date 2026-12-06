@@ -24,4 +24,12 @@ public class ContextMenuItem {
         int BRAVE_BOOKMARK = 100;
         int BRAVE_SEARCH = BRAVE_BOOKMARK + 1;
     }
+
+    @IntDef({Mode.LIGHT, Mode.DARK, Mode.SYSTEM, Mode.NUM_ENTRIES})
+    public @interface Mode {
+        int LIGHT = 0;
+        int DARK = 1;
+        int SYSTEM = 2;
+        int NUM_ENTRIES = SYSTEM + 1;
+    }
 }

@@ -929,8 +929,29 @@ impl Resolver<'_> {
         let qualifier = spelled.rsplit_once('.').map_or(String::new(), |(q, _)| format!("{q}."));
         let listed: Vec<String> =
             entries.iter().map(|e| format!("{qualifier}{}", entry_name(e))).collect();
-        let last = last_value.range.clone();
-        self.append_to_list(id, index, &last, &listed);
+        // Ahead of `NUM_ENTRIES` if the list holds it, as the constants are.
+        let counted = values.iter().find(|v| {
+            let value = &self.source[v.range.clone()];
+            value.rsplit('.').next() == Some("NUM_ENTRIES")
+        });
+        match counted {
+            Some(count) => {
+                let start = count.range.start;
+                let own_line = self.source[self.line_start(start)..start].trim().is_empty();
+                let text: String = match own_line {
+                    true => {
+                        let indent = line_indent(self.source, start).to_owned();
+                        listed.iter().map(|v| format!("{v},\n{indent}")).collect()
+                    }
+                    false => listed.iter().map(|v| format!("{v}, ")).collect(),
+                };
+                self.edit(id, index, start..start, text);
+            }
+            None => {
+                let last = last_value.range.clone();
+                self.append_to_list(id, index, &last, &listed);
+            }
+        }
     }
 
     /// The annotations among the declaration's modifiers, by name.

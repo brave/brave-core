@@ -133,6 +133,38 @@ pub fn build_graph_from_sources(sources: Vec<(String, String)>) -> Result<Graph>
     Graph::build(files)
 }
 
+/// What the plaster `star` makes of `upstream`, as `file`: to try a plaster
+/// on a piece of code, as `plaster try` and the help's examples do.
+pub fn try_plaster(file: &str, star: &str, upstream: &str) -> Result<String> {
+    let graph = build_graph_from_sources(vec![(file.to_owned(), star.to_owned())])?;
+    apply(&vendored_ast_grep(), &graph, file, upstream)
+}
+
+/// The lines `before` and `after` differ in, with three of context around
+/// each change, as a diff body: `+` added, `-` removed, ` ` kept.
+pub fn diff_lines(before: &str, after: &str) -> String {
+    let diff = similar::TextDiff::from_lines(before, after);
+    let mut out = String::new();
+    for (i, group) in diff.grouped_ops(3).iter().enumerate() {
+        if i > 0 {
+            out.push_str(" ...\n");
+        }
+        for op in group {
+            for change in diff.iter_changes(op) {
+                let sign = match change.tag() {
+                    similar::ChangeTag::Equal => ' ',
+                    similar::ChangeTag::Insert => '+',
+                    similar::ChangeTag::Delete => '-',
+                };
+                out.push(sign);
+                out.push_str(change.value().trim_end_matches('\n'));
+                out.push('\n');
+            }
+        }
+    }
+    out
+}
+
 /// Applies the graph's edits for `file` to `source`, its pristine upstream.
 pub fn apply(
     ast_grep: &ast_grep::AstGrep,
