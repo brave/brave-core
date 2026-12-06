@@ -13,7 +13,7 @@ use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::{append_to_list, beside, list_elements_in, spaced};
 use crate::lines::{indent_lines, line_indent, line_start};
-use crate::decl::{Action, Code, Kind, Statement};
+use crate::decl::{Action, Code, Kind, Qualifier, Statement};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
@@ -126,14 +126,14 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
         Kind::PyFunction | Kind::PyMethod => json!({"kind": "function_definition", "has": name}),
         Kind::PyAssignment => {
             let mut all = vec![json!({"has": {"field": "left", "regex": spaced(&node.name)}})];
-            if let Some(element) = &node.qualifier {
+            if let Some(Qualifier::Element(element)) = &node.qualifier {
                 all.push(json!({"has": {"field": "right", "has": {"regex": spaced(element)}}}));
             }
             json!({"any": kinds(&["assignment", "augmented_assignment"]), "all": all})
         }
         Kind::PyCall => {
             let mut all = vec![json!({"has": {"field": "function", "regex": spaced(&node.name)}})];
-            if let Some(argument) = &node.qualifier {
+            if let Some(Qualifier::Argument(argument)) = &node.qualifier {
                 all.push(
                     json!({"has": {"field": "arguments", "has": {"regex": spaced(argument)}}}),
                 );
@@ -144,7 +144,10 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             json!({"kind": "pair", "has": {"field": "key", "regex": quoted(&node.name)}})
         }
         Kind::PyEntry => {
-            let key = node.qualifier.as_deref().unwrap_or("name");
+            let key = match &node.qualifier {
+                Some(Qualifier::Key(key)) => key.as_str(),
+                _ => "name",
+            };
             json!({
                 "kind": "dictionary",
                 "inside": {"any": kinds(&["list", "tuple"])},

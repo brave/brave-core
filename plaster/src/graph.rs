@@ -18,7 +18,7 @@ use crate::span::Span;
 use anyhow::{bail, Result};
 
 use crate::conflict::Conflict;
-use crate::decl::{Action, Decl, Expect, Kind, Origin};
+use crate::decl::{Action, Decl, Expect, Kind, Origin, Qualifier};
 use crate::language::Language;
 
 /// A node, by its index in `Graph::nodes`.
@@ -87,7 +87,7 @@ pub struct Node {
     /// How many times it must match: once for a scope.
     pub expect: Expect,
     /// What tells the scope apart from others of its name.
-    pub qualifier: Option<String>,
+    pub qualifier: Option<Qualifier>,
     /// Which of its matches within its parent the scope is, from 1.
     pub nth: Option<u32>,
 }

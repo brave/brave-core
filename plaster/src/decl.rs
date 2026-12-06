@@ -763,6 +763,43 @@ pub enum Action {
     },
 }
 
+/// What tells a scope apart from others of its name.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Allocative)]
+pub enum Qualifier {
+    /// An overload's parameter types, in order: `int, const Foo&`.
+    Parameters(String),
+    /// An argument a call, or an anonymous class's construction, is given,
+    /// blanks collapsed.
+    Argument(String),
+    /// An element of the value an assignment assigns, blanks collapsed.
+    Element(String),
+    /// An entry an anonymous enum holds.
+    Entry(String),
+    /// The key whose value names a dict among a list's.
+    Key(String),
+    /// The text a region's last line holds.
+    End(String),
+    /// The call declaring a GN target, e.g. `source_set`.
+    TargetType(String),
+    /// A GN variable an import supplies, rather than one the file assigns.
+    Imported,
+}
+
+impl fmt::Display for Qualifier {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Qualifier::Parameters(text)
+            | Qualifier::Argument(text)
+            | Qualifier::Element(text)
+            | Qualifier::Entry(text)
+            | Qualifier::Key(text)
+            | Qualifier::End(text)
+            | Qualifier::TargetType(text) => f.write_str(text),
+            Qualifier::Imported => f.write_str("imported"),
+        }
+    }
+}
+
 /// A scope and what to do in it.
 #[derive(Clone, Debug, Allocative)]
 pub struct Decl {
@@ -776,7 +813,7 @@ pub struct Decl {
     pub children: Vec<Decl>,
     /// What tells the scope apart from others of its name, e.g. the call
     /// declaring a GN target.
-    pub qualifier: Option<String>,
+    pub qualifier: Option<Qualifier>,
     /// Which of the scope's matches within its parent it is, from 1, when
     /// it has several.
     pub nth: Option<u32>,

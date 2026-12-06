@@ -17,7 +17,7 @@ use serde_json::{json, Value};
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{collapse, extended_condition, extended_expression, list_elements, parenthesised, spaced};
-use crate::decl::{Action, Code, Elements, Kind};
+use crate::decl::{Action, Code, Elements, Kind, Qualifier};
 use crate::lines::{indent_lines, line_indent, line_start};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
@@ -210,7 +210,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 all.push(json!({"has": {"field": "name", "regex": exact(&node.name)}}));
             }
             // An anonymous enum, by one of its entries.
-            if let Some(entry) = &node.qualifier {
+            if let Some(Qualifier::Entry(entry)) = &node.qualifier {
                 all.push(json!({"has": {"field": "body", "has": {
                     "kind": "enumerator",
                     "has": {"field": "name", "regex": exact(entry)},
@@ -350,7 +350,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     json!({"has": {"field": "function", "regex": spaced(&node.name), "pattern": "$FUNCTION"}}),
                     json!({"has": {"field": "arguments", "pattern": "$ARGS"}}),
                 ];
-                if let Some(argument) = &node.qualifier {
+                if let Some(Qualifier::Argument(argument)) = &node.qualifier {
                     all.push(
                         json!({"has": {"field": "arguments", "has": {"regex": spaced(argument)}}}),
                     );
@@ -629,8 +629,8 @@ impl<'a> Cxx<'a> {
     fn bind_by_signature(&mut self, id: NodeId) {
         let node = &self.r.graph.nodes[id];
         let source = self.r.source;
-        let signature = match node.kind {
-            Kind::Method | Kind::Function => node.qualifier.as_ref(),
+        let signature = match &node.qualifier {
+            Some(Qualifier::Parameters(types)) => Some(types),
             _ => None,
         };
         self.r.bind(id, |m| {

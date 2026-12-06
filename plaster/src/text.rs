@@ -9,7 +9,7 @@
 
 use anyhow::{anyhow, Result};
 
-use crate::decl::{Action, Code, Kind, Pattern, Statement};
+use crate::decl::{Action, Code, Kind, Pattern, Qualifier, Statement};
 use crate::graph::{ActionId, Edit, Graph, Resolution};
 use crate::span::Span;
 
@@ -111,7 +111,10 @@ fn bind(
                 .collect()
         }
         Kind::TextRegion => {
-            let end_text = node.qualifier.as_deref().unwrap_or_default();
+            let end_text = match &node.qualifier {
+                Some(Qualifier::End(end)) => end.as_str(),
+                _ => "",
+            };
             let all = lines(source, scope);
             let mut found = Vec::new();
             for (i, line) in all.iter().enumerate() {

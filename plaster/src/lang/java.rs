@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::code::{append_to_list, body_insertion, collapse, extended_condition, inner_indent, list_elements, parenthesised, removal, spaced};
-use crate::decl::{Action, Code, Kind, Statement};
+use crate::decl::{Action, Code, Kind, Qualifier, Statement};
 use crate::lines::{line_indent, line_start};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
@@ -177,7 +177,7 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             if let Some(object) = object {
                 all.push(json!({"has": {"field": "object", "regex": spaced(object)}}));
             }
-            if let Some(argument) = &node.qualifier {
+            if let Some(Qualifier::Argument(argument)) = &node.qualifier {
                 all.push(
                     json!({"has": {"field": "arguments", "has": {"regex": spaced(argument)}}}),
                 );
@@ -477,14 +477,13 @@ impl<'a> Java<'a> {
         let source = self.r.source;
         let params = self.r.matches(&aux_rule_id(self.r.graph, id, "params"));
         self.r.bind(id, |m| match &node.qualifier {
-            None => true,
-            // Matched by its rule.
-            Some(_) if node.kind == Kind::JavaCall => true,
-            Some(wanted) if node.kind == Kind::JavaAnonymous => {
+            // A call is matched by its argument in its rule.
+            None | Some(Qualifier::Argument(_)) if node.kind == Kind::JavaCall => true,
+            Some(Qualifier::Argument(wanted)) => {
                 let args = &source[m.captures["ARGS"]];
                 collapse(args.trim_start_matches('(').trim_end_matches(')')) == *wanted
             }
-            Some(wanted) => {
+            Some(Qualifier::Parameters(wanted)) => {
                 let types: Vec<String> = params
                     .iter()
                     .filter(|p| m.range.contains(p.range))
@@ -492,6 +491,7 @@ impl<'a> Java<'a> {
                     .collect();
                 types.join(", ") == *wanted
             }
+            _ => true,
         });
     }
 
@@ -1236,7 +1236,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
             continue;
         }
         rules.push(scope_rule(graph, id));
-        if node.qualifier.is_some() {
+        if matches!(node.qualifier, Some(Qualifier::Parameters(_))) {
             rules.push(params_rule(graph, id));
         }
         if node.kind == Kind::JavaConstructor {

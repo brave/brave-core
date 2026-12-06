@@ -21,7 +21,7 @@ use serde_json::{json, Value};
 
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
-use crate::decl::{Action, Code, GnValue, Kind};
+use crate::decl::{Action, Code, GnValue, Kind, Qualifier};
 use crate::lines::line_indent;
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
@@ -637,7 +637,10 @@ fn scope_of(graph: &Graph, id: NodeId) -> Scope {
     let node = &graph.nodes[id];
     Scope {
         target: node.name.clone(),
-        kind: node.qualifier.clone(),
+        kind: match &node.qualifier {
+            Some(Qualifier::TargetType(kind)) => Some(kind.clone()),
+            _ => None,
+        },
         template: node
             .parent
             .filter(|&p| graph.nodes[p].kind == Kind::GnTemplate)
@@ -659,7 +662,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
             Kind::GnTarget => body_rule(&scope_of(graph, id)),
             Kind::GnTemplate => template_rule(&node.name),
             Kind::GnCondition => condition_block_rule(graph, id, true),
-            Kind::GnVariable if node.qualifier.as_deref() == Some("imported") => last_import_rule(),
+            Kind::GnVariable if node.qualifier == Some(Qualifier::Imported) => last_import_rule(),
             Kind::GnVariable => json!({
                 "kind": "assignment_statement",
                 "pattern": format!("{} = $VALUE", node.name),

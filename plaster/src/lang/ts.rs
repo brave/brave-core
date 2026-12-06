@@ -13,7 +13,7 @@ use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::code::{append_to_list, body_insertion, collapse, list_elements, spaced};
 use crate::lines::{line_indent, line_start};
-use crate::decl::{Action, Code, Kind, Statement};
+use crate::decl::{Action, Code, Kind, Qualifier, Statement};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
@@ -149,7 +149,7 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
         }
         Kind::TsCall => {
             let mut all = vec![json!({"has": {"field": "function", "regex": spaced(&node.name)}})];
-            if let Some(argument) = &node.qualifier {
+            if let Some(Qualifier::Argument(argument)) = &node.qualifier {
                 all.push(
                     json!({"has": {"field": "arguments", "has": {"regex": spaced(argument)}}}),
                 );

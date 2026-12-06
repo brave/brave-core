@@ -32,19 +32,23 @@ use starlark::values::tuple::UnpackTuple;
 use starlark::values::UnpackValue;
 use starlark::values::{starlark_value, NoSerialize, StarlarkValue, Value, ValueLike};
 
-use crate::decl::{Action, Code, Decl, Elements, Expect, GnValue, Kind, Origin, Pattern, Shared, Statement};
+use crate::code::collapse;
+use crate::decl::{
+    Action, Code, Decl, Elements, Expect, GnValue, Kind, Origin, Pattern, Qualifier, Shared, Statement,
+};
 
-/// The value a scope call returns: a frozen declaration and the identity its
-/// registry knows it by.
+/// The value a scope call returns: the identity its registry knows its
+/// declaration by, which the registry alone holds.
 #[derive(Debug, ProvidesStaticType, NoSerialize, Allocative)]
 struct Node {
     id: usize,
-    decl: Decl,
+    kind: Kind,
+    name: String,
 }
 
 impl fmt::Display for Node {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}({:?})", self.decl.kind.as_str(), self.decl.name)
+        write!(f, "{}({:?})", self.kind.as_str(), self.name)
     }
 }
 
@@ -119,7 +123,7 @@ fn declare<'v>(
         if !registry.adopted.borrow_mut().insert(node.id) {
             bail!("{node} is already part of another scope");
         }
-        adopted.push(node.decl.clone());
+        adopted.push(registry.nodes.borrow()[node.id].clone());
     }
     let decl = Decl {
         kind,
@@ -132,8 +136,19 @@ fn declare<'v>(
         description: description(eval),
     };
     let mut nodes = registry.nodes.borrow_mut();
-    nodes.push(decl.clone());
-    Ok(Node { id: nodes.len() - 1, decl })
+    nodes.push(decl);
+    Ok(Node { id: nodes.len() - 1, kind, name: name.to_owned() })
+}
+
+/// The node, with its declaration changed by `change`.
+fn amend(eval: &Evaluator, node: Node, change: impl FnOnce(&mut Decl)) -> Node {
+    change(&mut registry(eval).nodes.borrow_mut()[node.id]);
+    node
+}
+
+/// The node's declaration's actions so far.
+fn actions_of(eval: &Evaluator, node: &Node) -> Vec<Action> {
+    registry(eval).nodes.borrow()[node.id].actions.clone()
 }
 
 /// A class-like scope: `cxx.type`, `cxx.struct` or `cxx.union`.
@@ -1592,11 +1607,8 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         if name.is_empty() && containing.is_none() {
             bail!("cxx.enum: give the enum's name, or `containing` for an anonymous one");
         }
-        let mut node = declare(eval, Kind::Enum, name, vec![action], &[])?;
-        if let Some(entry) = containing {
-            node.decl.qualifier = Some(entry.to_owned());
-            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-        }
+        let node = declare(eval, Kind::Enum, name, vec![action], &[])?;
+        let node = qualify(eval, node, containing.map(|e| Qualifier::Entry(e.to_owned())));
         let shared = shared_actions("cxx.enum", remove, None, false, None, None)?;
         with_actions(eval, node, shared)
     }
@@ -1890,36 +1902,37 @@ fn shared_actions<'v>(
 
 /// The call, adding its `add_argument` at `position` among its arguments,
 /// from 0, rather than after the last.
-fn with_argument_position(eval: &Evaluator, mut node: Node, position: Option<i32>) -> Result<Node> {
+fn with_argument_position(eval: &Evaluator, node: Node, position: Option<i32>) -> Result<Node> {
     let Some(position) = position else {
         return Ok(node);
     };
-    let what = node.decl.kind.as_str();
+    let what = node.kind.as_str();
     let position = usize::try_from(position)
         .map_err(|_| anyhow!("{what}: `argument_position` counts from 0"))?;
-    let index = node
-        .decl
-        .actions
-        .iter()
-        .position(|a| matches!(a, Action::AddArgument(_)))
+    let (index, argument) = actions_of(eval, &node)
+        .into_iter()
+        .enumerate()
+        .find_map(|(index, action)| match action {
+            Action::AddArgument(argument) => Some((index, argument)),
+            _ => None,
+        })
         .ok_or_else(|| anyhow!("{what}: `argument_position` places `add_argument`"))?;
-    let Action::AddArgument(argument) = node.decl.actions[index].clone() else {
-        unreachable!("found above");
-    };
-    let action = Action::Shared(Shared::InsertArgument { argument, position });
-    node.decl.actions[index] = action.clone();
-    registry(eval).nodes.borrow_mut()[node.id].actions[index] = action;
-    Ok(node)
+    Ok(amend(eval, node, |decl| {
+        decl.actions[index] = Action::Shared(Shared::InsertArgument { argument, position })
+    }))
 }
 
 /// The node, with `extra` actions besides those it was declared with.
-fn with_actions(eval: &Evaluator, mut node: Node, extra: Vec<Action>) -> Result<Node> {
-    if extra.is_empty() {
-        return Ok(node);
+fn with_actions(eval: &Evaluator, node: Node, extra: Vec<Action>) -> Result<Node> {
+    Ok(amend(eval, node, |decl| decl.actions.extend(extra)))
+}
+
+/// The node, told apart from others of its name by `qualifier`, if any.
+fn qualify(eval: &Evaluator, node: Node, qualifier: Option<Qualifier>) -> Node {
+    match qualifier {
+        Some(qualifier) => amend(eval, node, |decl| decl.qualifier = Some(qualifier)),
+        None => node,
     }
-    node.decl.actions.extend(extra.iter().cloned());
-    registry(eval).nodes.borrow_mut()[node.id].actions.extend(extra);
-    Ok(node)
 }
 
 fn checked(pattern: Pattern) -> Result<PatternValue> {
@@ -2073,9 +2086,8 @@ fn text_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = body_actions(prepend, append);
         actions.extend(shared_actions("text.region", remove, None, false, None, None)?);
-        let mut node = declare(eval, Kind::TextRegion, start, actions, &children.items)?;
-        node.decl.qualifier = Some(end.to_owned());
-        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        let node = declare(eval, Kind::TextRegion, start, actions, &children.items)?;
+        let node = qualify(eval, node, Some(Qualifier::End(end.to_owned())));
         with_nth(eval, node, nth)
     }
 }
@@ -2402,9 +2414,8 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         for name in strings("gn.target", "remove", remove)? {
             actions.push(Action::RemoveAttribute(name));
         }
-        let mut node = declare(eval, Kind::GnTarget, name, actions, &children.items)?;
-        node.decl.qualifier = r#type.map(str::to_owned);
-        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        let node = declare(eval, Kind::GnTarget, name, actions, &children.items)?;
+        let node = qualify(eval, node, r#type.map(|t| Qualifier::TargetType(t.to_owned())));
         let shared = shared_actions("gn.target", false, None, false, wrap, None)?;
         with_actions(eval, node, shared)
     }
@@ -2622,11 +2633,8 @@ fn gn_members(builder: &mut GlobalsBuilder) {
                 .into_iter()
                 .map(|value| Action::SubtractFromList { list: name.to_owned(), value }),
         );
-        let mut node = declare(eval, Kind::GnVariable, name, actions, &[])?;
-        if imported {
-            node.decl.qualifier = Some("imported".to_owned());
-            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-        }
+        let node = declare(eval, Kind::GnVariable, name, actions, &[])?;
+        let node = qualify(eval, node, imported.then_some(Qualifier::Imported));
         Ok(node)
     }
 
@@ -3047,11 +3055,8 @@ fn py_members(builder: &mut GlobalsBuilder) {
         )?);
         actions.extend(around(insert_before, insert_after));
         let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
-        let mut node = declare(eval, Kind::PyAssignment, &name, actions, &children.items)?;
-        if let Some(element) = where_element {
-            node.decl.qualifier = Some(element.split_whitespace().collect::<Vec<_>>().join(" "));
-            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-        }
+        let node = declare(eval, Kind::PyAssignment, &name, actions, &children.items)?;
+        let node = qualify(eval, node, where_element.map(|e| Qualifier::Element(collapse(e))));
         let node = with_nth(eval, node, nth)?;
         let shared = shared_actions("py.assignment", remove, None, false, None, None)?;
         with_actions(eval, node, shared)
@@ -3114,7 +3119,7 @@ fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] argument_position: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut node = call_scope(
+        let node = call_scope(
             eval,
             Kind::PyCall,
             callee,
@@ -3126,13 +3131,11 @@ fn py_members(builder: &mut GlobalsBuilder) {
             insert_after,
             None,
         )?;
-        if remove {
-            if !node.decl.actions.is_empty() {
-                bail!("py.call: a call removed takes no other action");
-            }
-            node.decl.actions.push(Action::Statement(Statement::Remove));
-            registry(eval).nodes.borrow_mut()[node.id].actions.push(Action::Statement(Statement::Remove));
+        if remove && !actions_of(eval, &node).is_empty() {
+            bail!("py.call: a call removed takes no other action");
         }
+        let remove = remove.then_some(Action::Statement(Statement::Remove));
+        let node = with_actions(eval, node, remove.into_iter().collect())?;
         let node = with_nth(eval, node, nth)?;
         let node = with_argument_position(eval, node, argument_position)?;
         let shared = shared_actions("py.call", false, None, disable, None, None)?;
@@ -3268,11 +3271,8 @@ fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut node = declare(eval, Kind::PyEntry, name, Vec::new(), &children.items)?;
-        if let Some(key) = key {
-            node.decl.qualifier = Some(key.to_owned());
-            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-        }
+        let node = declare(eval, Kind::PyEntry, name, Vec::new(), &children.items)?;
+        let node = qualify(eval, node, key.map(|k| Qualifier::Key(k.to_owned())));
         let shared = shared_actions("py.entry", remove, None, false, None, None)?;
         with_actions(eval, node, shared)
     }
@@ -4169,7 +4169,7 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] argument_position: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut node = call_scope(
+        let node = call_scope(
             eval,
             Kind::TsCall,
             callee,
@@ -4181,13 +4181,11 @@ fn ts_members(builder: &mut GlobalsBuilder) {
             insert_after,
             None,
         )?;
-        if remove {
-            if !node.decl.actions.is_empty() {
-                bail!("ts.call: a call removed takes no other action");
-            }
-            node.decl.actions.push(Action::Statement(Statement::Remove));
-            registry(eval).nodes.borrow_mut()[node.id].actions.push(Action::Statement(Statement::Remove));
+        if remove && !actions_of(eval, &node).is_empty() {
+            bail!("ts.call: a call removed takes no other action");
         }
+        let remove = remove.then_some(Action::Statement(Statement::Remove));
+        let node = with_actions(eval, node, remove.into_iter().collect())?;
         let node = with_nth(eval, node, nth)?;
         let node = with_argument_position(eval, node, argument_position)?;
         let shared = shared_actions("ts.call", false, None, disable, None, None)?;
@@ -4469,24 +4467,21 @@ fn body_actions(prepend: Option<&str>, append: Option<&str>) -> Vec<Action> {
 
 /// Tells a C++ overload apart by its parameters' types, as
 /// `cxx::parameter_types` reads them.
-fn with_signature(eval: &Evaluator, mut node: Node, signature: Option<&str>) -> Result<Node> {
-    if let Some(signature) = signature {
-        node.decl.qualifier = Some(crate::lang::cxx::parameter_types(signature));
-        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-    }
-    Ok(node)
+fn with_signature(eval: &Evaluator, node: Node, signature: Option<&str>) -> Result<Node> {
+    let types = signature.map(crate::lang::cxx::parameter_types);
+    Ok(qualify(eval, node, types.map(Qualifier::Parameters)))
 }
 
 /// Picks out the `nth` of a scope's matches within its parent, from 1.
-fn with_nth(eval: &Evaluator, mut node: Node, nth: Option<i32>) -> Result<Node> {
-    if let Some(nth) = nth {
-        if nth < 1 {
-            bail!("{}: `nth` counts matches from 1", node.decl.kind.as_str());
-        }
-        node.decl.nth = Some(nth as u32);
-        registry(eval).nodes.borrow_mut()[node.id].nth = node.decl.nth;
-    }
-    Ok(node)
+fn with_nth(eval: &Evaluator, node: Node, nth: Option<i32>) -> Result<Node> {
+    let Some(nth) = nth else {
+        return Ok(node);
+    };
+    let nth = u32::try_from(nth)
+        .ok()
+        .filter(|&n| n >= 1)
+        .ok_or_else(|| anyhow!("{}: `nth` counts matches from 1", node.kind.as_str()))?;
+    Ok(amend(eval, node, |decl| decl.nth = Some(nth)))
 }
 
 /// The statements to insert around a Java scope's statement.
@@ -4502,16 +4497,15 @@ fn around(before: Option<&str>, after: Option<&str>) -> Vec<Action> {
 }
 
 /// Qualifies a Java method or constructor scope by its parameter types.
-fn qualify_by_params(eval: &Evaluator, mut node: Node, params: Option<Value>) -> Result<Node> {
-    if let Some(params) = params {
-        let types = UnpackListOrTuple::<&str>::unpack_value(params)
-            .ok()
-            .flatten()
-            .ok_or_else(|| anyhow!("`params` lists the parameter types"))?;
-        node.decl.qualifier = Some(types.items.join(", "));
-        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-    }
-    Ok(node)
+fn qualify_by_params(eval: &Evaluator, node: Node, params: Option<Value>) -> Result<Node> {
+    let Some(params) = params else {
+        return Ok(node);
+    };
+    let types = UnpackListOrTuple::<&str>::unpack_value(params)
+        .ok()
+        .flatten()
+        .ok_or_else(|| anyhow!("`params` lists the parameter types"))?;
+    Ok(qualify(eval, node, Some(Qualifier::Parameters(types.items.join(", ")))))
 }
 
 #[starlark_module]
@@ -5682,11 +5676,8 @@ fn java_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = append {
             actions.push(Action::Append(vec![Code::new(code)]));
         }
-        let mut node = declare(eval, Kind::JavaAnonymous, r#type, actions, &children.items)?;
-        if let Some(args) = args {
-            node.decl.qualifier = Some(args.split_whitespace().collect::<Vec<_>>().join(" "));
-            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-        }
+        let node = declare(eval, Kind::JavaAnonymous, r#type, actions, &children.items)?;
+        let node = qualify(eval, node, args.map(|a| Qualifier::Argument(collapse(a))));
         Ok(node)
     }
 
@@ -5835,11 +5826,8 @@ fn call_scope<'v>(
         actions.push(Action::ReplaceCallee(callee.to_owned()));
     }
     actions.extend(around(insert_before, insert_after));
-    let mut node = declare(eval, kind, callee, actions, children)?;
-    if let Some(argument) = where_arg {
-        node.decl.qualifier = Some(argument.split_whitespace().collect::<Vec<_>>().join(" "));
-        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-    }
+    let node = declare(eval, kind, callee, actions, children)?;
+    let node = qualify(eval, node, where_arg.map(|a| Qualifier::Argument(collapse(a))));
     Ok(node)
 }
 
@@ -6237,7 +6225,7 @@ pub fn evaluate(filename: &str, source: String) -> Result<Vec<Decl>> {
                 if !adopted.contains(&node.id) {
                     bail!(
                         "{}: {node} is assigned to `{}` but never attached",
-                        node.decl.origin,
+                        registry.nodes.borrow()[node.id].origin,
                         name.as_str()
                     );
                 }
