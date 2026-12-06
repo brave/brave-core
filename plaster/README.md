@@ -173,7 +173,7 @@ regexes.
 | `graph`        | the graph, and every invariant                                                        | `decl`                                              |
 | `edit`         | apply checked edits                                                                   | `graph`                                             |
 | `resolver`     | scopes bound to rule matches, their edits, and the statement and list actions         | `graph`, `code`                                     |
-| `cxx`          | C++ rules, bindings and edits                                                         | `graph`, `edit`, `code`, `preprocessor`, `ast_grep` |
+| `cxx`          | C++ rules, bindings and edits                                                         | `resolver`, `code`, `preprocessor`, `ast_grep`      |
 | `code`         | edits to statements, lists and conditions that read alike across languages            | `decl`, `lines`                                     |
 | `preprocessor` | directives, conditional branches, macro lists and metadata blocks, read from C++ text | –                                                   |
 | `text`         | regexes: bindings and edits                                                           | `graph`                                             |
@@ -182,7 +182,7 @@ regexes.
 | `py`           | Python rules, bindings and edits                                                      | `resolver`, `ast_grep`                              |
 | `ts`           | TypeScript rules, bindings and edits                                                  | `resolver`, `ast_grep`                              |
 | `json5`        | JSON5 rules, bindings and edits, with the JavaScript grammar                          | `graph`, `edit`, `ast_grep`                         |
-| `java`         | Java rules, bindings and edits                                                        | `resolver`, `edit`, `code`, `ast_grep`              |
+| `java`         | Java rules, bindings and edits                                                        | `resolver`, `code`, `ast_grep`                      |
 | `blank`        | the macro-blanked copy C++ scopes are matched against                                 | –                                                   |
 | `sequence`     | values placed in turn, recorded against upstream                                      | `graph`                                             |
 | `span`         | byte spans of upstream text, which bindings and edits record                          | –                                                   |

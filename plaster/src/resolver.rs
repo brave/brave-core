@@ -160,6 +160,12 @@ impl<'a> Resolver<'a> {
         self.push(act, range, text, None);
     }
 
+    /// Records an edit `act` makes within another node's span, as a
+    /// section's members are within its type's.
+    pub fn edit_within(&mut self, act: ActionId, within: NodeId, range: Span, text: String) {
+        self.push(act, range, text, Some(within));
+    }
+
     fn push(&mut self, act: ActionId, range: Span, text: String, within: Option<NodeId>) {
         let edit = Edit { range, text, within, creates: None, made_by: vec![act] };
         self.resolution.edits.push(edit);
