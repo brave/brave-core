@@ -9,6 +9,7 @@
 
 #include "base/command_line.h"
 #include "base/feature_list.h"
+#include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
 #include "base/path_service.h"
@@ -19,10 +20,8 @@
 #include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
-#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/webshare/mac/sharing_service_operation.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/browser/web_contents.h"
@@ -33,13 +32,8 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "services/network/public/cpp/network_switches.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "url/gurl.h"
-
-#if BUILDFLAG(IS_MAC)
-#include "base/files/file_path.h"
-#include "chrome/browser/webshare/mac/sharing_service_operation.h"
 #include "third_party/blink/public/mojom/webshare/webshare.mojom.h"
-#endif
+#include "url/gurl.h"
 
 namespace {
 
@@ -128,11 +122,9 @@ class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
     host_resolver()->AddRule("*", "127.0.0.1");
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
 
-#if BUILDFLAG(IS_MAC)
     webshare::SharingServiceOperation::SetSharePickerCallbackForTesting(
         base::BindRepeating(&ShareServiceSanitizerBrowserTestBase::OnMacShare,
                             base::Unretained(this)));
-#endif
   }
 
   brave::URLSanitizerService* GetSanitizer() {
@@ -193,7 +185,6 @@ class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
   }
 
  private:
-#if BUILDFLAG(IS_MAC)
   void OnMacShare(content::WebContents* web_contents,
                   const std::vector<base::FilePath>& file_paths,
                   const std::string& text,
@@ -203,7 +194,6 @@ class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
     last_shared_url_ = url.spec();
     std::move(close_callback).Run(blink::mojom::ShareError::OK);
   }
-#endif
 
   base::test::ScopedFeatureList feature_list_;
   content::ContentMockCertVerifier mock_cert_verifier_;
