@@ -698,8 +698,6 @@ call rather than its text.
 | Helper | Purpose |
 |---|---|
 | `preprocessor_if(cond)`, `jinja_if(cond)`, `gn_if(cond)` | Guards for `wrap` and for inserted code |
-| `return_if(cond, value = None)` | Early-return prologue (subsumes `preempt_function_impl`'s `return_if`/`return_value`) |
-| `unconditional_return(value)` | The `if ((true)) return X;` idiom, written once with its warning-suppression rationale |
 | `mirror(symbol, name)` | An entry that mirrors an exported symbol in another language |
 | `re(pattern, flags = [])` | A regex anchor |
 | `snippet("""...""")` | Code for any argument taking code, written in triple quotes on lines of their own at the plaster's indentation: it loses those lines and the indentation its lines share, and a blank line it opens or ends with sets it apart. A plain string is taken as written. |
@@ -866,7 +864,7 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `replace = new` | construction, in any scope or the file; a qualified name needs no import | 24 (`new X(` → `new BraveX(`) |
 | `add_entries = [...]` | intdef: constants take `NUM_ENTRIES`'s value onwards and it follows them, and the `@IntDef` list gains them; enum: constants after the last | 8 |
 | `add` / `remove` | imports: each where google-java-format's AOSP order puts it, joining its group or as a new one | 13 |
-| `return_if`, `prepend`, `append` | method, constructor (after its `super(...)` or `this(...)`); `prepend`, `append` members of a type | 20 |
+| `prepend`, `append` | method, constructor (after its `super(...)` or `this(...)`): early returns among them, written as code; members of a type | 20 |
 | `set_value = expr` | field | 2 |
 | `rename_to_impl = name`, `wrapper = code`, `impl_visibility` | method: renamed, with a method of its signature and `wrapper` as body in its place | 3 (each re-emits the signature twice) |
 | `insert_before`, `insert_after` | statement, condition, call (its statement); method, field (as members) | ~25 |
@@ -923,7 +921,7 @@ Two DOTALL regexes, one of which captures the old count to renumber
 | `remove = True` on `ts.call("customElements.define", where_arg = "Class")`: the statement's line, keeping the blank line above | call | `drop_custom_element_registration` (9) |
 | `add_argument`, `replace_callee`, `insert_before`, `insert_after` | call | |
 | `insert_before`, `insert_after`, `replace`, `remove = True` | statement | 1 regex |
-| `prepend`, `return_if`, `append` | method, function | 2 regexes |
+| `prepend`, `append` | method, function: early returns among them, written as code | 2 regexes |
 | `insert_before`, `insert_after`: members around it, above its doc comment | method | 1 regex |
 
 ```py
@@ -1044,7 +1042,7 @@ generic action:
 | `add_after_line`, `add_before_line`, `add_at_end_of_the_file`, `add_after_copyright_notice` | `insert_after`/`insert_before` with a `text.line` anchor; `text.file(append = ...)` |
 | `set_feature_flag_default_state` | `cxx.feature(name, set_default = ...)` |
 | `make_virtual`, `drop_final`, `add_friend` | specialised actions on `cxx.type`/`cxx.method` |
-| `preempt_function_impl` | `cxx.function(..., prepend = ...)` or `cxx.function(..., return_if = ..., return_value = ...)` |
+| `preempt_function_impl` | `cxx.function(..., prepend = ...)`, its `return_if` written as the code it generates |
 | `after_function_impl` | `cxx.function(..., wrap_body(...))` |
 | `rename_class` | `cxx.type(..., rename = ...)` |
 | `add_to_protected`, `add_to_public` | `cxx.section("protected", prepend = ...)`, `cxx.section("public", append = ...)` |
@@ -1089,7 +1087,7 @@ Clustering all 880 regex entries by intent (counts accurate to about ±10%):
 | 3 | Replace a statement or expression | 102 | cc 57, mm 16, h 11, java 10, others 8 | `replace` in a function scope; `replace_callee` |
 | 4 | Swap an instantiated type | 79 | cc 48, java 24, mm 4, h 2 | `replace_construction` |
 | 5 | Add a parameter or argument | 49 | cc 34, h 12, others 3 | `add_parameter`, `add_argument` (symbol-checked) |
-| 6 | Function prologue or early return | 49 | cc 27, java 18, ts 3, gni 1 | `prepend`, `return_if` |
+| 6 | Function prologue or early return | 49 | cc 27, java 18, ts 3, gni 1 | `prepend` |
 | 7 | Append to a list or initialiser | 44 | cc 17, h 8, others 19 | `append_element` |
 | 8 | Rewrite a preprocessor or GN condition | 44 | cc 20, gn 15, others 9 | `pp_if`/`gn.condition` with `set_condition` |
 | 9 | Add a switch case | 41 | cc 38, mm 2 | `add_case` (symbol-checked) |
@@ -1104,7 +1102,7 @@ Clustering all 880 regex entries by intent (counts accurate to about ±10%):
 | 18 | Add or remove an import | 19 | java 13, others 6 | `add_import`, `remove_import` |
 | 19 | XML attributes and elements | 18 | xml | `xml.*` |
 | 20 | Rename to `_ChromiumImpl` | 10 | cc 7, java 3 | `rename_to_impl` |
-| 21 | Force a constant | 8 | cc 5, java 2, h 1 | `replace` with `unconditional_return` or a literal |
+| 21 | Force a constant | 8 | cc 5, java 2, h 1 | `replace` with a snippet or a literal |
 | 22 | Wrap an expression | 3 | cc, java, mm | `wrap_expression` |
 
 About 80 of these could migrate to an existing rewriter today (11 feature

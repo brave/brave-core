@@ -319,6 +319,48 @@ fn quote(text: &str) -> String {
     quoted
 }
 
+/// A Starlark literal for code: a `snippet` of its lines when it has
+/// several and the snippet reads back as the code, else a string.
+fn code(text: &str) -> String {
+    let lines = text.strip_suffix('\n').unwrap_or(text);
+    let simple = text.contains('\n')
+        && !text.contains("\"\"\"")
+        && !text.contains('\\')
+        && !text.lines().any(|l| !l.is_empty() && l.trim().is_empty());
+    if simple {
+        // At no indentation; `align_snippets` indents it once formatted.
+        let framed = format!("\n{lines}\n");
+        if crate::code::snippet(&framed) == text {
+            return format!("snippet(\"\"\"{framed}\"\"\")");
+        }
+    }
+    quote(text)
+}
+
+/// `star` with each snippet's lines indented under the line opening it, and
+/// its closing quotes at that line's indentation.
+fn align_snippets(star: &str) -> String {
+    let mut out = Vec::new();
+    let mut base: Option<String> = None;
+    for line in star.split('\n') {
+        match &base {
+            Some(indent) if line.trim_start().starts_with("\"\"\"") => {
+                out.push(format!("{indent}{}", line.trim_start()));
+                base = None;
+            }
+            Some(indent) if line.trim().is_empty() => out.push(String::new()),
+            Some(indent) => out.push(format!("{indent}    {line}")),
+            None => {
+                if line.ends_with("snippet(\"\"\"") {
+                    base = Some(line[..line.len() - line.trim_start().len()].to_owned());
+                }
+                out.push(line.to_owned());
+            }
+        }
+    }
+    out.join("\n")
+}
+
 /// A raw Starlark string literal for a pattern, when it can be one.
 fn quote_pattern(pattern: &str) -> String {
     if !pattern.contains(['"', '\n']) && !pattern.ends_with('\\') {
@@ -1141,7 +1183,7 @@ fn render(file: &File) -> Result<String> {
                     arguments.push(format!("add = [{}]", headers.join(", ")));
                 }
                 if let Some(code) = &file.after_includes {
-                    arguments.push(format!("after = {}", quote(code)));
+                    arguments.push(format!("after = {}", self::code(code)));
                 }
                 out.push_str(&format!("cxx.includes({})\n", arguments.join(", ")));
             }
@@ -1173,29 +1215,21 @@ fn render(file: &File) -> Result<String> {
                 let mut actions = Vec::new();
                 match function.prologues.as_slice() {
                     [] => {}
-                    [Prologue::ReturnIf { condition, value }] => actions.push(match value {
-                        Some(value) => format!(
-                            "return_if = {}, return_value = {}",
-                            quote(condition),
-                            quote(value)
-                        ),
-                        None => format!("return_if = {}", quote(condition)),
-                    }),
                     // In YAML each runs on the previous one's output and goes
                     // to the top of the body, so the last comes first.
                     prologues => {
                         let code: Vec<String> =
                             prologues.iter().rev().map(Prologue::code).collect();
-                        actions.push(format!("prepend = {}", quote(&code.join("\n"))));
+                        actions.push(format!("prepend = {}", self::code(&code.join("\n"))));
                     }
                 }
                 if !function.before.is_empty() {
                     let code: Vec<String> =
                         function.before.iter().rev().map(Prologue::code).collect();
-                    actions.push(format!("before = {}", quote(&code.join("\n"))));
+                    actions.push(format!("before = {}", self::code(&code.join("\n"))));
                 }
                 if let Some((code, result_var, return_type)) = &function.then {
-                    actions.push(format!("then = {}", quote(code)));
+                    actions.push(format!("then = {}", self::code(code)));
                     if let Some(var) = result_var {
                         actions.push(format!("result_var = {}", quote(var)));
                     }
@@ -1264,7 +1298,7 @@ fn render(file: &File) -> Result<String> {
                         ty.protected.iter().rev().map(|(code, _)| code.as_str()).collect();
                     out.push_str(&format!(
                         "    cxx.section(\"protected\", prepend = {}),\n",
-                        quote(&code.join("\n"))
+                        self::code(&code.join("\n"))
                     ));
                 }
                 if !ty.public.is_empty() {
@@ -1274,10 +1308,10 @@ fn render(file: &File) -> Result<String> {
                     // Each appends after the previous one, so they keep order,
                     // and each is placed as its own block.
                     let append = match ty.public.as_slice() {
-                        [(code, _)] => quote(code),
+                        [(code, _)] => self::code(code),
                         blocks => {
                             let quoted: Vec<String> =
-                                blocks.iter().map(|(code, _)| quote(code)).collect();
+                                blocks.iter().map(|(code, _)| self::code(code)).collect();
                             format!("[{}]", quoted.join(", "))
                         }
                     };
@@ -1976,7 +2010,7 @@ pub fn convert_in(yaml: &str, upstream: Option<&Upstream>) -> Converted {
         if let Some(upstream) = upstream {
             scope_regexes(&mut file, upstream)?;
         }
-        format_star(&render(&file)?)
+        Ok(align_snippets(&format_star(&render(&file)?)?))
     })();
     Converted { rewriters, star }
 }

@@ -37,7 +37,7 @@ java.type(
     # Check the Brave location bar at the start of the expansion-layout update.
     java.method(
         "updateLocationBarLayoutForExpansionAnimation",
-        return_if = "!BraveToolbarLayout.class.cast(this).isLocationBarValid(mLocationBar)",
+        prepend = "if (!BraveToolbarLayout.class.cast(this).isLocationBarValid(mLocationBar)) return;",
     ),
     java.method(
         "drawWithoutBackground",
@@ -61,7 +61,7 @@ java.type(
     # Check the Brave location bar at the start of the legacy focus-animation setup.
     java.method(
         "createAndRunFocusAnimatorLegacy",
-        return_if = "!BraveToolbarLayout.class.cast(this).isLocationBarValid(mLocationBar)",
+        prepend = "if (!BraveToolbarLayout.class.cast(this).isLocationBarValid(mLocationBar)) return;",
     ),
     # Require omnibox focus for the DSE icon focus-animation offset.
     #
@@ -70,5 +70,5 @@ java.type(
     # true once unfocused and the offset that makes room for the DSE icon is
     # never undone. Brave keeps the real omnibox visible on the NTP, where that
     # leaves the status icon shifted out of the location bar background.
-    java.method("getLocationBarOffsetForFocusAnimation", return_if = "!urlHasFocus()", return_value = "0"),
+    java.method("getLocationBarOffsetForFocusAnimation", prepend = "if (!urlHasFocus()) return 0;"),
 )

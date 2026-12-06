@@ -8,8 +8,7 @@ java.type(
     java.method(
         "isEnabled",
         visibility = "protected",
-        return_if = "BraveFoo.isDisabled(profile)",
-        return_value = "false",
+        prepend = "if (BraveFoo.isDisabled(profile)) return false;",
     ),
     # Overloads, told apart by their parameter types.
     java.method("update", params = ["int"], append = "BraveFoo.onUpdate(value);"),

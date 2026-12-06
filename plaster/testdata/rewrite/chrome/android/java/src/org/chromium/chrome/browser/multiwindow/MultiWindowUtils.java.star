@@ -14,10 +14,10 @@ java.type(
     #
     # isMoveToOtherWindowSupported() is still gated by a BraveMultiWindowUtils
     # override instead.
-    java.method("isLinkNavigationToNewWindowSupported", params = [], return_if = "!BraveMultiWindowUtils.shouldEnableMultiWindows()", return_value = "false"),
+    java.method("isLinkNavigationToNewWindowSupported", params = [], prepend = "if (!BraveMultiWindowUtils.shouldEnableMultiWindows()) return false;"),
     # Gate link navigation to an incognito window on Brave's multi-window
     # preference.
-    java.method("isLinkNavigationToIncognitoWindowSupported", params = [], return_if = "!BraveMultiWindowUtils.shouldEnableMultiWindows()", return_value = "false"),
+    java.method("isLinkNavigationToIncognitoWindowSupported", params = [], prepend = "if (!BraveMultiWindowUtils.shouldEnableMultiWindows()) return false;"),
     # Gate link navigation to another window on Brave's multi-window preference,
     # keeping the upstream answer reachable.
     #

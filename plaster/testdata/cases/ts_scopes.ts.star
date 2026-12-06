@@ -37,6 +37,10 @@ ts.type(
         insert_before = "protected accessor aiChatEnabled_: boolean = false;\n\n",
     ),
     # Ahead of what the method returns.
-    ts.method("disabled_", return_if = "!this.syncPrefs", return_value = "true"),
+    ts.method("disabled_", prepend = snippet("""
+        if (!this.syncPrefs) {
+          return true;
+        }
+    """)),
     add_members = ["\nprivate onChange_() {}"],
 )

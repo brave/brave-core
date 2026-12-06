@@ -642,16 +642,13 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A function's definition, by its name as written there: `Foo` or
-    /// `Class::Method`. `prepend` inserts code as its first statements;
-    /// `return_if` (with an optional `return_value`) inserts an early return.
+    /// `Class::Method`. `prepend` inserts code as its first statements.
     // One parameter per keyword argument the scope takes.
     #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
-        #[starlark(require = named)] return_if: Option<&str>,
-        #[starlark(require = named)] return_value: Option<&str>,
         #[starlark(require = named)] before: Option<&str>,
         #[starlark(require = named)] then: Option<&str>,
         #[starlark(require = named)] result_var: Option<&str>,
@@ -663,17 +660,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         if then.is_none() && (result_var.is_some() || return_type.is_some() || before.is_some()) {
             bail!("cxx.function: `before`, `result_var` and `return_type` need `then`");
         }
-        let code = match (prepend, return_if, return_value) {
-            (Some(_), Some(_), _) => bail!("cxx.function: give `prepend` or `return_if`, not both"),
-            (Some(_), None, Some(_)) => bail!("cxx.function: `return_value` needs `return_if`"),
-            (Some(code), None, None) => Some(code.to_owned()),
-            (None, Some(condition), value) => Some(match value {
-                Some(value) => format!("if ({condition}) return {value};"),
-                None => format!("if ({condition}) return;"),
-            }),
-            (None, None, Some(_)) => bail!("cxx.function: `return_value` needs `return_if`"),
-            (None, None, None) => None,
-        };
         // In the order their insertions after the body's `{` come: `before`,
         // then the wrapping lambda's head, then `prepend` inside it.
         let mut actions = Vec::new();
@@ -687,7 +673,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
                 return_type: return_type.map(str::to_owned),
             });
         }
-        actions.extend(code.map(Action::Prepend));
+        actions.extend(prepend.map(|code| Action::Prepend(code.to_owned())));
         match (rename_to_impl, wrapper) {
             (Some(impl_name), Some(wrapper)) => actions.push(Action::RenameToImpl {
                 name: impl_name.to_owned(),
@@ -1464,34 +1450,6 @@ fn py_definition_actions(
     Ok(actions)
 }
 
-/// The statements a TypeScript function or method's body arguments ask for.
-fn ts_body_actions(
-    what: &str,
-    prepend: Option<&str>,
-    return_if: Option<&str>,
-    return_value: Option<&str>,
-    append: Option<&str>,
-) -> Result<Vec<Action>> {
-    let mut actions = Vec::new();
-    match (prepend, return_if, return_value) {
-        (Some(_), Some(_), _) => bail!("{what}: give `prepend` or `return_if`, not both"),
-        (_, None, Some(_)) => bail!("{what}: `return_value` needs `return_if`"),
-        (Some(code), None, None) => actions.push(Action::Prepend(code.to_owned())),
-        (None, Some(condition), value) => {
-            let statement = match value {
-                Some(value) => format!("return {value};"),
-                None => "return;".to_owned(),
-            };
-            actions.push(Action::Prepend(format!("if ({condition}) {{\n  {statement}\n}}")));
-        }
-        (None, None, None) => {}
-    }
-    if let Some(code) = append {
-        actions.push(Action::Append(vec![code.to_owned()]));
-    }
-    Ok(actions)
-}
-
 /// The members `add_members` adds, after the member `after` names.
 fn ts_members_action<'v>(
     what: &str,
@@ -1600,23 +1558,21 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A method of the enclosing class, a getter or static among them;
-    /// `nth` tells a getter and its setter apart. `prepend` and `return_if`
-    /// insert code at the start of its body, `append` at its end;
+    /// `nth` tells a getter and its setter apart. `prepend` inserts code at
+    /// the start of its body, `append` at its end;
     /// `insert_before` and `insert_after` add members around it.
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
-        #[starlark(require = named)] return_if: Option<&str>,
-        #[starlark(require = named)] return_value: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut actions = ts_body_actions("ts.method", prepend, return_if, return_value, append)?;
+        let mut actions = body_actions(prepend, append);
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::TsMethod, name, actions, &children.items)?;
         with_nth(eval, node, nth)
@@ -1676,18 +1632,16 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::TsVariable, name, actions, &children.items)
     }
 
-    /// A function declaration, exported or not; `prepend`, `return_if` and
-    /// `append` as for `ts.method`.
+    /// A function declaration, exported or not; `prepend` and `append` as
+    /// for `ts.method`.
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
-        #[starlark(require = named)] return_if: Option<&str>,
-        #[starlark(require = named)] return_value: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let actions = ts_body_actions("ts.function", prepend, return_if, return_value, append)?;
+        let actions = body_actions(prepend, append);
         declare(eval, Kind::TsFunction, name, actions, &children.items)
     }
 
@@ -1912,29 +1866,17 @@ fn entries<'v>(what: &str, add_entries: Option<Value<'v>>) -> Result<Vec<String>
     Ok(entries)
 }
 
-/// The actions a Java method or constructor's body arguments ask for.
-fn body_actions(
-    what: &str,
-    prepend: Option<&str>,
-    return_if: Option<&str>,
-    return_value: Option<&str>,
-    append: Option<&str>,
-) -> Result<Vec<Action>> {
+/// The statements a function or method's body arguments ask for: `prepend`
+/// at its start, `append` at its end.
+fn body_actions(prepend: Option<&str>, append: Option<&str>) -> Vec<Action> {
     let mut actions = Vec::new();
-    match (prepend, return_if, return_value) {
-        (Some(_), Some(_), _) => bail!("{what}: give `prepend` or `return_if`, not both"),
-        (_, None, Some(_)) => bail!("{what}: `return_value` needs `return_if`"),
-        (Some(code), None, None) => actions.push(Action::Prepend(code.to_owned())),
-        (None, Some(condition), value) => actions.push(Action::Prepend(match value {
-            Some(value) => format!("if ({condition}) return {value};"),
-            None => format!("if ({condition}) return;"),
-        })),
-        (None, None, None) => {}
+    if let Some(code) = prepend {
+        actions.push(Action::Prepend(code.to_owned()));
     }
     if let Some(code) = append {
         actions.push(Action::Append(vec![code.to_owned()]));
     }
-    Ok(actions)
+    actions
 }
 
 /// Picks out the `nth` of a scope's matches within its parent, from 1.
@@ -2036,8 +1978,8 @@ fn java_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A method of the enclosing type; `params` lists its parameter types,
-    /// as written, to tell overloads apart. `prepend` and `return_if` insert
-    /// code at the start of its body, `append` at its end.
+    /// as written, to tell overloads apart. `prepend` inserts code at the
+    /// start of its body, `append` at its end.
     #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
@@ -2047,8 +1989,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
-        #[starlark(require = named)] return_if: Option<&str>,
-        #[starlark(require = named)] return_value: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
@@ -2062,7 +2002,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
         let mut actions =
             modifier_actions("java.method", visibility, add_modifiers, drop_modifiers)?;
         actions.extend(annotation_actions("java.method", add_annotation, remove_annotation)?);
-        actions.extend(body_actions("java.method", prepend, return_if, return_value, append)?);
+        actions.extend(body_actions(prepend, append));
         match (rename_to_impl, wrapper) {
             (Some(impl_name), Some(wrapper)) => {
                 if let Some(v) = impl_visibility
@@ -2085,8 +2025,8 @@ fn java_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A constructor of the enclosing type; `params` as for `java.method`.
-    /// `prepend` and `return_if` insert code after any `super(...)` or
-    /// `this(...)` call opening it.
+    /// `prepend` inserts code after any `super(...)` or `this(...)` call
+    /// opening it.
     #[allow(clippy::too_many_arguments)]
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2095,7 +2035,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
-        #[starlark(require = named)] return_if: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
@@ -2104,7 +2043,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
         let mut actions =
             modifier_actions("java.constructor", visibility, add_modifiers, drop_modifiers)?;
         actions.extend(annotation_actions("java.constructor", add_annotation, remove_annotation)?);
-        actions.extend(body_actions("java.constructor", prepend, return_if, None, append)?);
+        actions.extend(body_actions(prepend, append));
         let node = declare(eval, Kind::JavaConstructor, "", actions, &children.items)?;
         qualify_by_params(eval, node, params)
     }

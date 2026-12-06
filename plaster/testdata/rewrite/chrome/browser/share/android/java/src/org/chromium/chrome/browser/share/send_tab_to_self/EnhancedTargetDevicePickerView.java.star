@@ -9,7 +9,7 @@ java.type(
     #
     # It links to the Google account device page. Brave hides the same link in
     # the legacy device picker.
-    java.method("updateManageDevicesVisibility", return_if = "visible"),
+    java.method("updateManageDevicesVisibility", prepend = "if (visible) return;"),
     java.method(
         "getNonListHeightForState",
         # Leave no room for the hidden "Manage your devices" footer.
