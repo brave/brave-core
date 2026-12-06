@@ -15,7 +15,6 @@ use starlark::docs::{DocFunction, DocItem, DocMember, DocParam};
 use syntect::easy::HighlightLines;
 use syntect::highlighting::ThemeSet;
 use syntect::parsing::SyntaxSet;
-use syntect::util::as_24_bit_terminal_escaped;
 
 /// A function a plaster can call, by the name it calls it with.
 pub struct Entry {
@@ -260,10 +259,61 @@ fn distance(a: &str, b: &str) -> usize {
 static SYNTAXES: LazyLock<SyntaxSet> = LazyLock::new(SyntaxSet::load_defaults_newlines);
 static THEMES: LazyLock<ThemeSet> = LazyLock::new(ThemeSet::load_defaults);
 
-/// Whether the terminal shows 24-bit colour, which a block's background
-/// needs.
-fn true_colour() -> bool {
-    std::env::var("COLORTERM").is_ok_and(|c| c == "truecolor" || c == "24bit")
+/// How many colours the terminal shows: 24-bit if `COLORTERM` says so,
+/// else 256 if `TERM` does, as macOS Terminal's `xterm-256color` does and
+/// SSH passes on, else the 16 of the ANSI palette.
+#[derive(Clone, Copy, PartialEq)]
+enum Depth {
+    True,
+    Palette256,
+    Ansi16,
+}
+
+fn depth() -> Depth {
+    let colorterm = std::env::var("COLORTERM").unwrap_or_default();
+    let term = std::env::var("TERM").unwrap_or_default();
+    match () {
+        _ if colorterm == "truecolor" || colorterm == "24bit" => Depth::True,
+        _ if term.ends_with("256color") => Depth::Palette256,
+        _ => Depth::Ansi16,
+    }
+}
+
+/// The nearest of the 256-colour palette's 6×6×6 cube and grey ramp.
+fn palette_256(c: syntect::highlighting::Color) -> u8 {
+    let level = |v: u8| -> u8 {
+        match v {
+            0..48 => 0,
+            48..115 => 1,
+            _ => (v - 35) / 40,
+        }
+    };
+    let value = |l: u8| if l == 0 { 0 } else { 55 + 40 * l as i32 };
+    let (r, g, b) = (level(c.r), level(c.g), level(c.b));
+    let cube = 16 + 36 * r + 6 * g + b;
+    let grey_level = ((c.r as u32 + c.g as u32 + c.b as u32) / 3).saturating_sub(3) / 10;
+    let grey_level = grey_level.min(23) as u8;
+    let grey = 232 + grey_level;
+    let distance = |(x, y, z): (i32, i32, i32)| {
+        (x - c.r as i32).pow(2) + (y - c.g as i32).pow(2) + (z - c.b as i32).pow(2)
+    };
+    let cube_rgb = (value(r), value(g), value(b));
+    let grey_value = 8 + 10 * grey_level as i32;
+    match distance(cube_rgb) <= distance((grey_value, grey_value, grey_value)) {
+        true => cube,
+        false => grey,
+    }
+}
+
+/// The escape setting `c` as the foreground, or the background, at `depth`;
+/// none at 16 colours, which keep the terminal's own.
+fn colour(c: syntect::highlighting::Color, background: bool, depth: Depth) -> String {
+    let layer = if background { 48 } else { 38 };
+    match depth {
+        Depth::True => format!("\x1b[{layer};2;{};{};{}m", c.r, c.g, c.b),
+        Depth::Palette256 => format!("\x1b[{layer};5;{}m", palette_256(c)),
+        Depth::Ansi16 => String::new(),
+    }
 }
 
 /// The background of an added and a removed line of a diff.
@@ -273,9 +323,9 @@ const REMOVED: syntect::highlighting::Color =
     syntect::highlighting::Color { r: 0x4a, g: 0x26, b: 0x2a, a: 0xff };
 
 /// `code` as a block: marked down its left by a bar, its language on its
-/// first line, highlighted as the language says, Starlark as Python, and in
-/// a terminal with 24-bit colour, on a background padded to the widest line,
-/// a diff's added and removed lines on green and red.
+/// first line, highlighted as the language says, Starlark as Python, and on
+/// a terminal with 256 colours or more, on a background padded to the widest
+/// line, a diff's added and removed lines on green and red.
 fn highlight(code: &str, language: &str) -> String {
     let extension = match language {
         "" | "python" | "py" | "starlark" | "star" => "py",
@@ -290,7 +340,8 @@ fn highlight(code: &str, language: &str) -> String {
         .unwrap_or_else(|| SYNTAXES.find_syntax_plain_text());
     let theme = &THEMES.themes["base16-ocean.dark"];
     let background = theme.settings.background.unwrap_or(syntect::highlighting::Color::BLACK);
-    let panel = true_colour();
+    let depth = depth();
+    let panel = depth != Depth::Ansi16;
     let label = match language {
         "" => "python",
         other => other,
@@ -300,17 +351,13 @@ fn highlight(code: &str, language: &str) -> String {
     let bar = Style::new().fg_color(Some(AnsiColor::Blue.into())).render();
     let dim = Style::new().dimmed().render();
     let reset = anstyle::Reset.render();
-    let on = |colour: syntect::highlighting::Color| match panel {
-        true => format!("\x1b[48;2;{};{};{}m", colour.r, colour.g, colour.b),
-        false => String::new(),
-    };
-    let pad = |used: usize, colour: syntect::highlighting::Color| match panel {
-        true => format!("{}{}", on(colour), " ".repeat(width.saturating_sub(used))),
+    let pad = |used: usize, row: syntect::highlighting::Color| match panel {
+        true => format!("{}{}", colour(row, true, depth), " ".repeat(width.saturating_sub(used))),
         false => String::new(),
     };
     let mut out = format!(
         "  {bar}▌{reset}{} {dim}{label}{reset}{}{reset}\n",
-        on(background),
+        colour(background, true, depth),
         pad(label.len() + 1, background)
     );
     let mut lines = HighlightLines::new(syntax, theme);
@@ -322,18 +369,15 @@ fn highlight(code: &str, language: &str) -> String {
             _ => background,
         };
         let ranges = lines.highlight_line(line, &SYNTAXES).unwrap_or_default();
-        // Each token's colour on the row's background.
-        let styled: Vec<(syntect::highlighting::Style, &str)> = ranges
-            .into_iter()
-            .map(|(mut style, part)| {
-                style.background = row;
-                (style, part.trim_end_matches('\n'))
-            })
-            .collect();
-        let tokens = as_24_bit_terminal_escaped(&styled, panel);
+        let mut tokens = String::new();
+        for (style, part) in ranges {
+            tokens.push_str(&colour(row, true, depth));
+            tokens.push_str(&colour(style.foreground, false, depth));
+            tokens.push_str(part.trim_end_matches('\n'));
+        }
         out.push_str(&format!(
             "  {bar}▌{reset}{} {tokens}{}{reset}\n",
-            on(row),
+            colour(row, true, depth),
             pad(text.chars().count() + 1, row)
         ));
     }
