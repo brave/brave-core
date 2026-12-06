@@ -14,13 +14,15 @@ pub mod preprocessor;
 use anyhow::Result;
 use serde_json::{json, Value};
 
-use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
-use crate::code::{collapse, extended_condition, extended_expression, list_elements, parenthesised, spaced};
+use crate::code::{
+    collapse, extended_condition, extended_expression, list_elements, parenthesised, spaced,
+};
+use crate::conflict::Conflict;
 use crate::decl::{Action, Code, Elements, Kind, Qualifier};
-use crate::lines::{indent_lines, line_indent, line_start};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Presence, Resolution};
 use crate::language::Language;
+use crate::lines::{indent_lines, line_indent, line_start};
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
 
@@ -676,7 +678,13 @@ impl<'a> Cxx<'a> {
         match last {
             Some(sentinel) => {
                 if name != sentinel {
-                    self.r.conflict(id, Conflict::EnumEndsIn { last: name.to_string(), sentinel: sentinel.to_owned() });
+                    self.r.conflict(
+                        id,
+                        Conflict::EnumEndsIn {
+                            last: name.to_string(),
+                            sentinel: sentinel.to_owned(),
+                        },
+                    );
                     return;
                 }
                 // The sentinel stays last; one carrying a value follows the
@@ -722,7 +730,6 @@ impl<'a> Cxx<'a> {
         self.create_section(act, code);
     }
 
-
     /// The whole of `std::make_unique<T>` whose `T` is `site`: from the
     /// factory's name to its `>`.
     fn factory_call(&self, site: &Span) -> Option<Span> {
@@ -737,7 +744,6 @@ impl<'a> Cxx<'a> {
         self.r.source[close..].starts_with('>').then_some(Span::new(start, close + 1))
     }
 
-
     /// The condition of the directive starting at `start`.
     fn directive_argument(&self, start: usize) -> Span {
         preprocessor::directives(self.r.source)
@@ -746,8 +752,6 @@ impl<'a> Cxx<'a> {
             .map(|d| d.argument)
             .expect("bound to a directive")
     }
-
-
 
     fn extend_condition(&mut self, act: ActionId, joint: &str, clause: &str) {
         let id = act.node;
@@ -806,13 +810,14 @@ impl<'a> Cxx<'a> {
         let existing: Vec<String> = groups.iter().map(label).collect();
         let mut text = String::new();
         for block in blocks {
-            let cases = match crate::lang::cases::parse(self.ast_grep, Language::Cxx, block.as_str())? {
-                Ok(cases) => cases,
-                Err(problem) => {
-                    self.r.conflict(id, problem);
-                    return Ok(());
-                }
-            };
+            let cases =
+                match crate::lang::cases::parse(self.ast_grep, Language::Cxx, block.as_str())? {
+                    Ok(cases) => cases,
+                    Err(problem) => {
+                        self.r.conflict(id, problem);
+                        return Ok(());
+                    }
+                };
             if let Some(present) = cases.labels.iter().find(|l| existing.contains(l)) {
                 self.r.conflict(id, Conflict::AlreadyHasCase(present.clone()));
                 return Ok(());
@@ -828,11 +833,6 @@ impl<'a> Cxx<'a> {
         self.r.edit(act, Span::empty(at), text);
         Ok(())
     }
-
-
-
-
-
 
     fn append_member(&mut self, act: ActionId, blocks: &[Code]) {
         let section = act.node;
@@ -979,41 +979,41 @@ impl<'a> Backend<'a> for Cxx<'a> {
         let node = &self.r.graph.nodes[id];
         match (node.kind, action) {
             (Kind::MacroList, Elements::Prepend(entries) | Elements::Append(entries)) => {
-            let Some(range) = self.r.span(id) else {
-                return;
-            };
-            let Some(list) = preprocessor::macro_lists(self.r.source, &node.name)
-                .into_iter()
-                .find(|l| l.range == range)
-            else {
-                return;
-            };
-            let Some(first) = list.entries.first() else {
-                self.r.conflict(id, Conflict::NoEntries);
-                return;
-            };
-            let indent = line_indent(self.r.source, first.start).to_owned();
-            if matches!(action, Elements::Prepend(_)) {
-                let at = first.start;
-                let text: String =
-                    entries.iter().map(|e| format!("{indent}{e} \\\n")).collect();
-                self.r.edit(act, Span::empty(at), text);
-            } else {
-                let last = list.entries.last().expect("not empty").end;
-                let lines: Vec<String> =
-                    entries.iter().map(|e| format!("{indent}{e}")).collect();
-                self.r.edit(act, Span::empty(last), format!(" \\\n{}", lines.join(" \\\n")));
-            }
+                let Some(range) = self.r.span(id) else {
+                    return;
+                };
+                let Some(list) = preprocessor::macro_lists(self.r.source, &node.name)
+                    .into_iter()
+                    .find(|l| l.range == range)
+                else {
+                    return;
+                };
+                let Some(first) = list.entries.first() else {
+                    self.r.conflict(id, Conflict::NoEntries);
+                    return;
+                };
+                let indent = line_indent(self.r.source, first.start).to_owned();
+                if matches!(action, Elements::Prepend(_)) {
+                    let at = first.start;
+                    let text: String =
+                        entries.iter().map(|e| format!("{indent}{e} \\\n")).collect();
+                    self.r.edit(act, Span::empty(at), text);
+                } else {
+                    let last = list.entries.last().expect("not empty").end;
+                    let lines: Vec<String> =
+                        entries.iter().map(|e| format!("{indent}{e}")).collect();
+                    self.r.edit(act, Span::empty(last), format!(" \\\n{}", lines.join(" \\\n")));
+                }
             }
             (Kind::Metadata, Elements::Append(lines)) => {
-            let Some(range) = self.r.span(id) else {
-                return;
-            };
-            let end = range.start
-                + self.r.source[range].rfind("END_METADATA").expect("found by it");
-            let at = line_start(self.r.source, end);
-            let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
-            self.r.edit(act, Span::empty(at), text);
+                let Some(range) = self.r.span(id) else {
+                    return;
+                };
+                let end =
+                    range.start + self.r.source[range].rfind("END_METADATA").expect("found by it");
+                let at = line_start(self.r.source, end);
+                let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+                self.r.edit(act, Span::empty(at), text);
             }
             _ => resolver::plan_elements(self, act, action),
         }
@@ -1025,12 +1025,8 @@ impl<'a> Backend<'a> for Cxx<'a> {
         let node = &graph.nodes[id];
         match (node.kind, action) {
             (kind, Action::Rename(rename)) if kind.is_type() => {
-                let tokens: Vec<_> = self
-                    .r
-                    .matches(&tokens_id(graph, id))
-                    .iter()
-                    .map(|m| m.range)
-                    .collect();
+                let tokens: Vec<_> =
+                    self.r.matches(&tokens_id(graph, id)).iter().map(|m| m.range).collect();
                 for range in tokens {
                     self.r.edit_beside(act, range, rename.clone());
                 }
@@ -1125,10 +1121,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let indent =
                     self.first_statement_indent(&body).unwrap_or_else(|| format!("{outer}  "));
                 let at = body.start + 1;
-                let text = format!(
-                    "\n{}\n{outer}}}\n\n{outer}{head}{{",
-                    wrapper.indented(&indent)
-                );
+                let text = format!("\n{}\n{outer}}}\n\n{outer}{head}{{", wrapper.indented(&indent));
                 self.r.edit(act, Span::empty(at), text);
             }
             (Kind::Method | Kind::Destructor, Action::MakeVirtual { .. }) => {
@@ -1246,7 +1239,11 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 // the lambda opens after its `{`, and closes, followed by
                 // the code, on the line of its `}`.
                 let head = body.start + 1;
-                self.r.edit(act, Span::empty(head), format!("\n{indent}{declaration}[&]() -> {return_type} {{"));
+                self.r.edit(
+                    act,
+                    Span::empty(head),
+                    format!("\n{indent}{declaration}[&]() -> {return_type} {{"),
+                );
                 let tail = line_start(self.r.source, body.end - 1);
                 let text = format!("{indent}}}();\n{}\n", code.indented(&indent));
                 self.r.edit(act, Span::empty(tail), text);
@@ -1264,11 +1261,14 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
             }
             (Kind::Includes, Action::AfterIncludes(code)) => {
-                match crate::lang::cxx::include::after(self.ast_grep, Language::Cxx, self.r.source, code)? {
+                match crate::lang::cxx::include::after(
+                    self.ast_grep,
+                    Language::Cxx,
+                    self.r.source,
+                    code,
+                )? {
                     Some((at, text)) => self.r.edit_beside(act, Span::empty(at), text),
-                    None => {
-                        self.r.conflict(id, Conflict::NoDirectiveToInsertAfter)
-                    }
+                    None => self.r.conflict(id, Conflict::NoDirectiveToInsertAfter),
                 }
             }
             (Kind::Enum, Action::AddEntries { entries, last }) => {
@@ -1303,9 +1303,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
             // Resolved by `text`, once the scopes are bound.
             (Kind::Regex, Action::Regex { .. }) => {}
             (Kind::Condition, Action::AddOr(clause)) => self.extend_condition(act, "||", clause),
-            (Kind::Condition, Action::AddAnd(clause)) => {
-                self.extend_condition(act, "&&", clause)
-            }
+            (Kind::Condition, Action::AddAnd(clause)) => self.extend_condition(act, "&&", clause),
             (Kind::Condition | Kind::Else | Kind::Loop, Action::Prepend(code)) => {
                 let Some(found) = self.r.single(id) else {
                     return Ok(());
@@ -1333,8 +1331,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 self.r.edit(act, range, text);
             }
             (Kind::Call, Action::ReplaceCallee(callee)) => {
-                let Some(function) = self.r.single(id).map(|m| m.captures["FUNCTION"])
-                else {
+                let Some(function) = self.r.single(id).map(|m| m.captures["FUNCTION"]) else {
                     return Ok(());
                 };
                 self.r.edit(act, function, callee.clone());
@@ -1362,8 +1359,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let indent =
                     line_indent(self.r.source, self.r.single(id).expect("bound").range.start)
                         .to_owned();
-                let text: String =
-                    labels.iter().map(|l| format!("\n{indent}case {l}:")).collect();
+                let text: String = labels.iter().map(|l| format!("\n{indent}case {l}:")).collect();
                 self.r.edit(act, Span::empty(at), text);
             }
             (Kind::Case, Action::Prepend(code)) => {
@@ -1401,9 +1397,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     return Ok(());
                 };
                 match found.captures.get("DEFAULT") {
-                    Some(default) => {
-                        self.r.edit(act, *default, value.clone())
-                    }
+                    Some(default) => self.r.edit(act, *default, value.clone()),
                     None => {
                         let end = found.captures["DECLARATOR"].end;
                         self.r.edit(act, Span::empty(end), format!(" = {value}"));
@@ -1432,8 +1426,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 }
             }
             (Kind::PpIf, Action::AddOr(clause) | Action::AddAnd(clause)) => {
-                let Some(range) =
-                    self.r.single(id).map(|m| m.range).or_else(|| self.r.span(id))
+                let Some(range) = self.r.single(id).map(|m| m.range).or_else(|| self.r.span(id))
                 else {
                     return Ok(());
                 };
@@ -1502,8 +1495,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 });
             }
             (Kind::StaticAssert, Action::Adjust(by)) => {
-                let Some(condition) = self.r.single(id).map(|m| m.captures["CONDITION"])
-                else {
+                let Some(condition) = self.r.single(id).map(|m| m.captures["CONDITION"]) else {
                     return Ok(());
                 };
                 let text = &self.r.source[condition];
@@ -1541,10 +1533,7 @@ fn text_scope(node: &crate::graph::Node, source: &str) -> Option<Vec<Span>> {
     Some(match node.kind {
         Kind::PpIf => preprocessor::branches(source)
             .into_iter()
-            .filter(|b| {
-                collapse(&source[b.directive.argument].replace("\\\n", " "))
-                    == node.name
-            })
+            .filter(|b| collapse(&source[b.directive.argument].replace("\\\n", " ")) == node.name)
             .map(|b| b.range)
             .collect(),
         Kind::MacroList => {

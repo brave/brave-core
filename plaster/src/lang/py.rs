@@ -5,17 +5,16 @@
 
 //! Python vocabulary: bindings and edits, recorded on the graph.
 
-
 use anyhow::Result;
 use serde_json::{json, Value};
 
-use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::{append_to_list, beside, list_elements_in, spaced};
-use crate::lines::{indent_lines, line_indent, line_start};
+use crate::conflict::Conflict;
 use crate::decl::{Action, Code, Kind, Qualifier, Statement};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::lines::{indent_lines, line_indent, line_start};
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
 
@@ -215,7 +214,10 @@ fn statements_rule(graph: &Graph, id: NodeId) -> Rule {
 fn statement_rule(graph: &Graph, id: NodeId) -> Rule {
     let mut construct = declaration(graph, id);
     construct["stopBy"] = json!("end");
-    Rule::new(&aux_rule_id(graph, id, "statement"), json!({"any": statement_kinds(), "has": construct}))
+    Rule::new(
+        &aux_rule_id(graph, id, "statement"),
+        json!({"any": statement_kinds(), "has": construct}),
+    )
 }
 
 fn inline_call(file: Option<&str>) -> String {

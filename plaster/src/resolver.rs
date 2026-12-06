@@ -348,7 +348,9 @@ impl<'a> Resolver<'a> {
             .actions
             .iter()
             .filter_map(|a| match a {
-                Action::Elements(Elements::Remove(names)) => Some(names.iter().map(|n| collapse(n))),
+                Action::Elements(Elements::Remove(names)) => {
+                    Some(names.iter().map(|n| collapse(n)))
+                }
                 _ => None,
             })
             .flatten()

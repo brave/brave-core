@@ -39,13 +39,8 @@ pub fn place_moves(mut resolution: Resolution, source: &str) -> Placed {
             .into_iter()
             .partition(|e| range.contains(e.range));
         resolution.edits = rest;
-        let shifted: Vec<Edit> = inner
-            .iter()
-            .map(|e| Edit {
-                range: e.range.relative_to(range),
-                ..e.clone()
-            })
-            .collect();
+        let shifted: Vec<Edit> =
+            inner.iter().map(|e| Edit { range: e.range.relative_to(range), ..e.clone() }).collect();
         let text = splice(&source[range], &shifted);
         let mut made_by = vec![moved.made_by];
         made_by.extend(inner.iter().flat_map(|e| e.made_by.iter().copied()));
@@ -67,4 +62,3 @@ pub fn place_moves(mut resolution: Resolution, source: &str) -> Placed {
     let Resolution { bindings, edits, conflicts, moves: _ } = resolution;
     Placed { bindings, edits, conflicts }
 }
-

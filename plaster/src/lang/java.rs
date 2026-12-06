@@ -12,13 +12,16 @@ use anyhow::Result;
 use regex::Regex;
 use serde_json::{json, Value};
 
-use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
-use crate::code::{append_to_list, body_insertion, collapse, extended_condition, inner_indent, list_elements, parenthesised, removal, spaced};
+use crate::code::{
+    append_to_list, body_insertion, collapse, extended_condition, inner_indent, list_elements,
+    parenthesised, removal, spaced,
+};
+use crate::conflict::Conflict;
 use crate::decl::{Action, Code, Kind, Qualifier, Statement};
-use crate::lines::{line_indent, line_start};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::lines::{line_indent, line_start};
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
 
@@ -503,9 +506,7 @@ impl<'a> Java<'a> {
         MODIFIER_TOKEN
             .find_iter(&self.r.source[*modifiers])
             .filter(|t| !t.as_str().starts_with('@'))
-            .map(|t| {
-                (t.as_str().to_owned(), Span::from(t.range()).shifted(modifiers.start))
-            })
+            .map(|t| (t.as_str().to_owned(), Span::from(t.range()).shifted(modifiers.start)))
             .collect()
     }
 
@@ -533,7 +534,9 @@ impl<'a> Java<'a> {
         let keywords = self.keywords(found);
         let current = keywords.iter().find(|(k, _)| VISIBILITY.contains(&k.as_str()));
         match (current, visibility) {
-            (Some((k, _)), v) if k == v => self.r.conflict(act.node, Conflict::AlreadyIs(v.to_owned())),
+            (Some((k, _)), v) if k == v => {
+                self.r.conflict(act.node, Conflict::AlreadyIs(v.to_owned()))
+            }
             (None, "package") => self.r.conflict(act.node, Conflict::AlreadyPackagePrivate),
             (Some((_, range)), "package") => {
                 let range = self.with_blanks(range);
@@ -639,7 +642,8 @@ impl<'a> Java<'a> {
             return;
         };
         let start = at_start.then(|| {
-            self.r.matches(&aux_rule_id(self.r.graph, act.node, "invocation"))
+            self.r
+                .matches(&aux_rule_id(self.r.graph, act.node, "invocation"))
                 .iter()
                 .find(|m| body.contains(m.range))
                 .map_or(body.start + 1, |m| m.range.end)
@@ -663,7 +667,8 @@ impl<'a> Java<'a> {
     }
 
     fn existing_imports(&self) -> Vec<(Import, Span)> {
-        self.r.matches(IMPORTS)
+        self.r
+            .matches(IMPORTS)
             .iter()
             .map(|m| (Import::parse(&self.r.source[m.range]), m.range))
             .collect()
@@ -861,7 +866,8 @@ impl<'a> Java<'a> {
         match counted {
             Some(count) => {
                 let start = count.range.start;
-                let own_line = self.r.source[line_start(self.r.source, start)..start].trim().is_empty();
+                let own_line =
+                    self.r.source[line_start(self.r.source, start)..start].trim().is_empty();
                 let text: String = match own_line {
                     true => {
                         let indent = line_indent(self.r.source, start).to_owned();
@@ -980,10 +986,11 @@ impl<'a> Java<'a> {
             return;
         };
         let name = found.captures["NAME"];
-        let start = match (self.r.graph.nodes[act.node].name.contains('.'), found.captures.get("OBJECT")) {
-            (true, Some(object)) => object.start,
-            _ => name.start,
-        };
+        let start =
+            match (self.r.graph.nodes[act.node].name.contains('.'), found.captures.get("OBJECT")) {
+                (true, Some(object)) => object.start,
+                _ => name.start,
+            };
         self.r.edit(act, Span::new(start, name.end), callee.to_owned());
     }
 
@@ -1133,7 +1140,6 @@ impl<'a> Java<'a> {
         let text = format!("\n{}\n{outer}}}\n\n{outer}{head}{{", wrapper.indented(&indent));
         self.r.edit(act, Span::empty(at), text);
     }
-
 }
 
 impl<'a> Backend<'a> for Java<'a> {
@@ -1184,9 +1190,7 @@ impl<'a> Backend<'a> for Java<'a> {
             Action::DropModifiers(modifiers) => self.drop_modifiers(act, modifiers),
             Action::SetExtends(base) => self.set_extends(act, base),
             Action::AddImplements(interfaces) => self.add_implements(act, interfaces),
-            Action::Prepend(code) if node.kind == Kind::JavaCase => {
-                self.prepend_case(act, code)
-            }
+            Action::Prepend(code) if node.kind == Kind::JavaCase => self.prepend_case(act, code),
             Action::Prepend(code) => self.insert_in_body(act, code, true),
             Action::AddOr(clause) => self.extend_condition(act, "||", clause),
             Action::AddAnd(clause) => self.extend_condition(act, "&&", clause),
@@ -1208,9 +1212,7 @@ impl<'a> Backend<'a> for Java<'a> {
             Action::AddImports(names) => self.add_imports(act, names),
             Action::AddAnnotation(annotation) => self.add_annotation(act, annotation),
             Action::RemoveAnnotation(name) => self.remove_annotation(act, name),
-            Action::ReplaceConstruction { with, .. } => {
-                self.replace_construction(act, with)
-            }
+            Action::ReplaceConstruction { with, .. } => self.replace_construction(act, with),
             Action::AddEntries { entries, .. } if node.kind == Kind::JavaEnum => {
                 self.add_enum_constants(act, entries)
             }

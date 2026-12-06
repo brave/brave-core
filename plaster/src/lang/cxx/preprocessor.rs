@@ -86,7 +86,8 @@ pub fn branches(source: &str) -> Vec<Branch> {
             if let Some((current, had)) = open.last_mut()
                 && let Some(started) = current.take()
             {
-                let range = Span::new(started.range.start, line_start(source, directive.range.start));
+                let range =
+                    Span::new(started.range.start, line_start(source, directive.range.start));
                 had.push(branches.len());
                 branches.push(Branch { directive: started, range, closing: Vec::new() });
             }
@@ -123,11 +124,7 @@ pub fn branches(source: &str) -> Vec<Branch> {
 
 /// Where a directive's trailing `// ...` comment names `condition`,
 /// optionally as `#if condition`: the span of the condition in it.
-pub fn comment_naming(
-    source: &str,
-    directive: &Directive,
-    condition: &str,
-) -> Option<Span> {
+pub fn comment_naming(source: &str, directive: &Directive, condition: &str) -> Option<Span> {
     let line = &source[directive.range];
     let comment = line.find("//")? + 2;
     let text = &line[comment..];
@@ -206,8 +203,7 @@ mod tests {
     fn branches_end_at_their_siblings() {
         let source = "#if A\na\n#elif B  // B.\nb\n#else\nc\n#endif\n";
         let found = branches(source);
-        let conditions: Vec<&str> =
-            found.iter().map(|b| &source[b.directive.argument]).collect();
+        let conditions: Vec<&str> = found.iter().map(|b| &source[b.directive.argument]).collect();
         assert_eq!(conditions, ["A", "B"]);
         assert_eq!(&source[found[0].range], "#if A\na\n");
         assert_eq!(&source[found[1].range], "#elif B  // B.\nb\n");

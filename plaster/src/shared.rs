@@ -13,11 +13,11 @@ use serde_json::json;
 
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::append_to_list;
-use crate::lines::{indent_lines, line_indent, line_start, next_line};
 use crate::conflict::Conflict;
 use crate::decl::{Action, Code, Guard, Kind, Shared};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::lines::{indent_lines, line_indent, line_start, next_line};
 use crate::span::Span;
 
 /// Whether `range` has its lines to itself, a comment after it on its last
@@ -212,13 +212,11 @@ impl Planner<'_> {
                 let text = format!("{indent}if ({condition}) {{\n{inner}\n{indent}}}\n");
                 self.edit(id, index, lines, text);
             }
-            Guard::Preprocessor(_) => self.conflict(
-                id,
-                Conflict::GuardsOnly { guard: "preprocessor_if", language: "C++" },
-            ),
+            Guard::Preprocessor(_) => self
+                .conflict(id, Conflict::GuardsOnly { guard: "preprocessor_if", language: "C++" }),
             Guard::Gn(_) => {
                 self.conflict(id, Conflict::GuardsOnly { guard: "gn_if", language: "GN" })
-            },
+            }
         }
     }
 

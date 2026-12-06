@@ -6,8 +6,8 @@
 //! GN lists as `gn format` lays them out: which lists it sorts and how,
 //! where a new assignment goes in a target, and the text of a list.
 
-use std::cmp::Ordering;
 use crate::span::Span;
+use std::cmp::Ordering;
 
 /// How `gn format` orders a list's items, by the list's name.
 #[derive(Clone, Copy, PartialEq, Eq)]

@@ -6,8 +6,8 @@
 //! Edits to code that read alike across languages: statements, lists of
 //! elements and conditions.
 
-use crate::lines::{follows_code, line_indent, line_start};
 use crate::decl::Code;
+use crate::lines::{follows_code, line_indent, line_start};
 use crate::span::Span;
 
 /// A regex matching `text` whatever whitespace separates its characters.
@@ -90,7 +90,6 @@ pub fn collapse(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-
 /// Entries after `last`, the last of a comma-separated list: on its line if
 /// the list is written on one, else each on a line of its own, in the list's
 /// trailing comma style.
@@ -137,12 +136,7 @@ pub fn extended_condition(
 
 /// `inner`, an expression, extended with `joint clause`, parenthesising
 /// either side that would otherwise bind differently.
-pub fn extended_expression(
-    source: &str,
-    inner: Span,
-    joint: &str,
-    clause: &str,
-) -> (Span, String) {
+pub fn extended_expression(source: &str, inner: Span, joint: &str, clause: &str) -> (Span, String) {
     let existing = source[inner].trim();
     let loose = |text: &str| {
         !enclosed(text) && (text.contains('?') || (joint == "&&" && text.contains("||")))

@@ -13,7 +13,6 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-
 use anyhow::{anyhow, bail, Result};
 
 use crate::ast_grep::{AstGrep, Rule};
@@ -1393,10 +1392,8 @@ fn definitions(upstream: &Upstream) -> Result<(Vec<Definition>, Vec<Definition>)
     let functions = found["functions"]
         .iter()
         .filter_map(|m| {
-            let mut inner: Vec<&(String, Span)> = declarators
-                .iter()
-                .filter(|(_, r)| m.range.contains(*r))
-                .collect();
+            let mut inner: Vec<&(String, Span)> =
+                declarators.iter().filter(|(_, r)| m.range.contains(*r)).collect();
             inner.sort_by_key(|(_, r)| r.start);
             // The first is the definition's own; those after it are in its
             // parameters or body.
@@ -1504,18 +1501,13 @@ fn nested_definitions(
 ) -> Vec<NestedDefinition> {
     // The types holding a span, outermost first.
     let owners = |range: &Span| -> Vec<&(String, Span)> {
-        let mut owners: Vec<_> = types
-            .iter()
-            .filter(|(_, t)| t.contains(*range) && *t != *range)
-            .collect();
+        let mut owners: Vec<_> =
+            types.iter().filter(|(_, t)| t.contains(*range) && *t != *range).collect();
         owners.sort_by_key(|(_, t)| t.start);
         owners
     };
     let mut definitions = Vec::new();
-    let mut add = |kind: &'static str,
-                   name: &str,
-                   range: &Span,
-                   siblings: &[(String, Span)]| {
+    let mut add = |kind: &'static str, name: &str, range: &Span, siblings: &[(String, Span)]| {
         let chain = owners(range);
         let parent = chain.last().map(|(_, r)| *r);
         // Named once among those declared in the same type.
@@ -1783,10 +1775,7 @@ fn scope_gn_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
         let ranges = pattern.ranges(upstream.source).unwrap_or_default();
         let held = bodies
             .iter()
-            .filter(|b| {
-                !ranges.is_empty()
-                    && ranges.iter().all(|r| b.range.contains(*r))
-            })
+            .filter(|b| !ranges.is_empty() && ranges.iter().all(|r| b.range.contains(*r)))
             .min_by_key(|b| b.range.len());
         let matches_alone = held.is_some_and(|b| {
             let start = b.range.start;
@@ -1870,10 +1859,7 @@ fn scope_nested_regexes(file: &mut File, upstream: &Upstream, definitions: &[Nes
         let ranges = pattern.ranges(upstream.source).unwrap_or_default();
         let held = definitions
             .iter()
-            .filter(|d| {
-                !ranges.is_empty()
-                    && ranges.iter().all(|r| d.range.contains(*r))
-            })
+            .filter(|d| !ranges.is_empty() && ranges.iter().all(|r| d.range.contains(*r)))
             .min_by_key(|d| d.range.len());
         let matches_alone = held.is_some_and(|d| {
             let start = d.range.start;

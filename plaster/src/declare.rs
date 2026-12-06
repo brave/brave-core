@@ -34,7 +34,8 @@ use starlark::values::{starlark_value, NoSerialize, StarlarkValue, Value, ValueL
 
 use crate::code::collapse;
 use crate::decl::{
-    Action, Code, Decl, Elements, Expect, GnValue, Kind, Origin, Pattern, Qualifier, Shared, Statement,
+    Action, Code, Decl, Elements, Expect, GnValue, Kind, Origin, Pattern, Qualifier, Shared,
+    Statement,
 };
 
 /// The value a scope call returns: the identity its registry knows its
@@ -494,8 +495,11 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let lines = strings("cxx.metadata", "append", append)?;
-        let mut actions =
-            if lines.is_empty() { Vec::new() } else { vec![Action::Elements(Elements::Append(lines))] };
+        let mut actions = if lines.is_empty() {
+            Vec::new()
+        } else {
+            vec![Action::Elements(Elements::Append(lines))]
+        };
         if move_to_end {
             actions.push(Action::MoveToEnd);
         }
@@ -6111,7 +6115,13 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
         if !name(old) || !name(new) {
             bail!("replace_token: `{old}` and `{new}` are each one token");
         }
-        declare(eval, Kind::Token, old, vec![Action::Shared(Shared::ReplaceToken(new.to_owned()))], &[])
+        declare(
+            eval,
+            Kind::Token,
+            old,
+            vec![Action::Shared(Shared::ReplaceToken(new.to_owned()))],
+            &[],
+        )
     }
 
     /// Code on lines before the line holding an anchor.

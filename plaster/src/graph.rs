@@ -11,9 +11,9 @@
 //! the spans each scope node matched, and the edits each node owns. `check`
 //! then validates those facts. Vocabulary code never validates anything.
 
+use crate::span::Span;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
-use crate::span::Span;
 
 use anyhow::{bail, Result};
 
@@ -699,7 +699,11 @@ impl Graph {
             for id in self.file_nodes(file) {
                 let node = &self.nodes[id];
                 for (index, action) in node.actions.iter().enumerate() {
-                    if !resolution.edits.iter().any(|e| e.made_by.contains(&ActionId::new(id, index))) {
+                    if !resolution
+                        .edits
+                        .iter()
+                        .any(|e| e.made_by.contains(&ActionId::new(id, index)))
+                    {
                         errors.push(format!(
                             "{}: {action:?} on {} made no edit",
                             node.origin,

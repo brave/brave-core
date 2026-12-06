@@ -95,20 +95,13 @@ fn line_start(source: &str, offset: usize) -> usize {
 }
 
 /// What a text scope or an anchor binds within `scope`.
-fn bind(
-    node: &crate::graph::Node,
-    source: &str,
-    scope: Span,
-) -> Result<Vec<Span>> {
+fn bind(node: &crate::graph::Node, source: &str, scope: Span) -> Result<Vec<Span>> {
     let collapse = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
     Ok(match node.kind {
         Kind::TextFile => vec![Span::up_to(source.len())],
         Kind::TextLine => {
             let wanted = collapse(&node.name);
-            lines(source, scope)
-                .into_iter()
-                .filter(|l| collapse(&source[*l]) == wanted)
-                .collect()
+            lines(source, scope).into_iter().filter(|l| collapse(&source[*l]) == wanted).collect()
         }
         Kind::TextRegion => {
             let end_text = match &node.qualifier {
@@ -121,9 +114,7 @@ fn bind(
                 if !source[*line].contains(node.name.as_str()) {
                     continue;
                 }
-                if let Some(end) =
-                    all[i + 1..].iter().find(|l| source[**l].contains(end_text))
-                {
+                if let Some(end) = all[i + 1..].iter().find(|l| source[**l].contains(end_text)) {
                     found.push(Span::new(line.start, end.end));
                 }
             }
@@ -144,11 +135,7 @@ fn bind(
 }
 
 /// The edits a text scope's or an anchor's actions make on `range`.
-fn plan(
-    node: &crate::graph::Node,
-    source: &str,
-    range: Span,
-) -> Vec<(usize, Span, String)> {
+fn plan(node: &crate::graph::Node, source: &str, range: Span) -> Vec<(usize, Span, String)> {
     let indent = crate::lines::line_indent(source, range.start);
     let lines_of = |code: &Code| code.indented(indent);
     let before = line_start(source, range.start);
@@ -156,7 +143,9 @@ fn plan(
     let mut edits = Vec::new();
     for (index, action) in node.actions.iter().enumerate() {
         let edit = match (node.kind, action) {
-            (Kind::TextFile, Action::Prepend(code)) => (Span::empty(0), format!("{}\n", code.as_str())),
+            (Kind::TextFile, Action::Prepend(code)) => {
+                (Span::empty(0), format!("{}\n", code.as_str()))
+            }
             (Kind::TextFile, Action::Append(blocks)) => {
                 let lead = if source.is_empty() || source.ends_with('\n') { "" } else { "\n" };
                 let text: String = blocks.iter().map(|c| format!("{}\n", c.as_str())).collect();
@@ -178,10 +167,7 @@ fn plan(
                 let at = line_end(source, range.start);
                 (
                     Span::empty(at),
-                    format!(
-                        "\n{}",
-                        code.indented(crate::lines::line_indent(source, range.start))
-                    ),
+                    format!("\n{}", code.indented(crate::lines::line_indent(source, range.start))),
                 )
             }
             // At the indentation of the lines within, if it has any.
@@ -191,10 +177,8 @@ fn plan(
                     true => crate::lines::line_indent(source, line_start(source, at - 1)),
                     false => crate::lines::line_indent(source, at),
                 };
-                let text: String = blocks
-                    .iter()
-                    .map(|c| format!("{}\n", c.indented(inner)))
-                    .collect();
+                let text: String =
+                    blocks.iter().map(|c| format!("{}\n", c.indented(inner))).collect();
                 (Span::empty(at), text)
             }
             (_, Action::Shared(_)) => continue,

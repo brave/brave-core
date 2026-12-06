@@ -9,9 +9,9 @@
 use anyhow::Result;
 use serde_json::json;
 
-use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::collapse;
+use crate::conflict::Conflict;
 use crate::language::Language;
 
 /// The cases a block holds, in order.

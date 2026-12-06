@@ -5,17 +5,16 @@
 
 //! TypeScript vocabulary: bindings and edits, recorded on the graph.
 
-
 use anyhow::Result;
 use serde_json::{json, Value};
 
-use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::code::{append_to_list, body_insertion, collapse, list_elements, spaced};
-use crate::lines::{line_indent, line_start};
+use crate::conflict::Conflict;
 use crate::decl::{Action, Code, Kind, Qualifier, Statement};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::lines::{line_indent, line_start};
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
 
@@ -342,7 +341,8 @@ impl<'a> Ts<'a> {
         let text = format!("{}\n{separator}", added.join("\n"));
         // Above code's doc comment; a comment above imports is the file's,
         // such as a `@fileoverview`.
-        let at = if joins { first.range.start } else { attached_comments(source, first.range.start) };
+        let at =
+            if joins { first.range.start } else { attached_comments(source, first.range.start) };
         self.r.resolution.edits.push(Edit {
             range: Span::empty(at),
             text,

@@ -19,14 +19,14 @@ use anyhow::Result;
 use regex::Regex;
 use serde_json::{json, Value};
 
-use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
+use crate::conflict::Conflict;
 use crate::decl::{Action, Code, GnValue, Kind, Qualifier};
-use crate::lines::line_indent;
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
-use crate::span::Span;
+use crate::lines::line_indent;
 use crate::sequence::Sequence;
+use crate::span::Span;
 
 const LANGUAGE: Language = Language::Gn;
 static IMPORT: std::sync::LazyLock<Regex> =
@@ -527,9 +527,7 @@ fn new_statement(
     let statement = format!("{name} = {value}");
     let order = lists::attribute_order(name);
     let before = order.and_then(|order| {
-        statements
-            .iter()
-            .find(|s| statement_order(&source[s.range]).is_some_and(|o| o >= order))
+        statements.iter().find(|s| statement_order(&source[s.range]).is_some_and(|o| o >= order))
     });
     match before {
         Some(next) => {
@@ -609,12 +607,7 @@ fn remove_attribute(
         [("assignment", assignment_rule(scope, name)), ("conditions", condition_rule(scope, "."))];
     let found = scan(ast_grep, &rules, source)?;
     let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(name)))?;
-    if found
-        .get("conditions")
-        .into_iter()
-        .flatten()
-        .any(|b| assigns.is_match(&source[b.range]))
-    {
+    if found.get("conditions").into_iter().flatten().any(|b| assigns.is_match(&source[b.range])) {
         return Ok(Err(Conflict::AlsoAssignedInConditional(name.to_owned())));
     }
     let mut edits = Vec::new();
@@ -795,18 +788,16 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         }
                     }
                 }
-                let record = |resolution: &mut Resolution,
-                              index: usize,
-                              range: Span,
-                              text: String| {
-                    resolution.edits.push(Edit {
-                        range,
-                        text,
-                        within: Some(id),
-                        creates: None,
-                        made_by: vec![ActionId::new(id, index)],
-                    });
-                };
+                let record =
+                    |resolution: &mut Resolution, index: usize, range: Span, text: String| {
+                        resolution.edits.push(Edit {
+                            range,
+                            text,
+                            within: Some(id),
+                            creates: None,
+                            made_by: vec![ActionId::new(id, index)],
+                        });
+                    };
                 for (index, action) in node.actions.iter().enumerate() {
                     match action {
                         Action::SetAttribute { name, value } => {
@@ -835,9 +826,9 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                     creates: None,
                                     made_by: vec![ActionId::new(id, index)],
                                 }),
-                                None => resolution
-                                    .conflicts
-                                    .push((id, Conflict::DeclaringCallNotFound)),
+                                None => {
+                                    resolution.conflicts.push((id, Conflict::DeclaringCallNotFound))
+                                }
                             }
                         }
                         Action::RemoveAttribute(name) => {
@@ -862,7 +853,10 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                     text,
                                     within: Some(id),
                                     creates: None,
-                                    made_by: indices.iter().map(|&i| ActionId::new(id, i)).collect(),
+                                    made_by: indices
+                                        .iter()
+                                        .map(|&i| ActionId::new(id, i))
+                                        .collect(),
                                 });
                             }
                         }
@@ -889,9 +883,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 if !makers.is_empty() {
                     let found = scan(ast_grep, &[("first", first_statement_rule())], source)?;
                     let Some(first) = found.get("first").and_then(|m| m.first()) else {
-                        resolution
-                            .conflicts
-                            .push((id, Conflict::NoStatementToImportAbove));
+                        resolution.conflicts.push((id, Conflict::NoStatementToImportAbove));
                         continue;
                     };
                     // Imports join the imports below them, but stand apart
