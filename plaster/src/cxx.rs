@@ -411,6 +411,28 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 ],
                 "inside": {"kind": "field_declaration_list", "inside": {"matches": parent}},
             }),
+            Kind::Else => json!({
+                "kind": "else_clause",
+                "inside": {
+                    "kind": "if_statement",
+                    "has": {"field": "condition", "regex": parenthesised(&node.name)},
+                },
+                "all": [optional_capture(
+                    json!({"kind": "compound_statement", "pattern": "$BODY"}),
+                    json!({"kind": "compound_statement"}),
+                )],
+            }),
+            Kind::Loop => {
+                let header = spaced(&node.name);
+                json!({
+                    "any": [{"kind": "for_statement"}, {"kind": "for_range_loop"}, {"kind": "while_statement"}],
+                    "regex": format!(r"^(?:for|while)\s*\(\s*{}\s*\)", &header[1..header.len() - 1]),
+                    "all": [optional_capture(
+                        json!({"field": "body", "kind": "compound_statement", "pattern": "$BODY"}),
+                        json!({"field": "body", "kind": "compound_statement"}),
+                    )],
+                })
+            }
             Kind::StaticAssert => {
                 let text = spaced(&node.name);
                 json!({
@@ -945,7 +967,7 @@ impl Resolver<'_> {
                 (Kind::Condition, Action::AddAnd(clause)) => {
                     self.extend_condition(id, "&&", clause)
                 }
-                (Kind::Condition, Action::Prepend(code)) => {
+                (Kind::Condition | Kind::Else | Kind::Loop, Action::Prepend(code)) => {
                     let Some(found) = self.single(id).cloned() else {
                         continue;
                     };
@@ -1149,6 +1171,23 @@ impl Resolver<'_> {
                     let at = self.line_start(end);
                     let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
                     self.edit(at..at, text, Some(id), &node.origin);
+                }
+                (Kind::Metadata, Action::MoveToEnd) => {
+                    let Some(range) = self.only(id) else {
+                        continue;
+                    };
+                    // With the blank line after it, to the end, a blank line
+                    // ahead of it.
+                    let end = if self.source[range.end..].starts_with("\n\n") {
+                        range.end + 2
+                    } else {
+                        range.end
+                    };
+                    self.edit(range.start..end, String::new(), None, &node.origin);
+                    let at = self.source.len();
+                    let lead = if self.source.ends_with('\n') { "\n" } else { "\n\n" };
+                    let block = self.source[range.clone()].to_owned();
+                    self.edit(at..at, format!("{lead}{block}\n"), None, &node.origin);
                 }
                 (Kind::StaticAssert, Action::Adjust(by)) => {
                     let Some(condition) = self.single(id).map(|m| m.captures["CONDITION"].clone())

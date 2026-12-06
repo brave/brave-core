@@ -113,6 +113,10 @@ pub enum Kind {
     Constructor,
     /// The destructor declared in the enclosing C++ type.
     Destructor,
+    /// The `else` branch of a C++ `if`, by the `if`'s condition.
+    Else,
+    /// A C++ `for` or `while` loop, by its header.
+    Loop,
     /// A regex, matched within the enclosing scope or the whole file.
     Regex,
 }
@@ -162,7 +166,9 @@ impl Kind {
             | Kind::Metadata
             | Kind::StaticAssert
             | Kind::Constructor
-            | Kind::Destructor => Some("cpp"),
+            | Kind::Destructor
+            | Kind::Else
+            | Kind::Loop => Some("cpp"),
             Kind::GnTarget
             | Kind::GnTemplate
             | Kind::GnCondition
@@ -250,6 +256,8 @@ impl Kind {
             Kind::StaticAssert => "cxx.static_assert",
             Kind::Constructor => "cxx.constructor",
             Kind::Destructor => "cxx.destructor",
+            Kind::Else => "cxx.else_of",
+            Kind::Loop => "cxx.loop",
             Kind::Regex => "re.match",
         }
     }
@@ -418,6 +426,8 @@ pub enum Action {
     RemoveElements(Vec<String>),
     /// Replaces elements of a list where they are, by their text.
     ReplaceElements(Vec<(String, String)>),
+    /// Moves a construct to the end of its file.
+    MoveToEnd,
     /// Sets a preprocessor condition, in each of `expect` branches.
     SetCondition {
         value: String,

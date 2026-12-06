@@ -97,6 +97,8 @@ const CXX_CODE: &[Option<Kind>] = &[
     Some(Kind::Call),
     Some(Kind::Statement),
     Some(Kind::Initialiser),
+    Some(Kind::Else),
+    Some(Kind::Loop),
 ];
 
 /// The Java scopes code is found in, and the top level of the file.
@@ -161,6 +163,8 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::StaticAssert),
         Some(Kind::Constructor),
         Some(Kind::Destructor),
+        Some(Kind::Else),
+        Some(Kind::Loop),
     ];
     match kind {
         Kind::Type | Kind::Struct | Kind::Union => {
@@ -175,7 +179,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Construction
         | Kind::Switch
         | Kind::Initialiser
-        | Kind::Closure => CXX_CODE,
+        | Kind::Closure
+        | Kind::Else
+        | Kind::Loop => CXX_CODE,
         Kind::Case => &[Some(Kind::Switch)],
         Kind::Field => TYPES,
         // Read from the text, so within any scope with a span.

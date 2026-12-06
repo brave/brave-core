@@ -206,6 +206,43 @@ fn declare_type<'v>(
 
 #[starlark_module]
 fn cxx_members(builder: &mut GlobalsBuilder) {
+    /// The `else` branch of the `if` whose condition is `expr`, whitespace
+    /// aside. `prepend` adds statements to it.
+    fn else_of<'v>(
+        #[starlark(require = pos)] expr: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions =
+            prepend.map(|code| vec![Action::Prepend(code.to_owned())]).unwrap_or_default();
+        let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
+        let node = declare(eval, Kind::Else, &expr, actions, &children.items)?;
+        with_nth(eval, node, nth)
+    }
+
+    /// A `for` or `while` loop by its header, whitespace aside: `"int i =
+    /// 0; i < n; ++i"`, `"const auto& tab : tabs"` or `"!done"`. `prepend`
+    /// adds statements to its body.
+    #[allow(clippy::too_many_arguments)]
+    fn r#loop<'v>(
+        #[starlark(require = pos)] header: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions =
+            prepend.map(|code| vec![Action::Prepend(code.to_owned())]).unwrap_or_default();
+        actions.extend(around(insert_before, insert_after));
+        let header = header.split_whitespace().collect::<Vec<_>>().join(" ");
+        let node = declare(eval, Kind::Loop, &header, actions, &children.items)?;
+        with_nth(eval, node, nth)
+    }
+
     /// A branch of a preprocessor conditional, `#if` or `#elif`, by its
     /// condition, whitespace aside. `set_condition` replaces it, in each of
     /// `expect` branches; `add_or` and `add_and` extend it.
@@ -275,16 +312,21 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     }
 
     /// The `BEGIN_METADATA(class ...) ... END_METADATA` block. `append`
-    /// adds lines, e.g. `ADD_PROPERTY_METADATA(...)`, ahead of its end.
+    /// adds lines, e.g. `ADD_PROPERTY_METADATA(...)`, ahead of its end;
+    /// `move_to_end` moves it to the end of the file.
     fn metadata<'v>(
         #[starlark(require = pos)] class: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] append: Option<Value<'v>>,
+        #[starlark(require = named, default = false)] move_to_end: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let lines = strings("cxx.metadata", "append", append)?;
-        let actions =
+        let mut actions =
             if lines.is_empty() { Vec::new() } else { vec![Action::AppendElements(lines)] };
+        if move_to_end {
+            actions.push(Action::MoveToEnd);
+        }
         declare(eval, Kind::Metadata, class, actions, &children.items)
     }
 

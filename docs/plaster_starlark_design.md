@@ -721,10 +721,10 @@ call rather than its text.
 | `cxx.closure(var)` | the lambda a variable is initialised with (`lambda` is reserved) | – |
 | `cxx.enum(name)` | a named enum; `cxx.enum(containing = "X")` for anonymous ones | – |
 | `cxx.condition(expr)` | an `if`/`else if` by condition text, whitespace aside | `nth =` |
-| `cxx.else_of(expr)` | the `else` branch of a condition | – |
+| `cxx.else_of(expr)` | the `else` branch of a condition, by the condition's text | `nth =` |
 | `cxx.switch(expr)` | a switch, by what it switches on | `nth =` |
 | `cxx.case(label)` | a case within a switch, by its label, or `"default"` | – |
-| `cxx.loop(header)` | `for`/`while` by header text | – |
+| `cxx.loop(header)` | a `for`, range `for` or `while`, by what its parentheses hold, whitespace aside | `nth =` |
 | `cxx.call(callee)` | a call within scope, by its callee as written (`"obj->Method"`, `"base::Bind"`) | `nth =`, `where_arg =` |
 | `cxx.statement(text)` | a statement, by its text or the start of it, whitespace aside | `nth =` |
 | `cxx.initialiser(var)` | the braced list a variable is initialised with, directly or as a call's argument (`base::MakeFixedFlatMap<...>({...})`) | – |
@@ -753,9 +753,9 @@ call rather than its text.
 | `rename_to_impl = name`, `wrapper = code` | function: renamed, with a function of its signature and `wrapper` as body in its place | 7 regexes |
 | `replace = new`, `factory = function` | construction: another type, or a function in place of `std::make_unique<T>` | 48 `make_unique<X>`/`unique_ptr<X>`/`new X` regexes |
 | `replace_callee`, `add_argument` | call | regex (`tab_icon.cc` notes the gap) |
-| `insert_before`, `insert_after` | statement, condition, call (its statement); field (as members) | ~170 regexes |
+| `insert_before`, `insert_after` | statement, condition, loop, call (its statement); field (as members) | ~170 regexes |
 | `replace`, `remove = True` | statement | ~100 regexes |
-| `add_or`, `add_and`, `prepend` | condition | 36 regexes |
+| `add_or`, `add_and`, `prepend` | condition; `prepend` also on `else_of` and loop | 36 regexes |
 | `append_element`, `remove_element`, `replace_element` | initialiser | 9 regexes |
 | `wrap = "fmt({})"` | call: in place of its `{}` | 3 regexes (`GetCustomGraphicSize().value_or(\1)`) |
 | `add_case = {labels: body}`, `before = label` | switch: ahead of the case labelled `before`, or of `default`, or before its closing brace | 41 regexes |
@@ -765,7 +765,8 @@ call rather than its text.
 | `set_value = expr` | field: its default member initialiser | 21 regexes |
 | `change_base = {old: new}` | type | regex |
 | `add_capture = "&x"` | closure | 2 regexes (`tab_strip_model.cc`) |
-| `move_to(scope)` | function, metadata | 2 regexes (out of an anonymous namespace; metadata to file end) |
+| `move_to_end = True` | metadata: to the end of the file | 1 regex |
+| `move_to(scope)` | function | 1 regex (out of an anonymous namespace) |
 
 **Examples**
 
