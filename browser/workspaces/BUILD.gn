@@ -20,6 +20,7 @@ source_set("impl") {
   deps = [
     ":workspaces",
     "//base",
+    "//chrome/browser/ui:browser_manager_service",
     "//chrome/browser/ui:browser_tabrestore",
     "//chrome/browser/ui:browser_tabstrip",
     "//chrome/browser/ui:unload_controller",
