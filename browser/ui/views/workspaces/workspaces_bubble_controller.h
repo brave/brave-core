@@ -69,11 +69,11 @@ class WorkspacesBubbleController {
   // DeleteSoon() instead would let a delegate outlive the controller, and so
   // outlive the browser window that its raw_ptr points at.
   void OnBubbleClosed(views::Widget::ClosedReason reason);
-  void OnCreateDialogClosed(views::Widget::ClosedReason reason);
+  void OnWorkspaceDialogClosed(views::Widget::ClosedReason reason);
 
   // Widget first, then the delegate it was pointing at.
   void DestroyBubble();
-  void DestroyCreateDialog();
+  void DestroyWorkspaceDialog();
 
   // Captured when the bubble is shown and used to launch the workspace
   // dialog.
@@ -85,8 +85,8 @@ class WorkspacesBubbleController {
   // are destroyed in reverse declaration order).
   std::unique_ptr<WorkspacesBubbleView> bubble_;
   std::unique_ptr<views::Widget> bubble_widget_;
-  std::unique_ptr<WorkspaceDialog> create_dialog_;
-  std::unique_ptr<views::Widget> create_dialog_widget_;
+  std::unique_ptr<WorkspaceDialog> workspace_dialog_;
+  std::unique_ptr<views::Widget> workspace_dialog_widget_;
 
   ui::ScopedUnownedUserData<WorkspacesBubbleController>
       scoped_unowned_user_data_;

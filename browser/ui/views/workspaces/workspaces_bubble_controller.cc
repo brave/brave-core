@@ -61,21 +61,21 @@ void WorkspacesBubbleController::ShowBubble(views::View* anchor_view,
 
 void WorkspacesBubbleController::ShowWorkspaceDialog(
     std::optional<base::Uuid> workspace_to_rename) {
-  if (create_dialog_widget_) {
+  if (workspace_dialog_widget_) {
     return;
   }
 
   // WorkspaceDialog sets CLIENT_OWNS_WIDGET on itself; the controller
   // keeps ownership of the delegate and owns the returned Widget.
-  create_dialog_ = std::make_unique<WorkspaceDialog>(
+  workspace_dialog_ = std::make_unique<WorkspaceDialog>(
       browser_, std::move(workspace_to_rename));
-  create_dialog_widget_ =
+  workspace_dialog_widget_ =
       base::WrapUnique(constrained_window::CreateBrowserModalDialogViews(
-          create_dialog_.get(), parent_window_));
-  create_dialog_widget_->MakeCloseSynchronous(
-      base::BindOnce(&WorkspacesBubbleController::OnCreateDialogClosed,
+          workspace_dialog_.get(), parent_window_));
+  workspace_dialog_widget_->MakeCloseSynchronous(
+      base::BindOnce(&WorkspacesBubbleController::OnWorkspaceDialogClosed,
                      weak_factory_.GetWeakPtr()));
-  create_dialog_widget_->Show();
+  workspace_dialog_widget_->Show();
 }
 
 void WorkspacesBubbleController::OnBubbleClosed(views::Widget::ClosedReason) {
@@ -93,15 +93,15 @@ void WorkspacesBubbleController::DestroyBubble() {
   bubble_.reset();
 }
 
-void WorkspacesBubbleController::OnCreateDialogClosed(
+void WorkspacesBubbleController::OnWorkspaceDialogClosed(
     views::Widget::ClosedReason) {
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE,
-      base::BindOnce(&WorkspacesBubbleController::DestroyCreateDialog,
+      base::BindOnce(&WorkspacesBubbleController::DestroyWorkspaceDialog,
                      weak_factory_.GetWeakPtr()));
 }
 
-void WorkspacesBubbleController::DestroyCreateDialog() {
-  create_dialog_widget_.reset();
-  create_dialog_.reset();
+void WorkspacesBubbleController::DestroyWorkspaceDialog() {
+  workspace_dialog_widget_.reset();
+  workspace_dialog_.reset();
 }
