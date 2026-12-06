@@ -118,6 +118,15 @@ const JAVA_CODE: &[Option<Kind>] = &[
     Some(Kind::JavaInitialiser),
 ];
 
+/// The TypeScript scopes code is found in, and the top level of the file.
+const TS_CODE: &[Option<Kind>] = &[
+    None,
+    Some(Kind::TsMethod),
+    Some(Kind::TsFunction),
+    Some(Kind::TsCall),
+    Some(Kind::TsStatement),
+];
+
 /// Which kinds a kind may be nested in; `None` is the top level of a file.
 fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
     const TYPES: &[Option<Kind>] = &[Some(Kind::Type), Some(Kind::Struct), Some(Kind::Union)];
@@ -133,6 +142,15 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::GnTemplate),
         Some(Kind::GnCondition),
         Some(Kind::TsCall),
+        Some(Kind::TsType),
+        Some(Kind::TsMethod),
+        Some(Kind::TsProperties),
+        Some(Kind::TsInterface),
+        Some(Kind::TsEnum),
+        Some(Kind::TsVariable),
+        Some(Kind::TsFunction),
+        Some(Kind::TsObjectKey),
+        Some(Kind::TsStatement),
         Some(Kind::JavaType),
         Some(Kind::JavaMethod),
         Some(Kind::JavaConstructor),
@@ -193,10 +211,25 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Enum
         | Kind::PyOverride
         | Kind::TsImports
-        | Kind::TsCall
+        | Kind::TsType
+        | Kind::TsInterface
+        | Kind::TsEnum
+        | Kind::TsFunction
         | Kind::Json5Entry
         | Kind::Json5List
         | Kind::JavaImports => &[None],
+        Kind::TsMethod | Kind::TsProperties => &[Some(Kind::TsType)],
+        Kind::TsCall | Kind::TsStatement | Kind::TsVariable => TS_CODE,
+        Kind::TsObjectKey => &[
+            None,
+            Some(Kind::TsMethod),
+            Some(Kind::TsFunction),
+            Some(Kind::TsCall),
+            Some(Kind::TsStatement),
+            Some(Kind::TsVariable),
+            Some(Kind::TsProperties),
+            Some(Kind::TsObjectKey),
+        ],
         Kind::JavaType | Kind::JavaEnum | Kind::JavaIntDef => {
             &[None, Some(Kind::JavaType), Some(Kind::JavaEnum)]
         }

@@ -893,43 +893,49 @@ Two DOTALL regexes, one of which captures the old count to renumber
 
 **Scopes**
 
-| Scope | Matches |
-|---|---|
-| `ts.imports()` | the import block |
-| `ts.type(name)` | a class (including custom element classes) |
-| `ts.method(name)` | a method, getter or static (`connectedCallback`, `static get properties`) |
-| `ts.properties()` | a Polymer `static get properties()` object or a Lit `static override get properties()` |
-| `ts.interface(name)` | an interface |
-| `ts.enum(name)` | an enum |
-| `ts.variable(name)` | a `const`/`let` declaration, including array and object literals |
-| `ts.function(name)` | a function |
-| `ts.object_key(key)` | a key within an object literal |
-| `ts.call(callee)` | call sites, e.g. `customElements.define` |
-| `ts.template(method = None)` | a Lit `html` template; its children are `html` scopes (see "Replacing the Lit mangler") |
+| Scope | Matches | Disambiguation |
+|---|---|---|
+| `ts.imports()` | the import block | – |
+| `ts.type(name)` | a class (including custom element classes), at the top level, exported or not | – |
+| `ts.method(name)` | a method of the enclosing class, a getter or static among them (`connectedCallback`, `static get properties`) | `nth =` for a getter and its setter |
+| `ts.properties()` | the object a Polymer `static get properties()` or a Lit `static override get properties()` returns | – |
+| `ts.interface(name)` | an interface | – |
+| `ts.enum(name)` | an enum | – |
+| `ts.variable(name)` | a `const`/`let`/`var` declaration within the enclosing scope, including array and object literals | – |
+| `ts.function(name)` | a function declaration at the top level | – |
+| `ts.object_key(key)` | a key, quoted or not, of an object literal within the enclosing scope | `nth =` |
+| `ts.call(callee)` | call sites within the enclosing scope, e.g. `customElements.define` | `nth =`, `where_arg =` |
+| `ts.statement(text)` | a statement within the enclosing scope, by its text or the start of it, whitespace aside | `nth =` |
+| `ts.template(method = None)` | a Lit `html` template; its children are `html` scopes (see "Replacing the Lit mangler") | – |
 
 **Actions**
 
 | Action | On | Today |
 |---|---|---|
 | `add = [...]`: import statements in full, in order, joining the imports or set apart from code (and its doc comment) by a blank line | imports | `add_import` (9) |
-| `add_named_import(module, name)` | imports | regex (`{html}` → `{html, nothing}`) |
-| `add_members = [...]` | interface, class | regex |
-| `add_entries = [...]` (with `mirror`) | enum | regex |
-| `append_element` | array variable | regex |
-| `add_property(name, spec)` | properties | regex |
-| `set` | object key | regex |
+| `add_named = {module: names}`: into the named imports from the module, or a statement of their own | imports | regex (`{html}` → `{html, nothing}`) |
+| `add_members = [...]`, `after = name`: after the member named, or at the end | interface, class | 1 regex |
+| `add_entries = [...]` (with `mirror`) | enum: after its last entry | 1 regex |
+| `append_element`, `remove_element`, `replace_element` | variable: its array or object | 2 regexes |
+| `add = {name: spec}` | properties: after the last | regex |
+| `set = value`, `insert_after = [...]` | object key: its value; entries after it | 1 regex |
 | `remove = True` on `ts.call("customElements.define", where_arg = "Class")`: the statement's line, keeping the blank line above | call | `drop_custom_element_registration` (9) |
-| `prepend`, `return_if`, `append` | method, function | regex |
+| `add_argument`, `replace_callee`, `insert_before`, `insert_after` | call | |
+| `insert_before`, `insert_after`, `replace`, `remove = True` | statement | 1 regex |
+| `prepend`, `return_if`, `append` | method, function | 2 regexes |
+| `insert_before`, `insert_after`: members around it, above its doc comment | method | 1 regex |
 
 ```py
 # chrome/browser/resources/settings_shared/people_page/sync_browser_proxy.ts.star
+# Brave's AI Chat sync type, alongside the upstream per-type flags.
 ts.interface("SyncPrefs",
-    # Brave's AI Chat sync type, alongside the upstream per-type flags.
     add_members = [
         "aiChatManaged: boolean;",
         "aiChatRegistered: boolean;",
         "aiChatSynced: boolean;",
-    ])
+    ],
+    after = "wifiConfigurationsSynced",
+)
 ts.variable("syncPrefsIndividualDataTypes", append_element = "'aiChatSynced'")
 ts.enum("UserSelectableType",
     add_entries = [mirror("cxx:UserSelectableType::kAIChat", "AI_CHAT")])

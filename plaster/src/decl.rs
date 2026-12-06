@@ -29,8 +29,26 @@ pub enum Kind {
     PyOverride,
     /// A TypeScript file's imports.
     TsImports,
-    /// A TypeScript call statement, by its callee, qualified by an argument.
+    /// A TypeScript call, by its callee, qualified by an argument.
     TsCall,
+    /// A TypeScript class.
+    TsType,
+    /// A method of a TypeScript class, including getters and statics.
+    TsMethod,
+    /// The object a class's `static get properties()` returns.
+    TsProperties,
+    /// A TypeScript interface.
+    TsInterface,
+    /// A TypeScript enum.
+    TsEnum,
+    /// A TypeScript `const`, `let` or `var`, by the name it declares.
+    TsVariable,
+    /// A TypeScript function declaration.
+    TsFunction,
+    /// A key of an object literal.
+    TsObjectKey,
+    /// A TypeScript statement, by its text or the start of it.
+    TsStatement,
     /// An entry of a JSON5 list, by its `name`.
     Json5Entry,
     /// A list a JSON5 file's top-level object holds, by its key.
@@ -175,7 +193,17 @@ impl Kind {
             | Kind::GnImports
             | Kind::GnVariable => Some("gn"),
             Kind::PyOverride => Some("python"),
-            Kind::TsImports | Kind::TsCall => Some("typescript"),
+            Kind::TsImports
+            | Kind::TsCall
+            | Kind::TsType
+            | Kind::TsMethod
+            | Kind::TsProperties
+            | Kind::TsInterface
+            | Kind::TsEnum
+            | Kind::TsVariable
+            | Kind::TsFunction
+            | Kind::TsObjectKey
+            | Kind::TsStatement => Some("typescript"),
             Kind::Json5Entry | Kind::Json5List => Some("json5"),
             Kind::JavaImports
             | Kind::JavaType
@@ -216,6 +244,15 @@ impl Kind {
             Kind::PyOverride => "py.inline_chromium_src_override",
             Kind::TsImports => "ts.imports",
             Kind::TsCall => "ts.call",
+            Kind::TsType => "ts.type",
+            Kind::TsMethod => "ts.method",
+            Kind::TsProperties => "ts.properties",
+            Kind::TsInterface => "ts.interface",
+            Kind::TsEnum => "ts.enum",
+            Kind::TsVariable => "ts.variable",
+            Kind::TsFunction => "ts.function",
+            Kind::TsObjectKey => "ts.object_key",
+            Kind::TsStatement => "ts.statement",
             Kind::Json5Entry => "json5.entry",
             Kind::Json5List => "json5.list",
             Kind::JavaImports => "java.imports",
@@ -382,6 +419,17 @@ pub enum Action {
     /// Inserts import statements above a TypeScript file's first statement,
     /// in order.
     AddImports(Vec<String>),
+    /// Adds names to the named imports from each module, or imports them
+    /// from it.
+    AddNamedImports(Vec<(String, Vec<String>)>),
+    /// Adds members to a type: after the member named `after`, or at its
+    /// end.
+    AddMembers {
+        members: Vec<String>,
+        after: Option<String>,
+    },
+    /// Inserts elements after the scope's own, in its list.
+    InsertElementsAfter(Vec<String>),
     /// Removes a statement, and the line break ending its line.
     Remove,
     /// Inserts elements at the start of a list, after the comments opening

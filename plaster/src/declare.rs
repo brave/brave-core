@@ -1135,35 +1135,321 @@ fn py_members(builder: &mut GlobalsBuilder) {
     }
 }
 
+/// The statements a TypeScript function or method's body arguments ask for.
+fn ts_body_actions(
+    what: &str,
+    prepend: Option<&str>,
+    return_if: Option<&str>,
+    return_value: Option<&str>,
+    append: Option<&str>,
+) -> Result<Vec<Action>> {
+    let mut actions = Vec::new();
+    match (prepend, return_if, return_value) {
+        (Some(_), Some(_), _) => bail!("{what}: give `prepend` or `return_if`, not both"),
+        (_, None, Some(_)) => bail!("{what}: `return_value` needs `return_if`"),
+        (Some(code), None, None) => actions.push(Action::Prepend(code.to_owned())),
+        (None, Some(condition), value) => {
+            let statement = match value {
+                Some(value) => format!("return {value};"),
+                None => "return;".to_owned(),
+            };
+            actions.push(Action::Prepend(format!("if ({condition}) {{\n  {statement}\n}}")));
+        }
+        (None, None, None) => {}
+    }
+    if let Some(code) = append {
+        actions.push(Action::Append(vec![code.to_owned()]));
+    }
+    Ok(actions)
+}
+
+/// The members `add_members` adds, after the member `after` names.
+fn ts_members_action<'v>(
+    what: &str,
+    add_members: Option<Value<'v>>,
+    after: Option<&str>,
+) -> Result<Vec<Action>> {
+    let members = strings(what, "add_members", add_members)?;
+    match (members.is_empty(), after) {
+        (true, Some(_)) => bail!("{what}: `after` places `add_members`' members"),
+        (true, None) => Ok(Vec::new()),
+        (false, after) => Ok(vec![Action::AddMembers { members, after: after.map(str::to_owned) }]),
+    }
+}
+
+/// Elements as `append_element`, `remove_element` and `replace_element`
+/// edit them, in that order of application.
+fn element_actions<'v>(
+    what: &str,
+    append_element: Option<Value<'v>>,
+    remove_element: Option<Value<'v>>,
+    replace_element: Option<DictRef<'v>>,
+) -> Result<Vec<Action>> {
+    let mut actions = Vec::new();
+    let mut replaced = Vec::new();
+    for (old, new) in replace_element.iter().flat_map(|d| d.iter()) {
+        let (Some(old), Some(new)) = (old.unpack_str(), new.unpack_str()) else {
+            bail!("{what}: `replace_element` maps elements to their replacements");
+        };
+        replaced.push((old.to_owned(), new.to_owned()));
+    }
+    if !replaced.is_empty() {
+        actions.push(Action::ReplaceElements(replaced));
+    }
+    let removed = strings(what, "remove_element", remove_element)?;
+    if !removed.is_empty() {
+        actions.push(Action::RemoveElements(removed));
+    }
+    let appended = strings(what, "append_element", append_element)?;
+    if !appended.is_empty() {
+        actions.push(Action::AppendElements(appended));
+    }
+    Ok(actions)
+}
+
 #[starlark_module]
 fn ts_members(builder: &mut GlobalsBuilder) {
     /// The file's imports. `add` lists import statements, written in full,
-    /// inserted in order above the file's first statement.
+    /// inserted in order above the file's first statement. `add_named` maps
+    /// modules to names joining the named imports from each, or imported in
+    /// a statement of their own.
     fn imports<'v>(
-        #[starlark(require = named)] add: Value<'v>,
+        #[starlark(require = named)] add: Option<Value<'v>>,
+        #[starlark(require = named)] add_named: Option<DictRef<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let statements = strings("ts.imports", "add", Some(add))?;
-        if statements.is_empty() {
-            bail!("ts.imports: `add` lists no import");
+        let mut actions = Vec::new();
+        let statements = strings("ts.imports", "add", add)?;
+        if !statements.is_empty() {
+            actions.push(Action::AddImports(statements));
         }
-        declare(eval, Kind::TsImports, "", vec![Action::AddImports(statements)], &[])
+        let mut named = Vec::new();
+        for (module, names) in add_named.iter().flat_map(|d| d.iter()) {
+            let Some(module) = module.unpack_str() else {
+                bail!("ts.imports: `add_named` maps modules to names");
+            };
+            let names = strings("ts.imports", "add_named", Some(names))?;
+            if names.is_empty() {
+                bail!("ts.imports: `add_named` imports no name from `{module}`");
+            }
+            named.push((module.to_owned(), names));
+        }
+        if !named.is_empty() {
+            actions.push(Action::AddNamedImports(named));
+        }
+        if actions.is_empty() {
+            bail!("ts.imports: neither `add` nor `add_named` given");
+        }
+        declare(eval, Kind::TsImports, "", actions, &[])
     }
 
-    /// A call statement by its callee, e.g. `customElements.define`, and an
-    /// identifier among its arguments. `remove = True` removes it.
+    /// A class, exported or not. `add_members` adds members, written in
+    /// full, after the member `after` names or at the end of its body.
+    fn r#type<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_members: Option<Value<'v>>,
+        #[starlark(require = named)] after: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = ts_members_action("ts.type", add_members, after)?;
+        declare(eval, Kind::TsType, name, actions, &children.items)
+    }
+
+    /// An interface, exported or not; `add_members` as for `ts.type`.
+    fn interface<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] add_members: Option<Value<'v>>,
+        #[starlark(require = named)] after: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = ts_members_action("ts.interface", add_members, after)?;
+        if actions.is_empty() {
+            bail!("ts.interface: no `add_members` given");
+        }
+        declare(eval, Kind::TsInterface, name, actions, &[])
+    }
+
+    /// A method of the enclosing class, a getter or static among them;
+    /// `nth` tells a getter and its setter apart. `prepend` and `return_if`
+    /// insert code at the start of its body, `append` at its end;
+    /// `insert_before` and `insert_after` add members around it.
+    #[allow(clippy::too_many_arguments)]
+    fn method<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] return_if: Option<&str>,
+        #[starlark(require = named)] return_value: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = ts_body_actions("ts.method", prepend, return_if, return_value, append)?;
+        actions.extend(around(insert_before, insert_after));
+        let node = declare(eval, Kind::TsMethod, name, actions, &children.items)?;
+        with_nth(eval, node, nth)
+    }
+
+    /// The object the enclosing class's `static get properties()` returns,
+    /// Polymer's or Lit's. `add` maps property names to their declarations,
+    /// added after its last.
+    fn properties<'v>(
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add: Option<DictRef<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut properties = Vec::new();
+        for (name, spec) in add.iter().flat_map(|d| d.iter()) {
+            let (Some(name), Some(spec)) = (name.unpack_str(), spec.unpack_str()) else {
+                bail!("ts.properties: `add` maps property names to declarations");
+            };
+            properties.push(format!("{name}: {spec}"));
+        }
+        let actions = if properties.is_empty() {
+            Vec::new()
+        } else {
+            vec![Action::AppendElements(properties)]
+        };
+        declare(eval, Kind::TsProperties, "", actions, &children.items)
+    }
+
+    /// An enum, exported or not. `add_entries` adds entries, `NAME` or
+    /// `NAME = value`, after its last.
+    fn r#enum<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] add_entries: Value<'v>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let entries = entries("ts.enum", Some(add_entries))?;
+        if entries.is_empty() {
+            bail!("ts.enum: `add_entries` lists no entry");
+        }
+        let action = Action::AddEntries { entries, last: None };
+        declare(eval, Kind::TsEnum, name, vec![action], &[])
+    }
+
+    /// A variable, by the name it declares, within the enclosing scope.
+    /// `append_element`, `remove_element` and `replace_element` edit the
+    /// array or object it is initialised with, as elements are written.
+    fn variable<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] append_element: Option<Value<'v>>,
+        #[starlark(require = named)] remove_element: Option<Value<'v>>,
+        #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions =
+            element_actions("ts.variable", append_element, remove_element, replace_element)?;
+        declare(eval, Kind::TsVariable, name, actions, &children.items)
+    }
+
+    /// A function declaration, exported or not; `prepend`, `return_if` and
+    /// `append` as for `ts.method`.
+    fn function<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] return_if: Option<&str>,
+        #[starlark(require = named)] return_value: Option<&str>,
+        #[starlark(require = named)] append: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = ts_body_actions("ts.function", prepend, return_if, return_value, append)?;
+        declare(eval, Kind::TsFunction, name, actions, &children.items)
+    }
+
+    /// A key of an object literal within the enclosing scope, quoted or
+    /// not. `set` replaces its value; `insert_after` adds entries, each
+    /// `key: value`, after it.
+    fn object_key<'v>(
+        #[starlark(require = pos)] key: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] set: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<Value<'v>>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(value) = set {
+            actions.push(Action::SetValue(value.to_owned()));
+        }
+        let entries = strings("ts.object_key", "insert_after", insert_after)?;
+        if !entries.is_empty() {
+            actions.push(Action::InsertElementsAfter(entries));
+        }
+        let node = declare(eval, Kind::TsObjectKey, key, actions, &children.items)?;
+        with_nth(eval, node, nth)
+    }
+
+    /// A call within the enclosing scope, by its callee as written, e.g.
+    /// `customElements.define`; `where_arg`, an argument as written, tells
+    /// calls apart. `remove = True` removes the statement holding it;
+    /// `insert_before` and `insert_after` add statements around it.
+    #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] where_arg: Option<&str>,
         #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] add_argument: Option<&str>,
+        #[starlark(require = named)] replace_callee: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let actions = if remove { vec![Action::Remove] } else { Vec::new() };
-        let mut node = declare(eval, Kind::TsCall, callee, actions, &children.items)?;
-        node.decl.qualifier = where_arg.map(str::to_owned);
-        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-        Ok(node)
+        let mut node = call_scope(
+            eval,
+            Kind::TsCall,
+            callee,
+            &children.items,
+            where_arg,
+            add_argument,
+            replace_callee,
+            insert_before,
+            insert_after,
+            None,
+        )?;
+        if remove {
+            if !node.decl.actions.is_empty() {
+                bail!("ts.call: a call removed takes no other action");
+            }
+            node.decl.actions.push(Action::Remove);
+            registry(eval).nodes.borrow_mut()[node.id].actions.push(Action::Remove);
+        }
+        with_nth(eval, node, nth)
+    }
+
+    /// A statement within the enclosing scope, by its text or the start of
+    /// it, whitespace aside. `replace` replaces it, `remove` removes its
+    /// lines.
+    #[allow(clippy::too_many_arguments)]
+    fn statement<'v>(
+        #[starlark(require = pos)] text: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] replace: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let node = statement_scope(
+            eval,
+            Kind::TsStatement,
+            "ts.statement",
+            text,
+            &children.items,
+            insert_before,
+            insert_after,
+            replace,
+            remove,
+        )?;
+        with_nth(eval, node, nth)
     }
 }
 

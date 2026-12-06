@@ -1,0 +1,3 @@
+ts_scope_errors.ts.star:8:1: ts.object_key("key") matches 2 times in ts_scope_errors.ts
+ts_scope_errors.ts.star:2:1: ts.interface("Prefs"): has no member `bookmarksSynced`
+ts_scope_errors.ts.star:5:1: ts.imports(): `html` is already imported from `//resources/lit/v3_0/lit.rollup.js`

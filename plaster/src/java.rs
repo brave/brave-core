@@ -15,8 +15,8 @@ use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{
-    append_to_list, beside, collapse, element_removal, extended_condition, list_elements,
-    parenthesised, removal, replacement, spaced,
+    append_to_list, beside, body_insertion, collapse, element_removal, extended_condition,
+    inner_indent, list_elements, parenthesised, removal, replacement, spaced,
 };
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
@@ -667,22 +667,6 @@ impl Resolver<'_> {
         }
     }
 
-    /// The indent of the first line in `body` that is code, if any.
-    fn inner_indent(&self, body: &Range<usize>) -> Option<String> {
-        let inner = &self.source[body.start + 1..body.end - 1];
-        inner
-            .lines()
-            .skip(1)
-            .find(|l| {
-                let line = l.trim_start();
-                !line.is_empty()
-                    && !line.starts_with("//")
-                    && !line.starts_with("/*")
-                    && !line.starts_with('*')
-            })
-            .map(|l| l[..l.len() - l.trim_start().len()].to_owned())
-    }
-
     /// Code into the body of `found`: `at_start`, after the `{` (and a
     /// constructor's `super(...)`), or at its end. A blank line the code
     /// opens or ends with sets it apart.
@@ -694,31 +678,15 @@ impl Resolver<'_> {
             self.conflict(id, "has no body".to_owned());
             return;
         };
-        let outer = line_indent(self.source, found.range.start).to_owned();
-        let indent = self.inner_indent(&body).unwrap_or_else(|| format!("{outer}    "));
-        let code = indent_lines(code, &indent);
-        if self.source[body.start + 1..body.end - 1].trim().is_empty() {
-            self.edit(id, index, body.clone(), format!("{{\n{code}\n{outer}}}"));
-            return;
-        }
-        if at_start {
-            let invocation = self
-                .matches(&format!("node_{id}_invocation"))
+        let start = at_start.then(|| {
+            self.matches(&format!("node_{id}_invocation"))
                 .iter()
                 .find(|m| body.start <= m.range.start && m.range.end <= body.end)
-                .map(|m| m.range.end);
-            let at = invocation.unwrap_or(body.start + 1);
-            self.edit(id, index, at..at, format!("\n{code}"));
-        } else {
-            let close = body.end - 1;
-            let line_start = self.source[..close].rfind('\n').map_or(0, |i| i + 1);
-            if self.source[line_start..close].trim().is_empty() {
-                let at = line_start - 1;
-                self.edit(id, index, at..at, format!("\n{code}"));
-            } else {
-                self.edit(id, index, close..close, format!("\n{code}\n{outer}"));
-            }
-        }
+                .map_or(body.start + 1, |m| m.range.end)
+        });
+        let (range, text) =
+            body_insertion(self.source, found.range.start, &body, code, start, "    ");
+        self.edit(id, index, range, text);
     }
 
     fn set_value(&mut self, id: NodeId, index: usize, value: &str) {
@@ -1340,7 +1308,7 @@ impl Resolver<'_> {
             head.replace_range(range.start - head_start..range.end - head_start, &text);
         }
         let outer = line_indent(self.source, found.range.start).to_owned();
-        let indent = self.inner_indent(&body).unwrap_or_else(|| format!("{outer}    "));
+        let indent = inner_indent(self.source, &body).unwrap_or_else(|| format!("{outer}    "));
         let at = body.start + 1;
         let text = format!("\n{}\n{outer}}}\n\n{outer}{head}{{", indent_lines(wrapper, &indent));
         self.edit(id, index, at..at, text);

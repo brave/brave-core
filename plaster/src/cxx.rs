@@ -458,6 +458,15 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::PyOverride
             | Kind::TsImports
             | Kind::TsCall
+            | Kind::TsType
+            | Kind::TsMethod
+            | Kind::TsProperties
+            | Kind::TsInterface
+            | Kind::TsEnum
+            | Kind::TsVariable
+            | Kind::TsFunction
+            | Kind::TsObjectKey
+            | Kind::TsStatement
             | Kind::Json5Entry
             | Kind::Json5List
             | Kind::JavaImports

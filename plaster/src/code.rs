@@ -195,3 +195,48 @@ pub fn removal(source: &str, statement: &Range<usize>) -> Range<usize> {
         statement.clone()
     }
 }
+
+/// The indent of the first line in `body`, a braced block, that is code.
+pub fn inner_indent(source: &str, body: &Range<usize>) -> Option<String> {
+    let inner = &source[body.start + 1..body.end - 1];
+    inner
+        .lines()
+        .skip(1)
+        .find(|l| {
+            let line = l.trim_start();
+            !line.is_empty()
+                && !line.starts_with("//")
+                && !line.starts_with("/*")
+                && !line.starts_with('*')
+        })
+        .map(|l| l[..l.len() - l.trim_start().len()].to_owned())
+}
+
+/// `code` into `body`, the braced block of what starts at `owner`: at
+/// `start`, an offset just inside it, or at its end. An empty body is
+/// rewritten; `unit` indents code in one written on a line.
+pub fn body_insertion(
+    source: &str,
+    owner: usize,
+    body: &Range<usize>,
+    code: &str,
+    start: Option<usize>,
+    unit: &str,
+) -> (Range<usize>, String) {
+    let outer = line_indent(source, owner).to_owned();
+    let indent = inner_indent(source, body).unwrap_or_else(|| format!("{outer}{unit}"));
+    let code = indent_lines(code, &indent);
+    if source[body.start + 1..body.end - 1].trim().is_empty() {
+        return (body.clone(), format!("{{\n{code}\n{outer}}}"));
+    }
+    if let Some(at) = start {
+        return (at..at, format!("\n{code}"));
+    }
+    let close = body.end - 1;
+    let start = line_start(source, close);
+    if source[start..close].trim().is_empty() {
+        (start - 1..start - 1, format!("\n{code}"))
+    } else {
+        (close..close, format!("\n{code}\n{outer}"))
+    }
+}
