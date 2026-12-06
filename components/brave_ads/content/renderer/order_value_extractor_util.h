@@ -42,11 +42,12 @@ std::optional<OrderValueMatchInfo> MaybeResolveValueSelector(
     const base::flat_map<std::string, std::string>& currency_regexes);
 
 // Returns a single non-capturing regex that matches any of the input
-// patterns, or nullptr if none compile.
+// patterns; the input order has no effect on what matches.
 std::unique_ptr<re2::RE2> JoinRegexes(base::span<const std::string> regexes);
 
-// Returns the first order value match found using the keyword heuristic, or
-// `std::nullopt` if none are found.
+// Finds the order value closest to a keyword match, chosen by DOM proximity
+// rather than by `keyword_regex`'s input order. Returns `std::nullopt` if
+// none are found.
 std::optional<OrderValueMatchInfo> MaybeFindLabeledTextNodeValue(
     base::span<const blink::WebNode> text_nodes,
     const base::flat_map<std::string, std::string>& currency_regexes,

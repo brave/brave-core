@@ -46,8 +46,8 @@ std::optional<std::string> MaybeFindCapturedIdInTextNodes(
     const re2::RE2& regex,
     base::optional_ref<const std::string> validation_pattern);
 
-// Returns the first ID captured by any of the provided regexes that passes
-// validation, or `std::nullopt` if none are valid.
+// Tries `id_regexes` in order and returns the first validated ID found;
+// an earlier regex takes precedence over a later one.
 std::optional<std::string> MaybeFindCapturedIdUsingRegexes(
     const blink::WebDocument& web_document,
     base::span<const blink::WebNode> text_nodes,

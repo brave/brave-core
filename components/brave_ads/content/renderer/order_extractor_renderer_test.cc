@@ -176,6 +176,48 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
   EXPECT_EQ("29.85", *mojom_extracted_order->value);
 }
 
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractsSameValueRegardlessOfKeywordRegexOrder) {
+  // Arrange: all keyword regexes are combined into a single alternation
+  // before matching, so reordering them must not change which pair is picked.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Gesamt</span>
+      <span>29,85 €</span>
+    </div>
+    <div>
+      <span>Total</span>
+      <span>$9.99</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr first_order_mojom_patterns = BuildOrderPatterns();
+  first_order_mojom_patterns->value_keyword_regexes = {"(?i)^Gesamt$",
+                                                       "(?i)^Total$"};
+  first_order_mojom_patterns->value_currency_regexes = {
+      {"EUR", R"RE2(\d+,\d{2}\s*€)RE2"}, {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  mojom::OrderPatternsInfoPtr second_order_mojom_patterns =
+      BuildOrderPatterns();
+  second_order_mojom_patterns->value_keyword_regexes = {"(?i)^Total$",
+                                                        "(?i)^Gesamt$"};
+  second_order_mojom_patterns->value_currency_regexes = {
+      {"EUR", R"RE2(\d+,\d{2}\s*€)RE2"}, {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr first_extracted_order =
+      ExtractOrder(std::move(first_order_mojom_patterns));
+  const mojom::ExtractedOrderInfoPtr second_extracted_order =
+      ExtractOrder(std::move(second_order_mojom_patterns));
+  ASSERT_TRUE(first_extracted_order);
+  ASSERT_TRUE(second_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(first_extracted_order->value);
+  EXPECT_EQ("29,85", *first_extracted_order->value);
+  ASSERT_TRUE(second_extracted_order->value);
+  EXPECT_EQ(first_extracted_order->value, second_extracted_order->value);
+}
+
 TEST_F(BraveAdsOrderExtractorRenderViewTest, ExtractIdViaRegex) {
   // Arrange
   LoadHTML(R"HTML(<span>Order Number: ABC123456</span>)HTML");
@@ -518,6 +560,90 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
   mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
   mojom_order_patterns->id_regexes = {R"RE2(Order Number: (\w+))RE2"};
   mojom_order_patterns->id_validation_pattern = "^[A-Za-z0-9]{9}$";
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ABC123456", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractIdFromFirstRegexWhenMultipleRegexesIndependentlyMatch) {
+  // Arrange
+  LoadHTML(R"HTML(
+    <span>Bestellnummer: DEUTSCH12</span>
+    <span>Order Number: ENGLISH99</span>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Bestellnummer:\s*(\w+))RE2",
+                                      R"RE2(Order Number:\s*(\w+))RE2"};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("DEUTSCH12", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractIdFromOtherRegexWhenRegexOrderIsReversed) {
+  // Arrange: both regexes have a match in the DOM, so the first-listed
+  // regex's own match must take priority over the second's.
+  LoadHTML(R"HTML(
+    <span>Bestellnummer: DEUTSCH12</span>
+    <span>Order Number: ENGLISH99</span>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Order Number:\s*(\w+))RE2",
+                                      R"RE2(Bestellnummer:\s*(\w+))RE2"};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ENGLISH99", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractIdFromSecondRegexAfterFirstRegexMatchFailsValidation) {
+  // Arrange
+  LoadHTML(R"HTML(
+    <span>Bestellnummer: short</span>
+    <span>Order Number: ABC123456</span>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Bestellnummer:\s*(\w+))RE2",
+                                      R"RE2(Order Number:\s*(\w+))RE2"};
+  mojom_order_patterns->id_validation_pattern = "^[A-Za-z0-9]{9}$";
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ABC123456", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractIdFromSecondRegexAfterFirstRegexDoesNotMatch) {
+  // Arrange: no text matches the first regex at all.
+  LoadHTML(R"HTML(<span>Order Number: ABC123456</span>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Bestellnummer:\s*(\w+))RE2",
+                                      R"RE2(Order Number:\s*(\w+))RE2"};
 
   // Act
   const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
