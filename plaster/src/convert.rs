@@ -130,6 +130,8 @@ enum Item {
     GnVariable(usize),
     /// The GN targets of one template, or of none.
     GnTemplate(Option<String>),
+    /// Java types holding scoped regexes, from the top level.
+    JavaScope(usize),
     /// A call of its own, such as a regex.
     Call {
         comment: String,
@@ -137,6 +139,53 @@ enum Item {
         /// For a regex, what it matches, to scope it by.
         pattern: Option<Pattern>,
     },
+}
+
+/// A Java type or method regexes are scoped to, with those nested in it.
+struct JavaScope {
+    kind: &'static str,
+    name: String,
+    children: Vec<JavaScope>,
+    regexes: Vec<(String, String)>,
+}
+
+impl JavaScope {
+    /// The scope at `path` below this one, created as needed.
+    fn at(&mut self, path: &[(&'static str, String)]) -> &mut JavaScope {
+        let Some(((kind, name), rest)) = path.split_first() else {
+            return self;
+        };
+        let index = match self.children.iter().position(|c| c.kind == *kind && c.name == *name) {
+            Some(index) => index,
+            None => {
+                self.children.push(JavaScope {
+                    kind,
+                    name: name.clone(),
+                    children: Vec::new(),
+                    regexes: Vec::new(),
+                });
+                self.children.len() - 1
+            }
+        };
+        self.children[index].at(rest)
+    }
+
+    fn render(&self, indent: &str, out: &mut String) {
+        out.push_str(&format!("{indent}{}({},\n", self.kind, quote(&self.name)));
+        let inner = format!("{indent}    ");
+        for child in &self.children {
+            child.render(&inner, out);
+        }
+        for (c, call) in &self.regexes {
+            out.push_str(&comment(c, &inner));
+            out.push_str(&format!("{inner}{call},\n"));
+        }
+        out.push_str(&format!("{indent})"));
+        if !indent.is_empty() {
+            out.push(',');
+        }
+        out.push('\n');
+    }
 }
 
 /// A regex as the converted call compiles it.
@@ -187,6 +236,8 @@ struct File {
     /// up in, and their descriptions.
     ts_imports: Vec<String>,
     ts_import_comments: Vec<String>,
+    /// Java types holding scoped regexes, from the top level.
+    java_scopes: Vec<JavaScope>,
     /// `add_after_includes`'s code.
     after_includes: Option<String>,
     enums: Vec<Enum>,
@@ -998,6 +1049,7 @@ fn render(file: &File) -> Result<String> {
             out.push('\n');
         }
         match item {
+            Item::JavaScope(index) => file.java_scopes[*index].render("", &mut out),
             Item::Call { comment: c, call, .. } => {
                 out.push_str(&comment(c, ""));
                 out.push_str(call);
@@ -1317,9 +1369,147 @@ fn holding(
     (binds && within == ranges).then(|| held.name.clone())
 }
 
+/// A Java type or method a regex may be scoped to: its path of scopes
+/// from the top level, and its span.
+struct JavaDefinition {
+    path: Vec<(&'static str, String)>,
+    range: Range<usize>,
+}
+
+/// The Java types and methods `java.type` and `java.method` bind alone:
+/// types declared at the top level or in a type, methods declared in a
+/// type, each named once among its siblings.
+fn java_definitions(upstream: &Upstream) -> Result<Vec<JavaDefinition>> {
+    let declarations = serde_json::json!({"any": [
+        {"kind": "class_declaration"},
+        {"kind": "interface_declaration"},
+        {"kind": "enum_declaration"},
+        {"kind": "record_declaration"},
+        {"kind": "annotation_type_declaration"},
+    ]});
+    let body = serde_json::json!({"any": [
+        {"kind": "class_body", "inside": declarations},
+        {"kind": "interface_body", "inside": declarations},
+        {"kind": "enum_body_declarations", "inside": {"kind": "enum_body", "inside": declarations}},
+    ]});
+    let mut types = declarations.clone();
+    types["all"] = serde_json::json!([
+        {"has": {"field": "name", "pattern": "$NAME"}},
+        {"any": [{"inside": {"kind": "program"}}, {"inside": body}]},
+    ]);
+    let rules = [
+        Rule::new("types", types),
+        Rule::new(
+            "methods",
+            serde_json::json!({
+                "kind": "method_declaration",
+                "inside": body,
+                "all": [{"has": {"field": "name", "pattern": "$NAME"}}],
+            }),
+        ),
+    ];
+    let found = upstream.ast_grep.scan("java", &rules, upstream.source)?;
+    let named = |rule: &str| -> Vec<(String, Range<usize>)> {
+        found[rule]
+            .iter()
+            .map(|m| (upstream.source[m.captures["NAME"].clone()].to_owned(), m.range.clone()))
+            .collect()
+    };
+    let (types, methods) = (named("types"), named("methods"));
+    // The types holding a span, outermost first.
+    let owners = |range: &Range<usize>| -> Vec<&(String, Range<usize>)> {
+        let mut owners: Vec<_> = types
+            .iter()
+            .filter(|(_, t)| t.start <= range.start && range.end <= t.end && *t != *range)
+            .collect();
+        owners.sort_by_key(|(_, t)| t.start);
+        owners
+    };
+    let mut definitions = Vec::new();
+    let mut add = |kind: &'static str,
+                   name: &str,
+                   range: &Range<usize>,
+                   siblings: &[(String, Range<usize>)]| {
+        let chain = owners(range);
+        let parent = chain.last().map(|(_, r)| r.clone());
+        // Named once among those declared in the same type.
+        let twins = siblings
+            .iter()
+            .filter(|(n, r)| n == name && owners(r).last().map(|(_, o)| o.clone()) == parent)
+            .count();
+        if twins == 1 && chain.iter().all(|(n, _)| !n.is_empty()) {
+            let mut path: Vec<(&'static str, String)> =
+                chain.iter().map(|(n, _)| ("java.type", n.clone())).collect();
+            path.push((kind, name.to_owned()));
+            definitions.push(JavaDefinition { path, range: range.clone() });
+        }
+    };
+    for (name, range) in &types {
+        add("java.type", name, range, &types);
+    }
+    for (name, range) in &methods {
+        add("java.method", name, range, &methods);
+    }
+    Ok(definitions)
+}
+
+/// Moves each Java regex matching only within one method, or else one type,
+/// into its scope, nested in the types holding it.
+fn scope_java_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
+    let definitions = java_definitions(upstream)?;
+    let items = std::mem::take(&mut file.items);
+    for item in items {
+        let Item::Call { comment, call, pattern: Some(pattern) } = &item else {
+            file.items.push(item);
+            continue;
+        };
+        let ranges = pattern.ranges(upstream.source).unwrap_or_default();
+        let held = definitions
+            .iter()
+            .filter(|d| {
+                !ranges.is_empty()
+                    && ranges.iter().all(|r| d.range.start <= r.start && r.end <= d.range.end)
+            })
+            .min_by_key(|d| d.range.end - d.range.start);
+        let matches_alone = held.is_some_and(|d| {
+            let start = d.range.start;
+            let within: Vec<Range<usize>> = pattern
+                .ranges(&upstream.source[d.range.clone()])
+                .unwrap_or_default()
+                .into_iter()
+                .map(|r| start + r.start..start + r.end)
+                .collect();
+            within == ranges
+        });
+        let Some(held) = held.filter(|_| matches_alone) else {
+            file.items.push(item);
+            continue;
+        };
+        let (top, rest) = held.path.split_first().expect("a path has a scope");
+        let index = match file.java_scopes.iter().position(|s| s.name == top.1) {
+            Some(index) => index,
+            None => {
+                file.java_scopes.push(JavaScope {
+                    kind: top.0,
+                    name: top.1.clone(),
+                    children: Vec::new(),
+                    regexes: Vec::new(),
+                });
+                file.items.push(Item::JavaScope(file.java_scopes.len() - 1));
+                file.java_scopes.len() - 1
+            }
+        };
+        file.java_scopes[index].at(rest).regexes.push((comment.clone(), call.clone()));
+    }
+    Ok(())
+}
+
 /// Moves each regex matching only within one function, or else one type,
 /// into its scope, where `cxx.function` or `cxx.type` binds it once.
 fn scope_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
+    if crate::decl::language_of(upstream.file) == Some("java") {
+        return scope_java_regexes(file, upstream);
+    }
     if crate::decl::language_of(upstream.file) != Some("cpp") {
         return Ok(());
     }

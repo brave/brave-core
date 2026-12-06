@@ -1,0 +1,17 @@
+substitutions:
+  - description: In one method, so scoped to it.
+    regex:
+      pattern: paint(RED);
+      replace: paint(BRAVE);
+  - description: In a nested type, so scoped to it, within the outer one.
+    regex:
+      pattern: int mValue = 1;
+      replace: int mValue = 2;
+  - description: In an anonymous class's method, so scoped to the method holding it.
+    regex:
+      pattern: step();
+      replace: braveStep();
+  - description: In an overload, whose name binds twice, so scoped to the type.
+    regex:
+      re_pattern: 'refresh\(a\);(?=\n    \}\n\n    void update\(long)'
+      replace: refreshBrave(a);
