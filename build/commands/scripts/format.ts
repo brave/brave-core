@@ -94,8 +94,10 @@ const getAllFiles = () => {
 
 // Plaster's golden cases record upstream code as upstream writes it, and
 // the code plaster makes of it; only their .star plasters are formatted.
+// Its reference is generated, and a test checks it is current.
 const isFormatExcluded = (file: string) =>
-  file.startsWith('plaster/testdata/cases/') && !file.endsWith('.star')
+  (file.startsWith('plaster/testdata/cases/') && !file.endsWith('.star'))
+  || file === 'plaster/docs/reference.md'
 
 const formatOutput = (result: SpawnSyncReturns<string | NonSharedBuffer>) => {
   return [result.stdout, result.stderr]

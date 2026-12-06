@@ -28,6 +28,10 @@ examples that build as plasters, and that each shows the diff it makes on a
 piece of upstream code. `try` prints that diff for any plaster and file: the
 language is the file's.
 
+`help --markdown` prints the whole reference as one Markdown document, checked
+in as [`docs/reference.md`](docs/reference.md); a test fails when it is stale,
+and `PLASTER_REGEN=1 cargo test` regenerates it.
+
 `patch` evaluates every `.star` file under the rewrite directory, builds the
 graph of their declarations, applies it to the checkout's pristine upstream
 (`git show HEAD:`) and prints the patches. For `test_launcher.h` the patch is

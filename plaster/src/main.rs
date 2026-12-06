@@ -9,7 +9,7 @@ use anyhow::{bail, Context, Result};
 
 const USAGE: &str = "\
 usage:
-  plaster help [NAMESPACE | NAME]
+  plaster help [--markdown | NAMESPACE | NAME]
   plaster try PLASTER UPSTREAM
   plaster patch REWRITE_DIR CHROMIUM_SRC [FILE...]
   plaster explain REWRITE_DIR FILE
@@ -113,6 +113,10 @@ fn main() -> Result<()> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["help" | "--help" | "-h"] => help(None),
+        ["help" | "--help" | "-h", "--markdown"] => {
+            print!("{}", plaster::help::reference());
+            Ok(())
+        }
         ["help" | "--help" | "-h", name] => help(Some(name)),
         ["try", star, upstream] => try_plaster(Path::new(star), Path::new(upstream)),
         ["patch", rewrite, src, files @ ..] => patch(Path::new(rewrite), Path::new(src), files),
