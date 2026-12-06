@@ -155,6 +155,7 @@ pub fn apply(
         _ => graph::Resolution::default(),
     };
     text::resolve(graph, file, source, &mut resolution)?;
+    edit::apply_moves(&mut resolution, source);
     graph.check(file, &resolution, source)?;
     Ok(edit::apply(source, &resolution.edits))
 }

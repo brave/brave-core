@@ -97,10 +97,9 @@ pub fn parse(
         let end = group.range.end.min(source.len() - close.len()) - open.len();
         uncovered.replace_range(start..end.max(start), "");
     }
-    let stray = uncovered
-        .lines()
-        .map(str::trim)
-        .any(|l| !l.is_empty() && !l.starts_with("//") && !l.starts_with("/*") && !l.starts_with('*'));
+    let stray = uncovered.lines().map(str::trim).any(|l| {
+        !l.is_empty() && !l.starts_with("//") && !l.starts_with("/*") && !l.starts_with('*')
+    });
     if groups.is_empty() || stray {
         return Ok(Err("`add_case` holds code outside cases".to_owned()));
     }
@@ -111,7 +110,11 @@ pub fn parse(
     });
     let last = texts.last().expect("not empty");
     let falls_through = !arrow && statements_after_labels(last).is_empty();
-    Ok(Ok(Cases { labels: texts.iter().flat_map(|t| labels_of(t)).collect(), arrow, falls_through }))
+    Ok(Ok(Cases {
+        labels: texts.iter().flat_map(|t| labels_of(t)).collect(),
+        arrow,
+        falls_through,
+    }))
 }
 
 /// A colon case group's text after its labels, comments aside.

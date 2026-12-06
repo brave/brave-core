@@ -644,6 +644,9 @@ impl Resolver<'_> {
             return self.plan_imports(id);
         }
         for (index, action) in node.actions.iter().enumerate() {
+            if action.is_shared() {
+                continue;
+            }
             match action {
                 Action::AddMembers { members, after } => {
                     self.add_members(id, index, members, after.as_deref())
@@ -687,7 +690,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
     let nodes: Vec<NodeId> = graph
         .file_nodes(file)
         .into_iter()
-        .filter(|&id| graph.nodes[id].kind != Kind::Regex)
+        .filter(|&id| !graph.nodes[id].kind.is_shared())
         .collect();
     let mut rules = vec![first_statement_rule(), imports_rule()];
     for &id in &nodes {

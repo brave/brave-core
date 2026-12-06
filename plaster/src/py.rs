@@ -622,6 +622,9 @@ impl Resolver<'_> {
     fn plan(&mut self, id: NodeId) {
         let node = &self.graph.nodes[id];
         for (index, action) in node.actions.iter().enumerate() {
+            if action.is_shared() {
+                continue;
+            }
             match action {
                 Action::InlineOverride(file) => self.inline_override(id, index, file.as_deref()),
                 Action::AddImports(statements) => self.add_imports(id, index, statements),
@@ -664,7 +667,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
     let nodes: Vec<NodeId> = graph
         .file_nodes(file)
         .into_iter()
-        .filter(|&id| graph.nodes[id].kind != Kind::Regex)
+        .filter(|&id| !graph.nodes[id].kind.is_shared())
         .collect();
     let mut rules = vec![
         Rule::new(MAIN_GUARD, main_guard()),

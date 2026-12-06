@@ -190,6 +190,7 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::JavaStatement),
         Some(Kind::JavaInitialiser),
         Some(Kind::JavaSwitch),
+        Some(Kind::JavaAnnotation),
         Some(Kind::Namespace),
         Some(Kind::Statement),
         Some(Kind::Condition),
@@ -208,6 +209,13 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::Destructor),
         Some(Kind::Else),
         Some(Kind::Loop),
+        Some(Kind::TextFile),
+        Some(Kind::TextLine),
+        Some(Kind::TextRegion),
+        Some(Kind::ObjcInterface),
+        Some(Kind::ObjcImplementation),
+        Some(Kind::ObjcMethod),
+        Some(Kind::ObjcProperty),
     ];
     match kind {
         Kind::Type | Kind::Struct | Kind::Union => {
@@ -282,13 +290,25 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::JavaSwitch => JAVA_CODE,
         Kind::JavaCase => &[Some(Kind::JavaSwitch)],
         Kind::JavaStaticBlock => &[Some(Kind::JavaType), Some(Kind::JavaEnum)],
+        Kind::JavaAnnotation => &[
+            Some(Kind::JavaType),
+            Some(Kind::JavaEnum),
+            Some(Kind::JavaIntDef),
+            Some(Kind::JavaMethod),
+            Some(Kind::JavaConstructor),
+            Some(Kind::JavaField),
+        ],
         Kind::Method | Kind::Section | Kind::Constructor | Kind::Destructor => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],
         Kind::GnCondition => {
             &[None, Some(Kind::GnTarget), Some(Kind::GnTemplate), Some(Kind::GnCondition)]
         }
-        Kind::Regex => ANYWHERE,
+        Kind::Regex | Kind::Token | Kind::Anchor | Kind::TextLine | Kind::TextRegion => ANYWHERE,
+        Kind::TextFile | Kind::ObjcInterface | Kind::ObjcImplementation => &[None],
+        Kind::ObjcMethod | Kind::ObjcProperty => {
+            &[Some(Kind::ObjcInterface), Some(Kind::ObjcImplementation)]
+        }
     }
 }
 
@@ -682,4 +702,18 @@ pub struct Resolution {
     /// What resolution found that keeps a node's action from applying, e.g.
     /// a header already included.
     pub conflicts: Vec<(NodeId, String)>,
+    /// Spans moved elsewhere, taking the edits made within them along.
+    pub moves: Vec<Move>,
+}
+
+/// A span of upstream moved elsewhere: `range` is cut as `cut` and
+/// inserted, after `lead`, at `to`, with the edits within it applied.
+#[derive(Clone, Debug)]
+pub struct Move {
+    pub range: Range<usize>,
+    pub cut: Range<usize>,
+    pub to: usize,
+    pub lead: String,
+    pub made_by: (NodeId, usize),
+    pub origin: String,
 }

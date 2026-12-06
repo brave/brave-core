@@ -114,6 +114,9 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             | Kind::JavaSwitch
     );
     let inside = match node.parent {
+        Some(parent) if node.kind == Kind::JavaAnnotation => {
+            Some(json!({"kind": "modifiers", "inside": declaration(graph, parent)}))
+        }
         Some(parent) if node.kind == Kind::JavaCase => {
             Some(json!({"kind": "switch_block", "inside": declaration(graph, parent)}))
         }
@@ -213,6 +216,10 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             })
         }
         Kind::JavaStaticBlock => json!({"kind": "static_initializer"}),
+        Kind::JavaAnnotation => json!({
+            "any": [{"kind": "marker_annotation"}, {"kind": "annotation"}],
+            "has": {"field": "name", "regex": exact(&node.name)},
+        }),
         _ => unreachable!("only Java declarations have a declaration rule"),
     };
     if let Some(inside) = inside {
@@ -284,7 +291,7 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
             {"has": {"kind": "class_body", "pattern": "$BODY"}},
             {"has": {"field": "arguments", "pattern": "$ARGS"}},
         ]),
-        Kind::JavaConstruction => json!(null),
+        Kind::JavaConstruction | Kind::JavaAnnotation => json!(null),
         _ => unreachable!("only Java declarations have a scope rule"),
     };
     if let Some(captures) = captures.as_array() {
@@ -1033,6 +1040,22 @@ impl Resolver<'_> {
         }
     }
 
+    /// The annotation, with its line if it has one to itself, or with the
+    /// blanks after it.
+    fn remove_annotation_scope(&mut self, id: NodeId, index: usize) {
+        let Some(found) = self.single(id).map(|m| m.range.clone()) else {
+            return;
+        };
+        let lines = removal(self.source, &found);
+        let range = if lines != found {
+            lines
+        } else {
+            let rest = &self.source[found.end..];
+            found.start..found.end + rest.len() - rest.trim_start().len()
+        };
+        self.edit_beside(id, index, range, String::new());
+    }
+
     fn extend_condition(&mut self, id: NodeId, index: usize, joint: &str, clause: &str) {
         let Some(found) = self.single(id).cloned() else {
             return;
@@ -1284,6 +1307,9 @@ impl Resolver<'_> {
     fn plan(&mut self, id: NodeId) {
         let node = &self.graph.nodes[id];
         for (index, action) in node.actions.iter().enumerate() {
+            if action.is_shared() {
+                continue;
+            }
             match action {
                 Action::SetVisibility(visibility) => self.set_visibility(id, index, visibility),
                 Action::AddModifiers(modifiers) => self.add_modifiers(id, index, modifiers),
@@ -1297,6 +1323,9 @@ impl Resolver<'_> {
                 Action::InsertBefore(code) => self.insert_around(id, index, code, false),
                 Action::InsertAfter(code) => self.insert_around(id, index, code, true),
                 Action::ReplaceStatement(code) => self.replace_statement(id, index, Some(code)),
+                Action::Remove if node.kind == Kind::JavaAnnotation => {
+                    self.remove_annotation_scope(id, index)
+                }
                 Action::Remove => self.replace_statement(id, index, None),
                 Action::AddOr(clause) => self.extend_condition(id, index, "||", clause),
                 Action::AddAnd(clause) => self.extend_condition(id, index, "&&", clause),
@@ -1343,7 +1372,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
     let nodes: Vec<NodeId> = graph
         .file_nodes(file)
         .into_iter()
-        .filter(|&id| graph.nodes[id].kind != Kind::Regex)
+        .filter(|&id| !graph.nodes[id].kind.is_shared())
         .collect();
     let mut rules = vec![
         Rule::new(IMPORTS, json!({"kind": "import_declaration", "inside": {"kind": "program"}})),

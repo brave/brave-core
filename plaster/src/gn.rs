@@ -678,7 +678,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         let node = &graph.nodes[id];
         let ranges = match node.kind {
             Kind::GnImports => std::iter::once(0..source.len()).collect(),
-            Kind::Regex => continue,
+            kind if kind.is_shared() => continue,
             _ => found
                 .get(&format!("node_{id}"))
                 .map(|m| m.iter().map(|m| m.range.clone()).collect())
@@ -746,6 +746,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         | Action::RemoveAttribute(_)
                         | Action::Retype(_)
                         | Action::Regex { .. } => {}
+                        action if action.is_shared() => {}
                         _ => unreachable!("gn.target takes list and code actions"),
                     }
                 }
@@ -926,6 +927,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             }
                             // Planned with its target.
                             Action::AddToList { .. } | Action::Regex { .. } => break,
+                            action if action.is_shared() => break,
                             _ => unreachable!("gn.condition takes list and condition actions"),
                         };
                         // The condition lies outside the block bound.

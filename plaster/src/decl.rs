@@ -108,6 +108,8 @@ pub enum Kind {
     JavaCase,
     /// A Java type's `static { ... }` block.
     JavaStaticBlock,
+    /// An annotation on the enclosing Java declaration, by its name.
+    JavaAnnotation,
     /// A GN target, by the name it is declared with.
     GnTarget,
     /// A GN `template()`, by name.
@@ -158,6 +160,26 @@ pub enum Kind {
     Else,
     /// A C++ `for` or `while` loop, by its header.
     Loop,
+    /// A whole token within the enclosing scope, outside strings and comments.
+    Token,
+    /// Text within the enclosing scope, a literal or a pattern, code goes
+    /// beside.
+    Anchor,
+    /// A file as text.
+    TextFile,
+    /// A line, by its text, whitespace aside.
+    TextLine,
+    /// The lines from the one holding a start text to the one holding an end
+    /// text.
+    TextRegion,
+    /// An Objective-C `@interface`, by its class.
+    ObjcInterface,
+    /// An Objective-C `@implementation`, by its class.
+    ObjcImplementation,
+    /// An Objective-C method, by its selector with its sign.
+    ObjcMethod,
+    /// An Objective-C `@property`, by its name.
+    ObjcProperty,
     /// A regex, matched within the enclosing scope or the whole file.
     Regex,
 }
@@ -259,9 +281,37 @@ impl Kind {
             | Kind::JavaInitialiser
             | Kind::JavaSwitch
             | Kind::JavaCase
-            | Kind::JavaStaticBlock => Some("java"),
-            Kind::Regex => None,
+            | Kind::JavaStaticBlock
+            | Kind::JavaAnnotation => Some("java"),
+            Kind::ObjcInterface
+            | Kind::ObjcImplementation
+            | Kind::ObjcMethod
+            | Kind::ObjcProperty => Some("cpp"),
+            Kind::Token
+            | Kind::Anchor
+            | Kind::TextFile
+            | Kind::TextLine
+            | Kind::TextRegion
+            | Kind::Regex => None,
         }
+    }
+
+    /// Whether the vocabulary every language shares resolves the kind,
+    /// rather than its file's language's.
+    pub fn is_shared(self) -> bool {
+        matches!(
+            self,
+            Kind::Token
+                | Kind::Anchor
+                | Kind::TextFile
+                | Kind::TextLine
+                | Kind::TextRegion
+                | Kind::ObjcInterface
+                | Kind::ObjcImplementation
+                | Kind::ObjcMethod
+                | Kind::ObjcProperty
+                | Kind::Regex
+        )
     }
 
     /// Whether the kind is a class-like declaration.
@@ -321,6 +371,7 @@ impl Kind {
             Kind::JavaSwitch => "java.switch",
             Kind::JavaCase => "java.case",
             Kind::JavaStaticBlock => "java.static_block",
+            Kind::JavaAnnotation => "java.annotation",
             Kind::GnTarget => "gn.target",
             Kind::GnTemplate => "gn.template",
             Kind::GnCondition => "gn.condition",
@@ -345,8 +396,33 @@ impl Kind {
             Kind::Destructor => "cxx.destructor",
             Kind::Else => "cxx.else_of",
             Kind::Loop => "cxx.loop",
+            Kind::Token => "replace_token",
+            Kind::Anchor => "anchor",
+            Kind::TextFile => "text.file",
+            Kind::TextLine => "text.line",
+            Kind::TextRegion => "text.region",
+            Kind::ObjcInterface => "objc.interface",
+            Kind::ObjcImplementation => "objc.implementation",
+            Kind::ObjcMethod => "objc.method",
+            Kind::ObjcProperty => "objc.property",
             Kind::Regex => "re.match",
         }
+    }
+}
+
+impl Action {
+    /// Whether the vocabulary every language shares plans the action, from
+    /// its scope's binding, rather than its file's language's.
+    pub fn is_shared(&self) -> bool {
+        matches!(
+            self,
+            Action::Delete
+                | Action::RenameTo(_)
+                | Action::BeforeReturn(_)
+                | Action::Disable
+                | Action::Guard(_)
+                | Action::InsertArgument { .. }
+        )
     }
 }
 
@@ -365,6 +441,15 @@ pub struct Pattern {
 pub enum GnValue {
     Scalar(String),
     List(Vec<String>),
+}
+
+/// A guard code is surrounded with.
+#[derive(Clone, Debug, PartialEq, Allocative)]
+pub enum Guard {
+    /// `#if condition` ... `#endif`.
+    Preprocessor(String),
+    /// GN's `if (condition) { ... }`.
+    Gn(String),
 }
 
 /// How many times a node must match.
@@ -484,6 +569,34 @@ pub enum Action {
     AddDecorator(String),
     /// Declares a GN target with another call, e.g. `component`.
     Retype(String),
+    /// Moves a function, with the comments above it, out of its namespace,
+    /// to just after it.
+    MoveOut,
+    /// Removes the scope's span: its lines, with the comment lines directly
+    /// above them, when it has them to itself.
+    Delete,
+    /// Renames the declaration, and each whole token of its name in the
+    /// file, outside strings and comments.
+    RenameTo(String),
+    /// Replaces a token, `Kind::Token`'s, with this one.
+    ReplaceToken(String),
+    /// Inserts code before each `return` of a body.
+    BeforeReturn(String),
+    /// Keeps the scope's lines but leaves them out of the build.
+    Disable,
+    /// Surrounds the scope's lines with a guard.
+    Guard(Guard),
+    /// Inserts an argument at `position` in a call's, from 0.
+    InsertArgument {
+        argument: String,
+        position: usize,
+    },
+    /// Inserts code on lines before or after the anchor's line.
+    AnchorCode {
+        pattern: Pattern,
+        code: String,
+        after: bool,
+    },
     /// Removes a statement, and the line break ending its line.
     Remove,
     /// Inserts elements at the start of a list, after the comments opening

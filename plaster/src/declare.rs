@@ -642,7 +642,9 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A function's definition, by its name as written there: `Foo` or
-    /// `Class::Method`. `prepend` inserts code as its first statements.
+    /// `Class::Method`; `signature`, its parameters' types, picks an
+    /// overload. `prepend` inserts code as its first statements;
+    /// `move_out` moves it out of its namespace, to just after it.
     // One parameter per keyword argument the scope takes.
     #[allow(clippy::too_many_arguments)]
     fn function<'v>(
@@ -655,6 +657,8 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] return_type: Option<&str>,
         #[starlark(require = named)] rename_to_impl: Option<&str>,
         #[starlark(require = named)] wrapper: Option<&str>,
+        #[starlark(require = named)] signature: Option<&str>,
+        #[starlark(require = named, default = false)] move_out: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         if then.is_none() && (result_var.is_some() || return_type.is_some() || before.is_some()) {
@@ -683,7 +687,11 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             (None, None) => {}
             _ => bail!("cxx.function: `rename_to_impl` and `wrapper` go together"),
         }
-        declare(eval, Kind::Function, name, actions, &children.items)
+        if move_out {
+            actions.push(Action::MoveOut);
+        }
+        let node = declare(eval, Kind::Function, name, actions, &children.items)?;
+        with_signature(eval, node, signature)
     }
 
     /// The `BASE_FEATURE` defining `name`. `set_default` overrides its default
@@ -734,13 +742,15 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::Includes, "", actions, &[])
     }
 
-    /// A named enum. `add_entries` appends entries after its last one, or
-    /// before `last`, the sentinel kept last, which is re-pointed at the
+    /// An enum, by name, or with `containing`, by one of its entries, as an
+    /// anonymous one is. `add_entries` appends entries after its last one,
+    /// or before `last`, the sentinel kept last, which is re-pointed at the
     /// last new entry if it carries a value.
     fn r#enum<'v>(
-        #[starlark(require = pos)] name: &str,
+        #[starlark(require = pos, default = "")] name: &str,
         #[starlark(require = named)] add_entries: Value<'v>,
         #[starlark(require = named)] last: Option<&str>,
+        #[starlark(require = named)] containing: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let entries = strings("cxx.enum", "add_entries", Some(add_entries))?;
@@ -748,15 +758,25 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             bail!("cxx.enum: `add_entries` lists no entry");
         }
         let action = Action::AddEntries { entries, last: last.map(str::to_owned) };
-        declare(eval, Kind::Enum, name, vec![action], &[])
+        if name.is_empty() && containing.is_none() {
+            bail!("cxx.enum: give the enum's name, or `containing` for an anonymous one");
+        }
+        let mut node = declare(eval, Kind::Enum, name, vec![action], &[])?;
+        if let Some(entry) = containing {
+            node.decl.qualifier = Some(entry.to_owned());
+            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+        }
+        Ok(node)
     }
 
-    /// A member function declared in the enclosing type.
+    /// A member function declared in the enclosing type; `signature`, its
+    /// parameters' types, picks an overload.
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named, default = false)] make_virtual: bool,
         #[starlark(require = named, default = false)] drop_const: bool,
         #[starlark(require = named)] expect: Option<i32>,
+        #[starlark(require = named)] signature: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let expect = match expect {
@@ -771,7 +791,8 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         if drop_const {
             actions.push(Action::DropConst);
         }
-        declare(eval, Kind::Method, name, actions, &[])
+        let node = declare(eval, Kind::Method, name, actions, &[])?;
+        with_signature(eval, node, signature)
     }
 
     /// The enclosing type's constructor; `nth` picks one of several.
@@ -1879,6 +1900,16 @@ fn body_actions(prepend: Option<&str>, append: Option<&str>) -> Vec<Action> {
     actions
 }
 
+/// Tells a C++ overload apart by its parameters' types, as
+/// `cxx::parameter_types` reads them.
+fn with_signature(eval: &Evaluator, mut node: Node, signature: Option<&str>) -> Result<Node> {
+    if let Some(signature) = signature {
+        node.decl.qualifier = Some(crate::cxx::parameter_types(signature));
+        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+    }
+    Ok(node)
+}
+
 /// Picks out the `nth` of a scope's matches within its parent, from 1.
 fn with_nth(eval: &Evaluator, mut node: Node, nth: Option<i32>) -> Result<Node> {
     if let Some(nth) = nth {
@@ -2219,6 +2250,26 @@ fn java_members(builder: &mut GlobalsBuilder) {
             prepend,
             false,
         )
+    }
+
+    /// An annotation on the enclosing declaration, by its name, e.g.
+    /// `"VisibleForTesting"`. `remove` removes it; `replace` replaces it,
+    /// arguments and all.
+    fn annotation<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] replace: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = match (remove, replace) {
+            (true, Some(_)) => bail!("java.annotation: give `remove` or `replace`, not both"),
+            (true, None) => vec![Action::Remove],
+            (false, Some(code)) => vec![Action::ReplaceStatement(code.to_owned())],
+            (false, None) => Vec::new(),
+        };
+        let name = name.trim_start_matches('@');
+        declare(eval, Kind::JavaAnnotation, name, actions, &children.items)
     }
 
     /// The enclosing type's `static { ... }` block. `prepend` and `append`

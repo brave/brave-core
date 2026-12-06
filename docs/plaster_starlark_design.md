@@ -713,12 +713,12 @@ call rather than its text.
 | `cxx.namespace(name)` | a namespace, `"a::b"` for a nested one; `""` is the anonymous namespace; types, functions and code nest in it | – |
 | `cxx.type(name)` | class, struct or union | nested path `"Outer::Inner"` |
 | `cxx.section("public" \| "protected" \| "private")` | an access section within a type; created if missing | `nth` |
-| `cxx.method(name)` | a member declaration within a type | `signature =`; `expect = n` for all `n` overloads |
+| `cxx.method(name)` | a member declaration within a type | `signature =` its parameters' types, names and defaults aside; `expect = n` for all `n` overloads |
 | `cxx.constructor()` / `cxx.destructor()` | declared within the enclosing type; out of line, `cxx.function("Foo::Foo")` | `nth =` |
 | `cxx.field(name)` | a data member of the enclosing type | – |
-| `cxx.function(name)` | a free function, or an out-of-line definition (`Class::Method`) | `signature =` for overloads |
+| `cxx.function(name)` | a free function, or an out-of-line definition (`Class::Method`) | `signature =` its parameters' types, for overloads |
 | `cxx.closure(var)` | the lambda a variable is initialised with (`lambda` is reserved) | – |
-| `cxx.enum(name)` | a named enum; `cxx.enum(containing = "X")` for anonymous ones | – |
+| `cxx.enum(name)` | a named enum; `cxx.enum(containing = "kX")` for an anonymous one, by an entry | – |
 | `cxx.condition(expr)` | an `if`/`else if` by condition text, whitespace aside | `nth =` |
 | `cxx.else_of(expr)` | the `else` branch of a condition, by the condition's text | `nth =` |
 | `cxx.switch(expr)` | a switch, by what it switches on | `nth =` |
@@ -765,7 +765,7 @@ call rather than its text.
 | `change_base = {old: new}` | type | regex |
 | `add_capture = "&x"` | closure | 2 regexes (`tab_strip_model.cc`) |
 | `move_to_end = True` | metadata: to the end of the file | 1 regex |
-| `move_to(scope)` | function | 1 regex (out of an anonymous namespace) |
+| `move_out = True` | function in a `cxx.namespace`: with the comments above it, to just after the namespace, taking the edits within it along | 1 regex (`url_pattern.cc`) |
 
 **Examples**
 
@@ -846,7 +846,7 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `java.enum(name)` | a Java enum | – |
 | `java.anonymous(type)` | an anonymous class instantiating `type`, within a method, constructor or field | `args =` |
 | `java.construction(type)` | the sites constructing `type`: `new Type(...)` and `Type::new` | `expect =` |
-| `java.annotation(name)` | an annotation on the enclosing declaration | – |
+| `java.annotation(name)` | an annotation on the enclosing declaration, with `remove = True` (its line, if it has one to itself) or `replace = text` | – |
 | `java.condition(expr)` | an `if`, by its condition, whitespace aside | – |
 | `java.switch(expr)`, `java.case(label)` | a `switch` by what it switches on; a case by one of its labels, or `"default"` | – |
 | `java.call(callee)` | a call, by its callee as written (`"setVisibility"` on any object, `"linkGroup.add"`) | `where_arg` |

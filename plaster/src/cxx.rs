@@ -159,15 +159,68 @@ fn name_tokens(name: &str) -> Value {
     })
 }
 
+/// The types of a parameter list, `(const Foo& foo, int = 0)` or
+/// `const Foo&, int`, as `const Foo&, int`: names and defaults dropped,
+/// whitespace collapsed and none before `*` or `&`.
+pub fn parameter_types(list: &str) -> String {
+    static NAMED: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"^(.*?[\s*&>])[A-Za-z_]\w*$").expect("valid")
+    });
+    let list = list.trim();
+    let list = list.strip_prefix('(').and_then(|l| l.strip_suffix(')')).unwrap_or(list);
+    let mut parameters = Vec::new();
+    let (mut depth, mut start) = (0i32, 0);
+    for (i, c) in list.char_indices() {
+        match c {
+            '(' | '<' | '[' | '{' => depth += 1,
+            ')' | '>' | ']' | '}' => depth -= 1,
+            ',' if depth == 0 => {
+                parameters.push(&list[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    parameters.push(&list[start..]);
+    parameters
+        .into_iter()
+        .map(|p| {
+            let p = collapse(p.split_once('=').map_or(p, |(p, _)| p));
+            let p = p.replace(" *", "*").replace(" &", "&");
+            // A name follows the type; a type alone, such as `int`, stays.
+            match NAMED.captures(&p) {
+                Some(named) if named[1].trim() != "const" => named[1].trim().to_owned(),
+                _ => p,
+            }
+        })
+        .filter(|p| !p.is_empty() && p != "void")
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// The rules resolving `file`'s nodes needs, all run in one scan.
 pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
     let mut rules = Vec::new();
     for id in graph.file_nodes(file) {
         let node = &graph.nodes[id];
-        // Matched by regex, or read from the text, in `resolve`.
+        // Matched by regex, or read from the text, in `resolve`, or by the
+        // vocabulary every language shares.
         if matches!(
             node.kind,
-            Kind::Regex | Kind::Feature | Kind::PpIf | Kind::MacroList | Kind::Metadata
+            Kind::Regex
+                | Kind::Feature
+                | Kind::PpIf
+                | Kind::MacroList
+                | Kind::Metadata
+                | Kind::Token
+                | Kind::Anchor
+                | Kind::TextFile
+                | Kind::TextLine
+                | Kind::TextRegion
+                | Kind::ObjcInterface
+                | Kind::ObjcImplementation
+                | Kind::ObjcMethod
+                | Kind::ObjcProperty
         ) {
             continue;
         }
@@ -177,11 +230,18 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
         }
         if node.kind == Kind::Enum {
             let id_rule = scope_id(graph, id);
-            let rule = json!({
-                "kind": "enum_specifier",
-                "has": {"field": "name", "regex": exact(&node.name)},
-                "all": [{"has": {"field": "body", "kind": "enumerator_list"}}],
-            });
+            let mut all = vec![json!({"has": {"field": "body", "kind": "enumerator_list"}})];
+            if !node.name.is_empty() {
+                all.push(json!({"has": {"field": "name", "regex": exact(&node.name)}}));
+            }
+            // An anonymous enum, by one of its entries.
+            if let Some(entry) = &node.qualifier {
+                all.push(json!({"has": {"field": "body", "has": {
+                    "kind": "enumerator",
+                    "has": {"field": "name", "regex": exact(entry)},
+                }}}));
+            }
+            let rule = json!({"kind": "enum_specifier", "all": all});
             rules.push(Rule::new(&rule_id(graph, id), rule.clone()));
             rules.push(Rule::new(&id_rule, rule));
             // Its last entry, which comments after it do not displace.
@@ -240,7 +300,10 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     json!({"has": {
                         "kind": "function_declarator",
                         "stopBy": "end",
-                        "has": {"field": "declarator", "regex": exact(&name)},
+                        "all": [
+                            {"has": {"field": "declarator", "regex": exact(&name)}},
+                            {"has": {"field": "parameters", "pattern": "$PARAMS"}},
+                        ],
                     }}),
                     // A method's `const`, after its parameters.
                     optional_capture(
@@ -271,6 +334,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                         "stopBy": "end",
                         "all": [
                             {"has": {"field": "declarator", "pattern": "$FUNCTION", "regex": exact(&node.name)}},
+                            {"has": {"field": "parameters", "pattern": "$PARAMS"}},
                             optional_capture(json!({"kind": "trailing_return_type", "has": {"kind": "type_descriptor", "pattern": "$TRAILING_RETURN_TYPE"}}),
                                 json!({"kind": "trailing_return_type"})),
                         ],
@@ -495,9 +559,19 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             | Kind::JavaInitialiser
             | Kind::JavaSwitch
             | Kind::JavaCase
-            | Kind::JavaStaticBlock => {
+            | Kind::JavaStaticBlock
+            | Kind::JavaAnnotation => {
                 unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
             }
+            Kind::Token
+            | Kind::Anchor
+            | Kind::TextFile
+            | Kind::TextLine
+            | Kind::TextRegion
+            | Kind::ObjcInterface
+            | Kind::ObjcImplementation
+            | Kind::ObjcMethod
+            | Kind::ObjcProperty => unreachable!("skipped above"),
         };
         // Within its parent: types and functions in a namespace, and code
         // anywhere within its scope. Sections, cases, fields and closures
@@ -598,8 +672,24 @@ impl Resolver<'_> {
     }
 
     fn bind(&mut self, id: NodeId) {
-        let found: Vec<_> =
-            self.matches_of(&rule_id(self.graph, id)).iter().map(|m| m.range.clone()).collect();
+        let node = &self.graph.nodes[id];
+        // An overload, by its parameters' types.
+        let signature = match node.kind {
+            Kind::Method | Kind::Function => node.qualifier.clone(),
+            _ => None,
+        };
+        let found: Vec<_> = self
+            .matches_of(&rule_id(self.graph, id))
+            .iter()
+            .filter(|m| {
+                signature.as_ref().is_none_or(|wanted| {
+                    m.captures.get("PARAMS").is_some_and(|params| {
+                        parameter_types(&self.source[params.clone()]) == *wanted
+                    })
+                })
+            })
+            .map(|m| m.range.clone())
+            .collect();
         self.bind_ranges(id, found);
     }
 
@@ -654,6 +744,9 @@ impl Resolver<'_> {
         let node = &graph.nodes[id];
         for (index, action) in node.actions.iter().enumerate() {
             self.current = (id, index);
+            if action.is_shared() {
+                continue;
+            }
             match (node.kind, action) {
                 (kind, Action::Rename(rename)) if kind.is_type() => {
                     let tokens: Vec<_> = self
@@ -1211,6 +1304,51 @@ impl Resolver<'_> {
                     let block = self.source[range.clone()].to_owned();
                     self.edit(at..at, format!("{lead}{block}\n"), None, &node.origin);
                 }
+                (Kind::Function, Action::MoveOut) => {
+                    let Some(function) = self.only(id) else {
+                        continue;
+                    };
+                    let namespace = node
+                        .parent
+                        .filter(|&p| self.graph.nodes[p].kind == Kind::Namespace)
+                        .and_then(|p| self.only(p));
+                    let Some(namespace) = namespace else {
+                        self.resolution
+                            .conflicts
+                            .push((id, "is not in a namespace to move out of".to_owned()));
+                        continue;
+                    };
+                    // The function with the comment lines directly above it.
+                    let mut start = self.line_start(function.start);
+                    while start > 0 {
+                        let above = self.line_start(start - 1);
+                        if !self.source[above..start - 1].trim_start().starts_with("//") {
+                            break;
+                        }
+                        start = above;
+                    }
+                    let end = self.source[function.end..]
+                        .find('\n')
+                        .map_or(self.source.len(), |e| function.end + e + 1);
+                    // One of the blank lines around it goes with it.
+                    let blank_before = start >= 2 && &self.source[start - 2..start] == "\n\n";
+                    let cut = match blank_before && self.source[end..].starts_with('\n') {
+                        true => start..end + 1,
+                        false => start..end,
+                    };
+                    // After the namespace's closing line, with what edits it.
+                    let close = self.source[namespace.end..]
+                        .find('\n')
+                        .map_or(self.source.len(), |e| namespace.end + e + 1);
+                    self.resolution.moves.push(crate::graph::Move {
+                        range: start..end,
+                        cut,
+                        to: close,
+                        lead: "\n".to_owned(),
+                        made_by: self.current,
+                        origin: node.origin.clone(),
+                    });
+                }
                 (Kind::StaticAssert, Action::Adjust(by)) => {
                     let Some(condition) = self.single(id).map(|m| m.captures["CONDITION"].clone())
                     else {
@@ -1668,7 +1806,7 @@ pub fn resolve(
     let nodes: Vec<NodeId> = graph
         .file_nodes(file)
         .into_iter()
-        .filter(|&id| graph.nodes[id].kind != Kind::Regex)
+        .filter(|&id| !graph.nodes[id].kind.is_shared())
         .collect();
     for &id in &nodes {
         if graph.nodes[id].kind == Kind::Includes {
