@@ -182,7 +182,7 @@ regexes.
 | `py`           | Python rules, bindings and edits                                                      | `resolver`, `ast_grep`                              |
 | `ts`           | TypeScript rules, bindings and edits                                                  | `resolver`, `ast_grep`                              |
 | `json5`        | JSON5 rules, bindings and edits, with the JavaScript grammar                          | `graph`, `edit`, `ast_grep`                         |
-| `java`         | Java rules, bindings and edits                                                        | `graph`, `edit`, `code`, `ast_grep`                 |
+| `java`         | Java rules, bindings and edits                                                        | `resolver`, `edit`, `code`, `ast_grep`              |
 | `blank`        | the macro-blanked copy C++ scopes are matched against                                 | –                                                   |
 | `sequence`     | values placed in turn, recorded against upstream                                      | `graph`                                             |
 | `span`         | byte spans of upstream text, which bindings and edits record                          | –                                                   |
