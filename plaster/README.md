@@ -22,7 +22,7 @@ cargo run --release -- convert ../rewrite /tmp/converted
 with its summary; `help NAMESPACE` lists one namespace, and `help NAME` shows
 one in full: its arguments, what each does, and examples. It renders for a
 terminal, with code highlighted, and prints Markdown when piped. The help is the
-doc comment of the function declaring each one in `src/declare.rs`, and the
+doc comment of the function declaring each one under `src/declare/`, and the
 tests require every one to have a summary, each of its arguments described, and
 examples that build as plasters, and that each shows the diff it makes on a
 piece of upstream code. `try` prints that diff for any plaster and file: the
@@ -183,7 +183,7 @@ leaves out.
 | `language`    | the languages, and what matching their files needs                         | `lang::cxx::blank`             |
 | `conflict`    | what upstream can hold that keeps an action from applying                  | –                              |
 | `decl`        | declarations, independent of Starlark, and the code they insert            | –                              |
-| `declare`     | evaluate `.star` files to declarations                                     | `decl`, `code`, `text`         |
+| `declare`     | evaluate `.star` files: the registry, and a module per namespace           | `decl`, `code`, `text`         |
 | `help`        | the reference, from the doc comments in `declare`                          | `declare`                      |
 | `graph`       | the graph of declarations, and every invariant, as checks on it            | `decl`                         |
 | `resolver`    | scopes bound to rule matches, edits, and the statement and list actions    | `graph`, `code`, `ast_grep`    |
