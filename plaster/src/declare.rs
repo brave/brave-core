@@ -338,10 +338,13 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// A `static_assert` whose condition contains `containing`,
     /// whitespace aside. `adjust` adds to the integer it compares, as
     /// `N + adjust`, so upstream's number stays visible.
+    #[allow(clippy::too_many_arguments)]
     fn static_assert<'v>(
         #[starlark(require = pos)] containing: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] adjust: Option<i32>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let actions = match adjust {
@@ -350,17 +353,24 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             None => Vec::new(),
         };
         let containing = containing.split_whitespace().collect::<Vec<_>>().join(" ");
-        declare(eval, Kind::StaticAssert, &containing, actions, &children.items)
+        let node = declare(eval, Kind::StaticAssert, &containing, actions, &children.items)?;
+        let shared = shared_actions("cxx.static_assert", remove, None, false, wrap, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// A namespace, by name, `"a::b"` for a nested one; `""` is the
     /// anonymous namespace. Types, functions and code nest in it.
+    #[allow(clippy::too_many_arguments)]
     fn namespace<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare(eval, Kind::Namespace, name, Vec::new(), &children.items)
+        let node = declare(eval, Kind::Namespace, name, Vec::new(), &children.items)?;
+        let shared = shared_actions("cxx.namespace", remove, None, false, wrap, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// A statement within the enclosing scope, by its text or the start of
@@ -492,15 +502,21 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// A `switch` within the enclosing scope, by what it switches on.
     /// `add_case` adds cases, written as code in the switch's style, at its
     /// top; one block or a list of them.
+    #[allow(clippy::too_many_arguments)]
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_case: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named, default = false)] disable: bool,
+        #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let node = switch_scope(eval, Kind::Switch, "cxx.switch", expr, &children.items, add_case)?;
-        with_nth(eval, node, nth)
+        let node = with_nth(eval, node, nth)?;
+        let shared = shared_actions("cxx.switch", remove, None, disable, wrap, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// A case of the enclosing switch, by its label, or `"default"`.
@@ -739,21 +755,35 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// The `BASE_FEATURE` defining `name`. `set_default` overrides its default
     /// state, e.g. `"base::FEATURE_DISABLED_BY_DEFAULT"`, turning it into a
     /// `BASE_OVERRIDDEN_FEATURE`.
+    #[allow(clippy::too_many_arguments)]
     fn feature<'v>(
         #[starlark(require = pos)] name: &str,
-        #[starlark(require = named)] set_default: &str,
+        #[starlark(require = named)] set_default: Option<&str>,
         #[starlark(require = named, default = 1)] expect: i32,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         if expect < 1 {
             bail!("cxx.feature: `expect` is the number of definitions, at least 1");
         }
         // A feature may be defined once per `#if` branch.
-        let action = Action::SetDefault {
-            value: set_default.to_owned(),
-            expect: Expect::Exactly(expect as u32),
+        let actions = match set_default {
+            Some(value) => vec![Action::SetDefault {
+                value: value.to_owned(),
+                expect: Expect::Exactly(expect as u32),
+            }],
+            None if expect != 1 => {
+                bail!("cxx.feature: `expect` counts the definitions `set_default` sets")
+            }
+            None if !remove && wrap.is_none() => {
+                bail!("cxx.feature: none of `set_default`, `remove` and `wrap` given")
+            }
+            None => Vec::new(),
         };
-        declare(eval, Kind::Feature, name, vec![action], &[])
+        let node = declare(eval, Kind::Feature, name, actions, &[])?;
+        let shared = shared_actions("cxx.feature", remove, None, false, wrap, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// The includes the file opens with. `add` lists headers to include,
@@ -825,6 +855,8 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] signature: Option<&str>,
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
+        #[starlark(require = named)] rename: Option<&str>,
+        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let expect = match expect {
@@ -841,24 +873,32 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         }
         let node = declare(eval, Kind::Method, name, actions, &[])?;
         let node = with_signature(eval, node, signature)?;
-        let shared = shared_actions("cxx.method", remove, None, false, wrap, None)?;
+        let shared = shared_actions("cxx.method", remove, rename, disable, wrap, None)?;
         with_actions(eval, node, shared)
     }
 
     /// The enclosing type's constructor; `nth` picks one of several.
+    #[allow(clippy::too_many_arguments)]
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let node = declare(eval, Kind::Constructor, "", Vec::new(), &children.items)?;
-        with_nth(eval, node, nth)
+        let node = with_nth(eval, node, nth)?;
+        let shared = shared_actions("cxx.constructor", remove, None, false, wrap, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// The enclosing type's destructor. `make_virtual` makes it virtual.
+    #[allow(clippy::too_many_arguments)]
     fn destructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named, default = false)] make_virtual: bool,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let actions = if make_virtual {
@@ -866,7 +906,9 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         } else {
             vec![]
         };
-        declare(eval, Kind::Destructor, "", actions, &children.items)
+        let node = declare(eval, Kind::Destructor, "", actions, &children.items)?;
+        let shared = shared_actions("cxx.destructor", remove, None, false, wrap, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// An access section of the enclosing type: the first `public:`,
@@ -1270,12 +1312,17 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     }
 
     /// A `template()`, by name, for the targets it declares.
+    #[allow(clippy::too_many_arguments)]
     fn template<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare(eval, Kind::GnTemplate, name, vec![], &children.items)
+        let node = declare(eval, Kind::GnTemplate, name, vec![], &children.items)?;
+        let shared = shared_actions("gn.template", remove, None, false, wrap, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// An `if` block, by its condition, whitespace aside: directly in the
@@ -1293,6 +1340,8 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] add_and: Option<&str>,
         #[starlark(require = named)] add_or: Option<&str>,
         #[starlark(require = named)] expect: Option<Value<'v>>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
@@ -1314,7 +1363,9 @@ fn gn_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::AddOr(clause.to_owned()));
         }
         let condition = condition.split_whitespace().collect::<Vec<_>>().join(" ");
-        declare(eval, Kind::GnCondition, &condition, actions, &children.items)
+        let node = declare(eval, Kind::GnCondition, &condition, actions, &children.items)?;
+        let shared = shared_actions("gn.condition", remove, None, false, wrap, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// A list variable the file assigns at the top level: `add` appends
@@ -1426,12 +1477,13 @@ fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
+        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = py_definition_actions("py.function", prepend, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::PyFunction, name, actions, &children.items)?;
-        let shared = shared_actions("py.function", remove, rename, false, None, before_return)?;
+        let shared = shared_actions("py.function", remove, rename, disable, None, before_return)?;
         with_actions(eval, node, shared)
     }
 
@@ -1450,13 +1502,14 @@ fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
+        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = py_definition_actions("py.method", prepend, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::PyMethod, name, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("py.method", remove, rename, false, None, before_return)?;
+        let shared = shared_actions("py.method", remove, rename, disable, None, before_return)?;
         with_actions(eval, node, shared)
     }
 
@@ -1564,6 +1617,7 @@ fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
         #[starlark(require = named)] insert_after: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
+        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = Vec::new();
@@ -1581,15 +1635,19 @@ fn py_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::InsertElementsAfter(entries));
         }
         let node = declare(eval, Kind::PyDictKey, key, actions, &children.items)?;
-        with_nth(eval, node, nth)
+        let node = with_nth(eval, node, nth)?;
+        let shared = shared_actions("py.dict_key", remove, None, false, None, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// A dict literal in a list within the enclosing scope, by the value of
     /// its `key`, `'name'` unless given: a `DEPS` hook, for one.
+    #[allow(clippy::too_many_arguments)]
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] key: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut node = declare(eval, Kind::PyEntry, name, Vec::new(), &children.items)?;
@@ -1597,7 +1655,8 @@ fn py_members(builder: &mut GlobalsBuilder) {
             node.decl.qualifier = Some(key.to_owned());
             registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
         }
-        Ok(node)
+        let shared = shared_actions("py.entry", remove, None, false, None, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// An `if` within the enclosing scope, by its condition, whitespace
@@ -1838,13 +1897,14 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
+        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = body_actions(prepend, append);
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::TsMethod, name, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
-        let shared = shared_actions("ts.method", remove, rename, false, None, before_return)?;
+        let shared = shared_actions("ts.method", remove, rename, disable, None, before_return)?;
         with_actions(eval, node, shared)
     }
 
@@ -1923,23 +1983,26 @@ fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
+        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let actions = body_actions(prepend, append);
         let node = declare(eval, Kind::TsFunction, name, actions, &children.items)?;
-        let shared = shared_actions("ts.function", remove, rename, false, None, before_return)?;
+        let shared = shared_actions("ts.function", remove, rename, disable, None, before_return)?;
         with_actions(eval, node, shared)
     }
 
     /// A key of an object literal within the enclosing scope, quoted or
     /// not. `set` replaces its value; `insert_after` adds entries, each
     /// `key: value`, after it.
+    #[allow(clippy::too_many_arguments)]
     fn object_key<'v>(
         #[starlark(require = pos)] key: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] set: Option<&str>,
         #[starlark(require = named)] insert_after: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
+        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = Vec::new();
@@ -1951,7 +2014,9 @@ fn ts_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::InsertElementsAfter(entries));
         }
         let node = declare(eval, Kind::TsObjectKey, key, actions, &children.items)?;
-        with_nth(eval, node, nth)
+        let node = with_nth(eval, node, nth)?;
+        let shared = shared_actions("ts.object_key", remove, None, false, None, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// A call within the enclosing scope, by its callee as written, e.g.
@@ -2035,11 +2100,13 @@ fn json5_members(builder: &mut GlobalsBuilder) {
     /// The entry of a list whose `name` is `name`, e.g. a Blink runtime
     /// feature. `set` sets fields it has to JSON5 values, as written.
     /// `set_runtime_feature_state`, `"enabled"` or `"disabled"`, forces the
-    /// state of the `base::Feature` the feature generates.
+    /// state of the `base::Feature` the feature generates. `remove` removes
+    /// the entry, with its comma.
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] set: Option<DictRef<'v>>,
         #[starlark(require = named)] set_runtime_feature_state: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = Vec::new();
@@ -2055,8 +2122,9 @@ fn json5_members(builder: &mut GlobalsBuilder) {
             }
             actions.push(Action::SetRuntimeFeatureState(state.to_owned()));
         }
+        actions.extend(shared_actions("json5.entry", remove, None, false, None, None)?);
         if actions.is_empty() {
-            bail!("json5.entry: neither `set` nor `set_runtime_feature_state` given");
+            bail!("json5.entry: none of `set`, `set_runtime_feature_state` and `remove` given");
         }
         declare(eval, Kind::Json5Entry, name, actions, &[])
     }
@@ -2308,6 +2376,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
+        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
@@ -2333,7 +2402,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
         actions.extend(around(insert_before, insert_after));
         let node = declare(eval, Kind::JavaMethod, name, actions, &children.items)?;
         let node = qualify_by_params(eval, node, params)?;
-        let shared = shared_actions("java.method", remove, rename, false, None, before_return)?;
+        let shared = shared_actions("java.method", remove, rename, disable, None, before_return)?;
         with_actions(eval, node, shared)
     }
 
@@ -2353,6 +2422,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] before_return: Option<&str>,
+        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
@@ -2361,7 +2431,8 @@ fn java_members(builder: &mut GlobalsBuilder) {
         actions.extend(body_actions(prepend, append));
         let node = declare(eval, Kind::JavaConstructor, "", actions, &children.items)?;
         let node = qualify_by_params(eval, node, params)?;
-        let shared = shared_actions("java.constructor", remove, None, false, None, before_return)?;
+        let shared =
+            shared_actions("java.constructor", remove, None, disable, None, before_return)?;
         with_actions(eval, node, shared)
     }
 
@@ -2520,29 +2591,36 @@ fn java_members(builder: &mut GlobalsBuilder) {
     /// A `switch` within the enclosing scope, by what it switches on.
     /// `add_case` adds cases, written as code in the switch's style, at its
     /// top; one block or a list of them.
+    #[allow(clippy::too_many_arguments)]
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_case: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let node =
             switch_scope(eval, Kind::JavaSwitch, "java.switch", expr, &children.items, add_case)?;
-        with_nth(eval, node, nth)
+        let node = with_nth(eval, node, nth)?;
+        let shared = shared_actions("java.switch", remove, None, disable, None, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// A case of the enclosing switch, by one of its labels, or
     /// `"default"`. `add_entries` adds labels sharing its body; `prepend`
     /// adds statements after its labels.
+    #[allow(clippy::too_many_arguments)]
     fn case<'v>(
         #[starlark(require = pos)] label: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_entries: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        case_scope(
+        let node = case_scope(
             eval,
             Kind::JavaCase,
             "java.case",
@@ -2551,7 +2629,9 @@ fn java_members(builder: &mut GlobalsBuilder) {
             add_entries,
             prepend,
             false,
-        )
+        )?;
+        let shared = shared_actions("java.case", remove, None, false, None, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// An annotation on the enclosing declaration, by its name, e.g.
@@ -2576,10 +2656,12 @@ fn java_members(builder: &mut GlobalsBuilder) {
 
     /// The enclosing type's `static { ... }` block. `prepend` and `append`
     /// add statements at its start and end.
+    #[allow(clippy::too_many_arguments)]
     fn static_block<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = Vec::new();
@@ -2589,7 +2671,9 @@ fn java_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = append {
             actions.push(Action::Append(vec![code.to_owned()]));
         }
-        declare(eval, Kind::JavaStaticBlock, "", actions, &children.items)
+        let node = declare(eval, Kind::JavaStaticBlock, "", actions, &children.items)?;
+        let shared = shared_actions("java.static_block", remove, None, false, None, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// An enum, nested in the type it is declared in. `add_entries` appends
@@ -2604,6 +2688,8 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = modifier_actions("java.enum", visibility, add_modifiers, drop_modifiers)?;
@@ -2612,12 +2698,15 @@ fn java_members(builder: &mut GlobalsBuilder) {
         if !added.is_empty() {
             actions.push(Action::AddEntries { entries: added, last: None });
         }
-        declare(eval, Kind::JavaEnum, name, actions, &children.items)
+        let node = declare(eval, Kind::JavaEnum, name, actions, &children.items)?;
+        let shared = shared_actions("java.enum", remove, rename, false, None, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// An `@IntDef` annotation type. `add_entries` adds constants,
     /// `"BRAVE"` or `"BRAVE = 100"`, to it and to its `@IntDef` list; with a
     /// `NUM_ENTRIES`, they take its value onwards and it follows them.
+    #[allow(clippy::too_many_arguments)]
     fn intdef<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2625,6 +2714,8 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] visibility: Option<&str>,
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
@@ -2633,7 +2724,9 @@ fn java_members(builder: &mut GlobalsBuilder) {
         if !added.is_empty() {
             actions.push(Action::AddEntries { entries: added, last: None });
         }
-        declare(eval, Kind::JavaIntDef, name, actions, &children.items)
+        let node = declare(eval, Kind::JavaIntDef, name, actions, &children.items)?;
+        let shared = shared_actions("java.intdef", remove, rename, false, None, None)?;
+        with_actions(eval, node, shared)
     }
 
     /// An anonymous class instantiating `type`, within the enclosing

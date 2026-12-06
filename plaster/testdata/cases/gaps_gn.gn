@@ -1,0 +1,11 @@
+template("chrome_labs_bundle") {
+  bundle_data(target_name) {
+    sources = invoker.sources
+  }
+}
+
+source_set("browser") {
+  if (is_win) {
+    sources = [ "win.cc" ]
+  }
+}

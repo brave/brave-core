@@ -1,0 +1,12 @@
+{
+  data: [
+    {
+      name: "AIChat",
+      status: "stable",
+    },
+    {
+      name: "ChromeLabs",
+      status: "stable",
+    },
+  ],
+}

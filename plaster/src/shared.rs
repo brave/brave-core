@@ -24,10 +24,13 @@ fn next_line(source: &str, offset: usize) -> usize {
     source[offset..].find('\n').map_or(source.len(), |e| offset + e + 1)
 }
 
-/// Whether `range` has its lines to itself.
-fn alone(source: &str, range: &Range<usize>) -> bool {
-    let after = &source[range.end..next_line(source, range.end)];
-    source[line_start(source, range.start)..range.start].trim().is_empty() && after.trim().is_empty()
+/// Whether `range` has its lines to itself, a comment after it on its last
+/// line, such as `// namespace foo`, being its own.
+fn alone(source: &str, file: &str, range: &Range<usize>) -> bool {
+    let after = source[range.end..next_line(source, range.end)].trim();
+    let commented = comment_starts(file).iter().any(|m| after.starts_with(m));
+    source[line_start(source, range.start)..range.start].trim().is_empty()
+        && (after.is_empty() || commented)
 }
 
 /// The line comment marker of `file`'s language.
@@ -51,7 +54,13 @@ fn comment_starts(file: &str) -> &'static [&'static str] {
 /// strings and comments aside, as `cxx.name` matches C++'s.
 fn token_rule(language: &str, name: &str) -> serde_json::Value {
     let kinds: &[&str] = match language {
-        "cpp" => return crate::cxx::name_tokens(name),
+        // `cxx.name`'s, and members' names as well.
+        "cpp" => {
+            return json!({"any": [
+                crate::cxx::name_tokens(name),
+                {"kind": "field_identifier", "regex": format!("^{}$", regex::escape(name))},
+            ]});
+        }
         "java" => &["identifier", "type_identifier"],
         "typescript" => &[
             "identifier",
@@ -84,12 +93,13 @@ impl Planner<'_> {
         }
     }
 
-    /// What the scope's code spans: its binding, or for a GN target, which
-    /// binds its body, from the call declaring it on the body's line.
+    /// What the scope's code spans: its binding, or for a GN target,
+    /// template or condition, which binds its body, from the head opening
+    /// it on the body's line.
     fn span(&self, id: NodeId) -> Option<Range<usize>> {
         let range = self.single(id)?;
         match self.graph.nodes[id].kind {
-            Kind::GnTarget => {
+            Kind::GnTarget | Kind::GnTemplate | Kind::GnCondition => {
                 let start = line_start(self.source, range.start);
                 let head = &self.source[start..range.start];
                 Some(start + head.len() - head.trim_start().len()..range.end)
@@ -116,7 +126,7 @@ impl Planner<'_> {
     /// The scope's lines, when it has them to itself.
     fn lines(&mut self, id: NodeId) -> Option<Range<usize>> {
         let range = self.span(id)?;
-        if !alone(self.source, &range) {
+        if !alone(self.source, self.file, &range) {
             self.conflict(id, "shares its lines with other code");
             return None;
         }
@@ -126,10 +136,20 @@ impl Planner<'_> {
     /// The scope's span, with the comment lines directly above it and one
     /// of the blank lines around it, when it has its lines to itself.
     fn delete(&mut self, id: NodeId, index: usize) {
-        let Some(range) = self.span(id) else {
+        let Some(mut range) = self.span(id) else {
             return;
         };
-        if !alone(self.source, &range) {
+        // An element of a list goes with the comma after it.
+        let element = matches!(
+            self.graph.nodes[id].kind,
+            Kind::TsObjectKey | Kind::PyDictKey | Kind::PyEntry | Kind::Json5Entry
+        );
+        let rest = &self.source[range.end..];
+        let blanks = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+        if element && rest[blanks..].starts_with(',') {
+            range.end += blanks + 1;
+        }
+        if !alone(self.source, self.file, &range) {
             let rest = &self.source[range.end..];
             let end = range.end + rest.len() - rest.trim_start_matches([' ', '\t']).len();
             return self.edit(id, index, range.start..end, String::new());
@@ -144,7 +164,8 @@ impl Planner<'_> {
             start = above;
         }
         let mut end = next_line(self.source, range.end);
-        let blank_before = start >= 2 && &self.source[start - 2..start] == "\n\n";
+        // So does one opening the file.
+        let blank_before = start == 0 || (start >= 2 && &self.source[start - 2..start] == "\n\n");
         if blank_before && self.source[end..].starts_with('\n') {
             end += 1;
         }
@@ -289,7 +310,8 @@ impl Planner<'_> {
         let list = list.range;
         let open = list.start;
         if position > elements.len() {
-            let message = format!("has {} arguments, too few for one at {position}", elements.len());
+            let message =
+                format!("has {} arguments, too few for one at {position}", elements.len());
             self.conflict(id, &message);
             return Ok(());
         }

@@ -675,10 +675,10 @@ scopes always come first and the scope's own actions last.
 | `before_return = code` | functions and methods (C++, Java, TypeScript, Python) | Insert before every `return` of the body, those of nested functions and lambdas aside; a `return` sharing its line, or held by an `if` or `else` without braces, is a conflict |
 | `insert_before(anchor, code)` / `insert_after(anchor, code)` | within any scope, as children | Lines before or after the line holding `anchor`, a literal or an `re.pattern`, unique within the scope, at its indentation |
 | `re.match(re.pattern(...), replace = ..., expect = 1)` | any scope | Scoped regex; the escape hatch (see "Matchers as Starlark configuration") |
-| `remove = True` | declarations and code scopes in every language, and text lines and regions | Delete the scope's lines, with the comments directly above them |
-| `disable = True` | statements, calls, conditions, loops and functions | Keep the text but leave it out: `#if 0` in C++, line comments elsewhere |
-| `wrap = guard` | C++ declarations and code; GN targets | Surround with a guard: `preprocessor_if(...)`, `gn_if(...)` |
-| `rename = name` | named declarations | Rename the declaration and every code token of its name in the file, as a `chromium_src` `#define` does |
+| `remove = True` | declarations and code scopes in every language, list elements (object and dict keys, JSON5 entries), and text lines and regions; not `gn.target`, whose `remove` removes attributes | Delete the scope's lines, with the comments directly above them and a comment ending its last line; an element goes with its comma |
+| `disable = True` | statements, calls, conditions, loops, switches, functions and methods | Keep the text but leave it out: `#if 0` in C++, line comments elsewhere |
+| `wrap = guard` | C++ declarations and code; GN targets, templates and conditions | Surround with a guard: `preprocessor_if(...)`, `gn_if(...)` |
+| `rename = name` | named declarations, C++ methods among them | Rename the declaration and every code token of its name in the file, members' names included, as a `chromium_src` `#define` does |
 | `replace_token(old, new)` | within any scope, as children | Every code token `old`, as the file's grammar reads tokens, strings and comments aside; whole words in a file with no grammar |
 | `add_entries = [...]` | enum-like scopes | Append entries, maintaining any sentinel |
 | `append_element = x` / `remove_element = x` | list-like scopes | Add to or remove from a list, array, tuple, initialiser |

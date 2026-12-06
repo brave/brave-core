@@ -201,6 +201,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             .push((id, "the entry has no field to place the state by".to_owned()));
                     }
                 }
+                action if action.is_shared() => {}
                 _ => unreachable!("JSON5 scopes take list, field and runtime feature actions"),
             }
         }
