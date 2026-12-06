@@ -17,7 +17,9 @@ use serde::Deserialize;
 /// The ast-grep binary and the project config that registers its custom
 /// languages.
 pub struct AstGrep {
+    /// The ast-grep executable.
     pub binary: PathBuf,
+    /// The `sgconfig.yml` registering its custom languages.
     pub config: PathBuf,
 }
 
@@ -25,13 +27,16 @@ pub struct AstGrep {
 /// other with `matches: <id>`.
 #[derive(Clone, Debug)]
 pub struct Rule {
+    /// The id matches are reported under, and other rules refer to it by.
     pub id: String,
+    /// The rule object, as YAML.
     pub rule: serde_yaml::Value,
     /// Named sub-rules only this rule uses, by `matches`.
     pub utils: Vec<(String, serde_yaml::Value)>,
 }
 
 impl Rule {
+    /// A rule under `id`, from a rule object written with `json!`.
     pub fn new(id: &str, rule: serde_json::Value) -> Rule {
         Rule { id: id.to_owned(), rule: to_yaml(rule), utils: Vec::new() }
     }
@@ -55,9 +60,12 @@ pub fn to_yaml(value: serde_json::Value) -> serde_yaml::Value {
     }
 }
 
+/// Where a rule matched, with what its metavariables captured.
 #[derive(Clone, Debug)]
 pub struct Match {
+    /// The span matched.
     pub range: Range<usize>,
+    /// What each `$NAME` metavariable matched.
     pub captures: HashMap<String, Range<usize>>,
     /// What each `$$$` metavariable matched, a node at a time.
     pub multi: HashMap<String, Vec<Range<usize>>>,

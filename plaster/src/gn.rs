@@ -327,8 +327,10 @@ static ASSIGNED: std::sync::LazyLock<Regex> =
 /// for a conditional, the one attribute it assigns (last if several).
 fn statement_order(text: &str) -> Option<u32> {
     if text.starts_with("if") {
-        let mut names: Vec<&str> =
-            ASSIGNED.captures_iter(text).map(|c| c.get(1).unwrap().as_str()).collect();
+        let mut names: Vec<&str> = ASSIGNED
+            .captures_iter(text)
+            .map(|c| c.get(1).expect("its one group").as_str())
+            .collect();
         names.sort();
         names.dedup();
         return match names.as_slice() {

@@ -22,7 +22,9 @@ use serde_yaml::{Mapping, Value};
 
 /// The rewriter keys a YAML plaster uses, and its `.star` conversion.
 pub struct Converted {
+    /// The rewriters the YAML plaster used, converted or not.
     pub rewriters: BTreeSet<String>,
+    /// The `.star` plaster, or why the YAML plaster could not be converted.
     pub star: Result<String>,
 }
 
@@ -1339,8 +1341,11 @@ fn render(file: &File) -> Result<String> {
 
 /// The upstream file a plaster converts for, to scope its regexes by.
 pub struct Upstream<'a> {
+    /// The upstream file, as the rewrite tree names it.
     pub file: &'a str,
+    /// Its pristine text.
     pub source: &'a str,
+    /// The ast-grep to read it with.
     pub ast_grep: &'a AstGrep,
 }
 

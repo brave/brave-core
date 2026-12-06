@@ -196,10 +196,12 @@ fn regions(source: &str, includes: &[Match]) -> Vec<Vec<Vec<Include>>> {
         };
         match previous {
             Some(end) if source[end..include.start].trim().is_empty() => {
+                // A previous include opened a region, and a group in it.
+                let region = regions.last_mut().expect("a previous include's region");
                 if end == include.start {
-                    regions.last_mut().unwrap().last_mut().unwrap().push(include);
+                    region.last_mut().expect("a region holds a group").push(include);
                 } else {
-                    regions.last_mut().unwrap().push(vec![include]);
+                    region.push(vec![include]);
                 }
             }
             _ => regions.push(vec![vec![include]]),
@@ -270,13 +272,16 @@ fn place(
             .unwrap_or(last_same);
         return Some(match group.iter().find(|i| i.key() > key) {
             Some(successor) => (successor.start, line),
-            None => (group.last().unwrap().end, line),
+            None => (group.last().expect("a group holds an include").end, line),
         });
     }
     // A new group, ordered among the others by its priority.
     match region.iter().find(|g| g.iter().map(|i| i.key().0).min().unwrap_or(u8::MAX) > priority) {
         Some(successor) => Some((successor[0].start, format!("{line}\n"))),
-        None => Some(paragraph_after(region.last().unwrap().last().unwrap().end)),
+        None => {
+            let group = region.last().expect("a region holds a group");
+            Some(paragraph_after(group.last().expect("a group holds an include").end))
+        }
     }
 }
 
@@ -299,6 +304,7 @@ pub fn after(
 /// What adding headers found.
 #[derive(Default)]
 pub struct Added {
+    /// The headers' insertions, in order.
     pub insertions: Sequence,
     /// Headers the file already includes.
     pub already: Vec<String>,

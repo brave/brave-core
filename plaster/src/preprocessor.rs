@@ -15,6 +15,7 @@ pub struct Directive {
     /// From the start of its first line to the end of its last, its line
     /// break excluded.
     pub range: Range<usize>,
+    /// The directive's keyword, e.g. `if` or `define`.
     pub keyword: String,
     /// What follows the keyword, a trailing comment aside.
     pub argument: Range<usize>,
@@ -66,6 +67,7 @@ fn argument(source: &str, span: Range<usize>) -> Range<usize> {
 /// guards, up to the directive that ends it.
 #[derive(Clone, Debug)]
 pub struct Branch {
+    /// The `#if` or `#elif` opening the branch.
     pub directive: Directive,
     /// From the directive's line to the next of its siblings, excluded.
     pub range: Range<usize>,
@@ -145,6 +147,7 @@ fn line_start(source: &str, offset: usize) -> usize {
 /// continued.
 #[derive(Clone, Debug)]
 pub struct MacroList {
+    /// From the `#define` to the end of its last line.
     pub range: Range<usize>,
     /// Each line after the `#define`'s, its line break excluded.
     pub entries: Vec<Range<usize>>,

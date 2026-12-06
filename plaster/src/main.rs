@@ -3,6 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+//! `plaster`: evaluates plaster files and applies them to upstream, converts
+//! YAML plasters, and documents the vocabulary; see `plaster help`.
+
 use std::path::Path;
 
 use anyhow::{bail, Context, Result};

@@ -33,19 +33,25 @@ fn repositories(chromium_src: &Path) -> Result<Vec<String>> {
     Ok(prefixes)
 }
 
+/// How a YAML plaster replayed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Status {
+    /// Its patch is the committed one.
     Identical,
+    /// Its patch differs from the committed one.
     Different,
     /// The patches differ only in whitespace within lines.
     Whitespace,
     /// The committed patch is against an older upstream than the checkout's.
     Stale,
+    /// It failed to convert or apply.
     Failed,
+    /// It uses a rewriter plaster has no vocabulary for.
     Unsupported,
 }
 
 impl Status {
+    /// Every status, in the order a summary lists them.
     pub const ALL: [Status; 6] = [
         Status::Identical,
         Status::Whitespace,
@@ -55,6 +61,7 @@ impl Status {
         Status::Unsupported,
     ];
 
+    /// The status, as a report spells it.
     pub fn as_str(self) -> &'static str {
         match self {
             Status::Identical => "identical",
@@ -67,12 +74,17 @@ impl Status {
     }
 }
 
+/// What replaying one YAML plaster gave.
 pub struct Outcome {
+    /// The upstream file it plasters.
     pub file: String,
+    /// The rewriters it uses.
     pub rewriters: BTreeSet<String>,
+    /// How it replayed.
     pub status: Status,
     /// Why it is not identical, if it is not.
     pub detail: String,
+    /// Its `.star` conversion, if it converted.
     pub star: Option<String>,
 }
 
@@ -260,7 +272,7 @@ pub fn replay(rewrite: &Path, chromium_src: &Path) -> Result<Vec<Outcome>> {
     std::thread::scope(|scope| {
         for _ in 0..workers {
             scope.spawn(|| loop {
-                let Some(yaml) = next.lock().unwrap().next() else {
+                let Some(yaml) = next.lock().expect("no worker panics holding it").next() else {
                     break;
                 };
                 let outcome = replay_one(rewrite, yaml, chromium_src, &repositories)
@@ -271,11 +283,11 @@ pub fn replay(rewrite: &Path, chromium_src: &Path) -> Result<Vec<Outcome>> {
                         detail: first_line(&error),
                         star: None,
                     });
-                outcomes.lock().unwrap().push(outcome);
+                outcomes.lock().expect("no worker panics holding it").push(outcome);
             });
         }
     });
-    let mut outcomes = outcomes.into_inner().unwrap();
+    let mut outcomes = outcomes.into_inner().expect("no worker panicked holding it");
     outcomes.sort_by(|a, b| a.file.cmp(&b.file));
     Ok(outcomes)
 }

@@ -20,6 +20,7 @@ pub enum Sort {
     None,
 }
 
+/// How the GN list literal `list` is sorted, as `gn format` keeps it.
 pub fn sort_of(list: &str) -> Sort {
     if list.ends_with("deps") || list == "visibility" {
         Sort::Labels
@@ -47,6 +48,7 @@ fn label_key(item: &str) -> (u8, String, String) {
     (category, before.to_owned(), after.to_owned())
 }
 
+/// How `a` and `b` order in a list sorted as `sort` says.
 pub fn compare(sort: Sort, a: &str, b: &str) -> Ordering {
     match sort {
         Sort::Labels => label_key(a).cmp(&label_key(b)),
@@ -131,13 +133,17 @@ pub fn first_list(text: &str) -> Option<Range<usize>> {
 /// A list literal's items, and where its last sorted group starts: after
 /// the last comment line, which `gn format` sorts the items up to apart.
 pub struct Items {
+    /// The list's elements, as written.
     pub items: Vec<String>,
+    /// The index in `items` where the last group starts: the first element
+    /// after the last comment.
     pub last_group: usize,
     /// Whether every item is a literal or an identifier, which is when
     /// `gn format` sorts the group.
     pub sortable: bool,
 }
 
+/// The elements of the GN list literal `list`.
 pub fn items(list: &str) -> Items {
     let inner = &list[1..list.len() - 1];
     let mut items = Vec::new();

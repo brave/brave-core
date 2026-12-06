@@ -13,6 +13,8 @@
 //! `edit` on `graph`; `cxx` on `graph`, `edit` and `ast_grep`. `ast_grep`
 //! and `patch` stand alone.
 
+#![warn(missing_docs)]
+
 pub use decl::language_of;
 
 pub mod ast_grep;

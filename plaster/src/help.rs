@@ -18,7 +18,9 @@ use syntect::parsing::SyntaxSet;
 
 /// A function a plaster can call, by the name it calls it with.
 pub struct Entry {
+    /// The name it is called by.
     pub name: String,
+    /// Its documentation.
     pub function: DocFunction,
 }
 
@@ -160,7 +162,9 @@ pub fn example_file(name: &str) -> &'static str {
 /// A plaster an example shows, and the upstream code it is shown editing
 /// if it is: a block fenced as `` ```LANGUAGE upstream `` right after it.
 pub struct Example {
+    /// The plaster the example shows.
     pub plaster: String,
+    /// The upstream code it is shown editing, if any.
     pub upstream: Option<String>,
     /// Where the example is in the text it is read from.
     pub range: std::ops::Range<usize>,

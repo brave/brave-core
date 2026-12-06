@@ -19,12 +19,15 @@ use anyhow::{bail, Result};
 
 use crate::decl::{language_of, Action, Decl, Expect, Kind};
 
+/// A node, by its index in `Graph::nodes`.
 pub type NodeId = usize;
 
 /// A node's identity: its upstream file and its path of scopes in it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Key {
+    /// The upstream file.
     pub file: String,
+    /// The scopes from the top of the file down to the node, by kind and name.
     pub path: Vec<(Kind, String)>,
 }
 
@@ -36,17 +39,24 @@ impl fmt::Display for Key {
     }
 }
 
+/// A scope or regex a plaster declares, or one its children imply.
 #[derive(Debug)]
 pub struct Node {
+    /// Its identity.
     pub key: Key,
+    /// What it matches.
     pub kind: Kind,
+    /// What it matches it by.
     pub name: String,
+    /// What it does, in order.
     pub actions: Vec<Action>,
     /// The declaring call, or for an implied node, the call that implies it.
     pub origin: String,
     /// What the declaring call does and why; an implied node has none.
     pub description: Option<String>,
+    /// The scope it is nested in, if any.
     pub parent: Option<NodeId>,
+    /// The scopes nested in it, in order.
     pub children: Vec<NodeId>,
     /// Whether the node must match upstream. An implied node that only
     /// serves as a fallback anchor need not.
@@ -71,6 +81,7 @@ fn describe(kind: Kind, name: &str) -> String {
 }
 
 impl Node {
+    /// The node, as its call is written, e.g. `cxx.function("Foo")`.
     pub fn describe(&self) -> String {
         describe(self.kind, &self.name)
     }
@@ -305,8 +316,10 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
     }
 }
 
+/// Every plaster file's declarations, built into one graph.
 #[derive(Debug, Default)]
 pub struct Graph {
+    /// Every node, in the order declared.
     pub nodes: Vec<Node>,
     by_key: HashMap<Key, NodeId>,
     /// Each file's top-level nodes, in declaration order.
@@ -512,6 +525,7 @@ impl Graph {
         self.nodes[parent].children.push(id);
     }
 
+    /// The files the graph plasters.
     pub fn files(&self) -> impl Iterator<Item = &str> {
         self.roots.keys().map(String::as_str)
     }
@@ -528,6 +542,7 @@ impl Graph {
         order
     }
 
+    /// The child of `parent` of `kind` named `name`, if any.
     pub fn child(&self, parent: NodeId, kind: Kind, name: &str) -> Option<NodeId> {
         self.nodes[parent]
             .children
@@ -674,7 +689,9 @@ impl Graph {
 /// An edit a node owns: replace `range` (empty for an insertion) with `text`.
 #[derive(Clone, Debug)]
 pub struct Edit {
+    /// The span replaced; empty for an insertion.
     pub range: Range<usize>,
+    /// What takes its place.
     pub text: String,
     /// The node whose span the edit must lie within, if any.
     pub within: Option<NodeId>,
@@ -682,6 +699,7 @@ pub struct Edit {
     pub creates: Option<NodeId>,
     /// The nodes, and the indices of their actions, that made the edit.
     pub made_by: Vec<(NodeId, usize)>,
+    /// Where the node making it is declared, as `file:line:column`.
     pub origin: String,
 }
 
@@ -703,10 +721,16 @@ pub struct Resolution {
 /// inserted, after `lead`, at `to`, with the edits within it applied.
 #[derive(Clone, Debug)]
 pub struct Move {
+    /// The span moved.
     pub range: Range<usize>,
+    /// The span cut, with the blank lines it takes.
     pub cut: Range<usize>,
+    /// Where it goes.
     pub to: usize,
+    /// What goes ahead of it there.
     pub lead: String,
+    /// The node and action moving it.
     pub made_by: (NodeId, usize),
+    /// Where that node is declared.
     pub origin: String,
 }

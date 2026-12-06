@@ -14,8 +14,11 @@ use anyhow::{anyhow, Result};
 use crate::decl::{Action, Kind, Pattern};
 use crate::graph::{Edit, Graph, Resolution};
 
+/// A regex, compiled with the engine its pattern needs.
 pub enum Compiled {
+    /// Without lookaround or backreferences.
     Plain(regex::Regex),
+    /// With lookaround or backreferences.
     Fancy(fancy_regex::Regex),
 }
 

@@ -31,12 +31,15 @@ fn run(mut command: Command) -> Result<String> {
 
 /// A file at the checkout's HEAD, which is pristine upstream.
 pub struct Upstream {
+    /// Its text.
     pub text: String,
+    /// Whether it is executable, which its patch records.
     pub executable: bool,
     /// Its blob id, as a patch's `index` line names it.
     pub blob: String,
 }
 
+/// The pristine text of `file` in `checkout`, from the repository holding it.
 pub fn read_upstream(checkout: &Path, file: &str) -> Result<Upstream> {
     let mut tree = git(checkout);
     tree.args(["ls-tree", "HEAD", "--", file]);

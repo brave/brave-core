@@ -8,13 +8,18 @@
 
 use allocative::Allocative;
 
+/// What a scope matches: one per scope the vocabulary declares.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
 pub enum Kind {
     /// A class, struct or union.
     Type,
+    /// A struct, which `cxx.struct` matches alone.
     Struct,
+    /// A union, which `cxx.union` matches alone.
     Union,
+    /// A method declared in its type.
     Method,
+    /// An access section of a type: `public`, `protected` or `private`.
     Section,
     /// A function's definition: a free function, or `Class::Method` out of
     /// line.
@@ -303,6 +308,7 @@ impl Kind {
         matches!(self, Kind::Type | Kind::Struct | Kind::Union)
     }
 
+    /// The call declaring the kind, e.g. `cxx.function`.
     pub fn as_str(self) -> &'static str {
         match self {
             Kind::Type => "cxx.type",
@@ -409,8 +415,11 @@ impl Action {
 /// A regular expression, as written.
 #[derive(Clone, Debug, PartialEq, Allocative)]
 pub struct Pattern {
+    /// The regex, in the syntax of Rust's `regex` crate.
     pub source: String,
+    /// Whether `.` matches line breaks.
     pub dotall: bool,
+    /// Whether `^` and `$` match at each line.
     pub multiline: bool,
     /// Whether it needs `fancy-regex`, for lookaround or backreferences.
     pub fancy: bool,
@@ -419,7 +428,9 @@ pub struct Pattern {
 /// A GN value as written in GN: `true`, `42`, `"text"`, or a list.
 #[derive(Clone, Debug, PartialEq, Allocative)]
 pub enum GnValue {
+    /// A single value, as GN writes it.
     Scalar(String),
+    /// A list's elements, each as GN writes it.
     List(Vec<String>),
 }
 
@@ -435,19 +446,26 @@ pub enum Guard {
 /// How many times a node must match.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
 pub enum Expect {
+    /// Exactly this many times.
     Exactly(u32),
+    /// At least once.
     AtLeastOne,
 }
 
+/// What a scope does to the code it matches.
 #[derive(Clone, Debug, PartialEq, Allocative)]
 pub enum Action {
+    /// Renames a type, and every token of its name in the file.
     Rename(String),
+    /// Befriends a class or function, as `friend` declares it.
     Friend(String),
     /// Drops `final` from a class head, so the class can be subclassed.
     DropFinal,
     /// Befriends a gtest test: `FRIEND_TEST_ALL_PREFIXES(suite, name)`.
     FriendTest {
+        /// The test suite.
         suite: String,
+        /// The test's name.
         name: String,
     },
     /// Drops `const` from a method or a field.
@@ -458,6 +476,7 @@ pub enum Action {
     Wrap(String),
     /// Makes each of `expect` overloads virtual.
     MakeVirtual {
+        /// How many overloads it changes.
         expect: Expect,
     },
     /// Inserts code at the start of a scope: a function's first statements,
@@ -468,7 +487,9 @@ pub enum Action {
     Append(Vec<String>),
     /// Overrides a feature's default state, in each of `expect` definitions.
     SetDefault {
+        /// The default state, e.g. `base::FEATURE_DISABLED_BY_DEFAULT`.
         value: String,
+        /// How many definitions it overrides.
         expect: Expect,
     },
     /// Includes each header where clang-format sorts it, in turn.
@@ -479,26 +500,34 @@ pub enum Action {
     /// Appends enum entries after the last one, or before `last`, which is
     /// re-pointed at the last new entry if it carries a value.
     AddEntries {
+        /// The entries, as written.
         entries: Vec<String>,
+        /// The sentinel kept last, if any.
         last: Option<String>,
     },
     /// Adds `value` to a GN list: appended after its assignment, or as a
     /// new assignment if the scope has none.
     AddToList {
+        /// The list's name.
         list: String,
+        /// The value, as GN writes it.
         value: String,
     },
     /// Appends `value` to a GN list at the end of the target's body, for a
     /// list defined elsewhere, e.g. by `set_defaults`.
     ExtendList {
+        /// The list's name.
         list: String,
+        /// The value, as GN writes it.
         value: String,
     },
     /// Imports a `.gni` at the top of the file.
     Import(String),
     /// Removes `value` from a GN list variable: `list -= value`.
     SubtractFromList {
+        /// The list variable's name.
         list: String,
+        /// The value, as GN writes it.
         value: String,
     },
     /// Appends GN code at the end of a target's body.
@@ -506,13 +535,17 @@ pub enum Action {
     /// Inserts `value` into a GN target's list literal where `gn format`
     /// sorts it, or as a new assignment where the style guide orders it.
     InsertIntoList {
+        /// The list's name.
         list: String,
+        /// The value, as GN writes it.
         value: String,
     },
     /// Sets a GN target's attribute, a GN expression or, with `list`, a list
     /// of those.
     SetAttribute {
+        /// The attribute's name.
         name: String,
+        /// Its value.
         value: GnValue,
     },
     /// Removes a GN target's assignments of an attribute.
@@ -524,8 +557,11 @@ pub enum Action {
     /// the body's value in `result_var` if given. `return_type` overrides
     /// the lambda's, which is otherwise the function's.
     Then {
+        /// The code run after the body.
         code: String,
+        /// The variable holding the body's value, if the code reads it.
         result_var: Option<String>,
+        /// The lambda's return type, if not the function's.
         return_type: Option<String>,
     },
     /// Loads Brave's override of a Python file: its `chromium_src`
@@ -540,7 +576,9 @@ pub enum Action {
     /// Adds members to a type: after the member named `after`, or at its
     /// end.
     AddMembers {
+        /// The members, written in full.
         members: Vec<String>,
+        /// The member they go after, or the end if none.
         after: Option<String>,
     },
     /// Inserts elements after the scope's own, in its list.
@@ -568,13 +606,18 @@ pub enum Action {
     Guard(Guard),
     /// Inserts an argument at `position` in a call's, from 0.
     InsertArgument {
+        /// The argument, as written.
         argument: String,
+        /// Its position among the arguments, from 0.
         position: usize,
     },
     /// Inserts code on lines before or after the anchor's line.
     AnchorCode {
+        /// The anchor, as a pattern.
         pattern: Pattern,
+        /// The code.
         code: String,
+        /// Whether it goes after the anchor's line, rather than before.
         after: bool,
     },
     /// Removes a statement, and the line break ending its line.
@@ -625,7 +668,9 @@ pub enum Action {
     MoveToEnd,
     /// Sets a preprocessor condition, in each of `expect` branches.
     SetCondition {
+        /// The condition.
         value: String,
+        /// How many branches it sets.
         expect: Expect,
     },
     /// Adds `by` to the integer a `static_assert` compares, as `N + by`.
@@ -640,20 +685,28 @@ pub enum Action {
     /// and puts a method with its signature and `wrapper` as body in its
     /// place.
     RenameToImpl {
+        /// The original's name.
         name: String,
+        /// The body of the function taking the original's place.
         wrapper: String,
+        /// The renamed function's access, if not the original's.
         visibility: Option<String>,
     },
     /// Replaces the type constructed at each of `expect` sites, or with
     /// `factory`, the whole of `std::make_unique<T>` and its kin.
     ReplaceConstruction {
+        /// The type or factory function in its place.
         with: String,
+        /// How many sites it replaces.
         expect: Expect,
+        /// Whether `with` is a factory replacing `std::make_unique<T>` whole.
         factory: bool,
     },
     /// Sets a field an object has to a JSON5 value, as written.
     SetField {
+        /// The field's name.
         name: String,
+        /// The value, as JSON5 writes it.
         value: String,
     },
     /// Sets a Blink runtime feature's `base_feature_status`, `enabled` or
@@ -661,8 +714,11 @@ pub enum Action {
     SetRuntimeFeatureState(String),
     /// Replaces each match, with `$name` and `${1}` expanded.
     Regex {
+        /// The regex.
         pattern: Pattern,
+        /// Its replacement, with `$name` and `${1}` expanded.
         replace: String,
+        /// How many times it matches.
         expect: Expect,
     },
 }
@@ -670,9 +726,13 @@ pub enum Action {
 /// A scope and what to do in it.
 #[derive(Clone, Debug, Allocative)]
 pub struct Decl {
+    /// What it matches.
     pub kind: Kind,
+    /// What it matches it by, e.g. a function's name.
     pub name: String,
+    /// What it does, in order.
     pub actions: Vec<Action>,
+    /// The scopes nested in it.
     pub children: Vec<Decl>,
     /// What tells the scope apart from others of its name, e.g. the call
     /// declaring a GN target.

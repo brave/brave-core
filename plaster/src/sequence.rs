@@ -24,11 +24,16 @@ struct Inserted {
 
 /// One insertion into pristine upstream.
 pub struct Insertion {
+    /// Where it goes in upstream.
     pub at: usize,
+    /// What it inserts.
     pub text: String,
+    /// The nodes and actions making it.
     pub made_by: Vec<(NodeId, usize)>,
 }
 
+/// Insertions planned one after another, each placed in the text the earlier
+/// ones make.
 #[derive(Default)]
 pub struct Sequence {
     by_offset: BTreeMap<usize, Inserted>,

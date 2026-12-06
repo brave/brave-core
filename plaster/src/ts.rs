@@ -686,6 +686,8 @@ impl Resolver<'_> {
     }
 }
 
+/// Records, on a resolution of `file`, what each TypeScript node matched in
+/// `source` and the edits its actions make.
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
     let nodes: Vec<NodeId> = graph
         .file_nodes(file)

@@ -9,6 +9,10 @@
 //! adopts. A node nobody adopts is a root, unless it is bound to a global, in
 //! which case it was declared but never attached, which is an error.
 
+// A Starlark builder takes one parameter per keyword argument its scope or
+// action accepts, so many take more than clippy's limit.
+#![allow(clippy::too_many_arguments)]
+
 use std::cell::RefCell;
 use std::collections::HashSet;
 use std::fmt;
@@ -285,7 +289,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#loop<'v>(
         #[starlark(require = pos)] header: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -347,7 +350,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// #include "chrome/browser/ui/desktop_shortcuts.h"
     /// #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn pp_if<'v>(
         #[starlark(require = pos)] condition: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -509,7 +511,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// static_assert(42 == syncer::GetNumDataTypes(),
     ///               "Update the data types below.");
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn static_assert<'v>(
         #[starlark(require = pos)] containing: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -565,7 +566,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///
     /// }  // namespace
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn namespace<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -628,7 +628,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   OpenWindow(profile);
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -694,7 +693,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   return whats_new::IsEnabled();
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -766,7 +764,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   gfx::Size size = GetCustomGraphicSize();
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -885,7 +882,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   NOTREACHED();
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -936,7 +932,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn case<'v>(
         #[starlark(require = pos)] label: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -1072,7 +1067,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   bool is_expanded_ = true;
     /// };
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn field<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -1140,7 +1134,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   bool Init();
     /// };
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -1196,7 +1189,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   bool incognito = false;
     /// };
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#struct<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -1254,7 +1246,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   void* heap_value;
     /// };
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn union<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -1383,8 +1374,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   InitializeProfile(profile);
     /// }
     /// ```
-    // One parameter per keyword argument the scope takes.
-    #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -1464,7 +1453,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```cpp upstream
     /// BASE_FEATURE(kChromeLabs, base::FEATURE_ENABLED_BY_DEFAULT);
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn feature<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] set_default: Option<&str>,
@@ -1589,7 +1577,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///
     /// }  // namespace
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
         #[starlark(require = pos, default = "")] name: &str,
         #[starlark(require = named)] add_entries: Value<'v>,
@@ -1653,7 +1640,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   void Navigate(const GURL& url, int flags);
     /// };
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named, default = false)] make_virtual: bool,
@@ -1712,7 +1698,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   ~Foo();
     /// };
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
@@ -1753,7 +1738,6 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   ~DraggingTabsSession();
     /// };
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn destructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named, default = false)] make_virtual: bool,
@@ -2017,7 +2001,6 @@ fn text_members(builder: &mut GlobalsBuilder) {
     /// -third_party/abseil-cpp/
     /// -third_party/boringssl/
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn line<'v>(
         #[starlark(require = pos)] text: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2092,7 +2075,6 @@ fn text_members(builder: &mut GlobalsBuilder) {
     /// #define PRODUCT_VERSION "@MAJOR@.@MINOR@.@BUILD@.@PATCH@"
     /// #endif
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn region<'v>(
         #[starlark(require = pos)] start: &str,
         #[starlark(require = pos)] end: &str,
@@ -2389,8 +2371,6 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     ///   sources = [ "permission_util.cc" ]
     /// }
     /// ```
-    // One parameter per keyword argument the scope takes.
-    #[allow(clippy::too_many_arguments)]
     fn target<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2490,7 +2470,6 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     ///   sources = [ "browser.cc" ]
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn template<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2557,7 +2536,6 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     ///   }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] condition: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2813,7 +2791,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     channel: str = ""
     ///     include_setuid_sandbox: bool = True
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2889,7 +2866,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     run(args)
     ///     return 0
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -2960,7 +2936,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///         icon_sizes = [16, 24, 32]
     ///         return icon_sizes
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3050,7 +3025,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     ]
     ///     return cmd
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn assignment<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3135,7 +3109,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     )
     ///     return parser.parse_args()
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3233,7 +3206,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///   },
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn dict_key<'v>(
         #[starlark(require = pos)] key: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3298,7 +3270,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///   },
     /// ]
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3360,7 +3331,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///         icon_sizes = [16, 24, 32]
     ///         return icon_sizes
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3465,7 +3435,6 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ///     gzlog_dir.mkdir(parents=True, exist_ok=True)
     ///     gzlog = gzlog_dir / "changelog.gz"
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3693,7 +3662,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3745,7 +3713,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   explicitPassphraseTime?: string;
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn interface<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] add_members: Option<Value<'v>>,
@@ -3836,7 +3803,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -3939,7 +3905,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   COOKIES = 13
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] add_entries: Option<Value<'v>>,
@@ -4006,7 +3971,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   'ar',
     /// ];
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn variable<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4059,7 +4023,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   return r as unknown as SettingsRoutes;
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4114,7 +4077,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   };
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn object_key<'v>(
         #[starlark(require = pos)] key: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4202,7 +4164,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4275,7 +4236,6 @@ fn ts_members(builder: &mut GlobalsBuilder) {
     ///   return r as unknown as SettingsRoutes;
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4705,7 +4665,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4832,7 +4791,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -4929,7 +4887,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] params: Option<Value<'v>>,
@@ -4999,7 +4956,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     private boolean mUrlFocusChangeInProgress = true;
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn field<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -5079,7 +5035,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn call<'v>(
         #[starlark(require = pos)] callee: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -5152,7 +5107,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn statement<'v>(
         #[starlark(require = pos)] text: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -5228,7 +5182,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -5359,7 +5312,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -5420,7 +5372,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn case<'v>(
         #[starlark(require = pos)] label: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -5532,7 +5483,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn static_block<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
@@ -5593,7 +5543,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn r#enum<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -5664,7 +5613,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ///     }
     /// }
     /// ```
-    #[allow(clippy::too_many_arguments)]
     fn intdef<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
@@ -5820,7 +5768,6 @@ fn java_members(builder: &mut GlobalsBuilder) {
 
 /// What a statement scope takes, in any language: its statements around
 /// it, and its replacement or removal.
-#[allow(clippy::too_many_arguments)]
 fn statement_scope<'v>(
     eval: &mut Evaluator<'v, '_, '_>,
     kind: Kind,
@@ -5844,7 +5791,6 @@ fn statement_scope<'v>(
 }
 
 /// What a condition scope takes, in any language.
-#[allow(clippy::too_many_arguments)]
 fn condition_scope<'v>(
     eval: &mut Evaluator<'v, '_, '_>,
     kind: Kind,
@@ -5872,7 +5818,6 @@ fn condition_scope<'v>(
 }
 
 /// What a call scope takes, in any language; `where_arg` qualifies it.
-#[allow(clippy::too_many_arguments)]
 fn call_scope<'v>(
     eval: &mut Evaluator<'v, '_, '_>,
     kind: Kind,
@@ -5959,7 +5904,6 @@ fn switch_scope<'v>(
 }
 
 /// What a case scope takes, in any language.
-#[allow(clippy::too_many_arguments)]
 fn case_scope<'v>(
     eval: &mut Evaluator<'v, '_, '_>,
     kind: Kind,

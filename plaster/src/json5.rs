@@ -117,6 +117,8 @@ fn field_id(id: NodeId, index: usize) -> String {
     format!("node_{id}_set_{index}")
 }
 
+/// Records, on a resolution of `file`, what each JSON5 node matched in `source`
+/// and the edits its actions make.
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
     let mut resolution = Resolution::default();
     let nodes: Vec<_> = graph
