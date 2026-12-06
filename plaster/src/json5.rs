@@ -15,7 +15,7 @@ use serde_json::json;
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::decl::{Action, Kind};
-use crate::edit::{indent_lines, line_indent};
+use crate::lines::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;

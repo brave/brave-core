@@ -19,8 +19,8 @@ use serde_json::{json, Value};
 
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Rule};
-use crate::decl::{Action, GnValue, Kind};
-use crate::edit::line_indent;
+use crate::decl::{Action, Code, GnValue, Kind};
+use crate::lines::line_indent;
 use crate::gn_list;
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
@@ -211,7 +211,7 @@ struct Step {
     list: String,
     values: Vec<String>,
     /// Code appended at the end of the body, for `append`.
-    code: Option<String>,
+    code: Option<Code>,
 }
 
 impl Step {
@@ -279,7 +279,7 @@ fn place(
     }
     if let Some(code) = &step.code {
         let indent = format!("{}  ", line_indent(working, body.range.end - 1));
-        let text = format!("\n{}", crate::edit::indent_lines(code, &indent));
+        let text = format!("\n{}", code.indented(&indent));
         step.insert(sequence, before_closing_line(working, body), &text);
         return Ok(None);
     }

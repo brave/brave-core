@@ -11,12 +11,9 @@ use serde_json::{json, Value};
 
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
-use crate::code::{
-    append_to_list, beside, body_insertion, collapse, element_removal, line_start, list_elements,
-    removal, replacement, spaced,
-};
-use crate::decl::{Action, Kind};
-use crate::edit::{indent_lines, line_indent};
+use crate::code::{append_to_list, beside, body_insertion, collapse, element_removal, list_elements, removal, replacement, spaced};
+use crate::lines::{line_indent, line_start};
+use crate::decl::{Action, Code, Kind};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
@@ -436,7 +433,7 @@ impl Resolver<'_> {
     }
 
     /// Code into the body of the node: at its start, or at its end.
-    fn insert_in_body(&mut self, id: NodeId, index: usize, code: &str, at_start: bool) {
+    fn insert_in_body(&mut self, id: NodeId, index: usize, code: &Code, at_start: bool) {
         let Some(found) = self.single(id).cloned() else {
             return;
         };
@@ -447,8 +444,8 @@ impl Resolver<'_> {
         self.edit(id, index, range, text);
     }
 
-    fn add_members(&mut self, id: NodeId, index: usize, members: &[String], after: Option<&str>) {
-        let code = members.join("\n");
+    fn add_members(&mut self, id: NodeId, index: usize, members: &[Code], after: Option<&str>) {
+        let code = Code::joined(members);
         let Some(after) = after else {
             self.insert_in_body(id, index, &code, false);
             return;
@@ -472,7 +469,7 @@ impl Resolver<'_> {
         // After its line, which holds the `;` ending it.
         let end = line_end(self.source, member.range.end);
         let indent = line_indent(self.source, member.range.start);
-        self.edit(id, index, Span::empty(end), format!("\n{}", indent_lines(&code, indent)));
+        self.edit(id, index, Span::empty(end), format!("\n{}", code.indented(indent)));
     }
 
     /// The statement a scope's insertions go around: its own, or for a
@@ -489,7 +486,7 @@ impl Resolver<'_> {
             .min_by_key(|r| r.len())
     }
 
-    fn insert_around(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
+    fn insert_around(&mut self, id: NodeId, index: usize, code: &Code, after: bool) {
         if self.graph.nodes[id].kind == Kind::TsMethod {
             return self.insert_beside_member(id, index, code, after);
         }
@@ -504,11 +501,11 @@ impl Resolver<'_> {
     }
 
     /// Members before the member, above its doc comment, or after it.
-    fn insert_beside_member(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
+    fn insert_beside_member(&mut self, id: NodeId, index: usize, code: &Code, after: bool) {
         let Some(found) = self.single(id).map(|m| m.range) else {
             return;
         };
-        let code = indent_lines(code, line_indent(self.source, found.start));
+        let code = code.indented(line_indent(self.source, found.start));
         if after {
             let end = line_end(self.source, found.end);
             self.edit_beside(id, index, Span::empty(end), format!("\n{code}"));
@@ -518,7 +515,7 @@ impl Resolver<'_> {
         }
     }
 
-    fn replace_statement(&mut self, id: NodeId, index: usize, code: Option<&str>) {
+    fn replace_statement(&mut self, id: NodeId, index: usize, code: Option<&Code>) {
         let Some(statement) = self.statement_of(id) else {
             return;
         };

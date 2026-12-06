@@ -14,12 +14,9 @@ use serde_json::{json, Value};
 
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
-use crate::code::{
-    append_to_list, beside, body_insertion, collapse, element_removal, extended_condition,
-    inner_indent, list_elements, parenthesised, removal, replacement, spaced,
-};
-use crate::decl::{Action, Kind};
-use crate::edit::{indent_lines, line_indent};
+use crate::code::{append_to_list, beside, body_insertion, collapse, element_removal, extended_condition, inner_indent, list_elements, parenthesised, removal, replacement, spaced};
+use crate::decl::{Action, Code, Kind};
+use crate::lines::line_indent;
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
@@ -679,7 +676,7 @@ impl Resolver<'_> {
     /// Code into the body of `found`: `at_start`, after the `{` (and a
     /// constructor's `super(...)`), or at its end. A blank line the code
     /// opens or ends with sets it apart.
-    fn insert_in_body(&mut self, id: NodeId, index: usize, code: &str, at_start: bool) {
+    fn insert_in_body(&mut self, id: NodeId, index: usize, code: &Code, at_start: bool) {
         let Some(found) = self.single(id).cloned() else {
             return;
         };
@@ -1029,7 +1026,7 @@ impl Resolver<'_> {
             .min_by_key(|r| r.len())
     }
 
-    fn insert_around(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
+    fn insert_around(&mut self, id: NodeId, index: usize, code: &Code, after: bool) {
         let Some(statement) = self.statement_of(id) else {
             if self.single(id).is_some() {
                 self.conflict(id, Conflict::NotInStatement);
@@ -1046,7 +1043,7 @@ impl Resolver<'_> {
         self.resolution.edits.last_mut().expect("just added").within = None;
     }
 
-    fn replace_statement(&mut self, id: NodeId, index: usize, code: Option<&str>) {
+    fn replace_statement(&mut self, id: NodeId, index: usize, code: Option<&Code>) {
         let Some(statement) = self.statement_of(id) else {
             return;
         };
@@ -1178,7 +1175,7 @@ impl Resolver<'_> {
     }
 
     /// Cases, as code in the switch's style, at the top of the switch.
-    fn add_cases(&mut self, id: NodeId, index: usize, blocks: &[String]) -> Result<()> {
+    fn add_cases(&mut self, id: NodeId, index: usize, blocks: &[Code]) -> Result<()> {
         if self.single(id).is_none() {
             return Ok(());
         }
@@ -1195,7 +1192,7 @@ impl Resolver<'_> {
             groups.iter().map(|g| crate::cases::labels_of(&self.source[g.range])).collect();
         let mut text = Vec::new();
         for block in blocks {
-            let cases = match crate::cases::parse(self.ast_grep, LANGUAGE, block)? {
+            let cases = match crate::cases::parse(self.ast_grep, LANGUAGE, block.as_str())? {
                 Ok(cases) => cases,
                 Err(problem) => {
                     self.conflict(id, problem);
@@ -1216,7 +1213,7 @@ impl Resolver<'_> {
                 self.conflict(id, Conflict::LabelsWithoutStatements);
                 return Ok(());
             }
-            text.push(indent_lines(block, &label_indent));
+            text.push(block.indented(&label_indent));
         }
         // At the top, where no case falls into them.
         let at = self.line_start(first.range.start);
@@ -1248,7 +1245,7 @@ impl Resolver<'_> {
     }
 
     /// Statements after the case's labels.
-    fn prepend_case(&mut self, id: NodeId, index: usize, code: &str) {
+    fn prepend_case(&mut self, id: NodeId, index: usize, code: &Code) {
         let Some(found) = self.single(id).cloned() else {
             return;
         };
@@ -1269,7 +1266,7 @@ impl Resolver<'_> {
             .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with("case "))
             .map(|l| l[..l.len() - l.trim_start().len()].to_owned())
             .unwrap_or_else(|| format!("{label_indent}    "));
-        self.edit(id, index, Span::empty(at), format!("\n{}", indent_lines(code, &indent)));
+        self.edit(id, index, Span::empty(at), format!("\n{}", code.indented(&indent)));
     }
 
     /// A method with the original's signature and `wrapper` as its body,
@@ -1279,7 +1276,7 @@ impl Resolver<'_> {
         id: NodeId,
         index: usize,
         name: &str,
-        wrapper: &str,
+        wrapper: &Code,
         visibility: Option<&str>,
     ) {
         let Some(found) = self.single(id).cloned() else {
@@ -1321,7 +1318,7 @@ impl Resolver<'_> {
         let outer = line_indent(self.source, found.range.start).to_owned();
         let indent = inner_indent(self.source, body).unwrap_or_else(|| format!("{outer}    "));
         let at = body.start + 1;
-        let text = format!("\n{}\n{outer}}}\n\n{outer}{head}{{", indent_lines(wrapper, &indent));
+        let text = format!("\n{}\n{outer}}}\n\n{outer}{head}{{", wrapper.indented(&indent));
         self.edit(id, index, Span::empty(at), text);
     }
 

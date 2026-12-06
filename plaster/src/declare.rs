@@ -32,7 +32,7 @@ use starlark::values::tuple::UnpackTuple;
 use starlark::values::UnpackValue;
 use starlark::values::{starlark_value, NoSerialize, StarlarkValue, Value, ValueLike};
 
-use crate::decl::{Action, Decl, Expect, GnValue, Kind, Origin, Pattern};
+use crate::decl::{Action, Code, Decl, Expect, GnValue, Kind, Origin, Pattern};
 
 /// The value a scope call returns: a frozen declaration and the identity its
 /// registry knows it by.
@@ -246,7 +246,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let actions =
-            prepend.map(|code| vec![Action::Prepend(code.to_owned())]).unwrap_or_default();
+            prepend.map(|code| vec![Action::Prepend(Code::new(code))]).unwrap_or_default();
         let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
         let node = declare(eval, Kind::Else, &expr, actions, &children.items)?;
         with_nth(eval, node, nth)
@@ -301,7 +301,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
-            prepend.map(|code| vec![Action::Prepend(code.to_owned())]).unwrap_or_default();
+            prepend.map(|code| vec![Action::Prepend(Code::new(code))]).unwrap_or_default();
         actions.extend(around(insert_before, insert_after));
         let header = header.split_whitespace().collect::<Vec<_>>().join(" ");
         let node = declare(eval, Kind::Loop, &header, actions, &children.items)?;
@@ -1399,20 +1399,20 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         // then the wrapping lambda's head, then `prepend` inside it.
         let mut actions = Vec::new();
         if let Some(code) = before {
-            actions.push(Action::Before(code.to_owned()));
+            actions.push(Action::Before(Code::new(code)));
         }
         if let Some(code) = then {
             actions.push(Action::Then {
-                code: code.to_owned(),
+                code: Code::new(code),
                 result_var: result_var.map(str::to_owned),
                 return_type: return_type.map(str::to_owned),
             });
         }
-        actions.extend(prepend.map(|code| Action::Prepend(code.to_owned())));
+        actions.extend(prepend.map(|code| Action::Prepend(Code::new(code))));
         match (rename_to_impl, wrapper) {
             (Some(impl_name), Some(wrapper)) => actions.push(Action::RenameToImpl {
                 name: impl_name.to_owned(),
-                wrapper: wrapper.to_owned(),
+                wrapper: Code::new(wrapper),
                 visibility: None,
             }),
             (None, None) => {}
@@ -1525,7 +1525,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::AddIncludes(headers));
         }
         if let Some(code) = after {
-            actions.push(Action::AfterIncludes(code.to_owned()));
+            actions.push(Action::AfterIncludes(Code::new(code)));
         }
         if actions.is_empty() {
             bail!("cxx.includes: neither `add` nor `after` given");
@@ -1795,23 +1795,10 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         }
         let mut actions = Vec::new();
         if let Some(code) = prepend {
-            actions.push(Action::Prepend(code.to_owned()));
+            actions.push(Action::Prepend(Code::new(code)));
         }
-        if let Some(append) = append {
-            let blocks = match append.unpack_str() {
-                Some(code) => vec![code.to_owned()],
-                None => UnpackListOrTuple::<&str>::unpack_value(append)
-                    .ok()
-                    .flatten()
-                    .ok_or_else(|| {
-                        anyhow!("cxx.section: `append` is a string or a list of strings")
-                    })?
-                    .items
-                    .into_iter()
-                    .map(str::to_owned)
-                    .collect(),
-            };
-            actions.push(Action::Append(blocks));
+        if append.is_some() {
+            actions.push(Action::Append(codes("cxx.section", "append", append)?));
         }
         declare(eval, Kind::Section, access, actions, &[])
     }
@@ -1893,7 +1880,7 @@ fn shared_actions<'v>(
         actions.push(Action::Guard(guard.0.clone()));
     }
     if let Some(code) = before_return {
-        actions.push(Action::BeforeReturn(code.to_owned()));
+        actions.push(Action::BeforeReturn(Code::new(code)));
     }
     if remove && actions.len() > 1 {
         bail!("{what}: a scope removed takes nothing else");
@@ -2012,7 +1999,7 @@ fn text_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = around(insert_before, insert_after);
         if let Some(code) = replace {
-            actions.push(Action::ReplaceStatement(code.to_owned()));
+            actions.push(Action::ReplaceStatement(Code::new(code)));
         }
         actions.extend(shared_actions("text.line", remove, None, false, None, None)?);
         let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -2265,6 +2252,11 @@ fn strings<'v>(what: &str, field: &str, value: Option<Value<'v>>) -> Result<Vec<
         .collect())
 }
 
+/// Code, or a list of code, as `[]`.
+fn codes<'v>(what: &str, field: &str, value: Option<Value<'v>>) -> Result<Vec<Code>> {
+    Ok(strings(what, field, value)?.into_iter().map(Code::new).collect())
+}
+
 /// The lists a GN action adds to: `{list: value}`, where a value may be a
 /// list of values, added in order.
 fn list_values<'v>(
@@ -2397,7 +2389,7 @@ fn gn_members(builder: &mut GlobalsBuilder) {
             list,
             value,
         })?);
-        for code in strings("gn.target", "append", append)? {
+        for code in codes("gn.target", "append", append)? {
             actions.push(Action::AppendCode(code));
         }
         for (name, value) in set.iter().flat_map(|d| d.iter()) {
@@ -3390,7 +3382,7 @@ fn py_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = Vec::new();
         if let Some(code) = prepend {
-            actions.push(Action::Prepend(code.to_owned()));
+            actions.push(Action::Prepend(Code::new(code)));
         }
         actions.extend(around(insert_before, None));
         declare(eval, Kind::PyMainGuard, "", actions, &children.items)
@@ -3471,10 +3463,10 @@ fn py_definition_actions(
 ) -> Result<Vec<Action>> {
     let mut actions = Vec::new();
     if let Some(code) = prepend {
-        actions.push(Action::Prepend(code.to_owned()));
+        actions.push(Action::Prepend(Code::new(code)));
     }
     if let Some(code) = append {
-        actions.push(Action::Append(vec![code.to_owned()]));
+        actions.push(Action::Append(vec![Code::new(code)]));
     }
     if let Some(decorator) = add_decorator {
         let decorator = decorator.trim_start_matches('@');
@@ -3492,7 +3484,7 @@ fn ts_members_action<'v>(
     add_members: Option<Value<'v>>,
     after: Option<&str>,
 ) -> Result<Vec<Action>> {
-    let members = strings(what, "add_members", add_members)?;
+    let members = codes(what, "add_members", add_members)?;
     match (members.is_empty(), after) {
         (true, Some(_)) => bail!("{what}: `after` places `add_members`' members"),
         (true, None) => Ok(Vec::new()),
@@ -4467,10 +4459,10 @@ fn entries<'v>(what: &str, add_entries: Option<Value<'v>>) -> Result<Vec<String>
 fn body_actions(prepend: Option<&str>, append: Option<&str>) -> Vec<Action> {
     let mut actions = Vec::new();
     if let Some(code) = prepend {
-        actions.push(Action::Prepend(code.to_owned()));
+        actions.push(Action::Prepend(Code::new(code)));
     }
     if let Some(code) = append {
-        actions.push(Action::Append(vec![code.to_owned()]));
+        actions.push(Action::Append(vec![Code::new(code)]));
     }
     actions
 }
@@ -4501,10 +4493,10 @@ fn with_nth(eval: &Evaluator, mut node: Node, nth: Option<i32>) -> Result<Node> 
 fn around(before: Option<&str>, after: Option<&str>) -> Vec<Action> {
     let mut actions = Vec::new();
     if let Some(code) = before {
-        actions.push(Action::InsertBefore(code.to_owned()));
+        actions.push(Action::InsertBefore(Code::new(code)));
     }
     if let Some(code) = after {
-        actions.push(Action::InsertAfter(code.to_owned()));
+        actions.push(Action::InsertAfter(Code::new(code)));
     }
     actions
 }
@@ -4690,10 +4682,10 @@ fn java_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::AddImplements(interfaces));
         }
         if let Some(code) = prepend {
-            actions.push(Action::Prepend(code.to_owned()));
+            actions.push(Action::Prepend(Code::new(code)));
         }
         if let Some(code) = append {
-            actions.push(Action::Append(vec![code.to_owned()]));
+            actions.push(Action::Append(vec![Code::new(code)]));
         }
         let node = declare(eval, Kind::JavaType, name, actions, &children.items)?;
         let shared = shared_actions("java.type", remove, rename, false, None, None)?;
@@ -4825,7 +4817,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
                 }
                 actions.push(Action::RenameToImpl {
                     name: impl_name.to_owned(),
-                    wrapper: wrapper.to_owned(),
+                    wrapper: Code::new(wrapper),
                     visibility: impl_visibility.map(str::to_owned),
                 });
             }
@@ -5447,7 +5439,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
         let actions = match (remove, replace) {
             (true, Some(_)) => bail!("java.annotation: give `remove` or `replace`, not both"),
             (true, None) => vec![Action::Remove],
-            (false, Some(code)) => vec![Action::ReplaceStatement(code.to_owned())],
+            (false, Some(code)) => vec![Action::ReplaceStatement(Code::new(code))],
             (false, None) => Vec::new(),
         };
         let name = name.trim_start_matches('@');
@@ -5491,10 +5483,10 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = Vec::new();
         if let Some(code) = prepend {
-            actions.push(Action::Prepend(code.to_owned()));
+            actions.push(Action::Prepend(Code::new(code)));
         }
         if let Some(code) = append {
-            actions.push(Action::Append(vec![code.to_owned()]));
+            actions.push(Action::Append(vec![Code::new(code)]));
         }
         let node = declare(eval, Kind::JavaStaticBlock, "", actions, &children.items)?;
         let shared = shared_actions("java.static_block", remove, None, false, None, None)?;
@@ -5685,10 +5677,10 @@ fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = Vec::new();
         if let Some(code) = prepend {
-            actions.push(Action::Prepend(code.to_owned()));
+            actions.push(Action::Prepend(Code::new(code)));
         }
         if let Some(code) = append {
-            actions.push(Action::Append(vec![code.to_owned()]));
+            actions.push(Action::Append(vec![Code::new(code)]));
         }
         let mut node = declare(eval, Kind::JavaAnonymous, r#type, actions, &children.items)?;
         if let Some(args) = args {
@@ -5781,7 +5773,7 @@ fn statement_scope<'v>(
     let mut actions = around(insert_before, insert_after);
     match (replace, remove) {
         (Some(_), true) => bail!("{what}: give `replace` or `remove`, not both"),
-        (Some(code), false) => actions.push(Action::ReplaceStatement(code.to_owned())),
+        (Some(code), false) => actions.push(Action::ReplaceStatement(Code::new(code))),
         (None, true) => actions.push(Action::Remove),
         (None, false) => {}
     }
@@ -5809,7 +5801,7 @@ fn condition_scope<'v>(
         actions.push(Action::AddAnd(clause.to_owned()));
     }
     if let Some(code) = prepend {
-        actions.push(Action::Prepend(code.to_owned()));
+        actions.push(Action::Prepend(Code::new(code)));
     }
     actions.extend(around(insert_before, insert_after));
     let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -5896,7 +5888,7 @@ fn switch_scope<'v>(
     children: &[Value<'v>],
     add_case: Option<Value<'v>>,
 ) -> Result<Node> {
-    let cases = strings(what, "add_case", add_case)?;
+    let cases = codes(what, "add_case", add_case)?;
     let actions = if cases.is_empty() { Vec::new() } else { vec![Action::AddCases(cases)] };
     let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
     declare(eval, kind, &expr, actions, children)
@@ -5925,7 +5917,7 @@ fn case_scope<'v>(
         actions.push(Action::AddLabels(labels));
     }
     if let Some(code) = prepend {
-        actions.push(Action::Prepend(code.to_owned()));
+        actions.push(Action::Prepend(Code::new(code)));
     }
     declare(eval, kind, label, actions, children)
 }
@@ -5994,7 +5986,7 @@ fn anchored<'v>(
         _ => bail!("an anchor is text or re.pattern(), got `{anchor}`"),
     };
     let name = pattern.source.clone();
-    let action = Action::AnchorCode { pattern, code: code.to_owned(), after };
+    let action = Action::AnchorCode { pattern, code: Code::new(code), after };
     declare(eval, Kind::Anchor, &name, vec![action], &[])
 }
 

@@ -9,7 +9,7 @@
 
 use anyhow::{anyhow, Result};
 
-use crate::decl::{Action, Kind, Pattern};
+use crate::decl::{Action, Code, Kind, Pattern};
 use crate::graph::{Edit, Graph, Resolution};
 use crate::span::Span;
 
@@ -146,17 +146,17 @@ fn plan(
     source: &str,
     range: Span,
 ) -> Vec<(usize, Span, String)> {
-    let indent = crate::edit::line_indent(source, range.start);
-    let lines_of = |code: &str| crate::edit::indent_lines(code, indent);
+    let indent = crate::lines::line_indent(source, range.start);
+    let lines_of = |code: &Code| code.indented(indent);
     let before = line_start(source, range.start);
     let after = line_end(source, range.end);
     let mut edits = Vec::new();
     for (index, action) in node.actions.iter().enumerate() {
         let edit = match (node.kind, action) {
-            (Kind::TextFile, Action::Prepend(code)) => (Span::empty(0), format!("{code}\n")),
+            (Kind::TextFile, Action::Prepend(code)) => (Span::empty(0), format!("{}\n", code.as_str())),
             (Kind::TextFile, Action::Append(blocks)) => {
                 let lead = if source.is_empty() || source.ends_with('\n') { "" } else { "\n" };
-                let text: String = blocks.iter().map(|c| format!("{c}\n")).collect();
+                let text: String = blocks.iter().map(|c| format!("{}\n", c.as_str())).collect();
                 (Span::empty(source.len()), format!("{lead}{text}"))
             }
             (Kind::TextLine | Kind::Anchor, Action::InsertBefore(code))
@@ -177,10 +177,7 @@ fn plan(
                     Span::empty(at),
                     format!(
                         "\n{}",
-                        crate::edit::indent_lines(
-                            code,
-                            crate::edit::line_indent(source, range.start)
-                        )
+                        code.indented(crate::lines::line_indent(source, range.start))
                     ),
                 )
             }
@@ -188,12 +185,12 @@ fn plan(
             (Kind::TextRegion, Action::Append(blocks)) => {
                 let at = line_start(source, range.end);
                 let inner = match at > range.start && line_start(source, at - 1) > range.start {
-                    true => crate::edit::line_indent(source, line_start(source, at - 1)),
-                    false => crate::edit::line_indent(source, at),
+                    true => crate::lines::line_indent(source, line_start(source, at - 1)),
+                    false => crate::lines::line_indent(source, at),
                 };
                 let text: String = blocks
                     .iter()
-                    .map(|c| format!("{}\n", crate::edit::indent_lines(c, inner)))
+                    .map(|c| format!("{}\n", c.indented(inner)))
                     .collect();
                 (Span::empty(at), text)
             }

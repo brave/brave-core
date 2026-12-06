@@ -12,12 +12,9 @@ use serde_json::{json, Value};
 
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
-use crate::code::{
-    append_to_list, beside, collapse as collapse_list, element_removal, extended_condition,
-    extended_expression, list_elements, parenthesised, removal, replacement, spaced,
-};
-use crate::decl::{Action, Kind};
-use crate::edit::{indent_lines, line_indent};
+use crate::code::{append_to_list, beside, collapse as collapse_list, element_removal, extended_condition, extended_expression, list_elements, parenthesised, removal, replacement, spaced};
+use crate::decl::{Action, Code, Kind};
+use crate::lines::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
@@ -854,7 +851,7 @@ impl Resolver<'_> {
                     let at = body.start + 1;
                     let text = format!(
                         "\n{}\n{outer}}}\n\n{outer}{head}{{",
-                        indent_lines(wrapper, &indent)
+                        wrapper.indented(&indent)
                     );
                     self.edit(Span::empty(at), text, Some(id));
                 }
@@ -978,7 +975,7 @@ impl Resolver<'_> {
                         Some(id),
                     );
                     let tail = self.line_start(body.end - 1);
-                    let text = format!("{indent}}}();\n{}\n", indent_lines(code, &indent));
+                    let text = format!("{indent}}}();\n{}\n", code.indented(&indent));
                     self.edit(Span::empty(tail), text, Some(id));
                 }
                 (Kind::Function, Action::Before(code)) => {
@@ -993,7 +990,7 @@ impl Resolver<'_> {
                     let at = body.start + 1;
                     self.edit(
                         Span::empty(at),
-                        format!("\n{}", indent_lines(code, &indent)),
+                        format!("\n{}", code.indented(&indent)),
                         Some(id),
                     );
                 }
@@ -1031,7 +1028,7 @@ impl Resolver<'_> {
                         Some(line) => line[..line.len() - line.trim_start().len()].to_owned(),
                         None => format!("{}  ", line_indent(self.source, found.range.start)),
                     };
-                    let text = format!("\n{}", indent_lines(code, &indent));
+                    let text = format!("\n{}", code.indented(&indent));
                     self.edit(Span::empty(at), text, Some(id));
                 }
                 // Resolved by `text`, once the scopes are bound.
@@ -1073,7 +1070,7 @@ impl Resolver<'_> {
                     let at = body.start + 1;
                     self.edit(
                         Span::empty(at),
-                        format!("\n{}", indent_lines(code, &indent)),
+                        format!("\n{}", code.indented(&indent)),
                         Some(id),
                     );
                 }
@@ -1143,7 +1140,7 @@ impl Resolver<'_> {
                     };
                     self.edit(
                         Span::empty(at),
-                        format!("\n{}", indent_lines(code, &indent)),
+                        format!("\n{}", code.indented(&indent)),
                         Some(id),
                     );
                 }
@@ -1399,14 +1396,14 @@ impl Resolver<'_> {
         }
     }
 
-    fn prepend_member(&mut self, section: NodeId, code: &str) {
+    fn prepend_member(&mut self, section: NodeId, code: &Code) {
         let graph = self.graph;
         let node = &graph.nodes[section];
         let type_id = node.parent.expect("sections have a type");
         if let Some(at) = self.single(section).and_then(|m| self.after_colon(m)) {
             // At the head of the existing section.
             let member = format!("{} ", line_indent(self.source, at));
-            let text = format!("\n{}", indent_lines(code, &member));
+            let text = format!("\n{}", code.indented(&member));
             self.edit(Span::empty(at), text, Some(type_id));
             return;
         }
@@ -1464,7 +1461,7 @@ impl Resolver<'_> {
     }
 
     /// Statements beside the scope's statement, so not within the scope.
-    fn insert_around(&mut self, id: NodeId, code: &str, after: bool) {
+    fn insert_around(&mut self, id: NodeId, code: &Code, after: bool) {
         let Some(statement) = self.statement_of(id) else {
             if self.single(id).is_some() {
                 self.resolution.conflicts.push((id, Conflict::NotInStatement));
@@ -1509,7 +1506,7 @@ impl Resolver<'_> {
 
     /// The cases, ahead of `default` or after the last, a label per line.
     /// Cases, as code, at the top of the switch.
-    fn add_cases(&mut self, id: NodeId, blocks: &[String]) -> Result<()> {
+    fn add_cases(&mut self, id: NodeId, blocks: &[Code]) -> Result<()> {
         let Some(switch) = self.single(id).cloned() else {
             return Ok(());
         };
@@ -1531,7 +1528,7 @@ impl Resolver<'_> {
         let existing: Vec<String> = groups.iter().map(label).collect();
         let mut text = String::new();
         for block in blocks {
-            let cases = match crate::cases::parse(self.ast_grep, Language::Cxx, block)? {
+            let cases = match crate::cases::parse(self.ast_grep, Language::Cxx, block.as_str())? {
                 Ok(cases) => cases,
                 Err(problem) => {
                     self.resolution.conflicts.push((id, problem));
@@ -1548,7 +1545,7 @@ impl Resolver<'_> {
                     .push((id, Conflict::LabelsWithoutStatements));
                 return Ok(());
             }
-            text.push_str(&format!("{}\n", indent_lines(block, &label_indent)));
+            text.push_str(&format!("{}\n", block.indented(&label_indent)));
         }
         // At the top, where no case falls into them.
         let at = self.line_start(first.range.start);
@@ -1636,12 +1633,12 @@ impl Resolver<'_> {
         }
     }
 
-    fn append_member(&mut self, section: NodeId, blocks: &[String]) {
+    fn append_member(&mut self, section: NodeId, blocks: &[Code]) {
         let graph = self.graph;
         let node = &graph.nodes[section];
         let type_id = node.parent.expect("sections have a type");
         let Some(binding) = self.single(section).map(|m| m.range) else {
-            self.create_section(section, &blocks.join("\n"));
+            self.create_section(section, &Code::joined(blocks));
             return;
         };
         let Some(type_match) = self.single(type_id).cloned() else {
@@ -1663,7 +1660,7 @@ impl Resolver<'_> {
             let at = self.line_start(next);
             let member = format!("{} ", line_indent(self.source, next));
             let text: String =
-                blocks.iter().map(|code| format!("{}\n\n", indent_lines(code, &member))).collect();
+                blocks.iter().map(|code| format!("{}\n\n", code.indented(&member))).collect();
             self.edit(Span::empty(at), text, Some(type_id));
             return;
         }
@@ -1675,12 +1672,12 @@ impl Resolver<'_> {
         let at = self.line_start(close);
         let member = format!("{}  ", line_indent(self.source, close));
         let text: String =
-            blocks.iter().map(|code| format!("{}\n", indent_lines(code, &member))).collect();
+            blocks.iter().map(|code| format!("{}\n", code.indented(&member))).collect();
         self.edit(Span::empty(at), text, Some(type_id));
     }
 
     /// Opens a new section with `code`, before the type's private one.
-    fn create_section(&mut self, section: NodeId, code: &str) {
+    fn create_section(&mut self, section: NodeId, code: &Code) {
         let graph = self.graph;
         let node = &graph.nodes[section];
         if !node.creatable {
@@ -1694,7 +1691,7 @@ impl Resolver<'_> {
             return;
         };
         let indent = line_indent(self.source, at);
-        let members = indent_lines(code, &format!("{indent} "));
+        let members = code.indented(&format!("{indent} "));
         // A second action on the same new section joins its members.
         if let Some(existing) =
             self.resolution.edits.iter_mut().find(|e| e.creates == Some(section))

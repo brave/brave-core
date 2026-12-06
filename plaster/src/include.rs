@@ -19,6 +19,7 @@ use regex::Regex;
 use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Rule};
+use crate::decl::Code;
 use crate::graph::NodeId;
 use crate::sequence::Sequence;
 
@@ -292,14 +293,14 @@ pub fn after(
     ast_grep: &AstGrep,
     language: Language,
     source: &str,
-    code: &str,
+    code: &Code,
 ) -> Result<Option<(usize, String)>> {
     let matches = ast_grep.scan(language, &[preamble_rule(DIRECTIVES, ANY_DIRECTIVE)], source)?;
     let Some(last) = matches.get(DIRECTIVES).and_then(|m| m.last()) else {
         return Ok(None);
     };
     let (at, trail) = rest_of_line(source, last.range.end);
-    Ok(Some((at, format!("\n{}\n{trail}", code.trim_matches('\n')))))
+    Ok(Some((at, format!("\n{}\n{trail}", code.as_str().trim_matches('\n')))))
 }
 
 /// What adding headers found.

@@ -35,6 +35,7 @@ pub mod include;
 pub mod java;
 pub mod json5;
 pub mod language;
+pub mod lines;
 pub mod patch;
 pub mod preprocessor;
 pub mod py;

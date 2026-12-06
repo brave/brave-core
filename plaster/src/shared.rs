@@ -12,18 +12,13 @@ use anyhow::Result;
 use serde_json::json;
 
 use crate::ast_grep::{AstGrep, Rule};
-use crate::code::{append_to_list, line_start};
+use crate::code::append_to_list;
+use crate::lines::{indent_lines, line_indent, line_start, next_line};
 use crate::conflict::Conflict;
-use crate::decl::{Action, Guard, Kind};
-use crate::edit::{indent_lines, line_indent};
+use crate::decl::{Action, Code, Guard, Kind};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
-
-/// Where the line holding `offset` ends, past its line break.
-fn next_line(source: &str, offset: usize) -> usize {
-    source[offset..].find('\n').map_or(source.len(), |e| offset + e + 1)
-}
 
 /// Whether `range` has its lines to itself, a comment after it on its last
 /// line, such as `// namespace foo`, being its own.
@@ -333,7 +328,7 @@ impl Planner<'_> {
 
     /// Code on lines before each `return` of the body, those of the
     /// functions and lambdas within it aside.
-    fn before_return(&mut self, id: NodeId, index: usize, code: &str) -> Result<()> {
+    fn before_return(&mut self, id: NodeId, index: usize, code: &Code) -> Result<()> {
         let Some(body) = self.single(id) else {
             return Ok(());
         };
@@ -383,7 +378,7 @@ impl Planner<'_> {
                 continue;
             }
             let indent = line_indent(self.source, ret.start);
-            self.edit(id, index, Span::empty(start), format!("{}\n", indent_lines(code, indent)));
+            self.edit(id, index, Span::empty(start), format!("{}\n", code.indented(indent)));
         }
         Ok(())
     }

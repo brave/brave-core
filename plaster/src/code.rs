@@ -6,7 +6,8 @@
 //! Edits to code that read alike across languages: statements, lists of
 //! elements and conditions.
 
-use crate::edit::{indent_lines, line_indent};
+use crate::lines::{follows_code, line_indent, line_start};
+use crate::decl::Code;
 use crate::span::Span;
 
 /// A regex matching `text` whatever whitespace separates its characters.
@@ -89,15 +90,6 @@ pub fn collapse(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// Where the line holding `offset` starts.
-pub fn line_start(source: &str, offset: usize) -> usize {
-    source[..offset].rfind('\n').map_or(0, |i| i + 1)
-}
-
-/// Whether code precedes `offset` on its line.
-pub fn follows_code(source: &str, offset: usize) -> bool {
-    !source[line_start(source, offset)..offset].trim().is_empty()
-}
 
 /// Entries after `last`, the last of a comma-separated list: on its line if
 /// the list is written on one, else each on a line of its own, in the list's
@@ -165,8 +157,8 @@ pub fn extended_expression(
 }
 
 /// `code` as statements before or after `statement`, at its indent.
-pub fn beside(source: &str, statement: Span, code: &str, after: bool) -> (Span, String) {
-    let code = indent_lines(code, line_indent(source, statement.start));
+pub fn beside(source: &str, statement: Span, code: &Code, after: bool) -> (Span, String) {
+    let code = code.indented(line_indent(source, statement.start));
     if after {
         (Span::empty(statement.end), format!("\n{code}"))
     } else {
@@ -176,8 +168,8 @@ pub fn beside(source: &str, statement: Span, code: &str, after: bool) -> (Span, 
 }
 
 /// `code` in place of `statement`, its later lines at the statement's indent.
-pub fn replacement(source: &str, code: &str, statement: Span) -> String {
-    indent_lines(code, line_indent(source, statement.start)).trim_start().to_owned()
+pub fn replacement(source: &str, code: &Code, statement: Span) -> String {
+    code.indented(line_indent(source, statement.start)).trim_start().to_owned()
 }
 
 /// The span removing `statement`: its lines, when it has them to itself.
@@ -216,13 +208,13 @@ pub fn body_insertion(
     source: &str,
     owner: usize,
     body: Span,
-    code: &str,
+    code: &Code,
     start: Option<usize>,
     unit: &str,
 ) -> (Span, String) {
     let outer = line_indent(source, owner).to_owned();
     let indent = inner_indent(source, body).unwrap_or_else(|| format!("{outer}{unit}"));
-    let code = indent_lines(code, &indent);
+    let code = code.indented(&indent);
     if source[body.inside()].trim().is_empty() {
         return (body, format!("{{\n{code}\n{outer}}}"));
     }

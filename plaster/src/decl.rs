@@ -31,6 +31,35 @@ impl fmt::Display for Origin {
     }
 }
 
+/// Code a plaster puts on lines of its own (statements, members, cases or
+/// blocks) as written, without the indentation its lines share. It takes
+/// the indentation of where it goes. Code within a line, such as an
+/// argument or a condition, is a plain string.
+#[derive(Clone, Debug, PartialEq, Eq, Allocative)]
+pub struct Code(String);
+
+impl Code {
+    /// The code `text`.
+    pub fn new(text: impl Into<String>) -> Code {
+        Code(text.into())
+    }
+
+    /// The code as written.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// `blocks` one after another, each on lines of its own.
+    pub fn joined(blocks: &[Code]) -> Code {
+        Code(blocks.iter().map(Code::as_str).collect::<Vec<_>>().join("\n"))
+    }
+
+    /// The code with `indent` before each of its non-blank lines.
+    pub fn indented(&self, indent: &str) -> String {
+        crate::lines::indent_lines(&self.0, indent)
+    }
+}
+
 /// What a scope matches: one per scope the vocabulary declares.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
 pub enum Kind {
@@ -484,10 +513,10 @@ pub enum Action {
     },
     /// Inserts code at the start of a scope: a function's first statements,
     /// a section's first members.
-    Prepend(String),
+    Prepend(Code),
     /// Inserts code at the end of a scope: a section's last members. Each
     /// block is placed as if appended on its own.
-    Append(Vec<String>),
+    Append(Vec<Code>),
     /// Overrides a feature's default state, in each of `expect` definitions.
     SetDefault {
         /// The default state, e.g. `base::FEATURE_DISABLED_BY_DEFAULT`.
@@ -499,7 +528,7 @@ pub enum Action {
     AddIncludes(Vec<String>),
     /// Inserts code after a source's leading directives, e.g. forward
     /// declarations.
-    AfterIncludes(String),
+    AfterIncludes(Code),
     /// Appends enum entries after the last one, or before `last`, which is
     /// re-pointed at the last new entry if it carries a value.
     AddEntries {
@@ -534,7 +563,7 @@ pub enum Action {
         value: String,
     },
     /// Appends GN code at the end of a target's body.
-    AppendCode(String),
+    AppendCode(Code),
     /// Inserts `value` into a GN target's list literal where `gn format`
     /// sorts it, or as a new assignment where the style guide orders it.
     InsertIntoList {
@@ -555,13 +584,13 @@ pub enum Action {
     RemoveAttribute(String),
     /// Inserts code ahead of a function's body wrapped by `Then`, so an early
     /// return in it skips the `Then` code.
-    Before(String),
+    Before(Code),
     /// Wraps a function's body in a lambda and runs `code` after it, with
     /// the body's value in `result_var` if given. `return_type` overrides
     /// the lambda's, which is otherwise the function's.
     Then {
         /// The code run after the body.
-        code: String,
+        code: Code,
         /// The variable holding the body's value, if the code reads it.
         result_var: Option<String>,
         /// The lambda's return type, if not the function's.
@@ -580,7 +609,7 @@ pub enum Action {
     /// end.
     AddMembers {
         /// The members, written in full.
-        members: Vec<String>,
+        members: Vec<Code>,
         /// The member they go after, or the end if none.
         after: Option<String>,
     },
@@ -602,7 +631,7 @@ pub enum Action {
     /// Replaces a token, `Kind::Token`'s, with this one.
     ReplaceToken(String),
     /// Inserts code before each `return` of a body.
-    BeforeReturn(String),
+    BeforeReturn(Code),
     /// Keeps the scope's lines but leaves them out of the build.
     Disable,
     /// Surrounds the scope's lines with a guard.
@@ -619,7 +648,7 @@ pub enum Action {
         /// The anchor, as a pattern.
         pattern: Pattern,
         /// The code.
-        code: String,
+        code: Code,
         /// Whether it goes after the anchor's line, rather than before.
         after: bool,
     },
@@ -654,11 +683,11 @@ pub enum Action {
     /// Calls another method instead, with the call's arguments.
     ReplaceCallee(String),
     /// Inserts statements before the scope's statement.
-    InsertBefore(String),
+    InsertBefore(Code),
     /// Inserts statements after the scope's statement.
-    InsertAfter(String),
+    InsertAfter(Code),
     /// Replaces the scope's statement.
-    ReplaceStatement(String),
+    ReplaceStatement(Code),
     /// Extends a condition with `|| expr`.
     AddOr(String),
     /// Extends a condition with `&& expr`.
@@ -683,7 +712,7 @@ pub enum Action {
     /// Adds labels to a case, sharing its body.
     AddLabels(Vec<String>),
     /// Adds cases, as code, at the top of a switch.
-    AddCases(Vec<String>),
+    AddCases(Vec<Code>),
     /// Renames a method to `name`, optionally with another `visibility`,
     /// and puts a method with its signature and `wrapper` as body in its
     /// place.
@@ -691,7 +720,7 @@ pub enum Action {
         /// The original's name.
         name: String,
         /// The body of the function taking the original's place.
-        wrapper: String,
+        wrapper: Code,
         /// The renamed function's access, if not the original's.
         visibility: Option<String>,
     },

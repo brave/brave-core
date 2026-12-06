@@ -11,12 +11,9 @@ use serde_json::{json, Value};
 
 use crate::conflict::Conflict;
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
-use crate::code::{
-    append_to_list, beside, collapse, element_removal, line_start, list_elements_in, removal,
-    replacement, spaced,
-};
-use crate::decl::{Action, Kind};
-use crate::edit::{indent_lines, line_indent};
+use crate::code::{append_to_list, beside, collapse, element_removal, list_elements_in, removal, replacement, spaced};
+use crate::lines::{indent_lines, line_indent, line_start};
+use crate::decl::{Action, Code, Kind};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
@@ -383,7 +380,7 @@ impl Resolver<'_> {
 
     /// Code at the start of the node's block, after a definition's
     /// docstring, or at its end.
-    fn insert_in_block(&mut self, id: NodeId, index: usize, code: &str, at_start: bool) {
+    fn insert_in_block(&mut self, id: NodeId, index: usize, code: &Code, at_start: bool) {
         if self.single(id).is_none() {
             return;
         }
@@ -416,7 +413,7 @@ impl Resolver<'_> {
             .min_by_key(|r| r.len())
     }
 
-    fn insert_around(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
+    fn insert_around(&mut self, id: NodeId, index: usize, code: &Code, after: bool) {
         if matches!(self.graph.nodes[id].kind, Kind::PyFunction | Kind::PyMethod | Kind::PyType) {
             return self.insert_beside_definition(id, index, code, after);
         }
@@ -432,13 +429,13 @@ impl Resolver<'_> {
 
     /// Definitions before or after the definition, set apart as PEP 8 sets
     /// them: by two blank lines at the top level, one in a class.
-    fn insert_beside_definition(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
+    fn insert_beside_definition(&mut self, id: NodeId, index: usize, code: &Code, after: bool) {
         let Some(found) = self.single(id).map(|m| m.range) else {
             return;
         };
         let indent = line_indent(self.source, found.start).to_owned();
         let blank = if indent.is_empty() { "\n\n" } else { "\n" };
-        let code = indent_lines(code, &indent);
+        let code = code.indented(&indent);
         if after {
             let end = line_end(self.source, found.end);
             self.edit_beside(id, index, Span::empty(end), format!("\n{blank}{code}"));
@@ -457,7 +454,7 @@ impl Resolver<'_> {
         self.edit_beside(id, index, Span::empty(at), format!("{indent}{decorator}\n"));
     }
 
-    fn replace_statement(&mut self, id: NodeId, index: usize, code: Option<&str>) {
+    fn replace_statement(&mut self, id: NodeId, index: usize, code: Option<&Code>) {
         let Some(statement) = self.statement_of(id) else {
             return;
         };

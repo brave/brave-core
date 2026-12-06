@@ -167,12 +167,13 @@ regexes.
 
 | Module         | Role                                                                                  | Depends on                                          |
 | -------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `decl`         | declarations, independent of Starlark                                                 | –                                                   |
+| `decl`         | declarations, independent of Starlark, and the code they insert                       | `lines`                                             |
+| `conflict`     | what upstream can hold that keeps an action from applying                             | –                                                   |
 | `declare`      | evaluate `.star` files                                                                | `decl`, `text`                                      |
 | `graph`        | the graph, and every invariant                                                        | `decl`                                              |
-| `edit`         | apply checked edits; indentation                                                      | `graph`                                             |
+| `edit`         | apply checked edits                                                                   | `graph`                                             |
 | `cxx`          | C++ rules, bindings and edits                                                         | `graph`, `edit`, `code`, `preprocessor`, `ast_grep` |
-| `code`         | edits to statements, lists and conditions that read alike across languages            | `edit`                                              |
+| `code`         | edits to statements, lists and conditions that read alike across languages            | `decl`, `lines`                                     |
 | `preprocessor` | directives, conditional branches, macro lists and metadata blocks, read from C++ text | –                                                   |
 | `text`         | regexes: bindings and edits                                                           | `graph`                                             |
 | `gn`           | GN rules, bindings and edits                                                          | `graph`, `edit`, `ast_grep`, `sequence`             |
@@ -184,6 +185,7 @@ regexes.
 | `blank`        | the macro-blanked copy C++ scopes are matched against                                 | –                                                   |
 | `sequence`     | values placed in turn, recorded against upstream                                      | `graph`                                             |
 | `span`         | byte spans of upstream text, which bindings and edits record                          | –                                                   |
+| `lines`        | lines of text: their starts, ends and indentation                                     | –                                                   |
 | `convert`      | YAML plasters to `.star`                                                              | –                                                   |
 | `replay`       | convert and apply the tree, compare patches                                           | everything                                          |
 | `ast_grep`     | run the vendored ast-grep                                                             | –                                                   |

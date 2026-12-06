@@ -61,22 +61,3 @@ pub fn apply_moves(resolution: &mut Resolution, source: &str) {
     }
 }
 
-fn indent_of(line: &str) -> &str {
-    let width = line.len() - line.trim_start_matches([' ', '\t']).len();
-    &line[..width]
-}
-
-/// The indentation of the line `offset` is on.
-pub fn line_indent(source: &str, offset: usize) -> &str {
-    let start = source[..offset].rfind('\n').map_or(0, |i| i + 1);
-    indent_of(&source[start..])
-}
-
-/// `code` with `indent` before each of its non-blank lines. A trailing line
-/// break, as a YAML or triple-quoted block carries, is not a line.
-pub fn indent_lines(code: &str, indent: &str) -> String {
-    code.lines()
-        .map(|line| if line.trim().is_empty() { String::new() } else { format!("{indent}{line}") })
-        .collect::<Vec<_>>()
-        .join("\n")
-}
