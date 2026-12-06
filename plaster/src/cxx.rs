@@ -11,6 +11,10 @@ use anyhow::Result;
 use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
+use crate::code::{
+    append_to_list, beside, collapse as collapse_list, element_removal, extended_condition,
+    list_elements, parenthesised, removal, replacement, spaced,
+};
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
@@ -38,16 +42,50 @@ fn exact(text: &str) -> String {
 
 /// The id of a node's rule, from its path: `type_Foo__method_Bar`.
 fn rule_id(graph: &Graph, id: NodeId) -> String {
+    // Identifier characters only, which ast-grep requires of a utility's
+    // id; the node's number keeps names that read alike apart.
     let segments: Vec<String> = graph.nodes[id]
         .key
         .path
         .iter()
         .map(|(kind, name)| {
             let kind = kind.as_str().split_once('.').map_or("", |(_, k)| k);
+            let name: String = name
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '_' })
+                .collect();
             format!("{kind}_{name}")
         })
         .collect();
-    segments.join("__")
+    format!("{}__{id}", segments.join("__"))
+}
+
+/// The id of a node's rule as other rules refer to it: without its
+/// captures, since ast-grep would unify them with the referring rule's.
+fn scope_id(graph: &Graph, id: NodeId) -> String {
+    format!("{}__scope", rule_id(graph, id))
+}
+
+/// `rule` with each capture made anonymous.
+fn without_captures(rule: &Value) -> Value {
+    match rule {
+        Value::Object(fields) => Value::Object(
+            fields
+                .iter()
+                .map(|(key, value)| match (key.as_str(), value.as_str()) {
+                    ("pattern", Some(pattern)) if pattern.starts_with("$$$") => {
+                        (key.clone(), json!("$$$"))
+                    }
+                    ("pattern", Some(pattern)) if pattern.starts_with('$') => {
+                        (key.clone(), json!("$_"))
+                    }
+                    _ => (key.clone(), without_captures(value)),
+                })
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.iter().map(without_captures).collect()),
+        other => other.clone(),
+    }
 }
 
 fn access_id(graph: &Graph, type_id: NodeId) -> String {
@@ -67,6 +105,28 @@ fn tokens_id(graph: &Graph, type_id: NodeId) -> String {
 }
 
 /// Binds a child matching `with` if there is one, and matches either way.
+fn statement_kinds() -> Value {
+    let kinds = [
+        "expression_statement",
+        "declaration",
+        "return_statement",
+        "if_statement",
+        "for_statement",
+        "for_range_loop",
+        "while_statement",
+        "do_statement",
+        "switch_statement",
+        "break_statement",
+        "continue_statement",
+        "throw_statement",
+        "try_statement",
+        "co_return_statement",
+        "goto_statement",
+        "labeled_statement",
+    ];
+    json!(kinds.iter().map(|k| json!({"kind": k})).collect::<Vec<_>>())
+}
+
 fn optional_capture(with: Value, without: Value) -> Value {
     json!({"any": [{"has": with}, {"not": {"has": without}}]})
 }
@@ -108,15 +168,14 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             continue;
         }
         if node.kind == Kind::Enum {
-            let id_rule = rule_id(graph, id);
-            rules.push(Rule::new(
-                &id_rule,
-                json!({
-                    "kind": "enum_specifier",
-                    "has": {"field": "name", "regex": exact(&node.name)},
-                    "all": [{"has": {"field": "body", "kind": "enumerator_list"}}],
-                }),
-            ));
+            let id_rule = scope_id(graph, id);
+            let rule = json!({
+                "kind": "enum_specifier",
+                "has": {"field": "name", "regex": exact(&node.name)},
+                "all": [{"has": {"field": "body", "kind": "enumerator_list"}}],
+            });
+            rules.push(Rule::new(&rule_id(graph, id), rule.clone()));
+            rules.push(Rule::new(&id_rule, rule));
             // Its last entry, which comments after it do not displace.
             rules.push(Rule::new(
                 &last_entry_id(graph, id),
@@ -128,7 +187,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             ));
             continue;
         }
-        let parent = node.parent.map(|p| rule_id(graph, p));
+        let parent = node.parent.map(|p| scope_id(graph, p));
         let rule = match node.kind {
             // A definition, not a declaration.
             kind @ (Kind::Type | Kind::Struct | Kind::Union) => json!({
@@ -195,6 +254,132 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                         json!({"kind": "type_qualifier"})),
                 ],
             }),
+            Kind::Namespace => {
+                let named = match node.name.as_str() {
+                    "" => json!({"not": {"has": {"field": "name", "pattern": "$_"}}}),
+                    name => json!({"has": {"field": "name", "regex": spaced(name)}}),
+                };
+                json!({
+                    "kind": "namespace_definition",
+                    "all": [named, {"has": {"field": "body", "pattern": "$BODY"}}],
+                })
+            }
+            // By its start: the graph requires a single match.
+            Kind::Statement => {
+                let text = spaced(&node.name);
+                json!({"any": statement_kinds(), "regex": &text[..text.len() - 1]})
+            }
+            Kind::Condition => json!({
+                "kind": "if_statement",
+                "all": [
+                    {"has": {"field": "condition", "regex": parenthesised(&node.name), "pattern": "$CONDITION"}},
+                    optional_capture(
+                        json!({"field": "consequence", "kind": "compound_statement", "pattern": "$BODY"}),
+                        json!({"field": "consequence", "kind": "compound_statement"}),
+                    ),
+                ],
+            }),
+            Kind::Call => {
+                let mut all = vec![
+                    json!({"has": {"field": "function", "regex": spaced(&node.name), "pattern": "$FUNCTION"}}),
+                    json!({"has": {"field": "arguments", "pattern": "$ARGS"}}),
+                ];
+                if let Some(argument) = &node.qualifier {
+                    all.push(
+                        json!({"has": {"field": "arguments", "has": {"regex": spaced(argument)}}}),
+                    );
+                }
+                json!({"kind": "call_expression", "all": all})
+            }
+            // The type constructed: a factory's first template argument, or
+            // what `new` constructs.
+            Kind::Construction => json!({
+                "regex": spaced(&node.name),
+                "any": [
+                    {
+                        "kind": "type_descriptor",
+                        "nthChild": {"position": 1, "ofRule": {"kind": "type_descriptor"}},
+                        "inside": {
+                            "kind": "template_argument_list",
+                            "inside": {
+                                "kind": "template_function",
+                                "has": {"field": "name", "regex": "^(make_unique|make_shared|MakeRefCounted|WrapUnique|MakeUnique)$"},
+                            },
+                        },
+                    },
+                    {
+                        "any": [{"kind": "type_identifier"}, {"kind": "qualified_identifier"}, {"kind": "template_type"}],
+                        "inside": {"kind": "new_expression", "field": "type"},
+                    },
+                ],
+            }),
+            Kind::Switch => json!({
+                "kind": "switch_statement",
+                "all": [
+                    {"has": {"field": "condition", "regex": parenthesised(&node.name)}},
+                    {"has": {"field": "body", "pattern": "$BODY"}},
+                ],
+            }),
+            Kind::Case => {
+                let label = match node.name.as_str() {
+                    "default" => json!({"not": {"has": {"field": "value", "pattern": "$_"}}}),
+                    label => {
+                        json!({"has": {"field": "value", "regex": spaced(label), "pattern": "$VALUE"}})
+                    }
+                };
+                let switch = scope_id(graph, node.parent.expect("cases are in a switch"));
+                json!({
+                    "kind": "case_statement",
+                    "all": [label],
+                    "inside": {"kind": "compound_statement", "inside": {"matches": switch}},
+                })
+            }
+            Kind::Initialiser => json!({
+                "kind": "init_declarator",
+                "all": [
+                    {"has": {"field": "declarator", "any": [
+                        {"regex": exact(&node.name)},
+                        {"has": {"kind": "identifier", "regex": exact(&node.name), "stopBy": "end"}},
+                    ]}},
+                    {"has": {
+                        "field": "value",
+                        "pattern": "$VALUE",
+                        "any": [{"kind": "initializer_list"}, {"kind": "call_expression"}],
+                        "all": [optional_capture(
+                            json!({"field": "arguments", "pattern": "$ARGS"}),
+                            json!({"field": "arguments", "pattern": "$_"}),
+                        )],
+                    }},
+                ],
+            }),
+            Kind::Closure => {
+                let mut declarator = json!({
+                    "kind": "init_declarator",
+                    "has": {"field": "declarator", "regex": exact(&node.name)},
+                });
+                if let Some(parent) = &parent {
+                    declarator["inside"] = json!({"matches": parent, "stopBy": "end"});
+                }
+                json!({
+                    "kind": "lambda_expression",
+                    "all": [{"has": {"field": "captures", "pattern": "$CAPTURES"}}],
+                    "inside": declarator,
+                })
+            }
+            Kind::Field => json!({
+                "kind": "field_declaration",
+                "all": [
+                    {"has": {"field": "declarator", "pattern": "$DECLARATOR", "any": [
+                        {"regex": exact(&node.name)},
+                        {"has": {"kind": "field_identifier", "regex": exact(&node.name), "stopBy": "end"}},
+                    ]}},
+                    optional_capture(
+                        json!({"field": "default_value", "pattern": "$DEFAULT"}),
+                        json!({"field": "default_value", "pattern": "$_"}),
+                    ),
+                ],
+                "inside": {"kind": "field_declaration_list", "inside": {"matches": parent}},
+            }),
             Kind::Regex | Kind::Feature | Kind::Includes | Kind::Enum => {
                 unreachable!("skipped above")
             }
@@ -227,7 +412,39 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
             }
         };
+        // Within its parent: types and functions in a namespace, and code
+        // anywhere within its scope. Sections, cases, fields and closures
+        // say where they are themselves.
+        let mut rule = rule;
+        let placed = matches!(
+            node.kind,
+            Kind::Method | Kind::Section | Kind::Case | Kind::Closure | Kind::Field
+        );
+        if let Some(parent) = &parent
+            && !placed
+        {
+            rule["inside"] = json!({"matches": parent, "stopBy": "end"});
+        }
+        rules.push(Rule::new(&scope_id(graph, id), without_captures(&rule)));
         rules.push(Rule::new(&rule_id(graph, id), rule));
+        match node.kind {
+            Kind::Call => rules.push(Rule::new(
+                &format!("{}__statement", rule_id(graph, id)),
+                json!({"any": statement_kinds(), "has": {"matches": scope_id(graph, id), "stopBy": "end"}}),
+            )),
+            Kind::Switch => rules.push(Rule::new(
+                &format!("{}__cases", rule_id(graph, id)),
+                json!({
+                    "kind": "case_statement",
+                    "all": [optional_capture(
+                        json!({"field": "value", "pattern": "$VALUE"}),
+                        json!({"field": "value", "pattern": "$_"}),
+                    )],
+                    "inside": {"kind": "compound_statement", "inside": {"matches": scope_id(graph, id)}},
+                }),
+            )),
+            _ => {}
+        }
         if node.kind.is_type()
             && node.children.iter().any(|&c| {
                 graph.nodes[c].kind == Kind::Section
@@ -236,7 +453,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
         {
             // Every access specifier directly in the type, so a section's
             // end is where the next one starts.
-            let id_rule = rule_id(graph, id);
+            let id_rule = scope_id(graph, id);
             rules.push(Rule::new(
                 &access_id(graph, id),
                 json!({
@@ -250,7 +467,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
         }
         if node.kind.is_type() && node.actions.contains(&Action::DropFinal) {
             // The class head's `final`, not a method's.
-            let type_rule = rule_id(graph, id);
+            let type_rule = scope_id(graph, id);
             rules.push(Rule::new(
                 &final_id(graph, id),
                 json!({
@@ -309,6 +526,10 @@ impl Resolver<'_> {
         // A class may reopen a section; the first one is the section.
         if node.kind == Kind::Section {
             found.truncate(1);
+        }
+        if let Some(nth) = node.nth {
+            found.sort_by_key(|r| r.start);
+            found = found.into_iter().nth(nth as usize - 1).into_iter().collect();
         }
         self.resolution.bindings.insert(id, found);
     }
@@ -554,6 +775,155 @@ impl Resolver<'_> {
                 }
                 // Resolved by `text`, once the scopes are bound.
                 (Kind::Regex, Action::Regex { .. }) => {}
+                (_, Action::InsertBefore(code)) => self.insert_around(id, code, false),
+                (_, Action::InsertAfter(code)) => self.insert_around(id, code, true),
+                (Kind::Statement, Action::ReplaceStatement(code)) => {
+                    let Some(statement) = self.single(id).map(|m| m.range.clone()) else {
+                        continue;
+                    };
+                    let text = replacement(self.source, code, &statement);
+                    self.edit(statement, text, Some(id), &node.origin);
+                }
+                (Kind::Statement, Action::Remove) => {
+                    let Some(statement) = self.single(id).map(|m| m.range.clone()) else {
+                        continue;
+                    };
+                    // Its lines, beside the statement, so not within it.
+                    let range = removal(self.source, &statement);
+                    self.edit(range, String::new(), None, &node.origin);
+                }
+                (Kind::Condition, Action::AddOr(clause)) => self.extend_condition(id, "||", clause),
+                (Kind::Condition, Action::AddAnd(clause)) => {
+                    self.extend_condition(id, "&&", clause)
+                }
+                (Kind::Condition, Action::Prepend(code)) => {
+                    let Some(found) = self.single(id).cloned() else {
+                        continue;
+                    };
+                    let Some(body) = found.captures.get("BODY").cloned() else {
+                        self.resolution
+                            .conflicts
+                            .push((id, "has no braces to prepend to".to_owned()));
+                        continue;
+                    };
+                    let indent = self.first_statement_indent(&body).unwrap_or_else(|| {
+                        format!("{}  ", line_indent(self.source, found.range.start))
+                    });
+                    let at = body.start + 1;
+                    self.edit(
+                        at..at,
+                        format!("\n{}", indent_lines(code, &indent)),
+                        Some(id),
+                        &node.origin,
+                    );
+                }
+                (Kind::Call, Action::AddArgument(argument)) => {
+                    let Some(args) = self.single(id).map(|m| m.captures["ARGS"].clone()) else {
+                        continue;
+                    };
+                    let close = args.end - 1;
+                    let (range, text) = if self.source[args.start + 1..close].trim().is_empty() {
+                        (args.start + 1..close, argument.clone())
+                    } else {
+                        (close..close, format!(", {argument}"))
+                    };
+                    self.edit(range, text, Some(id), &node.origin);
+                }
+                (Kind::Call, Action::ReplaceCallee(callee)) => {
+                    let Some(function) = self.single(id).map(|m| m.captures["FUNCTION"].clone())
+                    else {
+                        continue;
+                    };
+                    self.edit(function, callee.clone(), Some(id), &node.origin);
+                }
+                (Kind::Construction, Action::ReplaceConstruction { with, factory, .. }) => {
+                    let sites = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                    for site in sites {
+                        let range = match factory {
+                            false => Some(site),
+                            true => self.factory_call(&site),
+                        };
+                        match range {
+                            Some(range) => self.edit(range, with.clone(), None, &node.origin),
+                            None => self.resolution.conflicts.push((
+                                id,
+                                "constructs with `new`, which no factory call replaces".to_owned(),
+                            )),
+                        }
+                    }
+                }
+                (Kind::Switch, Action::AddCases { cases, before }) => {
+                    self.add_cases(id, cases, before.as_deref())
+                }
+                (Kind::Case, Action::AddLabels(labels)) => {
+                    let Some(at) = self.after_case_colon(id) else {
+                        continue;
+                    };
+                    let indent =
+                        line_indent(self.source, self.single(id).expect("bound").range.start)
+                            .to_owned();
+                    let text: String =
+                        labels.iter().map(|l| format!("\n{indent}case {l}:")).collect();
+                    self.edit(at..at, text, Some(id), &node.origin);
+                }
+                (Kind::Case, Action::Prepend(code)) => {
+                    let Some(at) = self.after_case_colon(id) else {
+                        continue;
+                    };
+                    let start = self.single(id).expect("bound").range.start;
+                    let next = self.source[at..].lines().nth(1).unwrap_or_default();
+                    let trimmed = next.trim_start();
+                    let indent = if trimmed.is_empty()
+                        || trimmed.starts_with("case ")
+                        || trimmed.starts_with("default")
+                    {
+                        format!("{}  ", line_indent(self.source, start))
+                    } else {
+                        next[..next.len() - trimmed.len()].to_owned()
+                    };
+                    self.edit(
+                        at..at,
+                        format!("\n{}", indent_lines(code, &indent)),
+                        Some(id),
+                        &node.origin,
+                    );
+                }
+                (Kind::Initialiser, Action::AppendElements(added)) => {
+                    self.append_elements(id, added)
+                }
+                (Kind::Initialiser, Action::RemoveElements(names)) => {
+                    self.remove_elements(id, names)
+                }
+                (Kind::Initialiser, Action::ReplaceElements(replaced)) => {
+                    self.replace_elements(id, replaced)
+                }
+                (Kind::Closure, Action::AddCapture(captures)) => {
+                    let Some(list) = self.single(id).map(|m| m.captures["CAPTURES"].clone()) else {
+                        continue;
+                    };
+                    let close = list.end - 1;
+                    let joined = captures.join(", ");
+                    let (range, text) = if self.source[list.start + 1..close].trim().is_empty() {
+                        (list.start + 1..close, joined)
+                    } else {
+                        (close..close, format!(", {joined}"))
+                    };
+                    self.edit(range, text, Some(id), &node.origin);
+                }
+                (Kind::Field, Action::SetValue(value)) => {
+                    let Some(found) = self.single(id).cloned() else {
+                        continue;
+                    };
+                    match found.captures.get("DEFAULT") {
+                        Some(default) => {
+                            self.edit(default.clone(), value.clone(), Some(id), &node.origin)
+                        }
+                        None => {
+                            let end = found.captures["DECLARATOR"].end;
+                            self.edit(end..end, format!(" = {value}"), Some(id), &node.origin);
+                        }
+                    }
+                }
                 _ => unreachable!("declare only builds valid actions"),
             }
         }
@@ -631,6 +1001,236 @@ impl Resolver<'_> {
     /// The offset where the line holding `offset` starts.
     fn line_start(&self, offset: usize) -> usize {
         self.source[..offset].rfind('\n').map_or(0, |i| i + 1)
+    }
+
+    /// The whole of `std::make_unique<T>` whose `T` is `site`: from the
+    /// factory's name to its `>`.
+    fn factory_call(&self, site: &std::ops::Range<usize>) -> Option<std::ops::Range<usize>> {
+        let head = self.source[..site.start].trim_end();
+        let open = head.strip_suffix('<')?.len();
+        let name = self.source[..open].trim_end();
+        let start = name
+            .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == ':'))
+            .map_or(0, |i| i + 1);
+        let rest = &self.source[site.end..];
+        let close = site.end + rest.len() - rest.trim_start().len();
+        self.source[close..].starts_with('>').then_some(start..close + 1)
+    }
+
+    /// The statement a scope's insertions go around: its own, or for a
+    /// call, the innermost statement holding it.
+    fn statement_of(&self, id: NodeId) -> Option<std::ops::Range<usize>> {
+        let found = self.single(id)?.range.clone();
+        if self.graph.nodes[id].kind != Kind::Call {
+            return Some(found);
+        }
+        self.matches_of(&format!("{}__statement", rule_id(self.graph, id)))
+            .iter()
+            .map(|m| m.range.clone())
+            .filter(|r| r.start <= found.start && found.end <= r.end)
+            .min_by_key(|r| r.end - r.start)
+    }
+
+    /// Statements beside the scope's statement, so not within the scope.
+    fn insert_around(&mut self, id: NodeId, code: &str, after: bool) {
+        let origin = self.graph.nodes[id].origin.clone();
+        let Some(statement) = self.statement_of(id) else {
+            if self.single(id).is_some() {
+                self.resolution.conflicts.push((id, "is not in a statement".to_owned()));
+            }
+            return;
+        };
+        let (range, text) = beside(self.source, &statement, code, after);
+        self.edit(range, text, None, &origin);
+    }
+
+    fn extend_condition(&mut self, id: NodeId, joint: &str, clause: &str) {
+        let Some(condition) = self.single(id).map(|m| m.captures["CONDITION"].clone()) else {
+            return;
+        };
+        let origin = self.graph.nodes[id].origin.clone();
+        let (range, text) = extended_condition(self.source, &condition, joint, clause);
+        self.edit(range, text, Some(id), &origin);
+    }
+
+    /// The indent of the first line after a block's `{` holding code.
+    fn first_statement_indent(&self, block: &std::ops::Range<usize>) -> Option<String> {
+        self.source[block.start + 1..block.end.saturating_sub(1)]
+            .lines()
+            .skip(1)
+            .find(|l| {
+                let line = l.trim_start();
+                !line.is_empty() && !line.starts_with('#') && !line.starts_with("//")
+            })
+            .map(|l| l[..l.len() - l.trim_start().len()].to_owned())
+    }
+
+    /// Just past the `:` ending a case's label.
+    fn after_case_colon(&self, id: NodeId) -> Option<usize> {
+        let found = self.single(id)?;
+        let label_end = match found.captures.get("VALUE") {
+            Some(value) => value.end,
+            None => found.range.start + "default".len(),
+        };
+        let rest = &self.source[label_end..found.range.end];
+        let blanks = rest.len() - rest.trim_start().len();
+        rest[blanks..].starts_with(':').then_some(label_end + blanks + 1)
+    }
+
+    /// The cases, ahead of `default` or after the last, a label per line.
+    fn add_cases(&mut self, id: NodeId, cases: &[(String, String)], before: Option<&str>) {
+        let Some(switch) = self.single(id).map(|m| m.range.clone()) else {
+            return;
+        };
+        let origin = self.graph.nodes[id].origin.clone();
+        let groups: Vec<Match> = self
+            .matches_of(&format!("{}__cases", rule_id(self.graph, id)))
+            .iter()
+            .filter(|m| switch.start <= m.range.start && m.range.end <= switch.end)
+            .cloned()
+            .collect();
+        let Some(first) = groups.first() else {
+            self.resolution.conflicts.push((id, "has no cases to add to".to_owned()));
+            return;
+        };
+        let label_indent = line_indent(self.source, first.range.start).to_owned();
+        let body_indent = groups
+            .iter()
+            .find_map(|g| {
+                let line = self.source[g.range.clone()].lines().nth(1)?;
+                (!line.trim().is_empty())
+                    .then(|| line[..line.len() - line.trim_start().len()].to_owned())
+            })
+            .unwrap_or_else(|| format!("{label_indent}  "));
+        let blocks: Vec<String> = cases
+            .iter()
+            .map(|(labels, body)| {
+                let heads: Vec<String> = labels
+                    .split(',')
+                    .map(|l| format!("{label_indent}case {}:", l.trim()))
+                    .collect();
+                format!("{}\n{}", heads.join("\n"), indent_lines(body, &body_indent))
+            })
+            .collect();
+        // Ahead of the case labelled `before`, or of `default`.
+        let label =
+            |g: &Match| g.captures.get("VALUE").map(|v| collapse_list(&self.source[v.clone()]));
+        let ahead = match before {
+            None | Some("default") => groups.iter().find(|g| label(g).is_none()),
+            Some(before) => {
+                groups.iter().find(|g| label(g).as_deref() == Some(collapse_list(before).as_str()))
+            }
+        };
+        if let Some(before) = before
+            && ahead.is_none()
+        {
+            self.resolution
+                .conflicts
+                .push((id, format!("has no case `{before}` to add cases before")));
+            return;
+        }
+        match ahead {
+            Some(default) => {
+                let at = self.line_start(default.range.start);
+                let text: String = blocks.iter().map(|b| format!("{b}\n")).collect();
+                self.edit(at..at, text, Some(id), &origin);
+            }
+            // Ahead of the switch's `}`, past what follows the last case,
+            // such as the `#endif` of a case only some platforms have.
+            None => {
+                let body = self.single(id).expect("bound").captures["BODY"].clone();
+                let close = body.end - 1;
+                let at = match self.source[self.line_start(close)..close].trim().is_empty() {
+                    true => self.line_start(close),
+                    false => close,
+                };
+                let text: String = blocks.iter().map(|b| format!("{b}\n")).collect();
+                self.edit(at..at, text, Some(id), &origin);
+            }
+        }
+    }
+
+    /// Within the braced list the variable is initialised with, directly or
+    /// as a call's single argument; or within the call's parentheses.
+    fn initialiser_region(&self, found: &Match) -> std::ops::Range<usize> {
+        let value = &found.captures["VALUE"];
+        if self.source[value.clone()].starts_with('{') {
+            return value.start + 1..value.end - 1;
+        }
+        let args = found.captures.get("ARGS").unwrap_or(value);
+        let inner = args.start + 1..args.end - 1;
+        let text = &self.source[inner.clone()];
+        let trimmed = text.trim();
+        if trimmed.starts_with('{') && trimmed.ends_with('}') {
+            let start = inner.start + (text.len() - text.trim_start().len());
+            return start + 1..start + trimmed.len() - 1;
+        }
+        inner
+    }
+
+    fn elements(
+        &self,
+        id: NodeId,
+    ) -> Option<(std::ops::Range<usize>, Vec<std::ops::Range<usize>>)> {
+        let found = self.single(id)?;
+        let region = self.initialiser_region(found);
+        Some((region.clone(), list_elements(self.source, region)))
+    }
+
+    fn append_elements(&mut self, id: NodeId, added: &[String]) {
+        let Some((region, elements)) = self.elements(id) else {
+            return;
+        };
+        let origin = self.graph.nodes[id].origin.clone();
+        let removed: Vec<String> = self.graph.nodes[id]
+            .actions
+            .iter()
+            .filter_map(|a| match a {
+                Action::RemoveElements(names) => Some(names.iter().map(|n| collapse_list(n))),
+                _ => None,
+            })
+            .flatten()
+            .collect();
+        // After the last element, removed or not, as removing one takes the
+        // comma before it; at the start if none remains.
+        let kept =
+            elements.iter().any(|e| !removed.contains(&collapse_list(&self.source[e.clone()])));
+        let (range, text) = match elements.last() {
+            Some(last) if kept => append_to_list(self.source, last, added),
+            _ => (region.start..region.start, added.join(", ")),
+        };
+        self.edit(range, text, Some(id), &origin);
+    }
+
+    fn remove_elements(&mut self, id: NodeId, names: &[String]) {
+        let Some((_, elements)) = self.elements(id) else {
+            return;
+        };
+        let origin = self.graph.nodes[id].origin.clone();
+        for name in names {
+            let wanted = collapse_list(name);
+            match elements.iter().position(|e| collapse_list(&self.source[e.clone()]) == wanted) {
+                Some(position) => {
+                    let range = element_removal(&elements, position);
+                    self.edit(range, String::new(), Some(id), &origin);
+                }
+                None => self.resolution.conflicts.push((id, format!("has no element `{wanted}`"))),
+            }
+        }
+    }
+
+    fn replace_elements(&mut self, id: NodeId, replaced: &[(String, String)]) {
+        let Some((_, elements)) = self.elements(id) else {
+            return;
+        };
+        let origin = self.graph.nodes[id].origin.clone();
+        for (old, new) in replaced {
+            let wanted = collapse_list(old);
+            match elements.iter().find(|e| collapse_list(&self.source[(*e).clone()]) == wanted) {
+                Some(element) => self.edit(element.clone(), new.clone(), Some(id), &origin),
+                None => self.resolution.conflicts.push((id, format!("has no element `{wanted}`"))),
+            }
+        }
     }
 
     fn append_member(&mut self, section: NodeId, blocks: &[String]) {

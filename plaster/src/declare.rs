@@ -124,6 +124,7 @@ fn declare<'v>(
         actions,
         children: adopted,
         qualifier: None,
+        nth: None,
         origin: origin(eval),
         description: description(eval),
     };
@@ -158,6 +159,218 @@ fn declare_type<'v>(
 
 #[starlark_module]
 fn cxx_members(builder: &mut GlobalsBuilder) {
+    /// A namespace, by name, `"a::b"` for a nested one; `""` is the
+    /// anonymous namespace. Types, functions and code nest in it.
+    fn namespace<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        declare(eval, Kind::Namespace, name, Vec::new(), &children.items)
+    }
+
+    /// A statement within the enclosing scope, by its text or the start of
+    /// it, whitespace aside. `replace` replaces it, `remove` removes its
+    /// lines; `insert_before` and `insert_after` add statements around it.
+    #[allow(clippy::too_many_arguments)]
+    fn statement<'v>(
+        #[starlark(require = pos)] text: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] replace: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let node = statement_scope(
+            eval,
+            Kind::Statement,
+            "cxx.statement",
+            text,
+            &children.items,
+            insert_before,
+            insert_after,
+            replace,
+            remove,
+        )?;
+        with_nth(eval, node, nth)
+    }
+
+    /// An `if` within the enclosing scope, by its condition, whitespace
+    /// aside. `add_or` and `add_and` extend the condition; `prepend` adds
+    /// statements to its branch.
+    #[allow(clippy::too_many_arguments)]
+    fn condition<'v>(
+        #[starlark(require = pos)] expr: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_or: Option<&str>,
+        #[starlark(require = named)] add_and: Option<&str>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let node = condition_scope(
+            eval,
+            Kind::Condition,
+            expr,
+            &children.items,
+            add_or,
+            add_and,
+            prepend,
+            insert_before,
+            insert_after,
+        )?;
+        with_nth(eval, node, nth)
+    }
+
+    /// A call within the enclosing scope, by its callee as written:
+    /// `"Foo"`, `"obj->Method"` or `"base::Bind"`. `where_arg`, an argument
+    /// as written, tells calls apart. `insert_before` and `insert_after`
+    /// add statements around the statement holding it.
+    #[allow(clippy::too_many_arguments)]
+    fn call<'v>(
+        #[starlark(require = pos)] callee: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] where_arg: Option<&str>,
+        #[starlark(require = named)] add_argument: Option<&str>,
+        #[starlark(require = named)] replace_callee: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let node = call_scope(
+            eval,
+            Kind::Call,
+            callee,
+            &children.items,
+            where_arg,
+            add_argument,
+            replace_callee,
+            insert_before,
+            insert_after,
+        )?;
+        with_nth(eval, node, nth)
+    }
+
+    /// The sites constructing `type` within the enclosing scope, or the
+    /// file: `std::make_unique<Type>(...)` and its kin, and `new Type(...)`.
+    /// `replace` constructs another type there instead; `factory` calls a
+    /// function in place of `std::make_unique<Type>`. `expect` is the
+    /// number of sites, or "1+".
+    fn construction<'v>(
+        #[starlark(require = pos)] r#type: &str,
+        #[starlark(require = named)] replace: Option<&str>,
+        #[starlark(require = named)] factory: Option<&str>,
+        #[starlark(require = named)] expect: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        construction_scope(
+            eval,
+            Kind::Construction,
+            "cxx.construction",
+            r#type,
+            replace,
+            factory,
+            expect,
+        )
+    }
+
+    /// A `switch` within the enclosing scope, by what it switches on.
+    /// `add_case` maps each new case's labels, e.g. `"kA, kB"`, to its
+    /// body, and adds them ahead of the case labelled `before`, or of
+    /// `default`, or after the last.
+    fn switch<'v>(
+        #[starlark(require = pos)] expr: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_case: Option<DictRef<'v>>,
+        #[starlark(require = named)] before: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let node = switch_scope(
+            eval,
+            Kind::Switch,
+            "cxx.switch",
+            expr,
+            &children.items,
+            add_case,
+            before,
+        )?;
+        with_nth(eval, node, nth)
+    }
+
+    /// A case of the enclosing switch, by its label, or `"default"`.
+    /// `add_label` adds labels falling through to it; `prepend` adds
+    /// statements after its label.
+    fn case<'v>(
+        #[starlark(require = pos)] label: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_label: Option<Value<'v>>,
+        #[starlark(require = named)] prepend: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        case_scope(eval, Kind::Case, "cxx.case", label, &children.items, add_label, prepend)
+    }
+
+    /// The braced list a variable named `var` is initialised with, directly
+    /// or as a call's argument, e.g. `base::MakeFixedFlatMap<...>({...})`.
+    /// `append_element` adds elements at its end, `remove_element` removes
+    /// elements and `replace_element` replaces them, by their text.
+    fn initialiser<'v>(
+        #[starlark(require = pos)] var: &str,
+        #[starlark(require = named)] append_element: Option<Value<'v>>,
+        #[starlark(require = named)] remove_element: Option<Value<'v>>,
+        #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        initialiser_scope(
+            eval,
+            Kind::Initialiser,
+            "cxx.initialiser",
+            var,
+            append_element,
+            remove_element,
+            replace_element,
+        )
+    }
+
+    /// The lambda a variable named `var` is initialised with; `lambda` is
+    /// reserved. `add_capture` adds captures, e.g. `"&tab"`.
+    fn closure<'v>(
+        #[starlark(require = pos)] var: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] add_capture: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let captures = strings("cxx.closure", "add_capture", add_capture)?;
+        let actions =
+            if captures.is_empty() { Vec::new() } else { vec![Action::AddCapture(captures)] };
+        declare(eval, Kind::Closure, var, actions, &children.items)
+    }
+
+    /// A data member of the enclosing type. `set_value` sets its default
+    /// member initialiser; `insert_before` and `insert_after` add members
+    /// beside it.
+    fn field<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] set_value: Option<&str>,
+        #[starlark(require = named)] insert_before: Option<&str>,
+        #[starlark(require = named)] insert_after: Option<&str>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        if let Some(value) = set_value {
+            actions.push(Action::SetValue(value.to_owned()));
+        }
+        actions.extend(around(insert_before, insert_after));
+        declare(eval, Kind::Field, name, actions, &children.items)
+    }
+
     /// A class, struct or union, by its upstream name.
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
@@ -211,6 +424,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     #[allow(clippy::too_many_arguments)]
     fn function<'v>(
         #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] return_if: Option<&str>,
         #[starlark(require = named)] return_value: Option<&str>,
@@ -248,7 +462,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             });
         }
         actions.extend(code.map(Action::Prepend));
-        declare(eval, Kind::Function, name, actions, &[])
+        declare(eval, Kind::Function, name, actions, &children.items)
     }
 
     /// The `BASE_FEATURE` defining `name`. `set_default` overrides its default
@@ -844,6 +1058,18 @@ fn body_actions(
     Ok(actions)
 }
 
+/// Picks out the `nth` of a scope's matches within its parent, from 1.
+fn with_nth(eval: &Evaluator, mut node: Node, nth: Option<i32>) -> Result<Node> {
+    if let Some(nth) = nth {
+        if nth < 1 {
+            bail!("{}: `nth` counts matches from 1", node.decl.kind.as_str());
+        }
+        node.decl.nth = Some(nth as u32);
+        registry(eval).nodes.borrow_mut()[node.id].nth = node.decl.nth;
+    }
+    Ok(node)
+}
+
 /// The statements to insert around a Java scope's statement.
 fn around(before: Option<&str>, after: Option<&str>) -> Vec<Action> {
     let mut actions = Vec::new();
@@ -1043,22 +1269,21 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] replace_callee: Option<&str>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut actions = Vec::new();
-        if let Some(argument) = add_argument {
-            actions.push(Action::AddArgument(argument.to_owned()));
-        }
-        if let Some(callee) = replace_callee {
-            actions.push(Action::ReplaceCallee(callee.to_owned()));
-        }
-        actions.extend(around(insert_before, insert_after));
-        let mut node = declare(eval, Kind::JavaCall, callee, actions, &children.items)?;
-        if let Some(argument) = where_arg {
-            node.decl.qualifier = Some(argument.split_whitespace().collect::<Vec<_>>().join(" "));
-            registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
-        }
-        Ok(node)
+        let node = call_scope(
+            eval,
+            Kind::JavaCall,
+            callee,
+            &children.items,
+            where_arg,
+            add_argument,
+            replace_callee,
+            insert_before,
+            insert_after,
+        )?;
+        with_nth(eval, node, nth)
     }
 
     /// A statement within the enclosing scope, by its text or the start of
@@ -1072,17 +1297,21 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] replace: Option<&str>,
         #[starlark(require = named, default = false)] remove: bool,
+        #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut actions = around(insert_before, insert_after);
-        match (replace, remove) {
-            (Some(_), true) => bail!("java.statement: give `replace` or `remove`, not both"),
-            (Some(code), false) => actions.push(Action::ReplaceStatement(code.to_owned())),
-            (None, true) => actions.push(Action::Remove),
-            (None, false) => {}
-        }
-        let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
-        declare(eval, Kind::JavaStatement, &text, actions, &children.items)
+        let node = statement_scope(
+            eval,
+            Kind::JavaStatement,
+            "java.statement",
+            text,
+            &children.items,
+            insert_before,
+            insert_after,
+            replace,
+            remove,
+        )?;
+        with_nth(eval, node, nth)
     }
 
     /// An `if` within the enclosing scope, by its condition, whitespace
@@ -1097,21 +1326,21 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut actions = Vec::new();
-        if let Some(clause) = add_or {
-            actions.push(Action::AddOr(clause.to_owned()));
-        }
-        if let Some(clause) = add_and {
-            actions.push(Action::AddAnd(clause.to_owned()));
-        }
-        if let Some(code) = prepend {
-            actions.push(Action::Prepend(code.to_owned()));
-        }
-        actions.extend(around(insert_before, insert_after));
-        let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
-        declare(eval, Kind::JavaCondition, &expr, actions, &children.items)
+        let node = condition_scope(
+            eval,
+            Kind::JavaCondition,
+            expr,
+            &children.items,
+            add_or,
+            add_and,
+            prepend,
+            insert_before,
+            insert_after,
+        )?;
+        with_nth(eval, node, nth)
     }
 
     /// The array or `List.of(...)`-style call a variable or field named
@@ -1125,50 +1354,39 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut actions = Vec::new();
-        let mut replaced = Vec::new();
-        for (old, new) in replace_element.iter().flat_map(|d| d.iter()) {
-            let (Some(old), Some(new)) = (old.unpack_str(), new.unpack_str()) else {
-                bail!("java.initialiser: `replace_element` maps elements to their replacements");
-            };
-            replaced.push((old.to_owned(), new.to_owned()));
-        }
-        if !replaced.is_empty() {
-            actions.push(Action::ReplaceElements(replaced));
-        }
-        let removed = strings("java.initialiser", "remove_element", remove_element)?;
-        if !removed.is_empty() {
-            actions.push(Action::RemoveElements(removed));
-        }
-        let appended = strings("java.initialiser", "append_element", append_element)?;
-        if !appended.is_empty() {
-            actions.push(Action::AppendElements(appended));
-        }
-        if actions.is_empty() {
-            bail!("java.initialiser: no `append_element`, `remove_element` or `replace_element` given");
-        }
-        declare(eval, Kind::JavaInitialiser, var, actions, &[])
+        initialiser_scope(
+            eval,
+            Kind::JavaInitialiser,
+            "java.initialiser",
+            var,
+            append_element,
+            remove_element,
+            replace_element,
+        )
     }
 
     /// A `switch` within the enclosing scope, by what it switches on.
     /// `add_case` maps each new case's labels, e.g. `"Type.A, Type.B"`, to
-    /// its body, and adds them ahead of `default`, in the switch's style.
+    /// its body, and adds them in the switch's style ahead of the case
+    /// labelled `before`, or of `default`, or after the last.
     fn switch<'v>(
         #[starlark(require = pos)] expr: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_case: Option<DictRef<'v>>,
+        #[starlark(require = named)] before: Option<&str>,
+        #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut cases = Vec::new();
-        for (labels, body) in add_case.iter().flat_map(|d| d.iter()) {
-            let (Some(labels), Some(body)) = (labels.unpack_str(), body.unpack_str()) else {
-                bail!("java.switch: `add_case` maps labels to bodies");
-            };
-            cases.push((labels.to_owned(), body.to_owned()));
-        }
-        let actions = if cases.is_empty() { Vec::new() } else { vec![Action::AddCases(cases)] };
-        let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
-        declare(eval, Kind::JavaSwitch, &expr, actions, &children.items)
+        let node = switch_scope(
+            eval,
+            Kind::JavaSwitch,
+            "java.switch",
+            expr,
+            &children.items,
+            add_case,
+            before,
+        )?;
+        with_nth(eval, node, nth)
     }
 
     /// A case of the enclosing switch, by one of its labels, or
@@ -1181,15 +1399,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] prepend: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let mut actions = Vec::new();
-        let labels = strings("java.case", "add_label", add_label)?;
-        if !labels.is_empty() {
-            actions.push(Action::AddLabels(labels));
-        }
-        if let Some(code) = prepend {
-            actions.push(Action::Prepend(code.to_owned()));
-        }
-        declare(eval, Kind::JavaCase, label, actions, &children.items)
+        case_scope(eval, Kind::JavaCase, "java.case", label, &children.items, add_label, prepend)
     }
 
     /// The enclosing type's `static { ... }` block. `prepend` and `append`
@@ -1289,19 +1499,210 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] expect: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let expect = match expect {
-            None => Expect::AtLeastOne,
-            Some(value) if value.unpack_str() == Some("1+") => Expect::AtLeastOne,
-            Some(value) => match value.unpack_i32() {
-                Some(n) if n > 0 => Expect::Exactly(n as u32),
-                _ => bail!(
-                    "java.construction: `expect` is a positive count or \"1+\", got `{value}`"
-                ),
-            },
-        };
-        let action = Action::ReplaceConstruction { with: replace.to_owned(), expect };
-        declare(eval, Kind::JavaConstruction, r#type, vec![action], &[])
+        construction_scope(
+            eval,
+            Kind::JavaConstruction,
+            "java.construction",
+            r#type,
+            Some(replace),
+            None,
+            expect,
+        )
     }
+}
+
+/// What a statement scope takes, in any language: its statements around
+/// it, and its replacement or removal.
+#[allow(clippy::too_many_arguments)]
+fn statement_scope<'v>(
+    eval: &mut Evaluator<'v, '_, '_>,
+    kind: Kind,
+    what: &str,
+    text: &str,
+    children: &[Value<'v>],
+    insert_before: Option<&str>,
+    insert_after: Option<&str>,
+    replace: Option<&str>,
+    remove: bool,
+) -> Result<Node> {
+    let mut actions = around(insert_before, insert_after);
+    match (replace, remove) {
+        (Some(_), true) => bail!("{what}: give `replace` or `remove`, not both"),
+        (Some(code), false) => actions.push(Action::ReplaceStatement(code.to_owned())),
+        (None, true) => actions.push(Action::Remove),
+        (None, false) => {}
+    }
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    declare(eval, kind, &text, actions, children)
+}
+
+/// What a condition scope takes, in any language.
+#[allow(clippy::too_many_arguments)]
+fn condition_scope<'v>(
+    eval: &mut Evaluator<'v, '_, '_>,
+    kind: Kind,
+    expr: &str,
+    children: &[Value<'v>],
+    add_or: Option<&str>,
+    add_and: Option<&str>,
+    prepend: Option<&str>,
+    insert_before: Option<&str>,
+    insert_after: Option<&str>,
+) -> Result<Node> {
+    let mut actions = Vec::new();
+    if let Some(clause) = add_or {
+        actions.push(Action::AddOr(clause.to_owned()));
+    }
+    if let Some(clause) = add_and {
+        actions.push(Action::AddAnd(clause.to_owned()));
+    }
+    if let Some(code) = prepend {
+        actions.push(Action::Prepend(code.to_owned()));
+    }
+    actions.extend(around(insert_before, insert_after));
+    let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
+    declare(eval, kind, &expr, actions, children)
+}
+
+/// What a call scope takes, in any language; `where_arg` qualifies it.
+#[allow(clippy::too_many_arguments)]
+fn call_scope<'v>(
+    eval: &mut Evaluator<'v, '_, '_>,
+    kind: Kind,
+    callee: &str,
+    children: &[Value<'v>],
+    where_arg: Option<&str>,
+    add_argument: Option<&str>,
+    replace_callee: Option<&str>,
+    insert_before: Option<&str>,
+    insert_after: Option<&str>,
+) -> Result<Node> {
+    let mut actions = Vec::new();
+    if let Some(argument) = add_argument {
+        actions.push(Action::AddArgument(argument.to_owned()));
+    }
+    if let Some(callee) = replace_callee {
+        actions.push(Action::ReplaceCallee(callee.to_owned()));
+    }
+    actions.extend(around(insert_before, insert_after));
+    let mut node = declare(eval, kind, callee, actions, children)?;
+    if let Some(argument) = where_arg {
+        node.decl.qualifier = Some(argument.split_whitespace().collect::<Vec<_>>().join(" "));
+        registry(eval).nodes.borrow_mut()[node.id].qualifier = node.decl.qualifier.clone();
+    }
+    Ok(node)
+}
+
+/// What an initialiser scope takes, in any language.
+fn initialiser_scope<'v>(
+    eval: &mut Evaluator<'v, '_, '_>,
+    kind: Kind,
+    what: &str,
+    var: &str,
+    append_element: Option<Value<'v>>,
+    remove_element: Option<Value<'v>>,
+    replace_element: Option<DictRef<'v>>,
+) -> Result<Node> {
+    let mut actions = Vec::new();
+    let mut replaced = Vec::new();
+    for (old, new) in replace_element.iter().flat_map(|d| d.iter()) {
+        let (Some(old), Some(new)) = (old.unpack_str(), new.unpack_str()) else {
+            bail!("{what}: `replace_element` maps elements to their replacements");
+        };
+        replaced.push((old.to_owned(), new.to_owned()));
+    }
+    if !replaced.is_empty() {
+        actions.push(Action::ReplaceElements(replaced));
+    }
+    let removed = strings(what, "remove_element", remove_element)?;
+    if !removed.is_empty() {
+        actions.push(Action::RemoveElements(removed));
+    }
+    let appended = strings(what, "append_element", append_element)?;
+    if !appended.is_empty() {
+        actions.push(Action::AppendElements(appended));
+    }
+    if actions.is_empty() {
+        bail!("{what}: no `append_element`, `remove_element` or `replace_element` given");
+    }
+    declare(eval, kind, var, actions, &[])
+}
+
+/// What a switch scope takes, in any language.
+fn switch_scope<'v>(
+    eval: &mut Evaluator<'v, '_, '_>,
+    kind: Kind,
+    what: &str,
+    expr: &str,
+    children: &[Value<'v>],
+    add_case: Option<DictRef<'v>>,
+    before: Option<&str>,
+) -> Result<Node> {
+    let mut cases = Vec::new();
+    for (labels, body) in add_case.iter().flat_map(|d| d.iter()) {
+        let (Some(labels), Some(body)) = (labels.unpack_str(), body.unpack_str()) else {
+            bail!("{what}: `add_case` maps labels to bodies");
+        };
+        cases.push((labels.to_owned(), body.to_owned()));
+    }
+    let actions = match (cases.is_empty(), before) {
+        (true, Some(_)) => bail!("{what}: `before` places `add_case`'s cases"),
+        (true, None) => Vec::new(),
+        (false, before) => vec![Action::AddCases { cases, before: before.map(str::to_owned) }],
+    };
+    let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
+    declare(eval, kind, &expr, actions, children)
+}
+
+/// What a case scope takes, in any language.
+fn case_scope<'v>(
+    eval: &mut Evaluator<'v, '_, '_>,
+    kind: Kind,
+    what: &str,
+    label: &str,
+    children: &[Value<'v>],
+    add_label: Option<Value<'v>>,
+    prepend: Option<&str>,
+) -> Result<Node> {
+    let mut actions = Vec::new();
+    let labels = strings(what, "add_label", add_label)?;
+    if !labels.is_empty() {
+        actions.push(Action::AddLabels(labels));
+    }
+    if let Some(code) = prepend {
+        actions.push(Action::Prepend(code.to_owned()));
+    }
+    declare(eval, kind, label, actions, children)
+}
+
+/// What a construction scope takes, in any language.
+fn construction_scope<'v>(
+    eval: &mut Evaluator<'v, '_, '_>,
+    kind: Kind,
+    what: &str,
+    r#type: &str,
+    replace: Option<&str>,
+    factory: Option<&str>,
+    expect: Option<Value<'v>>,
+) -> Result<Node> {
+    let expect = match expect {
+        None => Expect::AtLeastOne,
+        Some(value) if value.unpack_str() == Some("1+") => Expect::AtLeastOne,
+        Some(value) => match value.unpack_i32() {
+            Some(n) if n > 0 => Expect::Exactly(n as u32),
+            _ => bail!("{what}: `expect` is a positive count or \"1+\", got `{value}`"),
+        },
+    };
+    let action = match (replace, factory) {
+        (Some(with), None) => {
+            Action::ReplaceConstruction { with: with.to_owned(), expect, factory: false }
+        }
+        (None, Some(with)) => {
+            Action::ReplaceConstruction { with: with.to_owned(), expect, factory: true }
+        }
+        _ => bail!("{what}: give `replace` or `factory`"),
+    };
+    declare(eval, kind, r#type, vec![action], &[])
 }
 
 fn globals() -> Globals {

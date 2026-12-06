@@ -17,6 +17,7 @@ pub use decl::language_of;
 
 pub mod ast_grep;
 pub mod blank;
+pub mod code;
 pub mod convert;
 pub mod cxx;
 pub mod decl;

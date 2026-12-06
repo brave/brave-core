@@ -1,0 +1,186 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! Edits to code that read alike across languages: statements, lists of
+//! elements and conditions.
+
+use std::ops::Range;
+
+use crate::edit::{indent_lines, line_indent};
+
+/// A regex matching `text` whatever whitespace separates its characters.
+pub fn spaced(text: &str) -> String {
+    let body: String = text
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .map(|c| format!("{}\\s*", regex::escape(&c.to_string())))
+        .collect();
+    format!("^{}$", body.strip_suffix("\\s*").unwrap_or(&body))
+}
+
+/// A regex matching `(text)`, whitespace aside.
+pub fn parenthesised(text: &str) -> String {
+    let inner = spaced(text);
+    format!("^\\(\\s*{}\\s*\\)$", &inner[1..inner.len() - 1])
+}
+
+/// The elements of the comma-separated list in `region`, each without the
+/// blanks and comments around it.
+pub fn list_elements(source: &str, region: Range<usize>) -> Vec<Range<usize>> {
+    let bytes = source.as_bytes();
+    let mut elements = Vec::new();
+    let (mut first, mut last) = (None, 0);
+    let mut depth = 0usize;
+    let mut i = region.start;
+    while i < region.end {
+        let c = bytes[i];
+        let rest = &source[i..region.end];
+        if rest.starts_with("//") {
+            i += rest.find('\n').unwrap_or(rest.len());
+            continue;
+        }
+        if rest.starts_with("/*") {
+            i += rest.find("*/").map_or(rest.len(), |e| e + 2);
+            continue;
+        }
+        match c {
+            b'"' | b'\'' => {
+                let mut j = i + 1;
+                while j < region.end && bytes[j] != c {
+                    j += if bytes[j] == b'\\' { 2 } else { 1 };
+                }
+                first.get_or_insert(i);
+                last = (j + 1).min(region.end);
+                i = last;
+                continue;
+            }
+            b'(' | b'[' | b'{' => depth += 1,
+            b')' | b']' | b'}' => depth = depth.saturating_sub(1),
+            b',' if depth == 0 => {
+                if let Some(start) = first.take() {
+                    elements.push(start..last);
+                }
+                i += 1;
+                continue;
+            }
+            _ => {}
+        }
+        if !c.is_ascii_whitespace() {
+            first.get_or_insert(i);
+            last = i + 1;
+        }
+        i += 1;
+    }
+    if let Some(start) = first {
+        elements.push(start..last);
+    }
+    elements
+}
+
+/// `text` with its whitespace collapsed to single spaces.
+pub fn collapse(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Where the line holding `offset` starts.
+pub fn line_start(source: &str, offset: usize) -> usize {
+    source[..offset].rfind('\n').map_or(0, |i| i + 1)
+}
+
+/// Whether code precedes `offset` on its line.
+pub fn follows_code(source: &str, offset: usize) -> bool {
+    !source[line_start(source, offset)..offset].trim().is_empty()
+}
+
+/// Entries after `last`, the last of a comma-separated list: on its line if
+/// the list is written on one, else each on a line of its own, in the list's
+/// trailing comma style.
+pub fn append_to_list(
+    source: &str,
+    last: &Range<usize>,
+    entries: &[String],
+) -> (Range<usize>, String) {
+    let rest = &source[last.end..];
+    let spaces = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+    let trailing = rest[spaces..].starts_with(',');
+    if follows_code(source, last.start) && !trailing {
+        let text: String = entries.iter().map(|e| format!(", {e}")).collect();
+        return (last.end..last.end, text);
+    }
+    let indent = line_indent(source, last.start);
+    if trailing {
+        let text: String = entries.iter().map(|e| format!("\n{indent}{e},")).collect();
+        let at = last.end + spaces + 1;
+        (at..at, text)
+    } else {
+        let lines: Vec<String> = entries.iter().map(|e| format!("\n{indent}{e}")).collect();
+        (last.end..last.end, format!(",{}", lines.join(",")))
+    }
+}
+
+/// The span removing the element at `position`: with the comma and what lies
+/// between it and the previous element, so neighbours removed together do
+/// not overlap; the first takes the comma after it instead.
+pub fn element_removal(elements: &[Range<usize>], position: usize) -> Range<usize> {
+    match (position.checked_sub(1), elements.get(position + 1)) {
+        (Some(previous), _) => elements[previous].end..elements[position].end,
+        (None, Some(next)) => elements[position].start..next.start,
+        (None, None) => elements[position].clone(),
+    }
+}
+
+/// `condition`, parentheses included, extended with `joint clause`,
+/// parenthesising either side that would otherwise bind differently.
+pub fn extended_condition(
+    source: &str,
+    condition: &Range<usize>,
+    joint: &str,
+    clause: &str,
+) -> (Range<usize>, String) {
+    let inner = condition.start + 1..condition.end - 1;
+    let existing = source[inner.clone()].trim();
+    let loose = |text: &str| text.contains('?') || (joint == "&&" && text.contains("||"));
+    let clause = if loose(clause) { format!("({clause})") } else { clause.to_owned() };
+    if loose(existing) {
+        (inner, format!("({existing}) {joint} {clause}"))
+    } else {
+        let end = inner.start + source[inner.clone()].trim_end().len();
+        (end..end, format!(" {joint} {clause}"))
+    }
+}
+
+/// `code` as statements before or after `statement`, at its indent.
+pub fn beside(
+    source: &str,
+    statement: &Range<usize>,
+    code: &str,
+    after: bool,
+) -> (Range<usize>, String) {
+    let code = indent_lines(code, line_indent(source, statement.start));
+    if after {
+        (statement.end..statement.end, format!("\n{code}"))
+    } else {
+        let at = line_start(source, statement.start);
+        (at..at, format!("{code}\n"))
+    }
+}
+
+/// `code` in place of `statement`, its later lines at the statement's indent.
+pub fn replacement(source: &str, code: &str, statement: &Range<usize>) -> String {
+    indent_lines(code, line_indent(source, statement.start)).trim_start().to_owned()
+}
+
+/// The span removing `statement`: its lines, when it has them to itself.
+pub fn removal(source: &str, statement: &Range<usize>) -> Range<usize> {
+    let rest = &source[statement.end..];
+    let line_end = rest.find('\n').map_or(source.len(), |e| statement.end + e + 1);
+    let alone =
+        !follows_code(source, statement.start) && source[statement.end..line_end].trim().is_empty();
+    if alone {
+        line_start(source, statement.start)..line_end
+    } else {
+        statement.clone()
+    }
+}

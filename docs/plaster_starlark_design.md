@@ -711,23 +711,24 @@ call rather than its text.
 | Scope | Matches | Disambiguation |
 |---|---|---|
 | `cxx.includes()` | the include preamble | – |
-| `cxx.namespace(name)` | a namespace; `""` is the anonymous namespace | `nth` |
+| `cxx.namespace(name)` | a namespace, `"a::b"` for a nested one; `""` is the anonymous namespace; types, functions and code nest in it | – |
 | `cxx.type(name)` | class, struct or union | nested path `"Outer::Inner"` |
 | `cxx.section("public" \| "protected" \| "private")` | an access section within a type; created if missing | `nth` |
 | `cxx.method(name)` | a member declaration within a type | `signature =`; `expect = n` for all `n` overloads |
 | `cxx.constructor()` / `cxx.destructor()` | within a type, or out-of-line within a file | `signature =` |
-| `cxx.field(name)` | a data member | – |
+| `cxx.field(name)` | a data member of the enclosing type | – |
 | `cxx.function(name)` | a free function, or an out-of-line definition (`Class::Method`) | `signature =` for overloads |
-| `cxx.closure(var)` | a lambda bound to a local variable (`lambda` is reserved) | – |
+| `cxx.closure(var)` | the lambda a variable is initialised with (`lambda` is reserved) | – |
 | `cxx.enum(name)` | a named enum; `cxx.enum(containing = "X")` for anonymous ones | – |
-| `cxx.condition(expr)` | an `if`/`else if` by condition text, whitespace-normalised | `re =`, `after =`, `nth =` |
+| `cxx.condition(expr)` | an `if`/`else if` by condition text, whitespace aside | `nth =` |
 | `cxx.else_of(expr)` | the `else` branch of a condition | – |
-| `cxx.switch(expr = None)` | a switch; with no expression, the only one in scope | `after =`, `nth =` |
-| `cxx.case(label)` | a case within a switch | – |
+| `cxx.switch(expr)` | a switch, by what it switches on | `nth =` |
+| `cxx.case(label)` | a case within a switch, by its label, or `"default"` | – |
 | `cxx.loop(header)` | `for`/`while` by header text | – |
-| `cxx.call(callee)` | call sites within scope | `nth =`, `where_arg =` |
-| `cxx.statement(text)` | a single statement by text | – |
-| `cxx.initialiser(var)` | a braced or `std::to_array` initialiser for a variable | – |
+| `cxx.call(callee)` | a call within scope, by its callee as written (`"obj->Method"`, `"base::Bind"`) | `nth =`, `where_arg =` |
+| `cxx.statement(text)` | a statement, by its text or the start of it, whitespace aside | `nth =` |
+| `cxx.initialiser(var)` | the braced list a variable is initialised with, directly or as a call's argument (`base::MakeFixedFlatMap<...>({...})`) | – |
+| `cxx.construction(type)` | the sites constructing `type`: `std::make_unique<T>` and its kin, and `new T` | `expect =` |
 | `cxx.macro_list(name)` | an X-macro `#define` list (`CHROME_COMMON_ACTION_IDS`) | – |
 | `cxx.feature(name)` | a `BASE_FEATURE` (and known wrapper macros) | – |
 | `cxx.pp_if(cond)` | an `#if`/`#elif` block by condition | – |
@@ -748,13 +749,18 @@ call rather than its text.
 | `add_entries = [...]`, `last = name` | enum: after its last entry, or before the sentinel `last`, re-pointed at the last new entry if it carries a value | `add_enum_entries` (10) |
 | `wrap_body(then = code, result = "r")` | function | `after_function_impl` (57) |
 | `rename_to_impl(suffix = "_ChromiumImpl", wrapper = code)` | function | 7 regexes |
-| `replace_construction(old, new)` | any scope | 48 `make_unique<X>`/`unique_ptr<X>`/`new X` regexes |
-| `replace_callee(new)` | call | regex (`tab_icon.cc` notes the gap) |
+| `replace = new`, `factory = function` | construction: another type, or a function in place of `std::make_unique<T>` | 48 `make_unique<X>`/`unique_ptr<X>`/`new X` regexes |
+| `replace_callee`, `add_argument` | call | regex (`tab_icon.cc` notes the gap) |
+| `insert_before`, `insert_after` | statement, condition, call (its statement); field (as members) | ~170 regexes |
+| `replace`, `remove = True` | statement | ~100 regexes |
+| `add_or`, `add_and`, `prepend` | condition | 36 regexes |
+| `append_element`, `remove_element`, `replace_element` | initialiser | 9 regexes |
 | `wrap_expression(fmt)` | call, statement | 3 regexes (`GetCustomGraphicSize().value_or(\1)`) |
-| `add_case(labels, body, before = None)` / `remove_case(label)` | switch | 41 regexes |
+| `add_case = {labels: body}`, `before = label` | switch: ahead of the case labelled `before`, or of `default`, or before its closing brace | 41 regexes |
+| `add_label`, `prepend` | case | |
 | `set_default(ENABLED \| DISABLED)` | feature | `set_feature_flag_default_state` (158) plus 14 regexes |
 | `adjust = +n` | static_assert, numeric constants | 13 regexes |
-| `set_value = expr` | field, constant | 21 regexes |
+| `set_value = expr` | field: its default member initialiser | 21 regexes |
 | `change_base(old, new)` | type | regex |
 | `add_capture = "&x"` | closure | 2 regexes (`tab_strip_model.cc`) |
 | `move_to(scope)` | function, metadata | 2 regexes (out of an anonymous namespace; metadata to file end) |

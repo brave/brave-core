@@ -80,6 +80,27 @@ pub enum Kind {
     GnVariable,
     /// A name's tokens across the file, whether or not it is defined there.
     Name,
+    /// A C++ namespace, by name; `""` is the anonymous namespace.
+    Namespace,
+    /// A C++ statement, by its text or the start of it.
+    Statement,
+    /// A C++ `if`, by its condition.
+    Condition,
+    /// A C++ call, by its callee, qualified by an argument.
+    Call,
+    /// The sites constructing a C++ type: `std::make_unique<T>(...)` and
+    /// its kin, and `new T(...)`.
+    Construction,
+    /// A C++ `switch`, by what it switches on.
+    Switch,
+    /// A case of a C++ `switch`, by its label.
+    Case,
+    /// The braced list a C++ variable is initialised with.
+    Initialiser,
+    /// A lambda bound to a C++ variable.
+    Closure,
+    /// A data member of a C++ type.
+    Field,
     /// A regex, matched within the enclosing scope or the whole file.
     Regex,
 }
@@ -113,7 +134,17 @@ impl Kind {
             | Kind::Feature
             | Kind::Includes
             | Kind::Enum
-            | Kind::Name => Some("cpp"),
+            | Kind::Name
+            | Kind::Namespace
+            | Kind::Statement
+            | Kind::Condition
+            | Kind::Call
+            | Kind::Construction
+            | Kind::Switch
+            | Kind::Case
+            | Kind::Initialiser
+            | Kind::Closure
+            | Kind::Field => Some("cpp"),
             Kind::GnTarget
             | Kind::GnTemplate
             | Kind::GnCondition
@@ -185,6 +216,16 @@ impl Kind {
             Kind::GnImports => "gn.imports",
             Kind::GnVariable => "gn.variable",
             Kind::Name => "cxx.name",
+            Kind::Namespace => "cxx.namespace",
+            Kind::Statement => "cxx.statement",
+            Kind::Condition => "cxx.condition",
+            Kind::Call => "cxx.call",
+            Kind::Construction => "cxx.construction",
+            Kind::Switch => "cxx.switch",
+            Kind::Case => "cxx.case",
+            Kind::Initialiser => "cxx.initialiser",
+            Kind::Closure => "cxx.closure",
+            Kind::Field => "cxx.field",
             Kind::Regex => "re.match",
         }
     }
@@ -342,10 +383,16 @@ pub enum Action {
     RemoveElements(Vec<String>),
     /// Replaces elements of a list where they are, by their text.
     ReplaceElements(Vec<(String, String)>),
+    /// Adds captures to a lambda's capture list.
+    AddCapture(Vec<String>),
     /// Adds labels to a case, sharing its body.
     AddLabels(Vec<String>),
-    /// Adds cases to a switch, by their labels and bodies.
-    AddCases(Vec<(String, String)>),
+    /// Adds cases to a switch, by their labels and bodies, ahead of the
+    /// case labelled `before`, or of `default`.
+    AddCases {
+        cases: Vec<(String, String)>,
+        before: Option<String>,
+    },
     /// Renames a method to `name`, optionally with another `visibility`,
     /// and puts a method with its signature and `wrapper` as body in its
     /// place.
@@ -354,10 +401,12 @@ pub enum Action {
         wrapper: String,
         visibility: Option<String>,
     },
-    /// Replaces the type constructed at each of `expect` sites.
+    /// Replaces the type constructed at each of `expect` sites, or with
+    /// `factory`, the whole of `std::make_unique<T>` and its kin.
     ReplaceConstruction {
         with: String,
         expect: Expect,
+        factory: bool,
     },
     /// Sets a field an object has to a JSON5 value, as written.
     SetField {
@@ -385,6 +434,9 @@ pub struct Decl {
     /// What tells the scope apart from others of its name, e.g. the call
     /// declaring a GN target.
     pub qualifier: Option<String>,
+    /// Which of the scope's matches within its parent it is, from 1, when
+    /// it has several.
+    pub nth: Option<u32>,
     /// Where the declaring call is, as `file:line:column`.
     pub origin: String,
     /// What the call does and why: the comment directly above it.

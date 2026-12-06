@@ -14,6 +14,10 @@ use regex::Regex;
 use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Matches, Rule};
+use crate::code::{
+    append_to_list, beside, collapse, element_removal, extended_condition, list_elements,
+    parenthesised, removal, replacement, spaced,
+};
 use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
@@ -55,22 +59,6 @@ fn entry_name(entry: &str) -> &str {
 
 fn exact(text: &str) -> String {
     format!("^{}$", regex::escape(text))
-}
-
-/// A regex matching `text` whatever whitespace separates its characters.
-fn spaced(text: &str) -> String {
-    let body: String = text
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .map(|c| format!("{}\\s*", regex::escape(&c.to_string())))
-        .collect();
-    format!("^{}$", body.strip_suffix("\\s*").unwrap_or(&body))
-}
-
-/// A regex matching `(text)`, whitespace aside.
-fn parenthesised(text: &str) -> String {
-    let inner = spaced(text);
-    format!("^\\(\\s*{}\\s*\\)$", &inner[1..inner.len() - 1])
 }
 
 fn statement_kinds() -> Value {
@@ -409,63 +397,6 @@ fn invocation_rule(graph: &Graph, id: NodeId) -> Rule {
     )
 }
 
-/// The elements of the comma-separated list in `region`, each without the
-/// blanks and comments around it.
-fn list_elements(source: &str, region: Range<usize>) -> Vec<Range<usize>> {
-    let bytes = source.as_bytes();
-    let mut elements = Vec::new();
-    let (mut first, mut last) = (None, 0);
-    let mut depth = 0usize;
-    let mut i = region.start;
-    while i < region.end {
-        let c = bytes[i];
-        let rest = &source[i..region.end];
-        if rest.starts_with("//") {
-            i += rest.find('\n').unwrap_or(rest.len());
-            continue;
-        }
-        if rest.starts_with("/*") {
-            i += rest.find("*/").map_or(rest.len(), |e| e + 2);
-            continue;
-        }
-        match c {
-            b'"' | b'\'' => {
-                let mut j = i + 1;
-                while j < region.end && bytes[j] != c {
-                    j += if bytes[j] == b'\\' { 2 } else { 1 };
-                }
-                first.get_or_insert(i);
-                last = (j + 1).min(region.end);
-                i = last;
-                continue;
-            }
-            b'(' | b'[' | b'{' => depth += 1,
-            b')' | b']' | b'}' => depth = depth.saturating_sub(1),
-            b',' if depth == 0 => {
-                if let Some(start) = first.take() {
-                    elements.push(start..last);
-                }
-                i += 1;
-                continue;
-            }
-            _ => {}
-        }
-        if !c.is_ascii_whitespace() {
-            first.get_or_insert(i);
-            last = i + 1;
-        }
-        i += 1;
-    }
-    if let Some(start) = first {
-        elements.push(start..last);
-    }
-    elements
-}
-
-fn collapse(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
 /// An import as written, ordered as Chromium's google-java-format orders
 /// imports: static ones first, then Android's, third parties', Chromium's
 /// and Java's, each by name.
@@ -566,7 +497,15 @@ impl Resolver<'_> {
                 }
             })
             .map(|m| m.range.clone())
-            .collect();
+            .collect::<Vec<_>>();
+        let found = match node.nth {
+            Some(nth) => {
+                let mut found = found;
+                found.sort_by_key(|r| r.start);
+                found.into_iter().nth(nth as usize - 1).into_iter().collect()
+            }
+            None => found,
+        };
         self.resolution.bindings.insert(id, found);
     }
 
@@ -926,14 +865,6 @@ impl Resolver<'_> {
         inner
     }
 
-    /// Whether code precedes `offset` on its line.
-    fn follows_code(&self, offset: usize) -> bool {
-        !self.source[self.line_start(offset)..offset].trim().is_empty()
-    }
-
-    /// Entries after `last`, the last of a comma-separated list: on its line
-    /// if the list is written on one, else each on a line of its own, in the
-    /// list's trailing comma style.
     fn append_to_list(
         &mut self,
         id: NodeId,
@@ -941,23 +872,8 @@ impl Resolver<'_> {
         last: &Range<usize>,
         entries: &[String],
     ) {
-        let rest = &self.source[last.end..];
-        let spaces = rest.len() - rest.trim_start_matches([' ', '\t']).len();
-        let trailing = rest[spaces..].starts_with(',');
-        if self.follows_code(last.start) && !trailing {
-            let text: String = entries.iter().map(|e| format!(", {e}")).collect();
-            self.edit(id, index, last.end..last.end, text);
-            return;
-        }
-        let indent = line_indent(self.source, last.start).to_owned();
-        if trailing {
-            let text: String = entries.iter().map(|e| format!("\n{indent}{e},")).collect();
-            let at = last.end + spaces + 1;
-            self.edit(id, index, at..at, text);
-        } else {
-            let lines: Vec<String> = entries.iter().map(|e| format!("\n{indent}{e}")).collect();
-            self.edit(id, index, last.end..last.end, format!(",{}", lines.join(",")));
-        }
+        let (range, text) = append_to_list(self.source, last, entries);
+        self.edit(id, index, range, text);
     }
 
     fn add_enum_constants(&mut self, id: NodeId, index: usize, entries: &[String]) {
@@ -1122,15 +1038,9 @@ impl Resolver<'_> {
             }
             return;
         };
-        let indent = line_indent(self.source, statement.start).to_owned();
-        let code = indent_lines(code, &indent);
         // Beside the statement, so not within the scope.
-        if after {
-            self.edit_beside(id, index, statement.end..statement.end, format!("\n{code}"));
-        } else {
-            let at = self.line_start(statement.start);
-            self.edit_beside(id, index, at..at, format!("{code}\n"));
-        }
+        let (range, text) = beside(self.source, &statement, code, after);
+        self.edit_beside(id, index, range, text);
     }
 
     fn edit_beside(&mut self, id: NodeId, index: usize, range: Range<usize>, text: String) {
@@ -1144,41 +1054,23 @@ impl Resolver<'_> {
         };
         match code {
             Some(code) => {
-                let indent = line_indent(self.source, statement.start).to_owned();
-                let code = indent_lines(code, &indent);
-                self.edit(id, index, statement, code.trim_start().to_owned());
+                let text = replacement(self.source, code, &statement);
+                self.edit(id, index, statement, text);
             }
-            // Its lines, when it has them to itself.
             None => {
-                let line_start = self.line_start(statement.start);
-                let rest = &self.source[statement.end..];
-                let line_end = rest.find('\n').map_or(self.source.len(), |e| statement.end + e + 1);
-                let alone = !self.follows_code(statement.start)
-                    && self.source[statement.end..line_end].trim().is_empty();
-                let range = if alone { line_start..line_end } else { statement };
+                let range = removal(self.source, &statement);
                 self.edit_beside(id, index, range, String::new());
             }
         }
     }
 
-    /// Extends the condition with `joint clause`, parenthesising either
-    /// side that would otherwise bind differently.
     fn extend_condition(&mut self, id: NodeId, index: usize, joint: &str, clause: &str) {
         let Some(found) = self.single(id).cloned() else {
             return;
         };
-        let condition = &found.captures["CONDITION"];
-        let inner = condition.start + 1..condition.end - 1;
-        let existing = self.source[inner.clone()].trim();
-        let loose =
-            |text: &str, joint: &str| text.contains('?') || (joint == "&&" && text.contains("||"));
-        let clause = if loose(clause, joint) { format!("({clause})") } else { clause.to_owned() };
-        if loose(existing, joint) {
-            self.edit(id, index, inner, format!("({existing}) {joint} {clause}"));
-        } else {
-            let end = inner.start + self.source[inner.clone()].trim_end().len();
-            self.edit(id, index, end..end, format!(" {joint} {clause}"));
-        }
+        let (range, text) =
+            extended_condition(self.source, &found.captures["CONDITION"], joint, clause);
+        self.edit(id, index, range, text);
     }
 
     fn add_argument(&mut self, id: NodeId, index: usize, argument: &str) {
@@ -1266,21 +1158,20 @@ impl Resolver<'_> {
                 self.conflict(id, format!("has no element `{wanted}`"));
                 continue;
             };
-            // With the comma and what lies between it and the previous
-            // element, so neighbours removed together do not overlap; the
-            // first takes the comma after it instead.
-            let range = match (position.checked_sub(1), elements.get(position + 1)) {
-                (Some(previous), _) => elements[previous].end..elements[position].end,
-                (None, Some(next)) => elements[position].start..next.start,
-                (None, None) => elements[position].clone(),
-            };
+            let range = element_removal(&elements, position);
             self.edit(id, index, range, String::new());
         }
     }
 
     /// The cases, ahead of `default` or after the last, written as the
     /// switch's cases are: with `:` and a label per line, or with `->`.
-    fn add_cases(&mut self, id: NodeId, index: usize, cases: &[(String, String)]) {
+    fn add_cases(
+        &mut self,
+        id: NodeId,
+        index: usize,
+        cases: &[(String, String)],
+        before: Option<&str>,
+    ) {
         if self.single(id).is_none() {
             return;
         }
@@ -1323,8 +1214,25 @@ impl Resolver<'_> {
                 format!("{}\n{}", heads.join("\n"), indent_lines(body, &body_indent))
             });
         }
-        let default = groups.iter().find(|g| self.source[g.range.clone()].starts_with("default"));
-        match default {
+        // Ahead of the case labelled `before`, or of `default`.
+        let labelled = |g: &&Match, label: &str| {
+            let text = collapse(&self.source[g.range.clone()]);
+            match label {
+                "default" => text.starts_with("default"),
+                label => text
+                    .strip_prefix("case ")
+                    .and_then(|rest| rest.split([':', '-']).next())
+                    .is_some_and(|labels| labels.split(',').any(|l| l.trim() == label)),
+            }
+        };
+        let ahead = groups.iter().find(|g| labelled(g, before.unwrap_or("default")));
+        if let Some(before) = before
+            && ahead.is_none()
+        {
+            self.conflict(id, format!("has no case `{before}` to add cases before"));
+            return;
+        }
+        match ahead {
             Some(default) => {
                 let at = self.line_start(default.range.start);
                 let text: String = blocks.iter().map(|b| format!("{b}\n")).collect();
@@ -1462,7 +1370,9 @@ impl Resolver<'_> {
                 Action::AppendElements(added) => self.append_elements(id, index, added),
                 Action::RemoveElements(names) => self.remove_elements(id, index, names),
                 Action::ReplaceElements(replaced) => self.replace_elements(id, index, replaced),
-                Action::AddCases(cases) => self.add_cases(id, index, cases),
+                Action::AddCases { cases, before } => {
+                    self.add_cases(id, index, cases, before.as_deref())
+                }
                 Action::AddLabels(labels) => self.add_labels(id, index, labels),
                 Action::RenameToImpl { name, wrapper, visibility } => {
                     self.rename_to_impl(id, index, name, wrapper, visibility.as_deref())

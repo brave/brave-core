@@ -143,14 +143,15 @@ can already be edited with regexes.
 | `declare` | evaluate `.star` files | `decl`, `text` |
 | `graph` | the graph, and every invariant | `decl` |
 | `edit` | apply checked edits; indentation | `graph` |
-| `cxx` | C++ rules, bindings and edits | `graph`, `edit`, `ast_grep` |
+| `cxx` | C++ rules, bindings and edits | `graph`, `edit`, `code`, `ast_grep` |
+| `code` | edits to statements, lists and conditions that read alike across languages | `edit` |
 | `text` | regexes: bindings and edits | `graph` |
 | `gn` | GN rules, bindings and edits | `graph`, `edit`, `ast_grep`, `sequence` |
 | `include` | `#include` placement | `ast_grep`, `sequence` |
 | `py` | Python rules, bindings and edits | `graph`, `ast_grep` |
 | `ts` | TypeScript rules, bindings and edits | `graph`, `ast_grep` |
 | `json5` | JSON5 rules, bindings and edits, with the JavaScript grammar | `graph`, `edit`, `ast_grep` |
-| `java` | Java rules, bindings and edits | `graph`, `edit`, `ast_grep` |
+| `java` | Java rules, bindings and edits | `graph`, `edit`, `code`, `ast_grep` |
 | `blank` | the macro-blanked copy C++ scopes are matched against | – |
 | `sequence` | values placed in turn, recorded against upstream | `graph` |
 | `convert` | YAML plasters to `.star` | – |

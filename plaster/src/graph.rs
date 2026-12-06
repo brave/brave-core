@@ -59,6 +59,8 @@ pub struct Node {
     pub expect: Expect,
     /// What tells the scope apart from others of its name.
     pub qualifier: Option<String>,
+    /// Which of its matches within its parent the scope is, from 1.
+    pub nth: Option<u32>,
 }
 
 fn describe(kind: Kind, name: &str) -> String {
@@ -78,6 +80,24 @@ impl Node {
         self.implied_by.map(|action| format!(" (needed by `{action}`)")).unwrap_or_default()
     }
 }
+
+/// The C++ scopes code is found in, and the top level of the file.
+const CXX_CODE: &[Option<Kind>] = &[
+    None,
+    Some(Kind::Namespace),
+    Some(Kind::Type),
+    Some(Kind::Struct),
+    Some(Kind::Union),
+    Some(Kind::Method),
+    Some(Kind::Function),
+    Some(Kind::Field),
+    Some(Kind::Closure),
+    Some(Kind::Condition),
+    Some(Kind::Case),
+    Some(Kind::Call),
+    Some(Kind::Statement),
+    Some(Kind::Initialiser),
+];
 
 /// The Java scopes code is found in, and the top level of the file.
 const JAVA_CODE: &[Option<Kind>] = &[
@@ -125,14 +145,33 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::JavaStatement),
         Some(Kind::JavaInitialiser),
         Some(Kind::JavaSwitch),
+        Some(Kind::Namespace),
+        Some(Kind::Statement),
+        Some(Kind::Condition),
+        Some(Kind::Call),
+        Some(Kind::Construction),
+        Some(Kind::Switch),
+        Some(Kind::Case),
+        Some(Kind::Initialiser),
+        Some(Kind::Closure),
+        Some(Kind::Field),
     ];
     match kind {
-        Kind::Type
-        | Kind::Struct
-        | Kind::Union
-        | Kind::Name
-        | Kind::Function
-        | Kind::Feature
+        Kind::Type | Kind::Struct | Kind::Union => {
+            &[None, Some(Kind::Namespace), Some(Kind::Type), Some(Kind::Struct), Some(Kind::Union)]
+        }
+        Kind::Function | Kind::Namespace => &[None, Some(Kind::Namespace)],
+        Kind::Name
+        | Kind::Statement
+        | Kind::Condition
+        | Kind::Call
+        | Kind::Construction
+        | Kind::Switch
+        | Kind::Initialiser
+        | Kind::Closure => CXX_CODE,
+        Kind::Case => &[Some(Kind::Switch)],
+        Kind::Field => TYPES,
+        Kind::Feature
         | Kind::Includes
         | Kind::Enum
         | Kind::PyOverride
@@ -238,10 +277,13 @@ impl Graph {
         }
         let mut path = parent.map(|p| self.nodes[p].key.path.clone()).unwrap_or_default();
         // A qualifier tells scopes of one name apart, so it is part of the key.
-        let name = match &decl.qualifier {
+        let mut name = match &decl.qualifier {
             Some(qualifier) => format!("{} ({qualifier})", decl.name),
             None => decl.name.clone(),
         };
+        if let Some(nth) = decl.nth {
+            name = format!("{name} #{nth}");
+        }
         path.push((decl.kind, name));
         let key = Key { file: file.to_owned(), path };
         if let Some(&existing) = self.by_key.get(&key) {
@@ -285,6 +327,7 @@ impl Graph {
                     Expect::Exactly(1)
                 }),
             qualifier: decl.qualifier.clone(),
+            nth: decl.nth,
         });
         match parent {
             Some(p) => self.nodes[p].children.push(id),
@@ -362,6 +405,7 @@ impl Graph {
             implied_by: Some(action),
             expect: Expect::Exactly(1),
             qualifier: None,
+            nth: None,
         });
         self.nodes[parent].children.push(id);
     }
