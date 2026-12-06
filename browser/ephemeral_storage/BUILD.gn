@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//net/features.gni")
+
 source_set("ephemeral_storage") {
   sources = [
     "application_state_observer.cc",
@@ -106,6 +108,15 @@ source_set("browser_tests") {
       "//components/policy/core/common",
       "//content/test:test_support",
     ]
+
+    if (enable_device_bound_sessions) {
+      sources += [ "ephemeral_storage_dbsc_browsertest.cc" ]
+      deps += [
+        "//components/unexportable_keys",
+        "//net:test_support",
+        "//services/network/public/mojom",
+      ]
+    }
   }
 }
 
