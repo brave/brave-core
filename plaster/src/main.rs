@@ -12,7 +12,7 @@ usage:
   plaster patch REWRITE_DIR CHROMIUM_SRC [FILE...]
   plaster explain REWRITE_DIR FILE
   plaster replay YAML_REWRITE_DIR CHROMIUM_SRC [REPORT]
-  plaster convert YAML_REWRITE_DIR OUT_DIR";
+  plaster convert YAML_REWRITE_DIR OUT_DIR [SRC]";
 
 /// Prints the patch for each file, or for every plastered file.
 fn patch(rewrite: &Path, chromium_src: &Path, files: &[&str]) -> Result<()> {
@@ -57,10 +57,11 @@ fn replay(rewrite: &Path, chromium_src: &Path, report: Option<&Path>) -> Result<
     Ok(())
 }
 
-/// Writes the `.star` conversion of every YAML plaster that converts.
-fn convert(rewrite: &Path, out: &Path) -> Result<()> {
+/// Writes the `.star` conversion of every YAML plaster that converts, its
+/// regexes scoped by upstream in `chromium_src` if given.
+fn convert(rewrite: &Path, out: &Path, chromium_src: Option<&Path>) -> Result<()> {
     let mut written = 0;
-    for outcome in plaster::replay::convert_all(rewrite)? {
+    for outcome in plaster::replay::convert_all(rewrite, chromium_src)? {
         let Some(star) = outcome.star else {
             continue;
         };
@@ -79,7 +80,10 @@ fn main() -> Result<()> {
     match args.as_slice() {
         ["patch", rewrite, src, files @ ..] => patch(Path::new(rewrite), Path::new(src), files),
         ["explain", rewrite, file] => explain(Path::new(rewrite), file),
-        ["convert", rewrite, out] => convert(Path::new(rewrite), Path::new(out)),
+        ["convert", rewrite, out] => convert(Path::new(rewrite), Path::new(out), None),
+        ["convert", rewrite, out, src] => {
+            convert(Path::new(rewrite), Path::new(out), Some(Path::new(src)))
+        }
         ["replay", rewrite, src] => replay(Path::new(rewrite), Path::new(src), None),
         ["replay", rewrite, src, report] => {
             replay(Path::new(rewrite), Path::new(src), Some(Path::new(report)))

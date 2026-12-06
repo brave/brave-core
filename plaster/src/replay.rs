@@ -112,7 +112,27 @@ fn replay_one(
 ) -> Result<Outcome> {
     let relative = yaml.strip_prefix(rewrite)?.to_string_lossy().into_owned();
     let file = relative.trim_end_matches(".yaml").to_owned();
-    let converted = convert::convert(&std::fs::read_to_string(yaml)?);
+    let (repository, path) = match repositories.iter().find(|r| file.starts_with(r.as_str())) {
+        Some(r) => (r.as_str(), &file[r.len()..]),
+        None => ("", file.as_str()),
+    };
+    let ast_grep = crate::vendored_ast_grep();
+    // Read first, so the conversion scopes regexes by what upstream holds.
+    let upstream = crate::patch::read_upstream(&chromium_src.join(repository), path);
+    let converted = {
+        let yaml = std::fs::read_to_string(yaml)?;
+        match &upstream {
+            Ok(upstream) => convert::convert_in(
+                &yaml,
+                Some(&convert::Upstream {
+                    file: &file,
+                    source: &upstream.text,
+                    ast_grep: &ast_grep,
+                }),
+            ),
+            Err(_) => convert::convert(&yaml),
+        }
+    };
     let mut outcome = Outcome {
         file: file.clone(),
         rewriters: converted.rewriters,
@@ -132,12 +152,8 @@ fn replay_one(
         let label = format!("{file}.star");
         let decls = crate::declare::evaluate(&label, star)?;
         let graph = Graph::build(vec![(file.clone(), label, decls)])?;
-        let (repository, path) = match repositories.iter().find(|r| file.starts_with(r.as_str())) {
-            Some(r) => (r.as_str(), &file[r.len()..]),
-            None => ("", file.as_str()),
-        };
-        let upstream = crate::patch::read_upstream(&chromium_src.join(repository), path)?;
-        let edited = crate::apply(&crate::vendored_ast_grep(), &graph, &file, &upstream.text)?;
+        let upstream = upstream.map_err(|e| anyhow::anyhow!("{e:#}"))?;
+        let edited = crate::apply(&ast_grep, &graph, &file, &upstream.text)?;
         let produced = crate::patch::diff(path, &upstream, &edited, &crate::gitattributes())?;
         let committed = std::fs::read_to_string(
             chromium_src
@@ -185,16 +201,38 @@ fn replay_one(
     Ok(outcome)
 }
 
-/// Converts every YAML plaster under `rewrite`, without applying them.
-pub fn convert_all(rewrite: &Path) -> Result<Vec<Outcome>> {
+/// Converts every YAML plaster under `rewrite`, without applying them; with
+/// `chromium_src`, each regex is scoped by what upstream holds.
+pub fn convert_all(rewrite: &Path, chromium_src: Option<&Path>) -> Result<Vec<Outcome>> {
     let mut yamls = Vec::new();
     yaml_files(rewrite, &mut yamls)?;
     yamls.sort();
+    let repositories = match chromium_src {
+        Some(src) => repositories(src)?,
+        None => Vec::new(),
+    };
+    let ast_grep = crate::vendored_ast_grep();
     yamls
         .iter()
         .map(|yaml| {
             let relative = yaml.strip_prefix(rewrite)?.to_string_lossy().into_owned();
-            let converted = convert::convert(&std::fs::read_to_string(yaml)?);
+            let file = relative.trim_end_matches(".yaml");
+            let text = std::fs::read_to_string(yaml)?;
+            let upstream = chromium_src.and_then(|src| {
+                let (repository, path) =
+                    match repositories.iter().find(|r| file.starts_with(r.as_str())) {
+                        Some(r) => (r.as_str(), &file[r.len()..]),
+                        None => ("", file),
+                    };
+                crate::patch::read_upstream(&src.join(repository), path).ok()
+            });
+            let converted = match &upstream {
+                Some(upstream) => convert::convert_in(
+                    &text,
+                    Some(&convert::Upstream { file, source: &upstream.text, ast_grep: &ast_grep }),
+                ),
+                None => convert::convert(&text),
+            };
             let (star, detail) = match converted.star {
                 Ok(star) => (Some(star), String::new()),
                 Err(error) => (None, first_line(&error)),

@@ -48,7 +48,17 @@ fn actual_output(dir: &Path, case: &str, plasters: &[PathBuf]) -> Output {
             let name = path.file_name().unwrap().to_string_lossy().into_owned();
             let text = std::fs::read_to_string(path)?;
             if let Some(file) = name.strip_suffix(".yaml") {
-                let star = plaster::convert::convert(&text).star?;
+                // Scoped by the case's upstream, when it has one.
+                let upstream = std::fs::read_to_string(dir.join(file)).ok();
+                let ast_grep = plaster::vendored_ast_grep();
+                let star = match &upstream {
+                    Some(source) => plaster::convert::convert_in(
+                        &text,
+                        Some(&plaster::convert::Upstream { file, source, ast_grep: &ast_grep }),
+                    ),
+                    None => plaster::convert::convert(&text),
+                }
+                .star?;
                 edited.insert(expected_name(&format!("{file}.star")), star.clone());
                 sources.push((file.to_owned(), star));
             } else {

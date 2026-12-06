@@ -13,7 +13,11 @@
 
 use std::collections::{BTreeSet, HashMap};
 
+use std::ops::Range;
+
 use anyhow::{anyhow, bail, Result};
+
+use crate::ast_grep::{AstGrep, Rule};
 use serde_yaml::{Mapping, Value};
 
 /// The rewriter keys a YAML plaster uses, and its `.star` conversion.
@@ -35,6 +39,8 @@ struct Type {
     methods: Vec<(String, String, i64)>,
     protected: Vec<(String, String)>,
     public: Vec<(String, String)>,
+    /// Regexes matching only within it, and their descriptions.
+    regexes: Vec<(String, String)>,
 }
 
 /// What `preempt_function_impl` inserts: code, or an early return.
@@ -64,6 +70,8 @@ struct Function {
     /// Prologues that came after the `after_function_impl`, so outside its
     /// lambda.
     before: Vec<Prologue>,
+    /// Regexes matching only within it, and their descriptions.
+    regexes: Vec<(String, String)>,
 }
 
 /// Values a GN scope adds to its lists: (list, values), in order.
@@ -126,7 +134,41 @@ enum Item {
     Call {
         comment: String,
         call: String,
+        /// For a regex, what it matches, to scope it by.
+        pattern: Option<Pattern>,
     },
+}
+
+/// A regex as the converted call compiles it.
+#[derive(Clone)]
+struct Pattern {
+    source: String,
+    dotall: bool,
+    multiline: bool,
+    fancy: bool,
+}
+
+impl Pattern {
+    /// Where it matches in `text`, or `None` if it does not compile.
+    fn ranges(&self, text: &str) -> Option<Vec<std::ops::Range<usize>>> {
+        let flags = format!(
+            "{}{}",
+            if self.dotall { "s" } else { "" },
+            if self.multiline { "m" } else { "" }
+        );
+        let source = if flags.is_empty() {
+            self.source.clone()
+        } else {
+            format!("(?{flags}){}", self.source)
+        };
+        if self.fancy {
+            let regex = fancy_regex::Regex::new(&source).ok()?;
+            Some(regex.find_iter(text).filter_map(Result::ok).map(|m| m.range()).collect())
+        } else {
+            let regex = regex::Regex::new(&source).ok()?;
+            Some(regex.find_iter(text).map(|m| m.range()).collect())
+        }
+    }
 }
 
 #[derive(Default)]
@@ -163,6 +205,7 @@ impl File {
             prologues: Vec::new(),
             then: None,
             before: Vec::new(),
+            regexes: Vec::new(),
         });
         self.items.push(Item::Function(self.functions.len() - 1));
         self.functions.len() - 1
@@ -361,14 +404,21 @@ fn regex_call(
     flags: &[String],
     replace: &str,
     count: Option<i64>,
-) -> Result<String> {
+) -> Result<(String, Pattern)> {
     let (pattern, fancy) = python_pattern(pattern);
     let mut options = String::new();
     let mut prefix = String::new();
+    let (mut dotall, mut multiline) = (false, false);
     for flag in flags {
         match flag.as_str() {
-            "DOTALL" | "S" => options.push_str(", dotall = True"),
-            "MULTILINE" | "M" => options.push_str(", multiline = True"),
+            "DOTALL" | "S" => {
+                options.push_str(", dotall = True");
+                dotall = true;
+            }
+            "MULTILINE" | "M" => {
+                options.push_str(", multiline = True");
+                multiline = true;
+            }
             "IGNORECASE" | "I" => prefix.push_str("(?i)"),
             other => bail!("unsupported regex flag {other}"),
         }
@@ -376,12 +426,14 @@ fn regex_call(
     if fancy {
         options.push_str(", fancy = True");
     }
-    Ok(format!(
+    let source = format!("{prefix}{pattern}");
+    let call = format!(
         "re.match(re.pattern({}{options}), replace = {}{})",
-        quote_pattern(&format!("{prefix}{pattern}")),
+        quote_pattern(&source),
         quote(&python_replacement(replace)?),
         expect_call(count)
-    ))
+    );
+    Ok((call, Pattern { source, dotall, multiline, fancy }))
 }
 
 /// The GN target `name`, declared by `kind`, in `template`.
@@ -572,6 +624,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             // After the last line, which a missing final line break ends.
             file.items.push(Item::Call {
                 comment: description,
+                pattern: None,
                 call: format!(
                     "re.match(re.pattern(r\"\\n?\\z\"), replace = {})",
                     quote(&format!("\n{code}\n"))
@@ -602,8 +655,8 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 (None, Some(Value::String(pattern))) => pattern.clone(),
                 _ => bail!("regex needs one of `pattern` and `re_pattern`"),
             };
-            let call = regex_call(&pattern, &flags, &replace, count)?;
-            file.items.push(Item::Call { comment: description, call });
+            let (call, pattern) = regex_call(&pattern, &flags, &replace, count)?;
+            file.items.push(Item::Call { comment: description, call, pattern: Some(pattern) });
         }
         "add_after_line" | "add_before_line" => {
             let line = regex::escape(&string(body, "line")?);
@@ -621,6 +674,12 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                     quote(&replace),
                     expect_call(count)
                 ),
+                pattern: Some(Pattern {
+                    source: pattern,
+                    dotall: false,
+                    multiline: true,
+                    fancy: false,
+                }),
             });
         }
         "add_include" => {
@@ -681,7 +740,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 Some(path) => format!("py.inline_chromium_src_override(file = {})", quote(path)),
                 None => "py.inline_chromium_src_override()".to_owned(),
             };
-            file.items.push(Item::Call { comment: description, call });
+            file.items.push(Item::Call { comment: description, call, pattern: None });
         }
         "add_literal_to_list" => {
             single("add_literal_to_list")?;
@@ -840,6 +899,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             single("set_blink_runtime_enabled_feature_state")?;
             file.items.push(Item::Call {
                 comment: description,
+                pattern: None,
                 call: format!(
                     "json5.entry({}, set_runtime_feature_state = {})",
                     quote(&string(body, "feature_name")?),
@@ -851,6 +911,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             single("drop_custom_element_registration")?;
             file.items.push(Item::Call {
                 comment: description,
+                pattern: None,
                 call: format!(
                     "ts.call(\"customElements.define\", where_arg = {}, remove = True)",
                     quote(&string(body, "class_name")?)
@@ -870,6 +931,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
             };
             file.items.push(Item::Call {
                 comment: description,
+                pattern: None,
                 call: format!(
                     "cxx.feature({}, set_default = {}{expect})",
                     quote(&string(body, "feature_name")?),
@@ -936,7 +998,7 @@ fn render(file: &File) -> Result<String> {
             out.push('\n');
         }
         match item {
-            Item::Call { comment: c, call } => {
+            Item::Call { comment: c, call, .. } => {
                 out.push_str(&comment(c, ""));
                 out.push_str(call);
                 out.push('\n');
@@ -1059,11 +1121,23 @@ fn render(file: &File) -> Result<String> {
                         actions.push(format!("return_type = {}", quote(ty)));
                     }
                 }
-                out.push_str(&format!(
-                    "cxx.function({}, {})\n",
-                    quote(&function.name),
-                    actions.join(", ")
-                ));
+                if function.regexes.is_empty() {
+                    out.push_str(&format!(
+                        "cxx.function({}, {})\n",
+                        quote(&function.name),
+                        actions.join(", ")
+                    ));
+                } else {
+                    out.push_str(&format!("cxx.function({},\n", quote(&function.name)));
+                    for (c, call) in &function.regexes {
+                        out.push_str(&comment(c, "    "));
+                        out.push_str(&format!("    {call},\n"));
+                    }
+                    for action in &actions {
+                        out.push_str(&format!("    {action},\n"));
+                    }
+                    out.push_str(")\n");
+                }
             }
             Item::Type(index) => {
                 let ty = &file.types[*index];
@@ -1075,6 +1149,7 @@ fn render(file: &File) -> Result<String> {
                     && ty.protected.is_empty()
                     && ty.public.is_empty()
                     && ty.friends.is_empty()
+                    && ty.regexes.is_empty()
                     && !ty.drop_final
                     && let Some(rename) = &ty.rename
                 {
@@ -1126,6 +1201,10 @@ fn render(file: &File) -> Result<String> {
                     };
                     out.push_str(&format!("    cxx.section(\"public\", append = {append}),\n"));
                 }
+                for (c, call) in &ty.regexes {
+                    out.push_str(&comment(c, "    "));
+                    out.push_str(&format!("    {call},\n"));
+                }
                 if let Some(rename) = &ty.rename {
                     out.push_str(&format!("    rename = {},\n", quote(rename)));
                 }
@@ -1142,8 +1221,140 @@ fn render(file: &File) -> Result<String> {
     Ok(out)
 }
 
+/// The upstream file a plaster converts for, to scope its regexes by.
+pub struct Upstream<'a> {
+    pub file: &'a str,
+    pub source: &'a str,
+    pub ast_grep: &'a AstGrep,
+}
+
+/// A definition a regex may be scoped to: the names its scope matches it
+/// by, the one it is declared as, and its span.
+struct Definition {
+    names: Vec<String>,
+    name: String,
+    range: Range<usize>,
+}
+
+/// The functions and types in a C++ source a regex may be scoped to.
+fn definitions(upstream: &Upstream) -> Result<(Vec<Definition>, Vec<Definition>)> {
+    let rules = [
+        Rule::new("functions", serde_json::json!({"kind": "function_definition"})),
+        // As `cxx.function` matches a definition: by any of its declarators.
+        Rule::new(
+            "declarators",
+            serde_json::json!({
+                "kind": "function_declarator",
+                "inside": {"kind": "function_definition", "stopBy": "end"},
+                "all": [{"has": {"field": "declarator", "pattern": "$NAME"}}],
+            }),
+        ),
+        Rule::new(
+            "types",
+            serde_json::json!({
+                "any": [{"kind": "class_specifier"}, {"kind": "struct_specifier"}],
+                "all": [
+                    {"has": {"field": "name", "pattern": "$NAME"}},
+                    {"has": {"field": "body", "kind": "field_declaration_list"}},
+                ],
+            }),
+        ),
+    ];
+    let found =
+        upstream.ast_grep.scan("cpp", &rules, &crate::blank::for_parsing(upstream.source))?;
+    let text = |r: &Range<usize>| upstream.source[r.clone()].to_owned();
+    let declarators: Vec<(String, Range<usize>)> =
+        found["declarators"].iter().map(|m| (text(&m.captures["NAME"]), m.range.clone())).collect();
+    let functions = found["functions"]
+        .iter()
+        .filter_map(|m| {
+            let mut inner: Vec<&(String, Range<usize>)> = declarators
+                .iter()
+                .filter(|(_, r)| m.range.start <= r.start && r.end <= m.range.end)
+                .collect();
+            inner.sort_by_key(|(_, r)| r.start);
+            // The first is the definition's own; those after it are in its
+            // parameters or body.
+            let name = inner.first()?.0.clone();
+            Some(Definition {
+                names: inner.iter().map(|(n, _)| n.clone()).collect(),
+                name,
+                range: m.range.clone(),
+            })
+        })
+        .collect();
+    let types = found["types"]
+        .iter()
+        .map(|m| {
+            let name = text(&m.captures["NAME"]);
+            Definition { names: vec![name.clone()], name, range: m.range.clone() }
+        })
+        .collect();
+    Ok((functions, types))
+}
+
+/// The innermost of `definitions` holding every one of `ranges`, if its
+/// scope would bind it alone and `pattern` matches it there as it does in
+/// the whole file.
+fn holding(
+    source: &str,
+    definitions: &[Definition],
+    pattern: &Pattern,
+    ranges: &[Range<usize>],
+) -> Option<String> {
+    let held = definitions
+        .iter()
+        .filter(|d| ranges.iter().all(|r| d.range.start <= r.start && r.end <= d.range.end))
+        .min_by_key(|d| d.range.end - d.range.start)?;
+    let binds = definitions.iter().filter(|d| d.names.contains(&held.name)).count() == 1;
+    let start = held.range.start;
+    let within: Vec<Range<usize>> = pattern
+        .ranges(&source[held.range.clone()])
+        .unwrap_or_default()
+        .into_iter()
+        .map(|r| start + r.start..start + r.end)
+        .collect();
+    (binds && within == ranges).then(|| held.name.clone())
+}
+
+/// Moves each regex matching only within one function, or else one type,
+/// into its scope, where `cxx.function` or `cxx.type` binds it once.
+fn scope_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
+    if crate::decl::language_of(upstream.file) != Some("cpp") {
+        return Ok(());
+    }
+    let (functions, types) = definitions(upstream)?;
+    let items = std::mem::take(&mut file.items);
+    for item in items {
+        let Item::Call { comment, call, pattern: Some(pattern) } = &item else {
+            file.items.push(item);
+            continue;
+        };
+        let ranges = pattern.ranges(upstream.source).unwrap_or_default();
+        if ranges.is_empty() {
+            file.items.push(item);
+            continue;
+        }
+        if let Some(name) = holding(upstream.source, &functions, pattern, &ranges) {
+            let index = file.function(&name);
+            file.functions[index].regexes.push((comment.clone(), call.clone()));
+        } else if let Some(name) = holding(upstream.source, &types, pattern, &ranges) {
+            file.type_mut(&name).regexes.push((comment.clone(), call.clone()));
+        } else {
+            file.items.push(item);
+        }
+    }
+    Ok(())
+}
+
 /// Converts the YAML plaster `yaml`.
 pub fn convert(yaml: &str) -> Converted {
+    convert_in(yaml, None)
+}
+
+/// Converts the YAML plaster `yaml`, with each regex scoped to the
+/// definition in `upstream` it matches only within.
+pub fn convert_in(yaml: &str, upstream: Option<&Upstream>) -> Converted {
     let mut rewriters = BTreeSet::new();
     let star = (|| -> Result<String> {
         let document: Value = serde_yaml::from_str(yaml)?;
@@ -1179,6 +1390,9 @@ pub fn convert(yaml: &str) -> Converted {
         }
         if let Some(error) = failure {
             return Err(error);
+        }
+        if let Some(upstream) = upstream {
+            scope_regexes(&mut file, upstream)?;
         }
         render(&file)
     })();

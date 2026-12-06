@@ -1,0 +1,17 @@
+substitutions:
+  - description: In one function, so scoped to it.
+    regex:
+      pattern: Paint(kRed);
+      replace: Paint(kBrave);
+  - description: In a class, so scoped to it.
+    regex:
+      pattern: int value_ = 1;
+      replace: int value_ = 2;
+  - description: In an overload, whose name binds twice, so left unscoped.
+    regex:
+      re_pattern: 'Refresh\(a\);(?=\n\}\n\nvoid Update\(double)'
+      replace: RefreshBrave(a);
+  - description: Looking past the function's end, so left unscoped.
+    regex:
+      re_pattern: 'Finish\(\);(?=\n\}\n)'
+      replace: FinishBrave();
