@@ -7,7 +7,7 @@
 //! where a new assignment goes in a target, and the text of a list.
 
 use std::cmp::Ordering;
-use std::ops::Range;
+use crate::span::Span;
 
 /// How `gn format` orders a list's items, by the list's name.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -96,7 +96,7 @@ pub fn attribute_order(name: &str) -> Option<u32> {
 }
 
 /// The `[ ... ]` of the first list literal in `text`, by offset.
-pub fn first_list(text: &str) -> Option<Range<usize>> {
+pub fn first_list(text: &str) -> Option<Span> {
     let mut in_string = false;
     let mut depth = 0;
     let mut start = None;
@@ -120,7 +120,7 @@ pub fn first_list(text: &str) -> Option<Range<usize>> {
             b']' if !in_string => {
                 depth -= 1;
                 if depth == 0 {
-                    return start.map(|s| s..i + 1);
+                    return start.map(|s| Span::new(s, i + 1));
                 }
             }
             _ => {}

@@ -18,6 +18,7 @@ use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::span::Span;
 
 const LANGUAGE: Language = Language::Json5;
 
@@ -86,7 +87,7 @@ fn elements(source: &str, list_start: usize, elements: &[String]) -> String {
 }
 
 /// After the list's `[` and the comment lines directly following it.
-fn list_head(source: &str, list: &std::ops::Range<usize>) -> usize {
+fn list_head(source: &str, list: &Span) -> usize {
     let mut at = list.start + 1;
     while let Some(line_end) = source[at + 1..list.end].find('\n').map(|i| at + 1 + i)
         && source[at..].starts_with('\n')
@@ -98,7 +99,7 @@ fn list_head(source: &str, list: &std::ops::Range<usize>) -> usize {
 }
 
 /// At the end of the line before the list's `]`.
-fn list_tail(source: &str, list: &std::ops::Range<usize>) -> usize {
+fn list_tail(source: &str, list: &Span) -> usize {
     source[list.start..list.end - 1].rfind('\n').map_or(list.end - 1, |i| list.start + i)
 }
 
@@ -139,43 +140,43 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
     for id in nodes {
         let node = &graph.nodes[id];
-        let ranges: Vec<_> = found[&format!("node_{id}")].iter().map(|m| m.range.clone()).collect();
+        let ranges: Vec<_> = found[&format!("node_{id}")].iter().map(|m| m.range).collect();
         resolution.bindings.insert(id, ranges.clone());
         let [bound] = ranges.as_slice() else {
             continue;
         };
         for (index, action) in node.actions.iter().enumerate() {
-            let edit = |range: std::ops::Range<usize>, text: String| Edit {
+            let edit = |range: Span, text: String| Edit {
                 range,
                 text,
                 within: Some(id),
                 creates: None,
                 made_by: vec![(id, index)],
             };
-            let text = &source[bound.clone()];
+            let text = &source[*bound];
             match action {
                 Action::PrependElements(added) => {
                     let at = list_head(source, bound);
                     resolution
                         .edits
-                        .push(edit(at..at, format!("\n{}", elements(source, bound.start, added))));
+                        .push(edit(Span::empty(at), format!("\n{}", elements(source, bound.start, added))));
                 }
                 Action::AppendElements(added) => {
                     let at = list_tail(source, bound);
                     resolution
                         .edits
-                        .push(edit(at..at, format!("\n{}", elements(source, bound.start, added))));
+                        .push(edit(Span::empty(at), format!("\n{}", elements(source, bound.start, added))));
                 }
                 Action::SetField { name, value } => {
                     let pairs = &found[&field_id(id, index)];
                     let Some(pair) = pairs
                         .iter()
-                        .find(|m| bound.start <= m.range.start && m.range.end <= bound.end)
+                        .find(|m| bound.contains(m.range))
                     else {
                         resolution.conflicts.push((id, Conflict::EntryLacks(name.clone())));
                         continue;
                     };
-                    resolution.edits.push(edit(pair.captures["VALUE"].clone(), value.clone()));
+                    resolution.edits.push(edit(pair.captures["VALUE"], value.clone()));
                 }
                 // The mark goes ahead of the field, so the override shows
                 // even where upstream's value already agrees.
@@ -188,7 +189,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             field.as_str()
                         );
                         resolution.edits.push(edit(
-                            bound.start + field.start()..bound.start + end.start(),
+                            Span::new(bound.start + field.start(), bound.start + end.start()),
                             replacement,
                         ));
                     } else if let Some(found) = NAME.captures(text)? {
@@ -197,7 +198,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         let insertion = format!(
                             "\n{indent}brave_base_feature_overridden: true,\n{indent}base_feature_status: \"{value}\","
                         );
-                        resolution.edits.push(edit(at..at, insertion));
+                        resolution.edits.push(edit(Span::empty(at), insertion));
                     } else {
                         resolution
                             .conflicts

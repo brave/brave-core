@@ -20,6 +20,7 @@ use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::span::Span;
 use crate::preprocessor;
 
 /// Leading `[[attributes]]`, which `virtual` goes after.
@@ -675,26 +676,26 @@ impl Resolver<'_> {
             .filter(|m| {
                 signature.as_ref().is_none_or(|wanted| {
                     m.captures.get("PARAMS").is_some_and(|params| {
-                        parameter_types(&self.source[params.clone()]) == *wanted
+                        parameter_types(&self.source[*params]) == *wanted
                     })
                 })
             })
-            .map(|m| m.range.clone())
+            .map(|m| m.range)
             .collect();
         self.bind_ranges(id, found);
     }
 
     /// Binds `id` to those of `ranges` within its parent's.
-    fn bind_ranges(&mut self, id: NodeId, ranges: Vec<std::ops::Range<usize>>) {
+    fn bind_ranges(&mut self, id: NodeId, ranges: Vec<Span>) {
         let node = &self.graph.nodes[id];
-        let whole_file = 0..self.source.len();
+        let whole_file = Span::up_to(self.source.len());
         let parents = match node.parent {
             Some(p) => self.resolution.bindings.get(&p).map_or(&[][..], Vec::as_slice),
             None => std::slice::from_ref(&whole_file),
         };
         let mut found: Vec<_> = ranges
             .into_iter()
-            .filter(|r| parents.iter().any(|p| p.start <= r.start && r.end <= p.end))
+            .filter(|r| parents.iter().any(|p| p.contains(*r)))
             .collect();
         // A class may reopen a section; the first one is the section.
         if node.kind == Kind::Section {
@@ -709,7 +710,7 @@ impl Resolver<'_> {
 
     fn edit(
         &mut self,
-        range: std::ops::Range<usize>,
+        range: Span,
         text: String,
         within: Option<NodeId>,
     ) {
@@ -741,7 +742,7 @@ impl Resolver<'_> {
                     let tokens: Vec<_> = self
                         .matches_of(&tokens_id(graph, id))
                         .iter()
-                        .map(|m| m.range.clone())
+                        .map(|m| m.range)
                         .collect();
                     for range in tokens {
                         self.edit(range, rename.clone(), None);
@@ -763,7 +764,7 @@ impl Resolver<'_> {
                     };
                     let member = format!("{} ", line_indent(self.source, at));
                     let text = format!("\n{}", indent_lines(&line, &member));
-                    self.edit(at..at, text, Some(id));
+                    self.edit(Span::empty(at), text, Some(id));
                 }
                 (kind, Action::ChangeBase(bases)) if kind.is_type() => {
                     let Some(found) = self.single(id).cloned() else {
@@ -779,13 +780,13 @@ impl Resolver<'_> {
                             regex::escape(old)
                         ))
                         .expect("escaped");
-                        let text = &self.source[clause.clone()];
+                        let text = &self.source[clause];
                         match pattern.find(text) {
                             Some(m) => {
                                 let offset = m.as_str().find(old.as_str()).expect("matched it");
                                 let start = clause.start + m.start() + offset;
                                 self.edit(
-                                    start..start + old.len(),
+                                    Span::new(start, start + old.len()),
                                     new.clone(),
                                     Some(id),
                                 );
@@ -810,36 +811,37 @@ impl Resolver<'_> {
                     let range = match node.kind {
                         Kind::Method => {
                             let before = self.source[..qualifier.start].trim_end().len();
-                            before..qualifier.end
+                            Span::new(before, qualifier.end)
                         }
                         _ => {
                             let rest = &self.source[qualifier.end..];
-                            qualifier.start..qualifier.end + rest.len() - rest.trim_start().len()
+                            let blanks = rest.len() - rest.trim_start().len();
+                            Span::new(qualifier.start, qualifier.end + blanks)
                         }
                     };
                     self.edit(range, String::new(), Some(id));
                 }
                 (Kind::Call, Action::Wrap(format)) => {
-                    let Some(call) = self.single(id).map(|m| m.range.clone()) else {
+                    let Some(call) = self.single(id).map(|m| m.range) else {
                         continue;
                     };
-                    let text = format.replacen("{}", &self.source[call.clone()], 1);
+                    let text = format.replacen("{}", &self.source[call], 1);
                     self.edit(call, text, Some(id));
                 }
                 (Kind::Case, Action::Remove) => {
-                    let Some(case) = self.single(id).map(|m| m.range.clone()) else {
+                    let Some(case) = self.single(id).map(|m| m.range) else {
                         continue;
                     };
-                    let range = removal(self.source, &case);
+                    let range = removal(self.source, case);
                     self.edit(range, String::new(), None);
                 }
                 (Kind::Function, Action::RenameToImpl { name, wrapper, .. }) => {
                     let Some(found) = self.single(id).cloned() else {
                         continue;
                     };
-                    let body = found.captures["BODY"].clone();
-                    let function = found.captures["FUNCTION"].clone();
-                    let declarator = &self.source[function.clone()];
+                    let body = found.captures["BODY"];
+                    let function = found.captures["FUNCTION"];
+                    let declarator = &self.source[function];
                     let last = function.start + declarator.rfind("::").map_or(0, |i| i + 2);
                     let mut head = self.source[found.range.start..body.start].to_owned();
                     head.replace_range(
@@ -854,7 +856,7 @@ impl Resolver<'_> {
                         "\n{}\n{outer}}}\n\n{outer}{head}{{",
                         indent_lines(wrapper, &indent)
                     );
-                    self.edit(at..at, text, Some(id));
+                    self.edit(Span::empty(at), text, Some(id));
                 }
                 (Kind::Method | Kind::Destructor, Action::MakeVirtual { .. }) => {
                     // At the start of each overload's declaration, after any
@@ -863,7 +865,7 @@ impl Resolver<'_> {
                     for range in ranges {
                         let at = range.start
                             + ATTRIBUTES.find(&self.source[range.start..]).map_or(0, |m| m.end());
-                        self.edit(at..at, "virtual ".to_owned(), Some(id));
+                        self.edit(Span::empty(at), "virtual ".to_owned(), Some(id));
                     }
                 }
                 (Kind::Name, Action::Rename(rename)) => {
@@ -877,7 +879,7 @@ impl Resolver<'_> {
                     let ranges = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
                     for range in ranges {
                         let captures = feature_pattern(&node.name)
-                            .captures(&self.source[range.clone()])
+                            .captures(&self.source[range])
                             .expect("the binding is a match");
                         let group = |i| captures.get(i).map_or("", |m| m.as_str());
                         // The arguments before the default, and their layout,
@@ -894,14 +896,14 @@ impl Resolver<'_> {
                     }
                 }
                 (kind, Action::DropFinal) if kind.is_type() => {
-                    let Some(type_range) = self.single(id).map(|m| m.range.clone()) else {
+                    let Some(type_range) = self.single(id).map(|m| m.range) else {
                         continue;
                     };
                     let found = self
                         .matches_of(&final_id(graph, id))
                         .iter()
-                        .map(|m| m.range.clone())
-                        .find(|r| type_range.start <= r.start && r.end <= type_range.end);
+                        .map(|m| m.range)
+                        .find(|r| type_range.contains(*r));
                     let Some(specifier) = found else {
                         self.resolution.conflicts.push((id, Conflict::NotFinal));
                         continue;
@@ -912,7 +914,7 @@ impl Resolver<'_> {
                     } else {
                         specifier.start
                     };
-                    self.edit(start..specifier.end, String::new(), Some(id));
+                    self.edit(Span::new(start, specifier.end), String::new(), Some(id));
                 }
                 (Kind::Includes, Action::AddIncludes(headers)) => {
                     let added = crate::include::add(
@@ -930,7 +932,7 @@ impl Resolver<'_> {
                     }
                     for insertion in added.insertions.into_insertions() {
                         let at = insertion.at;
-                        self.edit(at..at, insertion.text, None);
+                        self.edit(Span::empty(at), insertion.text, None);
                     }
                 }
                 (Kind::Function, Action::Then { code, result_var, return_type }) => {
@@ -956,7 +958,7 @@ impl Resolver<'_> {
                             found
                                 .captures
                                 .get("TRAILING_RETURN_TYPE")
-                                .map(|r| collapse(&self.source[r.clone()]))
+                                .map(|r| collapse(&self.source[*r]))
                         })
                         .or_else(|| span("LEADING_QUALIFIER"))
                         .or_else(|| span("RETURN_TYPE"))
@@ -971,13 +973,13 @@ impl Resolver<'_> {
                     // the code, on the line of its `}`.
                     let head = body.start + 1;
                     self.edit(
-                        head..head,
+                        Span::empty(head),
                         format!("\n{indent}{declaration}[&]() -> {return_type} {{"),
                         Some(id),
                     );
                     let tail = self.line_start(body.end - 1);
                     let text = format!("{indent}}}();\n{}\n", indent_lines(code, &indent));
-                    self.edit(tail..tail, text, Some(id));
+                    self.edit(Span::empty(tail), text, Some(id));
                 }
                 (Kind::Function, Action::Before(code)) => {
                     let Some(found) = self.single(id).cloned() else {
@@ -990,14 +992,14 @@ impl Resolver<'_> {
                     let indent = format!("{}  ", line_indent(self.source, found.range.start));
                     let at = body.start + 1;
                     self.edit(
-                        at..at,
+                        Span::empty(at),
                         format!("\n{}", indent_lines(code, &indent)),
                         Some(id),
                     );
                 }
                 (Kind::Includes, Action::AfterIncludes(code)) => {
                     match crate::include::after(self.ast_grep, Language::Cxx, self.source, code)? {
-                        Some((at, text)) => self.edit(at..at, text, None),
+                        Some((at, text)) => self.edit(Span::empty(at), text, None),
                         None => {
                             self.resolution.conflicts.push((id, Conflict::NoDirectiveToInsertAfter))
                         }
@@ -1030,25 +1032,25 @@ impl Resolver<'_> {
                         None => format!("{}  ", line_indent(self.source, found.range.start)),
                     };
                     let text = format!("\n{}", indent_lines(code, &indent));
-                    self.edit(at..at, text, Some(id));
+                    self.edit(Span::empty(at), text, Some(id));
                 }
                 // Resolved by `text`, once the scopes are bound.
                 (Kind::Regex, Action::Regex { .. }) => {}
                 (_, Action::InsertBefore(code)) => self.insert_around(id, code, false),
                 (_, Action::InsertAfter(code)) => self.insert_around(id, code, true),
                 (Kind::Statement, Action::ReplaceStatement(code)) => {
-                    let Some(statement) = self.single(id).map(|m| m.range.clone()) else {
+                    let Some(statement) = self.single(id).map(|m| m.range) else {
                         continue;
                     };
-                    let text = replacement(self.source, code, &statement);
+                    let text = replacement(self.source, code, statement);
                     self.edit(statement, text, Some(id));
                 }
                 (Kind::Statement, Action::Remove) => {
-                    let Some(statement) = self.single(id).map(|m| m.range.clone()) else {
+                    let Some(statement) = self.single(id).map(|m| m.range) else {
                         continue;
                     };
                     // Its lines, beside the statement, so not within it.
-                    let range = removal(self.source, &statement);
+                    let range = removal(self.source, statement);
                     self.edit(range, String::new(), None);
                 }
                 (Kind::Condition, Action::AddOr(clause)) => self.extend_condition(id, "||", clause),
@@ -1070,25 +1072,25 @@ impl Resolver<'_> {
                     });
                     let at = body.start + 1;
                     self.edit(
-                        at..at,
+                        Span::empty(at),
                         format!("\n{}", indent_lines(code, &indent)),
                         Some(id),
                     );
                 }
                 (Kind::Call, Action::AddArgument(argument)) => {
-                    let Some(args) = self.single(id).map(|m| m.captures["ARGS"].clone()) else {
+                    let Some(args) = self.single(id).map(|m| m.captures["ARGS"]) else {
                         continue;
                     };
                     let close = args.end - 1;
                     let (range, text) = if self.source[args.start + 1..close].trim().is_empty() {
-                        (args.start + 1..close, argument.clone())
+                        (Span::new(args.start + 1, close), argument.clone())
                     } else {
-                        (close..close, format!(", {argument}"))
+                        (Span::empty(close), format!(", {argument}"))
                     };
                     self.edit(range, text, Some(id));
                 }
                 (Kind::Call, Action::ReplaceCallee(callee)) => {
-                    let Some(function) = self.single(id).map(|m| m.captures["FUNCTION"].clone())
+                    let Some(function) = self.single(id).map(|m| m.captures["FUNCTION"])
                     else {
                         continue;
                     };
@@ -1122,7 +1124,7 @@ impl Resolver<'_> {
                             .to_owned();
                     let text: String =
                         labels.iter().map(|l| format!("\n{indent}case {l}:")).collect();
-                    self.edit(at..at, text, Some(id));
+                    self.edit(Span::empty(at), text, Some(id));
                 }
                 (Kind::Case, Action::Prepend(code)) => {
                     let Some(at) = self.after_case_colon(id) else {
@@ -1140,7 +1142,7 @@ impl Resolver<'_> {
                         next[..next.len() - trimmed.len()].to_owned()
                     };
                     self.edit(
-                        at..at,
+                        Span::empty(at),
                         format!("\n{}", indent_lines(code, &indent)),
                         Some(id),
                     );
@@ -1155,15 +1157,15 @@ impl Resolver<'_> {
                     self.replace_elements(id, replaced)
                 }
                 (Kind::Closure, Action::AddCapture(captures)) => {
-                    let Some(list) = self.single(id).map(|m| m.captures["CAPTURES"].clone()) else {
+                    let Some(list) = self.single(id).map(|m| m.captures["CAPTURES"]) else {
                         continue;
                     };
                     let close = list.end - 1;
                     let joined = captures.join(", ");
                     let (range, text) = if self.source[list.start + 1..close].trim().is_empty() {
-                        (list.start + 1..close, joined)
+                        (Span::new(list.start + 1, close), joined)
                     } else {
-                        (close..close, format!(", {joined}"))
+                        (Span::empty(close), format!(", {joined}"))
                     };
                     self.edit(range, text, Some(id));
                 }
@@ -1173,11 +1175,11 @@ impl Resolver<'_> {
                     };
                     match found.captures.get("DEFAULT") {
                         Some(default) => {
-                            self.edit(default.clone(), value.clone(), Some(id))
+                            self.edit(*default, value.clone(), Some(id))
                         }
                         None => {
                             let end = found.captures["DECLARATOR"].end;
-                            self.edit(end..end, format!(" = {value}"), Some(id));
+                            self.edit(Span::empty(end), format!(" = {value}"), Some(id));
                         }
                     }
                 }
@@ -1204,13 +1206,13 @@ impl Resolver<'_> {
                 }
                 (Kind::PpIf, Action::AddOr(clause) | Action::AddAnd(clause)) => {
                     let Some(range) =
-                        self.single(id).map(|m| m.range.clone()).or_else(|| self.only(id))
+                        self.single(id).map(|m| m.range).or_else(|| self.only(id))
                     else {
                         continue;
                     };
                     let joint = if matches!(action, Action::AddOr(_)) { "||" } else { "&&" };
                     let condition = self.directive_argument(range.start);
-                    let (range, text) = extended_expression(self.source, &condition, joint, clause);
+                    let (range, text) = extended_expression(self.source, condition, joint, clause);
                     self.edit(range, text, Some(id));
                 }
                 (
@@ -1235,13 +1237,13 @@ impl Resolver<'_> {
                         let at = first.start;
                         let text: String =
                             entries.iter().map(|e| format!("{indent}{e} \\\n")).collect();
-                        self.edit(at..at, text, Some(id));
+                        self.edit(Span::empty(at), text, Some(id));
                     } else {
                         let last = list.entries.last().expect("not empty").end;
                         let lines: Vec<String> =
                             entries.iter().map(|e| format!("{indent}{e}")).collect();
                         self.edit(
-                            last..last,
+                            Span::empty(last),
                             format!(" \\\n{}", lines.join(" \\\n")),
                             Some(id),
                         );
@@ -1252,10 +1254,10 @@ impl Resolver<'_> {
                         continue;
                     };
                     let end = range.start
-                        + self.source[range.clone()].rfind("END_METADATA").expect("found by it");
+                        + self.source[range].rfind("END_METADATA").expect("found by it");
                     let at = self.line_start(end);
                     let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
-                    self.edit(at..at, text, Some(id));
+                    self.edit(Span::empty(at), text, Some(id));
                 }
                 (Kind::Metadata, Action::MoveToEnd) => {
                     let Some(range) = self.only(id) else {
@@ -1268,11 +1270,11 @@ impl Resolver<'_> {
                     } else {
                         range.end
                     };
-                    self.edit(range.start..end, String::new(), None);
+                    self.edit(Span::new(range.start, end), String::new(), None);
                     let at = self.source.len();
                     let lead = if self.source.ends_with('\n') { "\n" } else { "\n\n" };
-                    let block = self.source[range.clone()].to_owned();
-                    self.edit(at..at, format!("{lead}{block}\n"), None);
+                    let block = self.source[range].to_owned();
+                    self.edit(Span::empty(at), format!("{lead}{block}\n"), None);
                 }
                 (Kind::Function, Action::MoveOut) => {
                     let Some(function) = self.only(id) else {
@@ -1303,15 +1305,15 @@ impl Resolver<'_> {
                     // One of the blank lines around it goes with it.
                     let blank_before = start >= 2 && &self.source[start - 2..start] == "\n\n";
                     let cut = match blank_before && self.source[end..].starts_with('\n') {
-                        true => start..end + 1,
-                        false => start..end,
+                        true => Span::new(start, end + 1),
+                        false => Span::new(start, end),
                     };
                     // After the namespace's closing line, with what edits it.
                     let close = self.source[namespace.end..]
                         .find('\n')
                         .map_or(self.source.len(), |e| namespace.end + e + 1);
                     self.resolution.moves.push(crate::graph::Move {
-                        range: start..end,
+                        range: Span::new(start, end),
                         cut,
                         to: close,
                         lead: "\n".to_owned(),
@@ -1319,18 +1321,18 @@ impl Resolver<'_> {
                     });
                 }
                 (Kind::StaticAssert, Action::Adjust(by)) => {
-                    let Some(condition) = self.single(id).map(|m| m.captures["CONDITION"].clone())
+                    let Some(condition) = self.single(id).map(|m| m.captures["CONDITION"])
                     else {
                         continue;
                     };
-                    let text = &self.source[condition.clone()];
+                    let text = &self.source[condition];
                     let Some(number) = INTEGER.find(text) else {
                         self.resolution
                             .conflicts
                             .push((id, Conflict::NoIntegerCompared));
                         continue;
                     };
-                    let range = condition.start + number.start()..condition.start + number.end();
+                    let range = Span::from(number.range()).shifted(condition.start);
                     let adjusted = match by {
                         by if *by < 0 => format!("{} - {}", number.as_str(), -by),
                         by => format!("{} + {by}", number.as_str()),
@@ -1345,19 +1347,19 @@ impl Resolver<'_> {
 
     fn add_entries(&mut self, id: NodeId, entries: &[String], last: Option<&str>) {
         let graph = self.graph;
-        let Some(enum_range) = self.single(id).map(|m| m.range.clone()) else {
+        let Some(enum_range) = self.single(id).map(|m| m.range) else {
             return;
         };
         let Some(entry) = self
             .matches_of(&last_entry_id(graph, id))
             .iter()
-            .map(|m| m.range.clone())
-            .find(|r| enum_range.start <= r.start && r.end <= enum_range.end)
+            .map(|m| m.range)
+            .find(|r| enum_range.contains(*r))
         else {
             self.resolution.conflicts.push((id, Conflict::EnumHasNoEntries));
             return;
         };
-        let text = &self.source[entry.clone()];
+        let text = &self.source[entry];
         let name: String = text.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
         let indent = line_indent(self.source, entry.start).to_owned();
         let block = entries.join(&format!(",\n{indent}")) + ",";
@@ -1392,7 +1394,7 @@ impl Resolver<'_> {
                 } else {
                     (entry.end, ",")
                 };
-                self.edit(at..at, format!("{lead}\n{indent}{block}"), Some(id));
+                self.edit(Span::empty(at), format!("{lead}\n{indent}{block}"), Some(id));
             }
         }
     }
@@ -1405,7 +1407,7 @@ impl Resolver<'_> {
             // At the head of the existing section.
             let member = format!("{} ", line_indent(self.source, at));
             let text = format!("\n{}", indent_lines(code, &member));
-            self.edit(at..at, text, Some(type_id));
+            self.edit(Span::empty(at), text, Some(type_id));
             return;
         }
         self.create_section(section, code);
@@ -1418,7 +1420,7 @@ impl Resolver<'_> {
 
     /// The whole of `std::make_unique<T>` whose `T` is `site`: from the
     /// factory's name to its `>`.
-    fn factory_call(&self, site: &std::ops::Range<usize>) -> Option<std::ops::Range<usize>> {
+    fn factory_call(&self, site: &Span) -> Option<Span> {
         let head = self.source[..site.start].trim_end();
         let open = head.strip_suffix('<')?.len();
         let name = self.source[..open].trim_end();
@@ -1427,19 +1429,19 @@ impl Resolver<'_> {
             .map_or(0, |i| i + 1);
         let rest = &self.source[site.end..];
         let close = site.end + rest.len() - rest.trim_start().len();
-        self.source[close..].starts_with('>').then_some(start..close + 1)
+        self.source[close..].starts_with('>').then_some(Span::new(start, close + 1))
     }
 
     /// The node's single binding, for a scope read from the text.
-    fn only(&self, id: NodeId) -> Option<std::ops::Range<usize>> {
+    fn only(&self, id: NodeId) -> Option<Span> {
         match self.resolution.bindings.get(&id)?.as_slice() {
-            [range] => Some(range.clone()),
+            [range] => Some(*range),
             _ => None,
         }
     }
 
     /// The condition of the directive starting at `start`.
-    fn directive_argument(&self, start: usize) -> std::ops::Range<usize> {
+    fn directive_argument(&self, start: usize) -> Span {
         preprocessor::directives(self.source)
             .into_iter()
             .find(|d| d.range.start == start)
@@ -1449,16 +1451,16 @@ impl Resolver<'_> {
 
     /// The statement a scope's insertions go around: its own, or for a
     /// call, the innermost statement holding it.
-    fn statement_of(&self, id: NodeId) -> Option<std::ops::Range<usize>> {
-        let found = self.single(id)?.range.clone();
+    fn statement_of(&self, id: NodeId) -> Option<Span> {
+        let found = self.single(id)?.range;
         if self.graph.nodes[id].kind != Kind::Call {
             return Some(found);
         }
         self.matches_of(&format!("{}__statement", rule_id(self.graph, id)))
             .iter()
-            .map(|m| m.range.clone())
-            .filter(|r| r.start <= found.start && found.end <= r.end)
-            .min_by_key(|r| r.end - r.start)
+            .map(|m| m.range)
+            .filter(|r| r.contains(found))
+            .min_by_key(|r| r.len())
     }
 
     /// Statements beside the scope's statement, so not within the scope.
@@ -1469,20 +1471,20 @@ impl Resolver<'_> {
             }
             return;
         };
-        let (range, text) = beside(self.source, &statement, code, after);
+        let (range, text) = beside(self.source, statement, code, after);
         self.edit(range, text, None);
     }
 
     fn extend_condition(&mut self, id: NodeId, joint: &str, clause: &str) {
-        let Some(condition) = self.single(id).map(|m| m.captures["CONDITION"].clone()) else {
+        let Some(condition) = self.single(id).map(|m| m.captures["CONDITION"]) else {
             return;
         };
-        let (range, text) = extended_condition(self.source, &condition, joint, clause);
+        let (range, text) = extended_condition(self.source, condition, joint, clause);
         self.edit(range, text, Some(id));
     }
 
     /// The indent of the first line after a block's `{` holding code.
-    fn first_statement_indent(&self, block: &std::ops::Range<usize>) -> Option<String> {
+    fn first_statement_indent(&self, block: &Span) -> Option<String> {
         self.source[block.start + 1..block.end.saturating_sub(1)]
             .lines()
             .skip(1)
@@ -1514,7 +1516,7 @@ impl Resolver<'_> {
         let groups: Vec<Match> = self
             .matches_of(&format!("{}__cases", rule_id(self.graph, id)))
             .iter()
-            .filter(|m| switch.range.start <= m.range.start && m.range.end <= switch.range.end)
+            .filter(|m| switch.range.contains(m.range))
             .cloned()
             .collect();
         let Some(first) = groups.first() else {
@@ -1523,7 +1525,7 @@ impl Resolver<'_> {
         };
         let label_indent = line_indent(self.source, first.range.start).to_owned();
         let label = |g: &Match| match g.captures.get("VALUE") {
-            Some(v) => collapse_list(&self.source[v.clone()]),
+            Some(v) => collapse_list(&self.source[*v]),
             None => "default".to_owned(),
         };
         let existing: Vec<String> = groups.iter().map(label).collect();
@@ -1550,24 +1552,24 @@ impl Resolver<'_> {
         }
         // At the top, where no case falls into them.
         let at = self.line_start(first.range.start);
-        self.edit(at..at, text, Some(id));
+        self.edit(Span::empty(at), text, Some(id));
         Ok(())
     }
 
     /// Within the braced list the variable is initialised with, directly or
     /// as a call's single argument; or within the call's parentheses.
-    fn initialiser_region(&self, found: &Match) -> std::ops::Range<usize> {
+    fn initialiser_region(&self, found: &Match) -> Span {
         let value = &found.captures["VALUE"];
-        if self.source[value.clone()].starts_with('{') {
-            return value.start + 1..value.end - 1;
+        if self.source[*value].starts_with('{') {
+            return value.inside();
         }
         let args = found.captures.get("ARGS").unwrap_or(value);
-        let inner = args.start + 1..args.end - 1;
-        let text = &self.source[inner.clone()];
+        let inner = args.inside();
+        let text = &self.source[inner];
         let trimmed = text.trim();
         if trimmed.starts_with('{') && trimmed.ends_with('}') {
             let start = inner.start + (text.len() - text.trim_start().len());
-            return start + 1..start + trimmed.len() - 1;
+            return Span::new(start + 1, start + trimmed.len() - 1);
         }
         inner
     }
@@ -1575,10 +1577,10 @@ impl Resolver<'_> {
     fn elements(
         &self,
         id: NodeId,
-    ) -> Option<(std::ops::Range<usize>, Vec<std::ops::Range<usize>>)> {
+    ) -> Option<(Span, Vec<Span>)> {
         let found = self.single(id)?;
         let region = self.initialiser_region(found);
-        Some((region.clone(), list_elements(self.source, region)))
+        Some((region, list_elements(self.source, region)))
     }
 
     fn append_elements(&mut self, id: NodeId, added: &[String]) {
@@ -1597,10 +1599,10 @@ impl Resolver<'_> {
         // After the last element, removed or not, as removing one takes the
         // comma before it; at the start if none remains.
         let kept =
-            elements.iter().any(|e| !removed.contains(&collapse_list(&self.source[e.clone()])));
+            elements.iter().any(|e| !removed.contains(&collapse_list(&self.source[*e])));
         let (range, text) = match elements.last() {
-            Some(last) if kept => append_to_list(self.source, last, added),
-            _ => (region.start..region.start, added.join(", ")),
+            Some(last) if kept => append_to_list(self.source, *last, added),
+            _ => (Span::empty(region.start), added.join(", ")),
         };
         self.edit(range, text, Some(id));
     }
@@ -1611,7 +1613,7 @@ impl Resolver<'_> {
         };
         for name in names {
             let wanted = collapse_list(name);
-            match elements.iter().position(|e| collapse_list(&self.source[e.clone()]) == wanted) {
+            match elements.iter().position(|e| collapse_list(&self.source[*e]) == wanted) {
                 Some(position) => {
                     let range = element_removal(&elements, position);
                     self.edit(range, String::new(), Some(id));
@@ -1627,8 +1629,8 @@ impl Resolver<'_> {
         };
         for (old, new) in replaced {
             let wanted = collapse_list(old);
-            match elements.iter().find(|e| collapse_list(&self.source[(*e).clone()]) == wanted) {
-                Some(element) => self.edit(element.clone(), new.clone(), Some(id)),
+            match elements.iter().find(|e| collapse_list(&self.source[**e]) == wanted) {
+                Some(element) => self.edit(*element, new.clone(), Some(id)),
                 None => self.resolution.conflicts.push((id, Conflict::NoElement(wanted.clone()))),
             }
         }
@@ -1638,7 +1640,7 @@ impl Resolver<'_> {
         let graph = self.graph;
         let node = &graph.nodes[section];
         let type_id = node.parent.expect("sections have a type");
-        let Some(binding) = self.single(section).map(|m| m.range.clone()) else {
+        let Some(binding) = self.single(section).map(|m| m.range) else {
             self.create_section(section, &blocks.join("\n"));
             return;
         };
@@ -1662,7 +1664,7 @@ impl Resolver<'_> {
             let member = format!("{} ", line_indent(self.source, next));
             let text: String =
                 blocks.iter().map(|code| format!("{}\n\n", indent_lines(code, &member))).collect();
-            self.edit(at..at, text, Some(type_id));
+            self.edit(Span::empty(at), text, Some(type_id));
             return;
         }
         // Or, as the last section, before the type's closing brace.
@@ -1674,7 +1676,7 @@ impl Resolver<'_> {
         let member = format!("{}  ", line_indent(self.source, close));
         let text: String =
             blocks.iter().map(|code| format!("{}\n", indent_lines(code, &member))).collect();
-        self.edit(at..at, text, Some(type_id));
+        self.edit(Span::empty(at), text, Some(type_id));
     }
 
     /// Opens a new section with `code`, before the type's private one.
@@ -1706,7 +1708,7 @@ impl Resolver<'_> {
         let text = format!("{}:\n{members}\n\n{indent}", node.name);
         let made_by = vec![self.current];
         self.resolution.edits.push(Edit {
-            range: at..at,
+            range: Span::empty(at),
             text,
             within: Some(type_id),
             creates: Some(section),
@@ -1728,12 +1730,12 @@ fn feature_pattern(name: &str) -> regex::Regex {
 
 /// What a scope read from the text matches: a conditional's branches, a
 /// macro list or a metadata block; `None` for any other scope.
-fn text_scope(node: &crate::graph::Node, source: &str) -> Option<Vec<std::ops::Range<usize>>> {
+fn text_scope(node: &crate::graph::Node, source: &str) -> Option<Vec<Span>> {
     Some(match node.kind {
         Kind::PpIf => preprocessor::branches(source)
             .into_iter()
             .filter(|b| {
-                collapse_list(&source[b.directive.argument.clone()].replace("\\\n", " "))
+                collapse_list(&source[b.directive.argument].replace("\\\n", " "))
                     == node.name
             })
             .map(|b| b.range)
@@ -1771,11 +1773,11 @@ pub fn resolve(
     for &id in &nodes {
         if graph.nodes[id].kind == Kind::Includes {
             // The whole file: the preamble it adds to is found per header.
-            resolver.resolution.bindings.insert(id, std::iter::once(0..source.len()).collect());
+            resolver.resolution.bindings.insert(id, vec![Span::up_to(source.len())]);
         } else if graph.nodes[id].kind == Kind::Feature {
             let found = feature_pattern(&graph.nodes[id].name)
                 .find_iter(source)
-                .map(|m| m.range())
+                .map(|m| m.range().into())
                 .collect();
             resolver.bind_ranges(id, found);
         } else if let Some(found) = text_scope(&graph.nodes[id], source) {

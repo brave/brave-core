@@ -8,8 +8,6 @@
 //! and guarding a scope, code before each `return`, tokens replaced as the
 //! file's grammar reads them, and arguments inserted.
 
-use std::ops::Range;
-
 use anyhow::Result;
 use serde_json::json;
 
@@ -20,6 +18,7 @@ use crate::decl::{Action, Guard, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::span::Span;
 
 /// Where the line holding `offset` ends, past its line break.
 fn next_line(source: &str, offset: usize) -> usize {
@@ -28,7 +27,7 @@ fn next_line(source: &str, offset: usize) -> usize {
 
 /// Whether `range` has its lines to itself, a comment after it on its last
 /// line, such as `// namespace foo`, being its own.
-fn alone(source: &str, file: &str, range: &Range<usize>) -> bool {
+fn alone(source: &str, file: &str, range: Span) -> bool {
     let after = source[range.end..next_line(source, range.end)].trim();
     let commented = comment_starts(file).iter().any(|m| after.starts_with(m));
     source[line_start(source, range.start)..range.start].trim().is_empty()
@@ -63,9 +62,9 @@ struct Planner<'a> {
 }
 
 impl Planner<'_> {
-    fn single(&self, id: NodeId) -> Option<Range<usize>> {
+    fn single(&self, id: NodeId) -> Option<Span> {
         match self.resolution.bindings.get(&id).map(Vec::as_slice) {
-            Some([range]) => Some(range.clone()),
+            Some([span]) => Some(*span),
             _ => None,
         }
     }
@@ -73,13 +72,13 @@ impl Planner<'_> {
     /// What the scope's code spans: its binding, or for a GN target,
     /// template or condition, which binds its body, from the head opening
     /// it on the body's line.
-    fn span(&self, id: NodeId) -> Option<Range<usize>> {
+    fn span(&self, id: NodeId) -> Option<Span> {
         let range = self.single(id)?;
         match self.graph.nodes[id].kind {
             Kind::GnTarget | Kind::GnTemplate | Kind::GnCondition => {
                 let start = line_start(self.source, range.start);
                 let head = &self.source[start..range.start];
-                Some(start + head.len() - head.trim_start().len()..range.end)
+                Some(Span::new(start + head.len() - head.trim_start().len(), range.end))
             }
             // With the keywords declaring it, and a variable with its `;`.
             Kind::TsType
@@ -106,13 +105,13 @@ impl Planner<'_> {
                     true => range.end + blanks + 1,
                     false => range.end,
                 };
-                Some(start..end)
+                Some(Span::new(start, end))
             }
             _ => Some(range),
         }
     }
 
-    fn edit(&mut self, id: NodeId, index: usize, range: Range<usize>, text: String) {
+    fn edit(&mut self, id: NodeId, index: usize, range: Span, text: String) {
         self.resolution.edits.push(Edit {
             range,
             text,
@@ -127,13 +126,13 @@ impl Planner<'_> {
     }
 
     /// The scope's lines, when it has them to itself.
-    fn lines(&mut self, id: NodeId) -> Option<Range<usize>> {
+    fn lines(&mut self, id: NodeId) -> Option<Span> {
         let range = self.span(id)?;
-        if !alone(self.source, self.file, &range) {
+        if !alone(self.source, self.file, range) {
             self.conflict(id, Conflict::SharesLines);
             return None;
         }
-        Some(line_start(self.source, range.start)..next_line(self.source, range.end))
+        Some(Span::new(line_start(self.source, range.start), next_line(self.source, range.end)))
     }
 
     /// The scope's span, with the comment lines directly above it and one
@@ -152,10 +151,10 @@ impl Planner<'_> {
         if element && rest[blanks..].starts_with(',') {
             range.end += blanks + 1;
         }
-        if !alone(self.source, self.file, &range) {
+        if !alone(self.source, self.file, range) {
             let rest = &self.source[range.end..];
             let end = range.end + rest.len() - rest.trim_start_matches([' ', '\t']).len();
-            return self.edit(id, index, range.start..end, String::new());
+            return self.edit(id, index, Span::new(range.start, end), String::new());
         }
         let mut start = line_start(self.source, range.start);
         while start > 0 {
@@ -172,7 +171,7 @@ impl Planner<'_> {
         if blank_before && self.source[end..].starts_with('\n') {
             end += 1;
         }
-        self.edit(id, index, start..end, String::new());
+        self.edit(id, index, Span::new(start, end), String::new());
     }
 
     /// The scope's lines, commented out, or for C++ preprocessed out.
@@ -181,11 +180,11 @@ impl Planner<'_> {
             return;
         };
         if Language::of(self.file) == Some(Language::Cxx) {
-            self.edit(id, index, lines.start..lines.start, "#if 0\n".to_owned());
-            return self.edit(id, index, lines.end..lines.end, "#endif\n".to_owned());
+            self.edit(id, index, Span::empty(lines.start), "#if 0\n".to_owned());
+            return self.edit(id, index, Span::empty(lines.end), "#endif\n".to_owned());
         }
         let marker = comment_marker(self.file);
-        let text = &self.source[lines.clone()];
+        let text = &self.source[lines];
         let indent = text
             .lines()
             .filter(|l| !l.trim().is_empty())
@@ -209,12 +208,12 @@ impl Planner<'_> {
         };
         match guard {
             Guard::Preprocessor(condition) if language == Some(Language::Cxx) => {
-                self.edit(id, index, lines.start..lines.start, format!("#if {condition}\n"));
-                self.edit(id, index, lines.end..lines.end, format!("#endif  // {condition}\n"));
+                self.edit(id, index, Span::empty(lines.start), format!("#if {condition}\n"));
+                self.edit(id, index, Span::empty(lines.end), format!("#endif  // {condition}\n"));
             }
             Guard::Gn(condition) if language == Some(Language::Gn) => {
                 let indent = line_indent(self.source, lines.start).to_owned();
-                let inner = indent_lines(&self.source[lines.clone()], "  ");
+                let inner = indent_lines(&self.source[lines], "  ");
                 let text = format!("{indent}if ({condition}) {{\n{inner}\n{indent}}}\n");
                 self.edit(id, index, lines, text);
             }
@@ -234,29 +233,28 @@ impl Planner<'_> {
         &mut self,
         id: NodeId,
         index: usize,
-        range: Range<usize>,
+        range: Span,
         old: &str,
         new: &str,
-    ) -> Result<Vec<Range<usize>>> {
-        let found: Vec<Range<usize>> = match Language::of(self.file) {
+    ) -> Result<Vec<Span>> {
+        let found: Vec<Span> = match Language::of(self.file) {
             Some(language) => {
                 let rules = [Rule::new("tokens", token_rule(language, old))];
                 let found =
                     self.ast_grep.scan(language, &rules, &language.parse_text(self.source))?;
-                found.get("tokens").into_iter().flatten().map(|m| m.range.clone()).collect()
+                found.get("tokens").into_iter().flatten().map(|m| m.range).collect()
             }
             None => regex::Regex::new(&format!(r"\b{}\b", regex::escape(old)))
                 .expect("escaped")
                 .find_iter(self.source)
-                .map(|m| m.range())
+                .map(|m| m.range().into())
                 .collect(),
         };
-        let mut tokens: Vec<Range<usize>> =
-            found.into_iter().filter(|t| range.start <= t.start && t.end <= range.end).collect();
+        let mut tokens: Vec<Span> = found.into_iter().filter(|&t| range.contains(t)).collect();
         tokens.sort_by_key(|t| t.start);
         tokens.dedup();
-        for token in &tokens {
-            self.edit(id, index, token.clone(), new.to_owned());
+        for &token in &tokens {
+            self.edit(id, index, token, new.to_owned());
         }
         Ok(tokens)
     }
@@ -293,17 +291,17 @@ impl Planner<'_> {
             return Ok(());
         };
         // Its nodes, separators and comments among them.
-        let comment = |r: &Range<usize>| {
-            let text = &self.source[r.clone()];
+        let comment = |&span: &Span| {
+            let text = &self.source[span];
             text == "," || ["//", "/*", "#"].iter().any(|m| text.starts_with(m))
         };
-        let elements: Vec<Range<usize>> = list
+        let elements: Vec<Span> = list
             .multi
             .get("ARGUMENTS")
             .into_iter()
             .flatten()
-            .filter(|r| !comment(r))
-            .cloned()
+            .copied()
+            .filter(|span| !comment(span))
             .collect();
         let list = list.range;
         let open = list.start;
@@ -314,10 +312,10 @@ impl Planner<'_> {
         match elements.get(position) {
             None => match elements.last() {
                 Some(last) => {
-                    let (range, text) = append_to_list(self.source, last, &[argument.to_owned()]);
+                    let (range, text) = append_to_list(self.source, *last, &[argument.to_owned()]);
                     self.edit(id, index, range, text);
                 }
-                None => self.edit(id, index, open + 1..open + 1, argument.to_owned()),
+                None => self.edit(id, index, Span::empty(open + 1), argument.to_owned()),
             },
             Some(next) => {
                 // On the next's line, if it opens one, else beside it.
@@ -327,7 +325,7 @@ impl Planner<'_> {
                     true => format!("{argument},\n{}", line_indent(self.source, next.start)),
                     false => format!("{argument}, "),
                 };
-                self.edit(id, index, next.start..next.start, text);
+                self.edit(id, index, Span::empty(next.start), text);
             }
         }
         Ok(())
@@ -353,20 +351,19 @@ impl Planner<'_> {
             ),
         ];
         let found = self.ast_grep.scan(language, &rules, &language.parse_text(self.source))?;
-        let within = |r: &Range<usize>| body.start <= r.start && r.end <= body.end;
-        let nested: Vec<Range<usize>> = found
+        let nested: Vec<Span> = found
             .get("nested")
             .into_iter()
             .flatten()
-            .map(|m| m.range.clone())
-            .filter(|r| within(r) && *r != body)
+            .map(|m| m.range)
+            .filter(|&span| body.contains(span) && span != body)
             .collect();
-        let mut returns: Vec<Range<usize>> = found
+        let mut returns: Vec<Span> = found
             .get("returns")
             .into_iter()
             .flatten()
-            .map(|m| m.range.clone())
-            .filter(|r| within(r) && !nested.iter().any(|n| n.start <= r.start && r.end <= n.end))
+            .map(|m| m.range)
+            .filter(|&span| body.contains(span) && !nested.iter().any(|n| n.contains(span)))
             .collect();
         returns.sort_by_key(|r| r.start);
         if returns.is_empty() {
@@ -386,7 +383,7 @@ impl Planner<'_> {
                 continue;
             }
             let indent = line_indent(self.source, ret.start);
-            self.edit(id, index, start..start, format!("{}\n", indent_lines(code, indent)));
+            self.edit(id, index, Span::empty(start), format!("{}\n", indent_lines(code, indent)));
         }
         Ok(())
     }
@@ -396,7 +393,7 @@ impl Planner<'_> {
         let name = self.graph.nodes[id].name.clone();
         let old = name.rsplit(['.', ':']).next().unwrap_or(&name).to_owned();
         if self.single(id).is_some() {
-            self.replace_tokens(id, index, 0..self.source.len(), &old, new)?;
+            self.replace_tokens(id, index, Span::up_to(self.source.len()), &old, new)?;
         }
         Ok(())
     }
@@ -415,7 +412,7 @@ pub fn resolve(
         let node = &graph.nodes[id];
         if node.kind == Kind::Token {
             let scope = match node.parent {
-                None => Some(0..source.len()),
+                None => Some(Span::up_to(source.len())),
                 Some(parent) => planner.single(parent),
             };
             let Some(scope) = scope else {

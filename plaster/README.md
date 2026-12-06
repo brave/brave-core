@@ -183,6 +183,7 @@ regexes.
 | `java`         | Java rules, bindings and edits                                                        | `graph`, `edit`, `code`, `ast_grep`                 |
 | `blank`        | the macro-blanked copy C++ scopes are matched against                                 | –                                                   |
 | `sequence`     | values placed in turn, recorded against upstream                                      | `graph`                                             |
+| `span`         | byte spans of upstream text, which bindings and edits record                          | –                                                   |
 | `convert`      | YAML plasters to `.star`                                                              | –                                                   |
 | `replay`       | convert and apply the tree, compare patches                                           | everything                                          |
 | `ast_grep`     | run the vendored ast-grep                                                             | –                                                   |

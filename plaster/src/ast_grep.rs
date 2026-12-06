@@ -7,7 +7,6 @@
 
 use std::collections::HashMap;
 use std::io::Write;
-use std::ops::Range;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
@@ -15,6 +14,7 @@ use anyhow::{ensure, Context, Result};
 use serde::Deserialize;
 
 use crate::language::Language;
+use crate::span::Span;
 
 /// The ast-grep binary and the project config that registers its custom
 /// languages.
@@ -66,11 +66,11 @@ pub fn to_yaml(value: serde_json::Value) -> serde_yaml::Value {
 #[derive(Clone, Debug)]
 pub struct Match {
     /// The span matched.
-    pub range: Range<usize>,
+    pub range: Span,
     /// What each `$NAME` metavariable matched.
-    pub captures: HashMap<String, Range<usize>>,
+    pub captures: HashMap<String, Span>,
     /// What each `$$$` metavariable matched, a node at a time.
-    pub multi: HashMap<String, Vec<Range<usize>>>,
+    pub multi: HashMap<String, Vec<Span>>,
 }
 
 /// Each rule's matches, in source order.
@@ -172,27 +172,23 @@ impl AstGrep {
         for line in output.lines() {
             let found: JsonMatch = serde_json::from_str(line)
                 .with_context(|| format!("parsing ast-grep output: {line}"))?;
-            let range = |capture: JsonCapture| {
-                let offsets = capture.range.byte_offset;
-                offsets.start..offsets.end
-            };
+            let span = |range: JsonRange| Span::new(range.byte_offset.start, range.byte_offset.end);
             let captures =
-                found.meta_variables.single.into_iter().map(|(n, c)| (n, range(c))).collect();
+                found.meta_variables.single.into_iter().map(|(n, c)| (n, span(c.range))).collect();
             let multi = found
                 .meta_variables
                 .multi
                 .into_iter()
-                .map(|(n, all)| (n, all.into_iter().map(range).collect()))
+                .map(|(n, all)| (n, all.into_iter().map(|c| span(c.range)).collect()))
                 .collect();
-            let offsets = found.range.byte_offset;
             matches.entry(found.rule_id).or_default().push(Match {
-                range: offsets.start..offsets.end,
+                range: span(found.range),
                 captures,
                 multi,
             });
         }
         for list in matches.values_mut() {
-            list.sort_by_key(|m| (m.range.start, m.range.end));
+            list.sort_by_key(|m| m.range);
         }
         Ok(matches)
     }

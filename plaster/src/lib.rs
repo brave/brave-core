@@ -41,6 +41,7 @@ pub mod py;
 pub mod replay;
 pub mod sequence;
 pub mod shared;
+pub mod span;
 pub mod text;
 pub mod ts;
 

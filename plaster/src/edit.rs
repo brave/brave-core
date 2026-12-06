@@ -6,6 +6,7 @@
 //! Applying checked edits to text, and the indentation edits take from it.
 
 use crate::graph::{Edit, Resolution};
+use crate::span::Span;
 
 /// Applies `edits`, which `Graph::check` has found disjoint, to `source`.
 /// Insertions at the same offset keep their order.
@@ -28,15 +29,15 @@ pub fn apply(source: &str, edits: &[Edit]) -> String {
 /// them as well as the move.
 pub fn apply_moves(resolution: &mut Resolution, source: &str) {
     for moved in std::mem::take(&mut resolution.moves) {
-        let range = moved.range.clone();
+        let range = moved.range;
         let (inner, rest): (Vec<Edit>, Vec<Edit>) = std::mem::take(&mut resolution.edits)
             .into_iter()
-            .partition(|e| range.start <= e.range.start && e.range.end <= range.end);
+            .partition(|e| range.contains(e.range));
         resolution.edits = rest;
         let shifted: Vec<Edit> = inner
             .iter()
             .map(|e| Edit {
-                range: e.range.start - range.start..e.range.end - range.start,
+                range: e.range.relative_to(range),
                 ..e.clone()
             })
             .collect();
@@ -44,14 +45,14 @@ pub fn apply_moves(resolution: &mut Resolution, source: &str) {
         let mut made_by = vec![moved.made_by];
         made_by.extend(inner.iter().flat_map(|e| e.made_by.iter().copied()));
         resolution.edits.push(Edit {
-            range: moved.cut.clone(),
+            range: moved.cut,
             text: String::new(),
             within: None,
             creates: None,
             made_by: vec![moved.made_by],
         });
         resolution.edits.push(Edit {
-            range: moved.to..moved.to,
+            range: Span::empty(moved.to),
             text: format!("{}{text}", moved.lead),
             within: None,
             creates: None,

@@ -13,12 +13,12 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use std::ops::Range;
 
 use anyhow::{anyhow, bail, Result};
 
 use crate::ast_grep::{AstGrep, Rule};
 use crate::language::Language;
+use crate::span::Span;
 use serde_yaml::{Mapping, Value};
 
 /// The rewriter keys a YAML plaster uses, and its `.star` conversion.
@@ -209,7 +209,7 @@ struct Pattern {
 
 impl Pattern {
     /// Where it matches in `text`, or `None` if it does not compile.
-    fn ranges(&self, text: &str) -> Option<Vec<std::ops::Range<usize>>> {
+    fn ranges(&self, text: &str) -> Option<Vec<Span>> {
         let flags = format!(
             "{}{}",
             if self.dotall { "s" } else { "" },
@@ -222,10 +222,10 @@ impl Pattern {
         };
         if self.fancy {
             let regex = fancy_regex::Regex::new(&source).ok()?;
-            Some(regex.find_iter(text).filter_map(Result::ok).map(|m| m.range()).collect())
+            Some(regex.find_iter(text).filter_map(Result::ok).map(|m| m.range().into()).collect())
         } else {
             let regex = regex::Regex::new(&source).ok()?;
-            Some(regex.find_iter(text).map(|m| m.range()).collect())
+            Some(regex.find_iter(text).map(|m| m.range().into()).collect())
         }
     }
 }
@@ -1355,7 +1355,7 @@ pub struct Upstream<'a> {
 struct Definition {
     names: Vec<String>,
     name: String,
-    range: Range<usize>,
+    range: Span,
 }
 
 /// The functions and types in a C++ source a regex may be scoped to.
@@ -1387,15 +1387,15 @@ fn definitions(upstream: &Upstream) -> Result<(Vec<Definition>, Vec<Definition>)
         &rules,
         &Language::Cxx.parse_text(upstream.source),
     )?;
-    let text = |r: &Range<usize>| upstream.source[r.clone()].to_owned();
-    let declarators: Vec<(String, Range<usize>)> =
-        found["declarators"].iter().map(|m| (text(&m.captures["NAME"]), m.range.clone())).collect();
+    let text = |r: &Span| upstream.source[*r].to_owned();
+    let declarators: Vec<(String, Span)> =
+        found["declarators"].iter().map(|m| (text(&m.captures["NAME"]), m.range)).collect();
     let functions = found["functions"]
         .iter()
         .filter_map(|m| {
-            let mut inner: Vec<&(String, Range<usize>)> = declarators
+            let mut inner: Vec<&(String, Span)> = declarators
                 .iter()
-                .filter(|(_, r)| m.range.start <= r.start && r.end <= m.range.end)
+                .filter(|(_, r)| m.range.contains(*r))
                 .collect();
             inner.sort_by_key(|(_, r)| r.start);
             // The first is the definition's own; those after it are in its
@@ -1404,7 +1404,7 @@ fn definitions(upstream: &Upstream) -> Result<(Vec<Definition>, Vec<Definition>)
             Some(Definition {
                 names: inner.iter().map(|(n, _)| n.clone()).collect(),
                 name,
-                range: m.range.clone(),
+                range: m.range,
             })
         })
         .collect();
@@ -1412,7 +1412,7 @@ fn definitions(upstream: &Upstream) -> Result<(Vec<Definition>, Vec<Definition>)
         .iter()
         .map(|m| {
             let name = text(&m.captures["NAME"]);
-            Definition { names: vec![name.clone()], name, range: m.range.clone() }
+            Definition { names: vec![name.clone()], name, range: m.range }
         })
         .collect();
     Ok((functions, types))
@@ -1425,19 +1425,19 @@ fn holding(
     source: &str,
     definitions: &[Definition],
     pattern: &Pattern,
-    ranges: &[Range<usize>],
+    ranges: &[Span],
 ) -> Option<String> {
     let held = definitions
         .iter()
-        .filter(|d| ranges.iter().all(|r| d.range.start <= r.start && r.end <= d.range.end))
-        .min_by_key(|d| d.range.end - d.range.start)?;
+        .filter(|d| ranges.iter().all(|&r| d.range.contains(r)))
+        .min_by_key(|d| d.range.len())?;
     let binds = definitions.iter().filter(|d| d.names.contains(&held.name)).count() == 1;
     let start = held.range.start;
-    let within: Vec<Range<usize>> = pattern
-        .ranges(&source[held.range.clone()])
+    let within: Vec<Span> = pattern
+        .ranges(&source[held.range])
         .unwrap_or_default()
         .into_iter()
-        .map(|r| start + r.start..start + r.end)
+        .map(|r| r.shifted(start))
         .collect();
     (binds && within == ranges).then(|| held.name.clone())
 }
@@ -1446,7 +1446,7 @@ fn holding(
 /// scopes from the top level, and its span.
 struct NestedDefinition {
     path: Vec<(&'static str, String)>,
-    range: Range<usize>,
+    range: Span,
 }
 
 /// The Java types and methods `java.type` and `java.method` bind alone:
@@ -1487,11 +1487,11 @@ fn java_definitions(upstream: &Upstream) -> Result<Vec<NestedDefinition>> {
 }
 
 /// Definitions by name, with their spans.
-type Named = Vec<(String, Range<usize>)>;
+type Named = Vec<(String, Span)>;
 
 /// Each match's `$NAME`, with its span.
 fn named_matches(source: &str, found: &[crate::ast_grep::Match]) -> Named {
-    found.iter().map(|m| (source[m.captures["NAME"].clone()].to_owned(), m.range.clone())).collect()
+    found.iter().map(|m| (source[m.captures["NAME"]].to_owned(), m.range)).collect()
 }
 
 /// The definitions a scope binds alone: the types, and the members of
@@ -1499,14 +1499,14 @@ fn named_matches(source: &str, found: &[crate::ast_grep::Match]) -> Named {
 /// holding each.
 fn nested_definitions(
     type_kind: &'static str,
-    types: &[(String, Range<usize>)],
+    types: &[(String, Span)],
     members: &[(&'static str, Named)],
 ) -> Vec<NestedDefinition> {
     // The types holding a span, outermost first.
-    let owners = |range: &Range<usize>| -> Vec<&(String, Range<usize>)> {
+    let owners = |range: &Span| -> Vec<&(String, Span)> {
         let mut owners: Vec<_> = types
             .iter()
-            .filter(|(_, t)| t.start <= range.start && range.end <= t.end && *t != *range)
+            .filter(|(_, t)| t.contains(*range) && *t != *range)
             .collect();
         owners.sort_by_key(|(_, t)| t.start);
         owners
@@ -1514,20 +1514,20 @@ fn nested_definitions(
     let mut definitions = Vec::new();
     let mut add = |kind: &'static str,
                    name: &str,
-                   range: &Range<usize>,
-                   siblings: &[(String, Range<usize>)]| {
+                   range: &Span,
+                   siblings: &[(String, Span)]| {
         let chain = owners(range);
-        let parent = chain.last().map(|(_, r)| r.clone());
+        let parent = chain.last().map(|(_, r)| *r);
         // Named once among those declared in the same type.
         let twins = siblings
             .iter()
-            .filter(|(n, r)| n == name && owners(r).last().map(|(_, o)| o.clone()) == parent)
+            .filter(|(n, r)| n == name && owners(r).last().map(|(_, o)| *o) == parent)
             .count();
         if twins == 1 && chain.iter().all(|(n, _)| !n.is_empty()) {
             let mut path: Vec<(&'static str, String)> =
                 chain.iter().map(|(n, _)| (type_kind, n.clone())).collect();
             path.push((kind, name.to_owned()));
-            definitions.push(NestedDefinition { path, range: range.clone() });
+            definitions.push(NestedDefinition { path, range: *range });
         }
     };
     for (name, range) in types {
@@ -1643,7 +1643,7 @@ struct GnBody {
     function: String,
     name: String,
     template: Option<String>,
-    range: Range<usize>,
+    range: Span,
 }
 
 /// The target and template bodies in a GN file, each with the template it
@@ -1666,20 +1666,20 @@ fn gn_bodies(upstream: &Upstream) -> Result<Vec<GnBody>> {
                 function: call[1].to_owned(),
                 name: call[2].trim_matches('"').to_owned(),
                 template: None,
-                range: m.range.clone(),
+                range: m.range,
             })
         })
         .collect();
-    let templates: Vec<(String, Range<usize>)> = bodies
+    let templates: Vec<(String, Span)> = bodies
         .iter()
         .filter(|b| b.function == "template")
-        .map(|b| (b.name.clone(), b.range.clone()))
+        .map(|b| (b.name.clone(), b.range))
         .collect();
     for body in &mut bodies {
         body.template = templates
             .iter()
             .filter(|(_, r)| r.start < body.range.start && body.range.end <= r.end)
-            .min_by_key(|(_, r)| r.end - r.start)
+            .min_by_key(|(_, r)| r.len())
             .map(|(n, _)| n.clone());
     }
     Ok(bodies)
@@ -1785,16 +1785,16 @@ fn scope_gn_regexes(file: &mut File, upstream: &Upstream) -> Result<()> {
             .iter()
             .filter(|b| {
                 !ranges.is_empty()
-                    && ranges.iter().all(|r| b.range.start <= r.start && r.end <= b.range.end)
+                    && ranges.iter().all(|r| b.range.contains(*r))
             })
-            .min_by_key(|b| b.range.end - b.range.start);
+            .min_by_key(|b| b.range.len());
         let matches_alone = held.is_some_and(|b| {
             let start = b.range.start;
-            let within: Vec<Range<usize>> = pattern
-                .ranges(&upstream.source[b.range.clone()])
+            let within: Vec<Span> = pattern
+                .ranges(&upstream.source[b.range])
                 .unwrap_or_default()
                 .into_iter()
-                .map(|r| start + r.start..start + r.end)
+                .map(|r| r.shifted(start))
                 .collect();
             within == ranges
         });
@@ -1872,16 +1872,16 @@ fn scope_nested_regexes(file: &mut File, upstream: &Upstream, definitions: &[Nes
             .iter()
             .filter(|d| {
                 !ranges.is_empty()
-                    && ranges.iter().all(|r| d.range.start <= r.start && r.end <= d.range.end)
+                    && ranges.iter().all(|r| d.range.contains(*r))
             })
-            .min_by_key(|d| d.range.end - d.range.start);
+            .min_by_key(|d| d.range.len());
         let matches_alone = held.is_some_and(|d| {
             let start = d.range.start;
-            let within: Vec<Range<usize>> = pattern
-                .ranges(&upstream.source[d.range.clone()])
+            let within: Vec<Span> = pattern
+                .ranges(&upstream.source[d.range])
                 .unwrap_or_default()
                 .into_iter()
-                .map(|r| start + r.start..start + r.end)
+                .map(|r| r.shifted(start))
                 .collect();
             within == ranges
         });

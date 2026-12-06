@@ -99,7 +99,7 @@ pub fn parse(
     if groups.is_empty() || stray {
         return Ok(Err(Conflict::CodeOutsideCases));
     }
-    let texts: Vec<&str> = groups.iter().map(|g| &source[g.range.clone()]).collect();
+    let texts: Vec<&str> = groups.iter().map(|g| &source[g.range]).collect();
     let arrow = texts.iter().any(|t| {
         let labels = labels_of(t);
         !labels.is_empty() && t.split_once("->").is_some_and(|(head, _)| !head.contains(':'))

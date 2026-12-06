@@ -12,7 +12,6 @@
 //! an insertion into pristine upstream, as `sequence` describes.
 
 use std::collections::HashMap;
-use std::ops::Range;
 
 use anyhow::Result;
 use regex::Regex;
@@ -25,6 +24,7 @@ use crate::edit::line_indent;
 use crate::gn_list;
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::span::Span;
 use crate::sequence::Sequence;
 
 const LANGUAGE: Language = Language::Gn;
@@ -32,7 +32,7 @@ static IMPORT: std::sync::LazyLock<Regex> =
     std::sync::LazyLock::new(|| Regex::new(r"^import\s*\(").expect("valid"));
 
 /// Replacements of upstream ranges.
-type Edits = Vec<(Range<usize>, String)>;
+type Edits = Vec<(Span, String)>;
 
 /// What an action plans, or the conflict keeping it from applying.
 type Planned<T> = std::result::Result<T, Conflict>;
@@ -297,7 +297,7 @@ fn place(
     // Creating the list where only a conditional assigns it would apply the
     // values in every configuration.
     let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(list)))?;
-    if get("conditions").iter().any(|b| assigns.is_match(&working[b.range.clone()])) {
+    if get("conditions").iter().any(|b| assigns.is_match(&working[b.range])) {
         return Ok(Some(Conflict::AssignedInConditional(list.to_owned())));
     }
     let indent = format!("{}  ", line_indent(working, body.range.end - 1));
@@ -363,7 +363,7 @@ fn moved_out(
     scope: &Scope,
     list: &str,
     tokens: &[String],
-) -> Result<Vec<(Range<usize>, String)>> {
+) -> Result<Vec<(Span, String)>> {
     let from = match list {
         "public_deps" => "deps",
         "public" => "sources",
@@ -372,15 +372,15 @@ fn moved_out(
     let found = scan(ast_grep, &[("from", assignment_rule(scope, from))], source)?;
     let mut edits = Vec::new();
     for assignment in found.get("from").into_iter().flatten() {
-        let Some(span) = gn_list::first_list(&source[assignment.range.clone()]) else {
+        let Some(span) = gn_list::first_list(&source[assignment.range]) else {
             continue;
         };
-        let span = assignment.range.start + span.start..assignment.range.start + span.end;
-        let parsed = gn_list::items(&source[span.clone()]);
+        let span = span.shifted(assignment.range.start);
+        let parsed = gn_list::items(&source[span]);
         if !parsed.items.iter().any(|item| tokens.contains(item)) {
             continue;
         }
-        if !source[span.clone()].contains('\n') {
+        if !source[span].contains('\n') {
             let kept: Vec<String> =
                 parsed.items.into_iter().filter(|i| !tokens.contains(i)).collect();
             let indent = line_indent(source, assignment.range.start);
@@ -397,10 +397,10 @@ fn moved_out(
         }
         // Otherwise the lines naming a moved value go, line breaks included.
         let mut offset = span.start;
-        for line in source[span.clone()].split_inclusive('\n') {
+        for line in source[span].split_inclusive('\n') {
             let item = line.trim().trim_end_matches(',').trim();
             if tokens.iter().any(|t| t == item) {
-                edits.push((offset..offset + line.len(), String::new()));
+                edits.push((Span::new(offset, offset + line.len()), String::new()));
             }
             offset += line.len();
         }
@@ -434,7 +434,7 @@ fn insert_values(
 
     let Some(assignment) = get("assignment").first() else {
         let assigns = Regex::new(&format!(r"(?m)^\s*{}\s*[-+]?=", regex::escape(list)))?;
-        if get("conditions").iter().any(|b| assigns.is_match(&source[b.range.clone()])) {
+        if get("conditions").iter().any(|b| assigns.is_match(&source[b.range])) {
             return Ok(Err(Conflict::AssignedInConditionalForGnEdit(list.to_owned())));
         }
         // A new assignment, where the style guide orders it.
@@ -447,12 +447,12 @@ fn insert_values(
     };
 
     let mut edits = moved_out(ast_grep, source, scope, list, &tokens)?;
-    let text = &source[assignment.range.clone()];
+    let text = &source[assignment.range];
     let Some(span) = gn_list::first_list(text) else {
         return Ok(Err(Conflict::NotListLiteral(list.to_owned())));
     };
-    let span = assignment.range.start + span.start..assignment.range.start + span.end;
-    let parsed = gn_list::items(&source[span.clone()]);
+    let span = span.shifted(assignment.range.start);
+    let parsed = gn_list::items(&source[span]);
     if let Some(present) = tokens.iter().find(|t| parsed.items.contains(t)) {
         return Ok(Err(Conflict::AlreadyInList { value: present.clone(), list: list.to_owned() }));
     }
@@ -462,7 +462,7 @@ fn insert_values(
     }
     let indent = line_indent(source, assignment.range.start);
 
-    if !source[span.clone()].contains('\n') {
+    if !source[span].contains('\n') {
         // A one-line list gaining an item is written one item per line.
         let mut items = parsed.items.clone();
         items.extend(tokens);
@@ -476,7 +476,7 @@ fn insert_values(
     // Each item's line, and the line closing the list.
     let mut lines = Vec::new();
     let mut offset = span.start;
-    for line in source[span.clone()].split_inclusive('\n') {
+    for line in source[span].split_inclusive('\n') {
         lines.push((offset, line));
         offset += line.len();
     }
@@ -507,7 +507,7 @@ fn insert_values(
         let line = format!("{item_indent}{token},\n");
         match edits.iter_mut().find(|(range, _)| range.start == at) {
             Some((_, text)) => text.push_str(&line),
-            None => edits.push((at..at, line)),
+            None => edits.push((Span::empty(at), line)),
         }
     }
     Ok(Ok(edits))
@@ -521,23 +521,23 @@ fn new_statement(
     statements: &[Match],
     name: &str,
     value: &str,
-) -> (Range<usize>, String) {
+) -> (Span, String) {
     let indent = format!("{}  ", line_indent(source, body.range.end - 1));
     let statement = format!("{name} = {value}");
     let order = gn_list::attribute_order(name);
     let before = order.and_then(|order| {
         statements
             .iter()
-            .find(|s| statement_order(&source[s.range.clone()]).is_some_and(|o| o >= order))
+            .find(|s| statement_order(&source[s.range]).is_some_and(|o| o >= order))
     });
     match before {
         Some(next) => {
             let at = source[..next.range.start].rfind('\n').map_or(0, |i| i + 1);
-            (at..at, format!("{indent}{statement}\n"))
+            (Span::empty(at), format!("{indent}{statement}\n"))
         }
         None => {
             let at = before_closing_line(source, body);
-            (at..at, format!("\n{indent}{statement}"))
+            (Span::empty(at), format!("\n{indent}{statement}"))
         }
     }
 }
@@ -566,7 +566,7 @@ fn set_attribute(
     scope: &Scope,
     name: &str,
     value: &GnValue,
-) -> Result<Planned<(Range<usize>, String)>> {
+) -> Result<Planned<(Span, String)>> {
     let rules = [
         ("body", body_rule(scope)),
         ("assignment", assignment_rule(scope, name)),
@@ -583,7 +583,7 @@ fn set_attribute(
         let rendered = render_value(value, &indent, name);
         return Ok(Ok(new_statement(source, body, get("statements"), name, &rendered)));
     };
-    let text = &source[assignment.range.clone()];
+    let text = &source[assignment.range];
     let operator = text.find('=').expect("an assignment has `=`");
     let rest = &text[operator + 1..];
     let start = assignment.range.start + operator + 1 + (rest.len() - rest.trim_start().len());
@@ -592,7 +592,7 @@ fn set_attribute(
     if source[start..assignment.range.end] == rendered {
         return Ok(Err(Conflict::AlreadySet { name: name.to_owned(), value: rendered }));
     }
-    Ok(Ok((start..assignment.range.end, rendered)))
+    Ok(Ok((Span::new(start, assignment.range.end), rendered)))
 }
 
 /// Removes `name`'s unconditional assignments from the target, as `gn edit
@@ -612,7 +612,7 @@ fn remove_attribute(
         .get("conditions")
         .into_iter()
         .flatten()
-        .any(|b| assigns.is_match(&source[b.range.clone()]))
+        .any(|b| assigns.is_match(&source[b.range]))
     {
         return Ok(Err(Conflict::AlsoAssignedInConditional(name.to_owned())));
     }
@@ -627,7 +627,7 @@ fn remove_attribute(
         if next_blank && (previous.trim().is_empty() || previous.trim_end().ends_with('{')) {
             end += 1;
         }
-        edits.push((start..end, String::new()));
+        edits.push((Span::new(start, end), String::new()));
     }
     Ok(Ok(edits))
 }
@@ -674,11 +674,11 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
     for &id in &nodes {
         let node = &graph.nodes[id];
         let ranges = match node.kind {
-            Kind::GnImports => std::iter::once(0..source.len()).collect(),
+            Kind::GnImports => vec![Span::up_to(source.len())],
             kind if kind.is_shared() => continue,
             _ => found
                 .get(&format!("node_{id}"))
-                .map(|m| m.iter().map(|m| m.range.clone()).collect())
+                .map(|m| m.iter().map(|m| m.range).collect())
                 .unwrap_or_default(),
         };
         resolution.bindings.insert(id, ranges);
@@ -793,7 +793,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 }
                 let record = |resolution: &mut Resolution,
                               index: usize,
-                              range: Range<usize>,
+                              range: Span,
                               text: String| {
                     resolution.edits.push(Edit {
                         range,
@@ -812,7 +812,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             }
                         }
                         Action::Retype(function) => {
-                            let body = resolution.bindings[&id][0].clone();
+                            let body = resolution.bindings[&id][0];
                             let found =
                                 scan(ast_grep, &[("call", target_call_rule(&scope))], source)?;
                             // The call declaring the body is the last before
@@ -825,7 +825,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                 .max_by_key(|m| m.range.end);
                             match call {
                                 Some(call) => resolution.edits.push(Edit {
-                                    range: call.captures["FUNCTION"].clone(),
+                                    range: call.captures["FUNCTION"],
                                     text: function.clone(),
                                     within: None,
                                     creates: None,
@@ -892,7 +892,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     };
                     // Imports join the imports below them, but stand apart
                     // from code by a blank line.
-                    let joins = IMPORT.is_match(&source[first.range.clone()]);
+                    let joins = IMPORT.is_match(&source[first.range]);
                     let text = format!("{lines}{}", if joins { "" } else { "\n" });
                     for maker in makers {
                         sequence.insert(first.range.start, "", maker);
@@ -910,14 +910,14 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     .collect();
                 for (index, action) in node.actions.iter().enumerate() {
                     for found in &matches {
-                        let condition = found.captures["CONDITION"].clone();
+                        let condition = found.captures["CONDITION"];
                         let (range, text) = match action {
                             Action::SetCondition { value, .. } => (condition, value.clone()),
                             Action::AddAnd(clause) => {
-                                crate::code::extended_expression(source, &condition, "&&", clause)
+                                crate::code::extended_expression(source, condition, "&&", clause)
                             }
                             Action::AddOr(clause) => {
-                                crate::code::extended_expression(source, &condition, "||", clause)
+                                crate::code::extended_expression(source, condition, "||", clause)
                             }
                             // Planned with its target.
                             Action::AddToList { .. } | Action::Regex { .. } => break,
@@ -964,7 +964,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     && resolution.bindings.get(&maker).is_some_and(Vec::is_empty)
             });
             resolution.edits.push(Edit {
-                range: at..at,
+                range: Span::empty(at),
                 text,
                 within: None,
                 creates,

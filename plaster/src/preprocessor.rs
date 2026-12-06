@@ -6,7 +6,7 @@
 //! What C++ sources say to the preprocessor, read from their text: the
 //! parser sees them blanked.
 
-use std::ops::Range;
+use crate::span::Span;
 
 /// A directive: its keyword and, for conditionals, its condition, which
 /// continued lines may carry on and a trailing comment ends.
@@ -14,11 +14,11 @@ use std::ops::Range;
 pub struct Directive {
     /// From the start of its first line to the end of its last, its line
     /// break excluded.
-    pub range: Range<usize>,
+    pub range: Span,
     /// The directive's keyword, e.g. `if` or `define`.
     pub keyword: String,
     /// What follows the keyword, a trailing comment aside.
-    pub argument: Range<usize>,
+    pub argument: Span,
 }
 
 /// Every directive in `source`, in order.
@@ -42,9 +42,9 @@ pub fn directives(source: &str) -> Vec<Directive> {
             + source[keyword_start..end]
                 .find(|c: char| !c.is_ascii_alphanumeric() && c != '_')
                 .unwrap_or(end - keyword_start);
-        let argument = argument(source, keyword_end..end);
+        let argument = argument(source, Span::new(keyword_end, end));
         found.push(Directive {
-            range: at..end,
+            range: Span::new(at, end),
             keyword: source[keyword_start..keyword_end].to_owned(),
             argument,
         });
@@ -55,12 +55,12 @@ pub fn directives(source: &str) -> Vec<Directive> {
 
 /// The span of `span` holding code: without the blanks around it or a
 /// trailing comment.
-fn argument(source: &str, span: Range<usize>) -> Range<usize> {
-    let text = &source[span.clone()];
+fn argument(source: &str, span: Span) -> Span {
+    let text = &source[span];
     let comment = text.find("//").or_else(|| text.find("/*")).unwrap_or(text.len());
     let code = &text[..comment];
     let start = span.start + (code.len() - code.trim_start().len());
-    start..span.start + code.trim_end().len()
+    Span::new(start, start + code.trim().len())
 }
 
 /// A branch of a conditional: its `#if` or `#elif` directive, and what it
@@ -70,7 +70,7 @@ pub struct Branch {
     /// The `#if` or `#elif` opening the branch.
     pub directive: Directive,
     /// From the directive's line to the next of its siblings, excluded.
-    pub range: Range<usize>,
+    pub range: Span,
     /// The `#else` and `#endif` its conditional goes on to.
     pub closing: Vec<Directive>,
 }
@@ -86,7 +86,7 @@ pub fn branches(source: &str) -> Vec<Branch> {
             if let Some((current, had)) = open.last_mut()
                 && let Some(started) = current.take()
             {
-                let range = started.range.start..line_start(source, directive.range.start);
+                let range = Span::new(started.range.start, line_start(source, directive.range.start));
                 had.push(branches.len());
                 branches.push(Branch { directive: started, range, closing: Vec::new() });
             }
@@ -127,8 +127,8 @@ pub fn comment_naming(
     source: &str,
     directive: &Directive,
     condition: &str,
-) -> Option<Range<usize>> {
-    let line = &source[directive.range.clone()];
+) -> Option<Span> {
+    let line = &source[directive.range];
     let comment = line.find("//")? + 2;
     let text = &line[comment..];
     let named = text.trim_start();
@@ -136,7 +136,7 @@ pub fn comment_naming(
     let start = directive.range.start + comment + (text.len() - named.len());
     let end = start + named.trim_end().len();
     let collapsed = named.split_whitespace().collect::<Vec<_>>().join(" ");
-    (collapsed == condition).then_some(start..end)
+    (collapsed == condition).then_some(Span::new(start, end))
 }
 
 fn line_start(source: &str, offset: usize) -> usize {
@@ -148,9 +148,9 @@ fn line_start(source: &str, offset: usize) -> usize {
 #[derive(Clone, Debug)]
 pub struct MacroList {
     /// From the `#define` to the end of its last line.
-    pub range: Range<usize>,
+    pub range: Span,
     /// Each line after the `#define`'s, its line break excluded.
-    pub entries: Vec<Range<usize>>,
+    pub entries: Vec<Span>,
 }
 
 /// The `#define` of `name` in `source`, if any.
@@ -159,7 +159,7 @@ pub fn macro_lists(source: &str, name: &str) -> Vec<MacroList> {
         .into_iter()
         .filter(|d| d.keyword == "define")
         .filter(|d| {
-            let defined = &source[d.argument.clone()];
+            let defined = &source[d.argument];
             let end = defined
                 .find(|c: char| !c.is_ascii_alphanumeric() && c != '_')
                 .unwrap_or(defined.len());
@@ -167,19 +167,19 @@ pub fn macro_lists(source: &str, name: &str) -> Vec<MacroList> {
         })
         .map(|d| {
             let mut entries = Vec::new();
-            let mut at = source[d.range.clone()].find('\n').map(|i| d.range.start + i + 1);
+            let mut at = source[d.range].find('\n').map(|i| d.range.start + i + 1);
             while let Some(start) = at.filter(|&s| s < d.range.end) {
                 let end = source[start..d.range.end].find('\n').map_or(d.range.end, |e| start + e);
-                entries.push(start..end);
+                entries.push(Span::new(start, end));
                 at = Some(end + 1);
             }
-            MacroList { range: d.range.clone(), entries }
+            MacroList { range: d.range, entries }
         })
         .collect()
 }
 
 /// Each `BEGIN_METADATA(class...) ... END_METADATA` block in `source`.
-pub fn metadata(source: &str, class: &str) -> Vec<Range<usize>> {
+pub fn metadata(source: &str, class: &str) -> Vec<Span> {
     let mut found = Vec::new();
     let mut at = 0;
     while let Some(begin) = source[at..].find("BEGIN_METADATA(").map(|i| at + i) {
@@ -191,7 +191,7 @@ pub fn metadata(source: &str, class: &str) -> Vec<Range<usize>> {
             break;
         };
         if rest.is_some() {
-            found.push(line_start(source, begin)..end);
+            found.push(Span::new(line_start(source, begin), end));
         }
         at = end;
     }
@@ -207,16 +207,16 @@ mod tests {
         let source = "#if A\na\n#elif B  // B.\nb\n#else\nc\n#endif\n";
         let found = branches(source);
         let conditions: Vec<&str> =
-            found.iter().map(|b| &source[b.directive.argument.clone()]).collect();
+            found.iter().map(|b| &source[b.directive.argument]).collect();
         assert_eq!(conditions, ["A", "B"]);
-        assert_eq!(&source[found[0].range.clone()], "#if A\na\n");
-        assert_eq!(&source[found[1].range.clone()], "#elif B  // B.\nb\n");
+        assert_eq!(&source[found[0].range], "#if A\na\n");
+        assert_eq!(&source[found[1].range], "#elif B  // B.\nb\n");
     }
 
     #[test]
     fn conditions_continue_across_lines() {
         let source = "#if A && \\\n    B\nx\n#endif\n";
         let found = branches(source);
-        assert_eq!(&source[found[0].directive.argument.clone()], "A && \\\n    B");
+        assert_eq!(&source[found[0].directive.argument], "A && \\\n    B");
     }
 }

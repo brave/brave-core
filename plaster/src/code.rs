@@ -6,9 +6,8 @@
 //! Edits to code that read alike across languages: statements, lists of
 //! elements and conditions.
 
-use std::ops::Range;
-
 use crate::edit::{indent_lines, line_indent};
+use crate::span::Span;
 
 /// A regex matching `text` whatever whitespace separates its characters.
 pub fn spaced(text: &str) -> String {
@@ -28,17 +27,13 @@ pub fn parenthesised(text: &str) -> String {
 
 /// The elements of the comma-separated list in `region`, each without the
 /// blanks and comments around it.
-pub fn list_elements(source: &str, region: Range<usize>) -> Vec<Range<usize>> {
+pub fn list_elements(source: &str, region: Span) -> Vec<Span> {
     list_elements_in(source, region, "//")
 }
 
 /// `list_elements`, for a language whose line comments open with
 /// `line_comment`; only `//` languages have block comments.
-pub fn list_elements_in(
-    source: &str,
-    region: Range<usize>,
-    line_comment: &str,
-) -> Vec<Range<usize>> {
+pub fn list_elements_in(source: &str, region: Span, line_comment: &str) -> Vec<Span> {
     let bytes = source.as_bytes();
     let mut elements = Vec::new();
     let (mut first, mut last) = (None, 0);
@@ -70,7 +65,7 @@ pub fn list_elements_in(
             b')' | b']' | b'}' => depth = depth.saturating_sub(1),
             b',' if depth == 0 => {
                 if let Some(start) = first.take() {
-                    elements.push(start..last);
+                    elements.push(Span::new(start, last));
                 }
                 i += 1;
                 continue;
@@ -84,7 +79,7 @@ pub fn list_elements_in(
         i += 1;
     }
     if let Some(start) = first {
-        elements.push(start..last);
+        elements.push(Span::new(start, last));
     }
     elements
 }
@@ -107,37 +102,33 @@ pub fn follows_code(source: &str, offset: usize) -> bool {
 /// Entries after `last`, the last of a comma-separated list: on its line if
 /// the list is written on one, else each on a line of its own, in the list's
 /// trailing comma style.
-pub fn append_to_list(
-    source: &str,
-    last: &Range<usize>,
-    entries: &[String],
-) -> (Range<usize>, String) {
+pub fn append_to_list(source: &str, last: Span, entries: &[String]) -> (Span, String) {
     let rest = &source[last.end..];
     let spaces = rest.len() - rest.trim_start_matches([' ', '\t']).len();
     let trailing = rest[spaces..].starts_with(',');
     if follows_code(source, last.start) && !trailing {
         let text: String = entries.iter().map(|e| format!(", {e}")).collect();
-        return (last.end..last.end, text);
+        return (Span::empty(last.end), text);
     }
     let indent = line_indent(source, last.start);
     if trailing {
         let text: String = entries.iter().map(|e| format!("\n{indent}{e},")).collect();
         let at = last.end + spaces + 1;
-        (at..at, text)
+        (Span::empty(at), text)
     } else {
         let lines: Vec<String> = entries.iter().map(|e| format!("\n{indent}{e}")).collect();
-        (last.end..last.end, format!(",{}", lines.join(",")))
+        (Span::empty(last.end), format!(",{}", lines.join(",")))
     }
 }
 
 /// The span removing the element at `position`: with the comma and what lies
 /// between it and the previous element, so neighbours removed together do
 /// not overlap; the first takes the comma after it instead.
-pub fn element_removal(elements: &[Range<usize>], position: usize) -> Range<usize> {
+pub fn element_removal(elements: &[Span], position: usize) -> Span {
     match (position.checked_sub(1), elements.get(position + 1)) {
-        (Some(previous), _) => elements[previous].end..elements[position].end,
-        (None, Some(next)) => elements[position].start..next.start,
-        (None, None) => elements[position].clone(),
+        (Some(previous), _) => Span::new(elements[previous].end, elements[position].end),
+        (None, Some(next)) => Span::new(elements[position].start, next.start),
+        (None, None) => elements[position],
     }
 }
 
@@ -145,23 +136,22 @@ pub fn element_removal(elements: &[Range<usize>], position: usize) -> Range<usiz
 /// parenthesising either side that would otherwise bind differently.
 pub fn extended_condition(
     source: &str,
-    condition: &Range<usize>,
+    condition: Span,
     joint: &str,
     clause: &str,
-) -> (Range<usize>, String) {
-    extended_expression(source, &(condition.start + 1..condition.end - 1), joint, clause)
+) -> (Span, String) {
+    extended_expression(source, condition.inside(), joint, clause)
 }
 
 /// `inner`, an expression, extended with `joint clause`, parenthesising
 /// either side that would otherwise bind differently.
 pub fn extended_expression(
     source: &str,
-    inner: &Range<usize>,
+    inner: Span,
     joint: &str,
     clause: &str,
-) -> (Range<usize>, String) {
-    let inner = inner.clone();
-    let existing = source[inner.clone()].trim();
+) -> (Span, String) {
+    let existing = source[inner].trim();
     let loose = |text: &str| {
         !enclosed(text) && (text.contains('?') || (joint == "&&" && text.contains("||")))
     };
@@ -169,48 +159,43 @@ pub fn extended_expression(
     if loose(existing) {
         (inner, format!("({existing}) {joint} {clause}"))
     } else {
-        let end = inner.start + source[inner.clone()].trim_end().len();
-        (end..end, format!(" {joint} {clause}"))
+        let end = inner.start + source[inner].trim_end().len();
+        (Span::empty(end), format!(" {joint} {clause}"))
     }
 }
 
 /// `code` as statements before or after `statement`, at its indent.
-pub fn beside(
-    source: &str,
-    statement: &Range<usize>,
-    code: &str,
-    after: bool,
-) -> (Range<usize>, String) {
+pub fn beside(source: &str, statement: Span, code: &str, after: bool) -> (Span, String) {
     let code = indent_lines(code, line_indent(source, statement.start));
     if after {
-        (statement.end..statement.end, format!("\n{code}"))
+        (Span::empty(statement.end), format!("\n{code}"))
     } else {
         let at = line_start(source, statement.start);
-        (at..at, format!("{code}\n"))
+        (Span::empty(at), format!("{code}\n"))
     }
 }
 
 /// `code` in place of `statement`, its later lines at the statement's indent.
-pub fn replacement(source: &str, code: &str, statement: &Range<usize>) -> String {
+pub fn replacement(source: &str, code: &str, statement: Span) -> String {
     indent_lines(code, line_indent(source, statement.start)).trim_start().to_owned()
 }
 
 /// The span removing `statement`: its lines, when it has them to itself.
-pub fn removal(source: &str, statement: &Range<usize>) -> Range<usize> {
+pub fn removal(source: &str, statement: Span) -> Span {
     let rest = &source[statement.end..];
     let line_end = rest.find('\n').map_or(source.len(), |e| statement.end + e + 1);
     let alone =
         !follows_code(source, statement.start) && source[statement.end..line_end].trim().is_empty();
     if alone {
-        line_start(source, statement.start)..line_end
+        Span::new(line_start(source, statement.start), line_end)
     } else {
-        statement.clone()
+        statement
     }
 }
 
 /// The indent of the first line in `body`, a braced block, that is code.
-pub fn inner_indent(source: &str, body: &Range<usize>) -> Option<String> {
-    let inner = &source[body.start + 1..body.end - 1];
+pub fn inner_indent(source: &str, body: Span) -> Option<String> {
+    let inner = &source[body.inside()];
     inner
         .lines()
         .skip(1)
@@ -230,26 +215,26 @@ pub fn inner_indent(source: &str, body: &Range<usize>) -> Option<String> {
 pub fn body_insertion(
     source: &str,
     owner: usize,
-    body: &Range<usize>,
+    body: Span,
     code: &str,
     start: Option<usize>,
     unit: &str,
-) -> (Range<usize>, String) {
+) -> (Span, String) {
     let outer = line_indent(source, owner).to_owned();
     let indent = inner_indent(source, body).unwrap_or_else(|| format!("{outer}{unit}"));
     let code = indent_lines(code, &indent);
-    if source[body.start + 1..body.end - 1].trim().is_empty() {
-        return (body.clone(), format!("{{\n{code}\n{outer}}}"));
+    if source[body.inside()].trim().is_empty() {
+        return (body, format!("{{\n{code}\n{outer}}}"));
     }
     if let Some(at) = start {
-        return (at..at, format!("\n{code}"));
+        return (Span::empty(at), format!("\n{code}"));
     }
     let close = body.end - 1;
     let start = line_start(source, close);
     if source[start..close].trim().is_empty() {
-        (start - 1..start - 1, format!("\n{code}"))
+        (Span::empty(start - 1), format!("\n{code}"))
     } else {
-        (close..close, format!("\n{code}\n{outer}"))
+        (Span::empty(close), format!("\n{code}\n{outer}"))
     }
 }
 

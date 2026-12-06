@@ -7,12 +7,11 @@
 //! scope's binding, or the whole file. Like the C++ vocabulary, it only
 //! records matches and edits on the resolution; `Graph::check` judges them.
 
-use std::ops::Range;
-
 use anyhow::{anyhow, Result};
 
 use crate::decl::{Action, Kind, Pattern};
 use crate::graph::{Edit, Graph, Resolution};
+use crate::span::Span;
 
 /// A regex, compiled with the engine its pattern needs.
 pub enum Compiled {
@@ -49,14 +48,14 @@ pub fn compile(pattern: &Pattern) -> Result<Compiled> {
 
 impl Compiled {
     /// Each match in `text`, with `replace` expanded for it.
-    pub fn replacements(&self, text: &str, replace: &str) -> Result<Vec<(Range<usize>, String)>> {
+    pub fn replacements(&self, text: &str, replace: &str) -> Result<Vec<(Span, String)>> {
         let mut found = Vec::new();
         match self {
             Compiled::Plain(regex) => {
                 for captures in regex.captures_iter(text) {
                     let mut expanded = String::new();
                     captures.expand(replace, &mut expanded);
-                    found.push((captures.get(0).expect("group 0 exists").range(), expanded));
+                    found.push((captures.get(0).expect("group 0 exists").range().into(), expanded));
                 }
             }
             Compiled::Fancy(regex) => {
@@ -64,7 +63,7 @@ impl Compiled {
                     let captures = captures?;
                     let mut expanded = String::new();
                     captures.expand(replace, &mut expanded);
-                    found.push((captures.get(0).expect("group 0 exists").range(), expanded));
+                    found.push((captures.get(0).expect("group 0 exists").range().into(), expanded));
                 }
             }
         }
@@ -78,12 +77,12 @@ fn line_end(source: &str, offset: usize) -> usize {
 }
 
 /// The lines `scope` spans, each without its line break.
-fn lines(source: &str, scope: &Range<usize>) -> Vec<Range<usize>> {
+fn lines(source: &str, scope: Span) -> Vec<Span> {
     let mut found = Vec::new();
     let mut at = line_start(source, scope.start);
     loop {
         let end = line_end(source, at);
-        found.push(at..end);
+        found.push(Span::new(at, end));
         if end >= scope.end || end >= source.len() {
             return found;
         }
@@ -99,16 +98,16 @@ fn line_start(source: &str, offset: usize) -> usize {
 fn bind(
     node: &crate::graph::Node,
     source: &str,
-    scope: &Range<usize>,
-) -> Result<Vec<Range<usize>>> {
+    scope: Span,
+) -> Result<Vec<Span>> {
     let collapse = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
     Ok(match node.kind {
-        Kind::TextFile => std::iter::once(0..source.len()).collect(),
+        Kind::TextFile => vec![Span::up_to(source.len())],
         Kind::TextLine => {
             let wanted = collapse(&node.name);
             lines(source, scope)
                 .into_iter()
-                .filter(|l| collapse(&source[l.clone()]) == wanted)
+                .filter(|l| collapse(&source[*l]) == wanted)
                 .collect()
         }
         Kind::TextRegion => {
@@ -116,13 +115,13 @@ fn bind(
             let all = lines(source, scope);
             let mut found = Vec::new();
             for (i, line) in all.iter().enumerate() {
-                if !source[line.clone()].contains(node.name.as_str()) {
+                if !source[*line].contains(node.name.as_str()) {
                     continue;
                 }
                 if let Some(end) =
-                    all[i + 1..].iter().find(|l| source[(*l).clone()].contains(end_text))
+                    all[i + 1..].iter().find(|l| source[**l].contains(end_text))
                 {
-                    found.push(line.start..end.end);
+                    found.push(Span::new(line.start, end.end));
                 }
             }
             found
@@ -132,9 +131,9 @@ fn bind(
                 unreachable!("anchors hold their pattern");
             };
             compile(pattern)?
-                .replacements(&source[scope.clone()], "")?
+                .replacements(&source[scope], "")?
                 .into_iter()
-                .map(|(r, _)| r.start + scope.start..r.end + scope.start)
+                .map(|(span, _)| span.shifted(scope.start))
                 .collect()
         }
         _ => unreachable!("only text scopes and anchors bind here"),
@@ -145,8 +144,8 @@ fn bind(
 fn plan(
     node: &crate::graph::Node,
     source: &str,
-    range: &Range<usize>,
-) -> Vec<(usize, Range<usize>, String)> {
+    range: Span,
+) -> Vec<(usize, Span, String)> {
     let indent = crate::edit::line_indent(source, range.start);
     let lines_of = |code: &str| crate::edit::indent_lines(code, indent);
     let before = line_start(source, range.start);
@@ -154,28 +153,28 @@ fn plan(
     let mut edits = Vec::new();
     for (index, action) in node.actions.iter().enumerate() {
         let edit = match (node.kind, action) {
-            (Kind::TextFile, Action::Prepend(code)) => (0..0, format!("{code}\n")),
+            (Kind::TextFile, Action::Prepend(code)) => (Span::empty(0), format!("{code}\n")),
             (Kind::TextFile, Action::Append(blocks)) => {
                 let lead = if source.is_empty() || source.ends_with('\n') { "" } else { "\n" };
                 let text: String = blocks.iter().map(|c| format!("{c}\n")).collect();
-                (source.len()..source.len(), format!("{lead}{text}"))
+                (Span::empty(source.len()), format!("{lead}{text}"))
             }
             (Kind::TextLine | Kind::Anchor, Action::InsertBefore(code))
             | (Kind::Anchor, Action::AnchorCode { code, after: false, .. }) => {
-                (before..before, format!("{}\n", lines_of(code)))
+                (Span::empty(before), format!("{}\n", lines_of(code)))
             }
             (Kind::TextLine | Kind::Anchor, Action::InsertAfter(code))
             | (Kind::Anchor, Action::AnchorCode { code, after: true, .. }) => {
-                (after..after, format!("\n{}", lines_of(code)))
+                (Span::empty(after), format!("\n{}", lines_of(code)))
             }
             (Kind::TextLine, Action::ReplaceStatement(code)) => {
-                (before + indent.len()..after, lines_of(code).trim_start().to_owned())
+                (Span::new(before + indent.len(), after), lines_of(code).trim_start().to_owned())
             }
             // After the region's first line, and before its last.
             (Kind::TextRegion, Action::Prepend(code)) => {
                 let at = line_end(source, range.start);
                 (
-                    at..at,
+                    Span::empty(at),
                     format!(
                         "\n{}",
                         crate::edit::indent_lines(
@@ -196,7 +195,7 @@ fn plan(
                     .iter()
                     .map(|c| format!("{}\n", crate::edit::indent_lines(c, inner)))
                     .collect();
-                (at..at, text)
+                (Span::empty(at), text)
             }
             (_, action) if action.is_shared() => continue,
             _ => unreachable!("declare only builds valid text actions"),
@@ -214,18 +213,18 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolut
         let node = &graph.nodes[id];
         if matches!(node.kind, Kind::TextFile | Kind::TextLine | Kind::TextRegion | Kind::Anchor) {
             let scope = match node.parent {
-                None => 0..source.len(),
+                None => Span::up_to(source.len()),
                 Some(parent) => match resolution.bindings.get(&parent).map(Vec::as_slice) {
-                    Some([range]) => range.clone(),
+                    Some([span]) => *span,
                     _ => continue,
                 },
             };
-            let mut found = bind(node, source, &scope)?;
+            let mut found = bind(node, source, scope)?;
             if let Some(nth) = node.nth {
                 found = found.into_iter().nth(nth as usize - 1).into_iter().collect();
             }
-            if let [range] = found.as_slice() {
-                for (index, range, text) in plan(node, source, range) {
+            if let [span] = found.as_slice() {
+                for (index, range, text) in plan(node, source, *span) {
                     resolution.edits.push(Edit {
                         range,
                         text,
@@ -245,18 +244,18 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolut
             unreachable!("regex nodes hold their regex");
         };
         let scope = match node.parent {
-            None => 0..source.len(),
+            None => Span::up_to(source.len()),
             Some(parent) => match resolution.bindings.get(&parent).map(Vec::as_slice) {
-                Some([range]) => range.clone(),
+                Some([span]) => *span,
                 // The check reports the unmatched or ambiguous scope.
                 _ => continue,
             },
         };
         let compiled = compile(pattern)?;
         let mut bindings = Vec::new();
-        for (range, text) in compiled.replacements(&source[scope.clone()], replace)? {
-            let range = range.start + scope.start..range.end + scope.start;
-            bindings.push(range.clone());
+        for (range, text) in compiled.replacements(&source[scope], replace)? {
+            let range = range.shifted(scope.start);
+            bindings.push(range);
             resolution.edits.push(Edit {
                 range,
                 text,

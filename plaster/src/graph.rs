@@ -13,7 +13,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
-use std::ops::Range;
+use crate::span::Span;
 
 use anyhow::{bail, Result};
 
@@ -563,7 +563,7 @@ impl Graph {
         let mut errors = Vec::new();
         let bound = |id: NodeId| resolution.bindings.get(&id).map(Vec::as_slice).unwrap_or(&[]);
         let single = |id: NodeId| match bound(id) {
-            [range] => Some(range.clone()),
+            [span] => Some(*span),
             _ => None,
         };
 
@@ -607,7 +607,7 @@ impl Graph {
                 errors.push(format!("{}: {} {problem}", node.origin, node.describe()));
             }
             if let Some(outer) = node.parent.and_then(single)
-                && bound(id).iter().any(|range| range.start < outer.start || outer.end < range.end)
+                && bound(id).iter().any(|&span| !outer.contains(span))
             {
                 errors.push(format!("{}: {} lies outside {place}", node.origin, node.describe()));
             }
@@ -615,7 +615,7 @@ impl Graph {
 
         // Two scopes declaring the same upstream construct, e.g. `cxx.type`
         // and `cxx.struct` of one struct, would each edit it independently.
-        let mut claimed: HashMap<Range<usize>, NodeId> = HashMap::new();
+        let mut claimed: HashMap<Span, NodeId> = HashMap::new();
         for id in self.file_nodes(file) {
             if self.nodes[id].kind == Kind::Regex {
                 continue;
@@ -639,7 +639,7 @@ impl Graph {
         for edit in &resolution.edits {
             if let Some(within) = edit.within
                 && let Some(outer) = single(within)
-                && (edit.range.start < outer.start || outer.end < edit.range.end)
+                && !outer.contains(edit.range)
             {
                 errors.push(format!(
                     "{}: an edit lies outside {}",
@@ -647,7 +647,7 @@ impl Graph {
                     self.nodes[within].describe()
                 ));
             }
-            if !edit.range.is_empty() && source[edit.range.clone()] == edit.text {
+            if !edit.range.is_empty() && source[edit.range] == edit.text {
                 errors.push(format!(
                     "{}: replacing `{}` with itself changes nothing",
                     self.maker(edit).origin,
@@ -681,11 +681,7 @@ impl Graph {
 
         for (i, a) in resolution.edits.iter().enumerate() {
             for b in &resolution.edits[i + 1..] {
-                let overlaps = a.range.start < b.range.end && b.range.start < a.range.end;
-                let inside = |p: &Edit, q: &Edit| {
-                    p.range.start < q.range.start && q.range.start < p.range.end
-                };
-                if overlaps || inside(a, b) || inside(b, a) {
+                if a.range.overlaps(b.range) {
                     let (a, b) = (&self.maker(a).origin, &self.maker(b).origin);
                     errors.push(format!("edits overlap: {a} and {b}"));
                 }
@@ -699,7 +695,7 @@ impl Graph {
 #[derive(Clone, Debug)]
 pub struct Edit {
     /// The span replaced; empty for an insertion.
-    pub range: Range<usize>,
+    pub range: Span,
     /// What takes its place.
     pub text: String,
     /// The node whose span the edit must lie within, if any.
@@ -715,7 +711,7 @@ pub struct Edit {
 #[derive(Debug, Default)]
 pub struct Resolution {
     /// Every span each node matched within its parent's.
-    pub bindings: HashMap<NodeId, Vec<Range<usize>>>,
+    pub bindings: HashMap<NodeId, Vec<Span>>,
     /// In declaration order, which orders insertions at the same offset.
     pub edits: Vec<Edit>,
     /// What resolution found that keeps a node's action from applying, e.g.
@@ -730,9 +726,9 @@ pub struct Resolution {
 #[derive(Clone, Debug)]
 pub struct Move {
     /// The span moved.
-    pub range: Range<usize>,
+    pub range: Span,
     /// The span cut, with the blank lines it takes.
-    pub cut: Range<usize>,
+    pub cut: Span,
     /// Where it goes.
     pub to: usize,
     /// What goes ahead of it there.

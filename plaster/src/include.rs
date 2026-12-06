@@ -186,7 +186,7 @@ fn regions(source: &str, includes: &[Match]) -> Vec<Vec<Vec<Include>>> {
     let mut previous: Option<usize> = None;
     for found in includes {
         let header_range = found.captures.get("HEADER").expect("includes bind it");
-        let Some(header) = DECORATED_HEADER.find(&source[header_range.clone()]) else {
+        let Some(header) = DECORATED_HEADER.find(&source[*header_range]) else {
             previous = None;
             continue;
         };

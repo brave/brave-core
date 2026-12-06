@@ -5,7 +5,6 @@
 
 //! TypeScript vocabulary: bindings and edits, recorded on the graph.
 
-use std::ops::Range;
 
 use anyhow::Result;
 use serde_json::{json, Value};
@@ -20,6 +19,7 @@ use crate::decl::{Action, Kind};
 use crate::edit::{indent_lines, line_indent};
 use crate::graph::{Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
+use crate::span::Span;
 
 const LANGUAGE: Language = Language::TypeScript;
 const FIRST_STATEMENT: &str = "first_statement";
@@ -289,18 +289,18 @@ impl Resolver<'_> {
     fn bind(&mut self, id: NodeId) {
         let node = &self.graph.nodes[id];
         let parent = match node.parent {
-            Some(p) => self.single(p).map(|m| m.range.clone()),
-            None => Some(0..self.source.len()),
+            Some(p) => self.single(p).map(|m| m.range),
+            None => Some(Span::up_to(self.source.len())),
         };
         let Some(parent) = parent else {
             self.resolution.bindings.insert(id, Vec::new());
             return;
         };
-        let mut found: Vec<Range<usize>> = self
+        let mut found: Vec<Span> = self
             .matches(&format!("node_{id}"))
             .iter()
-            .filter(|m| parent.start <= m.range.start && m.range.end <= parent.end)
-            .map(|m| m.range.clone())
+            .filter(|m| parent.contains(m.range))
+            .map(|m| m.range)
             .collect();
         if let Some(nth) = node.nth {
             found.sort_by_key(|r| r.start);
@@ -314,18 +314,18 @@ impl Resolver<'_> {
         let Some(found) = self.single(id) else {
             return Vec::new();
         };
-        let range = found.range.clone();
+        let range = found.range;
         let mut inner: Vec<Match> = self
             .matches(&format!("node_{id}_{rule}"))
             .iter()
-            .filter(|m| range.start <= m.range.start && m.range.end <= range.end)
+            .filter(|m| range.contains(m.range))
             .cloned()
             .collect();
         inner.sort_by_key(|m| m.range.start);
         inner
     }
 
-    fn edit(&mut self, id: NodeId, index: usize, range: Range<usize>, text: String) {
+    fn edit(&mut self, id: NodeId, index: usize, range: Span, text: String) {
         self.resolution.edits.push(Edit {
             range,
             text,
@@ -335,7 +335,7 @@ impl Resolver<'_> {
         });
     }
 
-    fn edit_beside(&mut self, id: NodeId, index: usize, range: Range<usize>, text: String) {
+    fn edit_beside(&mut self, id: NodeId, index: usize, range: Span, text: String) {
         self.edit(id, index, range, text);
         self.resolution.edits.last_mut().expect("just added").within = None;
     }
@@ -345,11 +345,11 @@ impl Resolver<'_> {
     }
 
     /// The named imports from `module`, braces included.
-    fn named_imports_from(&self, module: &str) -> Option<Range<usize>> {
+    fn named_imports_from(&self, module: &str) -> Option<Span> {
         self.matches(IMPORTS).iter().find_map(|m| {
-            let source = &self.source[m.captures["SOURCE"].clone()];
+            let source = &self.source[m.captures["SOURCE"]];
             let named = m.captures.get("NAMED")?;
-            (source.trim_matches(['\'', '"']) == module).then(|| named.clone())
+            (source.trim_matches(['\'', '"']) == module).then_some(*named)
         })
     }
 
@@ -378,9 +378,9 @@ impl Resolver<'_> {
                             made_by.push((id, index));
                             continue;
                         };
-                        let elements = list_elements(self.source, list.start + 1..list.end - 1);
+                        let elements = list_elements(self.source, list.inside());
                         let present = names.iter().find(|n| {
-                            elements.iter().any(|e| collapse(&self.source[e.clone()]) == **n)
+                            elements.iter().any(|e| collapse(&self.source[*e]) == **n)
                         });
                         if let Some(present) = present {
                             let (name, module) = (present.to_string(), module.to_string());
@@ -389,12 +389,12 @@ impl Resolver<'_> {
                         }
                         match elements.last() {
                             Some(last) => {
-                                let (range, text) = append_to_list(self.source, last, names);
+                                let (range, text) = append_to_list(self.source, *last, names);
                                 self.edit(id, index, range, text);
                             }
                             None => {
                                 let at = list.start + 1;
-                                self.edit(id, index, at..at, names.join(", "));
+                                self.edit(id, index, Span::empty(at), names.join(", "));
                             }
                         }
                     }
@@ -411,7 +411,7 @@ impl Resolver<'_> {
         };
         // Imports join an import or export block, and are set apart from
         // code by a blank line.
-        let opening = &self.source[first.range.clone()];
+        let opening = &self.source[first.range];
         let joins = ["import", "export"].iter().any(|k| {
             opening
                 .strip_prefix(k)
@@ -427,7 +427,7 @@ impl Resolver<'_> {
             attached_comments(self.source, first.range.start)
         };
         self.resolution.edits.push(Edit {
-            range: at..at,
+            range: Span::empty(at),
             text,
             within: Some(id),
             creates: None,
@@ -440,10 +440,10 @@ impl Resolver<'_> {
         let Some(found) = self.single(id).cloned() else {
             return;
         };
-        let body = found.captures["BODY"].clone();
+        let body = found.captures["BODY"];
         let start = at_start.then_some(body.start + 1);
         let (range, text) =
-            body_insertion(self.source, found.range.start, &body, code, start, INDENT);
+            body_insertion(self.source, found.range.start, body, code, start, INDENT);
         self.edit(id, index, range, text);
     }
 
@@ -459,7 +459,7 @@ impl Resolver<'_> {
         let named: Vec<Match> = self
             .within(id, "members")
             .into_iter()
-            .filter(|m| self.source[m.captures["NAME"].clone()] == *after)
+            .filter(|m| self.source[m.captures["NAME"]] == *after)
             .collect();
         let [member] = named.as_slice() else {
             let conflict = match named.len() {
@@ -472,21 +472,21 @@ impl Resolver<'_> {
         // After its line, which holds the `;` ending it.
         let end = line_end(self.source, member.range.end);
         let indent = line_indent(self.source, member.range.start);
-        self.edit(id, index, end..end, format!("\n{}", indent_lines(&code, indent)));
+        self.edit(id, index, Span::empty(end), format!("\n{}", indent_lines(&code, indent)));
     }
 
     /// The statement a scope's insertions go around: its own, or for a
     /// call, the innermost statement holding it.
-    fn statement_of(&self, id: NodeId) -> Option<Range<usize>> {
-        let found = self.single(id)?.range.clone();
+    fn statement_of(&self, id: NodeId) -> Option<Span> {
+        let found = self.single(id)?.range;
         if self.graph.nodes[id].kind != Kind::TsCall {
             return Some(found);
         }
         self.matches(&format!("node_{id}_statement"))
             .iter()
-            .map(|m| m.range.clone())
-            .filter(|r| r.start <= found.start && found.end <= r.end)
-            .min_by_key(|r| r.end - r.start)
+            .map(|m| m.range)
+            .filter(|r| r.contains(found))
+            .min_by_key(|r| r.len())
     }
 
     fn insert_around(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
@@ -499,22 +499,22 @@ impl Resolver<'_> {
             }
             return;
         };
-        let (range, text) = beside(self.source, &statement, code, after);
+        let (range, text) = beside(self.source, statement, code, after);
         self.edit_beside(id, index, range, text);
     }
 
     /// Members before the member, above its doc comment, or after it.
     fn insert_beside_member(&mut self, id: NodeId, index: usize, code: &str, after: bool) {
-        let Some(found) = self.single(id).map(|m| m.range.clone()) else {
+        let Some(found) = self.single(id).map(|m| m.range) else {
             return;
         };
         let code = indent_lines(code, line_indent(self.source, found.start));
         if after {
             let end = line_end(self.source, found.end);
-            self.edit_beside(id, index, end..end, format!("\n{code}"));
+            self.edit_beside(id, index, Span::empty(end), format!("\n{code}"));
         } else {
             let at = attached_comments(self.source, line_start(self.source, found.start));
-            self.edit_beside(id, index, at..at, format!("{code}\n"));
+            self.edit_beside(id, index, Span::empty(at), format!("{code}\n"));
         }
     }
 
@@ -524,11 +524,11 @@ impl Resolver<'_> {
         };
         match code {
             Some(code) => {
-                let text = replacement(self.source, code, &statement);
+                let text = replacement(self.source, code, statement);
                 self.edit_beside(id, index, statement, text);
             }
             None => {
-                let range = removal(self.source, &statement);
+                let range = removal(self.source, statement);
                 self.edit_beside(id, index, range, String::new());
             }
         }
@@ -543,28 +543,28 @@ impl Resolver<'_> {
         let empty = self.source[args.start + 1..close].trim().is_empty();
         let text = if empty { argument.to_owned() } else { format!(", {argument}") };
         let at = if empty { args.start + 1 } else { close };
-        self.edit(id, index, at..close.max(at), text);
+        self.edit(id, index, Span::new(at, close.max(at)), text);
     }
 
     fn replace_callee(&mut self, id: NodeId, index: usize, callee: &str) {
         let Some(found) = self.single(id).cloned() else {
             return;
         };
-        self.edit(id, index, found.captures["CALLEE"].clone(), callee.to_owned());
+        self.edit(id, index, found.captures["CALLEE"], callee.to_owned());
     }
 
     /// The span of a list's elements: within a variable's array or object,
     /// or the object `properties` returns.
-    fn list_region(&mut self, id: NodeId) -> Option<Range<usize>> {
+    fn list_region(&mut self, id: NodeId) -> Option<Span> {
         let found = self.single(id)?.clone();
         let list = match found.captures.get("OBJECT").or(found.captures.get("VALUE")) {
-            Some(list) if self.source[list.clone()].starts_with(['[', '{']) => list.clone(),
+            Some(list) if self.source[*list].starts_with(['[', '{']) => *list,
             _ => {
                 self.conflict(id, Conflict::NotArrayOrObject);
                 return None;
             }
         };
-        Some(list.start + 1..list.end - 1)
+        Some(list.inside())
     }
 
     fn append_elements(&mut self, id: NodeId, index: usize, added: &[String]) {
@@ -582,14 +582,14 @@ impl Resolver<'_> {
             .collect();
         // After the last element, removed or not, as removing one takes the
         // comma before it; at the start if none remains.
-        let elements = list_elements(self.source, region.clone());
-        let kept = elements.iter().any(|e| !removed.contains(&collapse(&self.source[e.clone()])));
+        let elements = list_elements(self.source, region);
+        let kept = elements.iter().any(|e| !removed.contains(&collapse(&self.source[*e])));
         match elements.last() {
             Some(last) if kept => {
-                let (range, text) = append_to_list(self.source, last, added);
+                let (range, text) = append_to_list(self.source, *last, added);
                 self.edit(id, index, range, text);
             }
-            _ => self.edit(id, index, region.start..region.start, added.join(", ")),
+            _ => self.edit(id, index, Span::empty(region.start), added.join(", ")),
         }
     }
 
@@ -600,8 +600,8 @@ impl Resolver<'_> {
         let elements = list_elements(self.source, region);
         for (old, new) in replaced {
             let wanted = collapse(old);
-            match elements.iter().find(|e| collapse(&self.source[(*e).clone()]) == wanted) {
-                Some(element) => self.edit(id, index, element.clone(), new.clone()),
+            match elements.iter().find(|e| collapse(&self.source[**e]) == wanted) {
+                Some(element) => self.edit(id, index, *element, new.clone()),
                 None => self.conflict(id, Conflict::NoElement(wanted.clone())),
             }
         }
@@ -615,7 +615,7 @@ impl Resolver<'_> {
         for name in names {
             let wanted = collapse(name);
             let Some(position) =
-                elements.iter().position(|e| collapse(&self.source[e.clone()]) == wanted)
+                elements.iter().position(|e| collapse(&self.source[*e]) == wanted)
             else {
                 self.conflict(id, Conflict::NoElement(wanted.clone()));
                 continue;
@@ -626,13 +626,13 @@ impl Resolver<'_> {
     }
 
     fn add_entries(&mut self, id: NodeId, index: usize, entries: &[String]) {
-        let Some(last) = self.within(id, "entries").last().map(|m| m.range.clone()) else {
+        let Some(last) = self.within(id, "entries").last().map(|m| m.range) else {
             if self.single(id).is_some() {
                 self.conflict(id, Conflict::NoEntries);
             }
             return;
         };
-        let (range, text) = append_to_list(self.source, &last, entries);
+        let (range, text) = append_to_list(self.source, last, entries);
         self.edit(id, index, range, text);
     }
 
@@ -667,12 +667,12 @@ impl Resolver<'_> {
                 Action::AddEntries { entries, .. } => self.add_entries(id, index, entries),
                 Action::SetValue(value) => {
                     if let Some(found) = self.single(id).cloned() {
-                        self.edit(id, index, found.captures["VALUE"].clone(), value.clone());
+                        self.edit(id, index, found.captures["VALUE"], value.clone());
                     }
                 }
                 Action::InsertElementsAfter(entries) => {
-                    if let Some(found) = self.single(id).map(|m| m.range.clone()) {
-                        let (range, text) = append_to_list(self.source, &found, entries);
+                    if let Some(found) = self.single(id).map(|m| m.range) {
+                        let (range, text) = append_to_list(self.source, found, entries);
                         self.edit_beside(id, index, range, text);
                     }
                 }
@@ -708,7 +708,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
     let mut resolver = Resolver { graph, source, found: &found, resolution: Resolution::default() };
     for &id in &nodes {
         if graph.nodes[id].kind == Kind::TsImports {
-            resolver.resolution.bindings.insert(id, std::iter::once(0..source.len()).collect());
+            resolver.resolution.bindings.insert(id, vec![Span::up_to(source.len())]);
         } else {
             resolver.bind(id);
         }
