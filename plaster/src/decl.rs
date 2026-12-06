@@ -482,6 +482,8 @@ pub enum Action {
     InsertElementsAfter(Vec<String>),
     /// Decorates a Python function or class, nearest its `def`.
     AddDecorator(String),
+    /// Declares a GN target with another call, e.g. `component`.
+    Retype(String),
     /// Removes a statement, and the line break ending its line.
     Remove,
     /// Inserts elements at the start of a list, after the comments opening

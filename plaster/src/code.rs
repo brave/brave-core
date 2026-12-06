@@ -162,7 +162,9 @@ pub fn extended_expression(
 ) -> (Range<usize>, String) {
     let inner = inner.clone();
     let existing = source[inner.clone()].trim();
-    let loose = |text: &str| text.contains('?') || (joint == "&&" && text.contains("||"));
+    let loose = |text: &str| {
+        !enclosed(text) && (text.contains('?') || (joint == "&&" && text.contains("||")))
+    };
     let clause = if loose(clause) { format!("({clause})") } else { clause.to_owned() };
     if loose(existing) {
         (inner, format!("({existing}) {joint} {clause}"))
@@ -249,4 +251,26 @@ pub fn body_insertion(
     } else {
         (close..close, format!("\n{code}\n{outer}"))
     }
+}
+
+/// Whether `text` is one parenthesised expression, its parentheses matching.
+fn enclosed(text: &str) -> bool {
+    let text = text.trim();
+    if !text.starts_with('(') {
+        return false;
+    }
+    let mut depth = 0;
+    for (i, c) in text.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return i == text.len() - 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    false
 }

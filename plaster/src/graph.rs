@@ -285,7 +285,9 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Kind::Method | Kind::Section | Kind::Constructor | Kind::Destructor => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],
-        Kind::GnCondition => &[Some(Kind::GnTarget)],
+        Kind::GnCondition => {
+            &[None, Some(Kind::GnTarget), Some(Kind::GnTemplate), Some(Kind::GnCondition)]
+        }
         Kind::Regex => ANYWHERE,
     }
 }

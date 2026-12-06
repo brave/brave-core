@@ -995,7 +995,7 @@ py.assignment("hooks",
 | `gn.imports()` | the file's imports |
 | `gn.template(name)` | a `template()` |
 | `gn.target(name, type = None)` | a target; the name may be an expression (`"target_name"`) |
-| `gn.condition(expr)` | an `if` block directly in a target; created after the list's assignment if missing |
+| `gn.condition(expr)` | an `if` block by its condition, whitespace aside: directly in a target, created after the list's assignment if missing; or anywhere in a template, a condition or the file |
 | `gn.variable(name)` | a file-scope assignment |
 
 | Action | Today |
@@ -1007,8 +1007,8 @@ py.assignment("hooks",
 | `append = code` (code, or a list of blocks, closing the body) | `append_to_target` (31) |
 | `gn.imports(add = [...])`: above the first statement, joining any imports | `add_import` (18), `add_literal_to_list`'s `import` |
 | `add` / `subtract` on `gn.variable`, `imported = True` for one an import supplies | `add_literal_to_variable` (15), `subtract_literal_from_variable` (0) |
-| `retype = "component"` | regex (`source_set(` → `component(`) |
-| `and_condition`, `set_condition` | 15 regexes (`enable_desktop_android_extensions`) |
+| `retype = "component"`: the call declaring a target | 2 regexes (`source_set(` → `component(`) |
+| `set_condition = expr` (in each of `expect` blocks), `add_and`, `add_or` on `gn.condition` | 8 regexes (`enable_desktop_android_extensions`) |
 
 Every GN action resolves with ast-grep matchers over `tree-sitter-gn`. A query
 on the imported Brave `.gni` checks that each `gn.var` exists there, which

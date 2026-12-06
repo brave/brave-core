@@ -1010,7 +1010,8 @@ fn gn_members(builder: &mut GlobalsBuilder) {
     /// template). `type` names the call declaring it, e.g. `source_set`, for
     /// a name declared more than once. `add` adds each value to its list,
     /// after the list's assignment or as a new one; `extend` appends at the
-    /// end of the body, for a list defined elsewhere.
+    /// end of the body, for a list defined elsewhere. `retype` declares it
+    /// with another call, e.g. `component`.
     // One parameter per keyword argument the scope takes.
     #[allow(clippy::too_many_arguments)]
     fn target<'v>(
@@ -1023,10 +1024,14 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert: Option<DictRef<'v>>,
         #[starlark(require = named)] set: Option<DictRef<'v>>,
         #[starlark(require = named)] remove: Option<Value<'v>>,
+        #[starlark(require = named)] retype: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions =
             list_values("gn.target", add, |list, value| Action::AddToList { list, value })?;
+        if let Some(function) = retype {
+            actions.push(Action::Retype(function.to_owned()));
+        }
         actions.extend(list_values("gn.target", insert, |list, value| Action::InsertIntoList {
             list,
             value,
@@ -1063,17 +1068,43 @@ fn gn_members(builder: &mut GlobalsBuilder) {
         declare(eval, Kind::GnTemplate, name, vec![], &children.items)
     }
 
-    /// An `if` block directly in the enclosing target, by its condition as
-    /// written. `add` adds each value at the end of the block, which is
-    /// created after the list's assignment if the target has none.
+    /// An `if` block, by its condition, whitespace aside: directly in the
+    /// enclosing target, or anywhere within the enclosing template or
+    /// condition, or the file. `add` adds each value at the end of a
+    /// target's block, which is created after the list's assignment if the
+    /// target has none. `set_condition` replaces the condition, in each of
+    /// `expect` blocks; `add_and` and `add_or` extend it.
+    #[allow(clippy::too_many_arguments)]
     fn condition<'v>(
         #[starlark(require = pos)] condition: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add: Option<DictRef<'v>>,
+        #[starlark(require = named)] set_condition: Option<&str>,
+        #[starlark(require = named)] add_and: Option<&str>,
+        #[starlark(require = named)] add_or: Option<&str>,
+        #[starlark(require = named)] expect: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let actions =
+        let mut actions =
             list_values("gn.condition", add, |list, value| Action::AddToList { list, value })?;
-        declare(eval, Kind::GnCondition, condition, actions, &[])
+        match (set_condition, expect) {
+            (Some(value), expect) => actions.push(Action::SetCondition {
+                value: value.to_owned(),
+                expect: expect_count("gn.condition", expect)?,
+            }),
+            (None, Some(_)) => {
+                bail!("gn.condition: `expect` counts the blocks `set_condition` sets")
+            }
+            (None, None) => {}
+        }
+        if let Some(clause) = add_and {
+            actions.push(Action::AddAnd(clause.to_owned()));
+        }
+        if let Some(clause) = add_or {
+            actions.push(Action::AddOr(clause.to_owned()));
+        }
+        let condition = condition.split_whitespace().collect::<Vec<_>>().join(" ");
+        declare(eval, Kind::GnCondition, &condition, actions, &children.items)
     }
 
     /// A list variable the file assigns at the top level: `add` appends
@@ -2577,6 +2608,19 @@ fn construction_scope<'v>(
         _ => bail!("{what}: give `replace` or `factory`"),
     };
     declare(eval, kind, r#type, vec![action], &[])
+}
+
+/// How many times `expect` says a scope matches: a positive count, or
+/// `"1+"`; once if not given.
+fn expect_count(what: &str, expect: Option<Value>) -> Result<Expect> {
+    match expect {
+        None => Ok(Expect::Exactly(1)),
+        Some(value) if value.unpack_str() == Some("1+") => Ok(Expect::AtLeastOne),
+        Some(value) => match value.unpack_i32() {
+            Some(n) if n > 0 => Ok(Expect::Exactly(n as u32)),
+            _ => bail!("{what}: `expect` is a positive count or \"1+\", got `{value}`"),
+        },
+    }
 }
 
 fn globals() -> Globals {

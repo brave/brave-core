@@ -1,0 +1,25 @@
+import("//build/config/features.gni")
+
+if (enable_desktop_android_extensions) {
+  sources = [ "a.cc" ]
+}
+
+source_set("permissions_common") {
+  sources = [ "b.cc" ]
+}
+
+if (is_android) {
+  if (enable_desktop_android_extensions) {
+    deps = [ ":c" ]
+  }
+}
+
+if (enable_service_discovery) {
+  sources += [ "mdns.cc" ]
+}
+
+template("brave_template") {
+  if (is_win || is_mac) {
+    deps = [ ":d" ]
+  }
+}

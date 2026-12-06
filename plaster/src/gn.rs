@@ -98,16 +98,57 @@ fn assignment_rule(scope: &Scope, list: &str) -> Value {
 }
 
 /// The bodies of the `if`s the target declares directly whose condition
-/// `condition` (a regex) matches.
+/// `condition` (a regex) matches, capturing the condition.
 fn condition_rule(scope: &Scope, condition: &str) -> Value {
     json!({
         "kind": "block",
         "inside": {
             "kind": "if_statement",
-            "has": {"field": "condition", "regex": condition},
+            "has": {"field": "condition", "regex": condition, "pattern": "$CONDITION"},
             "inside": {"kind": "block", "inside": body_holder(scope)},
         },
     })
+}
+
+/// The block of a condition: directly in its target, or anywhere within
+/// its template, condition or file. Only the node's own rule captures its
+/// condition, as ast-grep unifies captures of one name.
+fn condition_block_rule(graph: &Graph, id: NodeId, capture: bool) -> Value {
+    let node = &graph.nodes[id];
+    let condition = crate::code::spaced(&node.name);
+    let parent = node.parent.map(|p| (p, graph.nodes[p].kind));
+    if let Some((target, Kind::GnTarget)) = parent {
+        let mut rule = condition_rule(&scope_of(graph, target), &condition);
+        if !capture {
+            rule["inside"]["has"]["pattern"] = json!("$_");
+        }
+        return rule;
+    }
+    let mut has = json!({"field": "condition", "regex": condition});
+    if capture {
+        has["pattern"] = json!("$CONDITION");
+    }
+    let mut if_statement = json!({"kind": "if_statement", "has": has});
+    if let Some((parent, kind)) = parent {
+        let mut owner = match kind {
+            Kind::GnTemplate => template_rule(&graph.nodes[parent].name),
+            _ => condition_block_rule(graph, parent, false),
+        };
+        owner["stopBy"] = json!("end");
+        if_statement["inside"] = owner;
+    }
+    json!({"kind": "block", "inside": if_statement})
+}
+
+/// The call declaring a target, capturing the function it calls.
+fn target_call_rule(scope: &Scope) -> Value {
+    json!({"kind": "primary_expression", "has": {"kind": "call_expression", "all": [
+        {"has": {"field": "function", "pattern": "$FUNCTION", "regex": scope.kind.as_deref().map_or(".".to_owned(), exact)}},
+        {"has": {"kind": "primary_expression", "any": [
+            {"regex": exact(&format!("\"{}\"", scope.target))},
+            {"regex": exact(&scope.target)},
+        ]}},
+    ]}})
 }
 
 fn template_rule(name: &str) -> Value {
@@ -619,10 +660,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         let rule = match node.kind {
             Kind::GnTarget => body_rule(&scope_of(graph, id)),
             Kind::GnTemplate => template_rule(&node.name),
-            Kind::GnCondition => {
-                let target = node.parent.expect("conditions are in a target");
-                condition_rule(&scope_of(graph, target), &exact(&node.name))
-            }
+            Kind::GnCondition => condition_block_rule(graph, id, true),
             Kind::GnVariable if node.qualifier.as_deref() == Some("imported") => last_import_rule(),
             Kind::GnVariable => json!({
                 "kind": "assignment_statement",
@@ -705,7 +743,9 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         // On pristine upstream, after the steps below.
                         Action::InsertIntoList { .. }
                         | Action::SetAttribute { .. }
-                        | Action::RemoveAttribute(_) => {}
+                        | Action::RemoveAttribute(_)
+                        | Action::Retype(_)
+                        | Action::Regex { .. } => {}
                         _ => unreachable!("gn.target takes list and code actions"),
                     }
                 }
@@ -715,10 +755,10 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         continue;
                     }
                     for (index, action) in child_node.actions.iter().enumerate() {
-                        let Action::AddToList { list, value } = action else {
-                            unreachable!("gn.condition takes list actions");
-                        };
-                        add(child, index, Some(child_node.name.clone()), false, list, value);
+                        // Its condition's own edits are planned with it.
+                        if let Action::AddToList { list, value } = action {
+                            add(child, index, Some(child_node.name.clone()), false, list, value);
+                        }
                     }
                 }
                 // Code closes the body, after any values extending it.
@@ -772,6 +812,32 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             match set_attribute(ast_grep, source, &scope, name, value)? {
                                 Ok((range, text)) => record(&mut resolution, index, range, text),
                                 Err(conflict) => resolution.conflicts.push((id, conflict)),
+                            }
+                        }
+                        Action::Retype(function) => {
+                            let body = resolution.bindings[&id][0].clone();
+                            let found =
+                                scan(ast_grep, &[("call", target_call_rule(&scope))], source)?;
+                            // The call declaring the body is the last before
+                            // it.
+                            let call = found
+                                .get("call")
+                                .into_iter()
+                                .flatten()
+                                .filter(|m| m.range.end <= body.start)
+                                .max_by_key(|m| m.range.end);
+                            match call {
+                                Some(call) => resolution.edits.push(Edit {
+                                    range: call.captures["FUNCTION"].clone(),
+                                    text: function.clone(),
+                                    within: None,
+                                    creates: None,
+                                    made_by: vec![(id, index)],
+                                    origin: node.origin.clone(),
+                                }),
+                                None => resolution
+                                    .conflicts
+                                    .push((id, "its declaring call is not found".to_owned())),
                             }
                         }
                         Action::RemoveAttribute(name) => {
@@ -838,6 +904,42 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     }
                     sequence.insert(first.range.start, &text, (id, 0));
                 }
+            }
+            Kind::GnCondition => {
+                let matches: Vec<Match> = found
+                    .get(&format!("node_{id}"))
+                    .into_iter()
+                    .flatten()
+                    .filter(|m| resolution.bindings[&id].contains(&m.range))
+                    .cloned()
+                    .collect();
+                for (index, action) in node.actions.iter().enumerate() {
+                    for found in &matches {
+                        let condition = found.captures["CONDITION"].clone();
+                        let (range, text) = match action {
+                            Action::SetCondition { value, .. } => (condition, value.clone()),
+                            Action::AddAnd(clause) => {
+                                crate::code::extended_expression(source, &condition, "&&", clause)
+                            }
+                            Action::AddOr(clause) => {
+                                crate::code::extended_expression(source, &condition, "||", clause)
+                            }
+                            // Planned with its target.
+                            Action::AddToList { .. } | Action::Regex { .. } => break,
+                            _ => unreachable!("gn.condition takes list and condition actions"),
+                        };
+                        // The condition lies outside the block bound.
+                        resolution.edits.push(Edit {
+                            range,
+                            text,
+                            within: None,
+                            creates: None,
+                            made_by: vec![(id, index)],
+                            origin: node.origin.clone(),
+                        });
+                    }
+                }
+                continue;
             }
             Kind::GnVariable => {
                 let Some([binding]) = resolution.bindings.get(&id).map(Vec::as_slice) else {
