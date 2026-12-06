@@ -781,13 +781,19 @@ describe('input box', () => {
       options: {
         submitInputTextToAPI?: () => void
         getDictationLocales?: jest.Mock
+        setDictationLocale?: (locale: string) => void
       } = {},
     ) {
       const getDictationLocales =
         options.getDictationLocales
         ?? jest.fn().mockResolvedValue(ENGLISH_MODEL)
       const result = await renderInputBox(
-        <MockContext dictationHandler={{ getDictationLocales }}>
+        <MockContext
+          dictationHandler={{
+            getDictationLocales,
+            setDictationLocale: options.setDictationLocale ?? (() => {}),
+          }}
+        >
           <DictationInputBox
             submitInputTextToAPI={options.submitInputTextToAPI}
           />
@@ -921,6 +927,76 @@ describe('input box', () => {
 
       expect(recognition.abort).toHaveBeenCalled()
       expect(screen.getByTestId('leo-input')).toHaveTextContent(/^Hello$/)
+    })
+
+    it('adds no space before Japanese text', async () => {
+      await renderComposer({
+        getDictationLocales: jest.fn().mockResolvedValue({
+          locales: ['ja-JP'],
+          selectedLocale: 'ja-JP',
+          canDownloadMoreLocales: false,
+        }),
+      })
+      const recognition = await startDictation()
+
+      act(() => recognition.say('\u3053\u3093\u306b\u3061\u306f'))
+      await click('dictation-done-button')
+      await act(async () => recognition.onend?.())
+
+      expect(screen.getByTestId('leo-input')).toHaveTextContent(
+        /^Hello\u3053\u3093\u306b\u3061\u306f$/,
+      )
+    })
+
+    it.each([
+      [['en-US'], false],
+      [['en-US', 'de-DE'], true],
+    ])(
+      'with the locales %j, shows the language menu: %s',
+      async (locales, showsMenu) => {
+        await renderComposer({
+          getDictationLocales: jest.fn().mockResolvedValue({
+            locales,
+            selectedLocale: locales[0],
+            canDownloadMoreLocales: false,
+          }),
+        })
+
+        expect(screen.getByTestId('mic-button')).toBeInTheDocument()
+        if (showsMenu) {
+          expect(
+            screen.getByTestId('dictation-locale-button'),
+          ).toBeInTheDocument()
+        } else {
+          expect(
+            screen.queryByTestId('dictation-locale-button'),
+          ).not.toBeInTheDocument()
+        }
+      },
+    )
+
+    it('starts the next session in the language the user picks', async () => {
+      const setDictationLocale = jest.fn()
+      await renderComposer({
+        getDictationLocales: jest.fn().mockResolvedValue({
+          locales: ['en-US', 'de-DE'],
+          selectedLocale: 'en-US',
+          canDownloadMoreLocales: false,
+        }),
+        setDictationLocale,
+      })
+
+      await click('dictation-locale-item-de-DE')
+
+      expect(setDictationLocale).toHaveBeenCalledWith('de-DE')
+      // The cache sends the choice to the composer in a later task.
+      await waitFor(() =>
+        expect(
+          screen.getByTestId('dictation-locale-item-de-DE'),
+        ).toHaveAttribute('aria-selected', 'true'),
+      )
+      const recognition = await startDictation()
+      expect(recognition.lang).toBe('de-DE')
     })
 
     it.each([

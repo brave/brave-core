@@ -87,9 +87,15 @@ describe('editable_content utilities', () => {
     ])(
       'puts a space before the transcript only after text: %j',
       (base, expected) => {
-        expect(appendTranscript(base, 'world')).toEqual(expected)
+        expect(appendTranscript(base, 'world', 'en-US')).toEqual(expected)
       },
     )
+
+    it('puts no space before Japanese text', () => {
+      expect(
+        appendTranscript(['Hello'], '\u3053\u3093\u306b\u3061\u306f', 'ja-JP'),
+      ).toEqual(['Hello', '\u3053\u3093\u306b\u3061\u306f'])
+    })
   })
 
   describe('focusAtEnd', () => {
