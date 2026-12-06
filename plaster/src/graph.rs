@@ -18,7 +18,7 @@ use std::ops::Range;
 use anyhow::{bail, Result};
 
 use crate::conflict::Conflict;
-use crate::decl::{Action, Decl, Expect, Kind};
+use crate::decl::{Action, Decl, Expect, Kind, Origin};
 use crate::language::Language;
 
 /// A node, by its index in `Graph::nodes`.
@@ -53,7 +53,7 @@ pub struct Node {
     /// What it does, in order.
     pub actions: Vec<Action>,
     /// The declaring call, or for an implied node, the call that implies it.
-    pub origin: String,
+    pub origin: Origin,
     /// What the declaring call does and why; an implied node has none.
     pub description: Option<String>,
     /// The scope it is nested in, if any.
@@ -493,7 +493,7 @@ impl Graph {
         parent: NodeId,
         kind: Kind,
         name: &str,
-        origin: String,
+        origin: Origin,
         required: bool,
         action: &'static str,
     ) {
@@ -551,6 +551,11 @@ impl Graph {
             .iter()
             .copied()
             .find(|&c| self.nodes[c].kind == kind && self.nodes[c].name == name)
+    }
+
+    /// The node that made `edit`, or the first of them.
+    fn maker(&self, edit: &Edit) -> &Node {
+        &self.nodes[edit.made_by.first().expect("every edit has a maker").0]
     }
 
     /// Checks what resolving `file` against `source` recorded.
@@ -638,14 +643,15 @@ impl Graph {
             {
                 errors.push(format!(
                     "{}: an edit lies outside {}",
-                    edit.origin,
+                    self.maker(edit).origin,
                     self.nodes[within].describe()
                 ));
             }
             if !edit.range.is_empty() && source[edit.range.clone()] == edit.text {
                 errors.push(format!(
                     "{}: replacing `{}` with itself changes nothing",
-                    edit.origin, edit.text
+                    self.maker(edit).origin,
+                    edit.text
                 ));
             }
         }
@@ -680,7 +686,8 @@ impl Graph {
                     p.range.start < q.range.start && q.range.start < p.range.end
                 };
                 if overlaps || inside(a, b) || inside(b, a) {
-                    errors.push(format!("edits overlap: {} and {}", a.origin, b.origin));
+                    let (a, b) = (&self.maker(a).origin, &self.maker(b).origin);
+                    errors.push(format!("edits overlap: {a} and {b}"));
                 }
             }
         }
@@ -699,10 +706,9 @@ pub struct Edit {
     pub within: Option<NodeId>,
     /// The node the edit creates, if it creates one.
     pub creates: Option<NodeId>,
-    /// The nodes, and the indices of their actions, that made the edit.
+    /// The nodes, and the indices of their actions, that made the edit;
+    /// never empty.
     pub made_by: Vec<(NodeId, usize)>,
-    /// Where the node making it is declared, as `file:line:column`.
-    pub origin: String,
 }
 
 /// What resolving one file against upstream found.
@@ -733,6 +739,4 @@ pub struct Move {
     pub lead: String,
     /// The node and action moving it.
     pub made_by: (NodeId, usize),
-    /// Where that node is declared.
-    pub origin: String,
 }

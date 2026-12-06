@@ -537,7 +537,6 @@ impl Resolver<'_> {
             within: Some(id),
             creates: None,
             made_by: vec![(id, index)],
-            origin: self.graph.nodes[id].origin.clone(),
         });
     }
 

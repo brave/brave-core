@@ -49,7 +49,6 @@ pub fn apply_moves(resolution: &mut Resolution, source: &str) {
             within: None,
             creates: None,
             made_by: vec![moved.made_by],
-            origin: moved.origin.clone(),
         });
         resolution.edits.push(Edit {
             range: moved.to..moved.to,
@@ -57,7 +56,6 @@ pub fn apply_moves(resolution: &mut Resolution, source: &str) {
             within: None,
             creates: None,
             made_by,
-            origin: moved.origin,
         });
     }
 }

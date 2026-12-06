@@ -801,7 +801,6 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         within: Some(id),
                         creates: None,
                         made_by: vec![(id, index)],
-                        origin: node.origin.clone(),
                     });
                 };
                 for (index, action) in node.actions.iter().enumerate() {
@@ -831,7 +830,6 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                     within: None,
                                     creates: None,
                                     made_by: vec![(id, index)],
-                                    origin: node.origin.clone(),
                                 }),
                                 None => resolution
                                     .conflicts
@@ -861,7 +859,6 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                     within: Some(id),
                                     creates: None,
                                     made_by: indices.iter().map(|&i| (id, i)).collect(),
-                                    origin: node.origin.clone(),
                                 });
                             }
                         }
@@ -934,7 +931,6 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             within: None,
                             creates: None,
                             made_by: vec![(id, index)],
-                            origin: node.origin.clone(),
                         });
                     }
                 }
@@ -973,7 +969,6 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 within: None,
                 creates,
                 made_by,
-                origin: node.origin.clone(),
             });
         }
     }

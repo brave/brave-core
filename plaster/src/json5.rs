@@ -151,7 +151,6 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 within: Some(id),
                 creates: None,
                 made_by: vec![(id, index)],
-                origin: node.origin.clone(),
             };
             let text = &source[bound.clone()];
             match action {

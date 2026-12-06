@@ -6,9 +6,30 @@
 //! Declarations: the scopes and actions a plaster file declares, independent
 //! of the Starlark frontend that produces them.
 
+use std::fmt;
+use std::sync::Arc;
+
 use allocative::Allocative;
 
 use crate::language::Language;
+
+/// Where a plaster declares something: the position of the call in its
+/// `.star` file, shown as `file:line:column`.
+#[derive(Clone, Debug, PartialEq, Eq, Allocative)]
+pub struct Origin {
+    /// The `.star` file, shared by every call in it.
+    pub file: Arc<str>,
+    /// The call's line, from 1.
+    pub line: usize,
+    /// The call's column, from 1.
+    pub column: usize,
+}
+
+impl fmt::Display for Origin {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}:{}:{}", self.file, self.line, self.column)
+    }
+}
 
 /// What a scope matches: one per scope the vocabulary declares.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
@@ -722,8 +743,8 @@ pub struct Decl {
     /// Which of the scope's matches within its parent it is, from 1, when
     /// it has several.
     pub nth: Option<u32>,
-    /// Where the declaring call is, as `file:line:column`.
-    pub origin: String,
+    /// Where the declaring call is.
+    pub origin: Origin,
     /// What the call does and why: the comment directly above it.
     pub description: Option<String>,
 }

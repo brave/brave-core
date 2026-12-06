@@ -119,7 +119,6 @@ impl Planner<'_> {
             within: None,
             creates: None,
             made_by: vec![(id, index)],
-            origin: self.graph.nodes[id].origin.clone(),
         });
     }
 

@@ -232,7 +232,6 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolut
                         within: None,
                         creates: None,
                         made_by: vec![(id, index)],
-                        origin: node.origin.clone(),
                     });
                 }
             }
@@ -264,7 +263,6 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolut
                 within: node.parent,
                 creates: None,
                 made_by: vec![(id, 0)],
-                origin: node.origin.clone(),
             });
         }
         resolution.bindings.insert(id, bindings);

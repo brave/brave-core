@@ -16,6 +16,7 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
 use std::fmt;
+use std::sync::Arc;
 
 use allocative::Allocative;
 use anyhow::{anyhow, bail, Result};
@@ -31,7 +32,7 @@ use starlark::values::tuple::UnpackTuple;
 use starlark::values::UnpackValue;
 use starlark::values::{starlark_value, NoSerialize, StarlarkValue, Value, ValueLike};
 
-use crate::decl::{Action, Decl, Expect, GnValue, Kind, Pattern};
+use crate::decl::{Action, Decl, Expect, GnValue, Kind, Origin, Pattern};
 
 /// The value a scope call returns: a frozen declaration and the identity its
 /// registry knows it by.
@@ -55,6 +56,8 @@ impl<'v> StarlarkValue<'v> for Node {}
 /// Every node created while evaluating one file, and which were adopted.
 #[derive(Default, ProvidesStaticType)]
 struct Registry {
+    /// The file's name, which every origin in it shares.
+    file: Arc<str>,
     /// The file's lines, for the comments describing its calls.
     lines: Vec<String>,
     nodes: RefCell<Vec<Decl>>,
@@ -67,11 +70,11 @@ fn registry<'a>(eval: &'a Evaluator) -> &'a Registry {
         .expect("plaster globals are only callable from `evaluate`")
 }
 
-fn origin(eval: &Evaluator) -> String {
-    eval.call_stack_top_location()
-        .map(|span| span.resolve_span().begin.to_string())
-        .map(|begin| format!("{}:{}", eval_file(eval), begin))
-        .unwrap_or_default()
+fn origin(eval: &Evaluator) -> Origin {
+    let span = eval.call_stack_top_location().expect("plaster globals are called from Starlark");
+    let begin = span.resolve_span().begin;
+    let file = registry(eval).file.clone();
+    Origin { file, line: begin.line + 1, column: begin.column + 1 }
 }
 
 /// The comment directly above the call being evaluated: the `#` lines
@@ -97,10 +100,6 @@ fn description(eval: &Evaluator) -> Option<String> {
         })
         .collect();
     Some(text.join("\n").trim().to_owned()).filter(|d| !d.is_empty())
-}
-
-fn eval_file(eval: &Evaluator) -> String {
-    eval.call_stack_top_location().map(|span| span.filename().to_owned()).unwrap_or_default()
 }
 
 /// Registers `decl`, adopting `children`, and returns its node.
@@ -6229,7 +6228,7 @@ pub fn evaluate(filename: &str, source: String) -> Result<Vec<Decl>> {
     let ast =
         AstModule::parse(filename, source, &plaster_dialect()).map_err(|e| e.into_anyhow())?;
     let globals = globals();
-    let registry = Registry { lines, ..Registry::default() };
+    let registry = Registry { file: filename.into(), lines, ..Registry::default() };
     Module::with_temp_heap(|module| {
         {
             let mut eval = Evaluator::new(&module);

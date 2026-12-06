@@ -712,7 +712,6 @@ impl Resolver<'_> {
         range: std::ops::Range<usize>,
         text: String,
         within: Option<NodeId>,
-        origin: &str,
     ) {
         let made_by = vec![self.current];
         self.resolution.edits.push(crate::graph::Edit {
@@ -721,7 +720,6 @@ impl Resolver<'_> {
             within,
             creates: None,
             made_by,
-            origin: origin.to_owned(),
         });
     }
 
@@ -746,7 +744,7 @@ impl Resolver<'_> {
                         .map(|m| m.range.clone())
                         .collect();
                     for range in tokens {
-                        self.edit(range, rename.clone(), None, &node.origin);
+                        self.edit(range, rename.clone(), None);
                     }
                 }
                 (kind, Action::Friend(_) | Action::FriendTest { .. }) if kind.is_type() => {
@@ -765,7 +763,7 @@ impl Resolver<'_> {
                     };
                     let member = format!("{} ", line_indent(self.source, at));
                     let text = format!("\n{}", indent_lines(&line, &member));
-                    self.edit(at..at, text, Some(id), &node.origin);
+                    self.edit(at..at, text, Some(id));
                 }
                 (kind, Action::ChangeBase(bases)) if kind.is_type() => {
                     let Some(found) = self.single(id).cloned() else {
@@ -790,7 +788,6 @@ impl Resolver<'_> {
                                     start..start + old.len(),
                                     new.clone(),
                                     Some(id),
-                                    &node.origin,
                                 );
                             }
                             None => self
@@ -820,21 +817,21 @@ impl Resolver<'_> {
                             qualifier.start..qualifier.end + rest.len() - rest.trim_start().len()
                         }
                     };
-                    self.edit(range, String::new(), Some(id), &node.origin);
+                    self.edit(range, String::new(), Some(id));
                 }
                 (Kind::Call, Action::Wrap(format)) => {
                     let Some(call) = self.single(id).map(|m| m.range.clone()) else {
                         continue;
                     };
                     let text = format.replacen("{}", &self.source[call.clone()], 1);
-                    self.edit(call, text, Some(id), &node.origin);
+                    self.edit(call, text, Some(id));
                 }
                 (Kind::Case, Action::Remove) => {
                     let Some(case) = self.single(id).map(|m| m.range.clone()) else {
                         continue;
                     };
                     let range = removal(self.source, &case);
-                    self.edit(range, String::new(), None, &node.origin);
+                    self.edit(range, String::new(), None);
                 }
                 (Kind::Function, Action::RenameToImpl { name, wrapper, .. }) => {
                     let Some(found) = self.single(id).cloned() else {
@@ -857,7 +854,7 @@ impl Resolver<'_> {
                         "\n{}\n{outer}}}\n\n{outer}{head}{{",
                         indent_lines(wrapper, &indent)
                     );
-                    self.edit(at..at, text, Some(id), &node.origin);
+                    self.edit(at..at, text, Some(id));
                 }
                 (Kind::Method | Kind::Destructor, Action::MakeVirtual { .. }) => {
                     // At the start of each overload's declaration, after any
@@ -866,13 +863,13 @@ impl Resolver<'_> {
                     for range in ranges {
                         let at = range.start
                             + ATTRIBUTES.find(&self.source[range.start..]).map_or(0, |m| m.end());
-                        self.edit(at..at, "virtual ".to_owned(), Some(id), &node.origin);
+                        self.edit(at..at, "virtual ".to_owned(), Some(id));
                     }
                 }
                 (Kind::Name, Action::Rename(rename)) => {
                     let tokens = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
                     for range in tokens {
-                        self.edit(range, rename.clone(), None, &node.origin);
+                        self.edit(range, rename.clone(), None);
                     }
                 }
                 (Kind::Feature, Action::SetDefault { value, .. }) => {
@@ -893,7 +890,7 @@ impl Resolver<'_> {
                             group(4),
                             group(5)
                         );
-                        self.edit(range, text, Some(id), &node.origin);
+                        self.edit(range, text, Some(id));
                     }
                 }
                 (kind, Action::DropFinal) if kind.is_type() => {
@@ -915,7 +912,7 @@ impl Resolver<'_> {
                     } else {
                         specifier.start
                     };
-                    self.edit(start..specifier.end, String::new(), Some(id), &node.origin);
+                    self.edit(start..specifier.end, String::new(), Some(id));
                 }
                 (Kind::Includes, Action::AddIncludes(headers)) => {
                     let added = crate::include::add(
@@ -933,7 +930,7 @@ impl Resolver<'_> {
                     }
                     for insertion in added.insertions.into_insertions() {
                         let at = insertion.at;
-                        self.edit(at..at, insertion.text, None, &node.origin);
+                        self.edit(at..at, insertion.text, None);
                     }
                 }
                 (Kind::Function, Action::Then { code, result_var, return_type }) => {
@@ -977,11 +974,10 @@ impl Resolver<'_> {
                         head..head,
                         format!("\n{indent}{declaration}[&]() -> {return_type} {{"),
                         Some(id),
-                        &node.origin,
                     );
                     let tail = self.line_start(body.end - 1);
                     let text = format!("{indent}}}();\n{}\n", indent_lines(code, &indent));
-                    self.edit(tail..tail, text, Some(id), &node.origin);
+                    self.edit(tail..tail, text, Some(id));
                 }
                 (Kind::Function, Action::Before(code)) => {
                     let Some(found) = self.single(id).cloned() else {
@@ -997,12 +993,11 @@ impl Resolver<'_> {
                         at..at,
                         format!("\n{}", indent_lines(code, &indent)),
                         Some(id),
-                        &node.origin,
                     );
                 }
                 (Kind::Includes, Action::AfterIncludes(code)) => {
                     match crate::include::after(self.ast_grep, Language::Cxx, self.source, code)? {
-                        Some((at, text)) => self.edit(at..at, text, None, &node.origin),
+                        Some((at, text)) => self.edit(at..at, text, None),
                         None => {
                             self.resolution.conflicts.push((id, Conflict::NoDirectiveToInsertAfter))
                         }
@@ -1035,7 +1030,7 @@ impl Resolver<'_> {
                         None => format!("{}  ", line_indent(self.source, found.range.start)),
                     };
                     let text = format!("\n{}", indent_lines(code, &indent));
-                    self.edit(at..at, text, Some(id), &node.origin);
+                    self.edit(at..at, text, Some(id));
                 }
                 // Resolved by `text`, once the scopes are bound.
                 (Kind::Regex, Action::Regex { .. }) => {}
@@ -1046,7 +1041,7 @@ impl Resolver<'_> {
                         continue;
                     };
                     let text = replacement(self.source, code, &statement);
-                    self.edit(statement, text, Some(id), &node.origin);
+                    self.edit(statement, text, Some(id));
                 }
                 (Kind::Statement, Action::Remove) => {
                     let Some(statement) = self.single(id).map(|m| m.range.clone()) else {
@@ -1054,7 +1049,7 @@ impl Resolver<'_> {
                     };
                     // Its lines, beside the statement, so not within it.
                     let range = removal(self.source, &statement);
-                    self.edit(range, String::new(), None, &node.origin);
+                    self.edit(range, String::new(), None);
                 }
                 (Kind::Condition, Action::AddOr(clause)) => self.extend_condition(id, "||", clause),
                 (Kind::Condition, Action::AddAnd(clause)) => {
@@ -1078,7 +1073,6 @@ impl Resolver<'_> {
                         at..at,
                         format!("\n{}", indent_lines(code, &indent)),
                         Some(id),
-                        &node.origin,
                     );
                 }
                 (Kind::Call, Action::AddArgument(argument)) => {
@@ -1091,14 +1085,14 @@ impl Resolver<'_> {
                     } else {
                         (close..close, format!(", {argument}"))
                     };
-                    self.edit(range, text, Some(id), &node.origin);
+                    self.edit(range, text, Some(id));
                 }
                 (Kind::Call, Action::ReplaceCallee(callee)) => {
                     let Some(function) = self.single(id).map(|m| m.captures["FUNCTION"].clone())
                     else {
                         continue;
                     };
-                    self.edit(function, callee.clone(), Some(id), &node.origin);
+                    self.edit(function, callee.clone(), Some(id));
                 }
                 (Kind::Construction, Action::ReplaceConstruction { with, factory, .. }) => {
                     let sites = self.resolution.bindings.get(&id).cloned().unwrap_or_default();
@@ -1108,7 +1102,7 @@ impl Resolver<'_> {
                             true => self.factory_call(&site),
                         };
                         match range {
-                            Some(range) => self.edit(range, with.clone(), None, &node.origin),
+                            Some(range) => self.edit(range, with.clone(), None),
                             None => self.resolution.conflicts.push((
                                 id,
                                 Conflict::ConstructsWithNew,
@@ -1128,7 +1122,7 @@ impl Resolver<'_> {
                             .to_owned();
                     let text: String =
                         labels.iter().map(|l| format!("\n{indent}case {l}:")).collect();
-                    self.edit(at..at, text, Some(id), &node.origin);
+                    self.edit(at..at, text, Some(id));
                 }
                 (Kind::Case, Action::Prepend(code)) => {
                     let Some(at) = self.after_case_colon(id) else {
@@ -1149,7 +1143,6 @@ impl Resolver<'_> {
                         at..at,
                         format!("\n{}", indent_lines(code, &indent)),
                         Some(id),
-                        &node.origin,
                     );
                 }
                 (Kind::Initialiser, Action::AppendElements(added)) => {
@@ -1172,7 +1165,7 @@ impl Resolver<'_> {
                     } else {
                         (close..close, format!(", {joined}"))
                     };
-                    self.edit(range, text, Some(id), &node.origin);
+                    self.edit(range, text, Some(id));
                 }
                 (Kind::Field, Action::SetValue(value)) => {
                     let Some(found) = self.single(id).cloned() else {
@@ -1180,11 +1173,11 @@ impl Resolver<'_> {
                     };
                     match found.captures.get("DEFAULT") {
                         Some(default) => {
-                            self.edit(default.clone(), value.clone(), Some(id), &node.origin)
+                            self.edit(default.clone(), value.clone(), Some(id))
                         }
                         None => {
                             let end = found.captures["DECLARATOR"].end;
-                            self.edit(end..end, format!(" = {value}"), Some(id), &node.origin);
+                            self.edit(end..end, format!(" = {value}"), Some(id));
                         }
                     }
                 }
@@ -1193,7 +1186,7 @@ impl Resolver<'_> {
                     let branches = preprocessor::branches(self.source);
                     for range in ranges {
                         let condition = self.directive_argument(range.start);
-                        self.edit(condition, value.clone(), Some(id), &node.origin);
+                        self.edit(condition, value.clone(), Some(id));
                         // The `#else` and `#endif` comments naming it follow
                         // it, beside the branch.
                         let branch = branches
@@ -1204,7 +1197,7 @@ impl Resolver<'_> {
                             if let Some(named) =
                                 preprocessor::comment_naming(self.source, closing, &node.name)
                             {
-                                self.edit(named, value.clone(), None, &node.origin);
+                                self.edit(named, value.clone(), None);
                             }
                         }
                     }
@@ -1218,7 +1211,7 @@ impl Resolver<'_> {
                     let joint = if matches!(action, Action::AddOr(_)) { "||" } else { "&&" };
                     let condition = self.directive_argument(range.start);
                     let (range, text) = extended_expression(self.source, &condition, joint, clause);
-                    self.edit(range, text, Some(id), &node.origin);
+                    self.edit(range, text, Some(id));
                 }
                 (
                     Kind::MacroList,
@@ -1242,7 +1235,7 @@ impl Resolver<'_> {
                         let at = first.start;
                         let text: String =
                             entries.iter().map(|e| format!("{indent}{e} \\\n")).collect();
-                        self.edit(at..at, text, Some(id), &node.origin);
+                        self.edit(at..at, text, Some(id));
                     } else {
                         let last = list.entries.last().expect("not empty").end;
                         let lines: Vec<String> =
@@ -1251,7 +1244,6 @@ impl Resolver<'_> {
                             last..last,
                             format!(" \\\n{}", lines.join(" \\\n")),
                             Some(id),
-                            &node.origin,
                         );
                     }
                 }
@@ -1263,7 +1255,7 @@ impl Resolver<'_> {
                         + self.source[range.clone()].rfind("END_METADATA").expect("found by it");
                     let at = self.line_start(end);
                     let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
-                    self.edit(at..at, text, Some(id), &node.origin);
+                    self.edit(at..at, text, Some(id));
                 }
                 (Kind::Metadata, Action::MoveToEnd) => {
                     let Some(range) = self.only(id) else {
@@ -1276,11 +1268,11 @@ impl Resolver<'_> {
                     } else {
                         range.end
                     };
-                    self.edit(range.start..end, String::new(), None, &node.origin);
+                    self.edit(range.start..end, String::new(), None);
                     let at = self.source.len();
                     let lead = if self.source.ends_with('\n') { "\n" } else { "\n\n" };
                     let block = self.source[range.clone()].to_owned();
-                    self.edit(at..at, format!("{lead}{block}\n"), None, &node.origin);
+                    self.edit(at..at, format!("{lead}{block}\n"), None);
                 }
                 (Kind::Function, Action::MoveOut) => {
                     let Some(function) = self.only(id) else {
@@ -1324,7 +1316,6 @@ impl Resolver<'_> {
                         to: close,
                         lead: "\n".to_owned(),
                         made_by: self.current,
-                        origin: node.origin.clone(),
                     });
                 }
                 (Kind::StaticAssert, Action::Adjust(by)) => {
@@ -1344,7 +1335,7 @@ impl Resolver<'_> {
                         by if *by < 0 => format!("{} - {}", number.as_str(), -by),
                         by => format!("{} + {by}", number.as_str()),
                     };
-                    self.edit(range, adjusted, Some(id), &node.origin);
+                    self.edit(range, adjusted, Some(id));
                 }
                 _ => unreachable!("declare only builds valid actions"),
             }
@@ -1354,7 +1345,6 @@ impl Resolver<'_> {
 
     fn add_entries(&mut self, id: NodeId, entries: &[String], last: Option<&str>) {
         let graph = self.graph;
-        let node = &graph.nodes[id];
         let Some(enum_range) = self.single(id).map(|m| m.range.clone()) else {
             return;
         };
@@ -1391,7 +1381,7 @@ impl Resolver<'_> {
                     String::new()
                 };
                 let replacement = format!("{block}\n{indent}{name}{value}");
-                self.edit(entry, replacement, Some(id), &node.origin);
+                self.edit(entry, replacement, Some(id));
             }
             None => {
                 // After the last entry and its comma, if it has one.
@@ -1402,7 +1392,7 @@ impl Resolver<'_> {
                 } else {
                     (entry.end, ",")
                 };
-                self.edit(at..at, format!("{lead}\n{indent}{block}"), Some(id), &node.origin);
+                self.edit(at..at, format!("{lead}\n{indent}{block}"), Some(id));
             }
         }
     }
@@ -1415,7 +1405,7 @@ impl Resolver<'_> {
             // At the head of the existing section.
             let member = format!("{} ", line_indent(self.source, at));
             let text = format!("\n{}", indent_lines(code, &member));
-            self.edit(at..at, text, Some(type_id), &node.origin);
+            self.edit(at..at, text, Some(type_id));
             return;
         }
         self.create_section(section, code);
@@ -1473,7 +1463,6 @@ impl Resolver<'_> {
 
     /// Statements beside the scope's statement, so not within the scope.
     fn insert_around(&mut self, id: NodeId, code: &str, after: bool) {
-        let origin = self.graph.nodes[id].origin.clone();
         let Some(statement) = self.statement_of(id) else {
             if self.single(id).is_some() {
                 self.resolution.conflicts.push((id, Conflict::NotInStatement));
@@ -1481,16 +1470,15 @@ impl Resolver<'_> {
             return;
         };
         let (range, text) = beside(self.source, &statement, code, after);
-        self.edit(range, text, None, &origin);
+        self.edit(range, text, None);
     }
 
     fn extend_condition(&mut self, id: NodeId, joint: &str, clause: &str) {
         let Some(condition) = self.single(id).map(|m| m.captures["CONDITION"].clone()) else {
             return;
         };
-        let origin = self.graph.nodes[id].origin.clone();
         let (range, text) = extended_condition(self.source, &condition, joint, clause);
-        self.edit(range, text, Some(id), &origin);
+        self.edit(range, text, Some(id));
     }
 
     /// The indent of the first line after a block's `{` holding code.
@@ -1523,7 +1511,6 @@ impl Resolver<'_> {
         let Some(switch) = self.single(id).cloned() else {
             return Ok(());
         };
-        let origin = self.graph.nodes[id].origin.clone();
         let groups: Vec<Match> = self
             .matches_of(&format!("{}__cases", rule_id(self.graph, id)))
             .iter()
@@ -1563,7 +1550,7 @@ impl Resolver<'_> {
         }
         // At the top, where no case falls into them.
         let at = self.line_start(first.range.start);
-        self.edit(at..at, text, Some(id), &origin);
+        self.edit(at..at, text, Some(id));
         Ok(())
     }
 
@@ -1598,7 +1585,6 @@ impl Resolver<'_> {
         let Some((region, elements)) = self.elements(id) else {
             return;
         };
-        let origin = self.graph.nodes[id].origin.clone();
         let removed: Vec<String> = self.graph.nodes[id]
             .actions
             .iter()
@@ -1616,20 +1602,19 @@ impl Resolver<'_> {
             Some(last) if kept => append_to_list(self.source, last, added),
             _ => (region.start..region.start, added.join(", ")),
         };
-        self.edit(range, text, Some(id), &origin);
+        self.edit(range, text, Some(id));
     }
 
     fn remove_elements(&mut self, id: NodeId, names: &[String]) {
         let Some((_, elements)) = self.elements(id) else {
             return;
         };
-        let origin = self.graph.nodes[id].origin.clone();
         for name in names {
             let wanted = collapse_list(name);
             match elements.iter().position(|e| collapse_list(&self.source[e.clone()]) == wanted) {
                 Some(position) => {
                     let range = element_removal(&elements, position);
-                    self.edit(range, String::new(), Some(id), &origin);
+                    self.edit(range, String::new(), Some(id));
                 }
                 None => self.resolution.conflicts.push((id, Conflict::NoElement(wanted.clone()))),
             }
@@ -1640,11 +1625,10 @@ impl Resolver<'_> {
         let Some((_, elements)) = self.elements(id) else {
             return;
         };
-        let origin = self.graph.nodes[id].origin.clone();
         for (old, new) in replaced {
             let wanted = collapse_list(old);
             match elements.iter().find(|e| collapse_list(&self.source[(*e).clone()]) == wanted) {
-                Some(element) => self.edit(element.clone(), new.clone(), Some(id), &origin),
+                Some(element) => self.edit(element.clone(), new.clone(), Some(id)),
                 None => self.resolution.conflicts.push((id, Conflict::NoElement(wanted.clone()))),
             }
         }
@@ -1678,7 +1662,7 @@ impl Resolver<'_> {
             let member = format!("{} ", line_indent(self.source, next));
             let text: String =
                 blocks.iter().map(|code| format!("{}\n\n", indent_lines(code, &member))).collect();
-            self.edit(at..at, text, Some(type_id), &node.origin);
+            self.edit(at..at, text, Some(type_id));
             return;
         }
         // Or, as the last section, before the type's closing brace.
@@ -1690,7 +1674,7 @@ impl Resolver<'_> {
         let member = format!("{}  ", line_indent(self.source, close));
         let text: String =
             blocks.iter().map(|code| format!("{}\n", indent_lines(code, &member))).collect();
-        self.edit(at..at, text, Some(type_id), &node.origin);
+        self.edit(at..at, text, Some(type_id));
     }
 
     /// Opens a new section with `code`, before the type's private one.
@@ -1727,7 +1711,6 @@ impl Resolver<'_> {
             within: Some(type_id),
             creates: Some(section),
             made_by,
-            origin: node.origin.clone(),
         });
     }
 }
