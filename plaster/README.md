@@ -143,8 +143,9 @@ can already be edited with regexes.
 | `declare` | evaluate `.star` files | `decl`, `text` |
 | `graph` | the graph, and every invariant | `decl` |
 | `edit` | apply checked edits; indentation | `graph` |
-| `cxx` | C++ rules, bindings and edits | `graph`, `edit`, `code`, `ast_grep` |
+| `cxx` | C++ rules, bindings and edits | `graph`, `edit`, `code`, `preprocessor`, `ast_grep` |
 | `code` | edits to statements, lists and conditions that read alike across languages | `edit` |
+| `preprocessor` | directives, conditional branches, macro lists and metadata blocks, read from C++ text | – |
 | `text` | regexes: bindings and edits | `graph` |
 | `gn` | GN rules, bindings and edits | `graph`, `edit`, `ast_grep`, `sequence` |
 | `include` | `#include` placement | `ast_grep`, `sequence` |

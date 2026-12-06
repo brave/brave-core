@@ -155,12 +155,19 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         Some(Kind::Initialiser),
         Some(Kind::Closure),
         Some(Kind::Field),
+        Some(Kind::PpIf),
+        Some(Kind::MacroList),
+        Some(Kind::Metadata),
+        Some(Kind::StaticAssert),
+        Some(Kind::Constructor),
+        Some(Kind::Destructor),
     ];
     match kind {
         Kind::Type | Kind::Struct | Kind::Union => {
             &[None, Some(Kind::Namespace), Some(Kind::Type), Some(Kind::Struct), Some(Kind::Union)]
         }
         Kind::Function | Kind::Namespace => &[None, Some(Kind::Namespace)],
+        Kind::Feature => &[None, Some(Kind::Namespace), Some(Kind::PpIf)],
         Kind::Name
         | Kind::Statement
         | Kind::Condition
@@ -171,8 +178,12 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::Closure => CXX_CODE,
         Kind::Case => &[Some(Kind::Switch)],
         Kind::Field => TYPES,
-        Kind::Feature
-        | Kind::Includes
+        // Read from the text, so within any scope with a span.
+        Kind::PpIf | Kind::MacroList | Kind::Metadata => {
+            &[None, Some(Kind::Namespace), Some(Kind::PpIf)]
+        }
+        Kind::StaticAssert => CXX_CODE,
+        Kind::Includes
         | Kind::Enum
         | Kind::PyOverride
         | Kind::TsImports
@@ -196,7 +207,7 @@ fn allowed_parents(kind: Kind) -> &'static [Option<Kind>] {
         | Kind::JavaSwitch => JAVA_CODE,
         Kind::JavaCase => &[Some(Kind::JavaSwitch)],
         Kind::JavaStaticBlock => &[Some(Kind::JavaType), Some(Kind::JavaEnum)],
-        Kind::Method | Kind::Section => TYPES,
+        Kind::Method | Kind::Section | Kind::Constructor | Kind::Destructor => TYPES,
         Kind::GnTarget => &[None, Some(Kind::GnTemplate)],
         Kind::GnTemplate | Kind::GnImports | Kind::GnVariable => &[None],
         Kind::GnCondition => &[Some(Kind::GnTarget)],
@@ -318,7 +329,8 @@ impl Graph {
                     Action::Regex { expect, .. }
                     | Action::SetDefault { expect, .. }
                     | Action::MakeVirtual { expect }
-                    | Action::ReplaceConstruction { expect, .. } => Some(*expect),
+                    | Action::ReplaceConstruction { expect, .. }
+                    | Action::SetCondition { expect, .. } => Some(*expect),
                     _ => None,
                 })
                 .unwrap_or(if decl.kind == Kind::Name {
@@ -355,7 +367,7 @@ impl Graph {
                 kind if kind.is_type() => node
                     .actions
                     .iter()
-                    .find(|a| matches!(a, Action::Friend(_)))
+                    .find(|a| matches!(a, Action::Friend(_) | Action::FriendTest { .. }))
                     .map(|_| (id, true, "friend")),
                 Kind::Section if node.creatable => Some((
                     node.parent.expect("sections have a type"),

@@ -30,6 +30,7 @@ pub mod include;
 pub mod java;
 pub mod json5;
 pub mod patch;
+pub mod preprocessor;
 pub mod py;
 pub mod replay;
 pub mod sequence;

@@ -139,7 +139,18 @@ pub fn extended_condition(
     joint: &str,
     clause: &str,
 ) -> (Range<usize>, String) {
-    let inner = condition.start + 1..condition.end - 1;
+    extended_expression(source, &(condition.start + 1..condition.end - 1), joint, clause)
+}
+
+/// `inner`, an expression, extended with `joint clause`, parenthesising
+/// either side that would otherwise bind differently.
+pub fn extended_expression(
+    source: &str,
+    inner: &Range<usize>,
+    joint: &str,
+    clause: &str,
+) -> (Range<usize>, String) {
+    let inner = inner.clone();
     let existing = source[inner.clone()].trim();
     let loose = |text: &str| text.contains('?') || (joint == "&&" && text.contains("||"));
     let clause = if loose(clause) { format!("({clause})") } else { clause.to_owned() };

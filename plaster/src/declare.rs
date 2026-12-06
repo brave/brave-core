@@ -134,31 +134,178 @@ fn declare<'v>(
 }
 
 /// A class-like scope: `cxx.type`, `cxx.struct` or `cxx.union`.
+/// What a type's head and members are changed by.
+struct TypeEdits<'a, 'v> {
+    rename: Option<&'a str>,
+    friend: Option<Value<'v>>,
+    friend_test: Option<Value<'v>>,
+    drop_final: bool,
+    change_base: Option<DictRef<'v>>,
+}
+
 fn declare_type<'v>(
     eval: &mut Evaluator<'v, '_, '_>,
     kind: Kind,
     name: &str,
     children: UnpackTuple<Value<'v>>,
-    rename: Option<&str>,
-    friend: Option<Value<'v>>,
-    drop_final: bool,
+    edits: TypeEdits<'_, 'v>,
 ) -> Result<Node> {
+    let what = kind.as_str();
     let mut actions = Vec::new();
-    if let Some(rename) = rename {
+    if let Some(rename) = edits.rename {
         actions.push(Action::Rename(rename.to_owned()));
     }
     // Several friends are declared in the order given.
-    for friend in strings(kind.as_str(), "friend", friend)? {
+    for friend in strings(what, "friend", edits.friend)? {
         actions.push(Action::Friend(friend));
     }
-    if drop_final {
+    // A `(suite, name)` pair, or a list of them.
+    if let Some(tests) = edits.friend_test {
+        let pairs: Vec<Value> = match UnpackListOrTuple::<&str>::unpack_value(tests).ok().flatten()
+        {
+            Some(pair) if pair.items.len() == 2 => vec![tests],
+            _ => {
+                UnpackListOrTuple::<Value>::unpack_value(tests)
+                    .ok()
+                    .flatten()
+                    .ok_or_else(|| {
+                        anyhow!("{what}: `friend_test` is a (suite, name) pair or a list of them")
+                    })?
+                    .items
+            }
+        };
+        for pair in pairs {
+            let pair = UnpackListOrTuple::<&str>::unpack_value(pair)
+                .ok()
+                .flatten()
+                .filter(|p| p.items.len() == 2)
+                .ok_or_else(|| {
+                    anyhow!("{what}: `friend_test` is a (suite, name) pair or a list of them")
+                })?;
+            actions.push(Action::FriendTest {
+                suite: pair.items[0].to_owned(),
+                name: pair.items[1].to_owned(),
+            });
+        }
+    }
+    if edits.drop_final {
         actions.push(Action::DropFinal);
+    }
+    let mut bases = Vec::new();
+    for (old, new) in edits.change_base.iter().flat_map(|d| d.iter()) {
+        let (Some(old), Some(new)) = (old.unpack_str(), new.unpack_str()) else {
+            bail!("{what}: `change_base` maps base classes to their replacements");
+        };
+        bases.push((old.to_owned(), new.to_owned()));
+    }
+    if !bases.is_empty() {
+        actions.push(Action::ChangeBase(bases));
     }
     declare(eval, kind, name, actions, &children.items)
 }
 
 #[starlark_module]
 fn cxx_members(builder: &mut GlobalsBuilder) {
+    /// A branch of a preprocessor conditional, `#if` or `#elif`, by its
+    /// condition, whitespace aside. `set_condition` replaces it, in each of
+    /// `expect` branches; `add_or` and `add_and` extend it.
+    #[allow(clippy::too_many_arguments)]
+    fn pp_if<'v>(
+        #[starlark(require = pos)] condition: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] set_condition: Option<&str>,
+        #[starlark(require = named)] add_or: Option<&str>,
+        #[starlark(require = named)] add_and: Option<&str>,
+        #[starlark(require = named)] expect: Option<Value<'v>>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        match (set_condition, expect) {
+            (Some(value), expect) => {
+                let expect = match expect {
+                    None => Expect::Exactly(1),
+                    Some(value) if value.unpack_str() == Some("1+") => Expect::AtLeastOne,
+                    Some(value) => match value.unpack_i32() {
+                        Some(n) if n > 0 => Expect::Exactly(n as u32),
+                        _ => bail!(
+                            "cxx.pp_if: `expect` is a positive count or \"1+\", got `{value}`"
+                        ),
+                    },
+                };
+                actions.push(Action::SetCondition { value: value.to_owned(), expect });
+            }
+            (None, Some(_)) => {
+                bail!("cxx.pp_if: `expect` counts the branches `set_condition` sets")
+            }
+            (None, None) => {}
+        }
+        if let Some(clause) = add_or {
+            actions.push(Action::AddOr(clause.to_owned()));
+        }
+        if let Some(clause) = add_and {
+            actions.push(Action::AddAnd(clause.to_owned()));
+        }
+        let condition = condition.split_whitespace().collect::<Vec<_>>().join(" ");
+        let node = declare(eval, Kind::PpIf, &condition, actions, &children.items)?;
+        with_nth(eval, node, nth)
+    }
+
+    /// An X-macro list: the `#define` of `name` whose lines are entries.
+    /// `prepend` and `append` add entries, a line each.
+    fn macro_list<'v>(
+        #[starlark(require = pos)] name: &str,
+        #[starlark(require = named)] prepend: Option<Value<'v>>,
+        #[starlark(require = named)] append: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let mut actions = Vec::new();
+        let prepended = strings("cxx.macro_list", "prepend", prepend)?;
+        if !prepended.is_empty() {
+            actions.push(Action::PrependElements(prepended));
+        }
+        let appended = strings("cxx.macro_list", "append", append)?;
+        if !appended.is_empty() {
+            actions.push(Action::AppendElements(appended));
+        }
+        if actions.is_empty() {
+            bail!("cxx.macro_list: neither `prepend` nor `append` given");
+        }
+        declare(eval, Kind::MacroList, name, actions, &[])
+    }
+
+    /// The `BEGIN_METADATA(class ...) ... END_METADATA` block. `append`
+    /// adds lines, e.g. `ADD_PROPERTY_METADATA(...)`, ahead of its end.
+    fn metadata<'v>(
+        #[starlark(require = pos)] class: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] append: Option<Value<'v>>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let lines = strings("cxx.metadata", "append", append)?;
+        let actions =
+            if lines.is_empty() { Vec::new() } else { vec![Action::AppendElements(lines)] };
+        declare(eval, Kind::Metadata, class, actions, &children.items)
+    }
+
+    /// A `static_assert` whose condition contains `containing`,
+    /// whitespace aside. `adjust` adds to the integer it compares, as
+    /// `N + adjust`, so upstream's number stays visible.
+    fn static_assert<'v>(
+        #[starlark(require = pos)] containing: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] adjust: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = match adjust {
+            Some(0) => bail!("cxx.static_assert: `adjust` by 0 changes nothing"),
+            Some(by) => vec![Action::Adjust(by.into())],
+            None => Vec::new(),
+        };
+        let containing = containing.split_whitespace().collect::<Vec<_>>().join(" ");
+        declare(eval, Kind::StaticAssert, &containing, actions, &children.items)
+    }
+
     /// A namespace, by name, `"a::b"` for a nested one; `""` is the
     /// anonymous namespace. Types, functions and code nest in it.
     fn namespace<'v>(
@@ -239,6 +386,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] replace_callee: Option<&str>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named)] wrap: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
@@ -252,6 +400,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             replace_callee,
             insert_before,
             insert_after,
+            wrap,
         )?;
         with_nth(eval, node, nth)
     }
@@ -306,14 +455,16 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// A case of the enclosing switch, by its label, or `"default"`.
     /// `add_label` adds labels falling through to it; `prepend` adds
     /// statements after its label.
+    #[allow(clippy::too_many_arguments)]
     fn case<'v>(
         #[starlark(require = pos)] label: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_label: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
+        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        case_scope(eval, Kind::Case, "cxx.case", label, &children.items, add_label, prepend)
+        case_scope(eval, Kind::Case, "cxx.case", label, &children.items, add_label, prepend, remove)
     }
 
     /// The braced list a variable named `var` is initialised with, directly
@@ -355,12 +506,14 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     /// A data member of the enclosing type. `set_value` sets its default
     /// member initialiser; `insert_before` and `insert_after` add members
     /// beside it.
+    #[allow(clippy::too_many_arguments)]
     fn field<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] set_value: Option<&str>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
+        #[starlark(require = named, default = false)] drop_const: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let mut actions = Vec::new();
@@ -368,43 +521,73 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::SetValue(value.to_owned()));
         }
         actions.extend(around(insert_before, insert_after));
+        if drop_const {
+            actions.push(Action::DropConst);
+        }
         declare(eval, Kind::Field, name, actions, &children.items)
     }
 
     /// A class, struct or union, by its upstream name.
+    #[allow(clippy::too_many_arguments)]
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] friend: Option<Value<'v>>,
         #[starlark(require = named, default = false)] drop_final: bool,
+        #[starlark(require = named)] friend_test: Option<Value<'v>>,
+        #[starlark(require = named)] change_base: Option<DictRef<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare_type(eval, Kind::Type, name, children, rename, friend, drop_final)
+        declare_type(
+            eval,
+            Kind::Type,
+            name,
+            children,
+            TypeEdits { rename, friend, friend_test, drop_final, change_base },
+        )
     }
 
     /// A struct, by its upstream name.
+    #[allow(clippy::too_many_arguments)]
     fn r#struct<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] friend: Option<Value<'v>>,
         #[starlark(require = named, default = false)] drop_final: bool,
+        #[starlark(require = named)] friend_test: Option<Value<'v>>,
+        #[starlark(require = named)] change_base: Option<DictRef<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare_type(eval, Kind::Struct, name, children, rename, friend, drop_final)
+        declare_type(
+            eval,
+            Kind::Struct,
+            name,
+            children,
+            TypeEdits { rename, friend, friend_test, drop_final, change_base },
+        )
     }
 
     /// A union, by its upstream name.
+    #[allow(clippy::too_many_arguments)]
     fn union<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] friend: Option<Value<'v>>,
         #[starlark(require = named, default = false)] drop_final: bool,
+        #[starlark(require = named)] friend_test: Option<Value<'v>>,
+        #[starlark(require = named)] change_base: Option<DictRef<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare_type(eval, Kind::Union, name, children, rename, friend, drop_final)
+        declare_type(
+            eval,
+            Kind::Union,
+            name,
+            children,
+            TypeEdits { rename, friend, friend_test, drop_final, change_base },
+        )
     }
 
     /// Every code token spelling `name` in the file, for a name used but not
@@ -432,6 +615,8 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] then: Option<&str>,
         #[starlark(require = named)] result_var: Option<&str>,
         #[starlark(require = named)] return_type: Option<&str>,
+        #[starlark(require = named)] rename_to_impl: Option<&str>,
+        #[starlark(require = named)] wrapper: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         if then.is_none() && (result_var.is_some() || return_type.is_some() || before.is_some()) {
@@ -462,6 +647,15 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             });
         }
         actions.extend(code.map(Action::Prepend));
+        match (rename_to_impl, wrapper) {
+            (Some(impl_name), Some(wrapper)) => actions.push(Action::RenameToImpl {
+                name: impl_name.to_owned(),
+                wrapper: wrapper.to_owned(),
+                visibility: None,
+            }),
+            (None, None) => {}
+            _ => bail!("cxx.function: `rename_to_impl` and `wrapper` go together"),
+        }
         declare(eval, Kind::Function, name, actions, &children.items)
     }
 
@@ -534,6 +728,7 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named, default = false)] make_virtual: bool,
+        #[starlark(require = named, default = false)] drop_const: bool,
         #[starlark(require = named)] expect: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
@@ -545,8 +740,35 @@ fn cxx_members(builder: &mut GlobalsBuilder) {
             }
             Some(_) => bail!("cxx.method: `expect` is the number of overloads, at least 1"),
         };
-        let actions = if make_virtual { vec![Action::MakeVirtual { expect }] } else { vec![] };
+        let mut actions = if make_virtual { vec![Action::MakeVirtual { expect }] } else { vec![] };
+        if drop_const {
+            actions.push(Action::DropConst);
+        }
         declare(eval, Kind::Method, name, actions, &[])
+    }
+
+    /// The enclosing type's constructor; `nth` picks one of several.
+    fn constructor<'v>(
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named)] nth: Option<i32>,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let node = declare(eval, Kind::Constructor, "", Vec::new(), &children.items)?;
+        with_nth(eval, node, nth)
+    }
+
+    /// The enclosing type's destructor. `make_virtual` makes it virtual.
+    fn destructor<'v>(
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
+        #[starlark(require = named, default = false)] make_virtual: bool,
+        eval: &mut Evaluator<'v, '_, '_>,
+    ) -> anyhow::Result<Node> {
+        let actions = if make_virtual {
+            vec![Action::MakeVirtual { expect: Expect::Exactly(1) }]
+        } else {
+            vec![]
+        };
+        declare(eval, Kind::Destructor, "", actions, &children.items)
     }
 
     /// An access section of the enclosing type: the first `public:`,
@@ -1282,6 +1504,7 @@ fn java_members(builder: &mut GlobalsBuilder) {
             replace_callee,
             insert_before,
             insert_after,
+            None,
         )?;
         with_nth(eval, node, nth)
     }
@@ -1399,7 +1622,16 @@ fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] prepend: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        case_scope(eval, Kind::JavaCase, "java.case", label, &children.items, add_label, prepend)
+        case_scope(
+            eval,
+            Kind::JavaCase,
+            "java.case",
+            label,
+            &children.items,
+            add_label,
+            prepend,
+            false,
+        )
     }
 
     /// The enclosing type's `static { ... }` block. `prepend` and `append`
@@ -1576,8 +1808,15 @@ fn call_scope<'v>(
     replace_callee: Option<&str>,
     insert_before: Option<&str>,
     insert_after: Option<&str>,
+    wrap: Option<&str>,
 ) -> Result<Node> {
     let mut actions = Vec::new();
+    if let Some(format) = wrap {
+        if !format.contains("{}") {
+            bail!("{}: `wrap` puts the call in place of its `{{}}`", kind.as_str());
+        }
+        actions.push(Action::Wrap(format.to_owned()));
+    }
     if let Some(argument) = add_argument {
         actions.push(Action::AddArgument(argument.to_owned()));
     }
@@ -1655,6 +1894,7 @@ fn switch_scope<'v>(
 }
 
 /// What a case scope takes, in any language.
+#[allow(clippy::too_many_arguments)]
 fn case_scope<'v>(
     eval: &mut Evaluator<'v, '_, '_>,
     kind: Kind,
@@ -1663,8 +1903,15 @@ fn case_scope<'v>(
     children: &[Value<'v>],
     add_label: Option<Value<'v>>,
     prepend: Option<&str>,
+    remove: bool,
 ) -> Result<Node> {
     let mut actions = Vec::new();
+    if remove {
+        if add_label.is_some() || prepend.is_some() {
+            bail!("{what}: a case removed takes nothing else");
+        }
+        actions.push(Action::Remove);
+    }
     let labels = strings(what, "add_label", add_label)?;
     if !labels.is_empty() {
         actions.push(Action::AddLabels(labels));

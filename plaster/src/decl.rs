@@ -101,6 +101,18 @@ pub enum Kind {
     Closure,
     /// A data member of a C++ type.
     Field,
+    /// A branch of a C++ preprocessor conditional, by its condition.
+    PpIf,
+    /// An X-macro list: a `#define` whose lines are its entries.
+    MacroList,
+    /// A Views `BEGIN_METADATA ... END_METADATA` block, by its class.
+    Metadata,
+    /// A C++ `static_assert`, by what its condition contains.
+    StaticAssert,
+    /// A constructor declared in the enclosing C++ type.
+    Constructor,
+    /// The destructor declared in the enclosing C++ type.
+    Destructor,
     /// A regex, matched within the enclosing scope or the whole file.
     Regex,
 }
@@ -144,7 +156,13 @@ impl Kind {
             | Kind::Case
             | Kind::Initialiser
             | Kind::Closure
-            | Kind::Field => Some("cpp"),
+            | Kind::Field
+            | Kind::PpIf
+            | Kind::MacroList
+            | Kind::Metadata
+            | Kind::StaticAssert
+            | Kind::Constructor
+            | Kind::Destructor => Some("cpp"),
             Kind::GnTarget
             | Kind::GnTemplate
             | Kind::GnCondition
@@ -226,6 +244,12 @@ impl Kind {
             Kind::Initialiser => "cxx.initialiser",
             Kind::Closure => "cxx.closure",
             Kind::Field => "cxx.field",
+            Kind::PpIf => "cxx.pp_if",
+            Kind::MacroList => "cxx.macro_list",
+            Kind::Metadata => "cxx.metadata",
+            Kind::StaticAssert => "cxx.static_assert",
+            Kind::Constructor => "cxx.constructor",
+            Kind::Destructor => "cxx.destructor",
             Kind::Regex => "re.match",
         }
     }
@@ -261,6 +285,17 @@ pub enum Action {
     Friend(String),
     /// Drops `final` from a class head, so the class can be subclassed.
     DropFinal,
+    /// Befriends a gtest test: `FRIEND_TEST_ALL_PREFIXES(suite, name)`.
+    FriendTest {
+        suite: String,
+        name: String,
+    },
+    /// Drops `const` from a method or a field.
+    DropConst,
+    /// Replaces base classes of a type, by name.
+    ChangeBase(Vec<(String, String)>),
+    /// Replaces a call with `format`, the call in place of its `{}`.
+    Wrap(String),
     /// Makes each of `expect` overloads virtual.
     MakeVirtual {
         expect: Expect,
@@ -383,6 +418,13 @@ pub enum Action {
     RemoveElements(Vec<String>),
     /// Replaces elements of a list where they are, by their text.
     ReplaceElements(Vec<(String, String)>),
+    /// Sets a preprocessor condition, in each of `expect` branches.
+    SetCondition {
+        value: String,
+        expect: Expect,
+    },
+    /// Adds `by` to the integer a `static_assert` compares, as `N + by`.
+    Adjust(i64),
     /// Adds captures to a lambda's capture list.
     AddCapture(Vec<String>),
     /// Adds labels to a case, sharing its body.

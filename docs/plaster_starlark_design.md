@@ -715,7 +715,7 @@ call rather than its text.
 | `cxx.type(name)` | class, struct or union | nested path `"Outer::Inner"` |
 | `cxx.section("public" \| "protected" \| "private")` | an access section within a type; created if missing | `nth` |
 | `cxx.method(name)` | a member declaration within a type | `signature =`; `expect = n` for all `n` overloads |
-| `cxx.constructor()` / `cxx.destructor()` | within a type, or out-of-line within a file | `signature =` |
+| `cxx.constructor()` / `cxx.destructor()` | declared within the enclosing type; out of line, `cxx.function("Foo::Foo")` | `nth =` |
 | `cxx.field(name)` | a data member of the enclosing type | – |
 | `cxx.function(name)` | a free function, or an out-of-line definition (`Class::Method`) | `signature =` for overloads |
 | `cxx.closure(var)` | the lambda a variable is initialised with (`lambda` is reserved) | – |
@@ -729,11 +729,11 @@ call rather than its text.
 | `cxx.statement(text)` | a statement, by its text or the start of it, whitespace aside | `nth =` |
 | `cxx.initialiser(var)` | the braced list a variable is initialised with, directly or as a call's argument (`base::MakeFixedFlatMap<...>({...})`) | – |
 | `cxx.construction(type)` | the sites constructing `type`: `std::make_unique<T>` and its kin, and `new T` | `expect =` |
-| `cxx.macro_list(name)` | an X-macro `#define` list (`CHROME_COMMON_ACTION_IDS`) | – |
-| `cxx.feature(name)` | a `BASE_FEATURE` (and known wrapper macros) | – |
-| `cxx.pp_if(cond)` | an `#if`/`#elif` block by condition | – |
-| `cxx.static_assert(containing)` | a `static_assert` by its expression | – |
-| `cxx.metadata(class)` | a `BEGIN_METADATA ... END_METADATA` block | – |
+| `cxx.macro_list(name)` | an X-macro `#define` list (`CHROME_COMMON_ACTION_IDS`), read from the text | – |
+| `cxx.feature(name)` | a `BASE_FEATURE` (and known wrapper macros), within a namespace or an `#if` branch | `expect =` |
+| `cxx.pp_if(cond)` | an `#if`/`#elif` branch by condition, whitespace and continued lines aside, read from the text | `expect =`, `nth =` |
+| `cxx.static_assert(containing)` | a `static_assert` whose condition contains the text | – |
+| `cxx.metadata(class)` | a `BEGIN_METADATA ... END_METADATA` block, read from the text | – |
 
 **Specialised actions**
 
@@ -742,26 +742,28 @@ call rather than its text.
 | `make_virtual = True` | method, destructor | `make_virtual` (195 uses) |
 | `drop_final = True` | type; method (`final` → `override`) | `drop_final` (6); 3 regexes for methods |
 | `drop_const = True` | field, method | regex (no rewriter; `translate_bubble_view.h` notes the gap) |
-| `friend = "class X"` / `friend_test = ("Suite", "Name")` | type | `add_friend` (107); 6 `FRIEND_TEST_ALL_PREFIXES` regexes |
+| `friend = "class X"` / `friend_test = ("Suite", "Name")` or a list of pairs | type | `add_friend` (107); 6 `FRIEND_TEST_ALL_PREFIXES` regexes |
+| `set_condition = cond`, `add_or`, `add_and` | `pp_if`: also the `#else` and `#endif` comments naming the condition | 21 regexes |
+| `prepend`, `append` | `macro_list`: an entry a line; `metadata` (`append`): lines ahead of `END_METADATA` | 3 regexes |
 | `prepend = code` / `append = code` | section: at its head, or at its end before the next section or the closing brace | `add_to_protected` (41), `add_to_public` (115); private: regex only |
 | `add = [...]` | `includes()`: each header where clang-format sorts it | `add_include` (58) |
 | `after = code` | `includes()`: after the leading directives, e.g. forward declarations | `add_after_includes` (18) |
 | `add_entries = [...]`, `last = name` | enum: after its last entry, or before the sentinel `last`, re-pointed at the last new entry if it carries a value | `add_enum_entries` (10) |
 | `wrap_body(then = code, result = "r")` | function | `after_function_impl` (57) |
-| `rename_to_impl(suffix = "_ChromiumImpl", wrapper = code)` | function | 7 regexes |
+| `rename_to_impl = name`, `wrapper = code` | function: renamed, with a function of its signature and `wrapper` as body in its place | 7 regexes |
 | `replace = new`, `factory = function` | construction: another type, or a function in place of `std::make_unique<T>` | 48 `make_unique<X>`/`unique_ptr<X>`/`new X` regexes |
 | `replace_callee`, `add_argument` | call | regex (`tab_icon.cc` notes the gap) |
 | `insert_before`, `insert_after` | statement, condition, call (its statement); field (as members) | ~170 regexes |
 | `replace`, `remove = True` | statement | ~100 regexes |
 | `add_or`, `add_and`, `prepend` | condition | 36 regexes |
 | `append_element`, `remove_element`, `replace_element` | initialiser | 9 regexes |
-| `wrap_expression(fmt)` | call, statement | 3 regexes (`GetCustomGraphicSize().value_or(\1)`) |
+| `wrap = "fmt({})"` | call: in place of its `{}` | 3 regexes (`GetCustomGraphicSize().value_or(\1)`) |
 | `add_case = {labels: body}`, `before = label` | switch: ahead of the case labelled `before`, or of `default`, or before its closing brace | 41 regexes |
-| `add_label`, `prepend` | case | |
+| `add_label`, `prepend`, `remove = True` | case | |
 | `set_default(ENABLED \| DISABLED)` | feature | `set_feature_flag_default_state` (158) plus 14 regexes |
-| `adjust = +n` | static_assert, numeric constants | 13 regexes |
+| `adjust = n` | static_assert: its integer, written `N + n` so upstream's stays visible | 13 regexes |
 | `set_value = expr` | field: its default member initialiser | 21 regexes |
-| `change_base(old, new)` | type | regex |
+| `change_base = {old: new}` | type | regex |
 | `add_capture = "&x"` | closure | 2 regexes (`tab_strip_model.cc`) |
 | `move_to(scope)` | function, metadata | 2 regexes (out of an anonymous namespace; metadata to file end) |
 
