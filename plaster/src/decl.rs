@@ -428,22 +428,6 @@ impl Kind {
     }
 }
 
-impl Action {
-    /// Whether the vocabulary every language shares plans the action, from
-    /// its scope's binding, rather than its file's language's.
-    pub fn is_shared(&self) -> bool {
-        matches!(
-            self,
-            Action::Delete
-                | Action::RenameTo(_)
-                | Action::BeforeReturn(_)
-                | Action::Disable
-                | Action::Guard(_)
-                | Action::InsertArgument { .. }
-        )
-    }
-}
-
 /// A regular expression, as written.
 #[derive(Clone, Debug, PartialEq, Allocative)]
 pub struct Pattern {
@@ -482,6 +466,33 @@ pub enum Expect {
     Exactly(u32),
     /// At least once.
     AtLeastOne,
+}
+
+/// An action every language shares, planned from its scope's binding once
+/// each language has bound its scopes.
+#[derive(Clone, Debug, PartialEq, Allocative)]
+pub enum Shared {
+    /// Removes the scope's span: its lines, with the comment lines directly
+    /// above them, when it has them to itself.
+    Delete,
+    /// Renames the declaration, and each whole token of its name in the
+    /// file, outside strings and comments.
+    RenameTo(String),
+    /// Replaces a token, `Kind::Token`'s, with this one.
+    ReplaceToken(String),
+    /// Inserts code before each `return` of a body.
+    BeforeReturn(Code),
+    /// Keeps the scope's lines but leaves them out of the build.
+    Disable,
+    /// Surrounds the scope's lines with a guard.
+    Guard(Guard),
+    /// Inserts an argument at `position` in a call's, from 0.
+    InsertArgument {
+        /// The argument, as written.
+        argument: String,
+        /// Its position among the arguments, from 0.
+        position: usize,
+    },
 }
 
 /// What a scope does to the code it matches.
@@ -622,27 +633,8 @@ pub enum Action {
     /// Moves a function, with the comments above it, out of its namespace,
     /// to just after it.
     MoveOut,
-    /// Removes the scope's span: its lines, with the comment lines directly
-    /// above them, when it has them to itself.
-    Delete,
-    /// Renames the declaration, and each whole token of its name in the
-    /// file, outside strings and comments.
-    RenameTo(String),
-    /// Replaces a token, `Kind::Token`'s, with this one.
-    ReplaceToken(String),
-    /// Inserts code before each `return` of a body.
-    BeforeReturn(Code),
-    /// Keeps the scope's lines but leaves them out of the build.
-    Disable,
-    /// Surrounds the scope's lines with a guard.
-    Guard(Guard),
-    /// Inserts an argument at `position` in a call's, from 0.
-    InsertArgument {
-        /// The argument, as written.
-        argument: String,
-        /// Its position among the arguments, from 0.
-        position: usize,
-    },
+    /// One every language shares.
+    Shared(Shared),
     /// Inserts code on lines before or after the anchor's line.
     AnchorCode {
         /// The anchor, as a pattern.

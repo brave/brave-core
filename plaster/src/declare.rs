@@ -32,7 +32,7 @@ use starlark::values::tuple::UnpackTuple;
 use starlark::values::UnpackValue;
 use starlark::values::{starlark_value, NoSerialize, StarlarkValue, Value, ValueLike};
 
-use crate::decl::{Action, Code, Decl, Expect, GnValue, Kind, Origin, Pattern};
+use crate::decl::{Action, Code, Decl, Expect, GnValue, Kind, Origin, Pattern, Shared};
 
 /// The value a scope call returns: a frozen declaration and the identity its
 /// registry knows it by.
@@ -1862,25 +1862,25 @@ fn shared_actions<'v>(
 ) -> Result<Vec<Action>> {
     let mut actions = Vec::new();
     if remove {
-        actions.push(Action::Delete);
+        actions.push(Action::Shared(Shared::Delete));
     }
     if let Some(name) = rename {
         if !name.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '$') || name.is_empty() {
             bail!("{what}: `rename` is a name, got `{name}`");
         }
-        actions.push(Action::RenameTo(name.to_owned()));
+        actions.push(Action::Shared(Shared::RenameTo(name.to_owned())));
     }
     if disable {
-        actions.push(Action::Disable);
+        actions.push(Action::Shared(Shared::Disable));
     }
     if let Some(wrap) = wrap {
         let guard = wrap.downcast_ref::<GuardValue>().ok_or_else(|| {
             anyhow!("{what}: `wrap` takes preprocessor_if() or gn_if(), got `{wrap}`")
         })?;
-        actions.push(Action::Guard(guard.0.clone()));
+        actions.push(Action::Shared(Shared::Guard(guard.0.clone())));
     }
     if let Some(code) = before_return {
-        actions.push(Action::BeforeReturn(Code::new(code)));
+        actions.push(Action::Shared(Shared::BeforeReturn(Code::new(code))));
     }
     if remove && actions.len() > 1 {
         bail!("{what}: a scope removed takes nothing else");
@@ -1906,7 +1906,7 @@ fn with_argument_position(eval: &Evaluator, mut node: Node, position: Option<i32
     let Action::AddArgument(argument) = node.decl.actions[index].clone() else {
         unreachable!("found above");
     };
-    let action = Action::InsertArgument { argument, position };
+    let action = Action::Shared(Shared::InsertArgument { argument, position });
     node.decl.actions[index] = action.clone();
     registry(eval).nodes.borrow_mut()[node.id].actions[index] = action;
     Ok(node)
@@ -6123,7 +6123,7 @@ fn plaster_globals(builder: &mut GlobalsBuilder) {
         if !name(old) || !name(new) {
             bail!("replace_token: `{old}` and `{new}` are each one token");
         }
-        declare(eval, Kind::Token, old, vec![Action::ReplaceToken(new.to_owned())], &[])
+        declare(eval, Kind::Token, old, vec![Action::Shared(Shared::ReplaceToken(new.to_owned()))], &[])
     }
 
     /// Code on lines before the line holding an anchor.

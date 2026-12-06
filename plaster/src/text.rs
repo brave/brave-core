@@ -194,7 +194,7 @@ fn plan(
                     .collect();
                 (Span::empty(at), text)
             }
-            (_, action) if action.is_shared() => continue,
+            (_, Action::Shared(_)) => continue,
             _ => unreachable!("declare only builds valid text actions"),
         };
         edits.push((index, edit.0, edit.1));

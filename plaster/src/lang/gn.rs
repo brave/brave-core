@@ -744,7 +744,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         | Action::RemoveAttribute(_)
                         | Action::Retype(_)
                         | Action::Regex { .. } => {}
-                        action if action.is_shared() => {}
+                        Action::Shared(_) => {}
                         _ => unreachable!("gn.target takes list and code actions"),
                     }
                 }
@@ -922,7 +922,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             }
                             // Planned with its target.
                             Action::AddToList { .. } | Action::Regex { .. } => break,
-                            action if action.is_shared() => break,
+                            Action::Shared(_) => break,
                             _ => unreachable!("gn.condition takes list and condition actions"),
                         };
                         // The condition lies outside the block bound.

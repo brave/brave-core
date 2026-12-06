@@ -15,7 +15,7 @@ use crate::ast_grep::{AstGrep, Rule};
 use crate::code::append_to_list;
 use crate::lines::{indent_lines, line_indent, line_start, next_line};
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, Guard, Kind};
+use crate::decl::{Action, Code, Guard, Kind, Shared};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::span::Span;
@@ -414,7 +414,7 @@ pub fn resolve(
                 planner.resolution.bindings.insert(id, Vec::new());
                 continue;
             };
-            let Some(Action::ReplaceToken(new)) = node.actions.first() else {
+            let Some(Action::Shared(Shared::ReplaceToken(new))) = node.actions.first() else {
                 unreachable!("tokens hold their replacement");
             };
             let tokens = planner.replace_tokens(id, 0, scope, &node.name.clone(), &new.clone())?;
@@ -422,16 +422,20 @@ pub fn resolve(
             continue;
         }
         for (index, action) in node.actions.iter().enumerate() {
+            let Action::Shared(action) = action else {
+                continue;
+            };
             match action {
-                Action::Delete => planner.delete(id, index),
-                Action::Disable => planner.disable(id, index),
-                Action::Guard(guard) => planner.guard(id, index, guard),
-                Action::RenameTo(new) => planner.rename(id, index, new)?,
-                Action::InsertArgument { argument, position } => {
+                Shared::Delete => planner.delete(id, index),
+                Shared::Disable => planner.disable(id, index),
+                Shared::Guard(guard) => planner.guard(id, index, guard),
+                Shared::RenameTo(new) => planner.rename(id, index, new)?,
+                Shared::InsertArgument { argument, position } => {
                     planner.insert_argument(id, index, argument, *position)?
                 }
-                Action::BeforeReturn(code) => planner.before_return(id, index, code)?,
-                _ => {}
+                Shared::BeforeReturn(code) => planner.before_return(id, index, code)?,
+                // Planned with the token it replaces, above.
+                Shared::ReplaceToken(_) => {}
             }
         }
     }

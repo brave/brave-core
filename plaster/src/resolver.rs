@@ -85,7 +85,7 @@ pub fn run<'a>(backend: &mut impl Backend<'a>, nodes: &[NodeId]) -> Result<Resol
 pub fn plan_actions<'a>(backend: &mut (impl Backend<'a> + ?Sized), id: NodeId) -> Result<()> {
     let graph = backend.resolver().graph;
     for (index, action) in graph.nodes[id].actions.iter().enumerate() {
-        if !action.is_shared() && !matches!(action, Action::Regex { .. }) {
+        if !matches!(action, Action::Shared(_) | Action::Regex { .. }) {
             backend.plan(ActionId::new(id, index), action)?;
         }
     }

@@ -205,7 +205,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             .push((id, Conflict::NoFieldForState));
                     }
                 }
-                action if action.is_shared() => {}
+                Action::Shared(_) => {}
                 _ => unreachable!("JSON5 scopes take list, field and runtime feature actions"),
             }
         }
