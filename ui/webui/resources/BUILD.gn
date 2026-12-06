@@ -529,6 +529,7 @@ leo_icons_sources = [
   "star-outline.svg",
   "startpage-color.svg",
   "stop-circle.svg",
+  "stop-filled.svg",
   "support.svg",
   "swap-horizontal.svg",
   "swap-vertical.svg",
