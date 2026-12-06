@@ -64,7 +64,8 @@ WorkspaceService::WorkspaceService(Profile& profile)
       io_task_runner_(base::ThreadPool::CreateSequencedTaskRunner(
           {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
            base::TaskShutdownBehavior::BLOCK_SHUTDOWN})) {
-  // Null in unit tests, which construct the service without browser windows.
+  // May be null, e.g. in unit tests, which construct the service without
+  // browser windows.
   if (auto* collection =
           ProfileBrowserCollection::GetForProfile(base::to_address(profile_))) {
     browser_collection_observation_.Observe(collection);
@@ -94,7 +95,7 @@ void WorkspaceService::RemoveLegacyWorkspaces() {
     }
   }
 
-  // Swept from disk rather than from the keys above, so session files left
+  // Swept from disk rather than from |legacy_keys|, so session files left
   // without a pref entry are removed too.
   io_task_runner_->PostTask(
       FROM_HERE,
@@ -131,7 +132,7 @@ void WorkspaceService::RenameWorkspace(const base::Uuid& id,
     return;
   }
   std::optional<WorkspaceMetadata> workspace = GetWorkspace(id);
-  if (!workspace) {
+  if (!workspace || workspace->name == name) {
     return;
   }
   // modified_at tracks tab changes, so renaming does not reorder the list.
@@ -188,8 +189,8 @@ void WorkspaceService::DeleteWorkspace(const base::Uuid& id) {
   // Nothing is torn down until the window has actually gone. Close() is
   // asynchronous, so removing the metadata and directory here would do it
   // while the window is still holding those tabs; the subscription covers the
-  // close being refused, which the flags below make unlikely but not
-  // impossible.
+  // close being refused, which set_confirmed_to_close() and
+  // set_force_skip_warning_user_on_close() make unlikely but not impossible.
   workspaces_pending_delete_.insert_or_assign(
       id, window->RegisterBrowserCloseCancelled(base::BindRepeating(
               &WorkspaceService::OnWorkspaceWindowCloseCancelled, GetWeakPtr(),
@@ -500,12 +501,14 @@ void WorkspaceService::DoOpenWorkspaceWindow(
   BrowserWindowInterface* from_window =
       BrowserWindowInterface::FromSessionID(from_window_id);
   if (!from_window) {
+    // The window the switch started from closed during the read.
     return;
   }
 
   BrowserWindowInterface* to_window =
       CreateWindowOver(from_window, WindowKind::kWorkspace);
   if (!to_window) {
+    // Window creation is not allowed for this profile, or failed.
     return;
   }
 
@@ -581,8 +584,8 @@ void WorkspaceService::ClosePutAwayWindows() {
   // hand the screen back to. Dropping the lineage up front stops
   // OnBrowserClosed from reading each of these closes as a workspace window
   // going away on its own and showing the next window instead of quitting.
-  // It has to happen here rather than around the loop, because the closes
-  // below complete asynchronously.
+  // It has to happen here rather than around the loop, because the
+  // CloseHiddenWindow() calls complete asynchronously.
   window_to_unmanaged_window_.clear();
 
   std::vector<raw_ptr<BrowserWindowInterface>> put_away;
@@ -700,7 +703,7 @@ void WorkspaceService::OnBrowserClosed(BrowserWindowInterface* browser) {
   // tabs.
   const SessionID window_id = browser->GetSessionID();
 
-  // Both read before the bindings are dropped below.
+  // Both read before UnbindWindow() and the lineage cleanup drop them.
   const std::optional<SessionID> origin = GetUnmanagedWindowFor(window_id);
   const std::optional<base::Uuid> held = GetWorkspaceForWindow(window_id);
   const bool was_put_away = put_away_windows_.contains(window_id);
@@ -741,8 +744,8 @@ void WorkspaceService::OnBrowserClosed(BrowserWindowInterface* browser) {
     }
   }
 
-  // Both tasks below are deferred because this runs while |browser| is still
-  // being torn down.
+  // The ClosePutAwayWindows() and CloseUnmanagedWindow() tasks are deferred
+  // because this runs while |browser| is still being torn down.
 
   // Put-away windows must not keep the browser running. Once nothing the
   // person can reach is left, retire them so normal shutdown can proceed.

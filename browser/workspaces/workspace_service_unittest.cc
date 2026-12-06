@@ -6,6 +6,7 @@
 #include "brave/browser/workspaces/workspace_service.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -247,7 +248,9 @@ TEST_F(WorkspaceServiceTest, RollBack_DroppedAfterARename) {
   WorkspaceMetadata created = service_->CreateWorkspace("Work");
 
   // What a save does: record the new state and remember what it replaced.
-  WorkspaceMetadata previous = *service_->GetWorkspace(created.id);
+  std::optional<WorkspaceMetadata> stored = service_->GetWorkspace(created.id);
+  ASSERT_TRUE(stored.has_value());
+  WorkspaceMetadata previous = *stored;
   WorkspaceMetadata written = previous;
   written.modified_at = base::Time::FromSecondsSinceUnixEpoch(1700000000.0);
   written.number_of_tabs = 4;
@@ -268,7 +271,9 @@ TEST_F(WorkspaceServiceTest, RollBack_DroppedAfterARename) {
 TEST_F(WorkspaceServiceTest, RollBack_RestoresWhenNothingElseChanged) {
   WorkspaceMetadata created = service_->CreateWorkspace("Work");
 
-  WorkspaceMetadata previous = *service_->GetWorkspace(created.id);
+  std::optional<WorkspaceMetadata> stored = service_->GetWorkspace(created.id);
+  ASSERT_TRUE(stored.has_value());
+  WorkspaceMetadata previous = *stored;
   WorkspaceMetadata written = previous;
   written.modified_at = base::Time::FromSecondsSinceUnixEpoch(1700000000.0);
   written.number_of_tabs = 4;
@@ -286,7 +291,9 @@ TEST_F(WorkspaceServiceTest, RollBack_RestoresWhenNothingElseChanged) {
 TEST_F(WorkspaceServiceTest, RollBack_DoesNotResurrectADeletedWorkspace) {
   WorkspaceMetadata created = service_->CreateWorkspace("Work");
 
-  WorkspaceMetadata previous = *service_->GetWorkspace(created.id);
+  std::optional<WorkspaceMetadata> stored = service_->GetWorkspace(created.id);
+  ASSERT_TRUE(stored.has_value());
+  WorkspaceMetadata previous = *stored;
   WorkspaceMetadata written = previous;
   written.modified_at = base::Time::FromSecondsSinceUnixEpoch(1700000000.0);
   service_->SaveWorkspaceMetadata(written);
