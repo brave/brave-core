@@ -187,7 +187,7 @@ pub fn apply(
     };
     text::resolve(graph, file, source, &mut resolution)?;
     shared::resolve(ast_grep, graph, file, source, &mut resolution)?;
-    edit::apply_moves(&mut resolution, source);
-    graph.check(file, &resolution, source)?;
-    Ok(edit::apply(source, &resolution.edits))
+    let placed = edit::place_moves(resolution, source);
+    let checked = graph.check(file, placed, source)?;
+    Ok(edit::apply(source, &checked))
 }

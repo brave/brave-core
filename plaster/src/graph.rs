@@ -77,11 +77,8 @@ pub struct Node {
     pub parent: Option<NodeId>,
     /// The scopes nested in it, in order.
     pub children: Vec<NodeId>,
-    /// Whether the node must match upstream. An implied node that only
-    /// serves as a fallback anchor need not.
-    pub required: bool,
-    /// Whether an edit may create the node when upstream lacks it.
-    pub creatable: bool,
+    /// Whether upstream must hold it.
+    pub presence: Presence,
     /// For a node no plaster declares, the action that needs it.
     pub implied_by: Option<&'static str>,
     /// How many times it must match: once for a scope.
@@ -90,6 +87,18 @@ pub struct Node {
     pub qualifier: Option<Qualifier>,
     /// Which of its matches within its parent the scope is, from 1.
     pub nth: Option<u32>,
+}
+
+/// Whether upstream must hold a node.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Presence {
+    /// It must match upstream.
+    Required,
+    /// It must match upstream, or an edit of its own must create it.
+    Creatable,
+    /// It need not match: an implied node that only serves as a fallback
+    /// anchor.
+    Optional,
 }
 
 fn describe(kind: Kind, name: &str) -> String {
@@ -435,14 +444,20 @@ impl Graph {
             description: decl.description.clone(),
             parent,
             children: Vec::new(),
-            required: true,
-            creatable: (decl.kind == Kind::Section
-                && decl.name == "protected"
-                && decl
-                    .actions
-                    .iter()
-                    .any(|a| matches!(a, Action::Prepend(_) | Action::Append(_))))
-                || (decl.kind == Kind::GnCondition && !decl.actions.is_empty()),
+            presence: match (decl.kind, decl.name.as_str()) {
+                // A protected section code is added to, before the private
+                // one, and a condition values are added under.
+                (Kind::Section, "protected")
+                    if decl
+                        .actions
+                        .iter()
+                        .any(|a| matches!(a, Action::Prepend(_) | Action::Append(_))) =>
+                {
+                    Presence::Creatable
+                }
+                (Kind::GnCondition, _) if !decl.actions.is_empty() => Presence::Creatable,
+                _ => Presence::Required,
+            },
             implied_by: None,
             expect: decl
                 .actions
@@ -490,17 +505,17 @@ impl Graph {
                     .actions
                     .iter()
                     .find(|a| matches!(a, Action::Friend(_) | Action::FriendTest { .. }))
-                    .map(|_| (id, true, "friend")),
-                Kind::Section if node.creatable => Some((
+                    .map(|_| (id, Presence::Required, "friend")),
+                Kind::Section if node.presence == Presence::Creatable => Some((
                     node.parent.expect("sections have a type"),
-                    false,
+                    Presence::Optional,
                     "a new protected section",
                 )),
                 _ => None,
             };
-            if let Some((type_id, required, action)) = needs_private {
+            if let Some((type_id, presence, action)) = needs_private {
                 let origin = self.nodes[id].origin.clone();
-                self.imply(type_id, Kind::Section, "private", origin, required, action);
+                self.imply(type_id, Kind::Section, "private", origin, presence, action);
             }
         }
     }
@@ -511,15 +526,15 @@ impl Graph {
         kind: Kind,
         name: &str,
         origin: Origin,
-        required: bool,
+        presence: Presence,
         action: &'static str,
     ) {
         let mut key = self.nodes[parent].key.clone();
         key.path.push((kind, name.to_owned()));
         if let Some(&existing) = self.by_key.get(&key) {
             let node = &mut self.nodes[existing];
-            if required && !node.required {
-                node.required = true;
+            if presence == Presence::Required && node.presence == Presence::Optional {
+                node.presence = Presence::Required;
                 node.origin = origin;
                 node.implied_by = node.implied_by.map(|_| action);
             }
@@ -534,8 +549,7 @@ impl Graph {
             description: None,
             parent: Some(parent),
             children: Vec::new(),
-            required,
-            creatable: false,
+            presence,
             implied_by: Some(action),
             expect: Expect::Exactly(1),
             qualifier: None,
@@ -576,7 +590,7 @@ impl Graph {
     }
 
     /// Checks what resolving `file` against `source` recorded.
-    pub fn check(&self, file: &str, resolution: &Resolution, source: &str) -> Result<()> {
+    pub fn check(&self, file: &str, resolution: Placed, source: &str) -> Result<Checked> {
         let mut errors = Vec::new();
         let bound = |id: NodeId| resolution.bindings.get(&id).map(Vec::as_slice).unwrap_or(&[]);
         let single = |id: NodeId| match bound(id) {
@@ -607,9 +621,9 @@ impl Graph {
             };
             let problem = match count {
                 _ if expected => None,
-                0 if !node.required => None,
-                0 if node.creatable && created => None,
-                0 if node.creatable => {
+                0 if node.presence == Presence::Optional => None,
+                0 if node.presence == Presence::Creatable && created => None,
+                0 if node.presence == Presence::Creatable => {
                     Some(format!("is not in {place}, and there is nowhere to create it"))
                 }
                 0 => Some(format!("matches nothing in {place}{}", node.because())),
@@ -704,7 +718,8 @@ impl Graph {
                 }
             }
         }
-        report(errors)
+        report(errors)?;
+        Ok(Checked { edits: resolution.edits })
     }
 }
 
@@ -736,6 +751,33 @@ pub struct Resolution {
     pub conflicts: Vec<(NodeId, Conflict)>,
     /// Spans moved elsewhere, taking the edits made within them along.
     pub moves: Vec<Move>,
+}
+
+/// A resolution with its moves placed: each moved span's edits are where
+/// it lands, as edits of their own.
+#[derive(Debug)]
+pub struct Placed {
+    /// Every span each node matched within its parent's.
+    pub bindings: HashMap<NodeId, Vec<Span>>,
+    /// In declaration order, which orders insertions at the same offset.
+    pub edits: Vec<Edit>,
+    /// What keeps a node's action from applying.
+    pub conflicts: Vec<(NodeId, Conflict)>,
+}
+
+/// A file's edits once `Graph::check` has found every invariant holds:
+/// disjoint, each within its scope and changing something. Only checked
+/// edits are applied.
+#[derive(Debug)]
+pub struct Checked {
+    edits: Vec<Edit>,
+}
+
+impl Checked {
+    /// The edits, in declaration order.
+    pub fn edits(&self) -> &[Edit] {
+        &self.edits
+    }
 }
 
 /// A span of upstream moved elsewhere: `range` is cut as `cut` and

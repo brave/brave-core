@@ -19,7 +19,7 @@ use crate::ast_grep::{AstGrep, Match, Matches, Rule};
 use crate::code::{collapse, extended_condition, extended_expression, list_elements, parenthesised, spaced};
 use crate::decl::{Action, Code, Elements, Kind, Qualifier};
 use crate::lines::{indent_lines, line_indent, line_start};
-use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
+use crate::graph::{ActionId, Edit, Graph, NodeId, Presence, Resolution};
 use crate::language::Language;
 use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
 use crate::span::Span;
@@ -884,7 +884,7 @@ impl<'a> Cxx<'a> {
         let section = act.node;
         let graph = self.r.graph;
         let node = &graph.nodes[section];
-        if !node.creatable {
+        if node.presence != Presence::Creatable {
             return;
         }
         let type_id = node.parent.expect("sections have a type");

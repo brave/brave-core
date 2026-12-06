@@ -3,14 +3,19 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-//! Applying checked edits to text, and the indentation edits take from it.
+//! Placing moves, and applying checked edits to text.
 
-use crate::graph::{Edit, Resolution};
+use crate::graph::{Checked, Edit, Placed, Resolution};
 use crate::span::Span;
 
-/// Applies `edits`, which `Graph::check` has found disjoint, to `source`.
-/// Insertions at the same offset keep their order.
-pub fn apply(source: &str, edits: &[Edit]) -> String {
+/// Applies `checked`'s edits to `source`. Insertions at the same offset
+/// keep their order.
+pub fn apply(source: &str, checked: &Checked) -> String {
+    splice(source, checked.edits())
+}
+
+/// `source` with `edits`, which are disjoint, applied.
+fn splice(source: &str, edits: &[Edit]) -> String {
     let mut sorted: Vec<&Edit> = edits.iter().collect();
     sorted.sort_by_key(|e| e.range.start);
     let mut output = String::with_capacity(source.len());
@@ -24,10 +29,10 @@ pub fn apply(source: &str, edits: &[Edit]) -> String {
     output
 }
 
-/// Applies `resolution`'s moves: each takes the edits within the span it
+/// Places `resolution`'s moves: each takes the edits within the span it
 /// moves to the span's new place, applied there, made by those that made
 /// them as well as the move.
-pub fn apply_moves(resolution: &mut Resolution, source: &str) {
+pub fn place_moves(mut resolution: Resolution, source: &str) -> Placed {
     for moved in std::mem::take(&mut resolution.moves) {
         let range = moved.range;
         let (inner, rest): (Vec<Edit>, Vec<Edit>) = std::mem::take(&mut resolution.edits)
@@ -41,7 +46,7 @@ pub fn apply_moves(resolution: &mut Resolution, source: &str) {
                 ..e.clone()
             })
             .collect();
-        let text = apply(&source[range], &shifted);
+        let text = splice(&source[range], &shifted);
         let mut made_by = vec![moved.made_by];
         made_by.extend(inner.iter().flat_map(|e| e.made_by.iter().copied()));
         resolution.edits.push(Edit {
@@ -59,5 +64,7 @@ pub fn apply_moves(resolution: &mut Resolution, source: &str) {
             made_by,
         });
     }
+    let Resolution { bindings, edits, conflicts, moves: _ } = resolution;
+    Placed { bindings, edits, conflicts }
 }
 
