@@ -49,9 +49,9 @@ class Profile;
 //                          format (handled by CommandStorageBackend)
 //
 // Workspace metadata (display name, tab count, time modified) is stored in a
-// profile preference, keyed by the same UUID.  Identity is a UUID rather than
-// a hash of the name so that a workspace can be renamed without moving
-// storage, and so a future sync implementation has a stable key.
+// profile preference, keyed by the same UUID.  Identity is a UUID so that a
+// workspace can be renamed without moving storage, and so a future sync
+// implementation has a stable key.
 //
 // Threading note: All workspace file I/O runs on |io_task_runner_|, a
 // MayBlock SequencedTaskRunner created at construction time.  Backends are
@@ -98,9 +98,14 @@ class WorkspaceService : public KeyedService,
   // Removes the workspace metadata entry from the profile preference.
   void RemoveWorkspaceMetadata(const base::Uuid& id);
 
-  // Removes workspace metadata from prefs, releases any window binding, and
-  // deletes its on-disk directory.  The pref update runs on the UI thread; the
-  // directory deletion is posted to the internal I/O task runner.
+  // Deletes workspace |id|: its metadata in prefs and its on-disk directory.
+  //
+  // A workspace with no open window is removed right away. One with a window
+  // takes that window with it: the window is closed without beforeunload or
+  // close-confirmation prompts, after first bringing back the window's
+  // unmanaged window if the person was looking at it. The metadata and
+  // directory are only removed once the window is gone. If the close is
+  // refused anyway, the delete is abandoned and the workspace kept.
   void DeleteWorkspace(const base::Uuid& id);
 
   // ---- Paths --------------------------------------------------------------
@@ -178,7 +183,7 @@ class WorkspaceService : public KeyedService,
 
   // True when |window| is one this service hid in order to show another.
   //
-  // Chromium asks this, through IsWindowPutAwayByWorkspaces() below, before
+  // Chromium asks this, through IsWindowPutAwayByWorkspaces(), before
   // deciding whether a window being closed is the last one. A put-away
   // window is on screen for nobody, so it must not make the window the
   // person is actually looking at appear not to be the last.
@@ -205,6 +210,9 @@ class WorkspaceService : public KeyedService,
   // Drops workspaces saved by the first version of this feature, which keyed
   // them by a hash of their name. Nothing reads them anymore, so without this
   // their metadata and session files would stay in the profile forever.
+  //
+  // Added 2026-12; safe to remove, along with
+  // DeleteLegacyWorkspaceDirectories(), after ~3 releases.
   void RemoveLegacyWorkspaces();
 
   // Serializes |window|'s tabs and writes them to disk as workspace |id|,
