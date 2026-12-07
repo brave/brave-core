@@ -28,6 +28,10 @@ source_set("public") {
 
 source_set("peek") {
   sources = [
+    "peek_contents.cc",
+    "peek_contents.h",
+    "peek_contents_features.cc",
+    "peek_contents_features.h",
     "peek_features.cc",
     "peek_features.h",
     "peek_utils.cc",
@@ -42,6 +46,7 @@ source_set("peek") {
   ]
 
   deps = [
+    "//brave/browser:tab_helpers_header",
     "//components/prefs",
     "//content/public/common",
     "//ui/base",
