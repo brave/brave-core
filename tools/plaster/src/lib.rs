@@ -45,9 +45,20 @@ use anyhow::{Context, Result};
 use graph::Graph;
 use lang::{cxx, gn, java, json5, py, ts};
 
-/// The crate's directory, from which the vendored tools are found.
+/// The crate's directory, `brave/tools/plaster`.
 pub fn crate_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// The brave-core checkout the crate is in, from which the vendored tools
+/// are found.
+pub fn brave_dir() -> PathBuf {
+    crate_dir().join("../..")
+}
+
+/// The Chromium checkout brave-core is in.
+pub fn chromium_src() -> PathBuf {
+    brave_dir().join("..")
 }
 
 /// The ast-grep binary and config vendored in `brave/third_party/ast-grep`.
@@ -59,7 +70,7 @@ pub fn vendored_ast_grep() -> ast_grep::AstGrep {
     } else {
         "linux"
     };
-    let dir = crate_dir().join("../third_party/ast-grep").join(format!("ast-grep-{platform}"));
+    let dir = brave_dir().join("third_party/ast-grep").join(format!("ast-grep-{platform}"));
     ast_grep::AstGrep { binary: dir.join("bin/ast-grep"), config: dir.join("sgconfig.yml") }
 }
 

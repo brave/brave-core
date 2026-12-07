@@ -11,7 +11,7 @@ use plaster::patch;
 
 #[test]
 fn reproduces_the_committed_patches() {
-    let chromium_src = plaster::crate_dir().join("../..");
+    let chromium_src = plaster::chromium_src();
     if !chromium_src.join(".git").exists() {
         eprintln!("skipped: no Chromium checkout at {}", chromium_src.display());
         return;

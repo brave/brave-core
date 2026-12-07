@@ -58,9 +58,9 @@ components/brave_wallet/resources/solana_web3_script.js
 
 # Plaster's golden cases record upstream code as upstream writes it, and the
 # code plaster makes of it.
-/plaster/testdata/cases/
+/tools/plaster/testdata/cases/
 # Plaster's generated reference, which a test checks is current.
-/plaster/docs/reference.md
+/tools/plaster/docs/reference.md
 
 # Ignore generated bots config output.
 /infra/config/generated/**/*.json

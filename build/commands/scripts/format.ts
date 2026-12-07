@@ -96,8 +96,9 @@ const getAllFiles = () => {
 // the code plaster makes of it; only their .star plasters are formatted.
 // Its reference is generated, and a test checks it is current.
 const isFormatExcluded = (file: string) =>
-  (file.startsWith('plaster/testdata/cases/') && !file.endsWith('.star'))
-  || file === 'plaster/docs/reference.md'
+  (file.startsWith('tools/plaster/testdata/cases/')
+    && !file.endsWith('.star'))
+  || file === 'tools/plaster/docs/reference.md'
 
 const formatOutput = (result: SpawnSyncReturns<string | NonSharedBuffer>) => {
   return [result.stdout, result.stderr]

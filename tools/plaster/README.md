@@ -1,21 +1,32 @@
 # plaster (prototype)
 
 Prototype of the design in
-[`docs/plaster_starlark_design.md`](../docs/plaster_starlark_design.md),
+[`docs/plaster_starlark_design.md`](../../docs/plaster_starlark_design.md),
 independent of `tools/cr/plaster.py`. It is a standalone Cargo crate, built with
 the Rust toolchain that Chromium ships, and runs the ast-grep binary vendored in
-`third_party/ast-grep`:
+`brave/third_party/ast-grep`.
+
+`brave/tools/plaster/run_plaster.py` builds it and runs it, from the checkout root,
+as `tools/crates/run_gnrt.py` runs gnrt: in release mode, with Chromium's Rust
+toolchain, its target and cargo home directories under `out/plaster`. Arguments
+it does not take are plaster's:
 
 ```sh
-export PATH="$(realpath ../../third_party/rust-toolchain/bin):$PATH"
+brave/tools/plaster/run_plaster.py help
+brave/tools/plaster/run_plaster.py help cxx.function
+brave/tools/plaster/run_plaster.py try plaster.star upstream.cc
+brave/tools/plaster/run_plaster.py patch brave/tools/plaster/testdata/rewrite .
+brave/tools/plaster/run_plaster.py explain brave/tools/plaster/testdata/rewrite base/test/launcher/test_launcher.h
+brave/tools/plaster/run_plaster.py replay brave/rewrite . /tmp/replay.tsv
+brave/tools/plaster/run_plaster.py convert brave/rewrite /tmp/converted
+```
+
+The tests run with cargo in the crate's directory:
+
+```sh
+cd brave/tools/plaster
+export PATH="$(realpath ../../../third_party/rust-toolchain/bin):$PATH"
 cargo test
-cargo run -- help
-cargo run -- help cxx.function
-cargo run -- try plaster.star upstream.cc
-cargo run -- patch testdata/rewrite ../..
-cargo run -- explain testdata/rewrite base/test/launcher/test_launcher.h
-cargo run --release -- replay ../rewrite ../.. /tmp/replay.tsv
-cargo run --release -- convert ../rewrite /tmp/converted
 ```
 
 `help` lists every scope, action and helper a plaster can call, by namespace,
@@ -118,9 +129,9 @@ are a function of the declarations and upstream. Every invariant is a check in
   made an edit. Every violation is reported, and only the outermost unmatched
   scope.
 
-The vocabulary (`lang/`, `text.rs`, `shared.rs`) never validates anything itself:
-what keeps an action from applying (a header already included, a list only a
-conditional assigns) is recorded as a conflict, which the check reports.
+The vocabulary (`lang/`, `text.rs`, `shared.rs`) never validates anything
+itself: what keeps an action from applying (a header already included, a list
+only a conditional assigns) is recorded as a conflict, which the check reports.
 
 Where one action's values depend on each other's placement (a second include
 joining the group a first one opened), they are placed in turn against the text
@@ -167,20 +178,20 @@ regexes.
 
 ## Architecture
 
-Applying plasters is a pipeline of stages, each producing a type of its own
-that only the next stage takes:
+Applying plasters is a pipeline of stages, each producing a type of its own that
+only the next stage takes:
 
 1. `declare::evaluate` evaluates a `.star` file to `Decl`s: each scope, its
    `Action`s and its `Qualifier`, and the `Origin` of its call.
 2. `Graph::build` makes the graph of every file's declarations and checks the
    declaration invariants.
 3. Resolving an upstream file records a `Resolution` on its nodes: the spans
-   each scope binds, the `Edit`s each `ActionId` makes, and the `Conflict`s
-   that keep an action from applying. The file's language backend binds its
-   scopes and plans its actions through `resolver::run`, which plans the
-   `Statement` and `Elements` actions itself from what the backend finds;
-   `text` then binds text scopes and regexes, and `shared` plans the `Shared`
-   actions, both on a `Resolver` resumed from the backend's resolution.
+   each scope binds, the `Edit`s each `ActionId` makes, and the `Conflict`s that
+   keep an action from applying. The file's language backend binds its scopes
+   and plans its actions through `resolver::run`, which plans the `Statement`
+   and `Elements` actions itself from what the backend finds; `text` then binds
+   text scopes and regexes, and `shared` plans the `Shared` actions, both on a
+   `Resolver` resumed from the backend's resolution.
 4. `edit::place_moves` places the moves, giving a `Placed` resolution.
 5. `Graph::check` checks every invariant of the placed resolution, giving the
    `Checked` edits, which `edit::apply` applies.
