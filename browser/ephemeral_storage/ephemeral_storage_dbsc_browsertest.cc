@@ -77,6 +77,7 @@ class EphemeralStorageDbscBrowserTest : public InProcessBrowserTest {
     scoped_feature_list_.InitWithFeatures(
         {net::features::kDeviceBoundSessions,
          net::features::kDeviceBoundSessionsBypassDeferralsForRefreshRequests,
+         net::features::kBlockDeviceBoundSessionInThirdParty,
          unexportable_keys::
              kEnableBoundSessionCredentialsSoftwareKeysForManualTesting},
         {});

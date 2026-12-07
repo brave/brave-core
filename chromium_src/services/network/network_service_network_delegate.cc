@@ -5,6 +5,8 @@
 
 #include "services/network/network_service_network_delegate.h"
 
+#include "base/feature_list.h"
+#include "net/base/features.h"
 #include "net/base/isolation_info.h"
 #include "net/url_request/device_bound_session_mode.h"
 #include "net/url_request/url_request.h"
@@ -27,6 +29,10 @@ void MaybeDisableDeviceBoundSessionForEphemeralStorage(
     net::URLRequest* request,
     const CookieSettings& cookie_settings) {
   if (!request) {
+    return;
+  }
+  if (!base::FeatureList::IsEnabled(
+          net::features::kBlockDeviceBoundSessionInThirdParty)) {
     return;
   }
   if (cookie_settings.ShouldUseEphemeralStorage(
