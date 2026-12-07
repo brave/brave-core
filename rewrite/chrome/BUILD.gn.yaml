@@ -16,10 +16,16 @@ substitutions:
     add_import:
       import: //brave/updater/config.gni
 
+  - description: Make the Brave release channel available.
+    add_import:
+      import: //brave/build/brave_channel.gni
+
   - description: |-
       Build the Windows executable with the Brave resources
 
-      Also defines `IS_BRAVE_ORIGIN_BRANDED` for Brave Origin builds.
+      Also defines `IS_BRAVE_ORIGIN_BRANDED` for Brave Origin builds, and
+      `BRAVE_CHANNEL_<CHANNEL>` for beta, dev and nightly builds so the
+      executable icon matches the channel.
     append_to_target:
       target: chrome_initial
       type: executable
@@ -29,6 +35,13 @@ substitutions:
           sources += [ "//brave/app/brave_exe.rc" ]
           if (is_brave_origin_branded) {
             defines += [ "IS_BRAVE_ORIGIN_BRANDED" ]
+          }
+          if (brave_channel == "beta") {
+            defines += [ "BRAVE_CHANNEL_BETA" ]
+          } else if (brave_channel == "dev") {
+            defines += [ "BRAVE_CHANNEL_DEV" ]
+          } else if (brave_channel == "nightly") {
+            defines += [ "BRAVE_CHANNEL_NIGHTLY" ]
           }
         }
 
