@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make BraveShieldsWebContentsObserver available.
+    add_include:
+      header:
+        - brave/browser/brave_shields/brave_shields_web_contents_observer.h
+
   - description: |-
       Create BraveShieldsWebContentsObserver next to the other tab helpers.
 

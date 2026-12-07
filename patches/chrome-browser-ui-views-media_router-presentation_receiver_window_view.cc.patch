@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/media_router/presentation_receiver_window_view.cc b/chrome/browser/ui/views/media_router/presentation_receiver_window_view.cc
-index ba58e26db2adbf227b54f5b89f231925e27bb5f0..5820c8f9ada08446691017271312bf0885e46cde 100644
+index ba58e26db2adbf227b54f5b89f231925e27bb5f0..673cc2c945ba8b085f0f462b78e3ca9b63e09a79 100644
 --- a/chrome/browser/ui/views/media_router/presentation_receiver_window_view.cc
 +++ b/chrome/browser/ui/views/media_router/presentation_receiver_window_view.cc
-@@ -139,6 +139,11 @@ PresentationReceiverWindowView::~PresentationReceiverWindowView() {
+@@ -9,6 +9,7 @@
+ #include "base/check.h"
+ #include "base/functional/bind.h"
+ #include "base/notreached.h"
++#include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
+ #include "build/build_config.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/browser/content_settings/mixed_content_settings_tab_helper.h"
+@@ -139,6 +140,11 @@ PresentationReceiverWindowView::~PresentationReceiverWindowView() {
  }
  
  void PresentationReceiverWindowView::Init() {

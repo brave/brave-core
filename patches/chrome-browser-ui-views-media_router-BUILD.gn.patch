@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/media_router/BUILD.gn b/chrome/browser/ui/views/media_router/BUILD.gn
+index 9185dd611da1e4478f81d1389c8e64df477d3300..3353f24c2adbb0cf42b79cb4b72976d6046aa373 100644
+--- a/chrome/browser/ui/views/media_router/BUILD.gn
++++ b/chrome/browser/ui/views/media_router/BUILD.gn
+@@ -107,6 +107,7 @@ source_set("impl") {
+     "//ui/base/interaction",
+     "//ui/views",
+   ]
++  deps += [ "//brave/browser/brave_shields" ]
+ 
+   if (is_mac) {
+     deps += [ "//chrome/browser:global_keyboard_shortcuts_mac" ]
