@@ -70,6 +70,7 @@
         <!-- These are used at brave/android/java/AndroidManifest.xml -->
         <ignore regexp="The resource `R.style.BottomSheetActivityTheme` appears to be unused" />
         <ignore regexp="The resource `R.style.BraveAccountTheme` appears to be unused" />
+        <ignore regexp="The resource `R.style.EmailAliasesTheme` appears to be unused" />
         <ignore regexp="The resource `R.style.BottomSheetAnimation` appears to be unused" />
         <ignore regexp="The resource `R.style.FadeEnterAnimation` appears to be unused" />
         <ignore regexp="The resource `R.style.Theme_Brave_WelcomeOnboarding` appears to be unused" />
