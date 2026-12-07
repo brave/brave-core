@@ -257,6 +257,8 @@ TEST_F(NTPNewTabTakeoverWallpaperProviderTest, NoWallpaperWhenNoAdIsServed) {
 TEST_F(NTPNewTabTakeoverWallpaperProviderTest,
        NoWallpaperWhenCreativeFileIsMissing) {
   MakeEligible();
+  ASSERT_TRUE(base::DeleteFile(
+      installed_dir_.GetPath().AppendASCII("foo/background-1.jpg")));
   auto wallpaper_provider = CreateWallpaperProvider();
 
   EXPECT_CALL(ads_service_mock_, MaybeServeNewTabPageAd)
@@ -264,8 +266,6 @@ TEST_F(NTPNewTabTakeoverWallpaperProviderTest,
   base::test::TestFuture<std::optional<base::DictValue>> test_future;
   wallpaper_provider->MaybeGetWallpaper(test_future.GetCallback());
 
-  // The fake service's installed directory does not exist on disk, so the
-  // creative file existence check fails even though the ad matched.
   EXPECT_FALSE(test_future.Take());
 }
 #endif  // defined(OFFICIAL_BUILD) && !DCHECK_IS_ON()
