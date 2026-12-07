@@ -629,8 +629,22 @@ class AIChatServiceUnitTest : public testing::Test,
   // the stored data to have been deleted.
   void DisableStorage() {
     prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, false);
-    task_environment_.RunUntilIdle();
     ASSERT_FALSE(ai_chat_service_->IsAIChatHistoryEnabled());
+    // The database is dropped once its data has been deleted.
+    ASSERT_TRUE(base::test::RunUntil(
+        [&] { return !ai_chat_service_->HasDatabaseForTesting(); }));
+  }
+
+  // Waits for the deletion of the stored data of the workspaces nothing
+  // references, which giving the service a WorkspaceDataDeleter sets off once
+  // the persisted conversations can be read, to have been started. The fake
+  // delegate deletes synchronously, so the deletions are done by then.
+  void WaitForStartupWorkspaceCleanup() {
+    base::test::TestFuture<void> started;
+    ai_chat_service_
+        ->unreferenced_stored_workspaces_deletion_started_for_testing()
+        .Post(FROM_HERE, started.GetCallback());
+    ASSERT_TRUE(started.Wait());
   }
 
   // Deletes conversations which aren't persisted (as they're |temporary|, or
@@ -2018,13 +2032,18 @@ TEST_P(AIChatServiceUnitTest,
 
   std::vector<GURL> deleted_at_startup;
   UseWorkspaceDataDeleter(deleted_at_startup, {workspace_url});
-  task_environment_.RunUntilIdle();
   if (!features::IsAIChatHistoryEnabled()) {
     // Storage is on, but the database isn't opened while the history feature
-    // is off, so what it references isn't known.
+    // is off, so what it references isn't known. That's decided as the deleter
+    // is set, so nothing is pending.
+    EXPECT_FALSE(
+        ai_chat_service_
+            ->unreferenced_stored_workspaces_deletion_started_for_testing()
+            .is_signaled());
     EXPECT_THAT(deleted_at_startup, testing::IsEmpty());
     return;
   }
+  WaitForStartupWorkspaceCleanup();
   EXPECT_THAT(deleted_at_startup, testing::ElementsAre(workspace_url));
 }
 
@@ -2049,7 +2068,7 @@ TEST_P(AIChatServiceUnitTest,
   const GURL other_url("workspace://22222222-2222-4222-8222-222222222222");
   std::vector<GURL> deleted_at_startup;
   UseWorkspaceDataDeleter(deleted_at_startup, {workspace_url, other_url});
-  task_environment_.RunUntilIdle();
+  WaitForStartupWorkspaceCleanup();
   EXPECT_THAT(deleted_at_startup,
               testing::UnorderedElementsAre(workspace_url, other_url));
 }
@@ -2066,7 +2085,7 @@ TEST_P(AIChatServiceUnitTest, Startup_KeepsWorkspacesTheDatabaseReferences) {
 
   std::vector<GURL> deleted_workspaces;
   UseWorkspaceDataDeleter(deleted_workspaces, {saved_url, unsaved_url});
-  task_environment_.RunUntilIdle();
+  WaitForStartupWorkspaceCleanup();
   EXPECT_THAT(deleted_workspaces, testing::ElementsAre(unsaved_url));
 }
 
@@ -2084,13 +2103,18 @@ TEST_P(AIChatServiceUnitTest, Startup_KeepsWorkspacesIfDatabaseCantBeRead) {
   UseWorkspaceDataDeleter(
       deleted_workspaces,
       {GURL("workspace://11111111-1111-4111-8111-111111111111")});
-  task_environment_.RunUntilIdle();
+  WaitForStartupWorkspaceCleanup();
   EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
 }
 
 // Workspaces attached to a conversation of this session keep their data,
 // whether or not it can be persisted.
 TEST_P(AIChatServiceUnitTest, Startup_KeepsWorkspacesOfLoadedConversations) {
+  // Nothing is cleaned up at startup while the history feature is off and
+  // storage is on (see TemporaryConversationAtShutdown_*).
+  if (!features::IsAIChatHistoryEnabled()) {
+    return;
+  }
   const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
   ConversationHandler* handler =
       CreateConversationWithWorkspace(workspace_url, /*temporary=*/true);
@@ -2098,7 +2122,7 @@ TEST_P(AIChatServiceUnitTest, Startup_KeepsWorkspacesOfLoadedConversations) {
 
   std::vector<GURL> deleted_workspaces;
   UseWorkspaceDataDeleter(deleted_workspaces, {workspace_url});
-  task_environment_.RunUntilIdle();
+  WaitForStartupWorkspaceCleanup();
   EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
 }
 
