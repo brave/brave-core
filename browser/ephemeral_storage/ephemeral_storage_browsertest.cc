@@ -1145,10 +1145,10 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
   )"));
 
   // A sentinel write inside the third-party frame's own ephemeral jar is
-  // delivered after any event that leaked from the first-party write above,
-  // because change events are ordered on the frame's listener. So it is the
-  // only change the frame may observe: the first-party 'id' cookie must not
-  // appear.
+  // delivered after any event that leaked from the first-party 'id' cookie
+  // write in b_first_party_tab, because change events are ordered on the
+  // frame's listener. So it is the only change the frame may observe: the
+  // first-party 'id' cookie must not appear.
   EXPECT_EQ(base::Value(base::ListValue().Append("sentinel=ephemeral")),
             content::EvalJs(iframe_b, R"(
       new Promise(resolve => {

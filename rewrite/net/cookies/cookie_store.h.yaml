@@ -3,6 +3,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+# NET_EXPORT sits between `class` and the class name.
+blank_macros_for_ast_parsing: true
+
 substitutions:
   - description: |-
       Add an ephemeral-storage-aware change dispatcher accessor.
@@ -12,16 +15,13 @@ substitutions:
       first-party cookie changes in the main jar are delivered to embedded
       third-party frames. The default returns the regular dispatcher;
       CookieMonster overrides it to return the backing jar's dispatcher.
-    regex:
-      re_pattern:
-        '(virtual CookieChangeDispatcher& GetChangeDispatcher\(\) = 0;)'
-      replace: |-
-        \1
-
-          // Variant of GetChangeDispatcher() used by observers that honor
-          // Brave's ephemeral storage: returns the change dispatcher for the
-          // cookie jar that backs `options`, so a frame using the separate
-          // ephemeral jar observes only that jar. Defaults to the regular
-          // dispatcher.
-          virtual CookieChangeDispatcher& GetChangeDispatcherForOptions(
-              const CookieOptions& options);
+    add_to_public:
+      class_name: CookieStore
+      code: |-
+        // Variant of GetChangeDispatcher() used by observers that honor
+        // Brave's ephemeral storage: returns the change dispatcher for the
+        // cookie jar that backs `options`, so a frame using the separate
+        // ephemeral jar observes only that jar. Defaults to the regular
+        // dispatcher.
+        virtual CookieChangeDispatcher& GetChangeDispatcherForOptions(
+            const CookieOptions& options);
