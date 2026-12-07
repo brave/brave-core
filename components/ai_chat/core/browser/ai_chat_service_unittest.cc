@@ -28,6 +28,7 @@
 #include "base/memory/raw_ref.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
@@ -416,13 +417,15 @@ GenerationStates GetGenerationStatesOnBind(AIChatService* service) {
   return future.Get<1>();
 }
 
-// Gives |handler| a mock engine, submits a turn and waits for it to start
-// generating. Returns the callback that completes the response. If
+// Gives |handler| a mock engine, submits a turn and waits for it to reach
+// |started_state|. Returns the callback that completes the response. If
 // |data_event| is set, it is streamed into the response first.
 EngineConsumer::GenerationCompletedCallback StartGeneration(
     ConversationHandler* handler,
     MockServiceClient& observer,
-    mojom::ConversationEntryEventPtr data_event = nullptr) {
+    mojom::ConversationEntryEventPtr data_event = nullptr,
+    mojom::ConversationGenerationState started_state =
+        mojom::ConversationGenerationState::kGenerating) {
   handler->SetEngineForTesting(std::make_unique<MockEngineConsumer>());
   auto* engine =
       static_cast<MockEngineConsumer*>(handler->GetEngineForTesting());
@@ -442,18 +445,18 @@ EngineConsumer::GenerationCompletedCallback StartGeneration(
             done.SetValue(std::move(callback));
           });
   ExpectGenerationState(
-      observer, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kGenerating,
+      observer, handler->get_conversation_uuid(), started_state,
       base::BindLambdaForTesting([&] {
         handler->SubmitHumanConversationEntry(mojom::ConversationTurn::New());
       }));
   return done.Take();
 }
 
+// Ends the response with text, as an empty response is an error.
 void CompleteGeneration(EngineConsumer::GenerationCompletedCallback resolve) {
   std::move(resolve).Run(base::ok(EngineConsumer::GenerationResultData(
       mojom::ConversationEntryEvent::NewCompletionEvent(
-          mojom::CompletionEvent::New("")),
+          mojom::CompletionEvent::New("Answer")),
       std::nullopt)));
 }
 
@@ -481,6 +484,16 @@ mojom::ConversationEntryEventPtr ToolUseNeedingPermission() {
                                           std::nullopt, std::nullopt,
                                           /*supports_allow_session=*/false),
           false));
+}
+
+// The user choice tool, offering |choice_type| choices.
+mojom::ConversationEntryEventPtr UserChoice(std::string_view choice_type) {
+  return mojom::ConversationEntryEvent::NewToolUseEvent(
+      mojom::ToolUseEvent::New(
+          mojom::kUserChoiceToolName, "tool_id_1",
+          base::StrCat({R"({"choice_type": ")", choice_type,
+                        R"(", "choices": ["Python", "C++"]})"}),
+          std::nullopt, std::nullopt, nullptr, false));
 }
 
 }  // namespace
@@ -3129,6 +3142,98 @@ TEST_P(AIChatServiceUnitTest,
   EXPECT_TRUE(handler->IsAwaitingUserInput());
 }
 
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_AwaitingUserReply_WhenAssistantAsksQuestion) {
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_, UserChoice("preference"));
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kAwaitingUserReply,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+
+  std::unique_ptr<MockConversationHandlerClient> client;
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    client = CreateConversationClient(handler);
+  }));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_FollowUpSuggestionsAreNotAwaitingUserReply) {
+  ConversationHandler* handler = CreateConversation();
+  auto resolve = StartGeneration(handler, *client_, UserChoice("follow_up"));
+  ExpectGenerationState(
+      *client_, handler->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+}
+
+TEST_P(AIChatServiceUnitTest, GenerationState_Failed_WhenGenerationErrors) {
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+
+  std::unique_ptr<MockConversationHandlerClient> client;
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    client = CreateConversationClient(handler);
+  }));
+}
+
+// A turn submitted outside the WebUI (e.g. the context menu) isn't blocked by
+// an earlier error, and shouldn't be shown as failed when it succeeds.
+TEST_P(AIChatServiceUnitTest, GenerationState_SuccessAfterFailureIsNotFailed) {
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+
+  resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_AgentGenerating_ThenCompletedNotViewed) {
+  ai_chat_service_->set_content_agent_tools_allowed(true);
+  ConversationHandler* handler = CreateConversation();
+  auto resolve =
+      StartGeneration(handler, *client_, nullptr,
+                      mojom::ConversationGenerationState::kAgentGenerating);
+
+  ExpectGenerationState(
+      *client_, handler->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_ViewingAgentGeneratingKeepsItUntilDone) {
+  ai_chat_service_->set_content_agent_tools_allowed(true);
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve =
+      StartGeneration(handler, *client_, nullptr,
+                      mojom::ConversationGenerationState::kAgentGenerating);
+
+  auto client = CreateConversationClient(handler);
+  EXPECT_EQ(GetGenerationStatesOnBind(ai_chat_service_.get()).at(uuid),
+            mojom::ConversationGenerationState::kAgentGenerating);
+
+  ExpectGenerationIdle(*client_, uuid,
+                       base::BindOnce(&CompleteGeneration, std::move(resolve)));
+}
+
 TEST_P(AIChatServiceUnitTest, GenerationState_ViewingClearsAwaitingUserInput) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
@@ -3248,7 +3353,7 @@ TEST_P(AIChatServiceUnitTest,
   // to approve.
   ExpectGenerationState(
       *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kCompletedNotViewed,
+      mojom::ConversationGenerationState::kFailed,
       base::BindLambdaForTesting([&] {
         std::move(resolve_post_tool)
             .Run(base::unexpected(mojom::APIError::InternalError));

@@ -272,9 +272,44 @@
   flex-shrink: 0;
 }
 
-.awaitingUserInputIndicator {
+.isAwaitingUserInput {
+  --row-state-background: var(--leo-color-systemfeedback-warning-background);
+  --row-state-text: var(--leo-color-systemfeedback-warning-text);
+  --row-state-icon: var(--leo-color-systemfeedback-warning-icon);
+}
+
+.isAwaitingUserReply {
+  --row-state-background: var(--leo-color-systemfeedback-info-background);
+  --row-state-text: var(--leo-color-systemfeedback-info-text);
+  --row-state-icon: var(--leo-color-systemfeedback-info-icon);
+}
+
+.isFailed {
+  --row-state-background: var(--leo-color-systemfeedback-error-background);
+  --row-state-text: var(--leo-color-systemfeedback-error-text);
+  --row-state-icon: var(--leo-color-systemfeedback-error-icon);
+}
+
+// Nala has no feedback tokens for the agent, so use its pink pair.
+.isAgentGenerating {
+  --row-state-background: var(--leo-color-pink-10);
+  --row-state-text: var(--leo-color-pink-60);
+  --row-state-icon: var(--leo-color-pink-60);
+}
+
+.isAwaitingUserInput,
+.isAwaitingUserReply,
+.isFailed,
+.isAgentGenerating {
+  .displayTitle {
+    background: var(--row-state-background);
+    color: var(--row-state-text);
+  }
+}
+
+.rowStateIndicator {
   --leo-icon-size: 16px;
-  --leo-icon-color: var(--leo-color-systemfeedback-warning-icon);
+  --leo-icon-color: var(--row-state-icon);
   margin-left: auto;
   flex-shrink: 0;
   display: flex;

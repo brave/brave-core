@@ -371,6 +371,9 @@ type CustomArgs = {
   generatingConversationId: string | null
   completedNotViewedConversationId: string | null
   awaitingUserInputConversationId: string | null
+  awaitingUserReplyConversationId: string | null
+  failedConversationId: string | null
+  agentGeneratingConversationId: string | null
   conversationListCount: number
   hasSuggestedQuestions: boolean
   hasAssociatedContent: boolean
@@ -432,6 +435,9 @@ const args: CustomArgs = {
   generatingConversationId: null,
   completedNotViewedConversationId: null,
   awaitingUserInputConversationId: null,
+  awaitingUserReplyConversationId: null,
+  failedConversationId: null,
+  agentGeneratingConversationId: null,
   isFeedbackFormVisible: false,
   isStorageNoticeDismissed: false,
   canShowPremiumPrompt: false,
@@ -516,6 +522,9 @@ const meta: Meta<CustomArgs> = {
     generatingConversationId: CONVERSATION_ID_CONTROL,
     completedNotViewedConversationId: CONVERSATION_ID_CONTROL,
     awaitingUserInputConversationId: CONVERSATION_ID_CONTROL,
+    awaitingUserReplyConversationId: CONVERSATION_ID_CONTROL,
+    failedConversationId: CONVERSATION_ID_CONTROL,
+    agentGeneratingConversationId: CONVERSATION_ID_CONTROL,
     dictation: {
       options: ['off', ...FAKE_DICTATION_OUTCOMES],
       control: { type: 'select' },
@@ -608,6 +617,18 @@ function getGenerationStates(args: CustomArgs) {
   if (args.awaitingUserInputConversationId) {
     states[args.awaitingUserInputConversationId] =
       Mojom.ConversationGenerationState.kAwaitingUserInput
+  }
+  if (args.awaitingUserReplyConversationId) {
+    states[args.awaitingUserReplyConversationId] =
+      Mojom.ConversationGenerationState.kAwaitingUserReply
+  }
+  if (args.failedConversationId) {
+    states[args.failedConversationId] =
+      Mojom.ConversationGenerationState.kFailed
+  }
+  if (args.agentGeneratingConversationId) {
+    states[args.agentGeneratingConversationId] =
+      Mojom.ConversationGenerationState.kAgentGenerating
   }
   return states
 }
@@ -1003,6 +1024,16 @@ export const _FullPageMobile = {
     viewport: {
       defaultViewport: 'mobile2',
     },
+  },
+}
+
+export const _FullPageWithMoreGenerationStatus = {
+  ..._FullPage,
+  args: {
+    ..._FullPage.args,
+    awaitingUserReplyConversationId: CONVERSATIONS[0].uuid,
+    failedConversationId: CONVERSATIONS[1].uuid,
+    agentGeneratingConversationId: CONVERSATIONS[2].uuid,
   },
 }
 

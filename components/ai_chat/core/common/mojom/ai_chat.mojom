@@ -73,6 +73,12 @@ enum ConversationGenerationState {
   kCompletedNotViewed,
   // Stopped on a permission challenge.
   kAwaitingUserInput,
+  // Stopped on a question for the user (a user choice that isn't a follow-up).
+  kAwaitingUserReply,
+  // Stopped on an API error.
+  kFailed,
+  // kGenerating, for a conversation using the content agent (AI browsing).
+  kAgentGenerating,
 };
 
 
