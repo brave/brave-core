@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/page_info/page_info_view_factory.cc b/chrome/browser/ui/views/page_info/page_info_view_factory.cc
-index 6f6ba99aa3d029cc2196ee1454b12445c0e50579..0455e87bb9d3f06c233063b2b892aadb0cd6f94d 100644
+index 6f6ba99aa3d029cc2196ee1454b12445c0e50579..3305f19ab1d4ea17f6444d2b3ccc411da9fcecda 100644
 --- a/chrome/browser/ui/views/page_info/page_info_view_factory.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_view_factory.cc
-@@ -639,6 +639,9 @@ const ui::ImageModel PageInfoViewFactory::GetPermissionIcon(
+@@ -8,6 +8,7 @@
+ #include <string>
+ 
+ #include "base/memory/raw_ptr.h"
++#include "brave/components/vector_icons/vector_icons.h"
+ #include "build/build_config.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+@@ -639,6 +640,9 @@ const ui::ImageModel PageInfoViewFactory::GetPermissionIcon(
  
    icon = &gfx::VectorIcon::EmptyIcon();
    switch (permission.type) {

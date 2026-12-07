@@ -1,8 +1,22 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_layout.cc b/chrome/browser/ui/views/frame/layout/browser_view_layout.cc
-index 08df6d9f5521d2c36f1e25c15ee7f6f6054c74fb..ce88191a0eb7eb892b523bb9f13572492b24fd5b 100644
+index 08df6d9f5521d2c36f1e25c15ee7f6f6054c74fb..56172238ad8f430a4d517d59d9929a8626e2df76 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_layout.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_layout.cc
-@@ -142,7 +142,7 @@ std::unique_ptr<BrowserViewLayout> BrowserViewLayout::CreateLayout(
+@@ -10,11 +10,13 @@
+ #include "base/memory/raw_ptr.h"
+ #include "base/observer_list.h"
+ #include "base/scoped_observation.h"
++#include "brave/browser/ui/views/frame/layout/brave_browser_view_tabbed_layout_impl.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/ui_features.h"
+ #include "chrome/browser/ui/views/exclusive_access/exclusive_access_bubble_views.h"
+ #include "chrome/browser/ui/views/frame/layout/browser_view_app_layout_impl.h"
+ #include "chrome/browser/ui/views/frame/layout/browser_view_layout_delegate.h"
++#include "chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h"
+ #include "chrome/browser/ui/views/frame/layout/browser_view_popup_layout_impl.h"
+ #include "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.h"
+ #include "chrome/browser/ui/views/frame/multi_contents_view.h"
+@@ -142,7 +144,7 @@ std::unique_ptr<BrowserViewLayout> BrowserViewLayout::CreateLayout(
    if (browser) {
      switch (browser->GetType()) {
        case BrowserWindowInterface::Type::TYPE_NORMAL:

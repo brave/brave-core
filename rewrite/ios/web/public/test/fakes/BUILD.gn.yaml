@@ -1,0 +1,12 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Depend on the WebUI URL constants the fake web client uses.
+    insert_into_list:
+      target: fakes
+      list_name: deps
+      values:
+        - //ios/components/webui:url_constants

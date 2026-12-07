@@ -13,3 +13,9 @@ substitutions:
               cmdline, pref_service,
               g_browser_process->system_network_context_manager()
                   ->GetSharedURLLoaderFactory());
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/browser/component_updater/brave_component_updater_configurator.h

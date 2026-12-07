@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/component_updater/widevine_cdm_component_installer.cc b/chrome/browser/component_updater/widevine_cdm_component_installer.cc
-index 115730f695f4c1569405d0e49d43076253cbd68f..63869fa3b4dde47c1d934ac561d4201460004141 100644
+index 115730f695f4c1569405d0e49d43076253cbd68f..48325655cbce7822c0154a10b8ad9b8d7211b809 100644
 --- a/chrome/browser/component_updater/widevine_cdm_component_installer.cc
 +++ b/chrome/browser/component_updater/widevine_cdm_component_installer.cc
-@@ -281,7 +281,7 @@ bool WidevineCdmComponentInstallerPolicy::
+@@ -23,6 +23,7 @@
+ #include "base/task/thread_pool.h"
+ #include "base/values.h"
+ #include "base/version.h"
++#include "brave/browser/widevine/widevine_utils.h"
+ #include "build/build_config.h"
+ #include "build/chromeos_buildflags.h"
+ #include "components/cdm/common/cdm_manifest.h"
+@@ -281,7 +282,7 @@ bool WidevineCdmComponentInstallerPolicy::
  }
  
  bool WidevineCdmComponentInstallerPolicy::RequiresNetworkEncryption() const {
@@ -11,7 +19,7 @@ index 115730f695f4c1569405d0e49d43076253cbd68f..63869fa3b4dde47c1d934ac561d42014
  }
  
  update_client::CrxInstaller::Result
-@@ -435,10 +435,15 @@ void WidevineCdmComponentInstallerPolicy::UpdateCdmPath(
+@@ -435,10 +436,15 @@ void WidevineCdmComponentInstallerPolicy::UpdateCdmPath(
  #endif
  }
  

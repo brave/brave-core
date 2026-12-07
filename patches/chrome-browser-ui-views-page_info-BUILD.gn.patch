@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/page_info/BUILD.gn b/chrome/browser/ui/views/page_info/BUILD.gn
+index 978a682c5d9ffe5cfaaea21d6620e55f89ada2b5..072ba0b99976afa1fe890d57481c601c8a77d99b 100644
+--- a/chrome/browser/ui/views/page_info/BUILD.gn
++++ b/chrome/browser/ui/views/page_info/BUILD.gn
+@@ -84,6 +84,8 @@ source_set("impl") {
+   deps = [
+     ":page_info",
+     "//base",
++    "//brave/browser/ui/views/page_info",
++    "//brave/components/vector_icons",
+     "//chrome/browser:primitives",
+     "//chrome/browser/file_system_access",
+     "//chrome/browser/page_info",

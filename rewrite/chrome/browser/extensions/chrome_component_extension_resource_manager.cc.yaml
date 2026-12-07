@@ -27,3 +27,20 @@ substitutions:
         AddComponentResourceEntries(kBraveExtension);
         AddComponentResourceEntries(kBraveExtensionGenerated);
         #endif
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - build/android_buildflags.h
+
+  - description: |-
+      Include what the substitutions above use in `ENABLE_EXTENSIONS` builds
+
+      The Brave extension is desktop-only.
+    add_after_includes:
+      code: |-
+        #if BUILDFLAG(ENABLE_EXTENSIONS)
+        #include "brave/components/brave_extension/grit/brave_extension_generated_map.h"
+        #include "brave/components/brave_extension/grit/brave_extension_resources_map.h"
+        #endif  // BUILDFLAG(ENABLE_EXTENSIONS)

@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Depend on the Brave vector icons the menu entry uses.
+    insert_into_list:
+      target: extensions_menu_entry_view
+      list_name: deps
+      values:
+        - //brave/components/vector_icons
+
+  - description: Depend on the Brave vector icons the menu item uses.
+    insert_into_list:
+      target: extensions_menu_item_view
+      list_name: deps
+      values:
+        - //brave/components/vector_icons
