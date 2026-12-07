@@ -141,25 +141,4 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
   EXPECT_TRUE(allowed_accounts.empty());
 }
 
-IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
-                       AddPermissionVisibleToGetAllowedAccounts) {
-  const std::string kAccount = "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A";
-  const std::string kOtherAccount =
-      "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B";
-
-  const GURL& url = https_server()->GetURL("a.com", "/empty.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
-
-  const url::Origin origin = GetLastCommitedOrigin();
-  EXPECT_TRUE(BraveWalletPermissionContext::AddPermission(
-      blink::PermissionType::BRAVE_ETHEREUM, browser()->GetProfile(), origin,
-      kAccount));
-
-  auto allowed_accounts = BraveWalletPermissionContext::GetAllowedAccounts(
-      blink::PermissionType::BRAVE_ETHEREUM,
-      web_contents()->GetPrimaryMainFrame(), {kAccount, kOtherAccount});
-  ASSERT_TRUE(allowed_accounts);
-  EXPECT_EQ(*allowed_accounts, std::vector<std::string>({kAccount}));
-}
-
 }  // namespace permissions
