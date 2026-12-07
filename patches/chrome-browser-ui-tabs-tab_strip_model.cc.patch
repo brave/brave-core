@@ -7,7 +7,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..c6b01654ad5355658b63c62b014192f1
      TabStripModel::ContextMenuCommand command_id) {
    switch (command_id) {
 +    case TabStripModel::CommandRestoreTab:
-+    case TabStripModel::CommandBookmarkAllTabs:
++    case TabStripModel::CommandBookmarkTab:
 +    case TabStripModel::CommandShowVerticalTabs:
 +    case TabStripModel::CommandToggleTabMuted:
 +    case TabStripModel::CommandBringAllTabsToThisWindow:

@@ -4,13 +4,18 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "base/command_line.h"
+#include "base/path_service.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/public/switches.h"
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 #include "brave/components/containers/buildflags/buildflags.h"
+#include "brave/grit/brave_generated_resources.h"
+#include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -19,16 +24,30 @@
 #include "chrome/browser/ui/tabs/split_tab_menu_model.h"
 #include "chrome/browser/ui/tabs/split_tab_metrics.h"
 #include "chrome/browser/ui/tabs/tab_menu_model_delegate.h"
+#include "chrome/browser/ui/views/bookmarks/bookmark_bubble_view.h"
+#include "chrome/browser/ui/views/bookmarks/bookmark_editor_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/tabs/browser_tab_strip_controller.h"
 #include "chrome/browser/ui/views/tabs/tab/tab_context_menu_controller.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
+#include "chrome/common/chrome_paths.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/bookmarks/browser/bookmark_model.h"
+#include "components/bookmarks/browser/bookmark_node.h"
+#include "components/bookmarks/browser/bookmark_utils.h"
+#include "components/bookmarks/test/bookmark_test_helpers.h"
 #include "components/grit/brave_components_strings.h"
+#include "components/tab_groups/tab_group_color.h"
+#include "components/tab_groups/tab_group_visual_data.h"
 #include "content/public/test/browser_test.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/models/list_selection_model.h"
+#include "ui/views/test/widget_test.h"
+#include "ui/views/widget/any_widget_observer.h"
+#include "ui/views/window/dialog_delegate.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -42,6 +61,45 @@ class BraveTabMenuBrowserTest : public InProcessBrowserTest {
   ~BraveTabMenuBrowserTest() override = default;
 
  protected:
+  void SetUpOnMainThread() override {
+    InProcessBrowserTest::SetUpOnMainThread();
+    embedded_test_server()->ServeFilesFromDirectory(
+        base::PathService::CheckedGet(chrome::DIR_TEST_DATA));
+    ASSERT_TRUE(embedded_test_server()->Start());
+    bookmarks::test::WaitForBookmarkModelToLoad(
+        BookmarkModelFactory::GetForBrowserContext(browser()->GetProfile()));
+  }
+
+  bookmarks::BookmarkModel* bookmark_model() {
+    return BookmarkModelFactory::GetForBrowserContext(browser()->GetProfile());
+  }
+
+  // Opens |url| in a new tab at the end of the tab strip. The tab becomes
+  // active, so callers may need to re-activate another tab afterwards.
+  void OpenTab(const GURL& url) {
+    ASSERT_TRUE(AddTabAtIndex(browser()->tab_strip_model()->count(), url,
+                              ui::PAGE_TRANSITION_TYPED));
+  }
+
+  // Selects the tabs at |indices| and makes the first one active.
+  void SelectTabs(const std::vector<int>& indices) {
+    ui::ListSelectionModel selection;
+    for (int index : indices) {
+      selection.AddIndexToSelection(index);
+    }
+    selection.set_anchor(indices.front());
+    selection.set_active(indices.front());
+    browser()->tab_strip_model()->SetSelectionFromModel(selection);
+  }
+
+  void ExecuteBookmarkCommandAt(int tab_index) {
+    auto menu = CreateMenuControllerAt(tab_index);
+    CreateMenuModelAt(menu.get(), tab_index);
+    ASSERT_TRUE(menu->IsCommandIdEnabled(TabStripModel::CommandBookmarkTab));
+    menu->ExecuteCommand(TabStripModel::CommandBookmarkTab,
+                         /*event_flags=*/0);
+  }
+
   std::unique_ptr<TabContextMenuController> CreateMenuControllerAt(
       int tab_index) {
     auto* controller = static_cast<BraveBrowserTabStripController*>(
@@ -126,6 +184,106 @@ IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest, Basics) {
   chrome::CloseTab(browser());
   EXPECT_TRUE(menu->IsCommandIdEnabled(TabStripModel::CommandRestoreTab));
   EXPECT_TRUE(menu->IsCommandIdEnabled(TabStripModel::CommandBookmarkTab));
+}
+
+IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest, BookmarkInactiveTab) {
+  const GURL url1 = embedded_test_server()->GetURL("/title1.html");
+  const GURL url2 = embedded_test_server()->GetURL("/title2.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url1));
+  OpenTab(url2);
+  browser()->tab_strip_model()->ActivateTabAt(0);
+  ASSERT_TRUE(ui_test_utils::BringBrowserWindowToFront(browser()));
+  ASSERT_EQ(0, browser()->tab_strip_model()->active_index());
+
+  // The context menu targets the inactive tab, so only that tab is bookmarked.
+  ExecuteBookmarkCommandAt(1);
+
+  EXPECT_TRUE(bookmark_model()->IsBookmarked(url2));
+  EXPECT_FALSE(bookmark_model()->IsBookmarked(url1));
+  EXPECT_TRUE(BookmarkBubbleView::bookmark_bubble());
+}
+
+IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest,
+                       BookmarkSelectedTabsOpensFolderDialogForSelectionOnly) {
+  const GURL url1 = embedded_test_server()->GetURL("/title1.html");
+  const GURL url2 = embedded_test_server()->GetURL("/title2.html");
+  const GURL url3 = embedded_test_server()->GetURL("/simple.html");
+  const GURL url4 = embedded_test_server()->GetURL("/title3.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url1));
+  OpenTab(url2);
+  OpenTab(url3);
+  OpenTab(url4);
+
+  // Tabs 0, 1 and 2 are selected. Tab 3 is not and must be left out. Tabs 1
+  // and 2 are in a group, which should become a nested folder.
+  auto* tab_strip_model = browser()->tab_strip_model();
+  const auto group_id = tab_strip_model->AddToNewGroup({1, 2});
+  tab_strip_model->group_model()->GetTabGroup(group_id)->SetVisualData(
+      tab_groups::TabGroupVisualData(u"My group",
+                                     tab_groups::TabGroupColorId::kBlue));
+  SelectTabs({0, 1, 2});
+  ASSERT_TRUE(ui_test_utils::BringBrowserWindowToFront(browser()));
+
+  const bookmarks::BookmarkNode* parent =
+      bookmarks::GetParentForNewNodes(bookmark_model());
+  const size_t initial_child_count = parent->children().size();
+
+  auto waiter = views::NamedWidgetShownWaiter(
+      views::test::AnyWidgetTestPasskey{}, BookmarkEditorView::kViewClassName);
+  ExecuteBookmarkCommandAt(1);
+  views::Widget* widget = waiter.WaitIfNeededAndGet();
+  ASSERT_TRUE(widget);
+
+  // Nothing is saved until the dialog is accepted.
+  EXPECT_EQ(initial_child_count, parent->children().size());
+  EXPECT_EQ(l10n_util::GetStringUTF16(IDS_BOOKMARK_SELECTED_TABS_DIALOG_TITLE),
+            widget->widget_delegate()->GetWindowTitle());
+
+  views::test::WidgetDestroyedWaiter destroyed_waiter(widget);
+  widget->widget_delegate()->AsDialogDelegate()->AcceptDialog();
+  destroyed_waiter.Wait();
+
+  ASSERT_EQ(initial_child_count + 1, parent->children().size());
+  const bookmarks::BookmarkNode* folder = parent->children().back().get();
+  ASSERT_TRUE(folder->is_folder());
+  ASSERT_EQ(2u, folder->children().size());
+  EXPECT_EQ(url1, folder->children()[0]->url());
+  const bookmarks::BookmarkNode* group_folder = folder->children()[1].get();
+  ASSERT_TRUE(group_folder->is_folder());
+  EXPECT_EQ(u"My group", group_folder->GetTitle());
+  ASSERT_EQ(2u, group_folder->children().size());
+  EXPECT_EQ(url2, group_folder->children()[0]->url());
+  EXPECT_EQ(url3, group_folder->children()[1]->url());
+
+  EXPECT_FALSE(bookmark_model()->IsBookmarked(url4));
+}
+
+IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest,
+                       BookmarkSelectedTabsCancelDoesNotSaveAnything) {
+  const GURL url1 = embedded_test_server()->GetURL("/title1.html");
+  const GURL url2 = embedded_test_server()->GetURL("/title2.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url1));
+  OpenTab(url2);
+  SelectTabs({0, 1});
+  ASSERT_TRUE(ui_test_utils::BringBrowserWindowToFront(browser()));
+
+  const bookmarks::BookmarkNode* parent =
+      bookmarks::GetParentForNewNodes(bookmark_model());
+  const size_t initial_child_count = parent->children().size();
+
+  auto waiter = views::NamedWidgetShownWaiter(
+      views::test::AnyWidgetTestPasskey{}, BookmarkEditorView::kViewClassName);
+  ExecuteBookmarkCommandAt(0);
+  views::Widget* widget = waiter.WaitIfNeededAndGet();
+  ASSERT_TRUE(widget);
+
+  views::test::WidgetDestroyedWaiter destroyed_waiter(widget);
+  widget->widget_delegate()->AsDialogDelegate()->CancelDialog();
+  destroyed_waiter.Wait();
+
+  EXPECT_EQ(initial_child_count, parent->children().size());
+  EXPECT_FALSE(bookmark_model()->IsBookmarked(url1));
+  EXPECT_FALSE(bookmark_model()->IsBookmarked(url2));
 }
 
 IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest,

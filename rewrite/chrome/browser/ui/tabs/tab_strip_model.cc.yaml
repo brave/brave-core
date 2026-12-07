@@ -58,7 +58,7 @@ substitutions:
       replace: |-
         \1
             case TabStripModel::CommandRestoreTab:
-            case TabStripModel::CommandBookmarkAllTabs:
+            case TabStripModel::CommandBookmarkTab:
             case TabStripModel::CommandShowVerticalTabs:
             case TabStripModel::CommandToggleTabMuted:
             case TabStripModel::CommandBringAllTabsToThisWindow:
