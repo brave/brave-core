@@ -4,6 +4,12 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make BraveIncognitoMenuView and BraveProfileMenuView available.
+    add_include:
+      header:
+        - brave/browser/ui/views/profiles/brave_incognito_menu_view.h
+        - brave/browser/ui/views/profiles/brave_profile_menu_view.h
+
   - description: |
       Create Brave's incognito profile menu view.
 

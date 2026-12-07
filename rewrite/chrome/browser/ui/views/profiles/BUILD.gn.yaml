@@ -22,3 +22,11 @@ substitutions:
             "//chrome/browser:file_select_helper",
           ]
         }
+  - description: |-
+      Add dependency necessary for an add_include in profile_menu_coordinator.cc.yaml
+
+      The added include is brave/browser/ui/views/profiles/brave_incognito_menu_view.h
+    add_literal_to_list:
+      target: profile_menu_coordinator_impl
+      list_name: deps
+      literal: '[ "//brave/browser/ui/views/profiles" ]'
