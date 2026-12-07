@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-index 59e46aff539f0d8695f026fdd97997f62485ee01..51e943bb21cbf8162f8e06eec85086faab423088 100644
+index 59e46aff539f0d8695f026fdd97997f62485ee01..d815628de24914eb0836256d320afbedfe6f8b90 100644
 --- a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
 +++ b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-@@ -86,7 +86,7 @@ ChromeWebContentsViewDelegateViews::BuildMenu(
+@@ -7,6 +7,7 @@
+ #include <memory>
+ #include <utility>
+ 
++#include "brave/browser/ui/views/renderer_context_menu/brave_render_view_context_menu_views.h"
+ #include "chrome/browser/defaults.h"
+ #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
+ #include "chrome/browser/ui/aura/tab_contents/web_drag_bookmark_handler_aura.h"
+@@ -86,7 +87,7 @@ ChromeWebContentsViewDelegateViews::BuildMenu(
      content::RenderFrameHost& render_frame_host,
      const content::ContextMenuParams& params) {
    std::unique_ptr<RenderViewContextMenuBase> menu =

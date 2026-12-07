@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/tab_contents/BUILD.gn b/chrome/browser/ui/views/tab_contents/BUILD.gn
+index d7798cc9cbe938d3b453ce8f1c9232e4dc21da6e..6eb687c8ba3387e3cbd3cb802921f94b9db730ea 100644
+--- a/chrome/browser/ui/views/tab_contents/BUILD.gn
++++ b/chrome/browser/ui/views/tab_contents/BUILD.gn
+@@ -47,6 +47,7 @@ source_set("tab_contents") {
+       "//chrome/browser/ui/views/renderer_context_menu",
+       "//content/public/common",
+     ]
++    deps += [ "//brave/browser/ui/views/renderer_context_menu" ]
+   }
+ 
+   if (is_mac) {
