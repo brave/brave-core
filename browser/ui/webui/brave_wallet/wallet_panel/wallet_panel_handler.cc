@@ -20,6 +20,7 @@
 #include "components/permissions/permission_util.h"
 #include "components/permissions/request_type.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/page.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
@@ -157,4 +158,9 @@ void WalletPanelHandler::RequestPermission(
                               allowed_addresses.front() == address);
           },
           std::move(callback), address));
+}
+
+void WalletPanelHandler::IsPrivateWindow(IsPrivateWindowCallback callback) {
+  std::move(callback).Run(
+      web_contents() && web_contents()->GetBrowserContext()->IsOffTheRecord());
 }

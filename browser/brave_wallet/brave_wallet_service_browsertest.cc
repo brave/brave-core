@@ -83,14 +83,6 @@ class BraveWalletServiceTest : public InProcessBrowserTest {
     incognito_browser_ = nullptr;
   }
 
-  void TestIsPrivateWindow(BraveWalletService* wallet_service,
-                           bool expected_result) {
-    base::MockCallback<base::OnceCallback<void(bool)>> callback;
-    EXPECT_CALL(callback, Run(expected_result)).Times(1);
-
-    wallet_service->IsPrivateWindow(callback.Get());
-  }
-
   BraveWalletService* wallet_service() {
     return BraveWalletServiceFactory::GetServiceForContext(
         browser()->GetProfile());
@@ -132,13 +124,6 @@ class BraveWalletServiceTest : public InProcessBrowserTest {
   raw_ptr<BrowserWindowInterface> incognito_browser_ = nullptr;
   net::EmbeddedTestServer https_server_;
 };
-
-IN_PROC_BROWSER_TEST_F(BraveWalletServiceTest, IsPrivateWindow) {
-  TestIsPrivateWindow(wallet_service(), false);
-  wallet_service()->SetPrivateWindowsEnabled(true);
-  TestIsPrivateWindow(incognito_wallet_service(), true);
-  TestIsPrivateWindow(wallet_service(), false);
-}
 
 IN_PROC_BROWSER_TEST_F(BraveWalletServiceTest, WriteToClipboardPrivacyTypes) {
   brave::ScopedPrivacyCapturingTestClipboard fake_clipboard;
