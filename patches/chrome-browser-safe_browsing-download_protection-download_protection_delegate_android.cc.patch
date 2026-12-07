@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/safe_browsing/download_protection/download_protection_delegate_android.cc b/chrome/browser/safe_browsing/download_protection/download_protection_delegate_android.cc
+index 8535b4c2eb1ce0c00299a1802c62999f5929e49a..c046a1afef9b22fbfe8e5bc88240fde3be192859 100644
+--- a/chrome/browser/safe_browsing/download_protection/download_protection_delegate_android.cc
++++ b/chrome/browser/safe_browsing/download_protection/download_protection_delegate_android.cc
+@@ -46,6 +46,7 @@ const double kAllowlistDownloadSampleRate = 0.01;
+ 
+ // Determines whether Android download protection should be active.
+ bool IsAndroidDownloadProtectionEnabled(Profile* profile) {
++  if ((true)) return false;
+   return profile && profile->GetPrefs() &&
+          IsSafeBrowsingEnabled(*profile->GetPrefs());
+ }

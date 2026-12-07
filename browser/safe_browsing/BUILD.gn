@@ -3,6 +3,25 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+if (is_android) {
+  source_set("unit_tests") {
+    testonly = true
+
+    sources = [ "download_protection_delegate_android_unittest.cc" ]
+
+    deps = [
+      "//base",
+      "//chrome/browser/safe_browsing",
+      "//chrome/test/base:testing_profile",
+      "//components/prefs",
+      "//components/safe_browsing/core/common:safe_browsing_prefs",
+      "//content/public/browser",
+      "//content/test:test_support",
+      "//testing/gtest",
+    ]
+  }
+}
+
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
