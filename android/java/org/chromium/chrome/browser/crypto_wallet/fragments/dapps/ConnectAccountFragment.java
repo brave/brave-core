@@ -32,7 +32,6 @@ import org.chromium.build.annotations.MonotonicNonNull;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.BraveRewardsHelper;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.domain.WalletModel;
@@ -251,7 +250,7 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
 
     @Override
     public void connectAccount(final AccountInfo account) {
-        Tab tab = BraveRewardsHelper.currentActiveChromeTabbedActivityTab();
+        Tab tab = mObservedTab;
         if (tab != null && tab.getWebContents() != null) {
             if (!ConnectAccountFragmentJni.get()
                     .connectAccount(
