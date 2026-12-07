@@ -73,6 +73,10 @@ source_set("browser_tests") {
     "wallet_panel_handler_browsertest.cc",
     "wallet_panel_ui_browsertest.cc",
   ]
+
+  data =
+      [ "//brave/components/test/data/brave_wallet/polkadot/chain_metadata/" ]
+
   deps = [
     ":wallet_panel",
     "//base/test:test_support",
