@@ -10,5 +10,5 @@ java.type(
     # BraveTabbedAppMenuPropertiesDelegate shows the default browser menu item
     # whenever Brave is not the default browser, instead of relying on the
     # upstream promo state and feature flag.
-    java.method("shouldShowDefaultBrowserPromo", visibility = "protected"),
+    java.method("shouldShowDefaultBrowserPromo", visibility = java.PROTECTED),
 )

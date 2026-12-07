@@ -7,7 +7,7 @@ java.type(
     "TabContextMenuCoordinator",
     # Make the constructor overridable so BraveTabContextMenuCoordinator can
     # subclass this strip context menu coordinator.
-    java.constructor(visibility = "protected"),
+    java.constructor(visibility = java.PROTECTED),
 )
 
 # Instantiate Brave's strip context menu coordinator, which hides the tab

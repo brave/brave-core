@@ -6,5 +6,5 @@
 java.type(
     "TabGridItemTouchHelperCallback",
     # Let subclasses update the drag layout after construction.
-    java.field("mLayoutType", visibility = "protected", drop_modifiers = "final"),
+    java.field("mLayoutType", visibility = java.PROTECTED, drop_modifiers = "final"),
 )

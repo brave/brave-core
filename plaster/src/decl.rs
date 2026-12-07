@@ -735,6 +735,31 @@ pub enum GnValue {
     List(Vec<String>),
 }
 
+/// A Java declaration's access.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
+pub enum Visibility {
+    /// `public`.
+    Public,
+    /// `protected`.
+    Protected,
+    /// `private`.
+    Private,
+    /// Package-private: no access keyword.
+    Package,
+}
+
+impl Visibility {
+    /// The access keyword, none for package-private.
+    pub fn keyword(self) -> Option<&'static str> {
+        match self {
+            Visibility::Public => Some("public"),
+            Visibility::Protected => Some("protected"),
+            Visibility::Private => Some("private"),
+            Visibility::Package => None,
+        }
+    }
+}
+
 /// A guard code is surrounded with.
 #[derive(Clone, Debug, PartialEq, Allocative)]
 pub enum Guard {
@@ -976,7 +1001,7 @@ pub enum Action {
     RemoveImports(Vec<String>),
     /// Sets a Java declaration's access: `public`, `protected`, `private`,
     /// or `package` for none.
-    SetVisibility(String),
+    SetVisibility(Visibility),
     /// Adds modifiers, e.g. `abstract`, where Java orders them.
     AddModifiers(Vec<String>),
     /// Drops modifiers, e.g. `final`.
@@ -1025,7 +1050,7 @@ pub enum Action {
         /// The body of the function taking the original's place.
         wrapper: Code,
         /// The renamed function's access, if not the original's.
-        visibility: Option<String>,
+        visibility: Option<Visibility>,
     },
     /// Replaces the type constructed at each of `expect` sites, or with
     /// `factory`, the whole of `std::make_unique<T>` and its kin.

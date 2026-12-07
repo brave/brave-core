@@ -199,7 +199,7 @@ what it found is acceptable.
 graph, and every violation in every file is reported together, with the
 `.star` location of the scope involved. Scopes an action depends on but no
 plaster declares are implied: `friend` needs the type's `private:`
-section, so the graph gains an implied, required `cxx.section("private")`
+section, so the graph gains an implied, required `cxx.section(cxx.PRIVATE)`
 node, and its absence is reported like a declared scope's. A scope an edit
 may create (`protected:` with `prepend` or `append`) may be unbound only if an edit
 actually creates it. Only the outermost unmatched scope is reported, since
@@ -716,7 +716,7 @@ grammar; text scopes, with the text.
 | `cxx.includes()` | the include preamble | – |
 | `cxx.namespace(name)` | a namespace, `"a::b"` for a nested one; `""` is the anonymous namespace; types, functions and code nest in it | – |
 | `cxx.type(name)` | class, struct or union | nested path `"Outer::Inner"` |
-| `cxx.section("public" \| "protected" \| "private")` | an access section within a type; created if missing | `nth` |
+| `cxx.section(cxx.PUBLIC \| cxx.PROTECTED \| cxx.PRIVATE)` | an access section within a type; created if missing | `nth` |
 | `cxx.method(name)` | a member declaration within a type | `signature =` its parameters' types, names and defaults aside; `expect = n` for all `n` overloads |
 | `cxx.constructor()` / `cxx.destructor()` | declared within the enclosing type; out of line, `cxx.function("Foo::Foo")` | `nth =` |
 | `cxx.field(name)` | a data member of the enclosing type | – |
@@ -763,7 +763,7 @@ grammar; text scopes, with the text.
 | `wrap = "fmt({})"` | call: in place of its `{}` | 3 regexes (`GetCustomGraphicSize().value_or(\1)`) |
 | `add_case = snippet(...)`: cases as code, or a list of them | switch: at its top, where no case falls into them; checked to be cases only, with labels the switch lacks, not ending in labels alone | 41 regexes |
 | `add_entries`, `prepend`, `remove = True` | case | |
-| `set_default(ENABLED \| DISABLED)` | feature | `set_feature_flag_default_state` (158) plus 14 regexes |
+| `set_default = cxx.ENABLED_BY_DEFAULT \| cxx.DISABLED_BY_DEFAULT`, or per-platform code | feature | `set_feature_flag_default_state` (158) plus 14 regexes |
 | `adjust = n` | static_assert: its integer, written `N + n` so upstream's stays visible | 13 regexes |
 | `set_value = expr` | field: its default member initialiser | 21 regexes |
 | `change_base = {old: new}` | type | regex |
@@ -781,7 +781,7 @@ cxx.type("TestLauncher",
     cxx.method("OnTestFinished", make_virtual = True),
     cxx.method("MaybeSaveSummaryAsJSON", make_virtual = True),
     # OnTestFinished routes recorded results through this hook.
-    cxx.section("protected",
+    cxx.section(cxx.PROTECTED,
         prepend = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;"),
     rename = "TestLauncher_ChromiumImpl",
     friend = "class TestLauncher",
@@ -862,7 +862,7 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 
 | Action | On | Today (regex entries) |
 |---|---|---|
-| `visibility = "public" \| "protected" \| "package"` | type, method, field | ~20 |
+| `visibility = java.PUBLIC \| java.PROTECTED \| java.PRIVATE \| java.PACKAGE` | type, method, field | ~20 |
 | `drop_modifiers = ["final", ...]` / `add_modifiers = ["abstract"]` | type, method, field | ~5 |
 | `extends = name` / `add_implements = name` | type | 2 |
 | `replace = new` | construction, in any scope or the file; a qualified name needs no import | 24 (`new X(` → `new BraveX(`) |
@@ -1049,7 +1049,7 @@ generic action:
 | `preempt_function_impl` | `cxx.function(..., prepend = ...)`, its `return_if` written as the code it generates |
 | `after_function_impl` | `cxx.function(..., wrap_body(...))` |
 | `rename_class` | `cxx.type(..., rename = ...)` |
-| `add_to_protected`, `add_to_public` | `cxx.section("protected", prepend = ...)`, `cxx.section("public", append = ...)` |
+| `add_to_protected`, `add_to_public` | `cxx.section(cxx.PROTECTED, prepend = ...)`, `cxx.section(cxx.PUBLIC, append = ...)` |
 | `add_enum_entries` | `cxx.enum(..., add_entries = ...)` |
 | `add_include`, `add_after_includes` | `cxx.includes(add = ..., after = ...)` |
 | `set_blink_runtime_enabled_feature_state` | `json5.entry(..., set_runtime_feature_state = ...)` |
@@ -1078,7 +1078,7 @@ a new rewriter:
 | A mid-function insertion that `preempt_function_impl` cannot express (`tab_strip_layout_helper.cc`) | `cxx.function(..., insert_after(...))` |
 | `after_function_impl` fails with macros before the function | Scopes are always matched against a copy with export macros, conditionals, macros next to string literals and Views metadata macros blanked byte for byte, so the three `blank_*` flags are not plaster fields |
 | `gn edit` refuses conditional attributes | `gn.condition(...)` scope, matched with ast-grep |
-| No `private:` section rewriter (`url_request_http_job.h`, `html_canvas_element.h`) | `cxx.section("private")` |
+| No `private:` section rewriter (`url_request_http_job.h`, `html_canvas_element.h`) | `cxx.section(cxx.PRIVATE)` |
 
 ### Regex clusters
 

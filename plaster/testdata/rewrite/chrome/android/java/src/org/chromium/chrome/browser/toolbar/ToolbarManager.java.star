@@ -6,5 +6,5 @@
 java.type(
     "ToolbarManager",
     # Make shouldSuppressToolbarLongPress overridable
-    java.method("shouldSuppressToolbarLongPress", visibility = "protected"),
+    java.method("shouldSuppressToolbarLongPress", visibility = java.PROTECTED),
 )

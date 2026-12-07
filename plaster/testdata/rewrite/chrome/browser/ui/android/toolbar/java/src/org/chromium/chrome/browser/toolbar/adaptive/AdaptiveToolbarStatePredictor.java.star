@@ -9,5 +9,5 @@ java.type(
     #
     # BraveAdaptiveToolbarStatePredictor keeps the New tab variant enabled
     # with the bottom bar on, as Brave's bottom bar has no New tab button.
-    java.method("isVariantEnabled", visibility = "protected"),
+    java.method("isVariantEnabled", visibility = java.PROTECTED),
 )

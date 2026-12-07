@@ -11,5 +11,5 @@ java.type(
     # instead of Chromium's incognito one, so the field has to be visible to the
     # subclass. `final` goes as well as `private`, because the subclass assigns
     # it from its own constructor, after `super()` has already initialized it.
-    java.field("mReferenceButtonData", visibility = "protected", drop_modifiers = "final"),
+    java.field("mReferenceButtonData", visibility = java.PROTECTED, drop_modifiers = "final"),
 )

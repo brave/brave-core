@@ -1023,7 +1023,11 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 call: format!(
                     "json5.entry({}, set_runtime_feature_state = {})",
                     quote(&string(body, "feature_name")?),
-                    quote(&string(body, "value")?)
+                    match string(body, "value")?.as_str() {
+                        "enabled" => "json5.ENABLED",
+                        "disabled" => "json5.DISABLED",
+                        value => bail!("set_blink_runtime_enabled_feature_state to {value:?}"),
+                    }
                 ),
             });
         }
@@ -1055,7 +1059,12 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 call: format!(
                     "cxx.feature({}, set_default = {}{expect})",
                     quote(&string(body, "feature_name")?),
-                    quote(&string(body, "value")?)
+                    match string(body, "value")?.as_str() {
+                        "base::FEATURE_ENABLED_BY_DEFAULT" => "cxx.ENABLED_BY_DEFAULT".to_owned(),
+                        "base::FEATURE_DISABLED_BY_DEFAULT" => "cxx.DISABLED_BY_DEFAULT".to_owned(),
+                        // A default per platform, as the code it becomes.
+                        value => quote(value),
+                    }
                 ),
             });
         }
@@ -1299,7 +1308,7 @@ fn render(file: &File) -> Result<String> {
                     let code: Vec<&str> =
                         ty.protected.iter().rev().map(|(code, _)| code.as_str()).collect();
                     out.push_str(&format!(
-                        "    cxx.section(\"protected\", prepend = {}),\n",
+                        "    cxx.section(cxx.PROTECTED, prepend = {}),\n",
                         self::code(&code.join("\n"))
                     ));
                 }
@@ -1317,7 +1326,7 @@ fn render(file: &File) -> Result<String> {
                             format!("[{}]", quoted.join(", "))
                         }
                     };
-                    out.push_str(&format!("    cxx.section(\"public\", append = {append}),\n"));
+                    out.push_str(&format!("    cxx.section(cxx.PUBLIC, append = {append}),\n"));
                 }
                 for (c, call) in &ty.regexes {
                     out.push_str(&comment(c, "    "));

@@ -7,19 +7,19 @@ java.type(
     "ManageSyncSettings",
     # Make mSyncTypeSwitchPreferencesMap protected so BraveManageSyncSettings
     # can register the AI Chat toggle. Replaces the bytecode visibility tweak.
-    java.field("mSyncTypeSwitchPreferencesMap", visibility = "protected"),
+    java.field("mSyncTypeSwitchPreferencesMap", visibility = java.PROTECTED),
     # Expose mGoogleActivityControls and mSyncEncryption to the Brave subclass
     #
     # BraveManageSyncSettings removes both preferences from the screen. Replaces
     # BraveManageSyncSettingsClassAdapter, which used to widen these fields and
     # delete the subclass copies that shadowed them.
-    java.field("mGoogleActivityControls", visibility = "protected"),
+    java.field("mGoogleActivityControls", visibility = java.PROTECTED),
     # Expose mGoogleActivityControls and mSyncEncryption to the Brave subclass
     #
     # BraveManageSyncSettings removes both preferences from the screen. Replaces
     # BraveManageSyncSettingsClassAdapter, which used to widen these fields and
     # delete the subclass copies that shadowed them.
-    java.field("mSyncEncryption", visibility = "protected"),
+    java.field("mSyncEncryption", visibility = java.PROTECTED),
     java.method(
         "onPreferenceChange",
         # Skip the isUsingExplicitPassphrase() block in onPreferenceChange()

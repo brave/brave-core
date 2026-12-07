@@ -24,7 +24,10 @@ use super::scopes::{
     call_scope, case_scope, condition_scope, construction_scope, initialiser_scope,
     statement_scope, switch_scope,
 };
+use super::values::VisibilityValue;
 use super::{declare, Node};
+use crate::decl::Visibility;
+use starlark::values::ValueTyped;
 
 pub(super) const MODIFIERS: &[&str] = &[
     "abstract",
@@ -43,16 +46,13 @@ pub(super) const MODIFIERS: &[&str] = &[
 /// The actions the modifier arguments of a Java scope ask for.
 pub(super) fn modifier_actions<'v>(
     what: &str,
-    visibility: Option<&str>,
+    visibility: Option<ValueTyped<'v, VisibilityValue>>,
     add: Option<Value<'v>>,
     drop: Option<Value<'v>>,
 ) -> Result<Vec<Action>> {
     let mut actions = Vec::new();
     if let Some(visibility) = visibility {
-        if !matches!(visibility, "public" | "protected" | "private" | "package") {
-            bail!("{what}: `visibility` is \"public\", \"protected\", \"private\" or \"package\"");
-        }
-        actions.push(Action::SetVisibility(visibility.to_owned()));
+        actions.push(Action::SetVisibility(visibility.as_ref().0));
     }
     for (field, values) in [("add_modifiers", add), ("drop_modifiers", drop)] {
         let values = strings(what, field, values)?;
@@ -92,6 +92,11 @@ pub(super) fn annotation_actions<'v>(
 
 #[starlark_module]
 pub(super) fn java_members(builder: &mut GlobalsBuilder) {
+    const PUBLIC: VisibilityValue = VisibilityValue(Visibility::Public);
+    const PROTECTED: VisibilityValue = VisibilityValue(Visibility::Protected);
+    const PRIVATE: VisibilityValue = VisibilityValue(Visibility::Private);
+    const PACKAGE: VisibilityValue = VisibilityValue(Visibility::Package);
+
     /// The file's imports, with names added or removed.
     ///
     /// Binds the file's import block. Each name added is placed where
@@ -174,8 +179,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// scopes.
     ///
     /// - `name`: the type's simple name, as declared.
-    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-    ///   `"package"` for none.
+    /// - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+    ///   `java.PRIVATE`, or `java.PACKAGE` for none.
     /// - `add_modifiers`: modifiers to add, such as `"abstract"`, placed where
     ///   Java orders them.
     /// - `drop_modifiers`: modifiers to drop, such as `"final"`, so a Brave
@@ -235,7 +240,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     fn r#type<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] extends: Option<&str>,
@@ -278,8 +283,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// - `name`: the method's name.
     /// - `params`: its parameter types as written, a list such as `["Context",
     ///   "int"]`, for an overloaded method.
-    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-    ///   `"package"` for none.
+    /// - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+    ///   `java.PRIVATE`, or `java.PACKAGE` for none.
     /// - `add_modifiers`: modifiers to add, placed where Java orders them.
     /// - `drop_modifiers`: modifiers to drop, such as `"final"` or `"static"`.
     /// - `prepend`: statements inserted at the start of its body.
@@ -309,7 +314,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// java.type(
     ///     "ToolbarManager",
     ///     # BraveToolbarManager overrides it.
-    ///     java.method("updateButtonVisibility", visibility = "protected", drop_modifiers = "final"),
+    ///     java.method("updateButtonVisibility", visibility = java.PROTECTED, drop_modifiers = "final"),
     ///     # Brave keeps the home button hidden on the NTP.
     ///     java.method(
     ///         "isHomeButtonEnabled",
@@ -363,7 +368,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] params: Option<Value<'v>>,
-        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
@@ -372,7 +377,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
         #[starlark(require = named)] rename_to_impl: Option<&str>,
         #[starlark(require = named)] wrapper: Option<&str>,
-        #[starlark(require = named)] impl_visibility: Option<&str>,
+        #[starlark(require = named)] impl_visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named, default = false)] remove: bool,
@@ -387,15 +392,10 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         actions.extend(body_actions(prepend, append));
         match (rename_to_impl, wrapper) {
             (Some(impl_name), Some(wrapper)) => {
-                if let Some(v) = impl_visibility
-                    && !matches!(v, "public" | "protected" | "private" | "package")
-                {
-                    bail!("java.method: `impl_visibility` is an access, or \"package\"");
-                }
                 actions.push(Action::RenameToImpl {
                     name: impl_name.to_owned(),
                     wrapper: Code::new(wrapper),
-                    visibility: impl_visibility.map(str::to_owned),
+                    visibility: impl_visibility.map(|v| v.as_ref().0),
                 });
             }
             (None, None) if impl_visibility.is_none() => {}
@@ -419,8 +419,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///
     /// - `params`: its parameter types as written, a list such as
     ///   `["Context"]`, for a type with several constructors.
-    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-    ///   `"package"` for none.
+    /// - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+    ///   `java.PRIVATE`, or `java.PACKAGE` for none.
     /// - `add_modifiers`: modifiers to add, placed where Java orders them.
     /// - `drop_modifiers`: modifiers to drop.
     /// - `prepend`: statements inserted at the start of its body, after any
@@ -442,7 +442,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///     "BottomBarCoordinator",
     ///     # BraveBottomBarCoordinator constructs it from its own package.
     ///     java.constructor(
-    ///         visibility = "protected",
+    ///         visibility = java.PROTECTED,
     ///         append = "BraveBottomBarCoordinator.onCreated(this);",
     ///     ),
     /// )
@@ -460,7 +460,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] params: Option<Value<'v>>,
-        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
@@ -490,8 +490,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// `java.initialiser` for the value it is initialised with.
     ///
     /// - `name`: the field's name.
-    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-    ///   `"package"` for none.
+    /// - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+    ///   `java.PRIVATE`, or `java.PACKAGE` for none.
     /// - `add_modifiers`: modifiers to add, placed where Java orders them.
     /// - `drop_modifiers`: modifiers to drop, such as `"final"`.
     /// - `set_value`: the value it is initialised with, replacing upstream's or
@@ -512,7 +512,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// java.type(
     ///     "ToolbarPhone",
     ///     # BraveToolbarPhone sets the NTP colour after construction.
-    ///     java.field("mToolbarBackgroundColorForNtp", visibility = "protected", drop_modifiers = "final"),
+    ///     java.field("mToolbarBackgroundColorForNtp", visibility = java.PROTECTED, drop_modifiers = "final"),
     ///     # Brave shows the location bar from the start.
     ///     java.field("mUrlFocusChangeInProgress", set_value = "false"),
     /// )
@@ -529,7 +529,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     fn field<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] set_value: Option<&str>,
@@ -1091,8 +1091,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// - `name`: the enum's simple name.
     /// - `add_entries`: a constant, or a list of them, added after the last,
     ///   such as `"BRAVE"` or `"BRAVE(3)"`.
-    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-    ///   `"package"` for none.
+    /// - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+    ///   `java.PRIVATE`, or `java.PACKAGE` for none.
     /// - `add_modifiers`: modifiers to add, placed where Java orders them.
     /// - `drop_modifiers`: modifiers to drop.
     /// - `add_annotation`: an annotation, or a list of them, added above it,
@@ -1127,7 +1127,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_entries: Option<Value<'v>>,
-        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
@@ -1158,8 +1158,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// - `name`: the annotation type's name, such as `"Action"`.
     /// - `add_entries`: a constant, or a list of them, as `"BRAVE"` or `"BRAVE
     ///   = 100"`.
-    /// - `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-    ///   `"package"` for none.
+    /// - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+    ///   `java.PRIVATE`, or `java.PACKAGE` for none.
     /// - `add_modifiers`: modifiers to add, placed where Java orders them.
     /// - `drop_modifiers`: modifiers to drop.
     /// - `remove`: removes the annotation type, with the comments directly
@@ -1198,7 +1198,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_entries: Option<Value<'v>>,
-        #[starlark(require = named)] visibility: Option<&str>,
+        #[starlark(require = named)] visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] add_modifiers: Option<Value<'v>>,
         #[starlark(require = named)] drop_modifiers: Option<Value<'v>>,
         #[starlark(require = named, default = false)] remove: bool,

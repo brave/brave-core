@@ -13,6 +13,7 @@ publish = false
 allocative = "0.3"
 anstyle = "1"
 anyhow = "1"
+either = "1"
 fancy-regex = "0.16"
 pulldown-cmark = { version = "0.13", default-features = false }
 regex = "1"

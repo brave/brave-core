@@ -25,7 +25,10 @@ use super::scopes::{
     call_scope, case_scope, condition_scope, construction_scope, initialiser_scope,
     statement_scope, switch_scope,
 };
+use super::values::{Access, AccessValue, FeatureDefault, FeatureDefaultValue};
 use super::{declare, Node};
+use either::Either;
+use starlark::values::ValueTyped;
 
 /// A class-like scope: `cxx.type`, `cxx.struct` or `cxx.union`.
 /// What a type's head and members are changed by.
@@ -100,6 +103,12 @@ pub(super) fn declare_type<'v>(
 
 #[starlark_module]
 pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
+    const PUBLIC: AccessValue = AccessValue(Access::Public);
+    const PROTECTED: AccessValue = AccessValue(Access::Protected);
+    const PRIVATE: AccessValue = AccessValue(Access::Private);
+    const ENABLED_BY_DEFAULT: FeatureDefaultValue = FeatureDefaultValue(FeatureDefault::Enabled);
+    const DISABLED_BY_DEFAULT: FeatureDefaultValue = FeatureDefaultValue(FeatureDefault::Disabled);
+
     /// The `else` branch of the `if` with a condition.
     ///
     /// Matches the `else` of the `if` whose condition is `expr`, whitespace
@@ -1342,9 +1351,10 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// top level, in a namespace or in a preprocessor branch.
     ///
     /// - `name`: the feature's C++ name, e.g. `kChromeLabs`.
-    /// - `set_default`: overrides its default state, e.g.
-    ///   `"base::FEATURE_DISABLED_BY_DEFAULT"`, making it a
-    ///   `BASE_OVERRIDDEN_FEATURE`.
+    /// - `set_default`: overrides its default state, making it a
+    ///   `BASE_OVERRIDDEN_FEATURE`: `cxx.ENABLED_BY_DEFAULT`,
+    ///   `cxx.DISABLED_BY_DEFAULT`, or for a default per platform, the code it
+    ///   becomes.
     /// - `expect`: how many definitions `set_default` sets, one per `#if`
     ///   branch.
     /// - `remove`: removes its definition's lines.
@@ -1355,7 +1365,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///
     /// ```python
     /// # Brave turns the feature off.
-    /// cxx.feature("kChromeLabs", set_default = "base::FEATURE_DISABLED_BY_DEFAULT")
+    /// cxx.feature("kChromeLabs", set_default = cxx.DISABLED_BY_DEFAULT)
     /// ```
     ///
     /// ```cpp upstream
@@ -1363,7 +1373,9 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn feature<'v>(
         #[starlark(require = pos)] name: &str,
-        #[starlark(require = named)] set_default: Option<&str>,
+        #[starlark(require = named)] set_default: Option<
+            Either<ValueTyped<'v, FeatureDefaultValue>, &str>,
+        >,
         #[starlark(require = named, default = 1)] expect: i32,
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
@@ -1375,7 +1387,10 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         // A feature may be defined once per `#if` branch.
         let actions = match set_default {
             Some(value) => vec![Action::SetDefault {
-                value: value.to_owned(),
+                value: match value {
+                    Either::Left(state) => state.as_ref().0.code().to_owned(),
+                    Either::Right(code) => code.to_owned(),
+                },
                 expect: Expect::Exactly(expect as u32),
             }],
             None if expect != 1 => {
@@ -1670,7 +1685,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// enclosing `cxx.type`. A protected section it lacks is created before
     /// the private one.
     ///
-    /// - `access`: `"public"`, `"protected"` or `"private"`.
+    /// - `access`: `cxx.PUBLIC`, `cxx.PROTECTED` or `cxx.PRIVATE`.
     /// - `prepend`: members inserted at the start of the section.
     /// - `append`: members inserted at its end, one block or a list of them,
     ///   before the next section or the closing brace.
@@ -1681,7 +1696,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// cxx.type(
     ///     "TestLauncher",
     ///     # The hook BraveTestLauncher implements.
-    ///     cxx.section("protected", prepend = "virtual void OnBraveTestFinished() {}"),
+    ///     cxx.section(cxx.PROTECTED, prepend = "virtual void OnBraveTestFinished() {}"),
     /// )
     /// ```
     ///
@@ -1695,14 +1710,12 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// };
     /// ```
     fn section<'v>(
-        #[starlark(require = pos)] access: &str,
+        #[starlark(require = pos)] access: ValueTyped<'v, AccessValue>,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] append: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        if !matches!(access, "public" | "protected" | "private") {
-            bail!("cxx.section: the access is \"public\", \"protected\" or \"private\", got {access:?}");
-        }
+        let access = access.as_ref().0.keyword();
         let mut actions = Vec::new();
         if let Some(code) = prepend {
             actions.push(Action::Prepend(Code::new(code)));

@@ -1,1 +1,1 @@
-section_public_missing.h.star:5:5: cxx.section("public") matches nothing in cxx.type("Foo")
+section_public_missing.h.star:5:5: cxx.section(cxx.PUBLIC) matches nothing in cxx.type("Foo")

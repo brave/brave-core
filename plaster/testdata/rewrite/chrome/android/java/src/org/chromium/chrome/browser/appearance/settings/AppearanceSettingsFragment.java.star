@@ -13,5 +13,5 @@ java.type(
     # indexed row itself. It lives in a different package and calls the mapping
     # rather than duplicating the three-state switch, which would silently go
     # stale if upstream added a state.
-    java.method("getBookmarkBarVisibilityStateSummaryRes", visibility = "public"),
+    java.method("getBookmarkBarVisibilityStateSummaryRes", visibility = java.PUBLIC),
 )

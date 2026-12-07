@@ -7,6 +7,6 @@
 java.type(
     "MultiInstanceOrchestratorImpl",
     # Make constructor package-private to allow BraveMultiInstanceOrchestratorImpl to call super().
-    java.constructor(visibility = "package"),
+    java.constructor(visibility = java.PACKAGE),
     drop_modifiers = "final",
 )

@@ -4,7 +4,7 @@ java.type(
     java.method(
         "onTabStateInitialized",
         rename_to_impl = "onTabStateInitialized_ChromiumImpl",
-        impl_visibility = "private",
+        impl_visibility = java.PRIVATE,
         wrapper = "onTabStateInitialized_ChromiumImpl();\nonTabStateInitializedHandler();",
     ),
     # Brave can turn multi-window navigation off.

@@ -1,2 +1,2 @@
 # Ship kShort disabled.
-cxx.feature("kShort", set_default = "base::FEATURE_DISABLED_BY_DEFAULT")
+cxx.feature("kShort", set_default = cxx.DISABLED_BY_DEFAULT)

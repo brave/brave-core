@@ -1,7 +1,7 @@
 Traceback (most recent call last):
   * section_unknown_access.h.star:1, in <module>
       cxx.type("Foo", cxx.section("published", append = "void Brave();"))
-error: cxx.section: the access is "public", "protected" or "private", got "published"
+error: Type of parameter `access` doesn't match, expected `cxx.Access`, actual `string (repr: "published")`
  --> section_unknown_access.h.star:1:17
   |
 1 | cxx.type("Foo", cxx.section("published", append = "void Brave();"))

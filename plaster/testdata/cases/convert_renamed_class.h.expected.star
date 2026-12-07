@@ -6,7 +6,7 @@ cxx.type(
     cxx.method("OnFinished", make_virtual = True),
     # The first hook.
     # The second hook, which YAML places above the first.
-    cxx.section("protected", prepend = snippet("""
+    cxx.section(cxx.PROTECTED, prepend = snippet("""
         virtual void Second(
             int value) = 0;
         virtual void First() = 0;

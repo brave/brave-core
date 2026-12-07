@@ -6,5 +6,5 @@
 java.type(
     "SettingsUtils",
     # Make addVisiblePreferences package-private to call it at BraveSettingsUtils.getVisiblePreferences override
-    java.method("addVisiblePreferences", visibility = "package"),
+    java.method("addVisiblePreferences", visibility = java.PACKAGE),
 )

@@ -15,10 +15,15 @@ use starlark::values::Value;
 use crate::decl::{Action, Elements, Json5Kind, Kind};
 
 use super::keywords::{strings, SharedKeywords};
+use super::values::{RuntimeState, RuntimeStateValue};
 use super::{declare, Node};
+use starlark::values::ValueTyped;
 
 #[starlark_module]
 pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
+    const ENABLED: RuntimeStateValue = RuntimeStateValue(RuntimeState::Enabled);
+    const DISABLED: RuntimeStateValue = RuntimeStateValue(RuntimeState::Disabled);
+
     /// The entry of a list whose `name` is `name`.
     ///
     /// Matches an object in a list of the file whose `name` field is `name`,
@@ -27,8 +32,8 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
     /// - `name`: the value of the entry's `name` field.
     /// - `set`: maps fields to JSON5 values, as written, each replacing the
     ///   field's value, or added after the entry's last field.
-    /// - `set_runtime_feature_state`: `"enabled"` or `"disabled"`, forcing the
-    ///   state of the `base::Feature` the feature generates.
+    /// - `set_runtime_feature_state`: `json5.ENABLED` or `json5.DISABLED`,
+    ///   forcing the state of the `base::Feature` the feature generates.
     /// - `remove`: removes the entry, with its comma.
     ///
     /// Examples:
@@ -71,7 +76,9 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(require = named)] set: Option<DictRef<'v>>,
-        #[starlark(require = named)] set_runtime_feature_state: Option<&str>,
+        #[starlark(require = named)] set_runtime_feature_state: Option<
+            ValueTyped<'v, RuntimeStateValue>,
+        >,
         #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
@@ -83,10 +90,8 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::SetField { name: field.to_owned(), value: value.to_owned() });
         }
         if let Some(state) = set_runtime_feature_state {
-            if !matches!(state, "enabled" | "disabled") {
-                bail!("json5.entry: `set_runtime_feature_state` is \"enabled\" or \"disabled\"");
-            }
-            actions.push(Action::SetRuntimeFeatureState(state.to_owned()));
+            let status = state.as_ref().0.status().to_owned();
+            actions.push(Action::SetRuntimeFeatureState(status));
         }
         actions.extend(SharedKeywords { remove, ..Default::default() }.actions("json5.entry")?);
         if actions.is_empty() {

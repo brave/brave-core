@@ -9,5 +9,5 @@ java.type(
     java.method("run", prepend = "Brave.run();"),
     # Exercises java.method("missing").
     java.method("missing", prepend = "Brave.missing();"),
-    visibility = "public",
+    visibility = java.PUBLIC,
 )

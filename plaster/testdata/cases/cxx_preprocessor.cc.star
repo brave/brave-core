@@ -13,7 +13,7 @@ cxx.pp_if("BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)", add_or = "BUILDFLAG(IS_LINUX
 cxx.pp_if(
     "BUILDFLAG(IS_ANDROID)",
     # Only Android's definition.
-    cxx.feature("kFoo", set_default = "base::FEATURE_DISABLED_BY_DEFAULT"),
+    cxx.feature("kFoo", set_default = cxx.DISABLED_BY_DEFAULT),
 )
 
 # Brave's AI Chat type.

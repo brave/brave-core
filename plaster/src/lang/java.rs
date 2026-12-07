@@ -18,7 +18,7 @@ use crate::code::{
     parenthesised, removal, spaced,
 };
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, JavaKind, Kind, Qualifier, Statement};
+use crate::decl::{Action, Code, JavaKind, Kind, Qualifier, Statement, Visibility};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::lang::cases::{self, CaseStyle};
 use crate::language::Language;
@@ -564,23 +564,23 @@ impl<'a> Java<'a> {
         Span::new(range.start, range.end + rest.len() - rest.trim_start_matches([' ', '\t']).len())
     }
 
-    fn set_visibility(&mut self, act: ActionId, visibility: &str) {
+    fn set_visibility(&mut self, act: ActionId, visibility: Visibility) {
         let Some(found) = self.r.single(act.node) else {
             return;
         };
         let keywords = self.keywords(found);
         let current = keywords.iter().find(|(k, _)| VISIBILITY.contains(&k.as_str()));
-        match (current, visibility) {
-            (Some((k, _)), v) if k == v => {
+        match (current, visibility.keyword()) {
+            (Some((k, _)), Some(v)) if k == v => {
                 self.r.conflict(act.node, Conflict::AlreadyIs(v.to_owned()))
             }
-            (None, "package") => self.r.conflict(act.node, Conflict::AlreadyPackagePrivate),
-            (Some((_, range)), "package") => {
+            (None, None) => self.r.conflict(act.node, Conflict::AlreadyPackagePrivate),
+            (Some((_, range)), None) => {
                 let range = self.with_blanks(range);
                 self.r.edit(act, range, String::new());
             }
-            (Some((_, range)), v) => self.r.edit(act, *range, v.to_owned()),
-            (None, v) => {
+            (Some((_, range)), Some(v)) => self.r.edit(act, *range, v.to_owned()),
+            (None, Some(v)) => {
                 let at =
                     keywords.first().map_or_else(|| self.after_modifiers(found), |(_, r)| r.start);
                 self.r.edit(act, Span::empty(at), format!("{v} "));
@@ -1131,7 +1131,7 @@ impl<'a> Java<'a> {
         act: ActionId,
         name: &str,
         wrapper: &Code,
-        visibility: Option<&str>,
+        visibility: Option<Visibility>,
     ) {
         let Some(found) = self.r.single(act.node) else {
             return;
@@ -1155,13 +1155,11 @@ impl<'a> Java<'a> {
         let mut pieces: Vec<(Span, String)> = vec![(method_name, name.to_owned())];
         if let Some(visibility) = visibility {
             let current = keywords.iter().find(|(k, _)| VISIBILITY.contains(&k.as_str()));
-            match (current, visibility) {
-                (Some((_, range)), "package") => {
-                    pieces.push((self.with_blanks(range), String::new()))
-                }
-                (Some((_, range)), v) => pieces.push((*range, v.to_owned())),
-                (None, "package") => {}
-                (None, v) => pieces.push((Span::empty(head_start), format!("{v} "))),
+            match (current, visibility.keyword()) {
+                (Some((_, range)), None) => pieces.push((self.with_blanks(range), String::new())),
+                (Some((_, range)), Some(v)) => pieces.push((*range, v.to_owned())),
+                (None, None) => {}
+                (None, Some(v)) => pieces.push((Span::empty(head_start), format!("{v} "))),
             }
         }
         pieces.sort_by_key(|(r, _)| std::cmp::Reverse(r.start));
@@ -1219,7 +1217,7 @@ impl<'a> Backend<'a> for Java<'a> {
     fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
         let id = act.node;
         match action {
-            Action::SetVisibility(visibility) => self.set_visibility(act, visibility),
+            Action::SetVisibility(visibility) => self.set_visibility(act, *visibility),
             Action::AddModifiers(modifiers) => self.add_modifiers(act, modifiers),
             Action::DropModifiers(modifiers) => self.drop_modifiers(act, modifiers),
             Action::SetExtends(base) => self.set_extends(act, base),
@@ -1237,7 +1235,7 @@ impl<'a> Backend<'a> for Java<'a> {
             }
             Action::AddLabels(labels) => self.add_labels(act, labels),
             Action::RenameToImpl { name, wrapper, visibility } => {
-                self.rename_to_impl(act, name, wrapper, visibility.as_deref())
+                self.rename_to_impl(act, name, wrapper, *visibility)
             }
             Action::Append(blocks) => {
                 for code in blocks {

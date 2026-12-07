@@ -1,3 +1,3 @@
 reports_every_error.h.star:5:5: cxx.method("Missing") matches nothing in cxx.type("Foo")
 reports_every_error.h.star:7:5: cxx.method("AlsoMissing") matches nothing in cxx.type("Foo")
-reports_every_error.h.star:2:1: cxx.section("private") matches nothing in cxx.type("Foo") (needed by `friend`)
+reports_every_error.h.star:2:1: cxx.section(cxx.PRIVATE) matches nothing in cxx.type("Foo") (needed by `friend`)

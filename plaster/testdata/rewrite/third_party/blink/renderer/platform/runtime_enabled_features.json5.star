@@ -24,43 +24,43 @@ re.match(re.pattern("^( *)(name: \"FileSystemAccessAPIExperimental\",)", multili
 re.match(re.pattern("^( *)(name: \"FileSystemAccessLocal\",)", multiline = True), replace = "${1}${2}\n${1}base_feature: \"none\",")
 
 # Ship the Decision Model API's base feature disabled.
-json5.entry("AIDecisionModelAPI", set_runtime_feature_state = "disabled")
+json5.entry("AIDecisionModelAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Decision Model API's base feature for workers disabled.
-json5.entry("AIDecisionModelAPIForWorkers", set_runtime_feature_state = "disabled")
+json5.entry("AIDecisionModelAPIForWorkers", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Embeddings API's base feature disabled.
-json5.entry("AIEmbeddingsAPI", set_runtime_feature_state = "disabled")
+json5.entry("AIEmbeddingsAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Prompt API's base feature disabled.
-json5.entry("AIPromptAPI", set_runtime_feature_state = "disabled")
+json5.entry("AIPromptAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Prompt API's multimodal input base feature disabled.
-json5.entry("AIPromptAPIMultimodalInput", set_runtime_feature_state = "disabled")
+json5.entry("AIPromptAPIMultimodalInput", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Proofreader API's base feature disabled.
-json5.entry("AIProofreadingAPI", set_runtime_feature_state = "disabled")
+json5.entry("AIProofreadingAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Rewriter API's base feature disabled.
-json5.entry("AIRewriterAPI", set_runtime_feature_state = "disabled")
+json5.entry("AIRewriterAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Summarizer API's base feature disabled.
-json5.entry("AISummarizationAPI", set_runtime_feature_state = "disabled")
+json5.entry("AISummarizationAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Writer API's base feature disabled.
-json5.entry("AIWriterAPI", set_runtime_feature_state = "disabled")
+json5.entry("AIWriterAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship approximate geolocation's accuracy mode enabled.
 #
 # The flag also needs ApproximateGeolocationPermission, which the browser
 # process sets.
-json5.entry("ApproximateGeolocationPermissionAccuracyMode", set_runtime_feature_state = "enabled")
+json5.entry("ApproximateGeolocationPermissionAccuracyMode", set_runtime_feature_state = json5.ENABLED)
 
 # Ship the Controlled Frame tag disabled.
-json5.entry("ControlledFrame", set_runtime_feature_state = "disabled")
+json5.entry("ControlledFrame", set_runtime_feature_state = json5.DISABLED)
 
 # Ship extension content script tagging disabled.
-json5.entry("ExtensionScriptTagging", set_runtime_feature_state = "disabled")
+json5.entry("ExtensionScriptTagging", set_runtime_feature_state = json5.DISABLED)
 
 # Give FencedFrames a backing base::Feature.
 #
@@ -68,36 +68,36 @@ json5.entry("ExtensionScriptTagging", set_runtime_feature_state = "disabled")
 json5.entry(
     "FencedFrames",
     set = {"base_feature": '"FencedFramesRuntime"'},
-    set_runtime_feature_state = "disabled",
+    set_runtime_feature_state = json5.DISABLED,
 )
 
 # Ship the <install> element disabled.
-json5.entry("InstallElement", set_runtime_feature_state = "disabled")
+json5.entry("InstallElement", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Language Detection API's base feature disabled.
-json5.entry("LanguageDetectionAPI", set_runtime_feature_state = "disabled")
+json5.entry("LanguageDetectionAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship prerendering disabled.
-json5.entry("Prerender2", set_runtime_feature_state = "disabled")
+json5.entry("Prerender2", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the JS Self-Profiling API's base feature disabled.
-json5.entry("ProfilerAPI", set_runtime_feature_state = "disabled")
+json5.entry("ProfilerAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Pin the reduced user-agent minor version on.
 #
 # This is what upstream ships today, so it changes nothing on its own.
 # It is stated anyway to keep the reduced minor version from sliding
 # back should upstream move the flag off `stable`.
-json5.entry("ReduceUserAgentMinorVersion", set_runtime_feature_state = "enabled")
+json5.entry("ReduceUserAgentMinorVersion", set_runtime_feature_state = json5.ENABLED)
 
 # Ship the Translation API's base feature disabled.
-json5.entry("TranslationAPI", set_runtime_feature_state = "disabled")
+json5.entry("TranslationAPI", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the user media element base feature disabled.
-json5.entry("UserMediaElement", set_runtime_feature_state = "disabled")
+json5.entry("UserMediaElement", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the Web Install API (navigator.install()) disabled.
-json5.entry("WebAppInstallation", set_runtime_feature_state = "disabled")
+json5.entry("WebAppInstallation", set_runtime_feature_state = json5.DISABLED)
 
 # Ship the WebMCP API base feature enabled.
 #
@@ -105,5 +105,5 @@ json5.entry("WebAppInstallation", set_runtime_feature_state = "disabled")
 json5.entry(
     "WebMCP",
     set = {"status": '"stable"'},
-    set_runtime_feature_state = "enabled",
+    set_runtime_feature_state = json5.ENABLED,
 )

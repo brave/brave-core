@@ -24,7 +24,7 @@ cxx.type(
     # body (also patched) routes recorded results through it. Targets the
     # already-renamed class, so it runs after the rename.
     cxx.section(
-        "protected",
+        cxx.PROTECTED,
         prepend = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;",
     ),
     rename = "TestLauncher_ChromiumImpl",

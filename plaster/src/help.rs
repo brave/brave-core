@@ -45,6 +45,46 @@ pub fn entries() -> Vec<Entry> {
     found
 }
 
+/// Each namespace's constants, grouped by their type, by name:
+/// `("cxx", "cxx.Access", ["cxx.PRIVATE", ...])`.
+pub fn constants() -> Vec<(String, String, Vec<String>)> {
+    let mut found: Vec<(String, String, Vec<String>)> = Vec::new();
+    for (space, item) in crate::declare::documentation().members {
+        let DocItem::Module(module) = item else {
+            continue;
+        };
+        for (name, item) in module.members {
+            let DocItem::Member(DocMember::Property(property)) = item else {
+                continue;
+            };
+            let typ = property.typ.to_string();
+            let name = format!("{space}.{name}");
+            match found.iter_mut().find(|(s, t, _)| *s == space && *t == typ) {
+                Some((_, _, names)) => names.push(name),
+                None => found.push((space.clone(), typ, vec![name])),
+            }
+        }
+    }
+    for (_, _, names) in &mut found {
+        names.sort();
+    }
+    found.sort();
+    found
+}
+
+/// The constants of `space`, a line per type, as Markdown list items.
+fn constant_lines(space: &str) -> String {
+    let mut out = String::new();
+    for (_, typ, names) in constants().into_iter().filter(|(s, _, _)| s == space) {
+        let names: Vec<String> = names.iter().map(|n| format!("`{n}`")).collect();
+        out.push_str(&format!("- `{typ}`: {}\n", names.join(", ")));
+    }
+    if out.is_empty() {
+        return out;
+    }
+    format!("\nConstants:\n\n{out}")
+}
+
 /// The parameters a function takes, as it is called: `*children` among
 /// them, each with its default if it has one.
 pub fn parameters(function: &DocFunction) -> Vec<(String, Option<String>)> {
@@ -89,12 +129,18 @@ pub fn overview(namespace: Option<&str>) -> String {
             continue;
         }
         if current.as_ref() != Some(&space) {
+            if let Some(Some(previous)) = &current {
+                out.push_str(&constant_lines(previous));
+            }
             let title = space.clone().unwrap_or_else(|| "Helpers".to_owned());
             out.push_str(&format!("\n## {title}\n\n"));
             current = Some(space);
         }
         let summary = entry.function.docs.as_ref().map_or("", |d| d.summary.as_str());
         out.push_str(&format!("- `{}`: {summary}\n", entry.name));
+    }
+    if let Some(Some(last)) = &current {
+        out.push_str(&constant_lines(last));
     }
     out
 }
@@ -113,6 +159,9 @@ pub fn reference() -> String {
     for entry in &entries {
         let space = entry.name.split_once('.').map(|(space, _)| space.to_owned());
         if current.as_ref() != Some(&space) {
+            if let Some(Some(previous)) = &current {
+                out.push_str(&constant_lines(previous));
+            }
             let title = space.clone().unwrap_or_else(|| "Helpers".to_owned());
             out.push_str(&format!("\n### {title}\n\n"));
             current = Some(space);
@@ -120,6 +169,9 @@ pub fn reference() -> String {
         let summary = entry.function.docs.as_ref().map_or("", |d| d.summary.as_str());
         let anchor = entry.name.replace('.', "");
         out.push_str(&format!("- [`{}`](#{anchor}): {summary}\n", entry.name));
+    }
+    if let Some(Some(last)) = &current {
+        out.push_str(&constant_lines(last));
     }
     for entry in &entries {
         let page = page(&entry.name).expect("listed");

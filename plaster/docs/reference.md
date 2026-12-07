@@ -48,6 +48,11 @@ one.
 - [`cxx.type`](#cxxtype): A class, struct or union, by its upstream name.
 - [`cxx.union`](#cxxunion): A union, by its upstream name.
 
+Constants:
+
+- `cxx.Access`: `cxx.PRIVATE`, `cxx.PROTECTED`, `cxx.PUBLIC`
+- `cxx.FeatureDefault`: `cxx.DISABLED_BY_DEFAULT`, `cxx.ENABLED_BY_DEFAULT`
+
 ### gn
 
 - [`gn.condition`](#gncondition): An `if` block, by its condition, whitespace aside.
@@ -76,10 +81,18 @@ one.
 - [`java.switch`](#javaswitch): A `switch` within the enclosing scope, by what it switches on.
 - [`java.type`](#javatype): A class, interface, enum, record or annotation type, by its name.
 
+Constants:
+
+- `java.Visibility`: `java.PACKAGE`, `java.PRIVATE`, `java.PROTECTED`, `java.PUBLIC`
+
 ### json5
 
 - [`json5.entry`](#json5entry): The entry of a list whose `name` is `name`.
 - [`json5.list`](#json5list): The list the file's top-level object holds under `key`.
+
+Constants:
+
+- `json5.RuntimeState`: `json5.DISABLED`, `json5.ENABLED`
 
 ### py
 
@@ -744,9 +757,10 @@ Matches the `BASE_FEATURE` of `name`, and known wrapper macros, at the
 top level, in a namespace or in a preprocessor branch.
 
 - `name`: the feature's C++ name, e.g. `kChromeLabs`.
-- `set_default`: overrides its default state, e.g.
-  `"base::FEATURE_DISABLED_BY_DEFAULT"`, making it a
-  `BASE_OVERRIDDEN_FEATURE`.
+- `set_default`: overrides its default state, making it a
+  `BASE_OVERRIDDEN_FEATURE`: `cxx.ENABLED_BY_DEFAULT`,
+  `cxx.DISABLED_BY_DEFAULT`, or for a default per platform, the code it
+  becomes.
 - `expect`: how many definitions `set_default` sets, one per `#if`
   branch.
 - `remove`: removes its definition's lines.
@@ -757,7 +771,7 @@ top level, in a namespace or in a preprocessor branch.
 
 ```python
 # Brave turns the feature off.
-cxx.feature("kChromeLabs", set_default = "base::FEATURE_DISABLED_BY_DEFAULT")
+cxx.feature("kChromeLabs", set_default = cxx.DISABLED_BY_DEFAULT)
 ```
 
 ```diff
@@ -1339,7 +1353,7 @@ Matches the first `public:`, `protected:` or `private:` of the
 enclosing `cxx.type`. A protected section it lacks is created before
 the private one.
 
-- `access`: `"public"`, `"protected"` or `"private"`.
+- `access`: `cxx.PUBLIC`, `cxx.PROTECTED` or `cxx.PRIVATE`.
 - `prepend`: members inserted at the start of the section.
 - `append`: members inserted at its end, one block or a list of them,
   before the next section or the closing brace.
@@ -1350,7 +1364,7 @@ the private one.
 cxx.type(
     "TestLauncher",
     # The hook BraveTestLauncher implements.
-    cxx.section("protected", prepend = "virtual void OnBraveTestFinished() {}"),
+    cxx.section(cxx.PROTECTED, prepend = "virtual void OnBraveTestFinished() {}"),
 )
 ```
 
@@ -2377,8 +2391,8 @@ nest in it.
 
 - `params`: its parameter types as written, a list such as
   `["Context"]`, for a type with several constructors.
-- `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-  `"package"` for none.
+- `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+  `java.PRIVATE`, or `java.PACKAGE` for none.
 - `add_modifiers`: modifiers to add, placed where Java orders them.
 - `drop_modifiers`: modifiers to drop.
 - `prepend`: statements inserted at the start of its body, after any
@@ -2400,7 +2414,7 @@ java.type(
     "BottomBarCoordinator",
     # BraveBottomBarCoordinator constructs it from its own package.
     java.constructor(
-        visibility = "protected",
+        visibility = java.PROTECTED,
         append = "BraveBottomBarCoordinator.onCreated(this);",
     ),
 )
@@ -2445,8 +2459,8 @@ enum's style. Members nest in it, as in a `java.type`.
 - `name`: the enum's simple name.
 - `add_entries`: a constant, or a list of them, added after the last,
   such as `"BRAVE"` or `"BRAVE(3)"`.
-- `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-  `"package"` for none.
+- `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+  `java.PRIVATE`, or `java.PACKAGE` for none.
 - `add_modifiers`: modifiers to add, placed where Java orders them.
 - `drop_modifiers`: modifiers to drop.
 - `add_annotation`: an annotation, or a list of them, added above it,
@@ -2506,8 +2520,8 @@ Binds a field declared directly in the enclosing `java.type`,
 `java.initialiser` for the value it is initialised with.
 
 - `name`: the field's name.
-- `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-  `"package"` for none.
+- `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+  `java.PRIVATE`, or `java.PACKAGE` for none.
 - `add_modifiers`: modifiers to add, placed where Java orders them.
 - `drop_modifiers`: modifiers to drop, such as `"final"`.
 - `set_value`: the value it is initialised with, replacing upstream's or
@@ -2528,7 +2542,7 @@ Binds a field declared directly in the enclosing `java.type`,
 java.type(
     "ToolbarPhone",
     # BraveToolbarPhone sets the NTP colour after construction.
-    java.field("mToolbarBackgroundColorForNtp", visibility = "protected", drop_modifiers = "final"),
+    java.field("mToolbarBackgroundColorForNtp", visibility = java.PROTECTED, drop_modifiers = "final"),
     # Brave shows the location bar from the start.
     java.field("mUrlFocusChangeInProgress", set_value = "false"),
 )
@@ -2673,8 +2687,8 @@ value onwards, and it is re-pointed past them. Members nest in it.
 - `name`: the annotation type's name, such as `"Action"`.
 - `add_entries`: a constant, or a list of them, as `"BRAVE"` or `"BRAVE
   = 100"`.
-- `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-  `"package"` for none.
+- `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+  `java.PRIVATE`, or `java.PACKAGE` for none.
 - `add_modifiers`: modifiers to add, placed where Java orders them.
 - `drop_modifiers`: modifiers to drop.
 - `remove`: removes the annotation type, with the comments directly
@@ -2748,8 +2762,8 @@ scopes nest in it: statements, calls, conditions, switches and the rest.
 - `name`: the method's name.
 - `params`: its parameter types as written, a list such as `["Context",
   "int"]`, for an overloaded method.
-- `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-  `"package"` for none.
+- `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+  `java.PRIVATE`, or `java.PACKAGE` for none.
 - `add_modifiers`: modifiers to add, placed where Java orders them.
 - `drop_modifiers`: modifiers to drop, such as `"final"` or `"static"`.
 - `prepend`: statements inserted at the start of its body.
@@ -2779,7 +2793,7 @@ scopes nest in it: statements, calls, conditions, switches and the rest.
 java.type(
     "ToolbarManager",
     # BraveToolbarManager overrides it.
-    java.method("updateButtonVisibility", visibility = "protected", drop_modifiers = "final"),
+    java.method("updateButtonVisibility", visibility = java.PROTECTED, drop_modifiers = "final"),
     # Brave keeps the home button hidden on the NTP.
     java.method(
         "isHomeButtonEnabled",
@@ -3019,8 +3033,8 @@ in it: `java.method`, `java.field`, `java.constructor`,
 scopes.
 
 - `name`: the type's simple name, as declared.
-- `visibility`: its access: `"public"`, `"protected"`, `"private"` or
-  `"package"` for none.
+- `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
+  `java.PRIVATE`, or `java.PACKAGE` for none.
 - `add_modifiers`: modifiers to add, such as `"abstract"`, placed where
   Java orders them.
 - `drop_modifiers`: modifiers to drop, such as `"final"`, so a Brave
@@ -3096,8 +3110,8 @@ e.g. a Blink runtime enabled feature.
 - `name`: the value of the entry's `name` field.
 - `set`: maps fields to JSON5 values, as written, each replacing the
   field's value, or added after the entry's last field.
-- `set_runtime_feature_state`: `"enabled"` or `"disabled"`, forcing the
-  state of the `base::Feature` the feature generates.
+- `set_runtime_feature_state`: `json5.ENABLED` or `json5.DISABLED`,
+  forcing the state of the `base::Feature` the feature generates.
 - `remove`: removes the entry, with its comma.
 
 ### Examples

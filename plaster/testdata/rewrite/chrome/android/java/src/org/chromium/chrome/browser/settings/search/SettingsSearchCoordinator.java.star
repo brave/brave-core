@@ -16,7 +16,7 @@ java.type(
     java.method(
         "initializeSearchUi",
         rename_to_impl = "initializeSearchUi_ChromiumImpl",
-        impl_visibility = "private",
+        impl_visibility = java.PRIVATE,
         wrapper = """initializeSearchUi_ChromiumImpl(savedState);
 View searchBox = requireViewById(R.id.search_box);
 BraveSettingsIconTintUtils.applyIconTint(searchBox.requireViewById(R.id.search_icon), BraveDynamicColors.isDynamicColorsEnabled());""",

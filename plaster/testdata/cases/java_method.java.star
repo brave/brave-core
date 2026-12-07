@@ -3,11 +3,11 @@ java.type(
     # After the `super(...)` call.
     java.constructor(params = ["Context"], prepend = "BraveFoo.init(context);"),
     # Exercises java.constructor().
-    java.constructor(params = [], visibility = "package"),
+    java.constructor(params = [], visibility = java.PACKAGE),
     # Exercises java.method("isEnabled").
     java.method(
         "isEnabled",
-        visibility = "protected",
+        visibility = java.PROTECTED,
         prepend = "if (BraveFoo.isDisabled(profile)) return false;",
     ),
     # Overloads, told apart by their parameter types.

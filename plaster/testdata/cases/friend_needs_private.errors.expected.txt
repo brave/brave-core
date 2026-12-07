@@ -1,1 +1,1 @@
-friend_needs_private.h.star:2:1: cxx.section("private") matches nothing in cxx.type("Foo") (needed by `friend`)
+friend_needs_private.h.star:2:1: cxx.section(cxx.PRIVATE) matches nothing in cxx.type("Foo") (needed by `friend`)

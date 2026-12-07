@@ -9,13 +9,13 @@ java.type(
     #
     # Brave's bottom navigation controls are off whenever the Android bottom bar
     # flag is on, so the bottom bar takes over their button set.
-    java.method("createActionConfigs", visibility = "protected"),
+    java.method("createActionConfigs", visibility = java.PROTECTED),
     # Let BraveBottomBarCoordinator drive the visibility of the buttons it adds.
     #
     # Brave shares the home slot between the home button and the new tab button,
     # showing whichever matches the homepage setting, so it needs to flip their
     # requested visibility the way BottomBarMediator does for its own buttons.
-    java.field("mButtonManager", visibility = "protected"),
+    java.field("mButtonManager", visibility = java.PROTECTED),
     # Instantiate Brave's bottom bar button manager.
     #
     # BraveBottomBarButtonManager makes Brave's search accelerator the centre

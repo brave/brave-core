@@ -4,7 +4,7 @@ java.type(
     # Only the nested class, not the outer one.
     java.type("Inner", add_modifiers = "final"),
     # Public, not final, so Brave can subclass it.
-    visibility = "public",
+    visibility = java.PUBLIC,
     drop_modifiers = "final",
     extends = "BraveBase",
     add_implements = ["Closeable", "AutoCloseable"],

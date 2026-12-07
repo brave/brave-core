@@ -54,7 +54,7 @@ pub struct Key {
 impl fmt::Display for Key {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let path: Vec<String> =
-            self.path.iter().map(|(kind, name)| format!("{}({name:?})", kind.as_str())).collect();
+            self.path.iter().map(|(kind, name)| describe(*kind, name)).collect();
         write!(f, "{}: {}", self.file, path.join(" > "))
     }
 }
@@ -102,11 +102,14 @@ pub enum Presence {
     Optional,
 }
 
+/// A scope's call as a plaster writes it, e.g. `cxx.function("Foo")`.
 fn describe(kind: Kind, name: &str) -> String {
-    if name.is_empty() {
-        return format!("{}()", kind.as_str());
+    match kind {
+        // Named by its access's constant.
+        Kind::Cxx(CxxKind::Section) => format!("cxx.section(cxx.{})", name.to_ascii_uppercase()),
+        _ if name.is_empty() => format!("{}()", kind.as_str()),
+        _ => format!("{}({name:?})", kind.as_str()),
     }
-    format!("{}({name:?})", kind.as_str())
 }
 
 impl Node {

@@ -24,5 +24,5 @@ java.type(
     # Make mAppMenuItemTheme protected.
     #
     # To access at BraveTabbedAppMenuPropertiesDelegate
-    java.field("mAppMenuItemTheme", visibility = "protected"),
+    java.field("mAppMenuItemTheme", visibility = java.PROTECTED),
 )

@@ -1,1 +1,1 @@
-cxx.section("protected")
+cxx.section(cxx.PROTECTED)

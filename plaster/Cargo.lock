@@ -1050,6 +1050,7 @@ dependencies = [
  "allocative",
  "anstyle",
  "anyhow",
+ "either",
  "fancy-regex",
  "pulldown-cmark",
  "regex",

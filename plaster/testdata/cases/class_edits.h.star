@@ -6,7 +6,7 @@ cxx.type(
     # Exercises cxx.method("~Foo").
     cxx.method("~Foo", make_virtual = True),
     # Foo already has a protected section, so the member goes at its head.
-    cxx.section("protected", prepend = "virtual void Hook() = 0;"),
+    cxx.section(cxx.PROTECTED, prepend = "virtual void Hook() = 0;"),
     rename = "Foo_ChromiumImpl",
     friend = "class Foo",
 )

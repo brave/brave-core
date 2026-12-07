@@ -6,5 +6,5 @@
 java.type(
     "TabListEditorManager",
     # Let subclasses filter the cached multi-select menu actions.
-    java.field("mTabListEditorActions", visibility = "protected"),
+    java.field("mTabListEditorActions", visibility = java.PROTECTED),
 )
