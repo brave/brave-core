@@ -1,5 +1,5 @@
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
-index e7bfa73b4d0581e742f7e9e31192538e0df9d134..489bd1241751db765ffa16d666dbbee64aed2006 100644
+index e7bfa73b4d0581e742f7e9e31192538e0df9d134..2f872e09d3fc63f40e19287f6b524c91e3f43daf 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
 @@ -2,6 +2,11 @@
@@ -8,9 +8,9 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..489bd1241751db765ffa16d666dbbee6
  
 +import("//brave/browser/sources.gni")
 +import("//brave/browser/updater/buildflags.gni")
++import("//brave/build/brave_channel.gni")
 +import("//brave/components/brave_origin/buildflags/buildflags.gni")
 +import("//brave/updater/config.gni")
-+import("//brave/build/brave_channel.gni")
  import("//build/config/chrome_build.gni")
  import("//build/config/chromeos/args.gni")
  import("//build/config/compiler/compiler.gni")
