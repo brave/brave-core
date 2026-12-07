@@ -70,6 +70,21 @@ impl fmt::Display for VerbValue {
     }
 }
 
+/// The anonymous namespace, as `cxx.ANONYMOUS` names it to `cxx.namespace`.
+#[derive(Debug, ProvidesStaticType, NoSerialize, Allocative)]
+pub(super) struct AnonymousValue;
+
+starlark_simple_value!(AnonymousValue);
+
+#[starlark_value(type = "cxx.Anonymous")]
+impl<'v> StarlarkValue<'v> for AnonymousValue {}
+
+impl fmt::Display for AnonymousValue {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("cxx.ANONYMOUS")
+    }
+}
+
 /// A C++ modifier a scope can add or drop.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
 pub(super) enum CxxModifier {

@@ -6,7 +6,7 @@
 cxx.namespace(
     "content",
     cxx.namespace(
-        "",
+        cxx.ANONYMOUS,
         cxx.function(
             "MatchesStorageKey",
             # Add a kThirdPartiesOnly case to the first (per-origin) switch in

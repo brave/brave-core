@@ -53,6 +53,7 @@ one.
 Constants:
 
 - `cxx.Access`: `cxx.PRIVATE`, `cxx.PROTECTED`, `cxx.PUBLIC`
+- `cxx.Anonymous`: `cxx.ANONYMOUS`
 - `cxx.Destination`: `cxx.AFTER_NAMESPACE`, `cxx.END_OF_FILE`
 - `cxx.FeatureDefault`: `cxx.DISABLED_BY_DEFAULT`, `cxx.ENABLED_BY_DEFAULT`
 - `cxx.Modifier`: `cxx.CONST`, `cxx.FINAL`, `cxx.VIRTUAL`
@@ -1301,11 +1302,12 @@ cxx.namespace(name, *children, wrap = None)
 
 A namespace, by name.
 
-Matches a namespace by its name, `"a::b"` for a nested one; `""` is the
+Matches a namespace by its name, `"a::b"` for a nested one, or the
 anonymous namespace. Types, functions, features, preprocessor branches
 and code nest in it, matching within its body.
 
-- `name`: the namespace's name, or `""` for the anonymous one.
+- `name`: the namespace's name, or `cxx.ANONYMOUS` for the anonymous
+  one.
 - `remove()`: removes the namespace's lines, its closing comment
   included.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
@@ -1315,7 +1317,7 @@ and code nest in it, matching within its body.
 
 ```python
 cxx.namespace(
-    "",
+    cxx.ANONYMOUS,
     # Move it out, where Brave's rules can call it.
     cxx.function("CanonicalizeHostForMatching", move = cxx.AFTER_NAMESPACE),
 )

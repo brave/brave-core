@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  * namespace_empty_name.cc.star:2, in <module>
+      cxx.namespace("", remove())
+error: cxx.namespace: the anonymous namespace is `cxx.ANONYMOUS`
+ --> namespace_empty_name.cc.star:2:1
+  |
+2 | cxx.namespace("", remove())
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+

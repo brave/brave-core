@@ -1,5 +1,5 @@
 cxx.namespace(
-    "",
+    cxx.ANONYMOUS,
     # Move `CanonicalizeHostForMatching()` out of the anonymous namespace.
     #
     # It becomes the `URLPattern` static member Brave's Debounce and

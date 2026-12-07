@@ -27,8 +27,8 @@ use super::scopes::{
     statement_scope, switch_scope,
 };
 use super::values::{
-    Access, AccessValue, CxxModifier, CxxModifierValue, Destination, DestinationValue,
-    FeatureDefault, FeatureDefaultValue, Verb,
+    Access, AccessValue, AnonymousValue, CxxModifier, CxxModifierValue, Destination,
+    DestinationValue, FeatureDefault, FeatureDefaultValue, Verb,
 };
 use super::{declare, Node};
 use either::Either;
@@ -147,6 +147,7 @@ pub(super) fn declare_type<'v>(
 
 #[starlark_module]
 pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
+    const ANONYMOUS: AnonymousValue = AnonymousValue;
     const AFTER_NAMESPACE: DestinationValue = DestinationValue(Destination::AfterNamespace);
     const END_OF_FILE: DestinationValue = DestinationValue(Destination::EndOfFile);
     const VIRTUAL: CxxModifierValue = CxxModifierValue(CxxModifier::Virtual);
@@ -488,11 +489,12 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
 
     /// A namespace, by name.
     ///
-    /// Matches a namespace by its name, `"a::b"` for a nested one; `""` is the
+    /// Matches a namespace by its name, `"a::b"` for a nested one, or the
     /// anonymous namespace. Types, functions, features, preprocessor branches
     /// and code nest in it, matching within its body.
     ///
-    /// - `name`: the namespace's name, or `""` for the anonymous one.
+    /// - `name`: the namespace's name, or `cxx.ANONYMOUS` for the anonymous
+    ///   one.
     /// - `remove()`: removes the namespace's lines, its closing comment
     ///   included.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
@@ -502,7 +504,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///
     /// ```python
     /// cxx.namespace(
-    ///     "",
+    ///     cxx.ANONYMOUS,
     ///     # Move it out, where Brave's rules can call it.
     ///     cxx.function("CanonicalizeHostForMatching", move = cxx.AFTER_NAMESPACE),
     /// )
@@ -524,13 +526,18 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// }  // namespace
     /// ```
     fn namespace<'v>(
-        #[starlark(require = pos)] name: &str,
+        #[starlark(require = pos)] name: Either<ValueTyped<'v, AnonymousValue>, &str>,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let Positional { scopes: children, remove, .. } =
             positional("cxx.namespace", &children.items, &[Verb::Remove])?;
+        let name = match name {
+            Either::Left(_) => "",
+            Either::Right("") => bail!("cxx.namespace: the anonymous namespace is `cxx.ANONYMOUS`"),
+            Either::Right(name) => name,
+        };
         let node = declare(eval, Kind::Cxx(CxxKind::Namespace), name, Vec::new(), &children)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.namespace")?;

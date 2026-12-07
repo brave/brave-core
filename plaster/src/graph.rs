@@ -107,6 +107,9 @@ fn describe(kind: Kind, name: &str) -> String {
     match kind {
         // Named by its access's constant.
         Kind::Cxx(CxxKind::Section) => format!("cxx.section(cxx.{})", name.to_ascii_uppercase()),
+        Kind::Cxx(CxxKind::Namespace) if name.is_empty() => {
+            "cxx.namespace(cxx.ANONYMOUS)".to_owned()
+        }
         _ if name.is_empty() => format!("{}()", kind.as_str()),
         _ => format!("{}({name:?})", kind.as_str()),
     }

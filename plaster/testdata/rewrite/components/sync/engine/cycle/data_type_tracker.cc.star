@@ -6,7 +6,7 @@
 cxx.namespace(
     "syncer",
     cxx.namespace(
-        "",
+        cxx.ANONYMOUS,
         cxx.function(
             "GetDefaultLocalChangeNudgeDelay",
             cxx.switch(

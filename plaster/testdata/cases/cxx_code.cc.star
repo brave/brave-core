@@ -1,7 +1,7 @@
 cxx.namespace(
     "brave",
     cxx.namespace(
-        "",
+        cxx.ANONYMOUS,
         # Brave's scheme, last.
         cxx.initialiser("kSchemes", append_element = "\"brave\""),
     ),

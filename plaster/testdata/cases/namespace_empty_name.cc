@@ -1,0 +1,3 @@
+namespace {
+void Foo() {}
+}  // namespace
