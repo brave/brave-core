@@ -285,6 +285,7 @@ public abstract class BraveActivity extends ChromeActivity
                 MiscAndroidMetricsConnectionErrorHandler
                         .MiscAndroidMetricsConnectionErrorHandlerDelegate,
                 QuickSearchEnginesCallback,
+                BraveExtensionsMenuCoordinator.Provider,
                 KeyboardVisibilityHelper.KeyboardVisibilityListener,
                 OnSharedPreferenceChangeListener,
                 FirstPartyStorageCleanerInterface,
@@ -592,6 +593,8 @@ public abstract class BraveActivity extends ChromeActivity
             shredData(currentTab);
         } else if (id == R.id.brave_extensions_menu_id) {
             openExtensionsMenu();
+        } else if (id == R.id.brave_pinned_extension_menu_id) {
+            runPinnedExtension(menuItemData);
         } else {
             return false;
         }
@@ -599,15 +602,33 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     private void openExtensionsMenu() {
+        BraveExtensionsMenuCoordinator coordinator = getExtensionsMenuCoordinator();
+        if (coordinator != null) coordinator.showSheet();
+    }
+
+    private void runPinnedExtension(@Nullable Bundle menuItemData) {
+        String actionId =
+                menuItemData != null
+                        ? menuItemData.getString(
+                                BraveTabbedAppMenuPropertiesDelegate.EXTENSION_ACTION_ID_BUNDLE_KEY)
+                        : null;
+        BraveExtensionsMenuCoordinator coordinator = getExtensionsMenuCoordinator();
+        if (actionId == null || coordinator == null) return;
+        coordinator.executeAction(actionId);
+    }
+
+    /** The phone extensions menu, created on first use. */
+    @Override
+    public @Nullable BraveExtensionsMenuCoordinator getExtensionsMenuCoordinator() {
         ChromeAndroidTask task = getChromeAndroidTaskSupplier().get();
         Profile profile = getTabModelSelector().getCurrentModel().getProfile();
         ActivityWindowAndroid windowAndroid = getWindowAndroid();
-        if (task == null || profile == null || windowAndroid == null) return;
+        if (task == null || profile == null || windowAndroid == null) return null;
         BottomSheetController bottomSheetController =
                 BottomSheetControllerProvider.from(windowAndroid);
-        if (bottomSheetController == null) return;
+        if (bottomSheetController == null) return null;
 
-        BraveExtensionsMenuCoordinator.show(
+        return BraveExtensionsMenuCoordinator.from(
                 this,
                 task,
                 profile,

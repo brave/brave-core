@@ -7,6 +7,7 @@ package org.chromium.brave.browser.extensions;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -268,6 +269,29 @@ public class BraveExtensionsMenuCoordinatorTest {
         verify(mBridge).setActionListDelegate(null);
         verify(mBridge).setMenuDelegate(null);
         verify(mBridge).destroy();
+    }
+
+    @Test
+    public void testExecuteAction_runsAsToolbarButtonWithoutSheet() {
+        mCoordinator.executeAction(RUNNABLE_ID);
+        ShadowLooper.idleMainLooper();
+
+        verify(mBridge).executeUserAction(RUNNABLE_ID, InvocationSource.TOOLBAR_BUTTON);
+        verify(mBottomSheetController, never()).requestShowContent(any(), anyBoolean());
+    }
+
+    @Test
+    public void testExecuteCantRunAction_showsSnackbar() {
+        mCoordinator.executeAction(CANT_RUN_ID);
+        ShadowLooper.idleMainLooper();
+
+        verify(mSnackbarManager).showSnackbar(any());
+    }
+
+    @Test
+    public void testGetActionName() {
+        assertEquals(CANT_RUN_NAME, mCoordinator.getActionName(CANT_RUN_ID));
+        assertNull(mCoordinator.getActionName("unknown"));
     }
 
     private void postCloseMenu() {

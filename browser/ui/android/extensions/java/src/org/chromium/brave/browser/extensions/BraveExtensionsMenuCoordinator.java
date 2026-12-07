@@ -54,6 +54,11 @@ import java.util.Set;
 /** Phone bottom sheet listing the installed extensions, opened from the app menu. */
 @NullMarked
 public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature {
+    /** Gives access to the window's coordinator, e.g. from its activity. */
+    public interface Provider {
+        @Nullable BraveExtensionsMenuCoordinator getExtensionsMenuCoordinator();
+    }
+
     private static final BottomSheetType SHEET_TYPE =
             new BottomSheetType.Builder().setUserInitiated(true).build();
     // 50% per design.
@@ -86,8 +91,12 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
                 @Override
                 public void onActionUpdated(String actionId) {
                     updateList();
+                    if (mActionUpdatedListener != null) {
+                        mActionUpdatedListener.onResult(actionId);
+                    }
                 }
             };
+    private @Nullable Callback<String> mActionUpdatedListener;
     // Actions found unable to run on the current page, shown as disabled in the list.
     private final Set<String> mCantRunActionIds = new HashSet<>();
     // Closes the popup when the tab changes, as upstream's toolbar popup does.
@@ -104,8 +113,11 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
     // Counted, as quick taps can queue several closes.
     private int mMenuClosesToSkip;
 
-    /** Shows the sheet, creating the coordinator as a feature of {@code task} if needed. */
-    public static void show(
+    /**
+     * Returns the coordinator of {@code task}, creating it as a feature of the task if needed. Null
+     * once the task is being destroyed.
+     */
+    public static @Nullable BraveExtensionsMenuCoordinator from(
             Activity activity,
             ChromeAndroidTask task,
             Profile profile,
@@ -116,25 +128,19 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
             Runnable openSettings) {
         // Registered as a task feature so it's destroyed before the profile and the native
         // browser window it depends on.
-        BraveExtensionsMenuCoordinator coordinator =
-                (BraveExtensionsMenuCoordinator)
-                        task.addFeature(
-                                new ChromeAndroidTaskFeatureKey(
-                                        BraveExtensionsMenuCoordinator.class,
-                                        profile,
-                                        windowAndroid),
-                                () ->
-                                        new BraveExtensionsMenuCoordinator(
-                                                activity,
-                                                windowAndroid,
-                                                bottomSheetController,
-                                                tabSupplier,
-                                                openUrl,
-                                                openSettings,
-                                                new ExtensionsToolbarBridge(task, profile)));
-        if (coordinator != null) {
-            coordinator.showSheet();
-        }
+        return (BraveExtensionsMenuCoordinator)
+                task.addFeature(
+                        new ChromeAndroidTaskFeatureKey(
+                                BraveExtensionsMenuCoordinator.class, profile, windowAndroid),
+                        () ->
+                                new BraveExtensionsMenuCoordinator(
+                                        activity,
+                                        windowAndroid,
+                                        bottomSheetController,
+                                        tabSupplier,
+                                        openUrl,
+                                        openSettings,
+                                        new ExtensionsToolbarBridge(task, profile)));
     }
 
     @VisibleForTesting
@@ -215,8 +221,33 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
         mBridge.destroy();
     }
 
-    @VisibleForTesting
-    void showSheet() {
+    /** Pinned actions, in toolbar order. */
+    public String[] getPinnedActionIds() {
+        return mBridge.getPinnedActionIds();
+    }
+
+    /** Null if there's no such action. */
+    public @Nullable String getActionName(String actionId) {
+        ExtensionAction action = mBridge.getAction(actionId, getCurrentWebContents());
+        return action != null ? action.getName() : null;
+    }
+
+    /** Null until the icon has loaded; see {@link #setActionUpdatedListener}. */
+    public @Nullable Bitmap getActionIcon(String actionId) {
+        return getIcon(actionId, getCurrentWebContents());
+    }
+
+    /** Called with an action's id when it changes, e.g. its icon finishes loading. */
+    public void setActionUpdatedListener(@Nullable Callback<String> listener) {
+        mActionUpdatedListener = listener;
+    }
+
+    /** Runs the action as its toolbar button would, e.g. opening its popup. */
+    public void executeAction(String actionId) {
+        mBridge.executeUserAction(actionId, InvocationSource.TOOLBAR_BUTTON);
+    }
+
+    public void showSheet() {
         if (mSheetContent != null) return;
 
         Context context = getSheetContext();
