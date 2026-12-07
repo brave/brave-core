@@ -20,6 +20,7 @@
 #include "base/containers/span.h"
 #include "base/functional/callback.h"
 #include "base/functional/callback_forward.h"
+#include "base/functional/callback_helpers.h"
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
@@ -105,6 +106,12 @@ class ConversationHandler : public mojom::ConversationHandler,
                                       const std::string& entry_uuid,
                                       size_t event_order,
                                       mojom::ToolUseEventPtr tool_use) {}
+
+    // Called when the uploaded files of an entry already in the conversation
+    // change, e.g. screenshots are added once the entry was sent.
+    virtual void OnConversationEntryUploadedFilesChanged(
+        ConversationHandler* handler,
+        const mojom::ConversationTurn& entry) {}
 
     // Called when a mojo client connects or disconnects
     virtual void OnClientConnectionChanged(ConversationHandler* handler) {}
@@ -368,6 +375,11 @@ class ConversationHandler : public mojom::ConversationHandler,
     for (auto& entry : chat_history_) {
       OnConversationEntryAdded(entry);
     }
+  }
+
+  void OnAutoScreenshotsTakenForTesting(
+      AssociatedContentManager::ContentScreenshots content_screenshots) {
+    OnAutoScreenshotsTaken(base::DoNothing(), std::move(content_screenshots));
   }
 
   AssociatedContentManager* associated_content_manager() {
