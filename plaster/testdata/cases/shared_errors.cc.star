@@ -3,6 +3,6 @@
 cxx.function(
     "Pick",
     # Its line holds another statement.
-    cxx.statement("Log();", disable = True),
+    cxx.statement("Log();", disable()),
     before_return = "Record();",
 )

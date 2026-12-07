@@ -18,8 +18,10 @@ use starlark::values::Value;
 use crate::decl::{Action, GnKind, Kind, Qualifier};
 
 use super::keywords::{
-    codes, expect_count, gn_value, list_values, qualify, strings, with_actions, SharedKeywords,
+    codes, expect_count, gn_value, list_values, positional, qualify, strings, with_actions,
+    Positional, SharedKeywords,
 };
+use super::values::Verb;
 use super::{declare, Node};
 
 #[starlark_module]
@@ -152,7 +154,7 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
     /// scopes and regexes for its body.
     ///
     /// - `name`: the template's name, as `template()` declares it.
-    /// - `remove`: removes the template, with the comments directly above it.
+    /// - `remove()`: removes the template, with the comments directly above it.
     /// - `wrap`: a guard, `gn_if(...)`, surrounding the template.
     ///
     /// Examples:
@@ -183,7 +185,7 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
     ///
     /// ```python
     /// # Brave has no Chrome Labs bundles.
-    /// gn.template("chrome_labs_bundle", remove = True)
+    /// gn.template("chrome_labs_bundle", remove())
     /// ```
     ///
     /// ```gn upstream
@@ -200,11 +202,12 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
     fn template<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = declare(eval, Kind::Gn(GnKind::Template), name, vec![], &children.items)?;
+        let Positional { scopes: children, remove, .. } =
+            positional("gn.template", &children.items, &[Verb::Remove])?;
+        let node = declare(eval, Kind::Gn(GnKind::Template), name, vec![], &children)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("gn.template")?;
         with_actions(eval, node, shared)
@@ -225,7 +228,7 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
     ///   either side as precedence needs.
     /// - `add_or`: extends the condition with `|| clause`.
     /// - `expect`: how many blocks `set_condition` sets, a count or `"1+"`.
-    /// - `remove`: removes the block, its `if` line with it.
+    /// - `remove()`: removes the block, its `if` line with it.
     /// - `wrap`: a guard, `gn_if(...)`, surrounding the block.
     ///
     /// Examples:
@@ -272,10 +275,11 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] add_and: Option<&str>,
         #[starlark(require = named)] add_or: Option<&str>,
         #[starlark(require = named)] expect: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("gn.condition", &children.items, &[Verb::Remove])?;
         let mut actions =
             list_values("gn.condition", add, |list, value| Action::AddToList { list, value })?;
         match (set_condition, expect) {
@@ -295,8 +299,7 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::AddOr(clause.to_owned()));
         }
         let condition = condition.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node =
-            declare(eval, Kind::Gn(GnKind::Condition), &condition, actions, &children.items)?;
+        let node = declare(eval, Kind::Gn(GnKind::Condition), &condition, actions, &children)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("gn.condition")?;
         with_actions(eval, node, shared)

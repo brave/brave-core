@@ -15,7 +15,7 @@ use starlark::values::Value;
 use crate::decl::{Action, Kind, Shared};
 
 use super::scopes::anchored;
-use super::values::GuardValue;
+use super::values::{GuardValue, Verb, VerbValue};
 use super::{declare, Node};
 
 #[starlark_module]
@@ -57,6 +57,59 @@ pub(super) fn plaster_globals(builder: &mut GlobalsBuilder) {
     /// ```
     fn snippet(#[starlark(require = pos)] text: &str) -> anyhow::Result<String> {
         Ok(crate::code::snippet(text))
+    }
+
+    /// Removes the scope it is passed to.
+    ///
+    /// Passed among a scope's nested scopes, it removes the scope: for most,
+    /// its lines with the comment lines directly above them; for a call or a
+    /// statement, the statement. Each scope that takes it says what it
+    /// removes. A scope removed takes nothing else.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.type(
+    ///     "Browser",
+    ///     # Brave's tab strip replaces upstream's.
+    ///     cxx.method("CreateTabStrip", remove()),
+    /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// class Browser {
+    ///  public:
+    ///   void CreateTabStrip();
+    ///   void Show();
+    /// };
+    /// ```
+    fn remove() -> anyhow::Result<VerbValue> {
+        Ok(VerbValue(Verb::Remove))
+    }
+
+    /// Keeps the scope it is passed to out of the build, its lines kept.
+    ///
+    /// Passed among a scope's nested scopes, it comments its lines out, or for
+    /// C++, surrounds them with `#if 0` and `#endif`.
+    ///
+    /// Examples:
+    ///
+    /// ```python
+    /// cxx.function(
+    ///     "ShowProfile",
+    ///     # Brave shows its own welcome page.
+    ///     cxx.statement("ShowWelcome(profile);", disable()),
+    /// )
+    /// ```
+    ///
+    /// ```cpp upstream
+    /// void ShowProfile(Profile* profile) {
+    ///   ShowWelcome(profile);
+    ///   Show(profile);
+    /// }
+    /// ```
+    fn disable() -> anyhow::Result<VerbValue> {
+        Ok(VerbValue(Verb::Disable))
     }
 
     /// A guard for `wrap`, surrounding C++ code with `#if` and `#endif`.

@@ -28,6 +28,6 @@ java.type(
         # By its start, a statement spanning lines.
         java.statement("mHandler.post(", insert_before = "BraveMenu.count();"),
         # Nothing to log in Brave.
-        java.statement("Log.i(TAG, \"built\");", remove = True),
+        java.statement("Log.i(TAG, \"built\");", remove()),
     ),
 )

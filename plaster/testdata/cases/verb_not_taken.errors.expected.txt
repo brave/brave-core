@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  * verb_not_taken.cc.star:2, in <module>
+      cxx.function("Foo", cxx.closure("callback", remove()))
+error: cxx.closure: takes no `remove()`
+ --> verb_not_taken.cc.star:2:21
+  |
+2 | cxx.function("Foo", cxx.closure("callback", remove()))
+  |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+

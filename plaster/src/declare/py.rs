@@ -17,10 +17,12 @@ use crate::code::collapse;
 use crate::decl::{Action, Code, Elements, Kind, PyKind, Qualifier, Statement};
 
 use super::keywords::{
-    around, qualify, strings, with_actions, with_argument_position, with_nth, SharedKeywords,
+    around, positional, qualify, strings, with_actions, with_argument_position, with_nth,
+    Positional, SharedKeywords,
 };
 use super::scopes::{call_scope, condition_scope, statement_scope};
 use super::ts::element_actions;
+use super::values::Verb;
 use super::{actions_of, declare, Node};
 
 #[starlark_module]
@@ -123,7 +125,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     /// - `add_decorator`: a decorator added nearest the `class` line, with or
     ///   without its `@`.
     /// - `append`: code inserted at the end of the class body.
-    /// - `remove`: removes the class's lines, with the comment lines directly
+    /// - `remove()`: removes the class's lines, with the comment lines directly
     ///   above them.
     /// - `rename`: renames the declaration and every code token of its name in
     ///   the file, as a `chromium_src` `#define` would.
@@ -151,13 +153,14 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] add_decorator: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("py.type", &children.items, &[Verb::Remove])?;
         let mut actions = py_definition_actions("py.type", None, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::Py(PyKind::Type), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Type), name, actions, &children)?;
         let shared = SharedKeywords { remove, rename, ..Default::default() }.actions("py.type")?;
         with_actions(eval, node, shared)
     }
@@ -176,13 +179,13 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     /// - `insert_after`: definitions inserted after the function.
     /// - `add_decorator`: a decorator added nearest the `def` line, with or
     ///   without its `@`.
-    /// - `remove`: removes the function's lines, with the comment lines
+    /// - `remove()`: removes the function's lines, with the comment lines
     ///   directly above them.
     /// - `rename`: renames the declaration and every code token of its name in
     ///   the file, as a `chromium_src` `#define` would.
     /// - `before_return`: code inserted on lines before each `return` of the
     ///   body, those of nested functions aside.
-    /// - `disable`: comments the function's lines out, keeping their text.
+    /// - `disable()`: comments the function's lines out, keeping their text.
     ///
     /// Examples:
     ///
@@ -227,15 +230,15 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] add_decorator: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("py.function", &children.items, &[Verb::Remove, Verb::Disable])?;
         let mut actions = py_definition_actions("py.function", prepend, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::Py(PyKind::Function), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Function), name, actions, &children)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
                 .actions("py.function")?;
@@ -259,13 +262,13 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ///   without its `@`.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `remove`: removes the method's lines, with the comment lines directly
-    ///   above them.
+    /// - `remove()`: removes the method's lines, with the comment lines
+    ///   directly above them.
     /// - `rename`: renames the declaration and every code token of its name in
     ///   the file, as a `chromium_src` `#define` would.
     /// - `before_return`: code inserted on lines before each `return` of the
     ///   body, those of nested functions aside.
-    /// - `disable`: comments the method's lines out, keeping their text.
+    /// - `disable()`: comments the method's lines out, keeping their text.
     ///
     /// Examples:
     ///
@@ -300,15 +303,15 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] add_decorator: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("py.method", &children.items, &[Verb::Remove, Verb::Disable])?;
         let mut actions = py_definition_actions("py.method", prepend, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::Py(PyKind::Method), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Method), name, actions, &children)?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
@@ -343,7 +346,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     /// - `insert_after`: statements inserted after it.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `remove`: removes the assignment's lines, with the comment lines
+    /// - `remove()`: removes the assignment's lines, with the comment lines
     ///   directly above them.
     ///
     /// Examples:
@@ -394,9 +397,10 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("py.assignment", &children.items, &[Verb::Remove])?;
         let mut actions = Vec::new();
         if let Some(value) = set {
             actions.push(Action::SetValue(value.to_owned()));
@@ -413,7 +417,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         )?);
         actions.extend(around(insert_before, insert_after));
         let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::Py(PyKind::Assignment), &name, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Assignment), &name, actions, &children)?;
         let node = qualify(eval, node, where_element.map(|e| Qualifier::Element(collapse(e))));
         let node = with_nth(eval, node, nth)?;
         let shared = SharedKeywords { remove, ..Default::default() }.actions("py.assignment")?;
@@ -436,11 +440,11 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ///   call.
     /// - `insert_after`: statements inserted after the statement holding the
     ///   call.
-    /// - `remove`: removes the statement holding the call. It takes no other
+    /// - `remove()`: removes the statement holding the call. It takes no other
     ///   action.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `disable`: comments the call's statement's lines out, keeping their
+    /// - `disable()`: comments the call's statement's lines out, keeping their
     ///   text.
     /// - `argument_position`: the position, counting from 0, at which
     ///   `add_argument` inserts its argument, instead of after the last.
@@ -471,17 +475,17 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] replace_callee: Option<&str>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] argument_position: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("py.call", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = call_scope(
             eval,
             Kind::Py(PyKind::Call),
             callee,
-            &children.items,
+            &children,
             where_arg,
             add_argument,
             replace_callee,
@@ -520,7 +524,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ///   the key; their later lines take the key's indentation.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `remove`: removes the key, with its value and the comma after it.
+    /// - `remove()`: removes the key, with its value and the comma after it.
     ///
     /// Examples:
     ///
@@ -567,9 +571,10 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
         #[starlark(require = named)] insert_after: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("py.dict_key", &children.items, &[Verb::Remove])?;
         let mut actions = Vec::new();
         if let Some(value) = set {
             actions.push(Action::SetValue(value.to_owned()));
@@ -584,7 +589,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         if !entries.is_empty() {
             actions.push(Action::InsertElementsAfter(entries));
         }
-        let node = declare(eval, Kind::Py(PyKind::DictKey), key, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::DictKey), key, actions, &children)?;
         let node = with_nth(eval, node, nth)?;
         let shared = SharedKeywords { remove, ..Default::default() }.actions("py.dict_key")?;
         with_actions(eval, node, shared)
@@ -598,7 +603,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ///
     /// - `name`: the value the dict's key has, without quotes.
     /// - `key`: the key whose value tells the dicts apart; `name` if not given.
-    /// - `remove`: removes the dict, with the comma after it.
+    /// - `remove()`: removes the dict, with the comma after it.
     ///
     /// Examples:
     ///
@@ -626,10 +631,11 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] key: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = declare(eval, Kind::Py(PyKind::Entry), name, Vec::new(), &children.items)?;
+        let Positional { scopes: children, remove, .. } =
+            positional("py.entry", &children.items, &[Verb::Remove])?;
+        let node = declare(eval, Kind::Py(PyKind::Entry), name, Vec::new(), &children)?;
         let node = qualify(eval, node, key.map(|k| Qualifier::Key(k.to_owned())));
         let shared = SharedKeywords { remove, ..Default::default() }.actions("py.entry")?;
         with_actions(eval, node, shared)
@@ -652,9 +658,9 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ///   indentation.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `remove`: removes the `if`'s lines, with the comment lines directly
+    /// - `remove()`: removes the `if`'s lines, with the comment lines directly
     ///   above them.
-    /// - `disable`: comments the `if`'s lines out, keeping their text.
+    /// - `disable()`: comments the `if`'s lines out, keeping their text.
     ///
     /// Examples:
     ///
@@ -689,15 +695,15 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("py.condition", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = condition_scope(
             eval,
             Kind::Py(PyKind::Condition),
             expr,
-            &children.items,
+            &children,
             add_or,
             add_and,
             prepend,
@@ -757,11 +763,11 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     /// - `insert_before`: statements inserted before it, at its indentation.
     /// - `insert_after`: statements inserted after it.
     /// - `replace`: code replacing the statement.
-    /// - `remove`: removes the statement's lines, with the comment lines
+    /// - `remove()`: removes the statement's lines, with the comment lines
     ///   directly above them.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `disable`: comments the statement's lines out, keeping their text.
+    /// - `disable()`: comments the statement's lines out, keeping their text.
     ///
     /// Examples:
     ///
@@ -791,17 +797,17 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] replace: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("py.statement", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = statement_scope(
             eval,
             Kind::Py(PyKind::Statement),
             "py.statement",
             text,
-            &children.items,
+            &children,
             insert_before,
             insert_after,
             replace,

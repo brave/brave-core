@@ -11,6 +11,6 @@ cxx.function(
     cxx.switch(
         "mode_",
         # Brave has no legacy mode.
-        cxx.case("Mode::kLegacy", remove = True),
+        cxx.case("Mode::kLegacy", remove()),
     ),
 )

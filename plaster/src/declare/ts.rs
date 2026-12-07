@@ -16,10 +16,11 @@ use starlark::values::Value;
 use crate::decl::{Action, Elements, Kind, Statement, TsKind};
 
 use super::keywords::{
-    around, body_actions, codes, entries, strings, with_actions, with_argument_position, with_nth,
-    SharedKeywords,
+    around, body_actions, codes, entries, positional, strings, with_actions,
+    with_argument_position, with_nth, Positional, SharedKeywords,
 };
 use super::scopes::{call_scope, statement_scope};
+use super::values::Verb;
 use super::{actions_of, declare, Node};
 
 /// The members `add_members` adds, after the member `after` names.
@@ -145,7 +146,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ///   after the member `after` names, or at the end of the class body. A
     ///   blank line a member opens with sets it apart.
     /// - `after`: the name of the member `add_members` goes after.
-    /// - `remove`: removes the class's lines, with the comment lines directly
+    /// - `remove()`: removes the class's lines, with the comment lines directly
     ///   above them.
     /// - `rename`: renames the declaration and every code token of its name in
     ///   the file, as a `chromium_src` `#define` would.
@@ -202,12 +203,13 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_members: Option<Value<'v>>,
         #[starlark(require = named)] after: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("ts.type", &children.items, &[Verb::Remove])?;
         let actions = ts_members_action("ts.type", add_members, after)?;
-        let node = declare(eval, Kind::Ts(TsKind::Type), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::Type), name, actions, &children)?;
         let shared = SharedKeywords { remove, rename, ..Default::default() }.actions("ts.type")?;
         with_actions(eval, node, shared)
     }
@@ -221,7 +223,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ///   `;`, added after the member `after` names, or at the end of the
     ///   interface. One of `add_members`, `remove` and `rename` is given.
     /// - `after`: the name of the member `add_members` goes after.
-    /// - `remove`: removes the interface's lines, with the comment lines
+    /// - `remove()`: removes the interface's lines, with the comment lines
     ///   directly above them.
     /// - `rename`: renames the declaration and every code token of its name in
     ///   the file, as a `chromium_src` `#define` would.
@@ -250,12 +252,14 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn interface<'v>(
         #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_members: Option<Value<'v>>,
         #[starlark(require = named)] after: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("ts.interface", &children.items, &[Verb::Remove])?;
         let mut actions = ts_members_action("ts.interface", add_members, after)?;
         actions.extend(
             SharedKeywords { remove, rename, ..Default::default() }.actions("ts.interface")?,
@@ -263,7 +267,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("ts.interface: none of `add_members`, `remove` and `rename` given");
         }
-        declare(eval, Kind::Ts(TsKind::Interface), name, actions, &[])
+        declare(eval, Kind::Ts(TsKind::Interface), name, actions, &children)
     }
 
     /// A method of the enclosing class, a getter or a static one among them.
@@ -280,15 +284,15 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     /// - `insert_after`: members inserted after the method.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `remove`: removes the method's lines, with the comment lines directly
-    ///   above them.
+    /// - `remove()`: removes the method's lines, with the comment lines
+    ///   directly above them.
     /// - `rename`: renames the declaration and every code token of its name in
     ///   the file, as a `chromium_src` `#define` would.
     /// - `before_return`: code inserted on lines before each `return` of the
     ///   body, those of nested functions and arrow functions aside. A `return`
     ///   sharing its line, or held by an `if` or `else` without braces, is a
     ///   conflict.
-    /// - `disable`: comments the method's lines out, keeping their text.
+    /// - `disable()`: comments the method's lines out, keeping their text.
     ///
     /// Examples:
     ///
@@ -348,15 +352,15 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("ts.method", &children.items, &[Verb::Remove, Verb::Disable])?;
         let mut actions = body_actions(prepend, append);
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::Ts(TsKind::Method), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::Method), name, actions, &children)?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
@@ -424,7 +428,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     /// - `add_entries`: an entry, `NAME` or `NAME = value`, or a list of them,
     ///   added after the last entry. One of `add_entries`, `remove` and
     ///   `rename` is given.
-    /// - `remove`: removes the enum's lines, with the comment lines directly
+    /// - `remove()`: removes the enum's lines, with the comment lines directly
     ///   above them. A removed enum takes nothing else, so it cannot be
     ///   combined with `add_entries`.
     /// - `rename`: renames the declaration and every code token of its name in
@@ -446,11 +450,13 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn r#enum<'v>(
         #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_entries: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("ts.enum", &children.items, &[Verb::Remove])?;
         let entries = entries("ts.enum", add_entries)?;
         let mut actions = match entries.is_empty() {
             true => Vec::new(),
@@ -460,7 +466,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("ts.enum: none of `add_entries`, `remove` and `rename` given");
         }
-        declare(eval, Kind::Ts(TsKind::Enum), name, actions, &[])
+        declare(eval, Kind::Ts(TsKind::Enum), name, actions, &children)
     }
 
     /// A `const`, `let` or `var` declaration within the enclosing scope.
@@ -477,7 +483,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ///   text, whitespace aside.
     /// - `replace_element`: a dict mapping elements to the elements replacing
     ///   them.
-    /// - `remove`: removes the declaration's lines, with the comment lines
+    /// - `remove()`: removes the declaration's lines, with the comment lines
     ///   directly above them.
     /// - `rename`: renames the declaration and every code token of its name in
     ///   the file, as a `chromium_src` `#define` would.
@@ -516,13 +522,14 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] append_element: Option<Value<'v>>,
         #[starlark(require = named)] remove_element: Option<Value<'v>>,
         #[starlark(require = named)] replace_element: Option<DictRef<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("ts.variable", &children.items, &[Verb::Remove])?;
         let actions =
             element_actions("ts.variable", append_element, remove_element, replace_element)?;
-        let node = declare(eval, Kind::Ts(TsKind::Variable), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::Variable), name, actions, &children)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("ts.variable")?;
         with_actions(eval, node, shared)
@@ -536,7 +543,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     /// - `name`: the function's name, e.g. `createRoutes`.
     /// - `prepend`: code inserted at the start of the body.
     /// - `append`: code inserted at the end of the body.
-    /// - `remove`: removes the function's lines, with the comment lines
+    /// - `remove()`: removes the function's lines, with the comment lines
     ///   directly above them.
     /// - `rename`: renames the declaration and every code token of its name in
     ///   the file, as a `chromium_src` `#define` would.
@@ -544,7 +551,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ///   body, those of nested functions and arrow functions aside. A `return`
     ///   sharing its line, or held by an `if` or `else` without braces, is a
     ///   conflict.
-    /// - `disable`: comments the function's lines out, keeping their text.
+    /// - `disable()`: comments the function's lines out, keeping their text.
     ///
     /// Examples:
     ///
@@ -568,14 +575,14 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("ts.function", &children.items, &[Verb::Remove, Verb::Disable])?;
         let actions = body_actions(prepend, append);
-        let node = declare(eval, Kind::Ts(TsKind::Function), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::Function), name, actions, &children)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
                 .actions("ts.function")?;
@@ -595,7 +602,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ///   the key's indentation.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `remove`: removes the key, with its value and the comma after it.
+    /// - `remove()`: removes the key, with its value and the comma after it.
     ///
     /// Examples:
     ///
@@ -625,9 +632,10 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] set: Option<&str>,
         #[starlark(require = named)] insert_after: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("ts.object_key", &children.items, &[Verb::Remove])?;
         let mut actions = Vec::new();
         if let Some(value) = set {
             actions.push(Action::SetValue(value.to_owned()));
@@ -636,7 +644,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         if !entries.is_empty() {
             actions.push(Action::InsertElementsAfter(entries));
         }
-        let node = declare(eval, Kind::Ts(TsKind::ObjectKey), key, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::ObjectKey), key, actions, &children)?;
         let node = with_nth(eval, node, nth)?;
         let shared = SharedKeywords { remove, ..Default::default() }.actions("ts.object_key")?;
         with_actions(eval, node, shared)
@@ -652,7 +660,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ///
     /// - `callee`: the callee as written, e.g. `customElements.define`.
     /// - `where_arg`: an argument, as written, the call must have.
-    /// - `remove`: removes the statement holding the call. It takes no other
+    /// - `remove()`: removes the statement holding the call. It takes no other
     ///   action.
     /// - `add_argument`: an argument added after the last, or at
     ///   `argument_position`.
@@ -663,7 +671,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ///   call.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `disable`: comments the call's statement's lines out, keeping their
+    /// - `disable()`: comments the call's statement's lines out, keeping their
     ///   text.
     /// - `argument_position`: the position, counting from 0, at which
     ///   `add_argument` inserts its argument, instead of after the last.
@@ -672,7 +680,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ///
     /// ```python
     /// # Leave the element registration to Brave's override.
-    /// ts.call("customElements.define", where_arg = "SettingsPeoplePageElement", remove = True)
+    /// ts.call("customElements.define", remove(), where_arg = "SettingsPeoplePageElement")
     /// ```
     ///
     /// ```ts upstream
@@ -710,21 +718,21 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] callee: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] where_arg: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] add_argument: Option<&str>,
         #[starlark(require = named)] replace_callee: Option<&str>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] argument_position: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("ts.call", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = call_scope(
             eval,
             Kind::Ts(TsKind::Call),
             callee,
-            &children.items,
+            &children,
             where_arg,
             add_argument,
             replace_callee,
@@ -753,11 +761,11 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     /// - `insert_before`: statements inserted before it, at its indentation.
     /// - `insert_after`: statements inserted after it.
     /// - `replace`: code replacing the statement.
-    /// - `remove`: removes the statement's lines, with the comment lines
+    /// - `remove()`: removes the statement's lines, with the comment lines
     ///   directly above them.
     /// - `nth`: which of several matches in the enclosing scope to take,
     ///   counting from 1.
-    /// - `disable`: comments the statement's lines out, keeping their text.
+    /// - `disable()`: comments the statement's lines out, keeping their text.
     ///
     /// Examples:
     ///
@@ -782,17 +790,17 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] replace: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("ts.statement", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = statement_scope(
             eval,
             Kind::Ts(TsKind::Statement),
             "ts.statement",
             text,
-            &children.items,
+            &children,
             insert_before,
             insert_after,
             replace,

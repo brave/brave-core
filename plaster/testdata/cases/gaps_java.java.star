@@ -7,7 +7,7 @@ java.type(
         java.switch(
             "mode",
             # Brave has one icon in dark mode.
-            java.case("DARK", remove = True),
+            java.case("DARK", remove()),
         ),
     ),
 )

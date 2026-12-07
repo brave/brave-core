@@ -3,7 +3,7 @@ java.type(
     java.method(
         "updateButtonVisibility",
         # BraveToolbarManager calls it outside tests.
-        java.annotation("VisibleForTesting", remove = True),
+        java.annotation("VisibleForTesting", remove()),
     ),
     java.field(
         "mVariant",

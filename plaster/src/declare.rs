@@ -52,6 +52,8 @@ mod text;
 mod ts;
 mod values;
 
+use values::VerbValue;
+
 /// The value a scope call returns: the identity its registry knows its
 /// declaration by, which the registry alone holds.
 #[derive(Debug, ProvidesStaticType, NoSerialize, Allocative)]
@@ -132,6 +134,9 @@ fn declare<'v>(
     let registry = registry(eval);
     let mut adopted = Vec::new();
     for child in children {
+        if child.downcast_ref::<VerbValue>().is_some() {
+            bail!("{}: takes no `{child}`", kind.as_str());
+        }
         let node = child
             .downcast_ref::<Node>()
             .ok_or_else(|| anyhow!("{}: expected a scope, got `{child}`", kind.as_str()))?;

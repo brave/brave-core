@@ -1037,7 +1037,7 @@ fn convert_substitution(file: &mut File, item: &Mapping) -> Result<String> {
                 comment: description,
                 pattern: None,
                 call: format!(
-                    "ts.call(\"customElements.define\", where_arg = {}, remove = True)",
+                    "ts.call(\"customElements.define\", remove(), where_arg = {})",
                     quote(&string(body, "class_name")?)
                 ),
             });

@@ -3,7 +3,7 @@ text.region(
     "#endif",
     # Make PRODUCT_VERSION available on Android: Brave's manifest version
     # has three parts, but version_info::GetVersionNumber wants four.
-    text.line("#if !BUILDFLAG(IS_ANDROID)", remove = True),
+    text.line("#if !BUILDFLAG(IS_ANDROID)", remove()),
     # Its closing directive goes with it.
-    text.line("#endif", remove = True),
+    text.line("#endif", remove()),
 )

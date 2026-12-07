@@ -42,6 +42,34 @@ macro_rules! constant_type {
     };
 }
 
+/// An action on a whole scope that takes no value, passed among the scopes
+/// nested in it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
+pub(super) enum Verb {
+    /// `remove()`: removes the scope.
+    Remove,
+    /// `disable()`: keeps the scope's lines out of the build.
+    Disable,
+}
+
+/// A verb, as `remove()` or `disable()` returns it.
+#[derive(Debug, ProvidesStaticType, NoSerialize, Allocative)]
+pub(super) struct VerbValue(pub(super) Verb);
+
+starlark_simple_value!(VerbValue);
+
+#[starlark_value(type = "verb")]
+impl<'v> StarlarkValue<'v> for VerbValue {}
+
+impl fmt::Display for VerbValue {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            Verb::Remove => f.write_str("remove()"),
+            Verb::Disable => f.write_str("disable()"),
+        }
+    }
+}
+
 /// A C++ modifier a scope can add or drop.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
 pub(super) enum CxxModifier {

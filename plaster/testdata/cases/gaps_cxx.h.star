@@ -5,5 +5,5 @@ cxx.type(
     # The chromium_src override defines Reload, calling upstream's.
     cxx.method("Reload", rename = "Reload_ChromiumImpl"),
     # Brave never reloads.
-    cxx.method("CanReload", disable = True),
+    cxx.method("CanReload", disable()),
 )

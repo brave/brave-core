@@ -13,7 +13,10 @@ use starlark::values::Value;
 
 use crate::decl::{Action, Code, Kind, Qualifier, Statement, TextKind};
 
-use super::keywords::{around, body_actions, qualify, with_nth, SharedKeywords};
+use super::keywords::{
+    around, body_actions, positional, qualify, with_nth, Positional, SharedKeywords,
+};
+use super::values::Verb;
 use super::{declare, Node};
 
 #[starlark_module]
@@ -62,7 +65,7 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
     /// - `insert_before`: code, as lines before the line, at its indentation.
     /// - `insert_after`: code, as lines after the line, at its indentation.
     /// - `replace`: code replacing the line, at its indentation.
-    /// - `remove`: removes the line.
+    /// - `remove()`: removes the line.
     /// - `nth`: which of the matching lines, from 1.
     ///
     /// Examples:
@@ -82,17 +85,18 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] replace: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("text.line", &children.items, &[Verb::Remove])?;
         let mut actions = around(insert_before, insert_after);
         if let Some(code) = replace {
             actions.push(Action::Statement(Statement::Replace(Code::new(code))));
         }
         actions.extend(SharedKeywords { remove, ..Default::default() }.actions("text.line")?);
         let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::Text(TextKind::Line), &text, actions, &children.items)?;
+        let node = declare(eval, Kind::Text(TextKind::Line), &text, actions, &children)?;
         with_nth(eval, node, nth)
     }
 
@@ -107,7 +111,7 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
     /// - `prepend`: code, as lines after the first line.
     /// - `append`: code, as lines before the last line, at the indentation of
     ///   the lines within.
-    /// - `remove`: removes the region's lines.
+    /// - `remove()`: removes the region's lines.
     /// - `nth`: which of the matching regions, from 1.
     ///
     /// Examples:
@@ -138,9 +142,9 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
     ///     "#if !BUILDFLAG(IS_ANDROID)",
     ///     "#endif",
     ///     # Make PRODUCT_VERSION available on Android too.
-    ///     text.line("#if !BUILDFLAG(IS_ANDROID)", remove = True),
+    ///     text.line("#if !BUILDFLAG(IS_ANDROID)", remove()),
     ///     # Its closing directive goes with it.
-    ///     text.line("#endif", remove = True),
+    ///     text.line("#endif", remove()),
     /// )
     /// ```
     ///
@@ -156,13 +160,14 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] nth: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("text.region", &children.items, &[Verb::Remove])?;
         let mut actions = body_actions(prepend, append);
         actions.extend(SharedKeywords { remove, ..Default::default() }.actions("text.region")?);
-        let node = declare(eval, Kind::Text(TextKind::Region), start, actions, &children.items)?;
+        let node = declare(eval, Kind::Text(TextKind::Region), start, actions, &children)?;
         let node = qualify(eval, node, Some(Qualifier::End(end.to_owned())));
         with_nth(eval, node, nth)
     }

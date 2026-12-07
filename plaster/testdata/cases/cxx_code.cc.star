@@ -35,7 +35,7 @@ cxx.namespace(
         # Brave's pairs replace upstream's first.
         cxx.initialiser("kMap", replace_element = {"{1, 2}": "{1, 5}"}, append_element = "{5, 6}"),
         # Nothing to log in Brave.
-        cxx.statement("LOG(INFO) <<", remove = True),
+        cxx.statement("LOG(INFO) <<", remove()),
     ),
 )
 cxx.type(

@@ -18,8 +18,8 @@ use starlark::values::Value;
 use crate::decl::{Action, Code, CxxKind, Elements, Expect, Kind, Qualifier};
 
 use super::keywords::{
-    around, codes, qualify, strings, with_actions, with_argument_position, with_nth,
-    with_signature, SharedKeywords,
+    around, codes, positional, qualify, strings, with_actions, with_argument_position, with_nth,
+    with_signature, Positional, SharedKeywords,
 };
 use super::keywords::{listed, OneOrMany};
 use super::scopes::{
@@ -28,7 +28,7 @@ use super::scopes::{
 };
 use super::values::{
     Access, AccessValue, CxxModifier, CxxModifierValue, Destination, DestinationValue,
-    FeatureDefault, FeatureDefaultValue,
+    FeatureDefault, FeatureDefaultValue, Verb,
 };
 use super::{declare, Node};
 use either::Either;
@@ -88,7 +88,7 @@ pub(super) fn declare_type<'v>(
     eval: &mut Evaluator<'v, '_, '_>,
     kind: Kind,
     name: &str,
-    children: UnpackTuple<Value<'v>>,
+    children: &[Value<'v>],
     edits: TypeEdits<'_, 'v>,
 ) -> Result<Node> {
     let what = kind.as_str();
@@ -142,7 +142,7 @@ pub(super) fn declare_type<'v>(
     if !bases.is_empty() {
         actions.push(Action::ChangeBase(bases));
     }
-    declare(eval, kind, name, actions, &children.items)
+    declare(eval, kind, name, actions, children)
 }
 
 #[starlark_module]
@@ -213,10 +213,10 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `insert_before`: statements inserted on lines before the loop.
     /// - `insert_after`: statements inserted on lines after the loop.
     /// - `nth`: which of several matching loops, counting from 1.
-    /// - `remove`: removes the loop's lines, with the comments directly above
+    /// - `remove()`: removes the loop's lines, with the comments directly above
     ///   them.
-    /// - `disable`: keeps the loop but leaves it out of the build, within `#if
-    ///   0`.
+    /// - `disable()`: keeps the loop but leaves it out of the build, within
+    ///   `#if 0`.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -244,16 +244,16 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("cxx.loop", &children.items, &[Verb::Remove, Verb::Disable])?;
         let mut actions =
             prepend.map(|code| vec![Action::Prepend(Code::new(code))]).unwrap_or_default();
         actions.extend(around(insert_before, insert_after));
         let header = header.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::Cxx(CxxKind::Loop), &header, actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Loop), &header, actions, &children)?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, disable, wrap, ..Default::default() }.actions("cxx.loop")?;
@@ -449,7 +449,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `containing`: text its condition contains.
     /// - `adjust`: added to the integer it compares, written `N + adjust` so
     ///   upstream's number stays visible.
-    /// - `remove`: removes the assertion's lines.
+    /// - `remove()`: removes the assertion's lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -468,10 +468,11 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] containing: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] adjust: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.static_assert", &children.items, &[Verb::Remove])?;
         let actions = match adjust {
             Some(0) => bail!("cxx.static_assert: `adjust` by 0 changes nothing"),
             Some(by) => vec![Action::Adjust(by.into())],
@@ -479,7 +480,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         };
         let containing = containing.split_whitespace().collect::<Vec<_>>().join(" ");
         let node =
-            declare(eval, Kind::Cxx(CxxKind::StaticAssert), &containing, actions, &children.items)?;
+            declare(eval, Kind::Cxx(CxxKind::StaticAssert), &containing, actions, &children)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.static_assert")?;
         with_actions(eval, node, shared)
@@ -492,7 +493,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// and code nest in it, matching within its body.
     ///
     /// - `name`: the namespace's name, or `""` for the anonymous one.
-    /// - `remove`: removes the namespace's lines, its closing comment included.
+    /// - `remove()`: removes the namespace's lines, its closing comment
+    ///   included.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -524,11 +526,12 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     fn namespace<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = declare(eval, Kind::Cxx(CxxKind::Namespace), name, Vec::new(), &children.items)?;
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.namespace", &children.items, &[Verb::Remove])?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Namespace), name, Vec::new(), &children)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.namespace")?;
         with_actions(eval, node, shared)
@@ -545,10 +548,10 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   indentation.
     /// - `insert_after`: statements inserted on lines after it.
     /// - `replace`: code replacing the statement.
-    /// - `remove`: removes the statement's lines.
+    /// - `remove()`: removes the statement's lines.
     /// - `nth`: which of several matching statements, counting from 1.
-    /// - `disable`: keeps the statement but leaves it out of the build, within
-    ///   `#if 0`.
+    /// - `disable()`: keeps the statement but leaves it out of the build,
+    ///   within `#if 0`.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -590,18 +593,18 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] replace: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("cxx.statement", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = statement_scope(
             eval,
             Kind::Cxx(CxxKind::Statement),
             "cxx.statement",
             text,
-            &children.items,
+            &children,
             insert_before,
             insert_after,
             replace,
@@ -626,9 +629,9 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `insert_before`: statements inserted on lines before the `if`.
     /// - `insert_after`: statements inserted on lines after the `if`.
     /// - `nth`: which of several matching conditions, counting from 1.
-    /// - `remove`: removes the `if`'s lines.
-    /// - `disable`: keeps the `if` but leaves it out of the build, within `#if
-    ///   0`.
+    /// - `remove()`: removes the `if`'s lines.
+    /// - `disable()`: keeps the `if` but leaves it out of the build, within
+    ///   `#if 0`.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -659,16 +662,16 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("cxx.condition", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = condition_scope(
             eval,
             Kind::Cxx(CxxKind::Condition),
             expr,
-            &children.items,
+            &children,
             add_or,
             add_and,
             prepend,
@@ -701,8 +704,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   statement.
     /// - `wrap`: a format, `"f({})"`, the call is put in place of the `{}` of.
     /// - `nth`: which of several matching calls, counting from 1.
-    /// - `disable`: keeps the call's statement but leaves it out of the build,
-    ///   within `#if 0`.
+    /// - `disable()`: keeps the call's statement but leaves it out of the
+    ///   build, within `#if 0`.
     ///
     /// Examples:
     ///
@@ -732,15 +735,16 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] wrap: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] argument_position: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, disable, .. } =
+            positional("cxx.call", &children.items, &[Verb::Disable])?;
         let node = call_scope(
             eval,
             Kind::Cxx(CxxKind::Call),
             callee,
-            &children.items,
+            &children,
             where_arg,
             add_argument,
             replace_callee,
@@ -812,8 +816,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `add_case`: cases added at its top, as code: one `snippet` or a list
     ///   of them.
     /// - `nth`: which of several matching switches, counting from 1.
-    /// - `remove`: removes the switch's lines.
-    /// - `disable`: keeps the switch but leaves it out of the build, within
+    /// - `remove()`: removes the switch's lines.
+    /// - `disable()`: keeps the switch but leaves it out of the build, within
     ///   `#if 0`.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
@@ -845,17 +849,17 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_case: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("cxx.switch", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = switch_scope(
             eval,
             Kind::Cxx(CxxKind::Switch),
             "cxx.switch",
             expr,
-            &children.items,
+            &children,
             add_case,
         )?;
         let node = with_nth(eval, node, nth)?;
@@ -873,7 +877,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `add_entries`: labels, one or a list, added to fall through to the
     ///   case.
     /// - `prepend`: statements inserted after its label.
-    /// - `remove`: removes the case's lines.
+    /// - `remove()`: removes the case's lines.
     ///
     /// Examples:
     ///
@@ -903,15 +907,16 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_entries: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.case", &children.items, &[Verb::Remove])?;
         case_scope(
             eval,
             Kind::Cxx(CxxKind::Case),
             "cxx.case",
             label,
-            &children.items,
+            &children,
             add_entries,
             prepend,
             remove,
@@ -1010,7 +1015,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `insert_before`: members inserted on lines before it.
     /// - `insert_after`: members inserted on lines after it.
     /// - `drop`: `cxx.CONST` drops `const` from it.
-    /// - `remove`: removes its lines.
+    /// - `remove()`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -1040,10 +1045,11 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.field", &children.items, &[Verb::Remove])?;
         let mut actions = Vec::new();
         if let Some(value) = set_value {
             actions.push(Action::SetValue(value.to_owned()));
@@ -1052,7 +1058,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if !cxx_modifiers("cxx.field", "drop", drop, &[CxxModifier::Const])?.is_empty() {
             actions.push(Action::DropConst);
         }
-        let node = declare(eval, Kind::Cxx(CxxKind::Field), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Field), name, actions, &children)?;
         let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.field")?;
         with_actions(eval, node, shared)
     }
@@ -1073,7 +1079,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   as `FRIEND_TEST_ALL_PREFIXES`.
     /// - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
     /// - `change_base`: a dict mapping base classes to their replacements.
-    /// - `remove`: removes its lines.
+    /// - `remove()`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -1108,15 +1114,16 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] friend_test: Option<Value<'v>>,
         #[starlark(require = named)] change_base: Option<DictRef<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.type", &children.items, &[Verb::Remove])?;
         let node = declare_type(
             eval,
             Kind::Cxx(CxxKind::Type),
             name,
-            children,
+            &children,
             TypeEdits {
                 rename,
                 friend,
@@ -1145,7 +1152,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   as `FRIEND_TEST_ALL_PREFIXES`.
     /// - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
     /// - `change_base`: a dict mapping base classes to their replacements.
-    /// - `remove`: removes its lines.
+    /// - `remove()`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -1169,15 +1176,16 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] friend_test: Option<Value<'v>>,
         #[starlark(require = named)] change_base: Option<DictRef<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.struct", &children.items, &[Verb::Remove])?;
         let node = declare_type(
             eval,
             Kind::Cxx(CxxKind::Struct),
             name,
-            children,
+            &children,
             TypeEdits {
                 rename,
                 friend,
@@ -1206,7 +1214,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   as `FRIEND_TEST_ALL_PREFIXES`.
     /// - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
     /// - `change_base`: a dict mapping base classes to their replacements.
-    /// - `remove`: removes its lines.
+    /// - `remove()`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -1232,15 +1240,16 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] friend_test: Option<Value<'v>>,
         #[starlark(require = named)] change_base: Option<DictRef<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.union", &children.items, &[Verb::Remove])?;
         let node = declare_type(
             eval,
             Kind::Cxx(CxxKind::Union),
             name,
-            children,
+            &children,
             TypeEdits {
                 rename,
                 friend,
@@ -1308,9 +1317,9 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   its place.
     /// - `move`: `cxx.AFTER_NAMESPACE` moves it, with the comments above it,
     ///   out of its namespace to just after it.
-    /// - `remove`: removes its lines, with the comments directly above them.
+    /// - `remove()`: removes its lines, with the comments directly above them.
     /// - `rename`: renames it, and every code token of its name in the file.
-    /// - `disable`: keeps it but leaves it out of the build, within `#if 0`.
+    /// - `disable()`: keeps it but leaves it out of the build, within `#if 0`.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     /// - `before_return`: statements inserted before each `return` of its body,
@@ -1370,13 +1379,13 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] wrapper: Option<&str>,
         #[starlark(require = named)] signature: Option<&str>,
         #[starlark(require = named)] r#move: Option<ValueTyped<'v, DestinationValue>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         #[starlark(require = named)] before_return: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("cxx.function", &children.items, &[Verb::Remove, Verb::Disable])?;
         if then.is_none() && (result_var.is_some() || return_type.is_some() || before.is_some()) {
             bail!("cxx.function: `before`, `result_var` and `return_type` need `then`");
         }
@@ -1406,7 +1415,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if destination("cxx.function", r#move, Destination::AfterNamespace)? {
             actions.push(Action::MoveOut);
         }
-        let node = declare(eval, Kind::Cxx(CxxKind::Function), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Function), name, actions, &children)?;
         let node = with_signature(eval, node, signature)?;
         let shared = SharedKeywords { remove, rename, disable, wrap, before_return }
             .actions("cxx.function")?;
@@ -1425,7 +1434,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   becomes.
     /// - `expect`: how many definitions `set_default` sets, one per `#if`
     ///   branch.
-    /// - `remove`: removes its definition's lines.
+    /// - `remove()`: removes its definition's lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -1441,14 +1450,16 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn feature<'v>(
         #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] set_default: Option<
             Either<ValueTyped<'v, FeatureDefaultValue>, &str>,
         >,
         #[starlark(require = named, default = 1)] expect: i32,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.feature", &children.items, &[Verb::Remove])?;
         if expect < 1 {
             bail!("cxx.feature: `expect` is the number of definitions, at least 1");
         }
@@ -1469,7 +1480,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             }
             None => Vec::new(),
         };
-        let node = declare(eval, Kind::Cxx(CxxKind::Feature), name, actions, &[])?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Feature), name, actions, &children)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.feature")?;
         with_actions(eval, node, shared)
@@ -1537,7 +1548,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   last.
     /// - `last`: the sentinel kept last, before which entries go; it is
     ///   re-pointed at the last one added if it carries a value.
-    /// - `remove`: removes its lines.
+    /// - `remove()`: removes its lines.
     ///
     /// Examples:
     ///
@@ -1571,12 +1582,14 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn r#enum<'v>(
         #[starlark(require = pos, default = "")] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_entries: Value<'v>,
         #[starlark(require = named)] last: Option<&str>,
         #[starlark(require = named)] containing: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.enum", &children.items, &[Verb::Remove])?;
         let entries = strings("cxx.enum", "add_entries", Some(add_entries))?;
         if entries.is_empty() {
             bail!("cxx.enum: `add_entries` lists no entry");
@@ -1585,7 +1598,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if name.is_empty() && containing.is_none() {
             bail!("cxx.enum: give the enum's name, or `containing` for an anonymous one");
         }
-        let node = declare(eval, Kind::Cxx(CxxKind::Enum), name, vec![action], &[])?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Enum), name, vec![action], &children)?;
         let node = qualify(eval, node, containing.map(|e| Qualifier::Entry(e.to_owned())));
         let shared = SharedKeywords { remove, ..Default::default() }.actions("cxx.enum")?;
         with_actions(eval, node, shared)
@@ -1602,10 +1615,10 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `add`: `cxx.VIRTUAL` makes it virtual.
     /// - `expect`: how many overloads `add = cxx.VIRTUAL` changes.
     /// - `drop`: `cxx.CONST` drops its `const`.
-    /// - `remove`: removes its lines.
+    /// - `remove()`: removes its lines.
     /// - `rename`: renames it, and every code token of its name in the file,
     ///   members' uses included.
-    /// - `disable`: keeps it but leaves it out of the build, within `#if 0`.
+    /// - `disable()`: keeps it but leaves it out of the build, within `#if 0`.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -1631,16 +1644,17 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] expect: Option<i32>,
         #[starlark(require = named)] signature: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("cxx.method", &children.items, &[Verb::Remove, Verb::Disable])?;
         let make_virtual =
             !cxx_modifiers("cxx.method", "add", add, &[CxxModifier::Virtual])?.is_empty();
         let drop_const =
@@ -1657,7 +1671,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if drop_const {
             actions.push(Action::DropConst);
         }
-        let node = declare(eval, Kind::Cxx(CxxKind::Method), name, actions, &[])?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Method), name, actions, &children)?;
         let node = with_signature(eval, node, signature)?;
         let shared = SharedKeywords { remove, rename, disable, wrap, ..Default::default() }
             .actions("cxx.method")?;
@@ -1671,7 +1685,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// `cxx.function("Foo::Foo")`.
     ///
     /// - `nth`: which of several constructors, counting from 1.
-    /// - `remove`: removes its lines.
+    /// - `remove()`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -1695,11 +1709,12 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     fn constructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = declare(eval, Kind::Cxx(CxxKind::Constructor), "", Vec::new(), &children.items)?;
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.constructor", &children.items, &[Verb::Remove])?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Constructor), "", Vec::new(), &children)?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.constructor")?;
@@ -1712,7 +1727,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// line, it is `cxx.function("Foo::~Foo")`.
     ///
     /// - `add`: `cxx.VIRTUAL` makes it virtual, for a subclass.
-    /// - `remove`: removes its lines.
+    /// - `remove()`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
     ///
@@ -1736,10 +1751,11 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     fn destructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add: Option<OneOrMany<'v, CxxModifierValue>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("cxx.destructor", &children.items, &[Verb::Remove])?;
         let make_virtual =
             !cxx_modifiers("cxx.destructor", "add", add, &[CxxModifier::Virtual])?.is_empty();
         let actions = if make_virtual {
@@ -1747,7 +1763,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         } else {
             vec![]
         };
-        let node = declare(eval, Kind::Cxx(CxxKind::Destructor), "", actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Destructor), "", actions, &children)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.destructor")?;
         with_actions(eval, node, shared)

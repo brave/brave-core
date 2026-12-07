@@ -681,8 +681,8 @@ scopes always come first and the scope's own actions last.
 | `before_return = code` | functions and methods (C++, Java, TypeScript, Python) | Insert before every `return` of the body, those of nested functions and lambdas aside; a `return` sharing its line, or held by an `if` or `else` without braces, is a conflict |
 | `insert_before(anchor, code)` / `insert_after(anchor, code)` | within any scope, as children | Lines before or after the line holding `anchor`, a literal or an `re.pattern`, unique within the scope, at its indentation |
 | `re.match(re.pattern(...), replace = ..., expect = 1)` | any scope | Scoped regex; the escape hatch (see "Matchers as Starlark configuration") |
-| `remove = True` | declarations and code scopes in every language, list elements (object and dict keys, JSON5 entries), and text lines and regions; not `gn.target`, whose `remove` removes attributes | Delete the scope's lines, with the comments directly above them and a comment ending its last line; an element goes with its comma |
-| `disable = True` | statements, calls, conditions, loops, switches, functions and methods | Keep the text but leave it out: `#if 0` in C++, line comments elsewhere |
+| `remove()` | declarations and code scopes in every language, list elements (object and dict keys, JSON5 entries), and text lines and regions; not `gn.target`, whose `remove` removes attributes | Delete the scope's lines, with the comments directly above them and a comment ending its last line; an element goes with its comma |
+| `disable()` | statements, calls, conditions, loops, switches, functions and methods | Keep the text but leave it out: `#if 0` in C++, line comments elsewhere |
 | `wrap = guard` | C++ declarations and code; GN targets, templates and conditions | Surround with a guard: `preprocessor_if(...)`, `gn_if(...)` |
 | `rename = name` | named declarations, C++ methods among them | Rename the declaration and every code token of its name in the file, members' names included, as a `chromium_src` `#define` does |
 | `replace_token(old, new)` | within any scope, as children | Every code token `old`, as the file's grammar reads tokens, strings and comments aside; whole words in a file with no grammar |
@@ -757,12 +757,12 @@ grammar; text scopes, with the text.
 | `replace = new`, `factory = function` | construction: another type, or a function in place of `std::make_unique<T>` | 48 `make_unique<X>`/`unique_ptr<X>`/`new X` regexes |
 | `replace_callee`, `add_argument` | call | regex (`tab_icon.cc` notes the gap) |
 | `insert_before`, `insert_after` | statement, condition, loop, call (its statement); field (as members) | ~170 regexes |
-| `replace`, `remove = True` | statement | ~100 regexes |
+| `replace`, `remove()` | statement | ~100 regexes |
 | `add_or`, `add_and`, `prepend` | condition; `prepend` also on `else_of` and loop | 36 regexes |
 | `append_element`, `remove_element`, `replace_element` | initialiser | 9 regexes |
 | `wrap = "fmt({})"` | call: in place of its `{}` | 3 regexes (`GetCustomGraphicSize().value_or(\1)`) |
 | `add_case = snippet(...)`: cases as code, or a list of them | switch: at its top, where no case falls into them; checked to be cases only, with labels the switch lacks, not ending in labels alone | 41 regexes |
-| `add_entries`, `prepend`, `remove = True` | case | |
+| `add_entries`, `prepend`, `remove()` | case | |
 | `set_default = cxx.ENABLED_BY_DEFAULT \| cxx.DISABLED_BY_DEFAULT`, or per-platform code | feature | `set_feature_flag_default_state` (158) plus 14 regexes |
 | `adjust = n` | static_assert: its integer, written `N + n` so upstream's stays visible | 13 regexes |
 | `set_value = expr` | field: its default member initialiser | 21 regexes |
@@ -850,7 +850,7 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `java.enum(name)` | a Java enum | – |
 | `java.anonymous(type)` | an anonymous class instantiating `type`, within a method, constructor or field | `args =` |
 | `java.construction(type)` | the sites constructing `type`: `new Type(...)` and `Type::new` | `expect =` |
-| `java.annotation(name)` | an annotation on the enclosing declaration, with `remove = True` (its line, if it has one to itself) or `replace = text` | – |
+| `java.annotation(name)` | an annotation on the enclosing declaration, with `remove()` (its line, if it has one to itself) or `replace = text` | – |
 | `java.condition(expr)` | an `if`, by its condition, whitespace aside | – |
 | `java.switch(expr)`, `java.case(label)` | a `switch` by what it switches on; a case by one of its labels, or `"default"` | – |
 | `java.call(callee)` | a call, by its callee as written (`"setVisibility"` on any object, `"linkGroup.add"`) | `where_arg` |
@@ -872,7 +872,7 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | `set_value = expr` | field | 2 |
 | `rename_to_impl = name`, `wrapper = code`, `impl_visibility` | method: renamed, with a method of its signature and `wrapper` as body in its place | 3 (each re-emits the signature twice) |
 | `insert_before`, `insert_after` | statement, condition, call (its statement); method, field (as members) | ~25 |
-| `replace`, `remove = True` | statement | ~10 |
+| `replace`, `remove()` | statement | ~10 |
 | `add_or`, `add_and` | condition, parenthesising where precedence needs it; and `prepend` into its branch | ~5 |
 | `add_argument`, `replace_callee` | call | – |
 | `add_case = snippet(...)`, `add_entries`, `prepend` | switch: cases as code at its top, in its own style (`case X:` or `case X ->`); case | – |
@@ -922,9 +922,9 @@ Two DOTALL regexes, one of which captures the old count to renumber
 | `append_element`, `remove_element`, `replace_element` | variable: its array or object | 2 regexes |
 | `add = {name: spec}` | properties: after the last | regex |
 | `set = value`, `insert_after = [...]` | object key: its value; entries after it | 1 regex |
-| `remove = True` on `ts.call("customElements.define", where_arg = "Class")`: the statement's line, keeping the blank line above | call | `drop_custom_element_registration` (9) |
+| `remove()` on `ts.call("customElements.define", where_arg = "Class")`: the statement's line, keeping the blank line above | call | `drop_custom_element_registration` (9) |
 | `add_argument`, `replace_callee`, `insert_before`, `insert_after` | call | |
-| `insert_before`, `insert_after`, `replace`, `remove = True` | statement | 1 regex |
+| `insert_before`, `insert_after`, `replace`, `remove()` | statement | 1 regex |
 | `prepend`, `append` | method, function: early returns among them, written as code | 2 regexes |
 | `insert_before`, `insert_after`: members around it, above its doc comment | method | 1 regex |
 
@@ -972,11 +972,11 @@ the same vocabulary.
 | `prepend_element`, `append_element`, `remove_element`, `replace_element` | assignment, dict key: its list, tuple, set or dict; `prepend_element` ahead of the comments opening it | 4 regexes (`dex.py`, `errorprone.py`, `proguard.py`, `resource_ids.spec`) |
 | `set = value` | assignment, dict key | 3 regexes (`DEPS`, `css_to_wrapper.py`) |
 | `insert_after = [...]`: entries after it, their later lines at its indent | dict key | 2 regexes (`resource_ids.spec`) |
-| `add_argument`, `replace_callee`, `remove = True` | call | regex (`create_installer_archive.py`) |
+| `add_argument`, `replace_callee`, `remove()` | call | regex (`create_installer_archive.py`) |
 | `insert_before`, `insert_after` | statement, assignment, call, condition (statements); function, method, class (definitions, set apart as PEP 8 sets them) | `add_before_line`, `add_after_line` |
 | `prepend`, `append` | function, method (after its docstring), class, condition, main guard | regex |
 | `add_or`, `add_and`, parenthesising a looser side | condition | – |
-| `replace`, `remove = True` | statement | – |
+| `replace`, `remove()` | statement | – |
 | `add = [...]`: after the last top-level import | imports | – |
 | `py.inline_chromium_src_override(file = None)` | file: before the last top-level `__main__` guard, or at the end | `inline_chromium_src_override` (40) |
 | `add_decorator` | function, method, class: nearest its `def` | – |
@@ -1054,7 +1054,7 @@ generic action:
 | `add_include`, `add_after_includes` | `cxx.includes(add = ..., after = ...)` |
 | `set_blink_runtime_enabled_feature_state` | `json5.entry(..., set_runtime_feature_state = ...)` |
 | `add_literal_to_list`, `insert_into_list`, `set_attribute`, `remove_attribute`, `append_to_target`, `add_import` (gn), `add_literal_to_variable`, `subtract_literal_from_variable` | `gn.target`/`gn.variable` with `add`, `insert`, `set`, `unset`, `append`, `subtract` |
-| `add_import` (ts), `drop_custom_element_registration` | `ts.imports`, `ts.call(..., remove = True)` |
+| `add_import` (ts), `drop_custom_element_registration` | `ts.imports`, `ts.call(..., remove())` |
 | `inline_chromium_src_override` | `py.inline_chromium_src_override` |
 
 The four `disambiguation` fields (`type`, `template`, `conditional`,
@@ -1071,7 +1071,7 @@ a new rewriter:
 | `preempt_function_impl` cannot tell overloads apart (`allowlist.cc`, `tab_group_views.cc`; brave.dev/b/57607) | `cxx.function(name, signature = ...)` |
 | `add_enum_entries` does not support anonymous enums (`chrome_descriptors_android.h`; brave-browser#57790) | `cxx.enum(containing = ...)` |
 | No rewriter drops `const` from a member (`translate_bubble_view.h`) | `drop = cxx.CONST` |
-| No rewriter drops a statement (`browser_tab_strip_controller.cc`) | `cxx.statement(..., remove = True)` or `disable = True` |
+| No rewriter drops a statement (`browser_tab_strip_controller.cc`) | `cxx.statement(..., remove())` or `disable()` |
 | No rewriter wraps a call result or argument (`dragging_tabs_session.cc`, `profile_menu_view.cc`) | `cxx.call(..., wrap_expression = ...)` |
 | No rewriter replaces a callee (`tab_icon.cc`) | `cxx.call(..., replace_callee = ...)` |
 | No single-call-site expression change (`permission_dashboard_controller.cc`) | `cxx.call(..., nth = ...)` with `replace` |
@@ -1175,7 +1175,7 @@ sg.match(rule, language = "html", within = "m_template",
 | Edits run at build time, in every WebUI `preprocess_if_expr` action, through a patched `preprocess_if_expr.py`/`.gni` and a Node process per mangled file | Edits are ordinary patches applied at sync; the build has no mangling step, and changing the engine does not invalidate every preprocess action |
 | jsdom re-serialises each mangled template: attribute names are lowercased (`propertyCases` cache to recover `.camelCase`), unquoted `${}` attributes are force-quoted by regex, nested templates inside attribute values are dropped, `setAttribute` rejects `?`/`@` names so bindings are spliced through `outerHTML` | Span edits: upstream text outside an edit is never re-serialised, so every round-trip limitation in `docs/webui_overriding.md` disappears. `settings_ui.ts`'s runtime workaround for an un-round-trippable template can become a plaster |
 | A missing template throws; a missing element is caught only by hand-written `throw new Error` (103 of them in 43 files); `mangleAll`, `?.` and `if (el)` skip silently (codehealth `lit-mangler-guards.md`) | Every scope must match exactly once and every edit must change something, by default; the opt-outs are named |
-| Runs after `<if expr>` stripping, so per-platform elements may be absent (`a11y_page_index`'s deliberate `?.`), and 8 manglers are skipped by the snapshot test | Runs on pristine upstream, where `<if expr>` blocks are scopes: `html.if_expr("is_linux", html.element("#captions", remove = True))` |
+| Runs after `<if expr>` stripping, so per-platform elements may be absent (`a11y_page_index`'s deliberate `?.`), and 8 manglers are skipped by the snapshot test | Runs on pristine upstream, where `<if expr>` blocks are scopes: `html.if_expr("is_linux", html.element("#captions", remove()))` |
 | The snapshot test needs a built output directory and its own "Update Lit mangler snapshot." commits | The committed patch is the snapshot |
 | Imports a mangled template needs come from a separate plaster file | One `.star` file holds the template edits and the imports, with the import checked as used |
 | A template is selected by a text predicate (`t.text.includes('id="..."')`) | A template is a scope: `ts.template(method = "render")`, or the template containing a given element |
@@ -1191,7 +1191,7 @@ it applies, XML:
 | `querySelector(sel)`, `getElementById(id)` | 94 | `html.element(selector)`: a CSS selector subset (tag, `#id`, `.class`, `[attr]`, `[attr="v"]`, descendant and child combinators), compiled to ast-grep rules (`inside`, `has`) |
 | `closest(sel)` | 6 | nesting: the outer scope is the ancestor |
 | `insertAdjacentHTML('beforebegin' \| 'afterbegin' \| 'beforeend' \| 'afterend', html)` | 36 | `insert_before`, `prepend`, `append`, `insert_after` |
-| `.remove()` | 34 | `remove = True` |
+| `.remove()` | 34 | `remove()` |
 | `setAttribute`, `removeAttribute` | 35 | `set_attribute = {"?hidden": "${...}"}`, `remove_attribute = [...]`; binding names are plain text |
 | `classList.add/remove` | 6 | `add_class`, `remove_class` |
 | `textContent = ''`, `innerHTML` | 24 | `set_content = ...`, `clear = True` |

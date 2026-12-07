@@ -10,10 +10,12 @@ one.
 
 ### Helpers
 
+- [`disable`](#disable): Keeps the scope it is passed to out of the build, its lines kept.
 - [`gn_if`](#gn_if): A guard for `wrap`, surrounding GN code with an `if` block.
 - [`insert_after`](#insert_after): Code on lines after the line holding an anchor.
 - [`insert_before`](#insert_before): Code on lines before the line holding an anchor.
 - [`preprocessor_if`](#preprocessor_if): A guard for `wrap`, surrounding C++ code with `#if` and `#endif`.
+- [`remove`](#remove): Removes the scope it is passed to.
 - [`replace_token`](#replace_token): Replaces each code token `old` within the enclosing scope with `new`.
 - [`snippet`](#snippet): Code written as a block, for any argument taking code.
 
@@ -137,6 +139,37 @@ Constants:
 - [`ts.statement`](#tsstatement): A statement within the enclosing scope, by its text or its start.
 - [`ts.type`](#tstype): A class, at the top level of the file, exported or not.
 - [`ts.variable`](#tsvariable): A `const`, `let` or `var` declaration within the enclosing scope.
+
+## disable
+
+```python
+disable()
+```
+
+Keeps the scope it is passed to out of the build, its lines kept.
+
+Passed among a scope's nested scopes, it comments its lines out, or for
+C++, surrounds them with `#if 0` and `#endif`.
+
+### Examples
+
+```python
+cxx.function(
+    "ShowProfile",
+    # Brave shows its own welcome page.
+    cxx.statement("ShowWelcome(profile);", disable()),
+)
+```
+
+```diff
+ void ShowProfile(Profile* profile) {
++#if 0
+   ShowWelcome(profile);
++#endif
+   Show(profile);
+ }
+```
+
 
 ## gn_if
 
@@ -269,6 +302,38 @@ cxx.function(
 ```
 
 
+## remove
+
+```python
+remove()
+```
+
+Removes the scope it is passed to.
+
+Passed among a scope's nested scopes, it removes the scope: for most,
+its lines with the comment lines directly above them; for a call or a
+statement, the statement. Each scope that takes it says what it
+removes. A scope removed takes nothing else.
+
+### Examples
+
+```python
+cxx.type(
+    "Browser",
+    # Brave's tab strip replaces upstream's.
+    cxx.method("CreateTabStrip", remove()),
+)
+```
+
+```diff
+ class Browser {
+  public:
+-  void CreateTabStrip();
+   void Show();
+ };
+```
+
+
 ## replace_token
 
 ```python
@@ -360,7 +425,6 @@ cxx.call(
     insert_after = None,
     wrap = None,
     nth = None,
-    disable = False,
     argument_position = None,
 )
 ```
@@ -385,8 +449,8 @@ apart. Statement edits apply to the statement holding the call.
   statement.
 - `wrap`: a format, `"f({})"`, the call is put in place of the `{}` of.
 - `nth`: which of several matching calls, counting from 1.
-- `disable`: keeps the call's statement but leaves it out of the build,
-  within `#if 0`.
+- `disable()`: keeps the call's statement but leaves it out of the
+  build, within `#if 0`.
 
 ### Examples
 
@@ -413,7 +477,7 @@ cxx.function(
 ## cxx.case
 
 ```python
-cxx.case(label, *children, add_entries = None, prepend = None, remove = False)
+cxx.case(label, *children, add_entries = None, prepend = None)
 ```
 
 A case of the enclosing switch, by its label.
@@ -425,7 +489,7 @@ Matches the case of the enclosing `cxx.switch` labelled `label`, or
 - `add_entries`: labels, one or a list, added to fall through to the
   case.
 - `prepend`: statements inserted after its label.
-- `remove`: removes the case's lines.
+- `remove()`: removes the case's lines.
 
 ### Examples
 
@@ -498,8 +562,6 @@ cxx.condition(
     insert_before = None,
     insert_after = None,
     nth = None,
-    remove = False,
-    disable = False,
     wrap = None,
 )
 ```
@@ -517,9 +579,9 @@ aside. Code scopes nest in it, matching within the `if`.
 - `insert_before`: statements inserted on lines before the `if`.
 - `insert_after`: statements inserted on lines after the `if`.
 - `nth`: which of several matching conditions, counting from 1.
-- `remove`: removes the `if`'s lines.
-- `disable`: keeps the `if` but leaves it out of the build, within `#if
-  0`.
+- `remove()`: removes the `if`'s lines.
+- `disable()`: keeps the `if` but leaves it out of the build, within
+  `#if 0`.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -581,7 +643,7 @@ cxx.function(
 ## cxx.constructor
 
 ```python
-cxx.constructor(*children, nth = None, remove = False, wrap = None)
+cxx.constructor(*children, nth = None, wrap = None)
 ```
 
 A constructor declared in the enclosing type.
@@ -591,7 +653,7 @@ one of several. Out of line, a constructor is
 `cxx.function("Foo::Foo")`.
 
 - `nth`: which of several constructors, counting from 1.
-- `remove`: removes its lines.
+- `remove()`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -619,7 +681,7 @@ cxx.type(
 ## cxx.destructor
 
 ```python
-cxx.destructor(*children, add = None, remove = False, wrap = None)
+cxx.destructor(*children, add = None, wrap = None)
 ```
 
 The destructor declared in the enclosing type.
@@ -628,7 +690,7 @@ Matches the destructor declared in the enclosing `cxx.type`. Out of
 line, it is `cxx.function("Foo::~Foo")`.
 
 - `add`: `cxx.VIRTUAL` makes it virtual, for a subclass.
-- `remove`: removes its lines.
+- `remove()`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -692,13 +754,7 @@ cxx.function(
 ## cxx.enum
 
 ```python
-cxx.enum(
-    name = "",
-    add_entries,
-    last = None,
-    containing = None,
-    remove = False,
-)
+cxx.enum(name = "", *children, add_entries, last = None, containing = None)
 ```
 
 An enum, by name or by one of its entries.
@@ -712,7 +768,7 @@ its entries, at the top level of the file.
   last.
 - `last`: the sentinel kept last, before which entries go; it is
   re-pointed at the last one added if it carries a value.
-- `remove`: removes its lines.
+- `remove()`: removes its lines.
 
 ### Examples
 
@@ -751,7 +807,7 @@ cxx.enum(containing = "kSkipDraw", add_entries = ["kSkipBraveShields = 1 << 2"])
 ## cxx.feature
 
 ```python
-cxx.feature(name, set_default = None, expect = 1, remove = False, wrap = None)
+cxx.feature(name, *children, set_default = None, expect = 1, wrap = None)
 ```
 
 The `BASE_FEATURE` defining a feature.
@@ -766,7 +822,7 @@ top level, in a namespace or in a preprocessor branch.
   becomes.
 - `expect`: how many definitions `set_default` sets, one per `#if`
   branch.
-- `remove`: removes its definition's lines.
+- `remove()`: removes its definition's lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -793,7 +849,6 @@ cxx.field(
     insert_before = None,
     insert_after = None,
     drop = None,
-    remove = False,
     wrap = None,
 )
 ```
@@ -807,7 +862,7 @@ Matches a data member of the enclosing `cxx.type`.
 - `insert_before`: members inserted on lines before it.
 - `insert_after`: members inserted on lines after it.
 - `drop`: `cxx.CONST` drops `const` from it.
-- `remove`: removes its lines.
+- `remove()`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -849,9 +904,7 @@ cxx.function(
     wrapper = None,
     signature = None,
     move = None,
-    remove = False,
     rename = None,
-    disable = False,
     wrap = None,
     before_return = None,
 )
@@ -882,9 +935,9 @@ return in it skips `then`.
   its place.
 - `move`: `cxx.AFTER_NAMESPACE` moves it, with the comments above it,
   out of its namespace to just after it.
-- `remove`: removes its lines, with the comments directly above them.
+- `remove()`: removes its lines, with the comments directly above them.
 - `rename`: renames it, and every code token of its name in the file.
-- `disable`: keeps it but leaves it out of the build, within `#if 0`.
+- `disable()`: keeps it but leaves it out of the build, within `#if 0`.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 - `before_return`: statements inserted before each `return` of its body,
@@ -1025,8 +1078,6 @@ cxx.loop(
     insert_before = None,
     insert_after = None,
     nth = None,
-    remove = False,
-    disable = False,
     wrap = None,
 )
 ```
@@ -1043,10 +1094,10 @@ matching within its body.
 - `insert_before`: statements inserted on lines before the loop.
 - `insert_after`: statements inserted on lines after the loop.
 - `nth`: which of several matching loops, counting from 1.
-- `remove`: removes the loop's lines, with the comments directly above
+- `remove()`: removes the loop's lines, with the comments directly above
   them.
-- `disable`: keeps the loop but leaves it out of the build, within `#if
-  0`.
+- `disable()`: keeps the loop but leaves it out of the build, within
+  `#if 0`.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -1158,14 +1209,13 @@ cxx.metadata("HorizontalTabStripRegionViewNew", move = cxx.END_OF_FILE)
 ```python
 cxx.method(
     name,
+    *children,
     add = None,
     drop = None,
     expect = None,
     signature = None,
-    remove = False,
     wrap = None,
     rename = None,
-    disable = False,
 )
 ```
 
@@ -1180,10 +1230,10 @@ Matches the declaration of `name` in the enclosing `cxx.type`;
 - `add`: `cxx.VIRTUAL` makes it virtual.
 - `expect`: how many overloads `add = cxx.VIRTUAL` changes.
 - `drop`: `cxx.CONST` drops its `const`.
-- `remove`: removes its lines.
+- `remove()`: removes its lines.
 - `rename`: renames it, and every code token of its name in the file,
   members' uses included.
-- `disable`: keeps it but leaves it out of the build, within `#if 0`.
+- `disable()`: keeps it but leaves it out of the build, within `#if 0`.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -1246,7 +1296,7 @@ cxx.name("TabStripModel", rename = "TabStripModel_ChromiumImpl")
 ## cxx.namespace
 
 ```python
-cxx.namespace(name, *children, remove = False, wrap = None)
+cxx.namespace(name, *children, wrap = None)
 ```
 
 A namespace, by name.
@@ -1256,7 +1306,8 @@ anonymous namespace. Types, functions, features, preprocessor branches
 and code nest in it, matching within its body.
 
 - `name`: the namespace's name, or `""` for the anonymous one.
-- `remove`: removes the namespace's lines, its closing comment included.
+- `remove()`: removes the namespace's lines, its closing comment
+  included.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -1390,9 +1441,7 @@ cxx.statement(
     insert_before = None,
     insert_after = None,
     replace = None,
-    remove = False,
     nth = None,
-    disable = False,
     wrap = None,
 )
 ```
@@ -1408,10 +1457,10 @@ scopes nest in it.
   indentation.
 - `insert_after`: statements inserted on lines after it.
 - `replace`: code replacing the statement.
-- `remove`: removes the statement's lines.
+- `remove()`: removes the statement's lines.
 - `nth`: which of several matching statements, counting from 1.
-- `disable`: keeps the statement but leaves it out of the build, within
-  `#if 0`.
+- `disable()`: keeps the statement but leaves it out of the build,
+  within `#if 0`.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -1456,13 +1505,7 @@ cxx.function(
 ## cxx.static_assert
 
 ```python
-cxx.static_assert(
-    containing,
-    *children,
-    adjust = None,
-    remove = False,
-    wrap = None,
-)
+cxx.static_assert(containing, *children, adjust = None, wrap = None)
 ```
 
 A `static_assert`, by what its condition contains.
@@ -1473,7 +1516,7 @@ contains `containing`, whitespace aside.
 - `containing`: text its condition contains.
 - `adjust`: added to the integer it compares, written `N + adjust` so
   upstream's number stays visible.
-- `remove`: removes the assertion's lines.
+- `remove()`: removes the assertion's lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -1502,7 +1545,6 @@ cxx.struct(
     drop = None,
     friend_test = None,
     change_base = None,
-    remove = False,
     wrap = None,
 )
 ```
@@ -1523,7 +1565,7 @@ destructors, nested types and code nest in it.
   as `FRIEND_TEST_ALL_PREFIXES`.
 - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
 - `change_base`: a dict mapping base classes to their replacements.
-- `remove`: removes its lines.
+- `remove()`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -1545,15 +1587,7 @@ cxx.struct("CreateParams", drop = cxx.FINAL)
 ## cxx.switch
 
 ```python
-cxx.switch(
-    expr,
-    *children,
-    add_case = None,
-    nth = None,
-    remove = False,
-    disable = False,
-    wrap = None,
-)
+cxx.switch(expr, *children, add_case = None, nth = None, wrap = None)
 ```
 
 A `switch`, by what it switches on.
@@ -1570,8 +1604,8 @@ without statements.
 - `add_case`: cases added at its top, as code: one `snippet` or a list
   of them.
 - `nth`: which of several matching switches, counting from 1.
-- `remove`: removes the switch's lines.
-- `disable`: keeps the switch but leaves it out of the build, within
+- `remove()`: removes the switch's lines.
+- `disable()`: keeps the switch but leaves it out of the build, within
   `#if 0`.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
@@ -1611,7 +1645,6 @@ cxx.type(
     drop = None,
     friend_test = None,
     change_base = None,
-    remove = False,
     wrap = None,
 )
 ```
@@ -1632,7 +1665,7 @@ constructors, destructors, nested types and code nest in it.
   as `FRIEND_TEST_ALL_PREFIXES`.
 - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
 - `change_base`: a dict mapping base classes to their replacements.
-- `remove`: removes its lines.
+- `remove()`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -1676,7 +1709,6 @@ cxx.union(
     drop = None,
     friend_test = None,
     change_base = None,
-    remove = False,
     wrap = None,
 )
 ```
@@ -1697,7 +1729,7 @@ destructors, nested types and code nest in it.
   as `FRIEND_TEST_ALL_PREFIXES`.
 - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
 - `change_base`: a dict mapping base classes to their replacements.
-- `remove`: removes its lines.
+- `remove()`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
 
@@ -1729,7 +1761,6 @@ gn.condition(
     add_and = None,
     add_or = None,
     expect = None,
-    remove = False,
     wrap = None,
 )
 ```
@@ -1749,7 +1780,7 @@ condition, it is any `if` within it. Regexes nest in it for its block.
   either side as precedence needs.
 - `add_or`: extends the condition with `|| clause`.
 - `expect`: how many blocks `set_condition` sets, a count or `"1+"`.
-- `remove`: removes the block, its `if` line with it.
+- `remove()`: removes the block, its `if` line with it.
 - `wrap`: a guard, `gn_if(...)`, surrounding the block.
 
 ### Examples
@@ -1926,7 +1957,7 @@ gn.target("permissions_common", type = "source_set", retype = "component")
 ## gn.template
 
 ```python
-gn.template(name, *children, remove = False, wrap = None)
+gn.template(name, *children, wrap = None)
 ```
 
 A `template()`, by name, for the targets it declares.
@@ -1936,7 +1967,7 @@ targets it declares, usually named `target_name`, and `gn.condition`
 scopes and regexes for its body.
 
 - `name`: the template's name, as `template()` declares it.
-- `remove`: removes the template, with the comments directly above it.
+- `remove()`: removes the template, with the comments directly above it.
 - `wrap`: a guard, `gn_if(...)`, surrounding the template.
 
 ### Examples
@@ -1966,7 +1997,7 @@ gn.template(
 
 ```python
 # Brave has no Chrome Labs bundles.
-gn.template("chrome_labs_bundle", remove = True)
+gn.template("chrome_labs_bundle", remove())
 ```
 
 ```diff
@@ -2034,7 +2065,7 @@ gn.variable("locales", add = "brave_locales", imported = True)
 ## java.annotation
 
 ```python
-java.annotation(name, *children, remove = False, replace = None)
+java.annotation(name, *children, replace = None)
 ```
 
 An annotation on the enclosing declaration, by its name.
@@ -2046,7 +2077,7 @@ arguments.
 
 - `name`: the annotation's name, such as `"VisibleForTesting"`, `@`
   optional.
-- `remove`: removes the annotation, with its line if it has one to
+- `remove()`: removes the annotation, with its line if it has one to
   itself.
 - `replace`: the annotation, arguments and all, that replaces it; not
   with `remove`.
@@ -2059,7 +2090,7 @@ java.type(
     java.method(
         "updateButtonVisibility",
         # BraveToolbarManager calls it outside tests.
-        java.annotation("VisibleForTesting", remove = True),
+        java.annotation("VisibleForTesting", remove()),
     ),
     java.field(
         "mVariant",
@@ -2140,7 +2171,6 @@ java.call(
     insert_before = None,
     insert_after = None,
     nth = None,
-    disable = False,
     argument_position = None,
 )
 ```
@@ -2164,7 +2194,7 @@ innermost statement holding it.
 - `insert_after`: statements inserted after the statement holding the
   call.
 - `nth`: which of the calls matching within the enclosing scope, from 1.
-- `disable`: comments the statement holding the call out.
+- `disable()`: comments the statement holding the call out.
 - `argument_position`: where `add_argument` goes among the arguments,
   from 0.
 
@@ -2199,7 +2229,7 @@ java.type(
 ## java.case
 
 ```python
-java.case(label, *children, add_entries = None, prepend = None, remove = False)
+java.case(label, *children, add_entries = None, prepend = None)
 ```
 
 A case of the enclosing switch, by one of its labels.
@@ -2214,7 +2244,7 @@ body: on lines of their own in a `case X:` switch, in its list in a
 - `add_entries`: a label, or a list of them, sharing the case's body.
 - `prepend`: statements inserted after its labels; a `case X ->` case
   has none to precede.
-- `remove`: removes the case group; nothing else goes with it.
+- `remove()`: removes the case group; nothing else goes with it.
 
 ### Examples
 
@@ -2255,8 +2285,6 @@ java.condition(
     insert_before = None,
     insert_after = None,
     nth = None,
-    remove = False,
-    disable = False,
 )
 ```
 
@@ -2277,8 +2305,8 @@ nest in its branch.
   indentation.
 - `nth`: which of the conditions matching within the enclosing scope,
   from 1.
-- `remove`: removes the `if`, with the comments directly above it.
-- `disable`: comments the `if` out, keeping its text.
+- `remove()`: removes the `if`, with the comments directly above it.
+- `disable()`: comments the `if` out, keeping its text.
 
 ### Examples
 
@@ -2379,9 +2407,7 @@ java.constructor(
     append = None,
     add_annotation = None,
     remove_annotation = None,
-    remove = False,
     before_return = None,
-    disable = False,
 )
 ```
 
@@ -2406,10 +2432,10 @@ nest in it.
   `@` optional.
 - `remove_annotation`: the name of an annotation, or a list of them, to
   remove from it.
-- `remove`: removes the constructor, with the comments directly above
+- `remove()`: removes the constructor, with the comments directly above
   it.
 - `before_return`: statements inserted before each `return` of its body.
-- `disable`: comments the constructor out, keeping its text.
+- `disable()`: comments the constructor out, keeping its text.
 
 ### Examples
 
@@ -2449,7 +2475,6 @@ java.enum(
     drop = None,
     add_annotation = None,
     remove_annotation = None,
-    remove = False,
     rename = None,
 )
 ```
@@ -2472,7 +2497,7 @@ enum's style. Members nest in it, as in a `java.type`.
   `@` optional.
 - `remove_annotation`: the name of an annotation, or a list of them, to
   remove from it.
-- `remove`: removes the enum, with the comments directly above it.
+- `remove()`: removes the enum, with the comments directly above it.
 - `rename`: renames the enum and every code token of its name in the
   file.
 
@@ -2513,7 +2538,6 @@ java.field(
     remove_annotation = None,
     insert_before = None,
     insert_after = None,
-    remove = False,
     rename = None,
 )
 ```
@@ -2538,7 +2562,7 @@ Binds a field declared directly in the enclosing `java.type`,
   remove from it.
 - `insert_before`: members inserted before it, at its indentation.
 - `insert_after`: members inserted after it, at its indentation.
-- `remove`: removes the field, with the comments directly above it.
+- `remove()`: removes the field, with the comments directly above it.
 - `rename`: renames the field and every code token of its name in the
   file.
 
@@ -2678,7 +2702,6 @@ java.intdef(
     visibility = None,
     add = None,
     drop = None,
-    remove = False,
     rename = None,
 )
 ```
@@ -2698,7 +2721,7 @@ value onwards, and it is re-pointed past them. Members nest in it.
 - `add`: a modifier, or a list of them, to add, placed where Java orders
   them.
 - `drop`: a modifier, or a list of them, to drop.
-- `remove`: removes the annotation type, with the comments directly
+- `remove()`: removes the annotation type, with the comments directly
   above it.
 - `rename`: renames it and every code token of its name in the file.
 
@@ -2753,10 +2776,8 @@ java.method(
     impl_visibility = None,
     insert_before = None,
     insert_after = None,
-    remove = False,
     rename = None,
     before_return = None,
-    disable = False,
 )
 ```
 
@@ -2789,12 +2810,12 @@ scopes nest in it: statements, calls, conditions, switches and the rest.
   needs `rename_to_impl`.
 - `insert_before`: members inserted before it, at its indentation.
 - `insert_after`: members inserted after it, at its indentation.
-- `remove`: removes the method, with the comments directly above it.
+- `remove()`: removes the method, with the comments directly above it.
 - `rename`: renames the method and every code token of its name in the
   file.
 - `before_return`: statements inserted before each `return` of its body,
   those of nested lambdas and classes aside.
-- `disable`: comments the method out, keeping its text.
+- `disable()`: comments the method out, keeping its text.
 
 ### Examples
 
@@ -2870,9 +2891,7 @@ java.statement(
     insert_before = None,
     insert_after = None,
     replace = None,
-    remove = False,
     nth = None,
-    disable = False,
 )
 ```
 
@@ -2886,10 +2905,10 @@ it, such as a `java.call` it holds.
 - `insert_before`: statements inserted before it, at its indentation.
 - `insert_after`: statements inserted after it, at its indentation.
 - `replace`: code replacing the statement.
-- `remove`: removes the statement's lines; not with `replace`.
+- `remove()`: removes the statement's lines; not with `replace`.
 - `nth`: which of the statements matching within the enclosing scope,
   from 1.
-- `disable`: comments the statement out, keeping its text.
+- `disable()`: comments the statement out, keeping its text.
 
 ### Examples
 
@@ -2921,7 +2940,7 @@ java.type(
 ## java.static_block
 
 ```python
-java.static_block(*children, prepend = None, append = None, remove = False)
+java.static_block(*children, prepend = None, append = None)
 ```
 
 The enclosing type's `static { ... }` block.
@@ -2931,7 +2950,7 @@ Binds the static initialiser of the enclosing `java.type` or
 
 - `prepend`: statements inserted at the start of the block.
 - `append`: statements inserted at the end of the block.
-- `remove`: removes the block, with the comments directly above it.
+- `remove()`: removes the block, with the comments directly above it.
 
 ### Examples
 
@@ -2956,14 +2975,7 @@ java.type(
 ## java.switch
 
 ```python
-java.switch(
-    expr,
-    *children,
-    add_case = None,
-    nth = None,
-    remove = False,
-    disable = False,
-)
+java.switch(expr, *children, add_case = None, nth = None)
 ```
 
 A `switch` within the enclosing scope, by what it switches on.
@@ -2979,8 +2991,8 @@ checked to be cases alone, written in the switch's style (`case X:` or
 - `add_case`: the cases added, as code: a `snippet`, or a list of them.
 - `nth`: which of the switches matching within the enclosing scope, from
   1.
-- `remove`: removes the switch, with the comments directly above it.
-- `disable`: comments the switch out, keeping its text.
+- `remove()`: removes the switch, with the comments directly above it.
+- `disable()`: comments the switch out, keeping its text.
 
 ### Examples
 
@@ -3028,7 +3040,6 @@ java.type(
     append = None,
     add_annotation = None,
     remove_annotation = None,
-    remove = False,
     rename = None,
 )
 ```
@@ -3058,7 +3069,7 @@ scopes.
   line above it, `@` optional.
 - `remove_annotation`: the name of an annotation, or a list of them, to
   remove from it.
-- `remove`: removes the type, with the comments directly above it.
+- `remove()`: removes the type, with the comments directly above it.
 - `rename`: renames the type and every code token of its name in the
   file.
 
@@ -3108,7 +3119,7 @@ java.type(
 ## json5.entry
 
 ```python
-json5.entry(name, set = None, set_runtime_feature_state = None, remove = False)
+json5.entry(name, *children, set = None, set_runtime_feature_state = None)
 ```
 
 The entry of a list whose `name` is `name`.
@@ -3121,7 +3132,7 @@ e.g. a Blink runtime enabled feature.
   field's value, or added after the entry's last field.
 - `set_runtime_feature_state`: `json5.ENABLED` or `json5.DISABLED`,
   forcing the state of the `base::Feature` the feature generates.
-- `remove`: removes the entry, with its comma.
+- `remove()`: removes the entry, with its comma.
 
 ### Examples
 
@@ -3144,7 +3155,7 @@ json5.entry("AIChat", set = {"status": '"stable"'})
 
 ```python
 # Brave has no Chrome Labs.
-json5.entry("ChromeLabs", remove = True)
+json5.entry("ChromeLabs", remove())
 ```
 
 ```diff
@@ -3209,7 +3220,6 @@ py.assignment(
     insert_before = None,
     insert_after = None,
     nth = None,
-    remove = False,
 )
 ```
 
@@ -3240,7 +3250,7 @@ Dict keys, entries and regexes nest in it.
 - `insert_after`: statements inserted after it.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `remove`: removes the assignment's lines, with the comment lines
+- `remove()`: removes the assignment's lines, with the comment lines
   directly above them.
 
 ### Examples
@@ -3293,9 +3303,7 @@ py.call(
     replace_callee = None,
     insert_before = None,
     insert_after = None,
-    remove = False,
     nth = None,
-    disable = False,
     argument_position = None,
 )
 ```
@@ -3316,11 +3324,11 @@ several. Dict keys, entries and regexes nest in it.
   call.
 - `insert_after`: statements inserted after the statement holding the
   call.
-- `remove`: removes the statement holding the call. It takes no other
+- `remove()`: removes the statement holding the call. It takes no other
   action.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `disable`: comments the call's statement's lines out, keeping their
+- `disable()`: comments the call's statement's lines out, keeping their
   text.
 - `argument_position`: the position, counting from 0, at which
   `add_argument` inserts its argument, instead of after the last.
@@ -3356,8 +3364,6 @@ py.condition(
     insert_before = None,
     insert_after = None,
     nth = None,
-    remove = False,
-    disable = False,
 )
 ```
 
@@ -3378,9 +3384,9 @@ several. Code scopes and regexes nest in it.
   indentation.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `remove`: removes the `if`'s lines, with the comment lines directly
+- `remove()`: removes the `if`'s lines, with the comment lines directly
   above them.
-- `disable`: comments the `if`'s lines out, keeping their text.
+- `disable()`: comments the `if`'s lines out, keeping their text.
 
 ### Examples
 
@@ -3418,7 +3424,6 @@ py.dict_key(
     replace_element = None,
     insert_after = None,
     nth = None,
-    remove = False,
 )
 ```
 
@@ -3442,7 +3447,7 @@ nest in it.
   the key; their later lines take the key's indentation.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `remove`: removes the key, with its value and the comma after it.
+- `remove()`: removes the key, with its value and the comma after it.
 
 ### Examples
 
@@ -3488,7 +3493,7 @@ py.dict_key(
 ## py.entry
 
 ```python
-py.entry(name, *children, key = None, remove = False)
+py.entry(name, *children, key = None)
 ```
 
 A dict literal in a list, by the value of its `name` key.
@@ -3499,7 +3504,7 @@ scope, whose `key`, `'name'` unless given, has the value `name`: a
 
 - `name`: the value the dict's key has, without quotes.
 - `key`: the key whose value tells the dicts apart; `name` if not given.
-- `remove`: removes the dict, with the comma after it.
+- `remove()`: removes the dict, with the comma after it.
 
 ### Examples
 
@@ -3536,10 +3541,8 @@ py.function(
     insert_before = None,
     insert_after = None,
     add_decorator = None,
-    remove = False,
     rename = None,
     before_return = None,
-    disable = False,
 )
 ```
 
@@ -3557,13 +3560,13 @@ assignments and regexes nest in it.
 - `insert_after`: definitions inserted after the function.
 - `add_decorator`: a decorator added nearest the `def` line, with or
   without its `@`.
-- `remove`: removes the function's lines, with the comment lines
+- `remove()`: removes the function's lines, with the comment lines
   directly above them.
 - `rename`: renames the declaration and every code token of its name in
   the file, as a `chromium_src` `#define` would.
 - `before_return`: code inserted on lines before each `return` of the
   body, those of nested functions aside.
-- `disable`: comments the function's lines out, keeping their text.
+- `disable()`: comments the function's lines out, keeping their text.
 
 ### Examples
 
@@ -3732,10 +3735,8 @@ py.method(
     insert_after = None,
     add_decorator = None,
     nth = None,
-    remove = False,
     rename = None,
     before_return = None,
-    disable = False,
 )
 ```
 
@@ -3756,13 +3757,13 @@ apart. Code scopes, assignments and regexes nest in it.
   without its `@`.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `remove`: removes the method's lines, with the comment lines directly
-  above them.
+- `remove()`: removes the method's lines, with the comment lines
+  directly above them.
 - `rename`: renames the declaration and every code token of its name in
   the file, as a `chromium_src` `#define` would.
 - `before_return`: code inserted on lines before each `return` of the
   body, those of nested functions aside.
-- `disable`: comments the method's lines out, keeping their text.
+- `disable()`: comments the method's lines out, keeping their text.
 
 ### Examples
 
@@ -3797,9 +3798,7 @@ py.statement(
     insert_before = None,
     insert_after = None,
     replace = None,
-    remove = False,
     nth = None,
-    disable = False,
 )
 ```
 
@@ -3813,11 +3812,11 @@ anywhere in the file at the top level, or within the enclosing scope.
 - `insert_before`: statements inserted before it, at its indentation.
 - `insert_after`: statements inserted after it.
 - `replace`: code replacing the statement.
-- `remove`: removes the statement's lines, with the comment lines
+- `remove()`: removes the statement's lines, with the comment lines
   directly above them.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `disable`: comments the statement's lines out, keeping their text.
+- `disable()`: comments the statement's lines out, keeping their text.
 
 ### Examples
 
@@ -3855,7 +3854,6 @@ py.type(
     insert_after = None,
     add_decorator = None,
     append = None,
-    remove = False,
     rename = None,
 )
 ```
@@ -3872,7 +3870,7 @@ code scopes and regexes nest in it.
 - `add_decorator`: a decorator added nearest the `class` line, with or
   without its `@`.
 - `append`: code inserted at the end of the class body.
-- `remove`: removes the class's lines, with the comment lines directly
+- `remove()`: removes the class's lines, with the comment lines directly
   above them.
 - `rename`: renames the declaration and every code token of its name in
   the file, as a `chromium_src` `#define` would.
@@ -4053,7 +4051,6 @@ text.line(
     insert_before = None,
     insert_after = None,
     replace = None,
-    remove = False,
     nth = None,
 )
 ```
@@ -4067,7 +4064,7 @@ must match once, or `nth` picks one.
 - `insert_before`: code, as lines before the line, at its indentation.
 - `insert_after`: code, as lines after the line, at its indentation.
 - `replace`: code replacing the line, at its indentation.
-- `remove`: removes the line.
+- `remove()`: removes the line.
 - `nth`: which of the matching lines, from 1.
 
 ### Examples
@@ -4087,15 +4084,7 @@ text.line("-third_party/abseil-cpp/", insert_before = "-brave/third_party/argon2
 ## text.region
 
 ```python
-text.region(
-    start,
-    end,
-    *children,
-    prepend = None,
-    append = None,
-    remove = False,
-    nth = None,
-)
+text.region(start, end, *children, prepend = None, append = None, nth = None)
 ```
 
 The lines from one holding `start` to the next holding `end`.
@@ -4109,7 +4098,7 @@ children nest in it.
 - `prepend`: code, as lines after the first line.
 - `append`: code, as lines before the last line, at the indentation of
   the lines within.
-- `remove`: removes the region's lines.
+- `remove()`: removes the region's lines.
 - `nth`: which of the matching regions, from 1.
 
 ### Examples
@@ -4141,9 +4130,9 @@ text.region(
     "#if !BUILDFLAG(IS_ANDROID)",
     "#endif",
     # Make PRODUCT_VERSION available on Android too.
-    text.line("#if !BUILDFLAG(IS_ANDROID)", remove = True),
+    text.line("#if !BUILDFLAG(IS_ANDROID)", remove()),
     # Its closing directive goes with it.
-    text.line("#endif", remove = True),
+    text.line("#endif", remove()),
 )
 ```
 
@@ -4162,13 +4151,11 @@ ts.call(
     callee,
     *children,
     where_arg = None,
-    remove = False,
     add_argument = None,
     replace_callee = None,
     insert_before = None,
     insert_after = None,
     nth = None,
-    disable = False,
     argument_position = None,
 )
 ```
@@ -4183,7 +4170,7 @@ in it.
 
 - `callee`: the callee as written, e.g. `customElements.define`.
 - `where_arg`: an argument, as written, the call must have.
-- `remove`: removes the statement holding the call. It takes no other
+- `remove()`: removes the statement holding the call. It takes no other
   action.
 - `add_argument`: an argument added after the last, or at
   `argument_position`.
@@ -4194,7 +4181,7 @@ in it.
   call.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `disable`: comments the call's statement's lines out, keeping their
+- `disable()`: comments the call's statement's lines out, keeping their
   text.
 - `argument_position`: the position, counting from 0, at which
   `add_argument` inserts its argument, instead of after the last.
@@ -4203,7 +4190,7 @@ in it.
 
 ```python
 # Leave the element registration to Brave's override.
-ts.call("customElements.define", where_arg = "SettingsPeoplePageElement", remove = True)
+ts.call("customElements.define", remove(), where_arg = "SettingsPeoplePageElement")
 ```
 
 ```diff
@@ -4239,7 +4226,7 @@ ts.type(
 ## ts.enum
 
 ```python
-ts.enum(name, add_entries = None, remove = False, rename = None)
+ts.enum(name, *children, add_entries = None, rename = None)
 ```
 
 An enum, at the top level of the file, exported or not.
@@ -4251,7 +4238,7 @@ trailing comma style.
 - `add_entries`: an entry, `NAME` or `NAME = value`, or a list of them,
   added after the last entry. One of `add_entries`, `remove` and
   `rename` is given.
-- `remove`: removes the enum's lines, with the comment lines directly
+- `remove()`: removes the enum's lines, with the comment lines directly
   above them. A removed enum takes nothing else, so it cannot be
   combined with `add_entries`.
 - `rename`: renames the declaration and every code token of its name in
@@ -4283,10 +4270,8 @@ ts.function(
     *children,
     prepend = None,
     append = None,
-    remove = False,
     rename = None,
     before_return = None,
-    disable = False,
 )
 ```
 
@@ -4298,7 +4283,7 @@ regexes nest in it.
 - `name`: the function's name, e.g. `createRoutes`.
 - `prepend`: code inserted at the start of the body.
 - `append`: code inserted at the end of the body.
-- `remove`: removes the function's lines, with the comment lines
+- `remove()`: removes the function's lines, with the comment lines
   directly above them.
 - `rename`: renames the declaration and every code token of its name in
   the file, as a `chromium_src` `#define` would.
@@ -4306,7 +4291,7 @@ regexes nest in it.
   body, those of nested functions and arrow functions aside. A `return`
   sharing its line, or held by an `if` or `else` without braces, is a
   conflict.
-- `disable`: comments the function's lines out, keeping their text.
+- `disable()`: comments the function's lines out, keeping their text.
 
 ### Examples
 
@@ -4378,13 +4363,7 @@ ts.imports(add_named = {"//resources/lit/v3_0/lit.rollup.js": "nothing"})
 ## ts.interface
 
 ```python
-ts.interface(
-    name,
-    add_members = None,
-    after = None,
-    remove = False,
-    rename = None,
-)
+ts.interface(name, *children, add_members = None, after = None, rename = None)
 ```
 
 An interface, at the top level of the file, exported or not.
@@ -4396,7 +4375,7 @@ Matches an interface by its name, to add members to it.
   `;`, added after the member `after` names, or at the end of the
   interface. One of `add_members`, `remove` and `rename` is given.
 - `after`: the name of the member `add_members` goes after.
-- `remove`: removes the interface's lines, with the comment lines
+- `remove()`: removes the interface's lines, with the comment lines
   directly above them.
 - `rename`: renames the declaration and every code token of its name in
   the file, as a `chromium_src` `#define` would.
@@ -4439,10 +4418,8 @@ ts.method(
     insert_before = None,
     insert_after = None,
     nth = None,
-    remove = False,
     rename = None,
     before_return = None,
-    disable = False,
 )
 ```
 
@@ -4460,15 +4437,15 @@ keys and regexes nest in it.
 - `insert_after`: members inserted after the method.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `remove`: removes the method's lines, with the comment lines directly
-  above them.
+- `remove()`: removes the method's lines, with the comment lines
+  directly above them.
 - `rename`: renames the declaration and every code token of its name in
   the file, as a `chromium_src` `#define` would.
 - `before_return`: code inserted on lines before each `return` of the
   body, those of nested functions and arrow functions aside. A `return`
   sharing its line, or held by an `if` or `else` without braces, is a
   conflict.
-- `disable`: comments the method's lines out, keeping their text.
+- `disable()`: comments the method's lines out, keeping their text.
 
 ### Examples
 
@@ -4529,14 +4506,7 @@ ts.type(
 ## ts.object_key
 
 ```python
-ts.object_key(
-    key,
-    *children,
-    set = None,
-    insert_after = None,
-    nth = None,
-    remove = False,
-)
+ts.object_key(key, *children, set = None, insert_after = None, nth = None)
 ```
 
 A key of an object literal within the enclosing scope.
@@ -4552,7 +4522,7 @@ and regexes nest in it.
   the key's indentation.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `remove`: removes the key, with its value and the comma after it.
+- `remove()`: removes the key, with its value and the comma after it.
 
 ### Examples
 
@@ -4629,9 +4599,7 @@ ts.statement(
     insert_before = None,
     insert_after = None,
     replace = None,
-    remove = False,
     nth = None,
-    disable = False,
 )
 ```
 
@@ -4645,11 +4613,11 @@ anywhere in the file at the top level, or within the enclosing scope.
 - `insert_before`: statements inserted before it, at its indentation.
 - `insert_after`: statements inserted after it.
 - `replace`: code replacing the statement.
-- `remove`: removes the statement's lines, with the comment lines
+- `remove()`: removes the statement's lines, with the comment lines
   directly above them.
 - `nth`: which of several matches in the enclosing scope to take,
   counting from 1.
-- `disable`: comments the statement's lines out, keeping their text.
+- `disable()`: comments the statement's lines out, keeping their text.
 
 ### Examples
 
@@ -4674,14 +4642,7 @@ ts.function(
 ## ts.type
 
 ```python
-ts.type(
-    name,
-    *children,
-    add_members = None,
-    after = None,
-    remove = False,
-    rename = None,
-)
+ts.type(name, *children, add_members = None, after = None, rename = None)
 ```
 
 A class, at the top level of the file, exported or not.
@@ -4694,7 +4655,7 @@ properties()` object, code scopes and regexes nest in it.
   after the member `after` names, or at the end of the class body. A
   blank line a member opens with sets it apart.
 - `after`: the name of the member `add_members` goes after.
-- `remove`: removes the class's lines, with the comment lines directly
+- `remove()`: removes the class's lines, with the comment lines directly
   above them.
 - `rename`: renames the declaration and every code token of its name in
   the file, as a `chromium_src` `#define` would.
@@ -4758,7 +4719,6 @@ ts.variable(
     append_element = None,
     remove_element = None,
     replace_element = None,
-    remove = False,
     rename = None,
 )
 ```
@@ -4777,7 +4737,7 @@ Object keys and regexes nest in it.
   text, whitespace aside.
 - `replace_element`: a dict mapping elements to the elements replacing
   them.
-- `remove`: removes the declaration's lines, with the comment lines
+- `remove()`: removes the declaration's lines, with the comment lines
   directly above them.
 - `rename`: renames the declaration and every code token of its name in
   the file, as a `chromium_src` `#define` would.

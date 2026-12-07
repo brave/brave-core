@@ -15,7 +15,7 @@ use starlark::values::{StarlarkValue, Value, ValueLike, ValueTyped};
 
 use crate::decl::{Action, Code, Expect, GnValue, Qualifier, Shared, Statement};
 
-use super::values::GuardValue;
+use super::values::{GuardValue, Verb, VerbValue};
 use super::{actions_of, amend, Node};
 
 /// The keyword arguments every scope shares, of those a scope takes: each
@@ -282,4 +282,42 @@ pub(super) fn listed<'v, V: StarlarkValue<'v>>(value: Option<OneOrMany<'v, V>>) 
         Some(Either::Left(one)) => vec![one.as_ref()],
         Some(Either::Right(many)) => many.items.into_iter().map(|v| v.as_ref()).collect(),
     }
+}
+
+/// What a scope's positional arguments hold: the scopes nested in it, and
+/// the verbs acting on it.
+pub(super) struct Positional<'v> {
+    /// The nested scopes, in order.
+    pub(super) scopes: Vec<Value<'v>>,
+    /// Whether `remove()` is among them.
+    pub(super) remove: bool,
+    /// Whether `disable()` is among them.
+    pub(super) disable: bool,
+}
+
+/// Splits `args`, `what`'s positional arguments, into the scopes nested in
+/// it and its verbs, each one of the `verbs` it takes.
+pub(super) fn positional<'v>(
+    what: &str,
+    args: &[Value<'v>],
+    verbs: &[Verb],
+) -> Result<Positional<'v>> {
+    let mut found = Positional { scopes: Vec::new(), remove: false, disable: false };
+    for &arg in args {
+        let Some(verb) = arg.downcast_ref::<VerbValue>() else {
+            found.scopes.push(arg);
+            continue;
+        };
+        if !verbs.contains(&verb.0) {
+            bail!("{what}: takes no `{verb}`");
+        }
+        let given = match verb.0 {
+            Verb::Remove => &mut found.remove,
+            Verb::Disable => &mut found.disable,
+        };
+        if std::mem::replace(given, true) {
+            bail!("{what}: `{verb}` is given twice");
+        }
+    }
+    Ok(found)
 }

@@ -10,7 +10,7 @@ cxx.function(
     # Brave shows its own What's New, so the bubble takes Brave's delegate.
     cxx.call("ShowWhatsNewBubble", add_argument = "brave::WhatsNewDelegate()", argument_position = 0),
     # Brave logs nothing here.
-    cxx.statement("LogSchemesRegistered();", disable = True),
+    cxx.statement("LogSchemesRegistered();", disable()),
 )
 
 # Renamed with every use in the file, as a chromium_src #define renames it.

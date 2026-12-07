@@ -10,12 +10,13 @@ use starlark::environment::GlobalsBuilder;
 use starlark::eval::Evaluator;
 use starlark::starlark_module;
 use starlark::values::dict::DictRef;
+use starlark::values::tuple::UnpackTuple;
 use starlark::values::Value;
 
 use crate::decl::{Action, Elements, Json5Kind, Kind};
 
-use super::keywords::{strings, SharedKeywords};
-use super::values::{RuntimeState, RuntimeStateValue};
+use super::keywords::{positional, strings, Positional, SharedKeywords};
+use super::values::{RuntimeState, RuntimeStateValue, Verb};
 use super::{declare, Node};
 use starlark::values::ValueTyped;
 
@@ -34,7 +35,7 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
     ///   field's value, or added after the entry's last field.
     /// - `set_runtime_feature_state`: `json5.ENABLED` or `json5.DISABLED`,
     ///   forcing the state of the `base::Feature` the feature generates.
-    /// - `remove`: removes the entry, with its comma.
+    /// - `remove()`: removes the entry, with its comma.
     ///
     /// Examples:
     ///
@@ -56,7 +57,7 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
     ///
     /// ```python
     /// # Brave has no Chrome Labs.
-    /// json5.entry("ChromeLabs", remove = True)
+    /// json5.entry("ChromeLabs", remove())
     /// ```
     ///
     /// ```json5 upstream
@@ -75,13 +76,15 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn entry<'v>(
         #[starlark(require = pos)] name: &str,
+        #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] set: Option<DictRef<'v>>,
         #[starlark(require = named)] set_runtime_feature_state: Option<
             ValueTyped<'v, RuntimeStateValue>,
         >,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("json5.entry", &children.items, &[Verb::Remove])?;
         let mut actions = Vec::new();
         for (field, value) in set.iter().flat_map(|d| d.iter()) {
             let (Some(field), Some(value)) = (field.unpack_str(), value.unpack_str()) else {
@@ -97,7 +100,7 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("json5.entry: none of `set`, `set_runtime_feature_state` and `remove` given");
         }
-        declare(eval, Kind::Json5(Json5Kind::Entry), name, actions, &[])
+        declare(eval, Kind::Json5(Json5Kind::Entry), name, actions, &children)
     }
 
     /// The list the file's top-level object holds under `key`.

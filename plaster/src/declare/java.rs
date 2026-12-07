@@ -17,14 +17,14 @@ use crate::code::collapse;
 use crate::decl::{Action, Code, JavaKind, JavaModifier, Kind, Qualifier, Statement, Visibility};
 
 use super::keywords::{
-    around, body_actions, entries, listed, qualify, qualify_by_params, strings, with_actions,
-    with_argument_position, with_nth, OneOrMany, SharedKeywords,
+    around, body_actions, entries, listed, positional, qualify, qualify_by_params, strings,
+    with_actions, with_argument_position, with_nth, OneOrMany, Positional, SharedKeywords,
 };
 use super::scopes::{
     call_scope, case_scope, condition_scope, construction_scope, initialiser_scope,
     statement_scope, switch_scope,
 };
-use super::values::{JavaModifierValue, VisibilityValue};
+use super::values::{JavaModifierValue, Verb, VisibilityValue};
 use super::{declare, Node};
 use starlark::values::ValueTyped;
 
@@ -185,7 +185,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///   line above it, `@` optional.
     /// - `remove_annotation`: the name of an annotation, or a list of them, to
     ///   remove from it.
-    /// - `remove`: removes the type, with the comments directly above it.
+    /// - `remove()`: removes the type, with the comments directly above it.
     /// - `rename`: renames the type and every code token of its name in the
     ///   file.
     ///
@@ -239,10 +239,11 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] append: Option<&str>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("java.type", &children.items, &[Verb::Remove])?;
         let mut actions = modifier_actions(visibility, add, drop)?;
         actions.extend(annotation_actions("java.type", add_annotation, remove_annotation)?);
         if let Some(base) = extends {
@@ -258,7 +259,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = append {
             actions.push(Action::Append(vec![Code::new(code)]));
         }
-        let node = declare(eval, Kind::Java(JavaKind::Type), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Type), name, actions, &children)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("java.type")?;
         with_actions(eval, node, shared)
@@ -293,12 +294,12 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///   needs `rename_to_impl`.
     /// - `insert_before`: members inserted before it, at its indentation.
     /// - `insert_after`: members inserted after it, at its indentation.
-    /// - `remove`: removes the method, with the comments directly above it.
+    /// - `remove()`: removes the method, with the comments directly above it.
     /// - `rename`: renames the method and every code token of its name in the
     ///   file.
     /// - `before_return`: statements inserted before each `return` of its body,
     ///   those of nested lambdas and classes aside.
-    /// - `disable`: comments the method out, keeping its text.
+    /// - `disable()`: comments the method out, keeping its text.
     ///
     /// Examples:
     ///
@@ -372,12 +373,12 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] impl_visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] before_return: Option<&str>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("java.method", &children.items, &[Verb::Remove, Verb::Disable])?;
         let mut actions = modifier_actions(visibility, add, drop)?;
         actions.extend(annotation_actions("java.method", add_annotation, remove_annotation)?);
         actions.extend(body_actions(prepend, append));
@@ -393,7 +394,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             _ => bail!("java.method: `rename_to_impl` and `wrapper` go together, with an optional `impl_visibility`"),
         }
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::Java(JavaKind::Method), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Method), name, actions, &children)?;
         let node = qualify_by_params(eval, node, params)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
@@ -422,10 +423,10 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///   `@` optional.
     /// - `remove_annotation`: the name of an annotation, or a list of them, to
     ///   remove from it.
-    /// - `remove`: removes the constructor, with the comments directly above
+    /// - `remove()`: removes the constructor, with the comments directly above
     ///   it.
     /// - `before_return`: statements inserted before each `return` of its body.
-    /// - `disable`: comments the constructor out, keeping its text.
+    /// - `disable()`: comments the constructor out, keeping its text.
     ///
     /// Examples:
     ///
@@ -459,15 +460,15 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] append: Option<&str>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] before_return: Option<&str>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("java.constructor", &children.items, &[Verb::Remove, Verb::Disable])?;
         let mut actions = modifier_actions(visibility, add, drop)?;
         actions.extend(annotation_actions("java.constructor", add_annotation, remove_annotation)?);
         actions.extend(body_actions(prepend, append));
-        let node = declare(eval, Kind::Java(JavaKind::Constructor), "", actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Constructor), "", actions, &children)?;
         let node = qualify_by_params(eval, node, params)?;
         let shared = SharedKeywords { remove, disable, before_return, ..Default::default() }
             .actions("java.constructor")?;
@@ -494,7 +495,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///   remove from it.
     /// - `insert_before`: members inserted before it, at its indentation.
     /// - `insert_after`: members inserted after it, at its indentation.
-    /// - `remove`: removes the field, with the comments directly above it.
+    /// - `remove()`: removes the field, with the comments directly above it.
     /// - `rename`: renames the field and every code token of its name in the
     ///   file.
     ///
@@ -529,17 +530,18 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("java.field", &children.items, &[Verb::Remove])?;
         let mut actions = modifier_actions(visibility, add, drop)?;
         actions.extend(annotation_actions("java.field", add_annotation, remove_annotation)?);
         if let Some(value) = set_value {
             actions.push(Action::SetValue(value.to_owned()));
         }
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::Java(JavaKind::Field), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Field), name, actions, &children)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("java.field")?;
         with_actions(eval, node, shared)
@@ -564,7 +566,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// - `insert_after`: statements inserted after the statement holding the
     ///   call.
     /// - `nth`: which of the calls matching within the enclosing scope, from 1.
-    /// - `disable`: comments the statement holding the call out.
+    /// - `disable()`: comments the statement holding the call out.
     /// - `argument_position`: where `add_argument` goes among the arguments,
     ///   from 0.
     ///
@@ -606,15 +608,16 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] disable: bool,
         #[starlark(require = named)] argument_position: Option<i32>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, disable, .. } =
+            positional("java.call", &children.items, &[Verb::Disable])?;
         let node = call_scope(
             eval,
             Kind::Java(JavaKind::Call),
             callee,
-            &children.items,
+            &children,
             where_arg,
             add_argument,
             replace_callee,
@@ -638,10 +641,10 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// - `insert_before`: statements inserted before it, at its indentation.
     /// - `insert_after`: statements inserted after it, at its indentation.
     /// - `replace`: code replacing the statement.
-    /// - `remove`: removes the statement's lines; not with `replace`.
+    /// - `remove()`: removes the statement's lines; not with `replace`.
     /// - `nth`: which of the statements matching within the enclosing scope,
     ///   from 1.
-    /// - `disable`: comments the statement out, keeping its text.
+    /// - `disable()`: comments the statement out, keeping its text.
     ///
     /// Examples:
     ///
@@ -675,17 +678,17 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] replace: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("java.statement", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = statement_scope(
             eval,
             Kind::Java(JavaKind::Statement),
             "java.statement",
             text,
-            &children.items,
+            &children,
             insert_before,
             insert_after,
             replace,
@@ -713,8 +716,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///   indentation.
     /// - `nth`: which of the conditions matching within the enclosing scope,
     ///   from 1.
-    /// - `remove`: removes the `if`, with the comments directly above it.
-    /// - `disable`: comments the `if` out, keeping its text.
+    /// - `remove()`: removes the `if`, with the comments directly above it.
+    /// - `disable()`: comments the `if` out, keeping its text.
     ///
     /// Examples:
     ///
@@ -753,15 +756,15 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("java.condition", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = condition_scope(
             eval,
             Kind::Java(JavaKind::Condition),
             expr,
-            &children.items,
+            &children,
             add_or,
             add_and,
             prepend,
@@ -839,8 +842,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// - `add_case`: the cases added, as code: a `snippet`, or a list of them.
     /// - `nth`: which of the switches matching within the enclosing scope, from
     ///   1.
-    /// - `remove`: removes the switch, with the comments directly above it.
-    /// - `disable`: comments the switch out, keeping its text.
+    /// - `remove()`: removes the switch, with the comments directly above it.
+    /// - `disable()`: comments the switch out, keeping its text.
     ///
     /// Examples:
     ///
@@ -880,16 +883,16 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_case: Option<Value<'v>>,
         #[starlark(require = named)] nth: Option<i32>,
-        #[starlark(require = named, default = false)] remove: bool,
-        #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, disable } =
+            positional("java.switch", &children.items, &[Verb::Remove, Verb::Disable])?;
         let node = switch_scope(
             eval,
             Kind::Java(JavaKind::Switch),
             "java.switch",
             expr,
-            &children.items,
+            &children,
             add_case,
         )?;
         let node = with_nth(eval, node, nth)?;
@@ -910,7 +913,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// - `add_entries`: a label, or a list of them, sharing the case's body.
     /// - `prepend`: statements inserted after its labels; a `case X ->` case
     ///   has none to precede.
-    /// - `remove`: removes the case group; nothing else goes with it.
+    /// - `remove()`: removes the case group; nothing else goes with it.
     ///
     /// Examples:
     ///
@@ -947,15 +950,16 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] add_entries: Option<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("java.case", &children.items, &[Verb::Remove])?;
         let node = case_scope(
             eval,
             Kind::Java(JavaKind::Case),
             "java.case",
             label,
-            &children.items,
+            &children,
             add_entries,
             prepend,
             false,
@@ -973,7 +977,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///
     /// - `name`: the annotation's name, such as `"VisibleForTesting"`, `@`
     ///   optional.
-    /// - `remove`: removes the annotation, with its line if it has one to
+    /// - `remove()`: removes the annotation, with its line if it has one to
     ///   itself.
     /// - `replace`: the annotation, arguments and all, that replaces it; not
     ///   with `remove`.
@@ -986,7 +990,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///     java.method(
     ///         "updateButtonVisibility",
     ///         # BraveToolbarManager calls it outside tests.
-    ///         java.annotation("VisibleForTesting", remove = True),
+    ///         java.annotation("VisibleForTesting", remove()),
     ///     ),
     ///     java.field(
     ///         "mVariant",
@@ -1011,10 +1015,11 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     fn annotation<'v>(
         #[starlark(require = pos)] name: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] replace: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("java.annotation", &children.items, &[Verb::Remove])?;
         let actions = match (remove, replace) {
             (true, Some(_)) => bail!("java.annotation: give `remove` or `replace`, not both"),
             (true, None) => vec![Action::Statement(Statement::Remove)],
@@ -1022,7 +1027,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             (false, None) => Vec::new(),
         };
         let name = name.trim_start_matches('@');
-        declare(eval, Kind::Java(JavaKind::Annotation), name, actions, &children.items)
+        declare(eval, Kind::Java(JavaKind::Annotation), name, actions, &children)
     }
 
     /// The enclosing type's `static { ... }` block.
@@ -1032,7 +1037,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///
     /// - `prepend`: statements inserted at the start of the block.
     /// - `append`: statements inserted at the end of the block.
-    /// - `remove`: removes the block, with the comments directly above it.
+    /// - `remove()`: removes the block, with the comments directly above it.
     ///
     /// Examples:
     ///
@@ -1057,9 +1062,10 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] prepend: Option<&str>,
         #[starlark(require = named)] append: Option<&str>,
-        #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("java.static_block", &children.items, &[Verb::Remove])?;
         let mut actions = Vec::new();
         if let Some(code) = prepend {
             actions.push(Action::Prepend(Code::new(code)));
@@ -1067,7 +1073,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = append {
             actions.push(Action::Append(vec![Code::new(code)]));
         }
-        let node = declare(eval, Kind::Java(JavaKind::StaticBlock), "", actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::StaticBlock), "", actions, &children)?;
         let shared =
             SharedKeywords { remove, ..Default::default() }.actions("java.static_block")?;
         with_actions(eval, node, shared)
@@ -1091,7 +1097,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ///   `@` optional.
     /// - `remove_annotation`: the name of an annotation, or a list of them, to
     ///   remove from it.
-    /// - `remove`: removes the enum, with the comments directly above it.
+    /// - `remove()`: removes the enum, with the comments directly above it.
     /// - `rename`: renames the enum and every code token of its name in the
     ///   file.
     ///
@@ -1124,17 +1130,18 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] drop: Option<OneOrMany<'v, JavaModifierValue>>,
         #[starlark(require = named)] add_annotation: Option<Value<'v>>,
         #[starlark(require = named)] remove_annotation: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("java.enum", &children.items, &[Verb::Remove])?;
         let mut actions = modifier_actions(visibility, add, drop)?;
         actions.extend(annotation_actions("java.enum", add_annotation, remove_annotation)?);
         let added = entries("java.enum", add_entries)?;
         if !added.is_empty() {
             actions.push(Action::AddEntries { entries: added, last: None });
         }
-        let node = declare(eval, Kind::Java(JavaKind::Enum), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Enum), name, actions, &children)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("java.enum")?;
         with_actions(eval, node, shared)
@@ -1155,7 +1162,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     /// - `add`: a modifier, or a list of them, to add, placed where Java orders
     ///   them.
     /// - `drop`: a modifier, or a list of them, to drop.
-    /// - `remove`: removes the annotation type, with the comments directly
+    /// - `remove()`: removes the annotation type, with the comments directly
     ///   above it.
     /// - `rename`: renames it and every code token of its name in the file.
     ///
@@ -1194,16 +1201,17 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] visibility: Option<ValueTyped<'v, VisibilityValue>>,
         #[starlark(require = named)] add: Option<OneOrMany<'v, JavaModifierValue>>,
         #[starlark(require = named)] drop: Option<OneOrMany<'v, JavaModifierValue>>,
-        #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let Positional { scopes: children, remove, .. } =
+            positional("java.intdef", &children.items, &[Verb::Remove])?;
         let mut actions = modifier_actions(visibility, add, drop)?;
         let added = entries("java.intdef", add_entries)?;
         if !added.is_empty() {
             actions.push(Action::AddEntries { entries: added, last: None });
         }
-        let node = declare(eval, Kind::Java(JavaKind::IntDef), name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::IntDef), name, actions, &children)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("java.intdef")?;
         with_actions(eval, node, shared)
