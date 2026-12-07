@@ -86,7 +86,11 @@ pub trait Backend<'a> {
 /// The nodes of `file` its language's backend resolves: all but those of
 /// the shared vocabulary.
 pub fn nodes(graph: &Graph, file: &str) -> Vec<NodeId> {
-    graph.file_nodes(file).into_iter().filter(|&id| !graph.nodes[id].kind.is_shared()).collect()
+    graph
+        .file_nodes(file)
+        .into_iter()
+        .filter(|&id| !graph.nodes[id].kind.language().is_none())
+        .collect()
 }
 
 /// Binds every one of `nodes`, parents first, then plans their actions.

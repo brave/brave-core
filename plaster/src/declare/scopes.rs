@@ -12,7 +12,7 @@ use starlark::values::dict::DictRef;
 use starlark::values::{Value, ValueLike};
 
 use crate::code::collapse;
-use crate::decl::{Action, Code, Elements, Expect, Kind, Pattern, Qualifier, Statement};
+use crate::decl::{Action, Code, Elements, Expect, Kind, Pattern, Qualifier, Statement, TextKind};
 
 use super::keywords::{around, codes, qualify, strings};
 use super::values::{checked, PatternValue};
@@ -232,5 +232,5 @@ pub(super) fn anchored<'v>(
     };
     let name = pattern.source.clone();
     let action = Action::AnchorCode { pattern, code: Code::new(code), after };
-    declare(eval, Kind::Anchor, &name, vec![action], &[])
+    declare(eval, Kind::Text(TextKind::Anchor), &name, vec![action], &[])
 }

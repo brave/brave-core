@@ -14,7 +14,7 @@ use starlark::values::tuple::UnpackTuple;
 use starlark::values::Value;
 
 use crate::code::collapse;
-use crate::decl::{Action, Code, Elements, Kind, Qualifier, Statement};
+use crate::decl::{Action, Code, Elements, Kind, PyKind, Qualifier, Statement};
 
 use super::keywords::{
     around, qualify, strings, with_actions, with_argument_position, with_nth, SharedKeywords,
@@ -73,7 +73,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
             bail!("py.inline_chromium_src_override: `file` is empty");
         }
         let action = Action::InlineOverride(file.map(str::to_owned));
-        declare(eval, Kind::PyOverride, "", vec![action], &[])
+        declare(eval, Kind::Py(PyKind::Override), "", vec![action], &[])
     }
 
     /// The file's imports.
@@ -108,7 +108,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         if statements.is_empty() {
             bail!("py.imports: `add` lists no import");
         }
-        declare(eval, Kind::PyImports, "", vec![Action::AddImports(statements)], &[])
+        declare(eval, Kind::Py(PyKind::Imports), "", vec![Action::AddImports(statements)], &[])
     }
 
     /// A class, at the top level or in the enclosing class.
@@ -157,7 +157,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = py_definition_actions("py.type", None, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::PyType, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Type), name, actions, &children.items)?;
         let shared = SharedKeywords { remove, rename, ..Default::default() }.actions("py.type")?;
         with_actions(eval, node, shared)
     }
@@ -235,7 +235,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = py_definition_actions("py.function", prepend, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::PyFunction, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Function), name, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
                 .actions("py.function")?;
@@ -308,7 +308,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = py_definition_actions("py.method", prepend, append, add_decorator)?;
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::PyMethod, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Method), name, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
@@ -413,7 +413,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         )?);
         actions.extend(around(insert_before, insert_after));
         let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::PyAssignment, &name, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Assignment), &name, actions, &children.items)?;
         let node = qualify(eval, node, where_element.map(|e| Qualifier::Element(collapse(e))));
         let node = with_nth(eval, node, nth)?;
         let shared = SharedKeywords { remove, ..Default::default() }.actions("py.assignment")?;
@@ -479,7 +479,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = call_scope(
             eval,
-            Kind::PyCall,
+            Kind::Py(PyKind::Call),
             callee,
             &children.items,
             where_arg,
@@ -584,7 +584,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         if !entries.is_empty() {
             actions.push(Action::InsertElementsAfter(entries));
         }
-        let node = declare(eval, Kind::PyDictKey, key, actions, &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::DictKey), key, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
         let shared = SharedKeywords { remove, ..Default::default() }.actions("py.dict_key")?;
         with_actions(eval, node, shared)
@@ -629,7 +629,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] remove: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = declare(eval, Kind::PyEntry, name, Vec::new(), &children.items)?;
+        let node = declare(eval, Kind::Py(PyKind::Entry), name, Vec::new(), &children.items)?;
         let node = qualify(eval, node, key.map(|k| Qualifier::Key(k.to_owned())));
         let shared = SharedKeywords { remove, ..Default::default() }.actions("py.entry")?;
         with_actions(eval, node, shared)
@@ -695,7 +695,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = condition_scope(
             eval,
-            Kind::PyCondition,
+            Kind::Py(PyKind::Condition),
             expr,
             &children.items,
             add_or,
@@ -744,7 +744,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::Prepend(Code::new(code)));
         }
         actions.extend(around(insert_before, None));
-        declare(eval, Kind::PyMainGuard, "", actions, &children.items)
+        declare(eval, Kind::Py(PyKind::MainGuard), "", actions, &children.items)
     }
 
     /// A statement within the enclosing scope, by its text or its start.
@@ -798,7 +798,7 @@ pub(super) fn py_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = statement_scope(
             eval,
-            Kind::PyStatement,
+            Kind::Py(PyKind::Statement),
             "py.statement",
             text,
             &children.items,

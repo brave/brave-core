@@ -15,7 +15,7 @@ use starlark::values::list_or_tuple::UnpackListOrTuple;
 use starlark::values::tuple::UnpackTuple;
 use starlark::values::Value;
 
-use crate::decl::{Action, Kind, Qualifier};
+use crate::decl::{Action, GnKind, Kind, Qualifier};
 
 use super::keywords::{
     codes, expect_count, gn_value, list_values, qualify, strings, with_actions, SharedKeywords,
@@ -139,7 +139,7 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
         for name in strings("gn.target", "remove", remove)? {
             actions.push(Action::RemoveAttribute(name));
         }
-        let node = declare(eval, Kind::GnTarget, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Gn(GnKind::Target), name, actions, &children.items)?;
         let node = qualify(eval, node, r#type.map(|t| Qualifier::TargetType(t.to_owned())));
         let shared = SharedKeywords { wrap, ..Default::default() }.actions("gn.target")?;
         with_actions(eval, node, shared)
@@ -204,7 +204,7 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = declare(eval, Kind::GnTemplate, name, vec![], &children.items)?;
+        let node = declare(eval, Kind::Gn(GnKind::Template), name, vec![], &children.items)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("gn.template")?;
         with_actions(eval, node, shared)
@@ -295,7 +295,8 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::AddOr(clause.to_owned()));
         }
         let condition = condition.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::GnCondition, &condition, actions, &children.items)?;
+        let node =
+            declare(eval, Kind::Gn(GnKind::Condition), &condition, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("gn.condition")?;
         with_actions(eval, node, shared)
@@ -360,7 +361,7 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
                 .into_iter()
                 .map(|value| Action::SubtractFromList { list: name.to_owned(), value }),
         );
-        let node = declare(eval, Kind::GnVariable, name, actions, &[])?;
+        let node = declare(eval, Kind::Gn(GnKind::Variable), name, actions, &[])?;
         let node = qualify(eval, node, imported.then_some(Qualifier::Imported));
         Ok(node)
     }
@@ -392,6 +393,6 @@ pub(super) fn gn_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let actions = add.items.into_iter().map(|path| Action::Import(path.to_owned())).collect();
-        declare(eval, Kind::GnImports, "", actions, &[])
+        declare(eval, Kind::Gn(GnKind::Imports), "", actions, &[])
     }
 }

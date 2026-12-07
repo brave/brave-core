@@ -19,7 +19,7 @@ use crate::code::{
     collapse, extended_condition, extended_expression, list_elements, parenthesised, spaced,
 };
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, Elements, Kind, Qualifier};
+use crate::decl::{Action, Code, CxxKind, Elements, Kind, Qualifier};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Presence, Resolution};
 use crate::language::Language;
 use crate::lines::{indent_lines, line_indent, line_start};
@@ -182,30 +182,22 @@ pub fn parameter_types(list: &str) -> String {
 /// The rules resolving `file`'s nodes needs, all run in one scan.
 pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
     let mut rules = Vec::new();
-    for id in graph.file_nodes(file) {
+    for id in resolver::nodes(graph, file) {
         let node = &graph.nodes[id];
-        // Matched by regex, or read from the text, in `resolve`, or by the
-        // vocabulary every language shares.
+        let kind = kind(graph, id);
+        // Matched by regex, or read from the text, in `resolve`; includes
+        // with their own rules, as each header is placed.
         if matches!(
-            node.kind,
-            Kind::Regex
-                | Kind::Feature
-                | Kind::PpIf
-                | Kind::MacroList
-                | Kind::Metadata
-                | Kind::Token
-                | Kind::Anchor
-                | Kind::TextFile
-                | Kind::TextLine
-                | Kind::TextRegion
+            kind,
+            CxxKind::Feature
+                | CxxKind::PpIf
+                | CxxKind::MacroList
+                | CxxKind::Metadata
+                | CxxKind::Includes
         ) {
             continue;
         }
-        // Matched, with their own rules, as each header is placed.
-        if node.kind == Kind::Includes {
-            continue;
-        }
-        if node.kind == Kind::Enum {
+        if kind == CxxKind::Enum {
             let id_rule = scope_id(graph, id);
             let mut all = vec![json!({"has": {"field": "body", "kind": "enumerator_list"}})];
             if !node.name.is_empty() {
@@ -233,12 +225,12 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             continue;
         }
         let parent = node.parent.map(|p| scope_id(graph, p));
-        let rule = match node.kind {
+        let rule = match kind {
             // A definition, not a declaration.
-            kind @ (Kind::Type | Kind::Struct | Kind::Union) => json!({
+            CxxKind::Type | CxxKind::Struct | CxxKind::Union => json!({
                 "any": match kind {
-                    Kind::Struct => vec![json!({"kind": "struct_specifier"})],
-                    Kind::Union => vec![json!({"kind": "union_specifier"})],
+                    CxxKind::Struct => vec![json!({"kind": "struct_specifier"})],
+                    CxxKind::Union => vec![json!({"kind": "union_specifier"})],
                     _ => vec![
                         json!({"kind": "class_specifier"}),
                         json!({"kind": "struct_specifier"}),
@@ -254,13 +246,15 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     ),
                 ],
             }),
-            Kind::Method | Kind::Constructor | Kind::Destructor => {
+            CxxKind::Method | CxxKind::Constructor | CxxKind::Destructor => {
                 let type_name = node.parent.map(|p| {
                     graph.nodes[p].name.rsplit("::").next().unwrap_or_default().to_owned()
                 });
                 let name = match node.kind {
-                    Kind::Constructor => type_name.expect("constructors are in a type"),
-                    Kind::Destructor => {
+                    Kind::Cxx(CxxKind::Constructor) => {
+                        type_name.expect("constructors are in a type")
+                    }
+                    Kind::Cxx(CxxKind::Destructor) => {
                         format!("~{}", type_name.expect("destructors are in a type"))
                     }
                     _ => node.name.clone(),
@@ -291,7 +285,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 json!({"all": all, "inside": {"matches": parent, "stopBy": "end"}})
             }
             // Directly in the type: its body's parent is the type.
-            Kind::Section => json!({
+            CxxKind::Section => json!({
                 "kind": "access_specifier",
                 "regex": exact(&node.name),
                 "inside": {
@@ -299,10 +293,10 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     "inside": {"matches": parent},
                 },
             }),
-            Kind::Name => name_tokens(&node.name),
+            CxxKind::Name => name_tokens(&node.name),
             // The definition, named by its declarator as written there. The
             // optional captures give the function's return type.
-            Kind::Function => json!({
+            CxxKind::Function => json!({
                 "kind": "function_definition",
                 "all": [
                     {"has": {"field": "body", "pattern": "$BODY"}},
@@ -322,7 +316,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                         json!({"kind": "type_qualifier"})),
                 ],
             }),
-            Kind::Namespace => {
+            CxxKind::Namespace => {
                 let named = match node.name.as_str() {
                     "" => json!({"not": {"has": {"field": "name", "pattern": "$_"}}}),
                     name => json!({"has": {"field": "name", "regex": spaced(name)}}),
@@ -333,11 +327,11 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 })
             }
             // By its start: the graph requires a single match.
-            Kind::Statement => {
+            CxxKind::Statement => {
                 let text = spaced(&node.name);
                 json!({"any": statement_kinds(), "regex": &text[..text.len() - 1]})
             }
-            Kind::Condition => json!({
+            CxxKind::Condition => json!({
                 "kind": "if_statement",
                 "all": [
                     {"has": {"field": "condition", "regex": parenthesised(&node.name), "pattern": "$CONDITION"}},
@@ -347,7 +341,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     ),
                 ],
             }),
-            Kind::Call => {
+            CxxKind::Call => {
                 let mut all = vec![
                     json!({"has": {"field": "function", "regex": spaced(&node.name), "pattern": "$FUNCTION"}}),
                     json!({"has": {"field": "arguments", "pattern": "$ARGS"}}),
@@ -361,7 +355,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
             }
             // The type constructed: a factory's first template argument, or
             // what `new` constructs.
-            Kind::Construction => json!({
+            CxxKind::Construction => json!({
                 "regex": spaced(&node.name),
                 "any": [
                     {
@@ -381,14 +375,14 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     },
                 ],
             }),
-            Kind::Switch => json!({
+            CxxKind::Switch => json!({
                 "kind": "switch_statement",
                 "all": [
                     {"has": {"field": "condition", "regex": parenthesised(&node.name)}},
                     {"has": {"field": "body", "pattern": "$BODY"}},
                 ],
             }),
-            Kind::Case => {
+            CxxKind::Case => {
                 let label = match node.name.as_str() {
                     "default" => json!({"not": {"has": {"field": "value", "pattern": "$_"}}}),
                     label => {
@@ -402,7 +396,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     "inside": {"kind": "compound_statement", "inside": {"matches": switch}},
                 })
             }
-            Kind::Initialiser => json!({
+            CxxKind::Initialiser => json!({
                 "kind": "init_declarator",
                 "all": [
                     {"has": {"field": "declarator", "any": [
@@ -420,7 +414,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     }},
                 ],
             }),
-            Kind::Closure => {
+            CxxKind::Closure => {
                 let mut declarator = json!({
                     "kind": "init_declarator",
                     "has": {"field": "declarator", "regex": exact(&node.name)},
@@ -434,7 +428,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     "inside": declarator,
                 })
             }
-            Kind::Field => json!({
+            CxxKind::Field => json!({
                 "kind": "field_declaration",
                 "all": [
                     {"has": {"field": "declarator", "pattern": "$DECLARATOR", "any": [
@@ -452,7 +446,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                 ],
                 "inside": {"kind": "field_declaration_list", "inside": {"matches": parent}},
             }),
-            Kind::Else => json!({
+            CxxKind::Else => json!({
                 "kind": "else_clause",
                 "inside": {
                     "kind": "if_statement",
@@ -463,7 +457,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     json!({"kind": "compound_statement"}),
                 )],
             }),
-            Kind::Loop => {
+            CxxKind::Loop => {
                 let header = spaced(&node.name);
                 json!({
                     "any": [{"kind": "for_statement"}, {"kind": "for_range_loop"}, {"kind": "while_statement"}],
@@ -474,7 +468,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     )],
                 })
             }
-            Kind::StaticAssert => {
+            CxxKind::StaticAssert => {
                 let text = spaced(&node.name);
                 json!({
                     "kind": "static_assert_declaration",
@@ -482,75 +476,20 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
                     "all": [{"has": {"field": "condition", "pattern": "$CONDITION"}}],
                 })
             }
-            Kind::Regex
-            | Kind::Feature
-            | Kind::Includes
-            | Kind::Enum
-            | Kind::PpIf
-            | Kind::MacroList
-            | Kind::Metadata => {
-                unreachable!("skipped above")
-            }
-            Kind::GnTarget
-            | Kind::GnTemplate
-            | Kind::GnCondition
-            | Kind::GnImports
-            | Kind::GnVariable
-            | Kind::PyOverride
-            | Kind::TsImports
-            | Kind::TsCall
-            | Kind::TsType
-            | Kind::TsMethod
-            | Kind::TsProperties
-            | Kind::TsInterface
-            | Kind::TsEnum
-            | Kind::TsVariable
-            | Kind::TsFunction
-            | Kind::TsObjectKey
-            | Kind::TsStatement
-            | Kind::PyImports
-            | Kind::PyType
-            | Kind::PyFunction
-            | Kind::PyMethod
-            | Kind::PyAssignment
-            | Kind::PyCall
-            | Kind::PyDictKey
-            | Kind::PyEntry
-            | Kind::PyCondition
-            | Kind::PyMainGuard
-            | Kind::PyStatement
-            | Kind::Json5Entry
-            | Kind::Json5List
-            | Kind::JavaImports
-            | Kind::JavaType
-            | Kind::JavaMethod
-            | Kind::JavaConstructor
-            | Kind::JavaField
-            | Kind::JavaEnum
-            | Kind::JavaIntDef
-            | Kind::JavaAnonymous
-            | Kind::JavaConstruction
-            | Kind::JavaCall
-            | Kind::JavaStatement
-            | Kind::JavaCondition
-            | Kind::JavaInitialiser
-            | Kind::JavaSwitch
-            | Kind::JavaCase
-            | Kind::JavaStaticBlock
-            | Kind::JavaAnnotation => {
-                unreachable!("`Graph::build` keeps other languages' scopes out of C++ files")
-            }
-            Kind::Token | Kind::Anchor | Kind::TextFile | Kind::TextLine | Kind::TextRegion => {
-                unreachable!("skipped above")
-            }
+            CxxKind::Feature
+            | CxxKind::Includes
+            | CxxKind::Enum
+            | CxxKind::PpIf
+            | CxxKind::MacroList
+            | CxxKind::Metadata => continue,
         };
         // Within its parent: types and functions in a namespace, and code
         // anywhere within its scope. Sections, cases, fields and closures
         // say where they are themselves.
         let mut rule = rule;
         let placed = matches!(
-            node.kind,
-            Kind::Method | Kind::Section | Kind::Case | Kind::Closure | Kind::Field
+            kind,
+            CxxKind::Method | CxxKind::Section | CxxKind::Case | CxxKind::Closure | CxxKind::Field
         );
         if let Some(parent) = &parent
             && !placed
@@ -559,12 +498,12 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
         }
         rules.push(Rule::new(&scope_id(graph, id), without_captures(&rule)));
         rules.push(Rule::new(&rule_id(graph, id), rule));
-        match node.kind {
-            Kind::Call => rules.push(Rule::new(
+        match kind {
+            CxxKind::Call => rules.push(Rule::new(
                 &aux_rule_id(graph, id, "statement"),
                 json!({"any": statement_kinds(), "has": {"matches": scope_id(graph, id), "stopBy": "end"}}),
             )),
-            Kind::Switch => rules.push(Rule::new(
+            CxxKind::Switch => rules.push(Rule::new(
                 &aux_rule_id(graph, id, "cases"),
                 json!({
                     "kind": "case_statement",
@@ -579,7 +518,7 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
         }
         if node.kind.is_type()
             && node.children.iter().any(|&c| {
-                graph.nodes[c].kind == Kind::Section
+                graph.nodes[c].kind == Kind::Cxx(CxxKind::Section)
                     && graph.nodes[c].actions.iter().any(|a| matches!(a, Action::Append(_)))
             })
         {
@@ -618,6 +557,14 @@ pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
     rules
 }
 
+/// The C++ kind of a node of a C++ file.
+fn kind(graph: &Graph, id: NodeId) -> CxxKind {
+    match graph.nodes[id].kind {
+        Kind::Cxx(kind) => kind,
+        kind => unreachable!("`Graph::build` keeps `{}` out of C++ files", kind.as_str()),
+    }
+}
+
 /// The C++ side of resolving a file.
 struct Cxx<'a> {
     ast_grep: &'a AstGrep,
@@ -627,7 +574,6 @@ struct Cxx<'a> {
 impl<'a> Cxx<'a> {
     /// Binds the node to its rule's matches, an overload by its parameters'
     /// types.
-    /// Binds the node to its rule's matches of its signature, if any.
     fn bind_by_signature(&mut self, id: NodeId) {
         let node = &self.r.graph.nodes[id];
         let source = self.r.source;
@@ -643,7 +589,7 @@ impl<'a> Cxx<'a> {
             })
         });
         // A class may reopen a section; the first one is the section.
-        if node.kind == Kind::Section
+        if kind(self.r.graph, id) == CxxKind::Section
             && let Some(found) = self.r.resolution.bindings.get_mut(&id)
         {
             found.truncate(1);
@@ -888,7 +834,7 @@ impl<'a> Cxx<'a> {
             return;
         }
         let type_id = node.parent.expect("sections have a type");
-        let Some(private) = graph.child(type_id, Kind::Section, "private") else {
+        let Some(private) = graph.child(type_id, Kind::Cxx(CxxKind::Section), "private") else {
             return;
         };
         let Some(at) = self.r.single(private).map(|m| m.range.start) else {
@@ -926,10 +872,10 @@ impl<'a> Backend<'a> for Cxx<'a> {
     fn bind(&mut self, id: NodeId) {
         let node = &self.r.graph.nodes[id];
         let source = self.r.source;
-        if node.kind == Kind::Includes {
+        if kind(self.r.graph, id) == CxxKind::Includes {
             // The whole file: the preamble it adds to is found per header.
             self.r.bind_file(id);
-        } else if node.kind == Kind::Feature {
+        } else if kind(self.r.graph, id) == CxxKind::Feature {
             let found =
                 feature_pattern(&node.name).find_iter(source).map(|m| m.range().into()).collect();
             self.r.bind_spans(id, found);
@@ -943,8 +889,8 @@ impl<'a> Backend<'a> for Cxx<'a> {
     /// The statement a scope's insertions go around: its own, or for a
     /// call, the innermost statement holding it.
     fn statement_of(&self, id: NodeId) -> Option<Span> {
-        match self.r.graph.nodes[id].kind {
-            Kind::Call => self.r.enclosing_statement(id),
+        match kind(self.r.graph, id) {
+            CxxKind::Call => self.r.enclosing_statement(id),
             _ => self.r.span(id),
         }
     }
@@ -977,8 +923,8 @@ impl<'a> Backend<'a> for Cxx<'a> {
     fn plan_elements(&mut self, act: ActionId, action: &'a Elements) {
         let id = act.node;
         let node = &self.r.graph.nodes[id];
-        match (node.kind, action) {
-            (Kind::MacroList, Elements::Prepend(entries) | Elements::Append(entries)) => {
+        match (kind(self.r.graph, id), action) {
+            (CxxKind::MacroList, Elements::Prepend(entries) | Elements::Append(entries)) => {
                 let Some(range) = self.r.span(id) else {
                     return;
                 };
@@ -1005,7 +951,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     self.r.edit(act, Span::empty(last), format!(" \\\n{}", lines.join(" \\\n")));
                 }
             }
-            (Kind::Metadata, Elements::Append(lines)) => {
+            (CxxKind::Metadata, Elements::Append(lines)) => {
                 let Some(range) = self.r.span(id) else {
                     return;
                 };
@@ -1023,7 +969,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
         let id = act.node;
         let graph = self.r.graph;
         let node = &graph.nodes[id];
-        match (node.kind, action) {
+        match (kind(self.r.graph, id), action) {
             (kind, Action::Rename(rename)) if kind.is_type() => {
                 let tokens: Vec<_> =
                     self.r.matches(&tokens_id(graph, id)).iter().map(|m| m.range).collect();
@@ -1032,7 +978,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 }
             }
             (kind, Action::Friend(_) | Action::FriendTest { .. }) if kind.is_type() => {
-                let Some(private) = graph.child(id, Kind::Section, "private") else {
+                let Some(private) = graph.child(id, Kind::Cxx(CxxKind::Section), "private") else {
                     return Ok(());
                 };
                 let Some(at) = self.r.single(private).and_then(|m| self.after_colon(m)) else {
@@ -1074,7 +1020,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     }
                 }
             }
-            (Kind::Method | Kind::Field, Action::DropConst) => {
+            (CxxKind::Method | CxxKind::Field, Action::DropConst) => {
                 let Some(found) = self.r.single(id) else {
                     return Ok(());
                 };
@@ -1085,7 +1031,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 // A method's `const` with the blanks before it, a
                 // field's with those after it.
                 let range = match node.kind {
-                    Kind::Method => {
+                    Kind::Cxx(CxxKind::Method) => {
                         let before = self.r.source[..qualifier.start].trim_end().len();
                         Span::new(before, qualifier.end)
                     }
@@ -1097,14 +1043,14 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 };
                 self.r.edit(act, range, String::new());
             }
-            (Kind::Call, Action::Wrap(format)) => {
+            (CxxKind::Call, Action::Wrap(format)) => {
                 let Some(call) = self.r.single(id).map(|m| m.range) else {
                     return Ok(());
                 };
                 let text = format.replacen("{}", &self.r.source[call], 1);
                 self.r.edit(act, call, text);
             }
-            (Kind::Function, Action::RenameToImpl { name, wrapper, .. }) => {
+            (CxxKind::Function, Action::RenameToImpl { name, wrapper, .. }) => {
                 let Some(found) = self.r.single(id) else {
                     return Ok(());
                 };
@@ -1124,7 +1070,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let text = format!("\n{}\n{outer}}}\n\n{outer}{head}{{", wrapper.indented(&indent));
                 self.r.edit(act, Span::empty(at), text);
             }
-            (Kind::Method | Kind::Destructor, Action::MakeVirtual { .. }) => {
+            (CxxKind::Method | CxxKind::Destructor, Action::MakeVirtual { .. }) => {
                 // At the start of each overload's declaration, after any
                 // attributes; the graph checks their number.
                 let ranges = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
@@ -1134,13 +1080,13 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     self.r.edit(act, Span::empty(at), "virtual ".to_owned());
                 }
             }
-            (Kind::Name, Action::Rename(rename)) => {
+            (CxxKind::Name, Action::Rename(rename)) => {
                 let tokens = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
                 for range in tokens {
                     self.r.edit_beside(act, range, rename.clone());
                 }
             }
-            (Kind::Feature, Action::SetDefault { value, .. }) => {
+            (CxxKind::Feature, Action::SetDefault { value, .. }) => {
                 // In every definition, one per `#if` branch.
                 let ranges = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
                 for range in ranges {
@@ -1183,7 +1129,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 };
                 self.r.edit(act, Span::new(start, specifier.end), String::new());
             }
-            (Kind::Includes, Action::AddIncludes(headers)) => {
+            (CxxKind::Includes, Action::AddIncludes(headers)) => {
                 let added = crate::lang::cxx::include::add(
                     self.ast_grep,
                     Language::Cxx,
@@ -1202,7 +1148,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     self.r.edit_beside(act, Span::empty(at), insertion.text);
                 }
             }
-            (Kind::Function, Action::Then { code, result_var, return_type }) => {
+            (CxxKind::Function, Action::Then { code, result_var, return_type }) => {
                 let Some(found) = self.r.single(id) else {
                     return Ok(());
                 };
@@ -1248,7 +1194,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let text = format!("{indent}}}();\n{}\n", code.indented(&indent));
                 self.r.edit(act, Span::empty(tail), text);
             }
-            (Kind::Function, Action::Before(code)) => {
+            (CxxKind::Function, Action::Before(code)) => {
                 let Some(found) = self.r.single(id) else {
                     return Ok(());
                 };
@@ -1260,7 +1206,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let at = body.start + 1;
                 self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
             }
-            (Kind::Includes, Action::AfterIncludes(code)) => {
+            (CxxKind::Includes, Action::AfterIncludes(code)) => {
                 match crate::lang::cxx::include::after(
                     self.ast_grep,
                     Language::Cxx,
@@ -1271,12 +1217,12 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     None => self.r.conflict(id, Conflict::NoDirectiveToInsertAfter),
                 }
             }
-            (Kind::Enum, Action::AddEntries { entries, last }) => {
+            (CxxKind::Enum, Action::AddEntries { entries, last }) => {
                 self.add_entries(act, entries, last.as_deref())
             }
-            (Kind::Section, Action::Prepend(code)) => self.prepend_member(act, code),
-            (Kind::Section, Action::Append(blocks)) => self.append_member(act, blocks),
-            (Kind::Function, Action::Prepend(code)) => {
+            (CxxKind::Section, Action::Prepend(code)) => self.prepend_member(act, code),
+            (CxxKind::Section, Action::Append(blocks)) => self.append_member(act, blocks),
+            (CxxKind::Function, Action::Prepend(code)) => {
                 let Some(found) = self.r.single(id) else {
                     return Ok(());
                 };
@@ -1300,11 +1246,11 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let text = format!("\n{}", code.indented(&indent));
                 self.r.edit(act, Span::empty(at), text);
             }
-            // Resolved by `text`, once the scopes are bound.
-            (Kind::Regex, Action::Regex { .. }) => {}
-            (Kind::Condition, Action::AddOr(clause)) => self.extend_condition(act, "||", clause),
-            (Kind::Condition, Action::AddAnd(clause)) => self.extend_condition(act, "&&", clause),
-            (Kind::Condition | Kind::Else | Kind::Loop, Action::Prepend(code)) => {
+            (CxxKind::Condition, Action::AddOr(clause)) => self.extend_condition(act, "||", clause),
+            (CxxKind::Condition, Action::AddAnd(clause)) => {
+                self.extend_condition(act, "&&", clause)
+            }
+            (CxxKind::Condition | CxxKind::Else | CxxKind::Loop, Action::Prepend(code)) => {
                 let Some(found) = self.r.single(id) else {
                     return Ok(());
                 };
@@ -1318,7 +1264,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let at = body.start + 1;
                 self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
             }
-            (Kind::Call, Action::AddArgument(argument)) => {
+            (CxxKind::Call, Action::AddArgument(argument)) => {
                 let Some(args) = self.r.single(id).map(|m| m.captures["ARGS"]) else {
                     return Ok(());
                 };
@@ -1330,13 +1276,13 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 };
                 self.r.edit(act, range, text);
             }
-            (Kind::Call, Action::ReplaceCallee(callee)) => {
+            (CxxKind::Call, Action::ReplaceCallee(callee)) => {
                 let Some(function) = self.r.single(id).map(|m| m.captures["FUNCTION"]) else {
                     return Ok(());
                 };
                 self.r.edit(act, function, callee.clone());
             }
-            (Kind::Construction, Action::ReplaceConstruction { with, factory, .. }) => {
+            (CxxKind::Construction, Action::ReplaceConstruction { with, factory, .. }) => {
                 let sites = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
                 for site in sites {
                     let range = match factory {
@@ -1349,10 +1295,10 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     }
                 }
             }
-            (Kind::Switch, Action::AddCases(blocks)) => {
+            (CxxKind::Switch, Action::AddCases(blocks)) => {
                 self.add_cases(act, blocks)?;
             }
-            (Kind::Case, Action::AddLabels(labels)) => {
+            (CxxKind::Case, Action::AddLabels(labels)) => {
                 let Some(at) = self.after_case_colon(id) else {
                     return Ok(());
                 };
@@ -1362,7 +1308,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let text: String = labels.iter().map(|l| format!("\n{indent}case {l}:")).collect();
                 self.r.edit(act, Span::empty(at), text);
             }
-            (Kind::Case, Action::Prepend(code)) => {
+            (CxxKind::Case, Action::Prepend(code)) => {
                 let Some(at) = self.after_case_colon(id) else {
                     return Ok(());
                 };
@@ -1379,7 +1325,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 };
                 self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
             }
-            (Kind::Closure, Action::AddCapture(captures)) => {
+            (CxxKind::Closure, Action::AddCapture(captures)) => {
                 let Some(list) = self.r.single(id).map(|m| m.captures["CAPTURES"]) else {
                     return Ok(());
                 };
@@ -1392,7 +1338,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 };
                 self.r.edit(act, range, text);
             }
-            (Kind::Field, Action::SetValue(value)) => {
+            (CxxKind::Field, Action::SetValue(value)) => {
                 let Some(found) = self.r.single(id) else {
                     return Ok(());
                 };
@@ -1404,7 +1350,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     }
                 }
             }
-            (Kind::PpIf, Action::SetCondition { value, .. }) => {
+            (CxxKind::PpIf, Action::SetCondition { value, .. }) => {
                 let ranges = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
                 let branches = preprocessor::branches(self.r.source);
                 for range in ranges {
@@ -1425,7 +1371,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     }
                 }
             }
-            (Kind::PpIf, Action::AddOr(clause) | Action::AddAnd(clause)) => {
+            (CxxKind::PpIf, Action::AddOr(clause) | Action::AddAnd(clause)) => {
                 let Some(range) = self.r.single(id).map(|m| m.range).or_else(|| self.r.span(id))
                 else {
                     return Ok(());
@@ -1435,7 +1381,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let (range, text) = extended_expression(self.r.source, condition, joint, clause);
                 self.r.edit(act, range, text);
             }
-            (Kind::Metadata, Action::MoveToEnd) => {
+            (CxxKind::Metadata, Action::MoveToEnd) => {
                 let Some(range) = self.r.span(id) else {
                     return Ok(());
                 };
@@ -1452,13 +1398,13 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 let block = self.r.source[range].to_owned();
                 self.r.edit_beside(act, Span::empty(at), format!("{lead}{block}\n"));
             }
-            (Kind::Function, Action::MoveOut) => {
+            (CxxKind::Function, Action::MoveOut) => {
                 let Some(function) = self.r.span(id) else {
                     return Ok(());
                 };
                 let namespace = node
                     .parent
-                    .filter(|&p| self.r.graph.nodes[p].kind == Kind::Namespace)
+                    .filter(|&p| self.r.graph.nodes[p].kind == Kind::Cxx(CxxKind::Namespace))
                     .and_then(|p| self.r.span(p));
                 let Some(namespace) = namespace else {
                     self.r.conflict(id, Conflict::NotInNamespace);
@@ -1494,7 +1440,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                     made_by: act,
                 });
             }
-            (Kind::StaticAssert, Action::Adjust(by)) => {
+            (CxxKind::StaticAssert, Action::Adjust(by)) => {
                 let Some(condition) = self.r.single(id).map(|m| m.captures["CONDITION"]) else {
                     return Ok(());
                 };
@@ -1531,15 +1477,15 @@ fn feature_pattern(name: &str) -> regex::Regex {
 /// macro list or a metadata block; `None` for any other scope.
 fn text_scope(node: &crate::graph::Node, source: &str) -> Option<Vec<Span>> {
     Some(match node.kind {
-        Kind::PpIf => preprocessor::branches(source)
+        Kind::Cxx(CxxKind::PpIf) => preprocessor::branches(source)
             .into_iter()
             .filter(|b| collapse(&source[b.directive.argument].replace("\\\n", " ")) == node.name)
             .map(|b| b.range)
             .collect(),
-        Kind::MacroList => {
+        Kind::Cxx(CxxKind::MacroList) => {
             preprocessor::macro_lists(source, &node.name).into_iter().map(|m| m.range).collect()
         }
-        Kind::Metadata => preprocessor::metadata(source, &node.name),
+        Kind::Cxx(CxxKind::Metadata) => preprocessor::metadata(source, &node.name),
         _ => return None,
     })
 }

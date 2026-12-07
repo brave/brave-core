@@ -12,7 +12,7 @@ use starlark::starlark_module;
 use starlark::values::dict::DictRef;
 use starlark::values::Value;
 
-use crate::decl::{Action, Elements, Kind};
+use crate::decl::{Action, Elements, Json5Kind, Kind};
 
 use super::keywords::{strings, SharedKeywords};
 use super::{declare, Node};
@@ -92,7 +92,7 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("json5.entry: none of `set`, `set_runtime_feature_state` and `remove` given");
         }
-        declare(eval, Kind::Json5Entry, name, actions, &[])
+        declare(eval, Kind::Json5(Json5Kind::Entry), name, actions, &[])
     }
 
     /// The list the file's top-level object holds under `key`.
@@ -138,6 +138,6 @@ pub(super) fn json5_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("json5.list: neither `prepend` nor `append` given");
         }
-        declare(eval, Kind::Json5List, key, actions, &[])
+        declare(eval, Kind::Json5(Json5Kind::List), key, actions, &[])
     }
 }

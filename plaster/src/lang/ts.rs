@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::code::{append_to_list, body_insertion, collapse, list_elements, spaced};
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, Kind, Qualifier, Statement};
+use crate::decl::{Action, Code, Kind, Qualifier, Statement, TsKind};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::lines::{line_indent, line_start};
@@ -101,22 +101,46 @@ fn imports_rule() -> Rule {
     )
 }
 
+/// The TypeScript kind of a node of a TypeScript file.
+fn kind(graph: &Graph, id: NodeId) -> TsKind {
+    match graph.nodes[id].kind {
+        Kind::Ts(kind) => kind,
+        kind => unreachable!("`Graph::build` keeps `{}` out of TypeScript files", kind.as_str()),
+    }
+}
+
+/// The rules finding the node and what its actions edit; none for the
+/// file's imports, which bind the whole file.
+fn ts_rules(graph: &Graph, id: NodeId) -> Vec<Rule> {
+    let Some(declaration) = declaration(graph, id) else {
+        return Vec::new();
+    };
+    let mut rules = vec![];
+    match kind(graph, id) {
+        TsKind::Call => rules.push(statement_rule(graph, id, &declaration)),
+        TsKind::Type | TsKind::Interface => rules.push(members_rule(graph, id, &declaration)),
+        TsKind::Enum => rules.push(entries_rule(graph, id, &declaration)),
+        _ => {}
+    }
+    rules.push(scope_rule(graph, id, declaration));
+    rules
+}
+
 /// The declaration a node is: one at the top level of the file, exported
 /// or not; a member of its enclosing class; or a construct anywhere within
-/// its enclosing scope.
-fn declaration(graph: &Graph, id: NodeId) -> Value {
+/// its enclosing scope. The file's imports are none.
+fn declaration(graph: &Graph, id: NodeId) -> Option<Value> {
     let node = &graph.nodes[id];
-    let within_code = matches!(
-        node.kind,
-        Kind::TsVariable | Kind::TsCall | Kind::TsStatement | Kind::TsObjectKey
-    );
+    let kind = kind(graph, id);
+    let within_code =
+        matches!(kind, TsKind::Variable | TsKind::Call | TsKind::Statement | TsKind::ObjectKey);
     let inside = match node.parent {
         Some(parent) if within_code => {
-            let mut owner = declaration(graph, parent);
+            let mut owner = declaration(graph, parent)?;
             owner["stopBy"] = json!("end");
             Some(owner)
         }
-        Some(parent) => Some(json!({"kind": "class_body", "inside": declaration(graph, parent)})),
+        Some(parent) => Some(json!({"kind": "class_body", "inside": declaration(graph, parent)?})),
         None if within_code => None,
         None => Some(json!({"any": [
             {"kind": "program"},
@@ -124,29 +148,30 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
         ]})),
     };
     let name = json!({"field": "name", "regex": exact(&node.name)});
-    let mut rule = match node.kind {
-        Kind::TsType => json!({
+    let mut rule = match kind {
+        TsKind::Imports => return None,
+        TsKind::Type => json!({
             "any": kinds(&["class_declaration", "abstract_class_declaration"]),
             "has": name,
         }),
-        Kind::TsInterface => json!({"kind": "interface_declaration", "has": name}),
-        Kind::TsEnum => json!({"kind": "enum_declaration", "has": name}),
-        Kind::TsFunction => json!({"kind": "function_declaration", "has": name}),
-        Kind::TsMethod => json!({"kind": "method_definition", "has": name}),
-        Kind::TsProperties => json!({
+        TsKind::Interface => json!({"kind": "interface_declaration", "has": name}),
+        TsKind::Enum => json!({"kind": "enum_declaration", "has": name}),
+        TsKind::Function => json!({"kind": "function_declaration", "has": name}),
+        TsKind::Method => json!({"kind": "method_definition", "has": name}),
+        TsKind::Properties => json!({
             "kind": "method_definition",
             "regex": r"^static\s",
             "has": {"field": "name", "regex": "^properties$"},
         }),
-        Kind::TsVariable => json!({"kind": "variable_declarator", "has": name}),
-        Kind::TsObjectKey => {
+        TsKind::Variable => json!({"kind": "variable_declarator", "has": name}),
+        TsKind::ObjectKey => {
             let key = regex::escape(&node.name);
             json!({
                 "kind": "pair",
                 "has": {"field": "key", "regex": format!("^(?:{key}|'{key}'|\"{key}\")$")},
             })
         }
-        Kind::TsCall => {
+        TsKind::Call => {
             let mut all = vec![json!({"has": {"field": "function", "regex": spaced(&node.name)}})];
             if let Some(Qualifier::Argument(argument)) = &node.qualifier {
                 all.push(
@@ -156,39 +181,36 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             json!({"kind": "call_expression", "all": all})
         }
         // By its start: the graph requires a single match.
-        Kind::TsStatement => {
+        TsKind::Statement => {
             let text = spaced(&node.name);
             json!({"any": statement_kinds(), "regex": &text[..text.len() - 1]})
         }
-        _ => unreachable!("only TypeScript declarations have a declaration rule"),
     };
     if let Some(inside) = inside {
         rule["inside"] = inside;
     }
-    rule
+    Some(rule)
 }
 
 /// The node's rule, capturing what its actions edit.
-fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
-    let node = &graph.nodes[id];
-    let mut rule = declaration(graph, id);
+fn scope_rule(graph: &Graph, id: NodeId, declaration: Value) -> Rule {
+    let mut rule = declaration;
     let has = |field: &str, capture: &str| json!({"has": {"field": field, "pattern": format!("${capture}")}});
-    let captures = match node.kind {
-        Kind::TsType | Kind::TsInterface | Kind::TsEnum | Kind::TsMethod | Kind::TsFunction => {
+    let captures = match kind(graph, id) {
+        TsKind::Type | TsKind::Interface | TsKind::Enum | TsKind::Method | TsKind::Function => {
             vec![has("body", "BODY")]
         }
-        Kind::TsProperties => vec![json!({"has": {
+        TsKind::Properties => vec![json!({"has": {
             "field": "body",
             "has": {"kind": "return_statement", "has": {"kind": "object", "pattern": "$OBJECT"}},
         }})],
-        Kind::TsVariable => vec![optional_capture(
+        TsKind::Variable => vec![optional_capture(
             json!({"field": "value", "pattern": "$VALUE"}),
             json!({"field": "value", "pattern": "$_"}),
         )],
-        Kind::TsObjectKey => vec![has("value", "VALUE")],
-        Kind::TsCall => vec![has("function", "CALLEE"), has("arguments", "ARGS")],
-        Kind::TsStatement => Vec::new(),
-        _ => unreachable!("only TypeScript declarations have a scope rule"),
+        TsKind::ObjectKey => vec![has("value", "VALUE")],
+        TsKind::Call => vec![has("function", "CALLEE"), has("arguments", "ARGS")],
+        TsKind::Imports | TsKind::Statement => Vec::new(),
     };
     // After the declaration's own conditions, if it has any.
     let mut all = rule["all"].as_array().cloned().unwrap_or_default();
@@ -200,14 +222,14 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
 }
 
 /// The statements holding the call: the innermost is its statement.
-fn statement_rule(graph: &Graph, id: NodeId) -> Rule {
-    let mut call = declaration(graph, id);
+fn statement_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
+    let mut call = declaration.clone();
     call["stopBy"] = json!("end");
     Rule::new(&aux_rule_id(graph, id, "statement"), json!({"any": statement_kinds(), "has": call}))
 }
 
 /// The members of a class or an interface, by name.
-fn members_rule(graph: &Graph, id: NodeId) -> Rule {
+fn members_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
     Rule::new(
         &aux_rule_id(graph, id, "members"),
         json!({
@@ -219,7 +241,7 @@ fn members_rule(graph: &Graph, id: NodeId) -> Rule {
             ]),
             "inside": {
                 "any": kinds(&["class_body", "interface_body", "object_type"]),
-                "inside": declaration(graph, id),
+                "inside": declaration,
             },
             "all": [{"has": {"field": "name", "pattern": "$NAME"}}],
         }),
@@ -227,12 +249,12 @@ fn members_rule(graph: &Graph, id: NodeId) -> Rule {
 }
 
 /// The entries of an enum: `NAME = value`, or `NAME`.
-fn entries_rule(graph: &Graph, id: NodeId) -> Rule {
+fn entries_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
     Rule::new(
         &aux_rule_id(graph, id, "entries"),
         json!({
             "any": kinds(&["enum_assignment", "property_identifier"]),
-            "inside": {"kind": "enum_body", "inside": declaration(graph, id)},
+            "inside": {"kind": "enum_body", "inside": declaration},
         }),
     )
 }
@@ -438,15 +460,15 @@ impl<'a> Backend<'a> for Ts<'a> {
     }
 
     fn bind(&mut self, id: NodeId) {
-        match self.r.graph.nodes[id].kind {
-            Kind::TsImports => self.r.bind_file(id),
+        match kind(self.r.graph, id) {
+            TsKind::Imports => self.r.bind_file(id),
             _ => self.r.bind(id, |_| true),
         }
     }
 
     fn plan_node(&mut self, id: NodeId) -> Result<()> {
-        match self.r.graph.nodes[id].kind {
-            Kind::TsImports => {
+        match kind(self.r.graph, id) {
+            TsKind::Imports => {
                 self.plan_imports(id);
                 Ok(())
             }
@@ -457,8 +479,8 @@ impl<'a> Backend<'a> for Ts<'a> {
     /// The statement a scope's insertions go around: its own, or for a
     /// call, the innermost statement holding it.
     fn statement_of(&self, id: NodeId) -> Option<Span> {
-        match self.r.graph.nodes[id].kind {
-            Kind::TsCall => self.r.enclosing_statement(id),
+        match kind(self.r.graph, id) {
+            TsKind::Call => self.r.enclosing_statement(id),
             _ => self.r.span(id),
         }
     }
@@ -467,7 +489,7 @@ impl<'a> Backend<'a> for Ts<'a> {
     fn plan_statement(&mut self, act: ActionId, action: &'a Statement) {
         match action {
             Statement::InsertBefore(code) | Statement::InsertAfter(code)
-                if self.r.graph.nodes[act.node].kind == Kind::TsMethod =>
+                if kind(self.r.graph, act.node) == TsKind::Method =>
             {
                 let after = matches!(action, Statement::InsertAfter(_));
                 self.insert_beside_member(act, code, after);
@@ -532,17 +554,7 @@ impl<'a> Backend<'a> for Ts<'a> {
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
     let nodes = resolver::nodes(graph, file);
     let mut rules = vec![first_statement_rule(), imports_rule()];
-    for &id in &nodes {
-        let node = &graph.nodes[id];
-        match node.kind {
-            Kind::TsImports => continue,
-            Kind::TsCall => rules.push(statement_rule(graph, id)),
-            Kind::TsType | Kind::TsInterface => rules.push(members_rule(graph, id)),
-            Kind::TsEnum => rules.push(entries_rule(graph, id)),
-            _ => {}
-        }
-        rules.push(scope_rule(graph, id));
-    }
+    rules.extend(nodes.iter().flat_map(|&id| ts_rules(graph, id)));
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
     resolver::run(&mut Ts { r: Resolver::new(graph, source, &found) }, &nodes)
 }

@@ -14,7 +14,7 @@ use serde_json::json;
 
 use crate::ast_grep::{AstGrep, Rule};
 use crate::conflict::Conflict;
-use crate::decl::{Action, Elements, Kind};
+use crate::decl::{Action, Elements, Json5Kind, Kind};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::lines::{indent_lines, line_indent};
@@ -65,13 +65,12 @@ fn list_rule(id: &str, key: &str) -> Rule {
     )
 }
 
-fn rule_for(graph: &Graph, id: NodeId) -> Rule {
+fn rule_for(graph: &Graph, id: NodeId, kind: Json5Kind) -> Rule {
     let node = &graph.nodes[id];
     let rule_id = format!("node_{id}");
-    match node.kind {
-        Kind::Json5Entry => entry_rule(&rule_id, &node.name),
-        Kind::Json5List => list_rule(&rule_id, &node.name),
-        _ => unreachable!("only JSON5 scopes are resolved here"),
+    match kind {
+        Json5Kind::Entry => entry_rule(&rule_id, &node.name),
+        Json5Kind::List => list_rule(&rule_id, &node.name),
     }
 }
 
@@ -124,12 +123,16 @@ fn field_id(id: NodeId, index: usize) -> String {
 /// and the edits its actions make.
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
     let mut resolution = Resolution::default();
-    let nodes: Vec<_> = graph
+    let scopes: Vec<(NodeId, Json5Kind)> = graph
         .file_nodes(file)
         .into_iter()
-        .filter(|&id| matches!(graph.nodes[id].kind, Kind::Json5Entry | Kind::Json5List))
+        .filter_map(|id| match graph.nodes[id].kind {
+            Kind::Json5(kind) => Some((id, kind)),
+            _ => None,
+        })
         .collect();
-    let mut rules: Vec<Rule> = nodes.iter().map(|&id| rule_for(graph, id)).collect();
+    let nodes: Vec<NodeId> = scopes.iter().map(|&(id, _)| id).collect();
+    let mut rules: Vec<Rule> = scopes.iter().map(|&(id, kind)| rule_for(graph, id, kind)).collect();
     for &id in &nodes {
         for (index, action) in graph.nodes[id].actions.iter().enumerate() {
             if let Action::SetField { name, .. } = action {

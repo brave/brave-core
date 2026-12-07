@@ -14,7 +14,7 @@ use starlark::values::tuple::UnpackTuple;
 use starlark::values::Value;
 
 use crate::code::collapse;
-use crate::decl::{Action, Code, Kind, Qualifier, Statement};
+use crate::decl::{Action, Code, JavaKind, Kind, Qualifier, Statement};
 
 use super::keywords::{
     around, body_actions, entries, qualify, qualify_by_params, strings, with_actions,
@@ -162,7 +162,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("java.imports: neither `add` nor `remove` given");
         }
-        declare(eval, Kind::JavaImports, "", actions, &[])
+        declare(eval, Kind::Java(JavaKind::Imports), "", actions, &[])
     }
 
     /// A class, interface, enum, record or annotation type, by its name.
@@ -263,7 +263,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = append {
             actions.push(Action::Append(vec![Code::new(code)]));
         }
-        let node = declare(eval, Kind::JavaType, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Type), name, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("java.type")?;
         with_actions(eval, node, shared)
@@ -402,7 +402,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             _ => bail!("java.method: `rename_to_impl` and `wrapper` go together, with an optional `impl_visibility`"),
         }
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::JavaMethod, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Method), name, actions, &children.items)?;
         let node = qualify_by_params(eval, node, params)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
@@ -476,7 +476,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             modifier_actions("java.constructor", visibility, add_modifiers, drop_modifiers)?;
         actions.extend(annotation_actions("java.constructor", add_annotation, remove_annotation)?);
         actions.extend(body_actions(prepend, append));
-        let node = declare(eval, Kind::JavaConstructor, "", actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Constructor), "", actions, &children.items)?;
         let node = qualify_by_params(eval, node, params)?;
         let shared = SharedKeywords { remove, disable, before_return, ..Default::default() }
             .actions("java.constructor")?;
@@ -548,7 +548,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::SetValue(value.to_owned()));
         }
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::JavaField, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Field), name, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("java.field")?;
         with_actions(eval, node, shared)
@@ -621,7 +621,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = call_scope(
             eval,
-            Kind::JavaCall,
+            Kind::Java(JavaKind::Call),
             callee,
             &children.items,
             where_arg,
@@ -691,7 +691,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = statement_scope(
             eval,
-            Kind::JavaStatement,
+            Kind::Java(JavaKind::Statement),
             "java.statement",
             text,
             &children.items,
@@ -768,7 +768,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = condition_scope(
             eval,
-            Kind::JavaCondition,
+            Kind::Java(JavaKind::Condition),
             expr,
             &children.items,
             add_or,
@@ -826,7 +826,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         initialiser_scope(
             eval,
-            Kind::JavaInitialiser,
+            Kind::Java(JavaKind::Initialiser),
             "java.initialiser",
             var,
             append_element,
@@ -893,8 +893,14 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node =
-            switch_scope(eval, Kind::JavaSwitch, "java.switch", expr, &children.items, add_case)?;
+        let node = switch_scope(
+            eval,
+            Kind::Java(JavaKind::Switch),
+            "java.switch",
+            expr,
+            &children.items,
+            add_case,
+        )?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, disable, ..Default::default() }.actions("java.switch")?;
@@ -955,7 +961,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = case_scope(
             eval,
-            Kind::JavaCase,
+            Kind::Java(JavaKind::Case),
             "java.case",
             label,
             &children.items,
@@ -1025,7 +1031,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
             (false, None) => Vec::new(),
         };
         let name = name.trim_start_matches('@');
-        declare(eval, Kind::JavaAnnotation, name, actions, &children.items)
+        declare(eval, Kind::Java(JavaKind::Annotation), name, actions, &children.items)
     }
 
     /// The enclosing type's `static { ... }` block.
@@ -1070,7 +1076,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = append {
             actions.push(Action::Append(vec![Code::new(code)]));
         }
-        let node = declare(eval, Kind::JavaStaticBlock, "", actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::StaticBlock), "", actions, &children.items)?;
         let shared =
             SharedKeywords { remove, ..Default::default() }.actions("java.static_block")?;
         with_actions(eval, node, shared)
@@ -1136,7 +1142,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         if !added.is_empty() {
             actions.push(Action::AddEntries { entries: added, last: None });
         }
-        let node = declare(eval, Kind::JavaEnum, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::Enum), name, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("java.enum")?;
         with_actions(eval, node, shared)
@@ -1205,7 +1211,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         if !added.is_empty() {
             actions.push(Action::AddEntries { entries: added, last: None });
         }
-        let node = declare(eval, Kind::JavaIntDef, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Java(JavaKind::IntDef), name, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("java.intdef")?;
         with_actions(eval, node, shared)
@@ -1267,7 +1273,8 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
         if let Some(code) = append {
             actions.push(Action::Append(vec![Code::new(code)]));
         }
-        let node = declare(eval, Kind::JavaAnonymous, r#type, actions, &children.items)?;
+        let node =
+            declare(eval, Kind::Java(JavaKind::Anonymous), r#type, actions, &children.items)?;
         let node = qualify(eval, node, args.map(|a| Qualifier::Argument(collapse(a))));
         Ok(node)
     }
@@ -1329,7 +1336,7 @@ pub(super) fn java_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         construction_scope(
             eval,
-            Kind::JavaConstruction,
+            Kind::Java(JavaKind::Construction),
             "java.construction",
             r#type,
             Some(replace),

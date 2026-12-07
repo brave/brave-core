@@ -13,7 +13,7 @@ use starlark::values::dict::DictRef;
 use starlark::values::tuple::UnpackTuple;
 use starlark::values::Value;
 
-use crate::decl::{Action, Elements, Kind, Statement};
+use crate::decl::{Action, Elements, Kind, Statement, TsKind};
 
 use super::keywords::{
     around, body_actions, codes, entries, strings, with_actions, with_argument_position, with_nth,
@@ -132,7 +132,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("ts.imports: neither `add` nor `add_named` given");
         }
-        declare(eval, Kind::TsImports, "", actions, &[])
+        declare(eval, Kind::Ts(TsKind::Imports), "", actions, &[])
     }
 
     /// A class, at the top level of the file, exported or not.
@@ -207,7 +207,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let actions = ts_members_action("ts.type", add_members, after)?;
-        let node = declare(eval, Kind::TsType, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::Type), name, actions, &children.items)?;
         let shared = SharedKeywords { remove, rename, ..Default::default() }.actions("ts.type")?;
         with_actions(eval, node, shared)
     }
@@ -263,7 +263,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("ts.interface: none of `add_members`, `remove` and `rename` given");
         }
-        declare(eval, Kind::TsInterface, name, actions, &[])
+        declare(eval, Kind::Ts(TsKind::Interface), name, actions, &[])
     }
 
     /// A method of the enclosing class, a getter or a static one among them.
@@ -356,7 +356,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = body_actions(prepend, append);
         actions.extend(around(insert_before, insert_after));
-        let node = declare(eval, Kind::TsMethod, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::Method), name, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
@@ -412,7 +412,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         } else {
             vec![Action::Elements(Elements::Append(properties))]
         };
-        declare(eval, Kind::TsProperties, "", actions, &children.items)
+        declare(eval, Kind::Ts(TsKind::Properties), "", actions, &children.items)
     }
 
     /// An enum, at the top level of the file, exported or not.
@@ -460,7 +460,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("ts.enum: none of `add_entries`, `remove` and `rename` given");
         }
-        declare(eval, Kind::TsEnum, name, actions, &[])
+        declare(eval, Kind::Ts(TsKind::Enum), name, actions, &[])
     }
 
     /// A `const`, `let` or `var` declaration within the enclosing scope.
@@ -522,7 +522,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let actions =
             element_actions("ts.variable", append_element, remove_element, replace_element)?;
-        let node = declare(eval, Kind::TsVariable, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::Variable), name, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, rename, ..Default::default() }.actions("ts.variable")?;
         with_actions(eval, node, shared)
@@ -575,7 +575,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let actions = body_actions(prepend, append);
-        let node = declare(eval, Kind::TsFunction, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::Function), name, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, rename, disable, before_return, ..Default::default() }
                 .actions("ts.function")?;
@@ -636,7 +636,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
         if !entries.is_empty() {
             actions.push(Action::InsertElementsAfter(entries));
         }
-        let node = declare(eval, Kind::TsObjectKey, key, actions, &children.items)?;
+        let node = declare(eval, Kind::Ts(TsKind::ObjectKey), key, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
         let shared = SharedKeywords { remove, ..Default::default() }.actions("ts.object_key")?;
         with_actions(eval, node, shared)
@@ -722,7 +722,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = call_scope(
             eval,
-            Kind::TsCall,
+            Kind::Ts(TsKind::Call),
             callee,
             &children.items,
             where_arg,
@@ -789,7 +789,7 @@ pub(super) fn ts_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = statement_scope(
             eval,
-            Kind::TsStatement,
+            Kind::Ts(TsKind::Statement),
             "ts.statement",
             text,
             &children.items,

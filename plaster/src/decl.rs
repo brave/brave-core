@@ -60,9 +60,33 @@ impl Code {
     }
 }
 
-/// What a scope matches: one per scope the vocabulary declares.
+/// What a scope matches: one per scope the vocabulary declares, by the
+/// language whose files it is declared for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
 pub enum Kind {
+    /// A C++ scope.
+    Cxx(CxxKind),
+    /// A Java scope.
+    Java(JavaKind),
+    /// A TypeScript scope.
+    Ts(TsKind),
+    /// A Python scope.
+    Py(PyKind),
+    /// A GN scope.
+    Gn(GnKind),
+    /// A JSON5 scope.
+    Json5(Json5Kind),
+    /// A scope of a file as text, in any language.
+    Text(TextKind),
+    /// A whole token within the enclosing scope, outside strings and comments.
+    Token,
+    /// A regex, matched within the enclosing scope or the whole file.
+    Regex,
+}
+
+/// What a C++ scope matches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
+pub enum CxxKind {
     /// A class, struct or union.
     Type,
     /// A struct, which `cxx.struct` matches alone.
@@ -82,102 +106,6 @@ pub enum Kind {
     Includes,
     /// A named enum.
     Enum,
-    /// A Python file, which loads Brave's `chromium_src` override.
-    PyOverride,
-    /// A Python file's imports.
-    PyImports,
-    /// A Python class.
-    PyType,
-    /// A Python function at the top level.
-    PyFunction,
-    /// A method of a Python class.
-    PyMethod,
-    /// A Python assignment, augmented or not, by its target.
-    PyAssignment,
-    /// A Python call, by its callee, qualified by an argument.
-    PyCall,
-    /// A key of a Python dict literal.
-    PyDictKey,
-    /// A dict literal in a list, by the value of a key, qualified by the
-    /// key.
-    PyEntry,
-    /// A Python `if`, by its condition.
-    PyCondition,
-    /// A Python file's `if __name__ == '__main__':`.
-    PyMainGuard,
-    /// A Python statement, by its text or the start of it.
-    PyStatement,
-    /// A TypeScript file's imports.
-    TsImports,
-    /// A TypeScript call, by its callee, qualified by an argument.
-    TsCall,
-    /// A TypeScript class.
-    TsType,
-    /// A method of a TypeScript class, including getters and statics.
-    TsMethod,
-    /// The object a class's `static get properties()` returns.
-    TsProperties,
-    /// A TypeScript interface.
-    TsInterface,
-    /// A TypeScript enum.
-    TsEnum,
-    /// A TypeScript `const`, `let` or `var`, by the name it declares.
-    TsVariable,
-    /// A TypeScript function declaration.
-    TsFunction,
-    /// A key of an object literal.
-    TsObjectKey,
-    /// A TypeScript statement, by its text or the start of it.
-    TsStatement,
-    /// An entry of a JSON5 list, by its `name`.
-    Json5Entry,
-    /// A list a JSON5 file's top-level object holds, by its key.
-    Json5List,
-    /// A Java file's imports.
-    JavaImports,
-    /// A Java class, interface, enum, record or annotation type.
-    JavaType,
-    /// A Java method, qualified by its parameter types.
-    JavaMethod,
-    /// A Java constructor, qualified by its parameter types.
-    JavaConstructor,
-    /// A Java field.
-    JavaField,
-    /// A Java enum.
-    JavaEnum,
-    /// An `@IntDef` annotation type with its constants.
-    JavaIntDef,
-    /// An anonymous class, by the type it instantiates.
-    JavaAnonymous,
-    /// The sites constructing a type: `new X(...)` and `X::new`.
-    JavaConstruction,
-    /// A Java method call, by its callee, qualified by an argument.
-    JavaCall,
-    /// A Java statement, by its text.
-    JavaStatement,
-    /// A Java `if`, by its condition.
-    JavaCondition,
-    /// The array or `List.of(...)` a Java variable is initialised with.
-    JavaInitialiser,
-    /// A Java `switch`, by what it switches on.
-    JavaSwitch,
-    /// A case of a Java `switch`, by one of its labels.
-    JavaCase,
-    /// A Java type's `static { ... }` block.
-    JavaStaticBlock,
-    /// An annotation on the enclosing Java declaration, by its name.
-    JavaAnnotation,
-    /// A GN target, by the name it is declared with.
-    GnTarget,
-    /// A GN `template()`, by name.
-    GnTemplate,
-    /// An `if` block directly in a GN target, by its condition.
-    GnCondition,
-    /// A GN file's imports.
-    GnImports,
-    /// A GN variable the file assigns at the top level, or one an import
-    /// supplies.
-    GnVariable,
     /// A name's tokens across the file, whether or not it is defined there.
     Name,
     /// A C++ namespace, by name; `""` is the anonymous namespace.
@@ -217,212 +145,316 @@ pub enum Kind {
     Else,
     /// A C++ `for` or `while` loop, by its header.
     Loop,
-    /// A whole token within the enclosing scope, outside strings and comments.
-    Token,
+}
+
+impl CxxKind {
+    /// Whether the kind is a class-like declaration.
+    pub fn is_type(self) -> bool {
+        matches!(self, CxxKind::Type | CxxKind::Struct | CxxKind::Union)
+    }
+
+    /// The call declaring the kind, e.g. `"cxx.type"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CxxKind::Type => "cxx.type",
+            CxxKind::Struct => "cxx.struct",
+            CxxKind::Union => "cxx.union",
+            CxxKind::Method => "cxx.method",
+            CxxKind::Section => "cxx.section",
+            CxxKind::Function => "cxx.function",
+            CxxKind::Feature => "cxx.feature",
+            CxxKind::Includes => "cxx.includes",
+            CxxKind::Enum => "cxx.enum",
+            CxxKind::Name => "cxx.name",
+            CxxKind::Namespace => "cxx.namespace",
+            CxxKind::Statement => "cxx.statement",
+            CxxKind::Condition => "cxx.condition",
+            CxxKind::Call => "cxx.call",
+            CxxKind::Construction => "cxx.construction",
+            CxxKind::Switch => "cxx.switch",
+            CxxKind::Case => "cxx.case",
+            CxxKind::Initialiser => "cxx.initialiser",
+            CxxKind::Closure => "cxx.closure",
+            CxxKind::Field => "cxx.field",
+            CxxKind::PpIf => "cxx.pp_if",
+            CxxKind::MacroList => "cxx.macro_list",
+            CxxKind::Metadata => "cxx.metadata",
+            CxxKind::StaticAssert => "cxx.static_assert",
+            CxxKind::Constructor => "cxx.constructor",
+            CxxKind::Destructor => "cxx.destructor",
+            CxxKind::Else => "cxx.else_of",
+            CxxKind::Loop => "cxx.loop",
+        }
+    }
+}
+
+/// What a Java scope matches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
+pub enum JavaKind {
+    /// A Java file's imports.
+    Imports,
+    /// A Java class, interface, enum, record or annotation type.
+    Type,
+    /// A Java method, qualified by its parameter types.
+    Method,
+    /// A Java constructor, qualified by its parameter types.
+    Constructor,
+    /// A Java field.
+    Field,
+    /// A Java enum.
+    Enum,
+    /// An `@IntDef` annotation type with its constants.
+    IntDef,
+    /// An anonymous class, by the type it instantiates.
+    Anonymous,
+    /// The sites constructing a type: `new X(...)` and `X::new`.
+    Construction,
+    /// A Java method call, by its callee, qualified by an argument.
+    Call,
+    /// A Java statement, by its text.
+    Statement,
+    /// A Java `if`, by its condition.
+    Condition,
+    /// The array or `List.of(...)` a Java variable is initialised with.
+    Initialiser,
+    /// A Java `switch`, by what it switches on.
+    Switch,
+    /// A case of a Java `switch`, by one of its labels.
+    Case,
+    /// A Java type's `static { ... }` block.
+    StaticBlock,
+    /// An annotation on the enclosing Java declaration, by its name.
+    Annotation,
+}
+
+impl JavaKind {
+    /// The call declaring the kind, e.g. `"java.imports"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            JavaKind::Imports => "java.imports",
+            JavaKind::Type => "java.type",
+            JavaKind::Method => "java.method",
+            JavaKind::Constructor => "java.constructor",
+            JavaKind::Field => "java.field",
+            JavaKind::Enum => "java.enum",
+            JavaKind::IntDef => "java.intdef",
+            JavaKind::Anonymous => "java.anonymous",
+            JavaKind::Construction => "java.construction",
+            JavaKind::Call => "java.call",
+            JavaKind::Statement => "java.statement",
+            JavaKind::Condition => "java.condition",
+            JavaKind::Initialiser => "java.initialiser",
+            JavaKind::Switch => "java.switch",
+            JavaKind::Case => "java.case",
+            JavaKind::StaticBlock => "java.static_block",
+            JavaKind::Annotation => "java.annotation",
+        }
+    }
+}
+
+/// What a TypeScript scope matches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
+pub enum TsKind {
+    /// A TypeScript file's imports.
+    Imports,
+    /// A TypeScript call, by its callee, qualified by an argument.
+    Call,
+    /// A TypeScript class.
+    Type,
+    /// A method of a TypeScript class, including getters and statics.
+    Method,
+    /// The object a class's `static get properties()` returns.
+    Properties,
+    /// A TypeScript interface.
+    Interface,
+    /// A TypeScript enum.
+    Enum,
+    /// A TypeScript `const`, `let` or `var`, by the name it declares.
+    Variable,
+    /// A TypeScript function declaration.
+    Function,
+    /// A key of an object literal.
+    ObjectKey,
+    /// A TypeScript statement, by its text or the start of it.
+    Statement,
+}
+
+impl TsKind {
+    /// The call declaring the kind, e.g. `"ts.imports"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            TsKind::Imports => "ts.imports",
+            TsKind::Call => "ts.call",
+            TsKind::Type => "ts.type",
+            TsKind::Method => "ts.method",
+            TsKind::Properties => "ts.properties",
+            TsKind::Interface => "ts.interface",
+            TsKind::Enum => "ts.enum",
+            TsKind::Variable => "ts.variable",
+            TsKind::Function => "ts.function",
+            TsKind::ObjectKey => "ts.object_key",
+            TsKind::Statement => "ts.statement",
+        }
+    }
+}
+
+/// What a Python scope matches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
+pub enum PyKind {
+    /// A Python file, which loads Brave's `chromium_src` override.
+    Override,
+    /// A Python file's imports.
+    Imports,
+    /// A Python class.
+    Type,
+    /// A Python function at the top level.
+    Function,
+    /// A method of a Python class.
+    Method,
+    /// A Python assignment, augmented or not, by its target.
+    Assignment,
+    /// A Python call, by its callee, qualified by an argument.
+    Call,
+    /// A key of a Python dict literal.
+    DictKey,
+    /// A dict literal in a list, by the value of a key, qualified by the
+    /// key.
+    Entry,
+    /// A Python `if`, by its condition.
+    Condition,
+    /// A Python file's `if __name__ == '__main__':`.
+    MainGuard,
+    /// A Python statement, by its text or the start of it.
+    Statement,
+}
+
+impl PyKind {
+    /// The call declaring the kind, e.g. `"py.inline_chromium_src_override"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PyKind::Override => "py.inline_chromium_src_override",
+            PyKind::Imports => "py.imports",
+            PyKind::Type => "py.type",
+            PyKind::Function => "py.function",
+            PyKind::Method => "py.method",
+            PyKind::Assignment => "py.assignment",
+            PyKind::Call => "py.call",
+            PyKind::DictKey => "py.dict_key",
+            PyKind::Entry => "py.entry",
+            PyKind::Condition => "py.condition",
+            PyKind::MainGuard => "py.main_guard",
+            PyKind::Statement => "py.statement",
+        }
+    }
+}
+
+/// What a GN scope matches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
+pub enum GnKind {
+    /// A GN target, by the name it is declared with.
+    Target,
+    /// A GN `template()`, by name.
+    Template,
+    /// An `if` block directly in a GN target, by its condition.
+    Condition,
+    /// A GN file's imports.
+    Imports,
+    /// A GN variable the file assigns at the top level, or one an import
+    /// supplies.
+    Variable,
+}
+
+impl GnKind {
+    /// The call declaring the kind, e.g. `"gn.target"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            GnKind::Target => "gn.target",
+            GnKind::Template => "gn.template",
+            GnKind::Condition => "gn.condition",
+            GnKind::Imports => "gn.imports",
+            GnKind::Variable => "gn.variable",
+        }
+    }
+}
+
+/// What a JSON5 scope matches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
+pub enum Json5Kind {
+    /// An entry of a JSON5 list, by its `name`.
+    Entry,
+    /// A list a JSON5 file's top-level object holds, by its key.
+    List,
+}
+
+impl Json5Kind {
+    /// The call declaring the kind, e.g. `"json5.entry"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Json5Kind::Entry => "json5.entry",
+            Json5Kind::List => "json5.list",
+        }
+    }
+}
+
+/// What a text scope matches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Allocative)]
+pub enum TextKind {
     /// Text within the enclosing scope, a literal or a pattern, code goes
     /// beside.
     Anchor,
     /// A file as text.
-    TextFile,
+    File,
     /// A line, by its text, whitespace aside.
-    TextLine,
+    Line,
     /// The lines from the one holding a start text to the one holding an end
     /// text.
-    TextRegion,
-    /// A regex, matched within the enclosing scope or the whole file.
-    Regex,
+    Region,
+}
+
+impl TextKind {
+    /// The call declaring the kind, e.g. `"anchor"`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            TextKind::Anchor => "anchor",
+            TextKind::File => "text.file",
+            TextKind::Line => "text.line",
+            TextKind::Region => "text.region",
+        }
+    }
 }
 
 impl Kind {
     /// The language of the files the kind can be declared for; one every
-    /// language shares can be declared for any file.
+    /// language shares, resolved by the shared vocabulary, can be declared
+    /// for any file.
     pub fn language(self) -> Option<Language> {
         match self {
-            Kind::Type
-            | Kind::Struct
-            | Kind::Union
-            | Kind::Method
-            | Kind::Section
-            | Kind::Function
-            | Kind::Feature
-            | Kind::Includes
-            | Kind::Enum
-            | Kind::Name
-            | Kind::Namespace
-            | Kind::Statement
-            | Kind::Condition
-            | Kind::Call
-            | Kind::Construction
-            | Kind::Switch
-            | Kind::Case
-            | Kind::Initialiser
-            | Kind::Closure
-            | Kind::Field
-            | Kind::PpIf
-            | Kind::MacroList
-            | Kind::Metadata
-            | Kind::StaticAssert
-            | Kind::Constructor
-            | Kind::Destructor
-            | Kind::Else
-            | Kind::Loop => Some(Language::Cxx),
-            Kind::GnTarget
-            | Kind::GnTemplate
-            | Kind::GnCondition
-            | Kind::GnImports
-            | Kind::GnVariable => Some(Language::Gn),
-            Kind::PyOverride
-            | Kind::PyImports
-            | Kind::PyType
-            | Kind::PyFunction
-            | Kind::PyMethod
-            | Kind::PyAssignment
-            | Kind::PyCall
-            | Kind::PyDictKey
-            | Kind::PyEntry
-            | Kind::PyCondition
-            | Kind::PyMainGuard
-            | Kind::PyStatement => Some(Language::Python),
-            Kind::TsImports
-            | Kind::TsCall
-            | Kind::TsType
-            | Kind::TsMethod
-            | Kind::TsProperties
-            | Kind::TsInterface
-            | Kind::TsEnum
-            | Kind::TsVariable
-            | Kind::TsFunction
-            | Kind::TsObjectKey
-            | Kind::TsStatement => Some(Language::TypeScript),
-            Kind::Json5Entry | Kind::Json5List => Some(Language::Json5),
-            Kind::JavaImports
-            | Kind::JavaType
-            | Kind::JavaMethod
-            | Kind::JavaConstructor
-            | Kind::JavaField
-            | Kind::JavaEnum
-            | Kind::JavaIntDef
-            | Kind::JavaAnonymous
-            | Kind::JavaConstruction
-            | Kind::JavaCall
-            | Kind::JavaStatement
-            | Kind::JavaCondition
-            | Kind::JavaInitialiser
-            | Kind::JavaSwitch
-            | Kind::JavaCase
-            | Kind::JavaStaticBlock
-            | Kind::JavaAnnotation => Some(Language::Java),
-            Kind::Token
-            | Kind::Anchor
-            | Kind::TextFile
-            | Kind::TextLine
-            | Kind::TextRegion
-            | Kind::Regex => None,
+            Kind::Cxx(_) => Some(Language::Cxx),
+            Kind::Java(_) => Some(Language::Java),
+            Kind::Ts(_) => Some(Language::TypeScript),
+            Kind::Py(_) => Some(Language::Python),
+            Kind::Gn(_) => Some(Language::Gn),
+            Kind::Json5(_) => Some(Language::Json5),
+            Kind::Text(_) | Kind::Token | Kind::Regex => None,
         }
     }
 
-    /// Whether the vocabulary every language shares resolves the kind,
-    /// rather than its file's language's.
-    pub fn is_shared(self) -> bool {
-        matches!(
-            self,
-            Kind::Token
-                | Kind::Anchor
-                | Kind::TextFile
-                | Kind::TextLine
-                | Kind::TextRegion
-                | Kind::Regex
-        )
-    }
-
-    /// Whether the kind is a class-like declaration.
+    /// Whether the kind is a C++ class-like declaration.
     pub fn is_type(self) -> bool {
-        matches!(self, Kind::Type | Kind::Struct | Kind::Union)
+        matches!(self, Kind::Cxx(kind) if kind.is_type())
     }
 
     /// The call declaring the kind, e.g. `cxx.function`.
     pub fn as_str(self) -> &'static str {
         match self {
-            Kind::Type => "cxx.type",
-            Kind::Struct => "cxx.struct",
-            Kind::Union => "cxx.union",
-            Kind::Method => "cxx.method",
-            Kind::Section => "cxx.section",
-            Kind::Function => "cxx.function",
-            Kind::Feature => "cxx.feature",
-            Kind::Includes => "cxx.includes",
-            Kind::Enum => "cxx.enum",
-            Kind::PyOverride => "py.inline_chromium_src_override",
-            Kind::PyImports => "py.imports",
-            Kind::PyType => "py.type",
-            Kind::PyFunction => "py.function",
-            Kind::PyMethod => "py.method",
-            Kind::PyAssignment => "py.assignment",
-            Kind::PyCall => "py.call",
-            Kind::PyDictKey => "py.dict_key",
-            Kind::PyEntry => "py.entry",
-            Kind::PyCondition => "py.condition",
-            Kind::PyMainGuard => "py.main_guard",
-            Kind::PyStatement => "py.statement",
-            Kind::TsImports => "ts.imports",
-            Kind::TsCall => "ts.call",
-            Kind::TsType => "ts.type",
-            Kind::TsMethod => "ts.method",
-            Kind::TsProperties => "ts.properties",
-            Kind::TsInterface => "ts.interface",
-            Kind::TsEnum => "ts.enum",
-            Kind::TsVariable => "ts.variable",
-            Kind::TsFunction => "ts.function",
-            Kind::TsObjectKey => "ts.object_key",
-            Kind::TsStatement => "ts.statement",
-            Kind::Json5Entry => "json5.entry",
-            Kind::Json5List => "json5.list",
-            Kind::JavaImports => "java.imports",
-            Kind::JavaType => "java.type",
-            Kind::JavaMethod => "java.method",
-            Kind::JavaConstructor => "java.constructor",
-            Kind::JavaField => "java.field",
-            Kind::JavaEnum => "java.enum",
-            Kind::JavaIntDef => "java.intdef",
-            Kind::JavaAnonymous => "java.anonymous",
-            Kind::JavaConstruction => "java.construction",
-            Kind::JavaCall => "java.call",
-            Kind::JavaStatement => "java.statement",
-            Kind::JavaCondition => "java.condition",
-            Kind::JavaInitialiser => "java.initialiser",
-            Kind::JavaSwitch => "java.switch",
-            Kind::JavaCase => "java.case",
-            Kind::JavaStaticBlock => "java.static_block",
-            Kind::JavaAnnotation => "java.annotation",
-            Kind::GnTarget => "gn.target",
-            Kind::GnTemplate => "gn.template",
-            Kind::GnCondition => "gn.condition",
-            Kind::GnImports => "gn.imports",
-            Kind::GnVariable => "gn.variable",
-            Kind::Name => "cxx.name",
-            Kind::Namespace => "cxx.namespace",
-            Kind::Statement => "cxx.statement",
-            Kind::Condition => "cxx.condition",
-            Kind::Call => "cxx.call",
-            Kind::Construction => "cxx.construction",
-            Kind::Switch => "cxx.switch",
-            Kind::Case => "cxx.case",
-            Kind::Initialiser => "cxx.initialiser",
-            Kind::Closure => "cxx.closure",
-            Kind::Field => "cxx.field",
-            Kind::PpIf => "cxx.pp_if",
-            Kind::MacroList => "cxx.macro_list",
-            Kind::Metadata => "cxx.metadata",
-            Kind::StaticAssert => "cxx.static_assert",
-            Kind::Constructor => "cxx.constructor",
-            Kind::Destructor => "cxx.destructor",
-            Kind::Else => "cxx.else_of",
-            Kind::Loop => "cxx.loop",
+            Kind::Cxx(kind) => kind.as_str(),
+            Kind::Java(kind) => kind.as_str(),
+            Kind::Ts(kind) => kind.as_str(),
+            Kind::Py(kind) => kind.as_str(),
+            Kind::Gn(kind) => kind.as_str(),
+            Kind::Json5(kind) => kind.as_str(),
+            Kind::Text(kind) => kind.as_str(),
             Kind::Token => "replace_token",
-            Kind::Anchor => "anchor",
-            Kind::TextFile => "text.file",
-            Kind::TextLine => "text.line",
-            Kind::TextRegion => "text.region",
             Kind::Regex => "re.match",
         }
     }

@@ -9,7 +9,7 @@
 
 use anyhow::{anyhow, Result};
 
-use crate::decl::{Action, Code, Kind, Pattern, Qualifier, Statement};
+use crate::decl::{Action, Code, Kind, Pattern, Qualifier, Statement, TextKind};
 use crate::graph::{ActionId, Edit, Graph, Resolution};
 use crate::span::Span;
 
@@ -95,15 +95,15 @@ fn line_start(source: &str, offset: usize) -> usize {
 }
 
 /// What a text scope or an anchor binds within `scope`.
-fn bind(node: &crate::graph::Node, source: &str, scope: Span) -> Result<Vec<Span>> {
+fn bind(node: &crate::graph::Node, kind: TextKind, source: &str, scope: Span) -> Result<Vec<Span>> {
     let collapse = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
-    Ok(match node.kind {
-        Kind::TextFile => vec![Span::up_to(source.len())],
-        Kind::TextLine => {
+    Ok(match kind {
+        TextKind::File => vec![Span::up_to(source.len())],
+        TextKind::Line => {
             let wanted = collapse(&node.name);
             lines(source, scope).into_iter().filter(|l| collapse(&source[*l]) == wanted).collect()
         }
-        Kind::TextRegion => {
+        TextKind::Region => {
             let end_text = match &node.qualifier {
                 Some(Qualifier::End(end)) => end.as_str(),
                 _ => "",
@@ -120,7 +120,7 @@ fn bind(node: &crate::graph::Node, source: &str, scope: Span) -> Result<Vec<Span
             }
             found
         }
-        Kind::Anchor => {
+        TextKind::Anchor => {
             let Some(Action::AnchorCode { pattern, .. }) = node.actions.first() else {
                 unreachable!("anchors hold their pattern");
             };
@@ -130,7 +130,6 @@ fn bind(node: &crate::graph::Node, source: &str, scope: Span) -> Result<Vec<Span
                 .map(|(span, _)| span.shifted(scope.start))
                 .collect()
         }
-        _ => unreachable!("only text scopes and anchors bind here"),
     })
 }
 
@@ -143,27 +142,33 @@ fn plan(node: &crate::graph::Node, source: &str, range: Span) -> Vec<(usize, Spa
     let mut edits = Vec::new();
     for (index, action) in node.actions.iter().enumerate() {
         let edit = match (node.kind, action) {
-            (Kind::TextFile, Action::Prepend(code)) => {
+            (Kind::Text(TextKind::File), Action::Prepend(code)) => {
                 (Span::empty(0), format!("{}\n", code.as_str()))
             }
-            (Kind::TextFile, Action::Append(blocks)) => {
+            (Kind::Text(TextKind::File), Action::Append(blocks)) => {
                 let lead = if source.is_empty() || source.ends_with('\n') { "" } else { "\n" };
                 let text: String = blocks.iter().map(|c| format!("{}\n", c.as_str())).collect();
                 (Span::empty(source.len()), format!("{lead}{text}"))
             }
-            (Kind::TextLine | Kind::Anchor, Action::Statement(Statement::InsertBefore(code)))
-            | (Kind::Anchor, Action::AnchorCode { code, after: false, .. }) => {
+            (
+                Kind::Text(TextKind::Line | TextKind::Anchor),
+                Action::Statement(Statement::InsertBefore(code)),
+            )
+            | (Kind::Text(TextKind::Anchor), Action::AnchorCode { code, after: false, .. }) => {
                 (Span::empty(before), format!("{}\n", lines_of(code)))
             }
-            (Kind::TextLine | Kind::Anchor, Action::Statement(Statement::InsertAfter(code)))
-            | (Kind::Anchor, Action::AnchorCode { code, after: true, .. }) => {
+            (
+                Kind::Text(TextKind::Line | TextKind::Anchor),
+                Action::Statement(Statement::InsertAfter(code)),
+            )
+            | (Kind::Text(TextKind::Anchor), Action::AnchorCode { code, after: true, .. }) => {
                 (Span::empty(after), format!("\n{}", lines_of(code)))
             }
-            (Kind::TextLine, Action::Statement(Statement::Replace(code))) => {
+            (Kind::Text(TextKind::Line), Action::Statement(Statement::Replace(code))) => {
                 (Span::new(before + indent.len(), after), lines_of(code).trim_start().to_owned())
             }
             // After the region's first line, and before its last.
-            (Kind::TextRegion, Action::Prepend(code)) => {
+            (Kind::Text(TextKind::Region), Action::Prepend(code)) => {
                 let at = line_end(source, range.start);
                 (
                     Span::empty(at),
@@ -171,7 +176,7 @@ fn plan(node: &crate::graph::Node, source: &str, range: Span) -> Vec<(usize, Spa
                 )
             }
             // At the indentation of the lines within, if it has any.
-            (Kind::TextRegion, Action::Append(blocks)) => {
+            (Kind::Text(TextKind::Region), Action::Append(blocks)) => {
                 let at = line_start(source, range.end);
                 let inner = match at > range.start && line_start(source, at - 1) > range.start {
                     true => crate::lines::line_indent(source, line_start(source, at - 1)),
@@ -195,7 +200,7 @@ fn plan(node: &crate::graph::Node, source: &str, range: Span) -> Vec<(usize, Spa
 pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolution) -> Result<()> {
     for id in graph.file_nodes(file) {
         let node = &graph.nodes[id];
-        if matches!(node.kind, Kind::TextFile | Kind::TextLine | Kind::TextRegion | Kind::Anchor) {
+        if let Kind::Text(kind) = node.kind {
             let scope = match node.parent {
                 None => Span::up_to(source.len()),
                 Some(parent) => match resolution.bindings.get(&parent).map(Vec::as_slice) {
@@ -203,7 +208,7 @@ pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolut
                     _ => continue,
                 },
             };
-            let mut found = bind(node, source, scope)?;
+            let mut found = bind(node, kind, source, scope)?;
             if let Some(nth) = node.nth {
                 found = found.into_iter().nth(nth as usize - 1).into_iter().collect();
             }

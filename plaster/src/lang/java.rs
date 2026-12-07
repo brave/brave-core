@@ -18,7 +18,7 @@ use crate::code::{
     parenthesised, removal, spaced,
 };
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, Kind, Qualifier, Statement};
+use crate::decl::{Action, Code, JavaKind, Kind, Qualifier, Statement};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::lang::cases::{self, CaseStyle};
 use crate::language::Language;
@@ -103,39 +103,77 @@ fn body_of(owner: Value) -> Value {
     ]})
 }
 
+/// The Java kind of a node of a Java file.
+fn kind(graph: &Graph, id: NodeId) -> JavaKind {
+    match graph.nodes[id].kind {
+        Kind::Java(kind) => kind,
+        kind => unreachable!("`Graph::build` keeps `{}` out of Java files", kind.as_str()),
+    }
+}
+
+/// The rules finding the node and what its actions edit; none for the
+/// file's imports, which bind the whole file.
+fn java_rules(graph: &Graph, id: NodeId) -> Vec<Rule> {
+    let Some(declaration) = declaration(graph, id) else {
+        return Vec::new();
+    };
+    let kind = kind(graph, id);
+    let mut rules = vec![];
+    if matches!(graph.nodes[id].qualifier, Some(Qualifier::Parameters(_))) {
+        rules.push(params_rule(graph, id, &declaration));
+    }
+    match kind {
+        JavaKind::Constructor => rules.push(invocation_rule(graph, id, &declaration)),
+        JavaKind::Enum => rules.push(constants_rule(graph, id, &declaration)),
+        JavaKind::IntDef => {
+            rules.push(constants_rule(graph, id, &declaration));
+            rules.push(intdef_values_rule(graph, id, &declaration));
+        }
+        JavaKind::Call => rules.push(statement_rule(graph, id, &declaration)),
+        JavaKind::Case => rules.push(labels_rule(graph, id, &declaration)),
+        JavaKind::Switch => rules.push(groups_rule(graph, id, &declaration)),
+        _ => {}
+    }
+    rules.push(scope_rule(graph, id, declaration));
+    rules
+}
+
 /// The declaration a node is: a member directly in its enclosing type's
-/// body, or a construct anywhere within its enclosing scope.
-fn declaration(graph: &Graph, id: NodeId) -> Value {
+/// body, or a construct anywhere within its enclosing scope. The file's
+/// imports are none.
+fn declaration(graph: &Graph, id: NodeId) -> Option<Value> {
     let node = &graph.nodes[id];
+    let kind = kind(graph, id);
     let within_code = matches!(
-        node.kind,
-        Kind::JavaAnonymous
-            | Kind::JavaConstruction
-            | Kind::JavaCall
-            | Kind::JavaStatement
-            | Kind::JavaCondition
-            | Kind::JavaInitialiser
-            | Kind::JavaSwitch
+        kind,
+        JavaKind::Anonymous
+            | JavaKind::Construction
+            | JavaKind::Call
+            | JavaKind::Statement
+            | JavaKind::Condition
+            | JavaKind::Initialiser
+            | JavaKind::Switch
     );
     let inside = match node.parent {
-        Some(parent) if node.kind == Kind::JavaAnnotation => {
-            Some(json!({"kind": "modifiers", "inside": declaration(graph, parent)}))
+        Some(parent) if kind == JavaKind::Annotation => {
+            Some(json!({"kind": "modifiers", "inside": declaration(graph, parent)?}))
         }
-        Some(parent) if node.kind == Kind::JavaCase => {
-            Some(json!({"kind": "switch_block", "inside": declaration(graph, parent)}))
+        Some(parent) if kind == JavaKind::Case => {
+            Some(json!({"kind": "switch_block", "inside": declaration(graph, parent)?}))
         }
         Some(parent) if within_code => {
-            let mut owner = declaration(graph, parent);
+            let mut owner = declaration(graph, parent)?;
             owner["stopBy"] = json!("end");
             Some(owner)
         }
-        Some(parent) => Some(body_of(declaration(graph, parent))),
+        Some(parent) => Some(body_of(declaration(graph, parent)?)),
         None if within_code => None,
         None => Some(json!({"kind": "program"})),
     };
     let name = json!({"field": "name", "regex": exact(&node.name)});
-    let mut rule = match node.kind {
-        Kind::JavaType => json!({
+    let mut rule = match kind {
+        JavaKind::Imports => return None,
+        JavaKind::Type => json!({
             "any": [
                 {"kind": "class_declaration"},
                 {"kind": "interface_declaration"},
@@ -145,19 +183,19 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             ],
             "has": name,
         }),
-        Kind::JavaEnum => json!({"kind": "enum_declaration", "has": name}),
-        Kind::JavaIntDef => json!({"kind": "annotation_type_declaration", "has": name}),
-        Kind::JavaMethod => json!({"kind": "method_declaration", "has": name}),
-        Kind::JavaConstructor => json!({"kind": "constructor_declaration"}),
-        Kind::JavaField => {
+        JavaKind::Enum => json!({"kind": "enum_declaration", "has": name}),
+        JavaKind::IntDef => json!({"kind": "annotation_type_declaration", "has": name}),
+        JavaKind::Method => json!({"kind": "method_declaration", "has": name}),
+        JavaKind::Constructor => json!({"kind": "constructor_declaration"}),
+        JavaKind::Field => {
             json!({"kind": "field_declaration", "has": {"field": "declarator", "has": name}})
         }
-        Kind::JavaAnonymous => json!({
+        JavaKind::Anonymous => json!({
             "kind": "object_creation_expression",
             "has": {"field": "type", "regex": format!("^{}(<.*>)?$", regex::escape(&node.name))},
         }),
         // The type constructed, or the type a constructor reference names.
-        Kind::JavaConstruction => json!({
+        JavaKind::Construction => json!({
             "regex": exact(&node.name),
             "all": [{"any": [
                 {"kind": "type_identifier"},
@@ -172,7 +210,7 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
                 {"nthChild": 1, "inside": {"kind": "method_reference", "regex": "::\\s*new$"}},
             ],
         }),
-        Kind::JavaCall => {
+        JavaKind::Call => {
             let (object, method) = match node.name.rsplit_once('.') {
                 Some((object, method)) => (Some(object), method),
                 None => (None, node.name.as_str()),
@@ -189,23 +227,23 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             json!({"kind": "method_invocation", "all": all})
         }
         // By its start: the graph requires a single match.
-        Kind::JavaStatement => {
+        JavaKind::Statement => {
             let text = spaced(&node.name);
             json!({"any": statement_kinds(), "regex": &text[..text.len() - 1]})
         }
-        Kind::JavaCondition => json!({
+        JavaKind::Condition => json!({
             "kind": "if_statement",
             "has": {"field": "condition", "regex": parenthesised(&node.name)},
         }),
-        Kind::JavaInitialiser => json!({
+        JavaKind::Initialiser => json!({
             "kind": "variable_declarator",
             "has": {"field": "name", "regex": exact(&node.name)},
         }),
-        Kind::JavaSwitch => json!({
+        JavaKind::Switch => json!({
             "kind": "switch_expression",
             "has": {"field": "condition", "regex": parenthesised(&node.name)},
         }),
-        Kind::JavaCase => {
+        JavaKind::Case => {
             let label = match node.name.as_str() {
                 "default" => "^default$".to_owned(),
                 label => {
@@ -219,23 +257,22 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
                 "has": {"kind": "switch_label", "regex": label},
             })
         }
-        Kind::JavaStaticBlock => json!({"kind": "static_initializer"}),
-        Kind::JavaAnnotation => json!({
+        JavaKind::StaticBlock => json!({"kind": "static_initializer"}),
+        JavaKind::Annotation => json!({
             "any": [{"kind": "marker_annotation"}, {"kind": "annotation"}],
             "has": {"field": "name", "regex": exact(&node.name)},
         }),
-        _ => unreachable!("only Java declarations have a declaration rule"),
     };
     if let Some(inside) = inside {
         rule["inside"] = inside;
     }
-    rule
+    Some(rule)
 }
 
 /// The node's rule, capturing what its actions edit.
-fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
+fn scope_rule(graph: &Graph, id: NodeId, declaration: Value) -> Rule {
     let node = &graph.nodes[id];
-    let mut rule = declaration(graph, id);
+    let mut rule = declaration;
     let modifiers = optional_capture(
         json!({"kind": "modifiers", "pattern": "$MODIFIERS"}),
         json!({"kind": "modifiers"}),
@@ -246,8 +283,8 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
             json!({"field": field, "pattern": "$_"}),
         )
     };
-    let captures = match node.kind {
-        Kind::JavaType | Kind::JavaEnum | Kind::JavaIntDef => json!([
+    let captures = match kind(graph, id) {
+        JavaKind::Type | JavaKind::Enum | JavaKind::IntDef => json!([
             {"has": {"field": "name", "pattern": "$NAME"}},
             {"has": {"field": "body", "pattern": "$BODY"}},
             modifiers,
@@ -255,34 +292,34 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
             optional("interfaces", "INTERFACES"),
             optional("type_parameters", "TYPE_PARAMETERS"),
         ]),
-        Kind::JavaMethod => json!([
+        JavaKind::Method => json!([
             modifiers,
             optional("body", "BODY"),
             {"has": {"field": "name", "pattern": "$NAME"}},
         ]),
-        Kind::JavaConstructor => json!([modifiers, optional("body", "BODY")]),
-        Kind::JavaCall => json!([
+        JavaKind::Constructor => json!([modifiers, optional("body", "BODY")]),
+        JavaKind::Call => json!([
             {"has": {"field": "name", "pattern": "$NAME"}},
             {"has": {"field": "arguments", "pattern": "$ARGS"}},
             optional("object", "OBJECT"),
         ]),
-        Kind::JavaCondition => json!([
+        JavaKind::Condition => json!([
             {"has": {"field": "condition", "pattern": "$CONDITION"}},
             optional_capture(
                 json!({"field": "consequence", "kind": "block", "pattern": "$BODY"}),
                 json!({"field": "consequence", "kind": "block"}),
             ),
         ]),
-        Kind::JavaInitialiser => json!([{"has": {
+        JavaKind::Initialiser => json!([{"has": {
             "field": "value",
             "pattern": "$VALUE",
             "any": [{"kind": "array_initializer"}, {"kind": "method_invocation"}],
             "all": [optional("arguments", "ARGS")],
         }}]),
-        Kind::JavaSwitch => json!([{"has": {"field": "body", "pattern": "$BODY"}}]),
-        Kind::JavaStaticBlock => json!([{"has": {"kind": "block", "pattern": "$BODY"}}]),
-        Kind::JavaStatement | Kind::JavaCase => json!(null),
-        Kind::JavaField => json!([
+        JavaKind::Switch => json!([{"has": {"field": "body", "pattern": "$BODY"}}]),
+        JavaKind::StaticBlock => json!([{"has": {"kind": "block", "pattern": "$BODY"}}]),
+        JavaKind::Statement | JavaKind::Case => json!(null),
+        JavaKind::Field => json!([
             modifiers,
             {"has": {
                 "field": "declarator",
@@ -291,12 +328,11 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
                 "all": [optional("value", "VALUE")],
             }},
         ]),
-        Kind::JavaAnonymous => json!([
+        JavaKind::Anonymous => json!([
             {"has": {"kind": "class_body", "pattern": "$BODY"}},
             {"has": {"field": "arguments", "pattern": "$ARGS"}},
         ]),
-        Kind::JavaConstruction | Kind::JavaAnnotation => json!(null),
-        _ => unreachable!("only Java declarations have a scope rule"),
+        JavaKind::Imports | JavaKind::Construction | JavaKind::Annotation => json!(null),
     };
     if let Some(captures) = captures.as_array() {
         // After the declaration's own conditions, if it has any.
@@ -308,35 +344,35 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
 }
 
 /// The statements holding the call: the innermost is its statement.
-fn statement_rule(graph: &Graph, id: NodeId) -> Rule {
-    let mut call = declaration(graph, id);
+fn statement_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
+    let mut call = declaration.clone();
     call["stopBy"] = json!("end");
     Rule::new(&aux_rule_id(graph, id, "statement"), json!({"any": statement_kinds(), "has": call}))
 }
 
 /// The labels of a case, and the cases and labels of a switch.
-fn labels_rule(graph: &Graph, id: NodeId) -> Rule {
+fn labels_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
     Rule::new(
         &aux_rule_id(graph, id, "labels"),
-        json!({"kind": "switch_label", "inside": declaration(graph, id)}),
+        json!({"kind": "switch_label", "inside": declaration}),
     )
 }
 
-fn groups_rule(graph: &Graph, id: NodeId) -> Rule {
+fn groups_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
     Rule::new(
         &aux_rule_id(graph, id, "groups"),
         json!({
             "any": [{"kind": "switch_block_statement_group"}, {"kind": "switch_rule"}],
-            "inside": {"kind": "switch_block", "inside": declaration(graph, id)},
+            "inside": {"kind": "switch_block", "inside": declaration},
         }),
     )
 }
 
 /// The constants of an enum, or of an `@IntDef` annotation type.
-fn constants_rule(graph: &Graph, id: NodeId) -> Rule {
-    let owner = declaration(graph, id);
+fn constants_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
+    let owner = declaration.clone();
     let rule = match graph.nodes[id].kind {
-        Kind::JavaEnum => json!({
+        Kind::Java(JavaKind::Enum) => json!({
             "kind": "enum_constant",
             "inside": {"kind": "enum_body", "inside": owner},
         }),
@@ -356,7 +392,7 @@ fn constants_rule(graph: &Graph, id: NodeId) -> Rule {
 }
 
 /// The values an `@IntDef` lists, and comments among them.
-fn intdef_values_rule(graph: &Graph, id: NodeId) -> Rule {
+fn intdef_values_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
     Rule::new(
         &aux_rule_id(graph, id, "values"),
         json!({
@@ -374,7 +410,7 @@ fn intdef_values_rule(graph: &Graph, id: NodeId) -> Rule {
                     "inside": {
                         "kind": "annotation",
                         "has": {"field": "name", "regex": "^IntDef$"},
-                        "inside": {"kind": "modifiers", "inside": declaration(graph, id)},
+                        "inside": {"kind": "modifiers", "inside": declaration},
                     },
                 },
             },
@@ -383,12 +419,12 @@ fn intdef_values_rule(graph: &Graph, id: NodeId) -> Rule {
 }
 
 /// The parameters of each declaration the node may be.
-fn params_rule(graph: &Graph, id: NodeId) -> Rule {
+fn params_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
     Rule::new(
         &aux_rule_id(graph, id, "params"),
         json!({
             "any": [{"kind": "formal_parameter"}, {"kind": "spread_parameter"}],
-            "inside": {"kind": "formal_parameters", "inside": declaration(graph, id)},
+            "inside": {"kind": "formal_parameters", "inside": declaration},
             "all": [optional_capture(
                 json!({"field": "type", "pattern": "$TYPE"}),
                 json!({"field": "type", "pattern": "$_"}),
@@ -398,12 +434,12 @@ fn params_rule(graph: &Graph, id: NodeId) -> Rule {
 }
 
 /// A constructor's opening `super(...)` or `this(...)`.
-fn invocation_rule(graph: &Graph, id: NodeId) -> Rule {
+fn invocation_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
     Rule::new(
         &aux_rule_id(graph, id, "invocation"),
         json!({
             "kind": "explicit_constructor_invocation",
-            "inside": {"kind": "constructor_body", "inside": declaration(graph, id)},
+            "inside": {"kind": "constructor_body", "inside": declaration},
         }),
     )
 }
@@ -475,14 +511,14 @@ impl<'a> Java<'a> {
     /// Binds the node to its rule's matches that its qualifier, if it has
     /// one, tells apart: an overload by its parameters' types, an anonymous
     /// class by its arguments.
-    /// Binds the node to its rule's matches of its qualifier, if any.
     fn bind_qualified(&mut self, id: NodeId) {
         let node = &self.r.graph.nodes[id];
+        let call = kind(self.r.graph, id) == JavaKind::Call;
         let source = self.r.source;
         let params = self.r.matches(&aux_rule_id(self.r.graph, id, "params"));
         self.r.bind(id, |m| match &node.qualifier {
             // A call is matched by its argument in its rule.
-            None | Some(Qualifier::Argument(_)) if node.kind == Kind::JavaCall => true,
+            None | Some(Qualifier::Argument(_)) if call => true,
             Some(Qualifier::Argument(wanted)) => {
                 let args = &source[m.captures["ARGS"]];
                 collapse(args.trim_start_matches('(').trim_end_matches(')')) == *wanted
@@ -916,7 +952,7 @@ impl<'a> Java<'a> {
         // On a line of its own, as Java style has it, except on a field.
         let at = found.range.start;
         let text = match self.r.graph.nodes[act.node].kind {
-            Kind::JavaField => format!("{annotation} "),
+            Kind::Java(JavaKind::Field) => format!("{annotation} "),
             _ => format!("{annotation}\n{}", line_indent(self.r.source, at)),
         };
         self.r.edit(act, Span::empty(at), text);
@@ -1147,8 +1183,8 @@ impl<'a> Backend<'a> for Java<'a> {
     }
 
     fn bind(&mut self, id: NodeId) {
-        match self.r.graph.nodes[id].kind {
-            Kind::JavaImports => self.r.bind_file(id),
+        match kind(self.r.graph, id) {
+            JavaKind::Imports => self.r.bind_file(id),
             _ => self.bind_qualified(id),
         }
     }
@@ -1156,8 +1192,8 @@ impl<'a> Backend<'a> for Java<'a> {
     /// The statement a scope's insertions go around: its own, or for a
     /// call, the innermost statement holding it.
     fn statement_of(&self, id: NodeId) -> Option<Span> {
-        match self.r.graph.nodes[id].kind {
-            Kind::JavaCall => self.r.enclosing_statement(id),
+        match kind(self.r.graph, id) {
+            JavaKind::Call => self.r.enclosing_statement(id),
             _ => self.r.span(id),
         }
     }
@@ -1165,7 +1201,7 @@ impl<'a> Backend<'a> for Java<'a> {
     /// An annotation goes with its line, or the blanks after it.
     fn plan_statement(&mut self, act: ActionId, action: &'a Statement) {
         match action {
-            Statement::Remove if self.r.graph.nodes[act.node].kind == Kind::JavaAnnotation => {
+            Statement::Remove if kind(self.r.graph, act.node) == JavaKind::Annotation => {
                 self.remove_annotation_scope(act)
             }
             _ => resolver::plan_statement(self, act, action),
@@ -1182,14 +1218,15 @@ impl<'a> Backend<'a> for Java<'a> {
 
     fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
         let id = act.node;
-        let node = &self.r.graph.nodes[id];
         match action {
             Action::SetVisibility(visibility) => self.set_visibility(act, visibility),
             Action::AddModifiers(modifiers) => self.add_modifiers(act, modifiers),
             Action::DropModifiers(modifiers) => self.drop_modifiers(act, modifiers),
             Action::SetExtends(base) => self.set_extends(act, base),
             Action::AddImplements(interfaces) => self.add_implements(act, interfaces),
-            Action::Prepend(code) if node.kind == Kind::JavaCase => self.prepend_case(act, code),
+            Action::Prepend(code) if kind(self.r.graph, id) == JavaKind::Case => {
+                self.prepend_case(act, code)
+            }
             Action::Prepend(code) => self.insert_in_body(act, code, true),
             Action::AddOr(clause) => self.extend_condition(act, "||", clause),
             Action::AddAnd(clause) => self.extend_condition(act, "&&", clause),
@@ -1212,7 +1249,7 @@ impl<'a> Backend<'a> for Java<'a> {
             Action::AddAnnotation(annotation) => self.add_annotation(act, annotation),
             Action::RemoveAnnotation(name) => self.remove_annotation(act, name),
             Action::ReplaceConstruction { with, .. } => self.replace_construction(act, with),
-            Action::AddEntries { entries, .. } if node.kind == Kind::JavaEnum => {
+            Action::AddEntries { entries, .. } if kind(self.r.graph, id) == JavaKind::Enum => {
                 self.add_enum_constants(act, entries)
             }
             Action::AddEntries { entries, .. } => self.add_intdef_entries(act, entries),
@@ -1231,31 +1268,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         Rule::new(IMPORTS, json!({"kind": "import_declaration", "inside": {"kind": "program"}})),
         Rule::new(PACKAGE, json!({"kind": "package_declaration"})),
     ];
-    for &id in &nodes {
-        let node = &graph.nodes[id];
-        if node.kind == Kind::JavaImports {
-            continue;
-        }
-        rules.push(scope_rule(graph, id));
-        if matches!(node.qualifier, Some(Qualifier::Parameters(_))) {
-            rules.push(params_rule(graph, id));
-        }
-        if node.kind == Kind::JavaConstructor {
-            rules.push(invocation_rule(graph, id));
-        }
-        if matches!(node.kind, Kind::JavaEnum | Kind::JavaIntDef) {
-            rules.push(constants_rule(graph, id));
-        }
-        if node.kind == Kind::JavaIntDef {
-            rules.push(intdef_values_rule(graph, id));
-        }
-        match node.kind {
-            Kind::JavaCall => rules.push(statement_rule(graph, id)),
-            Kind::JavaCase => rules.push(labels_rule(graph, id)),
-            Kind::JavaSwitch => rules.push(groups_rule(graph, id)),
-            _ => {}
-        }
-    }
+    rules.extend(nodes.iter().flat_map(|&id| java_rules(graph, id)));
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
     resolver::run(&mut Java { ast_grep, r: Resolver::new(graph, source, &found) }, &nodes)
 }

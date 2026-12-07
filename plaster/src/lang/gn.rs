@@ -21,7 +21,7 @@ use serde_json::{json, Value};
 
 use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, GnValue, Kind, Qualifier};
+use crate::decl::{Action, Code, GnKind, GnValue, Kind, Qualifier};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::lines::line_indent;
@@ -120,7 +120,7 @@ fn condition_block_rule(graph: &Graph, id: NodeId, capture: bool) -> Value {
     let node = &graph.nodes[id];
     let condition = crate::code::spaced(&node.name);
     let parent = node.parent.map(|p| (p, graph.nodes[p].kind));
-    if let Some((target, Kind::GnTarget)) = parent {
+    if let Some((target, Kind::Gn(GnKind::Target))) = parent {
         let mut rule = condition_rule(&scope_of(graph, target), &condition);
         if !capture {
             rule["inside"]["has"]["pattern"] = json!("$_");
@@ -134,7 +134,7 @@ fn condition_block_rule(graph: &Graph, id: NodeId, capture: bool) -> Value {
     let mut if_statement = json!({"kind": "if_statement", "has": has});
     if let Some((parent, kind)) = parent {
         let mut owner = match kind {
-            Kind::GnTemplate => template_rule(&graph.nodes[parent].name),
+            Kind::Gn(GnKind::Template) => template_rule(&graph.nodes[parent].name),
             _ => condition_block_rule(graph, parent, false),
         };
         owner["stopBy"] = json!("end");
@@ -662,7 +662,7 @@ fn scope_of(graph: &Graph, id: NodeId) -> Scope {
         },
         template: node
             .parent
-            .filter(|&p| graph.nodes[p].kind == Kind::GnTemplate)
+            .filter(|&p| graph.nodes[p].kind == Kind::Gn(GnKind::Template))
             .map(|p| graph.nodes[p].name.clone()),
     }
 }
@@ -671,34 +671,40 @@ fn scope_of(graph: &Graph, id: NodeId) -> Scope {
 /// `source` and the edits its actions make.
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
     let mut resolution = Resolution::default();
-    let nodes = graph.file_nodes(file);
+    // The file's GN scopes; regexes and text scopes are resolved elsewhere.
+    let scopes: Vec<(NodeId, GnKind)> = graph
+        .file_nodes(file)
+        .into_iter()
+        .filter_map(|id| match graph.nodes[id].kind {
+            Kind::Gn(kind) => Some((id, kind)),
+            _ => None,
+        })
+        .collect();
 
     // Bind every scope against pristine upstream.
     let mut rules: Vec<(String, Value)> = Vec::new();
-    for &id in &nodes {
+    for &(id, kind) in &scopes {
         let node = &graph.nodes[id];
-        let rule = match node.kind {
-            Kind::GnTarget => body_rule(&scope_of(graph, id)),
-            Kind::GnTemplate => template_rule(&node.name),
-            Kind::GnCondition => condition_block_rule(graph, id, true),
-            Kind::GnVariable if node.qualifier == Some(Qualifier::Imported) => last_import_rule(),
-            Kind::GnVariable => json!({
+        let rule = match kind {
+            GnKind::Target => body_rule(&scope_of(graph, id)),
+            GnKind::Template => template_rule(&node.name),
+            GnKind::Condition => condition_block_rule(graph, id, true),
+            GnKind::Variable if node.qualifier == Some(Qualifier::Imported) => last_import_rule(),
+            GnKind::Variable => json!({
                 "kind": "assignment_statement",
                 "pattern": format!("{} = $VALUE", node.name),
                 "inside": {"kind": "source_file"},
             }),
-            _ => continue,
+            GnKind::Imports => continue,
         };
         rules.push((format!("node_{id}"), rule));
     }
     let rule_refs: Vec<(&str, Value)> =
         rules.iter().map(|(id, r)| (id.as_str(), r.clone())).collect();
     let found = scan(ast_grep, &rule_refs, source)?;
-    for &id in &nodes {
-        let node = &graph.nodes[id];
-        let ranges = match node.kind {
-            Kind::GnImports => vec![Span::up_to(source.len())],
-            kind if kind.is_shared() => continue,
+    for &(id, kind) in &scopes {
+        let ranges = match kind {
+            GnKind::Imports => vec![Span::up_to(source.len())],
             _ => found
                 .get(&format!("node_{id}"))
                 .map(|m| m.iter().map(|m| m.range).collect())
@@ -711,11 +717,11 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
     };
 
     // Plan each top-level node's values in turn.
-    for &id in &nodes {
+    for &(id, kind) in &scopes {
         let node = &graph.nodes[id];
         let mut sequence = Sequence::default();
-        match node.kind {
-            Kind::GnTarget => {
+        match kind {
+            GnKind::Target => {
                 if !bound_once(&resolution, id) {
                     continue;
                 }
@@ -765,7 +771,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 }
                 for &child in &node.children {
                     let child_node = &graph.nodes[child];
-                    if child_node.kind != Kind::GnCondition {
+                    if child_node.kind != Kind::Gn(GnKind::Condition) {
                         continue;
                     }
                     for (index, action) in child_node.actions.iter().enumerate() {
@@ -880,7 +886,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     }
                 }
             }
-            Kind::GnImports => {
+            GnKind::Imports => {
                 // Above the file's first statement, together and in order.
                 let mut lines = String::new();
                 let mut makers = Vec::new();
@@ -912,7 +918,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     sequence.insert(first.range.start, &text, ActionId::new(id, 0));
                 }
             }
-            Kind::GnCondition => {
+            GnKind::Condition => {
                 let matches: Vec<Match> = found
                     .get(&format!("node_{id}"))
                     .into_iter()
@@ -948,7 +954,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 }
                 continue;
             }
-            Kind::GnVariable => {
+            GnKind::Variable => {
                 let Some([binding]) = resolution.bindings.get(&id).map(Vec::as_slice) else {
                     continue;
                 };
@@ -972,7 +978,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
             let (at, text, made_by) = (insertion.at, insertion.text, insertion.made_by);
             // An insertion by a condition upstream lacks opens its block.
             let creates = made_by.iter().map(|maker| maker.node).find(|&maker| {
-                graph.nodes[maker].kind == Kind::GnCondition
+                graph.nodes[maker].kind == Kind::Gn(GnKind::Condition)
                     && resolution.bindings.get(&maker).is_some_and(Vec::is_empty)
             });
             resolution.edits.push(Edit {

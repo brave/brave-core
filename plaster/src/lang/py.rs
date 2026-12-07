@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::{append_to_list, beside, list_elements_in, spaced};
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, Kind, Qualifier, Statement};
+use crate::decl::{Action, Code, Kind, PyKind, Qualifier, Statement};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::lines::{indent_lines, line_indent, line_start};
@@ -94,43 +94,74 @@ fn member_of(owner: Value) -> Value {
     ]})
 }
 
+/// The Python kind of a node of a Python file.
+fn kind(graph: &Graph, id: NodeId) -> PyKind {
+    match graph.nodes[id].kind {
+        Kind::Py(kind) => kind,
+        kind => unreachable!("`Graph::build` keeps `{}` out of Python files", kind.as_str()),
+    }
+}
+
+/// The rules finding the node and what its actions edit; none for the
+/// file's override and imports, which bind the whole file.
+fn py_rules(graph: &Graph, id: NodeId) -> Vec<Rule> {
+    let Some(declaration) = declaration(graph, id) else {
+        return Vec::new();
+    };
+    let mut rules = vec![];
+    match kind(graph, id) {
+        PyKind::Type
+        | PyKind::Function
+        | PyKind::Method
+        | PyKind::Condition
+        | PyKind::MainGuard => rules.push(statements_rule(graph, id, &declaration)),
+        PyKind::Call | PyKind::Assignment => rules.push(statement_rule(graph, id, &declaration)),
+        _ => {}
+    }
+    rules.push(scope_rule(graph, id, declaration));
+    rules
+}
+
 /// The declaration a node is: a definition at the top level or in its
 /// enclosing class, or a construct anywhere within its enclosing scope.
-fn declaration(graph: &Graph, id: NodeId) -> Value {
+/// The file's override and imports are none.
+fn declaration(graph: &Graph, id: NodeId) -> Option<Value> {
     let node = &graph.nodes[id];
+    let kind = kind(graph, id);
     let top = json!({"any": [
         {"kind": "module"},
         {"kind": "decorated_definition", "inside": {"kind": "module"}},
     ]});
-    let inside = match (node.kind, node.parent) {
-        (Kind::PyMainGuard, _) => None,
-        (Kind::PyType | Kind::PyMethod, Some(parent)) => {
-            Some(member_of(declaration(graph, parent)))
+    let inside = match (kind, node.parent) {
+        (PyKind::MainGuard, _) => None,
+        (PyKind::Type | PyKind::Method, Some(parent)) => {
+            Some(member_of(declaration(graph, parent)?))
         }
-        (Kind::PyType | Kind::PyFunction, None) => Some(top),
+        (PyKind::Type | PyKind::Function, None) => Some(top),
         (_, Some(parent)) => {
-            let mut owner = declaration(graph, parent);
+            let mut owner = declaration(graph, parent)?;
             owner["stopBy"] = json!("end");
             Some(owner)
         }
         // Assignments to module variables.
-        (Kind::PyAssignment, None) => {
+        (PyKind::Assignment, None) => {
             Some(json!({"kind": "expression_statement", "inside": {"kind": "module"}}))
         }
         (_, None) => None,
     };
     let name = json!({"field": "name", "regex": exact(&node.name)});
-    let mut rule = match node.kind {
-        Kind::PyType => json!({"kind": "class_definition", "has": name}),
-        Kind::PyFunction | Kind::PyMethod => json!({"kind": "function_definition", "has": name}),
-        Kind::PyAssignment => {
+    let mut rule = match kind {
+        PyKind::Override | PyKind::Imports => return None,
+        PyKind::Type => json!({"kind": "class_definition", "has": name}),
+        PyKind::Function | PyKind::Method => json!({"kind": "function_definition", "has": name}),
+        PyKind::Assignment => {
             let mut all = vec![json!({"has": {"field": "left", "regex": spaced(&node.name)}})];
             if let Some(Qualifier::Element(element)) = &node.qualifier {
                 all.push(json!({"has": {"field": "right", "has": {"regex": spaced(element)}}}));
             }
             json!({"any": kinds(&["assignment", "augmented_assignment"]), "all": all})
         }
-        Kind::PyCall => {
+        PyKind::Call => {
             let mut all = vec![json!({"has": {"field": "function", "regex": spaced(&node.name)}})];
             if let Some(Qualifier::Argument(argument)) = &node.qualifier {
                 all.push(
@@ -139,10 +170,10 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             }
             json!({"kind": "call", "all": all})
         }
-        Kind::PyDictKey => {
+        PyKind::DictKey => {
             json!({"kind": "pair", "has": {"field": "key", "regex": quoted(&node.name)}})
         }
-        Kind::PyEntry => {
+        PyKind::Entry => {
             let key = match &node.qualifier {
                 Some(Qualifier::Key(key)) => key.as_str(),
                 _ => "name",
@@ -156,17 +187,16 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
                 ]},
             })
         }
-        Kind::PyCondition => json!({
+        PyKind::Condition => json!({
             "kind": "if_statement",
             "has": {"field": "condition", "regex": spaced(&node.name)},
         }),
-        Kind::PyMainGuard => main_guard(),
+        PyKind::MainGuard => main_guard(),
         // By its start: the graph requires a single match.
-        Kind::PyStatement => {
+        PyKind::Statement => {
             let text = spaced(&node.name);
             json!({"any": statement_kinds(), "regex": &text[..text.len() - 1]})
         }
-        _ => unreachable!("only Python declarations have a declaration rule"),
     };
     if let Some(inside) = inside {
         // An entry is inside a list, which is inside its parent.
@@ -175,19 +205,18 @@ fn declaration(graph: &Graph, id: NodeId) -> Value {
             None => rule["inside"] = inside,
         }
     }
-    rule
+    Some(rule)
 }
 
 /// The node's rule, capturing what its actions edit.
-fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
-    let node = &graph.nodes[id];
-    let mut rule = declaration(graph, id);
+fn scope_rule(graph: &Graph, id: NodeId, declaration: Value) -> Rule {
+    let mut rule = declaration;
     let has = |field: &str, capture: &str| json!({"has": {"field": field, "pattern": format!("${capture}")}});
-    let captures = match node.kind {
-        Kind::PyAssignment => vec![has("right", "VALUE")],
-        Kind::PyDictKey => vec![has("value", "VALUE")],
-        Kind::PyCall => vec![has("function", "CALLEE"), has("arguments", "ARGS")],
-        Kind::PyCondition | Kind::PyMainGuard => vec![has("condition", "CONDITION")],
+    let captures = match kind(graph, id) {
+        PyKind::Assignment => vec![has("right", "VALUE")],
+        PyKind::DictKey => vec![has("value", "VALUE")],
+        PyKind::Call => vec![has("function", "CALLEE"), has("arguments", "ARGS")],
+        PyKind::Condition | PyKind::MainGuard => vec![has("condition", "CONDITION")],
         _ => Vec::new(),
     };
     let mut all = rule["all"].as_array().cloned().unwrap_or_default();
@@ -200,19 +229,19 @@ fn scope_rule(graph: &Graph, id: NodeId) -> Rule {
 
 /// The statements directly in the node's block: its body, or the branch
 /// of an `if`.
-fn statements_rule(graph: &Graph, id: NodeId) -> Rule {
+fn statements_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
     Rule::new(
         &aux_rule_id(graph, id, "statements"),
         json!({
             "any": statement_kinds(),
-            "inside": {"kind": "block", "inside": declaration(graph, id)},
+            "inside": {"kind": "block", "inside": declaration},
         }),
     )
 }
 
 /// The statements holding the construct: the innermost is its statement.
-fn statement_rule(graph: &Graph, id: NodeId) -> Rule {
-    let mut construct = declaration(graph, id);
+fn statement_rule(graph: &Graph, id: NodeId, declaration: &Value) -> Rule {
+    let mut construct = declaration.clone();
     construct["stopBy"] = json!("end");
     Rule::new(
         &aux_rule_id(graph, id, "statement"),
@@ -337,7 +366,7 @@ impl<'a> Py<'a> {
     }
 
     fn is_definition(&self, id: NodeId) -> bool {
-        matches!(self.r.graph.nodes[id].kind, Kind::PyFunction | Kind::PyMethod | Kind::PyType)
+        matches!(kind(self.r.graph, id), PyKind::Function | PyKind::Method | PyKind::Type)
     }
 
     /// Definitions before or after the definition, set apart as PEP 8 sets
@@ -424,8 +453,8 @@ impl<'a> Backend<'a> for Py<'a> {
     }
 
     fn bind(&mut self, id: NodeId) {
-        match self.r.graph.nodes[id].kind {
-            Kind::PyOverride | Kind::PyImports => self.r.bind_file(id),
+        match kind(self.r.graph, id) {
+            PyKind::Override | PyKind::Imports => self.r.bind_file(id),
             _ => self.r.bind(id, |_| true),
         }
     }
@@ -433,8 +462,8 @@ impl<'a> Backend<'a> for Py<'a> {
     /// The statement a scope's insertions go around: its own, or the
     /// innermost statement holding it.
     fn statement_of(&self, id: NodeId) -> Option<Span> {
-        match self.r.graph.nodes[id].kind {
-            Kind::PyCall | Kind::PyAssignment => self.r.enclosing_statement(id),
+        match kind(self.r.graph, id) {
+            PyKind::Call | PyKind::Assignment => self.r.enclosing_statement(id),
             _ => self.r.span(id),
         }
     }
@@ -508,22 +537,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         ),
         Rule::new(TOP_STATEMENTS, json!({"any": statement_kinds(), "inside": {"kind": "module"}})),
     ];
-    for &id in &nodes {
-        let node = &graph.nodes[id];
-        if matches!(node.kind, Kind::PyOverride | Kind::PyImports) {
-            continue;
-        }
-        rules.push(scope_rule(graph, id));
-        match node.kind {
-            Kind::PyType
-            | Kind::PyFunction
-            | Kind::PyMethod
-            | Kind::PyCondition
-            | Kind::PyMainGuard => rules.push(statements_rule(graph, id)),
-            Kind::PyCall | Kind::PyAssignment => rules.push(statement_rule(graph, id)),
-            _ => {}
-        }
-    }
+    rules.extend(nodes.iter().flat_map(|&id| py_rules(graph, id)));
     let found = ast_grep.scan(LANGUAGE, &rules, source)?;
     resolver::run(&mut Py { r: Resolver::new(graph, source, &found) }, &nodes)
 }

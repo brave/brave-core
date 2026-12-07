@@ -14,7 +14,7 @@ use serde_json::json;
 use crate::ast_grep::{AstGrep, Rule};
 use crate::code::append_to_list;
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, Guard, Kind, Shared};
+use crate::decl::{Action, Code, GnKind, Guard, Json5Kind, Kind, PyKind, Shared, TsKind};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::lines::{indent_lines, line_indent, line_start, next_line};
@@ -70,17 +70,19 @@ impl Planner<'_> {
     fn span(&self, id: NodeId) -> Option<Span> {
         let range = self.single(id)?;
         match self.graph.nodes[id].kind {
-            Kind::GnTarget | Kind::GnTemplate | Kind::GnCondition => {
+            Kind::Gn(GnKind::Target | GnKind::Template | GnKind::Condition) => {
                 let start = line_start(self.source, range.start);
                 let head = &self.source[start..range.start];
                 Some(Span::new(start + head.len() - head.trim_start().len(), range.end))
             }
             // With the keywords declaring it, and a variable with its `;`.
-            Kind::TsType
-            | Kind::TsInterface
-            | Kind::TsEnum
-            | Kind::TsFunction
-            | Kind::TsVariable => {
+            Kind::Ts(
+                TsKind::Type
+                | TsKind::Interface
+                | TsKind::Enum
+                | TsKind::Function
+                | TsKind::Variable,
+            ) => {
                 static KEYWORDS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(
                     || {
                         regex::Regex::new(r"^[ \t]*(?:(?:export|default|declare|abstract|async|const|let|var)[ \t]+)+$")
@@ -96,10 +98,11 @@ impl Planner<'_> {
                 let rest = &self.source[range.end..];
                 let blanks = rest.len() - rest.trim_start_matches([' ', '\t']).len();
                 let kind = self.graph.nodes[id].kind;
-                let end = match kind == Kind::TsVariable && rest[blanks..].starts_with(';') {
-                    true => range.end + blanks + 1,
-                    false => range.end,
-                };
+                let end =
+                    match kind == Kind::Ts(TsKind::Variable) && rest[blanks..].starts_with(';') {
+                        true => range.end + blanks + 1,
+                        false => range.end,
+                    };
                 Some(Span::new(start, end))
             }
             _ => Some(range),
@@ -139,7 +142,9 @@ impl Planner<'_> {
         // An element of a list goes with the comma after it.
         let element = matches!(
             self.graph.nodes[id].kind,
-            Kind::TsObjectKey | Kind::PyDictKey | Kind::PyEntry | Kind::Json5Entry
+            Kind::Ts(TsKind::ObjectKey)
+                | Kind::Py(PyKind::DictKey | PyKind::Entry)
+                | Kind::Json5(Json5Kind::Entry)
         );
         let rest = &self.source[range.end..];
         let blanks = rest.len() - rest.trim_start_matches([' ', '\t']).len();

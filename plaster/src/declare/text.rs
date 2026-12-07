@@ -11,7 +11,7 @@ use starlark::starlark_module;
 use starlark::values::tuple::UnpackTuple;
 use starlark::values::Value;
 
-use crate::decl::{Action, Code, Kind, Qualifier, Statement};
+use crate::decl::{Action, Code, Kind, Qualifier, Statement, TextKind};
 
 use super::keywords::{around, body_actions, qualify, with_nth, SharedKeywords};
 use super::{declare, Node};
@@ -50,7 +50,7 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
         let actions = body_actions(prepend, append);
-        declare(eval, Kind::TextFile, "", actions, &children.items)
+        declare(eval, Kind::Text(TextKind::File), "", actions, &children.items)
     }
 
     /// A line within the enclosing scope, by its text, whitespace aside.
@@ -92,7 +92,7 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
         }
         actions.extend(SharedKeywords { remove, ..Default::default() }.actions("text.line")?);
         let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::TextLine, &text, actions, &children.items)?;
+        let node = declare(eval, Kind::Text(TextKind::Line), &text, actions, &children.items)?;
         with_nth(eval, node, nth)
     }
 
@@ -162,7 +162,7 @@ pub(super) fn text_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let mut actions = body_actions(prepend, append);
         actions.extend(SharedKeywords { remove, ..Default::default() }.actions("text.region")?);
-        let node = declare(eval, Kind::TextRegion, start, actions, &children.items)?;
+        let node = declare(eval, Kind::Text(TextKind::Region), start, actions, &children.items)?;
         let node = qualify(eval, node, Some(Qualifier::End(end.to_owned())));
         with_nth(eval, node, nth)
     }

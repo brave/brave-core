@@ -15,7 +15,7 @@ use starlark::values::tuple::UnpackTuple;
 use starlark::values::UnpackValue;
 use starlark::values::Value;
 
-use crate::decl::{Action, Code, Elements, Expect, Kind, Qualifier};
+use crate::decl::{Action, Code, CxxKind, Elements, Expect, Kind, Qualifier};
 
 use super::keywords::{
     around, codes, qualify, strings, with_actions, with_argument_position, with_nth,
@@ -139,7 +139,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         let actions =
             prepend.map(|code| vec![Action::Prepend(Code::new(code))]).unwrap_or_default();
         let expr = expr.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::Else, &expr, actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Else), &expr, actions, &children.items)?;
         with_nth(eval, node, nth)
     }
 
@@ -195,7 +195,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             prepend.map(|code| vec![Action::Prepend(Code::new(code))]).unwrap_or_default();
         actions.extend(around(insert_before, insert_after));
         let header = header.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::Loop, &header, actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Loop), &header, actions, &children.items)?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, disable, wrap, ..Default::default() }.actions("cxx.loop")?;
@@ -278,7 +278,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::AddAnd(clause.to_owned()));
         }
         let condition = condition.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::PpIf, &condition, actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::PpIf), &condition, actions, &children.items)?;
         with_nth(eval, node, nth)
     }
 
@@ -322,7 +322,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("cxx.macro_list: neither `prepend` nor `append` given");
         }
-        declare(eval, Kind::MacroList, name, actions, &[])
+        declare(eval, Kind::Cxx(CxxKind::MacroList), name, actions, &[])
     }
 
     /// A Views `BEGIN_METADATA ... END_METADATA` block, by its class.
@@ -379,7 +379,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if move_to_end {
             actions.push(Action::MoveToEnd);
         }
-        declare(eval, Kind::Metadata, class, actions, &children.items)
+        declare(eval, Kind::Cxx(CxxKind::Metadata), class, actions, &children.items)
     }
 
     /// A `static_assert`, by what its condition contains.
@@ -419,7 +419,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             None => Vec::new(),
         };
         let containing = containing.split_whitespace().collect::<Vec<_>>().join(" ");
-        let node = declare(eval, Kind::StaticAssert, &containing, actions, &children.items)?;
+        let node =
+            declare(eval, Kind::Cxx(CxxKind::StaticAssert), &containing, actions, &children.items)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.static_assert")?;
         with_actions(eval, node, shared)
@@ -468,7 +469,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = declare(eval, Kind::Namespace, name, Vec::new(), &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Namespace), name, Vec::new(), &children.items)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.namespace")?;
         with_actions(eval, node, shared)
@@ -538,7 +539,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = statement_scope(
             eval,
-            Kind::Statement,
+            Kind::Cxx(CxxKind::Statement),
             "cxx.statement",
             text,
             &children.items,
@@ -606,7 +607,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = condition_scope(
             eval,
-            Kind::Condition,
+            Kind::Cxx(CxxKind::Condition),
             expr,
             &children.items,
             add_or,
@@ -678,7 +679,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = call_scope(
             eval,
-            Kind::Call,
+            Kind::Cxx(CxxKind::Call),
             callee,
             &children.items,
             where_arg,
@@ -729,7 +730,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         construction_scope(
             eval,
-            Kind::Construction,
+            Kind::Cxx(CxxKind::Construction),
             "cxx.construction",
             r#type,
             replace,
@@ -790,7 +791,14 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = switch_scope(eval, Kind::Switch, "cxx.switch", expr, &children.items, add_case)?;
+        let node = switch_scope(
+            eval,
+            Kind::Cxx(CxxKind::Switch),
+            "cxx.switch",
+            expr,
+            &children.items,
+            add_case,
+        )?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, disable, wrap, ..Default::default() }.actions("cxx.switch")?;
@@ -841,7 +849,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         case_scope(
             eval,
-            Kind::Case,
+            Kind::Cxx(CxxKind::Case),
             "cxx.case",
             label,
             &children.items,
@@ -886,7 +894,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         initialiser_scope(
             eval,
-            Kind::Initialiser,
+            Kind::Cxx(CxxKind::Initialiser),
             "cxx.initialiser",
             var,
             append_element,
@@ -931,7 +939,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         let captures = strings("cxx.closure", "add_capture", add_capture)?;
         let actions =
             if captures.is_empty() { Vec::new() } else { vec![Action::AddCapture(captures)] };
-        declare(eval, Kind::Closure, var, actions, &children.items)
+        declare(eval, Kind::Cxx(CxxKind::Closure), var, actions, &children.items)
     }
 
     /// A data member of the enclosing type, by name.
@@ -985,7 +993,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if drop_const {
             actions.push(Action::DropConst);
         }
-        let node = declare(eval, Kind::Field, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Field), name, actions, &children.items)?;
         let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.field")?;
         with_actions(eval, node, shared)
     }
@@ -1047,7 +1055,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = declare_type(
             eval,
-            Kind::Type,
+            Kind::Cxx(CxxKind::Type),
             name,
             children,
             TypeEdits { rename, friend, friend_test, drop_final, change_base },
@@ -1102,7 +1110,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = declare_type(
             eval,
-            Kind::Struct,
+            Kind::Cxx(CxxKind::Struct),
             name,
             children,
             TypeEdits { rename, friend, friend_test, drop_final, change_base },
@@ -1159,7 +1167,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ) -> anyhow::Result<Node> {
         let node = declare_type(
             eval,
-            Kind::Union,
+            Kind::Cxx(CxxKind::Union),
             name,
             children,
             TypeEdits { rename, friend, friend_test, drop_final, change_base },
@@ -1195,7 +1203,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] rename: &str,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        declare(eval, Kind::Name, name, vec![Action::Rename(rename.to_owned())], &[])
+        declare(eval, Kind::Cxx(CxxKind::Name), name, vec![Action::Rename(rename.to_owned())], &[])
     }
 
     /// A function's definition, by its name as written there.
@@ -1321,7 +1329,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if move_out {
             actions.push(Action::MoveOut);
         }
-        let node = declare(eval, Kind::Function, name, actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Function), name, actions, &children.items)?;
         let node = with_signature(eval, node, signature)?;
         let shared = SharedKeywords { remove, rename, disable, wrap, before_return }
             .actions("cxx.function")?;
@@ -1378,7 +1386,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             }
             None => Vec::new(),
         };
-        let node = declare(eval, Kind::Feature, name, actions, &[])?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Feature), name, actions, &[])?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.feature")?;
         with_actions(eval, node, shared)
@@ -1432,7 +1440,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if actions.is_empty() {
             bail!("cxx.includes: neither `add` nor `after` given");
         }
-        declare(eval, Kind::Includes, "", actions, &[])
+        declare(eval, Kind::Cxx(CxxKind::Includes), "", actions, &[])
     }
 
     /// An enum, by name or by one of its entries.
@@ -1494,7 +1502,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if name.is_empty() && containing.is_none() {
             bail!("cxx.enum: give the enum's name, or `containing` for an anonymous one");
         }
-        let node = declare(eval, Kind::Enum, name, vec![action], &[])?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Enum), name, vec![action], &[])?;
         let node = qualify(eval, node, containing.map(|e| Qualifier::Entry(e.to_owned())));
         let shared = SharedKeywords { remove, ..Default::default() }.actions("cxx.enum")?;
         with_actions(eval, node, shared)
@@ -1562,7 +1570,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if drop_const {
             actions.push(Action::DropConst);
         }
-        let node = declare(eval, Kind::Method, name, actions, &[])?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Method), name, actions, &[])?;
         let node = with_signature(eval, node, signature)?;
         let shared = SharedKeywords { remove, rename, disable, wrap, ..Default::default() }
             .actions("cxx.method")?;
@@ -1604,7 +1612,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
-        let node = declare(eval, Kind::Constructor, "", Vec::new(), &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Constructor), "", Vec::new(), &children.items)?;
         let node = with_nth(eval, node, nth)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.constructor")?;
@@ -1650,7 +1658,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         } else {
             vec![]
         };
-        let node = declare(eval, Kind::Destructor, "", actions, &children.items)?;
+        let node = declare(eval, Kind::Cxx(CxxKind::Destructor), "", actions, &children.items)?;
         let shared =
             SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.destructor")?;
         with_actions(eval, node, shared)
@@ -1702,6 +1710,6 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         if append.is_some() {
             actions.push(Action::Append(codes("cxx.section", "append", append)?));
         }
-        declare(eval, Kind::Section, access, actions, &[])
+        declare(eval, Kind::Cxx(CxxKind::Section), access, actions, &[])
     }
 }
