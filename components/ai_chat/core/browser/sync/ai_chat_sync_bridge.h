@@ -18,7 +18,6 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/sequence_checker.h"
-#include "brave/components/ai_chat/core/common/mojom/common.mojom-forward.h"
 #include "components/sync/model/data_type_sync_bridge.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
 
@@ -132,14 +131,6 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
       base::FunctionRef<void(std::string, std::unique_ptr<syncer::EntityData>)>
           emit);
 
-  // Emits a Put for the conversation metadata of |uuid|. No-op for temporary
-  // or unknown conversations.
-  void PutConversationMetadata(const std::string& uuid);
-  // Emits a Put for the single entry |entry_uuid| belonging to
-  // |conversation_uuid|. No-op when the conversation is temporary or unknown.
-  void PutEntry(const std::string& conversation_uuid,
-                const std::string& entry_uuid);
-
   // Returns a change list that writes straight to the database's sync metadata
   // table. Requires a database.
   std::unique_ptr<syncer::SyncMetadataStoreChangeList>
@@ -163,31 +154,39 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
       const syncer::EntityChangeList& changes,
       syncer::MetadataChangeList& metadata_change_list);
 
+  // Writes one change from a batch: a delete with ApplyRemoteTombstone(), a
+  // conversation's metadata record with
+  // ApplyRemoteConversationMetadataRecord(), and any other record with
+  // ApplyRemoteEntryRecord(). Returns what that function returns.
+  [[nodiscard]] std::optional<std::string> ApplyRemoteChange(
+      const syncer::EntityChange& change);
+
   // Whether a local update to |storage_key| must not reach the processor,
   // because a batch failed; see |storage_keys_skipping_local_puts_|.
   bool ShouldSkipLocalPut(const std::string& storage_key) const;
 
-  [[nodiscard]] std::optional<std::string> ApplyRemoteChange(
-      const syncer::EntityChange& change);
-
-  // Writes |specifics|, an added or updated record from the server, to the
-  // database, and returns the conversation it wrote to. A record this device
-  // can't store because of its own content (it doesn't decode, for example it
-  // comes from a newer client, or its associated content would collide) is
-  // skipped, returning an empty string: retrying it would fail the same way
-  // every time. Returns nullopt only when the database fails to store a good
-  // record.
+  // Writes |specifics|, a conversation's metadata record from the server, to
+  // the database, and returns the conversation's uuid. A record that doesn't
+  // decode is skipped, returning an empty string. Returns nullopt only when the
+  // database fails to store the record.
   [[nodiscard]] std::optional<std::string>
   ApplyRemoteConversationMetadataRecord(
       const sync_pb::AIChatConversationSpecifics& specifics);
+
+  // Writes |specifics|, an entry record from the server, to the database in
+  // place of the local entry, and returns the entry's conversation uuid. A
+  // record this device can't store because of its own content (it doesn't
+  // decode, for example it comes from a newer client, or its associated
+  // content belongs to another conversation) is skipped, returning an empty
+  // string: retrying it would fail the same way every time. Returns nullopt
+  // only when the database fails to store a good record.
   [[nodiscard]] std::optional<std::string> ApplyRemoteEntryRecord(
       const sync_pb::AIChatConversationSpecifics& specifics);
-  bool WouldAssociatedContentCollide(
-      std::string_view conversation_uuid,
-      const std::vector<mojom::AssociatedContentPtr>& associated_content);
 
-  // Deletes the record |storage_key| names, and returns its conversation.
-  // Returns nullopt only when the database fails to delete.
+  // Deletes the record |storage_key| names, and returns the uuid of its
+  // conversation. Returns an empty string when that isn't known: the key holds
+  // no uuid, or names an entry this device doesn't have. Returns nullopt only
+  // when the database fails to delete.
   [[nodiscard]] std::optional<std::string> ApplyRemoteTombstone(
       std::string_view storage_key);
 
@@ -196,6 +195,14 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // before the failure stay written.
   void NotifyRemoteChangesApplied(
       base::flat_set<std::string> affected_conversation_uuids);
+
+  // Emits a Put for the conversation metadata of |uuid|. No-op for temporary
+  // or unknown conversations.
+  void PutConversationMetadata(const std::string& uuid);
+  // Emits a Put for the single entry |entry_uuid| belonging to
+  // |conversation_uuid|. No-op when the conversation is temporary or unknown.
+  void PutEntry(const std::string& conversation_uuid,
+                const std::string& entry_uuid);
 
   // Attached via SetDatabase()/ClearDatabase(); null before the first attach
   // and whenever on-disk storage is disabled.

@@ -91,6 +91,23 @@ base::Time TimeToSend(std::optional<base::Time> modified_time) {
   return modified_time.value_or(base::Time());
 }
 
+// Whether any of |associated_content| belongs to a conversation other than
+// |conversation_uuid|. An associated content uuid is unique across
+// conversations, but AIChatDatabase::AddOrUpdateAssociatedContent() updates
+// only a row in the same conversation, so a uuid another conversation holds
+// would collide on insert. A failed lookup reads as no owner, which leaves the
+// write to report any collision.
+bool WouldAssociatedContentCollide(
+    AIChatDatabase& database,
+    std::string_view conversation_uuid,
+    const std::vector<mojom::AssociatedContentPtr>& associated_content) {
+  return std::ranges::any_of(associated_content, [&](const auto& content) {
+    const auto owner =
+        database.GetConversationUuidForAssociatedContent(content->uuid);
+    return owner && *owner != conversation_uuid;
+  });
+}
+
 }  // namespace
 
 AIChatSyncBridge::AIChatSyncBridge(
@@ -578,7 +595,8 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteEntryRecord(
   }
 
   const std::string& conversation_uuid = specifics.entry().conversation_uuid();
-  if (WouldAssociatedContentCollide(conversation_uuid, associated_content)) {
+  if (WouldAssociatedContentCollide(*database_, conversation_uuid,
+                                    associated_content)) {
     return "";
   }
 
@@ -600,23 +618,6 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteEntryRecord(
     return std::nullopt;
   }
   return conversation_uuid;
-}
-
-// An associated content uuid is unique across conversations, but
-// AIChatDatabase::AddOrUpdateAssociatedContent() updates only a row in the
-// same conversation, so a uuid another conversation holds would collide on
-// insert. A failed lookup reads as no owner, which leaves the write to report
-// any collision.
-bool AIChatSyncBridge::WouldAssociatedContentCollide(
-    std::string_view conversation_uuid,
-    const std::vector<mojom::AssociatedContentPtr>& associated_content) {
-  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-
-  return std::ranges::any_of(associated_content, [&](const auto& content) {
-    const auto owner =
-        database_->GetConversationUuidForAssociatedContent(content->uuid);
-    return owner && *owner != conversation_uuid;
-  });
 }
 
 std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
