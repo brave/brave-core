@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h
-index abe1e4c3bc7ca0419d11799a791aff00f4cbae62..cca183805d5c5dd99e3c88e04173715ec9d981fd 100644
+index abe1e4c3bc7ca0419d11799a791aff00f4cbae62..b4673564ff97d7d81331ca9c79e229df57c9a1dd 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h
-@@ -128,6 +128,14 @@ class CustomizeChromeUI
+@@ -9,6 +9,7 @@
+ #include <optional>
+ #include <vector>
+ 
++#include "base/functional/callback_forward.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+ #include "chrome/browser/image_fetcher/image_decoder_impl.h"
+@@ -128,6 +129,14 @@ class CustomizeChromeUI
  
    static constexpr std::string_view GetWebUIName() { return "CustomizeChrome"; }
  

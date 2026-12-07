@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make the base callback forward declarations available.
+    add_include:
+      header:
+        - base/functional/callback_forward.h
+
   - description: |-
       Add a close panel callback to CustomizeChromeUI.
 
