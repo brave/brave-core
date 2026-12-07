@@ -1,8 +1,20 @@
 diff --git a/third_party/blink/renderer/platform/loader/fetch/script_fetch_options.h b/third_party/blink/renderer/platform/loader/fetch/script_fetch_options.h
-index 70f569b421e3e34e5d1753f5c6fdea84d6debbed..8570a63612f17df6a74d7da83bbeca56defd97c4 100644
+index 70f569b421e3e34e5d1753f5c6fdea84d6debbed..a3ec00af35bfa1f7e549fc170116fd691982b6c6 100644
 --- a/third_party/blink/renderer/platform/loader/fetch/script_fetch_options.h
 +++ b/third_party/blink/renderer/platform/loader/fetch/script_fetch_options.h
-@@ -88,6 +88,13 @@ class PLATFORM_EXPORT ScriptFetchOptions final {
+@@ -5,9 +5,11 @@
+ #ifndef THIRD_PARTY_BLINK_RENDERER_PLATFORM_LOADER_FETCH_SCRIPT_FETCH_OPTIONS_H_
+ #define THIRD_PARTY_BLINK_RENDERER_PLATFORM_LOADER_FETCH_SCRIPT_FETCH_OPTIONS_H_
+ 
++#include "brave/components/brave_page_graph/common/buildflags.h"
+ #include "services/network/public/mojom/referrer_policy.mojom-blink-forward.h"
+ #include "third_party/blink/public/mojom/fetch/fetch_api_request.mojom-blink-forward.h"
+ #include "third_party/blink/public/platform/web_url_request.h"
++#include "third_party/blink/renderer/platform/graphics/dom_node_id.h"
+ #include "third_party/blink/renderer/platform/loader/fetch/cross_origin_attribute_value.h"
+ #include "third_party/blink/renderer/platform/loader/fetch/fetch_parameters.h"
+ #include "third_party/blink/renderer/platform/loader/fetch/integrity_metadata.h"
+@@ -88,6 +90,13 @@ class PLATFORM_EXPORT ScriptFetchOptions final {
                                          const TextEncoding&,
                                          FetchParameters::DeferOption) const;
  
@@ -16,7 +28,7 @@ index 70f569b421e3e34e5d1753f5c6fdea84d6debbed..8570a63612f17df6a74d7da83bbeca56
   private:
    // https://html.spec.whatwg.org/C/#concept-script-fetch-options-nonce
    const String nonce_;
-@@ -113,6 +120,11 @@ class PLATFORM_EXPORT ScriptFetchOptions final {
+@@ -113,6 +122,11 @@ class PLATFORM_EXPORT ScriptFetchOptions final {
  
    const RenderBlockingBehavior render_blocking_behavior_ =
        RenderBlockingBehavior::kUnset;
