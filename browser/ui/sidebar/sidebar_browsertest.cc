@@ -313,15 +313,10 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWebTypeItems, WebTypePanelTest) {
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-// Wallet sidebar tests with kBraveWalletSidePanel enabled: wallet item
-// opens as a side panel instead of navigating a tab.
+// Wallet sidebar tests with kBraveWalletSidePanel enabled: wallet item opens
+// as a side panel instead of navigating a tab. Pin the flag so these tests do
+// not depend on the compiled-in default.
 class SidebarBrowserTestWalletSidePanel : public SidebarBrowserTest {
- public:
-  SidebarBrowserTestWalletSidePanel() {
-    wallet_feature_.InitAndEnableFeature(
-        brave_wallet::features::kBraveWalletSidePanel);
-  }
-
  protected:
   // Activates the wallet side panel via SidePanelUI (not OnItemPressed, which
   // also toggles the panel). Returns the item index.
@@ -343,7 +338,8 @@ class SidebarBrowserTestWalletSidePanel : public SidebarBrowserTest {
   }
 
  private:
-  base::test::ScopedFeatureList wallet_feature_;
+  base::test::ScopedFeatureList wallet_feature_{
+      brave_wallet::features::kBraveWalletSidePanel};
 };
 
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel, WalletSidePanel) {

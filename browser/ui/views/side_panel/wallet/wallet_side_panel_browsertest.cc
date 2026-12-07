@@ -18,20 +18,21 @@
 #include "testing/gtest/include/gtest/gtest.h"
 
 // Verifies Wallet registers as a contextual (per-tab) side panel entry when
-// kBraveWalletSidePanel is enabled.
+// kBraveWalletSidePanel is enabled. Pin the flag so these tests do not depend
+// on the compiled-in default.
 class WalletSidePanelBrowserTest : public InProcessBrowserTest {
  public:
-  WalletSidePanelBrowserTest() {
-    scoped_feature_list_.InitAndEnableFeature(
-        brave_wallet::features::kBraveWalletSidePanel);
-  }
   WalletSidePanelBrowserTest(const WalletSidePanelBrowserTest&) = delete;
   WalletSidePanelBrowserTest& operator=(const WalletSidePanelBrowserTest&) =
       delete;
+
+ protected:
+  WalletSidePanelBrowserTest() = default;
   ~WalletSidePanelBrowserTest() override = default;
 
  private:
-  base::test::ScopedFeatureList scoped_feature_list_;
+  base::test::ScopedFeatureList scoped_feature_list_{
+      brave_wallet::features::kBraveWalletSidePanel};
 };
 
 IN_PROC_BROWSER_TEST_F(WalletSidePanelBrowserTest,
