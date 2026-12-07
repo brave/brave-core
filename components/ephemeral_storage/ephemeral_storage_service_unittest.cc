@@ -243,6 +243,9 @@ TEST_F(EphemeralStorageServiceTest, EphemeralCleanup) {
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
+    EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+        .WillRepeatedly(
+            []() -> std::optional<base::ListValue> { return std::nullopt; });
     service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
                                             storage_partition_config, false,
                                             StorageCleanupMode::kDefault);
@@ -351,6 +354,9 @@ TEST_F(EphemeralStorageServiceTest,
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(mock_observer_, OnCleanupTLDEphemeralArea(key));
     EXPECT_CALL(*mock_delegate_, CleanupTLDEphemeralArea(key));
+    EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+        .WillRepeatedly(
+            []() -> std::optional<base::ListValue> { return std::nullopt; });
     service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
                                             storage_partition_config, false,
                                             StorageCleanupMode::kDefault);
@@ -539,6 +545,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupFirstPartyStorage) {
           .Times(test_case.shields_enabled);
       EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key))
           .Times(test_case.should_cleanup);
+      EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+          .WillRepeatedly(
+              []() -> std::optional<base::ListValue> { return std::nullopt; });
       service_->TLDEphemeralLifetimeDestroyed(
           ephemeral_domain, storage_partition_config,
           !test_case.shields_enabled, StorageCleanupMode::kDefault);
@@ -600,6 +609,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnRestart) {
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled()).Times(0);
     EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key));
+    EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+        .WillRepeatedly(
+            []() -> std::optional<base::ListValue> { return std::nullopt; });
     task_environment_.FastForwardBy(base::Seconds(5));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   }
@@ -669,6 +681,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnAppStateChange) {
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled()).Times(0);
     EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key));
+    EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+        .WillRepeatedly(
+            []() -> std::optional<base::ListValue> { return std::nullopt; });
     task_environment_.FastForwardBy(base::Seconds(5));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   }
@@ -718,6 +733,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
   // Cleanup should NOT happen in 5 seconds after the startup.
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
+    EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+        .WillRepeatedly(
+            []() -> std::optional<base::ListValue> { return std::nullopt; });
     task_environment_.FastForwardBy(base::Seconds(5));
   }
 }
@@ -781,6 +799,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
 
     EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled()).Times(0);
     EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key));
+    EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+        .WillRepeatedly(
+            []() -> std::optional<base::ListValue> { return std::nullopt; });
     task_environment_.FastForwardBy(base::Seconds(5));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   }
@@ -847,6 +868,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled()).Times(0);
     EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key));
+    EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+        .WillRepeatedly(
+            []() -> std::optional<base::ListValue> { return std::nullopt; });
     task_environment_.FastForwardBy(base::Seconds(5));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   }
@@ -857,6 +881,11 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, OffTheRecordSkipsPrefs) {
   const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
+
+  MockDelegate* default_profile_delegate = mock_delegate_;
+  EXPECT_CALL(*default_profile_delegate, GetCleanupOnStartupUrls())
+      .WillRepeatedly(
+          []() -> std::optional<base::ListValue> { return std::nullopt; });
 
   TestContext otr_env(/*is_off_the_record=*/true);
 
@@ -1113,6 +1142,9 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
           .Times(test_case.should_cleanup_ephemeral_area);
       EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key))
           .Times(test_case.should_cleanup_1p_storage);
+      EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+          .WillRepeatedly(
+              []() -> std::optional<base::ListValue> { return std::nullopt; });
       service_->TLDEphemeralLifetimeDestroyed(
           ephemeral_domain, storage_partition_config,
           !test_case.shields_enabled, test_case.cleanup_source);
@@ -1298,6 +1330,9 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest, CleanupOnRestart) {
           .Times(test_case.cleanup_tld_ephemeral_calls);
       EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key))
           .Times(test_case.cleanup_first_party_calls);
+      EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+          .WillRepeatedly(
+              []() -> std::optional<base::ListValue> { return std::nullopt; });
       if (test_case.auto_shred_mode ==
           brave_shields::mojom::AutoShredMode::APP_EXIT) {
         service_->ScheduleFirstPartyStorageAreasCleanupOnStartup();
