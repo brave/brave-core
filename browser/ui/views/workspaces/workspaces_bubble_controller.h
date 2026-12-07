@@ -24,7 +24,7 @@ namespace views {
 class View;
 }  // namespace views
 
-// Owns the workspaces bubble and the "new space" dialog. Both use the
+// Owns the workspaces bubble and the workspace dialog. Both use the
 // CLIENT_OWNS_WIDGET ownership model, and because their delegates are not also
 // Views, the Widget does not delete them. The controller therefore owns both
 // the delegate and its Widget, and tears them down (Widget first, then

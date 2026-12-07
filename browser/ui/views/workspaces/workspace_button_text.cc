@@ -5,7 +5,6 @@
 
 #include "brave/browser/ui/views/workspaces/workspace_button_text.h"
 
-#include <optional>
 #include <string>
 
 #include "base/strings/utf_string_conversions.h"
@@ -14,7 +13,7 @@
 #include "ui/gfx/text_elider.h"
 
 WorkspaceButtonText GetWorkspaceButtonText(
-    const std::optional<std::string>& workspace_name) {
+    base::optional_ref<const std::string> workspace_name) {
   if (!workspace_name) {
     return {.tooltip =
                 l10n_util::GetStringUTF16(IDS_TOOLTIP_WORKSPACES_BUTTON)};

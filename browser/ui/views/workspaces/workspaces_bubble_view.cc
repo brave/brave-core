@@ -19,6 +19,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/constrained_window/constrained_window_views.h"
+#include "components/sessions/core/session_id.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/dialog_model.h"
@@ -110,7 +111,20 @@ WorkspacesBubbleView::WorkspacesBubbleView(views::View* anchor_view,
     empty_body->SetHorizontalAlignment(gfx::ALIGN_LEFT);
     empty_body->SetProperty(views::kMarginsKey, gfx::Insets::TLBR(0, 8, 8, 8));
   } else {
-    for (const auto& workspace : workspaces) {
+    for (auto& workspace : workspaces) {
+      // The saved count only moves when a workspace is saved, which is on
+      // switching away or closing. One with a window open, the one being
+      // looked at included, is read off its tab strip instead, the same way
+      // the unmanaged row is.
+      if (std::optional<SessionID> workspace_window_id =
+              service->GetWindowForWorkspace(workspace.id)) {
+        if (auto* workspace_window =
+                BrowserWindowInterface::FromSessionID(*workspace_window_id)) {
+          workspace.number_of_tabs =
+              workspace_window->GetTabStripModel()->count();
+        }
+      }
+
       auto* row =
           workspaces_container->AddChildView(std::make_unique<WorkspaceRowView>(
               workspace,

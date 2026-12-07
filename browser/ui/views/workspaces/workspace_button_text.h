@@ -7,8 +7,9 @@
 #define BRAVE_BROWSER_UI_VIEWS_WORKSPACES_WORKSPACE_BUTTON_TEXT_H_
 
 #include <cstddef>
-#include <optional>
 #include <string>
+
+#include "base/types/optional_ref.h"
 
 // Longest label the spaces button shows, counting the ellipsis. Names are
 // chosen by the person and have no length limit, so without a cap a long one
@@ -26,6 +27,6 @@ struct WorkspaceButtonText {
 // for an unmanaged window. A name longer than the cap is cut short with an
 // ellipsis, and the tooltip then carries it in full.
 WorkspaceButtonText GetWorkspaceButtonText(
-    const std::optional<std::string>& workspace_name);
+    base::optional_ref<const std::string> workspace_name);
 
 #endif  // BRAVE_BROWSER_UI_VIEWS_WORKSPACES_WORKSPACE_BUTTON_TEXT_H_
