@@ -5,6 +5,10 @@
 
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 
+#include <string>
+#include <string_view>
+#include <vector>
+
 #include "base/command_line.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
@@ -143,8 +147,9 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
                        AddPermissionVisibleToGetAllowedAccounts) {
-  const std::string kAccount = "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A";
-  const std::string kOtherAccount =
+  static constexpr std::string_view kAccount =
+      "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A";
+  static constexpr std::string_view kOtherAccount =
       "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B";
 
   const GURL& url = https_server()->GetURL("a.com", "/empty.html");
@@ -153,13 +158,20 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
   const url::Origin origin = GetLastCommitedOrigin();
   EXPECT_TRUE(BraveWalletPermissionContext::AddPermission(
       blink::PermissionType::BRAVE_ETHEREUM, browser()->GetProfile(), origin,
-      kAccount));
+      std::string(kAccount)));
+
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  for (std::string_view account : {kAccount, kOtherAccount}) {
+    accounts.emplace_back(brave_wallet::MakeAccountId(
+        brave_wallet::mojom::CoinType::ETH,
+        brave_wallet::mojom::KeyringId::kDefault,
+        brave_wallet::mojom::AccountKind::kDerived, std::string(account)));
+  }
 
   auto allowed_accounts = BraveWalletPermissionContext::GetAllowedAccounts(
-      blink::PermissionType::BRAVE_ETHEREUM,
-      web_contents()->GetPrimaryMainFrame(), {kAccount, kOtherAccount});
-  ASSERT_TRUE(allowed_accounts);
-  EXPECT_EQ(*allowed_accounts, std::vector<std::string>({kAccount}));
+      web_contents()->GetPrimaryMainFrame(), accounts);
+  ASSERT_EQ(allowed_accounts.size(), 1u);
+  EXPECT_EQ(allowed_accounts.at(0)->address, kAccount);
 }
 
 }  // namespace permissions
