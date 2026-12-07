@@ -423,6 +423,67 @@ impl TextKind {
     }
 }
 
+/// The C++ scopes code is found in, and the top level of the file.
+const CXX_CODE: &[Option<Kind>] = &[
+    None,
+    Some(Kind::Cxx(CxxKind::Namespace)),
+    Some(Kind::Cxx(CxxKind::Type)),
+    Some(Kind::Cxx(CxxKind::Struct)),
+    Some(Kind::Cxx(CxxKind::Union)),
+    Some(Kind::Cxx(CxxKind::Method)),
+    Some(Kind::Cxx(CxxKind::Function)),
+    Some(Kind::Cxx(CxxKind::Field)),
+    Some(Kind::Cxx(CxxKind::Closure)),
+    Some(Kind::Cxx(CxxKind::Condition)),
+    Some(Kind::Cxx(CxxKind::Case)),
+    Some(Kind::Cxx(CxxKind::Call)),
+    Some(Kind::Cxx(CxxKind::Statement)),
+    Some(Kind::Cxx(CxxKind::Initialiser)),
+    Some(Kind::Cxx(CxxKind::Else)),
+    Some(Kind::Cxx(CxxKind::Loop)),
+];
+
+/// The Java scopes code is found in, and the top level of the file.
+const JAVA_CODE: &[Option<Kind>] = &[
+    None,
+    Some(Kind::Java(JavaKind::Type)),
+    Some(Kind::Java(JavaKind::Enum)),
+    Some(Kind::Java(JavaKind::Method)),
+    Some(Kind::Java(JavaKind::Constructor)),
+    Some(Kind::Java(JavaKind::Field)),
+    Some(Kind::Java(JavaKind::Anonymous)),
+    Some(Kind::Java(JavaKind::StaticBlock)),
+    Some(Kind::Java(JavaKind::Condition)),
+    Some(Kind::Java(JavaKind::Case)),
+    Some(Kind::Java(JavaKind::Call)),
+    Some(Kind::Java(JavaKind::Statement)),
+    Some(Kind::Java(JavaKind::Initialiser)),
+];
+
+/// The TypeScript scopes code is found in, and the top level of the file.
+const TS_CODE: &[Option<Kind>] = &[
+    None,
+    Some(Kind::Ts(TsKind::Method)),
+    Some(Kind::Ts(TsKind::Function)),
+    Some(Kind::Ts(TsKind::Call)),
+    Some(Kind::Ts(TsKind::Statement)),
+];
+
+/// The Python scopes code is found in, and the top level of the file.
+const PY_CODE: &[Option<Kind>] = &[
+    None,
+    Some(Kind::Py(PyKind::Type)),
+    Some(Kind::Py(PyKind::Function)),
+    Some(Kind::Py(PyKind::Method)),
+    Some(Kind::Py(PyKind::Condition)),
+    Some(Kind::Py(PyKind::MainGuard)),
+    Some(Kind::Py(PyKind::Statement)),
+    Some(Kind::Py(PyKind::Call)),
+    Some(Kind::Py(PyKind::Assignment)),
+    Some(Kind::Py(PyKind::DictKey)),
+    Some(Kind::Py(PyKind::Entry)),
+];
+
 impl Kind {
     /// The language of the files the kind can be declared for; one every
     /// language shares, resolved by the shared vocabulary, can be declared
@@ -442,6 +503,198 @@ impl Kind {
     /// Whether the kind is a C++ class-like declaration.
     pub fn is_type(self) -> bool {
         matches!(self, Kind::Cxx(kind) if kind.is_type())
+    }
+
+    /// The kinds a scope of the kind may be nested in, `None` being the top
+    /// level of a file.
+    pub fn parents(self) -> &'static [Option<Kind>] {
+        const TYPES: &[Option<Kind>] = &[
+            Some(Kind::Cxx(CxxKind::Type)),
+            Some(Kind::Cxx(CxxKind::Struct)),
+            Some(Kind::Cxx(CxxKind::Union)),
+        ];
+        const ANYWHERE: &[Option<Kind>] = &[
+            None,
+            Some(Kind::Cxx(CxxKind::Type)),
+            Some(Kind::Cxx(CxxKind::Struct)),
+            Some(Kind::Cxx(CxxKind::Union)),
+            Some(Kind::Cxx(CxxKind::Method)),
+            Some(Kind::Cxx(CxxKind::Section)),
+            Some(Kind::Cxx(CxxKind::Function)),
+            Some(Kind::Gn(GnKind::Target)),
+            Some(Kind::Gn(GnKind::Template)),
+            Some(Kind::Gn(GnKind::Condition)),
+            Some(Kind::Ts(TsKind::Call)),
+            Some(Kind::Ts(TsKind::Type)),
+            Some(Kind::Ts(TsKind::Method)),
+            Some(Kind::Ts(TsKind::Properties)),
+            Some(Kind::Ts(TsKind::Interface)),
+            Some(Kind::Ts(TsKind::Enum)),
+            Some(Kind::Ts(TsKind::Variable)),
+            Some(Kind::Ts(TsKind::Function)),
+            Some(Kind::Ts(TsKind::ObjectKey)),
+            Some(Kind::Ts(TsKind::Statement)),
+            Some(Kind::Py(PyKind::Type)),
+            Some(Kind::Py(PyKind::Function)),
+            Some(Kind::Py(PyKind::Method)),
+            Some(Kind::Py(PyKind::Assignment)),
+            Some(Kind::Py(PyKind::Call)),
+            Some(Kind::Py(PyKind::DictKey)),
+            Some(Kind::Py(PyKind::Entry)),
+            Some(Kind::Py(PyKind::Condition)),
+            Some(Kind::Py(PyKind::MainGuard)),
+            Some(Kind::Py(PyKind::Statement)),
+            Some(Kind::Java(JavaKind::Type)),
+            Some(Kind::Java(JavaKind::Method)),
+            Some(Kind::Java(JavaKind::Constructor)),
+            Some(Kind::Java(JavaKind::Field)),
+            Some(Kind::Java(JavaKind::Enum)),
+            Some(Kind::Java(JavaKind::IntDef)),
+            Some(Kind::Java(JavaKind::Anonymous)),
+            Some(Kind::Java(JavaKind::StaticBlock)),
+            Some(Kind::Java(JavaKind::Condition)),
+            Some(Kind::Java(JavaKind::Case)),
+            Some(Kind::Java(JavaKind::Call)),
+            Some(Kind::Java(JavaKind::Statement)),
+            Some(Kind::Java(JavaKind::Initialiser)),
+            Some(Kind::Java(JavaKind::Switch)),
+            Some(Kind::Java(JavaKind::Annotation)),
+            Some(Kind::Cxx(CxxKind::Namespace)),
+            Some(Kind::Cxx(CxxKind::Statement)),
+            Some(Kind::Cxx(CxxKind::Condition)),
+            Some(Kind::Cxx(CxxKind::Call)),
+            Some(Kind::Cxx(CxxKind::Construction)),
+            Some(Kind::Cxx(CxxKind::Switch)),
+            Some(Kind::Cxx(CxxKind::Case)),
+            Some(Kind::Cxx(CxxKind::Initialiser)),
+            Some(Kind::Cxx(CxxKind::Closure)),
+            Some(Kind::Cxx(CxxKind::Field)),
+            Some(Kind::Cxx(CxxKind::PpIf)),
+            Some(Kind::Cxx(CxxKind::MacroList)),
+            Some(Kind::Cxx(CxxKind::Metadata)),
+            Some(Kind::Cxx(CxxKind::StaticAssert)),
+            Some(Kind::Cxx(CxxKind::Constructor)),
+            Some(Kind::Cxx(CxxKind::Destructor)),
+            Some(Kind::Cxx(CxxKind::Else)),
+            Some(Kind::Cxx(CxxKind::Loop)),
+            Some(Kind::Text(TextKind::File)),
+            Some(Kind::Text(TextKind::Line)),
+            Some(Kind::Text(TextKind::Region)),
+        ];
+        match self {
+            Kind::Cxx(CxxKind::Type | CxxKind::Struct | CxxKind::Union) => &[
+                None,
+                Some(Kind::Cxx(CxxKind::Namespace)),
+                Some(Kind::Cxx(CxxKind::Type)),
+                Some(Kind::Cxx(CxxKind::Struct)),
+                Some(Kind::Cxx(CxxKind::Union)),
+            ],
+            Kind::Cxx(CxxKind::Function | CxxKind::Namespace) => {
+                &[None, Some(Kind::Cxx(CxxKind::Namespace))]
+            }
+            Kind::Cxx(CxxKind::Feature) => {
+                &[None, Some(Kind::Cxx(CxxKind::Namespace)), Some(Kind::Cxx(CxxKind::PpIf))]
+            }
+            Kind::Cxx(
+                CxxKind::Name
+                | CxxKind::Statement
+                | CxxKind::Condition
+                | CxxKind::Call
+                | CxxKind::Construction
+                | CxxKind::Switch
+                | CxxKind::Initialiser
+                | CxxKind::Closure
+                | CxxKind::Else
+                | CxxKind::Loop,
+            ) => CXX_CODE,
+            Kind::Cxx(CxxKind::Case) => &[Some(Kind::Cxx(CxxKind::Switch))],
+            Kind::Cxx(CxxKind::Field) => TYPES,
+            // Read from the text, so within any scope with a span.
+            Kind::Cxx(CxxKind::PpIf | CxxKind::MacroList | CxxKind::Metadata) => {
+                &[None, Some(Kind::Cxx(CxxKind::Namespace)), Some(Kind::Cxx(CxxKind::PpIf))]
+            }
+            Kind::Cxx(CxxKind::StaticAssert) => CXX_CODE,
+            Kind::Cxx(CxxKind::Includes | CxxKind::Enum)
+            | Kind::Py(PyKind::Override | PyKind::Imports | PyKind::Function | PyKind::MainGuard)
+            | Kind::Ts(
+                TsKind::Imports
+                | TsKind::Type
+                | TsKind::Interface
+                | TsKind::Enum
+                | TsKind::Function,
+            )
+            | Kind::Json5(Json5Kind::Entry | Json5Kind::List)
+            | Kind::Java(JavaKind::Imports) => &[None],
+            Kind::Py(PyKind::Type) => &[None, Some(Kind::Py(PyKind::Type))],
+            Kind::Py(PyKind::Method) => &[Some(Kind::Py(PyKind::Type))],
+            Kind::Py(
+                PyKind::Assignment
+                | PyKind::Call
+                | PyKind::DictKey
+                | PyKind::Entry
+                | PyKind::Condition
+                | PyKind::Statement,
+            ) => PY_CODE,
+            Kind::Ts(TsKind::Method | TsKind::Properties) => &[Some(Kind::Ts(TsKind::Type))],
+            Kind::Ts(TsKind::Call | TsKind::Statement | TsKind::Variable) => TS_CODE,
+            Kind::Ts(TsKind::ObjectKey) => &[
+                None,
+                Some(Kind::Ts(TsKind::Method)),
+                Some(Kind::Ts(TsKind::Function)),
+                Some(Kind::Ts(TsKind::Call)),
+                Some(Kind::Ts(TsKind::Statement)),
+                Some(Kind::Ts(TsKind::Variable)),
+                Some(Kind::Ts(TsKind::Properties)),
+                Some(Kind::Ts(TsKind::ObjectKey)),
+            ],
+            Kind::Java(JavaKind::Type | JavaKind::Enum | JavaKind::IntDef) => {
+                &[None, Some(Kind::Java(JavaKind::Type)), Some(Kind::Java(JavaKind::Enum))]
+            }
+            Kind::Java(JavaKind::Method | JavaKind::Field) => &[
+                Some(Kind::Java(JavaKind::Type)),
+                Some(Kind::Java(JavaKind::Enum)),
+                Some(Kind::Java(JavaKind::Anonymous)),
+            ],
+            Kind::Java(JavaKind::Constructor) => {
+                &[Some(Kind::Java(JavaKind::Type)), Some(Kind::Java(JavaKind::Enum))]
+            }
+            Kind::Java(
+                JavaKind::Anonymous
+                | JavaKind::Construction
+                | JavaKind::Call
+                | JavaKind::Statement
+                | JavaKind::Condition
+                | JavaKind::Initialiser
+                | JavaKind::Switch,
+            ) => JAVA_CODE,
+            Kind::Java(JavaKind::Case) => &[Some(Kind::Java(JavaKind::Switch))],
+            Kind::Java(JavaKind::StaticBlock) => {
+                &[Some(Kind::Java(JavaKind::Type)), Some(Kind::Java(JavaKind::Enum))]
+            }
+            Kind::Java(JavaKind::Annotation) => &[
+                Some(Kind::Java(JavaKind::Type)),
+                Some(Kind::Java(JavaKind::Enum)),
+                Some(Kind::Java(JavaKind::IntDef)),
+                Some(Kind::Java(JavaKind::Method)),
+                Some(Kind::Java(JavaKind::Constructor)),
+                Some(Kind::Java(JavaKind::Field)),
+            ],
+            Kind::Cxx(
+                CxxKind::Method | CxxKind::Section | CxxKind::Constructor | CxxKind::Destructor,
+            ) => TYPES,
+            Kind::Gn(GnKind::Target) => &[None, Some(Kind::Gn(GnKind::Template))],
+            Kind::Gn(GnKind::Template | GnKind::Imports | GnKind::Variable) => &[None],
+            Kind::Gn(GnKind::Condition) => &[
+                None,
+                Some(Kind::Gn(GnKind::Target)),
+                Some(Kind::Gn(GnKind::Template)),
+                Some(Kind::Gn(GnKind::Condition)),
+            ],
+            Kind::Regex
+            | Kind::Token
+            | Kind::Text(TextKind::Anchor | TextKind::Line | TextKind::Region) => ANYWHERE,
+            Kind::Text(TextKind::File) => &[None],
+        }
     }
 
     /// The call declaring the kind, e.g. `cxx.function`.
