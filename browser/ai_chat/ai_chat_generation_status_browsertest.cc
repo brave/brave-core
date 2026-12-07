@@ -65,6 +65,11 @@ constexpr std::string_view kGeneratingIndicator = "generating-indicator";
 constexpr std::string_view kCompletedIndicator = "completed-indicator";
 constexpr std::string_view kAwaitingUserInputIndicator =
     "awaiting-user-input-indicator";
+constexpr std::string_view kAwaitingUserReplyIndicator =
+    "awaiting-user-reply-indicator";
+constexpr std::string_view kFailedIndicator = "failed-indicator";
+constexpr std::string_view kAgentGeneratingIndicator =
+    "agent-generating-indicator";
 
 constexpr char kPermissionToolName[] = "permission_tool";
 
@@ -435,6 +440,57 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   EXPECT_EQ(
       notifications[0].message(),
       l10n_util::GetStringUTF16(IDS_AI_CHAT_NOTIFICATION_BODY_NEEDS_APPROVAL));
+}
+
+// A background response that asks the user to pick an option shows the
+// question icon, until the conversation is opened.
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       QuestionShowsAwaitingReplyIndicator) {
+  MockGenerateCallbacks response = StartBackgroundGeneration();
+  const std::string uuid = conversation_handler_->get_conversation_uuid();
+
+  content::RenderFrameHost* other_page = OpenFullPageOnNewChat();
+  ReleaseResponse(
+      std::move(response),
+      mojom::ConversationEntryEvent::NewToolUseEvent(mojom::ToolUseEvent::New(
+          mojom::kUserChoiceToolName, "choice_id",
+          R"({"choice_type": "preference",
+                              "choices": ["Python", "C++"]})",
+          std::nullopt, std::nullopt, nullptr, false)));
+  ASSERT_TRUE(
+      WaitForRowIndicator(other_page, uuid, kAwaitingUserReplyIndicator));
+
+  NavigateToConversationUI(uuid);
+  EXPECT_TRUE(WaitForRowIndicator(other_page, uuid, kNoIndicator));
+}
+
+// A background response that fails shows the error icon rather than the dot.
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       FailedResponseShowsFailedIndicator) {
+  content::RenderFrameHost* page = OpenFullPageOnNewChat();
+
+  MockGenerateCallbacks response = StartBackgroundGeneration();
+  const std::string uuid = conversation_handler_->get_conversation_uuid();
+  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kGeneratingIndicator));
+
+  std::move(response.completed_callback)
+      .Run(base::unexpected(mojom::APIError::RateLimitReached));
+  EXPECT_TRUE(WaitForRowIndicator(page, uuid, kFailedIndicator));
+}
+
+// An AI browsing conversation shows the agent icon instead of the spinner
+// while it runs, and the dot once it finishes.
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       AgentConversationShowsAgentGeneratingThenCompleted) {
+  service_->set_content_agent_tools_allowed(true);
+  content::RenderFrameHost* page = OpenFullPageOnNewChat();
+
+  MockGenerateCallbacks response = StartBackgroundGeneration();
+  const std::string uuid = conversation_handler_->get_conversation_uuid();
+  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kAgentGeneratingIndicator));
+
+  CompleteResponse(std::move(response));
+  EXPECT_TRUE(WaitForRowIndicator(page, uuid, kCompletedIndicator));
 }
 
 // Approving the challenge from the conversation brings the spinner back while

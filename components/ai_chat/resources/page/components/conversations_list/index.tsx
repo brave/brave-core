@@ -24,6 +24,42 @@ import ProgressRing from '@brave/nala/react/progressRing'
 // The maximum number of workspaces shown in the recent workspaces section.
 const MAX_RECENT_WORKSPACES = 5
 
+interface RowState {
+  className: string
+  icon: string
+  label: string
+  testId: string
+}
+
+// Background states that tint the row and show an icon.
+const ROW_STATES: Partial<Record<Mojom.ConversationGenerationState, RowState>> =
+  {
+    [Mojom.ConversationGenerationState.kAwaitingUserInput]: {
+      className: styles.isAwaitingUserInput,
+      icon: 'warning-triangle-filled',
+      label: S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL,
+      testId: 'awaiting-user-input-indicator',
+    },
+    [Mojom.ConversationGenerationState.kAwaitingUserReply]: {
+      className: styles.isAwaitingUserReply,
+      icon: 'help-filled',
+      label: S.AI_CHAT_CONVERSATION_LIST_NEEDS_REPLY,
+      testId: 'awaiting-user-reply-indicator',
+    },
+    [Mojom.ConversationGenerationState.kFailed]: {
+      className: styles.isFailed,
+      icon: 'warning-octagon-filled',
+      label: S.AI_CHAT_CONVERSATION_LIST_FAILED,
+      testId: 'failed-indicator',
+    },
+    [Mojom.ConversationGenerationState.kAgentGenerating]: {
+      className: styles.isAgentGenerating,
+      icon: 'leo-cursor-filled',
+      label: S.AI_CHAT_CONVERSATION_LIST_AGENT_GENERATING,
+      testId: 'agent-generating-indicator',
+    },
+  }
+
 interface SimpleInputProps {
   text?: string
   onSubmit?: (value: string) => void
@@ -148,6 +184,10 @@ function ConversationItem(props: ConversationItemProps) {
   const shownGenerationState = isActive
     ? undefined
     : itemState.generationStates?.[uuid]
+  const rowState =
+    shownGenerationState === undefined
+      ? undefined
+      : ROW_STATES[shownGenerationState]
 
   return (
     <li>
@@ -156,6 +196,7 @@ function ConversationItem(props: ConversationItemProps) {
           styles.navItem,
           isActive && styles.navItemActive,
           isOptionsMenuOpen && styles.isOptionsMenuOpen,
+          rowState?.className,
         )}
         onClick={(e) => {
           if (isEditing) {
@@ -201,16 +242,15 @@ function ConversationItem(props: ConversationItemProps) {
               role='img'
             />
           )}
-          {shownGenerationState
-            === Mojom.ConversationGenerationState.kAwaitingUserInput && (
+          {rowState && (
             <span
-              className={styles.awaitingUserInputIndicator}
-              data-testid='awaiting-user-input-indicator'
-              aria-label={getLocale(S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL)}
-              title={getLocale(S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL)}
+              className={styles.rowStateIndicator}
+              data-testid={rowState.testId}
+              aria-label={getLocale(rowState.label)}
+              title={getLocale(rowState.label)}
               role='img'
             >
-              <Icon name='warning-triangle-filled' />
+              <Icon name={rowState.icon} />
             </span>
           )}
 

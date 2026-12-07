@@ -146,7 +146,7 @@ async function expectIndicators(
       completed,
     )
     expect(
-      document.querySelectorAll('.awaitingUserInputIndicator').length,
+      screen.queryAllByTestId('awaiting-user-input-indicator').length,
     ).toBe(awaitingUserInput)
   })
 }
@@ -634,6 +634,44 @@ describe('ConversationsList', () => {
       await renderWithGeneration('uuid-1', { 'uuid-1': CG.kAwaitingUserInput })
       await expectIndicators(0, 0, 0)
     })
+
+    it.each([
+      [
+        CG.kAwaitingUserInput,
+        'isAwaitingUserInput',
+        'awaiting-user-input-indicator',
+      ],
+      [
+        CG.kAwaitingUserReply,
+        'isAwaitingUserReply',
+        'awaiting-user-reply-indicator',
+      ],
+      [CG.kFailed, 'isFailed', 'failed-indicator'],
+      [CG.kAgentGenerating, 'isAgentGenerating', 'agent-generating-indicator'],
+    ])(
+      'tints the row and shows the icon for state %s',
+      async (state, rowClass, testId) => {
+        await renderWithGeneration('uuid-2', { 'uuid-1': state })
+        const row = screen.getByTestId('conversation-item-uuid-1')
+        await waitFor(() => {
+          expect(row).toHaveClass(rowClass)
+          expect(within(row).getByTestId(testId)).toBeInTheDocument()
+        })
+        expect(screen.getByTestId('conversation-item-uuid-2')).not.toHaveClass(
+          rowClass,
+        )
+      },
+    )
+
+    it.each([CG.kAwaitingUserReply, CG.kFailed, CG.kAgentGenerating])(
+      'shows no state %s on the active row',
+      async (state) => {
+        await renderWithGeneration('uuid-1', { 'uuid-1': state })
+        const row = screen.getByTestId('conversation-item-uuid-1')
+        expect(row.className).not.toMatch(/is(AwaitingUser|Failed|Agent)/)
+        expect(within(row).queryByRole('img')).not.toBeInTheDocument()
+      },
+    )
 
     it('shows nothing when idle (no entry)', async () => {
       await renderWithGeneration('uuid-99', {})
