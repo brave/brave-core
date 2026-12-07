@@ -14,7 +14,7 @@ pub mod preprocessor;
 use anyhow::Result;
 use serde_json::{json, Value};
 
-use crate::ast_grep::{AstGrep, Match, Matches, Rule};
+use crate::ast_grep::{AstGrep, Match, Rule};
 use crate::code::{
     collapse, extended_condition, extended_expression, list_elements, parenthesised, spaced,
 };
@@ -853,14 +853,8 @@ impl<'a> Cxx<'a> {
             return;
         }
         let text = format!("{}:\n{members}\n\n{indent}", node.name);
-        let made_by = vec![act];
-        self.r.resolution.edits.push(Edit {
-            range: Span::empty(at),
-            text,
-            within: Some(type_id),
-            creates: Some(section),
-            made_by,
-        });
+        let edit = Edit::new(Span::empty(at), text, vec![act]);
+        self.r.record(edit.within(type_id).creating(Some(section)));
     }
 }
 
@@ -1073,7 +1067,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
             (CxxKind::Method | CxxKind::Destructor, Action::MakeVirtual { .. }) => {
                 // At the start of each overload's declaration, after any
                 // attributes; the graph checks their number.
-                let ranges = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                let ranges = self.r.bound(id).to_vec();
                 for range in ranges {
                     let at = range.start
                         + ATTRIBUTES.find(&self.r.source[range.start..]).map_or(0, |m| m.end());
@@ -1081,14 +1075,14 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 }
             }
             (CxxKind::Name, Action::Rename(rename)) => {
-                let tokens = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                let tokens = self.r.bound(id).to_vec();
                 for range in tokens {
                     self.r.edit_beside(act, range, rename.clone());
                 }
             }
             (CxxKind::Feature, Action::SetDefault { value, .. }) => {
                 // In every definition, one per `#if` branch.
-                let ranges = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                let ranges = self.r.bound(id).to_vec();
                 for range in ranges {
                     let captures = feature_pattern(&node.name)
                         .captures(&self.r.source[range])
@@ -1283,7 +1277,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 self.r.edit(act, function, callee.clone());
             }
             (CxxKind::Construction, Action::ReplaceConstruction { with, factory, .. }) => {
-                let sites = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                let sites = self.r.bound(id).to_vec();
                 for site in sites {
                     let range = match factory {
                         false => Some(site),
@@ -1351,7 +1345,7 @@ impl<'a> Backend<'a> for Cxx<'a> {
                 }
             }
             (CxxKind::PpIf, Action::SetCondition { value, .. }) => {
-                let ranges = self.r.resolution.bindings.get(&id).cloned().unwrap_or_default();
+                let ranges = self.r.bound(id).to_vec();
                 let branches = preprocessor::branches(self.r.source);
                 for range in ranges {
                     let condition = self.directive_argument(range.start);
@@ -1492,13 +1486,9 @@ fn text_scope(node: &crate::graph::Node, source: &str) -> Option<Vec<Span>> {
 
 /// Records, on a resolution of `file`, what each node matched in `source`
 /// and the edits its actions make.
-pub fn resolve(
-    ast_grep: &AstGrep,
-    graph: &Graph,
-    file: &str,
-    source: &str,
-    matches: &Matches,
-) -> Result<Resolution> {
+pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
+    let found =
+        ast_grep.scan(Language::Cxx, &rules(graph, file), &Language::Cxx.parse_text(source))?;
     let nodes = resolver::nodes(graph, file);
-    resolver::run(&mut Cxx { ast_grep, r: Resolver::new(graph, source, matches) }, &nodes)
+    resolver::run(&mut Cxx { ast_grep, r: Resolver::new(graph, source, &found) }, &nodes)
 }

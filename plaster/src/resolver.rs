@@ -9,6 +9,8 @@
 //! language, on statements and lists, are planned here once, from what the
 //! language finds of them.
 
+use std::sync::LazyLock;
+
 use anyhow::Result;
 
 use crate::ast_grep::{Match, Matches};
@@ -184,6 +186,14 @@ impl<'a> Resolver<'a> {
         Resolver { graph, source, found, resolution: Resolution::default() }
     }
 
+    /// A resolver going on from `resolution`, which a file's backend
+    /// recorded, without rule matches of its own: for the vocabulary every
+    /// language shares.
+    pub fn resume(graph: &'a Graph, source: &'a str, resolution: Resolution) -> Resolver<'a> {
+        static NO_MATCHES: LazyLock<Matches> = LazyLock::new(Matches::new);
+        Resolver { graph, source, found: &NO_MATCHES, resolution }
+    }
+
     /// The matches of the rule `rule`, in source order.
     pub fn matches(&self, rule: &str) -> &'a [Match] {
         self.found.get(rule).map_or(&[], Vec::as_slice)
@@ -200,6 +210,11 @@ impl<'a> Resolver<'a> {
             return None;
         };
         self.matches_of(id).iter().find(|m| m.range == *span)
+    }
+
+    /// Every span the node bound, none if it is unbound.
+    pub fn bound(&self, id: NodeId) -> &[Span] {
+        self.resolution.bindings.get(&id).map_or(&[], Vec::as_slice)
     }
 
     /// The node's single binding's span.
@@ -284,7 +299,16 @@ impl<'a> Resolver<'a> {
     }
 
     fn push(&mut self, act: ActionId, range: Span, text: String, within: Option<NodeId>) {
-        let edit = Edit { range, text, within, creates: None, made_by: vec![act] };
+        let edit = Edit::new(range, text, vec![act]);
+        self.record(match within {
+            Some(node) => edit.within(node),
+            None => edit,
+        });
+    }
+
+    /// Records `edit` as built: one several actions make together, or one
+    /// creating a node.
+    pub fn record(&mut self, edit: Edit) {
         self.resolution.edits.push(edit);
     }
 

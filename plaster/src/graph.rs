@@ -773,6 +773,25 @@ pub struct Edit {
     pub made_by: Vec<ActionId>,
 }
 
+impl Edit {
+    /// Replaces `range`, empty for an insertion, with `text`, made by
+    /// `made_by`, which is not empty: bound by no scope and creating none.
+    pub fn new(range: Span, text: String, made_by: Vec<ActionId>) -> Edit {
+        debug_assert!(!made_by.is_empty(), "an edit is made by an action");
+        Edit { range, text, within: None, creates: None, made_by }
+    }
+
+    /// The edit, which must lie within `node`'s span.
+    pub fn within(self, node: NodeId) -> Edit {
+        Edit { within: Some(node), ..self }
+    }
+
+    /// The edit, which creates `node` where upstream lacks it, if any.
+    pub fn creating(self, node: Option<NodeId>) -> Edit {
+        Edit { creates: node, ..self }
+    }
+}
+
 /// What resolving one file against upstream found.
 #[derive(Debug, Default)]
 pub struct Resolution {

@@ -44,20 +44,9 @@ pub fn place_moves(mut resolution: Resolution, source: &str) -> Placed {
         let text = splice(&source[range], &shifted);
         let mut made_by = vec![moved.made_by];
         made_by.extend(inner.iter().flat_map(|e| e.made_by.iter().copied()));
-        resolution.edits.push(Edit {
-            range: moved.cut,
-            text: String::new(),
-            within: None,
-            creates: None,
-            made_by: vec![moved.made_by],
-        });
-        resolution.edits.push(Edit {
-            range: Span::empty(moved.to),
-            text: format!("{}{text}", moved.lead),
-            within: None,
-            creates: None,
-            made_by,
-        });
+        resolution.edits.push(Edit::new(moved.cut, String::new(), vec![moved.made_by]));
+        let moved_text = format!("{}{text}", moved.lead);
+        resolution.edits.push(Edit::new(Span::empty(moved.to), moved_text, made_by));
     }
     let Resolution { bindings, edits, conflicts, moves: _ } = resolution;
     Placed { bindings, edits, conflicts }

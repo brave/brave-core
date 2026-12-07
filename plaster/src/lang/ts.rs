@@ -365,13 +365,7 @@ impl<'a> Ts<'a> {
         // such as a `@fileoverview`.
         let at =
             if joins { first.range.start } else { attached_comments(source, first.range.start) };
-        self.r.resolution.edits.push(Edit {
-            range: Span::empty(at),
-            text,
-            within: Some(id),
-            creates: None,
-            made_by,
-        });
+        self.r.record(Edit::new(Span::empty(at), text, made_by).within(id));
     }
 
     /// Code into the body of the node: at its start, or at its end.

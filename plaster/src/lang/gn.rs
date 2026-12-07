@@ -25,6 +25,7 @@ use crate::decl::{Action, Code, GnKind, GnValue, Kind, Qualifier};
 use crate::graph::{ActionId, Edit, Graph, NodeId, Resolution};
 use crate::language::Language;
 use crate::lines::line_indent;
+use crate::resolver::{rule_id, Resolver};
 use crate::sequence::Sequence;
 use crate::span::Span;
 
@@ -670,7 +671,6 @@ fn scope_of(graph: &Graph, id: NodeId) -> Scope {
 /// Records, on a resolution of `file`, what each GN node matched in
 /// `source` and the edits its actions make.
 pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
-    let mut resolution = Resolution::default();
     // The file's GN scopes; regexes and text scopes are resolved elsewhere.
     let scopes: Vec<(NodeId, GnKind)> = graph
         .file_nodes(file)
@@ -697,24 +697,18 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
             }),
             GnKind::Imports => continue,
         };
-        rules.push((format!("node_{id}"), rule));
+        rules.push((rule_id(graph, id), rule));
     }
     let rule_refs: Vec<(&str, Value)> =
         rules.iter().map(|(id, r)| (id.as_str(), r.clone())).collect();
     let found = scan(ast_grep, &rule_refs, source)?;
+    let mut r = Resolver::new(graph, source, &found);
     for &(id, kind) in &scopes {
-        let ranges = match kind {
-            GnKind::Imports => vec![Span::up_to(source.len())],
-            _ => found
-                .get(&format!("node_{id}"))
-                .map(|m| m.iter().map(|m| m.range).collect())
-                .unwrap_or_default(),
-        };
-        resolution.bindings.insert(id, ranges);
+        match kind {
+            GnKind::Imports => r.bind_file(id),
+            _ => r.bind(id, |_| true),
+        }
     }
-    let bound_once = |resolution: &Resolution, id: NodeId| {
-        resolution.bindings.get(&id).is_some_and(|b| b.len() == 1)
-    };
 
     // Plan each top-level node's values in turn.
     for &(id, kind) in &scopes {
@@ -722,7 +716,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
         let mut sequence = Sequence::default();
         match kind {
             GnKind::Target => {
-                if !bound_once(&resolution, id) {
+                if r.span(id).is_none() {
                     continue;
                 }
                 let scope = scope_of(graph, id);
@@ -794,7 +788,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     let working = sequence.render(source);
                     if let Some(conflict) = place(ast_grep, &working, &scope, step, &mut sequence)?
                     {
-                        resolution.conflicts.push((step.owner, conflict));
+                        r.conflict(step.owner, conflict);
                     }
                 }
                 // Values inserted into a list, a list at a time.
@@ -810,26 +804,17 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                         }
                     }
                 }
-                let record =
-                    |resolution: &mut Resolution, index: usize, range: Span, text: String| {
-                        resolution.edits.push(Edit {
-                            range,
-                            text,
-                            within: Some(id),
-                            creates: None,
-                            made_by: vec![ActionId::new(id, index)],
-                        });
-                    };
                 for (index, action) in node.actions.iter().enumerate() {
+                    let act = ActionId::new(id, index);
                     match action {
                         Action::SetAttribute { name, value } => {
                             match set_attribute(ast_grep, source, &scope, name, value)? {
-                                Ok((range, text)) => record(&mut resolution, index, range, text),
-                                Err(conflict) => resolution.conflicts.push((id, conflict)),
+                                Ok((range, text)) => r.edit(act, range, text),
+                                Err(conflict) => r.conflict(id, conflict),
                             }
                         }
                         Action::Retype(function) => {
-                            let body = resolution.bindings[&id][0];
+                            let body = r.bound(id)[0];
                             let found =
                                 scan(ast_grep, &[("call", target_call_rule(&scope))], source)?;
                             // The call declaring the body is the last before
@@ -841,26 +826,20 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                                 .filter(|m| m.range.end <= body.start)
                                 .max_by_key(|m| m.range.end);
                             match call {
-                                Some(call) => resolution.edits.push(Edit {
-                                    range: call.captures["FUNCTION"],
-                                    text: function.clone(),
-                                    within: None,
-                                    creates: None,
-                                    made_by: vec![ActionId::new(id, index)],
-                                }),
-                                None => {
-                                    resolution.conflicts.push((id, Conflict::DeclaringCallNotFound))
+                                Some(call) => {
+                                    r.edit_beside(act, call.captures["FUNCTION"], function.clone())
                                 }
+                                None => r.conflict(id, Conflict::DeclaringCallNotFound),
                             }
                         }
                         Action::RemoveAttribute(name) => {
                             match remove_attribute(ast_grep, source, &scope, name)? {
                                 Ok(edits) => {
                                     for (range, text) in edits {
-                                        record(&mut resolution, index, range, text);
+                                        r.edit(act, range, text);
                                     }
                                 }
-                                Err(conflict) => resolution.conflicts.push((id, conflict)),
+                                Err(conflict) => r.conflict(id, conflict),
                             }
                         }
                         _ => {}
@@ -870,19 +849,11 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     match insert_values(ast_grep, source, &scope, &list, &values)? {
                         Ok(edits) => {
                             for (range, text) in edits {
-                                resolution.edits.push(Edit {
-                                    range,
-                                    text,
-                                    within: Some(id),
-                                    creates: None,
-                                    made_by: indices
-                                        .iter()
-                                        .map(|&i| ActionId::new(id, i))
-                                        .collect(),
-                                });
+                                let made_by = indices.iter().map(|&i| ActionId::new(id, i));
+                                r.record(Edit::new(range, text, made_by.collect()).within(id));
                             }
                         }
-                        Err(conflict) => resolution.conflicts.push((id, conflict)),
+                        Err(conflict) => r.conflict(id, conflict),
                     }
                 }
             }
@@ -896,7 +867,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     };
                     let import = format!("import(\"{path}\")");
                     if source.contains(&import) {
-                        resolution.conflicts.push((id, Conflict::AlreadyImported(path.clone())));
+                        r.conflict(id, Conflict::AlreadyImported(path.clone()));
                         continue;
                     }
                     lines.push_str(&format!("{import}\n"));
@@ -905,7 +876,7 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 if !makers.is_empty() {
                     let found = scan(ast_grep, &[("first", first_statement_rule())], source)?;
                     let Some(first) = found.get("first").and_then(|m| m.first()) else {
-                        resolution.conflicts.push((id, Conflict::NoStatementToImportAbove));
+                        r.conflict(id, Conflict::NoStatementToImportAbove);
                         continue;
                     };
                     // Imports join the imports below them, but stand apart
@@ -919,13 +890,8 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                 }
             }
             GnKind::Condition => {
-                let matches: Vec<Match> = found
-                    .get(&format!("node_{id}"))
-                    .into_iter()
-                    .flatten()
-                    .filter(|m| resolution.bindings[&id].contains(&m.range))
-                    .cloned()
-                    .collect();
+                let matches: Vec<&Match> =
+                    r.matches_of(id).iter().filter(|m| r.bound(id).contains(&m.range)).collect();
                 for (index, action) in node.actions.iter().enumerate() {
                     for found in &matches {
                         let condition = found.captures["CONDITION"];
@@ -943,19 +909,13 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                             _ => unreachable!("gn.condition takes list and condition actions"),
                         };
                         // The condition lies outside the block bound.
-                        resolution.edits.push(Edit {
-                            range,
-                            text,
-                            within: None,
-                            creates: None,
-                            made_by: vec![ActionId::new(id, index)],
-                        });
+                        r.edit_beside(ActionId::new(id, index), range, text);
                     }
                 }
                 continue;
             }
             GnKind::Variable => {
-                let Some([binding]) = resolution.bindings.get(&id).map(Vec::as_slice) else {
+                let Some(binding) = r.span(id) else {
                     continue;
                 };
                 let at = binding.end;
@@ -972,23 +932,16 @@ pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> R
                     sequence.insert(offset, &text, ActionId::new(id, index));
                 }
             }
-            _ => continue,
+            GnKind::Template => continue,
         }
         for insertion in sequence.into_insertions() {
             let (at, text, made_by) = (insertion.at, insertion.text, insertion.made_by);
             // An insertion by a condition upstream lacks opens its block.
             let creates = made_by.iter().map(|maker| maker.node).find(|&maker| {
-                graph.nodes[maker].kind == Kind::Gn(GnKind::Condition)
-                    && resolution.bindings.get(&maker).is_some_and(Vec::is_empty)
+                graph.nodes[maker].kind == Kind::Gn(GnKind::Condition) && r.bound(maker).is_empty()
             });
-            resolution.edits.push(Edit {
-                range: Span::empty(at),
-                text,
-                within: None,
-                creates,
-                made_by,
-            });
+            r.record(Edit::new(Span::empty(at), text, made_by).creating(creates));
         }
     }
-    Ok(resolution)
+    Ok(r.resolution)
 }

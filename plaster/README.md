@@ -180,7 +180,7 @@ that only the next stage takes:
    scopes and plans its actions through `resolver::run`, which plans the
    `Statement` and `Elements` actions itself from what the backend finds;
    `text` then binds text scopes and regexes, and `shared` plans the `Shared`
-   actions.
+   actions, both on a `Resolver` resumed from the backend's resolution.
 4. `edit::place_moves` places the moves, giving a `Placed` resolution.
 5. `Graph::check` checks every invariant of the placed resolution, giving the
    `Checked` edits, which `edit::apply` applies.
@@ -207,8 +207,8 @@ The table leaves out the modules nearly every module uses: `span`, `lines`,
 | `graph`       | the graph of declarations, and every invariant, as checks on it            | `decl`                         |
 | `resolver`    | scopes bound to rule matches, edits, and the statement and list actions    | `graph`, `code`, `ast_grep`    |
 | `code`        | edits to statements, lists and conditions that read alike across languages | `decl`                         |
-| `text`        | text scopes and regexes: bindings and edits                                | `graph`                        |
-| `shared`      | the actions every language shares, once its scopes are bound               | `graph`, `code`, `ast_grep`    |
+| `text`        | text scopes and regexes: bindings and edits                                | `resolver`                     |
+| `shared`      | the actions every language shares, once its scopes are bound               | `resolver`, `code`, `ast_grep` |
 | `edit`        | apply checked edits, and moves                                             | `graph`                        |
 | `sequence`    | values placed in turn, recorded against upstream                           | `graph`                        |
 | `lang`        | each language's backend: its rules, bindings and own actions               | `resolver`, `code`, `ast_grep` |

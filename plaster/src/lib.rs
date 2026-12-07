@@ -170,24 +170,22 @@ pub fn apply(
     file: &str,
     source: &str,
 ) -> Result<String> {
-    let mut resolution = match Language::of(file) {
-        Some(Language::Gn) => gn::resolve(ast_grep, graph, file, source)?,
-        Some(Language::Python) => py::resolve(ast_grep, graph, file, source)?,
-        Some(Language::TypeScript) => ts::resolve(ast_grep, graph, file, source)?,
-        Some(Language::Json5) => json5::resolve(ast_grep, graph, file, source)?,
-        Some(Language::Java) => java::resolve(ast_grep, graph, file, source)?,
-        Some(Language::Cxx) => {
-            let rules = cxx::rules(graph, file);
-            let matches =
-                ast_grep.scan(Language::Cxx, &rules, &Language::Cxx.parse_text(source))?;
-            cxx::resolve(ast_grep, graph, file, source, &matches)?
-        }
-        // `Graph::build` allows only regexes in other files.
-        _ => graph::Resolution::default(),
+    let resolve = match Language::of(file) {
+        Some(Language::Cxx) => cxx::resolve,
+        Some(Language::Java) => java::resolve,
+        Some(Language::TypeScript) => ts::resolve,
+        Some(Language::Python) => py::resolve,
+        Some(Language::Gn) => gn::resolve,
+        Some(Language::Json5) => json5::resolve,
+        // A file of no language holds only the vocabulary every language
+        // shares.
+        None => |_: &_, _: &_, _: &_, _: &_| Ok(graph::Resolution::default()),
     };
-    text::resolve(graph, file, source, &mut resolution)?;
-    shared::resolve(ast_grep, graph, file, source, &mut resolution)?;
-    let placed = edit::place_moves(resolution, source);
+    let resolution = resolve(ast_grep, graph, file, source)?;
+    let mut r = resolver::Resolver::resume(graph, source, resolution);
+    text::resolve(&mut r, file)?;
+    shared::resolve(ast_grep, &mut r, file)?;
+    let placed = edit::place_moves(r.resolution, source);
     let checked = graph.check(file, placed, source)?;
     Ok(edit::apply(source, &checked))
 }

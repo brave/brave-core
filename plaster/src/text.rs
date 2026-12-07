@@ -10,7 +10,8 @@
 use anyhow::{anyhow, Result};
 
 use crate::decl::{Action, Code, Kind, Pattern, Qualifier, Statement, TextKind};
-use crate::graph::{ActionId, Edit, Graph, Resolution};
+use crate::graph::ActionId;
+use crate::resolver::Resolver;
 use crate::span::Span;
 
 /// A regex, compiled with the engine its pattern needs.
@@ -194,66 +195,49 @@ fn plan(node: &crate::graph::Node, source: &str, range: Span) -> Vec<(usize, Spa
     edits
 }
 
-/// Records, on `resolution`, what each regex of `file` matched in `source`
-/// and the edits replacing its matches. Runs after the scopes are bound,
-/// since a regex only searches its scope's text.
-pub fn resolve(graph: &Graph, file: &str, source: &str, resolution: &mut Resolution) -> Result<()> {
+/// Binds `file`'s text scopes, anchors and regexes, and records their
+/// edits. Runs after the file's backend has bound its scopes, since each
+/// searches only its scope's text.
+pub fn resolve(r: &mut Resolver, file: &str) -> Result<()> {
+    let (graph, source) = (r.graph, r.source);
     for id in graph.file_nodes(file) {
         let node = &graph.nodes[id];
-        if let Kind::Text(kind) = node.kind {
-            let scope = match node.parent {
-                None => Span::up_to(source.len()),
-                Some(parent) => match resolution.bindings.get(&parent).map(Vec::as_slice) {
-                    Some([span]) => *span,
-                    _ => continue,
-                },
-            };
-            let mut found = bind(node, kind, source, scope)?;
-            if let Some(nth) = node.nth {
-                found = found.into_iter().nth(nth as usize - 1).into_iter().collect();
-            }
-            if let [span] = found.as_slice() {
-                for (index, range, text) in plan(node, source, *span) {
-                    resolution.edits.push(Edit {
-                        range,
-                        text,
-                        within: None,
-                        creates: None,
-                        made_by: vec![ActionId::new(id, index)],
-                    });
-                }
-            }
-            resolution.bindings.insert(id, found);
-            continue;
-        }
-        if node.kind != Kind::Regex {
-            continue;
-        }
-        let Some(Action::Regex { pattern, replace, .. }) = node.actions.first() else {
-            unreachable!("regex nodes hold their regex");
-        };
         let scope = match node.parent {
             None => Span::up_to(source.len()),
-            Some(parent) => match resolution.bindings.get(&parent).map(Vec::as_slice) {
-                Some([span]) => *span,
-                // The check reports the unmatched or ambiguous scope.
-                _ => continue,
+            // The check reports the unmatched or ambiguous scope.
+            Some(parent) => match r.span(parent) {
+                Some(span) => span,
+                None => continue,
             },
         };
-        let compiled = compile(pattern)?;
-        let mut bindings = Vec::new();
-        for (range, text) in compiled.replacements(&source[scope], replace)? {
-            let range = range.shifted(scope.start);
-            bindings.push(range);
-            resolution.edits.push(Edit {
-                range,
-                text,
-                within: node.parent,
-                creates: None,
-                made_by: vec![ActionId::new(id, 0)],
-            });
+        match node.kind {
+            Kind::Text(kind) => {
+                r.bind_spans(id, bind(node, kind, source, scope)?);
+                let Some(span) = r.span(id) else {
+                    continue;
+                };
+                for (index, range, text) in plan(node, source, span) {
+                    r.edit_beside(ActionId::new(id, index), range, text);
+                }
+            }
+            Kind::Regex => {
+                let Some(Action::Regex { pattern, replace, .. }) = node.actions.first() else {
+                    unreachable!("regex nodes hold their regex");
+                };
+                let act = ActionId::new(id, 0);
+                let mut bindings = Vec::new();
+                for (range, text) in compile(pattern)?.replacements(&source[scope], replace)? {
+                    let range = range.shifted(scope.start);
+                    bindings.push(range);
+                    match node.parent {
+                        Some(parent) => r.edit_within(act, parent, range, text),
+                        None => r.edit_beside(act, range, text),
+                    }
+                }
+                r.bind_spans(id, bindings);
+            }
+            _ => {}
         }
-        resolution.bindings.insert(id, bindings);
     }
     Ok(())
 }

@@ -975,7 +975,7 @@ impl<'a> Java<'a> {
     }
 
     fn replace_construction(&mut self, act: ActionId, with: &str) {
-        let sites = self.r.resolution.bindings.get(&act.node).cloned().unwrap_or_default();
+        let sites = self.r.bound(act.node).to_vec();
         for site in sites {
             self.r.edit(act, site, with.to_owned());
         }
