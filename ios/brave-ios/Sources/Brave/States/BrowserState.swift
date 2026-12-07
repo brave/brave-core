@@ -73,6 +73,9 @@ public class BrowserState {
     TabManager.forgetDataForDiscardedWindows(windowIds)
   }
 
+  /// Drops the shared non-persistent data store and private web configuration if no connected
+  /// window still has private tabs. Tabs in `disconnectingScene` are not counted. Does nothing
+  /// when `kUseProfileWebViewConfiguration` is enabled
   @MainActor public static func resetPrivateDataStoreIfNoPrivateTabs(
     excluding disconnectingScene: UIScene? = nil
   ) {
