@@ -52,10 +52,6 @@ void BraveTabGroupHeader::VisualsChanged() {
   TabGroupHeader::VisualsChanged();
   upstream_title_chip_width_ = title_chip_->width();
 
-  if (!tabs::HorizontalTabsUpdateEnabled() && !ShouldShowVerticalTabs()) {
-    return;
-  }
-
   if (ShouldShowVerticalTabs()) {
     LayoutTitleChipForVerticalTabs();
 
@@ -74,7 +70,7 @@ void BraveTabGroupHeader::VisualsChanged() {
 }
 
 int BraveTabGroupHeader::GetDesiredWidth() const {
-  if (!tabs::HorizontalTabsUpdateEnabled() || ShouldShowVerticalTabs()) {
+  if (ShouldShowVerticalTabs()) {
     return TabGroupHeader::GetDesiredWidth();
   }
   return tabs::kHorizontalTabInset * 2 + title_chip_->width();
