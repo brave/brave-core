@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make the Sparkle buildflags available.
+    add_include:
+      header:
+        - brave/browser/sparkle_buildflags.h
+
   - description: |-
       Add GetIsSparkleForTesting
 

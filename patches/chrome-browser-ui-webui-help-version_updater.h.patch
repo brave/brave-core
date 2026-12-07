@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/webui/help/version_updater.h b/chrome/browser/ui/webui/help/version_updater.h
-index 4181d4e0d567f7aedebe29d2d2df7c3e2b04c874..418e180788d05c29716d4835cab627a67005f5ec 100644
+index 4181d4e0d567f7aedebe29d2d2df7c3e2b04c874..d5529fd373887ac680eb5d8f10773e4a0d96baaf 100644
 --- a/chrome/browser/ui/webui/help/version_updater.h
 +++ b/chrome/browser/ui/webui/help/version_updater.h
-@@ -135,6 +135,9 @@ class VersionUpdater {
+@@ -9,6 +9,7 @@
+ #include <string>
+ 
+ #include "base/functional/callback.h"
++#include "brave/browser/sparkle_buildflags.h"
+ #include "build/build_config.h"
+ 
+ #if BUILDFLAG(IS_CHROMEOS)
+@@ -135,6 +136,9 @@ class VersionUpdater {
    // If an update is downloaded but deferred, apply the deferred update.
    virtual void ApplyDeferredUpdateAdvanced() = 0;
  #endif
