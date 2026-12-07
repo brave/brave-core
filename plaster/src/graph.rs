@@ -15,13 +15,14 @@ use crate::span::Span;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 
-use anyhow::{bail, Result};
+use anyhow::Result;
 
 use crate::conflict::Conflict;
 use crate::decl::{
     Action, CxxKind, Decl, Expect, GnKind, JavaKind, Json5Kind, Kind, Origin, PyKind, Qualifier,
     TextKind, TsKind,
 };
+use crate::diagnostic::{Call, Diagnostic, Diagnostics, Mismatch};
 use crate::language::Language;
 
 /// A node, by its index in `Graph::nodes`.
@@ -117,9 +118,9 @@ impl Node {
         describe(self.kind, &self.name)
     }
 
-    /// Why the node exists, for a node no plaster declares.
-    fn because(&self) -> String {
-        self.implied_by.map(|action| format!(" (needed by `{action}`)")).unwrap_or_default()
+    /// The node's call, for a diagnostic.
+    fn call(&self) -> Call {
+        Call { origin: self.origin.clone(), describe: self.describe() }
     }
 }
 
@@ -381,24 +382,16 @@ pub struct Graph {
     roots: BTreeMap<String, Vec<NodeId>>,
 }
 
-/// Reports every violation found, not only the first.
-fn report(errors: Vec<String>) -> Result<()> {
-    if errors.is_empty() {
-        return Ok(());
-    }
-    bail!("{}", errors.join("\n"))
-}
-
 impl Graph {
     /// Builds the graph from each file's declarations, and checks its
     /// structure: one plaster per file, unique keys, valid nesting.
     pub fn build(files: Vec<(String, String, Vec<Decl>)>) -> Result<Graph> {
         let mut graph = Graph::default();
-        let mut errors = Vec::new();
+        let mut errors = Diagnostics::default();
         let mut plasters: HashMap<String, String> = HashMap::new();
         for (file, plaster, decls) in files {
-            if let Some(other) = plasters.insert(file.clone(), plaster.clone()) {
-                errors.push(format!("{file} is patched by both {other} and {plaster}"));
+            if let Some(first) = plasters.insert(file.clone(), plaster.clone()) {
+                errors.push(Diagnostic::PatchedTwice { file, first, second: plaster });
                 continue;
             }
             graph.roots.insert(file.clone(), Vec::new());
@@ -407,42 +400,31 @@ impl Graph {
             }
         }
         graph.imply_scopes();
-        report(errors)?;
+        errors.into_result()?;
         Ok(graph)
     }
 
-    fn add(&mut self, file: &str, parent: Option<NodeId>, decl: &Decl, errors: &mut Vec<String>) {
+    fn add(&mut self, file: &str, parent: Option<NodeId>, decl: &Decl, errors: &mut Diagnostics) {
+        let scope =
+            || Call { origin: decl.origin.clone(), describe: describe(decl.kind, &decl.name) };
         let parent_kind = parent.map(|p| self.nodes[p].kind);
         if !allowed_parents(decl.kind).contains(&parent_kind) {
             let place = match parent {
                 Some(p) => self.nodes[p].describe(),
                 None => "the top level".to_owned(),
             };
-            errors.push(format!(
-                "{}: {} cannot be declared in {place}",
-                decl.origin,
-                describe(decl.kind, &decl.name)
-            ));
-            return;
+            return errors.push(Diagnostic::Misplaced { scope: scope(), place });
         }
         if let Some(language) = decl.kind.language()
             && Language::of(file) != Some(language)
         {
-            errors.push(format!(
-                "{}: {} cannot be declared for {file}",
-                decl.origin,
-                describe(decl.kind, &decl.name)
-            ));
-            return;
+            let file = file.to_owned();
+            return errors.push(Diagnostic::WrongLanguage { scope: scope(), file });
         }
         // What a plaster changes is reviewed by why it does: a call that
         // edits says so in a comment directly above it.
         if !decl.actions.is_empty() && decl.description.is_none() {
-            errors.push(format!(
-                "{}: {} has no description: say what it does and why in a comment directly above it",
-                decl.origin,
-                describe(decl.kind, &decl.name)
-            ));
+            errors.push(Diagnostic::Undescribed(scope()));
         }
         let mut path = parent.map(|p| self.nodes[p].key.path.clone()).unwrap_or_default();
         // A qualifier tells scopes of one name apart, so it is part of the key.
@@ -456,11 +438,8 @@ impl Graph {
         path.push((decl.kind, name));
         let key = Key { file: file.to_owned(), path };
         if let Some(&existing) = self.by_key.get(&key) {
-            errors.push(format!(
-                "{key} is declared twice: at {} and at {}",
-                self.nodes[existing].origin, decl.origin
-            ));
-            return;
+            let (first, second) = (self.nodes[existing].origin.clone(), decl.origin.clone());
+            return errors.push(Diagnostic::DeclaredTwice { key: key.to_string(), first, second });
         }
         let id = self.push(Node {
             key,
@@ -625,7 +604,7 @@ impl Graph {
 
     /// Checks what resolving `file` against `source` recorded.
     pub fn check(&self, file: &str, resolution: Placed, source: &str) -> Result<Checked> {
-        let mut errors = Vec::new();
+        let mut errors = Diagnostics::default();
         let bound = |id: NodeId| resolution.bindings.get(&id).map(Vec::as_slice).unwrap_or(&[]);
         let single = |id: NodeId| match bound(id) {
             [span] => Some(*span),
@@ -649,28 +628,29 @@ impl Graph {
             }
             let created = resolution.edits.iter().any(|e| e.creates == Some(id));
             let count = bound(id).len();
-            let problem = match count {
+            let mismatch = match count {
                 _ if node.expect.admits(count) => None,
                 0 if node.presence == Presence::Optional => None,
                 0 if node.presence == Presence::Creatable && created => None,
-                0 if node.presence == Presence::Creatable => {
-                    Some(format!("is not in {place}, and there is nowhere to create it"))
-                }
-                0 => Some(format!("matches nothing in {place}{}", node.because())),
-                n => Some(match node.expect {
-                    Expect::Exactly(1) | Expect::AtLeastOne => {
-                        format!("matches {n} times in {place}{}", node.because())
-                    }
-                    Expect::Exactly(m) => format!("matches {n} times in {place}, expected {m}"),
+                0 if node.presence == Presence::Creatable => Some(Mismatch::NowhereToCreate),
+                0 => Some(Mismatch::Nothing),
+                count => Some(Mismatch::Times {
+                    count,
+                    expected: match node.expect {
+                        Expect::Exactly(1) | Expect::AtLeastOne => None,
+                        Expect::Exactly(expected) => Some(expected),
+                    },
                 }),
             };
-            if let Some(problem) = problem {
-                errors.push(format!("{}: {} {problem}", node.origin, node.describe()));
+            if let Some(mismatch) = mismatch {
+                let (scope, needed_by) = (node.call(), node.implied_by);
+                let place = place.clone();
+                errors.push(Diagnostic::Unmatched { scope, place, mismatch, needed_by });
             }
             if let Some(outer) = node.parent.and_then(single)
                 && bound(id).iter().any(|&span| !outer.contains(span))
             {
-                errors.push(format!("{}: {} lies outside {place}", node.origin, node.describe()));
+                errors.push(Diagnostic::Outside { scope: node.call(), place });
             }
         }
 
@@ -685,13 +665,8 @@ impl Graph {
                 continue;
             };
             if let Some(&other) = claimed.get(&range) {
-                errors.push(format!(
-                    "{}: {} and {} at {} are the same construct",
-                    self.nodes[id].origin,
-                    self.nodes[id].describe(),
-                    self.nodes[other].describe(),
-                    self.nodes[other].origin
-                ));
+                let (scope, other) = (self.nodes[id].call(), self.nodes[other].call());
+                errors.push(Diagnostic::SameConstruct { scope, other });
             } else {
                 claimed.insert(range, id);
             }
@@ -702,23 +677,18 @@ impl Graph {
                 && let Some(outer) = single(within)
                 && !outer.contains(edit.range)
             {
-                errors.push(format!(
-                    "{}: an edit lies outside {}",
-                    self.maker(edit).origin,
-                    self.nodes[within].describe()
-                ));
+                let origin = self.maker(edit).origin.clone();
+                let scope = self.nodes[within].describe();
+                errors.push(Diagnostic::EditOutside { origin, scope });
             }
             if !edit.range.is_empty() && source[edit.range] == edit.text {
-                errors.push(format!(
-                    "{}: replacing `{}` with itself changes nothing",
-                    self.maker(edit).origin,
-                    edit.text
-                ));
+                let origin = self.maker(edit).origin.clone();
+                errors.push(Diagnostic::ChangesNothing { origin, text: edit.text.clone() });
             }
         }
         for (id, conflict) in &resolution.conflicts {
-            let node = &self.nodes[*id];
-            errors.push(format!("{}: {}: {conflict}", node.origin, node.describe()));
+            let (scope, conflict) = (self.nodes[*id].call(), conflict.clone());
+            errors.push(Diagnostic::Conflict { scope, conflict });
         }
 
         // An action on a scope that matched must change something; one that
@@ -734,11 +704,8 @@ impl Graph {
                         .iter()
                         .any(|e| e.made_by.contains(&ActionId::new(id, index)))
                     {
-                        errors.push(format!(
-                            "{}: {action:?} on {} made no edit",
-                            node.origin,
-                            node.describe()
-                        ));
+                        let action = format!("{action:?}");
+                        errors.push(Diagnostic::NoEdit { scope: node.call(), action });
                     }
                 }
             }
@@ -747,12 +714,13 @@ impl Graph {
         for (i, a) in resolution.edits.iter().enumerate() {
             for b in &resolution.edits[i + 1..] {
                 if a.range.overlaps(b.range) {
-                    let (a, b) = (&self.maker(a).origin, &self.maker(b).origin);
-                    errors.push(format!("edits overlap: {a} and {b}"));
+                    let first = self.maker(a).origin.clone();
+                    let second = self.maker(b).origin.clone();
+                    errors.push(Diagnostic::Overlap { first, second });
                 }
             }
         }
-        report(errors)?;
+        errors.into_result()?;
         Ok(Checked { edits: resolution.edits })
     }
 }

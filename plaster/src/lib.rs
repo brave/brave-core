@@ -23,6 +23,7 @@ pub mod conflict;
 pub mod convert;
 pub mod decl;
 pub mod declare;
+pub mod diagnostic;
 pub mod edit;
 pub mod graph;
 pub mod help;
