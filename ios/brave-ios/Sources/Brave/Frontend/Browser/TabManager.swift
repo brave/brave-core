@@ -1849,6 +1849,21 @@ extension TabManager {
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
   }
 
+  /// Moves the given tabs into an existing group, right after its last tab.
+  /// The group's tile is shown where its first tab is, so a tab from ahead of the group
+  /// would otherwise pull the tile back to where that tab was.
+  func appendTabs(_ tabs: [any TabState], to group: TabGroup) {
+    let tabs = groupableTabs(from: tabs)
+    guard !tabs.isEmpty, tabGroups.contains(group) else { return }
+
+    let movedIDs = Set(tabs.map(\.id))
+    let remainingTabs = tabsForCurrentMode.filter { !movedIDs.contains($0.id) }
+    if let lastIndex = remainingTabs.lastIndex(where: { tabGroup(for: $0) == group }) {
+      moveTabs(tabs.map(\.id), toIndex: lastIndex + 1)
+    }
+    addTabs(tabs, to: group)
+  }
+
   /// Changes the title of the group. An empty title is ignored.
   func renameTabGroup(_ group: TabGroup, to title: String) {
     let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
