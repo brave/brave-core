@@ -478,8 +478,8 @@ class BraveContentBrowserClientNightModeTest
         ->SetBrowserColorScheme(scheme);
   }
 
-  // Each wait below follows a step that flips `force_dark_mode_enabled`, so it
-  // can't pass on stale WebPreferences.
+  // Only call this after a step that flips `force_dark_mode_enabled` (a pref
+  // change or a navigation), so it can't pass on stale WebPreferences.
   [[nodiscard]] bool WaitForForceDark(bool expected) {
     return base::test::RunUntil([&] {
       return web_contents()
