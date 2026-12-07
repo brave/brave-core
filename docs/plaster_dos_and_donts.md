@@ -332,11 +332,17 @@ substitutions:
         }  // namespace
 ```
 
-The exception is a header inclusion or a forward declaration that only the
-plaster's own code in the upstream file needs. A `chromium_src` shadow file
-would have no use for it, and would exist merely to carry it. Add it with
-`add_include` or `add_after_includes` instead, which place it where it belongs
-without anchoring on neighbouring lines.
+There are two exceptions to this rule, which often occur together:
+
+1. Mere header inclusions. Use `add_include`, which inserts a header include "in
+   order" among the header includes at the top of the file. Note: If specific
+   placement of the include is important, this might not be suitable.
+
+2. Forward declaration that only the plaster's own code in the upstream file
+   needs. A `chromium_src` shadow file would have no use for it, and would exist
+   merely to carry it. Use `add_after_includes` instead, which places the
+   additional code where it belongs (just after the includes section) without
+   anchoring on neighbouring lines.
 
 Do:
 
