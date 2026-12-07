@@ -85,6 +85,10 @@ class MockDelegate : public EphemeralStorageServiceDelegate {
               GetAutoShredMode,
               (const GURL& url),
               (override));
+  MOCK_METHOD(std::optional<base::ListValue>,
+              GetCleanupOnStartupUrls,
+              (),
+              (override));
 #if BUILDFLAG(IS_ANDROID)
   MOCK_METHOD(void, TriggerCurrentAppStateNotification, (), (override));
 #endif
