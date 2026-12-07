@@ -730,6 +730,11 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_TRUE(ExecJs(opener, "w.location = 'about:blank'"));
   navigation.Wait();
   ASSERT_EQ(GURL("about:blank"), new_window->GetLastCommittedURL());
+  // The about:blank document has the origin of the page that navigated to it,
+  // so that page can script it.
+  EXPECT_EQ(url::Origin::Create(Page("b.com")),
+            new_window->GetPrimaryMainFrame()->GetLastCommittedOrigin());
+  EXPECT_EQ("about:blank", EvalJs(opener, "w.document.URL"));
   EXPECT_EQ(Site("b.com"), KeyOf(new_window));
 }
 
