@@ -1,11 +1,12 @@
 diff --git a/chrome/browser/ui/webui/whats_new/BUILD.gn b/chrome/browser/ui/webui/whats_new/BUILD.gn
-index 66ec5fa481beb5c5e4bf1b02e75d4254ddc2e104..1a45192968eef297e6ff75e8aba1cb6743d6a4f6 100644
+index 66ec5fa481beb5c5e4bf1b02e75d4254ddc2e104..b3e4326a477a7904d5139a6d067eff97ad5a22fa 100644
 --- a/chrome/browser/ui/webui/whats_new/BUILD.gn
 +++ b/chrome/browser/ui/webui/whats_new/BUILD.gn
-@@ -71,6 +71,7 @@ source_set("impl") {
+@@ -71,6 +71,8 @@ source_set("impl") {
      "//ui/base:features",
      "//url",
    ]
++  deps += [ "//brave/browser/ui/whats_new" ]
 +  deps += [ "//brave/browser/ui/whats_new" ]
  
    if (is_win || is_mac || is_linux) {

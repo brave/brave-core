@@ -12,3 +12,11 @@ substitutions:
       target: impl
       list_name: deps
       literal: '[ "//brave/browser/ui/whats_new" ]'
+  - description: |-
+      Add dependency necessary for an add_include in whats_new_util.cc.yaml
+
+      The added include is brave/browser/ui/whats_new/whats_new_util.h
+    add_literal_to_list:
+      target: impl
+      list_name: deps
+      literal: '[ "//brave/browser/ui/whats_new" ]'

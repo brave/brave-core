@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/webui/whats_new/whats_new_util.cc b/chrome/browser/ui/webui/whats_new/whats_new_util.cc
-index 72f8a1070f1d89cb088e40a11c6f99ab9dbaad79..82c14ce503531309edc2d46edff436ce57d17090 100644
+index 72f8a1070f1d89cb088e40a11c6f99ab9dbaad79..abd4b9a97b25e4094f1440e18b5fef20f8846a8d 100644
 --- a/chrome/browser/ui/webui/whats_new/whats_new_util.cc
 +++ b/chrome/browser/ui/webui/whats_new/whats_new_util.cc
-@@ -58,6 +58,9 @@ bool IsRemoteContentDisabled() {
+@@ -9,6 +9,7 @@
+ #include "base/location.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/notreached.h"
++#include "brave/browser/ui/whats_new/whats_new_util.h"
+ #include "build/branding_buildflags.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/ui_features.h"
+@@ -58,6 +59,9 @@ bool IsRemoteContentDisabled() {
  
  bool ShouldShowForState(PrefService* local_state,
                          bool promotional_tabs_enabled) {
