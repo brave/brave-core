@@ -50,6 +50,7 @@ import org.chromium.ui.modaldialog.ModalDialogProperties.ButtonType;
 import org.chromium.ui.modelutil.PropertyModel;
 
 import java.lang.ref.WeakReference;
+import java.nio.ByteBuffer;
 import java.util.List;
 
 /** Dialog to grant website permissions to use DApps. */
@@ -215,7 +216,7 @@ public class BraveDappPermissionPromptDialog
                         (account, checked) -> {
                             if (mPermissionDialogPositiveButton != null) {
                                 mPermissionDialogPositiveButton.setEnabled(
-                                        getSelectedAccounts().length > 0);
+                                        mAccountsListAdapter.getCheckedAccounts().length > 0);
                             }
                         });
         mRecyclerView.setAdapter(mAccountsListAdapter);
@@ -246,15 +247,15 @@ public class BraveDappPermissionPromptDialog
                 });
     }
 
-    public String[] getSelectedAccounts() {
+    public ByteBuffer[] getSelectedAccountIds() {
         assert mAccountsListAdapter != null;
         AccountInfo[] accountInfo = mAccountsListAdapter.getCheckedAccounts();
-        String[] accounts = new String[accountInfo.length];
+        ByteBuffer[] accountIds = new ByteBuffer[accountInfo.length];
         for (int i = 0; i < accountInfo.length; i++) {
-            accounts[i] = accountInfo[i].address;
+            accountIds[i] = accountInfo[i].accountId.serialize();
         }
 
-        return accounts;
+        return accountIds;
     }
 
     @Override
@@ -263,7 +264,7 @@ public class BraveDappPermissionPromptDialog
             BraveDappPermissionPromptDialogJni.get()
                     .onPrimaryButtonClicked(
                             mNativeDialogController,
-                            getSelectedAccounts(),
+                            getSelectedAccountIds(),
                             getPermissionLifetimeOption());
             mModalDialogManager.dismissDialog(
                     mPropertyModel, DialogDismissalCause.POSITIVE_BUTTON_CLICKED);
@@ -317,7 +318,7 @@ public class BraveDappPermissionPromptDialog
     interface Natives {
         void onPrimaryButtonClicked(
                 long nativeBraveDappPermissionPromptDialogController,
-                String[] accounts,
+                ByteBuffer[] accountIds,
                 int permissionLifetimeOption);
 
         void onNegativeButtonClicked(long nativeBraveDappPermissionPromptDialogController);

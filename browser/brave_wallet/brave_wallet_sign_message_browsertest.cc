@@ -14,6 +14,7 @@
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "chrome/browser/profiles/profile.h"
@@ -127,10 +128,13 @@ class BraveWalletSignMessageBrowserTest : public InProcessBrowserTest {
   }
   void UserGrantPermission(bool granted) {
     if (granted) {
+      std::vector<mojom::AccountIdPtr> accounts;
+      accounts.push_back(
+          MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
+                        mojom::AccountKind::kDerived,
+                        "0x084DCb94038af1715963F149079cE011C4B22961"));
       permissions::BraveWalletPermissionContext::AcceptOrCancel(
-          std::vector<std::string>{
-              "0x084DCb94038af1715963F149079cE011C4B22961"},
-          mojom::PermissionLifetimeOption::kForever, web_contents());
+          accounts, mojom::PermissionLifetimeOption::kForever, web_contents());
     } else {
       permissions::BraveWalletPermissionContext::Cancel(web_contents());
     }

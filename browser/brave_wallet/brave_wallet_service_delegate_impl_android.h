@@ -28,9 +28,6 @@ class BraveWalletServiceDelegateImpl : public BraveWalletServiceDelegateBase {
       const BraveWalletServiceDelegateImpl&) = delete;
   ~BraveWalletServiceDelegateImpl() override;
 
-  bool AddPermission(mojom::CoinType coin,
-                     const url::Origin& origin,
-                     const std::string& account) override;
   void GetWebSitesWithPermission(
       mojom::CoinType coin,
       GetWebSitesWithPermissionCallback callback) override;

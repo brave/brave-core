@@ -8,7 +8,6 @@
 
 #include <jni.h>
 
-#include <string>
 #include <vector>
 
 #include "base/android/scoped_java_ref.h"
@@ -25,8 +24,9 @@ class BraveDappPermissionPromptDialogController {
   class Delegate {
    public:
     virtual void OnDialogDismissed() = 0;
-    virtual void ConnectToSite(const std::vector<std::string>& accounts,
-                               int permission_lifetime_option) = 0;
+    virtual void ConnectToSite(
+        std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
+        int permission_lifetime_option) = 0;
     virtual void CancelConnectToSite() = 0;
   };
 
@@ -41,9 +41,11 @@ class BraveDappPermissionPromptDialogController {
   void ShowDialog();
   void DismissDialog();
 
+  // `account_ids` is an array of serialized `brave_wallet::mojom::AccountId`
+  // java.nio.ByteBuffer objects.
   void OnPrimaryButtonClicked(
       JNIEnv* env,
-      const base::android::JavaRef<jobjectArray>& accounts,
+      const base::android::JavaRef<jobjectArray>& account_ids,
       int permission_lifetime_option);
   void OnNegativeButtonClicked(JNIEnv* env);
   void OnDialogDismissed(JNIEnv* env);

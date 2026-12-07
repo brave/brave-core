@@ -113,9 +113,13 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
 
   // Return allowed accounts after permissions are set.
   std::vector<std::string> expected_addresses = {addresses[0], addresses[2]};
-  for (const auto& account : expected_addresses) {
+  for (const auto& address : expected_addresses) {
     auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-        ContentSettingsType::BRAVE_ETHEREUM, GetLastCommitedOrigin(), account);
+        GetLastCommitedOrigin(),
+        brave_wallet::MakeAccountId(brave_wallet::mojom::CoinType::ETH,
+                                    brave_wallet::mojom::KeyringId::kDefault,
+                                    brave_wallet::mojom::AccountKind::kDerived,
+                                    address));
     ASSERT_TRUE(sub_request_origin);
     host_content_settings_map()->SetContentSettingDefaultScope(
         sub_request_origin->GetURL(), GetLastCommitedOrigin().GetURL(),

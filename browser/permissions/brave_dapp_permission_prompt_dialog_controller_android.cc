@@ -4,9 +4,11 @@
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 #include "brave/browser/permissions/brave_dapp_permission_prompt_dialog_controller_android.h"
 
+#include <utility>
+
 #include "base/android/jni_android.h"
-#include "base/android/jni_array.h"
 #include "base/android/jni_string.h"
+#include "brave/browser/permissions/brave_wallet_account_id_android.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "chrome/android/chrome_jni_headers/BraveDappPermissionPromptDialog_jni.h"
 #include "content/public/browser/web_contents.h"
@@ -57,12 +59,19 @@ void BraveDappPermissionPromptDialogController::ShowDialog() {
 
 void BraveDappPermissionPromptDialogController::OnPrimaryButtonClicked(
     JNIEnv* env,
-    const base::android::JavaRef<jobjectArray>& accounts,
+    const base::android::JavaRef<jobjectArray>& account_ids,
     int permission_lifetime_option) {
-  std::vector<std::string> allowedAccounts;
-  base::android::AppendJavaStringArrayToStringVector(env, accounts,
-                                                     &allowedAccounts);
-  delegate_->ConnectToSite(allowedAccounts, permission_lifetime_option);
+  std::vector<brave_wallet::mojom::AccountIdPtr> allowed_accounts;
+  for (const auto& account_id_buffer : account_ids.CreateView(env)) {
+    auto account_id =
+        brave_wallet::AccountIdFromJavaByteBuffer(env, account_id_buffer);
+    if (!account_id) {
+      return;
+    }
+    allowed_accounts.push_back(std::move(account_id));
+  }
+  delegate_->ConnectToSite(std::move(allowed_accounts),
+                           permission_lifetime_option);
 }
 
 void BraveDappPermissionPromptDialogController::OnNegativeButtonClicked(

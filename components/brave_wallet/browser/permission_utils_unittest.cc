@@ -12,6 +12,7 @@
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/permissions/permission_lifetime_utils.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -117,47 +118,54 @@ TEST(PermissionUtilsUnitTest, GetSubRequestOrigin) {
       url::Origin::Create(GURL("https://test.com:123"));
 
   struct {
-    ContentSettingsType type;
-    const char* account;
+    mojom::AccountIdPtr account_id;
     const char* expected_new_origin;
     const char* expected_new_origin_with_port;
   } cases[] = {
-      {ContentSettingsType::BRAVE_ETHEREUM,
-       "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B",
+      {MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
+                     mojom::AccountKind::kDerived,
+                     "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B"),
        "https://test.com0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B",
        "https://test.com0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B:123"},
-      {ContentSettingsType::BRAVE_SOLANA,
-       "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
+      {MakeAccountId(mojom::CoinType::SOL, mojom::KeyringId::kSolana,
+                     mojom::AccountKind::kDerived,
+                     "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8"),
        "https://test.com__BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
        "https://"
        "test.com__BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8:123"},
-      {ContentSettingsType::BRAVE_CARDANO, "1815_0_0_0",
-       "https://"
-       "test.com__"
-       "1815_0_0_0",
-       "https://"
-       "test.com__"
-       "1815_0_0_0:123"},
-      {ContentSettingsType::BRAVE_POLKADOT, "354_0_0_0",
-       "https://test.com__354_0_0_0", "https://test.com__354_0_0_0:123"}};
+      // Cardano and Polkadot accounts are identified by their unique key.
+      {MakeIndexBasedAccountId(mojom::CoinType::ADA,
+                               mojom::KeyringId::kCardanoMainnet,
+                               mojom::AccountKind::kDerived, 0),
+       "https://test.com__1815_12_0_0", "https://test.com__1815_12_0_0:123"},
+      {MakeIndexBasedAccountId(mojom::CoinType::DOT,
+                               mojom::KeyringId::kPolkadotMainnet,
+                               mojom::AccountKind::kDerived, 0),
+       "https://test.com__354_14_0_0", "https://test.com__354_14_0_0:123"}};
   for (auto& test_case : cases) {
-    SCOPED_TRACE(testing::Message() << test_case.account);
+    SCOPED_TRACE(testing::Message() << test_case.account_id->unique_key);
 
-    EXPECT_FALSE(
-        GetSubRequestOrigin(test_case.type, url::Origin(), test_case.account));
-    // invalid type
-    EXPECT_FALSE(GetSubRequestOrigin(ContentSettingsType::GEOLOCATION,
-                                     old_origin, test_case.account));
-    EXPECT_FALSE(GetSubRequestOrigin(test_case.type, old_origin, ""));
+    // Opaque origin.
+    EXPECT_FALSE(GetSubRequestOrigin(url::Origin(), test_case.account_id));
 
+    EXPECT_EQ(GetSubRequestOrigin(old_origin, test_case.account_id),
+              url::Origin::Create(GURL(test_case.expected_new_origin)));
     EXPECT_EQ(
-        GetSubRequestOrigin(test_case.type, old_origin, test_case.account),
-        url::Origin::Create(GURL(test_case.expected_new_origin)));
-    EXPECT_EQ(
-        GetSubRequestOrigin(test_case.type, old_origin_with_port,
-                            test_case.account),
+        GetSubRequestOrigin(old_origin_with_port, test_case.account_id),
         url::Origin::Create(GURL(test_case.expected_new_origin_with_port)));
   }
+
+  // Coin without a dApp permission.
+  EXPECT_FALSE(GetSubRequestOrigin(
+      old_origin, MakeIndexBasedAccountId(mojom::CoinType::BTC,
+                                          mojom::KeyringId::kBitcoin84,
+                                          mojom::AccountKind::kDerived, 0)));
+
+  // Empty permission identifier.
+  EXPECT_FALSE(GetSubRequestOrigin(
+      old_origin,
+      MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
+                    mojom::AccountKind::kDerived, "")));
 }
 
 TEST(PermissionUtilsUnitTest, GetConnectWithSiteWebUIURL) {

@@ -7,6 +7,8 @@
 
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "base/memory/raw_ptr.h"
 #include "base/test/run_until.h"
@@ -30,23 +32,12 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "third_party/blink/public/common/permissions/permission_utils.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
 namespace {
 
 constexpr char kTestEthAccount[] = "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A";
-
-bool HasEthereumPermission(content::BrowserContext* context,
-                           const url::Origin& origin,
-                           const std::string& account) {
-  bool has_permission = false;
-  return permissions::BraveWalletPermissionContext::HasPermission(
-             blink::PermissionType::BRAVE_ETHEREUM, context, origin, account,
-             &has_permission) &&
-         has_permission;
-}
 
 }  // namespace
 
@@ -144,26 +135,30 @@ IN_PROC_BROWSER_TEST_F(
 
   auto handler = CreateHandler();
 
+  auto account_id = brave_wallet::MakeAccountId(
+      brave_wallet::mojom::CoinType::ETH,
+      brave_wallet::mojom::KeyringId::kDefault,
+      brave_wallet::mojom::AccountKind::kDerived, kTestEthAccount);
+
   permissions::PermissionRequestObserver prompt_observer(web_contents());
   base::test::TestFuture<bool> granted;
-  handler->RequestPermission(
-      brave_wallet::MakeAccountId(brave_wallet::mojom::CoinType::ETH,
-                                  brave_wallet::mojom::KeyringId::kDefault,
-                                  brave_wallet::mojom::AccountKind::kDerived,
-                                  kTestEthAccount),
-      granted.GetCallback());
+  handler->RequestPermission(account_id.Clone(), granted.GetCallback());
   prompt_observer.Wait();
   ASSERT_TRUE(prompt_observer.request_shown());
 
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  accounts.push_back(account_id.Clone());
   handler->ConnectToSite(
-      {kTestEthAccount},
+      std::move(accounts),
       brave_wallet::mojom::PermissionLifetimeOption::kForever);
   EXPECT_TRUE(granted.Get());
 
   auto* context = browser()->GetProfile();
-  EXPECT_TRUE(HasEthereumPermission(context, displayed_origin, kTestEthAccount))
+  EXPECT_TRUE(permissions::BraveWalletPermissionContext::HasPermission(
+      context, displayed_origin, account_id))
       << "the panel named " << displayed_origin << " but did not grant to it";
-  EXPECT_FALSE(HasEthereumPermission(context, focused_origin, kTestEthAccount))
+  EXPECT_FALSE(permissions::BraveWalletPermissionContext::HasPermission(
+      context, focused_origin, account_id))
       << "granted to focused subframe " << focused_origin
       << ", an origin the panel never named";
 }

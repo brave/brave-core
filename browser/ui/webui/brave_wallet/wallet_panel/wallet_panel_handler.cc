@@ -6,6 +6,7 @@
 #include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_handler.h"
 
 #include <utility>
+#include <vector>
 
 #include "base/check.h"
 #include "base/functional/bind.h"
@@ -26,7 +27,6 @@
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
-#include "components/permissions/permission_util.h"
 #include "components/permissions/request_type.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/page.h"
@@ -35,6 +35,18 @@
 #include "content/public/browser/web_ui.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "url/origin.h"
+
+namespace {
+
+void OnRequestPermission(
+    WalletPanelHandler::RequestPermissionCallback callback,
+    brave_wallet::mojom::AccountIdPtr account_id,
+    std::vector<brave_wallet::mojom::AccountIdPtr> allowed_accounts) {
+  std::move(callback).Run(allowed_accounts.size() == 1 &&
+                          allowed_accounts.front() == account_id);
+}
+
+}  // namespace
 
 // It's safe to bind the active webcontents when panel is created because
 // the panel will not be shared across tabs.
@@ -107,7 +119,7 @@ void WalletPanelHandler::CloseSidePanel() {
 }
 
 void WalletPanelHandler::ConnectToSite(
-    const std::vector<std::string>& accounts,
+    std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
     brave_wallet::mojom::PermissionLifetimeOption option) {
   if (!web_contents()) {
     return;
@@ -153,20 +165,13 @@ void WalletPanelHandler::RequestPermission(
     return;
   }
 
-  auto address = brave_wallet::GetAccountPermissionIdentifier(account_id);
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  accounts.push_back(account_id.Clone());
 
   permissions::BraveWalletPermissionContext::RequestWalletPermissions(
-      {address},
-      permissions::PermissionUtil::ContentSettingsTypeToPermissionType(
-          *content_settings_type),
-      rfh->GetLastCommittedOrigin(), rfh,
-      base::BindOnce(
-          [](RequestPermissionCallback cb, std::string address,
-             std::vector<std::string> allowed_addresses) {
-            std::move(cb).Run(allowed_addresses.size() == 1 &&
-                              allowed_addresses.front() == address);
-          },
-          std::move(callback), address));
+      accounts, rfh->GetLastCommittedOrigin(), rfh,
+      base::BindOnce(&OnRequestPermission, std::move(callback),
+                     std::move(account_id)));
 }
 
 void WalletPanelHandler::GetPolkadotSignRequestDetails(

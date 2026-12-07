@@ -986,8 +986,7 @@ BraveWalletService::HasPermissionSync(
     const std::vector<mojom::AccountIdPtr>& accounts) {
   std::vector<mojom::AccountIdPtr> result;
   for (auto& account_id : accounts) {
-    if (delegate_->HasPermission(account_id->coin, origin,
-                                 GetAccountPermissionIdentifier(account_id))) {
+    if (delegate_->HasPermission(origin, account_id)) {
       result.push_back(account_id->Clone());
     }
   }
@@ -1068,8 +1067,7 @@ void BraveWalletService::ResetPermission(const std::string& active_origin_spec,
     return;
   }
 
-  std::move(callback).Run(delegate_->ResetPermission(
-      account_id->coin, *origin, GetAccountPermissionIdentifier(account_id)));
+  std::move(callback).Run(delegate_->ResetPermission(*origin, account_id));
 }
 
 void BraveWalletService::IsPermissionDenied(

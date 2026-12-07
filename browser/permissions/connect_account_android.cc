@@ -4,10 +4,8 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "base/android/jni_android.h"
-#include "base/android/jni_string.h"
-#include "base/check.h"
+#include "brave/browser/permissions/brave_wallet_account_id_android.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
-#include "brave/components/brave_wallet/common/brave_wallet.mojom-shared.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "chrome/android/chrome_jni_headers/ConnectAccountFragment_jni.h"
@@ -19,8 +17,7 @@
 
 static bool JNI_ConnectAccountFragment_ConnectAccount(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& java_account_address,
-    jint account_id_coin,
+    const base::android::JavaRef<jobject>& java_account_id,
     const base::android::JavaRef<jobject>& java_web_contents) {
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(java_web_contents);
@@ -29,8 +26,11 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
     return false;
   }
 
-  std::string account_address =
-      base::android::ConvertJavaStringToUTF8(java_account_address);
+  auto account_id =
+      brave_wallet::AccountIdFromJavaByteBuffer(env, java_account_id);
+  if (!account_id) {
+    return false;
+  }
 
   // ConnectAccountFragment names the primary main frame's origin, and so do its
   // connected accounts list and Disconnect. Grant to that same frame: using the
@@ -45,12 +45,8 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
     return false;
   }
 
-  brave_wallet::mojom::CoinType coin =
-      static_cast<brave_wallet::mojom::CoinType>(account_id_coin);
-  CHECK(brave_wallet::mojom::IsKnownEnumValue(coin));
-
   auto content_settings_type =
-      brave_wallet::CoinTypeToContentSettingsType(coin);
+      brave_wallet::CoinTypeToContentSettingsType(account_id->coin);
 
   if (!content_settings_type) {
     return false;
@@ -70,12 +66,12 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
 
   // Tapping Connect in the panel is the consent, so the grant is written here
   // directly. IsPermissionDenied must run before AddPermission: on a blocked
-  // site HasPermission succeeds with has_permission == false, which would make
-  // AddPermission write an allow rule over the block.
+  // site HasPermission returns false, which would make AddPermission write an
+  // allow rule over the block.
   if (permissions::BraveWalletPermissionContext::IsPermissionDenied(
           permission, browser_context, origin) ||
       !permissions::BraveWalletPermissionContext::AddPermission(
-          permission, browser_context, origin, account_address)) {
+          browser_context, origin, account_id)) {
     return false;
   }
 

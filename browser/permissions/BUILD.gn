@@ -45,6 +45,7 @@ source_set("permissions") {
       sources += [
         "brave_dapp_permission_prompt_dialog_controller_android.cc",
         "brave_dapp_permission_prompt_dialog_controller_android.h",
+        "brave_wallet_account_id_android.h",
         "brave_wallet_permission_prompt_android.cc",
         "brave_wallet_permission_prompt_android.h",
         "connect_account_android.cc",

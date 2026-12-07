@@ -73,6 +73,10 @@ source_set("content_unit_tests") {
 
   if (enable_brave_wallet) {
     sources += [ "contexts/brave_wallet_permission_context_unittest.cc" ]
-    deps += [ "//brave/components/brave_wallet/browser:permission_utils" ]
+    deps += [
+      "//brave/components/brave_wallet/browser:permission_utils",
+      "//brave/components/brave_wallet/common",
+      "//brave/components/brave_wallet/common:mojom",
+    ]
   }
 }

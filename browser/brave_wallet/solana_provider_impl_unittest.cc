@@ -162,9 +162,8 @@ class MockBraveWalletProviderDelegate : public BraveWalletProviderDelegate {
 
 class TestSolanaServiceDelegate : public TestBraveWalletServiceDelegate {
  public:
-  bool HasPermission(mojom::CoinType coin,
-                     const url::Origin& origin,
-                     const std::string& account) override {
+  bool HasPermission(const url::Origin& origin,
+                     const mojom::AccountIdPtr& account_id) override {
     return permission_granted;
   }
 
@@ -340,14 +339,12 @@ class SolanaProviderImplUnitTest : public testing::Test {
 
   void AddSolanaPermission(const mojom::AccountIdPtr& account_id) {
     EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-        blink::PermissionType::BRAVE_SOLANA, browser_context(), GetOrigin(),
-        account_id->address));
+        browser_context(), GetOrigin(), account_id));
   }
 
   void ResetSolanaPermission(const mojom::AccountIdPtr& account_id) {
     EXPECT_TRUE(permissions::BraveWalletPermissionContext::ResetPermission(
-        blink::PermissionType::BRAVE_SOLANA, browser_context(), GetOrigin(),
-        account_id->address));
+        browser_context(), GetOrigin(), account_id));
   }
 
   std::string Connect(std::optional<base::DictValue> arg,

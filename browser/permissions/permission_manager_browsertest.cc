@@ -10,12 +10,16 @@
 #include <array>
 #include <ranges>
 
+#include "base/check.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ptr.h"
+#include "base/notreached.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/permissions/permission_manager_factory.h"
@@ -41,7 +45,6 @@
 #include "url/origin.h"
 
 using base::test::TestFuture;
-using testing::ElementsAreArray;
 
 namespace permissions {
 
@@ -73,6 +76,57 @@ class PermissionRequestManagerObserver
   bool is_showing_bubble_ = false;
   bool is_requests_finalized_ = false;
 };
+
+// Two accounts of `coin` to request permissions for.
+std::vector<brave_wallet::mojom::AccountIdPtr> MakeTestAccounts(
+    brave_wallet::mojom::CoinType coin) {
+  using brave_wallet::mojom::AccountKind;
+  using brave_wallet::mojom::CoinType;
+  using brave_wallet::mojom::KeyringId;
+
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  switch (coin) {
+    case CoinType::ETH:
+      accounts.push_back(brave_wallet::MakeAccountId(
+          CoinType::ETH, KeyringId::kDefault, AccountKind::kDerived,
+          "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A"));
+      accounts.push_back(brave_wallet::MakeAccountId(
+          CoinType::ETH, KeyringId::kDefault, AccountKind::kDerived,
+          "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B"));
+      break;
+    case CoinType::SOL:
+      accounts.push_back(brave_wallet::MakeAccountId(
+          CoinType::SOL, KeyringId::kSolana, AccountKind::kDerived,
+          "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8"));
+      accounts.push_back(brave_wallet::MakeAccountId(
+          CoinType::SOL, KeyringId::kSolana, AccountKind::kDerived,
+          "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV"));
+      break;
+    case CoinType::ADA:
+      accounts.push_back(brave_wallet::MakeIndexBasedAccountId(
+          CoinType::ADA, KeyringId::kCardanoMainnet, AccountKind::kDerived, 0));
+      accounts.push_back(brave_wallet::MakeIndexBasedAccountId(
+          CoinType::ADA, KeyringId::kCardanoMainnet, AccountKind::kDerived, 1));
+      break;
+    default:
+      NOTREACHED();
+  }
+  return accounts;
+}
+
+// Sub-request origins the permission prompts of `accounts` are created for.
+std::vector<url::Origin> GetSubRequestOrigins(
+    const url::Origin& origin,
+    const std::vector<brave_wallet::mojom::AccountIdPtr>& accounts) {
+  std::vector<url::Origin> sub_request_origins;
+  for (const auto& account : accounts) {
+    auto sub_request_origin =
+        brave_wallet::GetSubRequestOrigin(origin, account);
+    CHECK(sub_request_origin);
+    sub_request_origins.push_back(*sub_request_origin);
+  }
+  return sub_request_origins;
+}
 
 }  // namespace
 
@@ -120,43 +174,31 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, RequestPermissions) {
   auto* permission_request_manager = GetPermissionRequestManager();
   EXPECT_FALSE(permission_request_manager->IsRequestInProgress());
   struct TestEntries {
-    std::vector<std::string> addresses;
     ContentSettingsType type;
-    blink::PermissionType permission;
+    brave_wallet::mojom::CoinType coin;
   };
   auto cases = std::to_array<TestEntries>(
-      {{{"0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A",
-         "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B"},
-        ContentSettingsType::BRAVE_ETHEREUM,
-        blink::PermissionType::BRAVE_ETHEREUM},
-       {{"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-         "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV"},
-        ContentSettingsType::BRAVE_SOLANA,
-        blink::PermissionType::BRAVE_SOLANA},
-       {{"1815_0_0_0", "1815_1_0_0"},
-        ContentSettingsType::BRAVE_CARDANO,
-        blink::PermissionType::BRAVE_CARDANO}});
+      {{ContentSettingsType::BRAVE_ETHEREUM,
+        brave_wallet::mojom::CoinType::ETH},
+       {ContentSettingsType::BRAVE_SOLANA, brave_wallet::mojom::CoinType::SOL},
+       {ContentSettingsType::BRAVE_CARDANO,
+        brave_wallet::mojom::CoinType::ADA}});
   for (auto& test_case : cases) {
     SCOPED_TRACE(testing::Message() << test_case.type);
 
-    const std::vector<std::string>& addresses = test_case.addresses;
+    const auto accounts = MakeTestAccounts(test_case.coin);
     RequestType request_type = ContentSettingsTypeToRequestType(test_case.type);
 
-    std::vector<url::Origin> sub_request_origins;
-    for (auto& address : addresses) {
-      SCOPED_TRACE(testing::Message() << address);
-      auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-          test_case.type, GetLastCommitedOrigin(), address);
-      ASSERT_TRUE(sub_request_origin) << address;
-      sub_request_origins.push_back(*sub_request_origin);
-    }
+    const auto sub_request_origins =
+        GetSubRequestOrigins(GetLastCommitedOrigin(), accounts);
 
     auto observer = std::make_unique<PermissionRequestManagerObserver>(
         permission_request_manager);
 
-    TestFuture<std::vector<std::string>> request_permissions_future;
+    TestFuture<std::vector<brave_wallet::mojom::AccountIdPtr>>
+        request_permissions_future;
     BraveWalletPermissionContext::RequestWalletPermissions(
-        addresses, test_case.permission, url::Origin::Create(url),
+        accounts, url::Origin::Create(url),
         web_contents()->GetPrimaryMainFrame(),
         request_permissions_future.GetCallback());
 
@@ -170,7 +212,7 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, RequestPermissions) {
     EXPECT_TRUE(observer->IsShowingBubble());
 
     // Check sub-requests are created as expected.
-    EXPECT_EQ(permission_request_manager->Requests().size(), addresses.size());
+    EXPECT_EQ(permission_request_manager->Requests().size(), accounts.size());
     for (const auto [request, sub_request_origin] : std::views::zip(
              permission_request_manager->Requests(), sub_request_origins)) {
       SCOPED_TRACE(testing::Message() << sub_request_origin);
@@ -197,7 +239,7 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, RequestPermissions) {
 
     observer->Reset();
     BraveWalletPermissionContext::RequestWalletPermissions(
-        addresses, test_case.permission, url::Origin::Create(url),
+        accounts, url::Origin::Create(url),
         web_contents()->GetPrimaryMainFrame(),
         request_permissions_future.GetCallback());
 
@@ -210,7 +252,7 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, RequestPermissions) {
     EXPECT_TRUE(observer->IsShowingBubble());
 
     // Check sub-requests are created as expected.
-    EXPECT_EQ(permission_request_manager->Requests().size(), addresses.size());
+    EXPECT_EQ(permission_request_manager->Requests().size(), accounts.size());
     for (const auto [request, sub_request_origin] : std::views::zip(
              permission_request_manager->Requests(), sub_request_origins)) {
       SCOPED_TRACE(testing::Message() << sub_request_origin);
@@ -219,13 +261,14 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, RequestPermissions) {
       EXPECT_EQ(sub_request_origin.GetURL(), request->requesting_origin());
     }
 
-    // Test accepting request with one of the address.
+    // Test accepting request with one of the accounts.
+    std::vector<brave_wallet::mojom::AccountIdPtr> accepted_accounts;
+    accepted_accounts.push_back(accounts[1].Clone());
     permissions::BraveWalletPermissionContext::AcceptOrCancel(
-        std::vector<std::string>{test_case.addresses[1]},
+        accepted_accounts,
         brave_wallet::mojom::PermissionLifetimeOption::kForever,
         web_contents());
-    EXPECT_THAT(request_permissions_future.Take(),
-                ElementsAreArray({test_case.addresses[1]}));
+    EXPECT_EQ(request_permissions_future.Take(), accepted_accounts);
     std::vector<ContentSetting> expected_settings(
         {ContentSetting::CONTENT_SETTING_ASK,
          ContentSetting::CONTENT_SETTING_ALLOW});
@@ -250,22 +293,15 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest,
   const GURL& url = https_server()->GetURL("a.test", "/empty.html");
 
   struct TestEntries {
-    std::vector<std::string> addresses;
     ContentSettingsType type;
-    blink::PermissionType permission;
+    brave_wallet::mojom::CoinType coin;
   };
   auto cases = std::to_array<TestEntries>(
-      {{{"0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8C",
-         "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8D"},
-        ContentSettingsType::BRAVE_ETHEREUM,
-        blink::PermissionType::BRAVE_ETHEREUM},
-       {{"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-         "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV"},
-        ContentSettingsType::BRAVE_SOLANA,
-        blink::PermissionType::BRAVE_SOLANA},
-       {{"1815_1_1_0"},
-        ContentSettingsType::BRAVE_CARDANO,
-        blink::PermissionType::BRAVE_CARDANO}});
+      {{ContentSettingsType::BRAVE_ETHEREUM,
+        brave_wallet::mojom::CoinType::ETH},
+       {ContentSettingsType::BRAVE_SOLANA, brave_wallet::mojom::CoinType::SOL},
+       {ContentSettingsType::BRAVE_CARDANO,
+        brave_wallet::mojom::CoinType::ADA}});
   for (auto& test_case : cases) {
     SCOPED_TRACE(testing::Message() << test_case.type);
 
@@ -273,25 +309,17 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest,
                                        ui::PAGE_TRANSITION_TYPED, true));
     auto* permission_request_manager = GetPermissionRequestManager();
     EXPECT_FALSE(permission_request_manager->IsRequestInProgress());
-    const std::vector<std::string>& addresses = test_case.addresses;
+    const auto accounts = MakeTestAccounts(test_case.coin);
     RequestType request_type = ContentSettingsTypeToRequestType(test_case.type);
 
-    std::vector<blink::PermissionType> permissions(addresses.size(),
-                                                   test_case.permission);
-    std::vector<url::Origin> sub_request_origins;
-    for (const auto& address : test_case.addresses) {
-      url::Origin origin;
-      auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-          test_case.type, GetLastCommitedOrigin(), address);
-      ASSERT_TRUE(sub_request_origin) << address;
-      sub_request_origins.push_back(*sub_request_origin);
-    }
+    const auto sub_request_origins =
+        GetSubRequestOrigins(GetLastCommitedOrigin(), accounts);
 
     auto observer = std::make_unique<PermissionRequestManagerObserver>(
         permission_request_manager);
 
     BraveWalletPermissionContext::RequestWalletPermissions(
-        addresses, test_case.permission, url::Origin::Create(url),
+        accounts, url::Origin::Create(url),
         web_contents()->GetPrimaryMainFrame(), base::DoNothing());
     ASSERT_TRUE(
         base::test::RunUntil([&] { return observer->IsShowingBubble(); }));
@@ -303,7 +331,7 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest,
     EXPECT_TRUE(observer->IsShowingBubble());
 
     // Check sub-requests are created as expected.
-    EXPECT_EQ(permission_request_manager->Requests().size(), addresses.size());
+    EXPECT_EQ(permission_request_manager->Requests().size(), accounts.size());
     for (const auto [request, sub_request_origin] : std::views::zip(
              permission_request_manager->Requests(), sub_request_origins)) {
       SCOPED_TRACE(testing::Message() << sub_request_origin);
@@ -328,26 +356,21 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, GetCanonicalOrigin) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
 
   struct TestEntries {
-    std::vector<std::string> addresses;
     ContentSettingsType type;
+    brave_wallet::mojom::CoinType coin;
   };
   auto cases = std::to_array<TestEntries>(
-      {{{"0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A",
-         "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B"},
-        ContentSettingsType::BRAVE_ETHEREUM},
-       {{"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-         "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV"},
-        ContentSettingsType::BRAVE_SOLANA},
-       {{"addr1q8gg2r3vf9zggn48g7m8vx62rwf6warcs4k7ej8mdzmqmesj30jz7psduyk6n4n2"
-         "qrud2xlv9fgj53n6ds3t8cs4fvzs05yzmz",
-         "Ae2tdPwUPEZFSi1cTyL1ZL6bgixhc2vSy5heg6Zg9uP7PpumkAJ82Qprt8b"},
-        ContentSettingsType::BRAVE_CARDANO}});
+      {{ContentSettingsType::BRAVE_ETHEREUM,
+        brave_wallet::mojom::CoinType::ETH},
+       {ContentSettingsType::BRAVE_SOLANA, brave_wallet::mojom::CoinType::SOL},
+       {ContentSettingsType::BRAVE_CARDANO,
+        brave_wallet::mojom::CoinType::ADA}});
   for (auto& test_case : cases) {
     SCOPED_TRACE(testing::Message() << test_case.type);
 
-    for (auto& address : test_case.addresses) {
-      auto origin = brave_wallet::GetSubRequestOrigin(
-          test_case.type, GetLastCommitedOrigin(), address);
+    for (const auto& account : MakeTestAccounts(test_case.coin)) {
+      auto origin =
+          brave_wallet::GetSubRequestOrigin(GetLastCommitedOrigin(), account);
       ASSERT_TRUE(origin);
 
       EXPECT_EQ(origin->GetURL(),
@@ -386,31 +409,36 @@ class PermissionManagerIncognitoBrowserTest : public InProcessBrowserTest {
     auto active_origin =
         url::Origin::Create(web_contents->GetLastCommittedURL());
 
-    const std::string address = "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A";
     ContentSettingsType type = ContentSettingsType::BRAVE_ETHEREUM;
-    blink::PermissionType permission = blink::PermissionType::BRAVE_ETHEREUM;
+
+    std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+    accounts.push_back(brave_wallet::MakeAccountId(
+        brave_wallet::mojom::CoinType::ETH,
+        brave_wallet::mojom::KeyringId::kDefault,
+        brave_wallet::mojom::AccountKind::kDerived,
+        "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A"));
 
     auto sub_request_origin =
-        brave_wallet::GetSubRequestOrigin(type, active_origin, address);
+        brave_wallet::GetSubRequestOrigin(active_origin, accounts[0]);
     ASSERT_TRUE(sub_request_origin);
 
     auto observer = std::make_unique<PermissionRequestManagerObserver>(
         PermissionRequestManager::FromWebContents(web_contents));
 
-    TestFuture<std::vector<std::string>> request_permissions_future;
+    TestFuture<std::vector<brave_wallet::mojom::AccountIdPtr>>
+        request_permissions_future;
 
     BraveWalletPermissionContext::RequestWalletPermissions(
-        {address}, permission, active_origin,
-        web_contents->GetPrimaryMainFrame(),
+        accounts, active_origin, web_contents->GetPrimaryMainFrame(),
         request_permissions_future.GetCallback());
 
     ASSERT_TRUE(
         base::test::RunUntil([&] { return observer->IsShowingBubble(); }));
     permissions::BraveWalletPermissionContext::AcceptOrCancel(
-        {address}, brave_wallet::mojom::PermissionLifetimeOption::kForever,
+        accounts, brave_wallet::mojom::PermissionLifetimeOption::kForever,
         web_contents);
 
-    EXPECT_THAT(request_permissions_future.Take(), ElementsAreArray({address}));
+    EXPECT_EQ(request_permissions_future.Take(), accounts);
 
     EXPECT_TRUE(observer->IsRequestsFinalized());
     EXPECT_TRUE(!observer->IsShowingBubble());
