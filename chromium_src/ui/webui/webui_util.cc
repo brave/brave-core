@@ -26,10 +26,6 @@ bool IsChromeUntrustedDataSource(content::WebUIDataSource* source) {
   return source->GetSource().starts_with(*kChromeUntrustedSourceNamePrefix);
 }
 
-constexpr char kBraveCSP[] =
-    "script-src chrome://resources chrome://webui-test "
-    "'self';";
-
 constexpr char kBraveUntrustedCSP[] =
     "script-src chrome-untrusted://resources "
     "'self';";
@@ -39,9 +35,10 @@ void SetupWebUIDataSource(content::WebUIDataSource* source,
                           base::span<const webui::ResourcePath> resources,
                           int default_resource) {
   SetupWebUIDataSource_ChromiumImpl(source, resources, default_resource);
-  source->OverrideContentSecurityPolicy(
-      network::mojom::CSPDirectiveName::ScriptSrc,
-      IsChromeUntrustedDataSource(source) ? kBraveUntrustedCSP : kBraveCSP);
+  if (IsChromeUntrustedDataSource(source)) {
+    source->OverrideContentSecurityPolicy(
+        network::mojom::CSPDirectiveName::ScriptSrc, kBraveUntrustedCSP);
+  }
 }
 
 }  // namespace webui
