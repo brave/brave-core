@@ -4,6 +4,12 @@
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make base::FeatureList and the Chrome features available.
+    add_include:
+      header:
+        - base/feature_list.h
+        - chrome/common/chrome_features.h
+
   - description: |-
       Add tabbed window mode strings to the app settings data source
 

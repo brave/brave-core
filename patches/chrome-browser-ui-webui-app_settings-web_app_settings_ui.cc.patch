@@ -1,8 +1,24 @@
 diff --git a/chrome/browser/ui/webui/app_settings/web_app_settings_ui.cc b/chrome/browser/ui/webui/app_settings/web_app_settings_ui.cc
-index c2b36a25a803d82a35ab8a0aba4b359121a71f0a..4e4b048f6853ed63bf02fee59d6f7f07f3bec15a 100644
+index c2b36a25a803d82a35ab8a0aba4b359121a71f0a..1ee53995e87df1c2efebf544e90aa616bdd4cf71 100644
 --- a/chrome/browser/ui/webui/app_settings/web_app_settings_ui.cc
 +++ b/chrome/browser/ui/webui/app_settings/web_app_settings_ui.cc
-@@ -29,6 +29,7 @@
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/webui/app_settings/web_app_settings_ui.h"
+ 
++#include "base/feature_list.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+@@ -11,6 +12,7 @@
+ #include "chrome/browser/web_applications/link_capturing_features.h"
+ #include "chrome/browser/web_applications/web_app_provider.h"
+ #include "chrome/browser/web_applications/web_app_utils.h"
++#include "chrome/common/chrome_features.h"
+ #include "chrome/common/webui_url_constants.h"
+ #include "chrome/grit/app_settings_resources.h"
+ #include "chrome/grit/app_settings_resources_map.h"
+@@ -29,6 +31,7 @@
  namespace {
  
  void AddAppManagementStrings(content::WebUIDataSource* html_source) {
@@ -10,7 +26,7 @@ index c2b36a25a803d82a35ab8a0aba4b359121a71f0a..4e4b048f6853ed63bf02fee59d6f7f07
    static constexpr webui::LocalizedString kLocalizedStrings[] = {
        {"cancel", IDS_CANCEL},
        {"close", IDS_CLOSE},
-@@ -106,6 +107,16 @@ void AddAppManagementStrings(content::WebUIDataSource* html_source) {
+@@ -106,6 +109,16 @@ void AddAppManagementStrings(content::WebUIDataSource* html_source) {
         IDS_APP_MANAGEMENT_PERMISSIONS_WITH_ORIGIN},
    };
    html_source->AddLocalizedStrings(kLocalizedStrings);
