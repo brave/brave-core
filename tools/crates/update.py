@@ -38,6 +38,7 @@ with brave_chromium_utils.sys_path('//tools/rust'):
     )
 REMOVE_CRATES = ['winapi-*gnu*', 'windows_*gnu*']
 FILTER_CHECKSUM_PATTERNS = ['.git', '**/.git']
+MIN_PUBLISH_AGE = ['--config', 'registry.global-min-publish-age="48 hours"']
 
 _CRATE_NAME_RE = re.compile(r'^[a-zA-Z0-9_-]+$')
 _VERSION_RE = re.compile(r'^\d+\.\d+\.\d+')
@@ -104,10 +105,12 @@ def add_dependencies():
     dict = vars(versions)
     for dep in dependencies:
         version = dict[f'{dep.replace("-", "_").upper()}_VERSION']
-        subprocess.run([CARGO, 'add', f'{dep}@{version}'], check=True)
+        subprocess.run(
+            [CARGO, 'add', f'{dep}@{version}', *MIN_PUBLISH_AGE], check=True
+        )
 
     # Update dependencies
-    subprocess.run([CARGO, 'update'], check=True)
+    subprocess.run([CARGO, 'update', *MIN_PUBLISH_AGE], check=True)
 
     # Vendor dependencies
     subprocess.run([CARGO, 'vendor'], check=True)
