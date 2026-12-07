@@ -35,6 +35,23 @@ const SRC_DIR_NAME = 'src'
 // Files of build/isolate/runner to copy into the isolate runner directory.
 const RUNNER_FILES = ['args.ts', 'manifest.ts', 'package.json', 'runner.ts']
 
+function shellQuote(arg: string): string {
+  return `'${arg.replaceAll("'", "'\\''")}'`
+}
+
+// Returns the pixz executable to use: the CIPD binary fetched via brave/DEPS
+// on Linux x64, or `pixz` from PATH otherwise.
+export function getPixzBinary(
+  braveCoreDir: string,
+  platform: NodeJS.Platform = process.platform,
+  arch: string = process.arch,
+): string {
+  if (platform === 'linux' && arch === 'x64') {
+    return path.join(braveCoreDir, 'third_party', 'pixz', 'bin', 'pixz')
+  }
+  return 'pixz'
+}
+
 // Returns whether the relative path `file` points outside of its base.
 function isOutside(file: string) {
   return (
@@ -124,8 +141,10 @@ export function writeIsolateArchive(
   files: string[],
   outputFile: string,
   dataDirName: string,
-  isolateDir: string = path.join(config.braveCoreDir, 'build', 'isolate'),
+  braveCoreDir: string = config.braveCoreDir,
 ) {
+  const isolateDir = path.join(braveCoreDir, 'build', 'isolate')
+  const pixz = getPixzBinary(braveCoreDir)
   Log.status(`Creating ${outputFile}`)
   const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brave-isolate-'))
   try {
@@ -170,7 +189,7 @@ export function writeIsolateArchive(
         '-c',
         '-I',
         // Fastest compression (close to the drive speed), low size diff cost.
-        'pixz -0',
+        `${shellQuote(pixz)} -0`,
         // Prints the archived size about every 500 MiB.
         '--checkpoint=50000',
         '--checkpoint-action=echo=%T',
@@ -218,8 +237,9 @@ export function checkIsolateOptions(config: Config, options: TestOptions) {
     Log.error('GNU tar is required to create test isolates')
     process.exit(1)
   }
-  if (spawnSync('pixz', ['-h'], { stdio: 'ignore' }).error) {
-    Log.error('pixz is required to create test isolates')
+  const pixz = getPixzBinary(config.braveCoreDir)
+  if (spawnSync(pixz, ['-h'], { stdio: 'ignore' }).error) {
+    Log.error(`${pixz} is required to create test isolates`)
     process.exit(1)
   }
   const unsupportedOptions = {

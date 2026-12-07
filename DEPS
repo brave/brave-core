@@ -36,6 +36,16 @@ deps = {
     "condition": "checkout_android",
     "dep_type": "cipd",
   },
+  "third_party/pixz": {
+    "packages": [
+      {
+        "package": "chromiumos/infra/tools/pixz",
+        "version": "VE3Jcg6BVel2ylKC8T2H7aQhc7WhUO6_Sz2IkOzhStIC",
+      },
+    ],
+    "condition": 'host_os == "linux" and host_cpu == "x64"',
+    "dep_type": "cipd",
+  },
   "vendor/omaha": {
     "url": "https://github.com/brave/omaha.git@846b535b45365499c9097059502aaae2ed69fc85",
     "condition": "checkout_win",
