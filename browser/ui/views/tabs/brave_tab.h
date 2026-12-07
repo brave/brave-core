@@ -12,7 +12,6 @@
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
-#include "base/time/time.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/tabs/accent_color/brave_tab_accent_types.h"
 #include "brave/components/containers/buildflags/buildflags.h"
@@ -107,14 +106,6 @@ class BraveTab : public Tab
   // playing.
   void PlayDuplicateShimmer();
   bool IsDuplicateShimmerPlaying() const;
-  // Marks this tab as the one the duplicate tab highlight promo bubble anchors
-  // to, while the promo is pending or showing.
-  void set_is_duplicate_highlight_promo_anchor(bool is_anchor) {
-    is_duplicate_highlight_promo_anchor_ = is_anchor;
-  }
-  bool is_duplicate_highlight_promo_anchor() const {
-    return is_duplicate_highlight_promo_anchor_;
-  }
 
   gfx::LinearAnimation& duplicate_shimmer_animation_for_test() {
     return duplicate_shimmer_animation_;
@@ -257,7 +248,6 @@ class BraveTab : public Tab
   raw_ptr<SmallAccentIconView> small_accent_icon_view_ = nullptr;  // not owned
 
   gfx::LinearAnimation duplicate_shimmer_animation_{this};
-  bool is_duplicate_highlight_promo_anchor_ = false;
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
   base::ScopedObservation<containers::ContainersService,

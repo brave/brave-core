@@ -56,9 +56,7 @@ void RegisterBraveProfilePrefs(PrefRegistrySimple* registry) {
                                 static_cast<int>(TabMinWidthMode::kMinimum));
   registry->RegisterBooleanPref(kScrollableHorizontalTabStrip, false);
   registry->RegisterBooleanPref(kAlwaysUseMiniAccentIcon, false);
-  // Off until the user turns it on, e.g. from the promo shown the first time
-  // duplicate tabs are detected.
-  registry->RegisterBooleanPref(kDuplicateTabShimmerEnabled, false);
+  registry->RegisterBooleanPref(kDuplicateTabShimmerEnabled, true);
 }
 
 void MigrateBraveProfilePrefs(PrefService* prefs) {

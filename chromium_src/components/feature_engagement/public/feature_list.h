@@ -16,11 +16,9 @@
 // variation params. A patch is necessary because the DEFINE_VARIATION_PARAM
 // macro is undef'ed at the end of the header file.
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-#define BRAVE_FEATURE_ENGAGEMENT_VARIATION_PARAMS               \
-  DEFINE_VARIATION_PARAM(kIPHBraveShieldsInPageInfoFeature,     \
-                         "IPH_BraveShieldsInPageInfo");         \
-  DEFINE_VARIATION_PARAM(kIPHBraveDuplicateTabHighlightFeature, \
-                         "IPHBraveDuplicateTabHighlightFeature");
+#define BRAVE_FEATURE_ENGAGEMENT_VARIATION_PARAMS           \
+  DEFINE_VARIATION_PARAM(kIPHBraveShieldsInPageInfoFeature, \
+                         "IPH_BraveShieldsInPageInfo");
 #else
 #define BRAVE_FEATURE_ENGAGEMENT_VARIATION_PARAMS
 #endif
@@ -29,9 +27,8 @@
 // kIPHDemoModeChoiceVariations array, and allows us to add Brave-specific IPH
 // variation entries to the array.
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-#define BRAVE_FEATURE_ENGAGEMENT_VARIATION_ENTRIES    \
-  VARIATION_ENTRY(kIPHBraveShieldsInPageInfoFeature), \
-      VARIATION_ENTRY(kIPHBraveDuplicateTabHighlightFeature),
+#define BRAVE_FEATURE_ENGAGEMENT_VARIATION_ENTRIES \
+  VARIATION_ENTRY(kIPHBraveShieldsInPageInfoFeature),
 #else
 #define BRAVE_FEATURE_ENGAGEMENT_VARIATION_ENTRIES
 #endif

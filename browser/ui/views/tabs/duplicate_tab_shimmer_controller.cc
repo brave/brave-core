@@ -21,9 +21,10 @@
 
 namespace {
 
-// Marks the contents of every tab a controller has seen. It moves along with
-// the tab, so a tab moved in from another window isn't mistaken for a newly
-// opened one, even if it's still on its first page.
+// Marks the contents of every freshly opened tab a controller has seen. It
+// moves along with the tab, so a tab moved in from another window isn't
+// mistaken for a newly opened one, even if it's still on its first page. Other
+// tabs never look freshly opened, so they don't need it.
 constexpr char kSeenByDuplicateTabShimmerControllerKey[] =
     "SeenByDuplicateTabShimmerController";
 
@@ -65,11 +66,10 @@ bool IsFreshlyOpened(content::WebContents* contents) {
 
 // The page |contents| is on, or will be on once a restored or duplicated tab
 // finishes loading. Empty for a freshly opened tab, so its first page is
-// checked. Marks |contents| as seen.
+// checked; such a tab is marked as seen.
 GURL GetKnownPage(content::WebContents* contents) {
-  const bool freshly_opened = IsFreshlyOpened(contents);
-  MarkAsSeen(contents);
-  if (freshly_opened) {
+  if (IsFreshlyOpened(contents)) {
+    MarkAsSeen(contents);
     return GURL();
   }
   content::NavigationEntry* entry =
@@ -135,8 +135,8 @@ void DuplicateTabShimmerController::OnTabChangedAt(tabs::TabInterface* tab,
 
 void DuplicateTabShimmerController::MaybeReportDuplicates(
     tabs::TabInterface* tab) {
-  GURL* last_page = base::FindOrNull(last_pages_, tab->GetHandle());
-  if (!last_page) {
+  GURL* last_committed_url = base::FindOrNull(last_pages_, tab->GetHandle());
+  if (!last_committed_url) {
     return;
   }
 
@@ -147,19 +147,20 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
 
   // Only a move to a different URL counts; reloads and restored tabs finishing
   // loading stay on the same URL. Nothing has committed while the URL is empty.
-  const GURL& url = contents->GetLastCommittedURL();
-  if (!url.is_valid() || url == *last_page) {
+  const GURL& newly_committed_url = contents->GetLastCommittedURL();
+  if (!newly_committed_url.is_valid() ||
+      newly_committed_url == *last_committed_url) {
     return;
   }
-  *last_page = url;
+  *last_committed_url = newly_committed_url;
 
   // about:blank is tracked, so that coming back from it to a page counts as a
   // move, but it never has duplicates worth highlighting.
-  if (url.IsAboutBlank()) {
+  if (newly_committed_url.IsAboutBlank()) {
     return;
   }
 
-  auto duplicates = GetDuplicatesOf(tab, url);
+  auto duplicates = GetDuplicatesOf(tab, newly_committed_url);
   if (!duplicates.empty()) {
     callback_.Run(tab, duplicates);
   }
@@ -169,15 +170,25 @@ std::vector<tabs::TabInterface*> DuplicateTabShimmerController::GetDuplicatesOf(
     tabs::TabInterface* tab,
     const GURL& url) const {
   // Compare the committed URLs, so a tab with a pending navigation isn't
-  // matched for a page it hasn't loaded yet. The active tab is skipped, since
-  // the user is already looking at it, e.g. when a tab is duplicated in the
-  // background from it.
+  // matched for a page it hasn't loaded yet. The active tab is the one the user
+  // is looking at, so it's never highlighted.
+  bool has_duplicates = false;
   std::vector<tabs::TabInterface*> duplicates;
   for (tabs::TabInterface* other : *tab_strip_model_) {
-    if (other != tab && !other->IsActivated() && other->GetContents() &&
-        other->GetContents()->GetLastCommittedURL() == url) {
+    if (other == tab || !other->GetContents() ||
+        other->GetContents()->GetLastCommittedURL() != url) {
+      continue;
+    }
+    has_duplicates = true;
+    if (!other->IsActivated()) {
       duplicates.push_back(other);
     }
+  }
+
+  // A tab opened in the background, e.g. from a middle-clicked link, is
+  // highlighted too, so the user can see where it opened.
+  if (has_duplicates && !tab->IsActivated()) {
+    duplicates.push_back(tab);
   }
   return duplicates;
 }

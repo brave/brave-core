@@ -19,14 +19,15 @@ class TabStripModel;
 
 // Watches the tabs in a tab strip and, whenever one of them commits a different
 // URL (a new tab's first page, or navigating an existing tab), reports the
-// other tabs in the same tab strip on the same URL so they can be highlighted.
-// Tabs are matched on their committed URL.
+// other tabs in the same tab strip on the same URL so they can be highlighted,
+// along with the tab itself if it's in the background. Tabs are matched on
+// their committed URL.
 // Reloads, and restored, duplicated or moved-in tabs finishing their load don't
 // count.
 class DuplicateTabShimmerController : public TabStripModelObserver {
  public:
-  // Called with the tab that just moved to a page and the other tabs that
-  // duplicate it.
+  // Called with the tab that just moved to a page and the tabs to highlight:
+  // the inactive tabs that duplicate it, plus itself if it's inactive.
   using ShimmerCallback = base::RepeatingCallback<void(
       tabs::TabInterface* source,
       const std::vector<tabs::TabInterface*>& duplicates)>;
@@ -48,8 +49,8 @@ class DuplicateTabShimmerController : public TabStripModelObserver {
  private:
   void MaybeReportDuplicates(tabs::TabInterface* tab);
 
-  // Returns the other tabs whose committed URL is |url|, the one |tab| just
-  // committed.
+  // Returns the inactive tabs whose committed URL is |url|, the one |tab| just
+  // committed, including |tab| itself if it's inactive and has a duplicate.
   std::vector<tabs::TabInterface*> GetDuplicatesOf(tabs::TabInterface* tab,
                                                    const GURL& url) const;
 

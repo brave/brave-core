@@ -75,38 +75,25 @@ namespace {
 
 constexpr int kSmallAccentSize = 16;
 
-// The duplicate highlight: the tab glows once, in place, without anything
-// moving, so it doesn't read as a loading indicator. The glow rises quickly,
-// holds briefly, then fades out.
-constexpr base::TimeDelta kDuplicateHighlightDuration =
-    base::Milliseconds(1200);
-// Fractions of the animation at which the glow reaches its peak and starts
-// fading.
-constexpr double kDuplicateHighlightRiseEnd = 0.2;
-constexpr double kDuplicateHighlightHoldEnd = 0.4;
-// Peak opacities of the tint over the whole tab and of the glow along the
-// inside of its edges, and the width and blur of that glow. Both stay inside
-// the tab's shape.
-constexpr double kDuplicateHighlightTintOpacity = 0.06;
-constexpr double kDuplicateHighlightInnerGlowOpacity = 0.28;
-constexpr float kDuplicateHighlightInnerGlowWidth = 5.0f;
-constexpr float kDuplicateHighlightInnerGlowBlur = 4.0f;
-
-// The intensity of the glow, from 0 to 1, at |value| of the animation.
+// The intensity of the duplicate highlight's glow, from 0 to 1, at |value| of
+// the animation. The glow rises quickly, holds briefly, then fades out.
 double GetDuplicateHighlightIntensity(double value) {
+  // Fractions of the animation at which the glow reaches its peak and starts
+  // fading.
+  constexpr double kRiseEnd = 0.2;
+  constexpr double kHoldEnd = 0.4;
+
   if (value <= 0 || value >= 1) {
     return 0;
   }
-  if (value < kDuplicateHighlightRiseEnd) {
-    return gfx::Tween::CalculateValue(gfx::Tween::EASE_OUT,
-                                      value / kDuplicateHighlightRiseEnd);
+  if (value < kRiseEnd) {
+    return gfx::Tween::CalculateValue(gfx::Tween::EASE_OUT, value / kRiseEnd);
   }
-  if (value < kDuplicateHighlightHoldEnd) {
+  if (value < kHoldEnd) {
     return 1;
   }
   return 1 - gfx::Tween::CalculateValue(gfx::Tween::EASE_IN_OUT,
-                                        (value - kDuplicateHighlightHoldEnd) /
-                                            (1 - kDuplicateHighlightHoldEnd));
+                                        (value - kHoldEnd) / (1 - kHoldEnd));
 }
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -244,6 +231,10 @@ END_METADATA
 
 BraveTab::BraveTab(tabs::TabHandle handle, TabSlotController* controller)
     : Tab(handle, controller) {
+  // The duplicate highlight: the tab glows once, in place, without anything
+  // moving, so it doesn't read as a loading indicator.
+  duplicate_shimmer_animation_.SetDuration(base::Milliseconds(1200));
+
   if (base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {
     InitTreeToggleButton();
   }
@@ -315,7 +306,6 @@ void BraveTab::PlayDuplicateShimmer() {
   if (duplicate_shimmer_animation_.is_animating()) {
     return;
   }
-  duplicate_shimmer_animation_.SetDuration(kDuplicateHighlightDuration);
   duplicate_shimmer_animation_.Start();
 }
 
@@ -324,6 +314,14 @@ bool BraveTab::IsDuplicateShimmerPlaying() const {
 }
 
 void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
+  // Peak opacities of the tint over the whole tab and of the glow along the
+  // inside of its edges, and the width and blur of that glow. Both stay inside
+  // the tab's shape.
+  constexpr double kTintOpacity = 0.06;
+  constexpr double kInnerGlowOpacity = 0.28;
+  constexpr float kInnerGlowWidth = 5.0f;
+  constexpr float kInnerGlowBlur = 4.0f;
+
   const ui::ColorProvider* color_provider = GetColorProvider();
   if (!color_provider) {
     return;
@@ -357,7 +355,7 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
   {
     cc::PaintFlags flags;
     flags.setAntiAlias(true);
-    flags.setColor(with_opacity(kDuplicateHighlightTintOpacity));
+    flags.setColor(with_opacity(kTintOpacity));
     canvas->DrawPath(path, flags);
   }
 
@@ -368,10 +366,10 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
     cc::PaintFlags flags;
     flags.setAntiAlias(true);
     flags.setStyle(cc::PaintFlags::kStroke_Style);
-    flags.setStrokeWidth(kDuplicateHighlightInnerGlowWidth * scale * 2);
-    flags.setColor(with_opacity(kDuplicateHighlightInnerGlowOpacity));
+    flags.setStrokeWidth(kInnerGlowWidth * scale * 2);
+    flags.setColor(with_opacity(kInnerGlowOpacity));
 
-    const float blur = kDuplicateHighlightInnerGlowBlur * scale;
+    const float blur = kInnerGlowBlur * scale;
     cc::PaintFlags layer_flags;
     layer_flags.setImageFilter(sk_make_sp<cc::BlurPaintFilter>(
         blur, blur, SkTileMode::kDecal, nullptr));

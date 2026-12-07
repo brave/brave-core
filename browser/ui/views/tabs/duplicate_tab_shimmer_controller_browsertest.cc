@@ -132,7 +132,45 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
   OpenInNewTab(GetURL("/title2.html"));
   EXPECT_THAT(reported(), IsEmpty());
 
+  // The new tab opened in the background, like a middle-clicked link, so it's
+  // reported along with the existing one.
   OpenInNewTab(a, /*foreground=*/false);
+  ASSERT_EQ(3, tab_strip_model()->count());
+  EXPECT_THAT(reported(), ElementsAre(ElementsAre(tab_at(0), tab_at(2))));
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
+                       BackgroundTabDuplicatingActiveTabReportsItself) {
+  const GURL a = GetURL("/title1.html");
+  NavigateActiveTab(a);
+
+  // The active tab isn't reported, but the new background one is.
+  OpenInNewTab(a, /*foreground=*/false);
+  ASSERT_EQ(2, tab_strip_model()->count());
+  EXPECT_THAT(reported(), ElementsAre(ElementsAre(tab_at(1))));
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
+                       BackgroundTabWithoutDuplicatesIsNotReported) {
+  NavigateActiveTab(GetURL("/title1.html"));
+  OpenInNewTab(GetURL("/title2.html"), /*foreground=*/false);
+  EXPECT_THAT(reported(), IsEmpty());
+}
+
+IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerControllerBrowserTest,
+                       WindowOpenReportsExistingTabs) {
+  const GURL a = GetURL("/title1.html");
+  NavigateActiveTab(a);
+  OpenInNewTab(GetURL("/title2.html"));
+
+  // The new tab's contents are created by the renderer.
+  ui_test_utils::TabAddedWaiter tab_added(browser());
+  ASSERT_TRUE(content::ExecJs(tab_strip_model()->GetActiveWebContents(),
+                              content::JsReplace("window.open($1)", a)));
+  content::WebContents* opened = tab_added.Wait();
+  ASSERT_TRUE(content::WaitForLoadStop(opened));
+  ASSERT_EQ(a, opened->GetLastCommittedURL());
+
   ASSERT_EQ(3, tab_strip_model()->count());
   EXPECT_THAT(reported(), ElementsAre(ElementsAre(tab_at(0))));
 }
@@ -343,9 +381,6 @@ class DuplicateTabShimmerBrowserTest : public InProcessBrowserTest {
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
     ASSERT_TRUE(embedded_test_server()->Start());
-    // Off by default until turned on, e.g. from the promo.
-    browser()->GetProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kDuplicateTabShimmerEnabled, true);
   }
 
   BraveTab* tab_view_at(int index) {
