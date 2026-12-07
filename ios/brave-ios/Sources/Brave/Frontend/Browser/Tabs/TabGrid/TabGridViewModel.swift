@@ -229,6 +229,23 @@ class TabGridViewModel {
   /// the slot is read against what remains. A slot on a group inserts before that group's first tab.
   /// A slot past the last remaining item appends after it.
   func moveTabs(_ tabsToMove: [TabState.ID], toItemIndex itemIndex: Int) {
+    moveTabs(tabsToMove, toItemIndex: itemIndex, among: items)
+  }
+
+  /// Moves tabs of the open group into the post-move slot among the group's tabs
+  func moveTabsInOpenGroup(_ tabsToMove: [TabState.ID], toIndex index: Int) {
+    moveTabs(
+      tabsToMove,
+      toItemIndex: index,
+      among: openGroupItem?.tabs.map { TabGridItem.tab($0) } ?? []
+    )
+  }
+
+  private func moveTabs(
+    _ tabsToMove: [TabState.ID],
+    toItemIndex itemIndex: Int,
+    among items: [TabGridItem]
+  ) {
     let moved = Set(tabsToMove)
     let remainingItems = items.filter { item in
       !item.tabs.allSatisfy { moved.contains($0.id) }

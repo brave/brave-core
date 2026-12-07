@@ -71,7 +71,6 @@ struct TabGroupDetailView: View {
       },
       contextMenuForGroup: { _ in nil },
       scrollsOnModeSwitch: false,
-      isReorderingEnabled: false,
       isGroupDetail: true,
       didMakeView: { grid.containerView = $0 },
       selectedItems: $selectedItems
