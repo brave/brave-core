@@ -1215,8 +1215,6 @@ extension BrowserViewController: ToolbarDelegate {
 
     if let popoverPresentation = alert.popoverPresentationController {
       popoverPresentation.sourceView = sourceView
-      popoverPresentation.sourceRect =
-        .init(x: sourceView.frame.width / 2, y: sourceView.frame.height, width: 1, height: 1)
     }
 
     present(alert, animated: true)
