@@ -541,7 +541,7 @@ void BraveTabContainer::PaintBoundingBoxForSplitTab(
     constexpr int vertical_margin =
         tabs::kHorizontalSplitViewTileVerticalMargin;
     bounding_rects.Inset(
-        gfx::Insets::VH(vertical_margin, tabs::kHorizontalTabInset));
+        gfx::Insets::VH(vertical_margin, tabs::GetHorizontalTabInset()));
   }
 
   const float corner_radius =

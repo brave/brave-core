@@ -31,12 +31,12 @@ class BraveTabStyle : public TabStyle {
 
   gfx::Insets GetContentsInsets() const override {
     return gfx::Insets::VH(
-        0, tabs::GetHorizontalTabPadding() + tabs::kHorizontalTabInset);
+        0, tabs::GetHorizontalTabPadding() + tabs::GetHorizontalTabInset());
   }
 
   int GetPinnedWidth(const bool is_split) const override {
     // We can ignore |is_split| because we're always using same width.
-    return tabs::GetHorizontalTabHeight() + tabs::kHorizontalTabInset * 2;
+    return tabs::GetHorizontalTabHeight() + tabs::GetHorizontalTabInset() * 2;
   }
 
   gfx::Size GetSeparatorSize() const override {

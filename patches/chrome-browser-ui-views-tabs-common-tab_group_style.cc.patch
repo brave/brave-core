@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_group_style.cc b/chrome/browser/ui/views/tabs/common/tab_group_style.cc
-index d1da139046c12d61ab53de2dc643eee450759d32..e1d25937739deb431155f9ea33c4cbd51dbdaabe 100644
+index d1da139046c12d61ab53de2dc643eee450759d32..3d0fa6a4d89e46eda61324de215bb9d1c37a77f9 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_group_style.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_group_style.cc
 @@ -8,6 +8,7 @@
@@ -21,7 +21,7 @@ index d1da139046c12d61ab53de2dc643eee450759d32..e1d25937739deb431155f9ea33c4cbd5
        GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);
    return gfx::Point(GetLeadingGroupHeaderPadding(), total_space / 2);
 +  }();
-+  offset.set_x(tabs::kHorizontalTabInset);
++  offset.set_x(tabs::GetHorizontalTabInset());
 +  return offset;
  }
  

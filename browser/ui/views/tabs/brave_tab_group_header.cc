@@ -73,7 +73,7 @@ int BraveTabGroupHeader::GetDesiredWidth() const {
   if (ShouldShowVerticalTabs()) {
     return TabGroupHeader::GetDesiredWidth();
   }
-  return tabs::kHorizontalTabInset * 2 + title_chip_->width();
+  return tabs::GetHorizontalTabInset() * 2 + title_chip_->width();
 }
 
 void BraveTabGroupHeader::Layout(PassKey) {
