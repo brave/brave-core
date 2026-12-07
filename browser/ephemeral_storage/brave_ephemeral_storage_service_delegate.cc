@@ -351,7 +351,7 @@ BraveEphemeralStorageServiceDelegate::GetCleanupOnStartupUrls() {
   for (const auto& url : shields_settings_service_->GetUrlsWithAutoShredMode(
            brave_shields::mojom::AutoShredMode::APP_EXIT)) {
     const auto ephemeral_domain = net::URLToEphemeralStorageDomain(url);
-    if(std::ranges::contains(ephemeral_domains_to_skip, ephemeral_domain)) {
+    if (std::ranges::contains(ephemeral_domains_to_skip, ephemeral_domain)) {
       continue;
     }
     result.Append(base::Value(url.spec()));

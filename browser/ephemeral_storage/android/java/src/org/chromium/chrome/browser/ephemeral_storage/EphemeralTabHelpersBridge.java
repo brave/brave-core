@@ -12,9 +12,9 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.content_public.browser.WebContents;
 
 /**
- * Attaches the privacy-sensitive tab helpers (ephemeral storage/shred, Shields, content
- * settings) to a WebContents that was created outside the normal Tab/TabFeatures path, e.g. the
- * "Preview page" ephemeral tab bottom sheet.
+ * Attaches the privacy-sensitive tab helpers (ephemeral storage/shred, Shields, content settings)
+ * to a WebContents that was created outside the normal Tab/TabFeatures path, e.g. the "Preview
+ * page" ephemeral tab bottom sheet.
  */
 @JNINamespace("ephemeral_storage")
 @NullMarked

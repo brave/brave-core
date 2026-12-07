@@ -6,9 +6,8 @@
 #include "base/android/jni_android.h"
 #include "base/check.h"
 #include "brave/browser/brave_tab_helpers.h"
-#include "content/public/browser/web_contents.h"
-
 #include "brave/browser/ephemeral_storage/android/jni_headers/EphemeralTabHelpersBridge_jni.h"
+#include "content/public/browser/web_contents.h"
 
 namespace ephemeral_storage {
 

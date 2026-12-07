@@ -82,8 +82,7 @@ void CleanupFirstPartyStorageAreaAndBrowsingHistory(
     EphemeralStorageServiceDelegate& delegate,
     const GURL& url,
     const content::StoragePartitionConfig& storage_partition_config) {
-  auto key =
-      std::make_pair(std::string(url.host()), storage_partition_config);
+  auto key = std::make_pair(std::string(url.host()), storage_partition_config);
   delegate.CleanupFirstPartyStorageArea(key);
 
   const auto auto_shred_mode = delegate.GetAutoShredMode(url);
@@ -532,10 +531,12 @@ void EphemeralStorageService::CleanupOnStartup() {
   DCHECK(!context_->IsOffTheRecord());
   ScopedListPrefUpdate pref_update(prefs_, kFirstPartyStorageOriginsToCleanup);
 
-  // Urls which have enabled auto shred option which requires to be cleaned on startup
+  // Urls which have enabled auto shred option which requires to be cleaned on
+  // startup
   auto list_to_cleanup = delegate_->GetCleanupOnStartupUrls();
 
-  for (const auto& url_to_cleanup : first_party_storage_areas_to_cleanup_on_startup_) {
+  for (const auto& url_to_cleanup :
+       first_party_storage_areas_to_cleanup_on_startup_) {
     const auto url_and_storage_partition_config =
         GetFirstPartyStorageURLAndStoragePartitionConfig(url_to_cleanup,
                                                          context_);
