@@ -23,9 +23,9 @@ public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
 
   private weak var tab: (any TabState)?
   private var mainFrameURL: URL?
-  /// Cached standard selectors. Key is the URL's `baseDomain`.
+  /// Cached standard selectors. Key is the frame URL's `baseDomain`.
   private var hiddenStandardSelectors: [String: Set<String>] = [:]
-  /// Cached aggressive selectors. Key is the URL's `baseDomain`.
+  /// Cached aggressive selectors. Key is the frame URL's `baseDomain`.
   private var hiddenAggressiveSelectors: [String: Set<String>] = [:]
 
   public init(
@@ -93,15 +93,14 @@ public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
     hiddenAggressiveSelectors[baseDomain] = cachedAggressiveSelectors
   }
 
-  /// Combine new selectors with the cached selectors for the tab's visibleURL.
+  /// Combine new selectors with the cached selectors for the frame's URL.
   func standardAndAggressiveSelectors(
+    for frameURL: URL,
     from models: [AdBlockGroupsManager.CosmeticFilterModelTuple]
   ) -> (Set<String>, Set<String>) {
     var cachedStandardSelectors: Set<String> = .init()
     var cachedAggressiveSelectors: Set<String> = .init()
-    if let mainFrameURL = mainFrameURL,
-      let (standard, aggressive) = cachedSelectors(for: mainFrameURL)
-    {
+    if let (standard, aggressive) = cachedSelectors(for: frameURL) {
       cachedStandardSelectors = standard
       cachedAggressiveSelectors = aggressive
     }
@@ -143,7 +142,10 @@ public class CosmeticFilteringTabHelper: TabObserver, TabPolicyDecider {
       forFrameURL: frameURL,
       isAdBlockEnabled: mainFrameShieldLevel.isEnabled
     )
-    let (standardSelectors, aggressiveSelectors) = standardAndAggressiveSelectors(from: models)
+    let (standardSelectors, aggressiveSelectors) = standardAndAggressiveSelectors(
+      for: frameURL,
+      from: models
+    )
 
     var proceduralActions: Set<String> = []
     for modelTuple in models {
@@ -241,7 +243,7 @@ extension CosmeticFilteringTabHelper: @MainActor CosmeticFilteringTabHelperBridg
 
     // cache blocked selectors
     cacheSelectors(
-      for: mainFrameURL,
+      for: frameURL,
       standardSelectors: standardSelectors,
       aggressiveSelectors: aggressiveSelectors
     )
