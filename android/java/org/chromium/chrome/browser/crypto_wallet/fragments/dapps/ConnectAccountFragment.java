@@ -22,20 +22,16 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
-import org.jni_zero.CalledByNative;
 import org.jni_zero.NativeMethods;
 
-import org.chromium.base.Callback;
 import org.chromium.base.Log;
 import org.chromium.brave_wallet.mojom.AccountInfo;
 import org.chromium.brave_wallet.mojom.CoinType;
 import org.chromium.brave_wallet.mojom.OriginInfo;
-import org.chromium.brave_wallet.mojom.PermissionLifetimeOption;
 import org.chromium.build.annotations.MonotonicNonNull;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.BraveRewardsHelper;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.domain.WalletModel;
@@ -164,7 +160,12 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
     }
 
     private void updateWebsite(Tab tab) {
-        mOriginInfo = Utils.getOriginInfo(tab.getUrl());
+        WebContents webContents = tab.getWebContents();
+        mOriginInfo =
+                Utils.getOriginInfo(
+                        webContents != null
+                                ? webContents.getMainFrame().getLastCommittedOrigin()
+                                : null);
         mWebSite.setText(Utils.geteTldSpanned(mOriginInfo));
     }
 
@@ -247,59 +248,19 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
         return mSelectedAccount;
     }
 
-    /**
-     * Data passed from ConnectAccountFragment to BraveDappPermissionPromptDialog for pending
-     * connect account requests
-     */
-    public static class ConnectAccountPendingData {
-        ConnectAccountPendingData(String accountAddress, int permissionLifetimeOption) {
-            this.accountAddress = accountAddress;
-            this.permissionLifetimeOption = permissionLifetimeOption;
-        }
-
-        public String accountAddress;
-        public int permissionLifetimeOption;
-    }
-
-    @Nullable private static ConnectAccountPendingData sConnectAccountPendingData;
-
-    private static void setConnectAccountPendingData(final String accountAddress) {
-        sConnectAccountPendingData =
-                new ConnectAccountPendingData(accountAddress, PermissionLifetimeOption.FOREVER);
-    }
-
-    @Nullable
-    public static ConnectAccountPendingData getAndResetConnectAccountPendingData() {
-        if (sConnectAccountPendingData == null) {
-            return null;
-        }
-        ConnectAccountPendingData connectAccountPendingDataCopy = sConnectAccountPendingData;
-        sConnectAccountPendingData = null;
-        return connectAccountPendingDataCopy;
-    }
-
     @Override
     public void connectAccount(final AccountInfo account) {
-        Tab tab = BraveRewardsHelper.currentActiveChromeTabbedActivityTab();
+        Tab tab = mObservedTab;
         if (tab != null && tab.getWebContents() != null) {
-            // Static data for BraveDappPermissionPromptDialog.show
-            setConnectAccountPendingData(account.address);
-            ConnectAccountFragmentJni.get()
+            if (!ConnectAccountFragmentJni.get()
                     .connectAccount(
-                            account.address,
-                            account.accountId.coin,
-                            tab.getWebContents(),
-                            success -> {
-                                if (!success) {
-                                    return;
-                                }
-                                if (CoinType.SOL != account.accountId.coin) {
-                                    getKeyringService()
-                                            .setSelectedAccount(
-                                                    account.accountId, setSuccess -> {});
-                                }
-                                updateAccounts();
-                            });
+                            account.address, account.accountId.coin, tab.getWebContents())) {
+                return;
+            }
+            if (CoinType.SOL != account.accountId.coin) {
+                getKeyringService().setSelectedAccount(account.accountId, setSuccess -> {});
+            }
+            updateAccounts();
         }
     }
 
@@ -351,17 +312,8 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
         return GURL.emptyGURL();
     }
 
-    @CalledByNative
-    private static void onConnectAccountDone(Callback<Boolean> callback, Boolean result) {
-        callback.onResult(result);
-    }
-
     @NativeMethods
     interface Natives {
-        void connectAccount(
-                String accountAddress,
-                int accountIdCoin,
-                WebContents webContents,
-                Callback<Boolean> callback);
+        boolean connectAccount(String accountAddress, int accountIdCoin, WebContents webContents);
     }
 }

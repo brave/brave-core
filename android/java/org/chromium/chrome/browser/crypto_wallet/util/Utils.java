@@ -73,6 +73,7 @@ import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.ui.text.ChromeClickableSpan;
 import org.chromium.url.GURL;
+import org.chromium.url.Origin;
 
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
@@ -1026,6 +1027,13 @@ public class Utils {
         String eTldPlusOne = UrlUtilities.getDomainAndRegistry(origin.getSpec(), false);
         originInfo.eTldPlusOne = eTldPlusOne == null ? "" : eTldPlusOne;
         return originInfo;
+    }
+
+    public static OriginInfo getOriginInfo(@Nullable Origin origin) {
+        if (origin == null || origin.isOpaque()) {
+            return getOriginInfo(GURL.emptyGURL());
+        }
+        return getOriginInfo(new GURL(origin.toString()));
     }
 
     @Nullable
