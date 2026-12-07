@@ -146,15 +146,13 @@ source_set("test_support") {
   sources = [
     "test/fake_agent_endpoint.cc",
     "test/fake_agent_endpoint.h",
-    "test/fake_agent_peer.cc",
     "test/fake_agent_peer.h",
   ]
 
   public_deps = [
     "//base",
-    "//base/test:test_support",
+    "//brave/components/brave_vpn/app/v2/shared:test_support",
     "//brave/components/brave_vpn/common/mojom:helper",
-    "//mojo/public/cpp/platform",
   ]
 }
 

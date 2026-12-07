@@ -159,10 +159,9 @@ source_set("test_support") {
   testonly = true
 
   sources = [
-    "test/fake_browser.cc",
-    "test/fake_browser.h",
     "test/fake_browser_endpoint.cc",
     "test/fake_browser_endpoint.h",
+    "test/fake_browser_peer.h",
     "test/fake_connection_api.cc",
     "test/fake_connection_api.h",
     "test/fake_connection_manager.cc",
@@ -175,6 +174,7 @@ source_set("test_support") {
     ":core",
     "//base",
     "//base/test:test_support",
+    "//brave/components/brave_vpn/app/v2/shared:test_support",
     "//brave/components/brave_vpn/common/mojom:agent",
     "//mojo/public/cpp/bindings",
   ]

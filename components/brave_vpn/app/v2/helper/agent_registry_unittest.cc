@@ -53,8 +53,8 @@ class AgentRegistryTest : public testing::Test {
                                       mojo::ReceiverId connection) {
     registry_test_environment_.SetDispatchingConnection(connection);
     registry_->BindAgentHost(agent.BindEndpoint(), agent.BindHost(),
-                             agent.GetBindAgentHostReplyCallback());
-    return agent.WaitForBindAgentHostReply();
+                             agent.GetBindHostReplyCallback());
+    return agent.WaitForBindHostReply();
   }
 
   base::test::TaskEnvironment task_environment_;

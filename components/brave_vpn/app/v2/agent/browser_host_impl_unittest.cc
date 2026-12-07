@@ -15,8 +15,8 @@
 #include "base/test/run_until.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
-#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_browser_endpoint.h"
+#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser_peer.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_manager.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/vpn_region_test_util.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
@@ -62,7 +62,7 @@ class BrowserHostImplTest : public testing::Test {
 
   base::test::TaskEnvironment task_environment_;
   FakeConnectionManager connection_manager_;
-  FakeBrowser browser_;
+  FakeBrowserPeer browser_;
   std::unique_ptr<BrowserHostImpl> host_;
   base::test::TestFuture<void> disconnected_;
 };

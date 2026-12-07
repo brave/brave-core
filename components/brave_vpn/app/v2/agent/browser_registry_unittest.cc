@@ -12,7 +12,7 @@
 #include "base/containers/flat_set.h"
 #include "base/process/process_handle.h"
 #include "base/test/task_environment.h"
-#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser.h"
+#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser_peer.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_manager.h"
 #include "brave/components/brave_vpn/app/v2/shared/client_process_identity.h"
 #include "brave/components/brave_vpn/app/v2/shared/test/client_registry_test_environment.h"
@@ -35,14 +35,14 @@ class BrowserRegistryTest : public testing::Test {
         registry_test_environment_.current_connection_info());
   }
 
-  void CallInitialize(FakeBrowser& browser, uint32_t protocol_version) {
+  void CallInitialize(FakeBrowserPeer& browser, uint32_t protocol_version) {
     registry_->InitializeBrowser(protocol_version, mojo::PlatformHandle(),
                                  browser.GetInitializeReplyCallback());
   }
 
-  void CallBindBrowserHost(FakeBrowser& browser) {
+  void CallBindBrowserHost(FakeBrowserPeer& browser) {
     registry_->BindBrowserHost(browser.BindEndpoint(), browser.BindHost(),
-                               browser.GetBindBrowserHostReplyCallback());
+                               browser.GetBindHostReplyCallback());
   }
 
   mojo::ReceiverId NextConnectionId() {
@@ -56,7 +56,7 @@ class BrowserRegistryTest : public testing::Test {
     EXPECT_TRUE(CallOnBrowserConnecting());
   }
 
-  void StartInitialize(FakeBrowser& browser,
+  void StartInitialize(FakeBrowserPeer& browser,
                        mojo::ReceiverId connection,
                        uint32_t protocol_version,
                        bool simulate_connect = true) {
@@ -72,7 +72,7 @@ class BrowserRegistryTest : public testing::Test {
   }
 
   mojom::InitializeResult Initialize(
-      FakeBrowser& browser,
+      FakeBrowserPeer& browser,
       mojo::ReceiverId connection,
       uint32_t protocol_version = mojom::kProtocolVersion,
       bool simulate_connect = true) {
@@ -89,7 +89,8 @@ class BrowserRegistryTest : public testing::Test {
   // Initialize() per connection. Initialize() carries the verification hop, so
   // this returns only once that verdict is in. A second attempt on the same
   // connection therefore only dispatches BindBrowserHost().
-  void EnsureInitialized(FakeBrowser& browser, mojo::ReceiverId connection) {
+  void EnsureInitialized(FakeBrowserPeer& browser,
+                         mojo::ReceiverId connection) {
     if (initialized_connections_.contains(connection)) {
       registry_test_environment_.SetDispatchingConnection(connection);
       return;
@@ -98,15 +99,16 @@ class BrowserRegistryTest : public testing::Test {
               Initialize(browser, connection));
   }
 
-  void StartBindBrowserHost(FakeBrowser& browser, mojo::ReceiverId connection) {
+  void StartBindBrowserHost(FakeBrowserPeer& browser,
+                            mojo::ReceiverId connection) {
     EnsureInitialized(browser, connection);
     CallBindBrowserHost(browser);
   }
 
-  mojom::BindHostResult BindBrowserHost(FakeBrowser& browser,
+  mojom::BindHostResult BindBrowserHost(FakeBrowserPeer& browser,
                                         mojo::ReceiverId connection) {
     StartBindBrowserHost(browser, connection);
-    return browser.WaitForBindBrowserHostReply();
+    return browser.WaitForBindHostReply();
   }
 
   base::test::TaskEnvironment task_environment_;
@@ -123,7 +125,7 @@ TEST_F(BrowserRegistryTest, StartsServingOnConstruction) {
 }
 
 TEST_F(BrowserRegistryTest, AcceptsBrowserAndBindsItsHost) {
-  FakeBrowser browser;
+  FakeBrowserPeer browser;
 
   EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(browser, NextConnectionId()));
@@ -136,7 +138,7 @@ TEST_F(BrowserRegistryTest, AcceptsBrowserAndBindsItsHost) {
 
 TEST_F(BrowserRegistryTest, RefusesProtocolVersionAboveTheAgentsOwn) {
   for (const bool simulate_connect : {false, true}) {
-    FakeBrowser browser;
+    FakeBrowserPeer browser;
     // The version is settled before the peer is resolved and verified, so an
     // unaccepted connection gets the same answer as an accepted one.
     EXPECT_EQ(mojom::InitializeResult::kVersionMismatch,
@@ -147,7 +149,7 @@ TEST_F(BrowserRegistryTest, RefusesProtocolVersionAboveTheAgentsOwn) {
 
 TEST_F(BrowserRegistryTest, RefusesProtocolVersionBelowTheSupportedFloor) {
   const mojo::ReceiverId connection = NextConnectionId();
-  FakeBrowser browser;
+  FakeBrowserPeer browser;
 
   // Zero is below any floor the agent can declare.
   EXPECT_EQ(mojom::InitializeResult::kVersionMismatch,
@@ -155,14 +157,14 @@ TEST_F(BrowserRegistryTest, RefusesProtocolVersionBelowTheSupportedFloor) {
 
   // A refusal must leave nothing behind: the same connection can still
   // initialize and authenticate afterwards.
-  FakeBrowser retry;
+  FakeBrowserPeer retry;
   EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(retry, connection));
 }
 
 TEST_F(BrowserRegistryTest, DroppingHostEndsSessionAndAllowsRebinding) {
   const mojo::ReceiverId connection = NextConnectionId();
-  FakeBrowser first;
+  FakeBrowserPeer first;
   ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, connection));
   first.WatchEndpoint();
@@ -173,14 +175,14 @@ TEST_F(BrowserRegistryTest, DroppingHostEndsSessionAndAllowsRebinding) {
   EXPECT_TRUE(first.WaitForEndpointClosed());
 
   // The connection itself is still up, so it may authenticate again.
-  FakeBrowser second;
+  FakeBrowserPeer second;
   EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(second, connection));
 }
 
 TEST_F(BrowserRegistryTest, DroppingEndpointEndsSessionAndAllowsRebinding) {
   const mojo::ReceiverId connection = NextConnectionId();
-  FakeBrowser first;
+  FakeBrowserPeer first;
   ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, connection));
   first.WatchHost();
@@ -189,7 +191,7 @@ TEST_F(BrowserRegistryTest, DroppingEndpointEndsSessionAndAllowsRebinding) {
 
   EXPECT_TRUE(first.WaitForHostClosed());
 
-  FakeBrowser second;
+  FakeBrowserPeer second;
   EXPECT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(second, connection));
 }
@@ -197,7 +199,7 @@ TEST_F(BrowserRegistryTest, DroppingEndpointEndsSessionAndAllowsRebinding) {
 // Shutdown tears down live sessions, which is how a browser learns the agent is
 // gone rather than being left with a host that answers nothing.
 TEST_F(BrowserRegistryTest, DestroyedWithLiveSessionClosesIt) {
-  FakeBrowser browser;
+  FakeBrowserPeer browser;
   ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(browser, NextConnectionId()));
   browser.WatchEndpoint();
@@ -219,8 +221,8 @@ TEST_F(BrowserRegistryTest, RefusesConnectionWhosePeerCannotBeCaptured) {
 // Every bound browser observes the one shared manager, so a single change
 // reaches all of them.
 TEST_F(BrowserRegistryTest, StateChangeReachesEveryBoundBrowser) {
-  FakeBrowser first;
-  FakeBrowser second;
+  FakeBrowserPeer first;
+  FakeBrowserPeer second;
   ASSERT_EQ(mojom::BindHostResult::kSuccess,
             BindBrowserHost(first, NextConnectionId()));
   ASSERT_EQ(mojom::BindHostResult::kSuccess,
@@ -230,7 +232,7 @@ TEST_F(BrowserRegistryTest, StateChangeReachesEveryBoundBrowser) {
       mojom::VpnConnectionState::kConnecting, std::nullopt);
 
   // The first update each receives is the initial state sent on binding.
-  for (FakeBrowser* browser : {&first, &second}) {
+  for (FakeBrowserPeer* browser : {&first, &second}) {
     ASSERT_TRUE(browser->endpoint().WaitForConnectionStateUpdates(2));
     EXPECT_EQ(mojom::VpnConnectionState::kConnecting,
               browser->endpoint().connection_state_updates()[1].state);
