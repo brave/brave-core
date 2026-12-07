@@ -33,5 +33,8 @@ interface PolkadotBridge {
 };
 
 interface PolkadotBridgeUIHandler {
+  // Called by the Polkadot sub-frame once it's ready, forwarding the
+  // PendingRemote to the browser process where it can be boudn. The browser can
+  // then use this to decode Polkadot transactions on-demand.
   BindPolkadotBridge(pending_remote<PolkadotBridge> bridge);
 };
