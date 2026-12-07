@@ -147,7 +147,7 @@
     That's a full 10-episode season, no skipping intros
   </message>
   <message name="IDS_BRAVE_RECAP_TIME_COMPARISON_12H" desc="Fun comparison on the time saved slide of Brave Recap, shown from 12 hours of waiting saved." formatter_data="webui=BraveRecap">
-    That's a full 12-hour shift
+    That's about six movies back to back
   </message>
   <message name="IDS_BRAVE_RECAP_TIME_COMPARISON_13H" desc="Fun comparison on the time saved slide of Brave Recap, shown from 13 hours of waiting saved." formatter_data="webui=BraveRecap">
     That's an Ironman triathlon at an average pace
