@@ -4,6 +4,12 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description:
+      Make BraveExtensionsMenuMainPageView available to OpenMainPage().
+    add_include:
+      header:
+        - brave/browser/ui/views/extensions/brave_extensions_menu_main_page_view.h
+
   - description: |
       Use Brave's main page view in ExtensionsMenuDelegateDesktop::OpenMainPage().
 

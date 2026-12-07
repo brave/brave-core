@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
-index 2b7d71281a31934b890c933ea94aa0eb7cbbe2b2..602a1e0c35791d801f6c6322846e9e74e7d476a3 100644
+index 2b7d71281a31934b890c933ea94aa0eb7cbbe2b2..0ece90cbabe53c61f3357ba65ea2cf4ef63e3cbe 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
 @@ -96,6 +96,7 @@ source_set("extensions_menu_entry_view") {
@@ -18,3 +18,11 @@ index 2b7d71281a31934b890c933ea94aa0eb7cbbe2b2..602a1e0c35791d801f6c6322846e9e74
      "//chrome/app:generated_resources",
      "//chrome/app/vector_icons",
      "//chrome/browser/profiles:profile",
+@@ -628,6 +630,7 @@ source_set("extensions_menu_delegate_desktop") {
+     "//content/public/browser",
+     "//ui/base",
+   ]
++  deps += [ "//brave/browser/ui/views/extensions" ]
+ }
+ 
+ source_set("extensions_menu_coordinator") {
