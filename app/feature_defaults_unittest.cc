@@ -307,6 +307,7 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &safe_browsing::kAntivirusTelemetryForDownloads,
       &safe_browsing::kClientSideDetectionClipboardCopyApi,
       &safe_browsing::kGooglePlayProtectInApkTelemetry,
+      &safe_browsing::kLocalListsUseSBv5,
       &safe_browsing::kNotificationTelemetry,
 #if BUILDFLAG(IS_ANDROID)
       &security_interstitials::features::kHttpsFirstDialogUi,
