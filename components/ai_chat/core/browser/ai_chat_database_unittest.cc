@@ -2399,7 +2399,8 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteEntryKeepsOriginatingThreads) {
   // Replace the origin entry as sync would, with different text.
   auto remote_entry = entry->Clone();
   remote_entry->text = "Replaced";
-  ASSERT_TRUE(db_->ApplyRemoteEntry("conv", std::move(remote_entry), {}, {}));
+  ASSERT_TRUE(db_->ApplyRemoteEntry("conv", std::move(remote_entry),
+                                    base::Time::Now(), {}, {}));
 
   auto data = db_->GetConversationData("conv");
   ASSERT_TRUE(data);
@@ -2531,6 +2532,28 @@ TEST_F(AIChatDatabaseSyncTest, AssociatedContentChangesSetEntryModifiedTime) {
   task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->DeleteAssociatedWebContent(std::nullopt, std::nullopt));
   EXPECT_EQ(db_->GetEntryModifiedTime("entry-1"), cleared);
+}
+
+TEST_F(AIChatDatabaseSyncTest, UpdateUploadedFilesSetsEntryModifiedTime) {
+  auto entry = mojom::ConversationTurn::New();
+  entry->uuid = "entry-1";
+  entry->character_type = mojom::CharacterType::HUMAN;
+  entry->action_type = mojom::ActionType::QUERY;
+  entry->text = "Question";
+  entry->created_time = base::Time::Now();
+  auto conversation = mojom::Conversation::New();
+  conversation->uuid = "conv";
+  ASSERT_TRUE(
+      db_->AddConversation(std::move(conversation), {}, std::move(entry)));
+
+  // Sync sends the files with the entry, so another device must see the
+  // entry as changed.
+  task_environment_.FastForwardBy(base::Minutes(1));
+  ASSERT_TRUE(db_->UpdateUploadedFiles(
+      "entry-1",
+      CreateSampleUploadedFiles(1, mojom::UploadedFileType::kScreenshot)));
+  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"),
+              IsModifiedAt(base::Time::Now()));
 }
 
 TEST_F(AIChatDatabaseSyncTest, UpdateToolUseEventSetsEntryModifiedTime) {

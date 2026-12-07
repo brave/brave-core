@@ -1513,7 +1513,8 @@ bool AIChatDatabase::UpdateUploadedFiles(
   CHECK(delete_statement.is_valid());
   delete_statement.BindString(0, entry_uuid);
   if (!delete_statement.Run() ||
-      !AddUploadedFiles(entry_uuid, uploaded_files)) {
+      !AddUploadedFiles(entry_uuid, uploaded_files) ||
+      !SetEntryModifiedTime(entry_uuid, base::Time::Now())) {
     return false;
   }
 
