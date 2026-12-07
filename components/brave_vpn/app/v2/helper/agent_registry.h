@@ -13,6 +13,7 @@
 #include "brave/components/brave_vpn/app/v2/shared/client_registry_base.h"
 #include "brave/components/brave_vpn/common/mojom/agent_helper.mojom.h"
 #include "components/named_mojo_ipc_server/connection_info.h"
+#include "components/named_mojo_ipc_server/endpoint_options.h"
 #include "components/named_mojo_ipc_server/ipc_server.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
@@ -39,6 +40,12 @@ class AgentRegistry : public ClientRegistryBase,
   // report disconnects without a real endpoint.
   static std::unique_ptr<AgentRegistry> CreateForTesting(
       std::unique_ptr<named_mojo_ipc_server::IpcServer> host_server);
+
+  // Options for the helper's endpoint on |server_name|. Every agent on the
+  // machine connects here, from any user, into a privileged process, so this is
+  // where the endpoint is locked down.
+  static named_mojo_ipc_server::EndpointOptions CreateEndpointOptions(
+      mojo::NamedPlatformChannel::ServerName server_name);
 
  private:
   friend class AgentRegistryTest;

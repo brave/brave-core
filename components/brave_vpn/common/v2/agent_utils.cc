@@ -95,7 +95,7 @@ GetAgentServerNameForDirectory(const base::FilePath& socket_dir) {
   // connect() fail identically on both sides, which is a loud and symmetric
   // failure.
   if (path.value().size() > kMaxAgentSocketPathLength) {
-    LOG(ERROR) << "Agent socket path exceeds the sockaddr_un limit: " << path;
+    LOG(ERROR) << "Agent socket path exceeds the socket name limit: " << path;
     return std::nullopt;
   }
   return path.value();

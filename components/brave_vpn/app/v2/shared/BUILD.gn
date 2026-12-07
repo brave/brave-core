@@ -19,6 +19,8 @@ static_library("shared") {
     "client_registry_base.h",
     "client_session_base.cc",
     "client_session_base.h",
+    "helper_utils.cc",
+    "helper_utils.h",
     "shutdown_handlers.cc",
     "shutdown_handlers.h",
     "switches.h",
@@ -32,7 +34,7 @@ static_library("shared") {
     "//mojo/public/cpp/platform",
   ]
 
-  deps = []
+  deps = [ "//brave/components/brave_vpn/common/v2:branding_buildflags" ]
 
   if (is_mac) {
     sources += [
@@ -127,6 +129,7 @@ source_set("unit_tests") {
     "client_registry_base_unittest.cc",
     "client_session_base_unittest.cc",
     "crash_reporter_client_unittest.cc",
+    "helper_utils_unittest.cc",
     "shutdown_handlers_unittest.cc",
   ]
 
@@ -140,6 +143,7 @@ source_set("unit_tests") {
     ":test_support",
     "//base",
     "//base/test:test_support",
+    "//mojo/public/cpp/platform",
     "//testing/gtest",
   ]
 }
