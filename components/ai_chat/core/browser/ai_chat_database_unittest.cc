@@ -2552,8 +2552,7 @@ TEST_F(AIChatDatabaseSyncTest, UpdateUploadedFilesSetsEntryModifiedTime) {
   ASSERT_TRUE(db_->UpdateUploadedFiles(
       "entry-1",
       CreateSampleUploadedFiles(1, mojom::UploadedFileType::kScreenshot)));
-  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"),
-              IsModifiedAt(base::Time::Now()));
+  EXPECT_EQ(db_->GetEntryModifiedTime("entry-1"), base::Time::Now());
 }
 
 TEST_F(AIChatDatabaseSyncTest, UpdateToolUseEventSetsEntryModifiedTime) {
