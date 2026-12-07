@@ -18,6 +18,7 @@
 pub use language::Language;
 
 pub mod ast_grep;
+pub mod checkout;
 pub mod code;
 pub mod conflict;
 pub mod convert;
@@ -74,9 +75,27 @@ pub fn vendored_ast_grep() -> ast_grep::AstGrep {
     ast_grep::AstGrep { binary: dir.join("bin/ast-grep"), config: dir.join("sgconfig.yml") }
 }
 
-/// The gitattributes file patches are diffed with.
+/// The gitattributes file patches are diffed with: `tools/cr/plaster.py`'s,
+/// so both tools write the same patch bytes.
 pub fn gitattributes() -> PathBuf {
-    crate_dir().join("plaster.gitattributes")
+    brave_dir().join("tools/cr/plaster_gitattributes")
+}
+
+/// The repositories `brave`'s `patches/.repositories.cfg` lists inside
+/// Chromium's, as path prefixes, innermost first. Their files are read with
+/// git in that repository, and their patches are under
+/// `patches/<repository>/`.
+pub fn repositories(brave: &Path) -> Result<Vec<String>> {
+    let config = std::fs::read_to_string(brave.join("patches/.repositories.cfg"))
+        .context("reading patches/.repositories.cfg")?;
+    let mut prefixes: Vec<String> = config
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("//"))
+        .filter(|path| !path.is_empty())
+        .map(|path| format!("{path}/"))
+        .collect();
+    prefixes.sort_by_key(|p| std::cmp::Reverse(p.len()));
+    Ok(prefixes)
 }
 
 /// The `.star` files under `dir`, sorted.

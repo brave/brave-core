@@ -6,12 +6,14 @@ independent of `tools/cr/plaster.py`. It is a standalone Cargo crate, built with
 the Rust toolchain that Chromium ships, and runs the ast-grep binary vendored in
 `brave/third_party/ast-grep`.
 
-`brave/tools/plaster/run_plaster.py` builds it and runs it, from the checkout root,
-as `tools/crates/run_gnrt.py` runs gnrt: in release mode, with Chromium's Rust
-toolchain, its target and cargo home directories under `out/plaster`. Arguments
-it does not take are plaster's:
+`brave/tools/plaster/run_plaster.py` builds it and runs it, from the checkout
+root, as `tools/crates/run_gnrt.py` runs gnrt: in release mode, with Chromium's
+Rust toolchain, its target and cargo home directories under `out/plaster`.
+Arguments it does not take are plaster's:
 
 ```sh
+brave/tools/plaster/run_plaster.py apply brave/rewrite/base/foo.cc.star
+brave/tools/plaster/run_plaster.py apply --check --all
 brave/tools/plaster/run_plaster.py help
 brave/tools/plaster/run_plaster.py help cxx.function
 brave/tools/plaster/run_plaster.py try plaster.star upstream.cc
@@ -28,6 +30,15 @@ cd brave/tools/plaster
 export PATH="$(realpath ../../../third_party/rust-toolchain/bin):$PATH"
 cargo test
 ```
+
+`apply` applies `.star` plasters under brave-core's `rewrite/` as
+`tools/cr/plaster.py` applies YAML ones: it writes each one's edited source, its
+patch under `patches/`, and its `.patchinfo`, each only when its content
+changes, the patch diffed with `plaster.py`'s attributes so both tools write the
+same bytes. It applies the plasters named, or every one with `--all`, and
+nothing without either. With `--check` it writes nothing, and exits with 2 if
+any plaster's source or patch would change. `plaster.py` runs it for the `.star`
+plasters it finds.
 
 `help` lists every scope, action and helper a plaster can call, by namespace,
 with its summary; `help NAMESPACE` lists one namespace, and `help NAME` shows
@@ -228,6 +239,7 @@ The table leaves out the modules nearly every module uses: `span`, `lines`,
 | `lang::cases` | switch cases, as C++ and Java write them                                   | `ast_grep`, `code`             |
 | `ast_grep`    | run the vendored ast-grep                                                  | –                              |
 | `patch`       | read upstream, diff                                                        | –                              |
+| `checkout`    | apply `.star` plasters to brave-core: sources, patches and `.patchinfo`    | `patch`, `graph`               |
 | `convert`     | YAML plasters to `.star`                                                   | `ast_grep`, `code`             |
 | `replay`      | convert and apply the tree, compare patches                                | everything                     |
 

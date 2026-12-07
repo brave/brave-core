@@ -96,6 +96,26 @@ pub fn diff(file: &str, original: &Upstream, edited: &str, attributes: &Path) ->
     run(diff)
 }
 
+/// The patch of `file`, as the working tree of `repository` holds it,
+/// against the index: as `tools/cr/plaster.py` diffs a source it has
+/// written, with the same attributes, algorithm and isolation from user and
+/// system configuration, so both write the same patch bytes.
+pub fn diff_worktree(repository: &Path, file: &str, attributes: &Path) -> Result<String> {
+    let mut diff = git(repository);
+    diff.arg("-c").arg(format!("core.attributesFile={}", attributes.display())).args([
+        "-c",
+        "diff.algorithm=histogram",
+        "diff",
+        "--no-ext-diff",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        "--default-prefix",
+        "--full-index",
+        file,
+    ]);
+    run(diff).with_context(|| format!("diffing {file}"))
+}
+
 /// `original` with the patch `patch` for `file` applied.
 pub fn apply(file: &str, original: &Upstream, patch: &str) -> Result<String> {
     let dir = tempfile::tempdir()?;

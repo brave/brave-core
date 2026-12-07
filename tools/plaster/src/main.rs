@@ -6,12 +6,13 @@
 //! `plaster`: evaluates plaster files and applies them to upstream, converts
 //! YAML plasters, and documents the vocabulary; see `plaster help`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 
 const USAGE: &str = "\
 usage:
+  plaster apply [--check] (--all | PLASTER...)
   plaster help [--markdown | NAMESPACE | NAME]
   plaster try PLASTER UPSTREAM
   plaster patch REWRITE_DIR CHROMIUM_SRC [FILE...]
@@ -111,10 +112,43 @@ fn try_plaster(star: &Path, upstream: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Applies `.star` plasters to brave-core, as `tools/cr/plaster.py` applies
+/// YAML ones: every one with `--all`, or those named. With `--check`, nothing
+/// is written, and it fails if any plaster's source or patch would change.
+fn apply(args: &[&str]) -> Result<()> {
+    let (check, args) = match args {
+        ["--check", rest @ ..] => (true, rest),
+        rest => (false, rest),
+    };
+    let selection = match args {
+        ["--all"] => plaster::checkout::Selection::All,
+        [] => bail!("apply: name the plasters to apply, or pass --all\n{USAGE}"),
+        files if files.iter().any(|f| f.starts_with("--")) => bail!("{USAGE}"),
+        files => plaster::checkout::Selection::Files(files.iter().map(PathBuf::from).collect()),
+    };
+    let outcomes = plaster::checkout::apply(&plaster::brave_dir(), selection, check)?;
+    let stale: Vec<String> = outcomes
+        .iter()
+        .filter(|(_, outcome)| *outcome == plaster::checkout::Outcome::NeedsApply)
+        .map(|(path, _)| path.clone())
+        .collect();
+    for (path, outcome) in &outcomes {
+        if *outcome == plaster::checkout::Outcome::Applied {
+            println!("Applied: {path}");
+        }
+    }
+    if !stale.is_empty() {
+        eprintln!("Plaster files need to be reapplied:\n{}", stale.join("\n"));
+        std::process::exit(2);
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
+        ["apply", rest @ ..] => apply(rest),
         ["help" | "--help" | "-h"] => help(None),
         ["help" | "--help" | "-h", "--markdown"] => {
             print!("{}", plaster::help::reference());

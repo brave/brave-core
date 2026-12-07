@@ -17,22 +17,6 @@ use anyhow::{Context, Result};
 use crate::convert;
 use crate::graph::Graph;
 
-/// The repositories `patches/.repositories.cfg` lists inside Chromium's, as
-/// path prefixes, innermost first. Their files are read with git in that
-/// repository, and their patches are under `patches/<repository>/`.
-fn repositories(chromium_src: &Path) -> Result<Vec<String>> {
-    let config = std::fs::read_to_string(chromium_src.join("brave/patches/.repositories.cfg"))
-        .context("reading patches/.repositories.cfg")?;
-    let mut prefixes: Vec<String> = config
-        .lines()
-        .filter_map(|line| line.trim().strip_prefix("//"))
-        .filter(|path| !path.is_empty())
-        .map(|path| format!("{path}/"))
-        .collect();
-    prefixes.sort_by_key(|p| std::cmp::Reverse(p.len()));
-    Ok(prefixes)
-}
-
 /// How a YAML plaster replayed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Status {
@@ -220,7 +204,7 @@ pub fn convert_all(rewrite: &Path, chromium_src: Option<&Path>) -> Result<Vec<Ou
     yaml_files(rewrite, &mut yamls)?;
     yamls.sort();
     let repositories = match chromium_src {
-        Some(src) => repositories(src)?,
+        Some(src) => crate::repositories(&src.join("brave"))?,
         None => Vec::new(),
     };
     let ast_grep = crate::vendored_ast_grep();
@@ -265,7 +249,7 @@ pub fn replay(rewrite: &Path, chromium_src: &Path) -> Result<Vec<Outcome>> {
     let mut yamls = Vec::new();
     yaml_files(rewrite, &mut yamls)?;
     yamls.sort();
-    let repositories = repositories(chromium_src)?;
+    let repositories = crate::repositories(&chromium_src.join("brave"))?;
     let next = Mutex::new(yamls.iter());
     let outcomes = Mutex::new(Vec::new());
     let workers = std::thread::available_parallelism().map_or(4, |n| n.get());
