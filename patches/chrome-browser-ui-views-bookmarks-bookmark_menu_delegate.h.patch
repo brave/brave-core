@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.h b/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.h
+index ff6d84a220e317177e80a7878adefc7edbe309ff..11e92fd6884fb3a64fc546d62524e55fe63dce17 100644
+--- a/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.h
++++ b/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.h
+@@ -26,6 +26,7 @@
+ #include "chrome/browser/bookmarks/bookmark_parent_folder.h"
+ #include "chrome/browser/ui/bookmarks/bookmark_stats.h"
+ #include "chrome/browser/ui/views/bookmarks/bookmark_context_menu.h"
++#include "chrome/browser/ui/views/bookmarks/bookmark_menu_controller_views.h"
+ #include "components/bookmarks/browser/bookmark_node.h"
+ #include "components/bookmarks/browser/bookmark_node_data.h"
+ #include "ui/base/dragdrop/mojom/drag_drop_types.mojom-forward.h"
