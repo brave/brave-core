@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make the Brave incognito pref allowlist available.
+    add_include:
+      header:
+        - brave/browser/prefs/brave_pref_service_incognito_allowlist.h
+
   - description: 'Extend the persistent prefs allowlist with Brave prefs.'
     after_function_impl:
       function_name: GetIncognitoPersistentPrefsAllowlist

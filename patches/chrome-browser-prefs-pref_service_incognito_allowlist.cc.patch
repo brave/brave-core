@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/prefs/pref_service_incognito_allowlist.cc b/chrome/browser/prefs/pref_service_incognito_allowlist.cc
-index 3327b344e32835fcf4f43a5f6cd57a72d6b15ac8..37faf0c0fdb5885a0cf2ebe0343b02fe2b11fab2 100644
+index 3327b344e32835fcf4f43a5f6cd57a72d6b15ac8..eda8452680f401df3f856c5548785341fd5470f3 100644
 --- a/chrome/browser/prefs/pref_service_incognito_allowlist.cc
 +++ b/chrome/browser/prefs/pref_service_incognito_allowlist.cc
-@@ -226,10 +226,16 @@ const char* const kPersistentPrefNames[] = {
+@@ -6,6 +6,7 @@
+ 
+ #include <vector>
+ 
++#include "brave/browser/prefs/brave_pref_service_incognito_allowlist.h"
+ #include "build/build_config.h"
+ #include "chrome/common/pref_names.h"
+ #include "components/bookmarks/common/bookmark_pref_names.h"
+@@ -226,10 +227,16 @@ const char* const kPersistentPrefNames[] = {
  namespace prefs {
  
  std::vector<const char*> GetIncognitoPersistentPrefsAllowlist() {
