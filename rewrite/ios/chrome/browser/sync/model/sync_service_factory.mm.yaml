@@ -4,6 +4,12 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make BraveSyncServiceImpl and its delegate available.
+    add_include:
+      header:
+        - brave/browser/sync/brave_sync_service_impl_delegate.h
+        - brave/components/sync/service/brave_sync_service_impl.h
+
   - description: 'Create BraveSyncServiceImpl instead of SyncServiceImpl.'
     regex:
       pattern: 'std::make_unique<syncer::SyncServiceImpl>(std::move(init_params));'

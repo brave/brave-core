@@ -1,8 +1,17 @@
 diff --git a/ios/chrome/browser/sync/model/sync_service_factory.mm b/ios/chrome/browser/sync/model/sync_service_factory.mm
-index 863ed699b6112d06dcafefe715e780423a0eee6f..299f7da6682c83a92c0e8f68795fae34cef8b19b 100644
+index 863ed699b6112d06dcafefe715e780423a0eee6f..69091027b55ce2b90821568a469a5ad4903db45f 100644
 --- a/ios/chrome/browser/sync/model/sync_service_factory.mm
 +++ b/ios/chrome/browser/sync/model/sync_service_factory.mm
-@@ -239,7 +239,12 @@ std::unique_ptr<KeyedService> BuildSyncService(ProfileIOS& profile) {
+@@ -11,6 +11,8 @@
+ #import "base/functional/callback_helpers.h"
+ #import "base/memory/weak_ptr.h"
+ #import "base/time/time.h"
++#include "brave/browser/sync/brave_sync_service_impl_delegate.h"
++#include "brave/components/sync/service/brave_sync_service_impl.h"
+ #import "components/autofill/core/browser/data_manager/personal_data_manager.h"
+ #import "components/browser_sync/common_controller_builder.h"
+ #import "components/collaboration/public/collaboration_service.h"
+@@ -239,7 +241,12 @@ std::unique_ptr<KeyedService> BuildSyncService(ProfileIOS& profile) {
    init_params.debug_identifier = profile.GetProfileName();
    init_params.os_crypt_async = GetApplicationContext()->GetOSCryptAsync();
    auto sync_service =
