@@ -68,6 +68,9 @@ class ShieldsSettingsOrigin {
   // restores it, so session restore after a browser restart keeps the key.
   class SessionHandler;
 
+  // Uses `origin` as the key when it is an http or https origin. Any other
+  // origin, such as a chrome:// page, has no site settings and selects the
+  // profile defaults.
   explicit ShieldsSettingsOrigin(const url::Origin& origin);
 
   // Returns the key of the outermost main-frame document of the frame that
