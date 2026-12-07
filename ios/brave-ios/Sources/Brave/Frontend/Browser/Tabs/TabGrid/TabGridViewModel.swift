@@ -231,8 +231,7 @@ class TabGridViewModel {
   func moveTabs(_ tabsToMove: [TabState.ID], toItemIndex itemIndex: Int) {
     let moved = Set(tabsToMove)
     let remainingItems = items.filter { item in
-      guard case .tab(let tab) = item else { return true }
-      return !moved.contains(tab.id)
+      !item.tabs.allSatisfy { moved.contains($0.id) }
     }
     let modeTabs = tabManager.tabsForCurrentMode
     // `moveTabs` inserts after the dragged tabs have been removed.
@@ -266,6 +265,35 @@ class TabGridViewModel {
   func addTabs(_ tabIDs: Set<TabState.ID>, to group: TabGroup) {
     withAnimation {
       tabManager.addTabs(currentModeTabs(with: tabIDs), to: group)
+    }
+  }
+
+  /// Whether the group takes in the dragged tab, or the tabs of the dragged group, when dropped on it
+  func canDrop(_ item: TabGridItem.ID, onto group: TabGroup) -> Bool {
+    guard canGroupTabs, tabGroups.contains(group) else { return false }
+    switch item {
+    case .tab(let tabID):
+      return currentModeTabs(with: [tabID]).contains(where: {
+        tabManager.tabGroup(for: $0) != group
+      })
+    case .group(let groupID):
+      return groupID != group.id && tabGroups.contains(where: { $0.id == groupID })
+    }
+  }
+
+  /// Moves the dragged tab, or every tab of the dragged group, into the group. An emptied group
+  /// goes away.
+  func drop(_ item: TabGridItem.ID, onto group: TabGroup) {
+    guard canDrop(item, onto: group) else { return }
+    let tabs: [any TabState]
+    switch item {
+    case .tab(let tabID):
+      tabs = currentModeTabs(with: [tabID])
+    case .group(let groupID):
+      tabs = tabGroups.first(where: { $0.id == groupID }).map(tabManager.tabs(in:)) ?? []
+    }
+    withAnimation {
+      tabManager.appendTabs(tabs, to: group)
     }
   }
 
