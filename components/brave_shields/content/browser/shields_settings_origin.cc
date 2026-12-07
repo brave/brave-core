@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "base/supports_user_data.h"
 #include "components/sessions/content/content_serialized_navigation_driver.h"
@@ -134,8 +135,12 @@ void ShieldsSettingsOrigin::RegisterSessionHandler() {
                                     std::make_unique<SessionHandler>());
 }
 
-ShieldsSettingsOrigin::ShieldsSettingsOrigin(const url::Origin& origin)
-    : url_(origin.GetURL()) {}
+ShieldsSettingsOrigin::ShieldsSettingsOrigin(const url::Origin& origin) {
+  GURL url = origin.GetURL();
+  if (url.SchemeIsHTTPOrHTTPS()) {
+    url_ = std::move(url);
+  }
+}
 
 // static
 ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(

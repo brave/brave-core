@@ -314,6 +314,32 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(tab));
 }
 
+// Only http and https origins are keys. A data: page that the History page
+// opens from its context menu gets the defaults, not the History page's
+// origin.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       ContextMenuTabFromHistoryPageUsesDefaults) {
+  NavigateTo(GURL("chrome://history/"));
+  content::RenderFrameHost* page = web_contents()->GetPrimaryMainFrame();
+  ASSERT_EQ("chrome", page->GetLastCommittedOrigin().scheme());
+  EXPECT_EQ(GURL(), KeyOf(page));
+
+  const GURL data_url("data:text/html,<body></body>");
+  content::WebContentsAddedObserver tab_observer;
+  content::ContextMenuParams params;
+  params.page_url = page->GetLastCommittedURL();
+  params.frame_url = page->GetLastCommittedURL();
+  params.link_url = data_url;
+  TestRenderViewContextMenu menu(*page, params);
+  menu.Init();
+  menu.ExecuteCommand(IDC_CONTENT_CONTEXT_OPENLINKNEWTAB, 0);
+  content::WebContents* tab = tab_observer.GetWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(tab));
+  ASSERT_EQ(data_url, tab->GetLastCommittedURL());
+  ASSERT_FALSE(tab->GetPrimaryMainFrame()->IsErrorDocument());
+  EXPECT_EQ(GURL(), KeyOf(tab));
+}
+
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        BrowserInitiatedDataPageUsesDefaults) {
   NavigateTo(Page("a.com"));
