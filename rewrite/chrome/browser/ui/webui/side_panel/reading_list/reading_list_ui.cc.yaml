@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make BraveReadingListPageHandler available.
+    add_include:
+      header:
+        - brave/browser/ui/webui/side_panel/reading_list/brave_reading_list_page_handler.h
+
   - description: |-
       Create BraveReadingListPageHandler for the reading list side panel.
     rename_class:

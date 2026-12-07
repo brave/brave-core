@@ -12,7 +12,7 @@ source_set("reading_list") {
   ]
 
   public_deps = [
-    "//chrome/browser/ui/webui/side_panel/reading_list:impl",
+    "//chrome/browser/ui/webui/side_panel/reading_list",
     "//chrome/browser/ui/webui/side_panel/reading_list:mojo_bindings",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",

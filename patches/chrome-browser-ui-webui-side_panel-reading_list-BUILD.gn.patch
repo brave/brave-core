@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/webui/side_panel/reading_list/BUILD.gn b/chrome/browser/ui/webui/side_panel/reading_list/BUILD.gn
+index f3b8289ec8348a5154ce98cb81b733cca5bc56c6..47801b87768bf38c2c3b1f8b8bf49dd5867eda78 100644
+--- a/chrome/browser/ui/webui/side_panel/reading_list/BUILD.gn
++++ b/chrome/browser/ui/webui/side_panel/reading_list/BUILD.gn
+@@ -70,6 +70,7 @@ source_set("impl") {
+     "//components/user_education/webui",
+     "//ui/webui",
+   ]
++  deps += [ "//brave/browser/ui/webui/side_panel/reading_list" ]
+ }
+ 
+ source_set("unit_tests") {

@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/webui/side_panel/reading_list/reading_list_ui.cc b/chrome/browser/ui/webui/side_panel/reading_list/reading_list_ui.cc
-index 4e7919249dfac6e066907caad06037e8e18ebb6c..9936cacc2836cf05d5f0a6ba05a27953e149116f 100644
+index 4e7919249dfac6e066907caad06037e8e18ebb6c..482c378c38aea3af11ab1936c6f8c38e99e693f6 100644
 --- a/chrome/browser/ui/webui/side_panel/reading_list/reading_list_ui.cc
 +++ b/chrome/browser/ui/webui/side_panel/reading_list/reading_list_ui.cc
-@@ -104,7 +104,7 @@ void ReadingListUI::CreatePageHandler(
+@@ -7,6 +7,7 @@
+ #include <string>
+ #include <utility>
+ 
++#include "brave/browser/ui/webui/side_panel/reading_list/brave_reading_list_page_handler.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/feature_engagement/tracker_factory.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -104,7 +105,7 @@ void ReadingListUI::CreatePageHandler(
      mojo::PendingRemote<reading_list::mojom::Page> page,
      mojo::PendingReceiver<reading_list::mojom::PageHandler> receiver) {
    CHECK(page, base::NotFatalUntil::M162);
