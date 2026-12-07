@@ -4,6 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <cstdlib>
+#include <optional>
 #include <utility>
 
 #include "base/functional/callback_helpers.h"
@@ -20,6 +21,7 @@
 #include "brave/browser/ui/views/frame/split_view/brave_contents_container_outline.h"
 #include "brave/browser/ui/views/frame/split_view/brave_contents_container_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
+#include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view_delegate_impl.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view_mini_toolbar.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip_layout_helper.h"
 #include "brave/common/pref_names.h"
@@ -53,6 +55,8 @@
 #include "components/infobars/content/content_infobar_manager.h"
 #include "components/javascript_dialogs/tab_modal_dialog_manager.h"
 #include "components/permissions/permission_request_manager.h"
+#include "components/split_tabs/split_tab_id.h"
+#include "components/split_tabs/split_tab_visual_data.h"
 #include "components/tabs/public/split_tab_data.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/web_modal/web_contents_modal_dialog_manager.h"
@@ -1011,6 +1015,33 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, InactiveSplitTabTest) {
   ASSERT_TRUE(base::test::RunUntil([&]() { return HasWebModalDialogAt(1); }));
   ASSERT_TRUE(
       base::test::RunUntil([&]() { return IsWebModalDialogVisibleAt(1); }));
+}
+
+// A resize callback can run while the active tab isn't in a split, as when a
+// web panel is open over a split. Brave used to guard that itself; upstream's
+// delegate has to survive it.
+IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest,
+                       ResizeWithoutActiveSplitTabDoesNotCrash) {
+  NewSplitTab();
+  auto* tab_strip_model = browser()->tab_strip_model();
+  const std::optional<split_tabs::SplitTabId> split_id =
+      tab_strip_model->GetTabAtIndex(0)->GetSplit();
+  ASSERT_TRUE(split_id.has_value());
+  const double initial_ratio =
+      tab_strip_model->GetSplitData(*split_id)->visual_data()->split_ratio();
+
+  chrome::AddTabAt(browser(), GURL(), -1, /*foreground*/ true);
+  ASSERT_EQ(2, tab_strip_model->active_index());
+  ASSERT_FALSE(tab_strip_model->GetActiveTab()->GetSplit().has_value());
+
+  BraveMultiContentsViewDelegateImpl delegate(*browser());
+  delegate.ResizeWebContents(initial_ratio / 2, /*done_resizing=*/false);
+  delegate.ResizeWebContents(initial_ratio / 2, /*done_resizing=*/true);
+
+  // The split behind the active tab is left alone.
+  EXPECT_EQ(
+      initial_ratio,
+      tab_strip_model->GetSplitData(*split_id)->visual_data()->split_ratio());
 }
 
 namespace {
