@@ -29,6 +29,7 @@ import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
+import org.chromium.base.version_info.VersionInfo;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.cc.input.BrowserControlsState;
 import org.chromium.chrome.R;
@@ -202,7 +203,6 @@ public class BraveToolbarManager extends ToolbarManager
                     // Must match the native default (kBraveAndroidCollapsedUrlChip is
                     // FEATURE_ENABLED_BY_DEFAULT) so pre- and post-native reads agree.
                     /* defaultValue= */ true);
-
     // Hub layout state provider and observer for hiding the toolbar when the hub is shown.
     // See https://github.com/brave/brave-browser/issues/57997.
     private boolean mIsHubHiding;
@@ -431,7 +431,11 @@ public class BraveToolbarManager extends ToolbarManager
         // Safe default: the chip init can run before native flags are cached, and the
         // MutableFlagWithSafeDefault falls back to its safe default (enabled, matching native)
         // there instead of crashing, which also keeps tests without native stable.
-        Supplier<Boolean> chipEnabled = sBraveAndroidCollapsedUrlChipFlag::isEnabled;
+        // The chip ships enabled by default on Nightly only (isCanaryBuild()); the flag
+        // is the Nightly kill-switch. The safe default stays true because the channel
+        // check already gates the pre-native window without needing native.
+        Supplier<Boolean> chipEnabled =
+                () -> VersionInfo.isCanaryBuild() && sBraveAndroidCollapsedUrlChipFlag.isEnabled();
         mBraveCollapsedUrlChipCoordinator =
                 new BraveCollapsedUrlChipCoordinator(
                         mActivity,
