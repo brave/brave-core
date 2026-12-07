@@ -40,13 +40,6 @@ class TabGridContainerView: UIView {
       updateDragInteraction()
     }
   }
-  /// Whether tabs can be reordered by dragging them. The drop index is resolved against the
-  /// tab grid's items, so it is off for a grid that shows a subset of them, like a group's tabs.
-  var isReorderingEnabled: Bool = true {
-    didSet {
-      updateDragInteraction()
-    }
-  }
 
   var animatesDifferences: Bool = true
   var animatesInitialScroll: Bool = false
@@ -257,8 +250,7 @@ class TabGridContainerView: UIView {
   private var bottomEdgeView: UIView?
 
   private func updateDragInteraction() {
-    collectionView.dragInteractionEnabled =
-      isReorderingEnabled && (!isEditing || supportsMultiSelectMoves)
+    collectionView.dragInteractionEnabled = !isEditing || supportsMultiSelectMoves
   }
 
   private func prepareCollectionView() {
@@ -712,7 +704,6 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
   var contextMenuForTabs: ([any TabState]) -> UIMenu?
   var contextMenuForGroup: (TabGroup) -> UIMenu?
   var scrollsOnModeSwitch: Bool = true
-  var isReorderingEnabled: Bool = true
   var isGroupDetail: Bool = false
   var animatesDifferences: Bool = true
   var defersInitialScroll: Bool = false
@@ -730,12 +721,12 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     let isEditing = context.environment.editMode?.wrappedValue == .active
     context.coordinator.dismissAction = context.environment.dismiss
     context.coordinator.containerView = uiView
+    context.coordinator.isGroupDetail = isGroupDetail
     if isGroupDetail {
       viewModel.openGroupContainerView = uiView
     }
     uiView.isPrivateBrowsing = isPrivateBrowsing
     uiView.isEditing = isEditing
-    uiView.isReorderingEnabled = isReorderingEnabled
     uiView.animatesDifferences = animatesDifferences
     uiView.animatesInitialScroll = isGroupDetail && !viewModel.isOpenGroupRestored
     uiView.defersInitialScroll = defersInitialScroll
@@ -778,6 +769,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     var viewModel: TabGridViewModel
     var dismissAction: DismissAction?
     var containerView: TabGridContainerView?
+    var isGroupDetail = false
     var contextMenu: ([any TabState]) -> UIMenu?
     var groupContextMenu: (TabGroup) -> UIMenu?
     @Binding var selectedTabList: Set<TabState.ID>
@@ -826,8 +818,16 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     }
 
     func didMoveTab(_ tabs: [TabState.ID], to index: Int) {
-      viewModel.moveTabs(tabs, toItemIndex: index)
-      containerView?.updateItems(viewModel.items, transaction: .init(animation: .default))
+      if isGroupDetail {
+        viewModel.moveTabsInOpenGroup(tabs, toIndex: index)
+        containerView?.updateItems(
+          viewModel.openGroupItems,
+          transaction: .init(animation: .default)
+        )
+      } else {
+        viewModel.moveTabs(tabs, toItemIndex: index)
+        containerView?.updateItems(viewModel.items, transaction: .init(animation: .default))
+      }
     }
 
     func canDrop(_ item: TabGridItem.ID, onto group: TabGroup) -> Bool {
