@@ -5,6 +5,7 @@
 
 #include "brave/components/ai_chat/content/browser/workspace_associated_content.h"
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -12,6 +13,7 @@
 #include <variant>
 #include <vector>
 
+#include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/functional/callback_helpers.h"
@@ -22,15 +24,18 @@
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
+#include "base/time/time.h"
 #include "base/uuid.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ai_chat/workspace_associated_content_browsertest_base.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
+#include "brave/components/ai_chat/core/browser/associated_content_manager.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
+#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "build/build_config.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
@@ -58,6 +63,48 @@
 
 namespace ai_chat {
 
+namespace {
+
+// Evaluates to whether the workspace page has a directory handle saved in
+// IndexedDB.
+constexpr char kHasStoredHandleJs[] = R"JS(
+    new Promise((resolve, reject) => {
+      const open = indexedDB.open('leo-workspace', 1);
+      open.onerror = () => reject(open.error);
+      open.onupgradeneeded = () => open.result.createObjectStore('handles');
+      open.onsuccess = () => {
+        const db = open.result;
+        const request =
+            db.transaction('handles').objectStore('handles').get('root');
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          db.close();
+          resolve(!!request.result);
+        };
+      };
+    })
+)JS";
+
+// Writes a file to the page's origin private file system, as a workspace with
+// no folder does when its tools write to it.
+constexpr char kWriteOpfsFileJs[] = R"JS(
+    (async () => {
+      const root = await navigator.storage.getDirectory();
+      const file = await root.getFileHandle('note.txt', {create: true});
+      const writable = await file.createWritable();
+      await writable.write('note');
+      await writable.close();
+    })()
+)JS";
+
+// Evaluates to whether the file kWriteOpfsFileJs writes exists.
+constexpr char kHasOpfsFileJs[] = R"JS(
+    navigator.storage.getDirectory()
+        .then(root => root.getFileHandle('note.txt'))
+        .then(() => true, () => false)
+)JS";
+
+}  // namespace
 // Covers the browser-side half of the workspace pipeline: the hidden
 // chrome-untrusted://<uuid>.leo-workspace page is created and loaded, the
 // workspace origin is granted File System Access, the workspace frames its own
@@ -113,6 +160,45 @@ class WorkspaceAssociatedContentBrowserTest
     EXPECT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
     observer.Wait();
     return observer.last_navigation_succeeded();
+  }
+
+  // Gives |content| to a new conversation, which is persisted with it as it
+  // is when its first entry is added, so the workspace is referenced after a
+  // restart.
+  void PersistConversationWithWorkspace(
+      std::unique_ptr<WorkspaceAssociatedContent> content) {
+    auto* service =
+        AIChatServiceFactory::GetForBrowserContext(browser()->GetProfile());
+    ConversationHandler* conversation = service->CreateConversation();
+    const GURL workspace_url = content->url();
+    service->AssociateOwnedContent(std::move(content),
+                                   conversation->get_conversation_uuid());
+
+    auto entry = mojom::ConversationTurn::New();
+    entry->uuid = base::Uuid::GenerateRandomV4().AsLowercaseString();
+    entry->character_type = mojom::CharacterType::HUMAN;
+    entry->action_type = mojom::ActionType::QUERY;
+    entry->text = "question";
+    entry->created_time = base::Time::Now();
+    // As the conversation does with content not yet sent.
+    conversation->associated_content_manager()->AssociateUnsentContentWithTurn(
+        entry);
+    const PageContent page_content("", mojom::ContentType::Workspace);
+    service->OnConversationEntryAdded(conversation, entry,
+                                      PageContents{std::cref(page_content)});
+
+    // Read after the write, so it has landed by the time this replies.
+    base::test::TestFuture<std::optional<base::flat_set<GURL>>> referenced;
+    service->GetReferencedWorkspaceUrls(referenced.GetCallback());
+    ASSERT_TRUE(referenced.Get().has_value());
+    EXPECT_TRUE(referenced.Get()->contains(workspace_url));
+  }
+
+  base::flat_set<GURL> GetStoredWorkspaceUrls() {
+    base::test::TestFuture<base::flat_set<GURL>> stored;
+    WorkspaceAssociatedContent::GetStoredWorkspaceUrls(browser()->GetProfile(),
+                                                       stored.GetCallback());
+    return stored.Take();
   }
 };
 
@@ -362,23 +448,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   ASSERT_TRUE(restored);
   content::WebContents* web_contents = restored->GetWebContentsForTesting();
   ASSERT_TRUE(content::WaitForLoadStop(web_contents));
-  EXPECT_EQ(false, content::EvalJs(web_contents, R"JS(
-      new Promise((resolve, reject) => {
-        const open = indexedDB.open('leo-workspace', 1);
-        open.onerror = () => reject(open.error);
-        open.onupgradeneeded = () => open.result.createObjectStore('handles');
-        open.onsuccess = () => {
-          const db = open.result;
-          const request =
-              db.transaction('handles').objectStore('handles').get('root');
-          request.onerror = () => reject(request.error);
-          request.onsuccess = () => {
-            db.close();
-            resolve(!!request.result);
-          };
-        };
-      })
-  )JS"));
+  EXPECT_EQ(false, content::EvalJs(web_contents, kHasStoredHandleJs));
 }
 
 // Deleting the conversation that attached a workspace deletes the workspace's
@@ -441,12 +511,15 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
   base::FilePath folder;
   ASSERT_TRUE(
       base::CreateNewTempDirectory(FILE_PATH_LITERAL("workspace"), &folder));
-  auto* content = CreateContent(folder);
-  ASSERT_TRUE(WaitForStoredHandle(content));
+  auto content = std::make_unique<WorkspaceAssociatedContent>(
+      folder, browser()->GetProfile(), base::DoNothing());
+  ASSERT_TRUE(WaitForStoredHandle(content.get()));
   ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_url"),
                               content->url().spec()));
   ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_folder"),
                               folder.AsUTF8Unsafe()));
+  // Otherwise the workspace's data is deleted at startup.
+  PersistConversationWithWorkspace(std::move(content));
 }
 
 // After a restart, the restored page reopens its folder from the handle it
@@ -470,6 +543,126 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
                                        base::StrCat({kGetStoredHandleJs, R"JS(
           .then(handle => handle.queryPermission({mode: 'readwrite'}))
       )JS"})));
+
+  EXPECT_TRUE(
+      base::DeletePathRecursively(base::FilePath::FromUTF8Unsafe(folder)));
+}
+
+// Leaves data behind for workspaces nothing references, as is left by
+// conversations that can't be persisted, e.g. temporary ones, which were still
+// loaded at shutdown, and for one a persisted conversation references.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       PRE_StartupDeletesUnreferencedWorkspaceData) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  // Has its folder's handle in IndexedDB, and File System Access grants.
+  auto* folder_workspace = CreateContent(CreateWorkspaceFolder());
+  ASSERT_TRUE(WaitForStoredHandle(folder_workspace));
+  ASSERT_EQ(CONTENT_SETTING_ALLOW,
+            GetPersistedSetting(folder_workspace->page_url(),
+                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+
+  // Has no folder, so only what it writes to its origin private file system,
+  // and no site settings.
+  auto opfs_workspace = std::make_unique<WorkspaceAssociatedContent>(
+      std::nullopt, browser()->GetProfile(), base::DoNothing());
+  ASSERT_TRUE(
+      content::WaitForLoadStop(opfs_workspace->GetWebContentsForTesting()));
+  ASSERT_TRUE(content::ExecJs(opfs_workspace->GetWebContentsForTesting(),
+                              kWriteOpfsFileJs));
+
+  // Has only a grant, and no storage, as its page never loaded.
+  const GURL grant_only_page_url(base::StrCat(
+      {content::kChromeUIUntrustedScheme, url::kStandardSchemeSeparator,
+       base::Uuid::GenerateRandomV4().AsLowercaseString(),
+       kAIChatLeoWorkspaceUIHostSuffix, "/"}));
+  HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile())
+      ->SetContentSettingDefaultScope(
+          grant_only_page_url, grant_only_page_url,
+          ContentSettingsType::FILE_SYSTEM_WRITE_GUARD, CONTENT_SETTING_ALLOW);
+
+  // The folder must outlive this test for the handle to be read back.
+  base::FilePath folder;
+  ASSERT_TRUE(
+      base::CreateNewTempDirectory(FILE_PATH_LITERAL("workspace"), &folder));
+  auto referenced_workspace = std::make_unique<WorkspaceAssociatedContent>(
+      folder, browser()->GetProfile(), base::DoNothing());
+  ASSERT_TRUE(WaitForStoredHandle(referenced_workspace.get()));
+
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("folder_workspace_url"),
+                              folder_workspace->url().spec()));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("opfs_workspace_url"),
+                              opfs_workspace->url().spec()));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("grant_only_page_url"),
+                              grant_only_page_url.spec()));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("referenced_workspace_url"),
+                              referenced_workspace->url().spec()));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_folder"),
+                              folder.AsUTF8Unsafe()));
+  PersistConversationWithWorkspace(std::move(referenced_workspace));
+}
+
+// At startup, the data of the workspaces nothing references is deleted, as it
+// can't be relied on to be deleted while the profile shuts down, and that of
+// the referenced one is kept.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       StartupDeletesUnreferencedWorkspaceData) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  auto read_url = [&](std::string_view name) {
+    std::string url;
+    EXPECT_TRUE(base::ReadFileToString(GetRestoreStatePath(name), &url));
+    return GURL(url);
+  };
+  const GURL folder_workspace_url = read_url("folder_workspace_url");
+  const GURL opfs_workspace_url = read_url("opfs_workspace_url");
+  const GURL grant_only_page_url = read_url("grant_only_page_url");
+  const GURL referenced_workspace_url = read_url("referenced_workspace_url");
+  std::string folder;
+  ASSERT_TRUE(
+      base::ReadFileToString(GetRestoreStatePath("workspace_folder"), &folder));
+
+  // The deletion has been started (see SetUpOnMainThread()), but clearing
+  // storage is asynchronous.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    base::flat_set<GURL> stored = GetStoredWorkspaceUrls();
+    return !stored.contains(folder_workspace_url) &&
+           !stored.contains(opfs_workspace_url);
+  }));
+  EXPECT_TRUE(GetStoredWorkspaceUrls().contains(referenced_workspace_url));
+  EXPECT_EQ(CONTENT_SETTING_ASK,
+            GetPersistedSetting(grant_only_page_url,
+                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+
+  // Checked through the pages too, as what's found to have been stored is what
+  // decides what's deleted.
+  auto restore = [&](const GURL& url) {
+    auto content = WorkspaceAssociatedContent::CreateFromUrl(
+        url, /*content_uuid=*/std::nullopt, browser()->GetProfile(),
+        base::DoNothing());
+    EXPECT_TRUE(content);
+    EXPECT_TRUE(content::WaitForLoadStop(content->GetWebContentsForTesting()));
+    return content;
+  };
+  auto folder_workspace = restore(folder_workspace_url);
+  EXPECT_EQ(CONTENT_SETTING_ASK,
+            GetPersistedSetting(folder_workspace->page_url(),
+                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ASK,
+            GetPersistedSetting(folder_workspace->page_url(),
+                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  EXPECT_EQ(false, content::EvalJs(folder_workspace->GetWebContentsForTesting(),
+                                   kHasStoredHandleJs));
+
+  auto opfs_workspace = restore(opfs_workspace_url);
+  EXPECT_EQ(false, content::EvalJs(opfs_workspace->GetWebContentsForTesting(),
+                                   kHasOpfsFileJs));
+
+  auto referenced_workspace = restore(referenced_workspace_url);
+  EXPECT_EQ(CONTENT_SETTING_ALLOW,
+            GetPersistedSetting(referenced_workspace->page_url(),
+                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  EXPECT_EQ(true,
+            content::EvalJs(referenced_workspace->GetWebContentsForTesting(),
+                            kHasStoredHandleJs));
 
   EXPECT_TRUE(
       base::DeletePathRecursively(base::FilePath::FromUTF8Unsafe(folder)));

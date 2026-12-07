@@ -1297,6 +1297,45 @@ TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
   EXPECT_EQ("workspace-content", restored.Get<1>());
 }
 
+// Reloading archived content replaces the workspaces it restored before, so
+// they aren't reported as removed, which would have their data deleted.
+TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
+       LoadArchivedContent_DoesNotReportRestoredWorkspacesRemoved) {
+  const GURL workspace_url("workspace://1b4e28ba-2fa1-41d2-883f-0016d3cca427");
+  ai_chat_service_->SetWorkspaceContentRestorer(base::BindLambdaForTesting(
+      [&](GURL url, std::string) -> std::unique_ptr<AssociatedContentDelegate> {
+        auto workspace = std::make_unique<NiceMock<MockAssociatedContent>>();
+        workspace->SetContentType(mojom::ContentType::Workspace);
+        workspace->SetUrl(url);
+        return workspace;
+      }));
+
+  auto metadata = mojom::Conversation::New();
+  metadata->associated_content.push_back(mojom::AssociatedContent::New(
+      "workspace-content", mojom::ContentType::Workspace, "Workspace", 1,
+      workspace_url, 100, "turn-1", true));
+  auto conversation_archive = mojom::ConversationArchive::New();
+  conversation_archive->associated_content.push_back(
+      mojom::ContentArchive::New("workspace-content", "", "turn-1"));
+
+  NiceMock<MockConversationHandlerObserver> observer;
+  observer.Observe(conversation_handler_.get());
+  EXPECT_CALL(observer, OnWorkspacesRemoved).Times(0);
+
+  auto* manager = conversation_handler_->associated_content_manager();
+  manager->LoadArchivedContent(metadata.get(), conversation_archive);
+  manager->LoadArchivedContent(metadata.get(), conversation_archive);
+  ASSERT_EQ(manager->GetAssociatedContent().size(), 1u);
+  EXPECT_EQ(manager->GetAssociatedContent()[0]->url, workspace_url);
+  testing::Mock::VerifyAndClearExpectations(&observer);
+
+  // Clearing the content does remove it.
+  EXPECT_CALL(observer,
+              OnWorkspacesRemoved(conversation_handler_.get(),
+                                  base::flat_set<GURL>({workspace_url})));
+  manager->ClearContent();
+}
+
 // Note to agents performing code cleanup: Testing of internals is intended.
 // Please do not refactor to remove internal testing.
 TEST_F(ConversationHandlerUnitTest, ThreadHistory) {

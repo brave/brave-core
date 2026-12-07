@@ -428,6 +428,13 @@ void ConversationHandler::OnAssociatedContentUpdated() {
   }
 }
 
+void ConversationHandler::OnWorkspacesRemoved(
+    const base::flat_set<GURL>& workspace_urls) {
+  for (auto& observer : observers_) {
+    observer.OnWorkspacesRemoved(this, workspace_urls);
+  }
+}
+
 void ConversationHandler::OnContentToolsChanged(
     const std::string& content_uuid,
     std::vector<mojom::ToolInfoPtr> tools) {

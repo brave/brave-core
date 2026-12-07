@@ -637,6 +637,8 @@ void AIChatService::OnOsCryptAsyncReady(
     ai_chat_db_.PostTaskWithThisObject(
         base::BindOnce(&AIChatSyncBackend::SetDatabase, sync_backend_));
   }
+
+  MaybeDeleteUnreferencedStoredWorkspaces();
 }
 
 void AIChatService::OnDataDeletedForDisabledStorage(
@@ -912,10 +914,38 @@ base::flat_set<GURL> AIChatService::GetWorkspaceUrlsForConversation(
 void AIChatService::SetWorkspaceDataDeleter(
     std::unique_ptr<WorkspaceDataDeleter> deleter) {
   workspace_data_deleter_ = std::move(deleter);
+  MaybeDeleteUnreferencedStoredWorkspaces();
+}
+
+void AIChatService::MaybeDeleteUnreferencedStoredWorkspaces() {
+  if (unreferenced_stored_workspaces_deletion_requested_ ||
+      !workspace_data_deleter_) {
+    return;
+  }
+  if (profile_prefs_->GetBoolean(prefs::kBraveChatStorageEnabled)) {
+    // With the history feature off, the database is kept but never opened, so
+    // what its conversations reference isn't known.
+    if (!features::IsAIChatHistoryEnabled()) {
+      return;
+    }
+    // Waits for OnOsCryptAsyncReady(), as without the database only the
+    // in-memory conversations would be checked.
+    if (!ai_chat_db_) {
+      return;
+    }
+  }
+  unreferenced_stored_workspaces_deletion_requested_ = true;
+  workspace_data_deleter_->DeleteAllUnreferenced(base::BindOnce(
+      [](base::WeakPtr<AIChatService> service) {
+        if (service) {
+          service->unreferenced_stored_workspaces_deletion_started_.Signal();
+        }
+      },
+      weak_ptr_factory_.GetWeakPtr()));
 }
 
 void AIChatService::GetReferencedWorkspaceUrls(
-    base::OnceCallback<void(base::flat_set<GURL>)> callback) {
+    base::OnceCallback<void(std::optional<base::flat_set<GURL>>)> callback) {
   if (!ai_chat_db_) {
     std::move(callback).Run(GetInMemoryWorkspaceUrls());
     return;
@@ -927,14 +957,17 @@ void AIChatService::GetReferencedWorkspaceUrls(
   ai_chat_db_.AsyncCall(&AIChatDatabase::GetWorkspaceUrls)
       .Then(base::BindOnce(
           [](base::WeakPtr<AIChatService> service,
-             base::OnceCallback<void(base::flat_set<GURL>)> callback,
-             base::flat_set<GURL> urls) {
+             base::OnceCallback<void(std::optional<base::flat_set<GURL>>)>
+                 callback,
+             std::optional<base::flat_set<GURL>> urls) {
             if (!service) {
               return;
             }
-            base::flat_set<GURL> in_memory =
-                service->GetInMemoryWorkspaceUrls();
-            urls.insert(in_memory.begin(), in_memory.end());
+            if (urls) {
+              base::flat_set<GURL> in_memory =
+                  service->GetInMemoryWorkspaceUrls();
+              urls->insert(in_memory.begin(), in_memory.end());
+            }
             std::move(callback).Run(std::move(urls));
           },
           weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
@@ -1657,6 +1690,18 @@ void AIChatService::OnAssociatedContentUpdated(ConversationHandler* handler) {
     return;
   }
   QueueMaybeUnloadConversation(handler);
+}
+
+void AIChatService::OnWorkspacesRemoved(
+    ConversationHandler* handler,
+    const base::flat_set<GURL>& workspace_urls) {
+  // Posted, as removing the entries a workspace was attached to is persisted
+  // after the workspace is removed, and the database would otherwise still
+  // reference it.
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE,
+      base::BindOnce(&AIChatService::DeleteWorkspacesIfUnreferenced,
+                     weak_ptr_factory_.GetWeakPtr(), workspace_urls));
 }
 
 void AIChatService::GetConversations(GetConversationsCallback callback) {

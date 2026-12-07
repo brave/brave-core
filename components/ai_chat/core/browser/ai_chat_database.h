@@ -136,8 +136,9 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
       std::string_view conversation_entry_uuid);
 
   // Returns the distinct workspace://<uuid> URLs referenced by any
-  // conversation's associated content.
-  virtual base::flat_set<GURL> GetWorkspaceUrls();
+  // conversation's associated content, or std::nullopt if they can't all be
+  // read, e.g. the database can't be opened or a url can't be decrypted.
+  virtual std::optional<base::flat_set<GURL>> GetWorkspaceUrls();
 
   // Drops all data and tables in the database, and re-creates empty tables
   virtual bool DeleteAllData();

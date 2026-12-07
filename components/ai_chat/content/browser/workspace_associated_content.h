@@ -11,6 +11,7 @@
 #include <string>
 #include <string_view>
 
+#include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
 #include "base/functional/callback_helpers.h"
@@ -88,6 +89,14 @@ class WorkspaceAssociatedContent : public AssociatedContentDelegate,
       const GURL& workspace_url,
       content::BrowserContext* browser_context,
       base::OnceClosure callback = base::DoNothing());
+
+  // Runs |callback| with the URLs (workspace://<uuid>) of the workspaces with
+  // anything that DeleteWorkspaceData() deletes stored in |browser_context|:
+  // quota-managed storage (IndexedDB, origin private file system, service
+  // workers, etc.) or site settings.
+  static void GetStoredWorkspaceUrls(
+      content::BrowserContext* browser_context,
+      base::OnceCallback<void(base::flat_set<GURL>)> callback);
 
   // AssociatedContentDelegate:
   void GetContent(GetPageContentCallback callback) override;

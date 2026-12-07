@@ -51,7 +51,7 @@ namespace ai_chat {
 
 namespace {
 
-// Deletes a workspace's site data and settings from the profile.
+// Finds and deletes workspaces' site data and settings in the profile.
 class WorkspaceDataDeleterDelegate : public WorkspaceDataDeleter::Delegate {
  public:
   explicit WorkspaceDataDeleterDelegate(content::BrowserContext* context)
@@ -60,6 +60,12 @@ class WorkspaceDataDeleterDelegate : public WorkspaceDataDeleter::Delegate {
   // WorkspaceDataDeleter::Delegate:
   void DeleteWorkspaceData(const GURL& workspace_url) override {
     WorkspaceAssociatedContent::DeleteWorkspaceData(workspace_url, context_);
+  }
+
+  void GetStoredWorkspaceUrls(
+      base::OnceCallback<void(base::flat_set<GURL>)> callback) override {
+    WorkspaceAssociatedContent::GetStoredWorkspaceUrls(context_,
+                                                       std::move(callback));
   }
 
  private:
