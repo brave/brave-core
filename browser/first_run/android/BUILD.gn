@@ -46,6 +46,7 @@ android_resources("java_resources") {
     "java/res/drawable/onboarding_p3a_illustration.xml",
     "java/res/drawable/onboarding_rounded_corners.xml",
     "java/res/drawable/onboarding_top_rounded_corners.xml",
+    "java/res/drawable/toolbar_shortcut_illustration.xml",
     "java/res/drawable/top_toolbar_illustration.xml",
     "java/res/drawable/top_toolbar_without_bottom_bar_illustration.xml",
     "java/res/layout-land/appearance_customizer_address_bar.xml",
