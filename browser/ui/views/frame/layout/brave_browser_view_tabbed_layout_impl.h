@@ -82,8 +82,6 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // chromium_src/.../browser_view_tabbed_layout_impl.cc where the struct
   // definition is visible from the included upstream .cc.
   SeparatorInfo CalculateSeparatorInfo() const override;
-  int GetHorizontalTabStripLeadingMargin(
-      const BrowserLayoutParams& params) const override;
 
   // Test-only accessors that expose individual SeparatorInfo bools without
   // requiring the caller to see the upstream's private struct definition.

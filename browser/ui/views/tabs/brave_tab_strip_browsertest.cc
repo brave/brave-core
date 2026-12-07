@@ -8,6 +8,7 @@
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -176,6 +177,19 @@ IN_PROC_BROWSER_TEST_P(BraveTabStripSpacingBrowserTest, SpacingIsConsistent) {
   const gfx::Insets* margins = tab_strip->GetProperty(views::kMarginsKey);
   ASSERT_TRUE(margins);
   EXPECT_EQ(gap, margins->left() + first.x() + inset);
+
+#if BUILDFLAG(IS_WIN)
+  // |margins| is relative to the tab strip, so it can't see an offset applied
+  // to the tab strip region view itself. On Windows the caption buttons are
+  // trailing, so nothing is laid out before the region view and the first tab's
+  // visual edge must be `gap` from the browser view's leading edge. (The
+  // window's 1px border is non-client area on this edge, outside these bounds.)
+  auto* const browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  const Tab* first_tab = tab_strip->tab_at(0);
+  const gfx::Rect first_in_browser_view = views::View::ConvertRectToTarget(
+      first_tab->parent(), browser_view, first_tab->bounds());
+  EXPECT_EQ(gap, first_in_browser_view.x() + inset);
+#endif
 }
 
 INSTANTIATE_TEST_SUITE_P(,
