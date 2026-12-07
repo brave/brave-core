@@ -544,19 +544,10 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
         action: shieldsPanelActionHandler
       )
       weakShieldsPanelVC = shieldsPanelViewController
-      if UIDevice.current.userInterfaceIdiom == .pad {
-        shieldsPanelViewController.modalPresentationStyle = .popover
-      }
       shieldsPanelViewController.popoverPresentationController?.sourceView =
         topToolbar.shieldsButton
       shieldsPanelViewController.popoverPresentationController?.sourceRect =
         topToolbar.shieldsButton.bounds
-      shieldsPanelViewController.popoverPresentationController?.popoverLayoutMargins = .init(
-        equalInset: 4
-      )
-      shieldsPanelViewController.popoverPresentationController?.permittedArrowDirections = [
-        .up, .down,
-      ]
       self.present(shieldsPanelViewController, animated: true)
     } else {
       let popover = PopoverController(

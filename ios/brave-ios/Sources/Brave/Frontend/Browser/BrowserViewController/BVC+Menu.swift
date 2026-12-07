@@ -205,13 +205,8 @@ extension BrowserViewController {
         }
       }
     )
-    if UIDevice.current.userInterfaceIdiom == .pad {
-      browserMenu.modalPresentationStyle = .popover
-    }
     browserMenu.popoverPresentationController?.sourceView = sourceView
     browserMenu.popoverPresentationController?.sourceRect = sourceView.bounds
-    browserMenu.popoverPresentationController?.popoverLayoutMargins = .init(equalInset: 4)
-    browserMenu.popoverPresentationController?.permittedArrowDirections = [.up, .down]
     present(browserMenu, animated: true)
     return
   }
