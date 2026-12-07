@@ -496,11 +496,21 @@ class BraveContentBrowserClientNightModeTest
   // `(prefers-color-scheme: dark)`, since the renderer receives updated
   // WebPreferences asynchronously.
   [[nodiscard]] bool WaitForPageToPreferDark(bool expected) {
-    return base::test::RunUntil([&] {
-      return content::EvalJs(web_contents(),
-                             "window.matchMedia('(prefers-color-scheme: "
-                             "dark)').matches") == expected;
-    });
+    const std::string script = content::JsReplace(
+        R"(new Promise(resolve => {
+          const mql = window.matchMedia('(prefers-color-scheme: dark)');
+          if (mql.matches === $1) {
+            resolve(true);
+            return;
+          }
+          mql.addEventListener('change', () => {
+            if (mql.matches === $1) {
+              resolve(true);
+            }
+          });
+        }))",
+        expected);
+    return content::EvalJs(web_contents(), script) == true;
   }
 
   std::string GetBodyBackgroundColor() {
