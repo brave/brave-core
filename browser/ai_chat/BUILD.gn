@@ -446,6 +446,7 @@ source_set("platform_browser_tests") {
     "//brave/components/ai_chat/content/browser",
     "//brave/components/ai_chat/core/browser",
     "//brave/components/ai_chat/core/common/mojom",
+    "//brave/components/constants",
     "//content/public/browser",
     "//content/test:test_support",
     "//mojo/public/cpp/base",

@@ -109,6 +109,11 @@ overrides:
   'uuid': '14.0.0'
   'webpack-dev-middleware': '7.4.6'
 
+  # Removed overrides.
+  # pdf.js only uses this native canvas to render pages in Node.js; we only
+  # extract text, in the browser.
+  'pdfjs-dist>@napi-rs/canvas': '-'
+
 # Relax peer dependency version checks for listed packages.
 peerDependencyRules:
   allowedVersions:

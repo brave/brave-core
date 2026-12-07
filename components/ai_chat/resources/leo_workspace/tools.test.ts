@@ -3,8 +3,29 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { createFakeWorkspace, snapshotFakeWorkspace } from './test_file_system'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  createFakeWorkspace,
+  FakeFileContents,
+  snapshotFakeWorkspace,
+} from './test_file_system'
 import { registerTools, ToolOptions } from './tools'
+
+// PDF.js is only published as ES modules, which use `import.meta`, so the
+// CommonJS-based test runner can't load them. Node.js itself can, so the tests
+// use the real library through Node's own require() instead of the runner's.
+// Node runs PDF.js's worker code on the same thread too, as the page does.
+jest.mock('pdfjs-dist', () =>
+  process.getBuiltinModule('node:module').createRequire(__filename)(
+    'pdfjs-dist',
+  ),
+)
+jest.mock('pdfjs-dist/build/pdf.worker.mjs', () =>
+  process.getBuiltinModule('node:module').createRequire(__filename)(
+    'pdfjs-dist/build/pdf.worker.mjs',
+  ),
+)
 
 // The tool shape registered with document.modelContext. Mirrors the internal
 // ModelContextTool interface in tools.ts, which isn't exported.
@@ -32,7 +53,7 @@ function setModelContext(value: unknown) {
 
 /** Registers the tools against a fresh fake workspace and returns the root. */
 async function setUpWorkspace(
-  layout: Record<string, string> = {},
+  layout: Record<string, FakeFileContents> = {},
   options: ToolOptions = {},
 ) {
   const root = createFakeWorkspace(layout)
@@ -78,6 +99,7 @@ describe('registerTools', () => {
       'glob',
       'append_file',
       'delete_file',
+      'pdf_to_text',
     ])
   })
 
@@ -90,12 +112,14 @@ describe('registerTools', () => {
       'glob',
       'append_file',
       'delete_file',
+      'pdf_to_text',
       'html_to_pdf',
     ])
   })
 
   it('gives every tool a description and an object input schema', async () => {
     await setUpWorkspace({}, { printFileToPdf: jest.fn() })
+    expect(registered.size).toBe(8)
     for (const tool of registered.values()) {
       expect(tool.description).toBeTruthy()
       expect(tool.inputSchema?.type).toBe('object')
@@ -161,6 +185,7 @@ describe('registerTools', () => {
       'glob',
       'append_file',
       'delete_file',
+      'pdf_to_text',
     ])
   })
 
@@ -497,6 +522,99 @@ describe('html_to_pdf tool', () => {
       'Error: could not print a.html',
     )
     expect(snapshotFakeWorkspace(root)).toEqual({ 'a.html': '' })
+  })
+})
+
+describe('pdf_to_text tool', () => {
+  // Real PDFs, read by the real library.
+  const kPdf = new Uint8Array(
+    readFileSync(join(__dirname, '../../../../test/data/leo/dummy.pdf')),
+  )
+  const kEmptyPdf = new Uint8Array(
+    readFileSync(join(__dirname, '../../../../test/data/leo/empty_pdf.pdf')),
+  )
+  // dummy.pdf's two pages.
+  const kText =
+    '--- Page 1 ---\nThis is the way\n\n--- Page 2 ---\nI have spoken\n'
+
+  it('declares its arguments', async () => {
+    await setUpWorkspace()
+    const schema = registered.get('pdf_to_text')!.inputSchema!
+    expect(schema.required).toEqual(['path'])
+    expect(Object.keys(schema.properties)).toEqual(['path', 'output_path'])
+  })
+
+  it('saves the text of the PDF next to it by default', async () => {
+    const root = await setUpWorkspace({ 'docs/a.pdf': kPdf })
+    expect(await run('pdf_to_text', { path: 'docs/a.pdf' })).toBe(
+      `Created docs/a.txt (${kText.length} bytes) from docs/a.pdf`,
+    )
+    expect(snapshotFakeWorkspace(root)).toEqual({
+      'docs/a.pdf': kPdf,
+      'docs/a.txt': kText,
+    })
+  })
+
+  it('honours output_path', async () => {
+    const root = await setUpWorkspace({ 'A.PDF': kPdf, 'out/old.txt': 'old' })
+    expect(
+      await run('pdf_to_text', {
+        path: './A.PDF',
+        output_path: 'out/old.txt',
+      }),
+    ).toBe(`Overwrote out/old.txt (${kText.length} bytes) from A.PDF`)
+    expect(snapshotFakeWorkspace(root)['out/old.txt']).toBe(kText)
+  })
+
+  it('refuses files that are not PDFs by name', async () => {
+    const root = await setUpWorkspace({ 'a.txt': 'hi' })
+    expect(await run('pdf_to_text', { path: 'a.txt' })).toBe(
+      'Error: pdf_to_text converts .pdf files, not a.txt',
+    )
+    expect(snapshotFakeWorkspace(root)).toEqual({ 'a.txt': 'hi' })
+  })
+
+  it('refuses an output_path that is not a text file', async () => {
+    const root = await setUpWorkspace({ 'a.pdf': kPdf })
+    expect(
+      await run('pdf_to_text', { path: 'a.pdf', output_path: 'a.md' }),
+    ).toBe('Error: output_path must end in .txt: a.md')
+    expect(Object.keys(snapshotFakeWorkspace(root))).toEqual(['a.pdf'])
+  })
+
+  it('reports a file that does not exist', async () => {
+    const root = await setUpWorkspace()
+    expect(await run('pdf_to_text', { path: 'missing.pdf' })).toMatch(
+      /^Error: /,
+    )
+    expect(snapshotFakeWorkspace(root)).toEqual({})
+  })
+
+  it('refuses paths outside the workspace', async () => {
+    await setUpWorkspace({ 'a.pdf': kPdf })
+    expect(await run('pdf_to_text', { path: '../a.pdf' })).toMatch(
+      /^Error: path escapes the workspace root/,
+    )
+    expect(
+      await run('pdf_to_text', { path: 'a.pdf', output_path: '../a.txt' }),
+    ).toMatch(/^Error: path escapes the workspace root/)
+  })
+
+  it('reports a file that is not a PDF and writes nothing', async () => {
+    const root = await setUpWorkspace({ 'fake.pdf': 'not a pdf' })
+    expect(await run('pdf_to_text', { path: 'fake.pdf' })).toBe(
+      'Error: not a readable PDF: Invalid PDF structure.',
+    )
+    expect(snapshotFakeWorkspace(root)).toEqual({ 'fake.pdf': 'not a pdf' })
+  })
+
+  it('writes nothing for a PDF with no text', async () => {
+    const root = await setUpWorkspace({ 'empty.pdf': kEmptyPdf })
+    expect(await run('pdf_to_text', { path: 'empty.pdf' })).toBe(
+      'Error: empty.pdf has no text that could be extracted; scanned pages '
+        + 'are not supported',
+    )
+    expect(Object.keys(snapshotFakeWorkspace(root))).toEqual(['empty.pdf'])
   })
 })
 

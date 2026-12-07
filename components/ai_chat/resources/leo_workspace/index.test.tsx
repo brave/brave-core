@@ -135,6 +135,7 @@ describe('leo workspace entry point', () => {
       'glob',
       'append_file',
       'delete_file',
+      'pdf_to_text',
       'html_to_pdf',
     ])
     expect(getDirectory).not.toHaveBeenCalled()
