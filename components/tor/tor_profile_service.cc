@@ -5,6 +5,8 @@
 
 #include "brave/components/tor/tor_profile_service.h"
 
+#include <string>
+
 #include "base/time/time.h"
 #include "brave/components/tor/pref_names.h"
 #include "components/prefs/pref_registry_simple.h"
@@ -29,6 +31,8 @@ void TorProfileService::RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kTorDisabled, false);
   registry->RegisterDictionaryPref(prefs::kBridgesConfig);
   registry->RegisterTimePref(prefs::kBuiltinBridgesRequestTime, base::Time());
+  registry->RegisterStringPref(prefs::kCustomProxyAddress, std::string());
+  registry->RegisterIntegerPref(prefs::kCustomProxyPort, 0);
 }
 
 // static
