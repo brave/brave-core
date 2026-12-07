@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make GURL complete for Brave's requesting_origin field.
+    add_include:
+      header:
+        - url/gurl.h
+
   - description: |-
       Let a request name the origin it is made for.
 

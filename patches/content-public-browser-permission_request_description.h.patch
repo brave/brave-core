@@ -1,8 +1,16 @@
 diff --git a/content/public/browser/permission_request_description.h b/content/public/browser/permission_request_description.h
-index a8a6282ee33c0a2b67eb0fe88cb05736e344cc60..2285cefafcd90ddea2cee2da00bf3d4027e66546 100644
+index a8a6282ee33c0a2b67eb0fe88cb05736e344cc60..ec4a6561d09b8641d701041c96caf14a7eb0d4af 100644
 --- a/content/public/browser/permission_request_description.h
 +++ b/content/public/browser/permission_request_description.h
-@@ -49,6 +49,9 @@ struct CONTENT_EXPORT PermissionRequestDescription {
+@@ -12,6 +12,7 @@
+ #include "third_party/blink/public/mojom/permissions/permission.mojom.h"
+ #include "third_party/blink/public/mojom/permissions/permission_status.mojom.h"
+ #include "ui/gfx/geometry/rect.h"
++#include "url/gurl.h"
+ 
+ namespace content {
+ 
+@@ -49,6 +50,9 @@ struct CONTENT_EXPORT PermissionRequestDescription {
    // Indicates the request is initiated by a user gesture.
    bool user_gesture;
  
