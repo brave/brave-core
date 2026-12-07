@@ -1,0 +1,19 @@
+diff --git a/net/cookies/cookie_store.h b/net/cookies/cookie_store.h
+index 97ef5928c9ceee112f3f3ab3b47eeaaa95114268..e11cb3c37d2210c24977d4d65c8bc50ad36440de 100644
+--- a/net/cookies/cookie_store.h
++++ b/net/cookies/cookie_store.h
+@@ -159,6 +159,14 @@ class NET_EXPORT CookieStore {
+   // The interface used to observe changes to this CookieStore's contents.
+   virtual CookieChangeDispatcher& GetChangeDispatcher() = 0;
+ 
++  // Variant of GetChangeDispatcher() used by observers that honor
++  // Brave's ephemeral storage: returns the change dispatcher for the
++  // cookie jar that backs `options`, so a frame using the separate
++  // ephemeral jar observes only that jar. Defaults to the regular
++  // dispatcher.
++  virtual CookieChangeDispatcher& GetChangeDispatcherForOptions(
++      const CookieOptions& options);
++
+   // Resets the list of cookieable schemes to the supplied schemes. Does nothing
+   // (and returns false) if called after first use of the instance (i.e. after
+   // the instance initialization process). Otherwise, this returns true to
