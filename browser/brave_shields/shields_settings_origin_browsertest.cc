@@ -392,6 +392,24 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("c.com"), KeyOf(new_window));
 }
 
+// A blob: URL carries the origin of the page that created it, so the new
+// window's URL origin is b.com and is not opaque.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       BlobNewWindowFromSubFrameUsesOwnSite) {
+  NavigateTo(Page("a.com"));
+  auto* frame = AddFrameTo(web_contents(), Page("b.com"));
+  ASSERT_TRUE(frame);
+  const std::string url =
+      EvalJs(frame,
+             "URL.createObjectURL(new Blob(['<p>tab 2</p>'], "
+             "{type: 'text/html'}))")
+          .ExtractString();
+  auto* new_window = OpenNewWindow(frame, url);
+  ASSERT_EQ(GURL(url), new_window->GetLastCommittedURL());
+  ASSERT_TRUE(new_window->GetLastCommittedURL().SchemeIsBlob());
+  EXPECT_EQ(Site("b.com"), KeyOf(new_window));
+}
+
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowSwitchesToCommittedSite) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -415,6 +433,20 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_TRUE(new_window);
   ASSERT_EQ(new_window, web_contents());
   NavigateTo(GURL("about:blank?typed"));
+  EXPECT_EQ(GURL(), KeyOf(new_window));
+}
+
+// Typing the URL the new window is already on still starts a navigation that
+// no frame started.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       NewWindowUrlBarToSameAboutBlankUsesDefaults) {
+  auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
+  ASSERT_TRUE(new_window);
+  ASSERT_EQ(new_window, web_contents());
+  ASSERT_EQ(GURL("about:blank"), new_window->GetLastCommittedURL());
+  ASSERT_EQ(Site("a.com"), KeyOf(new_window));
+  NavigateTo(GURL("about:blank"));
+  ASSERT_EQ(GURL("about:blank"), new_window->GetLastCommittedURL());
   EXPECT_EQ(GURL(), KeyOf(new_window));
 }
 
