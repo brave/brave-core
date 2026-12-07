@@ -63,6 +63,26 @@ source_set("webui") {
   }
 }
 
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "brave_web_ui_controller_factory_unittest.mm" ]
+
+  deps = [
+    ":webui",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_recap/common",
+    "//ios/chrome/browser/shared/model/profile/test",
+    "//ios/chrome/test:test_support",
+    "//ios/web/public/test",
+    "//ios/web/public/test/fakes",
+    "//ios/web/public/webui",
+    "//testing/gtest",
+    "//url",
+  ]
+}
+
 source_set("data_sources") {
   sources = [
     "favicon_source.h",
