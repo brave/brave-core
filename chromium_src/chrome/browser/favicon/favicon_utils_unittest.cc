@@ -16,6 +16,7 @@ TEST(BraveFaviconUtilsTest, ShouldThemeifyFaviconForBraveInternalUrl) {
       content::NavigationEntry::Create();
   const GURL unthemeable_url_wallet("chrome://wallet");
   const GURL unthemeable_url_newtab("chrome://newtab");
+  const GURL unthemeable_url_welcome_page("chrome://welcome-new");
   const GURL themeable_url("chrome://brave-somethingelse");
 
 // Brave's override for some brave-internal urls should not be themeable.
@@ -24,6 +25,8 @@ TEST(BraveFaviconUtilsTest, ShouldThemeifyFaviconForBraveInternalUrl) {
   EXPECT_FALSE(ShouldThemifyFaviconForEntry(entry.get()));
 #endif
   entry->SetVirtualURL(unthemeable_url_newtab);
+  EXPECT_FALSE(ShouldThemifyFaviconForEntry(entry.get()));
+  entry->SetVirtualURL(unthemeable_url_welcome_page);
   EXPECT_FALSE(ShouldThemifyFaviconForEntry(entry.get()));
 
   // Brave's override should not interfere with other themeable urls.

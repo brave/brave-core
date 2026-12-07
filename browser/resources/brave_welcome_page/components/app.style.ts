@@ -3,9 +3,32 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font, radius, spacing } from '@brave/nala/tokens/css/variables'
-import { scoped } from '$web-common/scoped_css'
+import { color, easing, font, spacing } from '@brave/nala/tokens/css/variables'
+import { addStyles, scoped } from '$web-common/scoped_css'
 import { wideBreakpoint } from './breakpoints'
+
+import backgroundImage from '../assets/welcome_background.webp'
+import darkBackgroundImage from '../assets/welcome_background_dark.webp'
+
+// Both theme backgrounds are loaded and decoded up front, and kept referenced
+// so they stay cached, so that a theme change swaps the background immediately
+// instead of waiting for the other image to load.
+const preloadedBackgrounds = new Set<HTMLImageElement>()
+for (const src of [backgroundImage, darkBackgroundImage]) {
+  const image = new Image()
+  image.src = src
+  image.decode().catch(() => {})
+  preloadedBackgrounds.add(image)
+}
+
+// The average color of each background image, shown until the image paints.
+const backgroundColor = '#afa19e'
+const darkBackgroundColor = '#2e2421'
+
+const cardRadius = '40px'
+const cardMorphDuration = '400ms'
+const cardMorphEasing = 'cubic-bezier(0.32, 0.72, 0, 1)'
+const enterEasing = 'cubic-bezier(0.23, 1, 0.32, 1)'
 
 export const style = scoped.css`
   & {
@@ -15,12 +38,16 @@ export const style = scoped.css`
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    background-image: none;
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background: linear-gradient(45deg, #200000 0%, #800000 27.45%, #FF4710 61%);
+    background: ${backgroundColor} url(${backgroundImage}) center / cover
+      no-repeat;
     padding: ${spacing.xl};
+  }
+
+  @media (prefers-color-scheme: dark) {
+    & {
+      background-color: ${darkBackgroundColor};
+      background-image: url(${darkBackgroundImage});
+    }
   }
 
   .welcome-container {
@@ -31,11 +58,128 @@ export const style = scoped.css`
     width: 100%;
     height: calc(100dvh - 2 * ${spacing.xl});
     background-color: ${color.material.thick};
-    border-radius: ${radius.xxl};
+    border-radius: ${cardRadius};
     backdrop-filter: blur(35px);
     overflow: hidden;
+    view-transition-name: welcome-card;
+    view-transition-group: contain;
+    transition:
+      opacity 400ms ${enterEasing},
+      transform 400ms ${enterEasing};
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
+  &[data-step=welcome] {
+    .welcome-container {
+      max-width: 500px;
+      height: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .welcome-container {
+      transition: opacity 200ms ${easing.out};
+    }
   }
 `
+
+// Step changes are animated with a view transition (see `App`). The card
+// resizes between steps while the outgoing step slides out and the incoming
+// step slides in, clipped to the card. These rules target view transition
+// pseudo-elements, which live on the document root and can't be scoped.
+addStyles(
+  'welcome-page-view-transitions',
+  `
+  ::view-transition {
+    --welcome-step-direction: 1;
+  }
+
+  html:active-view-transition-type(backward)::view-transition {
+    --welcome-step-direction: -1;
+  }
+
+  html[dir=rtl]::view-transition {
+    --welcome-step-direction: -1;
+  }
+
+  html[dir=rtl]:active-view-transition-type(backward)::view-transition {
+    --welcome-step-direction: 1;
+  }
+
+  ::view-transition-group(welcome-card),
+  ::view-transition-group-children(welcome-card) {
+    border-radius: ${cardRadius};
+    animation-duration: ${cardMorphDuration};
+    animation-timing-function: ${cardMorphEasing};
+  }
+
+  /* The card surface is painted on its group instead of using its snapshots,
+     so that its rounded corners don't stretch as it resizes. The browser moves
+     the card's backdrop-filter onto the group, and the group's backdrop is the
+     root snapshot, so the root must stay captured for the blur to show. */
+  ::view-transition-group(welcome-card) {
+    background-color: ${color.material.thick};
+  }
+
+  ::view-transition-old(welcome-card),
+  ::view-transition-new(welcome-card) {
+    display: none;
+  }
+
+  ::view-transition-group-children(welcome-card) {
+    overflow: clip;
+  }
+
+  ::view-transition-old(.welcome-step) {
+    animation: welcome-step-exit 150ms ${easing.in} both;
+  }
+
+  ::view-transition-new(.welcome-step) {
+    animation: welcome-step-enter 300ms ${enterEasing} both;
+  }
+
+  @keyframes welcome-step-exit {
+    to {
+      opacity: 0;
+      transform: translateX(calc(-16px * var(--welcome-step-direction)));
+    }
+  }
+
+  @keyframes welcome-step-enter {
+    from {
+      opacity: 0;
+      transform: translateX(calc(24px * var(--welcome-step-direction)));
+    }
+  }
+
+  @keyframes welcome-step-fade-out {
+    to { opacity: 0; }
+  }
+
+  @keyframes welcome-step-fade-in {
+    from { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(welcome-card),
+    ::view-transition-group-children(welcome-card) {
+      animation: none;
+    }
+
+    ::view-transition-old(.welcome-step) {
+      animation: welcome-step-fade-out 150ms ${easing.out} both;
+    }
+
+    ::view-transition-new(.welcome-step) {
+      animation: welcome-step-fade-in 150ms ${easing.out} both;
+    }
+  }
+`,
+)
 
 style.passthrough.css`
   & {
@@ -83,6 +227,8 @@ style.passthrough.css`
     display: flex;
     flex-direction: column;
     height: 100%;
+    view-transition-name: match-element;
+    view-transition-class: welcome-step;
   }
 
   .step-content {
