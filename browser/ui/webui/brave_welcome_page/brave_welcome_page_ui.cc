@@ -59,8 +59,6 @@
 
 namespace {
 
-inline constexpr char kBraveWelcomePageHost[] = "welcome-new";
-
 inline constexpr char kJapanWelcomeURL[] =
     "https://brave.com/ja/desktop-ntp-tutorial";
 
