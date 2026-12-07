@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make the Brave What's New utilities available.
+    add_include:
+      header:
+        - brave/browser/ui/whats_new/whats_new_util.h
+
   - description: |-
       Start the Brave What's New flow instead of the upstream fetch.
 
