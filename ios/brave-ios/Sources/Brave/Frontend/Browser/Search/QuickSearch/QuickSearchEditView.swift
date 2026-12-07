@@ -33,7 +33,7 @@ struct QuickSearchEditView: View {
   var body: some View {
     List {
       ForEach(items) { item in
-        row(for: item)
+        QuickSearchEditRow(item: item, onUpdate: onUpdate)
           .deleteDisabled(!item.isCustomEngine)
       }
       .onMove(perform: move)
@@ -45,47 +45,7 @@ struct QuickSearchEditView: View {
     .navigationTitle(Strings.quickSearchEngines)
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      if let onClose {
-        ToolbarItem(placement: .topBarLeading) {
-          Button(Strings.close) {
-            onClose()
-          }
-          .buttonStyle(.borderedProminent)
-          .tint(Color(braveSystemName: .textInteractive))
-        }
-      }
-      ToolbarItemGroup(placement: .topBarTrailing) {
-        Button {
-          withAnimation {
-            editMode = editMode.isEditing ? .inactive : .active
-          }
-        } label: {
-          if editMode.isEditing {
-            Text(Strings.done)
-          } else {
-            Label(
-              Strings.editQuickSearchEnginesAccessibilityTitle,
-              braveSystemImage: "leo.tune"
-            )
-            .labelStyle(.iconOnly)
-          }
-        }
-        .accessibilityLabel(
-          editMode.isEditing ? Strings.done : Strings.editQuickSearchEnginesAccessibilityTitle
-        )
-
-        if !editMode.isEditing {
-          Button {
-            isPresentingCustomEngine = true
-          } label: {
-            Label(
-              Strings.CustomSearchEngine.addCustomSearchEngineAccessibilityTitle,
-              braveSystemImage: "leo.plus.add"
-            )
-            .labelStyle(.iconOnly)
-          }
-        }
-      }
+      toolbarContent
     }
     .environment(\.editMode, $editMode)
     .sheet(isPresented: $isPresentingCustomEngine) {
@@ -99,49 +59,48 @@ struct QuickSearchEditView: View {
     }
   }
 
-  @ViewBuilder
-  private func row(for item: QuickSearchItem) -> some View {
-    HStack(spacing: 12) {
-      icon(for: item)
-      VStack(alignment: .leading) {
-        Text(item.displayName)
-          .foregroundStyle(Color(braveSystemName: .textPrimary))
-          .lineLimit(1)
-          .minimumScaleFactor(0.5)
-        Text(item.displayTemplateHost)
-          .font(.footnote)
-          .foregroundStyle(Color(braveSystemName: .textSecondary))
-          .lineLimit(1)
+  @ToolbarContentBuilder
+  private var toolbarContent: some ToolbarContent {
+    if let onClose {
+      ToolbarItem(placement: .topBarLeading) {
+        Button(Strings.close) {
+          onClose()
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Color(braveSystemName: .textInteractive))
       }
-      Spacer()
-      Toggle(
-        item.displayName,
-        isOn: Binding(
-          get: { item.id.isQuickSearchEnabled },
-          set: {
-            item.id.setQuickSearchEnabled($0)
-            onUpdate?()
-          }
-        )
-      )
-      .labelsHidden()
-      .tint(Color(braveSystemName: .primitivePrimary40))
     }
-  }
+    ToolbarItemGroup(placement: .topBarTrailing) {
+      Button {
+        withAnimation {
+          editMode = editMode.isEditing ? .inactive : .active
+        }
+      } label: {
+        if editMode.isEditing {
+          Text(Strings.done)
+        } else {
+          Label(
+            Strings.editQuickSearchEnginesAccessibilityTitle,
+            braveSystemImage: "leo.tune"
+          )
+          .labelStyle(.iconOnly)
+        }
+      }
+      .accessibilityLabel(
+        editMode.isEditing ? Strings.done : Strings.editQuickSearchEnginesAccessibilityTitle
+      )
 
-  @ViewBuilder
-  private func icon(for item: QuickSearchItem) -> some View {
-    switch item.id {
-    case .braveVertical:
-      item.icon
-        .font(.title2)
-        .foregroundStyle(LinearGradient(braveSystemName: .hero))
-    default:
-      item.icon
-        .resizable()
-        .scaledToFit()
-        .frame(width: 26, height: 26)
-        .clipShape(.rect(cornerRadius: 4, style: .continuous))
+      if !editMode.isEditing {
+        Button {
+          isPresentingCustomEngine = true
+        } label: {
+          Label(
+            Strings.CustomSearchEngine.addCustomSearchEngineAccessibilityTitle,
+            braveSystemImage: "leo.plus.add"
+          )
+          .labelStyle(.iconOnly)
+        }
+      }
     }
   }
 
@@ -177,6 +136,59 @@ struct QuickSearchEditView: View {
       }
       reload()
       onUpdate?()
+    }
+  }
+}
+
+private struct QuickSearchEditRow: View {
+  let item: QuickSearchItem
+  var onUpdate: (() -> Void)?
+
+  @State private var isEnabled: Bool
+
+  init(item: QuickSearchItem, onUpdate: (() -> Void)?) {
+    self.item = item
+    self.onUpdate = onUpdate
+    self._isEnabled = State(initialValue: item.id.isQuickSearchEnabled)
+  }
+
+  var body: some View {
+    HStack(spacing: 12) {
+      icon
+      VStack(alignment: .leading) {
+        Text(item.displayName)
+          .foregroundStyle(Color(braveSystemName: .textPrimary))
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
+        Text(item.displayTemplateHost)
+          .font(.footnote)
+          .foregroundStyle(Color(braveSystemName: .textSecondary))
+          .lineLimit(1)
+      }
+      Spacer()
+      Toggle(item.displayName, isOn: $isEnabled)
+        .labelsHidden()
+        .tint(Color(braveSystemName: .primitivePrimary40))
+        .onChange(of: isEnabled) { _, newValue in
+          item.id.setQuickSearchEnabled(newValue)
+          onUpdate?()
+        }
+    }
+  }
+
+  @ViewBuilder
+  private var icon: some View {
+    switch item.id {
+    case .braveVertical:
+      item.icon
+        .font(.title2)
+        .foregroundStyle(LinearGradient(braveSystemName: .hero))
+    default:
+      item.icon
+        .resizable()
+        .scaledToFit()
+        .frame(width: 26, height: 26)
+        .clipShape(.rect(cornerRadius: 4, style: .continuous))
     }
   }
 }
