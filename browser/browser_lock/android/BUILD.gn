@@ -66,6 +66,7 @@ robolectric_library("junit") {
     "javatests/src/org/chromium/chrome/browser/incognito/reauth/BraveIncognitoReauthManagerTest.java",
     "javatests/src/org/chromium/chrome/browser/privacy/BraveBrowserLockManagerTest.java",
     "javatests/src/org/chromium/chrome/browser/privacy/settings/BraveBrowserLockSettingsFragmentTest.java",
+    "javatests/src/org/chromium/chrome/browser/screenshot_protection/BraveScreenshotProtectionControllerTest.java",
   ]
 
   deps = [
@@ -73,6 +74,8 @@ robolectric_library("junit") {
     ":java_resources",
     "//chrome/android:chrome_app_java_resources",
     "//chrome/android/junit:chrome_junit_tests_helper",
+    "//chrome/browser/android/screenshot_protection:java",
     "//chrome/browser/settings:java",
+    "//chrome/test/android:chrome_java_test_support_common",
   ]
 }
