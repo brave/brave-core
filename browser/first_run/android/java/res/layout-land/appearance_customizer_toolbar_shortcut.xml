@@ -32,12 +32,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/appearance_customizer_guideline" />
 
-    <FrameLayout
-        android:id="@+id/appearance_customizer_content"
+    <include
+        layout="@layout/appearance_customizer_toolbar_shortcut_content"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="8dp"
-        android:background="@drawable/onboarding_card_background"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/appearance_customizer_guideline"
