@@ -5,6 +5,7 @@
 
 #include "brave/browser/ephemeral_storage/brave_ephemeral_storage_service_delegate.h"
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -13,12 +14,12 @@
 #include "base/check.h"
 #include "base/check_deref.h"
 #include "base/containers/flat_set.h"
-#include "base/functional/bind.h"
 #include "base/functional/callback_forward.h"
 #include "base/functional/callback_helpers.h"
 #include "base/logging.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/values.h"
 #include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/browser/ephemeral_storage/browsing_history_cleaner.h"
 #include "brave/browser/ephemeral_storage/ephemeral_storage_tab_helper.h"
@@ -228,7 +229,6 @@ void BraveEphemeralStorageServiceDelegate::OnApplicationBecameInactive() {
           brave_shields::features::kBraveShredFeature)) {
     return;
   }
-
   // Collect ephemeral domains from currently open tabs that have the "Shred on
   // App Close" mode enabled.
   const auto ephemeral_domains = GetEphemeralDomainsToCleanOnAppClose();
@@ -334,6 +334,30 @@ BraveEphemeralStorageServiceDelegate::GetAutoShredMode(const GURL& url) {
   }
 
   return shields_settings_service_->GetAutoShredMode(url);
+}
+
+std::optional<base::ListValue>
+BraveEphemeralStorageServiceDelegate::GetCleanupOnStartupUrls() {
+  if (!base::FeatureList::IsEnabled(
+          net::features::kBraveForgetFirstPartyStorage) ||
+      !base::FeatureList::IsEnabled(
+          brave_shields::features::kBraveShredFeature)) {
+    return std::nullopt;
+  }
+
+  // Skip ephemeral domains which don't have opened tabs
+  const auto ephemeral_domains_to_skip = GetEphemeralDomainsToCleanOnAppClose();
+  base::ListValue result;
+  for (const auto& url : shields_settings_service_->GetUrlsWithAutoShredMode(
+           brave_shields::mojom::AutoShredMode::APP_EXIT)) {
+    const auto ephemeral_domain = net::URLToEphemeralStorageDomain(url);
+    if(std::ranges::contains(ephemeral_domains_to_skip, ephemeral_domain)) {
+      continue;
+    }
+    result.Append(base::Value(url.spec()));
+  }
+
+  return result;
 }
 
 std::vector<std::string>

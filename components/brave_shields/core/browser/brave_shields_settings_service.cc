@@ -328,6 +328,32 @@ mojom::AutoShredMode BraveShieldsSettingsService::GetAutoShredMode(
           url, GURL(), AutoShredSetting::kContentSettingsType));
 }
 
+std::vector<GURL> BraveShieldsSettingsService::GetUrlsWithAutoShredMode(
+    mojom::AutoShredMode mode) {
+  CHECK(base::FeatureList::IsEnabled(
+      brave_shields::features::kBraveShredFeature));
+
+  std::vector<GURL> urls;
+  for (const auto& setting : host_content_settings_map_->GetSettingsForOneType(
+           AutoShredSetting::kContentSettingsType)) {
+    // Skip the default/wildcard entry, which has no associated URL.
+    if (setting.primary_pattern.MatchesAllHosts()) {
+      continue;
+    }
+
+    if (AutoShredSetting::FromValue(setting.setting_value) != mode) {
+      continue;
+    }
+
+    if (const GURL url(setting.primary_pattern.ToRepresentativeUrl());
+        url.is_valid()) {
+      urls.push_back(url);
+    }
+  }
+
+  return urls;
+}
+
 bool BraveShieldsSettingsService::IsJsBlockingEnforced(const GURL& url) {
   const auto js_content_settings_overridden_data =
       GetJsContentSettingOverriddenData(url);
