@@ -42,10 +42,6 @@ public class BraveRewards: PreferencesObserver {
       profile: profile
     )
 
-    if Preferences.Rewards.adsEnabledTimestamp.value == nil, ads.isNotificationsEnabled {
-      Preferences.Rewards.adsEnabledTimestamp.value = Date()
-    }
-
     ads.notifyBraveNewsIsEnabledPreferenceDidChange(Preferences.BraveNews.isEnabled.value)
     Preferences.BraveNews.isEnabled.observe(from: self)
   }
@@ -116,12 +112,6 @@ public class BraveRewards: PreferencesObserver {
       ads.isNotificationsEnabled
     }
     set {
-      let wasEnabled = ads.isNotificationsEnabled
-      if !wasEnabled && newValue {
-        Preferences.Rewards.adsEnabledTimestamp.value = Date()
-      } else if wasEnabled && !newValue {
-        Preferences.Rewards.adsDisabledTimestamp.value = Date()
-      }
       if newValue == false && rewardsAPI == nil {
         // The rewards service isn't set up, no need to start it and create a wallet if we're just
         // disabling push ads
