@@ -739,7 +739,7 @@ def CheckPlasterFiles(input_api, output_api):
             )
             or (
                 local_path.startswith("rewrite/")
-                and local_path.endswith(".yaml")
+                and local_path.endswith((".yaml", ".star"))
             )
             or local_path == repositories_file
         ):

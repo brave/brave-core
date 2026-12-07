@@ -58,6 +58,16 @@ PATCHES_PATH = repository.brave.root / 'patches'
 # The plaster file extension.
 PLASTER_EXTENSION = '.yaml'
 
+# The extension of Starlark plasters, which the prototype in `tools/plaster`
+# applies.
+STARLARK_EXTENSION = '.star'
+
+# Every extension a plaster file under `rewrite/` may have.
+PLASTER_EXTENSIONS = (PLASTER_EXTENSION, STARLARK_EXTENSION)
+
+# Builds and runs the Starlark plaster prototype.
+RUN_PLASTER_PATH = Path(__file__).parent.parent / 'plaster' / 'run_plaster.py'
+
 # The file listing every repository brave-core patches.
 REPOSITORIES_FILE = PATCHES_PATH / '.repositories.cfg'
 
@@ -258,7 +268,8 @@ class Repositories:
 class PlasterTarget:
     """What a plaster file targets: a source in a repository, and its patch.
 
-    A plaster lives at `rewrite/<path>.yaml`, where `<path>` is its target
+    A plaster lives at `rewrite/<path>.yaml`, or `rewrite/<path>.star` for a
+    Starlark one, where `<path>` is its target
     source relative to chromium's `src/`. That path alone says which
     repository holds the source, since a repository plaster supports occupies
     its own prefix of the `rewrite/` tree (see `Repositories`).
@@ -349,6 +360,10 @@ def plaster_for_patch(patch_path: PurePath) -> Path | None:
     # Only the file name is flattened; the directories above it are the
     # repository's own path and are already separated.
     source = patch_path.name[: -len('.patch')].replace('-', '/')
+    # A Starlark plaster, where there is one, else the YAML one.
+    starlark = PLASTER_FILES_PATH / prefix / f'{source}{STARLARK_EXTENSION}'
+    if starlark.exists():
+        return starlark
     return PLASTER_FILES_PATH / prefix / f'{source}{PLASTER_EXTENSION}'
 
 
@@ -4665,9 +4680,10 @@ class PlasterFile:
 
         for root, _, files in os.walk(PLASTER_FILES_PATH):
             for file in files:
-                if file.endswith(PLASTER_EXTENSION):
+                if file.endswith(PLASTER_EXTENSIONS):
                     plaster_files.append(cls(Path(root) / file))
 
+        _reject_two_plasters_for_one_source(plaster_files)
         return plaster_files
 
     def needs_apply(self) -> bool:
@@ -4724,6 +4740,9 @@ class PlasterFile:
 
     def apply(self, dry_run=False):
         suffix = self.path.suffix.lower()
+        if suffix == STARLARK_EXTENSION:
+            apply_starlark([self.path], dry_run=dry_run)
+            return
 
         info = PatchinfoBuilder(self.path)
         if suffix == '.yaml':
@@ -4793,6 +4812,55 @@ class PlasterFile:
                 )
         else:
             info.save_patchinfo_if_changed()
+
+
+def _reject_two_plasters_for_one_source(plaster_files: list[PlasterFile]):
+    """Raises if two of `plaster_files` patch one source, as a `.yaml` and a
+    `.star` plaster for it would."""
+    seen: dict[Path, Path] = {}
+    for plaster_file in plaster_files:
+        source = plaster_file.path.with_suffix('')
+        if (other := seen.setdefault(source, plaster_file.path)) != (
+            plaster_file.path
+        ):
+            raise PlasterError(
+                f'Two plaster files patch one source: {other} and '
+                f'{plaster_file.path}'
+            )
+
+
+def apply_starlark(plaster_files: list[Path], *, dry_run: bool = False) -> None:
+    """Applies Starlark plasters with the prototype in `tools/plaster`, which
+    writes their sources, patches and `.patchinfo` files as `apply` does for
+    YAML ones.
+
+    With `dry_run`, nothing is written, and it fails if any of `plaster_files`
+    would change its source or patch.
+
+    Raises:
+        PlasterFileNeedsRegen: if `dry_run` finds a plaster to reapply.
+        PlasterApplyError: if a plaster fails to apply.
+    """
+    if not plaster_files:
+        return
+    command = [sys.executable, str(RUN_PLASTER_PATH), 'apply']
+    if dry_run:
+        command.append('--check')
+    command.extend(str(path) for path in plaster_files)
+    # The prototype reports what it applied and why it failed.
+    returncode = subprocess.run(
+        command, cwd=repository.brave.root, check=False
+    ).returncode
+    # It exits with 2 when a check finds plasters to reapply.
+    if returncode == 2:
+        raise PlasterFileNeedsRegen(
+            'Starlark plaster files need to be reapplied: '
+            + ', '.join(str(path) for path in plaster_files)
+        )
+    if returncode != 0:
+        raise PlasterApplyError(
+            [f'Starlark plasters failed to apply, exit code {returncode}']
+        )
 
 
 def _is_regex(pattern: str) -> bool:
@@ -6531,7 +6599,7 @@ def get_plaster_files(filepaths: list[str] | None = None) -> list[PlasterFile]:
             if plaster_file is not None:
                 expected_plaster_files.add(plaster_file)
         elif filepath.startswith('rewrite/') and filepath.endswith(
-            PLASTER_EXTENSION
+            PLASTER_EXTENSIONS
         ):
             expected_plaster_files.add(
                 Path(PLASTER_FILES_PATH.parent) / filepath
@@ -6557,7 +6625,11 @@ def get_plaster_files(filepaths: list[str] | None = None) -> list[PlasterFile]:
     # we will need a good answer of what to do once a plaster file is
     # deleted, but for now no check is being implemented to not break
     # git revert on presubmit checks.
-    return [PlasterFile(path) for path in candidate_paths if path.exists()]
+    plaster_files = [
+        PlasterFile(path) for path in candidate_paths if path.exists()
+    ]
+    _reject_two_plasters_for_one_source(plaster_files)
+    return plaster_files
 
 
 def _plasters_changed_in(rev: str) -> list[str]:
@@ -6577,7 +6649,7 @@ def _plasters_changed_in(rev: str) -> list[str]:
             '--',
             f'{PLASTER_FILES_PATH.name}/',
         ).splitlines()
-        if path.endswith(PLASTER_EXTENSION)
+        if path.endswith(PLASTER_EXTENSIONS)
     ]
 
 
@@ -6611,15 +6683,22 @@ def apply(args):
     patches: list[Path] = []
     with terminal.with_status('Applying plaster files'):
         plaster_files = get_plaster_files(filepaths)
+        # Starlark plasters are applied together, by the prototype, after the
+        # YAML ones.
+        starlark: list[Path] = []
         for plaster_file in plaster_files:
             if skip_up_to_date and not plaster_file.needs_apply():
                 logging.debug('Up-to-date, skipping: %s', plaster_file.path)
                 continue
             logging.info('Applying plaster file: %s', plaster_file.path)
-            plaster_file.apply()
+            if plaster_file.path.suffix == STARLARK_EXTENSION:
+                starlark.append(plaster_file.path)
+            else:
+                plaster_file.apply()
             patches.append(
                 PlasterTarget.resolve(plaster_file.path).patch.resolve()
             )
+        apply_starlark(starlark)
 
     commit_message = getattr(args, 'commit', None)
     amend = getattr(args, 'amend', False)
@@ -6652,9 +6731,14 @@ def _commit_patches(patches: list[Path], message: str | None) -> None:
 def check(args):
     """Checks whether plaster files need to be reapplied."""
     plaster_files = get_plaster_files(getattr(args, 'filepaths', None))
+    starlark: list[Path] = []
     for plaster_file in plaster_files:
         logging.debug('Checking plaster file: %s', plaster_file.path)
-        plaster_file.apply(dry_run=True)
+        if plaster_file.path.suffix == STARLARK_EXTENSION:
+            starlark.append(plaster_file.path)
+        else:
+            plaster_file.apply(dry_run=True)
+    apply_starlark(starlark, dry_run=True)
     return 0
 
 

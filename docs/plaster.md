@@ -228,6 +228,16 @@ our Brave machinery handles patch files.
 
 There is also `plaster check`, which is a dry-run mode of `plaster apply`.
 
+### Starlark plasters
+
+A plaster may instead be a Starlark file, `rewrite/<path>.star`, written in the
+vocabulary of the prototype in [`tools/plaster`](../tools/plaster/README.md). A
+source has one plaster, YAML or Starlark. `plaster.py apply` and
+`plaster.py check` find Starlark plasters as they find YAML ones, and have the
+prototype apply them, through `tools/plaster/run_plaster.py`, which builds it
+under `out/plaster` on first use. The prototype writes the source, the patch and
+the `.patchinfo` as `plaster.py` does for a YAML plaster.
+
 ### Best practices
 
 See

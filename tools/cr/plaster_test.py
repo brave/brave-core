@@ -14,6 +14,7 @@ import dataclasses
 import hashlib
 import io
 import json
+import subprocess
 import os
 import textwrap
 import time
@@ -13185,6 +13186,85 @@ class PlasterForPatchTest(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertIsNone(plaster.plaster_for_patch(PurePath(path)))
+
+
+class StarlarkPlasterTest(unittest.TestCase):
+    """Tests Starlark plasters, which the prototype in `tools/plaster`
+    applies. Its runs are faked: the prototype applies plasters to the
+    checkout it is in, not to a fake one."""
+
+    def setUp(self):
+        self.fake_chromium_src = FakeChromiumRepo()
+        self.fake_chromium_src.setup()
+        self.addCleanup(self.fake_chromium_src.cleanup)
+        _forget_loaded_repositories(self)
+        self.star = plaster.PLASTER_FILES_PATH / 'base' / 'foo.cc.star'
+        self.star.parent.mkdir(parents=True, exist_ok=True)
+        self.star.write_text('cxx.function("Foo")\n')
+
+    def _prototype(self, returncode: int = 0) -> mock.MagicMock:
+        """Fakes the prototype's runs, which exit with `returncode`."""
+        run = self.enterContext(
+            mock.patch.object(plaster.subprocess, 'run', autospec=True)
+        )
+        run.return_value = subprocess.CompletedProcess([], returncode)
+        return run
+
+    def test_find_all_finds_starlark_plasters(self):
+        """Plasters of either extension are found under `rewrite/`."""
+        found = {file.path for file in plaster.PlasterFile.find_all()}
+        self.assertEqual(found, {self.star})
+
+    def test_a_patch_maps_to_its_starlark_plaster(self):
+        """A patch whose plaster is a Starlark one maps to it."""
+        self.assertEqual(
+            plaster.plaster_for_patch(PurePath('patches/base-foo.cc.patch')),
+            self.star,
+        )
+
+    def test_two_plasters_for_one_source_are_refused(self):
+        """A source has one plaster, YAML or Starlark."""
+        self.star.with_suffix('.yaml').write_text('substitutions: []\n')
+        with self.assertRaisesRegex(plaster.PlasterError, 'Two plaster files'):
+            plaster.PlasterFile.find_all()
+
+    def test_apply_runs_the_prototype_on_the_plasters_named(self):
+        """The prototype applies the Starlark plasters, named, in one run."""
+        run = self._prototype()
+        plaster.apply(
+            argparse.Namespace(
+                rev=None,
+                all=False,
+                filepaths=['rewrite/base/foo.cc.star'],
+                commit=None,
+                amend=False,
+            )
+        )
+        command = run.call_args.args[0]
+        self.assertEqual(
+            command[1:],
+            [str(plaster.RUN_PLASTER_PATH), 'apply', str(self.star)],
+        )
+
+    def test_check_runs_the_prototype_as_a_check(self):
+        """A check asks the prototype to check, writing nothing."""
+        run = self._prototype()
+        plaster.check(
+            argparse.Namespace(filepaths=['rewrite/base/foo.cc.star'])
+        )
+        self.assertIn('--check', run.call_args.args[0])
+
+    def test_a_starlark_plaster_to_reapply_fails_a_check(self):
+        """The prototype exits with 2 when a check finds a plaster stale."""
+        self._prototype(returncode=2)
+        with self.assertRaises(plaster.PlasterFileNeedsRegen):
+            plaster.PlasterFile(self.star).apply(dry_run=True)
+
+    def test_a_starlark_plaster_that_fails_to_apply_raises(self):
+        """Any other failure of the prototype is an apply error."""
+        self._prototype(returncode=1)
+        with self.assertRaises(plaster.PlasterApplyError):
+            plaster.PlasterFile(self.star).apply()
 
 
 class SubrepositoryPlasterTest(unittest.TestCase):
