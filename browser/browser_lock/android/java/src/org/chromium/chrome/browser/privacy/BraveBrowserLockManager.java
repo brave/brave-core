@@ -108,10 +108,9 @@ public class BraveBrowserLockManager implements ApplicationStatus.ActivityStateL
 
     /**
      * Notified whenever the screenshot-protection mode changes, so a live per-activity consumer
-     * (e.g. {@link org.chromium.chrome.browser.incognito.BraveIncognitoTabbedSnapshotController},
-     * or upstream's own {@code ScreenshotProtectionController} for the enterprise/policy case) can
-     * recompute immediately instead of waiting for its own unrelated trigger (a tab-model switch or
-     * Hub show/hide for the tabbed case; nothing at all, post-construction, for Custom Tabs).
+     * (upstream's {@code ScreenshotProtectionController}) can recompute immediately instead of
+     * waiting for its own unrelated trigger (a tab-model switch or Hub show/hide for the tabbed
+     * case; nothing at all, post-construction, for Custom Tabs).
      */
     public interface ScreenshotModeObserver {
         void onScreenshotModeChanged();
@@ -135,13 +134,11 @@ public class BraveBrowserLockManager implements ApplicationStatus.ActivityStateL
 
     // Activities Brave itself added FLAG_SECURE to (via EVERYTHING mode). Tracked so clearing it
     // later only undoes what Brave set, never a flag an upstream per-activity incognito-aware
-    // controller (e.g. BraveIncognitoTabbedSnapshotController) is independently managing.
+    // controller (ScreenshotProtectionController) is independently managing.
     private final Set<Activity> mForcedSecureActivities = new HashSet<>();
 
-    // Multiple observers can share one activity — e.g. ChromeTabbedActivity's own incognito
-    // screenshot controller and its ScreenshotProtectionController both observe the same
-    // activity independently. Removed in onActivityDestroyed so this never leaks a reference to
-    // a destroyed activity's controllers.
+    // Multiple observers can share one activity. Removed in onActivityDestroyed so this never
+    // leaks a reference to a destroyed activity's controllers.
     private final Map<Activity, List<ScreenshotModeObserver>> mScreenshotModeObservers =
             new HashMap<>();
 
@@ -454,10 +451,9 @@ public class BraveBrowserLockManager implements ApplicationStatus.ActivityStateL
 
     /**
      * Returns whether Brave should force FLAG_SECURE on regardless of what tab/layout state
-     * upstream's own incognito-scoped screenshot protection (e.g. {@link
-     * org.chromium.chrome.browser.incognito.IncognitoSnapshotController}) would otherwise decide.
-     * Called from Brave subclasses of those upstream controllers so they can defer to this decision
-     * instead of unconditionally clearing the flag whenever no incognito tab is showing.
+     * upstream's own screenshot protection ({@code ScreenshotProtectionController}) would otherwise
+     * decide. Called from Brave's plaster of that controller so it defers to this decision instead
+     * of clearing the flag whenever no incognito tab is showing.
      *
      * <p>Deliberately independent of {@link #isBrowserLockEnabled()} — changing this setting
      * already requires authentication, so there is no reason to also require a lock to be enabled
@@ -474,10 +470,9 @@ public class BraveBrowserLockManager implements ApplicationStatus.ActivityStateL
      * Returns whether FLAG_SECURE should be set for a window given the current screenshot mode and
      * whether an incognito tab is currently showing in it.
      *
-     * <p>Used by Brave's subclasses of upstream's per-activity incognito screenshot controllers
-     * (e.g. {@link org.chromium.chrome.browser.incognito.BraveIncognitoTabbedSnapshotController})
-     * so the decision is driven directly by {@link #getScreenshotMode()} — instantly, via the pref
-     * — instead of upstream's own logic, which depends on {@link
+     * <p>Used by Brave's plaster of upstream's {@code ScreenshotProtectionController} so the
+     * decision is driven directly by {@link #getScreenshotMode()} — instantly, via the pref —
+     * instead of upstream's own logic, which depends on {@link
      * org.chromium.chrome.browser.flags.ChromeFeatureList#sIncognitoScreenshot}. That flag is only
      * read from a cache populated at native-init time, so it stays stale (reflecting whatever mode
      * was active at the last relaunch) until the user restarts the app — meaning PRIVATE_TABS_ONLY
