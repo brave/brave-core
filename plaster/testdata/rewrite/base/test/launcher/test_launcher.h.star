@@ -15,9 +15,9 @@
 cxx.type(
     "TestLauncher",
     # Make OnTestFinished virtual so Brave can override it
-    cxx.method("OnTestFinished", make_virtual = True),
+    cxx.method("OnTestFinished", add = cxx.VIRTUAL),
     # Make MaybeSaveSummaryAsJSON virtual so Brave can override it
-    cxx.method("MaybeSaveSummaryAsJSON", make_virtual = True),
+    cxx.method("MaybeSaveSummaryAsJSON", add = cxx.VIRTUAL),
     # Add the pure-virtual OnTestResult hook in a protected section
     #
     # The Brave subclass overrides OnTestResult. The upstream `OnTestFinished`

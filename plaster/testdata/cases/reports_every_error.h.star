@@ -2,8 +2,8 @@
 cxx.type(
     "Foo",
     # Exercises cxx.method("Missing").
-    cxx.method("Missing", make_virtual = True),
+    cxx.method("Missing", add = cxx.VIRTUAL),
     # Exercises cxx.method("AlsoMissing").
-    cxx.method("AlsoMissing", make_virtual = True),
+    cxx.method("AlsoMissing", add = cxx.VIRTUAL),
     friend = "class Baz",
 )

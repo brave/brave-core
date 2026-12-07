@@ -6,11 +6,12 @@
 //! The keyword arguments many scopes share, read into actions and qualifiers.
 
 use anyhow::{anyhow, bail, Result};
+use either::Either;
 use starlark::eval::Evaluator;
 use starlark::values::dict::DictRef;
 use starlark::values::list_or_tuple::UnpackListOrTuple;
 use starlark::values::UnpackValue;
-use starlark::values::{Value, ValueLike};
+use starlark::values::{StarlarkValue, Value, ValueLike, ValueTyped};
 
 use crate::decl::{Action, Code, Expect, GnValue, Qualifier, Shared, Statement};
 
@@ -267,5 +268,18 @@ pub(super) fn expect_count(what: &str, expect: Option<Value>) -> Result<Expect> 
             Some(n) if n > 0 => Ok(Expect::Exactly(n as u32)),
             _ => bail!("{what}: `expect` is a positive count or \"1+\", got `{value}`"),
         },
+    }
+}
+
+/// One constant of type `V`, or a list of them, as a keyword that takes
+/// several, such as `add`, is given.
+pub(super) type OneOrMany<'v, V> = Either<ValueTyped<'v, V>, UnpackListOrTuple<ValueTyped<'v, V>>>;
+
+/// The constants `value` names, none if it is not given.
+pub(super) fn listed<'v, V: StarlarkValue<'v>>(value: Option<OneOrMany<'v, V>>) -> Vec<&'v V> {
+    match value {
+        None => Vec::new(),
+        Some(Either::Left(one)) => vec![one.as_ref()],
+        Some(Either::Right(many)) => many.items.into_iter().map(|v| v.as_ref()).collect(),
     }
 }

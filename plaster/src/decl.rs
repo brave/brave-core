@@ -760,6 +760,53 @@ impl Visibility {
     }
 }
 
+/// A Java modifier, other than an access, in the order Java style writes
+/// them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Allocative)]
+pub enum JavaModifier {
+    /// `abstract`.
+    Abstract,
+    /// `static`.
+    Static,
+    /// `final`.
+    Final,
+    /// `transient`.
+    Transient,
+    /// `volatile`.
+    Volatile,
+    /// `synchronized`.
+    Synchronized,
+    /// `native`.
+    Native,
+    /// `strictfp`.
+    Strictfp,
+    /// `default`.
+    Default,
+    /// `sealed`.
+    Sealed,
+    /// `non-sealed`.
+    NonSealed,
+}
+
+impl JavaModifier {
+    /// The modifier as Java writes it.
+    pub fn keyword(self) -> &'static str {
+        match self {
+            JavaModifier::Abstract => "abstract",
+            JavaModifier::Static => "static",
+            JavaModifier::Final => "final",
+            JavaModifier::Transient => "transient",
+            JavaModifier::Volatile => "volatile",
+            JavaModifier::Synchronized => "synchronized",
+            JavaModifier::Native => "native",
+            JavaModifier::Strictfp => "strictfp",
+            JavaModifier::Default => "default",
+            JavaModifier::Sealed => "sealed",
+            JavaModifier::NonSealed => "non-sealed",
+        }
+    }
+}
+
 /// A guard code is surrounded with.
 #[derive(Clone, Debug, PartialEq, Allocative)]
 pub enum Guard {
@@ -1003,9 +1050,9 @@ pub enum Action {
     /// or `package` for none.
     SetVisibility(Visibility),
     /// Adds modifiers, e.g. `abstract`, where Java orders them.
-    AddModifiers(Vec<String>),
+    AddModifiers(Vec<JavaModifier>),
     /// Drops modifiers, e.g. `final`.
-    DropModifiers(Vec<String>),
+    DropModifiers(Vec<JavaModifier>),
     /// Sets the class a Java class extends.
     SetExtends(String),
     /// Adds interfaces a Java class implements.

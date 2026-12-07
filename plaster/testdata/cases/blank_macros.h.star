@@ -3,5 +3,5 @@ cxx.type("Widget", friend = "class BraveWidget")
 cxx.type(
     "Delegate",
     # Exercises cxx.method("Run").
-    cxx.method("Run", make_virtual = True),
+    cxx.method("Run", add = cxx.VIRTUAL),
 )

@@ -6,7 +6,7 @@ java.type(
     java.field(
         "mTiles",
         visibility = java.PROTECTED,
-        drop_modifiers = "final",
+        drop = java.FINAL,
         insert_after = "private @Nullable List<Tile> mBraveTiles;",
     ),
     # Exercises java.field("sName").

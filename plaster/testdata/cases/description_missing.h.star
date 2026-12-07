@@ -1,7 +1,7 @@
 # A scope holding others needs no description.
 cxx.type(
     "Foo",
-    cxx.method("Run", make_virtual = True),
+    cxx.method("Run", add = cxx.VIRTUAL),
 )
 
 # A blank line detaches a comment from the call below it.

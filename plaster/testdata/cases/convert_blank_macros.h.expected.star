@@ -1,5 +1,5 @@
 cxx.type(
     "Delegate",
     # Scopes are always matched with macros blanked.
-    cxx.method("Run", make_virtual = True),
+    cxx.method("Run", add = cxx.VIRTUAL),
 )

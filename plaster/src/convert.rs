@@ -1295,7 +1295,7 @@ fn render(file: &File) -> Result<String> {
                         n => format!(", expect = {n}"),
                     };
                     out.push_str(&format!(
-                        "    cxx.method({}, make_virtual = True{expect}),\n",
+                        "    cxx.method({}, add = cxx.VIRTUAL{expect}),\n",
                         quote(method)
                     ));
                 }
@@ -1339,7 +1339,7 @@ fn render(file: &File) -> Result<String> {
                     out.push_str(&format!("    friend = {},\n", one_or_list(&ty.friends)));
                 }
                 if ty.drop_final {
-                    out.push_str("    drop_final = True,\n");
+                    out.push_str("    drop = cxx.FINAL,\n");
                 }
                 out.push_str(")\n");
             }

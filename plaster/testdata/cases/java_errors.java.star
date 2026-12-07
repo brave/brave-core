@@ -2,7 +2,7 @@
 java.type(
     "Foo",
     # Exercises java.field("mValue").
-    java.field("mValue", drop_modifiers = "final"),
+    java.field("mValue", drop = java.FINAL),
     # Exercises java.method("update").
     java.method("update", prepend = "Brave.update();"),
     # Exercises java.method("run").

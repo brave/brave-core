@@ -11,4 +11,4 @@
 # abstract turns any future, unpatched call site into a build failure
 # instead of a silent fallback to upstream's own (weaker) screenshot
 # decision.
-java.type("IncognitoCustomTabSnapshotController", add_modifiers = "abstract")
+java.type("IncognitoCustomTabSnapshotController", add = java.ABSTRACT)

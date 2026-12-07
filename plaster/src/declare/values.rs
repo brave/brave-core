@@ -15,7 +15,7 @@ use starlark::any::ProvidesStaticType;
 use starlark::starlark_simple_value;
 use starlark::values::{starlark_value, NoSerialize, StarlarkValue};
 
-use crate::decl::{Pattern, Visibility};
+use crate::decl::{JavaModifier, Pattern, Visibility};
 
 /// Declares `$value`, the Starlark type of the constants a plaster names
 /// `$enum`'s values by, each as `$namespace.$name`: so a scope taking one
@@ -41,6 +41,37 @@ macro_rules! constant_type {
         }
     };
 }
+
+/// A C++ modifier a scope can add or drop.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
+pub(super) enum CxxModifier {
+    /// `virtual`, on a method or destructor.
+    Virtual,
+    /// `final`, on a class head.
+    Final,
+    /// `const`, on a method or data member.
+    Const,
+}
+
+constant_type!(CxxModifierValue(CxxModifier), "cxx.Modifier", "cxx", {
+    Virtual => "VIRTUAL",
+    Final => "FINAL",
+    Const => "CONST",
+});
+
+constant_type!(JavaModifierValue(JavaModifier), "java.Modifier", "java", {
+    Abstract => "ABSTRACT",
+    Static => "STATIC",
+    Final => "FINAL",
+    Transient => "TRANSIENT",
+    Volatile => "VOLATILE",
+    Synchronized => "SYNCHRONIZED",
+    Native => "NATIVE",
+    Strictfp => "STRICTFP",
+    Default => "DEFAULT",
+    Sealed => "SEALED",
+    NonSealed => "NON_SEALED",
+});
 
 /// A C++ class's access level, as `cxx.section` names its sections.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]

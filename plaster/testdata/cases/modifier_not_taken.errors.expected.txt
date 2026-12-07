@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  * modifier_not_taken.h.star:2, in <module>
+      cxx.type("Foo", drop = cxx.CONST)
+error: cxx.type: `drop` takes cxx.FINAL, not cxx.CONST
+ --> modifier_not_taken.h.star:2:1
+  |
+2 | cxx.type("Foo", drop = cxx.CONST)
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+

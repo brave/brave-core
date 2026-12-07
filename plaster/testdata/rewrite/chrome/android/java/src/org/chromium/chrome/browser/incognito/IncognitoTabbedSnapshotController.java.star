@@ -21,4 +21,4 @@ java.construction("IncognitoTabbedSnapshotController", replace = "BraveIncognito
 # today's one call site. Making the class abstract turns any future,
 # unpatched call site into a build failure instead of a silent fallback
 # to upstream's own (weaker) screenshot decision.
-java.type("IncognitoTabbedSnapshotController", add_modifiers = "abstract")
+java.type("IncognitoTabbedSnapshotController", add = java.ABSTRACT)

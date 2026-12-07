@@ -21,11 +21,14 @@ use super::keywords::{
     around, codes, qualify, strings, with_actions, with_argument_position, with_nth,
     with_signature, SharedKeywords,
 };
+use super::keywords::{listed, OneOrMany};
 use super::scopes::{
     call_scope, case_scope, condition_scope, construction_scope, initialiser_scope,
     statement_scope, switch_scope,
 };
-use super::values::{Access, AccessValue, FeatureDefault, FeatureDefaultValue};
+use super::values::{
+    Access, AccessValue, CxxModifier, CxxModifierValue, FeatureDefault, FeatureDefaultValue,
+};
 use super::{declare, Node};
 use either::Either;
 use starlark::values::ValueTyped;
@@ -38,6 +41,29 @@ pub(super) struct TypeEdits<'a, 'v> {
     friend_test: Option<Value<'v>>,
     drop_final: bool,
     change_base: Option<DictRef<'v>>,
+}
+
+/// Whether a type's `drop` drops `final`, the only modifier it takes.
+fn drop_final<'v>(what: &str, drop: Option<OneOrMany<'v, CxxModifierValue>>) -> Result<bool> {
+    Ok(!cxx_modifiers(what, "drop", drop, &[CxxModifier::Final])?.is_empty())
+}
+
+/// The C++ modifiers `value` names, for `what`'s keyword `field`, each one
+/// of those `allowed`.
+fn cxx_modifiers<'v>(
+    what: &str,
+    field: &str,
+    value: Option<OneOrMany<'v, CxxModifierValue>>,
+    allowed: &[CxxModifier],
+) -> Result<Vec<CxxModifier>> {
+    let given: Vec<CxxModifier> = listed(value).into_iter().map(|v| v.0).collect();
+    if let Some(&other) = given.iter().find(|m| !allowed.contains(m)) {
+        let allowed: Vec<String> =
+            allowed.iter().map(|&m| CxxModifierValue(m).to_string()).collect();
+        let other = CxxModifierValue(other);
+        bail!("{what}: `{field}` takes {}, not {other}", allowed.join(" or "));
+    }
+    Ok(given)
 }
 
 pub(super) fn declare_type<'v>(
@@ -103,6 +129,9 @@ pub(super) fn declare_type<'v>(
 
 #[starlark_module]
 pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
+    const VIRTUAL: CxxModifierValue = CxxModifierValue(CxxModifier::Virtual);
+    const FINAL: CxxModifierValue = CxxModifierValue(CxxModifier::Final);
+    const CONST: CxxModifierValue = CxxModifierValue(CxxModifier::Const);
     const PUBLIC: AccessValue = AccessValue(Access::Public);
     const PROTECTED: AccessValue = AccessValue(Access::Protected);
     const PRIVATE: AccessValue = AccessValue(Access::Private);
@@ -959,7 +988,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `set_value`: its default member initialiser.
     /// - `insert_before`: members inserted on lines before it.
     /// - `insert_after`: members inserted on lines after it.
-    /// - `drop_const`: drops `const` from it.
+    /// - `drop`: `cxx.CONST` drops `const` from it.
     /// - `remove`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
@@ -970,7 +999,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// cxx.type(
     ///     "TranslateBubbleView",
     ///     # Brave's subclass sets the model itself.
-    ///     cxx.field("model_", drop_const = True),
+    ///     cxx.field("model_", drop = cxx.CONST),
     ///     # Brave starts with the bubble collapsed.
     ///     cxx.field("is_expanded_", set_value = "false"),
     /// )
@@ -989,7 +1018,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] set_value: Option<&str>,
         #[starlark(require = named)] insert_before: Option<&str>,
         #[starlark(require = named)] insert_after: Option<&str>,
-        #[starlark(require = named, default = false)] drop_const: bool,
+        #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
@@ -999,7 +1028,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             actions.push(Action::SetValue(value.to_owned()));
         }
         actions.extend(around(insert_before, insert_after));
-        if drop_const {
+        if !cxx_modifiers("cxx.field", "drop", drop, &[CxxModifier::Const])?.is_empty() {
             actions.push(Action::DropConst);
         }
         let node = declare(eval, Kind::Cxx(CxxKind::Field), name, actions, &children.items)?;
@@ -1021,7 +1050,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   befriending it.
     /// - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
     ///   as `FRIEND_TEST_ALL_PREFIXES`.
-    /// - `drop_final`: drops `final`, so it can be subclassed.
+    /// - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
     /// - `change_base`: a dict mapping base classes to their replacements.
     /// - `remove`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
@@ -1034,7 +1063,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// cxx.type(
     ///     "TestLauncher",
     ///     # The subclass overrides it.
-    ///     cxx.method("OnTestFinished", make_virtual = True),
+    ///     cxx.method("OnTestFinished", add = cxx.VIRTUAL),
     ///     rename = "TestLauncher_ChromiumImpl",
     ///     friend = "class BraveTestLauncher",
     /// )
@@ -1055,7 +1084,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] friend: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] drop_final: bool,
+        #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] friend_test: Option<Value<'v>>,
         #[starlark(require = named)] change_base: Option<DictRef<'v>>,
         #[starlark(require = named, default = false)] remove: bool,
@@ -1067,7 +1096,13 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             Kind::Cxx(CxxKind::Type),
             name,
             children,
-            TypeEdits { rename, friend, friend_test, drop_final, change_base },
+            TypeEdits {
+                rename,
+                friend,
+                friend_test,
+                drop_final: drop_final("cxx.type", drop)?,
+                change_base,
+            },
         )?;
         let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.type")?;
         with_actions(eval, node, shared)
@@ -1087,7 +1122,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   befriending it.
     /// - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
     ///   as `FRIEND_TEST_ALL_PREFIXES`.
-    /// - `drop_final`: drops `final`, so it can be subclassed.
+    /// - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
     /// - `change_base`: a dict mapping base classes to their replacements.
     /// - `remove`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
@@ -1097,7 +1132,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///
     /// ```python
     /// # Brave's subclass extends the parameters.
-    /// cxx.struct("CreateParams", drop_final = True)
+    /// cxx.struct("CreateParams", drop = cxx.FINAL)
     /// ```
     ///
     /// ```cpp upstream
@@ -1110,7 +1145,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] friend: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] drop_final: bool,
+        #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] friend_test: Option<Value<'v>>,
         #[starlark(require = named)] change_base: Option<DictRef<'v>>,
         #[starlark(require = named, default = false)] remove: bool,
@@ -1122,7 +1157,13 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             Kind::Cxx(CxxKind::Struct),
             name,
             children,
-            TypeEdits { rename, friend, friend_test, drop_final, change_base },
+            TypeEdits {
+                rename,
+                friend,
+                friend_test,
+                drop_final: drop_final("cxx.struct", drop)?,
+                change_base,
+            },
         )?;
         let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.struct")?;
         with_actions(eval, node, shared)
@@ -1142,7 +1183,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///   befriending it.
     /// - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
     ///   as `FRIEND_TEST_ALL_PREFIXES`.
-    /// - `drop_final`: drops `final`, so it can be subclassed.
+    /// - `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
     /// - `change_base`: a dict mapping base classes to their replacements.
     /// - `remove`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
@@ -1167,7 +1208,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named)] friend: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] drop_final: bool,
+        #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] friend_test: Option<Value<'v>>,
         #[starlark(require = named)] change_base: Option<DictRef<'v>>,
         #[starlark(require = named, default = false)] remove: bool,
@@ -1179,7 +1220,13 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             Kind::Cxx(CxxKind::Union),
             name,
             children,
-            TypeEdits { rename, friend, friend_test, drop_final, change_base },
+            TypeEdits {
+                rename,
+                friend,
+                friend_test,
+                drop_final: drop_final("cxx.union", drop)?,
+                change_base,
+            },
         )?;
         let shared = SharedKeywords { remove, wrap, ..Default::default() }.actions("cxx.union")?;
         with_actions(eval, node, shared)
@@ -1531,9 +1578,9 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `name`: the method's name; a destructor's is `"~Foo"`.
     /// - `signature`: its parameters' types, names and defaults aside, to pick
     ///   an overload.
-    /// - `make_virtual`: makes it virtual.
-    /// - `expect`: how many overloads `make_virtual` changes.
-    /// - `drop_const`: drops its `const`.
+    /// - `add`: `cxx.VIRTUAL` makes it virtual.
+    /// - `expect`: how many overloads `add = cxx.VIRTUAL` changes.
+    /// - `drop`: `cxx.CONST` drops its `const`.
     /// - `remove`: removes its lines.
     /// - `rename`: renames it, and every code token of its name in the file,
     ///   members' uses included.
@@ -1547,9 +1594,9 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// cxx.type(
     ///     "TabStripModel",
     ///     # BraveTabStripModel overrides it.
-    ///     cxx.method("SelectNextTab", make_virtual = True),
+    ///     cxx.method("SelectNextTab", add = cxx.VIRTUAL),
     ///     # Brave's override takes the flags.
-    ///     cxx.method("Navigate", signature = "const GURL&, int", make_virtual = True),
+    ///     cxx.method("Navigate", signature = "const GURL&, int", add = cxx.VIRTUAL),
     /// )
     /// ```
     ///
@@ -1563,8 +1610,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn method<'v>(
         #[starlark(require = pos)] name: &str,
-        #[starlark(require = named, default = false)] make_virtual: bool,
-        #[starlark(require = named, default = false)] drop_const: bool,
+        #[starlark(require = named)] add: Option<OneOrMany<'v, CxxModifierValue>>,
+        #[starlark(require = named)] drop: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named)] expect: Option<i32>,
         #[starlark(require = named)] signature: Option<&str>,
         #[starlark(require = named, default = false)] remove: bool,
@@ -1573,11 +1620,15 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named, default = false)] disable: bool,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let make_virtual =
+            !cxx_modifiers("cxx.method", "add", add, &[CxxModifier::Virtual])?.is_empty();
+        let drop_const =
+            !cxx_modifiers("cxx.method", "drop", drop, &[CxxModifier::Const])?.is_empty();
         let expect = match expect {
             None => Expect::Exactly(1),
             Some(n) if n > 0 && make_virtual => Expect::Exactly(n as u32),
             Some(n) if n > 0 => {
-                bail!("cxx.method: `expect` counts the overloads `make_virtual` changes")
+                bail!("cxx.method: `expect` counts the overloads `add = cxx.VIRTUAL` changes")
             }
             Some(_) => bail!("cxx.method: `expect` is the number of overloads, at least 1"),
         };
@@ -1639,7 +1690,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// Matches the destructor declared in the enclosing `cxx.type`. Out of
     /// line, it is `cxx.function("Foo::~Foo")`.
     ///
-    /// - `make_virtual`: makes it virtual, for a subclass.
+    /// - `add`: `cxx.VIRTUAL` makes it virtual, for a subclass.
     /// - `remove`: removes its lines.
     /// - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
     ///   with.
@@ -1650,7 +1701,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// cxx.type(
     ///     "DraggingTabsSession",
     ///     # Brave's subclass is deleted through the base.
-    ///     cxx.destructor(make_virtual = True),
+    ///     cxx.destructor(add = cxx.VIRTUAL),
     /// )
     /// ```
     ///
@@ -1663,11 +1714,13 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// ```
     fn destructor<'v>(
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
-        #[starlark(require = named, default = false)] make_virtual: bool,
+        #[starlark(require = named)] add: Option<OneOrMany<'v, CxxModifierValue>>,
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] wrap: Option<Value<'v>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let make_virtual =
+            !cxx_modifiers("cxx.destructor", "add", add, &[CxxModifier::Virtual])?.is_empty();
         let actions = if make_virtual {
             vec![Action::MakeVirtual { expect: Expect::Exactly(1) }]
         } else {

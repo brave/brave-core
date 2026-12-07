@@ -52,6 +52,7 @@ Constants:
 
 - `cxx.Access`: `cxx.PRIVATE`, `cxx.PROTECTED`, `cxx.PUBLIC`
 - `cxx.FeatureDefault`: `cxx.DISABLED_BY_DEFAULT`, `cxx.ENABLED_BY_DEFAULT`
+- `cxx.Modifier`: `cxx.CONST`, `cxx.FINAL`, `cxx.VIRTUAL`
 
 ### gn
 
@@ -83,6 +84,7 @@ Constants:
 
 Constants:
 
+- `java.Modifier`: `java.ABSTRACT`, `java.DEFAULT`, `java.FINAL`, `java.NATIVE`, `java.NON_SEALED`, `java.SEALED`, `java.STATIC`, `java.STRICTFP`, `java.SYNCHRONIZED`, `java.TRANSIENT`, `java.VOLATILE`
 - `java.Visibility`: `java.PACKAGE`, `java.PRIVATE`, `java.PROTECTED`, `java.PUBLIC`
 
 ### json5
@@ -616,7 +618,7 @@ cxx.type(
 ## cxx.destructor
 
 ```python
-cxx.destructor(*children, make_virtual = False, remove = False, wrap = None)
+cxx.destructor(*children, add = None, remove = False, wrap = None)
 ```
 
 The destructor declared in the enclosing type.
@@ -624,7 +626,7 @@ The destructor declared in the enclosing type.
 Matches the destructor declared in the enclosing `cxx.type`. Out of
 line, it is `cxx.function("Foo::~Foo")`.
 
-- `make_virtual`: makes it virtual, for a subclass.
+- `add`: `cxx.VIRTUAL` makes it virtual, for a subclass.
 - `remove`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
@@ -635,7 +637,7 @@ line, it is `cxx.function("Foo::~Foo")`.
 cxx.type(
     "DraggingTabsSession",
     # Brave's subclass is deleted through the base.
-    cxx.destructor(make_virtual = True),
+    cxx.destructor(add = cxx.VIRTUAL),
 )
 ```
 
@@ -789,7 +791,7 @@ cxx.field(
     set_value = None,
     insert_before = None,
     insert_after = None,
-    drop_const = False,
+    drop = None,
     remove = False,
     wrap = None,
 )
@@ -803,7 +805,7 @@ Matches a data member of the enclosing `cxx.type`.
 - `set_value`: its default member initialiser.
 - `insert_before`: members inserted on lines before it.
 - `insert_after`: members inserted on lines after it.
-- `drop_const`: drops `const` from it.
+- `drop`: `cxx.CONST` drops `const` from it.
 - `remove`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
   with.
@@ -814,7 +816,7 @@ Matches a data member of the enclosing `cxx.type`.
 cxx.type(
     "TranslateBubbleView",
     # Brave's subclass sets the model itself.
-    cxx.field("model_", drop_const = True),
+    cxx.field("model_", drop = cxx.CONST),
     # Brave starts with the bubble collapsed.
     cxx.field("is_expanded_", set_value = "false"),
 )
@@ -1155,8 +1157,8 @@ cxx.metadata("HorizontalTabStripRegionViewNew", move_to_end = True)
 ```python
 cxx.method(
     name,
-    make_virtual = False,
-    drop_const = False,
+    add = None,
+    drop = None,
     expect = None,
     signature = None,
     remove = False,
@@ -1174,9 +1176,9 @@ Matches the declaration of `name` in the enclosing `cxx.type`;
 - `name`: the method's name; a destructor's is `"~Foo"`.
 - `signature`: its parameters' types, names and defaults aside, to pick
   an overload.
-- `make_virtual`: makes it virtual.
-- `expect`: how many overloads `make_virtual` changes.
-- `drop_const`: drops its `const`.
+- `add`: `cxx.VIRTUAL` makes it virtual.
+- `expect`: how many overloads `add = cxx.VIRTUAL` changes.
+- `drop`: `cxx.CONST` drops its `const`.
 - `remove`: removes its lines.
 - `rename`: renames it, and every code token of its name in the file,
   members' uses included.
@@ -1190,9 +1192,9 @@ Matches the declaration of `name` in the enclosing `cxx.type`;
 cxx.type(
     "TabStripModel",
     # BraveTabStripModel overrides it.
-    cxx.method("SelectNextTab", make_virtual = True),
+    cxx.method("SelectNextTab", add = cxx.VIRTUAL),
     # Brave's override takes the flags.
-    cxx.method("Navigate", signature = "const GURL&, int", make_virtual = True),
+    cxx.method("Navigate", signature = "const GURL&, int", add = cxx.VIRTUAL),
 )
 ```
 
@@ -1496,7 +1498,7 @@ cxx.struct(
     *children,
     rename = None,
     friend = None,
-    drop_final = False,
+    drop = None,
     friend_test = None,
     change_base = None,
     remove = False,
@@ -1518,7 +1520,7 @@ destructors, nested types and code nest in it.
   befriending it.
 - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
   as `FRIEND_TEST_ALL_PREFIXES`.
-- `drop_final`: drops `final`, so it can be subclassed.
+- `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
 - `change_base`: a dict mapping base classes to their replacements.
 - `remove`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
@@ -1528,7 +1530,7 @@ destructors, nested types and code nest in it.
 
 ```python
 # Brave's subclass extends the parameters.
-cxx.struct("CreateParams", drop_final = True)
+cxx.struct("CreateParams", drop = cxx.FINAL)
 ```
 
 ```diff
@@ -1605,7 +1607,7 @@ cxx.type(
     *children,
     rename = None,
     friend = None,
-    drop_final = False,
+    drop = None,
     friend_test = None,
     change_base = None,
     remove = False,
@@ -1627,7 +1629,7 @@ constructors, destructors, nested types and code nest in it.
   befriending it.
 - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
   as `FRIEND_TEST_ALL_PREFIXES`.
-- `drop_final`: drops `final`, so it can be subclassed.
+- `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
 - `change_base`: a dict mapping base classes to their replacements.
 - `remove`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
@@ -1640,7 +1642,7 @@ constructors, destructors, nested types and code nest in it.
 cxx.type(
     "TestLauncher",
     # The subclass overrides it.
-    cxx.method("OnTestFinished", make_virtual = True),
+    cxx.method("OnTestFinished", add = cxx.VIRTUAL),
     rename = "TestLauncher_ChromiumImpl",
     friend = "class BraveTestLauncher",
 )
@@ -1670,7 +1672,7 @@ cxx.union(
     *children,
     rename = None,
     friend = None,
-    drop_final = False,
+    drop = None,
     friend_test = None,
     change_base = None,
     remove = False,
@@ -1692,7 +1694,7 @@ destructors, nested types and code nest in it.
   befriending it.
 - `friend_test`: a `(suite, name)` pair, or a list of them, befriended
   as `FRIEND_TEST_ALL_PREFIXES`.
-- `drop_final`: drops `final`, so it can be subclassed.
+- `drop`: `cxx.FINAL` drops `final`, so it can be subclassed.
 - `change_base`: a dict mapping base classes to their replacements.
 - `remove`: removes its lines.
 - `wrap`: a guard, `preprocessor_if(...)`, its lines are surrounded
@@ -2370,8 +2372,8 @@ java.constructor(
     *children,
     params = None,
     visibility = None,
-    add_modifiers = None,
-    drop_modifiers = None,
+    add = None,
+    drop = None,
     prepend = None,
     append = None,
     add_annotation = None,
@@ -2393,8 +2395,9 @@ nest in it.
   `["Context"]`, for a type with several constructors.
 - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
   `java.PRIVATE`, or `java.PACKAGE` for none.
-- `add_modifiers`: modifiers to add, placed where Java orders them.
-- `drop_modifiers`: modifiers to drop.
+- `add`: a modifier, or a list of them, to add, placed where Java orders
+  them.
+- `drop`: a modifier, or a list of them, to drop.
 - `prepend`: statements inserted at the start of its body, after any
   `super(...)` or `this(...)`.
 - `append`: statements inserted at the end of its body.
@@ -2441,8 +2444,8 @@ java.enum(
     *children,
     add_entries = None,
     visibility = None,
-    add_modifiers = None,
-    drop_modifiers = None,
+    add = None,
+    drop = None,
     add_annotation = None,
     remove_annotation = None,
     remove = False,
@@ -2461,8 +2464,9 @@ enum's style. Members nest in it, as in a `java.type`.
   such as `"BRAVE"` or `"BRAVE(3)"`.
 - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
   `java.PRIVATE`, or `java.PACKAGE` for none.
-- `add_modifiers`: modifiers to add, placed where Java orders them.
-- `drop_modifiers`: modifiers to drop.
+- `add`: a modifier, or a list of them, to add, placed where Java orders
+  them.
+- `drop`: a modifier, or a list of them, to drop.
 - `add_annotation`: an annotation, or a list of them, added above it,
   `@` optional.
 - `remove_annotation`: the name of an annotation, or a list of them, to
@@ -2501,8 +2505,8 @@ java.field(
     name,
     *children,
     visibility = None,
-    add_modifiers = None,
-    drop_modifiers = None,
+    add = None,
+    drop = None,
     set_value = None,
     add_annotation = None,
     remove_annotation = None,
@@ -2522,8 +2526,9 @@ Binds a field declared directly in the enclosing `java.type`,
 - `name`: the field's name.
 - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
   `java.PRIVATE`, or `java.PACKAGE` for none.
-- `add_modifiers`: modifiers to add, placed where Java orders them.
-- `drop_modifiers`: modifiers to drop, such as `"final"`.
+- `add`: a modifier, or a list of them, to add, placed where Java orders
+  them.
+- `drop`: a modifier, or a list of them, to drop, such as `java.FINAL`.
 - `set_value`: the value it is initialised with, replacing upstream's or
   added if it has none.
 - `add_annotation`: an annotation, or a list of them, added inline
@@ -2542,7 +2547,7 @@ Binds a field declared directly in the enclosing `java.type`,
 java.type(
     "ToolbarPhone",
     # BraveToolbarPhone sets the NTP colour after construction.
-    java.field("mToolbarBackgroundColorForNtp", visibility = java.PROTECTED, drop_modifiers = "final"),
+    java.field("mToolbarBackgroundColorForNtp", visibility = java.PROTECTED, drop = java.FINAL),
     # Brave shows the location bar from the start.
     java.field("mUrlFocusChangeInProgress", set_value = "false"),
 )
@@ -2670,8 +2675,8 @@ java.intdef(
     *children,
     add_entries = None,
     visibility = None,
-    add_modifiers = None,
-    drop_modifiers = None,
+    add = None,
+    drop = None,
     remove = False,
     rename = None,
 )
@@ -2689,8 +2694,9 @@ value onwards, and it is re-pointed past them. Members nest in it.
   = 100"`.
 - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
   `java.PRIVATE`, or `java.PACKAGE` for none.
-- `add_modifiers`: modifiers to add, placed where Java orders them.
-- `drop_modifiers`: modifiers to drop.
+- `add`: a modifier, or a list of them, to add, placed where Java orders
+  them.
+- `drop`: a modifier, or a list of them, to drop.
 - `remove`: removes the annotation type, with the comments directly
   above it.
 - `rename`: renames it and every code token of its name in the file.
@@ -2735,8 +2741,8 @@ java.method(
     *children,
     params = None,
     visibility = None,
-    add_modifiers = None,
-    drop_modifiers = None,
+    add = None,
+    drop = None,
     prepend = None,
     append = None,
     add_annotation = None,
@@ -2764,8 +2770,10 @@ scopes nest in it: statements, calls, conditions, switches and the rest.
   "int"]`, for an overloaded method.
 - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
   `java.PRIVATE`, or `java.PACKAGE` for none.
-- `add_modifiers`: modifiers to add, placed where Java orders them.
-- `drop_modifiers`: modifiers to drop, such as `"final"` or `"static"`.
+- `add`: a modifier, or a list of them, to add, placed where Java orders
+  them.
+- `drop`: a modifier, or a list of them, to drop, such as `java.FINAL`
+  or `java.STATIC`.
 - `prepend`: statements inserted at the start of its body.
 - `append`: statements inserted at the end of its body.
 - `add_annotation`: an annotation, or a list of them, added above it,
@@ -2793,7 +2801,7 @@ scopes nest in it: statements, calls, conditions, switches and the rest.
 java.type(
     "ToolbarManager",
     # BraveToolbarManager overrides it.
-    java.method("updateButtonVisibility", visibility = java.PROTECTED, drop_modifiers = "final"),
+    java.method("updateButtonVisibility", visibility = java.PROTECTED, drop = java.FINAL),
     # Brave keeps the home button hidden on the NTP.
     java.method(
         "isHomeButtonEnabled",
@@ -3011,8 +3019,8 @@ java.type(
     name,
     *children,
     visibility = None,
-    add_modifiers = None,
-    drop_modifiers = None,
+    add = None,
+    drop = None,
     extends = None,
     add_implements = None,
     prepend = None,
@@ -3035,10 +3043,10 @@ scopes.
 - `name`: the type's simple name, as declared.
 - `visibility`: its access: `java.PUBLIC`, `java.PROTECTED`,
   `java.PRIVATE`, or `java.PACKAGE` for none.
-- `add_modifiers`: modifiers to add, such as `"abstract"`, placed where
-  Java orders them.
-- `drop_modifiers`: modifiers to drop, such as `"final"`, so a Brave
-  class can extend it.
+- `add`: a modifier, or a list of them, to add, such as `java.ABSTRACT`,
+  placed where Java orders them.
+- `drop`: a modifier, or a list of them, to drop, such as `java.FINAL`,
+  so a Brave class can extend it.
 - `extends`: the class it extends instead, or extends if it extends
   none.
 - `add_implements`: an interface, or a list of them, it implements as
@@ -3057,7 +3065,7 @@ scopes.
 
 ```python
 # BraveToolbarManager extends it, so it cannot be final.
-java.type("ToolbarManager", drop_modifiers = "final")
+java.type("ToolbarManager", drop = java.FINAL)
 ```
 
 ```diff

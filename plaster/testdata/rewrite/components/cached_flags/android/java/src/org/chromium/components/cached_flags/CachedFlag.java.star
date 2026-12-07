@@ -6,5 +6,5 @@
 java.type(
     "CachedFlag",
     # Make mDefaultValue protected and non-final so BraveCachedFlag can override it from the subclass constructor via maybeOverrideDefaultValue(), replacing the fragile bytecode deleteField/makeProtectedField approach.
-    java.field("mDefaultValue", visibility = java.PROTECTED, drop_modifiers = "final"),
+    java.field("mDefaultValue", visibility = java.PROTECTED, drop = java.FINAL),
 )

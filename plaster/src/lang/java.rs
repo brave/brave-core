@@ -18,7 +18,7 @@ use crate::code::{
     parenthesised, removal, spaced,
 };
 use crate::conflict::Conflict;
-use crate::decl::{Action, Code, JavaKind, Kind, Qualifier, Statement, Visibility};
+use crate::decl::{Action, Code, JavaKind, JavaModifier, Kind, Qualifier, Statement, Visibility};
 use crate::graph::{ActionId, Graph, NodeId, Resolution};
 use crate::lang::cases::{self, CaseStyle};
 use crate::language::Language;
@@ -588,13 +588,13 @@ impl<'a> Java<'a> {
         }
     }
 
-    fn add_modifiers(&mut self, act: ActionId, modifiers: &[String]) {
+    fn add_modifiers(&mut self, act: ActionId, modifiers: &[JavaModifier]) {
         let Some(found) = self.r.single(act.node) else {
             return;
         };
         let keywords = self.keywords(found);
         let rank = |m: &str| ORDER.iter().position(|o| *o == m).unwrap_or(ORDER.len());
-        let mut sorted: Vec<&String> = modifiers.iter().collect();
+        let mut sorted: Vec<&str> = modifiers.iter().map(|m| m.keyword()).collect();
         sorted.sort_by_key(|m| rank(m));
         for modifier in sorted {
             if keywords.iter().any(|(k, _)| k == modifier) {
@@ -612,12 +612,12 @@ impl<'a> Java<'a> {
         }
     }
 
-    fn drop_modifiers(&mut self, act: ActionId, modifiers: &[String]) {
+    fn drop_modifiers(&mut self, act: ActionId, modifiers: &[JavaModifier]) {
         let Some(found) = self.r.single(act.node) else {
             return;
         };
         let keywords = self.keywords(found);
-        for modifier in modifiers {
+        for modifier in modifiers.iter().map(|m| m.keyword()) {
             match keywords.iter().find(|(k, _)| k == modifier) {
                 Some((_, range)) => {
                     let range = self.with_blanks(range);

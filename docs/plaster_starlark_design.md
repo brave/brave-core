@@ -742,9 +742,9 @@ grammar; text scopes, with the text.
 
 | Action | On | Today |
 |---|---|---|
-| `make_virtual = True` | method, destructor | `make_virtual` (195 uses) |
-| `drop_final = True` | type; method (`final` → `override`) | `drop_final` (6); 3 regexes for methods |
-| `drop_const = True` | field, method | regex (no rewriter; `translate_bubble_view.h` notes the gap) |
+| `add = cxx.VIRTUAL` | method, destructor | `make_virtual` (195 uses) |
+| `drop = cxx.FINAL` | type; method (`final` → `override`) | `drop_final` (6); 3 regexes for methods |
+| `drop = cxx.CONST` | field, method | regex (no rewriter; `translate_bubble_view.h` notes the gap) |
 | `friend = "class X"` / `friend_test = ("Suite", "Name")` or a list of pairs | type | `add_friend` (107); 6 `FRIEND_TEST_ALL_PREFIXES` regexes |
 | `set_condition = cond`, `add_or`, `add_and` | `pp_if`: also the `#else` and `#endif` comments naming the condition | 21 regexes |
 | `prepend`, `append` | `macro_list`: an entry a line; `metadata` (`append`): lines ahead of `END_METADATA` | 3 regexes |
@@ -778,8 +778,8 @@ grammar; text scopes, with the text.
 
 # The chromium_src wrapper subclasses this as the Brave TestLauncher.
 cxx.type("TestLauncher",
-    cxx.method("OnTestFinished", make_virtual = True),
-    cxx.method("MaybeSaveSummaryAsJSON", make_virtual = True),
+    cxx.method("OnTestFinished", add = cxx.VIRTUAL),
+    cxx.method("MaybeSaveSummaryAsJSON", add = cxx.VIRTUAL),
     # OnTestFinished routes recorded results through this hook.
     cxx.section(cxx.PROTECTED,
         prepend = "virtual const TestResult& OnTestResult(const TestResult& result) = 0;"),
@@ -863,7 +863,7 @@ Java has 139 regex entries and no rewriter at all, so it gains the most.
 | Action | On | Today (regex entries) |
 |---|---|---|
 | `visibility = java.PUBLIC \| java.PROTECTED \| java.PRIVATE \| java.PACKAGE` | type, method, field | ~20 |
-| `drop_modifiers = ["final", ...]` / `add_modifiers = ["abstract"]` | type, method, field | ~5 |
+| `drop = [java.FINAL]` / `add = [java.ABSTRACT]` | type, method, field | ~5 |
 | `extends = name` / `add_implements = name` | type | 2 |
 | `replace = new` | construction, in any scope or the file; a qualified name needs no import | 24 (`new X(` → `new BraveX(`) |
 | `add_entries = [...]` | intdef: constants take `NUM_ENTRIES`'s value onwards and it follows them, and the `@IntDef` list gains them; enum: constants after the last | 8 |
@@ -1070,7 +1070,7 @@ a new rewriter:
 |---|---|
 | `preempt_function_impl` cannot tell overloads apart (`allowlist.cc`, `tab_group_views.cc`; brave.dev/b/57607) | `cxx.function(name, signature = ...)` |
 | `add_enum_entries` does not support anonymous enums (`chrome_descriptors_android.h`; brave-browser#57790) | `cxx.enum(containing = ...)` |
-| No rewriter drops `const` from a member (`translate_bubble_view.h`) | `drop_const` |
+| No rewriter drops `const` from a member (`translate_bubble_view.h`) | `drop = cxx.CONST` |
 | No rewriter drops a statement (`browser_tab_strip_controller.cc`) | `cxx.statement(..., remove = True)` or `disable = True` |
 | No rewriter wraps a call result or argument (`dragging_tabs_session.cc`, `profile_menu_view.cc`) | `cxx.call(..., wrap_expression = ...)` |
 | No rewriter replaces a callee (`tab_icon.cc`) | `cxx.call(..., replace_callee = ...)` |
@@ -1096,7 +1096,7 @@ Clustering all 880 regex entries by intent (counts accurate to about ±10%):
 | 8 | Rewrite a preprocessor or GN condition | 44 | cc 20, gn 15, others 9 | `pp_if`/`gn.condition` with `set_condition` |
 | 9 | Add a switch case | 41 | cc 38, mm 2 | `add_case` (symbol-checked) |
 | 10 | Change a literal or adjust a number | 34 | cc 15, h 8, spec 5, others 6 | `set_value`, `adjust` |
-| 11 | Change modifiers | 27 | java 23, h 4 | `visibility`, `drop_modifiers`, `drop_final` |
+| 11 | Change modifiers | 27 | java 23, h 4 | `visibility`, `add`, `drop` |
 | 12 | Add an `&&`/`\|\|` clause | 26 | cc 23, java 2, gn 1 | `and_condition`, `or_condition` |
 | 13 | Add a class member or friend test | 23 | h 17, others 6 | section `prepend`/`append`, `friend_test` |
 | 14 | Add enum entries (IntDef, TS, proto, kMaxValue) | 22 | h 11, java 8, others 3 | `add_entries`, `java.intdef` |

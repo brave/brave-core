@@ -4,4 +4,4 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Allow BraveTabGroupSyncControllerImpl to subclass this controller.
-java.type("TabGroupSyncControllerImpl", drop_modifiers = "final")
+java.type("TabGroupSyncControllerImpl", drop = java.FINAL)

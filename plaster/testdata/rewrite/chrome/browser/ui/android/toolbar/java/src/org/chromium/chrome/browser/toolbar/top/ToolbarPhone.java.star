@@ -8,11 +8,11 @@ java.type(
     # Let Brave update the NTP toolbar background color.
     #
     # The coordinator is in the same Java package, so package-private mutable access is sufficient.
-    java.field("mToolbarBackgroundColorForNtp", visibility = java.PACKAGE, drop_modifiers = "final"),
+    java.field("mToolbarBackgroundColorForNtp", visibility = java.PACKAGE, drop = java.FINAL),
     # Let Brave update the NTP location bar background color.
     #
     # The coordinator is in the same Java package, so package-private mutable access is sufficient.
-    java.field("mLocationBarBackgroundColorForNtp", visibility = java.PACKAGE, drop_modifiers = "final"),
+    java.field("mLocationBarBackgroundColorForNtp", visibility = java.PACKAGE, drop = java.FINAL),
     java.constructor(
         # Use Brave's value for mToolbarSidePaddingForNtp.
         #

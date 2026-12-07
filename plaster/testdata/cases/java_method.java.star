@@ -13,7 +13,7 @@ java.type(
     # Overloads, told apart by their parameter types.
     java.method("update", params = ["int"], append = "BraveFoo.onUpdate(value);"),
     # Exercises java.method("update").
-    java.method("update", params = ["Map<String, Integer>", "Bundle"], add_modifiers = "synchronized"),
+    java.method("update", params = ["Map<String, Integer>", "Bundle"], add = java.SYNCHRONIZED),
     # Exercises java.method("onStop").
     java.method("onStop", prepend = "BraveFoo.onStop();"),
 )

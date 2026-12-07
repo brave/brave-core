@@ -2,10 +2,10 @@
 java.type(
     "Foo",
     # Only the nested class, not the outer one.
-    java.type("Inner", add_modifiers = "final"),
+    java.type("Inner", add = java.FINAL),
     # Public, not final, so Brave can subclass it.
     visibility = java.PUBLIC,
-    drop_modifiers = "final",
+    drop = java.FINAL,
     extends = "BraveBase",
     add_implements = ["Closeable", "AutoCloseable"],
     # A blank line the code ends or opens with sets it apart.
@@ -16,7 +16,7 @@ java.type(
 # Exercises java.type("Bare").
 java.type(
     "Bare",
-    add_modifiers = ["abstract"],
+    add = [java.ABSTRACT],
     extends = "BraveBare",
     add_implements = "Runnable",
 )

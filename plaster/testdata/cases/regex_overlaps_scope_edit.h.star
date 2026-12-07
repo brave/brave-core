@@ -2,7 +2,7 @@
 cxx.type(
     "Foo",
     # Exercises cxx.method("Bar").
-    cxx.method("Bar", make_virtual = True),
+    cxx.method("Bar", add = cxx.VIRTUAL),
     # Exercises re.match(" void Bar").
     re.match(re.literal(" void Bar"), replace = " int Bar"),
 )

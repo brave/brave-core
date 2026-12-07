@@ -2,7 +2,7 @@
 cxx.struct(
     "Foo",
     # Exercises cxx.method("Bar").
-    cxx.method("Bar", make_virtual = True),
+    cxx.method("Bar", add = cxx.VIRTUAL),
     friend = "class Brave",
 )
 

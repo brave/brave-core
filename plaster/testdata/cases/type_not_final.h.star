@@ -1,2 +1,2 @@
 # Not final, so there is nothing to drop.
-cxx.type("Other", drop_final = True)
+cxx.type("Other", drop = cxx.FINAL)
