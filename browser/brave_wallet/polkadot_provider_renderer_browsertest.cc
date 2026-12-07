@@ -298,8 +298,8 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
   // The getters only run if these providers get installed.
   ASSERT_EQ(base::Value(true), content::EvalJs(web_contents(browser()),
                                                kCheckPolkadotProviderScript));
-  ASSERT_EQ(base::Value(true), content::EvalJs(web_contents(browser()),
-                                               "!!window.braveEthereum"));
+  ASSERT_EQ(base::Value(true),
+            content::EvalJs(web_contents(browser()), "!!window.braveEthereum"));
 
   const struct {
     const char* property;
@@ -319,8 +319,8 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
                   web_contents(browser()),
                   RemoveFrameFromGetterScript(c.property, c.getter_result)));
     // The renderer must have survived the install.
-    EXPECT_EQ(
-        2, content::EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
+    EXPECT_EQ(2,
+              content::EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
   }
 }
 
