@@ -33,3 +33,24 @@ source_set("view_shadow") {
 
   deps = [ "//skia" ]
 }
+
+source_set("rounded_separator") {
+  sources = [
+    "rounded_separator.cc",
+    "rounded_separator.h",
+  ]
+
+  public_deps = [
+    "//ui/base/metadata",
+    "//ui/color",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//chrome/app:generated_resources",
+    "//ui/accessibility:ax_base",
+    "//ui/base",
+    "//ui/gfx",
+    "//ui/native_theme",
+  ]
+}
