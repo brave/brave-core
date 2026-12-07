@@ -500,8 +500,9 @@ void WorkspaceService::DoOpenWorkspaceWindow(
 
   BrowserWindowInterface* from_window =
       BrowserWindowInterface::FromSessionID(from_window_id);
-  if (!from_window) {
-    // The window the switch started from closed during the read.
+  // The window the switch started from closed, or another switch took the
+  // screen from it, during the read. The later action wins.
+  if (!from_window || put_away_windows_.contains(from_window_id)) {
     return;
   }
 
