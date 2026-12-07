@@ -1,5 +1,5 @@
 diff --git a/components/safe_browsing/core/common/features.cc b/components/safe_browsing/core/common/features.cc
-index 43d01a0499d1f5509223ab5019fad93606345c55..33684104f1cb4afd1fbf9e855965e927e2845ed9 100644
+index e564f353ba84271276678b75af2ccb2f1fd5d075..3256b566ca744f7d5ee1736c1b00b84957e1f946 100644
 --- a/components/safe_browsing/core/common/features.cc
 +++ b/components/safe_browsing/core/common/features.cc
 @@ -42,7 +42,7 @@ BASE_FEATURE(kAdSamplerTriggerFeature,
@@ -37,7 +37,19 @@ index 43d01a0499d1f5509223ab5019fad93606345c55..33684104f1cb4afd1fbf9e855965e927
  
  BASE_FEATURE(kGooglePlayProtectReducesWarnings,
               "SafeBrowsingGooglePlayProtectReducesWarnings",
-@@ -490,7 +487,7 @@ BASE_FEATURE_PARAM(bool,
+@@ -448,9 +445,9 @@ constexpr base::FeatureParam<int> kHashPrefixRealTimeLookupsSampleRate{
+     &kHashPrefixRealTimeLookupsSamplePing,
+     "HashPrefixRealTimeLookupsSampleRate", /*default_value=*/5};
+ 
+-BASE_FEATURE(kLocalListsUseSBv5,
++BASE_OVERRIDDEN_FEATURE(kLocalListsUseSBv5,
+              "SafeBrowsingLocalListsUseSBv5",
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kMigrateToBlockV8OptimizerOnUnfamiliarSites,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -472,7 +469,7 @@ BASE_FEATURE_PARAM(bool,
  
  BASE_FEATURE(kNoticeQueueForEsb, base::FEATURE_ENABLED_BY_DEFAULT);
  

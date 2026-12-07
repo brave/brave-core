@@ -34,6 +34,16 @@ substitutions:
       feature_name: kGooglePlayProtectInApkTelemetry
       value: base::FEATURE_DISABLED_BY_DEFAULT
 
+  - description: |-
+      Ship kLocalListsUseSBv5 disabled.
+
+      Upstream enabled it by default, but we need some time to determine if
+      we want to align with this change. See
+      https://github.com/brave/brave-browser/issues/62551
+    set_feature_flag_default_state:
+      feature_name: kLocalListsUseSBv5
+      value: base::FEATURE_DISABLED_BY_DEFAULT
+
   - description: 'Ship kNotificationTelemetry disabled.'
     set_feature_flag_default_state:
       feature_name: kNotificationTelemetry
