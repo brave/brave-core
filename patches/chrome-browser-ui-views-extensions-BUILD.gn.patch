@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
-index 2b7d71281a31934b890c933ea94aa0eb7cbbe2b2..0ece90cbabe53c61f3357ba65ea2cf4ef63e3cbe 100644
+index 2b7d71281a31934b890c933ea94aa0eb7cbbe2b2..91366fb8dd7550cb0d28d3554abfc1aadd1b4704 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
 @@ -96,6 +96,7 @@ source_set("extensions_menu_entry_view") {
@@ -26,3 +26,11 @@ index 2b7d71281a31934b890c933ea94aa0eb7cbbe2b2..0ece90cbabe53c61f3357ba65ea2cf4e
  }
  
  source_set("extensions_menu_coordinator") {
+@@ -697,6 +700,7 @@ source_set("extensions_menu_view") {
+     "//ui/color:color_headers",
+     "//ui/gfx/geometry",
+   ]
++  deps += [ "//brave/browser/ui/views/extensions" ]
+ }
+ 
+ source_set("extension_action_delegate_desktop") {

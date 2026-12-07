@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
-index 3bbfbd1bdd47710e61712141dfff08f916864c3c..3b0302286705bda0240b1b8ce9350f5f035ae44c 100644
+index 3bbfbd1bdd47710e61712141dfff08f916864c3c..4ecc157ec06125d4c71d803cd2a45e664a7ddc84 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
-@@ -326,7 +326,7 @@ void ExtensionsMenuView::CreateAndInsertNewItem(
+@@ -10,6 +10,7 @@
+ #include "base/check_deref.h"
+ #include "base/feature_list.h"
+ #include "base/i18n/case_conversion.h"
++#include "brave/browser/ui/views/extensions/brave_extension_menu_item_view.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/chrome_pages.h"
+ #include "chrome/browser/ui/extensions/extension_action_view_model.h"
+@@ -326,7 +327,7 @@ void ExtensionsMenuView::CreateAndInsertNewItem(
  
    // The bare `new` is safe here, because InsertMenuItem is guaranteed to
    // be added to the view hierarchy, which takes ownership.
