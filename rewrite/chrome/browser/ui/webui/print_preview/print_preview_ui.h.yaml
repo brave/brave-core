@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make base::flat_map available.
+    add_include:
+      header:
+        - base/containers/flat_map.h
+
   - description: 'Declare GetPrintPreviewUIRequestIdMap'
     add_to_public:
       class_name: PrintPreviewUI

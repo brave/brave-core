@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/webui/print_preview/print_preview_ui.h b/chrome/browser/ui/webui/print_preview/print_preview_ui.h
-index df4bd4e0764041a49026d67a75382e275660803d..c5a77c7988bdc422b332d700e9bfd59d3610060d 100644
+index df4bd4e0764041a49026d67a75382e275660803d..173f74d6ff463946897edb3fa470e20d2c5eff4d 100644
 --- a/chrome/browser/ui/webui/print_preview/print_preview_ui.h
 +++ b/chrome/browser/ui/webui/print_preview/print_preview_ui.h
-@@ -218,6 +218,9 @@ class PrintPreviewUI : public ConstrainedWebDialogUI,
+@@ -12,6 +12,7 @@
+ #include <string>
+ #include <vector>
+ 
++#include "base/containers/flat_map.h"
+ #include "base/containers/span.h"
+ #include "base/functional/callback_forward.h"
+ #include "base/gtest_prod_util.h"
+@@ -218,6 +219,9 @@ class PrintPreviewUI : public ConstrainedWebDialogUI,
    // OnJavascriptDisallowed().
    void ClearPreviewUIId();
  
