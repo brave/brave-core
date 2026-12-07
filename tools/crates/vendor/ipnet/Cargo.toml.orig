@@ -1,6 +1,6 @@
 [package]
 name = "ipnet"
-version = "2.12.2" # Remember to update html_root_url
+version = "2.12.3" # Remember to update html_root_url
 authors = ["Kris Price <kris@krisprice.nz>"]
 description = "Provides types and useful methods for working with IPv4 and IPv6 network addresses, commonly called IP prefixes. The new `IpNet`, `Ipv4Net`, and `Ipv6Net` types build on the existing `IpAddr`, `Ipv4Addr`, and `Ipv6Addr` types already provided in Rust's standard library and align to their design to stay consistent. The module also provides useful traits that extend `Ipv4Addr` and `Ipv6Addr` with methods for `Add`, `Sub`, `BitAnd`, and `BitOr` operations. The module only uses stable feature so it is guaranteed to compile using the stable toolchain."
 license = "MIT OR Apache-2.0"
@@ -13,7 +13,8 @@ edition = "2018"
 
 [features]
 default = ["std"]
-std = []
+std = ["alloc"]
+alloc = []
 serde = ["dep:serde"] # Implements "Serialize" and "Deserialize" using "serde@1.*".
 heapless = ["dep:heapless", "serde"] # Avoids dynamic allocations during serialization using "heapless@0.*". Also implies "serde".
 schemars08 = ["dep:schemars08"] # Implements "JsonSchema" using "schemars@0.8.*"
@@ -31,7 +32,7 @@ schemars1 = { package = "schemars", version = "1", optional = true, default-feat
 heapless = { version = "0", optional = true }
 
 [dev-dependencies]
+jsonschema = { version = "0.33", default-features = false }
+serde_json = "1"
+allocation-counter = "0.8"
 serde_test = "1"
-
-[badges]
-travis-ci = { repository = "krisprice/ipnet" }

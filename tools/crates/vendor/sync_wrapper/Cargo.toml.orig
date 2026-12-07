@@ -1,6 +1,6 @@
 [package]
 name = "sync_wrapper"
-version = "1.0.2"
+version = "1.0.3"
 authors = ["Actyx AG <developer@actyx.io>"]
 edition = "2021"
 description = "A tool for enlisting the compiler's help in proving the absence of concurrency"

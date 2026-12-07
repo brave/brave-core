@@ -1,10 +1,10 @@
-use crate::Format;
 use crate::common::{
     DebugLineStrOffset, DebugStrOffset, DebugStrOffsetsBase, DebugStrOffsetsIndex, DwarfFileType,
     Encoding, SectionId,
 };
 use crate::endianity::Endianity;
-use crate::read::{EndianSlice, Error, Reader, ReaderOffset, Result, Section};
+use crate::read::{EndianSlice, Reader, ReaderOffset, Result, Section};
+use crate::Format;
 
 /// The `DebugStr` struct represents the DWARF strings
 /// found in the `.debug_str` section.
@@ -61,7 +61,17 @@ impl<T> DebugStr<T> {
     ///
     /// This is useful when `R` implements `Reader` but `T` does not.
     ///
-    /// Used by `DwarfSections::borrow`.
+    /// ## Example Usage
+    ///
+    /// ```rust,no_run
+    /// # let load_section = || unimplemented!();
+    /// // Read the DWARF section into a `Vec` with whatever object loader you're using.
+    /// let owned_section: gimli::DebugStr<Vec<u8>> = load_section();
+    /// // Create a reference to the DWARF section.
+    /// let section = owned_section.borrow(|section| {
+    ///     gimli::EndianSlice::new(&section, gimli::LittleEndian)
+    /// });
+    /// ```
     pub fn borrow<'a, F, R>(&'a self, mut borrow: F) -> DebugStr<R>
     where
         F: FnMut(&'a T) -> R,
@@ -118,11 +128,7 @@ impl<R: Reader> DebugStrOffsets<R> {
         let input = &mut self.section.clone();
         input.skip(base.0)?;
         input.skip(R::Offset::from_u64(
-            index
-                .0
-                .into_u64()
-                .checked_mul(u64::from(format.word_size()))
-                .ok_or(Error::UnsupportedOffset)?,
+            index.0.into_u64() * u64::from(format.word_size()),
         )?)?;
         input.read_offset(format).map(DebugStrOffset)
     }
@@ -133,7 +139,17 @@ impl<T> DebugStrOffsets<T> {
     ///
     /// This is useful when `R` implements `Reader` but `T` does not.
     ///
-    /// Used by `DwarfSections::borrow`.
+    /// ## Example Usage
+    ///
+    /// ```rust,no_run
+    /// # let load_section = || unimplemented!();
+    /// // Read the DWARF section into a `Vec` with whatever object loader you're using.
+    /// let owned_section: gimli::DebugStrOffsets<Vec<u8>> = load_section();
+    /// // Create a reference to the DWARF section.
+    /// let section = owned_section.borrow(|section| {
+    ///     gimli::EndianSlice::new(&section, gimli::LittleEndian)
+    /// });
+    /// ```
     pub fn borrow<'a, F, R>(&'a self, mut borrow: F) -> DebugStrOffsets<R>
     where
         F: FnMut(&'a T) -> R,
@@ -226,7 +242,17 @@ impl<T> DebugLineStr<T> {
     ///
     /// This is useful when `R` implements `Reader` but `T` does not.
     ///
-    /// Used by `DwarfSections::borrow`.
+    /// ## Example Usage
+    ///
+    /// ```rust,no_run
+    /// # let load_section = || unimplemented!();
+    /// // Read the DWARF section into a `Vec` with whatever object loader you're using.
+    /// let owned_section: gimli::DebugLineStr<Vec<u8>> = load_section();
+    /// // Create a reference to the DWARF section.
+    /// let section = owned_section.borrow(|section| {
+    ///     gimli::EndianSlice::new(&section, gimli::LittleEndian)
+    /// });
+    /// ```
     pub fn borrow<'a, F, R>(&'a self, mut borrow: F) -> DebugLineStr<R>
     where
         F: FnMut(&'a T) -> R,
@@ -254,13 +280,13 @@ impl<R> From<R> for DebugLineStr<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::LittleEndian;
     use crate::test_util::GimliSectionMethods;
+    use crate::LittleEndian;
     use test_assembler::{Endian, Label, LabelMaker, Section};
 
     #[test]
     fn test_get_str_offset() {
-        for format in [Format::Dwarf32, Format::Dwarf64] {
+        for format in vec![Format::Dwarf32, Format::Dwarf64] {
             let zero = Label::new();
             let length = Label::new();
             let start = Label::new();
@@ -291,19 +317,5 @@ mod tests {
                 Ok(DebugStrOffset(1019))
             );
         }
-    }
-
-    #[test]
-    #[cfg(target_pointer_width = "64")]
-    fn test_get_str_offset_index_overflow() {
-        // `index * word_size` must not overflow; it should be reported as an
-        // unsupported offset instead.
-        let buf = [0u8; 64];
-        let debug_str_offsets = DebugStrOffsets::from(EndianSlice::new(&buf, LittleEndian));
-        let index = DebugStrOffsetsIndex(0x4000_0000_0000_0000usize);
-        assert_eq!(
-            debug_str_offsets.get_str_offset(Format::Dwarf64, DebugStrOffsetsBase(0), index),
-            Err(Error::UnsupportedOffset)
-        );
     }
 }

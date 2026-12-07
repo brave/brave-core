@@ -1,5 +1,6 @@
 windows_link::link!("dhcpcsvc.dll" "system" fn McastApiCleanup());
 windows_link::link!("dhcpcsvc.dll" "system" fn McastApiStartup(version : *mut u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("dhcpcsvc.dll" "system" fn McastEnumerateScopes(addrfamily : u16, requery : windows_sys::core::BOOL, pscopelist : *mut MCAST_SCOPE_ENTRY, pscopelen : *mut u32, pscopecount : *mut u32) -> u32);
 windows_link::link!("dhcpcsvc.dll" "system" fn McastGenUID(prequestid : *mut MCAST_CLIENT_UID) -> u32);
 windows_link::link!("dhcpcsvc.dll" "system" fn McastReleaseAddress(addrfamily : u16, prequestid : *mut MCAST_CLIENT_UID, preleaserequest : *mut MCAST_LEASE_REQUEST) -> u32);
@@ -16,10 +17,10 @@ impl Default for IPNG_ADDRESS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MCAST_API_CURRENT_VERSION: i32 = 1i32;
-pub const MCAST_API_VERSION_0: i32 = 0i32;
-pub const MCAST_API_VERSION_1: i32 = 1i32;
-pub const MCAST_CLIENT_ID_LEN: u32 = 17u32;
+pub const MCAST_API_CURRENT_VERSION: i32 = 1;
+pub const MCAST_API_VERSION_0: i32 = 0;
+pub const MCAST_API_VERSION_1: i32 = 1;
+pub const MCAST_CLIENT_ID_LEN: u32 = 17;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MCAST_CLIENT_UID {
@@ -75,6 +76,7 @@ impl Default for MCAST_SCOPE_CTX {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct MCAST_SCOPE_ENTRY {
     pub ScopeCtx: MCAST_SCOPE_CTX,
@@ -82,6 +84,7 @@ pub struct MCAST_SCOPE_ENTRY {
     pub TTL: u32,
     pub ScopeDesc: super::super::Foundation::UNICODE_STRING,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for MCAST_SCOPE_ENTRY {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.17](https://github.com/rust-lang/cc-rs/compare/find-msvc-tools-v0.1.16...find-msvc-tools-v0.1.17) - 2026-12-04
+
+### Fixed
+
+- ban unwrap/expect in library code ([#2138](https://github.com/rust-lang/cc-rs/pull/2138))
+
+## [0.1.16](https://github.com/rust-lang/cc-rs/compare/find-msvc-tools-v0.1.15...find-msvc-tools-v0.1.16) - 2026-11-27
+
+### Fixed
+
+- *(find-msvc-tools)* guard null BSTR UB and COM enumerator infinite loop ([#2119](https://github.com/rust-lang/cc-rs/pull/2119))
+
 ## [0.1.15](https://github.com/rust-lang/cc-rs/compare/find-msvc-tools-v0.1.14...find-msvc-tools-v0.1.15) - 2026-10-19
 
 ### Other

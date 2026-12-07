@@ -1,0 +1,15 @@
+error[E0119]: conflicting implementations of trait `MustNotImplDrop` for type `Slice`
+  --> tests/ui/pin_project/conflict-drop-unsized-slice.rs:5:1
+   |
+ 5 | / pin_project! { //~ ERROR E0119
+ 6 | |     struct Slice {
+ 7 | |         #[pin]
+ 8 | |         inner: [u8],
+ 9 | |     }
+10 | | }
+   | | ^
+   | | |
+   | |_first implementation here
+   |   conflicting implementation for `Slice`
+   |
+   = note: this error originates in the macro `$crate::__pin_project_make_drop_impl` which comes from the expansion of the macro `pin_project` (in Nightly builds, run with -Z macro-backtrace for more info)

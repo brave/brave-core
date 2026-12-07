@@ -1,5 +1,60 @@
 # CHANGELOG
 
+1.1.0 (2026-12-01)
+==================
+Enhancements:
+
+* [#730](https://github.com/BurntSushi/jiff/issues/730):
+Add `TimeZone::try_system_with_custom_tz` for simulating `TZ` environment variable access.
+
+Bug fixes:
+
+* [#732](https://github.com/BurntSushi/jiff/issues/732):
+Rounding bug in `civil::DateTime::round`.
+* [#727](https://github.com/BurntSushi/jiff/issues/727):
+Resolve Unix localtime through chained symlinks.
+* [#736](https://github.com/BurntSushi/jiff/issues/736):
+`SignedDuration::checked_sub` could return `None` even when the result does not overflow.
+* [#735](https://github.com/BurntSushi/jiff/issues/735):
+Rounding/totalling a zoned span panics when a whole calendar day was skipped.
+* [#738](https://github.com/BurntSushi/jiff/issues/738), [#740](https://github.com/BurntSushi/jiff/issues/740):
+Span::round relative to a Zoned turns a negative span positive (or zero) when rounding spills into a whole day.
+* [#739](https://github.com/BurntSushi/jiff/issues/739):
+`Date::checked_add` with a `SignedDuration` of more than `2,932,896` days errors even when the result is in range.
+* [#742](https://github.com/BurntSushi/jiff/issues/742):
+Add `#[track_caller]` to a smattering of panicky routines.
+* [#746](https://github.com/BurntSushi/jiff/issues/746):
+All-year DST for POSIX time zones was handled incorrectly.
+* [#715](https://github.com/BurntSushi/jiff/issues/715):
+Make README doc links point to docs.rs.
+* [#747](https://github.com/BurntSushi/jiff/issues/747):
+POSIX DST transition whose local time falls in the adjacent UTC year.
+* [#748](https://github.com/BurntSushi/jiff/issues/748):
+POSIX `to_ambiguous_timestamp` misses a fold that crosses Jan 1.
+* [#759](https://github.com/BurntSushi/jiff/issues/759):
+The friendly printer could print `1h,1m`, which is invalid.
+* [#760](https://github.com/BurntSushi/jiff/issues/760), [#764](https://github.com/BurntSushi/jiff/issues/764):
+`ZonedDateTime::until` with `Unit::Day` panics across a wide offset gap (#760).
+* [#761](https://github.com/BurntSushi/jiff/issues/761):
+Some `Span` APIs could panic when next to a gap longer than 24 hours.
+* [#752](https://github.com/BurntSushi/jiff/issues/752):
+`SignedDuration::abs` did not panic in release builds when seconds is `i64::MIN`.
+* [#753](https://github.com/BurntSushi/jiff/issues/753):
+TimeZone::following loops forever on TZif data without a POSIX TZ footer.
+* [#766](https://github.com/BurntSushi/jiff/issues/766):
+Raise minimum versions of icu crates (jiff-icu) and diesel (jiff-diesel) to ones they build with.
+* [#758](https://github.com/BurntSushi/jiff/issues/758):
+`Span::round` with a day increment relative to a civil datetime is wrong in some cases.
+
+
+1.0.3 (2026-11-24)
+==================
+Bug fixes:
+
+* [#723](https://github.com/BurntSushi/jiff/issues/723):
+`Timestamp::from_{milli,micro}second` rejects valid values.
+
+
 1.0.2 (2026-11-21)
 ==================
 Bug fixes:

@@ -1,6 +1,6 @@
 [package]
 name = "jiff-core"
-version = "1.0.1"  #:version
+version = "1.1.0"  #:version
 authors = ["Andrew Gallant <jamslam@gmail.com>"]
 license = "Unlicense OR MIT"
 homepage = "https://github.com/BurntSushi/jiff/tree/master/crates/jiff-core"

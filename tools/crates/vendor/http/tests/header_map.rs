@@ -77,7 +77,7 @@ fn extend_size_hint_above_capacity() {
 fn reserve_overflow() {
     // See https://github.com/hyperium/http/issues/352
     let mut headers = HeaderMap::<u32>::with_capacity(0);
-    headers.reserve(std::usize::MAX); // next_power_of_two overflows
+    headers.reserve(usize::MAX); // next_power_of_two overflows
 }
 
 #[test]
@@ -232,6 +232,36 @@ fn drain_entry() {
     }
 
     assert_eq!(5 - 2 + 1, headers.len());
+}
+
+#[test]
+fn insert_mult_with_more_than_two_values() {
+    let mut headers = HeaderMap::new();
+    for val in ["a", "b", "c", "d"] {
+        headers.append("hello", val.parse().unwrap());
+    }
+    headers.append("other", "x".parse().unwrap());
+    headers.append("other", "y".parse().unwrap());
+
+    {
+        let mut e = match headers.entry("hello") {
+            Entry::Occupied(e) => e,
+            _ => panic!(),
+        };
+
+        let vals: Vec<_> = e.insert_mult("new".parse().unwrap()).collect();
+        assert_eq!(vals, ["a", "b", "c", "d"]);
+    }
+
+    assert_eq!(3, headers.len());
+    let hello: Vec<_> = headers.get_all("hello").iter().collect();
+    assert_eq!(hello, ["new"]);
+    let other: Vec<_> = headers.get_all("other").iter().collect();
+    assert_eq!(other, ["x", "y"]);
+
+    headers.append("hello", "again".parse().unwrap());
+    let hello: Vec<_> = headers.get_all("hello").iter().collect();
+    assert_eq!(hello, ["new", "again"]);
 }
 
 #[test]
@@ -691,6 +721,37 @@ fn ensure_miri_sharedreadonly_not_violated() {
 }
 
 #[test]
+fn iter_size_hint() {
+    fn check(mut iter: impl Iterator, len: usize) {
+        for remaining in (0..=len).rev() {
+            let (lower, upper) = iter.size_hint();
+            assert!(lower <= remaining, "lower {lower} > remaining {remaining}");
+            if let Some(upper) = upper {
+                assert!(upper >= remaining);
+            }
+            assert_eq!(iter.next().is_some(), remaining > 0);
+        }
+        assert_eq!(iter.size_hint().0, 0);
+        assert!(iter.next().is_none());
+    }
+
+    for counts in [vec![], vec![1], vec![3], vec![1, 1], vec![3, 1, 2]] {
+        let mut headers = HeaderMap::new();
+        for (i, count) in counts.into_iter().enumerate() {
+            let name = HeaderName::from_bytes(format!("header-{i}").as_bytes()).unwrap();
+            for _ in 0..count {
+                headers.append(name.clone(), HeaderValue::from_static("x"));
+            }
+        }
+        let len = headers.len();
+        check(headers.iter(), len);
+        check(headers.iter_mut(), len);
+        check(headers.values(), len);
+        check(headers.values_mut(), len);
+    }
+}
+
+#[test]
 fn ensure_miri_itermut_not_violated() {
     let mut headers = HeaderMap::<u32>::default();
     headers.insert(HeaderName::from_static("hello"), 1u32);
@@ -771,4 +832,286 @@ fn into_iter_drop_panic_after_yielding_extra_value_double_drops() {
     drop(iter.next().unwrap());
 
     let _ = catch_unwind(AssertUnwindSafe(|| drop(iter)));
+}
+
+fn values_of(headers: &HeaderMap, key: HeaderName) -> Vec<&str> {
+    headers
+        .get_all(key)
+        .iter()
+        .map(|v| v.to_str().unwrap())
+        .collect()
+}
+
+#[test]
+fn retain_by_name() {
+    let mut headers = HeaderMap::new();
+    headers.insert(CONNECTION, "close".parse().unwrap());
+    headers.insert(VIA, "1.1 example.com".parse().unwrap());
+    headers.append(VIA, "1.1 other.com".parse().unwrap());
+    headers.insert(TE, "trailers".parse().unwrap());
+    headers.insert(VARY, "*".parse().unwrap());
+
+    headers.retain(|name, _| *name != CONNECTION && *name != VIA);
+
+    assert_eq!(headers.len(), 2);
+    assert_eq!(headers.keys_len(), 2);
+    assert!(!headers.contains_key(CONNECTION));
+    assert!(!headers.contains_key(VIA));
+    assert_eq!(headers[TE], "trailers");
+    assert_eq!(headers[VARY], "*");
+}
+
+#[test]
+fn retain_drops_first_value() {
+    let mut headers = HeaderMap::new();
+    headers.insert(SET_COOKIE, "a".parse().unwrap());
+    headers.append(SET_COOKIE, "b".parse().unwrap());
+    headers.append(SET_COOKIE, "c".parse().unwrap());
+
+    headers.retain(|_, value| value != "a");
+
+    assert_eq!(headers.len(), 2);
+    assert_eq!(headers[SET_COOKIE], "b");
+    assert_eq!(values_of(&headers, SET_COOKIE), ["b", "c"]);
+}
+
+#[test]
+fn retain_drops_middle_and_last_values() {
+    let mut headers = HeaderMap::new();
+    for value in ["a", "b", "c", "d", "e"] {
+        headers.append(SET_COOKIE, value.parse().unwrap());
+    }
+
+    headers.retain(|_, value| value != "b" && value != "e");
+
+    assert_eq!(headers.len(), 3);
+    assert_eq!(values_of(&headers, SET_COOKIE), ["a", "c", "d"]);
+
+    // The value list stays usable at both ends.
+    headers.append(SET_COOKIE, "f".parse().unwrap());
+    assert_eq!(values_of(&headers, SET_COOKIE), ["a", "c", "d", "f"]);
+    let mut iter = headers.get_all(SET_COOKIE).iter();
+    assert_eq!(iter.next_back().unwrap(), "f");
+    assert_eq!(iter.next().unwrap(), "a");
+}
+
+#[test]
+fn retain_drops_all_values_of_a_name() {
+    let mut headers = HeaderMap::new();
+    headers.append(SET_COOKIE, "a".parse().unwrap());
+    headers.append(SET_COOKIE, "b".parse().unwrap());
+    headers.insert(VARY, "*".parse().unwrap());
+    headers.append(VIA, "x".parse().unwrap());
+    headers.append(VIA, "y".parse().unwrap());
+
+    headers.retain(|name, _| *name != SET_COOKIE);
+
+    assert_eq!(headers.len(), 3);
+    assert_eq!(headers.keys_len(), 2);
+    assert!(headers.get(SET_COOKIE).is_none());
+    assert!(headers.get_all(SET_COOKIE).iter().next().is_none());
+    assert_eq!(headers[VARY], "*");
+    assert_eq!(values_of(&headers, VIA), ["x", "y"]);
+}
+
+#[test]
+fn retain_visits_every_value_once_and_allows_mutation() {
+    let mut headers: HeaderMap<u32> = HeaderMap::default();
+    headers.insert("x-a", 1);
+    headers.append("x-b", 2);
+    headers.append("x-b", 3);
+    headers.append("x-b", 4);
+    headers.insert("x-c", 5);
+
+    let mut seen = Vec::new();
+    headers.retain(|name, value| {
+        seen.push((name.as_str().to_owned(), *value));
+        *value *= 10;
+        *value != 30
+    });
+
+    seen.sort();
+    assert_eq!(
+        seen,
+        [
+            ("x-a".to_owned(), 1),
+            ("x-b".to_owned(), 2),
+            ("x-b".to_owned(), 3),
+            ("x-b".to_owned(), 4),
+            ("x-c".to_owned(), 5),
+        ]
+    );
+    assert_eq!(headers.len(), 4);
+    assert_eq!(headers["x-a"], 10);
+    assert_eq!(
+        headers.get_all("x-b").iter().copied().collect::<Vec<_>>(),
+        [20, 40]
+    );
+    assert_eq!(headers["x-c"], 50);
+}
+
+#[test]
+fn retain_all_and_none() {
+    let mut headers = HeaderMap::new();
+    headers.retain(|_, _| false);
+    assert!(headers.is_empty());
+
+    headers.insert(VARY, "*".parse().unwrap());
+    headers.append(VIA, "x".parse().unwrap());
+    headers.append(VIA, "y".parse().unwrap());
+
+    headers.retain(|_, _| true);
+    assert_eq!(headers.len(), 3);
+    assert_eq!(values_of(&headers, VIA), ["x", "y"]);
+
+    headers.retain(|_, _| false);
+    assert!(headers.is_empty());
+    assert_eq!(headers.keys_len(), 0);
+    assert!(headers.get(VARY).is_none());
+    assert!(headers.get(VIA).is_none());
+
+    // The emptied map is still fully usable.
+    headers.insert(VARY, "*".parse().unwrap());
+    headers.append(VIA, "z".parse().unwrap());
+    assert_eq!(headers.len(), 2);
+    assert_eq!(headers[VARY], "*");
+    assert_eq!(values_of(&headers, VIA), ["z"]);
+}
+
+#[test]
+fn retain_many_entries() {
+    let mut headers: HeaderMap<usize> = HeaderMap::default();
+    for i in 0..500 {
+        let name: HeaderName = format!("x-header-{}", i).parse().unwrap();
+        headers.insert(name.clone(), i);
+        if i % 3 == 0 {
+            headers.append(name.clone(), i + 1000);
+            headers.append(name, i + 2000);
+        }
+    }
+
+    headers.retain(|_, value| *value % 2 == 0);
+
+    for i in 0..500 {
+        let name = format!("x-header-{}", i);
+        let expected: Vec<usize> = if i % 3 == 0 {
+            vec![i, i + 1000, i + 2000]
+        } else {
+            vec![i]
+        }
+        .into_iter()
+        .filter(|v| v % 2 == 0)
+        .collect();
+        let actual: Vec<usize> = headers.get_all(&name).iter().copied().collect();
+        assert_eq!(actual, expected, "{}", name);
+    }
+
+    let expected_len = (0..500)
+        .map(|i| {
+            if i % 3 == 0 {
+                [i, i + 1000, i + 2000]
+                    .iter()
+                    .filter(|v| *v % 2 == 0)
+                    .count()
+            } else {
+                (i % 2 == 0) as usize
+            }
+        })
+        .sum::<usize>();
+    assert_eq!(headers.len(), expected_len);
+    assert_eq!(headers.iter().count(), expected_len);
+}
+
+#[test]
+fn retain_predicate_panic_leaves_map_consistent() {
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    let mut headers = HeaderMap::new();
+    for value in ["a", "b", "c", "d"] {
+        headers.append(SET_COOKIE, value.parse().unwrap());
+    }
+    headers.insert(VARY, "*".parse().unwrap());
+    headers.insert(VIA, "x".parse().unwrap());
+
+    let mut calls = 0;
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        headers.retain(|_, value| {
+            calls += 1;
+            assert!(calls < 4, "intentional predicate panic");
+            value != "a" && value != "b"
+        })
+    }));
+    assert!(result.is_err());
+
+    // Whatever was removed before the panic is gone, the rest is intact.
+    let len = headers.len();
+    assert_eq!(headers.iter().count(), len);
+    let total: usize = headers
+        .keys()
+        .map(|k| headers.get_all(k).iter().count())
+        .sum();
+    assert_eq!(total, len);
+
+    headers.retain(|_, _| true);
+    assert_eq!(headers.len(), len);
+    headers.retain(|_, _| false);
+    assert!(headers.is_empty());
+}
+
+#[test]
+fn retain_drop_panic_leaves_map_consistent() {
+    use std::cell::Cell;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    struct Tracked<'a> {
+        id: usize,
+        panic_on_drop: bool,
+        drops: &'a [Cell<usize>],
+    }
+
+    impl Drop for Tracked<'_> {
+        fn drop(&mut self) {
+            let count = &self.drops[self.id];
+            count.set(count.get() + 1);
+            if self.panic_on_drop {
+                panic!("intentional drop panic");
+            }
+        }
+    }
+
+    let names = ["x-a", "x-a", "x-b", "x-c"];
+
+    for discarded in 0..3 {
+        let drops: Vec<Cell<usize>> = names.iter().map(|_| Cell::new(0)).collect();
+        let mut map: HeaderMap<Tracked<'_>> = HeaderMap::default();
+        for (id, name) in names.iter().enumerate() {
+            let value = Tracked {
+                id,
+                panic_on_drop: id == discarded,
+                drops: &drops,
+            };
+            map.append(*name, value);
+        }
+
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            map.retain(|_, value| value.id != discarded)
+        }));
+        assert!(result.is_err());
+
+        assert_eq!(map.len(), names.len() - 1);
+        for name in ["x-a", "x-b", "x-c"] {
+            let expected: Vec<usize> = (0..names.len())
+                .filter(|&id| names[id] == name && id != discarded)
+                .collect();
+            let forward: Vec<usize> = map.get_all(name).iter().map(|v| v.id).collect();
+            let mut backward: Vec<usize> = map.get_all(name).iter().rev().map(|v| v.id).collect();
+            backward.reverse();
+            assert_eq!(forward, expected, "{} forward", name);
+            assert_eq!(backward, expected, "{} backward", name);
+        }
+
+        drop(map);
+        let counts: Vec<usize> = drops.iter().map(Cell::get).collect();
+        assert_eq!(counts, [1, 1, 1, 1], "each value dropped exactly once");
+    }
 }

@@ -2006,6 +2006,9 @@ impl Span {
     /// An error can also occur when adding the span to the relative
     /// datetime given results in overflow.
     ///
+    /// An error is also returned if a time zone transition makes the
+    /// calendar unit used for totaling have zero elapsed time.
+    ///
     /// Callers may use [`SpanArithmetic::days_are_24_hours`] as a special
     /// marker instead of providing a relative civil date to indicate that
     /// all days should be 24 hours long. This also results in treating all
@@ -2188,6 +2191,9 @@ impl Span {
     /// if the span is too big to fit into the requested unit configuration.
     /// For example, a span like `19_998.years()` cannot be represented with a
     /// 64-bit integer number of nanoseconds.
+    ///
+    /// An error is also returned if a time zone transition makes a calendar
+    /// unit used for rounding have zero elapsed time.
     ///
     /// Callers may use [`SpanArithmetic::days_are_24_hours`] as a special
     /// marker instead of providing a relative civil date to indicate that
@@ -4871,7 +4877,7 @@ impl<'a> SpanTotal<'a> {
         let sign = relspan.span.get_sign();
         // A zero span has no direction in which to measure the length of
         // `self.unit` below, so `unit_start_and_end` would be asked to add
-        // zero units and fail its assertion. The total is always zero anyway.
+        // zero units and return an error. The total is always zero anyway.
         if sign.is_zero() {
             return Ok(0.0);
         }
@@ -5351,6 +5357,19 @@ impl<'a> SpanRound<'a> {
     #[inline]
     pub fn days_are_24_hours(self) -> SpanRound<'a> {
         self.relative(SpanRelativeTo::days_are_24_hours())
+    }
+
+    /// Adjust the rounding mode for rounding before negating a span.
+    #[inline]
+    pub(crate) fn negate_rounding_mode(self) -> SpanRound<'a> {
+        let mode = match self.mode {
+            RoundMode::Ceil => RoundMode::Floor,
+            RoundMode::Floor => RoundMode::Ceil,
+            RoundMode::HalfCeil => RoundMode::HalfFloor,
+            RoundMode::HalfFloor => RoundMode::HalfCeil,
+            mode => mode,
+        };
+        self.mode(mode)
     }
 
     /// Returns the configured smallest unit on this round configuration.
@@ -6047,21 +6066,9 @@ impl<'a> Relative<'a> {
                 RelativeSpanKind::ZonedDateTime { start, end }
             }
         };
-        let relspan = kind.into_relative_span(largest)?;
-        if !span.get_sign().is_zero()
-            && !relspan.span.get_sign().is_zero()
-            && span.get_sign() != relspan.span.get_sign()
-        {
-            // I haven't quite figured out when this case is hit. I think it's
-            // actually impossible right? Balancing a duration should not flip
-            // the sign.
-            //
-            // ref: https://github.com/fullcalendar/temporal-polyfill/blob/9e001042864394247181d1a5d591c18057ce32d2/packages/temporal-polyfill/src/internal/durationMath.ts#L236-L238
-            unreachable!(
-                "balanced span should have same sign as original span"
-            )
-        }
-        Ok(relspan)
+        // Resolving calendar units across a gap or fold longer than a day can
+        // reverse the span's sign. Balance using the resulting instants.
+        kind.into_relative_span(largest)
     }
 
     /// Rounds the given span using the given rounding configuration.
@@ -6410,13 +6417,18 @@ impl Nudge {
         assert!(increment.unit() <= Unit::Day);
 
         let sign = balanced.get_sign();
-        let balanced_nanos = balanced.to_invariant_duration();
+        // Preserve weeks while rounding the remaining days and time, just as
+        // months and years are preserved. Defer any week carry to `bubble`.
+        let balanced_nanos = balanced.weeks(0).to_invariant_duration();
         let rounded_nanos = increment.round(mode, balanced_nanos)?;
-        let span = Span::from_invariant_duration(largest, rounded_nanos)
-            .context(E::ConvertNanoseconds { unit: largest })?
-            .years(balanced.get_years())
-            .months(balanced.get_months())
-            .weeks(balanced.get_weeks());
+        let span = Span::from_invariant_duration(
+            largest.min(Unit::Day),
+            rounded_nanos,
+        )
+        .context(E::ConvertNanoseconds { unit: largest })?
+        .years(balanced.get_years())
+        .months(balanced.get_months())
+        .weeks(balanced.get_weeks());
 
         let diff_nanos = rounded_nanos - balanced_nanos;
         let diff_days =
@@ -6597,7 +6609,7 @@ impl Nudge {
         let rounded_relative_end = if beyond_day_nanos.is_zero()
             || beyond_day_nanos.sign() == sign
         {
-            day_delta += 1;
+            day_delta = sign.as_i32();
             rounded_time_nanos = increment.round(mode, beyond_day_nanos)?;
             relative1 + rounded_time_nanos
         } else {
@@ -6713,7 +6725,9 @@ fn round_span_invariant(
 /// # Errors
 ///
 /// This returns an error if adding the units overflows, or if doing the span
-/// arithmetic on `relative` overflows.
+/// arithmetic on `relative` overflows. An error is also returned if the
+/// resulting timestamps are equal, as can happen when a time zone skips an
+/// entire day.
 fn unit_start_and_end(
     relative: &Relative<'_>,
     span: Span,
@@ -6725,15 +6739,12 @@ fn unit_start_and_end(
     let span_amount = span.try_unit(unit, amount)?;
     let relative0 = relative.checked_add(span)?.to_duration();
     let relative1 = relative.checked_add(span_amount)?.to_duration();
-    // This assertion gives better failure modes to what would otherwise be
-    // subtle errors downstream if the durations returned here were equivalent.
-    // It would imply that the physical time duration between them is zero,
-    // and thus adding two spans---where one is strictly bigger/smaller than
-    // the other---would produce identical timestamps.
-    assert_ne!(
-        relative0, relative1,
-        "adding different spans should produce different timestamps"
-    );
+    // A skipped day can make these equal. For example, adding -1 day to
+    // 2011-12-31 in Pacific/Apia resolves forward to the same timestamp.
+    // Rounding and totaling need a non-zero interval to measure progress.
+    if relative0 == relative1 {
+        return Err(Error::from(E::ZeroLengthUnit { unit }));
+    }
     Ok((relative0, relative1))
 }
 
@@ -6876,6 +6887,86 @@ mod tests {
         }
         let opts = SpanRound::new().smallest(Unit::Hour).largest(Unit::Day);
         span_eq!(Span::new().round(opts.relative(&zdt)).unwrap(), Span::new());
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/761>.
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn test_relative_span_changes_sign() {
+        let tz = TimeZone::posix("EST+13EDT-13,M3.2.0,M11.1.0").unwrap();
+        for (second, span, hours) in [
+            // Subtracting a day across the spring gap moves forward.
+            (1_710_082_800, -1.day(), 2),
+            // Adding a day across the autumn fold moves backward.
+            (1_730_552_400, 1.day(), -2),
+        ] {
+            let relative = Timestamp::from_second(second)
+                .unwrap()
+                .to_zoned_datetime(tz.clone());
+            let end = relative.checked_add(span).unwrap();
+            let duration = SignedDuration::from_hours(hours);
+            assert_eq!(relative.duration_until(&end), duration);
+
+            let rounded =
+                span.round(SpanRound::new().relative(&relative)).unwrap();
+            span_eq!(rounded, hours.hours());
+            assert_eq!(relative.checked_add(rounded).unwrap(), end);
+            assert_eq!(span.to_duration(&relative).unwrap(), duration);
+            assert_eq!(
+                span.total((Unit::Hour, &relative)).unwrap(),
+                hours as f64
+            );
+        }
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/735>.
+    #[test]
+    fn test_round_and_total_skipped_day() {
+        if crate::tz::db().is_definitively_empty() {
+            return;
+        }
+
+        // These match @js-temporal/polyfill 0.5.1: rounding and totaling a
+        // duration over a zero-length calendar day return errors.
+        for (zone, d) in [
+            ("Pacific/Kwajalein", date(1993, 8, 22)),
+            ("Pacific/Apia", date(2011, 12, 31)),
+            ("Pacific/Fakaofo", date(2011, 12, 31)),
+        ] {
+            let relative = d.at(1, 0, 0, 0).in_tz(zone).unwrap();
+            let span = -1.day().minutes(17);
+            for smallest in [Unit::Day, Unit::Hour] {
+                let options = SpanRound::new()
+                    .largest(Unit::Day)
+                    .smallest(smallest)
+                    .relative(&relative);
+                assert!(span.round(options).is_err(), "{relative}");
+            }
+            assert!(span.total((Unit::Day, &relative)).is_err());
+
+            // Invariant units don't require measuring the skipped day.
+            let options = SpanRound::new()
+                .largest(Unit::Hour)
+                .smallest(Unit::Hour)
+                .relative(&relative);
+            span_eq!(span.round(options).unwrap(), Span::new());
+            assert_eq!(
+                span.total((Unit::Hour, &relative)).unwrap(),
+                -17.0 / 60.0,
+            );
+            span_eq!(
+                1.day()
+                    .minutes(17)
+                    .round(
+                        SpanRound::new()
+                            .largest(Unit::Day)
+                            .smallest(Unit::Hour)
+                            .relative(&relative),
+                    )
+                    .unwrap(),
+                1.day(),
+            );
+        }
     }
 
     #[test]
@@ -7095,6 +7186,123 @@ mod tests {
         let options = SpanRound::new().largest(Unit::Year).relative(&relative);
         let rounded = span.round(options).unwrap();
         span_eq!(rounded, 3.hours());
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/738>.
+    #[test]
+    fn test_round_relative_zoned_time_negative_day_carry() {
+        let relative = date(2024, 6, 1)
+            .at(0, 0, 0, 0)
+            .to_zoned_datetime(TimeZone::UTC)
+            .unwrap();
+        // Whether 23h30m and 23h50m round away from zero into a whole day.
+        let cases = [
+            (RoundMode::Ceil, [false, false]),
+            (RoundMode::Floor, [true, true]),
+            (RoundMode::Expand, [true, true]),
+            (RoundMode::Trunc, [false, false]),
+            (RoundMode::HalfCeil, [false, true]),
+            (RoundMode::HalfFloor, [true, true]),
+            (RoundMode::HalfExpand, [true, true]),
+            (RoundMode::HalfTrunc, [false, true]),
+            (RoundMode::HalfEven, [true, true]),
+        ];
+        for days in [0, 1] {
+            for (index, minute) in [30, 50].into_iter().enumerate() {
+                let span = -Span::new().days(days).hours(23).minutes(minute);
+                for (mode, carry) in cases {
+                    let expected = if carry[index] {
+                        -(days + 1).days()
+                    } else {
+                        -Span::new().days(days).hours(23)
+                    };
+                    let options = SpanRound::new()
+                        .largest(Unit::Day)
+                        .smallest(Unit::Hour)
+                        .mode(mode);
+                    span_eq!(
+                        span.round(options.relative(relative.datetime()))
+                            .unwrap(),
+                        expected,
+                        "civil {span}, {mode:?}",
+                    );
+                    span_eq!(
+                        span.round(options.relative(&relative)).unwrap(),
+                        expected,
+                        "zoned {span}, {mode:?}",
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_round_relative_zoned_time_negative_day_carry_units() {
+        let relative = date(2024, 6, 1)
+            .at(0, 0, 0, 0)
+            .to_zoned_datetime(TimeZone::UTC)
+            .unwrap();
+        let cases = [
+            (Unit::Hour, 1),
+            (Unit::Minute, 1),
+            (Unit::Second, 1),
+            (Unit::Millisecond, 1),
+            (Unit::Microsecond, 1),
+            (Unit::Nanosecond, 2),
+        ];
+        for days in [0, 1] {
+            let span = -Span::new()
+                .days(days)
+                .hours(23)
+                .minutes(59)
+                .seconds(59)
+                .nanoseconds(999_999_999);
+            for (unit, increment) in cases {
+                let options = SpanRound::new()
+                    .largest(Unit::Day)
+                    .smallest(unit)
+                    .increment(increment)
+                    .mode(RoundMode::Expand);
+                span_eq!(
+                    span.round(options.relative(&relative)).unwrap(),
+                    -(days + 1).days(),
+                    "{span}, {unit:?}, increment {increment}",
+                );
+            }
+        }
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/758>.
+    #[test]
+    fn test_round_relative_weeks_day_increment() {
+        let dt = date(2020, 1, 15).at(12, 0, 0, 0);
+        let zdt = dt.to_zoned_datetime(TimeZone::UTC).unwrap();
+        for (span, increment, mode, expected) in [
+            (1.week().days(1), 2, RoundMode::Trunc, 1.week()),
+            (1.week().days(1), 2, RoundMode::Ceil, 1.week().days(2)),
+            (1.week().days(1), 2, RoundMode::HalfEven, 1.week()),
+            (1.week().days(1), 3, RoundMode::Trunc, 1.week()),
+            (-1.week().days(1), 2, RoundMode::Trunc, -1.week()),
+            (-1.week().days(1), 2, RoundMode::Floor, -1.week().days(2)),
+            (6.days().hours(12), 1, RoundMode::Ceil, 1.week()),
+            (-6.days().hours(12), 1, RoundMode::Floor, -1.week()),
+        ] {
+            let options = SpanRound::new()
+                .largest(Unit::Week)
+                .smallest(Unit::Day)
+                .increment(increment)
+                .mode(mode);
+            span_eq!(
+                span.round(options.relative(dt)).unwrap(),
+                expected,
+                "civil {span}, {mode:?}, increment {increment}",
+            );
+            span_eq!(
+                span.round(options.relative(&zdt)).unwrap(),
+                expected,
+                "UTC {span}, {mode:?}, increment {increment}",
+            );
+        }
     }
 
     #[test]

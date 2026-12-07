@@ -1,73 +1,82 @@
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("gpedit.dll" "system" fn BrowseForGPO(lpbrowseinfo : *mut GPOBROWSEINFO) -> windows_sys::core::HRESULT);
 windows_link::link!("advapi32.dll" "system" fn CommandLineFromMsiDescriptor(descriptor : windows_sys::core::PCWSTR, commandline : windows_sys::core::PWSTR, commandlinelength : *mut u32) -> u32);
 windows_link::link!("gpedit.dll" "system" fn CreateGPOLink(lpgpo : windows_sys::core::PCWSTR, lpcontainer : windows_sys::core::PCWSTR, fhighpriority : windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
 windows_link::link!("gpedit.dll" "system" fn DeleteAllGPOLinks(lpcontainer : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("gpedit.dll" "system" fn DeleteGPOLink(lpgpo : windows_sys::core::PCWSTR, lpcontainer : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
-windows_link::link!("userenv.dll" "system" fn EnterCriticalPolicySection(bmachine : windows_sys::core::BOOL) -> super::super::Foundation:: HANDLE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn EnterCriticalPolicySection(bmachine : windows_sys::core::BOOL) -> super::super::Foundation::HANDLE);
 windows_link::link!("gpedit.dll" "system" fn ExportRSoPData(lpnamespace : windows_sys::core::PCWSTR, lpfilename : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("userenv.dll" "system" fn FreeGPOListA(pgpolist : *const GROUP_POLICY_OBJECTA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("userenv.dll" "system" fn FreeGPOListW(pgpolist : *const GROUP_POLICY_OBJECTW) -> windows_sys::core::BOOL);
 windows_link::link!("userenv.dll" "system" fn GenerateGPNotification(bmachine : windows_sys::core::BOOL, lpwszmgmtproduct : windows_sys::core::PCWSTR, dwmgmtproductoptions : u32) -> u32);
-#[cfg(feature = "Win32_Security")]
-windows_link::link!("userenv.dll" "system" fn GetAppliedGPOListA(dwflags : u32, pmachinename : windows_sys::core::PCSTR, psiduser : super::super::Security:: PSID, pguidextension : *const windows_sys::core::GUID, ppgpolist : *mut *mut GROUP_POLICY_OBJECTA) -> u32);
-#[cfg(feature = "Win32_Security")]
-windows_link::link!("userenv.dll" "system" fn GetAppliedGPOListW(dwflags : u32, pmachinename : windows_sys::core::PCWSTR, psiduser : super::super::Security:: PSID, pguidextension : *const windows_sys::core::GUID, ppgpolist : *mut *mut GROUP_POLICY_OBJECTW) -> u32);
-windows_link::link!("userenv.dll" "system" fn GetGPOListA(htoken : super::super::Foundation:: HANDLE, lpname : windows_sys::core::PCSTR, lphostname : windows_sys::core::PCSTR, lpcomputername : windows_sys::core::PCSTR, dwflags : u32, pgpolist : *mut *mut GROUP_POLICY_OBJECTA) -> windows_sys::core::BOOL);
-windows_link::link!("userenv.dll" "system" fn GetGPOListW(htoken : super::super::Foundation:: HANDLE, lpname : windows_sys::core::PCWSTR, lphostname : windows_sys::core::PCWSTR, lpcomputername : windows_sys::core::PCWSTR, dwflags : u32, pgpolist : *mut *mut GROUP_POLICY_OBJECTW) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("userenv.dll" "system" fn GetAppliedGPOListA(dwflags : u32, pmachinename : windows_sys::core::PCSTR, psiduser : super::super::Security::PSID, pguidextension : *const windows_sys::core::GUID, ppgpolist : *mut *mut GROUP_POLICY_OBJECTA) -> u32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("userenv.dll" "system" fn GetAppliedGPOListW(dwflags : u32, pmachinename : windows_sys::core::PCWSTR, psiduser : super::super::Security::PSID, pguidextension : *const windows_sys::core::GUID, ppgpolist : *mut *mut GROUP_POLICY_OBJECTW) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn GetGPOListA(htoken : super::super::Foundation::HANDLE, lpname : windows_sys::core::PCSTR, lphostname : windows_sys::core::PCSTR, lpcomputername : windows_sys::core::PCSTR, dwflags : u32, pgpolist : *mut *mut GROUP_POLICY_OBJECTA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn GetGPOListW(htoken : super::super::Foundation::HANDLE, lpname : windows_sys::core::PCWSTR, lphostname : windows_sys::core::PCWSTR, lpcomputername : windows_sys::core::PCWSTR, dwflags : u32, pgpolist : *mut *mut GROUP_POLICY_OBJECTW) -> windows_sys::core::BOOL);
 windows_link::link!("advapi32.dll" "system" fn GetLocalManagedApplicationData(productcode : windows_sys::core::PCWSTR, displayname : *mut windows_sys::core::PWSTR, supporturl : *mut windows_sys::core::PWSTR));
 windows_link::link!("advapi32.dll" "system" fn GetLocalManagedApplications(buserapps : windows_sys::core::BOOL, pdwapps : *mut u32, prglocalapps : *mut *mut LOCALMANAGEDAPPLICATION) -> u32);
 #[cfg(feature = "Win32_UI_Shell")]
-windows_link::link!("advapi32.dll" "system" fn GetManagedApplicationCategories(dwreserved : u32, pappcategory : *mut super::super::UI::Shell:: APPCATEGORYINFOLIST) -> u32);
+windows_link::link!("advapi32.dll" "system" fn GetManagedApplicationCategories(dwreserved : u32, pappcategory : *mut super::super::UI::Shell::APPCATEGORYINFOLIST) -> u32);
 windows_link::link!("advapi32.dll" "system" fn GetManagedApplications(pcategory : *const windows_sys::core::GUID, dwqueryflags : u32, dwinfolevel : u32, pdwapps : *mut u32, prgmanagedapps : *mut *mut MANAGEDAPPLICATION) -> u32);
 windows_link::link!("gpedit.dll" "system" fn ImportRSoPData(lpnamespace : windows_sys::core::PCWSTR, lpfilename : windows_sys::core::PCWSTR) -> windows_sys::core::HRESULT);
 windows_link::link!("advapi32.dll" "system" fn InstallApplication(pinstallinfo : *const INSTALLDATA) -> u32);
-windows_link::link!("userenv.dll" "system" fn LeaveCriticalPolicySection(hsection : super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn LeaveCriticalPolicySection(hsection : super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
 windows_link::link!("userenv.dll" "system" fn ProcessGroupPolicyCompleted(extensionid : *const windows_sys::core::GUID, pasynchandle : usize, dwstatus : u32) -> u32);
 windows_link::link!("userenv.dll" "system" fn ProcessGroupPolicyCompletedEx(extensionid : *const windows_sys::core::GUID, pasynchandle : usize, dwstatus : u32, rsopstatus : windows_sys::core::HRESULT) -> u32);
 windows_link::link!("userenv.dll" "system" fn RefreshPolicy(bmachine : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
 windows_link::link!("userenv.dll" "system" fn RefreshPolicyEx(bmachine : windows_sys::core::BOOL, dwoptions : u32) -> windows_sys::core::BOOL);
-windows_link::link!("userenv.dll" "system" fn RegisterGPNotification(hevent : super::super::Foundation:: HANDLE, bmachine : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Security")]
-windows_link::link!("userenv.dll" "system" fn RsopAccessCheckByType(psecuritydescriptor : super::super::Security:: PSECURITY_DESCRIPTOR, pprincipalselfsid : super::super::Security:: PSID, prsoptoken : *const core::ffi::c_void, dwdesiredaccessmask : u32, pobjecttypelist : *const super::super::Security:: OBJECT_TYPE_LIST, objecttypelistlength : u32, pgenericmapping : *const super::super::Security:: GENERIC_MAPPING, pprivilegeset : *const super::super::Security:: PRIVILEGE_SET, pdwprivilegesetlength : *const u32, pdwgrantedaccessmask : *mut u32, pbaccessstatus : *mut windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn RegisterGPNotification(hevent : super::super::Foundation::HANDLE, bmachine : windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("userenv.dll" "system" fn RsopAccessCheckByType(psecuritydescriptor : super::super::Security::PSECURITY_DESCRIPTOR, pprincipalselfsid : super::super::Security::PSID, prsoptoken : *const core::ffi::c_void, dwdesiredaccessmask : u32, pobjecttypelist : *const super::super::Security::OBJECT_TYPE_LIST, objecttypelistlength : u32, pgenericmapping : *const super::super::Security::GENERIC_MAPPING, pprivilegeset : *const super::super::Security::PRIVILEGE_SET, pdwprivilegesetlength : *const u32, pdwgrantedaccessmask : *mut u32, pbaccessstatus : *mut windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
 windows_link::link!("userenv.dll" "system" fn RsopFileAccessCheck(pszfilename : windows_sys::core::PCWSTR, prsoptoken : *const core::ffi::c_void, dwdesiredaccessmask : u32, pdwgrantedaccessmask : *mut u32, pbaccessstatus : *mut windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Wmi")]
-windows_link::link!("userenv.dll" "system" fn RsopResetPolicySettingStatus(dwflags : u32, pservices : * mut core::ffi::c_void, psettinginstance : * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Wmi")]
-windows_link::link!("userenv.dll" "system" fn RsopSetPolicySettingStatus(dwflags : u32, pservices : * mut core::ffi::c_void, psettinginstance : * mut core::ffi::c_void, ninfo : u32, pstatus : *const POLICYSETTINGSTATUSINFO) -> windows_sys::core::HRESULT);
+windows_link::link!("userenv.dll" "system" fn RsopResetPolicySettingStatus(dwflags : u32, pservices : *mut core::ffi::c_void, psettinginstance : *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Wmi"))]
+windows_link::link!("userenv.dll" "system" fn RsopSetPolicySettingStatus(dwflags : u32, pservices : *mut core::ffi::c_void, psettinginstance : *mut core::ffi::c_void, ninfo : u32, pstatus : *const POLICYSETTINGSTATUSINFO) -> windows_sys::core::HRESULT);
 windows_link::link!("advapi32.dll" "system" fn UninstallApplication(productcode : windows_sys::core::PCWSTR, dwstatus : u32) -> u32);
-windows_link::link!("userenv.dll" "system" fn UnregisterGPNotification(hevent : super::super::Foundation:: HANDLE) -> windows_sys::core::BOOL);
-pub const ABSENT: APPSTATE = 0i32;
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("userenv.dll" "system" fn UnregisterGPNotification(hevent : super::super::Foundation::HANDLE) -> windows_sys::core::BOOL);
+pub const ABSENT: APPSTATE = 0;
 pub const ADMXCOMMENTS_EXTENSION_GUID: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6c5a2a86_9eb3_42b9_aa83_a7371ba011b9);
-pub const APPNAME: INSTALLSPECTYPE = 1i32;
+pub const APPNAME: INSTALLSPECTYPE = 1;
 pub type APPSTATE = i32;
-pub const ASSIGNED: APPSTATE = 1i32;
+pub const ASSIGNED: APPSTATE = 1;
 pub const CLSID_GPESnapIn: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8fc0b734_a0e1_11d1_a7d3_0000f87571e3);
 pub const CLSID_GroupPolicyObject: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xea502722_a23d_11d1_a7d3_0000f87571e3);
 pub const CLSID_RSOPSnapIn: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6dc3804b_7212_458d_adb0_9a07e2ae1fa2);
-pub const COMCLASS: INSTALLSPECTYPE = 4i32;
-pub const FILEEXT: INSTALLSPECTYPE = 2i32;
-pub const FLAG_ASSUME_COMP_WQLFILTER_TRUE: u32 = 33554432u32;
-pub const FLAG_ASSUME_SLOW_LINK: u32 = 536870912u32;
-pub const FLAG_ASSUME_USER_WQLFILTER_TRUE: u32 = 67108864u32;
-pub const FLAG_FORCE_CREATENAMESPACE: u32 = 4u32;
-pub const FLAG_LOOPBACK_MERGE: u32 = 268435456u32;
-pub const FLAG_LOOPBACK_REPLACE: u32 = 134217728u32;
-pub const FLAG_NO_COMPUTER: u32 = 2u32;
-pub const FLAG_NO_CSE_INVOKE: u32 = 1073741824u32;
-pub const FLAG_NO_GPO_FILTER: u32 = 2147483648u32;
-pub const FLAG_NO_USER: u32 = 1u32;
-pub const FLAG_PLANNING_MODE: u32 = 16777216u32;
-pub const GPC_BLOCK_POLICY: u32 = 1u32;
-pub const GPHintDomain: GROUP_POLICY_HINT_TYPE = 3i32;
-pub const GPHintMachine: GROUP_POLICY_HINT_TYPE = 1i32;
-pub const GPHintOrganizationalUnit: GROUP_POLICY_HINT_TYPE = 4i32;
-pub const GPHintSite: GROUP_POLICY_HINT_TYPE = 2i32;
-pub const GPHintUnknown: GROUP_POLICY_HINT_TYPE = 0i32;
-pub const GPLinkDomain: GPO_LINK = 3i32;
-pub const GPLinkMachine: GPO_LINK = 1i32;
-pub const GPLinkOrganizationalUnit: GPO_LINK = 4i32;
-pub const GPLinkSite: GPO_LINK = 2i32;
-pub const GPLinkUnknown: GPO_LINK = 0i32;
+pub const COMCLASS: INSTALLSPECTYPE = 4;
+pub const FILEEXT: INSTALLSPECTYPE = 2;
+pub const FLAG_ASSUME_COMP_WQLFILTER_TRUE: u32 = 33554432;
+pub const FLAG_ASSUME_SLOW_LINK: u32 = 536870912;
+pub const FLAG_ASSUME_USER_WQLFILTER_TRUE: u32 = 67108864;
+pub const FLAG_FORCE_CREATENAMESPACE: u32 = 4;
+pub const FLAG_LOOPBACK_MERGE: u32 = 268435456;
+pub const FLAG_LOOPBACK_REPLACE: u32 = 134217728;
+pub const FLAG_NO_COMPUTER: u32 = 2;
+pub const FLAG_NO_CSE_INVOKE: u32 = 1073741824;
+pub const FLAG_NO_GPO_FILTER: u32 = 2147483648;
+pub const FLAG_NO_USER: u32 = 1;
+pub const FLAG_PLANNING_MODE: u32 = 16777216;
+pub const GPC_BLOCK_POLICY: u32 = 1;
+pub const GPHintDomain: GROUP_POLICY_HINT_TYPE = 3;
+pub const GPHintMachine: GROUP_POLICY_HINT_TYPE = 1;
+pub const GPHintOrganizationalUnit: GROUP_POLICY_HINT_TYPE = 4;
+pub const GPHintSite: GROUP_POLICY_HINT_TYPE = 2;
+pub const GPHintUnknown: GROUP_POLICY_HINT_TYPE = 0;
+pub const GPLinkDomain: GPO_LINK = 3;
+pub const GPLinkMachine: GPO_LINK = 1;
+pub const GPLinkOrganizationalUnit: GPO_LINK = 4;
+pub const GPLinkSite: GPO_LINK = 2;
+pub const GPLinkUnknown: GPO_LINK = 0;
 pub const GPM: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xf5694708_88fe_4b35_babf_e56162d5fbc8);
 pub const GPMAsyncCancel: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x372796a9_76ec_479d_ad6c_556318ed5f9d);
 pub const GPMBackup: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xed1a54b8_5efa_482a_93c0_8ad86f0d68c3);
@@ -113,13 +122,14 @@ pub const GPMTemplate: windows_sys::core::GUID = windows_sys::core::GUID::from_u
 pub const GPMTrustee: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xc54a700d_19b6_4211_bcb0_e8e2475e471e);
 pub const GPMWMIFilter: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x626745d8_0dea_4062_bf60_cfc5b1ca1286);
 pub const GPMWMIFilterCollection: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x74dc6d28_e820_47d6_a0b8_f08d93d7fa33);
-pub const GPM_DONOTUSE_W2KDC: u32 = 2u32;
-pub const GPM_DONOT_VALIDATEDC: u32 = 1u32;
-pub const GPM_MIGRATIONTABLE_ONLY: u32 = 1u32;
-pub const GPM_PROCESS_SECURITY: u32 = 2u32;
-pub const GPM_USE_ANYDC: u32 = 1u32;
-pub const GPM_USE_PDC: u32 = 0u32;
+pub const GPM_DONOTUSE_W2KDC: u32 = 2;
+pub const GPM_DONOT_VALIDATEDC: u32 = 1;
+pub const GPM_MIGRATIONTABLE_ONLY: u32 = 1;
+pub const GPM_PROCESS_SECURITY: u32 = 2;
+pub const GPM_USE_ANYDC: u32 = 1;
+pub const GPM_USE_PDC: u32 = 0;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct GPOBROWSEINFO {
     pub dwSize: u32,
@@ -134,50 +144,51 @@ pub struct GPOBROWSEINFO {
     pub gpoType: GROUP_POLICY_OBJECT_TYPE,
     pub gpoHint: GROUP_POLICY_HINT_TYPE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for GPOBROWSEINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const GPOTypeDS: GROUP_POLICY_OBJECT_TYPE = 2i32;
-pub const GPOTypeLocal: GROUP_POLICY_OBJECT_TYPE = 0i32;
-pub const GPOTypeLocalGroup: GROUP_POLICY_OBJECT_TYPE = 4i32;
-pub const GPOTypeLocalUser: GROUP_POLICY_OBJECT_TYPE = 3i32;
-pub const GPOTypeRemote: GROUP_POLICY_OBJECT_TYPE = 1i32;
-pub const GPO_BROWSE_DISABLENEW: u32 = 1u32;
-pub const GPO_BROWSE_INITTOALL: u32 = 16u32;
-pub const GPO_BROWSE_NOCOMPUTERS: u32 = 2u32;
-pub const GPO_BROWSE_NODSGPOS: u32 = 4u32;
-pub const GPO_BROWSE_NOUSERGPOS: u32 = 32u32;
-pub const GPO_BROWSE_OPENBUTTON: u32 = 8u32;
-pub const GPO_BROWSE_SENDAPPLYONEDIT: u32 = 64u32;
-pub const GPO_FLAG_DISABLE: u32 = 1u32;
-pub const GPO_FLAG_FORCE: u32 = 2u32;
-pub const GPO_INFO_FLAG_ASYNC_FOREGROUND: u32 = 4096u32;
-pub const GPO_INFO_FLAG_BACKGROUND: u32 = 16u32;
-pub const GPO_INFO_FLAG_FORCED_REFRESH: u32 = 1024u32;
-pub const GPO_INFO_FLAG_LINKTRANSITION: u32 = 256u32;
-pub const GPO_INFO_FLAG_LOGRSOP_TRANSITION: u32 = 512u32;
-pub const GPO_INFO_FLAG_MACHINE: u32 = 1u32;
-pub const GPO_INFO_FLAG_NOCHANGES: u32 = 128u32;
-pub const GPO_INFO_FLAG_SAFEMODE_BOOT: u32 = 2048u32;
-pub const GPO_INFO_FLAG_SLOWLINK: u32 = 32u32;
-pub const GPO_INFO_FLAG_VERBOSE: u32 = 64u32;
+pub const GPOTypeDS: GROUP_POLICY_OBJECT_TYPE = 2;
+pub const GPOTypeLocal: GROUP_POLICY_OBJECT_TYPE = 0;
+pub const GPOTypeLocalGroup: GROUP_POLICY_OBJECT_TYPE = 4;
+pub const GPOTypeLocalUser: GROUP_POLICY_OBJECT_TYPE = 3;
+pub const GPOTypeRemote: GROUP_POLICY_OBJECT_TYPE = 1;
+pub const GPO_BROWSE_DISABLENEW: u32 = 1;
+pub const GPO_BROWSE_INITTOALL: u32 = 16;
+pub const GPO_BROWSE_NOCOMPUTERS: u32 = 2;
+pub const GPO_BROWSE_NODSGPOS: u32 = 4;
+pub const GPO_BROWSE_NOUSERGPOS: u32 = 32;
+pub const GPO_BROWSE_OPENBUTTON: u32 = 8;
+pub const GPO_BROWSE_SENDAPPLYONEDIT: u32 = 64;
+pub const GPO_FLAG_DISABLE: u32 = 1;
+pub const GPO_FLAG_FORCE: u32 = 2;
+pub const GPO_INFO_FLAG_ASYNC_FOREGROUND: u32 = 4096;
+pub const GPO_INFO_FLAG_BACKGROUND: u32 = 16;
+pub const GPO_INFO_FLAG_FORCED_REFRESH: u32 = 1024;
+pub const GPO_INFO_FLAG_LINKTRANSITION: u32 = 256;
+pub const GPO_INFO_FLAG_LOGRSOP_TRANSITION: u32 = 512;
+pub const GPO_INFO_FLAG_MACHINE: u32 = 1;
+pub const GPO_INFO_FLAG_NOCHANGES: u32 = 128;
+pub const GPO_INFO_FLAG_SAFEMODE_BOOT: u32 = 2048;
+pub const GPO_INFO_FLAG_SLOWLINK: u32 = 32;
+pub const GPO_INFO_FLAG_VERBOSE: u32 = 64;
 pub type GPO_LINK = i32;
-pub const GPO_LIST_FLAG_MACHINE: u32 = 1u32;
-pub const GPO_LIST_FLAG_NO_SECURITYFILTERS: u32 = 8u32;
-pub const GPO_LIST_FLAG_NO_WMIFILTERS: u32 = 4u32;
-pub const GPO_LIST_FLAG_SITEONLY: u32 = 2u32;
+pub const GPO_LIST_FLAG_MACHINE: u32 = 1;
+pub const GPO_LIST_FLAG_NO_SECURITYFILTERS: u32 = 8;
+pub const GPO_LIST_FLAG_NO_WMIFILTERS: u32 = 4;
+pub const GPO_LIST_FLAG_SITEONLY: u32 = 2;
 pub type GPO_OPEN_FLAGS = u32;
-pub const GPO_OPEN_LOAD_REGISTRY: GPO_OPEN_FLAGS = 1u32;
-pub const GPO_OPEN_READ_ONLY: GPO_OPEN_FLAGS = 2u32;
+pub const GPO_OPEN_LOAD_REGISTRY: GPO_OPEN_FLAGS = 1;
+pub const GPO_OPEN_READ_ONLY: GPO_OPEN_FLAGS = 2;
 pub type GPO_OPTIONS = u32;
-pub const GPO_OPTION_DISABLE_MACHINE: GPO_OPTIONS = 2u32;
-pub const GPO_OPTION_DISABLE_USER: GPO_OPTIONS = 1u32;
+pub const GPO_OPTION_DISABLE_MACHINE: GPO_OPTIONS = 2;
+pub const GPO_OPTION_DISABLE_USER: GPO_OPTIONS = 1;
 pub type GPO_SECTION = u32;
-pub const GPO_SECTION_MACHINE: GPO_SECTION = 2u32;
-pub const GPO_SECTION_ROOT: GPO_SECTION = 0u32;
-pub const GPO_SECTION_USER: GPO_SECTION = 1u32;
+pub const GPO_SECTION_MACHINE: GPO_SECTION = 2;
+pub const GPO_SECTION_ROOT: GPO_SECTION = 0;
+pub const GPO_SECTION_USER: GPO_SECTION = 1;
 pub const GP_DLLNAME: windows_sys::core::PCWSTR = windows_sys::core::w!("DllName");
 pub const GP_ENABLEASYNCHRONOUSPROCESSING: windows_sys::core::PCWSTR = windows_sys::core::w!("EnableAsynchronousProcessing");
 pub const GP_MAXNOGPOLISTCHANGESINTERVAL: windows_sys::core::PCWSTR = windows_sys::core::w!("MaxNoGPOListChangesInterval");
@@ -192,6 +203,7 @@ pub const GP_PROCESSGROUPPOLICY: windows_sys::core::PCWSTR = windows_sys::core::
 pub const GP_REQUIRESSUCCESSFULREGISTRY: windows_sys::core::PCWSTR = windows_sys::core::w!("RequiresSuccessfulRegistry");
 pub type GROUP_POLICY_HINT_TYPE = i32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct GROUP_POLICY_OBJECTA {
     pub dwOptions: u32,
@@ -202,18 +214,20 @@ pub struct GROUP_POLICY_OBJECTA {
     pub szGPOName: [i8; 50],
     pub GPOLink: GPO_LINK,
     pub lParam: super::super::Foundation::LPARAM,
-    pub pNext: *mut GROUP_POLICY_OBJECTA,
-    pub pPrev: *mut GROUP_POLICY_OBJECTA,
+    pub pNext: *mut Self,
+    pub pPrev: *mut Self,
     pub lpExtensions: windows_sys::core::PSTR,
     pub lParam2: super::super::Foundation::LPARAM,
     pub lpLink: windows_sys::core::PSTR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for GROUP_POLICY_OBJECTA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct GROUP_POLICY_OBJECTW {
     pub dwOptions: u32,
@@ -224,12 +238,13 @@ pub struct GROUP_POLICY_OBJECTW {
     pub szGPOName: [u16; 50],
     pub GPOLink: GPO_LINK,
     pub lParam: super::super::Foundation::LPARAM,
-    pub pNext: *mut GROUP_POLICY_OBJECTW,
-    pub pPrev: *mut GROUP_POLICY_OBJECTW,
+    pub pNext: *mut Self,
+    pub pPrev: *mut Self,
     pub lpExtensions: windows_sys::core::PWSTR,
     pub lParam2: super::super::Foundation::LPARAM,
     pub lpLink: windows_sys::core::PWSTR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for GROUP_POLICY_OBJECTW {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -292,13 +307,13 @@ impl Default for LOCALMANAGEDAPPLICATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LOCALSTATE_ASSIGNED: u32 = 1u32;
-pub const LOCALSTATE_ORPHANED: u32 = 32u32;
-pub const LOCALSTATE_POLICYREMOVE_ORPHAN: u32 = 8u32;
-pub const LOCALSTATE_POLICYREMOVE_UNINSTALL: u32 = 16u32;
-pub const LOCALSTATE_PUBLISHED: u32 = 2u32;
-pub const LOCALSTATE_UNINSTALLED: u32 = 64u32;
-pub const LOCALSTATE_UNINSTALL_UNMANAGED: u32 = 4u32;
+pub const LOCALSTATE_ASSIGNED: u32 = 1;
+pub const LOCALSTATE_ORPHANED: u32 = 32;
+pub const LOCALSTATE_POLICYREMOVE_ORPHAN: u32 = 8;
+pub const LOCALSTATE_POLICYREMOVE_UNINSTALL: u32 = 16;
+pub const LOCALSTATE_PUBLISHED: u32 = 2;
+pub const LOCALSTATE_UNINSTALLED: u32 = 64;
+pub const LOCALSTATE_UNINSTALL_UNMANAGED: u32 = 4;
 pub const MACHINE_POLICY_PRESENT_TRIGGER_GUID: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x659fcae6_5bdb_4da9_b1ff_ca2a178d46e0);
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -325,12 +340,12 @@ impl Default for MANAGEDAPPLICATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MANAGED_APPS_FROMCATEGORY: u32 = 2u32;
-pub const MANAGED_APPS_INFOLEVEL_DEFAULT: u32 = 65536u32;
-pub const MANAGED_APPS_USERAPPLICATIONS: u32 = 1u32;
-pub const MANAGED_APPTYPE_SETUPEXE: u32 = 2u32;
-pub const MANAGED_APPTYPE_UNSUPPORTED: u32 = 3u32;
-pub const MANAGED_APPTYPE_WINDOWSINSTALLER: u32 = 1u32;
+pub const MANAGED_APPS_FROMCATEGORY: u32 = 2;
+pub const MANAGED_APPS_INFOLEVEL_DEFAULT: u32 = 65536;
+pub const MANAGED_APPS_USERAPPLICATIONS: u32 = 1;
+pub const MANAGED_APPTYPE_SETUPEXE: u32 = 2;
+pub const MANAGED_APPTYPE_UNSUPPORTED: u32 = 3;
+pub const MANAGED_APPTYPE_WINDOWSINSTALLER: u32 = 1;
 pub const NODEID_Machine: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8fc0b737_a0e1_11d1_a7d3_0000f87571e3);
 pub const NODEID_MachineSWSettings: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8fc0b73a_a0e1_11d1_a7d3_0000f87571e3);
 pub const NODEID_RSOPMachine: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xbd4c1a2e_0b7a_4a62_a6b0_c0577539c97e);
@@ -339,16 +354,17 @@ pub const NODEID_RSOPUser: windows_sys::core::GUID = windows_sys::core::GUID::fr
 pub const NODEID_RSOPUserSWSettings: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xe52c5ce3_fd27_4402_84de_d9a5f2858910);
 pub const NODEID_User: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8fc0b738_a0e1_11d1_a7d3_0000f87571e3);
 pub const NODEID_UserSWSettings: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x8fc0b73c_a0e1_11d1_a7d3_0000f87571e3);
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Wmi"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Wmi"))]
 pub type PFNGENERATEGROUPPOLICY = Option<unsafe extern "system" fn(dwflags: u32, pbabort: *mut windows_sys::core::BOOL, pwszsite: windows_sys::core::PCWSTR, pcomputertarget: *const RSOP_TARGET, pusertarget: *const RSOP_TARGET) -> u32>;
-#[cfg(feature = "Win32_System_Registry")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
 pub type PFNPROCESSGROUPPOLICY = Option<unsafe extern "system" fn(dwflags: u32, htoken: super::super::Foundation::HANDLE, hkeyroot: super::Registry::HKEY, pdeletedgpolist: *const GROUP_POLICY_OBJECTA, pchangedgpolist: *const GROUP_POLICY_OBJECTA, phandle: usize, pbabort: *mut windows_sys::core::BOOL, pstatuscallback: PFNSTATUSMESSAGECALLBACK) -> u32>;
-#[cfg(all(feature = "Win32_System_Registry", feature = "Win32_System_Wmi"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry", feature = "Win32_System_Wmi"))]
 pub type PFNPROCESSGROUPPOLICYEX = Option<unsafe extern "system" fn(dwflags: u32, htoken: super::super::Foundation::HANDLE, hkeyroot: super::Registry::HKEY, pdeletedgpolist: *const GROUP_POLICY_OBJECTA, pchangedgpolist: *const GROUP_POLICY_OBJECTA, phandle: usize, pbabort: *mut windows_sys::core::BOOL, pstatuscallback: PFNSTATUSMESSAGECALLBACK, pwbemservices: *mut core::ffi::c_void, prsopstatus: *mut windows_sys::core::HRESULT) -> u32>;
 pub type PFNSTATUSMESSAGECALLBACK = Option<unsafe extern "system" fn(bverbose: windows_sys::core::BOOL, lpmessage: windows_sys::core::PCWSTR) -> u32>;
-pub const PI_APPLYPOLICY: u32 = 2u32;
-pub const PI_NOUI: u32 = 1u32;
+pub const PI_APPLYPOLICY: u32 = 2;
+pub const PI_NOUI: u32 = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct POLICYSETTINGSTATUSINFO {
     pub szKey: windows_sys::core::PWSTR,
@@ -359,36 +375,37 @@ pub struct POLICYSETTINGSTATUSINFO {
     pub status: SETTINGSTATUS,
     pub timeLogged: super::super::Foundation::SYSTEMTIME,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for POLICYSETTINGSTATUSINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const PROGID: INSTALLSPECTYPE = 3i32;
-pub const PT_MANDATORY: u32 = 4u32;
-pub const PT_ROAMING: u32 = 2u32;
-pub const PT_ROAMING_PREEXISTING: u32 = 8u32;
-pub const PT_TEMPORARY: u32 = 1u32;
-pub const PUBLISHED: APPSTATE = 2i32;
+pub const PROGID: INSTALLSPECTYPE = 3;
+pub const PT_MANDATORY: u32 = 4;
+pub const PT_ROAMING: u32 = 2;
+pub const PT_ROAMING_PREEXISTING: u32 = 8;
+pub const PT_TEMPORARY: u32 = 1;
+pub const PUBLISHED: APPSTATE = 2;
 pub const REGISTRY_EXTENSION_GUID: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x35378eac_683f_11d2_a89a_00c04fbbcfa2);
-pub const RP_FORCE: u32 = 1u32;
-pub const RP_SYNC: u32 = 2u32;
-pub const RSOPApplied: SETTINGSTATUS = 1i32;
-pub const RSOPFailed: SETTINGSTATUS = 3i32;
-pub const RSOPIgnored: SETTINGSTATUS = 2i32;
-pub const RSOPSubsettingFailed: SETTINGSTATUS = 4i32;
-pub const RSOPUnspecified: SETTINGSTATUS = 0i32;
-pub const RSOP_COMPUTER_ACCESS_DENIED: u32 = 2u32;
-pub const RSOP_INFO_FLAG_DIAGNOSTIC_MODE: u32 = 1u32;
-pub const RSOP_NO_COMPUTER: u32 = 65536u32;
-pub const RSOP_NO_USER: u32 = 131072u32;
-pub const RSOP_PLANNING_ASSUME_COMP_WQLFILTER_TRUE: u32 = 16u32;
-pub const RSOP_PLANNING_ASSUME_LOOPBACK_MERGE: u32 = 2u32;
-pub const RSOP_PLANNING_ASSUME_LOOPBACK_REPLACE: u32 = 4u32;
-pub const RSOP_PLANNING_ASSUME_SLOW_LINK: u32 = 1u32;
-pub const RSOP_PLANNING_ASSUME_USER_WQLFILTER_TRUE: u32 = 8u32;
+pub const RP_FORCE: u32 = 1;
+pub const RP_SYNC: u32 = 2;
+pub const RSOPApplied: SETTINGSTATUS = 1;
+pub const RSOPFailed: SETTINGSTATUS = 3;
+pub const RSOPIgnored: SETTINGSTATUS = 2;
+pub const RSOPSubsettingFailed: SETTINGSTATUS = 4;
+pub const RSOPUnspecified: SETTINGSTATUS = 0;
+pub const RSOP_COMPUTER_ACCESS_DENIED: u32 = 2;
+pub const RSOP_INFO_FLAG_DIAGNOSTIC_MODE: u32 = 1;
+pub const RSOP_NO_COMPUTER: u32 = 65536;
+pub const RSOP_NO_USER: u32 = 131072;
+pub const RSOP_PLANNING_ASSUME_COMP_WQLFILTER_TRUE: u32 = 16;
+pub const RSOP_PLANNING_ASSUME_LOOPBACK_MERGE: u32 = 2;
+pub const RSOP_PLANNING_ASSUME_LOOPBACK_REPLACE: u32 = 4;
+pub const RSOP_PLANNING_ASSUME_SLOW_LINK: u32 = 1;
+pub const RSOP_PLANNING_ASSUME_USER_WQLFILTER_TRUE: u32 = 8;
 #[repr(C)]
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Wmi"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Wmi"))]
 #[derive(Clone, Copy)]
 pub struct RSOP_TARGET {
     pub pwszAccountName: windows_sys::core::PWSTR,
@@ -398,80 +415,80 @@ pub struct RSOP_TARGET {
     pub pGPOList: *mut GROUP_POLICY_OBJECTA,
     pub pWbemServices: *mut core::ffi::c_void,
 }
-#[cfg(all(feature = "Win32_System_Com", feature = "Win32_System_Wmi"))]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com", feature = "Win32_System_Wmi"))]
 impl Default for RSOP_TARGET {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const RSOP_TEMPNAMESPACE_EXISTS: u32 = 4u32;
-pub const RSOP_USER_ACCESS_DENIED: u32 = 1u32;
+pub const RSOP_TEMPNAMESPACE_EXISTS: u32 = 4;
+pub const RSOP_USER_ACCESS_DENIED: u32 = 1;
 pub type SETTINGSTATUS = i32;
 pub const USER_POLICY_PRESENT_TRIGGER_GUID: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x54fb46c8_f089_464c_b1fd_59d1b62c3b50);
-pub const backupMostRecent: GPMSearchProperty = 9i32;
-pub const gpoComputerExtensions: GPMSearchProperty = 5i32;
-pub const gpoDisplayName: GPMSearchProperty = 2i32;
-pub const gpoDomain: GPMSearchProperty = 8i32;
-pub const gpoEffectivePermissions: GPMSearchProperty = 1i32;
-pub const gpoID: GPMSearchProperty = 4i32;
-pub const gpoPermissions: GPMSearchProperty = 0i32;
-pub const gpoUserExtensions: GPMSearchProperty = 6i32;
-pub const gpoWMIFilter: GPMSearchProperty = 3i32;
-pub const opContains: GPMSearchOperation = 1i32;
-pub const opDestinationByRelativeName: GPMDestinationOption = 2i32;
-pub const opDestinationNone: GPMDestinationOption = 1i32;
-pub const opDestinationSameAsSource: GPMDestinationOption = 0i32;
-pub const opDestinationSet: GPMDestinationOption = 3i32;
-pub const opEquals: GPMSearchOperation = 0i32;
-pub const opNotContains: GPMSearchOperation = 2i32;
-pub const opNotEquals: GPMSearchOperation = 3i32;
-pub const opReportComments: GPMReportingOptions = 1i32;
-pub const opReportLegacy: GPMReportingOptions = 0i32;
-pub const permGPOApply: GPMPermissionType = 65536i32;
-pub const permGPOCustom: GPMPermissionType = 65795i32;
-pub const permGPOEdit: GPMPermissionType = 65793i32;
-pub const permGPOEditSecurityAndDelete: GPMPermissionType = 65794i32;
-pub const permGPORead: GPMPermissionType = 65792i32;
-pub const permSOMGPOCreate: GPMPermissionType = 1049600i32;
-pub const permSOMLink: GPMPermissionType = 1835008i32;
-pub const permSOMLogging: GPMPermissionType = 1573120i32;
-pub const permSOMPlanning: GPMPermissionType = 1573376i32;
-pub const permSOMStarterGPOCreate: GPMPermissionType = 1049856i32;
-pub const permSOMWMICreate: GPMPermissionType = 1049344i32;
-pub const permSOMWMIFullControl: GPMPermissionType = 1049345i32;
-pub const permStarterGPOCustom: GPMPermissionType = 197891i32;
-pub const permStarterGPOEdit: GPMPermissionType = 197889i32;
-pub const permStarterGPOFullControl: GPMPermissionType = 197890i32;
-pub const permStarterGPORead: GPMPermissionType = 197888i32;
-pub const permWMIFilterCustom: GPMPermissionType = 131074i32;
-pub const permWMIFilterEdit: GPMPermissionType = 131072i32;
-pub const permWMIFilterFullControl: GPMPermissionType = 131073i32;
-pub const repClientHealthRefreshXML: GPMReportType = 5i32;
-pub const repClientHealthXML: GPMReportType = 4i32;
-pub const repHTML: GPMReportType = 1i32;
-pub const repInfraRefreshXML: GPMReportType = 3i32;
-pub const repInfraXML: GPMReportType = 2i32;
-pub const repXML: GPMReportType = 0i32;
-pub const rsopLogging: GPMRSOPMode = 2i32;
-pub const rsopPlanning: GPMRSOPMode = 1i32;
-pub const rsopUnknown: GPMRSOPMode = 0i32;
-pub const somDomain: GPMSOMType = 1i32;
-pub const somLinks: GPMSearchProperty = 7i32;
-pub const somOU: GPMSOMType = 2i32;
-pub const somSite: GPMSOMType = 0i32;
-pub const starterGPODisplayName: GPMSearchProperty = 12i32;
-pub const starterGPODomain: GPMSearchProperty = 14i32;
-pub const starterGPOEffectivePermissions: GPMSearchProperty = 11i32;
-pub const starterGPOID: GPMSearchProperty = 13i32;
-pub const starterGPOPermissions: GPMSearchProperty = 10i32;
-pub const typeComputer: GPMEntryType = 1i32;
-pub const typeCustom: GPMStarterGPOType = 1i32;
-pub const typeGPO: GPMBackupType = 0i32;
-pub const typeGlobalGroup: GPMEntryType = 3i32;
-pub const typeLocalGroup: GPMEntryType = 2i32;
-pub const typeStarterGPO: GPMBackupType = 1i32;
-pub const typeSystem: GPMStarterGPOType = 0i32;
-pub const typeUNCPath: GPMEntryType = 5i32;
-pub const typeUniversalGroup: GPMEntryType = 4i32;
-pub const typeUnknown: GPMEntryType = 6i32;
-pub const typeUser: GPMEntryType = 0i32;
+pub const backupMostRecent: GPMSearchProperty = 9;
+pub const gpoComputerExtensions: GPMSearchProperty = 5;
+pub const gpoDisplayName: GPMSearchProperty = 2;
+pub const gpoDomain: GPMSearchProperty = 8;
+pub const gpoEffectivePermissions: GPMSearchProperty = 1;
+pub const gpoID: GPMSearchProperty = 4;
+pub const gpoPermissions: GPMSearchProperty = 0;
+pub const gpoUserExtensions: GPMSearchProperty = 6;
+pub const gpoWMIFilter: GPMSearchProperty = 3;
+pub const opContains: GPMSearchOperation = 1;
+pub const opDestinationByRelativeName: GPMDestinationOption = 2;
+pub const opDestinationNone: GPMDestinationOption = 1;
+pub const opDestinationSameAsSource: GPMDestinationOption = 0;
+pub const opDestinationSet: GPMDestinationOption = 3;
+pub const opEquals: GPMSearchOperation = 0;
+pub const opNotContains: GPMSearchOperation = 2;
+pub const opNotEquals: GPMSearchOperation = 3;
+pub const opReportComments: GPMReportingOptions = 1;
+pub const opReportLegacy: GPMReportingOptions = 0;
+pub const permGPOApply: GPMPermissionType = 65536;
+pub const permGPOCustom: GPMPermissionType = 65795;
+pub const permGPOEdit: GPMPermissionType = 65793;
+pub const permGPOEditSecurityAndDelete: GPMPermissionType = 65794;
+pub const permGPORead: GPMPermissionType = 65792;
+pub const permSOMGPOCreate: GPMPermissionType = 1049600;
+pub const permSOMLink: GPMPermissionType = 1835008;
+pub const permSOMLogging: GPMPermissionType = 1573120;
+pub const permSOMPlanning: GPMPermissionType = 1573376;
+pub const permSOMStarterGPOCreate: GPMPermissionType = 1049856;
+pub const permSOMWMICreate: GPMPermissionType = 1049344;
+pub const permSOMWMIFullControl: GPMPermissionType = 1049345;
+pub const permStarterGPOCustom: GPMPermissionType = 197891;
+pub const permStarterGPOEdit: GPMPermissionType = 197889;
+pub const permStarterGPOFullControl: GPMPermissionType = 197890;
+pub const permStarterGPORead: GPMPermissionType = 197888;
+pub const permWMIFilterCustom: GPMPermissionType = 131074;
+pub const permWMIFilterEdit: GPMPermissionType = 131072;
+pub const permWMIFilterFullControl: GPMPermissionType = 131073;
+pub const repClientHealthRefreshXML: GPMReportType = 5;
+pub const repClientHealthXML: GPMReportType = 4;
+pub const repHTML: GPMReportType = 1;
+pub const repInfraRefreshXML: GPMReportType = 3;
+pub const repInfraXML: GPMReportType = 2;
+pub const repXML: GPMReportType = 0;
+pub const rsopLogging: GPMRSOPMode = 2;
+pub const rsopPlanning: GPMRSOPMode = 1;
+pub const rsopUnknown: GPMRSOPMode = 0;
+pub const somDomain: GPMSOMType = 1;
+pub const somLinks: GPMSearchProperty = 7;
+pub const somOU: GPMSOMType = 2;
+pub const somSite: GPMSOMType = 0;
+pub const starterGPODisplayName: GPMSearchProperty = 12;
+pub const starterGPODomain: GPMSearchProperty = 14;
+pub const starterGPOEffectivePermissions: GPMSearchProperty = 11;
+pub const starterGPOID: GPMSearchProperty = 13;
+pub const starterGPOPermissions: GPMSearchProperty = 10;
+pub const typeComputer: GPMEntryType = 1;
+pub const typeCustom: GPMStarterGPOType = 1;
+pub const typeGPO: GPMBackupType = 0;
+pub const typeGlobalGroup: GPMEntryType = 3;
+pub const typeLocalGroup: GPMEntryType = 2;
+pub const typeStarterGPO: GPMBackupType = 1;
+pub const typeSystem: GPMStarterGPOType = 0;
+pub const typeUNCPath: GPMEntryType = 5;
+pub const typeUniversalGroup: GPMEntryType = 4;
+pub const typeUnknown: GPMEntryType = 6;
+pub const typeUser: GPMEntryType = 0;
