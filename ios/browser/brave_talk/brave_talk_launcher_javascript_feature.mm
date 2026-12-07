@@ -9,9 +9,10 @@
 #include <string>
 
 #include "base/containers/fixed_flat_set.h"
-#include "base/values.h"
 #include "brave/ios/browser/brave_talk/brave_talk_tab_helper.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/web_state.h"
 #include "net/base/url_util.h"
 #include "url/gurl.h"
@@ -59,13 +60,12 @@ void BraveTalkLauncherJavaScriptFeature::ScriptMessageReceived(
     return;
   }
 
-  const web::ScriptMessageValue& message_body = message.body();
-  if (message_body.type() != base::Value::Type::DICT) {
+  const web::ScriptMessageDictValue* body = message.body().GetIfDict();
+  if (!body) {
     return;
   }
-  const web::ScriptMessageDictValue& body = message_body.GetDict();
 
-  std::optional<std::string> url_string = body.FindString(kMessageURLKey);
+  std::optional<std::string> url_string = body->FindString(kMessageURLKey);
   if (!url_string) {
     return;
   }

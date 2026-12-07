@@ -231,9 +231,10 @@ TEST_F(PromptFacadeTest, ValidPromptDispatchesToFeature) {
   EXPECT_EQ(GURL("https://example.com/foo"),
             *feature_->last_message()->request_url());
 
-  const ScriptMessageValue& body = feature_->last_message()->body();
-  ASSERT_EQ(base::Value::Type::DICT, body.type());
-  std::optional<std::string> key_value = body.GetDict().FindString("key");
+  const ScriptMessageDictValue* body =
+      feature_->last_message()->body().GetIfDict();
+  ASSERT_TRUE(body);
+  std::optional<std::string> key_value = body->FindString("key");
   ASSERT_TRUE(key_value);
   EXPECT_EQ("value", *key_value);
 }

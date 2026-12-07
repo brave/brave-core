@@ -72,14 +72,14 @@ void ProtectionStatsJavaScriptFeature::ScriptMessageReceived(
       const_cast<web::ScriptMessageListValue&>(message.body().GetList());
   std::vector<BlockedResource> resources;
   for (const web::ScriptMessageValue& value : body) {
-    if (value.type() != base::Value::Type::DICT) {
+    const web::ScriptMessageDictValue* resource = value.GetIfDict();
+    if (!resource) {
       continue;
     }
-    const web::ScriptMessageDictValue& resource = value.GetDict();
     std::optional<std::string> resource_url =
-        resource.FindString(kResourceURLKey);
+        resource->FindString(kResourceURLKey);
     std::optional<std::string> resource_type =
-        resource.FindString(kResourceTypeKey);
+        resource->FindString(kResourceTypeKey);
     if (!resource_url || !resource_type) {
       continue;
     }

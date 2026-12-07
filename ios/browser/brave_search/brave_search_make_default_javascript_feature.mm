@@ -72,13 +72,13 @@ void BraveSearchMakeDefaultJavaScriptFeature::ScriptMessageReceivedWithReply(
     return;
   }
 
-  if (message.body().type() != base::Value::Type::DICT) {
+  const web::ScriptMessageDictValue* body = message.body().GetIfDict();
+  if (!body) {
     std::move(callback).Run(nullptr, nil);
     return;
   }
-  const web::ScriptMessageDictValue& body = message.body().GetDict();
 
-  std::optional<int> method_id = body.FindInt(kMethodIdKey);
+  std::optional<int> method_id = body->FindInt(kMethodIdKey);
   if (!method_id) {
     std::move(callback).Run(nullptr, nil);
     return;

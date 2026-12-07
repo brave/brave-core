@@ -69,16 +69,16 @@ void RequestBlockingJavaScriptFeature::ScriptMessageReceivedWithReply(
       },
       std::move(callback));
 
-  if (message.body().type() != base::Value::Type::DICT) {
+  const web::ScriptMessageDictValue* script_dict = message.body().GetIfDict();
+  if (!script_dict) {
     std::move(reply_handler).Run(false);
     return;
   }
-  const web::ScriptMessageDictValue& script_dict = message.body().GetDict();
 
   std::optional<std::string> resource_type_string =
-      script_dict.FindString(kMessageResourceTypeKey);
+      script_dict->FindString(kMessageResourceTypeKey);
   std::optional<std::string> resource_url_string =
-      script_dict.FindString(kMessageResourceURLKey);
+      script_dict->FindString(kMessageResourceURLKey);
   if (!resource_type_string || !resource_url_string) {
     std::move(reply_handler).Run(false);
     return;

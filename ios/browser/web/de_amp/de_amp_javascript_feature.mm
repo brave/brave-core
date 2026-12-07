@@ -100,14 +100,14 @@ void DeAmpJavaScriptFeature::ScriptMessageReceivedWithReply(
     return;
   }
 
-  if (message.body().type() != base::Value::Type::DICT) {
+  const web::ScriptMessageDictValue* script_dict = message.body().GetIfDict();
+  if (!script_dict) {
     std::move(reply_handler).Run(false);
     return;
   }
-  const web::ScriptMessageDictValue& script_dict = message.body().GetDict();
 
   std::optional<std::string> dest_url_string =
-      script_dict.FindString(kMessageDestinationURLKey);
+      script_dict->FindString(kMessageDestinationURLKey);
   if (!dest_url_string) {
     std::move(reply_handler).Run(false);
     return;

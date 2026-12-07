@@ -165,14 +165,14 @@ void SkusJavaScriptFeature::ScriptMessageReceivedWithReply(
     return;
   }
 
-  if (message.body().type() != base::Value::Type::DICT) {
+  const web::ScriptMessageDictValue* body = message.body().GetIfDict();
+  if (!body) {
     std::move(callback).Run(nullptr, nil);
     return;
   }
-  const web::ScriptMessageDictValue& body = message.body().GetDict();
 
-  std::optional<std::string> method_id = body.FindString(kMethodIdKey);
-  std::optional<web::ScriptMessageDictValue> data = body.FindDict(kDataKey);
+  std::optional<std::string> method_id = body->FindString(kMethodIdKey);
+  std::optional<web::ScriptMessageDictValue> data = body->FindDict(kDataKey);
   if (!method_id || !data) {
     std::move(callback).Run(nullptr, nil);
     return;

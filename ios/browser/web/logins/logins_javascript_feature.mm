@@ -61,13 +61,13 @@ void LoginsJavaScriptFeature::ScriptMessageReceivedWithReply(
     web::WebState* web_state,
     const web::ScriptMessage& message,
     ScriptMessageReplyCallback callback) {
-  if (message.body().type() != base::Value::Type::DICT) {
+  const web::ScriptMessageDictValue* body = message.body().GetIfDict();
+  if (!body) {
     std::move(callback).Run(nullptr, nil);
     return;
   }
-  const web::ScriptMessageDictValue& body = message.body().GetDict();
 
-  std::optional<std::string> type = body.FindString(kMessageTypeKey);
+  std::optional<std::string> type = body->FindString(kMessageTypeKey);
   if (!type) {
     std::move(callback).Run(nullptr, nil);
     return;
@@ -82,7 +82,7 @@ void LoginsJavaScriptFeature::ScriptMessageReceivedWithReply(
   if (*type == kMessageTypeRequest) {
     url::Origin security_origin = message.security_origin();
     std::optional<std::string> action_origin =
-        body.FindString(kActionOriginKey);
+        body->FindString(kActionOriginKey);
     if (security_origin.opaque() || !action_origin) {
       std::move(callback).Run(nullptr, nil);
       return;
@@ -97,7 +97,7 @@ void LoginsJavaScriptFeature::ScriptMessageReceivedWithReply(
             },
             std::move(callback)));
   } else if (*type == kMessageTypeSubmit) {
-    std::optional<std::string> json = body.FindString(kSubmitDataKey);
+    std::optional<std::string> json = body->FindString(kSubmitDataKey);
     if (!json) {
       std::move(callback).Run(nullptr, nil);
       return;

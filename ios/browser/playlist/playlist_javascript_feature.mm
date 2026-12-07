@@ -123,7 +123,8 @@ void PlaylistJavaScriptFeature::ScriptMessageReceived(
     return;
   }
 
-  if (message.body().type() != base::Value::Type::DICT) {
+  const web::ScriptMessageDictValue* item = message.body().GetIfDict();
+  if (!item) {
     return;
   }
 
@@ -131,7 +132,7 @@ void PlaylistJavaScriptFeature::ScriptMessageReceived(
   if (!tab_helper) {
     return;
   }
-  tab_helper->OnMediaDetected(message.body().GetDict());
+  tab_helper->OnMediaDetected(*item);
 }
 
 }  // namespace playlist
