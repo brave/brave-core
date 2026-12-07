@@ -4,6 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Make BraveProfileResetter available.
+    add_include:
+      header:
+        - brave/browser/profile_resetter/brave_profile_resetter.h
+
   - description: |-
       Create BraveProfileResetter instead of ProfileResetter.
 
