@@ -37,7 +37,7 @@ cxx.function(
 # CreateHorizontalTabStripRegionView is the only function declared just
 # after the BEGIN_METADATA/END_METADATA block, which causes ast-grep to
 # choke, so we move this block to the end of the file.
-cxx.metadata("HorizontalTabStripRegionViewNew", move_to_end = True)
+cxx.metadata("HorizontalTabStripRegionViewNew", move = cxx.END_OF_FILE)
 
 # BraveHorizontalTabStripRegionView not supported with unified tab strip.
 #

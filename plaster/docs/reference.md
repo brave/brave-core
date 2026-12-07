@@ -51,6 +51,7 @@ one.
 Constants:
 
 - `cxx.Access`: `cxx.PRIVATE`, `cxx.PROTECTED`, `cxx.PUBLIC`
+- `cxx.Destination`: `cxx.AFTER_NAMESPACE`, `cxx.END_OF_FILE`
 - `cxx.FeatureDefault`: `cxx.DISABLED_BY_DEFAULT`, `cxx.ENABLED_BY_DEFAULT`
 - `cxx.Modifier`: `cxx.CONST`, `cxx.FINAL`, `cxx.VIRTUAL`
 
@@ -847,7 +848,7 @@ cxx.function(
     rename_to_impl = None,
     wrapper = None,
     signature = None,
-    move_out = False,
+    move = None,
     remove = False,
     rename = None,
     disable = False,
@@ -879,8 +880,8 @@ return in it skips `then`.
 - `rename_to_impl`: renames the function to this, with `wrapper`.
 - `wrapper`: the body of a function of the original's signature put in
   its place.
-- `move_out`: moves it, with the comments above it, out of its namespace
-  to just after it.
+- `move`: `cxx.AFTER_NAMESPACE` moves it, with the comments above it,
+  out of its namespace to just after it.
 - `remove`: removes its lines, with the comments directly above them.
 - `rename`: renames it, and every code token of its name in the file.
 - `disable`: keeps it but leaves it out of the build, within `#if 0`.
@@ -1104,7 +1105,7 @@ cxx.macro_list("CHROME_COMMON_ACTION_IDS", append = ["E(kActionBraveSidebar, IDC
 ## cxx.metadata
 
 ```python
-cxx.metadata(class, *children, append = None, move_to_end = False)
+cxx.metadata(class, *children, append = None, move = None)
 ```
 
 A Views `BEGIN_METADATA ... END_METADATA` block, by its class.
@@ -1115,8 +1116,8 @@ nest in it.
 - `class`: the class the block declares metadata for.
 - `append`: lines, one or a list, added ahead of `END_METADATA`, e.g.
   `ADD_PROPERTY_METADATA(...)`.
-- `move_to_end`: moves the block to the end of the file, where a
-  declaration after it no longer trips the parser.
+- `move`: `cxx.END_OF_FILE` moves the block to the end of the file,
+  where a declaration after it no longer trips the parser.
 
 ### Examples
 
@@ -1135,7 +1136,7 @@ cxx.metadata("TabStrip", append = "ADD_PROPERTY_METADATA(bool, BraveVerticalLayo
 
 ```python
 # The function after the block trips ast-grep, so the block goes last.
-cxx.metadata("HorizontalTabStripRegionViewNew", move_to_end = True)
+cxx.metadata("HorizontalTabStripRegionViewNew", move = cxx.END_OF_FILE)
 ```
 
 ```diff
@@ -1265,7 +1266,7 @@ and code nest in it, matching within its body.
 cxx.namespace(
     "",
     # Move it out, where Brave's rules can call it.
-    cxx.function("CanonicalizeHostForMatching", move_out = True),
+    cxx.function("CanonicalizeHostForMatching", move = cxx.AFTER_NAMESPACE),
 )
 ```
 

@@ -11,6 +11,6 @@ cxx.namespace(
             re.literal("std::string_view CanonicalizeHostForMatching(std::string_view host_piece) {"),
             replace = "// static\nstd::string_view URLPattern::CanonicalizeHostForMatching(\n    std::string_view host_piece) {",
         ),
-        move_out = True,
+        move = cxx.AFTER_NAMESPACE,
     ),
 )

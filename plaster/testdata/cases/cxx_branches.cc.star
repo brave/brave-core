@@ -12,4 +12,4 @@ cxx.function(
 )
 
 # After everything it describes, so the parser reads the file.
-cxx.metadata("Tabs", move_to_end = True)
+cxx.metadata("Tabs", move = cxx.END_OF_FILE)

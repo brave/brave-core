@@ -768,8 +768,8 @@ grammar; text scopes, with the text.
 | `set_value = expr` | field: its default member initialiser | 21 regexes |
 | `change_base = {old: new}` | type | regex |
 | `add_capture = "&x"` | closure | 2 regexes (`tab_strip_model.cc`) |
-| `move_to_end = True` | metadata: to the end of the file | 1 regex |
-| `move_out = True` | function in a `cxx.namespace`: with the comments above it, to just after the namespace, taking the edits within it along | 1 regex (`url_pattern.cc`) |
+| `move = cxx.END_OF_FILE` | metadata: to the end of the file | 1 regex |
+| `move = cxx.AFTER_NAMESPACE` | function in a `cxx.namespace`: with the comments above it, to just after the namespace, taking the edits within it along | 1 regex (`url_pattern.cc`) |
 
 **Examples**
 

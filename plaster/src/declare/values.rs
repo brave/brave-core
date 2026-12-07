@@ -73,6 +73,20 @@ constant_type!(JavaModifierValue(JavaModifier), "java.Modifier", "java", {
     NonSealed => "NON_SEALED",
 });
 
+/// Where a C++ scope moves to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
+pub(super) enum Destination {
+    /// Out of its namespace, to just after it.
+    AfterNamespace,
+    /// The end of the file.
+    EndOfFile,
+}
+
+constant_type!(DestinationValue(Destination), "cxx.Destination", "cxx", {
+    AfterNamespace => "AFTER_NAMESPACE",
+    EndOfFile => "END_OF_FILE",
+});
+
 /// A C++ class's access level, as `cxx.section` names its sections.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Allocative)]
 pub(super) enum Access {

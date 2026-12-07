@@ -27,7 +27,8 @@ use super::scopes::{
     statement_scope, switch_scope,
 };
 use super::values::{
-    Access, AccessValue, CxxModifier, CxxModifierValue, FeatureDefault, FeatureDefaultValue,
+    Access, AccessValue, CxxModifier, CxxModifierValue, Destination, DestinationValue,
+    FeatureDefault, FeatureDefaultValue,
 };
 use super::{declare, Node};
 use either::Either;
@@ -41,6 +42,23 @@ pub(super) struct TypeEdits<'a, 'v> {
     friend_test: Option<Value<'v>>,
     drop_final: bool,
     change_base: Option<DictRef<'v>>,
+}
+
+/// Whether `what`'s `move` moves it, to `allowed`, the one place it can go.
+fn destination<'v>(
+    what: &str,
+    to: Option<ValueTyped<'v, DestinationValue>>,
+    allowed: Destination,
+) -> Result<bool> {
+    match to.map(|to| to.as_ref().0) {
+        None => Ok(false),
+        Some(to) if to == allowed => Ok(true),
+        Some(to) => bail!(
+            "{what}: `move` takes {}, not {}",
+            DestinationValue(allowed),
+            DestinationValue(to)
+        ),
+    }
 }
 
 /// Whether a type's `drop` drops `final`, the only modifier it takes.
@@ -129,6 +147,8 @@ pub(super) fn declare_type<'v>(
 
 #[starlark_module]
 pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
+    const AFTER_NAMESPACE: DestinationValue = DestinationValue(Destination::AfterNamespace);
+    const END_OF_FILE: DestinationValue = DestinationValue(Destination::EndOfFile);
     const VIRTUAL: CxxModifierValue = CxxModifierValue(CxxModifier::Virtual);
     const FINAL: CxxModifierValue = CxxModifierValue(CxxModifier::Final);
     const CONST: CxxModifierValue = CxxModifierValue(CxxModifier::Const);
@@ -371,8 +391,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `class`: the class the block declares metadata for.
     /// - `append`: lines, one or a list, added ahead of `END_METADATA`, e.g.
     ///   `ADD_PROPERTY_METADATA(...)`.
-    /// - `move_to_end`: moves the block to the end of the file, where a
-    ///   declaration after it no longer trips the parser.
+    /// - `move`: `cxx.END_OF_FILE` moves the block to the end of the file,
+    ///   where a declaration after it no longer trips the parser.
     ///
     /// Examples:
     ///
@@ -389,7 +409,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     ///
     /// ```python
     /// # The function after the block trips ast-grep, so the block goes last.
-    /// cxx.metadata("HorizontalTabStripRegionViewNew", move_to_end = True)
+    /// cxx.metadata("HorizontalTabStripRegionViewNew", move = cxx.END_OF_FILE)
     /// ```
     ///
     /// ```cpp upstream
@@ -405,9 +425,10 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = pos)] class: &str,
         #[starlark(args)] children: UnpackTuple<Value<'v>>,
         #[starlark(require = named)] append: Option<Value<'v>>,
-        #[starlark(require = named, default = false)] move_to_end: bool,
+        #[starlark(require = named)] r#move: Option<ValueTyped<'v, DestinationValue>>,
         eval: &mut Evaluator<'v, '_, '_>,
     ) -> anyhow::Result<Node> {
+        let move_to_end = destination("cxx.metadata", r#move, Destination::EndOfFile)?;
         let lines = strings("cxx.metadata", "append", append)?;
         let mut actions = if lines.is_empty() {
             Vec::new()
@@ -481,7 +502,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// cxx.namespace(
     ///     "",
     ///     # Move it out, where Brave's rules can call it.
-    ///     cxx.function("CanonicalizeHostForMatching", move_out = True),
+    ///     cxx.function("CanonicalizeHostForMatching", move = cxx.AFTER_NAMESPACE),
     /// )
     /// ```
     ///
@@ -1285,8 +1306,8 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
     /// - `rename_to_impl`: renames the function to this, with `wrapper`.
     /// - `wrapper`: the body of a function of the original's signature put in
     ///   its place.
-    /// - `move_out`: moves it, with the comments above it, out of its namespace
-    ///   to just after it.
+    /// - `move`: `cxx.AFTER_NAMESPACE` moves it, with the comments above it,
+    ///   out of its namespace to just after it.
     /// - `remove`: removes its lines, with the comments directly above them.
     /// - `rename`: renames it, and every code token of its name in the file.
     /// - `disable`: keeps it but leaves it out of the build, within `#if 0`.
@@ -1348,7 +1369,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
         #[starlark(require = named)] rename_to_impl: Option<&str>,
         #[starlark(require = named)] wrapper: Option<&str>,
         #[starlark(require = named)] signature: Option<&str>,
-        #[starlark(require = named, default = false)] move_out: bool,
+        #[starlark(require = named)] r#move: Option<ValueTyped<'v, DestinationValue>>,
         #[starlark(require = named, default = false)] remove: bool,
         #[starlark(require = named)] rename: Option<&str>,
         #[starlark(require = named, default = false)] disable: bool,
@@ -1382,7 +1403,7 @@ pub(super) fn cxx_members(builder: &mut GlobalsBuilder) {
             (None, None) => {}
             _ => bail!("cxx.function: `rename_to_impl` and `wrapper` go together"),
         }
-        if move_out {
+        if destination("cxx.function", r#move, Destination::AfterNamespace)? {
             actions.push(Action::MoveOut);
         }
         let node = declare(eval, Kind::Cxx(CxxKind::Function), name, actions, &children.items)?;
