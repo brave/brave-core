@@ -121,6 +121,8 @@ class MockBrowserViewLayoutDelegate : public FakeBrowserViewLayoutDelegate {
               (),
               (const, override));
   MOCK_METHOD(bool, IsFullscreenForTab, (), (const, override));
+  MOCK_METHOD(bool, IsFullscreenForBrowser, (), (const, override));
+  MOCK_METHOD(bool, IsActiveTabSplit, (), (const, override));
   MOCK_METHOD(BrowserViewLayoutDelegate::TabStripType,
               GetTabStripType,
               (),
@@ -198,11 +200,22 @@ std::unique_ptr<BraveBrowserViewTabbedLayoutImpl> CreateLayoutWithSidebar(
     bool side_panel_visible,
     bool sidebar_on_left,
     views::View* vtab_host = nullptr,
-    bool vtab_on_right = false) {
+    bool vtab_on_right = false,
+    bool fullscreen_for_browser = false) {
   auto mock =
       std::make_unique<testing::NiceMock<MockBrowserViewLayoutDelegate>>();
   ON_CALL(*mock, ShouldUseBraveWebViewRoundedCornersForContents())
       .WillByDefault(::testing::Return(true));
+  ON_CALL(*mock, IsFullscreenForBrowser())
+      .WillByDefault(::testing::Return(fullscreen_for_browser));
+  // Browser fullscreen without top chrome is plain `kFullscreen` - the state
+  // real windows report off-Mac, and on Mac with the fullscreen toolbar off.
+  // Stubbing it keeps the fullscreen cases from silently running as `kNormal`.
+  ON_CALL(*mock, GetBrowserWindowState())
+      .WillByDefault(::testing::Return(
+          fullscreen_for_browser
+              ? BrowserViewLayoutDelegate::WindowState::kFullscreen
+              : BrowserViewLayoutDelegate::WindowState::kNormal));
   ON_CALL(*mock, IsSidebarControlVisible())
       .WillByDefault(::testing::Return(sidebar_control_visible));
   ON_CALL(*mock, IsSidePanelVisible())
@@ -697,6 +710,111 @@ TEST(BraveBrowserViewTabbedLayoutImplTest,
             layout->CalculateContentsCornerRadiiForTesting());
 }
 
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     CalculateContentsCornerRadiiEmptyInBrowserFullscreen) {
+  BraveLayoutProvider layout_provider;
+  auto mock =
+      std::make_unique<testing::NiceMock<MockBrowserViewLayoutDelegate>>();
+  EXPECT_CALL(*mock, ShouldUseBraveWebViewRoundedCornersForContents())
+      .WillRepeatedly(::testing::Return(true));
+  EXPECT_CALL(*mock, IsFullscreenForBrowser())
+      .WillRepeatedly(::testing::Return(true));
+  EXPECT_CALL(*mock, GetBrowserWindowState())
+      .WillRepeatedly(::testing::Return(
+          BrowserViewLayoutDelegate::WindowState::kFullscreen));
+  EXPECT_CALL(*mock, IsInfobarVisible())
+      .WillRepeatedly(::testing::Return(false));
+
+  BrowserViewLayoutViews views;
+  auto layout = std::make_unique<BraveBrowserViewTabbedLayoutImpl>(
+      std::move(mock), std::move(views));
+
+  // Nothing but the contents is on screen and there is no window frame to
+  // round against, unlike the otherwise identical windowed case covered by
+  // CalculateContentsCornerRadiiWindowCornersAtTopEdge above.
+  EXPECT_EQ(gfx::RoundedCornersF(),
+            layout->CalculateContentsCornerRadiiForTesting());
+}
+
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     CalculateContentsCornerRadiiKeptInBrowserFullscreenWithSidebar) {
+  DistinctCornerRadiiLayoutProvider layout_provider;
+  auto layout = CreateLayoutWithSidebar(/*sidebar_control_visible=*/true,
+                                        /*side_panel_visible=*/false,
+                                        /*sidebar_on_left=*/false,
+                                        /*vtab_host=*/nullptr,
+                                        /*vtab_on_right=*/false,
+                                        /*fullscreen_for_browser=*/true);
+
+  // The sidebar is still on screen, so the contents are not alone and keep the
+  // radii they have windowed - see
+  // CalculateContentsCornerRadiiWithSidebarOnRight.
+  constexpr float kBorder = DistinctCornerRadiiLayoutProvider::kBorder;
+  constexpr float kWindow = DistinctCornerRadiiLayoutProvider::kWindowCorner;
+  EXPECT_EQ(gfx::RoundedCornersF(kWindow, kBorder, kBorder, kWindow),
+            layout->CalculateContentsCornerRadiiForTesting());
+}
+
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     CalculateContentsCornerRadiiKeptInBrowserFullscreenWithSplitView) {
+  BraveLayoutProvider layout_provider;
+  auto mock =
+      std::make_unique<testing::NiceMock<MockBrowserViewLayoutDelegate>>();
+  EXPECT_CALL(*mock, ShouldUseBraveWebViewRoundedCornersForContents())
+      .WillRepeatedly(::testing::Return(true));
+  EXPECT_CALL(*mock, IsFullscreenForBrowser())
+      .WillRepeatedly(::testing::Return(true));
+  EXPECT_CALL(*mock, IsActiveTabSplit())
+      .WillRepeatedly(::testing::Return(true));
+  EXPECT_CALL(*mock, GetBrowserWindowState())
+      .WillRepeatedly(::testing::Return(
+          BrowserViewLayoutDelegate::WindowState::kFullscreen));
+  EXPECT_CALL(*mock, IsInfobarVisible())
+      .WillRepeatedly(::testing::Return(false));
+
+  BrowserViewLayoutViews views;
+  auto layout = std::make_unique<BraveBrowserViewTabbedLayoutImpl>(
+      std::move(mock), std::move(views));
+
+  // A split shows two contents views, so the radii have to stay non-empty.
+  const float window_radius = GetWindowCornerRadius();
+  EXPECT_EQ(gfx::RoundedCornersF(window_radius),
+            layout->CalculateContentsCornerRadiiForTesting());
+}
+
+#if BUILDFLAG(IS_MAC)
+
+// "Always show toolbar in Fullscreen" keeps top chrome on screen, so the
+// contents are not alone there even though this is browser fullscreen.
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     CalculateContentsCornerRadiiKeptInMacFullscreenWithToolbar) {
+  DistinctCornerRadiiLayoutProvider layout_provider;
+  auto mock =
+      std::make_unique<testing::NiceMock<MockBrowserViewLayoutDelegate>>();
+  EXPECT_CALL(*mock, ShouldUseBraveWebViewRoundedCornersForContents())
+      .WillRepeatedly(::testing::Return(true));
+  EXPECT_CALL(*mock, IsFullscreenForBrowser())
+      .WillRepeatedly(::testing::Return(true));
+  EXPECT_CALL(*mock, IsInfobarVisible())
+      .WillRepeatedly(::testing::Return(false));
+  EXPECT_CALL(*mock, GetBrowserWindowState())
+      .WillRepeatedly(::testing::Return(
+          BrowserViewLayoutDelegate::WindowState::kFullscreenWithToolbar));
+
+  BrowserViewLayoutViews views;
+  auto layout = std::make_unique<BraveBrowserViewTabbedLayoutImpl>(
+      std::move(mock), std::move(views));
+
+  // The toolbar pushes the contents off the top edge, so the top corners take
+  // the interior radius and the bottom ones still follow the window.
+  constexpr float kBorder = DistinctCornerRadiiLayoutProvider::kBorder;
+  constexpr float kWindow = DistinctCornerRadiiLayoutProvider::kWindowCorner;
+  EXPECT_EQ(gfx::RoundedCornersF(kBorder, kBorder, kWindow, kWindow),
+            layout->CalculateContentsCornerRadiiForTesting());
+}
+
+#endif  // BUILDFLAG(IS_MAC)
+
 // ---------------------------------------------------------------------------
 // Web panel corner radii
 //
@@ -1064,6 +1182,27 @@ TEST(BraveBrowserViewTabbedLayoutImplTest,
       std::move(mock), BrowserViewLayoutViews());
 
   // The web contents occupies the whole window, so there is nothing to inset.
+  EXPECT_EQ(gfx::Insets(), layout->GetContentsMarginsForTesting());
+}
+
+TEST(BraveBrowserViewTabbedLayoutImplTest,
+     GetContentsMarginsEmptyInBrowserFullscreen) {
+  auto mock =
+      std::make_unique<testing::NiceMock<MockBrowserViewLayoutDelegate>>();
+  ON_CALL(*mock, ShouldUseBraveWebViewRoundedCornersForContents())
+      .WillByDefault(::testing::Return(true));
+  ON_CALL(*mock, IsFullscreenForBrowser())
+      .WillByDefault(::testing::Return(true));
+  ON_CALL(*mock, GetBrowserWindowState())
+      .WillByDefault(::testing::Return(
+          BrowserViewLayoutDelegate::WindowState::kFullscreen));
+  ON_CALL(*mock, IsInfobarVisible()).WillByDefault(::testing::Return(false));
+
+  auto layout = std::make_unique<BraveBrowserViewTabbedLayoutImpl>(
+      std::move(mock), BrowserViewLayoutViews());
+
+  // The corners are square here, so there is no rounded border to keep room
+  // for: the contents sit flush against the screen on every side.
   EXPECT_EQ(gfx::Insets(), layout->GetContentsMarginsForTesting());
 }
 

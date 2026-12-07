@@ -769,7 +769,7 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetContentsMargins() const {
     return {};
   }
 
-  if (delegate().IsFullscreenForTab()) {
+  if (delegate().IsFullscreenForTab() || IsContentsAloneInBrowserFullscreen()) {
     return {};
   }
 
@@ -960,10 +960,35 @@ BraveBrowserViewTabbedLayoutImpl::GetUiAtContentsEdges() const {
   return adjacent_ui;
 }
 
+// There is no window frame to round against in real browser fullscreen - main
+// contents fill the physical screen - so when nothing else is on screen either,
+// they get the same flat, edge-to-edge treatment as tab fullscreen.
+bool BraveBrowserViewTabbedLayoutImpl::IsContentsAloneInBrowserFullscreen()
+    const {
+  if (!delegate().IsFullscreenForBrowser()) {
+    return false;
+  }
+
+  // When contents view shows split tabs or web panel, we should have
+  // roundings around contents view.
+  if (delegate().IsActiveTabSplit() || delegate().IsWebPanelVisible()) {
+    return false;
+  }
+
+  // Check vertical tabs, side panel or sidebar UI.
+  const AdjacentUi adjacent_ui = GetUiAtContentsEdges();
+  if (adjacent_ui.left || adjacent_ui.right) {
+    return false;
+  }
+
+  // `kFullscreen` is the browser-fullscreen state that keeps no top chrome.
+  return delegate().GetBrowserWindowState() == WindowState::kFullscreen;
+}
+
 gfx::RoundedCornersF
 BraveBrowserViewTabbedLayoutImpl::CalculateContentsCornerRadii() const {
   if (!delegate().ShouldUseBraveWebViewRoundedCornersForContents() ||
-      delegate().IsFullscreenForTab()) {
+      delegate().IsFullscreenForTab() || IsContentsAloneInBrowserFullscreen()) {
     return {};
   }
 
