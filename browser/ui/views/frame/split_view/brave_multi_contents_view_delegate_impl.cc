@@ -52,17 +52,3 @@ void BraveMultiContentsViewDelegateImpl::WebContentsFocused(
 
   MultiContentsViewDelegateImpl::WebContentsFocused(contents);
 }
-
-void BraveMultiContentsViewDelegateImpl::ResizeWebContents(double ratio,
-                                                           bool done_resizing) {
-  // Upstream assumes active tab is split tab when resizing happens.
-  // But, split tab is not active tab when panel is active.
-  // TODO(https://github.com/brave/brave-browser/issues/33533):
-  // Need to handle split view resize when web panel is active.
-  // If not skip, crash happened now due to above reason.
-  if (!bwi_->GetTabStripModel()->GetActiveTab()->GetSplit()) {
-    return;
-  }
-
-  MultiContentsViewDelegateImpl::ResizeWebContents(ratio, done_resizing);
-}
