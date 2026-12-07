@@ -628,6 +628,20 @@ void BraveBrowserView::OnTabStripModelChanged(
     const TabStripSelectionChange& selection) {
   BrowserView::OnTabStripModelChanged(tab_strip_model, change, selection);
 
+  if (change.type() == TabStripModelChange::kReplaced) {
+    // TabStripModel::DiscardWebContents() reports a selection change - and so
+    // reaches BrowserView::OnActiveTabChanged(), which re-attaches the panes -
+    // only for the active tab. A pane showing a tab that is visible but not
+    // active (a split sibling, or either pane while the web panel's tab is
+    // active) is left attached to the old contents, which another window may
+    // now own. Two hosts for one native view misrender and then crash.
+    const auto* replace = change.GetReplace();
+    if (replace->index != tab_strip_model->active_index()) {
+      GetBraveMultiContentsView()->ReplaceDisplayedContents(
+          replace->old_contents, replace->new_contents);
+    }
+  }
+
   if (selection.active_tab_changed()) {
     if (focus_mode_title_bar_view_ &&
         focus_mode_title_bar_view_->GetVisible()) {
