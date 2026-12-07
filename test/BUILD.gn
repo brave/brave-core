@@ -1762,6 +1762,7 @@ test("brave_browser_tests") {
 
   if (!is_android) {
     deps += [
+      "//brave/browser/ui/content_settings",
       "//brave/browser/ui/webui/brave_recap:browser_tests",
       "//chrome/browser/ui/test:dialog",
       "//chrome/browser/ui/views/frame:toolbar_button_provider",
