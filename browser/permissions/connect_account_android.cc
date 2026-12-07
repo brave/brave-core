@@ -8,6 +8,7 @@
 #include "base/check.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom-shared.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "chrome/android/chrome_jni_headers/ConnectAccountFragment_jni.h"
 #include "components/permissions/permission_util.h"
@@ -38,6 +39,9 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
   // screen.
   content::RenderFrameHost* rfh = web_contents->GetPrimaryMainFrame();
   if (!rfh) {
+    return false;
+  }
+  if (!brave_wallet::IsValidDappOrigin(rfh->GetLastCommittedOrigin())) {
     return false;
   }
 
