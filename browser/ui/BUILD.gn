@@ -77,6 +77,7 @@ source_set("ui") {
     "//brave/browser/ui/views/page_action:unit_tests",
     "//brave/browser/ui/views/split_view:browser_tests",
     "//brave/browser/ui/views/tabs:browser_tests",
+    "//brave/browser/ui/views/tabs:interactive_ui_tests",
     "//brave/browser/ui/views/tabs:unit_tests",
     "//brave/browser/ui/views/workspaces:browser_tests",
     "//brave/browser/ui/webui:unit_tests",
