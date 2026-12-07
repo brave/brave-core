@@ -12,6 +12,7 @@
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
 #include "brave/components/constants/brave_paths.h"
+#include "brave/components/query_filter/browser/test_support/query_filter_test_helper.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -102,13 +103,13 @@ class URLSanitizerTestBase : public InProcessBrowserTest {
         browser()->GetProfile());
   }
 
-  void SetSanitizerRules(const std::string& matchers,
+  void SetSanitizerRules(const std::string& rules,
                          const std::string& permissions) {
+    ASSERT_TRUE(query_filter_rules_.UpdateRules(rules));
     base::RunLoop loop;
 
     GetSanitizer()->SetInitializationCallbackForTesting(loop.QuitClosure());
     brave::URLSanitizerComponentInstaller::RawConfig config;
-    config.matchers = matchers;
     config.permissions = permissions;
     auto* component_intaller =
         static_cast<brave::URLSanitizerComponentInstaller::Observer*>(
@@ -215,6 +216,7 @@ class URLSanitizerTestBase : public InProcessBrowserTest {
   content::ContentMockCertVerifier mock_cert_verifier_;
   net::EmbeddedTestServer https_server_{net::EmbeddedTestServer::TYPE_HTTPS};
   content::BrowserTestClipboardScope clipboard_scope_;
+  query_filter::test::ScopedTestingQueryFilterRules query_filter_rules_;
 };
 
 class EnabledURLSanitizerTest : public URLSanitizerTestBase {

@@ -18,15 +18,12 @@ using brave_component_updater::LocalDataFilesService;
 
 namespace {
 constexpr const char kCleanURLsConfigFileVersion[] = "1";
-constexpr const char kCleanURLsConfigFile[] = "clean-urls.json";
 constexpr const char kCleanURLsPermissionsConfigFile[] =
     "clean-urls-permissions.json";
 
 brave::URLSanitizerComponentInstaller::RawConfig LoadRawConfig(
     const base::FilePath& resource_dir) {
   brave::URLSanitizerComponentInstaller::RawConfig config;
-  config.matchers = brave_component_updater::GetDATFileAsString(
-      resource_dir.AppendASCII(kCleanURLsConfigFile));
   config.permissions = brave_component_updater::GetDATFileAsString(
       resource_dir.AppendASCII(kCleanURLsPermissionsConfigFile));
   return config;

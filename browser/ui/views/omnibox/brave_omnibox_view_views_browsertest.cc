@@ -11,8 +11,7 @@
 #include "base/test/test_future.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/ui/browser_commands.h"
-#include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
-#include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
+#include "brave/components/query_filter/browser/test_support/query_filter_test_helper.h"
 #include "brave/ui/base/clipboard/test/privacy_capturing_test_clipboard.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -81,26 +80,13 @@ class BraveOmniboxViewViewsTest : public InProcessBrowserTest {
     return location_bar_view()->omnibox_view();
   }
 
-  void SetSanitizerRules(const std::string& matchers) {
-    base::test::TestFuture<void> initialized;
-
-    auto* url_sanitizer_service =
-        brave::URLSanitizerServiceFactory::GetForBrowserContext(
-            browser()->GetProfile());
-    url_sanitizer_service->SetInitializationCallbackForTesting(
-        initialized.GetCallback());
-    brave::URLSanitizerComponentInstaller::RawConfig config;
-    config.matchers = matchers;
-    auto* component_intaller =
-        static_cast<brave::URLSanitizerComponentInstaller::Observer*>(
-            url_sanitizer_service);
-    component_intaller->OnConfigReady(config);
-
-    ASSERT_TRUE(initialized.Wait());
+  void SetSanitizerRules(const std::string& rules) {
+    ASSERT_TRUE(query_filter_rules_.UpdateRules(rules));
   }
 
  private:
   std::unique_ptr<content::BrowserTestClipboardScope> clipboard_scope_;
+  query_filter::test::ScopedTestingQueryFilterRules query_filter_rules_;
 };
 
 class BraveOmniboxViewViewsEnabledFeatureTest
@@ -233,7 +219,7 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest,
 
 IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, CopyCleanURLToClipboardTest) {
   SetSanitizerRules(R"([
-    { "include": [ "*://*/*"], "params": ["utm_content"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["utm_content"] }
   ])");
   const std::string test_url(
       "https://dev-pages.bravesoftware.com/clean-urls/"
@@ -255,7 +241,7 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, CopyCleanURLToClipboardTest) {
 
 IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, CleanLinkCommands) {
   SetSanitizerRules(R"([
-    { "include": [ "*://*/*"], "params": ["utm_content"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["utm_content"] }
   ])");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), GURL("https://dev-pages.bravesoftware.com/clean-urls/"
@@ -292,7 +278,7 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest,
   // The sanitizer service is shared with the original profile, so setting the
   // rules on the normal profile also covers the private window.
   SetSanitizerRules(R"([
-    { "include": [ "*://*/*"], "params": ["utm_content"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["utm_content"] }
   ])");
 
   BrowserWindowInterface* private_browser = CreateIncognitoBrowser();
@@ -321,7 +307,7 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest,
 
 IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, CopyURLToClipboardTest) {
   SetSanitizerRules(R"([
-    { "include": [ "*://*/*"], "params": ["utm_content"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["utm_content"] }
   ])");
   const std::string test_url(
       "https://dev-pages.bravesoftware.com/clean-urls/"
@@ -345,7 +331,7 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, CopyURLToClipboardTest) {
 IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsEnabledFeatureTest,
                        CopyCleanedURLToClipboardByHotkey) {
   SetSanitizerRules(R"([
-    { "include": [ "*://*/*"], "params": ["utm_content"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["utm_content"] }
   ])");
   const std::string test_url(
       "https://dev-pages.bravesoftware.com/clean-urls/"
@@ -372,7 +358,7 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, DoNotSanitizeInternalURLS) {
   const std::string test_url("brave://settings/?utm_ad=1");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(test_url)));
   SetSanitizerRules(R"([
-    { "include": [ "*://*/*"], "params": ["utm_ad"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["utm_ad"] }
   ])");
 
   omnibox_view()->SelectAll(true);
@@ -388,7 +374,7 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, DoNotSanitizeInternalURLS) {
 IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsDisabledFeatureTest,
                        CopyCleanedURLToClipboardByHotkey) {
   SetSanitizerRules(R"([
-    { "include": [ "*://*/*"], "params": ["utm_content"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["utm_content"] }
   ])");
   const std::string test_url(
       "https://dev-pages.bravesoftware.com/clean-urls/"
@@ -413,7 +399,7 @@ IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsDisabledFeatureTest,
 
 IN_PROC_BROWSER_TEST_F(BraveOmniboxViewViewsTest, CopyTextToClipboardByHotkey) {
   SetSanitizerRules(R"([
-    { "include": [ "*://*/*"], "params": ["utm_content"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["utm_content"] }
   ])");
   const std::string test_text(
       "?brave_testing1=foo&brave_testing2=bar&brave_testing3=keep&&;b&"

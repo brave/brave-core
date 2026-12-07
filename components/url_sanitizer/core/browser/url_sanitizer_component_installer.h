@@ -39,7 +39,6 @@ class URLSanitizerComponentInstaller
     RawConfig& operator=(RawConfig&&);
     ~RawConfig();
 
-    std::string matchers;
     std::string permissions;
   };
 
