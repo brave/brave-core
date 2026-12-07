@@ -53,7 +53,7 @@ class DuplicateTabShimmerController : public TabStripModelObserver {
   std::vector<tabs::TabInterface*> GetDuplicatesOf(tabs::TabInterface* tab,
                                                    const GURL& url) const;
 
-  raw_ptr<TabStripModel> model_;
+  raw_ptr<TabStripModel> tab_strip_model_;
   ShimmerCallback callback_;
 
   // The URL each tab was last known to be on. Empty for a freshly opened tab

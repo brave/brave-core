@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/containers/map_util.h"
 #include "base/supports_user_data.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/webui_url_constants.h"
@@ -81,7 +82,7 @@ GURL GetKnownPage(content::WebContents* contents) {
 DuplicateTabShimmerController::DuplicateTabShimmerController(
     TabStripModel* model,
     ShimmerCallback callback)
-    : model_(model), callback_(std::move(callback)) {
+    : tab_strip_model_(model), callback_(std::move(callback)) {
   for (tabs::TabInterface* tab : *model) {
     if (content::WebContents* contents = tab->GetContents()) {
       last_pages_.emplace(tab->GetHandle(), GetKnownPage(contents));
@@ -134,8 +135,8 @@ void DuplicateTabShimmerController::OnTabChangedAt(tabs::TabInterface* tab,
 
 void DuplicateTabShimmerController::MaybeReportDuplicates(
     tabs::TabInterface* tab) {
-  auto it = last_pages_.find(tab->GetHandle());
-  if (it == last_pages_.end()) {
+  GURL* last_page = base::FindOrNull(last_pages_, tab->GetHandle());
+  if (!last_page) {
     return;
   }
 
@@ -147,10 +148,10 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
   // Only a move to a different URL counts; reloads and restored tabs finishing
   // loading stay on the same URL. Nothing has committed while the URL is empty.
   const GURL& url = contents->GetLastCommittedURL();
-  if (!url.is_valid() || url == it->second) {
+  if (!url.is_valid() || url == *last_page) {
     return;
   }
-  it->second = url;
+  *last_page = url;
 
   // about:blank is tracked, so that coming back from it to a page counts as a
   // move, but it never has duplicates worth highlighting.
@@ -168,10 +169,12 @@ std::vector<tabs::TabInterface*> DuplicateTabShimmerController::GetDuplicatesOf(
     tabs::TabInterface* tab,
     const GURL& url) const {
   // Compare the committed URLs, so a tab with a pending navigation isn't
-  // matched for a page it hasn't loaded yet.
+  // matched for a page it hasn't loaded yet. The active tab is skipped, since
+  // the user is already looking at it, e.g. when a tab is duplicated in the
+  // background from it.
   std::vector<tabs::TabInterface*> duplicates;
-  for (tabs::TabInterface* other : *model_) {
-    if (other != tab && other->GetContents() &&
+  for (tabs::TabInterface* other : *tab_strip_model_) {
+    if (other != tab && !other->IsActivated() && other->GetContents() &&
         other->GetContents()->GetLastCommittedURL() == url) {
       duplicates.push_back(other);
     }
