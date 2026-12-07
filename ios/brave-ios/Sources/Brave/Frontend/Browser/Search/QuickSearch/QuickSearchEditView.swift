@@ -144,13 +144,7 @@ private struct QuickSearchEditRow: View {
   let item: QuickSearchItem
   var onUpdate: (() -> Void)?
 
-  @State private var isEnabled: Bool
-
-  init(item: QuickSearchItem, onUpdate: (() -> Void)?) {
-    self.item = item
-    self.onUpdate = onUpdate
-    self._isEnabled = State(initialValue: item.id.isQuickSearchEnabled)
-  }
+  @State private var isEnabled: Bool = false
 
   var body: some View {
     HStack(spacing: 12) {
@@ -170,9 +164,13 @@ private struct QuickSearchEditRow: View {
         .labelsHidden()
         .tint(Color(braveSystemName: .primitivePrimary40))
         .onChange(of: isEnabled) { _, newValue in
+          guard newValue != item.id.isQuickSearchEnabled else { return }
           item.id.setQuickSearchEnabled(newValue)
           onUpdate?()
         }
+    }
+    .onAppear {
+      self.isEnabled = item.id.isQuickSearchEnabled
     }
   }
 
