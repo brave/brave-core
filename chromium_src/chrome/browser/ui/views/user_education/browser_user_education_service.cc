@@ -81,7 +81,7 @@ void MaybeRegisterBraveFeaturePromos(
               &brave_tabs::GetDuplicateTabHighlightPromoAnchor))
           .SetBubbleArrowCallback(base::BindRepeating(
               &brave_tabs::GetDuplicateTabHighlightPromoArrow))
-          .SetMetadata(/*milestone=*/159, /*owner=*/"aguscr182@gmail.com",
+          .SetMetadata(/*milestone=*/159, /*owner=*/"aguscruiz",
                        "Shown the first time a tab opens or navigates to a "
                        "page that's already open in another tab. Offers to "
                        "turn on duplicate tab highlighting.")));
