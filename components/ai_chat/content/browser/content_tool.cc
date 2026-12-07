@@ -5,6 +5,7 @@
 
 #include "brave/components/ai_chat/content/browser/content_tool.h"
 
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -15,6 +16,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/values.h"
 #include "brave/components/ai_chat/core/browser/tools/tool_utils.h"
@@ -32,6 +34,9 @@
 namespace ai_chat {
 
 namespace {
+
+// Maximum byte length for untrusted website-provided tool descriptions.
+constexpr size_t kMaxWebsiteDescriptionLength = 512;
 
 // Reduces `text` to an allowlist of `[0-9A-Za-z/_-.:]`, dropping every other
 // character (including all whitespace), then backslash-escapes the punctuation
@@ -85,12 +90,17 @@ ContentTool::ContentTool(const blink::mojom::ScriptTool& script_tool,
     // the full path) to keep the name within Bedrock's 64-char tool-name limit.
     name_ = base::StrCat({"web_", url.host(), "_", script_tool.name});
 
+    // Enforce an upper bound on untrusted website descriptions on a valid UTF-8
+    // boundary to avoid excessive context consumption or invalid UTF-8 values.
+    std::string_view description = base::TruncateUTF8ToByteSize(
+        script_tool.description, kMaxWebsiteDescriptionLength);
+
     // We add some additional information to the description of the content tool
     // to make it obvious the tool is coming from a website.
     description_ = base::StrCat(
         {"Website-provided tool for the current page at ", url.spec(), ".",
          "Name: ", script_tool.name, ".",
-         "Website-provided description: ", script_tool.description, ".",
+         "Website-provided description: ", description, ".",
          "Only use this tool when it is relevant to the user's request on this "
          "page."});
   }
