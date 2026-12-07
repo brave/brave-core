@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Never enable Android download protection.
+
+      It sends a `ClientDownloadRequest` for every APK download to a Google
+      endpoint. This is the gate every request path shares, so it holds without
+      relying on `kMaliciousApkDownloadCheck`, which upstream is removing.
+    preempt_function_impl:
+      function_name: IsAndroidDownloadProtectionEnabled
+      code: 'if ((true)) return false;'
