@@ -163,7 +163,7 @@ AIChatServiceFactory::BuildServiceInstanceForBrowserContext(
         },
         context));
     service->SetWorkspaceDataDeleter(std::make_unique<WorkspaceDataDeleter>(
-        *service, std::make_unique<WorkspaceDataDeleterDelegate>(context)));
+        *service, std::make_unique<WorkspaceDataDeleterDelegate>(*context)));
   }
 
 #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)

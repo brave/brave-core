@@ -14,7 +14,7 @@
 #include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
-#include "base/memory/raw_ptr.h"
+#include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
 #include "brave/components/ai_chat/core/browser/workspace_data_deleter.h"
@@ -154,7 +154,7 @@ class WorkspaceAssociatedContent : public AssociatedContentDelegate,
 class WorkspaceDataDeleterDelegate : public WorkspaceDataDeleter::Delegate {
  public:
   explicit WorkspaceDataDeleterDelegate(
-      content::BrowserContext* browser_context);
+      content::BrowserContext& browser_context);
   ~WorkspaceDataDeleterDelegate() override;
   WorkspaceDataDeleterDelegate(const WorkspaceDataDeleterDelegate&) = delete;
   WorkspaceDataDeleterDelegate& operator=(const WorkspaceDataDeleterDelegate&) =
@@ -183,7 +183,7 @@ class WorkspaceDataDeleterDelegate : public WorkspaceDataDeleter::Delegate {
  private:
   // The AIChatService that owns this, through its WorkspaceDataDeleter, is
   // shut down before |browser_context_| is destroyed.
-  const raw_ptr<content::BrowserContext> browser_context_;
+  const raw_ref<content::BrowserContext> browser_context_;
 };
 
 }  // namespace ai_chat

@@ -434,10 +434,8 @@ void WorkspaceAssociatedContent::OnContentToolsFetched(
 }
 
 WorkspaceDataDeleterDelegate::WorkspaceDataDeleterDelegate(
-    content::BrowserContext* browser_context)
-    : browser_context_(browser_context) {
-  CHECK(browser_context_);
-}
+    content::BrowserContext& browser_context)
+    : browser_context_(browser_context) {}
 
 WorkspaceDataDeleterDelegate::~WorkspaceDataDeleterDelegate() = default;
 
@@ -455,8 +453,8 @@ void WorkspaceDataDeleterDelegate::DeleteWorkspaceData(
                                            BuildViewerUrl(*uuid)};
   base::RepeatingClosure barrier =
       base::BarrierClosure(origin_urls.size(), std::move(callback));
-  auto* map =
-      permissions::PermissionsClient::Get()->GetSettingsMap(browser_context_);
+  auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
+      &browser_context_.get());
   for (const GURL& origin_url : origin_urls) {
     browser_context_->GetStoragePartitionForUrl(origin_url)
         ->ClearDataForOrigin(content::StoragePartition::REMOVE_DATA_MASK_ALL,
@@ -493,7 +491,7 @@ void WorkspaceDataDeleterDelegate::GetStoredWorkspaceUrls(
   // to the workspace's origin.
   base::flat_set<GURL> workspace_urls;
   if (auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
-          browser_context_)) {
+          &browser_context_.get())) {
     for (ContentSettingsType type :
          {ContentSettingsType::FILE_SYSTEM_READ_GUARD,
           ContentSettingsType::FILE_SYSTEM_WRITE_GUARD}) {
