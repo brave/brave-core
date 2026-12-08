@@ -8,7 +8,8 @@ from dataclasses import dataclass
 
 from PB.recipe_modules.browser.ci_issues.properties import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import gh, step
+from recipe_modules.base import step
+from recipe_modules.browser import gh
 
 from .api import CiIssuesApi as API
 from .api import Filed, Filing

@@ -19,7 +19,7 @@ from PB.recipe_modules.browser.brave_core_checkout.properties import (
     InputProperties,
 )
 from recipe_api import RecipeApi
-from recipe_modules.browser.git.api import RefKind
+from recipe_modules.base.git.api import RefKind
 
 from .config import validate_config
 
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
         BuilderConfig,
         BuilderId,
     )
-    from recipe_modules.browser.git.api import GitRef
+    from recipe_modules.base.git.api import GitRef
 
 # Default SSH remote for the brave-core repository.
 REPO_URL = 'git@github.com:brave/brave-core.git'

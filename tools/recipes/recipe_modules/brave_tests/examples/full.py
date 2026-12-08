@@ -10,12 +10,11 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
+from recipe_modules.base import platform, step
 from recipe_modules.browser import (
     brave_core_checkout,
     brave_tests,
     brave_tests_builder_config,
-    platform,
-    step,
 )
 from recipe_test_api import RecipeTestApi
 

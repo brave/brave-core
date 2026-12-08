@@ -70,7 +70,7 @@ def _ensure_on_sys_path() -> None:
     modules in its directory. Recipe modules and recipes import as
     `recipe_modules.<repo>.<module>` and `recipes.<repo>.<recipe>`.
     """
-    root = str(recipes_repo.BROWSER.root)
+    root = str(recipes_repo.ENGINE_ROOT)
     if root not in sys.path:
         sys.path.insert(0, root)
     recipes_repo.install()
@@ -206,7 +206,9 @@ def parse_deps_spec(
             other_name: other_module.API
 
     A module is named `module` in the repository the recipe or module is in,
-    and `repo/module` in another. Either way its local name is `module`.
+    and `repo/module` in another. Either way its local name is `module`. A
+    module of another repository may only be used if the recipe's or module's
+    repository depends on that one.
 
     Args:
       deps_spec: The deps specification.
@@ -214,13 +216,17 @@ def parse_deps_spec(
       repo: The repository the recipe or module is in.
 
     Returns `{local_name: module}`.
+
+    Raises:
+      recipes_repo.UndeclaredDependencyError: A module is of a repository
+        `repo` does not depend on.
     """
     if dataclasses.is_dataclass(deps_spec):
-        return _parse_deps_class(deps_spec, source)
-    if not deps_spec:
-        return {}
-    if isinstance(deps_spec, Sequence) and not isinstance(deps_spec, str):
-        deps: dict[str, ModuleId] = {}
+        deps = _parse_deps_class(deps_spec, source)
+    elif not deps_spec:
+        deps = {}
+    elif isinstance(deps_spec, Sequence) and not isinstance(deps_spec, str):
+        deps = {}
         for spec in deps_spec:
             module_id = ModuleId.parse(spec, repo)
             if module_id.name in deps:
@@ -229,11 +235,19 @@ def parse_deps_spec(
                     f'{module_id.name} in {source}'
                 )
             deps[module_id.name] = module_id
-        return deps
-    raise TypeError(
-        f'DEPS in {source} must be a list of module names or a dataclass; '
-        f'got {deps_spec!r}'
-    )
+    else:
+        raise TypeError(
+            f'DEPS in {source} must be a list of module names or a dataclass; '
+            f'got {deps_spec!r}'
+        )
+    declaring = recipes_repo.get(repo)
+    for module_id in deps.values():
+        if not declaring.may_use(module_id.repo):
+            raise recipes_repo.UndeclaredDependencyError(
+                f'{source} uses {module_id}, but the {repo} repository does '
+                f'not depend on {module_id.repo}'
+            )
+    return deps
 
 
 def _parse_deps_class(deps_spec: type, source: str) -> dict[str, ModuleId]:
@@ -541,7 +555,7 @@ class _Engine:
         """Gives the job its own temp dir, the path module's `temp_dir`, as a
         luciexe host does: every step inherits it, and the engine's own
         temporary files go there too."""
-        path_id = ModuleId(recipes_repo.BROWSER.name, 'path')
+        path_id = ModuleId(recipes_repo.BASE.name, 'path')
         temp_dir = Path(self._instantiate_module(path_id, []).temp_dir)
         temp_dir.mkdir(parents=True, exist_ok=True)
         for var in TEMP_DIR_ENV_VARS:

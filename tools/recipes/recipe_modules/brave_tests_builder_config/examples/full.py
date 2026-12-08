@@ -17,7 +17,8 @@ from PB.recipe_modules.browser.brave_tests_builder_config.properties import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import brave_tests_builder_config, step
+from recipe_modules.base import step
+from recipe_modules.browser import brave_tests_builder_config
 from recipe_test_api import RecipeTestApi
 
 

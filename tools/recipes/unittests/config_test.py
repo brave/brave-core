@@ -39,7 +39,12 @@ recipes_repo.install()
 
 
 def _module(name: str) -> ModuleId:
-    return ModuleId(recipes_repo.BROWSER.name, name)
+    """The module of a name, in the repository that has one, or browser."""
+    repo = next(
+        (r for r in recipes_repo.repos() if name in r.module_names()),
+        recipes_repo.BROWSER,
+    )
+    return ModuleId(repo.name, name)
 
 
 def _schema(TARGET='Bob'):

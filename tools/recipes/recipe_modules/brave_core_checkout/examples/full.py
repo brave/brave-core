@@ -10,14 +10,8 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import (
-    brave_core_checkout,
-    chromium_checkout,
-    env,
-    path,
-    raw_io,
-    step,
-)
+from recipe_modules.base import env, path, raw_io, step
+from recipe_modules.browser import brave_core_checkout, chromium_checkout
 from recipe_test_api import RecipeTestApi
 
 

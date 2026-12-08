@@ -8,7 +8,8 @@ from dataclasses import dataclass
 
 from PB.recipe_modules.browser.isolate.properties import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import cas, context, depot_tools, file, path, step
+from recipe_modules.base import context, depot_tools, file, path, step
+from recipe_modules.browser import cas
 
 from .api import Isolate, IsolateApi as API
 from .test_api import IsolateTestApi as TEST_API

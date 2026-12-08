@@ -13,14 +13,8 @@ from PB.recipes.browser.toolchains.windows.build_windows_toolchain import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import (
-    brave_core_checkout,
-    depot_tools,
-    git,
-    path,
-    platform,
-    step,
-)
+from recipe_modules.base import depot_tools, git, path, platform, step
+from recipe_modules.browser import brave_core_checkout
 from recipe_test_api import RecipeTestApi
 
 
