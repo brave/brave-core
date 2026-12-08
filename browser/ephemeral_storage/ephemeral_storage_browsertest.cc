@@ -1108,6 +1108,61 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
   )"));
 }
 
+// A third-party frame using ephemeral storage must not observe cookieStore
+// change events for the site's real first-party cookies, which live in the
+// main (persistent) jar. Otherwise an embedded tracker could learn the user's
+// first-party identifier while a first-party tab on the tracker's site is open.
+IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest,
+                       CookieStoreChangeEventsDoNotLeakFirstPartyToThirdParty) {
+  // b.com embedded as a third-party frame under a.com uses ephemeral storage.
+  WebContents* a_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
+  RenderFrameHost* iframe_b =
+      content::ChildFrameAt(a_tab->GetPrimaryMainFrame(), 1);
+
+  // Record every cookieStore change the third-party ephemeral frame observes.
+  ASSERT_TRUE(content::ExecJs(iframe_b, R"(
+      window.cookieChanges = [];
+      cookieStore.addEventListener('change', e => {
+        for (const c of e.changed) {
+          window.cookieChanges.push(c.name + '=' + c.value);
+        }
+      });
+  )"));
+
+  // b.com as a first-party tab writes a cookie into the main (persistent) jar.
+  // Wait until that tab observes it, so the change has fully propagated.
+  WebContents* b_first_party_tab =
+      LoadURLInNewTab(https_server_.GetURL("b.com", "/simple.html"));
+  ASSERT_TRUE(content::ExecJs(b_first_party_tab, R"(
+      new Promise(resolve => {
+        cookieStore.addEventListener('change', e => {
+          if (e.changed.some(c => c.name === 'id')) {
+            resolve();
+          }
+        });
+        cookieStore.set({name: 'id', value: 'secret', sameSite: 'none'});
+      });
+  )"));
+
+  // A sentinel write inside the third-party frame's own ephemeral jar is
+  // delivered after any event that leaked from the first-party 'id' cookie
+  // write in b_first_party_tab, because change events are ordered on the
+  // frame's listener. So it is the only change the frame may observe: the
+  // first-party 'id' cookie must not appear.
+  EXPECT_EQ(base::Value(base::ListValue().Append("sentinel=ephemeral")),
+            content::EvalJs(iframe_b, R"(
+      new Promise(resolve => {
+        cookieStore.addEventListener('change', e => {
+          if (e.changed.some(c => c.name === 'sentinel')) {
+            resolve(window.cookieChanges);
+          }
+        });
+        cookieStore.set(
+            {name: 'sentinel', value: 'ephemeral', sameSite: 'none'});
+      });
+  )"));
+}
+
 IN_PROC_BROWSER_TEST_F(EphemeralStorageBrowserTest, NetworkCookiesAreSentIn3p) {
   WebContents* site_a_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
   SetValuesInFrames(site_a_tab, "a.com", "from=a.com");
