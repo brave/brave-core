@@ -24,11 +24,14 @@ struct ResourcePath;
 namespace brave {
 
 // Add brave resource path mapping and localized strings to new data source.
+// `replace_i18n_in_js` false leaves JS untouched, e.g. wasm-bindgen glue
+// that i18n replacement could corrupt.
 BraveWebUIIOSDataSource* CreateAndAddWebUIDataSource(
     web::WebUIIOS* web_ui,
     std::string_view name,
     base::span<const webui::ResourcePath> resource_paths,
-    int html_resource_id);
+    int html_resource_id,
+    bool replace_i18n_in_js = true);
 
 }  // namespace brave
 
