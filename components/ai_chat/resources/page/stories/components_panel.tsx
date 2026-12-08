@@ -991,6 +991,21 @@ export const _FullPageWithGenerationStatus = {
   },
 }
 
+// Simulates the Android full page. The viewport is narrowed so that
+// `useIsSmall` (max-width: 1024px) is true alongside `isMobile`.
+export const _FullPageMobile = {
+  ..._FullPage,
+  args: {
+    ..._FullPage.args,
+    isMobile: true,
+  },
+  parameters: {
+    viewport: {
+      defaultViewport: 'mobile2',
+    },
+  },
+}
+
 export const _NewFullpageConversation = {
   args: {
     isNewConversation: true,

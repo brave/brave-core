@@ -131,6 +131,16 @@ export default function FullScreen() {
       )}
       data-testid='full-page'
     >
+      {isSmall && (
+        <div
+          className={classNames(
+            styles.scrim,
+            aiChatContext.showSidebar && styles.open,
+            isAnimated && styles.animated,
+          )}
+          data-testid='sidebar-scrim'
+        />
+      )}
       <div className={styles.left}>
         {showCollapsedRail && (
           <div
