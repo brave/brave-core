@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/common/typescript.gni")
+
+# Worker of the iOS Zcash core spike: the real wasm core plus probes
+# (cross-origin isolation, Atomics, timings).
+transpile_web_ui("zcash_spike_ui") {
+  testonly = true
+  entry_points = [ [
+        "zcash_spike_worker",
+        rebase_path("zcash_spike_worker.ts"),
+      ] ]
+  resource_name = "zcash_spike"
+  imports_from = [ "//brave/ios/web/test/zcash_spike/" ]
+  deps = [ "//brave/components/brave_wallet/browser/zcash/rust/wasm:zcash_core_wasm" ]
+}
+
+pack_web_resources("zcash_spike_generated") {
+  testonly = true
+  resource_name = "zcash_spike"
+  output_dir = "$root_gen_dir/brave/ios/web/test/zcash_spike/resources"
+  deps = [ ":zcash_spike_ui" ]
+}
