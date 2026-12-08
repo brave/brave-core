@@ -277,7 +277,7 @@ TEST_F(BraveTabTest, DuplicateHighlightDoesNotRestartWhilePlaying) {
   tab->PlayDuplicateShimmer();
   animation.SetCurrentValue(0.5);
 
-  // Playing again mid-way keeps the light where it is.
+  // Playing again mid-way doesn't restart the glow.
   tab->PlayDuplicateShimmer();
   EXPECT_TRUE(tab->IsDuplicateShimmerPlaying());
   EXPECT_DOUBLE_EQ(0.5, animation.GetCurrentValue());
