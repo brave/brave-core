@@ -4,17 +4,29 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/resources/brave_grit.gni")
+import("//mojo/public/tools/bindings/mojom.gni")
 import("//tools/grit/repack.gni")
+
+mojom("zcash_spike_mojom") {
+  testonly = true
+  sources = [ "zcash_spike.test-mojom" ]
+}
 
 repack("packed_resources") {
   testonly = true
   sources = [
     "$root_gen_dir/brave/ios/web/test/test_resources.pak",
+    "$root_gen_dir/brave/ios/web/test/zcash_spike/resources/zcash_spike_generated.pak",
+    "$root_gen_dir/ios/web/ios_web_resources.pak",
     "$root_gen_dir/ui/strings/app_locale_settings_en-US.pak",
+    "$root_gen_dir/ui/webui/resources/webui_resources.pak",
   ]
   deps = [
     ":resources",
+    "//brave/ios/web/test/zcash_spike:zcash_spike_generated",
+    "//ios/web:resources",
     "//ui/strings:app_locale_settings",
+    "//ui/webui/resources",
   ]
   output = "$target_gen_dir/resources.pak"
   copy_data_to_bundle = true
@@ -22,6 +34,14 @@ repack("packed_resources") {
 
 brave_grit("resources") {
   source = "test_resources.grd"
+  inputs = [
+    "$root_gen_dir/brave/ios/web/test/zcash_spike.test-mojom.js",
+    "data/webui_test.html",
+    "data/webui_test_2.html",
+    "data/zcash_spike.html",
+    "data/zcash_spike.js",
+  ]
+  deps = [ ":zcash_spike_mojom_js" ]
   outputs = [
     "grit/test_resources.h",
     "test_resources.pak",

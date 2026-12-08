@@ -10,6 +10,9 @@
     <includes>
       <include name="IDR_WEBUI_TEST_HTML" file="data/webui_test.html" type="BINDATA" />
       <include name="IDR_WEBUI_TEST_HTML_2" file="data/webui_test_2.html" type="BINDATA" />
+      <include name="IDR_ZCASH_SPIKE_HTML" file="data/zcash_spike.html" type="BINDATA" />
+      <include name="IDR_ZCASH_SPIKE_JS" file="data/zcash_spike.js" type="BINDATA" />
+      <include name="IDR_ZCASH_SPIKE_MOJO_JS" file="${root_gen_dir}/brave/ios/web/test/zcash_spike.test-mojom.js" use_base_dir="false" type="BINDATA" />
     </includes>
   </release>
 </grit>

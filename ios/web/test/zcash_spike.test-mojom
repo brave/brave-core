@@ -1,0 +1,17 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module brave.zcash_spike.mojom;
+
+// MojoFacade throughput probe of the iOS Zcash core spike
+// (brave/ios/web/webui/zcash_core_spike_inttest.mm).
+interface SpikeEcho {
+  // Page -> browser -> page.
+  Echo(array<uint8> data) => (array<uint8> data);
+  // Page -> browser only.
+  Upload(array<uint8> data) => (uint32 size);
+  // Browser -> page only.
+  Download(uint32 size) => (array<uint8> data);
+};
