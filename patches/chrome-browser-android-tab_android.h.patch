@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/android/tab_android.h b/chrome/browser/android/tab_android.h
+index 6646ebc861cf5a422d4a787623a68cc7979ee305..8b79ff5567916cac29955e02d5712f85be7e6bf2 100644
+--- a/chrome/browser/android/tab_android.h
++++ b/chrome/browser/android/tab_android.h
+@@ -123,6 +123,8 @@ class TabAndroid : public tabs::TabInterface,
+   base::android::ScopedJavaLocalRef<jobject> GetJavaObject();
+   base::android::ScopedJavaLocalRef<jobject> GetJavaObject() const;
+ 
++  void EnsureAutofillProviderForOsCredentialFallback();
++
+   // Return the WebContents, if any, currently owned by this TabAndroid.
+   content::WebContents* web_contents() const { return web_contents_.get(); }
+ 

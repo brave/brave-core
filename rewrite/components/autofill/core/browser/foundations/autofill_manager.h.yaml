@@ -1,0 +1,35 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Let AutofillProvider be driven by any AutofillManager.
+
+      Upstream types every AutofillProvider entry point as
+      AndroidAutofillManager, which is mutually exclusive with
+      BrowserAutofillManager because an AutofillDriver owns exactly one
+      manager. Brave needs the Android Autofill framework available alongside
+      its own password manager, so these two hooks move to the base class.
+      AndroidAutofillManager already declares both with matching signatures
+      and so overrides them; every other manager keeps the inert defaults,
+      leaving upstream behaviour unchanged.
+    add_to_public:
+      class_name: AutofillManager
+      code: |-
+        // Whether server predictions have arrived for `form`. Only
+        // AndroidAutofillManager tracks this.
+        virtual bool has_server_prediction(FormGlobalId form) const;
+
+        // Records that Autofill suggestions were shown for `field_id`. This is
+        // metrics-only and inert outside AndroidAutofillManager.
+        virtual void OnDidShowSuggestions(const FormGlobalId& form_id,
+                                          const FieldGlobalId& field_id) {}
+
+        // Applies a fill that originated from the Android Autofill framework.
+        // Managers that can be driven by an AutofillProvider override this;
+        // for everyone else a platform fill cannot occur, so it is inert.
+        virtual void ApplyPlatformAutofillFill(
+            FormData form,
+            const url::Origin& triggered_origin) {}
