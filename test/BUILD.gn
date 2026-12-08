@@ -1637,6 +1637,10 @@ test("brave_browser_tests") {
     if (enable_containers) {
       deps += [ "//brave/components/containers/core/common:features" ]
     }
+
+    if (enable_brave_news) {
+      deps += [ "//brave/browser/ui/views/side_panel/brave_news:browser_tests" ]
+    }
   }
 
   if (!is_android) {

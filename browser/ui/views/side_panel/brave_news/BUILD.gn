@@ -15,6 +15,7 @@ source_set("brave_news") {
 
   deps = [
     "//base",
+    "//brave/browser/ui/views/side_panel:link_opener",
     "//brave/browser/ui/webui/brave_news",
     "//brave/components/constants",
     "//brave/components/resources:strings_grit",
@@ -22,8 +23,39 @@ source_set("brave_news") {
     "//chrome/browser/ui/side_panel:side_panel_views_dependent",
     "//chrome/browser/ui/views/side_panel",
     "//chrome/browser/ui/webui:webui_util",
+    "//content/public/browser",
+    "//content/public/common",
     "//ui/base",
     "//ui/views",
+    "//url",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "brave_news_side_panel_web_view_browsertest.cc" ]
+
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/constants",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:browser_tabstrip",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/side_panel",
+    "//chrome/browser/ui/side_panel:side_panel_views_dependent",
+    "//chrome/browser/ui/views/side_panel",
+    "//chrome/common",
+    "//chrome/test:test_support",
+    "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:ui_test_utils",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gmock",
+    "//testing/gtest",
     "//url",
   ]
 }

@@ -55,6 +55,24 @@ source_set("side_panel_impl") {
   ]
 }
 
+source_set("link_opener") {
+  sources = [
+    "side_panel_link_opener.cc",
+    "side_panel_link_opener.h",
+  ]
+
+  deps = [
+    "//base",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/navigator",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//third_party/blink/public/common",
+    "//ui/base",
+    "//url",
+  ]
+}
+
 source_set("unit_tests") {
   testonly = true
 

@@ -5,16 +5,19 @@
 
 #include "brave/browser/ui/views/side_panel/brave_news/brave_news_side_panel_web_view.h"
 
+#include <utility>
+
 #include "base/check.h"
+#include "brave/browser/ui/views/side_panel/side_panel_link_opener.h"
 #include "brave/browser/ui/webui/brave_news/brave_news_ui.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/navigator/browser_navigator.h"
-#include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/views/side_panel/side_panel_web_ui_view.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "components/grit/brave_components_strings.h"
+#include "content/public/browser/page_navigator.h"
+#include "content/public/common/referrer.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
@@ -75,15 +78,28 @@ content::WebContents* BraveNewsSidePanelWebView::AddNewContents(
   // `window.open()` from the sidebar (opening an article in a new tab, or a
   // ctrl/middle-click) opens a new tab in the main browser window rather than
   // spawning a popup attached to the side panel; any other request navigates
-  // the main browser's active tab.
-  NavigateParams params(browser, target_url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = ShouldOpenInNewTab(disposition)
-                           ? ui::mojom::WindowOpenDisposition::kNewForegroundTab
-                           : ui::mojom::WindowOpenDisposition::kCurrentTab;
-  params.window_action = NavigateParams::WindowAction::kNoAction;
-  params.user_gesture = user_gesture;
-  Navigate(&params);
-  return params.navigated_or_inserted_contents;
+  // the main browser's active tab. Either way the sidebar stays the initiator,
+  // so the link is treated as a cross-site navigation from it (no
+  // SameSite=Strict cookies, `Sec-Fetch-Site: cross-site`).
+  return brave::OpenSidePanelLinkContents(
+      browser, std::move(new_contents), target_url, window_features,
+      user_gesture,
+      ShouldOpenInNewTab(disposition)
+          ? brave::SidePanelLinkTarget::kNewForegroundTab
+          : brave::SidePanelLinkTarget::kActiveTab);
+}
+
+void BraveNewsSidePanelWebView::DidOpenRequestedURL(
+    content::WebContents* new_contents,
+    content::RenderFrameHost* source_render_frame_host,
+    const GURL& url,
+    const content::Referrer& referrer,
+    ui::mojom::WindowOpenDisposition disposition,
+    ui::PageTransition transition,
+    bool started_from_context_menu,
+    bool renderer_initiated) {
+  brave::RecordSidePanelLinkOpener(new_contents, source_render_frame_host,
+                                   referrer);
 }
 
 content::WebContents* BraveNewsSidePanelWebView::OpenURLFromTab(
