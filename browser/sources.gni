@@ -883,6 +883,11 @@ brave_chrome_browser_prefs_impl_deps = [
   "//brave/components/psst/buildflags",
 ]
 
+if (!is_android) {
+  brave_chrome_browser_prefs_impl_deps +=
+      [ "//brave/browser/ui/bookmark:bookmark_helper" ]
+}
+
 if (enable_brave_ads) {
   brave_chrome_browser_prefs_impl_deps +=
       [ "//brave/components/brave_ads/core/public:headers" ]
