@@ -1352,10 +1352,6 @@ source_set("ui") {
 
   if (enable_playlist_webui) {
     sources += [
-      "playlist/playlist_browser_finder.cc",
-      "playlist/playlist_browser_finder.h",
-      "playlist/playlist_dialogs.cc",
-      "playlist/playlist_dialogs.h",
       "views/page_action/playlist_page_action_controller.cc",
       "views/page_action/playlist_page_action_controller.h",
       "views/playlist/playlist_action_dialogs.cc",
@@ -1385,6 +1381,7 @@ source_set("ui") {
       "webui/playlist_ui.h",
     ]
     deps += [
+      "//brave/browser/ui/playlist",
       "//brave/browser/ui/tabs:tabs_public",
       "//brave/components/playlist/content/browser",
       "//brave/components/playlist/content/browser/resources:generated_resources",
