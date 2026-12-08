@@ -17,6 +17,7 @@
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/path_service.h"
+#include "base/test/task_environment.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace passage_embeddings {
@@ -47,7 +48,9 @@ constexpr int kSingleThread = 1;
 
 std::unique_ptr<LitertModelRunner> CreateRunnerForTestModel(
     const char* model_name,
-    int num_threads = kSingleThread) {
+    int num_threads = kSingleThread,
+    LitertModelRunner::Accelerator accelerator =
+        LitertModelRunner::Accelerator::kCpu) {
   const base::FilePath root =
       base::PathService::CheckedGet(base::DIR_SRC_TEST_DATA_ROOT);
   base::File model_file(root.AppendASCII(kTestDataDir).AppendASCII(model_name),
@@ -55,7 +58,8 @@ std::unique_ptr<LitertModelRunner> CreateRunnerForTestModel(
   if (!model_file.IsValid()) {
     return nullptr;
   }
-  return LitertModelRunner::CreateFromFile(model_file, num_threads);
+  return LitertModelRunner::CreateFromFile(model_file, num_threads,
+                                           accelerator);
 }
 
 }  // namespace
@@ -170,6 +174,26 @@ TEST(LitertModelRunnerTest, RunRejectsTokensThatDoNotFillTheWindow) {
 
   const std::vector<int> tokens(runner->window() - 1, 0);
   EXPECT_FALSE(runner->Run(tokens).has_value());
+}
+
+// ML Drift has no GPU kernel for scatter_nd, so asking for the GPU must still
+// yield a working runner, compiled for the CPU.
+TEST(LitertModelRunnerTest, GpuRunnerFallsBackToCpuForUnsupportedModel) {
+  base::test::TaskEnvironment task_environment;
+  std::unique_ptr<LitertModelRunner> cpu_runner =
+      CreateRunnerForTestModel(kInt32InputModel);
+  ASSERT_TRUE(cpu_runner);
+  std::unique_ptr<LitertModelRunner> gpu_runner = CreateRunnerForTestModel(
+      kInt32InputModel, kSingleThread, LitertModelRunner::Accelerator::kGpu);
+  ASSERT_TRUE(gpu_runner);
+  EXPECT_EQ(LitertModelRunner::Accelerator::kCpu, gpu_runner->accelerator());
+
+  const std::vector<int> tokens(cpu_runner->window(), 0);
+  std::optional<std::vector<float>> cpu_output = cpu_runner->Run(tokens);
+  std::optional<std::vector<float>> gpu_output = gpu_runner->Run(tokens);
+  ASSERT_TRUE(cpu_output.has_value());
+  ASSERT_TRUE(gpu_output.has_value());
+  EXPECT_EQ(*cpu_output, *gpu_output);
 }
 
 }  // namespace passage_embeddings

@@ -999,8 +999,18 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
       kOsDesktop,                                                 \
       FEATURE_VALUE_TYPE(history_embeddings::kHistoryEmbeddings), \
   })
+#define BRAVE_EMBEDDINGS_GPU_ACCELERATION_FLAG                          \
+  EXPAND_FEATURE_ENTRIES({                                              \
+      "brave-embeddings-gpu-acceleration",                              \
+      "Embeddings GPU Acceleration",                                    \
+      "Runs the local embedding model on the GPU when one is "          \
+      "available, and on the CPU otherwise. Needs History Embeddings.", \
+      kOsDesktop,                                                       \
+      FEATURE_VALUE_TYPE(local_ai::kBraveEmbeddingsGpuAcceleration),    \
+  })
 #else
 #define BRAVE_HISTORY_EMBEDDINGS_FLAG
+#define BRAVE_EMBEDDINGS_GPU_ACCELERATION_FLAG
 #endif
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
@@ -1856,6 +1866,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   BRAVE_AI_CHAT_FEATURE_ENTRIES                                                \
   BRAVE_AI_CHAT_TAB_MANAGEMENT_TOOL_ENTRY                                      \
   BRAVE_HISTORY_EMBEDDINGS_FLAG                                                \
+  BRAVE_EMBEDDINGS_GPU_ACCELERATION_FLAG                                       \
   BRAVE_ON_DEVICE_SPEECH_RECOGNITION_FLAG                                      \
   BRAVE_ON_DEVICE_SPEECH_MULTILINGUAL_FLAG                                     \
   BRAVE_OMNIBOX_FEATURES                                                       \
