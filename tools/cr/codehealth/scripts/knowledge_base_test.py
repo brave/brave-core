@@ -452,7 +452,7 @@ class BraveTreeTest(_FakeRepoTest):
         self.chromium('v8/src/x.cc', '')
         self.brave('chromium_src/chrome/a.cc', '')
         self.brave('chromium_src/PRESUBMIT.py', '')
-        self.brave('chromium_src/ui/b.html.ts.lit_mangler.ts', '')
+        self.brave('rewrite/ui/b.html.ts.lit_mangler.ts', '')
         self.brave('rewrite/base/c.h.yaml', '')
         self.brave(
             'patches/net-d.cc.patch', 'diff --git a/net/d.cc b/net/d.cc\n'

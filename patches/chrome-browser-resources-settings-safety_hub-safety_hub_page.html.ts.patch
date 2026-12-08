@@ -1,0 +1,23 @@
+diff --git a/chrome/browser/resources/settings/safety_hub/safety_hub_page.html.ts b/chrome/browser/resources/settings/safety_hub/safety_hub_page.html.ts
+index 03440d7ab2f36db3df8db5e171a31cf332eb7068..1c152510dd5fe8c222f1a6c858ec6a90126d832d 100644
+--- a/chrome/browser/resources/settings/safety_hub/safety_hub_page.html.ts
++++ b/chrome/browser/resources/settings/safety_hub/safety_hub_page.html.ts
+@@ -47,16 +47,9 @@ export function getHtml(this: SettingsSafetyHubPageElement) {
+     </settings-safety-hub-extensions-module>
+   ` : ''}
+   ${this.shouldShowNoRecommendationsState_() ? html`
+-    <settings-safety-hub-module id="emptyStateModule" class="module box"
+-        header="$i18n{safetyHubEmptyStateModuleHeader}"
+-        subheader="$i18n{safetyHubEmptyStateModuleSubheader}"
+-        header-icon="cr:check">
++    <settings-safety-hub-module id="emptyStateModule" class="module box" header="$i18n{safetyHubEmptyStateModuleHeader}" subheader="$i18n{safetyHubEmptyStateModuleSubheader}" header-icon="shield-done-filled">
+     </settings-safety-hub-module>
+-    <settings-safety-hub-module id="userEducationModule"
+-        @sh-module-item-link-click="${this.onShModuleItemLinkClick_}"
+-        class="module box" header="$i18n{safetyHubUserEduModuleHeader}"
+-        header-icon="settings20:lightbulb-2"
+-        .sites="${this.userEducationItemList_}">
++    <settings-safety-hub-module id="userEducationModule" @sh-module-item-link-click="${this.onShModuleItemLinkClick_}" class="module box" header="$i18n{safetyHubUserEduModuleHeader}" header-icon="settings20:lightbulb-2" .sites="${this.userEducationItemList_}">
+     </settings-safety-hub-module>
+   ` : ''}
+ <if expr="not is_chromeos">

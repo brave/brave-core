@@ -733,6 +733,8 @@ def CheckPlasterFiles(input_api, output_api):
     affected_files = []
     for f in input_api.AffectedFiles(include_deletes=True):
         local_path = f.LocalPath().replace(os.sep, "/")
+        # A patch may be owned by a plaster (`.yaml`) or a lit mangler
+        # (`.lit_mangler.ts`); `plaster.py check` maps each to its generator.
         if (
             (
                 local_path.startswith("patches/")
@@ -740,7 +742,7 @@ def CheckPlasterFiles(input_api, output_api):
             )
             or (
                 local_path.startswith("rewrite/")
-                and local_path.endswith(".yaml")
+                and local_path.endswith((".yaml", ".lit_mangler.ts"))
             )
             or local_path == repositories_file
         ):

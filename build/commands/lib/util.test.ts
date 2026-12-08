@@ -974,15 +974,6 @@ describe('util', () => {
       expect(Log.progressFinish).toHaveBeenCalled()
     })
 
-    it('maps lit_mangler files onto the file they mangle', () => {
-      const original = makeOld(path.join(config.srcDir, 'ui', 'page.html.ts'))
-      write(path.join(chromiumSrc, 'ui', 'page.html.ts.lit_mangler.ts'))
-
-      util.touchOverriddenFiles()
-
-      expect(mtime(original)).toBeGreaterThan(oldTime * 1000)
-    })
-
     it('deletes stale generated files of overrides without an original', () => {
       const gen = makeOld(path.join(config.outputDir, 'gen', 'ui', 'x.mojom'))
       const freshGen = path.join(config.outputDir, 'gen', 'ui', 'y.mojom')

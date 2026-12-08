@@ -1,0 +1,122 @@
+diff --git a/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_app.html.ts b/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_app.html.ts
+index 2b5985796d67611686cfc620048150d1133cac67..9241e6c57d7ba18f3a4f2e5bc39263548d1c52b9 100644
+--- a/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_app.html.ts
++++ b/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_app.html.ts
+@@ -11,83 +11,38 @@ import type {PowerBookmarksAppElement} from './power_bookmarks_app.js';
+ export function getHtml(this: PowerBookmarksAppElement) {
+   return html`<!--_html_template_start_-->
+ <div class="column" id="powerBookmarksContainer">
+-  <cr-toolbar-search-field id="searchField" label="$i18n{searchBookmarks}"
+-      clear-label="$i18n{clearSearch}"
+-      @search-changed="${this.onSearchChanged_}" ?disabled="${this.editing_}"
+-      ?hidden="${!this.sectionVisibility_.search}"
+-      @blur="${this.onSearchBlur_}">
++  <cr-toolbar-search-field id="searchField" label="$i18n{searchBookmarks}" clear-label="$i18n{clearSearch}" @search-changed="${this.onSearchChanged_}" ?disabled="${this.editing_}" ?hidden="${!this.sectionVisibility_.search}" @blur="${this.onSearchBlur_}">
+   </cr-toolbar-search-field>
+-  <div class="label-row" ?hidden="${!this.sectionVisibility_.labels}"
+-      ?header-hidden="${!this.sectionVisibility_.heading}" id="labelsContainer">
+-    <power-bookmarks-labels id="labels" ?disabled="${this.editing_}"
+-        .trackedProductInfos="${this.trackedProductInfos_}"
+-        @labels-changed="${this.onLabelsChanged_}">
++  <div class="label-row" ?hidden="${!this.sectionVisibility_.labels}" ?header-hidden="${!this.sectionVisibility_.heading}" id="labelsContainer">
++    <power-bookmarks-labels id="labels" ?disabled="${this.editing_}" .trackedProductInfos="${this.trackedProductInfos_}" @labels-changed="${this.onLabelsChanged_}">
+     </power-bookmarks-labels>
+   </div>
+ 
+-  <power-bookmarks-list id="bookmarksList"
+-      ?hidden="${!!this.sectionVisibility_.topLevelEmptyState}"
+-      .activeFolderPath="${this.activeFolderPath_}"
+-      @active-folder-path-changed="${this.onActiveFolderPathChanged_}"
+-      @has-shown-bookmarks-changed="${this.onHasShownBookmarksChanged_}"
+-      .labels="${this.labels_}" .selectedBookmarks="${this.selectedBookmarks_}"
+-      .contextMenuBookmark="${this.contextMenuBookmark_}"
+-      .hasSomeActiveFilter="${this.hasSomeActiveFilter_}"
+-      .searchQuery="${this.searchQuery_}" .editing="${this.editing_}"
+-      .renamingId="${this.renamingId_}"
+-      @renaming-id-changed="${this.onRenamingIdChanged_}"
+-      @has-scrollbars-changed="${this.onHasScrollbarsChanged_}"
+-      @row-selected-change="${this.onRowSelectedChange_}"
+-      @bulk-edit="${this.onBookmarksListBulkEdit_}"
+-      @clear-search="${this.onClearSearch_}"
+-      @show-context-menu="${this.onShowContextMenu_}"
+-      @disabled-feature="${this.onDisabledFeature_}">
++  <power-bookmarks-list id="bookmarksList" ?hidden="${!!this.sectionVisibility_.topLevelEmptyState}" .activeFolderPath="${this.activeFolderPath_}" @active-folder-path-changed="${this.onActiveFolderPathChanged_}" @has-shown-bookmarks-changed="${this.onHasShownBookmarksChanged_}" .labels="${this.labels_}" .selectedBookmarks="${this.selectedBookmarks_}" .contextMenuBookmark="${this.contextMenuBookmark_}" .hasSomeActiveFilter="${this.hasSomeActiveFilter_}" .searchQuery="${this.searchQuery_}" .editing="${this.editing_}" .renamingId="${this.renamingId_}" @renaming-id-changed="${this.onRenamingIdChanged_}" @has-scrollbars-changed="${this.onHasScrollbarsChanged_}" @row-selected-change="${this.onRowSelectedChange_}" @bulk-edit="${this.onBookmarksListBulkEdit_}" @clear-search="${this.onClearSearch_}" @show-context-menu="${this.onShowContextMenu_}" @disabled-feature="${this.onDisabledFeature_}">
+   </power-bookmarks-list>
+ 
+-  <div class="sp-scroller"
+-      ?hidden="${!this.sectionVisibility_.topLevelEmptyState}">
+-    <sp-empty-state id="topLevelEmptyState" ?guest="${this.guestMode_}"
+-        image-path="${this.getEmptyImagePath_()}"
+-        dark-image-path="${this.getEmptyImagePathDark_()}"
+-        heading="${this.getEmptyTitle_()}" body="${this.getEmptyBody_()}">
++  <div class="sp-scroller" ?hidden="${!this.sectionVisibility_.topLevelEmptyState}">
++    <sp-empty-state id="topLevelEmptyState" ?guest="${this.guestMode_}" image-path="${this.getEmptyImagePath_()}" dark-image-path="${this.getEmptyImagePathDark_()}" heading="${this.getEmptyTitle_()}" body="${this.getEmptyBody_()}">
+     </sp-empty-state>
+   </div>
+-  <sp-footer id="footer" ?hidden="${!this.sectionVisibility_.footer}" pinned>
+-    <cr-button id="addCurrentTabButton" class="floating-button"
+-        ?hidden="${this.hideAddTabButton_()}" @click="${this.onAddTabClick_}"
+-        ?disabled="${!this.canAddCurrentUrl_}">
+-      <cr-icon slot="prefix-icon"
+-          icon="${this.webuiRoundedIconsEnabled_ ? 'sp:add-circle' :
+-                                                   'sp:add-circle-old'}">
++  <sp-footer id="footer" ?hidden="${!this.sectionVisibility_.footer}" pinned="">
++    <cr-button id="addCurrentTabButton" class="floating-button" ?hidden="${this.hideAddTabButton_()}" @click="${this.onAddTabClick_}" ?disabled="${!this.canAddCurrentUrl_}">
++      <cr-icon slot="prefix-icon" icon="plus-add">
+       </cr-icon>
+       $i18n{addCurrentTab}
+     </cr-button>
+ 
+-    <cr-toolbar-selection-overlay ?show="${this.editing_}"
+-        cancel-label="$i18n{cancelA11yLabel}"
+-        selection-label="${this.getSelectedDescription_()}"
+-        @clear-selected-items="${this.onClearSelectedItems_}">
++    <cr-toolbar-selection-overlay ?show="${this.editing_}" cancel-label="$i18n{cancelA11yLabel}" selection-label="${this.getSelectedDescription_()}" @clear-selected-items="${this.onClearSelectedItems_}">
+       <div class="sp-icon-buttons-row">
+-        <cr-icon-button id="deleteButton"
+-            iron-icon="${this.webuiRoundedIconsEnabled_ ?
++        <cr-icon-button id="deleteButton" iron-icon="${this.webuiRoundedIconsEnabled_ ?
+                 'bookmarks:delete' :
+-                'bookmarks:delete-old'}"
+-            ?disabled="${!this.getSelectedBookmarksLength_()}"
+-            title="$i18n{tooltipDelete}" aria-label="$i18n{tooltipDelete}"
+-            @click="${this.onDeleteClick_}">
++                'bookmarks:delete-old'}" ?disabled="${!this.getSelectedBookmarksLength_()}" title="$i18n{tooltipDelete}" aria-label="$i18n{tooltipDelete}" @click="${this.onDeleteClick_}">
+         </cr-icon-button>
+-        <cr-icon-button
+-            iron-icon="${this.webuiRoundedIconsEnabled_ ?
++        <cr-icon-button iron-icon="${this.webuiRoundedIconsEnabled_ ?
+                 'bookmarks:drive-file-move' :
+-                'bookmarks:move-old'}"
+-            ?disabled="${!this.getSelectedBookmarksLength_()}"
+-            title="$i18n{tooltipMove}" aria-label="$i18n{tooltipMove}"
+-            @click="${this.onMoveClick_}">
++                'bookmarks:move-old'}" ?disabled="${!this.getSelectedBookmarksLength_()}" title="$i18n{tooltipMove}" aria-label="$i18n{tooltipMove}" @click="${this.onMoveClick_}">
+         </cr-icon-button>
+-        <cr-icon-button iron-icon="cr:more-vert"
+-            ?disabled="${!this.getSelectedBookmarksLength_()}"
+-            title="$i18n{tooltipMore}" aria-label="$i18n{tooltipMore}"
+-            @click="${this.onBulkEditMenuClick_}">
++        <cr-icon-button iron-icon="cr:more-vert" ?disabled="${!this.getSelectedBookmarksLength_()}" title="$i18n{tooltipMore}" aria-label="$i18n{tooltipMore}" @click="${this.onBulkEditMenuClick_}">
+         </cr-icon-button>
+       </div>
+     </cr-toolbar-selection-overlay>
+@@ -106,16 +61,10 @@ export function getHtml(this: PowerBookmarksAppElement) {
+   </div>
+ </cr-dialog>
+ 
+-<power-bookmarks-context-menu id="contextMenu"
+-    @delete-clicked="${this.onContextMenuDeleteClicked_}"
+-    @disabled-feature="${this.onDisabledFeature_}"
+-    @edit-clicked="${this.onContextMenuEditClicked_}"
+-    @rename-clicked="${this.onContextMenuRenameClicked_}"
+-    @close="${this.onContextMenuClose_}">
++<power-bookmarks-context-menu id="contextMenu" @delete-clicked="${this.onContextMenuDeleteClicked_}" @disabled-feature="${this.onDisabledFeature_}" @edit-clicked="${this.onContextMenuEditClicked_}" @rename-clicked="${this.onContextMenuRenameClicked_}" @close="${this.onContextMenuClose_}">
+ </power-bookmarks-context-menu>
+ 
+-<cr-lazy-render-lit id="deletionToast"
+-    .template="${() => html`
++<cr-lazy-render-lit id="deletionToast" .template="${() => html`
+       <cr-toast duration="5000">
+         <div>${this.deletionDescription_}</div>
+         <cr-button @click="${this.onUndoClick_}">

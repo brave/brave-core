@@ -1,12 +1,49 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index 6ab1a26f1e7f8bea124d882afcc27ea934c75b5e..9ed0bfae0b29a53e711de67b7d2c4e38282579de 100644
+index 6ab1a26f1e7f8bea124d882afcc27ea934c75b5e..cccf665856506cc535f194a14c61a2debe04049f 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -19,6 +19,7 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+@@ -19,37 +19,19 @@ export function getHtml(this: SettingsPrivacyPageElement) {
          @close="${this.onPrivacyGuideDialogClose_}">
      </settings-privacy-guide-dialog>
    ` : ''}
+-  <cr-link-row id="clearBrowsingData" start-icon="cr:delete"
+-      label="$i18n{clearBrowsingData}"
+-      sub-label="$i18n{clearBrowsingDataDescription}"
+-      @click="${this.onClearBrowsingDataClick_}">
 +  <settings-personalization-options></settings-personalization-options>
-   <cr-link-row id="clearBrowsingData" start-icon="cr:delete"
-       label="$i18n{clearBrowsingData}"
-       sub-label="$i18n{clearBrowsingDataDescription}"
++  <cr-link-row id="clearBrowsingData" start-icon="cr:delete" label="$i18n{clearBrowsingData}" sub-label="$i18n{clearBrowsingDataDescription}" @click="${this.onClearBrowsingDataClick_}">
+   </cr-link-row>
+   ${this.isPrivacyGuideAvailable ? html`
+-    <cr-link-row id="privacyGuideLinkRow" class="hr"
+-        start-icon="privacy20:signpost" label="$i18n{privacyGuideLabel}"
+-        sub-label="$i18n{privacyGuideSublabel}"
+-        @click="${this.onPrivacyGuideClick_}"
+-        role-description="$i18n{subpageArrowRoleDescription}">
++    <cr-link-row id="privacyGuideLinkRow" class="hr" start-icon="privacy20:signpost" label="$i18n{privacyGuideLabel}" sub-label="$i18n{privacyGuideSublabel}" @click="${this.onPrivacyGuideClick_}" role-description="$i18n{subpageArrowRoleDescription}" hidden="">
+     </cr-link-row>
+   ` : ''}
+-  <cr-link-row id="thirdPartyCookiesLinkRow" start-icon="privacy:cookie"
+-      class="hr" label="${this.getThirdPartyCookiesLabel_()}"
+-      sub-label="${this.getThirdPartyCookiesSublabel_()}"
+-      @click="${this.onCookiesClick_}"
+-      role-description="$i18n{subpageArrowRoleDescription}">
++  <cr-link-row id="thirdPartyCookiesLinkRow" start-icon="privacy:cookie" class="hr" label="${this.getThirdPartyCookiesLabel_()}" sub-label="${this.getThirdPartyCookiesSublabel_()}" @click="${this.onCookiesClick_}" role-description="$i18n{subpageArrowRoleDescription}" hidden="">
+   </cr-link-row>
+-  <cr-link-row id="securityLinkRow" start-icon="privacy:lock" class="hr"
+-      label="$i18n{securityPageTitle}"
+-      sub-label="$i18n{securityPageDescription}"
+-      @click="${this.onSecurityPageClick_}"
+-      role-description="$i18n{subpageArrowRoleDescription}">
+-  </cr-link-row>
+-  <cr-link-row id="siteSettingsLinkRow" start-icon="privacy:page-info"
+-      class="hr" label="$i18n{siteSettings}"
+-      sub-label="$i18n{siteSettingsSublabel}"
+-      @click="${this.onSiteSettingsLinkRowClick_}"
+-      role-description="$i18n{subpageArrowRoleDescription}">
++  <cr-link-row id="securityLinkRow" start-icon="privacy:lock" class="hr" label="$i18n{securityPageTitle}" sub-label="$i18n{securityPageDescription}" @click="${this.onSecurityPageClick_}" role-description="$i18n{subpageArrowRoleDescription}">
+   </cr-link-row>
++  <cr-link-row id="siteSettingsLinkRow" start-icon="privacy:page-info" class="hr" label="$i18n{siteSettings}" sub-label="$i18n{siteSettingsSublabel}" @click="${this.onSiteSettingsLinkRowClick_}" role-description="$i18n{subpageArrowRoleDescription}">
++  </cr-link-row><settings-brave-personalization-options></settings-brave-personalization-options>
+   <cr-toast id="deleteBrowsingDataToast" duration="5000">
+     <div>${this.dbdDeletionConfirmationToastLabel_}</div>
+   </cr-toast>

@@ -1,0 +1,51 @@
+diff --git a/chrome/browser/resources/side_panel/customize_chrome/customize_toolbar/toolbar.html.ts b/chrome/browser/resources/side_panel/customize_chrome/customize_toolbar/toolbar.html.ts
+index 70cbf7ba330bdcf245e142d8a6a5ad1bdccd0e32..97aef242575965f7c3a840b06b74dd700fcc98f9 100644
+--- a/chrome/browser/resources/side_panel/customize_chrome/customize_toolbar/toolbar.html.ts
++++ b/chrome/browser/resources/side_panel/customize_chrome/customize_toolbar/toolbar.html.ts
+@@ -9,23 +9,14 @@ import type {ToolbarElement} from './toolbar.js';
+ export function getHtml(this: ToolbarElement) {
+   return html`<!--_html_template_start_-->
+ <div class="sp-card">
+-  <sp-heading id="heading" @back-button-click="${this.onBackButtonClick_}"
+-      back-button-aria-label="$i18n{backButton}"
+-      back-button-title="$i18n{backButton}">
+-    <h2 slot="heading">$i18n{toolbarHeader}</h2>
++  <sp-heading id="heading" @back-button-click="${this.onBackButtonClick_}" back-button-aria-label="$i18n{backButton}" back-button-title="$i18n{backButton}" hide-back-button="">
++    <close-panel-button id="closeButton" iron-icon="close" slot="buttons"></close-panel-button>
++    <h2 slot="heading"><leo-icon name="window-edit"></leo-icon>$i18n{toolbarHeader}</h2>
+   </sp-heading>
+-  <div id="miniToolbarBackground">
+-    <svg id="miniToolbar" src="icons/mini_toolbar.svg">
+-      <use href="icons/mini_toolbar.svg#miniToolbar"></use>
+-    </svg>
+-  </div>
++</div>
++<div class="sp-card">
+   <div class="intro-text">$i18n{chooseToolbarIconsLabel}</div>
+-  <cr-button id="resetToDefaultButton" class="floating-button"
+-      @click="${this.onResetToDefaultClick_}"
+-      ?disabled="${this.resetToDefaultDisabled_}">
+-    <div id="resetToDefaultIcon" class="cr-icon" slot="prefix-icon"></div>
+-    $i18n{resetToDefaultButtonLabel}
+-  </cr-button>
++  <div id="tipCardLabel">$i18n{reorderTipLabel}</div>
+ </div>
+ <hr class="sp-cards-separator">
+ <div class="sp-card" id="pinningSelectionCard">
+@@ -66,12 +57,10 @@ export function getHtml(this: ToolbarElement) {
+     ` : ''}
+   `)}
+ </div>
++<cr-button id="resetToDefaultButton" class="floating-button" @click="${this.onResetToDefaultClick_}" ?disabled="${this.resetToDefaultDisabled_}">
++    <div id="resetToDefaultIcon" class="cr-icon" slot="prefix-icon"></div>
++    $i18n{resetToDefaultButtonLabel}
++  </cr-button>
+ <hr class="sp-cards-separator">
+-<div class="sp-card" id="tipCard">
+-  <svg id="tipIcon" src="icons/lightbulb_outline.svg">
+-    <use href="icons/lightbulb_outline.svg#lightbulbOutline"></use>
+-  </svg>
+-  $i18n{reorderTipLabel}
+-</div>
+ <!--_html_template_end_-->`;
+ }

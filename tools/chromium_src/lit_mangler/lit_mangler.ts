@@ -111,7 +111,9 @@ const restorePropertyCases = (text: string) => {
 const getLiteralsFromFile = (filepath: string) => {
   const file = loadRaw(filepath)
   const root: HTMLTemplateTags = {
-    text: file.getText(),
+    // getFullText() (not getText()) keeps the file's leading trivia - notably
+    // the copyright header - which we preserve when writing the mangled source.
+    text: file.getFullText(),
     children: [],
     id: nextId++,
   }
@@ -311,6 +313,58 @@ export const mangle = (
   })
 }
 
+const isText = (node: Node | null): node is Text =>
+  !!node && node.nodeType === node.TEXT_NODE
+
+/**
+ * Removes `node` along with the line it sat on, so no blank line is left
+ * behind in the template.
+ *
+ * When `node` ends its line, the indentation and newline before it are removed
+ * too. And if it was surrounded by blank lines, one of them goes as well, so
+ * the rows around it keep a single blank line between them.
+ *
+ * @param node The node to remove.
+ */
+export const removeNode = (node: ChildNode) => {
+  const parent = node.parentNode
+  const prev = node.previousSibling
+  const next = node.nextSibling
+  const endsLine = !next || (isText(next) && /^[ \t]*\n/.test(next.data))
+  if (isText(prev) && endsLine && /\n[ \t]*$/.test(prev.data)) {
+    prev.data = prev.data.replace(/\n[ \t]*$/, '')
+    if (
+      isText(next)
+      && prev.data.endsWith('\n')
+      && next.data.startsWith('\n')
+    ) {
+      prev.data = prev.data.slice(0, -1)
+    }
+  }
+  node.remove()
+  parent?.normalize()
+}
+
+/**
+ * Replaces `element` with its children, removing the lines its opening and
+ * closing tags were on, so no blank lines are left behind in the template.
+ *
+ * @param element The element to unwrap.
+ */
+export const unwrapElement = (element: Element) => {
+  const parent = element.parentNode
+  const first = element.firstChild
+  const last = element.lastChild
+  if (isText(first)) {
+    first.data = first.data.replace(/^[ \t]*\n/, '')
+  }
+  if (isText(last)) {
+    last.data = last.data.replace(/\n[ \t]*$/, '')
+  }
+  element.replaceWith(...Array.from(element.childNodes))
+  parent?.normalize()
+}
+
 /**
  * Mangles all templates that match the given predicate.
  *
@@ -355,6 +409,8 @@ export const utilsForTest = {
   findTemplates,
   mangle,
   mangleAll,
+  removeNode,
+  unwrapElement,
   injectPlaceholders,
   replacePlaceholders,
   getTemplateLiterals,

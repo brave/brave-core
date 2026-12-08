@@ -58,6 +58,71 @@ PATCHES_PATH = repository.brave.root / 'patches'
 # The plaster file extension.
 PLASTER_EXTENSION = '.yaml'
 
+# The lit-mangler plaster backend file extension (a compound extension). A file
+# `rewrite/<source>.lit_mangler.ts` generates the patch for `<source>` by
+# running the Node lit-mangler transform (see `PlasterFile._run_lit_mangler`).
+# It may stand alone, or sit next to a `rewrite/<source>.yaml`, in which case
+# the YAML substitutions are applied first and the mangler runs on the result,
+# so one patch carries both (e.g. a YAML import plus a mangled template).
+MANGLER_EXTENSION = '.lit_mangler.ts'
+
+# Every extension a file under `rewrite/` can carry to own a generated patch.
+PLASTER_EXTENSIONS: Final = (PLASTER_EXTENSION, MANGLER_EXTENSION)
+
+
+def _strip_plaster_extension(plaster_relative: PurePath) -> PurePath:
+    """Given a plaster path, return the path of the source it targets.
+
+    Strips the compound `.lit_mangler.ts` extension for lit-mangler backends,
+    otherwise the single plaster extension (e.g. `.yaml`). For example
+    `chrome/.../item.html.ts.lit_mangler.ts` -> `chrome/.../item.html.ts`, and
+    `components/.../request_type.h.yaml` -> `components/.../request_type.h`.
+    """
+    name = plaster_relative.name
+    if name.endswith(MANGLER_EXTENSION):
+        return plaster_relative.with_name(name[: -len(MANGLER_EXTENSION)])
+    return plaster_relative.with_suffix('')
+
+
+def _canonical_plaster(plaster_file: Path) -> Path:
+    """The file that names the plaster for `plaster_file`'s source.
+
+    A source's `.yaml` is its plaster whenever there is one, with any
+    `.lit_mangler.ts` next to it a companion stage of that same plaster. A
+    `.lit_mangler.ts` is only the plaster itself when it stands alone.
+    """
+    if plaster_file.name.endswith(MANGLER_EXTENSION):
+        yaml_plaster = plaster_file.with_name(
+            plaster_file.name[: -len(MANGLER_EXTENSION)] + PLASTER_EXTENSION
+        )
+        if yaml_plaster.exists():
+            return yaml_plaster
+    return plaster_file
+
+
+def _companion_mangler(plaster_file: Path) -> Path | None:
+    """The `.lit_mangler.ts` chained after `.yaml` `plaster_file`, if any."""
+    if not plaster_file.name.endswith(PLASTER_EXTENSION):
+        return None
+    mangler = plaster_file.with_name(
+        plaster_file.name[: -len(PLASTER_EXTENSION)] + MANGLER_EXTENSION
+    )
+    return mangler if mangler.exists() else None
+
+
+def _generator_checksum(files: list[Path]) -> str:
+    """The checksum recorded in a `.patchinfo` for the files making a plaster.
+
+    A single file keeps the plain SHA-256 of its bytes. A `.yaml` chained with
+    a `.lit_mangler.ts` hashes both files' checksums in order, so editing
+    either one marks the patch for regeneration.
+    """
+    digests = [hashlib.sha256(file.read_bytes()).hexdigest() for file in files]
+    if len(digests) == 1:
+        return digests[0]
+    return hashlib.sha256('\n'.join(digests).encode()).hexdigest()
+
+
 # The file listing every repository brave-core patches.
 REPOSITORIES_FILE = PATCHES_PATH / '.repositories.cfg'
 
@@ -307,7 +372,9 @@ class PlasterTarget:
             ) from None
         # `rewrite/base/foo.cc.yaml` -> `base/foo.cc`, the source relative to
         # `src/`, which is what carries the repository prefix.
-        repo, source = Repositories.load().split(relative.with_suffix(''))
+        repo, source = Repositories.load().split(
+            _strip_plaster_extension(relative)
+        )
         if not source.parts:
             raise PlasterError(
                 f'Plaster file names repository '
@@ -349,7 +416,13 @@ def plaster_for_patch(patch_path: PurePath) -> Path | None:
     # Only the file name is flattened; the directories above it are the
     # repository's own path and are already separated.
     source = patch_path.name[: -len('.patch')].replace('-', '/')
-    return PLASTER_FILES_PATH / prefix / f'{source}{PLASTER_EXTENSION}'
+    # A patch is named by its `.yaml` whenever there is one (any mangler next
+    # to it being a companion stage); a lone lit mangler names it otherwise.
+    yaml_plaster = PLASTER_FILES_PATH / prefix / f'{source}{PLASTER_EXTENSION}'
+    mangler = PLASTER_FILES_PATH / prefix / f'{source}{MANGLER_EXTENSION}'
+    if not yaml_plaster.exists() and mangler.exists():
+        return mangler
+    return yaml_plaster
 
 
 @dataclass
@@ -572,7 +645,12 @@ class PatchinfoBuilder:
     # Contents of the plaster file as a string (read during initialization).
     plaster_contents: str = field(init=False)
 
-    # SHA-256 checksum of the plaster file contents.
+    # The `.lit_mangler.ts` run after a `.yaml` plaster's substitutions, if
+    # there is one (see `MANGLER_EXTENSION`).
+    mangler_file: Path | None = field(init=False)
+
+    # SHA-256 checksum of the plaster file contents, covering the companion
+    # mangler too when there is one (see `_generator_checksum`).
     plaster_checksum: str | None = field(init=False)
 
     # The repository the plaster patches, and the source and patch paths
@@ -596,9 +674,11 @@ class PatchinfoBuilder:
     def __post_init__(self):
         """Initializes the PatchinfoBuilder data with checksums and paths."""
         self.plaster_contents = self.plaster_file.read_bytes().decode('utf-8')
-        self.plaster_checksum = hashlib.sha256(
-            self.plaster_contents.encode()
-        ).hexdigest()
+        self.mangler_file = _companion_mangler(self.plaster_file)
+        self.plaster_checksum = _generator_checksum(
+            [self.plaster_file]
+            + ([self.mangler_file] if self.mangler_file else [])
+        )
 
         # The plaster path says which repository it patches and where its
         # source and patch sit within it.
@@ -892,7 +972,7 @@ def _namespace_of_source(plaster_path: Path) -> str | None:
 
     Never returns `all`: that namespace claims no suffixes.
     """
-    source_name = plaster_path.with_suffix('').name
+    source_name = _strip_plaster_extension(plaster_path).name
     # `pathlib` treats a dotfile name with a single dot (e.g. `.gn`) as having
     # no suffix, but we want to have those files picked up too as part of the
     # namespace resolution.
@@ -4665,10 +4745,20 @@ class PlasterFile:
 
         for root, _, files in os.walk(PLASTER_FILES_PATH):
             for file in files:
-                if file.endswith(PLASTER_EXTENSION):
-                    plaster_files.append(cls(Path(root) / file))
+                if not file.endswith(PLASTER_EXTENSIONS):
+                    continue
+                path = Path(root) / file
+                # A mangler next to a `.yaml` is a stage of that plaster, so
+                # it is found through the `.yaml` rather than on its own.
+                if _canonical_plaster(path) == path:
+                    plaster_files.append(cls(path))
 
         return plaster_files
+
+    def generator_files(self) -> list[Path]:
+        """The files producing this plaster's patch, in the order they run."""
+        mangler = _companion_mangler(self.path)
+        return [self.path] + ([mangler] if mangler else [])
 
     def needs_apply(self) -> bool:
         """Returns True if this plaster file needs to be re-applied.
@@ -4695,8 +4785,9 @@ class PlasterFile:
         ):
             return True
 
+        generators = self.generator_files()
         patchinfo_mtime = patchinfo_path.stat().st_mtime
-        plaster_mtime = self.path.stat().st_mtime
+        plaster_mtime = max(file.stat().st_mtime for file in generators)
         patch_mtime = patch_path.stat().st_mtime
         source_mtime = source_path.stat().st_mtime
 
@@ -4718,47 +4809,74 @@ class PlasterFile:
 
         return (
             PathChecksumPair(source_path).checksum != info.applies_to.checksum
-            or PathChecksumPair(self.path).checksum != info.plaster.checksum
+            or _generator_checksum(generators) != info.plaster.checksum
             or PathChecksumPair(patch_path).checksum != info.patch_checksum
         )
 
     def apply(self, dry_run=False):
-        suffix = self.path.suffix.lower()
-
         info = PatchinfoBuilder(self.path)
-        if suffix == '.yaml':
-            # Each `substitutions:` key resolves against the target's own
-            # namespace, so a rewriter that does not serve this kind of source
-            # is already rejected by the time this returns.
-            doc = Substitution.from_yaml(
-                info.plaster_contents, namespace=_namespace_of_source(self.path)
-            )
-            if not _is_cxx_source(self.path):
-                if doc.blank_macros_for_ast_parsing:
-                    raise ValueError(
-                        '`blank_macros_for_ast_parsing` is only supported for '
-                        f'C++ sources (in {self.path})'
-                    )
-                if doc.blank_string_adjacent_macros_for_ast_parsing:
-                    raise ValueError(
-                        '`blank_string_adjacent_macros_for_ast_parsing` is '
-                        f'only supported for C++ sources (in {self.path})'
-                    )
-                if doc.blank_metadata_header_macros:
-                    raise ValueError(
-                        '`blank_metadata_header_macros` is only supported '
-                        f'for C++ sources (in {self.path})'
-                    )
-        else:
-            raise ValueError(f'Unsupported plaster file extension: {suffix}')
+
+        # Each backend produces the post-transform source `contents`; the save
+        # tail (source, patch, patchinfo) is shared. Both read the pristine
+        # source from git as the source of truth, never from disk.
         try:
-            contents = info.target.repository.read_file(info.source)
+            pristine = info.target.repository.read_file(info.source)
         except subprocess.CalledProcessError as e:
             raise OrphanedPlasterError(
                 f'Failed to read the source targeted by {self.path} from '
                 f'git: {info.source}. The upstream file may have been moved '
                 'or deleted'
             ) from e
+
+        if self.path.name.endswith(MANGLER_EXTENSION):
+            contents = self._run_lit_mangler(info, self.path, pristine)
+        elif self.path.suffix.lower() == PLASTER_EXTENSION:
+            contents = self._apply_substitutions(info, pristine)
+            if info.mangler_file is not None:
+                contents = self._run_lit_mangler(
+                    info, info.mangler_file, contents
+                )
+        else:
+            raise ValueError(
+                f'Unsupported plaster file extension: {self.path.suffix}'
+            )
+
+        has_changed = info.save_source_if_changed(contents, dry_run=dry_run)
+        has_changed = info.save_patch_if_changed(dry_run=dry_run) or has_changed
+        if dry_run:
+            if has_changed:
+                raise PlasterFileNeedsRegen(
+                    f"Plaster file needs to be reapplied: {self.path}"
+                )
+        else:
+            info.save_patchinfo_if_changed()
+
+    def _apply_substitutions(
+        self, info: PatchinfoBuilder, contents: str
+    ) -> str:
+        """Applies the YAML substitution backend, returning the new contents."""
+        # Each `substitutions:` key resolves against the target's own
+        # namespace, so a rewriter that does not serve this kind of source
+        # is already rejected by the time this returns.
+        doc = Substitution.from_yaml(
+            info.plaster_contents, namespace=_namespace_of_source(self.path)
+        )
+        if not _is_cxx_source(self.path):
+            if doc.blank_macros_for_ast_parsing:
+                raise ValueError(
+                    '`blank_macros_for_ast_parsing` is only supported for '
+                    f'C++ sources (in {self.path})'
+                )
+            if doc.blank_string_adjacent_macros_for_ast_parsing:
+                raise ValueError(
+                    '`blank_string_adjacent_macros_for_ast_parsing` is '
+                    f'only supported for C++ sources (in {self.path})'
+                )
+            if doc.blank_metadata_header_macros:
+                raise ValueError(
+                    '`blank_metadata_header_macros` is only supported '
+                    f'for C++ sources (in {self.path})'
+                )
         errors = []
         blank_for_parse = BlankForParseOptions(
             macros=doc.blank_macros_for_ast_parsing,
@@ -4784,15 +4902,75 @@ class PlasterFile:
         if errors:
             raise PlasterApplyError(errors)
 
-        has_changed = info.save_source_if_changed(contents, dry_run=dry_run)
-        has_changed = info.save_patch_if_changed(dry_run=dry_run) or has_changed
-        if dry_run:
-            if has_changed:
-                raise PlasterFileNeedsRegen(
-                    f"Plaster file needs to be reapplied: {self.path}"
-                )
-        else:
-            info.save_patchinfo_if_changed()
+        return contents
+
+    def _run_lit_mangler(
+        self, info: PatchinfoBuilder, mangler_file: Path, contents: str
+    ) -> str:
+        """Applies the lit-mangler backend, returning the new contents.
+
+        Runs the Node lit-mangler CLI over `contents`, which is the pristine
+        upstream file read from git, or the result of the `.yaml` substitutions
+        when the mangler is chained after them. Mirrors the (now removed)
+        build-time invocation in
+        `chromium_src/tools/grit/preprocess_if_expr.py`, but works entirely in
+        a temp dir so the transform never touches the working tree, keeping
+        `check`/dry-run side-effect free.
+
+        Note: unlike the build (which mangled the file *after* grit `if expr`
+        preprocessing), this mangles the *raw* upstream source. The resulting
+        patch is applied to the raw file and grit preprocesses the patched file
+        at build time.
+        """
+        brave_root = Path(repository.brave.root).resolve()
+        chromium_root = Path(repository.chromium.root).resolve()
+
+        lit_mangler_cli = (
+            brave_root
+            / 'tools'
+            / 'chromium_src'
+            / 'lit_mangler'
+            / 'lit_mangler_cli.ts'
+        )
+        mangler = Path(mangler_file).resolve()
+
+        # Resolve node from the vendored toolchain, matching the build.
+        node_dir = str(chromium_root / 'third_party' / 'node')
+        sys.path.insert(0, node_dir)
+        try:
+            import node  # pylint: disable=import-outside-toplevel,import-error
+        finally:
+            sys.path.remove(node_dir)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            # The CLI keys behavior off the input filename (e.g. `.html` vs
+            # `.html.ts`), so preserve the source's basename for the input.
+            source_name = Path(info.source).name
+            tmp_in = tmp_dir / source_name
+            tmp_out = tmp_dir / f'.mangled.{source_name}'
+            tmp_in.write_text(contents, encoding='utf-8', newline='\n')
+
+            # The CLI is a TypeScript entry point run directly by node (type
+            # stripping); it resolves `tsc` for `--typecheck` itself.
+            terminal.run(
+                [
+                    node.GetBinaryPath(),
+                    lit_mangler_cli,
+                    'mangle',
+                    '--typecheck',
+                    '-m',
+                    mangler,
+                    '-i',
+                    tmp_in,
+                    '-o',
+                    tmp_out,
+                    '-g',
+                    tmp_dir,
+                ]
+            )
+
+            return tmp_out.read_text(encoding='utf-8')
 
 
 def _is_regex(pattern: str) -> bool:
@@ -6531,10 +6709,10 @@ def get_plaster_files(filepaths: list[str] | None = None) -> list[PlasterFile]:
             if plaster_file is not None:
                 expected_plaster_files.add(plaster_file)
         elif filepath.startswith('rewrite/') and filepath.endswith(
-            PLASTER_EXTENSION
+            PLASTER_EXTENSIONS
         ):
             expected_plaster_files.add(
-                Path(PLASTER_FILES_PATH.parent) / filepath
+                _canonical_plaster(Path(PLASTER_FILES_PATH.parent) / filepath)
             )
         else:
             hint = ''
@@ -6577,7 +6755,7 @@ def _plasters_changed_in(rev: str) -> list[str]:
             '--',
             f'{PLASTER_FILES_PATH.name}/',
         ).splitlines()
-        if path.endswith(PLASTER_EXTENSION)
+        if path.endswith(PLASTER_EXTENSIONS)
     ]
 
 

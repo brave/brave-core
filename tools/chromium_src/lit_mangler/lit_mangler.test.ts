@@ -452,6 +452,62 @@ describe('Escaping', () => {
   })
 })
 
+describe('Whitespace cleanup', () => {
+  const mangleText = (text: string, mangler: (e: DocumentFragment) => void) => {
+    const template: HTMLTemplateTags = { text, children: [], id: 0 }
+    utilsForTest.setResult(template)
+    utilsForTest.mangle(mangler, template)
+    return template.text
+  }
+
+  const remove = (selector: string) => (e: DocumentFragment) =>
+    utilsForTest.removeNode(e.querySelector(selector)!)
+
+  it('removeNode removes the line the node was on', () => {
+    expect(
+      mangleText(
+        '<div>\n  <a></a>\n  <b>\n  </b>\n  <c></c>\n</div>',
+        remove('b'),
+      ),
+    ).toBe('<div>\n  <a></a>\n  <c></c>\n</div>')
+  })
+
+  it('removeNode keeps a single blank line between the rows around it', () => {
+    expect(mangleText('<a></a>\n\n<b></b>\n\n<c></c>', remove('b'))).toBe(
+      '<a></a>\n\n<c></c>',
+    )
+  })
+
+  it('removeNode removes the last node of a template', () => {
+    expect(mangleText('<a></a>\n<b></b>\n', remove('b'))).toBe('<a></a>\n')
+    expect(mangleText('<a></a>\n<b></b>', remove('b'))).toBe('<a></a>')
+  })
+
+  it('removeNode leaves a node sharing its line alone', () => {
+    expect(mangleText('<a></a>\n<b></b><c></c>', remove('b'))).toBe(
+      '<a></a>\n<c></c>',
+    )
+    expect(mangleText('<a></a> <b></b>\n<c></c>', remove('b'))).toBe(
+      '<a></a> \n<c></c>',
+    )
+  })
+
+  it('removeNode works after text that is not whitespace', () => {
+    expect(mangleText("${x ? 'y' : ''}\n<b></b>\n<c></c>", remove('b'))).toBe(
+      "${x ? 'y' : ''}\n<c></c>",
+    )
+  })
+
+  it('unwrapElement removes the lines of its tags', () => {
+    expect(
+      mangleText(
+        '<a></a>\n<section\n    title="x">\n  <b></b>\n</section>\n<c></c>',
+        (e) => utilsForTest.unwrapElement(e.querySelector('section')!),
+      ),
+    ).toBe('<a></a>\n  <b></b>\n<c></c>')
+  })
+})
+
 describe('End to end', () => {
   const exampleHtml = `import { html } from "lit-html";
 import { FakeElement } from "../types/element";

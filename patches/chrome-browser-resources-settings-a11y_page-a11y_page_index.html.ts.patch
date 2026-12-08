@@ -1,0 +1,24 @@
+diff --git a/chrome/browser/resources/settings/a11y_page/a11y_page_index.html.ts b/chrome/browser/resources/settings/a11y_page/a11y_page_index.html.ts
+index 31eaa693bc3320736f87588cd124b6662af8df15..7d605a23590cc00f2df287ef8a21648bf155b99f 100644
+--- a/chrome/browser/resources/settings/a11y_page/a11y_page_index.html.ts
++++ b/chrome/browser/resources/settings/a11y_page/a11y_page_index.html.ts
+@@ -8,16 +8,12 @@ import type {SettingsA11yPageIndexElement} from './a11y_page_index.js';
+ 
+ export function getHtml(this: SettingsA11yPageIndexElement) {
+   return html`<!--_html_template_start_-->
+-<cr-view-manager id="viewManager" class="cr-centered-card-container"
+-    ?show-all="${this.shouldShowAll}">
+-  <settings-a11y-page slot="view" id="parent"
+-      route-path="${this.routes_.ACCESSIBILITY.path}">
++<cr-view-manager id="viewManager" class="cr-centered-card-container" ?show-all="${this.shouldShowAll}">
++  <settings-a11y-page slot="view" id="parent" route-path="${this.routes_.ACCESSIBILITY.path}">
+   </settings-a11y-page>
+ 
+ <if expr="is_linux">
+-  <settings-captions-page slot="view" id="captions" data-parent-view-id="parent"
+-      route-path="${this.routes_.CAPTIONS.path}">
+-  </settings-captions-page>
++  
+ </if>
+ </cr-view-manager>
+ <!--_html_template_end_-->`;

@@ -1,0 +1,23 @@
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.html.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.html.ts
+index fc6d3c54041ccc9e3e4cc188398cddce640d3e1d..3a5741ba8b54d49ffb13c0099d7060a5ec3ba5f0 100644
+--- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.html.ts
++++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_time_picker.html.ts
+@@ -10,14 +10,11 @@ export function getHtml(this: SettingsClearBrowsingDataTimePickerElement) {
+   return html`<!--_html_template_start_-->
+ <div class="row" id="timePicker">
+   ${this.expandedOptionList_.map(item => html`
+-    <cr-chip class="time-period-chip"
+-        ?selected="${this.isTimePeriodSelected_(item.value)}"
+-        data-time-period="${item.value}" @click="${this.onTimePeriodClick_}">
+-      <cr-icon icon="cr:check"
+-          ?hidden="${!this.isTimePeriodSelected_(item.value)}">
+-      </cr-icon>
++    <cr-chip class="time-period-chip" ?selected="${this.isTimePeriodSelected_(item.value)}" data-time-period="${item.value}" @click="${this.onTimePeriodClick_}">
++      
+       ${item.label}
+-    </cr-chip>
++    <cr-icon icon="check-circle-outline" ?hidden="${!this.isTimePeriodSelected_(item.value)}">
++      </cr-icon></cr-chip>
+   `)}
+   <cr-chip id="moreButton" ?hidden="${!this.moreOptionList_.length}"
+       @click="${this.onMoreTimePeriodsButtonClick_}">
