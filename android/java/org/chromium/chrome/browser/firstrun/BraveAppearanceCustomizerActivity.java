@@ -33,6 +33,7 @@ import org.chromium.chrome.browser.toolbar.ToolbarPositionController;
 import org.chromium.chrome.browser.toolbar.ToolbarPositionController.ToolbarPositionAndSource;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarButtonVariant;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarFeatures;
+import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarPrefs;
 import org.chromium.chrome.browser.toolbar.adaptive.BraveAdaptiveToolbarPrefs;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.toolbar.settings.AddressBarPreference;
@@ -210,24 +211,26 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     }
 
     private void applyCustomizationSteps() {
-        if (mSkipAddressBar) {
-            return;
+        if (!mSkipAddressBar) {
+            // Same as choosing the position in the address bar settings.
+            AddressBarPreference.setToolbarPositionAndSource(
+                    mAddressBarOnTop
+                            ? ToolbarPositionAndSource.TOP_SETTINGS
+                            : ToolbarPositionAndSource.BOTTOM_SETTINGS);
+
+            // Marks the bottom toolbar setting as set, otherwise BottomToolbarConfiguration replaces
+            // it with its default the first time it reads it.
+            ChromeSharedPreferences.getInstance()
+                    .writeBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_SET_KEY, true);
+            ChromeSharedPreferences.getInstance()
+                    .writeBoolean(
+                            BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY,
+                            mBottomToolbarEnabled);
         }
 
-        // Same as choosing the position in the address bar settings.
-        AddressBarPreference.setToolbarPositionAndSource(
-                mAddressBarOnTop
-                        ? ToolbarPositionAndSource.TOP_SETTINGS
-                        : ToolbarPositionAndSource.BOTTOM_SETTINGS);
-
-        // Marks the bottom toolbar setting as set, otherwise BottomToolbarConfiguration replaces
-        // it with its default the first time it reads it.
-        ChromeSharedPreferences.getInstance()
-                .writeBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_SET_KEY, true);
-        ChromeSharedPreferences.getInstance()
-                .writeBoolean(
-                        BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY,
-                        mBottomToolbarEnabled);
+        // Same as the switch and the options of the toolbar shortcut settings.
+        AdaptiveToolbarPrefs.saveToolbarSettingsToggleState(mToolbarShortcutEnabled);
+        AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(mToolbarShortcut);
     }
 
     @Override
