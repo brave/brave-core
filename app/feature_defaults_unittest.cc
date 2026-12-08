@@ -63,6 +63,7 @@
 #include "components/stream_transport/internal/features.h"
 #include "components/subresource_filter/core/common/common_features.h"
 #include "components/sync/base/features.h"
+#include "components/universal_optout/features.h"
 #include "components/user_education/common/user_education_features.h"
 #include "components/webapps/browser/features.h"
 #include "content/common/features.h"
@@ -326,6 +327,7 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &syncer::kSyncAutofillEntitySuppression,
       &syncer::kSyncAutofillValuableMetadata,
       &ttc::kTtc,
+      &universal_optout::features::kUniversalOptOutSettings,
       &webapps::features::kWebAppsEnableMLModelForPromotion,
   };
 
@@ -380,6 +382,7 @@ TEST(FeatureDefaultsTest, DisabledBlinkRuntimeEnabledFeatures) {
       &blink::features::kControlledFrame,
       &blink::features::kExtensionScriptTagging,
       &blink::features::kFencedFramesRuntime,
+      &blink::features::kGlobalPrivacyControlApi,
       &blink::features::kInstallElement,
       &blink::features::kLanguageDetectionAPI,
       &blink::features::kPrerender2,

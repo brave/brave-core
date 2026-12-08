@@ -62,6 +62,7 @@ include_rules += [
   "+components/sync/base/command_line_switches.h",
   "+components/sync/base/features.h",
   "+components/translate/core/common/translate_util.h",
+  "+components/universal_optout/features.h",
   "+components/user_education/common/user_education_features.h",
   "+components/variations/variations_switches.h",
   "+components/web_distiller/core/web_distiller_switches.h",
