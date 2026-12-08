@@ -38,7 +38,7 @@ void ResetExtractedOrderFieldIfExceedsMaxLength(
 
 // Validates the extracted order information against the provided patterns and
 // applies additional security checks before invoking the callback.
-void ValidateExtractedOrderCallback(
+void ValidateExtractedOrderAndRunCallback(
     std::optional<std::string> id_validation_pattern,
     FetchOrderCallback callback,
     bool should_extract_id,
@@ -46,16 +46,32 @@ void ValidateExtractedOrderCallback(
     mojom::ExtractedOrderInfoPtr mojom_extracted_order) {
   CHECK(mojom_extracted_order);
 
+  // The renderer is not trusted to honor what was actually requested, so an
+  // unrequested field is discarded here regardless of what it returned.
+  if (!should_extract_id) {
+    mojom_extracted_order->id.reset();
+  }
+  if (!should_extract_value) {
+    mojom_extracted_order->value.reset();
+    mojom_extracted_order->currency.reset();
+  }
+
   ResetExtractedOrderFieldIfExceedsMaxLength(mojom_extracted_order->id);
   ResetExtractedOrderFieldIfExceedsMaxLength(mojom_extracted_order->value);
   ResetExtractedOrderFieldIfExceedsMaxLength(mojom_extracted_order->currency);
 
-  if (mojom_extracted_order->id && id_validation_pattern) {
-    const re2::RE2 regex(*id_validation_pattern, re2::RE2::Quiet);
-    if (!regex.ok() ||
-        !re2::RE2::FullMatch(*mojom_extracted_order->id, regex)) {
-      // ID does not match the validation pattern, so discard it.
+  if (mojom_extracted_order->id) {
+    if (!id_validation_pattern) {
+      // No applicable pattern means the order ID can't be properly checked,
+      // so it isn't safe to trust what the renderer claims it is.
       mojom_extracted_order->id.reset();
+    } else {
+      const re2::RE2 regex(*id_validation_pattern, re2::RE2::Quiet);
+      if (!regex.ok() ||
+          !re2::RE2::FullMatch(*mojom_extracted_order->id, regex)) {
+        // ID does not match the validation pattern, so discard it.
+        mojom_extracted_order->id.reset();
+      }
     }
   }
 
@@ -73,14 +89,27 @@ void ValidateExtractedOrderCallback(
         !re2::RE2::FullMatch(*mojom_extracted_order->value, value_regex) ||
         autofill::IsValidCreditCardNumber(
             base::UTF8ToUTF16(*mojom_extracted_order->value))) {
-      // Value does not match the validation pattern or looks like a credit card
-      // number, so discard it.
+      // Order value does not match the validation pattern or looks like a
+      // credit card number, so discard it.
       mojom_extracted_order->value.reset();
       mojom_extracted_order->currency.reset();
     }
   } else {
-    // If the value is missing, the currency is meaningless, so discard it.
+    // If the order value is missing, the order currency is meaningless, so
+    // discard it.
     mojom_extracted_order->currency.reset();
+  }
+
+  if (mojom_extracted_order->currency) {
+    // The order value itself is still meaningful without a well-formed
+    // currency.
+    const re2::RE2 currency_regex(kCurrencyCodeValidationPattern.Get(),
+                                  re2::RE2::Quiet);
+    if (!currency_regex.ok() ||
+        !re2::RE2::FullMatch(*mojom_extracted_order->currency,
+                             currency_regex)) {
+      mojom_extracted_order->currency.reset();
+    }
   }
 
   std::move(callback).Run(should_extract_id, should_extract_value,
@@ -104,7 +133,7 @@ void OrderFetcher::FetchOrder(
   order_fetch_helper_->FetchOrder(
       *web_contents_->GetPrimaryMainFrame(),
       ToMojomOrderPatterns(mojom_patterns), kFetchOrderTimeout.Get(),
-      base::BindOnce(&ValidateExtractedOrderCallback,
+      base::BindOnce(&ValidateExtractedOrderAndRunCallback,
                      mojom_patterns.id ? mojom_patterns.id->validation_pattern
                                        : std::nullopt,
                      std::move(callback), mojom_patterns.should_extract_id,

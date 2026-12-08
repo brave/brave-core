@@ -25,6 +25,11 @@ inline constexpr base::FeatureParam<std::string> kOrderValueValidationPattern{
     &kOrderFetcherFeature, "order_value_validation_pattern",
     R"RE2(^\d[\d.,\p{Zs}'’]{0,31}$)RE2"};
 
+// Regular expression pattern used to validate that an extracted currency
+// code is a three-letter uppercase alphabetic code.
+inline constexpr base::FeatureParam<std::string> kCurrencyCodeValidationPattern{
+    &kOrderFetcherFeature, "currency_code_validation_pattern", "^[A-Z]{3}$"};
+
 // Timeout for fetching order information from the page.
 inline constexpr base::FeatureParam<base::TimeDelta> kFetchOrderTimeout{
     &kOrderFetcherFeature, "fetch_order_timeout", base::Milliseconds(300)};
