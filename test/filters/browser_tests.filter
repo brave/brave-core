@@ -485,35 +485,6 @@
 -Screen2xDistillerTest.*
 -SidePanelCoordinatorTest.ReadAnythingSidePanelWidthNotCappedAtTwoThirds
 
-# #brave-renderer-client
-# Per Claude: This test times out because chromium_src override of
-# /chrome/test/base/chrome_render_view_test.cc swaps in
-# BraveContentRendererClient whose RenderFrameCreated
-# (brave/renderer/brave_content_renderer_client.cc:151) attaches a stack of
-# extra RenderFrameObservers and mojo receivers at frame creation. On a
-# frame that's never navigated, one of those pipes is what's left dangling
-# and spinning in teardown. ChromeRenderViewTest::TearDown() calls
-# base::RunLoop::RunUntilIdle(). A renderer-side mojo pipe is stuck in a
-# perpetual connection-error loop: the main thread keeps re-posting/servicing
-# OnPipeConnectionError work.
-# These tests hang because we override ChromeRenderViewTest to use
-# BraveContentRendererClient. This installs CosmeticFiltersJsRenderFrameObserver
-# whose CosmeticFiltersJSHandler c'tor calls EnsureConnected() and arms an
-# OnRemoteDisconnect handler that re-binds. Because these tests never drive a
-# navigation, the frame's BrowserInterfaceBroker stays the test-only
-# EmptyBrowserInterfaceBrokerProxy, which synchronously drops the receiver
-# producing an infinite bind/disconnect cycle that prevents
-# ChromeRenderViewTest::TearDown's RunUntilIdle() from going idle.
-# The tests are confirmed to succeed when run with
-# --disable-features=BraveAdblockCosmeticFiltering
--AXTreeDistillerTestBase.DistillPdfListItem
--AXTreeDistillerTestBase.DistillPdfRoot
--AXTreeDistillerTestBase.DistillPdfTable
--ExecuteJsConsoleCaptureTest.*
--ExecuteJsV8UtilsTest.*
--ScriptContextTest.GetMainWorldContextForFrame
--ToolExecutorTest.*
-
 # #translate-disabled
 # Google translate is disabled
 -TranslateAgentBrowserTest.*
@@ -581,39 +552,6 @@
 -WebAppFileHandlingBrowserTest.*
 -WebViewUsbTest.*
 -WithOverrideParams/ReferrerOverrideTest.CrossOriginDowngradeNavigation/ParamCapReferrerToOriginOnCrossOrigin
-
-# #cosmetic-filters-skip-exit
-# Looks like CosmeticFiltersJSHandler::OnRemoteDisconnect is preventing this
-# test from exiting cleanly when it exits via GTEST_SKIP.
--DeveloperPrivateApiTest.InspectOffscreenDocument
--DynamicOriginBrowserTest.DynamicUrl
--DynamicOriginBrowserTest.InvalidDynamicResourceFailsToLoad
--MerchantTrustSidePanelCoordinatorBrowserTest.*
--MojoFileSystemAccessBrowserTest.*
--MojoWebUIControllerBrowserTest.*
--OpenChannelToExtensionExploitTest.*
--PasswordAutofillAgentTest.*
--PasswordGeneration*
--PersistentBackground/ContentScriptApiPrerenderingTest.Prerendering/0
--PersistentBackground/ContentScriptApiTestWithContextType.CannotScriptTheNewTabPage/0
--PersistentBackground/ContentScriptApiTestWithContextType.ExtensionIframe/0
--PersistentBackground/ContentScriptApiTestWithContextType.Messaging/0
--PersistentBackground/ExtensionWebRequestApiTestWithContextType.WebRequestCORSWithExtraHeaders/BackgroundResourceFetchDisabled
--PersistentBackground/ExtensionWebRequestApiTestWithContextType.WebRequestRedirects/BackgroundResourceFetchDisabled # Request id collision
--PersistentBackground/ExtensionWebRequestApiTestWithContextType.WebRequestRedirects/BackgroundResourceFetchEnabled # Request id collision
--PersistentBackground/ExtensionWebRequestApiTestWithContextType.WebRequestRedirectsWithExtraHeaders/BackgroundResourceFetchDisabled # Request id collision
--PersistentBackground/ExtensionWebRequestApiTestWithContextType.WebRequestRedirectsWithExtraHeaders/BackgroundResourceFetchEnabled # Request id collision
--PersistentBackground/NTPInterceptionTest.ContentScript/0
--PersistentBackgroundOnBeforeRequest/RedirectInfoWebRequestApiTest.VerifyInvalidUrlRedirection/0
--PersistentBackgroundOnHeadersReceived/RedirectInfoWebRequestApiTest.VerifyInvalidUrlRedirection/0
--ServiceWorker/ExtensionWebRequestApiTestWithContextType.WebRequestRedirects/BackgroundResourceFetchDisabled
--ServiceWorker/ExtensionWebRequestApiTestWithContextType.WebRequestRedirects/BackgroundResourceFetchEnabled
--ServiceWorker/ExtensionWebRequestApiTestWithContextType.WebRequestRedirectsWithExtraHeaders/BackgroundResourceFetchDisabled
--ServiceWorker/ExtensionWebRequestApiTestWithContextType.WebRequestRedirectsWithExtraHeaders/BackgroundResourceFetchEnabled
--ServiceWorkerOnBeforeRequest/RedirectInfoWebRequestApiTest.VerifyInvalidUrlRedirection/0
--ServiceWorkerOnHeadersReceived/RedirectInfoWebRequestApiTest.VerifyInvalidUrlRedirection/0
--WebAccessibleResourcesBrowserTest.DNRRedirectWithQueryAndRef
--WebAccessibleResourcesBrowserTest.UseDynamicUrlInIframe
 
 # #mv3-webrequest-reset
 # Unclear why these are failing, seems like the condition that the upstream
@@ -723,6 +661,8 @@
 -JavascriptOptimizerBrowserTest_CustomDeferralCondition.ChangeJavascriptOptimizerStatePriorToProcessSelection
 -LoginProxyBrowserTest.ProxyAuthHTTP
 -LoginProxyBrowserTest.ProxyAuthHTTPS
+-MojoFileSystemAccessBrowserTest.*
+-MojoWebUIControllerBrowserTest.*
 -NativeSystemProxyBrowserTest.BrowserConfiguredProxyNavigation
 -NativeSystemProxyBrowserTest.NativeProxyNavigation
 -NotificationPermissionBrowserTest.DisablePermissionRecordsUkms
@@ -939,6 +879,7 @@
 -PageLoadMetricsObserverPrerenderBrowserTest.*
 -PasswordManagerPrerenderBrowserTest.*
 -PermissionRequestManagerWithPrerenderingTest.*
+-PersistentBackground/ContentScriptApiPrerenderingTest.Prerendering/0
 -PersistentBackground/DeclarativeNetRequestApiPrerenderingTest.*
 -PictureInPictureWindowControllerPrerenderBrowserTest.*
 -PlatformAppNavigationRedirectorPrerenderingBrowserTest.*
@@ -3344,6 +3285,7 @@
 # ScheduledRestartBubbleController::MaybeShowNTPNudge() is never called, and the
 # page never sets show-background-image on its body.
 -FocusModeThemeServiceBrowserTest.FocusModePreservesNewTabPageTheme
+-PersistentBackground/NTPInterceptionTest.ContentScript/0
 -ScheduledRestartBubbleControllerBrowserTest.AppMenuCommandReplacesPassiveBubbleWithoutDismissal
 -ScheduledRestartBubbleControllerBrowserTest.TriggerBubbleOnNTPCreation
 -WebUiNtpKeepAliveBrowserTest.*
