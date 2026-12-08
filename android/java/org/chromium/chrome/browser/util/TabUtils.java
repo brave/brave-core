@@ -21,6 +21,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.PopupMenu;
 
+import androidx.annotation.VisibleForTesting;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 import org.jni_zero.CalledByNative;
@@ -29,6 +30,7 @@ import org.chromium.base.IntentUtils;
 import org.chromium.base.Log;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.LaunchIntentDispatcher;
@@ -36,10 +38,13 @@ import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.night_mode.GlobalNightModeStateProviderHolder;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.TabCreator;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
+import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.ui.util.ColorUtils;
+import org.chromium.url.Origin;
 
 @NullMarked
 public class TabUtils {
@@ -112,26 +117,80 @@ public class TabUtils {
         }
     }
 
+    /**
+     * Like {@link #openUrlInNewTab}, but for a URL that comes from web content. See {@link
+     * #createUntrustedLinkParams}.
+     */
+    public static void openUntrustedUrlInNewTab(boolean isIncognito, String url) {
+        try {
+            BraveActivity braveActivity = BraveActivity.getBraveActivity();
+            openUntrustedUrlInNewTab(braveActivity.getTabCreator(isIncognito), url);
+        } catch (BraveActivity.BraveActivityNotFoundException e) {
+            Log.e(TAG, "openUntrustedUrlInNewTab", e);
+        }
+    }
+
+    @VisibleForTesting
+    static void openUntrustedUrlInNewTab(TabCreator tabCreator, String url) {
+        LoadUrlParams params = createUntrustedLinkParams(url);
+        if (params == null) return;
+        tabCreator.createNewTab(params, TabLaunchType.FROM_CHROME_UI, /* parent= */ null);
+    }
+
     public static void openUrlInNewTabInBackground(boolean isIncognito, String url) {
         try {
             BraveActivity braveActivity = BraveActivity.getBraveActivity();
-
-            MonotonicObservableSupplier<TabModelSelector> supplier =
-                    braveActivity.getTabModelSelectorSupplier();
-            TabModelSelector selector = supplier.get();
-
-            if (selector != null && braveActivity.getActivityTab() != null) {
-                selector.openNewTab(
-                        new LoadUrlParams(url),
-                        BraveTabUiFeatureUtilities.isBraveTabGroupsEnabled()
-                                ? TabLaunchType.FROM_LONGPRESS_BACKGROUND_IN_GROUP
-                                : TabLaunchType.FROM_LONGPRESS_BACKGROUND,
-                        braveActivity.getActivityTab(),
-                        isIncognito);
-            }
+            openInNewTabInBackground(
+                    braveActivity.getTabModelSelectorSupplier().get(),
+                    braveActivity.getActivityTab(),
+                    isIncognito,
+                    new LoadUrlParams(url));
         } catch (BraveActivity.BraveActivityNotFoundException e) {
             Log.e(TAG, "openUrlInNewTabInBackground", e);
         }
+    }
+
+    /**
+     * Like {@link #openUrlInNewTabInBackground}, but for a URL that comes from web content. See
+     * {@link #createUntrustedLinkParams}.
+     */
+    public static void openUntrustedUrlInNewTabInBackground(boolean isIncognito, String url) {
+        try {
+            BraveActivity braveActivity = BraveActivity.getBraveActivity();
+            openUntrustedUrlInNewTabInBackground(
+                    braveActivity.getTabModelSelectorSupplier().get(),
+                    braveActivity.getActivityTab(),
+                    isIncognito,
+                    url);
+        } catch (BraveActivity.BraveActivityNotFoundException e) {
+            Log.e(TAG, "openUntrustedUrlInNewTabInBackground", e);
+        }
+    }
+
+    @VisibleForTesting
+    static void openUntrustedUrlInNewTabInBackground(
+            @Nullable TabModelSelector selector,
+            @Nullable Tab parent,
+            boolean isIncognito,
+            String url) {
+        LoadUrlParams params = createUntrustedLinkParams(url);
+        if (params == null) return;
+        openInNewTabInBackground(selector, parent, isIncognito, params);
+    }
+
+    private static void openInNewTabInBackground(
+            @Nullable TabModelSelector selector,
+            @Nullable Tab parent,
+            boolean isIncognito,
+            LoadUrlParams params) {
+        if (selector == null || parent == null) return;
+        selector.openNewTab(
+                params,
+                BraveTabUiFeatureUtilities.isBraveTabGroupsEnabled()
+                        ? TabLaunchType.FROM_LONGPRESS_BACKGROUND_IN_GROUP
+                        : TabLaunchType.FROM_LONGPRESS_BACKGROUND,
+                parent,
+                isIncognito);
     }
 
     public static void openUrlInSameTab(String url) {
@@ -144,6 +203,48 @@ public class TabUtils {
         } catch (BraveActivity.BraveActivityNotFoundException e) {
             Log.e(TAG, "openUrlInSameTab", e);
         }
+    }
+
+    /**
+     * Like {@link #openUrlInSameTab}, but for a URL that comes from web content. See {@link
+     * #createUntrustedLinkParams}.
+     */
+    public static void openUntrustedUrlInSameTab(String url) {
+        try {
+            BraveActivity braveActivity = BraveActivity.getBraveActivity();
+            openUntrustedUrlInSameTab(braveActivity.getActivityTab(), url);
+        } catch (BraveActivity.BraveActivityNotFoundException e) {
+            Log.e(TAG, "openUntrustedUrlInSameTab", e);
+        }
+    }
+
+    @VisibleForTesting
+    static void openUntrustedUrlInSameTab(@Nullable Tab tab, String url) {
+        if (tab == null) return;
+        LoadUrlParams params = createUntrustedLinkParams(url);
+        if (params == null) return;
+        tab.loadUrl(params);
+    }
+
+    /**
+     * Returns params that open {@code url}, which comes from web content (e.g. a Brave News feed
+     * item), as a cross-site link rather than as if it was typed into the omnibox. Without an
+     * initiator the navigation would send SameSite=Strict cookies and {@code Sec-Fetch-Site: none},
+     * letting the content bypass the destination's CSRF protections. The navigation stays
+     * browser-initiated, so it keeps showing in the omnibox and doesn't launch apps.
+     *
+     * <p>Returns null, so nothing is opened, unless {@code url} is HTTP(S). The content must not be
+     * able to run script in the current page ({@code javascript:}) or open internal ({@code
+     * chrome:}, {@code file:}) or app ({@code intent:}) URLs.
+     */
+    private static @Nullable LoadUrlParams createUntrustedLinkParams(String url) {
+        if (!UrlUtilities.isHttpOrHttps(url)) {
+            Log.w(TAG, "Not opening untrusted non-HTTP(S) URL");
+            return null;
+        }
+        LoadUrlParams params = new LoadUrlParams(url);
+        params.setInitiatorOrigin(Origin.createOpaqueOrigin());
+        return params;
     }
 
     public static void reloadIgnoringCache() {
