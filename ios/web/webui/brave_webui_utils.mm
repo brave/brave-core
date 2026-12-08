@@ -37,8 +37,7 @@ BraveWebUIIOSDataSource* CreateAndAddWebUIDataSource(
     web::WebUIIOS* web_ui,
     std::string_view name,
     base::span<const webui::ResourcePath> resource_paths,
-    int html_resource_id,
-    bool replace_i18n_in_js) {
+    int html_resource_id) {
   auto* source = BraveWebUIIOSDataSource::CreateAndAdd(
       ProfileIOS::FromWebUIIOS(web_ui), name);
 
@@ -46,9 +45,7 @@ BraveWebUIIOSDataSource* CreateAndAddWebUIDataSource(
   source->SetDefaultResource(html_resource_id);
 
   source->UseStringsJs();
-  if (replace_i18n_in_js) {
-    source->EnableReplaceI18nInJS();
-  }
+  source->EnableReplaceI18nInJS();
 
   CustomizeWebUIHTMLSource(web_ui, name, source);
 
