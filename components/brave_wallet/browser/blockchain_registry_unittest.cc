@@ -18,6 +18,7 @@
 #include "brave/components/brave_wallet/browser/blockchain_list_parser.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
 #include "url/gurl.h"
 
 using testing::ElementsAreArray;
@@ -545,6 +546,7 @@ TEST(BlockchainRegistryUnitTest, ParseLists) {
       R"({"polkadot_acala": ["https://acala-rpc-0.aca-api.network"]})"));
 
   auto* registry = BlockchainRegistry::GetInstance();
+  absl::Cleanup drop_guard = [registry] { registry->ResetForTesting(); };
 
   // The registry is a process-wide singleton that other tests fill with the
   // same fixtures, so clear it to make sure ParseLists is what populates it.
