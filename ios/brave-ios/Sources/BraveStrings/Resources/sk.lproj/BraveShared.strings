@@ -1409,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "Vymazať údaje centra súkromia";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "Vymazať všetky údaje štítov?";
+"privacyHub.clearAllDataPrompt" = "Vymazať všetky údaje centra súkromia?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "Skrýt";
@@ -1462,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "Stránka s najväčším počtom sledovačov";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "Vymazať údaje centra súkromia";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "Centrum ochrany osobných údajov zobrazuje počet položiek, ktoré štíty zablokoval. Nastavenie neovplyvní počítadlo štítov na stránke novej karty. Údaje štítov sa v súkromných oknách nepočítajú.";
 
@@ -1473,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "Zobraziť upozornenia VPN";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "Resetuje počet všetkého, čo štíty zablokovali.";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "Vymazať údaje štítov";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "Štíty";
@@ -1527,6 +1524,12 @@
 
 /* Default engine for private search. */
 "PrivateTabSearch" = "Súkromná karta";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "Opýtajte sa Lea";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "Upraviť rýchle vyhľadávanie";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "Rýchle vyhľadávače";

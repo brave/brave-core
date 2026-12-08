@@ -1211,7 +1211,7 @@
 "playlist.carplayRestartPlaybackOptionTitle" = "Redémarrer la lecture";
 
 /* The title of the section containing settings/options in CarPlay */
-"playlist.carplaySettingsSectionTitle" = "Réglages";
+"playlist.carplaySettingsSectionTitle" = "Paramètres";
 
 /* The title of the playlist when in Carplay mode */
 "playlist.carplayTitle" = "Playlist Brave";
@@ -1409,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "Effacer les données du centre de confidentialité";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "Effacer toutes les données des boucliers ?";
+"privacyHub.clearAllDataPrompt" = "Effacer toutes les données du centre de confidentialité ?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "Masquer";
@@ -1462,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "Site avec le plus de traqueurs";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "Effacer les données du centre de confidentialité";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "Le centre de confidentialité affiche le nombre d’éléments bloqués par les boucliers. Ce paramètre n’affectera pas les compteurs sur la page de nouvel onglet. Les données en mode navigation privée ne sont pas prises en compte.";
 
@@ -1473,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "Afficher les alertes du VPN";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "Réinitialise le nombre d’éléments bloqués par les boucliers.";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "Supprimer les données associées aux boucliers";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "Boucliers";
@@ -1527,6 +1524,12 @@
 
 /* Default engine for private search. */
 "PrivateTabSearch" = "Onglet de navigation privée";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "Demander à Leo";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "Modifier la recherche rapide";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "Moteurs de recherche";
@@ -1943,7 +1946,7 @@
 "settings.blockYouTubeDistractingElementsDesc" = "Bloque les éléments indésirables sur YouTube";
 
 /* Title beside the toggle for blocking YouTube distracting elements */
-"settings.blockYouTubeDistractingElementsTitle" = "Bloquer les éléments indésirables sur YouTube";
+"settings.blockYouTubeDistractingElementsTitle" = "Bloque les éléments indésirables sur YouTube";
 
 /* Description beside the toggle for blocking YouTube recommendations */
 "settings.blockYoutubeRecommendationsDesc" = "Bloque les vidéos à suivre et les écrans de fin sur youtube.com";
@@ -2066,7 +2069,7 @@
 "shortcut.braveWallet" = "Portefeuille Brave";
 
 /* Title for the private tab shortcut. */
-"shortcut.privateTab" = "Onglet privé";
+"shortcut.privateTab" = "Onglet de navigation privée";
 
 /* Title for the QR Code shortcut. */
 "shortcut.qrCode" = "Code QR";
@@ -2156,7 +2159,7 @@
 "shortcuts.activityTypeOpenSyncedTabsSuggestedPhrase" = "Ouvrir les onglets issus d’autres appareils";
 
 /* No comment provided by engineer. */
-"shortcuts.activityTypeOpenSyncedTabsTitle" = "Ouvrir les onglets issus d'autres appareils";
+"shortcuts.activityTypeOpenSyncedTabsTitle" = "Ouvrir les onglets issus d’autres appareils";
 
 /* No comment provided by engineer. */
 "shortcuts.activityTypeTabDescription" = "Commencer à chercher sur le Web en toute sécurité avec Brave";
@@ -2180,7 +2183,7 @@
 "shortcuts.shortcutSettingsClearBrowserHistoryDescription" = "Crée un raccourci pour ouvrir un nouvel onglet et effacer l’historique du navigateur avec Siri";
 
 /* No comment provided by engineer. */
-"shortcuts.shortcutSettingsClearBrowserHistoryTitle" = "Effacer l'historique de navigation";
+"shortcuts.shortcutSettingsClearBrowserHistoryTitle" = "Effacer l’historique de navigation";
 
 /* No comment provided by engineer. */
 "shortcuts.shortcutSettingsEnableVPNDescription" = "Crée un raccourci pour activer le VPN Brave avec Siri";
@@ -2204,7 +2207,7 @@
 "shortcuts.shortcutSettingsOpenHistoryListDescription" = "Crée un raccourci pour ouvrir l’historique du navigateur avec Siri";
 
 /* No comment provided by engineer. */
-"shortcuts.shortcutSettingsOpenHistoryListTitle" = "Ouvrir l'historique du navigateur";
+"shortcuts.shortcutSettingsOpenHistoryListTitle" = "Ouvrir l’historique du navigateur";
 
 /* No comment provided by engineer. */
 "shortcuts.shortcutSettingsOpenNewPrivateTabDescription" = "Crée un raccourci pour ouvrir un nouvel onglet de navigation privée avec Siri";
@@ -2228,7 +2231,7 @@
 "shortcuts.shortcutSettingsOpenSyncedTabsDescription" = "Crée un raccourci pour ouvrir les onglets d’autres appareils avec Siri";
 
 /* No comment provided by engineer. */
-"shortcuts.shortcutSettingsOpenSyncedTabsTitle" = "Ouvrir les onglets issus d'autres appareils";
+"shortcuts.shortcutSettingsOpenSyncedTabsTitle" = "Ouvrir les onglets issus d’autres appareils";
 
 /* No comment provided by engineer. */
 "shortcuts.shortcutSettingsTitle" = "Raccourcis Siri";
@@ -2237,7 +2240,7 @@
 "showDownloadsTitle" = "Afficher les téléchargements";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
-"showHistoryTitle" = "Afficher l'historique";
+"showHistoryTitle" = "Afficher l’historique";
 
 /* Setting preference to only show the browser tabs bar when the device is in the landscape orientation. */
 "ShowInLandscapeOnly" = "Mode Paysage uniquement";
@@ -2258,7 +2261,7 @@
 "socialSharing.domainSpecificDataSavedTitle" = "Chaque jour, j’économise des données en naviguant sur le Web avec Brave.";
 
 /* Text used for social sharing together with Brave Shield values */
-"socialSharing.shareDescriptionTitle" = "Chaque jour, j'économise des données en naviguant sur le Web avec Brave.";
+"socialSharing.shareDescriptionTitle" = "Chaque jour, j’économise des données en naviguant sur le Web avec Brave.";
 
 /* Open search section of settings */
 "StandardTabSearch" = "Onglet standard";
@@ -2315,13 +2318,13 @@
 "sync.chainAccountDeletionErrorDescription" = "Synchroniser l’appareil";
 
 /* Alert title for error while deleting sync chain */
-"sync.chainAccountDeletionErrorTitle" = "Synchroniser l'appareil";
+"sync.chainAccountDeletionErrorTitle" = "Synchroniser l’appareil";
 
 /* Alert description for the occasion when an user is trying to join a already deleted account */
 "sync.chainAlreadyDeletedAlertDescription" = "Impossible d’associer cette chaîne. Le compte a été supprimé.";
 
 /* Alert title for the occasion when an user is trying to join a already deleted account */
-"sync.chainAlreadyDeletedAlertTitle" = "Synchroniser l'appareil";
+"sync.chainAlreadyDeletedAlertTitle" = "Synchroniser l’appareil";
 
 /* Choose device type for sync */
 "sync.chooseDevice" = "Choisir le type d’appareil";
@@ -2492,7 +2495,7 @@
 "sync.setPasscodeAlertDescription" = "Pour ajouter un appareil à la chaîne de synchronisation ou activer la synchronisation par mot de passe, vous devez d’abord définir un code d’accès sur votre appareil.";
 
 /* The title displayed in alert when a user needs to set passcode */
-"sync.setPasscodeAlertTitle" = "Définir un code d'accès";
+"sync.setPasscodeAlertTitle" = "Définir un code d’accès";
 
 /* Header title for Sync settings */
 "sync.settingsHeader" = "Les appareils de votre chaîne de synchronisation apparaissent dans la liste ci-dessous. Vous pouvez les gérer depuis n’importe lequel des appareils.";
@@ -2579,10 +2582,10 @@
 "tabGrid.privateBrowsingInfoBulletTwoTitle" = "Visibilité de l’activité";
 
 /* A title shown when in private browsing mode with no tabs open */
-"tabGrid.privateBrowsingInfoTitle" = "Onglet privé";
+"tabGrid.privateBrowsingInfoTitle" = "Onglet de navigation privée";
 
 /* A label in the tab tray mode switcher for private browsing mode */
-"tabGrid.privateBrowsingModeTitle" = "Privé";
+"tabGrid.privateBrowsingModeTitle" = "Navigation privée";
 
 /* A button title which when tapped will present settings for private tabs */
 "tabGrid.privateTabsSettingsTitle" = "Paramètres de navigation privée";
