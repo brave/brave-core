@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
-index 646fe27e01d5f961da900452cc33c370994e9ac8..2d516702676c94d3ccb43dd33d44b071739d350f 100644
+index cce6dabbce80844b6243e21e9f66ce008a94d6aa..f2703057b2549da8d2383b1af4a547f625ec2dc0 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
-@@ -177,6 +177,9 @@ class TabStripCollectionController : public TabContextMenuController::Delegate {
-   [[nodiscard]] base::AutoReset<bool> ScopedAnimateLayout();
-   bool ShouldAnimateLayout() const;
+@@ -183,6 +183,9 @@ class TabStripCollectionController
+   bool IsViewDragging(const views::View& child_view) const override;
+   bool ShouldAnimateLayout() const override;
  
 +  // Refreshes the tree tab toggle button of the TabView showing |tab|.
 +  void UpdateTreeToggleButton(const tabs::TabInterface* tab);

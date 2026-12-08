@@ -1,10 +1,10 @@
 diff --git a/chrome/installer/linux/common/wrapper b/chrome/installer/linux/common/wrapper
-index 5ee3f9ff0f5214e5606d091568f9b76c2d9401a5..068e90c50d25e8428abccd354ac84db0223fa831 100755
+index 1afa6eb7eea3c69360e804fb4f1570db1f902ed6..fa89286b51798ff63c31add9d2e0c42acb97d5ab 100755
 --- a/chrome/installer/linux/common/wrapper
 +++ b/chrome/installer/linux/common/wrapper
-@@ -27,4 +27,4 @@ exec > >(exec cat)
- exec 2> >(exec cat >&2)
- 
- # Note: exec -a below is a bashism.
--exec -a "$0" "$HERE/@@PROGNAME" "$@"
+@@ -47,4 +47,4 @@ fi
+ # restart and chains two additional `cat` processes each time
+ # (http://crbug.com/40555961). Because self-restarts bypass this wrapper, do
+ # not add setup here that must be re-applied on restart or across updates.
+-exec "$HERE/@@PROGNAME" "$@"
 +"$HERE/@@PROGNAME" "$@" || true

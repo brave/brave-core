@@ -2649,9 +2649,9 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     @Override
-    public void onNewIntent(Intent intent) {
+    public void onNewIntent(Intent intent, Intent oldIntent) {
         boolean isOriginPromoDeepLink = BraveOriginDeepLinkHandler.consumeFromIntent(intent);
-        super.onNewIntent(intent);
+        super.onNewIntent(intent, oldIntent);
         if (isOriginPromoDeepLink) {
             mIsDeepLink = true;
             BraveOriginDeepLinkHandler.open(this);
@@ -2934,7 +2934,8 @@ public abstract class BraveActivity extends ChromeActivity
 
     public void addOrEditBookmark(final Tab tabToBookmark) {
         RateUtils.getInstance().setPrefAddedBookmarkCount();
-        ((TabBookmarker) mTabBookmarkerSupplier.get()).addOrEditBookmark(tabToBookmark);
+        ((TabBookmarker) mTabBookmarkerSupplier.get())
+                .addOrEditBookmark(tabToBookmark, /* anchorView= */ null);
     }
 
     public void showBookmarkManager(Profile profile, Tab currentTab) {

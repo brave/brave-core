@@ -35,16 +35,16 @@ from tarball_installer import (  # pylint: disable=wrong-import-position
 
 # The hash sum for the archive expected to be downloaded.
 MAC_BINARIES_HASH = (
-    'cb19e884ebd5764a3da8cf39c2f9ac0389c14c69952040abe08bacf5490a15e1'
+    'f3ea206e09880a42564710f3147d73976deb778c9c79abb527c54675a7430d55'
 )
 
 # The exact size of the archive in bytes, checked on download.
-MAC_BINARIES_SIZE = 955861099
+MAC_BINARIES_SIZE = 957449678
 
-# This contains binaries from Xcode 27.0 (27A266a) along with the macOS 27.0
-# SDK (26A425) and the Metal toolchain (27A266).
-MAC_SDK_OFFICIAL_VERSION = '27.0'
-MAC_SDK_OFFICIAL_BUILD_VERSION = '26A425'
+# This contains binaries from Xcode 27.2 (27B52) along with the macOS 27.2 SDK
+# (26B118) and the Metal toolchain (27B47).
+MAC_SDK_OFFICIAL_VERSION = '27.2'
+MAC_SDK_OFFICIAL_BUILD_VERSION = '26B118'
 
 # The bucket prefix the archive object name is appended to.
 XCODE_TOOLCHAIN_BUCKET = (

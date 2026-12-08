@@ -4,7 +4,11 @@
 ## When adding a new filter to this list, please include a short description of
 ## why the filter is required and create an associated tracking issue.
 ##
+## Desktop brave_unit_tests also builds push_messaging_service_unittest.cc.
+## Keep these exclusions in sync with unit_tests.filter (brave/brave-browser#61321).
+##
 
+# #device-info-no-reupload
 # This test fails because we patch DeviceInfoSyncBridge::ApplyIncrementalSyncChanges
 # (patches/components-sync_device_info-device_info_sync_bridge.cc.patch) to not
 # re-upload the local device info after its tombstone arrives, so the expected
@@ -17,9 +21,7 @@
 # (no_data on every variant), so not an upstream flake.
 -DeviceInfoSyncBridgeTest.ShouldReuploadOnceAfterLocalDeviceInfoTombstone
 
-# Desktop brave_unit_tests also builds push_messaging_service_unittest.cc.
-# Keep these exclusions in sync with unit_tests.filter (brave/brave-browser#61321).
-
+# #no-permission-ukm
 # These tests fail because we do not record permissions UKM, see
 # chromium_src/components/permissions/permission_uma_util.cc GetUkmSourceId
 # override. Chromium does not disable them. No upstream flakiness data is
@@ -28,6 +30,7 @@
 -PushMessagingServiceTest.RecordsRevocationAndSourceUiNoReporterTest
 -PushMessagingServiceTest.RecordsRevocationAndSourceUiWithReporterTest
 
+# #destroy-profile-push-message
 # This test fails because we disable features::kDestroyProfileOnBrowserClose,
 # which allows PushMessagingServiceImpl::OnMessage to find a profile to keep
 # alive and then be able to dispatch the message. We disable the feature to
@@ -36,6 +39,7 @@
 # every variant on refs/branch-heads/8154_18).
 -PushMessagingServiceTest.ProfileDestructionTest
 
+# #gcm-fake-service-swap
 # These tests fail because a cr149 change in the tests swaps GCMProfileService
 # to a fake one after creating a test profile. However our EphemeralService has
 # a dependency chain on SyncInvalidationsService that creates an FCMHandler
@@ -47,5 +51,5 @@
 # filtered as upstream flakes in test/filters/generated/. For the configurations
 # filtered here, is_upstream_flake.py returned no_data on every variant on
 # refs/branch-heads/8154_18.
--*/ExtensionsPushMessagingServiceTest.PushMessagingAPIPermission/*
 -*/ExtensionsPushMessagingServiceTest.GetSubscriptionPersistsUserVisibleOnlyFalse/*
+-*/ExtensionsPushMessagingServiceTest.PushMessagingAPIPermission/*

@@ -86,8 +86,6 @@ class BraveWalletServiceDelegateImplUnitTest : public testing::Test {
         std::make_unique<sync_preferences::TestingPrefServiceSyncable>();
     RegisterUserProfilePrefs(prefs->registry());
     builder.SetPrefService(std::move(prefs));
-    auto scoped_disable_autolock =
-        BraveWalletServiceDelegateBase::GetScopedDisableAutolockForTesting();
     builder.AddTestingFactory(
         brave_wallet::BraveWalletServiceFactory::GetInstance(),
         base::BindRepeating(
@@ -129,6 +127,8 @@ class BraveWalletServiceDelegateImplUnitTest : public testing::Test {
 
   AccountUtils GetAccountUtils() { return AccountUtils(keyring_service_); }
 
+  base::AutoReset<bool> scoped_disable_autolock_{
+      BraveWalletServiceDelegateBase::GetScopedDisableAutolockForTesting()};
   content::BrowserTaskEnvironment task_environment_{
       base::test::TaskEnvironment::TimeSource::MOCK_TIME};
   network::TestURLLoaderFactory url_loader_factory_;
@@ -138,9 +138,9 @@ class BraveWalletServiceDelegateImplUnitTest : public testing::Test {
   raw_ptr<KeyringService> keyring_service_ = nullptr;
 };
 
-// The scoped testing hook (also installed process-wide by the test suite)
-// makes real delegates report autolock as disabled, which keeps the wallet
-// unlocked, and restores the previous value when it goes out of scope.
+// The scoped testing hook makes real delegates report autolock as disabled,
+// which keeps the wallet unlocked, and restores the previous value when it goes
+// out of scope.
 TEST_F(BraveWalletServiceDelegateImplUnitTest, AutolockDisabledByTestingHook) {
   auto* delegate = service_->GetDelegateForTesting();
   ASSERT_TRUE(delegate);

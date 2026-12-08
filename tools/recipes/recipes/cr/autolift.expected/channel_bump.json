@@ -2,16 +2,6 @@
   {
     "cmd": [
       "git",
-      "ls-remote",
-      "--heads",
-      "https://github.com/brave/brave-core.git",
-      "refs/heads/cr*"
-    ],
-    "name": "find latest cr branch"
-  },
-  {
-    "cmd": [
-      "git",
       "clone",
       "--depth",
       "1",
@@ -180,7 +170,7 @@
       "git",
       "checkout",
       "--force",
-      "origin/cr159",
+      "origin/master",
       "--"
     ],
     "cwd": "[WORKSPACE]/b/src/brave",
@@ -204,7 +194,7 @@
       "checkout",
       "--force",
       "-B",
-      "cr159"
+      "master"
     ],
     "cwd": "[WORKSPACE]/b/src/brave",
     "name": "brave-core checkout branch"
@@ -353,6 +343,8 @@
       "[WORKSPACE]/b/src/brave/.autolift/cr157.x/report.md",
       "--",
       "claude",
+      "--model",
+      "opus",
       "--print",
       "Lift.",
       "--permission-mode",
@@ -364,6 +356,8 @@
       "[WORKSPACE]/b",
       "--add-dir",
       "[WORKSPACE]/rc/tmp",
+      "--settings",
+      "{\"autoMode\": {\"environment\": [\"$defaults\", \"`[WORKSPACE]/b`, `[WORKSPACE]/rc/tmp`: directories this CI job created for the run and throws away after it. The run works on everything in them, repositories and upstream sources included.\"], \"allow\": [\"$defaults\", \"Creating, editing, moving or deleting any file under `[WORKSPACE]/b`, `[WORKSPACE]/rc/tmp`, untracked files and upstream sources included, with shell commands, wherever it is relative to the working directory.\"]}}",
       "--allowedTools",
       "Edit(/[WORKSPACE]/b/**)",
       "Write(/[WORKSPACE]/b/**)",

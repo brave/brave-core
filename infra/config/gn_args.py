@@ -93,6 +93,9 @@ gn_args.config(
     name='desktop_defaults',
     args={
         'safe_browsing_mode': 1,
+        # The separate renderer binary runs upstream's main delegate and
+        # clients.
+        'enable_separate_renderer_binary': False,
     },
 )
 

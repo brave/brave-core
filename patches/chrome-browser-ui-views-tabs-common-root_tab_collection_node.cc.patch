@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
-index 1430aa39724379f53756062f1d1f75dbad3e31f1..105b2cbb74f362744eb60aa50c307defb5b56fe2 100644
+index 6e6537ab59e8cdd2eb25fa4529e4b501ba2022ba..cbc81b88d48b52b487986f45e255ebef1d259118 100644
 --- a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
 +++ b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
-@@ -199,6 +199,8 @@ void RootTabCollectionNode::OnTabStripModelChanged(
+@@ -263,6 +263,8 @@ void RootTabCollectionNode::OnTabStripModelChanged(
        changed_tabs.insert(selection.new_tab);
      }
      on_active_tab_changed_callback_list_.Notify(selection.new_tab);

@@ -99,6 +99,21 @@ substitutions:
         return size;
 
   - description: |
+      Give the page action its override height as its preferred height.
+
+      The parent asks for the preferred size within the height it has
+      available, and the layout strategy stretches the view to that height.
+      The override height wins over it.
+    after_function_impl:
+      function_name: PageActionView::CalculatePreferredSize
+      result_var: size
+      code: |-
+        if (auto override_height = GetOverrideHeight()) {
+          size.set_height(*override_height);
+        }
+        return size;
+
+  - description: |
       Refresh Brave's model-driven visual state after activating a
       controller.
     after_function_impl:

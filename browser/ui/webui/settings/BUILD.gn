@@ -4,6 +4,7 @@
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import("//brave/components/brave_ads/buildflags/buildflags.gni")
+import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/ui/webui/custom_profile_image/buildflags/buildflags.gni")
@@ -17,12 +18,14 @@ source_set("unit_tests") {
       "brave_search_engines_handler_unittest.cc",
       "brave_site_settings_handler_unittest.cc",
       "brave_sync_handler_unittest.cc",
+      "settings_secure_dns_handler_unittest.cc",
     ]
 
     deps = [
       "//base/test:test_support",
       "//brave/browser/ui",
       "//brave/components/brave_shields/core/common",
+      "//brave/components/brave_vpn/common/buildflags",
       "//brave/components/resources:strings_grit",
       "//chrome/browser",
       "//chrome/browser/regional_capabilities",
@@ -41,6 +44,10 @@ source_set("unit_tests") {
       "//ui/base/clipboard",
       "//ui/base/clipboard:clipboard_test_support",
     ]
+
+    if (enable_brave_vpn) {
+      deps += [ "//brave/components/brave_vpn/common" ]
+    }
 
     if (enable_brave_ads) {
       sources += [ "brave_clear_browsing_data_handler_unittest.cc" ]
@@ -84,7 +91,9 @@ source_set("browser_tests") {
       "//brave/ui/webui/custom_profile_image/buildflags",
       "//chrome/browser/ui/webui/settings",
       "//chrome/test:test_support",
-      "//chrome/test:test_support_ui",
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:ui_test_utils",
+      "//chrome/test/base:web_ui_mocha_browser_test",
     ]
 
     if (enable_brave_custom_profile_image_webui) {

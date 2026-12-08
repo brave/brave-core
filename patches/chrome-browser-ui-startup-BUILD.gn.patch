@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
-index 8318ebe4beafe71d27db917e70eb2029a162fa61..0de126a2038aa71a35afa3f4114eb779607c65e6 100644
+index a3f355e8e394a4082f818fa8716d1c32211b19af..e7f3ce379adac243423972640479c35fa084e67c 100644
 --- a/chrome/browser/ui/startup/BUILD.gn
 +++ b/chrome/browser/ui/startup/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 8318ebe4beafe71d27db917e70eb2029a162fa61..0de126a2038aa71a35afa3f4114eb779
  import("//build/buildflag_header.gni")
  import("//build/config/chrome_build.gni")
  import("//build/config/ozone.gni")
-@@ -29,6 +30,7 @@ source_set("startup_tab") {
+@@ -30,6 +31,7 @@ source_set("startup_tab") {
    ]
  
    public_deps = [ "//url" ]

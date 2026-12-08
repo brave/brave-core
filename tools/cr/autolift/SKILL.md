@@ -22,12 +22,10 @@ branch's failing CI (see [autofix.md](autofix.md)). A run given a Chromium tag
 instead of a milestone bumps Brave's release channels to it (see
 [channel_bump.md](channel_bump.md)).
 
-Every run reads this file; a run of `cr<N>` also reads `autofix.md`, and a
-channel bump `channel_bump.md` (and `autofix.md` for its autofix run). The
-prompt names the files the run needs. Read each one yourself, in full, with the
-Read tool: not a subagent's summary or a skim, and every line of it, paging with
-`offset` when a read says it stopped short. The run's report lists any you
-didn't.
+The prompt names the files the run needs: this one, and `autofix.md` or
+`channel_bump.md`. Read each one yourself, in full, with the Read tool: not a
+subagent's summary or a skim, and every line of it, paging with `offset` when a
+read says it stopped short. The run's report lists any you didn't.
 
 Push only with `autolift.py publish` (see [step 12](#12-publish)), with
 `--no-rebase` in an autofix run, and don't open PRs or comment on GitHub
@@ -37,16 +35,15 @@ a running report (see [Report](#report)) and finish by printing it.
 A dry run, asked for by the job, passes `--dry-run` to `prepare` (or `autofix`)
 and does all the work, but writes nothing to GitHub: `lift` writes no version
 issue, `publish` reports what it would push and stops there, and no CI check is
-rerun. `status` says when a run is one. Once asked to publish what the dry run
-made, run `publish` with `--end-dry-run`, rather than starting over; `publish`
-then opens the version issue the dry run's lift didn't.
+rerun. `status` says when a run is one. To publish what the dry run made, run
+`publish` with `--end-dry-run`; it then opens the version issue the dry run's
+lift didn't.
 
-Commands below run from `src/brave` unless they say otherwise. `..` is `src/`,
-the Chromium checkout, where the upstream history lives. Every command starts in
-`src/brave`: CI returns the shell there after each one. Write one that runs from
-`src/` as `cd .. && <command>`, and run the `tools/cr` scripts (`autolift.py`,
-`brockit`, `plaster`) only from inside `src/brave`: they find the checkout from
-the working directory, and fail from `src/`.
+`..` is `src/`, the Chromium checkout, where the upstream history lives. Every
+command starts in `src/brave`: CI returns the shell there after each one. Write
+one that runs from `src/` as `cd .. && <command>`, and run the `tools/cr`
+scripts (`autolift.py`, `brockit`, `plaster`) only from inside `src/brave`: they
+find the checkout from the working directory, and fail from `src/`.
 
 Run Python scripts and their tests with `vpython3`, never `python3`: the system
 Python lacks their dependencies. Run Brockit and Plaster as `brockit` and
@@ -55,9 +52,8 @@ Python lacks their dependencies. Run Brockit and Plaster as `brockit` and
 ## Inputs
 
 - **Milestone `N`** and the branch, `cr<N>`. The branch may not exist yet: for a
-  new milestone (e.g. 159, when
-  `brockit show --chromium-version-label @latest-tag` is `159.0.8128.3` and
-  there's no `origin/cr159`), the run creates it.
+  new milestone (`@latest-tag` is on `N` and there's no `origin/cr<N>`), the run
+  creates it.
 - **Base:** `origin/cr<N-1>` while the previous milestone is still on its own
   branch, and `origin/master` once it has landed there. It is set as the
   branch's upstream (see [step 1](#1-reset-and-rebase)).
@@ -171,19 +167,20 @@ commit body and in the report. Then carry on.
   added or retargeted (an upstream test that fails because of what Brave
   changes, one renamed upstream), and
   `git commit -m 'Remove dead upstream tests from filters.'` for entries whose
-  tests upstream deleted. No culprit or tags; say why each entry is needed in
-  the filter file's comment above it. Entries in `test/filters/` (not
-  `generated/`) are grouped by reason: a group is one comment giving the reason,
-  then its entries, with a blank line before the next group. Add an entry to the
-  group whose comment gives its reason, widening the comment if needed ("This
-  test" becomes "These tests"); with no such group, start a new one at a blank
-  line between groups. Never put a comment between a group's entries: it splits
-  the group, and the entries above it lose their reason. Nor add one under
-  "Tests below this point have not been diagnosed": find its reason first. The
-  exception is an entry added or removed because of a browser change in the same
-  commit (a fix that makes a filtered test pass again, a Brave change that makes
-  an upstream test fail by design): it stays in that change's commit, or its
-  fixup, so the two land and revert together.
+  tests upstream deleted. No culprit or `--tagged`. Every entry goes under the
+  reason it is needed for, named by its `#tag`: reuse a tag whose reason covers
+  it (`groups` lists them all, across files; widen its reason with `reword` if
+  needed, "This test" becoming "These tests"), and make one only when none does.
+  Cite the tag when the commit body explains the entry. When that reason is a
+  Brave bug, not a deliberate Brave change (cr160: an override missing a null
+  check upstream added), prefer a small fix in Brave's code, unless that isn't
+  reasonable. Read and edit filter files, `generated/` ones included, with
+  `vpython3 tools/cr/test_filters.py` (`--help`) rather than by hand: it keeps
+  their entries sorted under their reasons, which the presubmit checks (after a
+  hand edit, run its `format`). The exception is an entry added or removed
+  because of a browser change in the same commit (a fix that makes a filtered
+  test pass again, a Brave change that makes an upstream test fail by design):
+  it stays in that change's commit, or its fixup.
 - A plastered patch regenerated from its unchanged yaml (`plaster apply <yaml>`
   putting a stale `.patch` back as the yaml makes it), at any step of a lift or
   an autofix run, is committed with the subject of the latest "Apply-fixed 🩹
@@ -255,6 +252,8 @@ commit body and in the report. Then carry on.
   - A token-rewrite `#define` rewrites every occurrence in the file, comments
     included. List them in the pristine file (`git -C .. show HEAD:<path>`),
     cover each one that matters, and confirm the rest don't.
+  - A plaster never inserts a token a shadow `#define`s: it inserts the code,
+    calling a shadow function when that is substantive.
   - Prefer a rewriter over a regex whenever it does the job, even if its output
     isn't indented quite right; file the flaw as a Tooling TODO rather than
     working around it.
@@ -300,13 +299,8 @@ commit body and in the report. Then carry on.
   and check the result against them before committing. No comment goes inside a
   GN list of files or deps, nor explains an `#include` (BS-059, CS-075): why an
   entry is there goes in the commit message.
-- Check each fix against Chromium's review rules in
-  `../agents/knowledge_base/rules/`, picked by each directory's
-  `COMMON_METADATA`, plus `general/` for the language. Its paths never name
-  `brave/`, so match the upstream path a Brave file stands for
-  (`chromium_src/<path>` and `rewrite/<path>.yaml` to `<path>`, a patch to its
-  file, `brave/browser/` to `chrome/browser/`). Treat `severity: should_fix`
-  rules as review findings.
+- The knowledge bases' review rules apply to every fix: step 7 checks the run's
+  commits against them.
 - If upstream code builds in Chromium but not in Brave, find the Brave
   discrepancy instead of plastering upstream. The usual leak is
   `-iquote //brave/chromium_src`: every quoted include of an upstream header
@@ -327,9 +321,9 @@ commit body and in the report. Then carry on.
   lifetime: where the pointer being valid is an invariant, it hides the bug.
 - Run `pnpm run format --base=HEAD` before every commit of Brave files: code,
   tooling, this document and the tracker alike. It formats only the changed
-  lines of Brave files. Revert what it reformats in lines the base has, but keep
-  its reflow of lines a branch commit added: the presubmit formats against the
-  base and flags them.
+  lines of Brave files, and skips untracked ones (`git add` new files first).
+  Revert what it reformats in lines the base has, but keep its reflow of lines a
+  branch commit added: the presubmit formats against the base and flags them.
 - In a `chromium_src` header that must include something before the upstream
   header, put a comment line between the two includes: clang-format otherwise
   sorts the `<upstream>` include first.
@@ -339,11 +333,10 @@ commit body and in the report. Then carry on.
 - Run commands that take minutes in the background (the Bash tool's
   `run_in_background`): `autolift.py prepare`, `lift`, `lift --continue` and
   `publish`, `pnpm run sync`, `brockit regen`, the builds, the presubmit and
-  long test runs. Then end the turn: you are notified when the command finishes.
-  Don't poll it, `sleep`, or read its output in the meantime: every check is
-  another paid turn. Give builds the longest background `timeout` (7200000 ms):
-  the 10-minute default kills a cold build midway. After a kill, see
-  [Machine state](#machine-state).
+  long test runs. Then end the turn, and wait for the notice that it finished:
+  don't poll it, `sleep`, or read its output meanwhile. Give builds the longest
+  background `timeout` (7200000 ms): the 10-minute default kills a cold build
+  midway. After a kill, see [Machine state](#machine-state).
 - Keep their output out of your context: send it to a log in `.autolift/cr<N>/`
   (`> .autolift/cr<N>/<name>.log 2>&1`), as the commands below do. Never let it
   print, and never pipe it through `tee`, `tail`, `head` or `grep`. A CI run
@@ -357,17 +350,14 @@ commit body and in the report. Then carry on.
 ### Machine state
 
 - Never delete caches, out directories or anything outside the repo working tree
-  (`~/.cache`, the siso cache, `out/`). If one looks corrupt, record it in the
-  report and stop. A build killed mid-run can leave truncated blobs in siso's
-  local cache, served back as empty outputs ("failed to parse depfile ... EOF").
-  In `../out/<dir>/siso.INFO`, "failed to flush ... interrupt by signal" is only
-  the kill; "read 0 bytes: unexpected EOF" means the cache is corrupt, and
-  removing one depfile only moves the failure. Retry once; after that, stop and
-  ask for the cache to be cleared.
+  (`~/.cache`, the siso cache, `out/`). A killed build can leave truncated blobs
+  in the siso cache, read as empty ("failed to parse depfile ... EOF"). In
+  `../out/<dir>/siso.INFO`, "failed to flush ... interrupt by signal" is only
+  the kill; "read 0 bytes: unexpected EOF" is a corrupt cache. Retry once; then
+  record it, stop and ask for the cache to be cleared.
 - Run one build per checkout at a time (an error about `build.guard` means two
   overlapped). Before starting one, check that no earlier build is still running
-  there: `pgrep -af "siso|autoninja" | grep "$(realpath ..)"`. A build from
-  another checkout is harmless.
+  there: `pgrep -af "siso|autoninja" | grep "$(realpath ..)"`.
 - `brave/build/config/siso/brave_siso_config.star` is hardlinked into
   `src/build/config/siso/`. Editing tools that write atomically break the link,
   and the build then reads a stale copy. After editing it, run
@@ -376,19 +366,16 @@ commit body and in the report. Then carry on.
 
 ## Tooling
 
-Rely on tools over inference wherever one exists or can be written: 🚀Brockit,
-🩹Plaster, `git cr` (`commit`, `follow-renames`), the `pnpm run` commands,
-`tools/recipes`, and `autolift.py` below. A tool's result is reproducible and
-reviewable; a judgement call has to be re-made on every run.
+Rely on tools over inference wherever one exists: 🚀Brockit, 🩹Plaster, `git cr`
+(`commit`, `follow-renames`), the `pnpm run` commands, `tools/recipes`,
+`tools/cr/test_filters.py` and `autolift.py` below.
 
 When a step needs work that a tool could do, or a tool gets something wrong or
 says too little, file a request under `## Tooling TODOs` at the end of
-`tools/cr/codehealth/M<N>.md` (create the section if it's missing). Write one
-`###` item per tool problem: what the tool does now, the cr<N> example that
-showed it, and checkboxes for the changes requested. Extend an existing item
-rather than duplicating it. These requests are reviewed separately, so don't
-implement missing features or improvements during a lift, and don't let one
-block the run.
+`tools/cr/codehealth/M<N>.md`. Write one `###` item per tool problem: what the
+tool does now, the cr<N> example that showed it, and checkboxes for the changes
+requested. Extend an existing item rather than duplicating it. Don't implement
+them during a lift, or let one block the run.
 
 Working around a tool is always such a request. Reaching a service by hand
 because `autolift.py` or `tools/cr/ci/cli.py` doesn't give what a step needs
@@ -399,17 +386,16 @@ The code health scripts and rules (`tools/cr/codehealth/scripts/`,
 `tools/cr/codehealth/rules/`) are the exception: improve them right away, as
 `tools/cr/codehealth/SKILL.md` asks, with tests, and commit them as
 `Version CodeHealth tracker`. File a Tooling TODO for one only when you aren't
-confident of the direction, and then write what needs input: the question and
-the options, not a task list.
+confident of the direction, as the question and its options.
 
 A hard bug is different: a tool that crashes, corrupts the tree or commits, or
 produces a wrong result the lift can't work around. Fix it in the tool, with a
 test in its `tools/cr/*_test.py` and the tool's tests passing (run them from
 their directory with `vpython3 -m unittest <module>`; vpython has no `pytest`).
 Commit the fix on its own with `git cr commit --tagged=<tool>` (e.g.
-`--tagged=brockit` for `brockit.py` or `rebase.py`), never mixed into a lift
-fix, and list it in the report. If the fix isn't small and safe, work around the
-bug, file it as a Tooling TODO, and carry on.
+`--tagged=brockit` for `rebase.py`), never mixed into a lift fix, and list it in
+the report. If the fix isn't small and safe, work around the bug, file it as a
+Tooling TODO, and carry on.
 
 `tools/cr/autolift/autolift.py` collects the checks done repeatedly by hand:
 
@@ -497,16 +483,16 @@ only takes effect once merged there.
 
 Once a step is done, record it with
 `vpython3 tools/cr/autolift/autolift.py step <n> --done '<outcome>'`, the
-outcome in a line or two (for step 3: "`brave:all` builds; 4 fixes"), or
-`--skipped '<why>'`. It writes the `## Step <n> done: <title>` heading `status`
-reads; don't write those headings by hand.
+outcome in a line or two ("`brave:all` builds; 4 fixes"), or `--skipped '<why>'`
+for one the run doesn't take: a step it stopped in stays unrecorded, or `status`
+sends a resumed run past it. It writes the heading `status` reads; don't write
+it by hand.
 
 ### Resuming a run
 
-A run that stopped before the end (an error, an API outage, the job being
-stopped) can be resumed: the CI job then keeps the checkout, the out dir and
-`.autolift/cr<N>/` as the run left them, and asks you to resume instead of
-starting over.
+A run that stopped before the end (an error, an outage, the job being stopped)
+can be resumed: the CI job then keeps the checkout, the out dir and
+`.autolift/cr<N>/` as the run left them, and asks you to resume.
 
 - Don't run `autolift.py prepare` again: it resets `cr<N>` to `origin/cr<N>`,
   which drops the stopped run's commits.
@@ -516,9 +502,8 @@ starting over.
 - Check what the interrupted step left first: `status` lists a rebase or
   `brockit lift` that stopped midway and uncommitted changes, but not conflict
   markers or a build or test log that ends abruptly. Finish that step, or redo
-  it, before going on. Read the report in full, but the logs as anywhere else
-  (see [Long commands](#long-commands)): `autolift.py build-summary`, `grep` or
-  `tail -n`, never `cat`.
+  it, before going on. Read the report in full, but the logs as
+  [Long commands](#long-commands) says, never with `cat`.
 - Compare `git reflog` with the report's commit lists: the branch can be
   rewritten outside the run between sessions (teammates' fixes cherry-picked on
   top, the run's fixups dropped). Don't undo it; list it in the report, and say
@@ -542,10 +527,10 @@ target: use that base wherever this document says `<base>`. If it refuses to run
 (a rebase in progress, changes to tracked files, local commits `origin/cr<N>`
 lacks), stop and report it rather than passing `--force`.
 
-Brockit only regenerates a conflicted patch from its plaster when the Chromium
-checkout is on the version rebased so far. Before a `brockit rebase` you start
-by hand, check the committed version, `git -C .. show HEAD:chrome/VERSION`, not
-the working copy, which Brave's patches rewrite with Brave's own version.
+Brockit only regenerates a conflicted patch from its plaster with the Chromium
+checkout on the version rebased so far. Before a `brockit rebase` you start by
+hand, check it with `git -C .. show HEAD:chrome/VERSION` (patches rewrite the
+working copy).
 
 For a new milestone, with no `origin/cr<N>` yet, it creates `cr<N>` from the
 base (for 159: from `origin/cr158`), sets the same upstream, and skips the
@@ -555,8 +540,8 @@ name. The new branch stays local until [step 12](#12-publish).
 
 The base is `origin/master` once master's Chromium version is on milestone
 `N-1`, which is when the previous milestone has landed, and `origin/cr<N-1>`
-before that. Brockit takes the branch's upstream as the base for both
-`brockit rebase` and `brockit lift` (`--from-ref` defaults to `@upstream`).
+before that. Brockit takes the branch's upstream as the base of `brockit rebase`
+and `brockit lift`.
 
 #### Lift target
 
@@ -580,10 +565,9 @@ and exits 3 without rebasing, and the run carries on as an autofix run: read
 [autofix.md](autofix.md) in full, then follow it from its step 1. The branch's
 CI is still worth checking and acting on.
 
-When `prepare` says "the base moved from … to …", the base had a bump of its
-own, so the rebase dropped the regen commits ("Update patches", "Updated
-strings", the `gnrt` run); without a lift, remake them with `brockit regen` once
-the rebase is done.
+When `prepare` says "the base moved from … to …", the rebase dropped the regen
+commits ("Update patches", "Updated strings", the `gnrt` run); without a lift,
+remake them with `brockit regen` after it.
 
 **When the previous milestone lands.** The first run after `cr<N-1>` merges into
 master moves `cr<N>` onto master. `prepare` picks `origin/master` by itself, and
@@ -605,14 +589,21 @@ rebase:
 The rebase also autosquashes `fixup!` and `amend!` commits. Brockit resolves the
 conflicts that have a fixed answer as it goes:
 
-- a patch with a yaml is regenerated from its plaster;
+- a patch with a yaml is regenerated from its plaster, or takes the commit's
+  version when the unchanged yaml fails;
 - a `tools/cr/codehealth/M<N>.md` the base doesn't have takes the branch's last
   version;
 - the "Update from Chromium" commit takes its own `projects.chrome.tag` and the
   newer `PinsListTimestamp`, when that is the file's single conflicting hunk;
 - a raw patch the base changed only in its context takes the commit's version;
+- a patch the base deleted (yaml and all) that the commit only re-anchored goes;
 - a commit the base picked with its `squash`/`fixup` lines (every file they
-  touch is the same on the base as at the branch's tip) is skipped with them.
+  touch is the same on the base as at the branch's tip) is skipped with them, as
+  is a `Version lift updates` group the base picked and then changed again.
+
+Then it reapplies the base's new or changed yamls: fix one that fails as
+"Plaster failed to fix patches"; commit a changed patch as [Commits](#commits)
+says.
 
 It stops on any other conflict, listing the commit and the files left. Resolve
 them with the recipes below, `git add` them, and carry on with:
@@ -643,25 +634,23 @@ rule. Recipes for what it leaves:
   may conflict again in a later "Update patches" commit; regenerate it again. A
   substitution that no longer matches because the source already has its change
   is usually a backport that has landed upstream: see
-  [Backports that landed upstream](#backports-that-landed-upstream). A yaml that
-  only a later branch commit fixes can't apply yet: take the commit's side. That
-  side drops the base's changes to the patch's other substitutions (cr160: a
-  class rename), so once the rebase ends, `plaster apply` each yaml that differs
-  from `origin/cr<N>`, and commit what it changes as [Commits](#commits) says.
+  [Backports that landed upstream](#backports-that-landed-upstream). A yaml the
+  base changed that only a later commit fixes can't apply yet: take the commit's
+  side, which drops the base's other substitutions (cr160: a class rename), and
+  once the rebase ends `plaster apply` each yaml differing from `origin/cr<N>`,
+  committing as [Commits](#commits) says.
 - **`tools/cr/codehealth/M<N>.md`**, when the base has a copy too: take
   `origin/cr<N>`'s version.
-- **A `chromium_src` shadow the base changed, in a commit that moves it to
-  plaster:** take the commit's side, carry the base's change into the yaml, and
-  regenerate the patches with `plaster apply`.
-- **A cr<N> fix that the base fixed itself**, or tooling the base picked from
-  cr<N> and then extended (check with `git diff origin/<base> -- <paths>`): take
-  the base's version. A commit left empty is dropped with
-  `brockit rebase --skip`; one left partly applied gets an `amend!` that rewords
-  it to what remains. Before a `--skip`, check the todo
-  (`$(git rev-parse --git-path rebase-merge)/git-rebase-todo`) for the skipped
-  commit's `fixup` lines, and a pinned group's `squash` lines, next: they would
-  fold into the commit before it. Delete those whose change the base has too.
-  Brockit does all of this itself for a group the base picked whole.
+- **A `chromium_src` shadow one side moved to plaster and the other changed:**
+  keep it deleted, carry the change into the yaml, and regenerate the patches
+  with `plaster apply`.
+- **A cr<N> fix that the base fixed itself**, or tooling the base picked and
+  then extended (`git diff origin/<base> -- <paths>`): take the base's version.
+  Drop a commit left empty with `brockit rebase --skip`, first deleting the
+  `fixup`/`squash` lines after it in the todo
+  (`$(git rev-parse --git-path rebase-merge)/git-rebase-todo`) whose change the
+  base has too, or they fold into the commit before. One left partly applied
+  gets an `amend!` rewording it to what remains.
 - **The "Update from Chromium" commit**, when Brockit leaves it because more
   than the version bump conflicts: in `package.json`, keep the commit's
   `projects.chrome.tag`. In
@@ -677,23 +666,27 @@ rule. Recipes for what it leaves:
 - **A `fixup!` of a pinned group that conflicts with the group's own later
   commits** (modify/delete on a file the group moves later, or content a later
   `squash` of the group writes; cr159: `Version lift updates`): Brockit places
-  such fixups right after the group's first commit. Keep HEAD's state for that
-  step (and undo anything git's rename detection applied to the old path), then
-  requeue the same `fixup <sha>` line after the group's last `squash` line in
-  `$(git rev-parse --git-path rebase-merge)/git-rebase-todo`, before running
-  `--continue`. Check afterwards that the squashed commit has the fixup's
-  change. A plain `fixup!` written on top of a later branch commit touching the
-  same files (cr159: the Gerrit upload recipe's) is requeued after that commit
-  the same way, then dropped from its first place with `brockit rebase --skip`;
-  check that the tip's files match the pre-rebase tip's.
+  such fixups right after the group's first commit, unless a later one adds the
+  file. Keep HEAD's state for that step (and undo anything git's rename
+  detection applied to the old path), then requeue the same `fixup <sha>` line
+  after the group's last `squash` line in the todo, before running `--continue`.
+  Check afterwards that the squashed commit has the fixup's change. A plain
+  `fixup!` written on top of a later branch commit touching the same files
+  (cr159: the Gerrit upload recipe's) is requeued after that commit the same
+  way, then dropped from its first place with `brockit rebase --skip`; check
+  that the tip's files match the pre-rebase tip's. Don't requeue an `amend!`: it
+  would reword the later commit. Resolve its step to the hunks it adds itself
+  (cr160: a `site-list` test suite beside one a later commit adds), and the
+  later commit's conflict to `origin/cr<N>`'s version.
 - **A `fixup!` or later commit of a pinned group that conflicts in a file a
   later branch commit outside the group also changes** (cr159:
   `Disable failing upstream tests.` ahead of
   `Remove dead upstream tests from filters.`): the squash moves it ahead of the
   commit it was written on top of, so neither side is the intended result.
-  Resolve to the fixup's intent on `origin/cr<N>`'s version
-  (`git show origin/cr<N>:<path>`), not the base's, then check with
-  `git diff origin/cr<N> -- <path>` once that later commit has replayed.
+  Resolve to the fixup's intent on `origin/cr<N>`'s version, not the base's,
+  then check with `git diff origin/cr<N> -- <path>` once that later commit has
+  replayed. A hunk on lines that commit adds keeps HEAD's side; commit that diff
+  after the rebase as a `--fixup` of it.
 - **Lit mangler snapshot** (`tools/chromium_src/lit_mangler/__snapshots__/`):
   resolve and add. It is regenerated at the end.
 - **Tooling under `tools/cr/` or `tools/recipes/`:** keep both sides, then run
@@ -767,6 +760,8 @@ Then fix:
   subclass now matches nothing, and the build gives no error. Replace it with a
   plaster on the factory (`std::make_unique<TabContainer>(` →
   `std::make_unique<BraveTabContainer>(`). Delete the old patches and yamls.
+- **Overrides of renamed or deleted files** (shadows with no patch): as the two
+  items above, from the printed `git cr follow-renames`.
 - **Plaster failed to fix patches.** Read what the substitution targets and what
   the culprit did to it. In order of likelihood:
   - the target moved: move the yaml. A feature gone from its file may only have
@@ -803,6 +798,9 @@ After `--continue` (or the first `lift`, when nothing needed action):
   changed a raw patch beyond its context. Commit each listed patch on its own
   with its culprit (`git cr commit --culprit`), leaving the other refreshed
   patches unstaged, and run `lift --continue` again.
+- "🔥 Deleted patches detected": commit a generated `app/*.grdp` whose upstream
+  file is gone (cr160) as deleted, with its culprit. A patch whose upstream file
+  is unchanged was left unapplied: restore it and run `pnpm run apply_patches`.
 - "❌ GitHub issue update." The lift is done; run
   `brockit update-version-issue --infra-mode` into a log once `gh` works again.
 - "❌ Plaster check. Please investigate it." Run `plaster apply --all` (the one
@@ -815,7 +813,8 @@ After `--continue` (or the first `lift`, when nothing needed action):
   old patch still applied with fuzz.
 - "❌ GNRT rerun. Please investigate it." Brockit prints no error: rerun
   `vpython3 ./tools/crates/run_gnrt.py vendor` (then `gen`) from `src/` into a
-  log in `.autolift/cr<N>/`. A `[patch.crates-io]` entry in
+  log in `.autolift/cr<N>/`. On a minor bump, try
+  `next-fixes <bump range> --text <crate>` first. A `[patch.crates-io]` entry in
   `brave/third_party/rust/chromium_crates_io/Cargo.toml` whose upstream
   `vendor/` copy is gone ("does not contain packages matching") means upstream
   rolled a crate Brave's crates still need at the old version: drop the patch
@@ -837,20 +836,18 @@ often been fixed on `origin/cr<N+1>` (or a higher branch). Look there before
 fixing anything, in the lift and in every build and test step after it:
 
 ```sh
-vpython3 tools/cr/autolift/autolift.py next-fixes <bump range> [<path> ...]
+vpython3 tools/cr/autolift/autolift.py next-fixes <bump range> [<path> ...] \
+    [--text <name>]
 ```
 
-It fetches the newer `cr` branches and lists each cherry-pick in the bump range
-(touching `<path>`, when given) whose main commit a newer branch's commit cites
-as its culprit. A fix cites the main commit, or its own branch's cherry-pick, so
-the hashes differ from the ones in this branch's range; `next-fixes` matches
-them through the cherry-pick trailers, and through the `Change-Id` every
-cherry-pick of a change keeps, which a fix's "Chromium changes:" block quotes.
-`lift` prints the whole list for a minor bump, with the files each fix touches:
-match each action item and ❌ check against it first, and pick a fix that
-touches its file rather than working one out. Run `next-fixes` again with the
-paths of each build or test failure. A fix already on `cr<N>` (picked by an
-earlier run) is marked as such.
+It fetches the newer `cr` branches (and master, for those merged into it) and
+lists each cherry-pick in the bump range (touching `<path>`, when given) whose
+main commit a newer branch's commit cites as its culprit, matched through
+cherry-pick trailers and `Change-Id`s, as the hashes differ. `lift` prints the
+whole list for a minor bump, with the files each fix touches: match each action
+item and ❌ check against it first, and pick a fix that touches its file rather
+than working one out. Run `next-fixes` again with the paths of each build or
+test failure.
 
 Bring a fix over with:
 
@@ -859,20 +856,20 @@ vpython3 tools/cr/autolift/autolift.py pick-fix <fix commit> <cherry-pick hash>
 ```
 
 It checks that the fix cites the cherry-pick's main commit, and runs a plain
-`git cherry-pick` of it (an exception to committing with `git cr commit`). The
-message stays as it is: its `[cr<N+1>]` prefix and its culprit, the main commit,
-are fine on `cr<N>`, so don't reword them. On a conflict, it stops: resolve it,
-`git add` the files, and run `git cherry-pick --continue`. The newer branch's
-fix may rely on code `cr<N>` doesn't have (other upstream changes, or other
-Brave commits): keep only what this bump needs while resolving, and say in the
-report what was left out. A fix spread over several commits is picked one commit
-at a time, in order.
+`git cherry-pick` of it: don't reword its `[cr<N+1>]` prefix or its culprit, the
+main commit. On a conflict, it stops: resolve it, `git add` the files, and run
+`git cherry-pick --continue`. The newer branch's fix may rely on code `cr<N>`
+doesn't have (other upstream changes, or other Brave commits): keep only what
+this bump needs while resolving, and say in the report what was left out. A fix
+spread over several commits is picked one commit at a time, in order.
 
-Not every fix cites a culprit. Patch refreshes land in the newer branch's
-"Update patches" commits, so for a patch conflict, compare with
-`git show origin/cr<N+1>:<patch path>` before resolving it by hand. When no
-newer branch has a fix, fix it as usual, with the cherry-pick's hash as the
-culprit.
+Not every fix cites a culprit. With paths or `--text <name>`, `next-fixes` also
+lists `[cr<M>]` fixes citing none that touch the paths or name the text
+(cr158.x: a crate `gnrt` can't vendor); pick one with `pick-fix <fix commit>`
+alone. Patch refreshes land in the newer branch's "Update patches" commits, so
+for a patch conflict, compare with `git show origin/cr<N+1>:<patch path>` before
+resolving it by hand. When no newer branch has a fix, fix it as usual, with the
+cherry-pick's hash as the culprit.
 
 ### 3. Linux build
 
@@ -915,9 +912,10 @@ A green build doesn't show a `chromium_src` `#define` whose target upstream
 removed: it just matches nothing. Once the build is green, run
 `vpython3 tools/cr/codehealth/scripts/define_reach.py <bump range>` (the branch
 range, in a run without a lift) and treat a token whose reach fell to 0 as a
-failure. When it says a tag isn't in the checkout (the git cache can lack a
-base's newest tag), start from the newest older tag it has, and say so in the
-report.
+failure. Check a token whose reach rose: its new matches are rewritten too
+(cr160: `Verify`). When it says a tag isn't in the checkout (the git cache can
+lack a base's newest tag), start from the newest older tag it has, and say so in
+the report.
 
 ### 4. Linux tests
 
@@ -937,11 +935,10 @@ upstream's for the suite: a filtered test doesn't run. Pass `--no-test-filters`
 before the binary to run it anyway (after it, the flag goes to the binary).
 
 The binary is a name relative to `--build-dir` (`brave_unit_tests`,
-`brave_browser_tests`, `brave_cert_pinning_tests`, upstream `unit_tests`; tests
-of `brave/components/` are in `brave_components_unittests`). Check that the
-filter matched something: "Tests took 0 seconds" or `[0/0]` means it didn't
-(fixture names are case-sensitive: `SpeedReaderBrowserTest`, not
-`SpeedreaderBrowserTest`).
+`brave_browser_tests`, upstream `unit_tests`; tests of `brave/components/` are
+in `brave_components_unittests`). Check that the filter matched something
+(fixture names are case-sensitive): "Tests took 0 seconds" or `[0/0]` means it
+didn't.
 
 Finding coverage:
 
@@ -976,8 +973,11 @@ Known environment-only failures, not lift regressions:
 - `BraveFontWhitelistTest.*` fails on Linux distros that `GetLinuxDistro()`
   doesn't recognise (e.g. Ubuntu 26.04).
 - Tests that pass on retry are flaky; report them, don't fix.
-- An upstream test that checks behaviour Brave disables may already be in
-  `test/filters/*.filter`. Check before investigating.
+- `testing/xvfb.py` starts no window manager: tests needing one (cr161:
+  fullscreen bounds) time out. Confirm with `--no-xvfb` on an `Xvfb` running
+  `openbox`; filter under `#xvfb-no-window-manager`.
+- An upstream test that checks behaviour Brave disables may already be filtered:
+  check with `test_filters.py find <Suite.Test>` first.
 
 ### 5. Lit mangler snapshot
 
@@ -1001,12 +1001,10 @@ entry, a `--fixup` of the mangler's commit.
 
 ### 6. Android
 
-Only for a run that lifted. A run that only rebased builds Linux alone (see
-[Maintenance run without a lift](#maintenance-run-without-a-lift)), and an
-autofix run builds Android only for a failure in an Android check.
+Only for a run that lifted.
 
-The checkout has Android's deps already: the recipe's `.env` lists `android` in
-gclient's `target_os` for every sync, so build it without syncing again.
+The recipe's `.env` puts `android` in gclient's `target_os`, so build without
+syncing again.
 
 ```sh
 pnpm run build Static --target_os=android --target_arch=x64 \
@@ -1014,17 +1012,17 @@ pnpm run build Static --target_os=android --target_arch=x64 \
     > .autolift/cr<N>/build-android.log 2>&1
 ```
 
-Use `x64`, so that tests can run on an emulator (see below for what it needs).
-`android_static_analysis=on` runs Android lint, error-prone and the bytecode
-checks as blocking build steps, so their findings fail this build; by default
-(`build_server`) they run in a daemon and don't block. The out dir is
-`../out/android_Static`. The build starts with `gn gen --check`, which catches
-deps that a Linux-only `gn check` missed; when a lift changes GN deps, expect
-Android to need its own. A "GN build args with no effect" line in
-`build-summary` names an arg Brave sets that upstream removed; the build stays
-green without it, so treat it as a failure. Like the Linux build, it stops at
-the first failure. After changing `brave/DEPS`, run `pnpm run sync`, which also
-checks that the new deps sync. All Android fixes get `--tagged=Android`.
+Use `x64`, so that tests can run on an emulator. `android_static_analysis=on`
+runs Android lint, error-prone and the bytecode checks as blocking build steps,
+so their findings fail this build; by default (`build_server`) they run in a
+daemon and don't block. The out dir is `../out/android_Static`. The build starts
+with `gn gen --check`, which catches deps that a Linux-only `gn check` missed;
+when a lift changes GN deps, expect Android to need its own. A "GN build args
+with no effect" line in `build-summary` names an arg Brave sets that upstream
+removed; the build stays green without it, so treat it as a failure. Like the
+Linux build, it stops at the first failure. After changing `brave/DEPS`, run
+`pnpm run sync`, which also checks that the new deps sync. All Android fixes get
+`--tagged=Android`.
 
 For tests, run only the Android tests for code touched by Android fixes, with
 the harness, as upstream's emulator bots run them:
@@ -1045,8 +1043,17 @@ in the report and list the tests as unverified.
 
 ### 7. Presubmit
 
-Once the Linux and Android builds pass, run the presubmit against the branch's
-upstream (the base):
+Once the Linux and Android builds pass and the last fix is committed, check the
+commits the run wrote against the knowledge bases' review rules:
+
+```sh
+vpython3 tools/cr/autolift/autolift.py rules > .autolift/cr<N>/rules.log 2>&1
+```
+
+It lists the rules each commit the run made or changed needs, with the lines
+concerned. Read each, and fix what a commit breaks as a fixup of it, or say in
+the report why the rule doesn't apply. Then run the presubmit against the
+branch's upstream (the base):
 
 ```sh
 pnpm run presubmit --base "$(git rev-parse --abbrev-ref '@{upstream}')" \
@@ -1059,9 +1066,7 @@ didn't write count too: the tooling `sync_tooling.py` picked, teammates' picks
 and the rebase. `publish` runs it again before any push, and pushes nothing
 while it has errors.
 
-Lint Python only through the presubmit: never run `pylint` yourself. Run
-directly, it doesn't take the presubmit's configuration and file list, so it
-reports findings the presubmit doesn't, and misses some it does.
+Lint Python only through the presubmit, never with `pylint` itself.
 
 Address what it reports, errors above all, rebuild the targets a fix touches,
 and run the presubmit again until no errors are left. Address warnings too when
@@ -1077,6 +1082,10 @@ upstream include. For a `chromium_src` override of a generated file, it asks for
 `PYTHONPATH=$PWD/script vpython3 tools/chromium_src/check_chromium_src.py Component`
 (without the path it fails on `brave_chromium_utils`), into a log. List each
 warning left alone, and why, in the report.
+
+A format error over whole touched files, base lines included, is a new
+depot_tools default (cr160: Lit templates): restore the old one with its config
+(`DisableFormat: true`), tagged WIP.
 
 Then run the build scripts' checks (`tsc`, `eslint` and `jest` over `build/`),
 with the JUnit report in the run directory rather than an untracked `junit.xml`:
@@ -1106,8 +1115,8 @@ that culprit.
 ### 8. Pull request CI
 
 Only for a run that lifted, before the review: what fails in the CI of the
-branch's pull request is fixed now, rather than waiting for an autofix run,
-which only comes once there is nothing to lift.
+branch's pull request is fixed now, not left to an autofix run, which only comes
+once there is nothing to lift.
 
 ```sh
 vpython3 tools/cr/autolift/autolift.py ci-failures <N>
@@ -1120,13 +1129,13 @@ vpython3 tools/cr/autolift/autolift.py ci-failures <N>
   run. The step is done.
 - **Exit 2:** some failed. Triage and fix them as [autofix.md](autofix.md)'s
   steps 3 to 5 say, with these differences:
-  - The checks ran on the branch as GitHub has it, before this run's rebase and
-    lift (the summary names the commit). Check that each failure still happens
-    on this run's branch first: the rebase or the lift may have fixed it, or
-    changed the code it names.
+  - The checks ran on GitHub's branch, before this run's rebase and lift. Check
+    each failure still happens here (rebase or lift may fix it). A commit
+    `origin/cr<N>` lacks has teammates' pushes: fetch `refs/pull/<PR>/head` and
+    pick them. `publish` picks them again: drop a re-pick undoing your fixup.
   - Commit as in a lift (see [Commits](#commits)), not only as fixups.
-  - Rerun no check: step 12's push starts CI again for the whole branch. Report
-    an infra failure or a flake rather than rerunning it.
+  - Rerun no check: step 12's push restarts CI. Report infra failures and
+    flakes.
   - Once the fixes are committed, run the presubmit again as in
     [step 7](#7-presubmit).
 
@@ -1339,7 +1348,8 @@ patch whose hunks upstream already has.
   `git show <backport>` adds to patches, yamls, `chromium_src` and anything else
   it touched, not only the file that conflicted, and nothing else in those
   files. Regenerate each affected patch with `plaster apply <yaml>`. If upstream
-  landed only part of the CL, revert only that part.
+  landed only part of the CL, revert only that part. Keep the Brave tests it
+  added.
 - Commit it with the landing commit as culprit:
   `git cr commit --culprit=<landing commit> -m 'Revert the <feature> backport'`,
   naming the backport's hash and PR in the body.
@@ -1396,6 +1406,8 @@ patch whose hunks upstream already has.
   return types in headers the upstream file includes, and only MSVC mangling
   includes them, so Linux links. Replace the `#define` with a plaster on the one
   site that needs the Brave type.
+- **A new constructor argument where a patch swaps in a Brave subclass** (cr161:
+  `BraveMainDelegate`, Windows only): add it to the subclass.
 - **Brave appends to an upstream enum after `kMaxValue`** (`DownloadCommands`):
   when upstream adds a value, renumber Brave's values past it and update the
   `static_assert`. Check first that Brave's values aren't persisted or recorded
@@ -1445,9 +1457,11 @@ headers that lost the include
   `ScopedStableFarblingTokensForTesting` from `chrome_test_suite.o`): Brave's
   test deps reach binaries through `//chrome/test:test_support`
   (`chromium_src/chrome/test/sources.gni`), which the Bedrock campaign keeps
-  removing. Make the target that compiles the Brave code (here
-  `//chrome/test/base:chrome_test_suite`) depend on it with
-  `add_literal_to_list`.
+  removing. Don't make the upstream target depend on Brave's: find the shadow
+  that puts Brave code in an upstream test class (here a member of
+  `ChromeTestSuite`) and move it to the Brave tests that need it. Only when the
+  upstream binary itself needs it, make the target that compiles the Brave code
+  depend on it with `add_literal_to_list`.
 - **Target turned into a `group`** ("Assignment had no effect" on `sources` at
   `gn gen`; cr159: `//chrome/test:test_support`): move the injected sources to a
   Brave target, or reuse one that already builds them, and add it to the group's
@@ -1460,6 +1474,9 @@ headers that lost the include
   last user add the path itself.
 - **"Dependency not allowed" from new `base_module_java__*` subtargets**
   (cr160): add them to `brave_third_party_android_deps_visibility`.
+- **A Brave resource ID undeclared after the lift** (cr160:
+  `IDR_WEBSTORE_ICON_32`): a patch is left unapplied; run
+  `pnpm run apply_patches`.
 - **"Unexpected failure during lint analysis"** (cr160): fix the finding lint
   printed before it (`AnnotateVersionCheck`: `@ChecksSdkIntAtLeast`).
 - **Upstream drops a library Brave uses** (Android-tools jars in the
@@ -1491,23 +1508,28 @@ headers that lost the include
   checks. The generated handler includes Brave's mojom additions, so a Brave
   proxy override that only forwarded them can go; upstream's test proxies then
   need stubs for those methods.
-- **Elements migrated from Polymer to Lit**: a
-  `RegisterPolymerTemplateModifications` override no longer applies; port it to
-  a `.html.lit_mangler.ts`. A raw `.html` mangler can't add imports to the
-  generated `.html.ts`; once upstream checks in the `.html.ts`, add them with
-  plaster. A `chromium_src` override of the element's `.ts` that still imports
-  Polymer makes `html_to_wrapper` (which detects the template type from that
-  file) emit a Polymer `getTemplate()` wrapper, and `build_ts` fails on
-  `getHtml`; with neither a Polymer nor a `lit_overriding.js` import, it emits a
-  native one, so delete an override left only re-exporting upstream (cr159:
+- **Elements migrated from Polymer to Lit**: port a
+  `RegisterPolymerTemplateModifications` override to a `.html.lit_mangler.ts`. A
+  raw `.html` mangler can't add imports to the generated `.html.ts`; once
+  upstream checks it in, add them with plaster. A `chromium_src` override of the
+  element's `.ts` that still imports Polymer makes `html_to_wrapper` emit a
+  Polymer `getTemplate()` wrapper, and `build_ts` fails on `getHtml`; with
+  neither a Polymer nor a `lit_overriding.js` import, it emits a native one, so
+  delete an override left only re-exporting upstream (cr159:
   `settings_section.ts`). Port its styles to `injectStyle` from
   `//resources/brave/lit_overriding.js`, and keep importing the elements the
-  template uses, or `lint_ts` reports `web-component-missing-deps`. A
-  `RegisterPolymerComponentReplacement` subclass no longer applies either: add
-  the methods the mangled template binds to the upstream class's prototype from
-  the `br/` module, declared on its type with `declare module '<upstream>.js'`
-  so `getHtml` type-checks, and drop the element's
-  `RegisterPolymerComponentToIgnore`, a no-op for Lit.
+  template uses, or `lint_ts` reports `web-component-missing-deps`. Replace a
+  `RegisterPolymerComponentReplacement` subclass with methods on the upstream
+  prototype, from the `br/` module, declared with
+  `declare module '<upstream>.js'` so `getHtml` type-checks, and drop the
+  element's `RegisterPolymerComponentToIgnore`. Hook pre-render setup on
+  `willUpdate()`: custom elements take `connectedCallback()` from the prototype
+  at `define()`, so patching it is a no-op (cr161).
+- **Origin builds** (no Leo, Wallet, Tor) build the settings tests: guard
+  shadows with `<if expr>`, runners with buildflags; check in
+  `-C OriginCheck --gn=is_brave_origin_branded:true`. A Lit member used only
+  under `<if expr>` fails `lint_ts` where it's off (cr161): wrap it in the same
+  `// <if expr>`.
 - **Templates restructured into nested `${...}` templates**: a mangler can't
   move elements between templates. Remove upstream's element where it is
   (`mangleAll` with a predicate on the nested template) and insert Brave's own
@@ -1523,6 +1545,9 @@ headers that lost the include
   `@webui-eslint/no-re-exports` (cr159) rejects named re-exports outside barrel
   files: an override re-exports upstream with `export *` (its own exports still
   win), and Brave code imports from the original module.
+- **DevTools `(X as any) = PatchX(X)` subclasses**: the cast hides API changes,
+  so check the `chromium_src` subclass whenever that patch conflicts (cr160:
+  `NetworkItemView` lost `appendTab()`).
 
 ### Android bytecode redirects
 
@@ -1547,21 +1572,13 @@ say how far a run that stopped got. `autolift.py prepare`, `lift` and `publish`
 append their own sections to it; append yours as you go (decisions, fixes, what
 you couldn't verify), and print it at the end. Include:
 
-- A `## Step <n> done: <title>` heading as each step finishes, written by
-  `autolift.py step` (see [Procedure](#procedure)).
 - The bump range, and the branch range.
 - Each commit made, as `<sha> <subject> (culprit <short hash> | no culprit)`,
   with fixups listed under their target. For a fix picked from a newer branch,
-  add `(picked from origin/cr<M> <sha>)`. `publish` adds the links to review
-  once pushed (see [step 12](#12-publish)).
-- For a channel bump, the commits under each branch, the uplifts picked from
-  master, and what step 9 would have added to a tracker.
-- Each `--tagged=WIP` commit: the concern and the alternatives.
+  add `(picked from origin/cr<M> <sha>)`.
 - Tracker items fixed because they failed a build or CI, and any test failures
   attributed to the environment or to flakiness.
-- Presubmit warnings left alone, and why.
 - Tooling TODOs filed or extended in `tools/cr/codehealth/M<N>.md`.
-- Tool bugs fixed during the run, with their commits.
 - What wasn't verified: platforms not built (iOS, Windows, macOS), tests that
   couldn't run (official-build-only code, Android without an emulator), and
   fixes verified only statically.
@@ -1625,7 +1642,7 @@ or it is lost to the next run.
 - When a check is mechanical and has been done by hand in two runs, add it to
   `autolift.py`, with tests in `autolift_test.py`, and shorten the bullet to
   point at it.
-- Prefer replacing text to appending it, so the file stays readable in one pass.
+- Prefer replacing text to appending it.
 
 ### Committing it
 

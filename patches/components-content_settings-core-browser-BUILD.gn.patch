@@ -1,5 +1,5 @@
 diff --git a/components/content_settings/core/browser/BUILD.gn b/components/content_settings/core/browser/BUILD.gn
-index a04bf7fe605b5332940e87e16283de80d4514b41..3ce48da498e033de42fee5657230117c43104891 100644
+index cda811460dcc5647bb8c2506633b3a07450d9f63..f81e4cdfd8399e0cf042b97aa654488691a2e49d 100644
 --- a/components/content_settings/core/browser/BUILD.gn
 +++ b/components/content_settings/core/browser/BUILD.gn
 @@ -52,6 +52,7 @@ static_library("browser") {

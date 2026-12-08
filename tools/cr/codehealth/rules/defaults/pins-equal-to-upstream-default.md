@@ -16,4 +16,7 @@ Brave's value, read the commit that added the override
 
 ## Examples
 
-- Brave reverted `kSearchNavigationPrefetch` in M156 once upstream disabled it.
+- Brave reverted its desktop `kSearchNavigationPrefetch` pin in M156 once
+  upstream disabled it; M161, 8196.1: upstream re-enabled it everywhere
+  (17232e291b92), leaving Brave unpinned. A pin against a feature Brave called
+  problematic isn't temporary: keep it.

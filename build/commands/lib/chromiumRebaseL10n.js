@@ -143,6 +143,9 @@ const chromiumRebaseL10n = async () => {
   l10nUtil.logRemovedGRDParts(removed)
   copyBraveStringsToOrigin()
   checkCoverage()
+  // The reset undid the patches on grd(p) files too, and nothing else reapplies
+  // them before a build.
+  await util.applyPatches()
 }
 
 export default chromiumRebaseL10n

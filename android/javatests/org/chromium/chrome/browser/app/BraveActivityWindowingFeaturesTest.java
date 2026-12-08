@@ -12,6 +12,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import androidx.test.filters.MediumTest;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -40,6 +41,7 @@ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskTrackerFac
 import org.chromium.chrome.browser.ui.extensions.windowing.ExtensionWindowControllerBridge;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.ChromeTabbedActivityTestRule;
+import org.chromium.chrome.test.util.ChromeTabUtils;
 
 /** Tests the extension window bridge registration in {@link BraveActivity}. */
 @RunWith(ChromeJUnit4ClassRunner.class)
@@ -52,6 +54,14 @@ public class BraveActivityWindowingFeaturesTest {
     public final ChromeTabbedActivityTestRule mActivityTestRule =
             new ChromeTabbedActivityTestRule();
 
+    private Tab newIncognitoTabFromMenu() {
+        return ChromeTabUtils.newTabFromMenu(
+                InstrumentationRegistry.getInstrumentation(),
+                mActivityTestRule.getActivity(),
+                /* incognito= */ true,
+                /* waitForNtpLoad= */ true);
+    }
+
     @Before
     public void setUp() {
         mActivityTestRule.startMainActivityOnBlankPage();
@@ -60,7 +70,7 @@ public class BraveActivityWindowingFeaturesTest {
     @Test
     @MediumTest
     public void testBridgeUsesRegularProfile() {
-        Tab incognitoTab = mActivityTestRule.newIncognitoTabFromMenu();
+        Tab incognitoTab = newIncognitoTabFromMenu();
         assertTrue(incognitoTab.isIncognito());
         Profile incognitoProfile = incognitoTab.getProfile();
 
@@ -76,7 +86,7 @@ public class BraveActivityWindowingFeaturesTest {
     @Test
     @MediumTest
     public void testBridgeSurvivesClosingIncognitoTabsAfterRecreate() {
-        assertTrue(mActivityTestRule.newIncognitoTabFromMenu().isIncognito());
+        assertTrue(newIncognitoTabFromMenu().isIncognito());
 
         ChromeTabbedActivity recreatedActivity =
                 ApplicationTestUtils.recreateActivity(mActivityTestRule.getActivity());

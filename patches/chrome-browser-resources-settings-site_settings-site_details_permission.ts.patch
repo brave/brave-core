@@ -1,0 +1,32 @@
+diff --git a/chrome/browser/resources/settings/site_settings/site_details_permission.ts b/chrome/browser/resources/settings/site_settings/site_details_permission.ts
+index 6c96b3706df35c8cb48f261d43b513ac0fcf1ffb..3176c34c358dd363474d3f8fd258cf27d1e4da32 100644
+--- a/chrome/browser/resources/settings/site_settings/site_details_permission.ts
++++ b/chrome/browser/resources/settings/site_settings/site_details_permission.ts
+@@ -519,6 +519,13 @@ export class SiteDetailsPermissionElement extends
+             case ContentSettingsTypes.WEB_PRINTING:
+             case ContentSettingsTypes.WINDOW_MANAGEMENT:
+             case ContentSettingsTypes.ZOOM_LEVELS:
++            case ContentSettingsTypes.AUTOPLAY:
++            case ContentSettingsTypes.BRAVE_OPEN_AI_CHAT:
++            case ContentSettingsTypes.BRAVE_SHIELDS:
++            case ContentSettingsTypes.CARDANO:
++            case ContentSettingsTypes.ETHEREUM:
++            case ContentSettingsTypes.GOOGLE_SIGN_IN:
++            case ContentSettingsTypes.SOLANA:
+               return null;
+             default:
+               assertNotReachedCase(category);
+@@ -615,6 +622,13 @@ export class SiteDetailsPermissionElement extends
+         case ContentSettingsTypes.WEB_PRINTING:
+         case ContentSettingsTypes.WINDOW_MANAGEMENT:
+         case ContentSettingsTypes.ZOOM_LEVELS:
++        case ContentSettingsTypes.AUTOPLAY:
++        case ContentSettingsTypes.BRAVE_OPEN_AI_CHAT:
++        case ContentSettingsTypes.BRAVE_SHIELDS:
++        case ContentSettingsTypes.CARDANO:
++        case ContentSettingsTypes.ETHEREUM:
++        case ContentSettingsTypes.GOOGLE_SIGN_IN:
++        case ContentSettingsTypes.SOLANA:
+           break;
+         default:
+           assertNotReachedCase(this.category);

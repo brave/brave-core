@@ -1,5 +1,5 @@
 diff --git a/components/skills/features.cc b/components/skills/features.cc
-index 8d73e79d2cef27d4e5b6faea12cc8527c95f415e..de1c4d33ad402815f847290f86b7de7730965f66 100644
+index e13578582f534c84d516f940fd867de9945029d0..f35454f53371d05159355cb7d2ca1f44f41ab5dd 100644
 --- a/components/skills/features.cc
 +++ b/components/skills/features.cc
 @@ -7,13 +7,8 @@

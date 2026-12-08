@@ -1,11 +1,12 @@
 diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/browser/metrics/chrome_feature_list_creator.cc
-index dbf10a26eae44aa286126ac39aff016932b44b46..81746e2a67ae898a5266de238dabcf5683744ebc 100644
+index 19001ca39dd0d3b4319e49082495ef67e0be420a..101a20f12ef6a82658e135ef1b9f4162ee0abd49 100644
 --- a/chrome/browser/metrics/chrome_feature_list_creator.cc
 +++ b/chrome/browser/metrics/chrome_feature_list_creator.cc
-@@ -316,5 +316,6 @@ void ChromeFeatureListCreator::SetupInitialPrefs() {
-     initial_seed_->date = base::Time::Now();
-     initial_seed_->is_gzip_compressed = true;
+@@ -217,6 +217,7 @@ ChromeFeatureListCreator::GetOrCreateMetricsServicesManager() {
+     if (installer_initial_prefs_) {
+       initial_seed = first_run::ExtractVariationsSeedFromInitialPrefs(
+           *installer_initial_prefs_);
++      MaybeSetVariationsCountry(initial_seed.get(), *local_state_);
+     }
    }
-+  MaybeSetVariationsCountry(compressed_variations_seed, *local_state_);
  #endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
- }

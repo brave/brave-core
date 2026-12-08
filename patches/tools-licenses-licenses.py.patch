@@ -1,8 +1,8 @@
 diff --git a/tools/licenses/licenses.py b/tools/licenses/licenses.py
-index 52c002fa7c87304c006164a1ff2ff73e0fdf82b9..7dc9eea5669d7361c0b01b70b335b19b6f2f9915 100755
+index b11fc8ef8f4d814c265159c2201fd053069bc819..3c8be6e78af0f58c2b2f036e023084a57ab8fcfe 100644
 --- a/tools/licenses/licenses.py
 +++ b/tools/licenses/licenses.py
-@@ -34,6 +34,7 @@ import find_depot_tools
+@@ -35,6 +35,7 @@ import find_depot_tools
  find_depot_tools.add_depot_tools_to_path()
  
  import metadata.fields.custom.license_allowlist as depot_tools_allowlist
@@ -10,7 +10,7 @@ index 52c002fa7c87304c006164a1ff2ff73e0fdf82b9..7dc9eea5669d7361c0b01b70b335b19b
  
  METADATA_FILE_NAMES = frozenset(
    {
-@@ -317,6 +318,7 @@ SPECIAL_CASES = {
+@@ -321,6 +322,7 @@ SPECIAL_CASES = {
      "License File": ["//third_party/sample3/the_license"],
    },
  }
@@ -18,7 +18,7 @@ index 52c002fa7c87304c006164a1ff2ff73e0fdf82b9..7dc9eea5669d7361c0b01b70b335b19b
  
  # These buildtools/third_party directories only contain
  # chromium build files. The actual third_party source files and their
-@@ -849,7 +851,8 @@ def FindThirdPartyDirs(
+@@ -853,7 +855,8 @@ def FindThirdPartyDirs(
          if skip in dirs:
            dirs.remove(skip)
  
@@ -28,7 +28,7 @@ index 52c002fa7c87304c006164a1ff2ff73e0fdf82b9..7dc9eea5669d7361c0b01b70b335b19b
        # Add all subdirectories that are not marked for skipping.
        for d in dirs:
          dirpath = os.path.join(path, d)
-@@ -1053,6 +1056,7 @@ def _DiscoverMetadatas(args):
+@@ -1188,6 +1191,7 @@ def _DiscoverMetadatas(args):
          m['dir'] = d
          metadatas.append(m)
      except LicenseError as lic_exp:

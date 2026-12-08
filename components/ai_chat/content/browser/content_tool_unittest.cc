@@ -38,8 +38,10 @@ blink::mojom::ScriptToolPtr MakeScriptTool(
     std::optional<std::string> input_schema = std::nullopt) {
   auto tool = blink::mojom::ScriptTool::New();
   tool->name = name;
-  tool->description = description;
-  tool->input_schema = std::move(input_schema);
+  tool->natural_language_properties =
+      blink::mojom::NaturalLanguageProperties::New();
+  tool->natural_language_properties->description = description;
+  tool->natural_language_properties->input_schema = std::move(input_schema);
   return tool;
 }
 
@@ -174,6 +176,18 @@ TEST_F(ContentToolTest, DisplayNameAndDescriptionAreThePageProvidedOnes) {
 TEST_F(ContentToolTest, MissingInputSchemaYieldsNoProperties) {
   auto mojo_tool = MakeScriptTool("noop", "");
   ContentTool tool(*mojo_tool, weak_document());
+  EXPECT_FALSE(tool.InputProperties().has_value());
+  EXPECT_FALSE(tool.RequiredProperties().has_value());
+}
+
+TEST_F(ContentToolTest, MissingNaturalLanguagePropertiesYieldNoDescription) {
+  auto mojo_tool = MakeScriptTool("noop", "");
+  mojo_tool->natural_language_properties = nullptr;
+  ContentTool tool(*mojo_tool, weak_document());
+  EXPECT_EQ(tool.DisplayDescription(), "");
+  EXPECT_NE(
+      std::string(tool.Description()).find("Website-provided description: ."),
+      std::string::npos);
   EXPECT_FALSE(tool.InputProperties().has_value());
   EXPECT_FALSE(tool.RequiredProperties().has_value());
 }
