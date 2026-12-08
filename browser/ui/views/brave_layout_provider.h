@@ -6,6 +6,8 @@
 #ifndef BRAVE_BROWSER_UI_VIEWS_BRAVE_LAYOUT_PROVIDER_H_
 #define BRAVE_BROWSER_UI_VIEWS_BRAVE_LAYOUT_PROVIDER_H_
 
+#include <memory>
+
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 
 namespace brave {
