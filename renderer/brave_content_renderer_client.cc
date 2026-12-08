@@ -194,9 +194,9 @@ void BraveContentRendererClient::RenderFrameCreated(
         render_frame, ISOLATED_WORLD_ID_BRAVE_INTERNAL, dynamic_params_closure);
   }
 
-  new misc_metrics::Web3MetricsRenderFrameObserver(
-      render_frame, std::make_unique<Web3MetricsDelegate>());
-
+  // The wallet observer must come first. It installs providers without running
+  // page script, which fails on the accessors the metrics observer defines on
+  // window.
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   if (IsBraveWalletAvailable()) {
     new brave_wallet::BraveWalletRenderFrameObserver(
@@ -204,6 +204,9 @@ void BraveContentRendererClient::RenderFrameCreated(
         base::BindRepeating(&BraveRenderThreadObserver::GetDynamicParams));
   }
 #endif
+
+  new misc_metrics::Web3MetricsRenderFrameObserver(
+      render_frame, std::make_unique<Web3MetricsDelegate>());
 
   new script_injector::ScriptInjectorRenderFrameObserver(render_frame);
 

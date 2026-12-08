@@ -221,7 +221,7 @@ void JSCardanoProvider::Install(
   // TODO(https://github.com/brave/brave-browser/issues/46369): Add proxy object
   // handler script
 
-  // An earlier installer's page script may have removed the frame.
+  // An earlier installer may have removed the frame.
   if (!weak_render_frame) {
     return;
   }
@@ -239,17 +239,22 @@ void JSCardanoProvider::Install(
   v8::Context::Scope context_scope(context);
   v8::Local<v8::Object> global = context->Global();
 
+  // Page script mustn't run while installing: it could remove the frame. A
+  // property operation that would run it fails instead.
   v8::Local<v8::Value> cardano_root;
-  if (!global->Get(context, gin::StringToV8(isolate, kCardano))
-           .ToLocal(&cardano_root)) {
-    return;
-  }
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
+    if (!global->Get(context, gin::StringToV8(isolate, kCardano))
+             .ToLocal(&cardano_root)) {
+      return;
+    }
 
-  if (cardano_root->IsUndefined() || !cardano_root->IsObject()) {
-    cardano_root = v8::Object::New(isolate);
-    // Set window.cardano
-    SetProviderNonWritable(context, global, cardano_root,
-                           gin::StringToV8(isolate, kCardano), true);
+    if (cardano_root->IsUndefined() || !cardano_root->IsObject()) {
+      cardano_root = v8::Object::New(isolate);
+      // Set window.cardano
+      SetProviderNonWritable(context, global, cardano_root,
+                             gin::StringToV8(isolate, kCardano), true);
+    }
   }
 
   if (!weak_render_frame) {
@@ -268,10 +273,15 @@ void JSCardanoProvider::Install(
     return;
   }
 
-  // Set window.cardano.brave
-  SetProviderNonWritable(context, cardano_root_object,
-                         cardano_brave_provider_object,
-                         gin::StringToV8(isolate, kBrave), true);
+  {
+    // window.cardano can be a page's Proxy, whose trap would run script.
+    ScopedDisallowPageScript no_page_script(isolate);
+
+    // Set window.cardano.brave
+    SetProviderNonWritable(context, cardano_root_object,
+                           cardano_brave_provider_object,
+                           gin::StringToV8(isolate, kBrave), true);
+  }
 
   // Non-function properties are readonly guaranteed by gin::Wrappable
   for (const std::string& method : {"enable", "isEnabled"}) {

@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <memory>
 #include <optional>
 
 #include "base/functional/callback_helpers.h"
@@ -17,6 +18,8 @@
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/features.h"
+#include "brave/components/brave_wallet/renderer/js_cardano_provider.h"
+#include "brave/components/brave_wallet/renderer/v8_helper.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
@@ -24,14 +27,18 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/common/content_client.h"
+#include "content/public/renderer/render_frame.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/render_view_test.h"
 #include "mojo/public/cpp/bindings/binder_map.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/web/web_frame.h"
+#include "third_party/blink/public/web/web_local_frame.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 
 namespace brave_wallet {
@@ -97,32 +104,6 @@ std::string NonWriteableScriptProperty(const std::string& property) {
       R"(window.cardano.brave.%s = "brave";
          !(window.cardano.brave.%s === "brave");)",
       property, property);
-}
-
-// Defines a getter for `property` on the window of a sandboxed iframe without
-// allow-scripts. A same-origin navigation with allow-scripts then reuses that
-// window and installs the providers, which reads the property. The getter
-// removes the iframe, resolves the returned promise and returns
-// `getter_result`.
-std::string RemoveFrameFromGetterScript(std::string_view property,
-                                        std::string_view getter_result) {
-  return absl::StrFormat(
-      R"(new Promise((resolve) => {
-           const f = document.createElement('iframe');
-           f.sandbox = 'allow-same-origin';
-           f.src = location.href;
-           document.body.appendChild(f);
-           Object.defineProperty(f.contentWindow, '%s', {
-             get() {
-               f.remove();
-               resolve(true);
-               return %s;
-             }
-           });
-           f.sandbox = 'allow-same-origin allow-scripts';
-           f.src = location.href + '?2';
-         }))",
-      property, getter_result);
 }
 
 class TestCardanoProvider : public brave_wallet::mojom::CardanoProvider {
@@ -408,38 +389,6 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, AttachIfWalletCreated) {
   auto result = EvalJs(web_contents(browser()), kCheckCardanoProviderScript);
   EXPECT_EQ(base::Value(true), result);
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
-}
-
-// Installing providers reads the page's window, so page script can run and
-// remove the frame, destroying its RenderFrame. Installing must not touch it
-// afterwards.
-IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest,
-                       FrameRemovedByPageGetterDuringInstall) {
-  // The getters only run if these providers get installed.
-  ASSERT_EQ(base::Value(true),
-            EvalJs(web_contents(browser()), kCheckCardanoProviderScript));
-  ASSERT_EQ(base::Value(true),
-            EvalJs(web_contents(browser()), "!!window.braveEthereum"));
-
-  const struct {
-    const char* property;
-    const char* getter_result;
-  } cases[] = {
-      // The Cardano installer itself reads window.cardano.
-      {"cardano", "undefined"},
-      {"cardano", "{}"},
-      // An earlier installer removes the frame, so the Cardano installer is
-      // entered without one.
-      {"braveEthereum", "1"},
-  };
-  for (const auto& c : cases) {
-    SCOPED_TRACE(testing::Message() << c.property << " -> " << c.getter_result);
-    EXPECT_EQ(base::Value(true),
-              EvalJs(web_contents(browser()),
-                     RemoveFrameFromGetterScript(c.property, c.getter_result)));
-    // The renderer must have survived the install.
-    EXPECT_EQ(2, EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
-  }
 }
 
 IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, NonWritableCardanoBrave) {
@@ -1802,6 +1751,100 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, NotInstalled) {
 
   auto result = EvalJs(web_contents(browser()), kCheckCardanoProviderScript);
   EXPECT_EQ(base::Value(false), result);
+}
+
+// The installer is called directly, not from DidClearWindowObject(), so that a
+// frame removed by the test doesn't also reach Blink code that doesn't expect
+// it.
+class CardanoFrameRemovalTest : public content::RenderViewTest {
+ public:
+  void SetUp() override {
+    content::RenderViewTest::SetUp();
+    LoadHTMLWithUrlOverride(
+        R"(<html><body><iframe id="child"></iframe></body></html>)",
+        "https://example.test");
+    blink::WebFrame* child = GetMainFrame()->FirstChild();
+    ASSERT_TRUE(child);
+    lifetime_observer_ = std::make_unique<RenderFrameLifetimeObserver>(
+        content::RenderFrame::FromWebFrame(child->ToWebLocalFrame()));
+  }
+
+  void TearDown() override {
+    lifetime_observer_.reset();
+    content::RenderViewTest::TearDown();
+  }
+
+ protected:
+  std::unique_ptr<RenderFrameLifetimeObserver> lifetime_observer_;
+};
+
+// Without a removal the install goes through, so the test below doesn't pass
+// just because the installer can't run here.
+TEST_F(CardanoFrameRemovalTest, InstallsWhenFrameIsNotRemoved) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int installed = 0;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(
+      u"Number(!!document.getElementById('child').contentWindow.cardano && "
+      u"!!document.getElementById('child').contentWindow.cardano.brave)",
+      &installed));
+  EXPECT_EQ(1, installed);
+}
+
+// An installer that runs after another one that removed the frame is called
+// with a frame that is already gone.
+TEST_F(CardanoFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+  ExecuteJavaScriptForTests("document.getElementById('child').remove()");
+  ASSERT_EQ(nullptr, frame.get());
+
+  JSCardanoProvider::Install(frame);
+}
+
+// A page's accessor on window.cardano must not run: it could remove the frame.
+TEST_F(CardanoFrameRemovalTest, DoesNotRunPageScript) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.getterRuns = 0;
+    Object.defineProperty(f.contentWindow, 'cardano', {
+      get() { ++window.getterRuns; f.remove(); }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(u"window.getterRuns", &runs));
+  EXPECT_EQ(0, runs);
+}
+
+// window.cardano can be a page's Proxy. Its trap must not run when the
+// installer defines window.cardano.brave on it.
+TEST_F(CardanoFrameRemovalTest, DoesNotRunPageProxyTrap) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.trapRuns = 0;
+    f.contentWindow.cardano = new Proxy({}, {
+      defineProperty() { ++window.trapRuns; f.remove(); return true; }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(u"window.trapRuns", &runs));
+  EXPECT_EQ(0, runs);
 }
 
 }  // namespace brave_wallet

@@ -101,7 +101,7 @@ JSSolanaProvider::~JSSolanaProvider() = default;
 void JSSolanaProvider::Install(
     bool allow_overwrite_window_solana,
     base::WeakPtr<content::RenderFrame> weak_render_frame) {
-  // An earlier installer's page script may have removed the frame.
+  // An earlier installer may have removed the frame.
   if (!weak_render_frame) {
     return;
   }
@@ -117,15 +117,19 @@ void JSSolanaProvider::Install(
                                  v8::MicrotasksScope::kDoNotRunMicrotasks);
   v8::Context::Scope context_scope(context);
 
-  // check window.braveSolana existence
+  // Page script mustn't run while installing: it could remove the frame. A
+  // property operation that would run it fails instead.
   v8::Local<v8::Object> global = context->Global();
-  v8::Local<v8::Value> brave_solana_value;
-  if (!global->Get(context, gin::StringToV8(isolate, kBraveSolana))
-           .ToLocal(&brave_solana_value)) {
-    return;
-  }
-  if (!brave_solana_value->IsUndefined()) {
-    return;
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
+
+    // check window.braveSolana existence
+    v8::Local<v8::Value> brave_solana_value;
+    if (!global->Get(context, gin::StringToV8(isolate, kBraveSolana))
+             .ToLocal(&brave_solana_value) ||
+        !brave_solana_value->IsUndefined()) {
+      return;
+    }
   }
 
   if (!weak_render_frame) {
@@ -156,19 +160,25 @@ void JSSolanaProvider::Install(
     return;
   }
 
-  SetProviderNonWritable(context, global, solana_proxy,
-                         gin::StringToV8(isolate, kBraveSolana), true);
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
 
-  // window.solana will be removed in the future, we use window.braveSolana
-  // mainly from now on and keep window.solana for compatibility
-  if (!allow_overwrite_window_solana) {
     SetProviderNonWritable(context, global, solana_proxy,
-                           gin::StringToV8(isolate, kSolana), true);
-  } else if (global
-                 ->Set(context, gin::StringToSymbol(isolate, kSolana),
-                       solana_proxy)
-                 .IsNothing()) {
-    return;
+                           gin::StringToV8(isolate, kBraveSolana), true);
+
+    // window.solana will be removed in the future, we use window.braveSolana
+    // mainly from now on and keep window.solana for compatibility.
+    // CreateDataProperty() never calls a setter.
+    if (!allow_overwrite_window_solana) {
+      SetProviderNonWritable(context, global, solana_proxy,
+                             gin::StringToV8(isolate, kSolana), true);
+    } else if (global
+                   ->CreateDataProperty(context,
+                                        gin::StringToSymbol(isolate, kSolana),
+                                        solana_proxy)
+                   .IsNothing()) {
+      return;
+    }
   }
 
   // Non-function properties are readonly guaranteed by gin::Wrappable

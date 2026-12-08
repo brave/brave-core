@@ -6,6 +6,7 @@
 #include "brave/components/brave_wallet/renderer/v8_helper.h"
 
 #include <string_view>
+#include <tuple>
 #include <utility>
 
 #include "brave/components/safe_builtins/renderer/safe_builtins_helpers.h"
@@ -32,6 +33,14 @@ base::WeakPtr<content::RenderFrame> RenderFrameLifetimeObserver::GetWeakPtr() {
 void RenderFrameLifetimeObserver::OnDestruct() {
   weak_ptr_factory_.InvalidateWeakPtrs();
 }
+
+ScopedDisallowPageScript::ScopedDisallowPageScript(v8::Isolate* isolate)
+    : no_script_(
+          isolate,
+          v8::Isolate::DisallowJavascriptExecutionScope::THROW_ON_FAILURE),
+      try_catch_(isolate) {}
+
+ScopedDisallowPageScript::~ScopedDisallowPageScript() = default;
 
 v8::MaybeLocal<v8::Value> GetProperty(v8::Local<v8::Context> context,
                                       v8::Local<v8::Value> object,
@@ -122,7 +131,7 @@ void SetProviderNonWritable(v8::Local<v8::Context> context,
   v8::PropertyDescriptor desc(provider_obj, false);
   desc.set_configurable(false);
   desc.set_enumerable(is_enumerable);
-  global->DefineProperty(context, provider_name, desc).Check();
+  std::ignore = global->DefineProperty(context, provider_name, desc);
 }
 
 void SetOwnPropertyWritable(v8::Local<v8::Context> context,

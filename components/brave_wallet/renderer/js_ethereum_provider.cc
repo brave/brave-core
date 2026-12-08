@@ -173,7 +173,7 @@ void JSEthereumProvider::Install(
     bool install_ethereum_provider,
     bool allow_overwrite_window_ethereum_provider,
     base::WeakPtr<content::RenderFrame> weak_render_frame) {
-  // An earlier installer's page script may have removed the frame.
+  // An earlier installer may have removed the frame.
   if (!weak_render_frame) {
     return;
   }
@@ -190,15 +190,29 @@ void JSEthereumProvider::Install(
                                  v8::MicrotasksScope::kDoNotRunMicrotasks);
   v8::Context::Scope context_scope(context);
 
-  // Check window.braveEthereum existence.
+  // Page script mustn't run while installing: it could remove the frame. A
+  // property operation that would run it fails instead.
   v8::Local<v8::Object> global = context->Global();
-  v8::Local<v8::Value> brave_ethereum_value;
-  if (!global->Get(context, gin::StringToV8(isolate, kBraveEthereum))
-           .ToLocal(&brave_ethereum_value)) {
-    return;
-  }
-  if (!brave_ethereum_value->IsUndefined()) {
-    return;
+  bool define_ethereum = false;
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
+
+    // Check window.braveEthereum existence.
+    v8::Local<v8::Value> brave_ethereum_value;
+    if (!global->Get(context, gin::StringToV8(isolate, kBraveEthereum))
+             .ToLocal(&brave_ethereum_value) ||
+        !brave_ethereum_value->IsUndefined()) {
+      return;
+    }
+
+    if (install_ethereum_provider) {
+      v8::Local<v8::Value> ethereum_value;
+      if (!global->Get(context, gin::StringToV8(isolate, kEthereum))
+               .ToLocal(&ethereum_value)) {
+        return;
+      }
+      define_ethereum = ethereum_value->IsUndefined();
+    }
   }
 
   if (!weak_render_frame) {
@@ -235,24 +249,22 @@ void JSEthereumProvider::Install(
     return;
   }
 
-  // Set window.braveEthereum
-  SetProviderNonWritable(context, global, ethereum_proxy,
-                         gin::StringToV8(isolate, kBraveEthereum), true);
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
 
-  // Set window.ethereumProvider
-  if (install_ethereum_provider) {
-    v8::Local<v8::Value> ethereum_value;
-    if (!global->Get(context, gin::StringToV8(isolate, kEthereum))
-             .ToLocal(&ethereum_value)) {
-      return;
-    }
-    if (ethereum_value->IsUndefined()) {
+    // Set window.braveEthereum
+    SetProviderNonWritable(context, global, ethereum_proxy,
+                           gin::StringToV8(isolate, kBraveEthereum), true);
+
+    // Set window.ethereumProvider. CreateDataProperty() never calls a setter.
+    if (define_ethereum) {
       if (!allow_overwrite_window_ethereum_provider) {
         SetProviderNonWritable(context, global, ethereum_proxy,
                                gin::StringToV8(isolate, kEthereum), true);
       } else if (global
-                     ->Set(context, gin::StringToSymbol(isolate, kEthereum),
-                           ethereum_proxy)
+                     ->CreateDataProperty(
+                         context, gin::StringToSymbol(isolate, kEthereum),
+                         ethereum_proxy)
                      .IsNothing()) {
         return;
       }
