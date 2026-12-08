@@ -145,6 +145,17 @@ substitutions:
       feature_name: FencedFrames
       value: disabled
 
+  - description: |-
+      Ship upstream's Global Privacy Control API base feature disabled.
+
+      Upstream's `Sec-GPC` path (`IsGlobalPrivacyControlFeatureEnabled()`)
+      needs it, so a disabled state keeps upstream's pref from sending the
+      header while Brave's GPC is off by user or policy. Brave's own
+      `navigator.globalPrivacyControl` doesn't depend on it.
+    set_blink_runtime_enabled_feature_state:
+      feature_name: GlobalPrivacyControlApi
+      value: disabled
+
   - description: 'Ship the <install> element disabled.'
     set_blink_runtime_enabled_feature_state:
       feature_name: InstallElement
