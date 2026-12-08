@@ -10,7 +10,7 @@
 
 namespace extensions {
 
-static jboolean JNI_BraveAndroidExtensions_AreAllowed(JNIEnv* env) {
+static bool JNI_BraveAndroidExtensions_AreAllowed(JNIEnv* env) {
   return AreAndroidExtensionsAllowed();
 }
 
