@@ -1,0 +1,34 @@
+diff --git a/chrome/browser/resources/settings/performance_page/performance_page.html.ts b/chrome/browser/resources/settings/performance_page/performance_page.html.ts
+index ce66f5bc7fb23e0b94336d3e1b95574c7c5219f8..34879eeca96a2d2cce9759c73e5a9e962946222a 100644
+--- a/chrome/browser/resources/settings/performance_page/performance_page.html.ts
++++ b/chrome/browser/resources/settings/performance_page/performance_page.html.ts
+@@ -7,26 +7,11 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
+ import type {PerformancePageElement} from './performance_page.js';
+ 
+ export function getHtml(this: PerformancePageElement) {
+-  return html`<!--_html_template_start_--><settings-section ?show-send-feedback-button="${this.showSendFeedbackButton_()}"
+-    @send-feedback="${this.onSendFeedback_}"
+-    page-title="$i18n{performanceGeneralPageTitle}">
+-  <settings-toggle-button id="performanceInterventionToggleButton"
+-      @change="${this.onPerformanceInterventionToggleButtonChange_}"
+-      pref-key="performance_tuning.intervention_notification.enabled"
+-      label="$i18n{performanceInterventionEnabledLabel}"
+-      sub-label-with-link="$i18n{performanceInterventionEnabledDescription}"
+-      @sub-label-link-clicked="${
++  return html`<!--_html_template_start_--><settings-section ?show-send-feedback-button="${this.showSendFeedbackButton_()}" @send-feedback="${this.onSendFeedback_}" page-title="$i18n{performanceGeneralPageTitle}">
++  <settings-toggle-button id="performanceInterventionToggleButton" @change="${this.onPerformanceInterventionToggleButtonChange_}" pref-key="performance_tuning.intervention_notification.enabled" label="$i18n{performanceInterventionEnabledLabel}" sub-label-with-link="$i18n{performanceInterventionEnabledDescription}" @sub-label-link-clicked="${
+           this.onPerformanceInterventionSubLabelLinkClicked_}">
+   </settings-toggle-button>
+-  <settings-toggle-button id="discardRingTreatmentToggleButton"
+-      @change="${this.onDiscardRingChange_}"
+-      pref-key="performance_tuning.discard_ring_treatment.enabled"
+-      label="$i18n{discardRingTreatmentEnabledLabel}"
+-      sub-label-with-link="
+-            $i18n{discardRingTreatmentEnabledDescriptionWithLearnLink}"
+-      @sub-label-link-clicked="${
+-          this.onDiscardRingTreatmentSubLabelLinkClicked_}">
+-  </settings-toggle-button>
++  
+   ${!this.settingsRefresh2026Enabled_ ? html`
+     <cr-link-row label="$i18n{tabHoverPreviewCardLinkTitle}"
+         sub-label="$i18n{tabHoverPreviewCardLinkSubtitle}"

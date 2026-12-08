@@ -1,0 +1,42 @@
+diff --git a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts
+index d3beac2f59328e1f971a0a5d293952f8ac159419..a33ef3fb81b8d35bd59dae7a625f00a4c9eeab42 100644
+--- a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts
++++ b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts
+@@ -8,31 +8,27 @@ import type {SettingsResetProfileDialogElement} from './reset_profile_dialog.js'
+ 
+ export function getHtml(this: SettingsResetProfileDialogElement) {
+   return html`<!--_html_template_start_-->
+-<cr-dialog id="dialog" close-text="$i18n{close}" ignore-popstate
+-    ignore-enter-key>
++<cr-dialog id="dialog" close-text="$i18n{close}" ignore-popstate="" ignore-enter-key="">
+   <div slot="title">
+     ${this.getPageTitle_()}
+   </div>
+   <div id="dialog-body" slot="body">
+     <span .innerHTML="${this.getExplanationText_()}"></span>
+-    <a href="$i18nRaw{resetPageLearnMoreUrl}"
+-        aria-label="$i18n{resetLearnMoreAccessibilityText}" target="_blank">
++    <a href="$i18nRaw{resetPageLearnMoreUrl}" aria-label="$i18n{resetLearnMoreAccessibilityText}" target="_blank">
+       $i18n{learnMore}
+     </a>
+   </div>
+   <div slot="button-container">
+     <div class="spinner" ?hidden="${!this.clearingInProgress_}"></div>
+-    <cr-button class="cancel-button" @click="${this.onCancelClick_}" id="cancel"
+-        ?disabled="${this.clearingInProgress_}">
++    <cr-button class="cancel-button" @click="${this.onCancelClick_}" id="cancel" ?disabled="${this.clearingInProgress_}">
+       $i18n{cancel}
+     </cr-button>
+-    <cr-button class="action-button" @click="${this.onResetClick_}" id="reset"
+-        ?disabled="${this.clearingInProgress_}">
++    <cr-button class="action-button" @click="${this.onResetClick_}" id="reset" ?disabled="${this.clearingInProgress_}">
+       $i18n{resetDialogCommit}
+     </cr-button>
+   </div>
+-  <div slot="footer">
+-    <cr-checkbox id="sendSettings" checked>
++  <div slot="footer" hidden="">
++    <cr-checkbox id="sendSettings" disabled="">
+       $i18nRaw{resetPageFeedback}
+     </cr-checkbox>
+   </div>

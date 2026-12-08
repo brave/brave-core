@@ -1,0 +1,51 @@
+diff --git a/chrome/browser/resources/settings/on_startup_page/on_startup_page.html.ts b/chrome/browser/resources/settings/on_startup_page/on_startup_page.html.ts
+index 101d8184ea35c6351b87be516973a7cd05601b51..ffbe40fe5a137ee0db4ed6231fa22cbaba5a64ae 100644
+--- a/chrome/browser/resources/settings/on_startup_page/on_startup_page.html.ts
++++ b/chrome/browser/resources/settings/on_startup_page/on_startup_page.html.ts
+@@ -9,15 +9,9 @@ import {PrefValues} from './on_startup_page.js';
+ 
+ export function getHtml(this: SettingsOnStartupPageElement) {
+   return html`<!--_html_template_start_-->
+-<settings-section page-title="$i18n{onStartup}"
+-    class="cr-centered-card-container">
+   <div class="cr-row first">
+-    <settings-radio-group id="onStartupRadioGroup" class="flex"
+-        pref-key="session.restore_on_startup"
+-        group-aria-label="$i18n{onStartup}">
+-      <controlled-radio-button name="${PrefValues.OPEN_NEW_TAB}"
+-          pref-key="session.restore_on_startup"
+-          label="$i18n{onStartupOpenNewTab}" no-extension-indicator>
++    <settings-radio-group id="onStartupRadioGroup" class="flex" pref-key="session.restore_on_startup" group-aria-label="$i18n{onStartup}">
++      <controlled-radio-button name="${PrefValues.OPEN_NEW_TAB}" pref-key="session.restore_on_startup" label="$i18n{onStartupOpenNewTab}" no-extension-indicator="">
+       </controlled-radio-button>
+       ${this.ntpExtension_ ? html`
+         <extension-controlled-indicator .extensionId="${this.ntpExtension_.id}"
+@@ -25,18 +19,11 @@ export function getHtml(this: SettingsOnStartupPageElement) {
+             .extensionCanBeDisabled="${this.ntpExtension_.canBeDisabled}">
+         </extension-controlled-indicator>
+       ` : ''}
+-      <controlled-radio-button name="${PrefValues.CONTINUE}"
+-          pref-key="session.restore_on_startup"
+-          label="$i18n{onStartupContinue}">
++      <controlled-radio-button name="${PrefValues.CONTINUE}" pref-key="session.restore_on_startup" label="$i18n{onStartupContinue}">
+       </controlled-radio-button>
+-      <controlled-radio-button name="${PrefValues.OPEN_SPECIFIC}"
+-          pref-key="session.restore_on_startup"
+-          label="$i18n{onStartupOpenSpecific}">
++      <controlled-radio-button name="${PrefValues.OPEN_SPECIFIC}" pref-key="session.restore_on_startup" label="$i18n{onStartupOpenSpecific}">
+       </controlled-radio-button>
+-      <controlled-radio-button name="${PrefValues.CONTINUE_AND_OPEN_SPECIFIC}"
+-          pref-key="session.restore_on_startup"
+-          label="$i18n{onStartupContinueAndOpenSpecific}"
+-          ?hidden="${!this.showContinueAndOpenSpecific_()}">
++      <controlled-radio-button name="${PrefValues.CONTINUE_AND_OPEN_SPECIFIC}" pref-key="session.restore_on_startup" label="$i18n{onStartupContinueAndOpenSpecific}" ?hidden="${!this.showContinueAndOpenSpecific_()}">
+       </controlled-radio-button>
+     </settings-radio-group>
+   </div>
+@@ -52,6 +39,5 @@ export function getHtml(this: SettingsOnStartupPageElement) {
+     </settings-toggle-button>
+   ` : ''}
+ </if>
+-</settings-section>
+ <!--_html_template_end_-->`;
+ }

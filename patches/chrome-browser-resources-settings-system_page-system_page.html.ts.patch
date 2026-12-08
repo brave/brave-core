@@ -1,0 +1,96 @@
+diff --git a/chrome/browser/resources/settings/system_page/system_page.html.ts b/chrome/browser/resources/settings/system_page/system_page.html.ts
+index 6d5a7821498d226e35cba7938d92b4182ffb2577..cd68a6b855cb27a540f96980a1e9502246bdbf5f 100644
+--- a/chrome/browser/resources/settings/system_page/system_page.html.ts
++++ b/chrome/browser/resources/settings/system_page/system_page.html.ts
+@@ -10,17 +10,14 @@ import type {SettingsSystemPageElement} from './system_page.js';
+ 
+ export function getHtml(this: SettingsSystemPageElement) {
+   return html`<!--_html_template_start_-->
+-<settings-section page-title="$i18n{systemPageTitle}"
+-    class="cr-centered-card-container">
++<settings-section page-title="$i18n{systemPageTitle}" class=""><cr-link-row id="shortcutsButton" class="hr" ?hidden="${!this.shortcutsSupported_}" label="$i18n{braveShortcutsPage}" role-description="$i18n{subpageArrowRoleDescription}" @click="${this.onShortcutsClick_}">
++     </cr-link-row>
+ <if expr="not is_macosx">
+-  <settings-toggle-button pref-key="background_mode.enabled"
+-      label="$i18n{backgroundAppsLabel}">
++  <settings-toggle-button pref-key="background_mode.enabled" label="$i18n{backgroundAppsLabel}">
+   </settings-toggle-button>
+   <div class="hr"></div>
+ </if>
+-  <settings-toggle-button id="hardwareAcceleration"
+-      pref-key="hardware_acceleration_mode.enabled"
+-      label="$i18n{hardwareAccelerationLabel}">
++  <settings-toggle-button id="hardwareAcceleration" pref-key="hardware_acceleration_mode.enabled" label="$i18n{hardwareAccelerationLabel}">
+     ${this.shouldShowRestart_() ? html`
+       <cr-button @click="${this.onRestartClick_}" slot="more-actions">
+         $i18n{restart}
+@@ -55,10 +52,8 @@ export function getHtml(this: SettingsSystemPageElement) {
+   ` : ''}
+ </if>
+ 
+-  <div id="proxy" class="cr-row" @click="${this.onProxyClick_}"
+-      ?actionable="${this.isProxyDefault_}">
+-    <div id="proxy-single-source-container"
+-        ?hidden="${this.isProxyEnforcedByMultipleSources_}">
++  <div id="proxy" class="cr-row" @click="${this.onProxyClick_}" ?actionable="${this.isProxyDefault_}">
++    <div id="proxy-single-source-container" ?hidden="${this.isProxyEnforcedByMultipleSources_}">
+       <div class="flex cr-row-text" ?hidden="${!this.isProxyDefault_}">
+         $i18n{proxySettingsLabel}
+       </div>
+@@ -68,8 +63,7 @@ export function getHtml(this: SettingsSystemPageElement) {
+       <div class="flex cr-row-text" ?hidden="${!this.isProxyEnforcedByPolicy_}">
+         $i18n{proxySettingsPolicyLabel}
+       </div>
+-      <cr-icon-button class="icon-external" ?hidden="${!this.isProxyDefault_}"
+-          aria-label="$i18n{proxySettingsLabel}">
++      <cr-icon-button class="icon-external" ?hidden="${!this.isProxyDefault_}" aria-label="$i18n{proxySettingsLabel}">
+       </cr-icon-button>
+       ${this.isProxyEnforcedByPolicy_ ? html`
+         <cr-policy-pref-indicator .pref="${this.proxyPref_}"
+@@ -77,21 +71,16 @@ export function getHtml(this: SettingsSystemPageElement) {
+         </cr-policy-pref-indicator>
+       ` : ''}
+     </div>
+-    <div id="proxyMultipleSourcesLabel"
+-        ?hidden="${!this.isProxyEnforcedByMultipleSources_}">
++    <div id="proxyMultipleSourcesLabel" ?hidden="${!this.isProxyEnforcedByMultipleSources_}">
+       $i18n{proxySettingsMultipleSourcesLabel}
+     </div>
+   </div>
+-  <div id="proxyMultipleSources"
+-      ?hidden="${!this.isProxyEnforcedByMultipleSources_}">
+-    <div id="proxyDeviceSettings" class="cr-row continuation"
+-        ?hidden="${!this.isProxyDefault_}" @click="${this.onProxyClick_}"
+-        ?actionable="${this.isProxyDefault_}">
++  <div id="proxyMultipleSources" ?hidden="${!this.isProxyEnforcedByMultipleSources_}">
++    <div id="proxyDeviceSettings" class="cr-row continuation" ?hidden="${!this.isProxyDefault_}" @click="${this.onProxyClick_}" ?actionable="${this.isProxyDefault_}">
+       <div class="flex cr-row-text proxy-multisource-padding">
+         $i18n{proxySettingsYourDevice}
+       </div>
+-      <cr-icon-button class="icon-external" ?hidden="${!this.isProxyDefault_}"
+-          aria-label="$i18n{proxySettingsLabel}">
++      <cr-icon-button class="icon-external" ?hidden="${!this.isProxyDefault_}" aria-label="$i18n{proxySettingsLabel}">
+       </cr-icon-button>
+     </div>
+     ${!this.proxyOverrideRulesPref_?.extensionId ? html`
+@@ -136,6 +125,19 @@ export function getHtml(this: SettingsSystemPageElement) {
+         @close="${this.onRelaunchDialogClose}">
+     </relaunch-confirmation-dialog>
+   ` : ''}
+-</settings-section>
++<div class="hr"></div>
++     <settings-toggle-button pref-key="brave.enable_closing_last_tab" label="$i18n{braveClosingLastTab}">
++     </settings-toggle-button>
++     <div class="hr"></div>
++     <settings-toggle-button pref-key="brave.enable_window_closing_confirm" label="$i18n{braveWarnBeforeClosingWindow}">
++     </settings-toggle-button>
++     ${this.isMac_ ? html`
++       <div class="hr"></div>
++       <settings-toggle-button pref-key="browser.confirm_to_quit" label="${this.warnBeforeQuittingLabel_}">
++       </settings-toggle-button>
++     ` : ''}
++     <div class="hr"></div>
++     <settings-toggle-button pref-key="brave.show_fullscreen_reminder" label="$i18n{braveShowFullscreenReminder}">
++     </settings-toggle-button></settings-section>
+ <!--_html_template_end_-->`;
+ }

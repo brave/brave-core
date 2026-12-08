@@ -1,0 +1,58 @@
+diff --git a/chrome/browser/resources/settings/search_page/search_page.html.ts b/chrome/browser/resources/settings/search_page/search_page.html.ts
+index d7502ff559476ea0484b0823444f23393abc3472..cefefd646988f1d61278ed2f322aa5988a186d6a 100644
+--- a/chrome/browser/resources/settings/search_page/search_page.html.ts
++++ b/chrome/browser/resources/settings/search_page/search_page.html.ts
+@@ -12,14 +12,9 @@ export function getHtml(this: SettingsSearchPageElement) {
+   <div route-path="default">
+     <!-- Omnibox search engine -->
+     <div class="cr-row first">
+-      <div class="default-search-engine flex">
+-        ${this.searchPageTitle_}
+-        <div class="secondary">
++      <div class="default-search-engine flex">$i18n{normalSearchEnginesSiteSearchEngineHeading}<div class="secondary">
+           $i18n{searchEngineChoiceEntryPointSubtitle}
+-          <a href="$i18n{searchExplanationLearnMoreURL}"
+-              aria-description="$i18n{opensInNewTab}"
+-              aria-label="$i18n{searchExplanationLearnMoreA11yLabel}"
+-              target="_blank">
++          <a href="$i18n{searchExplanationLearnMoreURL}" aria-description="$i18n{opensInNewTab}" aria-label="$i18n{searchExplanationLearnMoreA11yLabel}" target="_blank">
+             $i18n{learnMore}
+           </a>
+         </div>
+@@ -34,22 +29,13 @@ export function getHtml(this: SettingsSearchPageElement) {
+                 .pref="${this.defaultSearchProviderDataPref_}">
+             </cr-policy-pref-indicator>
+           ` : ''}
+-          <cr-button id="openDialogButton"
+-              @click="${this.onOpenDialogButtonClick_}"
+-              ?disabled="${this.isDefaultSearchEngineEnforced_()}">
++          <cr-button id="openDialogButton" @click="${this.onOpenDialogButtonClick_}" ?disabled="${this.isDefaultSearchEngineEnforced_()}">
+             $i18n{searchEnginesChange}
+           </cr-button>
+         </div>
+       </div>
+       ${this.showSearchEngineListDialog_ ? html`
+-        <settings-search-engine-list-dialog
+-            .searchEngines="${this.searchEngines_}"
+-            .saveGuestChoice="${this.saveGuestChoice_}"
+-            @close="${this.onSearchEngineListDialogClose_}"
+-            @more-engines-click="${this.onMoreEnginesClick_}"
+-            @save-guest-choice-changed="${this.onSaveGuestChoiceChanged_}"
+-            @search-engine-changed="${this.onSearchEngineChanged_}">
+-        </settings-search-engine-list-dialog>
++        <settings-normal-search-engine-list-dialog .searchEngines="${this.searchEngines_}" @close="${this.onSearchEngineListDialogClose_}" @search-engine-changed="${this.onSearchEngineChanged_}"></settings-normal-search-engine-list-dialog>
+       ` : ''}
+       ${this.showMoreEnginesDialog_ ? html`
+         <settings-search-engine-more-engines-dialog
+@@ -94,10 +80,7 @@ export function getHtml(this: SettingsSearchPageElement) {
+ 
+     ${!this.searchSettingsUpdateEnabled_ ? html`
+       <!-- Manage search engines -->
+-      <cr-link-row class="hr" id="enginesSubpageTrigger"
+-          label="$i18n{searchEnginesManageSiteSearch}"
+-          @click="${this.onManageSearchEnginesClick_}"
+-          role-description="$i18n{subpageArrowRoleDescription}">
++      <settings-brave-search-page></settings-brave-search-page><cr-link-row class="hr" id="enginesSubpageTrigger" label="$i18n{searchEnginesManageSiteSearch}" @click="${this.onManageSearchEnginesClick_}" role-description="$i18n{subpageArrowRoleDescription}">
+       </cr-link-row>
+     ` : ''}
+   </div>

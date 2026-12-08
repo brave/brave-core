@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/history/app.html.ts b/chrome/browser/resources/history/app.html.ts
-index dd4a495ac5c3200818e6972de2f8d43e07dcb62b..47d448d0c46ab47f0e2f70d581f8b31d313fdeb3 100644
+index dd4a495ac5c3200818e6972de2f8d43e07dcb62b..67a9d0f29e71c7ef94f55f202f90460a05b21da9 100644
 --- a/chrome/browser/resources/history/app.html.ts
 +++ b/chrome/browser/resources/history/app.html.ts
 @@ -2,6 +2,7 @@
@@ -10,3 +10,91 @@ index dd4a495ac5c3200818e6972de2f8d43e07dcb62b..47d448d0c46ab47f0e2f70d581f8b31d
  import {html} from '//resources/lit/v3_0/lit.rollup.js';
  
  import type {HistoryAppElement} from './app.js';
+@@ -9,40 +10,17 @@ import type {HistoryAppElement} from './app.js';
+ export function getHtml(this: HistoryAppElement) {
+   // clang-format off
+   return html`<!--_html_template_start_-->
+-<history-query-manager .queryResult="${this.queryResult_}"
+-    .timePeriodOptions="${this.timePeriodOptions_}"
+-    @query-finished="${this.onQueryFinished_}"
+-    @query-state-changed="${this.onQueryStateChanged_}">
++<history-query-manager .queryResult="${this.queryResult_}" .timePeriodOptions="${this.timePeriodOptions_}" @query-finished="${this.onQueryFinished_}" @query-state-changed="${this.onQueryStateChanged_}">
+ </history-query-manager>
+-<history-router id="router" .selectedPage="${this.selectedPage_}"
+-    .queryState="${this.queryState_}"
+-    .lastSelectedTab="${this.lastSelectedTab_}"
+-    @selected-page-changed="${this.onSelectedPageChanged_}">
++<history-router id="router" .selectedPage="${this.selectedPage_}" .queryState="${this.queryState_}" .lastSelectedTab="${this.lastSelectedTab_}" @selected-page-changed="${this.onSelectedPageChanged_}">
+ </history-router>
+-<history-toolbar id="toolbar" ?has-drawer="${this.hasDrawer_}"
+-    ?has-more-results="${!this.queryResult_.info?.finished}"
+-    ?pending-delete="${this.pendingDelete_}"
+-    .queryInfo="${this.queryResult_.info}"
+-    ?querying="${this.queryState_.querying}"
+-    .searchTerm="${this.queryState_.searchTerm}"
+-    ?spinner-active="${this.shouldShowSpinner_()}"
+-    .selectedPage="${this.selectedPage_}">
++<history-toolbar id="toolbar" ?has-drawer="${this.hasDrawer_}" ?has-more-results="${!this.queryResult_.info?.finished}" ?pending-delete="${this.pendingDelete_}" .queryInfo="${this.queryResult_.info}" ?querying="${this.queryState_.querying}" .searchTerm="${this.queryState_.searchTerm}" ?spinner-active="${this.shouldShowSpinner_()}" .selectedPage="${this.selectedPage_}">
+ </history-toolbar>
+ <div id="main-container">
+-  <history-side-bar id="contentSideBar" .selectedPage="${this.selectedPage_}"
+-      @selected-page-changed="${this.onSelectedPageChanged_}"
+-      .selectedTab="${this.selectedTab_}"
+-      @selected-tab-changed="${this.onSelectedTabChanged_}"
+-      .footerInfo="${this.footerInfo}"
+-      ?history-clusters-enabled="${this.historyClustersEnabled_}"
+-      ?history-clusters-visible="${this.historyClustersVisible_}"
+-      @history-clusters-visible-changed="${
+-          this.onHistoryClustersVisibleChanged_}"
+-      ?hidden="${this.hasDrawer_}">
++  <history-side-bar id="contentSideBar" .selectedPage="${this.selectedPage_}" @selected-page-changed="${this.onSelectedPageChanged_}" .selectedTab="${this.selectedTab_}" @selected-tab-changed="${this.onSelectedTabChanged_}" .footerInfo="${this.footerInfo}" ?history-clusters-enabled="${this.historyClustersEnabled_}" ?history-clusters-visible="${this.historyClustersVisible_}" @history-clusters-visible-changed="${
++          this.onHistoryClustersVisibleChanged_}" ?hidden="${this.hasDrawer_}">
+   </history-side-bar>
+-  <cr-page-selector id="content" attr-for-selected="path"
+-      selected="${this.contentPage_}"
+-      @iron-select="${this.onContentIronSelect_}">
++  <cr-page-selector id="content" attr-for-selected="path" selected="${this.contentPage_}" @iron-select="${this.onContentIronSelect_}">
+     <div id="tabsContainer" path="history">
+       ${this.showTabs_ ? html`
+         <div id="tabs">
+@@ -74,23 +52,17 @@ export function getHtml(this: HistoryAppElement) {
+             <history-sync-promo></history-sync-promo>
+           </div>
+         ` : ''}
+-        <div class="history-cards"
+-            ?hidden="${!this.shouldShowHistoryCrossDeviceSigninPromo_}">
+-          <history-cross-device-signin-promo id="historyCrossDeviceSigninPromo"
+-              @should-show-history-cross-device-signin-promo="${
++        <div class="history-cards" ?hidden="${!this.shouldShowHistoryCrossDeviceSigninPromo_}">
++          <history-cross-device-signin-promo id="historyCrossDeviceSigninPromo" @should-show-history-cross-device-signin-promo="${
+                   this.onShouldShowHistoryCrossDeviceSigninPromo_}">
+           </history-cross-device-signin-promo>
+         </div>
+ </if>
+-        <cr-page-selector id="tabsContent" attr-for-selected="path"
+-            selected="${this.tabsContentPage_}"
+-            @iron-select="${this.onTabsContentIronSelect_}">
+-          <history-list id="history" .queryState="${this.queryState_}"
+-              ?is-active="${this.getShowHistoryList_()}"
+-              searched-term="${this.queryResult_.info?.term}"
+-              ?pending-delete="${this.pendingDelete_}"
+-              @pending-delete-changed="${this.onListPendingDeleteChanged_}"
+-              path="history" .scrollTarget="${this.scrollTarget_}">
++        ${loadTimeData.getBoolean('enableBraveHistoryEmbeddings') ? html`
++        <brave-history-embeddings class="history-cards" search-query="${this.queryState_.searchTerm}">
++        </brave-history-embeddings>
++      ` : ''}<cr-page-selector id="tabsContent" attr-for-selected="path" selected="${this.tabsContentPage_}" @iron-select="${this.onTabsContentIronSelect_}">
++          <history-list id="history" .queryState="${this.queryState_}" ?is-active="${this.getShowHistoryList_()}" searched-term="${this.queryResult_.info?.term}" ?pending-delete="${this.pendingDelete_}" @pending-delete-changed="${this.onListPendingDeleteChanged_}" path="history" .scrollTarget="${this.scrollTarget_}">
+           </history-list>
+           ${this.historyClustersSelected_() ? html`
+             <history-clusters id="history-clusters"
+@@ -114,8 +86,7 @@ export function getHtml(this: HistoryAppElement) {
+   </cr-page-selector>
+ </div>
+ 
+-<cr-lazy-render-lit id="drawer"
+-    .template="${() => html`
++<cr-lazy-render-lit id="drawer" .template="${() => html`
+       <cr-drawer heading="$i18n{title}" align="$i18n{textdirection}">
+         <history-side-bar id="drawer-side-bar" slot="body"
+             .selectedPage="${this.selectedPage_}"

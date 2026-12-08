@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Show upstream's personalization options above "Clear browsing data".
+
+      The companion privacy_page.html.ts.lit_mangler.ts runs on the result and
+      adds Brave's own options and hides the rows Brave replaces.
+    regex:
+      re_pattern: '^(\s*)(<cr-link-row id="clearBrowsingData")'
+      re_flags: [MULTILINE]
+      replace: |-
+        \1<settings-personalization-options></settings-personalization-options>
+        \1\2

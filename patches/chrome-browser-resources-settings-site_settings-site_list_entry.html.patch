@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/resources/settings/site_settings/site_list_entry.html b/chrome/browser/resources/settings/site_settings/site_list_entry.html
+index 819ea0f2ab31c4e24fbacd3d2a04377c3fcd1f82..e2a4e122d9597ea4275ffa0cf8c960ce74839e52 100644
+--- a/chrome/browser/resources/settings/site_settings/site_list_entry.html
++++ b/chrome/browser/resources/settings/site_settings/site_list_entry.html
+@@ -48,10 +48,7 @@
+         ` : ''}
+         ${this.shouldShowResetButton_() ? html`
+           <div role="gridcell">
+-            <cr-icon-button id="resetSite" class="icon-delete-gray"
+-                @click="${this.onResetButtonClick_}"
+-                aria-label="${this.getRemoveButtonAriaLabel_()}"
+-                focus-row-control focus-type="reset">
++            <cr-icon-button ?disabled="${this.shouldDisableReset_()}" @mouseenter="${this.onResetSiteMouseenter_}" id="resetSite" @click="${this.onResetButtonClick_}" aria-label="${this.getRemoveButtonAriaLabel_()}" focus-row-control="" focus-type="reset" iron-icon="trash">
+             </cr-icon-button>
+           </div>
+         ` : ''}

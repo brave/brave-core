@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/resources/settings/site_settings/add_site_dialog.html.ts b/chrome/browser/resources/settings/site_settings/add_site_dialog.html.ts
+index 460ab75cf5a63e6e5656047dff9849518aad8942..23034a2cd873b8f56d56e04b9f36ddfc6b0535c1 100644
+--- a/chrome/browser/resources/settings/site_settings/add_site_dialog.html.ts
++++ b/chrome/browser/resources/settings/site_settings/add_site_dialog.html.ts
+@@ -11,13 +11,8 @@ export function getHtml(this: AddSiteDialogElement) {
+     <cr-dialog id="dialog" close-text="$i18n{close}">
+       <div slot="title">$i18n{addSiteTitle}</div>
+       <div slot="body">
+-        <cr-input id="site" label="$i18n{addSite}"
+-            placeholder="$i18n{addSiteExceptionPlaceholder}"
+-            .value="${this.site_}" @input="${this.onInput_}"
+-            error-message="${this.errorMessage_}" spellcheck="false"
+-            autofocus></cr-input>
+-        <cr-checkbox id="incognito"
+-            ?hidden="${!this.showIncognitoSessionOnly_()}">
++        <cr-input id="site" label="$i18n{addSite}" placeholder="${this.category === 'braveShields' ? '$i18n{braveShieldsExampleTemplate}' : '$i18n{addSiteExceptionPlaceholder}'}" .value="${this.site_}" @input="${this.onInput_}" error-message="${this.errorMessage_}" spellcheck="false" autofocus=""></cr-input>
++        <cr-checkbox id="incognito" ?hidden="${!this.showIncognitoSessionOnly_()}">
+           $i18n{incognitoSiteOnly}
+         </cr-checkbox>
+       </div>
+@@ -25,8 +20,7 @@ export function getHtml(this: AddSiteDialogElement) {
+         <cr-button class="cancel-button" @click="${this.onCancelClick_}">
+           $i18n{cancel}
+         </cr-button>
+-        <cr-button class="action-button" id="add" @click="${this.onSubmitClick_}"
+-            disabled>
++        <cr-button class="action-button" id="add" @click="${this.onSubmitClick_}" disabled="">
+           $i18n{add}
+         </cr-button>
+       </div>

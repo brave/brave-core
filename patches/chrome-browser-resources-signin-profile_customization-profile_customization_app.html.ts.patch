@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/signin/profile_customization/profile_customization_app.html.ts b/chrome/browser/resources/signin/profile_customization/profile_customization_app.html.ts
-index 5b0ea40262444b47c8e3c3c8fb2ca94c06a0f131..81fd5957a8c688e678562e1d7b109de314ca13f5 100644
+index 5b0ea40262444b47c8e3c3c8fb2ca94c06a0f131..24017219297c0ea109d533c8dad29782c60078b1 100644
 --- a/chrome/browser/resources/signin/profile_customization/profile_customization_app.html.ts
 +++ b/chrome/browser/resources/signin/profile_customization/profile_customization_app.html.ts
 @@ -2,7 +2,7 @@
@@ -11,3 +11,37 @@ index 5b0ea40262444b47c8e3c3c8fb2ca94c06a0f131..81fd5957a8c688e678562e1d7b109de3
  
  import type {ProfileCustomizationAppElement} from './profile_customization_app.js';
  
+@@ -88,25 +88,23 @@ export function getHtml(this: ProfileCustomizationAppElement) {
+   ${this.isLocalProfileCreation_ ? html`
+     <div id="selectAvatarDialog" slot="view">
+       <div class="select-avatar-header">
+-        <cr-icon-button iron-icon="cr:arrow-back" id="selectAvatarBackButton"
+-            title="$i18n{profileCustomizationAvatarSelectionBackButtonLabel}"
+-            aria-label="$i18n{profileCustomizationAvatarSelectionBackButtonLabel}"
+-            @click="${this.onSelectAvatarBackClick_}">
++        <cr-icon-button iron-icon="cr:arrow-back" id="selectAvatarBackButton" title="$i18n{profileCustomizationAvatarSelectionBackButtonLabel}" aria-label="$i18n{profileCustomizationAvatarSelectionBackButtonLabel}" @click="${this.onSelectAvatarBackClick_}">
+         </cr-icon-button>
+         <div class="select-avatar-title">
+           $i18n{profileCustomizationAvatarSelectionTitle}
+         </div>
+       </div>
+       <div id="selectAvatarWrapper" class="custom-scrollbar">
+-        <cr-profile-avatar-selector .avatars="${this.availableIcons_}"
+-            .selectedAvatar="${this.selectedAvatar_}"
+-            @selected-avatar-changed="${this.onSelectedAvatarChanged_}"
+-            columns="5">
++        
++      ${this.isCustomProfileImageEnabled_() ? html`
++        <br-custom-profile-image-row hide-title="">
++        </br-custom-profile-image-row>
++      ` : nothing}
++    <cr-profile-avatar-selector .avatars="${this.availableIcons_}" .selectedAvatar="${this.selectedAvatar_}" @selected-avatar-changed="${this.onSelectedAvatarChanged_}" columns="5">
+         </cr-profile-avatar-selector>
+       </div>
+       <div class="action-container">
+-        <cr-button id="selectAvatarConfirmButton" class="action-button"
+-            @click="${this.onSelectAvatarConfirmClick_}">
++        <cr-button id="selectAvatarConfirmButton" class="action-button" @click="${this.onSelectAvatarConfirmClick_}">
+           $i18n{profileCustomizationDoneLabel}
+         </cr-button>
+       </div>

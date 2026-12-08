@@ -1,0 +1,51 @@
+diff --git a/chrome/browser/resources/history/synced_device_manager.html.ts b/chrome/browser/resources/history/synced_device_manager.html.ts
+index f3a2d0a5a45630d605543c6fe30e0cbcba9ebec0..d77e129da3e475dbcfc44b323985e5fcc670749c 100644
+--- a/chrome/browser/resources/history/synced_device_manager.html.ts
++++ b/chrome/browser/resources/history/synced_device_manager.html.ts
+@@ -16,8 +16,7 @@ import type {HistorySyncedDeviceManagerElement} from './synced_device_manager.js
+ export function getHtml(this: HistorySyncedDeviceManagerElement) {
+   // clang-format off
+   return html`<!--_html_template_start_-->
+-<div id="synced-device-list" class="history-cards"
+-    ?hidden="${!this.syncedDevices_.length}">
++<div id="synced-device-list" class="history-cards" ?hidden="${!this.syncedDevices_.length}">
+   ${this.syncedDevices_.map((syncedDevice, index) => html`
+     <history-synced-device-card .device="${syncedDevice.device}"
+         .lastUpdateTime="${syncedDevice.lastUpdateTime}"
+@@ -27,22 +26,19 @@ export function getHtml(this: HistorySyncedDeviceManagerElement) {
+     </history-synced-device-card>
+   `)}
+ </div>
+-<div id="noSyncedTabs" class="centered-message"
+-    ?hidden="${!this.showNoSyncedMessage_()}">
++<div id="noSyncedTabs" class="centered-message" ?hidden="${!this.showNoSyncedMessage_()}">
+ <if expr="is_android">
+   ${this.fetchingSyncedTabs_ ? '' : getIllustrationHtml()}
+ </if>
+   ${this.noSyncedTabsMessage_()}
+ </div>
+ 
+-<div id="signInGuide"
+-    ?hidden="${
+-        !this.showSignInGuide_() || this.replaceSyncPromosWithSignInPromos_}">
++<div id="signInGuide" ?hidden="${
++        !this.showSignInGuide_() || this.replaceSyncPromosWithSignInPromos_}" style="display: none">
+   <div id="sync-promo-illustration"></div>
+   <div id="turn-on-sync-promo">$i18n{turnOnSyncPromo}</div>
+   <div id="turn-on-sync-promo-desc">$i18n{turnOnSyncPromoDesc}</div>
+-  <cr-button id="turn-on-sync-button" class="action-button"
+-      @click="${this.onTurnOnSyncClick_}">
++  <cr-button id="turn-on-sync-button" class="action-button" @click="${this.onTurnOnSyncClick_}">
+     $i18n{turnOnSyncButton}
+   </cr-button>
+ </div>
+@@ -146,8 +142,7 @@ ${this.shouldShowHistorySyncOptIn_() ? html`
+ ` : ''}
+ </if>
+ 
+-<cr-lazy-render-lit id="menu"
+-    .template="${() => html`
++<cr-lazy-render-lit id="menu" .template="${() => html`
+       <cr-action-menu role-description="$i18n{menu}">
+         <button id="menuOpenButton" class="dropdown-item"
+             @click="${this.onOpenAllClick_}">

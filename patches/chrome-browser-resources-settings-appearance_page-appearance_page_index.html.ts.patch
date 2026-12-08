@@ -1,0 +1,27 @@
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page_index.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page_index.html.ts
+index f20c51d2bdef4b06b8d011e7e11e80bc659392a8..2f8962f687e663291f4cdd02e3b78ff1c9713d4c 100644
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page_index.html.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page_index.html.ts
+@@ -8,15 +8,15 @@ import type {SettingsAppearancePageIndexElement} from './appearance_page_index.j
+ 
+ export function getHtml(this: SettingsAppearancePageIndexElement) {
+   return html`<!--_html_template_start_-->
+-<cr-view-manager id="viewManager" class="cr-centered-card-container"
+-    ?show-all="${this.shouldShowAll}">
+-  <settings-appearance-page slot="view" id="parent"
+-      route-path="${this.routes_.APPEARANCE.path}">
++<cr-view-manager id="viewManager" class="cr-centered-card-container" ?show-all="${this.shouldShowAll}">
++  <settings-appearance-page slot="view" id="parent" route-path="${this.routes_.APPEARANCE.path}">
+   </settings-appearance-page>
+ 
+-  <settings-appearance-fonts-page slot="view" id="fonts"
+-      data-parent-view-id="parent" route-path="${this.routes_.FONTS.path}">
++  <settings-appearance-fonts-page slot="view" id="fonts" data-parent-view-id="parent" route-path="${this.routes_.FONTS.path}">
+   </settings-appearance-fonts-page>
+-</cr-view-manager>
++<settings-brave-appearance-tabs id="tabs" slot="view">
++     </settings-brave-appearance-tabs>
++     <settings-brave-appearance-sidebar id="sidebar" slot="view">
++     </settings-brave-appearance-sidebar></cr-view-manager>
+ <!--_html_template_end_-->`;
+ }
