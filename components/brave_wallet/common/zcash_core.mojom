@@ -23,6 +23,14 @@ enum ZCashCorePool {
   kIronwood = 2,
 };
 
+// A secret for one call. Shared memory where mojo has it, so the browser can
+// check that the page zeroed it. Bytes on iOS, whose MojoFacade passes no
+// shared memory: the page wipes its copies there too, but unchecked.
+union ZCashCoreSecret {
+  mojo_base.mojom.UnsafeSharedMemoryRegion region;
+  array<uint8> bytes;
+};
+
 // Implemented by the browser, bound by the zcash-core page on start.
 interface ZCashCoreHost {
   BindCore(pending_remote<ZCashCore> core,
@@ -237,16 +245,16 @@ interface ZCashCore {
       => (ZCashCoreProvenTransaction? transaction, string? error);
 
   // `orchard_sk` holds the 32-byte spending key when the transaction spends
-  // shielded notes. The page zeroes the region before replying; the browser
-  // checks that it did.
+  // shielded notes. The page zeroes it before replying; for a region the
+  // browser checks that it did.
   Finalize(array<uint8> proven_tx,
            array<array<uint8>> transparent_signatures,
-           mojo_base.mojom.UnsafeSharedMemoryRegion? orchard_sk)
+           ZCashCoreSecret? orchard_sk)
       => (ZCashCoreExtractedTransaction? transaction, string? error);
 
   // Derives m/32'/coin'/account' keys from the `seed_size`-byte seed in
-  // `seed`. The region is zeroed before replying, like in Finalize.
-  DeriveOrchardAccounts(mojo_base.mojom.UnsafeSharedMemoryRegion seed,
+  // `seed`, which is zeroed before replying like in Finalize.
+  DeriveOrchardAccounts(ZCashCoreSecret seed,
                         uint32 seed_size,
                         bool testnet,
                         array<uint32> accounts)

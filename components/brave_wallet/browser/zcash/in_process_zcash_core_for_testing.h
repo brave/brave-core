@@ -43,9 +43,9 @@ class InProcessZCashCoreForTesting : public mojom::ZCashCore {
       CreateProvenTransactionCallback callback) override;
   void Finalize(const std::vector<uint8_t>& proven_tx,
                 const std::vector<std::vector<uint8_t>>& transparent_signatures,
-                base::UnsafeSharedMemoryRegion orchard_sk,
+                mojom::ZCashCoreSecretPtr orchard_sk,
                 FinalizeCallback callback) override;
-  void DeriveOrchardAccounts(base::UnsafeSharedMemoryRegion seed,
+  void DeriveOrchardAccounts(mojom::ZCashCoreSecretPtr seed,
                              uint32_t seed_size,
                              bool testnet,
                              const std::vector<uint32_t>& accounts,

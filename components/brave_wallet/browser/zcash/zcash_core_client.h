@@ -62,8 +62,9 @@ class ZCashCoreClient {
   // Secrets (`orchard_sk`, `seed`) go to the core in a shared memory region
   // of their own, which the core must zero before replying. If it did not,
   // the reply is dropped for kSecretNotWipedError, the message is reported as
-  // bad and the host is restarted. `orchard_sk` is empty when no shielded
-  // notes are spent.
+  // bad and the host is restarted. On iOS they go as bytes, which the core
+  // wipes unchecked (no shared memory over MojoFacade). `orchard_sk` is empty
+  // when no shielded notes are spent.
   void Finalize(std::vector<uint8_t> proven_tx,
                 std::vector<std::vector<uint8_t>> transparent_signatures,
                 base::span<const uint8_t> orchard_sk,

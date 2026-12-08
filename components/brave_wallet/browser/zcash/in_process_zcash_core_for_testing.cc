@@ -12,6 +12,8 @@
 #include "base/containers/span.h"
 #include "base/containers/to_vector.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/raw_span.h"
+#include "base/memory/shared_memory_mapping.h"
 #include "base/memory/unsafe_shared_memory_region.h"
 #include "base/numerics/byte_conversions.h"
 #include "brave/components/brave_wallet/browser/internal/hd_key_zip32.h"
@@ -144,6 +146,28 @@ orchard::ZCashTxBuildRequest ToTxRequest(
   return result;
 }
 
+// Writable bytes of a call's secret, whichever way it came, so they can be
+// wiped as the zcash-core page does.
+class SecretBytes {
+ public:
+  explicit SecretBytes(mojom::ZCashCoreSecret& secret) {
+    if (secret.is_bytes()) {
+      bytes_ = secret.get_bytes();
+      return;
+    }
+    mapping_ = secret.get_region().Map();
+    if (mapping_.IsValid()) {
+      bytes_ = mapping_.GetMemoryAsSpan<uint8_t>();
+    }
+  }
+
+  base::span<uint8_t> get() const { return bytes_; }
+
+ private:
+  base::WritableSharedMemoryMapping mapping_;
+  base::raw_span<uint8_t> bytes_;
+};
+
 }  // namespace
 
 class InProcessZCashCoreForTesting::Launcher : public ZCashCoreLauncher {
@@ -239,13 +263,13 @@ void InProcessZCashCoreForTesting::CreateProvenTransaction(
 void InProcessZCashCoreForTesting::Finalize(
     const std::vector<uint8_t>& proven_tx,
     const std::vector<std::vector<uint8_t>>& transparent_signatures,
-    base::UnsafeSharedMemoryRegion orchard_sk,
+    mojom::ZCashCoreSecretPtr orchard_sk,
     FinalizeCallback callback) {
   ++finalize_calls_;
   std::optional<OrchardSpendingKey> sk;
-  if (orchard_sk.IsValid()) {
-    auto mapping = orchard_sk.Map();
-    auto bytes = mapping.GetMemoryAsSpan<uint8_t>();
+  if (orchard_sk) {
+    SecretBytes secret(*orchard_sk);
+    auto bytes = secret.get();
     if (bytes.size() != kOrchardSpendingKeySize) {
       std::move(callback).Run(nullptr, "bad key size");
       return;
@@ -278,17 +302,17 @@ void InProcessZCashCoreForTesting::Finalize(
 }
 
 void InProcessZCashCoreForTesting::DeriveOrchardAccounts(
-    base::UnsafeSharedMemoryRegion seed,
+    mojom::ZCashCoreSecretPtr seed,
     uint32_t seed_size,
     bool testnet,
     const std::vector<uint32_t>& accounts,
     DeriveOrchardAccountsCallback callback) {
-  auto mapping = seed.Map();
-  if (!mapping.IsValid() || mapping.size() < seed_size) {
+  SecretBytes secret(*seed);
+  if (secret.get().size() < seed_size) {
     std::move(callback).Run(std::nullopt, "invalid seed");
     return;
   }
-  auto seed_bytes = mapping.GetMemoryAsSpan<uint8_t>().first(seed_size);
+  auto seed_bytes = secret.get().first(seed_size);
   // m/32'/coin'
   auto root = HDKeyZip32::GenerateFromSeed(seed_bytes);
   // Wiped like the page does; the client checks it.

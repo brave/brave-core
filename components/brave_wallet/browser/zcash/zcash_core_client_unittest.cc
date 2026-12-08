@@ -11,11 +11,14 @@
 #include <string>
 #include <utility>
 
+#include "base/containers/span.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/shared_memory_mapping.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
+#include "build/build_config.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/test_support/test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -48,16 +51,23 @@ class FakeZCashCore : public mojom::ZCashCore {
       CreateProvenTransactionCallback callback) override {}
   void Finalize(const std::vector<uint8_t>& proven_tx,
                 const std::vector<std::vector<uint8_t>>& signatures,
-                base::UnsafeSharedMemoryRegion orchard_sk,
+                mojom::ZCashCoreSecretPtr orchard_sk,
                 FinalizeCallback callback) override {}
-  void DeriveOrchardAccounts(base::UnsafeSharedMemoryRegion seed,
+  void DeriveOrchardAccounts(mojom::ZCashCoreSecretPtr seed,
                              uint32_t seed_size,
                              bool testnet,
                              const std::vector<uint32_t>& accounts,
                              DeriveOrchardAccountsCallback callback) override {
-    auto mapping = seed.Map();
-    ASSERT_TRUE(mapping.IsValid());
-    auto bytes = mapping.GetMemoryAsSpan<uint8_t>();
+    received_seed_as_bytes = seed->is_bytes();
+    base::WritableSharedMemoryMapping mapping;
+    base::span<uint8_t> bytes;
+    if (seed->is_bytes()) {
+      bytes = seed->get_bytes();
+    } else {
+      mapping = seed->get_region().Map();
+      ASSERT_TRUE(mapping.IsValid());
+      bytes = mapping.GetMemoryAsSpan<uint8_t>();
+    }
     received_seed.assign(bytes.begin(), bytes.end());
     if (wipe_secrets) {
       std::ranges::fill(bytes, 0);
@@ -81,6 +91,7 @@ class FakeZCashCore : public mojom::ZCashCore {
   int warmups = 0;
   bool wipe_secrets = true;
   std::vector<uint8_t> received_seed;
+  bool received_seed_as_bytes = false;
   ProposeCallback held_propose;
   base::OnceClosure on_propose;
 };
@@ -224,7 +235,19 @@ TEST_F(ZCashCoreClientTest, SecretWipedByCore) {
   EXPECT_TRUE(client_->IsBoundForTesting());
 }
 
-// A core that keeps the secret loses its reply and its host.
+// Shared memory except on iOS, where MojoFacade has none.
+TEST_F(ZCashCoreClientTest, SecretTransport) {
+  KeysFuture keys;
+  client_->DeriveOrchardAccounts(std::vector<uint8_t>(64, 7),
+                                 /*testnet=*/false, {0}, keys.GetCallback());
+  launcher_->Bind();
+  ASSERT_TRUE(keys.Wait());
+  EXPECT_EQ(launcher_->core.received_seed_as_bytes, !!BUILDFLAG(IS_IOS));
+}
+
+#if !BUILDFLAG(IS_IOS)
+// A core that keeps the secret loses its reply and its host. Bytes (iOS)
+// can't be checked.
 TEST_F(ZCashCoreClientTest, SecretNotWipedByCore) {
   launcher_->core.wipe_secrets = false;
   mojo::test::BadMessageObserver bad_message;
@@ -239,6 +262,7 @@ TEST_F(ZCashCoreClientTest, SecretNotWipedByCore) {
   EXPECT_FALSE(client_->IsBoundForTesting());
   EXPECT_EQ(launcher_->shutdowns, 1);
 }
+#endif  // !BUILDFLAG(IS_IOS)
 
 TEST_F(ZCashCoreClientTest, WarmupOnRequest) {
   client_->Warmup();

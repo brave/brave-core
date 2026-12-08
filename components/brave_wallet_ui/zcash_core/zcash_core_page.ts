@@ -24,13 +24,57 @@ type Pending = {
   reject: (error: Error) => void
 }
 
-// A shared memory region holding a secret, as received over mojo.
-type SecretRegion = {
-  handle: {
-    mapBuffer: (offset: number, size: number) => any
-    close: () => void
+type RegionHandle = {
+  mapBuffer: (offset: number, size: number) => any
+  close: () => void
+}
+
+// ZCashCoreSecret as received over mojo: a shared memory region, or bytes
+// on iOS, whose MojoFacade has no shared memory.
+type MojoSecret = {
+  region?: { buffer: RegionHandle }
+  bytes?: number[]
+}
+
+// A call's secret, wiped and released after its one use.
+class Secret {
+  constructor(
+    private readonly source: MojoSecret,
+    private readonly size: number,
+  ) {}
+
+  // Runs `use` on the secret's bytes, then wipes them and the source.
+  use<T>(use: (bytes: Uint8Array) => T): T {
+    const region = this.source.region
+    if (region) {
+      try {
+        const bytes = mapRegion(region.buffer, this.size)
+        try {
+          return use(bytes)
+        } finally {
+          bytes.fill(0)
+        }
+      } finally {
+        region.buffer.close()
+      }
+    }
+    const source = this.source.bytes ?? []
+    const bytes = Uint8Array.from(source)
+    source.fill(0)
+    try {
+      if (bytes.length !== this.size) {
+        throw new Error('bad secret size')
+      }
+      return use(bytes)
+    } finally {
+      bytes.fill(0)
+    }
   }
-  size: number
+
+  // Wipes the secret unread.
+  release() {
+    this.use(() => undefined)
+  }
 }
 
 // Only our own worker bundle may be loaded as a worker script. Older WebKit
@@ -66,7 +110,7 @@ class CoreWorker {
   private readonly worker: Worker
   private readonly channel?: ChannelHost
   private readonly pending = new Map<number, Pending>()
-  private readonly secrets = new Map<number, SecretRegion>()
+  private readonly secrets = new Map<number, Secret>()
   private nextId = 1
   private readonly ready: Promise<void>
 
@@ -94,8 +138,13 @@ class CoreWorker {
     return this.ready
   }
 
-  async call(method: string, args: unknown[], secret?: SecretRegion) {
-    await this.ready
+  async call(method: string, args: unknown[], secret?: Secret) {
+    try {
+      await this.ready
+    } catch (e) {
+      secret?.release()
+      throw e
+    }
     const id = this.nextId++
     if (!this.channel) {
       if (kTreeMethods.has(method)) {
@@ -123,18 +172,9 @@ class CoreWorker {
     id: number,
     method: string,
     args: unknown[],
-    secret?: SecretRegion,
+    secret?: Secret,
   ) {
-    let bytes: Uint8Array | undefined
-    if (secret) {
-      try {
-        const mapped = mapRegion(secret)
-        bytes = mapped.slice()
-        mapped.fill(0)
-      } finally {
-        secret.handle.close()
-      }
-    }
+    const bytes = secret?.use((b) => b.slice())
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject })
       this.worker.postMessage(
@@ -187,14 +227,8 @@ class CoreWorker {
       channel.respondError('no secret for call')
       return
     }
-    const bytes = mapRegion(secret)
-    try {
-      channel.respondSecret(bytes)
-    } finally {
-      bytes.fill(0)
-      this.secrets.delete(callId)
-      secret.handle.close()
-    }
+    this.secrets.delete(callId)
+    secret.use((bytes) => channel.respondSecret(bytes))
   }
 
   private releaseSecret(id: number) {
@@ -203,19 +237,15 @@ class CoreWorker {
       return
     }
     this.secrets.delete(id)
-    try {
-      mapRegion(secret).fill(0)
-    } finally {
-      secret.handle.close()
-    }
+    secret.release()
   }
 }
 
 // MOJO_RESULT_OK.
 const kMojoResultOk = 0
 
-function mapRegion(secret: SecretRegion): Uint8Array {
-  const mapped = secret.handle.mapBuffer(0, secret.size)
+function mapRegion(handle: RegionHandle, size: number): Uint8Array {
+  const mapped = handle.mapBuffer(0, size)
   if (mapped.result !== kMojoResultOk) {
     throw new Error('cannot map secret')
   }
@@ -296,7 +326,7 @@ class ZCashCoreImpl {
     key: K,
     method: string,
     args: unknown[],
-    secret?: SecretRegion,
+    secret?: Secret,
   ) {
     try {
       const value = await this.worker.call(method, args, secret)
@@ -326,11 +356,9 @@ class ZCashCoreImpl {
   finalize(
     provenTx: number[],
     transparentSignatures: number[][],
-    orchardSk: { buffer: SecretRegion['handle'] } | null,
+    orchardSk: MojoSecret | null,
   ) {
-    const secret = orchardSk
-      ? { handle: orchardSk.buffer, size: 32 }
-      : undefined
+    const secret = orchardSk ? new Secret(orchardSk, 32) : undefined
     return this.reply(
       'transaction',
       'finalize',
@@ -340,15 +368,17 @@ class ZCashCoreImpl {
   }
 
   deriveOrchardAccounts(
-    seed: { buffer: SecretRegion['handle'] },
+    seed: MojoSecret,
     seedSize: number,
     testnet: boolean,
     accounts: number[],
   ) {
-    return this.reply('keys', 'deriveOrchardAccounts', [testnet, accounts], {
-      handle: seed.buffer,
-      size: seedSize,
-    })
+    return this.reply(
+      'keys',
+      'deriveOrchardAccounts',
+      [testnet, accounts],
+      new Secret(seed, seedSize),
+    )
   }
 
   decodeActions(request: unknown) {
