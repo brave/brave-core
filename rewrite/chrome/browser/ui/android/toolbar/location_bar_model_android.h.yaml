@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Derive LocationBarModelAndroid from BraveLocationBarModelDelegate.
+
+      BraveLocationBarModelDelegate comes from
+      brave/browser/ui/toolbar/brave_location_bar_model_delegate.h, which the
+      chromium_src shadow includes before this header.
+    rename_class:
+      class_name: ChromeLocationBarModelDelegate
+      rename: BraveLocationBarModelDelegate

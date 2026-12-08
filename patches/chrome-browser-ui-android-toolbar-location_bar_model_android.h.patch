@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/android/toolbar/location_bar_model_android.h b/chrome/browser/ui/android/toolbar/location_bar_model_android.h
+index b1f6667bd41a3f8eb9f2bea41a639cfc0a3edbfc..0940469f2c698154c89942dfeeddbfec4d1cf5a1 100644
+--- a/chrome/browser/ui/android/toolbar/location_bar_model_android.h
++++ b/chrome/browser/ui/android/toolbar/location_bar_model_android.h
+@@ -17,7 +17,7 @@ class WebContents;
+ }  // namespace content
+ 
+ // Owns a LocationBarModel and provides a way for Java to interact with it.
+-class LocationBarModelAndroid : public ChromeLocationBarModelDelegate {
++class LocationBarModelAndroid : public BraveLocationBarModelDelegate {
+  public:
+   LocationBarModelAndroid() = delete;
+ 
