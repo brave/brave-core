@@ -425,6 +425,7 @@ public class BraveToolbarManager extends ToolbarManager
         if (mBraveCollapsedUrlChipCoordinator != null) return;
         BrowserStateBrowserControlsVisibilityDelegate controlsVisibilityDelegate =
                 mBrowserControlsSizer.getBrowserVisibilityDelegate();
+        assert controlsVisibilityDelegate != null;
         // Release-safe bail-out: `assert` is stripped in release builds, and the delegate is
         // only null before browser-controls init, which the chip never needs to precede.
         if (controlsVisibilityDelegate == null) return;
