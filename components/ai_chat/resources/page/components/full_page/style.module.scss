@@ -60,6 +60,13 @@
       visibility var(--animation-duration) allow-discrete;
   }
 
+  // Become visible right away when opening so the filter input can take focus
+  // on the first frame, and only hide once the closing animation ends.
+  &.animated.open {
+    transition-duration:
+      var(--animation-duration), var(--animation-duration), 0s;
+  }
+
   @media (max-width: 1024px) {
     position: fixed;
     z-index: 2;
