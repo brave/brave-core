@@ -5,7 +5,8 @@
 
 #include "brave/browser/ui/tabs/test/pinned_tab_reset_browsertest.h"
 
-#include <string>
+#include <optional>
+#include <string_view>
 
 #include "base/command_line.h"
 #include "base/test/run_until.h"
@@ -281,7 +282,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
       profile->GetPrefs()->GetList(prefs::kPinnedTabs);
   ASSERT_EQ(1u, pinned_tabs.size());
   ASSERT_TRUE(pinned_tabs[0].is_dict());
-  const std::string* url = pinned_tabs[0].GetDict().FindString("url");
+  std::optional<std::string_view> url = pinned_tabs[0].GetDict().FindStr("url");
   ASSERT_TRUE(url);
   EXPECT_EQ(other_url_.spec(), *url);
 
