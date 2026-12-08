@@ -1,8 +1,8 @@
 diff --git a/ui/accessibility/accessibility_features.cc b/ui/accessibility/accessibility_features.cc
-index a4de1d38ba364761397082985b9018477f5f8703..c7f5feb6b91549118e59c2cfe737eb543b62e6c7 100644
+index 5b7b9beb48775e95c7d8ed42f3a16d80724a6bfd..e99fd8b7dd7cff3a970b9aa122b1761d00d76c1e 100644
 --- a/ui/accessibility/accessibility_features.cc
 +++ b/ui/accessibility/accessibility_features.cc
-@@ -375,7 +375,7 @@ bool IsReadAnythingReadAloudPhraseHighlightingEnabled() {
+@@ -389,7 +389,7 @@ bool IsReadAnythingReadAloudPhraseHighlightingEnabled() {
        ::features::kReadAnythingReadAloudPhraseHighlighting);
  }
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_popup_view_views.cc b/chrome/browser/ui/views/omnibox/omnibox_popup_view_views.cc
-index 7093f53ee902d0afeaf9f534e3436c74e65d6202..574edf7cb7a1f9632575c98793dcca529fca6fe8 100644
+index 9068bee343264ff56fccbc38fed819813fa034b1..82e980fb83692496b0d24f18c6049c7aa8d55b18 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_popup_view_views.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_popup_view_views.cc
-@@ -79,14 +79,14 @@ std::optional<gfx::Rect> GetDebugWidgetBounds(
+@@ -80,14 +80,14 @@ std::optional<gfx::Rect> GetDebugWidgetBounds(
    // Calculate the frame's X position so the widget's right edge aligns with the
    // content area's right edge.
    const gfx::Insets shadow_insets =
@@ -19,7 +19,7 @@ index 7093f53ee902d0afeaf9f534e3436c74e65d6202..574edf7cb7a1f9632575c98793dcca52
  
    return frame_bounds;
  }
-@@ -113,13 +113,13 @@ class OmniboxPopupViewViews::PopupWidget final : public ThemeCopyingWidget {
+@@ -114,13 +114,13 @@ class OmniboxPopupViewViews::PopupWidget final : public ThemeCopyingWidget {
      params.parent = parent_widget->GetNativeView();
      params.context = parent_widget->GetNativeWindow();
  
@@ -35,7 +35,7 @@ index 7093f53ee902d0afeaf9f534e3436c74e65d6202..574edf7cb7a1f9632575c98793dcca52
          contents, contents->location_bar_view_, /*forward_mouse_events=*/true));
    }
  
-@@ -737,12 +737,12 @@ gfx::Rect OmniboxPopupViewViews::GetTargetBounds() const {
+@@ -756,12 +756,12 @@ gfx::Rect OmniboxPopupViewViews::GetTargetBounds() const {
    // Add enough space on the top and bottom so it looks like there is the same
    // amount of space between the text and the popup border as there is in the
    // interior between each row of text.
@@ -50,7 +50,7 @@ index 7093f53ee902d0afeaf9f534e3436c74e65d6202..574edf7cb7a1f9632575c98793dcca52
    content_rect.set_height(popup_height);
  
    if (omnibox::IsWebUIOmniboxPopupEnabled() &&
-@@ -756,7 +756,7 @@ gfx::Rect OmniboxPopupViewViews::GetTargetBounds() const {
+@@ -775,7 +775,7 @@ gfx::Rect OmniboxPopupViewViews::GetTargetBounds() const {
    }
  
    // Finally, expand the widget to accommodate the custom-drawn shadows.

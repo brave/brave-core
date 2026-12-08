@@ -28,29 +28,29 @@ export function getHtml(this: LeoModelSelectorElement) {
       <div class="menu-section-title">
         <span>$i18n{braveLeoModelSectionTitle}</span>
       </div>
-      ${this.models.map((entry) => html`
-        <leo-option value="${entry.model.key}">
+      ${this.models.map((item) => html`
+        <leo-option value="${item.model.key}">
           <div class="menu-item-with-icon">
             <leo-icon
               class="model-icon"
-              name="${getModelIcon(entry.model)}">
+              name="${getModelIcon(item.model)}">
             </leo-icon>
             <div class="model-info">
-              <div>${entry.model.displayName}</div>
-              ${entry.model.options.leoModelOptions
+              <div>${item.model.displayName}</div>
+              ${item.model.options.leoModelOptions
                   !== undefined ? html`
                 <p class="model-subtitle">
-                  ${entry.subtitle}
+                  ${item.subtitle}
                 </p>
               ` : html`
                 <p class="model-subtitle">
-                  ${entry.model.options
+                  ${item.model.options
                       .customModelOptions
                       ?.modelRequestName}
                 </p>
               `}
             </div>
-            ${this.shouldShowPremiumLabel_(entry)
+            ${this.shouldShowPremiumLabel_(item)
                 ? html`
               <leo-label mode="outline" color="blue">
                 $i18n{braveLeoPremiumLabelNonPremium}

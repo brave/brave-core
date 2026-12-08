@@ -347,6 +347,24 @@ def filter_dependencies():
     print()
 
 
+def check_backports():
+    """Fails if vendoring dropped a fix backported into a vendored crate.
+
+    Binaryen made `renameFunctions()` non-templated in
+    https://github.com/WebAssembly/binaryen/pull/9411, without which linking
+    wasm-opt with the hermetic clang fails on an undefined symbol. Once
+    wasm-opt bundles a binaryen with the fix, this check passes by itself and
+    can go.
+    """
+    header = Path('vendor/wasm-opt-sys/binaryen/src/ir/module-utils.h')
+    if 'template<typename T> void renameFunctions(' in header.read_text():
+        raise RuntimeError(
+            f'{header} lacks binaryen#9411: backport it to module-utils.h and '
+            'module-utils.cpp, and update their hashes in '
+            'vendor/wasm-opt-sys/.cargo-checksum.json'
+        )
+
+
 def create_cargo_config():
     # Create .cargo directory and write config.toml
     cargo_config = {
@@ -387,6 +405,7 @@ def main():
         filter_dependencies()
         create_dependency_placeholders()
         create_cargo_config()
+    check_backports()
 
 
 if __name__ == '__main__':

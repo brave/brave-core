@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
+index 7bb3db6a3451ca70fa51eee307260cf43649c79d..f41f12e3fffb7d43ec8654ae17bf1820a386037c 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
+@@ -317,7 +317,7 @@ public class TopToolbarCoordinator implements Toolbar, TopControlLayer {
+                         mToolbarLayout,
+                         () -> toolbarDataProvider.getTab());
+ 
+-        ViewStub signinButtonStub = mToolbarLayout.findViewById(R.id.signin_button_stub);
++        ViewStub signinButtonStub = null;
+         if (signinButtonStub != null) {
+             mSigninButtonCoordinator =
+                     new SigninButtonCoordinator(

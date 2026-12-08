@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_view.cc b/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
-index 389a8bc29f9917bbdb638bbc579d5d2f3a9a5700..a730d1bf925e5006aa58289c96507459f44bc43e 100644
+index 2a6bbf6fe41f18b5b6c99ed584108459827b4bb0..d802ff4c77cb59d335c5059228bce9d1de6b5834 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
-@@ -490,6 +490,8 @@ void TabStripView::OnChildMoved(TabCollectionNode* moved_node) {
+@@ -448,6 +448,8 @@ void TabStripView::OnChildMoved(TabCollectionNode* moved_node) {
  
    if (is_active_tab || has_focus) {
      switch (moved_node->type()) {
@@ -11,7 +11,7 @@ index 389a8bc29f9917bbdb638bbc579d5d2f3a9a5700..a730d1bf925e5006aa58289c96507459
        case TabCollectionNode::Type::TAB: {
          const tabs::TabInterface* tab =
              std::get<tabs::ConstDanglingUntriagedTabInterface>(
-@@ -814,8 +816,14 @@ void TabStripView::SetScrollViewProperties(views::ScrollView* scroll_view) {
+@@ -822,8 +824,14 @@ void TabStripView::SetScrollViewProperties(views::ScrollView* scroll_view) {
      scroll_view->SetOverflowGradientMask(
          views::ScrollView::GradientDirection::kVertical);
      scroll_view->SetVerticalScrollBar(
@@ -28,7 +28,7 @@ index 389a8bc29f9917bbdb638bbc579d5d2f3a9a5700..a730d1bf925e5006aa58289c96507459
    } else {
      scroll_view->SetHorizontalScrollBarMode(
          views::ScrollView::ScrollBarMode::kHiddenButEnabled);
-@@ -1025,7 +1033,7 @@ void TabStripView::EnableOverflowVisuals(views::ScrollView* scroll_view) {
+@@ -1019,7 +1027,7 @@ void TabStripView::EnableOverflowVisuals(views::ScrollView* scroll_view) {
    if (orientation_ == TabStripOrientation::kVertical) {
      scroll_view->SetDrawOverflowIndicator(true);
      scroll_view->SetVerticalScrollBarMode(

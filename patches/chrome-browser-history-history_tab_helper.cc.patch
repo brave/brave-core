@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/history/history_tab_helper.cc b/chrome/browser/history/history_tab_helper.cc
-index 90b18a1b274105dec4fb0252106192ccd946d161..7c674bca53994d76c7f7bd3e3d936b79e9d3a5e7 100644
+index ecd3a731279152aa5740a3b505976f4d78d8cd33..63af59dd2c942a55b12aeb491dcd9f666d3307aa 100644
 --- a/chrome/browser/history/history_tab_helper.cc
 +++ b/chrome/browser/history/history_tab_helper.cc
-@@ -648,6 +648,9 @@ void HistoryTabHelper::TitleWasSet(NavigationEntry* entry) {
+@@ -676,6 +676,9 @@ void HistoryTabHelper::TitleWasSet(NavigationEntry* entry) {
  }
  
  history::HistoryService* HistoryTabHelper::GetHistoryService() {

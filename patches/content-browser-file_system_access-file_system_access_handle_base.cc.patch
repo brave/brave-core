@@ -1,5 +1,5 @@
 diff --git a/content/browser/file_system_access/file_system_access_handle_base.cc b/content/browser/file_system_access/file_system_access_handle_base.cc
-index e6ab66e53750add9bc43c901a049b69f219aa948..8f37b482fae94f06f5b38d114754d2090b38e0f4 100644
+index b4a8ef7716030af3a37c34f529c60414c7ad56e8..6a4ce9456c5a8b74496c892c8490dec04abd6c72 100644
 --- a/content/browser/file_system_access/file_system_access_handle_base.cc
 +++ b/content/browser/file_system_access/file_system_access_handle_base.cc
 @@ -350,6 +350,11 @@ void FileSystemAccessHandleBase::DoMove(

@@ -1,27 +1,29 @@
 diff --git a/chrome/browser/actor/execution_engine.cc b/chrome/browser/actor/execution_engine.cc
-index 1046ee8d4033f8614c0c93886db85f2efbfc5b3c..9420eddce92c592a6f9612b0ffbdbf16b2e07c28 100644
+index f0b7137a1acb175c32e97ea821cb97e2395535c7..a5853b8348a7ceba1d3a1b0087ff0431e5a3023d 100644
 --- a/chrome/browser/actor/execution_engine.cc
 +++ b/chrome/browser/actor/execution_engine.cc
-@@ -1591,6 +1591,14 @@ void ExecutionEngine::SafetyChecksForNextAction() {
+@@ -1707,6 +1707,13 @@ void ExecutionEngine::SafetyChecksForExecutingTool() {
    content::RenderFrameHost* main_frame = web_contents.GetPrimaryMainFrame();
    const GURL url = GetEffectiveUrlForGating(
        main_frame->GetLastCommittedURL(), main_frame->GetLastCommittedOrigin());
-+  BRAVE_MAY_ACT_ON_URL_INTERNAL(
-+      base::BindOnce([](MayActOnUrlBlockReason block_reason) {
-+        return BlockReasonToResultCode(block_reason,
-+                                       /*for_navigation=*/false);
-+      })
-+          .Then(base::BindOnce(&ExecutionEngine::DidFinishAsyncSafetyChecks,
-+                               GetActionSequenceWeakPtr(),
-+                               main_frame->GetLastCommittedOrigin())))
++  if (BlockExtensionStorePageAction(
++          *journal_, task_->id(), url,
++          base::BindOnce(&ExecutionEngine::DidFinishAsyncSafetyChecks,
++                         GetActSequenceWeakPtr(),
++                         main_frame->GetLastCommittedOrigin()))) {
++    return;
++  }
    GetOriginGatingChecker().ComputeGatingDecision(
        std::make_unique<PageActionGatingContext>(web_contents.GetWeakPtr()),
        GateableEvent(origin_gating::PageActionEvent{
-@@ -1939,6 +1947,7 @@ const EnterprisePolicyChecker& ExecutionEngine::GetEnterprisePolicyChecker()
+@@ -2104,6 +2111,10 @@ const EnterprisePolicyChecker& ExecutionEngine::GetEnterprisePolicyChecker()
  void ExecutionEngine::IsAcceptableNavigationDestination(
      const GURL& url,
      DecisionCallbackWithReason callback) {
-+  BRAVE_MAY_ACT_ON_URL_INTERNAL(std::move(callback))
++  if (BlockExtensionStoreNavigation(*journal_, task_->id(), url,
++                                    callback)) {
++    return;
++  }
    GetOriginGatingChecker().ComputeGatingDecision(
        std::make_unique<OriginGatingDecisionContext>(),
        GateableEvent(origin_gating::NavigationRequestEvent{.source = GURL(),

@@ -1,8 +1,8 @@
 diff --git a/components/captive_portal/content/captive_portal_service.cc b/components/captive_portal/content/captive_portal_service.cc
-index c8d8bdade49738443ff8cfa58bdbdac342cba11b..d658a091f80bf0e102d605af8a526c856faaa7cf 100644
+index 0c8621f769eb19e81ac155e0428d6303438161cb..1281115b5e10b5064d0a028b3422f7ee6692ab03 100644
 --- a/components/captive_portal/content/captive_portal_service.cc
 +++ b/components/captive_portal/content/captive_portal_service.cc
-@@ -238,8 +238,7 @@ void CaptivePortalService::ResetBackoffEntry(CaptivePortalResult result) {
+@@ -245,8 +245,7 @@ void CaptivePortalService::ResetBackoffEntry(CaptivePortalResult result) {
  void CaptivePortalService::UpdateEnabledState() {
    DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
    bool enabled_before = enabled_;

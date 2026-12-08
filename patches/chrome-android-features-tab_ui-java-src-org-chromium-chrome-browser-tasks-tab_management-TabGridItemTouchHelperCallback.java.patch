@@ -1,8 +1,8 @@
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridItemTouchHelperCallback.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridItemTouchHelperCallback.java
-index 623c6e7906000490d551bce29c7c8192acd86af2..a4c708dc758d61dde59d39d36c429fc0ae894785 100644
+index a2e0e5bf7da1e9641a0ec127b72da9570ed547da..9d13a0989b3f1099213098298262dcdc4e54f589 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridItemTouchHelperCallback.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridItemTouchHelperCallback.java
-@@ -78,7 +78,7 @@ public class TabGridItemTouchHelperCallback extends TabListItemTouchHelperCallba
+@@ -79,7 +79,7 @@ public class TabGridItemTouchHelperCallback extends TabListItemTouchHelperCallba
      private final @Nullable UngroupBarStatusHandler mUngroupBarStatusHandler;
      private final int mLongPressDpThresholdSquared;
      private final TabGroupCreationDialogManager mTabGroupCreationDialogManager;

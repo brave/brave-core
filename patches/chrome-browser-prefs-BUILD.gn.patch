@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
-index fd4a1c2e2008ca3defc993befef944e6106f019c..813fa449ff6ca6a5677b46bb93523a2b8e07eacc 100644
+index 69141d4c13d14f5ce400cf6de4956f7d1eae1c5d..4305cf6a167539bd94eb1c4abee9ccab54061e0a 100644
 --- a/chrome/browser/prefs/BUILD.gn
 +++ b/chrome/browser/prefs/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index fd4a1c2e2008ca3defc993befef944e6106f019c..813fa449ff6ca6a5677b46bb93523a2b
  import("//build/config/ozone.gni")
  import("//chrome/common/features.gni")
  import("//components/enterprise/buildflags/buildflags.gni")
-@@ -216,6 +217,7 @@ source_set("impl") {
+@@ -217,6 +218,7 @@ source_set("impl") {
      "//services/preferences/tracked:features",
      "//ui/webui:buildflags",
    ]
@@ -18,7 +18,7 @@ index fd4a1c2e2008ca3defc993befef944e6106f019c..813fa449ff6ca6a5677b46bb93523a2b
  
    if (enable_print_preview) {
      deps += [
-@@ -533,6 +535,7 @@ source_set("util_impl") {
+@@ -534,6 +536,7 @@ source_set("util_impl") {
    deps = [
      ":util",
      "//base",

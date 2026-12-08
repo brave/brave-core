@@ -19,6 +19,7 @@
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "build/build_config.h"
+#include "chrome/browser/command_updater_impl.h"
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -61,7 +62,8 @@ class BraveBrowserCommandController : public chrome::BrowserCommandController
  protected:
   void OnTabChangedAt(tabs::TabInterface* tab,
                       TabChangeType change_type) override;
-  void OnTabPinnedStateChanged(tabs::TabInterface* tab, int index) override;
+  void OnTabPinnedStateChanged(tabs::TabHandle tab) override;
+  void OnTabAudioChanged(tabs::TabInterface* tab) override;
   void OnTabStripModelChanged(
       TabStripModel* tab_strip_model,
       const TabStripModelChange& change,
@@ -112,6 +114,7 @@ class BraveBrowserCommandController : public chrome::BrowserCommandController
   // Captures the active tab for IDC_SCREENSHOT_* without showing the bubble.
   void ExecuteScreenshotCapture(int id);
   void UpdateCommandsForTabs();
+  void UpdateCommandsForAudio();
   void UpdateCommandsForSend();
   // Enables IDC_BLOCK_ELEMENTS only when the active tab is an http(s) page,
   // where the element picker can run.
@@ -123,6 +126,7 @@ class BraveBrowserCommandController : public chrome::BrowserCommandController
   bool ExecuteBraveCommandWithDisposition(
       int id,
       ui::mojom::WindowOpenDisposition disposition,
+      std::optional<actions::ActionInvocationContext> context,
       base::TimeTicks time_stamp);
 
   // Switches the tab strip mode and updates the layout for it.

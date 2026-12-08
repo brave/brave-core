@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-index 3d6dba860be405edf4222ee870ef0260d7fbf4b6..6502dcbb481e9019a44c186bb7f70c8dd89e8df8 100644
+index 7d10a1e92d4bc65767fd623f550104ea040460ec..149b3587c0fd354934f681932c1b8e1a996165cb 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 @@ -7,6 +7,7 @@
