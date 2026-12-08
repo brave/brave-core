@@ -6,7 +6,7 @@
 #include "brave/browser/ui/webui/settings/night_mode/night_mode_handler.h"
 
 #include <optional>
-#include <string>
+#include <string_view>
 
 #include "base/check_deref.h"
 #include "base/check_op.h"
@@ -75,7 +75,7 @@ void NightModeHandler::HandleGetExcludedSites(const base::ListValue& args) {
 void NightModeHandler::HandleValidateSite(const base::ListValue& args) {
   CHECK_EQ(args.size(), 2U);
   AllowJavascript();
-  const std::string* input = args[1].GetIfString();
+  std::optional<std::string_view> input = args[1].GetIfStr();
   std::optional<GURL> url =
       input ? night_mode::ParseSiteInput(*input) : std::nullopt;
   ResolveJavascriptCallback(args[0],
@@ -84,7 +84,7 @@ void NightModeHandler::HandleValidateSite(const base::ListValue& args) {
 
 void NightModeHandler::HandleAddExcludedSite(const base::ListValue& args) {
   CHECK_EQ(args.size(), 1U);
-  const std::string* input = args[0].GetIfString();
+  std::optional<std::string_view> input = args[0].GetIfStr();
   if (!input) {
     return;
   }
@@ -95,7 +95,7 @@ void NightModeHandler::HandleAddExcludedSite(const base::ListValue& args) {
 
 void NightModeHandler::HandleRemoveExcludedSite(const base::ListValue& args) {
   CHECK_EQ(args.size(), 1U);
-  const std::string* host = args[0].GetIfString();
+  std::optional<std::string_view> host = args[0].GetIfStr();
   if (!host) {
     return;
   }
