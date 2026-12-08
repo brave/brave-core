@@ -324,9 +324,8 @@ NSURLRequest* BraveWebClient::GetAlternateRequest(web::WebState* webState,
   return nil;
 }
 
-bool BraveWebClient::ShouldBlockUniversalLinksForURL(
-    web::BrowserState* browser_state,
-    const GURL& url) const {
+bool BraveWebClient::ShouldBlockUniversalLinksForURL(web::WebState* web_state,
+                                                     const GURL& url) const {
   // TODO(https://github.com/brave/brave-browser/issues/59555): Adopt this
   // upstream hook (added in df474c52db32a) in place of our own
   // ShouldBlockUniversalLinks override above.
