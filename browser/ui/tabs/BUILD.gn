@@ -68,6 +68,7 @@ source_set("tabs_public") {
     ]
     public_deps += [
       "//chrome/browser/ui/tabs:tab_strip_model_observer",
+      "//components/tabs:public",
       "//content/public/browser",
       "//ui/events",
       "//ui/views",

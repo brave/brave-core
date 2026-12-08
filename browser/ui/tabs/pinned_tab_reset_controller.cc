@@ -334,8 +334,11 @@ void PinnedTabResetController::OnTabStripModelChanged(
   }
 }
 
-void PinnedTabResetController::OnTabPinnedStateChanged(tabs::TabInterface* tab,
-                                                       int index) {
+void PinnedTabResetController::OnTabPinnedStateChanged(tabs::TabHandle handle) {
+  tabs::TabInterface* tab = handle.Get();
+  if (!tab) {
+    return;
+  }
   content::WebContents* contents = tab->GetContents();
   if (!contents) {
     return;
