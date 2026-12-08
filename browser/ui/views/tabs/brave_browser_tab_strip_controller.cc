@@ -92,41 +92,6 @@ BraveBrowserTabStripController::BraveBrowserTabStripController(
 
 BraveBrowserTabStripController::~BraveBrowserTabStripController() = default;
 
-void BraveBrowserTabStripController::ShimmerDuplicateTabs(
-    tabs::TabInterface* source,
-    const std::vector<tabs::TabInterface*>& duplicates) {
-  // |tabstrip_| is null while Chromium's vertical tabs are shown in its place.
-  // They don't use BraveTab, so there's nothing to highlight then.
-  if (!tabstrip_ ||
-      !brave_tabs::IsDuplicateTabShimmerEnabled(
-          GetBrowserWindowInterface()->GetProfile()->GetPrefs())) {
-    return;
-  }
-
-  const int source_index = model_->GetIndexOfTab(source);
-  std::vector<std::pair<int, BraveTab*>> duplicate_tabs;
-  for (tabs::TabInterface* tab : duplicates) {
-    const int index = model_->GetIndexOfTab(tab);
-
-    // Skip tabs the user can't see, e.g. in a collapsed group or tree, or
-    // scrolled out of view.
-    auto* tab_view = views::AsViewClass<BraveTab>(tabstrip_->tab_at(index));
-    if (!tab_view || tab_view->closing() ||
-        tab_view->GetVisibleBounds().IsEmpty()) {
-      continue;
-    }
-
-    duplicate_tabs.emplace_back(std::abs(index - source_index), tab_view);
-  }
-
-  // Nearest to the `source` first, so the highlight spreads out from it.
-  std::stable_sort(
-      duplicate_tabs.begin(), duplicate_tabs.end(),
-      [](const auto& a, const auto& b) { return a.first < b.first; });
-  PlayDuplicateShimmers(
-      base::ToVector(duplicate_tabs, &std::pair<int, BraveTab*>::second));
-}
-
 int BraveBrowserTabStripController::GetTreeHeight(
     const tree_tab::TreeTabNodeId& id) const {
   return static_cast<BraveTabStripModel*>(model_.get())
@@ -580,4 +545,39 @@ void BraveBrowserTabStripController::ExpandAllCollapsedAncestors(
     auto target_ancestor = *collapsed_ancestor;
     SetTreeTabNodeCollapsed(target_ancestor, false);
   }
+}
+
+void BraveBrowserTabStripController::ShimmerDuplicateTabs(
+    tabs::TabInterface* source,
+    const std::vector<tabs::TabInterface*>& duplicates) {
+  // |tabstrip_| is null while Chromium's vertical tabs are shown in its place.
+  // They don't use BraveTab, so there's nothing to highlight then.
+  if (!tabstrip_ ||
+      !brave_tabs::IsDuplicateTabShimmerEnabled(
+          GetBrowserWindowInterface()->GetProfile()->GetPrefs())) {
+    return;
+  }
+
+  const int source_index = model_->GetIndexOfTab(source);
+  std::vector<std::pair<int, BraveTab*>> duplicate_tabs;
+  for (tabs::TabInterface* tab : duplicates) {
+    const int index = model_->GetIndexOfTab(tab);
+
+    // Skip tabs the user can't see, e.g. in a collapsed group or tree, or
+    // scrolled out of view.
+    auto* tab_view = views::AsViewClass<BraveTab>(tabstrip_->tab_at(index));
+    if (!tab_view || tab_view->closing() ||
+        tab_view->GetVisibleBounds().IsEmpty()) {
+      continue;
+    }
+
+    duplicate_tabs.emplace_back(std::abs(index - source_index), tab_view);
+  }
+
+  // Nearest to the `source` first, so the highlight spreads out from it.
+  std::stable_sort(
+      duplicate_tabs.begin(), duplicate_tabs.end(),
+      [](const auto& a, const auto& b) { return a.first < b.first; });
+  PlayDuplicateShimmers(
+      base::ToVector(duplicate_tabs, &std::pair<int, BraveTab*>::second));
 }

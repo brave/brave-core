@@ -229,8 +229,7 @@ END_METADATA
 
 BraveTab::BraveTab(tabs::TabHandle handle, TabSlotController* controller)
     : Tab(handle, controller) {
-  // The duplicate highlight: the tab glows once, in place, without anything
-  // moving, so it doesn't read as a loading indicator.
+  // How long the duplicate highlight plays.
   duplicate_shimmer_animation_.SetDuration(base::Milliseconds(1200));
 
   if (base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {

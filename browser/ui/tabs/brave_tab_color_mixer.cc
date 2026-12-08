@@ -178,12 +178,12 @@ void AddBraveTabThemeColorMixer(ui::ColorProvider* provider,
                             nala::kColorDesktopbrowserTabbarHoverTabVertical)};
   }
 
-  // The duplicate tab highlight is a thin outline, so it uses opaque colors.
+  // Color of the duplicate tab highlight's tint and inner glow.
   if (key.custom_theme) {
     mixer[kColorBraveTabDuplicateShimmer] = {
         kColorTabForegroundActiveFrameActive};
   } else {
-    // A lighter primary on dark tabs so the outline stands out.
+    // A lighter primary on dark tabs so the glow stands out.
     mixer[kColorBraveTabDuplicateShimmer] = {
         key.color_mode == ui::ColorProviderKey::ColorMode::kDark
             ? nala::kColorPrimary50
