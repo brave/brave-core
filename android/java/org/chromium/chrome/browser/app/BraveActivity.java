@@ -183,7 +183,6 @@ import org.chromium.chrome.browser.prefetch.settings.PreloadPagesSettingsBridge;
 import org.chromium.chrome.browser.prefetch.settings.PreloadPagesState;
 import org.chromium.chrome.browser.privacy.settings.BravePrivacySettings;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.rate.BraveRateDialogFragment;
 import org.chromium.chrome.browser.rate.RateUtils;
 import org.chromium.chrome.browser.rewards.adaptive_captcha.AdaptiveCaptchaHelper;
@@ -1130,7 +1129,8 @@ public abstract class BraveActivity extends ChromeActivity
         setLoadedFeed(false);
         setComesFromNewTab(false);
         setNewsItemsFeedCards(null);
-        BraveSearchEngineUtils.initializeBraveSearchEngineStates(getTabModelSelector());
+        BraveSearchEngineUtils.initializeBraveSearchEngineStates(
+                getTabModelSelector(), getOriginalProfile());
         if (intent != null
                 && intent.getBooleanExtra(BraveWalletActivity.RESTART_WALLET_ACTIVITY, false)) {
             openBraveWallet(
@@ -1249,10 +1249,9 @@ public abstract class BraveActivity extends ChromeActivity
     @Override
     public void onPreferenceChange() {
         String captchaID =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                        .getString(BravePref.SCHEDULED_CAPTCHA_ID);
+                UserPrefs.get(getOriginalProfile()).getString(BravePref.SCHEDULED_CAPTCHA_ID);
         String paymentID =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+                UserPrefs.get(getOriginalProfile())
                         .getString(BravePref.SCHEDULED_CAPTCHA_PAYMENT_ID);
         if (BraveQAPreferences.shouldVlogRewards()) {
             Log.e(
@@ -1289,10 +1288,9 @@ public abstract class BraveActivity extends ChromeActivity
 
     public void maybeSolveAdaptiveCaptcha() {
         String captchaID =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                        .getString(BravePref.SCHEDULED_CAPTCHA_ID);
+                UserPrefs.get(getOriginalProfile()).getString(BravePref.SCHEDULED_CAPTCHA_ID);
         String paymentID =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+                UserPrefs.get(getOriginalProfile())
                         .getString(BravePref.SCHEDULED_CAPTCHA_PAYMENT_ID);
         if (!TextUtils.isEmpty(captchaID) && !TextUtils.isEmpty(paymentID)) {
             AdaptiveCaptchaHelper.startAttestation(captchaID, paymentID);
@@ -1313,15 +1311,15 @@ public abstract class BraveActivity extends ChromeActivity
 
         BraveVpnNativeWorker.getInstance().reloadPurchasedState();
 
-        BraveHelper.maybeMigrateSettings();
+        BraveHelper.maybeMigrateSettings(getOriginalProfile());
 
         PrefChangeRegistrar mPrefChangeRegistrar = PrefServiceUtil.createFor(getCurrentProfile());
         mPrefChangeRegistrar.addObserver(BravePref.SCHEDULED_CAPTCHA_ID, this);
 
-        if (UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+        if (UserPrefs.get(getOriginalProfile())
                         .getInteger(BravePref.SCHEDULED_CAPTCHA_FAILED_ATTEMPTS)
                 >= MAX_FAILED_CAPTCHA_ATTEMPTS) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            UserPrefs.get(getOriginalProfile())
                     .setBoolean(BravePref.SCHEDULED_CAPTCHA_PAUSED, true);
         }
 
@@ -1329,11 +1327,10 @@ public abstract class BraveActivity extends ChromeActivity
             Log.e(
                     AdaptiveCaptchaHelper.TAG,
                     "Failed attempts : "
-                            + UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+                            + UserPrefs.get(getOriginalProfile())
                                     .getInteger(BravePref.SCHEDULED_CAPTCHA_FAILED_ATTEMPTS));
         }
-        if (!UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                .getBoolean(BravePref.SCHEDULED_CAPTCHA_PAUSED)) {
+        if (!UserPrefs.get(getOriginalProfile()).getBoolean(BravePref.SCHEDULED_CAPTCHA_PAUSED)) {
             maybeSolveAdaptiveCaptcha();
         }
 
@@ -1937,14 +1934,14 @@ public abstract class BraveActivity extends ChromeActivity
                             .readBoolean(BravePrivacySettings.PREF_FINGERPRINTING_PROTECTION, true);
             if (value) {
                 BraveShieldsContentSettings.setShieldsValue(
-                        ProfileManager.getLastUsedRegularProfile(),
+                        getOriginalProfile(),
                         "",
                         BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FINGERPRINTING,
                         BraveShieldsContentSettings.DEFAULT,
                         false);
             } else {
                 BraveShieldsContentSettings.setShieldsValue(
-                        ProfileManager.getLastUsedRegularProfile(),
+                        getOriginalProfile(),
                         "",
                         BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FINGERPRINTING,
                         BraveShieldsContentSettings.ALLOW_RESOURCE,
@@ -2078,12 +2075,12 @@ public abstract class BraveActivity extends ChromeActivity
         }
         String countryCode = Locale.getDefault().getCountry();
         if (sYandexRegions.contains(countryCode)) {
-            Profile lastUsedRegularProfile = ProfileManager.getLastUsedRegularProfile();
+            Profile regularProfile = getOriginalProfile();
             TemplateUrl yandexTemplateUrl =
                     BraveSearchEngineUtils.getTemplateUrlByShortName(
-                            lastUsedRegularProfile, OnboardingPrefManager.YANDEX);
+                            regularProfile, OnboardingPrefManager.YANDEX);
             if (yandexTemplateUrl != null) {
-                BraveSearchEngineUtils.setDSEPrefs(yandexTemplateUrl, lastUsedRegularProfile);
+                BraveSearchEngineUtils.setDSEPrefs(yandexTemplateUrl, regularProfile);
             }
         }
     }
@@ -2208,7 +2205,7 @@ public abstract class BraveActivity extends ChromeActivity
     public Profile getCurrentProfile() {
         Tab tab = getActivityTab();
         if (tab == null) {
-            return ProfileManager.getLastUsedRegularProfile();
+            return getOriginalProfile();
         }
 
         return Profile.fromWebContents(tab.getWebContents());
