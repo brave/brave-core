@@ -1409,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "清除隱私中心資料";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "要清除所有防護資料？";
+"privacyHub.clearAllDataPrompt" = "要清除所有隐私中心数据吗?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "隐藏";
@@ -1462,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "追蹤器最多的網站";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "清除隐私中心数据";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "隱私中心會顯示防護封鎖的數量。設定不會影響新分頁上的防護計數器。防護資料不會計入隱私視窗。";
 
@@ -1473,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "顯示 VPN 通知";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "重設防護已封鎖的所有項目數量。";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "清除防護資料";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "屏蔽";
@@ -1527,6 +1524,12 @@
 
 /* Default engine for private search. */
 "PrivateTabSearch" = "私人标签";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "询问 Leo";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "编辑快速搜索";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "快速搜索引擎";

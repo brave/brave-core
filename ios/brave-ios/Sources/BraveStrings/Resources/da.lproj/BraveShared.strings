@@ -1409,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "Ryd Privacy Hub-data";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "Vil du rydde alle Shields-data?";
+"privacyHub.clearAllDataPrompt" = "Ryd alle Privacy Hub-data?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "Skjul";
@@ -1462,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "Websted med flest trackere";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "Ryd Privacy Hub-data";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "Privacy Hub viser en optælling af, hvad Shields blokerede. Indstillingen vil ikke påvirke Shields-tælleren på ny fane-siden. Shields-data tælles ikke i private vinduer.";
 
@@ -1473,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "Vis VPN-advarsler";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "Nulstiller tællingen for alt, hvad Shields har blokeret.";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "Ryd Shields-data";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "Afskærmning";
@@ -1527,6 +1524,12 @@
 
 /* Default engine for private search. */
 "PrivateTabSearch" = "Privat Fane";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "Spørg Leo";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "Rediger hurtigsøgning";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "Kviksøgemaskiner";
