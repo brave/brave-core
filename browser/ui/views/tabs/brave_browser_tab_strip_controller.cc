@@ -53,17 +53,16 @@
 
 namespace {
 
-// Delay between the highlights of several duplicates, so they spread out from
-// the new page, capped so a long list doesn't trail on.
-constexpr base::TimeDelta kDuplicateHighlightStagger = base::Milliseconds(50);
-constexpr size_t kDuplicateHighlightMaxStaggerSteps = 4;
-
 // Plays the highlight on |tab_views| in order, the first one right away.
 void PlayDuplicateShimmers(base::span<BraveTab* const> tab_views) {
+  // Delay between the highlights of several duplicates, so they spread out
+  // from the new page, capped so a long list doesn't trail on.
+  constexpr base::TimeDelta kStagger = base::Milliseconds(50);
+  constexpr size_t kMaxStaggerSteps = 4;
+
   for (size_t i = 0; i < tab_views.size(); ++i) {
     const base::TimeDelta delay =
-        kDuplicateHighlightStagger *
-        static_cast<int>(std::min(i, kDuplicateHighlightMaxStaggerSteps));
+        kStagger * static_cast<int>(std::min(i, kMaxStaggerSteps));
     if (delay.is_zero()) {
       tab_views[i]->PlayDuplicateShimmer();
       continue;
@@ -120,7 +119,7 @@ void BraveBrowserTabStripController::ShimmerDuplicateTabs(
     duplicate_tabs.emplace_back(std::abs(index - source_index), tab_view);
   }
 
-  // Nearest to the new page first, so the highlight spreads out from it.
+  // Nearest to the `source` first, so the highlight spreads out from it.
   std::stable_sort(
       duplicate_tabs.begin(), duplicate_tabs.end(),
       [](const auto& a, const auto& b) { return a.first < b.first; });

@@ -84,9 +84,6 @@ double GetDuplicateHighlightIntensity(double value) {
   constexpr double kRiseEnd = 0.2;
   constexpr double kHoldEnd = 0.4;
 
-  if (value <= 0 || value >= 1) {
-    return 0;
-  }
   if (value < kRiseEnd) {
     return gfx::Tween::CalculateValue(gfx::Tween::EASE_OUT, value / kRiseEnd);
   }
@@ -330,9 +327,6 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
 
   const double intensity = GetDuplicateHighlightIntensity(
       duplicate_shimmer_animation_.GetCurrentValue());
-  if (intensity <= 0) {
-    return;
-  }
 
   gfx::ScopedCanvas scoped_canvas(canvas);
   const float scale = canvas->UndoDeviceScaleFactor();

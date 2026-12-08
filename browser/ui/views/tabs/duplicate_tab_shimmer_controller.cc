@@ -84,9 +84,7 @@ DuplicateTabShimmerController::DuplicateTabShimmerController(
     ShimmerCallback callback)
     : callback_(std::move(callback)), tab_strip_model_(model) {
   for (tabs::TabInterface* tab : *model) {
-    if (content::WebContents* contents = tab->GetContents()) {
-      last_pages_.emplace(tab->GetHandle(), GetKnownPage(contents));
-    }
+    last_pages_.emplace(tab->GetHandle(), GetKnownPage(tab->GetContents()));
   }
   model->AddObserver(this);
 }
@@ -100,9 +98,6 @@ void DuplicateTabShimmerController::OnTabStripModelChanged(
   switch (change.type()) {
     case TabStripModelChange::kInserted:
       for (const auto& inserted : change.GetInsert()->contents) {
-        if (!inserted.contents) {
-          continue;
-        }
         last_pages_.insert_or_assign(inserted.tab->GetHandle(),
                                      GetKnownPage(inserted.contents));
         MaybeReportDuplicates(inserted.tab);
@@ -116,10 +111,8 @@ void DuplicateTabShimmerController::OnTabStripModelChanged(
     case TabStripModelChange::kReplaced: {
       // e.g. a discarded tab being reloaded; it stays on the same page.
       const auto* replace = change.GetReplace();
-      if (replace->tab && replace->new_contents) {
-        last_pages_.insert_or_assign(replace->tab->GetHandle(),
-                                     GetKnownPage(replace->new_contents));
-      }
+      last_pages_.insert_or_assign(replace->tab->GetHandle(),
+                                   GetKnownPage(replace->new_contents));
       break;
     }
     case TabStripModelChange::kMoved:
@@ -135,7 +128,8 @@ void DuplicateTabShimmerController::OnTabChangedAt(tabs::TabInterface* tab,
 
 void DuplicateTabShimmerController::MaybeReportDuplicates(
     tabs::TabInterface* tab) {
-  // Not a tab this controller tracks, e.g. one without contents.
+  // Not seen inserted yet, e.g. if an observer notified before this one
+  // changes the tab while handling its insertion.
   GURL* last_committed_url = base::FindOrNull(last_pages_, tab->GetHandle());
   if (!last_committed_url) {
     return;
@@ -143,7 +137,7 @@ void DuplicateTabShimmerController::MaybeReportDuplicates(
 
   // Nothing has committed yet.
   content::WebContents* contents = tab->GetContents();
-  if (!contents || contents->GetController().IsInitialBlankNavigation()) {
+  if (contents->GetController().IsInitialBlankNavigation()) {
     return;
   }
 
@@ -177,8 +171,7 @@ std::vector<tabs::TabInterface*> DuplicateTabShimmerController::GetDuplicatesOf(
   bool has_duplicates = false;
   std::vector<tabs::TabInterface*> duplicates;
   for (tabs::TabInterface* other : *tab_strip_model_) {
-    if (other == tab || !other->GetContents() ||
-        other->GetContents()->GetLastCommittedURL() != url) {
+    if (other == tab || other->GetContents()->GetLastCommittedURL() != url) {
       continue;
     }
     has_duplicates = true;
