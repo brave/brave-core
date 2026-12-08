@@ -55,8 +55,11 @@ class PinnedTabResetController : public TabStripModelObserver {
   // shared pinned tab placeholder, resets the tab it stands in for.
   void ResetPinnedTab(tabs::TabInterface* tab);
 
-  // Used when a tab is restored from a session or from the recently closed
-  // list.
+  // Sets `url` as the pinned URL of `contents`, replacing any existing one, and
+  // saves it to the session. Does nothing when `contents` isn't a pinned tab in
+  // this window, is a web panel tab or a shared pinned tab placeholder, or when
+  // `url` is invalid, empty, about:blank or javascript:. Used when a tab is
+  // restored from a session or from the recently closed list.
   void RestorePinnedUrl(content::WebContents* contents, const GURL& url);
 
   // Adds kBravePinnedTabUrlKey to `extra_data` when the tab at `index`, a
