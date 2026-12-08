@@ -18,6 +18,7 @@
 #include "base/containers/flat_set.h"
 #include "base/containers/map_util.h"
 #include "base/containers/to_vector.h"
+#include "base/functional/bind.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
@@ -514,8 +515,10 @@ bool AIChatSyncBridge::ApplyRemoteChanges(
   base::flat_set<std::string> affected_conversation_uuids;
 
   // Writes the changes in order, stopping at the first that fails.
+  // Not std::ranges::find_if_not(): its predicate must give the same result for
+  // the same change, and this one writes to the database.
   const auto first_unapplied =
-      std::ranges::find_if_not(changes, [&](const auto& change) {
+      std::find_if_not(changes.begin(), changes.end(), [&](const auto& change) {
         return ApplyRemoteChange(*change)
             .transform([&](std::string uuid) {
               if (!uuid.empty()) {
