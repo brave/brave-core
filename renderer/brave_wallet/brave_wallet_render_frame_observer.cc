@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/memory/weak_ptr.h"
 #include "base/notreached.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/renderer/js_cardano_provider.h"
@@ -92,24 +93,38 @@ void BraveWalletRenderFrameObserver::DidClearWindowObject() {
     NOTREACHED();
   }
 
+  // The installers don't run page script, but if anything removes this frame
+  // while they run, its RenderFrame is destroyed and |this| deleted. The
+  // observer's WeakPtrs are only valid while it is alive, so it must outlive
+  // InstallProviders().
+  RenderFrameLifetimeObserver frame_lifetime_observer(render_frame());
+  InstallProviders(frame_lifetime_observer.GetWeakPtr(),
+                   std::move(dynamic_params));
+}
+
+// static
+void BraveWalletRenderFrameObserver::InstallProviders(
+    base::WeakPtr<content::RenderFrame> weak_render_frame,
+    brave::mojom::DynamicParams dynamic_params) {
   if (dynamic_params.install_window_brave_ethereum_provider) {
     JSEthereumProvider::Install(
         dynamic_params.install_window_ethereum_provider,
         dynamic_params.allow_overwrite_window_ethereum_provider,
-        render_frame());
+        weak_render_frame);
   }
 
   if (dynamic_params.brave_use_native_solana_wallet) {
     JSSolanaProvider::Install(
-        dynamic_params.allow_overwrite_window_solana_provider, render_frame());
+        dynamic_params.allow_overwrite_window_solana_provider,
+        weak_render_frame);
   }
 
   if (dynamic_params.install_window_brave_cardano_provider) {
-    JSCardanoProvider::Install(render_frame());
+    JSCardanoProvider::Install(weak_render_frame);
   }
 
   if (dynamic_params.install_window_brave_polkadot_provider) {
-    JSPolkadotProvider::Install(render_frame());
+    JSPolkadotProvider::Install(weak_render_frame);
   }
 }
 

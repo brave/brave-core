@@ -271,6 +271,7 @@ source_set("browser_tests") {
       "//brave/components/brave_wallet/browser:utils",
       "//brave/components/brave_wallet/common",
       "//brave/components/brave_wallet/common:common_constants",
+      "//brave/components/brave_wallet/renderer",
       "//brave/components/constants",
       "//brave/components/sidebar/browser",
       "//brave/components/tor/buildflags",
