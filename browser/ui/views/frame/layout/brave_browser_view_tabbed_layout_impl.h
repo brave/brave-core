@@ -181,6 +181,10 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // radii calculations start from this.
   AdjacentUi GetUiAtContentsEdges() const;
 
+  // Whether browser-initiated fullscreen is showing nothing but a single
+  // contents view, leaving no window frame for it to round against.
+  bool IsContentsAloneInBrowserFullscreen() const;
+
   // Builds the radii for one hosted area. A side with UI beyond it is an
   // interior edge and uses the smaller border radius; one reaching the window
   // frame follows the window's corner.
