@@ -196,8 +196,8 @@ class WorkspaceAssociatedContentBrowserTest
 
   base::flat_set<GURL> GetStoredWorkspaceUrls() {
     base::test::TestFuture<base::flat_set<GURL>> stored;
-    WorkspaceAssociatedContent::GetStoredWorkspaceUrls(browser()->GetProfile(),
-                                                       stored.GetCallback());
+    WorkspaceDataDeleterDelegate(browser()->GetProfile())
+        .GetStoredWorkspaceUrls(stored.GetCallback());
     return stored.Take();
   }
 };
@@ -428,8 +428,8 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   ASSERT_TRUE(WaitForStoredHandle(other));
 
   base::test::TestFuture<void> deleted;
-  WorkspaceAssociatedContent::DeleteWorkspaceData(
-      workspace_url, browser()->GetProfile(), deleted.GetCallback());
+  WorkspaceDataDeleterDelegate(browser()->GetProfile())
+      .DeleteWorkspaceData(workspace_url, deleted.GetCallback());
   ASSERT_TRUE(deleted.Wait());
 
   EXPECT_EQ(CONTENT_SETTING_ASK,

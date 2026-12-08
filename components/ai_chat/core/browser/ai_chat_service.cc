@@ -963,6 +963,9 @@ void AIChatService::GetReferencedWorkspaceUrls(
             if (!service) {
               return;
             }
+            // Without the persisted ones, what's referenced isn't known, so
+            // the in-memory ones alone aren't reported, as anything else would
+            // be taken to be unreferenced.
             if (urls) {
               base::flat_set<GURL> in_memory =
                   service->GetInMemoryWorkspaceUrls();
