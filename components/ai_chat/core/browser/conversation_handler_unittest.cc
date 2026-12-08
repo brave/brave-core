@@ -6537,6 +6537,35 @@ TEST_F(ConversationHandlerUnitTest, ScreenshotsOnlyOfContentWithoutText) {
   testing::Mock::VerifyAndClearExpectations(engine);
 }
 
+// Test that the answer is still generated, without screenshots, when the
+// content drops the screenshot request, e.g. because its tab is closed.
+TEST_F(ConversationHandlerUnitTest, AnswersWhenScreenshotRequestIsDropped) {
+  associated_content_->SetTextContent("");
+  EXPECT_CALL(*associated_content_, GetScreenshots)
+      .WillOnce([](mojom::ConversationHandler::GetScreenshotsCallback) {});
+
+  MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
+      conversation_handler_->GetEngineForTesting());
+  EXPECT_CALL(*engine, GenerateAssistantResponse)
+      .WillOnce(base::test::RunOnceCallback<7>(
+          base::ok(EngineConsumer::GenerationResultData(
+              mojom::ConversationEntryEvent::NewCompletionEvent(
+                  mojom::CompletionEvent::New("Response")),
+              std::nullopt /* model_key */))));
+
+  conversation_handler_->SubmitHumanConversationEntry("Test question",
+                                                      std::nullopt);
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return conversation_handler_->GetConversationHistorySize() == 2u &&
+           !conversation_handler_->IsRequestInProgress();
+  }));
+
+  const auto& history = conversation_handler_->GetConversationHistory();
+  EXPECT_FALSE(history[0]->uploaded_files);
+  testing::Mock::VerifyAndClearExpectations(associated_content_.get());
+  testing::Mock::VerifyAndClearExpectations(engine);
+}
+
 // Test that content losing its text after it was first sent is screenshotted
 // onto the entry it was first sent with, and isn't screenshotted again.
 TEST_F(ConversationHandlerUnitTest, NoScreenshotsAgainOfScreenshottedContent) {
