@@ -9,7 +9,6 @@
 #include <utility>
 #include <vector>
 
-#include "base/auto_reset.h"
 #include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
@@ -144,10 +143,6 @@ class StartupDialogDelegate : public BraveOriginStartupView::Delegate {
 #endif
 };
 
-// True while the dialog callback re-enters StartupBrowserCreator::Start() to
-// continue the normal startup flow, so Start() doesn't show the dialog again.
-bool g_continuing_startup_after_dialog = false;
-
 }  // namespace
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 
@@ -159,17 +154,21 @@ bool g_continuing_startup_after_dialog = false;
 // without continuing. When the dialog closes with a successful validation, the
 // callback calls Start() again to continue the normal startup flow.
 //
-// The arguments are only consumed when the dialog is shown.
+// `continuing_startup_after_dialog` is true when Start() is being re-entered
+// from the dialog callback to continue the normal startup flow, so the dialog
+// isn't shown again. The other arguments are only consumed when the dialog is
+// shown.
 namespace {
 
 bool BraveMaybeShowStartupDialog(
+    bool continuing_startup_after_dialog,
     std::vector<GURL>& first_run_tabs,
     const base::CommandLine& cmd_line,
     const base::FilePath& cur_dir,
     StartupProfileInfo& profile_info,
     const StartupBrowserCreator::Profiles& last_opened_profiles) {
 #if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
-  if (g_continuing_startup_after_dialog) {
+  if (continuing_startup_after_dialog) {
     return false;
   }
   if (BraveOriginStartupView::ShouldShowDialog(
@@ -188,9 +187,8 @@ bool BraveMaybeShowStartupDialog(
               // startup dialog was showing.
               BraveRestoreProfileMenu();
 #endif  // BUILDFLAG(IS_MAC)
-              base::AutoReset<bool> continuing(
-                  &g_continuing_startup_after_dialog, true);
               StartupBrowserCreator browser_creator;
+              browser_creator.set_continuing_startup_after_dialog();
               browser_creator.AddFirstRunTabs(first_run_tabs);
               browser_creator.Start(cmd_line, cur_dir, std::move(profile_info),
                                     last_opened_profiles);

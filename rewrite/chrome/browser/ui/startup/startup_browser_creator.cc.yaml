@@ -26,7 +26,8 @@ substitutions:
     preempt_function_impl:
       function_name: StartupBrowserCreator::Start
       code: |-
-        if (BraveMaybeShowStartupDialog(first_run_tabs_, cmd_line, cur_dir,
+        if (BraveMaybeShowStartupDialog(continuing_startup_after_dialog_,
+                                        first_run_tabs_, cmd_line, cur_dir,
                                         profile_info, last_opened_profiles)) {
           return true;
         }
