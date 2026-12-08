@@ -63,6 +63,9 @@ brave_grit("static_resources") {
       "//brave/components/brave_wallet_ui/page:brave_wallet_page_generated",
       "//brave/components/decentralized_dns/content/resources:bundle_js",
     ]
+    if (!is_android) {
+      deps += [ "//brave/components/brave_wallet_ui/zcash_core:preprocess_html" ]
+    }
   }
 
   if (enable_email_aliases) {

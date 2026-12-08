@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8">
     <title>Zcash core</title>
+<if expr="is_ios">
+    <script src="//resources/js/ios/web_ui.js"></script>
+    <script type="module" src="//resources/js/ios/mojo_api.js"></script>
+</if>
   </head>
   <body>
     <script type="module" src="zcash_core_page.bundle.js"></script>

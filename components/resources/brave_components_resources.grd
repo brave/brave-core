@@ -57,7 +57,9 @@
           <include name="IDR_BRAVE_WALLET_SNAP_HOST_HTML" file="../brave_wallet_ui/snap_host/snap_host.html" type="BINDATA" />
           <include name="IDR_BRAVE_WALLET_SNAPS_CONTAINER_HTML" file="../brave_wallet_ui/snaps_container/snaps_container.html" type="BINDATA" />
           <include name="IDR_BRAVE_WALLET_POLKADOT_BRIDGE_HTML" file="../brave_wallet_ui/polkadot/polkadot.html" type="BINDATA" />
-          <include name="IDR_BRAVE_WALLET_ZCASH_CORE_HTML" file="../brave_wallet_ui/zcash_core/zcash_core.html" type="BINDATA" />
+        </if>
+        <if expr="not is_android">
+          <include name="IDR_BRAVE_WALLET_ZCASH_CORE_HTML" file="${root_gen_dir}/brave/components/brave_wallet_ui/zcash_core/preprocessed/zcash_core.html" use_base_dir="false" type="BINDATA" />
         </if>
       </if>
       <!-- WebUI vpn resources -->

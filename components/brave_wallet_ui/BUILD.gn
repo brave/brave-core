@@ -24,13 +24,16 @@ repack("resources") {
     "$root_gen_dir/brave/components/market_display/resources/market_display_generated.pak",
     "$root_gen_dir/brave/components/nft_display/resources/nft_display_generated.pak",
   ]
+  if (!is_android) {
+    deps += [ "//brave/components/brave_wallet_ui/zcash_core:zcash_core_generated" ]
+    sources += [ "$root_gen_dir/brave/components/zcash_core/resources/zcash_core_generated.pak" ]
+  }
   if (!is_android && !is_ios) {
     deps += [
       "//brave/components/brave_wallet_ui/ledger:ledger_bridge_generated",
       "//brave/components/brave_wallet_ui/panel:brave_wallet_panel_generated",
       "//brave/components/brave_wallet_ui/polkadot:polkadot_bridge_generated",
       "//brave/components/brave_wallet_ui/trezor:trezor_bridge_generated",
-      "//brave/components/brave_wallet_ui/zcash_core:zcash_core_generated",
     ]
 
     sources += [
@@ -38,7 +41,6 @@ repack("resources") {
       "$root_gen_dir/brave/components/ledger_bridge/resources/ledger_bridge_generated.pak",
       "$root_gen_dir/brave/components/polkadot_bridge/resources/polkadot_bridge_generated.pak",
       "$root_gen_dir/brave/components/trezor_bridge/resources/trezor_bridge_generated.pak",
-      "$root_gen_dir/brave/components/zcash_core/resources/zcash_core_generated.pak",
     ]
 
     if (enable_snap) {
