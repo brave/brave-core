@@ -19,7 +19,7 @@ RegionalCapabilitiesServiceClientLinux::
 void RegionalCapabilitiesServiceClientLinux::FetchCountryId(
     CountryIdCallback country_id_fetched_callback) {
   // Fall back onto the platform neutral implementation that uses device locale.
-  return RegionalCapabilitiesServiceClient::FetchCountryId(
+  return RegionalCapabilitiesServiceClientBase::FetchCountryId(
       std::move(country_id_fetched_callback));
 }
 
