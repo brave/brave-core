@@ -150,4 +150,14 @@ void CookieMonster::GetCookieListWithOptionsAsync(
       url, options, cookie_partition_key_collection, std::move(callback));
 }
 
+CookieChangeDispatcher& CookieMonster::GetChangeDispatcherForOptions(
+    const CookieOptions& options) {
+  if (options.should_use_ephemeral_storage() && options.top_frame_origin()) {
+    return GetOrCreateEphemeralCookieStoreForTopFrameURL(
+               options.top_frame_origin()->GetURL())
+        ->GetChangeDispatcher();
+  }
+  return GetChangeDispatcher();
+}
+
 }  // namespace net

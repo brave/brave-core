@@ -1,0 +1,19 @@
+diff --git a/net/cookies/cookie_store.h b/net/cookies/cookie_store.h
+index 97ef5928c9ceee112f3f3ab3b47eeaaa95114268..a70e4f320f6762aaefb4a07da223ab74cb2833a6 100644
+--- a/net/cookies/cookie_store.h
++++ b/net/cookies/cookie_store.h
+@@ -187,6 +187,14 @@ class NET_EXPORT CookieStore {
+   // pre-loading of the cookies for it.
+   virtual void OnPreconnect(const GURL& url);
+ 
++  // Variant of GetChangeDispatcher() used by observers that honor
++  // Brave's ephemeral storage: returns the change dispatcher for the
++  // cookie jar that backs `options`, so a frame using the separate
++  // ephemeral jar observes only that jar. Defaults to the regular
++  // dispatcher.
++  virtual CookieChangeDispatcher& GetChangeDispatcherForOptions(
++      const CookieOptions& options);
++
+  private:
+   // Used to determine whether a particular cookie should be subject to legacy
+   // or non-legacy access semantics.
