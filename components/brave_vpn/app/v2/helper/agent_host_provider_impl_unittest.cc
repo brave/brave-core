@@ -154,9 +154,9 @@ TEST_F(AgentHostProviderImplTest, ForwardsBindAgentHostToDelegate) {
   mojo::Remote<mojom::AgentHostProvider> client = ConnectClient();
   FakeAgentPeer agent;
   client->BindAgentHost(agent.BindEndpoint(), agent.BindHost(),
-                        agent.GetBindAgentHostReplyCallback());
+                        agent.GetBindHostReplyCallback());
 
-  EXPECT_EQ(mojom::BindHostResult::kSuccess, agent.WaitForBindAgentHostReply());
+  EXPECT_EQ(mojom::BindHostResult::kSuccess, agent.WaitForBindHostReply());
   ASSERT_EQ(1u, delegate_.bind_agent_host_calls().size());
   FakeAgentHostProviderImplDelegate::BindAgentHostCall& call =
       delegate_.bind_agent_host_calls()[0];
@@ -186,16 +186,16 @@ TEST_F(AgentHostProviderImplTest, ServesConcurrentBindAgentHostCalls) {
 
   first_client->BindAgentHost(first_agent.BindEndpoint(),
                               first_agent.BindHost(),
-                              first_agent.GetBindAgentHostReplyCallback());
+                              first_agent.GetBindHostReplyCallback());
   second_client->BindAgentHost(second_agent.BindEndpoint(),
                                second_agent.BindHost(),
-                               second_agent.GetBindAgentHostReplyCallback());
+                               second_agent.GetBindHostReplyCallback());
 
   // One reply per call, whichever order they were dispatched in.
   EXPECT_EQ(mojom::BindHostResult::kSuccess,
-            first_agent.WaitForBindAgentHostReply());
+            first_agent.WaitForBindHostReply());
   EXPECT_EQ(mojom::BindHostResult::kSuccess,
-            second_agent.WaitForBindAgentHostReply());
+            second_agent.WaitForBindHostReply());
   ASSERT_EQ(2u, delegate_.bind_agent_host_calls().size());
 
   first_agent.WatchHost();
@@ -287,9 +287,9 @@ TEST_P(AgentHostProviderImplBindAgentHostResultTest,
   mojo::Remote<mojom::AgentHostProvider> client = ConnectClient();
   FakeAgentPeer agent;
   client->BindAgentHost(agent.BindEndpoint(), agent.BindHost(),
-                        agent.GetBindAgentHostReplyCallback());
+                        agent.GetBindHostReplyCallback());
 
-  EXPECT_EQ(GetParam().result, agent.WaitForBindAgentHostReply());
+  EXPECT_EQ(GetParam().result, agent.WaitForBindHostReply());
 }
 
 TEST(AgentHostProviderImplDeathTest, NullDelegateChecks) {

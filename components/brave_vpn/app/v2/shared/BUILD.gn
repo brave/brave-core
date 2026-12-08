@@ -100,6 +100,7 @@ source_set("test_support") {
   sources = [
     "test/client_registry_test_environment.cc",
     "test/client_registry_test_environment.h",
+    "test/fake_client_peer.h",
     "test/fake_client_process_identity.cc",
     "test/fake_client_process_identity.h",
   ]
@@ -108,7 +109,10 @@ source_set("test_support") {
     ":shared",
     "//base",
     "//base/test:test_support",
+    "//brave/components/brave_vpn/common/mojom:handshake",
     "//components/named_mojo_ipc_server:test_support",
+    "//mojo/public/cpp/bindings",
+    "//mojo/public/cpp/platform",
   ]
 
   deps = [ "//testing/gtest" ]
