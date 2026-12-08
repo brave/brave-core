@@ -54,6 +54,30 @@ class ZCashShardStoreImpl : public mojom::ZCashShardStore {
   static mojom::ZCashCoreTreeIdPtr TreeId(const mojom::AccountIdPtr& account_id,
                                           OrchardPool pool);
 
+  // Snapshot mode, for a core that can't reach ZCashShardStore mid-call.
+
+  // Shard root level of the core's trees (SHARD_HEIGHT in
+  // zcash/rust/core/src/tree.rs).
+  static constexpr uint8_t kShardLevel = 16;
+
+  // The shards a snapshot loads besides the last one. Every shard's index is
+  // listed regardless.
+  struct ShardSelection {
+    bool all = false;
+    // Shards from this index on.
+    std::optional<uint32_t> from_index;
+    std::optional<uint32_t> index;
+  };
+  // The operation's `pool` tree as ZCashShardStore would serve it now.
+  // nullptr without such an operation or on storage failure.
+  mojom::ZCashCoreTreeSnapshotPtr Snapshot(OrchardPool pool,
+                                           const ShardSelection& shards);
+  // Applies a snapshot call's writes to the operation's `pool` tree, with the
+  // effect the ZCashShardStore calls would have had. Returns false on an
+  // invalid write, leaving the operation to be ended.
+  bool ApplyWrites(OrchardPool pool,
+                   const std::vector<mojom::ZCashCoreTreeWritePtr>& writes);
+
   // mojom::ZCashShardStore:
   void LastShard(mojom::ZCashCoreTreeIdPtr tree,
                  uint8_t shard_level,
@@ -139,6 +163,8 @@ class ZCashShardStoreImpl : public mojom::ZCashShardStore {
 
   // The operation's tree for `id`; reports a bad message otherwise.
   Tree* FindTree(const mojom::ZCashCoreTreeIdPtr& id);
+  Tree* FindPoolTree(OrchardPool pool);
+  bool ApplyWrite(Tree& tree, const mojom::ZCashCoreTreeWrite& write);
   bool LoadCheckpoints(Tree& tree);
   bool LoadRetained(Tree& tree);
   base::expected<std::optional<OrchardShard>, OrchardStorage::Error> ReadShard(

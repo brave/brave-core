@@ -266,6 +266,20 @@ void OrchardSyncState::EndTreeOperation() {
   shard_store_.End();
 }
 
+mojom::ZCashCoreTreeSnapshotPtr OrchardSyncState::SnapshotTree(
+    OrchardPool pool,
+    ZCashShardStoreImpl::ShardSelection shards) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return shard_store_.Snapshot(pool, shards);
+}
+
+bool OrchardSyncState::ApplyTreeWrites(
+    OrchardPool pool,
+    std::vector<mojom::ZCashCoreTreeWritePtr> writes) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return shard_store_.ApplyWrites(pool, writes);
+}
+
 base::expected<OrchardStorage::Result, OrchardStorage::Error>
 OrchardSyncState::ApplyScanResultsImpl(
     const mojom::AccountIdPtr& account_id,

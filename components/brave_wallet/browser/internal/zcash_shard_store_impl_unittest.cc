@@ -36,6 +36,18 @@ mojom::ZCashCoreCheckpointPtr Checkpoint(uint32_t position) {
                                          std::vector<uint32_t>());
 }
 
+mojom::ZCashCoreCheckpointEntryPtr Entry(uint32_t id, uint32_t position) {
+  return mojom::ZCashCoreCheckpointEntry::New(id, Checkpoint(position));
+}
+
+std::vector<uint32_t> LoadedIndices(const mojom::ZCashCoreTreeSnapshot& s) {
+  std::vector<uint32_t> result;
+  for (const auto& shard : s.shards) {
+    result.push_back(shard->address->index);
+  }
+  return result;
+}
+
 }  // namespace
 
 class ZCashShardStoreImplTest : public testing::Test {
@@ -79,6 +91,26 @@ class ZCashShardStoreImplTest : public testing::Test {
       result.push_back(address.index);
     }
     return result;
+  }
+
+  // Shards 0-3, checkpoints 10-12 and a cap in storage.
+  void StoreTree() {
+    for (uint32_t i = 0; i < 4; ++i) {
+      ASSERT_TRUE(
+          storage_
+              ->PutShard(OrchardPool::kOrchard, account_id_,
+                         OrchardShard(OrchardShardAddress{kLevel, i},
+                                      std::nullopt, {static_cast<uint8_t>(i)}))
+              .has_value());
+    }
+    for (uint32_t id : {10u, 11u, 12u}) {
+      ASSERT_TRUE(storage_
+                      ->AddCheckpoint(OrchardPool::kOrchard, account_id_, id,
+                                      OrchardCheckpoint(id, {}))
+                      .has_value());
+    }
+    ASSERT_TRUE(storage_->PutCap(OrchardPool::kOrchard, account_id_, {1, 2, 3})
+                    .has_value());
   }
 
   std::vector<uint32_t> StoredCheckpointIds() {
@@ -259,6 +291,108 @@ TEST_F(ZCashShardStoreImplTest, RejectsOtherTrees) {
       ZCashShardStoreImpl::TreeId(account_id_, OrchardPool::kIronwood),
       base::DoNothing());
   EXPECT_EQ(bad_message.WaitForBadMessage(), "unexpected shard tree");
+}
+
+// A snapshot lists every shard (stored or pending), loads the selected ones
+// plus the last, and carries cap, checkpoints and retained checkpoints.
+TEST_F(ZCashShardStoreImplTest, Snapshot) {
+  StoreTree();
+  ASSERT_TRUE(storage_->AddOrchardRetainedCheckpoint(11).has_value());
+  ASSERT_TRUE(store_->Begin(account_id_, {OrchardPool::kOrchard}));
+
+  ZCashShardStoreImpl::ShardSelection from;
+  from.from_index = 2;
+  auto snapshot = store_->Snapshot(OrchardPool::kOrchard, from);
+  ASSERT_TRUE(snapshot);
+  EXPECT_EQ(snapshot->shard_indices, std::vector<uint32_t>({0, 1, 2, 3}));
+  EXPECT_EQ(LoadedIndices(*snapshot), std::vector<uint32_t>({2, 3}));
+  EXPECT_EQ(snapshot->shards[0]->data, std::vector<uint8_t>({2}));
+  EXPECT_EQ(snapshot->cap, std::vector<uint8_t>({1, 2, 3}));
+  ASSERT_EQ(snapshot->checkpoints.size(), 3u);
+  EXPECT_EQ(snapshot->checkpoints[2]->id, 12u);
+  EXPECT_EQ(snapshot->retained, std::vector<uint32_t>({11}));
+  EXPECT_TRUE(snapshot->persists_retained);
+
+  ZCashShardStoreImpl::ShardSelection one;
+  one.index = 0;
+  EXPECT_EQ(LoadedIndices(*store_->Snapshot(OrchardPool::kOrchard, one)),
+            std::vector<uint32_t>({0, 3}));
+  ZCashShardStoreImpl::ShardSelection all;
+  all.all = true;
+  EXPECT_EQ(LoadedIndices(*store_->Snapshot(OrchardPool::kOrchard, all)),
+            std::vector<uint32_t>({0, 1, 2, 3}));
+
+  // Pending writes of the operation are part of it.
+  base::test::TestFuture<bool> put;
+  remote_->PutShard(Tree(), Shard(5, 7), put.GetCallback());
+  ASSERT_TRUE(put.Get());
+  snapshot = store_->Snapshot(OrchardPool::kOrchard, one);
+  EXPECT_EQ(snapshot->shard_indices, std::vector<uint32_t>({0, 1, 2, 3, 5}));
+  EXPECT_EQ(LoadedIndices(*snapshot), std::vector<uint32_t>({0, 5}));
+
+  // Only for the operation's pools.
+  EXPECT_FALSE(store_->Snapshot(OrchardPool::kIronwood, one));
+}
+
+// Writes of a snapshot call land in storage as the ZCashShardStore calls do
+// (compare TruncationMatchesStorage).
+TEST_F(ZCashShardStoreImplTest, ApplyWrites) {
+  StoreTree();
+  ASSERT_TRUE(store_->Begin(account_id_, {OrchardPool::kOrchard}));
+  std::vector<mojom::ZCashCoreTreeWritePtr> writes;
+  writes.push_back(mojom::ZCashCoreTreeWrite::NewTruncateShards(
+      mojom::ZCashCoreShardAddress::New(kLevel, 1)));
+  writes.push_back(mojom::ZCashCoreTreeWrite::NewPutShard(Shard(1, 9)));
+  writes.push_back(mojom::ZCashCoreTreeWrite::NewPutCap({4, 5}));
+  writes.push_back(mojom::ZCashCoreTreeWrite::NewTruncateCheckpoints(11));
+  writes.push_back(mojom::ZCashCoreTreeWrite::NewAddCheckpoint(Entry(20, 7)));
+  writes.push_back(
+      mojom::ZCashCoreTreeWrite::NewUpdateCheckpoint(Entry(10, 3)));
+  writes.push_back(mojom::ZCashCoreTreeWrite::NewRemoveCheckpoint(11));
+  writes.push_back(mojom::ZCashCoreTreeWrite::NewAddRetainedCheckpoint(20));
+  ASSERT_TRUE(store_->ApplyWrites(OrchardPool::kOrchard, writes));
+  Commit();
+
+  EXPECT_EQ(StoredShardIndices(), std::vector<uint32_t>({0, 1}));
+  EXPECT_EQ(storage_
+                ->GetShard(OrchardPool::kOrchard, account_id_,
+                           OrchardShardAddress{kLevel, 1})
+                .value()
+                ->shard_data,
+            std::vector<uint8_t>(8, 9));
+  EXPECT_EQ(storage_->GetCap(OrchardPool::kOrchard, account_id_).value(),
+            std::vector<uint8_t>({4, 5}));
+  EXPECT_EQ(StoredCheckpointIds(), std::vector<uint32_t>({10, 20}));
+  auto checkpoints =
+      storage_->GetCheckpoints(OrchardPool::kOrchard, account_id_, 100).value();
+  EXPECT_EQ(checkpoints[0].checkpoint.tree_state_position, 3u);
+  EXPECT_EQ(storage_->GetOrchardRetainedCheckpoints().value(),
+            std::vector<uint32_t>({20}));
+}
+
+// A write the store can't have asked for fails the whole call.
+TEST_F(ZCashShardStoreImplTest, ApplyWritesRejectsInvalid) {
+  StoreTree();
+  ASSERT_TRUE(store_->Begin(account_id_, {OrchardPool::kOrchard}));
+  auto apply = [&](mojom::ZCashCoreTreeWritePtr write) {
+    std::vector<mojom::ZCashCoreTreeWritePtr> writes;
+    writes.push_back(std::move(write));
+    return store_->ApplyWrites(OrchardPool::kOrchard, writes);
+  };
+  auto wrong_level = Shard(0, 1);
+  wrong_level->address->level = kLevel - 1;
+  EXPECT_FALSE(
+      apply(mojom::ZCashCoreTreeWrite::NewPutShard(std::move(wrong_level))));
+  EXPECT_FALSE(apply(mojom::ZCashCoreTreeWrite::NewTruncateShards(
+      mojom::ZCashCoreShardAddress::New(kLevel + 1, 0))));
+  // UpdateCheckpoint is only recorded for an existing checkpoint.
+  EXPECT_FALSE(
+      apply(mojom::ZCashCoreTreeWrite::NewUpdateCheckpoint(Entry(99, 1))));
+  auto bad_hash = Shard(0, 1);
+  bad_hash->hash = {1, 2};
+  EXPECT_FALSE(
+      apply(mojom::ZCashCoreTreeWrite::NewPutShard(std::move(bad_hash))));
+  EXPECT_FALSE(store_->ApplyWrites(OrchardPool::kIronwood, {}));
 }
 
 }  // namespace brave_wallet

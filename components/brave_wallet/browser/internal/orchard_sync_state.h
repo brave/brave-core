@@ -115,6 +115,13 @@ class OrchardSyncState {
                           const std::vector<OrchardPool>& pools);
   // Drops the operation's uncommitted tree writes.
   void EndTreeOperation();
+  // Snapshot mode (the core can't reach `shard_store` mid-call): the
+  // operation's tree for a snapshot call, and that call's writes to apply.
+  mojom::ZCashCoreTreeSnapshotPtr SnapshotTree(
+      OrchardPool pool,
+      ZCashShardStoreImpl::ShardSelection shards);
+  bool ApplyTreeWrites(OrchardPool pool,
+                       std::vector<mojom::ZCashCoreTreeWritePtr> writes);
   // As ApplyScanResults, with the core's writes as the tree update. Ends the
   // operation.
   base::expected<OrchardStorage::Result, OrchardStorage::Error>

@@ -5,7 +5,9 @@
 
 #include "brave/components/brave_wallet/browser/internal/zcash_shard_store_impl.h"
 
+#include <algorithm>
 #include <iterator>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -214,15 +216,159 @@ ZCashShardStoreImpl::ShardIndices(Tree& tree, uint8_t shard_level) {
   return indices;
 }
 
+ZCashShardStoreImpl::Tree* ZCashShardStoreImpl::FindPoolTree(OrchardPool pool) {
+  for (auto& [key, tree] : trees_) {
+    if (tree.pool == pool) {
+      return &tree;
+    }
+  }
+  return nullptr;
+}
+
+mojom::ZCashCoreTreeSnapshotPtr ZCashShardStoreImpl::Snapshot(
+    OrchardPool pool,
+    const ShardSelection& selection) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  Tree* tree = FindPoolTree(pool);
+  if (!tree || !LoadCheckpoints(*tree) || !LoadRetained(*tree)) {
+    return nullptr;
+  }
+  auto indices = ShardIndices(*tree, kShardLevel);
+  if (!indices.has_value()) {
+    return nullptr;
+  }
+  auto snapshot = mojom::ZCashCoreTreeSnapshot::New();
+  snapshot->shard_indices.assign(indices->begin(), indices->end());
+  const std::optional<uint32_t> last =
+      indices->empty() ? std::nullopt : std::optional(*indices->rbegin());
+  for (uint32_t index : *indices) {
+    const bool load = selection.all || index == last ||
+                      index == selection.index ||
+                      (selection.from_index && index >= *selection.from_index);
+    if (!load) {
+      continue;
+    }
+    auto shard = ReadShard(*tree, OrchardShardAddress{kShardLevel, index});
+    if (!shard.has_value() || !*shard) {
+      // Listed but unreadable.
+      return nullptr;
+    }
+    snapshot->shards.push_back(ToMojom(**shard));
+  }
+  if (tree->cap) {
+    snapshot->cap = *tree->cap;
+  } else {
+    auto cap = storage_->GetCap(tree->pool, tree->account_id);
+    if (!cap.has_value()) {
+      return nullptr;
+    }
+    snapshot->cap = std::move(*cap);
+  }
+  for (const auto& [id, checkpoint] : *tree->checkpoints) {
+    snapshot->checkpoints.push_back(
+        mojom::ZCashCoreCheckpointEntry::New(id, ToMojom(checkpoint)));
+  }
+  snapshot->retained.assign(tree->retained->begin(), tree->retained->end());
+  snapshot->persists_retained = tree->pool == OrchardPool::kOrchard;
+  return snapshot;
+}
+
+bool ZCashShardStoreImpl::ApplyWrites(
+    OrchardPool pool,
+    const std::vector<mojom::ZCashCoreTreeWritePtr>& writes) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  Tree* tree = FindPoolTree(pool);
+  if (!tree || !LoadCheckpoints(*tree) || !LoadRetained(*tree)) {
+    return false;
+  }
+  for (const auto& write : writes) {
+    if (!ApplyWrite(*tree, *write)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Same effect as the ZCashShardStore method of the same name.
+bool ZCashShardStoreImpl::ApplyWrite(Tree& tree,
+                                     const mojom::ZCashCoreTreeWrite& write) {
+  using Tag = mojom::ZCashCoreTreeWrite::Tag;
+  switch (write.which()) {
+    case Tag::kPutShard: {
+      const auto& shard = *write.get_put_shard();
+      auto value = FromMojom(shard);
+      if (!value || shard.address->level != kShardLevel) {
+        return false;
+      }
+      const uint32_t index = value->address.index;
+      tree.shards.insert_or_assign(index, std::move(*value));
+      return true;
+    }
+    case Tag::kTruncateShards: {
+      const auto& address = *write.get_truncate_shards();
+      if (address.level != kShardLevel) {
+        return false;
+      }
+      tree.truncated_from = tree.truncated_from
+                                ? std::min(*tree.truncated_from, address.index)
+                                : address.index;
+      tree.shards.erase(tree.shards.lower_bound(address.index),
+                        tree.shards.end());
+      return true;
+    }
+    case Tag::kPutCap:
+      if (write.get_put_cap().size() > kMaxShardDataSize) {
+        return false;
+      }
+      tree.cap = write.get_put_cap();
+      return true;
+    case Tag::kAddCheckpoint: {
+      const auto& entry = *write.get_add_checkpoint();
+      auto value = FromMojom(*entry.checkpoint);
+      if (!value) {
+        return false;
+      }
+      tree.checkpoints->insert_or_assign(entry.id, std::move(*value));
+      return true;
+    }
+    case Tag::kUpdateCheckpoint: {
+      const auto& entry = *write.get_update_checkpoint();
+      auto value = FromMojom(*entry.checkpoint);
+      auto it = tree.checkpoints->find(entry.id);
+      if (!value || it == tree.checkpoints->end()) {
+        return false;
+      }
+      it->second = std::move(*value);
+      return true;
+    }
+    case Tag::kRemoveCheckpoint:
+      tree.checkpoints->erase(write.get_remove_checkpoint());
+      return true;
+    case Tag::kTruncateCheckpoints: {
+      const uint32_t id = write.get_truncate_checkpoints();
+      tree.checkpoints->erase(tree.checkpoints->upper_bound(id),
+                              tree.checkpoints->end());
+      if (auto it = tree.checkpoints->find(id); it != tree.checkpoints->end()) {
+        it->second.marks_removed.clear();
+      }
+      return true;
+    }
+    case Tag::kAddRetainedCheckpoint:
+      if (tree.pool == OrchardPool::kOrchard) {
+        tree.retained->insert(write.get_add_retained_checkpoint());
+      }
+      return true;
+    case Tag::kRemoveRetainedCheckpoint:
+      tree.retained->erase(write.get_remove_retained_checkpoint());
+      return true;
+  }
+  return false;
+}
+
 base::expected<OrchardStorage::Result, OrchardStorage::Error>
 ZCashShardStoreImpl::Commit(OrchardPool pool) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  Tree* tree = nullptr;
-  for (auto& [key, candidate] : trees_) {
-    if (candidate.pool == pool) {
-      tree = &candidate;
-    }
-  }
+  Tree* tree = FindPoolTree(pool);
   if (!tree) {
     return base::unexpected(OrchardStorage::Error{
         OrchardStorage::ErrorCode::kInternalError, "no tree operation"});
