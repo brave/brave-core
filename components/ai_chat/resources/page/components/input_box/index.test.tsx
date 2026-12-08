@@ -798,6 +798,7 @@ describe('input box', () => {
         submitInputTextToAPI?: () => void
         getDictationLocales?: jest.Mock
         setDictationLocale?: (locale: string) => void
+        openDictationSettings?: () => void
       } = {},
     ) {
       const getDictationLocales =
@@ -808,6 +809,7 @@ describe('input box', () => {
           dictationHandler={{
             getDictationLocales,
             setDictationLocale: options.setDictationLocale ?? (() => {}),
+            openDictationSettings: options.openDictationSettings ?? (() => {}),
           }}
         >
           <DictationLocalesLoaded />
@@ -850,10 +852,16 @@ describe('input box', () => {
 
     it('hides the mic when no model can serve dictation', async () => {
       await renderComposer({
-        getDictationLocales: jest.fn().mockResolvedValue(NO_MODEL),
+        getDictationLocales: jest.fn().mockResolvedValue({
+          ...NO_MODEL,
+          canDownloadMoreLocales: false,
+        }),
       })
 
       expect(screen.queryByTestId('mic-button')).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId('dictation-setup-button'),
+      ).not.toBeInTheDocument()
     })
 
     it('hides the mic without the Web Speech API', async () => {
@@ -863,6 +871,19 @@ describe('input box', () => {
       })
 
       expect(screen.queryByTestId('mic-button')).not.toBeInTheDocument()
+    })
+
+    it('offers to set up dictation when no model is on the device', async () => {
+      const openDictationSettings = jest.fn()
+      await renderComposer({
+        getDictationLocales: jest.fn().mockResolvedValue(NO_MODEL),
+        openDictationSettings,
+      })
+      expect(screen.queryByTestId('mic-button')).not.toBeInTheDocument()
+
+      await click('dictation-setup-item')
+
+      expect(openDictationSettings).toHaveBeenCalled()
     })
 
     it('sends the speech as a message on Android and iOS', async () => {
@@ -967,16 +988,17 @@ describe('input box', () => {
     })
 
     it.each([
-      [['en-US'], false],
-      [['en-US', 'de-DE'], true],
+      [['en-US'], false, false],
+      [['en-US', 'de-DE'], false, true],
+      [['en-US'], true, true],
     ])(
-      'with the locales %j, shows the language menu: %s',
-      async (locales, showsMenu) => {
+      'with the locales %j and more to download: %s, shows the language menu: %s',
+      async (locales, canDownloadMoreLocales, showsMenu) => {
         await renderComposer({
           getDictationLocales: jest.fn().mockResolvedValue({
             locales,
             selectedLocale: locales[0],
-            canDownloadMoreLocales: false,
+            canDownloadMoreLocales,
           }),
         })
 
@@ -1015,6 +1037,21 @@ describe('input box', () => {
       )
       const recognition = await startDictation()
       expect(recognition.lang).toBe('de-DE')
+    })
+
+    it('offers more languages when another model serves them', async () => {
+      const openDictationSettings = jest.fn()
+      await renderComposer({
+        getDictationLocales: jest.fn().mockResolvedValue({
+          ...ENGLISH_MODEL,
+          canDownloadMoreLocales: true,
+        }),
+        openDictationSettings,
+      })
+
+      await click('dictation-more-languages-item')
+
+      expect(openDictationSettings).toHaveBeenCalled()
     })
 
     it.each([

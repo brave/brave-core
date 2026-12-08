@@ -17,6 +17,8 @@ export function useDictationLocales() {
   let locales: string[] = []
   // The locale to dictate in. Empty when dictation is not available.
   let selectedLocale = ''
+  // Whether Brave can download a speech model that serves more locales.
+  let canDownloadMoreLocales = false
   // <if expr="is_desktop">
   const { api } = useAIChat()
   const dictationLocales = api.useGetDictationLocalesData()
@@ -24,6 +26,7 @@ export function useDictationLocales() {
   if (window.SpeechRecognition) {
     locales = dictationLocales.locales
     selectedLocale = dictationLocales.selectedLocale
+    canDownloadMoreLocales = dictationLocales.canDownloadMoreLocales
   }
 
   // The user can choose a speech model in Settings while Leo is open.
@@ -37,6 +40,7 @@ export function useDictationLocales() {
   return {
     locales,
     selectedLocale,
+    canDownloadMoreLocales,
     // Asks the browser for the locales again.
     refresh: () => {
       // <if expr="is_desktop">
@@ -48,6 +52,12 @@ export function useDictationLocales() {
       // <if expr="is_desktop">
       api.dictationHandler.setDictationLocale(locale)
       api.getDictationLocales.update({ selectedLocale: locale })
+      // </if>
+    },
+    // Opens the setting of the on-device speech model.
+    openSettings: () => {
+      // <if expr="is_desktop">
+      api.dictationHandler.openDictationSettings()
       // </if>
     },
   }
