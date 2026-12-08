@@ -15,8 +15,11 @@ import shutil
 import subprocess
 import sys
 
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import gn_run_rsp
+from brave_chromium_utils import sys_path
+
+with sys_path('//build'), sys_path('//brave/build'):
+    import action_helpers
+    import gn_run_rsp
 
 
 def write_depfile(cargo_depfile, depfile, output, inputs):
@@ -34,8 +37,7 @@ def write_depfile(cargo_depfile, depfile, output, inputs):
         )
         sys.exit(1)
 
-    with open(depfile, 'w', encoding='utf-8') as f:
-        f.write(f'{output}: {" ".join(deps)}\n')
+    action_helpers.write_depfile(depfile, output, deps)
 
 
 def main():
