@@ -56,7 +56,7 @@ class TorProfileServiceImpl
   ~TorProfileServiceImpl() override;
 
   // TorProfileService:
-  void RegisterTorClientUpdater() override;
+  void StartTor() override;
   void UnregisterTorClientUpdater() override;
   void SetNewTorCircuit(content::WebContents* web_contents) override;
   std::unique_ptr<net::ProxyConfigService> CreateProxyConfigService() override;
