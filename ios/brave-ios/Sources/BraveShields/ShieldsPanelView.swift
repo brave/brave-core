@@ -21,6 +21,7 @@ public struct ShieldsPanelView: View {
   @ObservedObject private var viewModel: ShieldsPanelViewModel
   private var action: (ShieldsPanelAction) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
 
   @ScaledMetric private var faviconCircleSize = 32
 
@@ -63,7 +64,8 @@ public struct ShieldsPanelView: View {
         }
       }
       .listSectionSpacing(.compact)
-      .contentMargins(.top, 8, for: .scrollContent)
+      // navigation bar shown when voice over is enabled, less top padding needed
+      .contentMargins(.top, isVoiceOverEnabled ? 8 : 16, for: .scrollContent)
       // `isAdvancedControlsExpanded` is backed by UserDefaults, so it's change
       // lands outside of a `withAnimation` transaction. Need to animate off
       // value instead.
@@ -78,19 +80,22 @@ public struct ShieldsPanelView: View {
       }
       .navigationTitle(Strings.Shields.shieldsPanelTitle)
       .navigationBarTitleDisplayMode(.inline)
+      .toolbarVisibility(isVoiceOverEnabled ? .visible : .hidden, for: .navigationBar)
       .toolbar {
-        ToolbarItem(placement: .confirmationAction) {
-          Button {
-            dismiss()
-          } label: {
-            Label(Strings.done, braveSystemImage: "leo.check.normal")
-              .osAvailabilityModifiers {
-                if #available(iOS 26.0, *) {
-                  $0.labelStyle(.buttonIconOnly)
-                } else {
-                  $0.labelStyle(.titleOnly)
+        if isVoiceOverEnabled {
+          ToolbarItem(placement: .confirmationAction) {
+            Button {
+              dismiss()
+            } label: {
+              Label(Strings.done, braveSystemImage: "leo.check.normal")
+                .osAvailabilityModifiers {
+                  if #available(iOS 26.0, *) {
+                    $0.labelStyle(.buttonIconOnly)
+                  } else {
+                    $0.labelStyle(.titleOnly)
+                  }
                 }
-              }
+            }
           }
         }
       }
