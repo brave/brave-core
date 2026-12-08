@@ -301,9 +301,6 @@
         <message name="IDS_WORKSPACES_BUBBLE_EMPTY_TITLE" desc="Title shown in the workspaces bubble when the user has not yet created any workspaces">
           No Spaces Created
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
-          Create Your First Space by Clicking the New Space Button Below.
-        </message>
         <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row, giving the number of tabs in that workspace">
           {TAB_COUNT, plural, =1 {1 Tab} other {# Tabs}}
         </message>
@@ -363,9 +360,6 @@
         <message name="IDS_WORKSPACES_BUBBLE_EMPTY_TITLE" desc="Title shown in the workspaces bubble when the user has not yet created any workspaces">
           No spaces created
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
-          Create your first space by clicking the New Space button below.
-        </message>
         <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row, giving the number of tabs in that workspace">
           {TAB_COUNT, plural, =1 {1 tab} other {# tabs}}
         </message>
@@ -373,6 +367,9 @@
           Unmanaged space
         </message>
       </if>
+      <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
+        Create your first space by clicking the New Space button below.
+      </message>
       <message name="IDS_TOOLTIP_WORKSPACES_BUTTON" desc="The tooltip for the workspaces button in the tab strip">
         Spaces
       </message>
