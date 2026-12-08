@@ -87,6 +87,23 @@ TEST_F(BraveAdsNonRewardConfirmationUtilDeathTest,
                             kFailureLog);
 }
 
+TEST_F(BraveAdsNonRewardConfirmationUtilTest,
+       BuildNonRewardConfirmationForConversionWithRewardsUser) {
+  // Arrange
+  const TransactionInfo transaction = test::BuildUnreconciledTransaction(
+      /*value=*/0.01, mojom::AdType::kNotificationAd,
+      mojom::ConfirmationType::kConversion,
+      /*use_random_uuids=*/false);
+
+  // Act
+  std::optional<ConfirmationInfo> confirmation =
+      BuildNonRewardConfirmation(transaction, /*user_data=*/{});
+
+  // Assert
+  ASSERT_TRUE(confirmation);
+  EXPECT_FALSE(confirmation->reward);
+}
+
 TEST_F(BraveAdsNonRewardConfirmationUtilDeathTest,
        DoNotBuildNonRewardConfirmationForRewardsUser) {
   // Arrange

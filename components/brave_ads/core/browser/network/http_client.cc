@@ -116,11 +116,6 @@ void ReportError(const GURL& url,
   std::move(callback).Run(std::move(mojom_url_response));
 }
 
-bool HasJoinedBraveRewardsAndConnectedWallet(PrefService& prefs) {
-  return prefs.GetBoolean(brave_rewards::prefs::kEnabled) &&
-         !prefs.GetString(brave_rewards::prefs::kExternalWalletType).empty();
-}
-
 bool AdsEnabled(PrefService& prefs) {
   return prefs.GetBoolean(brave_ads::prefs::kSponsoredEnabled) ||
          // Notification ads only require joining Brave Rewards, not a connected
@@ -134,8 +129,7 @@ bool ShouldFetchOhttpKeyConfig(PrefService& prefs) {
   // this either fetches needlessly or isn't ready when a confirmation needs
   // it.
   return base::FeatureList::IsEnabled(kAdsObliviousHttpFeature) &&
-         kShouldSupportOhttp.Get() && AdsEnabled(prefs) &&
-         !HasJoinedBraveRewardsAndConnectedWallet(prefs);
+         kShouldSupportOhttp.Get() && AdsEnabled(prefs);
 }
 
 }  // namespace
@@ -162,10 +156,9 @@ HttpClient::HttpClient(
   // `weak_ptr_factory_` would be wrong anyway, since `CancelRequests` also
   // invalidates that factory and would permanently kill this callback too.
   pref_change_registrar_.Init(&prefs);
-  for (std::string_view path :
-       {brave_ads::prefs::kSponsoredEnabled,
-        brave_ads::prefs::kNotificationsEnabled, brave_rewards::prefs::kEnabled,
-        brave_rewards::prefs::kExternalWalletType}) {
+  for (std::string_view path : {brave_ads::prefs::kSponsoredEnabled,
+                                brave_ads::prefs::kNotificationsEnabled,
+                                brave_rewards::prefs::kEnabled}) {
     pref_change_registrar_.Add(
         path, base::BindRepeating(&HttpClient::OnOhttpPrefChanged,
                                   base::Unretained(this)));

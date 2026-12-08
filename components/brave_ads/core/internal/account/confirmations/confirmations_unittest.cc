@@ -56,6 +56,34 @@ TEST_F(BraveAdsConfirmationsTest, ConfirmForRewardsUser) {
   EXPECT_THAT(confirmation_queue_items, ::testing::SizeIs(1));
 }
 
+TEST_F(BraveAdsConfirmationsTest, ConfirmConversionForRewardsUser) {
+  // Arrange
+  test::MockTokenGenerator(/*count=*/1);
+  test::RefillConfirmationTokens(/*count=*/1);
+
+  const TransactionInfo transaction = test::BuildUnreconciledTransaction(
+      /*value=*/0.01, mojom::AdType::kNotificationAd,
+      mojom::ConfirmationType::kConversion,
+      /*use_random_uuids=*/false);
+
+  // Act
+  confirmations_->Confirm(transaction, /*user_data=*/{});
+
+  // Assert
+  base::test::TestFuture<bool, ConfirmationQueueItemList> test_future;
+  confirmation_queue_database_table_.GetAll(
+      test_future.GetCallback<bool, const ConfirmationQueueItemList&>());
+  const auto [success, confirmation_queue_items] = test_future.Take();
+  ASSERT_TRUE(success);
+
+  // Conversions never earn rewards, even for a connected rewards user, so
+  // confirm it was built as a non-reward confirmation.
+  EXPECT_THAT(confirmation_queue_items,
+              ::testing::ElementsAre(::testing::Field(
+                  &ConfirmationQueueItemInfo::confirmation,
+                  ::testing::Field(&ConfirmationInfo::reward, std::nullopt))));
+}
+
 TEST_F(BraveAdsConfirmationsTest, ConfirmForNonRewardsUser) {
   // Arrange
   test::DisableBraveRewards();
