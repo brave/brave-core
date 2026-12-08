@@ -936,6 +936,7 @@ source_set("ui") {
     "//brave/components/ntp_background_images/common",
     "//brave/components/p3a",
     "//brave/components/p3a_utils",
+    "//brave/components/psst/buildflags",
     "//brave/components/query_filter/browser",
     "//brave/components/resources:scaled_resources",
     "//brave/components/resources:static_resources",
@@ -1003,7 +1004,6 @@ source_set("ui") {
 
   if (enable_psst) {
     deps += [
-      "//brave/components/psst/buildflags",
       "//brave/components/psst/core/browser",
       "//brave/components/psst/core/common",
       "//brave/components/psst/resources",
