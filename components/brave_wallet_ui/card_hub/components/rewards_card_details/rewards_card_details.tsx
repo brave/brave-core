@@ -12,6 +12,7 @@ import { getLocale, formatLocale } from '$web-common/locale'
 // Components
 import { Header } from '../header/header'
 import { ActionButton } from './action_button/action_button'
+import { AddFunds } from '../add_funds/add_funds'
 
 // Styles
 import { CardSlot, DetailsHeader, DetailsPane } from '../../card_hub.style'
@@ -42,6 +43,13 @@ interface Props {
 export const RewardsCardDetails = (props: Props) => {
   const { title, visible, slotRef, onBack } = props
 
+  // State
+  const [showAddFunds, setShowAddFunds] = React.useState(false)
+
+  if (showAddFunds) {
+    return <AddFunds onClose={() => setShowAddFunds(false)} />
+  }
+
   return (
     <DetailsPane $visible={visible}>
       <DetailsHeader>
@@ -64,7 +72,7 @@ export const RewardsCardDetails = (props: Props) => {
           <ActionButton
             icon='plus-add'
             label={getLocale(S.BRAVE_WALLET_ADD_FUNDS)}
-            onClick={() => {}}
+            onClick={() => setShowAddFunds(true)}
           />
           <ActionButton
             icon='credit-card'
