@@ -51,13 +51,19 @@ source_set("ios_web_webui_unittests") {
 
 source_set("ios_web_webui_inttests") {
   testonly = true
-  sources = [ "web_ui_inttest.mm" ]
+  sources = [
+    "web_ui_inttest.mm",
+    "zcash_core_spike_inttest.mm",
+  ]
   deps = [
     "//base",
     "//base/test:test_support",
     "//brave/ios/web/test:resources",
+    "//brave/ios/web/test:zcash_spike_mojom",
+    "//brave/ios/web/test/zcash_spike:zcash_spike_generated",
     "//brave/ios/web/webui",
     "//ios/components/webui:url_constants",
+    "//ios/web:resources",
     "//ios/web/navigation:core",
     "//ios/web/public/test",
     "//ios/web/public/test:test_fixture",
@@ -66,6 +72,8 @@ source_set("ios_web_webui_inttests") {
     "//ios/web/public/webui",
     "//ios/web/test:test_constants",
     "//ios/web/web_state:web_state_impl_header",
+    "//ios/web/webui",
+    "//mojo/public/cpp/bindings",
     "//ui/base",
     "//url",
   ]
