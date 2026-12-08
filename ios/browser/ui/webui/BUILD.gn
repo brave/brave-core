@@ -56,6 +56,7 @@ source_set("webui") {
       "//brave/components/brave_wallet/browser",
       "//brave/components/brave_wallet/common:common_constants",
       "//brave/ios/browser/brave_wallet",
+      "//brave/ios/browser/brave_wallet/zcash_core",
       "//brave/ios/browser/ui/webui/brave_wallet",
     ]
   }

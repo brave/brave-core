@@ -1,0 +1,35 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Hosts the ZCash wasm core (chrome-untrusted://zcash-core/) in a hidden
+# WebState.
+source_set("zcash_core") {
+  sources = [
+    "zcash_core_host_controller_ios.h",
+    "zcash_core_host_controller_ios.mm",
+    "zcash_core_page_binding_ios.h",
+    "zcash_core_page_binding_ios.mm",
+    "zcash_core_ui.h",
+    "zcash_core_ui.mm",
+  ]
+  deps = [
+    "//base",
+    "//brave/components/background_web_contents/ios",
+    "//brave/components/brave_wallet/browser",
+    "//brave/components/brave_wallet/common:common_constants",
+    "//brave/components/brave_wallet/common:mojom",
+    "//brave/components/brave_wallet_ui/zcash_core:zcash_core_generated",
+    "//brave/components/resources:static_resources",
+    "//brave/ios/web/webui",
+    "//ios/chrome/browser/shared/model/profile",
+    "//ios/web/public",
+    "//ios/web/public/webui",
+    "//mojo/public/cpp/bindings",
+    "//services/network/public/mojom:mojom_content_security_policy",
+    "//url",
+  ]
+  frameworks = [ "UIKit.framework" ]
+}
+

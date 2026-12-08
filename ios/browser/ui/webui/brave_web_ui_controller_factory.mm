@@ -45,6 +45,7 @@
 #include "brave/ios/browser/ui/webui/brave_wallet/market_ui.h"
 #include "brave/ios/browser/ui/webui/brave_wallet/nft_ui.h"
 #include "brave/ios/browser/ui/webui/brave_wallet/wallet_page_ui.h"
+#include "brave/ios/browser/brave_wallet/zcash_core/zcash_core_ui.h"
 #endif
 
 using web::WebUIIOS;
@@ -130,6 +131,8 @@ WebUIIOSFactoryFunction GetUntrustedWebUIIOSFactoryFunction(const GURL& url) {
     return &NewRegularProfileOnlyWebUIIOS<market::UntrustedMarketUI>;
   } else if (url_host == kUntrustedLineChartHost) {
     return &NewRegularProfileOnlyWebUIIOS<line_chart::UntrustedLineChartUI>;
+  } else if (url_host == kUntrustedZCashCoreHost) {
+    return &NewRegularProfileOnlyWebUIIOS<brave_wallet::UntrustedZCashCoreUI>;
   }
 #endif
 

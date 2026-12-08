@@ -15,7 +15,9 @@
 #include "base/threading/sequence_bound.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service_delegate.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
+#include "brave/ios/browser/brave_wallet/zcash_core/zcash_core_host_controller_ios.h"
 #include "components/keyed_service/core/keyed_service.h"
 #include "ios/chrome/browser/shared/model/application_context/application_context.h"
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
@@ -127,6 +129,10 @@ class BraveWalletServiceDelegateIos : public BraveWalletServiceDelegate {
   }
   bool IsPrivateWindow() override { return is_private_window_; }
   bool IsAutolockEnabled() override { return true; }
+
+  std::unique_ptr<ZCashCoreLauncher> CreateZCashCoreLauncher() override {
+    return std::make_unique<ZCashCoreHostControllerIOS>(profile_);
+  }
 
  protected:
   raw_ptr<ProfileIOS> profile_;

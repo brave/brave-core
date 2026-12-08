@@ -41,6 +41,7 @@ source_set("brave_wallet") {
     "//brave/components/brave_wallet/resources:ethereum_provider_generated_resources",
     "//brave/ios/browser/api/brave_wallet:provider_delegate",
     "//brave/ios/browser/api/brave_wallet:wallet_mojom_wrappers",
+    "//brave/ios/browser/brave_wallet/zcash_core",
     "//brave/ios/browser/keyed_service",
     "//components/content_settings/core/browser",
     "//components/keyed_service/core",
