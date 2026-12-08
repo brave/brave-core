@@ -337,10 +337,11 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
 }
 #endif  // BUILDFLAG(ENABLE_PRINTING)
 
-// pdf_to_text extracts a workspace PDF's text with PDF.js, in the workspace
-// page itself, which loads it the first time it's used. This checks that it
-// loads and runs under the page's CSP, and that it is served intact from the
-// pak, where it is brotli-compressed.
+// pdf_to_text extracts a workspace PDF's text with PDF.js, which the workspace
+// page loads the first time it's used and runs in a dedicated worker. This
+// checks that the page can start the worker under its CSP and Trusted Types,
+// and that PDF.js is served intact from the pak, where it is
+// brotli-compressed.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
                        PdfToTextSavesTheTextOfThePdf) {
   std::optional<std::vector<uint8_t>> pdf;

@@ -15,17 +15,29 @@ import { registerTools, ToolOptions } from './tools'
 // PDF.js is only published as ES modules, which use `import.meta`, so the
 // CommonJS-based test runner can't load them. Node.js itself can, so the tests
 // use the real library through Node's own require() instead of the runner's.
-// Node runs PDF.js's worker code on the same thread too, as the page does.
 jest.mock('pdfjs-dist', () =>
   process.getBuiltinModule('node:module').createRequire(__filename)(
     'pdfjs-dist',
   ),
 )
-jest.mock('pdfjs-dist/build/pdf.worker.mjs', () =>
-  process.getBuiltinModule('node:module').createRequire(__filename)(
-    'pdfjs-dist/build/pdf.worker.mjs',
-  ),
-)
+
+// The page parses PDFs in a dedicated worker, which jsdom doesn't have. Node
+// runs PDF.js's worker code on this thread instead, as its "fake worker".
+// |mockWorkerFailure|, if set, is how the worker fails.
+let mockWorkerFailure: Error | undefined
+jest.mock('./pdf_worker', () => ({
+  startPdfWorker: () => {
+    const { PDFWorker } = jest.requireMock('pdfjs-dist')
+    const pdfWorker = new PDFWorker()
+    return {
+      pdfWorker,
+      failed: mockWorkerFailure
+        ? Promise.reject(mockWorkerFailure)
+        : new Promise(() => {}),
+      destroy: () => pdfWorker.destroy(),
+    }
+  },
+}))
 
 // The tool shape registered with document.modelContext. Mirrors the internal
 // ModelContextTool interface in tools.ts, which isn't exported.
@@ -591,13 +603,14 @@ describe('pdf_to_text tool', () => {
   })
 
   it('refuses paths outside the workspace', async () => {
-    await setUpWorkspace({ 'a.pdf': kPdf })
+    const root = await setUpWorkspace({ 'a.pdf': kPdf })
     expect(await run('pdf_to_text', { path: '../a.pdf' })).toMatch(
       /^Error: path escapes the workspace root/,
     )
     expect(
       await run('pdf_to_text', { path: 'a.pdf', output_path: '../a.txt' }),
     ).toMatch(/^Error: path escapes the workspace root/)
+    expect(snapshotFakeWorkspace(root)).toEqual({ 'a.pdf': kPdf })
   })
 
   it('reports a file that is not a PDF and writes nothing', async () => {
@@ -615,6 +628,19 @@ describe('pdf_to_text tool', () => {
         + 'are not supported',
     )
     expect(Object.keys(snapshotFakeWorkspace(root))).toEqual(['empty.pdf'])
+  })
+
+  it('reports a worker that fails and writes nothing', async () => {
+    mockWorkerFailure = new Error('the PDF reader failed: boom')
+    try {
+      const root = await setUpWorkspace({ 'a.pdf': kPdf })
+      expect(await run('pdf_to_text', { path: 'a.pdf' })).toBe(
+        'Error: the PDF reader failed: boom',
+      )
+      expect(snapshotFakeWorkspace(root)).toEqual({ 'a.pdf': kPdf })
+    } finally {
+      mockWorkerFailure = undefined
+    }
   })
 })
 
