@@ -72,7 +72,7 @@ tools/chromium_src/lit_mangler/ @brave/chromium-src-web-reviewers
 
 # Licensing of third-party components
 common/licenses/ @brave/license-reviewer
-script/brave_license_helper.py @brave/license-reviewer
+tools/licenses/ @brave/license-reviewer
 script/check_npm_licenses.py @brave/license-reviewer
 script/generate_licenses.py @brave/license-reviewer
 
