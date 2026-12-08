@@ -220,8 +220,13 @@ void SpeechSynthesisService::Resume() {
 }
 
 void SpeechSynthesisService::OnChunk(int job_id, PocketTtsEngine::Chunk chunk) {
+  static_assert(PocketTtsEngine::kSampleRate == UtterancePlayer::kSampleRate);
   if (Job* job = FindJob(job_id)) {
-    job->player->AddChunk(std::move(chunk));
+    std::vector<UtterancePlayer::Word> words;
+    for (const PocketTtsEngine::Word& word : chunk.words) {
+      words.push_back({word.start_char, word.end_char, word.start_sec});
+    }
+    job->player->AddChunk(std::move(chunk.samples), std::move(words));
   }
 }
 

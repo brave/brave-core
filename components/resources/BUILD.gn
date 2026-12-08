@@ -111,6 +111,8 @@ repack("resources") {
   if (enable_local_ai) {
     deps += [ "//brave/components/local_ai/resources/speech_worker:on_device_speech_recognition_worker_generated" ]
     sources += [ "$root_gen_dir/brave/components/local_ai/resources/on_device_speech_recognition_worker_generated.pak" ]
+    deps += [ "//brave/components/local_ai/resources/tts_worker:on_device_speech_synthesis_worker_generated" ]
+    sources += [ "$root_gen_dir/brave/components/local_ai/resources/on_device_speech_synthesis_worker_generated.pak" ]
   }
 
   if (enable_brave_ads) {

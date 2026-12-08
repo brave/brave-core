@@ -282,6 +282,12 @@
     "META": {"sizes": {"includes": [10]}},
     "includes": [54230],
   },
+  # Prototype: the ONNX Runtime Web worker of on-device speech synthesis.
+  # This file is generated during the build.
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-on_device_speech_synthesis_worker/on_device_speech_synthesis_worker.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54240],
+  },
   # WARNING: The IDs range is 2^16-1. Check
   # out/<BUILD_TYPE>/gen/brave/resources/brave_resource_ids for how much the
   # ids got expanded for the build.

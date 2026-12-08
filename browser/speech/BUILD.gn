@@ -80,6 +80,8 @@ if (enable_local_ai) {
       "on_device_speech_recognition_controller.h",
       "on_device_speech_synthesis_controller.cc",
       "on_device_speech_synthesis_controller.h",
+      "on_device_speech_synthesis_onnx_controller.cc",
+      "on_device_speech_synthesis_onnx_controller.h",
     ]
 
     deps = [
@@ -91,6 +93,8 @@ if (enable_local_ai) {
       "//brave/components/local_ai/core:features",
       "//brave/components/local_ai/core:speech_recognition_mojom",
       "//brave/components/local_ai/core:speech_synthesis_mojom",
+      "//brave/components/local_ai/core:speech_synthesis_worker_mojom",
+      "//brave/services/speech_synthesis:audio_output",
       "//chrome/browser:browser_process",
       "//chrome/browser/profiles:profile",
       "//chrome/browser/profiles:profile_manager",

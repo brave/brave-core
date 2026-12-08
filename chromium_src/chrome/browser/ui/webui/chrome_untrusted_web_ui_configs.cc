@@ -55,6 +55,7 @@
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
 #include "brave/browser/ui/webui/local_ai/on_device_speech_recognition_worker_ui.h"
+#include "brave/browser/ui/webui/local_ai/on_device_speech_synthesis_worker_ui.h"
 #include "brave/components/local_ai/core/features.h"
 #endif
 
@@ -91,6 +92,10 @@ void RegisterBraveUntrustedWebUIConfigs() {
         std::make_unique<
             local_ai::UntrustedOnDeviceSpeechRecognitionWorkerUIConfig>());
   }
+  // Prototype. Enabled only with --brave-tts-onnx-dir (IsWebUIEnabled).
+  content::WebUIConfigMap::GetInstance().AddUntrustedWebUIConfig(
+      std::make_unique<
+          local_ai::UntrustedOnDeviceSpeechSynthesisWorkerUIConfig>());
 #endif
 #if !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(ENABLE_BRAVE_VPN)

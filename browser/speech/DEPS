@@ -1,6 +1,8 @@
 include_rules = [
   # The on-device TTS engine delegate, like //chrome/browser/speech.
   "+content/public/browser/tts_controller.h",
+  # The audio output of the ONNX voices (prototype).
+  "+brave/services/speech_synthesis/utterance_player.h",
 ]
 
 specific_include_rules = {

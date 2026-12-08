@@ -1,0 +1,79 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module local_ai.mojom;
+
+import "mojo/public/mojom/base/big_buffer.mojom";
+
+// ---------- On-device speech synthesis with ONNX Runtime Web ----------
+// Prototype. The worker page chrome-untrusted://on-device-speech-synthesis-
+// worker/ runs PocketTTS with ONNX Runtime Web (Wasm). The browser plays the
+// audio.
+
+// A voice state of pocket-tts: <voice>.safetensors.
+struct OrtTtsVoice {
+  string voice_id;
+  mojo_base.mojom.BigBuffer state;
+};
+
+// The files of an ONNX export of PocketTTS (brave-experiments/brave-brain
+// TTS/PocketTTS). A `*_data` buffer is the external data file of its graph
+// (<graph>.onnx.data), when the graph has one.
+struct OrtTtsModelFiles {
+  mojo_base.mojom.BigBuffer text_conditioner;
+  mojo_base.mojom.BigBuffer? text_conditioner_data;
+  mojo_base.mojom.BigBuffer flow_lm;
+  mojo_base.mojom.BigBuffer? flow_lm_data;
+  mojo_base.mojom.BigBuffer flow_net;
+  mojo_base.mojom.BigBuffer? flow_net_data;
+  mojo_base.mojom.BigBuffer mimi_decoder;
+  mojo_base.mojom.BigBuffer? mimi_decoder_data;
+  // latent_stats.json: emb_std and emb_mean.
+  mojo_base.mojom.BigBuffer latent_stats;
+  // tokenizer.json.
+  mojo_base.mojom.BigBuffer tokenizer;
+  array<OrtTtsVoice> voices;
+};
+
+// A word of the request text and the time it starts in the utterance audio.
+struct OrtTtsWord {
+  // UTF-16 code units in the request text. `end_char` is exclusive.
+  uint32 start_char;
+  uint32 end_char;
+  // Seconds from the start of the utterance audio.
+  float start_sec;
+};
+
+// A piece of the audio of one utterance: 24 kHz mono float PCM, and word
+// times. A piece can have only words: most word times of a sentence come
+// after its audio.
+struct OrtTtsPiece {
+  array<float> samples;
+  array<OrtTtsWord> words;
+};
+
+// Receives the audio of one utterance from the worker. The browser closes
+// the pipe to cancel the utterance.
+interface OrtTtsSink {
+  OnPiece(OrtTtsPiece piece);
+  // No piece follows. `success` is false when the synthesis failed.
+  OnFinished(bool success);
+};
+
+// Implemented by the worker page, driven by the browser.
+interface SpeechSynthesisWorker {
+  // Builds the ONNX Runtime sessions from the files. Once for the life of
+  // the worker.
+  Init(OrtTtsModelFiles files) => (bool success);
+  // Synthesizes one utterance into `sink`. The worker does one utterance at
+  // a time, in order.
+  Synthesize(string text, string voice_id, pending_remote<OrtTtsSink> sink);
+};
+
+// Implemented by the browser, bound only to the worker page. The worker calls
+// it once, when the page is ready.
+interface SpeechSynthesisWorkerHost {
+  RegisterWorker(pending_remote<SpeechSynthesisWorker> worker);
+};

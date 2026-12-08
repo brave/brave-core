@@ -84,8 +84,11 @@ class BraveTtsEngineDelegate : public content::TtsEngineDelegate {
   // Deletes the current utterance later, because the call can come from
   // inside one of its own callbacks.
   void ReleaseCurrentUtterance();
+  void SetLiteRtUtteranceActive(bool active);
 
   std::unique_ptr<Utterance> current_;
+  // True when `current_` has a LiteRT voice, false for an ONNX voice.
+  bool current_is_litert_ = false;
 };
 
 }  // namespace speech

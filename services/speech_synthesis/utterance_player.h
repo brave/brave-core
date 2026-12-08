@@ -16,7 +16,6 @@
 #include "base/sequence_checker.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
-#include "brave/services/speech_synthesis/pocket_tts_engine.h"
 #include "media/base/audio_renderer_sink.h"
 #include "media/mojo/mojom/audio_stream_factory.mojom.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
@@ -64,6 +63,17 @@ class SilentAudioOutput : public media::AudioRendererSink::RenderCallback {
 // methods and callbacks run on the sequence that made the player.
 class UtterancePlayer {
  public:
+  // PocketTTS makes 24 kHz mono audio.
+  static constexpr int kSampleRate = 24000;
+
+  struct Word {
+    // UTF-16 code units in the request text. `end_char` is exclusive.
+    uint32_t start_char = 0;
+    uint32_t end_char = 0;
+    // Seconds from the start of the utterance audio.
+    float start_sec = 0;
+  };
+
   using WordCallback =
       base::RepeatingCallback<void(uint32_t start_char, uint32_t end_char)>;
 
@@ -78,9 +88,9 @@ class UtterancePlayer {
   UtterancePlayer& operator=(const UtterancePlayer&) = delete;
   ~UtterancePlayer();
 
-  // Queues a chunk of the engine: audio, word times, or both. The word times
-  // are from the start of the utterance.
-  void AddChunk(PocketTtsEngine::Chunk chunk);
+  // Queues a chunk of the engine: audio (`kSampleRate`, mono), word times,
+  // or both.
+  void AddChunk(std::vector<float> samples, std::vector<Word> words);
   // No chunk follows. `on_end` runs when the queued audio played.
   void MarkEnd();
   void Pause();
@@ -101,7 +111,7 @@ class UtterancePlayer {
   // chunk.
   base::TimeDelta queued_duration_;
   // The words that are not sent yet, in order of their start.
-  base::circular_deque<PocketTtsEngine::Word> words_;
+  base::circular_deque<Word> words_;
   // Runs SendAudibleWords() while the audio plays.
   base::RepeatingTimer word_timer_;
 

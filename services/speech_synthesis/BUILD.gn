@@ -23,11 +23,11 @@ source_set("speech_synthesis") {
     "pocket_tts_tokenizer.h",
     "speech_synthesis_service.cc",
     "speech_synthesis_service.h",
-    "utterance_player.cc",
-    "utterance_player.h",
   ]
 
   public_deps = [
+    # speech_synthesis_service.h has UtterancePlayer members.
+    ":audio_output",
     "//base",
     "//brave/components/local_ai/core:speech_synthesis_mojom",
     "//media/mojo/mojom",
@@ -35,16 +35,34 @@ source_set("speech_synthesis") {
   ]
 
   deps = [
-    # The audio renderer and the segment queue of Read Aloud.
-    "//chrome/services/readaloud",
-    "//media",
-    "//services/audio/public/cpp",
     "//third_party/icu",
     "//third_party/sentencepiece",
     "//third_party/sentencepiece:sentencepiece_proto",
     "//third_party/tflite",
     "//third_party/tflite:tflite_builtin_op_resolver",
     "//third_party/tflite:tflite_public_headers",
+  ]
+}
+
+# The audio output of one utterance. The utility process uses it for LiteRT,
+# the browser for the ONNX worker.
+source_set("audio_output") {
+  sources = [
+    "utterance_player.cc",
+    "utterance_player.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//media",
+    "//media/mojo/mojom",
+    "//mojo/public/cpp/bindings",
+  ]
+
+  deps = [
+    # The audio renderer and the segment queue of Read Aloud.
+    "//chrome/services/readaloud",
+    "//services/audio/public/cpp",
   ]
 }
 

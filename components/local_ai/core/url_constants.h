@@ -17,6 +17,14 @@ inline constexpr char kOnDeviceSpeechRecognitionWorkerHost[] =
 inline constexpr char kOnDeviceSpeechRecognitionWorkerURL[] =
     "chrome-untrusted://on-device-speech-recognition-worker/";
 
+// Prototype. The page that runs PocketTTS with ONNX Runtime Web
+// (--brave-tts-onnx-dir). Cross-origin isolated, on its own origin, as the
+// speech recognition worker.
+inline constexpr char kOnDeviceSpeechSynthesisWorkerHost[] =
+    "on-device-speech-synthesis-worker";
+inline constexpr char kOnDeviceSpeechSynthesisWorkerURL[] =
+    "chrome-untrusted://on-device-speech-synthesis-worker/";
+
 }  // namespace local_ai
 
 #endif  // BRAVE_COMPONENTS_LOCAL_AI_CORE_URL_CONSTANTS_H_

@@ -23,6 +23,19 @@ mojom_component("speech_recognition_mojom") {
   ]
 }
 
+# Prototype: the ONNX Runtime Web worker of on-device speech synthesis.
+mojom_component("speech_synthesis_worker_mojom") {
+  output_prefix = "on_device_speech_synthesis_worker_mojom"
+  macro_prefix = "ON_DEVICE_SPEECH_SYNTHESIS_WORKER_MOJOM"
+
+  generate_legacy_js_bindings = true
+  webui_module_path = "/"
+
+  sources = [ "on_device_speech_synthesis_worker.mojom" ]
+
+  public_deps = [ "//mojo/public/mojom/base" ]
+}
+
 mojom_component("speech_synthesis_mojom") {
   output_prefix = "on_device_speech_synthesis_mojom"
   macro_prefix = "ON_DEVICE_SPEECH_SYNTHESIS_MOJOM"

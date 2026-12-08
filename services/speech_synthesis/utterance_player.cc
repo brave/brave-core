@@ -29,7 +29,7 @@ namespace {
 // 10 ms of audio for each audio callback, as Chromium's Read Aloud. With
 // 20 ms, the output delay was 60 ms (fake output) and 62 ms (a USB display);
 // with 10 ms, 30 ms and 42 ms.
-constexpr int kBufferFrames = PocketTtsEngine::kSampleRate / 100;
+constexpr int kBufferFrames = UtterancePlayer::kSampleRate / 100;
 
 // How often the player checks the media time for the next word. The media
 // time moves once for each audio callback (10 ms).
@@ -38,7 +38,7 @@ constexpr base::TimeDelta kWordCheckInterval = base::Milliseconds(10);
 media::AudioParameters GetOutputParameters() {
   return media::AudioParameters(media::AudioParameters::AUDIO_PCM_LOW_LATENCY,
                                 media::ChannelLayoutConfig::Mono(),
-                                PocketTtsEngine::kSampleRate, kBufferFrames);
+                                UtterancePlayer::kSampleRate, kBufferFrames);
 }
 
 }  // namespace
@@ -102,9 +102,10 @@ UtterancePlayer::~UtterancePlayer() {
   output_device_.reset();
 }
 
-void UtterancePlayer::AddChunk(PocketTtsEngine::Chunk chunk) {
+void UtterancePlayer::AddChunk(std::vector<float> samples,
+                               std::vector<Word> words) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  for (const PocketTtsEngine::Word& word : chunk.words) {
+  for (const Word& word : words) {
     // The engine sends the words in order. Keep the order also if it does
     // not.
     auto it = std::upper_bound(words_.begin(), words_.end(), word.start_sec,
@@ -113,7 +114,7 @@ void UtterancePlayer::AddChunk(PocketTtsEngine::Chunk chunk) {
                                });
     words_.insert(it, word);
   }
-  if (chunk.samples.empty()) {
+  if (samples.empty()) {
     // The queue takes no segment without audio.
     return;
   }
@@ -123,10 +124,10 @@ void UtterancePlayer::AddChunk(PocketTtsEngine::Chunk chunk) {
             << " ms after the player was made";
   }
   std::unique_ptr<media::AudioBus> bus =
-      media::AudioBus::Create(1, static_cast<int>(chunk.samples.size()));
-  std::ranges::copy(chunk.samples, bus->channel(0).begin());
+      media::AudioBus::Create(1, static_cast<int>(samples.size()));
+  std::ranges::copy(samples, bus->channel(0).begin());
   scoped_refptr<media::AudioBuffer> buffer = media::AudioBuffer::CopyFrom(
-      media::CHANNEL_LAYOUT_MONO, PocketTtsEngine::kSampleRate,
+      media::CHANNEL_LAYOUT_MONO, UtterancePlayer::kSampleRate,
       queued_duration_, bus.get());
   queued_duration_ += buffer->duration();
   if (!queue_->Push(base::MakeRefCounted<readaloud::DecodedAudioSegment>(
@@ -165,7 +166,7 @@ void UtterancePlayer::SendAudibleWords() {
   RunOnStart();
   while (!words_.empty() &&
          base::Seconds(words_.front().start_sec) <= media_time) {
-    const PocketTtsEngine::Word word = words_.front();
+    const Word word = words_.front();
     words_.pop_front();
     on_word_.Run(word.start_char, word.end_char);
   }
@@ -185,7 +186,7 @@ void UtterancePlayer::RunOnEnd() {
   word_timer_.Stop();
   RunOnStart();
   // All the audio played, so the words that are left are audible too.
-  for (const PocketTtsEngine::Word& word : words_) {
+  for (const Word& word : words_) {
     on_word_.Run(word.start_char, word.end_char);
   }
   words_.clear();

@@ -26,7 +26,8 @@ NoNetworkConnectionAllowlistThrottle::MaybeCreateThrottleFor(const GURL& url) {
     return nullptr;
   }
   if (!url.SchemeIs(content::kChromeUIUntrustedScheme) ||
-      url.host() != kOnDeviceSpeechRecognitionWorkerHost) {
+      (url.host() != kOnDeviceSpeechRecognitionWorkerHost &&
+       url.host() != kOnDeviceSpeechSynthesisWorkerHost)) {
     return nullptr;
   }
   return std::make_unique<NoNetworkConnectionAllowlistThrottle>();

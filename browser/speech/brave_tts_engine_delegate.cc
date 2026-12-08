@@ -17,6 +17,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "brave/browser/speech/on_device_speech_synthesis_controller.h"
+#include "brave/browser/speech/on_device_speech_synthesis_onnx_controller.h"
 #include "brave/components/local_ai/core/on_device_speech_synthesis.mojom.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/speech/extension_api/tts_engine_extension_api.h"
@@ -152,7 +153,17 @@ void BraveTtsEngineDelegate::GetVoices(
   }
   auto* controller = OnDeviceSpeechSynthesisController::Get();
   controller->EnsureStarted();
+  // The LiteRT voices, then the ONNX voices (prototype, --brave-tts-onnx-dir).
+  auto* onnx_controller = OnDeviceSpeechSynthesisOnnxController::Get();
+  onnx_controller->EnsureVoices();
+  std::vector<const local_ai::mojom::TtsVoice*> voices;
   for (const auto& voice : controller->voices()) {
+    voices.push_back(voice.get());
+  }
+  for (const auto& voice : onnx_controller->voices()) {
+    voices.push_back(voice.get());
+  }
+  for (const local_ai::mojom::TtsVoice* voice : voices) {
     content::VoiceData& data = out_voices->emplace_back();
     data.name = GetVoiceName(*voice);
     data.lang = voice->locale;
@@ -177,11 +188,19 @@ void BraveTtsEngineDelegate::Speak(content::TtsUtterance* utterance,
   ReleaseCurrentUtterance();
 
   auto* controller = OnDeviceSpeechSynthesisController::Get();
+  auto* onnx_controller = OnDeviceSpeechSynthesisOnnxController::Get();
   const local_ai::mojom::TtsVoice* brave_voice = nullptr;
+  current_is_litert_ = false;
   for (const auto& candidate : controller->voices()) {
     if (GetVoiceName(*candidate) == voice.name) {
       brave_voice = candidate.get();
+      current_is_litert_ = true;
       break;
+    }
+  }
+  for (const auto& candidate : onnx_controller->voices()) {
+    if (!brave_voice && GetVoiceName(*candidate) == voice.name) {
+      brave_voice = candidate.get();
     }
   }
 
@@ -196,11 +215,17 @@ void BraveTtsEngineDelegate::Speak(content::TtsUtterance* utterance,
                        -1, "The on-device voice is not available."));
     return;
   }
+  const float volume =
+      static_cast<float>(utterance->GetContinuousParameters().volume);
+  if (!current_is_litert_) {
+    onnx_controller->Synthesize(utterance->GetText(), brave_voice->voice_id,
+                                volume, current_->BindPlayback(),
+                                current_->BindClient());
+    return;
+  }
   controller->SetUtteranceActive(true);
-  controller->Synthesize(
-      utterance->GetText(), brave_voice->voice_id,
-      static_cast<float>(utterance->GetContinuousParameters().volume),
-      current_->BindPlayback(), current_->BindClient());
+  controller->Synthesize(utterance->GetText(), brave_voice->voice_id, volume,
+                         current_->BindPlayback(), current_->BindClient());
 }
 
 void BraveTtsEngineDelegate::Stop(content::TtsUtterance* utterance) {
@@ -222,7 +247,7 @@ void BraveTtsEngineDelegate::Pause(content::TtsUtterance* utterance) {
   }
   if (current_ && current_->id() == utterance->GetId()) {
     current_->Pause();
-    OnDeviceSpeechSynthesisController::Get()->SetUtteranceActive(false);
+    SetLiteRtUtteranceActive(false);
   }
 }
 
@@ -233,7 +258,7 @@ void BraveTtsEngineDelegate::Resume(content::TtsUtterance* utterance) {
     return;
   }
   if (current_ && current_->id() == utterance->GetId()) {
-    OnDeviceSpeechSynthesisController::Get()->SetUtteranceActive(true);
+    SetLiteRtUtteranceActive(true);
     current_->Resume();
   }
 }
@@ -306,6 +331,14 @@ void BraveTtsEngineDelegate::SendEvent(int utterance_id,
       utterance_id, event_type, char_index, length, error_message);
 }
 
+void BraveTtsEngineDelegate::SetLiteRtUtteranceActive(bool active) {
+  // The LiteRT service stops after an idle time, but not while an utterance
+  // plays.
+  if (current_is_litert_) {
+    OnDeviceSpeechSynthesisController::Get()->SetUtteranceActive(active);
+  }
+}
+
 void BraveTtsEngineDelegate::ReleaseCurrentUtterance() {
   if (!current_) {
     return;
@@ -313,7 +346,7 @@ void BraveTtsEngineDelegate::ReleaseCurrentUtterance() {
   current_->Cancel();
   base::SequencedTaskRunner::GetCurrentDefault()->DeleteSoon(
       FROM_HERE, std::move(current_));
-  OnDeviceSpeechSynthesisController::Get()->SetUtteranceActive(false);
+  SetLiteRtUtteranceActive(false);
 }
 
 }  // namespace speech
