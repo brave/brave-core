@@ -30,6 +30,7 @@
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/browser/ui/webui/brave_wallet/polkadot/polkadot_ui.h"
 #include "brave/components/brave_wallet/browser/asset_ratio_service.h"
+#include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
@@ -951,6 +952,35 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
   auto details = GetSignRequestDetails(request_id);
   ExpectAssetHubDetails(details);
   ExpectStoredSignaturePayload(request_id);
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
+                       SignRequestDetailsRestrictedAddress) {
+  // Prove that our code is capable of scanning the decoded transaction for
+  // restricted addresses.
+
+  ASSERT_TRUE(WaitForPolkadotBridgeBound());
+  InstallMockRpc()->FinalizeSetup();
+
+  {
+    // This is our ETH beneficiary for our DOT-to-ETH conversion.
+    BlockchainRegistry::ScopedRestrictedAddressesForTesting restricted(
+        {"0x83cf32ace9e4c47165934f9a695fc23f96dee73d"});
+
+    const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
+    EXPECT_FALSE(GetSignRequestDetails(request_id));
+    ExpectNoStoredSignaturePayload(request_id);
+  }
+
+  {
+    // Our DOT sender is on the restricted list.
+    BlockchainRegistry::ScopedRestrictedAddressesForTesting restricted(
+        {"16cM3vo8Ay8g9PxEaHFG2HZmZ8TYHf4gYAjBm3zAjezTCUMt"});
+
+    const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
+    EXPECT_FALSE(GetSignRequestDetails(request_id));
+    ExpectNoStoredSignaturePayload(request_id);
+  }
 }
 
 IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,

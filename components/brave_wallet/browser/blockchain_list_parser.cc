@@ -349,12 +349,7 @@ std::optional<std::vector<std::string>> ParseRestrictedAddressesList(
     return std::nullopt;
   }
 
-  std::vector<std::string> restricted_list;
-  for (const auto& address : (*restricted_list_from_component).addresses) {
-    restricted_list.push_back(base::ToLowerASCII(address));
-  }
-
-  return restricted_list;
+  return std::move(restricted_list_from_component->addresses);
 }
 
 std::optional<PolkadotRpcUrlsMap> ParsePolkadotRpcUrls(

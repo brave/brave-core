@@ -262,6 +262,13 @@ void WalletPanelHandler::OnPolkadotPayloadDecoded(
     return;
   }
 
+  // Probe the JSON decoded form of the transaction for all string values and
+  // check if they exist in the restricted list.
+  if (brave_wallet::PolkadotHumanCallIsRestricted(decoded->as_human)) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
   polkadot_service->SetSignPolkadotTransactionRequestSignaturePayload(
       request_id, std::move(decoded->signature_payload));
 

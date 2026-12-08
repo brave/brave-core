@@ -23,6 +23,7 @@
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/values.h"
+#include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service_delegate.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
@@ -791,6 +792,27 @@ TEST_F(PolkadotApiImplUnitTest, SignPayload_InvalidAddresses) {
     EXPECT_THAT(error, EqualsMojo(UserRejectedErrorBundle()));
     EXPECT_FALSE(HasPendingRequests());
   }
+}
+
+TEST_F(PolkadotApiImplUnitTest, SignPayload_RestrictedSigner) {
+  // Prove that we prevent a restricted address from being the signer.
+
+  AddRuntimeVersionForPayload(kSpecVersion);
+  polkadot_mock_rpc()->FinalizeSetup();
+  auto account = SetUpGrantedAccount();
+  ASSERT_TRUE(account);
+
+  BlockchainRegistry::ScopedRestrictedAddressesForTesting restricted(
+      {account->address});
+
+  EXPECT_CALL(*delegate(), ShowPanel(_)).Times(0);
+
+  auto [result, error] = SignPayload(std::string(kPayloadJson)).Take();
+
+  EXPECT_FALSE(result);
+  ASSERT_TRUE(error);
+  EXPECT_THAT(error, EqualsMojo(InternalErrorBundle()));
+  EXPECT_FALSE(HasPendingRequests());
 }
 
 TEST_F(PolkadotApiImplUnitTest, SignPayload_ApprovedWithoutASignaturePayload) {

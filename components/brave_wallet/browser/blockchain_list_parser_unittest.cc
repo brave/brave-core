@@ -408,7 +408,7 @@ TEST(BlockchainListParseUnitTest, ParseRestrictedAddressesList) {
   EXPECT_EQ((*restricted_addresses_list)[0],
             "0xb9ef770b6a5e12e45983c5d80545258aa38f3b78");
   EXPECT_EQ((*restricted_addresses_list)[1],
-            "0xe41d2489571d322189246dafa5ebde1f4699f498");
+            "0xE41D2489571D322189246DAFA5EBDE1F4699F498");
 
   EXPECT_FALSE(ParseRestrictedAddressesList(""));
   EXPECT_FALSE(ParseRestrictedAddressesList("[]"));
