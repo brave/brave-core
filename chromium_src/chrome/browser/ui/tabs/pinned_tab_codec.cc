@@ -6,7 +6,7 @@
 #include "chrome/browser/ui/tabs/pinned_tab_codec.h"
 
 #include <optional>
-#include <string>
+#include <string_view>
 
 #include "base/feature_list.h"
 #include "brave/components/containers/buildflags/buildflags.h"
@@ -68,8 +68,8 @@ void BraveModifyDecodedPinnedTab(const base::Value& value, StartupTab& tab) {
   // With the feature on, the tab opens at the URL it was pinned with, rather
   // than wherever it navigated to.
   if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
-    if (const std::string* pinned_url_spec =
-            value.GetDict().FindString(kBravePinnedUrl)) {
+    if (std::optional<std::string_view> pinned_url_spec =
+            value.GetDict().FindStr(kBravePinnedUrl)) {
       const GURL pinned_url(*pinned_url_spec);
       if (pinned_url.is_valid() &&
           !pinned_url.SchemeIs(url::kJavaScriptScheme)) {
