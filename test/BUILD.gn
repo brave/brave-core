@@ -1346,6 +1346,8 @@ test("brave_browser_tests") {
   if (!is_android) {
     deps += [
       "//brave/browser/profile_resetter",
+      "//brave/browser/ui:brave_view_ids",
+      "//brave/browser/ui/views/bookmarks",
       "//brave/browser/ui/webui/private_new_tab_page",
       "//brave/browser/workspaces",
       "//chrome/browser/devtools:test_support",

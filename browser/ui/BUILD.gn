@@ -378,7 +378,6 @@ source_set("ui") {
       "brave_pages.h",
       "brave_tab_strip_model_delegate.cc",
       "brave_tab_strip_model_delegate.h",
-      "brave_view_ids.h",
       "browser_commands.cc",
       "browser_commands.h",
       "browser_dialogs.h",
@@ -646,12 +645,6 @@ source_set("ui") {
 
   if (toolkit_views) {
     sources += [
-      "views/bookmarks/bookmark_bar_instructions_view.cc",
-      "views/bookmarks/bookmark_bar_instructions_view.h",
-      "views/bookmarks/brave_bookmark_bar_view.cc",
-      "views/bookmarks/brave_bookmark_bar_view.h",
-      "views/bookmarks/saved_tab_groups/brave_saved_tab_group_button.cc",
-      "views/bookmarks/saved_tab_groups/brave_saved_tab_group_button.h",
       "views/crash_report_permission_ask_dialog_view.cc",
       "views/crash_report_permission_ask_dialog_view.h",
       "views/dialog_footnote_utils.cc",
@@ -1076,6 +1069,7 @@ source_set("ui") {
 
   if (toolkit_views) {
     deps += [
+      "//brave/browser/ui/views/bookmarks",
       "//brave/browser/ui/views/brave_tooltips",
       "//brave/browser/ui/views/extensions",
       "//brave/browser/ui/views/infobars",
@@ -1460,6 +1454,10 @@ source_set("ui_features") {
     "toolbars_small_icons.h",
   ]
   public_deps = [ "//base" ]
+}
+
+source_set("brave_view_ids") {
+  sources = [ "brave_view_ids.h" ]
 }
 
 source_set("brave_tab_prefs") {
