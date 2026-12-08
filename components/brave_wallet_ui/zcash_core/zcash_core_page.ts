@@ -33,34 +33,49 @@ type SecretRegion = {
   size: number
 }
 
-// Only our own worker bundle may be loaded as a worker script.
+// Only our own worker bundle may be loaded as a worker script. Older WebKit
+// (iOS) has no Trusted Types.
 const kWorkerUrl = 'zcash_core_worker.bundle.js'
-const workerPolicy = (self as any).trustedTypes.createPolicy(
-  'zcash-core-worker',
-  {
-    createScriptURL: (url: string) => {
-      if (url !== kWorkerUrl) {
-        throw new Error('unexpected worker url')
-      }
-      return url
-    },
-  },
-)
+function workerScriptUrl() {
+  const trustedTypes = (self as any).trustedTypes
+  if (!trustedTypes) {
+    return kWorkerUrl
+  }
+  return trustedTypes
+    .createPolicy('zcash-core-worker', {
+      createScriptURL: (url: string) => {
+        if (url !== kWorkerUrl) {
+          throw new Error('unexpected worker url')
+        }
+        return url
+      },
+    })
+    .createScriptURL(kWorkerUrl)
+}
+
+// The synchronous channel needs SharedArrayBuffer, which only cross-origin
+// isolated pages get; WKWebView never isolates a chrome-untrusted:// page.
+// Without it secrets travel in the call message and tree storage is not
+// reachable mid-call.
+const kUseChannel =
+  !!(self as any).crossOriginIsolated && typeof SharedArrayBuffer === 'function'
+// Worker methods that reach tree storage through the channel.
+const kTreeMethods = new Set(['treeInsert', 'treeWitness', 'treeTruncate'])
 
 class CoreWorker {
   private readonly worker: Worker
-  private readonly channel: ChannelHost
+  private readonly channel?: ChannelHost
   private readonly pending = new Map<number, Pending>()
   private readonly secrets = new Map<number, SecretRegion>()
   private nextId = 1
   private readonly ready: Promise<void>
 
   constructor(private readonly shardStore: ZCashShardStoreRemote) {
-    const buffer = createChannelBuffer()
-    this.channel = new ChannelHost(buffer)
-    this.worker = new Worker(workerPolicy.createScriptURL(kWorkerUrl), {
-      type: 'module',
-    })
+    const buffer = kUseChannel ? createChannelBuffer() : null
+    if (buffer) {
+      this.channel = new ChannelHost(buffer)
+    }
+    this.worker = new Worker(workerScriptUrl(), { type: 'module' })
     this.ready = new Promise((resolve, reject) => {
       this.worker.onerror = (e) => reject(new Error(e.message))
       this.worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
@@ -82,6 +97,12 @@ class CoreWorker {
   async call(method: string, args: unknown[], secret?: SecretRegion) {
     await this.ready
     const id = this.nextId++
+    if (!this.channel) {
+      if (kTreeMethods.has(method)) {
+        throw new Error('no storage channel')
+      }
+      return this.callWithInlineSecret(id, method, args, secret)
+    }
     if (secret) {
       this.secrets.set(id, secret)
     }
@@ -96,11 +117,41 @@ class CoreWorker {
     }
   }
 
+  // Without the channel the secret is copied into the message and its buffer
+  // transferred, so this thread keeps no copy; the Worker wipes it.
+  private callWithInlineSecret(
+    id: number,
+    method: string,
+    args: unknown[],
+    secret?: SecretRegion,
+  ) {
+    let bytes: Uint8Array | undefined
+    if (secret) {
+      try {
+        const mapped = mapRegion(secret)
+        bytes = mapped.slice()
+        mapped.fill(0)
+      } finally {
+        secret.handle.close()
+      }
+    }
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject })
+      this.worker.postMessage(
+        { type: 'call', id, method, args, secret: bytes },
+        bytes ? [bytes.buffer] : [],
+      )
+    })
+  }
+
   private onMessage(message: WorkerMessage) {
     if (message.type === 'channel') {
-      this.serveChannel().catch((e) =>
-        this.channel.respondError(e instanceof Error ? e.message : String(e)),
-      )
+      const channel = this.channel
+      if (channel) {
+        this.serveChannel().catch((e) =>
+          channel.respondError(e instanceof Error ? e.message : String(e)),
+        )
+      }
       return
     }
     if (message.type !== 'result' && message.type !== 'error') {
@@ -119,25 +170,26 @@ class CoreWorker {
   }
 
   private async serveChannel() {
-    const request: ChannelRequest = this.channel.readRequest()
+    const channel = this.channel!
+    const request: ChannelRequest = channel.readRequest()
     if (request.kind === 'secret') {
-      this.serveSecret(request.callId)
+      this.serveSecret(channel, request.callId)
       return
     }
-    this.channel.respondJson(
+    channel.respondJson(
       await serveShardStore(this.shardStore, request.tree, request.request),
     )
   }
 
-  private serveSecret(callId: number) {
+  private serveSecret(channel: ChannelHost, callId: number) {
     const secret = this.secrets.get(callId)
     if (!secret) {
-      this.channel.respondError('no secret for call')
+      channel.respondError('no secret for call')
       return
     }
     const bytes = mapRegion(secret)
     try {
-      this.channel.respondSecret(bytes)
+      channel.respondSecret(bytes)
     } finally {
       bytes.fill(0)
       this.secrets.delete(callId)

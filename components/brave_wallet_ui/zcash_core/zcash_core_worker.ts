@@ -5,7 +5,9 @@
 
 // Dedicated Worker hosting the Zcash wallet core wasm. Runs one call at a
 // time; storage and secrets are fetched synchronously from the page through
-// the shared channel (see sync_channel.ts).
+// the shared channel (see sync_channel.ts). Without SharedArrayBuffer (iOS)
+// there is no channel: a call's secret comes in its message, and tree storage
+// is unreachable.
 
 import * as core from 'gen/brave/components/brave_wallet/browser/zcash/rust/wasm/bundler/pkg/index.js'
 import { ChannelClient } from './sync_channel'
@@ -15,6 +17,8 @@ export type WorkerCall = {
   id: number
   method: string
   args: unknown[]
+  // Only without the channel; its buffer is transferred and wiped here.
+  secret?: Uint8Array
 }
 
 export type WorkerMessage =
@@ -27,10 +31,12 @@ export type WorkerMessage =
 const post = (message: WorkerMessage) => self.postMessage(message)
 
 let channel: ChannelClient | undefined
+// Secret of the call in progress when there is no channel.
+let inlineSecret: Uint8Array | undefined
 
 function getChannel(): ChannelClient {
   if (!channel) {
-    throw new Error('channel not initialized')
+    throw new Error('no storage channel')
   }
   return channel
 }
@@ -39,7 +45,7 @@ function getChannel(): ChannelClient {
 ;(globalThis as any).zcashShardStoreCall = (tree: unknown, request: unknown) =>
   getChannel().requestJson({ kind: 'shard', tree, request })
 
-// Pulls the secret of call `callId` into the core's secret buffer.
+// Puts the secret of call `callId` into the core's secret buffer.
 function loadSecret(callId: number): number {
   const memory = core.wasm_memory() as WebAssembly.Memory
   const target = new Uint8Array(
@@ -47,7 +53,23 @@ function loadSecret(callId: number): number {
     core.secret_buf_ptr(),
     core.secret_buf_size(),
   )
-  return getChannel().requestSecretInto(callId, target)
+  if (channel) {
+    return channel.requestSecretInto(callId, target)
+  }
+  const secret = inlineSecret
+  inlineSecret = undefined
+  if (!secret) {
+    throw new Error('secret unavailable')
+  }
+  try {
+    if (secret.length > target.length) {
+      throw new Error('secret unavailable')
+    }
+    target.set(secret)
+    return secret.length
+  } finally {
+    secret.fill(0)
+  }
 }
 
 function checkWiped<T>(result: { value: T; secretWiped: boolean }): T {
@@ -116,7 +138,11 @@ const handlers: Record<string, (id: number, ...args: any[]) => unknown> = {
 self.onmessage = (event: MessageEvent) => {
   const message = event.data
   if (message.type === 'init') {
-    channel = new ChannelClient(message.buffer, () => post({ type: 'channel' }))
+    if (message.buffer) {
+      channel = new ChannelClient(message.buffer, () =>
+        post({ type: 'channel' }),
+      )
+    }
     post({ type: 'ready' })
     return
   }
@@ -124,6 +150,7 @@ self.onmessage = (event: MessageEvent) => {
     return
   }
   const call = message as WorkerCall
+  inlineSecret = call.secret
   try {
     const handler = handlers[call.method]
     if (!handler) {
@@ -136,6 +163,10 @@ self.onmessage = (event: MessageEvent) => {
       id: call.id,
       message: e instanceof Error ? e.message : String(e),
     })
+  } finally {
+    // A secret the core did not take (e.g. the call failed early).
+    inlineSecret?.fill(0)
+    inlineSecret = undefined
   }
 }
 
