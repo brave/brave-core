@@ -1,5 +1,5 @@
 diff --git a/components/tabs/impl/tab_strip_collection.cc b/components/tabs/impl/tab_strip_collection.cc
-index 45642d7cc5b1b9a522003aea85e4414142e33d4c..7990b615825c74d6053ac8f731fdc8a353237d3a 100644
+index 45642d7cc5b1b9a522003aea85e4414142e33d4c..8d438e56fd5d1bd8700b03ce1ed81ae4421627e5 100644
 --- a/components/tabs/impl/tab_strip_collection.cc
 +++ b/components/tabs/impl/tab_strip_collection.cc
 @@ -332,6 +332,9 @@ ScopedTab TabStripCollection::RemoveTab(TabInterface* tab,
@@ -22,7 +22,7 @@ index 45642d7cc5b1b9a522003aea85e4414142e33d4c..7990b615825c74d6053ac8f731fdc8a3
 +        grand_parent &&
 +        grand_parent->type() == TabCollection::Type::GROUP &&
 +        grand_parent->TabCountRecursive() == 0) {
-+      RemoveTabCollectionImpl(grand_parent);
++      MaybeDeferCollectionDeletion(RemoveTabCollectionImpl(grand_parent));
 +    }
 +  }
 +#endif  // BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
