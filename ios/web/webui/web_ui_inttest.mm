@@ -41,6 +41,12 @@ namespace {
 // Hostname for test WebUI page.
 const char kTestWebUIURLHost[] = "testwebui";
 const char kTestWebUIURLHost2[] = "testwebui2";
+// Serves its page with the Content-Security-Policy header.
+const char kTestWebUIURLHostCsp[] = "testwebui-csp";
+
+// Whether the page's CSP lets script eval strings.
+NSString* const kEvalProbe = @"(() => { try { eval('1'); return 'allowed'; } "
+                             @"catch (e) { return 'blocked'; } })()";
 
 // Text present on the sample WebUI page.
 const char kWebUIPageText[] = "WebUI page";
@@ -64,7 +70,10 @@ class TestUI : public WebUIIOSController {
  public:
   // Constructs controller from `web_ui` and `ui_handler` which will communicate
   // with test WebUI page.
-  TestUI(WebUIIOS* web_ui, const std::string& host, int resource_id)
+  TestUI(WebUIIOS* web_ui,
+         const std::string& host,
+         int resource_id,
+         bool send_csp = false)
       : WebUIIOSController(web_ui, host) {
     // Need to use a BraveWebUIIOSDataSource instead of standard
     // WebUIIOSDataSource because we the test html has an iframe pointing to
@@ -76,6 +85,9 @@ class TestUI : public WebUIIOSController {
         network::mojom::CSPDirectiveName::FrameSrc,
         absl::StrFormat("frame-src %s://%s", kChromeUIUntrustedScheme,
                         kTestWebUIURLHost2));
+    if (send_csp) {
+      source->EnableContentSecurityPolicyHeader();
+    }
 
     web::WebState* web_state = web_ui->GetWebState();
     web::WebUIIOSDataSource::Add(web_state->GetBrowserState(), source);
@@ -101,6 +113,11 @@ class TestWebUIControllerFactory : public WebUIIOSControllerFactory {
     if (url.host() == kTestWebUIURLHost) {
       return std::make_unique<TestUI>(web_ui, std::string(url.host()),
                                       IDR_WEBUI_TEST_HTML);
+    }
+    if (url.host() == kTestWebUIURLHostCsp) {
+      return std::make_unique<TestUI>(web_ui, std::string(url.host()),
+                                      IDR_WEBUI_TEST_HTML_2,
+                                      /*send_csp=*/true);
     }
     DCHECK_EQ(url.host(), kTestWebUIURLHost2);
     return std::make_unique<TestUI>(web_ui, std::string(url.host()),
@@ -165,6 +182,26 @@ TEST_F(WebUITest, LoadWebUIPageWithWebUIChildFrame) {
       WaitForWebViewContainingTextInFrame(web_state(), kWebUIPage2Text));
   size_t expected_web_ui_count = 2;
   ASSERT_EQ(web_state_impl->GetWebUICountForTesting(), expected_web_ui_count);
+}
+
+// Only a source that enables it sends a CSP header, and WebKit enforces it.
+TEST_F(WebUITest, ContentSecurityPolicyOnlyWhenEnabled) {
+  // The fixture's page doesn't opt in.
+  EXPECT_TRUE([ExecuteJavaScript(kEvalProbe) isEqual:@"allowed"]);
+
+  url::SchemeHostPort tuple(kTestWebUIScheme, kTestWebUIURLHostCsp, 0);
+  GURL url(tuple.Serialize());
+  test::LoadUrl(web_state(), url);
+  web_state()->GetNavigationManager()->LoadIfNecessary();
+  ASSERT_TRUE(WaitUntilConditionOrTimeout(kWaitForPageLoadTimeout,
+                                          /*run_message_loop=*/true, ^{
+                                            return !web_state()->IsLoading();
+                                          }));
+  ASSERT_EQ(url.spec(), BaseUrl());
+  ASSERT_TRUE(WaitForWebViewContainingText(web_state(), kWebUIPage2Text));
+
+  // The default policy has no 'unsafe-eval'.
+  EXPECT_TRUE([ExecuteJavaScript(kEvalProbe) isEqual:@"blocked"]);
 }
 
 // Tests that every WebUI, including the ones in child frames, is cleared when a

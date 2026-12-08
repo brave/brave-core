@@ -7,6 +7,11 @@
 
 namespace web {
 
+// Upstream sends no CSP header on iOS (crbug.com/502503860); sources opt in.
+bool URLDataSourceIOS::ShouldAddContentSecurityPolicy() const {
+  return false;
+}
+
 std::string URLDataSourceIOS::GetContentSecurityPolicyFrameSrc() const {
   // Default for iOS:
   // https://source.chromium.org/chromium/chromium/src/+/main:ios/web/webui/url_data_manager_ios_backend.mm;l=511?q=set_content_security_policy_frame_source&ss=chromium%2Fchromium%2Fsrc

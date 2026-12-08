@@ -38,6 +38,11 @@ class BraveWebUIIOSDataSource : public web::WebUIIOSDataSourceImpl {
   virtual void AddFrameAncestor(const GURL& frame_ancestor);
   virtual void DisableTrustedTypesCSP();
 
+  // Sends the Content-Security-Policy header built from the overrides above,
+  // which iOS otherwise doesn't send. Override every directive the page
+  // relies on: the untrusted defaults don't apply to sources named by host.
+  void EnableContentSecurityPolicyHeader();
+
  protected:
   ~BraveWebUIIOSDataSource() override;
 
@@ -55,6 +60,8 @@ class BraveWebUIIOSDataSource : public web::WebUIIOSDataSourceImpl {
 
   // Supported scheme if not one of the default supported schemes.
   std::optional<std::string> supported_scheme_;
+
+  bool add_content_security_policy_ = false;
 };
 
 #endif  // BRAVE_IOS_WEB_WEBUI_BRAVE_WEB_UI_IOS_DATA_SOURCE_H_

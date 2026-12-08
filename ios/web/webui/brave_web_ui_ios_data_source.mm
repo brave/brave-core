@@ -92,6 +92,10 @@ class BraveWebUIIOSDataSource::BraveInternalDataSource
     return parent_->deny_xframe_options_;
   }
 
+  bool ShouldAddContentSecurityPolicy() const override {
+    return parent_->add_content_security_policy_;
+  }
+
   bool ShouldServiceRequest(const GURL& url) const override {
     if (parent_->supported_scheme_.has_value()) {
       return url.SchemeIs(parent_->supported_scheme_.value());
@@ -189,6 +193,10 @@ void BraveWebUIIOSDataSource::AddFrameAncestor(const GURL& frame_ancestor) {
   CHECK(frame_ancestor.SchemeIs(kChromeUIScheme) ||
         frame_ancestor.SchemeIs(kChromeUIUntrustedScheme));
   frame_ancestors_.insert(frame_ancestor);
+}
+
+void BraveWebUIIOSDataSource::EnableContentSecurityPolicyHeader() {
+  add_content_security_policy_ = true;
 }
 
 void BraveWebUIIOSDataSource::DisableTrustedTypesCSP() {
