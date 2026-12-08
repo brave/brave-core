@@ -290,11 +290,11 @@
   --row-state-icon: var(--leo-color-systemfeedback-error-icon);
 }
 
-// Nala has no feedback tokens for the agent, so use its pink pair.
+// Nala has no feedback tokens for the agent, so use its pink palette.
 .isAgentGenerating {
   --row-state-background: var(--leo-color-pink-10);
-  --row-state-text: var(--leo-color-pink-60);
-  --row-state-icon: var(--leo-color-pink-60);
+  --row-state-text: var(--leo-color-pink-50);
+  --row-state-icon: var(--leo-color-pink-50);
 }
 
 .isAwaitingUserInput,
