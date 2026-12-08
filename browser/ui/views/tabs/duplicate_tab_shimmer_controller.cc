@@ -82,7 +82,7 @@ GURL GetKnownPage(content::WebContents* contents) {
 DuplicateTabShimmerController::DuplicateTabShimmerController(
     TabStripModel* model,
     ShimmerCallback callback)
-    : tab_strip_model_(model), callback_(std::move(callback)) {
+    : callback_(std::move(callback)), tab_strip_model_(model) {
   for (tabs::TabInterface* tab : *model) {
     if (content::WebContents* contents = tab->GetContents()) {
       last_pages_.emplace(tab->GetHandle(), GetKnownPage(contents));
@@ -135,11 +135,13 @@ void DuplicateTabShimmerController::OnTabChangedAt(tabs::TabInterface* tab,
 
 void DuplicateTabShimmerController::MaybeReportDuplicates(
     tabs::TabInterface* tab) {
+  // Not a tab this controller tracks, e.g. one without contents.
   GURL* last_committed_url = base::FindOrNull(last_pages_, tab->GetHandle());
   if (!last_committed_url) {
     return;
   }
 
+  // Nothing has committed yet.
   content::WebContents* contents = tab->GetContents();
   if (!contents || contents->GetController().IsInitialBlankNavigation()) {
     return;

@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "base/containers/span.h"
+#include "base/containers/to_vector.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
@@ -123,11 +124,8 @@ void BraveBrowserTabStripController::ShimmerDuplicateTabs(
   std::stable_sort(
       duplicate_tabs.begin(), duplicate_tabs.end(),
       [](const auto& a, const auto& b) { return a.first < b.first; });
-  std::vector<BraveTab*> tab_views;
-  for (const auto& [distance, tab_view] : duplicate_tabs) {
-    tab_views.push_back(tab_view);
-  }
-  PlayDuplicateShimmers(tab_views);
+  PlayDuplicateShimmers(
+      base::ToVector(duplicate_tabs, &std::pair<int, BraveTab*>::second));
 }
 
 int BraveBrowserTabStripController::GetTreeHeight(

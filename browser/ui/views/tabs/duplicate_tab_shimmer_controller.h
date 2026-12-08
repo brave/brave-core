@@ -54,12 +54,13 @@ class DuplicateTabShimmerController : public TabStripModelObserver {
   std::vector<tabs::TabInterface*> GetDuplicatesOf(tabs::TabInterface* tab,
                                                    const GURL& url) const;
 
-  raw_ptr<TabStripModel> tab_strip_model_;
   ShimmerCallback callback_;
 
   // The URL each tab was last known to be on. Empty for a freshly opened tab
   // that hasn't committed a page yet.
   base::flat_map<tabs::TabHandle, GURL> last_pages_;
+
+  raw_ptr<TabStripModel> tab_strip_model_;
 };
 
 #endif  // BRAVE_BROWSER_UI_VIEWS_TABS_DUPLICATE_TAB_SHIMMER_CONTROLLER_H_
