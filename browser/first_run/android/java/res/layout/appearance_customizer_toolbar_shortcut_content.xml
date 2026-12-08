@@ -45,6 +45,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/appearance_customizer_show_toolbar_shortcut"
                 style="@style/LargeRegular"
+                android:textColor="@color/appearance_customizer_text_color"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -81,6 +82,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/adaptive_toolbar_button_preference_new_tab" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -89,6 +91,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/menu_bookmarks" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -97,6 +100,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/menu_history" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -105,6 +109,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/menu_downloads" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -113,6 +118,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/menu_brave_leo" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -121,6 +127,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/menu_brave_wallet" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -129,6 +136,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/adaptive_toolbar_button_preference_share" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -137,6 +145,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/adaptive_toolbar_button_preference_voice_search" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -145,6 +154,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/adaptive_toolbar_button_preference_translate" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -153,6 +163,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/adaptive_toolbar_button_preference_add_to_bookmarks" />
         </org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout>
     </LinearLayout>

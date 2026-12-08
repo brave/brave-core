@@ -33,6 +33,8 @@ android_library("java") {
 android_resources("java_resources") {
   sources = [
     "java/res/animator/ic_brave_splash_scale.xml",
+    "java/res/color/appearance_customizer_secondary_text_color.xml",
+    "java/res/color/appearance_customizer_text_color.xml",
     "java/res/drawable/appearance_customizer_background.xml",
     "java/res/drawable/appearance_customizer_divider.xml",
     "java/res/drawable/bottom_toolbar_illustration.xml",
@@ -90,6 +92,7 @@ android_resources("java_resources") {
     "java/res/values-sw600dp-port/dimens.xml",
     "java/res/values/colors.xml",
     "java/res/values/dimens.xml",
+    "java/res/values/styles.xml",
   ]
 }
 
