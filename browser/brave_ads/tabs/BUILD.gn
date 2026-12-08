@@ -74,3 +74,22 @@ source_set("browser_tests") {
     defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
   }
 }
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "language_detection_unittest.cc" ]
+
+  deps = [
+    ":tabs",
+    "//chrome/browser/translate",
+    "//chrome/test:test_support",
+    "//chrome/test/base:chrome_render_view_host_test_harness",
+    "//components/language_detection/core",
+    "//components/translate/core/browser",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net",
+    "//testing/gtest",
+    "//url",
+  ]
+}
