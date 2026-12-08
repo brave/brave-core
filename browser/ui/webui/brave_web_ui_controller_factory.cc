@@ -37,7 +37,6 @@
 #if !BUILDFLAG(IS_ANDROID)
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page_ui.h"
 #include "brave/browser/ui/webui/new_tab_page/brave_new_tab_ui.h"
-#include "brave/browser/ui/webui/welcome_page/brave_welcome_ui.h"
 #include "brave/components/commands/common/features.h"
 #include "chrome/browser/regional_capabilities/regional_capabilities_service_factory.h"
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
@@ -116,8 +115,6 @@ WebUIController* NewWebUI(WebUI* web_ui, const GURL& url) {
         web_ui, url.host(),
         brave_news::BraveNewsControllerFactory::GetForBrowserContext(profile));
 #endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
-  } else if (host == kWelcomeHost && !profile->IsGuestSession()) {
-    return new BraveWelcomeUI(web_ui, url.host());
   } else if (host == chrome::kChromeUINewTabHost) {
     // For private profiles the webui handling kChromeUINewTabHost is configured
     // with RegisterChromeWebUIConfigs, so we should not get called here with a
@@ -186,8 +183,6 @@ WebUIFactoryFunction GetWebUIFactoryFunction(WebUI* web_ui,
       // in WebUI.
       url.host() == chrome::kChromeUINewTabHost ||
       url.host() == chrome::kChromeUISettingsHost ||
-      ((url.host() == kWelcomeHost || url.host() == kWelcomeURL) &&
-       !profile->IsGuestSession()) ||
 #endif  // !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(ENABLE_TOR)
       url.host() == kTorInternalsHost ||
