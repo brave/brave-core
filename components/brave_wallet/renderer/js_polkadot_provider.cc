@@ -39,14 +39,14 @@ constexpr char kVersion[] = "1.0.0";
 constexpr char kRequestFailedError[] = "Request failed";
 
 void InjectedWeb3Getter(const v8::FunctionCallbackInfo<v8::Value>& info) {
-  info.GetReturnValue().Set(info.DataV2().As<v8::Value>());
+  info.GetReturnValue().Set(info.Data().As<v8::Value>());
 }
 
 // Throw if any script attempts to replace the `injectedWeb3` object itself,
 // aside from self-assignment via `injectedWeb3 = injectedWeb3 || {}`.
 // This is so no script will be able to swap out the wallet registry.
 void InjectedWeb3Setter(const v8::FunctionCallbackInfo<v8::Value>& info) {
-  if (info[0]->StrictEquals(info.DataV2().As<v8::Value>())) {
+  if (info[0]->StrictEquals(info.Data().As<v8::Value>())) {
     return;
   }
 
@@ -213,7 +213,7 @@ std::string JSPolkadotProvider::GetVersion() {
 JSPolkadotProvider* JSPolkadotProvider::ProviderFromCallbackData(
     const v8::FunctionCallbackInfo<v8::Value>& info) {
   JSPolkadotProvider* provider = nullptr;
-  if (!gin::ConvertFromV8(info.GetIsolate(), info.DataV2().As<v8::Value>(),
+  if (!gin::ConvertFromV8(info.GetIsolate(), info.Data().As<v8::Value>(),
                           &provider)) {
     return nullptr;
   }
