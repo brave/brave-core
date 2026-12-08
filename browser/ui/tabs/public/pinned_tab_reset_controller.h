@@ -12,6 +12,7 @@
 
 #include "base/memory/raw_ref.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
+#include "components/tabs/public/tab_interface.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 #include "url/gurl.h"
 
@@ -20,10 +21,6 @@ class BrowserWindowInterface;
 namespace content {
 class WebContents;
 }  // namespace content
-
-namespace tabs {
-class TabInterface;
-}  // namespace tabs
 
 namespace ui {
 class MouseEvent;
@@ -75,7 +72,7 @@ class PinnedTabResetController : public TabStripModelObserver {
       TabStripModel* tab_strip_model,
       const TabStripModelChange& change,
       const TabStripSelectionChange& selection) override;
-  void OnTabPinnedStateChanged(tabs::TabInterface* tab, int index) override;
+  void OnTabPinnedStateChanged(tabs::TabHandle handle) override;
 
   void RecordPinnedUrl(content::WebContents* contents);
   static void ResetToPinnedUrl(content::WebContents* contents);
