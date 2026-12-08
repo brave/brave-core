@@ -179,10 +179,10 @@ TEST_F(BraveSiteSettingsHandlerTest, RemoveNonModelDataClearsPsstSettings) {
                    ->GetWebsiteSetting(kRemoved, kRemoved,
                                        ContentSettingsType::BRAVE_PSST)
                    .is_dict());
-  EXPECT_TRUE(settings_map()
-                  ->GetWebsiteSetting(kKept, kKept,
-                                      ContentSettingsType::BRAVE_PSST)
-                  .is_dict());
+  EXPECT_TRUE(
+      settings_map()
+          ->GetWebsiteSetting(kKept, kKept, ContentSettingsType::BRAVE_PSST)
+          .is_dict());
 }
 #endif  // BUILDFLAG(ENABLE_PSST)
 }  // namespace settings
