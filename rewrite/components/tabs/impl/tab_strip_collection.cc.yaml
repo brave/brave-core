@@ -29,7 +29,8 @@ substitutions:
       As the node stays, the group holding it would otherwise be left empty.
     regex:
       re_pattern:
-        '(TabStripCollection::RemoveTab\(.*?)(\n\s*return removed_tab;)'
+        '(TabStripCollection::RemoveTab\(.*?NotifyOnChildrenRemoved\(.*?\);)(\n\s*return
+        removed_tab;)'
       re_flags: [DOTALL]
       replace: |-
         \1
@@ -40,7 +41,7 @@ substitutions:
                 grand_parent &&
                 grand_parent->type() == TabCollection::Type::GROUP &&
                 grand_parent->TabCountRecursive() == 0) {
-              RemoveTabCollectionImpl(grand_parent);
+              MaybeDeferCollectionDeletion(RemoveTabCollectionImpl(grand_parent));
             }
           }
         #endif  // BUILDFLAG(ENABLE_BRAVE_TREE_TABS)\2
