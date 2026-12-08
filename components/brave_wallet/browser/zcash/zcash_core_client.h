@@ -86,6 +86,21 @@ class ZCashCoreClient {
   void TreeTruncate(mojom::ZCashCoreTreeIdPtr tree,
                     uint32_t checkpoint,
                     mojom::ZCashCore::TreeTruncateCallback callback);
+  // See ZCashCoreLauncher::SupportsSyncStorage.
+  bool SupportsSyncStorage() const;
+  void TreeInsertWithSnapshot(
+      mojom::ZCashCoreTreeSnapshotPtr snapshot,
+      mojom::ZCashCoreTreeInsertRequestPtr request,
+      mojom::ZCashCore::TreeInsertWithSnapshotCallback callback);
+  void TreeWitnessWithSnapshot(
+      mojom::ZCashCoreTreeSnapshotPtr snapshot,
+      uint32_t position,
+      uint32_t checkpoint,
+      mojom::ZCashCore::TreeWitnessWithSnapshotCallback callback);
+  void TreeTruncateWithSnapshot(
+      mojom::ZCashCoreTreeSnapshotPtr snapshot,
+      uint32_t checkpoint,
+      mojom::ZCashCore::TreeTruncateWithSnapshotCallback callback);
 
   base::WeakPtr<ZCashCoreClient> GetWeakPtr() {
     return weak_ptr_factory_.GetWeakPtr();

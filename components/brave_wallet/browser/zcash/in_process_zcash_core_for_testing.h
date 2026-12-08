@@ -62,6 +62,18 @@ class InProcessZCashCoreForTesting : public mojom::ZCashCore {
   void TreeTruncate(mojom::ZCashCoreTreeIdPtr tree,
                     uint32_t checkpoint,
                     TreeTruncateCallback callback) override;
+  void TreeInsertWithSnapshot(mojom::ZCashCoreTreeSnapshotPtr snapshot,
+                              mojom::ZCashCoreTreeInsertRequestPtr request,
+                              TreeInsertWithSnapshotCallback callback) override;
+  void TreeWitnessWithSnapshot(
+      mojom::ZCashCoreTreeSnapshotPtr snapshot,
+      uint32_t position,
+      uint32_t checkpoint,
+      TreeWitnessWithSnapshotCallback callback) override;
+  void TreeTruncateWithSnapshot(
+      mojom::ZCashCoreTreeSnapshotPtr snapshot,
+      uint32_t checkpoint,
+      TreeTruncateWithSnapshotCallback callback) override;
 
  private:
   class Launcher;

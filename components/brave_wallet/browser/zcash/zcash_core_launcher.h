@@ -30,6 +30,10 @@ class ZCashCoreLauncher {
 
   // Stops the host. Its mojo endpoints disconnect.
   virtual void Shutdown() = 0;
+  // Whether the page can serve ZCashShardStore requests in the middle of a
+  // core call (needs SharedArrayBuffer). If not, tree calls go through the
+  // ZCashCore *WithSnapshot methods.
+  virtual bool SupportsSyncStorage() const;
 };
 
 }  // namespace brave_wallet

@@ -274,6 +274,27 @@ interface ZCashCore {
   // `existed` reports whether `checkpoint` was in the tree.
   TreeTruncate(ZCashCoreTreeId tree, uint32 checkpoint)
       => (bool existed, string? error);
+
+  // The same operations for a page that can't reach ZCashShardStore mid-call
+  // (iOS: no SharedArrayBuffer). They run on `snapshot` and return the writes
+  // for the browser to apply as ZCashShardStore would have received them.
+  // With `incomplete_snapshot` the call needed a shard the snapshot didn't
+  // load and nothing else is set: retry with every shard.
+  TreeInsertWithSnapshot(ZCashCoreTreeSnapshot snapshot,
+                         ZCashCoreTreeInsertRequest request)
+      => (array<ZCashCoreTreeWrite>? writes, bool incomplete_snapshot,
+          string? error);
+
+  // Read-only for the browser: witness caching writes are not returned.
+  TreeWitnessWithSnapshot(ZCashCoreTreeSnapshot snapshot,
+                          uint32 position,
+                          uint32 checkpoint)
+      => (array<array<uint8, 32>>? auth_path, bool incomplete_snapshot,
+          string? error);
+
+  TreeTruncateWithSnapshot(ZCashCoreTreeSnapshot snapshot, uint32 checkpoint)
+      => (bool existed, array<ZCashCoreTreeWrite>? writes,
+          bool incomplete_snapshot, string? error);
 };
 
 // ---- Shard tree storage ----------------------------------------------------
@@ -298,6 +319,35 @@ struct ZCashCoreCheckpoint {
 struct ZCashCoreCheckpointEntry {
   uint32 id;
   ZCashCoreCheckpoint checkpoint;
+};
+
+// Records of one tree for the snapshot calls of ZCashCore.
+struct ZCashCoreTreeSnapshot {
+  // Index of every stored shard, at the tree's shard level.
+  array<uint32> shard_indices;
+  // The loaded shards, a subset of `shard_indices`.
+  array<ZCashCoreShard> shards;
+  array<uint8>? cap;
+  // Every checkpoint and retained checkpoint.
+  array<ZCashCoreCheckpointEntry> checkpoints;
+  array<uint32> retained;
+  // False where retained checkpoints aren't stored (Ironwood): adding one
+  // then has no effect, as with ZCashShardStore.
+  bool persists_retained;
+};
+
+// One ZCashShardStore write, in the order the core made them.
+union ZCashCoreTreeWrite {
+  ZCashCoreShard put_shard;
+  ZCashCoreShardAddress truncate_shards;
+  array<uint8> put_cap;
+  ZCashCoreCheckpointEntry add_checkpoint;
+  // Only for a checkpoint that existed.
+  ZCashCoreCheckpointEntry update_checkpoint;
+  uint32 remove_checkpoint;
+  uint32 truncate_checkpoints;
+  uint32 add_retained_checkpoint;
+  uint32 remove_retained_checkpoint;
 };
 
 // Implemented by the browser over OrchardStorage. Only valid for the tree of

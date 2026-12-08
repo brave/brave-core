@@ -377,4 +377,26 @@ void InProcessZCashCoreForTesting::TreeTruncate(mojom::ZCashCoreTreeIdPtr tree,
   std::move(callback).Run(false, kUnsupported);
 }
 
+void InProcessZCashCoreForTesting::TreeInsertWithSnapshot(
+    mojom::ZCashCoreTreeSnapshotPtr snapshot,
+    mojom::ZCashCoreTreeInsertRequestPtr request,
+    TreeInsertWithSnapshotCallback callback) {
+  std::move(callback).Run(std::nullopt, false, kUnsupported);
+}
+
+void InProcessZCashCoreForTesting::TreeWitnessWithSnapshot(
+    mojom::ZCashCoreTreeSnapshotPtr snapshot,
+    uint32_t position,
+    uint32_t checkpoint,
+    TreeWitnessWithSnapshotCallback callback) {
+  std::move(callback).Run(std::nullopt, false, kUnsupported);
+}
+
+void InProcessZCashCoreForTesting::TreeTruncateWithSnapshot(
+    mojom::ZCashCoreTreeSnapshotPtr snapshot,
+    uint32_t checkpoint,
+    TreeTruncateWithSnapshotCallback callback) {
+  std::move(callback).Run(false, std::nullopt, false, kUnsupported);
+}
+
 }  // namespace brave_wallet

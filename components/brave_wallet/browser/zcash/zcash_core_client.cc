@@ -447,4 +447,61 @@ void ZCashCoreClient::TreeTruncate(
       TrackCall(std::move(callback), false, UnavailableError())));
 }
 
+bool ZCashCoreClient::SupportsSyncStorage() const {
+  return launcher_->SupportsSyncStorage();
+}
+
+void ZCashCoreClient::TreeInsertWithSnapshot(
+    mojom::ZCashCoreTreeSnapshotPtr snapshot,
+    mojom::ZCashCoreTreeInsertRequestPtr request,
+    mojom::ZCashCore::TreeInsertWithSnapshotCallback callback) {
+  using Writes = std::optional<std::vector<mojom::ZCashCoreTreeWritePtr>>;
+  Run(base::BindOnce(
+      [](mojom::ZCashCoreTreeSnapshotPtr snapshot,
+         mojom::ZCashCoreTreeInsertRequestPtr request,
+         mojom::ZCashCore::TreeInsertWithSnapshotCallback callback,
+         mojom::ZCashCore* core) {
+        core->TreeInsertWithSnapshot(std::move(snapshot), std::move(request),
+                                     std::move(callback));
+      },
+      std::move(snapshot), std::move(request),
+      TrackCall(std::move(callback), Writes(), false, UnavailableError())));
+}
+
+void ZCashCoreClient::TreeWitnessWithSnapshot(
+    mojom::ZCashCoreTreeSnapshotPtr snapshot,
+    uint32_t position,
+    uint32_t checkpoint,
+    mojom::ZCashCore::TreeWitnessWithSnapshotCallback callback) {
+  Run(base::BindOnce(
+      [](mojom::ZCashCoreTreeSnapshotPtr snapshot, uint32_t position,
+         uint32_t checkpoint,
+         mojom::ZCashCore::TreeWitnessWithSnapshotCallback callback,
+         mojom::ZCashCore* core) {
+        core->TreeWitnessWithSnapshot(std::move(snapshot), position, checkpoint,
+                                      std::move(callback));
+      },
+      std::move(snapshot), position, checkpoint,
+      TrackCall(std::move(callback),
+                std::optional<std::vector<std::vector<uint8_t>>>(), false,
+                UnavailableError())));
+}
+
+void ZCashCoreClient::TreeTruncateWithSnapshot(
+    mojom::ZCashCoreTreeSnapshotPtr snapshot,
+    uint32_t checkpoint,
+    mojom::ZCashCore::TreeTruncateWithSnapshotCallback callback) {
+  using Writes = std::optional<std::vector<mojom::ZCashCoreTreeWritePtr>>;
+  Run(base::BindOnce(
+      [](mojom::ZCashCoreTreeSnapshotPtr snapshot, uint32_t checkpoint,
+         mojom::ZCashCore::TreeTruncateWithSnapshotCallback callback,
+         mojom::ZCashCore* core) {
+        core->TreeTruncateWithSnapshot(std::move(snapshot), checkpoint,
+                                       std::move(callback));
+      },
+      std::move(snapshot), checkpoint,
+      TrackCall(std::move(callback), false, Writes(), false,
+                UnavailableError())));
+}
+
 }  // namespace brave_wallet
