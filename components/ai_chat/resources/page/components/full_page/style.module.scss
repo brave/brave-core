@@ -33,6 +33,9 @@
   align-items: center;
   justify-content: center;
   position: relative;
+  // Keep z-indexes inside the conversation (e.g. the sticky progress bubble)
+  // from stacking above the sidebar drawer and its scrim.
+  isolation: isolate;
   background: var(--leo-color-container-background);
   margin: var(--leo-spacing-m) var(--leo-spacing-m) var(--leo-spacing-m) 0;
 }
