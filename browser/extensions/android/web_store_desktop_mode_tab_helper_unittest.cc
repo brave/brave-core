@@ -99,28 +99,24 @@ TEST_P(WebStoreViewportMetaTest, WebStoreUrlsInDesktopMode) {
   }
 }
 
-TEST_P(WebStoreViewportMetaTest, DesktopMode) {
-  NavigateAndCommit(GURL(kOtherUrl));
-  SetUserAgent(/*is_overriding=*/true, /*mobile=*/false);
-  EXPECT_FALSE(IsViewportMetaEnabled());
-}
-
-TEST_P(WebStoreViewportMetaTest, NotOverridingUserAgent) {
-  NavigateAndCommit(GURL(kOtherUrl));
-  SetUserAgent(/*is_overriding=*/false, /*mobile=*/false);
-  EXPECT_TRUE(IsViewportMetaEnabled());
-}
-
-TEST_P(WebStoreViewportMetaTest, OverridingWithoutMetadata) {
-  NavigateAndCommit(GURL(kOtherUrl));
-  SetUserAgent(/*is_overriding=*/true, /*mobile=*/std::nullopt);
-  EXPECT_TRUE(IsViewportMetaEnabled());
-}
-
-TEST_P(WebStoreViewportMetaTest, OverridingWithMobileMetadata) {
-  NavigateAndCommit(GURL(kOtherUrl));
-  SetUserAgent(/*is_overriding=*/true, /*mobile=*/true);
-  EXPECT_TRUE(IsViewportMetaEnabled());
+TEST_P(WebStoreViewportMetaTest, OtherSiteViewportFollowsUserAgent) {
+  constexpr struct {
+    const char* name;
+    bool is_overriding;
+    std::optional<bool> mobile;
+    bool expected;
+  } kCases[] = {
+      {"DesktopMode", true, false, false},
+      {"NotOverridingUserAgent", false, false, true},
+      {"OverridingWithoutMetadata", true, std::nullopt, true},
+      {"OverridingWithMobileMetadata", true, true, true},
+  };
+  for (const auto& test_case : kCases) {
+    SCOPED_TRACE(test_case.name);
+    NavigateAndCommit(GURL(kOtherUrl));
+    SetUserAgent(test_case.is_overriding, test_case.mobile);
+    EXPECT_EQ(test_case.expected, IsViewportMetaEnabled());
+  }
 }
 
 TEST_P(WebStoreViewportMetaTest, NoNavigation) {
