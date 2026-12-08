@@ -5,6 +5,7 @@
 
 import("//brave/build/host_os_constants.gni")
 import("//brave/build/rust/rust_host_toolchain.gni")
+import("//build/config/python.gni")
 
 # Compiles each package in `rust_packages` to WASM, with its JS glue and an
 # optimized `.wasm` in `pkg/` under the package's gen dir.
@@ -25,7 +26,7 @@ template("rust_to_wasm") {
 
     # Builds the package's `cdylib` and copies it to `index.wasm`,
     # failing if cargo read a file missing from `inputs`.
-    action("${package_target_name}__cargo") {
+    action_with_pydeps("${package_target_name}__cargo") {
       script = "//brave/build/rust/cargo_build_wasm.py"
       depfile = "$wasm_file.d"
 
@@ -33,7 +34,6 @@ template("rust_to_wasm") {
       cargo_exe = "//third_party/rust-toolchain/bin/cargo$host_exe_suffix"
 
       inputs = [
-                 "//brave/build/gn_run_rsp.py",
                  cargo_config_toml,
                  cargo_exe,
                  cargo_toml,
@@ -79,7 +79,7 @@ template("rust_to_wasm") {
 
     # Generates the JS glue into `pkg/` and optimizes the `.wasm` there, see
     # `wasm_bindgen_and_opt.py` for why both run together.
-    action("${package_target_name}__wasm_bindgen_and_opt") {
+    action_with_pydeps("${package_target_name}__wasm_bindgen_and_opt") {
       script = "//brave/build/rust/wasm_bindgen_and_opt.py"
 
       deps = [
