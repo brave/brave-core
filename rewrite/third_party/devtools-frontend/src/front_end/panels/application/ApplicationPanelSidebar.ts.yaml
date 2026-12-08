@@ -11,9 +11,7 @@ substitutions:
       sync are off in Brave, so their entries are left out of the section
       lists before the sidebar first renders them.
     regex:
-      re_pattern:
-        '(constructor\(panel: ResourcesPanel\)
-        \{.*?\n)(\s*this\.performUpdate\(\);)'
+      re_pattern: '(constructor\([^)]*\bResourcesPanel\b[^)]*\)\s*\{.*?\n)(\s*this\.performUpdate\(\);)'
       re_flags: [DOTALL]
       replace: |-
         \1    const braveHidden = new Set<UI.TreeOutline.TreeElement>([this.trustTokensTreeElement, this.backgroundFetchTreeElement, this.backgroundSyncTreeElement, this.periodicBackgroundSyncTreeElement]);
