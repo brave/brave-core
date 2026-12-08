@@ -376,7 +376,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, WindowTitle) {
   constexpr int kExpectedTopInset = 1;
 #else
   constexpr int kExpectedTopInset = 0;
-#endif
+#endif  // BUILDFLAG(IS_WIN)
   EXPECT_EQ(kExpectedTopInset,
             browser_non_client_frame_view()->GetTopInset(/*restored=*/false));
 #endif  // !BUILDFLAG(IS_LINUX)

@@ -92,6 +92,22 @@ void BraveBrowserFrameViewWin::OnVerticalTabsPrefsChanged() {
   InvalidateLayout();
 }
 
+bool BraveBrowserFrameViewWin::ShouldReserveTopBorderOutline(
+    bool restored) const {
+  if ((browser_widget()->IsFullscreen() || IsMaximized()) && !restored) {
+    return false;
+  }
+
+  auto* browser = GetBrowserView()->browser();
+  if (auto* vtc = VerticalTabController::From(browser);
+      vtc->ShouldShowBraveVerticalTabs()) {
+    // With the window title, the title bar area is reserved already.
+    return !vtc->ShouldShowWindowTitleForVerticalTabs();
+  }
+
+  return GetClientFrameElementInfo().tabstrip_preferred_height > 0;
+}
+
 void BraveBrowserFrameViewWin::OnPaint(gfx::Canvas* canvas) {
   BrowserFrameViewWin::OnPaint(canvas);
 
@@ -280,22 +296,6 @@ int BraveBrowserFrameViewWin::GetFrameHeight() const {
     height += kFrameBorderOutlineThickness;
   }
   return height;
-}
-
-bool BraveBrowserFrameViewWin::ShouldReserveTopBorderOutline(
-    bool restored) const {
-  if ((browser_widget()->IsFullscreen() || IsMaximized()) && !restored) {
-    return false;
-  }
-
-  auto* browser = GetBrowserView()->browser();
-  if (auto* vtc = VerticalTabController::From(browser);
-      vtc->ShouldShowBraveVerticalTabs()) {
-    // With the window title, the title bar area is reserved already.
-    return !vtc->ShouldShowWindowTitleForVerticalTabs();
-  }
-
-  return GetClientFrameElementInfo().tabstrip_preferred_height > 0;
 }
 
 void BraveBrowserFrameViewWin::OnFocusModeToggled(bool enabled) {
