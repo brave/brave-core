@@ -34,6 +34,7 @@ export default function Thread(props: Props) {
   return (
     <ConversationProvider
       {...activeChat}
+      isMainConversation={false}
       threadUuid={props.threadUuid}
     >
       <ThreadContent threadUuid={props.threadUuid} />
