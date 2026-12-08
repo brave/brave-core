@@ -452,14 +452,13 @@ IN_PROC_BROWSER_TEST_F(DuplicateTabShimmerBrowserTest,
 
   // New foreground tabs scroll the strip to the end, so keep adding them until
   // the first tab is out of view. about:blank is never reported as a duplicate.
-  for (int i = 0; i < 100 && !tab_view_at(0)->GetVisibleBounds().IsEmpty();
-       ++i) {
+  for (int i = 0; i < 100 && tab_view_at(0)->IsDrawn(); ++i) {
     chrome::AddTabAt(browser(), GURL(url::kAboutBlankURL), -1, true);
     tab_strip->StopAnimating();
     container->InvalidateLayout();
     RunScheduledLayouts();
   }
-  ASSERT_TRUE(tab_view_at(0)->GetVisibleBounds().IsEmpty());
+  ASSERT_FALSE(tab_view_at(0)->IsDrawn());
 
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), a, WindowOpenDisposition::kNewForegroundTab,

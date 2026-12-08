@@ -563,11 +563,10 @@ void BraveBrowserTabStripController::ShimmerDuplicateTabs(
   for (tabs::TabInterface* tab : duplicates) {
     const int index = model_->GetIndexOfTab(tab);
 
-    // Skip tabs the user can't see, e.g. in a collapsed group or tree, or
-    // scrolled out of view.
+    // Skip hidden tabs, e.g. in a collapsed group or scrolled out of view.
+    // Partially clipped tabs still play.
     auto* tab_view = views::AsViewClass<BraveTab>(tabstrip_->tab_at(index));
-    if (!tab_view || tab_view->closing() ||
-        tab_view->GetVisibleBounds().IsEmpty()) {
+    if (!tab_view || tab_view->closing() || !tab_view->IsDrawn()) {
       continue;
     }
 
