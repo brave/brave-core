@@ -218,7 +218,8 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
                             ? ToolbarPositionAndSource.TOP_SETTINGS
                             : ToolbarPositionAndSource.BOTTOM_SETTINGS);
 
-            // Marks the bottom toolbar setting as set, otherwise BottomToolbarConfiguration replaces
+            // Marks the bottom toolbar setting as set, otherwise BottomToolbarConfiguration
+            // replaces
             // it with its default the first time it reads it.
             ChromeSharedPreferences.getInstance()
                     .writeBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_SET_KEY, true);
