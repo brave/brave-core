@@ -13,6 +13,7 @@
 mod dto;
 mod secret;
 mod shard_store;
+mod snapshot;
 
 // Dependencies only for their `wasm_js` feature (browser RNG backend).
 use getrandom_02 as _;
@@ -24,11 +25,13 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 use zcash_wallet_core::keys::{OrchardExtendedSpendingKey, Scope};
+use zcash_wallet_core::snapshot::{with_snapshot, SnapshotTree};
 use zcash_wallet_core::store::BackendShardStore;
 use zcash_wallet_core::{decode, fees, propose, tree, tx_builder, Error};
 use zeroize::Zeroize;
 
 use crate::shard_store::JsShardStoreBackend;
+use crate::snapshot::SnapshotReply;
 
 type OsRng = UnwrapErr<SysRng>;
 
@@ -230,4 +233,63 @@ pub fn tree_witness(tree_id: JsValue, position: u32, checkpoint: u32) -> Result<
 #[wasm_bindgen]
 pub fn tree_truncate(tree_id: JsValue, checkpoint: u32) -> Result<bool, JsError> {
     tree::truncate(&mut open_tree(tree_id), checkpoint).map_err(js_error)
+}
+
+// ---- Snapshot mode -----------------------------------------------------------
+// For hosts that can't serve storage mid-call (no SharedArrayBuffer): the call
+// runs on a snapshot of the tree's records and returns the writes to apply
+// instead of storing them. An incomplete snapshot (a needed shard wasn't
+// loaded) returns no value and no writes; the host retries with every shard.
+
+fn run_on_snapshot<T: Serialize>(
+    snapshot: JsValue,
+    op: impl for<'a> FnOnce(&mut SnapshotTree<'a>) -> Result<T, Error>,
+) -> Result<JsValue, JsError> {
+    let snapshot: snapshot::TreeSnapshot = from_js(snapshot)?;
+    let outcome = with_snapshot::<_, { tree::TREE_HEIGHT }, { tree::SHARD_HEIGHT }>(
+        snapshot.into(),
+        tree::PRUNING_DEPTH,
+        op,
+    )
+    .map_err(js_error)?;
+    if outcome.incomplete {
+        return to_js(&SnapshotReply::<T> { value: None, writes: None, incomplete_snapshot: true });
+    }
+    let value = outcome.result.map_err(js_error)?;
+    to_js(&SnapshotReply {
+        value: Some(value),
+        writes: Some(outcome.writes.iter().map(Into::into).collect()),
+        incomplete_snapshot: false,
+    })
+}
+
+#[wasm_bindgen]
+pub fn tree_insert_with_snapshot(snapshot: JsValue, request: JsValue) -> Result<JsValue, JsError> {
+    let request: dto::TreeInsertRequest = from_js(request)?;
+    let commitments = request
+        .commitments
+        .iter()
+        .map(decode::Commitment::try_from)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(js_error)?;
+    run_on_snapshot(snapshot, |t| {
+        tree::insert_commitments(t, &request.frontier, request.start_position.into(), &commitments)
+    })
+}
+
+/// The host drops the writes: witnesses only cache in the tree.
+#[wasm_bindgen]
+pub fn tree_witness_with_snapshot(
+    snapshot: JsValue,
+    position: u32,
+    checkpoint: u32,
+) -> Result<JsValue, JsError> {
+    run_on_snapshot(snapshot, |t| {
+        Ok(tree::witness(t, position, checkpoint)?.iter().map(|h| h.to_vec()).collect::<Vec<_>>())
+    })
+}
+
+#[wasm_bindgen]
+pub fn tree_truncate_with_snapshot(snapshot: JsValue, checkpoint: u32) -> Result<JsValue, JsError> {
+    run_on_snapshot(snapshot, |t| tree::truncate(t, checkpoint))
 }

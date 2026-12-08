@@ -23,34 +23,36 @@ extern "C" {
     fn shard_store_call(tree: &JsValue, request: JsValue) -> Result<JsValue, JsValue>;
 }
 
+// JS shapes of the ZCashCoreShard* / ZCashCoreCheckpoint* mojom structs, also
+// used by snapshot.rs.
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Address {
-    level: u8,
-    index: u32,
+pub(crate) struct Address {
+    pub(crate) level: u8,
+    pub(crate) index: u32,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Shard {
-    address: Address,
-    hash: Vec<u8>,
-    data: Vec<u8>,
+pub(crate) struct Shard {
+    pub(crate) address: Address,
+    pub(crate) hash: Vec<u8>,
+    pub(crate) data: Vec<u8>,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Checkpoint {
-    empty: bool,
-    position: u32,
-    marks_removed: Vec<u32>,
+pub(crate) struct Checkpoint {
+    pub(crate) empty: bool,
+    pub(crate) position: u32,
+    pub(crate) marks_removed: Vec<u32>,
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct CheckpointEntry {
-    id: u32,
-    checkpoint: Checkpoint,
+pub(crate) struct CheckpointEntry {
+    pub(crate) id: u32,
+    pub(crate) checkpoint: Checkpoint,
 }
 
 /// One request per `ShardStoreBackend` method; `op` names the mojom method.
@@ -103,6 +105,12 @@ impl From<Checkpoint> for CheckpointRecord {
     }
 }
 
+impl From<&ShardRecord> for Shard {
+    fn from(s: &ShardRecord) -> Self {
+        Shard { address: (&s.address).into(), hash: s.hash.clone(), data: s.data.clone() }
+    }
+}
+
 impl From<Shard> for ShardRecord {
     fn from(s: Shard) -> Self {
         ShardRecord { address: s.address.into(), hash: s.hash, data: s.data }
@@ -152,13 +160,7 @@ impl ShardStoreBackend for JsShardStoreBackend {
     }
 
     fn put_shard(&self, shard: &ShardRecord) -> BackendResult<()> {
-        self.call_unit(Request::PutShard {
-            shard: Shard {
-                address: (&shard.address).into(),
-                hash: shard.hash.clone(),
-                data: shard.data.clone(),
-            },
-        })
+        self.call_unit(Request::PutShard { shard: shard.into() })
     }
 
     fn get_shard_roots(&self, shard_level: u8) -> BackendResult<Vec<ShardAddress>> {

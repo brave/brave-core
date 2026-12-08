@@ -20,6 +20,7 @@ rust_to_wasm("zcash_core_wasm") {
     "../core/src/keys.rs",
     "../core/src/lib.rs",
     "../core/src/propose.rs",
+    "../core/src/snapshot.rs",
     "../core/src/store.rs",
     "../core/src/tree.rs",
     "../core/src/tx_builder.rs",
@@ -27,6 +28,7 @@ rust_to_wasm("zcash_core_wasm") {
     "src/lib.rs",
     "src/secret.rs",
     "src/shard_store.rs",
+    "src/snapshot.rs",
     "//brave/third_party/zcash_wasm/Cargo.lock",
     "//brave/third_party/zcash_wasm/Cargo.toml",
   ]
