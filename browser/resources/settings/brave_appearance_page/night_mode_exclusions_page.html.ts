@@ -22,14 +22,14 @@ export function getHtml(this: SettingsBraveNightModeExclusionsPageElement) {
   </div>
   ${this.sites_.length ? html`
     <div id="sites" class="list" role="list">
-      ${this.sites_.map(site => html`
+      ${this.sites_.map(item => html`
         <div class="list-item site" role="listitem">
-          <site-favicon .url="${site}"></site-favicon>
-          <div class="site-host text-elide">${site}</div>
+          <site-favicon .url="${item}"></site-favicon>
+          <div class="site-host text-elide">${item}</div>
           <cr-icon-button class="remove-button" iron-icon="trash"
-              data-site="${site}" @click="${this.onRemoveClick_}"
-              title="${this.i18n('nightModeExclusionsRemove', site)}"
-              aria-label="${this.i18n('nightModeExclusionsRemove', site)}">
+              data-site="${item}" @click="${this.onRemoveClick_}"
+              title="${this.i18n('nightModeExclusionsRemove', item)}"
+              aria-label="${this.i18n('nightModeExclusionsRemove', item)}">
           </cr-icon-button>
         </div>
       `)}
