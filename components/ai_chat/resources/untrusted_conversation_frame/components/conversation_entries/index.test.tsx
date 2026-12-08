@@ -1260,6 +1260,23 @@ describe('thread origin', () => {
 
     expect(origin.querySelector(editSelector)).toBeNull()
     expect(origin.querySelector(regenerateSelector)).toBeNull()
+
+    const threadResponses = Array.from(
+      container.querySelectorAll('[data-testid="assistant-turn"]'),
+    ).filter((el) => !origin.contains(el))
+    expect(threadResponses).toHaveLength(1)
+    const threadResponse = threadResponses[0]
+
+    const editButton = threadResponse.querySelector(editSelector)
+    expect(editButton).not.toBeNull()
+    expect(editButton!.getAttribute('isdisabled')).not.toBe('true')
+
+    expect(threadResponse.querySelector(regenerateSelector)).not.toBeNull()
+    const regenerateAnchor = threadResponse.querySelector('leo-buttonmenu')
+    expect(regenerateAnchor).not.toBeNull()
+    expect(
+      regenerateAnchor!.querySelector('leo-button')!.getAttribute('isdisabled'),
+    ).not.toBe('true')
   })
 
   it('does not render an origin when not viewing a thread', () => {

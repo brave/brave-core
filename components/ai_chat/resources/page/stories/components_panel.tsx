@@ -30,6 +30,7 @@ import StorybookConversationEntries from './story_utils/ConversationEntries'
 import UntrustedMockContext from '../../untrusted_conversation_frame/mock_untrusted_conversation_context'
 import { Content } from '../components/input_box/editable_content'
 import { MockContext } from '../state/mock_context'
+import { useConversation } from '../state/conversation_context'
 import {
   ActiveChatContext,
   SelectedChatDetails,
@@ -418,6 +419,7 @@ type CustomArgs = {
   // 'off' is no speech model, so the desktop mic does not show. The other
   // values say what happens after the mic starts.
   dictation: 'off' | FakeDictationOutcome
+  openThreadUuid: string | null
 }
 
 const args: CustomArgs = {
@@ -477,6 +479,7 @@ const args: CustomArgs = {
   selectedActionType: undefined,
   selectedSkill: undefined,
   dictation: 'off',
+  openThreadUuid: null,
 }
 
 const CONVERSATION_ID_CONTROL = {
@@ -549,7 +552,13 @@ const meta: Meta<CustomArgs> = {
 
 async function getConversationContent(
   conversationType: (typeof CONVERSATION_TYPES)[number],
+  threadUuid: string | null = null,
 ): Promise<Mojom.ConversationTurn[]> {
+  if (threadUuid) {
+    const threadContent = (await import('./conversations/thread_reply')).default
+    return parseConversationData(JSON.stringify(threadContent)).messages
+  }
+
   // When adding new varieties of conversation content, add it to one of these
   // cases or create a new case for any sub-variations of the content's rendering.
   // These files are created from real data by enabling the
@@ -599,6 +608,21 @@ async function getConversationContent(
   }
 
   return []
+}
+
+// Exposes the mocked conversation api to the thread panel, which binds its
+// own ConversationProvider from the active chat.
+function StoryActiveChatProvider(
+  props: React.PropsWithChildren<{
+    value: Omit<SelectedChatDetails, 'api'>
+  }>,
+) {
+  const { api } = useConversation()
+  return (
+    <ActiveChatContext.Provider value={{ ...props.value, api }}>
+      {props.children}
+    </ActiveChatContext.Provider>
+  )
 }
 
 function getGenerationStates(args: CustomArgs) {
@@ -651,16 +675,14 @@ function StoryContext(
     return content
   }
 
-  const activeChatContext: SelectedChatDetails = {
-    // api instance not needed when we're providing ConversationContext directly
-    api: undefined!,
+  const activeChatContext: Omit<SelectedChatDetails, 'api'> = {
     selectedConversationId: CONVERSATIONS[0].uuid,
     updateSelectedConversationId: () => {},
     createNewConversation: () => {},
     createNewConversationWithWorkspace: () => {},
     isMainConversation: argsRef.current.isDefaultConversation,
     openMainConversation: () => {},
-    openThreadUuid: undefined,
+    openThreadUuid: args.openThreadUuid ?? undefined,
     openThread: () => {},
     closeThread: () => {},
   }
@@ -669,8 +691,8 @@ function StoryContext(
   const currentModel =
     MODELS.find((m) => m.displayName === argsRef.current.model) ?? MODELS[0]
 
-  const getConversationHistory = () =>
-    getConversationContent(argsRef.current.conversation_content)
+  const getConversationHistory = (threadUuid: string | null = null) =>
+    getConversationContent(argsRef.current.conversation_content, threadUuid)
 
   const getConversationThreads = async (): Promise<Mojom.Thread[]> => {
     const history = await getConversationHistory()
@@ -827,11 +849,11 @@ function StoryContext(
       }}
       deps={[...Object.values(args)]}
     >
-      <ActiveChatContext.Provider value={activeChatContext}>
+      <StoryActiveChatProvider value={activeChatContext}>
         <UntrustedMockContext
           conversationHandler={{
-            getConversationHistory: async (_threadUuid: string | null) => ({
-              conversationHistory: await getConversationHistory(),
+            getConversationHistory: async (threadUuid: string | null) => ({
+              conversationHistory: await getConversationHistory(threadUuid),
             }),
             getConversationThreads: async () => ({
               threads: await getConversationThreads(),
@@ -897,7 +919,7 @@ function StoryContext(
           {/* The composer looks for the Web Speech API when it renders. */}
           {isFakeSpeechRecognitionInstalled && props.children}
         </UntrustedMockContext>
-      </ActiveChatContext.Provider>
+      </StoryActiveChatProvider>
     </MockContext>
   )
 }
@@ -973,6 +995,7 @@ export const _WithWeather = GetPanelStory({
 
 export const _WithThreads = GetPanelStory({
   conversation_content: 'THREADS',
+  openThreadUuid: 'thread-3',
 })
 
 export const _FullPage = {
