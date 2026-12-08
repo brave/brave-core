@@ -31,6 +31,15 @@ from config import (
     Static,
     config_item_context,
 )
+import recipes_repo
+from recipes_repo import ModuleId
+
+
+recipes_repo.install()
+
+
+def _module(name: str) -> ModuleId:
+    return ModuleId(recipes_repo.BROWSER.name, name)
 
 
 def _schema(TARGET='Bob'):
@@ -423,7 +432,7 @@ class RecipeApiConfigTest(unittest.TestCase):
     """The RecipeApi config plumbing, exercised on the `hello` module."""
 
     def _hello(self):
-        return engine._Engine()._instantiate_module('hello', [])
+        return engine._Engine()._instantiate_module(_module('hello'), [])
 
     def test_set_config_and_greet_blob(self):
         hello = self._hello()
@@ -464,7 +473,7 @@ class RecipeApiConfigTest(unittest.TestCase):
             hello.apply_config('super_tool')
 
     def test_module_without_config_ctx(self):
-        step = engine._Engine()._instantiate_module('step', [])
+        step = engine._Engine()._instantiate_module(_module('step'), [])
         self.assertIsNone(step._config_ctx)
         # optional make on a context-less module yields no blob.
         self.assertIsNone(step.make_config(optional=True))
@@ -474,14 +483,14 @@ class RecipeApiConfigTest(unittest.TestCase):
 
 class EngineConfigDiscoveryTest(unittest.TestCase):
     def test_loads_hello_context(self):
-        ctx = engine._load_config_ctx('hello')
+        ctx = engine._load_config_ctx(_module('hello'))
         self.assertIsInstance(ctx, ConfigContext)
         self.assertEqual(
             set(ctx.CONFIG_ITEMS), {'BASE', 'super_tool', 'default_tool'}
         )
 
     def test_no_config_py_returns_none(self):
-        self.assertIsNone(engine._load_config_ctx('step'))
+        self.assertIsNone(engine._load_config_ctx(_module('step')))
 
 
 if __name__ == '__main__':

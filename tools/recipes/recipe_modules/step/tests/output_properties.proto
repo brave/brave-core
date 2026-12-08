@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.brave.step.tests.output_properties;
+package recipe_modules.browser.step.tests.output_properties;
 
 message Artefact {
   string url = 1;

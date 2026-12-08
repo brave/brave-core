@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipes.brave.isolates.archive;
+package recipes.browser.isolates.archive;
 
 message InputProperties {
   // The Chromium checkout the suites were built in; the workspace's when

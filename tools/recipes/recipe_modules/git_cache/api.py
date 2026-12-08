@@ -10,13 +10,13 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PB.recipe_modules.brave.git_cache.properties import EnvProperties
+from PB.recipe_modules.browser.git_cache.properties import EnvProperties
 from recipe_api import RecipeApi
-from recipe_modules.git.api import RefKind
+from recipe_modules.browser.git.api import RefKind
 
 if TYPE_CHECKING:
-    from recipe_modules import git_cache
-    from recipe_modules.git.api import GitRef
+    from recipe_modules.browser import git_cache
+    from recipe_modules.browser.git.api import GitRef
 
 # Flags we want passed in every fetch.
 FETCH_ARGS = ('--no-show-forced-updates',)

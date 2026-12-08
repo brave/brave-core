@@ -9,12 +9,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from recipe_api import RecipeApi
-from recipe_modules.ci_issues import Filing
+from recipe_modules.browser.ci_issues import Filing
 
 from .notifications import Notification, compose
 
 if TYPE_CHECKING:
-    from recipe_modules import ci_notifications
+    from recipe_modules.browser import ci_notifications
 
 # The output property the messages are reported in.
 OUTPUT_PROPERTY = 'notifications'

@@ -12,9 +12,9 @@ default.
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.hello.properties import InputProperties
+from PB.recipe_modules.browser.hello.properties import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     path,
     step,
 )

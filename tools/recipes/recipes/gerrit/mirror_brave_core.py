@@ -15,9 +15,9 @@ import re
 from dataclasses import dataclass
 
 import post_process
-from PB.recipes.brave.gerrit.mirror_brave_core import InputProperties
+from PB.recipes.browser.gerrit.mirror_brave_core import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.browser import (
     brave_gerrit,
     depot_tools,
     env,

@@ -22,7 +22,7 @@ from recipe_api import RecipeApi
 from step_data import StepData
 
 if TYPE_CHECKING:
-    from recipe_modules import git
+    from recipe_modules.browser import git
 
 # When disabling auto-gc, the keys we want to set.
 _DISABLE_AUTO_GC_CONFIG = (

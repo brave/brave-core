@@ -9,12 +9,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipe_modules.brave.ci_notifications.examples.full import (
+from PB.recipe_modules.browser.ci_notifications.examples.full import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules import ci_notifications
-from recipe_modules.ci_issues import (
+from recipe_modules.browser import ci_notifications
+from recipe_modules.browser.ci_issues import (
     Action,
     Filed,
     Filing,
