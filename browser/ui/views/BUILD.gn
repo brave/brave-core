@@ -17,6 +17,26 @@ source_set("layout_provider") {
   ]
 }
 
+source_set("rounded_separator") {
+  sources = [
+    "rounded_separator.cc",
+    "rounded_separator.h",
+  ]
+
+  public_deps = [
+    "//ui/base",
+    "//ui/color",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//chrome/app:generated_resources",
+    "//ui/accessibility",
+    "//ui/gfx",
+    "//ui/native_theme",
+  ]
+}
+
 source_set("view_shadow") {
   sources = [
     "view_shadow.cc",

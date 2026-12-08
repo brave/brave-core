@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/brave_rewards/core/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 import("//extensions/buildflags/buildflags.gni")
@@ -11,6 +12,8 @@ assert(enable_extensions && toolkit_views)
 
 source_set("brave_actions") {
   sources = [
+    "brave_actions_container.cc",
+    "brave_actions_container.h",
     "brave_icon_with_badge_image_source.cc",
     "brave_icon_with_badge_image_source.h",
     "brave_shields_action_controller.cc",
@@ -24,15 +27,49 @@ source_set("brave_actions") {
   deps = [
     "//brave/app:brave_generated_resources_grit",
     "//brave/browser/brave_shields",
+    "//brave/browser/ui/page_info",
+    "//brave/browser/ui/views:rounded_separator",
+    "//brave/browser/ui/webui/brave_shields",
     "//brave/components/brave_origin/buildflags",
+    "//brave/components/brave_rewards/core/buildflags",
+    "//brave/components/constants",
     "//brave/components/resources:strings_grit",
     "//brave/components/speedreader/common/buildflags",
     "//brave/components/vector_icons",
+    "//brave/ui/color:nala_color_id",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/extensions",
     "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/browser/ui/views/bubble",
     "//chrome/browser/ui/views/toolbar",
+    "//components/prefs",
+    "//ui/views",
   ]
+
+  if (enable_brave_rewards) {
+    sources += [
+      "brave_rewards_action_view.cc",
+      "brave_rewards_action_view.h",
+    ]
+
+    deps += [
+      "//brave/app/vector_icons",
+      "//brave/browser/brave_rewards",
+      "//brave/browser/brave_rewards:tab_helper",
+      "//brave/browser/brave_rewards:util",
+      "//brave/browser/ui/brave_rewards",
+      "//brave/browser/ui/webui/brave_rewards",
+      "//brave/components/brave_rewards/content",
+      "//brave/components/brave_rewards/core",
+      "//chrome/browser/ui/views/frame:browser_view_header",
+      "//chrome/browser/ui/views/location_bar",
+      "//chrome/browser/ui/views/location_bar:icon_label_bubble",
+      "//chrome/browser/ui/views/toolbar:toolbar_button",
+      "//extensions/common:common_constants",
+    ]
+  }
 
   if (enable_speedreader) {
     deps += [ "//brave/browser/ui/speedreader" ]
