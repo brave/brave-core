@@ -4,9 +4,12 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import {
+  appendTranscript,
   stringifyContent,
+  Content,
   ContentNode,
   createContentFromDOMNodes,
+  focusAtEnd,
   makeEdit,
 } from './editable_content'
 
@@ -68,6 +71,42 @@ describe('editable_content utilities', () => {
       expect(
         stringifyContent([createSkillNode('1', 'Alice'), ' ', 'a\n\nb', ' ']),
       ).toBe('Alice a\n\nb')
+    })
+  })
+
+  describe('appendTranscript', () => {
+    it.each<[Content, Content]>([
+      [['Hello'], ['Hello', ' world']],
+      [['Hello '], ['Hello ', 'world']],
+      [['Hello\n'], ['Hello\n', 'world']],
+      [
+        [createSkillNode('1', 'Alice')],
+        [createSkillNode('1', 'Alice'), ' world'],
+      ],
+      [[], ['world']],
+    ])(
+      'puts a space before the transcript only after text: %j',
+      (base, expected) => {
+        expect(appendTranscript(base, 'world')).toEqual(expected)
+      },
+    )
+  })
+
+  describe('focusAtEnd', () => {
+    it('focuses the element with the caret after its last character', () => {
+      const { editable } = setupEditableWithText('Hello')
+      editable.tabIndex = 0
+      editable.appendChild(document.createTextNode(' world'))
+
+      focusAtEnd(editable)
+
+      const selection = window.getSelection()!
+      expect(document.activeElement).toBe(editable)
+      expect(selection.isCollapsed).toBe(true)
+      expect([selection.anchorNode, selection.anchorOffset]).toEqual([
+        editable,
+        editable.childNodes.length,
+      ])
     })
   })
 
