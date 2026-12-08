@@ -84,17 +84,19 @@ public struct ShieldsPanelView: View {
       .toolbar {
         if isVoiceOverEnabled {
           ToolbarItem(placement: .confirmationAction) {
-            Button {
-              dismiss()
-            } label: {
-              Label(Strings.done, braveSystemImage: "leo.check.normal")
-                .osAvailabilityModifiers {
-                  if #available(iOS 26.0, *) {
-                    $0.labelStyle(.buttonIconOnly)
-                  } else {
-                    $0.labelStyle(.titleOnly)
-                  }
-                }
+            if #available(iOS 26.0, *) {
+              Button(role: .close) {
+                dismiss()
+              } label: {
+                Label(Strings.done, braveSystemImage: "leo.check.normal")
+              }
+            } else {
+              Button {
+                dismiss()
+              } label: {
+                Label(Strings.done, braveSystemImage: "leo.check.normal")
+                  .labelStyle(.titleOnly)
+              }
             }
           }
         }
