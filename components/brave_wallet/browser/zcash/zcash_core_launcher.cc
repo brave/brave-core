@@ -11,4 +11,7 @@ bool ZCashCoreLauncher::SupportsSyncStorage() const {
   return true;
 }
 
+void ZCashCoreLauncher::SetStopIfIdleCallback(
+    base::RepeatingClosure stop_if_idle) {}
+
 }  // namespace brave_wallet

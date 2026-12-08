@@ -120,6 +120,11 @@ class FakeLauncher : public ZCashCoreLauncher {
     on_bound_.Reset();
     receiver_.reset();
   }
+  void SetStopIfIdleCallback(base::RepeatingClosure stop_if_idle) override {
+    stop_if_idle_ = std::move(stop_if_idle);
+  }
+
+  void StopIfIdle() { stop_if_idle_.Run(); }
 
   // Simulates the page binding the core.
   void Bind() {
@@ -140,6 +145,7 @@ class FakeLauncher : public ZCashCoreLauncher {
 
  private:
   BoundCallback on_bound_;
+  base::RepeatingClosure stop_if_idle_;
   mojo::Receiver<mojom::ZCashCore> receiver_{&core};
 };
 
@@ -276,6 +282,35 @@ TEST_F(ZCashCoreClientTest, SecretNotWipedByCore) {
   EXPECT_EQ(launcher_->shutdowns, 1);
 }
 #endif  // !BUILDFLAG(IS_IOS)
+
+// The launcher can stop an idle host (iOS: app backgrounded), never one with
+// a call in flight.
+TEST_F(ZCashCoreClientTest, LauncherStopsIdleHost) {
+  base::test::TestFuture<std::optional<uint64_t>,
+                         const std::optional<std::string>&>
+      fee;
+  client_->CalculateFee(Shape(1), fee.GetCallback());
+  launcher_->Bind();
+  ASSERT_TRUE(fee.Wait());
+  ASSERT_TRUE(client_->IsBoundForTesting());
+
+  base::test::TestFuture<void> proposing;
+  launcher_->core.on_propose = proposing.GetCallback();
+  base::test::TestFuture<mojom::ZCashCoreProposalPtr,
+                         const std::optional<std::string>&>
+      proposed;
+  client_->Propose(ProposeRequest(), proposed.GetCallback());
+  ASSERT_TRUE(proposing.Wait());
+  launcher_->StopIfIdle();
+  EXPECT_TRUE(client_->IsBoundForTesting());
+  EXPECT_EQ(launcher_->shutdowns, 0);
+
+  std::move(launcher_->core.held_propose).Run(nullptr, std::nullopt);
+  ASSERT_TRUE(proposed.Wait());
+  launcher_->StopIfIdle();
+  EXPECT_FALSE(client_->IsBoundForTesting());
+  EXPECT_EQ(launcher_->shutdowns, 1);
+}
 
 TEST_F(ZCashCoreClientTest, WarmupOnRequest) {
   client_->Warmup();

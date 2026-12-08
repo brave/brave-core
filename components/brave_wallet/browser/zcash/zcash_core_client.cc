@@ -151,6 +151,8 @@ class SecretReply {
 ZCashCoreClient::ZCashCoreClient(std::unique_ptr<ZCashCoreLauncher> launcher)
     : launcher_(std::move(launcher)) {
   CHECK(launcher_);
+  launcher_->SetStopIfIdleCallback(base::BindRepeating(
+      &ZCashCoreClient::OnIdle, weak_ptr_factory_.GetWeakPtr()));
 }
 
 ZCashCoreClient::~ZCashCoreClient() {

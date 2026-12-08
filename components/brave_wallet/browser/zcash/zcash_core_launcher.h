@@ -34,6 +34,9 @@ class ZCashCoreLauncher {
   // core call (needs SharedArrayBuffer). If not, tree calls go through the
   // ZCashCore *WithSnapshot methods.
   virtual bool SupportsSyncStorage() const;
+  // Set by the client: stops the host unless calls are in flight or queued.
+  // The launcher may run it, e.g. when the app goes to the background.
+  virtual void SetStopIfIdleCallback(base::RepeatingClosure stop_if_idle);
 };
 
 }  // namespace brave_wallet
