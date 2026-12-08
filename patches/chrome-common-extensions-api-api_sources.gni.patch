@@ -1,5 +1,5 @@
 diff --git a/chrome/common/extensions/api/api_sources.gni b/chrome/common/extensions/api/api_sources.gni
-index 60af02a129b43cf8763722a725f7ee85967a0fa6..fff74b1392d832bed79b4f6b8060002ca29b9fd0 100644
+index 60af02a129b43cf8763722a725f7ee85967a0fa6..c37e9093796b0f56d3076278286493fb97b2cdc8 100644
 --- a/chrome/common/extensions/api/api_sources.gni
 +++ b/chrome/common/extensions/api/api_sources.gni
 @@ -49,7 +49,7 @@ schema_sources_ = [
@@ -11,3 +11,23 @@ index 60af02a129b43cf8763722a725f7ee85967a0fa6..fff74b1392d832bed79b4f6b8060002c
    schema_sources_ += [ "mdns.idl" ]
  }
  
+@@ -66,6 +66,7 @@ uncompiled_sources_ = [
+   "extension.json",
+   "top_sites.json",
+ ]
++uncompiled_sources_ += [ "browser_action.json", "page_action.json" ]
+ 
+ # Some APIs rely on types and headers from other APIs.
+ types_only_schema_sources_ = []
+@@ -132,11 +133,6 @@ if (enable_extensions) {
+     schema_sources_ += [ "pdf_viewer_private.idl" ]
+   }
+ 
+-  uncompiled_sources_ += [
+-    "browser_action.json",
+-    "page_action.json",
+-  ]
+-
+   if (is_chromeos) {
+     uncompiled_sources_ += [
+       "chromeos_info_private.json",
