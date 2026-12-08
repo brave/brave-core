@@ -12,6 +12,7 @@ import {
   createMockService,
   createMockUIHandler,
   createMockBookmarksService,
+  createMockDictationHandler,
   createMockHistoryService,
   createMockMetrics,
   defaultConversationState,
@@ -33,6 +34,7 @@ export interface MockContextProps {
   bookmarksService?: Partial<Mojom.BookmarksPageHandlerInterface>
   historyService?: Partial<Mojom.HistoryUIHandlerInterface>
   metrics?: Partial<Mojom.MetricsInterface>
+  dictationHandler?: Partial<Mojom.DictationHandlerInterface>
   conversationHandler?: Partial<Mojom.ConversationHandlerInterface>
 
   // Receives the observer the browser pushes conversation events to, so tests
@@ -123,6 +125,7 @@ export function MockContext(props: MockContextProps) {
     bookmarksService,
     historyService,
     metrics,
+    dictationHandler,
     initialState = {},
     aiChatOverrides,
     conversationHandler,
@@ -143,6 +146,7 @@ export function MockContext(props: MockContextProps) {
     const mockBookmarksService = createMockBookmarksService(bookmarksService)
     const mockHistoryService = createMockHistoryService(historyService)
     const mockMetrics = createMockMetrics(metrics)
+    const mockDictationHandler = createMockDictationHandler(dictationHandler)
 
     const api = createAIChatApi(
       mockService,
@@ -150,6 +154,7 @@ export function MockContext(props: MockContextProps) {
       mockBookmarksService,
       mockHistoryService,
       mockMetrics,
+      mockDictationHandler,
     )
 
     return api
