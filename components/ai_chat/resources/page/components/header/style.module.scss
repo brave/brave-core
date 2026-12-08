@@ -16,6 +16,40 @@
   }
 }
 
+.headerFullPage {
+  --leo-icon-size: var(--leo-icon-m);
+  gap: var(--leo-spacing-xl);
+  padding: var(--leo-spacing-l);
+  min-height: 0;
+  // Keep the full 46px height so the divider lines up with the sidebar's.
+  flex-shrink: 0;
+  background-color: var(--leo-color-container-background);
+  border-bottom: 1px solid var(--leo-color-divider-faint);
+  color: var(--leo-color-icon-default);
+
+  & .actions {
+    --gap: var(--leo-spacing-xl);
+  }
+
+  & .conversationTitle {
+    margin-right: 0;
+  }
+
+  & .conversationTitleText {
+    font: var(--leo-font-default-semibold);
+  }
+}
+
+.navHeader {
+  // Lines the divider up with the full page conversation header's divider:
+  // both sit 8px margin + 47px below the top.
+  box-sizing: border-box;
+  min-height: 48px;
+  margin-top: var(--leo-spacing-m);
+  padding: 0 var(--leo-spacing-xl);
+  border-bottom: 1px solid var(--leo-color-divider-faint);
+}
+
 .actions {
   --leo-icon-size: 20px;
   --gap: 12px;

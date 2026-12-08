@@ -219,6 +219,8 @@ leo_icons_sources = [
   "browser-home.svg",
   "browser-ntp-widget.svg",
   "browser-refresh.svg",
+  "browser-sidebar-off.svg",
+  "browser-sidebar.svg",
   "btc-color.svg",
   "bug.svg",
   "calendar-check.svg",

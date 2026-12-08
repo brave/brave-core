@@ -4,8 +4,6 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 .fullscreen {
-  --top-padding: 6px;
-
   display: flex;
   overflow: hidden;
   width: 100%;
@@ -15,9 +13,8 @@
 }
 
 .mobile {
-  --top-padding: 0;
-
   & .content {
+    border: none;
     border-radius: 0;
     margin: 0;
   }
@@ -28,8 +25,8 @@
 }
 
 .content {
-  border-radius: var(--leo-radius-xl) var(--leo-radius-m) var(--leo-radius-m)
-    var(--leo-radius-xl);
+  border: 1px solid var(--leo-color-divider-faint);
+  border-radius: var(--leo-radius-m);
   flex: 1 1 0%;
   overflow: hidden;
   display: flex;
@@ -37,11 +34,11 @@
   justify-content: center;
   position: relative;
   background: var(--leo-color-container-background);
-  margin: 6px 6px 6px 0;
+  margin: var(--leo-spacing-m) var(--leo-spacing-m) var(--leo-spacing-m) 0;
 }
 
 .aside {
-  --navigation-width: 340px;
+  --navigation-width: 320px;
   --animation-duration: 200ms;
   width: 0;
   opacity: 0;
@@ -49,7 +46,6 @@
   height: 100%;
   overflow: hidden;
   background: var(--leo-color-page-background);
-  padding-top: var(--top-padding);
 
   &.open {
     width: var(--navigation-width);
@@ -87,20 +83,35 @@
 }
 
 .left {
-  min-width: 52px;
+  --rail-width: 52px;
+  min-width: var(--rail-width);
 }
 
-.controls {
+.rail {
   position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 16px;
   top: 0;
   left: 0;
+  bottom: 0;
   z-index: 3;
-  padding-left: 16px;
-  padding-top: calc(20px + var(--top-padding));
+  box-sizing: border-box;
+  width: var(--rail-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--leo-spacing-3xl);
+  padding: 22px var(--leo-spacing-xl);
+  background: var(--leo-color-page-background);
   color: var(--leo-color-icon-default);
+}
+
+.railLogo {
+  --leo-icon-size: var(--leo-icon-m);
+}
+
+.railActions {
+  --leo-icon-size: var(--leo-icon-m);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--leo-spacing-xl);
 }

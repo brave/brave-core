@@ -160,4 +160,47 @@ describe('ConversationHeader', () => {
     expect(openConversationFullPage).toHaveBeenCalledWith('test-conversation')
     expect(closeUI).toHaveBeenCalled()
   })
+
+  it('does not show the sidebar toggle in the side panel', async () => {
+    const { container } = await renderHeader(
+      <MockContext initialState={sidebarState}>
+        <TestConversationHeader />
+      </MockContext>,
+    )
+
+    expect(
+      container.querySelector('[data-testid="toggle-sidebar-button"]'),
+    ).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [true, 'browser-sidebar', 'CHAT_UI_HIDE_SIDEBAR_BUTTON_LABEL'],
+    [false, 'browser-sidebar-off', 'CHAT_UI_SHOW_SIDEBAR_BUTTON_LABEL'],
+  ])(
+    'shows the sidebar toggle in the full page when showSidebar is %s',
+    async (showSidebar, iconName, label) => {
+      const toggleSidebar = jest.fn()
+      const { container } = await renderHeader(
+        <MockContext
+          initialState={{
+            isStandalone: true,
+            conversationState: { conversationUuid: 'test-conversation' },
+          }}
+          aiChatOverrides={{ showSidebar, toggleSidebar }}
+        >
+          <TestConversationHeader />
+        </MockContext>,
+      )
+
+      const button = container.querySelector<HTMLElement>(
+        '[data-testid="toggle-sidebar-button"]',
+      )
+      expect(button).toBeInTheDocument()
+      expect(button?.title).toBe(label)
+      expect(button?.querySelector<any>('leo-icon')?.name).toBe(iconName)
+
+      fireEvent.click(button!)
+      expect(toggleSidebar).toHaveBeenCalledTimes(1)
+    },
+  )
 })

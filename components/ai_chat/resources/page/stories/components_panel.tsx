@@ -481,7 +481,7 @@ const CONVERSATION_ID_CONTROL = {
 const meta: Meta<CustomArgs> = {
   title: 'AI Chat/Conversation',
   parameters: {
-    layout: 'centered',
+    layout: 'fullscreen',
   },
   argTypes: {
     ...InferControlsFromArgs(args),

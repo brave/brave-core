@@ -79,7 +79,7 @@
   display: flex;
   gap: var(--leo-spacing-m);
   justify-content: space-between;
-  padding: var(--leo-spacing-l) var(--leo-spacing-xl);
+  padding: var(--leo-spacing-m) var(--leo-spacing-l);
   position: relative;
   transition: all 0.2s ease-out allow-discrete;
   width: 100%;
@@ -90,7 +90,6 @@
   &:hover,
   .isOptionsMenuOpen & {
     background: var(--leo-color-container-highlight);
-    box-shadow: var(--leo-effect-elevation-01);
   }
 }
 
@@ -167,13 +166,13 @@
   font: var(--leo-font-components-label);
   color: var(--leo-color-text-tertiary);
   text-transform: uppercase;
-  padding: var(--leo-spacing-m) var(--leo-spacing-xl);
+  padding: var(--leo-spacing-m) var(--leo-spacing-l);
 }
 
 .workspaceHeader {
   font: var(--leo-font-default-regular);
   color: var(--leo-color-text-primary);
-  padding: var(--leo-spacing-l) 40px var(--leo-spacing-l) var(--leo-spacing-xl);
+  padding: var(--leo-spacing-m) 40px var(--leo-spacing-m) var(--leo-spacing-l);
   // Avoid the title pushing the icons out when it overflows.
   min-width: 0;
 }
