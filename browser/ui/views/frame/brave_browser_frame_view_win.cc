@@ -259,22 +259,10 @@ void BraveBrowserFrameViewWin::LayoutCaptionButtons() {
 }
 
 int BraveBrowserFrameViewWin::FrameTopBorderThickness(bool restored) const {
-  const bool is_fullscreen =
-      (browser_widget()->IsFullscreen() || IsMaximized()) && !restored;
-
-  if (is_fullscreen) {
-    return BrowserFrameViewWin::FrameTopBorderThickness(restored);
-  }
-
+  // Fullscreen and maximized windows fall through to the base implementation;
+  // ShouldReserveTopBorderOutline() returns false for them.
   if (ShouldReserveTopBorderOutline(restored)) {
     return kFrameBorderOutlineThickness;
-  }
-
-  auto* browser = GetBrowserView()->browser();
-  if (auto* vtc = VerticalTabController::From(browser);
-      vtc->ShouldShowBraveVerticalTabs() &&
-      !vtc->ShouldShowWindowTitleForVerticalTabs()) {
-    return 0;
   }
 
   return BrowserFrameViewWin::FrameTopBorderThickness(restored);

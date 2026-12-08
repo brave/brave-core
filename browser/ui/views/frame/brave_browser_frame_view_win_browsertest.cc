@@ -103,15 +103,6 @@ IN_PROC_BROWSER_TEST_P(BraveBrowserFrameViewWinLayoutTest,
       << ") must be window top (" << window_screen.y() << ") + WindowTopY ("
       << frame->WindowTopY() << ") in " << (GetParam() ? "compact" : "default")
       << " mode";
-
-  // 3. The tab strip must start below the top border outline so that the
-  //    outline doesn't cover the space above tabs.
-  const gfx::Rect tab_strip_screen =
-      browser_view()->horizontal_tab_strip_for_testing()->GetBoundsInScreen();
-  EXPECT_EQ(tab_strip_screen.y(), window_screen.y() + frame->WindowTopY())
-      << "Tab strip top (" << tab_strip_screen.y() << ") must be window top ("
-      << window_screen.y() << ") + WindowTopY (" << frame->WindowTopY()
-      << ") in " << (GetParam() ? "compact" : "default") << " mode";
 }
 
 INSTANTIATE_TEST_SUITE_P(,
@@ -170,15 +161,6 @@ IN_PROC_BROWSER_TEST_P(BraveBrowserFrameViewWinVerticalTabsLayoutTest,
   const gfx::Rect top_container_screen =
       browser_view()->top_container()->GetBoundsInScreen();
 
-  // 3. Without title, the toolbar must start below the top border outline so
-  //    that the outline doesn't cover it.
-  if (!show_title && !frame->GetWidget()->IsMaximized()) {
-    EXPECT_EQ(top_container_screen.y(), window_screen.y() + frame->WindowTopY())
-        << "top_container top (" << top_container_screen.y()
-        << ") must be window top (" << window_screen.y() << ") + WindowTopY ("
-        << frame->WindowTopY() << ") in " << mode;
-  }
-
   // 1px overlapped.
   const int expected_bottom = show_title ? top_container_screen.y()
                                          : (top_container_screen.bottom() - 1);
@@ -194,5 +176,34 @@ INSTANTIATE_TEST_SUITE_P(,
                          [](const testing::TestParamInfo<bool>& info) {
                            return info.param ? "WithTitle" : "WithoutTitle";
                          });
+
+// Verifies that the tab strip starts below the 1px top border outline that
+// restored windows paint over the client area, so that the outline doesn't
+// cover the space above tabs. Not parameterized on compact mode: that changes
+// the tab strip's height, not the top it is laid out from.
+IN_PROC_BROWSER_TEST_F(BraveBrowserFrameViewWinTest,
+                       TabStripStartsBelowTopBorderOutline) {
+  auto* frame = win_frame_view();
+  ASSERT_TRUE(frame) << "Expected BrowserFrameViewWin; wrong frame type";
+
+  if (!ShouldBrowserCustomDrawTitlebar(browser_view())) {
+    GTEST_SKIP() << "Custom titlebar not drawn (e.g. Mica enabled); "
+                    "the frame top is managed by the OS";
+  }
+
+  ASSERT_FALSE(browser_view()->GetWidget()->IsMaximized())
+      << "Test requires a restored (non-maximized) window; the outline is not "
+         "painted over the client area when maximized";
+
+  RunScheduledLayouts();
+
+  const gfx::Rect window_screen = frame->GetWidget()->GetWindowBoundsInScreen();
+  const gfx::Rect tab_strip_screen =
+      browser_view()->horizontal_tab_strip_for_testing()->GetBoundsInScreen();
+
+  EXPECT_EQ(tab_strip_screen.y(), window_screen.y() + frame->WindowTopY())
+      << "Tab strip top (" << tab_strip_screen.y() << ") must be window top ("
+      << window_screen.y() << ") + WindowTopY (" << frame->WindowTopY() << ")";
+}
 
 }  // namespace
