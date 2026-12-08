@@ -491,9 +491,9 @@ class BraveTree:
             # Brave's own presubmits, which override nothing upstream.
             if name.startswith('PRESUBMIT'):
                 return None
-            if rest.endswith('.lit_mangler.ts'):
-                return rest.removesuffix('.lit_mangler.ts'), 'lit_mangler'
             return rest, 'chromium_src'
+        if top == 'rewrite' and rest.endswith('.lit_mangler.ts'):
+            return rest.removesuffix('.lit_mangler.ts'), 'lit_mangler'
         if top == 'rewrite' and rest.endswith('.yaml'):
             return rest.removesuffix('.yaml'), 'plaster'
         if top == 'patches' and name.endswith('.patch'):

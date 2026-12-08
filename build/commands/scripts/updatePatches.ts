@@ -22,9 +22,11 @@ function loadChromiumPathFilter(filePath: string): PathFilter {
   return exclusionsFilter(fs.readFileSync(filePath, 'utf-8'))
 }
 
-// Extension of plaster files under `rewrite/`. Keep in sync with
-// `PLASTER_EXTENSION` in tools/cr/plaster.py.
+// Extensions of files under `rewrite/` that own a generated patch. Keep in sync
+// with `PLASTER_EXTENSION` / `MANGLER_EXTENSION` in tools/cr/plaster.py.
 const plasterExtension = '.yaml'
+const manglerExtension = '.lit_mangler.ts'
+const managedExtensions = [plasterExtension, manglerExtension]
 
 // A file that when present indicates that we are doing a lift with brockit.
 const versionUpgradeFile = '.version_upgrade'
@@ -44,21 +46,20 @@ async function loadPlasterPathFilters(
   const sourcesFor = (repo: PatchedRepository): Set<string> =>
     managedSources.get(repo.label) ?? new Set()
 
-  // The second pattern matches plaster files whose name starts with a dot (e.g.
-  // a plaster for a dotfile like `.rustfmt.toml.yaml`); glob's `*` skips
-  // leading dots.
-  const patterns = [`**/*${plasterExtension}`, `**/.*${plasterExtension}`]
-  for await (const file of glob(patterns, { cwd: rewriteDir })) {
-    // `<source>.yaml` -> `<source>`, normalized to posix separators so it
-    // matches the paths reported by git.
-    const source = file
-      .split(path.sep)
-      .join('/')
-      .slice(0, -plasterExtension.length)
-    // The path is relative to `src/`, so its leading directories name the
-    // repository holding the source, exactly as plaster resolves it.
-    const split = splitSourcePath(repositories, source)
-    sourcesFor(split.repository).add(split.relativePath)
+  for (const ext of managedExtensions) {
+    // The second pattern matches files whose name starts with a dot (e.g. a
+    // plaster for a dotfile like `.rustfmt.toml.yaml`); glob's `*` skips
+    // leading dots.
+    const patterns = [`**/*${ext}`, `**/.*${ext}`]
+    for await (const file of glob(patterns, { cwd: rewriteDir })) {
+      // `<source><ext>` -> `<source>`, normalized to posix separators so it
+      // matches the paths reported by git.
+      const source = file.split(path.sep).join('/').slice(0, -ext.length)
+      // The path is relative to `src/`, so its leading directories name the
+      // repository holding the source, exactly as plaster resolves it.
+      const split = splitSourcePath(repositories, source)
+      sourcesFor(split.repository).add(split.relativePath)
+    }
   }
 
   return (repo) => {
@@ -132,7 +133,8 @@ export default async function RunCommand(
         console.error('\nPlaster patches that could not be updated:')
         for (const source of outdatedPlasterPaths) {
           console.error(
-            `  - ${source} (managed by rewrite/${source}${plasterExtension})`,
+            `  - ${source} (managed by a rewrite/ generator: `
+              + `${plasterExtension} or ${manglerExtension})`,
           )
         }
         console.error("\nRun 'tools/cr/plaster.py apply' to regenerate them.")

@@ -34,6 +34,14 @@ are supposed to match the path for the file being plastered.
 
 > [!NOTE]
 >
+> _Plaster_ also drives a second, non-YAML backend: **Lit manglers**
+> (`rewrite/<source>.lit_mangler.ts`) transform upstream Lit HTML templates via
+> the DOM and generate their patch the same way. `plaster apply` and
+> `plaster check` handle them transparently. See
+> [WebUI Overriding → Lit Mangling](./webui_overriding.md#lit-mangling).
+
+> [!NOTE]
+>
 > Repositories other than Chromium's `src` are supported if they are listed in
 > `patches/.repositories.cfg`.
 

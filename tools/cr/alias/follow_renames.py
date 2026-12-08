@@ -267,28 +267,9 @@ def _repair_chromium_src(
 
     If no shadow file exists at chromium_src/old_chromium, this is a no-op.
     For moved files: updates the shadow #include line (C++ files) and
-    regenerates the include guard (.h files only). A `.lit_mangler.ts` for the
-    old file moves along with it.
+    regenerates the include guard (.h files only).
     """
     moved = []
-    old_mangler = (
-        repository.brave.root
-        / 'chromium_src'
-        / f'{old_chromium}.lit_mangler.ts'
-    )
-    if old_mangler.exists():
-        new_mangler = (
-            repository.brave.root
-            / 'chromium_src'
-            / f'{new_chromium}.lit_mangler.ts'
-        )
-        new_mangler.parent.mkdir(parents=True, exist_ok=True)
-        if no_git:
-            old_mangler.rename(new_mangler)
-        else:
-            terminal.run_git('mv', str(old_mangler), str(new_mangler))
-        moved.append(new_mangler)
-
     old_shadow = repository.brave.root / 'chromium_src' / old_chromium
     if not old_shadow.exists():
         return moved
@@ -408,26 +389,37 @@ def _repair_plaster_files(
     no_git: bool,
     run_plaster: bool = True,
 ) -> list[Path]:
-    """Moves the plaster file and deletes the corresponding patch file, and
-    returns the plaster file moved, at its new path.
+    """Moves the plaster files and deletes the corresponding patch file, and
+    returns the plaster files moved, at their new paths.
 
     Plaster file convention: chromium path A/foo.h lives at
-    rewrite/A/foo.h.yaml. If no plaster file exists, this is a no-op. The
-    old patch file for that plaster gets automatically deleted.
+    rewrite/A/foo.h.yaml, and/or rewrite/A/foo.h.lit_mangler.ts for a Lit
+    mangler. If no plaster file exists, this is a no-op. The old patch file
+    for that plaster gets automatically deleted.
     """
     old_dir = plaster.PLASTER_FILES_PATH / old_chromium.parent
     new_dir = plaster.PLASTER_FILES_PATH / new_chromium.parent
-    old_plaster = old_dir / (old_chromium.name + '.yaml')
-    new_plaster = new_dir / (new_chromium.name + '.yaml')
-    if not old_plaster.exists():
+    moves = [
+        (
+            old_dir / (old_chromium.name + ext),
+            new_dir / (new_chromium.name + ext),
+        )
+        for ext in plaster.PLASTER_EXTENSIONS
+        if (old_dir / (old_chromium.name + ext)).exists()
+    ]
+    if not moves:
         return []
 
-    new_plaster.parent.mkdir(parents=True, exist_ok=True)
+    new_dir.mkdir(parents=True, exist_ok=True)
+    for old_file, new_file in moves:
+        if no_git:
+            old_file.rename(new_file)
+        else:
+            terminal.run_git('mv', str(old_file), str(new_file))
 
-    if no_git:
-        old_plaster.rename(new_plaster)
-    else:
-        terminal.run_git('mv', str(old_plaster), str(new_plaster))
+    # The `.yaml` names the plaster whenever there is one; a lone mangler
+    # names it otherwise (see `plaster._canonical_plaster`).
+    old_plaster, new_plaster = moves[0]
 
     # `resolve` reads the path, not the file, so the plaster just moved away
     # still names the patch it generated.
@@ -456,7 +448,7 @@ def _repair_plaster_files(
         # we should better constrain this to only catch plaster exceptions.
         except Exception as e:
             logging.warning('plaster failed to apply %s: %s', new_plaster, e)
-    return [new_plaster]
+    return [new_file for _, new_file in moves]
 
 
 def _repair_patch_files(
