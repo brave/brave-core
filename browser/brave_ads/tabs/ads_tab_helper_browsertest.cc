@@ -1109,6 +1109,42 @@ IN_PROC_BROWSER_TEST_F(
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
+    DoesNotDispatchFetchForOrderExtractionPatternsResolvedAfterReload) {
+  // Arrange: a reload keeps the same URL, so this exercises the request ID
+  // guard, not the check for navigating to a different page.
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce(::testing::WithArg<3>(
+          [&first_page_callback](MaybeGetOrderPatternsCallback callback) {
+            first_page_callback = std::move(callback);
+          }));
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+
+  // A reload is not itself a new navigation, so it never dispatches its own
+  // order extraction patterns request.
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns).Times(0);
+  Reload();
+  EXPECT_TRUE(WaitForActiveWebContentsToLoad());
+
+  // Act & Assert: the reload bumped the request ID, so the first page's
+  // stale callback resolving late must be discarded, not acted on.
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderValueResolved).Times(0);
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_patterns->should_extract_id = true;
+  std::move(first_page_callback).Run(std::move(mojom_order_patterns));
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
     DoesNotNotifyOrderResolvedForFetchStillInFlightAfterNavigation) {
   // Arrange
 
@@ -1397,6 +1433,47 @@ IN_PROC_BROWSER_TEST_F(
   content::SimulateMouseClickOrTapElementWithId(GetActiveWebContents(),
                                                 kCreditCardFieldFocusElementId);
   run_loop.Run();
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    RetriggersOrderPatternsExtractionOnCreditCardFieldFocusAfterRestore) {
+  // Arrange
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+  NavigateToRelativeURL(kCreditCardFieldFocusWebpage,
+                        /*has_user_gesture=*/true);
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // Must occur before the browser is closed.
+  Profile* const profile = GetProfile();
+  AdsServiceMock& ads_service_mock = GetAdsServiceMock();
+
+  const ScopedKeepAlive scoped_keep_alive(KeepAliveOrigin::SESSION_RESTORE,
+                                          KeepAliveRestartOption::DISABLED);
+  const ScopedProfileKeepAlive scoped_profile_keep_alive(
+      profile, ProfileKeepAliveOrigin::kSessionRestore);
+  CloseBrowserSynchronously(browser());
+
+  base::test::TestFuture<void> load_test_future;
+  EXPECT_CALL(ads_service_mock, MaybeGetOrderPatterns)
+      .WillOnce([&load_test_future] { load_test_future.SetValue(); });
+  RestoreBrowser(profile);
+  EXPECT_TRUE(WaitForActiveWebContentsToLoad());
+  EXPECT_TRUE(load_test_future.Wait());
+  ::testing::Mock::VerifyAndClearExpectations(&ads_service_mock);
+
+  GetAutofillManager()->WaitForFormsSeen();
+
+  // Act & Assert: credit card field focus still triggers order extraction
+  // after `was_restored_` is cleared, since `is_order_extraction_allowed_`
+  // persists for the rest of the page's lifetime.
+  base::test::TestFuture<void> focus_test_future;
+  EXPECT_CALL(ads_service_mock, MaybeGetOrderPatterns)
+      .WillOnce([&focus_test_future] { focus_test_future.SetValue(); });
+  content::SimulateMouseClickOrTapElementWithId(GetActiveWebContents(),
+                                                kCreditCardFieldFocusElementId);
+  EXPECT_TRUE(focus_test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,

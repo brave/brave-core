@@ -172,7 +172,7 @@ void AdsTabHelper::MaybeSetBrowserIsNoLongerActive() {
 
 void AdsTabHelper::ProcessNavigation() {
   MaybeNotifyTabTextContentDidChange();
-  MaybeExtractOrderPatterns();
+  MaybeRequestOrderExtractionPatterns();
   MaybeWatchForPaymentFieldFocus();
 }
 
@@ -182,15 +182,17 @@ void AdsTabHelper::ResetNavigationState() {
 
   http_status_code_.reset();
 
-  order_patterns_requested_for_url_.reset();
+  is_order_extraction_allowed_ = false;
+
+  // Invalidate outstanding order extraction patterns requests, even when
+  // navigating to the same URL.
+  ++order_extraction_patterns_request_id_;
+
+  order_extraction_patterns_requested_for_url_.reset();
   has_bypassed_credit_card_focus_guard_ = false;
   order_fetch_retry_count_ = 0;
   order_fetch_retry_timer_.Stop();
-  ResetExtractedOrder();
-
-  // An in-flight fetch belongs to the page just left; dropping it here stops
-  // its reply from later landing against this navigation's page instead.
-  order_fetcher_.reset();
+  DiscardExtractedOrder();
 
   // Clear player tracking on navigation because all players from the previous
   // document are torn down and their IDs become invalid.
@@ -202,6 +204,12 @@ void AdsTabHelper::ResetExtractedOrder() {
   extracted_order_id_.reset();
   extracted_order_value_.reset();
   extracted_order_currency_.reset();
+}
+
+void AdsTabHelper::DiscardExtractedOrder() {
+  // Prevent pending order fetches from repopulating discarded order details.
+  order_fetcher_.reset();
+  ResetExtractedOrder();
 }
 
 void AdsTabHelper::MaybeNotifyBrowserDidBecomeActive() {
@@ -284,9 +292,9 @@ bool AdsTabHelper::ShouldProcessNavigation() const {
 }
 
 bool AdsTabHelper::ShouldProcessOrderExtraction() const {
-  // Unlike `ShouldProcessNavigation`, a restored tab is not skipped since
-  // its order cache is gone, so this is the only chance to re-extract it.
-  return ads_service_ && (is_new_navigation_ || was_restored_) &&
+  // Unlike normal navigation processing, order extraction also supports
+  // restored tabs.
+  return ads_service_ && is_order_extraction_allowed_ &&
          !redirect_chain_.empty() && http_status_code_ &&
          !IsHttpErrorStatusCode(*http_status_code_);
 }
@@ -317,13 +325,13 @@ void AdsTabHelper::OnMaybeNotifyTabTextContentDidChange(
   }
 }
 
-void AdsTabHelper::MaybeExtractOrderPatterns() {
+void AdsTabHelper::MaybeRequestOrderExtractionPatterns() {
   if (ShouldProcessOrderExtraction()) {
-    ExtractOrderPatterns();
+    RequestOrderExtractionPatterns();
   }
 }
 
-void AdsTabHelper::MaybeExtractOrderPatternsOnCreditCardFieldFocus() {
+void AdsTabHelper::MaybeRequestOrderExtractionPatternsOnCreditCardFieldFocus() {
   if (!ShouldProcessOrderExtraction()) {
     return;
   }
@@ -332,12 +340,12 @@ void AdsTabHelper::MaybeExtractOrderPatternsOnCreditCardFieldFocus() {
   // payment details, so let the first focus on this page bypass the guard.
   if (!has_bypassed_credit_card_focus_guard_) {
     has_bypassed_credit_card_focus_guard_ = true;
-    order_patterns_requested_for_url_.reset();
+    order_extraction_patterns_requested_for_url_.reset();
   }
-  ExtractOrderPatterns();
+  RequestOrderExtractionPatterns();
 }
 
-void AdsTabHelper::ExtractOrderPatterns() {
+void AdsTabHelper::RequestOrderExtractionPatterns() {
   if (redirect_chain_.empty()) {
     // The tab navigated away while a retry was pending.
     return;
@@ -349,12 +357,12 @@ void AdsTabHelper::ExtractOrderPatterns() {
     return;
   }
 
-  if (order_patterns_requested_for_url_ == redirect_chain_.back()) {
+  if (order_extraction_patterns_requested_for_url_ == redirect_chain_.back()) {
     // Already requested for this page; avoid a redundant round trip and DOM
     // walk for every subsequent credit card field focus.
     return;
   }
-  order_patterns_requested_for_url_ = redirect_chain_.back();
+  order_extraction_patterns_requested_for_url_ = redirect_chain_.back();
 
   std::optional<std::string> detected_language =
       DetectedLanguage(*web_contents());
@@ -363,7 +371,8 @@ void AdsTabHelper::ExtractOrderPatterns() {
       /*tab_id=*/session_id_.id(), redirect_chain_.back(),
       std::move(detected_language),
       base::BindOnce(&AdsTabHelper::MaybeGetOrderPatternsCallback,
-                     weak_factory_.GetWeakPtr(), redirect_chain_.back()));
+                     weak_factory_.GetWeakPtr(), redirect_chain_.back(),
+                     ++order_extraction_patterns_request_id_));
 }
 
 void AdsTabHelper::MaybeWatchForPaymentFieldFocus() {
@@ -375,28 +384,34 @@ void AdsTabHelper::MaybeWatchForPaymentFieldFocus() {
       std::make_unique<CreditCardFieldFocusObserver>(
           *web_contents(),
           base::BindRepeating(
-              &AdsTabHelper::MaybeExtractOrderPatternsOnCreditCardFieldFocus,
+              &AdsTabHelper::
+                  MaybeRequestOrderExtractionPatternsOnCreditCardFieldFocus,
               weak_factory_.GetWeakPtr()));
 }
 
 void AdsTabHelper::MaybeGetOrderPatternsCallback(
     const GURL& order_extraction_url,
-    mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns) {
-  if (!mojom_order_patterns) {
-    // No campaign is awaiting order extraction for this tab.
-    return;
-  }
-
-  if (!mojom_order_patterns->should_extract_id &&
-      !mojom_order_patterns->should_extract_value) {
-    // No campaign matched this page, so there is nothing to fetch.
+    size_t order_extraction_patterns_request_id,
+    mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns) {
+  if (order_extraction_patterns_request_id !=
+      order_extraction_patterns_request_id_) {
+    // Ignore responses to order extraction patterns requests invalidated
+    // by navigation or superseded by a newer request.
     return;
   }
 
   if (redirect_chain_.empty() ||
       redirect_chain_.back() != order_extraction_url) {
-    // The tab navigated away while these patterns were in flight; they were
-    // matched against the old page and must not run against this one.
+    // Ignore responses to order extraction patterns requests for a
+    // previous page.
+    return;
+  }
+
+  if (!mojom_order_extraction_patterns ||
+      (!mojom_order_extraction_patterns->should_extract_id &&
+       !mojom_order_extraction_patterns->should_extract_value)) {
+    // Order extraction is no longer required.
+    DiscardExtractedOrder();
     return;
   }
 
@@ -405,7 +420,7 @@ void AdsTabHelper::MaybeGetOrderPatternsCallback(
   }
 
   order_fetcher_->FetchOrder(
-      *mojom_order_patterns,
+      *mojom_order_extraction_patterns,
       base::BindOnce(&AdsTabHelper::FetchOrderCallback,
                      weak_factory_.GetWeakPtr(), order_extraction_url));
 }
@@ -490,11 +505,11 @@ bool AdsTabHelper::MaybeRetryFetchOrder() {
       base::ClampLsh(1, order_fetch_retry_count_);
   ++order_fetch_retry_count_;
 
-  order_patterns_requested_for_url_.reset();
+  order_extraction_patterns_requested_for_url_.reset();
 
   order_fetch_retry_timer_.Start(
       FROM_HERE, retry_delay,
-      base::BindOnce(&AdsTabHelper::ExtractOrderPatterns,
+      base::BindOnce(&AdsTabHelper::RequestOrderExtractionPatterns,
                      weak_factory_.GetWeakPtr()));
   return true;
 }
@@ -565,9 +580,10 @@ void AdsTabHelper::OnDiscardContents(tabs::TabInterface* tab,
   is_web_contents_visible_ = false;
   was_restored_ = false;
   is_new_navigation_ = false;
+  is_order_extraction_allowed_ = false;
   redirect_chain_.clear();
   http_status_code_.reset();
-  order_patterns_requested_for_url_.reset();
+  order_extraction_patterns_requested_for_url_.reset();
   started_media_players_.clear();
   media_players_with_audio_.clear();
   is_browser_active_.reset();
@@ -653,13 +669,18 @@ void AdsTabHelper::DidFinishNavigation(
 
   if (navigation_handle->IsSameDocument() &&
       web_contents()->IsDocumentOnLoadCompletedInPrimaryMainFrame()) {
+    // Capture whether order extraction is allowed before `was_restored_` is
+    // cleared below, since the captured value must persist for the rest of
+    // the page's lifetime, e.g. for a later credit card field focus.
+    is_order_extraction_allowed_ = is_new_navigation_ || was_restored_;
+
     // Set `was_restored_` to `false` so that listeners are notified of tab
     // changes after the tab is restored.
     was_restored_ = false;
 
     // A single-page app can swap to a checkout/thank-you view without a new
     // document load, so extraction must also run from this same-document path.
-    MaybeExtractOrderPatterns();
+    MaybeRequestOrderExtractionPatterns();
   }
 }
 
@@ -670,6 +691,11 @@ void AdsTabHelper::DocumentOnLoadCompletedInPrimaryMainFrame() {
   if (!ads_service_) {
     return;
   }
+
+  // Capture whether order extraction is allowed before `was_restored_` is
+  // cleared below, since the captured value must persist for the rest of
+  // the page's lifetime, e.g. for a later credit card field focus.
+  is_order_extraction_allowed_ = is_new_navigation_ || was_restored_;
 
   ProcessNavigation();
 
