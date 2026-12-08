@@ -5,6 +5,9 @@
 
 #include "brave/browser/extensions/android/web_store_desktop_mode_tab_helper.h"
 
+#include <string_view>
+
+#include "base/strings/strcat.h"
 #include "brave/browser/extensions/android/brave_extension_management.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
@@ -27,13 +30,22 @@ namespace {
 // reach the store through a redirect, which is too late to request desktop
 // mode.
 bool IsWebStoreUrl(const GURL& url) {
-  if (!url.SchemeIs(url::kHttpScheme)) {
-    return extension_urls::IsWebstoreOrigin(url::Origin::Create(url));
+  GURL https_url = url;
+  if (url.SchemeIs(url::kHttpScheme)) {
+    GURL::Replacements replacements;
+    replacements.SetSchemeStr(url::kHttpsScheme);
+    https_url = url.ReplaceComponents(replacements);
   }
-  GURL::Replacements replacements;
-  replacements.SetSchemeStr(url::kHttpsScheme);
-  return extension_urls::IsWebstoreOrigin(
-      url::Origin::Create(url.ReplaceComponents(replacements)));
+  const url::Origin origin = url::Origin::Create(https_url);
+  if (origin.IsSameOriginWith(extension_urls::GetNewWebstoreLaunchURL())) {
+    return true;
+  }
+  // The legacy host also serves unrelated pages.
+  const GURL legacy_url = extension_urls::GetWebstoreLaunchURL();
+  const std::string_view path = https_url.path();
+  return origin.IsSameOriginWith(legacy_url) &&
+         (path == legacy_url.path() ||
+          path.starts_with(base::StrCat({legacy_url.path(), "/"})));
 }
 
 }  // namespace
