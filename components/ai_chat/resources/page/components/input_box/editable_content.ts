@@ -52,16 +52,20 @@ export const stringifyContent = (content: Content): string => {
 
 /**
  * Puts dictated text after the content. A space goes between them when the
- * content ends with a character that is not whitespace.
+ * content ends with a character that is not whitespace, but not in Japanese,
+ * which puts no space between words.
  * @param base The content before the dictated text
  * @param transcript The dictated text
+ * @param locale The locale of the dictation session, such as "en-US"
  * @returns The content with the dictated text at the end
  */
 export const appendTranscript = (
   base: Content,
   transcript: string,
+  locale: string,
 ): Content => {
-  const separator = /\S$/.test(joinContent(base)) ? ' ' : ''
+  const usesSpaces = new Intl.Locale(locale).language !== 'ja'
+  const separator = usesSpaces && /\S$/.test(joinContent(base)) ? ' ' : ''
   return [...base, separator + transcript]
 }
 

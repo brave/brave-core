@@ -58,8 +58,9 @@ export type DictationPhase =
 export interface SpeechRecognitionCallbacks {
   // The microphone started to record.
   onStart: () => void
-  // The full transcript so far. It can still come after `stop()`.
-  onTranscript: (transcript: string) => void
+  // The full transcript so far, and the locale of the session. It can still
+  // come after `stop()`.
+  onTranscript: (transcript: string, locale: string) => void
   // The speech model on the device no longer serves the locale.
   onUnavailable: () => void
 }
@@ -102,6 +103,7 @@ class Dictation {
     recognition.onresult = (event) => {
       this.getCallbacks().onTranscript(
         Array.from(event.results, (result) => result[0].transcript).join(''),
+        locale,
       )
     }
     recognition.onerror = (event) => {
