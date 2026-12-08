@@ -86,6 +86,11 @@ v8::MaybeLocal<v8::Value> CallMethodOfObject(
 v8::MaybeLocal<v8::Value> ExecuteScript(blink::WebLocalFrame* web_frame,
                                         const std::string& script);
 
+// Returns an empty value without running the script if the frame is gone.
+v8::MaybeLocal<v8::Value> ExecuteScript(
+    const base::WeakPtr<content::RenderFrame>& weak_render_frame,
+    const std::string& script);
+
 // By default we allow extensions to overwrite the window.[provider] object
 // but if the user goes into settings and explicitly selects to use Brave Wallet
 // then we will block modifications to window.[provider] here.

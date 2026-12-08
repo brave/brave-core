@@ -257,6 +257,7 @@ void JSCardanoProvider::Install(
     }
   }
 
+  // The provider observes the frame, so it must still exist.
   if (!weak_render_frame) {
     return;
   }

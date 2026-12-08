@@ -123,6 +123,16 @@ v8::MaybeLocal<v8::Value> ExecuteScript(blink::WebLocalFrame* web_frame,
   return brave::LoadScriptWithSafeBuiltins(web_frame, script);
 }
 
+v8::MaybeLocal<v8::Value> ExecuteScript(
+    const base::WeakPtr<content::RenderFrame>& weak_render_frame,
+    const std::string& script) {
+  if (!weak_render_frame) {
+    return v8::MaybeLocal<v8::Value>();
+  }
+
+  return ExecuteScript(weak_render_frame->GetWebFrame(), script);
+}
+
 void SetProviderNonWritable(v8::Local<v8::Context> context,
                             v8::Local<v8::Object> global,
                             v8::Local<v8::Value> provider_obj,

@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <optional>
+#include <string_view>
 
 #include "base/functional/callback_helpers.h"
 #include "base/memory/weak_ptr.h"
@@ -766,7 +767,7 @@ class EthereumFrameRemovalTest : public content::RenderViewTest {
  protected:
   // Makes `property` of the child's window a getter that removes the child,
   // installs, and checks that the getter didn't run.
-  void ExpectInstallDoesNotRunGetter(const char* property) {
+  void ExpectInstallDoesNotRunGetter(std::string_view property) {
     ExecuteJavaScriptForTests(absl::StrFormat(
         R"((() => {
           const f = document.getElementById('child');

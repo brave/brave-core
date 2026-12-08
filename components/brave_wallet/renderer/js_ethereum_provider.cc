@@ -215,6 +215,7 @@ void JSEthereumProvider::Install(
     }
   }
 
+  // The provider observes the frame, so it must still exist.
   if (!weak_render_frame) {
     return;
   }
@@ -233,11 +234,7 @@ void JSEthereumProvider::Install(
   // invocation: Function must be called on an object of type
   // JSEthereumProvider" error.
   v8::Local<v8::Value> ethereum_proxy_handler_val;
-  if (!weak_render_frame) {
-    return;
-  }
-  if (!ExecuteScript(weak_render_frame->GetWebFrame(),
-                     kEthereumProxyHandlerScript)
+  if (!ExecuteScript(weak_render_frame, kEthereumProxyHandlerScript)
            .ToLocal(&ethereum_proxy_handler_val)) {
     return;
   }
@@ -286,11 +283,8 @@ void JSEthereumProvider::Install(
   SetOwnPropertyWritable(context, provider_object,
                          gin::StringToV8(isolate, kIsMetaMask), true);
 
-  if (!weak_render_frame) {
-    return;
-  }
   ExecuteScript(
-      weak_render_frame->GetWebFrame(),
+      weak_render_frame,
       LoadDataResource(
           IDR_BRAVE_WALLET_SCRIPT_ETHEREUM_PROVIDER_SCRIPT_BUNDLE_JS));
 }

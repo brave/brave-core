@@ -1778,8 +1778,9 @@ class CardanoFrameRemovalTest : public content::RenderViewTest {
   std::unique_ptr<RenderFrameLifetimeObserver> lifetime_observer_;
 };
 
-// Without a removal the install goes through, so the test below doesn't pass
-// just because the installer can't run here.
+// The install goes through when the page defines nothing, so
+// DoesNotRunPageScript and DoesNotRunPageProxyTrap don't pass just because the
+// installer can't run here.
 TEST_F(CardanoFrameRemovalTest, InstallsWhenFrameIsNotRemoved) {
   base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
   ASSERT_TRUE(frame.get());

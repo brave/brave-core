@@ -159,6 +159,7 @@ void JSPolkadotProvider::Install(
         context, gin::StringToV8(isolate, kInjectedWeb3), injected_web3_desc);
   }
 
+  // The provider observes the frame, so it must still exist.
   if (!weak_render_frame) {
     return;
   }

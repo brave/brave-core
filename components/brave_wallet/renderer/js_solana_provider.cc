@@ -132,6 +132,7 @@ void JSSolanaProvider::Install(
     }
   }
 
+  // The provider observes the frame, so it must still exist.
   if (!weak_render_frame) {
     return;
   }
@@ -144,11 +145,7 @@ void JSSolanaProvider::Install(
   // Create a proxy to the actual JSSolanaProvider object which will be
   // exposed via window.braveSolana and window.solana.
   v8::Local<v8::Value> solana_proxy_handler_val;
-  if (!weak_render_frame) {
-    return;
-  }
-  if (!ExecuteScript(weak_render_frame->GetWebFrame(),
-                     kSolanaProxyHandlerScript)
+  if (!ExecuteScript(weak_render_frame, kSolanaProxyHandlerScript)
            .ToLocal(&solana_proxy_handler_val)) {
     return;
   }
@@ -190,18 +187,11 @@ void JSSolanaProvider::Install(
                            gin::StringToV8(isolate, method), false);
   }
 
-  if (!weak_render_frame) {
-    return;
-  }
-  ExecuteScript(weak_render_frame->GetWebFrame(),
+  ExecuteScript(weak_render_frame,
                 LoadDataResource(
                     IDR_BRAVE_WALLET_SCRIPT_SOLANA_PROVIDER_SCRIPT_BUNDLE_JS));
 
-  if (!weak_render_frame) {
-    return;
-  }
-  ExecuteScript(weak_render_frame->GetWebFrame(),
-                kWalletStandardOnDemandScript);
+  ExecuteScript(weak_render_frame, kWalletStandardOnDemandScript);
 }
 
 gin::ObjectTemplateBuilder JSSolanaProvider::GetObjectTemplateBuilder(
