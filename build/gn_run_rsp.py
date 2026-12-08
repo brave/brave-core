@@ -11,7 +11,8 @@ Run with:
   python3 gn_run_rsp.py <file.rsp>
 
 Example response file:
-  PATH=./ wasm-pack build
+  RUSTC=abs@../../third_party/rust-toolchain/bin/rustc
+  abs@../../third_party/rust-toolchain/bin/cargo build --release
 """
 
 import os

@@ -28,6 +28,27 @@ fn test_simple() {
 }
 
 #[test]
+fn test_clone_simple() {
+    let data = [1, 2, 3, 4, 5, 6, 7];
+    let mut vec = ArrayVec::from(data);
+    vec.pop();
+
+    let u = vec.clone();
+    assert_eq!(vec, u);
+    assert_eq!(&vec, &data[..data.len() - 1]);
+}
+
+#[test]
+fn test_clone_complex() {
+    let mut vec: ArrayVec<Vec<i32>,  3> = ArrayVec::new();
+
+    vec.push(vec![1, 2, 3, 4]);
+    vec.push(vec![10]);
+    let u = vec.clone();
+    assert_eq!(vec, u);
+}
+
+#[test]
 fn test_capacity_left() {
     let mut vec: ArrayVec<usize,  4> = ArrayVec::new();
     assert_eq!(vec.remaining_capacity(), 4);
@@ -94,6 +115,33 @@ fn test_iter() {
     assert_eq!(iter.next_back(), Some(2));
     assert_eq!(iter.size_hint(), (0, Some(0)));
     assert_eq!(iter.next_back(), None);
+}
+
+#[test]
+fn test_into_iter_slices() {
+    // Dropped moved-out prefix + one-past-the-end (`index == len == CAP`).
+    let mut iter = ArrayVec::from([Box::new(1), Box::new(2), Box::new(3)]).into_iter();
+    drop(iter.next().unwrap());
+    assert_eq!(iter.as_slice(), &[Box::new(2), Box::new(3)]);
+    *iter.as_mut_slice()[0] = 20;
+    assert_eq!(iter.clone().as_slice(), &[Box::new(20), Box::new(3)]);
+    assert_eq!(format!("{:?}", iter), "[20, 3]");
+    drop(iter.next().unwrap());
+    drop(iter.next().unwrap());
+    assert_eq!(iter.as_slice(), &[]);
+    assert_eq!(iter.as_mut_slice(), &[]);
+
+    // Live exclusive `&mut` in moved-out prefix must remain writable.
+    let (mut a, mut b) = (1, 2);
+    let mut iter = ArrayVec::from([&mut a, &mut b]).into_iter();
+    let first = iter.next().unwrap();
+    *first = 10;
+    assert_eq!(*iter.as_slice()[0], 2);
+    *iter.as_mut_slice()[0] = 20;
+    assert_eq!(format!("{:?}", iter), "[20]");
+    *first = 11;
+    drop(iter);
+    assert_eq!((a, b), (11, 20));
 }
 
 #[test]
@@ -386,6 +434,17 @@ fn test_retain() {
     assert_eq!(&v[..], &[0, 0, 2, 2]);
     v.retain(|_| false);
     assert_eq!(&v[..], &[]);
+}
+
+#[test]
+#[should_panic]
+fn test_retain_panic() {
+    let mut v = ArrayVec::from([1, 2, 3]);
+    v.retain(|elt| match *elt {
+        1 => false,
+        2 => panic!("after something has been deleted"),
+        _ => true,
+    });
 }
 
 #[test]

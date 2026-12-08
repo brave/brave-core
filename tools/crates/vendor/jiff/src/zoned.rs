@@ -2818,11 +2818,15 @@ impl ZonedDateTime {
         other: A,
     ) -> Result<Span, Error> {
         let args: ZonedDateTimeDifference = other.into();
-        let span = -args.until_with_largest_unit(self)?;
+        let span = args.until_with_largest_unit(self)?;
         if args.rounding_may_change_span() {
-            span.round(args.round.relative(self))
+            // Keep calendar arithmetic in the direction from self to other.
+            // Negating before rounding can measure a different calendar day,
+            // including one skipped entirely by a time zone transition.
+            span.round(args.round.negate_rounding_mode().relative(self))
+                .map(|span| -span)
         } else {
-            Ok(span)
+            Ok(-span)
         }
     }
 
@@ -4719,25 +4723,19 @@ impl<'a> ZonedDateTimeDifference<'a> {
         };
         // Only borrow a day when the intermediate timestamp passes the end.
         // Clock times alone can have the opposite order during a fold.
+        // The initial clock-time difference is less than 24h. Offsets are
+        // bounded by +/-25:59:59, so their difference is less than 52h, even
+        // when resolving a gap. Four 24h date corrections cover 96h, exceeding
+        // the combined 76h bound in either direction.
         let mut zmid = to_intermediate(end_date)?;
-        if Sign::from_ordinals(zdt2, &zmid) == -sign {
+        for _ in 0..4 {
+            if Sign::from_ordinals(zdt2, &zmid) != -sign {
+                break;
+            }
             end_date = end_date
                 .checked_add(Span::new().days(-sign.as_i64()))
                 .context(E::AddDays)?;
             zmid = to_intermediate(end_date)?;
-            // A skipped date can require a second correction.
-            if Sign::from_ordinals(zdt2, &zmid) == -sign {
-                end_date = end_date
-                    .checked_add(Span::new().days(-sign.as_i64()))
-                    .context(E::AddDays)?;
-                zmid = to_intermediate(end_date)?;
-                assert_ne!(
-                    Sign::from_ordinals(zdt2, &zmid),
-                    -sign,
-                    "intermediate datetime should not pass the end \
-                     after two day corrections",
-                );
-            }
         }
         let remainder =
             zdt2.timestamp().as_duration() - zmid.timestamp().as_duration();
@@ -6225,13 +6223,93 @@ mod tests {
     use alloc::string::ToString;
 
     use crate::{
-        ToSpan,
+        RoundMode, ToSpan,
         civil::{date, datetime},
         span::span_eq,
         tz,
     };
 
     use super::*;
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/735>.
+    #[test]
+    fn since_rounds_across_skipped_day() {
+        if crate::tz::db().is_definitively_empty() {
+            return;
+        }
+
+        let modes = [
+            (RoundMode::Ceil, [0, 0, 0]),
+            (RoundMode::Floor, [1, 1, 1]),
+            (RoundMode::Expand, [1, 1, 1]),
+            (RoundMode::Trunc, [0, 0, 0]),
+            (RoundMode::HalfCeil, [0, 0, 1]),
+            (RoundMode::HalfFloor, [0, 1, 1]),
+            (RoundMode::HalfExpand, [0, 1, 1]),
+            (RoundMode::HalfTrunc, [0, 0, 1]),
+            (RoundMode::HalfEven, [0, 0, 1]),
+        ];
+        for (zone, first, second) in [
+            ("Pacific/Kwajalein", date(1993, 8, 22), date(1993, 8, 23)),
+            ("Pacific/Apia", date(2011, 12, 31), date(2012, 1, 1)),
+            ("Pacific/Fakaofo", date(2011, 12, 31), date(2012, 1, 1)),
+        ] {
+            let a = first.at(1, 0, 0, 0).in_tz(zone).unwrap();
+            for (index, minute) in [17, 30, 43].into_iter().enumerate() {
+                let b = second.at(1, minute, 0, 0).in_tz(zone).unwrap();
+                let options = ZonedDateTimeDifference::new(&b)
+                    .largest(Unit::Day)
+                    .smallest(Unit::Hour);
+                span_eq!(a.since(options).unwrap(), -1.day());
+                for largest in [Unit::Day, Unit::Week, Unit::Month, Unit::Year]
+                {
+                    for (mode, hours) in modes {
+                        let options = options.largest(largest).mode(mode);
+                        span_eq!(
+                            a.since(options).unwrap(),
+                            -1.day().hours(hours[index]),
+                            "{a} since {b}, {largest:?}, {mode:?}",
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn since_rounds_across_midnight() {
+        let a = date(2024, 1, 1)
+            .at(1, 0, 0, 0)
+            .to_zoned_datetime(TimeZone::UTC)
+            .unwrap();
+        let b = date(2024, 1, 2)
+            .at(0, 30, 0, 0)
+            .to_zoned_datetime(TimeZone::UTC)
+            .unwrap();
+        let cases = [
+            (RoundMode::Ceil, 1.day(), -23.hours()),
+            (RoundMode::Floor, 23.hours(), -1.day()),
+            (RoundMode::Expand, 1.day(), -1.day()),
+            (RoundMode::Trunc, 23.hours(), -23.hours()),
+            (RoundMode::HalfCeil, 1.day(), -23.hours()),
+            (RoundMode::HalfFloor, 23.hours(), -1.day()),
+            (RoundMode::HalfExpand, 1.day(), -1.day()),
+            (RoundMode::HalfTrunc, 23.hours(), -23.hours()),
+            (RoundMode::HalfEven, 1.day(), -1.day()),
+        ];
+        for (mode, positive, negative) in cases {
+            let options = ZonedDateTimeDifference::new(&a)
+                .largest(Unit::Day)
+                .smallest(Unit::Hour)
+                .mode(mode);
+            span_eq!(b.since(options).unwrap(), positive, "{mode:?}");
+            let options = ZonedDateTimeDifference::new(&b)
+                .largest(Unit::Day)
+                .smallest(Unit::Hour)
+                .mode(mode);
+            span_eq!(a.since(options).unwrap(), negative, "{mode:?}");
+        }
+    }
 
     #[test]
     fn until_with_largest_unit() {
@@ -6397,6 +6475,57 @@ mod tests {
                 assert_eq!(end.checked_add(span).unwrap(), start);
             }
         }
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/760>.
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn until_crosses_gap_longer_than_a_day() {
+        let tz = TimeZone::posix("ABC+20DEF-20,J10/0,J300/0").unwrap();
+        let start = date(2024, 1, 1)
+            .at(9, 0, 0, 0)
+            .to_zoned_datetime(tz.clone())
+            .unwrap();
+        let end =
+            date(2024, 1, 12).at(0, 0, 0, 0).to_zoned_datetime(tz).unwrap();
+        span_eq!(start.until((Unit::Hour, &end)).unwrap(), 215.hours());
+        for largest in [Unit::Day, Unit::Week, Unit::Month, Unit::Year] {
+            let forward = if largest == Unit::Week {
+                1.week().days(1).hours(23)
+            } else {
+                8.days().hours(23)
+            };
+            let backward = if largest == Unit::Week {
+                -1.week().days(3).hours(15)
+            } else {
+                -10.days().hours(15)
+            };
+            let span = start.until((largest, &end)).unwrap();
+            span_eq!(span, forward, "{largest:?}");
+            assert_eq!(start.checked_add(span).unwrap(), end);
+            span_eq!(start.since((largest, &end)).unwrap(), -forward);
+
+            let span = end.until((largest, &start)).unwrap();
+            span_eq!(span, backward, "{largest:?}");
+            assert_eq!(end.checked_add(span).unwrap(), start);
+            span_eq!(end.since((largest, &start)).unwrap(), -backward);
+        }
+    }
+
+    /// A 49h58m gap can require four day corrections.
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn until_crosses_gap_longer_than_two_days() {
+        let tz = TimeZone::posix("ABC24:59DEF-24:59,J10/23,J300/0").unwrap();
+        let start = date(2024, 1, 1)
+            .at(23, 59, 0, 0)
+            .to_zoned_datetime(tz.clone())
+            .unwrap();
+        let end =
+            date(2024, 1, 13).at(1, 0, 0, 0).to_zoned_datetime(tz).unwrap();
+        let span = start.until((Unit::Day, &end)).unwrap();
+        span_eq!(span, 8.days().hours(23).minutes(3));
+        assert_eq!(start.checked_add(span).unwrap(), end);
     }
 
     #[cfg(target_pointer_width = "64")]

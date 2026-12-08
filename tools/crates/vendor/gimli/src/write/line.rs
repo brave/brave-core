@@ -1,12 +1,13 @@
 use alloc::vec::Vec;
-use core::ops::{Deref, DerefMut};
+use indexmap::{IndexMap, IndexSet};
+use std::ops::{Deref, DerefMut};
 
 use crate::common::{DebugLineOffset, Encoding, Format, LineEncoding, SectionId};
 use crate::constants;
-use crate::leb128::write::Leb128;
+use crate::leb128;
 use crate::write::{
-    Address, Error, FnvIndexMap, FnvIndexSet, LineStringId, LineStringTable, Result, Section,
-    StringId, StringTable, Writer,
+    Address, DebugLineStrOffsets, DebugStrOffsets, Error, LineStringId, LineStringTable, Result,
+    Section, StringId, Writer,
 };
 
 /// The number assigned to the first special opcode.
@@ -29,7 +30,7 @@ pub struct LineProgram {
     /// directory of the compilation unit.
     ///
     /// The first entry is for the working directory of the compilation unit.
-    directories: FnvIndexSet<LineString>,
+    directories: IndexSet<LineString>,
 
     /// A list of source file entries.
     ///
@@ -39,7 +40,12 @@ pub struct LineProgram {
     /// directory. Otherwise the directory is meaningless.
     ///
     /// Does not include comp_file, even for version >= 5.
-    files: FnvIndexMap<(LineString, DirectoryId), FileInfo>,
+    files: IndexMap<(LineString, DirectoryId), FileInfo>,
+
+    /// The primary source file of the compilation unit.
+    /// This is required for version >= 5, but we never reference it elsewhere
+    /// because DWARF defines DW_AT_decl_file=0 to mean not specified.
+    comp_file: (LineString, FileInfo),
 
     /// True if the file entries may have valid timestamps.
     ///
@@ -61,12 +67,6 @@ pub struct LineProgram {
     /// For version 5, this controls whether to emit `DW_LNCT_MD5`.
     pub file_has_md5: bool,
 
-    /// True if the file entries have embedded source code.
-    ///
-    /// For version <= 4, this is ignored.
-    /// For version 5, this controls whether to emit `DW_LNCT_LLVM_source`.
-    pub file_has_source: bool,
-
     prev_row: LineRow,
     row: LineRow,
     // TODO: this probably should be either rows or sequences instead
@@ -77,18 +77,13 @@ pub struct LineProgram {
 impl LineProgram {
     /// Create a new `LineProgram`.
     ///
-    /// `working_dir` defines the working directory of the compilation unit.
+    /// `comp_dir` defines the working directory of the compilation unit,
+    /// and must be the same as the `DW_AT_comp_dir` attribute
+    /// of the compilation unit DIE.
     ///
-    /// `source_dir`, `source_file` and `source_file_info` define the first
-    /// file entry. `source_dir` may be relative to `working_dir`, and may be
-    /// `None` if `source_file` is in `working_dir`. The first file entry
-    /// is usually the primary source file.
-    ///
-    /// The standard specifies that `working_dir` should be the same as the
-    /// `DW_AT_comp_dir` attribute of the compilation unit DIE, and the
-    /// combination of `source_dir` and `source_file` should be the same
-    /// as the `DW_AT_name` attribute of the compilation unit DIE.
-    /// However, neither of these are enforced by this library.
+    /// `comp_file` and `comp_file_info` define the primary source file
+    /// of the compilation unit and must be the same as the `DW_AT_name`
+    /// attribute of the compilation unit DIE.
     ///
     /// # Panics
     ///
@@ -96,15 +91,17 @@ impl LineProgram {
     ///
     /// Panics if `line_encoding.line_base` + `line_encoding.line_range` <= 0.
     ///
-    /// Panics if `working_dir`, `source_dir`, or `source_file` are empty or
-    /// contain a null byte.
+    /// Panics if `comp_dir` is empty or contains a null byte.
+    ///
+    /// Panics if `comp_file` is empty or contains a null byte.
+    #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::new_ret_no_self)]
     pub fn new(
         encoding: Encoding,
         line_encoding: LineEncoding,
-        working_dir: LineString,
-        source_dir: Option<LineString>,
-        source_file: LineString,
-        source_file_info: Option<FileInfo>,
+        comp_dir: LineString,
+        comp_file: LineString,
+        comp_file_info: Option<FileInfo>,
     ) -> LineProgram {
         // We require a special opcode for a line advance of 0.
         // See the debug_asserts in generate_row().
@@ -114,29 +111,21 @@ impl LineProgram {
             none: false,
             encoding,
             line_encoding,
-            directories: FnvIndexSet::default(),
-            files: FnvIndexMap::default(),
-            prev_row: LineRow::initial_state(encoding, line_encoding),
-            row: LineRow::initial_state(encoding, line_encoding),
+            directories: IndexSet::new(),
+            files: IndexMap::new(),
+            comp_file: (comp_file, comp_file_info.unwrap_or_default()),
+            prev_row: LineRow::initial_state(line_encoding),
+            row: LineRow::initial_state(line_encoding),
             instructions: Vec::new(),
             in_sequence: false,
             file_has_timestamp: false,
             file_has_size: false,
             file_has_md5: false,
-            file_has_source: false,
         };
-        // For all DWARF versions, directory index 0 is working_dir.
+        // For all DWARF versions, directory index 0 is comp_dir.
         // For version <= 4, the entry is implicit. We still add
         // it here so that we use it, but we don't emit it.
-        let working_dir_id = program.add_directory(working_dir);
-        // For DWARF version >= 5, file index 0 is source_file and must exist.
-        if encoding.version >= 5 {
-            let source_dir_id = match source_dir {
-                Some(source_dir) => program.add_directory(source_dir),
-                None => working_dir_id,
-            };
-            program.add_file(source_file, source_dir_id, source_file_info);
-        }
+        program.add_directory(comp_dir);
         program
     }
 
@@ -147,26 +136,25 @@ impl LineProgram {
     /// You should not attempt to add files or line instructions to
     /// this line program, or write it to the `.debug_line` section.
     pub fn none() -> Self {
-        let encoding = Encoding {
-            format: Format::Dwarf32,
-            version: 2,
-            address_size: 0,
-        };
         let line_encoding = LineEncoding::default();
         LineProgram {
             none: true,
-            encoding,
+            encoding: Encoding {
+                format: Format::Dwarf32,
+                version: 2,
+                address_size: 0,
+            },
             line_encoding,
-            directories: FnvIndexSet::default(),
-            files: FnvIndexMap::default(),
-            prev_row: LineRow::initial_state(encoding, line_encoding),
-            row: LineRow::initial_state(encoding, line_encoding),
+            directories: IndexSet::new(),
+            files: IndexMap::new(),
+            comp_file: (LineString::String(Vec::new()), FileInfo::default()),
+            prev_row: LineRow::initial_state(line_encoding),
+            row: LineRow::initial_state(line_encoding),
             instructions: Vec::new(),
             in_sequence: false,
             file_has_timestamp: false,
             file_has_size: false,
             file_has_md5: false,
-            file_has_source: false,
         }
     }
 
@@ -262,9 +250,7 @@ impl LineProgram {
         info: Option<FileInfo>,
     ) -> FileId {
         if let LineString::String(ref val) = file {
-            if self.encoding.version <= 4 {
-                assert!(!val.is_empty());
-            }
+            assert!(!val.is_empty());
             assert!(!val.contains(&0));
         }
 
@@ -275,18 +261,10 @@ impl LineProgram {
         } else {
             let entry = self.files.entry(key);
             let index = entry.index();
-            entry.or_default();
+            entry.or_insert(FileInfo::default());
             index
         };
         FileId::new(index)
-    }
-
-    /// Get an iterator for the files.
-    pub fn files(&self) -> impl Iterator<Item = (FileId, &LineString, DirectoryId)> {
-        self.files
-            .iter()
-            .enumerate()
-            .map(move |(index, entry)| (FileId::new(index), &(entry.0).0, (entry.0).1))
     }
 
     /// Get a reference to a file entry.
@@ -295,10 +273,14 @@ impl LineProgram {
     ///
     /// Panics if `id` is invalid.
     pub fn get_file(&self, id: FileId) -> (&LineString, DirectoryId) {
-        self.files
-            .get_index(id.index())
-            .map(|entry| (&(entry.0).0, (entry.0).1))
-            .unwrap()
+        match id.index() {
+            None => (&self.comp_file.0, DirectoryId(0)),
+            Some(index) => self
+                .files
+                .get_index(index)
+                .map(|entry| (&(entry.0).0, (entry.0).1))
+                .unwrap(),
+        }
     }
 
     /// Get a reference to the info for a file entry.
@@ -307,10 +289,10 @@ impl LineProgram {
     ///
     /// Panics if `id` is invalid.
     pub fn get_file_info(&self, id: FileId) -> &FileInfo {
-        self.files
-            .get_index(id.index())
-            .map(|entry| entry.1)
-            .unwrap()
+        match id.index() {
+            None => &self.comp_file.1,
+            Some(index) => self.files.get_index(index).map(|entry| entry.1).unwrap(),
+        }
     }
 
     /// Get a mutable reference to the info for a file entry.
@@ -319,18 +301,17 @@ impl LineProgram {
     ///
     /// Panics if `id` is invalid.
     pub fn get_file_info_mut(&mut self, id: FileId) -> &mut FileInfo {
-        self.files
-            .get_index_mut(id.index())
-            .map(|entry| entry.1)
-            .unwrap()
+        match id.index() {
+            None => &mut self.comp_file.1,
+            Some(index) => self
+                .files
+                .get_index_mut(index)
+                .map(|entry| entry.1)
+                .unwrap(),
+        }
     }
 
     /// Begin a new sequence and set its base address.
-    ///
-    /// It is not necessary to call this method, since all of the other methods
-    /// will automatically begin a sequence if one has not already begun.
-    /// However, it may be useful in rare cases where you need to begin a sequence
-    /// while optionally setting the address.
     ///
     /// # Panics
     ///
@@ -343,23 +324,15 @@ impl LineProgram {
         }
     }
 
-    /// Set the address for the next row.
-    ///
-    /// This begins a sequence if one has not already begun.
-    ///
-    /// This does not begin a new sequence if one has already begun. Hence, the caller must
-    /// ensure that this address is greater than or equal to the address of the previous row.
-    pub fn set_address(&mut self, address: Address) {
-        self.in_sequence = true;
-        self.instructions.push(LineInstruction::SetAddress(address));
-    }
-
     /// End the sequence, and reset the row to its default values.
     ///
     /// Only the `address_offset` and op_index` fields of the current row are used.
     ///
-    /// This will emit an `EndSequence` instruction even if a sequence has not begun.
+    /// # Panics
+    ///
+    /// Panics if a sequence has not begun.
     pub fn end_sequence(&mut self, address_offset: u64) {
+        assert!(self.in_sequence);
         self.in_sequence = false;
         self.row.address_offset = address_offset;
         let op_advance = self.op_advance();
@@ -368,8 +341,8 @@ impl LineProgram {
                 .push(LineInstruction::AdvancePc(op_advance));
         }
         self.instructions.push(LineInstruction::EndSequence);
-        self.prev_row = LineRow::initial_state(self.encoding, self.line_encoding);
-        self.row = LineRow::initial_state(self.encoding, self.line_encoding);
+        self.prev_row = LineRow::initial_state(self.line_encoding);
+        self.row = LineRow::initial_state(self.line_encoding);
     }
 
     /// Return true if a sequence has begun.
@@ -389,13 +362,13 @@ impl LineProgram {
     /// After the instructions are generated, it sets `discriminator` to 0, and sets
     /// `basic_block`, `prologue_end`, and `epilogue_begin` to false.
     ///
-    /// This begins a sequence if one has not already begun.
-    ///
     /// # Panics
     ///
+    /// Panics if a sequence has not begun.
     /// Panics if the address_offset decreases.
     pub fn generate_row(&mut self) {
-        self.in_sequence = true;
+        assert!(self.in_sequence);
+
         // Output fields that are reset on every row.
         if self.row.discriminator != 0 {
             self.instructions
@@ -517,10 +490,6 @@ impl LineProgram {
 
     /// Write the line number program to the given section.
     ///
-    /// `encoding` contains the encoding parameters of the associated compilation unit.
-    /// This is not used for writing the line number program, but is used to check for
-    /// compatibility with [`Self::encoding`].
-    ///
     /// # Panics
     ///
     /// Panics if `self.is_none()`.
@@ -528,16 +497,13 @@ impl LineProgram {
         &self,
         w: &mut DebugLine<W>,
         encoding: Encoding,
-        line_strings: &mut LineStringTable,
-        strings: &mut StringTable,
+        debug_line_str_offsets: &DebugLineStrOffsets,
+        debug_str_offsets: &DebugStrOffsets,
     ) -> Result<DebugLineOffset> {
         assert!(!self.is_none());
 
-        // `.debug_line` and `.debug_info` may use different versions, but version 5
-        // allows a file index of 0, which is not allowed in earlier versions.
-        //
-        // Also check that address size matches since there is no reason for it to differ.
-        if encoding.version < 5 && self.version() >= 5
+        if encoding.version < self.version()
+            || encoding.format != self.format()
             || encoding.address_size != self.address_size()
         {
             return Err(Error::IncompatibleLineProgramEncoding);
@@ -586,8 +552,8 @@ impl LineProgram {
                     w,
                     constants::DW_FORM_string,
                     self.encoding,
-                    line_strings,
-                    strings,
+                    debug_line_str_offsets,
+                    debug_str_offsets,
                 )?;
             }
             w.write_u8(0)?;
@@ -597,8 +563,8 @@ impl LineProgram {
                     w,
                     constants::DW_FORM_string,
                     self.encoding,
-                    line_strings,
-                    strings,
+                    debug_line_str_offsets,
+                    debug_str_offsets,
                 )?;
                 w.write_uleb128(dir.0 as u64)?;
                 w.write_uleb128(info.timestamp)?;
@@ -615,18 +581,23 @@ impl LineProgram {
             // Directory entries.
             w.write_uleb128(self.directories.len() as u64)?;
             for dir in self.directories.iter() {
-                dir.write(w, dir_form, self.encoding, line_strings, strings)?;
+                dir.write(
+                    w,
+                    dir_form,
+                    self.encoding,
+                    debug_line_str_offsets,
+                    debug_str_offsets,
+                )?;
             }
 
             // File name entry formats.
             let count = 2
                 + if self.file_has_timestamp { 1 } else { 0 }
                 + if self.file_has_size { 1 } else { 0 }
-                + if self.file_has_md5 { 1 } else { 0 }
-                + if self.file_has_source { 1 } else { 0 };
+                + if self.file_has_md5 { 1 } else { 0 };
             w.write_u8(count)?;
             w.write_uleb128(u64::from(constants::DW_LNCT_path.0))?;
-            let file_form = (self.files.get_index(0).unwrap().0).0.form();
+            let file_form = self.comp_file.0.form();
             w.write_uleb128(file_form.0.into())?;
             w.write_uleb128(u64::from(constants::DW_LNCT_directory_index.0))?;
             w.write_uleb128(constants::DW_FORM_udata.0.into())?;
@@ -642,20 +613,17 @@ impl LineProgram {
                 w.write_uleb128(u64::from(constants::DW_LNCT_MD5.0))?;
                 w.write_uleb128(constants::DW_FORM_data16.0.into())?;
             }
-            let file_source_form = self
-                .files
-                .iter()
-                .find_map(|file| file.1.source.as_ref().map(LineString::form))
-                .unwrap_or(constants::DW_FORM_string);
-            if self.file_has_source {
-                w.write_uleb128(u64::from(constants::DW_LNCT_LLVM_source.0))?;
-                w.write_uleb128(file_source_form.0.into())?;
-            }
 
             // File name entries.
-            w.write_uleb128(self.files.len() as u64)?;
+            w.write_uleb128(self.files.len() as u64 + 1)?;
             let mut write_file = |file: &LineString, dir: DirectoryId, info: &FileInfo| {
-                file.write(w, file_form, self.encoding, line_strings, strings)?;
+                file.write(
+                    w,
+                    file_form,
+                    self.encoding,
+                    debug_line_str_offsets,
+                    debug_str_offsets,
+                )?;
                 w.write_uleb128(dir.0 as u64)?;
                 if self.file_has_timestamp {
                     w.write_uleb128(info.timestamp)?;
@@ -666,26 +634,9 @@ impl LineProgram {
                 if self.file_has_md5 {
                     w.write(&info.md5)?;
                 }
-                if self.file_has_source {
-                    if let Some(source) = info.source.as_ref() {
-                        source.write(w, file_source_form, self.encoding, line_strings, strings)?;
-                    } else {
-                        // Create a string to use for files with no source.
-                        // Note: An empty DW_LNCT_LLVM_source is interpreted as missing
-                        // source code. Included source code should always be
-                        // terminated by a "\n" line ending.
-                        let source = match file_source_form {
-                            constants::DW_FORM_line_strp => {
-                                LineString::LineStringRef(line_strings.add([]))
-                            }
-                            constants::DW_FORM_strp => LineString::StringRef(strings.add([])),
-                            _ => LineString::String(Vec::new()),
-                        };
-                        source.write(w, file_source_form, self.encoding, line_strings, strings)?;
-                    }
-                }
                 Ok(())
             };
+            write_file(&self.comp_file.0, DirectoryId(0), &self.comp_file.1)?;
             for ((file, dir), info) in self.files.iter() {
                 write_file(file, *dir, info)?;
             }
@@ -699,7 +650,7 @@ impl LineProgram {
         )?;
 
         for instruction in &self.instructions {
-            instruction.write(w, self.encoding)?;
+            instruction.write(w, self.address_size())?;
         }
 
         let length = (w.len() - length_base) as u64;
@@ -710,7 +661,7 @@ impl LineProgram {
 }
 
 /// A row in the line number table that corresponds to a machine instruction.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy)]
 pub struct LineRow {
     /// The offset of the instruction from the start address of the sequence.
     pub address_offset: u64,
@@ -753,12 +704,12 @@ pub struct LineRow {
 
 impl LineRow {
     /// Return the initial state as specified in the DWARF standard.
-    fn initial_state(encoding: Encoding, line_encoding: LineEncoding) -> Self {
+    fn initial_state(line_encoding: LineEncoding) -> Self {
         LineRow {
             address_offset: 0,
             op_index: 0,
 
-            file: FileId::initial_state(encoding.version),
+            file: FileId::initial_state(),
             line: 1,
             column: 0,
             discriminator: 0,
@@ -803,7 +754,7 @@ enum LineInstruction {
 
 impl LineInstruction {
     /// Write the line number instruction to the given section.
-    fn write<W: Writer>(self, w: &mut DebugLine<W>, encoding: Encoding) -> Result<()> {
+    fn write<W: Writer>(self, w: &mut DebugLine<W>, address_size: u8) -> Result<()> {
         use self::LineInstruction::*;
         match self {
             Special(val) => w.write_u8(val)?,
@@ -818,7 +769,7 @@ impl LineInstruction {
             }
             SetFile(val) => {
                 w.write_u8(constants::DW_LNS_set_file.0)?;
-                w.write_uleb128(val.raw(encoding.version))?;
+                w.write_uleb128(val.raw())?;
             }
             SetColumn(val) => {
                 w.write_u8(constants::DW_LNS_set_column.0)?;
@@ -840,16 +791,18 @@ impl LineInstruction {
             }
             SetAddress(address) => {
                 w.write_u8(0)?;
-                w.write_uleb128(1 + u64::from(encoding.address_size))?;
+                w.write_uleb128(1 + u64::from(address_size))?;
                 w.write_u8(constants::DW_LNE_set_address.0)?;
-                w.write_address(address, encoding.address_size)?;
+                w.write_address(address, address_size)?;
             }
             SetDiscriminator(val) => {
-                let val = Leb128::unsigned(val);
+                let mut bytes = [0u8; 10];
+                // bytes is long enough so this will never fail.
+                let len = leb128::write::unsigned(&mut { &mut bytes[..] }, val).unwrap();
                 w.write_u8(0)?;
-                w.write_uleb128(1 + val.len() as u64)?;
+                w.write_uleb128(1 + len as u64)?;
                 w.write_u8(constants::DW_LNE_set_discriminator.0)?;
-                w.write(val.bytes())?;
+                w.write(&bytes[..len])?;
             }
         }
         Ok(())
@@ -884,19 +837,6 @@ impl LineString {
         }
     }
 
-    /// Get a reference to the string data.
-    pub fn get<'a>(
-        &'a self,
-        strings: &'a StringTable,
-        line_strings: &'a LineStringTable,
-    ) -> &'a [u8] {
-        match self {
-            LineString::String(val) => val,
-            LineString::StringRef(val) => strings.get(*val),
-            LineString::LineStringRef(val) => line_strings.get(*val),
-        }
-    }
-
     fn form(&self) -> constants::DwForm {
         match *self {
             LineString::String(..) => constants::DW_FORM_string,
@@ -910,8 +850,8 @@ impl LineString {
         w: &mut DebugLine<W>,
         form: constants::DwForm,
         encoding: Encoding,
-        line_strings: &LineStringTable,
-        strings: &StringTable,
+        debug_line_str_offsets: &DebugLineStrOffsets,
+        debug_str_offsets: &DebugStrOffsets,
     ) -> Result<()> {
         if form != self.form() {
             return Err(Error::LineStringFormMismatch);
@@ -930,7 +870,7 @@ impl LineString {
                     return Err(Error::NeedVersion(5));
                 }
                 w.write_offset(
-                    strings.offset(val).0,
+                    debug_str_offsets.get(val).0,
                     SectionId::DebugStr,
                     encoding.format.word_size(),
                 )?;
@@ -940,7 +880,7 @@ impl LineString {
                     return Err(Error::NeedVersion(5));
                 }
                 w.write_offset(
-                    line_strings.offset(val).0,
+                    debug_line_str_offsets.get(val).0,
                     SectionId::DebugLineStr,
                     encoding.format.word_size(),
                 )?;
@@ -959,54 +899,47 @@ pub struct DirectoryId(usize);
 // Force FileId access via the methods.
 mod id {
     /// An identifier for a file in a `LineProgram`.
-    //
-    // We internally use a 0-based index for all versions, but
-    // emit a 1-based index for DWARF version <= 4.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
     pub struct FileId(usize);
 
     impl FileId {
-        /// Create a `FileId` given a 0-based index into `LineProgram::files`.
+        /// Create a FileId given an index into `LineProgram::files`.
         pub(crate) fn new(index: usize) -> Self {
-            FileId(index)
+            FileId(index + 1)
         }
 
-        /// The 0-based index of the file in `LineProgram::files`.
-        pub(super) fn index(self) -> usize {
-            self.0
+        /// The index of the file in `LineProgram::files`.
+        pub(super) fn index(self) -> Option<usize> {
+            if self.0 == 0 {
+                None
+            } else {
+                Some(self.0 - 1)
+            }
         }
 
         /// The initial state of the file register.
-        pub(super) fn initial_state(version: u16) -> Self {
-            if version == 5 {
-                // For version 5, the files are 0-based and the default file is 1,
-                // which is a 0-based index of 1.
-                FileId(1)
-            } else {
-                // For version <= 4, the files are 1-based and the default file is 1,
-                // which is a 0-based index of 0.
-                // For version >= 6, the files are 0-based and the default file is 0,
-                // which is a 0-based index of 0.
-                FileId(0)
-            }
+        pub(super) fn initial_state() -> Self {
+            FileId(1)
         }
 
-        /// Convert to a raw value used for writing.
-        ///
-        /// This converts to a 1-based index for DWARF version <= 4.
-        pub(crate) fn raw(self, version: u16) -> u64 {
-            if version <= 4 {
-                self.0 as u64 + 1
-            } else {
-                self.0 as u64
-            }
+        /// The raw value used when writing.
+        pub(crate) fn raw(self) -> u64 {
+            self.0 as u64
+        }
+
+        /// The id for file index 0 in DWARF version 5.
+        /// Only used when converting.
+        // Used for tests only.
+        #[allow(unused)]
+        pub(super) fn zero() -> Self {
+            FileId(0)
         }
     }
 }
 pub use self::id::*;
 
 /// Extra information for file in a `LineProgram`.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct FileInfo {
     /// The implementation defined timestamp of the last modification of the file,
     /// or 0 if not available.
@@ -1019,11 +952,6 @@ pub struct FileInfo {
     ///
     /// Only used if version >= 5 and `LineProgram::file_has_md5` is `true`.
     pub md5: [u8; 16],
-
-    /// Optionally some embedded sourcecode.
-    ///
-    /// Only used if version >= 5 and `LineProgram::file_has_source` is `true`.
-    pub source: Option<LineString>,
 }
 
 define_section!(
@@ -1033,549 +961,193 @@ define_section!(
 );
 
 #[cfg(feature = "read")]
-pub use convert::*;
-#[cfg(feature = "read")]
 mod convert {
     use super::*;
     use crate::read::{self, Reader};
     use crate::write::{self, ConvertError, ConvertResult};
 
-    /// The result of [`ConvertLineProgram::read_row`].
-    #[derive(Debug, PartialEq, Eq)]
-    pub enum ConvertLineRow {
-        /// The address from a `DW_LNE_set_address` instruction.
+    impl LineProgram {
+        /// Create a line number program by reading the data from the given program.
         ///
-        /// All subsequent rows in the sequence will have their `address_offset`
-        /// field set to an offset from this address.
-        SetAddress(u64),
-        /// A row produced by the line number program.
-        Row(LineRow),
-        /// The address offset of the end of the sequence.
-        EndSequence(u64),
-    }
-
-    /// The result of [`ConvertLineProgram::read_sequence`].
-    #[derive(Debug, PartialEq, Eq)]
-    pub struct ConvertLineSequence {
-        /// The address of the first instruction in the given rows.
-        ///
-        /// This will be `None` if there was no `DW_LNE_set_address` instruction.
-        pub start: Option<u64>,
-        /// The location of the next instruction after the given rows.
-        pub end: ConvertLineSequenceEnd,
-        /// The rows in the sequence.
-        ///
-        /// The `LineRow::address` fields are set to an offset from `Self::start`.
-        pub rows: Vec<LineRow>,
-    }
-
-    /// The location of the next instruction after a sequence of rows.
-    #[derive(Debug, PartialEq, Eq)]
-    pub enum ConvertLineSequenceEnd {
-        /// An offset in bytes from [`ConvertLineSequence::start`].
-        Length(u64),
-        /// An address set by a `DW_LNE_set_address` instruction.
-        Address(u64),
-    }
-
-    /// The next action to take in the conversion of a line number program.
-    #[derive(Debug)]
-    enum ConvertLineState {
-        /// Read and evaluate instructions for the next row.
-        ReadRow,
-        /// Return `self.address` then switch to `ConvertRow`.
-        SetAddress,
-        /// Convert `self.from_row` to a `LineRow`.
-        ///
-        /// If this state occurred after a `SetAddress`, `self.address` is still the
-        /// address that was set.
-        ConvertRow,
-    }
-
-    /// The state for the conversion of a line number program.
-    ///
-    /// After calling [`Dwarf::read_line_program`](crate::write::Dwarf::read_line_program),
-    /// or [`ConvertUnit::read_line_program`](write::ConvertUnit::read_line_program),
-    /// you may call either [`ConvertLineProgram::read_row`] to read the next row, or
-    /// [`ConvertLineProgram::read_sequence`] to read a sequence of rows.
-    ///
-    /// If desired, you may transform the rows that are read. For example, it may be useful
-    /// to modify the addresses of the rows to match a corresponding transformation of the
-    /// machine instructions.
-    ///
-    /// Next, you may call [`ConvertLineProgram::set_address`], [`ConvertLineProgram::generate_row`],
-    /// [`ConvertLineProgram::end_sequence`] to update the converted line number program.
-    ///
-    /// Once all rows have been converted, you may call [`ConvertLineProgram::program`] to
-    /// obtain the converted program and a mapping for file indices.
-    ///
-    /// ## Example Usage
-    ///
-    /// Convert a line program using [`ConvertLineProgram::read_row`].
-    ///
-    /// ```rust,no_run
-    /// use gimli::write::{Address, ConvertLineProgram, ConvertLineRow};
-    /// # fn example() -> Result<(), gimli::write::ConvertError> {
-    /// #    type Reader = gimli::read::EndianSlice<'static, gimli::LittleEndian>;
-    /// #    let from_program: gimli::read::IncompleteLineProgram<Reader> = unimplemented!();
-    /// #    let from_dwarf: gimli::read::Dwarf<_> = unimplemented!();
-    /// let mut dwarf = gimli::write::Dwarf::new();
-    /// // Start the conversion. This will convert the header, directories and files.
-    /// let mut convert = dwarf.read_line_program(
-    ///     &from_dwarf,
-    ///     from_program,
-    ///     // Use the original encodings.
-    ///     None,
-    ///     None,
-    /// )?;
-    /// // Read and convert each row in the program.
-    /// while let Some(row) = convert.read_row()? {
-    ///     match row {
-    ///         ConvertLineRow::SetAddress(address) => {
-    ///             convert.set_address(Address::Constant(address));
-    ///         }
-    ///         ConvertLineRow::Row(row) => {
-    ///             convert.generate_row(row);
-    ///         }
-    ///         ConvertLineRow::EndSequence(length) => {
-    ///             convert.end_sequence(length);
-    ///         }
-    ///     }
-    /// }
-    /// if convert.in_sequence() {
-    ///    // The sequence was never ended. This is invalid DWARF.
-    ///    return Err(gimli::write::ConvertError::MissingLineEndSequence);
-    /// }
-    /// let (program, files) = convert.program();
-    /// # Ok(())
-    /// # }
-    /// ```
-    #[derive(Debug)]
-    pub struct ConvertLineProgram<'a, R: Reader> {
-        from_dwarf: &'a read::Dwarf<R>,
-        from_program: read::IncompleteLineProgram<R>,
-        from_row: read::LineRow,
-        from_instructions: read::LineInstructions<R>,
-        files: Vec<FileId>,
-        dirs: Vec<DirectoryId>,
-        program: LineProgram,
-        line_strings: &'a mut write::LineStringTable,
-        #[allow(unused)] // May need LineString::StringRef in future.
-        strings: &'a mut write::StringTable,
-        address: Option<u64>,
-        state: ConvertLineState,
-    }
-
-    impl<'a, R: Reader + 'a> ConvertLineProgram<'a, R> {
-        pub(crate) fn new(
-            from_dwarf: &'a read::Dwarf<R>,
-            from_program: read::IncompleteLineProgram<R>,
-            mut from_comp_name: Option<R>,
-            encoding: Option<Encoding>,
-            line_encoding: Option<LineEncoding>,
-            line_strings: &'a mut write::LineStringTable,
-            strings: &'a mut write::StringTable,
-        ) -> ConvertResult<Self> {
-            let encoding = encoding.unwrap_or(from_program.header().encoding());
-            let line_encoding = line_encoding.unwrap_or(from_program.header().line_encoding());
-
+        /// Return the program and a mapping from file index to `FileId`.
+        pub fn from<R: Reader<Offset = usize>>(
+            mut from_program: read::IncompleteLineProgram<R>,
+            dwarf: &read::Dwarf<R>,
+            line_strings: &mut write::LineStringTable,
+            strings: &mut write::StringTable,
+            convert_address: &dyn Fn(u64) -> Option<Address>,
+        ) -> ConvertResult<(LineProgram, Vec<FileId>)> {
             // Create mappings in case the source has duplicate files or directories.
             let mut dirs = Vec::new();
             let mut files = Vec::new();
 
-            let from_header = from_program.header();
+            let mut program = {
+                let from_header = from_program.header();
+                let encoding = from_header.encoding();
 
-            let working_dir = if let Some(from_working_dir) = from_header.directory(0) {
-                Self::convert_string(from_working_dir, from_dwarf, encoding, line_strings)?
-            } else if encoding.version <= 4 {
-                // This value won't be emitted, but we need to provide something.
-                LineString::String(Vec::new())
-            } else {
-                return Err(ConvertError::MissingCompilationDirectory);
-            };
-
-            // `from_comp_name` is only needed for split DWARF version 4.
-            if from_header.version() >= 5 {
-                from_comp_name = None;
-            }
-            let (source_dir, source_file) = if let Some(from_comp_name) = from_comp_name {
-                (
-                    None,
-                    LineString::new(from_comp_name.to_slice()?, encoding, line_strings),
-                )
-            } else if let Some(from_source_file) = from_header.file(0) {
-                let dir_index = from_source_file.directory_index();
-                let source_dir = if dir_index != 0 {
-                    match from_header.directory(dir_index) {
-                        Some(from_source_dir) => Some(Self::convert_string(
-                            from_source_dir,
-                            from_dwarf,
-                            encoding,
-                            line_strings,
-                        )?),
-                        None => return Err(ConvertError::InvalidDirectoryIndex),
-                    }
-                } else {
-                    // Source dir matches working dir.
-                    None
+                let comp_dir = match from_header.directory(0) {
+                    Some(comp_dir) => LineString::from(comp_dir, dwarf, line_strings, strings)?,
+                    None => LineString::new(&[][..], encoding, line_strings),
                 };
-                let source_file = Self::convert_string(
-                    from_source_file.path_name(),
-                    from_dwarf,
+
+                let (comp_name, comp_file_info) = match from_header.file(0) {
+                    Some(comp_file) => {
+                        if comp_file.directory_index() != 0 {
+                            return Err(ConvertError::InvalidDirectoryIndex);
+                        }
+                        (
+                            LineString::from(comp_file.path_name(), dwarf, line_strings, strings)?,
+                            Some(FileInfo {
+                                timestamp: comp_file.timestamp(),
+                                size: comp_file.size(),
+                                md5: *comp_file.md5(),
+                            }),
+                        )
+                    }
+                    None => (LineString::new(&[][..], encoding, line_strings), None),
+                };
+
+                if from_header.line_base() > 0 {
+                    return Err(ConvertError::InvalidLineBase);
+                }
+                let mut program = LineProgram::new(
                     encoding,
-                    line_strings,
-                )?;
-                (source_dir, source_file)
-            } else if encoding.version <= 4 {
-                // This value won't be emitted, but we need to provide something.
-                (None, LineString::String(Vec::new()))
-            } else {
-                return Err(ConvertError::MissingCompilationName);
+                    from_header.line_encoding(),
+                    comp_dir,
+                    comp_name,
+                    comp_file_info,
+                );
+
+                let file_skip;
+                if from_header.version() <= 4 {
+                    // The first directory is implicit.
+                    dirs.push(DirectoryId(0));
+                    // A file index of 0 is invalid for version <= 4, but putting
+                    // something there makes the indexing easier.
+                    file_skip = 0;
+                    files.push(FileId::zero());
+                } else {
+                    // We don't add the first file to `files`, but still allow
+                    // it to be referenced from converted instructions.
+                    file_skip = 1;
+                    files.push(FileId::zero());
+                }
+
+                for from_dir in from_header.include_directories() {
+                    let from_dir =
+                        LineString::from(from_dir.clone(), dwarf, line_strings, strings)?;
+                    dirs.push(program.add_directory(from_dir));
+                }
+
+                program.file_has_timestamp = from_header.file_has_timestamp();
+                program.file_has_size = from_header.file_has_size();
+                program.file_has_md5 = from_header.file_has_md5();
+                for from_file in from_header.file_names().iter().skip(file_skip) {
+                    let from_name =
+                        LineString::from(from_file.path_name(), dwarf, line_strings, strings)?;
+                    let from_dir = from_file.directory_index();
+                    if from_dir >= dirs.len() as u64 {
+                        return Err(ConvertError::InvalidDirectoryIndex);
+                    }
+                    let from_dir = dirs[from_dir as usize];
+                    let from_info = Some(FileInfo {
+                        timestamp: from_file.timestamp(),
+                        size: from_file.size(),
+                        md5: *from_file.md5(),
+                    });
+                    files.push(program.add_file(from_name, from_dir, from_info));
+                }
+
+                program
             };
-
-            if from_header.line_base() > 0 {
-                return Err(ConvertError::InvalidLineBase);
-            }
-            let mut program = LineProgram::new(
-                encoding,
-                line_encoding,
-                working_dir,
-                source_dir,
-                source_file,
-                None, // We'll set this later if needed when we add the file again.
-            );
-
-            if from_header.version() <= 4 {
-                // The first directory is implicit.
-                dirs.push(DirectoryId(0));
-                // A file index of 0 is invalid for version <= 4, but putting
-                // something there makes the indexing easier.
-                files.push(FileId::new(0));
-            }
-
-            for from_attr in from_header.include_directories() {
-                let from_dir =
-                    Self::convert_string(from_attr.clone(), from_dwarf, encoding, line_strings)?;
-                dirs.push(program.add_directory(from_dir));
-            }
-
-            program.file_has_timestamp = from_header.file_has_timestamp();
-            program.file_has_size = from_header.file_has_size();
-            program.file_has_md5 = from_header.file_has_md5();
-            program.file_has_source = from_header.file_has_source();
-            for from_file in from_header.file_names() {
-                let (from_name, from_dir, from_info) =
-                    Self::convert_file(from_file, from_dwarf, &dirs, encoding, line_strings)?;
-                files.push(program.add_file(from_name, from_dir, from_info));
-            }
 
             // We can't use the `from_program.rows()` because that wouldn't let
             // us preserve address relocations.
-            let from_row = read::LineRow::new(from_program.header());
-            let from_instructions = from_program.header().instructions();
-            Ok(ConvertLineProgram {
-                from_dwarf,
-                from_program,
-                from_row,
-                from_instructions,
-                files,
-                dirs,
-                program,
-                line_strings,
-                strings,
-                address: None,
-                state: ConvertLineState::ReadRow,
-            })
-        }
-
-        fn convert_string(
-            from_attr: read::AttributeValue<R>,
-            from_dwarf: &read::Dwarf<R>,
-            encoding: Encoding,
-            line_strings: &mut write::LineStringTable,
-        ) -> ConvertResult<LineString> {
-            let r = from_dwarf.attr_line_string(from_attr)?;
-            Ok(LineString::new(r.to_slice()?, encoding, line_strings))
-        }
-
-        fn convert_file(
-            from_file: &read::FileEntry<R>,
-            from_dwarf: &read::Dwarf<R>,
-            dirs: &[DirectoryId],
-            encoding: Encoding,
-            line_strings: &mut write::LineStringTable,
-        ) -> ConvertResult<(LineString, DirectoryId, Option<FileInfo>)> {
-            let from_name =
-                Self::convert_string(from_file.path_name(), from_dwarf, encoding, line_strings)?;
-            let from_dir = from_file.directory_index();
-            if from_dir >= dirs.len() as u64 {
-                return Err(ConvertError::InvalidDirectoryIndex);
-            }
-            let from_dir = dirs[from_dir as usize];
-            let from_info = Some(FileInfo {
-                timestamp: from_file.timestamp(),
-                size: from_file.size(),
-                md5: *from_file.md5(),
-                source: match from_file.source() {
-                    Some(source) => Some(Self::convert_string(
-                        source,
-                        from_dwarf,
-                        encoding,
-                        line_strings,
-                    )?),
-                    None => None,
-                },
-            });
-            Ok((from_name, from_dir, from_info))
-        }
-
-        /// Read the next row from the source program.
-        ///
-        /// See [`ConvertLineProgram`] for an example of how to add the row to the converted program.
-        pub fn read_row(&mut self) -> ConvertResult<Option<ConvertLineRow>> {
-            match self.state {
-                ConvertLineState::ReadRow => {}
-                ConvertLineState::SetAddress => {
-                    if let Some(address) = self.address.take() {
-                        self.state = ConvertLineState::ConvertRow;
-                        return Ok(Some(ConvertLineRow::SetAddress(address)));
-                    }
-                    self.state = ConvertLineState::ReadRow;
-                    return Ok(Some(ConvertLineRow::Row(self.convert_row()?)));
-                }
-                ConvertLineState::ConvertRow => {
-                    self.state = ConvertLineState::ReadRow;
-                    return Ok(Some(ConvertLineRow::Row(self.convert_row()?)));
-                }
-            }
-            let mut tombstone = false;
-            self.address = None;
-            self.from_row.reset(self.from_program.header());
-            while let Some(instruction) = self
-                .from_instructions
-                .next_instruction(self.from_program.header())?
-            {
+            let mut from_row = read::LineRow::new(from_program.header());
+            let mut instructions = from_program.header().instructions();
+            let mut address = None;
+            while let Some(instruction) = instructions.next_instruction(from_program.header())? {
                 match instruction {
                     read::LineInstruction::SetAddress(val) => {
-                        // Use address 0 so that all addresses are offsets.
-                        self.from_row.execute(
-                            read::LineInstruction::SetAddress(0),
-                            &mut self.from_program,
-                        )?;
-                        // Handle tombstones the same way that `from_row.execute` would have.
-                        let tombstone_address =
-                            !0 >> (64 - self.from_program.header().encoding().address_size * 8);
-                        tombstone = val == tombstone_address;
-                        if !tombstone {
-                            self.address = Some(val);
+                        if program.in_sequence() {
+                            return Err(ConvertError::UnsupportedLineInstruction);
                         }
-                        continue;
+                        match convert_address(val) {
+                            Some(val) => address = Some(val),
+                            None => return Err(ConvertError::InvalidAddress),
+                        }
+                        from_row.execute(read::LineInstruction::SetAddress(0), &mut from_program);
                     }
-                    read::LineInstruction::DefineFile(ref from_file) => {
-                        let (from_name, from_dir, from_info) = Self::convert_file(
-                            from_file,
-                            self.from_dwarf,
-                            &self.dirs,
-                            self.program.encoding(),
-                            self.line_strings,
-                        )?;
-                        self.files
-                            .push(self.program.add_file(from_name, from_dir, from_info));
-                        continue;
+                    read::LineInstruction::DefineFile(_) => {
+                        return Err(ConvertError::UnsupportedLineInstruction);
                     }
-                    _ => {}
-                }
-                if !self.from_row.execute(instruction, &mut self.from_program)? {
-                    // This instruction didn't generate a new row.
-                    continue;
-                }
-                if tombstone {
-                    // Perform any reset that was required for the tombstone row.
-                    // Normally this is done when `read_row` is called again, but for
-                    // tombstones we loop immediately.
-                    if self.from_row.end_sequence() {
-                        tombstone = false;
-                        self.address = None;
+                    _ => {
+                        if from_row.execute(instruction, &mut from_program) {
+                            if !program.in_sequence() {
+                                program.begin_sequence(address);
+                                address = None;
+                            }
+                            if from_row.end_sequence() {
+                                program.end_sequence(from_row.address());
+                            } else {
+                                program.row().address_offset = from_row.address();
+                                program.row().op_index = from_row.op_index();
+                                program.row().file = {
+                                    let file = from_row.file_index();
+                                    if file >= files.len() as u64 {
+                                        return Err(ConvertError::InvalidFileIndex);
+                                    }
+                                    if file == 0 && program.version() <= 4 {
+                                        return Err(ConvertError::InvalidFileIndex);
+                                    }
+                                    files[file as usize]
+                                };
+                                program.row().line = match from_row.line() {
+                                    Some(line) => line.get(),
+                                    None => 0,
+                                };
+                                program.row().column = match from_row.column() {
+                                    read::ColumnType::LeftEdge => 0,
+                                    read::ColumnType::Column(val) => val.get(),
+                                };
+                                program.row().discriminator = from_row.discriminator();
+                                program.row().is_statement = from_row.is_stmt();
+                                program.row().basic_block = from_row.basic_block();
+                                program.row().prologue_end = from_row.prologue_end();
+                                program.row().epilogue_begin = from_row.epilogue_begin();
+                                program.row().isa = from_row.isa();
+                                program.generate_row();
+                            }
+                            from_row.reset(from_program.header());
+                        }
                     }
-                    self.from_row.reset(self.from_program.header());
-                    continue;
-                }
-                if self.from_row.end_sequence() {
-                    return Ok(Some(ConvertLineRow::EndSequence(self.from_row.address())));
-                }
-                if let Some(address) = self.address.take() {
-                    self.state = ConvertLineState::ConvertRow;
-                    return Ok(Some(ConvertLineRow::SetAddress(address)));
-                } else {
-                    self.state = ConvertLineState::ReadRow;
-                    return Ok(Some(ConvertLineRow::Row(self.convert_row()?)));
-                }
+                };
             }
-            Ok(None)
+            Ok((program, files))
         }
+    }
 
-        fn convert_row(&self) -> ConvertResult<LineRow> {
-            Ok(LineRow {
-                address_offset: self.from_row.address(),
-                op_index: self.from_row.op_index(),
-                file: {
-                    let file = self.from_row.file_index();
-                    if file >= self.files.len() as u64 {
-                        return Err(ConvertError::InvalidFileIndex);
-                    }
-                    if file == 0 && self.from_program.header().version() <= 4 {
-                        return Err(ConvertError::InvalidFileIndex);
-                    }
-                    self.files[file as usize]
-                },
-                line: match self.from_row.line() {
-                    Some(line) => line.get(),
-                    None => 0,
-                },
-                column: match self.from_row.column() {
-                    read::ColumnType::LeftEdge => 0,
-                    read::ColumnType::Column(val) => val.get(),
-                },
-                discriminator: self.from_row.discriminator(),
-                is_statement: self.from_row.is_stmt(),
-                basic_block: self.from_row.basic_block(),
-                prologue_end: self.from_row.prologue_end(),
-                epilogue_begin: self.from_row.epilogue_begin(),
-                isa: self.from_row.isa(),
+    impl LineString {
+        fn from<R: Reader<Offset = usize>>(
+            from_attr: read::AttributeValue<R>,
+            dwarf: &read::Dwarf<R>,
+            line_strings: &mut write::LineStringTable,
+            strings: &mut write::StringTable,
+        ) -> ConvertResult<LineString> {
+            Ok(match from_attr {
+                read::AttributeValue::String(r) => LineString::String(r.to_slice()?.to_vec()),
+                read::AttributeValue::DebugStrRef(offset) => {
+                    let r = dwarf.debug_str.get_str(offset)?;
+                    let id = strings.add(r.to_slice()?);
+                    LineString::StringRef(id)
+                }
+                read::AttributeValue::DebugLineStrRef(offset) => {
+                    let r = dwarf.debug_line_str.get_str(offset)?;
+                    let id = line_strings.add(r.to_slice()?);
+                    LineString::LineStringRef(id)
+                }
+                _ => return Err(ConvertError::UnsupportedLineStringForm),
             })
-        }
-
-        /// Read the next sequence from the source program.
-        ///
-        /// This will read rows in the sequence up to either the end of the sequence,
-        /// or the next `DW_LNE_set_address` instruction.
-        ///
-        /// ## Example Usage
-        ///
-        /// ```rust,no_run
-        /// # use gimli::write::{Address, ConvertLineProgram, ConvertLineSequenceEnd};
-        /// # fn example<R: gimli::Reader>(mut convert: ConvertLineProgram<R>) -> Result<(), gimli::write::ConvertError> {
-        /// // Read and convert each sequence in the program.
-        /// while let Some(sequence) = convert.read_sequence()? {
-        ///     if let Some(start) = sequence.start {
-        ///         convert.set_address(Address::Constant(start));
-        ///     }
-        ///     for row in sequence.rows {
-        ///         convert.generate_row(row);
-        ///     }
-        ///     if let ConvertLineSequenceEnd::Length(length) = sequence.end {
-        ///         convert.end_sequence(length);
-        ///     }
-        /// }
-        /// # Ok(())
-        /// # }
-        /// ```
-        pub fn read_sequence(&mut self) -> ConvertResult<Option<ConvertLineSequence>> {
-            let mut start = None;
-            let mut rows = Vec::new();
-            match self.state {
-                ConvertLineState::ReadRow => {}
-                ConvertLineState::SetAddress | ConvertLineState::ConvertRow => {
-                    start = self.address;
-                    rows.push(self.convert_row()?);
-                    self.state = ConvertLineState::ReadRow;
-                }
-            }
-            while let Some(row) = self.read_row()? {
-                match row {
-                    ConvertLineRow::SetAddress(address) => {
-                        if !rows.is_empty() {
-                            self.address = Some(address);
-                            self.state = ConvertLineState::SetAddress;
-                            return Ok(Some(ConvertLineSequence {
-                                start,
-                                end: ConvertLineSequenceEnd::Address(address),
-                                rows,
-                            }));
-                        }
-                        start = Some(address);
-                    }
-                    ConvertLineRow::Row(row) => {
-                        rows.push(row);
-                    }
-                    ConvertLineRow::EndSequence(length) => {
-                        return Ok(Some(ConvertLineSequence {
-                            start,
-                            end: ConvertLineSequenceEnd::Length(length),
-                            rows,
-                        }));
-                    }
-                }
-            }
-            if !rows.is_empty() {
-                return Err(ConvertError::MissingLineEndSequence);
-            }
-            Ok(None)
-        }
-
-        /// Call [`LineProgram::begin_sequence`] for the converted program.
-        pub fn begin_sequence(&mut self, address: Option<Address>) {
-            self.program.begin_sequence(address);
-        }
-
-        /// Call [`LineProgram::set_address`] for the converted program.
-        pub fn set_address(&mut self, address: Address) {
-            self.program.set_address(address);
-        }
-
-        /// Call [`LineProgram::end_sequence`] for the converted program.
-        pub fn end_sequence(&mut self, address_offset: u64) {
-            self.program.end_sequence(address_offset);
-        }
-
-        /// Return [`LineProgram::in_sequence`] for the converted program.
-        pub fn in_sequence(&self) -> bool {
-            self.program.in_sequence()
-        }
-
-        /// Set the next row and call [`LineProgram::generate_row`] for the converted program.
-        pub fn generate_row(&mut self, row: LineRow) {
-            *self.program.row() = row;
-            self.program.generate_row();
-        }
-
-        /// Return the program and a mapping from source file index to `FileId`.
-        ///
-        /// The file index mapping is 0 based, regardless of the DWARF version.
-        /// For DWARF version <= 4, the entry at index 0 should not be used.
-        pub fn program(self) -> (LineProgram, Vec<FileId>) {
-            (self.program, self.files)
-        }
-
-        /// Convert the entire program.
-        ///
-        /// Returns the program and a mapping from source file index to `FileId`,
-        /// as for [`ConvertLineProgram::program`].
-        ///
-        /// See [`Dwarf::from`](crate::write::Dwarf::from) for the meaning of `convert_address`.
-        pub fn convert(
-            mut self,
-            convert_address: &dyn Fn(u64) -> Option<Address>,
-        ) -> ConvertResult<(LineProgram, Vec<FileId>)> {
-            while let Some(row) = self.read_row()? {
-                match row {
-                    ConvertLineRow::SetAddress(address) => {
-                        let address =
-                            convert_address(address).ok_or(ConvertError::InvalidAddress)?;
-                        self.set_address(address);
-                    }
-                    ConvertLineRow::Row(row) => {
-                        self.generate_row(row);
-                    }
-                    ConvertLineRow::EndSequence(length) => {
-                        self.end_sequence(length);
-                    }
-                }
-            }
-            if self.in_sequence() {
-                return Err(ConvertError::MissingLineEndSequence);
-            }
-            Ok(self.program())
         }
     }
 }
@@ -1584,19 +1156,18 @@ mod convert {
 #[cfg(feature = "read")]
 mod tests {
     use super::*;
-    use crate::LittleEndian;
     use crate::read;
-    use crate::write::{AttributeValue, Dwarf, EndianVec, Sections, Unit};
+    use crate::write::{DebugLineStr, DebugStr, EndianVec, StringTable};
+    use crate::LittleEndian;
 
     #[test]
-    fn test_line_program() {
+    fn test_line_program_table() {
         let dir1 = LineString::String(b"dir1".to_vec());
         let file1 = LineString::String(b"file1".to_vec());
         let dir2 = LineString::String(b"dir2".to_vec());
         let file2 = LineString::String(b"file2".to_vec());
 
-        let mut dwarf = Dwarf::new();
-
+        let mut programs = Vec::new();
         for &version in &[2, 3, 4, 5] {
             for &address_size in &[4, 8] {
                 for &format in &[Format::Dwarf32, Format::Dwarf64] {
@@ -1609,377 +1180,109 @@ mod tests {
                         encoding,
                         LineEncoding::default(),
                         dir1.clone(),
-                        None,
                         file1.clone(),
                         None,
                     );
 
-                    assert_eq!(&dir1, program.get_directory(program.default_directory()));
-                    program.file_has_timestamp = true;
-                    program.file_has_size = true;
-                    if encoding.version >= 5 {
-                        program.file_has_md5 = true;
+                    {
+                        assert_eq!(&dir1, program.get_directory(program.default_directory()));
+                        program.file_has_timestamp = true;
+                        program.file_has_size = true;
+                        if encoding.version >= 5 {
+                            program.file_has_md5 = true;
+                        }
+
+                        let dir_id = program.add_directory(dir2.clone());
+                        assert_eq!(&dir2, program.get_directory(dir_id));
+                        assert_eq!(dir_id, program.add_directory(dir2.clone()));
+
+                        let file_info = FileInfo {
+                            timestamp: 1,
+                            size: 2,
+                            md5: if encoding.version >= 5 {
+                                [3; 16]
+                            } else {
+                                [0; 16]
+                            },
+                        };
+                        let file_id = program.add_file(file2.clone(), dir_id, Some(file_info));
+                        assert_eq!((&file2, dir_id), program.get_file(file_id));
+                        assert_eq!(file_info, *program.get_file_info(file_id));
+
+                        program.get_file_info_mut(file_id).size = 3;
+                        assert_ne!(file_info, *program.get_file_info(file_id));
+                        assert_eq!(file_id, program.add_file(file2.clone(), dir_id, None));
+                        assert_ne!(file_info, *program.get_file_info(file_id));
+                        assert_eq!(
+                            file_id,
+                            program.add_file(file2.clone(), dir_id, Some(file_info))
+                        );
+                        assert_eq!(file_info, *program.get_file_info(file_id));
+
+                        programs.push((program, file_id, encoding));
                     }
-
-                    // Note: Embedded source code is an accepted extension
-                    // that will become part of DWARF v6. We're using the LLVM extension
-                    // here for v5.
-                    if encoding.version >= 5 {
-                        program.file_has_source = true;
-                    }
-
-                    let dir_id = program.add_directory(dir2.clone());
-                    assert_eq!(&dir2, program.get_directory(dir_id));
-                    assert_eq!(dir_id, program.add_directory(dir2.clone()));
-
-                    let file_info = FileInfo {
-                        timestamp: 1,
-                        size: 2,
-                        md5: if encoding.version >= 5 {
-                            [3; 16]
-                        } else {
-                            [0; 16]
-                        },
-                        source: (encoding.version >= 5)
-                            .then(|| LineString::String(b"the source code\n".to_vec())),
-                    };
-                    let file_id = program.add_file(file2.clone(), dir_id, Some(file_info.clone()));
-                    assert_eq!((&file2, dir_id), program.get_file(file_id));
-                    assert_eq!(file_info, *program.get_file_info(file_id));
-
-                    program.get_file_info_mut(file_id).size = 3;
-                    assert_ne!(file_info, *program.get_file_info(file_id));
-                    assert_eq!(file_id, program.add_file(file2.clone(), dir_id, None));
-                    assert_ne!(file_info, *program.get_file_info(file_id));
-                    assert_eq!(
-                        file_id,
-                        program.add_file(file2.clone(), dir_id, Some(file_info.clone()))
-                    );
-                    assert_eq!(file_info, *program.get_file_info(file_id));
-
-                    let mut unit = Unit::new(encoding, program);
-                    let root = unit.get_mut(unit.root());
-                    root.set(
-                        constants::DW_AT_comp_dir,
-                        AttributeValue::String(b"dir1".to_vec()),
-                    );
-                    root.set(
-                        constants::DW_AT_name,
-                        AttributeValue::String(b"file1".to_vec()),
-                    );
-                    root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
-                    root.set(
-                        constants::DW_AT_decl_file,
-                        AttributeValue::FileIndex(Some(file_id)),
-                    );
-
-                    dwarf.units.add(unit);
                 }
             }
         }
 
-        let mut sections = Sections::new(EndianVec::new(LittleEndian));
-        dwarf.write(&mut sections).unwrap();
-        let read_dwarf = sections.read(LittleEndian);
-        let convert_dwarf =
-            Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address))).unwrap();
+        let debug_line_str_offsets = DebugLineStrOffsets::none();
+        let debug_str_offsets = DebugStrOffsets::none();
+        let mut debug_line = DebugLine::from(EndianVec::new(LittleEndian));
+        let mut debug_line_offsets = Vec::new();
+        for (program, _, encoding) in &programs {
+            debug_line_offsets.push(
+                program
+                    .write(
+                        &mut debug_line,
+                        *encoding,
+                        &debug_line_str_offsets,
+                        &debug_str_offsets,
+                    )
+                    .unwrap(),
+            );
+        }
 
-        let mut convert_units = convert_dwarf.units.iter();
-        for (_, unit) in dwarf.units.iter() {
-            let program = &unit.line_program;
-            let root = unit.get(unit.root());
-            let Some(AttributeValue::FileIndex(Some(file_id))) =
-                root.get(constants::DW_AT_decl_file)
-            else {
-                panic!("missing DW_AT_decl_file");
-            };
+        let read_debug_line = read::DebugLine::new(debug_line.slice(), LittleEndian);
 
-            let (_, convert_unit) = convert_units.next().unwrap();
-            let convert_program = &convert_unit.line_program;
-            let convert_root = convert_unit.get(convert_unit.root());
-            let Some(AttributeValue::FileIndex(Some(convert_file_id))) =
-                convert_root.get(constants::DW_AT_decl_file)
-            else {
-                panic!("missing DW_AT_decl_file");
-            };
+        let convert_address = &|address| Some(Address::Constant(address));
+        for ((program, file_id, encoding), offset) in programs.iter().zip(debug_line_offsets.iter())
+        {
+            let read_program = read_debug_line
+                .program(
+                    *offset,
+                    encoding.address_size,
+                    Some(read::EndianSlice::new(b"dir1", LittleEndian)),
+                    Some(read::EndianSlice::new(b"file1", LittleEndian)),
+                )
+                .unwrap();
 
+            let dwarf = read::Dwarf::default();
+            let mut convert_line_strings = LineStringTable::default();
+            let mut convert_strings = StringTable::default();
+            let (convert_program, convert_files) = LineProgram::from(
+                read_program,
+                &dwarf,
+                &mut convert_line_strings,
+                &mut convert_strings,
+                convert_address,
+            )
+            .unwrap();
             assert_eq!(convert_program.version(), program.version());
             assert_eq!(convert_program.address_size(), program.address_size());
             assert_eq!(convert_program.format(), program.format());
 
+            let convert_file_id = convert_files[file_id.raw() as usize];
             let (file, dir) = program.get_file(*file_id);
-            let (convert_file, convert_dir) = convert_program.get_file(*convert_file_id);
+            let (convert_file, convert_dir) = convert_program.get_file(convert_file_id);
+            assert_eq!(file, convert_file);
             assert_eq!(
-                dwarf.get_line_string(file),
-                convert_dwarf.get_line_string(convert_file)
+                program.get_directory(dir),
+                convert_program.get_directory(convert_dir)
             );
             assert_eq!(
-                dwarf.get_line_string(program.get_directory(dir)),
-                convert_dwarf.get_line_string(convert_program.get_directory(convert_dir)),
+                program.get_file_info(*file_id),
+                convert_program.get_file_info(convert_file_id)
             );
-            let info = program.get_file_info(*file_id);
-            let convert_info = convert_program.get_file_info(*convert_file_id);
-            assert_eq!(info.timestamp, convert_info.timestamp);
-            assert_eq!(info.size, convert_info.size);
-            assert_eq!(info.md5, convert_info.md5);
-            assert_eq!(
-                info.source.as_ref().map(|s| dwarf.get_line_string(s)),
-                convert_info
-                    .source
-                    .as_ref()
-                    .map(|s| convert_dwarf.get_line_string(s)),
-            );
-        }
-    }
-
-    #[test]
-    fn test_line_sequence() {
-        let dir1 = &b"dir1"[..];
-        let file1 = &b"file1"[..];
-        let file2 = &b"file2"[..];
-
-        for &version in &[2, 3, 4, 5] {
-            for &address_size in &[4, 8] {
-                for &format in &[Format::Dwarf32, Format::Dwarf64] {
-                    let encoding = Encoding {
-                        format,
-                        version,
-                        address_size,
-                    };
-                    let mut program = LineProgram::new(
-                        encoding,
-                        LineEncoding::default(),
-                        LineString::String(dir1.to_vec()),
-                        None,
-                        LineString::String(file1.to_vec()),
-                        None,
-                    );
-                    let dir_id = program.default_directory();
-                    program.add_file(LineString::String(file1.to_vec()), dir_id, None);
-                    // Ensure the default file index is valid.
-                    program.add_file(LineString::String(file2.to_vec()), dir_id, None);
-
-                    // Test instructions added by sequence related methods.
-                    {
-                        let mut program = program.clone();
-                        let address = Address::Constant(0x12);
-                        program.begin_sequence(Some(address));
-                        assert_eq!(
-                            program.instructions,
-                            vec![LineInstruction::SetAddress(address)]
-                        );
-                    }
-
-                    {
-                        let mut program = program.clone();
-                        program.begin_sequence(None);
-                        assert_eq!(program.instructions, Vec::new());
-                    }
-
-                    {
-                        let mut program = program.clone();
-                        let address = Address::Constant(0x12);
-                        program.set_address(address);
-                        assert_eq!(
-                            program.instructions,
-                            vec![LineInstruction::SetAddress(address)]
-                        );
-                    }
-
-                    {
-                        let mut program = program.clone();
-                        program.generate_row();
-                        assert_eq!(program.instructions, vec![LineInstruction::Copy]);
-                    }
-
-                    {
-                        let mut program = program.clone();
-                        program.end_sequence(0x1234);
-                        assert_eq!(
-                            program.instructions,
-                            vec![
-                                LineInstruction::AdvancePc(0x1234),
-                                LineInstruction::EndSequence
-                            ]
-                        );
-                    }
-
-                    {
-                        let mut program = program.clone();
-                        program.end_sequence(0);
-                        assert_eq!(program.instructions, vec![LineInstruction::EndSequence]);
-                    }
-
-                    // Test conversion of sequences.
-                    let mut expected_instructions = Vec::new();
-                    let mut sequence_rows = Vec::new();
-                    let mut expected_rows = Vec::new();
-                    let mut expected_sequences = Vec::new();
-
-                    // Basic sequence.
-                    let address = 0x12;
-                    let length = 0x1234;
-
-                    expected_rows.push(ConvertLineRow::SetAddress(address));
-                    program.begin_sequence(Some(Address::Constant(address)));
-
-                    expected_rows.push(ConvertLineRow::Row(program.row));
-                    sequence_rows.push(program.row);
-                    program.generate_row();
-
-                    expected_rows.push(ConvertLineRow::EndSequence(length));
-                    expected_sequences.push(ConvertLineSequence {
-                        start: Some(0x12),
-                        end: ConvertLineSequenceEnd::Length(length),
-                        rows: core::mem::take(&mut sequence_rows),
-                    });
-                    program.end_sequence(length);
-
-                    expected_instructions.extend_from_slice(&[
-                        LineInstruction::SetAddress(Address::Constant(address)),
-                        LineInstruction::Copy,
-                        LineInstruction::AdvancePc(length),
-                        LineInstruction::EndSequence,
-                    ]);
-
-                    // Empty sequence.
-                    program.begin_sequence(None);
-
-                    expected_rows.push(ConvertLineRow::EndSequence(0));
-                    expected_sequences.push(ConvertLineSequence {
-                        start: None,
-                        end: ConvertLineSequenceEnd::Length(0),
-                        rows: core::mem::take(&mut sequence_rows),
-                    });
-                    program.end_sequence(0);
-
-                    expected_instructions.extend_from_slice(&[LineInstruction::EndSequence]);
-
-                    // Multiple `DW_LNE_set_address` with tombstone.
-                    let address1 = 0x12;
-                    let address2 = 0x34;
-                    let tombstone = !0u64 >> (64 - address_size * 8);
-
-                    expected_rows.push(ConvertLineRow::SetAddress(address1));
-                    program.set_address(Address::Constant(address1));
-
-                    expected_rows.push(ConvertLineRow::Row(program.row));
-                    sequence_rows.push(program.row);
-                    program.generate_row();
-
-                    program.set_address(Address::Constant(tombstone));
-                    program.generate_row();
-
-                    expected_rows.push(ConvertLineRow::SetAddress(address2));
-                    expected_sequences.push(ConvertLineSequence {
-                        start: Some(address1),
-                        end: ConvertLineSequenceEnd::Address(address2),
-                        rows: core::mem::take(&mut sequence_rows),
-                    });
-                    program.set_address(Address::Constant(address2));
-
-                    expected_rows.push(ConvertLineRow::Row(program.row));
-                    sequence_rows.push(program.row);
-                    program.generate_row();
-
-                    expected_rows.push(ConvertLineRow::EndSequence(length));
-                    expected_sequences.push(ConvertLineSequence {
-                        start: Some(address2),
-                        end: ConvertLineSequenceEnd::Length(length),
-                        rows: core::mem::take(&mut sequence_rows),
-                    });
-                    program.end_sequence(length);
-
-                    expected_instructions.extend_from_slice(&[
-                        LineInstruction::SetAddress(Address::Constant(address1)),
-                        LineInstruction::Copy,
-                        LineInstruction::SetAddress(Address::Constant(address2)),
-                        LineInstruction::Copy,
-                        LineInstruction::AdvancePc(length),
-                        LineInstruction::EndSequence,
-                    ]);
-
-                    // No `DW_LNE_set_address`.
-                    expected_rows.push(ConvertLineRow::Row(program.row));
-                    sequence_rows.push(program.row);
-                    program.generate_row();
-
-                    expected_rows.push(ConvertLineRow::EndSequence(length));
-                    expected_sequences.push(ConvertLineSequence {
-                        start: None,
-                        end: ConvertLineSequenceEnd::Length(length),
-                        rows: core::mem::take(&mut sequence_rows),
-                    });
-                    program.end_sequence(length);
-
-                    expected_instructions.extend_from_slice(&[
-                        LineInstruction::Copy,
-                        LineInstruction::AdvancePc(length),
-                        LineInstruction::EndSequence,
-                    ]);
-
-                    // Write the DWARF.
-                    let mut unit = Unit::new(encoding, program);
-                    let root = unit.get_mut(unit.root());
-                    root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
-                    let mut dwarf = Dwarf::new();
-                    dwarf.units.add(unit);
-                    let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                    dwarf.write(&mut sections).unwrap();
-
-                    // Read the DWARF.
-                    let read_dwarf = sections.read(LittleEndian);
-                    let read_unit_header = read_dwarf.units().next().unwrap().unwrap();
-                    let read_unit = read_dwarf.unit(read_unit_header).unwrap();
-                    let read_program = &read_unit.line_program.unwrap();
-
-                    // Test LineProgram::from.
-                    let convert_dwarf =
-                        Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address)))
-                            .unwrap();
-                    let convert_unit = convert_dwarf.units.iter().next().unwrap().1;
-                    let convert_program = &convert_unit.line_program;
-                    assert_eq!(convert_program.instructions, expected_instructions);
-
-                    // Test ConvertLineProgram::read_row.
-                    let mut convert_line_strings = LineStringTable::default();
-                    let mut convert_strings = StringTable::default();
-                    let mut convert_line = ConvertLineProgram::new(
-                        &read_dwarf,
-                        read_program.clone(),
-                        None,
-                        None,
-                        None,
-                        &mut convert_line_strings,
-                        &mut convert_strings,
-                    )
-                    .unwrap();
-                    let mut convert_rows = Vec::new();
-                    while let Some(convert_row) = convert_line.read_row().unwrap() {
-                        convert_rows.push(convert_row);
-                    }
-                    assert_eq!(convert_rows, expected_rows);
-
-                    // Test ConvertLineProgram::read_sequence.
-                    let mut convert_line_strings = LineStringTable::default();
-                    let mut convert_strings = StringTable::default();
-                    let mut convert_line = ConvertLineProgram::new(
-                        &read_dwarf,
-                        read_program.clone(),
-                        None,
-                        None,
-                        None,
-                        &mut convert_line_strings,
-                        &mut convert_strings,
-                    )
-                    .unwrap();
-                    let mut convert_sequences = Vec::new();
-                    while let Some(convert_sequence) = convert_line.read_sequence().unwrap() {
-                        convert_sequences.push(convert_sequence);
-                    }
-                    assert_eq!(convert_sequences, expected_sequences);
-                }
-            }
         }
     }
 
@@ -1988,6 +1291,10 @@ mod tests {
         let dir1 = &b"dir1"[..];
         let file1 = &b"file1"[..];
         let file2 = &b"file2"[..];
+        let convert_address = &|address| Some(Address::Constant(address));
+
+        let debug_line_str_offsets = DebugLineStrOffsets::none();
+        let debug_str_offsets = DebugStrOffsets::none();
 
         for &version in &[2, 3, 4, 5] {
             for &address_size in &[4, 8] {
@@ -2008,17 +1315,46 @@ mod tests {
                             ..Default::default()
                         },
                         LineString::String(dir1.to_vec()),
-                        None,
                         LineString::String(file1.to_vec()),
                         None,
                     );
                     let dir_id = program.default_directory();
-                    let file1_id =
-                        program.add_file(LineString::String(file1.to_vec()), dir_id, None);
-                    let file2_id =
+                    program.add_file(LineString::String(file1.to_vec()), dir_id, None);
+                    let file_id =
                         program.add_file(LineString::String(file2.to_vec()), dir_id, None);
 
+                    // Test sequences.
+                    {
+                        let mut program = program.clone();
+                        let address = Address::Constant(0x12);
+                        program.begin_sequence(Some(address));
+                        assert_eq!(
+                            program.instructions,
+                            vec![LineInstruction::SetAddress(address)]
+                        );
+                    }
+
+                    {
+                        let mut program = program.clone();
+                        program.begin_sequence(None);
+                        assert_eq!(program.instructions, Vec::new());
+                    }
+
+                    {
+                        let mut program = program.clone();
+                        program.begin_sequence(None);
+                        program.end_sequence(0x1234);
+                        assert_eq!(
+                            program.instructions,
+                            vec![
+                                LineInstruction::AdvancePc(0x1234),
+                                LineInstruction::EndSequence
+                            ]
+                        );
+                    }
+
                     // Create a base program.
+                    program.begin_sequence(None);
                     program.row.line = 0x1000;
                     program.generate_row();
                     let base_row = program.row;
@@ -2147,29 +1483,11 @@ mod tests {
                     ));
 
                     let mut row = base_row;
-                    row.file = file1_id;
-                    if version == 5 {
-                        // Version 5 is 0-based, but the default file is 1, so this row
-                        // will need to set the file.
-                        tests.push((
-                            row,
-                            vec![LineInstruction::SetFile(file1_id), LineInstruction::Copy],
-                        ));
-                    } else {
-                        // This is the first file, so normally this is already the default.
-                        tests.push((row, vec![LineInstruction::Copy]));
-                    }
-
-                    let mut row = base_row;
-                    row.file = file2_id;
-                    if version == 5 {
-                        tests.push((row, vec![LineInstruction::Copy]));
-                    } else {
-                        tests.push((
-                            row,
-                            vec![LineInstruction::SetFile(file2_id), LineInstruction::Copy],
-                        ));
-                    }
+                    row.file = file_id;
+                    tests.push((
+                        row,
+                        vec![LineInstruction::SetFile(file_id), LineInstruction::Copy],
+                    ));
 
                     let mut row = base_row;
                     row.column = 0x1234;
@@ -2228,43 +1546,47 @@ mod tests {
                         let mut program = program.clone();
                         program.row = test.0;
                         program.generate_row();
-                        program.end_sequence(test.0.address_offset);
                         assert_eq!(
-                            &program.instructions
-                                [base_instructions.len()..program.instructions.len() - 1],
+                            &program.instructions[base_instructions.len()..],
                             &test.1[..]
-                        );
-                        assert_eq!(
-                            program.instructions.last(),
-                            Some(&LineInstruction::EndSequence)
                         );
 
                         // Test LineProgram::from().
-                        let mut unit = Unit::new(encoding, program);
-                        let root = unit.get_mut(unit.root());
-                        root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
+                        let mut debug_line = DebugLine::from(EndianVec::new(LittleEndian));
+                        let debug_line_offset = program
+                            .write(
+                                &mut debug_line,
+                                encoding,
+                                &debug_line_str_offsets,
+                                &debug_str_offsets,
+                            )
+                            .unwrap();
 
-                        let mut dwarf = Dwarf::new();
-                        dwarf.units.add(unit);
+                        let read_debug_line =
+                            read::DebugLine::new(debug_line.slice(), LittleEndian);
+                        let read_program = read_debug_line
+                            .program(
+                                debug_line_offset,
+                                address_size,
+                                Some(read::EndianSlice::new(dir1, LittleEndian)),
+                                Some(read::EndianSlice::new(file1, LittleEndian)),
+                            )
+                            .unwrap();
 
-                        let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                        dwarf.write(&mut sections).unwrap();
-                        let read_dwarf = sections.read(LittleEndian);
-
-                        let convert_dwarf =
-                            Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address)))
-                                .unwrap();
-                        let convert_unit = convert_dwarf.units.iter().next().unwrap().1;
-                        let convert_program = &convert_unit.line_program;
-
+                        let dwarf = read::Dwarf::default();
+                        let mut convert_line_strings = LineStringTable::default();
+                        let mut convert_strings = StringTable::default();
+                        let (convert_program, _convert_files) = LineProgram::from(
+                            read_program,
+                            &dwarf,
+                            &mut convert_line_strings,
+                            &mut convert_strings,
+                            convert_address,
+                        )
+                        .unwrap();
                         assert_eq!(
-                            &convert_program.instructions
-                                [base_instructions.len()..convert_program.instructions.len() - 1],
+                            &convert_program.instructions[base_instructions.len()..],
                             &test.1[..]
-                        );
-                        assert_eq!(
-                            convert_program.instructions.last(),
-                            Some(&LineInstruction::EndSequence)
                         );
                     }
                 }
@@ -2276,6 +1598,9 @@ mod tests {
     fn test_line_instruction() {
         let dir1 = &b"dir1"[..];
         let file1 = &b"file1"[..];
+
+        let debug_line_str_offsets = DebugLineStrOffsets::none();
+        let debug_str_offsets = DebugStrOffsets::none();
 
         for &version in &[2, 3, 4, 5] {
             for &address_size in &[4, 8] {
@@ -2289,7 +1614,6 @@ mod tests {
                         encoding,
                         LineEncoding::default(),
                         LineString::String(dir1.to_vec()),
-                        None,
                         LineString::String(file1.to_vec()),
                         None,
                     );
@@ -2297,7 +1621,7 @@ mod tests {
                     let file_id =
                         program.add_file(LineString::String(file1.to_vec()), dir_id, None);
 
-                    for (inst, expect_inst) in &[
+                    for &(ref inst, ref expect_inst) in &[
                         (
                             LineInstruction::Special(OPCODE_BASE),
                             read::LineInstruction::Special(OPCODE_BASE),
@@ -2317,7 +1641,7 @@ mod tests {
                         ),
                         (
                             LineInstruction::SetFile(file_id),
-                            read::LineInstruction::SetFile(file_id.raw(encoding.version)),
+                            read::LineInstruction::SetFile(file_id.raw()),
                         ),
                         (
                             LineInstruction::SetColumn(0x12),
@@ -2364,20 +1688,27 @@ mod tests {
                         let mut program = program.clone();
                         program.instructions.push(*inst);
 
-                        let mut unit = Unit::new(encoding, program);
-                        let root = unit.get_mut(unit.root());
-                        root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
+                        let mut debug_line = DebugLine::from(EndianVec::new(LittleEndian));
+                        let debug_line_offset = program
+                            .write(
+                                &mut debug_line,
+                                encoding,
+                                &debug_line_str_offsets,
+                                &debug_str_offsets,
+                            )
+                            .unwrap();
 
-                        let mut dwarf = Dwarf::new();
-                        dwarf.units.add(unit);
-                        let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                        dwarf.write(&mut sections).unwrap();
-
-                        let read_dwarf = sections.read(LittleEndian);
-                        let read_unit_header = read_dwarf.units().next().unwrap().unwrap();
-                        let read_unit = read_dwarf.unit(read_unit_header).unwrap();
-                        let read_unit = read_unit.unit_ref(&read_dwarf);
-                        let read_header = read_unit.line_program.as_ref().unwrap().header();
+                        let read_debug_line =
+                            read::DebugLine::new(debug_line.slice(), LittleEndian);
+                        let read_program = read_debug_line
+                            .program(
+                                debug_line_offset,
+                                address_size,
+                                Some(read::EndianSlice::new(dir1, LittleEndian)),
+                                Some(read::EndianSlice::new(file1, LittleEndian)),
+                            )
+                            .unwrap();
+                        let read_header = read_program.header();
                         let mut read_insts = read_header.instructions();
                         assert_eq!(
                             *expect_inst,
@@ -2392,6 +1723,7 @@ mod tests {
 
     // Test that the address/line advance is correct. We don't test for optimality.
     #[test]
+    #[allow(clippy::useless_vec)]
     fn test_advance() {
         let encoding = Encoding {
             format: Format::Dwarf32,
@@ -2405,10 +1737,13 @@ mod tests {
         let addresses = 0..50;
         let lines = -10..25i64;
 
-        for minimum_instruction_length in [1, 4] {
-            for maximum_operations_per_instruction in [1, 3] {
-                for line_base in [-5, 0] {
-                    for line_range in [10, 20] {
+        let debug_line_str_offsets = DebugLineStrOffsets::none();
+        let debug_str_offsets = DebugStrOffsets::none();
+
+        for minimum_instruction_length in vec![1, 4] {
+            for maximum_operations_per_instruction in vec![1, 3] {
+                for line_base in vec![-5, 0] {
+                    for line_range in vec![10, 20] {
                         let line_encoding = LineEncoding {
                             minimum_instruction_length,
                             maximum_operations_per_instruction,
@@ -2420,12 +1755,11 @@ mod tests {
                             encoding,
                             line_encoding,
                             LineString::String(dir1.to_vec()),
-                            None,
                             LineString::String(file1.to_vec()),
                             None,
                         );
                         for address_advance in addresses.clone() {
-                            program.set_address(Address::Constant(0x1000));
+                            program.begin_sequence(Some(Address::Constant(0x1000)));
                             program.row().line = 0x10000;
                             program.generate_row();
                             for line_advance in lines.clone() {
@@ -2442,20 +1776,26 @@ mod tests {
                             program.end_sequence(address_offset);
                         }
 
-                        let mut unit = Unit::new(encoding, program);
-                        let root = unit.get_mut(unit.root());
-                        root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
+                        let mut debug_line = DebugLine::from(EndianVec::new(LittleEndian));
+                        let debug_line_offset = program
+                            .write(
+                                &mut debug_line,
+                                encoding,
+                                &debug_line_str_offsets,
+                                &debug_str_offsets,
+                            )
+                            .unwrap();
 
-                        let mut dwarf = Dwarf::new();
-                        dwarf.units.add(unit);
-                        let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                        dwarf.write(&mut sections).unwrap();
-
-                        let read_dwarf = sections.read(LittleEndian);
-                        let read_unit_header = read_dwarf.units().next().unwrap().unwrap();
-                        let read_unit = read_dwarf.unit(read_unit_header).unwrap();
-                        let read_unit = read_unit.unit_ref(&read_dwarf);
-                        let read_program = read_unit.line_program.clone().unwrap();
+                        let read_debug_line =
+                            read::DebugLine::new(debug_line.slice(), LittleEndian);
+                        let read_program = read_debug_line
+                            .program(
+                                debug_line_offset,
+                                8,
+                                Some(read::EndianSlice::new(dir1, LittleEndian)),
+                                Some(read::EndianSlice::new(file1, LittleEndian)),
+                            )
+                            .unwrap();
 
                         let mut rows = read_program.rows();
                         for address_advance in addresses.clone() {
@@ -2494,7 +1834,17 @@ mod tests {
     fn test_line_string() {
         let version = 5;
 
-        let file1 = "file1";
+        let file = b"file1";
+
+        let mut strings = StringTable::default();
+        let string_id = strings.add("file2");
+        let mut debug_str = DebugStr::from(EndianVec::new(LittleEndian));
+        let debug_str_offsets = strings.write(&mut debug_str).unwrap();
+
+        let mut line_strings = LineStringTable::default();
+        let line_string_id = line_strings.add("file3");
+        let mut debug_line_str = DebugLineStr::from(EndianVec::new(LittleEndian));
+        let debug_line_str_offsets = line_strings.write(&mut debug_line_str).unwrap();
 
         for &address_size in &[4, 8] {
             for &format in &[Format::Dwarf32, Format::Dwarf64] {
@@ -2504,45 +1854,46 @@ mod tests {
                     address_size,
                 };
 
-                let files: &mut [&mut dyn Fn(&mut Dwarf) -> LineString] = &mut [
-                    &mut |_dwarf| LineString::String(file1.as_bytes().to_vec()),
-                    &mut |dwarf| LineString::StringRef(dwarf.strings.add(file1)),
-                    &mut |dwarf| LineString::LineStringRef(dwarf.line_strings.add(file1)),
-                ];
-
-                for file in files {
-                    let mut dwarf = Dwarf::new();
-                    let file = file(&mut dwarf);
-
-                    let mut program = LineProgram::new(
+                for (file, expect_file) in vec![
+                    (
+                        LineString::String(file.to_vec()),
+                        read::AttributeValue::String(read::EndianSlice::new(file, LittleEndian)),
+                    ),
+                    (
+                        LineString::StringRef(string_id),
+                        read::AttributeValue::DebugStrRef(debug_str_offsets.get(string_id)),
+                    ),
+                    (
+                        LineString::LineStringRef(line_string_id),
+                        read::AttributeValue::DebugLineStrRef(
+                            debug_line_str_offsets.get(line_string_id),
+                        ),
+                    ),
+                ] {
+                    let program = LineProgram::new(
                         encoding,
                         LineEncoding::default(),
                         LineString::String(b"dir".to_vec()),
-                        None,
-                        file.clone(),
+                        file,
                         None,
                     );
-                    program.set_address(Address::Constant(0x1000));
-                    program.row().line = 0x10000;
-                    program.generate_row();
 
-                    let mut unit = Unit::new(encoding, program);
-                    let root = unit.get_mut(unit.root());
-                    root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
-                    dwarf.units.add(unit);
+                    let mut debug_line = DebugLine::from(EndianVec::new(LittleEndian));
+                    let debug_line_offset = program
+                        .write(
+                            &mut debug_line,
+                            encoding,
+                            &debug_line_str_offsets,
+                            &debug_str_offsets,
+                        )
+                        .unwrap();
 
-                    let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                    dwarf.write(&mut sections).unwrap();
-
-                    let read_dwarf = sections.read(LittleEndian);
-                    let read_unit_header = read_dwarf.units().next().unwrap().unwrap();
-                    let read_unit = read_dwarf.unit(read_unit_header).unwrap();
-                    let read_unit = read_unit.unit_ref(&read_dwarf);
-                    let read_program = read_unit.line_program.clone().unwrap();
+                    let read_debug_line = read::DebugLine::new(debug_line.slice(), LittleEndian);
+                    let read_program = read_debug_line
+                        .program(debug_line_offset, address_size, None, None)
+                        .unwrap();
                     let read_header = read_program.header();
-                    let read_file = read_header.file(0).unwrap();
-                    let read_path = read_unit.attr_string(read_file.path_name()).unwrap();
-                    assert_eq!(read_path.slice(), file1.as_bytes());
+                    assert_eq!(read_header.file(0).unwrap().path_name(), expect_file);
                 }
             }
         }
@@ -2550,55 +1901,8 @@ mod tests {
 
     #[test]
     fn test_missing_comp_dir() {
-        for &version in &[2, 3, 4, 5] {
-            for &address_size in &[4, 8] {
-                for &format in &[Format::Dwarf32, Format::Dwarf64] {
-                    let encoding = Encoding {
-                        format,
-                        version,
-                        address_size,
-                    };
-                    let mut program = LineProgram::new(
-                        encoding,
-                        LineEncoding::default(),
-                        LineString::String(Vec::new()),
-                        None,
-                        LineString::String(Vec::new()),
-                        None,
-                    );
-                    // Ensure the program is not empty.
-                    let dir_id = program.default_directory();
-                    let file_id =
-                        program.add_file(LineString::String(b"file1".to_vec()), dir_id, None);
-                    program.set_address(Address::Constant(0x1000));
-                    program.row().file = file_id;
-                    program.row().line = 0x10000;
-                    program.generate_row();
-                    program.end_sequence(20);
-
-                    let mut unit = Unit::new(encoding, program);
-                    let root = unit.get_mut(unit.root());
-                    // Testing missing DW_AT_comp_dir/DW_AT_name.
-                    root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
-
-                    let mut dwarf = Dwarf::new();
-                    dwarf.units.add(unit);
-                    let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                    dwarf.write(&mut sections).unwrap();
-                    let read_dwarf = sections.read(LittleEndian);
-                    let _convert_dwarf =
-                        Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address)))
-                            .unwrap();
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn test_separate_working_dir() {
-        let working_dir = LineString::String(b"working".to_vec());
-        let source_dir = LineString::String(b"source".to_vec());
-        let source_file = LineString::String(b"file".to_vec());
+        let debug_line_str_offsets = DebugLineStrOffsets::none();
+        let debug_str_offsets = DebugStrOffsets::none();
 
         for &version in &[2, 3, 4, 5] {
             for &address_size in &[4, 8] {
@@ -2608,151 +1912,47 @@ mod tests {
                         version,
                         address_size,
                     };
-                    let mut program = LineProgram::new(
+                    let program = LineProgram::new(
                         encoding,
                         LineEncoding::default(),
-                        working_dir.clone(),
-                        Some(source_dir.clone()),
-                        source_file.clone(),
+                        LineString::String(Vec::new()),
+                        LineString::String(Vec::new()),
                         None,
                     );
 
-                    assert_eq!(
-                        &working_dir,
-                        program.get_directory(program.default_directory())
-                    );
+                    let mut debug_line = DebugLine::from(EndianVec::new(LittleEndian));
+                    let debug_line_offset = program
+                        .write(
+                            &mut debug_line,
+                            encoding,
+                            &debug_line_str_offsets,
+                            &debug_str_offsets,
+                        )
+                        .unwrap();
 
-                    // Ensure the program is not empty.
-                    let dir_id = program.add_directory(source_dir.clone());
-                    let file_id = program.add_file(source_file.clone(), dir_id, None);
-                    program.begin_sequence(Some(Address::Constant(0x1000)));
-                    program.row().file = file_id;
-                    program.row().line = 0x10000;
-                    program.generate_row();
-                    program.end_sequence(20);
+                    let read_debug_line = read::DebugLine::new(debug_line.slice(), LittleEndian);
+                    let read_program = read_debug_line
+                        .program(
+                            debug_line_offset,
+                            address_size,
+                            // Testing missing comp_dir/comp_name.
+                            None,
+                            None,
+                        )
+                        .unwrap();
 
-                    // Test LineProgram::from().
-                    let mut unit = Unit::new(encoding, program);
-                    let root = unit.get_mut(unit.root());
-                    root.set(
-                        constants::DW_AT_comp_dir,
-                        AttributeValue::String(b"working".to_vec()),
-                    );
-                    root.set(
-                        constants::DW_AT_name,
-                        AttributeValue::String(b"source/file".to_vec()),
-                    );
-                    root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
-
-                    let mut dwarf = Dwarf::new();
-                    dwarf.units.add(unit);
-
-                    let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                    dwarf.write(&mut sections).unwrap();
-                    let read_dwarf = sections.read(LittleEndian);
-
-                    let convert_dwarf =
-                        Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address)))
-                            .unwrap();
-                    let convert_unit = convert_dwarf.units.iter().next().unwrap().1;
-                    let convert_program = &convert_unit.line_program;
-
-                    assert_eq!(
-                        dwarf.get_line_string(&working_dir),
-                        convert_dwarf.get_line_string(
-                            convert_program.get_directory(convert_program.default_directory())
-                        ),
-                    );
-                    let (_file_id, file, dir_id) = convert_program.files().next().unwrap();
-                    let dir = convert_program.get_directory(dir_id);
-                    assert_eq!(
-                        dwarf.get_line_string(&source_file),
-                        convert_dwarf.get_line_string(file)
-                    );
-                    assert_eq!(
-                        dwarf.get_line_string(&source_dir),
-                        convert_dwarf.get_line_string(dir),
-                    );
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn test_file_source() {
-        let version = 5;
-
-        let source1 = "source1";
-
-        for &address_size in &[4, 8] {
-            for &format in &[Format::Dwarf32, Format::Dwarf64] {
-                let encoding = Encoding {
-                    format,
-                    version,
-                    address_size,
-                };
-
-                let sources: &mut [&mut dyn Fn(&mut Dwarf) -> LineString] = &mut [
-                    &mut |_dwarf| LineString::String(source1.as_bytes().to_vec()),
-                    &mut |dwarf| LineString::StringRef(dwarf.strings.add(source1)),
-                    &mut |dwarf| LineString::LineStringRef(dwarf.line_strings.add(source1)),
-                ];
-
-                for source in sources {
-                    let mut dwarf = Dwarf::new();
-                    let source = Some(source(&mut dwarf));
-
-                    let mut program = LineProgram::new(
-                        encoding,
-                        LineEncoding::default(),
-                        LineString::String(b"dir".to_vec()),
-                        None,
-                        LineString::String(b"file".to_vec()),
-                        Some(FileInfo {
-                            timestamp: 0,
-                            size: 0,
-                            md5: [0; 16],
-                            source,
-                        }),
-                    );
-                    program.file_has_source = true;
-
-                    let file_id = program.files().next().unwrap().0;
-                    program.begin_sequence(Some(Address::Constant(0x1000)));
-                    program.row().file = file_id;
-                    program.row().line = 0x10000;
-                    program.generate_row();
-                    program.end_sequence(20);
-
-                    let mut unit = Unit::new(encoding, program);
-                    let root = unit.get_mut(unit.root());
-                    root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
-                    dwarf.units.add(unit);
-
-                    let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                    dwarf.write(&mut sections).unwrap();
-
-                    let read_dwarf = sections.read(LittleEndian);
-                    let read_unit_header = read_dwarf.units().next().unwrap().unwrap();
-                    let read_unit = read_dwarf.unit(read_unit_header).unwrap();
-                    let read_unit = read_unit.unit_ref(&read_dwarf);
-                    let read_program = read_unit.line_program.clone().unwrap();
-                    let read_header = read_program.header();
-                    let read_file = read_header.file(0).unwrap();
-                    let read_source = read_unit.attr_string(read_file.source().unwrap()).unwrap();
-                    assert_eq!(read_source.slice(), source1.as_bytes());
-
-                    let convert_dwarf =
-                        Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address)))
-                            .unwrap();
-                    let (_, convert_unit) = convert_dwarf.units.iter().next().unwrap();
-                    let convert_program = &convert_unit.line_program;
-                    let convert_file_id = convert_program.files().next().unwrap().0;
-                    let convert_file_info = convert_program.get_file_info(convert_file_id);
-                    assert_eq!(
-                        convert_dwarf.get_line_string(convert_file_info.source.as_ref().unwrap()),
-                        source1.as_bytes(),
-                    );
+                    let dwarf = read::Dwarf::default();
+                    let mut convert_line_strings = LineStringTable::default();
+                    let mut convert_strings = StringTable::default();
+                    let convert_address = &|address| Some(Address::Constant(address));
+                    LineProgram::from(
+                        read_program,
+                        &dwarf,
+                        &mut convert_line_strings,
+                        &mut convert_strings,
+                        convert_address,
+                    )
+                    .unwrap();
                 }
             }
         }

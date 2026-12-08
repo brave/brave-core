@@ -1,8 +1,8 @@
 windows_link::link!("cfgmgr32.dll" "system" fn CMP_WaitNoPendingInstallEvents(dwtimeout : u32) -> u32);
 #[cfg(feature = "Win32_Data_HtmlHelp")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Add_Empty_Log_Conf(plclogconf : *mut usize, dndevinst : u32, priority : super::super::Data::HtmlHelp:: PRIORITY, ulflags : u32) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Add_Empty_Log_Conf(plclogconf : *mut usize, dndevinst : u32, priority : super::super::Data::HtmlHelp::PRIORITY, ulflags : u32) -> CONFIGRET);
 #[cfg(feature = "Win32_Data_HtmlHelp")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Add_Empty_Log_Conf_Ex(plclogconf : *mut usize, dndevinst : u32, priority : super::super::Data::HtmlHelp:: PRIORITY, ulflags : u32, hmachine : isize) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Add_Empty_Log_Conf_Ex(plclogconf : *mut usize, dndevinst : u32, priority : super::super::Data::HtmlHelp::PRIORITY, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Add_IDA(dndevinst : u32, pszid : windows_sys::core::PCSTR, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Add_IDW(dndevinst : u32, pszid : windows_sys::core::PCWSTR, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Add_ID_ExA(dndevinst : u32, pszid : windows_sys::core::PCSTR, ulflags : u32, hmachine : isize) -> CONFIGRET);
@@ -60,12 +60,14 @@ windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_NameA(classguid : *c
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_NameW(classguid : *const windows_sys::core::GUID, buffer : windows_sys::core::PWSTR, pullength : *mut u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Name_ExA(classguid : *const windows_sys::core::GUID, buffer : windows_sys::core::PSTR, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Name_ExW(classguid : *const windows_sys::core::GUID, buffer : windows_sys::core::PWSTR, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_PropertyW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Property_ExW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Property_Keys(classguid : *const windows_sys::core::GUID, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32) -> CONFIGRET);
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Property_Keys_Ex(classguid : *const windows_sys::core::GUID, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_PropertyW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Property_ExW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Property_Keys(classguid : *const windows_sys::core::GUID, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32) -> CONFIGRET);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Property_Keys_Ex(classguid : *const windows_sys::core::GUID, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Registry_PropertyA(classguid : *const windows_sys::core::GUID, ulproperty : u32, pulregdatatype : *mut u32, buffer : *mut core::ffi::c_void, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Class_Registry_PropertyW(classguid : *const windows_sys::core::GUID, ulproperty : u32, pulregdatatype : *mut u32, buffer : *mut core::ffi::c_void, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Depth(puldepth : *mut u32, dndevinst : u32, ulflags : u32) -> CONFIGRET);
@@ -74,12 +76,14 @@ windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Custom_PropertyA(d
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Custom_PropertyW(dndevinst : u32, pszcustompropertyname : windows_sys::core::PCWSTR, pulregdatatype : *mut u32, buffer : *mut core::ffi::c_void, pullength : *mut u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Custom_Property_ExA(dndevinst : u32, pszcustompropertyname : windows_sys::core::PCSTR, pulregdatatype : *mut u32, buffer : *mut core::ffi::c_void, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Custom_Property_ExW(dndevinst : u32, pszcustompropertyname : windows_sys::core::PCWSTR, pulregdatatype : *mut u32, buffer : *mut core::ffi::c_void, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_PropertyW(dndevinst : u32, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Property_ExW(dndevinst : u32, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Property_Keys(dndevinst : u32, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32) -> CONFIGRET);
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Property_Keys_Ex(dndevinst : u32, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_PropertyW(dndevinst : u32, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Property_ExW(dndevinst : u32, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Property_Keys(dndevinst : u32, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32) -> CONFIGRET);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Property_Keys_Ex(dndevinst : u32, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Registry_PropertyA(dndevinst : u32, ulproperty : u32, pulregdatatype : *mut u32, buffer : *mut core::ffi::c_void, pullength : *mut u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Registry_PropertyW(dndevinst : u32, ulproperty : u32, pulregdatatype : *mut u32, buffer : *mut core::ffi::c_void, pullength : *mut u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_DevNode_Registry_Property_ExA(dndevinst : u32, ulproperty : u32, pulregdatatype : *mut u32, buffer : *mut core::ffi::c_void, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
@@ -112,12 +116,14 @@ windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_List_Size
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_List_SizeW(pullen : *mut u32, interfaceclassguid : *const windows_sys::core::GUID, pdeviceid : windows_sys::core::PCWSTR, ulflags : CM_GET_DEVICE_INTERFACE_LIST_FLAGS) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_List_Size_ExA(pullen : *mut u32, interfaceclassguid : *const windows_sys::core::GUID, pdeviceid : windows_sys::core::PCSTR, ulflags : CM_GET_DEVICE_INTERFACE_LIST_FLAGS, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_List_Size_ExW(pullen : *mut u32, interfaceclassguid : *const windows_sys::core::GUID, pdeviceid : windows_sys::core::PCWSTR, ulflags : CM_GET_DEVICE_INTERFACE_LIST_FLAGS, hmachine : isize) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_PropertyW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_Property_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_Property_KeysW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32) -> CONFIGRET);
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_Property_Keys_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_PropertyW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_Property_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_Property_KeysW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32) -> CONFIGRET);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Device_Interface_Property_Keys_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_First_Log_Conf(plclogconf : *mut usize, dndevinst : u32, ulflags : CM_LOG_CONF) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_First_Log_Conf_Ex(plclogconf : *mut usize, dndevinst : u32, ulflags : CM_LOG_CONF, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Get_Global_State(pulstate : *mut u32, ulflags : u32) -> CONFIGRET);
@@ -167,25 +173,25 @@ windows_link::link!("cfgmgr32.dll" "system" fn CM_Move_DevNode(dnfromdevinst : u
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Move_DevNode_Ex(dnfromdevinst : u32, dntodevinst : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Next_Range(preelement : *mut usize, pullstart : *mut u64, pullend : *mut u64, ulflags : u32) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Class_KeyA(classguid : *const windows_sys::core::GUID, pszclassname : windows_sys::core::PCSTR, samdesired : u32, disposition : u32, phkclass : *mut super::super::System::Registry:: HKEY, ulflags : u32) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Class_KeyA(classguid : *const windows_sys::core::GUID, pszclassname : windows_sys::core::PCSTR, samdesired : u32, disposition : u32, phkclass : *mut super::super::System::Registry::HKEY, ulflags : u32) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Class_KeyW(classguid : *const windows_sys::core::GUID, pszclassname : windows_sys::core::PCWSTR, samdesired : u32, disposition : u32, phkclass : *mut super::super::System::Registry:: HKEY, ulflags : u32) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Class_KeyW(classguid : *const windows_sys::core::GUID, pszclassname : windows_sys::core::PCWSTR, samdesired : u32, disposition : u32, phkclass : *mut super::super::System::Registry::HKEY, ulflags : u32) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Class_Key_ExA(classguid : *const windows_sys::core::GUID, pszclassname : windows_sys::core::PCSTR, samdesired : u32, disposition : u32, phkclass : *mut super::super::System::Registry:: HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Class_Key_ExA(classguid : *const windows_sys::core::GUID, pszclassname : windows_sys::core::PCSTR, samdesired : u32, disposition : u32, phkclass : *mut super::super::System::Registry::HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Class_Key_ExW(classguid : *const windows_sys::core::GUID, pszclassname : windows_sys::core::PCWSTR, samdesired : u32, disposition : u32, phkclass : *mut super::super::System::Registry:: HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Class_Key_ExW(classguid : *const windows_sys::core::GUID, pszclassname : windows_sys::core::PCWSTR, samdesired : u32, disposition : u32, phkclass : *mut super::super::System::Registry::HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_DevNode_Key(dndevnode : u32, samdesired : u32, ulhardwareprofile : u32, disposition : u32, phkdevice : *mut super::super::System::Registry:: HKEY, ulflags : u32) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_DevNode_Key(dndevnode : u32, samdesired : u32, ulhardwareprofile : u32, disposition : u32, phkdevice : *mut super::super::System::Registry::HKEY, ulflags : u32) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_DevNode_Key_Ex(dndevnode : u32, samdesired : u32, ulhardwareprofile : u32, disposition : u32, phkdevice : *mut super::super::System::Registry:: HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_DevNode_Key_Ex(dndevnode : u32, samdesired : u32, ulhardwareprofile : u32, disposition : u32, phkdevice : *mut super::super::System::Registry::HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Device_Interface_KeyA(pszdeviceinterface : windows_sys::core::PCSTR, samdesired : u32, disposition : u32, phkdeviceinterface : *mut super::super::System::Registry:: HKEY, ulflags : u32) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Device_Interface_KeyA(pszdeviceinterface : windows_sys::core::PCSTR, samdesired : u32, disposition : u32, phkdeviceinterface : *mut super::super::System::Registry::HKEY, ulflags : u32) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Device_Interface_KeyW(pszdeviceinterface : windows_sys::core::PCWSTR, samdesired : u32, disposition : u32, phkdeviceinterface : *mut super::super::System::Registry:: HKEY, ulflags : u32) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Device_Interface_KeyW(pszdeviceinterface : windows_sys::core::PCWSTR, samdesired : u32, disposition : u32, phkdeviceinterface : *mut super::super::System::Registry::HKEY, ulflags : u32) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Device_Interface_Key_ExA(pszdeviceinterface : windows_sys::core::PCSTR, samdesired : u32, disposition : u32, phkdeviceinterface : *mut super::super::System::Registry:: HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Device_Interface_Key_ExA(pszdeviceinterface : windows_sys::core::PCSTR, samdesired : u32, disposition : u32, phkdeviceinterface : *mut super::super::System::Registry::HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Device_Interface_Key_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, samdesired : u32, disposition : u32, phkdeviceinterface : *mut super::super::System::Registry:: HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Open_Device_Interface_Key_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, samdesired : u32, disposition : u32, phkdeviceinterface : *mut super::super::System::Registry::HKEY, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Query_And_Remove_SubTreeA(dnancestor : u32, pvetotype : *mut PNP_VETO_TYPE, pszvetoname : windows_sys::core::PSTR, ulnamelength : u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Query_And_Remove_SubTreeW(dnancestor : u32, pvetotype : *mut PNP_VETO_TYPE, pszvetoname : windows_sys::core::PWSTR, ulnamelength : u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Query_And_Remove_SubTree_ExA(dnancestor : u32, pvetotype : *mut PNP_VETO_TYPE, pszvetoname : windows_sys::core::PSTR, ulnamelength : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
@@ -205,6 +211,7 @@ windows_link::link!("cfgmgr32.dll" "system" fn CM_Register_Device_InterfaceA(dnd
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Register_Device_InterfaceW(dndevinst : u32, interfaceclassguid : *const windows_sys::core::GUID, pszreference : windows_sys::core::PCWSTR, pszdeviceinterface : windows_sys::core::PWSTR, pullength : *mut u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Register_Device_Interface_ExA(dndevinst : u32, interfaceclassguid : *const windows_sys::core::GUID, pszreference : windows_sys::core::PCSTR, pszdeviceinterface : windows_sys::core::PSTR, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Register_Device_Interface_ExW(dndevinst : u32, interfaceclassguid : *const windows_sys::core::GUID, pszreference : windows_sys::core::PCWSTR, pszdeviceinterface : windows_sys::core::PWSTR, pullength : *mut u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Register_Notification(pfilter : *const CM_NOTIFY_FILTER, pcontext : *const core::ffi::c_void, pcallback : PCM_NOTIFY_CALLBACK, pnotifycontext : *mut HCMNOTIFICATION) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Remove_SubTree(dnancestor : u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Remove_SubTree_Ex(dnancestor : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
@@ -216,26 +223,26 @@ windows_link::link!("cfgmgr32.dll" "system" fn CM_Request_Eject_PC() -> CONFIGRE
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Request_Eject_PC_Ex(hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Run_Detection(ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Run_Detection_Ex(ulflags : u32, hmachine : isize) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Class_PropertyW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Class_Property_ExW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Class_PropertyW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Class_Property_ExW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Class_Registry_PropertyA(classguid : *const windows_sys::core::GUID, ulproperty : u32, buffer : *const core::ffi::c_void, ullength : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Class_Registry_PropertyW(classguid : *const windows_sys::core::GUID, ulproperty : u32, buffer : *const core::ffi::c_void, ullength : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_Problem(dndevinst : u32, ulproblem : u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_Problem_Ex(dndevinst : u32, ulproblem : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_PropertyW(dndevinst : u32, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_Property_ExW(dndevinst : u32, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_PropertyW(dndevinst : u32, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_Property_ExW(dndevinst : u32, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_Registry_PropertyA(dndevinst : u32, ulproperty : u32, buffer : *const core::ffi::c_void, ullength : u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_Registry_PropertyW(dndevinst : u32, ulproperty : u32, buffer : *const core::ffi::c_void, ullength : u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_Registry_Property_ExA(dndevinst : u32, ulproperty : u32, buffer : *const core::ffi::c_void, ullength : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_DevNode_Registry_Property_ExW(dndevinst : u32, ulproperty : u32, buffer : *const core::ffi::c_void, ullength : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Device_Interface_PropertyW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32) -> CONFIGRET);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Device_Interface_Property_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Device_Interface_PropertyW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32) -> CONFIGRET);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_Device_Interface_Property_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_HW_Prof(ulhardwareprofile : u32, ulflags : u32) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_HW_Prof_Ex(ulhardwareprofile : u32, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Set_HW_Prof_FlagsA(pdeviceid : windows_sys::core::PCSTR, ulconfig : u32, ulvalue : u32, ulflags : u32) -> CONFIGRET);
@@ -252,17 +259,28 @@ windows_link::link!("cfgmgr32.dll" "system" fn CM_Unregister_Device_InterfaceW(p
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Unregister_Device_Interface_ExA(pszdeviceinterface : windows_sys::core::PCSTR, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Unregister_Device_Interface_ExW(pszdeviceinterface : windows_sys::core::PCWSTR, ulflags : u32, hmachine : isize) -> CONFIGRET);
 windows_link::link!("cfgmgr32.dll" "system" fn CM_Unregister_Notification(notifycontext : HCMNOTIFICATION) -> CONFIGRET);
-windows_link::link!("newdev.dll" "system" fn DiInstallDevice(hwndparent : super::super::Foundation:: HWND, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *const SP_DRVINFO_DATA_V2_W, flags : DIINSTALLDEVICE_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn DiInstallDriverA(hwndparent : super::super::Foundation:: HWND, infpath : windows_sys::core::PCSTR, flags : DIINSTALLDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn DiInstallDriverW(hwndparent : super::super::Foundation:: HWND, infpath : windows_sys::core::PCWSTR, flags : DIINSTALLDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn DiRollbackDriver(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, hwndparent : super::super::Foundation:: HWND, flags : DIROLLBACKDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn DiShowUpdateDevice(hwndparent : super::super::Foundation:: HWND, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, flags : u32, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn DiShowUpdateDriver(hwndparent : super::super::Foundation:: HWND, filepath : windows_sys::core::PCWSTR, flags : u32, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn DiUninstallDevice(hwndparent : super::super::Foundation:: HWND, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, flags : u32, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn DiUninstallDriverA(hwndparent : super::super::Foundation:: HWND, infpath : windows_sys::core::PCSTR, flags : DIUNINSTALLDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn DiUninstallDriverW(hwndparent : super::super::Foundation:: HWND, infpath : windows_sys::core::PCWSTR, flags : DIUNINSTALLDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn InstallHinfSectionA(window : super::super::Foundation:: HWND, modulehandle : super::super::Foundation:: HINSTANCE, commandline : windows_sys::core::PCSTR, showcommand : i32));
-windows_link::link!("setupapi.dll" "system" fn InstallHinfSectionW(window : super::super::Foundation:: HWND, modulehandle : super::super::Foundation:: HINSTANCE, commandline : windows_sys::core::PCWSTR, showcommand : i32));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiInstallDevice(hwndparent : super::super::Foundation::HWND, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *const SP_DRVINFO_DATA_V2_W, flags : DIINSTALLDEVICE_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiInstallDriverA(hwndparent : super::super::Foundation::HWND, infpath : windows_sys::core::PCSTR, flags : DIINSTALLDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiInstallDriverW(hwndparent : super::super::Foundation::HWND, infpath : windows_sys::core::PCWSTR, flags : DIINSTALLDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiRollbackDriver(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, hwndparent : super::super::Foundation::HWND, flags : DIROLLBACKDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiShowUpdateDevice(hwndparent : super::super::Foundation::HWND, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, flags : u32, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiShowUpdateDriver(hwndparent : super::super::Foundation::HWND, filepath : windows_sys::core::PCWSTR, flags : u32, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiUninstallDevice(hwndparent : super::super::Foundation::HWND, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, flags : u32, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiUninstallDriverA(hwndparent : super::super::Foundation::HWND, infpath : windows_sys::core::PCSTR, flags : DIUNINSTALLDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn DiUninstallDriverW(hwndparent : super::super::Foundation::HWND, infpath : windows_sys::core::PCWSTR, flags : DIUNINSTALLDRIVER_FLAGS, needreboot : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn InstallHinfSectionA(window : super::super::Foundation::HWND, modulehandle : super::super::Foundation::HINSTANCE, commandline : windows_sys::core::PCSTR, showcommand : i32));
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn InstallHinfSectionW(window : super::super::Foundation::HWND, modulehandle : super::super::Foundation::HINSTANCE, commandline : windows_sys::core::PCWSTR, showcommand : i32));
 windows_link::link!("setupapi.dll" "system" fn SetupAddInstallSectionToDiskSpaceListA(diskspace : *const core::ffi::c_void, infhandle : *const core::ffi::c_void, layoutinfhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, reserved1 : *const core::ffi::c_void, reserved2 : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupAddInstallSectionToDiskSpaceListW(diskspace : *const core::ffi::c_void, infhandle : *const core::ffi::c_void, layoutinfhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCWSTR, reserved1 : *const core::ffi::c_void, reserved2 : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupAddSectionToDiskSpaceListA(diskspace : *const core::ffi::c_void, infhandle : *const core::ffi::c_void, listinfhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, operation : SETUP_FILE_OPERATION, reserved1 : *const core::ffi::c_void, reserved2 : u32) -> windows_sys::core::BOOL);
@@ -273,18 +291,24 @@ windows_link::link!("setupapi.dll" "system" fn SetupAddToSourceListA(flags : u32
 windows_link::link!("setupapi.dll" "system" fn SetupAddToSourceListW(flags : u32, source : windows_sys::core::PCWSTR) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupAdjustDiskSpaceListA(diskspace : *const core::ffi::c_void, driveroot : windows_sys::core::PCSTR, amount : i64, reserved1 : *const core::ffi::c_void, reserved2 : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupAdjustDiskSpaceListW(diskspace : *const core::ffi::c_void, driveroot : windows_sys::core::PCWSTR, amount : i64, reserved1 : *const core::ffi::c_void, reserved2 : u32) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupBackupErrorA(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCSTR, sourcefile : windows_sys::core::PCSTR, targetfile : windows_sys::core::PCSTR, win32errorcode : u32, style : u32) -> u32);
-windows_link::link!("setupapi.dll" "system" fn SetupBackupErrorW(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCWSTR, sourcefile : windows_sys::core::PCWSTR, targetfile : windows_sys::core::PCWSTR, win32errorcode : u32, style : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupBackupErrorA(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCSTR, sourcefile : windows_sys::core::PCSTR, targetfile : windows_sys::core::PCSTR, win32errorcode : u32, style : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupBackupErrorW(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCWSTR, sourcefile : windows_sys::core::PCWSTR, targetfile : windows_sys::core::PCWSTR, win32errorcode : u32, style : u32) -> u32);
 windows_link::link!("setupapi.dll" "system" fn SetupCancelTemporarySourceList() -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupCloseFileQueue(queuehandle : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupCloseInfFile(infhandle : *const core::ffi::c_void));
 windows_link::link!("setupapi.dll" "system" fn SetupCloseLog());
-windows_link::link!("setupapi.dll" "system" fn SetupCommitFileQueueA(owner : super::super::Foundation:: HWND, queuehandle : *const core::ffi::c_void, msghandler : PSP_FILE_CALLBACK_A, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupCommitFileQueueW(owner : super::super::Foundation:: HWND, queuehandle : *const core::ffi::c_void, msghandler : PSP_FILE_CALLBACK_W, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupCommitFileQueueA(owner : super::super::Foundation::HWND, queuehandle : *const core::ffi::c_void, msghandler : PSP_FILE_CALLBACK_A, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupCommitFileQueueW(owner : super::super::Foundation::HWND, queuehandle : *const core::ffi::c_void, msghandler : PSP_FILE_CALLBACK_W, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupConfigureWmiFromInfSectionA(infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupConfigureWmiFromInfSectionW(infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCWSTR, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupCopyErrorA(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCSTR, diskname : windows_sys::core::PCSTR, pathtosource : windows_sys::core::PCSTR, sourcefile : windows_sys::core::PCSTR, targetpathfile : windows_sys::core::PCSTR, win32errorcode : u32, style : u32, pathbuffer : windows_sys::core::PSTR, pathbuffersize : u32, pathrequiredsize : *mut u32) -> u32);
-windows_link::link!("setupapi.dll" "system" fn SetupCopyErrorW(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCWSTR, diskname : windows_sys::core::PCWSTR, pathtosource : windows_sys::core::PCWSTR, sourcefile : windows_sys::core::PCWSTR, targetpathfile : windows_sys::core::PCWSTR, win32errorcode : u32, style : u32, pathbuffer : windows_sys::core::PWSTR, pathbuffersize : u32, pathrequiredsize : *mut u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupCopyErrorA(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCSTR, diskname : windows_sys::core::PCSTR, pathtosource : windows_sys::core::PCSTR, sourcefile : windows_sys::core::PCSTR, targetpathfile : windows_sys::core::PCSTR, win32errorcode : u32, style : u32, pathbuffer : windows_sys::core::PSTR, pathbuffersize : u32, pathrequiredsize : *mut u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupCopyErrorW(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCWSTR, diskname : windows_sys::core::PCWSTR, pathtosource : windows_sys::core::PCWSTR, sourcefile : windows_sys::core::PCWSTR, targetpathfile : windows_sys::core::PCWSTR, win32errorcode : u32, style : u32, pathbuffer : windows_sys::core::PWSTR, pathbuffersize : u32, pathrequiredsize : *mut u32) -> u32);
 windows_link::link!("setupapi.dll" "system" fn SetupCopyOEMInfA(sourceinffilename : windows_sys::core::PCSTR, oemsourcemedialocation : windows_sys::core::PCSTR, oemsourcemediatype : OEM_SOURCE_MEDIA_TYPE, copystyle : SP_COPY_STYLE, destinationinffilename : windows_sys::core::PSTR, destinationinffilenamesize : u32, requiredsize : *mut u32, destinationinffilenamecomponent : *mut windows_sys::core::PSTR) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupCopyOEMInfW(sourceinffilename : windows_sys::core::PCWSTR, oemsourcemedialocation : windows_sys::core::PCWSTR, oemsourcemediatype : OEM_SOURCE_MEDIA_TYPE, copystyle : SP_COPY_STYLE, destinationinffilename : windows_sys::core::PWSTR, destinationinffilenamesize : u32, requiredsize : *mut u32, destinationinffilenamecomponent : *mut windows_sys::core::PWSTR) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupCreateDiskSpaceListA(reserved1 : *const core::ffi::c_void, reserved2 : u32, flags : u32) -> *mut core::ffi::c_void);
@@ -293,8 +317,10 @@ windows_link::link!("setupapi.dll" "system" fn SetupDecompressOrCopyFileA(source
 windows_link::link!("setupapi.dll" "system" fn SetupDecompressOrCopyFileW(sourcefilename : windows_sys::core::PCWSTR, targetfilename : windows_sys::core::PCWSTR, compressiontype : *const FILE_COMPRESSION_TYPE) -> u32);
 windows_link::link!("setupapi.dll" "system" fn SetupDefaultQueueCallbackA(context : *const core::ffi::c_void, notification : u32, param1 : usize, param2 : usize) -> u32);
 windows_link::link!("setupapi.dll" "system" fn SetupDefaultQueueCallbackW(context : *const core::ffi::c_void, notification : u32, param1 : usize, param2 : usize) -> u32);
-windows_link::link!("setupapi.dll" "system" fn SetupDeleteErrorA(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, win32errorcode : u32, style : u32) -> u32);
-windows_link::link!("setupapi.dll" "system" fn SetupDeleteErrorW(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, win32errorcode : u32, style : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDeleteErrorA(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCSTR, file : windows_sys::core::PCSTR, win32errorcode : u32, style : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDeleteErrorW(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCWSTR, file : windows_sys::core::PCWSTR, win32errorcode : u32, style : u32) -> u32);
 windows_link::link!("setupapi.dll" "system" fn SetupDestroyDiskSpaceList(diskspace : *mut core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiAskForOEMDisk(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiBuildClassInfoList(flags : u32, classguidlist : *mut windows_sys::core::GUID, classguidlistsize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
@@ -313,19 +339,24 @@ windows_link::link!("setupapi.dll" "system" fn SetupDiClassNameFromGuidExA(class
 windows_link::link!("setupapi.dll" "system" fn SetupDiClassNameFromGuidExW(classguid : *const windows_sys::core::GUID, classname : windows_sys::core::PWSTR, classnamesize : u32, requiredsize : *mut u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiClassNameFromGuidW(classguid : *const windows_sys::core::GUID, classname : windows_sys::core::PWSTR, classnamesize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDevRegKeyA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, scope : u32, hwprofile : u32, keytype : u32, infhandle : *const core::ffi::c_void, infsectionname : windows_sys::core::PCSTR) -> super::super::System::Registry:: HKEY);
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDevRegKeyA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, scope : u32, hwprofile : u32, keytype : u32, infhandle : *const core::ffi::c_void, infsectionname : windows_sys::core::PCSTR) -> super::super::System::Registry::HKEY);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDevRegKeyW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, scope : u32, hwprofile : u32, keytype : u32, infhandle : *const core::ffi::c_void, infsectionname : windows_sys::core::PCWSTR) -> super::super::System::Registry:: HKEY);
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoA(deviceinfoset : HDEVINFO, devicename : windows_sys::core::PCSTR, classguid : *const windows_sys::core::GUID, devicedescription : windows_sys::core::PCSTR, hwndparent : super::super::Foundation:: HWND, creationflags : SETUP_DI_DEVICE_CREATION_FLAGS, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoList(classguid : *const windows_sys::core::GUID, hwndparent : super::super::Foundation:: HWND) -> HDEVINFO);
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoListExA(classguid : *const windows_sys::core::GUID, hwndparent : super::super::Foundation:: HWND, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> HDEVINFO);
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoListExW(classguid : *const windows_sys::core::GUID, hwndparent : super::super::Foundation:: HWND, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> HDEVINFO);
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoW(deviceinfoset : HDEVINFO, devicename : windows_sys::core::PCWSTR, classguid : *const windows_sys::core::GUID, devicedescription : windows_sys::core::PCWSTR, hwndparent : super::super::Foundation:: HWND, creationflags : SETUP_DI_DEVICE_CREATION_FLAGS, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDevRegKeyW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, scope : u32, hwprofile : u32, keytype : u32, infhandle : *const core::ffi::c_void, infsectionname : windows_sys::core::PCWSTR) -> super::super::System::Registry::HKEY);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoA(deviceinfoset : HDEVINFO, devicename : windows_sys::core::PCSTR, classguid : *const windows_sys::core::GUID, devicedescription : windows_sys::core::PCSTR, hwndparent : super::super::Foundation::HWND, creationflags : SETUP_DI_DEVICE_CREATION_FLAGS, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoList(classguid : *const windows_sys::core::GUID, hwndparent : super::super::Foundation::HWND) -> HDEVINFO);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoListExA(classguid : *const windows_sys::core::GUID, hwndparent : super::super::Foundation::HWND, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> HDEVINFO);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoListExW(classguid : *const windows_sys::core::GUID, hwndparent : super::super::Foundation::HWND, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> HDEVINFO);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInfoW(deviceinfoset : HDEVINFO, devicename : windows_sys::core::PCWSTR, classguid : *const windows_sys::core::GUID, devicedescription : windows_sys::core::PCWSTR, hwndparent : super::super::Foundation::HWND, creationflags : SETUP_DI_DEVICE_CREATION_FLAGS, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInterfaceA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, interfaceclassguid : *const windows_sys::core::GUID, referencestring : windows_sys::core::PCSTR, creationflags : u32, deviceinterfacedata : *mut SP_DEVICE_INTERFACE_DATA) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInterfaceRegKeyA(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, reserved : u32, samdesired : u32, infhandle : *const core::ffi::c_void, infsectionname : windows_sys::core::PCSTR) -> super::super::System::Registry:: HKEY);
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInterfaceRegKeyA(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, reserved : u32, samdesired : u32, infhandle : *const core::ffi::c_void, infsectionname : windows_sys::core::PCSTR) -> super::super::System::Registry::HKEY);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInterfaceRegKeyW(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, reserved : u32, samdesired : u32, infhandle : *const core::ffi::c_void, infsectionname : windows_sys::core::PCWSTR) -> super::super::System::Registry:: HKEY);
+windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInterfaceRegKeyW(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, reserved : u32, samdesired : u32, infhandle : *const core::ffi::c_void, infsectionname : windows_sys::core::PCWSTR) -> super::super::System::Registry::HKEY);
 windows_link::link!("setupapi.dll" "system" fn SetupDiCreateDeviceInterfaceW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, interfaceclassguid : *const windows_sys::core::GUID, referencestring : windows_sys::core::PCWSTR, creationflags : u32, deviceinterfacedata : *mut SP_DEVICE_INTERFACE_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiDeleteDevRegKey(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, scope : u32, hwprofile : u32, keytype : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiDeleteDeviceInfo(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
@@ -335,11 +366,13 @@ windows_link::link!("setupapi.dll" "system" fn SetupDiDeleteDeviceInterfaceRegKe
 windows_link::link!("setupapi.dll" "system" fn SetupDiDestroyClassImageList(classimagelistdata : *const SP_CLASSIMAGELIST_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiDestroyDeviceInfoList(deviceinfoset : HDEVINFO) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiDestroyDriverInfoList(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, drivertype : SETUP_DI_DRIVER_TYPE) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiDrawMiniIcon(hdc : super::super::Graphics::Gdi:: HDC, rc : super::super::Foundation:: RECT, miniiconindex : i32, flags : u32) -> i32);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiDrawMiniIcon(hdc : super::super::Graphics::Gdi::HDC, rc : super::super::Foundation::RECT, miniiconindex : i32, flags : u32) -> i32);
 windows_link::link!("setupapi.dll" "system" fn SetupDiEnumDeviceInfo(deviceinfoset : HDEVINFO, memberindex : u32, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiEnumDeviceInterfaces(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, interfaceclassguid : *const windows_sys::core::GUID, memberindex : u32, deviceinterfacedata : *mut SP_DEVICE_INTERFACE_DATA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiEnumDriverInfoA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, drivertype : SETUP_DI_DRIVER_TYPE, memberindex : u32, driverinfodata : *mut SP_DRVINFO_DATA_V2_A) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiEnumDriverInfoW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, drivertype : SETUP_DI_DRIVER_TYPE, memberindex : u32, driverinfodata : *mut SP_DRVINFO_DATA_V2_W) -> windows_sys::core::BOOL);
 #[cfg(all(feature = "Win32_System_Diagnostics_Debug", feature = "Win32_System_SystemInformation"))]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetActualModelsSectionA(context : *const INFCONTEXT, alternateplatforminfo : *const SP_ALTPLATFORM_INFO_V2, infsectionwithext : windows_sys::core::PSTR, infsectionwithextsize : u32, requiredsize : *mut u32, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
@@ -356,14 +389,18 @@ windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDescriptionA(class
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDescriptionExA(classguid : *const windows_sys::core::GUID, classdescription : windows_sys::core::PSTR, classdescriptionsize : u32, requiredsize : *mut u32, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDescriptionExW(classguid : *const windows_sys::core::GUID, classdescription : windows_sys::core::PWSTR, classdescriptionsize : u32, requiredsize : *mut u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDescriptionW(classguid : *const windows_sys::core::GUID, classdescription : windows_sys::core::PWSTR, classdescriptionsize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
-#[cfg(all(feature = "Win32_Graphics_Gdi", feature = "Win32_UI_Controls", feature = "Win32_UI_WindowsAndMessaging"))]
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevPropertySheetsA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertysheetheader : *const super::super::UI::Controls:: PROPSHEETHEADERA_V2, propertysheetheaderpagelistsize : u32, requiredsize : *mut u32, propertysheettype : u32) -> windows_sys::core::BOOL);
-#[cfg(all(feature = "Win32_Graphics_Gdi", feature = "Win32_UI_Controls", feature = "Win32_UI_WindowsAndMessaging"))]
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevPropertySheetsW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertysheetheader : *const super::super::UI::Controls:: PROPSHEETHEADERW_V2, propertysheetheaderpagelistsize : u32, requiredsize : *mut u32, propertysheettype : u32) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevsA(classguid : *const windows_sys::core::GUID, enumerator : windows_sys::core::PCSTR, hwndparent : super::super::Foundation:: HWND, flags : SETUP_DI_GET_CLASS_DEVS_FLAGS) -> HDEVINFO);
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevsExA(classguid : *const windows_sys::core::GUID, enumerator : windows_sys::core::PCSTR, hwndparent : super::super::Foundation:: HWND, flags : SETUP_DI_GET_CLASS_DEVS_FLAGS, deviceinfoset : HDEVINFO, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> HDEVINFO);
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevsExW(classguid : *const windows_sys::core::GUID, enumerator : windows_sys::core::PCWSTR, hwndparent : super::super::Foundation:: HWND, flags : SETUP_DI_GET_CLASS_DEVS_FLAGS, deviceinfoset : HDEVINFO, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> HDEVINFO);
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevsW(classguid : *const windows_sys::core::GUID, enumerator : windows_sys::core::PCWSTR, hwndparent : super::super::Foundation:: HWND, flags : SETUP_DI_GET_CLASS_DEVS_FLAGS) -> HDEVINFO);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi", feature = "Win32_UI_Controls", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevPropertySheetsA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertysheetheader : *const super::super::UI::Controls::PROPSHEETHEADERA_V2, propertysheetheaderpagelistsize : u32, requiredsize : *mut u32, propertysheettype : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi", feature = "Win32_UI_Controls", feature = "Win32_UI_WindowsAndMessaging"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevPropertySheetsW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertysheetheader : *const super::super::UI::Controls::PROPSHEETHEADERW_V2, propertysheetheaderpagelistsize : u32, requiredsize : *mut u32, propertysheettype : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevsA(classguid : *const windows_sys::core::GUID, enumerator : windows_sys::core::PCSTR, hwndparent : super::super::Foundation::HWND, flags : SETUP_DI_GET_CLASS_DEVS_FLAGS) -> HDEVINFO);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevsExA(classguid : *const windows_sys::core::GUID, enumerator : windows_sys::core::PCSTR, hwndparent : super::super::Foundation::HWND, flags : SETUP_DI_GET_CLASS_DEVS_FLAGS, deviceinfoset : HDEVINFO, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> HDEVINFO);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevsExW(classguid : *const windows_sys::core::GUID, enumerator : windows_sys::core::PCWSTR, hwndparent : super::super::Foundation::HWND, flags : SETUP_DI_GET_CLASS_DEVS_FLAGS, deviceinfoset : HDEVINFO, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> HDEVINFO);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassDevsW(classguid : *const windows_sys::core::GUID, enumerator : windows_sys::core::PCWSTR, hwndparent : super::super::Foundation::HWND, flags : SETUP_DI_GET_CLASS_DEVS_FLAGS) -> HDEVINFO);
 #[cfg(feature = "Win32_UI_Controls")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassImageIndex(classimagelistdata : *const SP_CLASSIMAGELIST_DATA, classguid : *const windows_sys::core::GUID, imageindex : *mut i32) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_Controls")]
@@ -374,37 +411,49 @@ windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassImageListExA(class
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassImageListExW(classimagelistdata : *mut SP_CLASSIMAGELIST_DATA, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassInstallParamsA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, classinstallparams : *mut SP_CLASSINSTALL_HEADER, classinstallparamssize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassInstallParamsW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, classinstallparams : *mut SP_CLASSINSTALL_HEADER, classinstallparamssize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassPropertyExW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, flags : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassPropertyKeys(classguid : *const windows_sys::core::GUID, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : u32, requiredpropertykeycount : *mut u32, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassPropertyKeysExW(classguid : *const windows_sys::core::GUID, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : u32, requiredpropertykeycount : *mut u32, flags : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassPropertyW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassPropertyExW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, flags : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassPropertyKeys(classguid : *const windows_sys::core::GUID, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : u32, requiredpropertykeycount : *mut u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassPropertyKeysExW(classguid : *const windows_sys::core::GUID, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : u32, requiredpropertykeycount : *mut u32, flags : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassPropertyW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassRegistryPropertyA(classguid : *const windows_sys::core::GUID, property : u32, propertyregdatatype : *mut u32, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetClassRegistryPropertyW(classguid : *const windows_sys::core::GUID, property : u32, propertyregdatatype : *mut u32, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetCustomDevicePropertyA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, custompropertyname : windows_sys::core::PCSTR, flags : u32, propertyregdatatype : *mut u32, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetCustomDevicePropertyW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, custompropertyname : windows_sys::core::PCWSTR, flags : u32, propertyregdatatype : *mut u32, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInfoListClass(deviceinfoset : HDEVINFO, classguid : *mut windows_sys::core::GUID) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInfoListDetailA(deviceinfoset : HDEVINFO, deviceinfosetdetaildata : *mut SP_DEVINFO_LIST_DETAIL_DATA_A) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInfoListDetailW(deviceinfoset : HDEVINFO, deviceinfosetdetaildata : *mut SP_DEVINFO_LIST_DETAIL_DATA_W) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInstallParamsA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, deviceinstallparams : *mut SP_DEVINSTALL_PARAMS_A) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInstallParamsW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, deviceinstallparams : *mut SP_DEVINSTALL_PARAMS_W) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInstanceIdA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, deviceinstanceid : windows_sys::core::PSTR, deviceinstanceidsize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInstanceIdW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, deviceinstanceid : windows_sys::core::PWSTR, deviceinstanceidsize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInterfaceAlias(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, aliasinterfaceclassguid : *const windows_sys::core::GUID, aliasdeviceinterfacedata : *mut SP_DEVICE_INTERFACE_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInterfaceDetailA(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, deviceinterfacedetaildata : *mut SP_DEVICE_INTERFACE_DETAIL_DATA_A, deviceinterfacedetaildatasize : u32, requiredsize : *mut u32, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInterfaceDetailW(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, deviceinterfacedetaildata : *mut SP_DEVICE_INTERFACE_DETAIL_DATA_W, deviceinterfacedetaildatasize : u32, requiredsize : *mut u32, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInterfacePropertyKeys(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : u32, requiredpropertykeycount : *mut u32, flags : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInterfacePropertyW(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, flags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetDevicePropertyKeys(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertykeyarray : *mut super::super::Foundation:: DEVPROPKEY, propertykeycount : u32, requiredpropertykeycount : *mut u32, flags : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetDevicePropertyW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : *mut super::Properties:: DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInterfacePropertyKeys(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : u32, requiredpropertykeycount : *mut u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceInterfacePropertyW(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetDevicePropertyKeys(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertykeyarray : *mut super::super::Foundation::DEVPROPKEY, propertykeycount : u32, requiredpropertykeycount : *mut u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetDevicePropertyW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : *mut super::Properties::DEVPROPTYPE, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceRegistryPropertyA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, property : SETUP_DI_REGISTRY_PROPERTY, propertyregdatatype : *mut u32, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDeviceRegistryPropertyW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, property : SETUP_DI_REGISTRY_PROPERTY, propertyregdatatype : *mut u32, propertybuffer : *mut u8, propertybuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDriverInfoDetailA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *const SP_DRVINFO_DATA_V2_A, driverinfodetaildata : *mut SP_DRVINFO_DETAIL_DATA_A, driverinfodetaildatasize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDriverInfoDetailW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *const SP_DRVINFO_DATA_V2_W, driverinfodetaildata : *mut SP_DRVINFO_DETAIL_DATA_W, driverinfodetaildatasize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDriverInstallParamsA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *const SP_DRVINFO_DATA_V2_A, driverinstallparams : *mut SP_DRVINSTALL_PARAMS) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetDriverInstallParamsW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *const SP_DRVINFO_DATA_V2_W, driverinstallparams : *mut SP_DRVINSTALL_PARAMS) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetHwProfileFriendlyNameA(hwprofile : u32, friendlyname : windows_sys::core::PSTR, friendlynamesize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetHwProfileFriendlyNameExA(hwprofile : u32, friendlyname : windows_sys::core::PSTR, friendlynamesize : u32, requiredsize : *mut u32, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
@@ -416,34 +465,42 @@ windows_link::link!("setupapi.dll" "system" fn SetupDiGetHwProfileListExW(hwprof
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetINFClassA(infname : windows_sys::core::PCSTR, classguid : *mut windows_sys::core::GUID, classname : windows_sys::core::PSTR, classnamesize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetINFClassW(infname : windows_sys::core::PCWSTR, classguid : *mut windows_sys::core::GUID, classname : windows_sys::core::PWSTR, classnamesize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetSelectedDevice(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetSelectedDriverA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *mut SP_DRVINFO_DATA_V2_A) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiGetSelectedDriverW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *mut SP_DRVINFO_DATA_V2_W) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_UI_Controls")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiGetWizardPage(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, installwizarddata : *const SP_INSTALLWIZARD_DATA, pagetype : u32, flags : u32) -> super::super::UI::Controls:: HPROPSHEETPAGE);
-windows_link::link!("setupapi.dll" "system" fn SetupDiInstallClassA(hwndparent : super::super::Foundation:: HWND, inffilename : windows_sys::core::PCSTR, flags : u32, filequeue : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiInstallClassExA(hwndparent : super::super::Foundation:: HWND, inffilename : windows_sys::core::PCSTR, flags : u32, filequeue : *const core::ffi::c_void, interfaceclassguid : *const windows_sys::core::GUID, reserved1 : *const core::ffi::c_void, reserved2 : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiInstallClassExW(hwndparent : super::super::Foundation:: HWND, inffilename : windows_sys::core::PCWSTR, flags : u32, filequeue : *const core::ffi::c_void, interfaceclassguid : *const windows_sys::core::GUID, reserved1 : *const core::ffi::c_void, reserved2 : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiInstallClassW(hwndparent : super::super::Foundation:: HWND, inffilename : windows_sys::core::PCWSTR, flags : u32, filequeue : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiGetWizardPage(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, installwizarddata : *const SP_INSTALLWIZARD_DATA, pagetype : u32, flags : u32) -> super::super::UI::Controls::HPROPSHEETPAGE);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiInstallClassA(hwndparent : super::super::Foundation::HWND, inffilename : windows_sys::core::PCSTR, flags : u32, filequeue : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiInstallClassExA(hwndparent : super::super::Foundation::HWND, inffilename : windows_sys::core::PCSTR, flags : u32, filequeue : *const core::ffi::c_void, interfaceclassguid : *const windows_sys::core::GUID, reserved1 : *const core::ffi::c_void, reserved2 : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiInstallClassExW(hwndparent : super::super::Foundation::HWND, inffilename : windows_sys::core::PCWSTR, flags : u32, filequeue : *const core::ffi::c_void, interfaceclassguid : *const windows_sys::core::GUID, reserved1 : *const core::ffi::c_void, reserved2 : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiInstallClassW(hwndparent : super::super::Foundation::HWND, inffilename : windows_sys::core::PCWSTR, flags : u32, filequeue : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiInstallDevice(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiInstallDeviceInterfaces(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiInstallDriverFiles(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiLoadClassIcon(classguid : *const windows_sys::core::GUID, largeicon : *mut super::super::UI::WindowsAndMessaging:: HICON, miniiconindex : *mut i32) -> windows_sys::core::BOOL);
+windows_link::link!("setupapi.dll" "system" fn SetupDiLoadClassIcon(classguid : *const windows_sys::core::GUID, largeicon : *mut super::super::UI::WindowsAndMessaging::HICON, miniiconindex : *mut i32) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_UI_WindowsAndMessaging")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiLoadDeviceIcon(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, cxicon : u32, cyicon : u32, flags : u32, hicon : *mut super::super::UI::WindowsAndMessaging:: HICON) -> windows_sys::core::BOOL);
+windows_link::link!("setupapi.dll" "system" fn SetupDiLoadDeviceIcon(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, cxicon : u32, cyicon : u32, flags : u32, hicon : *mut super::super::UI::WindowsAndMessaging::HICON) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiOpenClassRegKey(classguid : *const windows_sys::core::GUID, samdesired : u32) -> super::super::System::Registry:: HKEY);
+windows_link::link!("setupapi.dll" "system" fn SetupDiOpenClassRegKey(classguid : *const windows_sys::core::GUID, samdesired : u32) -> super::super::System::Registry::HKEY);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiOpenClassRegKeyExA(classguid : *const windows_sys::core::GUID, samdesired : u32, flags : u32, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> super::super::System::Registry:: HKEY);
+windows_link::link!("setupapi.dll" "system" fn SetupDiOpenClassRegKeyExA(classguid : *const windows_sys::core::GUID, samdesired : u32, flags : u32, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> super::super::System::Registry::HKEY);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiOpenClassRegKeyExW(classguid : *const windows_sys::core::GUID, samdesired : u32, flags : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> super::super::System::Registry:: HKEY);
+windows_link::link!("setupapi.dll" "system" fn SetupDiOpenClassRegKeyExW(classguid : *const windows_sys::core::GUID, samdesired : u32, flags : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> super::super::System::Registry::HKEY);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDevRegKey(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, scope : u32, hwprofile : u32, keytype : u32, samdesired : u32) -> super::super::System::Registry:: HKEY);
-windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDeviceInfoA(deviceinfoset : HDEVINFO, deviceinstanceid : windows_sys::core::PCSTR, hwndparent : super::super::Foundation:: HWND, openflags : u32, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDeviceInfoW(deviceinfoset : HDEVINFO, deviceinstanceid : windows_sys::core::PCWSTR, hwndparent : super::super::Foundation:: HWND, openflags : u32, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDevRegKey(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, scope : u32, hwprofile : u32, keytype : u32, samdesired : u32) -> super::super::System::Registry::HKEY);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDeviceInfoA(deviceinfoset : HDEVINFO, deviceinstanceid : windows_sys::core::PCSTR, hwndparent : super::super::Foundation::HWND, openflags : u32, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDeviceInfoW(deviceinfoset : HDEVINFO, deviceinstanceid : windows_sys::core::PCWSTR, hwndparent : super::super::Foundation::HWND, openflags : u32, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDeviceInterfaceA(deviceinfoset : HDEVINFO, devicepath : windows_sys::core::PCSTR, openflags : u32, deviceinterfacedata : *mut SP_DEVICE_INTERFACE_DATA) -> windows_sys::core::BOOL);
 #[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDeviceInterfaceRegKey(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, reserved : u32, samdesired : u32) -> super::super::System::Registry:: HKEY);
+windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDeviceInterfaceRegKey(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, reserved : u32, samdesired : u32) -> super::super::System::Registry::HKEY);
 windows_link::link!("setupapi.dll" "system" fn SetupDiOpenDeviceInterfaceW(deviceinfoset : HDEVINFO, devicepath : windows_sys::core::PCWSTR, openflags : u32, deviceinterfacedata : *mut SP_DEVICE_INTERFACE_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiRegisterCoDeviceInstallers(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiRegisterDeviceInfo(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA, flags : u32, compareproc : PSP_DETSIG_CMPPROC, comparecontext : *const core::ffi::c_void, dupdeviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
@@ -452,28 +509,35 @@ windows_link::link!("setupapi.dll" "system" fn SetupDiRemoveDeviceInterface(devi
 windows_link::link!("setupapi.dll" "system" fn SetupDiRestartDevices(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSelectBestCompatDrv(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSelectDevice(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupDiSelectOEMDrv(hwndparent : super::super::Foundation:: HWND, deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupDiSelectOEMDrv(hwndparent : super::super::Foundation::HWND, deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetClassInstallParamsA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, classinstallparams : *const SP_CLASSINSTALL_HEADER, classinstallparamssize : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetClassInstallParamsW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, classinstallparams : *const SP_CLASSINSTALL_HEADER, classinstallparamssize : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiSetClassPropertyExW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, flags : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiSetClassPropertyW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiSetClassPropertyExW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, flags : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiSetClassPropertyW(classguid : *const windows_sys::core::GUID, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetClassRegistryPropertyA(classguid : *const windows_sys::core::GUID, property : u32, propertybuffer : *const u8, propertybuffersize : u32, machinename : windows_sys::core::PCSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetClassRegistryPropertyW(classguid : *const windows_sys::core::GUID, property : u32, propertybuffer : *const u8, propertybuffersize : u32, machinename : windows_sys::core::PCWSTR, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetDeviceInstallParamsA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, deviceinstallparams : *const SP_DEVINSTALL_PARAMS_A) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetDeviceInstallParamsW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, deviceinstallparams : *const SP_DEVINSTALL_PARAMS_W) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetDeviceInterfaceDefault(deviceinfoset : HDEVINFO, deviceinterfacedata : *mut SP_DEVICE_INTERFACE_DATA, flags : u32, reserved : *const core::ffi::c_void) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiSetDeviceInterfacePropertyW(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, flags : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_Devices_Properties")]
-windows_link::link!("setupapi.dll" "system" fn SetupDiSetDevicePropertyW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertykey : *const super::super::Foundation:: DEVPROPKEY, propertytype : super::Properties:: DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiSetDeviceInterfacePropertyW(deviceinfoset : HDEVINFO, deviceinterfacedata : *const SP_DEVICE_INTERFACE_DATA, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, flags : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Devices_Properties", feature = "Win32_Foundation"))]
+windows_link::link!("setupapi.dll" "system" fn SetupDiSetDevicePropertyW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, propertykey : *const super::super::Foundation::DEVPROPKEY, propertytype : super::Properties::DEVPROPTYPE, propertybuffer : *const u8, propertybuffersize : u32, flags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetDeviceRegistryPropertyA(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA, property : SETUP_DI_REGISTRY_PROPERTY, propertybuffer : *const u8, propertybuffersize : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetDeviceRegistryPropertyW(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA, property : SETUP_DI_REGISTRY_PROPERTY, propertybuffer : *const u8, propertybuffersize : u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetDriverInstallParamsA(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *const SP_DRVINFO_DATA_V2_A, driverinstallparams : *const SP_DRVINSTALL_PARAMS) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetDriverInstallParamsW(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, driverinfodata : *const SP_DRVINFO_DATA_V2_W, driverinstallparams : *const SP_DRVINSTALL_PARAMS) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetSelectedDevice(deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetSelectedDriverA(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA, driverinfodata : *mut SP_DRVINFO_DATA_V2_A) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
 windows_link::link!("setupapi.dll" "system" fn SetupDiSetSelectedDriverW(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA, driverinfodata : *mut SP_DRVINFO_DATA_V2_W) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDiUnremoveDevice(deviceinfoset : HDEVINFO, deviceinfodata : *mut SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupDuplicateDiskSpaceListA(diskspace : *const core::ffi::c_void, reserved1 : *const core::ffi::c_void, reserved2 : u32, flags : u32) -> *mut core::ffi::c_void);
@@ -528,8 +592,10 @@ windows_link::link!("setupapi.dll" "system" fn SetupGetStringFieldW(context : *c
 windows_link::link!("setupapi.dll" "system" fn SetupGetTargetPathA(infhandle : *const core::ffi::c_void, infcontext : *const INFCONTEXT, section : windows_sys::core::PCSTR, returnbuffer : windows_sys::core::PSTR, returnbuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupGetTargetPathW(infhandle : *const core::ffi::c_void, infcontext : *const INFCONTEXT, section : windows_sys::core::PCWSTR, returnbuffer : windows_sys::core::PWSTR, returnbuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupGetThreadLogToken() -> u64);
-windows_link::link!("setupapi.dll" "system" fn SetupInitDefaultQueueCallback(ownerwindow : super::super::Foundation:: HWND) -> *mut core::ffi::c_void);
-windows_link::link!("setupapi.dll" "system" fn SetupInitDefaultQueueCallbackEx(ownerwindow : super::super::Foundation:: HWND, alternateprogresswindow : super::super::Foundation:: HWND, progressmessage : u32, reserved1 : u32, reserved2 : *const core::ffi::c_void) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupInitDefaultQueueCallback(ownerwindow : super::super::Foundation::HWND) -> *mut core::ffi::c_void);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupInitDefaultQueueCallbackEx(ownerwindow : super::super::Foundation::HWND, alternateprogresswindow : super::super::Foundation::HWND, progressmessage : u32, reserved1 : u32, reserved2 : *const core::ffi::c_void) -> *mut core::ffi::c_void);
 windows_link::link!("setupapi.dll" "system" fn SetupInitializeFileLogA(logfilename : windows_sys::core::PCSTR, flags : u32) -> *mut core::ffi::c_void);
 windows_link::link!("setupapi.dll" "system" fn SetupInitializeFileLogW(logfilename : windows_sys::core::PCWSTR, flags : u32) -> *mut core::ffi::c_void);
 windows_link::link!("setupapi.dll" "system" fn SetupInstallFileA(infhandle : *const core::ffi::c_void, infcontext : *const INFCONTEXT, sourcefile : windows_sys::core::PCSTR, sourcepathroot : windows_sys::core::PCSTR, destinationname : windows_sys::core::PCSTR, copystyle : SP_COPY_STYLE, copymsghandler : PSP_FILE_CALLBACK_A, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
@@ -538,10 +604,10 @@ windows_link::link!("setupapi.dll" "system" fn SetupInstallFileExW(infhandle : *
 windows_link::link!("setupapi.dll" "system" fn SetupInstallFileW(infhandle : *const core::ffi::c_void, infcontext : *const INFCONTEXT, sourcefile : windows_sys::core::PCWSTR, sourcepathroot : windows_sys::core::PCWSTR, destinationname : windows_sys::core::PCWSTR, copystyle : SP_COPY_STYLE, copymsghandler : PSP_FILE_CALLBACK_W, context : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupInstallFilesFromInfSectionA(infhandle : *const core::ffi::c_void, layoutinfhandle : *const core::ffi::c_void, filequeue : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, sourcerootpath : windows_sys::core::PCSTR, copyflags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupInstallFilesFromInfSectionW(infhandle : *const core::ffi::c_void, layoutinfhandle : *const core::ffi::c_void, filequeue : *const core::ffi::c_void, sectionname : windows_sys::core::PCWSTR, sourcerootpath : windows_sys::core::PCWSTR, copyflags : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupInstallFromInfSectionA(owner : super::super::Foundation:: HWND, infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, flags : u32, relativekeyroot : super::super::System::Registry:: HKEY, sourcerootpath : windows_sys::core::PCSTR, copyflags : u32, msghandler : PSP_FILE_CALLBACK_A, context : *const core::ffi::c_void, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Registry")]
-windows_link::link!("setupapi.dll" "system" fn SetupInstallFromInfSectionW(owner : super::super::Foundation:: HWND, infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCWSTR, flags : u32, relativekeyroot : super::super::System::Registry:: HKEY, sourcerootpath : windows_sys::core::PCWSTR, copyflags : u32, msghandler : PSP_FILE_CALLBACK_W, context : *const core::ffi::c_void, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("setupapi.dll" "system" fn SetupInstallFromInfSectionA(owner : super::super::Foundation::HWND, infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, flags : u32, relativekeyroot : super::super::System::Registry::HKEY, sourcerootpath : windows_sys::core::PCSTR, copyflags : u32, msghandler : PSP_FILE_CALLBACK_A, context : *const core::ffi::c_void, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Registry"))]
+windows_link::link!("setupapi.dll" "system" fn SetupInstallFromInfSectionW(owner : super::super::Foundation::HWND, infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCWSTR, flags : u32, relativekeyroot : super::super::System::Registry::HKEY, sourcerootpath : windows_sys::core::PCWSTR, copyflags : u32, msghandler : PSP_FILE_CALLBACK_W, context : *const core::ffi::c_void, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupInstallServicesFromInfSectionA(infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, flags : SPSVCINST_FLAGS) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupInstallServicesFromInfSectionExA(infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, flags : SPSVCINST_FLAGS, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, reserved1 : *const core::ffi::c_void, reserved2 : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupInstallServicesFromInfSectionExW(infhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCWSTR, flags : SPSVCINST_FLAGS, deviceinfoset : HDEVINFO, deviceinfodata : *const SP_DEVINFO_DATA, reserved1 : *const core::ffi::c_void, reserved2 : *const core::ffi::c_void) -> windows_sys::core::BOOL);
@@ -561,9 +627,12 @@ windows_link::link!("setupapi.dll" "system" fn SetupOpenLog(erase : windows_sys:
 windows_link::link!("setupapi.dll" "system" fn SetupOpenMasterInf() -> *mut core::ffi::c_void);
 windows_link::link!("setupapi.dll" "system" fn SetupPrepareQueueForRestoreA(queuehandle : *const core::ffi::c_void, backuppath : windows_sys::core::PCSTR, restoreflags : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupPrepareQueueForRestoreW(queuehandle : *const core::ffi::c_void, backuppath : windows_sys::core::PCWSTR, restoreflags : u32) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupPromptForDiskA(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCSTR, diskname : windows_sys::core::PCSTR, pathtosource : windows_sys::core::PCSTR, filesought : windows_sys::core::PCSTR, tagfile : windows_sys::core::PCSTR, diskpromptstyle : u32, pathbuffer : windows_sys::core::PSTR, pathbuffersize : u32, pathrequiredsize : *mut u32) -> u32);
-windows_link::link!("setupapi.dll" "system" fn SetupPromptForDiskW(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCWSTR, diskname : windows_sys::core::PCWSTR, pathtosource : windows_sys::core::PCWSTR, filesought : windows_sys::core::PCWSTR, tagfile : windows_sys::core::PCWSTR, diskpromptstyle : u32, pathbuffer : windows_sys::core::PWSTR, pathbuffersize : u32, pathrequiredsize : *mut u32) -> u32);
-windows_link::link!("setupapi.dll" "system" fn SetupPromptReboot(filequeue : *const core::ffi::c_void, owner : super::super::Foundation:: HWND, scanonly : windows_sys::core::BOOL) -> i32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupPromptForDiskA(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCSTR, diskname : windows_sys::core::PCSTR, pathtosource : windows_sys::core::PCSTR, filesought : windows_sys::core::PCSTR, tagfile : windows_sys::core::PCSTR, diskpromptstyle : u32, pathbuffer : windows_sys::core::PSTR, pathbuffersize : u32, pathrequiredsize : *mut u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupPromptForDiskW(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCWSTR, diskname : windows_sys::core::PCWSTR, pathtosource : windows_sys::core::PCWSTR, filesought : windows_sys::core::PCWSTR, tagfile : windows_sys::core::PCWSTR, diskpromptstyle : u32, pathbuffer : windows_sys::core::PWSTR, pathbuffersize : u32, pathrequiredsize : *mut u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupPromptReboot(filequeue : *const core::ffi::c_void, owner : super::super::Foundation::HWND, scanonly : windows_sys::core::BOOL) -> i32);
 windows_link::link!("setupapi.dll" "system" fn SetupQueryDrivesInDiskSpaceListA(diskspace : *const core::ffi::c_void, returnbuffer : windows_sys::core::PSTR, returnbuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupQueryDrivesInDiskSpaceListW(diskspace : *const core::ffi::c_void, returnbuffer : windows_sys::core::PWSTR, returnbuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupQueryFileLogA(fileloghandle : *const core::ffi::c_void, logsectionname : windows_sys::core::PCSTR, targetfilename : windows_sys::core::PCSTR, desiredinfo : SetupFileLogInfo, dataout : windows_sys::core::PSTR, returnbuffersize : u32, requiredsize : *mut u32) -> windows_sys::core::BOOL);
@@ -606,10 +675,14 @@ windows_link::link!("setupapi.dll" "system" fn SetupRemoveInstallSectionFromDisk
 windows_link::link!("setupapi.dll" "system" fn SetupRemoveInstallSectionFromDiskSpaceListW(diskspace : *const core::ffi::c_void, infhandle : *const core::ffi::c_void, layoutinfhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCWSTR, reserved1 : *const core::ffi::c_void, reserved2 : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupRemoveSectionFromDiskSpaceListA(diskspace : *const core::ffi::c_void, infhandle : *const core::ffi::c_void, listinfhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCSTR, operation : SETUP_FILE_OPERATION, reserved1 : *const core::ffi::c_void, reserved2 : u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupRemoveSectionFromDiskSpaceListW(diskspace : *const core::ffi::c_void, infhandle : *const core::ffi::c_void, listinfhandle : *const core::ffi::c_void, sectionname : windows_sys::core::PCWSTR, operation : SETUP_FILE_OPERATION, reserved1 : *const core::ffi::c_void, reserved2 : u32) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupRenameErrorA(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCSTR, sourcefile : windows_sys::core::PCSTR, targetfile : windows_sys::core::PCSTR, win32errorcode : u32, style : u32) -> u32);
-windows_link::link!("setupapi.dll" "system" fn SetupRenameErrorW(hwndparent : super::super::Foundation:: HWND, dialogtitle : windows_sys::core::PCWSTR, sourcefile : windows_sys::core::PCWSTR, targetfile : windows_sys::core::PCWSTR, win32errorcode : u32, style : u32) -> u32);
-windows_link::link!("setupapi.dll" "system" fn SetupScanFileQueueA(filequeue : *const core::ffi::c_void, flags : SETUPSCANFILEQUEUE_FLAGS, window : super::super::Foundation:: HWND, callbackroutine : PSP_FILE_CALLBACK_A, callbackcontext : *const core::ffi::c_void, result : *mut u32) -> windows_sys::core::BOOL);
-windows_link::link!("setupapi.dll" "system" fn SetupScanFileQueueW(filequeue : *const core::ffi::c_void, flags : SETUPSCANFILEQUEUE_FLAGS, window : super::super::Foundation:: HWND, callbackroutine : PSP_FILE_CALLBACK_W, callbackcontext : *const core::ffi::c_void, result : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupRenameErrorA(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCSTR, sourcefile : windows_sys::core::PCSTR, targetfile : windows_sys::core::PCSTR, win32errorcode : u32, style : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupRenameErrorW(hwndparent : super::super::Foundation::HWND, dialogtitle : windows_sys::core::PCWSTR, sourcefile : windows_sys::core::PCWSTR, targetfile : windows_sys::core::PCWSTR, win32errorcode : u32, style : u32) -> u32);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupScanFileQueueA(filequeue : *const core::ffi::c_void, flags : SETUPSCANFILEQUEUE_FLAGS, window : super::super::Foundation::HWND, callbackroutine : PSP_FILE_CALLBACK_A, callbackcontext : *const core::ffi::c_void, result : *mut u32) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("setupapi.dll" "system" fn SetupScanFileQueueW(filequeue : *const core::ffi::c_void, flags : SETUPSCANFILEQUEUE_FLAGS, window : super::super::Foundation::HWND, callbackroutine : PSP_FILE_CALLBACK_W, callbackcontext : *const core::ffi::c_void, result : *mut u32) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupSetDirectoryIdA(infhandle : *const core::ffi::c_void, id : u32, directory : windows_sys::core::PCSTR) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupSetDirectoryIdExA(infhandle : *const core::ffi::c_void, id : u32, directory : windows_sys::core::PCSTR, flags : u32, reserved1 : u32, reserved2 : *const core::ffi::c_void) -> windows_sys::core::BOOL);
 windows_link::link!("setupapi.dll" "system" fn SetupSetDirectoryIdExW(infhandle : *const core::ffi::c_void, id : u32, directory : windows_sys::core::PCWSTR, flags : u32, reserved1 : u32, reserved2 : *const core::ffi::c_void) -> windows_sys::core::BOOL);
@@ -637,11 +710,13 @@ windows_link::link!("setupapi.dll" "system" fn SetupVerifyInfFileW(infname : win
 windows_link::link!("setupapi.dll" "C" fn SetupWriteTextLog(logtoken : u64, category : u32, flags : u32, messagestr : windows_sys::core::PCSTR, ...));
 windows_link::link!("setupapi.dll" "C" fn SetupWriteTextLogError(logtoken : u64, category : u32, logflags : u32, error : u32, messagestr : windows_sys::core::PCSTR, ...));
 windows_link::link!("setupapi.dll" "system" fn SetupWriteTextLogInfLine(logtoken : u64, flags : u32, infhandle : *const core::ffi::c_void, context : *const INFCONTEXT));
-windows_link::link!("newdev.dll" "system" fn UpdateDriverForPlugAndPlayDevicesA(hwndparent : super::super::Foundation:: HWND, hardwareid : windows_sys::core::PCSTR, fullinfpath : windows_sys::core::PCSTR, installflags : UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS, brebootrequired : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-windows_link::link!("newdev.dll" "system" fn UpdateDriverForPlugAndPlayDevicesW(hwndparent : super::super::Foundation:: HWND, hardwareid : windows_sys::core::PCWSTR, fullinfpath : windows_sys::core::PCWSTR, installflags : UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS, brebootrequired : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
-pub const ALLOC_LOG_CONF: CM_LOG_CONF = 2u32;
-pub const BASIC_LOG_CONF: CM_LOG_CONF = 0u32;
-pub const BOOT_LOG_CONF: CM_LOG_CONF = 3u32;
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn UpdateDriverForPlugAndPlayDevicesA(hwndparent : super::super::Foundation::HWND, hardwareid : windows_sys::core::PCSTR, fullinfpath : windows_sys::core::PCSTR, installflags : UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS, brebootrequired : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("newdev.dll" "system" fn UpdateDriverForPlugAndPlayDevicesW(hwndparent : super::super::Foundation::HWND, hardwareid : windows_sys::core::PCWSTR, fullinfpath : windows_sys::core::PCWSTR, installflags : UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS, brebootrequired : *mut windows_sys::core::BOOL) -> windows_sys::core::BOOL);
+pub const ALLOC_LOG_CONF: CM_LOG_CONF = 2;
+pub const BASIC_LOG_CONF: CM_LOG_CONF = 0;
+pub const BOOT_LOG_CONF: CM_LOG_CONF = 3;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct BUSNUMBER_DES {
@@ -734,192 +809,192 @@ impl Default for CABINET_INFO_W {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CM_ADD_ID_BITS: u32 = 1u32;
-pub const CM_ADD_ID_COMPATIBLE: u32 = 1u32;
-pub const CM_ADD_ID_HARDWARE: u32 = 0u32;
-pub const CM_ADD_RANGE_ADDIFCONFLICT: u32 = 0u32;
-pub const CM_ADD_RANGE_BITS: u32 = 1u32;
-pub const CM_ADD_RANGE_DONOTADDIFCONFLICT: u32 = 1u32;
+pub const CM_ADD_ID_BITS: u32 = 1;
+pub const CM_ADD_ID_COMPATIBLE: u32 = 1;
+pub const CM_ADD_ID_HARDWARE: u32 = 0;
+pub const CM_ADD_RANGE_ADDIFCONFLICT: u32 = 0;
+pub const CM_ADD_RANGE_BITS: u32 = 1;
+pub const CM_ADD_RANGE_DONOTADDIFCONFLICT: u32 = 1;
 pub type CM_CDFLAGS = u32;
-pub const CM_CDFLAGS_DRIVER: CM_CDFLAGS = 1u32;
-pub const CM_CDFLAGS_RESERVED: CM_CDFLAGS = 4u32;
-pub const CM_CDFLAGS_ROOT_OWNED: CM_CDFLAGS = 2u32;
+pub const CM_CDFLAGS_DRIVER: CM_CDFLAGS = 1;
+pub const CM_CDFLAGS_RESERVED: CM_CDFLAGS = 4;
+pub const CM_CDFLAGS_ROOT_OWNED: CM_CDFLAGS = 2;
 pub type CM_CDMASK = u32;
-pub const CM_CDMASK_DESCRIPTION: CM_CDMASK = 8u32;
-pub const CM_CDMASK_DEVINST: CM_CDMASK = 1u32;
-pub const CM_CDMASK_FLAGS: CM_CDMASK = 4u32;
-pub const CM_CDMASK_RESDES: CM_CDMASK = 2u32;
-pub const CM_CDMASK_VALID: CM_CDMASK = 15u32;
-pub const CM_CLASS_PROPERTY_BITS: u32 = 1u32;
-pub const CM_CLASS_PROPERTY_INSTALLER: u32 = 0u32;
-pub const CM_CLASS_PROPERTY_INTERFACE: u32 = 1u32;
-pub const CM_CREATE_DEVINST_BITS: u32 = 15u32;
-pub const CM_CREATE_DEVINST_DO_NOT_INSTALL: u32 = 8u32;
-pub const CM_CREATE_DEVINST_GENERATE_ID: u32 = 4u32;
-pub const CM_CREATE_DEVINST_NORMAL: u32 = 0u32;
-pub const CM_CREATE_DEVINST_NO_WAIT_INSTALL: u32 = 1u32;
-pub const CM_CREATE_DEVINST_PHANTOM: u32 = 2u32;
-pub const CM_CREATE_DEVNODE_BITS: u32 = 15u32;
-pub const CM_CREATE_DEVNODE_DO_NOT_INSTALL: u32 = 8u32;
-pub const CM_CREATE_DEVNODE_GENERATE_ID: u32 = 4u32;
-pub const CM_CREATE_DEVNODE_NORMAL: u32 = 0u32;
-pub const CM_CREATE_DEVNODE_NO_WAIT_INSTALL: u32 = 1u32;
-pub const CM_CREATE_DEVNODE_PHANTOM: u32 = 2u32;
-pub const CM_CRP_CHARACTERISTICS: u32 = 28u32;
-pub const CM_CRP_DEVTYPE: u32 = 26u32;
-pub const CM_CRP_EXCLUSIVE: u32 = 27u32;
-pub const CM_CRP_LOWERFILTERS: u32 = 19u32;
-pub const CM_CRP_MAX: u32 = 37u32;
-pub const CM_CRP_MIN: u32 = 1u32;
-pub const CM_CRP_SECURITY: u32 = 24u32;
-pub const CM_CRP_SECURITY_SDS: u32 = 25u32;
-pub const CM_CRP_UPPERFILTERS: u32 = 18u32;
-pub const CM_CUSTOMDEVPROP_BITS: u32 = 1u32;
-pub const CM_CUSTOMDEVPROP_MERGE_MULTISZ: u32 = 1u32;
-pub const CM_DELETE_CLASS_BITS: u32 = 3u32;
-pub const CM_DELETE_CLASS_INTERFACE: u32 = 2u32;
-pub const CM_DELETE_CLASS_ONLY: u32 = 0u32;
-pub const CM_DELETE_CLASS_SUBKEYS: u32 = 1u32;
-pub const CM_DETECT_BITS: u32 = 2147483655u32;
-pub const CM_DETECT_CRASHED: u32 = 2u32;
-pub const CM_DETECT_HWPROF_FIRST_BOOT: u32 = 4u32;
-pub const CM_DETECT_NEW_PROFILE: u32 = 1u32;
-pub const CM_DETECT_RUN: u32 = 2147483648u32;
+pub const CM_CDMASK_DESCRIPTION: CM_CDMASK = 8;
+pub const CM_CDMASK_DEVINST: CM_CDMASK = 1;
+pub const CM_CDMASK_FLAGS: CM_CDMASK = 4;
+pub const CM_CDMASK_RESDES: CM_CDMASK = 2;
+pub const CM_CDMASK_VALID: CM_CDMASK = 15;
+pub const CM_CLASS_PROPERTY_BITS: u32 = 1;
+pub const CM_CLASS_PROPERTY_INSTALLER: u32 = 0;
+pub const CM_CLASS_PROPERTY_INTERFACE: u32 = 1;
+pub const CM_CREATE_DEVINST_BITS: u32 = 15;
+pub const CM_CREATE_DEVINST_DO_NOT_INSTALL: u32 = 8;
+pub const CM_CREATE_DEVINST_GENERATE_ID: u32 = 4;
+pub const CM_CREATE_DEVINST_NORMAL: u32 = 0;
+pub const CM_CREATE_DEVINST_NO_WAIT_INSTALL: u32 = 1;
+pub const CM_CREATE_DEVINST_PHANTOM: u32 = 2;
+pub const CM_CREATE_DEVNODE_BITS: u32 = 15;
+pub const CM_CREATE_DEVNODE_DO_NOT_INSTALL: u32 = 8;
+pub const CM_CREATE_DEVNODE_GENERATE_ID: u32 = 4;
+pub const CM_CREATE_DEVNODE_NORMAL: u32 = 0;
+pub const CM_CREATE_DEVNODE_NO_WAIT_INSTALL: u32 = 1;
+pub const CM_CREATE_DEVNODE_PHANTOM: u32 = 2;
+pub const CM_CRP_CHARACTERISTICS: u32 = 28;
+pub const CM_CRP_DEVTYPE: u32 = 26;
+pub const CM_CRP_EXCLUSIVE: u32 = 27;
+pub const CM_CRP_LOWERFILTERS: u32 = 19;
+pub const CM_CRP_MAX: u32 = 37;
+pub const CM_CRP_MIN: u32 = 1;
+pub const CM_CRP_SECURITY: u32 = 24;
+pub const CM_CRP_SECURITY_SDS: u32 = 25;
+pub const CM_CRP_UPPERFILTERS: u32 = 18;
+pub const CM_CUSTOMDEVPROP_BITS: u32 = 1;
+pub const CM_CUSTOMDEVPROP_MERGE_MULTISZ: u32 = 1;
+pub const CM_DELETE_CLASS_BITS: u32 = 3;
+pub const CM_DELETE_CLASS_INTERFACE: u32 = 2;
+pub const CM_DELETE_CLASS_ONLY: u32 = 0;
+pub const CM_DELETE_CLASS_SUBKEYS: u32 = 1;
+pub const CM_DETECT_BITS: u32 = 2147483655;
+pub const CM_DETECT_CRASHED: u32 = 2;
+pub const CM_DETECT_HWPROF_FIRST_BOOT: u32 = 4;
+pub const CM_DETECT_NEW_PROFILE: u32 = 1;
+pub const CM_DETECT_RUN: u32 = 2147483648;
 pub type CM_DEVCAP = u32;
-pub const CM_DEVCAP_DOCKDEVICE: CM_DEVCAP = 8u32;
-pub const CM_DEVCAP_EJECTSUPPORTED: CM_DEVCAP = 2u32;
-pub const CM_DEVCAP_HARDWAREDISABLED: CM_DEVCAP = 256u32;
-pub const CM_DEVCAP_LOCKSUPPORTED: CM_DEVCAP = 1u32;
-pub const CM_DEVCAP_NONDYNAMIC: CM_DEVCAP = 512u32;
-pub const CM_DEVCAP_RAWDEVICEOK: CM_DEVCAP = 64u32;
-pub const CM_DEVCAP_REMOVABLE: CM_DEVCAP = 4u32;
-pub const CM_DEVCAP_SECUREDEVICE: CM_DEVCAP = 1024u32;
-pub const CM_DEVCAP_SILENTINSTALL: CM_DEVCAP = 32u32;
-pub const CM_DEVCAP_SURPRISEREMOVALOK: CM_DEVCAP = 128u32;
-pub const CM_DEVCAP_UNIQUEID: CM_DEVCAP = 16u32;
-pub const CM_DEVICE_PANEL_EDGE_BOTTOM: u32 = 2u32;
-pub const CM_DEVICE_PANEL_EDGE_LEFT: u32 = 3u32;
-pub const CM_DEVICE_PANEL_EDGE_RIGHT: u32 = 4u32;
-pub const CM_DEVICE_PANEL_EDGE_TOP: u32 = 1u32;
-pub const CM_DEVICE_PANEL_EDGE_UNKNOWN: u32 = 0u32;
-pub const CM_DEVICE_PANEL_JOINT_TYPE_HINGE: u32 = 2u32;
-pub const CM_DEVICE_PANEL_JOINT_TYPE_PIVOT: u32 = 3u32;
-pub const CM_DEVICE_PANEL_JOINT_TYPE_PLANAR: u32 = 1u32;
-pub const CM_DEVICE_PANEL_JOINT_TYPE_SWIVEL: u32 = 4u32;
-pub const CM_DEVICE_PANEL_JOINT_TYPE_UNKNOWN: u32 = 0u32;
-pub const CM_DEVICE_PANEL_ORIENTATION_HORIZONTAL: u32 = 0u32;
-pub const CM_DEVICE_PANEL_ORIENTATION_VERTICAL: u32 = 1u32;
-pub const CM_DEVICE_PANEL_SHAPE_OVAL: u32 = 2u32;
-pub const CM_DEVICE_PANEL_SHAPE_RECTANGLE: u32 = 1u32;
-pub const CM_DEVICE_PANEL_SHAPE_UNKNOWN: u32 = 0u32;
-pub const CM_DEVICE_PANEL_SIDE_BACK: u32 = 6u32;
-pub const CM_DEVICE_PANEL_SIDE_BOTTOM: u32 = 2u32;
-pub const CM_DEVICE_PANEL_SIDE_FRONT: u32 = 5u32;
-pub const CM_DEVICE_PANEL_SIDE_LEFT: u32 = 3u32;
-pub const CM_DEVICE_PANEL_SIDE_RIGHT: u32 = 4u32;
-pub const CM_DEVICE_PANEL_SIDE_TOP: u32 = 1u32;
-pub const CM_DEVICE_PANEL_SIDE_UNKNOWN: u32 = 0u32;
+pub const CM_DEVCAP_DOCKDEVICE: CM_DEVCAP = 8;
+pub const CM_DEVCAP_EJECTSUPPORTED: CM_DEVCAP = 2;
+pub const CM_DEVCAP_HARDWAREDISABLED: CM_DEVCAP = 256;
+pub const CM_DEVCAP_LOCKSUPPORTED: CM_DEVCAP = 1;
+pub const CM_DEVCAP_NONDYNAMIC: CM_DEVCAP = 512;
+pub const CM_DEVCAP_RAWDEVICEOK: CM_DEVCAP = 64;
+pub const CM_DEVCAP_REMOVABLE: CM_DEVCAP = 4;
+pub const CM_DEVCAP_SECUREDEVICE: CM_DEVCAP = 1024;
+pub const CM_DEVCAP_SILENTINSTALL: CM_DEVCAP = 32;
+pub const CM_DEVCAP_SURPRISEREMOVALOK: CM_DEVCAP = 128;
+pub const CM_DEVCAP_UNIQUEID: CM_DEVCAP = 16;
+pub const CM_DEVICE_PANEL_EDGE_BOTTOM: u32 = 2;
+pub const CM_DEVICE_PANEL_EDGE_LEFT: u32 = 3;
+pub const CM_DEVICE_PANEL_EDGE_RIGHT: u32 = 4;
+pub const CM_DEVICE_PANEL_EDGE_TOP: u32 = 1;
+pub const CM_DEVICE_PANEL_EDGE_UNKNOWN: u32 = 0;
+pub const CM_DEVICE_PANEL_JOINT_TYPE_HINGE: u32 = 2;
+pub const CM_DEVICE_PANEL_JOINT_TYPE_PIVOT: u32 = 3;
+pub const CM_DEVICE_PANEL_JOINT_TYPE_PLANAR: u32 = 1;
+pub const CM_DEVICE_PANEL_JOINT_TYPE_SWIVEL: u32 = 4;
+pub const CM_DEVICE_PANEL_JOINT_TYPE_UNKNOWN: u32 = 0;
+pub const CM_DEVICE_PANEL_ORIENTATION_HORIZONTAL: u32 = 0;
+pub const CM_DEVICE_PANEL_ORIENTATION_VERTICAL: u32 = 1;
+pub const CM_DEVICE_PANEL_SHAPE_OVAL: u32 = 2;
+pub const CM_DEVICE_PANEL_SHAPE_RECTANGLE: u32 = 1;
+pub const CM_DEVICE_PANEL_SHAPE_UNKNOWN: u32 = 0;
+pub const CM_DEVICE_PANEL_SIDE_BACK: u32 = 6;
+pub const CM_DEVICE_PANEL_SIDE_BOTTOM: u32 = 2;
+pub const CM_DEVICE_PANEL_SIDE_FRONT: u32 = 5;
+pub const CM_DEVICE_PANEL_SIDE_LEFT: u32 = 3;
+pub const CM_DEVICE_PANEL_SIDE_RIGHT: u32 = 4;
+pub const CM_DEVICE_PANEL_SIDE_TOP: u32 = 1;
+pub const CM_DEVICE_PANEL_SIDE_UNKNOWN: u32 = 0;
 pub type CM_DEVNODE_STATUS_FLAGS = u32;
-pub const CM_DISABLE_ABSOLUTE: u32 = 1u32;
-pub const CM_DISABLE_BITS: u32 = 15u32;
-pub const CM_DISABLE_HARDWARE: u32 = 2u32;
-pub const CM_DISABLE_PERSIST: u32 = 8u32;
-pub const CM_DISABLE_POLITE: u32 = 0u32;
-pub const CM_DISABLE_UI_NOT_OK: u32 = 4u32;
-pub const CM_DRP_ADDRESS: u32 = 29u32;
-pub const CM_DRP_BASE_CONTAINERID: u32 = 37u32;
-pub const CM_DRP_BUSNUMBER: u32 = 22u32;
-pub const CM_DRP_BUSTYPEGUID: u32 = 20u32;
-pub const CM_DRP_CAPABILITIES: u32 = 16u32;
-pub const CM_DRP_CHARACTERISTICS: u32 = 28u32;
-pub const CM_DRP_CLASS: u32 = 8u32;
-pub const CM_DRP_CLASSGUID: u32 = 9u32;
-pub const CM_DRP_COMPATIBLEIDS: u32 = 3u32;
-pub const CM_DRP_CONFIGFLAGS: u32 = 11u32;
-pub const CM_DRP_DEVICEDESC: u32 = 1u32;
-pub const CM_DRP_DEVICE_POWER_DATA: u32 = 31u32;
-pub const CM_DRP_DEVTYPE: u32 = 26u32;
-pub const CM_DRP_DRIVER: u32 = 10u32;
-pub const CM_DRP_ENUMERATOR_NAME: u32 = 23u32;
-pub const CM_DRP_EXCLUSIVE: u32 = 27u32;
-pub const CM_DRP_FRIENDLYNAME: u32 = 13u32;
-pub const CM_DRP_HARDWAREID: u32 = 2u32;
-pub const CM_DRP_INSTALL_STATE: u32 = 35u32;
-pub const CM_DRP_LEGACYBUSTYPE: u32 = 21u32;
-pub const CM_DRP_LOCATION_INFORMATION: u32 = 14u32;
-pub const CM_DRP_LOCATION_PATHS: u32 = 36u32;
-pub const CM_DRP_LOWERFILTERS: u32 = 19u32;
-pub const CM_DRP_MAX: u32 = 37u32;
-pub const CM_DRP_MFG: u32 = 12u32;
-pub const CM_DRP_MIN: u32 = 1u32;
-pub const CM_DRP_PHYSICAL_DEVICE_OBJECT_NAME: u32 = 15u32;
-pub const CM_DRP_REMOVAL_POLICY: u32 = 32u32;
-pub const CM_DRP_REMOVAL_POLICY_HW_DEFAULT: u32 = 33u32;
-pub const CM_DRP_REMOVAL_POLICY_OVERRIDE: u32 = 34u32;
-pub const CM_DRP_SECURITY: u32 = 24u32;
-pub const CM_DRP_SECURITY_SDS: u32 = 25u32;
-pub const CM_DRP_SERVICE: u32 = 5u32;
-pub const CM_DRP_UI_NUMBER: u32 = 17u32;
-pub const CM_DRP_UI_NUMBER_DESC_FORMAT: u32 = 30u32;
-pub const CM_DRP_UNUSED0: u32 = 4u32;
-pub const CM_DRP_UNUSED1: u32 = 6u32;
-pub const CM_DRP_UNUSED2: u32 = 7u32;
-pub const CM_DRP_UPPERFILTERS: u32 = 18u32;
-pub const CM_ENUMERATE_CLASSES_BITS: CM_ENUMERATE_FLAGS = 1u32;
-pub const CM_ENUMERATE_CLASSES_INSTALLER: CM_ENUMERATE_FLAGS = 0u32;
-pub const CM_ENUMERATE_CLASSES_INTERFACE: CM_ENUMERATE_FLAGS = 1u32;
+pub const CM_DISABLE_ABSOLUTE: u32 = 1;
+pub const CM_DISABLE_BITS: u32 = 15;
+pub const CM_DISABLE_HARDWARE: u32 = 2;
+pub const CM_DISABLE_PERSIST: u32 = 8;
+pub const CM_DISABLE_POLITE: u32 = 0;
+pub const CM_DISABLE_UI_NOT_OK: u32 = 4;
+pub const CM_DRP_ADDRESS: u32 = 29;
+pub const CM_DRP_BASE_CONTAINERID: u32 = 37;
+pub const CM_DRP_BUSNUMBER: u32 = 22;
+pub const CM_DRP_BUSTYPEGUID: u32 = 20;
+pub const CM_DRP_CAPABILITIES: u32 = 16;
+pub const CM_DRP_CHARACTERISTICS: u32 = 28;
+pub const CM_DRP_CLASS: u32 = 8;
+pub const CM_DRP_CLASSGUID: u32 = 9;
+pub const CM_DRP_COMPATIBLEIDS: u32 = 3;
+pub const CM_DRP_CONFIGFLAGS: u32 = 11;
+pub const CM_DRP_DEVICEDESC: u32 = 1;
+pub const CM_DRP_DEVICE_POWER_DATA: u32 = 31;
+pub const CM_DRP_DEVTYPE: u32 = 26;
+pub const CM_DRP_DRIVER: u32 = 10;
+pub const CM_DRP_ENUMERATOR_NAME: u32 = 23;
+pub const CM_DRP_EXCLUSIVE: u32 = 27;
+pub const CM_DRP_FRIENDLYNAME: u32 = 13;
+pub const CM_DRP_HARDWAREID: u32 = 2;
+pub const CM_DRP_INSTALL_STATE: u32 = 35;
+pub const CM_DRP_LEGACYBUSTYPE: u32 = 21;
+pub const CM_DRP_LOCATION_INFORMATION: u32 = 14;
+pub const CM_DRP_LOCATION_PATHS: u32 = 36;
+pub const CM_DRP_LOWERFILTERS: u32 = 19;
+pub const CM_DRP_MAX: u32 = 37;
+pub const CM_DRP_MFG: u32 = 12;
+pub const CM_DRP_MIN: u32 = 1;
+pub const CM_DRP_PHYSICAL_DEVICE_OBJECT_NAME: u32 = 15;
+pub const CM_DRP_REMOVAL_POLICY: u32 = 32;
+pub const CM_DRP_REMOVAL_POLICY_HW_DEFAULT: u32 = 33;
+pub const CM_DRP_REMOVAL_POLICY_OVERRIDE: u32 = 34;
+pub const CM_DRP_SECURITY: u32 = 24;
+pub const CM_DRP_SECURITY_SDS: u32 = 25;
+pub const CM_DRP_SERVICE: u32 = 5;
+pub const CM_DRP_UI_NUMBER: u32 = 17;
+pub const CM_DRP_UI_NUMBER_DESC_FORMAT: u32 = 30;
+pub const CM_DRP_UNUSED0: u32 = 4;
+pub const CM_DRP_UNUSED1: u32 = 6;
+pub const CM_DRP_UNUSED2: u32 = 7;
+pub const CM_DRP_UPPERFILTERS: u32 = 18;
+pub const CM_ENUMERATE_CLASSES_BITS: CM_ENUMERATE_FLAGS = 1;
+pub const CM_ENUMERATE_CLASSES_INSTALLER: CM_ENUMERATE_FLAGS = 0;
+pub const CM_ENUMERATE_CLASSES_INTERFACE: CM_ENUMERATE_FLAGS = 1;
 pub type CM_ENUMERATE_FLAGS = u32;
-pub const CM_GETIDLIST_DONOTGENERATE: u32 = 268435520u32;
-pub const CM_GETIDLIST_FILTER_BITS: u32 = 268435583u32;
-pub const CM_GETIDLIST_FILTER_BUSRELATIONS: u32 = 32u32;
-pub const CM_GETIDLIST_FILTER_CLASS: u32 = 512u32;
-pub const CM_GETIDLIST_FILTER_EJECTRELATIONS: u32 = 4u32;
-pub const CM_GETIDLIST_FILTER_ENUMERATOR: u32 = 1u32;
-pub const CM_GETIDLIST_FILTER_NONE: u32 = 0u32;
-pub const CM_GETIDLIST_FILTER_POWERRELATIONS: u32 = 16u32;
-pub const CM_GETIDLIST_FILTER_PRESENT: u32 = 256u32;
-pub const CM_GETIDLIST_FILTER_REMOVALRELATIONS: u32 = 8u32;
-pub const CM_GETIDLIST_FILTER_SERVICE: u32 = 2u32;
-pub const CM_GETIDLIST_FILTER_TRANSPORTRELATIONS: u32 = 128u32;
-pub const CM_GET_DEVICE_INTERFACE_LIST_ALL_DEVICES: CM_GET_DEVICE_INTERFACE_LIST_FLAGS = 1u32;
-pub const CM_GET_DEVICE_INTERFACE_LIST_BITS: CM_GET_DEVICE_INTERFACE_LIST_FLAGS = 1u32;
+pub const CM_GETIDLIST_DONOTGENERATE: u32 = 268435520;
+pub const CM_GETIDLIST_FILTER_BITS: u32 = 268435583;
+pub const CM_GETIDLIST_FILTER_BUSRELATIONS: u32 = 32;
+pub const CM_GETIDLIST_FILTER_CLASS: u32 = 512;
+pub const CM_GETIDLIST_FILTER_EJECTRELATIONS: u32 = 4;
+pub const CM_GETIDLIST_FILTER_ENUMERATOR: u32 = 1;
+pub const CM_GETIDLIST_FILTER_NONE: u32 = 0;
+pub const CM_GETIDLIST_FILTER_POWERRELATIONS: u32 = 16;
+pub const CM_GETIDLIST_FILTER_PRESENT: u32 = 256;
+pub const CM_GETIDLIST_FILTER_REMOVALRELATIONS: u32 = 8;
+pub const CM_GETIDLIST_FILTER_SERVICE: u32 = 2;
+pub const CM_GETIDLIST_FILTER_TRANSPORTRELATIONS: u32 = 128;
+pub const CM_GET_DEVICE_INTERFACE_LIST_ALL_DEVICES: CM_GET_DEVICE_INTERFACE_LIST_FLAGS = 1;
+pub const CM_GET_DEVICE_INTERFACE_LIST_BITS: CM_GET_DEVICE_INTERFACE_LIST_FLAGS = 1;
 pub type CM_GET_DEVICE_INTERFACE_LIST_FLAGS = u32;
-pub const CM_GET_DEVICE_INTERFACE_LIST_PRESENT: CM_GET_DEVICE_INTERFACE_LIST_FLAGS = 0u32;
-pub const CM_GLOBAL_STATE_CAN_DO_UI: u32 = 1u32;
-pub const CM_GLOBAL_STATE_DETECTION_PENDING: u32 = 16u32;
-pub const CM_GLOBAL_STATE_ON_BIG_STACK: u32 = 2u32;
-pub const CM_GLOBAL_STATE_REBOOT_REQUIRED: u32 = 32u32;
-pub const CM_GLOBAL_STATE_SERVICES_AVAILABLE: u32 = 4u32;
-pub const CM_GLOBAL_STATE_SHUTTING_DOWN: u32 = 8u32;
-pub const CM_HWPI_DOCKED: u32 = 2u32;
-pub const CM_HWPI_NOT_DOCKABLE: u32 = 0u32;
-pub const CM_HWPI_UNDOCKED: u32 = 1u32;
+pub const CM_GET_DEVICE_INTERFACE_LIST_PRESENT: CM_GET_DEVICE_INTERFACE_LIST_FLAGS = 0;
+pub const CM_GLOBAL_STATE_CAN_DO_UI: u32 = 1;
+pub const CM_GLOBAL_STATE_DETECTION_PENDING: u32 = 16;
+pub const CM_GLOBAL_STATE_ON_BIG_STACK: u32 = 2;
+pub const CM_GLOBAL_STATE_REBOOT_REQUIRED: u32 = 32;
+pub const CM_GLOBAL_STATE_SERVICES_AVAILABLE: u32 = 4;
+pub const CM_GLOBAL_STATE_SHUTTING_DOWN: u32 = 8;
+pub const CM_HWPI_DOCKED: u32 = 2;
+pub const CM_HWPI_NOT_DOCKABLE: u32 = 0;
+pub const CM_HWPI_UNDOCKED: u32 = 1;
 pub type CM_INSTALL_STATE = u32;
-pub const CM_INSTALL_STATE_FAILED_INSTALL: CM_INSTALL_STATE = 2u32;
-pub const CM_INSTALL_STATE_FINISH_INSTALL: CM_INSTALL_STATE = 3u32;
-pub const CM_INSTALL_STATE_INSTALLED: CM_INSTALL_STATE = 0u32;
-pub const CM_INSTALL_STATE_NEEDS_REINSTALL: CM_INSTALL_STATE = 1u32;
-pub const CM_LOCATE_DEVNODE_BITS: CM_LOCATE_DEVNODE_FLAGS = 7u32;
-pub const CM_LOCATE_DEVNODE_CANCELREMOVE: CM_LOCATE_DEVNODE_FLAGS = 2u32;
+pub const CM_INSTALL_STATE_FAILED_INSTALL: CM_INSTALL_STATE = 2;
+pub const CM_INSTALL_STATE_FINISH_INSTALL: CM_INSTALL_STATE = 3;
+pub const CM_INSTALL_STATE_INSTALLED: CM_INSTALL_STATE = 0;
+pub const CM_INSTALL_STATE_NEEDS_REINSTALL: CM_INSTALL_STATE = 1;
+pub const CM_LOCATE_DEVNODE_BITS: CM_LOCATE_DEVNODE_FLAGS = 7;
+pub const CM_LOCATE_DEVNODE_CANCELREMOVE: CM_LOCATE_DEVNODE_FLAGS = 2;
 pub type CM_LOCATE_DEVNODE_FLAGS = u32;
-pub const CM_LOCATE_DEVNODE_NORMAL: CM_LOCATE_DEVNODE_FLAGS = 0u32;
-pub const CM_LOCATE_DEVNODE_NOVALIDATION: CM_LOCATE_DEVNODE_FLAGS = 4u32;
-pub const CM_LOCATE_DEVNODE_PHANTOM: CM_LOCATE_DEVNODE_FLAGS = 1u32;
+pub const CM_LOCATE_DEVNODE_NORMAL: CM_LOCATE_DEVNODE_FLAGS = 0;
+pub const CM_LOCATE_DEVNODE_NOVALIDATION: CM_LOCATE_DEVNODE_FLAGS = 4;
+pub const CM_LOCATE_DEVNODE_PHANTOM: CM_LOCATE_DEVNODE_FLAGS = 1;
 pub type CM_LOG_CONF = u32;
-pub const CM_NAME_ATTRIBUTE_NAME_RETRIEVED_FROM_DEVICE: u32 = 1u32;
-pub const CM_NAME_ATTRIBUTE_USER_ASSIGNED_NAME: u32 = 2u32;
+pub const CM_NAME_ATTRIBUTE_NAME_RETRIEVED_FROM_DEVICE: u32 = 1;
+pub const CM_NAME_ATTRIBUTE_USER_ASSIGNED_NAME: u32 = 2;
 pub type CM_NOTIFY_ACTION = i32;
-pub const CM_NOTIFY_ACTION_DEVICECUSTOMEVENT: CM_NOTIFY_ACTION = 6i32;
-pub const CM_NOTIFY_ACTION_DEVICEINSTANCEENUMERATED: CM_NOTIFY_ACTION = 7i32;
-pub const CM_NOTIFY_ACTION_DEVICEINSTANCEREMOVED: CM_NOTIFY_ACTION = 9i32;
-pub const CM_NOTIFY_ACTION_DEVICEINSTANCESTARTED: CM_NOTIFY_ACTION = 8i32;
-pub const CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL: CM_NOTIFY_ACTION = 0i32;
-pub const CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL: CM_NOTIFY_ACTION = 1i32;
-pub const CM_NOTIFY_ACTION_DEVICEQUERYREMOVE: CM_NOTIFY_ACTION = 2i32;
-pub const CM_NOTIFY_ACTION_DEVICEQUERYREMOVEFAILED: CM_NOTIFY_ACTION = 3i32;
-pub const CM_NOTIFY_ACTION_DEVICEREMOVECOMPLETE: CM_NOTIFY_ACTION = 5i32;
-pub const CM_NOTIFY_ACTION_DEVICEREMOVEPENDING: CM_NOTIFY_ACTION = 4i32;
-pub const CM_NOTIFY_ACTION_MAX: CM_NOTIFY_ACTION = 10i32;
+pub const CM_NOTIFY_ACTION_DEVICECUSTOMEVENT: CM_NOTIFY_ACTION = 6;
+pub const CM_NOTIFY_ACTION_DEVICEINSTANCEENUMERATED: CM_NOTIFY_ACTION = 7;
+pub const CM_NOTIFY_ACTION_DEVICEINSTANCEREMOVED: CM_NOTIFY_ACTION = 9;
+pub const CM_NOTIFY_ACTION_DEVICEINSTANCESTARTED: CM_NOTIFY_ACTION = 8;
+pub const CM_NOTIFY_ACTION_DEVICEINTERFACEARRIVAL: CM_NOTIFY_ACTION = 0;
+pub const CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL: CM_NOTIFY_ACTION = 1;
+pub const CM_NOTIFY_ACTION_DEVICEQUERYREMOVE: CM_NOTIFY_ACTION = 2;
+pub const CM_NOTIFY_ACTION_DEVICEQUERYREMOVEFAILED: CM_NOTIFY_ACTION = 3;
+pub const CM_NOTIFY_ACTION_DEVICEREMOVECOMPLETE: CM_NOTIFY_ACTION = 5;
+pub const CM_NOTIFY_ACTION_DEVICEREMOVEPENDING: CM_NOTIFY_ACTION = 4;
+pub const CM_NOTIFY_ACTION_MAX: CM_NOTIFY_ACTION = 10;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct CM_NOTIFY_EVENT_DATA {
@@ -940,6 +1015,17 @@ pub union CM_NOTIFY_EVENT_DATA_0 {
     pub DeviceInstance: CM_NOTIFY_EVENT_DATA_0_2,
 }
 impl Default for CM_NOTIFY_EVENT_DATA_0 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct CM_NOTIFY_EVENT_DATA_0_0 {
+    pub ClassGuid: windows_sys::core::GUID,
+    pub SymbolicLink: [u16; 1],
+}
+impl Default for CM_NOTIFY_EVENT_DATA_0_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
@@ -968,17 +1054,7 @@ impl Default for CM_NOTIFY_EVENT_DATA_0_2 {
     }
 }
 #[repr(C)]
-#[derive(Clone, Copy)]
-pub struct CM_NOTIFY_EVENT_DATA_0_0 {
-    pub ClassGuid: windows_sys::core::GUID,
-    pub SymbolicLink: [u16; 1],
-}
-impl Default for CM_NOTIFY_EVENT_DATA_0_0 {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
-#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct CM_NOTIFY_FILTER {
     pub cbSize: u32,
@@ -987,174 +1063,182 @@ pub struct CM_NOTIFY_FILTER {
     pub Reserved: u32,
     pub u: CM_NOTIFY_FILTER_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for CM_NOTIFY_FILTER {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union CM_NOTIFY_FILTER_0 {
     pub DeviceInterface: CM_NOTIFY_FILTER_0_0,
     pub DeviceHandle: CM_NOTIFY_FILTER_0_1,
     pub DeviceInstance: CM_NOTIFY_FILTER_0_2,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for CM_NOTIFY_FILTER_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy, Default)]
+pub struct CM_NOTIFY_FILTER_0_0 {
+    pub ClassGuid: windows_sys::core::GUID,
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct CM_NOTIFY_FILTER_0_1 {
     pub hTarget: super::super::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for CM_NOTIFY_FILTER_0_1 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct CM_NOTIFY_FILTER_0_2 {
     pub InstanceId: [u16; 200],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for CM_NOTIFY_FILTER_0_2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct CM_NOTIFY_FILTER_0_0 {
-    pub ClassGuid: windows_sys::core::GUID,
-}
-pub const CM_NOTIFY_FILTER_FLAG_ALL_DEVICE_INSTANCES: u32 = 2u32;
-pub const CM_NOTIFY_FILTER_FLAG_ALL_INTERFACE_CLASSES: u32 = 1u32;
+pub const CM_NOTIFY_FILTER_FLAG_ALL_DEVICE_INSTANCES: u32 = 2;
+pub const CM_NOTIFY_FILTER_FLAG_ALL_INTERFACE_CLASSES: u32 = 1;
 pub type CM_NOTIFY_FILTER_TYPE = i32;
-pub const CM_NOTIFY_FILTER_TYPE_DEVICEHANDLE: CM_NOTIFY_FILTER_TYPE = 1i32;
-pub const CM_NOTIFY_FILTER_TYPE_DEVICEINSTANCE: CM_NOTIFY_FILTER_TYPE = 2i32;
-pub const CM_NOTIFY_FILTER_TYPE_DEVICEINTERFACE: CM_NOTIFY_FILTER_TYPE = 0i32;
-pub const CM_NOTIFY_FILTER_TYPE_MAX: CM_NOTIFY_FILTER_TYPE = 3i32;
-pub const CM_OPEN_CLASS_KEY_BITS: u32 = 1u32;
-pub const CM_OPEN_CLASS_KEY_INSTALLER: u32 = 0u32;
-pub const CM_OPEN_CLASS_KEY_INTERFACE: u32 = 1u32;
+pub const CM_NOTIFY_FILTER_TYPE_DEVICEHANDLE: CM_NOTIFY_FILTER_TYPE = 1;
+pub const CM_NOTIFY_FILTER_TYPE_DEVICEINSTANCE: CM_NOTIFY_FILTER_TYPE = 2;
+pub const CM_NOTIFY_FILTER_TYPE_DEVICEINTERFACE: CM_NOTIFY_FILTER_TYPE = 0;
+pub const CM_NOTIFY_FILTER_TYPE_MAX: CM_NOTIFY_FILTER_TYPE = 3;
+pub const CM_OPEN_CLASS_KEY_BITS: u32 = 1;
+pub const CM_OPEN_CLASS_KEY_INSTALLER: u32 = 0;
+pub const CM_OPEN_CLASS_KEY_INTERFACE: u32 = 1;
 pub type CM_PROB = u32;
-pub const CM_PROB_BIOS_TABLE: CM_PROB = 35u32;
-pub const CM_PROB_BOOT_CONFIG_CONFLICT: CM_PROB = 6u32;
-pub const CM_PROB_CANT_SHARE_IRQ: CM_PROB = 30u32;
-pub const CM_PROB_CONSOLE_LOCKED: CM_PROB = 55u32;
-pub const CM_PROB_DEVICE_NOT_THERE: CM_PROB = 24u32;
-pub const CM_PROB_DEVICE_RESET: CM_PROB = 54u32;
-pub const CM_PROB_DEVLOADER_FAILED: CM_PROB = 2u32;
-pub const CM_PROB_DEVLOADER_NOT_FOUND: CM_PROB = 8u32;
-pub const CM_PROB_DEVLOADER_NOT_READY: CM_PROB = 23u32;
-pub const CM_PROB_DISABLED: CM_PROB = 22u32;
-pub const CM_PROB_DISABLED_SERVICE: CM_PROB = 32u32;
-pub const CM_PROB_DRIVER_BLOCKED: CM_PROB = 48u32;
-pub const CM_PROB_DRIVER_FAILED_LOAD: CM_PROB = 39u32;
-pub const CM_PROB_DRIVER_FAILED_PRIOR_UNLOAD: CM_PROB = 38u32;
-pub const CM_PROB_DRIVER_SERVICE_KEY_INVALID: CM_PROB = 40u32;
-pub const CM_PROB_DUPLICATE_DEVICE: CM_PROB = 42u32;
-pub const CM_PROB_ENTRY_IS_WRONG_TYPE: CM_PROB = 4u32;
-pub const CM_PROB_FAILED_ADD: CM_PROB = 31u32;
-pub const CM_PROB_FAILED_DRIVER_ENTRY: CM_PROB = 37u32;
-pub const CM_PROB_FAILED_FILTER: CM_PROB = 7u32;
-pub const CM_PROB_FAILED_INSTALL: CM_PROB = 28u32;
-pub const CM_PROB_FAILED_POST_START: CM_PROB = 43u32;
-pub const CM_PROB_FAILED_START: CM_PROB = 10u32;
-pub const CM_PROB_GUEST_ASSIGNMENT_FAILED: CM_PROB = 57u32;
-pub const CM_PROB_HALTED: CM_PROB = 44u32;
-pub const CM_PROB_HARDWARE_DISABLED: CM_PROB = 29u32;
-pub const CM_PROB_HELD_FOR_EJECT: CM_PROB = 47u32;
-pub const CM_PROB_INVALID_DATA: CM_PROB = 9u32;
-pub const CM_PROB_IRQ_TRANSLATION_FAILED: CM_PROB = 36u32;
-pub const CM_PROB_LACKED_ARBITRATOR: CM_PROB = 5u32;
-pub const CM_PROB_LEGACY_SERVICE_NO_DEVICES: CM_PROB = 41u32;
-pub const CM_PROB_LIAR: CM_PROB = 11u32;
-pub const CM_PROB_MOVED: CM_PROB = 25u32;
-pub const CM_PROB_NEED_CLASS_CONFIG: CM_PROB = 56u32;
-pub const CM_PROB_NEED_RESTART: CM_PROB = 14u32;
-pub const CM_PROB_NORMAL_CONFLICT: CM_PROB = 12u32;
-pub const CM_PROB_NOT_CONFIGURED: CM_PROB = 1u32;
-pub const CM_PROB_NOT_VERIFIED: CM_PROB = 13u32;
-pub const CM_PROB_NO_SOFTCONFIG: CM_PROB = 34u32;
-pub const CM_PROB_NO_VALID_LOG_CONF: CM_PROB = 27u32;
-pub const CM_PROB_OUT_OF_MEMORY: CM_PROB = 3u32;
-pub const CM_PROB_PARTIAL_LOG_CONF: CM_PROB = 16u32;
-pub const CM_PROB_PHANTOM: CM_PROB = 45u32;
-pub const CM_PROB_REENUMERATION: CM_PROB = 15u32;
-pub const CM_PROB_REGISTRY: CM_PROB = 19u32;
-pub const CM_PROB_REGISTRY_TOO_LARGE: CM_PROB = 49u32;
-pub const CM_PROB_REINSTALL: CM_PROB = 18u32;
-pub const CM_PROB_SETPROPERTIES_FAILED: CM_PROB = 50u32;
-pub const CM_PROB_SYSTEM_SHUTDOWN: CM_PROB = 46u32;
-pub const CM_PROB_TOO_EARLY: CM_PROB = 26u32;
-pub const CM_PROB_TRANSLATION_FAILED: CM_PROB = 33u32;
-pub const CM_PROB_UNKNOWN_RESOURCE: CM_PROB = 17u32;
-pub const CM_PROB_UNSIGNED_DRIVER: CM_PROB = 52u32;
-pub const CM_PROB_USED_BY_DEBUGGER: CM_PROB = 53u32;
-pub const CM_PROB_VXDLDR: CM_PROB = 20u32;
-pub const CM_PROB_WAITING_ON_DEPENDENCY: CM_PROB = 51u32;
-pub const CM_PROB_WILL_BE_REMOVED: CM_PROB = 21u32;
-pub const CM_QUERY_ARBITRATOR_BITS: u32 = 1u32;
-pub const CM_QUERY_ARBITRATOR_RAW: u32 = 0u32;
-pub const CM_QUERY_ARBITRATOR_TRANSLATED: u32 = 1u32;
-pub const CM_QUERY_REMOVE_UI_NOT_OK: u32 = 1u32;
-pub const CM_QUERY_REMOVE_UI_OK: u32 = 0u32;
-pub const CM_REENUMERATE_ASYNCHRONOUS: CM_REENUMERATE_FLAGS = 4u32;
-pub const CM_REENUMERATE_BITS: CM_REENUMERATE_FLAGS = 7u32;
+pub const CM_PROB_BIOS_TABLE: CM_PROB = 35;
+pub const CM_PROB_BOOT_CONFIG_CONFLICT: CM_PROB = 6;
+pub const CM_PROB_CANT_SHARE_IRQ: CM_PROB = 30;
+pub const CM_PROB_CONSOLE_LOCKED: CM_PROB = 55;
+pub const CM_PROB_DEVICE_NOT_THERE: CM_PROB = 24;
+pub const CM_PROB_DEVICE_RESET: CM_PROB = 54;
+pub const CM_PROB_DEVLOADER_FAILED: CM_PROB = 2;
+pub const CM_PROB_DEVLOADER_NOT_FOUND: CM_PROB = 8;
+pub const CM_PROB_DEVLOADER_NOT_READY: CM_PROB = 23;
+pub const CM_PROB_DISABLED: CM_PROB = 22;
+pub const CM_PROB_DISABLED_SERVICE: CM_PROB = 32;
+pub const CM_PROB_DRIVER_BLOCKED: CM_PROB = 48;
+pub const CM_PROB_DRIVER_FAILED_LOAD: CM_PROB = 39;
+pub const CM_PROB_DRIVER_FAILED_PRIOR_UNLOAD: CM_PROB = 38;
+pub const CM_PROB_DRIVER_SERVICE_KEY_INVALID: CM_PROB = 40;
+pub const CM_PROB_DUPLICATE_DEVICE: CM_PROB = 42;
+pub const CM_PROB_ENTRY_IS_WRONG_TYPE: CM_PROB = 4;
+pub const CM_PROB_FAILED_ADD: CM_PROB = 31;
+pub const CM_PROB_FAILED_DRIVER_ENTRY: CM_PROB = 37;
+pub const CM_PROB_FAILED_FILTER: CM_PROB = 7;
+pub const CM_PROB_FAILED_INSTALL: CM_PROB = 28;
+pub const CM_PROB_FAILED_POST_START: CM_PROB = 43;
+pub const CM_PROB_FAILED_START: CM_PROB = 10;
+pub const CM_PROB_GUEST_ASSIGNMENT_FAILED: CM_PROB = 57;
+pub const CM_PROB_HALTED: CM_PROB = 44;
+pub const CM_PROB_HARDWARE_DISABLED: CM_PROB = 29;
+pub const CM_PROB_HELD_FOR_EJECT: CM_PROB = 47;
+pub const CM_PROB_INVALID_DATA: CM_PROB = 9;
+pub const CM_PROB_IRQ_TRANSLATION_FAILED: CM_PROB = 36;
+pub const CM_PROB_LACKED_ARBITRATOR: CM_PROB = 5;
+pub const CM_PROB_LEGACY_SERVICE_NO_DEVICES: CM_PROB = 41;
+pub const CM_PROB_LIAR: CM_PROB = 11;
+pub const CM_PROB_MOVED: CM_PROB = 25;
+pub const CM_PROB_NEED_CLASS_CONFIG: CM_PROB = 56;
+pub const CM_PROB_NEED_RESTART: CM_PROB = 14;
+pub const CM_PROB_NORMAL_CONFLICT: CM_PROB = 12;
+pub const CM_PROB_NOT_CONFIGURED: CM_PROB = 1;
+pub const CM_PROB_NOT_VERIFIED: CM_PROB = 13;
+pub const CM_PROB_NO_SOFTCONFIG: CM_PROB = 34;
+pub const CM_PROB_NO_VALID_LOG_CONF: CM_PROB = 27;
+pub const CM_PROB_OUT_OF_MEMORY: CM_PROB = 3;
+pub const CM_PROB_PARTIAL_LOG_CONF: CM_PROB = 16;
+pub const CM_PROB_PHANTOM: CM_PROB = 45;
+pub const CM_PROB_REENUMERATION: CM_PROB = 15;
+pub const CM_PROB_REGISTRY: CM_PROB = 19;
+pub const CM_PROB_REGISTRY_TOO_LARGE: CM_PROB = 49;
+pub const CM_PROB_REINSTALL: CM_PROB = 18;
+pub const CM_PROB_SETPROPERTIES_FAILED: CM_PROB = 50;
+pub const CM_PROB_SYSTEM_SHUTDOWN: CM_PROB = 46;
+pub const CM_PROB_TOO_EARLY: CM_PROB = 26;
+pub const CM_PROB_TRANSLATION_FAILED: CM_PROB = 33;
+pub const CM_PROB_UNKNOWN_RESOURCE: CM_PROB = 17;
+pub const CM_PROB_UNSIGNED_DRIVER: CM_PROB = 52;
+pub const CM_PROB_USED_BY_DEBUGGER: CM_PROB = 53;
+pub const CM_PROB_VXDLDR: CM_PROB = 20;
+pub const CM_PROB_WAITING_ON_DEPENDENCY: CM_PROB = 51;
+pub const CM_PROB_WILL_BE_REMOVED: CM_PROB = 21;
+pub const CM_QUERY_ARBITRATOR_BITS: u32 = 1;
+pub const CM_QUERY_ARBITRATOR_RAW: u32 = 0;
+pub const CM_QUERY_ARBITRATOR_TRANSLATED: u32 = 1;
+pub const CM_QUERY_REMOVE_UI_NOT_OK: u32 = 1;
+pub const CM_QUERY_REMOVE_UI_OK: u32 = 0;
+pub const CM_REENUMERATE_ASYNCHRONOUS: CM_REENUMERATE_FLAGS = 4;
+pub const CM_REENUMERATE_BITS: CM_REENUMERATE_FLAGS = 7;
 pub type CM_REENUMERATE_FLAGS = u32;
-pub const CM_REENUMERATE_NORMAL: CM_REENUMERATE_FLAGS = 0u32;
-pub const CM_REENUMERATE_RETRY_INSTALLATION: CM_REENUMERATE_FLAGS = 2u32;
-pub const CM_REENUMERATE_SYNCHRONOUS: CM_REENUMERATE_FLAGS = 1u32;
-pub const CM_REGISTER_DEVICE_DRIVER_BITS: u32 = 3u32;
-pub const CM_REGISTER_DEVICE_DRIVER_DISABLEABLE: u32 = 1u32;
-pub const CM_REGISTER_DEVICE_DRIVER_REMOVABLE: u32 = 2u32;
-pub const CM_REGISTER_DEVICE_DRIVER_STATIC: u32 = 0u32;
-pub const CM_REGISTRY_BITS: u32 = 769u32;
-pub const CM_REGISTRY_CONFIG: u32 = 512u32;
-pub const CM_REGISTRY_HARDWARE: u32 = 0u32;
-pub const CM_REGISTRY_SOFTWARE: u32 = 1u32;
-pub const CM_REGISTRY_USER: u32 = 256u32;
+pub const CM_REENUMERATE_NORMAL: CM_REENUMERATE_FLAGS = 0;
+pub const CM_REENUMERATE_RETRY_INSTALLATION: CM_REENUMERATE_FLAGS = 2;
+pub const CM_REENUMERATE_SYNCHRONOUS: CM_REENUMERATE_FLAGS = 1;
+pub const CM_REGISTER_DEVICE_DRIVER_BITS: u32 = 3;
+pub const CM_REGISTER_DEVICE_DRIVER_DISABLEABLE: u32 = 1;
+pub const CM_REGISTER_DEVICE_DRIVER_REMOVABLE: u32 = 2;
+pub const CM_REGISTER_DEVICE_DRIVER_STATIC: u32 = 0;
+pub const CM_REGISTRY_BITS: u32 = 769;
+pub const CM_REGISTRY_CONFIG: u32 = 512;
+pub const CM_REGISTRY_HARDWARE: u32 = 0;
+pub const CM_REGISTRY_SOFTWARE: u32 = 1;
+pub const CM_REGISTRY_USER: u32 = 256;
 pub type CM_REMOVAL_POLICY = u32;
-pub const CM_REMOVAL_POLICY_EXPECT_NO_REMOVAL: CM_REMOVAL_POLICY = 1u32;
-pub const CM_REMOVAL_POLICY_EXPECT_ORDERLY_REMOVAL: CM_REMOVAL_POLICY = 2u32;
-pub const CM_REMOVAL_POLICY_EXPECT_SURPRISE_REMOVAL: CM_REMOVAL_POLICY = 3u32;
-pub const CM_REMOVE_BITS: u32 = 7u32;
-pub const CM_REMOVE_DISABLE: u32 = 4u32;
-pub const CM_REMOVE_NO_RESTART: u32 = 2u32;
-pub const CM_REMOVE_UI_NOT_OK: u32 = 1u32;
-pub const CM_REMOVE_UI_OK: u32 = 0u32;
-pub const CM_RESDES_WIDTH_32: u32 = 1u32;
-pub const CM_RESDES_WIDTH_64: u32 = 2u32;
-pub const CM_RESDES_WIDTH_BITS: u32 = 3u32;
-pub const CM_RESDES_WIDTH_DEFAULT: u32 = 0u32;
+pub const CM_REMOVAL_POLICY_EXPECT_NO_REMOVAL: CM_REMOVAL_POLICY = 1;
+pub const CM_REMOVAL_POLICY_EXPECT_ORDERLY_REMOVAL: CM_REMOVAL_POLICY = 2;
+pub const CM_REMOVAL_POLICY_EXPECT_SURPRISE_REMOVAL: CM_REMOVAL_POLICY = 3;
+pub const CM_REMOVE_BITS: u32 = 7;
+pub const CM_REMOVE_DISABLE: u32 = 4;
+pub const CM_REMOVE_NO_RESTART: u32 = 2;
+pub const CM_REMOVE_UI_NOT_OK: u32 = 1;
+pub const CM_REMOVE_UI_OK: u32 = 0;
+pub const CM_RESDES_WIDTH_32: u32 = 1;
+pub const CM_RESDES_WIDTH_64: u32 = 2;
+pub const CM_RESDES_WIDTH_BITS: u32 = 3;
+pub const CM_RESDES_WIDTH_DEFAULT: u32 = 0;
 pub type CM_RESTYPE = u32;
-pub const CM_SETUP_BITS: u32 = 15u32;
-pub const CM_SETUP_DEVINST_CONFIG: u32 = 5u32;
-pub const CM_SETUP_DEVINST_CONFIG_CLASS: u32 = 6u32;
-pub const CM_SETUP_DEVINST_CONFIG_EXTENSIONS: u32 = 7u32;
-pub const CM_SETUP_DEVINST_CONFIG_RESET: u32 = 8u32;
-pub const CM_SETUP_DEVINST_READY: u32 = 0u32;
-pub const CM_SETUP_DEVINST_RESET: u32 = 4u32;
-pub const CM_SETUP_DEVNODE_CONFIG: u32 = 5u32;
-pub const CM_SETUP_DEVNODE_CONFIG_CLASS: u32 = 6u32;
-pub const CM_SETUP_DEVNODE_CONFIG_EXTENSIONS: u32 = 7u32;
-pub const CM_SETUP_DEVNODE_CONFIG_RESET: u32 = 8u32;
-pub const CM_SETUP_DEVNODE_READY: u32 = 0u32;
-pub const CM_SETUP_DEVNODE_RESET: u32 = 4u32;
-pub const CM_SETUP_DOWNLOAD: u32 = 1u32;
-pub const CM_SETUP_PROP_CHANGE: u32 = 3u32;
-pub const CM_SETUP_WRITE_LOG_CONFS: u32 = 2u32;
-pub const CM_SET_DEVINST_PROBLEM_BITS: u32 = 1u32;
-pub const CM_SET_DEVINST_PROBLEM_NORMAL: u32 = 0u32;
-pub const CM_SET_DEVINST_PROBLEM_OVERRIDE: u32 = 1u32;
-pub const CM_SET_DEVNODE_PROBLEM_BITS: u32 = 1u32;
-pub const CM_SET_DEVNODE_PROBLEM_NORMAL: u32 = 0u32;
-pub const CM_SET_DEVNODE_PROBLEM_OVERRIDE: u32 = 1u32;
-pub const CM_SET_HW_PROF_FLAGS_BITS: u32 = 1u32;
-pub const CM_SET_HW_PROF_FLAGS_UI_NOT_OK: u32 = 1u32;
+pub const CM_SETUP_BITS: u32 = 15;
+pub const CM_SETUP_DEVINST_CONFIG: u32 = 5;
+pub const CM_SETUP_DEVINST_CONFIG_CLASS: u32 = 6;
+pub const CM_SETUP_DEVINST_CONFIG_EXTENSIONS: u32 = 7;
+pub const CM_SETUP_DEVINST_CONFIG_RESET: u32 = 8;
+pub const CM_SETUP_DEVINST_READY: u32 = 0;
+pub const CM_SETUP_DEVINST_RESET: u32 = 4;
+pub const CM_SETUP_DEVNODE_CONFIG: u32 = 5;
+pub const CM_SETUP_DEVNODE_CONFIG_CLASS: u32 = 6;
+pub const CM_SETUP_DEVNODE_CONFIG_EXTENSIONS: u32 = 7;
+pub const CM_SETUP_DEVNODE_CONFIG_RESET: u32 = 8;
+pub const CM_SETUP_DEVNODE_READY: u32 = 0;
+pub const CM_SETUP_DEVNODE_RESET: u32 = 4;
+pub const CM_SETUP_DOWNLOAD: u32 = 1;
+pub const CM_SETUP_PROP_CHANGE: u32 = 3;
+pub const CM_SETUP_WRITE_LOG_CONFS: u32 = 2;
+pub const CM_SET_DEVINST_PROBLEM_BITS: u32 = 1;
+pub const CM_SET_DEVINST_PROBLEM_NORMAL: u32 = 0;
+pub const CM_SET_DEVINST_PROBLEM_OVERRIDE: u32 = 1;
+pub const CM_SET_DEVNODE_PROBLEM_BITS: u32 = 1;
+pub const CM_SET_DEVNODE_PROBLEM_NORMAL: u32 = 0;
+pub const CM_SET_DEVNODE_PROBLEM_OVERRIDE: u32 = 1;
+pub const CM_SET_HW_PROF_FLAGS_BITS: u32 = 1;
+pub const CM_SET_HW_PROF_FLAGS_UI_NOT_OK: u32 = 1;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -1183,27 +1267,27 @@ impl Default for COINSTALLER_CONTEXT_DATA {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const CONFIGFLAG_BOOT_DEVICE: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 262144u32;
-pub const CONFIGFLAG_CANTSTOPACHILD: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 128u32;
-pub const CONFIGFLAG_DISABLED: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 1u32;
-pub const CONFIGFLAG_FAILEDINSTALL: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 64u32;
-pub const CONFIGFLAG_FINISHINSTALL_ACTION: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 131072u32;
-pub const CONFIGFLAG_FINISHINSTALL_UI: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 65536u32;
-pub const CONFIGFLAG_FINISH_INSTALL: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 1024u32;
-pub const CONFIGFLAG_IGNORE_BOOT_LC: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 8u32;
-pub const CONFIGFLAG_MANUAL_INSTALL: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 4u32;
-pub const CONFIGFLAG_NEEDS_CLASS_CONFIG: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 524288u32;
-pub const CONFIGFLAG_NEEDS_FORCED_CONFIG: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 2048u32;
-pub const CONFIGFLAG_NETBOOT_CARD: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 4096u32;
-pub const CONFIGFLAG_NET_BOOT: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 16u32;
-pub const CONFIGFLAG_NOREMOVEEXIT: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 512u32;
-pub const CONFIGFLAG_OKREMOVEROM: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 256u32;
-pub const CONFIGFLAG_PARTIAL_LOG_CONF: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 8192u32;
-pub const CONFIGFLAG_REINSTALL: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 32u32;
-pub const CONFIGFLAG_REMOVED: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 2u32;
-pub const CONFIGFLAG_SUPPRESS_SURPRISE: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 16384u32;
-pub const CONFIGFLAG_VERIFY_HARDWARE: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 32768u32;
-pub const CONFIGMG_VERSION: u32 = 1024u32;
+pub const CONFIGFLAG_BOOT_DEVICE: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 262144;
+pub const CONFIGFLAG_CANTSTOPACHILD: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 128;
+pub const CONFIGFLAG_DISABLED: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 1;
+pub const CONFIGFLAG_FAILEDINSTALL: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 64;
+pub const CONFIGFLAG_FINISHINSTALL_ACTION: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 131072;
+pub const CONFIGFLAG_FINISHINSTALL_UI: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 65536;
+pub const CONFIGFLAG_FINISH_INSTALL: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 1024;
+pub const CONFIGFLAG_IGNORE_BOOT_LC: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 8;
+pub const CONFIGFLAG_MANUAL_INSTALL: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 4;
+pub const CONFIGFLAG_NEEDS_CLASS_CONFIG: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 524288;
+pub const CONFIGFLAG_NEEDS_FORCED_CONFIG: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 2048;
+pub const CONFIGFLAG_NETBOOT_CARD: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 4096;
+pub const CONFIGFLAG_NET_BOOT: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 16;
+pub const CONFIGFLAG_NOREMOVEEXIT: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 512;
+pub const CONFIGFLAG_OKREMOVEROM: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 256;
+pub const CONFIGFLAG_PARTIAL_LOG_CONF: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 8192;
+pub const CONFIGFLAG_REINSTALL: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 32;
+pub const CONFIGFLAG_REMOVED: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 2;
+pub const CONFIGFLAG_SUPPRESS_SURPRISE: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 16384;
+pub const CONFIGFLAG_VERIFY_HARDWARE: SETUP_DI_DEVICE_CONFIGURATION_FLAGS = 32768;
+pub const CONFIGMG_VERSION: u32 = 1024;
 pub type CONFIGRET = u32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1251,83 +1335,83 @@ pub struct CONNECTION_DES {
 pub struct CONNECTION_RESOURCE {
     pub Connection_Header: CONNECTION_DES,
 }
-pub const COPYFLG_FORCE_FILE_IN_USE: u32 = 8u32;
-pub const COPYFLG_IN_USE_TRY_RENAME: u32 = 16384u32;
-pub const COPYFLG_NODECOMP: u32 = 2048u32;
-pub const COPYFLG_NOPRUNE: u32 = 8192u32;
-pub const COPYFLG_NOSKIP: u32 = 2u32;
-pub const COPYFLG_NOVERSIONCHECK: u32 = 4u32;
-pub const COPYFLG_NO_OVERWRITE: u32 = 16u32;
-pub const COPYFLG_NO_VERSION_DIALOG: u32 = 32u32;
-pub const COPYFLG_OVERWRITE_OLDER_ONLY: u32 = 64u32;
-pub const COPYFLG_PROTECTED_WINDOWS_DRIVER_FILE: u32 = 256u32;
-pub const COPYFLG_REPLACEONLY: u32 = 1024u32;
-pub const COPYFLG_REPLACE_BOOT_FILE: u32 = 4096u32;
-pub const COPYFLG_WARN_IF_SKIP: u32 = 1u32;
-pub const CR_ACCESS_DENIED: CONFIGRET = 51u32;
-pub const CR_ALREADY_SUCH_DEVINST: CONFIGRET = 16u32;
-pub const CR_ALREADY_SUCH_DEVNODE: CONFIGRET = 16u32;
-pub const CR_APM_VETOED: CONFIGRET = 24u32;
-pub const CR_BUFFER_SMALL: CONFIGRET = 26u32;
-pub const CR_CALL_NOT_IMPLEMENTED: CONFIGRET = 52u32;
-pub const CR_CANT_SHARE_IRQ: CONFIGRET = 43u32;
-pub const CR_CREATE_BLOCKED: CONFIGRET = 21u32;
-pub const CR_DEFAULT: CONFIGRET = 1u32;
-pub const CR_DEVICE_INTERFACE_ACTIVE: CONFIGRET = 54u32;
-pub const CR_DEVICE_NOT_THERE: CONFIGRET = 36u32;
-pub const CR_DEVINST_HAS_REQS: CONFIGRET = 10u32;
-pub const CR_DEVLOADER_NOT_READY: CONFIGRET = 33u32;
-pub const CR_DEVNODE_HAS_REQS: CONFIGRET = 10u32;
-pub const CR_DLVXD_NOT_FOUND: CONFIGRET = 12u32;
-pub const CR_FAILURE: CONFIGRET = 19u32;
-pub const CR_FREE_RESOURCES: CONFIGRET = 41u32;
-pub const CR_INVALID_API: CONFIGRET = 32u32;
-pub const CR_INVALID_ARBITRATOR: CONFIGRET = 8u32;
-pub const CR_INVALID_CONFLICT_LIST: CONFIGRET = 57u32;
-pub const CR_INVALID_DATA: CONFIGRET = 31u32;
-pub const CR_INVALID_DEVICE_ID: CONFIGRET = 30u32;
-pub const CR_INVALID_DEVINST: CONFIGRET = 5u32;
-pub const CR_INVALID_DEVNODE: CONFIGRET = 5u32;
-pub const CR_INVALID_FLAG: CONFIGRET = 4u32;
-pub const CR_INVALID_INDEX: CONFIGRET = 58u32;
-pub const CR_INVALID_LOAD_TYPE: CONFIGRET = 25u32;
-pub const CR_INVALID_LOG_CONF: CONFIGRET = 7u32;
-pub const CR_INVALID_MACHINENAME: CONFIGRET = 47u32;
-pub const CR_INVALID_NODELIST: CONFIGRET = 9u32;
-pub const CR_INVALID_POINTER: CONFIGRET = 3u32;
-pub const CR_INVALID_PRIORITY: CONFIGRET = 39u32;
-pub const CR_INVALID_PROPERTY: CONFIGRET = 53u32;
-pub const CR_INVALID_RANGE: CONFIGRET = 18u32;
-pub const CR_INVALID_RANGE_LIST: CONFIGRET = 17u32;
-pub const CR_INVALID_REFERENCE_STRING: CONFIGRET = 56u32;
-pub const CR_INVALID_RESOURCEID: CONFIGRET = 11u32;
-pub const CR_INVALID_RES_DES: CONFIGRET = 6u32;
-pub const CR_INVALID_STRUCTURE_SIZE: CONFIGRET = 59u32;
-pub const CR_MACHINE_UNAVAILABLE: CONFIGRET = 49u32;
-pub const CR_NEED_RESTART: CONFIGRET = 34u32;
-pub const CR_NOT_DISABLEABLE: CONFIGRET = 40u32;
-pub const CR_NOT_SYSTEM_VM: CONFIGRET = 22u32;
-pub const CR_NO_ARBITRATOR: CONFIGRET = 27u32;
-pub const CR_NO_CM_SERVICES: CONFIGRET = 50u32;
-pub const CR_NO_DEPENDENT: CONFIGRET = 44u32;
-pub const CR_NO_MORE_HW_PROFILES: CONFIGRET = 35u32;
-pub const CR_NO_MORE_LOG_CONF: CONFIGRET = 14u32;
-pub const CR_NO_MORE_RES_DES: CONFIGRET = 15u32;
-pub const CR_NO_REGISTRY_HANDLE: CONFIGRET = 28u32;
-pub const CR_NO_SUCH_DEVICE_INTERFACE: CONFIGRET = 55u32;
-pub const CR_NO_SUCH_DEVINST: CONFIGRET = 13u32;
-pub const CR_NO_SUCH_DEVNODE: CONFIGRET = 13u32;
-pub const CR_NO_SUCH_LOGICAL_DEV: CONFIGRET = 20u32;
-pub const CR_NO_SUCH_REGISTRY_KEY: CONFIGRET = 46u32;
-pub const CR_NO_SUCH_VALUE: CONFIGRET = 37u32;
-pub const CR_OUT_OF_MEMORY: CONFIGRET = 2u32;
-pub const CR_QUERY_VETOED: CONFIGRET = 42u32;
-pub const CR_REGISTRY_ERROR: CONFIGRET = 29u32;
-pub const CR_REMOTE_COMM_FAILURE: CONFIGRET = 48u32;
-pub const CR_REMOVE_VETOED: CONFIGRET = 23u32;
-pub const CR_SAME_RESOURCES: CONFIGRET = 45u32;
-pub const CR_SUCCESS: CONFIGRET = 0u32;
-pub const CR_WRONG_TYPE: CONFIGRET = 38u32;
+pub const COPYFLG_FORCE_FILE_IN_USE: u32 = 8;
+pub const COPYFLG_IN_USE_TRY_RENAME: u32 = 16384;
+pub const COPYFLG_NODECOMP: u32 = 2048;
+pub const COPYFLG_NOPRUNE: u32 = 8192;
+pub const COPYFLG_NOSKIP: u32 = 2;
+pub const COPYFLG_NOVERSIONCHECK: u32 = 4;
+pub const COPYFLG_NO_OVERWRITE: u32 = 16;
+pub const COPYFLG_NO_VERSION_DIALOG: u32 = 32;
+pub const COPYFLG_OVERWRITE_OLDER_ONLY: u32 = 64;
+pub const COPYFLG_PROTECTED_WINDOWS_DRIVER_FILE: u32 = 256;
+pub const COPYFLG_REPLACEONLY: u32 = 1024;
+pub const COPYFLG_REPLACE_BOOT_FILE: u32 = 4096;
+pub const COPYFLG_WARN_IF_SKIP: u32 = 1;
+pub const CR_ACCESS_DENIED: CONFIGRET = 51;
+pub const CR_ALREADY_SUCH_DEVINST: CONFIGRET = 16;
+pub const CR_ALREADY_SUCH_DEVNODE: CONFIGRET = 16;
+pub const CR_APM_VETOED: CONFIGRET = 24;
+pub const CR_BUFFER_SMALL: CONFIGRET = 26;
+pub const CR_CALL_NOT_IMPLEMENTED: CONFIGRET = 52;
+pub const CR_CANT_SHARE_IRQ: CONFIGRET = 43;
+pub const CR_CREATE_BLOCKED: CONFIGRET = 21;
+pub const CR_DEFAULT: CONFIGRET = 1;
+pub const CR_DEVICE_INTERFACE_ACTIVE: CONFIGRET = 54;
+pub const CR_DEVICE_NOT_THERE: CONFIGRET = 36;
+pub const CR_DEVINST_HAS_REQS: CONFIGRET = 10;
+pub const CR_DEVLOADER_NOT_READY: CONFIGRET = 33;
+pub const CR_DEVNODE_HAS_REQS: CONFIGRET = 10;
+pub const CR_DLVXD_NOT_FOUND: CONFIGRET = 12;
+pub const CR_FAILURE: CONFIGRET = 19;
+pub const CR_FREE_RESOURCES: CONFIGRET = 41;
+pub const CR_INVALID_API: CONFIGRET = 32;
+pub const CR_INVALID_ARBITRATOR: CONFIGRET = 8;
+pub const CR_INVALID_CONFLICT_LIST: CONFIGRET = 57;
+pub const CR_INVALID_DATA: CONFIGRET = 31;
+pub const CR_INVALID_DEVICE_ID: CONFIGRET = 30;
+pub const CR_INVALID_DEVINST: CONFIGRET = 5;
+pub const CR_INVALID_DEVNODE: CONFIGRET = 5;
+pub const CR_INVALID_FLAG: CONFIGRET = 4;
+pub const CR_INVALID_INDEX: CONFIGRET = 58;
+pub const CR_INVALID_LOAD_TYPE: CONFIGRET = 25;
+pub const CR_INVALID_LOG_CONF: CONFIGRET = 7;
+pub const CR_INVALID_MACHINENAME: CONFIGRET = 47;
+pub const CR_INVALID_NODELIST: CONFIGRET = 9;
+pub const CR_INVALID_POINTER: CONFIGRET = 3;
+pub const CR_INVALID_PRIORITY: CONFIGRET = 39;
+pub const CR_INVALID_PROPERTY: CONFIGRET = 53;
+pub const CR_INVALID_RANGE: CONFIGRET = 18;
+pub const CR_INVALID_RANGE_LIST: CONFIGRET = 17;
+pub const CR_INVALID_REFERENCE_STRING: CONFIGRET = 56;
+pub const CR_INVALID_RESOURCEID: CONFIGRET = 11;
+pub const CR_INVALID_RES_DES: CONFIGRET = 6;
+pub const CR_INVALID_STRUCTURE_SIZE: CONFIGRET = 59;
+pub const CR_MACHINE_UNAVAILABLE: CONFIGRET = 49;
+pub const CR_NEED_RESTART: CONFIGRET = 34;
+pub const CR_NOT_DISABLEABLE: CONFIGRET = 40;
+pub const CR_NOT_SYSTEM_VM: CONFIGRET = 22;
+pub const CR_NO_ARBITRATOR: CONFIGRET = 27;
+pub const CR_NO_CM_SERVICES: CONFIGRET = 50;
+pub const CR_NO_DEPENDENT: CONFIGRET = 44;
+pub const CR_NO_MORE_HW_PROFILES: CONFIGRET = 35;
+pub const CR_NO_MORE_LOG_CONF: CONFIGRET = 14;
+pub const CR_NO_MORE_RES_DES: CONFIGRET = 15;
+pub const CR_NO_REGISTRY_HANDLE: CONFIGRET = 28;
+pub const CR_NO_SUCH_DEVICE_INTERFACE: CONFIGRET = 55;
+pub const CR_NO_SUCH_DEVINST: CONFIGRET = 13;
+pub const CR_NO_SUCH_DEVNODE: CONFIGRET = 13;
+pub const CR_NO_SUCH_LOGICAL_DEV: CONFIGRET = 20;
+pub const CR_NO_SUCH_REGISTRY_KEY: CONFIGRET = 46;
+pub const CR_NO_SUCH_VALUE: CONFIGRET = 37;
+pub const CR_OUT_OF_MEMORY: CONFIGRET = 2;
+pub const CR_QUERY_VETOED: CONFIGRET = 42;
+pub const CR_REGISTRY_ERROR: CONFIGRET = 29;
+pub const CR_REMOTE_COMM_FAILURE: CONFIGRET = 48;
+pub const CR_REMOVE_VETOED: CONFIGRET = 23;
+pub const CR_SAME_RESOURCES: CONFIGRET = 45;
+pub const CR_SUCCESS: CONFIGRET = 0;
+pub const CR_WRONG_TYPE: CONFIGRET = 38;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct CS_DES {
@@ -1349,8 +1433,8 @@ pub struct CS_RESOURCE {
     pub CS_Header: CS_DES,
 }
 pub type DD_FLAGS = u32;
-pub const DELFLG_IN_USE: u32 = 1u32;
-pub const DELFLG_IN_USE1: u32 = 65536u32;
+pub const DELFLG_IN_USE: u32 = 1;
+pub const DELFLG_IN_USE1: u32 = 65536;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct DEVPRIVATE_DES {
@@ -1379,209 +1463,209 @@ impl Default for DEVPRIVATE_RESOURCE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DIBCI_NODISPLAYCLASS: u32 = 2u32;
-pub const DIBCI_NOINSTALLCLASS: u32 = 1u32;
-pub const DICD_GENERATE_ID: SETUP_DI_DEVICE_CREATION_FLAGS = 1u32;
-pub const DICD_INHERIT_CLASSDRVS: SETUP_DI_DEVICE_CREATION_FLAGS = 2u32;
-pub const DICLASSPROP_INSTALLER: u32 = 1u32;
-pub const DICLASSPROP_INTERFACE: u32 = 2u32;
-pub const DICS_DISABLE: SETUP_DI_STATE_CHANGE = 2u32;
-pub const DICS_ENABLE: SETUP_DI_STATE_CHANGE = 1u32;
-pub const DICS_FLAG_CONFIGGENERAL: SETUP_DI_PROPERTY_CHANGE_SCOPE = 4u32;
-pub const DICS_FLAG_CONFIGSPECIFIC: SETUP_DI_PROPERTY_CHANGE_SCOPE = 2u32;
-pub const DICS_FLAG_GLOBAL: SETUP_DI_PROPERTY_CHANGE_SCOPE = 1u32;
-pub const DICS_PROPCHANGE: SETUP_DI_STATE_CHANGE = 3u32;
-pub const DICS_START: SETUP_DI_STATE_CHANGE = 4u32;
-pub const DICS_STOP: SETUP_DI_STATE_CHANGE = 5u32;
-pub const DICUSTOMDEVPROP_MERGE_MULTISZ: u32 = 1u32;
-pub const DIF_ADDPROPERTYPAGE_ADVANCED: DI_FUNCTION = 35u32;
-pub const DIF_ADDPROPERTYPAGE_BASIC: DI_FUNCTION = 36u32;
-pub const DIF_ADDREMOTEPROPERTYPAGE_ADVANCED: DI_FUNCTION = 40u32;
-pub const DIF_ALLOW_INSTALL: DI_FUNCTION = 24u32;
-pub const DIF_ASSIGNRESOURCES: DI_FUNCTION = 3u32;
-pub const DIF_CALCDISKSPACE: DI_FUNCTION = 11u32;
-pub const DIF_DESTROYPRIVATEDATA: DI_FUNCTION = 12u32;
-pub const DIF_DESTROYWIZARDDATA: DI_FUNCTION = 17u32;
-pub const DIF_DETECT: DI_FUNCTION = 15u32;
-pub const DIF_DETECTCANCEL: DI_FUNCTION = 33u32;
-pub const DIF_DETECTVERIFY: DI_FUNCTION = 20u32;
-pub const DIF_ENABLECLASS: DI_FUNCTION = 19u32;
-pub const DIF_FINISHINSTALL_ACTION: DI_FUNCTION = 42u32;
-pub const DIF_FIRSTTIMESETUP: DI_FUNCTION = 6u32;
-pub const DIF_FOUNDDEVICE: DI_FUNCTION = 7u32;
-pub const DIF_INSTALLCLASSDRIVERS: DI_FUNCTION = 10u32;
-pub const DIF_INSTALLDEVICE: DI_FUNCTION = 2u32;
-pub const DIF_INSTALLDEVICEFILES: DI_FUNCTION = 21u32;
-pub const DIF_INSTALLINTERFACES: DI_FUNCTION = 32u32;
-pub const DIF_INSTALLWIZARD: DI_FUNCTION = 16u32;
-pub const DIF_MOVEDEVICE: DI_FUNCTION = 14u32;
-pub const DIF_NEWDEVICEWIZARD_FINISHINSTALL: DI_FUNCTION = 30u32;
-pub const DIF_NEWDEVICEWIZARD_POSTANALYZE: DI_FUNCTION = 29u32;
-pub const DIF_NEWDEVICEWIZARD_PREANALYZE: DI_FUNCTION = 28u32;
-pub const DIF_NEWDEVICEWIZARD_PRESELECT: DI_FUNCTION = 26u32;
-pub const DIF_NEWDEVICEWIZARD_SELECT: DI_FUNCTION = 27u32;
-pub const DIF_POWERMESSAGEWAKE: DI_FUNCTION = 39u32;
-pub const DIF_PROPERTIES: DI_FUNCTION = 4u32;
-pub const DIF_PROPERTYCHANGE: DI_FUNCTION = 18u32;
-pub const DIF_REGISTERDEVICE: DI_FUNCTION = 25u32;
-pub const DIF_REGISTER_COINSTALLERS: DI_FUNCTION = 34u32;
-pub const DIF_REMOVE: DI_FUNCTION = 5u32;
-pub const DIF_RESERVED1: DI_FUNCTION = 37u32;
-pub const DIF_RESERVED2: DI_FUNCTION = 48u32;
-pub const DIF_SELECTBESTCOMPATDRV: DI_FUNCTION = 23u32;
-pub const DIF_SELECTCLASSDRIVERS: DI_FUNCTION = 8u32;
-pub const DIF_SELECTDEVICE: DI_FUNCTION = 1u32;
-pub const DIF_TROUBLESHOOTER: DI_FUNCTION = 38u32;
-pub const DIF_UNREMOVE: DI_FUNCTION = 22u32;
-pub const DIF_UNUSED1: DI_FUNCTION = 31u32;
-pub const DIF_UPDATEDRIVER_UI: DI_FUNCTION = 41u32;
-pub const DIF_VALIDATECLASSDRIVERS: DI_FUNCTION = 9u32;
-pub const DIF_VALIDATEDRIVER: DI_FUNCTION = 13u32;
-pub const DIGCDP_FLAG_ADVANCED: u32 = 2u32;
-pub const DIGCDP_FLAG_BASIC: u32 = 1u32;
-pub const DIGCDP_FLAG_REMOTE_ADVANCED: u32 = 4u32;
-pub const DIGCDP_FLAG_REMOTE_BASIC: u32 = 3u32;
-pub const DIGCF_ALLCLASSES: SETUP_DI_GET_CLASS_DEVS_FLAGS = 4u32;
-pub const DIGCF_DEFAULT: SETUP_DI_GET_CLASS_DEVS_FLAGS = 1u32;
-pub const DIGCF_DEVICEINTERFACE: SETUP_DI_GET_CLASS_DEVS_FLAGS = 16u32;
-pub const DIGCF_INTERFACEDEVICE: SETUP_DI_GET_CLASS_DEVS_FLAGS = 16u32;
-pub const DIGCF_PRESENT: SETUP_DI_GET_CLASS_DEVS_FLAGS = 2u32;
-pub const DIGCF_PROFILE: SETUP_DI_GET_CLASS_DEVS_FLAGS = 8u32;
-pub const DIIDFLAG_BITS: DIINSTALLDEVICE_FLAGS = 15u32;
-pub const DIIDFLAG_INSTALLCOPYINFDRIVERS: DIINSTALLDEVICE_FLAGS = 8u32;
-pub const DIIDFLAG_INSTALLNULLDRIVER: DIINSTALLDEVICE_FLAGS = 4u32;
-pub const DIIDFLAG_NOFINISHINSTALLUI: DIINSTALLDEVICE_FLAGS = 2u32;
-pub const DIIDFLAG_SHOWSEARCHUI: DIINSTALLDEVICE_FLAGS = 1u32;
+pub const DIBCI_NODISPLAYCLASS: u32 = 2;
+pub const DIBCI_NOINSTALLCLASS: u32 = 1;
+pub const DICD_GENERATE_ID: SETUP_DI_DEVICE_CREATION_FLAGS = 1;
+pub const DICD_INHERIT_CLASSDRVS: SETUP_DI_DEVICE_CREATION_FLAGS = 2;
+pub const DICLASSPROP_INSTALLER: u32 = 1;
+pub const DICLASSPROP_INTERFACE: u32 = 2;
+pub const DICS_DISABLE: SETUP_DI_STATE_CHANGE = 2;
+pub const DICS_ENABLE: SETUP_DI_STATE_CHANGE = 1;
+pub const DICS_FLAG_CONFIGGENERAL: SETUP_DI_PROPERTY_CHANGE_SCOPE = 4;
+pub const DICS_FLAG_CONFIGSPECIFIC: SETUP_DI_PROPERTY_CHANGE_SCOPE = 2;
+pub const DICS_FLAG_GLOBAL: SETUP_DI_PROPERTY_CHANGE_SCOPE = 1;
+pub const DICS_PROPCHANGE: SETUP_DI_STATE_CHANGE = 3;
+pub const DICS_START: SETUP_DI_STATE_CHANGE = 4;
+pub const DICS_STOP: SETUP_DI_STATE_CHANGE = 5;
+pub const DICUSTOMDEVPROP_MERGE_MULTISZ: u32 = 1;
+pub const DIF_ADDPROPERTYPAGE_ADVANCED: DI_FUNCTION = 35;
+pub const DIF_ADDPROPERTYPAGE_BASIC: DI_FUNCTION = 36;
+pub const DIF_ADDREMOTEPROPERTYPAGE_ADVANCED: DI_FUNCTION = 40;
+pub const DIF_ALLOW_INSTALL: DI_FUNCTION = 24;
+pub const DIF_ASSIGNRESOURCES: DI_FUNCTION = 3;
+pub const DIF_CALCDISKSPACE: DI_FUNCTION = 11;
+pub const DIF_DESTROYPRIVATEDATA: DI_FUNCTION = 12;
+pub const DIF_DESTROYWIZARDDATA: DI_FUNCTION = 17;
+pub const DIF_DETECT: DI_FUNCTION = 15;
+pub const DIF_DETECTCANCEL: DI_FUNCTION = 33;
+pub const DIF_DETECTVERIFY: DI_FUNCTION = 20;
+pub const DIF_ENABLECLASS: DI_FUNCTION = 19;
+pub const DIF_FINISHINSTALL_ACTION: DI_FUNCTION = 42;
+pub const DIF_FIRSTTIMESETUP: DI_FUNCTION = 6;
+pub const DIF_FOUNDDEVICE: DI_FUNCTION = 7;
+pub const DIF_INSTALLCLASSDRIVERS: DI_FUNCTION = 10;
+pub const DIF_INSTALLDEVICE: DI_FUNCTION = 2;
+pub const DIF_INSTALLDEVICEFILES: DI_FUNCTION = 21;
+pub const DIF_INSTALLINTERFACES: DI_FUNCTION = 32;
+pub const DIF_INSTALLWIZARD: DI_FUNCTION = 16;
+pub const DIF_MOVEDEVICE: DI_FUNCTION = 14;
+pub const DIF_NEWDEVICEWIZARD_FINISHINSTALL: DI_FUNCTION = 30;
+pub const DIF_NEWDEVICEWIZARD_POSTANALYZE: DI_FUNCTION = 29;
+pub const DIF_NEWDEVICEWIZARD_PREANALYZE: DI_FUNCTION = 28;
+pub const DIF_NEWDEVICEWIZARD_PRESELECT: DI_FUNCTION = 26;
+pub const DIF_NEWDEVICEWIZARD_SELECT: DI_FUNCTION = 27;
+pub const DIF_POWERMESSAGEWAKE: DI_FUNCTION = 39;
+pub const DIF_PROPERTIES: DI_FUNCTION = 4;
+pub const DIF_PROPERTYCHANGE: DI_FUNCTION = 18;
+pub const DIF_REGISTERDEVICE: DI_FUNCTION = 25;
+pub const DIF_REGISTER_COINSTALLERS: DI_FUNCTION = 34;
+pub const DIF_REMOVE: DI_FUNCTION = 5;
+pub const DIF_RESERVED1: DI_FUNCTION = 37;
+pub const DIF_RESERVED2: DI_FUNCTION = 48;
+pub const DIF_SELECTBESTCOMPATDRV: DI_FUNCTION = 23;
+pub const DIF_SELECTCLASSDRIVERS: DI_FUNCTION = 8;
+pub const DIF_SELECTDEVICE: DI_FUNCTION = 1;
+pub const DIF_TROUBLESHOOTER: DI_FUNCTION = 38;
+pub const DIF_UNREMOVE: DI_FUNCTION = 22;
+pub const DIF_UNUSED1: DI_FUNCTION = 31;
+pub const DIF_UPDATEDRIVER_UI: DI_FUNCTION = 41;
+pub const DIF_VALIDATECLASSDRIVERS: DI_FUNCTION = 9;
+pub const DIF_VALIDATEDRIVER: DI_FUNCTION = 13;
+pub const DIGCDP_FLAG_ADVANCED: u32 = 2;
+pub const DIGCDP_FLAG_BASIC: u32 = 1;
+pub const DIGCDP_FLAG_REMOTE_ADVANCED: u32 = 4;
+pub const DIGCDP_FLAG_REMOTE_BASIC: u32 = 3;
+pub const DIGCF_ALLCLASSES: SETUP_DI_GET_CLASS_DEVS_FLAGS = 4;
+pub const DIGCF_DEFAULT: SETUP_DI_GET_CLASS_DEVS_FLAGS = 1;
+pub const DIGCF_DEVICEINTERFACE: SETUP_DI_GET_CLASS_DEVS_FLAGS = 16;
+pub const DIGCF_INTERFACEDEVICE: SETUP_DI_GET_CLASS_DEVS_FLAGS = 16;
+pub const DIGCF_PRESENT: SETUP_DI_GET_CLASS_DEVS_FLAGS = 2;
+pub const DIGCF_PROFILE: SETUP_DI_GET_CLASS_DEVS_FLAGS = 8;
+pub const DIIDFLAG_BITS: DIINSTALLDEVICE_FLAGS = 15;
+pub const DIIDFLAG_INSTALLCOPYINFDRIVERS: DIINSTALLDEVICE_FLAGS = 8;
+pub const DIIDFLAG_INSTALLNULLDRIVER: DIINSTALLDEVICE_FLAGS = 4;
+pub const DIIDFLAG_NOFINISHINSTALLUI: DIINSTALLDEVICE_FLAGS = 2;
+pub const DIIDFLAG_SHOWSEARCHUI: DIINSTALLDEVICE_FLAGS = 1;
 pub type DIINSTALLDEVICE_FLAGS = u32;
 pub type DIINSTALLDRIVER_FLAGS = u32;
-pub const DIIRFLAG_BITS: DIINSTALLDRIVER_FLAGS = 106u32;
-pub const DIIRFLAG_FORCE_INF: DIINSTALLDRIVER_FLAGS = 2u32;
-pub const DIIRFLAG_HOTPATCH: DIINSTALLDRIVER_FLAGS = 8u32;
-pub const DIIRFLAG_HW_USING_THE_INF: DIINSTALLDRIVER_FLAGS = 4u32;
-pub const DIIRFLAG_INF_ALREADY_COPIED: DIINSTALLDRIVER_FLAGS = 1u32;
-pub const DIIRFLAG_INSTALL_AS_SET: DIINSTALLDRIVER_FLAGS = 64u32;
-pub const DIIRFLAG_NOBACKUP: DIINSTALLDRIVER_FLAGS = 16u32;
-pub const DIIRFLAG_PRE_CONFIGURE_INF: DIINSTALLDRIVER_FLAGS = 32u32;
-pub const DIIRFLAG_SYSTEM_BITS: DIINSTALLDRIVER_FLAGS = 127u32;
-pub const DIOCR_INSTALLER: u32 = 1u32;
-pub const DIOCR_INTERFACE: u32 = 2u32;
-pub const DIODI_NO_ADD: u32 = 1u32;
-pub const DIOD_CANCEL_REMOVE: u32 = 4u32;
-pub const DIOD_INHERIT_CLASSDRVS: u32 = 2u32;
-pub const DIREG_BOTH: u32 = 4u32;
-pub const DIREG_DEV: u32 = 1u32;
-pub const DIREG_DRV: u32 = 2u32;
-pub const DIRID_ABSOLUTE: i32 = -1i32;
-pub const DIRID_ABSOLUTE_16BIT: u32 = 65535u32;
-pub const DIRID_APPS: u32 = 24u32;
-pub const DIRID_BOOT: u32 = 30u32;
-pub const DIRID_COLOR: u32 = 23u32;
-pub const DIRID_COMMON_APPDATA: u32 = 16419u32;
-pub const DIRID_COMMON_DESKTOPDIRECTORY: u32 = 16409u32;
-pub const DIRID_COMMON_DOCUMENTS: u32 = 16430u32;
-pub const DIRID_COMMON_FAVORITES: u32 = 16415u32;
-pub const DIRID_COMMON_PROGRAMS: u32 = 16407u32;
-pub const DIRID_COMMON_STARTMENU: u32 = 16406u32;
-pub const DIRID_COMMON_STARTUP: u32 = 16408u32;
-pub const DIRID_COMMON_TEMPLATES: u32 = 16429u32;
-pub const DIRID_DEFAULT: u32 = 11u32;
-pub const DIRID_DRIVERS: u32 = 12u32;
-pub const DIRID_DRIVER_STORE: u32 = 13u32;
-pub const DIRID_FONTS: u32 = 20u32;
-pub const DIRID_HELP: u32 = 18u32;
-pub const DIRID_INF: u32 = 17u32;
-pub const DIRID_IOSUBSYS: u32 = 12u32;
-pub const DIRID_LOADER: u32 = 54u32;
-pub const DIRID_NULL: u32 = 0u32;
-pub const DIRID_PRINTPROCESSOR: u32 = 55u32;
-pub const DIRID_PROGRAM_FILES: u32 = 16422u32;
-pub const DIRID_PROGRAM_FILES_COMMON: u32 = 16427u32;
-pub const DIRID_PROGRAM_FILES_COMMONX86: u32 = 16428u32;
-pub const DIRID_PROGRAM_FILES_X86: u32 = 16426u32;
-pub const DIRID_SHARED: u32 = 25u32;
-pub const DIRID_SPOOL: u32 = 51u32;
-pub const DIRID_SPOOLDRIVERS: u32 = 52u32;
-pub const DIRID_SRCPATH: u32 = 1u32;
-pub const DIRID_SYSTEM: u32 = 11u32;
-pub const DIRID_SYSTEM16: u32 = 50u32;
-pub const DIRID_SYSTEM_X86: u32 = 16425u32;
-pub const DIRID_USER: u32 = 32768u32;
-pub const DIRID_USERPROFILE: u32 = 53u32;
-pub const DIRID_VIEWERS: u32 = 21u32;
-pub const DIRID_WINDOWS: u32 = 10u32;
+pub const DIIRFLAG_BITS: DIINSTALLDRIVER_FLAGS = 106;
+pub const DIIRFLAG_FORCE_INF: DIINSTALLDRIVER_FLAGS = 2;
+pub const DIIRFLAG_HOTPATCH: DIINSTALLDRIVER_FLAGS = 8;
+pub const DIIRFLAG_HW_USING_THE_INF: DIINSTALLDRIVER_FLAGS = 4;
+pub const DIIRFLAG_INF_ALREADY_COPIED: DIINSTALLDRIVER_FLAGS = 1;
+pub const DIIRFLAG_INSTALL_AS_SET: DIINSTALLDRIVER_FLAGS = 64;
+pub const DIIRFLAG_NOBACKUP: DIINSTALLDRIVER_FLAGS = 16;
+pub const DIIRFLAG_PRE_CONFIGURE_INF: DIINSTALLDRIVER_FLAGS = 32;
+pub const DIIRFLAG_SYSTEM_BITS: DIINSTALLDRIVER_FLAGS = 127;
+pub const DIOCR_INSTALLER: u32 = 1;
+pub const DIOCR_INTERFACE: u32 = 2;
+pub const DIODI_NO_ADD: u32 = 1;
+pub const DIOD_CANCEL_REMOVE: u32 = 4;
+pub const DIOD_INHERIT_CLASSDRVS: u32 = 2;
+pub const DIREG_BOTH: u32 = 4;
+pub const DIREG_DEV: u32 = 1;
+pub const DIREG_DRV: u32 = 2;
+pub const DIRID_ABSOLUTE: i32 = -1;
+pub const DIRID_ABSOLUTE_16BIT: u32 = 65535;
+pub const DIRID_APPS: u32 = 24;
+pub const DIRID_BOOT: u32 = 30;
+pub const DIRID_COLOR: u32 = 23;
+pub const DIRID_COMMON_APPDATA: u32 = 16419;
+pub const DIRID_COMMON_DESKTOPDIRECTORY: u32 = 16409;
+pub const DIRID_COMMON_DOCUMENTS: u32 = 16430;
+pub const DIRID_COMMON_FAVORITES: u32 = 16415;
+pub const DIRID_COMMON_PROGRAMS: u32 = 16407;
+pub const DIRID_COMMON_STARTMENU: u32 = 16406;
+pub const DIRID_COMMON_STARTUP: u32 = 16408;
+pub const DIRID_COMMON_TEMPLATES: u32 = 16429;
+pub const DIRID_DEFAULT: u32 = 11;
+pub const DIRID_DRIVERS: u32 = 12;
+pub const DIRID_DRIVER_STORE: u32 = 13;
+pub const DIRID_FONTS: u32 = 20;
+pub const DIRID_HELP: u32 = 18;
+pub const DIRID_INF: u32 = 17;
+pub const DIRID_IOSUBSYS: u32 = 12;
+pub const DIRID_LOADER: u32 = 54;
+pub const DIRID_NULL: u32 = 0;
+pub const DIRID_PRINTPROCESSOR: u32 = 55;
+pub const DIRID_PROGRAM_FILES: u32 = 16422;
+pub const DIRID_PROGRAM_FILES_COMMON: u32 = 16427;
+pub const DIRID_PROGRAM_FILES_COMMONX86: u32 = 16428;
+pub const DIRID_PROGRAM_FILES_X86: u32 = 16426;
+pub const DIRID_SHARED: u32 = 25;
+pub const DIRID_SPOOL: u32 = 51;
+pub const DIRID_SPOOLDRIVERS: u32 = 52;
+pub const DIRID_SRCPATH: u32 = 1;
+pub const DIRID_SYSTEM: u32 = 11;
+pub const DIRID_SYSTEM16: u32 = 50;
+pub const DIRID_SYSTEM_X86: u32 = 16425;
+pub const DIRID_USER: u32 = 32768;
+pub const DIRID_USERPROFILE: u32 = 53;
+pub const DIRID_VIEWERS: u32 = 21;
+pub const DIRID_WINDOWS: u32 = 10;
 pub type DIROLLBACKDRIVER_FLAGS = u32;
 pub type DIUNINSTALLDRIVER_FLAGS = u32;
-pub const DIURFLAG_NO_REMOVE_INF: DIUNINSTALLDRIVER_FLAGS = 1u32;
-pub const DIURFLAG_RESERVED: DIUNINSTALLDRIVER_FLAGS = 2u32;
-pub const DIURFLAG_VALID: DIUNINSTALLDRIVER_FLAGS = 3u32;
-pub const DI_AUTOASSIGNRES: SETUP_DI_DEVICE_INSTALL_FLAGS = 64u32;
-pub const DI_CLASSINSTALLPARAMS: SETUP_DI_DEVICE_INSTALL_FLAGS = 1048576u32;
-pub const DI_COMPAT_FROM_CLASS: SETUP_DI_DEVICE_INSTALL_FLAGS = 524288u32;
-pub const DI_DIDCLASS: SETUP_DI_DEVICE_INSTALL_FLAGS = 32u32;
-pub const DI_DIDCOMPAT: SETUP_DI_DEVICE_INSTALL_FLAGS = 16u32;
-pub const DI_DISABLED: SETUP_DI_DEVICE_INSTALL_FLAGS = 2048u32;
-pub const DI_DONOTCALLCONFIGMG: SETUP_DI_DEVICE_INSTALL_FLAGS = 131072u32;
-pub const DI_DRIVERPAGE_ADDED: SETUP_DI_DEVICE_INSTALL_FLAGS = 67108864u32;
-pub const DI_ENUMSINGLEINF: SETUP_DI_DEVICE_INSTALL_FLAGS = 65536u32;
-pub const DI_FLAGSEX_ALLOWEXCLUDEDDRVS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 2048u32;
-pub const DI_FLAGSEX_ALTPLATFORM_DRVSEARCH: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 268435456u32;
-pub const DI_FLAGSEX_ALWAYSWRITEIDS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 512u32;
-pub const DI_FLAGSEX_APPENDDRIVERLIST: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 262144u32;
-pub const DI_FLAGSEX_BACKUPONREPLACE: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 1048576u32;
-pub const DI_FLAGSEX_CI_FAILED: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 4u32;
-pub const DI_FLAGSEX_DEVICECHANGE: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 256u32;
-pub const DI_FLAGSEX_DIDCOMPATINFO: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 32u32;
-pub const DI_FLAGSEX_DIDINFOLIST: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 16u32;
-pub const DI_FLAGSEX_DRIVERLIST_FROM_URL: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 2097152u32;
-pub const DI_FLAGSEX_EXCLUDE_OLD_INET_DRIVERS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 8388608u32;
-pub const DI_FLAGSEX_FILTERCLASSES: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 64u32;
-pub const DI_FLAGSEX_FILTERSIMILARDRIVERS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 33554432u32;
-pub const DI_FLAGSEX_FINISHINSTALL_ACTION: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 8u32;
-pub const DI_FLAGSEX_INET_DRIVER: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 131072u32;
-pub const DI_FLAGSEX_INSTALLEDDRIVER: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 67108864u32;
-pub const DI_FLAGSEX_IN_SYSTEM_SETUP: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 65536u32;
-pub const DI_FLAGSEX_NOUIONQUERYREMOVE: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 4096u32;
-pub const DI_FLAGSEX_NO_CLASSLIST_NODE_MERGE: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 134217728u32;
-pub const DI_FLAGSEX_NO_DRVREG_MODIFY: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 32768u32;
-pub const DI_FLAGSEX_POWERPAGE_ADDED: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 16777216u32;
-pub const DI_FLAGSEX_PREINSTALLBACKUP: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 524288u32;
-pub const DI_FLAGSEX_PROPCHANGE_PENDING: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 1024u32;
-pub const DI_FLAGSEX_RECURSIVESEARCH: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 1073741824u32;
-pub const DI_FLAGSEX_RESERVED1: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 4194304u32;
-pub const DI_FLAGSEX_RESERVED2: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 1u32;
-pub const DI_FLAGSEX_RESERVED3: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 2u32;
-pub const DI_FLAGSEX_RESERVED4: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 16384u32;
-pub const DI_FLAGSEX_RESTART_DEVICE_ONLY: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 536870912u32;
-pub const DI_FLAGSEX_SEARCH_PUBLISHED_INFS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 2147483648u32;
-pub const DI_FLAGSEX_SETFAILEDINSTALL: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 128u32;
-pub const DI_FLAGSEX_USECLASSFORCOMPAT: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 8192u32;
-pub const DI_FORCECOPY: SETUP_DI_DEVICE_INSTALL_FLAGS = 33554432u32;
+pub const DIURFLAG_NO_REMOVE_INF: DIUNINSTALLDRIVER_FLAGS = 1;
+pub const DIURFLAG_RESERVED: DIUNINSTALLDRIVER_FLAGS = 2;
+pub const DIURFLAG_VALID: DIUNINSTALLDRIVER_FLAGS = 3;
+pub const DI_AUTOASSIGNRES: SETUP_DI_DEVICE_INSTALL_FLAGS = 64;
+pub const DI_CLASSINSTALLPARAMS: SETUP_DI_DEVICE_INSTALL_FLAGS = 1048576;
+pub const DI_COMPAT_FROM_CLASS: SETUP_DI_DEVICE_INSTALL_FLAGS = 524288;
+pub const DI_DIDCLASS: SETUP_DI_DEVICE_INSTALL_FLAGS = 32;
+pub const DI_DIDCOMPAT: SETUP_DI_DEVICE_INSTALL_FLAGS = 16;
+pub const DI_DISABLED: SETUP_DI_DEVICE_INSTALL_FLAGS = 2048;
+pub const DI_DONOTCALLCONFIGMG: SETUP_DI_DEVICE_INSTALL_FLAGS = 131072;
+pub const DI_DRIVERPAGE_ADDED: SETUP_DI_DEVICE_INSTALL_FLAGS = 67108864;
+pub const DI_ENUMSINGLEINF: SETUP_DI_DEVICE_INSTALL_FLAGS = 65536;
+pub const DI_FLAGSEX_ALLOWEXCLUDEDDRVS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 2048;
+pub const DI_FLAGSEX_ALTPLATFORM_DRVSEARCH: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 268435456;
+pub const DI_FLAGSEX_ALWAYSWRITEIDS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 512;
+pub const DI_FLAGSEX_APPENDDRIVERLIST: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 262144;
+pub const DI_FLAGSEX_BACKUPONREPLACE: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 1048576;
+pub const DI_FLAGSEX_CI_FAILED: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 4;
+pub const DI_FLAGSEX_DEVICECHANGE: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 256;
+pub const DI_FLAGSEX_DIDCOMPATINFO: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 32;
+pub const DI_FLAGSEX_DIDINFOLIST: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 16;
+pub const DI_FLAGSEX_DRIVERLIST_FROM_URL: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 2097152;
+pub const DI_FLAGSEX_EXCLUDE_OLD_INET_DRIVERS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 8388608;
+pub const DI_FLAGSEX_FILTERCLASSES: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 64;
+pub const DI_FLAGSEX_FILTERSIMILARDRIVERS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 33554432;
+pub const DI_FLAGSEX_FINISHINSTALL_ACTION: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 8;
+pub const DI_FLAGSEX_INET_DRIVER: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 131072;
+pub const DI_FLAGSEX_INSTALLEDDRIVER: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 67108864;
+pub const DI_FLAGSEX_IN_SYSTEM_SETUP: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 65536;
+pub const DI_FLAGSEX_NOUIONQUERYREMOVE: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 4096;
+pub const DI_FLAGSEX_NO_CLASSLIST_NODE_MERGE: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 134217728;
+pub const DI_FLAGSEX_NO_DRVREG_MODIFY: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 32768;
+pub const DI_FLAGSEX_POWERPAGE_ADDED: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 16777216;
+pub const DI_FLAGSEX_PREINSTALLBACKUP: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 524288;
+pub const DI_FLAGSEX_PROPCHANGE_PENDING: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 1024;
+pub const DI_FLAGSEX_RECURSIVESEARCH: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 1073741824;
+pub const DI_FLAGSEX_RESERVED1: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 4194304;
+pub const DI_FLAGSEX_RESERVED2: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 1;
+pub const DI_FLAGSEX_RESERVED3: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 2;
+pub const DI_FLAGSEX_RESERVED4: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 16384;
+pub const DI_FLAGSEX_RESTART_DEVICE_ONLY: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 536870912;
+pub const DI_FLAGSEX_SEARCH_PUBLISHED_INFS: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 2147483648;
+pub const DI_FLAGSEX_SETFAILEDINSTALL: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 128;
+pub const DI_FLAGSEX_USECLASSFORCOMPAT: SETUP_DI_DEVICE_INSTALL_FLAGS_EX = 8192;
+pub const DI_FORCECOPY: SETUP_DI_DEVICE_INSTALL_FLAGS = 33554432;
 pub type DI_FUNCTION = u32;
-pub const DI_GENERALPAGE_ADDED: SETUP_DI_DEVICE_INSTALL_FLAGS = 4096u32;
-pub const DI_INF_IS_SORTED: SETUP_DI_DEVICE_INSTALL_FLAGS = 32768u32;
-pub const DI_INSTALLDISABLED: SETUP_DI_DEVICE_INSTALL_FLAGS = 262144u32;
-pub const DI_MULTMFGS: SETUP_DI_DEVICE_INSTALL_FLAGS = 1024u32;
-pub const DI_NEEDREBOOT: SETUP_DI_DEVICE_INSTALL_FLAGS = 256u32;
-pub const DI_NEEDRESTART: SETUP_DI_DEVICE_INSTALL_FLAGS = 128u32;
-pub const DI_NOBROWSE: SETUP_DI_DEVICE_INSTALL_FLAGS = 512u32;
-pub const DI_NODI_DEFAULTACTION: SETUP_DI_DEVICE_INSTALL_FLAGS = 2097152u32;
-pub const DI_NOFILECOPY: SETUP_DI_DEVICE_INSTALL_FLAGS = 16777216u32;
-pub const DI_NOSELECTICONS: SETUP_DI_DEVICE_INSTALL_FLAGS = 1073741824u32;
-pub const DI_NOVCP: SETUP_DI_DEVICE_INSTALL_FLAGS = 8u32;
-pub const DI_NOWRITE_IDS: SETUP_DI_DEVICE_INSTALL_FLAGS = 2147483648u32;
-pub const DI_OVERRIDE_INFFLAGS: SETUP_DI_DEVICE_INSTALL_FLAGS = 268435456u32;
-pub const DI_PROPERTIES_CHANGE: SETUP_DI_DEVICE_INSTALL_FLAGS = 16384u32;
-pub const DI_PROPS_NOCHANGEUSAGE: SETUP_DI_DEVICE_INSTALL_FLAGS = 536870912u32;
-pub const DI_QUIETINSTALL: SETUP_DI_DEVICE_INSTALL_FLAGS = 8388608u32;
-pub const DI_REMOVEDEVICE_CONFIGSPECIFIC: SETUP_DI_REMOVE_DEVICE_SCOPE = 2u32;
-pub const DI_REMOVEDEVICE_GLOBAL: SETUP_DI_REMOVE_DEVICE_SCOPE = 1u32;
-pub const DI_RESOURCEPAGE_ADDED: SETUP_DI_DEVICE_INSTALL_FLAGS = 8192u32;
-pub const DI_SHOWALL: SETUP_DI_DEVICE_INSTALL_FLAGS = 7u32;
-pub const DI_SHOWCLASS: SETUP_DI_DEVICE_INSTALL_FLAGS = 4u32;
-pub const DI_SHOWCOMPAT: SETUP_DI_DEVICE_INSTALL_FLAGS = 2u32;
-pub const DI_SHOWOEM: SETUP_DI_DEVICE_INSTALL_FLAGS = 1u32;
-pub const DI_UNREMOVEDEVICE_CONFIGSPECIFIC: SETUP_DI_DEVICE_INSTALL_FLAGS = 2u32;
-pub const DI_USECI_SELECTSTRINGS: SETUP_DI_DEVICE_INSTALL_FLAGS = 134217728u32;
+pub const DI_GENERALPAGE_ADDED: SETUP_DI_DEVICE_INSTALL_FLAGS = 4096;
+pub const DI_INF_IS_SORTED: SETUP_DI_DEVICE_INSTALL_FLAGS = 32768;
+pub const DI_INSTALLDISABLED: SETUP_DI_DEVICE_INSTALL_FLAGS = 262144;
+pub const DI_MULTMFGS: SETUP_DI_DEVICE_INSTALL_FLAGS = 1024;
+pub const DI_NEEDREBOOT: SETUP_DI_DEVICE_INSTALL_FLAGS = 256;
+pub const DI_NEEDRESTART: SETUP_DI_DEVICE_INSTALL_FLAGS = 128;
+pub const DI_NOBROWSE: SETUP_DI_DEVICE_INSTALL_FLAGS = 512;
+pub const DI_NODI_DEFAULTACTION: SETUP_DI_DEVICE_INSTALL_FLAGS = 2097152;
+pub const DI_NOFILECOPY: SETUP_DI_DEVICE_INSTALL_FLAGS = 16777216;
+pub const DI_NOSELECTICONS: SETUP_DI_DEVICE_INSTALL_FLAGS = 1073741824;
+pub const DI_NOVCP: SETUP_DI_DEVICE_INSTALL_FLAGS = 8;
+pub const DI_NOWRITE_IDS: SETUP_DI_DEVICE_INSTALL_FLAGS = 2147483648;
+pub const DI_OVERRIDE_INFFLAGS: SETUP_DI_DEVICE_INSTALL_FLAGS = 268435456;
+pub const DI_PROPERTIES_CHANGE: SETUP_DI_DEVICE_INSTALL_FLAGS = 16384;
+pub const DI_PROPS_NOCHANGEUSAGE: SETUP_DI_DEVICE_INSTALL_FLAGS = 536870912;
+pub const DI_QUIETINSTALL: SETUP_DI_DEVICE_INSTALL_FLAGS = 8388608;
+pub const DI_REMOVEDEVICE_CONFIGSPECIFIC: SETUP_DI_REMOVE_DEVICE_SCOPE = 2;
+pub const DI_REMOVEDEVICE_GLOBAL: SETUP_DI_REMOVE_DEVICE_SCOPE = 1;
+pub const DI_RESOURCEPAGE_ADDED: SETUP_DI_DEVICE_INSTALL_FLAGS = 8192;
+pub const DI_SHOWALL: SETUP_DI_DEVICE_INSTALL_FLAGS = 7;
+pub const DI_SHOWCLASS: SETUP_DI_DEVICE_INSTALL_FLAGS = 4;
+pub const DI_SHOWCOMPAT: SETUP_DI_DEVICE_INSTALL_FLAGS = 2;
+pub const DI_SHOWOEM: SETUP_DI_DEVICE_INSTALL_FLAGS = 1;
+pub const DI_UNREMOVEDEVICE_CONFIGSPECIFIC: SETUP_DI_DEVICE_INSTALL_FLAGS = 2;
+pub const DI_USECI_SELECTSTRINGS: SETUP_DI_DEVICE_INSTALL_FLAGS = 134217728;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct DMA_DES {
@@ -1608,112 +1692,112 @@ impl Default for DMA_RESOURCE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DMI_BKCOLOR: u32 = 2u32;
-pub const DMI_MASK: u32 = 1u32;
-pub const DMI_USERECT: u32 = 4u32;
-pub const DNF_ALWAYSEXCLUDEFROMLIST: SETUP_DI_DRIVER_INSTALL_FLAGS = 524288u32;
-pub const DNF_AUTHENTICODE_SIGNED: SETUP_DI_DRIVER_INSTALL_FLAGS = 131072u32;
-pub const DNF_BAD_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 2048u32;
-pub const DNF_BASIC_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 65536u32;
-pub const DNF_CLASS_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 32u32;
-pub const DNF_COMPATIBLE_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 64u32;
-pub const DNF_DUPDESC: SETUP_DI_DRIVER_INSTALL_FLAGS = 1u32;
-pub const DNF_DUPDRIVERVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 32768u32;
-pub const DNF_DUPPROVIDER: SETUP_DI_DRIVER_INSTALL_FLAGS = 4096u32;
-pub const DNF_EXCLUDEFROMLIST: SETUP_DI_DRIVER_INSTALL_FLAGS = 4u32;
-pub const DNF_INBOX_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 1048576u32;
-pub const DNF_INET_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 128u32;
-pub const DNF_INF_IS_SIGNED: SETUP_DI_DRIVER_INSTALL_FLAGS = 8192u32;
-pub const DNF_INSTALLEDDRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 262144u32;
-pub const DNF_LEGACYINF: SETUP_DI_DRIVER_INSTALL_FLAGS = 16u32;
-pub const DNF_NODRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 8u32;
-pub const DNF_OEM_F6_INF: SETUP_DI_DRIVER_INSTALL_FLAGS = 16384u32;
-pub const DNF_OLDDRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 2u32;
-pub const DNF_OLD_INET_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 1024u32;
-pub const DNF_REQUESTADDITIONALSOFTWARE: SETUP_DI_DRIVER_INSTALL_FLAGS = 2097152u32;
-pub const DNF_UNUSED1: SETUP_DI_DRIVER_INSTALL_FLAGS = 256u32;
-pub const DNF_UNUSED2: SETUP_DI_DRIVER_INSTALL_FLAGS = 512u32;
-pub const DNF_UNUSED_22: SETUP_DI_DRIVER_INSTALL_FLAGS = 4194304u32;
-pub const DNF_UNUSED_23: SETUP_DI_DRIVER_INSTALL_FLAGS = 8388608u32;
-pub const DNF_UNUSED_24: SETUP_DI_DRIVER_INSTALL_FLAGS = 16777216u32;
-pub const DNF_UNUSED_25: SETUP_DI_DRIVER_INSTALL_FLAGS = 33554432u32;
-pub const DNF_UNUSED_26: SETUP_DI_DRIVER_INSTALL_FLAGS = 67108864u32;
-pub const DNF_UNUSED_27: SETUP_DI_DRIVER_INSTALL_FLAGS = 134217728u32;
-pub const DNF_UNUSED_28: SETUP_DI_DRIVER_INSTALL_FLAGS = 268435456u32;
-pub const DNF_UNUSED_29: SETUP_DI_DRIVER_INSTALL_FLAGS = 536870912u32;
-pub const DNF_UNUSED_30: SETUP_DI_DRIVER_INSTALL_FLAGS = 1073741824u32;
-pub const DNF_UNUSED_31: SETUP_DI_DRIVER_INSTALL_FLAGS = 2147483648u32;
-pub const DN_APM_DRIVER: CM_DEVNODE_STATUS_FLAGS = 268435456u32;
-pub const DN_APM_ENUMERATOR: CM_DEVNODE_STATUS_FLAGS = 134217728u32;
-pub const DN_ARM_WAKEUP: CM_DEVNODE_STATUS_FLAGS = 67108864u32;
-pub const DN_BAD_PARTIAL: CM_DEVNODE_STATUS_FLAGS = 4194304u32;
-pub const DN_BOOT_LOG_PROB: CM_DEVNODE_STATUS_FLAGS = 2147483648u32;
-pub const DN_CHANGEABLE_FLAGS: CM_DEVNODE_STATUS_FLAGS = 1639670464u32;
-pub const DN_CHILD_WITH_INVALID_ID: CM_DEVNODE_STATUS_FLAGS = 512u32;
-pub const DN_DEVICE_DISCONNECTED: CM_DEVNODE_STATUS_FLAGS = 33554432u32;
-pub const DN_DISABLEABLE: CM_DEVNODE_STATUS_FLAGS = 8192u32;
-pub const DN_DRIVER_BLOCKED: CM_DEVNODE_STATUS_FLAGS = 64u32;
-pub const DN_DRIVER_LOADED: CM_DEVNODE_STATUS_FLAGS = 2u32;
-pub const DN_ENUM_LOADED: CM_DEVNODE_STATUS_FLAGS = 4u32;
-pub const DN_FILTERED: CM_DEVNODE_STATUS_FLAGS = 2048u32;
-pub const DN_HARDWARE_ENUM: CM_DEVNODE_STATUS_FLAGS = 128u32;
-pub const DN_HAS_MARK: CM_DEVNODE_STATUS_FLAGS = 512u32;
-pub const DN_HAS_PROBLEM: CM_DEVNODE_STATUS_FLAGS = 1024u32;
-pub const DN_LEGACY_DRIVER: CM_DEVNODE_STATUS_FLAGS = 4096u32;
-pub const DN_LIAR: CM_DEVNODE_STATUS_FLAGS = 256u32;
-pub const DN_MANUAL: CM_DEVNODE_STATUS_FLAGS = 16u32;
-pub const DN_MF_CHILD: CM_DEVNODE_STATUS_FLAGS = 131072u32;
-pub const DN_MF_PARENT: CM_DEVNODE_STATUS_FLAGS = 65536u32;
-pub const DN_MOVED: CM_DEVNODE_STATUS_FLAGS = 4096u32;
-pub const DN_NEEDS_LOCKING: CM_DEVNODE_STATUS_FLAGS = 33554432u32;
-pub const DN_NEED_RESTART: CM_DEVNODE_STATUS_FLAGS = 256u32;
-pub const DN_NEED_TO_ENUM: CM_DEVNODE_STATUS_FLAGS = 32u32;
-pub const DN_NOT_FIRST_TIME: CM_DEVNODE_STATUS_FLAGS = 64u32;
-pub const DN_NOT_FIRST_TIMEE: CM_DEVNODE_STATUS_FLAGS = 524288u32;
-pub const DN_NO_SHOW_IN_DM: CM_DEVNODE_STATUS_FLAGS = 1073741824u32;
-pub const DN_NT_DRIVER: CM_DEVNODE_STATUS_FLAGS = 16777216u32;
-pub const DN_NT_ENUMERATOR: CM_DEVNODE_STATUS_FLAGS = 8388608u32;
-pub const DN_PRIVATE_PROBLEM: CM_DEVNODE_STATUS_FLAGS = 32768u32;
-pub const DN_QUERY_REMOVE_ACTIVE: CM_DEVNODE_STATUS_FLAGS = 131072u32;
-pub const DN_QUERY_REMOVE_PENDING: CM_DEVNODE_STATUS_FLAGS = 65536u32;
-pub const DN_REBAL_CANDIDATE: CM_DEVNODE_STATUS_FLAGS = 2097152u32;
-pub const DN_REMOVABLE: CM_DEVNODE_STATUS_FLAGS = 16384u32;
-pub const DN_ROOT_ENUMERATED: CM_DEVNODE_STATUS_FLAGS = 1u32;
-pub const DN_SILENT_INSTALL: CM_DEVNODE_STATUS_FLAGS = 536870912u32;
-pub const DN_STARTED: CM_DEVNODE_STATUS_FLAGS = 8u32;
-pub const DN_STOP_FREE_RES: CM_DEVNODE_STATUS_FLAGS = 1048576u32;
-pub const DN_WILL_BE_REMOVED: CM_DEVNODE_STATUS_FLAGS = 262144u32;
-pub const DPROMPT_BUFFERTOOSMALL: u32 = 3u32;
-pub const DPROMPT_CANCEL: u32 = 1u32;
-pub const DPROMPT_OUTOFMEMORY: u32 = 4u32;
-pub const DPROMPT_SKIPFILE: u32 = 2u32;
-pub const DPROMPT_SUCCESS: u32 = 0u32;
-pub const DRIVER_COMPATID_RANK: u32 = 16383u32;
-pub const DRIVER_HARDWAREID_MASK: u32 = 2147487743u32;
-pub const DRIVER_HARDWAREID_RANK: u32 = 4095u32;
-pub const DRIVER_UNTRUSTED_COMPATID_RANK: u32 = 49151u32;
-pub const DRIVER_UNTRUSTED_HARDWAREID_RANK: u32 = 36863u32;
-pub const DRIVER_UNTRUSTED_RANK: u32 = 2147483648u32;
-pub const DRIVER_W9X_SUSPECT_COMPATID_RANK: u32 = 65535u32;
-pub const DRIVER_W9X_SUSPECT_HARDWAREID_RANK: u32 = 53247u32;
-pub const DRIVER_W9X_SUSPECT_RANK: u32 = 3221225472u32;
-pub const DWORD_MAX: u32 = 4294967295u32;
-pub const DYNAWIZ_FLAG_ANALYZE_HANDLECONFLICT: u32 = 8u32;
-pub const DYNAWIZ_FLAG_INSTALLDET_NEXT: u32 = 2u32;
-pub const DYNAWIZ_FLAG_INSTALLDET_PREV: u32 = 4u32;
-pub const DYNAWIZ_FLAG_PAGESADDED: u32 = 1u32;
-pub const ENABLECLASS_FAILURE: u32 = 2u32;
-pub const ENABLECLASS_QUERY: u32 = 0u32;
-pub const ENABLECLASS_SUCCESS: u32 = 1u32;
-pub const FILEOP_ABORT: u32 = 0u32;
-pub const FILEOP_BACKUP: u32 = 3u32;
-pub const FILEOP_COPY: SETUP_FILE_OPERATION = 0u32;
-pub const FILEOP_DELETE: SETUP_FILE_OPERATION = 2u32;
-pub const FILEOP_DOIT: u32 = 1u32;
-pub const FILEOP_NEWPATH: u32 = 4u32;
-pub const FILEOP_RENAME: u32 = 1u32;
-pub const FILEOP_RETRY: u32 = 1u32;
-pub const FILEOP_SKIP: u32 = 2u32;
+pub const DMI_BKCOLOR: u32 = 2;
+pub const DMI_MASK: u32 = 1;
+pub const DMI_USERECT: u32 = 4;
+pub const DNF_ALWAYSEXCLUDEFROMLIST: SETUP_DI_DRIVER_INSTALL_FLAGS = 524288;
+pub const DNF_AUTHENTICODE_SIGNED: SETUP_DI_DRIVER_INSTALL_FLAGS = 131072;
+pub const DNF_BAD_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 2048;
+pub const DNF_BASIC_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 65536;
+pub const DNF_CLASS_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 32;
+pub const DNF_COMPATIBLE_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 64;
+pub const DNF_DUPDESC: SETUP_DI_DRIVER_INSTALL_FLAGS = 1;
+pub const DNF_DUPDRIVERVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 32768;
+pub const DNF_DUPPROVIDER: SETUP_DI_DRIVER_INSTALL_FLAGS = 4096;
+pub const DNF_EXCLUDEFROMLIST: SETUP_DI_DRIVER_INSTALL_FLAGS = 4;
+pub const DNF_INBOX_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 1048576;
+pub const DNF_INET_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 128;
+pub const DNF_INF_IS_SIGNED: SETUP_DI_DRIVER_INSTALL_FLAGS = 8192;
+pub const DNF_INSTALLEDDRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 262144;
+pub const DNF_LEGACYINF: SETUP_DI_DRIVER_INSTALL_FLAGS = 16;
+pub const DNF_NODRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 8;
+pub const DNF_OEM_F6_INF: SETUP_DI_DRIVER_INSTALL_FLAGS = 16384;
+pub const DNF_OLDDRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 2;
+pub const DNF_OLD_INET_DRIVER: SETUP_DI_DRIVER_INSTALL_FLAGS = 1024;
+pub const DNF_REQUESTADDITIONALSOFTWARE: SETUP_DI_DRIVER_INSTALL_FLAGS = 2097152;
+pub const DNF_UNUSED1: SETUP_DI_DRIVER_INSTALL_FLAGS = 256;
+pub const DNF_UNUSED2: SETUP_DI_DRIVER_INSTALL_FLAGS = 512;
+pub const DNF_UNUSED_22: SETUP_DI_DRIVER_INSTALL_FLAGS = 4194304;
+pub const DNF_UNUSED_23: SETUP_DI_DRIVER_INSTALL_FLAGS = 8388608;
+pub const DNF_UNUSED_24: SETUP_DI_DRIVER_INSTALL_FLAGS = 16777216;
+pub const DNF_UNUSED_25: SETUP_DI_DRIVER_INSTALL_FLAGS = 33554432;
+pub const DNF_UNUSED_26: SETUP_DI_DRIVER_INSTALL_FLAGS = 67108864;
+pub const DNF_UNUSED_27: SETUP_DI_DRIVER_INSTALL_FLAGS = 134217728;
+pub const DNF_UNUSED_28: SETUP_DI_DRIVER_INSTALL_FLAGS = 268435456;
+pub const DNF_UNUSED_29: SETUP_DI_DRIVER_INSTALL_FLAGS = 536870912;
+pub const DNF_UNUSED_30: SETUP_DI_DRIVER_INSTALL_FLAGS = 1073741824;
+pub const DNF_UNUSED_31: SETUP_DI_DRIVER_INSTALL_FLAGS = 2147483648;
+pub const DN_APM_DRIVER: CM_DEVNODE_STATUS_FLAGS = 268435456;
+pub const DN_APM_ENUMERATOR: CM_DEVNODE_STATUS_FLAGS = 134217728;
+pub const DN_ARM_WAKEUP: CM_DEVNODE_STATUS_FLAGS = 67108864;
+pub const DN_BAD_PARTIAL: CM_DEVNODE_STATUS_FLAGS = 4194304;
+pub const DN_BOOT_LOG_PROB: CM_DEVNODE_STATUS_FLAGS = 2147483648;
+pub const DN_CHANGEABLE_FLAGS: CM_DEVNODE_STATUS_FLAGS = 1639670464;
+pub const DN_CHILD_WITH_INVALID_ID: CM_DEVNODE_STATUS_FLAGS = 512;
+pub const DN_DEVICE_DISCONNECTED: CM_DEVNODE_STATUS_FLAGS = 33554432;
+pub const DN_DISABLEABLE: CM_DEVNODE_STATUS_FLAGS = 8192;
+pub const DN_DRIVER_BLOCKED: CM_DEVNODE_STATUS_FLAGS = 64;
+pub const DN_DRIVER_LOADED: CM_DEVNODE_STATUS_FLAGS = 2;
+pub const DN_ENUM_LOADED: CM_DEVNODE_STATUS_FLAGS = 4;
+pub const DN_FILTERED: CM_DEVNODE_STATUS_FLAGS = 2048;
+pub const DN_HARDWARE_ENUM: CM_DEVNODE_STATUS_FLAGS = 128;
+pub const DN_HAS_MARK: CM_DEVNODE_STATUS_FLAGS = 512;
+pub const DN_HAS_PROBLEM: CM_DEVNODE_STATUS_FLAGS = 1024;
+pub const DN_LEGACY_DRIVER: CM_DEVNODE_STATUS_FLAGS = 4096;
+pub const DN_LIAR: CM_DEVNODE_STATUS_FLAGS = 256;
+pub const DN_MANUAL: CM_DEVNODE_STATUS_FLAGS = 16;
+pub const DN_MF_CHILD: CM_DEVNODE_STATUS_FLAGS = 131072;
+pub const DN_MF_PARENT: CM_DEVNODE_STATUS_FLAGS = 65536;
+pub const DN_MOVED: CM_DEVNODE_STATUS_FLAGS = 4096;
+pub const DN_NEEDS_LOCKING: CM_DEVNODE_STATUS_FLAGS = 33554432;
+pub const DN_NEED_RESTART: CM_DEVNODE_STATUS_FLAGS = 256;
+pub const DN_NEED_TO_ENUM: CM_DEVNODE_STATUS_FLAGS = 32;
+pub const DN_NOT_FIRST_TIME: CM_DEVNODE_STATUS_FLAGS = 64;
+pub const DN_NOT_FIRST_TIMEE: CM_DEVNODE_STATUS_FLAGS = 524288;
+pub const DN_NO_SHOW_IN_DM: CM_DEVNODE_STATUS_FLAGS = 1073741824;
+pub const DN_NT_DRIVER: CM_DEVNODE_STATUS_FLAGS = 16777216;
+pub const DN_NT_ENUMERATOR: CM_DEVNODE_STATUS_FLAGS = 8388608;
+pub const DN_PRIVATE_PROBLEM: CM_DEVNODE_STATUS_FLAGS = 32768;
+pub const DN_QUERY_REMOVE_ACTIVE: CM_DEVNODE_STATUS_FLAGS = 131072;
+pub const DN_QUERY_REMOVE_PENDING: CM_DEVNODE_STATUS_FLAGS = 65536;
+pub const DN_REBAL_CANDIDATE: CM_DEVNODE_STATUS_FLAGS = 2097152;
+pub const DN_REMOVABLE: CM_DEVNODE_STATUS_FLAGS = 16384;
+pub const DN_ROOT_ENUMERATED: CM_DEVNODE_STATUS_FLAGS = 1;
+pub const DN_SILENT_INSTALL: CM_DEVNODE_STATUS_FLAGS = 536870912;
+pub const DN_STARTED: CM_DEVNODE_STATUS_FLAGS = 8;
+pub const DN_STOP_FREE_RES: CM_DEVNODE_STATUS_FLAGS = 1048576;
+pub const DN_WILL_BE_REMOVED: CM_DEVNODE_STATUS_FLAGS = 262144;
+pub const DPROMPT_BUFFERTOOSMALL: u32 = 3;
+pub const DPROMPT_CANCEL: u32 = 1;
+pub const DPROMPT_OUTOFMEMORY: u32 = 4;
+pub const DPROMPT_SKIPFILE: u32 = 2;
+pub const DPROMPT_SUCCESS: u32 = 0;
+pub const DRIVER_COMPATID_RANK: u32 = 16383;
+pub const DRIVER_HARDWAREID_MASK: u32 = 2147487743;
+pub const DRIVER_HARDWAREID_RANK: u32 = 4095;
+pub const DRIVER_UNTRUSTED_COMPATID_RANK: u32 = 49151;
+pub const DRIVER_UNTRUSTED_HARDWAREID_RANK: u32 = 36863;
+pub const DRIVER_UNTRUSTED_RANK: u32 = 2147483648;
+pub const DRIVER_W9X_SUSPECT_COMPATID_RANK: u32 = 65535;
+pub const DRIVER_W9X_SUSPECT_HARDWAREID_RANK: u32 = 53247;
+pub const DRIVER_W9X_SUSPECT_RANK: u32 = 3221225472;
+pub const DWORD_MAX: u32 = 4294967295;
+pub const DYNAWIZ_FLAG_ANALYZE_HANDLECONFLICT: u32 = 8;
+pub const DYNAWIZ_FLAG_INSTALLDET_NEXT: u32 = 2;
+pub const DYNAWIZ_FLAG_INSTALLDET_PREV: u32 = 4;
+pub const DYNAWIZ_FLAG_PAGESADDED: u32 = 1;
+pub const ENABLECLASS_FAILURE: u32 = 2;
+pub const ENABLECLASS_QUERY: u32 = 0;
+pub const ENABLECLASS_SUCCESS: u32 = 1;
+pub const FILEOP_ABORT: u32 = 0;
+pub const FILEOP_BACKUP: u32 = 3;
+pub const FILEOP_COPY: SETUP_FILE_OPERATION = 0;
+pub const FILEOP_DELETE: SETUP_FILE_OPERATION = 2;
+pub const FILEOP_DOIT: u32 = 1;
+pub const FILEOP_NEWPATH: u32 = 4;
+pub const FILEOP_RENAME: u32 = 1;
+pub const FILEOP_RETRY: u32 = 1;
+pub const FILEOP_SKIP: u32 = 2;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -1846,11 +1930,11 @@ impl Default for FILEPATHS_W {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const FILE_COMPRESSION_MSZIP: FILE_COMPRESSION_TYPE = 2u32;
-pub const FILE_COMPRESSION_NONE: FILE_COMPRESSION_TYPE = 0u32;
-pub const FILE_COMPRESSION_NTCAB: FILE_COMPRESSION_TYPE = 3u32;
+pub const FILE_COMPRESSION_MSZIP: FILE_COMPRESSION_TYPE = 2;
+pub const FILE_COMPRESSION_NONE: FILE_COMPRESSION_TYPE = 0;
+pub const FILE_COMPRESSION_NTCAB: FILE_COMPRESSION_TYPE = 3;
 pub type FILE_COMPRESSION_TYPE = u32;
-pub const FILE_COMPRESSION_WINLZA: FILE_COMPRESSION_TYPE = 1u32;
+pub const FILE_COMPRESSION_WINLZA: FILE_COMPRESSION_TYPE = 1;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -1923,47 +2007,47 @@ impl Default for FILE_IN_CABINET_INFO_W {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const FILTERED_LOG_CONF: CM_LOG_CONF = 1u32;
-pub const FLG_ADDPROPERTY_AND: u32 = 16u32;
-pub const FLG_ADDPROPERTY_APPEND: u32 = 4u32;
-pub const FLG_ADDPROPERTY_NOCLOBBER: u32 = 1u32;
-pub const FLG_ADDPROPERTY_OR: u32 = 8u32;
-pub const FLG_ADDPROPERTY_OVERWRITEONLY: u32 = 2u32;
-pub const FLG_ADDREG_32BITKEY: u32 = 16384u32;
-pub const FLG_ADDREG_64BITKEY: u32 = 4096u32;
-pub const FLG_ADDREG_APPEND: u32 = 8u32;
-pub const FLG_ADDREG_BINVALUETYPE: u32 = 1u32;
-pub const FLG_ADDREG_DELREG_BIT: u32 = 32768u32;
-pub const FLG_ADDREG_DELVAL: u32 = 4u32;
-pub const FLG_ADDREG_KEYONLY: u32 = 16u32;
-pub const FLG_ADDREG_KEYONLY_COMMON: u32 = 8192u32;
-pub const FLG_ADDREG_NOCLOBBER: u32 = 2u32;
-pub const FLG_ADDREG_OVERWRITEONLY: u32 = 32u32;
-pub const FLG_ADDREG_TYPE_EXPAND_SZ: u32 = 131072u32;
-pub const FLG_ADDREG_TYPE_MULTI_SZ: u32 = 65536u32;
-pub const FLG_ADDREG_TYPE_SZ: u32 = 0u32;
-pub const FLG_BITREG_32BITKEY: u32 = 16384u32;
-pub const FLG_BITREG_64BITKEY: u32 = 4096u32;
-pub const FLG_BITREG_CLEARBITS: u32 = 0u32;
-pub const FLG_BITREG_SETBITS: u32 = 1u32;
-pub const FLG_DELPROPERTY_MULTI_SZ_DELSTRING: u32 = 1u32;
-pub const FLG_DELREG_32BITKEY: u32 = 16384u32;
-pub const FLG_DELREG_64BITKEY: u32 = 4096u32;
-pub const FLG_DELREG_KEYONLY_COMMON: u32 = 8192u32;
-pub const FLG_DELREG_OPERATION_MASK: u32 = 254u32;
-pub const FLG_DELREG_TYPE_EXPAND_SZ: u32 = 131072u32;
-pub const FLG_DELREG_TYPE_MULTI_SZ: u32 = 65536u32;
-pub const FLG_DELREG_TYPE_SZ: u32 = 0u32;
-pub const FLG_DELREG_VALUE: u32 = 0u32;
-pub const FLG_INI2REG_32BITKEY: u32 = 16384u32;
-pub const FLG_INI2REG_64BITKEY: u32 = 4096u32;
-pub const FLG_PROFITEM_CSIDL: u32 = 8u32;
-pub const FLG_PROFITEM_CURRENTUSER: u32 = 1u32;
-pub const FLG_PROFITEM_DELETE: u32 = 2u32;
-pub const FLG_PROFITEM_GROUP: u32 = 4u32;
-pub const FLG_REGSVR_DLLINSTALL: u32 = 2u32;
-pub const FLG_REGSVR_DLLREGISTER: u32 = 1u32;
-pub const FORCED_LOG_CONF: CM_LOG_CONF = 4u32;
+pub const FILTERED_LOG_CONF: CM_LOG_CONF = 1;
+pub const FLG_ADDPROPERTY_AND: u32 = 16;
+pub const FLG_ADDPROPERTY_APPEND: u32 = 4;
+pub const FLG_ADDPROPERTY_NOCLOBBER: u32 = 1;
+pub const FLG_ADDPROPERTY_OR: u32 = 8;
+pub const FLG_ADDPROPERTY_OVERWRITEONLY: u32 = 2;
+pub const FLG_ADDREG_32BITKEY: u32 = 16384;
+pub const FLG_ADDREG_64BITKEY: u32 = 4096;
+pub const FLG_ADDREG_APPEND: u32 = 8;
+pub const FLG_ADDREG_BINVALUETYPE: u32 = 1;
+pub const FLG_ADDREG_DELREG_BIT: u32 = 32768;
+pub const FLG_ADDREG_DELVAL: u32 = 4;
+pub const FLG_ADDREG_KEYONLY: u32 = 16;
+pub const FLG_ADDREG_KEYONLY_COMMON: u32 = 8192;
+pub const FLG_ADDREG_NOCLOBBER: u32 = 2;
+pub const FLG_ADDREG_OVERWRITEONLY: u32 = 32;
+pub const FLG_ADDREG_TYPE_EXPAND_SZ: u32 = 131072;
+pub const FLG_ADDREG_TYPE_MULTI_SZ: u32 = 65536;
+pub const FLG_ADDREG_TYPE_SZ: u32 = 0;
+pub const FLG_BITREG_32BITKEY: u32 = 16384;
+pub const FLG_BITREG_64BITKEY: u32 = 4096;
+pub const FLG_BITREG_CLEARBITS: u32 = 0;
+pub const FLG_BITREG_SETBITS: u32 = 1;
+pub const FLG_DELPROPERTY_MULTI_SZ_DELSTRING: u32 = 1;
+pub const FLG_DELREG_32BITKEY: u32 = 16384;
+pub const FLG_DELREG_64BITKEY: u32 = 4096;
+pub const FLG_DELREG_KEYONLY_COMMON: u32 = 8192;
+pub const FLG_DELREG_OPERATION_MASK: u32 = 254;
+pub const FLG_DELREG_TYPE_EXPAND_SZ: u32 = 131072;
+pub const FLG_DELREG_TYPE_MULTI_SZ: u32 = 65536;
+pub const FLG_DELREG_TYPE_SZ: u32 = 0;
+pub const FLG_DELREG_VALUE: u32 = 0;
+pub const FLG_INI2REG_32BITKEY: u32 = 16384;
+pub const FLG_INI2REG_64BITKEY: u32 = 4096;
+pub const FLG_PROFITEM_CSIDL: u32 = 8;
+pub const FLG_PROFITEM_CURRENTUSER: u32 = 1;
+pub const FLG_PROFITEM_DELETE: u32 = 2;
+pub const FLG_PROFITEM_GROUP: u32 = 4;
+pub const FLG_REGSVR_DLLINSTALL: u32 = 2;
+pub const FLG_REGSVR_DLLREGISTER: u32 = 1;
+pub const FORCED_LOG_CONF: CM_LOG_CONF = 4;
 pub const GUID_ACPI_CMOS_INTERFACE_STANDARD: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x3a8d0384_6505_40ca_bc39_56c15f8c5fed);
 pub const GUID_ACPI_INTERFACE_STANDARD: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xb091a08a_ba97_11d0_bd14_00aa00b7b32a);
 pub const GUID_ACPI_INTERFACE_STANDARD2: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xe8695f63_1831_4870_a8cf_9c2f03f9dcb5);
@@ -2176,40 +2260,40 @@ impl Default for HWPROFILEINFO_W {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const IDD_DYNAWIZ_ANALYZEDEV_PAGE: u32 = 10010u32;
-pub const IDD_DYNAWIZ_ANALYZE_NEXTPAGE: u32 = 10004u32;
-pub const IDD_DYNAWIZ_ANALYZE_PREVPAGE: u32 = 10003u32;
-pub const IDD_DYNAWIZ_FIRSTPAGE: u32 = 10000u32;
-pub const IDD_DYNAWIZ_INSTALLDETECTEDDEVS_PAGE: u32 = 10011u32;
-pub const IDD_DYNAWIZ_INSTALLDETECTED_NEXTPAGE: u32 = 10007u32;
-pub const IDD_DYNAWIZ_INSTALLDETECTED_NODEVS: u32 = 10008u32;
-pub const IDD_DYNAWIZ_INSTALLDETECTED_PREVPAGE: u32 = 10006u32;
-pub const IDD_DYNAWIZ_SELECTCLASS_PAGE: u32 = 10012u32;
-pub const IDD_DYNAWIZ_SELECTDEV_PAGE: u32 = 10009u32;
-pub const IDD_DYNAWIZ_SELECT_NEXTPAGE: u32 = 10002u32;
-pub const IDD_DYNAWIZ_SELECT_PREVPAGE: u32 = 10001u32;
-pub const IDF_CHECKFIRST: u32 = 256u32;
-pub const IDF_NOBEEP: u32 = 512u32;
-pub const IDF_NOBROWSE: u32 = 1u32;
-pub const IDF_NOCOMPRESSED: u32 = 8u32;
-pub const IDF_NODETAILS: u32 = 4u32;
-pub const IDF_NOFOREGROUND: u32 = 1024u32;
-pub const IDF_NOREMOVABLEMEDIAPROMPT: u32 = 4096u32;
-pub const IDF_NOSKIP: u32 = 2u32;
-pub const IDF_OEMDISK: u32 = 2147483648u32;
-pub const IDF_USEDISKNAMEASPROMPT: u32 = 8192u32;
-pub const IDF_WARNIFSKIP: u32 = 2048u32;
-pub const IDI_CLASSICON_OVERLAYFIRST: u32 = 500u32;
-pub const IDI_CLASSICON_OVERLAYLAST: u32 = 502u32;
-pub const IDI_CONFLICT: u32 = 161u32;
-pub const IDI_DISABLED_OVL: u32 = 501u32;
-pub const IDI_FORCED_OVL: u32 = 502u32;
-pub const IDI_PROBLEM_OVL: u32 = 500u32;
-pub const IDI_RESOURCE: u32 = 159u32;
-pub const IDI_RESOURCEFIRST: u32 = 159u32;
-pub const IDI_RESOURCELAST: u32 = 161u32;
-pub const IDI_RESOURCEOVERLAYFIRST: u32 = 161u32;
-pub const IDI_RESOURCEOVERLAYLAST: u32 = 161u32;
+pub const IDD_DYNAWIZ_ANALYZEDEV_PAGE: u32 = 10010;
+pub const IDD_DYNAWIZ_ANALYZE_NEXTPAGE: u32 = 10004;
+pub const IDD_DYNAWIZ_ANALYZE_PREVPAGE: u32 = 10003;
+pub const IDD_DYNAWIZ_FIRSTPAGE: u32 = 10000;
+pub const IDD_DYNAWIZ_INSTALLDETECTEDDEVS_PAGE: u32 = 10011;
+pub const IDD_DYNAWIZ_INSTALLDETECTED_NEXTPAGE: u32 = 10007;
+pub const IDD_DYNAWIZ_INSTALLDETECTED_NODEVS: u32 = 10008;
+pub const IDD_DYNAWIZ_INSTALLDETECTED_PREVPAGE: u32 = 10006;
+pub const IDD_DYNAWIZ_SELECTCLASS_PAGE: u32 = 10012;
+pub const IDD_DYNAWIZ_SELECTDEV_PAGE: u32 = 10009;
+pub const IDD_DYNAWIZ_SELECT_NEXTPAGE: u32 = 10002;
+pub const IDD_DYNAWIZ_SELECT_PREVPAGE: u32 = 10001;
+pub const IDF_CHECKFIRST: u32 = 256;
+pub const IDF_NOBEEP: u32 = 512;
+pub const IDF_NOBROWSE: u32 = 1;
+pub const IDF_NOCOMPRESSED: u32 = 8;
+pub const IDF_NODETAILS: u32 = 4;
+pub const IDF_NOFOREGROUND: u32 = 1024;
+pub const IDF_NOREMOVABLEMEDIAPROMPT: u32 = 4096;
+pub const IDF_NOSKIP: u32 = 2;
+pub const IDF_OEMDISK: u32 = 2147483648;
+pub const IDF_USEDISKNAMEASPROMPT: u32 = 8192;
+pub const IDF_WARNIFSKIP: u32 = 2048;
+pub const IDI_CLASSICON_OVERLAYFIRST: u32 = 500;
+pub const IDI_CLASSICON_OVERLAYLAST: u32 = 502;
+pub const IDI_CONFLICT: u32 = 161;
+pub const IDI_DISABLED_OVL: u32 = 501;
+pub const IDI_FORCED_OVL: u32 = 502;
+pub const IDI_PROBLEM_OVL: u32 = 500;
+pub const IDI_RESOURCE: u32 = 159;
+pub const IDI_RESOURCEFIRST: u32 = 159;
+pub const IDI_RESOURCELAST: u32 = 161;
+pub const IDI_RESOURCEOVERLAYFIRST: u32 = 161;
+pub const IDI_RESOURCEOVERLAYLAST: u32 = 161;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -2240,11 +2324,11 @@ impl Default for INFCONTEXT {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const INFINFO_DEFAULT_SEARCH: u32 = 3u32;
-pub const INFINFO_INF_NAME_IS_ABSOLUTE: u32 = 2u32;
-pub const INFINFO_INF_PATH_LIST_SEARCH: u32 = 5u32;
-pub const INFINFO_INF_SPEC_IS_HINF: u32 = 1u32;
-pub const INFINFO_REVERSE_DEFAULT_SEARCH: u32 = 4u32;
+pub const INFINFO_DEFAULT_SEARCH: u32 = 3;
+pub const INFINFO_INF_NAME_IS_ABSOLUTE: u32 = 2;
+pub const INFINFO_INF_PATH_LIST_SEARCH: u32 = 5;
+pub const INFINFO_INF_SPEC_IS_HINF: u32 = 1;
+pub const INFINFO_REVERSE_DEFAULT_SEARCH: u32 = 4;
 pub const INFSTR_BUS_ALL: windows_sys::core::PCWSTR = windows_sys::core::w!("BUS_ALL");
 pub const INFSTR_BUS_EISA: windows_sys::core::PCWSTR = windows_sys::core::w!("BUS_EISA");
 pub const INFSTR_BUS_ISA: windows_sys::core::PCWSTR = windows_sys::core::w!("BUS_ISA");
@@ -2431,22 +2515,22 @@ pub const INFSTR_SUBKEY_SERVICES: windows_sys::core::PCWSTR = windows_sys::core:
 pub const INFSTR_SUBKEY_SOFTWARE: windows_sys::core::PCWSTR = windows_sys::core::w!("Software");
 pub const INFSTR_SUBKEY_WMI: windows_sys::core::PCWSTR = windows_sys::core::w!("WMI");
 pub type INF_STYLE = u32;
-pub const INF_STYLE_CACHE_DISABLE: INF_STYLE = 32u32;
-pub const INF_STYLE_CACHE_ENABLE: INF_STYLE = 16u32;
-pub const INF_STYLE_CACHE_IGNORE: INF_STYLE = 64u32;
-pub const INF_STYLE_NONE: INF_STYLE = 0u32;
-pub const INF_STYLE_OLDNT: INF_STYLE = 1u32;
-pub const INF_STYLE_WIN4: INF_STYLE = 2u32;
-pub const INSTALLFLAG_BITS: UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = 7u32;
-pub const INSTALLFLAG_FORCE: UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = 1u32;
-pub const INSTALLFLAG_NONINTERACTIVE: UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = 4u32;
-pub const INSTALLFLAG_READONLY: UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = 2u32;
-pub const IOA_Local: u32 = 255u32;
+pub const INF_STYLE_CACHE_DISABLE: INF_STYLE = 32;
+pub const INF_STYLE_CACHE_ENABLE: INF_STYLE = 16;
+pub const INF_STYLE_CACHE_IGNORE: INF_STYLE = 64;
+pub const INF_STYLE_NONE: INF_STYLE = 0;
+pub const INF_STYLE_OLDNT: INF_STYLE = 1;
+pub const INF_STYLE_WIN4: INF_STYLE = 2;
+pub const INSTALLFLAG_BITS: UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = 7;
+pub const INSTALLFLAG_FORCE: UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = 1;
+pub const INSTALLFLAG_NONINTERACTIVE: UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = 4;
+pub const INSTALLFLAG_READONLY: UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = 2;
+pub const IOA_Local: u32 = 255;
 pub type IOD_DESFLAGS = u32;
-pub const IO_ALIAS_10_BIT_DECODE: u32 = 4u32;
-pub const IO_ALIAS_12_BIT_DECODE: u32 = 16u32;
-pub const IO_ALIAS_16_BIT_DECODE: u32 = 0u32;
-pub const IO_ALIAS_POSITIVE_DECODE: u32 = 255u32;
+pub const IO_ALIAS_10_BIT_DECODE: u32 = 4;
+pub const IO_ALIAS_12_BIT_DECODE: u32 = 16;
+pub const IO_ALIAS_16_BIT_DECODE: u32 = 0;
+pub const IO_ALIAS_POSITIVE_DECODE: u32 = 255;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct IO_DES {
@@ -2525,52 +2609,52 @@ impl Default for IRQ_RESOURCE_64 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const LCPRI_BOOTCONFIG: u32 = 1u32;
-pub const LCPRI_DESIRED: u32 = 8192u32;
-pub const LCPRI_DISABLED: u32 = 65535u32;
-pub const LCPRI_FORCECONFIG: u32 = 0u32;
-pub const LCPRI_HARDRECONFIG: u32 = 49152u32;
-pub const LCPRI_HARDWIRED: u32 = 57344u32;
-pub const LCPRI_IMPOSSIBLE: u32 = 61440u32;
-pub const LCPRI_LASTBESTCONFIG: u32 = 16383u32;
-pub const LCPRI_LASTSOFTCONFIG: u32 = 32767u32;
-pub const LCPRI_NORMAL: u32 = 12288u32;
-pub const LCPRI_POWEROFF: u32 = 40960u32;
-pub const LCPRI_REBOOT: u32 = 36864u32;
-pub const LCPRI_RESTART: u32 = 32768u32;
-pub const LCPRI_SUBOPTIMAL: u32 = 20480u32;
-pub const LINE_LEN: u32 = 256u32;
-pub const LOG_CONF_BITS: u32 = 7u32;
-pub const LogSevError: u32 = 2u32;
-pub const LogSevFatalError: u32 = 3u32;
-pub const LogSevInformation: u32 = 0u32;
-pub const LogSevMaximum: u32 = 4u32;
-pub const LogSevWarning: u32 = 1u32;
-pub const MAX_CLASS_NAME_LEN: u32 = 32u32;
-pub const MAX_CONFIG_VALUE: u32 = 9999u32;
-pub const MAX_DEVICE_ID_LEN: u32 = 200u32;
-pub const MAX_DEVNODE_ID_LEN: u32 = 200u32;
-pub const MAX_DMA_CHANNELS: u32 = 7u32;
-pub const MAX_GUID_STRING_LEN: u32 = 39u32;
-pub const MAX_IDD_DYNAWIZ_RESOURCE_ID: u32 = 11000u32;
-pub const MAX_INFSTR_STRKEY_LEN: u32 = 32u32;
-pub const MAX_INF_FLAG: u32 = 20u32;
-pub const MAX_INF_SECTION_NAME_LENGTH: u32 = 255u32;
-pub const MAX_INF_STRING_LENGTH: u32 = 4096u32;
-pub const MAX_INSTALLWIZARD_DYNAPAGES: u32 = 20u32;
-pub const MAX_INSTANCE_VALUE: u32 = 9999u32;
-pub const MAX_INSTRUCTION_LEN: u32 = 256u32;
-pub const MAX_IO_PORTS: u32 = 20u32;
-pub const MAX_IRQS: u32 = 7u32;
-pub const MAX_KEY_LEN: u32 = 100u32;
-pub const MAX_LABEL_LEN: u32 = 30u32;
-pub const MAX_LCPRI: u32 = 65535u32;
-pub const MAX_MEM_REGISTERS: u32 = 9u32;
-pub const MAX_PRIORITYSTR_LEN: u32 = 16u32;
-pub const MAX_PROFILE_LEN: u32 = 80u32;
-pub const MAX_SERVICE_NAME_LEN: u32 = 256u32;
-pub const MAX_SUBTITLE_LEN: u32 = 256u32;
-pub const MAX_TITLE_LEN: u32 = 60u32;
+pub const LCPRI_BOOTCONFIG: u32 = 1;
+pub const LCPRI_DESIRED: u32 = 8192;
+pub const LCPRI_DISABLED: u32 = 65535;
+pub const LCPRI_FORCECONFIG: u32 = 0;
+pub const LCPRI_HARDRECONFIG: u32 = 49152;
+pub const LCPRI_HARDWIRED: u32 = 57344;
+pub const LCPRI_IMPOSSIBLE: u32 = 61440;
+pub const LCPRI_LASTBESTCONFIG: u32 = 16383;
+pub const LCPRI_LASTSOFTCONFIG: u32 = 32767;
+pub const LCPRI_NORMAL: u32 = 12288;
+pub const LCPRI_POWEROFF: u32 = 40960;
+pub const LCPRI_REBOOT: u32 = 36864;
+pub const LCPRI_RESTART: u32 = 32768;
+pub const LCPRI_SUBOPTIMAL: u32 = 20480;
+pub const LINE_LEN: u32 = 256;
+pub const LOG_CONF_BITS: u32 = 7;
+pub const LogSevError: u32 = 2;
+pub const LogSevFatalError: u32 = 3;
+pub const LogSevInformation: u32 = 0;
+pub const LogSevMaximum: u32 = 4;
+pub const LogSevWarning: u32 = 1;
+pub const MAX_CLASS_NAME_LEN: u32 = 32;
+pub const MAX_CONFIG_VALUE: u32 = 9999;
+pub const MAX_DEVICE_ID_LEN: u32 = 200;
+pub const MAX_DEVNODE_ID_LEN: u32 = 200;
+pub const MAX_DMA_CHANNELS: u32 = 7;
+pub const MAX_GUID_STRING_LEN: u32 = 39;
+pub const MAX_IDD_DYNAWIZ_RESOURCE_ID: u32 = 11000;
+pub const MAX_INFSTR_STRKEY_LEN: u32 = 32;
+pub const MAX_INF_FLAG: u32 = 20;
+pub const MAX_INF_SECTION_NAME_LENGTH: u32 = 255;
+pub const MAX_INF_STRING_LENGTH: u32 = 4096;
+pub const MAX_INSTALLWIZARD_DYNAPAGES: u32 = 20;
+pub const MAX_INSTANCE_VALUE: u32 = 9999;
+pub const MAX_INSTRUCTION_LEN: u32 = 256;
+pub const MAX_IO_PORTS: u32 = 20;
+pub const MAX_IRQS: u32 = 7;
+pub const MAX_KEY_LEN: u32 = 100;
+pub const MAX_LABEL_LEN: u32 = 30;
+pub const MAX_LCPRI: u32 = 65535;
+pub const MAX_MEM_REGISTERS: u32 = 9;
+pub const MAX_PRIORITYSTR_LEN: u32 = 16;
+pub const MAX_PROFILE_LEN: u32 = 80;
+pub const MAX_SERVICE_NAME_LEN: u32 = 256;
+pub const MAX_SUBTITLE_LEN: u32 = 256;
+pub const MAX_TITLE_LEN: u32 = 60;
 pub type MD_FLAGS = u32;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
@@ -2655,34 +2739,34 @@ impl Default for MFCARD_DES {
 pub struct MFCARD_RESOURCE {
     pub MfCard_Header: MFCARD_DES,
 }
-pub const MIN_IDD_DYNAWIZ_RESOURCE_ID: u32 = 10000u32;
-pub const NDW_INSTALLFLAG_CI_PICKED_OEM: u32 = 32768u32;
-pub const NDW_INSTALLFLAG_DIDFACTDEFS: u32 = 1u32;
-pub const NDW_INSTALLFLAG_EXPRESSINTRO: u32 = 1024u32;
-pub const NDW_INSTALLFLAG_HARDWAREALLREADYIN: u32 = 2u32;
-pub const NDW_INSTALLFLAG_INSTALLSPECIFIC: u32 = 8192u32;
-pub const NDW_INSTALLFLAG_KNOWNCLASS: u32 = 524288u32;
-pub const NDW_INSTALLFLAG_NEEDSHUTDOWN: u32 = 512u32;
-pub const NDW_INSTALLFLAG_NODETECTEDDEVS: u32 = 4096u32;
-pub const NDW_INSTALLFLAG_PCMCIADEVICE: u32 = 131072u32;
-pub const NDW_INSTALLFLAG_PCMCIAMODE: u32 = 65536u32;
-pub const NDW_INSTALLFLAG_SKIPCLASSLIST: u32 = 16384u32;
-pub const NDW_INSTALLFLAG_SKIPISDEVINSTALLED: u32 = 2048u32;
-pub const NDW_INSTALLFLAG_USERCANCEL: u32 = 262144u32;
-pub const NUM_CM_PROB: u32 = 58u32;
-pub const NUM_CM_PROB_V1: u32 = 37u32;
-pub const NUM_CM_PROB_V2: u32 = 50u32;
-pub const NUM_CM_PROB_V3: u32 = 51u32;
-pub const NUM_CM_PROB_V4: u32 = 52u32;
-pub const NUM_CM_PROB_V5: u32 = 53u32;
-pub const NUM_CM_PROB_V6: u32 = 54u32;
-pub const NUM_CM_PROB_V7: u32 = 55u32;
-pub const NUM_CM_PROB_V8: u32 = 57u32;
-pub const NUM_CM_PROB_V9: u32 = 58u32;
-pub const NUM_CR_RESULTS: CONFIGRET = 60u32;
-pub const NUM_LOG_CONF: CM_LOG_CONF = 6u32;
+pub const MIN_IDD_DYNAWIZ_RESOURCE_ID: u32 = 10000;
+pub const NDW_INSTALLFLAG_CI_PICKED_OEM: u32 = 32768;
+pub const NDW_INSTALLFLAG_DIDFACTDEFS: u32 = 1;
+pub const NDW_INSTALLFLAG_EXPRESSINTRO: u32 = 1024;
+pub const NDW_INSTALLFLAG_HARDWAREALLREADYIN: u32 = 2;
+pub const NDW_INSTALLFLAG_INSTALLSPECIFIC: u32 = 8192;
+pub const NDW_INSTALLFLAG_KNOWNCLASS: u32 = 524288;
+pub const NDW_INSTALLFLAG_NEEDSHUTDOWN: u32 = 512;
+pub const NDW_INSTALLFLAG_NODETECTEDDEVS: u32 = 4096;
+pub const NDW_INSTALLFLAG_PCMCIADEVICE: u32 = 131072;
+pub const NDW_INSTALLFLAG_PCMCIAMODE: u32 = 65536;
+pub const NDW_INSTALLFLAG_SKIPCLASSLIST: u32 = 16384;
+pub const NDW_INSTALLFLAG_SKIPISDEVINSTALLED: u32 = 2048;
+pub const NDW_INSTALLFLAG_USERCANCEL: u32 = 262144;
+pub const NUM_CM_PROB: u32 = 58;
+pub const NUM_CM_PROB_V1: u32 = 37;
+pub const NUM_CM_PROB_V2: u32 = 50;
+pub const NUM_CM_PROB_V3: u32 = 51;
+pub const NUM_CM_PROB_V4: u32 = 52;
+pub const NUM_CM_PROB_V5: u32 = 53;
+pub const NUM_CM_PROB_V6: u32 = 54;
+pub const NUM_CM_PROB_V7: u32 = 55;
+pub const NUM_CM_PROB_V8: u32 = 57;
+pub const NUM_CM_PROB_V9: u32 = 58;
+pub const NUM_CR_RESULTS: CONFIGRET = 60;
+pub const NUM_LOG_CONF: CM_LOG_CONF = 6;
 pub type OEM_SOURCE_MEDIA_TYPE = u32;
-pub const OVERRIDE_LOG_CONF: CM_LOG_CONF = 5u32;
+pub const OVERRIDE_LOG_CONF: CM_LOG_CONF = 5;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct PCCARD_DES {
@@ -2708,56 +2792,56 @@ pub struct PCCARD_RESOURCE {
     pub PcCard_Header: PCCARD_DES,
 }
 pub type PCD_FLAGS = u32;
-pub const PCD_MAX_IO: u32 = 2u32;
-pub const PCD_MAX_MEMORY: u32 = 2u32;
+pub const PCD_MAX_IO: u32 = 2;
+pub const PCD_MAX_MEMORY: u32 = 2;
 pub type PCM_NOTIFY_CALLBACK = Option<unsafe extern "system" fn(hnotify: HCMNOTIFICATION, context: *const core::ffi::c_void, action: CM_NOTIFY_ACTION, eventdata: *const CM_NOTIFY_EVENT_DATA, eventdatasize: u32) -> u32>;
 pub type PDETECT_PROGRESS_NOTIFY = Option<unsafe extern "system" fn(progressnotifyparam: *const core::ffi::c_void, detectcomplete: u32) -> windows_sys::core::BOOL>;
 pub type PMF_FLAGS = u32;
 pub type PNP_VETO_TYPE = i32;
-pub const PNP_VetoAlreadyRemoved: PNP_VETO_TYPE = 13i32;
-pub const PNP_VetoDevice: PNP_VETO_TYPE = 6i32;
-pub const PNP_VetoDriver: PNP_VETO_TYPE = 7i32;
-pub const PNP_VetoIllegalDeviceRequest: PNP_VETO_TYPE = 8i32;
-pub const PNP_VetoInsufficientPower: PNP_VETO_TYPE = 9i32;
-pub const PNP_VetoInsufficientRights: PNP_VETO_TYPE = 12i32;
-pub const PNP_VetoLegacyDevice: PNP_VETO_TYPE = 1i32;
-pub const PNP_VetoLegacyDriver: PNP_VETO_TYPE = 11i32;
-pub const PNP_VetoNonDisableable: PNP_VETO_TYPE = 10i32;
-pub const PNP_VetoOutstandingOpen: PNP_VETO_TYPE = 5i32;
-pub const PNP_VetoPendingClose: PNP_VETO_TYPE = 2i32;
-pub const PNP_VetoTypeUnknown: PNP_VETO_TYPE = 0i32;
-pub const PNP_VetoWindowsApp: PNP_VETO_TYPE = 3i32;
-pub const PNP_VetoWindowsService: PNP_VETO_TYPE = 4i32;
-pub const PRIORITY_BIT: u32 = 8u32;
-pub const PRIORITY_EQUAL_FIRST: u32 = 8u32;
-pub const PRIORITY_EQUAL_LAST: u32 = 0u32;
+pub const PNP_VetoAlreadyRemoved: PNP_VETO_TYPE = 13;
+pub const PNP_VetoDevice: PNP_VETO_TYPE = 6;
+pub const PNP_VetoDriver: PNP_VETO_TYPE = 7;
+pub const PNP_VetoIllegalDeviceRequest: PNP_VETO_TYPE = 8;
+pub const PNP_VetoInsufficientPower: PNP_VETO_TYPE = 9;
+pub const PNP_VetoInsufficientRights: PNP_VETO_TYPE = 12;
+pub const PNP_VetoLegacyDevice: PNP_VETO_TYPE = 1;
+pub const PNP_VetoLegacyDriver: PNP_VETO_TYPE = 11;
+pub const PNP_VetoNonDisableable: PNP_VETO_TYPE = 10;
+pub const PNP_VetoOutstandingOpen: PNP_VETO_TYPE = 5;
+pub const PNP_VetoPendingClose: PNP_VETO_TYPE = 2;
+pub const PNP_VetoTypeUnknown: PNP_VETO_TYPE = 0;
+pub const PNP_VetoWindowsApp: PNP_VETO_TYPE = 3;
+pub const PNP_VetoWindowsService: PNP_VETO_TYPE = 4;
+pub const PRIORITY_BIT: u32 = 8;
+pub const PRIORITY_EQUAL_FIRST: u32 = 8;
+pub const PRIORITY_EQUAL_LAST: u32 = 0;
 pub type PSP_DETSIG_CMPPROC = Option<unsafe extern "system" fn(deviceinfoset: HDEVINFO, newdevicedata: *const SP_DEVINFO_DATA, existingdevicedata: *const SP_DEVINFO_DATA, comparecontext: *const core::ffi::c_void) -> u32>;
 pub type PSP_FILE_CALLBACK_A = Option<unsafe extern "system" fn(context: *const core::ffi::c_void, notification: u32, param1: usize, param2: usize) -> u32>;
 pub type PSP_FILE_CALLBACK_W = Option<unsafe extern "system" fn(context: *const core::ffi::c_void, notification: u32, param1: usize, param2: usize) -> u32>;
-pub const ROLLBACK_BITS: DIROLLBACKDRIVER_FLAGS = 1u32;
-pub const ROLLBACK_FLAG_NO_UI: DIROLLBACKDRIVER_FLAGS = 1u32;
-pub const RegDisposition_Bits: u32 = 1u32;
-pub const RegDisposition_OpenAlways: u32 = 0u32;
-pub const RegDisposition_OpenExisting: u32 = 1u32;
-pub const ResType_All: CM_RESTYPE = 0u32;
-pub const ResType_BusNumber: CM_RESTYPE = 6u32;
-pub const ResType_ClassSpecific: CM_RESTYPE = 65535u32;
-pub const ResType_Connection: CM_RESTYPE = 32772u32;
-pub const ResType_DMA: CM_RESTYPE = 3u32;
-pub const ResType_DevicePrivate: CM_RESTYPE = 32769u32;
-pub const ResType_DoNotUse: CM_RESTYPE = 5u32;
-pub const ResType_IO: CM_RESTYPE = 2u32;
-pub const ResType_IRQ: CM_RESTYPE = 4u32;
-pub const ResType_Ignored_Bit: CM_RESTYPE = 32768u32;
-pub const ResType_MAX: CM_RESTYPE = 7u32;
-pub const ResType_Mem: CM_RESTYPE = 1u32;
-pub const ResType_MemLarge: CM_RESTYPE = 7u32;
-pub const ResType_MfCardConfig: CM_RESTYPE = 32771u32;
-pub const ResType_None: CM_RESTYPE = 0u32;
-pub const ResType_PcCardConfig: CM_RESTYPE = 32770u32;
-pub const ResType_Reserved: CM_RESTYPE = 32768u32;
-pub const SCWMI_CLOBBER_SECURITY: u32 = 1u32;
-pub const SETDIRID_NOT_FULL_PATH: u32 = 1u32;
+pub const ROLLBACK_BITS: DIROLLBACKDRIVER_FLAGS = 1;
+pub const ROLLBACK_FLAG_NO_UI: DIROLLBACKDRIVER_FLAGS = 1;
+pub const RegDisposition_Bits: u32 = 1;
+pub const RegDisposition_OpenAlways: u32 = 0;
+pub const RegDisposition_OpenExisting: u32 = 1;
+pub const ResType_All: CM_RESTYPE = 0;
+pub const ResType_BusNumber: CM_RESTYPE = 6;
+pub const ResType_ClassSpecific: CM_RESTYPE = 65535;
+pub const ResType_Connection: CM_RESTYPE = 32772;
+pub const ResType_DMA: CM_RESTYPE = 3;
+pub const ResType_DevicePrivate: CM_RESTYPE = 32769;
+pub const ResType_DoNotUse: CM_RESTYPE = 5;
+pub const ResType_IO: CM_RESTYPE = 2;
+pub const ResType_IRQ: CM_RESTYPE = 4;
+pub const ResType_Ignored_Bit: CM_RESTYPE = 32768;
+pub const ResType_MAX: CM_RESTYPE = 7;
+pub const ResType_Mem: CM_RESTYPE = 1;
+pub const ResType_MemLarge: CM_RESTYPE = 7;
+pub const ResType_MfCardConfig: CM_RESTYPE = 32771;
+pub const ResType_None: CM_RESTYPE = 0;
+pub const ResType_PcCardConfig: CM_RESTYPE = 32770;
+pub const ResType_Reserved: CM_RESTYPE = 32768;
+pub const SCWMI_CLOBBER_SECURITY: u32 = 1;
+pub const SETDIRID_NOT_FULL_PATH: u32 = 1;
 pub type SETUPSCANFILEQUEUE_FLAGS = u32;
 pub type SETUP_DI_DEVICE_CONFIGURATION_FLAGS = u32;
 pub type SETUP_DI_DEVICE_CREATION_FLAGS = u32;
@@ -2771,17 +2855,17 @@ pub type SETUP_DI_REGISTRY_PROPERTY = u32;
 pub type SETUP_DI_REMOVE_DEVICE_SCOPE = u32;
 pub type SETUP_DI_STATE_CHANGE = u32;
 pub type SETUP_FILE_OPERATION = u32;
-pub const SIGNERSCORE_AUTHENTICODE: u32 = 251658240u32;
-pub const SIGNERSCORE_INBOX: u32 = 218103811u32;
-pub const SIGNERSCORE_LOGO_PREMIUM: u32 = 218103809u32;
-pub const SIGNERSCORE_LOGO_STANDARD: u32 = 218103810u32;
-pub const SIGNERSCORE_MASK: u32 = 4278190080u32;
-pub const SIGNERSCORE_SIGNED_MASK: u32 = 4026531840u32;
-pub const SIGNERSCORE_UNCLASSIFIED: u32 = 218103812u32;
-pub const SIGNERSCORE_UNKNOWN: u32 = 4278190080u32;
-pub const SIGNERSCORE_UNSIGNED: u32 = 2147483648u32;
-pub const SIGNERSCORE_W9X_SUSPECT: u32 = 3221225472u32;
-pub const SIGNERSCORE_WHQL: u32 = 218103813u32;
+pub const SIGNERSCORE_AUTHENTICODE: u32 = 251658240;
+pub const SIGNERSCORE_INBOX: u32 = 218103811;
+pub const SIGNERSCORE_LOGO_PREMIUM: u32 = 218103809;
+pub const SIGNERSCORE_LOGO_STANDARD: u32 = 218103810;
+pub const SIGNERSCORE_MASK: u32 = 4278190080;
+pub const SIGNERSCORE_SIGNED_MASK: u32 = 4026531840;
+pub const SIGNERSCORE_UNCLASSIFIED: u32 = 218103812;
+pub const SIGNERSCORE_UNKNOWN: u32 = 4278190080;
+pub const SIGNERSCORE_UNSIGNED: u32 = 2147483648;
+pub const SIGNERSCORE_W9X_SUSPECT: u32 = 3221225472;
+pub const SIGNERSCORE_WHQL: u32 = 218103813;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -2850,172 +2934,172 @@ impl Default for SOURCE_MEDIA_W {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SPCRP_CHARACTERISTICS: u32 = 27u32;
-pub const SPCRP_DEVTYPE: u32 = 25u32;
-pub const SPCRP_EXCLUSIVE: u32 = 26u32;
-pub const SPCRP_LOWERFILTERS: u32 = 18u32;
-pub const SPCRP_MAXIMUM_PROPERTY: u32 = 28u32;
-pub const SPCRP_SECURITY: u32 = 23u32;
-pub const SPCRP_SECURITY_SDS: u32 = 24u32;
-pub const SPCRP_UPPERFILTERS: u32 = 17u32;
-pub const SPDIT_CLASSDRIVER: SETUP_DI_DRIVER_TYPE = 1u32;
-pub const SPDIT_COMPATDRIVER: SETUP_DI_DRIVER_TYPE = 2u32;
-pub const SPDIT_NODRIVER: u32 = 0u32;
-pub const SPDRP_ADDRESS: SETUP_DI_REGISTRY_PROPERTY = 28u32;
-pub const SPDRP_BASE_CONTAINERID: SETUP_DI_REGISTRY_PROPERTY = 36u32;
-pub const SPDRP_BUSNUMBER: SETUP_DI_REGISTRY_PROPERTY = 21u32;
-pub const SPDRP_BUSTYPEGUID: SETUP_DI_REGISTRY_PROPERTY = 19u32;
-pub const SPDRP_CAPABILITIES: SETUP_DI_REGISTRY_PROPERTY = 15u32;
-pub const SPDRP_CHARACTERISTICS: SETUP_DI_REGISTRY_PROPERTY = 27u32;
-pub const SPDRP_CLASS: SETUP_DI_REGISTRY_PROPERTY = 7u32;
-pub const SPDRP_CLASSGUID: SETUP_DI_REGISTRY_PROPERTY = 8u32;
-pub const SPDRP_COMPATIBLEIDS: SETUP_DI_REGISTRY_PROPERTY = 2u32;
-pub const SPDRP_CONFIGFLAGS: SETUP_DI_REGISTRY_PROPERTY = 10u32;
-pub const SPDRP_DEVICEDESC: SETUP_DI_REGISTRY_PROPERTY = 0u32;
-pub const SPDRP_DEVICE_POWER_DATA: SETUP_DI_REGISTRY_PROPERTY = 30u32;
-pub const SPDRP_DEVTYPE: SETUP_DI_REGISTRY_PROPERTY = 25u32;
-pub const SPDRP_DRIVER: SETUP_DI_REGISTRY_PROPERTY = 9u32;
-pub const SPDRP_ENUMERATOR_NAME: SETUP_DI_REGISTRY_PROPERTY = 22u32;
-pub const SPDRP_EXCLUSIVE: SETUP_DI_REGISTRY_PROPERTY = 26u32;
-pub const SPDRP_FRIENDLYNAME: SETUP_DI_REGISTRY_PROPERTY = 12u32;
-pub const SPDRP_HARDWAREID: SETUP_DI_REGISTRY_PROPERTY = 1u32;
-pub const SPDRP_INSTALL_STATE: SETUP_DI_REGISTRY_PROPERTY = 34u32;
-pub const SPDRP_LEGACYBUSTYPE: SETUP_DI_REGISTRY_PROPERTY = 20u32;
-pub const SPDRP_LOCATION_INFORMATION: SETUP_DI_REGISTRY_PROPERTY = 13u32;
-pub const SPDRP_LOCATION_PATHS: SETUP_DI_REGISTRY_PROPERTY = 35u32;
-pub const SPDRP_LOWERFILTERS: SETUP_DI_REGISTRY_PROPERTY = 18u32;
-pub const SPDRP_MAXIMUM_PROPERTY: SETUP_DI_REGISTRY_PROPERTY = 37u32;
-pub const SPDRP_MFG: SETUP_DI_REGISTRY_PROPERTY = 11u32;
-pub const SPDRP_PHYSICAL_DEVICE_OBJECT_NAME: SETUP_DI_REGISTRY_PROPERTY = 14u32;
-pub const SPDRP_REMOVAL_POLICY: SETUP_DI_REGISTRY_PROPERTY = 31u32;
-pub const SPDRP_REMOVAL_POLICY_HW_DEFAULT: SETUP_DI_REGISTRY_PROPERTY = 32u32;
-pub const SPDRP_REMOVAL_POLICY_OVERRIDE: SETUP_DI_REGISTRY_PROPERTY = 33u32;
-pub const SPDRP_SECURITY: SETUP_DI_REGISTRY_PROPERTY = 23u32;
-pub const SPDRP_SECURITY_SDS: SETUP_DI_REGISTRY_PROPERTY = 24u32;
-pub const SPDRP_SERVICE: SETUP_DI_REGISTRY_PROPERTY = 4u32;
-pub const SPDRP_UI_NUMBER: SETUP_DI_REGISTRY_PROPERTY = 16u32;
-pub const SPDRP_UI_NUMBER_DESC_FORMAT: SETUP_DI_REGISTRY_PROPERTY = 29u32;
-pub const SPDRP_UNUSED0: SETUP_DI_REGISTRY_PROPERTY = 3u32;
-pub const SPDRP_UNUSED1: SETUP_DI_REGISTRY_PROPERTY = 5u32;
-pub const SPDRP_UNUSED2: SETUP_DI_REGISTRY_PROPERTY = 6u32;
-pub const SPDRP_UPPERFILTERS: SETUP_DI_REGISTRY_PROPERTY = 17u32;
-pub const SPDSL_DISALLOW_NEGATIVE_ADJUST: u32 = 2u32;
-pub const SPDSL_IGNORE_DISK: u32 = 1u32;
-pub const SPFILELOG_FORCENEW: u32 = 2u32;
-pub const SPFILELOG_OEMFILE: u32 = 1u32;
-pub const SPFILELOG_QUERYONLY: u32 = 4u32;
-pub const SPFILELOG_SYSTEMLOG: u32 = 1u32;
-pub const SPFILENOTIFY_BACKUPERROR: u32 = 22u32;
-pub const SPFILENOTIFY_CABINETINFO: u32 = 16u32;
-pub const SPFILENOTIFY_COPYERROR: u32 = 13u32;
-pub const SPFILENOTIFY_DELETEERROR: u32 = 7u32;
-pub const SPFILENOTIFY_ENDBACKUP: u32 = 23u32;
-pub const SPFILENOTIFY_ENDCOPY: u32 = 12u32;
-pub const SPFILENOTIFY_ENDDELETE: u32 = 6u32;
-pub const SPFILENOTIFY_ENDQUEUE: u32 = 2u32;
-pub const SPFILENOTIFY_ENDREGISTRATION: u32 = 32u32;
-pub const SPFILENOTIFY_ENDRENAME: u32 = 9u32;
-pub const SPFILENOTIFY_ENDSUBQUEUE: u32 = 4u32;
-pub const SPFILENOTIFY_FILEEXTRACTED: u32 = 19u32;
-pub const SPFILENOTIFY_FILEINCABINET: u32 = 17u32;
-pub const SPFILENOTIFY_FILEOPDELAYED: u32 = 20u32;
-pub const SPFILENOTIFY_LANGMISMATCH: u32 = 65536u32;
-pub const SPFILENOTIFY_NEEDMEDIA: u32 = 14u32;
-pub const SPFILENOTIFY_NEEDNEWCABINET: u32 = 18u32;
-pub const SPFILENOTIFY_QUEUESCAN: u32 = 15u32;
-pub const SPFILENOTIFY_QUEUESCAN_EX: u32 = 24u32;
-pub const SPFILENOTIFY_QUEUESCAN_SIGNERINFO: u32 = 64u32;
-pub const SPFILENOTIFY_RENAMEERROR: u32 = 10u32;
-pub const SPFILENOTIFY_STARTBACKUP: u32 = 21u32;
-pub const SPFILENOTIFY_STARTCOPY: u32 = 11u32;
-pub const SPFILENOTIFY_STARTDELETE: u32 = 5u32;
-pub const SPFILENOTIFY_STARTQUEUE: u32 = 1u32;
-pub const SPFILENOTIFY_STARTREGISTRATION: u32 = 25u32;
-pub const SPFILENOTIFY_STARTRENAME: u32 = 8u32;
-pub const SPFILENOTIFY_STARTSUBQUEUE: u32 = 3u32;
-pub const SPFILENOTIFY_TARGETEXISTS: u32 = 131072u32;
-pub const SPFILENOTIFY_TARGETNEWER: u32 = 262144u32;
-pub const SPFILEQ_FILE_IN_USE: u32 = 1u32;
-pub const SPFILEQ_REBOOT_IN_PROGRESS: u32 = 4u32;
-pub const SPFILEQ_REBOOT_RECOMMENDED: u32 = 2u32;
-pub const SPID_ACTIVE: u32 = 1u32;
-pub const SPID_DEFAULT: u32 = 2u32;
-pub const SPID_REMOVED: u32 = 4u32;
-pub const SPINST_ALL: u32 = 2047u32;
-pub const SPINST_BITREG: u32 = 32u32;
-pub const SPINST_COPYINF: u32 = 512u32;
-pub const SPINST_DEVICEINSTALL: u32 = 1048576u32;
-pub const SPINST_FILES: u32 = 16u32;
-pub const SPINST_INI2REG: u32 = 8u32;
-pub const SPINST_INIFILES: u32 = 2u32;
-pub const SPINST_LOGCONFIG: u32 = 1u32;
-pub const SPINST_LOGCONFIGS_ARE_OVERRIDES: u32 = 262144u32;
-pub const SPINST_LOGCONFIG_IS_FORCED: u32 = 131072u32;
-pub const SPINST_PROFILEITEMS: u32 = 256u32;
-pub const SPINST_PROPERTIES: u32 = 1024u32;
-pub const SPINST_REGISTERCALLBACKAWARE: u32 = 524288u32;
-pub const SPINST_REGISTRY: u32 = 4u32;
-pub const SPINST_REGSVR: u32 = 64u32;
-pub const SPINST_SINGLESECTION: u32 = 65536u32;
-pub const SPINST_UNREGSVR: u32 = 128u32;
-pub const SPINT_ACTIVE: u32 = 1u32;
-pub const SPINT_DEFAULT: u32 = 2u32;
-pub const SPINT_REMOVED: u32 = 4u32;
-pub const SPOST_MAX: u32 = 3u32;
-pub const SPOST_NONE: OEM_SOURCE_MEDIA_TYPE = 0u32;
-pub const SPOST_PATH: OEM_SOURCE_MEDIA_TYPE = 1u32;
-pub const SPOST_URL: OEM_SOURCE_MEDIA_TYPE = 2u32;
-pub const SPPSR_ENUM_ADV_DEVICE_PROPERTIES: u32 = 3u32;
-pub const SPPSR_ENUM_BASIC_DEVICE_PROPERTIES: u32 = 2u32;
-pub const SPPSR_SELECT_DEVICE_RESOURCES: u32 = 1u32;
-pub const SPQ_DELAYED_COPY: u32 = 1u32;
-pub const SPQ_FLAG_ABORT_IF_UNSIGNED: u32 = 2u32;
-pub const SPQ_FLAG_BACKUP_AWARE: u32 = 1u32;
-pub const SPQ_FLAG_DO_SHUFFLEMOVE: u32 = 8u32;
-pub const SPQ_FLAG_FILES_MODIFIED: u32 = 4u32;
-pub const SPQ_FLAG_VALID: u32 = 15u32;
-pub const SPQ_SCAN_ACTIVATE_DRP: SETUPSCANFILEQUEUE_FLAGS = 1024u32;
-pub const SPQ_SCAN_FILE_COMPARISON: SETUPSCANFILEQUEUE_FLAGS = 512u32;
-pub const SPQ_SCAN_FILE_PRESENCE: SETUPSCANFILEQUEUE_FLAGS = 1u32;
-pub const SPQ_SCAN_FILE_PRESENCE_WITHOUT_SOURCE: SETUPSCANFILEQUEUE_FLAGS = 256u32;
-pub const SPQ_SCAN_FILE_VALIDITY: SETUPSCANFILEQUEUE_FLAGS = 2u32;
-pub const SPQ_SCAN_INFORM_USER: SETUPSCANFILEQUEUE_FLAGS = 16u32;
-pub const SPQ_SCAN_PRUNE_COPY_QUEUE: SETUPSCANFILEQUEUE_FLAGS = 32u32;
-pub const SPQ_SCAN_PRUNE_DELREN: SETUPSCANFILEQUEUE_FLAGS = 128u32;
-pub const SPQ_SCAN_USE_CALLBACK: SETUPSCANFILEQUEUE_FLAGS = 4u32;
-pub const SPQ_SCAN_USE_CALLBACKEX: SETUPSCANFILEQUEUE_FLAGS = 8u32;
-pub const SPQ_SCAN_USE_CALLBACK_SIGNERINFO: SETUPSCANFILEQUEUE_FLAGS = 64u32;
-pub const SPRDI_FIND_DUPS: u32 = 1u32;
-pub const SPREG_DLLINSTALL: u32 = 4u32;
-pub const SPREG_GETPROCADDR: u32 = 2u32;
-pub const SPREG_LOADLIBRARY: u32 = 1u32;
-pub const SPREG_REGSVR: u32 = 3u32;
-pub const SPREG_SUCCESS: u32 = 0u32;
-pub const SPREG_TIMEOUT: u32 = 5u32;
-pub const SPREG_UNKNOWN: u32 = 4294967295u32;
-pub const SPSVCINST_ASSOCSERVICE: SPSVCINST_FLAGS = 2u32;
-pub const SPSVCINST_CLOBBER_SECURITY: SPSVCINST_FLAGS = 1024u32;
-pub const SPSVCINST_DELETEEVENTLOGENTRY: SPSVCINST_FLAGS = 4u32;
+pub const SPCRP_CHARACTERISTICS: u32 = 27;
+pub const SPCRP_DEVTYPE: u32 = 25;
+pub const SPCRP_EXCLUSIVE: u32 = 26;
+pub const SPCRP_LOWERFILTERS: u32 = 18;
+pub const SPCRP_MAXIMUM_PROPERTY: u32 = 28;
+pub const SPCRP_SECURITY: u32 = 23;
+pub const SPCRP_SECURITY_SDS: u32 = 24;
+pub const SPCRP_UPPERFILTERS: u32 = 17;
+pub const SPDIT_CLASSDRIVER: SETUP_DI_DRIVER_TYPE = 1;
+pub const SPDIT_COMPATDRIVER: SETUP_DI_DRIVER_TYPE = 2;
+pub const SPDIT_NODRIVER: u32 = 0;
+pub const SPDRP_ADDRESS: SETUP_DI_REGISTRY_PROPERTY = 28;
+pub const SPDRP_BASE_CONTAINERID: SETUP_DI_REGISTRY_PROPERTY = 36;
+pub const SPDRP_BUSNUMBER: SETUP_DI_REGISTRY_PROPERTY = 21;
+pub const SPDRP_BUSTYPEGUID: SETUP_DI_REGISTRY_PROPERTY = 19;
+pub const SPDRP_CAPABILITIES: SETUP_DI_REGISTRY_PROPERTY = 15;
+pub const SPDRP_CHARACTERISTICS: SETUP_DI_REGISTRY_PROPERTY = 27;
+pub const SPDRP_CLASS: SETUP_DI_REGISTRY_PROPERTY = 7;
+pub const SPDRP_CLASSGUID: SETUP_DI_REGISTRY_PROPERTY = 8;
+pub const SPDRP_COMPATIBLEIDS: SETUP_DI_REGISTRY_PROPERTY = 2;
+pub const SPDRP_CONFIGFLAGS: SETUP_DI_REGISTRY_PROPERTY = 10;
+pub const SPDRP_DEVICEDESC: SETUP_DI_REGISTRY_PROPERTY = 0;
+pub const SPDRP_DEVICE_POWER_DATA: SETUP_DI_REGISTRY_PROPERTY = 30;
+pub const SPDRP_DEVTYPE: SETUP_DI_REGISTRY_PROPERTY = 25;
+pub const SPDRP_DRIVER: SETUP_DI_REGISTRY_PROPERTY = 9;
+pub const SPDRP_ENUMERATOR_NAME: SETUP_DI_REGISTRY_PROPERTY = 22;
+pub const SPDRP_EXCLUSIVE: SETUP_DI_REGISTRY_PROPERTY = 26;
+pub const SPDRP_FRIENDLYNAME: SETUP_DI_REGISTRY_PROPERTY = 12;
+pub const SPDRP_HARDWAREID: SETUP_DI_REGISTRY_PROPERTY = 1;
+pub const SPDRP_INSTALL_STATE: SETUP_DI_REGISTRY_PROPERTY = 34;
+pub const SPDRP_LEGACYBUSTYPE: SETUP_DI_REGISTRY_PROPERTY = 20;
+pub const SPDRP_LOCATION_INFORMATION: SETUP_DI_REGISTRY_PROPERTY = 13;
+pub const SPDRP_LOCATION_PATHS: SETUP_DI_REGISTRY_PROPERTY = 35;
+pub const SPDRP_LOWERFILTERS: SETUP_DI_REGISTRY_PROPERTY = 18;
+pub const SPDRP_MAXIMUM_PROPERTY: SETUP_DI_REGISTRY_PROPERTY = 37;
+pub const SPDRP_MFG: SETUP_DI_REGISTRY_PROPERTY = 11;
+pub const SPDRP_PHYSICAL_DEVICE_OBJECT_NAME: SETUP_DI_REGISTRY_PROPERTY = 14;
+pub const SPDRP_REMOVAL_POLICY: SETUP_DI_REGISTRY_PROPERTY = 31;
+pub const SPDRP_REMOVAL_POLICY_HW_DEFAULT: SETUP_DI_REGISTRY_PROPERTY = 32;
+pub const SPDRP_REMOVAL_POLICY_OVERRIDE: SETUP_DI_REGISTRY_PROPERTY = 33;
+pub const SPDRP_SECURITY: SETUP_DI_REGISTRY_PROPERTY = 23;
+pub const SPDRP_SECURITY_SDS: SETUP_DI_REGISTRY_PROPERTY = 24;
+pub const SPDRP_SERVICE: SETUP_DI_REGISTRY_PROPERTY = 4;
+pub const SPDRP_UI_NUMBER: SETUP_DI_REGISTRY_PROPERTY = 16;
+pub const SPDRP_UI_NUMBER_DESC_FORMAT: SETUP_DI_REGISTRY_PROPERTY = 29;
+pub const SPDRP_UNUSED0: SETUP_DI_REGISTRY_PROPERTY = 3;
+pub const SPDRP_UNUSED1: SETUP_DI_REGISTRY_PROPERTY = 5;
+pub const SPDRP_UNUSED2: SETUP_DI_REGISTRY_PROPERTY = 6;
+pub const SPDRP_UPPERFILTERS: SETUP_DI_REGISTRY_PROPERTY = 17;
+pub const SPDSL_DISALLOW_NEGATIVE_ADJUST: u32 = 2;
+pub const SPDSL_IGNORE_DISK: u32 = 1;
+pub const SPFILELOG_FORCENEW: u32 = 2;
+pub const SPFILELOG_OEMFILE: u32 = 1;
+pub const SPFILELOG_QUERYONLY: u32 = 4;
+pub const SPFILELOG_SYSTEMLOG: u32 = 1;
+pub const SPFILENOTIFY_BACKUPERROR: u32 = 22;
+pub const SPFILENOTIFY_CABINETINFO: u32 = 16;
+pub const SPFILENOTIFY_COPYERROR: u32 = 13;
+pub const SPFILENOTIFY_DELETEERROR: u32 = 7;
+pub const SPFILENOTIFY_ENDBACKUP: u32 = 23;
+pub const SPFILENOTIFY_ENDCOPY: u32 = 12;
+pub const SPFILENOTIFY_ENDDELETE: u32 = 6;
+pub const SPFILENOTIFY_ENDQUEUE: u32 = 2;
+pub const SPFILENOTIFY_ENDREGISTRATION: u32 = 32;
+pub const SPFILENOTIFY_ENDRENAME: u32 = 9;
+pub const SPFILENOTIFY_ENDSUBQUEUE: u32 = 4;
+pub const SPFILENOTIFY_FILEEXTRACTED: u32 = 19;
+pub const SPFILENOTIFY_FILEINCABINET: u32 = 17;
+pub const SPFILENOTIFY_FILEOPDELAYED: u32 = 20;
+pub const SPFILENOTIFY_LANGMISMATCH: u32 = 65536;
+pub const SPFILENOTIFY_NEEDMEDIA: u32 = 14;
+pub const SPFILENOTIFY_NEEDNEWCABINET: u32 = 18;
+pub const SPFILENOTIFY_QUEUESCAN: u32 = 15;
+pub const SPFILENOTIFY_QUEUESCAN_EX: u32 = 24;
+pub const SPFILENOTIFY_QUEUESCAN_SIGNERINFO: u32 = 64;
+pub const SPFILENOTIFY_RENAMEERROR: u32 = 10;
+pub const SPFILENOTIFY_STARTBACKUP: u32 = 21;
+pub const SPFILENOTIFY_STARTCOPY: u32 = 11;
+pub const SPFILENOTIFY_STARTDELETE: u32 = 5;
+pub const SPFILENOTIFY_STARTQUEUE: u32 = 1;
+pub const SPFILENOTIFY_STARTREGISTRATION: u32 = 25;
+pub const SPFILENOTIFY_STARTRENAME: u32 = 8;
+pub const SPFILENOTIFY_STARTSUBQUEUE: u32 = 3;
+pub const SPFILENOTIFY_TARGETEXISTS: u32 = 131072;
+pub const SPFILENOTIFY_TARGETNEWER: u32 = 262144;
+pub const SPFILEQ_FILE_IN_USE: u32 = 1;
+pub const SPFILEQ_REBOOT_IN_PROGRESS: u32 = 4;
+pub const SPFILEQ_REBOOT_RECOMMENDED: u32 = 2;
+pub const SPID_ACTIVE: u32 = 1;
+pub const SPID_DEFAULT: u32 = 2;
+pub const SPID_REMOVED: u32 = 4;
+pub const SPINST_ALL: u32 = 2047;
+pub const SPINST_BITREG: u32 = 32;
+pub const SPINST_COPYINF: u32 = 512;
+pub const SPINST_DEVICEINSTALL: u32 = 1048576;
+pub const SPINST_FILES: u32 = 16;
+pub const SPINST_INI2REG: u32 = 8;
+pub const SPINST_INIFILES: u32 = 2;
+pub const SPINST_LOGCONFIG: u32 = 1;
+pub const SPINST_LOGCONFIGS_ARE_OVERRIDES: u32 = 262144;
+pub const SPINST_LOGCONFIG_IS_FORCED: u32 = 131072;
+pub const SPINST_PROFILEITEMS: u32 = 256;
+pub const SPINST_PROPERTIES: u32 = 1024;
+pub const SPINST_REGISTERCALLBACKAWARE: u32 = 524288;
+pub const SPINST_REGISTRY: u32 = 4;
+pub const SPINST_REGSVR: u32 = 64;
+pub const SPINST_SINGLESECTION: u32 = 65536;
+pub const SPINST_UNREGSVR: u32 = 128;
+pub const SPINT_ACTIVE: u32 = 1;
+pub const SPINT_DEFAULT: u32 = 2;
+pub const SPINT_REMOVED: u32 = 4;
+pub const SPOST_MAX: u32 = 3;
+pub const SPOST_NONE: OEM_SOURCE_MEDIA_TYPE = 0;
+pub const SPOST_PATH: OEM_SOURCE_MEDIA_TYPE = 1;
+pub const SPOST_URL: OEM_SOURCE_MEDIA_TYPE = 2;
+pub const SPPSR_ENUM_ADV_DEVICE_PROPERTIES: u32 = 3;
+pub const SPPSR_ENUM_BASIC_DEVICE_PROPERTIES: u32 = 2;
+pub const SPPSR_SELECT_DEVICE_RESOURCES: u32 = 1;
+pub const SPQ_DELAYED_COPY: u32 = 1;
+pub const SPQ_FLAG_ABORT_IF_UNSIGNED: u32 = 2;
+pub const SPQ_FLAG_BACKUP_AWARE: u32 = 1;
+pub const SPQ_FLAG_DO_SHUFFLEMOVE: u32 = 8;
+pub const SPQ_FLAG_FILES_MODIFIED: u32 = 4;
+pub const SPQ_FLAG_VALID: u32 = 15;
+pub const SPQ_SCAN_ACTIVATE_DRP: SETUPSCANFILEQUEUE_FLAGS = 1024;
+pub const SPQ_SCAN_FILE_COMPARISON: SETUPSCANFILEQUEUE_FLAGS = 512;
+pub const SPQ_SCAN_FILE_PRESENCE: SETUPSCANFILEQUEUE_FLAGS = 1;
+pub const SPQ_SCAN_FILE_PRESENCE_WITHOUT_SOURCE: SETUPSCANFILEQUEUE_FLAGS = 256;
+pub const SPQ_SCAN_FILE_VALIDITY: SETUPSCANFILEQUEUE_FLAGS = 2;
+pub const SPQ_SCAN_INFORM_USER: SETUPSCANFILEQUEUE_FLAGS = 16;
+pub const SPQ_SCAN_PRUNE_COPY_QUEUE: SETUPSCANFILEQUEUE_FLAGS = 32;
+pub const SPQ_SCAN_PRUNE_DELREN: SETUPSCANFILEQUEUE_FLAGS = 128;
+pub const SPQ_SCAN_USE_CALLBACK: SETUPSCANFILEQUEUE_FLAGS = 4;
+pub const SPQ_SCAN_USE_CALLBACKEX: SETUPSCANFILEQUEUE_FLAGS = 8;
+pub const SPQ_SCAN_USE_CALLBACK_SIGNERINFO: SETUPSCANFILEQUEUE_FLAGS = 64;
+pub const SPRDI_FIND_DUPS: u32 = 1;
+pub const SPREG_DLLINSTALL: u32 = 4;
+pub const SPREG_GETPROCADDR: u32 = 2;
+pub const SPREG_LOADLIBRARY: u32 = 1;
+pub const SPREG_REGSVR: u32 = 3;
+pub const SPREG_SUCCESS: u32 = 0;
+pub const SPREG_TIMEOUT: u32 = 5;
+pub const SPREG_UNKNOWN: u32 = 4294967295;
+pub const SPSVCINST_ASSOCSERVICE: SPSVCINST_FLAGS = 2;
+pub const SPSVCINST_CLOBBER_SECURITY: SPSVCINST_FLAGS = 1024;
+pub const SPSVCINST_DELETEEVENTLOGENTRY: SPSVCINST_FLAGS = 4;
 pub type SPSVCINST_FLAGS = u32;
-pub const SPSVCINST_NOCLOBBER_DELAYEDAUTOSTART: SPSVCINST_FLAGS = 32768u32;
-pub const SPSVCINST_NOCLOBBER_DEPENDENCIES: SPSVCINST_FLAGS = 128u32;
-pub const SPSVCINST_NOCLOBBER_DESCRIPTION: SPSVCINST_FLAGS = 256u32;
-pub const SPSVCINST_NOCLOBBER_DISPLAYNAME: SPSVCINST_FLAGS = 8u32;
-pub const SPSVCINST_NOCLOBBER_ERRORCONTROL: SPSVCINST_FLAGS = 32u32;
-pub const SPSVCINST_NOCLOBBER_FAILUREACTIONS: SPSVCINST_FLAGS = 131072u32;
-pub const SPSVCINST_NOCLOBBER_LOADORDERGROUP: SPSVCINST_FLAGS = 64u32;
-pub const SPSVCINST_NOCLOBBER_REQUIREDPRIVILEGES: SPSVCINST_FLAGS = 4096u32;
-pub const SPSVCINST_NOCLOBBER_SERVICESIDTYPE: SPSVCINST_FLAGS = 16384u32;
-pub const SPSVCINST_NOCLOBBER_STARTTYPE: SPSVCINST_FLAGS = 16u32;
-pub const SPSVCINST_NOCLOBBER_TRIGGERS: SPSVCINST_FLAGS = 8192u32;
-pub const SPSVCINST_STARTSERVICE: SPSVCINST_FLAGS = 2048u32;
-pub const SPSVCINST_STOPSERVICE: SPSVCINST_FLAGS = 512u32;
-pub const SPSVCINST_TAGTOFRONT: SPSVCINST_FLAGS = 1u32;
-pub const SPSVCINST_UNIQUE_NAME: SPSVCINST_FLAGS = 65536u32;
-pub const SPWPT_SELECTDEVICE: u32 = 1u32;
-pub const SPWP_USE_DEVINFO_DATA: u32 = 1u32;
-pub const SP_ALTPLATFORM_FLAGS_SUITE_MASK: u32 = 2u32;
-pub const SP_ALTPLATFORM_FLAGS_VERSION_RANGE: u32 = 1u32;
+pub const SPSVCINST_NOCLOBBER_DELAYEDAUTOSTART: SPSVCINST_FLAGS = 32768;
+pub const SPSVCINST_NOCLOBBER_DEPENDENCIES: SPSVCINST_FLAGS = 128;
+pub const SPSVCINST_NOCLOBBER_DESCRIPTION: SPSVCINST_FLAGS = 256;
+pub const SPSVCINST_NOCLOBBER_DISPLAYNAME: SPSVCINST_FLAGS = 8;
+pub const SPSVCINST_NOCLOBBER_ERRORCONTROL: SPSVCINST_FLAGS = 32;
+pub const SPSVCINST_NOCLOBBER_FAILUREACTIONS: SPSVCINST_FLAGS = 131072;
+pub const SPSVCINST_NOCLOBBER_LOADORDERGROUP: SPSVCINST_FLAGS = 64;
+pub const SPSVCINST_NOCLOBBER_REQUIREDPRIVILEGES: SPSVCINST_FLAGS = 4096;
+pub const SPSVCINST_NOCLOBBER_SERVICESIDTYPE: SPSVCINST_FLAGS = 16384;
+pub const SPSVCINST_NOCLOBBER_STARTTYPE: SPSVCINST_FLAGS = 16;
+pub const SPSVCINST_NOCLOBBER_TRIGGERS: SPSVCINST_FLAGS = 8192;
+pub const SPSVCINST_STARTSERVICE: SPSVCINST_FLAGS = 2048;
+pub const SPSVCINST_STOPSERVICE: SPSVCINST_FLAGS = 512;
+pub const SPSVCINST_TAGTOFRONT: SPSVCINST_FLAGS = 1;
+pub const SPSVCINST_UNIQUE_NAME: SPSVCINST_FLAGS = 65536;
+pub const SPWPT_SELECTDEVICE: u32 = 1;
+pub const SPWP_USE_DEVINFO_DATA: u32 = 1;
+pub const SP_ALTPLATFORM_FLAGS_SUITE_MASK: u32 = 2;
+pub const SP_ALTPLATFORM_FLAGS_VERSION_RANGE: u32 = 1;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[cfg(feature = "Win32_System_Diagnostics_Debug")]
@@ -3182,9 +3266,9 @@ impl Default for SP_ALTPLATFORM_INFO_V3_0 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SP_BACKUP_BACKUPPASS: u32 = 1u32;
-pub const SP_BACKUP_BOOTFILE: u32 = 8u32;
-pub const SP_BACKUP_DEMANDPASS: u32 = 2u32;
+pub const SP_BACKUP_BACKUPPASS: u32 = 1;
+pub const SP_BACKUP_BOOTFILE: u32 = 8;
+pub const SP_BACKUP_DEMANDPASS: u32 = 2;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -3301,7 +3385,7 @@ impl Default for SP_BACKUP_QUEUE_PARAMS_V2_W {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SP_BACKUP_SPECIAL: u32 = 4u32;
+pub const SP_BACKUP_SPECIAL: u32 = 4;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[cfg(feature = "Win32_UI_Controls")]
@@ -3334,35 +3418,35 @@ pub struct SP_CLASSINSTALL_HEADER {
     pub cbSize: u32,
     pub InstallFunction: DI_FUNCTION,
 }
-pub const SP_COPY_ALREADYDECOMP: SP_COPY_STYLE = 4194304u32;
-pub const SP_COPY_DELETESOURCE: SP_COPY_STYLE = 1u32;
-pub const SP_COPY_FORCE_IN_USE: SP_COPY_STYLE = 512u32;
-pub const SP_COPY_FORCE_NEWER: SP_COPY_STYLE = 8192u32;
-pub const SP_COPY_FORCE_NOOVERWRITE: SP_COPY_STYLE = 4096u32;
-pub const SP_COPY_HARDLINK: SP_COPY_STYLE = 268435456u32;
-pub const SP_COPY_INBOX_INF: SP_COPY_STYLE = 134217728u32;
-pub const SP_COPY_IN_USE_NEEDS_REBOOT: SP_COPY_STYLE = 256u32;
-pub const SP_COPY_IN_USE_TRY_RENAME: SP_COPY_STYLE = 67108864u32;
-pub const SP_COPY_LANGUAGEAWARE: SP_COPY_STYLE = 32u32;
-pub const SP_COPY_NEWER: SP_COPY_STYLE = 4u32;
-pub const SP_COPY_NEWER_ONLY: SP_COPY_STYLE = 65536u32;
-pub const SP_COPY_NEWER_OR_SAME: SP_COPY_STYLE = 4u32;
-pub const SP_COPY_NOBROWSE: SP_COPY_STYLE = 32768u32;
-pub const SP_COPY_NODECOMP: SP_COPY_STYLE = 16u32;
-pub const SP_COPY_NOOVERWRITE: SP_COPY_STYLE = 8u32;
-pub const SP_COPY_NOPRUNE: SP_COPY_STYLE = 1048576u32;
-pub const SP_COPY_NOSKIP: SP_COPY_STYLE = 1024u32;
-pub const SP_COPY_OEMINF_CATALOG_ONLY: SP_COPY_STYLE = 262144u32;
-pub const SP_COPY_OEM_F6_INF: SP_COPY_STYLE = 2097152u32;
-pub const SP_COPY_PNPLOCKED: SP_COPY_STYLE = 33554432u32;
-pub const SP_COPY_REPLACEONLY: SP_COPY_STYLE = 2u32;
-pub const SP_COPY_REPLACE_BOOT_FILE: SP_COPY_STYLE = 524288u32;
-pub const SP_COPY_RESERVED: SP_COPY_STYLE = 131072u32;
-pub const SP_COPY_SOURCEPATH_ABSOLUTE: SP_COPY_STYLE = 128u32;
-pub const SP_COPY_SOURCE_ABSOLUTE: SP_COPY_STYLE = 64u32;
+pub const SP_COPY_ALREADYDECOMP: SP_COPY_STYLE = 4194304;
+pub const SP_COPY_DELETESOURCE: SP_COPY_STYLE = 1;
+pub const SP_COPY_FORCE_IN_USE: SP_COPY_STYLE = 512;
+pub const SP_COPY_FORCE_NEWER: SP_COPY_STYLE = 8192;
+pub const SP_COPY_FORCE_NOOVERWRITE: SP_COPY_STYLE = 4096;
+pub const SP_COPY_HARDLINK: SP_COPY_STYLE = 268435456;
+pub const SP_COPY_INBOX_INF: SP_COPY_STYLE = 134217728;
+pub const SP_COPY_IN_USE_NEEDS_REBOOT: SP_COPY_STYLE = 256;
+pub const SP_COPY_IN_USE_TRY_RENAME: SP_COPY_STYLE = 67108864;
+pub const SP_COPY_LANGUAGEAWARE: SP_COPY_STYLE = 32;
+pub const SP_COPY_NEWER: SP_COPY_STYLE = 4;
+pub const SP_COPY_NEWER_ONLY: SP_COPY_STYLE = 65536;
+pub const SP_COPY_NEWER_OR_SAME: SP_COPY_STYLE = 4;
+pub const SP_COPY_NOBROWSE: SP_COPY_STYLE = 32768;
+pub const SP_COPY_NODECOMP: SP_COPY_STYLE = 16;
+pub const SP_COPY_NOOVERWRITE: SP_COPY_STYLE = 8;
+pub const SP_COPY_NOPRUNE: SP_COPY_STYLE = 1048576;
+pub const SP_COPY_NOSKIP: SP_COPY_STYLE = 1024;
+pub const SP_COPY_OEMINF_CATALOG_ONLY: SP_COPY_STYLE = 262144;
+pub const SP_COPY_OEM_F6_INF: SP_COPY_STYLE = 2097152;
+pub const SP_COPY_PNPLOCKED: SP_COPY_STYLE = 33554432;
+pub const SP_COPY_REPLACEONLY: SP_COPY_STYLE = 2;
+pub const SP_COPY_REPLACE_BOOT_FILE: SP_COPY_STYLE = 524288;
+pub const SP_COPY_RESERVED: SP_COPY_STYLE = 131072;
+pub const SP_COPY_SOURCEPATH_ABSOLUTE: SP_COPY_STYLE = 128;
+pub const SP_COPY_SOURCE_ABSOLUTE: SP_COPY_STYLE = 64;
 pub type SP_COPY_STYLE = u32;
-pub const SP_COPY_WARNIFSKIP: SP_COPY_STYLE = 16384u32;
-pub const SP_COPY_WINDOWS_SIGNED: SP_COPY_STYLE = 16777216u32;
+pub const SP_COPY_WARNIFSKIP: SP_COPY_STYLE = 16384;
+pub const SP_COPY_WINDOWS_SIGNED: SP_COPY_STYLE = 16777216;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -3481,6 +3565,7 @@ pub struct SP_DEVINFO_DATA {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DEVINFO_LIST_DETAIL_DATA_A {
     pub cbSize: u32,
@@ -3489,6 +3574,7 @@ pub struct SP_DEVINFO_LIST_DETAIL_DATA_A {
     pub RemoteMachineName: [i8; 263],
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DEVINFO_LIST_DETAIL_DATA_A {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3496,6 +3582,7 @@ impl Default for SP_DEVINFO_LIST_DETAIL_DATA_A {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DEVINFO_LIST_DETAIL_DATA_A {
     pub cbSize: u32,
@@ -3504,6 +3591,7 @@ pub struct SP_DEVINFO_LIST_DETAIL_DATA_A {
     pub RemoteMachineName: [i8; 263],
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DEVINFO_LIST_DETAIL_DATA_A {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3511,6 +3599,7 @@ impl Default for SP_DEVINFO_LIST_DETAIL_DATA_A {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DEVINFO_LIST_DETAIL_DATA_W {
     pub cbSize: u32,
@@ -3519,6 +3608,7 @@ pub struct SP_DEVINFO_LIST_DETAIL_DATA_W {
     pub RemoteMachineName: [u16; 263],
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DEVINFO_LIST_DETAIL_DATA_W {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3526,6 +3616,7 @@ impl Default for SP_DEVINFO_LIST_DETAIL_DATA_W {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DEVINFO_LIST_DETAIL_DATA_W {
     pub cbSize: u32,
@@ -3534,6 +3625,7 @@ pub struct SP_DEVINFO_LIST_DETAIL_DATA_W {
     pub RemoteMachineName: [u16; 263],
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DEVINFO_LIST_DETAIL_DATA_W {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3541,6 +3633,7 @@ impl Default for SP_DEVINFO_LIST_DETAIL_DATA_W {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DEVINSTALL_PARAMS_A {
     pub cbSize: u32,
@@ -3555,6 +3648,7 @@ pub struct SP_DEVINSTALL_PARAMS_A {
     pub DriverPath: [i8; 260],
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DEVINSTALL_PARAMS_A {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3562,6 +3656,7 @@ impl Default for SP_DEVINSTALL_PARAMS_A {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DEVINSTALL_PARAMS_A {
     pub cbSize: u32,
@@ -3576,6 +3671,7 @@ pub struct SP_DEVINSTALL_PARAMS_A {
     pub DriverPath: [i8; 260],
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DEVINSTALL_PARAMS_A {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3583,6 +3679,7 @@ impl Default for SP_DEVINSTALL_PARAMS_A {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DEVINSTALL_PARAMS_W {
     pub cbSize: u32,
@@ -3597,6 +3694,7 @@ pub struct SP_DEVINSTALL_PARAMS_W {
     pub DriverPath: [u16; 260],
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DEVINSTALL_PARAMS_W {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3604,6 +3702,7 @@ impl Default for SP_DEVINSTALL_PARAMS_W {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DEVINSTALL_PARAMS_W {
     pub cbSize: u32,
@@ -3618,6 +3717,7 @@ pub struct SP_DEVINSTALL_PARAMS_W {
     pub DriverPath: [u16; 260],
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DEVINSTALL_PARAMS_W {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3693,6 +3793,7 @@ impl Default for SP_DRVINFO_DATA_V1_W {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DRVINFO_DATA_V2_A {
     pub cbSize: u32,
@@ -3705,6 +3806,7 @@ pub struct SP_DRVINFO_DATA_V2_A {
     pub DriverVersion: u64,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DRVINFO_DATA_V2_A {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3712,6 +3814,7 @@ impl Default for SP_DRVINFO_DATA_V2_A {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DRVINFO_DATA_V2_A {
     pub cbSize: u32,
@@ -3724,6 +3827,7 @@ pub struct SP_DRVINFO_DATA_V2_A {
     pub DriverVersion: u64,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DRVINFO_DATA_V2_A {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3731,6 +3835,7 @@ impl Default for SP_DRVINFO_DATA_V2_A {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DRVINFO_DATA_V2_W {
     pub cbSize: u32,
@@ -3743,6 +3848,7 @@ pub struct SP_DRVINFO_DATA_V2_W {
     pub DriverVersion: u64,
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DRVINFO_DATA_V2_W {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3750,6 +3856,7 @@ impl Default for SP_DRVINFO_DATA_V2_W {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DRVINFO_DATA_V2_W {
     pub cbSize: u32,
@@ -3762,6 +3869,7 @@ pub struct SP_DRVINFO_DATA_V2_W {
     pub DriverVersion: u64,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DRVINFO_DATA_V2_W {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3769,6 +3877,7 @@ impl Default for SP_DRVINFO_DATA_V2_W {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DRVINFO_DETAIL_DATA_A {
     pub cbSize: u32,
@@ -3782,6 +3891,7 @@ pub struct SP_DRVINFO_DETAIL_DATA_A {
     pub HardwareID: [i8; 1],
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DRVINFO_DETAIL_DATA_A {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3789,6 +3899,7 @@ impl Default for SP_DRVINFO_DETAIL_DATA_A {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DRVINFO_DETAIL_DATA_A {
     pub cbSize: u32,
@@ -3802,6 +3913,7 @@ pub struct SP_DRVINFO_DETAIL_DATA_A {
     pub HardwareID: [i8; 1],
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DRVINFO_DETAIL_DATA_A {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3809,6 +3921,7 @@ impl Default for SP_DRVINFO_DETAIL_DATA_A {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DRVINFO_DETAIL_DATA_W {
     pub cbSize: u32,
@@ -3822,6 +3935,7 @@ pub struct SP_DRVINFO_DETAIL_DATA_W {
     pub HardwareID: [u16; 1],
 }
 #[cfg(target_arch = "x86")]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DRVINFO_DETAIL_DATA_W {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3829,6 +3943,7 @@ impl Default for SP_DRVINFO_DETAIL_DATA_W {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SP_DRVINFO_DETAIL_DATA_W {
     pub cbSize: u32,
@@ -3842,6 +3957,7 @@ pub struct SP_DRVINFO_DETAIL_DATA_W {
     pub HardwareID: [u16; 1],
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SP_DRVINFO_DETAIL_DATA_W {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3975,7 +4091,7 @@ impl Default for SP_FILE_COPY_PARAMS_W {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SP_FLAG_CABINETCONTINUATION: u32 = 2048u32;
+pub const SP_FLAG_CABINETCONTINUATION: u32 = 2048;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
@@ -4130,7 +4246,7 @@ impl Default for SP_INF_SIGNER_INFO_V2_W {
 }
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 #[derive(Clone, Copy)]
 pub struct SP_INSTALLWIZARD_DATA {
     pub ClassInstallHeader: SP_CLASSINSTALL_HEADER,
@@ -4143,7 +4259,7 @@ pub struct SP_INSTALLWIZARD_DATA {
     pub hwndWizardDlg: super::super::Foundation::HWND,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 impl Default for SP_INSTALLWIZARD_DATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4151,7 +4267,7 @@ impl Default for SP_INSTALLWIZARD_DATA {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 #[derive(Clone, Copy)]
 pub struct SP_INSTALLWIZARD_DATA {
     pub ClassInstallHeader: SP_CLASSINSTALL_HEADER,
@@ -4164,16 +4280,16 @@ pub struct SP_INSTALLWIZARD_DATA {
     pub hwndWizardDlg: super::super::Foundation::HWND,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 impl Default for SP_INSTALLWIZARD_DATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SP_MAX_MACHINENAME_LENGTH: u32 = 263u32;
+pub const SP_MAX_MACHINENAME_LENGTH: u32 = 263;
 #[repr(C, packed(1))]
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 #[derive(Clone, Copy)]
 pub struct SP_NEWDEVICEWIZARD_DATA {
     pub ClassInstallHeader: SP_CLASSINSTALL_HEADER,
@@ -4183,7 +4299,7 @@ pub struct SP_NEWDEVICEWIZARD_DATA {
     pub hwndWizardDlg: super::super::Foundation::HWND,
 }
 #[cfg(target_arch = "x86")]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 impl Default for SP_NEWDEVICEWIZARD_DATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4191,7 +4307,7 @@ impl Default for SP_NEWDEVICEWIZARD_DATA {
 }
 #[repr(C)]
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 #[derive(Clone, Copy)]
 pub struct SP_NEWDEVICEWIZARD_DATA {
     pub ClassInstallHeader: SP_CLASSINSTALL_HEADER,
@@ -4201,7 +4317,7 @@ pub struct SP_NEWDEVICEWIZARD_DATA {
     pub hwndWizardDlg: super::super::Foundation::HWND,
 }
 #[cfg(any(target_arch = "aarch64", target_arch = "arm64ec", target_arch = "x86_64"))]
-#[cfg(feature = "Win32_UI_Controls")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_UI_Controls"))]
 impl Default for SP_NEWDEVICEWIZARD_DATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4527,22 +4643,22 @@ pub struct SP_UNREMOVEDEVICE_PARAMS {
     pub Scope: u32,
     pub HwProfile: u32,
 }
-pub const SRCINFO_DESCRIPTION: u32 = 3u32;
-pub const SRCINFO_FLAGS: u32 = 4u32;
-pub const SRCINFO_PATH: u32 = 1u32;
-pub const SRCINFO_TAGFILE: u32 = 2u32;
-pub const SRCINFO_TAGFILE2: u32 = 5u32;
-pub const SRCLIST_APPEND: u32 = 512u32;
-pub const SRCLIST_NOBROWSE: u32 = 2u32;
-pub const SRCLIST_NOSTRIPPLATFORM: u32 = 1024u32;
-pub const SRCLIST_SUBDIRS: u32 = 256u32;
-pub const SRCLIST_SYSIFADMIN: u32 = 64u32;
-pub const SRCLIST_SYSTEM: u32 = 16u32;
-pub const SRCLIST_TEMPORARY: u32 = 1u32;
-pub const SRCLIST_USER: u32 = 32u32;
-pub const SRC_FLAGS_CABFILE: u32 = 16u32;
-pub const SUOI_FORCEDELETE: u32 = 1u32;
-pub const SUOI_INTERNAL1: u32 = 2u32;
+pub const SRCINFO_DESCRIPTION: u32 = 3;
+pub const SRCINFO_FLAGS: u32 = 4;
+pub const SRCINFO_PATH: u32 = 1;
+pub const SRCINFO_TAGFILE: u32 = 2;
+pub const SRCINFO_TAGFILE2: u32 = 5;
+pub const SRCLIST_APPEND: u32 = 512;
+pub const SRCLIST_NOBROWSE: u32 = 2;
+pub const SRCLIST_NOSTRIPPLATFORM: u32 = 1024;
+pub const SRCLIST_SUBDIRS: u32 = 256;
+pub const SRCLIST_SYSIFADMIN: u32 = 64;
+pub const SRCLIST_SYSTEM: u32 = 16;
+pub const SRCLIST_TEMPORARY: u32 = 1;
+pub const SRCLIST_USER: u32 = 32;
+pub const SRC_FLAGS_CABFILE: u32 = 16;
+pub const SUOI_FORCEDELETE: u32 = 1;
+pub const SUOI_INTERNAL1: u32 = 2;
 pub const SZ_KEY_ADDAUTOLOGGER: windows_sys::core::PCWSTR = windows_sys::core::w!("AddAutoLogger");
 pub const SZ_KEY_ADDAUTOLOGGERPROVIDER: windows_sys::core::PCWSTR = windows_sys::core::w!("AddAutoLoggerProvider");
 pub const SZ_KEY_ADDCHANNEL: windows_sys::core::PCWSTR = windows_sys::core::w!("AddChannel");
@@ -4596,107 +4712,107 @@ pub const SZ_KEY_UPDATEAUTOLOGGER: windows_sys::core::PCWSTR = windows_sys::core
 pub const SZ_KEY_UPDATEINIFIELDS: windows_sys::core::PCWSTR = windows_sys::core::w!("UpdateIniFields");
 pub const SZ_KEY_UPDATEINIS: windows_sys::core::PCWSTR = windows_sys::core::w!("UpdateInis");
 pub const SZ_KEY_UPGRADEONLY: windows_sys::core::PCWSTR = windows_sys::core::w!("UpgradeOnly");
-pub const SetupFileLogChecksum: SetupFileLogInfo = 1i32;
-pub const SetupFileLogDiskDescription: SetupFileLogInfo = 3i32;
-pub const SetupFileLogDiskTagfile: SetupFileLogInfo = 2i32;
+pub const SetupFileLogChecksum: SetupFileLogInfo = 1;
+pub const SetupFileLogDiskDescription: SetupFileLogInfo = 3;
+pub const SetupFileLogDiskTagfile: SetupFileLogInfo = 2;
 pub type SetupFileLogInfo = i32;
-pub const SetupFileLogMax: SetupFileLogInfo = 5i32;
-pub const SetupFileLogOtherInfo: SetupFileLogInfo = 4i32;
-pub const SetupFileLogSourceFilename: SetupFileLogInfo = 0i32;
+pub const SetupFileLogMax: SetupFileLogInfo = 5;
+pub const SetupFileLogOtherInfo: SetupFileLogInfo = 4;
+pub const SetupFileLogSourceFilename: SetupFileLogInfo = 0;
 pub type UPDATEDRIVERFORPLUGANDPLAYDEVICES_FLAGS = u32;
-pub const fDD_BYTE: DD_FLAGS = 0u32;
-pub const fDD_BYTE_AND_WORD: DD_FLAGS = 3u32;
-pub const fDD_BusMaster: DD_FLAGS = 4u32;
-pub const fDD_DWORD: DD_FLAGS = 2u32;
-pub const fDD_NoBusMaster: DD_FLAGS = 0u32;
-pub const fDD_TypeA: DD_FLAGS = 8u32;
-pub const fDD_TypeB: DD_FLAGS = 16u32;
-pub const fDD_TypeF: DD_FLAGS = 24u32;
-pub const fDD_TypeStandard: DD_FLAGS = 0u32;
-pub const fDD_WORD: DD_FLAGS = 1u32;
-pub const fIOD_10_BIT_DECODE: IOD_DESFLAGS = 4u32;
-pub const fIOD_12_BIT_DECODE: IOD_DESFLAGS = 8u32;
-pub const fIOD_16_BIT_DECODE: IOD_DESFLAGS = 16u32;
-pub const fIOD_DECODE: IOD_DESFLAGS = 252u32;
-pub const fIOD_IO: IOD_DESFLAGS = 1u32;
-pub const fIOD_Memory: IOD_DESFLAGS = 0u32;
-pub const fIOD_PASSIVE_DECODE: IOD_DESFLAGS = 64u32;
-pub const fIOD_PORT_BAR: IOD_DESFLAGS = 256u32;
-pub const fIOD_POSITIVE_DECODE: IOD_DESFLAGS = 32u32;
-pub const fIOD_PortType: IOD_DESFLAGS = 1u32;
-pub const fIOD_WINDOW_DECODE: IOD_DESFLAGS = 128u32;
-pub const fIRQD_Edge: IRQD_FLAGS = 2u32;
-pub const fIRQD_Exclusive: IRQD_FLAGS = 0u32;
-pub const fIRQD_Level: IRQD_FLAGS = 0u32;
-pub const fIRQD_Level_Bit: IRQD_FLAGS = 1u32;
-pub const fIRQD_Share: IRQD_FLAGS = 1u32;
-pub const fIRQD_Share_Bit: IRQD_FLAGS = 0u32;
-pub const fMD_24: MD_FLAGS = 0u32;
-pub const fMD_32: MD_FLAGS = 2u32;
-pub const fMD_32_24: MD_FLAGS = 2u32;
-pub const fMD_Cacheable: MD_FLAGS = 32u32;
-pub const fMD_CombinedWrite: MD_FLAGS = 16u32;
-pub const fMD_CombinedWriteAllowed: MD_FLAGS = 16u32;
-pub const fMD_CombinedWriteDisallowed: MD_FLAGS = 0u32;
-pub const fMD_MEMORY_BAR: MD_FLAGS = 128u32;
-pub const fMD_MemoryType: MD_FLAGS = 1u32;
-pub const fMD_NonCacheable: MD_FLAGS = 0u32;
-pub const fMD_Pref: MD_FLAGS = 4u32;
-pub const fMD_PrefetchAllowed: MD_FLAGS = 4u32;
-pub const fMD_PrefetchDisallowed: MD_FLAGS = 0u32;
-pub const fMD_Prefetchable: MD_FLAGS = 4u32;
-pub const fMD_RAM: MD_FLAGS = 1u32;
-pub const fMD_ROM: MD_FLAGS = 0u32;
-pub const fMD_ReadAllowed: MD_FLAGS = 0u32;
-pub const fMD_ReadDisallowed: MD_FLAGS = 8u32;
-pub const fMD_Readable: MD_FLAGS = 8u32;
-pub const fMD_WINDOW_DECODE: MD_FLAGS = 64u32;
-pub const fPCD_ATTRIBUTES_PER_WINDOW: PCD_FLAGS = 32768u32;
-pub const fPCD_IO1_16: PCD_FLAGS = 65536u32;
-pub const fPCD_IO1_SRC_16: PCD_FLAGS = 262144u32;
-pub const fPCD_IO1_WS_16: PCD_FLAGS = 524288u32;
-pub const fPCD_IO1_ZW_8: PCD_FLAGS = 131072u32;
-pub const fPCD_IO2_16: PCD_FLAGS = 1048576u32;
-pub const fPCD_IO2_SRC_16: PCD_FLAGS = 4194304u32;
-pub const fPCD_IO2_WS_16: PCD_FLAGS = 8388608u32;
-pub const fPCD_IO2_ZW_8: PCD_FLAGS = 2097152u32;
-pub const fPCD_IO_16: PCD_FLAGS = 1u32;
-pub const fPCD_IO_8: PCD_FLAGS = 0u32;
-pub const fPCD_IO_SRC_16: PCD_FLAGS = 32u32;
-pub const fPCD_IO_WS_16: PCD_FLAGS = 64u32;
-pub const fPCD_IO_ZW_8: PCD_FLAGS = 16u32;
-pub const fPCD_MEM1_16: PCD_FLAGS = 67108864u32;
-pub const fPCD_MEM1_A: PCD_FLAGS = 4u32;
-pub const fPCD_MEM1_WS_ONE: PCD_FLAGS = 16777216u32;
-pub const fPCD_MEM1_WS_THREE: PCD_FLAGS = 50331648u32;
-pub const fPCD_MEM1_WS_TWO: PCD_FLAGS = 33554432u32;
-pub const fPCD_MEM2_16: PCD_FLAGS = 1073741824u32;
-pub const fPCD_MEM2_A: PCD_FLAGS = 8u32;
-pub const fPCD_MEM2_WS_ONE: PCD_FLAGS = 268435456u32;
-pub const fPCD_MEM2_WS_THREE: PCD_FLAGS = 805306368u32;
-pub const fPCD_MEM2_WS_TWO: PCD_FLAGS = 536870912u32;
-pub const fPCD_MEM_16: PCD_FLAGS = 2u32;
-pub const fPCD_MEM_8: PCD_FLAGS = 0u32;
-pub const fPCD_MEM_A: PCD_FLAGS = 4u32;
-pub const fPCD_MEM_WS_ONE: PCD_FLAGS = 256u32;
-pub const fPCD_MEM_WS_THREE: PCD_FLAGS = 768u32;
-pub const fPCD_MEM_WS_TWO: PCD_FLAGS = 512u32;
-pub const fPMF_AUDIO_ENABLE: PMF_FLAGS = 8u32;
-pub const mDD_BusMaster: DD_FLAGS = 4u32;
-pub const mDD_Type: DD_FLAGS = 24u32;
-pub const mDD_Width: DD_FLAGS = 3u32;
-pub const mIRQD_Edge_Level: IRQD_FLAGS = 2u32;
-pub const mIRQD_Share: IRQD_FLAGS = 1u32;
-pub const mMD_32_24: MD_FLAGS = 2u32;
-pub const mMD_Cacheable: MD_FLAGS = 32u32;
-pub const mMD_CombinedWrite: MD_FLAGS = 16u32;
-pub const mMD_MemoryType: MD_FLAGS = 1u32;
-pub const mMD_Prefetchable: MD_FLAGS = 4u32;
-pub const mMD_Readable: MD_FLAGS = 8u32;
-pub const mPCD_IO_8_16: PCD_FLAGS = 1u32;
-pub const mPCD_MEM1_WS: PCD_FLAGS = 50331648u32;
-pub const mPCD_MEM2_WS: PCD_FLAGS = 805306368u32;
-pub const mPCD_MEM_8_16: PCD_FLAGS = 2u32;
-pub const mPCD_MEM_A_C: PCD_FLAGS = 12u32;
-pub const mPCD_MEM_WS: PCD_FLAGS = 768u32;
-pub const mPMF_AUDIO_ENABLE: u32 = 8u32;
+pub const fDD_BYTE: DD_FLAGS = 0;
+pub const fDD_BYTE_AND_WORD: DD_FLAGS = 3;
+pub const fDD_BusMaster: DD_FLAGS = 4;
+pub const fDD_DWORD: DD_FLAGS = 2;
+pub const fDD_NoBusMaster: DD_FLAGS = 0;
+pub const fDD_TypeA: DD_FLAGS = 8;
+pub const fDD_TypeB: DD_FLAGS = 16;
+pub const fDD_TypeF: DD_FLAGS = 24;
+pub const fDD_TypeStandard: DD_FLAGS = 0;
+pub const fDD_WORD: DD_FLAGS = 1;
+pub const fIOD_10_BIT_DECODE: IOD_DESFLAGS = 4;
+pub const fIOD_12_BIT_DECODE: IOD_DESFLAGS = 8;
+pub const fIOD_16_BIT_DECODE: IOD_DESFLAGS = 16;
+pub const fIOD_DECODE: IOD_DESFLAGS = 252;
+pub const fIOD_IO: IOD_DESFLAGS = 1;
+pub const fIOD_Memory: IOD_DESFLAGS = 0;
+pub const fIOD_PASSIVE_DECODE: IOD_DESFLAGS = 64;
+pub const fIOD_PORT_BAR: IOD_DESFLAGS = 256;
+pub const fIOD_POSITIVE_DECODE: IOD_DESFLAGS = 32;
+pub const fIOD_PortType: IOD_DESFLAGS = 1;
+pub const fIOD_WINDOW_DECODE: IOD_DESFLAGS = 128;
+pub const fIRQD_Edge: IRQD_FLAGS = 2;
+pub const fIRQD_Exclusive: IRQD_FLAGS = 0;
+pub const fIRQD_Level: IRQD_FLAGS = 0;
+pub const fIRQD_Level_Bit: IRQD_FLAGS = 1;
+pub const fIRQD_Share: IRQD_FLAGS = 1;
+pub const fIRQD_Share_Bit: IRQD_FLAGS = 0;
+pub const fMD_24: MD_FLAGS = 0;
+pub const fMD_32: MD_FLAGS = 2;
+pub const fMD_32_24: MD_FLAGS = 2;
+pub const fMD_Cacheable: MD_FLAGS = 32;
+pub const fMD_CombinedWrite: MD_FLAGS = 16;
+pub const fMD_CombinedWriteAllowed: MD_FLAGS = 16;
+pub const fMD_CombinedWriteDisallowed: MD_FLAGS = 0;
+pub const fMD_MEMORY_BAR: MD_FLAGS = 128;
+pub const fMD_MemoryType: MD_FLAGS = 1;
+pub const fMD_NonCacheable: MD_FLAGS = 0;
+pub const fMD_Pref: MD_FLAGS = 4;
+pub const fMD_PrefetchAllowed: MD_FLAGS = 4;
+pub const fMD_PrefetchDisallowed: MD_FLAGS = 0;
+pub const fMD_Prefetchable: MD_FLAGS = 4;
+pub const fMD_RAM: MD_FLAGS = 1;
+pub const fMD_ROM: MD_FLAGS = 0;
+pub const fMD_ReadAllowed: MD_FLAGS = 0;
+pub const fMD_ReadDisallowed: MD_FLAGS = 8;
+pub const fMD_Readable: MD_FLAGS = 8;
+pub const fMD_WINDOW_DECODE: MD_FLAGS = 64;
+pub const fPCD_ATTRIBUTES_PER_WINDOW: PCD_FLAGS = 32768;
+pub const fPCD_IO1_16: PCD_FLAGS = 65536;
+pub const fPCD_IO1_SRC_16: PCD_FLAGS = 262144;
+pub const fPCD_IO1_WS_16: PCD_FLAGS = 524288;
+pub const fPCD_IO1_ZW_8: PCD_FLAGS = 131072;
+pub const fPCD_IO2_16: PCD_FLAGS = 1048576;
+pub const fPCD_IO2_SRC_16: PCD_FLAGS = 4194304;
+pub const fPCD_IO2_WS_16: PCD_FLAGS = 8388608;
+pub const fPCD_IO2_ZW_8: PCD_FLAGS = 2097152;
+pub const fPCD_IO_16: PCD_FLAGS = 1;
+pub const fPCD_IO_8: PCD_FLAGS = 0;
+pub const fPCD_IO_SRC_16: PCD_FLAGS = 32;
+pub const fPCD_IO_WS_16: PCD_FLAGS = 64;
+pub const fPCD_IO_ZW_8: PCD_FLAGS = 16;
+pub const fPCD_MEM1_16: PCD_FLAGS = 67108864;
+pub const fPCD_MEM1_A: PCD_FLAGS = 4;
+pub const fPCD_MEM1_WS_ONE: PCD_FLAGS = 16777216;
+pub const fPCD_MEM1_WS_THREE: PCD_FLAGS = 50331648;
+pub const fPCD_MEM1_WS_TWO: PCD_FLAGS = 33554432;
+pub const fPCD_MEM2_16: PCD_FLAGS = 1073741824;
+pub const fPCD_MEM2_A: PCD_FLAGS = 8;
+pub const fPCD_MEM2_WS_ONE: PCD_FLAGS = 268435456;
+pub const fPCD_MEM2_WS_THREE: PCD_FLAGS = 805306368;
+pub const fPCD_MEM2_WS_TWO: PCD_FLAGS = 536870912;
+pub const fPCD_MEM_16: PCD_FLAGS = 2;
+pub const fPCD_MEM_8: PCD_FLAGS = 0;
+pub const fPCD_MEM_A: PCD_FLAGS = 4;
+pub const fPCD_MEM_WS_ONE: PCD_FLAGS = 256;
+pub const fPCD_MEM_WS_THREE: PCD_FLAGS = 768;
+pub const fPCD_MEM_WS_TWO: PCD_FLAGS = 512;
+pub const fPMF_AUDIO_ENABLE: PMF_FLAGS = 8;
+pub const mDD_BusMaster: DD_FLAGS = 4;
+pub const mDD_Type: DD_FLAGS = 24;
+pub const mDD_Width: DD_FLAGS = 3;
+pub const mIRQD_Edge_Level: IRQD_FLAGS = 2;
+pub const mIRQD_Share: IRQD_FLAGS = 1;
+pub const mMD_32_24: MD_FLAGS = 2;
+pub const mMD_Cacheable: MD_FLAGS = 32;
+pub const mMD_CombinedWrite: MD_FLAGS = 16;
+pub const mMD_MemoryType: MD_FLAGS = 1;
+pub const mMD_Prefetchable: MD_FLAGS = 4;
+pub const mMD_Readable: MD_FLAGS = 8;
+pub const mPCD_IO_8_16: PCD_FLAGS = 1;
+pub const mPCD_MEM1_WS: PCD_FLAGS = 50331648;
+pub const mPCD_MEM2_WS: PCD_FLAGS = 805306368;
+pub const mPCD_MEM_8_16: PCD_FLAGS = 2;
+pub const mPCD_MEM_A_C: PCD_FLAGS = 12;
+pub const mPCD_MEM_WS: PCD_FLAGS = 768;
+pub const mPMF_AUDIO_ENABLE: u32 = 8;

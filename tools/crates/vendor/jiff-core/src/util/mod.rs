@@ -167,9 +167,7 @@ impl<const ARRAY_CAPACITY_MAX: usize> SmallStr<ARRAY_CAPACITY_MAX> {
     /// If the string exceeds the maximum capacity, then this routine panics.
     #[inline]
     pub const fn array(s: &str) -> SmallStr<ARRAY_CAPACITY_MAX> {
-        // MSRV(1.83): We can use `unwrap()` in a const context, so this
-        // routine isn't as necessary. But it's still nice.
-        let Some(astr) = ArrayStr::new(s) else { panic!("string too big") };
+        let astr = ArrayStr::new(s).expect("string too big");
         let kind = SmallStrKind::Array(astr);
         SmallStr { kind }
     }
@@ -525,35 +523,6 @@ impl<const N: usize> defmt::Format for ArrayStr<N> {
     #[inline]
     fn format(&self, f: defmt::Formatter) {
         defmt::write!(f, "{=str}", self.as_str())
-    }
-}
-
-/// Parses an `OsStr` into a `&str` when `&[u8]` isn't easily available.
-///
-/// The main difference between this and `OsStr::to_str` is that this will
-/// be a zero-cost conversion on Unix platforms to `&[u8]`. On Windows, this
-/// will do UTF-8 validation and return an error if it's invalid UTF-8.
-// MSRV(1.74): Use `OsStr::as_encoded_bytes` and delete this routine.
-#[cfg(feature = "std")]
-pub(crate) fn os_str_bytes<'o, O>(os_str: &'o O) -> Option<&'o [u8]>
-where
-    O: ?Sized + AsRef<std::ffi::OsStr>,
-{
-    let os_str = os_str.as_ref();
-    #[cfg(unix)]
-    {
-        use std::os::unix::ffi::OsStrExt;
-        Some(os_str.as_bytes())
-    }
-    #[cfg(not(unix))]
-    {
-        // It is suspect that we're doing UTF-8 validation and then throwing
-        // away the fact that we did UTF-8 validation. So this could lead
-        // to an extra UTF-8 check if the caller ultimately needs UTF-8. If
-        // that's important, we can add a new API that returns a `&str`. But it
-        // probably won't matter because an `OsStr` in this crate is usually
-        // just an environment variable.
-        os_str.to_str().map(|s| s.as_bytes())
     }
 }
 

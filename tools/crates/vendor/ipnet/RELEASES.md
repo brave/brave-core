@@ -1,5 +1,15 @@
 # Releases
 
+## Version 2.12.3
+
+* Keep IPv4 and IPv6 JSON schema alternatives disjoint - #75
+* Select allocation-free serialization with the heapless feature - #76
+* Reject compressed IPv6 addresses with too many groups - #77
+* Reject IPv4 octets with a leading zero - #78
+* Parse IpNet without calling closures through dyn FnMut - #79
+* Fix depecration warnings for `core::usize::MAX`, and `max_value()` and `min_value()`.
+* Gate `IpNet::aggregate()` functions behind `alloc` feature. Issue #63 and PR #72
+
 ## Version 2.12.2
 
 * Fixes bug with `IpNet::aggregate()` where if a network containing `u32::MAX-1` or `u128::MAX-1` is provided, then `u32::MAX` and `u128::MAX` respectively are always included in the output. See issue #71.

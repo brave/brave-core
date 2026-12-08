@@ -5,8 +5,8 @@ use crate::common::{
 use crate::constants;
 use crate::endianity::Endianity;
 use crate::read::{
-    DebugAddr, EndianSlice, Error, Expression, Range, RawRange, Reader, ReaderAddress,
-    ReaderOffset, ReaderOffsetId, Result, Section, lists::ListsHeader,
+    lists::ListsHeader, DebugAddr, EndianSlice, Error, Expression, Range, RawRange, Reader,
+    ReaderOffset, ReaderOffsetId, Result, Section,
 };
 
 /// The raw contents of the `.debug_loc` section.
@@ -35,20 +35,6 @@ where
     /// ```
     pub fn new(section: &'input [u8], endian: Endian) -> Self {
         Self::from(EndianSlice::new(section, endian))
-    }
-}
-
-impl<T> DebugLoc<T> {
-    /// Create a `DebugLoc` section that references the data in `self`.
-    ///
-    /// This is useful when `R` implements `Reader` but `T` does not.
-    ///
-    /// Used by `DwarfSections::borrow`.
-    pub(crate) fn borrow<'a, F, R>(&'a self, mut borrow: F) -> DebugLoc<R>
-    where
-        F: FnMut(&'a T) -> R,
-    {
-        borrow(&self.section).into()
     }
 }
 
@@ -95,20 +81,6 @@ where
     /// ```
     pub fn new(section: &'input [u8], endian: Endian) -> Self {
         Self::from(EndianSlice::new(section, endian))
-    }
-}
-
-impl<T> DebugLocLists<T> {
-    /// Create a `DebugLocLists` section that references the data in `self`.
-    ///
-    /// This is useful when `R` implements `Reader` but `T` does not.
-    ///
-    /// Used by `DwarfSections::borrow`.
-    pub(crate) fn borrow<'a, F, R>(&'a self, mut borrow: F) -> DebugLocLists<R>
-    where
-        F: FnMut(&'a T) -> R,
-    {
-        borrow(&self.section).into()
     }
 }
 
@@ -174,7 +146,17 @@ impl<T> LocationLists<T> {
     ///
     /// This is useful when `R` implements `Reader` but `T` does not.
     ///
-    /// Used by `Dwarf::borrow`.
+    /// ## Example Usage
+    ///
+    /// ```rust,no_run
+    /// # let load_section = || unimplemented!();
+    /// // Read the DWARF section into a `Vec` with whatever object loader you're using.
+    /// let owned_section: gimli::LocationLists<Vec<u8>> = load_section();
+    /// // Create a reference to the DWARF section.
+    /// let section = owned_section.borrow(|section| {
+    ///     gimli::EndianSlice::new(&section, gimli::LittleEndian)
+    /// });
+    /// ```
     pub fn borrow<'a, F, R>(&'a self, mut borrow: F) -> LocationLists<R>
     where
         F: FnMut(&'a T) -> R,
@@ -195,6 +177,9 @@ impl<R: Reader> LocationLists<R> {
     /// The `base_address` should be obtained from the `DW_AT_low_pc` attribute in the
     /// `DW_TAG_compile_unit` entry for the compilation unit that contains this location
     /// list.
+    ///
+    /// Can be [used with
+    /// `FallibleIterator`](./index.html#using-with-fallibleiterator).
     pub fn locations(
         &self,
         offset: LocationListsOffset<R::Offset>,
@@ -237,6 +222,9 @@ impl<R: Reader> LocationLists<R> {
     ///
     /// This iterator does not perform any processing of the location entries,
     /// such as handling base addresses.
+    ///
+    /// Can be [used with
+    /// `FallibleIterator`](./index.html#using-with-fallibleiterator).
     pub fn raw_locations(
         &self,
         offset: LocationListsOffset<R::Offset>,
@@ -245,7 +233,7 @@ impl<R: Reader> LocationLists<R> {
         let (mut input, format) = if unit_encoding.version <= 4 {
             (self.debug_loc.section.clone(), LocListsFormat::Bare)
         } else {
-            (self.debug_loclists.section.clone(), LocListsFormat::Lle)
+            (self.debug_loclists.section.clone(), LocListsFormat::LLE)
         };
         input.skip(offset.0)?;
         Ok(RawLocListIter::new(input, unit_encoding, format))
@@ -271,7 +259,7 @@ impl<R: Reader> LocationLists<R> {
         Ok(RawLocListIter::new(
             input,
             unit_encoding,
-            LocListsFormat::Lle,
+            LocListsFormat::LLE,
         ))
     }
 
@@ -291,11 +279,7 @@ impl<R: Reader> LocationLists<R> {
         let input = &mut self.debug_loclists.section.clone();
         input.skip(base.0)?;
         input.skip(R::Offset::from_u64(
-            index
-                .0
-                .into_u64()
-                .checked_mul(u64::from(format.word_size()))
-                .ok_or(Error::UnsupportedOffset)?,
+            index.0.into_u64() * u64::from(format.word_size()),
         )?)?;
         input
             .read_offset(format)
@@ -316,7 +300,7 @@ enum LocListsFormat {
     Bare,
     /// The DW_LLE encoded range list format used in DWARF 5 and the non-standard GNU
     /// split dwarf extension.
-    Lle,
+    LLE,
 }
 
 /// A raw iterator over a location list.
@@ -418,10 +402,10 @@ fn parse_data<R: Reader>(input: &mut R, encoding: Encoding) -> Result<Expression
 impl<R: Reader> RawLocListEntry<R> {
     /// Parse a location list entry from `.debug_loclists`
     fn parse(input: &mut R, encoding: Encoding, format: LocListsFormat) -> Result<Option<Self>> {
-        Ok(match format {
+        match format {
             LocListsFormat::Bare => {
                 let range = RawRange::parse(input, encoding.address_size)?;
-                if range.is_end() {
+                return Ok(if range.is_end() {
                     None
                 } else if range.is_base_address(encoding.address_size) {
                     Some(RawLocListEntry::BaseAddress { addr: range.end })
@@ -433,9 +417,9 @@ impl<R: Reader> RawLocListEntry<R> {
                         end: range.end,
                         data,
                     })
-                }
+                });
             }
-            LocListsFormat::Lle => match constants::DwLle(input.read_u8()?) {
+            LocListsFormat::LLE => Ok(match constants::DwLle(input.read_u8()?) {
                 constants::DW_LLE_end_of_list => None,
                 constants::DW_LLE_base_addressx => Some(RawLocListEntry::BaseAddressx {
                     addr: DebugAddrIndex(input.read_uleb128().and_then(R::Offset::from_u64)?),
@@ -476,11 +460,11 @@ impl<R: Reader> RawLocListEntry<R> {
                     length: input.read_uleb128()?,
                     data: parse_data(input, encoding)?,
                 }),
-                entry => {
-                    return Err(Error::UnknownLocListsEntry(entry));
+                _ => {
+                    return Err(Error::InvalidAddressRange);
                 }
-            },
-        })
+            }),
+        }
     }
 }
 
@@ -522,14 +506,6 @@ impl<R: Reader> fallible_iterator::FallibleIterator for RawLocListIter<R> {
 
     fn next(&mut self) -> ::core::result::Result<Option<Self::Item>, Self::Error> {
         RawLocListIter::next(self)
-    }
-}
-
-impl<R: Reader> Iterator for RawLocListIter<R> {
-    type Item = Result<RawLocListEntry<R>>;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        RawLocListIter::next(self).transpose()
     }
 }
 
@@ -576,97 +552,63 @@ impl<R: Reader> LocListIter<R> {
                 None => return Ok(None),
             };
 
-            let loc = self.convert_raw(raw_loc)?;
-            if loc.is_some() {
-                return Ok(loc);
-            }
-        }
-    }
-
-    /// Return the next raw location.
-    ///
-    /// The raw location should be passed to `convert_raw`.
-    #[doc(hidden)]
-    pub fn next_raw(&mut self) -> Result<Option<RawLocListEntry<R>>> {
-        self.raw.next()
-    }
-
-    /// Convert a raw location into a location, and update the state of the iterator.
-    ///
-    /// The raw location should have been obtained from `next_raw`.
-    #[doc(hidden)]
-    pub fn convert_raw(
-        &mut self,
-        raw_loc: RawLocListEntry<R>,
-    ) -> Result<Option<LocationListEntry<R>>> {
-        let address_size = self.raw.encoding.address_size;
-
-        let (range, data) = match raw_loc {
-            RawLocListEntry::BaseAddress { addr } => {
-                self.base_address = addr;
-                return Ok(None);
-            }
-            RawLocListEntry::BaseAddressx { addr } => {
-                self.base_address = self.get_address(addr)?;
-                return Ok(None);
-            }
-            RawLocListEntry::StartxEndx { begin, end, data } => {
-                let begin = self.get_address(begin)?;
-                let end = self.get_address(end)?;
-                (Range { begin, end }, data)
-            }
-            RawLocListEntry::StartxLength {
-                begin,
-                length,
-                data,
-            } => {
-                let begin = self.get_address(begin)?;
-                let end = begin.wrapping_add_sized(length, address_size);
-                (Range { begin, end }, data)
-            }
-            RawLocListEntry::DefaultLocation { data } => (
-                Range {
-                    begin: 0,
-                    end: u64::MAX,
-                },
-                data,
-            ),
-            RawLocListEntry::AddressOrOffsetPair { begin, end, data }
-            | RawLocListEntry::OffsetPair { begin, end, data } => {
-                // Skip tombstone entries (see below).
-                if self.base_address >= u64::min_tombstone(address_size) {
-                    return Ok(None);
+            let (range, data) = match raw_loc {
+                RawLocListEntry::BaseAddress { addr } => {
+                    self.base_address = addr;
+                    continue;
                 }
-                let mut range = Range { begin, end };
-                range.add_base_address(self.base_address, address_size);
-                (range, data)
-            }
-            RawLocListEntry::StartEnd { begin, end, data } => (Range { begin, end }, data),
-            RawLocListEntry::StartLength {
-                begin,
-                length,
-                data,
-            } => {
-                let end = begin.wrapping_add_sized(length, address_size);
-                (Range { begin, end }, data)
-            }
-        };
+                RawLocListEntry::BaseAddressx { addr } => {
+                    self.base_address = self.get_address(addr)?;
+                    continue;
+                }
+                RawLocListEntry::StartxEndx { begin, end, data } => {
+                    let begin = self.get_address(begin)?;
+                    let end = self.get_address(end)?;
+                    (Range { begin, end }, data)
+                }
+                RawLocListEntry::StartxLength {
+                    begin,
+                    length,
+                    data,
+                } => {
+                    let begin = self.get_address(begin)?;
+                    let end = begin + length;
+                    (Range { begin, end }, data)
+                }
+                RawLocListEntry::DefaultLocation { data } => (
+                    Range {
+                        begin: 0,
+                        end: u64::max_value(),
+                    },
+                    data,
+                ),
+                RawLocListEntry::AddressOrOffsetPair { begin, end, data }
+                | RawLocListEntry::OffsetPair { begin, end, data } => {
+                    let mut range = Range { begin, end };
+                    range.add_base_address(self.base_address, self.raw.encoding.address_size);
+                    (range, data)
+                }
+                RawLocListEntry::StartEnd { begin, end, data } => (Range { begin, end }, data),
+                RawLocListEntry::StartLength {
+                    begin,
+                    length,
+                    data,
+                } => (
+                    Range {
+                        begin,
+                        end: begin + length,
+                    },
+                    data,
+                ),
+            };
 
-        // Skip tombstone entries.
-        //
-        // DWARF specifies a tombstone value of -1 or -2, but many linkers use 0 or 1.
-        // However, 0/1 may be a valid address, so we can't always reliably skip them.
-        // One case where we can skip them is for address pairs, where both values are
-        // replaced by tombstones and thus `begin` equals `end`. Since these entries
-        // are empty, it's safe to skip them even if they aren't tombstones.
-        //
-        // In addition to skipping tombstone entries, we also skip invalid entries
-        // where `begin` is greater than `end`. This can occur due to compiler bugs.
-        if range.begin >= u64::min_tombstone(address_size) || range.begin >= range.end {
-            return Ok(None);
+            if range.begin > range.end {
+                self.raw.input.empty();
+                return Err(Error::InvalidLocationAddressRange);
+            }
+
+            return Ok(Some(LocationListEntry { range, data }));
         }
-
-        Ok(Some(LocationListEntry { range, data }))
     }
 }
 
@@ -677,14 +619,6 @@ impl<R: Reader> fallible_iterator::FallibleIterator for LocListIter<R> {
 
     fn next(&mut self) -> ::core::result::Result<Option<Self::Item>, Self::Error> {
         LocListIter::next(self)
-    }
-}
-
-impl<R: Reader> Iterator for LocListIter<R> {
-    type Item = Result<LocationListEntry<R>>;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        LocListIter::next(self).transpose()
     }
 }
 
@@ -702,288 +636,728 @@ pub struct LocationListEntry<R: Reader> {
 mod tests {
     use super::*;
     use crate::common::Format;
-    use crate::constants::*;
     use crate::endianity::LittleEndian;
     use crate::read::{EndianSlice, Range};
     use crate::test_util::GimliSectionMethods;
-    use alloc::vec::Vec;
     use test_assembler::{Endian, Label, LabelMaker, Section};
 
     #[test]
-    fn test_loclists() {
-        let format = Format::Dwarf32;
-        for size in [4, 8] {
-            let tombstone = u64::ones_sized(size);
-            let tombstone_0 = 0;
-            let encoding = Encoding {
-                format,
-                version: 5,
-                address_size: size,
-            };
+    fn test_loclists_32() {
+        let encoding = Encoding {
+            format: Format::Dwarf32,
+            version: 5,
+            address_size: 4,
+        };
 
-            let section = Section::with_endian(Endian::Little)
-                .word(size, 0x0300_0000)
-                .word(size, 0x0301_0300)
-                .word(size, 0x0301_0400)
-                .word(size, 0x0301_0500)
-                .word(size, tombstone)
-                .word(size, 0x0301_0600)
-                .word(size, tombstone_0);
-            let buf = section.get_contents().unwrap();
-            let debug_addr = &DebugAddr::from(EndianSlice::new(&buf, LittleEndian));
-            let debug_addr_base = DebugAddrBase(0);
+        let section = Section::with_endian(Endian::Little)
+            .L32(0x0300_0000)
+            .L32(0x0301_0300)
+            .L32(0x0301_0400)
+            .L32(0x0301_0500);
+        let buf = section.get_contents().unwrap();
+        let debug_addr = &DebugAddr::from(EndianSlice::new(&buf, LittleEndian));
+        let debug_addr_base = DebugAddrBase(0);
 
-            let length = Label::new();
-            let start = Label::new();
-            let first = Label::new();
-            let end = Label::new();
-            let mut section = Section::with_endian(Endian::Little)
-                .initial_length(format, &length, &start)
-                .L16(encoding.version)
-                .L8(encoding.address_size)
-                .L8(0)
-                .L32(0)
-                .mark(&first);
-
-            let mut expected_locations = Vec::new();
-            let mut expect_location = |begin, end, data| {
-                expected_locations.push(LocationListEntry {
-                    range: Range { begin, end },
-                    data: Expression(EndianSlice::new(data, LittleEndian)),
-                });
-            };
-
-            // An offset pair using the unit base address.
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0x10200).uleb(0x10300);
-            section = section.uleb(4).L32(2);
-            expect_location(0x0101_0200, 0x0101_0300, &[2, 0, 0, 0]);
-
-            section = section.L8(DW_LLE_base_address.0).word(size, 0x0200_0000);
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0x10400).uleb(0x10500);
-            section = section.uleb(4).L32(3);
-            expect_location(0x0201_0400, 0x0201_0500, &[3, 0, 0, 0]);
-
-            section = section
-                .L8(DW_LLE_start_end.0)
-                .word(size, 0x201_0a00)
-                .word(size, 0x201_0b00);
-            section = section.uleb(4).L32(6);
-            expect_location(0x0201_0a00, 0x0201_0b00, &[6, 0, 0, 0]);
-
-            section = section
-                .L8(DW_LLE_start_length.0)
-                .word(size, 0x201_0c00)
-                .uleb(0x100);
-            section = section.uleb(4).L32(7);
-            expect_location(0x0201_0c00, 0x0201_0d00, &[7, 0, 0, 0]);
-
-            // An offset pair that starts at 0.
-            section = section.L8(DW_LLE_base_address.0).word(size, 0);
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0).uleb(1);
-            section = section.uleb(4).L32(8);
-            expect_location(0, 1, &[8, 0, 0, 0]);
-
-            // An offset pair that ends at -1.
-            section = section.L8(DW_LLE_base_address.0).word(size, 0);
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0).uleb(tombstone);
-            section = section.uleb(4).L32(9);
-            expect_location(0, tombstone, &[9, 0, 0, 0]);
-
-            section = section.L8(DW_LLE_default_location.0).uleb(4).L32(10);
-            expect_location(0, u64::MAX, &[10, 0, 0, 0]);
-
-            section = section.L8(DW_LLE_base_addressx.0).uleb(0);
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0x10100).uleb(0x10200);
-            section = section.uleb(4).L32(11);
-            expect_location(0x0301_0100, 0x0301_0200, &[11, 0, 0, 0]);
-
-            section = section.L8(DW_LLE_startx_endx.0).uleb(1).uleb(2);
-            section = section.uleb(4).L32(12);
-            expect_location(0x0301_0300, 0x0301_0400, &[12, 0, 0, 0]);
-
-            section = section.L8(DW_LLE_startx_length.0).uleb(3).uleb(0x100);
-            section = section.uleb(4).L32(13);
-            expect_location(0x0301_0500, 0x0301_0600, &[13, 0, 0, 0]);
-
-            // Tombstone entries, all of which should be ignored.
-            section = section.L8(DW_LLE_base_addressx.0).uleb(4);
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0x11100).uleb(0x11200);
-            section = section.uleb(4).L32(20);
-
-            section = section.L8(DW_LLE_base_address.0).word(size, tombstone);
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0x11300).uleb(0x11400);
-            section = section.uleb(4).L32(21);
-
-            section = section.L8(DW_LLE_startx_endx.0).uleb(4).uleb(5);
-            section = section.uleb(4).L32(22);
-            section = section.L8(DW_LLE_startx_length.0).uleb(4).uleb(0x100);
-            section = section.uleb(4).L32(23);
-            section = section
-                .L8(DW_LLE_start_end.0)
-                .word(size, tombstone)
-                .word(size, 0x201_1500);
-            section = section.uleb(4).L32(24);
-            section = section
-                .L8(DW_LLE_start_length.0)
-                .word(size, tombstone)
-                .uleb(0x100);
-            section = section.uleb(4).L32(25);
-
-            // Ignore some instances of 0 for tombstone.
-            section = section.L8(DW_LLE_startx_endx.0).uleb(6).uleb(6);
-            section = section.uleb(4).L32(30);
-            section = section
-                .L8(DW_LLE_start_end.0)
-                .word(size, tombstone_0)
-                .word(size, tombstone_0);
-            section = section.uleb(4).L32(31);
-
-            // Ignore empty ranges.
-            section = section.L8(DW_LLE_base_address.0).word(size, 0);
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0).uleb(0);
-            section = section.uleb(4).L32(41);
-            section = section.L8(DW_LLE_base_address.0).word(size, 0x10000);
-            section = section.L8(DW_LLE_offset_pair.0).uleb(0x1234).uleb(0x1234);
-            section = section.uleb(4).L32(42);
-
-            // A valid range after the tombstones.
-            section = section
-                .L8(DW_LLE_start_end.0)
-                .word(size, 0x201_1600)
-                .word(size, 0x201_1700);
-            section = section.uleb(4).L32(100);
-            expect_location(0x0201_1600, 0x0201_1700, &[100, 0, 0, 0]);
-
-            section = section.L8(DW_LLE_end_of_list.0);
-            section = section.mark(&end);
+        let start = Label::new();
+        let first = Label::new();
+        let size = Label::new();
+        #[rustfmt::skip]
+        let section = Section::with_endian(Endian::Little)
+            // Header
+            .mark(&start)
+            .L32(&size)
+            .L16(encoding.version)
+            .L8(encoding.address_size)
+            .L8(0)
+            .L32(0)
+            .mark(&first)
+            // OffsetPair
+            .L8(4).uleb(0x10200).uleb(0x10300).uleb(4).L32(2)
+            // A base address selection followed by an OffsetPair.
+            .L8(6).L32(0x0200_0000)
+            .L8(4).uleb(0x10400).uleb(0x10500).uleb(4).L32(3)
+            // An empty OffsetPair followed by a normal OffsetPair.
+            .L8(4).uleb(0x10600).uleb(0x10600).uleb(4).L32(4)
+            .L8(4).uleb(0x10800).uleb(0x10900).uleb(4).L32(5)
+            // A StartEnd
+            .L8(7).L32(0x201_0a00).L32(0x201_0b00).uleb(4).L32(6)
+            // A StartLength
+            .L8(8).L32(0x201_0c00).uleb(0x100).uleb(4).L32(7)
+            // An OffsetPair that starts at 0.
+            .L8(4).uleb(0).uleb(1).uleb(4).L32(8)
+            // An OffsetPair that ends at -1.
+            .L8(6).L32(0)
+            .L8(4).uleb(0).uleb(0xffff_ffff).uleb(4).L32(9)
+            // A DefaultLocation
+            .L8(5).uleb(4).L32(10)
+            // A BaseAddressx + OffsetPair
+            .L8(1).uleb(0)
+            .L8(4).uleb(0x10100).uleb(0x10200).uleb(4).L32(11)
+            // A StartxEndx
+            .L8(2).uleb(1).uleb(2).uleb(4).L32(12)
+            // A StartxLength
+            .L8(3).uleb(3).uleb(0x100).uleb(4).L32(13)
+            // A range end.
+            .L8(0)
             // Some extra data.
-            section = section.word(size, 0x1234_5678);
-            length.set_const((&end - &start) as u64);
+            .L32(0xffff_ffff);
+        size.set_const((&section.here() - &start - 4) as u64);
 
-            let offset = LocationListsOffset((&first - &section.start()) as usize);
-            let buf = section.get_contents().unwrap();
-            let debug_loc = DebugLoc::new(&[], LittleEndian);
-            let debug_loclists = DebugLocLists::new(&buf, LittleEndian);
-            let loclists = LocationLists::new(debug_loc, debug_loclists);
-            let mut locations = loclists
-                .locations(offset, encoding, 0x0100_0000, debug_addr, debug_addr_base)
-                .unwrap();
+        let buf = section.get_contents().unwrap();
+        let debug_loc = DebugLoc::new(&[], LittleEndian);
+        let debug_loclists = DebugLocLists::new(&buf, LittleEndian);
+        let loclists = LocationLists::new(debug_loc, debug_loclists);
+        let offset = LocationListsOffset((&first - &start) as usize);
+        let mut locations = loclists
+            .locations(offset, encoding, 0x0100_0000, debug_addr, debug_addr_base)
+            .unwrap();
 
-            for expected_location in expected_locations {
-                let location = locations.next();
-                assert_eq!(
-                    location,
-                    Ok(Some(expected_location)),
-                    "read {:x?}, expect {:x?}",
-                    location,
-                    expected_location
-                );
-            }
-            assert_eq!(locations.next(), Ok(None));
-        }
+        // A normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0101_0200,
+                    end: 0x0101_0300,
+                },
+                data: Expression(EndianSlice::new(&[2, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A base address selection followed by a normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0400,
+                    end: 0x0201_0500,
+                },
+                data: Expression(EndianSlice::new(&[3, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // An empty location range followed by a normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0600,
+                    end: 0x0201_0600,
+                },
+                data: Expression(EndianSlice::new(&[4, 0, 0, 0], LittleEndian)),
+            }))
+        );
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0800,
+                    end: 0x0201_0900,
+                },
+                data: Expression(EndianSlice::new(&[5, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0a00,
+                    end: 0x0201_0b00,
+                },
+                data: Expression(EndianSlice::new(&[6, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0c00,
+                    end: 0x0201_0d00,
+                },
+                data: Expression(EndianSlice::new(&[7, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location range that starts at 0.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0200_0000,
+                    end: 0x0200_0001,
+                },
+                data: Expression(EndianSlice::new(&[8, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location range that ends at -1.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0000_0000,
+                    end: 0xffff_ffff,
+                },
+                data: Expression(EndianSlice::new(&[9, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A DefaultLocation.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0,
+                    end: u64::max_value(),
+                },
+                data: Expression(EndianSlice::new(&[10, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A BaseAddressx + OffsetPair
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0301_0100,
+                    end: 0x0301_0200,
+                },
+                data: Expression(EndianSlice::new(&[11, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A StartxEndx
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0301_0300,
+                    end: 0x0301_0400,
+                },
+                data: Expression(EndianSlice::new(&[12, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A StartxLength
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0301_0500,
+                    end: 0x0301_0600,
+                },
+                data: Expression(EndianSlice::new(&[13, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location list end.
+        assert_eq!(locations.next(), Ok(None));
+
+        // An offset at the end of buf.
+        let mut locations = loclists
+            .locations(
+                LocationListsOffset(buf.len()),
+                encoding,
+                0x0100_0000,
+                debug_addr,
+                debug_addr_base,
+            )
+            .unwrap();
+        assert_eq!(locations.next(), Ok(None));
     }
 
     #[test]
-    fn test_location_list() {
-        for size in [4, 8] {
-            let base = u64::ones_sized(size);
-            let tombstone = u64::ones_sized(size) - 1;
-            let start = Label::new();
-            let first = Label::new();
-            let mut section = Section::with_endian(Endian::Little)
-                // A location before the offset.
-                .mark(&start)
-                .word(size, 0x10000)
-                .word(size, 0x10100)
-                .L16(4)
-                .L32(1)
-                .mark(&first);
+    fn test_loclists_64() {
+        let encoding = Encoding {
+            format: Format::Dwarf64,
+            version: 5,
+            address_size: 8,
+        };
 
-            let mut expected_locations = Vec::new();
-            let mut expect_location = |begin, end, data| {
-                expected_locations.push(LocationListEntry {
-                    range: Range { begin, end },
-                    data: Expression(EndianSlice::new(data, LittleEndian)),
-                });
-            };
+        let section = Section::with_endian(Endian::Little)
+            .L64(0x0300_0000)
+            .L64(0x0301_0300)
+            .L64(0x0301_0400)
+            .L64(0x0301_0500);
+        let buf = section.get_contents().unwrap();
+        let debug_addr = &DebugAddr::from(EndianSlice::new(&buf, LittleEndian));
+        let debug_addr_base = DebugAddrBase(0);
 
-            // A normal location.
-            section = section.word(size, 0x10200).word(size, 0x10300);
-            section = section.L16(4).L32(2);
-            expect_location(0x0101_0200, 0x0101_0300, &[2, 0, 0, 0]);
-            // A base address selection followed by a normal location.
-            section = section.word(size, base).word(size, 0x0200_0000);
-            section = section.word(size, 0x10400).word(size, 0x10500);
-            section = section.L16(4).L32(3);
-            expect_location(0x0201_0400, 0x0201_0500, &[3, 0, 0, 0]);
-            // An empty location range followed by a normal location.
-            section = section.word(size, 0x10600).word(size, 0x10600);
-            section = section.L16(4).L32(4);
-            section = section.word(size, 0x10800).word(size, 0x10900);
-            section = section.L16(4).L32(5);
-            expect_location(0x0201_0800, 0x0201_0900, &[5, 0, 0, 0]);
-            // A location range that starts at 0.
-            section = section.word(size, base).word(size, 0);
-            section = section.word(size, 0).word(size, 1);
-            section = section.L16(4).L32(6);
-            expect_location(0, 1, &[6, 0, 0, 0]);
-            // A location range that ends at -1.
-            section = section.word(size, base).word(size, 0);
-            section = section.word(size, 0).word(size, base);
-            section = section.L16(4).L32(7);
-            expect_location(0, base, &[7, 0, 0, 0]);
-            // A normal location with tombstone.
-            section = section.word(size, tombstone).word(size, tombstone);
-            section = section.L16(4).L32(8);
-            // A base address selection with tombstone followed by a normal location.
-            section = section.word(size, base).word(size, tombstone);
-            section = section.word(size, 0x10a00).word(size, 0x10b00);
-            section = section.L16(4).L32(9);
-            // A location list end.
-            section = section.word(size, 0).word(size, 0);
+        let start = Label::new();
+        let first = Label::new();
+        let size = Label::new();
+        #[rustfmt::skip]
+        let section = Section::with_endian(Endian::Little)
+            // Header
+            .mark(&start)
+            .L32(0xffff_ffff)
+            .L64(&size)
+            .L16(encoding.version)
+            .L8(encoding.address_size)
+            .L8(0)
+            .L32(0)
+            .mark(&first)
+            // OffsetPair
+            .L8(4).uleb(0x10200).uleb(0x10300).uleb(4).L32(2)
+            // A base address selection followed by an OffsetPair.
+            .L8(6).L64(0x0200_0000)
+            .L8(4).uleb(0x10400).uleb(0x10500).uleb(4).L32(3)
+            // An empty OffsetPair followed by a normal OffsetPair.
+            .L8(4).uleb(0x10600).uleb(0x10600).uleb(4).L32(4)
+            .L8(4).uleb(0x10800).uleb(0x10900).uleb(4).L32(5)
+            // A StartEnd
+            .L8(7).L64(0x201_0a00).L64(0x201_0b00).uleb(4).L32(6)
+            // A StartLength
+            .L8(8).L64(0x201_0c00).uleb(0x100).uleb(4).L32(7)
+            // An OffsetPair that starts at 0.
+            .L8(4).uleb(0).uleb(1).uleb(4).L32(8)
+            // An OffsetPair that ends at -1.
+            .L8(6).L64(0)
+            .L8(4).uleb(0).uleb(0xffff_ffff).uleb(4).L32(9)
+            // A DefaultLocation
+            .L8(5).uleb(4).L32(10)
+            // A BaseAddressx + OffsetPair
+            .L8(1).uleb(0)
+            .L8(4).uleb(0x10100).uleb(0x10200).uleb(4).L32(11)
+            // A StartxEndx
+            .L8(2).uleb(1).uleb(2).uleb(4).L32(12)
+            // A StartxLength
+            .L8(3).uleb(3).uleb(0x100).uleb(4).L32(13)
+            // A range end.
+            .L8(0)
             // Some extra data.
-            section = section.word(size, 0x1234_5678);
+            .L32(0xffff_ffff);
+        size.set_const((&section.here() - &start - 12) as u64);
 
-            let buf = section.get_contents().unwrap();
-            let debug_loc = DebugLoc::new(&buf, LittleEndian);
-            let debug_loclists = DebugLocLists::new(&[], LittleEndian);
-            let loclists = LocationLists::new(debug_loc, debug_loclists);
-            let offset = LocationListsOffset((&first - &start) as usize);
-            let debug_addr = &DebugAddr::from(EndianSlice::new(&[], LittleEndian));
-            let debug_addr_base = DebugAddrBase(0);
-            let encoding = Encoding {
-                format: Format::Dwarf32,
-                version: 4,
-                address_size: size,
-            };
-            let mut locations = loclists
-                .locations(offset, encoding, 0x0100_0000, debug_addr, debug_addr_base)
-                .unwrap();
+        let buf = section.get_contents().unwrap();
+        let debug_loc = DebugLoc::new(&[], LittleEndian);
+        let debug_loclists = DebugLocLists::new(&buf, LittleEndian);
+        let loclists = LocationLists::new(debug_loc, debug_loclists);
+        let offset = LocationListsOffset((&first - &start) as usize);
+        let mut locations = loclists
+            .locations(offset, encoding, 0x0100_0000, debug_addr, debug_addr_base)
+            .unwrap();
 
-            for expected_location in expected_locations {
-                let location = locations.next();
-                assert_eq!(
-                    location,
-                    Ok(Some(expected_location)),
-                    "read {:x?}, expect {:x?}",
-                    location,
-                    expected_location
-                );
-            }
-            assert_eq!(locations.next(), Ok(None));
+        // A normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0101_0200,
+                    end: 0x0101_0300,
+                },
+                data: Expression(EndianSlice::new(&[2, 0, 0, 0], LittleEndian)),
+            }))
+        );
 
-            // An offset at the end of buf.
-            let mut locations = loclists
-                .locations(
-                    LocationListsOffset(buf.len()),
-                    encoding,
-                    0x0100_0000,
-                    debug_addr,
-                    debug_addr_base,
-                )
-                .unwrap();
-            assert_eq!(locations.next(), Ok(None));
-        }
+        // A base address selection followed by a normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0400,
+                    end: 0x0201_0500,
+                },
+                data: Expression(EndianSlice::new(&[3, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // An empty location range followed by a normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0600,
+                    end: 0x0201_0600,
+                },
+                data: Expression(EndianSlice::new(&[4, 0, 0, 0], LittleEndian)),
+            }))
+        );
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0800,
+                    end: 0x0201_0900,
+                },
+                data: Expression(EndianSlice::new(&[5, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0a00,
+                    end: 0x0201_0b00,
+                },
+                data: Expression(EndianSlice::new(&[6, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0c00,
+                    end: 0x0201_0d00,
+                },
+                data: Expression(EndianSlice::new(&[7, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location range that starts at 0.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0200_0000,
+                    end: 0x0200_0001,
+                },
+                data: Expression(EndianSlice::new(&[8, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location range that ends at -1.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0000_0000,
+                    end: 0xffff_ffff,
+                },
+                data: Expression(EndianSlice::new(&[9, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A DefaultLocation.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0,
+                    end: u64::max_value(),
+                },
+                data: Expression(EndianSlice::new(&[10, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A BaseAddressx + OffsetPair
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0301_0100,
+                    end: 0x0301_0200,
+                },
+                data: Expression(EndianSlice::new(&[11, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A StartxEndx
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0301_0300,
+                    end: 0x0301_0400,
+                },
+                data: Expression(EndianSlice::new(&[12, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A StartxLength
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0301_0500,
+                    end: 0x0301_0600,
+                },
+                data: Expression(EndianSlice::new(&[13, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location list end.
+        assert_eq!(locations.next(), Ok(None));
+
+        // An offset at the end of buf.
+        let mut locations = loclists
+            .locations(
+                LocationListsOffset(buf.len()),
+                encoding,
+                0x0100_0000,
+                debug_addr,
+                debug_addr_base,
+            )
+            .unwrap();
+        assert_eq!(locations.next(), Ok(None));
+    }
+
+    #[test]
+    fn test_location_list_32() {
+        let start = Label::new();
+        let first = Label::new();
+        #[rustfmt::skip]
+        let section = Section::with_endian(Endian::Little)
+            // A location before the offset.
+            .mark(&start)
+            .L32(0x10000).L32(0x10100).L16(4).L32(1)
+            .mark(&first)
+            // A normal location.
+            .L32(0x10200).L32(0x10300).L16(4).L32(2)
+            // A base address selection followed by a normal location.
+            .L32(0xffff_ffff).L32(0x0200_0000)
+            .L32(0x10400).L32(0x10500).L16(4).L32(3)
+            // An empty location range followed by a normal location.
+            .L32(0x10600).L32(0x10600).L16(4).L32(4)
+            .L32(0x10800).L32(0x10900).L16(4).L32(5)
+            // A location range that starts at 0.
+            .L32(0).L32(1).L16(4).L32(6)
+            // A location range that ends at -1.
+            .L32(0xffff_ffff).L32(0x0000_0000)
+            .L32(0).L32(0xffff_ffff).L16(4).L32(7)
+            // A location list end.
+            .L32(0).L32(0)
+            // Some extra data.
+            .L32(0);
+
+        let buf = section.get_contents().unwrap();
+        let debug_loc = DebugLoc::new(&buf, LittleEndian);
+        let debug_loclists = DebugLocLists::new(&[], LittleEndian);
+        let loclists = LocationLists::new(debug_loc, debug_loclists);
+        let offset = LocationListsOffset((&first - &start) as usize);
+        let debug_addr = &DebugAddr::from(EndianSlice::new(&[], LittleEndian));
+        let debug_addr_base = DebugAddrBase(0);
+        let encoding = Encoding {
+            format: Format::Dwarf32,
+            version: 4,
+            address_size: 4,
+        };
+        let mut locations = loclists
+            .locations(offset, encoding, 0x0100_0000, debug_addr, debug_addr_base)
+            .unwrap();
+
+        // A normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0101_0200,
+                    end: 0x0101_0300,
+                },
+                data: Expression(EndianSlice::new(&[2, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A base address selection followed by a normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0400,
+                    end: 0x0201_0500,
+                },
+                data: Expression(EndianSlice::new(&[3, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // An empty location range followed by a normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0600,
+                    end: 0x0201_0600,
+                },
+                data: Expression(EndianSlice::new(&[4, 0, 0, 0], LittleEndian)),
+            }))
+        );
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0800,
+                    end: 0x0201_0900,
+                },
+                data: Expression(EndianSlice::new(&[5, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location range that starts at 0.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0200_0000,
+                    end: 0x0200_0001,
+                },
+                data: Expression(EndianSlice::new(&[6, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location range that ends at -1.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0000_0000,
+                    end: 0xffff_ffff,
+                },
+                data: Expression(EndianSlice::new(&[7, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location list end.
+        assert_eq!(locations.next(), Ok(None));
+
+        // An offset at the end of buf.
+        let mut locations = loclists
+            .locations(
+                LocationListsOffset(buf.len()),
+                encoding,
+                0x0100_0000,
+                debug_addr,
+                debug_addr_base,
+            )
+            .unwrap();
+        assert_eq!(locations.next(), Ok(None));
+    }
+
+    #[test]
+    fn test_location_list_64() {
+        let start = Label::new();
+        let first = Label::new();
+        #[rustfmt::skip]
+        let section = Section::with_endian(Endian::Little)
+            // A location before the offset.
+            .mark(&start)
+            .L64(0x10000).L64(0x10100).L16(4).L32(1)
+            .mark(&first)
+            // A normal location.
+            .L64(0x10200).L64(0x10300).L16(4).L32(2)
+            // A base address selection followed by a normal location.
+            .L64(0xffff_ffff_ffff_ffff).L64(0x0200_0000)
+            .L64(0x10400).L64(0x10500).L16(4).L32(3)
+            // An empty location range followed by a normal location.
+            .L64(0x10600).L64(0x10600).L16(4).L32(4)
+            .L64(0x10800).L64(0x10900).L16(4).L32(5)
+            // A location range that starts at 0.
+            .L64(0).L64(1).L16(4).L32(6)
+            // A location range that ends at -1.
+            .L64(0xffff_ffff_ffff_ffff).L64(0x0000_0000)
+            .L64(0).L64(0xffff_ffff_ffff_ffff).L16(4).L32(7)
+            // A location list end.
+            .L64(0).L64(0)
+            // Some extra data.
+            .L64(0);
+
+        let buf = section.get_contents().unwrap();
+        let debug_loc = DebugLoc::new(&buf, LittleEndian);
+        let debug_loclists = DebugLocLists::new(&[], LittleEndian);
+        let loclists = LocationLists::new(debug_loc, debug_loclists);
+        let offset = LocationListsOffset((&first - &start) as usize);
+        let debug_addr = &DebugAddr::from(EndianSlice::new(&[], LittleEndian));
+        let debug_addr_base = DebugAddrBase(0);
+        let encoding = Encoding {
+            format: Format::Dwarf64,
+            version: 4,
+            address_size: 8,
+        };
+        let mut locations = loclists
+            .locations(offset, encoding, 0x0100_0000, debug_addr, debug_addr_base)
+            .unwrap();
+
+        // A normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0101_0200,
+                    end: 0x0101_0300,
+                },
+                data: Expression(EndianSlice::new(&[2, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A base address selection followed by a normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0400,
+                    end: 0x0201_0500,
+                },
+                data: Expression(EndianSlice::new(&[3, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // An empty location range followed by a normal location.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0600,
+                    end: 0x0201_0600,
+                },
+                data: Expression(EndianSlice::new(&[4, 0, 0, 0], LittleEndian)),
+            }))
+        );
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0201_0800,
+                    end: 0x0201_0900,
+                },
+                data: Expression(EndianSlice::new(&[5, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location range that starts at 0.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0200_0000,
+                    end: 0x0200_0001,
+                },
+                data: Expression(EndianSlice::new(&[6, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location range that ends at -1.
+        assert_eq!(
+            locations.next(),
+            Ok(Some(LocationListEntry {
+                range: Range {
+                    begin: 0x0,
+                    end: 0xffff_ffff_ffff_ffff,
+                },
+                data: Expression(EndianSlice::new(&[7, 0, 0, 0], LittleEndian)),
+            }))
+        );
+
+        // A location list end.
+        assert_eq!(locations.next(), Ok(None));
+
+        // An offset at the end of buf.
+        let mut locations = loclists
+            .locations(
+                LocationListsOffset(buf.len()),
+                encoding,
+                0x0100_0000,
+                debug_addr,
+                debug_addr_base,
+            )
+            .unwrap();
+        assert_eq!(locations.next(), Ok(None));
     }
 
     #[test]
@@ -1017,7 +1391,7 @@ mod tests {
                 debug_addr_base,
             )
             .unwrap();
-        assert_eq!(locations.next(), Ok(None));
+        assert_eq!(locations.next(), Err(Error::InvalidLocationAddressRange));
 
         // An invalid location range after wrapping.
         let mut locations = loclists
@@ -1029,7 +1403,7 @@ mod tests {
                 debug_addr_base,
             )
             .unwrap();
-        assert_eq!(locations.next(), Ok(None));
+        assert_eq!(locations.next(), Err(Error::InvalidLocationAddressRange));
 
         // An invalid offset.
         match loclists.locations(
@@ -1046,7 +1420,7 @@ mod tests {
 
     #[test]
     fn test_get_offset() {
-        for format in [Format::Dwarf32, Format::Dwarf64] {
+        for format in vec![Format::Dwarf32, Format::Dwarf64] {
             let encoding = Encoding {
                 format,
                 version: 5,

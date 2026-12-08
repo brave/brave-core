@@ -12,8 +12,14 @@
 [package]
 edition = "2021"
 name = "sync_wrapper"
-version = "1.0.2"
+version = "1.0.3"
 authors = ["Actyx AG <developer@actyx.io>"]
+build = false
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
 description = "A tool for enlisting the compiler's help in proving the absence of concurrency"
 homepage = "https://docs.rs/sync_wrapper"
 documentation = "https://docs.rs/sync_wrapper"
@@ -26,6 +32,13 @@ repository = "https://github.com/Actyx/sync_wrapper"
 [package.metadata.docs.rs]
 all-features = true
 
+[features]
+futures = ["futures-core"]
+
+[lib]
+name = "sync_wrapper"
+path = "src/lib.rs"
+
 [dependencies.futures-core]
 version = "0.3"
 optional = true
@@ -36,6 +49,3 @@ version = "0.3"
 
 [dev-dependencies.pin-project-lite]
 version = "0.2.7"
-
-[features]
-futures = ["futures-core"]

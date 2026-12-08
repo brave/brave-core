@@ -206,6 +206,7 @@ pub enum Era {
 /// assert_eq!(dt.time().nanosecond(), 789);
 /// ```
 #[inline]
+#[track_caller]
 pub const fn datetime(
     year: i16,
     month: i8,
@@ -258,6 +259,7 @@ pub const fn datetime(
 /// assert_eq!(d.day(), 29);
 /// ```
 #[inline]
+#[track_caller]
 pub const fn date(year: i16, month: i8, day: i8) -> Date {
     Date::constant(year, month, day)
 }
@@ -298,6 +300,7 @@ pub const fn date(year: i16, month: i8, day: i8) -> Date {
 /// assert_eq!(t.subsec_nanosecond(), 123_456_789);
 /// ```
 #[inline]
+#[track_caller]
 pub const fn time(
     hour: i8,
     minute: i8,

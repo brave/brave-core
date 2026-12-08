@@ -4,7 +4,6 @@
 [![Docs][docs-image]][docs-link]
 [![Build Status][build-image]][build-link]
 ![Apache 2/MIT licensed][license-image]
-![MSRV][rustc-image]
 [![Project Chat][zulip-image]][zulip-link]
 
 Rust platform registry: provides programmatic access to information
@@ -25,13 +24,6 @@ It is not intended to be a tool for gating builds based on the current platform
 or as a replacement for Rust's existing conditional compilation features:
 please use those for build purposes.
 
-## Minimum Supported Rust Version
-
-Rust **1.40** or higher.
-
-Minimum supported Rust version may be changed in the future, but it will be
-accompanied by a minor version bump.
-
 ## SemVer Policy
 
 We reserve the right to add and remove platforms from the registry without
@@ -49,7 +41,6 @@ If we remove platforms, we will bump the minor version of this crate.
 [build-image]: https://github.com/RustSec/rustsec/actions/workflows/platforms.yml/badge.svg
 [build-link]: https://github.com/RustSec/rustsec/actions/workflows/platforms.yml
 [license-image]: https://img.shields.io/badge/license-Apache2%2FMIT-blue.svg
-[rustc-image]: https://img.shields.io/badge/rustc-1.40+-blue.svg
 [zulip-image]: https://img.shields.io/badge/zulip-join_chat-blue.svg
 [zulip-link]: https://rust-lang.zulipchat.com/#narrow/stream/146229-wg-secure-code/
 
@@ -100,6 +91,7 @@ If we remove platforms, we will bump the minor version of this crate.
 | [arm-unknown-linux-gnueabihf]          | arm         | linux      | gnu        |
 | [arm-unknown-linux-musleabi]           | arm         | linux      | musl       |
 | [arm-unknown-linux-musleabihf]         | arm         | linux      | musl       |
+| [arm64ec-pc-windows-gnullvm]           | arm64ec     | windows    | gnu        |
 | [arm64ec-pc-windows-msvc]              | arm64ec     | windows    | msvc       |
 | [armv5te-unknown-linux-gnueabi]        | arm         | linux      | gnu        |
 | [armv5te-unknown-linux-musleabi]       | arm         | linux      | musl       |
@@ -218,6 +210,7 @@ If we remove platforms, we will bump the minor version of this crate.
 | [aarch64-unknown-teeos]                | aarch64     | teeos      |            |
 | [aarch64-unknown-trusty]               | aarch64     | trusty     |            |
 | [aarch64-uwp-windows-msvc]             | aarch64     | windows    | msvc       |
+| [aarch64-vega-linux-gnu]               | aarch64     | linux      | gnu        |
 | [aarch64-wrs-vxworks]                  | aarch64     | vxworks    | gnu        |
 | [aarch64_be-unknown-hermit]            | aarch64     | hermit     |            |
 | [aarch64_be-unknown-linux-gnu]         | aarch64     | linux      | gnu        |
@@ -252,6 +245,7 @@ If we remove platforms, we will bump the minor version of this crate.
 | [armv7-unknown-linux-uclibceabihf]     | arm         | linux      | uclibc     |
 | [armv7-unknown-netbsd-eabihf]          | arm         | netbsd     |            |
 | [armv7-unknown-trusty]                 | arm         | trusty     |            |
+| [armv7-vega-linux-gnueabihf]           | arm         | linux      | gnu        |
 | [armv7-wrs-vxworks-eabihf]             | arm         | vxworks    | gnu        |
 | [armv7a-kmc-solid_asp3-eabi]           | arm         | solid_asp3 |            |
 | [armv7a-kmc-solid_asp3-eabihf]         | arm         | solid_asp3 |            |
@@ -319,11 +313,13 @@ If we remove platforms, we will bump the minor version of this crate.
 | [powerpc-wrs-vxworks]                  | powerpc     | vxworks    | gnu        |
 | [powerpc-wrs-vxworks-spe]              | powerpc     | vxworks    | gnu        |
 | [powerpc64-ibm-aix]                    | powerpc64   | aix        |            |
+| [powerpc64-oe-linux-gnu]               | powerpc64   | linux      | gnu        |
 | [powerpc64-sony-ps3]                   | powerpc64   | ps3        |            |
 | [powerpc64-unknown-freebsd]            | powerpc64   | freebsd    |            |
 | [powerpc64-unknown-linux-gnuelfv2]     | powerpc64   | linux      | gnu        |
 | [powerpc64-unknown-openbsd]            | powerpc64   | openbsd    |            |
 | [powerpc64-wrs-vxworks]                | powerpc64   | vxworks    | gnu        |
+| [powerpc64le-oe-linux-gnu]             | powerpc64   | linux      | gnu        |
 | [powerpc64le-unknown-freebsd]          | powerpc64   | freebsd    |            |
 | [riscv32-wrs-vxworks]                  | riscv32     | vxworks    | gnu        |
 | [riscv32e-unknown-none-elf]            | riscv32     | none       |            |
@@ -404,6 +400,7 @@ If we remove platforms, we will bump the minor version of this crate.
 | [x86_64-unknown-trusty]                | x86_64      | trusty     |            |
 | [x86_64-uwp-windows-gnu]               | x86_64      | windows    | gnu        |
 | [x86_64-uwp-windows-msvc]              | x86_64      | windows    | msvc       |
+| [x86_64-vega-linux-gnu]                | x86_64      | linux      | gnu        |
 | [x86_64-win7-windows-gnu]              | x86_64      | windows    | gnu        |
 | [x86_64-win7-windows-msvc]             | x86_64      | windows    | msvc       |
 | [x86_64-wrs-vxworks]                   | x86_64      | vxworks    | gnu        |
@@ -460,6 +457,7 @@ If we remove platforms, we will bump the minor version of this crate.
 [aarch64-unknown-trusty]: https://docs.rs/platforms/latest/platforms/platform/constant.AARCH64_UNKNOWN_TRUSTY.html
 [aarch64-unknown-uefi]: https://docs.rs/platforms/latest/platforms/platform/constant.AARCH64_UNKNOWN_UEFI.html
 [aarch64-uwp-windows-msvc]: https://docs.rs/platforms/latest/platforms/platform/constant.AARCH64_UWP_WINDOWS_MSVC.html
+[aarch64-vega-linux-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.AARCH64_VEGA_LINUX_GNU.html
 [aarch64-wrs-vxworks]: https://docs.rs/platforms/latest/platforms/platform/constant.AARCH64_WRS_VXWORKS.html
 [aarch64_be-unknown-hermit]: https://docs.rs/platforms/latest/platforms/platform/constant.AARCH64_BE_UNKNOWN_HERMIT.html
 [aarch64_be-unknown-linux-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.AARCH64_BE_UNKNOWN_LINUX_GNU.html
@@ -479,6 +477,7 @@ If we remove platforms, we will bump the minor version of this crate.
 [arm64e-apple-darwin]: https://docs.rs/platforms/latest/platforms/platform/constant.ARM64E_APPLE_DARWIN.html
 [arm64e-apple-ios]: https://docs.rs/platforms/latest/platforms/platform/constant.ARM64E_APPLE_IOS.html
 [arm64e-apple-tvos]: https://docs.rs/platforms/latest/platforms/platform/constant.ARM64E_APPLE_TVOS.html
+[arm64ec-pc-windows-gnullvm]: https://docs.rs/platforms/latest/platforms/platform/constant.ARM64EC_PC_WINDOWS_GNULLVM.html
 [arm64ec-pc-windows-msvc]: https://docs.rs/platforms/latest/platforms/platform/constant.ARM64EC_PC_WINDOWS_MSVC.html
 [armeb-unknown-linux-gnueabi]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMEB_UNKNOWN_LINUX_GNUEABI.html
 [armebv7r-none-eabi]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMEBV7R_NONE_EABI.html
@@ -508,6 +507,7 @@ If we remove platforms, we will bump the minor version of this crate.
 [armv7-unknown-linux-uclibceabihf]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMV7_UNKNOWN_LINUX_UCLIBCEABIHF.html
 [armv7-unknown-netbsd-eabihf]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMV7_UNKNOWN_NETBSD_EABIHF.html
 [armv7-unknown-trusty]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMV7_UNKNOWN_TRUSTY.html
+[armv7-vega-linux-gnueabihf]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMV7_VEGA_LINUX_GNUEABIHF.html
 [armv7-wrs-vxworks-eabihf]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMV7_WRS_VXWORKS_EABIHF.html
 [armv7a-kmc-solid_asp3-eabi]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMV7A_KMC_SOLID_ASP3_EABI.html
 [armv7a-kmc-solid_asp3-eabihf]: https://docs.rs/platforms/latest/platforms/platform/constant.ARMV7A_KMC_SOLID_ASP3_EABIHF.html
@@ -598,6 +598,7 @@ If we remove platforms, we will bump the minor version of this crate.
 [powerpc-wrs-vxworks]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC_WRS_VXWORKS.html
 [powerpc-wrs-vxworks-spe]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC_WRS_VXWORKS_SPE.html
 [powerpc64-ibm-aix]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64_IBM_AIX.html
+[powerpc64-oe-linux-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64_OE_LINUX_GNU.html
 [powerpc64-sony-ps3]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64_SONY_PS3.html
 [powerpc64-unknown-freebsd]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64_UNKNOWN_FREEBSD.html
 [powerpc64-unknown-linux-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64_UNKNOWN_LINUX_GNU.html
@@ -605,6 +606,7 @@ If we remove platforms, we will bump the minor version of this crate.
 [powerpc64-unknown-linux-musl]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64_UNKNOWN_LINUX_MUSL.html
 [powerpc64-unknown-openbsd]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64_UNKNOWN_OPENBSD.html
 [powerpc64-wrs-vxworks]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64_WRS_VXWORKS.html
+[powerpc64le-oe-linux-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64LE_OE_LINUX_GNU.html
 [powerpc64le-unknown-freebsd]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64LE_UNKNOWN_FREEBSD.html
 [powerpc64le-unknown-linux-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64LE_UNKNOWN_LINUX_GNU.html
 [powerpc64le-unknown-linux-musl]: https://docs.rs/platforms/latest/platforms/platform/constant.POWERPC64LE_UNKNOWN_LINUX_MUSL.html
@@ -745,6 +747,7 @@ If we remove platforms, we will bump the minor version of this crate.
 [x86_64-unknown-uefi]: https://docs.rs/platforms/latest/platforms/platform/constant.X86_64_UNKNOWN_UEFI.html
 [x86_64-uwp-windows-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.X86_64_UWP_WINDOWS_GNU.html
 [x86_64-uwp-windows-msvc]: https://docs.rs/platforms/latest/platforms/platform/constant.X86_64_UWP_WINDOWS_MSVC.html
+[x86_64-vega-linux-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.X86_64_VEGA_LINUX_GNU.html
 [x86_64-win7-windows-gnu]: https://docs.rs/platforms/latest/platforms/platform/constant.X86_64_WIN7_WINDOWS_GNU.html
 [x86_64-win7-windows-msvc]: https://docs.rs/platforms/latest/platforms/platform/constant.X86_64_WIN7_WINDOWS_MSVC.html
 [x86_64-wrs-vxworks]: https://docs.rs/platforms/latest/platforms/platform/constant.X86_64_WRS_VXWORKS.html

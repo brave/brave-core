@@ -110,18 +110,22 @@ const _: () = {
             __Origin<'__pin, T, U>,
         >: ::pin_project_lite::__private::Unpin,
     {}
+    fn __drop_inner<T, U>(_: &mut *mut Enum<T, U>) {}
     impl<T, U> ::pin_project_lite::__private::Drop for Enum<T, U> {
         fn drop(&mut self) {
-            fn __drop_inner<T, U>(
-                this: ::pin_project_lite::__private::Pin<&mut Enum<T, U>>,
-            ) {
-                fn __drop_inner() {}
-                let _ = this;
+            let _ = || __drop_inner(&mut (self as *mut Self));
+            {
+                fn __drop_inner<T, U>(
+                    this: ::pin_project_lite::__private::Pin<&mut Enum<T, U>>,
+                ) {
+                    fn __drop_inner() {}
+                    let _ = this;
+                }
+                let pinned_self: ::pin_project_lite::__private::Pin<&mut Self> = unsafe {
+                    ::pin_project_lite::__private::Pin::new_unchecked(self)
+                };
+                __drop_inner(pinned_self);
             }
-            let pinned_self: ::pin_project_lite::__private::Pin<&mut Self> = unsafe {
-                ::pin_project_lite::__private::Pin::new_unchecked(self)
-            };
-            __drop_inner(pinned_self);
         }
     }
 };

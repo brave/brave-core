@@ -1,10 +1,11 @@
 use alloc::vec::Vec;
-use core::ops::{Deref, DerefMut};
+use indexmap::IndexSet;
+use std::ops::{Deref, DerefMut};
 
 use crate::common::{Encoding, LocationListsOffset, SectionId};
 use crate::write::{
-    Address, BaseId, DebugInfoFixup, Error, Expression, FnvIndexSet, Result, Section, Sections,
-    UnitOffsets, Writer,
+    Address, BaseId, DebugInfoReference, Error, Expression, Result, Section, Sections, UnitOffsets,
+    Writer,
 };
 
 define_section!(
@@ -32,7 +33,7 @@ define_id!(
 #[derive(Debug, Default)]
 pub struct LocationListTable {
     base_id: BaseId,
-    locations: FnvIndexSet<LocationList>,
+    locations: IndexSet<LocationList>,
 }
 
 impl LocationListTable {
@@ -42,23 +43,11 @@ impl LocationListTable {
         LocationListId::new(self.base_id, index)
     }
 
-    /// Get a reference to a location list.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `id` is invalid.
-    #[inline]
-    pub fn get(&self, id: LocationListId) -> &LocationList {
-        debug_assert_eq!(self.base_id, id.base_id);
-        &self.locations[id.index]
-    }
-
     /// Write the location list table to the appropriate section for the given DWARF version.
     pub(crate) fn write<W: Writer>(
         &self,
         sections: &mut Sections<W>,
         encoding: Encoding,
-        have_base_address: bool,
         unit_offsets: Option<&UnitOffsets>,
     ) -> Result<LocationListOffsets> {
         if self.locations.is_empty() {
@@ -68,14 +57,13 @@ impl LocationListTable {
         match encoding.version {
             2..=4 => self.write_loc(
                 &mut sections.debug_loc,
-                &mut sections.debug_loc_fixups,
+                &mut sections.debug_loc_refs,
                 encoding,
-                have_base_address,
                 unit_offsets,
             ),
             5 => self.write_loclists(
                 &mut sections.debug_loclists,
-                &mut sections.debug_loclists_fixups,
+                &mut sections.debug_loclists_refs,
                 encoding,
                 unit_offsets,
             ),
@@ -87,15 +75,13 @@ impl LocationListTable {
     fn write_loc<W: Writer>(
         &self,
         w: &mut DebugLoc<W>,
-        refs: &mut Vec<DebugInfoFixup>,
+        refs: &mut Vec<DebugInfoReference>,
         encoding: Encoding,
-        have_unit_base_address: bool,
         unit_offsets: Option<&UnitOffsets>,
     ) -> Result<LocationListOffsets> {
         let address_size = encoding.address_size;
         let mut offsets = Vec::new();
         for loc_list in self.locations.iter() {
-            let mut have_base_address = have_unit_base_address;
             offsets.push(w.offset());
             for loc in &loc_list.0 {
                 // Note that we must ensure none of the ranges have both begin == 0 and end == 0.
@@ -106,7 +92,6 @@ impl LocationListTable {
                         let marker = !0 >> (64 - address_size * 8);
                         w.write_udata(marker, address_size)?;
                         w.write_address(address, address_size)?;
-                        have_base_address = true;
                     }
                     Location::OffsetPair {
                         begin,
@@ -115,9 +100,6 @@ impl LocationListTable {
                     } => {
                         if begin == end {
                             return Err(Error::InvalidRange);
-                        }
-                        if !have_base_address {
-                            return Err(Error::MissingBaseAddress);
                         }
                         w.write_udata(begin, address_size)?;
                         w.write_udata(end, address_size)?;
@@ -130,9 +112,6 @@ impl LocationListTable {
                     } => {
                         if begin == end {
                             return Err(Error::InvalidRange);
-                        }
-                        if have_base_address {
-                            return Err(Error::UnexpectedBaseAddress);
                         }
                         w.write_address(begin, address_size)?;
                         w.write_address(end, address_size)?;
@@ -152,9 +131,6 @@ impl LocationListTable {
                         };
                         if begin == end {
                             return Err(Error::InvalidRange);
-                        }
-                        if have_base_address {
-                            return Err(Error::UnexpectedBaseAddress);
                         }
                         w.write_address(begin, address_size)?;
                         w.write_address(end, address_size)?;
@@ -178,7 +154,7 @@ impl LocationListTable {
     fn write_loclists<W: Writer>(
         &self,
         w: &mut DebugLocLists<W>,
-        refs: &mut Vec<DebugInfoFixup>,
+        refs: &mut Vec<DebugInfoReference>,
         encoding: Encoding,
         unit_offsets: Option<&UnitOffsets>,
     ) -> Result<LocationListOffsets> {
@@ -194,8 +170,8 @@ impl LocationListTable {
         w.write_u16(encoding.version)?;
         w.write_u8(encoding.address_size)?;
         w.write_u8(0)?; // segment_selector_size
-        w.write_u32(0)?; // offset_entry_count (when set to zero DW_FORM_loclistx can't be used, see section 7.29)
-        // FIXME implement DW_FORM_loclistx writing and implement the offset entry list
+        w.write_u32(0)?; // offset_entry_count (when set to zero DW_FORM_rnglistx can't be used, see section 7.28)
+                         // FIXME implement DW_FORM_rnglistx writing and implement the offset entry list
 
         for loc_list in self.locations.iter() {
             offsets.push(w.offset());
@@ -303,12 +279,12 @@ pub enum Location {
 
 fn write_expression<W: Writer>(
     w: &mut W,
-    refs: &mut Vec<DebugInfoFixup>,
+    refs: &mut Vec<DebugInfoReference>,
     encoding: Encoding,
     unit_offsets: Option<&UnitOffsets>,
     val: &Expression,
 ) -> Result<()> {
-    let size = val.size(encoding, unit_offsets)? as u64;
+    let size = val.size(encoding, unit_offsets) as u64;
     if encoding.version <= 4 {
         w.write_udata(size, 2)?;
     } else {
@@ -323,48 +299,55 @@ mod convert {
     use super::*;
 
     use crate::read::{self, Reader};
-    use crate::write::{ConvertDebugInfoRef, ConvertError, ConvertResult};
+    use crate::write::{ConvertError, ConvertResult, ConvertUnitContext};
 
     impl LocationList {
         /// Create a location list by reading the data from the give location list iter.
         pub(crate) fn from<R: Reader<Offset = usize>>(
             mut from: read::RawLocListIter<R>,
-            from_unit: read::UnitRef<'_, R>,
-            convert_address: &dyn Fn(u64) -> Option<Address>,
-            convert_debug_info_ref: &dyn ConvertDebugInfoRef,
+            context: &ConvertUnitContext<R>,
         ) -> ConvertResult<Self> {
+            let mut have_base_address = context.base_address != Address::Constant(0);
+            let convert_address =
+                |x| (context.convert_address)(x).ok_or(ConvertError::InvalidAddress);
             let convert_expression = |x| {
                 Expression::from(
                     x,
-                    from_unit.encoding(),
-                    Some(from_unit),
-                    convert_address,
-                    convert_debug_info_ref,
+                    context.unit.encoding(),
+                    Some(context.dwarf),
+                    Some(context.unit),
+                    Some(context.entry_ids),
+                    context.convert_address,
                 )
             };
-            let convert_address = |x| convert_address(x).ok_or(ConvertError::InvalidAddress);
-            let mut have_base_address = from_unit.low_pc != 0;
             let mut loc_list = Vec::new();
             while let Some(from_loc) = from.next()? {
                 let loc = match from_loc {
                     read::RawLocListEntry::AddressOrOffsetPair { begin, end, data } => {
-                        // This matches the logic in `RangeList::from`. See the comments there.
+                        // These were parsed as addresses, even if they are offsets.
                         let begin = convert_address(begin)?;
                         let end = convert_address(end)?;
                         let data = convert_expression(data)?;
-                        if have_base_address {
-                            let (Address::Constant(begin_offset), Address::Constant(end_offset)) =
-                                (begin, end)
-                            else {
-                                return Err(ConvertError::InvalidRangeRelativeAddress);
-                            };
-                            Location::OffsetPair {
-                                begin: begin_offset,
-                                end: end_offset,
-                                data,
+                        match (begin, end) {
+                            (Address::Constant(begin_offset), Address::Constant(end_offset)) => {
+                                if have_base_address {
+                                    Location::OffsetPair {
+                                        begin: begin_offset,
+                                        end: end_offset,
+                                        data,
+                                    }
+                                } else {
+                                    Location::StartEnd { begin, end, data }
+                                }
                             }
-                        } else {
-                            Location::StartEnd { begin, end, data }
+                            _ => {
+                                if have_base_address {
+                                    // At least one of begin/end is an address, but we also have
+                                    // a base address. Adding addresses is undefined.
+                                    return Err(ConvertError::InvalidRangeRelativeAddress);
+                                }
+                                Location::StartEnd { begin, end, data }
+                            }
                         }
                     }
                     read::RawLocListEntry::BaseAddress { addr } => {
@@ -374,12 +357,12 @@ mod convert {
                     }
                     read::RawLocListEntry::BaseAddressx { addr } => {
                         have_base_address = true;
-                        let address = convert_address(from_unit.address(addr)?)?;
+                        let address = convert_address(context.dwarf.address(context.unit, addr)?)?;
                         Location::BaseAddress { address }
                     }
                     read::RawLocListEntry::StartxEndx { begin, end, data } => {
-                        let begin = convert_address(from_unit.address(begin)?)?;
-                        let end = convert_address(from_unit.address(end)?)?;
+                        let begin = convert_address(context.dwarf.address(context.unit, begin)?)?;
+                        let end = convert_address(context.dwarf.address(context.unit, end)?)?;
                         let data = convert_expression(data)?;
                         Location::StartEnd { begin, end, data }
                     }
@@ -388,7 +371,7 @@ mod convert {
                         length,
                         data,
                     } => {
-                        let begin = convert_address(from_unit.address(begin)?)?;
+                        let begin = convert_address(context.dwarf.address(context.unit, begin)?)?;
                         let data = convert_expression(data)?;
                         Location::StartLength {
                             begin,
@@ -427,7 +410,7 @@ mod convert {
                 // In some cases, existing data may contain begin == end, filtering
                 // these out.
                 match loc {
-                    Location::StartLength { length: 0, .. } => continue,
+                    Location::StartLength { length, .. } if length == 0 => continue,
                     Location::StartEnd { begin, end, .. } if begin == end => continue,
                     Location::OffsetPair { begin, end, .. } if begin == end => continue,
                     _ => (),
@@ -443,17 +426,21 @@ mod convert {
 #[cfg(feature = "read")]
 mod tests {
     use super::*;
-    use crate::LittleEndian;
     use crate::common::{
-        DebugAbbrevOffset, DebugAddrBase, DebugLocListsBase, DebugRngListsBase,
-        DebugStrOffsetsBase, Format, UnitSectionOffset,
+        DebugAbbrevOffset, DebugAddrBase, DebugInfoOffset, DebugLocListsBase, DebugRngListsBase,
+        DebugStrOffsetsBase, Format,
     };
-    use crate::write::{AttributeValue, DwarfUnit, EndianVec, NoConvertDebugInfoRef};
-    use crate::{constants, read};
-    use alloc::sync::Arc;
+    use crate::read;
+    use crate::write::{
+        ConvertUnitContext, EndianVec, LineStringTable, RangeListTable, StringTable,
+    };
+    use crate::LittleEndian;
+    use std::collections::HashMap;
 
     #[test]
     fn test_loc_list() {
+        let mut line_strings = LineStringTable::default();
+        let mut strings = StringTable::default();
         let mut expression = Expression::new();
         expression.op_constu(0);
 
@@ -496,11 +483,9 @@ mod tests {
                     let loc_list_id = locations.add(loc_list.clone());
 
                     let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                    let loc_list_offsets = locations
-                        .write(&mut sections, encoding, false, None)
-                        .unwrap();
-                    assert!(sections.debug_loc_fixups.is_empty());
-                    assert!(sections.debug_loclists_fixups.is_empty());
+                    let loc_list_offsets = locations.write(&mut sections, encoding, None).unwrap();
+                    assert!(sections.debug_loc_refs.is_empty());
+                    assert!(sections.debug_loclists_refs.is_empty());
 
                     let read_debug_loc =
                         read::DebugLoc::new(sections.debug_loc.slice(), LittleEndian);
@@ -520,11 +505,10 @@ mod tests {
                             0,
                             read::UnitType::Compilation,
                             DebugAbbrevOffset(0),
-                            SectionId::DebugInfo,
-                            UnitSectionOffset(0),
+                            DebugInfoOffset(0).into(),
                             read::EndianSlice::default(),
                         ),
-                        abbreviations: Arc::new(read::Abbreviations::default()),
+                        abbreviations: read::Abbreviations::default(),
                         name: None,
                         comp_dir: None,
                         low_pc: 0,
@@ -535,13 +519,20 @@ mod tests {
                         line_program: None,
                         dwo_id: None,
                     };
-                    let convert_loc_list = LocationList::from(
-                        read_loc_list,
-                        unit.unit_ref(&dwarf),
-                        &|address| Some(Address::Constant(address)),
-                        &NoConvertDebugInfoRef,
-                    )
-                    .unwrap();
+                    let context = ConvertUnitContext {
+                        dwarf: &dwarf,
+                        unit: &unit,
+                        line_strings: &mut line_strings,
+                        strings: &mut strings,
+                        ranges: &mut RangeListTable::default(),
+                        locations: &mut locations,
+                        convert_address: &|address| Some(Address::Constant(address)),
+                        base_address: Address::Constant(0),
+                        line_program_offset: None,
+                        line_program_files: Vec::new(),
+                        entry_ids: &HashMap::new(),
+                    };
+                    let convert_loc_list = LocationList::from(read_loc_list, &context).unwrap();
 
                     if version <= 4 {
                         loc_list.0[0] = Location::StartEnd {
@@ -553,64 +544,6 @@ mod tests {
                     assert_eq!(loc_list, convert_loc_list);
                 }
             }
-        }
-    }
-
-    #[test]
-    fn test_loc_base_address_v4() {
-        let encoding = Encoding {
-            format: Format::Dwarf32,
-            version: 4,
-            address_size: 8,
-        };
-        let location = [
-            Location::OffsetPair {
-                begin: 0x1234,
-                end: 0x2345,
-                data: Expression::new(),
-            },
-            Location::StartEnd {
-                begin: Address::Constant(0x1234),
-                end: Address::Constant(0x2345),
-                data: Expression::new(),
-            },
-            Location::StartLength {
-                begin: Address::Constant(0x1234),
-                length: 1,
-                data: Expression::new(),
-            },
-        ];
-        for (l, low_pc, err) in [
-            (0, None, Err(Error::MissingBaseAddress)),
-            (0, Some(0), Err(Error::MissingBaseAddress)),
-            (0, Some(1), Ok(())),
-            (1, None, Ok(())),
-            (1, Some(0), Ok(())),
-            (1, Some(1), Err(Error::UnexpectedBaseAddress)),
-            (2, None, Ok(())),
-            (2, Some(0), Ok(())),
-            (2, Some(1), Err(Error::UnexpectedBaseAddress)),
-        ] {
-            let mut dwarf = DwarfUnit::new(encoding);
-            let location = dwarf
-                .unit
-                .locations
-                .add(LocationList(vec![location[l].clone()]));
-
-            let root = dwarf.unit.get_mut(dwarf.unit.root());
-            if let Some(low_pc) = low_pc {
-                root.set(
-                    constants::DW_AT_low_pc,
-                    AttributeValue::Address(Address::Constant(low_pc)),
-                );
-            }
-            root.set(
-                constants::DW_AT_location,
-                AttributeValue::LocationListRef(location),
-            );
-
-            let mut sections = Sections::new(EndianVec::new(LittleEndian));
-            assert_eq!(dwarf.write(&mut sections), err);
         }
     }
 }

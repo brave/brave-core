@@ -48,8 +48,7 @@ impl Authority {
     ///
     /// # Panics
     ///
-    /// This function panics if the argument contains invalid characters or
-    /// is empty.
+    /// This function panics if the argument is not a valid authority.
     ///
     /// # Examples
     ///
@@ -61,10 +60,10 @@ impl Authority {
     #[inline]
     pub const fn from_static(src: &'static str) -> Self {
         match validate_authority_bytes(src.as_bytes()) {
-            Ok(_) => Authority {
+            Ok(end) if end == src.len() => Authority {
                 data: ByteStr::from_static(src),
             },
-            Err(_) => panic!("static str is not valid authority"),
+            _ => panic!("static str is not valid authority"),
         }
     }
 
@@ -470,6 +469,26 @@ where
     })
 }
 
+// Like URI_CHARS, but bytes that have no special meaning in an authority
+// map to PLAIN.
+const PLAIN: u8 = 1;
+
+const fn build_authority_map() -> [u8; 256] {
+    let mut t = [0; 256];
+    let mut i = 0;
+    while i < 256 {
+        t[i] = match URI_CHARS[i] {
+            0 => 0,
+            ch @ (b'/' | b'?' | b'#' | b':' | b'[' | b']' | b'@') => ch,
+            _ => PLAIN,
+        };
+        i += 1;
+    }
+    t
+}
+
+const AUTHORITY_MAP: [u8; 256] = build_authority_map();
+
 /// Shared validation logic for authority bytes.
 /// Returns the end position of valid authority bytes, or an error.
 const fn validate_authority_bytes(s: &[u8]) -> Result<usize, AuthorityError> {
@@ -492,7 +511,13 @@ const fn validate_authority_bytes(s: &[u8]) -> Result<usize, AuthorityError> {
     // code point.
     while i < s.len() {
         let b = s[i];
-        let ch = URI_CHARS[b as usize];
+        let ch = AUTHORITY_MAP[b as usize];
+
+        // Most bytes are plain host or userinfo characters.
+        if ch == PLAIN {
+            i += 1;
+            continue;
+        }
 
         if ch == b'/' || ch == b'?' || ch == b'#' {
             end = i;
@@ -721,5 +746,33 @@ mod tests {
         // reject tie-fighter
         let err = Authority::parse_non_empty(b"]o[").unwrap_err();
         assert_eq!(err.0, ErrorKind::InvalidAuthority);
+    }
+
+    #[test]
+    #[should_panic(expected = "static str is not valid authority")]
+    fn from_static_rejects_scheme_prefix() {
+        assert!("https://127.0.0.1".parse::<Authority>().is_err());
+        Authority::from_static("https://127.0.0.1");
+    }
+
+    #[test]
+    #[should_panic(expected = "static str is not valid authority")]
+    fn from_static_rejects_trailing_path() {
+        assert!("example.com/path".parse::<Authority>().is_err());
+        Authority::from_static("example.com/path");
+    }
+
+    #[test]
+    #[should_panic(expected = "static str is not valid authority")]
+    fn from_static_rejects_trailing_query() {
+        assert!("example.com?query=1".parse::<Authority>().is_err());
+        Authority::from_static("example.com?query=1");
+    }
+
+    #[test]
+    #[should_panic(expected = "static str is not valid authority")]
+    fn from_static_rejects_trailing_fragment() {
+        assert!("example.com#frag".parse::<Authority>().is_err());
+        Authority::from_static("example.com#frag");
     }
 }

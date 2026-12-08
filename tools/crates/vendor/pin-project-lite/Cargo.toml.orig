@@ -1,6 +1,6 @@
 [package]
 name = "pin-project-lite"
-version = "0.2.18" #publish:version
+version = "0.2.19" #publish:version
 edition = "2018"
 # NB: Sync with rust-version field in other Cargo.toml files, msrv badge in README.md, and test job in .github/workflows/ci.yml
 rust-version = "1.37" # For underscore consts
@@ -25,8 +25,8 @@ allowed_external_types = [
 doc-scrape-examples = false
 
 [dev-dependencies]
+build-context = "0.1"
 macrotest = { git = "https://github.com/taiki-e/macrotest.git", branch = "dev-old-msrv" } # adjust overwrite behavior + no cargo-expand + lower MSRV
-rustversion = "1"
 static_assertions = "1"
 trybuild = { git = "https://github.com/taiki-e/trybuild.git", branch = "dev-old-msrv" } # adjust overwrite behavior + lower MSRV
 

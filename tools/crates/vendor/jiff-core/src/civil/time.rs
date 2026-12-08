@@ -317,6 +317,7 @@ impl TimeSecond {
     /// This panics when `second` exceeds the maximum number of seconds in a
     /// single civil day.
     #[inline]
+    #[track_caller]
     pub const fn constant(second: i32) -> TimeSecond {
         unwrapr!(TimeSecond::new(second), "invalid civil day second")
     }

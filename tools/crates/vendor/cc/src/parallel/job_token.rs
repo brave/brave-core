@@ -73,6 +73,7 @@ mod inherited_jobserver {
 
     use crate::{
         parallel::{async_executor::YieldOnce, reactor::Reactor},
+        utilities::MutexExt,
         Error, ErrorKind,
     };
 
@@ -95,7 +96,7 @@ mod inherited_jobserver {
 
     use std::{
         io, mem,
-        sync::{Arc, Mutex, MutexGuard, PoisonError},
+        sync::{Arc, Mutex, MutexGuard},
     };
 
     pub(super) struct JobServer {
@@ -189,9 +190,7 @@ mod inherited_jobserver {
         }
 
         fn get_global_implicit_token(&self) -> MutexGuard<'_, bool> {
-            self.global_implicit_token
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
+            self.global_implicit_token.unpoisoned_lock()
         }
 
         /// All tokens except for the global implicit token will be put back into the jobserver
@@ -252,10 +251,7 @@ mod inherited_jobserver {
                     let Some(tokens) = weak.upgrade() else {
                         return;
                     };
-                    tokens
-                        .lock()
-                        .unwrap_or_else(PoisonError::into_inner)
-                        .push(res);
+                    tokens.unpoisoned_lock().push(res);
                     // Only to wake up the reactor: if it fails, the token is
                     // still found on its timeout. If the pipe is full, it is
                     // readable already. If `notified` is gone, it fails with
@@ -305,7 +301,7 @@ mod inherited_jobserver {
                 }
             }
 
-            let mut tokens = self.tokens.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut tokens = self.tokens.unpoisoned_lock();
             match tokens.pop() {
                 Some(res) => {
                     drop(tokens);

@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.71"
 name = "rustls"
-version = "0.23.46"
+version = "0.23.48"
 build = "build.rs"
 exclude = [
     "src/testdata",
@@ -109,7 +109,7 @@ path = "examples/internal/test_ca.rs"
 name = "benchmarks"
 path = "benches/benchmarks.rs"
 harness = false
-required-features = ["ring"]
+required-features = ["aws_lc_rs"]
 
 [dependencies.aws-lc-rs]
 version = "1.18"
