@@ -137,6 +137,33 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
       << "A workspace that is no longer on screen is still being held";
 }
 
+// A space on screen in one window cannot be taken by another, even if asked
+// directly rather than through the bubble, which disables it.
+IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
+                       ASpaceOnScreenCannotBeTakenByAnotherWindow) {
+  ASSERT_TRUE(service());
+  BrowserWindowInterface* other_window = CreateBrowser(browser()->GetProfile());
+  ASSERT_TRUE(other_window);
+
+  WorkspaceMetadata workspace =
+      service()->CreateWorkspaceInWindow("Work", other_window);
+  BrowserWindowInterface* workspace_window = WindowFor(workspace.id);
+  ASSERT_TRUE(workspace_window);
+  ASSERT_TRUE(IsVisible(workspace_window));
+  ASSERT_TRUE(IsVisible(browser()));
+
+  service()->SwitchWindowToWorkspace(workspace.id, browser());
+
+  EXPECT_TRUE(IsVisible(browser()))
+      << "The window asking was hidden for a space it cannot have";
+  EXPECT_TRUE(IsVisible(workspace_window));
+  EXPECT_EQ(service()
+                ->GetUnmanagedWindowFor(workspace_window->GetSessionID())
+                .value_or(SessionID::InvalidValue()),
+            other_window->GetSessionID())
+      << "The space lost its way back to the window it was opened from";
+}
+
 // Closing the last tab of a space closes its window. That must not be read as
 // a request to quit: the window the space was opened from comes back instead.
 IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,

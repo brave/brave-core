@@ -393,6 +393,12 @@ void WorkspaceService::SwitchWindowToWorkspace(
     return;
   }
 
+  // The bubble disables a space another window is showing, but only as of when
+  // it was built. Checked again here so a stale click cannot take it.
+  if (IsWorkspaceOnScreenElsewhere(id, from_id)) {
+    return;
+  }
+
   std::optional<SessionID> existing = GetWindowForWorkspace(id);
   if (!existing) {
     OpenWorkspaceWindow(id, from_window);
