@@ -83,6 +83,71 @@ pub trait ShardStoreBackend {
     fn retained_checkpoints(&self) -> BackendResult<Vec<u32>>;
 }
 
+/// Lets a store borrow its backend, so the caller keeps it (e.g. to collect
+/// the writes of a snapshot backend afterwards).
+impl<B: ShardStoreBackend + ?Sized> ShardStoreBackend for &B {
+    fn last_shard(&self, shard_level: u8) -> BackendResult<Option<ShardRecord>> {
+        (**self).last_shard(shard_level)
+    }
+    fn get_shard(&self, address: &ShardAddress) -> BackendResult<Option<ShardRecord>> {
+        (**self).get_shard(address)
+    }
+    fn put_shard(&self, shard: &ShardRecord) -> BackendResult<()> {
+        (**self).put_shard(shard)
+    }
+    fn get_shard_roots(&self, shard_level: u8) -> BackendResult<Vec<ShardAddress>> {
+        (**self).get_shard_roots(shard_level)
+    }
+    fn truncate_shards(&self, address: &ShardAddress) -> BackendResult<()> {
+        (**self).truncate_shards(address)
+    }
+    fn get_cap(&self) -> BackendResult<Option<Vec<u8>>> {
+        (**self).get_cap()
+    }
+    fn put_cap(&self, data: &[u8]) -> BackendResult<()> {
+        (**self).put_cap(data)
+    }
+    fn min_checkpoint_id(&self) -> BackendResult<Option<u32>> {
+        (**self).min_checkpoint_id()
+    }
+    fn max_checkpoint_id(&self) -> BackendResult<Option<u32>> {
+        (**self).max_checkpoint_id()
+    }
+    fn add_checkpoint(&self, id: u32, checkpoint: &CheckpointRecord) -> BackendResult<()> {
+        (**self).add_checkpoint(id, checkpoint)
+    }
+    fn update_checkpoint(&self, id: u32, checkpoint: &CheckpointRecord) -> BackendResult<bool> {
+        (**self).update_checkpoint(id, checkpoint)
+    }
+    fn checkpoint_count(&self) -> BackendResult<usize> {
+        (**self).checkpoint_count()
+    }
+    fn checkpoint_at_depth(&self, depth: usize) -> BackendResult<Option<(u32, CheckpointRecord)>> {
+        (**self).checkpoint_at_depth(depth)
+    }
+    fn get_checkpoint(&self, id: u32) -> BackendResult<Option<CheckpointRecord>> {
+        (**self).get_checkpoint(id)
+    }
+    fn remove_checkpoint(&self, id: u32) -> BackendResult<()> {
+        (**self).remove_checkpoint(id)
+    }
+    fn truncate_checkpoints(&self, id: u32) -> BackendResult<()> {
+        (**self).truncate_checkpoints(id)
+    }
+    fn get_checkpoints(&self, limit: usize) -> BackendResult<Vec<(u32, CheckpointRecord)>> {
+        (**self).get_checkpoints(limit)
+    }
+    fn add_retained_checkpoint(&self, id: u32) -> BackendResult<()> {
+        (**self).add_retained_checkpoint(id)
+    }
+    fn remove_retained_checkpoint(&self, id: u32) -> BackendResult<()> {
+        (**self).remove_retained_checkpoint(id)
+    }
+    fn retained_checkpoints(&self) -> BackendResult<Vec<u32>> {
+        (**self).retained_checkpoints()
+    }
+}
+
 pub struct BackendShardStore<B, const SHARD_HEIGHT: u8> {
     backend: B,
 }
