@@ -15,17 +15,11 @@ import post_process
 from PB.recipe_engine import result as result_pb
 from PB.recipes.browser.cr.autolift import InputProperties, Outcome
 from recipe_api import RecipeScriptApi
+from recipe_modules.base import depot_tools, file, git, json, path, raw_io, step
 from recipe_modules.browser import (
     brave_core_checkout,
     chromium_checkout,
     claude_cli,
-    depot_tools,
-    file,
-    git,
-    json,
-    path,
-    raw_io,
-    step,
 )
 from recipe_test_api import RecipeTestApi
 

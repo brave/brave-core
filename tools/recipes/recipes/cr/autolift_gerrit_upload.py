@@ -23,15 +23,11 @@ from PB.recipes.browser.cr.autolift import Outcome, ReviewCommit
 from PB.recipes.browser.cr.autolift_gerrit_upload import InputProperties, Review
 from PB.recipes.browser.cr.commit import Commit
 from recipe_api import RecipeScriptApi
+from recipe_modules.base import depot_tools, git, json, raw_io, step
 from recipe_modules.browser import (
     brave_core_checkout,
     brave_gerrit,
     chromium_checkout,
-    depot_tools,
-    git,
-    json,
-    raw_io,
-    step,
 )
 from recipe_test_api import RecipeTestApi
 

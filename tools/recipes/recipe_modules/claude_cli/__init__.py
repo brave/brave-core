@@ -7,12 +7,7 @@
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import (
-    context,
-    depot_tools,
-    path,
-    step,
-)
+from recipe_modules.base import context, depot_tools, path, step
 
 from .api import ClaudeCliApi as API
 from .test_api import ClaudeCliTestApi as TEST_API

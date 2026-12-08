@@ -261,7 +261,7 @@ def _module_api(name):
     """A module test api instance (as the runner would build it)."""
     from importlib import import_module
 
-    module = import_module(f'recipe_modules.browser.{name}.test_api')
+    module = import_module(f'recipe_modules.base.{name}.test_api')
     for value in vars(module).values():
         if (
             isinstance(value, type)

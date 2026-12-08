@@ -149,43 +149,43 @@ class _ProtoInfo:
 
 
 def _gather_proto_info() -> list[_ProtoInfo]:
-    """Gathers all protos from every repository, as a sorted list of
-    _ProtoInfo."""
-    ret = []
+    """Gathers all protos from every repository, and the engine's own, as a
+    sorted list of _ProtoInfo."""
+    # Tuples of:
+    #   * the root the protos are under.
+    #   * fwd-slash path relative to the root of where to look for protos.
+    #   * fwd-slash namespace prefix of where these protos should go in the
+    #     global PB namespace.
+    scan_path = [
+        (str(recipes_repo.ENGINE_ROOT), 'recipe_engine/', 'recipe_engine/')
+    ]
     for repo in recipes_repo.repos():
-        # Tuples of:
-        #   * fwd-slash path relative to the repo's root of where to look for
-        #     protos.
-        #   * fwd-slash namespace prefix of where these protos should go in the
-        #     global PB namespace.
-        scan_path = [
-            ('recipes/', f'recipes/{repo.name}/'),
-            ('recipe_modules/', f'recipe_modules/{repo.name}/'),
-            ('recipe_engine/', 'recipe_engine/'),
+        scan_path += [
+            (str(repo.root), 'recipes/', f'recipes/{repo.name}/'),
+            (str(repo.root), 'recipe_modules/', f'recipe_modules/{repo.name}/'),
         ]
-        for scan_relpath, dest_namespace in scan_path:
-            for base, dirs, fnames in os.walk(
-                os.path.join(repo.root, scan_relpath)
-            ):
-                base = str(base)
+    ret = []
+    for root, scan_relpath, dest_namespace in scan_path:
+        for base, dirs, fnames in os.walk(os.path.join(root, scan_relpath)):
+            base = str(base)
 
-                # Skip all '.expected' directories.
-                dirs[:] = [
-                    dname for dname in dirs if not dname.endswith('.expected')
-                ]
+            # Skip all '.expected' directories.
+            dirs[:] = [
+                dname for dname in dirs if not dname.endswith('.expected')
+            ]
 
-                # fwd-slash relative-to-the-repo's-root version of `base`.
-                relbase = _to_posix(os.path.relpath(base, repo.root))
+            # fwd-slash relative-to-the-root version of `base`.
+            relbase = _to_posix(os.path.relpath(base, root))
 
-                for fname in fnames:
-                    fname = str(fname)
-                    relpath = posixpath.join(relbase, fname)
-                    if os.path.splitext(relpath)[1] == '.proto':
-                        ret.append(
-                            _ProtoInfo.create(
-                                repo.root, scan_relpath, dest_namespace, relpath
-                            )
+            for fname in fnames:
+                fname = str(fname)
+                relpath = posixpath.join(relbase, fname)
+                if os.path.splitext(relpath)[1] == '.proto':
+                    ret.append(
+                        _ProtoInfo.create(
+                            root, scan_relpath, dest_namespace, relpath
                         )
+                    )
 
     return sorted(ret)
 
@@ -640,7 +640,7 @@ def ensure_compiled() -> str:
 
     Returns the path to the compiled proto package (the parent of `PB`).
     """
-    deps_dir = os.path.join(recipes_repo.BROWSER.root, '.recipe_deps')
+    deps_dir = os.path.join(recipes_repo.ENGINE_ROOT, '.recipe_deps')
     proto_package = os.path.join(deps_dir, '_pb3')
     _DirMaker()(proto_package)
 

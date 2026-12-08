@@ -47,8 +47,33 @@ import recipes_repo
 if TYPE_CHECKING:
     import coverage
 
-# The repository whose recipes are tested: the main one.
-_REPO = recipes_repo.BROWSER
+
+def _local_repos() -> tuple[recipes_repo.RecipesRepo, ...]:
+    """The repositories whose recipes and modules are tested: every one
+    checked out with the engine."""
+    return tuple(recipes_repo.repos())
+
+
+def _module_repos() -> dict[str, recipes_repo.RecipesRepo]:
+    """The repository each module is in, by module name.
+
+    A test id names a module's example by the module's name alone, so module
+    names are unique across the repositories tested together.
+
+    Raises:
+        ValueError: Two repositories have a module of the same name.
+    """
+    found: dict[str, recipes_repo.RecipesRepo] = {}
+    for repo in _local_repos():
+        for module in repo.module_names():
+            if module in found:
+                raise ValueError(
+                    f'recipe module {module!r} is in both the '
+                    f'{found[module].name} and {repo.name} repositories'
+                )
+            found[module] = repo
+    return found
+
 
 # -- Recipe discovery ---------------------------------------------------------
 
@@ -63,18 +88,25 @@ def _is_resource(path: Path) -> bool:
     return any(part.endswith('.resources') for part in path.parts)
 
 
-def _iter_recipe_ids() -> list[str]:
-    """Every candidate recipe id, from `recipes/` and module examples/tests."""
-    ids: list[str] = []
+def _iter_recipe_ids() -> list[tuple[str, recipes_repo.RecipesRepo]]:
+    """Every candidate recipe id, from `recipes/` and module examples/tests,
+    with the repository it is in."""
+    ids: list[tuple[str, recipes_repo.RecipesRepo]] = []
 
-    recipes_root = _REPO.recipes_dir
-    for path in sorted(recipes_root.rglob('*.py')):
-        if path.name == '__init__.py' or _is_resource(path):
-            continue
-        ids.append(path.relative_to(recipes_root).with_suffix('').as_posix())
+    for repo in _local_repos():
+        recipes_root = repo.recipes_dir
+        for path in sorted(recipes_root.rglob('*.py')):
+            if path.name == '__init__.py' or _is_resource(path):
+                continue
+            ids.append(
+                (
+                    path.relative_to(recipes_root).with_suffix('').as_posix(),
+                    repo,
+                )
+            )
 
-    modules_root = _REPO.modules_dir
-    for module in sorted(_REPO.module_names()):
+    for module, repo in sorted(_module_repos().items()):
+        modules_root = repo.modules_dir
         for sub in ('examples', 'tests'):
             directory = modules_root / module / sub
             if not directory.is_dir():
@@ -83,7 +115,12 @@ def _iter_recipe_ids() -> list[str]:
                 if path.name == '__init__.py' or _is_resource(path):
                     continue
                 ids.append(
-                    path.relative_to(modules_root).with_suffix('').as_posix()
+                    (
+                        path.relative_to(modules_root)
+                        .with_suffix('')
+                        .as_posix(),
+                        repo,
+                    )
                 )
     return ids
 
@@ -91,9 +128,9 @@ def _iter_recipe_ids() -> list[str]:
 def _testable_recipes() -> list[tuple[str, object]]:
     """(id, module) for every recipe defining both RunSteps and GenTests."""
     recipes = []
-    for recipe_id in _iter_recipe_ids():
+    for recipe_id, repo in _iter_recipe_ids():
         # pylint: disable-next=protected-access
-        recipe = engine._import_recipe(recipe_id, _REPO)
+        recipe = engine._import_recipe(recipe_id, repo)
         if hasattr(recipe, 'RunSteps') and hasattr(recipe, 'GenTests'):
             recipes.append((recipe_id, recipe))
     return recipes
@@ -130,7 +167,7 @@ def _write_expectation(path: Path, text: str) -> None:
 
 def _rel(path: Path) -> str:
     try:
-        return str(path.relative_to(_REPO.root))
+        return str(path.relative_to(recipes_repo.ENGINE_ROOT))
     except ValueError:
         return str(path)
 
@@ -325,8 +362,9 @@ def _start_coverage() -> coverage.Coverage:
         # recipes-py's own `runner.py`.
         concurrency='gevent',
         include=[
-            str(_REPO.recipes_dir / '*'),
-            str(_REPO.modules_dir / '*'),
+            str(directory / '*')
+            for repo in _local_repos()
+            for directory in (repo.recipes_dir, repo.modules_dir)
         ],
     )
     # `if TYPE_CHECKING:` blocks never execute at runtime; the default
@@ -359,10 +397,9 @@ def _report_coverage(cov: coverage.Coverage) -> bool:
 
 def _uncovered_modules() -> list[str]:
     """Modules with no test coverage at all (no examples/tests, not exempt)."""
-    modules_root = _REPO.modules_dir
     uncovered: list[str] = []
-    for module in sorted(_REPO.module_names()):
-        mod_dir = modules_root / module
+    for module, repo in sorted(_module_repos().items()):
+        mod_dir = repo.modules_dir / module
         has_tests = any(
             (mod_dir / sub).is_dir()
             and any(
@@ -373,7 +410,7 @@ def _uncovered_modules() -> list[str]:
         if has_tests:
             continue
         package = importlib.import_module(
-            recipes_repo.ModuleId(_REPO.name, module).package
+            recipes_repo.ModuleId(repo.name, module).package
         )
         if getattr(package, 'DISABLE_STRICT_COVERAGE', False):
             continue
@@ -383,10 +420,11 @@ def _uncovered_modules() -> list[str]:
 
 def _all_expectation_files() -> list[Path]:
     files: list[Path] = []
-    for base in (_REPO.recipes_dir, _REPO.modules_dir):
-        for expect_dir in base.rglob('*.expected'):
-            if expect_dir.is_dir():
-                files.extend(expect_dir.glob('*.json'))
+    for repo in _local_repos():
+        for base in (repo.recipes_dir, repo.modules_dir):
+            for expect_dir in base.rglob('*.expected'):
+                if expect_dir.is_dir():
+                    files.extend(expect_dir.glob('*.json'))
     return files
 
 

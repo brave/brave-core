@@ -31,14 +31,19 @@ from recipe_test_api import RecipeTestApi
 
 engine._ensure_on_sys_path()
 engine._ensure_protos()
-import recipe_modules.browser.platform as platform_module  # noqa: E402
-import recipe_modules.browser.step as step_module  # noqa: E402
+import recipe_modules.base.platform as platform_module  # noqa: E402
+import recipe_modules.base.step as step_module  # noqa: E402
 import recipes_repo  # noqa: E402
 from recipes_repo import ModuleId  # noqa: E402
 
 
 def _module(name: str) -> ModuleId:
-    return ModuleId(recipes_repo.BROWSER.name, name)
+    """The module of a name, in the repository that has one, or browser."""
+    repo = next(
+        (r for r in recipes_repo.repos() if name in r.module_names()),
+        recipes_repo.BROWSER,
+    )
+    return ModuleId(repo.name, name)
 
 
 @contextlib.contextmanager
@@ -124,7 +129,7 @@ class TestApiInjectionTest(unittest.TestCase):
 
     def test_root_api_exposes_dep_helpers(self):
         root = engine.build_root_test_api(
-            _fake_recipe(DEPS=['platform', 'step'])
+            _fake_recipe(DEPS=['base/platform', 'base/step'])
         )
         # api.platform.name(...) and api.step.data(...) resolve to the module
         # test apis.
@@ -140,7 +145,7 @@ class ParseDepsSpecTest(unittest.TestCase):
     def test_list(self):
         self.assertEqual(
             engine.parse_deps_spec(
-                ['path', 'step'], source='x.py', repo='browser'
+                ['path', 'step'], source='x.py', repo='base'
             ),
             {'path': _module('path'), 'step': _module('step')},
         )
@@ -194,13 +199,43 @@ class ParseDepsSpecTest(unittest.TestCase):
     def test_another_repo_s_module(self):
         self.assertEqual(
             engine.parse_deps_spec(
-                ['step', 'other/step_two'], source='x.py', repo='browser'
+                ['cas', 'base/step'], source='x.py', repo='browser'
             ),
             {
-                'step': ModuleId('browser', 'step'),
-                'step_two': ModuleId('other', 'step_two'),
+                'cas': ModuleId('browser', 'cas'),
+                'step': ModuleId('base', 'step'),
             },
         )
+
+    def test_a_repo_it_does_not_depend_on_raises(self):
+        for spec, repo in (
+            (['other/step'], 'browser'),
+            (['browser/cas'], 'base'),
+        ):
+            with (
+                self.subTest(spec),
+                self.assertRaisesRegex(
+                    recipes_repo.UndeclaredDependencyError,
+                    f'the {repo} repository does not depend on',
+                ),
+            ):
+                engine.parse_deps_spec(spec, source='x.py', repo=repo)
+
+    def test_a_dataclass_naming_an_undeclared_repo_raises(self):
+        @dataclass
+        class DEPS(RecipeScriptApi):
+            step: step_module.API
+
+        # step is base's; base may use it, and so may browser, which depends
+        # on base, but a repository depending on nothing else may not.
+        other = recipes_repo.RecipesRepo('other', Path('/nowhere'))
+        repos = {r.name: r for r in recipes_repo.repos()}
+        repos[other.name] = other
+        with (
+            mock.patch.object(recipes_repo, '_repos', repos),
+            self.assertRaises(recipes_repo.UndeclaredDependencyError),
+        ):
+            engine.parse_deps_spec(DEPS, source='x.py', repo='other')
 
     def test_two_deps_with_one_name_raise(self):
         with self.assertRaisesRegex(ValueError, 'two dependencies'):
@@ -241,7 +276,9 @@ class DataclassDepsTest(unittest.TestCase):
             platform: platform_module.TEST_API
 
         root = engine.build_root_test_api(
-            _fake_recipe(DEPS=['platform', 'step'], TEST_DEPS=TEST_DEPS)
+            _fake_recipe(
+                DEPS=['base/platform', 'base/step'], TEST_DEPS=TEST_DEPS
+            )
         )
         self.assertIsInstance(root, TEST_DEPS)
         self.assertEqual(
@@ -365,7 +402,7 @@ class RunStepsBindingTest(unittest.TestCase):
         )
 
         # `git_cache` is the only module declaring ENV_PROPERTIES.
-        from PB.recipe_modules.browser.git_cache.properties import EnvProperties
+        from PB.recipe_modules.base.git_cache.properties import EnvProperties
 
         cls.InputProperties = InputProperties
         cls.EnvProperties = EnvProperties
@@ -538,7 +575,7 @@ class ModulePropertiesTest(unittest.TestCase):
         )
 
         # `git_cache` is the only module declaring ENV_PROPERTIES.
-        from PB.recipe_modules.browser.git_cache.properties import EnvProperties
+        from PB.recipe_modules.base.git_cache.properties import EnvProperties
 
         cls.InputProperties = InputProperties
         cls.EnvProperties = EnvProperties
@@ -599,7 +636,7 @@ class MainTest(unittest.TestCase):
     def setUpClass(cls):
         engine._ensure_protos()
         # pylint: disable=import-outside-toplevel,import-error
-        from PB.recipe_modules.browser.step.tests.output_properties import (
+        from PB.recipe_modules.base.step.tests.output_properties import (
             Artefact,
             InputProperties,
         )
@@ -644,7 +681,7 @@ class MainTest(unittest.TestCase):
                     'child'
                 )
 
-        return _fake_recipe(DEPS=['step'], RunSteps=RunSteps)
+        return _fake_recipe(DEPS=['base/step'], RunSteps=RunSteps)
 
     def test_writes_build_and_result(self):
         build = self.tmp / 'build.json'
@@ -716,7 +753,7 @@ class MainTest(unittest.TestCase):
 
         received = []
         consumer = _fake_recipe(
-            DEPS=['step'],
+            DEPS=['base/step'],
             PROPERTIES=self.InputProperties,
             RunSteps=lambda api, props: received.append(props.artefact),
         )
@@ -738,7 +775,7 @@ class MainTest(unittest.TestCase):
         result = self.tmp / 'result.json'
         self.assertEqual(
             self._main(
-                _fake_recipe(DEPS=['step'], RunSteps=RunSteps),
+                _fake_recipe(DEPS=['base/step'], RunSteps=RunSteps),
                 '--output',
                 str(build),
                 '--output-result-json',

@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from recipe_modules.browser import chromium_checkout
-    from recipe_modules.browser.git.api import GitRef
+    from recipe_modules.base.git.api import GitRef
 
 # `chrome/VERSION` is a reliable fingerprint for a Chromium repo.
 CHROME_VERSION_FILE = 'chrome/VERSION'

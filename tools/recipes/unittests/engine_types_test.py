@@ -17,7 +17,7 @@ from engine_types import StepPresentation
 
 engine._ensure_protos()  # pylint: disable=protected-access
 # pylint: disable-next=import-error,wrong-import-order
-from PB.recipe_modules.browser.step.tests.output_properties import (  # noqa: E402
+from PB.recipe_modules.base.step.tests.output_properties import (  # noqa: E402
     Artefact,
 )
 

@@ -10,7 +10,8 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import cas, isolate, path
+from recipe_modules.base import path
+from recipe_modules.browser import cas, isolate
 from recipe_test_api import RecipeTestApi
 
 

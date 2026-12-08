@@ -9,6 +9,9 @@ module is identified by its repository and name, and imported as
 `recipe_modules.<repo>.<module>`; a recipe as `recipes.<repo>.<recipe>`. The
 repository is in the name only, not in the directory layout, so a repository
 can be moved or checked out anywhere.
+
+A repository may only use the modules of the repositories it depends on, as
+declared by `deps`, and its own.
 """
 
 from __future__ import annotations
@@ -29,12 +32,23 @@ class UnknownRepoError(ModuleNotFoundError):
     """A recipe or module names a repository the engine does not know."""
 
 
+class UndeclaredDependencyError(ValueError):
+    """A recipe or module uses a repository its own does not depend on."""
+
+
 @dataclasses.dataclass(frozen=True)
 class RecipesRepo:
     """A repository of recipes and recipe modules."""
 
     name: str
     root: Path
+    # The repositories whose modules its recipes and modules may use.
+    deps: tuple[str, ...] = ()
+
+    def may_use(self, repo: str) -> bool:
+        """Returns whether its recipes and modules may use a repository's
+        modules."""
+        return repo == self.name or repo in self.deps
 
     @property
     def modules_dir(self) -> Path:
@@ -48,6 +62,8 @@ class RecipesRepo:
 
     def module_names(self) -> set[str]:
         """The names of its recipe modules."""
+        if not self.modules_dir.is_dir():
+            return set()
         return {
             entry.name
             for entry in self.modules_dir.iterdir()
@@ -87,7 +103,7 @@ class ModuleId:
         """Returns the module a dotted package name is in, if it is in one.
 
         Args:
-            package: A name such as `recipe_modules.browser.step.api`.
+            package: A name such as `recipe_modules.base.step.api`.
         """
         parts = package.split('.')
         if len(parts) >= 3 and parts[0] == MODULES_PKG:
@@ -103,10 +119,17 @@ class ModuleId:
         return f'{self.repo}/{self.name}'
 
 
-# Brave's own recipes and recipe modules, which live beside the engine.
-BROWSER = RecipesRepo('browser', Path(__file__).resolve().parent)
+# Where the engine is.
+ENGINE_ROOT = Path(__file__).resolve().parent
 
-_repos: dict[str, RecipesRepo] = {BROWSER.name: BROWSER}
+# Recipe modules with uses outside brave-core. It depends on no other
+# repository.
+BASE = RecipesRepo('base', ENGINE_ROOT / 'base')
+
+# Brave's own recipes and recipe modules, which live beside the engine.
+BROWSER = RecipesRepo('browser', ENGINE_ROOT, deps=(BASE.name,))
+
+_repos: dict[str, RecipesRepo] = {BASE.name: BASE, BROWSER.name: BROWSER}
 
 
 def repos() -> Sequence[RecipesRepo]:

@@ -44,14 +44,14 @@ class ModuleIdTest(unittest.TestCase):
             importlib.import_module('recipe_modules.nowhere.step')
 
     def test_the_package_names_the_repo(self):
-        module = ModuleId('browser', 'step')
-        self.assertEqual(module.package, 'recipe_modules.browser.step')
-        self.assertEqual(str(module), 'browser/step')
+        module = ModuleId('base', 'step')
+        self.assertEqual(module.package, 'recipe_modules.base.step')
+        self.assertEqual(str(module), 'base/step')
 
     def test_a_module_is_read_from_the_package_it_is_in(self):
         self.assertEqual(
-            ModuleId.from_package('recipe_modules.browser.step.api'),
-            ModuleId('browser', 'step'),
+            ModuleId.from_package('recipe_modules.base.step.api'),
+            ModuleId('base', 'step'),
         )
         for package in (
             'recipe_modules.browser',
@@ -62,17 +62,38 @@ class ModuleIdTest(unittest.TestCase):
                 self.assertIsNone(ModuleId.from_package(package))
 
 
+class RepoTest(unittest.TestCase):
+    def test_browser_may_use_base_but_not_the_reverse(self):
+        self.assertTrue(recipes_repo.BROWSER.may_use('base'))
+        self.assertTrue(recipes_repo.BROWSER.may_use('browser'))
+        self.assertTrue(recipes_repo.BASE.may_use('base'))
+        self.assertFalse(recipes_repo.BASE.may_use('browser'))
+
+    def test_base_holds_modules_and_no_recipes(self):
+        self.assertIn('step', recipes_repo.BASE.module_names())
+        self.assertNotIn('step', recipes_repo.BROWSER.module_names())
+        self.assertFalse(recipes_repo.BASE.recipes_dir.exists())
+        package = importlib.import_module('recipes.base')
+        self.assertEqual(
+            list(package.__path__), [str(recipes_repo.BASE.recipes_dir)]
+        )
+
+    def test_a_repo_without_modules_has_none(self):
+        empty = recipes_repo.RecipesRepo('empty', Path('/nowhere'))
+        self.assertEqual(empty.module_names(), set())
+
+
 class ImportHookTest(unittest.TestCase):
     def test_a_module_imports_by_its_repo_and_name(self):
-        step = importlib.import_module('recipe_modules.browser.step')
+        step = importlib.import_module('recipe_modules.base.step')
         self.assertEqual(
             Path(step.__file__).parent,
-            recipes_repo.BROWSER.modules_dir / 'step',
+            recipes_repo.BASE.modules_dir / 'step',
         )
 
     def test_a_submodule_imports_below_its_module(self):
-        module = importlib.import_module('recipe_modules.browser.platform.api')
-        self.assertEqual(module.__name__, 'recipe_modules.browser.platform.api')
+        module = importlib.import_module('recipe_modules.base.platform.api')
+        self.assertEqual(module.__name__, 'recipe_modules.base.platform.api')
 
     def test_a_repo_s_recipes_are_below_its_name(self):
         package = importlib.import_module('recipes.browser')

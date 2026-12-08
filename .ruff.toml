@@ -35,3 +35,4 @@ unfixable = ["F401"]
 "PRESUBMIT.py" = ["F821"]
 # The recipe engine reads `API`/`TEST_API` off each module package.
 "tools/recipes/recipe_modules/*/__init__.py" = ["F401"]
+"tools/recipes/base/recipe_modules/*/__init__.py" = ["F401"]

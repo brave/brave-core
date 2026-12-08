@@ -51,7 +51,7 @@ so the recipe shows what `api` holds:
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import path, platform, step
+from recipe_modules.base import path, platform, step
 from recipe_test_api import RecipeTestApi
 
 
@@ -83,17 +83,27 @@ recipe module declares its own `DEPS` in its `__init__.py` the same way.
 ## Repositories
 
 Recipes and recipe modules belong to a repository, and are identified by the
-repository and their name. brave-core's repository is `browser`, rooted at
-`tools/recipes`. A module is imported as `recipe_modules.<repo>.<module>` and a
-recipe as `recipes.<repo>.<recipe>`, which the engine maps to
-`recipe_modules/<module>/` and `recipes/<recipe>.py` under the repository's
-root. The repository is in the name only, not in the directory layout; the
-repositories are registered in `recipes_repo.py`.
+repository and their name. brave-core has two:
+
+- `base`, rooted at `tools/recipes/base`, holds the recipe modules with uses
+  outside brave-core, such as `step`, `path`, `git` and `depot_tools`. It
+  depends on no other repository.
+- `browser`, rooted at `tools/recipes`, holds brave-core's own recipes and
+  recipe modules, and depends on `base`.
+
+A recipe or module may only use the modules of its own repository and of the
+repositories its repository depends on, so nothing in `base` uses `browser`.
+
+A module is imported as `recipe_modules.<repo>.<module>` and a recipe as
+`recipes.<repo>.<recipe>`, which the engine maps to `recipe_modules/<module>/`
+and `recipes/<recipe>.py` under the repository's root. The repository is in the
+name only, not in the directory layout; the repositories are registered in
+`recipes_repo.py`.
 
 In a `DEPS` dataclass, a module of another repository is imported from that
 repository's package, `from recipe_modules.<repo> import <module>`. In the list
-form, `DEPS = ['path', '<repo>/step']`, a bare name is a module of the
-repository the recipe or module is in, and `<repo>/<module>` one of another.
+form, as `DEPS = ['cas', 'base/step']` in `browser`, a bare name is a module of
+the repository the recipe or module is in, and `<repo>/<module>` one of another.
 
 Proto packages name the repository too, as `recipes.<repo>.<recipe>` and
 `recipe_modules.<repo>.<module>`, and a `.proto` imports another by that path,
@@ -137,9 +147,9 @@ An `ENV_PROPERTIES` is very similar to a regular property. An example of a an
 `ENV_PROPERTIES` being used can be found in the `git_cache` recipe module.
 
 ```proto
-// recipe_modules/git_cache/properties.proto
+// base/recipe_modules/git_cache/properties.proto
 syntax = "proto3";
-package recipe_modules.browser.git_cache;
+package recipe_modules.base.git_cache;
 
 message EnvProperties {
   string GIT_CACHE_PATH = 1;  // All envvar keys must be capitalized.
@@ -189,9 +199,9 @@ every recipe. Declare the messages in a sibling `.proto`, with the package set
 to the module's, `recipe_modules.<repo>.<module>` (the file name is dropped):
 
 ```proto
-// recipe_modules/hello/properties.proto
+// base/recipe_modules/hello/properties.proto
 syntax = "proto3";
-package recipe_modules.browser.hello;
+package recipe_modules.base.hello;
 
 message InputProperties {
   string target = 1;
@@ -202,8 +212,8 @@ Assign the message as `PROPERTIES` in the module's `__init__.py` (next to
 `DEPS`) and accept it in the api's constructor:
 
 ```python
-# recipe_modules/hello/__init__.py
-from PB.recipe_modules.browser.hello.properties import InputProperties
+# base/recipe_modules/hello/__init__.py
+from PB.recipe_modules.base.hello.properties import InputProperties
 
 @dataclass
 class DEPS(RecipeScriptApi):
@@ -214,7 +224,7 @@ PROPERTIES = InputProperties
 ```
 
 ```python
-# recipe_modules/hello/api.py
+# base/recipe_modules/hello/api.py
 class HelloApi(RecipeApi):
     def __init__(self, properties):
         super().__init__()
@@ -270,8 +280,8 @@ on. There are many combinations but only a relatively small number of _valid_
 ones. Configs let a module represent the valid states as named recipes to
 follow, rather than leaving every recipe to assemble raw values correctly.
 
-The `hello` recipe module (`recipe_modules/hello/`) is a small, fully worked
-example of everything below; the snippets here are drawn from it.
+The `hello` recipe module (`base/recipe_modules/hello/`) is a small, fully
+worked example of everything below; the snippets here are drawn from it.
 
 ### Declaring a schema
 
@@ -280,7 +290,7 @@ A module opts into the config system by adding a `config.py` next to its
 describes the "config blob" the module deals with.
 
 ```python
-# recipe_modules/hello/config.py
+# base/recipe_modules/hello/config.py
 from config import BadConf, ConfigGroup, Single, Static, config_item_context
 
 def BaseConfig(TARGET='Bob'):
@@ -327,7 +337,7 @@ A _config item_ is a function decorated with `config_ctx` that takes a config
 blob `c` and mutates it in place (it must not return a value).
 
 ```python
-# recipe_modules/hello/config.py (continued)
+# base/recipe_modules/hello/config.py (continued)
 
 # is_root means every config item applies this one first. At most one per module.
 @config_ctx(is_root=True)
@@ -368,7 +378,7 @@ Any violation (double application, group conflict, unmet `deps`, a failing
 `self.c`, and a recipe reaches it directly as `api.<module>.c`.
 
 ```python
-# recipe_modules/hello/api.py
+# base/recipe_modules/hello/api.py
 from recipe_api import RecipeApi
 
 class HelloApi(RecipeApi):
@@ -382,7 +392,7 @@ class HelloApi(RecipeApi):
 A recipe (or another module) selects a config with `set_config`:
 
 ```python
-# recipe_modules/hello/examples/simple.py
+# base/recipe_modules/hello/examples/simple.py
 @dataclass
 class DEPS(RecipeScriptApi):
     hello: hello.API
@@ -431,7 +441,7 @@ example/test recipes. A config item that raises `BadConf` surfaces as an
 `EXCEPTION`-status run, which a `tests/` recipe can assert:
 
 ```python
-# recipe_modules/hello/tests/badconf.py
+# base/recipe_modules/hello/tests/badconf.py
 from post_process import DropExpectation, StatusException
 
 @dataclass
@@ -546,7 +556,7 @@ _rendered_ into some strings (here, something like `/tmp/some392ra8`). When the
 step finishes, the placeholder reads that file back and adds the parsed data to
 the step's `StepData`, filed under the module and method that produced it -- so
 the `json` module's `output` method lands at `result.json.output`. Do take a
-peek at `recipe_modules/json/api.py`; it is short.
+peek at `base/recipe_modules/json/api.py`; it is short.
 
 ### Example: read a step's standard output as JSON
 
@@ -562,7 +572,7 @@ result = api.step(..., stdout=api.raw_io.output_text())
 mirror_dir = result.stdout.strip()
 ```
 
-Also see [`raw_io`'s example](recipe_modules/raw_io/examples/full.py).
+Also see [`raw_io`'s example](base/recipe_modules/raw_io/examples/full.py).
 
 ### Example: write to a step's standard input
 
@@ -576,7 +586,7 @@ api.step(..., stdin=api.raw_io.input_text('test input'))
 api.step(..., stdin=api.json.input({'value': 1}))
 ```
 
-Also see [`json`'s example](recipe_modules/json/examples/full.py).
+Also see [`json`'s example](base/recipe_modules/json/examples/full.py).
 
 ### Example: several outputs from one step
 
@@ -850,8 +860,12 @@ vpython3 tools/recipes/engine.py test list     # list all test case ids
 vpython3 tools/recipes/engine.py test run --filter package_rust
 ```
 
+The tests are those of every repository in brave-core, `base` and `browser`. A
+test id names a module's example by the module's name alone, so module names are
+unique across them.
+
 On a full (unfiltered) `run` or `train`, the runner also enforces 100% line
-coverage of the repository's `recipes/` and `recipe_modules/` source, reports
+coverage of every repository's `recipes/` and `recipe_modules/` source, reports
 any module with no test coverage at all, and (on `run`) flags orphaned
 expectation files -- any of which fails the run. Production-only I/O backends
 (the `_Real*` seams, never exercised by simulation) are marked

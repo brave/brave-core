@@ -9,15 +9,8 @@ from dataclasses import dataclass
 
 from PB.recipe_modules.browser.flake_analysis.properties import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import (
-    depot_tools,
-    file,
-    isolate,
-    json,
-    path,
-    platform,
-    step,
-)
+from recipe_modules.base import depot_tools, file, json, path, platform, step
+from recipe_modules.browser import isolate
 
 from .api import Analysis, FlakeAnalysisApi as API, Rerunnable, Verdict
 from .test_api import FlakeAnalysisTestApi as TEST_API

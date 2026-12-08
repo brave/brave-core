@@ -11,7 +11,7 @@ from PB.recipe_modules.browser.cas.properties import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import cipd, depot_tools, json, path, step
+from recipe_modules.base import cipd, depot_tools, json, path, step
 
 from .api import CasApi as API
 from .test_api import CasTestApi as TEST_API

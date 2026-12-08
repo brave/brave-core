@@ -11,18 +11,16 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
+from recipe_modules.base import path, platform, raw_io
 from recipe_modules.browser import (
     brave_core_checkout,
-    ci_issues,
-    ci_notifications,
     brave_tests,
     brave_tests_builder_config,
     chromium_checkout,
+    ci_issues,
+    ci_notifications,
     flake_analysis,
     isolate,
-    path,
-    platform,
-    raw_io,
     sanitizer_findings,
 )
 from recipe_modules.browser.brave_tests import TestRun

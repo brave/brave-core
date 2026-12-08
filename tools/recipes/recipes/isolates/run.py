@@ -15,7 +15,8 @@ from dataclasses import dataclass
 import post_process
 from PB.recipes.browser.isolates.run import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import cas, isolate, step
+from recipe_modules.base import step
+from recipe_modules.browser import cas, isolate
 from recipe_test_api import RecipeTestApi
 
 

@@ -13,7 +13,8 @@ from PB.recipe_modules.browser.flake_analysis.examples.full import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import cas, flake_analysis, isolate, platform
+from recipe_modules.base import platform
+from recipe_modules.browser import cas, flake_analysis, isolate
 from recipe_modules.browser.brave_tests import SuiteResult, TestRun
 from recipe_test_api import RecipeTestApi
 from test_results import SuiteOutcome, TestFailure

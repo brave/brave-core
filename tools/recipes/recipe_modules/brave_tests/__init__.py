@@ -8,14 +8,8 @@ from dataclasses import dataclass
 
 from PB.recipe_modules.browser.brave_tests.properties import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules.browser import (
-    brave_core_checkout,
-    depot_tools,
-    file,
-    json,
-    path,
-    step,
-)
+from recipe_modules.base import depot_tools, file, json, path, step
+from recipe_modules.browser import brave_core_checkout
 
 from .api import BraveTestsApi as API
 from .gtest import GTest
