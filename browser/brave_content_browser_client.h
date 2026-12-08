@@ -96,6 +96,7 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   mojo::PendingRemote<local_ai::mojom::AsrSession> GetAsrSession() override;
+  content::TtsPlatform* GetTtsPlatform() override;
 #endif
 
   std::unique_ptr<optimization_guide::ModelBrokerClient>

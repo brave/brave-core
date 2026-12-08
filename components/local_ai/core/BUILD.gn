@@ -23,6 +23,19 @@ mojom_component("speech_recognition_mojom") {
   ]
 }
 
+mojom_component("speech_synthesis_mojom") {
+  output_prefix = "on_device_speech_synthesis_mojom"
+  macro_prefix = "ON_DEVICE_SPEECH_SYNTHESIS_MOJOM"
+
+  sources = [ "on_device_speech_synthesis.mojom" ]
+
+  public_deps = [
+    "//media/mojo/mojom",
+    "//mojo/public/mojom/base",
+    "//sandbox/policy/mojom",
+  ]
+}
+
 source_set("test_support") {
   testonly = true
 

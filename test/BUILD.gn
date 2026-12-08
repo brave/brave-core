@@ -418,6 +418,7 @@ test("brave_unit_tests") {
       "//brave/browser/speech:unit_tests",
       "//brave/content/browser/speech:unit_tests",
       "//brave/services/passage_embeddings:unit_tests",
+      "//brave/services/speech_synthesis:unit_tests",
     ]
   }
 

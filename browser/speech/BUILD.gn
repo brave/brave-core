@@ -72,10 +72,14 @@ if (enable_local_ai) {
     sources = [
       "brave_soda_installer.cc",
       "brave_soda_installer.h",
+      "brave_tts_engine_delegate.cc",
+      "brave_tts_engine_delegate.h",
       "on_device_speech_model_permission_request.cc",
       "on_device_speech_model_permission_request.h",
       "on_device_speech_recognition_controller.cc",
       "on_device_speech_recognition_controller.h",
+      "on_device_speech_synthesis_controller.cc",
+      "on_device_speech_synthesis_controller.h",
     ]
 
     deps = [
@@ -84,14 +88,19 @@ if (enable_local_ai) {
       "//brave/browser/background_web_contents",
       "//brave/components/background_web_contents/core",
       "//brave/components/local_ai/core",
+      "//brave/components/local_ai/core:features",
       "//brave/components/local_ai/core:speech_recognition_mojom",
+      "//brave/components/local_ai/core:speech_synthesis_mojom",
       "//chrome/browser:browser_process",
       "//chrome/browser/profiles:profile",
       "//chrome/browser/profiles:profile_manager",
+      "//chrome/browser/speech",
       "//components/permissions",
       "//components/prefs",
       "//components/soda",
       "//components/soda:constants",
+      "//content/public/browser",
+      "//media",
       "//mojo/public/cpp/base",
       "//mojo/public/cpp/bindings",
       "//services/network/public/mojom",
@@ -106,19 +115,26 @@ if (enable_local_ai) {
 
     defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
-    sources = [ "brave_on_device_speech_browsertest.cc" ]
+    sources = [
+      "brave_on_device_speech_browsertest.cc",
+      "brave_tts_engine_delegate_browsertest.cc",
+    ]
 
     deps = [
+      ":speech",
       "//base",
       "//base/test:test_support",
       "//brave/browser",
       "//brave/components/brave_component_updater/browser:test_support",
+      "//brave/components/constants",
       "//brave/components/local_ai/core",
       "//brave/components/local_ai/core:features",
       "//brave/components/local_ai/core:speech_recognition_mojom",
       "//brave/components/local_ai/core:test_support",
       "//brave/components/tor/buildflags",
       "//chrome/browser:browser_process",
+      "//chrome/browser/profiles:profile",
+      "//chrome/browser/speech",
       "//chrome/test:test_support",
       "//chrome/test/base:chrome_test_utils",
       "//chrome/test/base:in_process_browser_test",
@@ -131,11 +147,14 @@ if (enable_local_ai) {
       "//content/public/browser",
       "//content/public/common",
       "//content/test:test_support",
+      "//extensions:test_support",
+      "//extensions/common",
       "//media",
       "//mojo/public/cpp/bindings",
       "//net:test_support",
       "//testing/gmock",
       "//testing/gtest",
+      "//url",
     ]
 
     if (enable_tor) {

@@ -206,7 +206,12 @@ void TtsPlayer::Controller::Resume(bool recreate_utterance) {
   if (!recreate_utterance) {
     tts->Resume();
   } else {
-    auto utterance = content::TtsUtterance::Create();
+    // With a BrowserContext, the TtsController also offers the voices of the
+    // TTS engine delegate, for example the on-device voices.
+    auto utterance = playing_web_contents_
+                         ? content::TtsUtterance::Create(
+                               playing_web_contents_->GetBrowserContext())
+                         : content::TtsUtterance::Create();
 
     reading_start_position_ += reading_position_;
     reading_position_ = 0;

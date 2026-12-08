@@ -1,0 +1,120 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module local_ai.mojom;
+
+import "media/mojo/mojom/audio_stream_factory.mojom";
+import "mojo/public/mojom/base/file.mojom";
+import "sandbox/policy/mojom/context.mojom";
+import "sandbox/policy/mojom/sandbox.mojom";
+
+// A voice of the loaded text-to-speech model.
+struct TtsVoice {
+  string voice_id;
+  string display_name;
+  // BCP 47 tag, for example "en-US".
+  string locale;
+};
+
+// Controls the playback of one utterance in the service. The browser closes
+// the pipe to cancel the utterance: the audio stops and the synthesis stops.
+interface TtsPlayback {
+  Pause();
+  Resume();
+};
+
+// Receives the progress of one utterance from the service. The events come
+// when the audio is audible. After OnEnd() or OnError(), no event follows.
+interface TtsPlaybackClient {
+  // The first word is audible.
+  OnStart();
+  // A word is audible. UTF-16 code units in the request text. `end_char` is
+  // exclusive.
+  OnWord(uint32 start_char, uint32 end_char);
+  // All the audio of the utterance played.
+  OnEnd();
+  // The synthesis failed.
+  OnError();
+};
+
+struct PocketTtsVoiceFile {
+  string voice_id;
+  // pt_voice_<id>.bin: the KV cache of the voice prompt.
+  mojo_base.mojom.ReadOnlyFile file;
+};
+
+// The text rules of a language: pocket-tts prepare_text_prompt options.
+struct PocketTtsTextRules {
+  // Each key is one character (UTF-8). An empty value deletes it.
+  map<string, string> replace_characters;
+  bool remove_semicolons = false;
+  bool capitalize_first_letter = true;
+  bool append_terminal_punctuation = true;
+};
+
+// The files of one language of the Brave PocketTTS LiteRT export
+// (pocket-tts-brave-litert), and the shared decoder.
+struct PocketTtsModelFiles {
+  // pt_flowlm_int8.tflite: the signatures "step" (one autoregressive frame)
+  // and "prefill" (the text tokens of a chunk in one call), with shared
+  // weights.
+  mojo_base.mojom.ReadOnlyFile flow_lm;
+  // core/mimi_stream.tflite: the streaming Mimi decoder of all languages
+  // (decode_1, decode_2 and decode_4, input `denormalized_latents`).
+  mojo_base.mojom.ReadOnlyFile streaming_decoder;
+  // pt_embed_f16.bin: the token embeddings, fp16 [vocab][1024].
+  mojo_base.mojom.ReadOnlyFile token_embeddings;
+  // pt_input_linear_f32.bin: the latent projection, fp32 [1024][32].
+  mojo_base.mojom.ReadOnlyFile input_projection;
+  // pt_bos_input_f32.bin: the first audio input, fp32 [1024].
+  mojo_base.mojom.ReadOnlyFile bos_input;
+  // pt_emb_std_f32.bin and pt_emb_mean_f32.bin, fp32 [32] each. They are
+  // different for each language. The decoder takes latent x std + mean.
+  mojo_base.mojom.ReadOnlyFile emb_std;
+  mojo_base.mojom.ReadOnlyFile emb_mean;
+  // tokenizer.model: the SentencePiece model.
+  mojo_base.mojom.ReadOnlyFile tokenizer;
+  array<PocketTtsVoiceFile> voices;
+  PocketTtsTextRules text_rules;
+};
+
+// Runs the text-to-speech model in a sandboxed utility process.
+[ServiceSandbox=sandbox.mojom.Sandbox.kOnDeviceModelExecution,
+    RequireContext=sandbox.mojom.Context.kBrowser]
+interface SpeechSynthesisService {
+  // Loads a language. The first call also loads the decoder. A later call
+  // replaces the language and keeps the decoder and the thread counts, so
+  // its decoder files and thread counts are not used. `num_threads` is for
+  // the LM. The streaming decoder runs on its own sequence with
+  // `decoder_threads`, in parallel with the LM. With 0, it runs between the
+  // LM steps with `num_threads`.
+  [AllowedContext=sandbox.mojom.Context.kBrowser]
+  LoadModel(PocketTtsModelFiles files, uint32 num_threads,
+            uint32 decoder_threads)
+      => (bool success, array<TtsVoice> voices);
+
+  // Keeps an output stream with silence open, so that the audio device runs
+  // between utterances. When no stream plays, a device can need about 400 ms
+  // to start a new stream (1 s on a cold start). The service closes the
+  // silent stream 10 s after its last utterance. When it is open, the service
+  // drops `factory`. The browser calls this when it starts the service and
+  // before each utterance.
+  [AllowedContext=sandbox.mojom.Context.kBrowser]
+  KeepAudioOutputOpen(pending_remote<media.mojom.AudioStreamFactory> factory);
+
+  // Synthesizes and plays one utterance, with a voice of the language that is
+  // loaded. The service plays the audio on its own output stream from
+  // `factory`, at `volume` (0 to 1). The service does the calls in order,
+  // also LoadModel(). The reply comes when the service is done with the
+  // utterance: after the end of the audio, after a failure, or when the
+  // browser closed `playback` or `client`.
+  [AllowedContext=sandbox.mojom.Context.kBrowser]
+  Synthesize(string text,
+             string voice_id,
+             float volume,
+             pending_remote<media.mojom.AudioStreamFactory> factory,
+             pending_receiver<TtsPlayback> playback,
+             pending_remote<TtsPlaybackClient> client) => ();
+};

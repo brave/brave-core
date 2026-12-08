@@ -1,0 +1,19 @@
+{
+  "name": "TTS engine calls",
+  "version": "0.1",
+  "manifest_version": 3,
+  "description": "A chrome.ttsEngine extension for BraveTtsEngineDelegateBrowserTest.",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "tts_engine": {
+    "voices": [
+      {
+        "voice_name": "Test Extension Voice",
+        "lang": "en-US",
+        "event_types": ["start", "end"]
+      }
+    ]
+  },
+  "permissions": ["ttsEngine"]
+}

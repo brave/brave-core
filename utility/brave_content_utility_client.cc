@@ -10,6 +10,7 @@
 
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/local_ai/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "mojo/public/cpp/bindings/service_factory.h"
 
@@ -30,6 +31,11 @@
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/services/brave_wallet/brave_wallet_utils_service_impl.h"
 #include "brave/components/services/brave_wallet/public/mojom/brave_wallet_utils_service.mojom.h"
+#endif
+
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+#include "brave/components/local_ai/core/on_device_speech_synthesis.mojom.h"
+#include "brave/services/speech_synthesis/speech_synthesis_service.h"
 #endif
 
 namespace {
@@ -65,6 +71,14 @@ auto RunBraveWalletUtilsService(
 }
 #endif
 
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+auto RunSpeechSynthesisService(
+    mojo::PendingReceiver<local_ai::mojom::SpeechSynthesisService> receiver) {
+  return std::make_unique<speech_synthesis::SpeechSynthesisService>(
+      std::move(receiver));
+}
+#endif
+
 }  // namespace
 
 BraveContentUtilityClient::BraveContentUtilityClient() = default;
@@ -86,6 +100,10 @@ void BraveContentUtilityClient::RegisterMainThreadServices(
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   services.Add(RunBraveWalletUtilsService);
+#endif
+
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+  services.Add(RunSpeechSynthesisService);
 #endif
 
   return ChromeContentUtilityClient::RegisterMainThreadServices(services);

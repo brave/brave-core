@@ -188,6 +188,7 @@
 #endif  // !BUILDFLAG(IS_ANDROID)
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
+#include "brave/browser/speech/brave_tts_engine_delegate.h"
 #include "brave/browser/speech/on_device_speech_recognition_controller.h"
 #include "brave/browser/ui/webui/history_embeddings/history_embeddings.mojom.h"
 #include "brave/browser/ui/webui/history_embeddings/history_embeddings_handler.h"
@@ -1047,6 +1048,13 @@ BraveContentBrowserClient::WorkerGetBraveShieldSettings(
 mojo::PendingRemote<local_ai::mojom::AsrSession>
 BraveContentBrowserClient::GetAsrSession() {
   return speech::OnDeviceSpeechRecognitionController::Get()->GetAsrSession();
+}
+
+content::TtsPlatform* BraveContentBrowserClient::GetTtsPlatform() {
+  content::TtsPlatform* platform = ChromeContentBrowserClient::GetTtsPlatform();
+  // Replaces TtsExtensionEngine, which the base method installs.
+  speech::BraveTtsEngineDelegate::Install();
+  return platform;
 }
 #endif
 

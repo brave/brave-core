@@ -1738,6 +1738,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <message name="IDS_ON_DEVICE_SPEECH_RECOGNITION_TASK_MANAGER_TITLE" desc="The label for the on-device speech recognition background process in the Task Manager.">
         On-Device Speech Recognition
       </message>
+      <message name="IDS_ON_DEVICE_SPEECH_SYNTHESIS_TASK_MANAGER_TITLE" desc="The label for the on-device speech synthesis background process in the Task Manager.">
+        On-Device Speech Synthesis
+      </message>
 
       <!-- History semantic search disclaimer. Upstream's text implies a
            round-trip to the vendor with human review; Brave's implementation

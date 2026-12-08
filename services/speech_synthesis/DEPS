@@ -1,0 +1,12 @@
+include_rules = [
+  "+brave/components/local_ai/core",
+  "+chrome/services/readaloud",
+  "+media/audio/audio_device_description.h",
+  "+media/base",
+  "+media/mojo/mojom",
+  "+services/audio/public/cpp",
+  "+mojo/public/cpp/bindings",
+  "+third_party/icu/source/common/unicode",
+  "+third_party/sentencepiece/src/src",
+  "+third_party/tflite",
+]

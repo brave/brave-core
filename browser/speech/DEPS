@@ -1,3 +1,8 @@
+include_rules = [
+  # The on-device TTS engine delegate, like //chrome/browser/speech.
+  "+content/public/browser/tts_controller.h",
+]
+
 specific_include_rules = {
   ".*_(unittest|browsertest)\\.cc": [
     "+brave/components/brave_component_updater/browser/mock_on_demand_updater.h",
