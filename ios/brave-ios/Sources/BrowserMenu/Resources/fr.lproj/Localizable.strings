@@ -7,6 +7,9 @@
 /* A button title shown on the menu that presents the Brave Leo AI feature. */
 "ActionTitles.leoAIChat" = "Chat IA";
 
+/* A button title shown on the menu that when tapped plays the video on the current page in Picture in Picture mode */
+"ActionTitles.pictureInPicture" = "Fenêtre flottante";
+
 /* A button title shown on the menu that presents the Brave Playlist feature */
 "ActionTitles.playlist" = "Playlist";
 

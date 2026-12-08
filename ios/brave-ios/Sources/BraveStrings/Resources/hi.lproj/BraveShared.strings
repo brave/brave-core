@@ -1409,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "Privacy Hub का डेटा हटाएँ";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "Shields का पूरा डेटा हटाएँ?";
+"privacyHub.clearAllDataPrompt" = "Privacy Hub का सारा डेटा हटाएँ?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "छुपाएं";
@@ -1462,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "सबसे ज़्यादा ट्रैकर्स वाली साइटें";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "Privacy Hub का डेटा हटाएँ";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "Privacy Hub उनकी संख्या दिखाता है जिन्हें Shields ने ब्लॉक किया है। सेटिंग से नए टैब पेज पर Shields काउंटर पर असर नहीं पड़ेगा। Shields डेटा को प्राइवेट विंडो में नहीं गिना जाता।";
 
@@ -1473,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "VPN चेतावनियाँ दिखाएँ";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "Shields ने जो भी ब्लॉक किया है उसकी गिनती रीसेट करता है।";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "Shields डेटा हटाएँ";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "Shields";
@@ -1527,6 +1524,12 @@
 
 /* Default engine for private search. */
 "PrivateTabSearch" = "प्राइवेट टैब";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "लियो से पूछें";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "क्विक सर्च संपादित करें";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "क्विक सर्च इंजन";
