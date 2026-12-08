@@ -122,6 +122,14 @@ open class MockTabManagerDelegate: TabManagerDelegate {
   }
 }
 
+private class TabGroupChangeCounter: TabManagerDelegate {
+  private(set) var count = 0
+
+  func tabManagerDidChangeTabGroups(_ tabManager: TabManager) {
+    count += 1
+  }
+}
+
 @MainActor class TabManagerTests: XCTestCase {
 
   let willRemove = MethodSpy(functionName: "tabManager(_:willRemoveTab:)")
@@ -1191,6 +1199,71 @@ open class MockTabManagerDelegate: TabManagerDelegate {
     // An empty name keeps the current one
     manager.renameTabGroup(group, to: "   ")
     XCTAssertEqual(manager.tabGroups.map(\.title), ["Renamed"])
+  }
+
+  func testSetTabGroupColor() {
+    let tab = manager.addTestTab(isPrivate: false)
+    let otherTab = manager.addTestTab(isPrivate: false)
+    let group = manager.createTabGroup(title: "Group", adding: [tab])!
+    let otherGroup = manager.createTabGroup(title: "Other", adding: [otherTab])!
+    XCTAssertEqual(group.color, .grey)
+
+    manager.setTabGroupColor(group, to: .green)
+
+    // A stale copy of the group is still the same group
+    XCTAssertEqual(manager.tabGroups.first(where: { $0 == group })?.color, .green)
+    XCTAssertEqual(manager.tabGroup(for: tab)?.color, .green)
+    XCTAssertEqual(manager.tabGroup(for: otherTab)?.color, .grey)
+    XCTAssertEqual(manager.tabGroups.first(where: { $0 == otherGroup })?.color, .grey)
+  }
+
+  func testSetTabGroupColorNotifiesDelegatesOnlyWhenColorChanges() {
+    let tab = manager.addTestTab(isPrivate: false)
+    let group = manager.createTabGroup(title: "Group", adding: [tab])!
+    let delegate = TabGroupChangeCounter()
+    manager.addDelegate(delegate)
+
+    manager.setTabGroupColor(group, to: .blue)
+    manager.setTabGroupColor(group, to: .blue)
+
+    XCTAssertEqual(delegate.count, 1)
+  }
+
+  func testTabGroupColorFromStoredValue() {
+    for color in TabGroupColor.allCases {
+      XCTAssertEqual(TabGroupColor(storedValue: color.rawValue), color)
+    }
+    // A value this version doesn't know is grey
+    XCTAssertEqual(TabGroupColor(storedValue: 9), .grey)
+    XCTAssertEqual(TabGroupColor(storedValue: -1), .grey)
+  }
+
+  func testTabGroupColorIsPersistedAndRestored() {
+    DataController.shared = InMemoryDataController()
+
+    let windowCreated = expectation(forNotification: .NSManagedObjectContextDidSave, object: nil)
+    SessionWindow.createWindow(isSelected: true, uuid: testWindowId)
+    wait(for: [windowCreated], timeout: 5)
+
+    let tab = manager.addTestTab(isPrivate: false)
+    let group = manager.createTabGroup(title: "Group", adding: [tab])!
+    manager.setTabGroupColor(group, to: .purple)
+
+    // Writes are asynchronous
+    let isPersisted = XCTNSPredicateExpectation(
+      predicate: NSPredicate { _, _ in
+        SessionTabGroup.all(windowId: self.testWindowId).first?.color
+          == TabGroupColor.purple.rawValue
+      },
+      object: nil
+    )
+    wait(for: [isPersisted], timeout: 5)
+
+    let restoredManager = makeManager()
+    restoredManager.isTabGroupsEnabled = true
+    restorePersistedTabs(into: restoredManager)
+
+    XCTAssertEqual(restoredManager.tabGroups.map(\.color), [.purple])
   }
 
   /// `configureTab` inserts the new tab after `afterTab`.

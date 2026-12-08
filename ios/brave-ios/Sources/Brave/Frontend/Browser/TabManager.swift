@@ -30,7 +30,8 @@ protocol TabManagerDelegate: AnyObject {
   func tabManagerDidRestoreTabs(_ tabManager: TabManager)
   func tabManagerDidAddTabs(_ tabManager: TabManager)
   func tabManagerDidRemoveAllTabs(_ tabManager: TabManager, toast: ButtonToast?)
-  /// Called when a group is created, renamed or dissolved, or when tabs join or leave a group.
+  /// Called when a group is created, renamed, recolored or dissolved, or when tabs join or leave
+  /// a group.
   /// Not called when a group disappears because its last tab was closed, `didRemoveTab` covers that.
   func tabManagerDidChangeTabGroups(_ tabManager: TabManager)
 }
@@ -224,7 +225,7 @@ class TabManager: NSObject {
 
   /// The sync id to store for `tab`. A private tab stays at 0. An id already recorded, or already
   /// saved on the `SessionTab`, is reused.
-  private func syncTabID(for tab: some TabState) -> Int32 {
+  @MainActor private func syncTabID(for tab: some TabState) -> Int32 {
     guard !tab.isPrivate else { return 0 }
     if let syncTabID = syncTabIDsByTabID[tab.id], syncTabID > 0 {
       return syncTabID
@@ -1920,7 +1921,7 @@ extension TabManager {
     let tabs = groupableTabs(from: tabs)
     guard !tabs.isEmpty else { return nil }
 
-    let group = TabGroup(id: UUID(), title: title)
+    let group = TabGroup(id: UUID(), title: title, color: TabGroupColor(storedValue: color))
     tabGroups.append(group)
     let departures = assign(tabs, to: group)
     pushDepartures(departures)
@@ -1976,12 +1977,28 @@ extension TabManager {
 
     tabGroups[index].title = title
     SessionTabGroup.rename(groupId: group.id, title: title)
-    let visual = storedGroupVisualData(group.id)
     TabGroupSyncPush.updateVisualData(
       forGroupID: group.id,
       title: title,
-      color: visual.color,
-      collapsed: visual.collapsed
+      color: tabGroups[index].color.rawValue,
+      collapsed: storedGroupIsCollapsed(group.id)
+    )
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+  }
+
+  /// Changes the color of the group.
+  func setTabGroupColor(_ group: TabGroup, to color: TabGroupColor) {
+    guard let index = tabGroups.firstIndex(of: group), tabGroups[index].color != color else {
+      return
+    }
+
+    tabGroups[index].color = color
+    SessionTabGroup.setColor(groupId: group.id, color: color.rawValue)
+    TabGroupSyncPush.updateVisualData(
+      forGroupID: group.id,
+      title: tabGroups[index].title,
+      color: color.rawValue,
+      collapsed: storedGroupIsCollapsed(group.id)
     )
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
   }
@@ -2068,8 +2085,13 @@ extension TabManager {
   ) {
     guard let group = tabGroups.first(where: { $0.id == groupID }) else { return }
 
-    renameTabGroup(group, to: title)
+    // The color goes first, so that a title change, which reports the group's visual data to sync,
+    // does not report the old color back over the remote one.
+    if let index = tabGroups.firstIndex(of: group) {
+      tabGroups[index].color = TabGroupColor(storedValue: color)
+    }
     SessionTabGroup.setColor(groupId: groupID, color: color)
+    renameTabGroup(group, to: title)
 
     var desired: [any TabState] = []
     var claimed = Set<UUID>()
@@ -2200,9 +2222,12 @@ extension TabManager {
       else { continue }
 
       if !restoredGroups.contains(where: { $0.group.id == sessionGroup.groupId }) {
-        restoredGroups.append(
-          (TabGroup(id: sessionGroup.groupId, title: sessionGroup.title), sessionGroup.index)
+        let group = TabGroup(
+          id: sessionGroup.groupId,
+          title: sessionGroup.title,
+          color: TabGroupColor(storedValue: sessionGroup.color)
         )
+        restoredGroups.append((group, sessionGroup.index))
       }
       groupIDsByTabID[savedTab.tabId] = sessionGroup.groupId
     }
@@ -2261,17 +2286,14 @@ extension TabManager {
     }
   }
 
-  private func storedGroupVisualData(_ groupID: TabGroup.ID) -> (color: Int16, collapsed: Bool) {
-    guard
-      let saved = SessionTabGroup.all(windowId: windowId).first(where: { $0.groupId == groupID })
-    else { return (0, false) }
-    return (saved.resolvedColor, saved.collapsed)
+  private func storedGroupIsCollapsed(_ groupID: TabGroup.ID) -> Bool {
+    SessionTabGroup.all(windowId: windowId).first(where: { $0.groupId == groupID })?.collapsed
+      ?? false
   }
 
   private func pushAddedGroup(_ group: TabGroup) {
     let members = syncMembers(of: group.id)
     guard !members.isEmpty else { return }
-    let visual = storedGroupVisualData(group.id)
     let tabs = members.enumerated().map { index, member in
       TabGroupSyncTab(
         syncTabID: member.syncTabID,
@@ -2280,7 +2302,12 @@ extension TabManager {
         index: index
       )
     }
-    TabGroupSyncPush.addGroup(with: group.id, title: group.title, color: visual.color, tabs: tabs)
+    TabGroupSyncPush.addGroup(
+      with: group.id,
+      title: group.title,
+      color: group.color.rawValue,
+      tabs: tabs
+    )
   }
 
   private func pushAddedTab(

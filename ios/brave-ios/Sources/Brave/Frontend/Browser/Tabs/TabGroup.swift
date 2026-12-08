@@ -9,8 +9,9 @@ import Foundation
 struct TabGroup: Identifiable, Hashable {
   let id: UUID
   var title: String
+  var color: TabGroupColor = .grey
 
-  // A group is the same group when renamed
+  // A group is the same group when renamed or recolored
   static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.id == rhs.id
   }

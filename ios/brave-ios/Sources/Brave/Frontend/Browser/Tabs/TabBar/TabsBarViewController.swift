@@ -378,6 +378,7 @@ extension TabsBarViewController: UICollectionViewDataSource {
 
     cell.tabManager = tabManager
     cell.tab = tab
+    cell.groupColor = tabManager?.tabGroup(for: tab)?.color
     cell.titleLabel.text = tab.displayTitle
     cell.currentIndex = indexPath.row
     cell.configure()

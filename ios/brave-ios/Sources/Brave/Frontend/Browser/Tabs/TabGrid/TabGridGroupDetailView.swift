@@ -597,9 +597,14 @@ struct TabGroupDetailView: View {
         .plainHeaderIconButtonStyle()
       }
     } else {
-      Text(viewModel.openGroupTitle)
-        .lineLimit(1)
-        .accessibilityAddTraits(.isHeader)
+      HStack(spacing: 2) {
+        TabGroupColorPickerButton(color: viewModel.openGroupColor) {
+          viewModel.setGroupColor(group, to: $0)
+        }
+        Text(viewModel.openGroupTitle)
+          .lineLimit(1)
+          .accessibilityAddTraits(.isHeader)
+      }
     }
   }
 

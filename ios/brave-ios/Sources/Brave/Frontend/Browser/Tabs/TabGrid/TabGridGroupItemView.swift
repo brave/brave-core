@@ -16,6 +16,7 @@ class TabGridGroupItemViewModel {
   static let thumbnailCount = 4
 
   private(set) var title: String = ""
+  private(set) var color: TabGroupColor = .grey
   private(set) var tabCount: Int = 0
   private(set) var thumbnails: [UIImage?] = []
   private(set) var isVisible: Bool = false
@@ -24,6 +25,7 @@ class TabGridGroupItemViewModel {
 
   func configure(with group: TabGroup, tabs: [any TabState]) {
     title = group.title
+    color = group.color
     tabCount = tabs.count
     thumbnails = tabs.prefix(Self.thumbnailCount).map(\.screenshot)
     isVisible = tabs.contains(where: \.isVisible)
@@ -31,6 +33,7 @@ class TabGridGroupItemViewModel {
 
   func reset() {
     title = ""
+    color = .grey
     tabCount = 0
     thumbnails = []
     isVisible = false
@@ -56,6 +59,8 @@ struct TabGridGroupItemView: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 6) {
+        TabGroupColorDot(color: viewModel.color, size: 10)
+          .accessibilityHidden(true)
         Text(viewModel.title)
           .foregroundStyle(Color(braveSystemName: .textPrimary))
           .lineLimit(1)
