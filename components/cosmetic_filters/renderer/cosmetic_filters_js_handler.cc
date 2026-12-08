@@ -588,8 +588,9 @@ bool CosmeticFiltersJSHandler::EnsureConnected() {
 }
 
 void CosmeticFiltersJSHandler::OnRemoteDisconnect() {
+  // Reconnecting here would spin forever when the browser drops every new
+  // pipe; EnsureConnected() rebinds on the next use instead.
   cosmetic_filters_resources_.reset();
-  EnsureConnected();
 }
 
 void CosmeticFiltersJSHandler::Bind(
