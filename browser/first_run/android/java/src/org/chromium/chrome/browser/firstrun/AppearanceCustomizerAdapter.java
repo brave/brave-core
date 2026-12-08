@@ -7,6 +7,7 @@ package org.chromium.chrome.browser.firstrun;
 import static org.chromium.build.NullUtil.assumeNonNull;
 
 import android.content.Context;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.view.LayoutInflater;
@@ -442,6 +443,15 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
             } else {
                 onChanged();
             }
+
+            // The list is shown from the top, also after a rotation, so it scrolls just enough to
+            // show the selected option, even when disabled. Posted, as the option has no size
+            // until the page is laid out.
+            final View button = selected.mButton;
+            button.post(
+                    () ->
+                            button.requestRectangleOnScreen(
+                                    new Rect(0, 0, button.getWidth(), button.getHeight()), true));
         }
 
         private void select(final ToolbarShortcutOption option) {
