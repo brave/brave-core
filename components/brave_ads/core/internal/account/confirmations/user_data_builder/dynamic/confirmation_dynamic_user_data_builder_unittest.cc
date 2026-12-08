@@ -10,6 +10,7 @@
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 #include "brave/components/brave_ads/core/internal/common/test/time_test_util.h"
 #include "brave/components/brave_ads/core/internal/settings/test/settings_test_util.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 
 // pnpm test brave_unit_tests --filter=BraveAds*
 
@@ -34,7 +35,7 @@ TEST_F(BraveAdsConfirmationDynamicUserDataBuilderTest, BuildDynamicUserData) {
                       "diagnosticId": "c1298fde-7fdb-401f-a3ce-0b58fe86e6e2",
                       "systemTimestamp": "2020-11-18T12:00:00.000Z"
                     })JSON"),
-            BuildDynamicUserData());
+            BuildDynamicUserData(mojom::ConfirmationType::kViewedImpression));
 }
 
 TEST_F(BraveAdsConfirmationDynamicUserDataBuilderTest,
@@ -43,7 +44,18 @@ TEST_F(BraveAdsConfirmationDynamicUserDataBuilderTest,
   test::DisableBraveRewards();
 
   // Act & Assert
-  EXPECT_THAT(BuildDynamicUserData(), ::testing::IsEmpty());
+  EXPECT_THAT(BuildDynamicUserData(mojom::ConfirmationType::kViewedImpression),
+              ::testing::IsEmpty());
+}
+
+TEST_F(BraveAdsConfirmationDynamicUserDataBuilderTest,
+       DoesNotBuildDynamicUserDataForConversionWithRewardsUser) {
+  // Act & Assert
+
+  // `diagnosticId` must never attach to a conversion; see
+  // `BuildDynamicUserData`.
+  EXPECT_THAT(BuildDynamicUserData(mojom::ConfirmationType::kConversion),
+              ::testing::IsEmpty());
 }
 
 }  // namespace brave_ads

@@ -18,7 +18,8 @@ UserDataInfo BuildConfirmationUserData(const TransactionInfo& transaction,
                                        base::DictValue user_data) {
   UserDataInfo confirmation_user_data;
 
-  confirmation_user_data.dynamic = BuildDynamicUserData();
+  confirmation_user_data.dynamic =
+      BuildDynamicUserData(transaction.confirmation_type);
 
   confirmation_user_data.fixed = BuildFixedUserData(transaction);
   confirmation_user_data.fixed.Merge(std::move(user_data));
