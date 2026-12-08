@@ -7,6 +7,8 @@ import("//ios/web/public/js_messaging/optimize_ts.gni")
 
 source_set("brave_shields") {
   sources = [
+    "brave_shields_pref_names_bridge.h",
+    "brave_shields_pref_names_bridge.mm",
     "brave_shields_settings_service_factory.h",
     "brave_shields_settings_service_factory.mm",
     "brave_shields_settings_service_factory_bridge.h",
@@ -30,6 +32,7 @@ source_set("brave_shields") {
     ":farbling_js",
     ":protection_stats_js",
     "//base",
+    "//brave/components/brave_perf_predictor/common",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
     "//brave/components/brave_shields/core/common:mojom",

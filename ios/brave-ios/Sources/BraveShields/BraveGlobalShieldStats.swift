@@ -24,7 +24,7 @@ public class BraveGlobalShieldStats {
   }
 
   @ObservationIgnored private let prefs: any PrefService
-  @ObservationIgnored private var prefsChangeRegistrar: PrefChangeRegistrar?
+  @ObservationIgnored private let prefsChangeRegistrar: PrefChangeRegistrar
   @ObservationIgnored private var isUpdatingFromPrefs = false
 
   // Number of ads blocked
@@ -69,17 +69,16 @@ public class BraveGlobalShieldStats {
 
   public init(prefs: any PrefService) {
     self.prefs = prefs
+    self.prefsChangeRegistrar = PrefChangeRegistrar(prefService: prefs)
     images = Preferences.BlockStats.imagesCount.value
     scripts = Preferences.BlockStats.scriptsCount.value
 
     // Observe changes core-side and keep `Preferences.BlockStats` in sync
-    let registrar = PrefChangeRegistrar(prefService: prefs)
     for path in [kAdsBlockedPrefName, kTrackersBlockedPrefName, kBandwidthSavedBytesPrefName] {
-      registrar.addObserver(forPath: path) { [weak self] _ in
+      prefsChangeRegistrar.addObserver(forPath: path) { [weak self] _ in
         self?.updateFromPrefs()
       }
     }
-    prefsChangeRegistrar = registrar
     updateFromPrefs()
   }
 
