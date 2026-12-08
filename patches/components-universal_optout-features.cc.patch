@@ -1,0 +1,13 @@
+diff --git a/components/universal_optout/features.cc b/components/universal_optout/features.cc
+index f4974efba5aefce317cce19b08658b25a312a935..0c0f767dc25ef44c374fe751cbc984852b248972 100644
+--- a/components/universal_optout/features.cc
++++ b/components/universal_optout/features.cc
+@@ -23,7 +23,7 @@ BASE_FEATURE(kUniversalOptOut, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kUniversalOptOutExtension, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE(kUniversalOptOutSettings, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kUniversalOptOutSettings, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kUniversalOptOutUpdateOnGeoLocationChanged,
+              base::FEATURE_ENABLED_BY_DEFAULT);
