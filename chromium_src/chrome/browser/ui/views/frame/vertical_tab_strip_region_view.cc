@@ -11,8 +11,6 @@
 #include "base/functional/bind.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
-#include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
-#include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
@@ -36,6 +34,11 @@ bool BraveIsVerticalTabFloatingModeForced(BrowserWindowInterface* browser);
 
 // Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
 base::CallbackListSubscription BraveObserveVerticalTabFloatingMode(
+    BrowserWindowInterface* browser,
+    base::RepeatingClosure closure);
+
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+base::CallbackListSubscription BraveObserveVerticalTabFullscreen(
     BrowserWindowInterface* browser,
     base::RepeatingClosure closure);
 
@@ -81,13 +84,12 @@ void VerticalTabStripRegionView::ObserveFloatingMode() {
       browser,
       base::BindRepeating(&VerticalTabStripRegionView::UpdateForcedFloatingMode,
                           base::Unretained(this)));
-  if (auto* manager = ExclusiveAccessManager::From(browser)) {
-    fullscreen_subscription_ =
-        manager->fullscreen_controller()->RegisterOnFullscreenStateChanged(
-            base::BindRepeating(
-                &VerticalTabStripRegionView::UpdateForcedFloatingMode,
-                base::Unretained(this)));
-  }
+  // The fullscreen controller doesn't exist yet at this point, so observe the
+  // relay that's connected once the window is constructed.
+  fullscreen_subscription_ = BraveObserveVerticalTabFullscreen(
+      browser,
+      base::BindRepeating(&VerticalTabStripRegionView::UpdateForcedFloatingMode,
+                          base::Unretained(this)));
   UpdateForcedFloatingMode();
 }
 

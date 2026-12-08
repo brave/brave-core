@@ -3153,8 +3153,8 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsFloatingTest,
     waiter.Wait();
   }
   ASSERT_TRUE(fullscreen_controller->IsFullscreenForBrowser());
-  // Upstream doesn't collapse the strip when entering fullscreen.
-  RequestCollapseAndLayout(true);
+  ASSERT_TRUE(
+      base::test::RunUntil([this]() { return !region_view()->GetVisible(); }));
   ExpectFloating();
   {
     ui_test_utils::FullscreenWaiter waiter(browser(),
@@ -3163,5 +3163,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsFloatingTest,
     waiter.Wait();
   }
   ASSERT_FALSE(fullscreen_controller->IsFullscreenForBrowser());
-  EXPECT_FALSE(state_controller()->ShouldHideCompletelyWhenCollapsed());
+  ASSERT_TRUE(
+      base::test::RunUntil([this]() { return region_view()->GetVisible(); }));
+  ExpectNotFloating(/*collapsed=*/false);
 }

@@ -6,10 +6,12 @@
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 
 #include "base/callback_list.h"
+#include "base/check_deref.h"
 #include "base/functional/callback.h"
 #include "base/numerics/safe_conversions.h"
 #include "brave/browser/ui/focus_mode/focus_mode_controller.h"
 #include "brave/browser/ui/focus_mode/focus_mode_utils.h"
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
@@ -106,6 +108,18 @@ base::CallbackListSubscription BraveObserveVerticalTabFloatingMode(
     return controller->RegisterOnFocusModeToggled(std::move(closure));
   }
   return {};
+}
+
+// Notifies `closure` when the fullscreen state of `browser` changes. The
+// fullscreen controller doesn't exist yet while the vertical tab strip is being
+// constructed, so this goes through VerticalTabController, which relays the
+// notifications once the window is constructed.
+base::CallbackListSubscription BraveObserveVerticalTabFullscreen(
+    BrowserWindowInterface* browser,
+    base::RepeatingClosure closure) {
+  auto* controller = browser ? VerticalTabController::From(browser) : nullptr;
+  return CHECK_DEREF(controller)
+      .RegisterOnFullscreenStateChanged(std::move(closure));
 }
 
 bool BraveIsInVerticalTabHotCorner(const gfx::PointF& point_in_screen,
