@@ -8,17 +8,24 @@
 // ZCashCoreHost over MojoFacade and runs the wasm core in its Worker without
 // SharedArrayBuffer.
 
+#include <array>
 #include <memory>
 #include <optional>
 #include <string>
 #include <utility>
 
+#include "base/containers/span.h"
+#include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
+#include "base/json/json_writer.h"
 #include "base/memory/raw_ptr.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
+#include "base/strings/sys_string_conversions.h"
 #include "base/test/ios/wait_util.h"
 #include "base/test/test_future.h"
 #include "base/time/time.h"
+#include "base/values.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 #include "brave/components/zcash_core/resources/grit/zcash_core_generated_map.h"
@@ -203,6 +210,29 @@ class ZCashCorePageTest : public WebTestWithWebState {
 
   wallet_mojom::ZCashCore* core() { return host_.core().get(); }
 
+  // Whether the core's wasm memory holds `bytes` (the page's probe), or
+  // nullopt if the probe didn't answer.
+  std::optional<bool> CoreMemoryContains(base::span<const uint8_t> bytes) {
+    base::ListValue pattern;
+    for (uint8_t byte : bytes) {
+      pattern.Append(byte);
+    }
+    ExecuteJavaScript(base::SysUTF8ToNSString(base::StrCat(
+        {"window.zcashProbe = undefined; "
+         "zcashCoreMemoryContainsForTesting(",
+         *base::WriteJson(pattern), ").then(v => window.zcashProbe = v)"})));
+    __block id result = nil;
+    if (!WaitUntilConditionOrTimeout(kCallTimeout,
+                                     /*run_message_loop=*/true, ^{
+                                       result = ExecuteJavaScript(
+                                           @"window.zcashProbe");
+                                       return result != nil;
+                                     })) {
+      return std::nullopt;
+    }
+    return [result boolValue];
+  }
+
  private:
   TestZCashCoreHost host_;
   std::unique_ptr<TestZCashCoreUIFactory> factory_;
@@ -238,6 +268,48 @@ TEST_F(ZCashCorePageTest, TreeCallFailsWithoutChannel) {
   ASSERT_TRUE(truncate.Get<1>());
   EXPECT_NE(truncate.Get<1>()->find("no storage channel"), std::string::npos)
       << *truncate.Get<1>();
+}
+
+// The seed goes as bytes over MojoFacade, the keys match zcash-test-vectors
+// and the seed doesn't linger in the core's memory.
+TEST_F(ZCashCorePageTest, DeriveOrchardAccountsFromBytes) {
+  ASSERT_NO_FATAL_FAILURE(LoadAndBind());
+  std::array<uint8_t, 32> seed;
+  for (size_t i = 0; i < seed.size(); ++i) {
+    seed[i] = static_cast<uint8_t>(i);
+  }
+  base::test::TestFuture<
+      std::optional<std::vector<wallet_mojom::ZCashCoreOrchardAccountKeysPtr>>,
+      const std::optional<std::string>&>
+      keys;
+  core()->DeriveOrchardAccounts(
+      wallet_mojom::ZCashCoreSecret::NewBytes(base::ToVector(seed)),
+      seed.size(), /*testnet=*/false, {0, 1}, keys.GetCallback());
+  ASSERT_TRUE(WaitFor(keys));
+  ASSERT_EQ(keys.Get<1>(), std::nullopt);
+  const auto& accounts = keys.Get<0>();
+  ASSERT_TRUE(accounts);
+  ASSERT_EQ(accounts->size(), 2u);
+  // zcash-test-vectors.
+  EXPECT_EQ(base::HexEncodeLower(base::span(accounts->at(0)->fvk).first(12u)),
+            "7648764a4567b7165410bc31");
+
+  // Native derivation isn't linkable here; zcash_core_browsertest.cc checks
+  // the same wasm derivation against it.
+  for (uint32_t account : {0u, 1u}) {
+    SCOPED_TRACE(account);
+    const auto& derived = *accounts->at(account);
+    EXPECT_EQ(derived.account, account);
+    EXPECT_EQ(derived.fvk.size(), 96u);
+    EXPECT_EQ(derived.spending_key.size(), 32u);
+  }
+  EXPECT_NE(accounts->at(0)->fvk, accounts->at(1)->fvk);
+
+  // The probe works: it finds a message from the core's data segment.
+  EXPECT_EQ(
+      CoreMemoryContains(base::byte_span_from_cstring("secret too large")),
+      true);
+  EXPECT_EQ(CoreMemoryContains(seed), false) << "seed left in core memory";
 }
 
 }  // namespace web
