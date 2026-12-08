@@ -91,6 +91,7 @@ TEST_F(BraveAdsOrderFetcherTest, ForwardsShouldExtractFlagsToCallback) {
 
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
+  ASSERT_TRUE(mojom_order_extraction_patterns);
   order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
@@ -117,6 +118,7 @@ TEST_F(BraveAdsOrderFetcherTest, RejectsIdNotMatchingValidationPattern) {
 
   mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
       mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
   mojom_order_extraction_patterns->id =
       mojom::OrderIdExtractionPatternsInfo::New();
   mojom_order_extraction_patterns->id->validation_pattern =
@@ -124,6 +126,7 @@ TEST_F(BraveAdsOrderFetcherTest, RejectsIdNotMatchingValidationPattern) {
 
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
+  ASSERT_TRUE(mojom_order_extraction_patterns);
   order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
@@ -150,6 +153,7 @@ TEST_F(BraveAdsOrderFetcherTest, AcceptsIdMatchingValidationPattern) {
 
   mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
       mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
   mojom_order_extraction_patterns->id =
       mojom::OrderIdExtractionPatternsInfo::New();
   mojom_order_extraction_patterns->id->validation_pattern =
@@ -157,6 +161,7 @@ TEST_F(BraveAdsOrderFetcherTest, AcceptsIdMatchingValidationPattern) {
 
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
+  ASSERT_TRUE(mojom_order_extraction_patterns);
   order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
@@ -183,9 +188,86 @@ TEST_F(BraveAdsOrderFetcherTest, RejectsIdLongerThanMaxFieldLength) {
         std::move(callback).Run(std::move(mojom_extracted_order));
       });
 
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
-  order_fetcher_->FetchOrder(*mojom::OrderExtractionPatternsInfo::New(),
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
+                             test_future.GetCallback());
+
+  // Assert
+  const auto& [should_extract_id, should_extract_value, mojom_extracted_order] =
+      test_future.Get();
+  ASSERT_TRUE(mojom_extracted_order);
+  EXPECT_FALSE(mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderFetcherTest, RejectsIdWithNoApplicableValidationPattern) {
+  // Arrange
+  NavigateAndCommit(GURL("https://corge.example/checkout"));
+
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                   mojom::OrderExtractor::ExtractOrderCallback callback) {
+        mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+            mojom::ExtractedOrderInfo::New();
+        mojom_extracted_order->id = "ABC12345";
+        std::move(callback).Run(std::move(mojom_extracted_order));
+      });
+
+  // ID extraction is requested, but no validation pattern is configured for
+  // it, so the order ID the renderer claims can't be properly checked.
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+
+  // Act
+  base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
+                             test_future.GetCallback());
+
+  // Assert
+  const auto& [should_extract_id, should_extract_value, mojom_extracted_order] =
+      test_future.Get();
+  ASSERT_TRUE(mojom_extracted_order);
+  EXPECT_FALSE(mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderFetcherTest, DoesNotReturnIdWhenIdWasNotRequested) {
+  // Arrange
+  NavigateAndCommit(GURL("https://corge.example/checkout"));
+
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                   mojom::OrderExtractor::ExtractOrderCallback callback) {
+        // The renderer is not trusted to honor `should_extract_id`, so this
+        // simulates it returning an ID anyway.
+        mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+            mojom::ExtractedOrderInfo::New();
+        mojom_extracted_order->id = "ABC12345";
+        std::move(callback).Run(std::move(mojom_extracted_order));
+      });
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = false;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->validation_pattern =
+      R"RE2(^[A-Za-z0-9]{8}$)RE2";
+
+  // Act
+  base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
   // Assert
@@ -209,9 +291,19 @@ TEST_F(BraveAdsOrderFetcherTest, RejectsIdThatIsACreditCardNumber) {
         std::move(callback).Run(std::move(mojom_extracted_order));
       });
 
+  // A permissive pattern that the credit card number itself still matches,
+  // so this exercises the credit card check rather than a missing pattern.
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->validation_pattern = R"RE2(^\d{16}$)RE2";
+
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
-  order_fetcher_->FetchOrder(*mojom::OrderExtractionPatternsInfo::New(),
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
   // Assert
@@ -236,9 +328,14 @@ TEST_F(BraveAdsOrderFetcherTest, RejectsValueThatIsACreditCardNumber) {
         std::move(callback).Run(std::move(mojom_extracted_order));
       });
 
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_value = true;
+
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
-  order_fetcher_->FetchOrder(*mojom::OrderExtractionPatternsInfo::New(),
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
   // Assert
@@ -264,9 +361,14 @@ TEST_F(BraveAdsOrderFetcherTest, RejectsValueThatIsNotABareNumber) {
         std::move(callback).Run(std::move(mojom_extracted_order));
       });
 
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_value = true;
+
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
-  order_fetcher_->FetchOrder(*mojom::OrderExtractionPatternsInfo::New(),
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
   // Assert
@@ -274,6 +376,77 @@ TEST_F(BraveAdsOrderFetcherTest, RejectsValueThatIsNotABareNumber) {
       test_future.Get();
   ASSERT_TRUE(mojom_extracted_order);
   EXPECT_FALSE(mojom_extracted_order->value);
+  EXPECT_FALSE(mojom_extracted_order->currency);
+}
+
+TEST_F(BraveAdsOrderFetcherTest, DoesNotReturnValueWhenValueWasNotRequested) {
+  // Arrange
+  NavigateAndCommit(GURL("https://corge.example/checkout"));
+
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                   mojom::OrderExtractor::ExtractOrderCallback callback) {
+        // The renderer is not trusted to honor `should_extract_value`, so
+        // this simulates it returning an order value anyway.
+        mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+            mojom::ExtractedOrderInfo::New();
+        mojom_extracted_order->value = "29.85";
+        mojom_extracted_order->currency = "USD";
+        std::move(callback).Run(std::move(mojom_extracted_order));
+      });
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_value = false;
+
+  // Act
+  base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
+                             test_future.GetCallback());
+
+  // Assert
+  const auto& [should_extract_id, should_extract_value, mojom_extracted_order] =
+      test_future.Get();
+  ASSERT_TRUE(mojom_extracted_order);
+  EXPECT_FALSE(mojom_extracted_order->value);
+  EXPECT_FALSE(mojom_extracted_order->currency);
+}
+
+TEST_F(BraveAdsOrderFetcherTest, RejectsCurrencyThatIsNotAWellFormedCode) {
+  // Arrange
+  NavigateAndCommit(GURL("https://corge.example/checkout"));
+
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                   mojom::OrderExtractor::ExtractOrderCallback callback) {
+        mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+            mojom::ExtractedOrderInfo::New();
+        mojom_extracted_order->value = "29.85";
+        mojom_extracted_order->currency = "not-a-currency-code";
+        std::move(callback).Run(std::move(mojom_extracted_order));
+      });
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_value = true;
+
+  // Act
+  base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
+                             test_future.GetCallback());
+
+  // Assert
+  const auto& [should_extract_id, should_extract_value, mojom_extracted_order] =
+      test_future.Get();
+  ASSERT_TRUE(mojom_extracted_order);
+  // The order value is still meaningful without a well-formed currency, so
+  // it is kept even though the currency is discarded.
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
   EXPECT_FALSE(mojom_extracted_order->currency);
 }
 
@@ -292,9 +465,14 @@ TEST_F(BraveAdsOrderFetcherTest, AcceptsValueThatIsABareNumber) {
         std::move(callback).Run(std::move(mojom_extracted_order));
       });
 
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_value = true;
+
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
-  order_fetcher_->FetchOrder(*mojom::OrderExtractionPatternsInfo::New(),
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
   // Assert
@@ -322,9 +500,14 @@ TEST_F(BraveAdsOrderFetcherTest, AcceptsValueWithSpaceGroupingSeparator) {
         std::move(callback).Run(std::move(mojom_extracted_order));
       });
 
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_value = true;
+
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr> test_future;
-  order_fetcher_->FetchOrder(*mojom::OrderExtractionPatternsInfo::New(),
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              test_future.GetCallback());
 
   // Assert
@@ -360,17 +543,26 @@ TEST_F(BraveAdsOrderFetcherTest, AbandonsPreviousFetchOnNewFetch) {
         std::move(callback).Run(std::move(mojom_extracted_order));
       });
 
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->validation_pattern = R"RE2(^\d{14}$)RE2";
+
   // Act
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr>
       first_test_future;
-  order_fetcher_->FetchOrder(*mojom::OrderExtractionPatternsInfo::New(),
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              first_test_future.GetCallback());
   ASSERT_TRUE(
       base::test::RunUntil([&] { return !first_pending_reply.is_null(); }));
 
   base::test::TestFuture<bool, bool, mojom::ExtractedOrderInfoPtr>
       second_test_future;
-  order_fetcher_->FetchOrder(*mojom::OrderExtractionPatternsInfo::New(),
+  ASSERT_TRUE(mojom_order_extraction_patterns);
+  order_fetcher_->FetchOrder(*mojom_order_extraction_patterns,
                              second_test_future.GetCallback());
 
   // The abandoned first fetch's extractor still answers, late.
