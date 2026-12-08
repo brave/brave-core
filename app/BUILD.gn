@@ -210,6 +210,7 @@ source_set("unit_tests") {
     "//components/stream_transport/internal:features",
     "//components/subresource_filter/core/common",
     "//components/sync/base:features",
+    "//components/universal_optout:features",
     "//components/user_education/common",
     "//components/webapps/browser",
     "//extensions/buildflags",
