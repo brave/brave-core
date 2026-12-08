@@ -265,7 +265,8 @@ CosmeticFiltersJSHandler::CosmeticFiltersJSHandler(
       isolated_world_id_(isolated_world_id),
       enabled_1st_party_cf_(false),
       v8_value_converter_(content::V8ValueConverter::Create()) {
-  EnsureConnected();
+  // Bind early: the first navigation makes a synchronous call on this remote.
+  GetCosmeticFiltersResources();
 
   render_frame_->GetAssociatedInterfaceRegistry()
       ->AddInterface<mojom::CosmeticFiltersAgent>(base::BindRepeating(
@@ -282,10 +283,7 @@ CosmeticFiltersJSHandler::~CosmeticFiltersJSHandler() = default;
 
 void CosmeticFiltersJSHandler::HiddenClassIdSelectors(
     const std::string& input) {
-  if (!EnsureConnected())
-    return;
-
-  cosmetic_filters_resources_->HiddenClassIdSelectors(
+  GetCosmeticFiltersResources().HiddenClassIdSelectors(
       input, exceptions_,
       base::BindOnce(&CosmeticFiltersJSHandler::OnHiddenClassIdSelectors,
                      base::Unretained(this)));
@@ -575,21 +573,17 @@ void CosmeticFiltersJSHandler::BindFunctionToObject(
       .Check();
 }
 
-bool CosmeticFiltersJSHandler::EnsureConnected() {
+mojom::CosmeticFiltersResources&
+CosmeticFiltersJSHandler::GetCosmeticFiltersResources() {
   if (!cosmetic_filters_resources_.is_bound()) {
     render_frame_->GetBrowserInterfaceBroker().GetInterface(
         cosmetic_filters_resources_.BindNewPipeAndPassReceiver());
-    cosmetic_filters_resources_.set_disconnect_handler(
-        base::BindOnce(&CosmeticFiltersJSHandler::OnRemoteDisconnect,
-                       weak_ptr_factory_.GetWeakPtr()));
+    // Reconnecting on disconnect would spin forever when the browser drops
+    // every new pipe; the next use rebinds instead.
+    cosmetic_filters_resources_.reset_on_disconnect();
   }
 
-  return cosmetic_filters_resources_.is_bound();
-}
-
-void CosmeticFiltersJSHandler::OnRemoteDisconnect() {
-  cosmetic_filters_resources_.reset();
-  EnsureConnected();
+  return *cosmetic_filters_resources_;
 }
 
 void CosmeticFiltersJSHandler::Bind(
@@ -618,8 +612,9 @@ bool CosmeticFiltersJSHandler::ProcessURL(
   enabled_1st_party_cf_ = false;
 
   // Trivially, don't make exceptions for malformed URLs.
-  if (!EnsureConnected() || url_.is_empty() || !url_.is_valid())
+  if (url_.is_empty() || !url_.is_valid()) {
     return false;
+  }
 
   auto* content_settings = GetWebContentSettingsClient(render_frame_);
   CHECK(content_settings);
@@ -647,7 +642,7 @@ bool CosmeticFiltersJSHandler::ProcessURL(
     SCOPED_UMA_HISTOGRAM_TIMER_MICROS(
         "Brave.CosmeticFilters.UrlCosmeticResources");
     TRACE_EVENT1("brave.adblock", "UrlCosmeticResources", "url", url_.spec());
-    cosmetic_filters_resources_->UrlCosmeticResources(
+    GetCosmeticFiltersResources().UrlCosmeticResources(
         url_.spec(), enabled_1st_party_cf_,
         base::BindOnce(&CosmeticFiltersJSHandler::OnUrlCosmeticResources,
                        base::Unretained(this), std::move(callback.value())));
@@ -657,7 +652,7 @@ bool CosmeticFiltersJSHandler::ProcessURL(
     SCOPED_UMA_HISTOGRAM_TIMER_MICROS(
         "Brave.CosmeticFilters.UrlCosmeticResourcesSync");
     base::Value result;
-    cosmetic_filters_resources_->UrlCosmeticResources(
+    GetCosmeticFiltersResources().UrlCosmeticResources(
         url_.spec(), enabled_1st_party_cf_, &result);
 
     auto* dict = result.GetIfDict();
@@ -671,9 +666,6 @@ bool CosmeticFiltersJSHandler::ProcessURL(
 void CosmeticFiltersJSHandler::OnUrlCosmeticResources(
     base::OnceClosure callback,
     base::Value result) {
-  if (!EnsureConnected())
-    return;
-
   auto* dict = result.GetIfDict();
   if (dict)
     resources_dict_ = std::move(*dict);
