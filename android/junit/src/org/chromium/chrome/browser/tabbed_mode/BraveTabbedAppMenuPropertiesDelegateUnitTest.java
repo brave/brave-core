@@ -56,6 +56,8 @@ import org.chromium.base.test.BaseRobolectricTestRule;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.base.test.util.Features.EnableFeatures;
+import org.chromium.brave.browser.extensions.BraveAndroidExtensions;
+import org.chromium.brave.browser.extensions.BraveAndroidExtensionsJni;
 import org.chromium.brave.browser.extensions.BraveExtensionsMenuCoordinator;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
@@ -173,6 +175,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
     @Mock private ToolbarManager mToolbarManager;
     @Mock private LayoutStateProvider mLayoutStateProvider;
     @Mock private ManagedBrowserUtils.Natives mManagedBrowserUtilsJniMock;
+    @Mock private BraveAndroidExtensions.Natives mBraveAndroidExtensionsJniMock;
     @Mock private Profile mProfile;
     @Mock private AppMenuDelegate mAppMenuDelegate;
     @Mock private ModalDialogManager mDialogManager;
@@ -255,6 +258,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
         when(mIncognitoTabModel.isIncognito()).thenReturn(true);
         when(mTabModel.getProfile()).thenReturn(mProfile);
         ManagedBrowserUtilsJni.setInstanceForTesting(mManagedBrowserUtilsJniMock);
+        BraveAndroidExtensionsJni.setInstanceForTesting(mBraveAndroidExtensionsJniMock);
         ProfileManager.setLastUsedProfileForTesting(mProfile);
         WebsitePreferenceBridgeJni.setInstanceForTesting(mWebsitePreferenceBridgeJniMock);
         OfflinePageUtils.setInstanceForTesting(mOfflinePageUtils);
@@ -538,6 +542,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
     public void testRequestDesktopSite_WebStore_NotShown() {
         setUpMocksForPageMenu();
         setMenuOptions(new MenuOptions());
+        when(mBraveAndroidExtensionsJniMock.areAllowed()).thenReturn(true);
         when(mWebContents.getLastCommittedUrl())
                 .thenReturn(new GURL("https://chromewebstore.google.com/detail/abc"));
 
@@ -561,11 +566,14 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
                         R.id.request_desktop_site_id));
     }
 
+    // The Brave flag is on, but a companion feature is off.
     @Test
     @Config(qualifiers = "sw320dp")
-    public void testRequestDesktopSite_WebStoreExtensionsDisabled_Shown() {
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testRequestDesktopSite_WebStoreExtensionsNotAllowed_Shown() {
         setUpMocksForPageMenu();
         setMenuOptions(new MenuOptions());
+        when(mBraveAndroidExtensionsJniMock.areAllowed()).thenReturn(false);
         when(mWebContents.getLastCommittedUrl())
                 .thenReturn(new GURL("https://chromewebstore.google.com/detail/abc"));
 
