@@ -204,7 +204,7 @@ const RealEmailRow = styled(Row)`
 // Component
 // ---------------------------------------------------------------------------
 
-const EmailAliasesPromo = ({
+export const EmailAliasesPromo = ({
   onClose,
   onGetStarted,
 }: {
