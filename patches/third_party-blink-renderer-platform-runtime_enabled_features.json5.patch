@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde6ca1f1e1 100644
+index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..c8f3615ba759bebbf729854214fe50dd5b7939d6 100644
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 @@ -185,6 +185,14 @@
@@ -156,7 +156,16 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        status: {"default": "stable"},
      },
      {
-@@ -4418,6 +4450,8 @@
+@@ -3938,6 +3970,8 @@
+     {
+       // Gates the navigator.globalPrivacyControl JavaScript API.
+       name: "GlobalPrivacyControlApi",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: "stable",
+     },
+     {
+@@ -4418,6 +4452,8 @@
      {
        // https://chromestatus.com/feature/5152834368700416
        name: "InstallElement",
@@ -165,7 +174,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        status: {
          "Android": "",
          "iOS": "",
-@@ -4523,7 +4557,8 @@
+@@ -4523,7 +4559,8 @@
          "Android": "stable",
          "default": "",
        },
@@ -175,7 +184,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -5821,6 +5856,8 @@
+@@ -5821,6 +5858,8 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",
@@ -184,7 +193,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        status: "stable",
      },
      {
-@@ -5900,11 +5937,15 @@
+@@ -5900,11 +5939,15 @@
      },
      {
        name: "ProfilerAPI",
@@ -200,7 +209,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        origin_trial_feature_name: "JSSelfProfilingInDedicatedWorker",
        status: "experimental",
      },
-@@ -6039,6 +6080,8 @@
+@@ -6039,6 +6082,8 @@
      // but we still keep this flag for future phase tests.
      {
        name: "ReduceUserAgentMinorVersion",
@@ -209,7 +218,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        status: "stable",
      },
      {
-@@ -7859,7 +7902,8 @@
+@@ -7859,7 +7904,8 @@
          "Android": "stable",
          "default": "",
        },
@@ -219,7 +228,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -8047,6 +8091,8 @@
+@@ -8047,6 +8093,8 @@
      },
      {
        name: "UserMediaElement",
@@ -228,7 +237,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        status: "stable",
        public: true,
      },
-@@ -8193,6 +8239,8 @@
+@@ -8193,6 +8241,8 @@
      {
        // https://chromestatus.com/feature/5183481574850560
        name: "WebAppInstallation",
@@ -237,7 +246,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        status: {
          "Android": "",
          "iOS": "",
-@@ -8528,6 +8576,7 @@
+@@ -8528,6 +8578,7 @@
        origin_trial_feature_name: "WebMCP",
        origin_trial_allows_third_party: true,
        public: true,
@@ -245,7 +254,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
        base_feature_status: "enabled",
        copied_from_base_feature_if: "overridden",
        // Note that `depends_on` isn't supported by origin trials.
-@@ -8537,7 +8586,7 @@
+@@ -8537,7 +8588,7 @@
          "WebMCPFormAssociatedCustomElements",
          "WebMCPv2"
        ],
@@ -254,7 +263,7 @@ index f94244cf9cae14544bcc19dc11bf8c34635b6c3e..9ec13cdf268916c4b2091f5cb8c95cde
      },
      {
        name: "WebMCPContinuations",
-@@ -9009,5 +9058,10 @@
+@@ -9009,5 +9060,10 @@
        // crbug.com/435623334.
        name: "XSLTSpecialTrial",
      },
