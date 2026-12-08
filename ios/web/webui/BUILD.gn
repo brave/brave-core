@@ -53,16 +53,22 @@ source_set("ios_web_webui_inttests") {
   testonly = true
   sources = [
     "web_ui_inttest.mm",
+    "zcash_core_host_inttest.mm",
     "zcash_core_page_inttest.mm",
     "zcash_core_spike_inttest.mm",
   ]
   deps = [
     "//base",
     "//base/test:test_support",
+    "//brave/components/brave_component_updater/browser:test_support",
+    "//brave/components/brave_wallet/browser",
+    "//brave/components/brave_wallet/browser/internal:orchard_bundle",
+    "//brave/components/brave_wallet/browser/internal:test_support",
     "//brave/components/brave_wallet/common:common_constants",
     "//brave/components/brave_wallet/common:mojom",
     "//brave/components/brave_wallet_ui/zcash_core:zcash_core_generated",
     "//brave/components/resources:static_resources",
+    "//brave/ios/browser/brave_wallet/zcash_core",
     "//brave/ios/web/test:resources",
     "//brave/ios/web/test:zcash_spike_mojom",
     "//brave/ios/web/test/zcash_spike:zcash_spike_generated",
@@ -76,7 +82,9 @@ source_set("ios_web_webui_inttests") {
     "//ios/web/public/test/fakes",
     "//ios/web/public/webui",
     "//ios/web/test:test_constants",
+    "//ios/web/test:test_support",
     "//ios/web/web_state:web_state_impl_header",
+    "//ios/web/web_state/ui:web_controller_header",
     "//ios/web/webui",
     "//mojo/public/cpp/bindings",
     "//services/network/public/mojom:mojom_content_security_policy",
