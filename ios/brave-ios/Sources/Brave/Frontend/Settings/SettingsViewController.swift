@@ -876,6 +876,15 @@ class SettingsViewController: TableViewController {
       tabs.rows.append(privateTabsRow)
     }
 
+    tabs.rows.append(
+      .boolRow(
+        title: Strings.TabsSettings.enableToolbarGesturesTitle,
+        detailText: Strings.TabsSettings.enableToolbarGesturesDescription,
+        option: Preferences.General.toolbarGesturesEnabled,
+        image: UIImage(braveSystemNamed: "leo.finger.swipe-left")
+      )
+    )
+
     if FeatureList.kQuickViewEnabled.enabled {
       var quickViewRow = Row(
         text: Strings.TabsSettings.openLinkInQuickViewModeTitle,
