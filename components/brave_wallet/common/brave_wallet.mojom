@@ -2836,6 +2836,9 @@ interface BraveWalletServiceObserver {
   // Fired when the default Cardano wallet setting changes
   OnDefaultCardanoWalletChanged(DefaultWallet wallet);
 
+  // Fired when the default Polkadot wallet setting changes
+  OnDefaultPolkadotWalletChanged(DefaultWallet wallet);
+
   // Fired when the default base currency changes (e.g. USD -> CAD)
   OnDefaultBaseCurrencyChanged(string currency);
 
@@ -3072,12 +3075,16 @@ interface BraveWalletService {
 
   GetDefaultCardanoWallet() => (DefaultWallet default_wallet);
 
+  GetDefaultPolkadotWallet() => (DefaultWallet default_wallet);
+
   // Modifies the default wallet setting
   SetDefaultEthereumWallet(DefaultWallet default_wallet);
 
   SetDefaultSolanaWallet(DefaultWallet default_wallet);
 
   SetDefaultCardanoWallet(DefaultWallet default_wallet);
+
+  SetDefaultPolkadotWallet(DefaultWallet default_wallet);
 
   // Obtains the default base currency
   GetDefaultBaseCurrency() => (string currency);

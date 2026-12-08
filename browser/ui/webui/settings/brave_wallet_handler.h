@@ -40,6 +40,7 @@ class BraveWalletHandler : public settings::SettingsPageUIHandler {
   void GetAutoLockMinutes(const base::ListValue& args);
   void GetSolanaProviderOptions(const base::ListValue& args);
   void GetCardanoProviderOptions(const base::ListValue& args);
+  void GetPolkadotProviderOptions(const base::ListValue& args);
   void GetTransactionSimulationOptInStatusOptions(const base::ListValue& args);
   void RemoveChain(const base::ListValue& args);
   void ResetChain(const base::ListValue& args);
@@ -55,6 +56,7 @@ class BraveWalletHandler : public settings::SettingsPageUIHandler {
   void IsCardanoEnabled(const base::ListValue& args);
   void IsPolkadotEnabled(const base::ListValue& args);
   void IsCardanoDAppSupportEnabled(const base::ListValue& args);
+  void IsPolkadotDAppSupportEnabled(const base::ListValue& args);
   void IsTransactionSimulationsEnabled(const base::ListValue& args);
   void SetWalletInPrivateWindowsEnabled(const base::ListValue& args);
   void GetWalletInPrivateWindowsEnabled(const base::ListValue& args);

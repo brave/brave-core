@@ -147,6 +147,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterIntegerPref(
       kDefaultCardanoWallet,
       static_cast<int>(brave_wallet::mojom::DefaultWallet::BraveWallet));
+  registry->RegisterIntegerPref(
+      kDefaultPolkadotWallet,
+      static_cast<int>(brave_wallet::mojom::DefaultWallet::BraveWallet));
   registry->RegisterStringPref(kDefaultBaseCurrency, "USD");
   registry->RegisterBooleanPref(kShowWalletIconOnToolbar, true);
   registry->RegisterDictionaryPref(kBraveWalletKeyrings);

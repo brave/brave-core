@@ -39,6 +39,7 @@ async function refreshWalletInfo(listenerApi: ListenerApi) {
       'DefaultEthWallet',
       'DefaultSolWallet',
       'DefaultAdaWallet',
+      'DefaultDotWallet',
       'IsMetaMaskInstalled',
       // So backup warning banner updates when wallet is restored natively (e.g. iOS)
       'IsWalletBackedUp',

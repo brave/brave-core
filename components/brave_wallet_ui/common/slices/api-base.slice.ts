@@ -65,6 +65,7 @@ export function createWalletApiBase() {
       'DefaultEthWallet',
       'DefaultSolWallet',
       'DefaultAdaWallet',
+      'DefaultDotWallet',
       'IsMetaMaskInstalled',
       'IsPrivateWindow',
       'PendingAddChainRequests',
