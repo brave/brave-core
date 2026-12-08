@@ -59,8 +59,9 @@ class CosmeticFiltersJSHandler : public mojom::CosmeticFiltersAgent {
                             v8::Local<v8::Object> javascript_object,
                             const std::string& name,
                             const base::RepeatingCallback<Sig>& callback);
-  bool EnsureConnected();
-  void OnRemoteDisconnect();
+  // The only way to reach the remote: binds it on first use, and again after a
+  // disconnect reset it.
+  mojom::CosmeticFiltersResources& GetCosmeticFiltersResources();
 
   void Bind(
       mojo::PendingAssociatedReceiver<mojom::CosmeticFiltersAgent> receiver);
