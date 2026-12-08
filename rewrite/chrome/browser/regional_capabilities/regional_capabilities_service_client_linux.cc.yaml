@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Fetch the Linux country from the device locale.
+
+      Upstream only reads the variations permanent country on Linux, which
+      doesn't follow the user's locale, so features keyed on the country (such
+      as the default search engine) wouldn't switch with it. Fall back on the
+      platform-neutral implementation instead.
+    regex:
+      re_pattern:
+        '(RegionalCapabilitiesServiceClientLinux::FetchCountryId\(\s*CountryIdCallback
+        (\w+)\) \{)\s*std::move\(\2\)\.Run\(variations_permanent_country_id_\);'
+      replace: |-
+        \1
+          RegionalCapabilitiesServiceClientBase::FetchCountryId(
+              std::move(\2));

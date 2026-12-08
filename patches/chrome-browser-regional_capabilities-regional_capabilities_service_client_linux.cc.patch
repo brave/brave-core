@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/regional_capabilities/regional_capabilities_service_client_linux.cc b/chrome/browser/regional_capabilities/regional_capabilities_service_client_linux.cc
+index 221b71825ee6486ef29de40127f1e7f7657c0507..3850ef6bf46d5effcc3079249c4fb5047df95d98 100644
+--- a/chrome/browser/regional_capabilities/regional_capabilities_service_client_linux.cc
++++ b/chrome/browser/regional_capabilities/regional_capabilities_service_client_linux.cc
+@@ -30,7 +30,8 @@ RegionalCapabilitiesServiceClientLinux::
+ 
+ void RegionalCapabilitiesServiceClientLinux::FetchCountryId(
+     CountryIdCallback on_country_id_fetched) {
+-  std::move(on_country_id_fetched).Run(variations_permanent_country_id_);
++  RegionalCapabilitiesServiceClientBase::FetchCountryId(
++      std::move(on_country_id_fetched));
+ }
+ 
+ }  // namespace regional_capabilities
