@@ -95,7 +95,7 @@
 
   @media (max-width: 1024px) {
     // Leave part of the page visible behind the drawer on narrow screens.
-    --navigation-width: clamp(260px, 80vw, 320px);
+    --navigation-width: 80vw;
     position: fixed;
     z-index: 2;
     box-shadow:
