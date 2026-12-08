@@ -20,8 +20,8 @@
 #include "base/sequence_checker.h"
 #include "base/thread_annotations.h"
 #include "brave/components/brave_vpn/browser/v2/agent/agent_client.h"
-#include "brave/components/brave_vpn/browser/v2/agent/agent_identity.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
+#include "brave/components/brave_vpn/common/v2/server_process_identity.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver_set.h"
@@ -106,7 +106,7 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   // transport that comes up with no identity to verify against. Read
   // off-sequence.
   void set_identity_result(
-      std::optional<AgentIdentity::VerificationResult> result) {
+      std::optional<ServerProcessIdentity::VerificationResult> result) {
     identity_result_.store(result);
   }
 
@@ -211,8 +211,8 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
 
   std::atomic<bool> server_name_available_{true};
   std::atomic<bool> transport_fails_{false};
-  std::atomic<std::optional<AgentIdentity::VerificationResult>>
-      identity_result_{AgentIdentity::VerificationResult::kAccepted};
+  std::atomic<std::optional<ServerProcessIdentity::VerificationResult>>
+      identity_result_{ServerProcessIdentity::VerificationResult::kAccepted};
   std::atomic<int> connect_attempts_{0};
 
   // Receiver ids that completed a successful Initialize(). The real agent

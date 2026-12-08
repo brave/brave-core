@@ -69,7 +69,8 @@ std::optional<AgentClient::Transport> ConnectToAgentServer(
   // Capture the identity before accepting the invitation: that consumes the
   // endpoint and with it any chance of pinning the peer from the transport.
   AgentClient::Transport transport;
-  transport.identity = AgentIdentity::Create(endpoint);
+  transport.identity = ServerProcessIdentity::Create(
+      endpoint, ServerProcessIdentity::AccountScope::kAnyAccount);
   transport.pipe =
       mojo::IncomingInvitation::AcceptIsolated(std::move(endpoint));
   if (!transport.pipe.is_valid()) {
@@ -349,7 +350,8 @@ void AgentClient::OnInitializeResult(mojom::InitializeResult result) {
       &AgentClient::OnAgentVerified, connection_weak_factory_.GetWeakPtr()));
 }
 
-void AgentClient::OnAgentVerified(AgentIdentity::VerificationResult result) {
+void AgentClient::OnAgentVerified(
+    ServerProcessIdentity::VerificationResult result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   // Unlike the Mojo handshake replies, this one is not carried by |provider_|,
@@ -361,17 +363,17 @@ void AgentClient::OnAgentVerified(AgentIdentity::VerificationResult result) {
   }
 
   switch (result) {
-    case AgentIdentity::VerificationResult::kAccepted:
+    case ServerProcessIdentity::VerificationResult::kAccepted:
       break;
 
-    case AgentIdentity::VerificationResult::kRejected:
+    case ServerProcessIdentity::VerificationResult::kRejected:
       // A verdict about the binary serving this connection, which does not
       // change while it runs.
       VLOG(1) << "Agent failed verification";
       EnterUnavailable(Error::kUnexpectedBehavior);
       return;
 
-    case AgentIdentity::VerificationResult::kInconclusive:
+    case ServerProcessIdentity::VerificationResult::kInconclusive:
       // No identity message, image replaced mid-update, cert rotated. Not a
       // verdict, so a fresh connection may succeed.
       VLOG(1) << "Agent could not be verified";

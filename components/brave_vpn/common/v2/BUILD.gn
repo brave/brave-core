@@ -35,13 +35,21 @@ source_set("common") {
     sources += [
       "agent_utils.cc",
       "agent_utils.h",
+      "server_process_identity.cc",
+      "server_process_identity.h",
     ]
 
     if (is_mac) {
       sources += [
         "identity_channel_mac.cc",
         "identity_channel_mac.h",
+        "server_process_identity_mac.cc",
       ]
+      libs = [ "bsm" ]
+    } else if (is_linux) {
+      sources += [ "server_process_identity_linux.cc" ]
+    } else if (is_win) {
+      sources += [ "server_process_identity_win.cc" ]
     }
 
     deps += [ ":branding_buildflags" ]
@@ -49,6 +57,22 @@ source_set("common") {
     public_deps += [
       "//base",
       "//mojo/public/cpp/platform",
+    ]
+  }
+}
+
+if (enable_brave_vpn_v2_apps) {
+  source_set("test_support") {
+    testonly = true
+
+    sources = [
+      "test/fake_server_process_identity.cc",
+      "test/fake_server_process_identity.h",
+    ]
+
+    public_deps = [
+      ":common",
+      "//base",
     ]
   }
 }
@@ -61,7 +85,10 @@ source_set("unit_tests") {
   deps = []
 
   if (enable_brave_vpn_v2_apps) {
-    sources += [ "agent_utils_unittest.cc" ]
+    sources += [
+      "agent_utils_unittest.cc",
+      "server_process_identity_unittest.cc",
+    ]
 
     if (is_mac) {
       sources += [ "identity_channel_mac_unittest.cc" ]
@@ -72,6 +99,7 @@ source_set("unit_tests") {
       ":common",
       "//base",
       "//base/test:test_config",
+      "//base/test:test_support",
       "//mojo/public/cpp/platform",
       "//testing/gtest",
     ]

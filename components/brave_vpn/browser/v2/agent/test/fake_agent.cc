@@ -15,7 +15,7 @@
 #include "base/location.h"
 #include "base/strings/strcat.h"
 #include "base/task/sequenced_task_runner.h"
-#include "brave/components/brave_vpn/browser/v2/agent/test/fake_agent_identity.h"
+#include "brave/components/brave_vpn/common/v2/test/fake_server_process_identity.h"
 #include "build/build_config.h"
 
 namespace brave_vpn::v2 {
@@ -232,9 +232,9 @@ std::optional<AgentClient::Transport> FakeAgent::Connect(
   }
 
   AgentClient::Transport transport;
-  if (const std::optional<AgentIdentity::VerificationResult> result =
+  if (const std::optional<ServerProcessIdentity::VerificationResult> result =
           identity_result_.load()) {
-    transport.identity = std::make_unique<FakeAgentIdentity>(*result);
+    transport.identity = std::make_unique<FakeServerProcessIdentity>(*result);
   }
 
   // Stands in for a connected channel plus an accepted invitation. Created here
