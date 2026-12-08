@@ -588,16 +588,30 @@ std::vector<OrchardInput> MarkedInputs() {
 
 }  // namespace
 
-// The shard tree run by the wasm core over the browser's storage (through
-// ZCashShardStore) gives the same witnesses as the in-process tree, after
-// inserts in several batches and after a rewind.
-IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, ShardTreeMatchesNative) {
+// Live: the core reaches storage through ZCashShardStore. Snapshot: it gets
+// the records with each call and returns its writes, as on iOS.
+class ZCashCoreShardTreeBrowserTest : public ZCashCoreBrowserTest,
+                                      public testing::WithParamInterface<bool> {
+};
+
+INSTANTIATE_TEST_SUITE_P(,
+                         ZCashCoreShardTreeBrowserTest,
+                         testing::Bool(),
+                         [](const testing::TestParamInfo<bool>& info) {
+                           return info.param ? "Snapshot" : "Live";
+                         });
+
+// The shard tree run by the wasm core over the browser's storage gives the
+// same witnesses as the in-process tree, after inserts in several batches and
+// after a rewind.
+IN_PROC_BROWSER_TEST_P(ZCashCoreShardTreeBrowserTest, ShardTreeMatchesNative) {
   ASSERT_TRUE(client());
   auto* zcash =
       BraveWalletServiceFactory::GetServiceForContext(browser()->GetProfile())
           ->GetZcashWalletService();
   auto* runner = zcash->core_tree_runner_for_testing();
   ASSERT_TRUE(runner);
+  runner->set_snapshot_mode_for_testing(GetParam());
   auto& core_state = zcash->sync_state_for_testing();
 
   base::ScopedAllowBlockingForTesting allow_blocking;

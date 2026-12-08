@@ -30,6 +30,11 @@ class ZCashCoreClient;
 // it is started on the sync state, carried out by the core (which reads and
 // writes the tree through ZCashShardStore), then committed together with the
 // rest of the update or dropped on failure.
+//
+// A core that can't reach storage mid-call (iOS, see
+// ZCashCoreLauncher::SupportsSyncStorage) gets a snapshot of the records
+// instead and returns its writes, which are applied to the operation before
+// the same commit.
 class ZCashCoreTreeRunner {
  public:
   using ResultCallback = base::OnceCallback<void(
@@ -60,6 +65,11 @@ class ZCashCoreTreeRunner {
                         uint32_t checkpoint,
                         WitnessCallback callback);
 
+  // Snapshot mode even where the core can reach storage mid-call.
+  void set_snapshot_mode_for_testing(bool enabled) {
+    snapshot_mode_for_testing_ = enabled;
+  }
+
  private:
   struct Apply;
   struct RewindOp;
@@ -73,18 +83,59 @@ class ZCashCoreTreeRunner {
   void ApplyNextPool(std::unique_ptr<Apply> op, bool begun);
   void OnTreeInserted(std::unique_ptr<Apply> op,
                       const std::optional<std::string>& error);
+  void InsertWithSnapshot(std::unique_ptr<Apply> op,
+                          OrchardPool pool,
+                          mojom::ZCashCoreTreeInsertRequestPtr request,
+                          bool all_shards);
+  void OnInsertSnapshot(std::unique_ptr<Apply> op,
+                        OrchardPool pool,
+                        mojom::ZCashCoreTreeInsertRequestPtr request,
+                        bool all_shards,
+                        mojom::ZCashCoreTreeSnapshotPtr snapshot);
+  void OnInsertedWithSnapshot(
+      std::unique_ptr<Apply> op,
+      OrchardPool pool,
+      mojom::ZCashCoreTreeInsertRequestPtr request,
+      bool all_shards,
+      std::optional<std::vector<mojom::ZCashCoreTreeWritePtr>> writes,
+      bool incomplete_snapshot,
+      const std::optional<std::string>& error);
+  void OnInsertWritesApplied(std::unique_ptr<Apply> op, bool applied);
 
   void StartRewind(std::unique_ptr<RewindOp> op);
   void RewindNextPool(std::unique_ptr<RewindOp> op, bool begun);
   void OnTreeTruncated(std::unique_ptr<RewindOp> op,
                        bool existed,
                        const std::optional<std::string>& error);
+  void OnTruncateSnapshot(std::unique_ptr<RewindOp> op,
+                          OrchardPool pool,
+                          mojom::ZCashCoreTreeSnapshotPtr snapshot);
+  void OnTruncatedWithSnapshot(
+      std::unique_ptr<RewindOp> op,
+      OrchardPool pool,
+      bool existed,
+      std::optional<std::vector<mojom::ZCashCoreTreeWritePtr>> writes,
+      bool incomplete_snapshot,
+      const std::optional<std::string>& error);
+  void OnTruncateWritesApplied(std::unique_ptr<RewindOp> op, bool applied);
 
   void StartWitness(std::unique_ptr<Witness> op);
   void WitnessNextNote(std::unique_ptr<Witness> op, bool begun);
   void OnWitness(std::unique_ptr<Witness> op,
                  const std::optional<std::vector<std::vector<uint8_t>>>& path,
                  const std::optional<std::string>& error);
+  void WitnessWithSnapshot(std::unique_ptr<Witness> op, bool all_shards);
+  void OnWitnessSnapshot(std::unique_ptr<Witness> op,
+                         bool all_shards,
+                         mojom::ZCashCoreTreeSnapshotPtr snapshot);
+  void OnWitnessWithSnapshot(
+      std::unique_ptr<Witness> op,
+      bool all_shards,
+      const std::optional<std::vector<std::vector<uint8_t>>>& path,
+      bool incomplete_snapshot,
+      const std::optional<std::string>& error);
+
+  bool UseSnapshots() const;
 
   // Ends the core operation and reports `message` to the op's callback.
   template <typename Op>
@@ -94,6 +145,7 @@ class ZCashCoreTreeRunner {
   raw_ref<OrchardSyncState::SequenceBound> sync_state_;
   base::circular_deque<base::OnceClosure> queue_;
   bool running_ = false;
+  bool snapshot_mode_for_testing_ = false;
 
   base::WeakPtrFactory<ZCashCoreTreeRunner> weak_ptr_factory_{this};
 };
