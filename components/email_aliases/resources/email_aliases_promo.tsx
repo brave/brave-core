@@ -23,7 +23,7 @@ import {
 } from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 import Col from './content/styles/Col'
 import Row from './content/styles/Row'
-import NytIcon from './content/assets/nyt-logo.svg'
+import PromoIcon from './content/assets/promo-logo.svg'
 import ArrowIcon from './content/assets/arrow.svg'
 import { getLocale } from '$web-common/locale'
 import './content/strings'
@@ -265,8 +265,8 @@ const EmailAliasesPromo = ({
             {/* Center — focused card */}
             <SiteCardFocused>
               <img
-                src={NytIcon}
-                alt='The New York Times'
+                src={PromoIcon}
+                alt='The Daily Chronicle'
                 style={{ alignSelf: 'center' }}
               />
               <LabelChipGroup>
