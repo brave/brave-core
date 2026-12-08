@@ -39,3 +39,9 @@ substitutions:
     regex:
       pattern: 'installer->Register(cus, base::OnceClosure());'
       replace: 'installer->Register(cus, std::move(callback));'
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/browser/widevine/widevine_utils.h

@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/webui/bookmarks/BUILD.gn b/chrome/browser/ui/webui/bookmarks/BUILD.gn
+index fe6faeda1372cbb789598220a3314933d47ecf15..5c3dc12db8fa7c5ff8ffc1400edcb598338cad0e 100644
+--- a/chrome/browser/ui/webui/bookmarks/BUILD.gn
++++ b/chrome/browser/ui/webui/bookmarks/BUILD.gn
+@@ -21,6 +21,7 @@ if (!is_android) {
+     ]
+     deps = [
+       "//base",
++      "//brave/app:brave_generated_resources_grit",
+       "//chrome/app:generated_resources",
+       "//chrome/app/theme:theme_resources",
+       "//chrome/browser/bookmarks",

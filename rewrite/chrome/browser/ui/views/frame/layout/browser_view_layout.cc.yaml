@@ -12,3 +12,10 @@ substitutions:
     rename_class:
       class_name: BrowserViewTabbedLayoutImpl
       rename: BraveBrowserViewTabbedLayoutImpl
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/browser/ui/views/frame/layout/brave_browser_view_tabbed_layout_impl.h
+        - chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h

@@ -23,3 +23,10 @@ substitutions:
       target: core
       list_name: deps
       literal: '[ "//brave/components/v8/buildflags" ]'
+
+  - description: Depend on the Brave global features `GlobalFeatures` creates.
+    insert_into_list:
+      target: core
+      list_name: deps
+      values:
+        - //brave/browser:brave_global_features

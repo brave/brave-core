@@ -1,0 +1,12 @@
+diff --git a/android_webview/browser/BUILD.gn b/android_webview/browser/BUILD.gn
+index 9e1cc1b18b603d169f941aae981444a54132ec15..8d32e73d293d3530e2a3064f077d7d7587c37d59 100644
+--- a/android_webview/browser/BUILD.gn
++++ b/android_webview/browser/BUILD.gn
+@@ -293,6 +293,7 @@ source_set("browser") {
+     "//android_webview/common:mojom",
+     "//android_webview/proto:aw_variations_seed_proto",
+     "//base",
++    "//brave/components/brave_wallet/common/buildflags",
+     "//cc",
+     "//components/android_autofill/browser:android",
+     "//components/autofill/content/browser",

@@ -24,3 +24,9 @@ substitutions:
                 (VerticalTabController::From(browser) &&
                  VerticalTabController::From(browser)
                      ->SupportsWindowTitleForVerticalTabs())
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/browser/ui/tabs/public/vertical_tab_controller.h

@@ -1,8 +1,16 @@
 diff --git a/ios/web/public/test/fakes/fake_web_client.mm b/ios/web/public/test/fakes/fake_web_client.mm
-index abbb3fc33c805f2e0ddf800fc708e391756f7a65..61e5b4f1b50c350ad1766b2c7f049149057fe2ee 100644
+index abbb3fc33c805f2e0ddf800fc708e391756f7a65..f026ec91508528f7fc7382df159dfe0761be8de2 100644
 --- a/ios/web/public/test/fakes/fake_web_client.mm
 +++ b/ios/web/public/test/fakes/fake_web_client.mm
-@@ -23,8 +23,11 @@ FakeWebClient::FakeWebClient() = default;
+@@ -8,6 +8,7 @@
+ 
+ #import "base/memory/ref_counted_memory.h"
+ #import "base/strings/sys_string_conversions.h"
++#include "ios/components/webui/web_ui_url_constants.h"
+ #import "ios/web/common/features.h"
+ #import "ios/web/common/uikit_ui_util.h"
+ #import "ios/web/public/test/error_test_util.h"
+@@ -23,8 +24,11 @@ FakeWebClient::FakeWebClient() = default;
  FakeWebClient::~FakeWebClient() = default;
  
  void FakeWebClient::AddAdditionalSchemes(Schemes* schemes) const {

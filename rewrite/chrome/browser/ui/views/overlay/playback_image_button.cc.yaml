@@ -22,3 +22,9 @@ substitutions:
     regex:
       pattern: 'vector_icons::kReplayOldIcon'
       replace: 'kLeoReloadIcon'
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/components/vector_icons/vector_icons.h

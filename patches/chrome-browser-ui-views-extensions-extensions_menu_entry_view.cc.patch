@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_entry_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_entry_view.cc
-index c194b236415f32d9d246407a58310f065f1ee48c..cb1fdad16c9687295eb362560e916e451fc6076f 100644
+index c194b236415f32d9d246407a58310f065f1ee48c..165160e90ecedec9dd029bc605c692e1ca473794 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_entry_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_entry_view.cc
-@@ -428,7 +428,7 @@ void ExtensionsMenuEntryView::UpdateContextMenuButton(
+@@ -9,6 +9,7 @@
+ #include "base/metrics/user_metrics.h"
+ #include "base/metrics/user_metrics_action.h"
+ #include "base/strings/strcat.h"
++#include "brave/components/vector_icons/vector_icons.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+@@ -428,7 +429,7 @@ void ExtensionsMenuEntryView::UpdateContextMenuButton(
        DISTANCE_EXTENSIONS_MENU_BUTTON_ICON_SIZE);
    auto three_dot_icon = ui::ImageModel::FromVectorIcon(
        features::IsRoundedIconsEnabled() ? kMoreVertIcon

@@ -1,0 +1,12 @@
+diff --git a/ios/web/public/test/fakes/BUILD.gn b/ios/web/public/test/fakes/BUILD.gn
+index 4c16a15f967d1d1175b3c365728f54dae535751c..0f85b27924660586795c5224739aef2b889ea302 100644
+--- a/ios/web/public/test/fakes/BUILD.gn
++++ b/ios/web/public/test/fakes/BUILD.gn
+@@ -8,6 +8,7 @@ source_set("fakes") {
+   deps = [
+     "//base",
+     "//components/sessions:session_id",
++    "//ios/components/webui:url_constants",
+     "//ios/web/common:features",
+     "//ios/web/common:uikit",
+     "//ios/web/js_messaging",

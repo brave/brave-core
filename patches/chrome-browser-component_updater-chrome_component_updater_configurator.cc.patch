@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/component_updater/chrome_component_updater_configurator.cc b/chrome/browser/component_updater/chrome_component_updater_configurator.cc
-index da79189b0448440f331916fc2869ca3ecbaca1a0..96dacded9bcbe53c2152ff0b3f79763145e79e23 100644
+index da79189b0448440f331916fc2869ca3ecbaca1a0..c97d4271690607adadb6c5404c307d980bcf2496 100644
 --- a/chrome/browser/component_updater/chrome_component_updater_configurator.cc
 +++ b/chrome/browser/component_updater/chrome_component_updater_configurator.cc
-@@ -344,7 +344,10 @@ bool ChromeConfigurator::IsConnectionMetered() const {
+@@ -20,6 +20,7 @@
+ #include "base/strings/sys_string_conversions.h"
+ #include "base/time/time.h"
+ #include "base/version.h"
++#include "brave/browser/component_updater/brave_component_updater_configurator.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+@@ -344,7 +345,10 @@ bool ChromeConfigurator::IsConnectionMetered() const {
  scoped_refptr<update_client::Configurator>
  MakeChromeComponentUpdaterConfigurator(const base::CommandLine* cmdline,
                                         PrefService* pref_service) {

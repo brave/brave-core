@@ -46,3 +46,22 @@ substitutions:
       replace: |-
         \1
           FRIEND_TEST_ALL_PREFIXES(SplitViewBrowserTest, SelectTabTest);
+
+  - description: |-
+      Include what the substitutions above use
+
+      They serve the declaration of `CreateBraveSplitTabMenuModel()` added
+      above, which returns a `std::unique_ptr`.
+    add_include:
+      header:
+        - <memory>
+        - base/gtest_prod_util.h
+        - chrome/browser/ui/tabs/split_tab_menu_model.h
+
+  - description: |-
+      Forward declare the types the substitutions above use
+    add_after_includes:
+      code: |-
+        namespace gfx {
+        struct VectorIcon;
+        }  // namespace gfx
