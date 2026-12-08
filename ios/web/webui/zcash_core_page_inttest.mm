@@ -9,9 +9,11 @@
 // SharedArrayBuffer.
 
 #include <array>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 
 #include "base/containers/span.h"
@@ -256,7 +258,7 @@ TEST_F(ZCashCorePageTest, CalculateFee) {
 }
 
 // Without SharedArrayBuffer the core can't reach tree storage mid-call; the
-// call fails instead of hanging (snapshot mode, stage И4, lifts this).
+// call fails instead of hanging. The *WithSnapshot calls are used instead.
 TEST_F(ZCashCorePageTest, TreeCallFailsWithoutChannel) {
   ASSERT_NO_FATAL_FAILURE(LoadAndBind());
   auto tree = wallet_mojom::ZCashCoreTreeId::New();
@@ -310,6 +312,119 @@ TEST_F(ZCashCorePageTest, DeriveOrchardAccountsFromBytes) {
       CoreMemoryContains(base::byte_span_from_cstring("secret too large")),
       true);
   EXPECT_EQ(CoreMemoryContains(seed), false) << "seed left in core memory";
+}
+
+namespace {
+
+wallet_mojom::ZCashCoreCommitmentPtr Leaf(uint8_t i,
+                                          bool marked,
+                                          std::optional<uint32_t> checkpoint) {
+  // Small field elements are valid Pallas base encodings.
+  std::vector<uint8_t> cmx(32, 0);
+  cmx[0] = i;
+  return wallet_mojom::ZCashCoreCommitment::New(
+      cmx, marked, checkpoint.has_value(), checkpoint.value_or(0));
+}
+
+wallet_mojom::ZCashCoreTreeSnapshotPtr EmptySnapshot() {
+  auto snapshot = wallet_mojom::ZCashCoreTreeSnapshot::New();
+  snapshot->persists_retained = true;
+  return snapshot;
+}
+
+// The snapshot a host would send after applying `writes` to an empty tree
+// (puts only, as a first insert makes).
+wallet_mojom::ZCashCoreTreeSnapshotPtr SnapshotAfter(
+    const std::vector<wallet_mojom::ZCashCoreTreeWritePtr>& writes) {
+  auto snapshot = EmptySnapshot();
+  std::map<uint32_t, wallet_mojom::ZCashCoreShardPtr> shards;
+  for (const auto& write : writes) {
+    if (write->is_put_shard()) {
+      shards[write->get_put_shard()->address->index] =
+          write->get_put_shard().Clone();
+    } else if (write->is_put_cap()) {
+      snapshot->cap = write->get_put_cap();
+    } else if (write->is_add_checkpoint()) {
+      snapshot->checkpoints.push_back(write->get_add_checkpoint().Clone());
+    }
+  }
+  for (auto& [index, shard] : shards) {
+    snapshot->shard_indices.push_back(index);
+    snapshot->shards.push_back(std::move(shard));
+  }
+  return snapshot;
+}
+
+}  // namespace
+
+// Tree calls run in the core on snapshots sent over MojoFacade and return
+// their writes; a witness then works on a snapshot built from those writes.
+TEST_F(ZCashCorePageTest, TreeCallsWithSnapshot) {
+  ASSERT_NO_FATAL_FAILURE(LoadAndBind());
+  auto request = wallet_mojom::ZCashCoreTreeInsertRequest::New();
+  request->start_position = 0;
+  request->commitments.push_back(Leaf(1, false, std::nullopt));
+  request->commitments.push_back(Leaf(2, true, std::nullopt));
+  request->commitments.push_back(Leaf(3, false, 10));
+  base::test::TestFuture<
+      std::optional<std::vector<wallet_mojom::ZCashCoreTreeWritePtr>>, bool,
+      const std::optional<std::string>&>
+      inserted;
+  core()->TreeInsertWithSnapshot(EmptySnapshot(), std::move(request),
+                                 inserted.GetCallback());
+  ASSERT_TRUE(WaitFor(inserted));
+  ASSERT_EQ(inserted.Get<2>(), std::nullopt);
+  EXPECT_FALSE(inserted.Get<1>());
+  auto writes = std::get<0>(inserted.Take());
+  ASSERT_TRUE(writes);
+  bool put_shard = false;
+  bool add_checkpoint = false;
+  for (const auto& write : *writes) {
+    put_shard |= write->is_put_shard();
+    add_checkpoint |=
+        write->is_add_checkpoint() && write->get_add_checkpoint()->id == 10u;
+  }
+  EXPECT_TRUE(put_shard);
+  EXPECT_TRUE(add_checkpoint);
+
+  base::test::TestFuture<
+      const std::optional<std::vector<std::vector<uint8_t>>>&, bool,
+      const std::optional<std::string>&>
+      witness;
+  core()->TreeWitnessWithSnapshot(SnapshotAfter(*writes), 1, 10,
+                                  witness.GetCallback());
+  ASSERT_TRUE(WaitFor(witness));
+  ASSERT_EQ(witness.Get<2>(), std::nullopt);
+  EXPECT_FALSE(witness.Get<1>());
+  ASSERT_TRUE(witness.Get<0>());
+  ASSERT_EQ(witness.Get<0>()->size(), 32u);
+  // Sibling of leaf 1 is leaf 0.
+  EXPECT_EQ(witness.Get<0>()->at(0), Leaf(1, false, std::nullopt)->cmx);
+
+  // The same witness without the shard's data: incomplete, nothing else.
+  auto partial = SnapshotAfter(*writes);
+  partial->shards.clear();
+  base::test::TestFuture<
+      const std::optional<std::vector<std::vector<uint8_t>>>&, bool,
+      const std::optional<std::string>&>
+      incomplete;
+  core()->TreeWitnessWithSnapshot(std::move(partial), 1, 10,
+                                  incomplete.GetCallback());
+  ASSERT_TRUE(WaitFor(incomplete));
+  EXPECT_TRUE(incomplete.Get<1>());
+  EXPECT_FALSE(incomplete.Get<0>());
+  EXPECT_EQ(incomplete.Get<2>(), std::nullopt);
+
+  base::test::TestFuture<
+      bool, std::optional<std::vector<wallet_mojom::ZCashCoreTreeWritePtr>>,
+      bool, const std::optional<std::string>&>
+      truncated;
+  core()->TreeTruncateWithSnapshot(SnapshotAfter(*writes), 10,
+                                   truncated.GetCallback());
+  ASSERT_TRUE(WaitFor(truncated));
+  EXPECT_EQ(truncated.Get<3>(), std::nullopt);
+  EXPECT_TRUE(truncated.Get<0>());
+  EXPECT_TRUE(truncated.Get<1>());
 }
 
 }  // namespace web

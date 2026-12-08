@@ -398,6 +398,58 @@ class ZCashCoreImpl {
     return this.reply('authPath', 'treeWitness', [tree, position, checkpoint])
   }
 
+  // Snapshot mode (see ZCashCore.TreeInsertWithSnapshot). The core replies
+  // {value, writes, incompleteSnapshot}.
+  private async snapshotCall(method: string, args: unknown[]) {
+    try {
+      const reply: any = await this.worker.call(method, args)
+      return { reply, error: null }
+    } catch (e) {
+      return { reply: null, error: errorMessage(e) }
+    }
+  }
+
+  async treeInsertWithSnapshot(snapshot: unknown, request: unknown) {
+    const { reply, error } = await this.snapshotCall('treeInsertWithSnapshot', [
+      snapshot,
+      request,
+    ])
+    return {
+      writes: reply?.writes ?? null,
+      incompleteSnapshot: !!reply?.incompleteSnapshot,
+      error,
+    }
+  }
+
+  async treeWitnessWithSnapshot(
+    snapshot: unknown,
+    position: number,
+    checkpoint: number,
+  ) {
+    const { reply, error } = await this.snapshotCall(
+      'treeWitnessWithSnapshot',
+      [snapshot, position, checkpoint],
+    )
+    return {
+      authPath: reply?.value ?? null,
+      incompleteSnapshot: !!reply?.incompleteSnapshot,
+      error,
+    }
+  }
+
+  async treeTruncateWithSnapshot(snapshot: unknown, checkpoint: number) {
+    const { reply, error } = await this.snapshotCall(
+      'treeTruncateWithSnapshot',
+      [snapshot, checkpoint],
+    )
+    return {
+      existed: !!reply?.value,
+      writes: reply?.writes ?? null,
+      incompleteSnapshot: !!reply?.incompleteSnapshot,
+      error,
+    }
+  }
+
   async treeTruncate(tree: unknown, checkpoint: number) {
     try {
       const existed = await this.worker.call('treeTruncate', [tree, checkpoint])

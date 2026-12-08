@@ -132,6 +132,13 @@ const handlers: Record<string, (id: number, ...args: any[]) => unknown> = {
     core.tree_witness(tree, position, checkpoint),
   treeTruncate: (_id, tree, checkpoint: number) =>
     core.tree_truncate(tree, checkpoint),
+  // Snapshot mode: no storage access, the writes come back in the reply.
+  treeInsertWithSnapshot: (_id, snapshot, request) =>
+    core.tree_insert_with_snapshot(snapshot, request),
+  treeWitnessWithSnapshot: (_id, snapshot, position: number, checkpoint: number) =>
+    core.tree_witness_with_snapshot(snapshot, position, checkpoint),
+  treeTruncateWithSnapshot: (_id, snapshot, checkpoint: number) =>
+    core.tree_truncate_with_snapshot(snapshot, checkpoint),
   memoryContainsForTesting: (_id, pattern: number[]) => memoryContains(pattern),
 }
 
