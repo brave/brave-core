@@ -1,0 +1,111 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/build/config.gni")
+import("//brave/build/win/sign.gni")
+import("//brave/vendor/omaha/installers.gni")
+
+assert(is_win)
+
+# The download_omaha3 hook in DEPS unpacks prebuilt Omaha binaries here.
+_prebuilt_dir = "//brave/third_party/updater/omaha3"
+
+_installer_args = "--do-not-launch-chrome"
+_app_name = "Brave-Release"
+if (brave_channel == "beta") {
+  _installer_args += " --chrome-beta"
+  _app_name = "Brave-Browser-Beta"
+} else if (brave_channel == "dev") {
+  _installer_args += " --chrome-dev"
+  _app_name = "Brave-Browser-Dev"
+} else if (brave_channel == "nightly") {
+  _installer_args += " --chrome-sxs"
+  _app_name = "Brave-Browser-Nightly"
+} else {
+  assert(brave_channel == "", "Unknown channel name")
+}
+
+_app = "appguid=$brave_app_guid&appname=$_app_name"
+_tag = "$_app&needsadmin=prefers&ap=$tag_ap"
+_silent_tag = "$_app&needsadmin=False&ap=$tag_ap&silent"
+_stub_tag = _tag
+if (tag_installdataindex != "") {
+  _stub_tag += "&installdataindex=$tag_installdataindex"
+}
+
+_unsigned_offline_installer = "$target_gen_dir/offline_installer_unsigned.exe"
+_offline_installer = "$target_gen_dir/offline_installer.exe"
+_untagged_installer = "$root_out_dir/$brave_untagged_installer_exe"
+_stub_installer = "$_prebuilt_dir/BraveUpdateSetup.exe"
+
+group("omaha") {
+  deps = [
+    ":silent_installer",
+    ":standalone_installer",
+    ":stub_installer",
+    ":untagged_stub_installer",
+  ]
+}
+
+omaha_offline_installer("unsigned_offline_installer") {
+  visibility = [ ":offline_installer" ]
+  prebuilt_dir = _prebuilt_dir
+  app_installer = "$root_out_dir/$brave_installer_exe"
+  app_guid = brave_app_guid
+  app_version = chrome_version_full
+  app_installer_args = _installer_args
+  output = _unsigned_offline_installer
+  deps = [ "//brave/build/win:create_signed_installer" ]
+}
+
+if (skip_signing) {
+  omaha_sign_with_test_cert("offline_installer") {
+    prebuilt_dir = _prebuilt_dir
+    sources = [ _unsigned_offline_installer ]
+    outputs = [ _offline_installer ]
+    deps = [ ":unsigned_offline_installer" ]
+  }
+} else {
+  sign("offline_installer") {
+    sources = [ _unsigned_offline_installer ]
+    outputs = [ _offline_installer ]
+    deps = [ ":unsigned_offline_installer" ]
+  }
+}
+
+omaha_reserve_tag_area("untagged_installer") {
+  prebuilt_dir = _prebuilt_dir
+  sources = [ _offline_installer ]
+  outputs = [ _untagged_installer ]
+  deps = [ ":offline_installer" ]
+}
+
+omaha_tag("standalone_installer") {
+  prebuilt_dir = _prebuilt_dir
+  sources = [ _untagged_installer ]
+  outputs = [ "$root_out_dir/$brave_standalone_installer_exe" ]
+  tag = _tag
+  deps = [ ":untagged_installer" ]
+}
+
+omaha_tag("silent_installer") {
+  prebuilt_dir = _prebuilt_dir
+  sources = [ _untagged_installer ]
+  outputs = [ "$root_out_dir/$brave_silent_installer_exe" ]
+  tag = _silent_tag
+  deps = [ ":untagged_installer" ]
+}
+
+omaha_tag("stub_installer") {
+  prebuilt_dir = _prebuilt_dir
+  sources = [ _stub_installer ]
+  outputs = [ "$root_out_dir/$brave_stub_installer_exe" ]
+  tag = _stub_tag
+}
+
+copy("untagged_stub_installer") {
+  sources = [ _stub_installer ]
+  outputs = [ "$root_out_dir/$brave_untagged_stub_installer_exe" ]
+}

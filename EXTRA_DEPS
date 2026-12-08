@@ -186,6 +186,16 @@ extra_deps = {
             },
         ],
     },
+    'src/brave/third_party/updater/omaha3': {
+        'bucket': 'https://brave-build-deps-public.s3.brave.com/omaha3/',
+        'objects': [
+            {
+                'object_name': 'BraveUpdate-1.3.361.151.zip',
+                'sha256sum': 'e06d761f7b254667f65336174180457095e74441b4b3198b96fe976cbc035175',
+                'size_bytes': 6501863,
+            },
+        ],
+    },
     'src/brave/third_party/brave-vpn-wireguard-nt-dlls': {
         'bucket': 'https://brave-build-deps-public.s3.brave.com/brave-vpn-wireguard-dlls/',
         'objects': [

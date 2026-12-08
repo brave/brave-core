@@ -37,7 +37,7 @@ deps = {
     "dep_type": "cipd",
   },
   "vendor/omaha": {
-    "url": "https://github.com/brave/omaha.git@846b535b45365499c9097059502aaae2ed69fc85",
+    "url": "https://github.com/brave/omaha.git@3c78eb778ac53a2eef1ec3699ec4328f39f7c418",
     "condition": "checkout_win",
   },
   "vendor/sparkle": {
@@ -123,6 +123,15 @@ hooks = [
                'src/brave/third_party/updater/mac',
                'src/third_party/updater/chromium_mac_amd64/cipd/BraveUpdater_test.app',
                'src/third_party/updater/chromium_mac_arm64/cipd/BraveUpdater_test.app']
+  },
+  {
+    'name': 'download_omaha3',
+    'pattern': '.',
+    'condition': 'checkout_win',
+    'action': ['vpython3',
+               'tools/cr/install_extra_deps.py',
+               'sync',
+               'src/brave/third_party/updater/omaha3']
   },
   {
     # Remove files and directories no longer needed, whose leftover copies
