@@ -15,14 +15,18 @@ mojom("zcash_spike_mojom") {
 repack("packed_resources") {
   testonly = true
   sources = [
+    "$root_gen_dir/brave/components/zcash_core/resources/zcash_core_generated.pak",
     "$root_gen_dir/brave/ios/web/test/test_resources.pak",
     "$root_gen_dir/brave/ios/web/test/zcash_spike/resources/zcash_spike_generated.pak",
+    "$root_gen_dir/components/brave_components_static.pak",
     "$root_gen_dir/ios/web/ios_web_resources.pak",
     "$root_gen_dir/ui/strings/app_locale_settings_en-US.pak",
     "$root_gen_dir/ui/webui/resources/webui_resources.pak",
   ]
   deps = [
     ":resources",
+    "//brave/components/brave_wallet_ui/zcash_core:zcash_core_generated",
+    "//brave/components/resources:static_resources",
     "//brave/ios/web/test/zcash_spike:zcash_spike_generated",
     "//ios/web:resources",
     "//ui/strings:app_locale_settings",
