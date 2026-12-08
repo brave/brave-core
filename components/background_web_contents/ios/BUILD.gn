@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(is_ios)
+
+source_set("ios") {
+  sources = [
+    "background_web_state.h",
+    "background_web_state.mm",
+  ]
+  public_deps = [ "//brave/components/background_web_contents/core" ]
+  deps = [
+    "//base",
+    "//ios/web/public",
+    "//ui/base",
+    "//url",
+  ]
+}

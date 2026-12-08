@@ -1,0 +1,4 @@
+include_rules = [
+  "+ios/web/public",
+  "+ui/base/page_transition_types.h",
+]
