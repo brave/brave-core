@@ -244,14 +244,19 @@ class BraveWebStoreUserAgentDisabledBrowserTest
       : BraveWebStoreUserAgentBrowserTest(/*extensions_enabled=*/false) {}
 };
 
-// Desktop site for the store behaves as for any other site.
+// The store gets the UA and viewport of any other site.
 IN_PROC_BROWSER_TEST_F(BraveWebStoreUserAgentDisabledBrowserTest,
-                       DesktopSiteForWebStore) {
-  RequestDesktopSite(WebStoreUrl());
+                       WebStoreFollowsDesktopSiteSetting) {
   content::WebContents* web_contents = GetActiveWebContents();
 
   ASSERT_TRUE(NavigateToURL(web_contents, GURL(kOtherUrl)));
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(web_contents, WebStoreUrl()));
   EXPECT_NE(DesktopUserAgent(web_contents), GetUserAgent(web_contents));
+  EXPECT_TRUE(web_contents->GetOrCreateWebPreferences().viewport_meta_enabled);
+
+  RequestDesktopSite(WebStoreUrl());
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(web_contents, GURL(kOtherUrl)));
   ASSERT_TRUE(content::NavigateToURLFromRenderer(web_contents, WebStoreUrl()));
   EXPECT_EQ(DesktopUserAgent(web_contents), GetUserAgent(web_contents));
   EXPECT_FALSE(web_contents->GetOrCreateWebPreferences().viewport_meta_enabled);
