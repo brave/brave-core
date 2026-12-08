@@ -7,7 +7,6 @@
 
 #include <vector>
 
-#include "base/containers/flat_set.h"
 #include "base/run_loop.h"
 #include "base/test/task_environment.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -20,7 +19,10 @@ constexpr char kTestPatterns[] = R"(
 [
   {
     "include": [
-      "*://*.twitter.com/*"
+      "*://*.twitter.com/*",
+      "*://twitter.com/*"
+    ],
+    "exclude": [
     ],
     "params": [
       "t"
@@ -72,24 +74,6 @@ class URLSanitizerServiceUnitTest : public testing::Test,
   base::test::TaskEnvironment task_environment_;
 };
 
-TEST_F(URLSanitizerServiceUnitTest, StripQueryParameter) {
-  auto list = base::MakeFlatSet<std::string>(
-      std::vector<std::string>{"fbclid", "second"});
-
-  EXPECT_EQ(StripQueryParameter("fbclid=11&param1=1&second=2", list),
-            "param1=1");
-  EXPECT_EQ(StripQueryParameter(
-                "fbclid=11&fbclid2=ok&&param1=1&foo;bar=yes&second=2", list),
-            "fbclid2=ok&&param1=1&foo;bar=yes");
-  EXPECT_EQ(
-      StripQueryParameter(
-          "fbclid=11&fbclid=11&fbclid=22&param1=1&second=2&second=2&second=2",
-          list),
-      "param1=1");
-  EXPECT_EQ(StripQueryParameter("param1=1", list), "param1=1");
-  EXPECT_EQ(StripQueryParameter("", list), "");
-}
-
 TEST_F(URLSanitizerServiceUnitTest, ClearURLS) {
   // The service has not yet been initialized.
   EXPECT_EQ(SanitizeURL(GURL("https://brave.com")), GURL("https:/brave.com"));
@@ -113,7 +97,7 @@ TEST_F(URLSanitizerServiceUnitTest, ClearURLS) {
            "?brave_testing3=keep&&;b&d&e=&f=g&=end"));
 
   WaitInitialization(R"([
-    { "include": [ "*://*/*"], "params": ["query"] }
+    { "include": [ "*://*/*"], "exclude": [], "params": ["query"] }
   ])");
 
   EXPECT_EQ(SanitizeURL(GURL("https://brave.com/?query=removethis")),
@@ -127,7 +111,11 @@ TEST_F(URLSanitizerServiceUnitTest, ClearURLS) {
             GURL("chrome://settings/?query=donotremovethis"));
 
   WaitInitialization(R"([
-    { "include": [ "*://*.twitter.com/*"], "params": ["t"] }
+    {
+      "include": [ "*://*.twitter.com/*", "*://twitter.com/*" ],
+      "exclude": [],
+      "params": ["t"]
+    }
   ])");
 
   EXPECT_EQ(
@@ -144,6 +132,17 @@ TEST_F(URLSanitizerServiceUnitTest, ClearURLS) {
       SanitizeURL(GURL("http://subpage.twitter.com/post/"
                        "?utm_content=removethis&e=&t=g&=end")),
       GURL("http://subpage.twitter.com/post/?utm_content=removethis&e=&=end"));
+
+  // Tokens with an empty param are kept.
+  EXPECT_EQ(SanitizeURL(GURL("https://twitter.com/post/?=t=g&t=g")),
+            GURL("https://twitter.com/post/?=t=g"));
+
+  // Rules without "exclude" are invalid and ignored.
+  WaitInitialization(R"([
+    { "include": [ "*://*/*"], "params": ["query"] }
+  ])");
+  EXPECT_EQ(SanitizeURL(GURL("https://brave.com/?query=keep")),
+            GURL("https://brave.com/?query=keep"));
 
   EXPECT_EQ(
       SanitizeURL(GURL("file:///home/copy-clean-link.html?utm_source=web")),

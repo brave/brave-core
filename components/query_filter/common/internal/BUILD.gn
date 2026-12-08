@@ -5,6 +5,8 @@
 
 static_library("internal") {
   sources = [
+    "query_stripper.cc",
+    "query_stripper.h",
     "schema_utils.cc",
     "schema_utils.h",
   ]
@@ -25,7 +27,10 @@ static_library("internal") {
 source_set("unit_tests") {
   testonly = true
 
-  sources = [ "schema_utils_unittest.cc" ]
+  sources = [
+    "query_stripper_unittest.cc",
+    "schema_utils_unittest.cc",
+  ]
 
   deps = [
     ":internal",

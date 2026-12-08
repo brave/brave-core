@@ -10,9 +10,9 @@
 #include <utility>
 #include <vector>
 
-#include "base/containers/flat_set.h"
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
+#include "brave/components/query_filter/common/schema.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_component_installer.h"
 #include "brave/components/url_sanitizer/core/common/mojom/url_sanitizer.mojom.h"
 #include "components/keyed_service/core/keyed_service.h"
@@ -32,19 +32,6 @@ class URLSanitizerService : public KeyedService,
   URLSanitizerService();
   ~URLSanitizerService() override;
 
-  struct MatchItem {
-    MatchItem();
-    MatchItem(extensions::URLPatternSet include,
-              extensions::URLPatternSet exclude,
-              base::flat_set<std::string> params);
-    MatchItem(MatchItem&&);
-    ~MatchItem();
-
-    extensions::URLPatternSet include;
-    extensions::URLPatternSet exclude;
-    base::flat_set<std::string> params;
-  };
-
   struct Permissions {
     Permissions();
     Permissions(Permissions&&);
@@ -60,7 +47,7 @@ class URLSanitizerService : public KeyedService,
     ~Config();
     Config& operator=(Config&&);
 
-    std::vector<URLSanitizerService::MatchItem> matchers;
+    std::vector<query_filter::schema::Rule> rules;
     Permissions permissions;
   };
 
@@ -82,9 +69,6 @@ class URLSanitizerService : public KeyedService,
   friend class URLSanitizerServiceUnitTest;
 
   void UpdateConfig(Config config);
-
-  std::string StripQueryParameter(std::string_view query,
-                                  const base::flat_set<std::string>& trackers);
 
  private:
   // URLSanitizerComponentInstaller::Observer:

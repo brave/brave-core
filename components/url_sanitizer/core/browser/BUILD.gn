@@ -10,10 +10,14 @@ source_set("browser") {
     "url_sanitizer_service.cc",
     "url_sanitizer_service.h",
   ]
-  public_deps = [ "//brave/components/url_sanitizer/core/common/mojom" ]
+  public_deps = [
+    "//brave/components/query_filter/common:schema",
+    "//brave/components/url_sanitizer/core/common/mojom",
+  ]
   deps = [
     "//base",
     "//brave/components/brave_component_updater/browser",
+    "//brave/components/query_filter/common/internal",
     "//brave/extensions:common",
     "//components/keyed_service/core",
     "//net",

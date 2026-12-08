@@ -11,10 +11,9 @@
 #include "base/check.h"
 #include "base/json/json_reader.h"
 #include "base/logging.h"
-#include "base/strings/string_split.h"
-#include "base/strings/string_util.h"
 #include "base/task/thread_pool.h"
 #include "base/values.h"
+#include "brave/components/query_filter/common/internal/query_stripper.h"
 #include "extensions/common/url_pattern.h"
 #include "url/gurl.h"
 
@@ -38,19 +37,6 @@ std::optional<extensions::URLPatternSet> CreateURLPatternSetFromList(
   return result;
 }
 
-std::optional<base::flat_set<std::string>> CreateParamsList(
-    const base::ListValue* value) {
-  if (!value) {
-    return std::nullopt;
-  }
-  base::flat_set<std::string> result;
-  for (const auto& param : *value) {
-    DCHECK(param.is_string());
-    result.insert(param.GetString());
-  }
-  return result;
-}
-
 URLSanitizerService::Config ParseConfig(
     const URLSanitizerComponentInstaller::RawConfig& raw_config) {
   auto parsed_json = base::JSONReader::ReadAndReturnValueWithError(
@@ -66,29 +52,14 @@ URLSanitizerService::Config ParseConfig(
   }
 
   URLSanitizerService::Config config;
-  config.matchers.reserve(list->size());
-  for (const auto& it : *list) {
-    const base::DictValue* items = it.GetIfDict();
-    if (!items) {
+  config.rules.reserve(list->size());
+  for (const auto& rule_raw : *list) {
+    auto rule = query_filter::schema::Rule::FromValue(rule_raw);
+    if (!rule.has_value()) {
+      VLOG(1) << "Error parsing rule [matchers]: " << rule.error();
       continue;
     }
-    auto include_matcher =
-        CreateURLPatternSetFromList(items->FindList("include"));
-    if (!include_matcher) {
-      continue;
-    }
-    auto params = CreateParamsList(items->FindList("params"));
-    if (!params) {
-      continue;
-    }
-
-    auto exclude_matcher =
-        CreateURLPatternSetFromList(items->FindList("exclude"))
-            .value_or(extensions::URLPatternSet());
-
-    config.matchers.emplace_back(std::move(*include_matcher),
-                                 std::move(exclude_matcher),
-                                 std::move(*params));
+    config.rules.push_back(std::move(rule.value()));
   }
 
   parsed_json = base::JSONReader::ReadAndReturnValueWithError(
@@ -112,14 +83,6 @@ URLSanitizerService::Config ParseConfig(
 }
 
 }  // namespace
-
-URLSanitizerService::MatchItem::MatchItem() = default;
-URLSanitizerService::MatchItem::MatchItem(MatchItem&&) = default;
-URLSanitizerService::MatchItem::MatchItem(extensions::URLPatternSet in,
-                                          extensions::URLPatternSet ex,
-                                          base::flat_set<std::string> prm)
-    : include(std::move(in)), exclude(std::move(ex)), params(std::move(prm)) {}
-URLSanitizerService::MatchItem::~MatchItem() = default;
 
 URLSanitizerService::Permissions::Permissions() = default;
 URLSanitizerService::Permissions::Permissions(Permissions&&) = default;
@@ -160,24 +123,11 @@ void URLSanitizerService::UpdateConfig(Config config) {
 }
 
 GURL URLSanitizerService::SanitizeURL(const GURL& initial_url) {
-  if (config_.matchers.empty() || !initial_url.SchemeIsHTTPOrHTTPS()) {
+  if (config_.rules.empty() || !initial_url.SchemeIsHTTPOrHTTPS()) {
     return initial_url;
   }
-  GURL url = initial_url;
-  for (const auto& it : config_.matchers) {
-    if (!it.include.MatchesURL(url) || it.exclude.MatchesURL(url)) {
-      continue;
-    }
-    const auto sanitized_query = StripQueryParameter(url.query(), it.params);
-    GURL::Replacements replacements;
-    if (!sanitized_query.empty()) {
-      replacements.SetQueryStr(sanitized_query);
-    } else {
-      replacements.ClearQuery();
-    }
-    url = url.ReplaceComponents(replacements);
-  }
-  return url;
+  return query_filter::StripQueryParameter(initial_url, config_.rules)
+      .value_or(initial_url);
 }
 
 bool URLSanitizerService::CheckJsPermission(const GURL& page_url) {
@@ -195,40 +145,6 @@ void URLSanitizerService::OnConfigReady(
       FROM_HERE, {base::MayBlock()}, base::BindOnce(&ParseConfig, config),
       base::BindOnce(&URLSanitizerService::UpdateConfig,
                      weak_factory_.GetWeakPtr()));
-}
-
-// FIXME: merge with
-// browser/net/brave_site_hacks_network_delegate_helper.cc::StripQueryParameter()
-// Remove tracking query parameters from a GURL, leaving all
-// other parts untouched.
-std::string URLSanitizerService::StripQueryParameter(
-    std::string_view query,
-    const base::flat_set<std::string>& trackers) {
-  // We are using custom query string parsing code here. See
-  // https://github.com/brave/brave-core/pull/13726#discussion_r897712350
-  // for more information on why this approach was selected.
-  //
-  // Split query string by ampersands, remove tracking parameters,
-  // then join the remaining query parameters, untouched, back into
-  // a single query string.
-  const std::vector<std::string_view> input_kv_strings = base::SplitStringPiece(
-      query, "&", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
-  std::vector<std::string> output_kv_strings;
-  int disallowed_count = 0;
-  for (const std::string_view kv_string : input_kv_strings) {
-    const std::vector<std::string_view> pieces = base::SplitStringPiece(
-        kv_string, "=", base::KEEP_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
-    std::string_view key = pieces.empty() ? std::string_view() : pieces[0];
-    if (pieces.size() >= 2 && trackers.count(key) == 1) {
-      ++disallowed_count;
-    } else {
-      output_kv_strings.emplace_back(std::string(kv_string));
-    }
-  }
-  if (disallowed_count > 0) {
-    return base::JoinString(output_kv_strings, "&");
-  }
-  return std::string(query);
 }
 
 }  // namespace brave
