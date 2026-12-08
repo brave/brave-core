@@ -38,6 +38,7 @@
 #include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
 #include "third_party/blink/public/common/web_preferences/web_preferences.h"
 #include "url/gurl.h"
+#include "url/url_constants.h"
 
 namespace extensions {
 
@@ -130,8 +131,8 @@ class BraveWebStoreUserAgentBrowserTest : public ExtensionBrowserTest {
   // Portless, so the origin matches the real store; the host resolver rule
   // routes it to the test server.
   static GURL WebStoreUrl() {
-    return GURL(
-        base::StrCat({"https://", kWebStoreHost, "/echoheader?User-Agent"}));
+    return GURL(base::StrCat({url::kHttpsScheme, url::kStandardSchemeSeparator,
+                              kWebStoreHost, "/echoheader?User-Agent"}));
   }
 
   std::unique_ptr<net::test_server::HttpResponse> RedirectLegacyWebStore(
@@ -211,7 +212,8 @@ IN_PROC_BROWSER_TEST_F(BraveWebStoreUserAgentBrowserTest,
   content::WebContents* web_contents = GetActiveWebContents();
 
   const GURL legacy_url(
-      base::StrCat({"https://", kLegacyWebStoreHost, "/webstore/category"}));
+      base::StrCat({url::kHttpsScheme, url::kStandardSchemeSeparator,
+                    kLegacyWebStoreHost, "/webstore/category"}));
   ASSERT_TRUE(content::NavigateToURL(web_contents, legacy_url, WebStoreUrl()));
   EXPECT_EQ(DesktopUserAgent(web_contents), GetUserAgent(web_contents));
   EXPECT_TRUE(web_contents->GetOrCreateWebPreferences().viewport_meta_enabled);
