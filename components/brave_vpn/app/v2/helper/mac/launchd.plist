@@ -8,7 +8,7 @@
   <string>Contents/Frameworks/@FRAMEWORK_NAME@.framework/Helpers/@VPN_HELPER_NAME@.app/Contents/MacOS/@VPN_HELPER_NAME@</string>
   <key>MachServices</key>
   <dict>
-    <key>@VPN_HELPER_BUNDLE_ID@</key>
+    <key>@VPN_HELPER_IPC_NAME@</key>
     <dict/>
   </dict>
   <key>RunAtLoad</key>

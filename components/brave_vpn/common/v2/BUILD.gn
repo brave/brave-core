@@ -11,7 +11,10 @@ assert(enable_brave_vpn_v2)
 
 buildflag_header("branding_buildflags") {
   header = "branding_buildflags.h"
-  flags = [ "VPN_AGENT_IPC_NAME=\"$vpn_agent_ipc_name\"" ]
+  flags = [
+    "VPN_AGENT_IPC_NAME=\"$vpn_agent_ipc_name\"",
+    "VPN_HELPER_IPC_NAME=\"$vpn_helper_ipc_name\"",
+  ]
   if (is_mac) {
     flags += [ "VPN_AGENT_APP_NAME=\"$vpn_agent_product_full_name.app\"" ]
   } else if (is_win) {
