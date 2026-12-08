@@ -78,6 +78,7 @@ class AdsTabHelper final :
   void ProcessNavigation();
   void ResetNavigationState();
   void ResetExtractedOrder();
+  void DiscardExtractedOrder();
 
   void MaybeNotifyBrowserDidBecomeActive();
   void MaybeNotifyBrowserDidResignActive();
@@ -97,13 +98,14 @@ class AdsTabHelper final :
       const std::vector<GURL>& redirect_chain,
       base::Value value);
 
-  void MaybeExtractOrderPatterns();
-  void MaybeExtractOrderPatternsOnCreditCardFieldFocus();
-  void ExtractOrderPatterns();
+  void MaybeRequestOrderExtractionPatterns();
+  void MaybeRequestOrderExtractionPatternsOnCreditCardFieldFocus();
+  void RequestOrderExtractionPatterns();
   void MaybeWatchForPaymentFieldFocus();
   void MaybeGetOrderPatternsCallback(
       const GURL& order_extraction_url,
-      mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns);
+      size_t order_extraction_patterns_request_id,
+      mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns);
   void FetchOrderCallback(const GURL& order_extraction_url,
                           bool should_extract_id,
                           bool should_extract_value,
@@ -153,16 +155,27 @@ class AdsTabHelper final :
 
   bool was_restored_ = false;
   bool is_new_navigation_ = false;
+
+  // Captured once per navigation, since `was_restored_` is cleared after its
+  // first use but order extraction must remain allowed for the rest of the
+  // page's lifetime, e.g. for a later credit card field focus.
+  bool is_order_extraction_allowed_ = false;
+
   std::vector<GURL> redirect_chain_;
   std::optional<int> http_status_code_;
 
   // Guards against a redundant round trip and DOM walk for every credit
   // card field focus on a page already requested once.
-  std::optional<GURL> order_patterns_requested_for_url_;
+  std::optional<GURL> order_extraction_patterns_requested_for_url_;
 
   // Whether a credit card field focus has already bypassed the guard above
   // once for the current page.
   bool has_bypassed_credit_card_focus_guard_ = false;
+
+  // Invalidates an order extraction patterns request's response once a newer
+  // request has superseded it, since the per-page guard above can allow more
+  // than one request in flight for the same URL.
+  size_t order_extraction_patterns_request_id_ = 0;
 
   size_t order_fetch_retry_count_ = 0;
   base::OneShotTimer order_fetch_retry_timer_;
