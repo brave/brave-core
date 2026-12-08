@@ -15,6 +15,7 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/task_environment.h"
+#include "base/values.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
 #include "brave/components/brave_shields/core/common/features.h"
@@ -943,6 +944,15 @@ class EphemeralStorageServiceAutoShredForgetFirstPartyTest
     return brave_shields_settings_service_.get();
   }
 
+  // Recreates the service to simulate a restart, which schedules the startup
+  // cleanup using the current state of prefs.
+  void RestartServiceAndScheduleStartupCleanup() {
+    ShutdownEphemeralStorageService(service_);
+    service_ = CreateEphemeralStorageService(
+        context_, mock_delegate_, &mock_observer_,
+        ExpectFirstWindowOpenedCallback::kTrigger);
+  }
+
  private:
   base::test::ScopedFeatureList scoped_feature_list_;
   TestingPrefServiceSimple local_state_;
@@ -1343,6 +1353,122 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest, CleanupOnRestart) {
     }
     provider.ShutdownOnUIThread();
   }
+}
+
+TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
+       CleanupOnStartupUrlsFromDelegate) {
+  struct TestCase {
+    const char* name;
+    std::optional<brave_shields::mojom::AutoShredMode> auto_shred_mode;
+    std::optional<bool> is_shred_browsing_history_result;
+    int cleanup_browsing_history_calls;
+  } constexpr kTestCases[] = {
+      {.name = "AutoShred: APP_EXIT, browsing history shred enabled",
+       .auto_shred_mode = brave_shields::mojom::AutoShredMode::APP_EXIT,
+       .is_shred_browsing_history_result = true,
+       .cleanup_browsing_history_calls = 1},
+      {.name = "AutoShred: APP_EXIT, browsing history shred disabled",
+       .auto_shred_mode = brave_shields::mojom::AutoShredMode::APP_EXIT,
+       .is_shred_browsing_history_result = false,
+       .cleanup_browsing_history_calls = 0},
+      {.name = "AutoShred: NEVER",
+       .auto_shred_mode = brave_shields::mojom::AutoShredMode::NEVER,
+       .is_shred_browsing_history_result = std::nullopt,
+       .cleanup_browsing_history_calls = 0},
+      {.name = "AutoShred: no mode",
+       .auto_shred_mode = std::nullopt,
+       .is_shred_browsing_history_result = std::nullopt,
+       .cleanup_browsing_history_calls = 0},
+  };
+
+  const GURL url("https://a.com");
+  const auto storage_partition_config =
+      content::StoragePartitionConfig::CreateDefault(browser_context());
+  const TLDEphemeralAreaKey key(std::string(url.host()),
+                                storage_partition_config);
+
+  for (const auto& test_case : kTestCases) {
+    SCOPED_TRACE(testing::Message() << test_case.name);
+    RestartServiceAndScheduleStartupCleanup();
+
+    ScopedVerifyAndClearExpectations verify(mock_delegate_);
+    ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
+
+    // The url is not in the prefs cleanup list, the delegate is the only
+    // source of it.
+    EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+        .WillOnce([spec = url.spec()]() -> std::optional<base::ListValue> {
+          return base::ListValue().Append(spec);
+        });
+    EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key));
+    EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
+        .WillOnce(testing::Return(test_case.auto_shred_mode));
+    if (test_case.is_shred_browsing_history_result.has_value()) {
+      EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled())
+          .WillOnce(testing::Return(
+              test_case.is_shred_browsing_history_result.value()));
+    } else {
+      EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled()).Times(0);
+    }
+    EXPECT_CALL(*mock_delegate_, CleanupTLDBrowsingHistory(key))
+        .Times(test_case.cleanup_browsing_history_calls);
+
+    task_environment_.FastForwardBy(base::Seconds(5));
+  }
+}
+
+TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
+       CleanupOnStartupDoesntCleanupDelegateUrlTwice) {
+  const GURL pref_url("https://a.com");
+  const GURL delegate_url("https://b.com");
+  const auto storage_partition_config =
+      content::StoragePartitionConfig::CreateDefault(browser_context());
+  const TLDEphemeralAreaKey pref_key(std::string(pref_url.host()),
+                                     storage_partition_config);
+  const TLDEphemeralAreaKey delegate_key(std::string(delegate_url.host()),
+                                         storage_partition_config);
+
+  prefs()->SetList(kFirstPartyStorageOriginsToCleanup,
+                   base::ListValue().Append(pref_url.spec()));
+  RestartServiceAndScheduleStartupCleanup();
+
+  ScopedVerifyAndClearExpectations verify(mock_delegate_);
+  // The delegate reports a url which is already in the prefs cleanup list.
+  EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+      .WillOnce([pref_spec = pref_url.spec(),
+                 delegate_spec =
+                     delegate_url.spec()]() -> std::optional<base::ListValue> {
+        return base::ListValue().Append(pref_spec).Append(delegate_spec);
+      });
+  EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(pref_key));
+  EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(delegate_key));
+  EXPECT_CALL(*mock_delegate_, GetAutoShredMode(pref_url))
+      .WillOnce(testing::Return(brave_shields::mojom::AutoShredMode::APP_EXIT));
+  EXPECT_CALL(*mock_delegate_, GetAutoShredMode(delegate_url))
+      .WillOnce(testing::Return(brave_shields::mojom::AutoShredMode::APP_EXIT));
+  EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled())
+      .Times(2)
+      .WillRepeatedly(testing::Return(false));
+
+  task_environment_.FastForwardBy(base::Seconds(5));
+  EXPECT_TRUE(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).empty());
+}
+
+TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
+       CleanupOnStartupIgnoresInvalidDelegateUrls) {
+  ScopedVerifyAndClearExpectations verify(mock_delegate_);
+  EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+      .WillOnce([]() -> std::optional<base::ListValue> {
+        return base::ListValue()
+            .Append("")
+            .Append("not a url")
+            .Append(42)
+            .Append(base::DictValue().Set("u", "https://a.com/"));
+      });
+  EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea).Times(0);
+  EXPECT_CALL(*mock_delegate_, GetAutoShredMode).Times(0);
+
+  task_environment_.FastForwardBy(base::Seconds(5));
 }
 
 }  // namespace ephemeral_storage
