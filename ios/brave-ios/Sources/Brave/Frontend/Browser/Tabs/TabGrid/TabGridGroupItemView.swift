@@ -194,6 +194,20 @@ class TabGridGroupCell: UICollectionViewCell {
     super.prepareForReuse()
     model.reset()
     swipeToDeleteGestureState = nil
+    transform = .identity
+  }
+
+  func setIsDropTarget(_ isDropTarget: Bool) {
+    UIView.animate(
+      withDuration: 0.25,
+      delay: 0,
+      usingSpringWithDamping: 1,
+      initialSpringVelocity: 0,
+      options: [.beginFromCurrentState, .allowUserInteraction]
+    ) {
+      self.transform = isDropTarget ? .init(scaleX: 1.05, y: 1.05) : .identity
+    }
+    layer.zPosition = isDropTarget ? 1 : 0
   }
 
   override var isSelected: Bool {

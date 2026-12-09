@@ -20,6 +20,8 @@ protocol TabCollectionViewDelegate: AnyObject {
   func didSelectTab(_ tab: any TabState, source: TabCollectionViewSelectSource)
   func didRemoveTab(_ tab: any TabState)
   func didMoveTab(_ tabIDs: [TabState.ID], to index: Int)
+  func canDrop(_ item: TabGridItem.ID, onto group: TabGroup) -> Bool
+  func didDrop(_ item: TabGridItem.ID, onto group: TabGroup)
   func selectedTabListChanged(_ tabs: Set<TabState.ID>, groups: Set<TabGroup.ID>)
   func contextMenuForTabs(_ tabs: [any TabState]) -> UIMenu?
   func contextMenuForGroup(_ group: TabGroup) -> UIMenu?
@@ -35,13 +37,6 @@ class TabGridContainerView: UIView {
   var isEditing: Bool = false {
     didSet {
       collectionView.isEditing = isEditing
-      updateDragInteraction()
-    }
-  }
-  /// Whether tabs can be reordered by dragging them. The drop index is resolved against the
-  /// tab grid's items, so it is off for a grid that shows a subset of them, like a group's tabs.
-  var isReorderingEnabled: Bool = true {
-    didSet {
       updateDragInteraction()
     }
   }
@@ -66,6 +61,7 @@ class TabGridContainerView: UIView {
     }
   }
   private var items: [TabGridItem] = []
+  private var dropTargetIndexPath: IndexPath?
 
   func updateItems(_ items: [TabGridItem], transaction: Transaction) {
     self.items = items
@@ -254,8 +250,7 @@ class TabGridContainerView: UIView {
   private var bottomEdgeView: UIView?
 
   private func updateDragInteraction() {
-    collectionView.dragInteractionEnabled =
-      isReorderingEnabled && (!isEditing || supportsMultiSelectMoves)
+    collectionView.dragInteractionEnabled = !isEditing || supportsMultiSelectMoves
   }
 
   private func prepareCollectionView() {
@@ -555,10 +550,9 @@ extension TabGridContainerView: UICollectionViewDragDelegate, UICollectionViewDr
     itemsForBeginning session: UIDragSession,
     at indexPath: IndexPath
   ) -> [UIDragItem] {
-    // Groups can't be dragged
-    guard case .tab(let tabID) = dataSource.itemIdentifier(for: indexPath) else { return [] }
+    guard let itemID = dataSource.itemIdentifier(for: indexPath) else { return [] }
     let dragItem = UIDragItem(itemProvider: NSItemProvider())
-    dragItem.localObject = tabID
+    dragItem.localObject = itemID
     return [dragItem]
   }
 
@@ -573,7 +567,7 @@ extension TabGridContainerView: UICollectionViewDragDelegate, UICollectionViewDr
     }
     guard case .tab(let tabID) = dataSource.itemIdentifier(for: indexPath) else { return [] }
     let dragItem = UIDragItem(itemProvider: NSItemProvider())
-    dragItem.localObject = tabID
+    dragItem.localObject = TabGridItem.ID.tab(tabID)
     return [dragItem]
   }
 
@@ -596,11 +590,37 @@ extension TabGridContainerView: UICollectionViewDragDelegate, UICollectionViewDr
     performDropWith coordinator: UICollectionViewDropCoordinator
   ) {
     guard
-      case let tabIDs = coordinator.items.compactMap({ $0.dragItem.localObject as? TabState.ID }),
-      !tabIDs.isEmpty,
+      case let draggedIDs = coordinator.items.compactMap({
+        $0.dragItem.localObject as? TabGridItem.ID
+      }),
+      !draggedIDs.isEmpty,
       let destinationIndexPath = coordinator.destinationIndexPath
     else { return }
 
+    setDropTarget(nil)
+    if coordinator.proposal.intent == .insertIntoDestinationIndexPath {
+      guard case .group(let group, _) = items[safe: destinationIndexPath.item] else { return }
+      let bounds = collectionView.cellForItem(at: destinationIndexPath)?.bounds ?? .zero
+      for item in coordinator.items {
+        guard let itemID = item.dragItem.localObject as? TabGridItem.ID,
+          delegate?.canDrop(itemID, onto: group) == true
+        else { continue }
+        // The dragged item shrinks into the middle of the group. This is set up before the items
+        // change, as the group's index path goes with them.
+        coordinator.drop(
+          item.dragItem,
+          intoItemAt: destinationIndexPath,
+          rect: bounds.insetBy(dx: bounds.width * 0.375, dy: bounds.height * 0.375)
+        )
+        delegate?.didDrop(itemID, onto: group)
+      }
+      return
+    }
+
+    let tabIDs = draggedIDs.flatMap { id in
+      items.first { $0.id == id }?.tabs.map(\.id) ?? []
+    }
+    guard !tabIDs.isEmpty else { return }
     delegate?.didMoveTab(tabIDs, to: destinationIndexPath.item)
     for item in coordinator.items {
       coordinator.drop(item.dragItem, toItemAt: destinationIndexPath)
@@ -613,18 +633,65 @@ extension TabGridContainerView: UICollectionViewDragDelegate, UICollectionViewDr
     withDestinationIndexPath destinationIndexPath: IndexPath?
   ) -> UICollectionViewDropProposal {
     guard let localDragSession = session.localDragSession,
-      case let tabIDs = localDragSession.items.compactMap({ $0.localObject as? TabState.ID }),
-      !tabIDs.isEmpty
+      case let draggedIDs = localDragSession.items.compactMap({
+        $0.localObject as? TabGridItem.ID
+      }),
+      !draggedIDs.isEmpty
     else {
+      setDropTarget(nil)
       return .init(operation: .forbidden)
     }
 
-    let indexPaths = tabIDs.compactMap { dataSource.indexPath(for: .tab($0)) }
-    if tabIDs.count != indexPaths.count {
+    let indexPaths = draggedIDs.compactMap { dataSource.indexPath(for: $0) }
+    if draggedIDs.count != indexPaths.count {
+      setDropTarget(nil)
       return .init(operation: .cancel)
     }
 
+    // A group takes in what is dropped on it, when it can
+    if let target = acceptingGroup(at: session.location(in: collectionView), for: draggedIDs) {
+      setDropTarget(target)
+      return .init(operation: .move, intent: .insertIntoDestinationIndexPath)
+    }
+    setDropTarget(nil)
     return .init(operation: .move, intent: .insertAtDestinationIndexPath)
+  }
+
+  func collectionView(
+    _ collectionView: UICollectionView,
+    dropSessionDidExit session: any UIDropSession
+  ) {
+    setDropTarget(nil)
+  }
+
+  func collectionView(
+    _ collectionView: UICollectionView,
+    dropSessionDidEnd session: any UIDropSession
+  ) {
+    setDropTarget(nil)
+  }
+
+  /// The group under the point, if every dragged item can be dropped on it
+  private func acceptingGroup(at point: CGPoint, for draggedIDs: [TabGridItem.ID]) -> IndexPath? {
+    guard let indexPath = collectionView.indexPathForItem(at: point),
+      case .group(let group, _) = items[safe: indexPath.item],
+      draggedIDs.allSatisfy({ delegate?.canDrop($0, onto: group) == true })
+    else { return nil }
+    return indexPath
+  }
+
+  /// Grows the group a dragged item can be dropped on, and returns the previous one to its size
+  private func setDropTarget(_ indexPath: IndexPath?) {
+    guard indexPath != dropTargetIndexPath else { return }
+    if let previous = dropTargetIndexPath,
+      let cell = collectionView.cellForItem(at: previous) as? TabGridGroupCell
+    {
+      cell.setIsDropTarget(false)
+    }
+    dropTargetIndexPath = indexPath
+    if let indexPath, let cell = collectionView.cellForItem(at: indexPath) as? TabGridGroupCell {
+      cell.setIsDropTarget(true)
+    }
   }
 }
 
@@ -637,7 +704,6 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
   var contextMenuForTabs: ([any TabState]) -> UIMenu?
   var contextMenuForGroup: (TabGroup) -> UIMenu?
   var scrollsOnModeSwitch: Bool = true
-  var isReorderingEnabled: Bool = true
   var isGroupDetail: Bool = false
   var animatesDifferences: Bool = true
   var defersInitialScroll: Bool = false
@@ -655,12 +721,12 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     let isEditing = context.environment.editMode?.wrappedValue == .active
     context.coordinator.dismissAction = context.environment.dismiss
     context.coordinator.containerView = uiView
+    context.coordinator.isGroupDetail = isGroupDetail
     if isGroupDetail {
       viewModel.openGroupContainerView = uiView
     }
     uiView.isPrivateBrowsing = isPrivateBrowsing
     uiView.isEditing = isEditing
-    uiView.isReorderingEnabled = isReorderingEnabled
     uiView.animatesDifferences = animatesDifferences
     uiView.animatesInitialScroll = isGroupDetail && !viewModel.isOpenGroupRestored
     uiView.defersInitialScroll = defersInitialScroll
@@ -703,6 +769,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     var viewModel: TabGridViewModel
     var dismissAction: DismissAction?
     var containerView: TabGridContainerView?
+    var isGroupDetail = false
     var contextMenu: ([any TabState]) -> UIMenu?
     var groupContextMenu: (TabGroup) -> UIMenu?
     @Binding var selectedTabList: Set<TabState.ID>
@@ -751,8 +818,24 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     }
 
     func didMoveTab(_ tabs: [TabState.ID], to index: Int) {
-      viewModel.moveTabs(tabs, toItemIndex: index)
-      containerView?.updateItems(viewModel.items, transaction: .init(animation: .default))
+      if isGroupDetail {
+        viewModel.moveTabsInOpenGroup(tabs, toIndex: index)
+        containerView?.updateItems(
+          viewModel.openGroupItems,
+          transaction: .init(animation: .default)
+        )
+      } else {
+        viewModel.moveTabs(tabs, toItemIndex: index)
+        containerView?.updateItems(viewModel.items, transaction: .init(animation: .default))
+      }
+    }
+
+    func canDrop(_ item: TabGridItem.ID, onto group: TabGroup) -> Bool {
+      viewModel.canDrop(item, onto: group)
+    }
+
+    func didDrop(_ item: TabGridItem.ID, onto group: TabGroup) {
+      viewModel.drop(item, onto: group)
     }
 
     func selectedTabListChanged(_ tabs: Set<TabState.ID>, groups: Set<TabGroup.ID>) {

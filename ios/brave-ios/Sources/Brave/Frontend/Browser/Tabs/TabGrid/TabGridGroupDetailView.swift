@@ -62,7 +62,6 @@ struct TabGroupDetailView: View {
       },
       contextMenuForGroup: { _ in nil },
       scrollsOnModeSwitch: false,
-      isReorderingEnabled: false,
       isGroupDetail: true,
       animatesDifferences: gridAnimationsEnabled,
       defersInitialScroll: (currentPhase == .tile || currentPhase == .blooming)
