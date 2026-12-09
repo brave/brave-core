@@ -7,7 +7,6 @@ package org.chromium.chrome.browser.firstrun;
 import static org.chromium.build.NullUtil.assumeNonNull;
 
 import android.content.Intent;
-import android.content.res.Resources;
 import android.os.Bundle;
 import android.widget.Button;
 
@@ -189,25 +188,25 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     /** Returns the text ID of the next button while the step at the given position is shown. */
     private @StringRes int getButtonText(final int position) {
         final int step = mSteps.get(position);
-        @StringRes int resourceId = Resources.ID_NULL;
 
         if (step == R.layout.appearance_customizer_address_bar) {
-            resourceId = R.string.appearance_customizer_next_toolbar_shortcut;
+            return R.string.appearance_customizer_next_toolbar_shortcut;
         }
 
         if (step == R.layout.appearance_customizer_toolbar_shortcut) {
-            resourceId = R.string.appearance_customizer_next_menu;
+            return R.string.appearance_customizer_next_menu;
         }
 
         if (step == R.layout.appearance_customizer_menu) {
-            resourceId = R.string.appearance_customizer_next_theme;
+            return R.string.appearance_customizer_next_theme;
         }
 
         if (step == R.layout.appearance_customizer_theme) {
-            resourceId = R.string.appearance_customizer_finish;
+            return R.string.appearance_customizer_finish;
         }
 
-        return resourceId;
+        assert false : String.format("Text not found for step %d.", step);
+        return R.string.next;
     }
 
     private void applyCustomizationSteps() {
