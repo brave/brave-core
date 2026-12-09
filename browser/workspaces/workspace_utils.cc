@@ -58,13 +58,13 @@ std::optional<WorkspaceMetadata> WorkspaceMetadataFromDictEntry(
   if (!id.is_valid()) {
     return std::nullopt;
   }
-  const std::string* name = entry->FindString(kWorkspaceName);
+  std::optional<std::string_view> name = entry->FindStr(kWorkspaceName);
   if (!name || name->empty()) {
     return std::nullopt;
   }
   return WorkspaceMetadata{
       .id = std::move(id),
-      .name = *name,
+      .name = std::string(*name),
       .modified_at = base::ValueToTime(entry->Find(kWorkspaceModifiedAt))
                          .value_or(base::Time::Now()),
       .number_of_tabs = entry->FindInt(kWorkspaceTabCount).value_or(0)};
