@@ -14,7 +14,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
-#include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/tabs/public/shared_pinned_tab_exclusion_marker.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
 #include "chrome/browser/profiles/profile.h"
