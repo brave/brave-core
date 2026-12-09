@@ -119,7 +119,6 @@ async function renderWithGeneration(
   activeUuid: string,
   generationStates: { [uuid: string]: Mojom.ConversationGenerationState },
   list: React.ReactNode = <ConversationsList />,
-  isAIChatAgentProfile = false,
 ) {
   await renderConversationsList(
     <MockContext
@@ -127,7 +126,6 @@ async function renderWithGeneration(
         getConversations: () =>
           Promise.resolve({ conversations: mockConversations }),
       }}
-      aiChatOverrides={{ isAIChatAgentProfile }}
       initialState={{
         serviceState: { isStoragePrefEnabled: true },
         conversationState: { conversationUuid: activeUuid },
@@ -145,7 +143,6 @@ async function renderWithGeneration(
 interface BloomListProps {
   activeUuid?: string
   generationStates?: { [uuid: string]: Mojom.ConversationGenerationState }
-  isAIChatAgentProfile?: boolean
 }
 
 // The list as the page shows it once |generationStates| arrives; leave it
@@ -156,9 +153,6 @@ function BloomList(props: BloomListProps) {
       service={{
         getConversations: () =>
           Promise.resolve({ conversations: mockConversations }),
-      }}
-      aiChatOverrides={{
-        isAIChatAgentProfile: props.isAIChatAgentProfile ?? false,
       }}
       initialState={{
         serviceState: { isStoragePrefEnabled: true },
@@ -709,24 +703,13 @@ describe('ConversationsList', () => {
     })
 
     it.each([
-      [
-        CG.kAwaitingUserInput,
-        false,
-        'isAwaitingUserInput',
-        'warning-triangle-filled',
-      ],
-      [CG.kAwaitingUserReply, false, 'isAwaitingUserReply', 'help-filled'],
-      [CG.kFailed, false, 'isFailed', 'warning-octagon-filled'],
-      [CG.kGenerating, true, 'isAgentGenerating', 'leo-cursor-filled'],
+      [CG.kAwaitingUserInput, 'isAwaitingUserInput', 'warning-triangle-filled'],
+      [CG.kAwaitingUserReply, 'isAwaitingUserReply', 'help-filled'],
+      [CG.kFailed, 'isFailed', 'warning-octagon-filled'],
     ])(
-      'tints the row and shows the icon for state %s (agent profile: %s)',
-      async (state, isAgentProfile, rowClass, icon) => {
-        await renderWithGeneration(
-          'uuid-2',
-          { 'uuid-1': state },
-          <ConversationsList />,
-          isAgentProfile,
-        )
+      'tints the row and shows the icon for state %s',
+      async (state, rowClass, icon) => {
+        await renderWithGeneration('uuid-2', { 'uuid-1': state })
         const row = screen.getByTestId('conversation-item-uuid-1')
         await waitFor(() => {
           expect(row).toHaveClass(rowClass)
@@ -741,21 +724,12 @@ describe('ConversationsList', () => {
       },
     )
 
-    it.each([
-      [CG.kAwaitingUserReply, false],
-      [CG.kFailed, false],
-      [CG.kGenerating, true],
-    ])(
-      'shows no state %s on the active row (agent profile: %s)',
-      async (state, isAgentProfile) => {
-        await renderWithGeneration(
-          'uuid-1',
-          { 'uuid-1': state },
-          <ConversationsList />,
-          isAgentProfile,
-        )
+    it.each([CG.kAwaitingUserReply, CG.kFailed])(
+      'shows no state %s on the active row',
+      async (state) => {
+        await renderWithGeneration('uuid-1', { 'uuid-1': state })
         const row = screen.getByTestId('conversation-item-uuid-1')
-        expect(row.className).not.toMatch(/is(AwaitingUser|Failed|Agent)/)
+        expect(row.className).not.toMatch(/is(AwaitingUser|Failed)/)
         expect(within(row).queryByRole('img')).not.toBeInTheDocument()
       },
     )
@@ -850,18 +824,6 @@ describe('ConversationsList', () => {
       await update({ generationStates: { 'uuid-1': CG.kAwaitingUserReply } })
       await update({ generationStates: { 'uuid-1': CG.kAwaitingUserInput } })
       expect(getBloom('uuid-1')).toBe('bloomB')
-    })
-
-    it('blooms an AI browsing row when it starts in the agent profile', async () => {
-      const update = await renderBloomList({
-        generationStates: {},
-        isAIChatAgentProfile: true,
-      })
-      await update({
-        generationStates: { 'uuid-1': CG.kGenerating },
-        isAIChatAgentProfile: true,
-      })
-      expect(getBloom('uuid-1')).toBe('bloomA')
     })
 
     it('settles once the bloom ends and stays settled on rerender', async () => {

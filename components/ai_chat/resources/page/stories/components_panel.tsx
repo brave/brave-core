@@ -1029,15 +1029,6 @@ export const _FullPageWithMoreGenerationStatus = {
   },
 }
 
-export const _FullPageAgentProfileWithGenerationStatus = {
-  ..._FullPage,
-  args: {
-    ..._FullPage.args,
-    isAIChatAgentProfile: true,
-    generatingConversationId: CONVERSATIONS[0].uuid,
-  },
-}
-
 export const _NewFullpageConversation = {
   args: {
     isNewConversation: true,

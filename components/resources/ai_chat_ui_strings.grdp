@@ -930,9 +930,6 @@
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_FAILED" desc="Accessibility label and tooltip for the error icon shown on a conversation whose response failed to generate while it wasn't open" formatter_data="webui=AiChat">
     Something went wrong
   </message>
-  <message name="IDS_AI_CHAT_CONVERSATION_LIST_AGENT_GENERATING" desc="Accessibility label and tooltip for the Leo cursor icon shown on an AI browsing conversation that is currently working on its task in the background" formatter_data="webui=AiChat">
-    AI browsing in progress
-  </message>
   <message name="IDS_AI_CHAT_NOTIFICATION_TITLE" desc="Title of the system notification shown when an AI Chat response finishes generating in a conversation that is not being viewed">
     Leo AI - <ph name="CONVERSATION_TITLE">$1<ex>Planning a trip</ex></ph>
   </message>
