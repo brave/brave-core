@@ -3,13 +3,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { mangle } from 'lit_mangler'
+import { mangle, takeTemplateBlock } from 'lit_mangler'
 
 // Adds Brave's views, and moves the Safety Hub ones last. The bound methods
 // come from browser/resources/settings/br/privacy_page_index.ts.
-
-const SAFETY_HUB_VIEWS =
-  /\$\{this\.shouldShowPage_\(this\.pageVisibility_\.safetyHub\) \? html`\$\$lit_mangler_\d+\$\$` : ''\}/
 
 mangle(
   (root) => {
@@ -20,21 +17,12 @@ mangle(
       )
     }
 
-    // Moves the Safety Hub views to the end of the page. Nested templates are
-    // placeholders in the text of this one, so the move is on that text.
-    const safetyHubText = Array.from(viewManager.childNodes).find(
-      (node) =>
-        node.nodeType === node.TEXT_NODE
-        && SAFETY_HUB_VIEWS.test(node.textContent ?? ''),
+    // Takes the Safety Hub views, to move them to the end of the page.
+    const safetyHubViews = takeTemplateBlock(root, (template) =>
+      template.children.some((child) =>
+        child.text.includes('<settings-safety-hub-entry-point'),
+      ),
     )
-    if (!safetyHubText) {
-      throw new Error(
-        `[Settings] settings-privacy-page-index: couldn't find the Safety Hub views`,
-      )
-    }
-    const text = safetyHubText.textContent ?? ''
-    const safetyHubViews = text.match(SAFETY_HUB_VIEWS)![0]
-    safetyHubText.textContent = text.replace(SAFETY_HUB_VIEWS, '')
 
     // The template is shipped with the browser: nothing to sanitize.
     // eslint-disable-next-line no-unsanitized/method
@@ -102,8 +90,9 @@ mangle(
         </site-settings-cardano>
       \` : ''}
 
-      ${safetyHubViews}`,
+      `,
     )
+    viewManager.append(safetyHubViews)
   },
   (template) => template.text.includes('id="viewManager"'),
 )
