@@ -5,7 +5,6 @@
 
 import override_utils
 
-POLYMER_OVERRIDING_TOKEN = '//resources/brave/polymer_overriding.js'
 LIT_OVERRIDING_TOKEN = '//resources/brave/lit_overriding.js'
 
 
@@ -14,8 +13,6 @@ def detect_template_type(original_method, definition_file):
     with open(definition_file, encoding='utf-8', mode='r') as f:
         content = f.read()
 
-        if POLYMER_OVERRIDING_TOKEN in content:
-            return 'polymer'
         if LIT_OVERRIDING_TOKEN in content:
             return 'lit'
 

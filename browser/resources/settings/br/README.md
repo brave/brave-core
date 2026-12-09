@@ -1,9 +1,7 @@
-Use this directory to add modifications to any chromium polymer module.
+Use this directory to add modifications to any chromium settings element.
 Steps to take:
-- Create a JS module which calls any of the polymer_overriding exported functions, e.g. `RegisterStyleOverride`, depending on what you want to inject:
-   - Definition-time html polymer template changes? Use `RegisterPolymerTemplateModifications`.
-   - Runtime functionality hooks? Use `RegisterPolymerComponentBehaviors` for legacy polymer-style additions OR subclass the chromium custom element and pass it to `RegisterPolymerComponentReplacement` (and separately make sure the chromium component doesn't get registered, via `RegisterPolymerComponentToIgnore`).
-   - Runtime properties `RegisterPolymerComponentProperties`. This will only work for additional properties.
-   - CSS style? Use `RegisterStyleOverride`.
-- Import the module to the index.js inside this directory.
-- Include the module in settings_resources.grd.
+- Create a module that modifies the upstream Lit element, depending on what you want to change:
+   - CSS style? Use `injectStyle` from `//resources/brave/lit_overriding.js`.
+   - Template, properties or functions? See [WebUI Overriding](../../../../docs/webui_overriding.md) (Lit Mangling, Lit Properties, Lit Functions).
+- Import the module from `index.ts` inside this directory.
+- Add the module to `brave_settings_ts_files` in `browser/resources/settings/sources.gni`.
